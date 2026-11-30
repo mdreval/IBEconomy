@@ -5,7 +5,7 @@ api-version: '1.21'
 folia-supported: true
 author: Igrobar
 description: Multi-currency economy with per-map balances, donate currency, Vault/VaultUnlocked and PlaceholderAPI.
-softdepend: [Vault, PlaceholderAPI]
+softdepend: [Vault, PlaceholderAPI, DiscordSRV]
 permissions:
   ibeconomy.balance:
     description: /balance
@@ -36,6 +36,13 @@ permissions:
       ibeconomy.eco.history: true
       ibeconomy.pay.all: true
       ibeconomy.protection.alerts: true
+      ibeconomy.eco.undo: true
+      ibeconomy.eco.stats: true
+      ibeconomy.treasury: true
+      ibeconomy.treasury.manage: true
+      ibeconomy.loan.admin: true
+      ibeconomy.lottery.admin: true
+      ibeconomy.open: true
   ibeconomy.pay.all:
     description: /pay * <amount> — pay every online player
     default: op
@@ -75,3 +82,85 @@ permissions:
   ibeconomy.bypass.playtime:
     description: Can send money before pay.min-playtime-minutes
     default: op
+  # ---------------------------------------------------------------- 1.1
+  # Игроки (по умолчанию у всех) / Players (everyone by default)
+  ibeconomy.banknote.personal:
+    description: /withdraw <amount> [currency] <player> — personal banknotes
+    default: true
+  ibeconomy.loan:
+    description: /loan — take and repay loans
+    default: true
+  ibeconomy.termdeposit:
+    description: /termdeposit — term deposits
+    default: true
+  ibeconomy.bounty:
+    description: /bounty — place and view bounties
+    default: true
+  ibeconomy.daily:
+    description: /daily — daily reward
+    default: true
+  ibeconomy.lottery:
+    description: /lottery — buy lottery tickets
+    default: true
+  ibeconomy.coinflip:
+    description: /coinflip — coin flip duels
+    default: true
+  ibeconomy.sell:
+    description: /sell — sell items to the server
+    default: true
+  ibeconomy.worth:
+    description: /worth — item prices
+    default: true
+  ibeconomy.shop:
+    description: /donateshop — donation shop
+    default: true
+  ibeconomy.subscriptions:
+    description: /subscriptions — own recurring payments
+    default: true
+  ibeconomy.coins:
+    description: /coins — physical coins
+    default: true
+  ibeconomy.clanbank:
+    description: /clanbank — clan or town bank
+    default: true
+  # Администраторы (OP) / Admins (OP)
+  ibeconomy.eco.undo:
+    description: /eco undo <id> — reverse a transaction
+    default: op
+  ibeconomy.eco.stats:
+    description: /eco stats [days] — economy statistics
+    default: op
+  ibeconomy.treasury:
+    description: /treasury — view the server treasury
+    default: op
+  ibeconomy.treasury.manage:
+    description: /treasury give/take
+    default: op
+  ibeconomy.loan.admin:
+    description: /loan info <player>, /loan forgive <player>
+    default: op
+  ibeconomy.lottery.admin:
+    description: /lottery draw — draw now
+    default: op
+  ibeconomy.open:
+    description: /ibeconomy open <player> <menu> — open menus for players (NPCs, holograms)
+    default: op
+  # Особые (ни у кого по умолчанию) / Special (nobody by default)
+  ibeconomy.tax.exempt:
+    description: No wealth tax
+    default: false
+  ibeconomy.deathloss.exempt:
+    description: No money loss on death
+    default: false
+  ibeconomy.bounty.exempt:
+    description: Cannot be targeted by bounties
+    default: false
+  ibeconomy.bypass.paylimit:
+    description: No daily transfer limit
+    default: false
+  ibeconomy.daily.vip:
+    description: Daily reward multiplier from config.yml (daily.multipliers)
+    default: false
+  ibeconomy.daily.premium:
+    description: Daily reward multiplier from config.yml (daily.multipliers)
+    default: false

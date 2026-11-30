@@ -119,6 +119,7 @@ public final class WebPanel {
                 case "/" -> this.html(exchange, 200, this.page(this.t("web-summary"), this.summary()));
                 case "/top" -> this.html(exchange, 200, this.page(this.t("web-top"), this.top(query.get("c"), query.get("g"))));
                 case "/player" -> this.html(exchange, 200, this.page(this.t("web-player"), this.player(query.get("name"))));
+                case "/stats" -> this.html(exchange, 200, this.page(this.t("web-stats"), this.stats()));
                 case "/logout" -> {
                     String session = this.cookie(exchange);
                     if (session != null) {
@@ -271,7 +272,7 @@ public final class WebPanel {
     private String page(String title, String body) {
         return "<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>IB Economy — "
                 + title + "</title><style>" + STYLE + "</style></head><body><header><b>IB Economy</b><a href='/'>" + this.t("web-summary")
-                + "</a><a href='/player'>" + this.t("web-player") + "</a><a href='/logout'>" + this.t("web-logout") + "</a></header><main><h2>"
+                + "</a><a href='/player'>" + this.t("web-player") + "</a><a href='/stats'>" + this.t("web-stats") + "</a><a href='/logout'>" + this.t("web-logout") + "</a></header><main><h2>"
                 + title + "</h2>" + body + "<p class=muted>" + this.t("web-read-only") + "</p></main></body></html>";
     }
 
@@ -280,6 +281,47 @@ public final class WebPanel {
                 + STYLE + "</style></head><body><main><h2>IB Economy</h2><form method=post action='/login'><input type=password name=token placeholder='token' autofocus> <button>"
                 + this.t("web-login") + "</button></form>" + (error.isEmpty() ? "" : "<p class=err>" + error + "</p>")
                 + "<p class=muted>" + this.t("web-token-hint") + "</p></main></body></html>";
+    }
+
+    /** Статистика экономики: деньги по дням, откуда пришли и куда ушли, казна. / Economy stats page. */
+    private String stats() throws Exception {
+        var extras = this.plugin.extras();
+        if (extras == null || !extras.stats().enabled()) {
+            return "<p class=muted>" + this.t("feature-disabled") + "</p>";
+        }
+        this.plugin.service().accounts().flush();
+        StringBuilder html = new StringBuilder();
+        List<Rows.Flow> flows = extras.stats().flows(7);
+        for (Currency currency : this.plugin.service().currencyManager().all()) {
+            html.append("<h3>").append(esc(currency.namePlural())).append("</h3><table><tr><th>").append(this.t("web-day")).append("</th><th>")
+                    .append(this.t("web-total")).append("</th></tr>");
+            List<Map.Entry<String, java.math.BigDecimal>> days = new java.util.ArrayList<>(extras.stats().daily(currency).entrySet());
+            days.sort(Map.Entry.<String, java.math.BigDecimal>comparingByKey().reversed());
+            for (Map.Entry<String, java.math.BigDecimal> day : days.subList(0, Math.min(14, days.size()))) {
+                html.append("<tr><td>").append(esc(day.getKey())).append("</td><td class=n>").append(esc(currency.format(day.getValue()))).append("</td></tr>");
+            }
+            html.append("</table><table><tr><th>").append(this.t("web-flow")).append("</th><th>7d</th><th>#</th></tr>");
+            for (Rows.Flow flow : flows) {
+                if (flow.currency().equals(currency.id())) {
+                    String type = this.plugin.lang().raw(this.plugin.lang().serverLanguage(), "tx-" + flow.type().toLowerCase(java.util.Locale.ROOT));
+                    html.append("<tr><td>").append(esc(type)).append("</td><td class=n>").append(esc(currency.format(flow.sum())))
+                            .append("</td><td class=n>").append(flow.count()).append("</td></tr>");
+                }
+            }
+            html.append("</table>");
+        }
+        if (extras.treasury().enabled()) {
+            html.append("<h3>").append(this.t("web-treasury")).append("</h3><table>");
+            for (Map.Entry<String, java.math.BigDecimal> entry : extras.treasury().all().entrySet()) {
+                String[] key = entry.getKey().split(":", 2);
+                Currency currency = this.plugin.service().currencyManager().get(key[0]);
+                String amount = currency == null ? entry.getValue().toPlainString() : currency.format(entry.getValue());
+                html.append("<tr><td>").append(esc(currency == null ? key[0] : currency.namePlural())).append("</td><td>")
+                        .append(esc(key.length > 1 ? this.plugin.groupDisplayName(key[1]) : "")).append("</td><td class=n>").append(esc(amount)).append("</td></tr>");
+            }
+            html.append("</table>");
+        }
+        return html.toString();
     }
 
     private List<String> groupsOf(Currency currency) throws Exception {

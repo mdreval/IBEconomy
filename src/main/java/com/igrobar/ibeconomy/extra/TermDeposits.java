@@ -1,0 +1,250 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.storage.Rows;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+
+/**
+ * Срочные вклады: деньги замораживаются на срок под процент. Забрал раньше — проценты сгорают.
+ * Term deposits: money is locked for a term at interest. Closing early loses the interest.
+ * Запись: amount = вклад, extra = "план;процент", until = конец срока. / Record layout.
+ */
+public final class TermDeposits extends Feature {
+    public static final String KIND = "term";
+
+    public TermDeposits(IBEconomy plugin) {
+        super(plugin);
+    }
+
+    @Override
+    protected String path() {
+        return "term-deposits";
+    }
+
+    record Plan(String id, long days, BigDecimal percent, BigDecimal min, BigDecimal max) {
+    }
+
+    List<Plan> plans() {
+        List<Plan> plans = new ArrayList<>();
+        ConfigurationSection section = this.config.getConfigurationSection("plans");
+        if (section == null) {
+            return plans;
+        }
+        for (String id : section.getKeys(false)) {
+            ConfigurationSection plan = section.getConfigurationSection(id);
+            if (plan != null) {
+                plans.add(new Plan(id.toLowerCase(Locale.ROOT), Math.max(1, plan.getLong("days", 7)), this.money(plan, "percent", "0"),
+                        this.money(plan, "min", "1"), this.money(plan, "max", "0")));
+            }
+        }
+        return plans;
+    }
+
+    List<Rows.Record> deposits(UUID uuid) {
+        try {
+            return this.storage().records(KIND, uuid);
+        } catch (SQLException exception) {
+            return List.of();
+        }
+    }
+
+    @Override
+    public void minute() {
+        if (!this.primary()) {
+            return;
+        }
+        try {
+            for (Rows.Record record : this.storage().recordsDue(KIND, System.currentTimeMillis())) {
+                this.close(record, true);
+            }
+        } catch (SQLException exception) {
+            this.plugin.getLogger().warning("Term deposits: " + exception.getMessage());
+        }
+    }
+
+    /** Закрыть вклад: с процентами (срок вышел) или без. / Close a deposit with or without interest. */
+    boolean close(Rows.Record record, boolean matured) throws SQLException {
+        if (!this.storage().deleteRecord(record.id())) {
+            return false;
+        }
+        Currency currency = this.currency(record.currency());
+        this.accounts().deposit(record.uuid(), currency, record.group(), record.amount(), TxType.TERM_CLOSE, "term", null, "term #" + record.id());
+        BigDecimal interest = BigDecimal.ZERO;
+        if (matured) {
+            String[] parts = record.extra() == null ? new String[0] : record.extra().split(";");
+            BigDecimal percent = parts.length > 1 ? new BigDecimal(parts[1]) : BigDecimal.ZERO;
+            interest = currency.scale(percent(record.amount(), percent));
+            if (interest.signum() > 0) {
+                if (this.config.getBoolean("interest-from-treasury", false)) {
+                    if (!this.treasury().pay(record.uuid(), currency, record.group(), interest, "term", "term #" + record.id() + " interest").success()) {
+                        interest = BigDecimal.ZERO;
+                    }
+                } else {
+                    this.accounts().deposit(record.uuid(), currency, record.group(), interest, TxType.INTEREST, "term", null, "term #" + record.id() + " interest");
+                }
+            }
+        }
+        this.tell(record.uuid(), matured ? "term-matured" : "term-closed", "%amount%", currency.format(record.amount()),
+                "%interest%", currency.format(interest), "%id%", String.valueOf(record.id()));
+        return true;
+    }
+
+    @Override
+    public List<BaseCommand> commands() {
+        TermDeposits terms = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("termdeposit"), this.commandAliases(List.of("term")), "ibeconomy.termdeposit") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                String action = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
+                switch (action) {
+                    case "open" -> this.open(player, label, args);
+                    case "close" -> this.close(player, label, args);
+                    default -> this.async(() -> terms.list(player, label));
+                }
+            }
+
+            private void open(Player player, String label, String[] args) {
+                if (args.length < 3) {
+                    this.send(player, "usage-term", "%label%", label);
+                    return;
+                }
+                Plan plan = null;
+                for (Plan candidate : terms.plans()) {
+                    if (candidate.id().equalsIgnoreCase(args[1])) {
+                        plan = candidate;
+                    }
+                }
+                if (plan == null) {
+                    this.send(player, "term-unknown-plan", "%plan%", args[1]);
+                    return;
+                }
+                if (terms.blocked(player)) {
+                    return;
+                }
+                Currency currency = terms.currency();
+                BigDecimal amount = this.amount(player, currency, args[2]);
+                if (amount == null) {
+                    return;
+                }
+                if (amount.compareTo(plan.min()) < 0 || plan.max().signum() > 0 && amount.compareTo(plan.max()) > 0) {
+                    this.send(player, "term-limits", "%min%", currency.format(plan.min()), "%max%", plan.max().signum() > 0 ? currency.format(plan.max()) : "∞");
+                    return;
+                }
+                Plan chosen = plan;
+                String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
+                this.async(() -> {
+                    if (terms.deposits(player.getUniqueId()).size() >= terms.config.getInt("max-active", 3)) {
+                        this.send(player, "term-max", "%max%", String.valueOf(terms.config.getInt("max-active", 3)));
+                        return;
+                    }
+                    if (!terms.accounts().withdraw(player.getUniqueId(), currency, group, amount, TxType.TERM_OPEN, player.getName(), null, "term " + chosen.id()).success()) {
+                        this.send(player, "result-not-enough", "%balance%", currency.format(terms.accounts().balance(player.getUniqueId(), currency, group)));
+                        return;
+                    }
+                    try {
+                        terms.storage().addRecord(KIND, player.getUniqueId(), group, currency.id(), amount, chosen.id() + ";" + chosen.percent().toPlainString(),
+                                System.currentTimeMillis() + chosen.days() * 86_400_000L);
+                    } catch (SQLException exception) {
+                        terms.accounts().deposit(player.getUniqueId(), currency, group, amount, TxType.DEPOSIT, "refund", null, "term failed");
+                        this.send(player, "error", "%error%", exception.getMessage());
+                        return;
+                    }
+                    BigDecimal interest = currency.scale(percent(amount, chosen.percent()));
+                    this.send(player, "term-opened", "%amount%", currency.format(amount), "%days%", String.valueOf(chosen.days()),
+                            "%interest%", currency.format(interest));
+                });
+            }
+
+            private void close(Player player, String label, String[] args) {
+                if (args.length < 2) {
+                    this.send(player, "usage-term", "%label%", label);
+                    return;
+                }
+                this.async(() -> {
+                    long id = number(args[1].replace("#", ""), -1);
+                    for (Rows.Record record : terms.deposits(player.getUniqueId())) {
+                        if (record.id() == id) {
+                            try {
+                                terms.close(record, record.until() <= System.currentTimeMillis());
+                            } catch (SQLException exception) {
+                                this.send(player, "error", "%error%", exception.getMessage());
+                            }
+                            return;
+                        }
+                    }
+                    this.send(player, "term-not-found", "%id%", args[1]);
+                });
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                if (args.length == 1) {
+                    return List.of("list", "open", "close");
+                }
+                if (args.length == 2 && args[0].equalsIgnoreCase("open")) {
+                    List<String> ids = new ArrayList<>();
+                    for (Plan plan : terms.plans()) {
+                        ids.add(plan.id());
+                    }
+                    return ids;
+                }
+                return args.length == 3 ? List.of("1000", "10000") : List.of();
+            }
+        });
+    }
+
+    void list(Player player, String label) {
+        Currency currency = this.currency();
+        this.send(player, "term-plans");
+        for (Plan plan : this.plans()) {
+            this.raw(player, "term-plan-line", "%plan%", plan.id(), "%days%", String.valueOf(plan.days()), "%percent%", plan.percent().toPlainString(),
+                    "%min%", currency.format(plan.min()), "%max%", plan.max().signum() > 0 ? currency.format(plan.max()) : "∞");
+        }
+        List<Rows.Record> deposits = this.deposits(player.getUniqueId());
+        this.raw(player, "term-active", "%count%", String.valueOf(deposits.size()));
+        for (Rows.Record record : deposits) {
+            Currency recordCurrency = this.currency(record.currency());
+            String[] parts = record.extra() == null ? new String[] {"?"} : record.extra().split(";");
+            this.raw(player, "term-line", "%id%", String.valueOf(record.id()), "%plan%", parts[0], "%amount%", recordCurrency.format(record.amount()),
+                    "%time%", duration(record.until() - System.currentTimeMillis()), "%map%", this.mapName(recordCurrency, record.group(), player));
+        }
+        this.raw(player, "usage-term", "%label%", label);
+    }
+
+    /** %ibeco_terms_count%, %ibeco_terms_total% (+ _formatted / _short). */
+    @Override
+    public String placeholder(OfflinePlayer player, String params) {
+        if (!params.startsWith("terms_") || player == null) {
+            return null;
+        }
+        List<Rows.Record> deposits = this.deposits(player.getUniqueId());
+        String base = unstyled(params);
+        if (base.equals("terms_count")) {
+            return String.valueOf(deposits.size());
+        }
+        if (base.equals("terms_total")) {
+            BigDecimal total = BigDecimal.ZERO;
+            for (Rows.Record record : deposits) {
+                total = total.add(record.amount());
+            }
+            return style(this.currency(), total, params);
+        }
+        return null;
+    }
+}

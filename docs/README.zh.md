@@ -35,6 +35,11 @@
 - **10 种语言**：英语、俄语、乌克兰语、德语、西班牙语、法语、波兰语、葡萄牙语、土耳其语、中文。每个玩家都可以看到自己游戏语言的消息。
 - 首日即支持 **Folia**。
 - **服务器网络**（BungeeCord、Velocity、Waterfall）：一个设置即可让所有服务器共用资金。默认关闭 — 单服务器不需要 MySQL。
+- **服务器国库（1.1）。** 税费、手续费和损失不再凭空消失，而是进入国库；管理员从国库发放奖品和贷款。
+- **金融（1.1）。** 带利息和逾期罚款的贷款、定期存款、财富税、不活跃税、`/eco undo` 和经济统计。
+- **游戏机制（1.1）。** 指定地图上的死亡掉钱、悬赏、连续签到的每日奖励、彩票、抛硬币。
+- **交易（1.1）。** 按地图定价并有每日上限的 `/sell` 和 `/worth`、捐赠货币商店、定期付款（领地租金、VIP 会费）、记名支票、防复制的实体硬币。
+- **集成（1.1）。** 公会和城镇金库（SimpleClans、Towny 等）、通过 DiscordSRV 的 Discord 机器人命令、供 NPC 和全息图使用的 `/ibe open`、多语言地图名、到账时的 ActionBar 和音效、每日转账上限。
 
 ## 截图
 
@@ -110,6 +115,37 @@
 
 工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
 
+## 1.1 新功能
+
+下面每个功能在 `config.yml` 中都有独立的部分和 `enabled: true/false`；关闭的功能不会注册命令，也不会做任何事。从 1.0 升级后，新部分会**自动追加到你的 config.yml 末尾**（你的设置和注释保持不变）。修改数值后执行 `/ibeconomy reload`。
+
+| 功能 | `config.yml` 部分 | 默认 | 命令 |
+|---|---|---|---|
+| 服务器国库：收取税费和手续费，发放奖品和贷款 | `treasury` | 开 | `/treasury` |
+| 财富税：对超过门槛的部分按比例征收 | `wealth-tax` | 关 | — |
+| 对 N 天未上线玩家征收的不活跃税 | `inactive-tax` | 关 | — |
+| 带利息、期限、逾期罚款和禁止转账的贷款 | `loans` | 关 | `/loan` |
+| 定期存款：资金锁定 N 天，利率更高 | `term-deposits` | 关 | `/termdeposit` |
+| 按历史记录中的编号撤销任意操作 | `undo` | 开 | `/eco undo <编号>` |
+| 经济统计：按类型显示产生和回收的资金 | `stats` | 开 | `/eco stats [天数]`、网页面板 |
+| 指定地图上的死亡掉钱（给击杀者、变成支票或进入国库） | `death-loss` | 关 | — |
+| 玩家悬赏 | `bounty` | 关 | `/bounty` |
+| 带连续奖励和权限倍率的每日奖励 | `daily` | 开 | `/daily` |
+| 每张地图独立奖池的彩票 | `lottery` | 关 | `/lottery` |
+| 两名玩家之间的抛硬币 | `coinflip` | 关 | `/coinflip` |
+| 向服务器出售物品，`prices.yml` 中按地图定价，每日上限 | `sell` | 关 | `/sell`、`/worth` |
+| 基于 `shop.yml` 的捐赠货币商店 | `donation-shop` | 关 | `/donateshop` |
+| 定期付款：按领地方块数收租、VIP 会费 | `subscriptions` | 关 | `/subscriptions` |
+| 带发行账本防复制的实体硬币 | `coins` | 关 | `/coins` |
+| 公会或城镇金库（通过 PlaceholderAPI 支持任意公会插件） | `clans` | 关 | `/clanbank` |
+| 通过 DiscordSRV 的 Discord 机器人命令 | `discord-bot` | 关 | `!balance`、`!top` |
+| 到账时的 ActionBar 和音效 | `notifications` | 开 | — |
+| 每种货币的每日转账上限 | `pay-limit` | 关 | — |
+
+其他新内容：记名支票 `/withdraw <金额> [货币] <玩家>`（`banknotes.personal`）、`group-names` 中的多语言地图名（`survival_group: {en: Survival, zh: 生存}`）、`network.run-global-tasks`（服务器网络中只有一台服务器计算税、彩票和存款）、供 NPC 和全息图使用的 `/ibe open <玩家> <菜单>`（Citizens、FancyNpcs、DecentHolograms：作为控制台命令执行），以及每条历史记录开头供 `/eco undo` 使用的 `#编号`。
+
+**不要混淆：** **支票**（`/withdraw`，1.0 起就有，开启）是一张固定金额的纸，右键兑现一次；**抛硬币**（`/coinflip`，关闭）不是物品，而是两名玩家之间 50/50 的赌注；**实体硬币**（`/coins`，关闭）是以可堆叠金质物品（1、10、100）形式存在的钱。记名支票默认开启（`banknotes.personal: true`）。
+
 ## 命令
 
 ### 玩家
@@ -128,6 +164,18 @@
 | `/history [货币] [页]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
+| `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |
+| `/loan [take <金额>\|repay [金额\|all]]` | `credit` | 贷款 | `ibeconomy.loan` |
+| `/termdeposit [open <方案> <金额>\|close <编号>]` | `term` | 定期存款 | `ibeconomy.termdeposit` |
+| `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
+| `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
+| `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |
+| `/coinflip <玩家> <金额>` · `accept\|deny <玩家>` | `cf` | 抛硬币 | `ibeconomy.coinflip` |
+| `/sell [hand\|all\|<物品>]` · `/worth [物品]` | | 向服务器出售物品、查看价格 | `ibeconomy.sell`、`ibeconomy.worth` |
+| `/donateshop` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
+| `/subscriptions` | `subs` | 自己的定期付款 | `ibeconomy.subscriptions` |
+| `/coins withdraw <金额>` · `deposit [hand\|all]` | `coin` | 实体硬币 | `ibeconomy.coins` |
+| `/clanbank [deposit\|withdraw <金额>]` | `cbank` | 公会金库（取款：仅首领） | `ibeconomy.clanbank` |
 
 ### 管理员
 
@@ -147,6 +195,12 @@
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
 | `/ibeconomy freeze\|unfreeze <玩家>` · `frozen` | 保护：冻结玩家的资金 |
 | `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |
+| `/eco undo <编号>` | 撤销操作（`/eco history` 中的 `#编号`）；转账会退还给付款人 |
+| `/eco stats [天数]` | 经济统计：总额、按类型产生和回收的资金 |
+| `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` | 服务器国库 |
+| `/lottery draw` | 立即开奖 |
+| `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
+| `/ibeconomy open <玩家> <top\|history\|bank\|shop\|命令...>` | 为玩家打开菜单（NPC、全息图、按钮） |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
 
@@ -175,6 +229,20 @@
 | `ibeconomy.bypass.cooldown` | 无人 | 无转账冷却 |
 | `ibeconomy.bypass.playtime` | op | 可在满足 `pay.min-playtime-minutes` 之前转账 |
 | `ibeconomy.top.exempt` | 无人 | 永不显示在排行榜 |
+| `ibeconomy.banknote.personal` | 所有人 | 记名支票 |
+| `ibeconomy.loan` · `termdeposit` · `daily` · `lottery` · `bounty` · `coinflip` | 所有人 | 1.1 玩家命令 |
+| `ibeconomy.sell` · `worth` · `shop` · `subscriptions` · `coins` · `clanbank` | 所有人 | 1.1 玩家命令 |
+| `ibeconomy.eco.undo` · `eco.stats` | op | `/eco undo`、`/eco stats` |
+| `ibeconomy.treasury` · `treasury.manage` | op | 查看和管理国库 |
+| `ibeconomy.loan.admin` · `lottery.admin` | op | `/loan info\|forgive`、`/lottery draw` |
+| `ibeconomy.open` | op | `/ibeconomy open` |
+| `ibeconomy.tax.exempt` | 无人 | 免财富税 |
+| `ibeconomy.deathloss.exempt` | 无人 | 死亡不掉钱 |
+| `ibeconomy.bounty.exempt` | 无人 | 不能被悬赏 |
+| `ibeconomy.bypass.paylimit` | 无人 | 无每日转账上限 |
+| `ibeconomy.daily.vip` · `daily.premium` | 无人 | 每日奖励倍率（`daily.multipliers`，可添加任意权限） |
+
+1.1 的所有管理员权限都包含在 `ibeconomy.admin` 中。LuckPerms 示例：`/lp group default permission set ibeconomy.coinflip false`（对玩家关闭某个命令）、`/lp group vip permission set ibeconomy.daily.vip true`、`/lp group admin permission set ibeconomy.tax.exempt true`。
 
 普通玩家无法修改他人余额：所有此类命令都需要 `ibeconomy.eco` 或 `ibeconomy.admin`。
 
@@ -194,6 +262,16 @@
 | `%ibeco_group%` | 当前地图 |
 | `%ibeco_server_total_<货币>%` | 服务器上该货币的总额 |
 | `%ibeco_paytoggle%` | 是否接受转账 |
+| `%ibeco_treasury%` · `%ibeco_treasury_<货币>[_<地图>]%` | 国库余额 |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | 贷款：欠款、剩余时间、`true/false` |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | 定期存款：数量和总额 |
+| `%ibeco_bounty%` | 玩家的悬赏 |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | 每日奖励 |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | 彩票 |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | 公会金库 |
+| `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 |
+
+金额类变量末尾也可以加 `_formatted` 和 `_short`。
 
 ## 配置
 
@@ -208,6 +286,7 @@
 - `banknotes`、`bank`、`exchange` — 第 2 阶段功能，每项都可关闭；
 - `shared-accounts`、`protection`、`web-panel`、`discord`、`backups`；
 - `commands` — 所有命令的名称和别名，或 `enabled: false`。
+- 1.1 功能——每个都有自己的部分（见上方“1.1 新功能”）；`prices.yml`——`/sell` 价格，`shop.yml`——捐赠商店商品。两个文件都会在启用对应功能时生成。
 
 赞助商店用控制台命令发放赞助货币，例如 `rubies give {name} 100` 或 `eco give {name} 100 rubies order:{id}`。
 

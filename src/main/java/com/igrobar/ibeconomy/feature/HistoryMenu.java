@@ -118,7 +118,7 @@ public final class HistoryMenu implements MenuHolder {
                 List<String> lore = new ArrayList<>();
                 for (String line : plugin.lang().get(viewer, "menu-history-lore", "%time%", format.format(new Date(row.time())),
                         "%balance%", currency == null ? row.balance().toPlainString() : currency.format(row.balance()),
-                        "%map%", plugin.groupDisplayName(row.group()), "%other%", other.isEmpty() ? "-" : other,
+                        "%map%", plugin.groupDisplayName(row.group(), viewer), "%other%", other.isEmpty() ? "-" : other,
                         "%reason%", row.reason() == null ? "-" : row.reason()).split("\n")) {
                     lore.add(line);
                 }

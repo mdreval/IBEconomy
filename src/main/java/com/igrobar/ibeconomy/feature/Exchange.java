@@ -93,6 +93,9 @@ public final class Exchange {
                         this.send(sender, "result-limit", "%max%", to.maxBalance() == null ? "-" : to.format(to.maxBalance()));
                         return;
                     }
+                    if (this.plugin.extras() != null) {
+                        this.plugin.extras().treasury().collect("exchange-fee", to, to.storageGroup(group), to.scale(feeAmount), "exchange fee " + player.getName());
+                    }
                     this.send(sender, "exchange-done", "%from%", from.format(amount), "%to%", to.format(result), "%fee%", to.format(to.scale(feeAmount)));
                 });
             }

@@ -64,7 +64,7 @@ public final class BalanceCommand extends BaseCommand {
             String current = service.groupOf(uuid);
             if (chosen == null) {
                 this.send(sender, self ? "balance-header-self" : "balance-header-other", "%player%", shownName,
-                        "%map%", this.plugin.groupDisplayName(current));
+                        "%map%", this.plugin.groupDisplayName(current, sender));
                 for (Currency each : service.currencyManager().all()) {
                     if (this.canUse(sender, each)) {
                         BigDecimal value = service.accounts().balance(uuid, each, current);
@@ -84,7 +84,7 @@ public final class BalanceCommand extends BaseCommand {
             Map<String, BigDecimal> groups = service.accounts().balancesByGroup(uuid, chosen);
             for (Map.Entry<String, BigDecimal> entry : groups.entrySet()) {
                 this.raw(sender, entry.getKey().equals(current) ? "balance-group-line-current" : "balance-group-line",
-                        "%map%", this.plugin.groupDisplayName(entry.getKey()), "%amount%", chosen.format(entry.getValue()));
+                        "%map%", this.plugin.groupDisplayName(entry.getKey(), sender), "%amount%", chosen.format(entry.getValue()));
             }
         });
     }

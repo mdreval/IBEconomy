@@ -79,6 +79,9 @@ public final class PayCommand extends BaseCommand {
             return;
         }
         BigDecimal total = amount.multiply(BigDecimal.valueOf(targets.size()));
+        if (plugin.extras() != null && !plugin.extras().payLimit().allow(player, currency, total)) {
+            return;
+        }
         Runnable action = () -> {
             EcoService service = plugin.service();
             String group = service.groupOf(player.getUniqueId());
@@ -94,6 +97,9 @@ public final class PayCommand extends BaseCommand {
                 if (service.accounts().transfer(player.getUniqueId(), target.getUniqueId(), currency, group, group, amount, BigDecimal.ZERO,
                         "pay * " + player.getName()).success()) {
                     paid++;
+                    if (plugin.extras() != null) {
+                        plugin.extras().payLimit().add(player.getUniqueId(), currency, amount);
+                    }
                     lang.send(target, "pay-received", "%amount%", currency.format(amount), "%player%", player.getName());
                 }
             }
@@ -162,6 +168,9 @@ public final class PayCommand extends BaseCommand {
                         "%player%", target.name()), () -> pay(plugin, player, target.name(), amount.toPlainString(), currency, true));
                 return;
             }
+            if (plugin.extras() != null && !plugin.extras().payLimit().allow(player, currency, amount)) {
+                return;
+            }
             BigDecimal tax = BigDecimal.ZERO;
             if (currency.payTaxPercent().signum() > 0 && !player.hasPermission("ibeconomy.bypass.tax")) {
                 tax = currency.scale(amount.multiply(currency.payTaxPercent()).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN));
@@ -173,10 +182,15 @@ public final class PayCommand extends BaseCommand {
                 Messages.result(plugin, player, result, currency);
                 return;
             }
+            if (plugin.extras() != null) {
+                plugin.extras().payLimit().add(player.getUniqueId(), currency, amount);
+                // налог с перевода идёт в казну сервера / the transfer tax goes to the server treasury
+                plugin.extras().treasury().collect("pay-tax", currency, currency.storageGroup(group), tax, "pay tax " + player.getName());
+            }
             if (currency.payCooldownSeconds() > 0) {
                 COOLDOWNS.put(cooldownKey, System.currentTimeMillis() + currency.payCooldownSeconds() * 1000L);
             }
-            String map = plugin.groupDisplayName(currency.storageGroup(group));
+            String map = plugin.groupDisplayName(currency.storageGroup(group), player);
             if (tax.signum() > 0) {
                 lang.send(player, "pay-sent-tax", "%amount%", currency.format(amount), "%player%", target.name(), "%tax%", currency.format(tax),
                         "%balance%", currency.format(result.balance()), "%map%", map);

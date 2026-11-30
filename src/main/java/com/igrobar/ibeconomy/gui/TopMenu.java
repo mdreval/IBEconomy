@@ -42,7 +42,7 @@ public final class TopMenu implements InventoryHolder {
         int pages = Math.max(1, (top.size() + PER_PAGE - 1) / PER_PAGE);
         int page = Math.max(0, Math.min(requestedPage, pages - 1));
         TopMenu menu = new TopMenu(currency, group, page);
-        String map = currency.perWorldGroup() ? plugin.groupDisplayName(currency.storageGroup(group)) : "-";
+        String map = currency.perWorldGroup() ? plugin.groupDisplayName(currency.storageGroup(group), player) : "-";
         String title = plugin.lang().get(player, "menu-top-title", "%currency%", currency.namePlural(), "%map%", map,
                 "%page%", String.valueOf(page + 1), "%pages%", String.valueOf(pages));
         Inventory inventory = Bukkit.createInventory(menu, 54, title.length() > 64 ? title.substring(0, 64) : title);

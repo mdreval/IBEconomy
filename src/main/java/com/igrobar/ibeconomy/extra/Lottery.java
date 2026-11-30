@@ -1,0 +1,258 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.storage.Rows;
+import java.math.BigDecimal;
+import java.security.SecureRandom;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+/**
+ * Лотерея: билеты копят банк, раз в N часов случайный победитель (шанс по числу билетов) забирает всё.
+ * Lottery: tickets fill the pot, every N hours a random winner (chance by tickets) takes it all.
+ * Билеты — записи "ticket" (amount = число билетов), банк — meta "lottery.pot:<карта>". / Tickets are records, the pot is meta.
+ */
+public final class Lottery extends Feature {
+    public static final String KIND = "ticket";
+    private final SecureRandom random = new SecureRandom();
+
+    public Lottery(IBEconomy plugin) {
+        super(plugin);
+    }
+
+    @Override
+    protected String path() {
+        return "lottery";
+    }
+
+    BigDecimal pot(String group) {
+        try {
+            String value = this.storage().getMeta("lottery.pot:" + group);
+            return value == null ? BigDecimal.ZERO : new BigDecimal(value);
+        } catch (SQLException | NumberFormatException exception) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+    long next() {
+        try {
+            return number(this.storage().getMeta("lottery.next"), 0);
+        } catch (SQLException exception) {
+            return 0;
+        }
+    }
+
+    long interval() {
+        return Math.max(1, this.config.getLong("draw-every-hours", 24)) * 3_600_000L;
+    }
+
+    Rows.Record ticket(UUID uuid, String group) {
+        try {
+            for (Rows.Record record : this.storage().records(KIND, uuid)) {
+                if (record.group().equals(group)) {
+                    return record;
+                }
+            }
+        } catch (SQLException ignored) {
+            // нет / none
+        }
+        return null;
+    }
+
+    @Override
+    public void minute() {
+        if (!this.primary()) {
+            return;
+        }
+        long next = this.next();
+        long now = System.currentTimeMillis();
+        try {
+            if (next == 0) {
+                this.storage().setMeta("lottery.next", String.valueOf(now + this.interval()));
+                return;
+            }
+            if (now >= next) {
+                this.storage().setMeta("lottery.next", String.valueOf(now + this.interval()));
+                this.draw();
+            }
+        } catch (SQLException exception) {
+            this.plugin.getLogger().warning("Lottery: " + exception.getMessage());
+        }
+    }
+
+    /** Розыгрыш на всех картах (в фоне). / Draw on every map (background). */
+    public synchronized void draw() throws SQLException {
+        Map<String, List<Rows.Record>> byGroup = new HashMap<>();
+        for (Rows.Record record : this.storage().records(KIND, null)) {
+            byGroup.computeIfAbsent(record.group(), key -> new ArrayList<>()).add(record);
+        }
+        int minPlayers = Math.max(1, this.config.getInt("min-players", 2));
+        for (Map.Entry<String, List<Rows.Record>> entry : byGroup.entrySet()) {
+            List<Rows.Record> tickets = entry.getValue();
+            String group = entry.getKey();
+            if (tickets.size() < minPlayers) {
+                // мало участников — билеты и банк переходят на следующий розыгрыш / too few players — carried over
+                continue;
+            }
+            long total = 0;
+            for (Rows.Record record : tickets) {
+                total += record.amount().longValue();
+            }
+            long pick = total <= 0 ? 0 : (long) (this.random.nextDouble() * total);
+            Rows.Record winner = tickets.get(0);
+            for (Rows.Record record : tickets) {
+                pick -= record.amount().longValue();
+                if (pick < 0) {
+                    winner = record;
+                    break;
+                }
+            }
+            Currency currency = this.currency(winner.currency());
+            BigDecimal pot = this.pot(group);
+            for (Rows.Record record : tickets) {
+                this.storage().deleteRecord(record.id());
+            }
+            this.storage().setMeta("lottery.pot:" + group, null);
+            if (pot.signum() <= 0) {
+                continue;
+            }
+            this.accounts().deposit(winner.uuid(), currency, group, pot, TxType.LOTTERY_WIN, "lottery", null, "lottery");
+            OfflinePlayer player = Bukkit.getOfflinePlayer(winner.uuid());
+            String name = player.getName() == null ? "?" : player.getName();
+            String amount = currency.format(pot);
+            if (this.config.getBoolean("broadcast", true)) {
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    this.send(online, "lottery-won", "%player%", name, "%amount%", amount, "%map%", this.mapName(currency, group, online),
+                            "%tickets%", String.valueOf(total));
+                }
+            }
+            if (this.plugin.discord() != null && this.config.getBoolean("discord", true)) {
+                this.plugin.discord().send(":tickets: " + name + " — " + com.igrobar.ibeconomy.util.Text.strip(amount));
+            }
+        }
+    }
+
+    @Override
+    public List<BaseCommand> commands() {
+        Lottery lottery = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("lottery"), this.commandAliases(List.of("lotto")), "ibeconomy.lottery") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                String action = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
+                if (action.equals("draw")) {
+                    if (!sender.hasPermission("ibeconomy.lottery.admin")) {
+                        this.send(sender, "no-permission");
+                        return;
+                    }
+                    this.async(() -> {
+                        try {
+                            lottery.storage().setMeta("lottery.next", String.valueOf(System.currentTimeMillis() + lottery.interval()));
+                            lottery.draw();
+                            this.send(sender, "lottery-drawn");
+                        } catch (SQLException exception) {
+                            this.send(sender, "error", "%error%", exception.getMessage());
+                        }
+                    });
+                    return;
+                }
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                Currency currency = lottery.currency();
+                String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
+                if (action.equals("buy")) {
+                    long count = args.length > 1 ? number(args[1], -1) : 1;
+                    if (count <= 0) {
+                        this.send(sender, "invalid-amount", "%input%", args.length > 1 ? args[1] : "?");
+                        return;
+                    }
+                    if (lottery.blocked(player)) {
+                        return;
+                    }
+                    this.async(() -> lottery.buy(player, currency, group, count));
+                    return;
+                }
+                this.async(() -> {
+                    Rows.Record ticket = lottery.ticket(player.getUniqueId(), group);
+                    this.send(sender, "lottery-info", "%pot%", currency.format(lottery.pot(group)),
+                            "%tickets%", ticket == null ? "0" : ticket.amount().toBigInteger().toString(),
+                            "%price%", currency.format(lottery.money("ticket-price", "100")),
+                            "%time%", duration(lottery.next() - System.currentTimeMillis()), "%label%", label);
+                });
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                if (args.length == 1) {
+                    return sender.hasPermission("ibeconomy.lottery.admin") ? List.of("info", "buy", "draw") : List.of("info", "buy");
+                }
+                return args.length == 2 ? List.of("1", "5", "10") : List.of();
+            }
+        });
+    }
+
+    synchronized void buy(Player player, Currency currency, String group, long count) {
+        UUID uuid = player.getUniqueId();
+        long max = Math.max(1, this.config.getLong("max-tickets", 10));
+        Rows.Record ticket = this.ticket(uuid, group);
+        long have = ticket == null ? 0 : ticket.amount().longValue();
+        if (have + count > max) {
+            this.send(player, "lottery-max", "%max%", String.valueOf(max), "%have%", String.valueOf(have));
+            return;
+        }
+        BigDecimal price = this.money("ticket-price", "100");
+        BigDecimal cost = currency.scale(price.multiply(BigDecimal.valueOf(count)));
+        if (!this.accounts().withdraw(uuid, currency, group, cost, TxType.LOTTERY_BUY, player.getName(), null, "lottery x" + count).success()) {
+            this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(uuid, currency, group)));
+            return;
+        }
+        BigDecimal fee = currency.scale(percent(cost, this.money("treasury-percent", "10")));
+        try {
+            if (ticket == null) {
+                this.storage().addRecord(KIND, uuid, group, currency.id(), BigDecimal.valueOf(count), null, 0);
+            } else {
+                this.storage().updateRecord(ticket.id(), ticket.amount(), BigDecimal.valueOf(have + count), null, 0);
+            }
+            this.storage().setMeta("lottery.pot:" + group, this.pot(group).add(cost.subtract(fee)).toPlainString());
+        } catch (SQLException exception) {
+            this.accounts().deposit(uuid, currency, group, cost, TxType.DEPOSIT, "refund", null, "lottery failed");
+            this.send(player, "error", "%error%", exception.getMessage());
+            return;
+        }
+        this.treasury().collect("lottery", currency, group, fee, null);
+        this.send(player, "lottery-bought", "%count%", String.valueOf(count), "%cost%", currency.format(cost), "%pot%", currency.format(this.pot(group)));
+    }
+
+    /** %ibeco_lottery_pot%, %ibeco_lottery_tickets%, %ibeco_lottery_next%. */
+    @Override
+    public String placeholder(OfflinePlayer player, String params) {
+        if (!params.startsWith("lottery_")) {
+            return null;
+        }
+        Currency currency = this.currency();
+        String group = currency.storageGroup(player == null ? com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP : this.group(player.getUniqueId()));
+        String base = unstyled(params);
+        return switch (base) {
+            case "lottery_pot" -> style(currency, this.pot(group), params);
+            case "lottery_tickets" -> {
+                Rows.Record ticket = player == null ? null : this.ticket(player.getUniqueId(), group);
+                yield ticket == null ? "0" : ticket.amount().toBigInteger().toString();
+            }
+            case "lottery_next" -> duration(this.next() - System.currentTimeMillis());
+            default -> null;
+        };
+    }
+}

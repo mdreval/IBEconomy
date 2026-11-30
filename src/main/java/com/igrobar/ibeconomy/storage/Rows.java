@@ -24,6 +24,21 @@ public final class Rows {
     public record Income(String currency, BigDecimal amount, int count) {
     }
 
+    /** Операция с номером из базы. / A transaction with its database id. */
+    public record TxEntry(long id, Transaction tx) {
+    }
+
+    /**
+     * Запись функций 1.1: кредит, вклад, награда за голову, билеты лотереи...
+     * A 1.1 feature record: loan, term deposit, bounty, lottery tickets...
+     */
+    public record Record(long id, String kind, UUID uuid, String group, String currency, BigDecimal amount, String extra, long created, long until) {
+    }
+
+    /** Сумма операций одного типа (статистика). / Sum of one operation type (statistics). */
+    public record Flow(String currency, String type, BigDecimal sum, long count) {
+    }
+
     /** Сообщение синхронизации сети. / A network sync message. */
     public record SyncMessage(long id, String origin, String payload) {
     }

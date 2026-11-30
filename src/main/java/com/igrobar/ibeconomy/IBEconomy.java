@@ -58,6 +58,9 @@ public final class IBEconomy extends JavaPlugin {
     private final CurrencyManager currencies = new CurrencyManager();
     private final WorldGroups groups = new WorldGroups();
     private final Map<String, String> groupNames = new HashMap<>();
+    /** Названия карт на разных языках: группа → язык → название. / Map names per language. */
+    private final Map<String, Map<String, String>> groupNamesByLanguage = new HashMap<>();
+    private com.igrobar.ibeconomy.extra.Extras extras;
     private Tasks tasks;
     private Storage storage;
     private AccountManager accounts;
@@ -132,6 +135,12 @@ public final class IBEconomy extends JavaPlugin {
         this.backups = new com.igrobar.ibeconomy.feature.Backups(this);
         this.guard = new com.igrobar.ibeconomy.feature.Guard(this);
         this.tasks.async(this.guard::load);
+        this.extras = new com.igrobar.ibeconomy.extra.Extras(this);
+        this.extras.load(this.getConfig());
+        this.extras.prepare();
+        this.extras.registerListeners();
+        // DiscordSRV подключается к Discord позже нас / DiscordSRV connects after us
+        this.tasks.globalLater(this.extras::startLate, 200L);
         this.startWeb();
 
         this.commands = new CommandRegistry(this);
@@ -184,6 +193,9 @@ public final class IBEconomy extends JavaPlugin {
         if (this.commands != null) {
             this.commands.unregisterAll();
         }
+        if (this.extras != null) {
+            this.extras.shutdown();
+        }
         if (this.accounts != null) {
             this.accounts.flush();
         }
@@ -208,8 +220,21 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
+    /** Разделы, которые появились в 1.1 и дописываются в старый config.yml. / Sections added in 1.1. */
+    private static final List<String> NEW_SECTIONS = List.of("treasury", "wealth-tax", "inactive-tax", "loans", "term-deposits", "undo", "stats",
+            "death-loss", "bounty", "daily", "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot",
+            "notifications", "pay-limit");
+
     private void loadFiles() {
         this.saveDefaultConfig();
+        try (java.io.InputStream defaults = this.getResource("config.yml")) {
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, new File(this.getDataFolder(), "config.yml"), NEW_SECTIONS);
+            if (!added.isEmpty()) {
+                this.getLogger().info("New settings were added to the end of config.yml: " + String.join(", ", added));
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
+        }
         this.reloadConfig();
         this.settings.load(this.getConfig());
         Money.configure(this.settings.thousandsSeparator, this.settings.decimalSeparator);
@@ -218,8 +243,21 @@ public final class IBEconomy extends JavaPlugin {
         this.groupNames.clear();
         ConfigurationSection names = this.getConfig().getConfigurationSection("group-names");
         if (names != null) {
+            this.groupNamesByLanguage.clear();
             for (String key : names.getKeys(false)) {
-                this.groupNames.put(key.toLowerCase(Locale.ROOT), names.getString(key));
+                ConfigurationSection perLanguage = names.getConfigurationSection(key);
+                if (perLanguage == null) {
+                    this.groupNames.put(key.toLowerCase(Locale.ROOT), names.getString(key));
+                    continue;
+                }
+                // group-names: { survival: { en: Survival, ru: Выживание } }
+                Map<String, String> translations = new HashMap<>();
+                for (String language : perLanguage.getKeys(false)) {
+                    translations.put(Lang.normalize(language), perLanguage.getString(language));
+                }
+                this.groupNamesByLanguage.put(key.toLowerCase(Locale.ROOT), translations);
+                String fallback = translations.getOrDefault(Lang.normalize(this.settings.language), translations.getOrDefault("en", translations.values().iterator().next()));
+                this.groupNames.put(key.toLowerCase(Locale.ROOT), fallback);
             }
         }
         File folder = new File(this.getDataFolder(), "currencies");
@@ -229,6 +267,9 @@ public final class IBEconomy extends JavaPlugin {
             }
         }
         this.currencies.load(folder, this.getLogger());
+        if (this.extras != null) {
+            this.extras.load(this.getConfig());
+        }
     }
 
     /**
@@ -253,6 +294,10 @@ public final class IBEconomy extends JavaPlugin {
      * Whether the player may give money away (/pay, banknotes, shared account deposits): alt protection by pay.min-playtime-minutes.
      */
     public boolean canSendMoney(Player player) {
+        if (this.extras != null && this.extras.loans().blocksTransfers(player.getUniqueId())) {
+            this.lang.send(player, "loan-blocked");
+            return false;
+        }
         int need = this.settings.payMinPlaytimeMinutes;
         if (need <= 0 || player.hasPermission("ibeconomy.bypass.playtime")) {
             return true;
@@ -362,6 +407,8 @@ public final class IBEconomy extends JavaPlugin {
             if (history.enabled()) {
                 this.commands.register(com.igrobar.ibeconomy.feature.HistoryMenu.command(this, history.name(), history.aliases()), override);
             }
+            // Версия 1.1: каждая функция включается в config.yml отдельно. / 1.1: each feature is switched on in config.yml.
+            this.extras.registerCommands(this.commands, override);
         }
         Settings.CommandSettings main = commandSettings.get("main");
         this.commands.register(new MainCommand(this, main.name(), main.aliases()), true);
@@ -392,6 +439,7 @@ public final class IBEconomy extends JavaPlugin {
             long interest = this.settings.bankInterestMinutes * 1200L;
             this.timers.add(this.tasks.asyncTimer(this.bank::payInterest, interest, interest));
         }
+        this.timers.add(this.tasks.asyncTimer(this.extras::minute, 1200L, 1200L));
         if (this.settings.backupHours > 0) {
             long period = this.settings.backupHours * 72_000L;
             this.timers.add(this.tasks.asyncTimer(() -> {
@@ -424,6 +472,7 @@ public final class IBEconomy extends JavaPlugin {
         this.registerCommands();
         this.commands.syncPlayers();
         this.startWeb();
+        this.extras.startLate();
     }
 
     private void warnAboutOtherEconomies() {
@@ -450,6 +499,31 @@ public final class IBEconomy extends JavaPlugin {
             return "-";
         }
         return this.groupNames.getOrDefault(group.toLowerCase(Locale.ROOT), group);
+    }
+
+    /** Название карты на языке того, кто смотрит. / Map name in the viewer's language. */
+    public String groupDisplayName(String group, CommandSender viewer) {
+        if (group == null) {
+            return "-";
+        }
+        Map<String, String> translations = this.groupNamesByLanguage.get(group.toLowerCase(Locale.ROOT));
+        if (translations != null && viewer != null) {
+            String name = translations.get(this.lang.languageOf(viewer));
+            if (name != null) {
+                return name;
+            }
+        }
+        return this.groupDisplayName(group);
+    }
+
+    public com.igrobar.ibeconomy.extra.Extras extras() { return this.extras; }
+    public com.igrobar.ibeconomy.feature.Banknotes banknotes() { return this.banknotes; }
+    public com.igrobar.ibeconomy.feature.Discord discord() { return this.discord; }
+    public WorldGroups groups() { return this.groups; }
+
+    /** Общие задачи (налоги, лотерея, вклады) — только на одном сервере сети. / Global jobs run on one network server only. */
+    public boolean runsGlobalTasks() {
+        return !this.settings.networkEnabled || this.settings.networkRunGlobalTasks;
     }
 
     public String platformName() {
@@ -610,6 +684,9 @@ public final class IBEconomy extends JavaPlugin {
         public void changed(UUID player, Currency currency, String group, TxType type, BigDecimal oldBalance, BigDecimal newBalance, String actor, String reason) {
             if (IBEconomy.this.guard != null) {
                 IBEconomy.this.guard.changed(player, currency, type, oldBalance, newBalance, reason);
+            }
+            if (IBEconomy.this.extras != null) {
+                IBEconomy.this.extras.notifications().changed(player, currency, type, oldBalance, newBalance);
             }
             if (IBBalanceChangeEvent.getHandlerList().getRegisteredListeners().length == 0) {
                 return;

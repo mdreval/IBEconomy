@@ -54,6 +54,10 @@ public final class Storage implements AutoCloseable {
                         + "amount " + money + " NOT NULL, created_by VARCHAR(36), created_at BIGINT NOT NULL, redeemed_by VARCHAR(36), redeemed_at BIGINT)");
                 statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + this.p + "sync (id " + autoId + ", created BIGINT NOT NULL, "
                         + "origin VARCHAR(64) NOT NULL, payload VARCHAR(1024) NOT NULL)");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + this.p + "records (id " + autoId + ", kind VARCHAR(24) NOT NULL, "
+                        + "uuid VARCHAR(36) NOT NULL, wgroup VARCHAR(64) NOT NULL, currency VARCHAR(32) NOT NULL, amount " + money + " NOT NULL, "
+                        + "extra VARCHAR(255), created BIGINT NOT NULL, until_time BIGINT NOT NULL DEFAULT 0)");
+                this.index(statement, "idx_" + this.p + "records_kind", this.p + "records", "kind, uuid");
                 this.index(statement, "idx_" + this.p + "tx_uuid", this.p + "transactions", "uuid, time");
                 this.index(statement, "idx_" + this.p + "bal_top", this.p + "balances", "currency, wgroup, balance");
                 this.index(statement, "idx_" + this.p + "players_name", this.p + "players", "name_lower");
@@ -516,6 +520,179 @@ public final class Storage implements AutoCloseable {
         });
     }
 
+    // ------------------------------------------------------------------ 1.1.0: meta, ids, statistics
+
+    public String getMeta(String key) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT meta_value FROM " + this.p + "meta WHERE meta_key = ?")) {
+                statement.setString(1, cut(key, 64));
+                try (ResultSet result = statement.executeQuery()) {
+                    return result.next() ? result.getString(1) : null;
+                }
+            }
+        });
+    }
+
+    public void setMeta(String key, String value) throws SQLException {
+        String sql = value == null ? "DELETE FROM " + this.p + "meta WHERE meta_key = ?" : this.mysql()
+                ? "INSERT INTO " + this.p + "meta (meta_key, meta_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE meta_value = VALUES(meta_value)"
+                : "INSERT INTO " + this.p + "meta (meta_key, meta_value) VALUES (?, ?) ON CONFLICT(meta_key) DO UPDATE SET meta_value = excluded.meta_value";
+        this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, cut(key, 64));
+                if (value != null) {
+                    statement.setString(2, cut(value, 255));
+                }
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    /** Все значения meta, ключ которых начинается с prefix. / All meta values whose key starts with prefix. */
+    public Map<String, String> metaStartingWith(String prefix) throws SQLException {
+        return this.database.with(connection -> {
+            Map<String, String> result = new java.util.TreeMap<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT meta_key, meta_value FROM " + this.p + "meta WHERE meta_key LIKE ?")) {
+                statement.setString(1, prefix.replace("%", "") + "%");
+                try (ResultSet rows = statement.executeQuery()) {
+                    while (rows.next()) {
+                        result.put(rows.getString(1), rows.getString(2));
+                    }
+                }
+            }
+            return result;
+        });
+    }
+
+    private static Rows.TxEntry entry(ResultSet result) throws SQLException {
+        String other = result.getString(10);
+        return new Rows.TxEntry(result.getLong(1), new Rows.Transaction(result.getLong(2), UUID.fromString(result.getString(3)), result.getString(4),
+                result.getString(5), result.getString(6), result.getBigDecimal(7), result.getBigDecimal(8), result.getString(9),
+                other == null ? null : UUID.fromString(other), result.getString(11)));
+    }
+
+    private static final String TX_COLUMNS = "id, time, uuid, currency, wgroup, type, amount, balance, actor, other, reason";
+
+    /** История с номерами операций (для /eco history и /eco undo). / History with operation ids. */
+    public List<Rows.TxEntry> historyWithIds(UUID uuid, String currency, int limit, int offset) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.TxEntry> rows = new ArrayList<>();
+            String sql = "SELECT " + TX_COLUMNS + " FROM " + this.p + "transactions WHERE uuid = ?"
+                    + (currency == null ? "" : " AND currency = ?") + " ORDER BY id DESC LIMIT ? OFFSET ?";
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                int index = 1;
+                statement.setString(index++, uuid.toString());
+                if (currency != null) {
+                    statement.setString(index++, currency);
+                }
+                statement.setInt(index++, limit);
+                statement.setInt(index, offset);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        rows.add(entry(result));
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    public Rows.TxEntry transaction(long id) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT " + TX_COLUMNS + " FROM " + this.p + "transactions WHERE id = ?")) {
+                statement.setLong(1, id);
+                try (ResultSet result = statement.executeQuery()) {
+                    return result.next() ? entry(result) : null;
+                }
+            }
+        });
+    }
+
+    /**
+     * Вторая половина перевода: PAY_OUT ↔ PAY_IN у второго игрока, записанная почти одновременно (ближайшая по номеру).
+     * The other half of a transfer: PAY_OUT ↔ PAY_IN of the other player written almost at the same time (closest id).
+     */
+    public Rows.TxEntry counterpart(Rows.TxEntry entry, String otherType) throws SQLException {
+        Rows.Transaction tx = entry.tx();
+        if (tx.other() == null) {
+            return null;
+        }
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT " + TX_COLUMNS + " FROM " + this.p + "transactions "
+                    + "WHERE uuid = ? AND other = ? AND type = ? AND currency = ? AND time BETWEEN ? AND ? ORDER BY id")) {
+                // сумма может отличаться на налог перевода / the amount may differ by the transfer tax
+                statement.setString(1, tx.other().toString());
+                statement.setString(2, tx.uuid().toString());
+                statement.setString(3, otherType);
+                statement.setString(4, tx.currency());
+                statement.setLong(5, tx.time() - 5000);
+                statement.setLong(6, tx.time() + 5000);
+                Rows.TxEntry best = null;
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        Rows.TxEntry candidate = entry(result);
+                        if (best == null || Math.abs(candidate.id() - entry.id()) < Math.abs(best.id() - entry.id())) {
+                            best = candidate;
+                        }
+                    }
+                }
+                return best;
+            }
+        });
+    }
+
+    /** Суммы операций по валютам и типам с момента since. / Sums of operations by currency and type since a moment. */
+    public List<Rows.Flow> flows(long since) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.Flow> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT currency, type, SUM(amount), COUNT(*) FROM " + this.p
+                    + "transactions WHERE time >= ? GROUP BY currency, type")) {
+                statement.setLong(1, since);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        BigDecimal sum = result.getBigDecimal(3);
+                        rows.add(new Rows.Flow(result.getString(1), result.getString(2), sum == null ? BigDecimal.ZERO : sum, result.getLong(4)));
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** Игроки, которые не заходили с момента before. / Players who have not joined since a moment. */
+    public List<UUID> playersSeenBefore(long before) throws SQLException {
+        return this.database.with(connection -> {
+            List<UUID> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT uuid FROM " + this.p + "players WHERE last_seen > 0 AND last_seen < ?")) {
+                statement.setLong(1, before);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        try {
+                            rows.add(UUID.fromString(result.getString(1)));
+                        } catch (IllegalArgumentException ignored) {
+                            // плохой uuid
+                        }
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** Сумма всех балансов валюты (все карты). / Sum of all balances of a currency (all maps). */
+    public BigDecimal totalAll(String currency) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT SUM(balance) FROM " + this.p + "balances WHERE currency = ?")) {
+                statement.setString(1, currency);
+                try (ResultSet result = statement.executeQuery()) {
+                    BigDecimal value = result.next() ? result.getBigDecimal(1) : null;
+                    return value == null ? BigDecimal.ZERO : value;
+                }
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ banknotes
 
     public void createNote(UUID id, String currency, BigDecimal amount, UUID createdBy) throws SQLException {
@@ -603,5 +780,141 @@ public final class Storage implements AutoCloseable {
     @Override
     public void close() {
         this.database.close();
+    }
+
+    // ------------------------------------------------------------------ 1.1.0: records (loans, deposits, bounties, lottery)
+
+    private static final String RECORD_COLUMNS = "id, kind, uuid, wgroup, currency, amount, extra, created, until_time";
+
+    private static Rows.Record record(ResultSet result) throws SQLException {
+        return new Rows.Record(result.getLong(1), result.getString(2), UUID.fromString(result.getString(3)), result.getString(4),
+                result.getString(5), result.getBigDecimal(6), result.getString(7), result.getLong(8), result.getLong(9));
+    }
+
+    /** Новая запись; возвращает её номер. / New record; returns its id. */
+    public long addRecord(String kind, UUID uuid, String group, String currency, BigDecimal amount, String extra, long until) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("INSERT INTO " + this.p + "records (kind, uuid, wgroup, currency, amount, extra, created, until_time) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", java.sql.Statement.RETURN_GENERATED_KEYS)) {
+                statement.setString(1, kind);
+                statement.setString(2, uuid.toString());
+                statement.setString(3, group);
+                statement.setString(4, currency);
+                statement.setBigDecimal(5, amount);
+                statement.setString(6, extra == null ? null : cut(extra, 255));
+                statement.setLong(7, System.currentTimeMillis());
+                statement.setLong(8, until);
+                statement.executeUpdate();
+                try (ResultSet keys = statement.getGeneratedKeys()) {
+                    return keys.next() ? keys.getLong(1) : -1L;
+                }
+            }
+        });
+    }
+
+    /** Записи одного вида (uuid == null — всех игроков). / Records of one kind (uuid == null — every player). */
+    public List<Rows.Record> records(String kind, UUID uuid) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.Record> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT " + RECORD_COLUMNS + " FROM " + this.p + "records WHERE kind = ?"
+                    + (uuid == null ? "" : " AND uuid = ?") + " ORDER BY id")) {
+                statement.setString(1, kind);
+                if (uuid != null) {
+                    statement.setString(2, uuid.toString());
+                }
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        rows.add(record(result));
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** Записи, срок которых наступил. / Records whose time has come. */
+    public List<Rows.Record> recordsDue(String kind, long now) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.Record> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT " + RECORD_COLUMNS + " FROM " + this.p + "records "
+                    + "WHERE kind = ? AND until_time > 0 AND until_time <= ? ORDER BY id")) {
+                statement.setString(1, kind);
+                statement.setLong(2, now);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        rows.add(record(result));
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    public Rows.Record recordById(long id) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT " + RECORD_COLUMNS + " FROM " + this.p + "records WHERE id = ?")) {
+                statement.setLong(1, id);
+                try (ResultSet result = statement.executeQuery()) {
+                    return result.next() ? record(result) : null;
+                }
+            }
+        });
+    }
+
+    /**
+     * Удалить запись. true — удалили именно мы (защита от двойной выплаты, в том числе в сети серверов).
+     * Delete a record. true — this call deleted it (protects from double payouts, also in server networks).
+     */
+    public boolean deleteRecord(long id) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "records WHERE id = ?")) {
+                statement.setLong(1, id);
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
+    /** Изменить сумму, доп. данные и срок; expectedAmount защищает от гонки. / Update amount, extra and time. */
+    public boolean updateRecord(long id, BigDecimal expectedAmount, BigDecimal amount, String extra, long until) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("UPDATE " + this.p + "records SET amount = ?, extra = ?, until_time = ? "
+                    + "WHERE id = ? AND amount = CAST(? AS DECIMAL(36,8))")) {
+                statement.setBigDecimal(1, amount);
+                statement.setString(2, extra == null ? null : cut(extra, 255));
+                statement.setLong(3, until);
+                statement.setLong(4, id);
+                statement.setString(5, expectedAmount.toPlainString());
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
+    public int deleteRecords(String kind) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "records WHERE kind = ?")) {
+                statement.setString(1, kind);
+                return statement.executeUpdate();
+            }
+        });
+    }
+
+    /** Балансы всех счетов одной валюты. / Balances of every account of one currency. */
+    public List<Rows.Balance> balancesOf(String currency) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.Balance> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT uuid, currency, wgroup, balance FROM " + this.p + "balances WHERE currency = ?")) {
+                statement.setString(1, currency);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        try {
+                            rows.add(new Rows.Balance(UUID.fromString(result.getString(1)), result.getString(2), result.getString(3), result.getBigDecimal(4)));
+                        } catch (IllegalArgumentException ignored) {
+                            // плохой uuid
+                        }
+                    }
+                }
+            }
+            return rows;
+        });
     }
 }

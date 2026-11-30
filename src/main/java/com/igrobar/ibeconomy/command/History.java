@@ -22,9 +22,9 @@ final class History {
     /** Вызывать в фоне. / Call in background. */
     static void print(IBEconomy plugin, CommandSender sender, UUID uuid, String name, Currency filter, int page) {
         plugin.service().accounts().flush();
-        List<Rows.Transaction> rows;
+        List<Rows.TxEntry> rows;
         try {
-            rows = plugin.service().accounts().storage().history(uuid, filter == null ? null : filter.id(), PER_PAGE, (page - 1) * PER_PAGE);
+            rows = plugin.service().accounts().storage().historyWithIds(uuid, filter == null ? null : filter.id(), PER_PAGE, (page - 1) * PER_PAGE);
         } catch (SQLException exception) {
             plugin.lang().send(sender, "error", "%error%", exception.getMessage());
             return;
@@ -35,7 +35,8 @@ final class History {
             return;
         }
         SimpleDateFormat format = new SimpleDateFormat("dd.MM HH:mm");
-        for (Rows.Transaction row : rows) {
+        for (Rows.TxEntry entry : rows) {
+            Rows.Transaction row = entry.tx();
             Currency currency = plugin.service().currencyManager().get(row.currency());
             String amount = currency == null ? row.amount().toPlainString() : currency.format(row.amount());
             String balance = currency == null ? row.balance().toPlainString() : currency.format(row.balance());
@@ -46,7 +47,7 @@ final class History {
             }
             plugin.lang().sendRaw(sender, "history-line", "%time%", format.format(new Date(row.time())),
                     "%type%", plugin.lang().raw(plugin.lang().languageOf(sender), "tx-" + row.type().toLowerCase(java.util.Locale.ROOT)),
-                    "%amount%", amount, "%balance%", balance, "%map%", plugin.groupDisplayName(row.group()),
+                    "%amount%", amount, "%balance%", balance, "%map%", plugin.groupDisplayName(row.group(), sender), "%id%", String.valueOf(entry.id()),
                     "%other%", other, "%reason%", row.reason() == null ? "" : row.reason());
         }
     }

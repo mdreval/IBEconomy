@@ -107,6 +107,7 @@ public final class MainCommand extends BaseCommand {
                     this.send(sender, hide ? "top-hidden" : "top-shown", "%player%", target.name());
                 });
             }
+            case "open" -> this.openFor(sender, label, args);
             case "menu" -> {
                 if (sender instanceof Player player) {
                     com.igrobar.ibeconomy.feature.AdminMenu.openPlayers(this.plugin, player);
@@ -318,7 +319,7 @@ public final class MainCommand extends BaseCommand {
         }
         this.plugin.setStartingBalance(currency, group, value);
         Currency updated = this.plugin.service().currencyManager().get(currency.id());
-        this.send(sender, "startbalance-set", "%currency%", updated.namePlural(), "%map%", this.plugin.groupDisplayName(group),
+        this.send(sender, "startbalance-set", "%currency%", updated.namePlural(), "%map%", this.plugin.groupDisplayName(group, sender),
                 "%amount%", updated.format(updated.startingBalance(group)));
         this.plugin.audit(sender.getName() + " startbalance " + currency.id() + " " + group + " " + (value == null ? "default" : value.toPlainString()));
     }
@@ -451,10 +452,53 @@ public final class MainCommand extends BaseCommand {
                 "%sum%", target.format(sum), "%maps%", copyGroups == null ? "" : String.join(", ", copyGroups.keySet()));
     }
 
+    /**
+     * /ibe open &lt;игрок&gt; &lt;top|history|bank|shop|команда...&gt; — открыть меню игроку (для NPC, голограмм, кнопок).
+     * /ibe open &lt;player&gt; &lt;top|history|bank|shop|command...&gt; — opens a menu for a player (NPCs, holograms, buttons).
+     */
+    private void openFor(CommandSender sender, String label, String[] args) {
+        if (!sender.hasPermission("ibeconomy.open")) {
+            this.send(sender, "no-permission");
+            return;
+        }
+        if (args.length < 3) {
+            this.send(sender, "usage-open", "%label%", label);
+            return;
+        }
+        Player target = org.bukkit.Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            this.send(sender, "player-not-found", "%player%", args[1]);
+            return;
+        }
+        String what = args[2].toLowerCase(Locale.ROOT);
+        this.plugin.tasks().player(target, () -> {
+            var service = this.plugin.service();
+            switch (what) {
+                case "top", "baltop" -> com.igrobar.ibeconomy.gui.TopMenu.open(this.plugin, target, service.currencyManager().primary(),
+                        service.groupOf(target.getUniqueId()), 0);
+                case "history" -> this.plugin.tasks().async(() -> com.igrobar.ibeconomy.feature.HistoryMenu.open(this.plugin, target,
+                        target.getUniqueId(), target.getName(), null, 0));
+                case "shop", "donateshop" -> this.plugin.extras().shop().open(target);
+                default -> {
+                    // любая команда плагина от имени игрока: bank, daily, lottery, bounty, sell...
+                    // any plugin command as the player: bank, daily, lottery, bounty, sell...
+                    String command = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
+                    target.performCommand(command);
+                }
+            }
+        });
+    }
+
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen");
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open");
+        }
+        if (args[0].equalsIgnoreCase("open")) {
+            if (args.length == 2) {
+                return players();
+            }
+            return args.length == 3 ? List.of("top", "history", "bank", "shop", "daily", "lottery", "bounty", "sell", "loan", "termdeposit") : List.of();
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         var currencies = this.plugin.service().currencyManager();

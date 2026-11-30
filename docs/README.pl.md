@@ -35,6 +35,11 @@ Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główn
 - **10 języków**: angielski, rosyjski, ukraiński, niemiecki, hiszpański, francuski, polski, portugalski, turecki, chiński. Każdy gracz może widzieć wiadomości w języku swojej gry.
 - **Folia** od pierwszego dnia.
 - **Sieci serwerów** (BungeeCord, Velocity, Waterfall): jedno ustawienie włącza wspólne pieniądze na wszystkich serwerach. Domyślnie wyłączone — pojedynczy serwer nie potrzebuje MySQL.
+- **Skarbiec serwera (1.1).** Podatki, opłaty i przegrane nie znikają, tylko trafiają do skarbca; z niego admini wypłacają nagrody i pożyczki.
+- **Finanse (1.1).** Pożyczki z odsetkami i karą za zwłokę, lokaty terminowe, podatek od bogactwa, podatek za nieaktywność, `/eco undo` i statystyki gospodarki.
+- **Mechaniki gry (1.1).** Utrata pieniędzy po śmierci na wybranych mapach, nagrody za głowy, codzienna nagroda z serią, loteria, rzut monetą.
+- **Handel (1.1).** `/sell` i `/worth` z cenami na mapę i dziennym limitem, sklep za walutę dotacji, płatności cykliczne (czynsz za działkę, składka VIP), czeki imienne, fizyczne monety z ochroną przed dupowaniem.
+- **Integracje (1.1).** Skarbiec klanu i miasta (SimpleClans, Towny...), komendy bota Discord przez DiscordSRV, `/ibe open` dla NPC i hologramów, nazwy map w wielu językach, ActionBar i dźwięk przy wpływach, dzienny limit przelewów.
 
 ## Zrzuty ekranu
 
@@ -110,6 +115,37 @@ Dla kilku serwerów za BungeeCord, Velocity lub Waterfall ze wspólnymi pienięd
 
 Jak to działa: każda zmiana salda od razu trafia do bazy jako jedno atomowe polecenie, więc pieniądze nie giną i nie da się ich wydać dwa razy, nawet gdy gracz używa dwóch serwerów jednocześnie. Pozostałe serwery dostają krótką wiadomość „saldo się zmieniło” i odczytują je ponownie. Przelew do gracza na innym serwerze działa, a wiadomość „otrzymałeś pieniądze” dotrze tam, gdzie on jest. Ranking, historia, czeki, konta wspólne i zamrożenia ochrony też są wspólne. Na samym proxy nic nie trzeba instalować.
 
+## Nowości w 1.1
+
+Każda funkcja poniżej ma własną sekcję w `config.yml` z `enabled: true/false`; wyłączona funkcja nie rejestruje komend i nic nie robi. Po aktualizacji z 1.0 nowe sekcje **są automatycznie dopisywane na końcu twojego config.yml** (twoje ustawienia i komentarze zostają). Zmień wartości i wykonaj `/ibeconomy reload`.
+
+| Funkcja | Sekcja `config.yml` | Domyślnie | Komendy |
+|---|---|---|---|
+| Skarbiec serwera: zbiera podatki i opłaty, wypłaca nagrody i pożyczki | `treasury` | wł. | `/treasury` |
+| Podatek od bogactwa: procent od nadwyżki ponad próg | `wealth-tax` | wył. | — |
+| Podatek za nieaktywność dla graczy nieobecnych od N dni | `inactive-tax` | wył. | — |
+| Pożyczki z odsetkami, terminem, karą za zwłokę i blokadą przelewów | `loans` | wył. | `/loan` |
+| Lokaty terminowe: pieniądze zablokowane na N dni na wyższy procent | `term-deposits` | wył. | `/termdeposit` |
+| Cofnięcie dowolnej operacji po numerze z historii | `undo` | wł. | `/eco undo <nr>` |
+| Statystyki gospodarki: ile pieniędzy powstało i ubyło, według typu | `stats` | wł. | `/eco stats [dni]`, panel WWW |
+| Utrata pieniędzy po śmierci na wybranych mapach (zabójcy, czekiem lub do skarbca) | `death-loss` | wył. | — |
+| Nagrody za głowy graczy | `bounty` | wył. | `/bounty` |
+| Codzienna nagroda z premią za serię i mnożnikami według uprawnień | `daily` | wł. | `/daily` |
+| Loteria z osobną pulą na każdej mapie | `lottery` | wył. | `/lottery` |
+| Rzut monetą między dwoma graczami | `coinflip` | wył. | `/coinflip` |
+| Sprzedaż przedmiotów serwerowi, ceny na mapę w `prices.yml`, dzienny limit | `sell` | wył. | `/sell`, `/worth` |
+| Sklep za walutę dotacji z `shop.yml` | `donation-shop` | wył. | `/donateshop` |
+| Płatności cykliczne: czynsz za działkę według bloków, składka VIP | `subscriptions` | wył. | `/subscriptions` |
+| Fizyczne monety z rejestrem emisji przeciw dupowaniu | `coins` | wył. | `/coins` |
+| Skarbiec klanu lub miasta (dowolny plugin klanów przez PlaceholderAPI) | `clans` | wył. | `/clanbank` |
+| Komendy bota Discord przez DiscordSRV | `discord-bot` | wył. | `!balance`, `!top` |
+| ActionBar i dźwięk przy wpływach | `notifications` | wł. | — |
+| Dzienny limit przelewów dla każdej waluty | `pay-limit` | wył. | — |
+
+Ponadto nowe: czeki imienne `/withdraw <kwota> [waluta] <gracz>` (`banknotes.personal`), nazwy map w wielu językach w `group-names` (`survival_group: {en: Survival, pl: Przetrwanie}`), `network.run-global-tasks` (w sieci podatki, loterię i lokaty liczy tylko jeden serwer), `/ibe open <gracz> <menu>` dla NPC i hologramów (Citizens, FancyNpcs, DecentHolograms: uruchamiać jako komendę konsoli) oraz `#nr` na początku każdego wiersza historii dla `/eco undo`.
+
+**Nie mylić:** **czek** (`/withdraw`, od 1.0, włączony) to kartka z kwotą, realizowana raz prawym kliknięciem; **rzut monetą** (`/coinflip`, wyłączony) to nie przedmiot, lecz zakład 50/50 między dwoma graczami; **fizyczne monety** (`/coins`, wyłączone) to pieniądze w postaci złotych przedmiotów (1, 10, 100), które układają się w stosy. Czeki imienne są domyślnie włączone (`banknotes.personal: true`).
+
 ## Komendy
 
 ### Gracze
@@ -128,6 +164,18 @@ Jak to działa: każda zmiana salda od razu trafia do bazy jako jedno atomowe po
 | `/history [waluta] [strona]` | `transactions` | Własna historia w menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Konta wspólne: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Komenda dodatkowej waluty (ustawiana w jej pliku) | `ibeconomy.balance` |
+| `/withdraw <kwota> [waluta] <gracz>` | | Czek imienny: zrealizować go może tylko ten gracz | `ibeconomy.banknote.personal` |
+| `/loan [take <kwota>\|repay [kwota\|all]]` | `credit` | Pożyczka | `ibeconomy.loan` |
+| `/termdeposit [open <plan> <kwota>\|close <nr>]` | `term` | Lokaty terminowe | `ibeconomy.termdeposit` |
+| `/daily` | `reward` | Codzienna nagroda | `ibeconomy.daily` |
+| `/lottery [buy [ilość]]` | `lotto` | Loteria | `ibeconomy.lottery` |
+| `/bounty [list\|set <gracz> <kwota>\|<gracz>]` | `hunt` | Nagrody za głowy | `ibeconomy.bounty` |
+| `/coinflip <gracz> <kwota>` · `accept\|deny <gracz>` | `cf` | Rzut monetą | `ibeconomy.coinflip` |
+| `/sell [hand\|all\|<przedmiot>]` · `/worth [przedmiot]` | | Sprzedaj przedmioty serwerowi, sprawdź ceny | `ibeconomy.sell`, `ibeconomy.worth` |
+| `/donateshop` | `dshop` | Sklep dotacji | `ibeconomy.shop` |
+| `/subscriptions` | `subs` | Twoje płatności cykliczne | `ibeconomy.subscriptions` |
+| `/coins withdraw <kwota>` · `deposit [hand\|all]` | `coin` | Fizyczne monety | `ibeconomy.coins` |
+| `/clanbank [deposit\|withdraw <kwota>]` | `cbank` | Skarbiec klanu (wypłata: tylko lider) | `ibeconomy.clanbank` |
 
 ### Admini
 
@@ -147,6 +195,12 @@ Jak to działa: każda zmiana salda od razu trafia do bazy jako jedno atomowe po
 | `/ibeconomy backup` · `backups` · `restore <plik>` | Kopie zapasowe |
 | `/ibeconomy freeze\|unfreeze <gracz>` · `frozen` | Ochrona: zamroź pieniądze gracza |
 | `/ibeconomy confirm` · `cancel` | Potwierdź lub anuluj wipe, import albo przywrócenie |
+| `/eco undo <nr>` | Cofnij operację (`#nr` z `/eco history`); przelew wraca do nadawcy |
+| `/eco stats [dni]` | Statystyki gospodarki: sumy, pieniądze utworzone i usunięte według typu |
+| `/treasury` · `give <gracz> <kwota> [waluta] [mapa]` · `take <kwota> [waluta] [mapa]` | Skarbiec serwera |
+| `/lottery draw` | Rozlosuj loterię teraz |
+| `/loan info <gracz>` · `forgive <gracz>` | Zobacz lub umorz pożyczkę gracza |
+| `/ibeconomy open <gracz> <top\|history\|bank\|shop\|komenda...>` | Otwórz menu graczowi (NPC, hologram, przycisk) |
 
 Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina trafia do `admin-actions.log`.
 
@@ -175,6 +229,20 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.bypass.cooldown` | nikt | Bez odstępu między przelewami |
 | `ibeconomy.bypass.playtime` | op | Może przelewać przed `pay.min-playtime-minutes` |
 | `ibeconomy.top.exempt` | nikt | Nigdy nie widać w rankingu |
+| `ibeconomy.banknote.personal` | wszyscy | Czeki imienne |
+| `ibeconomy.loan` · `termdeposit` · `daily` · `lottery` · `bounty` · `coinflip` | wszyscy | Komendy graczy 1.1 |
+| `ibeconomy.sell` · `worth` · `shop` · `subscriptions` · `coins` · `clanbank` | wszyscy | Komendy graczy 1.1 |
+| `ibeconomy.eco.undo` · `eco.stats` | op | `/eco undo`, `/eco stats` |
+| `ibeconomy.treasury` · `treasury.manage` | op | Podgląd i zarządzanie skarbcem |
+| `ibeconomy.loan.admin` · `lottery.admin` | op | `/loan info\|forgive`, `/lottery draw` |
+| `ibeconomy.open` | op | `/ibeconomy open` |
+| `ibeconomy.tax.exempt` | nikt | Bez podatku od bogactwa |
+| `ibeconomy.deathloss.exempt` | nikt | Bez utraty pieniędzy po śmierci |
+| `ibeconomy.bounty.exempt` | nikt | Nie można wyznaczyć nagrody za głowę |
+| `ibeconomy.bypass.paylimit` | nikt | Bez dziennego limitu przelewów |
+| `ibeconomy.daily.vip` · `daily.premium` | nikt | Mnożniki codziennej nagrody (`daily.multipliers`, można dodać dowolne uprawnienie) |
+
+Wszystkie uprawnienia administracyjne 1.1 są w `ibeconomy.admin`. Przykłady dla LuckPerms: `/lp group default permission set ibeconomy.coinflip false` (wyłączyć komendę graczom), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
 Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibeconomy.eco` lub `ibeconomy.admin`.
 
@@ -194,6 +262,16 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_group%` | Obecna mapa |
 | `%ibeco_server_total_<waluta>%` | Wszystkie pieniądze waluty na serwerze |
 | `%ibeco_paytoggle%` | Czy gracz przyjmuje przelewy |
+| `%ibeco_treasury%` · `%ibeco_treasury_<waluta>[_<mapa>]%` | Pieniądze w skarbcu |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Pożyczka: dług, pozostały czas, `true/false` |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Lokaty: liczba i suma |
+| `%ibeco_bounty%` | Nagroda za głowę gracza |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Codzienna nagroda |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Loteria |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Skarbiec klanu |
+| `%ibeco_pay_left[_<waluta>]%` | Ile jeszcze można dziś przelać |
+
+Placeholdery pieniędzy przyjmują też `_formatted` i `_short` na końcu.
 
 ## Konfiguracja
 
@@ -208,6 +286,7 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 - `banknotes`, `bank`, `exchange` — funkcje etapu 2, każdą można wyłączyć;
 - `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
 - `commands` — nazwy i aliasy wszystkich komend lub `enabled: false`.
+- funkcje 1.1 — każda ma swoją sekcję (zob. „Nowości w 1.1” wyżej); `prices.yml` — ceny `/sell`, `shop.yml` — przedmioty sklepu dotacji. Oba pliki pojawiają się po włączeniu funkcji.
 
 Sklep z dotacjami wydaje walutę komendą konsoli, np. `rubies give {name} 100` albo `eco give {name} 100 rubies order:{id}`.
 

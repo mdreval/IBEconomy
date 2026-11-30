@@ -77,7 +77,7 @@ public final class BaltopCommand extends BaseCommand {
             }
             int pages = Math.max(1, (top.size() + PER_PAGE - 1) / PER_PAGE);
             int shown = Math.min(chosenPage, pages);
-            String map = chosen.perWorldGroup() ? plugin.groupDisplayName(chosen.storageGroup(chosenGroup)) : "-";
+            String map = chosen.perWorldGroup() ? plugin.groupDisplayName(chosen.storageGroup(chosenGroup), sender) : "-";
             plugin.lang().send(sender, "top-header", "%currency%", chosen.namePlural(), "%map%", map, "%page%", String.valueOf(shown),
                     "%pages%", String.valueOf(pages));
             if (top.isEmpty()) {

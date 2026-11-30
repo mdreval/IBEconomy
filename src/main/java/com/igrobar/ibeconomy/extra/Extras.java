@@ -1,0 +1,186 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.command.CommandRegistry;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+
+/**
+ * Все функции версии 1.1: казна, налоги, кредиты, вклады, лотерея и т. д. Каждая включается в config.yml отдельно.
+ * Every 1.1 feature: treasury, taxes, loans, deposits, lottery and more. Each one is switched on in config.yml.
+ */
+public final class Extras {
+    private final IBEconomy plugin;
+    private final Treasury treasury;
+    private final WealthTax wealthTax;
+    private final InactiveTax inactiveTax;
+    private final Loans loans;
+    private final TermDeposits terms;
+    private final Undo undo;
+    private final Stats stats;
+    private final DeathLoss deathLoss;
+    private final Bounties bounties;
+    private final Daily daily;
+    private final Lottery lottery;
+    private final Coinflip coinflip;
+    private final SellShop sell;
+    private final DonationShop shop;
+    private final Subscriptions subscriptions;
+    private final Coins coins;
+    private final Clans clans;
+    private final DiscordBridge discordBot;
+    private final Notifications notifications;
+    private final PayLimit payLimit;
+    private final List<Feature> all;
+    /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
+    private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
+
+    public Extras(IBEconomy plugin) {
+        this.plugin = plugin;
+        this.treasury = new Treasury(plugin);
+        this.wealthTax = new WealthTax(plugin);
+        this.inactiveTax = new InactiveTax(plugin);
+        this.loans = new Loans(plugin);
+        this.terms = new TermDeposits(plugin);
+        this.undo = new Undo(plugin);
+        this.stats = new Stats(plugin);
+        this.deathLoss = new DeathLoss(plugin);
+        this.bounties = new Bounties(plugin);
+        this.daily = new Daily(plugin);
+        this.lottery = new Lottery(plugin);
+        this.coinflip = new Coinflip(plugin);
+        this.sell = new SellShop(plugin);
+        this.shop = new DonationShop(plugin);
+        this.subscriptions = new Subscriptions(plugin);
+        this.coins = new Coins(plugin);
+        this.clans = new Clans(plugin);
+        this.discordBot = new DiscordBridge(plugin);
+        this.notifications = new Notifications(plugin);
+        this.payLimit = new PayLimit(plugin);
+        this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
+                this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
+                this.discordBot, this.notifications, this.payLimit);
+    }
+
+    /** Прочитать настройки всех функций. / Read every feature's settings. */
+    public void load(FileConfiguration config) {
+        for (Feature feature : this.all) {
+            try {
+                feature.load(config);
+            } catch (RuntimeException exception) {
+                this.plugin.getLogger().log(Level.WARNING, "Could not load " + feature.path(), exception);
+            }
+        }
+        this.placeholderCache.clear();
+    }
+
+    /** Подготовка после открытия базы. / Preparation after the database is open. */
+    public void prepare() {
+        this.treasury.prepare();
+    }
+
+    /** Слушатели регистрируются один раз; выключенная функция сама ничего не делает. / Listeners are registered once. */
+    public void registerListeners() {
+        for (Feature feature : this.all) {
+            if (feature instanceof Listener listener) {
+                this.plugin.getServer().getPluginManager().registerEvents(listener, this.plugin);
+            }
+        }
+    }
+
+    public void registerCommands(CommandRegistry registry, boolean override) {
+        for (Feature feature : this.all) {
+            if (!feature.enabled()) {
+                continue;
+            }
+            try {
+                for (BaseCommand command : feature.commands()) {
+                    registry.register(command, override);
+                }
+            } catch (RuntimeException exception) {
+                this.plugin.getLogger().log(Level.WARNING, "Could not register commands of " + feature.path(), exception);
+            }
+        }
+    }
+
+    /** Раз в минуту (в фоне). / Once a minute (background). */
+    public void minute() {
+        for (Feature feature : this.all) {
+            if (!feature.enabled()) {
+                continue;
+            }
+            try {
+                feature.minute();
+            } catch (RuntimeException exception) {
+                this.plugin.getLogger().log(Level.WARNING, feature.path() + " failed", exception);
+            }
+        }
+        long border = System.currentTimeMillis() - 60_000L;
+        this.placeholderCache.values().removeIf(entry -> (long) entry[1] < border);
+    }
+
+    public void join(Player player) {
+        for (Feature feature : this.all) {
+            if (feature.enabled()) {
+                try {
+                    feature.join(player);
+                } catch (RuntimeException exception) {
+                    this.plugin.getLogger().log(Level.FINE, feature.path() + " join failed", exception);
+                }
+            }
+        }
+    }
+
+    /** %ibeco_...% функций 1.1; null — не наш. / 1.1 placeholders; null — not ours. */
+    public String placeholder(OfflinePlayer player, String params) {
+        String key = (player == null ? "-" : player.getUniqueId().toString()) + "|" + params;
+        Object[] cached = this.placeholderCache.get(key);
+        long now = System.currentTimeMillis();
+        if (cached != null && now - (long) cached[1] < 5_000L) {
+            return (String) cached[0];
+        }
+        for (Feature feature : this.all) {
+            if (!feature.enabled()) {
+                continue;
+            }
+            String value = feature.placeholder(player, params);
+            if (value != null) {
+                this.placeholderCache.put(key, new Object[] {value, now});
+                return value;
+            }
+        }
+        return null;
+    }
+
+    public void startLate() {
+        this.discordBot.start();
+    }
+
+    public void shutdown() {
+        this.discordBot.stop();
+        this.coinflip.refundAll();
+    }
+
+    public Treasury treasury() { return this.treasury; }
+    public WealthTax wealthTax() { return this.wealthTax; }
+    public InactiveTax inactiveTax() { return this.inactiveTax; }
+    public Loans loans() { return this.loans; }
+    public TermDeposits terms() { return this.terms; }
+    public Undo undo() { return this.undo; }
+    public Stats stats() { return this.stats; }
+    public Daily daily() { return this.daily; }
+    public Lottery lottery() { return this.lottery; }
+    public SellShop sell() { return this.sell; }
+    public DonationShop shop() { return this.shop; }
+    public Bounties bounties() { return this.bounties; }
+    public Notifications notifications() { return this.notifications; }
+    public PayLimit payLimit() { return this.payLimit; }
+    public List<Feature> all() { return this.all; }
+}

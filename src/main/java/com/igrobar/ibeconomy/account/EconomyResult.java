@@ -21,6 +21,11 @@ public record EconomyResult(Status status, BigDecimal amount, BigDecimal balance
         return new EconomyResult(status, amount, balance, null);
     }
 
+    /** Неудача для внешнего кода. / A failure for outside code. */
+    public static EconomyResult failed(Status status, BigDecimal balance) {
+        return new EconomyResult(status, BigDecimal.ZERO, balance == null ? BigDecimal.ZERO : balance, null);
+    }
+
     static EconomyResult fail(Status status, String detail) {
         return new EconomyResult(status, BigDecimal.ZERO, BigDecimal.ZERO, detail);
     }

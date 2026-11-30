@@ -53,6 +53,9 @@ public final class PlayerListener implements Listener {
         long lastSeen = account.lastSeen();
         accounts.setOnline(player.getUniqueId(), player.getName(), true, this.plugin.service().groupOf(player));
         this.plugin.syncTopExempt(player);
+        if (this.plugin.extras() != null) {
+            this.plugin.extras().join(player);
+        }
         if (this.plugin.settings().offlineIncomeMessage && lastSeen > 0) {
             this.plugin.tasks().async(() -> this.offlineIncome(player, lastSeen));
         }

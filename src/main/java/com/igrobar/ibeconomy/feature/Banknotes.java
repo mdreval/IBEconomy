@@ -36,6 +36,7 @@ public final class Banknotes implements Listener {
     private final NamespacedKey currencyKey;
     private final NamespacedKey amountKey;
     private final NamespacedKey groupKey;
+    private final NamespacedKey forKey;
 
     public Banknotes(IBEconomy plugin) {
         this.plugin = plugin;
@@ -43,9 +44,10 @@ public final class Banknotes implements Listener {
         this.currencyKey = new NamespacedKey(plugin, "note_currency");
         this.amountKey = new NamespacedKey(plugin, "note_amount");
         this.groupKey = new NamespacedKey(plugin, "note_map");
+        this.forKey = new NamespacedKey(plugin, "note_for");
     }
 
-    /** /withdraw &lt;сумма&gt; [валюта]. */
+    /** /withdraw &lt;сумма&gt; [валюта] [игрок] — с игроком чек именной. / With a player the banknote is personal. */
     public BaseCommand command(String name, List<String> aliases) {
         return new BaseCommand(this.plugin, name, aliases, "ibeconomy.banknote") {
             @Override
@@ -64,9 +66,23 @@ public final class Banknotes implements Listener {
                 if (!this.plugin.canSendMoney(player)) {
                     return;
                 }
-                Currency currency = args.length > 1 ? this.plugin.service().currencyManager().get(args[1]) : this.plugin.service().currencyManager().primary();
-                if (currency == null || !this.canUse(sender, currency)) {
-                    this.send(sender, "unknown-currency", "%input%", args.length > 1 ? args[1] : "?", "%currencies%", String.join(", ", this.currencyIds(sender)));
+                Currency currency = this.plugin.service().currencyManager().primary();
+                String forName = null;
+                if (args.length > 1) {
+                    Currency named = this.plugin.service().currencyManager().get(args[1]);
+                    if (named != null) {
+                        currency = named;
+                        forName = args.length > 2 ? args[2] : null;
+                    } else {
+                        forName = args[1];
+                    }
+                }
+                if (!this.canUse(sender, currency)) {
+                    this.send(sender, "unknown-currency", "%input%", args[1], "%currencies%", String.join(", ", this.currencyIds(sender)));
+                    return;
+                }
+                if (forName != null && (!Banknotes.this.plugin.settings().banknotesPersonal || !player.hasPermission("ibeconomy.banknote.personal"))) {
+                    this.send(sender, "no-permission");
                     return;
                 }
                 if (!currency.transferable()) {
@@ -82,17 +98,40 @@ public final class Banknotes implements Listener {
                     this.send(sender, "pay-minimum", "%amount%", currency.format(minimum));
                     return;
                 }
-                Banknotes.this.create(player, currency, amount);
+                Currency chosen = currency;
+                if (forName == null) {
+                    Banknotes.this.create(player, chosen, amount, null, null);
+                    return;
+                }
+                String name = forName;
+                this.async(() -> {
+                    com.igrobar.ibeconomy.EcoService.OfflineTarget target = this.plugin.service().find(name);
+                    if (target == null) {
+                        this.send(sender, "player-not-found", "%player%", name);
+                        return;
+                    }
+                    Banknotes.this.create(player, chosen, amount, target.uuid(), target.name());
+                });
             }
 
             @Override
             protected List<String> complete(CommandSender sender, String[] args) {
-                return args.length == 1 ? List.of("100", "1000") : args.length == 2 ? this.currencyIds(sender) : List.of();
+                if (args.length == 1) {
+                    return List.of("100", "1000");
+                }
+                List<String> options = new ArrayList<>();
+                if (args.length == 2) {
+                    options.addAll(this.currencyIds(sender));
+                }
+                if (Banknotes.this.plugin.settings().banknotesPersonal && args.length <= 3) {
+                    options.addAll(players());
+                }
+                return options;
             }
         };
     }
 
-    private void create(Player player, Currency currency, BigDecimal amount) {
+    private void create(Player player, Currency currency, BigDecimal amount, UUID forUuid, String forName) {
         this.plugin.tasks().async(() -> {
             var accounts = this.plugin.service().accounts();
             String group = this.plugin.service().groupOf(player.getUniqueId());
@@ -110,29 +149,49 @@ public final class Banknotes implements Listener {
                 return;
             }
             this.plugin.tasks().player(player, () -> {
-                ItemStack note = this.item(player, currency, amount, id, currency.storageGroup(group));
+                ItemStack note = this.item(player, currency, amount, id, currency.storageGroup(group), player.getName(), forUuid, forName);
                 for (ItemStack left : player.getInventory().addItem(note).values()) {
                     player.getWorld().dropItemNaturally(player.getLocation(), left);
                 }
-                this.plugin.lang().send(player, "banknote-created", "%amount%", currency.format(amount));
+                this.plugin.lang().send(player, forName == null ? "banknote-created" : "banknote-created-for", "%amount%", currency.format(amount),
+                        "%player%", forName == null ? "" : forName);
             });
         });
     }
 
-    private ItemStack item(Player player, Currency currency, BigDecimal amount, UUID id, String storageGroup) {
+    /**
+     * Выписать чек без списания денег (деньги уже списаны вызывающим): например, выпадение при смерти.
+     * Issue a banknote without taking money (the caller already took it): for example a death drop.
+     */
+    public ItemStack issue(Player viewer, Currency currency, BigDecimal amount, String storageGroup, String signer, UUID creator) {
+        UUID id = UUID.randomUUID();
+        this.plugin.tasks().async(() -> {
+            try {
+                this.plugin.service().accounts().storage().createNote(id, currency.id(), amount, creator);
+            } catch (SQLException exception) {
+                this.plugin.getLogger().warning("Could not register banknote " + id + ": " + exception.getMessage());
+            }
+        });
+        return this.item(viewer, currency, amount, id, storageGroup, signer, null, null);
+    }
+
+    private ItemStack item(Player player, Currency currency, BigDecimal amount, UUID id, String storageGroup, String signer, UUID forUuid, String forName) {
         Material material = Material.matchMaterial(this.plugin.settings().banknoteMaterial);
         ItemStack item = new ItemStack(material == null ? Material.PAPER : material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setDisplayName(this.plugin.lang().get(player, "banknote-name", "%amount%", currency.format(amount)));
             List<String> lore = new ArrayList<>();
-            for (String line : this.plugin.lang().get(player, "banknote-lore", "%player%", player.getName(), "%amount%", currency.format(amount),
+            for (String line : this.plugin.lang().get(player, "banknote-lore", "%player%", signer, "%amount%", currency.format(amount),
                     "%id%", id.toString().substring(0, 8)).split("\n")) {
                 lore.add(line);
             }
             // Карта, где выписан чек: деньги с неё не уходят на другие карты. / Map the banknote belongs to.
             if (currency.perWorldGroup()) {
-                lore.add(this.plugin.lang().get(player, "banknote-lore-map", "%map%", this.plugin.groupDisplayName(storageGroup)));
+                lore.add(this.plugin.lang().get(player, "banknote-lore-map", "%map%", this.plugin.groupDisplayName(storageGroup, player)));
+            }
+            if (forUuid != null) {
+                lore.add(this.plugin.lang().get(player, "banknote-lore-for", "%player%", forName == null ? forUuid.toString().substring(0, 8) : forName));
             }
             meta.setLore(lore);
             PersistentDataContainer data = meta.getPersistentDataContainer();
@@ -141,6 +200,9 @@ public final class Banknotes implements Listener {
             data.set(this.amountKey, PersistentDataType.STRING, amount.toPlainString());
             if (currency.perWorldGroup()) {
                 data.set(this.groupKey, PersistentDataType.STRING, storageGroup);
+            }
+            if (forUuid != null) {
+                data.set(this.forKey, PersistentDataType.STRING, forUuid.toString());
             }
             item.setItemMeta(meta);
         }
@@ -182,7 +244,13 @@ public final class Banknotes implements Listener {
         String noteMap = data.get(this.groupKey, PersistentDataType.STRING);
         if (currency.perWorldGroup() && noteMap != null && this.plugin.settings().banknotesSameMap
                 && !noteMap.equals(currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId())))) {
-            this.plugin.lang().send(player, "banknote-wrong-map", "%map%", this.plugin.groupDisplayName(noteMap));
+            this.plugin.lang().send(player, "banknote-wrong-map", "%map%", this.plugin.groupDisplayName(noteMap, player));
+            return;
+        }
+        // Именной чек обналичивает только тот, кому он выписан. / Only the named player can cash a personal banknote.
+        String forText = data.get(this.forKey, PersistentDataType.STRING);
+        if (forText != null && !forText.equals(player.getUniqueId().toString())) {
+            this.plugin.lang().send(player, "banknote-not-yours");
             return;
         }
         ItemStack single = item.clone();

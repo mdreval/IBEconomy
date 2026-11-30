@@ -62,10 +62,15 @@ world-groups: {}
 #  anarchy_group: [anarchy, anarchy_nether, anarchy_the_end]
 
 # Названия карт в сообщениях. Если не указано — пишется имя группы.
+# Можно одно название или своё для каждого языка (игрок видит название на своём языке).
 # Map names shown in messages. If missing, the group name is shown.
+# Use one name or one per language (each player sees the name in their language).
 group-names: {}
 #  survival_group: "Survival"
-#  anarchy_group: "Anarchy"
+#  anarchy_group:
+#    en: "Anarchy"
+#    ru: "Анархия"
+#    uk: "Анархія"
 
 # ----------------------------------------------------------------------------
 #  Хранение / Storage
@@ -144,6 +149,9 @@ network:
   sync: database
   # Как часто проверять новые сообщения при sync: database (мс) / How often to check for messages with sync: database (ms)
   poll-millis: 500
+  # Налоги, лотерея, вклады и прочие общие задачи выполняет только сервер с true (ровно один в сети!).
+  # Taxes, lottery, deposits and other global jobs run only on the server with true (exactly one per network!).
+  run-global-tasks: true
   redis:
     host: localhost
     port: 6379
@@ -253,6 +261,11 @@ banknotes:
   # true — a banknote is cashed in only on the map where it was written (for currencies with per-map balances).
   # This way money earned on one map (for example anarchy) cannot reach another (survival).
   same-map-only: true
+  # Именные чеки: /withdraw <сумма> [валюта] <игрок> — обналичить может только этот игрок
+  # (право ibeconomy.banknote.personal). Удобно для оплаты заказов и подарков.
+  # Personal banknotes: /withdraw <amount> [currency] <player> — only that player can cash it
+  # (permission ibeconomy.banknote.personal). Handy for paying orders and gifts.
+  personal: true
 
 # ----------------------------------------------------------------------------
 #  Банк и проценты / Bank and interest
@@ -398,6 +411,473 @@ web-panel:
   bind: 0.0.0.0
   port: 8765
   token: ""
+
+# ============================================================================
+#  Функции версии 1.1 / Version 1.1 features
+# ============================================================================
+# Каждая функция включается и выключается строкой enabled. Выключенная функция не регистрирует команд
+# и ничего не делает. После правки: /ibeconomy reload.
+# command / aliases — своё имя команды и алиасы (если функция добавляет команду).
+# currency — валюта функции (id файла из currencies/); пусто — основная валюта.
+# maps / disabled-maps — группы карт из world-groups (можно коротко: survival вместо survival_group).
+#
+# Every feature is switched on and off with its enabled line. A disabled feature registers no commands
+# and does nothing. After editing: /ibeconomy reload.
+# command / aliases — your own command name and aliases (when the feature adds a command).
+# currency — the feature's currency (file id from currencies/); empty — the primary currency.
+# maps / disabled-maps — map groups from world-groups (short names work: survival instead of survival_group).
+
+# ----------------------------------------------------------------------------
+#  Казна сервера / Server treasury
+# ----------------------------------------------------------------------------
+# Налоги, комиссии и проигрыши не исчезают, а копятся в казне. Из казны можно выдавать призы и кредиты.
+# /treasury — посмотреть, /treasury give <игрок> <сумма> [валюта] [карта], /treasury take <сумма> [валюта] [карта].
+# collect: что собирать в казну (false — эти деньги просто исчезают из экономики, как раньше).
+#
+# Taxes, fees and losses do not vanish but go to the treasury. Prizes and loans can be paid from it.
+# /treasury — view, /treasury give <player> <amount> [currency] [map], /treasury take <amount> [currency] [map].
+# collect: what goes to the treasury (false — that money just leaves the economy, as before).
+treasury:
+  enabled: true
+  command: treasury
+  aliases: []
+  collect:
+    pay-tax: true
+    exchange-fee: true
+    wealth-tax: true
+    inactive-tax: true
+    loans: true
+    lottery: true
+    bounty: true
+    coinflip: true
+    death: true
+    shop: true
+    subscriptions: true
+
+# ----------------------------------------------------------------------------
+#  Налог на богатство / Wealth tax
+# ----------------------------------------------------------------------------
+# Раз в interval-hours с суммы выше threshold списывается percent процентов (в казну).
+# Пример: порог 1 000 000, 0.5% — у игрока 3 000 000, налог 0.5% от 2 000 000 = 10 000.
+# Не облагаются: право ibeconomy.tax.exempt (у игроков в сети) и список exempt-players.
+# Сдерживает инфляцию, когда у старых игроков миллионы.
+#
+# Every interval-hours, percent percent of the amount above threshold is taken (to the treasury).
+# Example: threshold 1,000,000, 0.5% — a player has 3,000,000, tax is 0.5% of 2,000,000 = 10,000.
+# Not taxed: the ibeconomy.tax.exempt permission (online players) and the exempt-players list.
+# Holds back inflation when old players have millions.
+wealth-tax:
+  enabled: false
+  interval-hours: 24
+  threshold: 1000000
+  percent: 0.5
+  # Пусто — основная валюта / Empty — the primary currency
+  currencies: []
+  # Пусто — все карты / Empty — every map
+  maps: []
+  exempt-players: []
+
+# ----------------------------------------------------------------------------
+#  Налог за неактивность / Inactivity tax
+# ----------------------------------------------------------------------------
+# Кто не заходил after-days дней, раз в interval-hours теряет percent процентов баланса (пока он выше min-balance).
+# Деньги ушедших игроков возвращаются в экономику через казну.
+#
+# Players who have not joined for after-days days lose percent percent of their balance every interval-hours
+# (while it is above min-balance). Money of players who left returns to the economy through the treasury.
+inactive-tax:
+  enabled: false
+  after-days: 60
+  interval-hours: 24
+  percent: 5
+  min-balance: 1000
+  # Пусто — все валюты, кроме защищённых от вайпа / Empty — every currency except wipe-protected ones
+  currencies: []
+  maps: []
+
+# ----------------------------------------------------------------------------
+#  Кредиты / Loans
+# ----------------------------------------------------------------------------
+# /loan take <сумма> — взять, /loan repay [сумма|all] — вернуть, /loan — свой долг.
+# Долг = сумма + interest-percent процентов. Вернуть нужно за term-days дней.
+# Просрочка: штраф overdue.fine-percent (один раз), запрет /pay и чеков, автосписание из кошелька.
+# max-by-bank-level — лимит по уровню банка (/bank upgrade); если уровня нет в списке — max-amount.
+# from-treasury: true — кредиты выдаются из казны (нет денег в казне — нет кредитов).
+#
+# /loan take <amount> — borrow, /loan repay [amount|all] — repay, /loan — your debt.
+# Debt = amount + interest-percent percent. Repay within term-days days.
+# Overdue: a one-time overdue.fine-percent fine, /pay and banknotes blocked, automatic collection from the wallet.
+# max-by-bank-level — limit by bank level (/bank upgrade); a level not in the list uses max-amount.
+# from-treasury: true — loans are paid from the treasury (no money in the treasury — no loans).
+loans:
+  enabled: false
+  command: loan
+  aliases: [credit]
+  currency: ""
+  min-amount: 100
+  max-amount: 5000
+  max-by-bank-level:
+    "2": 10000
+    "3": 25000
+  interest-percent: 10
+  term-days: 7
+  # Сколько часов нужно наиграть до первого кредита (против твинков) / Hours played before the first loan (anti-alt)
+  min-playtime-hours: 5
+  from-treasury: false
+  overdue:
+    fine-percent: 5
+    block-transfers: true
+    auto-collect: true
+
+# ----------------------------------------------------------------------------
+#  Срочные вклады / Term deposits
+# ----------------------------------------------------------------------------
+# /termdeposit open <план> <сумма> — деньги замораживаются на days дней, потом возвращаются с процентами.
+# Закрыть раньше: /termdeposit close <номер> — вернётся только сумма, без процентов.
+# Отличие от /bank: там проценты капают каждый час, здесь — больше, но деньги заперты.
+#
+# /termdeposit open <plan> <amount> — the money is locked for days days and then returned with interest.
+# Close early: /termdeposit close <id> — only the amount comes back, no interest.
+# Unlike /bank (interest every hour), this pays more but the money is locked.
+term-deposits:
+  enabled: false
+  command: termdeposit
+  aliases: [term]
+  currency: ""
+  max-active: 3
+  # true — проценты платит казна; если в казне не хватает, проценты не начисляются
+  # true — the treasury pays the interest; if it is short, no interest is paid
+  interest-from-treasury: false
+  plans:
+    week:
+      days: 7
+      percent: 3
+      min: 1000
+      max: 100000
+    month:
+      days: 30
+      percent: 15
+      min: 5000
+      max: 500000
+
+# ----------------------------------------------------------------------------
+#  Отмена операций / Undo
+# ----------------------------------------------------------------------------
+# /eco undo <номер> — отменить операцию по номеру из /eco history (#номер в начале строки).
+# Перевод отменяется целиком: деньги возвращаются отправителю. Одну операцию нельзя отменить дважды.
+#
+# /eco undo <id> — reverse a transaction by its number from /eco history (#id at the start of the line).
+# A transfer is reversed completely: the money goes back to the sender. One transaction cannot be undone twice.
+undo:
+  enabled: true
+
+# ----------------------------------------------------------------------------
+#  Статистика экономики / Economy statistics
+# ----------------------------------------------------------------------------
+# /eco stats [дни] и страница «Статистика» в веб-панели: сколько денег всего, сколько создано
+# (награды, проценты, продажа) и сколько ушло (налоги, покупки). Снимок итогов — раз в сутки.
+#
+# /eco stats [days] and the "Stats" page of the web panel: total money, how much was created
+# (rewards, interest, selling) and how much left (taxes, purchases). A snapshot of totals is taken daily.
+stats:
+  enabled: true
+  keep-days: 90
+
+# ----------------------------------------------------------------------------
+#  Потеря денег при смерти / Money loss on death
+# ----------------------------------------------------------------------------
+# Только на картах из maps (например, анархия). percent процентов кошелька (не больше max, 0 — без предела).
+# to: killer — убийце, banknote — выпадает чеком, treasury — в казну, none — просто исчезают.
+# no-killer — что делать, если смерть не от игрока (only-pvp: false).
+# Не теряют: право ibeconomy.deathloss.exempt.
+#
+# Only on maps listed in maps (for example anarchy). percent percent of the wallet (no more than max, 0 — no cap).
+# to: killer — to the killer, banknote — drops as a banknote, treasury — to the treasury, none — just vanishes.
+# no-killer — what happens when the death is not caused by a player (only-pvp: false).
+# Not affected: the ibeconomy.deathloss.exempt permission.
+death-loss:
+  enabled: false
+  maps: [anarchy]
+  only-pvp: true
+  percent: 10
+  max: 0
+  min-balance: 0
+  to: killer
+  no-killer: banknote
+
+# ----------------------------------------------------------------------------
+#  Награда за голову / Bounty
+# ----------------------------------------------------------------------------
+# /bounty set <игрок> <сумма> — назначить награду, /bounty <игрок> — посмотреть, /bounty list — меню.
+# Убил цель — получил награду. Награды складываются. Через expire-days дней без убийства возвращаются заказчикам.
+# fee-percent — комиссия при назначении (в казну). Нельзя заказать: право ibeconomy.bounty.exempt.
+#
+# /bounty set <player> <amount> — place a bounty, /bounty <player> — check, /bounty list — menu.
+# Kill the target — get the reward. Bounties stack. After expire-days days without a kill they go back to the setters.
+# fee-percent — fee when placing (to the treasury). Cannot be targeted: the ibeconomy.bounty.exempt permission.
+bounty:
+  enabled: false
+  command: bounty
+  aliases: [hunt]
+  currency: ""
+  min: 100
+  max: 0
+  fee-percent: 5
+  expire-days: 7
+  # Пусто — все карты / Empty — every map
+  maps: []
+  menu: true
+  # Сообщать в Discord (раздел discord выше) / Announce in Discord (the discord section above)
+  discord: true
+
+# ----------------------------------------------------------------------------
+#  Ежедневная награда / Daily reward
+# ----------------------------------------------------------------------------
+# /daily раз в cooldown-hours часов. Каждый день подряд +streak-bonus (до max-streak дней).
+# Пропустил больше reset-after-hours часов — серия начинается заново.
+# multipliers: право → множитель (берётся самый большой).
+#
+# /daily every cooldown-hours hours. Each day in a row adds streak-bonus (up to max-streak days).
+# Miss more than reset-after-hours hours and the streak starts over.
+# multipliers: permission → multiplier (the largest one is used).
+daily:
+  enabled: true
+  command: daily
+  aliases: [reward]
+  currency: ""
+  amount: 100
+  streak-bonus: 50
+  max-streak: 7
+  cooldown-hours: 20
+  reset-after-hours: 48
+  multipliers:
+    ibeconomy.daily.vip: 1.5
+    ibeconomy.daily.premium: 2
+  disabled-maps: []
+  remind-on-join: true
+
+# ----------------------------------------------------------------------------
+#  Лотерея / Lottery
+# ----------------------------------------------------------------------------
+# /lottery buy [кол-во] — купить билеты, /lottery — банк и время розыгрыша.
+# Розыгрыш раз в draw-every-hours часов, шанс пропорционален числу билетов.
+# treasury-percent процентов банка уходит в казну. Меньше min-players участников — банк переносится.
+# Банк у каждой карты свой (для валют с балансом по картам).
+#
+# /lottery buy [count] — buy tickets, /lottery — pot and draw time.
+# A draw every draw-every-hours hours, the chance is proportional to the tickets.
+# treasury-percent percent of the pot goes to the treasury. Fewer than min-players players — the pot carries over.
+# Each map has its own pot (for currencies with per-map balances).
+lottery:
+  enabled: false
+  command: lottery
+  aliases: [lotto]
+  currency: ""
+  ticket-price: 100
+  max-tickets: 10
+  draw-every-hours: 24
+  treasury-percent: 10
+  min-players: 2
+  broadcast: true
+  discord: true
+
+# ----------------------------------------------------------------------------
+#  Монетка / Coinflip
+# ----------------------------------------------------------------------------
+# /coinflip <игрок> <сумма> — вызов, второй игрок принимает кнопкой в чате. Победитель забирает оба взноса
+# минус fee-percent (в казну). Только на одной карте. Выключено по умолчанию: это азартная игра.
+#
+# /coinflip <player> <amount> — a challenge, the other player accepts with a chat button. The winner takes both bets
+# minus fee-percent (to the treasury). Same map only. Off by default: it is gambling.
+coinflip:
+  enabled: false
+  command: coinflip
+  aliases: [cf]
+  currency: ""
+  min: 10
+  max: 100000
+  fee-percent: 5
+  expire-seconds: 60
+
+# ----------------------------------------------------------------------------
+#  Продажа предметов / Selling items
+# ----------------------------------------------------------------------------
+# /sell hand | /sell all | /sell <предмет> — продать серверу, /worth [предмет] — цена.
+# Цены — в файле prices.yml (у каждой карты могут быть свои). Предметы с названием или чарами не скупаются
+# (plain-items-only). daily-limit — сколько игрок может заработать продажей за сутки (0 — без предела).
+#
+# /sell hand | /sell all | /sell <item> — sell to the server, /worth [item] — the price.
+# Prices are in prices.yml (each map can have its own). Named or enchanted items are not bought
+# (plain-items-only). daily-limit — how much a player can earn by selling per day (0 — no limit).
+sell:
+  enabled: false
+  command: sell
+  aliases: []
+  worth-command: worth
+  currency: ""
+  daily-limit: 50000
+  plain-items-only: true
+  disabled-maps: []
+
+# ----------------------------------------------------------------------------
+#  Магазин за донат-валюту / Donation shop
+# ----------------------------------------------------------------------------
+# /donateshop — меню из файла shop.yml. Покупка выполняет команды от консоли (выдать префикс, кейс, набор).
+#
+# /donateshop — a menu from shop.yml. A purchase runs console commands (give a prefix, a crate key, a kit).
+donation-shop:
+  enabled: false
+  command: donateshop
+  aliases: [dshop]
+  currency: rubies
+
+# ----------------------------------------------------------------------------
+#  Регулярные платежи (аренда привата, взносы) / Recurring payments (claim rent, fees)
+# ----------------------------------------------------------------------------
+# Раз в every-days дней с игроков с правом permission списывается amount (+ per-unit за каждую единицу
+# из unit-placeholder — например, за каждый блок привата). Не хватило денег — команды on-fail,
+# повтор через retry-hours часов. to: treasury — деньги в казну, none — просто исчезают.
+# Нужен PlaceholderAPI, если используется unit-placeholder. /subscriptions — что и когда спишется.
+#
+# Every every-days days, players with permission pay amount (+ per-unit for each unit from unit-placeholder —
+# for example, every claimed block). Not enough money — on-fail commands, retried after retry-hours hours.
+# to: treasury — money goes to the treasury, none — it just leaves the economy.
+# PlaceholderAPI is needed when unit-placeholder is used. /subscriptions — what is charged and when.
+subscriptions:
+  enabled: false
+  command: subscriptions
+  aliases: [subs]
+  list:
+    claim-rent:
+      name: "Аренда привата / Claim rent"
+      permission: "griefprevention.createclaims"
+      currency: ""
+      amount: 0
+      # eCloud-расширение GriefPrevention: /papi ecloud download GriefPrevention
+      unit-placeholder: "%griefprevention_claims%"
+      per-unit: 50
+      every-days: 7
+      to: treasury
+      retry-hours: 24
+      on-success: []
+      on-fail:
+        - "msg %player% Аренда привата не оплачена! / Claim rent is not paid!"
+    vip-fee:
+      name: "VIP"
+      permission: "group.vip"
+      currency: ""
+      amount: 1000
+      unit-placeholder: ""
+      per-unit: 0
+      every-days: 30
+      to: treasury
+      retry-hours: 24
+      on-success: []
+      on-fail:
+        - "lp user %player% parent remove vip"
+
+# ----------------------------------------------------------------------------
+#  Физические монеты / Physical coins
+# ----------------------------------------------------------------------------
+# /coins withdraw <сумма> — снять деньги монетами, /coins deposit [hand|all] — сдать (или ПКМ монетой).
+# Защита от дюпа: сервер считает выпущенные монеты на каждой карте и не примет больше, чем выпустил
+# (о попытке пишется в admin-actions.log). Выключено по умолчанию.
+# denominations: номинал → предмет.
+#
+# /coins withdraw <amount> — take money out as coins, /coins deposit [hand|all] — put coins back (or right-click a coin).
+# Dupe protection: the server counts issued coins per map and never accepts more than it issued
+# (attempts are written to admin-actions.log). Off by default.
+# denominations: value → item.
+coins:
+  enabled: false
+  command: coins
+  aliases: [coin]
+  currency: ""
+  name: "&6Монета %value% / Coin %value%"
+  same-map-only: true
+  right-click-deposit: true
+  denominations:
+    "1": GOLD_NUGGET
+    "10": GOLD_INGOT
+    "100": GOLD_BLOCK
+
+# ----------------------------------------------------------------------------
+#  Казна клана или города / Clan or town bank
+# ----------------------------------------------------------------------------
+# /clanbank — баланс, /clanbank deposit <сумма>, /clanbank withdraw <сумма> (только лидер).
+# Клан определяется плейсхолдером (нужен PlaceholderAPI): SimpleClans, Towny, UltimateClans — любой плагин.
+# Примеры / examples:
+#   SimpleClans: clan-placeholder "%simpleclans_clan_tag%", leader-placeholder "%simpleclans_is_leader%"
+#   Towny:       clan-placeholder "%townyadvanced_town%",   leader-placeholder "%townyadvanced_is_mayor%"
+# tax — взнос каждого участника в казну клана раз в every-days дней.
+#
+# /clanbank — balance, /clanbank deposit <amount>, /clanbank withdraw <amount> (leader only).
+# The clan comes from a placeholder (PlaceholderAPI is required): SimpleClans, Towny, UltimateClans — any plugin.
+# tax — every member pays into the clan bank every every-days days.
+clans:
+  enabled: false
+  command: clanbank
+  aliases: [cbank]
+  currency: ""
+  clan-placeholder: "%simpleclans_clan_tag%"
+  leader-placeholder: "%simpleclans_is_leader%"
+  leader-values: ["yes", "true"]
+  show-in-top: false
+  tax:
+    enabled: false
+    amount: 100
+    every-days: 7
+
+# ----------------------------------------------------------------------------
+#  Команды в Discord / Discord commands
+# ----------------------------------------------------------------------------
+# !balance [игрок] и !top [валюта] в Discord через бота DiscordSRV (нужен DiscordSRV).
+# Свой баланс — после привязки аккаунта командой DiscordSRV /discord link.
+# channels — id каналов, где бот отвечает (пусто — везде).
+#
+# !balance [player] and !top [currency] in Discord through the DiscordSRV bot (DiscordSRV is required).
+# Your own balance — after linking the account with the DiscordSRV command /discord link.
+# channels — ids of channels where the bot answers (empty — everywhere).
+discord-bot:
+  enabled: false
+  prefix: "!"
+  channels: []
+  top-map: default
+  commands:
+    balance: balance
+    top: top
+
+# ----------------------------------------------------------------------------
+#  Уведомления / Notifications
+# ----------------------------------------------------------------------------
+# «+500$» над хотбаром (ActionBar) и звук, когда приходят деньги.
+# sound — ключ звука Minecraft (пусто — без звука). types — только эти типы операций (пусто — все).
+#
+# "+500$" above the hotbar (ActionBar) and a sound when money comes in.
+# sound — a Minecraft sound key (empty — no sound). types — only these transaction types (empty — all).
+notifications:
+  enabled: true
+  actionbar: true
+  sound: "entity.experience_orb.pickup"
+  volume: 0.6
+  pitch: 1.4
+  income-only: true
+  min-amount: 0
+  types: []
+
+# ----------------------------------------------------------------------------
+#  Лимит переводов в сутки / Daily transfer limit
+# ----------------------------------------------------------------------------
+# Сколько игрок может отправить через /pay за сутки (против продажи игровых денег за реальные).
+# Валюты без строки — без лимита. Без лимита: право ibeconomy.bypass.paylimit.
+#
+# How much a player can send with /pay per day (against selling game money for real money).
+# Currencies without a line have no limit. No limit: the ibeconomy.bypass.paylimit permission.
+pay-limit:
+  enabled: false
+  limits:
+    dollars: 100000
+    rubies: 500
 
 # ----------------------------------------------------------------------------
 #  Команды / Commands

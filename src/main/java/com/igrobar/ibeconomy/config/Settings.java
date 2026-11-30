@@ -73,6 +73,8 @@ public final class Settings {
     public boolean banknotesEnabled = true;
     public String banknoteMaterial = "PAPER";
     public boolean banknotesSameMap = true;
+    /** Именные чеки: /withdraw <сумма> [валюта] <игрок>. / Personal banknotes. */
+    public boolean banknotesPersonal = true;
     public String banknoteMinimum = "1";
 
     public boolean bankEnabled = true;
@@ -116,6 +118,8 @@ public final class Settings {
     public String networkServerName = "";
     public String networkSync = "database";
     public int networkPollMillis = 500;
+    /** Выполнять ли общие задачи (налоги, лотерея, вклады) на этом сервере. / Whether this server runs global jobs. */
+    public boolean networkRunGlobalTasks = true;
     public String redisHost = "localhost";
     public int redisPort = 6379;
     public String redisUsername = "";
@@ -178,6 +182,7 @@ public final class Settings {
         this.banknotesEnabled = config.getBoolean("banknotes.enabled", true);
         this.banknoteMaterial = config.getString("banknotes.material", "PAPER");
         this.banknotesSameMap = config.getBoolean("banknotes.same-map-only", true);
+        this.banknotesPersonal = config.getBoolean("banknotes.personal", true);
         this.banknoteMinimum = config.getString("banknotes.minimum", "1");
 
         this.bankEnabled = config.getBoolean("bank.enabled", true);
@@ -246,6 +251,7 @@ public final class Settings {
         this.networkServerName = config.getString("network.server-name", "");
         this.networkSync = config.getString("network.sync", "database").toLowerCase(Locale.ROOT);
         this.networkPollMillis = Math.max(100, config.getInt("network.poll-millis", 500));
+        this.networkRunGlobalTasks = config.getBoolean("network.run-global-tasks", true);
         this.redisHost = config.getString("network.redis.host", "localhost");
         this.redisPort = config.getInt("network.redis.port", 6379);
         this.redisUsername = config.getString("network.redis.username", "");

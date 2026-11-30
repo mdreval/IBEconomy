@@ -1,0 +1,65 @@
+# ============================================================================
+#  IB Economy — магазин за донат-валюту (/donateshop)
+#  IB Economy — donation shop (/donateshop)
+# ============================================================================
+# Включается в config.yml: donation-shop.enabled: true. После правки: /ibeconomy reload.
+# Enabled in config.yml: donation-shop.enabled: true. After editing: /ibeconomy reload.
+#
+# items.<id>:
+#   slot       — ячейка меню (0..rows*9-1) / menu slot
+#   icon       — предмет-иконка (Material) / icon item
+#   name, lore — название и описание (%price% — цена) / name and lore (%price% — the price)
+#   price      — цена / price
+#   currency   — валюта (пусто — currency из config.yml, раздел donation-shop) / currency (empty — from config.yml)
+#   commands   — команды от консоли после оплаты (%player%, %uuid%) / console commands after payment
+#   permission — купить может только игрок с этим правом (пусто — все) / only players with this permission can buy
+#   once       — true: купить можно один раз / true: can be bought only once
+#
+# Команды должны существовать на сервере (LuckPerms, CrateReloaded, CMI и т. д.) — замените примеры своими.
+# The commands must exist on your server (LuckPerms, CrateReloaded, CMI, ...) — replace the examples with yours.
+
+title: "&8Донат-магазин / Donation shop"
+rows: 3
+
+items:
+  vip:
+    slot: 11
+    icon: GOLD_INGOT
+    name: "&6VIP (30 дней / 30 days)"
+    lore:
+      - "&7Префикс и /kit vip"
+      - "&7Prefix and /kit vip"
+      - ""
+      - "&eЦена / Price: &f%price%"
+    price: 300
+    currency: ""
+    commands:
+      - "lp user %player% parent addtemp vip 30d"
+    permission: ""
+    once: false
+  key:
+    slot: 13
+    icon: TRIPWIRE_HOOK
+    name: "&bКлюч от кейса / Crate key"
+    lore:
+      - "&eЦена / Price: &f%price%"
+    price: 50
+    currency: ""
+    commands:
+      - "crate give %player% donate 1"
+    permission: ""
+    once: false
+  starter:
+    slot: 15
+    icon: CHEST
+    name: "&aСтартовый набор / Starter kit"
+    lore:
+      - "&7Только один раз / Only once"
+      - "&eЦена / Price: &f%price%"
+    price: 20
+    currency: ""
+    commands:
+      - "give %player% iron_sword 1"
+      - "give %player% bread 32"
+    permission: ""
+    once: true

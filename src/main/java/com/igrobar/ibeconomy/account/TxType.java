@@ -3,5 +3,41 @@ package com.igrobar.ibeconomy.account;
 /** Тип операции в истории. / Operation type in the history. */
 public enum TxType {
     DEPOSIT, WITHDRAW, SET, PAY_IN, PAY_OUT, PAY_TAX, ADMIN_GIVE, ADMIN_TAKE, ADMIN_SET, RESET, IMPORT, REWARD, EXCHANGE_IN, EXCHANGE_OUT,
-    BANK_IN, BANK_OUT, INTEREST, NOTE_OUT, NOTE_IN, DONATE, BANK_UPGRADE, RESTORE, PAY_ALL
+    BANK_IN, BANK_OUT, INTEREST, NOTE_OUT, NOTE_IN, DONATE, BANK_UPGRADE, RESTORE, PAY_ALL,
+    // 1.1.0
+    LOAN_TAKE, LOAN_REPAY, TERM_OPEN, TERM_CLOSE, TAX, TREASURY_IN, TREASURY_OUT, UNDO, DEATH_LOSS, DEATH_GAIN,
+    BOUNTY_SET, BOUNTY_WIN, DAILY, LOTTERY_BUY, LOTTERY_WIN, COINFLIP_BET, COINFLIP_WIN, SELL, SHOP_BUY, SUBSCRIPTION,
+    CLAN_IN, CLAN_OUT, RENT;
+
+    /**
+     * +1 — деньги пришли, -1 — ушли, 0 — нельзя однозначно сказать (установка, импорт, банк).
+     * +1 — money came in, -1 — went out, 0 — not a plain direction (set, import, bank).
+     */
+    public int direction() {
+        return switch (this) {
+            case DEPOSIT, PAY_IN, ADMIN_GIVE, REWARD, EXCHANGE_IN, INTEREST, NOTE_IN, DONATE, LOAN_TAKE, TERM_CLOSE, TREASURY_IN, DEATH_GAIN,
+                 BOUNTY_WIN, DAILY, LOTTERY_WIN, COINFLIP_WIN, SELL, CLAN_OUT -> 1;
+            case WITHDRAW, PAY_OUT, PAY_TAX, ADMIN_TAKE, EXCHANGE_OUT, NOTE_OUT, BANK_UPGRADE, PAY_ALL, LOAN_REPAY, TERM_OPEN, TAX, TREASURY_OUT,
+                 DEATH_LOSS, BOUNTY_SET, LOTTERY_BUY, COINFLIP_BET, SHOP_BUY, SUBSCRIPTION, CLAN_IN, RENT -> -1;
+            default -> 0;
+        };
+    }
+
+    /**
+     * Деньги появились из ниоткуда (источник) или исчезли (сток) — для статистики экономики.
+     * Money created (source) or destroyed (sink) — for the economy statistics.
+     */
+    public boolean isSource() {
+        return switch (this) {
+            case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL -> true;
+            default -> false;
+        };
+    }
+
+    public boolean isSink() {
+        return switch (this) {
+            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT -> true;
+            default -> false;
+        };
+    }
 }

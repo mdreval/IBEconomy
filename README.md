@@ -35,6 +35,11 @@ A multi-currency economy plugin for Minecraft servers. One primary currency for 
 - **10 languages**: English, Russian, Ukrainian, German, Spanish, French, Polish, Portuguese, Turkish, Chinese. Each player can see messages in the language of their game.
 - **Folia** support from day one.
 - **Server networks** (BungeeCord, Velocity, Waterfall): one setting turns on shared money for all servers. Off by default — a single server needs no MySQL.
+- **Server treasury (1.1).** Taxes, fees and losses go to the treasury instead of vanishing; admins pay prizes and loans from it.
+- **Finance (1.1).** Loans with interest and overdue penalties, term deposits, wealth tax, inactivity tax, `/eco undo` and economy statistics.
+- **Game mechanics (1.1).** Money loss on death per map, bounties, daily reward with streaks, lottery, coin flip.
+- **Trade (1.1).** `/sell` and `/worth` with prices per map and a daily limit, donation-currency shop, recurring payments (claim rent, VIP fee), personal banknotes, physical coins with dupe protection.
+- **Integrations (1.1).** Clan and town banks (SimpleClans, Towny...), Discord bot commands through DiscordSRV, `/ibe open` for NPCs and holograms, map names per language, ActionBar and sound on income, daily transfer limit.
 
 ## Screenshots
 
@@ -110,6 +115,37 @@ For several servers behind BungeeCord, Velocity or Waterfall that share money:
 
 How it works: every balance change goes straight to the database as one atomic statement, so money cannot be lost or spent twice, even if a player uses two servers at once. The other servers get a short "balance changed" message and re-read that balance. Paying a player on another server works, and the "you received money" message reaches them there. The top, history, banknotes, shared accounts and protection freezes are shared too. Nothing has to be installed on the proxy itself.
 
+## What's new in 1.1
+
+Every feature below has its own section in `config.yml` with `enabled: true/false`; a disabled feature registers no commands and does nothing. After an update from 1.0 the new sections are **appended to your config.yml automatically** (your settings and comments stay as they are). Change values, then `/ibeconomy reload`.
+
+| Feature | `config.yml` section | Default | Commands |
+|---|---|---|---|
+| Server treasury: taxes and fees are collected, prizes and loans are paid from it | `treasury` | on | `/treasury` |
+| Wealth tax: a percentage of the part above a threshold | `wealth-tax` | off | — |
+| Inactivity tax for players who have not joined for N days | `inactive-tax` | off | — |
+| Loans with interest, term, overdue fine and transfer block | `loans` | off | `/loan` |
+| Term deposits: money locked for N days at a higher rate | `term-deposits` | off | `/termdeposit` |
+| Undo any operation by its number from the history | `undo` | on | `/eco undo <id>` |
+| Economy statistics: money created and removed, by type | `stats` | on | `/eco stats [days]`, web panel |
+| Money loss on death on chosen maps (to the killer, a banknote or the treasury) | `death-loss` | off | — |
+| Bounties on players | `bounty` | off | `/bounty` |
+| Daily reward with a streak bonus and permission multipliers | `daily` | on | `/daily` |
+| Lottery with a pot per map | `lottery` | off | `/lottery` |
+| Coin flip between two players | `coinflip` | off | `/coinflip` |
+| Selling items to the server, prices per map in `prices.yml`, daily limit | `sell` | off | `/sell`, `/worth` |
+| Donation-currency shop from `shop.yml` | `donation-shop` | off | `/donateshop` |
+| Recurring payments: claim rent by claimed blocks, VIP fee | `subscriptions` | off | `/subscriptions` |
+| Physical coins with an anti-dupe ledger | `coins` | off | `/coins` |
+| Clan or town bank (any clan plugin through PlaceholderAPI) | `clans` | off | `/clanbank` |
+| Discord bot commands through DiscordSRV | `discord-bot` | off | `!balance`, `!top` |
+| ActionBar and sound on income | `notifications` | on | — |
+| Daily transfer limit per currency | `pay-limit` | off | — |
+
+Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknotes.personal`), map names per language in `group-names` (`survival_group: {en: Survival, ru: Выживание}`), `network.run-global-tasks` (in a network only one server runs taxes, lottery and deposits), `/ibe open <player> <menu>` for NPCs and holograms (Citizens, FancyNpcs, DecentHolograms: run it as a console command), and `#id` at the start of every history line for `/eco undo`.
+
+**Not to be confused:** a **banknote** (`/withdraw`, since 1.0, on) is a paper item with a fixed amount, cashed in once with a right click; **coin flip** (`/coinflip`, off) is not an item but a 50/50 bet between two players; **physical coins** (`/coins`, off) are money as stackable gold items (1, 10, 100). Personal banknotes are on by default (`banknotes.personal: true`).
+
 ## Commands
 
 ### Players
@@ -128,6 +164,18 @@ How it works: every balance change goes straight to the database as one atomic s
 | `/history [currency] [page]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Shared accounts: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Command of an extra currency (set in its file) | `ibeconomy.balance` |
+| `/withdraw <amount> [currency] <player>` | | Personal banknote: only that player can cash it | `ibeconomy.banknote.personal` |
+| `/loan [take <amount>\|repay [amount\|all]]` | `credit` | Loan | `ibeconomy.loan` |
+| `/termdeposit [open <plan> <amount>\|close <id>]` | `term` | Term deposits | `ibeconomy.termdeposit` |
+| `/daily` | `reward` | Daily reward | `ibeconomy.daily` |
+| `/lottery [buy [count]]` | `lotto` | Lottery | `ibeconomy.lottery` |
+| `/bounty [list\|set <player> <amount>\|<player>]` | `hunt` | Bounties | `ibeconomy.bounty` |
+| `/coinflip <player> <amount>` · `accept\|deny <player>` | `cf` | Coin flip | `ibeconomy.coinflip` |
+| `/sell [hand\|all\|<item>]` · `/worth [item]` | | Sell items to the server, see prices | `ibeconomy.sell`, `ibeconomy.worth` |
+| `/donateshop` | `dshop` | Donation shop | `ibeconomy.shop` |
+| `/subscriptions` | `subs` | Own recurring payments | `ibeconomy.subscriptions` |
+| `/coins withdraw <amount>` · `deposit [hand\|all]` | `coin` | Physical coins | `ibeconomy.coins` |
+| `/clanbank [deposit\|withdraw <amount>]` | `cbank` | Clan bank (withdraw: leader only) | `ibeconomy.clanbank` |
 
 ### Admins
 
@@ -147,6 +195,12 @@ How it works: every balance change goes straight to the database as one atomic s
 | `/ibeconomy backup` · `backups` · `restore <file>` | Backups |
 | `/ibeconomy freeze\|unfreeze <player>` · `frozen` | Protection: freeze a player's money |
 | `/ibeconomy confirm` · `cancel` | Confirm or cancel a wipe, import or restore |
+| `/eco undo <id>` | Undo an operation (the `#id` from `/eco history`); a transfer is returned to the sender |
+| `/eco stats [days]` | Economy statistics: totals, money created and removed by type |
+| `/treasury` · `give <player> <amount> [currency] [map]` · `take <amount> [currency] [map]` | Server treasury |
+| `/lottery draw` | Draw the lottery now |
+| `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
+| `/ibeconomy open <player> <top\|history\|bank\|shop\|command...>` | Open a menu for a player (NPC, hologram, button) |
 
 `/ibeconomy` can also be written as `/ibe` or `/ibeco`. Every admin action is written to `admin-actions.log`.
 
@@ -175,6 +229,20 @@ How it works: every balance change goes straight to the database as one atomic s
 | `ibeconomy.bypass.cooldown` | nobody | No transfer cooldown |
 | `ibeconomy.bypass.playtime` | op | Can send money before `pay.min-playtime-minutes` |
 | `ibeconomy.top.exempt` | nobody | Never shown in the top |
+| `ibeconomy.banknote.personal` | everyone | Personal banknotes |
+| `ibeconomy.loan` · `termdeposit` · `daily` · `lottery` · `bounty` · `coinflip` | everyone | 1.1 player commands |
+| `ibeconomy.sell` · `worth` · `shop` · `subscriptions` · `coins` · `clanbank` | everyone | 1.1 player commands |
+| `ibeconomy.eco.undo` · `eco.stats` | op | `/eco undo`, `/eco stats` |
+| `ibeconomy.treasury` · `treasury.manage` | op | View and manage the treasury |
+| `ibeconomy.loan.admin` · `lottery.admin` | op | `/loan info\|forgive`, `/lottery draw` |
+| `ibeconomy.open` | op | `/ibeconomy open` |
+| `ibeconomy.tax.exempt` | nobody | No wealth tax |
+| `ibeconomy.deathloss.exempt` | nobody | No money loss on death |
+| `ibeconomy.bounty.exempt` | nobody | Cannot be targeted by bounties |
+| `ibeconomy.bypass.paylimit` | nobody | No daily transfer limit |
+| `ibeconomy.daily.vip` · `daily.premium` | nobody | Daily reward multipliers (`daily.multipliers`, any permission can be added) |
+
+All 1.1 admin permissions are included in `ibeconomy.admin`. LuckPerms examples: `/lp group default permission set ibeconomy.coinflip false` (turn a command off for players), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
 Regular players cannot change other players' balances: every command that does needs `ibeconomy.eco` or `ibeconomy.admin`.
 
@@ -194,6 +262,16 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_group%` | Current map |
 | `%ibeco_server_total_<currency>%` | All money of a currency on the server |
 | `%ibeco_paytoggle%` | Whether transfers are accepted |
+| `%ibeco_treasury%` · `%ibeco_treasury_<currency>[_<map>]%` | Treasury balance |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Loan: debt, time left, `true/false` |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Term deposits: count and total |
+| `%ibeco_bounty%` | Bounty on the player |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Daily reward |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Lottery |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clan bank |
+| `%ibeco_pay_left[_<currency>]%` | How much can still be sent today |
+
+Money placeholders also accept `_formatted` and `_short` at the end.
 
 ## Configuration
 
@@ -208,6 +286,7 @@ Regular players cannot change other players' balances: every command that does n
 - `banknotes`, `bank`, `exchange` — stage 2 features, each can be turned off;
 - `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
 - `commands` — names and aliases of every command, or `enabled: false`.
+- 1.1 features — one section each (see «What's new in 1.1» above); `prices.yml` — `/sell` prices, `shop.yml` — donation shop items. Both files appear when their feature is enabled.
 
 A donation store gives the donation currency with a console command, for example `rubies give {name} 100` or `eco give {name} 100 rubies order:{id}`.
 

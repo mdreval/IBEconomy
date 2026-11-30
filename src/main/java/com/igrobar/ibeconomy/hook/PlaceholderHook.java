@@ -102,7 +102,7 @@ public final class PlaceholderHook extends PlaceholderExpansion {
                 };
             }
             case "group":
-                return player == null ? "" : this.plugin.groupDisplayName(service.groupOf(player.getUniqueId()));
+                return player == null ? "" : this.plugin.groupDisplayName(service.groupOf(player.getUniqueId()), player.getPlayer());
             case "server": {
                 if (end < 3 || !parts[1].equals("total")) {
                     return "";
@@ -117,7 +117,8 @@ public final class PlaceholderHook extends PlaceholderExpansion {
             case "paytoggle":
                 return player == null ? "" : String.valueOf(!service.accounts().account(player.getUniqueId()).payToggleOff());
             default:
-                return null;
+                // функции 1.1: казна, кредиты, лотерея и т. д. / 1.1 features: treasury, loans, lottery...
+                return this.plugin.extras() == null ? null : this.plugin.extras().placeholder(player, params);
         }
     }
 

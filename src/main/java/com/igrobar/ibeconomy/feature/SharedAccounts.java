@@ -275,7 +275,7 @@ public final class SharedAccounts {
                 OfflinePlayer owner = Bukkit.getOfflinePlayer(info.owner());
                 lang.send(player, "account-info", "%name%", info.name(), "%owner%", owner.getName() == null ? "?" : owner.getName(),
                         "%members%", members.isEmpty() ? "-" : String.join(", ", members), "%balances%", String.join(", ", balances),
-                        "%map%", this.plugin.groupDisplayName(group));
+                        "%map%", this.plugin.groupDisplayName(group, player));
             }
         }
     }

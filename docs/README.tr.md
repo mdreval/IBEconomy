@@ -35,6 +35,11 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 - **10 dil**: İngilizce, Rusça, Ukraynaca, Almanca, İspanyolca, Fransızca, Lehçe, Portekizce, Türkçe, Çince. Her oyuncu mesajları oyununun dilinde görebilir.
 - İlk günden **Folia** desteği.
 - **Sunucu ağları** (BungeeCord, Velocity, Waterfall): tek bir ayar tüm sunucularda ortak parayı açar. Varsayılan olarak kapalı — tek sunucu için MySQL gerekmez.
+- **Sunucu hazinesi (1.1).** Vergiler, kesintiler ve kayıplar yok olmaz, hazinede birikir; adminler ödülleri ve kredileri buradan öder.
+- **Finans (1.1).** Faizli ve gecikme cezalı krediler, vadeli mevduat, servet vergisi, hareketsizlik vergisi, `/eco undo` ve ekonomi istatistikleri.
+- **Oyun mekanikleri (1.1).** Seçilen haritalarda ölünce para kaybı, kelle ödülleri, seri bonuslu günlük ödül, piyango, yazı tura.
+- **Ticaret (1.1).** Harita başına fiyat ve günlük sınırla `/sell` ve `/worth`, bağış para birimi mağazası, düzenli ödemeler (arsa kirası, VIP aidatı), kişiye özel çekler, dupe korumalı fiziksel madeni paralar.
+- **Entegrasyonlar (1.1).** Klan ve kasaba bankası (SimpleClans, Towny...), DiscordSRV ile Discord bot komutları, NPC ve hologramlar için `/ibe open`, dile göre harita adları, para gelince ActionBar ve ses, günlük transfer sınırı.
 
 ## Ekran görüntüleri
 
@@ -110,6 +115,37 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
 
+## 1.1'deki yenilikler
+
+Aşağıdaki her özelliğin `config.yml` içinde `enabled: true/false` satırı olan kendi bölümü var; kapalı bir özellik komut kaydetmez ve hiçbir şey yapmaz. 1.0'dan güncellemeden sonra yeni bölümler **config.yml dosyanın sonuna otomatik eklenir** (ayarların ve yorumların değişmez). Değerleri değiştir, sonra `/ibeconomy reload`.
+
+| Özellik | `config.yml` bölümü | Varsayılan | Komutlar |
+|---|---|---|---|
+| Sunucu hazinesi: vergi ve kesintileri toplar, ödül ve kredi öder | `treasury` | açık | `/treasury` |
+| Servet vergisi: eşiğin üzerindeki kısımdan yüzde | `wealth-tax` | kapalı | — |
+| N gündür girmeyen oyunculara hareketsizlik vergisi | `inactive-tax` | kapalı | — |
+| Faiz, vade, gecikme cezası ve transfer engeli olan krediler | `loans` | kapalı | `/loan` |
+| Vadeli mevduat: para N gün kilitli, daha yüksek faiz | `term-deposits` | kapalı | `/termdeposit` |
+| Geçmişteki numarasıyla herhangi bir işlemi geri alma | `undo` | açık | `/eco undo <no>` |
+| Ekonomi istatistikleri: türe göre oluşan ve çıkan para | `stats` | açık | `/eco stats [gün]`, web paneli |
+| Seçilen haritalarda ölünce para kaybı (katile, çek olarak veya hazineye) | `death-loss` | kapalı | — |
+| Oyunculara kelle ödülü | `bounty` | kapalı | `/bounty` |
+| Seri bonuslu ve yetkiye göre çarpanlı günlük ödül | `daily` | açık | `/daily` |
+| Her haritada ayrı ikramiyeli piyango | `lottery` | kapalı | `/lottery` |
+| İki oyuncu arasında yazı tura | `coinflip` | kapalı | `/coinflip` |
+| Sunucuya eşya satma, `prices.yml` içinde harita başına fiyat, günlük sınır | `sell` | kapalı | `/sell`, `/worth` |
+| `shop.yml` dosyasından bağış para birimi mağazası | `donation-shop` | kapalı | `/donateshop` |
+| Düzenli ödemeler: blok sayısına göre arsa kirası, VIP aidatı | `subscriptions` | kapalı | `/subscriptions` |
+| Dupe'a karşı basım defteriyle fiziksel madeni paralar | `coins` | kapalı | `/coins` |
+| Klan veya kasaba bankası (PlaceholderAPI ile her klan eklentisi) | `clans` | kapalı | `/clanbank` |
+| DiscordSRV ile Discord bot komutları | `discord-bot` | kapalı | `!balance`, `!top` |
+| Para gelince ActionBar ve ses | `notifications` | açık | — |
+| Para birimi başına günlük transfer sınırı | `pay-limit` | kapalı | — |
+
+Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` (`banknotes.personal`), `group-names` içinde dile göre harita adları (`survival_group: {en: Survival, tr: Hayatta Kalma}`), `network.run-global-tasks` (ağda vergileri, piyangoyu ve mevduatları yalnızca bir sunucu hesaplar), NPC ve hologramlar için `/ibe open <oyuncu> <menü>` (Citizens, FancyNpcs, DecentHolograms: konsol komutu olarak çalıştır) ve `/eco undo` için her geçmiş satırının başında `#no`.
+
+**Karıştırmayın:** **çek** (`/withdraw`, 1.0'dan beri, açık) sabit tutarlı bir kâğıttır, sağ tıkla bir kez bozdurulur; **yazı tura** (`/coinflip`, kapalı) bir eşya değil, iki oyuncu arasında 50/50 bahistir; **fiziksel madeni paralar** (`/coins`, kapalı) yığılabilen altın eşyalar (1, 10, 100) şeklinde paradır. Kişiye özel çekler varsayılan olarak açıktır (`banknotes.personal: true`).
+
 ## Komutlar
 
 ### Oyuncular
@@ -128,6 +164,18 @@ Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan v
 | `/history [para birimi] [sayfa]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Ortak hesaplar: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Ek para biriminin komutu (dosyasında ayarlanır) | `ibeconomy.balance` |
+| `/withdraw <miktar> [para birimi] <oyuncu>` | | Kişiye özel çek: yalnızca o oyuncu bozdurabilir | `ibeconomy.banknote.personal` |
+| `/loan [take <miktar>\|repay [miktar\|all]]` | `credit` | Kredi | `ibeconomy.loan` |
+| `/termdeposit [open <plan> <miktar>\|close <no>]` | `term` | Vadeli mevduat | `ibeconomy.termdeposit` |
+| `/daily` | `reward` | Günlük ödül | `ibeconomy.daily` |
+| `/lottery [buy [adet]]` | `lotto` | Piyango | `ibeconomy.lottery` |
+| `/bounty [list\|set <oyuncu> <miktar>\|<oyuncu>]` | `hunt` | Kelle ödülleri | `ibeconomy.bounty` |
+| `/coinflip <oyuncu> <miktar>` · `accept\|deny <oyuncu>` | `cf` | Yazı tura | `ibeconomy.coinflip` |
+| `/sell [hand\|all\|<eşya>]` · `/worth [eşya]` | | Sunucuya eşya sat, fiyatları gör | `ibeconomy.sell`, `ibeconomy.worth` |
+| `/donateshop` | `dshop` | Bağış mağazası | `ibeconomy.shop` |
+| `/subscriptions` | `subs` | Kendi düzenli ödemelerin | `ibeconomy.subscriptions` |
+| `/coins withdraw <miktar>` · `deposit [hand\|all]` | `coin` | Fiziksel madeni paralar | `ibeconomy.coins` |
+| `/clanbank [deposit\|withdraw <miktar>]` | `cbank` | Klan bankası (çekme: yalnızca lider) | `ibeconomy.clanbank` |
 
 ### Yöneticiler
 
@@ -147,6 +195,12 @@ Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan v
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
 | `/ibeconomy freeze\|unfreeze <oyuncu>` · `frozen` | Koruma: oyuncunun parasını dondur |
 | `/ibeconomy confirm` · `cancel` | Wipe, içe aktarma veya geri yüklemeyi onayla ya da iptal et |
+| `/eco undo <no>` | Bir işlemi geri al (`/eco history` içindeki `#no`); transfer gönderene geri döner |
+| `/eco stats [gün]` | Ekonomi istatistikleri: toplamlar, türe göre oluşan ve çıkan para |
+| `/treasury` · `give <oyuncu> <miktar> [para birimi] [harita]` · `take <miktar> [para birimi] [harita]` | Sunucu hazinesi |
+| `/lottery draw` | Piyangoyu şimdi çek |
+| `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
+| `/ibeconomy open <oyuncu> <top\|history\|bank\|shop\|komut...>` | Bir oyuncuya menü aç (NPC, hologram, düğme) |
 
 `/ibeconomy` yerine `/ibe` veya `/ibeco` da yazılabilir. Her yönetici işlemi `admin-actions.log` dosyasına yazılır.
 
@@ -175,6 +229,20 @@ Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan v
 | `ibeconomy.bypass.cooldown` | kimse | Transferler arası bekleme yok |
 | `ibeconomy.bypass.playtime` | op | `pay.min-playtime-minutes` dolmadan para gönderebilir |
 | `ibeconomy.top.exempt` | kimse | Sıralamada asla görünmez |
+| `ibeconomy.banknote.personal` | herkes | Kişiye özel çekler |
+| `ibeconomy.loan` · `termdeposit` · `daily` · `lottery` · `bounty` · `coinflip` | herkes | 1.1 oyuncu komutları |
+| `ibeconomy.sell` · `worth` · `shop` · `subscriptions` · `coins` · `clanbank` | herkes | 1.1 oyuncu komutları |
+| `ibeconomy.eco.undo` · `eco.stats` | op | `/eco undo`, `/eco stats` |
+| `ibeconomy.treasury` · `treasury.manage` | op | Hazineyi görme ve yönetme |
+| `ibeconomy.loan.admin` · `lottery.admin` | op | `/loan info\|forgive`, `/lottery draw` |
+| `ibeconomy.open` | op | `/ibeconomy open` |
+| `ibeconomy.tax.exempt` | kimse | Servet vergisi yok |
+| `ibeconomy.deathloss.exempt` | kimse | Ölünce para kaybı yok |
+| `ibeconomy.bounty.exempt` | kimse | Başına ödül konulamaz |
+| `ibeconomy.bypass.paylimit` | kimse | Günlük transfer sınırı yok |
+| `ibeconomy.daily.vip` · `daily.premium` | kimse | Günlük ödül çarpanları (`daily.multipliers`, istenen yetki eklenebilir) |
+
+1.1'in tüm admin yetkileri `ibeconomy.admin` içindedir. LuckPerms örnekleri: `/lp group default permission set ibeconomy.coinflip false` (bir komutu oyunculara kapat), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
 Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her komut `ibeconomy.eco` veya `ibeconomy.admin` ister.
 
@@ -194,6 +262,16 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_group%` | Mevcut harita |
 | `%ibeco_server_total_<para>%` | Sunucudaki bir para biriminin tamamı |
 | `%ibeco_paytoggle%` | Transfer kabul edip etmediği |
+| `%ibeco_treasury%` · `%ibeco_treasury_<para birimi>[_<harita>]%` | Hazinedeki para |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredi: borç, kalan süre, `true/false` |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Vadeli mevduat: adet ve toplam |
+| `%ibeco_bounty%` | Oyuncunun başındaki ödül |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Günlük ödül |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Piyango |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Klan bankası |
+| `%ibeco_pay_left[_<para birimi>]%` | Bugün daha ne kadar gönderilebilir |
+
+Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 
 ## Yapılandırma
 
@@ -208,6 +286,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 - `banknotes`, `bank`, `exchange` — 2. aşama özellikleri, her biri kapatılabilir;
 - `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
 - `commands` — tüm komutların adları ve takma adları veya `enabled: false`.
+- 1.1 özellikleri — her birinin kendi bölümü var (yukarıdaki «1.1'deki yenilikler» kısmına bak); `prices.yml` — `/sell` fiyatları, `shop.yml` — bağış mağazası ürünleri. İki dosya da özellik açılınca oluşur.
 
 Bağış mağazası parayı bir konsol komutuyla verir, örneğin `rubies give {name} 100` veya `eco give {name} 100 rubies order:{id}`.
 

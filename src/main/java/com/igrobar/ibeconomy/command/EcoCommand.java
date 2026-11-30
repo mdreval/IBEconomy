@@ -41,6 +41,9 @@ public final class EcoCommand extends BaseCommand {
                 cleaned.add(arg);
             }
         }
+        if (cleaned.size() == 1 && cleaned.get(0).equalsIgnoreCase("stats")) {
+            cleaned.add("1");
+        }
         String[] args = cleaned.toArray(new String[0]);
         String orderId = order;
         if (args.length < 2) {
@@ -48,6 +51,45 @@ public final class EcoCommand extends BaseCommand {
             return;
         }
         String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("undo")) {
+            // /eco undo <номер операции из истории> / /eco undo <transaction id from the history>
+            if (!sender.hasPermission("ibeconomy.eco.undo")) {
+                lang.send(sender, "no-permission");
+                return;
+            }
+            if (!plugin.extras().undo().enabled()) {
+                lang.send(sender, "feature-disabled");
+                return;
+            }
+            long id;
+            try {
+                id = Long.parseLong(args[1].replace("#", ""));
+            } catch (NumberFormatException exception) {
+                lang.send(sender, "undo-not-found", "%id%", args[1]);
+                return;
+            }
+            plugin.tasks().async(() -> plugin.extras().undo().undo(sender, id));
+            return;
+        }
+        if (action.equals("stats")) {
+            if (!sender.hasPermission("ibeconomy.eco.stats")) {
+                lang.send(sender, "no-permission");
+                return;
+            }
+            if (!plugin.extras().stats().enabled()) {
+                lang.send(sender, "feature-disabled");
+                return;
+            }
+            int days = 1;
+            try {
+                days = Math.max(1, Math.min(365, Integer.parseInt(args[1])));
+            } catch (NumberFormatException ignored) {
+                // по умолчанию сутки / one day by default
+            }
+            int chosen = days;
+            plugin.tasks().async(() -> plugin.extras().stats().print(sender, chosen));
+            return;
+        }
         if (action.equals("history")) {
             if (!sender.hasPermission("ibeconomy.eco.history") && !sender.hasPermission("ibeconomy.eco")) {
                 lang.send(sender, "no-permission");
@@ -152,7 +194,7 @@ public final class EcoCommand extends BaseCommand {
                 Messages.result(plugin, sender, result, chosen);
                 return;
             }
-            String map = chosen.perWorldGroup() ? plugin.groupDisplayName(chosen.storageGroup(worldGroup)) : "-";
+            String map = chosen.perWorldGroup() ? plugin.groupDisplayName(chosen.storageGroup(worldGroup), sender) : "-";
             lang.send(sender, "eco-done", "%player%", target.name(), "%currency%", chosen.namePlural(), "%map%", map,
                     "%before%", chosen.format(before), "%after%", chosen.format(result.balance()));
             plugin.audit(actor + " " + action + " " + target.name() + " " + chosen.id() + "/" + chosen.storageGroup(worldGroup)
@@ -167,7 +209,13 @@ public final class EcoCommand extends BaseCommand {
 
     static List<String> completeEco(IBEconomy plugin, CommandSender sender, String[] args, Currency fixed) {
         if (args.length == 1) {
-            return List.of("give", "take", "set", "reset", "history");
+            return List.of("give", "take", "set", "reset", "history", "undo", "stats");
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("stats")) {
+            return List.of("1", "7", "30");
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("undo")) {
+            return List.of("<id>");
         }
         if (args.length == 2) {
             return players();

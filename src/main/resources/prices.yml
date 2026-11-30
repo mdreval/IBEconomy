@@ -1,0 +1,70 @@
+# ============================================================================
+#  IB Economy — цены продажи предметов серверу (/sell, /worth)
+#  IB Economy — prices for selling items to the server (/sell, /worth)
+# ============================================================================
+# Включается в config.yml: sell.enabled: true. После правки: /ibeconomy reload.
+# Enabled in config.yml: sell.enabled: true. After editing: /ibeconomy reload.
+#
+# default — цены на всех картах. Предмет не указан — сервер его не покупает.
+# maps — свои цены для группы карт (можно коротко: survival вместо survival_group).
+#        Цена карты заменяет цену из default; 0 — на этой карте не покупается.
+# Имена предметов — как в Minecraft (Material): https://jd.papermc.io/paper/org/bukkit/Material.html
+#
+# default — prices on every map. An item that is not listed is not bought.
+# maps — own prices for a map group (short names work: survival instead of survival_group).
+#        A map price replaces the default one; 0 — not bought on that map.
+# Item names as in Minecraft (Material): https://jd.papermc.io/paper/org/bukkit/Material.html
+
+default:
+  # Фермерство / Farming
+  WHEAT: 2
+  CARROT: 1.5
+  POTATO: 1.5
+  BEETROOT: 1.5
+  SUGAR_CANE: 1
+  PUMPKIN: 4
+  MELON_SLICE: 0.5
+  CACTUS: 1
+  COCOA_BEANS: 1.5
+  NETHER_WART: 2
+  # Мобы / Mob drops
+  ROTTEN_FLESH: 0.5
+  BONE: 1
+  STRING: 1
+  SPIDER_EYE: 1.5
+  GUNPOWDER: 3
+  ENDER_PEARL: 10
+  BLAZE_ROD: 12
+  SLIME_BALL: 4
+  LEATHER: 3
+  FEATHER: 0.5
+  # Руды / Ores
+  COAL: 2
+  RAW_COPPER: 1.5
+  COPPER_INGOT: 2
+  RAW_IRON: 4
+  IRON_INGOT: 5
+  RAW_GOLD: 8
+  GOLD_INGOT: 10
+  REDSTONE: 1
+  LAPIS_LAZULI: 2
+  QUARTZ: 2
+  AMETHYST_SHARD: 2
+  EMERALD: 25
+  DIAMOND: 60
+  NETHERITE_SCRAP: 150
+  NETHERITE_INGOT: 700
+  # Дерево / Wood
+  OAK_LOG: 1
+  SPRUCE_LOG: 1
+  BIRCH_LOG: 1
+  JUNGLE_LOG: 1
+  ACACIA_LOG: 1
+  DARK_OAK_LOG: 1
+  MANGROVE_LOG: 1
+  CHERRY_LOG: 1
+
+maps: {}
+#  anarchy:
+#    DIAMOND: 80
+#    NETHERITE_INGOT: 0
