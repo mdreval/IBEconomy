@@ -1,0 +1,244 @@
+<p align="center"><img src="images/banner.png" alt="IB Economy" width="900"></p>
+
+[English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
+
+<p align="center">
+  <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Kontostand auf jeder Map" height="110"></a>
+  <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="Transaktionsverlauf" height="110"></a>
+  <br>
+  <a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" alt="Bank" height="190"></a>
+  <a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" alt="Scheck" height="190"></a>
+  <a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" alt="Reichste Spieler" height="190"></a>
+</p>
+
+# IB Economy
+
+Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwährung für Shops und Jobs, beliebig viele weitere Währungen (zum Beispiel eine Spendenwährung), eigene Kontostände pro Karte, eine Bank mit Zinsen, Schecks, Währungstausch, Gemeinschaftskonten, Schutz vor Dupes, Sicherungen und ein Web-Panel. Kostenlos nutzbar; der Quellcode ist zum Lesen offen, Kopieren und Ändern nur mit Erlaubnis des Autors.
+
+## Funktionen
+
+- **Mehrere Währungen.** Jede Währung ist eine Datei in `currencies/`: Name, Symbol, Nachkommastellen, Startguthaben, Limits, Überweisungsgebühr, Wartezeit, eigener Befehl (`/rubies`).
+- **Kontostände pro Karte.** Welten werden zu Karten gruppiert (Survival, Anarchy, Hub...). Eine Währung kann auf jeder Karte einen eigenen Stand haben oder einen für den ganzen Server. Geld bleibt auf seiner Karte: Überweisungen, Bank, Gemeinschaftskonten und Schecks wirken nur innerhalb einer Karte, auf Anarchie verdientes Geld lässt sich also nicht im Survival ausgeben.
+- **Vault und VaultUnlocked.** Shops, Jobs, Auktionen und Märkte nutzen die Hauptwährung über Vault; VaultUnlocked-Plugins sehen alle Währungen.
+- **Belohnung für Spielzeit.** Alle N Minuten aktiven Spiels gibt es Geld (AFK zählt nicht). Unterschiedliche Beträge per Berechtigung.
+- **Bank mit Zinsen.** Ersparnisse getrennt von der Geldbörse, Stufen mit Kapazität und Zinsen. Abschaltbar. AFK-Spieler bekommen keine Zinsen.
+- **Schecks.** `/withdraw 1000` macht aus Geld einen Gegenstand. Jeder Scheck wirkt nur einmal, eine duplizierte Kopie ist wertlos.
+- **Tausch.** `/exchange rubies dollars 5` zu deinen Kursen, nur in erlaubte Richtungen.
+- **Gemeinschaftskonten.** Clan- oder Stadtkonten mit Besitzer und Mitgliedern.
+- **Anomalie-Schutz.** Admins werden gewarnt, wenn ein Spieler in kurzer Zeit zu viel erhält; optional automatisches Einfrieren.
+- **Schutz vor Zweitaccounts.** Neue Spieler können Geld (`/pay`, Schecks, Gemeinschaftskonten) erst nach `pay.min-playtime-minutes` Minuten Spielzeit weitergeben (Standard 60), so können Zweitaccounts keinen Hauptaccount füttern.
+- **Sicherungen.** Automatische CSV-Sicherungen aller Kontostände, Wiederherstellung mit einem Befehl: `/ibeconomy restore`.
+- **Web-Panel.** Nur-Lese-Ansicht im Browser: Summen, Bestenliste, Kontostände und Verlauf eines Spielers. Anmeldung per Token.
+- **Discord.** Große Überweisungen und Admin-Aktionen per Webhook in einen Kanal.
+- **Funktioniert neben CMI, EssentialsX und anderen.** Siehe [Kompatibilitätsmodus](#kompatibilitätsmodus).
+- **Import** aus EasyEco, EssentialsX, PlayerPoints und jeder Vault-Economy.
+- **10 Sprachen**: Englisch, Russisch, Ukrainisch, Deutsch, Spanisch, Französisch, Polnisch, Portugiesisch, Türkisch, Chinesisch. Jeder Spieler kann Nachrichten in der Sprache seines Spiels sehen.
+- **Folia** vom ersten Tag an.
+- **Servernetzwerke** (BungeeCord, Velocity, Waterfall): eine Einstellung schaltet gemeinsames Geld auf allen Servern ein. Standardmäßig aus — ein einzelner Server braucht kein MySQL.
+
+## Screenshots
+
+<table>
+<tr><td align="center" width="50%"><img src="images/screenshots/01-balance.png" alt="Kontostand auf jeder Map"><br><sub>Kontostand auf jeder Map</sub></td><td align="center" width="50%"><img src="images/screenshots/02-playtime-reward.png" alt="Belohnung für Spielzeit"><br><sub>Belohnung für Spielzeit</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/09-baltop.png" alt="Reichste Spieler"><br><sub>Reichste Spieler</sub></td><td align="center" width="50%"><img src="images/screenshots/03-bank.png" alt="Bank"><br><sub>Bank</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/04-banknote.png" alt="Scheck"><br><sub>Scheck</sub></td><td align="center" width="50%"><img src="images/screenshots/05-banknote-cash.png" alt="Scheck einlösen"><br><sub>Scheck einlösen</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Transaktionsverlauf"><br><sub>Transaktionsverlauf</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Wechselkurse"><br><sub>Wechselkurse</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Admin-Menü"><br><sub>Admin-Menü</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Gemeinsame Konten"><br><sub>Gemeinsame Konten</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Plugin-Info"><br><sub>Plugin-Info</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Platzhalter im Scoreboard"><br><sub>Platzhalter im Scoreboard</sub></td></tr>
+</table>
+
+## Voraussetzungen
+
+| | |
+|---|---|
+| Server | Spigot, Bukkit, Paper, Purpur, Folia, Youer (und andere Bukkit-kompatible Hybride) |
+| Minecraft | 1.21.x und 26.x — jeder Build wird automatisch auf Paper 1.21.11 und dem neuesten Paper 26.x gestartet |
+| Java | 21 oder neuer (Minecraft-26.x-Server laufen auf Java 25) |
+| Optional | Vault oder VaultUnlocked, PlaceholderAPI |
+
+## Installation
+
+1. Lege `IBEconomy-<Version>.jar` in `plugins/`.
+2. Installiere Vault oder VaultUnlocked, wenn deine Shops und Jobs Vault nutzen (fast alle tun das).
+3. Starte den Server. Das Plugin erstellt `plugins/IBEconomy/` mit `config.yml`, `currencies/` und `lang/`.
+4. Trage deine Karten in `world-groups` und die Sprache in `language` ein, dann `/ibeconomy reload`.
+
+Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies zuerst den [Kompatibilitätsmodus](#kompatibilitätsmodus).
+
+## Umzug von einem anderen Plugin
+
+1. Installiere IB Economy neben dem alten Plugin.
+2. Starte den Server und führe einen dieser Befehle aus:
+   - `/ibe import easyeco` — Kontostände und Karten aus EasyEco (Karten werden übernommen, wenn `world-groups` leer ist);
+   - `/ibe import essentials` — aus EssentialsX `userdata`;
+   - `/ibe import playerpoints rubies` — PlayerPoints in die Währung rubies;
+   - `/ibe import vault CMI` — aus jedem in Vault registrierten Economy-Plugin.
+3. Prüfe die Vorschau und bestätige innerhalb von 30 Sekunden mit `/ibe confirm`.
+4. Entferne das alte Plugin (oder schalte seine Economy ab) und starte neu.
+
+## Kompatibilitätsmodus
+
+Der Schlüssel `economy-provider` in `config.yml` legt fest, wer das **Hauptgeld** verwaltet:
+
+| Wert | Was passiert |
+|---|---|
+| `ibeconomy` | IB Economy verwaltet das Geld, registriert sich in Vault und übernimmt `/balance`, `/pay`, `/baltop`. Empfohlen. |
+| `CMI`, `Essentials`, `XConomy`, ... | Das genannte Plugin verwaltet die Hauptwährung. IB Economy liest und ändert sie über Vault, registriert kein eigenes `/balance` und `/pay` und bietet weiterhin Zusatzwährungen, Bank, Schecks, Belohnungen und Platzhalter. |
+| `auto` | Wird ein anderes Economy-Plugin gefunden, verwaltet es die Hauptwährung, sonst IB Economy. |
+
+Dasselbe Geld kann nur ein Plugin verwalten, daher ist das ein einzelner Wert und keine Liste von Schaltern.
+
+## Servernetzwerk (BungeeCord, Velocity)
+
+Ein einzelner Server braucht hier nichts: der Netzwerkmodus ist standardmäßig aus, MySQL ist nicht nötig.
+
+Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem Geld:
+
+1. Lege eine MySQL- oder MariaDB-Datenbank an.
+2. Setze auf jedem Server `storage.type: mysql` und dieselben Verbindungsdaten.
+3. Setze auf jedem Server `network.enabled: true` und einen eindeutigen `network.server-name` (`survival`, `skyblock`, ...).
+4. Nutze auf allen Servern dieselben Dateien in `currencies/` und dieselben `world-groups`.
+5. Starte die Server neu. `/ibeconomy info` zeigt „Netzwerk: an“.
+
+| Schlüssel | Standard | Bedeutung |
+|---|---|---|
+| `network.enabled` | `false` | Netzwerkmodus einschalten |
+| `network.server-name` | `""` | Eindeutiger Name dieses Servers |
+| `network.sync` | `database` | Wie Server von Änderungen erfahren: `database` — über die Tabelle `ibeco_sync` in derselben Datenbank, nichts zu installieren, etwa 0,5 s Verzögerung; `redis` — über Redis Pub/Sub, sofort, braucht einen Redis-Server |
+| `network.poll-millis` | `500` | Wie oft bei `sync: database` nach Änderungen gesucht wird |
+| `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis-Verbindung |
+
+So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
+
+## Befehle
+
+### Spieler
+
+| Befehl | Aliase | Funktion | Berechtigung |
+|---|---|---|---|
+| `/balance [Spieler] [Währung]` | `bal`, `money` | Stand auf der aktuellen Karte; mit Währung auf allen Karten | `ibeconomy.balance`, `ibeconomy.balance.others` |
+| `/pay <Spieler> <Betrag> [Währung]` | | Überweisung. Große Beträge fragen nach Bestätigung | `ibeconomy.pay` |
+| `/pay * <Betrag>` | | Allen Spielern online zahlen | `ibeconomy.pay.all` |
+| `/baltop [Währung] [Karte]` | `balancetop`, `moneytop` | Reichste Spieler (Menü oder Chat) | `ibeconomy.baltop` |
+| `/paytoggle` | `togglepay` | Überweisungen annehmen oder ablehnen | `ibeconomy.paytoggle` |
+| `/withdraw <Betrag> [Währung]` | `banknote` | Scheck ausstellen | `ibeconomy.banknote` |
+| `/bank [deposit\|withdraw <Betrag\|all>\|upgrade\|info]` | | Bank; ohne Argumente öffnet sich das Menü | `ibeconomy.bank` |
+| `/exchange <von> <nach> <Betrag>` | `convert` | Währungen tauschen | `ibeconomy.exchange` |
+| `/payrequest <Spieler> <Betrag> [Währung]` | `requestmoney` | Um Zahlung bitten (klickbar: Zahlen / Ablehnen) | `ibeconomy.payrequest` |
+| `/history [Währung] [Seite]` | `transactions` | Eigener Verlauf im Menü | `ibeconomy.history` |
+| `/account ...` | `sharedaccount` | Gemeinschaftskonten: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
+| `/rubies [pay\|top]` | `ruby` | Befehl einer Zusatzwährung (in ihrer Datei festgelegt) | `ibeconomy.balance` |
+
+### Admins
+
+| Befehl | Funktion |
+|---|---|
+| `/eco give\|take\|set <Spieler> <Betrag> [Währung] [Karte]` | Kontostand ändern. Mit `order:<id>` für Spenden-Shops: dieselbe Bestellung wird nie doppelt ausgeliefert |
+| `/eco reset <Spieler> [Währung] [Karte]` | Auf das Startguthaben zurücksetzen |
+| `/eco history <Spieler> [Seite] [Währung]` | Verlauf |
+| `/rubies give\|take\|set <Spieler> <Betrag>` | Dasselbe für eine Zusatzwährung |
+| `/ibeconomy reload` | Konfiguration, Währungen und Texte neu laden |
+| `/ibeconomy info` · `currencies` · `groups` | Status, Währungsliste, Kartenliste |
+| `/ibeconomy reset <Währung> <Karte\|all> <Betrag> [--force]` | Wipe einer Währung auf einer Karte. Geschützte Währungen brauchen `--force` |
+| `/ibeconomy startbalance <Währung> <Karte> <Betrag\|default>` | Startguthaben für neue Spieler auf einer Karte |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | Kontostände importieren |
+| `/ibeconomy hide\|unhide <Spieler>` | Spieler in der Bestenliste ausblenden |
+| `/ibeconomy menu` | Admin-Menü: Spieler → Kontostände, Klick zum Geben oder Nehmen |
+| `/ibeconomy backup` · `backups` · `restore <Datei>` | Sicherungen |
+| `/ibeconomy freeze\|unfreeze <Spieler>` · `frozen` | Schutz: Geld eines Spielers einfrieren |
+| `/ibeconomy confirm` · `cancel` | Wipe, Import oder Wiederherstellung bestätigen oder abbrechen |
+
+Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `admin-actions.log` geschrieben.
+
+## Berechtigungen
+
+| Berechtigung | Standard | Bedeutung |
+|---|---|---|
+| `ibeconomy.balance` | alle | `/balance` |
+| `ibeconomy.balance.others` | alle | Kontostände anderer sehen |
+| `ibeconomy.pay` | alle | `/pay` |
+| `ibeconomy.baltop` | alle | `/baltop` |
+| `ibeconomy.paytoggle` | alle | `/paytoggle` |
+| `ibeconomy.banknote` | alle | `/withdraw` |
+| `ibeconomy.bank` | alle | `/bank` |
+| `ibeconomy.exchange` | alle | `/exchange` |
+| `ibeconomy.payrequest` | alle | `/payrequest` |
+| `ibeconomy.history` | alle | `/history` |
+| `ibeconomy.account` | alle | `/account` |
+| `ibeconomy.pay.all` | op | `/pay *` |
+| `ibeconomy.eco` | op | `/eco` und Admin-Unterbefehle der Währungsbefehle |
+| `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.admin` | op | `/ibeconomy` und alles oben |
+| `ibeconomy.protection.alerts` | op | Schutz-Warnungen erhalten |
+| `ibeconomy.protection.bypass` | niemand | Wird nie automatisch eingefroren |
+| `ibeconomy.bypass.tax` | niemand | Keine Überweisungsgebühr |
+| `ibeconomy.bypass.cooldown` | niemand | Keine Wartezeit zwischen Überweisungen |
+| `ibeconomy.bypass.playtime` | op | Darf Geld vor `pay.min-playtime-minutes` senden |
+| `ibeconomy.top.exempt` | niemand | Nie in der Bestenliste |
+
+Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür braucht `ibeconomy.eco` oder `ibeconomy.admin`.
+
+**Admins aus der Bestenliste ausblenden.** Gib einem Spieler oder einer Gruppe `ibeconomy.top.exempt`, dann verschwindet er aus jeder Bestenliste: `/baltop`, dem Top-Menü, den Top-Platzhaltern und dem Webpanel. Sein Geld bleibt unberührt, seine eigenen Kontostand-Befehle funktionieren wie gewohnt. Beispiel für LuckPerms: `/lp group admin permission set ibeconomy.top.exempt true`. Wird die Berechtigung entzogen (oder auf `false` gesetzt), erscheint der Spieler wieder, sobald er joint oder `/baltop` öffnet. Achtung: `*` enthält auch diese Berechtigung, ein Owner mit `*` ist also ausgeblendet; um sichtbar zu bleiben, setze sie ausdrücklich: `/lp group owner permission set ibeconomy.top.exempt false`.
+
+## Platzhalter (PlaceholderAPI)
+
+| Platzhalter | Wert |
+|---|---|
+| `%ibeco_balance%` | Hauptwährung auf der aktuellen Karte |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
+| `%ibeco_balance_<Währung>%` | Andere Währung, z. B. `%ibeco_balance_rubies%` |
+| `%ibeco_balance_<Währung>_<Karte>%` | Stand auf einer bestimmten Karte |
+| `%ibeco_top_<Währung>_<n>_name%` · `_value` · `_value_formatted` | Platz `n` der Bestenliste |
+| `%ibeco_top_<Währung>_position%` | Platz des Spielers |
+| `%ibeco_currency_<Währung>_symbol%` · `_name` · `_plural` | Namen der Währung |
+| `%ibeco_group%` | Aktuelle Karte |
+| `%ibeco_server_total_<Währung>%` | Gesamtes Geld einer Währung auf dem Server |
+| `%ibeco_paytoggle%` | Ob Überweisungen angenommen werden |
+
+## Konfiguration
+
+`config.yml` ist auf Russisch und Englisch kommentiert. Die wichtigsten Abschnitte:
+
+- `language`, `use-player-language` — Sprache der Nachrichten;
+- `economy-provider`, `external-mode` — wer das Geld verwaltet;
+- `world-groups`, `group-names` — Karten;
+- `storage` — SQLite (Standard) oder MySQL/MariaDB;
+- `pay` — Bestätigung ab einem Betrag, Zahlungsanfragen;
+- `playtime-rewards` — Belohnung für Spielzeit;
+- `banknotes`, `bank`, `exchange` — Funktionen der Stufe 2, jede abschaltbar;
+- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
+- `commands` — Namen und Aliase aller Befehle oder `enabled: false`.
+
+Ein Spenden-Shop vergibt die Spendenwährung per Konsolenbefehl, zum Beispiel `rubies give {name} 100` oder `eco give {name} 100 rubies order:{id}`.
+
+## Web-Panel
+
+Setze `web-panel.enabled: true` und starte neu. Der Token wird in `plugins/IBEconomy/web-token.txt` erstellt. Öffne `http://<Server>:8765/` und gib den Token ein. Das Panel zeigt nur Daten und kann keine Kontostände ändern. Für Zugriff aus dem Internet setze HTTPS davor (nginx, Cloudflare Tunnel) oder lass `bind: 127.0.0.1` und nutze einen SSH-Tunnel.
+
+## Für Entwickler
+
+```java
+IBEconomyAPI api = Bukkit.getServicesManager().load(IBEconomyAPI.class);
+BigDecimal rubies = api.getBalance(player.getUniqueId(), "rubies", null);
+api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "Quest-Belohnung");
+```
+
+Events: `IBTransactionEvent` (abbrechbar, vor einer Überweisung) und `IBBalanceChangeEvent` (nach jeder Änderung).
+
+## Bauen
+
+```
+gradle build
+```
+
+Das Jar liegt danach in `build/libs/`. Die Version steht an einer Stelle: `version=` in `gradle.properties`. GitHub Actions baut jeden Push; ein Tag `v1.0.0` veröffentlicht ein Release (der Tag muss zu `gradle.properties` passen).
+
+## Lizenz
+
+Copyright © 2026 Igrobar. Alle Rechte vorbehalten. IB Economy ist kostenlos, aber **nicht Open Source**. Volltext: [LICENSE](../LICENSE).
+
+- **Erlaubt:** das Plugin von GitHub oder SpigotMC herunterladen und auf beliebig vielen Servern nutzen, auch auf kostenpflichtigen; Konfiguration, Sprach- und Währungsdateien ändern; eigene Plugins schreiben, die es über API, Vault oder PlaceholderAPI nutzen.
+- **Ohne schriftliche Erlaubnis des Autors nicht erlaubt:** den Code ändern, Forks oder veränderte Builds erstellen, das Plugin oder seinen Code irgendwo neu hochladen oder verbreiten, es verkaufen oder in kostenpflichtige Pakete aufnehmen, den Namen des Autors entfernen.
+- **Erlaubnis:** ein [Issue](https://github.com/mdreval/IBEconomy/issues) öffnen oder dem Autor auf SpigotMC schreiben.
+
+Das Plugin wird ohne jede Gewährleistung bereitgestellt.

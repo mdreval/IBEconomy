@@ -1,0 +1,60 @@
+# ============================================================================
+#  Валюта / Currency: dollars
+#  Имя файла = id валюты (латиница, цифры, "-"). / File name = currency id (a-z, 0-9, "-").
+#  Чтобы добавить валюту, скопируйте этот файл под другим именем. / To add a currency, copy this file.
+# ============================================================================
+
+# Основная валюта: её видят Vault, магазины, работы и т.д. Должна быть ровно одна.
+# Primary currency: Vault, shops, jobs etc. see it. There must be exactly one.
+primary: true
+enabled: true
+
+# Названия и вид суммы. {amount} — число, {symbol} — символ, {name} — название.
+# Names and amount format. {amount} — number, {symbol} — symbol, {name} — name.
+name: "Dollar"
+name-plural: "Dollars"
+symbol: "$"
+format: "{amount}{symbol}"
+# Знаков после запятой (0 — только целые). / Digits after the decimal point (0 — whole numbers only).
+decimals: 2
+# Предмет для меню. / Item shown in menus.
+icon: GOLD_INGOT
+
+# Свой баланс на каждой карте (true) или один на весь сервер (false).
+# Own balance on every map (true) or one for the whole server (false).
+per-world-group: true
+
+# Стартовый баланс; можно задать свой для отдельных карт (или командой /ibeconomy startbalance).
+# Starting balance; can be set per map (or with /ibeconomy startbalance).
+starting-balance: 500
+starting-balance-per-group: {}
+#  hub_group: 0
+
+# Максимум (-1 — без ограничения) и разрешение уходить в минус.
+# Maximum (-1 — unlimited) and whether the balance may go below zero.
+max-balance: -1
+allow-negative: false
+min-balance: 0
+
+pay:
+  # Можно ли переводить другим игрокам. / Whether players can transfer it to each other.
+  enabled: true
+  # Налог на перевод в процентах: снимается с отправителя сверх суммы и исчезает из экономики.
+  # Transfer tax in percent: taken from the sender on top of the amount and removed from the economy.
+  tax-percent: 0
+  minimum: 1
+  cooldown-seconds: 0
+
+# Не обнулять при /ibeconomy reset без --force. / Not wiped by /ibeconomy reset without --force.
+protected-from-wipes: false
+
+# Право, без которого валюту не видно и не использовать (пусто — для всех).
+# Permission required to see and use the currency (empty — everyone).
+permission: ""
+
+# Своя команда валюты (пусто — нет). / The currency's own command (empty — none).
+command:
+  name: ""
+  aliases: []
+
+show-in-top: true

@@ -1,0 +1,626 @@
+package com.igrobar.ibeconomy;
+
+import com.igrobar.ibeconomy.account.AccountManager;
+import com.igrobar.ibeconomy.account.ExternalBackend;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.api.IBBalanceChangeEvent;
+import com.igrobar.ibeconomy.api.IBEconomyAPI;
+import com.igrobar.ibeconomy.api.IBTransactionEvent;
+import com.igrobar.ibeconomy.command.BalanceCommand;
+import com.igrobar.ibeconomy.command.BaltopCommand;
+import com.igrobar.ibeconomy.command.CommandRegistry;
+import com.igrobar.ibeconomy.command.CurrencyCommand;
+import com.igrobar.ibeconomy.command.EcoCommand;
+import com.igrobar.ibeconomy.command.MainCommand;
+import com.igrobar.ibeconomy.command.PayCommand;
+import com.igrobar.ibeconomy.command.PayToggleCommand;
+import com.igrobar.ibeconomy.config.Lang;
+import com.igrobar.ibeconomy.config.Settings;
+import com.igrobar.ibeconomy.config.WorldGroups;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.currency.CurrencyManager;
+import com.igrobar.ibeconomy.gui.TopMenu;
+import com.igrobar.ibeconomy.importer.Importer;
+import com.igrobar.ibeconomy.listener.PlayerListener;
+import com.igrobar.ibeconomy.platform.Tasks;
+import com.igrobar.ibeconomy.reward.PlaytimeRewards;
+import com.igrobar.ibeconomy.storage.Database;
+import com.igrobar.ibeconomy.storage.Storage;
+import com.igrobar.ibeconomy.util.Money;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.logging.Level;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.HandlerList;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** IB Economy — главный класс. / Main class. */
+public final class IBEconomy extends JavaPlugin {
+    private final Settings settings = new Settings();
+    private final Lang lang = new Lang();
+    private final CurrencyManager currencies = new CurrencyManager();
+    private final WorldGroups groups = new WorldGroups();
+    private final Map<String, String> groupNames = new HashMap<>();
+    private Tasks tasks;
+    private Storage storage;
+    private AccountManager accounts;
+    private EcoService service;
+    private TopManager top;
+    private CommandRegistry commands;
+    private PlaytimeRewards rewards;
+    private Object vaultHook;
+    private com.igrobar.ibeconomy.feature.Banknotes banknotes;
+    private com.igrobar.ibeconomy.feature.Bank bank;
+    private com.igrobar.ibeconomy.feature.Discord discord;
+    private com.igrobar.ibeconomy.feature.Backups backups;
+    private com.igrobar.ibeconomy.feature.Guard guard;
+    private com.igrobar.ibeconomy.feature.WebPanel web;
+    private com.igrobar.ibeconomy.network.NetworkSync network;
+    private final List<Tasks.Handle> timers = new ArrayList<>();
+    private volatile boolean ready;
+
+    // ------------------------------------------------------------------ lifecycle
+
+    @Override
+    public void onLoad() {
+        this.saveDefaultConfig();
+        this.settings.load(this.getConfig());
+        // Регистрируемся в Vault как можно раньше, чтобы магазины и работы нашли нас при своём запуске.
+        if (!this.settings.ownsMoney() && !"auto".equalsIgnoreCase(this.settings.provider)) {
+            return;
+        }
+        if (vaultPresent()) {
+            com.igrobar.ibeconomy.hook.VaultHook hook = new com.igrobar.ibeconomy.hook.VaultHook(this, () -> this.ready ? this.service : null);
+            hook.setRouteTransfers(this.settings.routeTransfersToSender);
+            hook.register(this.settings.vault, this.settings.vaultUnlocked);
+            this.vaultHook = hook;
+        }
+    }
+
+    @Override
+    public void onEnable() {
+        this.tasks = Tasks.create(this);
+        this.loadFiles();
+        try {
+            this.openStorage();
+        } catch (Exception exception) {
+            this.getLogger().log(Level.SEVERE, "Could not open the database, IB Economy is disabled", exception);
+            this.getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        this.accounts = new AccountManager(this.storage, this.getLogger());
+        this.accounts.setLogTransactions(this.settings.logTransactions);
+        this.accounts.setOfflineCacheMinutes(this.settings.offlineCacheMinutes);
+        this.accounts.setEvents(new BukkitEvents());
+        this.service = new EcoService(this.accounts, this.currencies, this.groups);
+        this.top = new TopManager(this.accounts, this.getLogger());
+        this.top.setNameResolver(uuid -> Bukkit.getOfflinePlayer(uuid).getName());
+        this.top.setSize(this.settings.topSize);
+        this.startNetwork();
+
+        this.ready = true;
+        if (this.vaultHook != null) {
+            ((com.igrobar.ibeconomy.hook.VaultHook) this.vaultHook).setEnabled(true);
+        }
+        Bukkit.getServicesManager().register(IBEconomyAPI.class, this.service, this, ServicePriority.Normal);
+
+        this.getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
+        this.getServer().getPluginManager().registerEvents(new TopMenu.Clicks(this), this);
+        this.rewards = new PlaytimeRewards(this);
+        this.getServer().getPluginManager().registerEvents(this.rewards, this);
+        this.banknotes = new com.igrobar.ibeconomy.feature.Banknotes(this);
+        this.getServer().getPluginManager().registerEvents(this.banknotes, this);
+        this.bank = new com.igrobar.ibeconomy.feature.Bank(this);
+        this.discord = new com.igrobar.ibeconomy.feature.Discord(this);
+        this.backups = new com.igrobar.ibeconomy.feature.Backups(this);
+        this.guard = new com.igrobar.ibeconomy.feature.Guard(this);
+        this.tasks.async(this.guard::load);
+        this.startWeb();
+
+        this.commands = new CommandRegistry(this);
+        if (this.settings.ownsMoney()) {
+            this.registerCommands();
+        } else {
+            // Плагин экономики, который должен хранить деньги (CMI и др.), может включиться позже нас:
+            // выбираем его на первом тике, когда все плагины уже запущены.
+            this.tasks.globalLater(() -> {
+                this.chooseProvider();
+                this.registerCommands();
+                this.commands.syncPlayers();
+            }, 1L);
+        }
+
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            try {
+                new com.igrobar.ibeconomy.hook.PlaceholderHook(this).register();
+            } catch (Throwable throwable) {
+                this.getLogger().log(Level.WARNING, "PlaceholderAPI hook failed", throwable);
+            }
+        }
+
+        // Игроки уже на сервере (после /reload или PlugMan).
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            this.accounts.setOnline(player.getUniqueId(), player.getName(), true, this.service.groupOf(player));
+        }
+        this.startTimers();
+        this.warnAboutOtherEconomies();
+        this.getLogger().info(this.lang.server("log-enabled", "%version%", this.getDescription().getVersion(),
+                "%currencies%", String.join(", ", this.currencies.ids()), "%platform%", this.platformName(),
+                "%provider%", this.accounts.external() == null ? "IB Economy" : this.accounts.external().pluginName()));
+    }
+
+    @Override
+    public void onDisable() {
+        this.ready = false;
+        if (this.network != null) {
+            this.network.stop();
+            this.network = null;
+        }
+        if (this.web != null) {
+            this.web.stop();
+            this.web = null;
+        }
+        for (Tasks.Handle timer : this.timers) {
+            timer.cancel();
+        }
+        this.timers.clear();
+        if (this.commands != null) {
+            this.commands.unregisterAll();
+        }
+        if (this.accounts != null) {
+            this.accounts.flush();
+        }
+        if (this.vaultHook != null) {
+            ((com.igrobar.ibeconomy.hook.VaultHook) this.vaultHook).unregister();
+        }
+        Bukkit.getServicesManager().unregisterAll(this);
+        if (this.storage != null) {
+            this.storage.close();
+        }
+        if (this.tasks != null) {
+            this.tasks.cancelAll();
+        }
+    }
+
+    private static boolean vaultPresent() {
+        try {
+            Class.forName("net.milkbowl.vault.economy.Economy");
+            return true;
+        } catch (ClassNotFoundException exception) {
+            return false;
+        }
+    }
+
+    private void loadFiles() {
+        this.saveDefaultConfig();
+        this.reloadConfig();
+        this.settings.load(this.getConfig());
+        Money.configure(this.settings.thousandsSeparator, this.settings.decimalSeparator);
+        this.lang.load(this, this.settings.language, this.settings.perPlayerLanguage);
+        this.groups.load(this.getConfig().getConfigurationSection("world-groups"));
+        this.groupNames.clear();
+        ConfigurationSection names = this.getConfig().getConfigurationSection("group-names");
+        if (names != null) {
+            for (String key : names.getKeys(false)) {
+                this.groupNames.put(key.toLowerCase(Locale.ROOT), names.getString(key));
+            }
+        }
+        File folder = new File(this.getDataFolder(), "currencies");
+        if (!folder.isDirectory() || folder.list() == null || folder.list().length == 0) {
+            for (String file : CurrencyManager.DEFAULT_FILES) {
+                this.saveResource("currencies/" + file, false);
+            }
+        }
+        this.currencies.load(folder, this.getLogger());
+    }
+
+    /**
+     * Скрыт ли игрок в топе — всегда по праву ibeconomy.top.exempt: выдали — скрыт, забрали — снова виден.
+     * Whether a player is hidden from the top always follows ibeconomy.top.exempt: granted hides, removed shows again.
+     */
+    public PlaytimeRewards rewards() {
+        return this.rewards;
+    }
+
+    /** Сколько минут игрок наиграл на сервере (статистика Minecraft). / Minutes played on this server (Minecraft statistic). */
+    public int minutesPlayed(Player player) {
+        try {
+            return player.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 1200;
+        } catch (Throwable ignored) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    /**
+     * Может ли игрок отдавать деньги (/pay, чеки, взнос на общий счёт): защита от твинков по pay.min-playtime-minutes.
+     * Whether the player may give money away (/pay, banknotes, shared account deposits): alt protection by pay.min-playtime-minutes.
+     */
+    public boolean canSendMoney(Player player) {
+        int need = this.settings.payMinPlaytimeMinutes;
+        if (need <= 0 || player.hasPermission("ibeconomy.bypass.playtime")) {
+            return true;
+        }
+        int played = this.minutesPlayed(player);
+        if (played >= need) {
+            return true;
+        }
+        this.lang.send(player, "pay-min-playtime", "%minutes%", String.valueOf(need), "%played%", String.valueOf(played));
+        return false;
+    }
+
+    public void syncTopExempt(Player player) {
+        // Скрытие командой /ibe hide остаётся как есть. / A hide made with /ibe hide stays as it is.
+        this.service.accounts().setHiddenByPermission(player.getUniqueId(), player.hasPermission("ibeconomy.top.exempt"));
+    }
+
+    private void openStorage() throws Exception {
+        Database database;
+        if (this.settings.storageType.equals("mysql") || this.settings.storageType.equals("mariadb")) {
+            database = Database.mysql(this.settings.mysqlHost, this.settings.mysqlPort, this.settings.mysqlDatabase,
+                    this.settings.mysqlUser, this.settings.mysqlPassword, this.settings.mysqlParams, this.settings.mysqlPool);
+        } else {
+            this.getDataFolder().mkdirs();
+            database = Database.sqlite(new File(this.getDataFolder(), "data.db"));
+        }
+        this.storage = new Storage(database, this.settings.tablePrefix);
+        this.storage.init();
+    }
+
+    private void chooseProvider() {
+        this.accounts.setExternal(null, null);
+        if (this.settings.ownsMoney()) {
+            return;
+        }
+        if (!vaultPresent()) {
+            this.getLogger().warning("economy-provider is '" + this.settings.provider + "' but Vault/VaultUnlocked is not installed: using IB Economy.");
+            return;
+        }
+        com.igrobar.ibeconomy.hook.VaultHook finder = this.vaultHook instanceof com.igrobar.ibeconomy.hook.VaultHook existing
+                ? existing : new com.igrobar.ibeconomy.hook.VaultHook(this, () -> this.service);
+        ExternalBackend backend = finder.findExternal(this.settings.provider);
+        if (backend == null) {
+            if (!"auto".equalsIgnoreCase(this.settings.provider)) {
+                this.getLogger().warning(this.lang.server("log-provider-missing", "%provider%", this.settings.provider));
+            }
+            return;
+        }
+        this.accounts.setExternal(backend, this.currencies.primary());
+        if (this.vaultHook instanceof com.igrobar.ibeconomy.hook.VaultHook hook) {
+            hook.setEnabled(false);
+            hook.unregister();
+        }
+        this.getLogger().info(this.lang.server("log-provider-external", "%provider%", backend.pluginName(),
+                "%currency%", this.currencies.primary().id()));
+    }
+
+    private void registerCommands() {
+        boolean external = this.accounts.external() != null;
+        boolean override = this.settings.overrideCommands && !external;
+        Map<String, Settings.CommandSettings> commandSettings = this.settings.commands;
+        boolean balanceCommands = !external || !this.settings.disableCommandsInExternalMode;
+        Settings.CommandSettings balance = commandSettings.get("balance");
+        if (balance.enabled() && balanceCommands) {
+            this.commands.register(new BalanceCommand(this, balance.name(), balance.aliases(), null), override);
+        }
+        Settings.CommandSettings pay = commandSettings.get("pay");
+        if (pay.enabled() && balanceCommands) {
+            this.commands.register(new PayCommand(this, pay.name(), pay.aliases(), null), override);
+        }
+        Settings.CommandSettings baltop = commandSettings.get("baltop");
+        if (baltop.enabled() && balanceCommands) {
+            this.commands.register(new BaltopCommand(this, baltop.name(), baltop.aliases(), null), override);
+        }
+        Settings.CommandSettings paytoggle = commandSettings.get("paytoggle");
+        if (paytoggle.enabled() && balanceCommands) {
+            this.commands.register(new PayToggleCommand(this, paytoggle.name(), paytoggle.aliases()), override);
+        }
+        Settings.CommandSettings eco = commandSettings.get("eco");
+        if (eco.enabled() && balanceCommands) {
+            this.commands.register(new EcoCommand(this, eco.name(), eco.aliases(), null), override);
+        }
+        // Этап 2: функции, которые работают только когда деньги хранит IB Economy.
+        // Stage 2: features that only work when IB Economy holds the money.
+        if (balanceCommands) {
+            Settings.CommandSettings withdraw = commandSettings.get("withdraw");
+            if (this.settings.banknotesEnabled && withdraw.enabled()) {
+                this.commands.register(this.banknotes.command(withdraw.name(), withdraw.aliases()), override);
+            }
+            Settings.CommandSettings bankCommand = commandSettings.get("bank");
+            if (this.settings.bankEnabled && bankCommand.enabled()) {
+                this.commands.register(this.bank.command(bankCommand.name(), bankCommand.aliases()), override);
+            }
+            Settings.CommandSettings exchange = commandSettings.get("exchange");
+            if (this.settings.exchangeEnabled && exchange.enabled() && !this.settings.exchangeRates.isEmpty()) {
+                this.commands.register(new com.igrobar.ibeconomy.feature.Exchange(this).command(exchange.name(), exchange.aliases()), override);
+            }
+            Settings.CommandSettings request = commandSettings.get("payrequest");
+            if (this.settings.payRequests && request.enabled()) {
+                this.commands.register(new com.igrobar.ibeconomy.feature.PayRequests(this).command(request.name(), request.aliases()), override);
+            }
+            Settings.CommandSettings account = commandSettings.get("account");
+            if (this.settings.sharedEnabled && account.enabled()) {
+                this.commands.register(new com.igrobar.ibeconomy.feature.SharedAccounts(this).command(account.name(), account.aliases()), override);
+            }
+            Settings.CommandSettings history = commandSettings.get("history");
+            if (history.enabled()) {
+                this.commands.register(com.igrobar.ibeconomy.feature.HistoryMenu.command(this, history.name(), history.aliases()), override);
+            }
+        }
+        Settings.CommandSettings main = commandSettings.get("main");
+        this.commands.register(new MainCommand(this, main.name(), main.aliases()), true);
+        for (Currency currency : this.currencies.all()) {
+            if (currency.command() != null) {
+                this.commands.register(new CurrencyCommand(this, currency), true);
+            }
+        }
+    }
+
+    private void startTimers() {
+        long autosave = this.settings.autosaveSeconds * 20L;
+        this.timers.add(this.tasks.asyncTimer(this.accounts::flush, autosave, autosave));
+        this.timers.add(this.tasks.asyncTimer(this.accounts::evictIdle, 1200L, 1200L));
+        long topPeriod = this.settings.topRefreshSeconds * 20L;
+        this.timers.add(this.tasks.asyncTimer(this.top::refreshAll, 100L, topPeriod));
+        this.timers.add(this.tasks.globalTimer(this.rewards::tick, 1200L, 1200L));
+        if (this.settings.historyDays > 0) {
+            this.timers.add(this.tasks.asyncTimer(() -> {
+                try {
+                    this.storage.purgeTransactions(System.currentTimeMillis() - this.settings.historyDays * 86_400_000L);
+                } catch (Exception exception) {
+                    this.getLogger().log(Level.FINE, "History cleanup failed", exception);
+                }
+            }, 6000L, 72_000L));
+        }
+        if (this.settings.bankEnabled && this.settings.ownsMoney()) {
+            long interest = this.settings.bankInterestMinutes * 1200L;
+            this.timers.add(this.tasks.asyncTimer(this.bank::payInterest, interest, interest));
+        }
+        if (this.settings.backupHours > 0) {
+            long period = this.settings.backupHours * 72_000L;
+            this.timers.add(this.tasks.asyncTimer(() -> {
+                try {
+                    this.backups.export();
+                } catch (Exception exception) {
+                    this.getLogger().warning("Backup failed: " + exception.getMessage());
+                }
+            }, period, period));
+        }
+    }
+
+    /** /ibeconomy reload: файлы, языки, валюты, команды. База и провайдер не меняются. */
+    public void reload() {
+        this.accounts.flush();
+        this.loadFiles();
+        this.accounts.setLogTransactions(this.settings.logTransactions);
+        this.accounts.setOfflineCacheMinutes(this.settings.offlineCacheMinutes);
+        this.top.setSize(this.settings.topSize);
+        this.top.clear();
+        if (this.accounts.external() != null) {
+            this.accounts.setExternal(this.accounts.external(), this.currencies.primary());
+        }
+        for (Tasks.Handle timer : this.timers) {
+            timer.cancel();
+        }
+        this.timers.clear();
+        this.startTimers();
+        this.commands.unregisterAll();
+        this.registerCommands();
+        this.commands.syncPlayers();
+        this.startWeb();
+    }
+
+    private void warnAboutOtherEconomies() {
+        if (!this.settings.ownsMoney()) {
+            return;
+        }
+        for (String name : List.of("CMI", "Essentials", "EasyEco", "XConomy", "CoinsEngine", "TheNewEconomy", "UltraEconomy")) {
+            if (Bukkit.getPluginManager().getPlugin(name) != null) {
+                this.getLogger().warning(this.lang.server("log-other-economy", "%plugin%", name));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers for commands
+
+    public Settings settings() { return this.settings; }
+    public Lang lang() { return this.lang; }
+    public Tasks tasks() { return this.tasks; }
+    public EcoService service() { return this.service; }
+    public TopManager top() { return this.top; }
+
+    public String groupDisplayName(String group) {
+        if (group == null) {
+            return "-";
+        }
+        return this.groupNames.getOrDefault(group.toLowerCase(Locale.ROOT), group);
+    }
+
+    public String platformName() {
+        String server = Bukkit.getName();
+        return Tasks.isFolia() ? server + " (Folia)" : server;
+    }
+
+    /** Записать действие администратора в admin-actions.log. */
+    public void audit(String line) {
+        this.getLogger().info(line);
+        if (this.discord != null && this.settings.discordAdminActions) {
+            this.discord.send(":shield: " + line);
+        }
+        this.tasks.async(() -> {
+            synchronized (this) {
+                File file = new File(this.getDataFolder(), "admin-actions.log");
+                try (PrintWriter writer = new PrintWriter(new FileWriter(file, StandardCharsets.UTF_8, true))) {
+                    writer.println("[" + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) + "] " + line);
+                } catch (IOException exception) {
+                    this.getLogger().warning("Could not write admin-actions.log: " + exception.getMessage());
+                }
+            }
+        });
+    }
+
+    /** Крупный перевод: на этапе 2 — уведомление в Discord. */
+    public void notifyLargeTransfer(String from, String to, Currency currency, BigDecimal amount) {
+        BigDecimal limit = com.igrobar.ibeconomy.util.Money.parse(this.settings.discordLargeTransfer);
+        if (this.discord == null || limit == null || limit.signum() <= 0 || amount.compareTo(limit) < 0) {
+            return;
+        }
+        this.discord.send(":moneybag: " + this.lang.server("discord-large-transfer", "%from%", from, "%to%", to, "%amount%", currency.format(amount)));
+    }
+
+    /** Сетевой режим; null — один сервер. / Network mode; null — single server. */
+    public com.igrobar.ibeconomy.network.NetworkSync network() {
+        return this.network;
+    }
+
+    private void startNetwork() {
+        if (!this.settings.networkEnabled) {
+            return;
+        }
+        if (!this.settings.storageType.equals("mysql") && !this.settings.storageType.equals("mariadb")) {
+            // SQLite — файл на одном компьютере, другие серверы его не видят. / SQLite is a local file.
+            this.getLogger().severe(this.lang.server("log-network-sqlite"));
+            return;
+        }
+        com.igrobar.ibeconomy.network.NetworkSync sync = new com.igrobar.ibeconomy.network.NetworkSync(this);
+        if (sync.start()) {
+            this.network = sync;
+        }
+    }
+
+    public com.igrobar.ibeconomy.feature.Guard guard() {
+        return this.guard;
+    }
+
+    private void startWeb() {
+        if (this.web != null) {
+            this.web.stop();
+            this.web = null;
+        }
+        if (this.settings.webEnabled) {
+            this.web = new com.igrobar.ibeconomy.feature.WebPanel(this);
+            this.web.start();
+        }
+    }
+
+    public com.igrobar.ibeconomy.feature.Bank bank() {
+        return this.bank;
+    }
+
+    public com.igrobar.ibeconomy.feature.Backups backups() {
+        return this.backups;
+    }
+
+    /** Стартовый баланс валюты на карте; null — вернуть общий. Пишется в currencies/&lt;id&gt;.yml. */
+    public void setStartingBalance(Currency currency, String group, BigDecimal value) {
+        File file = new File(this.getDataFolder(), "currencies/" + currency.id() + ".yml");
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        yaml.set("starting-balance-per-group." + group, value == null ? null : value.toPlainString());
+        try {
+            yaml.save(file);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not save " + file.getName(), exception);
+        }
+        this.currencies.load(new File(this.getDataFolder(), "currencies"), this.getLogger());
+        if (this.accounts.external() != null) {
+            this.accounts.setExternal(this.accounts.external(), this.currencies.primary());
+        }
+    }
+
+    /** Чужой провайдер Vault для импорта. / Another Vault provider for import. */
+    public Object vaultProvider(String name) {
+        if (!vaultPresent()) {
+            return null;
+        }
+        return new com.igrobar.ibeconomy.hook.VaultHook(this, () -> this.service).findProvider(name);
+    }
+
+    public List<String> vaultProviderNames() {
+        List<String> names = new ArrayList<>();
+        if (vaultPresent()) {
+            for (var registration : Bukkit.getServicesManager().getRegistrations(net.milkbowl.vault.economy.Economy.class)) {
+                if (registration.getPlugin() != this) {
+                    names.add(registration.getPlugin().getName());
+                }
+            }
+        }
+        return names;
+    }
+
+    /** Записать импортированные балансы (вызывать в фоне). / Apply imported balances (call in background). */
+    public void applyImport(CommandSender sender, String source, Currency currency, List<Importer.Entry> entries, String group,
+                            Map<String, List<String>> copyGroups) {
+        if (copyGroups != null && !copyGroups.isEmpty()) {
+            for (Map.Entry<String, List<String>> entry : copyGroups.entrySet()) {
+                this.getConfig().set("world-groups." + entry.getKey(), entry.getValue());
+            }
+            this.saveConfig();
+            this.groups.load(this.getConfig().getConfigurationSection("world-groups"));
+        }
+        int done = 0;
+        for (Importer.Entry entry : entries) {
+            String target = group != null ? group : entry.group() != null ? entry.group() : WorldGroups.DEFAULT_GROUP;
+            if (entry.name() != null) {
+                this.accounts.load(entry.uuid(), entry.name());
+            }
+            if (this.accounts.set(entry.uuid(), currency, target, entry.balance(), TxType.IMPORT, sender.getName(), "import " + source).success()) {
+                done++;
+            }
+            if (done % 500 == 0) {
+                this.accounts.flush();
+            }
+        }
+        this.accounts.flush();
+        this.accounts.evictIdle();
+        this.lang.send(sender, "import-done", "%count%", String.valueOf(done), "%source%", source, "%currency%", currency.namePlural());
+        this.audit(sender.getName() + " imported " + done + " balances from " + source + " into " + currency.id());
+    }
+
+    // ------------------------------------------------------------------ events
+
+    /** Передаёт операции в события Bukkit. / Forwards operations to Bukkit events. */
+    private final class BukkitEvents implements AccountManager.Events {
+        @Override
+        public boolean allow(UUID player, Currency currency, String group, TxType type, BigDecimal amount, String actor, String reason) {
+            if (IBTransactionEvent.getHandlerList().getRegisteredListeners().length == 0) {
+                return true;
+            }
+            IBTransactionEvent event = new IBTransactionEvent(!Bukkit.isPrimaryThread(), player, currency.id(), group, type.name(), amount, actor, reason);
+            Bukkit.getPluginManager().callEvent(event);
+            return !event.isCancelled();
+        }
+
+        @Override
+        public void changed(UUID player, Currency currency, String group, TxType type, BigDecimal oldBalance, BigDecimal newBalance, String actor, String reason) {
+            if (IBEconomy.this.guard != null) {
+                IBEconomy.this.guard.changed(player, currency, type, oldBalance, newBalance, reason);
+            }
+            if (IBBalanceChangeEvent.getHandlerList().getRegisteredListeners().length == 0) {
+                return;
+            }
+            Bukkit.getPluginManager().callEvent(new IBBalanceChangeEvent(!Bukkit.isPrimaryThread(), player, currency.id(), group, type.name(),
+                    oldBalance, newBalance, actor, reason));
+        }
+    }
+
+    @SuppressWarnings("unused")
+    private static void unregisterListeners(JavaPlugin plugin) {
+        HandlerList.unregisterAll(plugin);
+    }
+}

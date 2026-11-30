@@ -1,0 +1,75 @@
+package com.igrobar.ibeconomy.config;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.bukkit.configuration.ConfigurationSection;
+
+/**
+ * Группы миров («карты»): у миров одной группы общий баланс.
+ * World groups ("maps"): worlds of one group share a balance.
+ */
+public final class WorldGroups {
+    public static final String DEFAULT_GROUP = "default";
+
+    private final Map<String, String> worldToGroup = new LinkedHashMap<>();
+    private final Map<String, List<String>> groups = new LinkedHashMap<>();
+
+    public void load(ConfigurationSection section) {
+        this.worldToGroup.clear();
+        this.groups.clear();
+        if (section == null) {
+            return;
+        }
+        for (String group : section.getKeys(false)) {
+            String groupName = group.toLowerCase(Locale.ROOT);
+            List<String> worlds = section.isList(group) ? section.getStringList(group) : section.getStringList(group + ".worlds");
+            this.groups.put(groupName, new ArrayList<>(worlds));
+            for (String world : worlds) {
+                this.worldToGroup.put(world.toLowerCase(Locale.ROOT), groupName);
+            }
+        }
+    }
+
+    public String groupOf(String world) {
+        if (world == null) {
+            return DEFAULT_GROUP;
+        }
+        return this.worldToGroup.getOrDefault(world.toLowerCase(Locale.ROOT), DEFAULT_GROUP);
+    }
+
+    /** Все группы, включая default. / All groups, including default. */
+    public List<String> names() {
+        List<String> names = new ArrayList<>(this.groups.keySet());
+        if (!names.contains(DEFAULT_GROUP)) {
+            names.add(DEFAULT_GROUP);
+        }
+        return names;
+    }
+
+    public List<String> worlds(String group) {
+        return Collections.unmodifiableList(this.groups.getOrDefault(group, List.of()));
+    }
+
+    public Map<String, List<String>> asMap() {
+        return Collections.unmodifiableMap(this.groups);
+    }
+
+    /** Имя группы, короткое имя (survival → survival_group) или имя мира. null — не найдено. */
+    public String resolve(String input) {
+        if (input == null) {
+            return null;
+        }
+        String lower = input.toLowerCase(Locale.ROOT);
+        if (this.groups.containsKey(lower) || DEFAULT_GROUP.equals(lower)) {
+            return lower;
+        }
+        if (this.groups.containsKey(lower + "_group")) {
+            return lower + "_group";
+        }
+        return this.worldToGroup.get(lower);
+    }
+}

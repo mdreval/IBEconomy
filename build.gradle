@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.igrobar'
+// version берётся из gradle.properties / version comes from gradle.properties
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://repo.codemc.io/repository/creatorfromhell/' }
+    maven { url = 'https://repo.extendedclip.com/releases/' }
+}
+
+dependencies {
+    // Paper API содержит планировщики Folia; на Spigot они не вызываются
+    // Paper API includes the Folia schedulers; they are never called on Spigot
+    compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
+    // VaultUnlocked API (в нём есть и классический Vault API). 2.+ — последняя версия 2.x.
+    // VaultUnlocked API (it also contains the classic Vault API). 2.+ means the latest 2.x version.
+    compileOnly 'net.milkbowl.vault:VaultUnlockedAPI:2.+'
+    compileOnly 'me.clip:placeholderapi:2.12.3'
+}
+
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property 'version', project.version
+    filesMatching('plugin.yml') {
+        expand(version: project.version)
+    }
+}
+
+jar {
+    archiveBaseName = 'IBEconomy'
+    manifest {
+        attributes('Implementation-Title': 'IB Economy', 'Implementation-Version': project.version)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}

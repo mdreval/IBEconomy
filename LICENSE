@@ -1,0 +1,49 @@
+IB Economy License
+
+Copyright (c) 2026 Igrobar. All rights reserved.
+
+IB Economy ("the Plugin") includes its source code, compiled files, documentation,
+images and logo. The Plugin is free to use, but it is not open source. Only the
+rights written below are granted; every other right stays with the copyright holder.
+
+1. Use
+   You may download the Plugin from its official pages (https://github.com/mdreval/IBEconomy
+   and its SpigotMC page) and run it, free of charge, on any number of Minecraft servers,
+   including servers that earn money.
+
+2. Settings
+   You may change the configuration, language and currency files of the Plugin for your
+   own servers. You may build the unmodified source code for use on your own servers.
+
+3. Other plugins
+   You may write plugins that work with IB Economy through its public API, Vault,
+   VaultUnlocked or PlaceholderAPI. Such plugins are not a modification of IB Economy,
+   but they must not include IB Economy's code or files.
+
+4. What is not allowed without written permission of the copyright holder
+   a) changing the source code or the compiled Plugin, or making works based on them
+      (forks, edited builds, ports, rebrands);
+   b) copying, publishing, re-uploading, mirroring or distributing the Plugin, its source
+      code or changed versions, in whole or in part, under any name;
+   c) selling, renting or sublicensing the Plugin or its code, or including them in
+      paid products, server packs or bundles;
+   d) removing or changing the copyright notice, the name of the Plugin or its author.
+
+5. Source code
+   The source code is published so that people can read it, check its security and
+   learn from it. Reading it does not give any right from section 4. A fork on GitHub may
+   be created only as GitHub's Terms of Service allow and only to offer changes back to the
+   official repository through a pull request. A contribution that is accepted becomes part
+   of the Plugin under this license.
+
+6. Permission
+   To ask for permission, open an issue at https://github.com/mdreval/IBEconomy/issues
+   or send a private message to the author on SpigotMC.
+
+7. End of rights
+   If you break this license, the rights given to you end automatically.
+
+8. No warranty
+   THE PLUGIN IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO
+   EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM
+   THE USE OF THE PLUGIN, INCLUDING LOSS OF DATA OR IN-GAME MONEY.

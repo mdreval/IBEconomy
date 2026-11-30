@@ -1,0 +1,244 @@
+<p align="center"><img src="images/banner.png" alt="IB Economy" width="900"></p>
+
+[English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · **中文**
+
+<p align="center">
+  <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="每张地图的余额" height="110"></a>
+  <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="交易记录" height="110"></a>
+  <br>
+  <a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" alt="银行" height="190"></a>
+  <a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" alt="支票" height="190"></a>
+  <a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" alt="富豪榜" height="190"></a>
+</p>
+
+# IB Economy
+
+面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。免费使用；源代码可供阅读，但复制和修改须经作者许可。
+
+## 功能
+
+- **多种货币。** 每种货币是 `currencies/` 中的一个文件：名称、符号、小数位、初始余额、上限、转账税、冷却时间、专属命令（`/rubies`）。
+- **按地图分余额。** 世界被分组成地图（生存、无政府、大厅……）。货币可以在每张地图有独立余额，也可以全服共用一个余额。每张地图的钱留在该地图：转账、银行、共享账户和支票都只在同一地图内生效，在无政府地图赚的钱不能拿到生存地图花。
+- **Vault 和 VaultUnlocked。** 商店、职业、拍卖和市场通过 Vault 使用主货币；VaultUnlocked 插件能看到所有货币。
+- **在线时长奖励。** 每活跃游戏 N 分钟，玩家获得金钱（挂机不计）。可按权限设置不同金额。
+- **带利息的银行。** 存款与钱包分开，等级决定容量和利率。可以关闭。 AFK 玩家不获得利息。
+- **支票。** `/withdraw 1000` 把钱变成物品。每张支票只能兑现一次，复制出来的副本毫无用处。
+- **兑换。** `/exchange rubies dollars 5` 按你设定的汇率，只在允许的方向兑换。
+- **共享账户。** 有所有者和成员的公会或城镇账户。
+- **异常保护。** 玩家在短时间内收到过多金钱时提醒管理员；可选自动冻结。
+- **防小号。** 新玩家需游玩满 `pay.min-playtime-minutes` 分钟（默认 60）才能送出金钱（`/pay`、支票、共享账户），小号无法给大号输送金钱。
+- **备份。** 自动将所有余额备份为 CSV，一条命令恢复：`/ibeconomy restore`。
+- **网页面板。** 浏览器只读视图：总额、排行榜、玩家余额和记录。使用令牌登录。
+- **Discord。** 通过 webhook 把大额转账和管理员操作发到频道。
+- **可与 CMI、EssentialsX 等共存。** 见[兼容模式](#兼容模式)。
+- 从 EasyEco、EssentialsX、PlayerPoints 和任何 Vault 经济**导入**。
+- **10 种语言**：英语、俄语、乌克兰语、德语、西班牙语、法语、波兰语、葡萄牙语、土耳其语、中文。每个玩家都可以看到自己游戏语言的消息。
+- 首日即支持 **Folia**。
+- **服务器网络**（BungeeCord、Velocity、Waterfall）：一个设置即可让所有服务器共用资金。默认关闭 — 单服务器不需要 MySQL。
+
+## 截图
+
+<table>
+<tr><td align="center" width="50%"><img src="images/screenshots/01-balance.png" alt="每张地图的余额"><br><sub>每张地图的余额</sub></td><td align="center" width="50%"><img src="images/screenshots/02-playtime-reward.png" alt="在线时长奖励"><br><sub>在线时长奖励</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/09-baltop.png" alt="富豪榜"><br><sub>富豪榜</sub></td><td align="center" width="50%"><img src="images/screenshots/03-bank.png" alt="银行"><br><sub>银行</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/04-banknote.png" alt="支票"><br><sub>支票</sub></td><td align="center" width="50%"><img src="images/screenshots/05-banknote-cash.png" alt="兑现支票"><br><sub>兑现支票</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="交易记录"><br><sub>交易记录</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="汇率"><br><sub>汇率</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="管理员菜单"><br><sub>管理员菜单</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="共享账户"><br><sub>共享账户</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="插件信息"><br><sub>插件信息</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="计分板上的占位符"><br><sub>计分板上的占位符</sub></td></tr>
+</table>
+
+## 要求
+
+| | |
+|---|---|
+| 服务端 | Spigot、Bukkit、Paper、Purpur、Folia、Youer（及其他兼容 Bukkit 的混合端） |
+| Minecraft | 1.21.x 和 26.x — 每次构建都会自动在 Paper 1.21.11 和最新的 Paper 26.x 上启动测试 |
+| Java | 21 或更高（Minecraft 26.x 服务器使用 Java 25） |
+| 可选 | Vault 或 VaultUnlocked、PlaceholderAPI |
+
+## 安装
+
+1. 把 `IBEconomy-<版本>.jar` 放进 `plugins/`。
+2. 如果商店和职业插件使用 Vault（几乎都用），安装 Vault 或 VaultUnlocked。
+3. 启动服务器。插件会创建 `plugins/IBEconomy/`，内含 `config.yml`、`currencies/` 和 `lang/`。
+4. 在 `world-groups` 中设置地图，在 `language` 中设置语言，然后执行 `/ibeconomy reload`。
+
+如果装有其他经济插件（CMI、EssentialsX、EasyEco……），请先阅读[兼容模式](#兼容模式)。
+
+## 从其他插件迁移
+
+1. 把 IB Economy 和旧插件装在一起。
+2. 启动服务器并执行以下之一：
+   - `/ibe import easyeco` — 从 EasyEco 导入余额和地图（`world-groups` 为空时会复制地图）；
+   - `/ibe import essentials` — 从 EssentialsX 的 `userdata` 导入；
+   - `/ibe import playerpoints rubies` — 把 PlayerPoints 导入 rubies 货币；
+   - `/ibe import vault CMI` — 从任何在 Vault 中注册的经济插件导入。
+3. 查看预览，并在 30 秒内用 `/ibe confirm` 确认。
+4. 移除旧插件（或关闭它的经济功能）后重启。
+
+## 兼容模式
+
+`config.yml` 中的 `economy-provider` 决定谁保管**主**货币：
+
+| 值 | 效果 |
+|---|---|
+| `ibeconomy` | 由 IB Economy 保管资金，注册到 Vault，并接管 `/balance`、`/pay`、`/baltop`。推荐。 |
+| `CMI`、`Essentials`、`XConomy`…… | 由指定插件保管主货币。IB Economy 通过 Vault 读取和修改它，不注册自己的 `/balance` 和 `/pay`，但仍提供附加货币、银行、支票、奖励和变量。 |
+| `auto` | 如果找到其他经济插件，由它保管主货币，否则由 IB Economy 保管。 |
+
+同一份资金只能由一个插件保管，所以这里是一个值，而不是一组开关。
+
+## 服务器网络（BungeeCord、Velocity）
+
+单服务器无需在这里做任何事：网络模式默认关闭，也不需要 MySQL。
+
+在 BungeeCord、Velocity 或 Waterfall 后面、需要共用资金的多个服务器：
+
+1. 创建一个 MySQL 或 MariaDB 数据库。
+2. 在每个服务器上设置 `storage.type: mysql` 和相同的连接信息。
+3. 在每个服务器上设置 `network.enabled: true` 和唯一的 `network.server-name`（`survival`、`skyblock`……）。
+4. 所有服务器使用相同的 `currencies/` 文件和 `world-groups`。
+5. 重启服务器。`/ibeconomy info` 会显示「网络：开启」。
+
+| 键 | 默认 | 含义 |
+|---|---|---|
+| `network.enabled` | `false` | 开启网络模式 |
+| `network.server-name` | `""` | 本服务器的唯一名称 |
+| `network.sync` | `database` | 服务器如何得知变化：`database` — 通过同一数据库中的 `ibeco_sync` 表，无需安装任何东西，约 0.5 秒延迟；`redis` — 通过 Redis Pub/Sub，即时，需要 Redis 服务器 |
+| `network.poll-millis` | `500` | 使用 `sync: database` 时检查变化的频率 |
+| `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis 连接 |
+
+工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
+
+## 命令
+
+### 玩家
+
+| 命令 | 别名 | 作用 | 权限 |
+|---|---|---|---|
+| `/balance [玩家] [货币]` | `bal`, `money` | 当前地图的余额；指定货币时显示所有地图 | `ibeconomy.balance`, `ibeconomy.balance.others` |
+| `/pay <玩家> <金额> [货币]` | | 转账。大额需要确认 | `ibeconomy.pay` |
+| `/pay * <金额>` | | 给所有在线玩家转账 | `ibeconomy.pay.all` |
+| `/baltop [货币] [地图]` | `balancetop`, `moneytop` | 富豪榜（菜单或聊天） | `ibeconomy.baltop` |
+| `/paytoggle` | `togglepay` | 接受或拒绝转账 | `ibeconomy.paytoggle` |
+| `/withdraw <金额> [货币]` | `banknote` | 开支票 | `ibeconomy.banknote` |
+| `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
+| `/exchange <从> <到> <金额>` | `convert` | 兑换货币 | `ibeconomy.exchange` |
+| `/payrequest <玩家> <金额> [货币]` | `requestmoney` | 请求付款（可点击的 支付 / 拒绝） | `ibeconomy.payrequest` |
+| `/history [货币] [页]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
+| `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
+| `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
+
+### 管理员
+
+| 命令 | 作用 |
+|---|---|
+| `/eco give\|take\|set <玩家> <金额> [货币] [地图]` | 修改余额。赞助商店可加 `order:<id>`：同一订单永远不会发放两次 |
+| `/eco reset <玩家> [货币] [地图]` | 恢复为初始余额 |
+| `/eco history <玩家> [页] [货币]` | 操作记录 |
+| `/rubies give\|take\|set <玩家> <金额>` | 附加货币的同类操作 |
+| `/ibeconomy reload` | 重新加载配置、货币和文本 |
+| `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
+| `/ibeconomy reset <货币> <地图\|all> <金额> [--force]` | 清空某地图的货币。受保护的货币需要 `--force` |
+| `/ibeconomy startbalance <货币> <地图> <金额\|default>` | 某地图新玩家的初始余额 |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | 导入余额 |
+| `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
+| `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除 |
+| `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
+| `/ibeconomy freeze\|unfreeze <玩家>` · `frozen` | 保护：冻结玩家的资金 |
+| `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |
+
+`/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
+
+## 权限
+
+| 权限 | 默认 | 含义 |
+|---|---|---|
+| `ibeconomy.balance` | 所有人 | `/balance` |
+| `ibeconomy.balance.others` | 所有人 | 查看他人余额 |
+| `ibeconomy.pay` | 所有人 | `/pay` |
+| `ibeconomy.baltop` | 所有人 | `/baltop` |
+| `ibeconomy.paytoggle` | 所有人 | `/paytoggle` |
+| `ibeconomy.banknote` | 所有人 | `/withdraw` |
+| `ibeconomy.bank` | 所有人 | `/bank` |
+| `ibeconomy.exchange` | 所有人 | `/exchange` |
+| `ibeconomy.payrequest` | 所有人 | `/payrequest` |
+| `ibeconomy.history` | 所有人 | `/history` |
+| `ibeconomy.account` | 所有人 | `/account` |
+| `ibeconomy.pay.all` | op | `/pay *` |
+| `ibeconomy.eco` | op | `/eco` 及货币命令的管理子命令 |
+| `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.admin` | op | `/ibeconomy` 及以上全部 |
+| `ibeconomy.protection.alerts` | op | 接收保护提醒 |
+| `ibeconomy.protection.bypass` | 无人 | 永不被自动冻结 |
+| `ibeconomy.bypass.tax` | 无人 | 免转账税 |
+| `ibeconomy.bypass.cooldown` | 无人 | 无转账冷却 |
+| `ibeconomy.bypass.playtime` | op | 可在满足 `pay.min-playtime-minutes` 之前转账 |
+| `ibeconomy.top.exempt` | 无人 | 永不显示在排行榜 |
+
+普通玩家无法修改他人余额：所有此类命令都需要 `ibeconomy.eco` 或 `ibeconomy.admin`。
+
+**让管理员不出现在排行榜。** 给玩家或权限组 `ibeconomy.top.exempt`，他就会从所有排行榜中消失：`/baltop`、排行榜菜单、排行榜占位符和网页面板。他的钱不受影响，自己的余额命令照常可用。LuckPerms 示例：`/lp group admin permission set ibeconomy.top.exempt true`。收回该权限（或设为 `false`）后，玩家下次进服或打开 `/baltop` 时就会重新出现在排行榜。注意：`*` 也包含此权限，所以拥有 `*` 的服主会被隐藏；想留在排行榜中，请显式设置：`/lp group owner permission set ibeconomy.top.exempt false`。
+
+## 变量（PlaceholderAPI）
+
+| 变量 | 值 |
+|---|---|
+| `%ibeco_balance%` | 当前地图的主货币 |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
+| `%ibeco_balance_<货币>%` | 其他货币，例如 `%ibeco_balance_rubies%` |
+| `%ibeco_balance_<货币>_<地图>%` | 指定地图的余额 |
+| `%ibeco_top_<货币>_<n>_name%` · `_value` · `_value_formatted` | 排行榜第 `n` 名 |
+| `%ibeco_top_<货币>_position%` | 玩家的排名 |
+| `%ibeco_currency_<货币>_symbol%` · `_name` · `_plural` | 货币名称 |
+| `%ibeco_group%` | 当前地图 |
+| `%ibeco_server_total_<货币>%` | 服务器上该货币的总额 |
+| `%ibeco_paytoggle%` | 是否接受转账 |
+
+## 配置
+
+`config.yml` 带俄语和英语注释。主要部分：
+
+- `language`、`use-player-language` — 消息语言；
+- `economy-provider`、`external-mode` — 谁保管资金；
+- `world-groups`、`group-names` — 地图；
+- `storage` — SQLite（默认）或 MySQL/MariaDB；
+- `pay` — 超过金额时确认，付款请求；
+- `playtime-rewards` — 在线时长奖励；
+- `banknotes`、`bank`、`exchange` — 第 2 阶段功能，每项都可关闭；
+- `shared-accounts`、`protection`、`web-panel`、`discord`、`backups`；
+- `commands` — 所有命令的名称和别名，或 `enabled: false`。
+
+赞助商店用控制台命令发放赞助货币，例如 `rubies give {name} 100` 或 `eco give {name} 100 rubies order:{id}`。
+
+## 网页面板
+
+设置 `web-panel.enabled: true` 并重启。令牌会生成在 `plugins/IBEconomy/web-token.txt`。打开 `http://<服务器>:8765/` 并输入令牌。面板只显示数据，不能修改余额。若要从公网访问，请在前面加 HTTPS（nginx、Cloudflare Tunnel），或保留 `bind: 127.0.0.1` 并通过 SSH 隧道访问。
+
+## 开发者
+
+```java
+IBEconomyAPI api = Bukkit.getServicesManager().load(IBEconomyAPI.class);
+BigDecimal rubies = api.getBalance(player.getUniqueId(), "rubies", null);
+api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "任务奖励");
+```
+
+事件：`IBTransactionEvent`（可取消，转账前）和 `IBBalanceChangeEvent`（任何变化后）。
+
+## 构建
+
+```
+gradle build
+```
+
+jar 会出现在 `build/libs/`。版本只在一个地方设置：`gradle.properties` 中的 `version=`。GitHub Actions 会构建每次 push；标签 `v1.0.0` 会发布 release（标签必须与 `gradle.properties` 一致）。
+
+## 许可证
+
+Copyright © 2026 Igrobar。保留所有权利。IB Economy 免费使用，但**不是开源软件**。完整文本：[LICENSE](../LICENSE)。
+
+- **允许：** 从 GitHub 或 SpigotMC 下载插件，并在任意数量的服务器上使用（包括收费服务器）；修改其配置、语言和货币文件；编写通过其 API、Vault 或 PlaceholderAPI 使用它的插件。
+- **未经作者书面许可禁止：** 修改代码、制作分支或修改版、在任何地方重新上传或分发插件或其代码、出售插件或将其放入收费整合包、删除作者名称。
+- **申请许可：** 提交 [issue](https://github.com/mdreval/IBEconomy/issues) 或在 SpigotMC 上联系作者。
+
+本插件不提供任何担保。

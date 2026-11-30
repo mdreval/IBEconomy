@@ -1,0 +1,52 @@
+# Сборка Gradle / Gradle build output
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# Готовые jar и локальные библиотеки (jar берётся из GitHub Release)
+# Built jars and local libraries (the jar comes from the GitHub Release)
+release/
+libs/
+*.jar
+
+# Тексты для Spigot — вставляются на сайт вручную / Spigot page texts, pasted by hand
+docs/spigot/
+
+# Редакторы и IDE / Editors and IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.cursor/
+.settings/
+.project
+.classpath
+.factorypath
+nbproject/
+.nb-gradle/
+*.code-workspace
+
+# Тестовые серверы, логи, базы и временные файлы / Test servers, logs, databases, temp files
+run/
+server/
+logs/
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.tmp
+*.bak
+*.swp
+*~
+
+# Секреты / Secrets
+.env
+*.env
+
+# Системные файлы / OS files
+Thumbs.db
+desktop.ini
+.DS_Store

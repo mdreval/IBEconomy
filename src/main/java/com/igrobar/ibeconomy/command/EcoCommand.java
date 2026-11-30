@@ -1,0 +1,188 @@
+package com.igrobar.ibeconomy.command;
+
+import com.igrobar.ibeconomy.EcoService;
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.EconomyResult;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.currency.Currency;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.bukkit.command.CommandSender;
+
+/**
+ * /eco give|take|set &lt;игрок&gt; &lt;сумма&gt; [валюта] [карта], /eco reset &lt;игрок&gt; [валюта] [карта],
+ * /eco history &lt;игрок&gt; [страница] [валюта]. Работает и для игроков не в сети.
+ */
+public final class EcoCommand extends BaseCommand {
+    private final Currency fixed;
+
+    public EcoCommand(IBEconomy plugin, String name, List<String> aliases, Currency fixed) {
+        super(plugin, name, aliases, "ibeconomy.eco");
+        this.fixed = fixed;
+    }
+
+    @Override
+    protected void run(CommandSender sender, String label, String[] args) {
+        execute(this.plugin, sender, label, args, this.fixed);
+    }
+
+    static void execute(IBEconomy plugin, CommandSender sender, String label, String[] rawArgs, Currency fixed) {
+        var lang = plugin.lang();
+        // order:<номер> — защита от двойной выдачи доната (магазин может повторить команду).
+        // order:<id> — protection against double delivery (a store may repeat the command).
+        String order = null;
+        List<String> cleaned = new ArrayList<>();
+        for (String arg : rawArgs) {
+            if (arg.toLowerCase(Locale.ROOT).startsWith("order:") && arg.length() > 6) {
+                order = arg.substring(6);
+            } else {
+                cleaned.add(arg);
+            }
+        }
+        String[] args = cleaned.toArray(new String[0]);
+        String orderId = order;
+        if (args.length < 2) {
+            lang.send(sender, "usage-eco", "%label%", label);
+            return;
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("history")) {
+            if (!sender.hasPermission("ibeconomy.eco.history") && !sender.hasPermission("ibeconomy.eco")) {
+                lang.send(sender, "no-permission");
+                return;
+            }
+            int page = 1;
+            Currency filter = fixed;
+            for (int i = 2; i < args.length; i++) {
+                try {
+                    page = Math.max(1, Integer.parseInt(args[i]));
+                } catch (NumberFormatException exception) {
+                    Currency currency = plugin.service().currencyManager().get(args[i]);
+                    if (currency != null) {
+                        filter = currency;
+                    }
+                }
+            }
+            int chosenPage = page;
+            Currency chosenFilter = filter;
+            plugin.tasks().async(() -> {
+                EcoService.OfflineTarget target = plugin.service().find(args[1]);
+                if (target == null) {
+                    lang.send(sender, "player-not-found", "%player%", args[1]);
+                    return;
+                }
+                History.print(plugin, sender, target.uuid(), target.name(), chosenFilter, chosenPage);
+            });
+            return;
+        }
+        boolean reset = action.equals("reset");
+        if (!List.of("give", "add", "take", "remove", "set", "reset").contains(action)) {
+            lang.send(sender, "usage-eco", "%label%", label);
+            return;
+        }
+        if (!reset && args.length < 3) {
+            lang.send(sender, "usage-eco", "%label%", label);
+            return;
+        }
+        int next = reset ? 2 : 3;
+        Currency currency = fixed;
+        if (currency == null) {
+            currency = plugin.service().currencyManager().primary();
+            if (args.length > next) {
+                Currency asked = plugin.service().currencyManager().get(args[next]);
+                if (asked != null) {
+                    currency = asked;
+                    next++;
+                }
+            }
+        }
+        String groupInput = args.length > next ? args[next] : null;
+        String group = null;
+        if (groupInput != null) {
+            group = plugin.service().groups().resolve(groupInput);
+            if (group == null && !groupInput.equalsIgnoreCase(Currency.GLOBAL_GROUP)) {
+                lang.send(sender, "unknown-map", "%input%", groupInput, "%maps%", String.join(", ", plugin.service().groups().names()));
+                return;
+            }
+        }
+        BigDecimal amount = null;
+        if (!reset) {
+            BigDecimal parsed = com.igrobar.ibeconomy.util.Money.parse(args[2]);
+            if (parsed == null || (!action.equals("set") && currency.scale(parsed).signum() <= 0)) {
+                lang.send(sender, "invalid-amount", "%input%", args[2]);
+                return;
+            }
+            amount = currency.scale(parsed);
+        }
+        Currency chosen = currency;
+        BigDecimal chosenAmount = amount;
+        String chosenGroup = group;
+        String actor = sender.getName();
+        plugin.tasks().async(() -> {
+            EcoService service = plugin.service();
+            EcoService.OfflineTarget target = service.find(args[1]);
+            if (target == null) {
+                lang.send(sender, "player-not-found", "%player%", args[1]);
+                return;
+            }
+            if (orderId != null) {
+                try {
+                    if (!service.accounts().storage().claimOrder(chosen.id() + ":" + orderId)) {
+                        lang.send(sender, "order-duplicate", "%order%", orderId);
+                        return;
+                    }
+                } catch (java.sql.SQLException exception) {
+                    lang.send(sender, "error", "%error%", exception.getMessage());
+                    return;
+                }
+            }
+            String worldGroup = chosenGroup == null ? service.groupOf(target.uuid()) : chosenGroup;
+            BigDecimal before = service.accounts().balance(target.uuid(), chosen, worldGroup);
+            EconomyResult result = switch (action) {
+                case "give", "add" -> service.accounts().deposit(target.uuid(), chosen, worldGroup, chosenAmount,
+                        orderId != null ? TxType.DONATE : TxType.ADMIN_GIVE, actor, null, orderId != null ? "order " + orderId : "admin " + actor);
+                case "take", "remove" -> service.accounts().withdraw(target.uuid(), chosen, worldGroup, chosenAmount, TxType.ADMIN_TAKE, actor, null, "admin " + actor);
+                case "set" -> service.accounts().set(target.uuid(), chosen, worldGroup, chosenAmount, TxType.ADMIN_SET, actor, "admin " + actor);
+                default -> service.accounts().set(target.uuid(), chosen, worldGroup,
+                        chosen.startingBalance(chosen.storageGroup(worldGroup)), TxType.ADMIN_SET, actor, "admin reset " + actor);
+            };
+            if (!result.success()) {
+                Messages.result(plugin, sender, result, chosen);
+                return;
+            }
+            String map = chosen.perWorldGroup() ? plugin.groupDisplayName(chosen.storageGroup(worldGroup)) : "-";
+            lang.send(sender, "eco-done", "%player%", target.name(), "%currency%", chosen.namePlural(), "%map%", map,
+                    "%before%", chosen.format(before), "%after%", chosen.format(result.balance()));
+            plugin.audit(actor + " " + action + " " + target.name() + " " + chosen.id() + "/" + chosen.storageGroup(worldGroup)
+                    + " " + (chosenAmount == null ? "" : chosenAmount.toPlainString()) + " (" + before.toPlainString() + " -> " + result.balance().toPlainString() + ")");
+        });
+    }
+
+    @Override
+    protected List<String> complete(CommandSender sender, String[] args) {
+        return completeEco(this.plugin, sender, args, this.fixed);
+    }
+
+    static List<String> completeEco(IBEconomy plugin, CommandSender sender, String[] args, Currency fixed) {
+        if (args.length == 1) {
+            return List.of("give", "take", "set", "reset", "history");
+        }
+        if (args.length == 2) {
+            return players();
+        }
+        boolean reset = args[0].equalsIgnoreCase("reset");
+        int currencyIndex = reset ? 3 : 4;
+        List<String> options = new ArrayList<>();
+        if (args.length == 3 && !reset && !args[0].equalsIgnoreCase("history")) {
+            options.addAll(List.of("100", "1000", "10k"));
+        } else if (args.length == currencyIndex && fixed == null) {
+            options.addAll(plugin.service().currencyManager().ids());
+            options.addAll(plugin.service().groups().names());
+        } else if (args.length >= currencyIndex) {
+            options.addAll(plugin.service().groups().names());
+        }
+        return options;
+    }
+}

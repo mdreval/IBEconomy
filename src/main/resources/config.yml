@@ -1,0 +1,459 @@
+# ============================================================================
+#  IB Economy — главный файл настроек / main configuration file
+#  Комментарии: сначала по-русски, затем по-английски.
+#  Comments: Russian first, then English.
+#  После правки / after editing: /ibeconomy reload
+# ============================================================================
+
+# Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
+# Тексты лежат в папке lang/, их можно менять.
+#
+# Default message language: en, ru, uk, de, es, fr, pl, pt, tr, zh.
+# Texts are in the lang/ folder and can be edited.
+language: en
+
+# true — каждый игрок видит сообщения на языке своего клиента Minecraft (если такой язык есть),
+# консоль и остальные — на языке выше.
+#
+# true — every player sees messages in the language of their Minecraft client (if available),
+# the console and everyone else see the language above.
+use-player-language: true
+
+# ----------------------------------------------------------------------------
+#  Кто хранит основные деньги / Who keeps the primary money
+# ----------------------------------------------------------------------------
+# ibeconomy — деньги хранит IB Economy (рекомендуется). Плагин регистрируется в Vault и VaultUnlocked
+#             и занимает команды /balance, /pay, /baltop.
+# CMI, Essentials, EasyEco, XConomy, CoinsEngine, TheNewEconomy, UltraEconomy, ... — основную валюту хранит
+#             указанный плагин (имя плагина, как в /plugins). IB Economy работает с ней через Vault,
+#             а свои дополнительные валюты (донат и другие), награды и плейсхолдеры оставляет себе.
+# auto      — если найден другой плагин экономики, основную валюту хранит он, иначе IB Economy.
+# Выбирается одно значение: два плагина не могут хранить одни и те же деньги одновременно.
+#
+# ibeconomy — IB Economy keeps the money (recommended). It registers in Vault and VaultUnlocked
+#             and takes over /balance, /pay, /baltop.
+# CMI, Essentials, EasyEco, XConomy, CoinsEngine, TheNewEconomy, UltraEconomy, ... — the named plugin keeps
+#             the primary currency (plugin name as shown in /plugins). IB Economy uses it through Vault
+#             and keeps its extra currencies (donate and others), rewards and placeholders.
+# auto      — if another economy plugin is found, it keeps the primary currency, otherwise IB Economy.
+# Only one value: two plugins cannot keep the same money at the same time.
+economy-provider: ibeconomy
+
+external-mode:
+  # Когда деньги хранит другой плагин: не регистрировать свои /balance, /pay, /baltop, /paytoggle, /eco,
+  # чтобы не мешать командам того плагина. Команды валют (/rubies) и /ibeconomy работают всегда.
+  #
+  # When another plugin keeps the money: do not register our /balance, /pay, /baltop, /paytoggle, /eco
+  # so they don't clash with that plugin's commands. Currency commands (/rubies) and /ibeconomy always work.
+  disable-own-balance-commands: true
+
+# ----------------------------------------------------------------------------
+#  Карты (группы миров) / Maps (world groups)
+# ----------------------------------------------------------------------------
+# У миров одной группы общий баланс. Миры, которых нет ни в одной группе, относятся к группе "default".
+# Валюта с per-world-group: true имеет свой баланс на каждой карте, с false — один на весь сервер.
+# Не переименовывайте группы, в которых уже есть деньги: деньги хранятся по имени группы.
+#
+# Worlds of one group share a balance. Worlds not listed anywhere belong to the "default" group.
+# A currency with per-world-group: true has its own balance on every map, with false — one for the whole server.
+# Do not rename groups that already hold money: money is stored by group name.
+world-groups: {}
+#  survival_group: [survival, survival_nether, survival_the_end]
+#  anarchy_group: [anarchy, anarchy_nether, anarchy_the_end]
+
+# Названия карт в сообщениях. Если не указано — пишется имя группы.
+# Map names shown in messages. If missing, the group name is shown.
+group-names: {}
+#  survival_group: "Survival"
+#  anarchy_group: "Anarchy"
+
+# ----------------------------------------------------------------------------
+#  Хранение / Storage
+# ----------------------------------------------------------------------------
+storage:
+  # sqlite — файл data.db в папке плагина, ничего настраивать не нужно.
+  # mysql  — MySQL или MariaDB (нужно для сети серверов в будущем).
+  #
+  # sqlite — data.db file in the plugin folder, nothing to set up.
+  # mysql  — MySQL or MariaDB (needed for a server network in the future).
+  type: sqlite
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    user: root
+    password: ""
+    parameters: "useSSL=false&characterEncoding=utf8"
+    pool-size: 4
+  # Префикс таблиц. / Table prefix.
+  table-prefix: "ibeco_"
+  # Как часто изменённые балансы записываются в базу (секунды). При выключении сервера пишется всё сразу.
+  # How often changed balances are written to the database (seconds). Everything is written on shutdown.
+  autosave-seconds: 5
+  # Сколько минут держать в памяти балансы игроков не в сети после обращения к ним.
+  # How many minutes to keep offline players' balances in memory after they were used.
+  offline-cache-minutes: 5
+
+history:
+  # Записывать каждую операцию (кто, сколько, где, почему). Видно в /eco history.
+  # Log every operation (who, how much, where, why). Shown in /eco history.
+  enabled: true
+  # Удалять записи старше N дней (0 — никогда). / Delete records older than N days (0 — never).
+  keep-days: 90
+
+format:
+  # 12 500.00 — разделитель тысяч и дробной части. / Thousands and decimal separators.
+  thousands-separator: " "
+  decimal-separator: "."
+
+# ----------------------------------------------------------------------------
+#  Сеть серверов (BungeeCord, Velocity, Waterfall) / Server network
+# ----------------------------------------------------------------------------
+# Один сервер — оставьте enabled: false и ничего здесь не трогайте. MySQL не нужен.
+#
+# Несколько серверов за прокси с общими деньгами:
+#   1. На ВСЕХ серверах: storage.type: mysql и одна и та же база (host, database, user, password).
+#   2. На всех серверах: network.enabled: true и своё уникальное server-name (survival, skyblock, ...).
+#   3. Одинаковые currencies/*.yml и world-groups на всех серверах.
+# Каждое изменение баланса сразу пишется в базу одной атомарной командой, поэтому деньги не теряются
+# и не дублируются, даже если игрок тратит их на двух серверах одновременно. Остальные серверы узнают
+# об изменении через sync:
+#   database — через таблицу ibeco_sync в той же базе (ничего ставить не нужно, задержка ~poll-millis);
+#   redis    — через Redis Pub/Sub (мгновенно, нужен сервер Redis).
+# Перевод игроку на другом сервере работает, сообщение «вам пришли деньги» дойдёт туда, где он сейчас.
+# После изменения этого раздела нужен перезапуск сервера.
+#
+# Single server — keep enabled: false and do not touch anything here. MySQL is not needed.
+#
+# Several servers behind a proxy with shared money:
+#   1. On ALL servers: storage.type: mysql and the same database (host, database, user, password).
+#   2. On all servers: network.enabled: true and a unique server-name (survival, skyblock, ...).
+#   3. The same currencies/*.yml and world-groups on all servers.
+# Every balance change goes straight to the database as one atomic statement, so money is never lost
+# or duplicated, even when a player spends it on two servers at once. The other servers learn about
+# the change through sync:
+#   database — through the ibeco_sync table in the same database (nothing to install, ~poll-millis delay);
+#   redis    — through Redis Pub/Sub (instant, needs a Redis server).
+# Paying a player on another server works, and the "you received money" message reaches them there.
+# Changes to this section need a server restart.
+network:
+  enabled: false
+  # Уникальное имя этого сервера в сети / Unique name of this server in the network
+  server-name: ""
+  # database или redis / database or redis
+  sync: database
+  # Как часто проверять новые сообщения при sync: database (мс) / How often to check for messages with sync: database (ms)
+  poll-millis: 500
+  redis:
+    host: localhost
+    port: 6379
+    # Пусто, если Redis без пароля. username — только для Redis 6+ с ACL.
+    # Empty if Redis has no password. username — only for Redis 6+ with ACL.
+    username: ""
+    password: ""
+    channel: "ibeconomy"
+
+# ----------------------------------------------------------------------------
+#  Связь с другими плагинами / Integrations
+# ----------------------------------------------------------------------------
+hooks:
+  # Регистрироваться в Vault (основная валюта) и VaultUnlocked (все валюты).
+  # Register in Vault (primary currency) and VaultUnlocked (all currencies).
+  vault: true
+  vault-unlocked: true
+  # Когда рынок или магазин переводит деньги от одного игрока другому через Vault, получатель получает их
+  # на ту карту, где был отправитель (а не на ту, где сейчас стоит сам).
+  #
+  # When a market or shop moves money from one player to another through Vault, the receiver gets it
+  # on the map where the sender was (not on the map where the receiver currently is).
+  route-transfers-to-sender-group: true
+
+pay:
+  # Сообщение при входе: сколько денег пришло, пока игрока не было.
+  # Message on join: how much money arrived while the player was away.
+  offline-income-message: true
+  # Переводы от этой суммы и больше требуют подтверждения в меню. 0 — без подтверждения.
+  # Transfers of this amount or more need confirmation in a menu. 0 — no confirmation.
+  confirm-above: 10000
+  # /payrequest — попросить игрока заплатить (кнопки «Оплатить» / «Отклонить» в чате).
+  # /payrequest — ask a player to pay you (clickable "Pay" / "Decline" in chat).
+  requests: true
+  # Защита от твинков: отдавать деньги (/pay, чеки, взнос на общий счёт) можно только после
+  # стольких минут игры на сервере (берётся из статистики Minecraft). 0 — без ограничения.
+  # Право ibeconomy.bypass.playtime (у OP) снимает ограничение.
+  # Alt protection: giving money away (/pay, banknotes, shared account deposits) is allowed only after
+  # this many minutes played on the server (taken from Minecraft statistics). 0 — no limit.
+  # Permission ibeconomy.bypass.playtime (OPs have it) removes the limit.
+  min-playtime-minutes: 60
+
+top:
+  # Сколько мест в топе / How many places in the top
+  size: 100
+  # Как часто пересчитывать (секунды) / How often to recompute (seconds)
+  refresh-seconds: 60
+  # /baltop открывает меню с головами игроков (false — текст в чат).
+  # /baltop opens a menu with player heads (false — text in chat).
+  menu: true
+
+# ----------------------------------------------------------------------------
+#  Награда за время в игре / Playtime reward
+# ----------------------------------------------------------------------------
+# Каждые interval-minutes минут активной игры игрок получает награду.
+# Если он не двигался и ничего не делал дольше afk-minutes, время не засчитывается.
+# Игрок получает награду с наибольшей суммой из тех, на которые у него есть право (mode: best),
+# или все подходящие сразу (mode: all). Пустое permission — для всех.
+# commands — консольные команды при выдаче (%player% — ник).
+# disabled-maps — карты, где время не идёт и награды нет (например, хаб).
+# maps у награды — награда только на этих картах (пусто — на всех). Так можно давать разные суммы на разных картах.
+# Карту можно писать как группу (hub_group), коротко (hub) или именем мира.
+#
+# Every interval-minutes of active play the player gets a reward.
+# If the player did not move or do anything for longer than afk-minutes, the time does not count.
+# The player gets the reward with the largest amount among those they have permission for (mode: best),
+# or all matching ones (mode: all). Empty permission — for everyone.
+# commands — console commands run on payout (%player% — name).
+# disabled-maps — maps where time does not count and there is no reward (for example the hub).
+# maps in a reward — the reward only on these maps (empty — everywhere), so maps can pay different amounts.
+# A map can be written as a group (hub_group), short (hub) or a world name.
+playtime-rewards:
+  enabled: true
+  interval-minutes: 30
+  disabled-maps: [hub]
+  afk-minutes: 5
+  mode: best
+  rewards:
+    default:
+      permission: ""
+      currency: ""        # пусто — основная валюта / empty — primary currency
+      amount: 50
+      commands: []
+      maps: []
+    vip:
+      permission: "ibeconomy.reward.vip"
+      currency: ""
+      amount: 100
+      commands: []
+      maps: []
+
+# ----------------------------------------------------------------------------
+#  Чеки / Banknotes
+# ----------------------------------------------------------------------------
+# /withdraw <сумма> [валюта] — деньги превращаются в предмет, его можно передать или продать.
+# ПКМ по чеку — деньги на баланс. Каждый чек одноразовый: копия (дюп) не сработает.
+#
+# /withdraw <amount> [currency] — money becomes an item that can be handed over or sold.
+# Right-click the banknote to cash it in. Every banknote works once: a duplicated copy will not.
+banknotes:
+  enabled: true
+  material: PAPER
+  # Минимальная сумма чека / Minimum banknote amount
+  minimum: 1
+  # true — чек обналичивается только на той карте, где выписан (для валют с балансом по картам).
+  # Так деньги, заработанные на одной карте (например, анархии), не попадут на другую (выживание).
+  # true — a banknote is cashed in only on the map where it was written (for currencies with per-map balances).
+  # This way money earned on one map (for example anarchy) cannot reach another (survival).
+  same-map-only: true
+
+# ----------------------------------------------------------------------------
+#  Банк и проценты / Bank and interest
+# ----------------------------------------------------------------------------
+# /bank — меню вклада. Деньги во вкладе не тратятся магазинами и не видны в /pay.
+# Каждые interest-interval-minutes на вклад начисляются проценты уровня (не больше max-interest, 0 — без предела).
+# Уровни повышаются за деньги: /bank upgrade. Вайп валюты обнуляет и вклады в ней.
+# enabled: false — банка нет совсем.
+#
+# /bank — savings menu. Money in the bank cannot be spent by shops and is not used by /pay.
+# Every interest-interval-minutes the level's interest is added (no more than max-interest, 0 — no cap).
+# Levels are bought with money: /bank upgrade. Wiping a currency also wipes its savings.
+# enabled: false — no bank at all.
+bank:
+  enabled: true
+  # Валюта банка; пусто — основная / Bank currency; empty — the primary one
+  currency: ""
+  interest-interval-minutes: 60
+  # true — проценты только тем, кто в игре / true — interest only for players who are online
+  interest-only-online: true
+  # Кто стоит без дела дольше стольких минут, процентов не получает (защита от AFK-ферм). 0 — получают все.
+  # Players idle for longer than this many minutes get no interest (stops AFK farms). 0 — everyone gets it.
+  afk-minutes: 5
+  # Проценты за один раз (каждые interest-interval-minutes). Пример уровня 3: 250 000 × 0.4% = 1 000, но не больше 400.
+  # Interest per payout (every interest-interval-minutes). Level 3 example: 250 000 × 0.4% = 1 000, capped at 400.
+  levels:
+    1:
+      capacity: 10000
+      interest-percent: 0.2
+      max-interest: 20
+      upgrade-cost: 0
+    2:
+      capacity: 50000
+      interest-percent: 0.3
+      max-interest: 150
+      upgrade-cost: 5000
+    3:
+      capacity: 250000
+      interest-percent: 0.4
+      max-interest: 400
+      upgrade-cost: 25000
+
+# ----------------------------------------------------------------------------
+#  Обмен валют / Currency exchange
+# ----------------------------------------------------------------------------
+# /exchange <из> <в> <сумма>. Курс "a-b: N" значит: 1 a = N b. Обмен разрешён только в указанных направлениях.
+# Например, донатные рубины можно менять на доллары, а обратно — нет.
+#
+# /exchange <from> <to> <amount>. A rate "a-b: N" means 1 a = N b. Only the listed directions are allowed.
+# For example, donation rubies can be exchanged for dollars, but not back.
+# Важно: не делайте обмен в обе стороны между валютой «по картам» и общей валютой (dollars-rubies и rubies-dollars),
+# иначе через неё можно перенести деньги с одной карты на другую.
+# Important: do not allow exchange both ways between a per-map currency and a server-wide one (dollars-rubies and rubies-dollars),
+# otherwise money can be moved from one map to another through it.
+exchange:
+  enabled: true
+  # Комиссия в процентах / Fee in percent
+  fee-percent: 0
+  rates:
+    rubies-dollars: 100
+
+# ----------------------------------------------------------------------------
+#  Discord
+# ----------------------------------------------------------------------------
+# Уведомления в канал Discord через webhook (Настройки канала → Интеграции → Вебхуки).
+# Notifications to a Discord channel via webhook (Channel settings → Integrations → Webhooks).
+discord:
+  enabled: false
+  webhook-url: ""
+  # Сообщать о переводах от этой суммы / Report transfers of this amount or more
+  large-transfer: 10000
+  # Сообщать о действиях админов (give/take/set, вайпы, импорт) / Report admin actions
+  admin-actions: true
+
+# ----------------------------------------------------------------------------
+#  Резервные копии / Backups
+# ----------------------------------------------------------------------------
+# Все балансы сохраняются в plugins/IBEconomy/backups/*.csv. /ibeconomy backup — сделать сейчас,
+# /ibeconomy restore <файл> — вернуть (перед этим автоматически делается копия текущего состояния).
+#
+# All balances are saved to plugins/IBEconomy/backups/*.csv. /ibeconomy backup — make one now,
+# /ibeconomy restore <file> — bring it back (a copy of the current state is made first).
+backups:
+  # Каждые N часов; 0 — только вручную / Every N hours; 0 — manual only
+  every-hours: 24
+  # Сколько последних копий хранить / How many latest copies to keep
+  keep: 7
+
+# Меню админа (/ibeconomy menu): шаг ЛКМ/ПКМ, с Shift — ×10.
+# Admin menu (/ibeconomy menu): left/right click step, Shift — ×10.
+admin-menu:
+  step: 100
+
+# ----------------------------------------------------------------------------
+#  Общие счета / Shared accounts
+# ----------------------------------------------------------------------------
+# /account — счёт клана, города или команды: владелец добавляет участников, все кладут и снимают.
+# Счёт не попадает в топ. Баланс счёта, как и у игрока, свой на каждой карте (для валют по картам).
+#
+# /account — an account for a clan, town or team: the owner adds members, everyone deposits and withdraws.
+# The account is not shown in the top. Like a player's, its balance is per map (for per-map currencies).
+shared-accounts:
+  enabled: true
+  # Сколько счетов может создать один игрок / How many accounts one player can create
+  max-per-player: 3
+
+# ----------------------------------------------------------------------------
+#  Защита от аномалий / Anomaly protection
+# ----------------------------------------------------------------------------
+# Если игрок за window-minutes минут получил больше лимита (переводы, магазины, работы, чеки, награды),
+# админы с правом ibeconomy.protection.alerts получают предупреждение (и Discord, если включён).
+# Выдача админом, донат, импорт, банк и обмен не считаются. Валюты без лимита не проверяются.
+# freeze: true — такого игрока сразу «замораживать»: нельзя переводить, выписывать чеки, менять валюту
+# и снимать из банка, пока админ не выполнит /ibeconomy unfreeze <игрок>.
+#
+# If a player receives more than the limit within window-minutes (transfers, shops, jobs, banknotes, rewards),
+# admins with ibeconomy.protection.alerts are warned (and Discord, if enabled).
+# Admin gives, donations, imports, bank and exchange do not count. Currencies without a limit are not checked.
+# freeze: true — freeze such a player right away: no transfers, banknotes, exchange or bank withdrawals
+# until an admin runs /ibeconomy unfreeze <player>.
+protection:
+  enabled: true
+  window-minutes: 10
+  freeze: false
+  limits:
+    dollars: 100000
+    rubies: 1000
+
+# ----------------------------------------------------------------------------
+#  Веб-панель / Web panel
+# ----------------------------------------------------------------------------
+# Просмотр в браузере: сводка по валютам и картам, топ, поиск игрока, его балансы и история.
+# Только чтение. Вход по токену: при первом запуске он создаётся в plugins/IBEconomy/web-token.txt
+# (или задайте свой в token). Откройте порт на хостинге или поставьте bind: 127.0.0.1 и ходите через SSH-туннель.
+# Для доступа из интернета лучше поставить перед панелью HTTPS (nginx, Cloudflare Tunnel).
+#
+# View in a browser: totals per currency and map, the top, player lookup with balances and history.
+# Read-only. Login with a token: on first start it is created in plugins/IBEconomy/web-token.txt
+# (or set your own in token). Open the port at your host, or use bind: 127.0.0.1 with an SSH tunnel.
+# For access from the internet, put HTTPS in front of the panel (nginx, Cloudflare Tunnel).
+web-panel:
+  enabled: false
+  bind: 0.0.0.0
+  port: 8765
+  token: ""
+
+# ----------------------------------------------------------------------------
+#  Команды / Commands
+# ----------------------------------------------------------------------------
+# Имена и алиасы можно менять. enabled: false — команда не регистрируется.
+# override-other-plugins: true — занять эти имена, даже если их зарегистрировал другой плагин (CMI, EssentialsX).
+#
+# Names and aliases can be changed. enabled: false — the command is not registered.
+# override-other-plugins: true — take these names even if another plugin (CMI, EssentialsX) registered them.
+commands:
+  override-other-plugins: true
+  balance:
+    enabled: true
+    name: balance
+    aliases: [bal, money]
+  pay:
+    enabled: true
+    name: pay
+    aliases: []
+  baltop:
+    enabled: true
+    name: baltop
+    aliases: [balancetop, moneytop]
+  paytoggle:
+    enabled: true
+    name: paytoggle
+    aliases: [togglepay]
+  eco:
+    enabled: true
+    name: eco
+    aliases: [economy]
+  main:
+    enabled: true
+    name: ibeconomy
+    aliases: [ibe, ibeco]
+  withdraw:
+    enabled: true
+    name: withdraw
+    aliases: [banknote]
+  bank:
+    enabled: true
+    name: bank
+    aliases: []
+  exchange:
+    enabled: true
+    name: exchange
+    aliases: [convert]
+  payrequest:
+    enabled: true
+    name: payrequest
+    aliases: [requestmoney]
+  history:
+    enabled: true
+    name: history
+    aliases: [transactions]
+  account:
+    enabled: true
+    name: account
+    aliases: [sharedaccount]

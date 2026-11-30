@@ -1,0 +1,499 @@
+package com.igrobar.ibeconomy.command;
+
+import com.igrobar.ibeconomy.EcoService;
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.importer.Importer;
+import com.igrobar.ibeconomy.util.Money;
+import java.io.File;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+/** /ibeconomy — управление плагином. / Plugin management. */
+public final class MainCommand extends BaseCommand {
+    private static final long CONFIRM_MILLIS = 30_000L;
+
+    private record Pending(String description, Runnable action, long expires) {
+    }
+
+    private final Map<String, Pending> pending = new ConcurrentHashMap<>();
+
+    public MainCommand(IBEconomy plugin, String name, List<String> aliases) {
+        super(plugin, name, aliases, "ibeconomy.admin");
+    }
+
+    private static String key(CommandSender sender) {
+        return sender instanceof Player player ? player.getUniqueId().toString() : "console:" + sender.getName();
+    }
+
+    private void ask(CommandSender sender, String label, String descriptionKey, Runnable action, Object... placeholders) {
+        this.pending.put(key(sender), new Pending(descriptionKey, action, System.currentTimeMillis() + CONFIRM_MILLIS));
+        this.send(sender, descriptionKey, placeholders);
+        this.raw(sender, "confirm-hint", "%label%", label);
+    }
+
+    @Override
+    protected void run(CommandSender sender, String label, String[] args) {
+        String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "reload" -> {
+                this.plugin.reload();
+                this.send(sender, "reloaded");
+            }
+            case "info" -> this.info(sender);
+            case "currencies" -> {
+                this.send(sender, "currencies-header");
+                for (Currency currency : this.plugin.service().currencyManager().all()) {
+                    this.raw(sender, "currencies-line", "%id%", currency.id(), "%name%", currency.namePlural(),
+                            "%primary%", currency.primary() ? this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "word-primary") : "",
+                            "%mode%", this.plugin.lang().raw(this.plugin.lang().languageOf(sender), currency.perWorldGroup() ? "word-per-map" : "word-global"),
+                            "%start%", currency.format(currency.defaultStartingBalance()));
+                }
+            }
+            case "groups", "maps" -> {
+                this.send(sender, "groups-header");
+                for (String group : this.plugin.service().groups().names()) {
+                    List<String> worlds = this.plugin.service().groups().worlds(group);
+                    this.raw(sender, "groups-line", "%map%", group, "%name%", this.plugin.groupDisplayName(group),
+                            "%worlds%", worlds.isEmpty() ? this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "word-other-worlds") : String.join(", ", worlds));
+                }
+            }
+            case "reset", "wipe" -> this.reset(sender, label, args);
+            case "confirm" -> {
+                Pending request = this.pending.remove(key(sender));
+                if (request == null || request.expires() < System.currentTimeMillis()) {
+                    this.send(sender, "confirm-nothing");
+                } else {
+                    request.action().run();
+                }
+            }
+            case "cancel" -> this.send(sender, this.pending.remove(key(sender)) != null ? "confirm-cancelled" : "confirm-nothing");
+            case "startbalance", "start" -> this.startBalance(sender, label, args);
+            case "import" -> this.importData(sender, label, args);
+            case "history" -> {
+                if (args.length < 2) {
+                    this.send(sender, "usage-history", "%label%", label);
+                    return;
+                }
+                String[] ecoArgs = new String[args.length];
+                ecoArgs[0] = "history";
+                System.arraycopy(args, 1, ecoArgs, 1, args.length - 1);
+                EcoCommand.execute(this.plugin, sender, label, ecoArgs, null);
+            }
+            case "hide", "unhide" -> {
+                if (args.length < 2) {
+                    this.send(sender, "usage-hide", "%label%", label);
+                    return;
+                }
+                boolean hide = action.equals("hide");
+                this.async(() -> {
+                    EcoService.OfflineTarget target = this.plugin.service().find(args[1]);
+                    if (target == null) {
+                        this.send(sender, "player-not-found", "%player%", args[1]);
+                        return;
+                    }
+                    this.plugin.service().accounts().setHiddenFromTop(target.uuid(), hide);
+                    this.send(sender, hide ? "top-hidden" : "top-shown", "%player%", target.name());
+                });
+            }
+            case "menu" -> {
+                if (sender instanceof Player player) {
+                    com.igrobar.ibeconomy.feature.AdminMenu.openPlayers(this.plugin, player);
+                } else {
+                    this.send(sender, "players-only");
+                }
+            }
+            case "backup" -> this.async(() -> {
+                try {
+                    java.io.File file = this.plugin.backups().export();
+                    this.send(sender, "backup-done", "%file%", file.getName());
+                    this.plugin.audit(sender.getName() + " made a backup " + file.getName());
+                } catch (Exception exception) {
+                    this.send(sender, "error", "%error%", exception.getMessage());
+                }
+            });
+            case "backups" -> {
+                List<String> names = this.plugin.backups().names();
+                this.send(sender, "backup-list", "%list%", names.isEmpty() ? "-" : String.join(", ", names.subList(0, Math.min(10, names.size()))));
+            }
+            case "restore" -> this.restore(sender, label, args);
+            case "freeze", "unfreeze" -> {
+                if (args.length < 2) {
+                    this.send(sender, "usage-freeze", "%label%", label);
+                    return;
+                }
+                boolean freeze = action.equals("freeze");
+                this.async(() -> {
+                    EcoService.OfflineTarget target = this.plugin.service().find(args[1]);
+                    if (target == null) {
+                        this.send(sender, "player-not-found", "%player%", args[1]);
+                        return;
+                    }
+                    try {
+                        this.plugin.guard().setFrozen(target.uuid(), freeze, "by " + sender.getName());
+                    } catch (SQLException exception) {
+                        this.send(sender, "error", "%error%", exception.getMessage());
+                        return;
+                    }
+                    this.send(sender, freeze ? "protection-frozen-done" : "protection-unfrozen-done", "%player%", target.name());
+                    this.plugin.audit(sender.getName() + (freeze ? " froze " : " unfroze ") + target.name());
+                });
+            }
+            case "frozen" -> {
+                List<String> names = new ArrayList<>();
+                for (java.util.UUID uuid : this.plugin.guard().frozen()) {
+                    String name = org.bukkit.Bukkit.getOfflinePlayer(uuid).getName();
+                    names.add(name == null ? uuid.toString() : name);
+                }
+                this.send(sender, "protection-frozen-list", "%list%", names.isEmpty() ? "-" : String.join(", ", names));
+            }
+            default -> this.send(sender, "help-admin", "%label%", label);
+        }
+    }
+
+    // ------------------------------------------------------------------ backups
+
+    private void restore(CommandSender sender, String label, String[] args) {
+        if (args.length < 2) {
+            this.send(sender, "usage-restore", "%label%", label);
+            return;
+        }
+        java.io.File file = new java.io.File(this.plugin.backups().folder(), args[1]);
+        if (!file.isFile() || args[1].contains("/") || args[1].contains("\\") || args[1].contains("..")) {
+            this.send(sender, "backup-not-found", "%file%", args[1]);
+            return;
+        }
+        this.async(() -> {
+            List<com.igrobar.ibeconomy.storage.Rows.Balance> rows;
+            try {
+                rows = com.igrobar.ibeconomy.feature.Backups.read(file);
+            } catch (java.io.IOException exception) {
+                this.send(sender, "error", "%error%", exception.getMessage());
+                return;
+            }
+            this.ask(sender, label, "restore-ask", () -> this.async(() -> {
+                try {
+                    // Сначала свежая копия текущего состояния — восстановление можно откатить.
+                    this.plugin.backups().export();
+                    int done = this.plugin.service().accounts().restore(rows, sender.getName());
+                    this.plugin.top().refreshAll();
+                    this.send(sender, "restore-done", "%count%", String.valueOf(done), "%file%", file.getName());
+                    this.plugin.audit(sender.getName() + " restored " + done + " balances from " + file.getName());
+                } catch (Exception exception) {
+                    this.send(sender, "error", "%error%", exception.getMessage());
+                }
+            }), "%file%", file.getName(), "%count%", String.valueOf(rows.size()));
+        });
+    }
+
+    private void info(CommandSender sender) {
+        var service = this.plugin.service();
+        String provider = service.accounts().external() == null ? "IB Economy" : service.accounts().external().pluginName();
+        this.send(sender, "info", "%version%", this.plugin.getDescription().getVersion(), "%provider%", provider,
+                "%storage%", this.plugin.settings().storageType, "%currencies%", String.join(", ", service.currencyManager().ids()),
+                "%maps%", String.join(", ", service.groups().names()), "%platform%", this.plugin.platformName(),
+                "%cached%", String.valueOf(service.accounts().cachedAccounts().size()));
+        var network = this.plugin.network();
+        if (network == null) {
+            this.raw(sender, this.plugin.settings().networkEnabled ? "info-network-failed" : "info-network-off");
+        } else {
+            String name = this.plugin.settings().networkServerName;
+            this.raw(sender, "info-network-on", "%server%", name == null || name.isBlank() ? "?" : name, "%sync%", network.syncName());
+        }
+    }
+
+    // ------------------------------------------------------------------ reset
+
+    private void reset(CommandSender sender, String label, String[] args) {
+        if (args.length < 4) {
+            this.send(sender, "usage-reset", "%label%", label);
+            return;
+        }
+        Currency currency = this.plugin.service().currencyManager().get(args[1]);
+        if (currency == null) {
+            this.send(sender, "unknown-currency", "%input%", args[1], "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
+            return;
+        }
+        boolean force = args.length > 4 && args[4].equalsIgnoreCase("--force");
+        if (currency.protectedFromWipes() && !force) {
+            this.send(sender, "reset-protected", "%currency%", currency.namePlural(), "%label%", label);
+            return;
+        }
+        BigDecimal parsed = Money.parse(args[3]);
+        if (parsed == null) {
+            this.send(sender, "invalid-amount", "%input%", args[3]);
+            return;
+        }
+        BigDecimal amount = currency.scale(parsed);
+        String groupInput = args[2];
+        this.async(() -> {
+            Set<String> groups = new LinkedHashSet<>();
+            try {
+                if (groupInput.equalsIgnoreCase("all")) {
+                    groups.addAll(this.plugin.service().accounts().storage().groupsOf(currency.id()));
+                    if (currency.perWorldGroup()) {
+                        groups.addAll(this.plugin.service().groups().names());
+                    } else {
+                        groups.add(Currency.GLOBAL_GROUP);
+                    }
+                } else if (!currency.perWorldGroup()) {
+                    groups.add(Currency.GLOBAL_GROUP);
+                } else {
+                    String group = this.plugin.service().groups().resolve(groupInput);
+                    if (group == null) {
+                        this.send(sender, "unknown-map", "%input%", groupInput, "%maps%", String.join(", ", this.plugin.service().groups().names()));
+                        return;
+                    }
+                    groups.add(group);
+                }
+                this.plugin.service().accounts().flush();
+                int players = 0;
+                for (String group : groups) {
+                    players += this.plugin.service().accounts().storage().holders(currency.id(), group).size();
+                }
+                int count = players;
+                this.ask(sender, label, "reset-preview", () -> this.async(() -> this.doReset(sender, currency, groups, amount)),
+                        "%currency%", currency.namePlural(), "%maps%", String.join(", ", groups), "%amount%", currency.format(amount),
+                        "%count%", String.valueOf(count));
+            } catch (SQLException exception) {
+                this.send(sender, "error", "%error%", exception.getMessage());
+            }
+        });
+    }
+
+    private void doReset(CommandSender sender, Currency currency, Set<String> groups, BigDecimal amount) {
+        int total = 0;
+        try {
+            for (String group : groups) {
+                total += this.plugin.service().accounts().resetGroup(currency, group, amount, sender.getName());
+                this.plugin.top().refresh(currency, group);
+                // Вклады в банке этой валюты тоже обнуляются. / Bank savings of this currency are wiped too.
+                if (this.plugin.settings().bankEnabled && this.plugin.bank() != null && this.plugin.bank().walletCurrency().id().equals(currency.id())) {
+                    this.plugin.service().accounts().resetGroup(com.igrobar.ibeconomy.feature.Bank.savings(currency), group, BigDecimal.ZERO, sender.getName());
+                }
+            }
+        } catch (SQLException exception) {
+            this.send(sender, "error", "%error%", exception.getMessage());
+            return;
+        }
+        this.send(sender, "reset-done", "%currency%", currency.namePlural(), "%amount%", currency.format(amount), "%count%", String.valueOf(total));
+        this.plugin.audit(sender.getName() + " reset " + currency.id() + " " + groups + " to " + amount.toPlainString() + " (" + total + " players)");
+    }
+
+    // ------------------------------------------------------------------ start balance
+
+    private void startBalance(CommandSender sender, String label, String[] args) {
+        if (args.length < 4) {
+            this.send(sender, "usage-startbalance", "%label%", label);
+            return;
+        }
+        Currency currency = this.plugin.service().currencyManager().get(args[1]);
+        if (currency == null) {
+            this.send(sender, "unknown-currency", "%input%", args[1], "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
+            return;
+        }
+        String group = currency.perWorldGroup() ? this.plugin.service().groups().resolve(args[2]) : Currency.GLOBAL_GROUP;
+        if (group == null) {
+            this.send(sender, "unknown-map", "%input%", args[2], "%maps%", String.join(", ", this.plugin.service().groups().names()));
+            return;
+        }
+        BigDecimal value = null;
+        if (!args[3].equalsIgnoreCase("default")) {
+            value = Money.parse(args[3]);
+            if (value == null) {
+                this.send(sender, "invalid-amount", "%input%", args[3]);
+                return;
+            }
+        }
+        this.plugin.setStartingBalance(currency, group, value);
+        Currency updated = this.plugin.service().currencyManager().get(currency.id());
+        this.send(sender, "startbalance-set", "%currency%", updated.namePlural(), "%map%", this.plugin.groupDisplayName(group),
+                "%amount%", updated.format(updated.startingBalance(group)));
+        this.plugin.audit(sender.getName() + " startbalance " + currency.id() + " " + group + " " + (value == null ? "default" : value.toPlainString()));
+    }
+
+    // ------------------------------------------------------------------ import
+
+    private void importData(CommandSender sender, String label, String[] args) {
+        if (args.length < 2) {
+            this.send(sender, "usage-import", "%label%", label);
+            return;
+        }
+        String source = args[1].toLowerCase(Locale.ROOT);
+        File plugins = this.plugin.getDataFolder().getParentFile();
+        var currencies = this.plugin.service().currencyManager();
+        switch (source) {
+            case "easyeco" -> {
+                // /ibe import easyeco [наша валюта] [валюта EasyEco]
+                Currency target = args.length > 2 ? currencies.get(args[2]) : currencies.primary();
+                if (target == null) {
+                    this.send(sender, "unknown-currency", "%input%", args[2], "%currencies%", String.join(", ", currencies.ids()));
+                    return;
+                }
+                File database = new File(plugins, "EasyEco/database.db");
+                if (!database.isFile()) {
+                    this.send(sender, "import-not-found", "%path%", database.getPath());
+                    return;
+                }
+                this.async(() -> {
+                    try {
+                        List<String> available = Importer.easyEcoCurrencies(database);
+                        String ecoCurrency = args.length > 3 ? args[3] : (available.contains(target.id()) ? target.id()
+                                : available.isEmpty() ? "dollars" : available.get(0));
+                        List<Importer.Entry> entries = Importer.easyEco(database, ecoCurrency);
+                        Map<String, List<String>> ecoGroups = Importer.easyEcoGroups(new File(plugins, "EasyEco/config.yml"));
+                        boolean copyGroups = this.plugin.service().groups().asMap().isEmpty() && !ecoGroups.isEmpty();
+                        this.preview(sender, label, "EasyEco (" + ecoCurrency + ")", target, entries, null, copyGroups ? ecoGroups : null);
+                    } catch (SQLException exception) {
+                        this.send(sender, "error", "%error%", exception.getMessage());
+                    }
+                });
+            }
+            case "essentials" -> {
+                Currency target = args.length > 2 ? currencies.get(args[2]) : currencies.primary();
+                if (target == null) {
+                    this.send(sender, "unknown-currency", "%input%", args[2], "%currencies%", String.join(", ", currencies.ids()));
+                    return;
+                }
+                String group = args.length > 3 ? this.plugin.service().groups().resolve(args[3]) : null;
+                File userdata = new File(plugins, "Essentials/userdata");
+                if (!userdata.isDirectory()) {
+                    this.send(sender, "import-not-found", "%path%", userdata.getPath());
+                    return;
+                }
+                this.async(() -> this.preview(sender, label, "EssentialsX", target, Importer.essentials(userdata), group, null));
+            }
+            case "playerpoints" -> {
+                Currency target = args.length > 2 ? currencies.get(args[2]) : null;
+                if (target == null) {
+                    this.send(sender, "usage-import", "%label%", label);
+                    return;
+                }
+                File database = new File(plugins, "PlayerPoints/playerpoints.db");
+                if (!database.isFile()) {
+                    this.send(sender, "import-not-found", "%path%", database.getPath());
+                    return;
+                }
+                this.async(() -> {
+                    try {
+                        this.preview(sender, label, "PlayerPoints", target, Importer.playerPoints(database), null, null);
+                    } catch (SQLException exception) {
+                        this.send(sender, "error", "%error%", exception.getMessage());
+                    }
+                });
+            }
+            case "vault" -> {
+                // /ibe import vault <плагин> [наша валюта] [карта]
+                if (args.length < 3) {
+                    this.send(sender, "usage-import", "%label%", label);
+                    return;
+                }
+                Currency target = args.length > 3 ? currencies.get(args[3]) : currencies.primary();
+                String group = args.length > 4 ? this.plugin.service().groups().resolve(args[4]) : null;
+                Object provider = this.plugin.vaultProvider(args[2]);
+                if (provider == null || target == null) {
+                    this.send(sender, "import-no-provider", "%plugin%", args[2]);
+                    return;
+                }
+                this.collectVault(sender, label, args[2], provider, target, group);
+            }
+            default -> this.send(sender, "usage-import", "%label%", label);
+        }
+    }
+
+    /** Читает балансы через чужой Vault понемногу в основном потоке. */
+    private void collectVault(CommandSender sender, String label, String pluginName, Object provider, Currency target, String group) {
+        OfflinePlayer[] players = Bukkit.getOfflinePlayers();
+        List<Importer.Entry> entries = new ArrayList<>();
+        this.send(sender, "import-reading", "%count%", String.valueOf(players.length));
+        int[] index = {0};
+        Runnable[] step = new Runnable[1];
+        step[0] = () -> {
+            int end = Math.min(players.length, index[0] + 200);
+            for (; index[0] < end; index[0]++) {
+                OfflinePlayer player = players[index[0]];
+                try {
+                    double balance = com.igrobar.ibeconomy.hook.VaultHook.importBalance(provider, player);
+                    entries.add(new Importer.Entry(player.getUniqueId(), player.getName(), null, BigDecimal.valueOf(balance)));
+                } catch (Throwable ignored) {
+                    // у этого игрока нет счёта
+                }
+            }
+            if (index[0] < players.length) {
+                this.plugin.tasks().globalLater(step[0], 1L);
+            } else {
+                this.async(() -> this.preview(sender, label, pluginName, target, entries, group, null));
+            }
+        };
+        this.plugin.tasks().global(step[0]);
+    }
+
+    private void preview(CommandSender sender, String label, String source, Currency target, List<Importer.Entry> entries, String group,
+                         Map<String, List<String>> copyGroups) {
+        BigDecimal sum = BigDecimal.ZERO;
+        for (Importer.Entry entry : entries) {
+            sum = sum.add(entry.balance());
+        }
+        this.ask(sender, label, copyGroups == null ? "import-preview" : "import-preview-groups",
+                () -> this.async(() -> this.plugin.applyImport(sender, source, target, entries, group, copyGroups)),
+                "%source%", source, "%count%", String.valueOf(entries.size()), "%currency%", target.namePlural(),
+                "%sum%", target.format(sum), "%maps%", copyGroups == null ? "" : String.join(", ", copyGroups.keySet()));
+    }
+
+    @Override
+    protected List<String> complete(CommandSender sender, String[] args) {
+        if (args.length == 1) {
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen");
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        var currencies = this.plugin.service().currencyManager();
+        var groups = this.plugin.service().groups();
+        switch (action) {
+            case "reset", "wipe", "startbalance", "start" -> {
+                if (args.length == 2) {
+                    return currencies.ids();
+                }
+                if (args.length == 3) {
+                    List<String> options = new ArrayList<>(groups.names());
+                    if (!action.startsWith("start")) {
+                        options.add("all");
+                    }
+                    return options;
+                }
+                if (args.length == 4) {
+                    return action.startsWith("start") ? List.of("0", "500", "default") : List.of("0", "500");
+                }
+            }
+            case "import" -> {
+                if (args.length == 2) {
+                    return List.of("easyeco", "essentials", "playerpoints", "vault");
+                }
+                if (args[1].equalsIgnoreCase("vault") && args.length == 3) {
+                    return this.plugin.vaultProviderNames();
+                }
+                return currencies.ids();
+            }
+            case "history", "hide", "unhide", "freeze", "unfreeze" -> {
+                return args.length == 2 ? players() : List.of();
+            }
+            case "restore" -> {
+                return args.length == 2 ? this.plugin.backups().names() : List.of();
+            }
+            default -> {
+                return List.of();
+            }
+        }
+        return List.of();
+    }
+}

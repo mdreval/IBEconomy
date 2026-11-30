@@ -1,0 +1,77 @@
+name: IBEconomy
+version: '${version}'
+main: com.igrobar.ibeconomy.IBEconomy
+api-version: '1.21'
+folia-supported: true
+author: Igrobar
+description: Multi-currency economy with per-map balances, donate currency, Vault/VaultUnlocked and PlaceholderAPI.
+softdepend: [Vault, PlaceholderAPI]
+permissions:
+  ibeconomy.balance:
+    description: /balance
+    default: true
+  ibeconomy.balance.others:
+    description: See other players' balances
+    default: true
+  ibeconomy.pay:
+    description: /pay
+    default: true
+  ibeconomy.baltop:
+    description: /baltop
+    default: true
+  ibeconomy.paytoggle:
+    description: /paytoggle
+    default: true
+  ibeconomy.eco:
+    description: /eco give/take/set/reset and currency admin subcommands
+    default: op
+  ibeconomy.eco.history:
+    description: /eco history
+    default: op
+  ibeconomy.admin:
+    description: /ibeconomy (reload, reset, import, startbalance...)
+    default: op
+    children:
+      ibeconomy.eco: true
+      ibeconomy.eco.history: true
+      ibeconomy.pay.all: true
+      ibeconomy.protection.alerts: true
+  ibeconomy.pay.all:
+    description: /pay * <amount> — pay every online player
+    default: op
+  ibeconomy.banknote:
+    description: /withdraw — create banknotes
+    default: true
+  ibeconomy.bank:
+    description: /bank
+    default: true
+  ibeconomy.exchange:
+    description: /exchange
+    default: true
+  ibeconomy.payrequest:
+    description: /payrequest
+    default: true
+  ibeconomy.history:
+    description: /history — own operation history
+    default: true
+  ibeconomy.account:
+    description: /account — shared accounts
+    default: true
+  ibeconomy.protection.alerts:
+    description: Receive anomaly protection alerts
+    default: op
+  ibeconomy.protection.bypass:
+    description: Never frozen automatically
+    default: false
+  ibeconomy.bypass.tax:
+    description: No pay tax
+    default: false
+  ibeconomy.bypass.cooldown:
+    description: No pay cooldown
+    default: false
+  ibeconomy.top.exempt:
+    description: Never shown in the top
+    default: false
+  ibeconomy.bypass.playtime:
+    description: Can send money before pay.min-playtime-minutes
+    default: op

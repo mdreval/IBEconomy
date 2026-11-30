@@ -1,0 +1,44 @@
+# ============================================================================
+#  Валюта / Currency: rubies — пример донатной валюты / donate currency example
+#  Выдача из донат-магазина (Tebex, EasyDonate...) командой из консоли:
+#  Giving from a donation store (Tebex, EasyDonate...) with a console command:
+#    rubies give {name} 100
+#  Отключить: enabled: false. / Disable: enabled: false.
+# ============================================================================
+primary: false
+enabled: true
+
+name: "Ruby"
+name-plural: "Rubies"
+symbol: "♦"
+format: "{amount} {symbol}"
+decimals: 0
+icon: EMERALD
+
+# Донат — один баланс на весь сервер. / Donate currency — one balance for the whole server.
+per-world-group: false
+
+starting-balance: 0
+starting-balance-per-group: {}
+max-balance: -1
+allow-negative: false
+min-balance: 0
+
+pay:
+  # Донат можно передавать другим игрокам (по вашему решению). / Donate currency can be transferred.
+  enabled: true
+  tax-percent: 0
+  minimum: 1
+  cooldown-seconds: 5
+
+# Донат не обнуляется вайпами без --force. / Not wiped without --force.
+protected-from-wipes: true
+
+permission: ""
+
+# /rubies — баланс, /rubies pay, /rubies top, админам /rubies give|take|set.
+command:
+  name: rubies
+  aliases: [ruby]
+
+show-in-top: true

@@ -1,0 +1,141 @@
+package com.igrobar.ibeconomy.gui;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.storage.Rows;
+import java.util.ArrayList;
+import java.util.List;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+
+/** Меню топа с головами игроков. / Top menu with player heads. */
+public final class TopMenu implements InventoryHolder {
+    private static final int PER_PAGE = 45;
+    private final Currency currency;
+    private final String group;
+    private final int page;
+    private Inventory inventory;
+
+    private TopMenu(Currency currency, String group, int page) {
+        this.currency = currency;
+        this.group = group;
+        this.page = page;
+    }
+
+    @Override
+    public Inventory getInventory() {
+        return this.inventory;
+    }
+
+    public static void open(IBEconomy plugin, Player player, Currency currency, String group, int requestedPage) {
+        List<Rows.Top> top = plugin.top().top(currency, group);
+        int pages = Math.max(1, (top.size() + PER_PAGE - 1) / PER_PAGE);
+        int page = Math.max(0, Math.min(requestedPage, pages - 1));
+        TopMenu menu = new TopMenu(currency, group, page);
+        String map = currency.perWorldGroup() ? plugin.groupDisplayName(currency.storageGroup(group)) : "-";
+        String title = plugin.lang().get(player, "menu-top-title", "%currency%", currency.namePlural(), "%map%", map,
+                "%page%", String.valueOf(page + 1), "%pages%", String.valueOf(pages));
+        Inventory inventory = Bukkit.createInventory(menu, 54, title.length() > 64 ? title.substring(0, 64) : title);
+        menu.inventory = inventory;
+        for (int i = 0; i < PER_PAGE; i++) {
+            int index = page * PER_PAGE + i;
+            if (index >= top.size()) {
+                break;
+            }
+            Rows.Top entry = top.get(index);
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            ItemMeta meta = head.getItemMeta();
+            if (meta instanceof SkullMeta skull) {
+                try {
+                    skull.setOwningPlayer(Bukkit.getOfflinePlayer(entry.uuid()));
+                } catch (Throwable ignored) {
+                    // голова без скина
+                }
+            }
+            if (meta != null) {
+                meta.setDisplayName(plugin.lang().get(player, "menu-top-entry", "%position%", String.valueOf(index + 1),
+                        "%player%", entry.name() == null ? "?" : entry.name()));
+                List<String> lore = new ArrayList<>();
+                lore.add(plugin.lang().get(player, "menu-top-entry-lore", "%amount%", currency.format(entry.balance())));
+                meta.setLore(lore);
+                head.setItemMeta(meta);
+            }
+            inventory.setItem(i, head);
+        }
+        if (page > 0) {
+            inventory.setItem(45, button(Material.ARROW, plugin.lang().get(player, "menu-previous")));
+        }
+        if (page < pages - 1) {
+            inventory.setItem(53, button(Material.ARROW, plugin.lang().get(player, "menu-next")));
+        }
+        int position = plugin.top().position(currency, group, player.getUniqueId());
+        Material icon = Material.matchMaterial(currency.icon());
+        ItemStack info = button(icon == null ? Material.GOLD_INGOT : icon, plugin.lang().get(player, "menu-top-you",
+                "%amount%", currency.format(plugin.service().accounts().balance(player.getUniqueId(), currency, group)),
+                "%position%", position == 0 ? "-" : String.valueOf(position)));
+        inventory.setItem(49, info);
+        player.openInventory(inventory);
+    }
+
+    private static ItemStack button(Material material, String name) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(name);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    /** Слушатель кликов по всем меню плагина. / Click listener for all plugin menus. */
+    public static final class Clicks implements Listener {
+        private final IBEconomy plugin;
+
+        public Clicks(IBEconomy plugin) {
+            this.plugin = plugin;
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onClick(InventoryClickEvent event) {
+            InventoryHolder holder = event.getInventory().getHolder();
+            if (holder instanceof MenuHolder) {
+                event.setCancelled(true);
+                if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() == event.getInventory()) {
+                    ((MenuHolder) holder).click(this.plugin, player, event.getRawSlot(), event.isShiftClick(), event.isRightClick());
+                }
+                return;
+            }
+            if (!(holder instanceof TopMenu menu)) {
+                return;
+            }
+            event.setCancelled(true);
+            if (!(event.getWhoClicked() instanceof Player player)) {
+                return;
+            }
+            int slot = event.getRawSlot();
+            if (slot == 45 && menu.page > 0) {
+                this.plugin.tasks().player(player, () -> open(this.plugin, player, menu.currency, menu.group, menu.page - 1));
+            } else if (slot == 53) {
+                this.plugin.tasks().player(player, () -> open(this.plugin, player, menu.currency, menu.group, menu.page + 1));
+            }
+        }
+
+        @EventHandler(ignoreCancelled = true)
+        public void onDrag(InventoryDragEvent event) {
+            InventoryHolder holder = event.getInventory().getHolder();
+            if (holder instanceof TopMenu || holder instanceof MenuHolder) {
+                event.setCancelled(true);
+            }
+        }
+    }
+}

@@ -1,0 +1,244 @@
+<p align="center"><img src="images/banner.png" alt="IB Economy" width="900"></p>
+
+[English](../README.md) · [Русский](README.ru.md) · **Українська** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
+
+<p align="center">
+  <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Баланс на кожній карті" height="110"></a>
+  <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="Історія операцій" height="110"></a>
+  <br>
+  <a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" alt="Банк" height="190"></a>
+  <a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" alt="Чек" height="190"></a>
+  <a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" alt="Топ багатіїв" height="190"></a>
+</p>
+
+# IB Economy
+
+Плагін економіки з кількома валютами для серверів Minecraft. Основна валюта для магазинів і робіт, будь-яка кількість додаткових (наприклад, донатна), окремі баланси на кожній карті, банк із відсотками, чеки, обмін валют, спільні рахунки, захист від дюпу, резервні копії та веб-панель. Безкоштовний; код відкритий для читання, але копіювати та змінювати його можна лише з дозволу автора.
+
+## Можливості
+
+- **Кілька валют.** Кожна валюта — файл у `currencies/`: назва, символ, знаки після коми, стартовий баланс, ліміти, податок на переказ, затримка, власна команда (`/rubies`).
+- **Баланси по картах.** Світи об'єднуються в карти (Виживання, Анархія, Хаб...). Валюта може мати свій баланс на кожній карті або один на весь сервер. Гроші не залишають своєї карти: перекази, банк, спільні рахунки й чеки працюють у межах однієї карти, тому зароблене на анархії не можна витратити на виживанні.
+- **Vault і VaultUnlocked.** Магазини, роботи, аукціони й ринки працюють з основною валютою через Vault; плагіни VaultUnlocked бачать усі валюти.
+- **Нагорода за час у грі.** Кожні N хвилин активної гри гравець отримує гроші (АФК не рахується). Різні суми за правами.
+- **Банк із відсотками.** Вклад окремо від гаманця, рівні з місткістю та відсотками. Можна вимкнути. AFK-гравцям відсотки не нараховуються.
+- **Чеки.** `/withdraw 1000` перетворює гроші на предмет. Кожен чек спрацьовує один раз, тому дюп копії марний.
+- **Обмін.** `/exchange rubies dollars 5` за вашим курсом і лише в дозволених напрямках.
+- **Спільні рахунки.** Рахунки клану чи міста з власником і учасниками.
+- **Захист від аномалій.** Адміни отримують попередження, якщо гравець отримав забагато за короткий час; за бажанням — автоматичне заморожування.
+- **Захист від твінків.** Новачок може віддавати гроші (`/pay`, чеки, спільні рахунки) лише після `pay.min-playtime-minutes` хвилин гри (за замовчуванням 60), тож твінки не можуть «годувати» основний акаунт.
+- **Резервні копії.** Автоматичні CSV-копії всіх балансів, відновлення однією командою `/ibeconomy restore`.
+- **Веб-панель.** Перегляд у браузері: підсумки, топ, баланси та історія гравця. Вхід за токеном.
+- **Discord.** Великі перекази та дії адмінів у канал через webhook.
+- **Працює поруч із CMI, EssentialsX та іншими.** Див. [Режим сумісності](#режим-сумісності).
+- **Імпорт** з EasyEco, EssentialsX, PlayerPoints і будь-якої економіки Vault.
+- **10 мов**: англійська, російська, українська, німецька, іспанська, французька, польська, португальська, турецька, китайська. Кожен гравець може бачити повідомлення мовою своєї гри.
+- **Folia** з першого дня.
+- **Мережі серверів** (BungeeCord, Velocity, Waterfall): одне налаштування вмикає спільні гроші на всіх серверах. За замовчуванням вимкнено — одиночному серверу MySQL не потрібен.
+
+## Знімки екрана
+
+<table>
+<tr><td align="center" width="50%"><img src="images/screenshots/01-balance.png" alt="Баланс на кожній карті"><br><sub>Баланс на кожній карті</sub></td><td align="center" width="50%"><img src="images/screenshots/02-playtime-reward.png" alt="Нагорода за онлайн"><br><sub>Нагорода за онлайн</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/09-baltop.png" alt="Топ багатіїв"><br><sub>Топ багатіїв</sub></td><td align="center" width="50%"><img src="images/screenshots/03-bank.png" alt="Банк"><br><sub>Банк</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/04-banknote.png" alt="Чек"><br><sub>Чек</sub></td><td align="center" width="50%"><img src="images/screenshots/05-banknote-cash.png" alt="Погашення чека"><br><sub>Погашення чека</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Історія операцій"><br><sub>Історія операцій</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Курси обміну"><br><sub>Курси обміну</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Меню адміна"><br><sub>Меню адміна</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Спільні рахунки"><br><sub>Спільні рахунки</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Інформація про плагін"><br><sub>Інформація про плагін</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Плейсхолдери на скорборді"><br><sub>Плейсхолдери на скорборді</sub></td></tr>
+</table>
+
+## Вимоги
+
+| | |
+|---|---|
+| Сервер | Spigot, Bukkit, Paper, Purpur, Folia, Youer (та інші гібриди з Bukkit API) |
+| Minecraft | 1.21.x і 26.x — кожна збірка автоматично запускається на Paper 1.21.11 і останньому Paper 26.x |
+| Java | 21 і новіша (сервери Minecraft 26.x працюють на Java 25) |
+| Необов'язково | Vault або VaultUnlocked, PlaceholderAPI |
+
+## Встановлення
+
+1. Покладіть `IBEconomy-<версія>.jar` у `plugins/`.
+2. Встановіть Vault або VaultUnlocked, якщо магазини й роботи використовують Vault (майже всі використовують).
+3. Запустіть сервер. Плагін створить `plugins/IBEconomy/` з `config.yml`, `currencies/` і `lang/`.
+4. Вкажіть карти в `world-groups` і мову в `language`, потім виконайте `/ibeconomy reload`.
+
+Якщо встановлено інший плагін економіки (CMI, EssentialsX, EasyEco...), спершу прочитайте [Режим сумісності](#режим-сумісності).
+
+## Перехід з іншого плагіна
+
+1. Поставте IB Economy поруч зі старим плагіном.
+2. Запустіть сервер і виконайте одну з команд:
+   - `/ibe import easyeco` — баланси й карти з EasyEco (карти копіюються, якщо `world-groups` порожній);
+   - `/ibe import essentials` — з `userdata` EssentialsX;
+   - `/ibe import playerpoints rubies` — PlayerPoints у валюту rubies;
+   - `/ibe import vault CMI` — з будь-якого плагіна економіки, зареєстрованого у Vault.
+3. Перевірте попередній перегляд і підтвердіть `/ibe confirm` протягом 30 секунд.
+4. Видаліть старий плагін (або вимкніть у ньому економіку) і перезапустіть сервер.
+
+## Режим сумісності
+
+Ключ `economy-provider` у `config.yml` вирішує, хто зберігає **основні** гроші:
+
+| Значення | Що відбувається |
+|---|---|
+| `ibeconomy` | Гроші зберігає IB Economy, реєструється у Vault і займає `/balance`, `/pay`, `/baltop`. Рекомендовано. |
+| `CMI`, `Essentials`, `XConomy`, ... | Основну валюту зберігає вказаний плагін. IB Economy читає й змінює її через Vault, не реєструє свої `/balance` і `/pay`, але дає додаткові валюти, банк, чеки, нагороди та плейсхолдери. |
+| `auto` | Якщо знайдено інший плагін економіки, основну валюту зберігає він, інакше IB Economy. |
+
+Ті самі гроші може зберігати лише один плагін, тому це одне значення, а не список перемикачів.
+
+## Мережа серверів (BungeeCord, Velocity)
+
+Одиночному серверу тут нічого робити не треба: мережевий режим за замовчуванням вимкнено, MySQL не потрібен.
+
+Для кількох серверів за BungeeCord, Velocity або Waterfall зі спільними грошима:
+
+1. Створіть одну базу MySQL або MariaDB.
+2. На кожному сервері поставте `storage.type: mysql` і однакові дані підключення.
+3. На кожному сервері поставте `network.enabled: true` і унікальне `network.server-name` (`survival`, `skyblock`, ...).
+4. Файли `currencies/` і `world-groups` мають бути однаковими на всіх серверах.
+5. Перезапустіть сервери. `/ibeconomy info` покаже «Мережа: увімкнена».
+
+| Ключ | За замовчуванням | Що робить |
+|---|---|---|
+| `network.enabled` | `false` | Увімкнути мережевий режим |
+| `network.server-name` | `""` | Унікальне ім'я цього сервера |
+| `network.sync` | `database` | Як сервери дізнаються про зміни: `database` — через таблицю `ibeco_sync` у тій самій базі, нічого ставити не треба, затримка близько 0,5 с; `redis` — через Redis Pub/Sub, миттєво, потрібен сервер Redis |
+| `network.poll-millis` | `500` | Як часто перевіряти зміни при `sync: database` |
+| `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Підключення до Redis |
+
+Як це працює: кожна зміна балансу одразу пишеться в базу однією атомарною командою, тому гроші не губляться і не витрачаються двічі, навіть якщо гравець користується двома серверами одночасно. Інші сервери отримують коротке повідомлення «баланс змінився» і перечитують цей баланс. Переказ гравцю на іншому сервері працює, і повідомлення «вам надійшли гроші» дійде туди, де він зараз. Топ, історія, чеки, спільні рахунки й заморожування захисту теж спільні. На сам проксі нічого ставити не треба.
+
+## Команди
+
+### Гравці
+
+| Команда | Аліаси | Що робить | Право |
+|---|---|---|---|
+| `/balance [гравець] [валюта]` | `bal`, `money` | Баланс на поточній карті; з валютою — на всіх картах | `ibeconomy.balance`, `ibeconomy.balance.others` |
+| `/pay <гравець> <сума> [валюта]` | | Переказ. Великі суми потребують підтвердження | `ibeconomy.pay` |
+| `/pay * <сума>` | | Переказати кожному гравцю онлайн | `ibeconomy.pay.all` |
+| `/baltop [валюта] [карта]` | `balancetop`, `moneytop` | Найбагатші (меню або чат) | `ibeconomy.baltop` |
+| `/paytoggle` | `togglepay` | Приймати чи не приймати перекази | `ibeconomy.paytoggle` |
+| `/withdraw <сума> [валюта]` | `banknote` | Виписати чек | `ibeconomy.banknote` |
+| `/bank [deposit\|withdraw <сума\|all>\|upgrade\|info]` | | Банк; без аргументів відкриває меню | `ibeconomy.bank` |
+| `/exchange <з> <в> <сума>` | `convert` | Обмін валют | `ibeconomy.exchange` |
+| `/payrequest <гравець> <сума> [валюта]` | `requestmoney` | Попросити оплату (кнопки «Оплатити» / «Відхилити») | `ibeconomy.payrequest` |
+| `/history [валюта] [сторінка]` | `transactions` | Власна історія операцій у меню | `ibeconomy.history` |
+| `/account ...` | `sharedaccount` | Спільні рахунки: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
+| `/rubies [pay\|top]` | `ruby` | Команда додаткової валюти (задається в її файлі) | `ibeconomy.balance` |
+
+### Адміни
+
+| Команда | Що робить |
+|---|---|
+| `/eco give\|take\|set <гравець> <сума> [валюта] [карта]` | Змінити баланс. Додайте `order:<id>` для донат-магазинів: одне замовлення не видається двічі |
+| `/eco reset <гравець> [валюта] [карта]` | Повернути гравцю стартовий баланс |
+| `/eco history <гравець> [сторінка] [валюта]` | Історія операцій |
+| `/rubies give\|take\|set <гравець> <сума>` | Те саме для додаткової валюти |
+| `/ibeconomy reload` | Перезавантажити налаштування, валюти й тексти |
+| `/ibeconomy info` · `currencies` · `groups` | Стан, список валют, список карт |
+| `/ibeconomy reset <валюта> <карта\|all> <сума> [--force]` | Вайп валюти на карті. Захищеним валютам потрібен `--force` |
+| `/ibeconomy startbalance <валюта> <карта> <сума\|default>` | Стартовий баланс нових гравців на карті |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | Імпорт балансів |
+| `/ibeconomy hide\|unhide <гравець>` | Приховати гравця з топу |
+| `/ibeconomy menu` | Меню адміна: гравці → баланси, клік — видати або забрати |
+| `/ibeconomy backup` · `backups` · `restore <файл>` | Резервні копії |
+| `/ibeconomy freeze\|unfreeze <гравець>` · `frozen` | Захист: заморозити гроші гравця |
+| `/ibeconomy confirm` · `cancel` | Підтвердити або скасувати вайп, імпорт чи відновлення |
+
+Замість `/ibeconomy` можна писати `/ibe` або `/ibeco`. Кожна дія адміна записується в `admin-actions.log`.
+
+## Права
+
+| Право | За замовчуванням | Що дає |
+|---|---|---|
+| `ibeconomy.balance` | усім | `/balance` |
+| `ibeconomy.balance.others` | усім | Бачити баланси інших |
+| `ibeconomy.pay` | усім | `/pay` |
+| `ibeconomy.baltop` | усім | `/baltop` |
+| `ibeconomy.paytoggle` | усім | `/paytoggle` |
+| `ibeconomy.banknote` | усім | `/withdraw` |
+| `ibeconomy.bank` | усім | `/bank` |
+| `ibeconomy.exchange` | усім | `/exchange` |
+| `ibeconomy.payrequest` | усім | `/payrequest` |
+| `ibeconomy.history` | усім | `/history` |
+| `ibeconomy.account` | усім | `/account` |
+| `ibeconomy.pay.all` | op | `/pay *` |
+| `ibeconomy.eco` | op | `/eco` та адмін-підкоманди команд валют |
+| `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.admin` | op | `/ibeconomy` і все перелічене вище |
+| `ibeconomy.protection.alerts` | op | Отримувати попередження захисту |
+| `ibeconomy.protection.bypass` | нікому | Ніколи не заморожується автоматично |
+| `ibeconomy.bypass.tax` | нікому | Без податку на переказ |
+| `ibeconomy.bypass.cooldown` | нікому | Без затримки між переказами |
+| `ibeconomy.bypass.playtime` | op | Переказує гроші раніше `pay.min-playtime-minutes` |
+| `ibeconomy.top.exempt` | нікому | Не показується в топі |
+
+Звичайні гравці не можуть змінювати чужі баланси: кожній такій команді потрібне `ibeconomy.eco` або `ibeconomy.admin`.
+
+**Як адміну сховатися з топу.** Видайте гравцю або групі право `ibeconomy.top.exempt` — і він зникне з усіх топів: `/baltop`, меню топу, плейсхолдерів топу та вебпанелі. Гроші не чіпаються, власні команди балансу працюють як звичайно. Приклад для LuckPerms: `/lp group admin permission set ibeconomy.top.exempt true`. Якщо право забрати (або поставити `false`), гравець повернеться в топ під час наступного входу або відкриття `/baltop`. Зверніть увагу: `*` містить і це право, тож власник із `*` буде прихований; щоб залишитися в топі, поставте явно: `/lp group owner permission set ibeconomy.top.exempt false`.
+
+## Плейсхолдери (PlaceholderAPI)
+
+| Плейсхолдер | Значення |
+|---|---|
+| `%ibeco_balance%` | Основна валюта на поточній карті |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
+| `%ibeco_balance_<валюта>%` | Інша валюта, наприклад `%ibeco_balance_rubies%` |
+| `%ibeco_balance_<валюта>_<карта>%` | Баланс на вказаній карті |
+| `%ibeco_top_<валюта>_<n>_name%` · `_value` · `_value_formatted` | Місце `n` у топі |
+| `%ibeco_top_<валюта>_position%` | Місце гравця |
+| `%ibeco_currency_<валюта>_symbol%` · `_name` · `_plural` | Назви валюти |
+| `%ibeco_group%` | Поточна карта |
+| `%ibeco_server_total_<валюта>%` | Усі гроші валюти на сервері |
+| `%ibeco_paytoggle%` | Чи приймає гравець перекази |
+
+## Налаштування
+
+`config.yml` прокоментовано російською та англійською. Головні розділи:
+
+- `language`, `use-player-language` — мова повідомлень;
+- `economy-provider`, `external-mode` — хто зберігає гроші;
+- `world-groups`, `group-names` — карти;
+- `storage` — SQLite (за замовчуванням) або MySQL/MariaDB;
+- `pay` — підтвердження від суми, запити оплати;
+- `playtime-rewards` — нагорода за час у грі;
+- `banknotes`, `bank`, `exchange` — функції етапу 2, кожну можна вимкнути;
+- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
+- `commands` — імена та аліаси всіх команд або `enabled: false`.
+
+Донат-магазин видає донатну валюту консольною командою, наприклад `rubies give {name} 100` або `eco give {name} 100 rubies order:{id}`.
+
+## Веб-панель
+
+Встановіть `web-panel.enabled: true` і перезапустіть сервер. Токен створюється в `plugins/IBEconomy/web-token.txt`. Відкрийте `http://<сервер>:8765/` і введіть токен. Панель лише показує дані й не може змінювати баланси. Для доступу з інтернету поставте перед нею HTTPS (nginx, Cloudflare Tunnel) або залиште `bind: 127.0.0.1` і заходьте через SSH-тунель.
+
+## Для розробників
+
+```java
+IBEconomyAPI api = Bukkit.getServicesManager().load(IBEconomyAPI.class);
+BigDecimal rubies = api.getBalance(player.getUniqueId(), "rubies", null);
+api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "нагорода за квест");
+```
+
+Події: `IBTransactionEvent` (скасовувана, перед переказом) і `IBBalanceChangeEvent` (після будь-якої зміни).
+
+## Збірка
+
+```
+gradle build
+```
+
+Jar з'явиться в `build/libs/`. Версія задається в одному місці: `version=` у `gradle.properties`. GitHub Actions збирає кожен push; тег `v1.0.0` публікує реліз (тег має збігатися з `gradle.properties`).
+
+## Ліцензія
+
+Copyright © 2026 Igrobar. Усі права захищено. IB Economy безкоштовний, але **не є open source**. Повний текст: [LICENSE](../LICENSE).
+
+- **Можна:** завантажувати плагін з GitHub або SpigotMC і використовувати на будь-якій кількості серверів, зокрема платних; змінювати його конфіг, мовні файли та файли валют; писати власні плагіни, що працюють з ним через API, Vault або PlaceholderAPI.
+- **Не можна без письмового дозволу автора:** змінювати код, робити форки й перероблені збірки, перезавантажувати та поширювати плагін або його код будь-де, продавати його чи включати в платні збірки, видаляти ім'я автора.
+- **Дозвіл:** створіть [issue](https://github.com/mdreval/IBEconomy/issues) або напишіть автору на SpigotMC.
+
+Плагін надається без будь-яких гарантій.
