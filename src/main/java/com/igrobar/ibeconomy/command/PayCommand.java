@@ -30,6 +30,18 @@ public final class PayCommand extends BaseCommand {
             this.send(sender, "players-only");
             return;
         }
+        if (args.length < 2 && this.plugin.extras() != null && this.plugin.extras().payMenu().enabled()
+                && (args.length == 0 || !args[0].equals("*"))) {
+            if (args.length == 0) {
+                this.plugin.extras().payMenu().openPlayers(player, this.fixed, 0);
+                return;
+            }
+            Player target = Bukkit.getPlayerExact(args[0]);
+            if (target != null && !target.equals(player)) {
+                this.plugin.extras().payMenu().openAmounts(player, target.getName(), target.getUniqueId(), this.fixed, 0);
+                return;
+            }
+        }
         if (args.length < 2) {
             this.send(sender, this.fixed == null ? "usage-pay" : "usage-pay-currency", "%label%", label);
             return;

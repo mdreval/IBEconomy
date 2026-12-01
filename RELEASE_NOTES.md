@@ -1,3 +1,55 @@
+## IB Economy 1.1.2
+
+**English**
+
+Replace the jar and restart the server (a full restart, not /reload). The new sections are appended to the end of your `config.yml` automatically; new texts are added to `lang/*.yml`.
+
+Trading
+- **Safe trade** (`trade`, on): `/trade <player>` sends a request with [Accept] / [Decline] buttons. A shared window: each player puts items and money into their own half. Any change clears both confirmations; the trade runs only when both have confirmed. Closing the window, leaving or a server stop returns everyone's own items. The same protections as `/pay` apply to money (alt protection, overdue loan, daily limit).
+- **Shop signs in EssentialsX style** (`signs`, on): `[Buy]` and `[Sell]` — server shop without a chest (admins); `[Trade]` — a player shop on a chest or barrel: right click buys, left click sells to the owner, the owner gets the money. `hand` on the 3rd line takes the item from your hand with enchantments and name. Someone else's shop chest can't be opened, broken, blown up or emptied by a hopper.
+- **`/pay` head menu** (`pay-menu`, on): `/pay` without arguments opens the heads of online players → amount buttons or your own amount in chat → confirmation. `/pay <player> <amount>` works as before.
+- **Floating `/sell` prices** (`sell.floating`, off): the more of an item is sold, the lower its price (down to `min-percent`); the price recovers every hour. `/worth` shows the current price.
+
+Donations
+- **Website top-up** (`donations`, on): the site (Tebex, EasyDonate, your own store) sells only the donation currency and runs `ibtopup <player> <amount> [payment-id]` from the console. Only the console/RCON can run it (`console-only: true`; `ibeconomy.topup` is given to nobody, not even OPs). The payment id protects against double delivery. Optional bonus by amount, a chat announcement and a Discord notice. Ranks and kits are then bought in-game in `/donateshop`.
+
+Tops and statistics
+- **Top holograms** (`holograms`, on): `/ibholo create <name> top|week|day [currency] [map]` — the richest players, top earners this week or today. Built in (TextDisplay), no hologram plugin needed; refreshed every minute; `set`, `delete`, `move`, `list`, `refresh`. Also `/ibe holo`. A hologram can show any map, not only the one it stands on: `/ibholo create anarchy_top top anarchy` in the hub shows the Anarchy top; `/ibholo set <name> map <map>` changes it later.
+- **Public top page** (`public-top`, on, port 8156): a separate page for players with all-time, weekly and daily tops, currency and map tabs, player heads. Works on its own, without the admin panel; open the port at your host to share the link.
+- **Charts in the web panel**: the Stats page shows charts for a day, a week, a month and half a year — money on the server, money created and destroyed, and operations by type (instead of tables). `stats.keep-days` is now 200.
+- **Update check** (`update-check`, on): on startup and every 12 hours the console is told when a new version is out; admins (`ibeconomy.update.notify`, OPs) get a message with a [Download] button on join. Nothing is installed automatically.
+
+Import
+- **Import from CMI, XConomy and TheNewEconomy**: `/ibe import cmi|xconomy|tne [currency] [map]` reads their SQLite database (the table is found automatically, several worlds are summed). For MySQL/H2, `/ibe import vault <plugin>` while the old plugin is installed.
+
+Documentation
+- New screenshots: `/trade` request and window, `[Buy]` and `[Trade]` signs, top holograms (all-time, week, day). New banner with version 1.1.2.
+
+**Русский**
+
+Замените jar и перезапустите сервер (полный перезапуск, не /reload). Новые разделы автоматически дописываются в конец `config.yml`, новые тексты — в `lang/*.yml`.
+
+Торговля
+- **Безопасный обмен** (`trade`, вкл): `/trade <игрок>` — запрос с кнопками [Принять] / [Отклонить]. Общее окно: каждый кладёт вещи и деньги в свою половину. Любое изменение снимает оба подтверждения; обмен проходит, только когда подтвердили оба. Закрыли окно, вышли или сервер выключился — каждому возвращаются его вещи. На деньги действуют те же защиты, что и на `/pay` (твинки, просроченный кредит, лимит в сутки).
+- **Таблички магазина как в EssentialsX** (`signs`, вкл): `[Buy]` и `[Sell]` — серверный магазин без сундука (админы); `[Trade]` — магазин игрока на сундуке или бочке: ПКМ — купить, ЛКМ — продать владельцу, деньги получает владелец. `hand` в 3-й строке — предмет из руки с чарами и названием. Чужой сундук магазина нельзя открыть, сломать, взорвать или опустошить воронкой.
+- **Меню `/pay` с головами** (`pay-menu`, вкл): `/pay` без аргументов — головы игроков онлайн → кнопки сумм или своя сумма в чат → подтверждение. `/pay <игрок> <сумма>` работает как раньше.
+- **Плавающие цены `/sell`** (`sell.floating`, выкл): чем больше продают предмет, тем ниже цена (до `min-percent`); каждый час цена восстанавливается. `/worth` показывает текущую цену.
+
+Донат
+- **Пополнение с сайта** (`donations`, вкл): сайт (Tebex, EasyDonate, свой магазин) продаёт только донат-валюту и выполняет из консоли `ibtopup <игрок> <сумма> [номер-платежа]`. Выполнить её может только консоль/RCON (`console-only: true`; право `ibeconomy.topup` нет ни у кого, даже у OP). Номер платежа защищает от двойной выдачи. Можно включить бонус от суммы и объявление в чат; в Discord приходит уведомление. Ранги и наборы игрок покупает уже в игре в `/donateshop`.
+
+Топы и статистика
+- **Голограммы топа** (`holograms`, вкл): `/ibholo create <имя> top|week|day [валюта] [карта]` — самые богатые, кто больше заработал за неделю или за день. Встроенные (TextDisplay), плагин голограмм не нужен; обновляются раз в минуту; `set`, `delete`, `move`, `list`, `refresh`. Также `/ibe holo`. Голограмма может показывать любую карту, а не только ту, где стоит: `/ibholo create anarchy_top top anarchy` в хабе покажет топ анархии; `/ibholo set <имя> map <карта>` меняет карту потом.
+- **Публичная страница топа** (`public-top`, вкл, порт 8156): отдельная страница для игроков — топ за всё время, неделю и день, вкладки валют и карт, головы игроков. Работает сама по себе, без админ-панели; чтобы дать ссылку, откройте порт у хостинга.
+- **Графики в веб-панели**: на странице статистики графики за день, неделю, месяц и полгода — деньги на сервере, создано и уничтожено, операции по видам (вместо таблиц). `stats.keep-days` теперь 200.
+- **Проверка обновлений** (`update-check`, вкл): при запуске и раз в 12 часов в консоль пишется, что вышла новая версия; админам (`ibeconomy.update.notify`, OP) при входе приходит сообщение с кнопкой [Скачать]. Ничего не ставится само.
+
+Импорт
+- **Импорт из CMI, XConomy и TheNewEconomy**: `/ibe import cmi|xconomy|tne [валюта] [карта]` читает их базу SQLite (таблица находится сама, балансы нескольких миров складываются). Для MySQL/H2 — `/ibe import vault <плагин>`, пока старый плагин установлен.
+
+Документация
+- Новые скриншоты: запрос и окно `/trade`, таблички `[Buy]` и `[Trade]`, голограммы топа (за всё время, неделю, день). Новый баннер с версией 1.1.2.
+
 ## IB Economy 1.1.1
 
 **English**

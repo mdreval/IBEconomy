@@ -232,7 +232,7 @@ public final class IBEconomy extends JavaPlugin {
     /** Разделы, которые появились в 1.1 и дописываются в старый config.yml. / Sections added in 1.1. */
     private static final List<String> NEW_SECTIONS = List.of("treasury", "wealth-tax", "inactive-tax", "loans", "term-deposits", "undo", "stats",
             "death-loss", "bounty", "daily", "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot",
-            "notifications", "pay-limit");
+            "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check");
 
     private void loadFiles() {
         this.saveDefaultConfig();
@@ -550,9 +550,7 @@ public final class IBEconomy extends JavaPlugin {
     /** Записать действие администратора в admin-actions.log. */
     public void audit(String line) {
         this.getLogger().info(line);
-        if (this.discord != null && this.settings.discordAdminActions) {
-            this.discord.send(":shield: " + line);
-        }
+        this.notify(Notice.ADMIN, "\uD83D\uDEE1 " + line);
         this.tasks.async(() -> {
             synchronized (this) {
                 File file = new File(this.getDataFolder(), "admin-actions.log");
@@ -567,11 +565,27 @@ public final class IBEconomy extends JavaPlugin {
 
     /** Крупный перевод: на этапе 2 — уведомление в Discord. */
     public void notifyLargeTransfer(String from, String to, Currency currency, BigDecimal amount) {
-        BigDecimal limit = com.igrobar.ibeconomy.util.Money.parse(this.settings.discordLargeTransfer);
-        if (this.discord == null || limit == null || limit.signum() <= 0 || amount.compareTo(limit) < 0) {
-            return;
+        String text = "\uD83D\uDCB0 " + this.lang.server("discord-large-transfer", "%from%", from, "%to%", to, "%amount%", currency.format(amount));
+        BigDecimal discordLimit = com.igrobar.ibeconomy.util.Money.parse(this.settings.discordLargeTransfer);
+        if (this.discord != null && discordLimit != null && discordLimit.signum() > 0 && amount.compareTo(discordLimit) >= 0) {
+            this.discord.send(text);
         }
-        this.discord.send(":moneybag: " + this.lang.server("discord-large-transfer", "%from%", from, "%to%", to, "%amount%", currency.format(amount)));
+    }
+
+    /** Виды уведомлений для Discord. / Notice kinds for Discord. */
+    public enum Notice { ADMIN, BOUNTY, LOTTERY, DONATION }
+
+    /** Уведомление в Discord по его настройкам. / Notice to Discord by its settings. */
+    public void notify(Notice kind, String text) {
+        boolean discordWants = switch (kind) {
+            case ADMIN -> this.settings.discordAdminActions;
+            case BOUNTY -> this.getConfig().getBoolean("bounty.discord", true);
+            case LOTTERY -> this.getConfig().getBoolean("lottery.discord", true);
+            case DONATION -> this.getConfig().getBoolean("discord.donations", true);
+        };
+        if (this.discord != null && discordWants) {
+            this.discord.send(text);
+        }
     }
 
     /** Сетевой режим; null — один сервер. / Network mode; null — single server. */

@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · **中文**
 
+<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
+
 <p align="center">
   <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="每张地图的余额" height="110"></a>
   <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="交易记录" height="110"></a>
@@ -31,7 +33,7 @@
 - **网页面板。** 浏览器只读视图：总额、排行榜、玩家余额和记录。使用令牌登录。
 - **Discord。** 通过 webhook 把大额转账和管理员操作发到频道。
 - **可与 CMI、EssentialsX 等共存。** 见[兼容模式](#兼容模式)。
-- 从 EasyEco、EssentialsX、PlayerPoints 和任何 Vault 经济**导入**。
+- 从 CMI、XConomy、TheNewEconomy、EasyEco、EssentialsX、PlayerPoints 和任何 Vault 经济**导入**。
 - **10 种语言**：英语、俄语、乌克兰语、德语、西班牙语、法语、波兰语、葡萄牙语、土耳其语、中文。每个玩家都可以看到自己游戏语言的消息。
 - 首日即支持 **Folia**。
 - **服务器网络**（BungeeCord、Velocity、Waterfall）：一个设置即可让所有服务器共用资金。默认关闭 — 单服务器不需要 MySQL。
@@ -40,6 +42,9 @@
 - **游戏机制（1.1）。** 指定地图上的死亡掉钱、悬赏、连续签到的每日奖励、彩票、抛硬币。
 - **交易（1.1）。** 按地图定价并有每日上限的 `/sell` 和 `/worth`、捐赠货币商店、定期付款（领地租金、VIP 会费）、记名支票、防复制的实体硬币。
 - **集成（1.1）。** 公会和城镇金库（SimpleClans、Towny 等）、通过 DiscordSRV 的 Discord 机器人命令、供 NPC 和全息图使用的 `/ibe open`、多语言地图名、到账时的 ActionBar 和音效、每日转账上限。
+- **交易（1.1.2）。** 安全的 `/trade` 物品与金钱交易窗口，EssentialsX 风格的 `[Buy]` `[Sell]` `[Trade]` 商店告示牌，带玩家头颅的 `/pay` 菜单，`/sell` 浮动价格。
+- **捐赠（1.1.2）。** 网站充值：你的商店只出售捐赠货币并执行控制台命令；玩家无法使用，同一笔付款绝不会发放两次。
+- **排行榜（1.1.2）。** 内置排行榜全息图（总榜、本周、今日），独立端口的公开排行榜页面，网页面板图表。
 
 ## 截图
 
@@ -55,6 +60,9 @@
 <tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="历史记录：点击某行即可撤销"><br><sub>历史记录：点击某行即可撤销</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="带 [提前支取] 按钮的定期存款"><br><sub>带 [提前支取] 按钮的定期存款</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="捐赠商店"><br><sub>捐赠商店</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="记名支票"><br><sub>记名支票</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="贷款"><br><sub>贷款</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="彩票"><br><sub>彩票</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="每日奖励和 /sell"><br><sub>每日奖励和 /sell</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="安全交易：窗口的两半"><br><sub>安全交易：窗口的两半</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="带按钮的交易请求"><br><sub>带按钮的交易请求</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="输入自定义金额"><br><sub>输入自定义金额</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="全息图：富豪榜"><br><sub>全息图：富豪榜</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="全息图：本周收入榜"><br><sub>全息图：本周收入榜</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="全息图：今日收入榜"><br><sub>全息图：今日收入榜</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="[Buy] 告示牌"><br><sub>[Buy] 告示牌</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="箱子上的 [Trade] 告示牌"><br><sub>箱子上的 [Trade] 告示牌</sub></td></tr>
 </table>
 
 ## 要求
@@ -83,6 +91,7 @@
    - `/ibe import essentials` — 从 EssentialsX 的 `userdata` 导入；
    - `/ibe import playerpoints rubies` — 把 PlayerPoints 导入 rubies 货币；
    - `/ibe import vault CMI` — 从任何在 Vault 中注册的经济插件导入。
+   - `/ibe import cmi`、`/ibe import xconomy`、`/ibe import tne` — 直接读取它们的 SQLite 数据库（自动找到数据表）。
 3. 查看预览，并在 30 秒内用 `/ibe confirm` 确认。
 4. 移除旧插件（或关闭它的经济功能）后重启。
 
@@ -119,6 +128,31 @@
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis 连接 |
 
 工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
+
+## 1.1.2 新功能
+
+每个功能在 `config.yml` 中都有自己的部分和 `enabled: true/false`。更新后新部分会**自动追加到你的 config.yml 末尾**，新文本追加到 `lang/*.yml`。请完整重启服务器（不要用 `/reload`）。
+
+| 功能 | `config.yml` 部分 | 默认 | 命令 |
+|---|---|---|---|
+| 安全交易：物品和金钱的共享窗口，双方都确认，关闭或退出时物品退回 | `trade` | 开 | `/trade <玩家>` |
+| EssentialsX 风格的商店告示牌：`[Buy]`、`[Sell]`（服务器）和 `[Trade]`（箱子上的玩家商店） | `signs` | 开 | — |
+| `/pay` 菜单：玩家头颅 → 金额 → 确认 | `pay-menu` | 开 | `/pay` |
+| `/sell` 浮动价格：某物品卖得多时降价，每小时恢复 | `sell.floating` | 关 | `/worth` |
+| 网站充值捐赠货币（仅限控制台） | `donations` | 开 | `ibtopup` |
+| 排行榜全息图：富豪榜、本周收入榜、今日收入榜 | `holograms` | 开 | `/ibholo` |
+| 面向玩家的公开排行榜页面，独立端口 8156 | `public-top` | 开 | — |
+| 更新检查：有新版本时会在控制台提示，并在管理员进入时附下载链接提醒 | `update-check` | 开 | — |
+| 网页面板图表：日、周、月、半年 | `stats` | 开 | 网页面板 |
+| 从 CMI、XConomy、TheNewEconomy 导入 | — | — | `/ibe import cmi\|xconomy\|tne` |
+
+**商店告示牌。** 第 1 行 — `[Buy]`、`[Sell]` 或 `[Trade]`；第 2 行 — 数量；第 3 行 — 物品 id（`diamond`）或 `hand`（手中的物品，含附魔和名称）；第 4 行 — 价格，`[Trade]` 写作 `B 100 : S 60`（买入价和卖出价）。价格后可写货币：`100 rubies`。`[Trade]` 放在箱子或木桶上：右键从中购买，左键向其出售，钱归店主。其他玩家无法打开、破坏、炸毁或用漏斗抽空商店箱子。
+
+**网站充值。** 在你的商店（Tebex、EasyDonate、自建网站）中设置控制台命令 `ibtopup {player} {amount} {payment_id}`。商店只卖货币；等级和礼包在游戏内的 `/donateshop` 购买。只有控制台或 RCON 能执行（`donations.console-only: true`）；`ibeconomy.topup` 不授予任何人，包括 OP。可选按金额赠送奖励（`donations.bonus`）和聊天公告。
+
+**全息图。** 站到想放的位置并执行 `/ibholo create <名称> top`、`week` 或 `day`，可加货币和地图：`/ibholo create spawn top dollars survival`。还有 `move`、`delete`、`list`、`refresh`。无需全息图插件（TextDisplay）；保存在 `holograms.yml`，每分钟刷新。周从周一算起，日从午夜算起；哪些操作计入收入在 `holograms.earn-types` 中设置。 地图可以是任意地图，不必是你所在的地图：在大厅放一个显示无政府地图榜单的全息图 — `/ibholo create anarchy_top top anarchy`，或用 `/ibholo set <名称> map <地图>` 更改已有全息图的地图（`here` — 所在地图）。货币和地图可按任意顺序填写。
+
+**公开排行榜页面。** 独立运行，不需要管理面板：`http://<服务器IP>:8156/` — 总榜、周榜和日榜，货币和地图标签，玩家头颅。在主机商处开放端口即可分享链接；`public-top.enabled: false` 可关闭。
 
 ## 1.1 新功能
 
@@ -181,6 +215,8 @@
 | `/subscriptions` | `subs` | 自己的定期付款 | `ibeconomy.subscriptions` |
 | `/coins withdraw <金额>` · `deposit [hand\|all]` | `coin` | 实体硬币 | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <金额>]` | `cbank` | 公会金库（取款：仅首领） | `ibeconomy.clanbank` |
+| `/pay` |  | 不带参数：在线玩家头颅菜单 → 金额 → 确认 | `ibeconomy.pay` |
+| `/trade <玩家>` · `accept` · `deny` | `ibtrade` | 安全交易物品和金钱 | `ibeconomy.trade` |
 
 ### 管理员
 
@@ -194,7 +230,7 @@
 | `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
 | `/ibeconomy reset <货币> <地图\|all> <金额> [--force]` | 清空某地图的货币。受保护的货币需要 `--force` |
 | `/ibeconomy startbalance <货币> <地图> <金额\|default>` | 某地图新玩家的初始余额 |
-| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | 导入余额 |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | 导入余额（CMI、XConomy 和 TNE 读取其 SQLite 数据库） |
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
 | `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除 |
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
@@ -206,6 +242,8 @@
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
 | `/ibeconomy open <玩家> <top\|history\|bank\|shop\|命令...>` | 为玩家打开菜单（NPC、全息图、按钮） |
+| `/ibholo create <名称> top\|week\|day [货币] [地图]` · `move` · `delete` · `list` · `refresh` | 任意地图的排行榜全息图（也可用 `/ibe holo`）；`/ibholo set <名称> map\|currency\|type\|size <值>` 修改已有全息图 |
+| `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
 
@@ -246,6 +284,14 @@
 | `ibeconomy.bounty.exempt` | 无人 | 不能被悬赏 |
 | `ibeconomy.bypass.paylimit` | 无人 | 无每日转账上限 |
 | `ibeconomy.daily.vip` · `daily.premium` | 无人 | 每日奖励倍率（`daily.multipliers`，可添加任意权限） |
+| `ibeconomy.trade` | 所有人 | `/trade` |
+| `ibeconomy.sign.use` | 所有人 | 使用商店告示牌 |
+| `ibeconomy.sign.create.trade` | 所有人 | 创建自己的 `[Trade]` 告示牌 |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | 创建服务器 `[Buy]` 和 `[Sell]` 告示牌 |
+| `ibeconomy.sign.admin` | op | 打开和破坏他人的商店箱子与告示牌 |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.update.notify` | op | 进入时提示 IB Economy 新版本 |
+| `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
 
 1.1 的所有管理员权限都包含在 `ibeconomy.admin` 中。LuckPerms 示例：`/lp group default permission set ibeconomy.coinflip false`（对玩家关闭某个命令）、`/lp group vip permission set ibeconomy.daily.vip true`、`/lp group admin permission set ibeconomy.tax.exempt true`。
 
@@ -298,6 +344,8 @@
 ## 网页面板
 
 设置 `web-panel.enabled: true` 并重启。令牌会生成在 `plugins/IBEconomy/web-token.txt`。打开 `http://<服务器>:8765/` 并输入令牌。面板只显示数据，不能修改余额。若要从公网访问，请在前面加 HTTPS（nginx、Cloudflare Tunnel），或保留 `bind: 127.0.0.1` 并通过 SSH 隧道访问。
+
+**图表（1.1.2）。** 统计页面显示一天、一周、一个月和半年的图表。面向玩家的独立公开排行榜页面见“1.1.2 新功能”部分。
 
 ## 开发者
 

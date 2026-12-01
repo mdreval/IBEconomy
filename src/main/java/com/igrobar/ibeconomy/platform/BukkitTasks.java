@@ -49,6 +49,16 @@ final class BukkitTasks implements Tasks {
     }
 
     @Override
+    public void playerLater(Player player, Runnable task, long delayTicks) {
+        this.globalLater(task, delayTicks);
+    }
+
+    @Override
+    public void location(org.bukkit.Location location, Runnable task) {
+        this.global(task);
+    }
+
+    @Override
     public void cancelAll() {
         Bukkit.getScheduler().cancelTasks(this.plugin);
     }

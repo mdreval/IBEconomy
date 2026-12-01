@@ -48,7 +48,7 @@ public final class Stats extends Feature {
                     this.storage().setMeta(key, this.storage().totalAll(currency.id()).toPlainString());
                 }
             }
-            long keep = Math.max(7, this.config.getLong("keep-days", 90));
+            long keep = Math.max(7, this.config.getLong("keep-days", 200));
             String border = LocalDate.now().minusDays(keep).toString();
             for (String key : this.storage().metaStartingWith("stats.day:").keySet()) {
                 String[] parts = key.split(":");

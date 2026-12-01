@@ -119,7 +119,7 @@ public final class WebPanel {
                 case "/" -> this.html(exchange, 200, this.page(this.t("web-summary"), this.summary()));
                 case "/top" -> this.html(exchange, 200, this.page(this.t("web-top"), this.top(query.get("c"), query.get("g"))));
                 case "/player" -> this.html(exchange, 200, this.page(this.t("web-player"), this.player(query.get("name"))));
-                case "/stats" -> this.html(exchange, 200, this.page(this.t("web-stats"), this.stats()));
+                case "/stats" -> this.html(exchange, 200, this.page(this.t("web-stats"), this.stats(query.get("r"))));
                 case "/logout" -> {
                     String session = this.cookie(exchange);
                     if (session != null) {
@@ -267,7 +267,9 @@ public final class WebPanel {
             + "main{max-width:1000px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%;background:#fff;margin:12px 0}"
             + "th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e6e2da}th{background:#efece6}td.n{text-align:right;font-variant-numeric:tabular-nums}"
             + "form{margin:12px 0}input{padding:6px 10px;font:inherit}button{padding:6px 14px;font:inherit;background:#1f1d1a;color:#fff;border:0;cursor:pointer}"
-            + ".err{color:#b3261e}.muted{color:#77716a}";
+            + ".err{color:#b3261e}.muted{color:#77716a}.tab{display:inline-block;padding:4px 12px;margin-right:4px;background:#efece6;color:#1f1d1a;text-decoration:none}"
+            + "b.tab{background:#1f1d1a;color:#fff}h4{margin:18px 0 0;font-weight:600}.legend{font-weight:400;font-size:13px;color:#77716a;margin-left:12px}"
+            + ".legend i{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px}";
 
     private String page(String title, String body) {
         return "<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>IB Economy — "
@@ -283,32 +285,108 @@ public final class WebPanel {
                 + "<p class=muted>" + this.t("web-token-hint") + "</p></main></body></html>";
     }
 
-    /** Статистика экономики: деньги по дням, откуда пришли и куда ушли, казна. / Economy stats page. */
-    private String stats() throws Exception {
+    /** Статистика экономики графиками: день / неделя / месяц / полгода. / Economy stats as charts: day / week / month / half a year. */
+    private String stats(String rangeInput) throws Exception {
         var extras = this.plugin.extras();
         if (extras == null || !extras.stats().enabled()) {
             return "<p class=muted>" + this.t("feature-disabled") + "</p>";
         }
+        int days = switch (rangeInput == null ? "7" : rangeInput) {
+            case "1" -> 1;
+            case "30" -> 30;
+            case "182", "180" -> 182;
+            default -> 7;
+        };
         this.plugin.service().accounts().flush();
-        StringBuilder html = new StringBuilder();
-        List<Rows.Flow> flows = extras.stats().flows(7);
+        StringBuilder html = new StringBuilder("<p>");
+        for (int option : new int[]{1, 7, 30, 182}) {
+            String name = this.t(switch (option) {
+                case 1 -> "web-range-day";
+                case 7 -> "web-range-week";
+                case 30 -> "web-range-month";
+                default -> "web-range-half-year";
+            });
+            html.append(option == days ? "<b class=tab>" + name + "</b>" : "<a class=tab href='/stats?r=" + option + "'>" + name + "</a>").append(' ');
+        }
+        html.append("</p>");
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        long now = System.currentTimeMillis();
+        long offset = zone.getRules().getOffset(java.time.Instant.ofEpochMilli(now)).getTotalSeconds() * 1000L;
+        long bucket = days == 1 ? 3_600_000L : 86_400_000L;
+        long since = days == 1 ? now - 24 * 3_600_000L : java.time.LocalDate.now().minusDays(days - 1).atStartOfDay(zone).toInstant().toEpochMilli();
+        java.time.format.DateTimeFormatter dayFormat = java.time.format.DateTimeFormatter.ofPattern(days > 30 ? "dd.MM" : "dd.MM");
         for (Currency currency : this.plugin.service().currencyManager().all()) {
-            html.append("<h3>").append(esc(currency.namePlural())).append("</h3><table><tr><th>").append(this.t("web-day")).append("</th><th>")
-                    .append(this.t("web-total")).append("</th></tr>");
-            List<Map.Entry<String, java.math.BigDecimal>> days = new java.util.ArrayList<>(extras.stats().daily(currency).entrySet());
-            days.sort(Map.Entry.<String, java.math.BigDecimal>comparingByKey().reversed());
-            for (Map.Entry<String, java.math.BigDecimal> day : days.subList(0, Math.min(14, days.size()))) {
-                html.append("<tr><td>").append(esc(day.getKey())).append("</td><td class=n>").append(esc(currency.format(day.getValue()))).append("</td></tr>");
-            }
-            html.append("</table><table><tr><th>").append(this.t("web-flow")).append("</th><th>7d</th><th>#</th></tr>");
-            for (Rows.Flow flow : flows) {
-                if (flow.currency().equals(currency.id())) {
-                    String type = this.plugin.lang().raw(this.plugin.lang().serverLanguage(), "tx-" + flow.type().toLowerCase(java.util.Locale.ROOT));
-                    html.append("<tr><td>").append(esc(type)).append("</td><td class=n>").append(esc(currency.format(flow.sum())))
-                            .append("</td><td class=n>").append(flow.count()).append("</td></tr>");
+            java.util.function.Function<java.math.BigDecimal, String> format = currency::formatShort;
+            html.append("<h3>").append(esc(currency.namePlural())).append("</h3>");
+            // 1) деньги на сервере по дням / money on the server per day
+            List<String> supplyLabels = new java.util.ArrayList<>();
+            List<java.math.BigDecimal> supply = new java.util.ArrayList<>();
+            Map<String, java.math.BigDecimal> daily = extras.stats().daily(currency);
+            String first = java.time.LocalDate.now().minusDays(Math.max(days, 2) - 1).toString();
+            for (Map.Entry<String, java.math.BigDecimal> entry : new java.util.TreeMap<>(daily).entrySet()) {
+                if (entry.getKey().compareTo(first) >= 0) {
+                    supplyLabels.add(java.time.LocalDate.parse(entry.getKey()).format(dayFormat));
+                    supply.add(entry.getValue());
                 }
             }
-            html.append("</table>");
+            supplyLabels.add(this.t("web-now"));
+            supply.add(this.plugin.service().accounts().storage().totalAll(currency.id()));
+            html.append("<h4>").append(this.t("web-chart-supply")).append("</h4>").append(Charts.line(supplyLabels, supply, format));
+            // 2) создано и уничтожено / created and destroyed
+            java.util.TreeMap<Long, Map<String, java.math.BigDecimal>> buckets = this.plugin.service().accounts().storage()
+                    .bucketFlows(currency.id(), since, bucket, offset);
+            List<String> labels = new java.util.ArrayList<>();
+            List<java.math.BigDecimal> created = new java.util.ArrayList<>();
+            List<java.math.BigDecimal> destroyed = new java.util.ArrayList<>();
+            Map<String, java.math.BigDecimal> byType = new java.util.HashMap<>();
+            long firstBucket = (since + offset) / bucket;
+            long lastBucket = (now + offset) / bucket;
+            for (long b = firstBucket; b <= lastBucket; b++) {
+                java.time.Instant start = java.time.Instant.ofEpochMilli(b * bucket - offset);
+                labels.add(days == 1 ? String.format("%02d:00", start.atZone(zone).getHour()) : start.atZone(zone).toLocalDate().format(dayFormat));
+                java.math.BigDecimal in = java.math.BigDecimal.ZERO;
+                java.math.BigDecimal out = java.math.BigDecimal.ZERO;
+                for (Map.Entry<String, java.math.BigDecimal> entry : buckets.getOrDefault(b, Map.of()).entrySet()) {
+                    byType.merge(entry.getKey(), entry.getValue(), java.math.BigDecimal::add);
+                    try {
+                        com.igrobar.ibeconomy.account.TxType type = com.igrobar.ibeconomy.account.TxType.valueOf(entry.getKey());
+                        if (type.isSource()) {
+                            in = in.add(entry.getValue());
+                        } else if (type.isSink()) {
+                            out = out.add(entry.getValue());
+                        }
+                    } catch (IllegalArgumentException ignored) {
+                        // тип из будущей версии / type from a newer version
+                    }
+                }
+                created.add(in);
+                destroyed.add(out);
+            }
+            html.append("<h4>").append(this.t("web-chart-flow")).append(" <span class=legend><i style='background:").append(Charts.GREEN).append("'></i>")
+                    .append(this.t("web-chart-created")).append(" <i style='background:").append(Charts.RED).append("'></i>").append(this.t("web-chart-destroyed"))
+                    .append("</span></h4>").append(Charts.bars(labels, created, destroyed, format));
+            // 3) по видам операций / by operation type
+            List<Map.Entry<String, java.math.BigDecimal>> types = new java.util.ArrayList<>(byType.entrySet());
+            types.sort(Map.Entry.<String, java.math.BigDecimal>comparingByValue().reversed());
+            List<String> names = new java.util.ArrayList<>();
+            List<java.math.BigDecimal> values = new java.util.ArrayList<>();
+            List<String> colors = new java.util.ArrayList<>();
+            for (Map.Entry<String, java.math.BigDecimal> entry : types.subList(0, Math.min(15, types.size()))) {
+                names.add(this.plugin.lang().raw(this.plugin.lang().serverLanguage(), "tx-" + entry.getKey().toLowerCase(java.util.Locale.ROOT)));
+                values.add(entry.getValue());
+                int direction = 0;
+                try {
+                    direction = com.igrobar.ibeconomy.account.TxType.valueOf(entry.getKey()).direction();
+                } catch (IllegalArgumentException ignored) {
+                    // неизвестный тип / unknown type
+                }
+                colors.add(direction > 0 ? Charts.GREEN : direction < 0 ? Charts.RED : "#8a8378");
+            }
+            if (!names.isEmpty()) {
+                html.append("<h4>").append(this.t("web-chart-types")).append("</h4>").append(Charts.horizontal(names, values, colors, format));
+            } else {
+                html.append("<p class=muted>").append(this.t("web-no-data")).append("</p>");
+            }
         }
         if (extras.treasury().enabled()) {
             html.append("<h3>").append(this.t("web-treasury")).append("</h3><table>");

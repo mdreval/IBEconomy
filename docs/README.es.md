@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · **Español** · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
+
 <p align="center">
   <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Saldo en cada mapa" height="110"></a>
   <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="Historial de transacciones" height="110"></a>
@@ -31,7 +33,7 @@ Plugin de economía con varias monedas para servidores de Minecraft. Una moneda 
 - **Panel web.** Vista de solo lectura en el navegador: totales, top, saldos e historial de un jugador. Acceso con token.
 - **Discord.** Transferencias grandes y acciones de admin a un canal mediante webhook.
 - **Funciona junto a CMI, EssentialsX y otros.** Ver [Modo de compatibilidad](#modo-de-compatibilidad).
-- **Importación** desde EasyEco, EssentialsX, PlayerPoints y cualquier economía de Vault.
+- **Importación** desde CMI, XConomy, TheNewEconomy, EasyEco, EssentialsX, PlayerPoints y cualquier economía de Vault.
 - **10 idiomas**: inglés, ruso, ucraniano, alemán, español, francés, polaco, portugués, turco y chino. Cada jugador puede ver los mensajes en el idioma de su juego.
 - **Folia** desde el primer día.
 - **Redes de servidores** (BungeeCord, Velocity, Waterfall): un ajuste activa el dinero compartido en todos los servidores. Desactivado por defecto — un solo servidor no necesita MySQL.
@@ -40,6 +42,9 @@ Plugin de economía con varias monedas para servidores de Minecraft. Una moneda 
 - **Mecánicas de juego (1.1).** Pérdida de dinero al morir en los mapas elegidos, recompensas por cabezas, recompensa diaria con racha, lotería, cara o cruz.
 - **Comercio (1.1).** `/sell` y `/worth` con precios por mapa y límite diario, tienda de moneda de donación, pagos periódicos (alquiler de terreno, cuota VIP), cheques nominativos, monedas físicas con protección contra duplicación.
 - **Integraciones (1.1).** Banco de clan y de ciudad (SimpleClans, Towny...), comandos de bot de Discord con DiscordSRV, `/ibe open` para NPC y hologramas, nombres de mapas por idioma, ActionBar y sonido al recibir dinero, límite diario de transferencias.
+- **Comercio (1.1.2).** Ventana segura `/trade` para objetos y dinero, carteles de tienda `[Buy]` `[Sell]` `[Trade]` al estilo EssentialsX, menú `/pay` con cabezas de jugadores, precios flotantes de `/sell`.
+- **Donaciones (1.1.2).** Recarga desde la web: tu tienda vende solo la moneda de donación y ejecuta un comando de consola; los jugadores no pueden usarlo y el mismo pago nunca se entrega dos veces.
+- **Tops (1.1.2).** Hologramas de top integrados (total, semana, día), una página pública del top en su propio puerto, gráficos en el panel web.
 
 ## Capturas de pantalla
 
@@ -55,6 +60,9 @@ Plugin de economía con varias monedas para servidores de Minecraft. Una moneda 
 <tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Historial: clic en una línea para deshacer"><br><sub>Historial: clic en una línea para deshacer</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Depósitos a plazo con botón [Cerrar antes]"><br><sub>Depósitos a plazo con botón [Cerrar antes]</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Tienda de donación"><br><sub>Tienda de donación</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Cheque nominativo"><br><sub>Cheque nominativo</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Préstamos"><br><sub>Préstamos</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Lotería"><br><sub>Lotería</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Recompensa diaria y /sell"><br><sub>Recompensa diaria y /sell</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="Intercambio seguro: las dos mitades de la ventana"><br><sub>Intercambio seguro: las dos mitades de la ventana</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="Solicitud de intercambio con botones"><br><sub>Solicitud de intercambio con botones</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="Escribir tu propia cantidad"><br><sub>Escribir tu propia cantidad</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="Holograma: jugadores más ricos"><br><sub>Holograma: jugadores más ricos</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="Holograma: más ganancias de la semana"><br><sub>Holograma: más ganancias de la semana</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="Holograma: más ganancias de hoy"><br><sub>Holograma: más ganancias de hoy</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="Cartel [Buy]"><br><sub>Cartel [Buy]</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="Cartel [Trade] en un cofre"><br><sub>Cartel [Trade] en un cofre</sub></td></tr>
 </table>
 
 ## Requisitos
@@ -83,6 +91,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
    - `/ibe import essentials` — desde `userdata` de EssentialsX;
    - `/ibe import playerpoints rubies` — PlayerPoints a la moneda rubies;
    - `/ibe import vault CMI` — desde cualquier plugin de economía registrado en Vault.
+   - `/ibe import cmi`, `/ibe import xconomy`, `/ibe import tne` — directamente desde su base SQLite (la tabla se encuentra sola).
 3. Revisa la vista previa y confirma con `/ibe confirm` en menos de 30 segundos.
 4. Quita el plugin antiguo (o desactiva su economía) y reinicia.
 
@@ -119,6 +128,31 @@ Para varios servidores detrás de BungeeCord, Velocity o Waterfall con dinero co
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Conexión a Redis |
 
 Cómo funciona: cada cambio de saldo va directo a la base como una sola orden atómica, así que el dinero no se pierde ni se gasta dos veces aunque un jugador use dos servidores a la vez. Los demás servidores reciben un mensaje corto «saldo cambiado» y vuelven a leerlo. Pagar a un jugador en otro servidor funciona, y el mensaje «has recibido dinero» le llega allí. El top, el historial, los cheques, las cuentas compartidas y las congelaciones de protección también son comunes. No hay que instalar nada en el proxy.
+
+## Novedades de 1.1.2
+
+Cada función tiene su propia sección en `config.yml` con `enabled: true/false`. Tras la actualización, las nuevas secciones se **añaden automáticamente al final de tu config.yml** y los textos nuevos a `lang/*.yml`. Reinicia el servidor por completo (no `/reload`).
+
+| Función | Sección de `config.yml` | Por defecto | Comandos |
+|---|---|---|---|
+| Intercambio seguro: ventana compartida para objetos y dinero, confirman ambos, los objetos vuelven al cerrar o salir | `trade` | sí | `/trade <jugador>` |
+| Carteles de tienda al estilo EssentialsX: `[Buy]`, `[Sell]` (servidor) y `[Trade]` (tienda de jugador en un cofre) | `signs` | sí | — |
+| Menú `/pay`: cabezas de jugadores → cantidad → confirmación | `pay-menu` | sí | `/pay` |
+| Precios flotantes de `/sell`: bajan cuando se vende mucho un objeto y se recuperan cada hora | `sell.floating` | no | `/worth` |
+| Recarga de la moneda de donación desde la web (solo consola) | `donations` | sí | `ibtopup` |
+| Hologramas de top: más ricos, más ganancias de la semana, de hoy | `holograms` | sí | `/ibholo` |
+| Página pública del top para jugadores, puerto propio 8156 | `public-top` | sí | — |
+| Comprobación de actualizaciones: la consola y los admins al entrar reciben un aviso de nueva versión con enlace de descarga | `update-check` | sí | — |
+| Gráficos en el panel web: día, semana, mes, medio año | `stats` | sí | panel web |
+| Importación desde CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
+
+**Carteles de tienda.** Línea 1 — `[Buy]`, `[Sell]` o `[Trade]`; línea 2 — cantidad; línea 3 — id del objeto (`diamond`) o `hand` (el objeto en la mano, con encantamientos y nombre); línea 4 — precio, para `[Trade]` `B 100 : S 60` (precio de compra y de venta). Tras el precio puede ir una moneda: `100 rubies`. `[Trade]` va en un cofre o barril: clic derecho compra de él, clic izquierdo vende en él, el dueño recibe el dinero. Nadie más puede abrir, romper, volar o vaciar con una tolva un cofre de tienda.
+
+**Recarga desde la web.** En tu tienda (Tebex, EasyDonate, tu propia web) configura el comando de consola `ibtopup {player} {amount} {payment_id}`. La tienda vende solo la moneda; los rangos y kits se compran en el juego en `/donateshop`. Solo la consola o RCON pueden ejecutarlo (`donations.console-only: true`); nadie tiene `ibeconomy.topup`, ni siquiera los OP. Bono opcional según la cantidad (`donations.bonus`) y anuncio en el chat.
+
+**Hologramas.** Ponte donde lo quieras y ejecuta `/ibholo create <nombre> top`, `week` o `day`, opcionalmente con moneda y mapa: `/ibholo create spawn top dollars survival`. También `move`, `delete`, `list`, `refresh`. No hace falta un plugin de hologramas (TextDisplay); se guardan en `holograms.yml` y se actualizan cada minuto. La semana cuenta desde el lunes y el día desde medianoche; qué operaciones cuentan como ganancia se define en `holograms.earn-types`. El mapa puede ser cualquiera, no solo en el que estás: pon en el hub un holograma con el top de Anarchy — `/ibholo create anarchy_top top anarchy` — o cambia el mapa de uno existente con `/ibholo set <nombre> map <mapa>` (`here` — el mapa donde está). Moneda y mapa en cualquier orden.
+
+**Página pública del top.** Funciona sola, sin el panel de administración: `http://<ip-del-servidor>:8156/` — top total, semanal y diario, pestañas de monedas y mapas, cabezas de jugadores. Abre el puerto en tu hosting para compartir el enlace; `public-top.enabled: false` la desactiva.
 
 ## Novedades de 1.1
 
@@ -181,6 +215,8 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `/subscriptions` | `subs` | Tus pagos periódicos | `ibeconomy.subscriptions` |
 | `/coins withdraw <cantidad>` · `deposit [hand\|all]` | `coin` | Monedas físicas | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <cantidad>]` | `cbank` | Banco del clan (retirar: solo el líder) | `ibeconomy.clanbank` |
+| `/pay` |  | Sin argumentos: menú con las cabezas de los jugadores en línea → cantidad → confirmación | `ibeconomy.pay` |
+| `/trade <jugador>` · `accept` · `deny` | `ibtrade` | Intercambio seguro de objetos y dinero | `ibeconomy.trade` |
 
 ### Admins
 
@@ -194,7 +230,7 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `/ibeconomy info` · `currencies` · `groups` | Estado, lista de monedas, lista de mapas |
 | `/ibeconomy reset <moneda> <mapa\|all> <cantidad> [--force]` | Wipe de una moneda en un mapa. Las monedas protegidas necesitan `--force` |
 | `/ibeconomy startbalance <moneda> <mapa> <cantidad\|default>` | Saldo inicial de los jugadores nuevos en un mapa |
-| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | Importar saldos |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importar saldos (CMI, XConomy y TNE desde su base SQLite) |
 | `/ibeconomy hide\|unhide <jugador>` | Ocultar a un jugador del top |
 | `/ibeconomy menu` | Menú de admin: jugadores → saldos, clic para dar o quitar |
 | `/ibeconomy backup` · `backups` · `restore <archivo>` | Copias de seguridad |
@@ -206,6 +242,8 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `/lottery draw` | Sortear la lotería ahora |
 | `/loan info <jugador>` · `forgive <jugador>` | Ver o perdonar el préstamo de un jugador |
 | `/ibeconomy open <jugador> <top\|history\|bank\|shop\|comando...>` | Abrir un menú a un jugador (NPC, holograma, botón) |
+| `/ibholo create <nombre> top\|week\|day [moneda] [mapa]` · `move` · `delete` · `list` · `refresh` | Hologramas de top de cualquier mapa (también `/ibe holo`); `/ibholo set <nombre> map\|currency\|type\|size <valor>` cambia uno existente |
+| `ibtopup <jugador> <cantidad> [id-pago]` | Recarga de donación desde la consola o la web; el mismo id de pago nunca se entrega dos veces |
 
 `/ibeconomy` también se puede escribir `/ibe` o `/ibeco`. Cada acción de admin se guarda en `admin-actions.log`.
 
@@ -246,6 +284,14 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `ibeconomy.bounty.exempt` | nadie | No se le puede poner recompensa |
 | `ibeconomy.bypass.paylimit` | nadie | Sin límite diario de transferencias |
 | `ibeconomy.daily.vip` · `daily.premium` | nadie | Multiplicadores de la recompensa diaria (`daily.multipliers`, se puede añadir cualquier permiso) |
+| `ibeconomy.trade` | todos | `/trade` |
+| `ibeconomy.sign.use` | todos | Usar carteles de tienda |
+| `ibeconomy.sign.create.trade` | todos | Crear tu propio cartel `[Trade]` |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Crear carteles de servidor `[Buy]` y `[Sell]` |
+| `ibeconomy.sign.admin` | op | Abrir y romper cofres y carteles de tienda ajenos |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.update.notify` | op | Aviso al entrar de una nueva versión de IB Economy |
+| `ibeconomy.topup` | nadie | `ibtopup` desde un jugador (solo con `donations.console-only: false`); la consola nunca lo necesita |
 
 Todos los permisos de administración de 1.1 están incluidos en `ibeconomy.admin`. Ejemplos para LuckPerms: `/lp group default permission set ibeconomy.coinflip false` (desactivar un comando para jugadores), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -298,6 +344,8 @@ Una tienda de donaciones entrega la moneda con un comando de consola, por ejempl
 ## Panel web
 
 Pon `web-panel.enabled: true` y reinicia. El token se crea en `plugins/IBEconomy/web-token.txt`. Abre `http://<servidor>:8765/` e introduce el token. El panel solo muestra datos; no puede cambiar saldos. Para acceder desde internet, ponle HTTPS delante (nginx, Cloudflare Tunnel) o deja `bind: 127.0.0.1` y usa un túnel SSH.
+
+**Gráficos (1.1.2).** La página de estadísticas muestra gráficos de un día, una semana, un mes y medio año. La página pública del top para jugadores se describe en «Novedades de 1.1.2».
 
 ## Para desarrolladores
 

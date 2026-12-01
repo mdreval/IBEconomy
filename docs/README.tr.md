@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · **Türkçe** · [中文](README.zh.md)
 
+<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
+
 <p align="center">
   <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Her haritada bakiye" height="110"></a>
   <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="İşlem geçmişi" height="110"></a>
@@ -31,7 +33,7 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 - **Web paneli.** Tarayıcıda salt okunur görünüm: toplamlar, sıralama, bir oyuncunun bakiyeleri ve geçmişi. Token ile giriş.
 - **Discord.** Büyük transferler ve yönetici işlemleri webhook ile bir kanala.
 - **CMI, EssentialsX ve diğerleriyle birlikte çalışır.** Bkz. [Uyumluluk modu](#uyumluluk-modu).
-- EasyEco, EssentialsX, PlayerPoints ve herhangi bir Vault ekonomisinden **içe aktarma**.
+- CMI, XConomy, TheNewEconomy, EasyEco, EssentialsX, PlayerPoints ve herhangi bir Vault ekonomisinden **içe aktarma**.
 - **10 dil**: İngilizce, Rusça, Ukraynaca, Almanca, İspanyolca, Fransızca, Lehçe, Portekizce, Türkçe, Çince. Her oyuncu mesajları oyununun dilinde görebilir.
 - İlk günden **Folia** desteği.
 - **Sunucu ağları** (BungeeCord, Velocity, Waterfall): tek bir ayar tüm sunucularda ortak parayı açar. Varsayılan olarak kapalı — tek sunucu için MySQL gerekmez.
@@ -40,6 +42,9 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 - **Oyun mekanikleri (1.1).** Seçilen haritalarda ölünce para kaybı, kelle ödülleri, seri bonuslu günlük ödül, piyango, yazı tura.
 - **Ticaret (1.1).** Harita başına fiyat ve günlük sınırla `/sell` ve `/worth`, bağış para birimi mağazası, düzenli ödemeler (arsa kirası, VIP aidatı), kişiye özel çekler, dupe korumalı fiziksel madeni paralar.
 - **Entegrasyonlar (1.1).** Klan ve kasaba bankası (SimpleClans, Towny...), DiscordSRV ile Discord bot komutları, NPC ve hologramlar için `/ibe open`, dile göre harita adları, para gelince ActionBar ve ses, günlük transfer sınırı.
+- **Ticaret (1.1.2).** Eşya ve para için güvenli `/trade` penceresi, EssentialsX tarzı `[Buy]` `[Sell]` `[Trade]` mağaza tabelaları, oyuncu kafalı `/pay` menüsü, dalgalı `/sell` fiyatları.
+- **Bağışlar (1.1.2).** Siteden yükleme: mağazan yalnızca bağış para birimini satar ve bir konsol komutu çalıştırır; oyuncular bunu kullanamaz, aynı ödeme asla iki kez verilmez.
+- **Sıralamalar (1.1.2).** Yerleşik sıralama hologramları (genel, hafta, gün), kendi portunda herkese açık sıralama sayfası, web panelinde grafikler.
 
 ## Ekran görüntüleri
 
@@ -55,6 +60,9 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 <tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Geçmiş: geri almak için satıra tıkla"><br><sub>Geçmiş: geri almak için satıra tıkla</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="[Erken kapat] düğmeli vadeli mevduat"><br><sub>[Erken kapat] düğmeli vadeli mevduat</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Bağış mağazası"><br><sub>Bağış mağazası</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Kişiye özel çek"><br><sub>Kişiye özel çek</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Krediler"><br><sub>Krediler</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Piyango"><br><sub>Piyango</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Günlük ödül ve /sell"><br><sub>Günlük ödül ve /sell</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="Güvenli takas: pencerenin iki yarısı"><br><sub>Güvenli takas: pencerenin iki yarısı</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="Butonlu takas isteği"><br><sub>Butonlu takas isteği</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="Kendi miktarını yazma"><br><sub>Kendi miktarını yazma</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="Hologram: en zengin oyuncular"><br><sub>Hologram: en zengin oyuncular</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="Hologram: haftanın en çok kazananları"><br><sub>Hologram: haftanın en çok kazananları</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="Hologram: bugünün en çok kazananları"><br><sub>Hologram: bugünün en çok kazananları</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="[Buy] tabelası"><br><sub>[Buy] tabelası</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="Sandık üzerinde [Trade] tabelası"><br><sub>Sandık üzerinde [Trade] tabelası</sub></td></tr>
 </table>
 
 ## Gereksinimler
@@ -83,6 +91,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
    - `/ibe import essentials` — EssentialsX `userdata` klasöründen;
    - `/ibe import playerpoints rubies` — PlayerPoints'i rubies para birimine;
    - `/ibe import vault CMI` — Vault'a kayıtlı herhangi bir ekonomi eklentisinden.
+   - `/ibe import cmi`, `/ibe import xconomy`, `/ibe import tne` — doğrudan SQLite veritabanlarından (tablo kendiliğinden bulunur).
 3. Önizlemeyi kontrol et ve 30 saniye içinde `/ibe confirm` ile onayla.
 4. Eski eklentiyi kaldır (veya ekonomisini kapat) ve yeniden başlat.
 
@@ -119,6 +128,31 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis bağlantısı |
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
+
+## 1.1.2'deki yenilikler
+
+Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Güncellemeden sonra yeni bölümler **config.yml dosyanın sonuna otomatik eklenir**, yeni metinler `lang/*.yml` dosyalarına. Sunucuyu tamamen yeniden başlat (`/reload` değil).
+
+| Özellik | `config.yml` bölümü | Varsayılan | Komutlar |
+|---|---|---|---|
+| Güvenli takas: eşya ve para için ortak pencere, iki taraf onaylar, kapatınca veya çıkınca eşyalar geri döner | `trade` | açık | `/trade <oyuncu>` |
+| EssentialsX tarzı mağaza tabelaları: `[Buy]`, `[Sell]` (sunucu) ve `[Trade]` (sandık üzerinde oyuncu mağazası) | `signs` | açık | — |
+| `/pay` menüsü: oyuncu kafaları → miktar → onay | `pay-menu` | açık | `/pay` |
+| Dalgalı `/sell` fiyatları: bir eşya çok satılınca düşer, her saat toparlanır | `sell.floating` | kapalı | `/worth` |
+| Bağış para biriminin siteden yüklenmesi (yalnızca konsol) | `donations` | açık | `ibtopup` |
+| Sıralama hologramları: en zenginler, haftanın ve bugünün en çok kazananları | `holograms` | açık | `/ibholo` |
+| Oyuncular için herkese açık sıralama sayfası, kendi portu 8156 | `public-top` | açık | — |
+| Güncelleme kontrolü: yeni sürüm çıktığında konsola ve girişte yöneticilere indirme bağlantısıyla bildirilir | `update-check` | açık | — |
+| Web paneli grafikleri: gün, hafta, ay, yarım yıl | `stats` | açık | web paneli |
+| CMI, XConomy, TheNewEconomy'den içe aktarma | — | — | `/ibe import cmi\|xconomy\|tne` |
+
+**Mağaza tabelaları.** 1. satır — `[Buy]`, `[Sell]` veya `[Trade]`; 2. satır — miktar; 3. satır — eşya kimliği (`diamond`) veya `hand` (elindeki eşya, büyüleri ve adıyla); 4. satır — fiyat, `[Trade]` için `B 100 : S 60` (alış ve satış fiyatı). Fiyattan sonra para birimi yazılabilir: `100 rubies`. `[Trade]` bir sandık veya fıçıya konur: sağ tık ondan satın alır, sol tık ona satar, parayı sahibi alır. Başkalarının mağaza sandığı açılamaz, kırılamaz, patlatılamaz ve huniyle boşaltılamaz.
+
+**Siteden yükleme.** Mağazanda (Tebex, EasyDonate, kendi siten) konsol komutu olarak `ibtopup {player} {amount} {payment_id}` ayarla. Mağaza yalnızca para birimini satar; rütbe ve kitler oyunda `/donateshop` içinde alınır. Komutu yalnızca konsol veya RCON çalıştırabilir (`donations.console-only: true`); `ibeconomy.topup` kimsede yoktur, OP'lerde bile. İsteğe bağlı miktara göre bonus (`donations.bonus`) ve sohbet duyurusu.
+
+**Hologramlar.** İstediğin yere geç ve `/ibholo create <ad> top`, `week` veya `day` yaz; istersen para birimi ve haritayla: `/ibholo create spawn top dollars survival`. Ayrıca `move`, `delete`, `list`, `refresh`. Hologram eklentisi gerekmez (TextDisplay); `holograms.yml` içinde saklanır, her dakika yenilenir. Hafta pazartesiden, gün gece yarısından sayılır; hangi işlemlerin kazanç sayılacağı `holograms.earn-types` içinde ayarlanır. Harita, üzerinde durduğun harita olmak zorunda değil: hubda Anarchy sıralamasını gösteren bir hologram koy — `/ibholo create anarchy_top top anarchy` — ya da var olanın haritasını `/ibholo set <ad> map <harita>` ile değiştir (`here` — bulunduğu harita). Para birimi ve harita herhangi bir sırayla yazılabilir.
+
+**Herkese açık sıralama sayfası.** Kendi başına, yönetim paneli olmadan çalışır: `http://<sunucu-ip>:8156/` — genel, haftalık ve günlük sıralama, para birimi ve harita sekmeleri, oyuncu kafaları. Bağlantıyı paylaşmak için hostingde portu aç; `public-top.enabled: false` kapatır.
 
 ## 1.1'deki yenilikler
 
@@ -181,6 +215,8 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/subscriptions` | `subs` | Kendi düzenli ödemelerin | `ibeconomy.subscriptions` |
 | `/coins withdraw <miktar>` · `deposit [hand\|all]` | `coin` | Fiziksel madeni paralar | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <miktar>]` | `cbank` | Klan bankası (çekme: yalnızca lider) | `ibeconomy.clanbank` |
+| `/pay` |  | Argümansız: çevrimiçi oyuncuların kafalarıyla menü → miktar → onay | `ibeconomy.pay` |
+| `/trade <oyuncu>` · `accept` · `deny` | `ibtrade` | Eşya ve parayla güvenli takas | `ibeconomy.trade` |
 
 ### Yöneticiler
 
@@ -194,7 +230,7 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/ibeconomy info` · `currencies` · `groups` | Durum, para birimi listesi, harita listesi |
 | `/ibeconomy reset <para birimi> <harita\|all> <miktar> [--force]` | Bir haritada para birimini wipe et. Korumalı para birimleri `--force` ister |
 | `/ibeconomy startbalance <para birimi> <harita> <miktar\|default>` | Bir haritadaki yeni oyuncuların başlangıç bakiyesi |
-| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | Bakiyeleri içe aktar |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Bakiyeleri içe aktar (CMI, XConomy ve TNE SQLite veritabanlarından) |
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
 | `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al |
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
@@ -206,6 +242,8 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
 | `/ibeconomy open <oyuncu> <top\|history\|bank\|shop\|komut...>` | Bir oyuncuya menü aç (NPC, hologram, düğme) |
+| `/ibholo create <ad> top\|week\|day [para birimi] [harita]` · `move` · `delete` · `list` · `refresh` | Herhangi bir haritanın sıralama hologramları (ayrıca `/ibe holo`); `/ibholo set <ad> map\|currency\|type\|size <değer>` var olanı değiştirir |
+| `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
 
 `/ibeconomy` yerine `/ibe` veya `/ibeco` da yazılabilir. Her yönetici işlemi `admin-actions.log` dosyasına yazılır.
 
@@ -246,6 +284,14 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `ibeconomy.bounty.exempt` | kimse | Başına ödül konulamaz |
 | `ibeconomy.bypass.paylimit` | kimse | Günlük transfer sınırı yok |
 | `ibeconomy.daily.vip` · `daily.premium` | kimse | Günlük ödül çarpanları (`daily.multipliers`, istenen yetki eklenebilir) |
+| `ibeconomy.trade` | herkes | `/trade` |
+| `ibeconomy.sign.use` | herkes | Mağaza tabelalarını kullanma |
+| `ibeconomy.sign.create.trade` | herkes | Kendi `[Trade]` tabelasını oluşturma |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Sunucu `[Buy]` ve `[Sell]` tabelaları oluşturma |
+| `ibeconomy.sign.admin` | op | Başkalarının mağaza sandıklarını ve tabelalarını açma ve kırma |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.update.notify` | op | Girişte yeni IB Economy sürümü bildirimi |
+| `ibeconomy.topup` | kimse | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
 
 1.1'in tüm admin yetkileri `ibeconomy.admin` içindedir. LuckPerms örnekleri: `/lp group default permission set ibeconomy.coinflip false` (bir komutu oyunculara kapat), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -298,6 +344,8 @@ Bağış mağazası parayı bir konsol komutuyla verir, örneğin `rubies give {
 ## Web paneli
 
 `web-panel.enabled: true` yap ve yeniden başlat. Token `plugins/IBEconomy/web-token.txt` dosyasında oluşturulur. `http://<sunucu>:8765/` adresini aç ve token'ı gir. Panel yalnızca veri gösterir, bakiyeleri değiştiremez. İnternetten erişim için önüne HTTPS koy (nginx, Cloudflare Tunnel) ya da `bind: 127.0.0.1` bırakıp SSH tüneli kullan.
+
+**Grafikler (1.1.2).** İstatistik sayfası bir gün, bir hafta, bir ay ve yarım yıl için grafikler gösterir. Oyuncular için ayrı herkese açık sıralama sayfası «1.1.2'deki yenilikler» bölümünde anlatılır.
 
 ## Geliştiriciler için
 

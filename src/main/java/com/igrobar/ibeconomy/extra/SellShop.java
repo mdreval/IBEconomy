@@ -32,6 +32,10 @@ public final class SellShop extends Feature {
     private final Map<String, Map<Material, BigDecimal>> prices = new HashMap<>();
     /** Продано за сегодня: uuid → [день, сумма]. / Sold today. */
     private final Map<UUID, Object[]> sold = new ConcurrentHashMap<>();
+    /** Плавающие цены: сколько продано (затухает со временем). / Floating prices: how much was sold (decays over time). */
+    private final Map<Material, Double> volume = new ConcurrentHashMap<>();
+    private volatile boolean volumeLoaded;
+    private volatile boolean volumeChanged;
 
     public SellShop(IBEconomy plugin) {
         super(plugin);
@@ -87,6 +91,100 @@ public final class SellShop extends Feature {
         }
         BigDecimal price = this.prices.getOrDefault("", Map.of()).get(material);
         return price == null || price.signum() <= 0 ? null : price;
+    }
+
+    boolean floating() {
+        return this.config.getBoolean("floating.enabled", false);
+    }
+
+    /**
+     * Множитель цены при плавающих ценах: каждые step проданных предметов цена падает на drop-percent, но не ниже min-percent.
+     * Price multiplier for floating prices: every step items sold lower the price by drop-percent, never below min-percent.
+     */
+    double multiplier(Material material, double extra) {
+        if (!this.floating()) {
+            return 1.0;
+        }
+        double step = Math.max(1, this.config.getDouble("floating.step", 640));
+        double drop = Math.max(0, this.config.getDouble("floating.drop-percent", 5)) / 100.0;
+        double min = Math.max(0, Math.min(100, this.config.getDouble("floating.min-percent", 30))) / 100.0;
+        double sold = this.volume.getOrDefault(material, 0.0) + extra;
+        return Math.max(min, 1.0 - sold / step * drop);
+    }
+
+    /** Текущая цена с учётом плавающей цены. / Current price including the floating price. */
+    BigDecimal current(Material material, String group) {
+        BigDecimal base = this.price(material, group);
+        return base == null ? null : base.multiply(BigDecimal.valueOf(this.multiplier(material, 0)));
+    }
+
+    private void loadVolume() {
+        if (this.volumeLoaded) {
+            return;
+        }
+        this.volumeLoaded = true;
+        try {
+            String saved = this.storage().getMeta("sell.volume");
+            if ("@file".equals(saved)) {
+                File file = new File(this.plugin.getDataFolder(), "sell-volume.txt");
+                saved = file.isFile() ? java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8) : null;
+            }
+            if (saved != null) {
+                for (String part : saved.split(";")) {
+                    int eq = part.indexOf('=');
+                    Material material = eq > 0 ? Material.matchMaterial(part.substring(0, eq)) : null;
+                    if (material != null) {
+                        try {
+                            this.volume.merge(material, Double.parseDouble(part.substring(eq + 1)), Double::sum);
+                        } catch (NumberFormatException ignored) {
+                            // пропустить / skip
+                        }
+                    }
+                }
+            }
+        } catch (java.sql.SQLException | java.io.IOException exception) {
+            this.plugin.getLogger().warning("sell: " + exception.getMessage());
+        }
+    }
+
+    @Override
+    public void minute() {
+        if (!this.floating()) {
+            return;
+        }
+        this.loadVolume();
+        double recover = Math.max(0, Math.min(100, this.config.getDouble("floating.recover-percent-per-hour", 10))) / 100.0;
+        double factor = Math.pow(1.0 - recover, 1.0 / 60.0);
+        this.volume.replaceAll((material, sold) -> sold * factor);
+        this.volume.values().removeIf(sold -> sold < 0.5);
+        if (this.volumeChanged || recover > 0) {
+            this.volumeChanged = false;
+            StringBuilder value = new StringBuilder();
+            for (Map.Entry<Material, Double> entry : this.volume.entrySet()) {
+                if (value.length() > 0) {
+                    value.append(';');
+                }
+                value.append(entry.getKey().name()).append('=').append(String.format(Locale.ROOT, "%.1f", entry.getValue()));
+            }
+            try {
+                this.storage().setMeta("sell.volume", value.length() == 0 ? null : value.length() > 250 ? null : value.toString());
+                if (value.length() > 250) {
+                    this.saveLongVolume(value.toString());
+                }
+            } catch (java.sql.SQLException exception) {
+                this.plugin.getLogger().warning("sell: " + exception.getMessage());
+            }
+        }
+    }
+
+    /** meta хранит до 255 символов — длинный список пишем в файл. / meta keeps up to 255 chars — a long list goes to a file. */
+    private void saveLongVolume(String value) {
+        try {
+            java.nio.file.Files.writeString(new File(this.plugin.getDataFolder(), "sell-volume.txt").toPath(), value, java.nio.charset.StandardCharsets.UTF_8);
+            this.storage().setMeta("sell.volume", "@file");
+        } catch (Exception exception) {
+            this.plugin.getLogger().warning("sell: " + exception.getMessage());
+        }
     }
 
     private boolean sellable(ItemStack item, String group) {
@@ -163,8 +261,13 @@ public final class SellShop extends Feature {
                         this.send(sender, "sell-not-bought", "%item%", material.name().toLowerCase(Locale.ROOT));
                         return;
                     }
+                    double multiplier = shop.multiplier(material, 0);
+                    price = currency.scale(price.multiply(BigDecimal.valueOf(multiplier)));
                     this.send(sender, "sell-worth", "%item%", material.name().toLowerCase(Locale.ROOT), "%price%", currency.format(price),
                             "%stack%", currency.format(price.multiply(BigDecimal.valueOf(material.getMaxStackSize()))));
+                    if (multiplier < 0.999) {
+                        this.send(sender, "sell-worth-floating", "%percent%", String.valueOf(Math.round((1 - multiplier) * 100)));
+                    }
                 }
 
                 @Override
@@ -221,8 +324,11 @@ public final class SellShop extends Feature {
             if (!this.sellable(item, group) || only != null && item.getType() != only) {
                 continue;
             }
-            BigDecimal price = this.price(item.getType(), group);
             int amount = item.getAmount();
+            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), amount / 2.0)));
+            if (price.signum() <= 0) {
+                continue;
+            }
             if (limit.signum() > 0) {
                 BigDecimal room = limit.subtract(already).subtract(total);
                 if (room.signum() <= 0) {
@@ -236,6 +342,10 @@ public final class SellShop extends Feature {
             }
             total = total.add(price.multiply(BigDecimal.valueOf(amount)));
             count += amount;
+            if (this.floating()) {
+                this.volume.merge(item.getType(), (double) amount, Double::sum);
+                this.volumeChanged = true;
+            }
             if (amount >= item.getAmount()) {
                 inventory.setItem(slot, null);
             } else {

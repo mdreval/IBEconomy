@@ -38,6 +38,14 @@ public final class Extras {
     private final DiscordBridge discordBot;
     private final Notifications notifications;
     private final PayLimit payLimit;
+    private final Donations donations;
+    private final PayMenu payMenu;
+    private final Trade trade;
+    private final Signs signs;
+    private final Holograms holograms;
+    private final PublicTop publicTop;
+    private final UpdateChecker updateChecker;
+    private final ChatInput chatInput;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -64,9 +72,17 @@ public final class Extras {
         this.discordBot = new DiscordBridge(plugin);
         this.notifications = new Notifications(plugin);
         this.payLimit = new PayLimit(plugin);
+        this.donations = new Donations(plugin);
+        this.payMenu = new PayMenu(plugin);
+        this.trade = new Trade(plugin);
+        this.signs = new Signs(plugin);
+        this.holograms = new Holograms(plugin);
+        this.publicTop = new PublicTop(plugin);
+        this.updateChecker = new UpdateChecker(plugin);
+        this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
-                this.discordBot, this.notifications, this.payLimit);
+                this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -88,6 +104,7 @@ public final class Extras {
 
     /** Слушатели регистрируются один раз; выключенная функция сама ничего не делает. / Listeners are registered once. */
     public void registerListeners() {
+        this.plugin.getServer().getPluginManager().registerEvents(this.chatInput, this.plugin);
         for (Feature feature : this.all) {
             if (feature instanceof Listener listener) {
                 this.plugin.getServer().getPluginManager().registerEvents(listener, this.plugin);
@@ -166,6 +183,9 @@ public final class Extras {
     public void shutdown() {
         this.discordBot.stop();
         this.coinflip.refundAll();
+        this.trade.shutdown();
+        this.holograms.shutdown();
+        this.publicTop.stop();
     }
 
     public Treasury treasury() { return this.treasury; }
@@ -183,4 +203,20 @@ public final class Extras {
     public Notifications notifications() { return this.notifications; }
     public PayLimit payLimit() { return this.payLimit; }
     public List<Feature> all() { return this.all; }
+
+    public PayMenu payMenu() {
+        return this.payMenu;
+    }
+
+    public ChatInput chatInput() {
+        return this.chatInput;
+    }
+
+    public Donations donations() {
+        return this.donations;
+    }
+
+    public Holograms holograms() {
+        return this.holograms;
+    }
 }

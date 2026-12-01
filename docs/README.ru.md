@@ -2,6 +2,8 @@
 
 [English](../README.md) · **Русский** · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
+
 <p align="center">
   <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Баланс на каждой карте" height="110"></a>
   <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="История операций" height="110"></a>
@@ -31,7 +33,7 @@
 - **Веб-панель.** Просмотр в браузере: итоги, топ, балансы и история игрока. Вход по токену.
 - **Discord.** Крупные переводы и действия админов в канал через webhook.
 - **Работает рядом с CMI, EssentialsX и другими.** См. [Режим совместимости](#режим-совместимости).
-- **Импорт** из EasyEco, EssentialsX, PlayerPoints и любой экономики Vault.
+- **Импорт** из CMI, XConomy, TheNewEconomy, EasyEco, EssentialsX, PlayerPoints и любой экономики Vault.
 - **10 языков**: английский, русский, украинский, немецкий, испанский, французский, польский, португальский, турецкий, китайский. Каждый игрок может видеть сообщения на языке своей игры.
 - **Folia** с первого дня.
 - **Сети серверов** (BungeeCord, Velocity, Waterfall): одна настройка включает общие деньги на всех серверах. По умолчанию выключено — одиночному серверу MySQL не нужен.
@@ -40,6 +42,9 @@
 - **Игровые механики (1.1).** Потеря денег при смерти на выбранных картах, награды за голову, ежедневная награда с серией, лотерея, монетка.
 - **Торговля (1.1).** `/sell` и `/worth` с ценами по картам и лимитом в сутки, магазин за донат-валюту, регулярные платежи (аренда привата, взнос VIP), именные чеки, физические монеты с защитой от дюпа.
 - **Интеграции (1.1).** Казна клана и города (SimpleClans, Towny...), команды бота Discord через DiscordSRV, `/ibe open` для NPC и голограмм, названия карт на разных языках, ActionBar и звук при поступлении денег, лимит переводов в сутки.
+- **Торговля (1.1.2).** Безопасное окно `/trade` для вещей и денег, таблички магазина `[Buy]` `[Sell]` `[Trade]` как в EssentialsX, меню `/pay` с головами игроков, плавающие цены `/sell`.
+- **Донат (1.1.2).** Пополнение с сайта: магазин продаёт только донат-валюту и выполняет консольную команду; игроки её вызвать не могут, один платёж не выдаётся дважды.
+- **Топы (1.1.2).** Встроенные голограммы топа (за всё время, неделю, день), публичная страница топа на своём порту, графики в веб-панели.
 
 ## Скриншоты
 
@@ -55,6 +60,9 @@
 <tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="История: нажмите на строку, чтобы отменить"><br><sub>История: нажмите на строку, чтобы отменить</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Срочные вклады с кнопкой [Закрыть досрочно]"><br><sub>Срочные вклады с кнопкой [Закрыть досрочно]</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Донат-магазин"><br><sub>Донат-магазин</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Именной чек"><br><sub>Именной чек</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Кредиты"><br><sub>Кредиты</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Лотерея"><br><sub>Лотерея</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Ежедневная награда и /sell"><br><sub>Ежедневная награда и /sell</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="Безопасный обмен: обе половины окна"><br><sub>Безопасный обмен: обе половины окна</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="Запрос на обмен с кнопками"><br><sub>Запрос на обмен с кнопками</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="Ввод своей суммы"><br><sub>Ввод своей суммы</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="Голограмма: самые богатые"><br><sub>Голограмма: самые богатые</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="Голограмма: заработали больше всех за неделю"><br><sub>Голограмма: заработали больше всех за неделю</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="Голограмма: заработали больше всех сегодня"><br><sub>Голограмма: заработали больше всех сегодня</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="Табличка [Buy]"><br><sub>Табличка [Buy]</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="Табличка [Trade] на сундуке"><br><sub>Табличка [Trade] на сундуке</sub></td></tr>
 </table>
 
 ## Требования
@@ -83,6 +91,7 @@
    - `/ibe import essentials` — из `userdata` EssentialsX;
    - `/ibe import playerpoints rubies` — PlayerPoints в валюту rubies;
    - `/ibe import vault CMI` — из любого плагина экономики, зарегистрированного в Vault.
+   - `/ibe import cmi`, `/ibe import xconomy`, `/ibe import tne` — прямо из их базы SQLite (таблица находится сама).
 3. Проверьте предпросмотр и подтвердите `/ibe confirm` в течение 30 секунд.
 4. Удалите старый плагин (или выключите в нём экономику) и перезапустите сервер.
 
@@ -119,6 +128,31 @@
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Подключение к Redis |
 
 Как это работает: каждое изменение баланса сразу пишется в базу одной атомарной командой, поэтому деньги не теряются и не тратятся дважды, даже если игрок пользуется двумя серверами одновременно. Остальные серверы получают короткое сообщение «баланс изменился» и перечитывают этот баланс. Перевод игроку на другом сервере работает, и сообщение «вам пришли деньги» дойдёт туда, где он сейчас. Топ, история, чеки, общие счета и заморозки защиты тоже общие. На сам прокси ничего ставить не нужно.
+
+## Что нового в 1.1.2
+
+У каждой функции свой раздел в `config.yml` со строкой `enabled: true/false`. После обновления новые разделы **дописываются в конец вашего config.yml автоматически**, новые тексты — в `lang/*.yml`. Перезапустите сервер полностью (не `/reload`).
+
+| Функция | Раздел `config.yml` | По умолчанию | Команды |
+|---|---|---|---|
+| Безопасный обмен: общее окно для вещей и денег, подтверждают оба, вещи возвращаются при закрытии или выходе | `trade` | вкл | `/trade <игрок>` |
+| Таблички магазина как в EssentialsX: `[Buy]`, `[Sell]` (сервер) и `[Trade]` (магазин игрока на сундуке) | `signs` | вкл | — |
+| Меню `/pay`: головы игроков → сумма → подтверждение | `pay-menu` | вкл | `/pay` |
+| Плавающие цены `/sell`: падают, когда предмет много продают, и восстанавливаются каждый час | `sell.floating` | выкл | `/worth` |
+| Пополнение донат-валюты с сайта (только консоль) | `donations` | вкл | `ibtopup` |
+| Голограммы топа: самые богатые, заработали больше всех за неделю, за день | `holograms` | вкл | `/ibholo` |
+| Публичная страница топа для игроков, свой порт 8156 | `public-top` | вкл | — |
+| Проверка обновлений: в консоль и админам при входе приходит сообщение о новой версии со ссылкой на загрузку | `update-check` | вкл | — |
+| Графики в веб-панели: день, неделя, месяц, полгода | `stats` | вкл | веб-панель |
+| Импорт из CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
+
+**Таблички магазина.** 1-я строка — `[Buy]`, `[Sell]` или `[Trade]`; 2-я — количество; 3-я — id предмета (`diamond`) или `hand` (предмет из руки, с чарами и названием); 4-я — цена, для `[Trade]` `B 100 : S 60` (цена покупки и продажи). После цены можно указать валюту: `100 rubies`. `[Trade]` ставится на сундук или бочку: ПКМ — купить из него, ЛКМ — продать в него, деньги получает владелец. Чужой сундук магазина нельзя открыть, сломать, взорвать или опустошить воронкой.
+
+**Пополнение с сайта.** В магазине (Tebex, EasyDonate, свой сайт) укажите консольную команду `ibtopup {player} {amount} {payment_id}`. Сайт продаёт только валюту; ранги и наборы игрок покупает в игре в `/donateshop`. Выполнить команду может только консоль или RCON (`donations.console-only: true`); право `ibeconomy.topup` не выдано никому, даже OP. Можно включить бонус от суммы (`donations.bonus`) и объявление в чат.
+
+**Голограммы.** Встаньте в нужное место и выполните `/ibholo create <имя> top`, `week` или `day`, можно с валютой и картой: `/ibholo create spawn top dollars survival`. Есть `move`, `delete`, `list`, `refresh`. Плагин голограмм не нужен (TextDisplay); голограммы сохраняются в `holograms.yml` и обновляются раз в минуту. Неделя считается с понедельника, день — с полуночи; какие операции считаются заработком — в `holograms.earn-types`. Карта может быть любой, не только та, где вы стоите: поставьте в хабе голограмму с топом анархии — `/ibholo create anarchy_top top anarchy`, или смените карту у готовой — `/ibholo set <имя> map <карта>` (`here` — карта, где голограмма стоит). Валюту и карту можно писать в любом порядке.
+
+**Публичная страница топа.** Работает сама по себе, без админ-панели: `http://<ip-сервера>:8156/` — топ за всё время, неделю и день, вкладки валют и карт, головы игроков. Чтобы дать ссылку игрокам, откройте порт у хостинга; `public-top.enabled: false` — выключить.
 
 ## Что нового в 1.1
 
@@ -181,6 +215,8 @@
 | `/subscriptions` | `subs` | Свои регулярные платежи | `ibeconomy.subscriptions` |
 | `/coins withdraw <сумма>` · `deposit [hand\|all]` | `coin` | Физические монеты | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <сумма>]` | `cbank` | Казна клана (снимать — только лидер) | `ibeconomy.clanbank` |
+| `/pay` |  | Без аргументов: меню с головами игроков онлайн → сумма → подтверждение | `ibeconomy.pay` |
+| `/trade <игрок>` · `accept` · `deny` | `ibtrade` | Безопасный обмен вещами и деньгами | `ibeconomy.trade` |
 
 ### Админы
 
@@ -194,7 +230,7 @@
 | `/ibeconomy info` · `currencies` · `groups` | Состояние, список валют, список карт |
 | `/ibeconomy reset <валюта> <карта\|all> <сумма> [--force]` | Вайп валюты на карте. Защищённым валютам нужен `--force` |
 | `/ibeconomy startbalance <валюта> <карта> <сумма\|default>` | Стартовый баланс новых игроков на карте |
-| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | Импорт балансов |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Импорт балансов (CMI, XConomy и TNE — из их базы SQLite) |
 | `/ibeconomy hide\|unhide <игрок>` | Скрыть игрока из топа |
 | `/ibeconomy menu` | Меню админа: игроки → балансы, клик — выдать или забрать |
 | `/ibeconomy backup` · `backups` · `restore <файл>` | Резервные копии |
@@ -206,6 +242,8 @@
 | `/lottery draw` | Разыграть лотерею сейчас |
 | `/loan info <игрок>` · `forgive <игрок>` | Посмотреть или списать кредит игрока |
 | `/ibeconomy open <игрок> <top\|history\|bank\|shop\|команда...>` | Открыть меню игроку (NPC, голограмма, кнопка) |
+| `/ibholo create <имя> top\|week\|day [валюта] [карта]` · `move` · `delete` · `list` · `refresh` | Голограммы топа любой карты (также `/ibe holo`); `/ibholo set <имя> map\|currency\|type\|size <значение>` меняет готовую |
+| `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
 
 Вместо `/ibeconomy` можно писать `/ibe` или `/ibeco`. Каждое действие админа записывается в `admin-actions.log`.
 
@@ -246,6 +284,14 @@
 | `ibeconomy.bounty.exempt` | никто | За голову нельзя назначить награду |
 | `ibeconomy.bypass.paylimit` | никто | Без лимита переводов в сутки |
 | `ibeconomy.daily.vip` · `daily.premium` | никто | Множители ежедневной награды (`daily.multipliers`, можно добавить любое право) |
+| `ibeconomy.trade` | всем | `/trade` |
+| `ibeconomy.sign.use` | всем | Пользоваться табличками магазина |
+| `ibeconomy.sign.create.trade` | всем | Создать свою табличку `[Trade]` |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Создавать серверные таблички `[Buy]` и `[Sell]` |
+| `ibeconomy.sign.admin` | op | Открывать и ломать чужие сундуки и таблички магазинов |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.update.notify` | op | Сообщение о новой версии IB Economy при входе |
+| `ibeconomy.topup` | никому | `ibtopup` от игрока (только при `donations.console-only: false`); консоли право не нужно |
 
 Все админские права 1.1 входят в `ibeconomy.admin`. Примеры для LuckPerms: `/lp group default permission set ibeconomy.coinflip false` (выключить команду игрокам), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -298,6 +344,8 @@
 ## Веб-панель
 
 Поставьте `web-panel.enabled: true` и перезапустите сервер. Токен создаётся в `plugins/IBEconomy/web-token.txt`. Откройте `http://<сервер>:8765/` и введите токен. Панель только показывает данные и не может менять балансы. Для доступа из интернета поставьте перед ней HTTPS (nginx, Cloudflare Tunnel) или оставьте `bind: 127.0.0.1` и заходите через SSH-туннель.
+
+**Графики (1.1.2).** На странице статистики — графики за день, неделю, месяц и полгода. Отдельная публичная страница топа для игроков описана в разделе «Что нового в 1.1.2».
 
 ## Для разработчиков
 

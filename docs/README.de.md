@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
+
 <p align="center">
   <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Kontostand auf jeder Map" height="110"></a>
   <a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" alt="Transaktionsverlauf" height="110"></a>
@@ -31,7 +33,7 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 - **Web-Panel.** Nur-Lese-Ansicht im Browser: Summen, Bestenliste, Kontostände und Verlauf eines Spielers. Anmeldung per Token.
 - **Discord.** Große Überweisungen und Admin-Aktionen per Webhook in einen Kanal.
 - **Funktioniert neben CMI, EssentialsX und anderen.** Siehe [Kompatibilitätsmodus](#kompatibilitätsmodus).
-- **Import** aus EasyEco, EssentialsX, PlayerPoints und jeder Vault-Economy.
+- **Import** aus CMI, XConomy, TheNewEconomy, EasyEco, EssentialsX, PlayerPoints und jeder Vault-Economy.
 - **10 Sprachen**: Englisch, Russisch, Ukrainisch, Deutsch, Spanisch, Französisch, Polnisch, Portugiesisch, Türkisch, Chinesisch. Jeder Spieler kann Nachrichten in der Sprache seines Spiels sehen.
 - **Folia** vom ersten Tag an.
 - **Servernetzwerke** (BungeeCord, Velocity, Waterfall): eine Einstellung schaltet gemeinsames Geld auf allen Servern ein. Standardmäßig aus — ein einzelner Server braucht kein MySQL.
@@ -40,6 +42,9 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 - **Spielmechaniken (1.1).** Geldverlust beim Tod auf gewählten Karten, Kopfgelder, tägliche Belohnung mit Serie, Lotterie, Münzwurf.
 - **Handel (1.1).** `/sell` und `/worth` mit Preisen pro Karte und Tageslimit, Shop für die Spendenwährung, wiederkehrende Zahlungen (Grundstücksmiete, VIP-Beitrag), persönliche Schecks, physische Münzen mit Dupe-Schutz.
 - **Integrationen (1.1).** Clan- und Stadtkasse (SimpleClans, Towny...), Discord-Bot-Befehle über DiscordSRV, `/ibe open` für NPCs und Hologramme, Kartennamen pro Sprache, ActionBar und Ton bei Einnahmen, tägliches Überweisungslimit.
+- **Handel (1.1.2).** Sicheres `/trade`-Fenster für Items und Geld, Shop-Schilder `[Buy]` `[Sell]` `[Trade]` wie in EssentialsX, `/pay`-Menü mit Spielerköpfen, schwankende `/sell`-Preise.
+- **Spenden (1.1.2).** Aufladung über die Website: der Shop verkauft nur die Spendenwährung und führt einen Konsolenbefehl aus; Spieler können ihn nicht nutzen, dieselbe Zahlung wird nie doppelt gutgeschrieben.
+- **Bestenlisten (1.1.2).** Eingebaute Top-Hologramme (gesamt, Woche, Tag), eine öffentliche Top-Seite auf eigenem Port, Diagramme im Web-Panel.
 
 ## Screenshots
 
@@ -55,6 +60,9 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 <tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Verlauf: Zeile anklicken zum Rückgängigmachen"><br><sub>Verlauf: Zeile anklicken zum Rückgängigmachen</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Festgeld mit Knopf [Vorzeitig schließen]"><br><sub>Festgeld mit Knopf [Vorzeitig schließen]</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Spenden-Shop"><br><sub>Spenden-Shop</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Persönlicher Scheck"><br><sub>Persönlicher Scheck</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Kredite"><br><sub>Kredite</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Lotterie"><br><sub>Lotterie</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Tägliche Belohnung und /sell"><br><sub>Tägliche Belohnung und /sell</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="Sicherer Handel: beide Hälften des Fensters"><br><sub>Sicherer Handel: beide Hälften des Fensters</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="Handelsanfrage mit Buttons"><br><sub>Handelsanfrage mit Buttons</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="Eigenen Betrag eingeben"><br><sub>Eigenen Betrag eingeben</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="Hologramm: reichste Spieler"><br><sub>Hologramm: reichste Spieler</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="Hologramm: Top-Verdiener der Woche"><br><sub>Hologramm: Top-Verdiener der Woche</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="Hologramm: Top-Verdiener heute"><br><sub>Hologramm: Top-Verdiener heute</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="[Buy]-Schild"><br><sub>[Buy]-Schild</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="[Trade]-Schild an einer Kiste"><br><sub>[Trade]-Schild an einer Kiste</sub></td></tr>
 </table>
 
 ## Voraussetzungen
@@ -83,6 +91,7 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
    - `/ibe import essentials` — aus EssentialsX `userdata`;
    - `/ibe import playerpoints rubies` — PlayerPoints in die Währung rubies;
    - `/ibe import vault CMI` — aus jedem in Vault registrierten Economy-Plugin.
+   - `/ibe import cmi`, `/ibe import xconomy`, `/ibe import tne` — direkt aus ihrer SQLite-Datenbank (die Tabelle wird automatisch gefunden).
 3. Prüfe die Vorschau und bestätige innerhalb von 30 Sekunden mit `/ibe confirm`.
 4. Entferne das alte Plugin (oder schalte seine Economy ab) und starte neu.
 
@@ -119,6 +128,31 @@ Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem G
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis-Verbindung |
 
 So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
+
+## Neu in 1.1.2
+
+Jede Funktion hat einen eigenen Abschnitt in `config.yml` mit `enabled: true/false`. Nach dem Update werden die neuen Abschnitte **automatisch ans Ende deiner config.yml angehängt**, neue Texte in `lang/*.yml`. Starte den Server vollständig neu (nicht `/reload`).
+
+| Funktion | Abschnitt in `config.yml` | Standard | Befehle |
+|---|---|---|---|
+| Sicherer Handel: gemeinsames Fenster für Items und Geld, beide bestätigen, Items kommen beim Schließen oder Verlassen zurück | `trade` | an | `/trade <Spieler>` |
+| Shop-Schilder wie in EssentialsX: `[Buy]`, `[Sell]` (Server) und `[Trade]` (Spieler-Shop an einer Kiste) | `signs` | an | — |
+| `/pay`-Menü: Spielerköpfe → Betrag → Bestätigung | `pay-menu` | an | `/pay` |
+| Schwankende `/sell`-Preise: sinken bei vielen Verkäufen, erholen sich stündlich | `sell.floating` | aus | `/worth` |
+| Aufladung der Spendenwährung über die Website (nur Konsole) | `donations` | an | `ibtopup` |
+| Top-Hologramme: reichste Spieler, Top-Verdiener der Woche, heute | `holograms` | an | `/ibholo` |
+| Öffentliche Top-Seite für Spieler, eigener Port 8156 | `public-top` | an | — |
+| Update-Prüfung: Konsole und Admins beim Betreten erfahren von einer neuen Version, mit Download-Link | `update-check` | an | — |
+| Diagramme im Web-Panel: Tag, Woche, Monat, halbes Jahr | `stats` | an | Web-Panel |
+| Import aus CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
+
+**Shop-Schilder.** Zeile 1 — `[Buy]`, `[Sell]` oder `[Trade]`; Zeile 2 — Anzahl; Zeile 3 — Item-ID (`diamond`) oder `hand` (das Item in der Hand, mit Verzauberungen und Namen); Zeile 4 — Preis, für `[Trade]` `B 100 : S 60` (Kauf- und Verkaufspreis). Nach dem Preis kann eine Währung stehen: `100 rubies`. `[Trade]` gehört an eine Kiste oder ein Fass: Rechtsklick kauft daraus, Linksklick verkauft hinein, der Besitzer bekommt das Geld. Fremde Shop-Kisten können nicht geöffnet, abgebaut, gesprengt oder per Trichter geleert werden.
+
+**Aufladung über die Website.** Trage in deinem Shop (Tebex, EasyDonate, eigene Seite) den Konsolenbefehl `ibtopup {player} {amount} {payment_id}` ein. Der Shop verkauft nur die Währung; Ränge und Kits kaufen Spieler im Spiel in `/donateshop`. Nur Konsole oder RCON dürfen ihn ausführen (`donations.console-only: true`); `ibeconomy.topup` hat niemand, auch keine OPs. Optional Bonus nach Betrag (`donations.bonus`) und Chat-Ankündigung.
+
+**Hologramme.** Stell dich an die gewünschte Stelle und führe `/ibholo create <Name> top`, `week` oder `day` aus, optional mit Währung und Karte: `/ibholo create spawn top dollars survival`. Dazu `move`, `delete`, `list`, `refresh`. Kein Hologramm-Plugin nötig (TextDisplay); gespeichert in `holograms.yml`, jede Minute aktualisiert. Die Woche zählt ab Montag, der Tag ab Mitternacht; welche Vorgänge als Verdienst zählen, steht in `holograms.earn-types`. Die Karte kann jede sein, nicht nur die, auf der du stehst: stell im Hub ein Hologramm mit der Anarchy-Bestenliste auf — `/ibholo create anarchy_top top anarchy` — oder ändere die Karte eines vorhandenen mit `/ibholo set <Name> map <Karte>` (`here` — die Karte, auf der es steht). Währung und Karte in beliebiger Reihenfolge.
+
+**Öffentliche Top-Seite.** Läuft eigenständig, ohne Admin-Panel: `http://<Server-IP>:8156/` — Bestenliste gesamt, Woche und Tag, Tabs für Währungen und Karten, Spielerköpfe. Öffne den Port bei deinem Hoster, um den Link zu teilen; `public-top.enabled: false` schaltet sie ab.
 
 ## Neu in 1.1
 
@@ -181,6 +215,8 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/subscriptions` | `subs` | Eigene wiederkehrende Zahlungen | `ibeconomy.subscriptions` |
 | `/coins withdraw <Betrag>` · `deposit [hand\|all]` | `coin` | Physische Münzen | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <Betrag>]` | `cbank` | Clankasse (abheben: nur Anführer) | `ibeconomy.clanbank` |
+| `/pay` |  | Ohne Argumente: Menü mit Köpfen der Online-Spieler → Betrag → Bestätigung | `ibeconomy.pay` |
+| `/trade <Spieler>` · `accept` · `deny` | `ibtrade` | Sicherer Handel mit Items und Geld | `ibeconomy.trade` |
 
 ### Admins
 
@@ -194,7 +230,7 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/ibeconomy info` · `currencies` · `groups` | Status, Währungsliste, Kartenliste |
 | `/ibeconomy reset <Währung> <Karte\|all> <Betrag> [--force]` | Wipe einer Währung auf einer Karte. Geschützte Währungen brauchen `--force` |
 | `/ibeconomy startbalance <Währung> <Karte> <Betrag\|default>` | Startguthaben für neue Spieler auf einer Karte |
-| `/ibeconomy import easyeco\|essentials\|playerpoints\|vault ...` | Kontostände importieren |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Kontostände importieren (CMI, XConomy und TNE aus ihrer SQLite-Datenbank) |
 | `/ibeconomy hide\|unhide <Spieler>` | Spieler in der Bestenliste ausblenden |
 | `/ibeconomy menu` | Admin-Menü: Spieler → Kontostände, Klick zum Geben oder Nehmen |
 | `/ibeconomy backup` · `backups` · `restore <Datei>` | Sicherungen |
@@ -206,6 +242,8 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/lottery draw` | Lotterie jetzt ziehen |
 | `/loan info <Spieler>` · `forgive <Spieler>` | Kredit eines Spielers ansehen oder erlassen |
 | `/ibeconomy open <Spieler> <top\|history\|bank\|shop\|Befehl...>` | Menü für einen Spieler öffnen (NPC, Hologramm, Knopf) |
+| `/ibholo create <Name> top\|week\|day [Währung] [Karte]` · `move` · `delete` · `list` · `refresh` | Top-Hologramme jeder Karte (auch `/ibe holo`); `/ibholo set <Name> map\|currency\|type\|size <Wert>` ändert ein vorhandenes |
+| `ibtopup <Spieler> <Betrag> [Zahlungs-ID]` | Spenden-Aufladung über Konsole oder Website; dieselbe Zahlungs-ID wird nie doppelt ausgezahlt |
 
 Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `admin-actions.log` geschrieben.
 
@@ -246,6 +284,14 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.bounty.exempt` | niemand | Kein Kopfgeld möglich |
 | `ibeconomy.bypass.paylimit` | niemand | Kein tägliches Überweisungslimit |
 | `ibeconomy.daily.vip` · `daily.premium` | niemand | Multiplikatoren der täglichen Belohnung (`daily.multipliers`, beliebige Rechte möglich) |
+| `ibeconomy.trade` | alle | `/trade` |
+| `ibeconomy.sign.use` | alle | Shop-Schilder benutzen |
+| `ibeconomy.sign.create.trade` | alle | Eigenes `[Trade]`-Schild erstellen |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Server-Schilder `[Buy]` und `[Sell]` erstellen |
+| `ibeconomy.sign.admin` | op | Fremde Shop-Kisten und -Schilder öffnen und abbauen |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.update.notify` | op | Beim Betreten über eine neue IB-Economy-Version informiert |
+| `ibeconomy.topup` | niemand | `ibtopup` von einem Spieler (nur mit `donations.console-only: false`); die Konsole braucht es nie |
 
 Alle Admin-Rechte von 1.1 sind in `ibeconomy.admin` enthalten. LuckPerms-Beispiele: `/lp group default permission set ibeconomy.coinflip false` (Befehl für Spieler abschalten), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -298,6 +344,8 @@ Ein Spenden-Shop vergibt die Spendenwährung per Konsolenbefehl, zum Beispiel `r
 ## Web-Panel
 
 Setze `web-panel.enabled: true` und starte neu. Der Token wird in `plugins/IBEconomy/web-token.txt` erstellt. Öffne `http://<Server>:8765/` und gib den Token ein. Das Panel zeigt nur Daten und kann keine Kontostände ändern. Für Zugriff aus dem Internet setze HTTPS davor (nginx, Cloudflare Tunnel) oder lass `bind: 127.0.0.1` und nutze einen SSH-Tunnel.
+
+**Diagramme (1.1.2).** Die Statistikseite zeigt Diagramme für einen Tag, eine Woche, einen Monat und ein halbes Jahr. Die separate öffentliche Top-Seite für Spieler steht unter „Neu in 1.1.2“.
 
 ## Für Entwickler
 

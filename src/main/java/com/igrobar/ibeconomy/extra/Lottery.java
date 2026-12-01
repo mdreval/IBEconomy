@@ -147,9 +147,7 @@ public final class Lottery extends Feature {
                             "%tickets%", String.valueOf(total));
                 }
             }
-            if (this.plugin.discord() != null && this.config.getBoolean("discord", true)) {
-                this.plugin.discord().send(":tickets: " + name + " — " + com.igrobar.ibeconomy.util.Text.strip(amount));
-            }
+            this.plugin.notify(IBEconomy.Notice.LOTTERY, "\uD83C\uDF9F " + name + " — " + com.igrobar.ibeconomy.util.Text.strip(amount));
         }
         return carried;
     }

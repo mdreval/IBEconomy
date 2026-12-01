@@ -100,9 +100,7 @@ public final class Bounties extends Feature implements Listener {
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     this.send(online, "bounty-claimed", "%killer%", killerName, "%player%", victimName, "%amount%", amount);
                 }
-                if (this.plugin.discord() != null && this.config.getBoolean("discord", true)) {
-                    this.plugin.discord().send(":dart: " + killerName + " → " + victimName + ": " + com.igrobar.ibeconomy.util.Text.strip(amount));
-                }
+                this.plugin.notify(IBEconomy.Notice.BOUNTY, "\uD83C\uDFAF " + killerName + " \u2192 " + victimName + ": " + com.igrobar.ibeconomy.util.Text.strip(amount));
             }
         });
     }

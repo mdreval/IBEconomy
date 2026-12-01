@@ -7,7 +7,8 @@ import re
 import sys
 
 FEATURES = {"treasury", "wealth-tax", "inactive-tax", "loans", "term-deposits", "undo", "stats", "death-loss", "bounty", "daily",
-            "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot", "notifications", "pay-limit"}
+            "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot", "notifications", "pay-limit",
+            "donations", "pay-menu", "trade", "signs", "holograms", "public-top"}
 
 path = sys.argv[1]
 lines = open(path, encoding="utf-8").read().split("\n")

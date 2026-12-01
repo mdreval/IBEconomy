@@ -45,6 +45,11 @@ permissions:
       ibeconomy.loan.admin: true
       ibeconomy.lottery.admin: true
       ibeconomy.open: true
+      ibeconomy.holo: true
+      ibeconomy.update.notify: true
+      ibeconomy.sign.create.buy: true
+      ibeconomy.sign.create.sell: true
+      ibeconomy.sign.admin: true
   ibeconomy.pay.all:
     description: /pay * <amount> — pay every online player
     default: op
@@ -147,7 +152,35 @@ permissions:
   ibeconomy.open:
     description: /ibeconomy open <player> <menu> — open menus for players (NPCs, holograms)
     default: op
+  # 1.1.2
+  ibeconomy.trade:
+    description: /trade — safe trade window
+    default: true
+  ibeconomy.sign.use:
+    description: Use [Buy], [Sell] and [Trade] signs
+    default: true
+  ibeconomy.sign.create.trade:
+    description: Create your own [Trade] shop sign on a chest
+    default: true
+  ibeconomy.sign.create.buy:
+    description: Create server [Buy] signs
+    default: op
+  ibeconomy.sign.create.sell:
+    description: Create server [Sell] signs
+    default: op
+  ibeconomy.sign.admin:
+    description: Open, break and edit other players' shop chests and signs
+    default: op
+  ibeconomy.holo:
+    description: /ibholo — top holograms
+    default: op
+  ibeconomy.update.notify:
+    description: Told on join when a new IB Economy version is out
+    default: op
   # Особые (ни у кого по умолчанию) / Special (nobody by default)
+  ibeconomy.topup:
+    description: /ibtopup from a player (only with donations.console-only false). The console and RCON never need it.
+    default: false
   ibeconomy.tax.exempt:
     description: No wealth tax
     default: false

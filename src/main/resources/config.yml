@@ -339,6 +339,8 @@ discord:
   large-transfer: 10000
   # Сообщать о действиях админов (give/take/set, вайпы, импорт) / Report admin actions
   admin-actions: true
+  # Сообщать о пополнениях доната (/ibtopup) / Report donation top-ups (/ibtopup)
+  donations: true
 
 # ----------------------------------------------------------------------------
 #  Резервные копии / Backups
@@ -581,7 +583,8 @@ undo:
 # (rewards, interest, selling) and how much left (taxes, purchases). A snapshot of totals is taken daily.
 stats:
   enabled: true
-  keep-days: 90
+  # Хранить итоги по дням (для графиков за полгода нужно 182+) / Keep daily totals (half-year charts need 182+)
+  keep-days: 200
 
 # ----------------------------------------------------------------------------
 #  Потеря денег при смерти / Money loss on death
@@ -718,6 +721,16 @@ sell:
   daily-limit: 50000
   plain-items-only: true
   disabled-maps: []
+  # Плавающие цены: каждые step проданных предметов цена падает на drop-percent (не ниже min-percent),
+  # а за час восстанавливается на recover-percent-per-hour. /worth показывает текущую цену.
+  # Floating prices: every step items sold lower the price by drop-percent (not below min-percent),
+  # and it recovers by recover-percent-per-hour each hour. /worth shows the current price.
+  floating:
+    enabled: false
+    step: 640
+    drop-percent: 5
+    min-percent: 30
+    recover-percent-per-hour: 10
 
 # ----------------------------------------------------------------------------
 #  Магазин за донат-валюту / Donation shop
@@ -884,6 +897,190 @@ pay-limit:
   limits:
     dollars: 100000
     rubies: 500
+
+# ============================================================================
+#  Версия 1.1.2 / Version 1.1.2
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+#  Пополнение доната с сайта / Donation top-up from a website
+# ----------------------------------------------------------------------------
+# Сайт (Tebex, EasyDonate, свой магазин) продаёт только валюту и выполняет команду от консоли:
+#   ibtopup {player} {amount} {payment_id}
+# Ранги и наборы игрок потом покупает сам в /donateshop. Номер платежа защищает от двойной выдачи.
+# console-only: true — команду можно выполнить только из консоли/RCON (так делают сайты);
+#   false — ещё и игрокам с правом ibeconomy.topup (по умолчанию его нет ни у кого, даже у OP).
+# currency — валюта доната (id файла из currencies/). Название и значок меняются в файле валюты.
+# bonus — бонус к пополнению: от 1000 — +10%, от 5000 — +20%. Пусто — без бонуса.
+# broadcast — объявить в чат всем игрокам.
+#
+# The website (Tebex, EasyDonate, your own store) sells only the currency and runs a console command:
+#   ibtopup {player} {amount} {payment_id}
+# Ranks and kits are then bought in-game in /donateshop. The payment id protects against double delivery.
+# console-only: true — only the console/RCON can run it (that's how websites do it);
+#   false — also players with ibeconomy.topup (nobody has it by default, not even OPs).
+# currency — the donation currency (file id from currencies/). Its name and symbol are set in the currency file.
+# bonus — top-up bonus: from 1000 — +10%, from 5000 — +20%. Empty — no bonus.
+# broadcast — announce in chat to every player.
+donations:
+  enabled: true
+  command: ibtopup
+  aliases: [ibdonate]
+  console-only: true
+  currency: rubies
+  broadcast: false
+  bonus: {}
+  #  1000: 10
+  #  5000: 20
+
+# ----------------------------------------------------------------------------
+#  /pay через меню с головами / /pay through a head menu
+# ----------------------------------------------------------------------------
+# /pay без аргументов — меню с головами игроков онлайн: голова → сумма → подтверждение.
+# /pay <ник> без суммы — сразу меню суммы. «Другая сумма» — ввод в чат. /pay <ник> <сумма> работает как раньше.
+# all-currencies — кнопка смены валюты (все валюты, которые можно переводить).
+#
+# /pay without arguments — a menu of online players' heads: head → amount → confirmation.
+# /pay <name> without an amount — the amount menu right away. "Other amount" — typed in chat. /pay <name> <amount> works as before.
+# all-currencies — a button to switch currency (every currency that can be sent).
+pay-menu:
+  enabled: true
+  amounts: [10, 100, 1000, 10000, 100000]
+  all-currencies: true
+  hide-vanished: true
+
+# ----------------------------------------------------------------------------
+#  Безопасный обмен / Safe trade
+# ----------------------------------------------------------------------------
+# /trade <ник> — запрос с кнопками «Принять» / «Отклонить». Общее окно: у каждого своя половина для вещей
+# и денег. Любое изменение снимает оба подтверждения; обмен проходит, только когда подтвердили оба.
+# Закрыли окно, вышли или сервер выключился — каждому возвращаются его вещи.
+# max-distance — насколько близко надо стоять (0 — где угодно, но для денег нужна одна карта).
+# currency — валюта обмена (пусто — основная). money-buttons — кнопки «+сумма».
+#
+# /trade <name> — a request with "Accept" / "Decline" buttons. A shared window: each player has a half for items
+# and money. Any change clears both confirmations; the trade runs only when both have confirmed.
+# Closing the window, leaving or a server stop returns everyone's own items.
+# max-distance — how close players must stand (0 — anywhere, but money needs the same map).
+# currency — trade currency (empty — primary). money-buttons — "+amount" buttons.
+trade:
+  enabled: true
+  command: trade
+  aliases: [ibtrade]
+  max-distance: 32
+  currency: ""
+  money-buttons: [100, 1000, 10000]
+
+# ----------------------------------------------------------------------------
+#  Таблички магазина (как в EssentialsX) / Shop signs (EssentialsX style)
+# ----------------------------------------------------------------------------
+# Напишите на табличке:      [Buy]          [Sell]          [Trade]  (на сундуке или бочке)
+#                            1              16              4
+#                            diamond        wheat           hand
+#                            100            5               B 100 : S 60
+# [Buy] — игрок покупает у сервера, [Sell] — продаёт серверу (создают админы: ibeconomy.sign.create.buy/sell).
+# [Trade] — магазин игрока: ПКМ — купить из сундука, ЛКМ — продать в сундук; деньги получает владелец.
+# hand — предмет из руки (со всеми чарами и названием). После цены можно указать валюту: 100 rubies.
+# Чужой сундук магазина нельзя открыть, сломать, взорвать или опустошить воронкой.
+#
+# Write on a sign:           [Buy]          [Sell]          [Trade]  (on a chest or barrel)
+#                            1              16              4
+#                            diamond        wheat           hand
+#                            100            5               B 100 : S 60
+# [Buy] — players buy from the server, [Sell] — sell to the server (admins create them: ibeconomy.sign.create.buy/sell).
+# [Trade] — a player shop: right click buys from the chest, left click sells into it; the owner gets the money.
+# hand — the item in your hand (with enchantments and name). A currency may follow the price: 100 rubies.
+# Someone else's shop chest can't be opened, broken, blown up or emptied by a hopper.
+signs:
+  enabled: true
+  currency: ""
+  tags:
+    buy: "[Buy]"
+    sell: "[Sell]"
+    trade: "[Trade]"
+  colors:
+    buy: "&1"
+    sell: "&1"
+    trade: "&1"
+
+# ----------------------------------------------------------------------------
+#  Голограммы топа / Top holograms
+# ----------------------------------------------------------------------------
+# Встроенные, без других плагинов (TextDisplay, 1.19.4+). Встаньте в нужное место:
+#   /ibholo create <имя> top    — самые богатые
+#   /ibholo create <имя> week   — кто больше заработал за неделю (с понедельника)
+#   /ibholo create <имя> day    — кто больше заработал за день (с полуночи)
+# Карта может быть любой, не только та, где вы стоите: в хабе можно показать топ анархии.
+#   /ibholo create anarchy_top top anarchy        — топ карты Anarchy, где бы голограмма ни стояла
+#   /ibholo create rich top rubies virus          — своя валюта и карта (в любом порядке)
+#   /ibholo set <имя> map <карта|here>            — сменить карту у готовой голограммы (here — где стоит)
+#   /ibholo set <имя> currency|type|size <значение>, а также move, delete, list, refresh.
+# Сохраняются в holograms.yml (поле map можно поправить руками и сделать /ibe reload).
+# earn-types — какие операции считаются заработком.
+#
+# Built in, no other plugin (TextDisplay, 1.19.4+). Stand where you want it:
+#   /ibholo create <name> top    — the richest
+#   /ibholo create <name> week   — top earners this week (since Monday)
+#   /ibholo create <name> day    — top earners today (since midnight)
+# The map can be any map, not only the one you stand on: the hub can show the Anarchy top.
+#   /ibholo create anarchy_top top anarchy        — the Anarchy top wherever the hologram stands
+#   /ibholo create rich top rubies virus          — own currency and map (any order)
+#   /ibholo set <name> map <map|here>             — change the map of an existing hologram (here — where it stands)
+#   /ibholo set <name> currency|type|size <value>, also move, delete, list, refresh.
+# Saved in holograms.yml (the map field can be edited by hand, then /ibe reload).
+# earn-types — which operations count as earnings.
+holograms:
+  enabled: true
+  command: ibholo
+  aliases: [ibhologram]
+  size: 10
+  refresh-minutes: 1
+  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]
+
+# ----------------------------------------------------------------------------
+#  Публичная страница топа / Public top page
+# ----------------------------------------------------------------------------
+# Отдельная страница для игроков (ссылка на сайт, в Discord): топ за всё время, неделю и день.
+# Работает сама по себе, админ-панель для неё не нужна. Без входа, показывает только ники и суммы.
+# Чтобы открыть из интернета — откройте порт port у хостинга. bind: 127.0.0.1 — только с этой машины.
+# head-url — картинки голов ({name} или {uuid}); пусто — без картинок.
+#
+# A separate page for players (link it on your site, in Discord): all-time, weekly and daily top.
+# Works on its own, the admin panel is not needed. No login, shows only names and amounts.
+# To reach it from the internet, open the port at your host. bind: 127.0.0.1 — this machine only.
+# head-url — head pictures ({name} or {uuid}); empty — no pictures.
+public-top:
+  enabled: true
+  bind: 0.0.0.0
+  port: 8156
+  title: ""
+  language: ""
+  size: 25
+  currencies: []
+  maps: []
+  head-url: "https://mc-heads.net/avatar/{name}/32"
+  accent-color: "#f2c14e"
+  refresh-seconds: 60
+  cache-seconds: 60
+
+# ----------------------------------------------------------------------------
+#  Проверка обновлений / Update check
+# ----------------------------------------------------------------------------
+# При запуске и раз в interval-hours плагин узнаёт последнюю версию и, если она новее, пишет в консоль,
+# а админам (право ibeconomy.update.notify, по умолчанию у OP) — при входе, с кнопкой-ссылкой на загрузку.
+# Ничего не скачивается и не ставится само. source: auto — Spigot (страница плагина 141083), при spigot-resource-id: 0 — GitHub;
+# github — всегда GitHub Releases. Выключить совсем — enabled: false.
+#
+# On startup and every interval-hours the plugin looks up the latest version and, if it is newer, writes to the console
+# and tells admins (permission ibeconomy.update.notify, OPs by default) on join, with a download link button.
+# Nothing is downloaded or installed automatically. source: auto — Spigot (plugin page 141083), with spigot-resource-id: 0 — GitHub;
+# github — always GitHub Releases. Turn it off completely — enabled: false.
+update-check:
+  enabled: true
+  notify-admins: true
+  interval-hours: 12
+  source: auto
+  spigot-resource-id: 141083
 
 # ----------------------------------------------------------------------------
 #  Команды / Commands

@@ -114,6 +114,8 @@ public final class MainCommand extends BaseCommand {
                 });
             }
             case "open" -> this.openFor(sender, label, args);
+            case "holo", "hologram", "holograms" -> this.plugin.extras().holograms().handle(sender, label + " holo",
+                    java.util.Arrays.copyOfRange(args, 1, args.length));
             case "menu" -> {
                 if (sender instanceof Player player) {
                     com.igrobar.ibeconomy.feature.AdminMenu.openPlayers(this.plugin, player);
@@ -400,6 +402,51 @@ public final class MainCommand extends BaseCommand {
                     }
                 });
             }
+            case "cmi", "xconomy", "tne", "theneweconomy" -> {
+                // /ibe import cmi|xconomy|tne [наша валюта] [карта] [валюта в их базе]
+                Currency target = args.length > 2 ? currencies.get(args[2]) : currencies.primary();
+                if (target == null) {
+                    this.send(sender, "unknown-currency", "%input%", args[2], "%currencies%", String.join(", ", currencies.ids()));
+                    return;
+                }
+                String group = args.length > 3 ? this.plugin.service().groups().resolve(args[3]) : null;
+                String theirCurrency = args.length > 4 ? args[4] : null;
+                String folderName = switch (source) {
+                    case "cmi" -> "CMI";
+                    case "xconomy" -> "XConomy";
+                    default -> "TheNewEconomy";
+                };
+                List<String> tables = switch (source) {
+                    case "cmi" -> List.of("users", "CMI_users");
+                    case "xconomy" -> List.of("xconomy");
+                    default -> List.of("ecoholdings", "tne_holdings", "holdings", "ecobalances", "tne_balances");
+                };
+                File folder = new File(plugins, folderName);
+                if (source.startsWith("t") && !folder.isDirectory()) {
+                    folder = new File(plugins, "TNE");
+                }
+                File finalFolder = folder;
+                this.async(() -> {
+                    List<File> files = Importer.sqliteFiles(finalFolder);
+                    Importer.Detected found = null;
+                    for (File file : files) {
+                        try {
+                            Importer.Detected detected = Importer.detect(file, tables, theirCurrency);
+                            if (detected != null && (found == null || detected.entries().size() > found.entries().size())) {
+                                found = detected;
+                            }
+                        } catch (SQLException exception) {
+                            // не та база / not the right database
+                        }
+                    }
+                    if (found == null) {
+                        // MySQL или H2 — читаем через их Vault, пока плагин стоит / MySQL or H2 — read through their Vault while installed
+                        this.send(sender, "import-detect-failed", "%plugin%", folderName, "%path%", finalFolder.getPath(), "%label%", label);
+                        return;
+                    }
+                    this.preview(sender, label, folderName + " (" + found.where() + ")", target, found.entries(), group, null);
+                });
+            }
             case "vault" -> {
                 // /ibe import vault <плагин> [наша валюта] [карта]
                 if (args.length < 3) {
@@ -498,7 +545,10 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open");
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo");
+        }
+        if (args[0].equalsIgnoreCase("holo")) {
+            return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));
         }
         if (args[0].equalsIgnoreCase("open")) {
             if (args.length == 2) {
@@ -527,7 +577,7 @@ public final class MainCommand extends BaseCommand {
             }
             case "import" -> {
                 if (args.length == 2) {
-                    return List.of("easyeco", "essentials", "playerpoints", "vault");
+                    return List.of("easyeco", "essentials", "playerpoints", "cmi", "xconomy", "tne", "vault");
                 }
                 if (args[1].equalsIgnoreCase("vault") && args.length == 3) {
                     return this.plugin.vaultProviderNames();

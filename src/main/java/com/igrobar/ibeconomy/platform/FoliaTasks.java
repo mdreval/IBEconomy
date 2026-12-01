@@ -48,6 +48,16 @@ final class FoliaTasks implements Tasks {
     }
 
     @Override
+    public void playerLater(Player player, Runnable task, long delayTicks) {
+        player.getScheduler().runDelayed(this.plugin, scheduled -> task.run(), null, Math.max(1L, delayTicks));
+    }
+
+    @Override
+    public void location(org.bukkit.Location location, Runnable task) {
+        Bukkit.getRegionScheduler().execute(this.plugin, location, task);
+    }
+
+    @Override
     public void cancelAll() {
         Bukkit.getGlobalRegionScheduler().cancelTasks(this.plugin);
         Bukkit.getAsyncScheduler().cancelTasks(this.plugin);

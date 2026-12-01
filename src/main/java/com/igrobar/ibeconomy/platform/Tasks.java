@@ -29,6 +29,12 @@ public interface Tasks {
     /** Поток, владеющий игроком (Folia) или главный поток. / Thread owning the player (Folia) or main thread. */
     void player(Player player, Runnable task);
 
+    /** Через delayTicks в потоке игрока. / After delayTicks on the player's thread. */
+    void playerLater(Player player, Runnable task, long delayTicks);
+
+    /** Поток региона, где находится место (Folia) или главный поток. / Thread of the location's region (Folia) or main thread. */
+    void location(org.bukkit.Location location, Runnable task);
+
     void cancelAll();
 
     static boolean isFolia() {

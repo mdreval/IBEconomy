@@ -61,6 +61,7 @@ public final class Storage implements AutoCloseable {
                 this.index(statement, "idx_" + this.p + "tx_uuid", this.p + "transactions", "uuid, time");
                 this.index(statement, "idx_" + this.p + "bal_top", this.p + "balances", "currency, wgroup, balance");
                 this.index(statement, "idx_" + this.p + "players_name", this.p + "players", "name_lower");
+                this.index(statement, "idx_" + this.p + "tx_time", this.p + "transactions", "time");
             }
             return null;
         });
@@ -643,6 +644,68 @@ public final class Storage implements AutoCloseable {
     }
 
     /** Суммы операций по валютам и типам с момента since. / Sums of operations by currency and type since a moment. */
+    /**
+     * Кто больше всех заработал с момента since (сумма операций указанных типов).
+     * Who earned the most since a moment (sum of operations of the given types).
+     */
+    public List<Rows.Top> earnedTop(String currency, String group, long since, java.util.Collection<String> types, int limit) throws SQLException {
+        if (types.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return this.database.with(connection -> {
+            List<Rows.Top> top = new ArrayList<>();
+            String marks = String.join(", ", java.util.Collections.nCopies(types.size(), "?"));
+            try (PreparedStatement statement = connection.prepareStatement("SELECT t.uuid, MAX(p.name), SUM(t.amount) AS earned FROM " + this.p
+                    + "transactions t LEFT JOIN " + this.p + "players p ON p.uuid = t.uuid WHERE t.time >= ? AND t.currency = ? AND t.wgroup = ? "
+                    + "AND t.type IN (" + marks + ") AND (p.hidden_top IS NULL OR p.hidden_top = 0) GROUP BY t.uuid ORDER BY earned DESC LIMIT ?")) {
+                int index = 1;
+                statement.setLong(index++, since);
+                statement.setString(index++, currency);
+                statement.setString(index++, group);
+                for (String type : types) {
+                    statement.setString(index++, type);
+                }
+                statement.setInt(index, limit);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        BigDecimal sum = result.getBigDecimal(3);
+                        if (sum != null && sum.signum() > 0) {
+                            top.add(new Rows.Top(UUID.fromString(result.getString(1)), result.getString(2), sum));
+                        }
+                    }
+                }
+            }
+            return top;
+        });
+    }
+
+    /**
+     * Суммы по интервалам (час, день): номер интервала → тип → сумма. offset — сдвиг часового пояса в мс.
+     * Sums per interval (hour, day): bucket number → type → sum. offset — time zone shift in ms.
+     */
+    public java.util.TreeMap<Long, Map<String, BigDecimal>> bucketFlows(String currency, long since, long bucket, long offset) throws SQLException {
+        return this.database.with(connection -> {
+            java.util.TreeMap<Long, Map<String, BigDecimal>> buckets = new java.util.TreeMap<>();
+            String expression = this.mysql() ? "(time + ?) DIV ?" : "(time + ?) / ?";
+            try (PreparedStatement statement = connection.prepareStatement("SELECT " + expression + " AS b, type, SUM(amount) FROM " + this.p
+                    + "transactions WHERE time >= ? AND currency = ? GROUP BY b, type")) {
+                statement.setLong(1, offset);
+                statement.setLong(2, bucket);
+                statement.setLong(3, since);
+                statement.setString(4, currency);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        BigDecimal amount = result.getBigDecimal(3);
+                        if (amount != null) {
+                            buckets.computeIfAbsent(result.getLong(1), key -> new java.util.HashMap<>()).merge(result.getString(2), amount, BigDecimal::add);
+                        }
+                    }
+                }
+            }
+            return buckets;
+        });
+    }
+
     public List<Rows.Flow> flows(long since) throws SQLException {
         return this.database.with(connection -> {
             List<Rows.Flow> rows = new ArrayList<>();

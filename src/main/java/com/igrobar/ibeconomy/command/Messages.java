@@ -6,11 +6,11 @@ import com.igrobar.ibeconomy.currency.Currency;
 import org.bukkit.command.CommandSender;
 
 /** Сообщения об ошибках операций. / Messages for failed operations. */
-final class Messages {
+public final class Messages {
     private Messages() {
     }
 
-    static void result(IBEconomy plugin, CommandSender sender, EconomyResult result, Currency currency) {
+    public static void result(IBEconomy plugin, CommandSender sender, EconomyResult result, Currency currency) {
         switch (result.status()) {
             case NOT_ENOUGH -> plugin.lang().send(sender, "result-not-enough", "%balance%", currency.format(result.balance()));
             case LIMIT_REACHED -> plugin.lang().send(sender, "result-limit",
