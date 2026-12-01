@@ -150,7 +150,7 @@
 
 **网站充值。** 在你的商店（Tebex、EasyDonate、自建网站）中设置控制台命令 `ibtopup {player} {amount} {payment_id}`。商店只卖货币；等级和礼包在游戏内的 `/donateshop` 购买。只有控制台或 RCON 能执行（`donations.console-only: true`）；`ibeconomy.topup` 不授予任何人，包括 OP。可选按金额赠送奖励（`donations.bonus`）和聊天公告。
 
-**全息图。** 站到想放的位置并执行 `/ibholo create <名称> top`、`week` 或 `day`，可加货币和地图：`/ibholo create spawn top dollars survival`。还有 `move`、`delete`、`list`、`refresh`。无需全息图插件（TextDisplay）；保存在 `holograms.yml`，每分钟刷新。周从周一算起，日从午夜算起；哪些操作计入收入在 `holograms.earn-types` 中设置。 地图可以是任意地图，不必是你所在的地图：在大厅放一个显示无政府地图榜单的全息图 — `/ibholo create anarchy_top top anarchy`，或用 `/ibholo set <名称> map <地图>` 更改已有全息图的地图（`here` — 所在地图）。货币和地图可按任意顺序填写。
+**全息图。** 站到想放的位置并执行 `/ibholo create <名称> top`、`week` 或 `day`，可加货币和地图：`/ibholo create spawn top dollars survival`。还有 `move`、`delete`、`list`、`refresh`。无需全息图插件（TextDisplay）；保存在 `holograms.yml`，每分钟刷新。周从周一算起，日从午夜算起；哪些操作计入收入在 `holograms.earn-types` 中设置。 地图可以是任意地图，不必是你所在的地图：在大厅放一个显示无政府地图榜单的全息图 — `/ibholo create anarchy_top top anarchy`，或用 `/ibholo set <名称> map <地图>` 更改已有全息图的地图（`here` — 所在地图）。货币和地图可按任意顺序填写。 自 1.1.3 起没有数量限制：可在任意地图放置任意数量、任意类型的全息图。名称可省略 — `/ibholo create top` 会自动命名为 `top-1`、`top-2` 等；已占用的名称不再移动旧全息图，而是建议一个空闲名称。所有全息图每分钟刷新（`refresh-minutes`）。玩家之间的转账（`/pay`、`/trade`、`[Trade]` 告示牌）不计为收入；如需计入，请在 `earn-types` 中加入 `PAY_IN`。
 
 **公开排行榜页面。** 独立运行，不需要管理面板：`http://<服务器IP>:8156/` — 总榜、周榜和日榜，货币和地图标签，玩家头颅。在主机商处开放端口即可分享链接；`public-top.enabled: false` 可关闭。
 
@@ -242,7 +242,7 @@
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
 | `/ibeconomy open <玩家> <top\|history\|bank\|shop\|命令...>` | 为玩家打开菜单（NPC、全息图、按钮） |
-| `/ibholo create <名称> top\|week\|day [货币] [地图]` · `move` · `delete` · `list` · `refresh` | 任意地图的排行榜全息图（也可用 `/ibe holo`）；`/ibholo set <名称> map\|currency\|type\|size <值>` 修改已有全息图 |
+| `/ibholo create [名称] top\|week\|day [货币] [地图]` · `move` · `delete` · `list` · `refresh` | 任意地图的排行榜全息图（也可用 `/ibe holo`）；`/ibholo set <名称> map\|currency\|type\|size <值>` 修改已有全息图 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。

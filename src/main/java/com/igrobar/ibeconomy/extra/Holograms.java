@@ -48,7 +48,8 @@ public final class Holograms extends Feature implements Listener {
 
     private final NamespacedKey key;
     private final Map<String, Holo> holos = new LinkedHashMap<>();
-    private final Map<String, UUID> entities = new ConcurrentHashMap<>();
+    /** Голограмма → её сущность (ссылка, а не UUID: на гибридных ядрах поиск по UUID ненадёжен). / Hologram → its entity. */
+    private final Map<String, TextDisplay> entities = new ConcurrentHashMap<>();
     private final Map<String, String> texts = new ConcurrentHashMap<>();
     private File file;
 
@@ -163,6 +164,18 @@ public final class Holograms extends Feature implements Listener {
         return null;
     }
 
+    /** Свободное имя: top-1, top-2... / A free name: top-1, top-2... */
+    String freeName(String kind) {
+        synchronized (this.holos) {
+            for (int i = 1; ; i++) {
+                String candidate = kind + "-" + i;
+                if (!this.holos.containsKey(candidate)) {
+                    return candidate;
+                }
+            }
+        }
+    }
+
     /** Короткие имена карт для Tab. / Short map names for Tab. */
     List<String> mapNames() {
         List<String> names = new ArrayList<>();
@@ -227,7 +240,15 @@ public final class Holograms extends Feature implements Listener {
         if (currency.perWorldGroup() && !map.isBlank()) {
             text.append('\n').append(this.plugin.lang().raw(language, "holo-map", "%map%", map));
         }
-        List<Rows.Top> rows = this.rows(holo.kind(), currency, group, holo.size());
+        Map<String, List<Rows.Top>> cache = this.cycle;
+        String cacheKey = holo.kind() + "|" + currency.id() + "|" + group + "|" + holo.size();
+        List<Rows.Top> rows = cache == null ? null : cache.get(cacheKey);
+        if (rows == null) {
+            rows = this.rows(holo.kind(), currency, group, holo.size());
+            if (cache != null) {
+                cache.put(cacheKey, rows);
+            }
+        }
         for (int i = 0; i < rows.size(); i++) {
             Rows.Top row = rows.get(i);
             String name = row.name() == null ? row.uuid().toString().substring(0, 8) : row.name();
@@ -245,13 +266,25 @@ public final class Holograms extends Feature implements Listener {
 
     // ------------------------------------------------------------------ entities
 
-    void refreshAll() {
+    /** Строки, уже посчитанные в этом обновлении: одинаковые голограммы делают один запрос. / Rows already counted in this refresh. */
+    private volatile Map<String, List<Rows.Top>> cycle;
+
+    synchronized void refreshAll() {
         List<Holo> list;
         synchronized (this.holos) {
             list = new ArrayList<>(this.holos.values());
         }
-        for (Holo holo : list) {
-            this.refresh(holo);
+        this.cycle = new java.util.HashMap<>();
+        try {
+            for (Holo holo : list) {
+                try {
+                    this.refresh(holo);
+                } catch (RuntimeException exception) {
+                    this.plugin.getLogger().warning("hologram " + holo.name() + ": " + exception.getMessage());
+                }
+            }
+        } finally {
+            this.cycle = null;
         }
     }
 
@@ -268,13 +301,17 @@ public final class Holograms extends Feature implements Listener {
             return; // покажем при загрузке чанка / shown when the chunk loads
         }
         String id = holo.name().toLowerCase(Locale.ROOT);
-        UUID existing = this.entities.get(id);
-        Entity entity = existing == null ? null : Bukkit.getEntity(existing);
-        if (entity instanceof TextDisplay display && display.isValid()) {
+        TextDisplay display = this.entities.get(id);
+        if (display == null || !display.isValid() || !display.getWorld().equals(location.getWorld())
+                || display.getLocation().distanceSquared(location) > 0.25) {
+            display = this.find(location, id);
+        }
+        if (display != null) {
             display.setText(text);
+            this.entities.put(id, display);
             return;
         }
-        TextDisplay display = location.getWorld().spawn(location, TextDisplay.class, spawned -> {
+        display = location.getWorld().spawn(location, TextDisplay.class, spawned -> {
             spawned.setPersistent(false); // не сохраняется в мир, создаётся заново / not saved to the world, respawned
             spawned.setBillboard(Display.Billboard.CENTER);
             spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
@@ -283,29 +320,49 @@ public final class Holograms extends Feature implements Listener {
             spawned.setText(text);
             spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, id);
         });
-        this.entities.put(id, display.getUniqueId());
+        this.entities.put(id, display);
     }
 
+    /**
+     * Найти уже стоящую голограмму с этим именем рядом с местом; лишние копии убрать.
+     * Find the hologram with this name standing at the place; extra copies are removed.
+     */
+    private TextDisplay find(Location location, String id) {
+        TextDisplay found = null;
+        for (Entity entity : location.getWorld().getNearbyEntities(location, 1.5, 1.5, 1.5)) {
+            if (entity instanceof TextDisplay display && id.equals(display.getPersistentDataContainer().get(this.key, PersistentDataType.STRING))) {
+                if (found == null && display.isValid()) {
+                    found = display;
+                } else {
+                    display.remove();
+                }
+            }
+        }
+        return found;
+    }
+
+    /** Убрать сущность голограммы (по ссылке и по месту). / Remove a hologram's entity (by reference and by place). */
     private void remove(String id) {
-        UUID uuid = this.entities.remove(id);
+        TextDisplay display = this.entities.remove(id);
         Holo holo;
         synchronized (this.holos) {
             holo = this.holos.get(id);
         }
-        if (uuid == null) {
+        Location location = holo != null ? holo.location() : display != null ? display.getLocation() : null;
+        if (location == null) {
             return;
         }
-        Runnable task = () -> {
-            Entity entity = Bukkit.getEntity(uuid);
-            if (entity != null) {
-                entity.remove();
+        this.plugin.tasks().location(location, () -> {
+            if (display != null && display.isValid()) {
+                display.remove();
             }
-        };
-        if (holo != null) {
-            this.plugin.tasks().location(holo.location(), task);
-        } else {
-            this.plugin.tasks().global(task);
-        }
+            if (location.getWorld() != null && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
+                TextDisplay left = this.find(location, id);
+                if (left != null) {
+                    left.remove();
+                }
+            }
+        });
     }
 
     private void removeAll() {
@@ -319,13 +376,41 @@ public final class Holograms extends Feature implements Listener {
         if (com.igrobar.ibeconomy.platform.Tasks.isFolia()) {
             return; // на Folia сущности без сохранения исчезнут сами / non-persistent entities vanish by themselves
         }
-        for (UUID uuid : this.entities.values()) {
-            Entity entity = Bukkit.getEntity(uuid);
-            if (entity != null) {
-                entity.remove();
+        for (TextDisplay display : this.entities.values()) {
+            try {
+                if (display.isValid()) {
+                    display.remove();
+                }
+            } catch (RuntimeException ignored) {
+                // мир уже выгружен / the world is already unloaded
             }
         }
         this.entities.clear();
+    }
+
+    /** Убрать голограммы, которых больше нет в holograms.yml, и лишние копии. / Remove deleted holograms and extra copies. */
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        if (!this.enabled) {
+            return;
+        }
+        for (Entity entity : event.getEntities()) {
+            if (!(entity instanceof TextDisplay display)) {
+                continue;
+            }
+            String id = display.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
+            if (id == null) {
+                continue;
+            }
+            boolean known;
+            synchronized (this.holos) {
+                known = this.holos.containsKey(id);
+            }
+            TextDisplay tracked = this.entities.get(id);
+            if (!known || (tracked != null && tracked != display && tracked.isValid())) {
+                display.remove();
+            }
+        }
     }
 
     @EventHandler
@@ -334,13 +419,6 @@ public final class Holograms extends Feature implements Listener {
             return;
         }
         Chunk chunk = event.getChunk();
-        // чужие копии (после сбоя) убрать / remove leftover copies (after a crash)
-        for (Entity entity : chunk.getEntities()) {
-            if (entity instanceof TextDisplay && entity.getPersistentDataContainer().has(this.key, PersistentDataType.STRING)
-                    && !entity.getUniqueId().equals(this.entities.get(entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING)))) {
-                entity.remove();
-            }
-        }
         List<Holo> list;
         synchronized (this.holos) {
             list = new ArrayList<>(this.holos.values());
@@ -392,7 +470,7 @@ public final class Holograms extends Feature implements Listener {
             return List.of("top", "week", "day");
         }
         if (action.equals("create")) {
-            if (args.length == 3) {
+            if (args.length == 3 && !KINDS.contains(args[1].toLowerCase(Locale.ROOT))) {
                 return KINDS;
             }
             List<String> options = new ArrayList<>(this.mapNames());
@@ -445,16 +523,36 @@ public final class Holograms extends Feature implements Listener {
                     this.send(sender, "holo-usage", "%label%", label);
                     return;
                 }
-                String name = args[1];
-                String kind = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : (KINDS.contains(name.toLowerCase(Locale.ROOT)) ? name.toLowerCase(Locale.ROOT) : "top");
+                // /ibholo create <тип> [...] — имя придумывается само (top-1, top-2...);
+                // /ibholo create <имя> <тип> [...] — своё имя / own name
+                String name;
+                String kind;
+                int options;
+                String first = args[1].toLowerCase(Locale.ROOT);
+                if (KINDS.contains(first) && (args.length == 2 || !KINDS.contains(args[2].toLowerCase(Locale.ROOT)))) {
+                    kind = first;
+                    name = this.freeName(kind);
+                    options = 2;
+                } else {
+                    name = args[1];
+                    kind = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+                    options = 3;
+                }
                 if (!KINDS.contains(kind)) {
                     this.send(sender, "holo-usage", "%label%", label);
                     return;
                 }
+                synchronized (this.holos) {
+                    if (this.holos.containsKey(name.toLowerCase(Locale.ROOT))) {
+                        // имя занято — не трогаем чужую голограмму / name taken — the other hologram is not touched
+                        this.send(sender, "holo-name-taken", "%name%", name, "%free%", this.freeName(kind), "%label%", label);
+                        return;
+                    }
+                }
                 // дальше в любом порядке: валюта и/или карта / then in any order: currency and/or map
                 String currency = "";
                 String map = "";
-                for (int i = 3; i < args.length; i++) {
+                for (int i = options; i < args.length; i++) {
                     if (currency.isEmpty() && this.plugin.service().currencyManager().get(args[i]) != null) {
                         currency = this.plugin.service().currencyManager().get(args[i]).id();
                     } else if (map.isEmpty() && this.resolveMap(args[i]) != null) {
@@ -470,9 +568,6 @@ public final class Holograms extends Feature implements Listener {
                 location.setPitch(0);
                 Holo holo = new Holo(name, location, kind, currency, map, this.config.getInt("size", 10));
                 String id = name.toLowerCase(Locale.ROOT);
-                if (this.entities.containsKey(id)) {
-                    this.remove(id);
-                }
                 synchronized (this.holos) {
                     this.holos.put(id, holo);
                 }

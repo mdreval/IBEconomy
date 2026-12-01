@@ -1006,29 +1006,39 @@ signs:
 # ----------------------------------------------------------------------------
 #  Голограммы топа / Top holograms
 # ----------------------------------------------------------------------------
-# Встроенные, без других плагинов (TextDisplay, 1.19.4+). Встаньте в нужное место:
-#   /ibholo create <имя> top    — самые богатые
-#   /ibholo create <имя> week   — кто больше заработал за неделю (с понедельника)
-#   /ibholo create <имя> day    — кто больше заработал за день (с полуночи)
+# Встроенные, без других плагинов (TextDisplay, 1.19.4+). Голограмм может быть сколько угодно, любых видов,
+# на любых картах. Встаньте в нужное место:
+#   /ibholo create top     — самые богатые
+#   /ibholo create week    — кто больше заработал за неделю (с понедельника)
+#   /ibholo create day     — кто больше заработал за день (с полуночи)
+# Имя даётся само (top-1, top-2, week-1...). Своё имя: /ibholo create spawn_top top. Имена не повторяются:
+# занятое имя не трогает старую голограмму, а предлагает свободное. Перенести готовую — /ibholo move <имя>.
 # Карта может быть любой, не только та, где вы стоите: в хабе можно показать топ анархии.
-#   /ibholo create anarchy_top top anarchy        — топ карты Anarchy, где бы голограмма ни стояла
-#   /ibholo create rich top rubies virus          — своя валюта и карта (в любом порядке)
+#   /ibholo create top anarchy                    — топ карты Anarchy, где бы голограмма ни стояла
+#   /ibholo create day rubies virus               — своя валюта и карта (в любом порядке)
 #   /ibholo set <имя> map <карта|here>            — сменить карту у готовой голограммы (here — где стоит)
-#   /ibholo set <имя> currency|type|size <значение>, а также move, delete, list, refresh.
+#   /ibholo set <имя> currency|type|size <значение>, а также move, delete, list (имена и карты), refresh.
+# refresh-minutes — как часто обновляются все голограммы (1 — каждую минуту; refresh — сразу).
 # Сохраняются в holograms.yml (поле map можно поправить руками и сделать /ibe reload).
-# earn-types — какие операции считаются заработком.
+# earn-types — какие операции считаются заработком. Переводы между игроками (/pay, /trade, таблички [Trade]) —
+# не заработок; чтобы считать и их, добавьте PAY_IN.
 #
-# Built in, no other plugin (TextDisplay, 1.19.4+). Stand where you want it:
-#   /ibholo create <name> top    — the richest
-#   /ibholo create <name> week   — top earners this week (since Monday)
-#   /ibholo create <name> day    — top earners today (since midnight)
+# Built in, no other plugin (TextDisplay, 1.19.4+). Any number of holograms, of any kind, on any map.
+# Stand where you want it:
+#   /ibholo create top     — the richest
+#   /ibholo create week    — top earners this week (since Monday)
+#   /ibholo create day     — top earners today (since midnight)
+# The name is given automatically (top-1, top-2, week-1...). Own name: /ibholo create spawn_top top. Names are unique:
+# a taken name leaves the old hologram alone and suggests a free one. Move an existing one — /ibholo move <name>.
 # The map can be any map, not only the one you stand on: the hub can show the Anarchy top.
-#   /ibholo create anarchy_top top anarchy        — the Anarchy top wherever the hologram stands
-#   /ibholo create rich top rubies virus          — own currency and map (any order)
+#   /ibholo create top anarchy                    — the Anarchy top wherever the hologram stands
+#   /ibholo create day rubies virus               — own currency and map (any order)
 #   /ibholo set <name> map <map|here>             — change the map of an existing hologram (here — where it stands)
-#   /ibholo set <name> currency|type|size <value>, also move, delete, list, refresh.
+#   /ibholo set <name> currency|type|size <value>, also move, delete, list (names and maps), refresh.
+# refresh-minutes — how often all holograms are refreshed (1 — every minute; refresh — right now).
 # Saved in holograms.yml (the map field can be edited by hand, then /ibe reload).
-# earn-types — which operations count as earnings.
+# earn-types — which operations count as earnings. Transfers between players (/pay, /trade, [Trade] signs) are not
+# earnings; add PAY_IN to count them too.
 holograms:
   enabled: true
   command: ibholo

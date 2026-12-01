@@ -1,3 +1,37 @@
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.1.3" alt="IB Economy"></p>
+
+## IB Economy 1.1.3
+
+**English**
+
+Replace the jar and restart the server. Nothing to change in config.yml.
+
+Holograms
+- No limit on holograms any more. Creating a hologram with a name that was already used moved the old hologram instead of adding a new one, so it looked like only three holograms could exist. Now a taken name leaves the old hologram alone and suggests a free name.
+- The name is optional: `/ibholo create top`, `/ibholo create day anarchy` — the name is given automatically (`top-1`, `top-2`, `day-1`...). `/ibholo create <name> <type>` still works.
+- Holograms are refreshed reliably every minute (`holograms.refresh-minutes`). On some server cores the hologram was not found again after it was spawned, so the text stayed the same until a restart; holograms are now tracked directly and duplicates are removed.
+- Identical holograms (same type, currency and map) share one database query per refresh.
+- The `/ibholo` hint in old `lang/*.yml` files is updated automatically.
+
+Documentation
+- New Spigot layout: section headers, commands, permissions and placeholders in code boxes, screenshots in pairs.
+- Compact Discord screenshots; the banner shows the version next to the title.
+
+**Русский**
+
+Замените jar и перезапустите сервер. В config.yml ничего менять не нужно.
+
+Голограммы
+- Ограничения на количество голограмм больше нет. Голограмма с уже занятым именем переносила старую вместо того, чтобы добавить новую, поэтому казалось, что голограмм может быть только три. Теперь занятое имя старую голограмму не трогает, а плагин предлагает свободное имя.
+- Имя можно не писать: `/ibholo create top`, `/ibholo create day anarchy` — имя даётся само (`top-1`, `top-2`, `day-1`...). `/ibholo create <имя> <тип>` тоже работает.
+- Голограммы надёжно обновляются каждую минуту (`holograms.refresh-minutes`). На некоторых ядрах плагин не находил голограмму после её появления, и текст не менялся до перезапуска; теперь голограммы отслеживаются напрямую, а дубли убираются.
+- Одинаковые голограммы (тот же вид, валюта и карта) делают один запрос к базе за обновление.
+- Подсказка `/ibholo` в старых файлах `lang/*.yml` обновляется сама.
+
+Документация
+- Новое оформление страницы Spigot: заголовки разделов, команды, права и плейсхолдеры в блоках кода, скриншоты парами.
+- Компактные скриншоты Discord; на баннере версия рядом с названием.
+
 ## IB Economy 1.1.2
 
 **English**

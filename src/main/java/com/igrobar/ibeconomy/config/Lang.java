@@ -60,7 +60,7 @@ public final class Lang {
                         continue;
                     }
                     String own = custom.getString(key);
-                    if (lacksPlaceholder(own, entry.getValue())) {
+                    if (lacksPlaceholder(own, entry.getValue()) || (REVISED.containsKey(key) && REVISED.get(key).test(own))) {
                         // в новой версии в текст добавили плейсхолдер (например, %id%) — берём новый текст
                         // a placeholder was added to this text in a new version (for example %id%) — use the new text
                         outdated.put(key, entry.getValue());
@@ -81,6 +81,14 @@ public final class Lang {
             this.texts.put(language, merged);
         }
     }
+
+    /**
+     * Тексты, переписанные в новой версии без нового плейсхолдера: ключ → «это старый текст».
+     * Texts rewritten in a new version without a new placeholder: key → "this is the old text".
+     */
+    static final Map<String, java.util.function.Predicate<String>> REVISED = Map.of(
+            "holo-usage", own -> !own.contains("(top-1"), // 1.1.3: имя голограммы необязательно / the hologram name is optional
+            "holo-none", own -> own.contains("create top top"));
 
     /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */
     static boolean lacksPlaceholder(String own, String fresh) {
