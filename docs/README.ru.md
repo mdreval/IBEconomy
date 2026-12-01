@@ -50,6 +50,11 @@
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="История операций"><br><sub>История операций</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Курсы обмена"><br><sub>Курсы обмена</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Меню админа"><br><sub>Меню админа</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Общие счета"><br><sub>Общие счета</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Информация о плагине"><br><sub>Информация о плагине</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Плейсхолдеры в скорборде"><br><sub>Плейсхолдеры в скорборде</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Бот Discord: !balance и !top"><br><sub>Бот Discord: !balance и !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: крупные переводы и действия админов"><br><sub>Discord: крупные переводы и действия админов</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Подтверждение крупного перевода"><br><sub>Подтверждение крупного перевода</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Статистика экономики: /eco stats"><br><sub>Статистика экономики: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top по нескольким картам"><br><sub>Discord: !top по нескольким картам</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="История: нажмите на строку, чтобы отменить"><br><sub>История: нажмите на строку, чтобы отменить</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Срочные вклады с кнопкой [Закрыть досрочно]"><br><sub>Срочные вклады с кнопкой [Закрыть досрочно]</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Донат-магазин"><br><sub>Донат-магазин</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Именной чек"><br><sub>Именной чек</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Кредиты"><br><sub>Кредиты</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Лотерея"><br><sub>Лотерея</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Ежедневная награда и /sell"><br><sub>Ежедневная награда и /sell</sub></td></tr>
 </table>
 
 ## Требования
@@ -195,7 +200,7 @@
 | `/ibeconomy backup` · `backups` · `restore <файл>` | Резервные копии |
 | `/ibeconomy freeze\|unfreeze <игрок>` · `frozen` | Защита: заморозить деньги игрока |
 | `/ibeconomy confirm` · `cancel` | Подтвердить или отменить вайп, импорт или восстановление |
-| `/eco undo <номер>` | Отменить операцию (`#номер` из `/eco history`); перевод возвращается отправителю |
+| `/eco undo <номер>` | Отменить операцию (`#номер` из `/eco history`); перевод возвращается отправителю. `/eco undo <игрок>` покажет последние операции игрока; строки `/eco history` кликабельны |
 | `/eco stats [дни]` | Статистика экономики: итоги, сколько денег создано и изъято по типам |
 | `/treasury` · `give <игрок> <сумма> [валюта] [карта]` · `take <сумма> [валюта] [карта]` | Казна сервера |
 | `/lottery draw` | Разыграть лотерею сейчас |

@@ -21,6 +21,7 @@ import org.bukkit.plugin.Plugin;
 public final class CommandRegistry {
     private final Plugin plugin;
     private final List<Command> registered = new ArrayList<>();
+    private final List<Command> overridden = new ArrayList<>();
     private CommandMap map;
 
     public CommandRegistry(Plugin plugin) {
@@ -76,6 +77,34 @@ public final class CommandRegistry {
         }
         this.map().register(fallback, command);
         this.registered.add(command);
+        if (override) {
+            this.overridden.add(command);
+        }
+    }
+
+    /**
+     * Вернуть наши имена, если другой плагин (CMI) занял их уже после нас. Вызывать после запуска сервера.
+     * Take our names back if another plugin (CMI) took them after us. Call after the server has started.
+     * @return сколько имён возвращено / how many names were taken back
+     */
+    public int reassert() {
+        Map<String, Command> known = this.known();
+        if (known == null) {
+            return 0;
+        }
+        int taken = 0;
+        for (Command command : this.overridden) {
+            List<String> labels = new ArrayList<>(command.getAliases());
+            labels.add(command.getName());
+            for (String label : labels) {
+                String key = label.toLowerCase(Locale.ROOT);
+                if (known.get(key) != command) {
+                    known.put(key, command);
+                    taken++;
+                }
+            }
+        }
+        return taken;
     }
 
     public void unregisterAll() {
@@ -87,6 +116,7 @@ public final class CommandRegistry {
             }
         }
         this.registered.clear();
+        this.overridden.clear();
     }
 
     /** Обновить подсказки команд у игроков (после /ibeconomy reload). */

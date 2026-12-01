@@ -1,3 +1,49 @@
+## IB Economy 1.1.1
+
+**English**
+
+Discord
+- The Discord bot (DiscordSRV) answered every command twice — fixed.
+- `!top` shows which map the top is for and accepts a map: `!top survival`, `!top dollars anarchy`.
+- `discord-bot.top-map` takes several maps (`[virus, anarchy, survival]`, `"virus, anarchy"`) or `all`; new `top-size`. Long answers are split to fit Discord's limit.
+
+Startup and compatibility
+- Plugins that check the Vault economy when they start (DeluxeCombat bounties, shops, auctions, GlobalMarketPlus, BetterRTP, DeluxeMenus...) no longer report "missing Vault/Economy plugin": IB Economy now starts before them.
+- Command names taken by CMI after startup (for example `/worth`) are taken back a few seconds later when `commands.override-other-plugins: true`.
+- Language files from an older version are updated on startup: new texts are added to `lang/*.yml`, and a text that misses a new placeholder (for example `%id%` in the history) is replaced. Your other edits stay.
+
+Fixes and convenience
+- `ibeconomy.top.exempt` changed in LuckPerms applies to online players within a minute, without a rejoin. `/ibe unhide <player>` warns when the player still has the permission (for example through `*`).
+- `/eco undo <player>` shows the player's latest operations; every line in `/eco history` is clickable and puts `/eco undo <number>` into the chat.
+- Term deposits: the number is shown when a deposit is opened; `/termdeposit` lists deposits with a [Close early] button; Tab suggests your deposit numbers.
+- Lottery: with too few players the admin and the ticket holders are told that the pot is carried over (it used to say "drawn"); the time to the first draw is shown correctly.
+- Operation names in `/eco stats` and the history are written in one style (capital letter) in all 10 languages.
+
+Documentation
+- New screenshots: Discord notifications and bot, `!top` for several maps, economy statistics, clickable history, transfer confirmation, donation shop, personal banknote, term deposits, loans, lottery, daily reward and `/sell`.
+
+**Русский**
+
+Discord
+- Бот Discord (DiscordSRV) отвечал на каждую команду дважды — исправлено.
+- `!top` пишет, по какой карте топ, и принимает карту: `!top survival`, `!top dollars anarchy`.
+- `discord-bot.top-map` принимает несколько карт (`[virus, anarchy, survival]`, `"virus, anarchy"`) или `all`; новый `top-size`. Длинные ответы делятся под лимит Discord.
+
+Запуск и совместимость
+- Плагины, которые при запуске проверяют экономику в Vault (награды DeluxeCombat, магазины, аукционы, GlobalMarketPlus, BetterRTP, DeluxeMenus...), больше не пишут «missing Vault/Economy plugin»: IB Economy теперь запускается раньше них.
+- Имена команд, которые CMI занимает уже после запуска (например, `/worth`), возвращаются через несколько секунд при `commands.override-other-plugins: true`.
+- Языковые файлы от старой версии обновляются при запуске: новые тексты дописываются в `lang/*.yml`, а текст без нового плейсхолдера (например, `%id%` в истории) заменяется. Остальные ваши правки остаются.
+
+Исправления и удобство
+- Изменение права `ibeconomy.top.exempt` в LuckPerms применяется к игрокам онлайн в течение минуты, без перезахода. `/ibe unhide <игрок>` предупреждает, если право у игрока всё ещё есть (например, через `*`).
+- `/eco undo <игрок>` показывает последние операции игрока; каждая строка `/eco history` кликабельна и подставляет `/eco undo <номер>` в чат.
+- Срочные вклады: номер показывается при открытии; `/termdeposit` выводит вклады с кнопкой [Закрыть досрочно]; Tab подсказывает номера своих вкладов.
+- Лотерея: если участников мало, админу и владельцам билетов сообщается, что банк перенесён (раньше писалось «разыграно»); время до первого розыгрыша показывается правильно.
+- Названия операций в `/eco stats` и истории написаны в одном стиле (с большой буквы) на всех 10 языках.
+
+Документация
+- Новые скриншоты: уведомления и бот Discord, `!top` по нескольким картам, статистика экономики, кликабельная история, подтверждение перевода, донат-магазин, именной чек, срочные вклады, кредиты, лотерея, ежедневная награда и `/sell`.
+
 ## IB Economy 1.1.0
 
 **English**

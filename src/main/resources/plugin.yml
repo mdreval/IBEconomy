@@ -6,6 +6,8 @@ folia-supported: true
 author: Igrobar
 description: Multi-currency economy with per-map balances, donate currency, Vault/VaultUnlocked and PlaceholderAPI.
 softdepend: [Vault, PlaceholderAPI, DiscordSRV]
+# Запускаться раньше плагинов, которые при старте ищут экономику в Vault / Start before plugins that look for a Vault economy at startup
+loadbefore: [DeluxeCombat, GlobalMarketPlus, BetterRTP, DeluxeMenus, MyCommand, DonateCase, ChestShop, QuickShop, QuickShop-Hikari, Jobs, ShopGUIPlus, EconomyShopGUI, EconomyShopGUI-Premium, zAuctionHouseV3, AuctionHouse, CrazyAuctions, AxAuctions, PlayerAuctions, ExcellentShop, ExcellentCrates, BossShopPro, Shopkeepers, UltimateShop, Towny, Lands, GriefPrevention, GriefDefender, Residence, SimpleClans, Factions, VotingPlugin, PlayerWarps, BountyHunters, MarriageMaster, TradeSystem]
 permissions:
   ibeconomy.balance:
     description: /balance

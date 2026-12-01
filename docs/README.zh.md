@@ -50,6 +50,11 @@
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="交易记录"><br><sub>交易记录</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="汇率"><br><sub>汇率</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="管理员菜单"><br><sub>管理员菜单</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="共享账户"><br><sub>共享账户</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="插件信息"><br><sub>插件信息</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="计分板上的占位符"><br><sub>计分板上的占位符</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Discord 机器人：!balance 和 !top"><br><sub>Discord 机器人：!balance 和 !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord：大额转账和管理员操作"><br><sub>Discord：大额转账和管理员操作</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="大额转账确认"><br><sub>大额转账确认</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="经济统计：/eco stats"><br><sub>经济统计：/eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord：多张地图的 !top"><br><sub>Discord：多张地图的 !top</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="历史记录：点击某行即可撤销"><br><sub>历史记录：点击某行即可撤销</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="带 [提前支取] 按钮的定期存款"><br><sub>带 [提前支取] 按钮的定期存款</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="捐赠商店"><br><sub>捐赠商店</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="记名支票"><br><sub>记名支票</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="贷款"><br><sub>贷款</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="彩票"><br><sub>彩票</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="每日奖励和 /sell"><br><sub>每日奖励和 /sell</sub></td></tr>
 </table>
 
 ## 要求
@@ -195,7 +200,7 @@
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
 | `/ibeconomy freeze\|unfreeze <玩家>` · `frozen` | 保护：冻结玩家的资金 |
 | `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |
-| `/eco undo <编号>` | 撤销操作（`/eco history` 中的 `#编号`）；转账会退还给付款人 |
+| `/eco undo <编号>` | 撤销操作（`/eco history` 中的 `#编号`）；转账会退还给付款人. `/eco undo <玩家>` 显示该玩家最近的操作；`/eco history` 中的行可点击 |
 | `/eco stats [天数]` | 经济统计：总额、按类型产生和回收的资金 |
 | `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` | 服务器国库 |
 | `/lottery draw` | 立即开奖 |

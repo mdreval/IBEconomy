@@ -51,14 +51,74 @@ public final class Lang {
             Map<String, String> merged = defaults(language);
             if (file.isFile()) {
                 YamlConfiguration custom = YamlConfiguration.loadConfiguration(file);
-                for (String key : merged.keySet()) {
-                    if (custom.isString(key)) {
-                        merged.put(key, custom.getString(key));
+                Map<String, String> outdated = new LinkedHashMap<>();
+                Map<String, String> missing = new LinkedHashMap<>();
+                for (Map.Entry<String, String> entry : merged.entrySet()) {
+                    String key = entry.getKey();
+                    if (!custom.isString(key)) {
+                        missing.put(key, entry.getValue());
+                        continue;
+                    }
+                    String own = custom.getString(key);
+                    if (lacksPlaceholder(own, entry.getValue())) {
+                        // в новой версии в текст добавили плейсхолдер (например, %id%) — берём новый текст
+                        // a placeholder was added to this text in a new version (for example %id%) — use the new text
+                        outdated.put(key, entry.getValue());
+                    } else {
+                        entry.setValue(own);
+                    }
+                }
+                if (!outdated.isEmpty() || !missing.isEmpty()) {
+                    try {
+                        upgradeFile(file, outdated, missing);
+                        plugin.getLogger().info("lang/" + language + ".yml: added " + missing.size() + " new texts, updated " + outdated.size()
+                                + (outdated.isEmpty() ? "" : " " + outdated.keySet()));
+                    } catch (IOException exception) {
+                        plugin.getLogger().warning("Could not update lang/" + language + ".yml: " + exception.getMessage());
                     }
                 }
             }
             this.texts.put(language, merged);
         }
+    }
+
+    /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */
+    static boolean lacksPlaceholder(String own, String fresh) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("%[a-z_]+%").matcher(fresh);
+        while (matcher.find()) {
+            if (!own.contains(matcher.group())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Заменить устаревшие строки и дописать новые ключи, не трогая остальное. / Replace outdated lines, append new keys. */
+    static void upgradeFile(File file, Map<String, String> outdated, Map<String, String> missing) throws IOException {
+        List<String> lines = new java.util.ArrayList<>(java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            int colon = line.indexOf(':');
+            if (colon <= 0 || line.startsWith(" ") || line.startsWith("#")) {
+                continue;
+            }
+            String key = line.substring(0, colon).trim();
+            if (outdated.containsKey(key)) {
+                lines.set(i, key + ": " + quote(outdated.get(key)));
+            }
+        }
+        if (!missing.isEmpty()) {
+            lines.add("");
+            lines.add("# --- new in this version / новое в этой версии ---");
+            for (Map.Entry<String, String> entry : missing.entrySet()) {
+                lines.add(entry.getKey() + ": " + quote(entry.getValue()));
+            }
+        }
+        java.nio.file.Files.write(file.toPath(), lines, StandardCharsets.UTF_8);
+    }
+
+    private static String quote(String value) {
+        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
     }
 
     public String serverLanguage() {

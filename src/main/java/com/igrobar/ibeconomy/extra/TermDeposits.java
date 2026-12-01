@@ -157,8 +157,9 @@ public final class TermDeposits extends Feature {
                         this.send(player, "result-not-enough", "%balance%", currency.format(terms.accounts().balance(player.getUniqueId(), currency, group)));
                         return;
                     }
+                    long id;
                     try {
-                        terms.storage().addRecord(KIND, player.getUniqueId(), group, currency.id(), amount, chosen.id() + ";" + chosen.percent().toPlainString(),
+                        id = terms.storage().addRecord(KIND, player.getUniqueId(), group, currency.id(), amount, chosen.id() + ";" + chosen.percent().toPlainString(),
                                 System.currentTimeMillis() + chosen.days() * 86_400_000L);
                     } catch (SQLException exception) {
                         terms.accounts().deposit(player.getUniqueId(), currency, group, amount, TxType.DEPOSIT, "refund", null, "term failed");
@@ -167,13 +168,14 @@ public final class TermDeposits extends Feature {
                     }
                     BigDecimal interest = currency.scale(percent(amount, chosen.percent()));
                     this.send(player, "term-opened", "%amount%", currency.format(amount), "%days%", String.valueOf(chosen.days()),
-                            "%interest%", currency.format(interest));
+                            "%interest%", currency.format(interest), "%id%", String.valueOf(id));
                 });
             }
 
             private void close(Player player, String label, String[] args) {
                 if (args.length < 2) {
-                    this.send(player, "usage-term", "%label%", label);
+                    // без номера — список вкладов с кнопками / no id — the list of deposits with buttons
+                    this.async(() -> terms.list(player, label));
                     return;
                 }
                 this.async(() -> {
@@ -189,6 +191,7 @@ public final class TermDeposits extends Feature {
                         }
                     }
                     this.send(player, "term-not-found", "%id%", args[1]);
+                    terms.list(player, label);
                 });
             }
 
@@ -201,6 +204,13 @@ public final class TermDeposits extends Feature {
                     List<String> ids = new ArrayList<>();
                     for (Plan plan : terms.plans()) {
                         ids.add(plan.id());
+                    }
+                    return ids;
+                }
+                if (args.length == 2 && args[0].equalsIgnoreCase("close") && sender instanceof Player player) {
+                    List<String> ids = new ArrayList<>();
+                    for (Rows.Record record : terms.deposits(player.getUniqueId())) {
+                        ids.add(String.valueOf(record.id()));
                     }
                     return ids;
                 }
@@ -221,10 +231,24 @@ public final class TermDeposits extends Feature {
         for (Rows.Record record : deposits) {
             Currency recordCurrency = this.currency(record.currency());
             String[] parts = record.extra() == null ? new String[] {"?"} : record.extra().split(";");
-            this.raw(player, "term-line", "%id%", String.valueOf(record.id()), "%plan%", parts[0], "%amount%", recordCurrency.format(record.amount()),
-                    "%time%", duration(record.until() - System.currentTimeMillis()), "%map%", this.mapName(recordCurrency, record.group(), player));
+            String text = this.plugin.lang().get(player, "term-line", "%id%", String.valueOf(record.id()), "%plan%", parts[0],
+                    "%amount%", recordCurrency.format(record.amount()), "%time%", duration(record.until() - System.currentTimeMillis()),
+                    "%map%", this.mapName(recordCurrency, record.group(), player));
+            // кнопка «Закрыть» подставляет команду в чат: досрочное закрытие без процентов
+            // the Close button puts the command into the chat: closing early pays no interest
+            net.md_5.bungee.api.chat.TextComponent button = new net.md_5.bungee.api.chat.TextComponent(
+                    net.md_5.bungee.api.chat.TextComponent.fromLegacyText(" " + this.plugin.lang().get(player, "term-close-button")));
+            button.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND,
+                    "/" + label + " close " + record.id()));
+            button.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                    new net.md_5.bungee.api.chat.hover.content.Text(this.plugin.lang().get(player, "term-close-hover"))));
+            net.md_5.bungee.api.chat.TextComponent line = new net.md_5.bungee.api.chat.TextComponent(
+                    net.md_5.bungee.api.chat.TextComponent.fromLegacyText(text));
+            line.addExtra(button);
+            this.plugin.tasks().player(player, () -> player.spigot().sendMessage(line));
         }
-        this.raw(player, "usage-term", "%label%", label);
+        // после строк вкладов (они уходят в поток игрока) / after the deposit lines (they go to the player's thread)
+        this.plugin.tasks().player(player, () -> this.raw(player, "usage-term", "%label%", label));
     }
 
     /** %ibeco_terms_count%, %ibeco_terms_total% (+ _formatted / _short). */

@@ -50,6 +50,11 @@ Un plugin d'économie multi-monnaies pour serveurs Minecraft. Une monnaie princi
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Historique des transactions"><br><sub>Historique des transactions</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Taux de change"><br><sub>Taux de change</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Menu admin"><br><sub>Menu admin</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Comptes partagés"><br><sub>Comptes partagés</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Infos du plugin"><br><sub>Infos du plugin</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Placeholders dans le scoreboard"><br><sub>Placeholders dans le scoreboard</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Bot Discord : !balance et !top"><br><sub>Bot Discord : !balance et !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord : gros virements et actions des admins"><br><sub>Discord : gros virements et actions des admins</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Confirmation d'un gros virement"><br><sub>Confirmation d'un gros virement</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Statistiques de l'économie : /eco stats"><br><sub>Statistiques de l'économie : /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord : !top pour plusieurs cartes"><br><sub>Discord : !top pour plusieurs cartes</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Historique : cliquez sur une ligne pour annuler"><br><sub>Historique : cliquez sur une ligne pour annuler</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Dépôts à terme avec le bouton [Clôturer avant terme]"><br><sub>Dépôts à terme avec le bouton [Clôturer avant terme]</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Boutique de dons"><br><sub>Boutique de dons</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Chèque nominatif"><br><sub>Chèque nominatif</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Prêts"><br><sub>Prêts</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Loterie"><br><sub>Loterie</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Récompense quotidienne et /sell"><br><sub>Récompense quotidienne et /sell</sub></td></tr>
 </table>
 
 ## Prérequis
@@ -195,7 +200,7 @@ Chaque fonction ci-dessous a sa propre section dans `config.yml` avec `enabled: 
 | `/ibeconomy backup` · `backups` · `restore <fichier>` | Sauvegardes |
 | `/ibeconomy freeze\|unfreeze <joueur>` · `frozen` | Protection : geler l'argent d'un joueur |
 | `/ibeconomy confirm` · `cancel` | Confirmer ou annuler un wipe, un import ou une restauration |
-| `/eco undo <n°>` | Annuler une opération (`#n°` de `/eco history`) ; un virement revient à l'expéditeur |
+| `/eco undo <n°>` | Annuler une opération (`#n°` de `/eco history`) ; un virement revient à l'expéditeur. `/eco undo <joueur>` affiche ses dernières opérations ; les lignes de `/eco history` sont cliquables |
 | `/eco stats [jours]` | Statistiques de l'économie : totaux, argent créé et retiré par type |
 | `/treasury` · `give <joueur> <montant> [monnaie] [carte]` · `take <montant> [monnaie] [carte]` | Trésor du serveur |
 | `/lottery draw` | Tirer la loterie maintenant |

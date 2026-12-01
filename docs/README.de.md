@@ -50,6 +50,11 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Transaktionsverlauf"><br><sub>Transaktionsverlauf</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Wechselkurse"><br><sub>Wechselkurse</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Admin-Menü"><br><sub>Admin-Menü</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Gemeinsame Konten"><br><sub>Gemeinsame Konten</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Plugin-Info"><br><sub>Plugin-Info</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Platzhalter im Scoreboard"><br><sub>Platzhalter im Scoreboard</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Discord-Bot: !balance und !top"><br><sub>Discord-Bot: !balance und !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: große Überweisungen und Admin-Aktionen"><br><sub>Discord: große Überweisungen und Admin-Aktionen</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Bestätigung einer großen Überweisung"><br><sub>Bestätigung einer großen Überweisung</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Wirtschaftsstatistik: /eco stats"><br><sub>Wirtschaftsstatistik: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top für mehrere Karten"><br><sub>Discord: !top für mehrere Karten</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Verlauf: Zeile anklicken zum Rückgängigmachen"><br><sub>Verlauf: Zeile anklicken zum Rückgängigmachen</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Festgeld mit Knopf [Vorzeitig schließen]"><br><sub>Festgeld mit Knopf [Vorzeitig schließen]</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Spenden-Shop"><br><sub>Spenden-Shop</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Persönlicher Scheck"><br><sub>Persönlicher Scheck</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Kredite"><br><sub>Kredite</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Lotterie"><br><sub>Lotterie</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Tägliche Belohnung und /sell"><br><sub>Tägliche Belohnung und /sell</sub></td></tr>
 </table>
 
 ## Voraussetzungen
@@ -195,7 +200,7 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/ibeconomy backup` · `backups` · `restore <Datei>` | Sicherungen |
 | `/ibeconomy freeze\|unfreeze <Spieler>` · `frozen` | Schutz: Geld eines Spielers einfrieren |
 | `/ibeconomy confirm` · `cancel` | Wipe, Import oder Wiederherstellung bestätigen oder abbrechen |
-| `/eco undo <Nr>` | Vorgang rückgängig machen (`#Nr` aus `/eco history`); eine Überweisung geht an den Absender zurück |
+| `/eco undo <Nr>` | Vorgang rückgängig machen (`#Nr` aus `/eco history`); eine Überweisung geht an den Absender zurück. `/eco undo <Spieler>` zeigt die letzten Vorgänge des Spielers; Zeilen in `/eco history` sind anklickbar |
 | `/eco stats [Tage]` | Wirtschaftsstatistik: Summen, erzeugtes und entferntes Geld nach Typ |
 | `/treasury` · `give <Spieler> <Betrag> [Währung] [Karte]` · `take <Betrag> [Währung] [Karte]` | Serverkasse |
 | `/lottery draw` | Lotterie jetzt ziehen |

@@ -88,8 +88,11 @@ public final class DiscordBridge extends Feature {
     }
 
     private void onEvent(Object event, Object discordsrv) {
-        String type = event.getClass().getSimpleName();
-        if (!type.equals("MessageReceivedEvent") && !type.equals("GuildMessageReceivedEvent")) {
+        // Только MessageReceivedEvent: он есть и в JDA 4 (DiscordSRV), и в JDA 5. В JDA 4 на одно сообщение в канале
+        // приходит ещё и GuildMessageReceivedEvent — если слушать оба, бот отвечает дважды.
+        // Only MessageReceivedEvent: it exists in JDA 4 (DiscordSRV) and JDA 5. JDA 4 also fires GuildMessageReceivedEvent
+        // for the same channel message — listening to both made the bot answer twice.
+        if (!event.getClass().getSimpleName().equals("MessageReceivedEvent")) {
             return;
         }
         try {
@@ -118,7 +121,7 @@ public final class DiscordBridge extends Feature {
                 if (command.equals(balanceCommand)) {
                     reply = this.balance(discordsrv, discordId, words.length > 1 ? words[1] : null);
                 } else if (command.equals(topCommand)) {
-                    reply = this.top(words.length > 1 ? words[1] : null);
+                    reply = this.top(words.length > 1 ? words[1] : null, words.length > 2 ? words[2] : null);
                 }
                 if (reply != null) {
                     this.reply(channel, reply);
@@ -166,19 +169,84 @@ public final class DiscordBridge extends Feature {
         return builder.toString();
     }
 
-    private String top(String currencyId) {
-        Currency currency = currencyId == null ? this.plugin.service().currencyManager().primary() : this.plugin.service().currencyManager().get(currencyId);
-        if (currency == null) {
-            return this.text("unknown-currency", "%input%", currencyId, "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
+    /**
+     * !top [валюта] [карта] или !top [карта]. Без карты — карты из top-map: одна, список, через запятую или all.
+     * !top [currency] [map] or !top [map]. Without a map — the maps from top-map: one, a list, comma separated or all.
+     */
+    private String top(String first, String second) {
+        var currencies = this.plugin.service().currencyManager();
+        Currency currency = first == null ? currencies.primary() : currencies.get(first);
+        String map = second;
+        if (currency == null && second == null && this.plugin.service().groups().resolve(first) != null) {
+            currency = currencies.primary();
+            map = first;
         }
-        String group = this.config.getString("top-map", com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP);
-        String resolved = this.plugin.service().groups().resolve(group);
-        group = resolved == null ? group : resolved;
+        if (currency == null) {
+            return this.text("unknown-currency", "%input%", first, "%currencies%", String.join(", ", currencies.ids()));
+        }
+        if (map != null) {
+            String resolved = this.plugin.service().groups().resolve(map);
+            if (resolved == null) {
+                return this.text("unknown-map", "%input%", map, "%maps%", String.join(", ", this.plugin.service().groups().names()));
+            }
+            return this.topOf(currency, resolved, this.config.getInt("top-size", 10));
+        }
+        if (!currency.perWorldGroup()) {
+            return this.topOf(currency, com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP, this.config.getInt("top-size", 10));
+        }
+        List<String> maps = this.topMaps();
+        int size = this.config.getInt("top-size", maps.size() > 1 ? 5 : 10);
+        java.util.LinkedHashSet<String> groups = new java.util.LinkedHashSet<>();
+        for (String entry : maps) {
+            String resolved = this.plugin.service().groups().resolve(entry);
+            groups.add(currency.storageGroup(resolved == null ? entry : resolved));
+        }
+        StringBuilder builder = new StringBuilder();
+        for (String group : groups) {
+            if (builder.length() > 0) {
+                builder.append("\n\n");
+            }
+            builder.append(this.topOf(currency, group, size));
+        }
+        return builder.toString();
+    }
+
+    /** Карты из top-map: список, строка через запятую, all — все группы. / Maps from top-map. */
+    private List<String> topMaps() {
+        List<String> maps = new java.util.ArrayList<>();
+        if (this.config.isList("top-map")) {
+            maps.addAll(this.config.getStringList("top-map"));
+        } else {
+            for (String part : this.config.getString("top-map", com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP).split(",")) {
+                maps.add(part.trim());
+            }
+        }
+        maps.removeIf(String::isBlank);
+        if (maps.size() == 1 && maps.get(0).equalsIgnoreCase("all")) {
+            maps = new java.util.ArrayList<>(this.plugin.service().groups().names());
+            maps.remove(com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP);
+        }
+        if (maps.isEmpty()) {
+            maps.add(com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP);
+        }
+        return maps;
+    }
+
+    private String topOf(Currency currency, String group, int size) {
+        group = currency.storageGroup(group);
+        // онлайн-игрокам сначала обновляем скрытие по праву / refresh the permission hide of online players first
+        for (org.bukkit.entity.Player online : Bukkit.getOnlinePlayers()) {
+            this.plugin.syncTopExempt(online);
+        }
         this.plugin.top().refresh(currency, group);
         List<Rows.Top> top = this.plugin.top().top(currency, group);
-        StringBuilder builder = new StringBuilder(this.text("discord-top-header", "%currency%", currency.namePlural()));
-        for (int i = 0; i < Math.min(10, top.size()); i++) {
+        String title = currency.namePlural() + (currency.perWorldGroup() ? " (" + this.plugin.groupDisplayName(group) + ")" : "");
+        StringBuilder builder = new StringBuilder(this.text("discord-top-header", "%currency%", title));
+        for (int i = 0; i < Math.min(Math.max(1, size), top.size()); i++) {
             builder.append('\n').append(i + 1).append(". ").append(top.get(i).name()).append(" — ").append(Text.strip(currency.format(top.get(i).balance())));
+        }
+        if (top.isEmpty()) {
+            builder.append("\n—");
         }
         return builder.toString();
     }
@@ -187,10 +255,26 @@ public final class DiscordBridge extends Feature {
         return Text.strip(this.plugin.lang().raw(this.plugin.lang().serverLanguage(), key, placeholders));
     }
 
+    /** Discord принимает до 2000 символов — длинный ответ режется по строкам. / Discord allows 2000 chars per message. */
     private void reply(Object channel, String text) {
+        List<String> parts = new java.util.ArrayList<>();
+        StringBuilder part = new StringBuilder();
+        for (String line : text.split("\n", -1)) {
+            if (part.length() + line.length() + 1 > 1900 && part.length() > 0) {
+                parts.add(part.toString());
+                part.setLength(0);
+            }
+            if (part.length() > 0) {
+                part.append('\n');
+            }
+            part.append(line);
+        }
+        parts.add(part.toString());
         try {
-            Object action = channel.getClass().getMethod("sendMessage", CharSequence.class).invoke(channel, text);
-            action.getClass().getMethod("queue").invoke(action);
+            for (String message : parts) {
+                Object action = channel.getClass().getMethod("sendMessage", CharSequence.class).invoke(channel, message);
+                action.getClass().getMethod("queue").invoke(action);
+            }
         } catch (Throwable throwable) {
             this.plugin.getLogger().fine("Discord bot reply failed: " + throwable);
         }

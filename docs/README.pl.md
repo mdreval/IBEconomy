@@ -50,6 +50,11 @@ Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główn
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Historia transakcji"><br><sub>Historia transakcji</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Kursy wymiany"><br><sub>Kursy wymiany</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Menu admina"><br><sub>Menu admina</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Wspólne konta"><br><sub>Wspólne konta</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Informacje o pluginie"><br><sub>Informacje o pluginie</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Placeholdery na scoreboardzie"><br><sub>Placeholdery na scoreboardzie</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Bot Discord: !balance i !top"><br><sub>Bot Discord: !balance i !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: duże przelewy i działania adminów"><br><sub>Discord: duże przelewy i działania adminów</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Potwierdzenie dużego przelewu"><br><sub>Potwierdzenie dużego przelewu</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Statystyki gospodarki: /eco stats"><br><sub>Statystyki gospodarki: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top dla kilku map"><br><sub>Discord: !top dla kilku map</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Historia: kliknij wiersz, aby cofnąć"><br><sub>Historia: kliknij wiersz, aby cofnąć</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Lokaty z przyciskiem [Zamknij przed terminem]"><br><sub>Lokaty z przyciskiem [Zamknij przed terminem]</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Sklep dotacji"><br><sub>Sklep dotacji</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Czek imienny"><br><sub>Czek imienny</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Pożyczki"><br><sub>Pożyczki</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Loteria"><br><sub>Loteria</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Codzienna nagroda i /sell"><br><sub>Codzienna nagroda i /sell</sub></td></tr>
 </table>
 
 ## Wymagania
@@ -195,7 +200,7 @@ Ponadto nowe: czeki imienne `/withdraw <kwota> [waluta] <gracz>` (`banknotes.per
 | `/ibeconomy backup` · `backups` · `restore <plik>` | Kopie zapasowe |
 | `/ibeconomy freeze\|unfreeze <gracz>` · `frozen` | Ochrona: zamroź pieniądze gracza |
 | `/ibeconomy confirm` · `cancel` | Potwierdź lub anuluj wipe, import albo przywrócenie |
-| `/eco undo <nr>` | Cofnij operację (`#nr` z `/eco history`); przelew wraca do nadawcy |
+| `/eco undo <nr>` | Cofnij operację (`#nr` z `/eco history`); przelew wraca do nadawcy. `/eco undo <gracz>` pokaże ostatnie operacje gracza; wiersze `/eco history` są klikalne |
 | `/eco stats [dni]` | Statystyki gospodarki: sumy, pieniądze utworzone i usunięte według typu |
 | `/treasury` · `give <gracz> <kwota> [waluta] [mapa]` · `take <kwota> [waluta] [mapa]` | Skarbiec serwera |
 | `/lottery draw` | Rozlosuj loterię teraz |

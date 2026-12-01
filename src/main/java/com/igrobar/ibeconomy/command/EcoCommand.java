@@ -65,7 +65,19 @@ public final class EcoCommand extends BaseCommand {
             try {
                 id = Long.parseLong(args[1].replace("#", ""));
             } catch (NumberFormatException exception) {
-                lang.send(sender, "undo-not-found", "%id%", args[1]);
+                // /eco undo <игрок> — показать последние операции игрока с номерами
+                // /eco undo <player> — show the player's latest operations with their numbers
+                String input = args[1];
+                plugin.tasks().async(() -> {
+                    EcoService.OfflineTarget target = plugin.service().find(input);
+                    if (target == null) {
+                        lang.send(sender, "undo-not-found", "%id%", input);
+                        lang.sendRaw(sender, "undo-hint");
+                        return;
+                    }
+                    lang.send(sender, "undo-pick", "%player%", target.name());
+                    History.print(plugin, sender, target.uuid(), target.name(), null, 1);
+                });
                 return;
             }
             plugin.tasks().async(() -> plugin.extras().undo().undo(sender, id));
@@ -215,7 +227,7 @@ public final class EcoCommand extends BaseCommand {
             return List.of("1", "7", "30");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("undo")) {
-            return List.of("<id>");
+            return players();
         }
         if (args.length == 2) {
             return players();

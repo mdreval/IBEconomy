@@ -105,6 +105,12 @@ public final class MainCommand extends BaseCommand {
                     }
                     this.plugin.service().accounts().setHiddenFromTop(target.uuid(), hide);
                     this.send(sender, hide ? "top-hidden" : "top-shown", "%player%", target.name());
+                    Player online = org.bukkit.Bukkit.getPlayer(target.uuid());
+                    if (!hide && online != null && online.hasPermission("ibeconomy.top.exempt")) {
+                        // право снова скроет игрока — подсказываем, что убрать / the permission would hide them again
+                        this.send(sender, "top-still-exempt", "%player%", target.name());
+                        this.plugin.service().accounts().setHiddenByPermission(target.uuid(), true);
+                    }
                 });
             }
             case "open" -> this.openFor(sender, label, args);

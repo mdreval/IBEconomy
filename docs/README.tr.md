@@ -50,6 +50,11 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="İşlem geçmişi"><br><sub>İşlem geçmişi</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Döviz kurları"><br><sub>Döviz kurları</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Yönetici menüsü"><br><sub>Yönetici menüsü</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Ortak hesaplar"><br><sub>Ortak hesaplar</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Eklenti bilgisi"><br><sub>Eklenti bilgisi</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Skor tablosunda placeholder'lar"><br><sub>Skor tablosunda placeholder'lar</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Discord botu: !balance ve !top"><br><sub>Discord botu: !balance ve !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: büyük transferler ve admin işlemleri"><br><sub>Discord: büyük transferler ve admin işlemleri</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Büyük transfer onayı"><br><sub>Büyük transfer onayı</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Ekonomi istatistikleri: /eco stats"><br><sub>Ekonomi istatistikleri: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: birden çok harita için !top"><br><sub>Discord: birden çok harita için !top</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Geçmiş: geri almak için satıra tıkla"><br><sub>Geçmiş: geri almak için satıra tıkla</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="[Erken kapat] düğmeli vadeli mevduat"><br><sub>[Erken kapat] düğmeli vadeli mevduat</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Bağış mağazası"><br><sub>Bağış mağazası</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Kişiye özel çek"><br><sub>Kişiye özel çek</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Krediler"><br><sub>Krediler</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Piyango"><br><sub>Piyango</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Günlük ödül ve /sell"><br><sub>Günlük ödül ve /sell</sub></td></tr>
 </table>
 
 ## Gereksinimler
@@ -195,7 +200,7 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
 | `/ibeconomy freeze\|unfreeze <oyuncu>` · `frozen` | Koruma: oyuncunun parasını dondur |
 | `/ibeconomy confirm` · `cancel` | Wipe, içe aktarma veya geri yüklemeyi onayla ya da iptal et |
-| `/eco undo <no>` | Bir işlemi geri al (`/eco history` içindeki `#no`); transfer gönderene geri döner |
+| `/eco undo <no>` | Bir işlemi geri al (`/eco history` içindeki `#no`); transfer gönderene geri döner. `/eco undo <oyuncu>` oyuncunun son işlemlerini gösterir; `/eco history` satırları tıklanabilir |
 | `/eco stats [gün]` | Ekonomi istatistikleri: toplamlar, türe göre oluşan ve çıkan para |
 | `/treasury` · `give <oyuncu> <miktar> [para birimi] [harita]` · `take <miktar> [para birimi] [harita]` | Sunucu hazinesi |
 | `/lottery draw` | Piyangoyu şimdi çek |

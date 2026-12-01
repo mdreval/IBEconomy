@@ -141,6 +141,15 @@ public final class IBEconomy extends JavaPlugin {
         this.extras.registerListeners();
         // DiscordSRV подключается к Discord позже нас / DiscordSRV connects after us
         this.tasks.globalLater(this.extras::startLate, 200L);
+        // CMI и другие могут занять наши команды уже после запуска — возвращаем их
+        // CMI and others may take our commands after startup — take them back
+        this.tasks.globalLater(() -> {
+            int taken = this.commands.reassert();
+            if (taken > 0) {
+                this.getLogger().info("Took back " + taken + " command names from other plugins (commands.override-other-plugins: true).");
+                this.commands.syncPlayers();
+            }
+        }, 100L);
         this.startWeb();
 
         this.commands = new CommandRegistry(this);
@@ -439,7 +448,14 @@ public final class IBEconomy extends JavaPlugin {
             long interest = this.settings.bankInterestMinutes * 1200L;
             this.timers.add(this.tasks.asyncTimer(this.bank::payInterest, interest, interest));
         }
-        this.timers.add(this.tasks.asyncTimer(this.extras::minute, 1200L, 1200L));
+        this.timers.add(this.tasks.asyncTimer(() -> {
+            // право ibeconomy.top.exempt могли поменять в LuckPerms — обновляем без перезахода
+            // ibeconomy.top.exempt may have changed in LuckPerms — apply it without a rejoin
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                this.syncTopExempt(online);
+            }
+            this.extras.minute();
+        }, 1200L, 1200L));
         if (this.settings.backupHours > 0) {
             long period = this.settings.backupHours * 72_000L;
             this.timers.add(this.tasks.asyncTimer(() -> {

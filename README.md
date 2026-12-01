@@ -50,6 +50,11 @@ A multi-currency economy plugin for Minecraft servers. One primary currency for 
 <tr><td align="center" width="50%"><img src="docs/images/screenshots/06-history.png" alt="Transaction history"><br><sub>Transaction history</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/11-exchange.png" alt="Exchange rates"><br><sub>Exchange rates</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/screenshots/10-admin-menu.png" alt="Admin menu"><br><sub>Admin menu</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/12-shared-accounts.png" alt="Shared accounts"><br><sub>Shared accounts</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/screenshots/07-info.png" alt="Plugin info"><br><sub>Plugin info</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/08-placeholders.png" alt="Placeholders on a scoreboard"><br><sub>Placeholders on a scoreboard</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/screenshots/14-discord-bot.png" alt="Discord bot: !balance and !top"><br><sub>Discord bot: !balance and !top</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/13-discord-notifications.png" alt="Discord: large transfers and admin actions"><br><sub>Discord: large transfers and admin actions</sub><br><br><img src="docs/images/screenshots/15-pay-confirm.png" alt="Confirmation of a large transfer"><br><sub>Confirmation of a large transfer</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/screenshots/16-eco-stats.png" alt="Economy statistics: /eco stats"><br><sub>Economy statistics: /eco stats</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/17-discord-top-maps.png" alt="Discord: !top for several maps"><br><sub>Discord: !top for several maps</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/screenshots/18-history-undo.png" alt="History: click a line to undo"><br><sub>History: click a line to undo</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/21-term-deposits.png" alt="Term deposits with a [Close early] button"><br><sub>Term deposits with a [Close early] button</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/screenshots/19-donation-shop.png" alt="Donation shop"><br><sub>Donation shop</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/20-personal-banknote.png" alt="Personal banknote"><br><sub>Personal banknote</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/screenshots/22-loan.png" alt="Loans"><br><sub>Loans</sub></td><td align="center" width="50%"><img src="docs/images/screenshots/23-lottery.png" alt="Lottery"><br><sub>Lottery</sub><br><br><img src="docs/images/screenshots/24-daily-sell.png" alt="Daily reward and /sell"><br><sub>Daily reward and /sell</sub></td></tr>
 </table>
 
 ## Requirements
@@ -195,7 +200,7 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/ibeconomy backup` · `backups` · `restore <file>` | Backups |
 | `/ibeconomy freeze\|unfreeze <player>` · `frozen` | Protection: freeze a player's money |
 | `/ibeconomy confirm` · `cancel` | Confirm or cancel a wipe, import or restore |
-| `/eco undo <id>` | Undo an operation (the `#id` from `/eco history`); a transfer is returned to the sender |
+| `/eco undo <id>` | Undo an operation (the `#id` from `/eco history`); a transfer is returned to the sender. `/eco undo <player>` shows the player's latest operations; lines in `/eco history` are clickable |
 | `/eco stats [days]` | Economy statistics: totals, money created and removed by type |
 | `/treasury` · `give <player> <amount> [currency] [map]` · `take <amount> [currency] [map]` | Server treasury |
 | `/lottery draw` | Draw the lottery now |

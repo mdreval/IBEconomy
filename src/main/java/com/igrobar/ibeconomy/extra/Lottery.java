@@ -48,9 +48,11 @@ public final class Lottery extends Feature {
 
     long next() {
         try {
-            return number(this.storage().getMeta("lottery.next"), 0);
+            long next = number(this.storage().getMeta("lottery.next"), 0);
+            // розыгрыш ещё не назначен (первый запуск) — показываем полный срок / not scheduled yet — show the full period
+            return next == 0 ? System.currentTimeMillis() + this.interval() : next;
         } catch (SQLException exception) {
-            return 0;
+            return System.currentTimeMillis() + this.interval();
         }
     }
 
@@ -76,9 +78,9 @@ public final class Lottery extends Feature {
         if (!this.primary()) {
             return;
         }
-        long next = this.next();
         long now = System.currentTimeMillis();
         try {
+            long next = number(this.storage().getMeta("lottery.next"), 0);
             if (next == 0) {
                 this.storage().setMeta("lottery.next", String.valueOf(now + this.interval()));
                 return;
@@ -93,7 +95,9 @@ public final class Lottery extends Feature {
     }
 
     /** Розыгрыш на всех картах (в фоне). / Draw on every map (background). */
-    public synchronized void draw() throws SQLException {
+    /** @return сколько карт перенесено из-за нехватки участников / how many maps were carried over for too few players */
+    public synchronized int draw() throws SQLException {
+        int carried = 0;
         Map<String, List<Rows.Record>> byGroup = new HashMap<>();
         for (Rows.Record record : this.storage().records(KIND, null)) {
             byGroup.computeIfAbsent(record.group(), key -> new ArrayList<>()).add(record);
@@ -104,6 +108,11 @@ public final class Lottery extends Feature {
             String group = entry.getKey();
             if (tickets.size() < minPlayers) {
                 // мало участников — билеты и банк переходят на следующий розыгрыш / too few players — carried over
+                carried++;
+                for (Rows.Record record : tickets) {
+                    this.tell(record.uuid(), "lottery-carried", "%min%", String.valueOf(minPlayers),
+                            "%pot%", this.currency(record.currency()).format(this.pot(group)));
+                }
                 continue;
             }
             long total = 0;
@@ -142,6 +151,7 @@ public final class Lottery extends Feature {
                 this.plugin.discord().send(":tickets: " + name + " — " + com.igrobar.ibeconomy.util.Text.strip(amount));
             }
         }
+        return carried;
     }
 
     @Override
@@ -159,8 +169,9 @@ public final class Lottery extends Feature {
                     this.async(() -> {
                         try {
                             lottery.storage().setMeta("lottery.next", String.valueOf(System.currentTimeMillis() + lottery.interval()));
-                            lottery.draw();
-                            this.send(sender, "lottery-drawn");
+                            int carried = lottery.draw();
+                            this.send(sender, carried > 0 ? "lottery-drawn-carried" : "lottery-drawn",
+                                    "%min%", String.valueOf(Math.max(1, lottery.config.getInt("min-players", 2))));
                         } catch (SQLException exception) {
                             this.send(sender, "error", "%error%", exception.getMessage());
                         }

@@ -50,6 +50,11 @@
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Історія операцій"><br><sub>Історія операцій</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Курси обміну"><br><sub>Курси обміну</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Меню адміна"><br><sub>Меню адміна</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Спільні рахунки"><br><sub>Спільні рахунки</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Інформація про плагін"><br><sub>Інформація про плагін</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Плейсхолдери на скорборді"><br><sub>Плейсхолдери на скорборді</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Бот Discord: !balance і !top"><br><sub>Бот Discord: !balance і !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: великі перекази й дії адмінів"><br><sub>Discord: великі перекази й дії адмінів</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Підтвердження великого переказу"><br><sub>Підтвердження великого переказу</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Статистика економіки: /eco stats"><br><sub>Статистика економіки: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top за кількома картами"><br><sub>Discord: !top за кількома картами</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Історія: натисніть на рядок, щоб скасувати"><br><sub>Історія: натисніть на рядок, щоб скасувати</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Строкові вклади з кнопкою [Закрити достроково]"><br><sub>Строкові вклади з кнопкою [Закрити достроково]</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Донат-магазин"><br><sub>Донат-магазин</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Іменний чек"><br><sub>Іменний чек</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Кредити"><br><sub>Кредити</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Лотерея"><br><sub>Лотерея</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Щоденна нагорода і /sell"><br><sub>Щоденна нагорода і /sell</sub></td></tr>
 </table>
 
 ## Вимоги
@@ -195,7 +200,7 @@
 | `/ibeconomy backup` · `backups` · `restore <файл>` | Резервні копії |
 | `/ibeconomy freeze\|unfreeze <гравець>` · `frozen` | Захист: заморозити гроші гравця |
 | `/ibeconomy confirm` · `cancel` | Підтвердити або скасувати вайп, імпорт чи відновлення |
-| `/eco undo <номер>` | Скасувати операцію (`#номер` з `/eco history`); переказ повертається відправнику |
+| `/eco undo <номер>` | Скасувати операцію (`#номер` з `/eco history`); переказ повертається відправнику. `/eco undo <гравець>` покаже останні операції гравця; рядки `/eco history` клікабельні |
 | `/eco stats [дні]` | Статистика економіки: підсумки, скільки грошей створено й вилучено за типами |
 | `/treasury` · `give <гравець> <сума> [валюта] [карта]` · `take <сума> [валюта] [карта]` | Скарбниця сервера |
 | `/lottery draw` | Розіграти лотерею зараз |

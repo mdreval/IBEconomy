@@ -842,7 +842,13 @@ discord-bot:
   enabled: false
   prefix: "!"
   channels: []
+  # Для каких карт !top без карты: одна (virus), список ([virus, anarchy, survival]) или all — все группы.
+  # Можно писать мир или группу: Virus, virus, virus_group. !top anarchy — топ одной карты.
+  # Which maps !top shows without a map: one (virus), a list ([virus, anarchy, survival]) or all — every group.
+  # A world or a group name works: Virus, virus, virus_group. !top anarchy — the top of one map.
   top-map: default
+  # Сколько строк в топе (несколько карт — по умолчанию 5 на карту) / Lines per top (several maps — 5 each by default)
+  top-size: 10
   commands:
     balance: balance
     top: top

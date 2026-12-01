@@ -50,6 +50,11 @@ Plugin de economía con varias monedas para servidores de Minecraft. Una moneda 
 <tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Historial de transacciones"><br><sub>Historial de transacciones</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Tipos de cambio"><br><sub>Tipos de cambio</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Menú de administrador"><br><sub>Menú de administrador</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Cuentas compartidas"><br><sub>Cuentas compartidas</sub></td></tr>
 <tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Información del plugin"><br><sub>Información del plugin</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Placeholders en el scoreboard"><br><sub>Placeholders en el scoreboard</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Bot de Discord: !balance y !top"><br><sub>Bot de Discord: !balance y !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: transferencias grandes y acciones de admins"><br><sub>Discord: transferencias grandes y acciones de admins</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Confirmación de una transferencia grande"><br><sub>Confirmación de una transferencia grande</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Estadísticas de la economía: /eco stats"><br><sub>Estadísticas de la economía: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top de varios mapas"><br><sub>Discord: !top de varios mapas</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Historial: clic en una línea para deshacer"><br><sub>Historial: clic en una línea para deshacer</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Depósitos a plazo con botón [Cerrar antes]"><br><sub>Depósitos a plazo con botón [Cerrar antes]</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Tienda de donación"><br><sub>Tienda de donación</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Cheque nominativo"><br><sub>Cheque nominativo</sub></td></tr>
+<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Préstamos"><br><sub>Préstamos</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Lotería"><br><sub>Lotería</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Recompensa diaria y /sell"><br><sub>Recompensa diaria y /sell</sub></td></tr>
 </table>
 
 ## Requisitos
@@ -195,7 +200,7 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `/ibeconomy backup` · `backups` · `restore <archivo>` | Copias de seguridad |
 | `/ibeconomy freeze\|unfreeze <jugador>` · `frozen` | Protección: congelar el dinero de un jugador |
 | `/ibeconomy confirm` · `cancel` | Confirmar o cancelar un wipe, importación o restauración |
-| `/eco undo <n.º>` | Deshacer una operación (`#n.º` de `/eco history`); una transferencia vuelve al remitente |
+| `/eco undo <n.º>` | Deshacer una operación (`#n.º` de `/eco history`); una transferencia vuelve al remitente. `/eco undo <jugador>` muestra sus últimas operaciones; las líneas de `/eco history` son clicables |
 | `/eco stats [días]` | Estadísticas de la economía: totales, dinero creado y retirado por tipo |
 | `/treasury` · `give <jugador> <cantidad> [moneda] [mapa]` · `take <cantidad> [moneda] [mapa]` | Tesoro del servidor |
 | `/lottery draw` | Sortear la lotería ahora |
