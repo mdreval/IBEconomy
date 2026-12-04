@@ -138,7 +138,7 @@ Remplacez le jar et redémarrez le serveur. La nouvelle section `join-message` e
 - **Tête :** une image 8×8 depuis `head.url` (mc-heads.net par pseudo). Si elle ne se charge pas, le visage de Steve s'affiche ; `head.enabled: false` — texte seul.
 - **Récompense du jour sur la bonne carte.** Dans le hub, `/daily` affiche des boutons de cartes et le joueur choisit où va la récompense ; `/daily <carte>` l'envoie directement. Hub : `daily.hub-maps` (par défaut `hub, lobby, spawn`) ; cartes autorisées : `daily.reward-maps` (vide — toutes les cartes de `world-groups`).
 - `/ibeconomy welcome [joueur]` — voir l'accueil sans se reconnecter.
-- **Nouveaux placeholders :** `%ibeco_balances%` / `%ibeco_balances_<monnaie>%` — l'argent de chaque carte sur une ligne (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<carte>%` — épargne en banque. `%ibeco_balances%` marche aussi avec `join-message.enabled: false`.
+- **Nouveaux placeholders :** `%ibeco_balances%` / `%ibeco_balances_<monnaie>%` — l'argent de chaque carte sur une ligne (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<carte>%` — épargne en banque. `%ibeco_balances%` marche aussi avec `join-message.enabled: false`. Cartes : `join-message.maps` (vide — toutes les cartes de `world-groups`) sans `join-message.hide-maps` ; noms tirés de `group-names` ; les cartes à 0 sont aussi affichées.
 
 <p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Accueil à la connexion" width="640"><br><sub>Accueil à la connexion</sub></p>
 

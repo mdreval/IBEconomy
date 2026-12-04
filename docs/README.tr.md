@@ -138,7 +138,7 @@ Jar dosyasını değiştirip sunucuyu yeniden başlatın. Yeni `join-message` b�
 - **Kafa:** `head.url` adresinden 8×8 resim (isme göre mc-heads.net). Yüklenemezse Steve'in yüzü gösterilir; `head.enabled: false` — yalnızca metin.
 - **Günlük ödül doğru haritaya.** Hub'da `/daily` harita düğmeleri gösterir ve oyuncu ödülün nereye gideceğini seçer; `/daily <harita>` doğrudan gönderir. Hub: `daily.hub-maps` (varsayılan `hub, lobby, spawn`); izinli haritalar: `daily.reward-maps` (boş — `world-groups` içindeki tüm haritalar).
 - `/ibeconomy welcome [oyuncu]` — yeniden girmeden karşılamayı görün.
-- **Yeni placeholder'lar:** `%ibeco_balances%` / `%ibeco_balances_<para birimi>%` — tüm haritalardaki para tek satırda (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<harita>%` — bankadaki birikim. `%ibeco_balances%`, `join-message.enabled: false` iken de çalışır.
+- **Yeni placeholder'lar:** `%ibeco_balances%` / `%ibeco_balances_<para birimi>%` — tüm haritalardaki para tek satırda (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<harita>%` — bankadaki birikim. `%ibeco_balances%`, `join-message.enabled: false` iken de çalışır. Haritalar: `join-message.maps` (boş — `world-groups` içindeki tüm haritalar), `join-message.hide-maps` hariç; adlar `group-names`'ten; 0 olan haritalar da gösterilir.
 
 <p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Giriş karşılaması" width="640"><br><sub>Giriş karşılaması</sub></p>
 

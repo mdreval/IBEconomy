@@ -138,7 +138,7 @@ Substitua o jar e reinicie o servidor. A nova seção `join-message` é adiciona
 - **Cabeça:** uma imagem 8×8 de `head.url` (mc-heads.net pelo nome). Se não carregar, aparece o rosto do Steve; `head.enabled: false` — só texto.
 - **Recompensa diária no mapa certo.** No hub, `/daily` mostra botões de mapas e o jogador escolhe para onde vai a recompensa; `/daily <mapa>` envia direto. Hub: `daily.hub-maps` (padrão `hub, lobby, spawn`); mapas permitidos: `daily.reward-maps` (vazio — todos os mapas de `world-groups`).
 - `/ibeconomy welcome [jogador]` — ver a saudação sem entrar de novo.
-- **Novos placeholders:** `%ibeco_balances%` / `%ibeco_balances_<moeda>%` — o dinheiro de cada mapa em uma linha (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<mapa>%` — poupança no banco. `%ibeco_balances%` funciona mesmo com `join-message.enabled: false`.
+- **Novos placeholders:** `%ibeco_balances%` / `%ibeco_balances_<moeda>%` — o dinheiro de cada mapa em uma linha (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<mapa>%` — poupança no banco. `%ibeco_balances%` funciona mesmo com `join-message.enabled: false`. Mapas: `join-message.maps` (vazio — todos os mapas de `world-groups`) sem `join-message.hide-maps`; nomes de `group-names`; mapas com 0 também aparecem.
 
 <p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Saudação ao entrar" width="640"><br><sub>Saudação ao entrar</sub></p>
 

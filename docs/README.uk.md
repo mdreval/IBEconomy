@@ -138,7 +138,7 @@
 - **Голова:** картинка 8×8 за посиланням `head.url` (mc-heads.net за ніком). Якщо не завантажилася — обличчя Стіва; `head.enabled: false` — лише текст.
 - **Нагорода дня — на потрібну карту.** У хабі `/daily` показує кнопки з картами, і гравець обирає, куди отримати нагороду; `/daily <карта>` — одразу на карту. Хаб: `daily.hub-maps` (за замовчуванням `hub, lobby, spawn`); куди можна: `daily.reward-maps` (порожньо — усі карти з `world-groups`).
 - `/ibeconomy welcome [гравець]` — подивитися привітання без перезаходу.
-- **Нові плейсхолдери:** `%ibeco_balances%` / `%ibeco_balances_<валюта>%` — гроші на всіх картах одним рядком (`Виживання: $12,450 · Анархія: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<карта>%` — вклад у банку. `%ibeco_balances%` працює і при `join-message.enabled: false`.
+- **Нові плейсхолдери:** `%ibeco_balances%` / `%ibeco_balances_<валюта>%` — гроші на всіх картах одним рядком (`Виживання: $12,450 · Анархія: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<карта>%` — вклад у банку. `%ibeco_balances%` працює і при `join-message.enabled: false`. Карти: `join-message.maps` (порожньо — усі карти з `world-groups`) без `join-message.hide-maps`; назви — з `group-names`; карти з нулем теж показуються.
 
 <p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Привітання під час входу" width="640"><br><sub>Привітання під час входу</sub></p>
 

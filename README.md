@@ -138,7 +138,7 @@ Replace the jar and restart the server. The new `join-message` section is added 
 - **Head:** an 8×8 picture from `head.url` (mc-heads.net by name). If it can't be loaded, Steve's face is shown; `head.enabled: false` — text only.
 - **Daily reward on the right map.** In the hub `/daily` shows map buttons and the player picks where the reward goes; `/daily <map>` sends it straight there. Hub maps: `daily.hub-maps` (default `hub, lobby, spawn`); allowed maps: `daily.reward-maps` (empty — every map from `world-groups`).
 - `/ibeconomy welcome [player]` — see the greeting without rejoining.
-- **New placeholders:** `%ibeco_balances%` / `%ibeco_balances_<currency>%` — money on every map in one line (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<map>%` — bank savings. `%ibeco_balances%` works even with `join-message.enabled: false`.
+- **New placeholders:** `%ibeco_balances%` / `%ibeco_balances_<currency>%` — money on every map in one line (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<map>%` — bank savings. `%ibeco_balances%` works even with `join-message.enabled: false`. Maps: `join-message.maps` (empty — every map from `world-groups`) without `join-message.hide-maps`; names from `group-names`; maps with 0 are shown too.
 
 <p align="center"><img src="docs/images/screenshots/36-join-greeting.png?v=2" alt="Join greeting" width="640"><br><sub>Join greeting</sub></p>
 

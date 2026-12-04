@@ -138,7 +138,7 @@
 - **头像：** 来自 `head.url` 的 8×8 图片（按名字从 mc-heads.net 获取）。加载失败时显示 Steve 的脸；`head.enabled: false` 时只显示文字。
 - **每日奖励发到正确的地图。** 在大厅中，`/daily` 会显示地图按钮，由玩家选择奖励发到哪里；`/daily <地图>` 直接发到该地图。大厅：`daily.hub-maps`（默认 `hub, lobby, spawn`）；允许的地图：`daily.reward-maps`（留空 — `world-groups` 中的所有地图）。
 - `/ibeconomy welcome [玩家]` — 无需重新进入即可查看欢迎信息。
-- **新占位符：** `%ibeco_balances%` / `%ibeco_balances_<货币>%` — 一行显示所有地图的资金（`Survival: $12,450 · Anarchy: $3,120`），`%ibeco_bank%` / `%ibeco_bank_<地图>%` — 银行存款。即使 `join-message.enabled: false`，`%ibeco_balances%` 也可用。
+- **新占位符：** `%ibeco_balances%` / `%ibeco_balances_<货币>%` — 一行显示所有地图的资金（`Survival: $12,450 · Anarchy: $3,120`），`%ibeco_bank%` / `%ibeco_bank_<地图>%` — 银行存款。即使 `join-message.enabled: false`，`%ibeco_balances%` 也可用。 地图：`join-message.maps`（留空 — `world-groups` 中的所有地图），不含 `join-message.hide-maps`；名称来自 `group-names`；余额为 0 的地图也会显示。
 
 <p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="进入欢迎信息" width="640"><br><sub>进入欢迎信息</sub></p>
 
