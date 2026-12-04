@@ -129,6 +129,17 @@ For several servers behind BungeeCord, Velocity or Waterfall that share money:
 
 How it works: every balance change goes straight to the database as one atomic statement, so money cannot be lost or spent twice, even if a player uses two servers at once. The other servers get a short "balance changed" message and re-read that balance. Paying a player on another server works, and the "you received money" message reaches them there. The top, history, banknotes, shared accounts and protection freezes are shared too. Nothing has to be installed on the proxy itself.
 
+## What's new in 1.1.4
+
+Replace the jar and restart the server. `config.yml` is updated by itself: in `update-check` the old `interval-hours` becomes `interval-seconds` and `github-fallback` is added, your other settings stay.
+
+- **Update check works on more servers.** Spigot is asked the same way as other plugins do it; in 1.1.2–1.1.3 the request could fail silently on some cores (for example Youer), so no notice appeared.
+- **GitHub Releases as a fallback.** If Spigot does not answer, the plugin checks GitHub Releases (`github-fallback: true`); the [Download] button then leads to GitHub.
+- **Errors are shown.** If a check fails, the console gets the reason once (HTTP code or error) and a line when it works again.
+- **`/ibeconomy update`** — check right now and see the answer (works even with `enabled: false`).
+- **Interval in seconds:** `interval-seconds` (at least 60): `600` = 10 minutes, `1800` = 30 minutes, `3600` = 1 hour (default), `10800` = 3 hours. The check is on by default, even if the section is missing from `config.yml`.
+- **Admin menu:** a player's balances have a **← Back** button to the player list, and the operation history opened from there has a Back button to the balances.
+
 ## What's new in 1.1.2
 
 Every feature has its own section in `config.yml` with `enabled: true/false`. After the update the new sections are **appended to your config.yml automatically** and new texts are added to `lang/*.yml`. Restart the server fully (not `/reload`).
@@ -142,7 +153,7 @@ Every feature has its own section in `config.yml` with `enabled: true/false`. Af
 | Website top-up of the donation currency (console only) | `donations` | on | `ibtopup` |
 | Top holograms: richest, top earners this week, today | `holograms` | on | `/ibholo` |
 | Public top page for players, own port 8156 | `public-top` | on | — |
-| Update check: console and admins on join are told when a new version is out, with a download link | `update-check` | on | — |
+| Update check: console and admins on join are told when a new version is out, with a download link (Spigot, GitHub Releases if Spigot does not answer). Check by hand: `/ibeconomy update` | `update-check` | on | — |
 | Web panel charts: day, week, month, half a year | `stats` | on | web panel |
 | Import from CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/ibeconomy startbalance <currency> <map> <amount\|default>` | Starting balance for new players on a map |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Import balances (CMI, XConomy and TNE from their SQLite database) |
 | `/ibeconomy hide\|unhide <player>` | Hide a player from the top |
-| `/ibeconomy menu` | Admin menu: players → balances, click to give or take |
+| `/ibeconomy menu` | Admin menu: players → balances, click to give or take; ← Back returns to the player list |
+| `/ibeconomy update` | Check for a new version right now |
 | `/ibeconomy backup` · `backups` · `restore <file>` | Backups |
 | `/ibeconomy freeze\|unfreeze <player>` · `frozen` | Protection: freeze a player's money |
 | `/ibeconomy confirm` · `cancel` | Confirm or cancel a wipe, import or restore |

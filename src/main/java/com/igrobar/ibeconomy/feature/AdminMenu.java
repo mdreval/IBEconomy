@@ -23,6 +23,8 @@ import org.bukkit.inventory.meta.SkullMeta;
  * Admin menu: online players → a player's balances. Left — give a step, right — take a step, Shift — ×10.
  */
 public final class AdminMenu implements MenuHolder {
+    /** Кнопка «Назад» в меню игрока. / The Back button in the player menu. */
+    static final int BACK_SLOT = 18;
     private final List<UUID> players = new ArrayList<>();
     private final UUID target;
     private final String targetName;
@@ -89,7 +91,7 @@ public final class AdminMenu implements MenuHolder {
             }
             plugin.tasks().player(admin, () -> {
                 menu.inventory = Bukkit.createInventory(menu, 27, plugin.lang().get(admin, "menu-admin-player-title", "%player%", targetName));
-                for (int i = 0; i < items.size() && i < 18; i++) {
+                for (int i = 0; i < items.size() && i < BACK_SLOT; i++) {
                     menu.inventory.setItem(i, items.get(i));
                 }
                 ItemStack history = new ItemStack(Material.BOOK);
@@ -99,6 +101,14 @@ public final class AdminMenu implements MenuHolder {
                     history.setItemMeta(meta);
                 }
                 menu.inventory.setItem(22, history);
+                // 1.1.4: назад к списку игроков / back to the player list
+                ItemStack back = new ItemStack(Material.ARROW);
+                ItemMeta backMeta = back.getItemMeta();
+                if (backMeta != null) {
+                    backMeta.setDisplayName(plugin.lang().get(admin, "menu-back"));
+                    back.setItemMeta(backMeta);
+                }
+                menu.inventory.setItem(BACK_SLOT, back);
                 admin.openInventory(menu.inventory);
             });
         });
@@ -118,11 +128,15 @@ public final class AdminMenu implements MenuHolder {
             }
             return;
         }
-        if (slot == 22) {
-            HistoryMenu.open(plugin, admin, this.target, this.targetName, null, 0);
+        if (slot == BACK_SLOT) {
+            openPlayers(plugin, admin);
             return;
         }
-        if (slot < 0 || slot >= this.currencies.size()) {
+        if (slot == 22) {
+            HistoryMenu.open(plugin, admin, this.target, this.targetName, null, 0, true);
+            return;
+        }
+        if (slot < 0 || slot >= BACK_SLOT || slot >= this.currencies.size()) {
             return;
         }
         Currency currency = this.currencies.get(slot);

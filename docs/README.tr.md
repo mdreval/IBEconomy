@@ -129,6 +129,17 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
 
+## 1.1.4'teki yenilikler
+
+Jar dosyasını değiştirip sunucuyu yeniden başlatın. `config.yml` kendiliğinden güncellenir: `update-check` içinde eski `interval-hours`, `interval-seconds` olur ve `github-fallback` eklenir; diğer ayarlarınız kalır.
+
+- **Güncelleme kontrolü daha çok sunucuda çalışıyor.** Spigot'a diğer eklentilerin yaptığı gibi sorulur; 1.1.2–1.1.3'te bazı çekirdeklerde (örneğin Youer) istek sessizce başarısız olabiliyor ve bildirim gelmiyordu.
+- **Yedek olarak GitHub Releases.** Spigot yanıt vermezse eklenti GitHub Releases'ı kontrol eder (`github-fallback: true`); [İndir] düğmesi o zaman GitHub'a götürür.
+- **Hatalar görünür.** Kontrol başarısız olursa nedeni (HTTP kodu veya hata) konsola bir kez yazılır, tekrar çalıştığında da bir satır.
+- **`/ibeconomy update`** — hemen kontrol edip yanıtı görün (`enabled: false` iken bile çalışır).
+- **Saniye cinsinden aralık:** `interval-seconds` (en az 60): `600` = 10 dakika, `1800` = 30 dakika, `3600` = 1 saat (varsayılan), `10800` = 3 saat. Kontrol varsayılan olarak açıktır, `config.yml` içinde bölüm olmasa bile.
+- **Yönetici menüsü:** oyuncunun bakiyelerinde oyuncu listesine dönen **← Geri** düğmesi, oradan açılan işlem geçmişinde de bakiyelere dönen Geri düğmesi var.
+
 ## 1.1.2'deki yenilikler
 
 Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Güncellemeden sonra yeni bölümler **config.yml dosyanın sonuna otomatik eklenir**, yeni metinler `lang/*.yml` dosyalarına. Sunucuyu tamamen yeniden başlat (`/reload` değil).
@@ -142,7 +153,7 @@ Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü 
 | Bağış para biriminin siteden yüklenmesi (yalnızca konsol) | `donations` | açık | `ibtopup` |
 | Sıralama hologramları: en zenginler, haftanın ve bugünün en çok kazananları | `holograms` | açık | `/ibholo` |
 | Oyuncular için herkese açık sıralama sayfası, kendi portu 8156 | `public-top` | açık | — |
-| Güncelleme kontrolü: yeni sürüm çıktığında konsola ve girişte yöneticilere indirme bağlantısıyla bildirilir | `update-check` | açık | — |
+| Güncelleme kontrolü: yeni sürüm çıktığında konsola ve girişte yöneticilere indirme bağlantısıyla bildirilir (Spigot; Spigot yanıt vermezse GitHub Releases). Elle: `/ibeconomy update` | `update-check` | açık | — |
 | Web paneli grafikleri: gün, hafta, ay, yarım yıl | `stats` | açık | web paneli |
 | CMI, XConomy, TheNewEconomy'den içe aktarma | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/ibeconomy startbalance <para birimi> <harita> <miktar\|default>` | Bir haritadaki yeni oyuncuların başlangıç bakiyesi |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Bakiyeleri içe aktar (CMI, XConomy ve TNE SQLite veritabanlarından) |
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
-| `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al |
+| `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner |
+| `/ibeconomy update` | Yeni sürümü hemen kontrol et |
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
 | `/ibeconomy freeze\|unfreeze <oyuncu>` · `frozen` | Koruma: oyuncunun parasını dondur |
 | `/ibeconomy confirm` · `cancel` | Wipe, içe aktarma veya geri yüklemeyi onayla ya da iptal et |

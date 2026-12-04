@@ -62,11 +62,11 @@ grep -q 'Done (' server.log || { cd "$ROOT"; fail "The server did not start in 1
 # 4. Команды плагина из консоли / plugin commands from the console
 for command in "ibeconomy info" "ibeconomy currencies" "ibeconomy groups" "ibeconomy backup" "eco give CiPlayer 10" \
     "eco history CiPlayer" "eco stats 7" "eco undo 1" "treasury" "treasury give CiPlayer 1" "lottery draw" "loan info CiPlayer" \
-    "ibeconomy reload" "ibeconomy info" "eco stats"; do
+    "ibeconomy reload" "ibeconomy info" "eco stats" "ibeconomy update"; do
   echo "$command" >&3
   sleep 2
 done
-sleep 3
+sleep 12
 echo "stop" >&3
 for i in $(seq 1 120); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
 kill -9 "$PID" 2>/dev/null || true
@@ -81,6 +81,7 @@ fi
 grep -q 'Backup saved' run/server.log || fail "/ibeconomy backup did not answer"
 grep -qE 'Economy statistics|Статистика экономики' run/server.log || fail "/eco stats did not answer"
 grep -qE 'Server treasury|Казна сервера' run/server.log || fail "/treasury did not answer"
+grep -qE 'You have the latest version|A new version of IB Economy|Could not check for updates' run/server.log || fail "/ibeconomy update did not answer"
 if grep -q 'Unknown command' run/server.log; then grep -n 'Unknown command' run/server.log; fail "A 1.1 command was not registered"; fi
 if [ "$MODE" != "single" ]; then
   grep -q 'Network mode is on' run/server.log || fail "Network mode did not start"

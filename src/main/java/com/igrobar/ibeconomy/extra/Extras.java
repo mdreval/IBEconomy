@@ -219,4 +219,8 @@ public final class Extras {
     public Holograms holograms() {
         return this.holograms;
     }
+
+    public UpdateChecker updateChecker() {
+        return this.updateChecker;
+    }
 }

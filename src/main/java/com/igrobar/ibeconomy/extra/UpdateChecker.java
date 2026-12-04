@@ -1,31 +1,55 @@
 package com.igrobar.ibeconomy.extra;
 
 import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.platform.Tasks;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * Проверка обновлений: при запуске и раз в interval-hours спрашивает последнюю версию (GitHub Releases или Spigot)
- * и пишет в консоль и админам при входе. Ничего не скачивает и не устанавливает.
- * Update check: on startup and every interval-hours asks for the latest version (GitHub Releases or Spigot)
- * and tells the console and admins on join. Nothing is downloaded or installed.
+ * Проверка обновлений: при запуске и раз в interval-seconds спрашивает последнюю версию у Spigot,
+ * а если Spigot не ответил — у GitHub Releases. Пишет в консоль и админам при входе. Ничего не скачивает.
+ * Update check: on startup and every interval-seconds asks Spigot for the latest version,
+ * and GitHub Releases when Spigot does not answer. Tells the console and admins on join. Nothing is downloaded.
  */
 public final class UpdateChecker extends Feature {
     static final String GITHUB_API = "https://api.github.com/repos/mdreval/IBEconomy/releases/latest";
     static final String GITHUB_PAGE = "https://github.com/mdreval/IBEconomy/releases/latest";
+    static final long DEFAULT_INTERVAL = 3600;
+    static final long MIN_INTERVAL = 60;
     private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?([^\"]+)\"");
 
+    /** Ответ проверки. / Check result. */
+    record Result(String version, String source, String url, String error) {
+        boolean ok() {
+            return this.version != null;
+        }
+    }
+
+    /** Источник ответил не так, как нужно. / The source did not answer as expected. */
+    static final class CheckFailed extends IOException {
+        CheckFailed(String reason) {
+            super(reason);
+        }
+    }
+
     private volatile String latest;
-    private volatile long lastCheck;
-    private volatile boolean scheduled;
+    private volatile String latestUrl;
+    private volatile String lastError;
+    private volatile boolean started;
+    private Tasks.Handle timer;
+    private long timerInterval;
 
     public UpdateChecker(IBEconomy plugin) {
         super(plugin);
@@ -41,69 +65,177 @@ public final class UpdateChecker extends Feature {
         return true;
     }
 
+    /** Проверка включена, даже если раздела нет в config.yml. / Enabled even without the section in config.yml. */
     @Override
-    protected void reloaded() {
-        if (this.enabled && !this.scheduled) {
-            this.scheduled = true;
-            // через 10 секунд после запуска, чтобы не мешать загрузке / 10 s after startup so it doesn't slow loading
-            this.plugin.tasks().globalLater(() -> this.plugin.tasks().async(this::check), 200L);
-        }
+    protected boolean enabledWithoutSection() {
+        return true;
     }
 
     @Override
-    public void minute() {
-        long interval = Math.max(1, this.config.getLong("interval-hours", 12)) * 3_600_000L;
-        if (this.lastCheck > 0 && System.currentTimeMillis() - this.lastCheck >= interval) {
-            this.check();
+    protected synchronized void reloaded() {
+        if (!this.enabled) {
+            this.stopTimer();
+            return;
+        }
+        long interval = this.intervalSeconds();
+        if (this.timer != null && this.timerInterval == interval) {
+            return;
+        }
+        this.stopTimer();
+        // первая проверка через 10 секунд после запуска, после /ibe reload — через интервал
+        // first check 10 s after startup, after /ibe reload — after the interval
+        long delay = this.started ? interval * 20L : 200L;
+        this.started = true;
+        this.timerInterval = interval;
+        this.timer = this.plugin.tasks().asyncTimer(this::check, delay, interval * 20L);
+    }
+
+    private void stopTimer() {
+        if (this.timer != null) {
+            this.timer.cancel();
+            this.timer = null;
         }
     }
 
-    /** Страница загрузки. / Download page. */
-    String downloadUrl() {
-        long id = this.config.getLong("spigot-resource-id", 141083);
-        if (id > 0) {
-            return "https://www.spigotmc.org/resources/" + id + "/updates";
+    /** Интервал в секундах (старое interval-hours тоже понимается). / Interval in seconds (old interval-hours is understood too). */
+    long intervalSeconds() {
+        long seconds;
+        if (this.config.contains("interval-seconds")) {
+            seconds = this.config.getLong("interval-seconds", DEFAULT_INTERVAL);
+        } else if (this.config.contains("interval-hours")) {
+            seconds = this.config.getLong("interval-hours", 1) * 3600L;
+        } else {
+            seconds = DEFAULT_INTERVAL;
         }
-        return GITHUB_PAGE;
+        return Math.max(MIN_INTERVAL, seconds);
     }
 
+    /** Порядок источников по настройке source. / Source order by the source setting. */
+    String[] sources() {
+        String source = lower(this.config.getString("source", "auto"));
+        long id = this.spigotId();
+        if ("github".equals(source) || id <= 0) {
+            return new String[] {"GitHub"};
+        }
+        if ("spigot".equals(source) || !this.config.getBoolean("github-fallback", true)) {
+            return new String[] {"Spigot"};
+        }
+        return new String[] {"Spigot", "GitHub"};
+    }
+
+    long spigotId() {
+        return this.config.getLong("spigot-resource-id", 141083);
+    }
+
+    String pageOf(String source) {
+        return "Spigot".equals(source) ? "https://www.spigotmc.org/resources/" + this.spigotId() + "/updates" : GITHUB_PAGE;
+    }
+
+    /** Фоновая проверка по таймеру. / Background check by the timer. */
     void check() {
-        this.lastCheck = System.currentTimeMillis();
-        try {
-            String found = this.fetch();
-            if (found == null || found.isBlank()) {
-                return;
-            }
-            String current = this.plugin.getDescription().getVersion();
-            boolean wasKnown = found.equals(this.latest);
-            this.latest = found;
-            if (newer(found, current) && !wasKnown) {
-                this.plugin.getLogger().warning(com.igrobar.ibeconomy.util.Text.strip(this.plugin.lang().server("update-available",
-                        "%latest%", found, "%current%", current, "%url%", this.downloadUrl())));
-            }
-        } catch (Exception exception) {
-            this.plugin.getLogger().fine("Update check failed: " + exception.getMessage());
+        Result result = this.lookup();
+        if (!result.ok()) {
+            return;
+        }
+        String current = this.plugin.getDescription().getVersion();
+        boolean wasKnown = result.version().equals(this.latest);
+        this.latest = result.version();
+        this.latestUrl = result.url();
+        if (newer(result.version(), current) && !wasKnown) {
+            this.plugin.getLogger().warning(Text.strip(this.plugin.lang().server("update-available",
+                    "%latest%", result.version(), "%current%", current, "%url%", result.url())));
         }
     }
 
-    private String fetch() throws Exception {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NORMAL).build();
-        long id = this.config.getLong("spigot-resource-id", 141083);
-        boolean spigot = id > 0 && !"github".equalsIgnoreCase(this.config.getString("source", "auto"));
-        String url = spigot ? "https://api.spigotmc.org/legacy/update.php?resource=" + id : GITHUB_API;
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
-                .header("User-Agent", "IBEconomy/" + this.plugin.getDescription().getVersion())
-                .header("Accept", spigot ? "text/plain" : "application/vnd.github+json").GET().build();
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() != 200) {
-            return null;
+    /**
+     * Спрашивает источники по очереди. Ошибку пишет в консоль один раз, пока она не изменится.
+     * Asks the sources in turn. An error goes to the console once until it changes.
+     */
+    synchronized Result lookup() {
+        StringBuilder errors = new StringBuilder();
+        for (String source : this.sources()) {
+            try {
+                String version = this.fetch(source);
+                if (this.lastError != null) {
+                    this.plugin.getLogger().info(Text.strip(this.plugin.lang().server("update-check-works", "%source%", source)));
+                }
+                this.lastError = null;
+                return new Result(version, source, this.pageOf(source), null);
+            } catch (Exception | LinkageError exception) {
+                String reason = reason(exception);
+                if (errors.length() > 0) {
+                    errors.append("; ");
+                }
+                errors.append(source).append(": ").append(reason);
+            }
         }
-        String body = response.body().trim();
-        if (spigot) {
-            return body.length() > 32 ? null : body.replaceFirst("^v", "");
+        String error = errors.toString();
+        if (!error.equals(this.lastError)) {
+            this.plugin.getLogger().warning(Text.strip(this.plugin.lang().server("update-check-failed", "%reason%", error)));
         }
-        Matcher matcher = TAG.matcher(body);
-        return matcher.find() ? matcher.group(1) : null;
+        this.lastError = error;
+        return new Result(null, null, null, error);
+    }
+
+    /** Понятная причина ошибки. / Readable error reason. */
+    static String reason(Throwable exception) {
+        if (exception instanceof CheckFailed) {
+            return exception.getMessage();
+        }
+        if (exception instanceof SocketTimeoutException) {
+            return "timeout";
+        }
+        if (exception instanceof UnknownHostException) {
+            return "unknown host " + exception.getMessage();
+        }
+        String message = exception.getMessage();
+        return exception.getClass().getSimpleName() + (message == null || message.isBlank() ? "" : " (" + message + ")");
+    }
+
+    private String fetch(String source) throws IOException {
+        boolean spigot = "Spigot".equals(source);
+        String url = spigot ? "https://api.spigotmc.org/legacy/update.php?resource=" + this.spigotId() : GITHUB_API;
+        String body = get(url, spigot ? "text/plain" : "application/vnd.github+json",
+                "IBEconomy/" + this.plugin.getDescription().getVersion());
+        return parse(source, body);
+    }
+
+    /** Разбор ответа. / Parses the answer. */
+    static String parse(String source, String body) throws CheckFailed {
+        String text = body == null ? "" : body.trim();
+        if ("Spigot".equals(source)) {
+            if (text.isEmpty() || text.length() > 32 || text.contains("<") || text.contains("{")) {
+                throw new CheckFailed("unexpected answer" + (text.isEmpty() ? " (empty)" : ""));
+            }
+            return text.replaceFirst("^[vV]", "");
+        }
+        Matcher matcher = TAG.matcher(text);
+        if (!matcher.find()) {
+            throw new CheckFailed("no releases found");
+        }
+        return matcher.group(1);
+    }
+
+    /** Простой GET через HttpURLConnection. / Plain GET via HttpURLConnection. */
+    static String get(String url, String accept, String userAgent) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
+        try {
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(10000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", userAgent);
+            connection.setRequestProperty("Accept", accept);
+            int code = connection.getResponseCode();
+            if (code != 200) {
+                throw new CheckFailed("HTTP " + code);
+            }
+            try (InputStream input = connection.getInputStream()) {
+                return new String(input.readNBytes(256 * 1024), StandardCharsets.UTF_8);
+            }
+        } finally {
+            connection.disconnect();
+        }
     }
 
     /** a новее b? 1.1.10 > 1.1.9, 1.2 > 1.1.5. / Is a newer than b? */
@@ -129,22 +261,65 @@ public final class UpdateChecker extends Feature {
         }
     }
 
+    /**
+     * /ibe update — проверить сейчас (работает и при enabled: false).
+     * /ibe update — check right now (works with enabled: false too).
+     */
+    public void manual(CommandSender sender) {
+        this.send(sender, "update-checking");
+        this.plugin.tasks().async(() -> {
+            Result result = this.lookup();
+            String current = this.plugin.getDescription().getVersion();
+            if (result.ok()) {
+                this.latest = result.version();
+                this.latestUrl = result.url();
+            }
+            Runnable reply = () -> {
+                if (!result.ok()) {
+                    this.send(sender, "update-check-failed-command", "%reason%", result.error());
+                } else if (newer(result.version(), current)) {
+                    this.send(sender, "update-available-player", "%latest%", result.version(), "%current%", current);
+                    this.link(sender, result.url());
+                } else {
+                    this.send(sender, "update-latest", "%current%", current, "%source%", result.source());
+                }
+            };
+            if (sender instanceof Player player) {
+                this.plugin.tasks().player(player, () -> {
+                    if (player.isOnline()) {
+                        reply.run();
+                    }
+                });
+            } else {
+                this.plugin.tasks().global(reply);
+            }
+        });
+    }
+
+    private void link(CommandSender sender, String url) {
+        if (sender instanceof Player player) {
+            TextComponent link = new TextComponent(TextComponent.fromLegacyText(this.plugin.lang().get(player, "update-download")));
+            link.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url));
+            player.spigot().sendMessage(link);
+        } else {
+            sender.sendMessage(url);
+        }
+    }
+
     @Override
     public void join(Player player) {
         String found = this.latest;
-        if (found == null || !this.config.getBoolean("notify-admins", true) || !player.hasPermission("ibeconomy.update.notify")
+        String url = this.latestUrl;
+        if (found == null || url == null || !this.config.getBoolean("notify-admins", true) || !player.hasPermission("ibeconomy.update.notify")
                 || !newer(found, this.plugin.getDescription().getVersion())) {
             return;
         }
-        String url = this.downloadUrl();
         this.plugin.tasks().playerLater(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
             this.send(player, "update-available-player", "%latest%", found, "%current%", this.plugin.getDescription().getVersion());
-            TextComponent link = new TextComponent(TextComponent.fromLegacyText(this.plugin.lang().get(player, "update-download")));
-            link.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url));
-            player.spigot().sendMessage(link);
+            this.link(player, url);
         }, 60L);
     }
 }

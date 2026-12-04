@@ -129,6 +129,17 @@ Para varios servidores detrás de BungeeCord, Velocity o Waterfall con dinero co
 
 Cómo funciona: cada cambio de saldo va directo a la base como una sola orden atómica, así que el dinero no se pierde ni se gasta dos veces aunque un jugador use dos servidores a la vez. Los demás servidores reciben un mensaje corto «saldo cambiado» y vuelven a leerlo. Pagar a un jugador en otro servidor funciona, y el mensaje «has recibido dinero» le llega allí. El top, el historial, los cheques, las cuentas compartidas y las congelaciones de protección también son comunes. No hay que instalar nada en el proxy.
 
+## Novedades de 1.1.4
+
+Sustituye el jar y reinicia el servidor. `config.yml` se actualiza solo: en `update-check` el antiguo `interval-hours` pasa a ser `interval-seconds` y se añade `github-fallback`; el resto de tus ajustes se mantiene.
+
+- **La comprobación de actualizaciones funciona en más servidores.** Se consulta Spigot igual que lo hacen otros plugins; en 1.1.2–1.1.3 la petición podía fallar en silencio en algunos núcleos (por ejemplo Youer) y no aparecía el aviso.
+- **GitHub Releases como alternativa.** Si Spigot no responde, el plugin comprueba GitHub Releases (`github-fallback: true`); el botón [Descargar] lleva entonces a GitHub.
+- **Los errores se muestran.** Si una comprobación falla, la consola muestra el motivo una vez (código HTTP o error) y una línea cuando vuelve a funcionar.
+- **`/ibeconomy update`** — comprobar ahora mismo y ver la respuesta (funciona incluso con `enabled: false`).
+- **Intervalo en segundos:** `interval-seconds` (mínimo 60): `600` = 10 minutos, `1800` = 30 minutos, `3600` = 1 hora (por defecto), `10800` = 3 horas. La comprobación está activada por defecto, aunque falte la sección en `config.yml`.
+- **Menú de admin:** los saldos de un jugador tienen un botón **← Atrás** a la lista de jugadores, y el historial abierto desde ahí, un botón Atrás a los saldos.
+
 ## Novedades de 1.1.2
 
 Cada función tiene su propia sección en `config.yml` con `enabled: true/false`. Tras la actualización, las nuevas secciones se **añaden automáticamente al final de tu config.yml** y los textos nuevos a `lang/*.yml`. Reinicia el servidor por completo (no `/reload`).
@@ -142,7 +153,7 @@ Cada función tiene su propia sección en `config.yml` con `enabled: true/false`
 | Recarga de la moneda de donación desde la web (solo consola) | `donations` | sí | `ibtopup` |
 | Hologramas de top: más ricos, más ganancias de la semana, de hoy | `holograms` | sí | `/ibholo` |
 | Página pública del top para jugadores, puerto propio 8156 | `public-top` | sí | — |
-| Comprobación de actualizaciones: la consola y los admins al entrar reciben un aviso de nueva versión con enlace de descarga | `update-check` | sí | — |
+| Comprobación de actualizaciones: la consola y los admins al entrar reciben un aviso de nueva versión con enlace de descarga (Spigot; GitHub Releases si Spigot no responde). A mano: `/ibeconomy update` | `update-check` | sí | — |
 | Gráficos en el panel web: día, semana, mes, medio año | `stats` | sí | panel web |
 | Importación desde CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `/ibeconomy startbalance <moneda> <mapa> <cantidad\|default>` | Saldo inicial de los jugadores nuevos en un mapa |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importar saldos (CMI, XConomy y TNE desde su base SQLite) |
 | `/ibeconomy hide\|unhide <jugador>` | Ocultar a un jugador del top |
-| `/ibeconomy menu` | Menú de admin: jugadores → saldos, clic para dar o quitar |
+| `/ibeconomy menu` | Menú de admin: jugadores → saldos, clic para dar o quitar; «← Atrás» vuelve a la lista de jugadores |
+| `/ibeconomy update` | Buscar una nueva versión ahora mismo |
 | `/ibeconomy backup` · `backups` · `restore <archivo>` | Copias de seguridad |
 | `/ibeconomy freeze\|unfreeze <jugador>` · `frozen` | Protección: congelar el dinero de un jugador |
 | `/ibeconomy confirm` · `cancel` | Confirmar o cancelar un wipe, importación o restauración |

@@ -1076,20 +1076,29 @@ public-top:
 # ----------------------------------------------------------------------------
 #  Проверка обновлений / Update check
 # ----------------------------------------------------------------------------
-# При запуске и раз в interval-hours плагин узнаёт последнюю версию и, если она новее, пишет в консоль,
-# а админам (право ibeconomy.update.notify, по умолчанию у OP) — при входе, с кнопкой-ссылкой на загрузку.
-# Ничего не скачивается и не ставится само. source: auto — Spigot (страница плагина 141083), при spigot-resource-id: 0 — GitHub;
-# github — всегда GitHub Releases. Выключить совсем — enabled: false.
+# Включено сразу. Через 10 секунд после запуска и потом каждые interval-seconds плагин узнаёт последнюю версию и,
+# если она новее, пишет в консоль, а админам (право ibeconomy.update.notify, по умолчанию у OP) — при входе,
+# с кнопкой-ссылкой на загрузку. Ничего не скачивается и не ставится само. Проверить вручную: /ibe update.
+# interval-seconds — интервал в секундах (минимум 60): 600 = 10 минут, 1800 = 30 минут, 3600 = 1 час, 10800 = 3 часа.
+# source: auto — сначала Spigot (страница плагина spigot-resource-id), а если Spigot не ответил и github-fallback: true —
+# GitHub Releases; spigot — только Spigot; github — только GitHub Releases.
+# Если проверка не удалась, причина (код ответа или ошибка) один раз пишется в консоль.
+# Старая настройка interval-hours из 1.1.2–1.1.3 сама заменяется на interval-seconds. Выключить совсем — enabled: false.
 #
-# On startup and every interval-hours the plugin looks up the latest version and, if it is newer, writes to the console
-# and tells admins (permission ibeconomy.update.notify, OPs by default) on join, with a download link button.
-# Nothing is downloaded or installed automatically. source: auto — Spigot (plugin page 141083), with spigot-resource-id: 0 — GitHub;
-# github — always GitHub Releases. Turn it off completely — enabled: false.
+# On by default. 10 seconds after startup and then every interval-seconds the plugin looks up the latest version and,
+# if it is newer, writes to the console and tells admins (permission ibeconomy.update.notify, OPs by default) on join,
+# with a download link button. Nothing is downloaded or installed automatically. Check by hand: /ibe update.
+# interval-seconds — interval in seconds (at least 60): 600 = 10 minutes, 1800 = 30 minutes, 3600 = 1 hour, 10800 = 3 hours.
+# source: auto — Spigot first (plugin page spigot-resource-id), and GitHub Releases when Spigot does not answer and
+# github-fallback: true; spigot — only Spigot; github — only GitHub Releases.
+# When a check fails, the reason (response code or error) is written to the console once.
+# The old interval-hours setting from 1.1.2–1.1.3 is replaced with interval-seconds automatically. Turn it off — enabled: false.
 update-check:
   enabled: true
   notify-admins: true
-  interval-hours: 12
+  interval-seconds: 3600
   source: auto
+  github-fallback: true
   spigot-resource-id: 141083
 
 # ----------------------------------------------------------------------------

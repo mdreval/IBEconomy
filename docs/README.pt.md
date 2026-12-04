@@ -129,6 +129,17 @@ Para vários servidores atrás de BungeeCord, Velocity ou Waterfall com dinheiro
 
 Como funciona: cada mudança de saldo vai direto para o banco como um único comando atômico, então o dinheiro não se perde nem é gasto duas vezes, mesmo que o jogador use dois servidores ao mesmo tempo. Os outros servidores recebem uma mensagem curta "saldo mudou" e o leem de novo. Pagar um jogador em outro servidor funciona, e a mensagem "você recebeu dinheiro" chega até ele lá. O top, o histórico, os cheques, as contas compartilhadas e os congelamentos da proteção também são comuns. Nada precisa ser instalado no próprio proxy.
 
+## Novidades da 1.1.4
+
+Substitua o jar e reinicie o servidor. O `config.yml` se atualiza sozinho: em `update-check` o antigo `interval-hours` vira `interval-seconds` e `github-fallback` é adicionado; suas outras configurações ficam.
+
+- **A verificação de atualizações funciona em mais servidores.** O Spigot é consultado do mesmo jeito que outros plugins fazem; na 1.1.2–1.1.3 o pedido podia falhar em silêncio em alguns núcleos (por exemplo Youer), e o aviso não aparecia.
+- **GitHub Releases como alternativa.** Se o Spigot não responder, o plugin verifica o GitHub Releases (`github-fallback: true`); o botão [Baixar] então leva ao GitHub.
+- **Os erros aparecem.** Se uma verificação falhar, o console mostra o motivo uma vez (código HTTP ou erro) e uma linha quando voltar a funcionar.
+- **`/ibeconomy update`** — verificar agora e ver a resposta (funciona mesmo com `enabled: false`).
+- **Intervalo em segundos:** `interval-seconds` (mínimo 60): `600` = 10 minutos, `1800` = 30 minutos, `3600` = 1 hora (padrão), `10800` = 3 horas. A verificação vem ligada, mesmo se a seção faltar no `config.yml`.
+- **Menu de admin:** os saldos de um jogador têm um botão **← Voltar** para a lista de jogadores, e o histórico aberto dali, um botão Voltar para os saldos.
+
 ## Novidades da 1.1.2
 
 Cada função tem sua própria seção no `config.yml` com `enabled: true/false`. Após a atualização, as novas seções são **adicionadas automaticamente ao final do seu config.yml** e os novos textos em `lang/*.yml`. Reinicie o servidor por completo (não `/reload`).
@@ -142,7 +153,7 @@ Cada função tem sua própria seção no `config.yml` com `enabled: true/false`
 | Recarga da moeda de doação pelo site (só console) | `donations` | sim | `ibtopup` |
 | Hologramas de top: mais ricos, quem mais ganhou na semana, hoje | `holograms` | sim | `/ibholo` |
 | Página pública do top para jogadores, porta própria 8156 | `public-top` | sim | — |
-| Verificação de atualizações: o console e os admins ao entrar são avisados de uma nova versão, com link de download | `update-check` | sim | — |
+| Verificação de atualizações: o console e os admins ao entrar são avisados de uma nova versão, com link de download (Spigot; GitHub Releases se o Spigot não responder). Manual: `/ibeconomy update` | `update-check` | sim | — |
 | Gráficos no painel web: dia, semana, mês, meio ano | `stats` | sim | painel web |
 | Importação de CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@ Também é novo: cheques nominais `/withdraw <valor> [moeda] <jogador>` (`bankno
 | `/ibeconomy startbalance <moeda> <mapa> <valor\|default>` | Saldo inicial de novos jogadores num mapa |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importar saldos (CMI, XConomy e TNE do banco SQLite deles) |
 | `/ibeconomy hide\|unhide <jogador>` | Ocultar um jogador do top |
-| `/ibeconomy menu` | Menu de admin: jogadores → saldos, clique para dar ou tirar |
+| `/ibeconomy menu` | Menu de admin: jogadores → saldos, clique para dar ou tirar; «← Voltar» retorna à lista de jogadores |
+| `/ibeconomy update` | Procurar uma nova versão agora |
 | `/ibeconomy backup` · `backups` · `restore <arquivo>` | Backups |
 | `/ibeconomy freeze\|unfreeze <jogador>` · `frozen` | Proteção: congelar o dinheiro de um jogador |
 | `/ibeconomy confirm` · `cancel` | Confirmar ou cancelar um wipe, importação ou restauração |

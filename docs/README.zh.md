@@ -129,6 +129,17 @@
 
 工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
 
+## 1.1.4 新功能
+
+替换 jar 并重启服务器。`config.yml` 会自动更新：`update-check` 中旧的 `interval-hours` 变为 `interval-seconds`，并新增 `github-fallback`，其他设置保持不变。
+
+- **更新检查可在更多服务器上工作。** 现在用与其他插件相同的方式访问 Spigot；在 1.1.2–1.1.3 中，某些核心（例如 Youer）上请求可能静默失败，因此没有提示。
+- **GitHub Releases 作为备用。** 如果 Spigot 没有响应，插件会检查 GitHub Releases（`github-fallback: true`）；此时 [下载] 按钮指向 GitHub。
+- **显示错误。** 检查失败时，控制台会显示一次原因（HTTP 代码或错误），恢复正常时再提示一行。
+- **`/ibeconomy update`** — 立即检查并查看结果（即使 `enabled: false` 也可用）。
+- **以秒为单位的间隔：** `interval-seconds`（至少 60）：`600` = 10 分钟，`1800` = 30 分钟，`3600` = 1 小时（默认），`10800` = 3 小时。默认开启，即使 `config.yml` 中缺少该部分。
+- **管理菜单：** 玩家余额界面有 **← 返回** 按钮回到玩家列表，从那里打开的操作历史也有返回余额的按钮。
+
 ## 1.1.2 新功能
 
 每个功能在 `config.yml` 中都有自己的部分和 `enabled: true/false`。更新后新部分会**自动追加到你的 config.yml 末尾**，新文本追加到 `lang/*.yml`。请完整重启服务器（不要用 `/reload`）。
@@ -142,7 +153,7 @@
 | 网站充值捐赠货币（仅限控制台） | `donations` | 开 | `ibtopup` |
 | 排行榜全息图：富豪榜、本周收入榜、今日收入榜 | `holograms` | 开 | `/ibholo` |
 | 面向玩家的公开排行榜页面，独立端口 8156 | `public-top` | 开 | — |
-| 更新检查：有新版本时会在控制台提示，并在管理员进入时附下载链接提醒 | `update-check` | 开 | — |
+| 更新检查：有新版本时会在控制台提示，并在管理员进入时附下载链接提醒（Spigot；Spigot 无响应时用 GitHub Releases）。手动：`/ibeconomy update` | `update-check` | 开 | — |
 | 网页面板图表：日、周、月、半年 | `stats` | 开 | 网页面板 |
 | 从 CMI、XConomy、TheNewEconomy 导入 | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@
 | `/ibeconomy startbalance <货币> <地图> <金额\|default>` | 某地图新玩家的初始余额 |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | 导入余额（CMI、XConomy 和 TNE 读取其 SQLite 数据库） |
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
-| `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除 |
+| `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表 |
+| `/ibeconomy update` | 立即检查新版本 |
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
 | `/ibeconomy freeze\|unfreeze <玩家>` · `frozen` | 保护：冻结玩家的资金 |
 | `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |

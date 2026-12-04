@@ -129,6 +129,17 @@ Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem G
 
 So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
 
+## Neu in 1.1.4
+
+Jar ersetzen und den Server neu starten. `config.yml` wird selbst aktualisiert: in `update-check` wird das alte `interval-hours` zu `interval-seconds` und `github-fallback` kommt dazu, deine übrigen Einstellungen bleiben.
+
+- **Update-Prüfung funktioniert auf mehr Servern.** Spigot wird so abgefragt wie von anderen Plugins; in 1.1.2–1.1.3 konnte die Anfrage auf manchen Kernen (z. B. Youer) still fehlschlagen, sodass kein Hinweis kam.
+- **GitHub Releases als Ausweichquelle.** Antwortet Spigot nicht, prüft das Plugin GitHub Releases (`github-fallback: true`); der Button [Herunterladen] führt dann zu GitHub.
+- **Fehler werden angezeigt.** Schlägt eine Prüfung fehl, steht der Grund (HTTP-Code oder Fehler) einmal in der Konsole, und eine Zeile, sobald es wieder klappt.
+- **`/ibeconomy update`** — sofort prüfen und die Antwort sehen (geht auch bei `enabled: false`).
+- **Intervall in Sekunden:** `interval-seconds` (mindestens 60): `600` = 10 Minuten, `1800` = 30 Minuten, `3600` = 1 Stunde (Standard), `10800` = 3 Stunden. Die Prüfung ist standardmäßig an, auch wenn der Abschnitt in `config.yml` fehlt.
+- **Admin-Menü:** die Kontostände eines Spielers haben einen **← Zurück**-Button zur Spielerliste, und der dort geöffnete Verlauf einen Zurück-Button zu den Kontoständen.
+
 ## Neu in 1.1.2
 
 Jede Funktion hat einen eigenen Abschnitt in `config.yml` mit `enabled: true/false`. Nach dem Update werden die neuen Abschnitte **automatisch ans Ende deiner config.yml angehängt**, neue Texte in `lang/*.yml`. Starte den Server vollständig neu (nicht `/reload`).
@@ -142,7 +153,7 @@ Jede Funktion hat einen eigenen Abschnitt in `config.yml` mit `enabled: true/fal
 | Aufladung der Spendenwährung über die Website (nur Konsole) | `donations` | an | `ibtopup` |
 | Top-Hologramme: reichste Spieler, Top-Verdiener der Woche, heute | `holograms` | an | `/ibholo` |
 | Öffentliche Top-Seite für Spieler, eigener Port 8156 | `public-top` | an | — |
-| Update-Prüfung: Konsole und Admins beim Betreten erfahren von einer neuen Version, mit Download-Link | `update-check` | an | — |
+| Update-Prüfung: Konsole und Admins beim Betreten erfahren von einer neuen Version, mit Download-Link (Spigot, GitHub Releases falls Spigot nicht antwortet). Manuell: `/ibeconomy update` | `update-check` | an | — |
 | Diagramme im Web-Panel: Tag, Woche, Monat, halbes Jahr | `stats` | an | Web-Panel |
 | Import aus CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/ibeconomy startbalance <Währung> <Karte> <Betrag\|default>` | Startguthaben für neue Spieler auf einer Karte |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Kontostände importieren (CMI, XConomy und TNE aus ihrer SQLite-Datenbank) |
 | `/ibeconomy hide\|unhide <Spieler>` | Spieler in der Bestenliste ausblenden |
-| `/ibeconomy menu` | Admin-Menü: Spieler → Kontostände, Klick zum Geben oder Nehmen |
+| `/ibeconomy menu` | Admin-Menü: Spieler → Kontostände, Klick zum Geben oder Nehmen; „← Zurück“ führt zur Spielerliste |
+| `/ibeconomy update` | Sofort nach einer neuen Version suchen |
 | `/ibeconomy backup` · `backups` · `restore <Datei>` | Sicherungen |
 | `/ibeconomy freeze\|unfreeze <Spieler>` · `frozen` | Schutz: Geld eines Spielers einfrieren |
 | `/ibeconomy confirm` · `cancel` | Wipe, Import oder Wiederherstellung bestätigen oder abbrechen |

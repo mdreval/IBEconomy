@@ -114,6 +114,7 @@ public final class MainCommand extends BaseCommand {
                 });
             }
             case "open" -> this.openFor(sender, label, args);
+            case "update", "updates", "version" -> this.plugin.extras().updateChecker().manual(sender);
             case "holo", "hologram", "holograms" -> this.plugin.extras().holograms().handle(sender, label + " holo",
                     java.util.Arrays.copyOfRange(args, 1, args.length));
             case "menu" -> {
@@ -545,7 +546,7 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo");
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));

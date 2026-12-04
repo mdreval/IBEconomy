@@ -38,10 +38,15 @@ public abstract class Feature {
         return false;
     }
 
+    /** Включена ли функция, если раздела нет в config.yml совсем. / Enabled when config.yml has no such section at all. */
+    protected boolean enabledWithoutSection() {
+        return false;
+    }
+
     public void load(FileConfiguration root) {
         ConfigurationSection section = root.getConfigurationSection(this.path());
         this.config = section == null ? new YamlConfiguration() : section;
-        this.enabled = this.config.getBoolean("enabled", section == null ? false : this.enabledByDefault());
+        this.enabled = this.config.getBoolean("enabled", section == null ? this.enabledWithoutSection() : this.enabledByDefault());
         this.reloaded();
     }
 

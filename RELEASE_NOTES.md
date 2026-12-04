@@ -1,4 +1,44 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.1.3" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.1.4" alt="IB Economy"></p>
+
+## IB Economy 1.1.4
+
+**English**
+
+Replace the jar and restart the server. `config.yml` is updated by itself: in `update-check` the old `interval-hours` becomes `interval-seconds` and `github-fallback` is added; your other settings stay.
+
+Update check
+- Spigot is now asked the same way other plugins do it. In 1.1.2–1.1.3 the request could fail silently on some server cores (for example Youer), so no "new version" notice appeared.
+- If Spigot does not answer, GitHub Releases is checked (`github-fallback: true`); the [Download] button then leads to GitHub. `source: spigot` or `source: github` uses only one of them.
+- If a check fails, the console gets the reason once (HTTP code or error), and one line when the check works again.
+- `/ibeconomy update` — check right now and see the answer in chat or the console. Works even with `enabled: false`. Admins only (`ibeconomy.admin`).
+- The interval is now in seconds: `interval-seconds` (at least 60) — `600` = 10 minutes, `1800` = 30 minutes, `3600` = 1 hour (default), `10800` = 3 hours. An old `interval-hours: 12` becomes `3600`, other values are converted exactly.
+- The check is on by default, even if the `update-check` section is missing from `config.yml`.
+
+Admin menu
+- A player's balances (`/ibeconomy menu` → player) have a **← Back** button to the player list.
+- The operation history opened from there has a Back button to that player's balances.
+
+Texts
+- `/ibeconomy` help lists `/ibeconomy update` in all 10 languages; old `lang/*.yml` files are updated automatically.
+
+**Русский**
+
+Замените jar и перезапустите сервер. `config.yml` обновится сам: в `update-check` старое `interval-hours` станет `interval-seconds` и добавится `github-fallback`; остальные ваши настройки останутся.
+
+Проверка обновлений
+- Spigot теперь опрашивается так же, как это делают другие плагины. В 1.1.2–1.1.3 на некоторых ядрах (например, Youer) запрос мог молча не проходить, и сообщение о новой версии не появлялось.
+- Если Spigot не ответил, проверяется GitHub Releases (`github-fallback: true`); кнопка [Скачать] тогда ведёт на GitHub. `source: spigot` или `source: github` — только один источник.
+- Если проверка не удалась, причина (код ответа или ошибка) один раз пишется в консоль, а когда проверка снова работает — одна строка об этом.
+- `/ibeconomy update` — проверить прямо сейчас и увидеть ответ в чате или консоли. Работает даже при `enabled: false`. Только для админов (`ibeconomy.admin`).
+- Интервал теперь в секундах: `interval-seconds` (минимум 60) — `600` = 10 минут, `1800` = 30 минут, `3600` = 1 час (по умолчанию), `10800` = 3 часа. Старое `interval-hours: 12` станет `3600`, другие значения пересчитываются точно.
+- Проверка включена сразу, даже если раздела `update-check` нет в `config.yml`.
+
+Меню админа
+- В балансах игрока (`/ibeconomy menu` → игрок) есть кнопка **← Назад** к списку игроков.
+- В истории операций, открытой оттуда, есть кнопка «Назад» к балансам этого игрока.
+
+Тексты
+- В подсказке `/ibeconomy` есть `/ibeconomy update` на всех 10 языках; старые файлы `lang/*.yml` обновляются сами.
 
 ## IB Economy 1.1.3
 

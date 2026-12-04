@@ -244,6 +244,17 @@ public final class IBEconomy extends JavaPlugin {
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
         }
+        // 1.1.4: интервал проверки обновлений в секундах и запасной GitHub / update check interval in seconds and GitHub fallback
+        try (java.io.InputStream defaults = this.getResource("config.yml")) {
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, new File(this.getDataFolder(), "config.yml"),
+                    "update-check", java.util.Map.of("interval-seconds", new com.igrobar.ibeconomy.config.ConfigUpgrade.Rename("interval-hours",
+                            com.igrobar.ibeconomy.config.ConfigUpgrade::hoursToSeconds)));
+            if (!added.isEmpty()) {
+                this.getLogger().info("New settings were added to update-check in config.yml: " + String.join(", ", added));
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
+        }
         this.reloadConfig();
         this.settings.load(this.getConfig());
         Money.configure(this.settings.thousandsSeparator, this.settings.decimalSeparator);

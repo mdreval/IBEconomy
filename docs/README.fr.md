@@ -129,6 +129,17 @@ Pour plusieurs serveurs derrière BungeeCord, Velocity ou Waterfall qui partagen
 
 Fonctionnement : chaque changement de solde part directement dans la base en une seule commande atomique, donc l'argent ne se perd pas et ne se dépense pas deux fois, même si un joueur utilise deux serveurs en même temps. Les autres serveurs reçoivent un court message « solde modifié » et le relisent. Payer un joueur sur un autre serveur fonctionne, et le message « tu as reçu de l'argent » lui parvient là-bas. Le classement, l'historique, les chèques, les comptes partagés et les gels de protection sont aussi communs. Rien à installer sur le proxy lui-même.
 
+## Nouveautés de la 1.1.4
+
+Remplacez le jar et redémarrez le serveur. `config.yml` se met à jour tout seul : dans `update-check`, l'ancien `interval-hours` devient `interval-seconds` et `github-fallback` est ajouté ; vos autres réglages restent.
+
+- **La vérification des mises à jour marche sur plus de serveurs.** Spigot est interrogé comme le font les autres plugins ; en 1.1.2–1.1.3 la requête pouvait échouer sans bruit sur certains cœurs (par exemple Youer), et aucun avis n'apparaissait.
+- **GitHub Releases en secours.** Si Spigot ne répond pas, le plugin vérifie GitHub Releases (`github-fallback: true`) ; le bouton [Télécharger] mène alors à GitHub.
+- **Les erreurs sont affichées.** Si une vérification échoue, la console indique la raison une fois (code HTTP ou erreur), puis une ligne quand cela refonctionne.
+- **`/ibeconomy update`** — vérifier tout de suite et voir la réponse (fonctionne même avec `enabled: false`).
+- **Intervalle en secondes :** `interval-seconds` (au moins 60) : `600` = 10 minutes, `1800` = 30 minutes, `3600` = 1 heure (par défaut), `10800` = 3 heures. La vérification est activée par défaut, même si la section manque dans `config.yml`.
+- **Menu admin :** les soldes d'un joueur ont un bouton **← Retour** vers la liste des joueurs, et l'historique ouvert depuis là, un bouton Retour vers les soldes.
+
 ## Nouveautés de la 1.1.2
 
 Chaque fonction a sa propre section dans `config.yml` avec `enabled: true/false`. Après la mise à jour, les nouvelles sections sont **ajoutées automatiquement à la fin de votre config.yml** et les nouveaux textes dans `lang/*.yml`. Redémarrez complètement le serveur (pas `/reload`).
@@ -142,7 +153,7 @@ Chaque fonction a sa propre section dans `config.yml` avec `enabled: true/false`
 | Recharge de la monnaie de don depuis le site (console uniquement) | `donations` | oui | `ibtopup` |
 | Hologrammes de classement : plus riches, meilleurs gains de la semaine, du jour | `holograms` | oui | `/ibholo` |
 | Page publique du classement pour les joueurs, port 8156 | `public-top` | oui | — |
-| Vérification des mises à jour : la console et les admins à la connexion sont prévenus d'une nouvelle version, avec un lien de téléchargement | `update-check` | oui | — |
+| Vérification des mises à jour : la console et les admins à la connexion sont prévenus d'une nouvelle version, avec un lien de téléchargement (Spigot ; GitHub Releases si Spigot ne répond pas). À la main : `/ibeconomy update` | `update-check` | oui | — |
 | Graphiques du panneau web : jour, semaine, mois, six mois | `stats` | oui | panneau web |
 | Import depuis CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -232,7 +243,8 @@ Chaque fonction ci-dessous a sa propre section dans `config.yml` avec `enabled: 
 | `/ibeconomy startbalance <monnaie> <carte> <montant\|default>` | Solde de départ des nouveaux joueurs sur une carte |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importer les soldes (CMI, XConomy et TNE depuis leur base SQLite) |
 | `/ibeconomy hide\|unhide <joueur>` | Cacher un joueur du classement |
-| `/ibeconomy menu` | Menu admin : joueurs → soldes, clic pour donner ou retirer |
+| `/ibeconomy menu` | Menu admin : joueurs → soldes, clic pour donner ou retirer ; « ← Retour » revient à la liste des joueurs |
+| `/ibeconomy update` | Chercher une nouvelle version tout de suite |
 | `/ibeconomy backup` · `backups` · `restore <fichier>` | Sauvegardes |
 | `/ibeconomy freeze\|unfreeze <joueur>` · `frozen` | Protection : geler l'argent d'un joueur |
 | `/ibeconomy confirm` · `cancel` | Confirmer ou annuler un wipe, un import ou une restauration |
