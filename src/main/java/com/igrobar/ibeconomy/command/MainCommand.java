@@ -115,6 +115,19 @@ public final class MainCommand extends BaseCommand {
             }
             case "open" -> this.openFor(sender, label, args);
             case "update", "updates", "version" -> this.plugin.extras().updateChecker().manual(sender);
+            case "welcome", "motd", "greeting" -> {
+                // 1.1.5: показать приветствие себе или о другом игроке / show the greeting for yourself or about another player
+                Player target = args.length >= 2 ? org.bukkit.Bukkit.getPlayerExact(args[1]) : sender instanceof Player self ? self : null;
+                if (target == null) {
+                    if (args.length >= 2) {
+                        this.send(sender, "player-not-found", "%player%", args[1]);
+                    } else {
+                        this.send(sender, "players-only");
+                    }
+                } else {
+                    this.plugin.extras().welcome().show(sender, target);
+                }
+            }
             case "holo", "hologram", "holograms" -> this.plugin.extras().holograms().handle(sender, label + " holo",
                     java.util.Arrays.copyOfRange(args, 1, args.length));
             case "menu" -> {
@@ -546,7 +559,7 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update");
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));
@@ -585,7 +598,7 @@ public final class MainCommand extends BaseCommand {
                 }
                 return currencies.ids();
             }
-            case "history", "hide", "unhide", "freeze", "unfreeze" -> {
+            case "history", "hide", "unhide", "freeze", "unfreeze", "welcome" -> {
                 return args.length == 2 ? players() : List.of();
             }
             case "restore" -> {

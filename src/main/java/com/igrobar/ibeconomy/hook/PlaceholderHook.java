@@ -114,6 +114,21 @@ public final class PlaceholderHook extends PlaceholderExpansion {
                 String group = player == null ? com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP : service.groupOf(player.getUniqueId());
                 return this.style(currency, this.plugin.top().total(currency, group), style);
             }
+            case "bank": {
+                // 1.1.5: вклад в банке на карте игрока / bank savings on the player's map
+                if (player == null || !this.plugin.settings().bankEnabled || this.plugin.bank() == null) {
+                    return "";
+                }
+                Currency wallet = this.plugin.bank().walletCurrency();
+                String group = service.groupOf(player.getUniqueId());
+                if (end >= 2) {
+                    String raw = join(parts, 1, end);
+                    String resolved = service.groups().resolve(raw);
+                    group = resolved == null ? raw : resolved;
+                }
+                BigDecimal saved = service.accounts().balance(player.getUniqueId(), com.igrobar.ibeconomy.feature.Bank.savings(wallet), group);
+                return this.style(wallet, saved, style);
+            }
             case "paytoggle":
                 return player == null ? "" : String.valueOf(!service.accounts().account(player.getUniqueId()).payToggleOff());
             default:

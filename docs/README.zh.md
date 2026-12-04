@@ -129,6 +129,32 @@
 
 工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
 
+## 1.1.5 新功能
+
+替换 jar 并重启服务器。新的 `join-message` 部分会自动添加到 `config.yml`，并且默认**开启**。
+
+- **进入欢迎信息。** 玩家进入时（使用 AuthMe 时在 `/login` 之后）会看到用方块画出的头像，旁边显示：每张地图上的资金、红宝石等全局货币、银行存款、排行名次、未还贷款、每日奖励，以及 **[银行] [每日奖励] [记录]** 按钮。文字使用 `language` 设置的语言，支持全部 10 种语言。
+- **跳过没有资金的地图。** `hide-maps`（默认 `hub, lobby, spawn`）永远不显示，`maps` 可手动选择地图，`hide-empty-maps: true` 跳过玩家一无所有的地图。
+- **头像：** 来自 `head.url` 的 8×8 图片（按名字从 mc-heads.net 获取）。加载失败时显示 Steve 的脸；`head.enabled: false` 时只显示文字。
+- **每日奖励发到正确的地图。** 在大厅中，`/daily` 会显示地图按钮，由玩家选择奖励发到哪里；`/daily <地图>` 直接发到该地图。大厅：`daily.hub-maps`（默认 `hub, lobby, spawn`）；允许的地图：`daily.reward-maps`（留空 — `world-groups` 中的所有地图）。
+- `/ibeconomy welcome [玩家]` — 无需重新进入即可查看欢迎信息。
+- **新占位符：** `%ibeco_balances%` / `%ibeco_balances_<货币>%` — 一行显示所有地图的资金（`Survival: $12,450 · Anarchy: $3,120`），`%ibeco_bank%` / `%ibeco_bank_<地图>%` — 银行存款。即使 `join-message.enabled: false`，`%ibeco_balances%` 也可用。
+
+<p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="进入欢迎信息" width="640"><br><sub>进入欢迎信息</sub></p>
+
+<p align="center"><img src="images/screenshots/37-daily-map-choice.png" alt="在大厅中，/daily 会询问奖励发到哪张地图" width="640"><br><sub>在大厅中，/daily 会询问奖励发到哪张地图</sub></p>
+
+**使用 CMI？** CMI 也会欢迎玩家（`plugins/CMI/config.yml` 中的 `Motd: welcomeMessage`）；IB Economy 启动时会在控制台提醒。只保留一个欢迎信息：
+
+- 使用 IB Economy 的 — 在 CMI 的 `config.yml` 中设置 `Motd: none` 并执行 `/cmi reload`；如果 `plugins/CMI/Settings/EventCommands.yml` 中的 `joinServer` 执行 `cmi ctext ...`，也在那里设置 `Enabled: false`；
+- 使用 CMI 的 — 设置 `join-message.enabled: false`，并在 `plugins/CMI/CustomText.yml` 的 `welcomeMessage` 文本中使用 IB Economy 占位符，例如：
+
+```
+&7Your money: &f%ibeco_balances%
+&7Rubies: &f%ibeco_balance_rubies_formatted%
+&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
+```
+
 ## 1.1.4 新功能
 
 替换 jar 并重启服务器。`config.yml` 会自动更新：`update-check` 中旧的 `interval-hours` 变为 `interval-seconds`，并新增 `github-fallback`，其他设置保持不变。
@@ -154,6 +180,7 @@
 | 排行榜全息图：富豪榜、本周收入榜、今日收入榜 | `holograms` | 开 | `/ibholo` |
 | 面向玩家的公开排行榜页面，独立端口 8156 | `public-top` | 开 | — |
 | 更新检查：有新版本时会在控制台提示，并在管理员进入时附下载链接提醒（Spigot；Spigot 无响应时用 GitHub Releases）。手动：`/ibeconomy update` | `update-check` | 开 | — |
+| 进入欢迎信息：头像、每张地图的资金（不含大厅）、银行、排行、贷款、每日奖励和按钮。查看：`/ibeconomy welcome` | `join-message` | 开 | — |
 | 网页面板图表：日、周、月、半年 | `stats` | 开 | 网页面板 |
 | 从 CMI、XConomy、TheNewEconomy 导入 | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -245,6 +272,7 @@
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
 | `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表 |
 | `/ibeconomy update` | 立即检查新版本 |
+| `/ibeconomy welcome [玩家]` | 显示进入欢迎信息 |
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
 | `/ibeconomy freeze\|unfreeze <玩家>` · `frozen` | 保护：冻结玩家的资金 |
 | `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |
@@ -333,6 +361,8 @@
 | `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | 彩票 |
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | 公会金库 |
 | `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 |
+| `%ibeco_balances%` · `%ibeco_balances_<货币>%` | 一行显示所有地图的资金（不含 `join-message.hide-maps`） |
+| `%ibeco_bank%` · `%ibeco_bank_<地图>%` | 银行存款 |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 

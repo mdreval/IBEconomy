@@ -89,7 +89,8 @@ public final class Lang {
     static final Map<String, java.util.function.Predicate<String>> REVISED = Map.of(
             "holo-usage", own -> !own.contains("(top-1"), // 1.1.3: имя голограммы необязательно / the hologram name is optional
             "holo-none", own -> own.contains("create top top"),
-            "help-admin", own -> !own.contains("% update")); // 1.1.4: /ibe update
+            "help-admin", own -> !own.contains("% welcome"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome
+            "join-indent", own -> own.length() < 20); // 1.1.5: отступ под головой / indent under the head
 
     /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */
     static boolean lacksPlaceholder(String own, String fresh) {

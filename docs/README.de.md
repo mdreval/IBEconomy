@@ -129,6 +129,32 @@ Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem G
 
 So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
 
+## Neu in 1.1.5
+
+Jar ersetzen und den Server neu starten. Der neue Abschnitt `join-message` wird automatisch zu `config.yml` hinzugefügt und ist **an**.
+
+- **Begrüßung beim Betreten.** Betritt ein Spieler den Server (mit AuthMe — nach `/login`), sieht er seinen Kopf aus Blöcken und daneben: Geld auf jeder Map, Rubine und andere globale Währungen, Bankguthaben, Platz im Top, einen offenen Kredit, die tägliche Belohnung und die Buttons **[Bank] [Belohnung] [Verlauf]**. Der Text folgt `language`, in allen 10 Sprachen.
+- **Maps ohne Geld werden ausgelassen.** `hide-maps` (Standard `hub, lobby, spawn`) erscheinen nie, `maps` wählt Maps von Hand, `hide-empty-maps: true` lässt Maps aus, auf denen der Spieler nichts hat.
+- **Kopf:** ein 8×8-Bild von `head.url` (mc-heads.net nach Name). Lädt es nicht, erscheint Steves Gesicht; `head.enabled: false` — nur Text.
+- **Tägliche Belohnung auf die richtige Map.** Im Hub zeigt `/daily` Map-Buttons, und der Spieler wählt, wohin die Belohnung geht; `/daily <Map>` schickt sie direkt dorthin. Hub: `daily.hub-maps` (Standard `hub, lobby, spawn`); erlaubte Maps: `daily.reward-maps` (leer — alle Maps aus `world-groups`).
+- `/ibeconomy welcome [Spieler]` — die Begrüßung ohne Neubetreten ansehen.
+- **Neue Platzhalter:** `%ibeco_balances%` / `%ibeco_balances_<Währung>%` — Geld auf jeder Map in einer Zeile (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<Map>%` — Bankguthaben. `%ibeco_balances%` funktioniert auch mit `join-message.enabled: false`.
+
+<p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Begrüßung beim Betreten" width="640"><br><sub>Begrüßung beim Betreten</sub></p>
+
+<p align="center"><img src="images/screenshots/37-daily-map-choice.png" alt="Im Hub fragt /daily, welche Map die Belohnung bekommt" width="640"><br><sub>Im Hub fragt /daily, welche Map die Belohnung bekommt</sub></p>
+
+**CMI installiert?** CMI begrüßt Spieler ebenfalls (`Motd: welcomeMessage` in `plugins/CMI/config.yml`); beim Start weist IB Economy in der Konsole darauf hin. Behalte eine Begrüßung:
+
+- die von IB Economy — setze `Motd: none` in der `config.yml` von CMI und führe `/cmi reload` aus; führt `joinServer` in `plugins/CMI/Settings/EventCommands.yml` `cmi ctext ...` aus, setze dort auch `Enabled: false`;
+- die von CMI — setze `join-message.enabled: false` und füge IB-Economy-Platzhalter in den Text `welcomeMessage` in `plugins/CMI/CustomText.yml` ein, zum Beispiel:
+
+```
+&7Your money: &f%ibeco_balances%
+&7Rubies: &f%ibeco_balance_rubies_formatted%
+&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
+```
+
 ## Neu in 1.1.4
 
 Jar ersetzen und den Server neu starten. `config.yml` wird selbst aktualisiert: in `update-check` wird das alte `interval-hours` zu `interval-seconds` und `github-fallback` kommt dazu, deine übrigen Einstellungen bleiben.
@@ -154,6 +180,7 @@ Jede Funktion hat einen eigenen Abschnitt in `config.yml` mit `enabled: true/fal
 | Top-Hologramme: reichste Spieler, Top-Verdiener der Woche, heute | `holograms` | an | `/ibholo` |
 | Öffentliche Top-Seite für Spieler, eigener Port 8156 | `public-top` | an | — |
 | Update-Prüfung: Konsole und Admins beim Betreten erfahren von einer neuen Version, mit Download-Link (Spigot, GitHub Releases falls Spigot nicht antwortet). Manuell: `/ibeconomy update` | `update-check` | an | — |
+| Begrüßung beim Betreten: Kopf, Geld auf jeder Map (ohne Hub), Bank, Top, Kredit, tägliche Belohnung und Buttons. Testen: `/ibeconomy welcome` | `join-message` | an | — |
 | Diagramme im Web-Panel: Tag, Woche, Monat, halbes Jahr | `stats` | an | Web-Panel |
 | Import aus CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -245,6 +272,7 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/ibeconomy hide\|unhide <Spieler>` | Spieler in der Bestenliste ausblenden |
 | `/ibeconomy menu` | Admin-Menü: Spieler → Kontostände, Klick zum Geben oder Nehmen; „← Zurück“ führt zur Spielerliste |
 | `/ibeconomy update` | Sofort nach einer neuen Version suchen |
+| `/ibeconomy welcome [Spieler]` | Begrüßung beim Betreten anzeigen |
 | `/ibeconomy backup` · `backups` · `restore <Datei>` | Sicherungen |
 | `/ibeconomy freeze\|unfreeze <Spieler>` · `frozen` | Schutz: Geld eines Spielers einfrieren |
 | `/ibeconomy confirm` · `cancel` | Wipe, Import oder Wiederherstellung bestätigen oder abbrechen |
@@ -333,6 +361,8 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 | `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Lotterie |
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clankasse |
 | `%ibeco_pay_left[_<Währung>]%` | Wie viel heute noch überwiesen werden kann |
+| `%ibeco_balances%` · `%ibeco_balances_<Währung>%` | Geld auf jeder Map in einer Zeile (ohne `join-message.hide-maps`) |
+| `%ibeco_bank%` · `%ibeco_bank_<Map>%` | Bankguthaben |
 
 Geld-Platzhalter akzeptieren auch `_formatted` und `_short` am Ende.
 

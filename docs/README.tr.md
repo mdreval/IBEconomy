@@ -129,6 +129,32 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
 
+## 1.1.5'teki yenilikler
+
+Jar dosyasını değiştirip sunucuyu yeniden başlatın. Yeni `join-message` bölümü `config.yml` dosyasına kendiliğinden eklenir ve **açıktır**.
+
+- **Giriş karşılaması.** Oyuncu girdiğinde (AuthMe ile — `/login` sonrası) bloklarla çizilmiş kafasını ve yanında şunları görür: her haritadaki parası, yakutlar ve diğer genel para birimleri, bankadaki birikimi, sıralamadaki yeri, ödenmemiş kredisi, günlük ödül ve **[Banka] [Ödül] [Geçmiş]** düğmeleri. Metin `language` dilindedir, 10 dilin hepsinde.
+- **Parasız haritalar atlanır.** `hide-maps` (varsayılan `hub, lobby, spawn`) hiç gösterilmez, `maps` haritaları elle seçer, `hide-empty-maps: true` oyuncunun hiçbir şeyi olmayan haritaları atlar.
+- **Kafa:** `head.url` adresinden 8×8 resim (isme göre mc-heads.net). Yüklenemezse Steve'in yüzü gösterilir; `head.enabled: false` — yalnızca metin.
+- **Günlük ödül doğru haritaya.** Hub'da `/daily` harita düğmeleri gösterir ve oyuncu ödülün nereye gideceğini seçer; `/daily <harita>` doğrudan gönderir. Hub: `daily.hub-maps` (varsayılan `hub, lobby, spawn`); izinli haritalar: `daily.reward-maps` (boş — `world-groups` içindeki tüm haritalar).
+- `/ibeconomy welcome [oyuncu]` — yeniden girmeden karşılamayı görün.
+- **Yeni placeholder'lar:** `%ibeco_balances%` / `%ibeco_balances_<para birimi>%` — tüm haritalardaki para tek satırda (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<harita>%` — bankadaki birikim. `%ibeco_balances%`, `join-message.enabled: false` iken de çalışır.
+
+<p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Giriş karşılaması" width="640"><br><sub>Giriş karşılaması</sub></p>
+
+<p align="center"><img src="images/screenshots/37-daily-map-choice.png" alt="Hub'da /daily ödülün hangi haritaya gideceğini sorar" width="640"><br><sub>Hub'da /daily ödülün hangi haritaya gideceğini sorar</sub></p>
+
+**CMI mi kullanıyorsunuz?** CMI de oyuncuları karşılar (`plugins/CMI/config.yml` içinde `Motd: welcomeMessage`); IB Economy açılışta bunu konsolda hatırlatır. Tek bir karşılama bırakın:
+
+- IB Economy karşılaması — CMI'nin `config.yml` dosyasında `Motd: none` yapın ve `/cmi reload` çalıştırın; `plugins/CMI/Settings/EventCommands.yml` içindeki `joinServer` `cmi ctext ...` çalıştırıyorsa orada da `Enabled: false` yapın;
+- CMI karşılaması — `join-message.enabled: false` yapın ve `plugins/CMI/CustomText.yml` içindeki `welcomeMessage` metnine IB Economy placeholder'larını ekleyin, örneğin:
+
+```
+&7Your money: &f%ibeco_balances%
+&7Rubies: &f%ibeco_balance_rubies_formatted%
+&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
+```
+
 ## 1.1.4'teki yenilikler
 
 Jar dosyasını değiştirip sunucuyu yeniden başlatın. `config.yml` kendiliğinden güncellenir: `update-check` içinde eski `interval-hours`, `interval-seconds` olur ve `github-fallback` eklenir; diğer ayarlarınız kalır.
@@ -154,6 +180,7 @@ Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü 
 | Sıralama hologramları: en zenginler, haftanın ve bugünün en çok kazananları | `holograms` | açık | `/ibholo` |
 | Oyuncular için herkese açık sıralama sayfası, kendi portu 8156 | `public-top` | açık | — |
 | Güncelleme kontrolü: yeni sürüm çıktığında konsola ve girişte yöneticilere indirme bağlantısıyla bildirilir (Spigot; Spigot yanıt vermezse GitHub Releases). Elle: `/ibeconomy update` | `update-check` | açık | — |
+| Giriş karşılaması: kafa, her haritadaki para (hub hariç), banka, sıralama, kredi, günlük ödül ve düğmeler. Deneyin: `/ibeconomy welcome` | `join-message` | açık | — |
 | Web paneli grafikleri: gün, hafta, ay, yarım yıl | `stats` | açık | web paneli |
 | CMI, XConomy, TheNewEconomy'den içe aktarma | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -245,6 +272,7 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
 | `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner |
 | `/ibeconomy update` | Yeni sürümü hemen kontrol et |
+| `/ibeconomy welcome [oyuncu]` | Giriş karşılamasını göster |
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
 | `/ibeconomy freeze\|unfreeze <oyuncu>` · `frozen` | Koruma: oyuncunun parasını dondur |
 | `/ibeconomy confirm` · `cancel` | Wipe, içe aktarma veya geri yüklemeyi onayla ya da iptal et |
@@ -333,6 +361,8 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Piyango |
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Klan bankası |
 | `%ibeco_pay_left[_<para birimi>]%` | Bugün daha ne kadar gönderilebilir |
+| `%ibeco_balances%` · `%ibeco_balances_<para birimi>%` | Tüm haritalardaki para tek satırda (`join-message.hide-maps` hariç) |
+| `%ibeco_bank%` · `%ibeco_bank_<harita>%` | Bankadaki birikim |
 
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 

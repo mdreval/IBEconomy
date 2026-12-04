@@ -45,6 +45,7 @@ public final class Extras {
     private final Holograms holograms;
     private final PublicTop publicTop;
     private final UpdateChecker updateChecker;
+    private final Welcome welcome;
     private final ChatInput chatInput;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
@@ -79,10 +80,11 @@ public final class Extras {
         this.holograms = new Holograms(plugin);
         this.publicTop = new PublicTop(plugin);
         this.updateChecker = new UpdateChecker(plugin);
+        this.welcome = new Welcome(plugin);
         this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
-                this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker);
+                this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -164,7 +166,8 @@ public final class Extras {
             return (String) cached[0];
         }
         for (Feature feature : this.all) {
-            if (!feature.enabled()) {
+            // %ibeco_balances% работает и без приветствия (для CMI) / works without the greeting too (for CMI)
+            if (!feature.enabled() && feature != this.welcome) {
                 continue;
             }
             String value = feature.placeholder(player, params);
@@ -222,5 +225,9 @@ public final class Extras {
 
     public UpdateChecker updateChecker() {
         return this.updateChecker;
+    }
+
+    public Welcome welcome() {
+        return this.welcome;
     }
 }

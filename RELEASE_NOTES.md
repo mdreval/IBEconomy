@@ -1,4 +1,70 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.1.4" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.1.5b" alt="IB Economy"></p>
+
+## IB Economy 1.1.5
+
+**English**
+
+Replace the jar and restart the server. The new `join-message` section is added to `config.yml` automatically and is **on**.
+
+Join greeting
+- When a player joins (with AuthMe — after `/login`) they see their head drawn with blocks and next to it: money on every map, rubies and other global currencies, bank savings, place in the top, an unpaid loan, the daily reward and buttons **[Bank] [Daily] [History]**.
+- The hub has no money, so it is skipped: `hide-maps: [hub, lobby, spawn]`. `maps` chooses maps by hand, `hide-empty-maps: true` skips maps where the player has nothing.
+- All 10 languages; the text follows `language`.
+- The head comes from mc-heads.net by name (`head.url`); Steve's face if it can't be loaded; `head.enabled: false` — text only.
+- `/ibeconomy welcome [player]` shows the greeting without rejoining.
+
+Daily reward
+- In the hub `/daily` shows map buttons and the player picks where the reward goes; `/daily <map>` sends it straight there. Before, a reward taken in the hub landed on the hub. Settings: `daily.hub-maps` (default `hub, lobby, spawn`), `daily.reward-maps` (empty — every map from `world-groups`), `daily.choose-map`. They are added to `config.yml` by themselves.
+
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/screenshots/37-daily-map-choice.png" alt="In the hub /daily asks which map gets the reward" width="640"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/screenshots/36-join-greeting.png?v=2" alt="Join greeting" width="640"></p>
+
+New placeholders
+- `%ibeco_balances%` / `%ibeco_balances_<currency>%` — money on every map in one line (`Survival: $12,450 · Anarchy: $3,120`), without `hide-maps`. Works even with `join-message.enabled: false`.
+- `%ibeco_bank%` / `%ibeco_bank_<map>%` — bank savings.
+
+Using CMI?
+CMI greets players too (`Motd: welcomeMessage` in `plugins/CMI/config.yml`); on startup IB Economy reminds you about it in the console. Keep one greeting:
+- ours — set `Motd: none` in CMI's `config.yml` and run `/cmi reload`; if `joinServer` in `plugins/CMI/Settings/EventCommands.yml` runs `cmi ctext ...`, set `Enabled: false` there too;
+- CMI's — set `join-message.enabled: false` and put IB Economy placeholders into `welcomeMessage` in `plugins/CMI/CustomText.yml`:
+
+```
+&7Your money: &f%ibeco_balances%
+&7Rubies: &f%ibeco_balance_rubies_formatted%
+&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
+```
+
+**Русский**
+
+Замените jar и перезапустите сервер. Новый раздел `join-message` сам допишется в `config.yml` и будет **включён**.
+
+Приветствие при входе
+- Когда игрок заходит (с AuthMe — после `/login`), он видит свою голову из квадратиков и рядом: деньги на каждой карте, рубины и другие общие валюты, вклад в банке, место в топе, непогашенный кредит, награду дня и кнопки **[Банк] [Награда] [История]**.
+- В хабе денег нет, поэтому он не показывается: `hide-maps: [hub, lobby, spawn]`. `maps` — выбрать карты вручную, `hide-empty-maps: true` — не показывать карты, где у игрока ничего нет.
+- Все 10 языков; текст — на языке из `language`.
+- Голова берётся с mc-heads.net по нику (`head.url`); если не загрузилась — лицо Стива; `head.enabled: false` — только текст.
+- `/ibeconomy welcome [игрок]` показывает приветствие без перезахода.
+
+Награда дня
+- В хабе `/daily` показывает кнопки с картами, и игрок выбирает, куда получить награду; `/daily <карта>` — сразу на карту. Раньше награда, взятая в хабе, падала на хаб. Настройки: `daily.hub-maps` (по умолчанию `hub, lobby, spawn`), `daily.reward-maps` (пусто — все карты из `world-groups`), `daily.choose-map`. Они сами допишутся в `config.yml`.
+
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/screenshots/37-daily-map-choice.png" alt="В хабе /daily спрашивает, на какую карту получить награду" width="640"></p>
+
+Новые плейсхолдеры
+- `%ibeco_balances%` / `%ibeco_balances_<валюта>%` — деньги на всех картах одной строкой (`Выживание: $12,450 · Анархия: $3,120`), без `hide-maps`. Работает и при `join-message.enabled: false`.
+- `%ibeco_bank%` / `%ibeco_bank_<карта>%` — вклад в банке.
+
+Стоит CMI?
+CMI тоже приветствует игроков (`Motd: welcomeMessage` в `plugins/CMI/config.yml`); при запуске IB Economy напомнит об этом в консоли. Оставьте одно приветствие:
+- наше — в `config.yml` CMI поставьте `Motd: none` и выполните `/cmi reload`; если `joinServer` в `plugins/CMI/Settings/EventCommands.yml` выполняет `cmi ctext ...`, поставьте там тоже `Enabled: false`;
+- от CMI — поставьте `join-message.enabled: false` и вставьте плейсхолдеры IB Economy в `welcomeMessage` в `plugins/CMI/CustomText.yml`:
+
+```
+&7Your money: &f%ibeco_balances%
+&7Rubies: &f%ibeco_balance_rubies_formatted%
+&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
+```
 
 ## IB Economy 1.1.4
 

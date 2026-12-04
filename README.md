@@ -129,6 +129,32 @@ For several servers behind BungeeCord, Velocity or Waterfall that share money:
 
 How it works: every balance change goes straight to the database as one atomic statement, so money cannot be lost or spent twice, even if a player uses two servers at once. The other servers get a short "balance changed" message and re-read that balance. Paying a player on another server works, and the "you received money" message reaches them there. The top, history, banknotes, shared accounts and protection freezes are shared too. Nothing has to be installed on the proxy itself.
 
+## What's new in 1.1.5
+
+Replace the jar and restart the server. The new `join-message` section is added to `config.yml` automatically and is **on**.
+
+- **Join greeting.** When a player joins (with AuthMe — after `/login`) they see their head drawn with blocks and next to it: money on every map, rubies and other global currencies, bank savings, place in the top, an unpaid loan, the daily reward and buttons **[Bank] [Daily] [History]**. The text follows `language`, in all 10 languages.
+- **Maps without money are skipped.** `hide-maps` (default `hub, lobby, spawn`) are never listed, `maps` chooses the maps by hand, `hide-empty-maps: true` skips maps where the player has nothing.
+- **Head:** an 8×8 picture from `head.url` (mc-heads.net by name). If it can't be loaded, Steve's face is shown; `head.enabled: false` — text only.
+- **Daily reward on the right map.** In the hub `/daily` shows map buttons and the player picks where the reward goes; `/daily <map>` sends it straight there. Hub maps: `daily.hub-maps` (default `hub, lobby, spawn`); allowed maps: `daily.reward-maps` (empty — every map from `world-groups`).
+- `/ibeconomy welcome [player]` — see the greeting without rejoining.
+- **New placeholders:** `%ibeco_balances%` / `%ibeco_balances_<currency>%` — money on every map in one line (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<map>%` — bank savings. `%ibeco_balances%` works even with `join-message.enabled: false`.
+
+<p align="center"><img src="docs/images/screenshots/36-join-greeting.png?v=2" alt="Join greeting" width="640"><br><sub>Join greeting</sub></p>
+
+<p align="center"><img src="docs/images/screenshots/37-daily-map-choice.png" alt="In the hub /daily asks which map gets the reward" width="640"><br><sub>In the hub /daily asks which map gets the reward</sub></p>
+
+**Using CMI?** CMI greets players too (`Motd: welcomeMessage` in `plugins/CMI/config.yml`); on startup IB Economy reminds you about it in the console. Keep one greeting:
+
+- the IB Economy one — set `Motd: none` in CMI's `config.yml` and run `/cmi reload`; if `joinServer` in `plugins/CMI/Settings/EventCommands.yml` runs `cmi ctext ...`, set `Enabled: false` there too;
+- the CMI one — set `join-message.enabled: false` and put IB Economy placeholders into the `welcomeMessage` text in `plugins/CMI/CustomText.yml`, for example:
+
+```
+&7Your money: &f%ibeco_balances%
+&7Rubies: &f%ibeco_balance_rubies_formatted%
+&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
+```
+
 ## What's new in 1.1.4
 
 Replace the jar and restart the server. `config.yml` is updated by itself: in `update-check` the old `interval-hours` becomes `interval-seconds` and `github-fallback` is added, your other settings stay.
@@ -154,6 +180,7 @@ Every feature has its own section in `config.yml` with `enabled: true/false`. Af
 | Top holograms: richest, top earners this week, today | `holograms` | on | `/ibholo` |
 | Public top page for players, own port 8156 | `public-top` | on | — |
 | Update check: console and admins on join are told when a new version is out, with a download link (Spigot, GitHub Releases if Spigot does not answer). Check by hand: `/ibeconomy update` | `update-check` | on | — |
+| Join greeting: head, money on every map (without the hub), bank, top, loan, daily reward and buttons. Check it: `/ibeconomy welcome` | `join-message` | on | — |
 | Web panel charts: day, week, month, half a year | `stats` | on | web panel |
 | Import from CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
 
@@ -245,6 +272,7 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/ibeconomy hide\|unhide <player>` | Hide a player from the top |
 | `/ibeconomy menu` | Admin menu: players → balances, click to give or take; ← Back returns to the player list |
 | `/ibeconomy update` | Check for a new version right now |
+| `/ibeconomy welcome [player]` | Show the join greeting |
 | `/ibeconomy backup` · `backups` · `restore <file>` | Backups |
 | `/ibeconomy freeze\|unfreeze <player>` · `frozen` | Protection: freeze a player's money |
 | `/ibeconomy confirm` · `cancel` | Confirm or cancel a wipe, import or restore |
@@ -333,6 +361,8 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Lottery |
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clan bank |
 | `%ibeco_pay_left[_<currency>]%` | How much can still be sent today |
+| `%ibeco_balances%` · `%ibeco_balances_<currency>%` | Money on every map in one line (without `join-message.hide-maps`) |
+| `%ibeco_bank%` · `%ibeco_bank_<map>%` | Bank savings |
 
 Money placeholders also accept `_formatted` and `_short` at the end.
 

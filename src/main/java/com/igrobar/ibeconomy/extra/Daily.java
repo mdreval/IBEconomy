@@ -5,6 +5,7 @@ import com.igrobar.ibeconomy.account.TxType;
 import com.igrobar.ibeconomy.command.BaseCommand;
 import com.igrobar.ibeconomy.currency.Currency;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -99,9 +100,122 @@ public final class Daily extends Feature {
                     this.send(sender, "feature-not-here");
                     return;
                 }
-                this.async(() -> daily.claim(player, group));
+                Currency currency = daily.currency();
+                if (!currency.perWorldGroup()) {
+                    // общая валюта (рубины) — карта не важна / global currency — the map does not matter
+                    this.async(() -> daily.claim(player, group));
+                    return;
+                }
+                List<String> maps = daily.rewardMaps();
+                if (args.length >= 1 && !maps.isEmpty()) {
+                    String wanted = daily.resolve(args[0]);
+                    if (!maps.contains(wanted)) {
+                        this.send(sender, "daily-map-unknown", "%map%", args[0], "%maps%", daily.mapList(maps, sender));
+                        return;
+                    }
+                    this.async(() -> daily.claim(player, wanted));
+                    return;
+                }
+                if (maps.isEmpty() || maps.contains(group)) {
+                    this.async(() -> daily.claim(player, group));
+                    return;
+                }
+                if (!daily.config.getBoolean("choose-map", true)) {
+                    this.send(sender, "feature-not-here");
+                    return;
+                }
+                // хаб: игрок выбирает карту кнопками / hub: the player picks a map with buttons
+                daily.offerMaps(player, label, maps);
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                if (args.length != 1) {
+                    return List.of();
+                }
+                List<String> names = new ArrayList<>();
+                for (String map : daily.rewardMaps()) {
+                    names.add(daily.shortName(map));
+                }
+                return names;
             }
         });
+    }
+
+    /**
+     * Карты, куда можно получить награду: reward-maps или все карты из world-groups, без hub-maps и disabled-maps.
+     * Пусто — карта не выбирается (сервер без карт).
+     * Maps the reward can go to: reward-maps or every world-groups map, without hub-maps and disabled-maps.
+     * Empty — no map choice (a server without maps).
+     */
+    List<String> rewardMaps() {
+        var groups = this.plugin.service().groups();
+        List<String> source = new ArrayList<>();
+        List<String> configured = this.list("reward-maps");
+        if (!configured.isEmpty()) {
+            for (String entry : configured) {
+                source.add(this.resolve(entry));
+            }
+        } else {
+            source.addAll(groups.asMap().keySet());
+        }
+        List<String> excluded = new ArrayList<>();
+        for (String entry : this.list("hub-maps")) {
+            excluded.add(this.resolve(entry));
+        }
+        for (String entry : this.list("disabled-maps")) {
+            excluded.add(this.resolve(entry));
+        }
+        List<String> result = new ArrayList<>();
+        for (String map : source) {
+            if (!excluded.contains(map) && !result.contains(map)) {
+                result.add(map);
+            }
+        }
+        return result;
+    }
+
+    /** Группа по имени, короткому имени или миру. / Group by name, short name or world. */
+    String resolve(String input) {
+        String resolved = this.plugin.service().groups().resolve(input);
+        return resolved == null ? input.toLowerCase(java.util.Locale.ROOT) : resolved;
+    }
+
+    /** survival_group → survival (для команды) / for the command. */
+    String shortName(String group) {
+        return group.endsWith("_group") ? group.substring(0, group.length() - "_group".length()) : group;
+    }
+
+    String mapList(List<String> maps, CommandSender viewer) {
+        List<String> names = new ArrayList<>();
+        for (String map : maps) {
+            names.add(this.plugin.groupDisplayName(map, viewer));
+        }
+        return String.join(", ", names);
+    }
+
+    /** Кнопки выбора карты. / Map choice buttons. */
+    void offerMaps(Player player, String label, List<String> maps) {
+        if (this.waitLeft(player.getUniqueId()) > 0) {
+            this.send(player, "daily-wait", "%time%", duration(this.waitLeft(player.getUniqueId())));
+            return;
+        }
+        this.send(player, "daily-choose-map");
+        List<net.md_5.bungee.api.chat.BaseComponent> line = new ArrayList<>();
+        for (String map : maps) {
+            if (!line.isEmpty()) {
+                line.add(new net.md_5.bungee.api.chat.TextComponent(" "));
+            }
+            String name = this.plugin.groupDisplayName(map, player);
+            net.md_5.bungee.api.chat.TextComponent button = new net.md_5.bungee.api.chat.TextComponent(
+                    net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.plugin.lang().get(player, "daily-map-button", "%map%", name)));
+            button.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND,
+                    "/" + label + " " + this.shortName(map)));
+            button.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                    new net.md_5.bungee.api.chat.hover.content.Text(this.plugin.lang().get(player, "daily-map-hover", "%map%", name))));
+            line.add(button);
+        }
+        player.spigot().sendMessage(line.toArray(new net.md_5.bungee.api.chat.BaseComponent[0]));
     }
 
     synchronized void claim(Player player, String group) {
@@ -125,6 +239,9 @@ public final class Daily extends Feature {
         state[1] = streak;
         this.data(uuid, "daily", now + ";" + streak);
         this.send(player, "daily-claimed", "%amount%", currency.format(amount), "%streak%", String.valueOf(streak));
+        if (currency.perWorldGroup()) {
+            this.send(player, "daily-claimed-map", "%map%", this.plugin.groupDisplayName(currency.storageGroup(group), player));
+        }
     }
 
     /** %ibeco_daily_streak%, %ibeco_daily_ready%, %ibeco_daily_next%. */

@@ -232,7 +232,7 @@ public final class IBEconomy extends JavaPlugin {
     /** Разделы, которые появились в 1.1 и дописываются в старый config.yml. / Sections added in 1.1. */
     private static final List<String> NEW_SECTIONS = List.of("treasury", "wealth-tax", "inactive-tax", "loans", "term-deposits", "undo", "stats",
             "death-loss", "bounty", "daily", "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot",
-            "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check");
+            "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check", "join-message");
 
     private void loadFiles() {
         this.saveDefaultConfig();
@@ -251,6 +251,16 @@ public final class IBEconomy extends JavaPlugin {
                             com.igrobar.ibeconomy.config.ConfigUpgrade::hoursToSeconds)));
             if (!added.isEmpty()) {
                 this.getLogger().info("New settings were added to update-check in config.yml: " + String.join(", ", added));
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
+        }
+        // 1.1.5: карта награды дня / daily reward map
+        try (java.io.InputStream defaults = this.getResource("config.yml")) {
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, new File(this.getDataFolder(), "config.yml"),
+                    "daily", java.util.Map.of());
+            if (!added.isEmpty()) {
+                this.getLogger().info("New settings were added to daily in config.yml: " + String.join(", ", added));
             }
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not update config.yml: " + exception.getMessage());

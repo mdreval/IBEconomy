@@ -639,10 +639,22 @@ bounty:
 # /daily раз в cooldown-hours часов. Каждый день подряд +streak-bonus (до max-streak дней).
 # Пропустил больше reset-after-hours часов — серия начинается заново.
 # multipliers: право → множитель (берётся самый большой).
+# Карта награды (для валют с балансом по картам): награда приходит на карту, где стоит игрок.
+# В хабе (hub-maps) и на картах не из reward-maps /daily показывает кнопки с картами — игрок выбирает, куда получить.
+# reward-maps — карты, куда можно получить награду (пусто — все карты из world-groups); /daily <карта> — сразу на карту.
+# choose-map: false — вместо кнопок «здесь недоступно».
+# disabled-maps — здесь /daily не работает, и этих карт нет в кнопках. Карта: группа, коротко (survival) или мир.
+# join-message.hide-maps на /daily не влияет — это настройка только приветствия.
 #
 # /daily every cooldown-hours hours. Each day in a row adds streak-bonus (up to max-streak days).
 # Miss more than reset-after-hours hours and the streak starts over.
 # multipliers: permission → multiplier (the largest one is used).
+# Reward map (for currencies with per-map balances): the reward goes to the map the player is on.
+# In the hub (hub-maps) and on maps not in reward-maps /daily shows map buttons — the player picks where to get it.
+# reward-maps — maps the reward can go to (empty — every map from world-groups); /daily <map> — straight to a map.
+# choose-map: false — "not available here" instead of buttons.
+# disabled-maps — no /daily there and never in the buttons. A map: group, short name (survival) or world.
+# join-message.hide-maps does not affect /daily — it is a setting of the join greeting only.
 daily:
   enabled: true
   command: daily
@@ -658,6 +670,9 @@ daily:
     ibeconomy.daily.premium: 2
   disabled-maps: []
   remind-on-join: true
+  hub-maps: [hub, lobby, spawn]
+  reward-maps: []
+  choose-map: true
 
 # ----------------------------------------------------------------------------
 #  Лотерея / Lottery
@@ -1072,6 +1087,58 @@ public-top:
   accent-color: "#f2c14e"
   refresh-seconds: 60
   cache-seconds: 60
+
+# ----------------------------------------------------------------------------
+#  Приветствие при входе / Join greeting
+# ----------------------------------------------------------------------------
+# Включено сразу. Когда игрок заходит (с AuthMe — после /login), он видит свою голову из квадратиков и рядом:
+# деньги на каждой карте (кроме hide-maps — хаб, лобби), общие валюты (рубины), вклад в банке, место в топе,
+# кредит, награду дня и кнопки [Банк] [Награда] [История]. Текст — на языке из language.
+# Голова: картинка 8×8 по ссылке head.url ({name} — ник). Если не загрузилась — лицо Стива. head.enabled: false — без головы.
+# maps — какие карты показывать (группа, коротко или мир); пусто — все карты из world-groups. hide-maps — никогда не показывать.
+# hide-empty-maps: true — не показывать карты, где у игрока ничего нет.
+# show — какие строки показывать. buttons — кнопки и их команды (пустая команда — без кнопки).
+# extra-lines — свои строки в конце, можно с цветами (&) и плейсхолдерами PlaceholderAPI.
+# Проверить: /ibe welcome [игрок].
+# CMI тоже здоровается (config.yml CMI → Motd: welcomeMessage). Оставьте одно приветствие:
+#   - наше: в CMI поставьте Motd: none (и joinServer → Enabled: false в Settings/EventCommands.yml, если там cmi ctext) и /cmi reload;
+#   - от CMI: здесь enabled: false, а в тексте CMI (CustomText.yml) используйте %ibeco_balances%, %ibeco_balance_rubies_formatted% и т. д.
+#
+# On by default. When a player joins (with AuthMe — after /login) they see their head drawn with blocks and next to it:
+# money on every map (except hide-maps — hub, lobby), global currencies (rubies), bank savings, place in the top,
+# loan, daily reward and buttons [Bank] [Daily] [History]. Text is in the language from language.
+# Head: an 8×8 picture from head.url ({name} is the player name). If it can't be loaded — Steve's face. head.enabled: false — no head.
+# maps — which maps to show (group, short name or world); empty — every map from world-groups. hide-maps — never shown.
+# hide-empty-maps: true — skip maps where the player has nothing.
+# show — which lines to show. buttons — buttons and their commands (empty command — no button).
+# extra-lines — your own lines at the end, with colors (&) and PlaceholderAPI placeholders.
+# Check it: /ibe welcome [player].
+# CMI greets players too (CMI config.yml → Motd: welcomeMessage). Keep one greeting:
+#   - ours: set Motd: none in CMI (and joinServer → Enabled: false in Settings/EventCommands.yml if it runs cmi ctext) and run /cmi reload;
+#   - CMI's: set enabled: false here and use %ibeco_balances%, %ibeco_balance_rubies_formatted% and so on in CMI's text (CustomText.yml).
+join-message:
+  enabled: true
+  delay-ticks: 20
+  wait-for-login: true
+  cmi-hint: true
+  head:
+    enabled: true
+    url: "https://mc-heads.net/avatar/{name}/8"
+  maps: []
+  hide-maps: [hub, lobby, spawn]
+  hide-empty-maps: false
+  show:
+    balances: true
+    bank: true
+    top: true
+    loan: true
+    daily: true
+    buttons: true
+  buttons:
+    bank: "/bank"
+    daily: "/daily"
+    history: "/history"
+  extra-lines: []
 
 # ----------------------------------------------------------------------------
 #  Проверка обновлений / Update check
