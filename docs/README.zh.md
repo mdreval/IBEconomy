@@ -51,6 +51,8 @@
 - **收入与矿场（1.2.0）。** 击杀怪物和挖矿赚钱并防刷，自动刷新的矿场，所得税。
 - **社区（1.2.0）。** 服务器目标（众筹）、带 IP 检查的邀请系统、死亡损失保险、玩家间借款、小号保护、兑换码（已就绪，默认关闭）。
 - **基岩版（1.2.0）。** Geyser/Floodgate 玩家看到的是带按钮的表单，而不是箱子菜单。
+- **排行奖励（1.2.1）。** 每周和每月，每张地图上收入最高的前 3 名玩家会自动从国库获得奖金（默认 5000 / 3000 / 1000）；管理员可用 `/treasury add` 充实国库。
+- **方块领地（1.2.1）。** 放下金块或钻石块，周围就会出现一个 WorldGuard 区域。全息文字、耐久、突袭、付费防突袭护盾、用红宝石购买的隐藏领地和效果、`/phome`；无政府和生存地图各有设置。
 
 ## 截图
 
@@ -134,6 +136,104 @@
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis 连接 |
 
 工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
+
+## 1.2.1 新功能
+
+替换 jar 并重启服务器。`top-rewards` 和 `private-blocks` 段会自动追加到 `config.yml` 末尾，你的设置保持不变。
+
+<p align="center"><img src="images/headers/new-1.2.1.png" alt="1.2.1 新功能" width="900"></p>
+
+### 方块领地（WorldGuard）
+
+玩家放下领地方块（默认是合成的铁块、金块、钻石块、绿宝石块或下界合金块），周围就会出现一个以他为主人的 WorldGuard 区域。只在你列出的世界生效，每张地图都有自己的设置：无政府 —— 突袭和爆炸；生存 —— 公平的永久领地（现成模板，默认关闭）。
+
+| 方块 | 大小 | 耐久 | 商店价格 |
+|---|---|---|---|
+| 铁块 | 5x5 | 1 | 5,000 |
+| 金块 | 7x7 | 1 | 10,000 |
+| 钻石块 | 11x11 | 2 | 25,000 |
+| 绿宝石块 | 15x15 | 3 | 50,000 |
+| 下界合金块 | 31x31 | 5 | 150,000 |
+
+<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
+
+<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
+
+- 方块上方的全息文字：种类、主人、大小、用爱心表示的耐久、防突袭状态、ID。
+- 潜行放置 —— 普通方块。在自己的领地里方块始终是普通方块（可以用来建造）。`/privat toggle` —— 为自己关闭。
+- 区域优先级 10：领地可以放在优先级更低的大区域内，永远不会和别人的领地或优先级 10+ 的区域（出生点、大厅）重叠。
+- 耐久：方块附近的每次爆炸减 1。归零时方块消失（不掉落），领地被删除。方块本身不会被炸掉、被活塞推动或被凋灵拿走。
+- 突袭：主人和成员会收到标题、声音和带坐标的消息；最后一次被击中后的 2 分钟内不能移除、修复领地或开启护盾。
+- 防突袭护盾 `/privat shield <小时>` 需要花钱：爆炸不会伤害领地；两次护盾之间有冷却。
+- 隐藏领地 `/privat hide` 需要红宝石：只有主人和成员能看到全息文字和信息。
+- 在自己领地内 1 小时的效果：隐身和抗性提升用红宝石；急迫、速度、生命恢复、夜视用钱。
+- 修复和提升耐久需要花钱；所有钱都进入国库。
+- 进入或离开自己的领地时会有提示（别人的领地不会暴露）。
+- `/phome [n]` —— 传送到你的领地（从允许的世界，站着不动 5 秒）；`/privat sethome` —— 设置传送点。
+- `/privat shop` —— 购买领地方块（例如在无政府大厅用无政府的钱）；管理员：`/privat give`。
+- 点击方块 —— 打开菜单（基岩版玩家看到表单）。
+
+```yaml
+private-blocks:
+  command: privat
+  home-command: phome
+  maps:
+    anarchy:
+      worlds: [anarchy]
+      explosions-break-blocks: true      # 突袭
+      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
+      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
+      hide: {currency: rubies, price: 100}
+      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # 示例
+      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # 示例
+    survival:
+      enabled: false                     # 开启后为公平领地
+      worlds: [survival]
+      explosions-break-blocks: false
+      damaged-by: []                     # 永久
+      flags: {pvp: deny, tnt: deny}
+```
+
+### 启动 Logo
+
+启动时控制台会在边框中显示 IB Economy 的 Logo：版本、服务器、存储、货币、已开启的功能和启动耗时。`startup-banner: false` —— 只显示一行。
+
+### 每周和每月排行奖励
+
+每 7 天，在一张地图上赚得最多的三名玩家获得奖金：5000、3000 和 1000。每 30 天——月度排行（15000、9000、3000）。钱来自国库（税收、手续费、地图间转账……），所以奖金不会凭空造钱。
+
+- “赚到的”是指游戏内收入：出售、工作、怪物和矿石、每日奖励、彩票、悬赏、利息、邀请。其他玩家转来的钱不计入，因此无法靠转账买到名次。`by: balance` —— 改为按周期结束时的余额排名。
+- 每张地图有自己的排行和奖金（Survival、Anarchy、Virus 分开）。`maps` —— 哪些地图（留空 = 全部），`skip-maps` —— 跳过哪些（大厅）。
+- 如果国库的钱少于奖金，奖金会减少到现有金额。`from-treasury: false` —— 奖金用新钱发放。
+- 获奖者会在聊天和 Discord 中公布，每人都会收到私信。`commands` —— 每个名次的额外命令（头衔、物品）。
+- `rewards` 里有几个数字就有几个名次；也可以添加自己的周期（例如 `day: {days: 1, ...}`）。
+- 第一个周期在服务器以 1.2.1 启动时开始；第一次每周发放在 7 天后。
+- 拥有 `ibeconomy.top.exempt` 的管理员和隐藏的玩家不参与排行。
+
+```yaml
+top-rewards:
+  enabled: true
+  by: earned            # earned | balance
+  from-treasury: true
+  maps: []              # 留空 = 所有地图
+  skip-maps: [hub]
+  periods:
+    week:
+      days: 7
+      rewards: [5000, 3000, 1000]   # 第 1、2、3 名；数字越多名次越多
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:
+        - ["lp user %player% parent addtemp top1 30d"]   # 第 1 名
+```
+
+命令：`/toprewards` —— 周期、奖金和剩余时间（所有人）；`/toprewards payout week` —— 立即发放本周奖金并开始新的一周（管理员）。占位符：`%ibeco_toprewards_week_left%` —— 距离每周发放的时间。
+
+### 向国库存钱
+
+`/treasury add <金额> [货币] [地图]` —— 管理员向国库存钱，例如用于第一批奖金或测试。玩家不能这样做。示例：`/treasury add 20000 dollars anarchy`。全局货币的国库现在显示为“整个服务器”，而不是“-”。
+
 
 ## 1.2.0 新功能
 
@@ -453,7 +553,13 @@ promo-codes:
 | `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |
 | `/eco undo <编号>` | 撤销操作（`/eco history` 中的 `#编号`）；转账会退还给付款人. `/eco undo <玩家>` 显示该玩家最近的操作；`/eco history` 中的行可点击 |
 | `/eco stats [天数]` | 经济统计：总额、按类型产生和回收的资金 |
-| `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` | 服务器国库 |
+| `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` · `add <金额> [货币] [地图]` | 服务器国库 |
+| `/toprewards` | 排行奖励：周期、奖金、剩余时间 |
+| `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
+| `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
+| `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
+| `/phome [n]` | 传送到你的领地 |
+| `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
 | `/ibeconomy open <玩家> <top\|history\|bank\|shop\|命令...>` | 为玩家打开菜单（NPC、全息图、按钮） |
@@ -515,6 +621,11 @@ promo-codes:
 | `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`、`/ibmine`、`/goal reset` |
+| `ibeconomy.toprewards` | 所有人 | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | 所有人 | 领地、`/phome` |
+| `ibeconomy.privat.admin` | op | 给予、删除、打开和破坏任何领地 |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | 无人 | 更多领地 |
 | `ibeconomy.earn.vip` | 无人 | 怪物和矿石收入加成（`earnings.vip-bonus-percent`） |
 | `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
 | `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
@@ -543,6 +654,9 @@ promo-codes:
 | `%ibeco_server_total_<货币>%` | 服务器上该货币的总额 |
 | `%ibeco_paytoggle%` | 是否接受转账 |
 | `%ibeco_treasury%` · `%ibeco_treasury_<货币>[_<地图>]%` | 国库余额 |
+| `%ibeco_toprewards_<周期>_left%` | 距离排行奖励发放的时间（`week`、`month`） |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | 领地：数量、上限、是否正在被突袭 |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | 玩家所在的领地 |
 | `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | 贷款：欠款、剩余时间、`true/false` |
 | `%ibeco_terms_count%` · `%ibeco_terms_total%` | 定期存款：数量和总额 |
 | `%ibeco_bounty%` | 玩家的悬赏 |

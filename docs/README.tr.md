@@ -51,6 +51,8 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 - **Kazanç ve madenler (1.2.0).** Kötüye kullanıma karşı korumalı mob ve cevher parası, kendiliğinden dolan madenler, gelir vergisi.
 - **Topluluk (1.2.0).** Sunucu hedefleri (bağış toplama), IP kontrollü davet sistemi, ölümde para kaybına karşı sigorta, oyuncular arası borç, yan hesap koruması, promosyon kodları (hazır, kapalı).
 - **Bedrock (1.2.0).** Geyser/Floodgate oyuncuları sandık menüleri yerine butonlu formlar görür.
+- **Sıralama ödülleri (1.2.1).** Her hafta ve her ay her haritada en çok kazanan 3 oyuncu hazineden otomatik ödül alır (varsayılan 5000 / 3000 / 1000); yöneticiler hazineyi `/treasury add` ile doldurur.
+- **Blokla koruma (1.2.1).** Altın veya elmas blok koy — çevresinde bir WorldGuard bölgesi oluşur. Hologramlar, dayanıklılık, baskınlar, ücretli baskın kalkanı, gizli korumalar ve yakut karşılığı efektler, `/phome`; anarşi ve hayatta kalma için ayrı ayarlar.
 
 ## Ekran görüntüleri
 
@@ -134,6 +136,104 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis bağlantısı |
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
+
+## 1.2.1'deki yenilikler
+
+Jar dosyasını değiştirip sunucuyu yeniden başlatın. `top-rewards` ve `private-blocks` bölümleri `config.yml` sonuna kendiliğinden eklenir; ayarlarınız korunur.
+
+<p align="center"><img src="images/headers/new-1.2.1.png" alt="1.2.1'deki yenilikler" width="900"></p>
+
+### Blokla koruma (WorldGuard)
+
+Oyuncu bir koruma bloğu koyar (varsayılan olarak üretilmiş demir, altın, elmas, zümrüt veya netherit blok) ve çevresinde sahibi olduğu bir WorldGuard bölgesi oluşur. Sadece belirttiğin dünyalarda çalışır ve her haritanın kendi ayarları vardır: anarşi — baskınlar ve patlamalar; hayatta kalma — adil ve kalıcı korumalar (hazır şablon, varsayılan kapalı).
+
+| Blok | Boyut | Dayanıklılık | Mağaza fiyatı |
+|---|---|---|---|
+| Demir blok | 5x5 | 1 | 5,000 |
+| Altın blok | 7x7 | 1 | 10,000 |
+| Elmas blok | 11x11 | 2 | 25,000 |
+| Zümrüt blok | 15x15 | 3 | 50,000 |
+| Netherit blok | 31x31 | 5 | 150,000 |
+
+<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
+
+<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
+
+- Bloğun üstünde hologram: tür, sahip, boyut, kalplerle dayanıklılık, baskın kalkanı, ID.
+- Eğilerek koyarsan — normal blok. Kendi korumanın içinde blok hep normaldir (onlarla inşa edebilirsin). `/privat toggle` — kendin için kapat.
+- Bölge önceliği 10: korumalar daha düşük öncelikli büyük alanların içine sığar ve başka korumalara veya önceliği 10+ olan bölgelere (spawn, hub) asla taşmaz.
+- Dayanıklılık: bloğun yakınındaki her patlama 1 eksiltir. Sıfırda blok yok olur (düşmez) ve koruma kalkar. Bloğun kendisi patlatılamaz, pistonla itilemez ve wither tarafından alınamaz.
+- Baskın: sahip ve üyeler koordinatlarla başlık, ses ve mesaj alır; son isabetten sonra 2 dakika koruma kaldırılamaz, onarılamaz ve kalkanla korunamaz.
+- Baskın kalkanı `/privat shield <saat>` para ile: patlamalar korumaya zarar vermez; kalkanlar arasında bekleme süresi.
+- Gizli koruma `/privat hide` yakut ile: hologramı ve bilgileri sadece sahip ve üyeler görür.
+- Kendi korumanda 1 saatlik efektler: görünmezlik ve direniş yakut ile; acele, hız, yenilenme, gece görüşü para ile.
+- Onarım ve dayanıklılık yükseltmesi para ile; tüm para hazineye gider.
+- Kendi korumana girdiğinde ve çıktığında mesaj (başkalarının korumaları ele verilmez).
+- `/phome [n]` — korumana ışınlan (izin verilen dünyalardan, 5 sn kıpırdamadan); `/privat sethome` — nokta.
+- `/privat shop` — koruma bloğu satın al (ör. anarşi hub'ında anarşi parasıyla); yöneticiler: `/privat give`.
+- Bloğa tıkla — menü (Bedrock oyuncuları form görür).
+
+```yaml
+private-blocks:
+  command: privat
+  home-command: phome
+  maps:
+    anarchy:
+      worlds: [anarchy]
+      explosions-break-blocks: true      # baskınlar
+      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
+      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
+      hide: {currency: rubies, price: 100}
+      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # örnek
+      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # örnek
+    survival:
+      enabled: false                     # adil korumalar için açın
+      worlds: [survival]
+      explosions-break-blocks: false
+      damaged-by: []                     # kalıcı
+      flags: {pvp: deny, tnt: deny}
+```
+
+### Açılış logosu
+
+Açılışta konsol, IB Economy logosunu çerçeve içinde gösterir: sürüm, sunucu, depolama, para birimleri, açık özellikler ve başlatma süresi. `startup-banner: false` — tek kısa satır.
+
+### Haftanın ve ayın sıralama ödülleri
+
+Her 7 günde bir haritada en çok kazanan üç oyuncu ödül alır: 5000, 3000 ve 1000. Her 30 günde bir — ayın sıralaması (15000, 9000, 3000). Para hazineden gelir (vergiler, ücretler, haritalar arası transferler...), yani ödüller yeni para basmaz.
+
+- "Kazanılan" oyundan gelen gelirdir: satış, meslekler, moblar ve madenler, günlük ödül, piyango, ödüller, faiz, davetler. Diğer oyunculardan gelen para sayılmaz, yani sıra transferle satın alınamaz. `by: balance` — dönem sonundaki bakiyeye göre sırala.
+- Her haritanın kendi sıralaması ve ödülleri vardır (Survival, Anarchy, Virus ayrı). `maps` — hangi haritalar (boş = hepsi), `skip-maps` — hangileri atlanacak (hub).
+- Hazinede ödülden az para varsa ödül mevcut miktara düşürülür. `from-treasury: false` — ödüller yeni parayla.
+- Kazananlar sohbette ve Discord'da duyurulur; her biri kişisel bir mesaj alır. `commands` — sıra başına ek komutlar (rütbe, eşya).
+- `rewards` içinde kaç sayı varsa o kadar sıra; kendi dönemlerinizi ekleyebilirsiniz (örneğin `day: {days: 1, ...}`).
+- İlk dönem sunucu 1.2.1 ile başladığında başlar; ilk haftalık ödeme 7 gün sonra.
+- `ibeconomy.top.exempt` iznine sahip yöneticiler ve gizli oyuncular sıralamaya girmez.
+
+```yaml
+top-rewards:
+  enabled: true
+  by: earned            # earned | balance
+  from-treasury: true
+  maps: []              # boş = tüm haritalar
+  skip-maps: [hub]
+  periods:
+    week:
+      days: 7
+      rewards: [5000, 3000, 1000]   # 1., 2., 3. sıra; daha çok sayı = daha çok sıra
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:
+        - ["lp user %player% parent addtemp top1 30d"]   # 1. sıra
+```
+
+Komutlar: `/toprewards` — dönemler, ödüller ve kalan süre (herkes); `/toprewards payout week` — haftanın ödüllerini şimdi ver ve yeni hafta başlat (yönetici). Placeholder: `%ibeco_toprewards_week_left%` — haftalık ödemeye kalan süre.
+
+### Hazineye para koymak
+
+`/treasury add <miktar> [para birimi] [harita]` — yönetici hazineye para koyar, örneğin ilk ödüller ya da testler için. Oyuncular yapamaz. Örnek: `/treasury add 20000 dollars anarchy`. Global para birimlerinin hazinesi artık "-" yerine "tüm sunucu" olarak gösterilir.
+
 
 ## 1.2.0'daki yenilikler
 
@@ -453,7 +553,13 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/ibeconomy confirm` · `cancel` | Wipe, içe aktarma veya geri yüklemeyi onayla ya da iptal et |
 | `/eco undo <no>` | Bir işlemi geri al (`/eco history` içindeki `#no`); transfer gönderene geri döner. `/eco undo <oyuncu>` oyuncunun son işlemlerini gösterir; `/eco history` satırları tıklanabilir |
 | `/eco stats [gün]` | Ekonomi istatistikleri: toplamlar, türe göre oluşan ve çıkan para |
-| `/treasury` · `give <oyuncu> <miktar> [para birimi] [harita]` · `take <miktar> [para birimi] [harita]` | Sunucu hazinesi |
+| `/treasury` · `give <oyuncu> <miktar> [para birimi] [harita]` · `take <miktar> [para birimi] [harita]` · `add <miktar> [para birimi] [harita]` | Sunucu hazinesi |
+| `/toprewards` | Sıralama ödülleri: dönemler, ödüller, kalan süre |
+| `/toprewards payout <dönem>` | Sıralama ödüllerini şimdi ver ve yeni dönem başlat |
+| `/privat` · `info` · `add\|remove <oyuncu>` · `list` · `view` · `menu` · `toggle` | Blokla koruma |
+| `/privat repair` · `upgrade` · `shield <saat>` · `hide` · `effects` · `shop` · `sethome` | Koruma: onarım, kalkan, gizli, efektler, mağaza |
+| `/phome [n]` | Korumana ışınlan |
+| `/privat give <oyuncu> <tür> [miktar]` · `delete` · `list <oyuncu>` | Yönetici: korumalar |
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
 | `/ibeconomy open <oyuncu> <top\|history\|bank\|shop\|komut...>` | Bir oyuncuya menü aç (NPC, hologram, düğme) |
@@ -515,6 +621,11 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `ibeconomy.topup` | kimse | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | herkes | 1.2.0 oyuncu komutları ve kazanç |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.toprewards` | herkes | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | herkes | korumalar, `/phome` |
+| `ibeconomy.privat.admin` | op | ver, sil, her korumayı aç ve kır |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | hiç kimse | daha fazla koruma |
 | `ibeconomy.earn.vip` | kimse | Mob ve cevher parasına bonus (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | kimse | Yan hesap korumasıyla kontrol edilmez |
 | `ibeconomy.realty.unlimited` | kimse | Bölge sınırı yok |
@@ -543,6 +654,9 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_server_total_<para>%` | Sunucudaki bir para biriminin tamamı |
 | `%ibeco_paytoggle%` | Transfer kabul edip etmediği |
 | `%ibeco_treasury%` · `%ibeco_treasury_<para birimi>[_<harita>]%` | Hazinedeki para |
+| `%ibeco_toprewards_<dönem>_left%` | Sıralama ödüllerine kalan süre (`week`, `month`) |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Korumalar: sayı, limit, şu an baskın var mı |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Oyuncunun durduğu koruma |
 | `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredi: borç, kalan süre, `true/false` |
 | `%ibeco_terms_count%` · `%ibeco_terms_total%` | Vadeli mevduat: adet ve toplam |
 | `%ibeco_bounty%` | Oyuncunun başındaki ödül |

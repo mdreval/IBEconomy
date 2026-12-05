@@ -51,6 +51,8 @@ Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główn
 - **Zarobki i kopalnie (1.2.0).** Pieniądze za moby i rudy z ochroną przed nadużyciami, kopalnie, które same się odnawiają, podatek dochodowy.
 - **Społeczność (1.2.0).** Cele serwera (zbiórki), polecenia z kontrolą IP, ubezpieczenie od utraty pieniędzy przy śmierci, pożyczki między graczami, ochrona przed multikontami, kody promocyjne (gotowe, wyłączone).
 - **Bedrock (1.2.0).** Gracze Geyser/Floodgate widzą formularze z przyciskami zamiast menu-skrzyń.
+- **Nagrody za top (1.2.1).** Co tydzień i co miesiąc 3 graczy, którzy najwięcej zarobili na każdej mapie, automatycznie dostaje nagrody ze skarbca (domyślnie 5000 / 3000 / 1000); admini zasilają skarbiec komendą `/treasury add`.
+- **Działki z bloków (1.2.1).** Postaw blok złota lub diamentu — wokół powstaje region WorldGuard. Hologramy, wytrzymałość, rajdy, płatna tarcza anty-rajd, ukryte działki i efekty za rubiny, `/phome`; osobne ustawienia dla anarchii i survivalu.
 
 ## Zrzuty ekranu
 
@@ -134,6 +136,104 @@ Dla kilku serwerów za BungeeCord, Velocity lub Waterfall ze wspólnymi pienięd
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Połączenie z Redis |
 
 Jak to działa: każda zmiana salda od razu trafia do bazy jako jedno atomowe polecenie, więc pieniądze nie giną i nie da się ich wydać dwa razy, nawet gdy gracz używa dwóch serwerów jednocześnie. Pozostałe serwery dostają krótką wiadomość „saldo się zmieniło” i odczytują je ponownie. Przelew do gracza na innym serwerze działa, a wiadomość „otrzymałeś pieniądze” dotrze tam, gdzie on jest. Ranking, historia, czeki, konta wspólne i zamrożenia ochrony też są wspólne. Na samym proxy nic nie trzeba instalować.
+
+## Nowości w 1.2.1
+
+Podmień jar i zrestartuj serwer. Sekcje `top-rewards` i `private-blocks` same dopiszą się na końcu `config.yml`; twoje ustawienia zostają.
+
+<p align="center"><img src="images/headers/new-1.2.1.png" alt="Nowości w 1.2.1" width="900"></p>
+
+### Działki z bloków (WorldGuard)
+
+Gracz stawia blok działki (domyślnie wytworzony blok żelaza, złota, diamentu, szmaragdu lub netherytu) i wokół powstaje region WorldGuard z nim jako właścicielem. Działa tylko w podanych światach, a każda mapa ma własne ustawienia: anarchia — rajdy i wybuchy; survival — uczciwe stałe działki (gotowy szablon, domyślnie wyłączony).
+
+| Blok | Rozmiar | Wytrzymałość | Cena w sklepie |
+|---|---|---|---|
+| Blok żelaza | 5x5 | 1 | 5,000 |
+| Blok złota | 7x7 | 1 | 10,000 |
+| Blok diamentu | 11x11 | 2 | 25,000 |
+| Blok szmaragdu | 15x15 | 3 | 50,000 |
+| Blok netherytu | 31x31 | 5 | 150,000 |
+
+<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
+
+<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
+
+- Hologram nad blokiem: rodzaj, właściciel, rozmiar, wytrzymałość w serduszkach, anty-rajd, ID.
+- Z wciśniętym Shift — zwykły blok. Na własnej działce blok jest zawsze zwykły (można z nich budować). `/privat toggle` — wyłącz dla siebie.
+- Priorytet 10: działki mieszczą się w dużych strefach o niższym priorytecie i nigdy nie nachodzą na cudze działki ani regiony z priorytetem 10+ (spawn, hub).
+- Wytrzymałość: każdy wybuch przy bloku zabiera 1. Przy zerze blok znika (nie wypada) i działka przepada. Samego bloku nie da się wysadzić, przesunąć tłokiem ani zabrać witherem.
+- Rajd: właściciel i członkowie dostają napis, dźwięk i wiadomość ze współrzędnymi; przez 2 minuty po ostatnim trafieniu działki nie można usunąć, naprawić ani osłonić tarczą.
+- Tarcza anty-rajd `/privat shield <godziny>` za pieniądze: wybuchy nie szkodzą działce; przerwa między tarczami.
+- Ukryta działka `/privat hide` za rubiny: hologram i informacje widzą tylko właściciel i członkowie.
+- Efekty na własnej działce przez 1 godzinę: niewidzialność i odporność za rubiny; pośpiech, szybkość, regeneracja, noktowizja za pieniądze.
+- Naprawa i ulepszanie wytrzymałości za pieniądze; wszystkie pieniądze trafiają do skarbca.
+- Wiadomość, gdy wchodzisz na swoją działkę i z niej wychodzisz (cudzych działek nie zdradza).
+- `/phome [n]` — teleport na działkę (5 s bez ruchu, z dozwolonych światów); `/privat sethome` — punkt.
+- `/privat shop` — kup bloki działek (np. w hubie anarchii za pieniądze anarchii); admini: `/privat give`.
+- Klik w blok — menu (gracze Bedrock dostają formularz).
+
+```yaml
+private-blocks:
+  command: privat
+  home-command: phome
+  maps:
+    anarchy:
+      worlds: [anarchy]
+      explosions-break-blocks: true      # rajdy
+      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
+      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
+      hide: {currency: rubies, price: 100}
+      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # przykład
+      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # przykład
+    survival:
+      enabled: false                     # włącz dla uczciwych działek
+      worlds: [survival]
+      explosions-break-blocks: false
+      damaged-by: []                     # stałe
+      flags: {pvp: deny, tnt: deny}
+```
+
+### Logo przy starcie
+
+Przy starcie konsola pokazuje logo IB Economy w ramce: wersja, serwer, magazyn, waluty, włączone funkcje i czas startu. `startup-banner: false` — jedna krótka linia.
+
+### Nagrody za top tygodnia i miesiąca
+
+Co 7 dni trzech graczy, którzy najwięcej zarobili na mapie, dostaje nagrody: 5000, 3000 i 1000. Co 30 dni — top miesiąca (15000, 9000, 3000). Pieniądze pochodzą ze skarbca (podatki, opłaty, przelewy między mapami...), więc nagrody nie drukują nowych pieniędzy.
+
+- „Zarobione” to dochód z gry: sprzedaż, prace, moby i rudy, dzienna nagroda, loteria, nagrody za głowę, odsetki, zaproszenia. Pieniądze od innych graczy się nie liczą, więc miejsca nie da się kupić przelewami. `by: balance` — liczyć według salda na koniec okresu.
+- Każda mapa ma swój top i swoje nagrody (Survival, Anarchy, Virus osobno). `maps` — które mapy (pusto = wszystkie), `skip-maps` — które pominąć (hub).
+- Jeśli w skarbcu jest mniej niż nagroda, nagroda jest obcinana do tego, co jest. `from-treasury: false` — nagrody nowymi pieniędzmi.
+- Zwycięzcy są ogłaszani na czacie i na Discordzie; każdy dostaje osobistą wiadomość. `commands` — dodatkowe komendy za miejsce (ranga, przedmiot).
+- Tyle miejsc, ile liczb w `rewards`; można dodać własne okresy (np. `day: {days: 1, ...}`).
+- Pierwszy okres zaczyna się przy starcie serwera z 1.2.1; pierwsza tygodniowa wypłata — 7 dni później.
+- Admini z `ibeconomy.top.exempt` i ukryci gracze nie trafiają do topu.
+
+```yaml
+top-rewards:
+  enabled: true
+  by: earned            # earned | balance
+  from-treasury: true
+  maps: []              # pusto = wszystkie mapy
+  skip-maps: [hub]
+  periods:
+    week:
+      days: 7
+      rewards: [5000, 3000, 1000]   # 1., 2., 3. miejsce; więcej liczb = więcej miejsc
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:
+        - ["lp user %player% parent addtemp top1 30d"]   # 1. miejsce
+```
+
+Komendy: `/toprewards` — okresy, nagrody i pozostały czas (wszyscy); `/toprewards payout week` — wypłać nagrody tygodnia teraz i zacznij nowy tydzień (admin). Placeholder: `%ibeco_toprewards_week_left%` — czas do tygodniowej wypłaty.
+
+### Wpłata do skarbca
+
+`/treasury add <kwota> [waluta] [mapa]` — admin wkłada pieniądze do skarbca, np. na pierwsze nagrody lub do testów. Gracze nie mogą. Przykład: `/treasury add 20000 dollars anarchy`. Skarbiec walut globalnych jest teraz pokazywany jako „cały serwer” zamiast „-”.
+
 
 ## Nowości w 1.2.0
 
@@ -453,7 +553,13 @@ Ponadto nowe: czeki imienne `/withdraw <kwota> [waluta] <gracz>` (`banknotes.per
 | `/ibeconomy confirm` · `cancel` | Potwierdź lub anuluj wipe, import albo przywrócenie |
 | `/eco undo <nr>` | Cofnij operację (`#nr` z `/eco history`); przelew wraca do nadawcy. `/eco undo <gracz>` pokaże ostatnie operacje gracza; wiersze `/eco history` są klikalne |
 | `/eco stats [dni]` | Statystyki gospodarki: sumy, pieniądze utworzone i usunięte według typu |
-| `/treasury` · `give <gracz> <kwota> [waluta] [mapa]` · `take <kwota> [waluta] [mapa]` | Skarbiec serwera |
+| `/treasury` · `give <gracz> <kwota> [waluta] [mapa]` · `take <kwota> [waluta] [mapa]` · `add <kwota> [waluta] [mapa]` | Skarbiec serwera |
+| `/toprewards` | Nagrody za top: okresy, nagrody, pozostały czas |
+| `/toprewards payout <okres>` | Wypłać nagrody za top teraz i zacznij nowy okres |
+| `/privat` · `info` · `add\|remove <gracz>` · `list` · `view` · `menu` · `toggle` | Działki z bloków |
+| `/privat repair` · `upgrade` · `shield <godziny>` · `hide` · `effects` · `shop` · `sethome` | Działka: naprawa, tarcza, ukryta, efekty, sklep |
+| `/phome [n]` | Teleport na własną działkę |
+| `/privat give <gracz> <rodzaj> [ilość]` · `delete` · `list <gracz>` | Admin: działki |
 | `/lottery draw` | Rozlosuj loterię teraz |
 | `/loan info <gracz>` · `forgive <gracz>` | Zobacz lub umorz pożyczkę gracza |
 | `/ibeconomy open <gracz> <top\|history\|bank\|shop\|komenda...>` | Otwórz menu graczowi (NPC, hologram, przycisk) |
@@ -515,6 +621,11 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.topup` | nikt | `ibtopup` od gracza (tylko przy `donations.console-only: false`); konsola go nie potrzebuje |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | wszyscy | Komendy graczy 1.2.0 i zarobki |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.toprewards` | wszyscy | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | wszyscy | działki, `/phome` |
+| `ibeconomy.privat.admin` | op | dawać, usuwać, otwierać i niszczyć każdą działkę |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nikt | więcej działek |
 | `ibeconomy.earn.vip` | nikt | Bonus do pieniędzy za moby i rudy (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | nikt | Nie sprawdzany przez ochronę przed multikontami |
 | `ibeconomy.realty.unlimited` | nikt | Bez limitu regionów |
@@ -543,6 +654,9 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_server_total_<waluta>%` | Wszystkie pieniądze waluty na serwerze |
 | `%ibeco_paytoggle%` | Czy gracz przyjmuje przelewy |
 | `%ibeco_treasury%` · `%ibeco_treasury_<waluta>[_<mapa>]%` | Pieniądze w skarbcu |
+| `%ibeco_toprewards_<okres>_left%` | Czas do wypłaty nagród za top (`week`, `month`) |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Działki: liczba, limit, czy trwa rajd |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Działka, na której stoi gracz |
 | `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Pożyczka: dług, pozostały czas, `true/false` |
 | `%ibeco_terms_count%` · `%ibeco_terms_total%` | Lokaty: liczba i suma |
 | `%ibeco_bounty%` | Nagroda za głowę gracza |

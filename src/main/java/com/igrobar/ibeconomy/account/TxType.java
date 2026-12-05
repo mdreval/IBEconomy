@@ -11,7 +11,9 @@ public enum TxType {
     // 1.1.2
     SIGN_BUY, SIGN_SELL,
     // 1.2.0
-    EARN, MAP_OUT, MAP_IN, REGION_BUY, REGION_RENT, GOAL, REFERRAL, INSURANCE, P2P_LEND, P2P_GET, P2P_REPAY, P2P_RECEIVE, PROMO;
+    EARN, MAP_OUT, MAP_IN, REGION_BUY, REGION_RENT, GOAL, REFERRAL, INSURANCE, P2P_LEND, P2P_GET, P2P_REPAY, P2P_RECEIVE, PROMO,
+    // 1.2.1
+    TOP_PRIZE, PRIVAT;
 
     /**
      * +1 — деньги пришли, -1 — ушли, 0 — нельзя однозначно сказать (установка, импорт, банк).
@@ -21,10 +23,10 @@ public enum TxType {
         return switch (this) {
             case DEPOSIT, PAY_IN, ADMIN_GIVE, REWARD, EXCHANGE_IN, INTEREST, NOTE_IN, DONATE, LOAN_TAKE, TERM_CLOSE, TREASURY_IN, DEATH_GAIN,
                  BOUNTY_WIN, DAILY, LOTTERY_WIN, COINFLIP_WIN, SELL, CLAN_OUT, SIGN_SELL,
-                 EARN, MAP_IN, REFERRAL, P2P_GET, P2P_RECEIVE, PROMO -> 1;
+                 EARN, MAP_IN, REFERRAL, P2P_GET, P2P_RECEIVE, PROMO, TOP_PRIZE -> 1;
             case WITHDRAW, PAY_OUT, PAY_TAX, ADMIN_TAKE, EXCHANGE_OUT, NOTE_OUT, BANK_UPGRADE, PAY_ALL, LOAN_REPAY, TERM_OPEN, TAX, TREASURY_OUT,
                  DEATH_LOSS, BOUNTY_SET, LOTTERY_BUY, COINFLIP_BET, SHOP_BUY, SUBSCRIPTION, CLAN_IN, RENT, SIGN_BUY,
-                 MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY -> -1;
+                 MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY, PRIVAT -> -1;
             default -> 0;
         };
     }
@@ -35,14 +37,14 @@ public enum TxType {
      */
     public boolean isSource() {
         return switch (this) {
-            case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL, SIGN_SELL, EARN, REFERRAL, PROMO -> true;
+            case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL, SIGN_SELL, EARN, REFERRAL, PROMO, TOP_PRIZE -> true;
             default -> false;
         };
     }
 
     public boolean isSink() {
         return switch (this) {
-            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL -> true;
+            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT -> true;
             default -> false;
         };
     }

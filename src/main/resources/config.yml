@@ -19,6 +19,13 @@ language: en
 # the console and everyone else see the language above.
 use-player-language: true
 
+# true — при запуске в консоли рисуется логотип IB Economy в рамке: версия, сервер, хранилище, валюты,
+# сколько функций включено и за сколько миллисекунд запустился плагин. false — одна короткая строка.
+#
+# true — on startup the console shows the IB Economy logo in a frame: version, server, storage, currencies,
+# how many features are on and how many milliseconds the start took. false — one short line.
+startup-banner: true
+
 # ----------------------------------------------------------------------------
 #  Кто хранит основные деньги / Who keeps the primary money
 # ----------------------------------------------------------------------------
@@ -433,11 +440,13 @@ web-panel:
 #  Казна сервера / Server treasury
 # ----------------------------------------------------------------------------
 # Налоги, комиссии и проигрыши не исчезают, а копятся в казне. Из казны можно выдавать призы и кредиты.
-# /treasury — посмотреть, /treasury give <игрок> <сумма> [валюта] [карта], /treasury take <сумма> [валюта] [карта].
+# /treasury — посмотреть, /treasury give <игрок> <сумма> [валюта] [карта], /treasury take <сумма> [валюта] [карта],
+# /treasury add <сумма> [валюта] [карта] — положить деньги в казну (только админ, 1.2.1).
 # collect: что собирать в казну (false — эти деньги просто исчезают из экономики, как раньше).
 #
 # Taxes, fees and losses do not vanish but go to the treasury. Prizes and loans can be paid from it.
-# /treasury — view, /treasury give <player> <amount> [currency] [map], /treasury take <amount> [currency] [map].
+# /treasury — view, /treasury give <player> <amount> [currency] [map], /treasury take <amount> [currency] [map],
+# /treasury add <amount> [currency] [map] — put money into the treasury (admins only, 1.2.1).
 # collect: what goes to the treasury (false — that money just leaves the economy, as before).
 treasury:
   enabled: true
@@ -460,6 +469,8 @@ treasury:
     realty: true
     income-tax: true
     insurance: true
+    # 1.2.1
+    private-blocks: true
 
 # ----------------------------------------------------------------------------
 #  Налог на богатство / Wealth tax
@@ -1616,3 +1627,284 @@ promo-codes:
 bedrock-menus:
   enabled: true
   max-buttons: 54
+
+# ============================================================================
+#  1.2.1
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+#  Награды за топ / Top rewards
+# ----------------------------------------------------------------------------
+# Раз в days дней лучшие игроки периода получают призы: rewards — суммы за 1, 2, 3... место (сколько чисел,
+# столько мест). by: earned — кто больше всех заработал за период (работа, продажа, мобы, награды; переводы
+# от других игроков не считаются), by: balance — у кого больше всего денег в конце периода.
+# На каждой карте свой топ и свой приз (для валют с балансом на каждой карте); maps — какие карты (пусто — все
+# из world-groups), skip-maps — какие пропустить. from-treasury: true — призы платятся из казны: не хватает денег
+# в казне — приз урезается до того, что есть (пополнить казну: /treasury add <сумма>); false — новыми деньгами.
+# commands — команды за каждое место (по списку на место, %player%, %place%), например выдать предмет или префикс.
+# Админы с ibeconomy.top.exempt в топ не попадают. Первый период начинается при первом запуске.
+# /toprewards — периоды, призы и сколько осталось; /toprewards payout week — выдать сейчас (админ).
+# Плейсхолдер: %ibeco_toprewards_week_left% — сколько осталось до выдачи.
+#
+# Every days days the best players of the period get prizes: rewards — amounts for 1st, 2nd, 3rd... place
+# (as many numbers as places). by: earned — who earned the most in the period (jobs, selling, mobs, rewards;
+# transfers from other players don't count), by: balance — who has the most money at the end of the period.
+# Every map has its own top and prizes (for currencies with a balance per map); maps — which maps (empty — all
+# from world-groups), skip-maps — which to skip. from-treasury: true — prizes are paid from the treasury: if it is
+# short, the prize shrinks to what is there (top it up: /treasury add <amount>); false — as new money.
+# commands — commands per place (a list per place, %player%, %place%), e.g. give an item or a prefix.
+# Admins with ibeconomy.top.exempt are not in the top. The first period starts on the first run.
+# /toprewards — periods, prizes and time left; /toprewards payout week — pay out now (admin).
+# Placeholder: %ibeco_toprewards_week_left% — time left until the payout.
+top-rewards:
+  enabled: true
+  command: toprewards
+  aliases: [topprizes]
+  currency: ""
+  by: earned
+  from-treasury: true
+  maps: []
+  skip-maps: [hub]
+  broadcast: true
+  discord: true
+  periods:
+    week:
+      enabled: true
+      days: 7
+      rewards: [5000, 3000, 1000]
+      commands: []
+    month:
+      enabled: true
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands: []
+#      commands:
+#        - ["lp user %player% parent addtemp top1 30d"]
+#        - []
+#        - []
+
+# ----------------------------------------------------------------------------
+#  Приваты блоками / Private blocks (WorldGuard 7)
+# ----------------------------------------------------------------------------
+# Игрок ставит блок из types (например, скрафченный золотой блок) — вокруг создаётся регион WorldGuard размером
+# size x size (на всю высоту мира или height блоков вверх и вниз), игрок — владелец.
+# maps — у каждой карты свои настройки: подпись (anarchy, survival — любое имя), worlds — миры этой карты (имена, как в папке
+# сервера; ад и энд — отдельные миры), и все настройки ниже. Нужна ещё карта — скопируйте блок и поменяйте имя и worlds.
+# В мирах, которых нет ни в одной карте, блок ставится как обычный. enabled: false — карта выключена.
+# source: any — приватом становится любой такой блок (скрафченный, выкопанный); item — только выданный
+#   /privat give или купленный в /privat shop. С зажатым Shift блок ставится как обычный (sneak-places-normal-block),
+#   внутри своего привата — тоже как обычный (можно строить). /privat toggle — выключить создание приватов для себя.
+# limit — сколько приватов на карте у игрока (права ibeconomy.privat.limit.<n>, ibeconomy.privat.unlimited — больше).
+# priority — приоритет региона (10): приват можно ставить внутри больших зон с приоритетом ниже (allow-inside-lower-priority),
+#   его правила главнее. На чужие приваты и регионы с приоритетом 10 и выше (спавн, хаб — ставьте им 10+) приват не залезет.
+# flags — флаги WorldGuard для каждого нового привата (pvp: allow, use: deny, greeting: "текст"...).
+# Прочность: взрыв из damaged-by ближе damage-radius к блоку привата снимает 1. На нуле блок привата пропадает (не выпадает),
+#   приват удаляется. damaged-by: [] — приваты вечные. Сам блок привата взрывом не ломается, визер, поршни и эндермены
+#   его не трогают.
+# explosions-break-blocks: true — динамит ломает блоки внутри чужого привата (рейды, как на анархиях), false — не ломает.
+# Рейд: после попадания приват raid.seconds в режиме рейда (новое попадание продлевает): хозяину и участникам надпись,
+#   звук и сообщение; пока идёт рейд, нельзя снять свой приват, чинить и включать щит.
+# repair — починка до полной прочности (repair-price за единицу), не раньше repair-delay-minutes после взрыва;
+#   upgrade — +1 к максимальной прочности (upgrade-price за уровень, до max-durability). Деньги идут в казну.
+# shield — анти-рейд щит за деньги: пока он включён, взрывы не снимают прочность и не ломают блоки в привате.
+# hide — скрытый приват за рубины: голограмму видят только хозяин и участники, нет частиц и молнии, чужие не видят его
+#   в /privat info. В types можно сделать вид, который сразу скрытый (hidden: true).
+# effects — эффекты для хозяина и участников, пока они внутри своего привата (на minutes минут); currency: "" — деньги карты,
+#   rubies — рубины; types — для каких видов приватов (пусто — для всех).
+# enter-leave-message: chat | actionbar | off — сообщение, когда входишь в свой приват и выходишь из него (чужие не видно).
+# home — /phome [номер]: телепорт в свой приват; from-worlds — откуда можно (пусто — отовсюду, например [anarchy_hub]),
+#   warmup-seconds — сколько стоять не двигаясь. home-command — имя команды (общее для всех карт).
+# shop — /privat shop: блоки привата за деньги; worlds — где ещё открывается (кроме миров карты; например хаб анархии),
+#   pay-map — деньги какой карты (пусто — карты, где стоит игрок; anarchy — деньгами анархии, даже стоя на хабе).
+# currency — валюта для магазина, починки, щита ("" — основная). Деньги за всё идут в казну (treasury.collect.private-blocks).
+# Название вида: name или, если пусто, текст privat-type-<вид> из lang/ (на языке сервера).
+# Команды: /privat info | add <игрок> | remove <игрок> | list | view | toggle | shop | home [n] | sethome | repair | upgrade |
+#   shield [часы] | hide | effects | menu; админ: give <игрок> <вид> [кол-во], delete, list <игрок>. Клик по блоку — меню.
+# Плейсхолдеры: %ibeco_privat_count%, %ibeco_privat_limit%, %ibeco_privat_raid%, %ibeco_privat_here_owner|type|hp|max|shield%.
+#
+# A player places a block from types (for example a crafted gold block) and a WorldGuard region of size x size is made
+# around it (full world height, or height blocks up and down) with the player as owner.
+# maps — every map has its own settings: a label (anarchy, survival — any name), worlds — the worlds of that map (names as in
+# the server folder; the nether and the end are separate worlds), and all the settings below. Need another map — copy a
+# block and change its name and worlds. In worlds that are in no map the block is a normal block. enabled: false — map off.
+# source: any — any such block becomes a private (crafted, mined); item — only blocks from /privat give or /privat shop.
+#   Sneaking places it as a normal block (sneak-places-normal-block); inside your own private it is a normal block too
+#   (you can build with it). /privat toggle — turn private creation off for yourself.
+# limit — privates per player on the map (permissions ibeconomy.privat.limit.<n>, ibeconomy.privat.unlimited — more).
+# priority — region priority (10): a private may be placed inside big zones with a lower priority (allow-inside-lower-priority)
+#   and its rules win there. It never overlaps other privates or regions with priority 10+ (give spawn and hub 10+).
+# flags — WorldGuard flags for every new private (pvp: allow, use: deny, greeting: "text"...).
+# Durability: an explosion from damaged-by closer than damage-radius to the private block takes 1. At zero the block vanishes
+#   (no drop) and the private is removed. damaged-by: [] — privates are permanent. The block itself is never blown up;
+#   withers, pistons and endermen can't move it.
+# explosions-break-blocks: true — TNT breaks blocks inside someone's private (raids, as on anarchy servers), false — it doesn't.
+# Raid: after a hit the private is in raid mode for raid.seconds (every hit extends it): the owner and members get a title,
+#   a sound and a message; during a raid you can't remove your private, repair it or turn the shield on.
+# repair — back to full durability (repair-price per point), not earlier than repair-delay-minutes after an explosion;
+#   upgrade — +1 max durability (upgrade-price per level, up to max-durability). The money goes to the treasury.
+# shield — paid anti-raid shield: while it is on, explosions take no durability and break no blocks in the private.
+# hide — hidden private for rubies: only the owner and members see the hologram, no particles or lightning, strangers don't
+#   see it in /privat info. A type can be hidden from the start (hidden: true).
+# effects — effects for the owner and members while they are inside their private (for minutes minutes); currency: "" — the
+#   map's money, rubies — rubies; types — which private types (empty — all).
+# enter-leave-message: chat | actionbar | off — a message when you enter or leave your own private (others' are not shown).
+# home — /phome [number]: teleport to your private; from-worlds — from where (empty — anywhere, e.g. [anarchy_hub]),
+#   warmup-seconds — how long to stand still. home-command — the command name (shared by all maps).
+# shop — /privat shop: private blocks for money; worlds — where else it opens (besides the map's worlds; e.g. the anarchy hub),
+#   pay-map — whose money (empty — the map the player is on; anarchy — anarchy money even while standing in the hub).
+# currency — currency for the shop, repairs and the shield ("" — primary). All the money goes to the treasury.
+# Type name: name, or if empty the privat-type-<type> text from lang/ (in the server language).
+# Commands: /privat info | add <player> | remove <player> | list | view | toggle | shop | home [n] | sethome | repair | upgrade |
+#   shield [hours] | hide | effects | menu; admin: give <player> <type> [amount], delete, list <player>. Click the block — menu.
+# Placeholders: %ibeco_privat_count%, %ibeco_privat_limit%, %ibeco_privat_raid%, %ibeco_privat_here_owner|type|hp|max|shield%.
+private-blocks:
+  enabled: true
+  command: privat
+  aliases: [privates]
+  home-command-enabled: true
+  home-command: phome
+  home-aliases: [privathome]
+  maps:
+    # Анархия: взрывы ломают блоки, прочность, рейды, щит, скрытые приваты и эффекты.
+    # Anarchy: explosions break blocks, durability, raids, a shield, hidden privates and effects.
+    anarchy:
+      enabled: true
+      worlds: [anarchy]
+      source: any
+      sneak-places-normal-block: true
+      limit: 3
+      max-members: 10
+      priority: 10
+      allow-inside-lower-priority: true
+      currency: ""
+      flags:
+        pvp: allow
+      types:
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, price: 5000, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, price: 10000, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, price: 25000, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, price: 50000, repair-price: 5000, upgrade-price: 40000}
+        netherite: {block: NETHERITE_BLOCK, name: "", size: 31, height: 0, durability: 5, max-durability: 8, price: 150000, repair-price: 10000, upgrade-price: 80000}
+      damaged-by: [TNT, PRIMED_TNT, TNT_MINECART, MINECART_TNT, CREEPER, END_CRYSTAL, ENDER_CRYSTAL, WITHER, WITHER_SKULL, FIREBALL, BLOCK]
+      damage-radius: 4.0
+      damage-when-cancelled: true
+      explosions-break-blocks: true
+      raid:
+        seconds: 120
+        notify: true
+      repair-delay-minutes: 10
+      shield:
+        enabled: true
+        currency: ""
+        price-per-hour: 2000
+        max-hours: 12
+        cooldown-hours: 24
+        options: [1, 3, 6, 12]
+      hide:
+        enabled: true
+        currency: rubies
+        price: 100
+      effects:
+        enabled: true
+        minutes: 60
+        list:
+          invisibility: {price: 50, currency: rubies, level: 1, types: [diamond, emerald, netherite], icon: GLASS}
+          resistance: {price: 30, currency: rubies, level: 1, types: [emerald, netherite], icon: IRON_CHESTPLATE}
+          haste: {price: 15000, currency: "", level: 2, types: [], icon: GOLDEN_PICKAXE}
+          speed: {price: 10000, currency: "", level: 1, types: [], icon: SUGAR}
+          regeneration: {price: 20000, currency: "", level: 1, types: [], icon: GHAST_TEAR}
+          night_vision: {price: 5000, currency: "", level: 1, types: [], icon: ENDER_EYE}
+      enter-leave-message: chat
+      hologram:
+        enabled: true
+        height: 1.3
+        view-range: 0.5
+      border-seconds: 5
+      lightning-on-place: false
+      sounds:
+        create: "minecraft:block.beacon.activate"
+        raid: "minecraft:entity.wither.spawn"
+      home:
+        enabled: true
+        members: true
+        from-worlds: []
+        warmup-seconds: 5
+        cooldown-seconds: 60
+      shop:
+        enabled: true
+        worlds: []
+        pay-map: ""
+    # Выживание (заготовка, включите enabled: true): честные вечные приваты — без взрывов, прочности и рейдов.
+    # Survival (a template, set enabled: true): fair permanent privates — no explosions, durability or raids.
+    survival:
+      enabled: false
+      worlds: [survival]
+      source: any
+      sneak-places-normal-block: true
+      limit: 3
+      max-members: 10
+      priority: 10
+      allow-inside-lower-priority: true
+      currency: ""
+      flags:
+        pvp: deny
+        tnt: deny
+        creeper-explosion: deny
+        other-explosion: deny
+        ghast-fireball: deny
+        wither-damage: deny
+      types:
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, price: 5000, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, price: 10000, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, price: 25000, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, price: 50000, repair-price: 5000, upgrade-price: 40000}
+        netherite: {block: NETHERITE_BLOCK, name: "", size: 31, height: 0, durability: 5, max-durability: 8, price: 150000, repair-price: 10000, upgrade-price: 80000}
+      damaged-by: []
+      damage-radius: 4.0
+      damage-when-cancelled: true
+      explosions-break-blocks: false
+      raid:
+        seconds: 120
+        notify: false
+      repair-delay-minutes: 10
+      shield:
+        enabled: false
+        currency: ""
+        price-per-hour: 2000
+        max-hours: 12
+        cooldown-hours: 24
+        options: [1, 3, 6, 12]
+      hide:
+        enabled: false
+        currency: rubies
+        price: 100
+      effects:
+        enabled: true
+        minutes: 60
+        list:
+          invisibility: {price: 50, currency: rubies, level: 1, types: [diamond, emerald, netherite], icon: GLASS}
+          resistance: {price: 30, currency: rubies, level: 1, types: [emerald, netherite], icon: IRON_CHESTPLATE}
+          haste: {price: 15000, currency: "", level: 2, types: [], icon: GOLDEN_PICKAXE}
+          speed: {price: 10000, currency: "", level: 1, types: [], icon: SUGAR}
+          regeneration: {price: 20000, currency: "", level: 1, types: [], icon: GHAST_TEAR}
+          night_vision: {price: 5000, currency: "", level: 1, types: [], icon: ENDER_EYE}
+      enter-leave-message: chat
+      hologram:
+        enabled: true
+        height: 1.3
+        view-range: 0.5
+      border-seconds: 5
+      lightning-on-place: false
+      sounds:
+        create: "minecraft:block.beacon.activate"
+        raid: "minecraft:entity.wither.spawn"
+      home:
+        enabled: true
+        members: true
+        from-worlds: []
+        warmup-seconds: 5
+        cooldown-seconds: 60
+      shop:
+        enabled: true
+        worlds: []
+        pay-map: ""

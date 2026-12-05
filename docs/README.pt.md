@@ -51,6 +51,8 @@ Plugin de economia com várias moedas para servidores de Minecraft. Uma moeda pr
 - **Ganhos e minas (1.2.0).** Dinheiro por mobs e minérios com proteção contra abuso, minas que se recarregam sozinhas, imposto de renda.
 - **Comunidade (1.2.0).** Metas do servidor (vaquinha), indicações com checagem de IP, seguro contra perda de dinheiro na morte, empréstimos entre jogadores, proteção contra contas alt, códigos promocionais (prontos, desligados).
 - **Bedrock (1.2.0).** Jogadores do Geyser/Floodgate veem formulários com botões em vez de menus de baú.
+- **Prêmios do top (1.2.1).** Toda semana e todo mês os 3 jogadores que mais ganham em cada mapa recebem prêmios do tesouro automaticamente (5000 / 3000 / 1000 por padrão); os admins abastecem o tesouro com `/treasury add`.
+- **Proteções por bloco (1.2.1).** Coloque um bloco de ouro ou diamante — uma região do WorldGuard aparece em volta. Hologramas, resistência, raids, escudo anti-raid pago, proteções ocultas e efeitos por rubis, `/phome`; configurações separadas para anarquia e sobrevivência.
 
 ## Capturas de tela
 
@@ -134,6 +136,104 @@ Para vários servidores atrás de BungeeCord, Velocity ou Waterfall com dinheiro
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Conexão com o Redis |
 
 Como funciona: cada mudança de saldo vai direto para o banco como um único comando atômico, então o dinheiro não se perde nem é gasto duas vezes, mesmo que o jogador use dois servidores ao mesmo tempo. Os outros servidores recebem uma mensagem curta "saldo mudou" e o leem de novo. Pagar um jogador em outro servidor funciona, e a mensagem "você recebeu dinheiro" chega até ele lá. O top, o histórico, os cheques, as contas compartilhadas e os congelamentos da proteção também são comuns. Nada precisa ser instalado no próprio proxy.
+
+## Novidades da 1.2.1
+
+Troque o jar e reinicie o servidor. As seções `top-rewards` e `private-blocks` são adicionadas sozinhas ao final do `config.yml`; suas configurações ficam.
+
+<p align="center"><img src="images/headers/new-1.2.1.png" alt="Novidades da 1.2.1" width="900"></p>
+
+### Proteções por bloco (WorldGuard)
+
+Um jogador coloca um bloco de proteção (por padrão um bloco fabricado de ferro, ouro, diamante, esmeralda ou netherite) e em volta aparece uma região do WorldGuard com ele como dono. Só funciona nos mundos que você indicar, e cada mapa tem suas configurações: anarquia — raids e explosões; sobrevivência — proteções justas e permanentes (modelo pronto, desligado por padrão).
+
+| Bloco | Tamanho | Resistência | Preço na loja |
+|---|---|---|---|
+| Bloco de ferro | 5x5 | 1 | 5,000 |
+| Bloco de ouro | 7x7 | 1 | 10,000 |
+| Bloco de diamante | 11x11 | 2 | 25,000 |
+| Bloco de esmeralda | 15x15 | 3 | 50,000 |
+| Bloco de netherite | 31x31 | 5 | 150,000 |
+
+<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
+
+<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
+
+- Um holograma sobre o bloco: tipo, dono, tamanho, resistência em corações, anti-raid, ID.
+- Agachado ao colocar — bloco normal. Dentro da sua própria proteção o bloco é sempre normal (dá para construir com ele). `/privat toggle` — desligar para você.
+- Prioridade 10: proteções cabem dentro de zonas grandes com prioridade menor e nunca invadem outras proteções ou regiões com prioridade 10+ (spawn, hub).
+- Resistência: cada explosão perto do bloco tira 1. No zero o bloco some (não cai) e a proteção acaba. O bloco em si não pode ser explodido, empurrado por pistão nem pego por um wither.
+- Raid: o dono e os membros recebem um título, um som e uma mensagem com as coordenadas; por 2 minutos após o último golpe não dá para remover, reparar nem proteger com escudo.
+- Escudo anti-raid `/privat shield <horas>` por dinheiro: explosões não ferem a proteção; intervalo entre escudos.
+- Proteção oculta `/privat hide` por rubis: só o dono e os membros veem o holograma e as informações.
+- Efeitos na sua proteção por 1 hora: invisibilidade e resistência por rubis; pressa, velocidade, regeneração, visão noturna por dinheiro.
+- Reparo e melhoria de resistência por dinheiro; todo o dinheiro vai para o tesouro.
+- Uma mensagem ao entrar ou sair da sua própria proteção (as dos outros não são entregues).
+- `/phome [n]` — teleporte para sua proteção (5 s parado, a partir dos mundos permitidos); `/privat sethome` — o ponto.
+- `/privat shop` — comprar blocos de proteção (por exemplo no hub da anarquia com dinheiro da anarquia); admins: `/privat give`.
+- Clique no bloco — um menu (jogadores Bedrock recebem um formulário).
+
+```yaml
+private-blocks:
+  command: privat
+  home-command: phome
+  maps:
+    anarchy:
+      worlds: [anarchy]
+      explosions-break-blocks: true      # raids
+      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
+      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
+      hide: {currency: rubies, price: 100}
+      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # exemplo
+      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # exemplo
+    survival:
+      enabled: false                     # ligue para proteções justas
+      worlds: [survival]
+      explosions-break-blocks: false
+      damaged-by: []                     # permanentes
+      flags: {pvp: deny, tnt: deny}
+```
+
+### Logo ao iniciar
+
+Ao iniciar, o console mostra o logo do IB Economy num quadro: versão, servidor, armazenamento, moedas, funções ligadas e tempo de início. `startup-banner: false` — uma linha curta.
+
+### Prêmios do top da semana e do mês
+
+A cada 7 dias os três jogadores que mais ganharam em um mapa recebem prêmios: 5000, 3000 e 1000. A cada 30 dias — o top do mês (15000, 9000, 3000). O dinheiro sai do tesouro (impostos, taxas, transferências entre mapas...), então os prêmios não imprimem dinheiro novo.
+
+- "Ganho" é a renda do jogo: vendas, trabalhos, mobs e minérios, bônus diário, loteria, recompensas, juros, convites. Dinheiro enviado por outros jogadores não conta, então uma posição não pode ser comprada com transferências. `by: balance` — classificar pelo saldo no fim do período.
+- Cada mapa tem seu próprio top e seus prêmios (Survival, Anarchy, Virus separados). `maps` — quais mapas (vazio = todos), `skip-maps` — quais pular (hub).
+- Se o tesouro tiver menos que o prêmio, o prêmio é reduzido ao que houver. `from-treasury: false` — prêmios com dinheiro novo.
+- Os vencedores são anunciados no chat e no Discord; cada um recebe uma mensagem pessoal. `commands` — comandos extras por posição (cargo, item).
+- Tantas posições quantos números em `rewards`; dá para criar seus períodos (por exemplo `day: {days: 1, ...}`).
+- O primeiro período começa quando o servidor inicia com a 1.2.1; o primeiro pagamento semanal, 7 dias depois.
+- Admins com `ibeconomy.top.exempt` e jogadores ocultos não entram no top.
+
+```yaml
+top-rewards:
+  enabled: true
+  by: earned            # earned | balance
+  from-treasury: true
+  maps: []              # vazio = todos os mapas
+  skip-maps: [hub]
+  periods:
+    week:
+      days: 7
+      rewards: [5000, 3000, 1000]   # 1º, 2º, 3º lugar; mais números = mais lugares
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:
+        - ["lp user %player% parent addtemp top1 30d"]   # 1º lugar
+```
+
+Comandos: `/toprewards` — períodos, prêmios e tempo restante (todos); `/toprewards payout week` — pagar os prêmios da semana agora e começar uma nova semana (admin). Placeholder: `%ibeco_toprewards_week_left%` — tempo até o pagamento semanal.
+
+### Colocar dinheiro no tesouro
+
+`/treasury add <valor> [moeda] [mapa]` — um admin coloca dinheiro no tesouro, por exemplo para os primeiros prêmios ou para testes. Jogadores não podem. Exemplo: `/treasury add 20000 dollars anarchy`. O tesouro das moedas globais agora aparece como "o servidor inteiro" em vez de "-".
+
 
 ## Novidades da 1.2.0
 
@@ -453,7 +553,13 @@ Também é novo: cheques nominais `/withdraw <valor> [moeda] <jogador>` (`bankno
 | `/ibeconomy confirm` · `cancel` | Confirmar ou cancelar um wipe, importação ou restauração |
 | `/eco undo <n.º>` | Desfazer uma operação (`#n.º` do `/eco history`); uma transferência volta ao remetente. `/eco undo <jogador>` mostra as últimas operações do jogador; as linhas do `/eco history` são clicáveis |
 | `/eco stats [dias]` | Estatísticas da economia: totais, dinheiro criado e removido por tipo |
-| `/treasury` · `give <jogador> <valor> [moeda] [mapa]` · `take <valor> [moeda] [mapa]` | Tesouro do servidor |
+| `/treasury` · `give <jogador> <valor> [moeda] [mapa]` · `take <valor> [moeda] [mapa]` · `add <valor> [moeda] [mapa]` | Tesouro do servidor |
+| `/toprewards` | Prêmios do top: períodos, prêmios, tempo restante |
+| `/toprewards payout <período>` | Pagar os prêmios do top agora e começar um novo período |
+| `/privat` · `info` · `add\|remove <jogador>` · `list` · `view` · `menu` · `toggle` | Proteções por bloco |
+| `/privat repair` · `upgrade` · `shield <horas>` · `hide` · `effects` · `shop` · `sethome` | Proteção: reparar, escudo, oculta, efeitos, loja |
+| `/phome [n]` | Teleporte para sua proteção |
+| `/privat give <jogador> <tipo> [quantidade]` · `delete` · `list <jogador>` | Admin: proteções |
 | `/lottery draw` | Sortear a loteria agora |
 | `/loan info <jogador>` · `forgive <jogador>` | Ver ou perdoar o empréstimo de um jogador |
 | `/ibeconomy open <jogador> <top\|history\|bank\|shop\|comando...>` | Abrir um menu para um jogador (NPC, holograma, botão) |
@@ -515,6 +621,11 @@ Também é novo: cheques nominais `/withdraw <valor> [moeda] <jogador>` (`bankno
 | `ibeconomy.topup` | ninguém | `ibtopup` por um jogador (só com `donations.console-only: false`); o console nunca precisa |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | todos | Comandos de jogador da 1.2.0 e ganhos |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.toprewards` | todos | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | todos | proteções, `/phome` |
+| `ibeconomy.privat.admin` | op | dar, apagar, abrir e quebrar qualquer proteção |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | ninguém | mais proteções |
 | `ibeconomy.earn.vip` | ninguém | Bônus no dinheiro de mobs e minérios (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | ninguém | Não checado pela proteção contra contas alt |
 | `ibeconomy.realty.unlimited` | ninguém | Sem limite de regiões |
@@ -543,6 +654,9 @@ Jogadores comuns não podem alterar saldos de outros: todo comando que faz isso 
 | `%ibeco_server_total_<moeda>%` | Todo o dinheiro de uma moeda no servidor |
 | `%ibeco_paytoggle%` | Se aceita transferências |
 | `%ibeco_treasury%` · `%ibeco_treasury_<moeda>[_<mapa>]%` | Dinheiro no tesouro |
+| `%ibeco_toprewards_<período>_left%` | Tempo até o pagamento dos prêmios do top (`week`, `month`) |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Proteções: quantidade, limite, raid agora |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | A proteção onde o jogador está |
 | `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Empréstimo: dívida, tempo restante, `true/false` |
 | `%ibeco_terms_count%` · `%ibeco_terms_total%` | Depósitos a prazo: quantidade e total |
 | `%ibeco_bounty%` | Recompensa pela cabeça do jogador |

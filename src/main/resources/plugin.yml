@@ -50,6 +50,8 @@ permissions:
       ibeconomy.realty.admin: true
       ibeconomy.mine.admin: true
       ibeconomy.goal.admin: true
+      ibeconomy.toprewards.admin: true
+      ibeconomy.privat.admin: true
       ibeconomy.sign.create.buy: true
       ibeconomy.sign.create.sell: true
       ibeconomy.sign.admin: true
@@ -144,7 +146,7 @@ permissions:
     description: /treasury — view the server treasury
     default: op
   ibeconomy.treasury.manage:
-    description: /treasury give/take
+    description: /treasury give/take/add
     default: op
   ibeconomy.loan.admin:
     description: /loan info <player>, /loan forgive <player>
@@ -220,6 +222,25 @@ permissions:
   ibeconomy.promo:
     description: /promo <code> — redeem a promo code
     default: true
+  # 1.2.1
+  ibeconomy.toprewards:
+    description: /toprewards — top rewards, prizes and time left
+    default: true
+  ibeconomy.toprewards.admin:
+    description: /toprewards payout <period> — pay out the top rewards now
+    default: op
+  ibeconomy.privat:
+    description: Place private blocks and use /privat
+    default: true
+  ibeconomy.privat.home:
+    description: /phome — teleport to your private
+    default: true
+  ibeconomy.privat.admin:
+    description: /privat give|delete|list <player>, break and open any private, no teleport wait
+    default: op
+  ibeconomy.privat.unlimited:
+    description: No limit on privates (otherwise ibeconomy.privat.limit.<n> or the map's limit)
+    default: false
   # Особые (ни у кого по умолчанию) / Special (nobody by default)
   ibeconomy.earn.vip:
     description: Bonus to mob and ore money (earnings.vip-bonus-percent)

@@ -1,4 +1,66 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.0" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.1" alt="IB Economy"></p>
+
+## IB Economy 1.2.1
+
+**English**
+
+Replace the jar and restart the server. The `top-rewards` and `private-blocks` sections are added to the end of `config.yml` by themselves; your settings stay.
+
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/headers/new-1.2.1.png" alt="New in 1.2.1"></p>
+
+Block privates (WorldGuard 7)
+- A player places a private block (crafted iron, gold, diamond, emerald or netherite block: 5x5 … 31x31) and a WorldGuard region with priority 10 appears around it. Only in the worlds you list; every map has its own settings (`private-blocks.maps`): anarchy — raids, survival — a template for fair permanent privates (off).
+- Hologram: type, owner, size, durability in hearts, anti-raid status, ID. Shift — a normal block; inside your own private — always a normal block; `/privat toggle`.
+- Durability: explosions near the block take 1; at zero the block vanishes (no drop). The block can't be blown up, pushed or taken by a wither. TNT breaks blocks inside (`explosions-break-blocks`).
+- Raid: title, sound and message to the owner and members; 2 minutes without removing, repairing or shielding.
+- `/privat shield <hours>` — paid anti-raid shield; `/privat hide` — hidden private for rubies; effects inside (invisibility and resistance for rubies, haste, speed, regeneration, night vision for money); repair and upgrade. All money to the treasury.
+- Messages on entering and leaving your own private; `/phome [n]` — teleport to your private; `/privat shop` — private blocks for money; click the block — menu.
+- Placeholders `%ibeco_privat_count%`, `_limit`, `_raid`, `_here_owner|type|hp|max|shield`.
+
+Startup logo
+- The console shows the IB Economy logo in a frame with the version, server, storage, currencies and start time; `startup-banner: false` — one line.
+
+Top rewards of the week and month
+- Every 7 days the 3 players who earned the most on each map get 5000 / 3000 / 1000; every 30 days — the top of the month (15000 / 9000 / 3000). Change days, prizes and the number of places in `top-rewards.periods`.
+- Paid from the treasury (if it has less, the prize is cut to what is there); `from-treasury: false` — new money.
+- Ranked by income from the game (selling, jobs, mobs, ore, daily bonus, lottery, referrals...), not by transfers from other players; `by: balance` — by the balance at the end of the period.
+- Every map has its own top; `maps`, `skip-maps`. Winners are announced in chat and Discord; `commands` per place.
+- `/toprewards` — periods, prizes and time left; `/toprewards payout <week|month>` — pay out now (admin). Placeholder `%ibeco_toprewards_<period>_left%`.
+
+Treasury
+- `/treasury add <amount> [currency] [map]` — admins put money into the treasury (for prizes or tests). Players can't.
+- The treasury of a global currency is shown as "the whole server" instead of "-".
+
+New permissions: `ibeconomy.toprewards`, `ibeconomy.privat`, `ibeconomy.privat.home` (everyone); `ibeconomy.toprewards.admin`, `ibeconomy.privat.admin` (op, part of `ibeconomy.admin`); `ibeconomy.privat.unlimited`, `ibeconomy.privat.limit.<n>` (nobody).
+
+**Русский**
+
+Замените jar и перезапустите сервер. Разделы `top-rewards` и `private-blocks` сами допишутся в конец `config.yml`, ваши настройки остаются.
+
+Приваты блоками (WorldGuard 7)
+- Игрок ставит блок привата (скрафченный железный, золотой, алмазный, изумрудный или незеритовый блок: 5x5 … 31x31) — вокруг появляется регион WorldGuard с приоритетом 10. Только в указанных мирах; у каждой карты свои настройки (`private-blocks.maps`): анархия — рейды, выживание — заготовка честных вечных приватов (выключена).
+- Голограмма: вид, владелец, размер, прочность сердечками, анти-рейд, ID. Shift — обычный блок; внутри своего привата — всегда обычный; `/privat toggle`.
+- Прочность: взрывы рядом с блоком снимают 1; на нуле блок пропадает (не выпадает). Блок нельзя взорвать, сдвинуть, сломать визером. Динамит ломает блоки внутри (`explosions-break-blocks`).
+- Рейд: надпись, звук и сообщение хозяину и участникам; 2 минуты нельзя снять приват, чинить и включить щит.
+- `/privat shield <часы>` — платный анти-рейд щит; `/privat hide` — скрытый приват за рубины; эффекты внутри (невидимость и сопротивление за рубины, спешка, скорость, регенерация, ночное зрение за деньги); починка и улучшение. Все деньги — в казну.
+- Сообщения при входе в свой приват и выходе; `/phome [n]` — телепорт в свой приват; `/privat shop` — блоки привата за деньги; клик по блоку — меню.
+- Плейсхолдеры `%ibeco_privat_count%`, `_limit`, `_raid`, `_here_owner|type|hp|max|shield`.
+
+Логотип при запуске
+- В консоли логотип IB Economy в рамке: версия, сервер, хранилище, валюты, время запуска; `startup-banner: false` — одна строка.
+
+Награды за топ недели и месяца
+- Каждые 7 дней 3 игрока, которые больше всех заработали на каждой карте, получают 5000 / 3000 / 1000; каждые 30 дней — топ месяца (15000 / 9000 / 3000). Дни, призы и число мест меняются в `top-rewards.periods`.
+- Платится из казны (если там меньше, приз урезается до того, что есть); `from-treasury: false` — новыми деньгами.
+- Считается доход из игры (продажа, работа, мобы, руда, ежедневная награда, лотерея, рефералы...), а не переводы от других игроков; `by: balance` — по балансу в конце периода.
+- У каждой карты свой топ; `maps`, `skip-maps`. Победители объявляются в чате и Discord; `commands` за каждое место.
+- `/toprewards` — периоды, призы и сколько осталось; `/toprewards payout <week|month>` — выдать сейчас (админ). Плейсхолдер `%ibeco_toprewards_<период>_left%`.
+
+Казна
+- `/treasury add <сумма> [валюта] [карта]` — админ кладёт деньги в казну (на призы или для тестов). Игроки так не могут.
+- Казна общей валюты показывается как «весь сервер», а не «-».
+
+Новые права: `ibeconomy.toprewards`, `ibeconomy.privat`, `ibeconomy.privat.home` (всем); `ibeconomy.toprewards.admin`, `ibeconomy.privat.admin` (op, входят в `ibeconomy.admin`); `ibeconomy.privat.unlimited`, `ibeconomy.privat.limit.<n>` (никому).
 
 ## IB Economy 1.2.0
 

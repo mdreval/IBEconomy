@@ -41,7 +41,7 @@ import org.bukkit.persistence.PersistentDataType;
 public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
-            "BOUNTY_WIN", "INTEREST", "DEATH_GAIN");
+            "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL");
 
     record Holo(String name, Location location, String kind, String currency, String map, int size) {
     }

@@ -59,6 +59,8 @@ public final class Extras {
     private final PlayerLoans playerLoans;
     private final RealtyMarket realty;
     private final BedrockMenus bedrock;
+    private final TopRewards topRewards;
+    private final PrivateBlocks privateBlocks;
     private final ChatInput chatInput;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
@@ -107,11 +109,13 @@ public final class Extras {
         this.playerLoans = new PlayerLoans(plugin);
         this.realty = new RealtyMarket(plugin);
         this.bedrock = new BedrockMenus(plugin);
+        this.topRewards = new TopRewards(plugin);
+        this.privateBlocks = new PrivateBlocks(plugin);
         this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
-                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock);
+                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -217,6 +221,7 @@ public final class Extras {
         this.holograms.shutdown();
         this.publicTop.stop();
         this.earnings.shutdown();
+        this.privateBlocks.stop();
     }
 
     public Treasury treasury() { return this.treasury; }
@@ -309,5 +314,13 @@ public final class Extras {
 
     public BedrockMenus bedrock() {
         return this.bedrock;
+    }
+
+    public TopRewards topRewards() {
+        return this.topRewards;
+    }
+
+    public PrivateBlocks privateBlocks() {
+        return this.privateBlocks;
     }
 }

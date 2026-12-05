@@ -182,4 +182,220 @@ public final class WorldGuardBridge {
             return false;
         }
     }
+
+    // ------------------------------------------------------------------ 1.2.1: регионы приватов / private block regions
+
+    /** Регион, который пересекается с новым: id, владельцы, участники, приоритет. / An overlapping region. */
+    public record Overlap(String id, Set<UUID> owners, Set<UUID> members, int priority) {
+    }
+
+    private static Object vector(int x, int y, int z) throws ReflectiveOperationException {
+        return type("com.sk89q.worldedit.math.BlockVector3").getMethod("at", int.class, int.class, int.class).invoke(null, x, y, z);
+    }
+
+    private static Object cuboid(String id, int[] min, int[] max) throws ReflectiveOperationException {
+        Class<?> cuboid = type("com.sk89q.worldguard.protection.regions.ProtectedCuboidRegion");
+        Object a = vector(min[0], min[1], min[2]);
+        Object b = vector(max[0], max[1], max[2]);
+        for (java.lang.reflect.Constructor<?> constructor : cuboid.getConstructors()) {
+            Class<?>[] types = constructor.getParameterTypes();
+            if (types.length == 3 && types[0] == String.class) {
+                return constructor.newInstance(id, a, b);
+            }
+        }
+        for (java.lang.reflect.Constructor<?> constructor : cuboid.getConstructors()) {
+            Class<?>[] types = constructor.getParameterTypes();
+            if (types.length == 4 && types[0] == String.class && types[1] == boolean.class) {
+                return constructor.newInstance(id, true, a, b);
+            }
+        }
+        throw new NoSuchMethodException("ProtectedCuboidRegion");
+    }
+
+    private static void save(Object manager) {
+        try {
+            manager.getClass().getMethod("saveChanges").invoke(manager);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // WorldGuard сохранит сам / WorldGuard saves by itself
+        }
+    }
+
+    /** Регионы, которые пересекаются с кубом (кроме __global__). / Regions overlapping a cuboid (except __global__). */
+    @SuppressWarnings("unchecked")
+    public static List<Overlap> overlapping(World world, int[] min, int[] max) {
+        List<Overlap> found = new ArrayList<>();
+        if (world == null || !available()) {
+            return found;
+        }
+        try {
+            Object manager = manager(world);
+            if (manager == null) {
+                return found;
+            }
+            Object probe = cuboid("ibe_probe", min, max);
+            Method applicable = null;
+            for (Method method : manager.getClass().getMethods()) {
+                if (method.getName().equals("getApplicableRegions") && method.getParameterCount() == 1
+                        && method.getParameterTypes()[0].isInstance(probe)) {
+                    applicable = method;
+                    break;
+                }
+            }
+            if (applicable == null) {
+                return found;
+            }
+            for (Object region : (Iterable<?>) applicable.invoke(manager, probe)) {
+                String id = (String) region.getClass().getMethod("getId").invoke(region);
+                if ("__global__".equalsIgnoreCase(id)) {
+                    continue;
+                }
+                Object owners = region.getClass().getMethod("getOwners").invoke(region);
+                Object members = region.getClass().getMethod("getMembers").invoke(region);
+                int priority = ((Number) region.getClass().getMethod("getPriority").invoke(region)).intValue();
+                found.add(new Overlap(id, Set.copyOf((Collection<UUID>) owners.getClass().getMethod("getUniqueIds").invoke(owners)),
+                        Set.copyOf((Collection<UUID>) members.getClass().getMethod("getUniqueIds").invoke(members)), priority));
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // нет WorldGuard / no WorldGuard
+        }
+        return found;
+    }
+
+    /**
+     * Создать куб-регион с владельцем, приоритетом и флагами (имя флага → значение: allow, deny, текст, число).
+     * Create a cuboid region with an owner, priority and flags (flag name → value: allow, deny, text, number).
+     */
+    public static boolean create(World world, String id, int[] min, int[] max, UUID owner, int priority, java.util.Map<String, String> flags) {
+        if (world == null || !available()) {
+            return false;
+        }
+        try {
+            Object manager = manager(world);
+            if (manager == null) {
+                return false;
+            }
+            Object region = cuboid(id, min, max);
+            Object owners = region.getClass().getMethod("getOwners").invoke(region);
+            owners.getClass().getMethod("addPlayer", UUID.class).invoke(owners, owner);
+            region.getClass().getMethod("setPriority", int.class).invoke(region, priority);
+            setFlags(region, flags);
+            Class<?> protectedRegion = type("com.sk89q.worldguard.protection.regions.ProtectedRegion");
+            manager.getClass().getMethod("addRegion", protectedRegion).invoke(manager, region);
+            save(manager);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            Bukkit.getLogger().warning("[IBEconomy] WorldGuard region " + id + ": " + exception);
+            return false;
+        }
+    }
+
+    private static void setFlags(Object region, java.util.Map<String, String> flags) throws ReflectiveOperationException {
+        if (flags == null || flags.isEmpty()) {
+            return;
+        }
+        Object instance = type("com.sk89q.worldguard.WorldGuard").getMethod("getInstance").invoke(null);
+        Object registry = instance.getClass().getMethod("getFlagRegistry").invoke(instance);
+        Method get = registry.getClass().getMethod("get", String.class);
+        Class<?> flagType = type("com.sk89q.worldguard.protection.flags.Flag");
+        Method set = region.getClass().getMethod("setFlag", flagType, Object.class);
+        for (java.util.Map.Entry<String, String> entry : flags.entrySet()) {
+            Object flag = get.invoke(registry, entry.getKey().toLowerCase(java.util.Locale.ROOT));
+            if (flag == null) {
+                Bukkit.getLogger().warning("[IBEconomy] Unknown WorldGuard flag: " + entry.getKey());
+                continue;
+            }
+            Object value = flagValue(flag, entry.getValue());
+            if (value != null) {
+                set.invoke(region, flag, value);
+            }
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Object flagValue(Object flag, String input) throws ReflectiveOperationException {
+        String text = input == null ? "" : input.trim();
+        if (type("com.sk89q.worldguard.protection.flags.StateFlag").isInstance(flag)) {
+            Class state = type("com.sk89q.worldguard.protection.flags.StateFlag$State");
+            return Enum.valueOf(state, text.toUpperCase(java.util.Locale.ROOT));
+        }
+        if (type("com.sk89q.worldguard.protection.flags.StringFlag").isInstance(flag)) {
+            return org.bukkit.ChatColor.translateAlternateColorCodes('&', text);
+        }
+        if (type("com.sk89q.worldguard.protection.flags.BooleanFlag").isInstance(flag)) {
+            return Boolean.parseBoolean(text);
+        }
+        if (type("com.sk89q.worldguard.protection.flags.IntegerFlag").isInstance(flag)) {
+            return Integer.parseInt(text);
+        }
+        if (type("com.sk89q.worldguard.protection.flags.DoubleFlag").isInstance(flag)) {
+            return Double.parseDouble(text);
+        }
+        Bukkit.getLogger().warning("[IBEconomy] WorldGuard flag type is not supported here: " + flag);
+        return null;
+    }
+
+    /** Удалить регион. / Remove a region. */
+    public static boolean remove(World world, String id) {
+        if (world == null || !available()) {
+            return false;
+        }
+        try {
+            Object manager = manager(world);
+            if (manager == null) {
+                return false;
+            }
+            manager.getClass().getMethod("removeRegion", String.class).invoke(manager, id);
+            save(manager);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return false;
+        }
+    }
+
+    /** Есть ли регион. / Whether the region exists. */
+    public static boolean exists(World world, String id) {
+        try {
+            return world != null && available() && region(world, id) != null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return true; // не знаем — считаем, что есть / unknown — assume it exists
+        }
+    }
+
+    /** Участники региона. / Region members. */
+    @SuppressWarnings("unchecked")
+    public static Set<UUID> members(World world, String id) {
+        if (world == null || !available()) {
+            return Set.of();
+        }
+        try {
+            Object region = region(world, id);
+            if (region == null) {
+                return Set.of();
+            }
+            Object members = region.getClass().getMethod("getMembers").invoke(region);
+            return Set.copyOf((Collection<UUID>) members.getClass().getMethod("getUniqueIds").invoke(members));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return Set.of();
+        }
+    }
+
+    /** Добавить (true) или убрать (false) участника. / Add (true) or remove (false) a member. */
+    public static boolean member(World world, String id, UUID player, boolean add) {
+        if (world == null || !available()) {
+            return false;
+        }
+        try {
+            Object manager = manager(world);
+            Object region = manager == null ? null : region(world, id);
+            if (region == null) {
+                return false;
+            }
+            Object members = region.getClass().getMethod("getMembers").invoke(region);
+            members.getClass().getMethod(add ? "addPlayer" : "removePlayer", UUID.class).invoke(members, player);
+            save(manager);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return false;
+        }
+    }
 }

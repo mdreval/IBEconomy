@@ -67,11 +67,16 @@ public final class Treasury extends Feature {
 
     /** Выплатить игроку из казны. / Pay a player from the treasury. */
     public EconomyResult pay(UUID to, Currency currency, String group, BigDecimal amount, String actor, String reason) {
+        return this.pay(to, currency, group, amount, actor, reason, TxType.REWARD);
+    }
+
+    /** Выплата из казны с типом операции у игрока. / A treasury payout with the player's operation type. */
+    public EconomyResult pay(UUID to, Currency currency, String group, BigDecimal amount, String actor, String reason, TxType type) {
         EconomyResult taken = this.accounts().withdraw(ID, currency, group, amount, TxType.TREASURY_OUT, actor, to, reason);
         if (!taken.success()) {
             return taken;
         }
-        EconomyResult given = this.accounts().deposit(to, currency, group, amount, TxType.REWARD, actor, ID, reason);
+        EconomyResult given = this.accounts().deposit(to, currency, group, amount, type, actor, ID, reason);
         if (!given.success()) {
             this.accounts().deposit(ID, currency, group, amount, TxType.TREASURY_IN, "refund", to, "refund: " + reason);
         }
@@ -124,6 +129,7 @@ public final class Treasury extends Feature {
                 switch (action) {
                     case "give", "pay" -> this.give(sender, label, args);
                     case "take", "burn" -> this.take(sender, label, args);
+                    case "add", "deposit" -> this.add(sender, label, args);
                     default -> this.async(() -> {
                         try {
                             Map<String, BigDecimal> all = treasury.all();
@@ -137,7 +143,8 @@ public final class Treasury extends Feature {
                                 if (currency == null || entry.getValue().signum() == 0) {
                                     continue;
                                 }
-                                String map = currency.perWorldGroup() && parts.length > 1 ? this.plugin.groupDisplayName(parts[1], sender) : "-";
+                                String map = currency.perWorldGroup() && parts.length > 1 ? this.plugin.groupDisplayName(parts[1], sender)
+                                        : this.plugin.lang().get(sender, "holo-map-global");
                                 this.raw(sender, "treasury-line", "%amount%", currency.format(entry.getValue()), "%map%", map);
                             }
                             this.raw(sender, "usage-treasury", "%label%", label);
@@ -218,6 +225,40 @@ public final class Treasury extends Feature {
                 });
             }
 
+            /** Админ кладёт деньги в казну (новые деньги, для призов и тестов). / An admin puts new money into the treasury. */
+            private void add(CommandSender sender, String label, String[] args) {
+                if (!sender.hasPermission("ibeconomy.treasury.manage")) {
+                    this.send(sender, "no-permission");
+                    return;
+                }
+                if (args.length < 2) {
+                    this.send(sender, "usage-treasury", "%label%", label);
+                    return;
+                }
+                Currency currency = args.length > 2 ? this.plugin.service().currencyManager().get(args[2]) : this.plugin.service().currencyManager().primary();
+                if (currency == null) {
+                    this.send(sender, "unknown-currency", "%input%", args[2], "%currencies%", String.join(", ", this.currencyIds(sender)));
+                    return;
+                }
+                BigDecimal amount = this.amount(sender, currency, args[1]);
+                if (amount == null) {
+                    return;
+                }
+                String group = args.length > 3 ? groupArg(args[3])
+                        : sender instanceof Player player ? this.plugin.service().groupOf(player.getUniqueId()) : com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP;
+                this.async(() -> {
+                    EconomyResult result = treasury.accounts().deposit(ID, currency, group, amount, TxType.TREASURY_IN, sender.getName(), null, "added by " + sender.getName());
+                    if (!result.success()) {
+                        this.send(sender, "error", "%error%", result.toString());
+                        return;
+                    }
+                    String map = currency.perWorldGroup() ? this.plugin.groupDisplayName(group, sender) : this.plugin.lang().get(sender, "holo-map-global");
+                    this.send(sender, "treasury-added", "%amount%", currency.format(amount), "%map%", map,
+                            "%balance%", currency.format(treasury.balance(currency, group)));
+                    this.plugin.audit(sender.getName() + " added " + amount.toPlainString() + " " + currency.id() + " to the treasury (" + group + ")");
+                });
+            }
+
             private String groupArg(String input) {
                 String resolved = this.plugin.service().groups().resolve(input);
                 return resolved == null ? input : resolved;
@@ -227,7 +268,7 @@ public final class Treasury extends Feature {
             protected List<String> complete(CommandSender sender, String[] args) {
                 List<String> options = new ArrayList<>();
                 if (args.length == 1) {
-                    options.addAll(List.of("info", "give", "take"));
+                    options.addAll(sender.hasPermission("ibeconomy.treasury.manage") ? List.of("info", "give", "take", "add") : List.of("info"));
                 } else if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
                     options.addAll(players());
                 } else if (args.length == 2 || args.length == 3 && args[0].equalsIgnoreCase("give")) {

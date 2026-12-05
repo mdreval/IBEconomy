@@ -51,6 +51,8 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 - **Verdienst und Minen (1.2.0).** Geld für Mobs und Erz mit Schutz gegen Missbrauch, Minen, die sich selbst auffüllen, Einkommensteuer.
 - **Gemeinschaft (1.2.0).** Serverziele (Crowdfunding), Empfehlungen mit IP-Prüfung, Versicherung gegen Geldverlust beim Tod, Kredite zwischen Spielern, Schutz vor Zweitkonten, Promo-Codes (fertig, aus).
 - **Bedrock (1.2.0).** Geyser/Floodgate-Spieler bekommen Formulare mit Knöpfen statt Truhenmenüs.
+- **Top-Belohnungen (1.2.1).** Jede Woche und jeden Monat bekommen die 3 Spieler mit dem höchsten Verdienst jeder Karte automatisch Preise aus der Kasse (standardmäßig 5000 / 3000 / 1000); Admins füllen die Kasse mit `/treasury add` auf.
+- **Grundstücke per Block (1.2.1).** Gold- oder Diamantblock setzen — eine WorldGuard-Region entsteht darum. Hologramme, Haltbarkeit, Raids, bezahlter Anti-Raid-Schild, versteckte Grundstücke und Effekte für Rubine, `/phome`; eigene Einstellungen für Anarchie und Survival.
 
 ## Screenshots
 
@@ -134,6 +136,104 @@ Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem G
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis-Verbindung |
 
 So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
+
+## Neu in 1.2.1
+
+Jar ersetzen und Server neu starten. Die Abschnitte `top-rewards` und `private-blocks` werden von selbst ans Ende der `config.yml` angehängt; deine Einstellungen bleiben.
+
+<p align="center"><img src="images/headers/new-1.2.1.png" alt="Neu in 1.2.1" width="900"></p>
+
+### Grundstücke per Block (WorldGuard)
+
+Ein Spieler setzt einen Schutzblock (standardmäßig einen gecrafteten Eisen-, Gold-, Diamant-, Smaragd- oder Netheritblock) und um ihn entsteht eine WorldGuard-Region mit ihm als Besitzer. Es funktioniert nur in den Welten, die du angibst, und jede Karte hat eigene Einstellungen: Anarchie — Raids und Explosionen; Survival — faire, dauerhafte Grundstücke (fertige Vorlage, standardmäßig aus).
+
+| Block | Größe | Haltbarkeit | Shop-Preis |
+|---|---|---|---|
+| Eisenblock | 5x5 | 1 | 5,000 |
+| Goldblock | 7x7 | 1 | 10,000 |
+| Diamantblock | 11x11 | 2 | 25,000 |
+| Smaragdblock | 15x15 | 3 | 50,000 |
+| Netheritblock | 31x31 | 5 | 150,000 |
+
+<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
+
+<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
+
+- Hologramm über dem Block: Art, Besitzer, Größe, Haltbarkeit in Herzen, Anti-Raid-Status, ID.
+- Beim Schleichen setzen — normaler Block. In deinem eigenen Grundstück ist der Block immer normal (du kannst damit bauen). `/privat toggle` — für dich aus.
+- Regionspriorität 10: Grundstücke passen in große Zonen mit niedrigerer Priorität und überschneiden nie andere Grundstücke oder Regionen mit Priorität 10+ (Spawn, Hub).
+- Haltbarkeit: jede Explosion nahe am Block nimmt 1. Bei null verschwindet der Block (kein Drop) und das Grundstück ist weg. Der Block selbst kann nicht gesprengt, von Kolben verschoben oder vom Wither genommen werden.
+- Raid: Besitzer und Mitglieder bekommen Titel, Ton und Nachricht mit Koordinaten; 2 Minuten nach dem letzten Treffer kann das Grundstück nicht entfernt, repariert oder geschützt werden.
+- Anti-Raid-Schild `/privat shield <Stunden>` für Geld: Explosionen schaden dem Grundstück nicht; Pause zwischen Schilden.
+- Verstecktes Grundstück `/privat hide` für Rubine: nur Besitzer und Mitglieder sehen Hologramm und Infos.
+- Effekte im eigenen Grundstück für 1 Stunde: Unsichtbarkeit und Resistenz für Rubine; Eile, Schnelligkeit, Regeneration, Nachtsicht für Geld.
+- Reparatur und Haltbarkeits-Upgrades für Geld; das ganze Geld geht in die Kasse.
+- Eine Nachricht, wenn du dein Grundstück betrittst oder verlässt (fremde Grundstücke werden nicht verraten).
+- `/phome [n]` — Teleport zum Grundstück (5 s stillstehen, aus erlaubten Welten); `/privat sethome` — der Punkt.
+- `/privat shop` — Schutzblöcke kaufen (z. B. im Anarchie-Hub mit Anarchie-Geld); Admins: `/privat give`.
+- Klick auf den Block — Menü (Bedrock-Spieler bekommen ein Formular).
+
+```yaml
+private-blocks:
+  command: privat
+  home-command: phome
+  maps:
+    anarchy:
+      worlds: [anarchy]
+      explosions-break-blocks: true      # Raids
+      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
+      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
+      hide: {currency: rubies, price: 100}
+      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # Beispiel
+      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # Beispiel
+    survival:
+      enabled: false                     # für faire Grundstücke einschalten
+      worlds: [survival]
+      explosions-break-blocks: false
+      damaged-by: []                     # dauerhaft
+      flags: {pvp: deny, tnt: deny}
+```
+
+### Logo beim Start
+
+Beim Start zeigt die Konsole das IB-Economy-Logo im Rahmen: Version, Server, Speicher, Währungen, eingeschaltete Funktionen und Startzeit. `startup-banner: false` — stattdessen eine kurze Zeile.
+
+### Top-Belohnungen der Woche und des Monats
+
+Alle 7 Tage bekommen die drei Spieler, die auf einer Karte am meisten verdient haben, Preise: 5000, 3000 und 1000. Alle 30 Tage — die Top des Monats (15000, 9000, 3000). Das Geld kommt aus der Kasse (Steuern, Gebühren, Kartenüberweisungen...), Preise drucken also kein neues Geld.
+
+- „Verdient“ heißt Einkommen aus dem Spiel: Verkauf, Jobs, Mobs und Erz, Tagesbonus, Lotterie, Kopfgelder, Zinsen, Einladungen. Geld von anderen Spielern zählt nicht, ein Platz lässt sich also nicht mit Überweisungen kaufen. `by: balance` — stattdessen nach dem Kontostand am Ende des Zeitraums.
+- Jede Karte hat ihre eigene Top und eigene Preise (Survival, Anarchy, Virus getrennt). `maps` — welche Karten (leer = alle), `skip-maps` — welche auslassen (Hub).
+- Hat die Kasse weniger als der Preis, wird der Preis auf das Vorhandene gekürzt. `from-treasury: false` — Preise als neues Geld.
+- Die Gewinner werden im Chat und in Discord verkündet; jeder bekommt eine persönliche Nachricht. `commands` — zusätzliche Befehle pro Platz (Rang, Item).
+- So viele Plätze wie Zahlen in `rewards`; eigene Zeiträume möglich (zum Beispiel `day: {days: 1, ...}`).
+- Der erste Zeitraum beginnt beim Serverstart mit 1.2.1; die erste Wochenauszahlung 7 Tage später.
+- Admins mit `ibeconomy.top.exempt` und versteckte Spieler sind nicht in der Top.
+
+```yaml
+top-rewards:
+  enabled: true
+  by: earned            # earned | balance
+  from-treasury: true
+  maps: []              # leer = alle Karten
+  skip-maps: [hub]
+  periods:
+    week:
+      days: 7
+      rewards: [5000, 3000, 1000]   # 1., 2., 3. Platz; mehr Zahlen = mehr Plätze
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:
+        - ["lp user %player% parent addtemp top1 30d"]   # 1. Platz
+```
+
+Befehle: `/toprewards` — Zeiträume, Preise und Restzeit (alle); `/toprewards payout week` — Wochenpreise jetzt auszahlen und eine neue Woche starten (Admin). Platzhalter: `%ibeco_toprewards_week_left%` — Zeit bis zur Wochenauszahlung.
+
+### Geld in die Kasse legen
+
+`/treasury add <Betrag> [Währung] [Karte]` — ein Admin legt Geld in die Kasse, zum Beispiel für die ersten Preise oder für Tests. Spieler können das nicht. Beispiel: `/treasury add 20000 dollars anarchy`. Die Kasse globaler Währungen wird jetzt als „der ganze Server“ statt „-“ angezeigt.
+
 
 ## Neu in 1.2.0
 
@@ -453,7 +553,13 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/ibeconomy confirm` · `cancel` | Wipe, Import oder Wiederherstellung bestätigen oder abbrechen |
 | `/eco undo <Nr>` | Vorgang rückgängig machen (`#Nr` aus `/eco history`); eine Überweisung geht an den Absender zurück. `/eco undo <Spieler>` zeigt die letzten Vorgänge des Spielers; Zeilen in `/eco history` sind anklickbar |
 | `/eco stats [Tage]` | Wirtschaftsstatistik: Summen, erzeugtes und entferntes Geld nach Typ |
-| `/treasury` · `give <Spieler> <Betrag> [Währung] [Karte]` · `take <Betrag> [Währung] [Karte]` | Serverkasse |
+| `/treasury` · `give <Spieler> <Betrag> [Währung] [Karte]` · `take <Betrag> [Währung] [Karte]` · `add <Betrag> [Währung] [Karte]` | Serverkasse |
+| `/toprewards` | Top-Belohnungen: Zeiträume, Preise, Restzeit |
+| `/toprewards payout <Zeitraum>` | Top-Belohnungen jetzt auszahlen und einen neuen Zeitraum starten |
+| `/privat` · `info` · `add\|remove <Spieler>` · `list` · `view` · `menu` · `toggle` | Grundstücke per Block |
+| `/privat repair` · `upgrade` · `shield <Stunden>` · `hide` · `effects` · `shop` · `sethome` | Grundstück: Reparatur, Schild, versteckt, Effekte, Shop |
+| `/phome [n]` | Teleport zum eigenen Grundstück |
+| `/privat give <Spieler> <Art> [Anzahl]` · `delete` · `list <Spieler>` | Admin: Grundstücke |
 | `/lottery draw` | Lotterie jetzt ziehen |
 | `/loan info <Spieler>` · `forgive <Spieler>` | Kredit eines Spielers ansehen oder erlassen |
 | `/ibeconomy open <Spieler> <top\|history\|bank\|shop\|Befehl...>` | Menü für einen Spieler öffnen (NPC, Hologramm, Knopf) |
@@ -515,6 +621,11 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.topup` | niemand | `ibtopup` von einem Spieler (nur mit `donations.console-only: false`); die Konsole braucht es nie |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | alle | Spielerbefehle von 1.2.0 und Verdienst |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.toprewards` | alle | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | alle | Grundstücke, `/phome` |
+| `ibeconomy.privat.admin` | op | geben, löschen, jedes Grundstück öffnen und abbauen |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | niemand | mehr Grundstücke |
 | `ibeconomy.earn.vip` | niemand | Bonus auf Geld für Mobs und Erz (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | niemand | Wird vom Zweitkonten-Schutz nicht geprüft |
 | `ibeconomy.realty.unlimited` | niemand | Kein Limit für Regionen |
@@ -543,6 +654,9 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 | `%ibeco_server_total_<Währung>%` | Gesamtes Geld einer Währung auf dem Server |
 | `%ibeco_paytoggle%` | Ob Überweisungen angenommen werden |
 | `%ibeco_treasury%` · `%ibeco_treasury_<Währung>[_<Karte>]%` | Geld in der Kasse |
+| `%ibeco_toprewards_<Zeitraum>_left%` | Zeit bis zur Auszahlung der Top-Belohnungen (`week`, `month`) |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Grundstücke: Anzahl, Limit, Raid gerade |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Das Grundstück, in dem der Spieler steht |
 | `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredit: Schulden, Restzeit, `true/false` |
 | `%ibeco_terms_count%` · `%ibeco_terms_total%` | Festgeld: Anzahl und Summe |
 | `%ibeco_bounty%` | Kopfgeld auf den Spieler |

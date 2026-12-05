@@ -51,6 +51,8 @@ A multi-currency economy plugin for Minecraft servers. One primary currency for 
 - **Earnings and mines (1.2.0).** Money for mobs and ore with anti-abuse, mines that refill by themselves, income tax.
 - **Community (1.2.0).** Server goals (crowdfunding), referrals with an IP check, insurance against death loss, loans between players, alt protection, promo codes (ready, off).
 - **Bedrock (1.2.0).** Geyser/Floodgate players get forms with buttons instead of chest menus.
+- **Top rewards (1.2.1).** Every week and every month the top 3 earners of each map get prizes from the treasury automatically (5000 / 3000 / 1000 by default); admins can top up the treasury with `/treasury add`.
+- **Block privates (1.2.1).** Place a gold or diamond block — a WorldGuard region appears around it. Holograms, durability, raids, a paid anti-raid shield, hidden privates and effects for rubies, `/phome`; separate settings for anarchy and survival maps.
 
 ## Screenshots
 
@@ -134,6 +136,104 @@ For several servers behind BungeeCord, Velocity or Waterfall that share money:
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis connection |
 
 How it works: every balance change goes straight to the database as one atomic statement, so money cannot be lost or spent twice, even if a player uses two servers at once. The other servers get a short "balance changed" message and re-read that balance. Paying a player on another server works, and the "you received money" message reaches them there. The top, history, banknotes, shared accounts and protection freezes are shared too. Nothing has to be installed on the proxy itself.
+
+## What's new in 1.2.1
+
+Replace the jar and restart the server. The `top-rewards` and `private-blocks` sections are added to the end of `config.yml` by themselves; your settings stay.
+
+<p align="center"><img src="docs/images/headers/new-1.2.1.png" alt="New in 1.2.1" width="900"></p>
+
+### Block privates (WorldGuard)
+
+A player places a private block (by default a crafted iron, gold, diamond, emerald or netherite block) and a WorldGuard region with the player as the owner appears around it. It works only in the worlds you list, and every map has its own settings: anarchy — raids and explosions; survival — fair permanent privates (a ready template, off by default).
+
+| Block | Size | Durability | Shop price |
+|---|---|---|---|
+| Iron block | 5x5 | 1 | 5,000 |
+| Gold block | 7x7 | 1 | 10,000 |
+| Diamond block | 11x11 | 2 | 25,000 |
+| Emerald block | 15x15 | 3 | 50,000 |
+| Netherite block | 31x31 | 5 | 150,000 |
+
+<p align="center"><img src="docs/images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
+
+<p align="center"><img src="docs/images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
+
+- A hologram above the block: type, owner, size, durability in hearts, anti-raid status, ID.
+- Sneak while placing — a normal block. Inside your own private the block is always normal (you can build with it). `/privat toggle` — off for yourself.
+- Region priority 10: privates fit inside big zones with a lower priority and never overlap other privates or regions with priority 10+ (spawn, hub).
+- Durability: every explosion near the block takes 1. At zero the block vanishes (no drop) and the private is gone. The block itself can't be blown up, pushed by pistons or taken by a wither.
+- Raid: the owner and members get a title, a sound and a message with the coordinates; for 2 minutes after the last hit the private can't be removed, repaired or shielded.
+- Anti-raid shield `/privat shield <hours>` for money: explosions don't hurt the private; a cooldown between shields.
+- Hidden private `/privat hide` for rubies: only the owner and members see the hologram and the info.
+- Effects inside your private for 1 hour: invisibility and resistance for rubies; haste, speed, regeneration, night vision for money.
+- Repair and durability upgrades for money; all the money goes to the treasury.
+- A message when you enter or leave your own private (other players' privates are not announced).
+- `/phome [n]` — teleport to your private (5 s without moving, from the worlds you allow); `/privat sethome` — the point.
+- `/privat shop` — buy private blocks (for example in the anarchy hub with anarchy money); admins: `/privat give`.
+- Click the block — a menu (Bedrock players get a form).
+
+```yaml
+private-blocks:
+  command: privat
+  home-command: phome
+  maps:
+    anarchy:
+      worlds: [anarchy]
+      explosions-break-blocks: true      # raids
+      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
+      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
+      hide: {currency: rubies, price: 100}
+      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # example
+      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # example
+    survival:
+      enabled: false                     # turn on for fair privates
+      worlds: [survival]
+      explosions-break-blocks: false
+      damaged-by: []                     # permanent
+      flags: {pvp: deny, tnt: deny}
+```
+
+### Startup logo
+
+On startup the console shows the IB Economy logo in a frame with the version, server, storage, currencies, enabled features and the start time. `startup-banner: false` — one short line instead.
+
+### Top rewards of the week and month
+
+Every 7 days the three players who earned the most on a map get prizes: 5000, 3000 and 1000. Every 30 days — the top of the month (15000, 9000, 3000). The money comes from the treasury (taxes, fees, map transfers...), so prizes don't print new money.
+
+- "Earned" means income from the game: selling, jobs, mobs and ore, the daily bonus, lottery, bounties, interest, referrals. Money sent by other players doesn't count, so a place can't be bought with transfers. `by: balance` — rank by the balance at the end of the period instead.
+- Every map has its own top and its own prizes (Survival, Anarchy, Virus separately). `maps` — which maps (empty = all), `skip-maps` — which to skip (hub).
+- If the treasury has less than the prize, the prize is cut to what is there. `from-treasury: false` — prizes are new money.
+- The winners are announced in chat and Discord; each winner gets a personal message. `commands` — extra commands per place (a rank, an item).
+- Add or remove places by adding numbers to `rewards`; add your own periods (for example `day: {days: 1, ...}`).
+- The first period starts when the server starts with 1.2.1; the first weekly payout is 7 days later.
+- Admins with `ibeconomy.top.exempt` and hidden players are not in the top.
+
+```yaml
+top-rewards:
+  enabled: true
+  by: earned            # earned | balance
+  from-treasury: true
+  maps: []              # empty = every map
+  skip-maps: [hub]
+  periods:
+    week:
+      days: 7
+      rewards: [5000, 3000, 1000]   # 1st, 2nd, 3rd place; more numbers = more places
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:
+        - ["lp user %player% parent addtemp top1 30d"]   # 1st place
+```
+
+Commands: `/toprewards` — periods, prizes and time left (everyone); `/toprewards payout week` — pay the week's prizes now and start a new week (admin). Placeholder: `%ibeco_toprewards_week_left%` — time until the weekly payout.
+
+### Putting money into the treasury
+
+`/treasury add <amount> [currency] [map]` — an admin puts money into the treasury, for example to fund the first prizes or for tests. Players can't do it. Example: `/treasury add 20000 dollars anarchy`. The treasury of a global currency is now shown as "the whole server" instead of "-".
+
 
 ## What's new in 1.2.0
 
@@ -453,7 +553,13 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/ibeconomy confirm` · `cancel` | Confirm or cancel a wipe, import or restore |
 | `/eco undo <id>` | Undo an operation (the `#id` from `/eco history`); a transfer is returned to the sender. `/eco undo <player>` shows the player's latest operations; lines in `/eco history` are clickable |
 | `/eco stats [days]` | Economy statistics: totals, money created and removed by type |
-| `/treasury` · `give <player> <amount> [currency] [map]` · `take <amount> [currency] [map]` | Server treasury |
+| `/treasury` · `give <player> <amount> [currency] [map]` · `take <amount> [currency] [map]` · `add <amount> [currency] [map]` | Server treasury |
+| `/toprewards` | Top rewards: periods, prizes, time left |
+| `/toprewards payout <period>` | Pay the top rewards now and start a new period |
+| `/privat` · `info` · `add\|remove <player>` · `list` · `view` · `menu` · `toggle` | Block privates |
+| `/privat repair` · `upgrade` · `shield <hours>` · `hide` · `effects` · `shop` · `sethome` | Private: repair, shield, hidden private, effects, shop |
+| `/phome [n]` | Teleport to your private |
+| `/privat give <player> <type> [amount]` · `delete` · `list <player>` | Admin: privates |
 | `/lottery draw` | Draw the lottery now |
 | `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
 | `/ibeconomy open <player> <top\|history\|bank\|shop\|command...>` | Open a menu for a player (NPC, hologram, button) |
@@ -515,6 +621,11 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `ibeconomy.topup` | nobody | `ibtopup` from a player (only with `donations.console-only: false`); the console never needs it |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | everyone | 1.2.0 player commands and earnings |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.toprewards` | everyone | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | everyone | privates, `/phome` |
+| `ibeconomy.privat.admin` | op | give, delete, open and break any private |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nobody | more privates |
 | `ibeconomy.earn.vip` | nobody | Bonus to mob and ore money (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | nobody | Not checked by alt protection |
 | `ibeconomy.realty.unlimited` | nobody | No limit on owned regions |
@@ -543,6 +654,9 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_server_total_<currency>%` | All money of a currency on the server |
 | `%ibeco_paytoggle%` | Whether transfers are accepted |
 | `%ibeco_treasury%` · `%ibeco_treasury_<currency>[_<map>]%` | Treasury balance |
+| `%ibeco_toprewards_<period>_left%` | Time until the top rewards payout (`week`, `month`) |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Privates: count, limit, raid right now |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | The private where the player stands |
 | `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Loan: debt, time left, `true/false` |
 | `%ibeco_terms_count%` · `%ibeco_terms_total%` | Term deposits: count and total |
 | `%ibeco_bounty%` | Bounty on the player |

@@ -99,6 +99,7 @@ public final class IBEconomy extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        long started = System.nanoTime();
         this.tasks = Tasks.create(this);
         this.loadFiles();
         try {
@@ -179,9 +180,46 @@ public final class IBEconomy extends JavaPlugin {
         }
         this.startTimers();
         this.warnAboutOtherEconomies();
-        this.getLogger().info(this.lang.server("log-enabled", "%version%", this.getDescription().getVersion(),
-                "%currencies%", String.join(", ", this.currencies.ids()), "%platform%", this.platformName(),
-                "%provider%", this.accounts.external() == null ? "IB Economy" : this.accounts.external().pluginName()));
+        String provider = this.accounts.external() == null ? "IB Economy" : this.accounts.external().pluginName();
+        if (this.getConfig().getBoolean("startup-banner", true)) {
+            this.printBanner(provider, (System.nanoTime() - started) / 1_000_000L);
+        } else {
+            this.getLogger().info(this.lang.server("log-enabled", "%version%", this.getDescription().getVersion(),
+                    "%currencies%", String.join(", ", this.currencies.ids()), "%platform%", this.platformName(), "%provider%", provider));
+        }
+    }
+
+    /** Логотип и сведения о запуске в консоли. / The logo and startup details in the console. */
+    private void printBanner(String provider, long millis) {
+        String minecraft = Bukkit.getBukkitVersion().split("-")[0];
+        String storage = switch (this.settings.storageType) {
+            case "mysql" -> "MySQL";
+            case "mariadb" -> "MariaDB";
+            default -> "SQLite";
+        };
+        if (this.network != null) {
+            storage += " + network sync";
+        }
+        int on = 0;
+        int total = 0;
+        for (com.igrobar.ibeconomy.extra.Feature feature : this.extras.all()) {
+            total++;
+            if (feature.enabled()) {
+                on++;
+            }
+        }
+        List<com.igrobar.ibeconomy.util.StartupBanner.Row> rows = List.of(
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Version", "v" + this.getDescription().getVersion() + "  \u00a78(\u00a7astarted in " + millis + " ms\u00a78)"),
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Server", this.platformName() + " " + minecraft),
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Storage", storage),
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Money", provider + (this.getServer().getPluginManager().getPlugin("Vault") != null ? " (Vault)" : "")),
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Currencies", String.join(", ", this.currencies.ids())),
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Features", on + " of " + total + " on"),
+                new com.igrobar.ibeconomy.util.StartupBanner.Row("Language", this.lang.serverLanguage()));
+        org.bukkit.command.CommandSender console = Bukkit.getConsoleSender();
+        for (String line : com.igrobar.ibeconomy.util.StartupBanner.lines(rows, "github.com/mdreval/IBEconomy")) {
+            console.sendMessage(line);
+        }
     }
 
     @Override
@@ -235,7 +273,9 @@ public final class IBEconomy extends JavaPlugin {
             "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check", "join-message",
             // 1.2.0
             "seasons", "map-transfer", "realty", "earnings", "mines", "income-tax", "server-goals", "referrals", "insurance", "player-loans",
-            "alt-protection", "promo-codes", "bedrock-menus");
+            "alt-protection", "promo-codes", "bedrock-menus",
+            // 1.2.1
+            "top-rewards", "private-blocks");
 
     private void loadFiles() {
         this.saveDefaultConfig();
@@ -613,7 +653,7 @@ public final class IBEconomy extends JavaPlugin {
     }
 
     /** Виды уведомлений для Discord. / Notice kinds for Discord. */
-    public enum Notice { ADMIN, BOUNTY, LOTTERY, DONATION }
+    public enum Notice { ADMIN, BOUNTY, LOTTERY, DONATION, TOP_REWARDS }
 
     /** Уведомление в Discord по его настройкам. / Notice to Discord by its settings. */
     public void notify(Notice kind, String text) {
@@ -622,6 +662,7 @@ public final class IBEconomy extends JavaPlugin {
             case BOUNTY -> this.getConfig().getBoolean("bounty.discord", true);
             case LOTTERY -> this.getConfig().getBoolean("lottery.discord", true);
             case DONATION -> this.getConfig().getBoolean("discord.donations", true);
+            case TOP_REWARDS -> this.getConfig().getBoolean("top-rewards.discord", true);
         };
         if (this.discord != null && discordWants) {
             this.discord.send(text);
