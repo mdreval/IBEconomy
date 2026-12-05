@@ -45,6 +45,12 @@ A multi-currency economy plugin for Minecraft servers. One primary currency for 
 - **Trading (1.1.2).** Safe `/trade` window for items and money, EssentialsX-style shop signs `[Buy]` `[Sell]` `[Trade]`, `/pay` menu with player heads, floating `/sell` prices.
 - **Donations (1.1.2).** Website top-up: your store sells only the donation currency and runs a console command; players can't use it, the same payment is never delivered twice.
 - **Tops (1.1.2).** Built-in top holograms (all-time, week, day), a public top page on its own port, charts in the web panel.
+- **Seasons (1.2.0).** Before a map wipe the plugin backs up every balance and saves the map's top as a season: `/halloffame anarchy`, `/baltop anarchy season 1`.
+- **Money between maps (1.2.0).** `/mapmoney` moves your own money to another map along the routes you allow, with a fee (for example 30%), one way only.
+- **Region shop (1.2.0).** Sell or rent WorldGuard regions (houses) for the money of their map: `/realty`.
+- **Earnings and mines (1.2.0).** Money for mobs and ore with anti-abuse, mines that refill by themselves, income tax.
+- **Community (1.2.0).** Server goals (crowdfunding), referrals with an IP check, insurance against death loss, loans between players, alt protection, promo codes (ready, off).
+- **Bedrock (1.2.0).** Geyser/Floodgate players get forms with buttons instead of chest menus.
 
 ## Screenshots
 
@@ -128,6 +134,167 @@ For several servers behind BungeeCord, Velocity or Waterfall that share money:
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis connection |
 
 How it works: every balance change goes straight to the database as one atomic statement, so money cannot be lost or spent twice, even if a player uses two servers at once. The other servers get a short "balance changed" message and re-read that balance. Paying a player on another server works, and the "you received money" message reaches them there. The top, history, banknotes, shared accounts and protection freezes are shared too. Nothing has to be installed on the proxy itself.
+
+## What's new in 1.2.0
+
+Replace the jar and restart the server. The 13 new sections are added to the end of `config.yml` by themselves; your settings stay. Everything can be turned off with `enabled: false`. **Off by default:** earnings, income tax, promo codes. The rest is on but does nothing until you set it up (routes, regions, goals).
+
+<p align="center"><img src="docs/images/headers/new-1.2.0.png" alt="New in 1.2.0" width="900"></p>
+
+### Seasons and hall of fame
+
+The map wipe is still one command: `/ibeconomy reset dollars anarchy 0` (or `all` for every map). Now, before the wipe:
+
+- a backup of **all** balances is made (`backups/`, restore with `/ibeconomy restore <file>`);
+- the top of the map (`seasons.keep-top`, 10 by default) is saved as a season — season 1, 2, 3...
+
+Old tops: `/halloffame anarchy` (last season), `/halloffame anarchy 2`, or `/baltop anarchy season 1`. Placeholders: `%ibeco_season_anarchy%` (number of the last season), `%ibeco_hof_anarchy_1_name%`, `%ibeco_hof_anarchy_1_value_formatted%` (the last season's top).
+
+### Moving money between maps
+
+`/mapmoney` shows the open routes and fees. `/mapmoney survival 5000` moves 5000 from your current map to Survival, `/mapmoney anarchy virus 5000` — from any map. The fee goes to the treasury.
+
+```yaml
+map-transfer:
+  no-return: true     # after Anarchy → Survival the player can never move Survival → Anarchy
+  once: false         # true — each route only once
+  min: 100
+  daily-limit: 0      # 0 — no limit
+  routes:
+    - {from: anarchy, to: survival, fee-percent: 30}
+    - {from: anarchy, to: virus, fee-percent: 30}
+    - {from: "*", to: virus, fee-percent: 20}   # "*" — any map
+```
+
+No route — no transfer. With `no-return: true` money can't be pumped back and forth: whoever moved Anarchy → Survival can't move Survival → Anarchy.
+
+### Region shop (WorldGuard)
+
+Needs WorldGuard 7. Make a region as usual (`//wand`, `/rg define house1`) and put it on the market:
+
+- `/realty add house1 sale 50000` — sell forever;
+- `/realty add house1 rent 5000 7` — rent for 7 days for 5000 (extend: `/realty extend house1`);
+- `/realty add house1 sale 50000 rubies` — for another currency.
+
+The price is in the money of the region's map: a house on Virus is paid with Virus money (move money there with `/mapmoney`). Players: `/realty` — menu, `/realty list` — chat list with **[Buy]** / **[Rent]** buttons, `/realty buy|rent|extend <region>`, `/realty my`, `/realty info <region>`, `/realty sell <region>` (sell back for `sell-back-percent`, 50% by default), `/realty tp <region>`. Standing in a region, the name can be skipped.
+
+The buyer becomes the WorldGuard owner of the region (members are cleared). When rent ends the region is free again; `warn-hours` (24) before that the owner gets a reminder. `max-owned` — regions per player (3). Admin: `/realty free <region>` — evict, `/realty remove <region>` — take off the market. The money goes to the treasury.
+
+<p align="center"><img src="docs/images/screenshots/39-realty-house.png" alt="/realty add house1 sale 50000" width="640"><br><sub>/realty add house1 sale 50000</sub></p>
+
+<p align="center"><img src="docs/images/screenshots/41-realty-menu.png" alt="/realty" width="380"><br><sub>/realty</sub></p>
+
+<p align="center"><img src="docs/images/screenshots/40-realty-list-info.png" alt="/realty list · /realty info house1" width="600"><br><sub>/realty list · /realty info house1</sub></p>
+
+### Earnings: mobs and ore
+
+`earnings.enabled: true` — money for killing mobs and mining ore, prices in `mobs` and `ores`. It's paid once a minute as one history line; the action bar shows `+2 (zombie)`.
+
+- `maps` — where it pays (empty — everywhere), `disabled-maps` — never (Survival by default);
+- `ores-only-in-mines: true` — ore pays only inside mines;
+- anti-abuse: no money for spawner and egg mobs, blocks placed by players, silk touch, creative mode; `hourly-cap` (2000) — the most per hour;
+- mob farms: `chunk-kill-limit` (30) mobs per chunk per `chunk-window-minutes` (10) — a farm or AFK grinding in one spot soon stops paying, normal hunting pays; mobs from breeding, golems and split slimes don't pay either;
+- `vip-bonus-percent` for `ibeconomy.earn.vip`.
+
+Selling the ore and mob drops for money is `/sell` (the `sell` section, prices per map in `prices.yml`) or `[Sell]` shop signs.
+
+### Refilling mines
+
+A zone that refills with ore by itself — for example a mine in the Anarchy hub.
+
+1. Select the area — any way: `/ibmine wand` gives a golden axe (left click a block — corner 1, right click — corner 2); or the WorldEdit axe `//wand` — its selection is used automatically; or `/ibmine pos1` and `/ibmine pos2` (the block you look at), if you don't use axes;
+2. `/ibmine create hub` — the standard mixed mine from `mines.default-blocks` in config.yml (stone, coal, iron, gold, diamonds);
+   `/ibmine create iron iron_ore` — only iron, 100%; `/ibmine create ores iron_ore gold_ore` — half and half; `/ibmine create mix stone:70 iron_ore:30` — your own shares; modded ores too: `/ibmine create rubies modid:ruby_ore`;
+3. `/ibmine set hub diamond_ore 10`, `/ibmine unset hub coal_ore` — change the contents later (weight = share);
+4. `/ibmine interval hub 15` — refill every 15 minutes, `/ibmine percent hub 70` — or when 70% is dug out;
+5. `/ibmine reset hub`, `/ibmine info hub`, `/ibmine list`, `/ibmine delete hub`.
+
+Examples — one ore per mine (select a new area before each one; the first word after `create` is the mine name):
+
+```
+/ibmine create iron iron_ore
+/ibmine create gold gold_ore
+/ibmine create emerald emerald_ore
+/ibmine create diamond diamond_ore
+/ibmine create diamondblock diamond_block
+/ibmine create iron2 stone:70 iron_ore:30
+/ibmine interval iron 15
+```
+
+**Copy mode — a mine you build yourself.** Place the blocks the way you want them (any blocks, modded ones too), select the area and run `/ibmine create hub copy`. The plugin remembers every block exactly where it stands, and each refill puts the same picture back: ore in the same places, stone in the same places. Changed the design? Rebuild it and run `/ibmine copy hub` — the new look is saved. The copy is kept in `mines/<name>.copy`. Only blocks are saved, not chest contents. `/ibmine set` does not apply to copy mines.
+
+Only admins (`ibeconomy.mine.admin`, op) can make mines — the axe does nothing in players' hands.
+
+Players inside are lifted to the top. Mines are kept in `mines.yml`. Placeholders: `%ibeco_mine_hub_reset%` (time to refill), `%ibeco_mine_hub_left%` (% left).
+
+<p align="center"><img src="docs/images/screenshots/43-mine-mixed.png" alt="/ibmine create hub" width="640"><br><sub>/ibmine create hub</sub></p>
+
+<p align="center"><img src="docs/images/screenshots/44-mine-diamond-blocks.png" alt="/ibmine create diamondblock diamond_block" width="640"><br><sub>/ibmine create diamondblock diamond_block</sub></p>
+
+<p align="center"><img src="docs/images/screenshots/45-mine-info.png" alt="/ibmine info diamondblock" width="600"><br><sub>/ibmine info diamondblock</sub></p>
+
+### Income tax
+
+`income-tax.enabled: true`, `percent: 5` — 5% of chosen income goes to the treasury. `types` — which income: `EARN, SELL, SIGN_SELL` by default; also `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`... `min-income`, `disabled-maps`. No tax: `ibeconomy.tax.exempt`.
+
+### Server goals (crowdfunding)
+
+```yaml
+server-goals:
+  announce-from: 1000
+  goals:
+    fountain:
+      name: "&bFountain at spawn"
+      target: 100000
+      commands:
+        - "broadcast The fountain is built!"
+```
+
+Or right in the game, without config.yml: `/goal create fountain 100000 Fountain at spawn`, then `/goal addcmd fountain broadcast The fountain is built!` (saved to `goals.yml`; `/goal delete fountain` removes it).
+
+`/goal` — progress bars, `/goal give fountain 500` — chip in. When the goal is reached everyone gets a message and the commands run. `/goal reset fountain` — start again. Placeholders: `%ibeco_goal_fountain_percent%`, `_collected`, `_target`, `_left`, `_name`, `_mine` (+ `_formatted`/`_short`).
+
+### Referrals
+
+A newcomer types `/referral <inviter>` in the first `claim-within-minutes` (60) minutes. When the newcomer has played `required-minutes` (120), both get a reward: `reward-referrer` (500) and `reward-invitee` (250), plus `commands`. Accounts from one IP can't invite each other (`block-same-ip`), `max-per-player` (20) invites count per player. `/referral` — how many you invited. Placeholders: `%ibeco_referrals%`, `%ibeco_referrals_paid%`.
+
+### Insurance
+
+`/insurance` — status and price, `/insurance buy 7` — insure for 7 days (`price-per-day` 100, up to `max-days` 30). While insured, death costs no money (the `death-loss` section) or less — `cover-percent`. Placeholders: `%ibeco_insurance%` (time left), `%ibeco_insured%`.
+
+### Loans between players
+
+- `/lend Steve 1000 10 7` — offer Steve 1000 at 10% for 7 days (he returns 1100);
+- `/lend accept` · `/lend deny` — the borrower answers (2 minutes);
+- `/lend` — my debts and who owes me, `/lend repay [number] [amount]` — pay back, in parts too.
+
+After the due date the debt is taken from the borrower's money automatically (as much as there is), and until it's paid the borrower can't send money. Limits: `max-active-per-borrower` (3 — you can't borrow from 30 people), `max-percent` (30), `max-days` (14), `min-amount`, `max-amount`. Placeholders: `%ibeco_debt%`, `%ibeco_lent%`.
+
+<p align="center"><img src="docs/images/screenshots/42-insurance-loans.png" alt="/insurance buy 30 · /lend · /lend repay" width="600"><br><sub>/insurance buy 30 · /lend · /lend repay</sub></p>
+
+### Alt protection
+
+The plugin remembers each player's last IPs. When money or items go between accounts that joined from one IP (`/pay`, `/trade`, `/lend`, `/referral`):
+
+- `mode: notify` (default) — it goes through, admins with `ibeconomy.protection.alerts` get a message;
+- `mode: block` — it's refused.
+
+`checks` — what to check. Not checked: `ibeconomy.alts.bypass`. Every case goes to `admin-actions.log`.
+
+### Promo codes (ready, off)
+
+```yaml
+promo-codes:
+  enabled: true
+  codes:
+    START2027: {amount: 500, uses: 100, per-player: 1, expires: "2027-01-31"}
+```
+
+`/promo START2027`. A code can also have `currency`, `permission` and `commands`.
+
+### Bedrock menus
+
+With Geyser + Floodgate, players from phones and consoles see every plugin menu — bank, `/pay`, top, shops, regions, admin menu — as a form with buttons. Nothing to set up; without Floodgate nothing changes. Off: `bedrock-menus.enabled: false`.
 
 ## What's new in 1.1.5
 
@@ -255,6 +422,14 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/clanbank [deposit\|withdraw <amount>]` | `cbank` | Clan bank (withdraw: leader only) | `ibeconomy.clanbank` |
 | `/pay` |  | Without arguments: menu with online players' heads → amount → confirmation | `ibeconomy.pay` |
 | `/trade <player>` · `accept` · `deny` | `ibtrade` | Safe trade of items and money | `ibeconomy.trade` |
+| `/halloffame <map> [season]` · `/baltop <map> season [n]` | `hof`, `seasons` | Top players of past seasons | `ibeconomy.halloffame` |
+| `/mapmoney [<from>] <to> <amount>` | `movemoney` | Move your own money to another map (fee, one way) | `ibeconomy.mapmoney` |
+| `/realty [list\|buy\|rent\|extend\|my\|info\|sell\|tp] <region>` | `estate`, `houses` | Buy or rent WorldGuard regions | `ibeconomy.realty` |
+| `/goal` · `give <goal> <amount>` | `goals`, `crowdfund` | Server goals | `ibeconomy.goal` |
+| `/referral <player>` | `ref`, `invitedby` | Name who invited you | `ibeconomy.referral` |
+| `/insurance [buy <days>]` | `insure` | Insurance against death loss | `ibeconomy.insurance` |
+| `/lend <player> <amount> <percent> <days>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Loans between players | `ibeconomy.lend` |
+| `/promo <code>` | `promocode` | Redeem a promo code | `ibeconomy.promo` |
 
 ### Admins
 
@@ -284,6 +459,10 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/ibeconomy open <player> <top\|history\|bank\|shop\|command...>` | Open a menu for a player (NPC, hologram, button) |
 | `/ibholo create [name] top\|week\|day [currency] [map]` · `move` · `delete` · `list` · `refresh` | Top holograms of any map (also `/ibe holo`); `/ibholo set <name> map\|currency\|type\|size <value>` changes an existing one |
 | `ibtopup <player> <amount> [payment-id]` | Donation top-up from the console or a website; the same payment id is never delivered twice |
+| `/ibeconomy reset ...` (1.2.0) | Before the wipe: a backup of all balances and the map's top saved as a season |
+| `/realty add <region> sale <price> [currency] [world]` · `add <region> rent <price> <days> ...` · `remove\|free <region>` | Put WorldGuard regions on the market, take them off, evict |
+| `/ibmine wand\|pos1\|pos2\|create <name> [ore...\|copy]\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Refilling mines |
+| `/goal create <id> <amount> [name]` · `addcmd <id> <command>` · `clearcmd` · `delete` · `reset <goal>` | Start a server goal from the game (goals.yml), add commands, delete, start again |
 
 `/ibeconomy` can also be written as `/ibe` or `/ibeco`. Every admin action is written to `admin-actions.log`.
 
@@ -334,6 +513,14 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Told on join about a new IB Economy version |
 | `ibeconomy.topup` | nobody | `ibtopup` from a player (only with `donations.console-only: false`); the console never needs it |
+| `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | everyone | 1.2.0 player commands and earnings |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.earn.vip` | nobody | Bonus to mob and ore money (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | nobody | Not checked by alt protection |
+| `ibeconomy.realty.unlimited` | nobody | No limit on owned regions |
+| `ibeconomy.referral.late` | nobody | `/referral` after `claim-within-minutes` |
+
+`ibeconomy.protection.alerts` (op) also gets alt alerts; `ibeconomy.tax.exempt` also frees from income tax.
 
 All 1.1 admin permissions are included in `ibeconomy.admin`. LuckPerms examples: `/lp group default permission set ibeconomy.coinflip false` (turn a command off for players), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -365,6 +552,14 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_pay_left[_<currency>]%` | How much can still be sent today |
 | `%ibeco_balances%` · `%ibeco_balances_<currency>%` | Money on every map in one line (without `join-message.hide-maps`) |
 | `%ibeco_bank%` · `%ibeco_bank_<map>%` | Bank savings |
+| `%ibeco_season_<map>%` · `%ibeco_hof_<map>_<place>_name%` · `_value` | Seasons: last number; the last season's top |
+| `%ibeco_mine_<mine>_reset%` · `%ibeco_mine_<mine>_left%` | Mine: time to refill, % left |
+| `%ibeco_earned_hour%` | Earned from mobs and ore this hour |
+| `%ibeco_goal_<goal>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Server goal |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Invited, counted |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Insurance: time left, `true/false` |
+| `%ibeco_debt%` · `%ibeco_lent%` | Owed to players, owed to you |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Own regions, free listings |
 
 Money placeholders also accept `_formatted` and `_short` at the end.
 

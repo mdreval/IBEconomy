@@ -45,6 +45,12 @@
 - **Торговля (1.1.2).** Безопасное окно `/trade` для вещей и денег, таблички магазина `[Buy]` `[Sell]` `[Trade]` как в EssentialsX, меню `/pay` с головами игроков, плавающие цены `/sell`.
 - **Донат (1.1.2).** Пополнение с сайта: магазин продаёт только донат-валюту и выполняет консольную команду; игроки её вызвать не могут, один платёж не выдаётся дважды.
 - **Топы (1.1.2).** Встроенные голограммы топа (за всё время, неделю, день), публичная страница топа на своём порту, графики в веб-панели.
+- **Сезоны (1.2.0).** Перед вайпом карты плагин делает резервную копию всех балансов и сохраняет топ карты как сезон: `/halloffame anarchy`, `/baltop anarchy season 1`.
+- **Деньги между картами (1.2.0).** `/mapmoney` переводит свои деньги на другую карту по разрешённым маршрутам, с комиссией (например, 30%), только в одну сторону.
+- **Магазин регионов (1.2.0).** Продажа и аренда регионов WorldGuard (домов) за деньги их карты: `/realty`.
+- **Заработок и шахты (1.2.0).** Деньги за мобов и руду с защитой от абуза, шахты, которые сами заполняются рудой, подоходный налог.
+- **Сообщество (1.2.0).** Сбор на цель сервера, рефералы с проверкой IP, страховка от потери денег при смерти, займы между игроками, защита от твинков, промокоды (готовы, выключены).
+- **Bedrock (1.2.0).** Игроки Geyser/Floodgate видят формы с кнопками вместо меню-сундуков.
 
 ## Скриншоты
 
@@ -128,6 +134,167 @@
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Подключение к Redis |
 
 Как это работает: каждое изменение баланса сразу пишется в базу одной атомарной командой, поэтому деньги не теряются и не тратятся дважды, даже если игрок пользуется двумя серверами одновременно. Остальные серверы получают короткое сообщение «баланс изменился» и перечитывают этот баланс. Перевод игроку на другом сервере работает, и сообщение «вам пришли деньги» дойдёт туда, где он сейчас. Топ, история, чеки, общие счета и заморозки защиты тоже общие. На сам прокси ничего ставить не нужно.
+
+## Что нового в 1.2.0
+
+Замените jar и перезапустите сервер. 13 новых разделов сами добавятся в конец `config.yml`, ваши настройки остаются. Всё выключается через `enabled: false`. **Выключено по умолчанию:** заработок, подоходный налог, промокоды. Остальное включено, но ничего не делает, пока вы это не настроите (маршруты, регионы, цели).
+
+<p align="center"><img src="images/headers/new-1.2.0.png" alt="Новое в 1.2.0" width="900"></p>
+
+### Сезоны и зал славы
+
+Вайп карты — по-прежнему одна команда: `/ibeconomy reset dollars anarchy 0` (или `all` — все карты). Теперь перед вайпом:
+
+- делается резервная копия **всех** балансов (`backups/`, вернуть — `/ibeconomy restore <файл>`);
+- топ карты (`seasons.keep-top`, по умолчанию 10) сохраняется как сезон — сезон 1, 2, 3...
+
+Старые топы: `/halloffame anarchy` (последний сезон), `/halloffame anarchy 2` или `/baltop anarchy season 1`. Плейсхолдеры: `%ibeco_season_anarchy%` (номер последнего сезона), `%ibeco_hof_anarchy_1_name%`, `%ibeco_hof_anarchy_1_value_formatted%` (топ последнего сезона).
+
+### Перевод денег между картами
+
+`/mapmoney` — открытые маршруты и комиссии. `/mapmoney survival 5000` — перевести 5000 с текущей карты на Survival, `/mapmoney anarchy virus 5000` — с любой карты. Комиссия идёт в казну.
+
+```yaml
+map-transfer:
+  no-return: true     # после Anarchy → Survival перевести Survival → Anarchy этому игроку нельзя никогда
+  once: false         # true — каждый маршрут только один раз
+  min: 100
+  daily-limit: 0      # 0 — без лимита
+  routes:
+    - {from: anarchy, to: survival, fee-percent: 30}
+    - {from: anarchy, to: virus, fee-percent: 30}
+    - {from: "*", to: virus, fee-percent: 20}   # "*" — любая карта
+```
+
+Нет маршрута — нет перевода. С `no-return: true` деньги не погонять туда-сюда: кто перевёл Anarchy → Survival, тот уже не переведёт Survival → Anarchy.
+
+### Магазин регионов (WorldGuard)
+
+Нужен WorldGuard 7. Создайте регион как обычно (`//wand`, `/rg define house1`) и выставьте его:
+
+- `/realty add house1 sale 50000` — продажа навсегда;
+- `/realty add house1 rent 5000 7` — аренда на 7 дней за 5000 (продлить: `/realty extend house1`);
+- `/realty add house1 sale 50000 rubies` — за другую валюту.
+
+Цена — в деньгах той карты, где регион: дом на Virus покупается за деньги Virus (перевести туда деньги — `/mapmoney`). Игрокам: `/realty` — меню, `/realty list` — список в чате с кнопками **[Купить]** / **[Арендовать]**, `/realty buy|rent|extend <регион>`, `/realty my`, `/realty info <регион>`, `/realty sell <регион>` (продать обратно за `sell-back-percent`, по умолчанию 50%), `/realty tp <регион>`. Если стоите в регионе, имя можно не писать.
+
+Покупатель становится владельцем региона в WorldGuard (участники очищаются). Кончилась аренда — регион снова свободен; за `warn-hours` (24) часа владельцу приходит напоминание. `max-owned` — сколько регионов у одного игрока (3). Админ: `/realty free <регион>` — выселить, `/realty remove <регион>` — снять с продажи. Деньги идут в казну.
+
+<p align="center"><img src="images/screenshots/39-realty-house.png" alt="/realty add house1 sale 50000" width="640"><br><sub>/realty add house1 sale 50000</sub></p>
+
+<p align="center"><img src="images/screenshots/41-realty-menu.png" alt="/realty" width="380"><br><sub>/realty</sub></p>
+
+<p align="center"><img src="images/screenshots/40-realty-list-info.png" alt="/realty list · /realty info house1" width="600"><br><sub>/realty list · /realty info house1</sub></p>
+
+### Заработок: мобы и руда
+
+`earnings.enabled: true` — деньги за убийство мобов и добычу руды, цены в `mobs` и `ores`. Начисляется раз в минуту одной строкой истории, в action bar видно `+2 (zombie)`.
+
+- `maps` — где платить (пусто — везде), `disabled-maps` — где никогда (по умолчанию Survival);
+- `ores-only-in-mines: true` — руда оплачивается только в шахтах;
+- защита от абуза: не платят мобы со спавнеров и из яиц, поставленные игроком блоки, шёлковое касание, творческий режим; `hourly-cap` (2000) — максимум в час;
+- мобофермы: `chunk-kill-limit` (30) мобов в одном чанке за `chunk-window-minutes` (10) минут — ферма или AFK-гринд на одном месте быстро перестают платить, обычная охота платит; мобы от разведения, големы и слизни от деления тоже не платят;
+- `vip-bonus-percent` для права `ibeconomy.earn.vip`.
+
+Продать добытую руду и лут с мобов за деньги — `/sell` (раздел `sell`, цены по картам в `prices.yml`) или таблички `[Sell]`.
+
+### Шахты с обновлением руды
+
+Зона, которая сама заново заполняется рудой — например, шахта на хабе анархии.
+
+1. Выделите место — любым способом: `/ibmine wand` даёт золотой топорик (ЛКМ по блоку — угол 1, ПКМ — угол 2); или топорик WorldEdit `//wand` — его выделение подхватится само; или `/ibmine pos1` и `/ibmine pos2` (блок, на который смотрите), если топорики не используете;
+2. `/ibmine create hub` — стандартная шахта со смешанной рудой из `mines.default-blocks` в config.yml (камень, уголь, железо, золото, алмазы);
+   `/ibmine create iron iron_ore` — только железо, 100%; `/ibmine create ores iron_ore gold_ore` — пополам; `/ibmine create mix stone:70 iron_ore:30` — свои доли; руды из модов тоже: `/ibmine create rubies modid:ruby_ore`;
+3. `/ibmine set hub diamond_ore 10`, `/ibmine unset hub coal_ore` — поменять состав потом (вес = доля);
+4. `/ibmine interval hub 15` — обновлять каждые 15 минут, `/ibmine percent hub 70` — или когда выкопано 70%;
+5. `/ibmine reset hub`, `/ibmine info hub`, `/ibmine list`, `/ibmine delete hub`.
+
+Примеры — по одной руде на шахту (перед каждой выделяйте новое место; первое слово после `create` — имя шахты):
+
+```
+/ibmine create iron iron_ore
+/ibmine create gold gold_ore
+/ibmine create emerald emerald_ore
+/ibmine create diamond diamond_ore
+/ibmine create diamondblock diamond_block
+/ibmine create iron2 stone:70 iron_ore:30
+/ibmine interval iron 15
+```
+
+**Режим копии — шахта, нарисованная вручную.** Расставьте блоки так, как хотите (любые, из модов тоже), выделите место и напишите `/ibmine create hub copy`. Плагин запомнит каждый блок там, где он стоит, и каждое обновление вернёт ту же картинку: руда на тех же местах, камень на тех же местах. Поменяли рисунок — перестройте и напишите `/ibmine copy hub`, новый вид сохранится. Копия хранится в `mines/<имя>.copy`. Сохраняются только блоки, без содержимого сундуков. `/ibmine set` к шахтам-копиям не применяется.
+
+Создавать шахты могут только админы (`ibeconomy.mine.admin`, op) — у игроков топорик ничего не делает.
+
+Игроков внутри поднимает наверх. Шахты хранятся в `mines.yml`. Плейсхолдеры: `%ibeco_mine_hub_reset%` (до обновления), `%ibeco_mine_hub_left%` (сколько % осталось).
+
+<p align="center"><img src="images/screenshots/43-mine-mixed.png" alt="/ibmine create hub" width="640"><br><sub>/ibmine create hub</sub></p>
+
+<p align="center"><img src="images/screenshots/44-mine-diamond-blocks.png" alt="/ibmine create diamondblock diamond_block" width="640"><br><sub>/ibmine create diamondblock diamond_block</sub></p>
+
+<p align="center"><img src="images/screenshots/45-mine-info.png" alt="/ibmine info diamondblock" width="600"><br><sub>/ibmine info diamondblock</sub></p>
+
+### Подоходный налог
+
+`income-tax.enabled: true`, `percent: 5` — 5% выбранных доходов уходит в казну. `types` — какие доходы: по умолчанию `EARN, SELL, SIGN_SELL`; ещё `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`... `min-income`, `disabled-maps`. Без налога: `ibeconomy.tax.exempt`.
+
+### Сбор на цель сервера
+
+```yaml
+server-goals:
+  announce-from: 1000
+  goals:
+    fountain:
+      name: "&bFountain at spawn"
+      target: 100000
+      commands:
+        - "broadcast The fountain is built!"
+```
+
+Или прямо в игре, без config.yml: `/goal create fountain 100000 Фонтан на спавне`, потом `/goal addcmd fountain broadcast Фонтан построен!` (сохраняется в `goals.yml`; `/goal delete fountain` — удалить).
+
+`/goal` — полоски прогресса, `/goal give fountain 500` — вложить. Набрали сумму — всем сообщение и выполняются команды. `/goal reset fountain` — начать заново. Плейсхолдеры: `%ibeco_goal_fountain_percent%`, `_collected`, `_target`, `_left`, `_name`, `_mine` (+ `_formatted`/`_short`).
+
+### Реферальная система
+
+Новичок пишет `/referral <кто пригласил>` в первые `claim-within-minutes` (60) минут. Когда новичок наиграет `required-minutes` (120), награду получают оба: `reward-referrer` (500) и `reward-invitee` (250), плюс `commands`. Аккаунты с одного IP не могут приглашать друг друга (`block-same-ip`), одному игроку засчитывается до `max-per-player` (20) приглашений. `/referral` — сколько вы пригласили. Плейсхолдеры: `%ibeco_referrals%`, `%ibeco_referrals_paid%`.
+
+### Страховка
+
+`/insurance` — статус и цена, `/insurance buy 7` — застраховаться на 7 дней (`price-per-day` 100, до `max-days` 30). Пока страховка действует, при смерти деньги не теряются (раздел `death-loss`) или теряется меньше — `cover-percent`. Плейсхолдеры: `%ibeco_insurance%` (сколько осталось), `%ibeco_insured%`.
+
+### Займы между игроками
+
+- `/lend Steve 1000 10 7` — предложить Steve 1000 под 10% на 7 дней (вернёт 1100);
+- `/lend accept` · `/lend deny` — заёмщик отвечает (2 минуты);
+- `/lend` — мои долги и кто должен мне, `/lend repay [номер] [сумма]` — вернуть, можно частями.
+
+После срока долг сам списывается с денег должника (сколько есть), и пока он не вернёт всё, переводы ему закрыты. Ограничения: `max-active-per-borrower` (3 — нельзя набрать у 30 человек), `max-percent` (30), `max-days` (14), `min-amount`, `max-amount`. Плейсхолдеры: `%ibeco_debt%`, `%ibeco_lent%`.
+
+<p align="center"><img src="images/screenshots/42-insurance-loans.png" alt="/insurance buy 30 · /lend · /lend repay" width="600"><br><sub>/insurance buy 30 · /lend · /lend repay</sub></p>
+
+### Защита от твинков
+
+Плагин запоминает последние IP каждого игрока. Когда деньги или вещи идут между аккаунтами, которые заходили с одного IP (`/pay`, `/trade`, `/lend`, `/referral`):
+
+- `mode: notify` (по умолчанию) — проходит, админам с `ibeconomy.protection.alerts` приходит сообщение;
+- `mode: block` — запрещено.
+
+`checks` — что проверять. Не проверяется: `ibeconomy.alts.bypass`. Все случаи пишутся в `admin-actions.log`.
+
+### Промокоды (готовы, выключены)
+
+```yaml
+promo-codes:
+  enabled: true
+  codes:
+    START2027: {amount: 500, uses: 100, per-player: 1, expires: "2027-01-31"}
+```
+
+`/promo START2027`. У кода ещё могут быть `currency`, `permission` и `commands`.
+
+### Меню для Bedrock
+
+С Geyser + Floodgate игроки с телефонов и консолей видят все меню плагина — банк, `/pay`, топ, магазины, регионы, админ-меню — как форму с кнопками. Ничего настраивать не нужно; без Floodgate ничего не меняется. Выключить: `bedrock-menus.enabled: false`.
 
 ## Что нового в 1.1.5
 
@@ -255,6 +422,14 @@
 | `/clanbank [deposit\|withdraw <сумма>]` | `cbank` | Казна клана (снимать — только лидер) | `ibeconomy.clanbank` |
 | `/pay` |  | Без аргументов: меню с головами игроков онлайн → сумма → подтверждение | `ibeconomy.pay` |
 | `/trade <игрок>` · `accept` · `deny` | `ibtrade` | Безопасный обмен вещами и деньгами | `ibeconomy.trade` |
+| `/halloffame <карта> [сезон]` · `/baltop <карта> season [n]` | `hof`, `seasons` | Топ прошлых сезонов | `ibeconomy.halloffame` |
+| `/mapmoney [<откуда>] <куда> <сумма>` | `movemoney` | Перевести свои деньги на другую карту (комиссия, в одну сторону) | `ibeconomy.mapmoney` |
+| `/realty [list\|buy\|rent\|extend\|my\|info\|sell\|tp] <регион>` | `estate`, `houses` | Купить или арендовать регион WorldGuard | `ibeconomy.realty` |
+| `/goal` · `give <цель> <сумма>` | `goals`, `crowdfund` | Цели сервера | `ibeconomy.goal` |
+| `/referral <игрок>` | `ref`, `invitedby` | Указать, кто пригласил | `ibeconomy.referral` |
+| `/insurance [buy <дни>]` | `insure` | Страховка от потери денег при смерти | `ibeconomy.insurance` |
+| `/lend <игрок> <сумма> <процент> <дни>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Займы между игроками | `ibeconomy.lend` |
+| `/promo <код>` | `promocode` | Активировать промокод | `ibeconomy.promo` |
 
 ### Админы
 
@@ -284,6 +459,10 @@
 | `/ibeconomy open <игрок> <top\|history\|bank\|shop\|команда...>` | Открыть меню игроку (NPC, голограмма, кнопка) |
 | `/ibholo create [имя] top\|week\|day [валюта] [карта]` · `move` · `delete` · `list` · `refresh` | Голограммы топа любой карты (также `/ibe holo`); `/ibholo set <имя> map\|currency\|type\|size <значение>` меняет готовую |
 | `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
+| `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервная копия всех балансов и топ карты сохраняется как сезон |
+| `/realty add <регион> sale <цена> [валюта] [мир]` · `add <регион> rent <цена> <дни> ...` · `remove\|free <регион>` | Выставить регионы WorldGuard, снять, выселить |
+| `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Шахты с обновлением руды |
+| `/goal create <id> <сумма> [название]` · `addcmd <id> <команда>` · `clearcmd` · `delete` · `reset <цель>` | Запустить цель сервера из игры (goals.yml), добавить команды, удалить, начать заново |
 
 Вместо `/ibeconomy` можно писать `/ibe` или `/ibeco`. Каждое действие админа записывается в `admin-actions.log`.
 
@@ -334,6 +513,14 @@
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Сообщение о новой версии IB Economy при входе |
 | `ibeconomy.topup` | никому | `ibtopup` от игрока (только при `donations.console-only: false`); консоли право не нужно |
+| `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | всем | Команды игроков 1.2.0 и заработок |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.earn.vip` | никому | Прибавка к деньгам за мобов и руду (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | никому | Защита от твинков не проверяет |
+| `ibeconomy.realty.unlimited` | никому | Без лимита регионов |
+| `ibeconomy.referral.late` | никому | `/referral` после `claim-within-minutes` |
+
+`ibeconomy.protection.alerts` (op) получает и сообщения о твинках; `ibeconomy.tax.exempt` освобождает и от подоходного налога.
 
 Все админские права 1.1 входят в `ibeconomy.admin`. Примеры для LuckPerms: `/lp group default permission set ibeconomy.coinflip false` (выключить команду игрокам), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -365,6 +552,14 @@
 | `%ibeco_pay_left[_<валюта>]%` | Сколько ещё можно перевести сегодня |
 | `%ibeco_balances%` · `%ibeco_balances_<валюта>%` | Деньги на всех картах одной строкой (без `join-message.hide-maps`) |
 | `%ibeco_bank%` · `%ibeco_bank_<карта>%` | Вклад в банке |
+| `%ibeco_season_<карта>%` · `%ibeco_hof_<карта>_<место>_name%` · `_value` | Сезоны: номер последнего; топ последнего сезона |
+| `%ibeco_mine_<шахта>_reset%` · `%ibeco_mine_<шахта>_left%` | Шахта: до обновления, сколько % осталось |
+| `%ibeco_earned_hour%` | Заработано на мобах и руде за этот час |
+| `%ibeco_goal_<цель>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Цель сервера |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Приглашено, засчитано |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Страховка: сколько осталось, `true/false` |
+| `%ibeco_debt%` · `%ibeco_lent%` | Должен игрокам, должны вам |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Свои регионы, свободные объявления |
 
 К денежным плейсхолдерам можно добавить `_formatted` и `_short` в конце.
 

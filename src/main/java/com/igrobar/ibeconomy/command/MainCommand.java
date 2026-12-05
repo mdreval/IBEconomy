@@ -297,6 +297,21 @@ public final class MainCommand extends BaseCommand {
 
     private void doReset(CommandSender sender, Currency currency, Set<String> groups, BigDecimal amount) {
         int total = 0;
+        // 1.2.0: резервная копия и зал славы перед вайпом. / Backup and hall of fame before the wipe.
+        com.igrobar.ibeconomy.extra.Seasons seasons = this.plugin.extras().seasons();
+        if (seasons.enabled()) {
+            this.plugin.service().accounts().flush();
+            String backup = seasons.backupBeforeWipe();
+            if (backup != null) {
+                this.send(sender, "reset-backup", "%file%", backup);
+            }
+            for (String group : groups) {
+                int season = seasons.archive(currency, group);
+                if (season > 0) {
+                    this.send(sender, "reset-season", "%map%", this.plugin.groupDisplayName(group, sender), "%season%", String.valueOf(season));
+                }
+            }
+        }
         try {
             for (String group : groups) {
                 total += this.plugin.service().accounts().resetGroup(currency, group, amount, sender.getName());

@@ -1,4 +1,78 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.1.5b" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.0" alt="IB Economy"></p>
+
+## IB Economy 1.2.0
+
+**English**
+
+Replace the jar and restart the server. 13 new sections are added to the end of `config.yml` by themselves; your settings stay. Every feature has `enabled: true/false`. Off by default: earnings, income tax, promo codes. The rest is on but does nothing until you set it up.
+
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/headers/new-1.2.0.png" alt="New in 1.2.0"></p>
+
+Seasons and hall of fame
+- `/ibeconomy reset <currency> <map> <amount>` now first backs up all balances and saves the map's top as a season.
+- `/halloffame <map> [season]` or `/baltop <map> season [n]`; placeholders `%ibeco_season_<map>%`, `%ibeco_hof_<map>_<place>_name|value%`.
+
+Money between maps
+- `/mapmoney [<from>] <to> <amount>` along routes from `map-transfer.routes` with `fee-percent` (to the treasury).
+- `no-return: true` — after Anarchy → Survival the player can never move Survival → Anarchy; `once`, `min`, `daily-limit`.
+
+Region shop (WorldGuard 7)
+- `/realty add <region> sale <price>` or `rent <price> <days>`; the price is in the money of the region's map.
+- Players: `/realty` menu, `/realty list` with [Buy]/[Rent] buttons, `buy`, `rent`, `extend`, `my`, `info`, `sell` (back for `sell-back-percent`), `tp`.
+- The buyer becomes the WorldGuard owner; rent ends by itself with a reminder `warn-hours` before; `max-owned`.
+
+Earnings, mines, income tax
+- `earnings`: money for mobs and ore, paid once a minute; no money for spawner/egg mobs, placed blocks, silk touch, creative; `hourly-cap`; off on Survival by default.
+- `/ibmine` (admins only): select with the `/ibmine wand` axe, the WorldEdit axe or `pos1`/`pos2`; `/ibmine create hub` — mixed ore from `mines.default-blocks`, `/ibmine create iron iron_ore` — one ore only, `/ibmine create hub copy` — remembers a hand-built mine block by block; refills by timer or by % dug out; players inside are lifted to the top; `mines.yml`.
+- `income-tax`: a percent of chosen income types to the treasury.
+
+Community
+- `/goal` — server goals with progress bars, commands and a broadcast when reached; admins start them in game: `/goal create <id> <amount> [name]`, `/goal addcmd <id> <command>`, `/goal delete <id>`.
+- `/referral <player>` — both get a reward after `required-minutes`; not from the same IP.
+- `/insurance buy <days>` — no (or less) money loss on death.
+- `/lend <player> <amount> <percent> <days>` — loans between players; overdue debts are collected automatically; `max-active-per-borrower`.
+- Alt protection: transfers, trades and loans between accounts from one IP — `notify` admins or `block`.
+- `/promo <code>` — ready, off by default.
+
+Bedrock
+- With Geyser + Floodgate every plugin menu becomes a form with buttons.
+
+New permissions: `ibeconomy.halloffame`, `mapmoney`, `realty`, `realty.tp`, `earn`, `goal`, `referral`, `insurance`, `lend`, `promo` (everyone); `realty.admin`, `mine.admin`, `goal.admin` (op); `earn.vip`, `alts.bypass`, `realty.unlimited`, `referral.late` (nobody).
+
+**Русский**
+
+Замените jar и перезапустите сервер. 13 новых разделов сами допишутся в конец `config.yml`, ваши настройки остаются. У каждой функции есть `enabled: true/false`. Выключены по умолчанию: заработок, подоходный налог, промокоды. Остальное включено, но ничего не делает, пока не настроите.
+
+Сезоны и зал славы
+- `/ibeconomy reset <валюта> <карта> <сумма>` теперь сначала делает резервную копию всех балансов и сохраняет топ карты как сезон.
+- `/halloffame <карта> [сезон]` или `/baltop <карта> season [n]`; плейсхолдеры `%ibeco_season_<карта>%`, `%ibeco_hof_<карта>_<место>_name|value%`.
+
+Деньги между картами
+- `/mapmoney [<откуда>] <куда> <сумма>` по маршрутам из `map-transfer.routes` с `fee-percent` (в казну).
+- `no-return: true` — после Anarchy → Survival перевести Survival → Anarchy уже нельзя; `once`, `min`, `daily-limit`.
+
+Магазин регионов (WorldGuard 7)
+- `/realty add <регион> sale <цена>` или `rent <цена> <дни>`; цена — в деньгах карты региона.
+- Игрокам: меню `/realty`, `/realty list` с кнопками [Купить]/[Арендовать], `buy`, `rent`, `extend`, `my`, `info`, `sell` (обратно за `sell-back-percent`), `tp`.
+- Покупатель становится владельцем в WorldGuard; аренда кончается сама, за `warn-hours` приходит напоминание; `max-owned`.
+
+Заработок, шахты, подоходный налог
+- `earnings`: деньги за мобов и руду раз в минуту; не платят мобы со спавнеров и яиц, поставленные блоки, шёлковое касание, творческий режим; `hourly-cap`; на Survival по умолчанию выключено.
+- `/ibmine` (только админы): выделение топориком `/ibmine wand`, топориком WorldEdit или `pos1`/`pos2`; `/ibmine create hub` — смешанная руда из `mines.default-blocks`, `/ibmine create iron iron_ore` — только одна руда, `/ibmine create hub copy` — запоминает шахту, построенную руками, блок в блок; обновление по таймеру или по % выкопанного; игроков внутри поднимает наверх; `mines.yml`.
+- `income-tax`: процент с выбранных доходов в казну.
+
+Сообщество
+- `/goal` — цели сервера с полосками прогресса, командами и объявлением при наборе; админ запускает их в игре: `/goal create <id> <сумма> [название]`, `/goal addcmd <id> <команда>`, `/goal delete <id>`.
+- `/referral <игрок>` — после `required-minutes` награду получают оба; не с одного IP.
+- `/insurance buy <дни>` — без потери денег при смерти (или с меньшей).
+- `/lend <игрок> <сумма> <процент> <дни>` — займы между игроками; просрочка списывается сама; `max-active-per-borrower`.
+- Защита от твинков: переводы, обмены и займы между аккаунтами с одного IP — `notify` админам или `block`.
+- `/promo <код>` — готово, выключено по умолчанию.
+
+Bedrock
+- С Geyser + Floodgate каждое меню плагина становится формой с кнопками.
+
+Новые права: `ibeconomy.halloffame`, `mapmoney`, `realty`, `realty.tp`, `earn`, `goal`, `referral`, `insurance`, `lend`, `promo` (всем); `realty.admin`, `mine.admin`, `goal.admin` (op); `earn.vip`, `alts.bypass`, `realty.unlimited`, `referral.late` (никому).
 
 ## IB Economy 1.1.5
 

@@ -57,6 +57,15 @@ public final class DeathLoss extends Feature implements Listener {
         if (max.signum() > 0) {
             loss = loss.min(max);
         }
+        // 1.2.0: страховка снимает всю потерю или её часть. / Insurance covers all or part of the loss.
+        BigDecimal cover = this.plugin.extras().insurance().cover(victim.getUniqueId());
+        if (cover.signum() > 0) {
+            BigDecimal saved = currency.scale(loss.multiply(cover));
+            loss = loss.subtract(saved);
+            if (saved.signum() > 0) {
+                this.send(victim, "insurance-saved", "%amount%", currency.format(saved));
+            }
+        }
         loss = currency.scale(loss);
         if (loss.signum() <= 0) {
             return;

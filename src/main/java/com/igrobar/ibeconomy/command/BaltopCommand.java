@@ -25,6 +25,13 @@ public final class BaltopCommand extends BaseCommand {
     }
 
     static void show(IBEconomy plugin, CommandSender sender, String[] args, Currency fixed) {
+        // 1.2.0: /baltop <карта> season [номер] — зал славы прошлых сезонов / hall of fame of past seasons
+        for (String arg : args) {
+            if ((arg.equalsIgnoreCase("season") || arg.equalsIgnoreCase("hof")) && plugin.extras() != null && plugin.extras().seasons().enabled()) {
+                plugin.extras().seasons().show(sender, "halloffame", args, fixed);
+                return;
+            }
+        }
         Currency currency = fixed;
         int page = 1;
         String group = null;
@@ -106,6 +113,7 @@ public final class BaltopCommand extends BaseCommand {
         }
         options.addAll(this.plugin.service().groups().names());
         options.add("-text");
+        options.add("season");
         return options;
     }
 }

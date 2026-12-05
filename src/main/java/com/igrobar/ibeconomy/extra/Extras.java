@@ -46,6 +46,19 @@ public final class Extras {
     private final PublicTop publicTop;
     private final UpdateChecker updateChecker;
     private final Welcome welcome;
+    private final AltGuard altGuard;
+    private final MapTransfer mapTransfer;
+    private final Seasons seasons;
+    private final Mines mines;
+    private final Earnings earnings;
+    private final IncomeTax incomeTax;
+    private final Insurance insurance;
+    private final PromoCodes promoCodes;
+    private final ServerGoals serverGoals;
+    private final Referrals referrals;
+    private final PlayerLoans playerLoans;
+    private final RealtyMarket realty;
+    private final BedrockMenus bedrock;
     private final ChatInput chatInput;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
@@ -81,10 +94,24 @@ public final class Extras {
         this.publicTop = new PublicTop(plugin);
         this.updateChecker = new UpdateChecker(plugin);
         this.welcome = new Welcome(plugin);
+        this.altGuard = new AltGuard(plugin);
+        this.mapTransfer = new MapTransfer(plugin);
+        this.seasons = new Seasons(plugin);
+        this.mines = new Mines(plugin);
+        this.earnings = new Earnings(plugin);
+        this.incomeTax = new IncomeTax(plugin);
+        this.insurance = new Insurance(plugin);
+        this.promoCodes = new PromoCodes(plugin);
+        this.serverGoals = new ServerGoals(plugin);
+        this.referrals = new Referrals(plugin);
+        this.playerLoans = new PlayerLoans(plugin);
+        this.realty = new RealtyMarket(plugin);
+        this.bedrock = new BedrockMenus(plugin);
         this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
-                this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome);
+                this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
+                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -189,6 +216,7 @@ public final class Extras {
         this.trade.shutdown();
         this.holograms.shutdown();
         this.publicTop.stop();
+        this.earnings.shutdown();
     }
 
     public Treasury treasury() { return this.treasury; }
@@ -229,5 +257,57 @@ public final class Extras {
 
     public Welcome welcome() {
         return this.welcome;
+    }
+
+    public AltGuard altGuard() {
+        return this.altGuard;
+    }
+
+    public MapTransfer mapTransfer() {
+        return this.mapTransfer;
+    }
+
+    public Seasons seasons() {
+        return this.seasons;
+    }
+
+    public Mines mines() {
+        return this.mines;
+    }
+
+    public Earnings earnings() {
+        return this.earnings;
+    }
+
+    public IncomeTax incomeTax() {
+        return this.incomeTax;
+    }
+
+    public Insurance insurance() {
+        return this.insurance;
+    }
+
+    public PromoCodes promoCodes() {
+        return this.promoCodes;
+    }
+
+    public ServerGoals serverGoals() {
+        return this.serverGoals;
+    }
+
+    public Referrals referrals() {
+        return this.referrals;
+    }
+
+    public PlayerLoans playerLoans() {
+        return this.playerLoans;
+    }
+
+    public RealtyMarket realty() {
+        return this.realty;
+    }
+
+    public BedrockMenus bedrock() {
+        return this.bedrock;
     }
 }

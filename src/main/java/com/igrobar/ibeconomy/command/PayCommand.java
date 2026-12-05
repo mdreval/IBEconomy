@@ -106,6 +106,9 @@ public final class PayCommand extends BaseCommand {
                 if (service.accounts().account(target.getUniqueId()).payToggleOff()) {
                     continue;
                 }
+                if (plugin.extras() != null && !plugin.extras().altGuard().allow(player, target.getUniqueId(), target.getName(), "pay")) {
+                    continue;
+                }
                 if (service.accounts().transfer(player.getUniqueId(), target.getUniqueId(), currency, group, group, amount, BigDecimal.ZERO,
                         "pay * " + player.getName()).success()) {
                     paid++;
@@ -172,6 +175,9 @@ public final class PayCommand extends BaseCommand {
             Account receiver = service.accounts().account(target.uuid());
             if (receiver.payToggleOff()) {
                 lang.send(player, "pay-target-disabled", "%player%", target.name());
+                return;
+            }
+            if (plugin.extras() != null && !plugin.extras().altGuard().allow(player, target.uuid(), target.name(), "pay")) {
                 return;
             }
             BigDecimal confirmAbove = com.igrobar.ibeconomy.util.Money.parse(plugin.settings().payConfirmAbove);

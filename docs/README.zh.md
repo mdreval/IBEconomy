@@ -45,6 +45,12 @@
 - **交易（1.1.2）。** 安全的 `/trade` 物品与金钱交易窗口，EssentialsX 风格的 `[Buy]` `[Sell]` `[Trade]` 商店告示牌，带玩家头颅的 `/pay` 菜单，`/sell` 浮动价格。
 - **捐赠（1.1.2）。** 网站充值：你的商店只出售捐赠货币并执行控制台命令；玩家无法使用，同一笔付款绝不会发放两次。
 - **排行榜（1.1.2）。** 内置排行榜全息图（总榜、本周、今日），独立端口的公开排行榜页面，网页面板图表。
+- **赛季（1.2.0）。** 地图清档前，插件会备份所有余额，并把该地图的排行榜保存为一个赛季：`/halloffame anarchy`、`/baltop anarchy season 1`。
+- **地图间转移资金（1.2.0）。** `/mapmoney` 按你允许的路线把自己的钱转到另一张地图，收取手续费（例如 30%），只能单向。
+- **区域商店（1.2.0）。** 用区域所在地图的钱出售或出租 WorldGuard 区域（房屋）：`/realty`。
+- **收入与矿场（1.2.0）。** 击杀怪物和挖矿赚钱并防刷，自动刷新的矿场，所得税。
+- **社区（1.2.0）。** 服务器目标（众筹）、带 IP 检查的邀请系统、死亡损失保险、玩家间借款、小号保护、兑换码（已就绪，默认关闭）。
+- **基岩版（1.2.0）。** Geyser/Floodgate 玩家看到的是带按钮的表单，而不是箱子菜单。
 
 ## 截图
 
@@ -128,6 +134,167 @@
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis 连接 |
 
 工作原理：每次余额变化都会以一条原子命令直接写入数据库，因此即使玩家同时使用两个服务器，资金也不会丢失或被花两次。其他服务器会收到一条简短的「余额已变化」消息并重新读取该余额。给另一服务器上的玩家转账可以正常进行，「你收到了钱」的消息会送达他所在的服务器。排行榜、记录、支票、共享账户和保护冻结也都是共用的。代理本身无需安装任何东西。
+
+## 1.2.0 新功能
+
+替换 jar 并重启服务器。13 个新配置段会自动添加到 `config.yml` 末尾，你的设置保持不变。所有功能都可用 `enabled: false` 关闭。**默认关闭：** 收入、所得税、兑换码。其余功能已开启，但在你配置（路线、区域、目标）之前不会做任何事。
+
+<p align="center"><img src="images/headers/new-1.2.0.png" alt="1.2.0 新功能" width="900"></p>
+
+### 赛季与名人堂
+
+地图清档仍然只需一条命令：`/ibeconomy reset dollars anarchy 0`（或用 `all` 清所有地图）。现在清档前会：
+
+- 备份**所有**余额（`backups/`，用 `/ibeconomy restore <文件>` 恢复）；
+- 把该地图的排行榜（`seasons.keep-top`，默认 10）保存为一个赛季——第 1、2、3……赛季。
+
+旧排行榜：`/halloffame anarchy`（上个赛季）、`/halloffame anarchy 2` 或 `/baltop anarchy season 1`。占位符：`%ibeco_season_anarchy%`（最新赛季编号）、`%ibeco_hof_anarchy_1_name%`、`%ibeco_hof_anarchy_1_value_formatted%`（最新赛季的排行）。
+
+### 在地图之间转移资金
+
+`/mapmoney` 显示开放的路线和手续费。`/mapmoney survival 5000` 把当前地图的 5000 转到 Survival，`/mapmoney anarchy virus 5000` —— 从任意地图转。手续费进入国库。
+
+```yaml
+map-transfer:
+  no-return: true     # 完成 Anarchy → Survival 后，该玩家永远不能再 Survival → Anarchy
+  once: false         # true —— 每条路线只能用一次
+  min: 100
+  daily-limit: 0      # 0 —— 不限
+  routes:
+    - {from: anarchy, to: survival, fee-percent: 30}
+    - {from: anarchy, to: virus, fee-percent: 30}
+    - {from: "*", to: virus, fee-percent: 20}   # "*" —— 任意地图
+```
+
+没有路线就不能转移。开启 `no-return: true` 后资金无法来回倒：转过 Anarchy → Survival 的人不能再转 Survival → Anarchy。
+
+### 区域商店（WorldGuard）
+
+需要 WorldGuard 7。像平常一样创建区域（`//wand`、`/rg define house1`），然后上架：
+
+- `/realty add house1 sale 50000` —— 永久出售；
+- `/realty add house1 rent 5000 7` —— 5000 出租 7 天（续租：`/realty extend house1`）；
+- `/realty add house1 sale 50000 rubies` —— 用另一种货币。
+
+价格以区域所在地图的钱计算：Virus 上的房子用 Virus 的钱购买（用 `/mapmoney` 把钱转过去）。玩家：`/realty` —— 菜单，`/realty list` —— 聊天列表，带 **[购买]** / **[租用]** 按钮，`/realty buy|rent|extend <区域>`、`/realty my`、`/realty info <区域>`、`/realty sell <区域>`（按 `sell-back-percent` 卖回，默认 50%）、`/realty tp <区域>`。站在区域内时可以省略名称。
+
+买家成为该区域在 WorldGuard 中的所有者（成员会被清空）。租期结束后区域重新空出；提前 `warn-hours`（24）小时提醒所有者。`max-owned` —— 每位玩家可拥有的区域数（3）。管理员：`/realty free <区域>` —— 收回，`/realty remove <区域>` —— 下架。钱进入国库。
+
+<p align="center"><img src="images/screenshots/39-realty-house.png" alt="/realty add house1 sale 50000" width="640"><br><sub>/realty add house1 sale 50000</sub></p>
+
+<p align="center"><img src="images/screenshots/41-realty-menu.png" alt="/realty" width="380"><br><sub>/realty</sub></p>
+
+<p align="center"><img src="images/screenshots/40-realty-list-info.png" alt="/realty list · /realty info house1" width="600"><br><sub>/realty list · /realty info house1</sub></p>
+
+### 收入：怪物和矿石
+
+`earnings.enabled: true` —— 击杀怪物和挖矿赚钱，价格在 `mobs` 和 `ores` 中。每分钟以一条历史记录发放；动作栏显示 `+2 (zombie)`。
+
+- `maps` —— 在哪里发钱（留空 —— 所有地图），`disabled-maps` —— 永不发（默认 Survival）；
+- `ores-only-in-mines: true` —— 只有矿场里的矿石才给钱；
+- 防刷：刷怪笼和刷怪蛋生成的怪物、玩家放置的方块、精准采集、创造模式都不给钱；`hourly-cap`（2000）—— 每小时上限；
+- 刷怪场：同一区块在 `chunk-window-minutes`（10）分钟内最多 `chunk-kill-limit`（30）只怪物给钱 —— 在同一地点的刷怪场或挂机很快就不再给钱，正常打猎照常给；繁殖出的生物、傀儡和分裂的史莱姆也不给钱；
+- `ibeconomy.earn.vip` 可获得 `vip-bonus-percent` 加成。
+
+挖到的矿石和怪物掉落物可以用 `/sell` 卖钱（`sell` 配置段，各地图价格在 `prices.yml`），或用 `[Sell]` 告示牌。
+
+### 自动刷新的矿场
+
+一个会自己重新填满矿石的区域 —— 例如无政府大厅里的矿场。
+
+1. 用任意方式选区：`/ibmine wand` 给一把金斧（左键方块 —— 角点 1，右键 —— 角点 2）；或者 WorldEdit 斧 `//wand` —— 自动使用它的选区；如果不用斧头，也可以用 `/ibmine pos1` 和 `/ibmine pos2`（你看着的方块）；
+2. `/ibmine create hub` —— 标准矿场，矿石按 config.yml 中 `mines.default-blocks` 混合（石头、煤、铁、金、钻石）；
+   `/ibmine create iron iron_ore` —— 只有铁矿，100%；`/ibmine create ores iron_ore gold_ore` —— 各一半；`/ibmine create mix stone:70 iron_ore:30` —— 自定比例；模组矿石也可以：`/ibmine create rubies modid:ruby_ore`；
+3. `/ibmine set hub diamond_ore 10`、`/ibmine unset hub coal_ore` —— 之后修改成分（权重 = 占比）；
+4. `/ibmine interval hub 15` —— 每 15 分钟刷新，`/ibmine percent hub 70` —— 或挖掉 70% 时刷新；
+5. `/ibmine reset hub`、`/ibmine info hub`、`/ibmine list`、`/ibmine delete hub`。
+
+示例 —— 每个矿场一种矿石（每次都要重新选区；`create` 后的第一个词是矿场名称）：
+
+```
+/ibmine create iron iron_ore
+/ibmine create gold gold_ore
+/ibmine create emerald emerald_ore
+/ibmine create diamond diamond_ore
+/ibmine create diamondblock diamond_block
+/ibmine create iron2 stone:70 iron_ore:30
+/ibmine interval iron 15
+```
+
+**副本模式 —— 自己搭建的矿场。** 按你想要的样子摆放方块（任意方块，包括模组方块），选区后执行 `/ibmine create hub copy`。插件会记住每个方块的确切位置，每次刷新都会恢复成同样的样子：矿石在原位，石头也在原位。改了设计？重新搭建后执行 `/ibmine copy hub`，新的样子就会被保存。副本保存在 `mines/<名称>.copy`。只保存方块，不保存箱子里的物品。`/ibmine set` 对副本矿场无效。
+
+只有管理员（`ibeconomy.mine.admin`，op）能创建矿场 —— 玩家手里的斧头没有任何作用。
+
+矿场内的玩家会被移到顶部。矿场保存在 `mines.yml`。占位符：`%ibeco_mine_hub_reset%`（距刷新时间）、`%ibeco_mine_hub_left%`（剩余百分比）。
+
+<p align="center"><img src="images/screenshots/43-mine-mixed.png" alt="/ibmine create hub" width="640"><br><sub>/ibmine create hub</sub></p>
+
+<p align="center"><img src="images/screenshots/44-mine-diamond-blocks.png" alt="/ibmine create diamondblock diamond_block" width="640"><br><sub>/ibmine create diamondblock diamond_block</sub></p>
+
+<p align="center"><img src="images/screenshots/45-mine-info.png" alt="/ibmine info diamondblock" width="600"><br><sub>/ibmine info diamondblock</sub></p>
+
+### 所得税
+
+`income-tax.enabled: true`、`percent: 5` —— 所选收入的 5% 进入国库。`types` —— 哪些收入：默认 `EARN, SELL, SIGN_SELL`；也可用 `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`……`min-income`、`disabled-maps`。免税：`ibeconomy.tax.exempt`。
+
+### 服务器目标（众筹）
+
+```yaml
+server-goals:
+  announce-from: 1000
+  goals:
+    fountain:
+      name: "&bFountain at spawn"
+      target: 100000
+      commands:
+        - "broadcast The fountain is built!"
+```
+
+也可以不改 config.yml，直接在游戏里：`/goal create fountain 100000 出生点喷泉`，然后 `/goal addcmd fountain broadcast 喷泉建好了！`（保存在 `goals.yml`；`/goal delete fountain` 删除）。
+
+`/goal` —— 进度条，`/goal give fountain 500` —— 出资。达成目标后所有人都会收到消息并执行命令。`/goal reset fountain` —— 重新开始。占位符：`%ibeco_goal_fountain_percent%`、`_collected`、`_target`、`_left`、`_name`、`_mine`（+ `_formatted`/`_short`）。
+
+### 邀请系统
+
+新玩家在前 `claim-within-minutes`（60）分钟内输入 `/referral <邀请人>`。新玩家游戏满 `required-minutes`（120）后，双方都获得奖励：`reward-referrer`（500）和 `reward-invitee`（250），并执行 `commands`。同一 IP 的账号不能互相邀请（`block-same-ip`）；每位玩家最多计入 `max-per-player`（20）个邀请。`/referral` —— 查看你邀请了多少人。占位符：`%ibeco_referrals%`、`%ibeco_referrals_paid%`。
+
+### 保险
+
+`/insurance` —— 状态和价格，`/insurance buy 7` —— 投保 7 天（`price-per-day` 100，最多 `max-days` 30）。保险有效期间，死亡不损失金钱（`death-loss` 配置段）或损失更少 —— `cover-percent`。占位符：`%ibeco_insurance%`（剩余时间）、`%ibeco_insured%`。
+
+### 玩家间借款
+
+- `/lend Steve 1000 10 7` —— 以 10% 利率借给 Steve 1000，期限 7 天（他归还 1100）；
+- `/lend accept` · `/lend deny` —— 借款人回应（2 分钟）；
+- `/lend` —— 我的欠款和谁欠我，`/lend repay [编号] [金额]` —— 还款，可分期。
+
+到期后，欠款会自动从借款人的钱中扣除（有多少扣多少），还清之前他不能转账。限制：`max-active-per-borrower`（3 —— 不能向 30 个人借钱）、`max-percent`（30）、`max-days`（14）、`min-amount`、`max-amount`。占位符：`%ibeco_debt%`、`%ibeco_lent%`。
+
+<p align="center"><img src="images/screenshots/42-insurance-loans.png" alt="/insurance buy 30 · /lend · /lend repay" width="600"><br><sub>/insurance buy 30 · /lend · /lend repay</sub></p>
+
+### 小号保护
+
+插件会记住每位玩家最近的 IP。当金钱或物品在来自同一 IP 的账号之间流动时（`/pay`、`/trade`、`/lend`、`/referral`）：
+
+- `mode: notify`（默认）—— 放行，拥有 `ibeconomy.protection.alerts` 的管理员会收到消息；
+- `mode: block` —— 拒绝。
+
+`checks` —— 检查哪些操作。不检查：`ibeconomy.alts.bypass`。每次情况都会写入 `admin-actions.log`。
+
+### 兑换码（已就绪，默认关闭）
+
+```yaml
+promo-codes:
+  enabled: true
+  codes:
+    START2027: {amount: 500, uses: 100, per-player: 1, expires: "2027-01-31"}
+```
+
+`/promo START2027`。兑换码还可以设置 `currency`、`permission` 和 `commands`。
+
+### 基岩版菜单
+
+安装 Geyser + Floodgate 后，手机和主机玩家会把插件的每个菜单 —— 银行、`/pay`、排行榜、商店、区域、管理菜单 —— 看作带按钮的表单。无需任何设置；没有 Floodgate 时一切照旧。关闭：`bedrock-menus.enabled: false`。
 
 ## 1.1.5 新功能
 
@@ -255,6 +422,14 @@
 | `/clanbank [deposit\|withdraw <金额>]` | `cbank` | 公会金库（取款：仅首领） | `ibeconomy.clanbank` |
 | `/pay` |  | 不带参数：在线玩家头颅菜单 → 金额 → 确认 | `ibeconomy.pay` |
 | `/trade <玩家>` · `accept` · `deny` | `ibtrade` | 安全交易物品和金钱 | `ibeconomy.trade` |
+| `/halloffame <地图> [赛季]` · `/baltop <地图> season [n]` | `hof`, `seasons` | 往届赛季排行榜 | `ibeconomy.halloffame` |
+| `/mapmoney [<来源>] <目标> <金额>` | `movemoney` | 把自己的钱转到另一张地图（手续费，单向） | `ibeconomy.mapmoney` |
+| `/realty [list\|buy\|rent\|extend\|my\|info\|sell\|tp] <区域>` | `estate`, `houses` | 购买或租用 WorldGuard 区域 | `ibeconomy.realty` |
+| `/goal` · `give <目标> <金额>` | `goals`, `crowdfund` | 服务器目标 | `ibeconomy.goal` |
+| `/referral <玩家>` | `ref`, `invitedby` | 填写邀请人 | `ibeconomy.referral` |
+| `/insurance [buy <天数>]` | `insure` | 死亡损失保险 | `ibeconomy.insurance` |
+| `/lend <玩家> <金额> <利率> <天数>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | 玩家间借款 | `ibeconomy.lend` |
+| `/promo <兑换码>` | `promocode` | 使用兑换码 | `ibeconomy.promo` |
 
 ### 管理员
 
@@ -284,6 +459,10 @@
 | `/ibeconomy open <玩家> <top\|history\|bank\|shop\|命令...>` | 为玩家打开菜单（NPC、全息图、按钮） |
 | `/ibholo create [名称] top\|week\|day [货币] [地图]` · `move` · `delete` · `list` · `refresh` | 任意地图的排行榜全息图（也可用 `/ibe holo`）；`/ibholo set <名称> map\|currency\|type\|size <值>` 修改已有全息图 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
+| `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
+| `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` | 上架 WorldGuard 区域、下架、收回 |
+| `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | 自动刷新的矿场 |
+| `/goal create <id> <金额> [名称]` · `addcmd <id> <命令>` · `clearcmd` · `delete` · `reset <目标>` | 在游戏中开启服务器目标（goals.yml）、添加命令、删除、重新开始 |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
 
@@ -334,6 +513,14 @@
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | 进入时提示 IB Economy 新版本 |
 | `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
+| `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`、`/ibmine`、`/goal reset` |
+| `ibeconomy.earn.vip` | 无人 | 怪物和矿石收入加成（`earnings.vip-bonus-percent`） |
+| `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
+| `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
+| `ibeconomy.referral.late` | 无人 | 超过 `claim-within-minutes` 后仍可 `/referral` |
+
+`ibeconomy.protection.alerts`（op）也会收到小号提醒；`ibeconomy.tax.exempt` 同时免除所得税。
 
 1.1 的所有管理员权限都包含在 `ibeconomy.admin` 中。LuckPerms 示例：`/lp group default permission set ibeconomy.coinflip false`（对玩家关闭某个命令）、`/lp group vip permission set ibeconomy.daily.vip true`、`/lp group admin permission set ibeconomy.tax.exempt true`。
 
@@ -365,6 +552,14 @@
 | `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 |
 | `%ibeco_balances%` · `%ibeco_balances_<货币>%` | 一行显示所有地图的资金（不含 `join-message.hide-maps`） |
 | `%ibeco_bank%` · `%ibeco_bank_<地图>%` | 银行存款 |
+| `%ibeco_season_<地图>%` · `%ibeco_hof_<地图>_<名次>_name%` · `_value` | 赛季：最新编号；最新赛季的排行 |
+| `%ibeco_mine_<矿场>_reset%` · `%ibeco_mine_<矿场>_left%` | 矿场：距刷新时间、剩余百分比 |
+| `%ibeco_earned_hour%` | 本小时从怪物和矿石赚到的钱 |
+| `%ibeco_goal_<目标>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | 服务器目标 |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | 已邀请、已计入 |
+| `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` |
+| `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 

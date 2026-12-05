@@ -232,7 +232,10 @@ public final class IBEconomy extends JavaPlugin {
     /** Разделы, которые появились в 1.1 и дописываются в старый config.yml. / Sections added in 1.1. */
     private static final List<String> NEW_SECTIONS = List.of("treasury", "wealth-tax", "inactive-tax", "loans", "term-deposits", "undo", "stats",
             "death-loss", "bounty", "daily", "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot",
-            "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check", "join-message");
+            "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check", "join-message",
+            // 1.2.0
+            "seasons", "map-transfer", "realty", "earnings", "mines", "income-tax", "server-goals", "referrals", "insurance", "player-loans",
+            "alt-protection", "promo-codes", "bedrock-menus");
 
     private void loadFiles() {
         this.saveDefaultConfig();
@@ -264,6 +267,18 @@ public final class IBEconomy extends JavaPlugin {
             }
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
+        }
+        // 1.2.0: новые настройки шахт и заработка / new mine and earnings settings
+        for (String section : List.of("mines", "earnings")) {
+            try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, new File(this.getDataFolder(), "config.yml"),
+                        section, java.util.Map.of());
+                if (!added.isEmpty()) {
+                    this.getLogger().info("New settings were added to " + section + " in config.yml: " + String.join(", ", added));
+                }
+            } catch (java.io.IOException exception) {
+                this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
+            }
         }
         this.reloadConfig();
         this.settings.load(this.getConfig());
@@ -326,6 +341,10 @@ public final class IBEconomy extends JavaPlugin {
     public boolean canSendMoney(Player player) {
         if (this.extras != null && this.extras.loans().blocksTransfers(player.getUniqueId())) {
             this.lang.send(player, "loan-blocked");
+            return false;
+        }
+        if (this.extras != null && this.extras.playerLoans().blocksTransfers(player.getUniqueId())) {
+            this.lang.send(player, "lend-overdue-blocked");
             return false;
         }
         int need = this.settings.payMinPlaytimeMinutes;
@@ -738,6 +757,7 @@ public final class IBEconomy extends JavaPlugin {
             }
             if (IBEconomy.this.extras != null) {
                 IBEconomy.this.extras.notifications().changed(player, currency, type, oldBalance, newBalance);
+                IBEconomy.this.extras.incomeTax().changed(player, currency, group, type, oldBalance, newBalance);
             }
             if (IBBalanceChangeEvent.getHandlerList().getRegisteredListeners().length == 0) {
                 return;

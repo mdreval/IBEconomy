@@ -5,7 +5,7 @@ api-version: '1.21'
 folia-supported: true
 author: Igrobar
 description: Multi-currency economy with per-map balances, donate currency, Vault/VaultUnlocked and PlaceholderAPI.
-softdepend: [Vault, PlaceholderAPI, DiscordSRV]
+softdepend: [Vault, PlaceholderAPI, DiscordSRV, WorldGuard, floodgate]
 # Запускаться раньше плагинов, которые при старте ищут экономику в Vault / Start before plugins that look for a Vault economy at startup
 loadbefore: [DeluxeCombat, GlobalMarketPlus, BetterRTP, DeluxeMenus, MyCommand, DonateCase, ChestShop, QuickShop, QuickShop-Hikari, Jobs, ShopGUIPlus, EconomyShopGUI, EconomyShopGUI-Premium, zAuctionHouseV3, AuctionHouse, CrazyAuctions, AxAuctions, PlayerAuctions, ExcellentShop, ExcellentCrates, BossShopPro, Shopkeepers, UltimateShop, Towny, Lands, GriefPrevention, GriefDefender, Residence, SimpleClans, Factions, VotingPlugin, PlayerWarps, BountyHunters, MarriageMaster, TradeSystem]
 permissions:
@@ -47,6 +47,9 @@ permissions:
       ibeconomy.open: true
       ibeconomy.holo: true
       ibeconomy.update.notify: true
+      ibeconomy.realty.admin: true
+      ibeconomy.mine.admin: true
+      ibeconomy.goal.admin: true
       ibeconomy.sign.create.buy: true
       ibeconomy.sign.create.sell: true
       ibeconomy.sign.admin: true
@@ -72,7 +75,7 @@ permissions:
     description: /account — shared accounts
     default: true
   ibeconomy.protection.alerts:
-    description: Receive anomaly protection alerts
+    description: Receive anomaly protection alerts and alerts about transfers between accounts from one IP (alts)
     default: op
   ibeconomy.protection.bypass:
     description: Never frozen automatically
@@ -177,12 +180,64 @@ permissions:
   ibeconomy.update.notify:
     description: Told on join when a new IB Economy version is out
     default: op
+  # 1.2.0
+  ibeconomy.halloffame:
+    description: /halloffame — top players of past seasons (saved before each map wipe)
+    default: true
+  ibeconomy.mapmoney:
+    description: /mapmoney — move your own money to another map (with a fee)
+    default: true
+  ibeconomy.realty:
+    description: /realty — buy or rent WorldGuard regions (houses)
+    default: true
+  ibeconomy.realty.tp:
+    description: /realty tp <region> — teleport to a listed region
+    default: true
+  ibeconomy.realty.admin:
+    description: /realty add|remove|free — list regions for sale or rent
+    default: op
+  ibeconomy.earn:
+    description: Get money for mobs and ore (earnings section)
+    default: true
+  ibeconomy.mine.admin:
+    description: /ibmine — create and manage refilling mines
+    default: op
+  ibeconomy.goal:
+    description: /goal — server goals; chip in with /goal give
+    default: true
+  ibeconomy.goal.admin:
+    description: /goal reset <id> — start a goal again
+    default: op
+  ibeconomy.referral:
+    description: /referral <player> — name who invited you
+    default: true
+  ibeconomy.insurance:
+    description: /insurance — insure your money against death loss
+    default: true
+  ibeconomy.lend:
+    description: /lend — loans between players at interest
+    default: true
+  ibeconomy.promo:
+    description: /promo <code> — redeem a promo code
+    default: true
   # Особые (ни у кого по умолчанию) / Special (nobody by default)
+  ibeconomy.earn.vip:
+    description: Bonus to mob and ore money (earnings.vip-bonus-percent)
+    default: false
+  ibeconomy.alts.bypass:
+    description: Not checked by alt protection (same IP)
+    default: false
+  ibeconomy.realty.unlimited:
+    description: No limit on owned regions (realty.max-owned)
+    default: false
+  ibeconomy.referral.late:
+    description: Can use /referral after referrals.claim-within-minutes
+    default: false
   ibeconomy.topup:
     description: /ibtopup from a player (only with donations.console-only false). The console and RCON never need it.
     default: false
   ibeconomy.tax.exempt:
-    description: No wealth tax
+    description: No wealth tax and no income tax
     default: false
   ibeconomy.deathloss.exempt:
     description: No money loss on death

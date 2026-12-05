@@ -45,6 +45,12 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 - **Ticaret (1.1.2).** Eşya ve para için güvenli `/trade` penceresi, EssentialsX tarzı `[Buy]` `[Sell]` `[Trade]` mağaza tabelaları, oyuncu kafalı `/pay` menüsü, dalgalı `/sell` fiyatları.
 - **Bağışlar (1.1.2).** Siteden yükleme: mağazan yalnızca bağış para birimini satar ve bir konsol komutu çalıştırır; oyuncular bunu kullanamaz, aynı ödeme asla iki kez verilmez.
 - **Sıralamalar (1.1.2).** Yerleşik sıralama hologramları (genel, hafta, gün), kendi portunda herkese açık sıralama sayfası, web panelinde grafikler.
+- **Sezonlar (1.2.0).** Bir harita sıfırlanmadan önce eklenti tüm bakiyeleri yedekler ve haritanın sıralamasını sezon olarak kaydeder: `/halloffame anarchy`, `/baltop anarchy season 1`.
+- **Haritalar arası para (1.2.0).** `/mapmoney` kendi paranızı izin verilen rotalarla başka bir haritaya, komisyonla (ör. %30) ve tek yönlü taşır.
+- **Bölge pazarı (1.2.0).** WorldGuard bölgelerini (evleri) kendi haritalarının parasıyla satma ve kiralama: `/realty`.
+- **Kazanç ve madenler (1.2.0).** Kötüye kullanıma karşı korumalı mob ve cevher parası, kendiliğinden dolan madenler, gelir vergisi.
+- **Topluluk (1.2.0).** Sunucu hedefleri (bağış toplama), IP kontrollü davet sistemi, ölümde para kaybına karşı sigorta, oyuncular arası borç, yan hesap koruması, promosyon kodları (hazır, kapalı).
+- **Bedrock (1.2.0).** Geyser/Floodgate oyuncuları sandık menüleri yerine butonlu formlar görür.
 
 ## Ekran görüntüleri
 
@@ -128,6 +134,167 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 | `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis bağlantısı |
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
+
+## 1.2.0'daki yenilikler
+
+Jar'ı değiştirin ve sunucuyu yeniden başlatın. 13 yeni bölüm `config.yml` sonuna kendiliğinden eklenir; ayarlarınız kalır. Her şey `enabled: false` ile kapatılır. **Varsayılan olarak kapalı:** kazanç, gelir vergisi, promosyon kodları. Gerisi açık ama siz ayarlayana kadar (rotalar, bölgeler, hedefler) bir şey yapmaz.
+
+<p align="center"><img src="images/headers/new-1.2.0.png" alt="1.2.0'daki yenilikler" width="900"></p>
+
+### Sezonlar ve şöhret salonu
+
+Harita sıfırlama hâlâ tek komut: `/ibeconomy reset dollars anarchy 0` (veya tüm haritalar için `all`). Artık sıfırlamadan önce:
+
+- **tüm** bakiyelerin yedeği alınır (`backups/`, geri yüklemek için `/ibeconomy restore <dosya>`);
+- haritanın sıralaması (`seasons.keep-top`, varsayılan 10) sezon olarak kaydedilir — sezon 1, 2, 3...
+
+Eski sıralamalar: `/halloffame anarchy` (son sezon), `/halloffame anarchy 2` veya `/baltop anarchy season 1`. Placeholder'lar: `%ibeco_season_anarchy%` (son sezonun numarası), `%ibeco_hof_anarchy_1_name%`, `%ibeco_hof_anarchy_1_value_formatted%` (son sezonun sıralaması).
+
+### Haritalar arası para taşıma
+
+`/mapmoney` açık rotaları ve komisyonları gösterir. `/mapmoney survival 5000` mevcut haritanızdan Survival'a 5000 taşır, `/mapmoney anarchy virus 5000` — herhangi bir haritadan. Komisyon hazineye gider.
+
+```yaml
+map-transfer:
+  no-return: true     # Anarchy → Survival yapan oyuncu artık asla Survival → Anarchy yapamaz
+  once: false         # true — her rota yalnızca bir kez
+  min: 100
+  daily-limit: 0      # 0 — limitsiz
+  routes:
+    - {from: anarchy, to: survival, fee-percent: 30}
+    - {from: anarchy, to: virus, fee-percent: 30}
+    - {from: "*", to: virus, fee-percent: 20}   # "*" — herhangi bir harita
+```
+
+Rota yoksa transfer yok. `no-return: true` ile para gidip gelemez: Anarchy → Survival yapan, Survival → Anarchy yapamaz.
+
+### Bölge pazarı (WorldGuard)
+
+WorldGuard 7 gerekir. Bölgeyi her zamanki gibi oluşturun (`//wand`, `/rg define house1`) ve pazara koyun:
+
+- `/realty add house1 sale 50000` — süresiz satış;
+- `/realty add house1 rent 5000 7` — 5000'e 7 günlük kira (uzatmak: `/realty extend house1`);
+- `/realty add house1 sale 50000 rubies` — başka bir para birimiyle.
+
+Fiyat, bölgenin haritasının parasıyladır: Virus'taki bir ev Virus parasıyla ödenir (oraya para taşımak için `/mapmoney`). Oyuncular: `/realty` — menü, `/realty list` — **[Satın al]** / **[Kirala]** butonlu sohbet listesi, `/realty buy|rent|extend <bölge>`, `/realty my`, `/realty info <bölge>`, `/realty sell <bölge>` (`sell-back-percent` karşılığında geri satış, varsayılan %50), `/realty tp <bölge>`. Bölgenin içindeyseniz adı yazmanıza gerek yok.
+
+Alıcı WorldGuard'da bölgenin sahibi olur (üyeler temizlenir). Kira bitince bölge yeniden boşalır; `warn-hours` (24) saat önce sahibine hatırlatma gelir. `max-owned` — oyuncu başına bölge (3). Yönetici: `/realty free <bölge>` — tahliye, `/realty remove <bölge>` — pazardan kaldır. Para hazineye gider.
+
+<p align="center"><img src="images/screenshots/39-realty-house.png" alt="/realty add house1 sale 50000" width="640"><br><sub>/realty add house1 sale 50000</sub></p>
+
+<p align="center"><img src="images/screenshots/41-realty-menu.png" alt="/realty" width="380"><br><sub>/realty</sub></p>
+
+<p align="center"><img src="images/screenshots/40-realty-list-info.png" alt="/realty list · /realty info house1" width="600"><br><sub>/realty list · /realty info house1</sub></p>
+
+### Kazanç: moblar ve cevher
+
+`earnings.enabled: true` — mob öldürme ve cevher kazma parası, fiyatlar `mobs` ve `ores` içinde. Dakikada bir, tek bir geçmiş satırı olarak ödenir; action bar `+2 (zombie)` gösterir.
+
+- `maps` — nerede öder (boş — her yerde), `disabled-maps` — asla (varsayılan Survival);
+- `ores-only-in-mines: true` — cevher yalnızca madenlerde öder;
+- kötüye kullanıma karşı: spawner ve yumurta mobları, oyuncunun koyduğu bloklar, ipeksi dokunuş, yaratıcı mod para vermez; `hourly-cap` (2000) — saatlik en fazla;
+- mob çiftlikleri: `chunk-kill-limit` (30) mob / chunk / `chunk-window-minutes` (10) dakika — tek yerde çiftlik veya AFK grind kısa sürede para vermez, normal avlanma verir; üretilen moblar, golemler ve bölünen slime'lar da para vermez;
+- `ibeconomy.earn.vip` için `vip-bonus-percent`.
+
+Kazılan cevheri ve mob ganimetini `/sell` (bölüm `sell`, harita başına fiyatlar `prices.yml`) ya da `[Sell]` tabelaları ile satın.
+
+### Kendiliğinden dolan madenler
+
+Kendiliğinden yeniden cevherle dolan bir alan — örneğin anarşi hub'ındaki bir maden.
+
+1. Alanı istediğiniz gibi seçin: `/ibmine wand` altın bir balta verir (bloğa sol tık — köşe 1, sağ tık — köşe 2); ya da WorldEdit baltası `//wand` — seçimi kendiliğinden kullanılır; ya da balta kullanmıyorsanız `/ibmine pos1` ve `/ibmine pos2` (baktığınız blok);
+2. `/ibmine create hub` — config.yml'deki `mines.default-blocks` karışık cevherli standart maden (taş, kömür, demir, altın, elmas);
+   `/ibmine create iron iron_ore` — yalnızca demir, %100; `/ibmine create ores iron_ore gold_ore` — yarı yarıya; `/ibmine create mix stone:70 iron_ore:30` — kendi oranlarınız; mod cevherleri de olur: `/ibmine create rubies modid:ruby_ore`;
+3. `/ibmine set hub diamond_ore 10`, `/ibmine unset hub coal_ore` — içeriği sonra değiştirin (ağırlık = pay);
+4. `/ibmine interval hub 15` — her 15 dakikada doldur, `/ibmine percent hub 70` — veya %70 kazıldığında;
+5. `/ibmine reset hub`, `/ibmine info hub`, `/ibmine list`, `/ibmine delete hub`.
+
+Örnekler — her madene tek cevher (her biri için yeni alan seçin; `create`'ten sonraki ilk kelime madenin adıdır):
+
+```
+/ibmine create iron iron_ore
+/ibmine create gold gold_ore
+/ibmine create emerald emerald_ore
+/ibmine create diamond diamond_ore
+/ibmine create diamondblock diamond_block
+/ibmine create iron2 stone:70 iron_ore:30
+/ibmine interval iron 15
+```
+
+**Kopya modu — elle çizilmiş maden.** Blokları istediğiniz gibi yerleştirin (her tür, modlardan da), alanı seçin ve `/ibmine create hub copy` yazın. Eklenti her bloğu tam yerinde hatırlar ve her yenileme aynı resmi geri koyar: cevher aynı yerlerde, taş aynı yerlerde. Tasarımı mı değiştirdiniz? Yeniden kurun ve `/ibmine copy hub` yazın — yeni görünüm kaydedilir. Kopya `mines/<ad>.copy` içinde tutulur. Yalnızca bloklar kaydedilir, sandık içerikleri değil. `/ibmine set` kopya madenlere uygulanmaz.
+
+Madenleri yalnızca yöneticiler (`ibeconomy.mine.admin`, op) oluşturur — oyuncunun elinde balta bir şey yapmaz.
+
+İçerdeki oyuncular yukarı taşınır. Madenler `mines.yml` içinde. Placeholder'lar: `%ibeco_mine_hub_reset%` (dolmaya kalan süre), `%ibeco_mine_hub_left%` (kalan %).
+
+<p align="center"><img src="images/screenshots/43-mine-mixed.png" alt="/ibmine create hub" width="640"><br><sub>/ibmine create hub</sub></p>
+
+<p align="center"><img src="images/screenshots/44-mine-diamond-blocks.png" alt="/ibmine create diamondblock diamond_block" width="640"><br><sub>/ibmine create diamondblock diamond_block</sub></p>
+
+<p align="center"><img src="images/screenshots/45-mine-info.png" alt="/ibmine info diamondblock" width="600"><br><sub>/ibmine info diamondblock</sub></p>
+
+### Gelir vergisi
+
+`income-tax.enabled: true`, `percent: 5` — seçilen gelirlerin %5'i hazineye gider. `types` — hangi gelirler: varsayılan `EARN, SELL, SIGN_SELL`; ayrıca `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`... `min-income`, `disabled-maps`. Vergisiz: `ibeconomy.tax.exempt`.
+
+### Sunucu hedefleri (bağış toplama)
+
+```yaml
+server-goals:
+  announce-from: 1000
+  goals:
+    fountain:
+      name: "&bFountain at spawn"
+      target: 100000
+      commands:
+        - "broadcast The fountain is built!"
+```
+
+Ya da config.yml olmadan doğrudan oyunda: `/goal create fountain 100000 Spawn çeşmesi`, sonra `/goal addcmd fountain broadcast Çeşme yapıldı!` (`goals.yml` içine kaydedilir; `/goal delete fountain` siler).
+
+`/goal` — ilerleme çubukları, `/goal give fountain 500` — katkı yap. Hedefe ulaşılınca herkese mesaj gelir ve komutlar çalışır. `/goal reset fountain` — yeniden başlat. Placeholder'lar: `%ibeco_goal_fountain_percent%`, `_collected`, `_target`, `_left`, `_name`, `_mine` (+ `_formatted`/`_short`).
+
+### Davet sistemi
+
+Yeni oyuncu ilk `claim-within-minutes` (60) dakikada `/referral <davet eden>` yazar. `required-minutes` (120) oynadığında ikisi de ödül alır: `reward-referrer` (500) ve `reward-invitee` (250), ayrıca `commands`. Aynı IP'den hesaplar birbirini davet edemez (`block-same-ip`); oyuncu başına `max-per-player` (20) davet sayılır. `/referral` — kaç kişi davet ettiniz. Placeholder'lar: `%ibeco_referrals%`, `%ibeco_referrals_paid%`.
+
+### Sigorta
+
+`/insurance` — durum ve fiyat, `/insurance buy 7` — 7 günlük sigorta (`price-per-day` 100, en fazla `max-days` 30). Sigorta sürerken ölmek para kaybettirmez (`death-loss` bölümü) veya daha az kaybettirir — `cover-percent`. Placeholder'lar: `%ibeco_insurance%` (kalan süre), `%ibeco_insured%`.
+
+### Oyuncular arası borç
+
+- `/lend Steve 1000 10 7` — Steve'e 7 günlüğüne %10 ile 1000 teklif et (1100 geri öder);
+- `/lend accept` · `/lend deny` — borç alan yanıtlar (2 dakika);
+- `/lend` — borçlarım ve bana borçlu olanlar, `/lend repay [numara] [miktar]` — geri öde, parça parça da olur.
+
+Vade geçince borç, borçlunun parasından kendiliğinden alınır (ne kadar varsa) ve hepsi ödenene kadar para gönderemez. Sınırlar: `max-active-per-borrower` (3 — 30 kişiden borç alınamaz), `max-percent` (30), `max-days` (14), `min-amount`, `max-amount`. Placeholder'lar: `%ibeco_debt%`, `%ibeco_lent%`.
+
+<p align="center"><img src="images/screenshots/42-insurance-loans.png" alt="/insurance buy 30 · /lend · /lend repay" width="600"><br><sub>/insurance buy 30 · /lend · /lend repay</sub></p>
+
+### Yan hesap koruması
+
+Eklenti her oyuncunun son IP'lerini hatırlar. Aynı IP'den giren hesaplar arasında para veya eşya gidince (`/pay`, `/trade`, `/lend`, `/referral`):
+
+- `mode: notify` (varsayılan) — geçer, `ibeconomy.protection.alerts` yetkili yöneticilere mesaj gider;
+- `mode: block` — reddedilir.
+
+`checks` — neyin kontrol edileceği. Kontrol edilmez: `ibeconomy.alts.bypass`. Her durum `admin-actions.log` dosyasına yazılır.
+
+### Promosyon kodları (hazır, kapalı)
+
+```yaml
+promo-codes:
+  enabled: true
+  codes:
+    START2027: {amount: 500, uses: 100, per-player: 1, expires: "2027-01-31"}
+```
+
+`/promo START2027`. Bir kodun `currency`, `permission` ve `commands` alanları da olabilir.
+
+### Bedrock menüleri
+
+Geyser + Floodgate ile telefon ve konsol oyuncuları eklentinin her menüsünü — banka, `/pay`, sıralama, mağazalar, bölgeler, yönetici menüsü — butonlu bir form olarak görür. Ayarlanacak bir şey yok; Floodgate olmadan hiçbir şey değişmez. Kapatmak: `bedrock-menus.enabled: false`.
 
 ## 1.1.5'teki yenilikler
 
@@ -255,6 +422,14 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/clanbank [deposit\|withdraw <miktar>]` | `cbank` | Klan bankası (çekme: yalnızca lider) | `ibeconomy.clanbank` |
 | `/pay` |  | Argümansız: çevrimiçi oyuncuların kafalarıyla menü → miktar → onay | `ibeconomy.pay` |
 | `/trade <oyuncu>` · `accept` · `deny` | `ibtrade` | Eşya ve parayla güvenli takas | `ibeconomy.trade` |
+| `/halloffame <harita> [sezon]` · `/baltop <harita> season [n]` | `hof`, `seasons` | Geçmiş sezonların sıralamaları | `ibeconomy.halloffame` |
+| `/mapmoney [<nereden>] <nereye> <miktar>` | `movemoney` | Kendi paranı başka haritaya taşı (komisyon, tek yön) | `ibeconomy.mapmoney` |
+| `/realty [list\|buy\|rent\|extend\|my\|info\|sell\|tp] <bölge>` | `estate`, `houses` | WorldGuard bölgesi satın al veya kirala | `ibeconomy.realty` |
+| `/goal` · `give <hedef> <miktar>` | `goals`, `crowdfund` | Sunucu hedefleri | `ibeconomy.goal` |
+| `/referral <oyuncu>` | `ref`, `invitedby` | Seni kimin davet ettiğini belirt | `ibeconomy.referral` |
+| `/insurance [buy <gün>]` | `insure` | Ölümde para kaybına karşı sigorta | `ibeconomy.insurance` |
+| `/lend <oyuncu> <miktar> <yüzde> <gün>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Oyuncular arası borç | `ibeconomy.lend` |
+| `/promo <kod>` | `promocode` | Promosyon kodu kullan | `ibeconomy.promo` |
 
 ### Yöneticiler
 
@@ -284,6 +459,10 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/ibeconomy open <oyuncu> <top\|history\|bank\|shop\|komut...>` | Bir oyuncuya menü aç (NPC, hologram, düğme) |
 | `/ibholo create [ad] top\|week\|day [para birimi] [harita]` · `move` · `delete` · `list` · `refresh` | Herhangi bir haritanın sıralama hologramları (ayrıca `/ibe holo`); `/ibholo set <ad> map\|currency\|type\|size <değer>` var olanı değiştirir |
 | `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
+| `/ibeconomy reset ...` (1.2.0) | Sıfırlamadan önce: tüm bakiyelerin yedeği ve haritanın sıralaması sezon olarak kaydedilir |
+| `/realty add <bölge> sale <fiyat> [para] [dünya]` · `add <bölge> rent <fiyat> <gün> ...` · `remove\|free <bölge>` | WorldGuard bölgelerini pazara koy, kaldır, tahliye et |
+| `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Kendiliğinden dolan madenler |
+| `/goal create <id> <miktar> [ad]` · `addcmd <id> <komut>` · `clearcmd` · `delete` · `reset <hedef>` | Sunucu hedefini oyundan başlat (goals.yml), komut ekle, sil, yeniden başlat |
 
 `/ibeconomy` yerine `/ibe` veya `/ibeco` da yazılabilir. Her yönetici işlemi `admin-actions.log` dosyasına yazılır.
 
@@ -334,6 +513,14 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Girişte yeni IB Economy sürümü bildirimi |
 | `ibeconomy.topup` | kimse | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
+| `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | herkes | 1.2.0 oyuncu komutları ve kazanç |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.earn.vip` | kimse | Mob ve cevher parasına bonus (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | kimse | Yan hesap korumasıyla kontrol edilmez |
+| `ibeconomy.realty.unlimited` | kimse | Bölge sınırı yok |
+| `ibeconomy.referral.late` | kimse | `claim-within-minutes` sonrasında `/referral` |
+
+`ibeconomy.protection.alerts` (op) yan hesap uyarılarını da alır; `ibeconomy.tax.exempt` gelir vergisinden de muaf tutar.
 
 1.1'in tüm admin yetkileri `ibeconomy.admin` içindedir. LuckPerms örnekleri: `/lp group default permission set ibeconomy.coinflip false` (bir komutu oyunculara kapat), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
 
@@ -365,6 +552,14 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_pay_left[_<para birimi>]%` | Bugün daha ne kadar gönderilebilir |
 | `%ibeco_balances%` · `%ibeco_balances_<para birimi>%` | Tüm haritalardaki para tek satırda (`join-message.hide-maps` hariç) |
 | `%ibeco_bank%` · `%ibeco_bank_<harita>%` | Bankadaki birikim |
+| `%ibeco_season_<harita>%` · `%ibeco_hof_<harita>_<sıra>_name%` · `_value` | Sezonlar: son numara; son sezonun sıralaması |
+| `%ibeco_mine_<maden>_reset%` · `%ibeco_mine_<maden>_left%` | Maden: dolmaya kalan süre, kalan % |
+| `%ibeco_earned_hour%` | Bu saat moblar ve cevherden kazanılan |
+| `%ibeco_goal_<hedef>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Sunucu hedefi |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Davet edilen, sayılan |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Sigorta: kalan süre, `true/false` |
+| `%ibeco_debt%` · `%ibeco_lent%` | Oyunculara borç, size borç |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Kendi bölgeleri, boş ilanlar |
 
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 

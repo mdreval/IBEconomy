@@ -1,0 +1,934 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+/**
+ * Шахты: прямоугольные зоны, которые заново заполняются рудой по таймеру или когда выкопано reset-percent %.
+ * Создаются в игре (/ibmine) и хранятся в mines.yml. Деньги за руду в шахтах платит раздел earnings.
+ * Mines: box zones refilled with ore on a timer or when reset-percent % is dug out.
+ * Made in game (/ibmine) and stored in mines.yml. Money for ore in mines is paid by the earnings section.
+ */
+public final class Mines extends Feature implements Listener {
+    /** Шахта. / A mine. */
+    static final class Mine {
+        final String name;
+        String world;
+        int minX;
+        int minY;
+        int minZ;
+        int maxX;
+        int maxY;
+        int maxZ;
+        final Map<Material, Integer> blocks = new LinkedHashMap<>();
+        int intervalMinutes = 15;
+        int resetPercent = 0;
+        long lastReset;
+        volatile int broken;
+        /** Копия нарисованной шахты: палитра блоков и номер блока в каждой точке. / A copy: block palette and an index per block. */
+        boolean copy;
+        volatile String[] palette;
+        volatile char[] pattern;
+
+        Mine(String name) {
+            this.name = name;
+        }
+
+        int sizeX() {
+            return this.maxX - this.minX + 1;
+        }
+
+        int sizeY() {
+            return this.maxY - this.minY + 1;
+        }
+
+        int sizeZ() {
+            return this.maxZ - this.minZ + 1;
+        }
+
+        /** Номер точки в копии. / Index of a point in the copy. */
+        int index(int x, int y, int z) {
+            return ((x - this.minX) * this.sizeZ() + (z - this.minZ)) * this.sizeY() + (y - this.minY);
+        }
+
+        long volume() {
+            return (long) (this.maxX - this.minX + 1) * (this.maxY - this.minY + 1) * (this.maxZ - this.minZ + 1);
+        }
+
+        boolean contains(Location location) {
+            return location.getWorld() != null && location.getWorld().getName().equals(this.world)
+                    && location.getBlockX() >= this.minX && location.getBlockX() <= this.maxX
+                    && location.getBlockY() >= this.minY && location.getBlockY() <= this.maxY
+                    && location.getBlockZ() >= this.minZ && location.getBlockZ() <= this.maxZ;
+        }
+    }
+
+    static final long MAX_VOLUME = 2_000_000L;
+    private final Map<String, Mine> mines = new ConcurrentHashMap<>();
+    private final Map<UUID, Location[]> selections = new ConcurrentHashMap<>();
+    private final java.util.Set<String> resetting = ConcurrentHashMap.newKeySet();
+
+    private final org.bukkit.NamespacedKey wandKey;
+
+    public Mines(IBEconomy plugin) {
+        super(plugin);
+        this.wandKey = new org.bukkit.NamespacedKey(plugin, "mine_wand");
+    }
+
+    // ------------------------------------------------------------------ блоки / blocks
+
+    /**
+     * Блок по имени, в том числе из модов: "iron_ore", "minecraft:iron_ore", "modid:ruby_ore" (на гибридных ядрах — MODID_RUBY_ORE).
+     * A block by name, mods included: "iron_ore", "minecraft:iron_ore", "modid:ruby_ore" (on hybrid cores — MODID_RUBY_ORE).
+     */
+    static Material block(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        Material material = Material.matchMaterial(name);
+        if (material == null && name.contains(":")) {
+            material = Material.getMaterial(name.replace(':', '_').replace('-', '_').toUpperCase(Locale.ROOT));
+            if (material == null) {
+                try {
+                    org.bukkit.NamespacedKey key = org.bukkit.NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+                    material = key == null ? null : org.bukkit.Registry.MATERIAL.get(key);
+                } catch (RuntimeException | LinkageError ignored) {
+                    // нет такого реестра / no such registry
+                }
+            }
+        }
+        return material != null && material.isBlock() ? material : null;
+    }
+
+    /**
+     * Состав из слов "блок" или "блок:вес" (вес по умолчанию 1). null — есть неизвестный блок.
+     * Contents from words "block" or "block:weight" (weight 1 by default). null — an unknown block.
+     */
+    static Map<Material, Integer> parseBlocks(List<String> words) {
+        return parseBlocks(words, Mines::block);
+    }
+
+    static Map<Material, Integer> parseBlocks(List<String> words, java.util.function.Function<String, Material> resolver) {
+        Map<Material, Integer> blocks = new LinkedHashMap<>();
+        for (String word : words) {
+            String name = word;
+            int weight = 1;
+            int cut = word.lastIndexOf(':');
+            if (cut > 0 && word.substring(cut + 1).matches("\\d+")) {
+                name = word.substring(0, cut);
+                weight = Integer.parseInt(word.substring(cut + 1));
+            }
+            Material material = resolver.apply(name);
+            if (material == null) {
+                return null;
+            }
+            blocks.merge(material, Math.max(0, weight), Integer::sum);
+        }
+        return blocks;
+    }
+
+    /** Смешанный состав по умолчанию из config.yml (mines.default-blocks). / Default mix from config.yml. */
+    Map<Material, Integer> defaultBlocks() {
+        Map<Material, Integer> blocks = new LinkedHashMap<>();
+        ConfigurationSection section = this.config.getConfigurationSection("default-blocks");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                Material material = block(key);
+                if (material != null && section.getInt(key) > 0) {
+                    blocks.put(material, section.getInt(key));
+                }
+            }
+        }
+        if (blocks.isEmpty()) {
+            blocks.put(Material.STONE, 60);
+            blocks.put(Material.COAL_ORE, 20);
+            blocks.put(Material.IRON_ORE, 15);
+            blocks.put(Material.DIAMOND_ORE, 5);
+        }
+        return blocks;
+    }
+
+    // ------------------------------------------------------------------ выделение / selection
+
+    /** Топорик для выделения шахты. / The axe for selecting a mine. */
+    ItemStack wand(Player player) {
+        Material type = Material.matchMaterial(this.config.getString("wand-item", "GOLDEN_AXE"));
+        ItemStack item = new ItemStack(type == null || !type.isItem() ? Material.GOLDEN_AXE : type);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(this.plugin.lang().get(player, "mine-wand-name"));
+            meta.setLore(List.of(this.plugin.lang().get(player, "mine-wand-lore").split("\n")));
+            meta.getPersistentDataContainer().set(this.wandKey, PersistentDataType.BYTE, (byte) 1);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    boolean isWand(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return false;
+        }
+        return item.getItemMeta().getPersistentDataContainer().has(this.wandKey, PersistentDataType.BYTE);
+    }
+
+    /** ЛКМ топориком — угол 1, ПКМ — угол 2 (только для админов). / Left click — corner 1, right click — corner 2 (admins only). */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onWand(PlayerInteractEvent event) {
+        if (!this.enabled || event.getHand() != EquipmentSlot.HAND || event.getClickedBlock() == null || !this.isWand(event.getItem())) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!player.hasPermission("ibeconomy.mine.admin")) {
+            return;
+        }
+        int index;
+        if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            index = 0;
+        } else if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            index = 1;
+        } else {
+            return;
+        }
+        event.setCancelled(true);
+        this.select(player, event.getClickedBlock().getLocation(), index);
+    }
+
+    void select(Player player, Location location, int index) {
+        this.selections.computeIfAbsent(player.getUniqueId(), key -> new Location[2])[index] = location;
+        this.send(player, "mine-pos", "%pos%", String.valueOf(index + 1), "%x%", String.valueOf(location.getBlockX()),
+                "%y%", String.valueOf(location.getBlockY()), "%z%", String.valueOf(location.getBlockZ()));
+    }
+
+    /**
+     * Выделение WorldEdit (//wand, деревянный топор), если WorldEdit или FastAsyncWorldEdit стоит. null — нет выделения.
+     * The WorldEdit selection (//wand, wooden axe) when WorldEdit or FastAsyncWorldEdit is installed. null — no selection.
+     */
+    static Location[] worldEditSelection(Player player) {
+        var plugin = Bukkit.getPluginManager().getPlugin("WorldEdit");
+        if (plugin == null) {
+            plugin = Bukkit.getPluginManager().getPlugin("FastAsyncWorldEdit");
+        }
+        if (plugin == null || !plugin.isEnabled()) {
+            return null;
+        }
+        try {
+            ClassLoader loader = plugin.getClass().getClassLoader();
+            Class<?> adapter = Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter", true, loader);
+            Object actor = adapter.getMethod("adapt", Player.class).invoke(null, player);
+            Object worldEdit = Class.forName("com.sk89q.worldedit.WorldEdit", true, loader).getMethod("getInstance").invoke(null);
+            Object sessions = worldEdit.getClass().getMethod("getSessionManager").invoke(worldEdit);
+            java.lang.reflect.Method get = null;
+            for (java.lang.reflect.Method method : sessions.getClass().getMethods()) {
+                if (method.getName().equals("get") && method.getParameterCount() == 1 && method.getParameterTypes()[0].isInstance(actor)) {
+                    get = method;
+                    break;
+                }
+            }
+            if (get == null) {
+                return null;
+            }
+            Object session = get.invoke(sessions, actor);
+            Object weWorld = adapter.getMethod("adapt", World.class).invoke(null, player.getWorld());
+            java.lang.reflect.Method selection = null;
+            for (java.lang.reflect.Method method : session.getClass().getMethods()) {
+                if (method.getName().equals("getSelection") && method.getParameterCount() == 1 && method.getParameterTypes()[0].isInstance(weWorld)) {
+                    selection = method;
+                    break;
+                }
+            }
+            if (selection == null) {
+                return null;
+            }
+            Object region = selection.invoke(session, weWorld);
+            Object min = region.getClass().getMethod("getMinimumPoint").invoke(region);
+            Object max = region.getClass().getMethod("getMaximumPoint").invoke(region);
+            return new Location[] {point(player.getWorld(), min), point(player.getWorld(), max)};
+        } catch (java.lang.reflect.InvocationTargetException exception) {
+            return null; // выделения нет / no selection (IncompleteRegionException)
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return null;
+        }
+    }
+
+    private static Location point(World world, Object vector) throws ReflectiveOperationException {
+        int[] xyz = new int[3];
+        String[] axes = {"x", "y", "z"};
+        for (int i = 0; i < 3; i++) {
+            Object value = null;
+            for (String name : new String[] {axes[i], "get" + axes[i].toUpperCase(Locale.ROOT), "getBlock" + axes[i].toUpperCase(Locale.ROOT)}) {
+                try {
+                    value = vector.getClass().getMethod(name).invoke(vector);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // другая версия / another version
+                }
+            }
+            if (value == null) {
+                throw new NoSuchMethodException(axes[i]);
+            }
+            xyz[i] = ((Number) value).intValue();
+        }
+        return new Location(world, xyz[0], xyz[1], xyz[2]);
+    }
+
+    @Override
+    protected String path() {
+        return "mines";
+    }
+
+    @Override
+    protected boolean enabledByDefault() {
+        return true;
+    }
+
+    private File file() {
+        return new File(this.plugin.getDataFolder(), "mines.yml");
+    }
+
+    @Override
+    protected void reloaded() {
+        this.mines.clear();
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file());
+        ConfigurationSection root = yaml.getConfigurationSection("mines");
+        if (root == null) {
+            return;
+        }
+        for (String name : root.getKeys(false)) {
+            ConfigurationSection section = root.getConfigurationSection(name);
+            if (section == null) {
+                continue;
+            }
+            Mine mine = new Mine(name.toLowerCase(Locale.ROOT));
+            mine.world = section.getString("world", "");
+            List<Integer> min = section.getIntegerList("min");
+            List<Integer> max = section.getIntegerList("max");
+            if (min.size() < 3 || max.size() < 3) {
+                continue;
+            }
+            mine.minX = Math.min(min.get(0), max.get(0));
+            mine.minY = Math.min(min.get(1), max.get(1));
+            mine.minZ = Math.min(min.get(2), max.get(2));
+            mine.maxX = Math.max(min.get(0), max.get(0));
+            mine.maxY = Math.max(min.get(1), max.get(1));
+            mine.maxZ = Math.max(min.get(2), max.get(2));
+            ConfigurationSection blocks = section.getConfigurationSection("blocks");
+            if (blocks != null) {
+                for (String key : blocks.getKeys(false)) {
+                    Material material = block(key);
+                    if (material != null) {
+                        mine.blocks.put(material, Math.max(0, blocks.getInt(key)));
+                    }
+                }
+            }
+            mine.copy = "copy".equalsIgnoreCase(section.getString("mode", "random"));
+            if (mine.copy) {
+                this.plugin.tasks().async(() -> this.loadCopy(mine));
+            }
+            mine.intervalMinutes = Math.max(0, section.getInt("interval-minutes", 15));
+            mine.resetPercent = Math.max(0, Math.min(100, section.getInt("reset-percent", 0)));
+            mine.lastReset = section.getLong("last-reset", 0L);
+            this.mines.put(mine.name, mine);
+        }
+    }
+
+    private synchronized void save() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.options().setHeader(List.of("Шахты IB Economy. Создаются командой /ibmine. / IB Economy mines. Made with /ibmine."));
+        for (Mine mine : this.mines.values()) {
+            String base = "mines." + mine.name + ".";
+            yaml.set(base + "world", mine.world);
+            yaml.set(base + "min", List.of(mine.minX, mine.minY, mine.minZ));
+            yaml.set(base + "max", List.of(mine.maxX, mine.maxY, mine.maxZ));
+            for (Map.Entry<Material, Integer> entry : mine.blocks.entrySet()) {
+                yaml.set(base + "blocks." + entry.getKey().name(), entry.getValue());
+            }
+            yaml.set(base + "mode", mine.copy ? "copy" : "random");
+            yaml.set(base + "interval-minutes", mine.intervalMinutes);
+            yaml.set(base + "reset-percent", mine.resetPercent);
+            yaml.set(base + "last-reset", mine.lastReset);
+        }
+        try {
+            yaml.save(this.file());
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not save mines.yml: " + exception.getMessage());
+        }
+    }
+
+    /** Есть ли точка в какой-нибудь шахте. / Whether the location is inside any mine. */
+    public boolean inMine(Location location) {
+        for (Mine mine : this.mines.values()) {
+            if (mine.contains(location)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Случайный блок по весам. / A random block by weights. */
+    static Material pick(Map<Material, Integer> weights, int roll) {
+        int total = 0;
+        for (int weight : weights.values()) {
+            total += weight;
+        }
+        if (total <= 0) {
+            return Material.STONE;
+        }
+        int value = Math.floorMod(roll, total);
+        for (Map.Entry<Material, Integer> entry : weights.entrySet()) {
+            value -= entry.getValue();
+            if (value < 0) {
+                return entry.getKey();
+            }
+        }
+        return Material.STONE;
+    }
+
+    @Override
+    public void minute() {
+        long now = System.currentTimeMillis();
+        for (Mine mine : this.mines.values()) {
+            if (mine.intervalMinutes > 0 && now - mine.lastReset >= mine.intervalMinutes * 60_000L) {
+                this.plugin.tasks().global(() -> this.reset(mine, null));
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        if (!this.enabled) {
+            return;
+        }
+        for (Mine mine : this.mines.values()) {
+            if (mine.resetPercent > 0 && mine.contains(event.getBlock().getLocation())) {
+                mine.broken++;
+                if (mine.broken * 100L >= mine.volume() * mine.resetPercent) {
+                    mine.broken = 0;
+                    this.plugin.tasks().global(() -> this.reset(mine, null));
+                }
+                return;
+            }
+        }
+    }
+
+    /**
+     * Заполнить шахту заново: игроков внутри поднять наверх, блоки ставить кусками по чанкам (так работает и на Folia).
+     * Refill the mine: lift players inside to the top, place blocks chunk by chunk (works on Folia too).
+     */
+    void reset(Mine mine, CommandSender by) {
+        World world = Bukkit.getWorld(mine.world);
+        if (mine.copy && mine.pattern == null) {
+            if (by != null) {
+                this.send(by, "mine-copy-missing", "%mine%", mine.name);
+            }
+            return;
+        }
+        if (world == null || !mine.copy && mine.blocks.isEmpty() || !this.resetting.add(mine.name)) {
+            if (by != null && world == null) {
+                this.send(by, "mine-no-world", "%world%", mine.world);
+            }
+            return;
+        }
+        mine.lastReset = System.currentTimeMillis();
+        mine.broken = 0;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (mine.contains(player.getLocation())) {
+                Location top = player.getLocation().clone();
+                top.setY(mine.maxY + 1.0);
+                this.plugin.tasks().player(player, () -> {
+                    player.teleport(top);
+                    this.send(player, "mine-reset", "%mine%", mine.name);
+                });
+            }
+        }
+        Map<Long, List<int[]>> byChunk = new HashMap<>();
+        for (int x = mine.minX; x <= mine.maxX; x++) {
+            for (int z = mine.minZ; z <= mine.maxZ; z++) {
+                byChunk.computeIfAbsent(((long) (x >> 4) << 32) ^ ((z >> 4) & 0xffffffffL), key -> new ArrayList<>()).add(new int[] {x, z});
+            }
+        }
+        Map<Material, Integer> weights = new LinkedHashMap<>(mine.blocks);
+        org.bukkit.block.data.BlockData[] palette = mine.copy ? parsePalette(mine.palette) : null;
+        char[] pattern = mine.pattern;
+        java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(byChunk.size());
+        for (List<int[]> columns : byChunk.values()) {
+            int[] first = columns.get(0);
+            this.plugin.tasks().location(new Location(world, first[0], mine.minY, first[1]), () -> {
+                ThreadLocalRandom random = ThreadLocalRandom.current();
+                for (int[] column : columns) {
+                    for (int y = mine.minY; y <= mine.maxY; y++) {
+                        Block block = world.getBlockAt(column[0], y, column[1]);
+                        if (palette != null) {
+                            // Режим копии: ставим ровно тот блок, что был нарисован. / Copy mode: put back exactly the drawn block.
+                            org.bukkit.block.data.BlockData data = palette[pattern[mine.index(column[0], y, column[1])]];
+                            if (data != null && !block.getBlockData().equals(data)) {
+                                block.setBlockData(data, false);
+                            }
+                            continue;
+                        }
+                        Material material = pick(weights, random.nextInt(Integer.MAX_VALUE));
+                        if (block.getType() != material) {
+                            block.setType(material, false);
+                        }
+                    }
+                }
+                if (left.decrementAndGet() == 0) {
+                    this.resetting.remove(mine.name);
+                }
+            });
+        }
+        this.plugin.tasks().async(this::save);
+        if (by != null) {
+            this.send(by, "mine-reset-done", "%mine%", mine.name);
+        }
+    }
+
+    // ------------------------------------------------------------------ копия / copy
+
+    private File copyFile(Mine mine) {
+        return new File(new File(this.plugin.getDataFolder(), "mines"), mine.name + ".copy");
+    }
+
+    static org.bukkit.block.data.BlockData[] parsePalette(String[] names) {
+        org.bukkit.block.data.BlockData[] parsed = new org.bukkit.block.data.BlockData[names.length];
+        for (int i = 0; i < names.length; i++) {
+            try {
+                parsed[i] = Bukkit.createBlockData(names[i]);
+            } catch (IllegalArgumentException exception) {
+                parsed[i] = null; // блок из удалённого мода — пропускаем / a block from a removed mod — skipped
+            }
+        }
+        return parsed;
+    }
+
+    /** Записать копию: размеры, палитра, номера блоков (gzip). / Write a copy: sizes, palette, block indexes (gzip). */
+    static void writeCopy(File file, int sizeX, int sizeY, int sizeZ, String[] palette, char[] pattern) throws IOException {
+        file.getParentFile().mkdirs();
+        try (java.io.DataOutputStream out = new java.io.DataOutputStream(new java.io.BufferedOutputStream(
+                new java.util.zip.GZIPOutputStream(new java.io.FileOutputStream(file))))) {
+            out.writeInt(0x49424D43);
+            out.writeInt(sizeX);
+            out.writeInt(sizeY);
+            out.writeInt(sizeZ);
+            out.writeInt(palette.length);
+            for (String name : palette) {
+                out.writeUTF(name);
+            }
+            for (char index : pattern) {
+                out.writeChar(index);
+            }
+        }
+    }
+
+    /** Прочитать копию; null — файла нет или размеры не совпадают. / Read a copy; null — no file or sizes differ. */
+    static Object[] readCopy(File file, int sizeX, int sizeY, int sizeZ) throws IOException {
+        if (!file.isFile()) {
+            return null;
+        }
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.BufferedInputStream(
+                new java.util.zip.GZIPInputStream(new java.io.FileInputStream(file))))) {
+            if (in.readInt() != 0x49424D43 || in.readInt() != sizeX || in.readInt() != sizeY || in.readInt() != sizeZ) {
+                return null;
+            }
+            String[] palette = new String[in.readInt()];
+            for (int i = 0; i < palette.length; i++) {
+                palette[i] = in.readUTF();
+            }
+            char[] pattern = new char[sizeX * sizeY * sizeZ];
+            for (int i = 0; i < pattern.length; i++) {
+                pattern[i] = in.readChar();
+                if (pattern[i] >= palette.length) {
+                    return null;
+                }
+            }
+            return new Object[] {palette, pattern};
+        }
+    }
+
+    void loadCopy(Mine mine) {
+        try {
+            Object[] copy = readCopy(this.copyFile(mine), mine.sizeX(), mine.sizeY(), mine.sizeZ());
+            if (copy == null) {
+                this.plugin.getLogger().warning("Mine " + mine.name + ": no saved copy, run /ibmine copy " + mine.name);
+                return;
+            }
+            mine.palette = (String[]) copy[0];
+            mine.pattern = (char[]) copy[1];
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Запомнить, как шахта выглядит сейчас (каждый блок), и дальше восстанавливать ровно так. Читает по чанкам (Folia тоже).
+     * Remember how the mine looks now (every block) and restore exactly that from now on. Reads chunk by chunk (Folia too).
+     */
+    void capture(Mine mine, CommandSender by) {
+        World world = Bukkit.getWorld(mine.world);
+        if (world == null) {
+            this.send(by, "mine-no-world", "%world%", mine.world);
+            return;
+        }
+        this.send(by, "mine-copying", "%mine%", mine.name, "%blocks%", String.valueOf(mine.volume()));
+        char[] pattern = new char[(int) mine.volume()];
+        Map<String, Integer> paletteIndex = new LinkedHashMap<>();
+        Map<Long, List<int[]>> byChunk = new HashMap<>();
+        for (int x = mine.minX; x <= mine.maxX; x++) {
+            for (int z = mine.minZ; z <= mine.maxZ; z++) {
+                byChunk.computeIfAbsent(((long) (x >> 4) << 32) ^ ((z >> 4) & 0xffffffffL), key -> new ArrayList<>()).add(new int[] {x, z});
+            }
+        }
+        java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(byChunk.size());
+        java.util.concurrent.atomic.AtomicBoolean tooMany = new java.util.concurrent.atomic.AtomicBoolean();
+        for (List<int[]> columns : byChunk.values()) {
+            int[] first = columns.get(0);
+            this.plugin.tasks().location(new Location(world, first[0], mine.minY, first[1]), () -> {
+                for (int[] column : columns) {
+                    for (int y = mine.minY; y <= mine.maxY; y++) {
+                        String data = world.getBlockAt(column[0], y, column[1]).getBlockData().getAsString();
+                        int index;
+                        synchronized (paletteIndex) {
+                            index = paletteIndex.computeIfAbsent(data, key -> paletteIndex.size());
+                        }
+                        if (index > Character.MAX_VALUE) {
+                            tooMany.set(true);
+                            index = 0;
+                        }
+                        pattern[mine.index(column[0], y, column[1])] = (char) index;
+                    }
+                }
+                if (left.decrementAndGet() == 0) {
+                    this.plugin.tasks().async(() -> this.finishCapture(mine, by, paletteIndex, pattern, tooMany.get()));
+                }
+            });
+        }
+    }
+
+    private void finishCapture(Mine mine, CommandSender by, Map<String, Integer> paletteIndex, char[] pattern, boolean tooMany) {
+        if (tooMany) {
+            this.send(by, "mine-too-big", "%max%", String.valueOf(MAX_VOLUME));
+            return;
+        }
+        String[] palette = paletteIndex.keySet().toArray(new String[0]);
+        try {
+            writeCopy(this.copyFile(mine), mine.sizeX(), mine.sizeY(), mine.sizeZ(), palette, pattern);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
+            return;
+        }
+        mine.palette = palette;
+        mine.pattern = pattern;
+        mine.copy = true;
+        mine.lastReset = System.currentTimeMillis();
+        this.mines.put(mine.name, mine);
+        this.save();
+        this.send(by, "mine-copied", "%mine%", mine.name, "%blocks%", String.valueOf(mine.volume()), "%types%", String.valueOf(palette.length));
+    }
+
+    @Override
+    public List<BaseCommand> commands() {
+        Mines feature = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("ibmine"), this.commandAliases(List.of("mine")), "ibeconomy.mine.admin") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                String action = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
+                switch (action) {
+                    case "pos1", "pos2" -> this.pos(sender, action.equals("pos1") ? 0 : 1);
+                    case "wand" -> {
+                        if (sender instanceof Player player) {
+                            this.plugin.tasks().player(player, () -> {
+                                player.getInventory().addItem(feature.wand(player));
+                                this.send(player, "mine-wand-given", "%label%", label);
+                            });
+                        } else {
+                            this.send(sender, "players-only");
+                        }
+                    }
+                    case "create" -> this.create(sender, label, args);
+                    case "copy", "snapshot" -> {
+                        Mine mine = this.mine(sender, label, args);
+                        if (mine != null) {
+                            feature.capture(mine, sender);
+                        }
+                    }
+                    case "delete", "remove" -> this.delete(sender, label, args);
+                    case "set" -> this.setBlock(sender, label, args);
+                    case "unset" -> this.unset(sender, label, args);
+                    case "interval" -> this.number(sender, label, args, true);
+                    case "percent" -> this.number(sender, label, args, false);
+                    case "reset" -> {
+                        Mine mine = this.mine(sender, label, args);
+                        if (mine != null) {
+                            this.plugin.tasks().global(() -> feature.reset(mine, sender));
+                        }
+                    }
+                    case "info" -> {
+                        Mine mine = this.mine(sender, label, args);
+                        if (mine != null) {
+                            feature.info(sender, mine);
+                        }
+                    }
+                    default -> this.list(sender, label);
+                }
+            }
+
+            private void pos(CommandSender sender, int index) {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                Block target = player.getTargetBlockExact(6);
+                Location location = target != null ? target.getLocation() : player.getLocation().getBlock().getLocation();
+                feature.select(player, location, index);
+            }
+
+            private void create(CommandSender sender, String label, String[] args) {
+                if (!(sender instanceof Player player) || args.length < 2) {
+                    this.send(sender, "mine-usage", "%label%", label);
+                    return;
+                }
+                // Сначала своё выделение (топорик /ibmine wand или pos1/pos2), потом выделение WorldEdit (//wand).
+                // Own selection first (the /ibmine wand axe or pos1/pos2), then the WorldEdit selection (//wand).
+                Location[] selection = feature.selections.get(player.getUniqueId());
+                if (selection == null || selection[0] == null || selection[1] == null || selection[0].getWorld() != selection[1].getWorld()) {
+                    selection = Mines.worldEditSelection(player);
+                }
+                if (selection == null || selection[0] == null || selection[1] == null || selection[0].getWorld() != selection[1].getWorld()) {
+                    this.send(sender, "mine-no-selection", "%label%", label);
+                    return;
+                }
+                boolean copy = args.length == 3 && args[2].equalsIgnoreCase("copy");
+                Map<Material, Integer> contents = copy ? Map.of(Material.STONE, 1) : args.length > 2
+                        ? Mines.parseBlocks(java.util.Arrays.asList(args).subList(2, args.length)) : feature.defaultBlocks();
+                if (contents == null || contents.isEmpty()) {
+                    this.send(sender, "mine-bad-block", "%label%", label);
+                    return;
+                }
+                Mine mine = new Mine(args[1].toLowerCase(Locale.ROOT));
+                mine.world = selection[0].getWorld().getName();
+                mine.minX = Math.min(selection[0].getBlockX(), selection[1].getBlockX());
+                mine.minY = Math.min(selection[0].getBlockY(), selection[1].getBlockY());
+                mine.minZ = Math.min(selection[0].getBlockZ(), selection[1].getBlockZ());
+                mine.maxX = Math.max(selection[0].getBlockX(), selection[1].getBlockX());
+                mine.maxY = Math.max(selection[0].getBlockY(), selection[1].getBlockY());
+                mine.maxZ = Math.max(selection[0].getBlockZ(), selection[1].getBlockZ());
+                if (mine.volume() > MAX_VOLUME) {
+                    this.send(sender, "mine-too-big", "%max%", String.valueOf(MAX_VOLUME));
+                    return;
+                }
+                feature.selections.remove(player.getUniqueId());
+                if (copy) {
+                    // Режим копии: запоминаем блоки как есть, ничего не перекладываем. / Copy mode: remember blocks as they are.
+                    feature.capture(mine, sender);
+                    return;
+                }
+                mine.blocks.putAll(contents);
+                feature.mines.put(mine.name, mine);
+                this.plugin.tasks().async(feature::save);
+                this.send(sender, "mine-created", "%mine%", mine.name, "%blocks%", String.valueOf(mine.volume()), "%label%", label,
+                        "%contents%", Mines.describe(contents));
+                this.plugin.tasks().global(() -> feature.reset(mine, null));
+            }
+
+            private Mine mine(CommandSender sender, String label, String[] args) {
+                if (args.length < 2) {
+                    this.send(sender, "mine-usage", "%label%", label);
+                    return null;
+                }
+                Mine mine = feature.mines.get(args[1].toLowerCase(Locale.ROOT));
+                if (mine == null) {
+                    this.send(sender, "mine-unknown", "%mine%", args[1]);
+                }
+                return mine;
+            }
+
+            private void delete(CommandSender sender, String label, String[] args) {
+                Mine mine = this.mine(sender, label, args);
+                if (mine != null) {
+                    feature.mines.remove(mine.name);
+                    this.plugin.tasks().async(() -> {
+                        feature.copyFile(mine).delete();
+                        feature.save();
+                    });
+                    this.send(sender, "mine-deleted", "%mine%", mine.name);
+                }
+            }
+
+            private void setBlock(CommandSender sender, String label, String[] args) {
+                Mine mine = this.mine(sender, label, args);
+                if (mine == null) {
+                    return;
+                }
+                if (mine.copy) {
+                    this.send(sender, "mine-copy-hint", "%mine%", mine.name, "%label%", label);
+                    return;
+                }
+                Material material = args.length >= 3 ? Mines.block(args[2]) : null;
+                long weight = args.length >= 4 ? Feature.number(args[3], -1) : -1;
+                if (material == null || !material.isBlock() || weight < 0) {
+                    this.send(sender, "mine-usage", "%label%", label);
+                    return;
+                }
+                mine.blocks.put(material, (int) weight);
+                this.plugin.tasks().async(feature::save);
+                this.send(sender, "mine-block-set", "%mine%", mine.name, "%block%", material.name(), "%weight%", String.valueOf(weight));
+            }
+
+            private void unset(CommandSender sender, String label, String[] args) {
+                Mine mine = this.mine(sender, label, args);
+                Material material = args.length >= 3 ? Mines.block(args[2]) : null;
+                if (mine == null || material == null) {
+                    return;
+                }
+                mine.blocks.remove(material);
+                this.plugin.tasks().async(feature::save);
+                this.send(sender, "mine-block-removed", "%mine%", mine.name, "%block%", material.name());
+            }
+
+            private void number(CommandSender sender, String label, String[] args, boolean interval) {
+                Mine mine = this.mine(sender, label, args);
+                long value = args.length >= 3 ? Feature.number(args[2], -1) : -1;
+                if (mine == null || value < 0) {
+                    if (mine != null) {
+                        this.send(sender, "mine-usage", "%label%", label);
+                    }
+                    return;
+                }
+                if (interval) {
+                    mine.intervalMinutes = (int) value;
+                } else {
+                    mine.resetPercent = (int) Math.min(100, value);
+                }
+                this.plugin.tasks().async(feature::save);
+                feature.info(sender, mine);
+            }
+
+            private void list(CommandSender sender, String label) {
+                if (feature.mines.isEmpty()) {
+                    this.send(sender, "mine-none", "%label%", label);
+                    return;
+                }
+                this.send(sender, "mine-list-title");
+                for (Mine mine : feature.mines.values()) {
+                    this.raw(sender, "mine-list-line", "%mine%", mine.name, "%world%", mine.world, "%blocks%", String.valueOf(mine.volume()),
+                            "%interval%", String.valueOf(mine.intervalMinutes), "%percent%", String.valueOf(mine.resetPercent));
+                }
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                if (args.length == 1) {
+                    return filter(List.of("wand", "pos1", "pos2", "create", "copy", "set", "unset", "interval", "percent", "reset", "info", "list", "delete"), args[0]);
+                }
+                String action = args[0].toLowerCase(Locale.ROOT);
+                if (args.length == 2) {
+                    return action.equals("create") ? filter(List.of("hub", "ores", "iron", "diamonds"), args[1])
+                            : filter(new ArrayList<>(feature.mines.keySet()), args[1]);
+                }
+                if (args.length == 3 && action.equals("create")) {
+                    List<String> options = new ArrayList<>(List.of("copy"));
+                    options.addAll(Mines.oreNames());
+                    return filter(options, args[2]);
+                }
+                if (args.length == 3 && (action.equals("set") || action.equals("unset")) || args.length > 3 && action.equals("create")) {
+                    return filter(Mines.oreNames(), args[args.length - 1]);
+                }
+                if (args.length == 4 && action.equals("set")) {
+                    return filter(List.of("1", "5", "10", "20", "50"), args[3]);
+                }
+                return List.of();
+            }
+        });
+    }
+
+    /** "iron_ore 70%, stone 30%". */
+    static String describe(Map<Material, Integer> blocks) {
+        int total = 0;
+        for (int weight : blocks.values()) {
+            total += weight;
+        }
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<Material, Integer> entry : blocks.entrySet()) {
+            parts.add(entry.getKey().name().toLowerCase(Locale.ROOT) + " " + (total <= 0 ? 0 : Math.round(entry.getValue() * 100.0 / total)) + "%");
+        }
+        return String.join(", ", parts);
+    }
+
+    /** Руды и камень для подсказок, в том числе из модов. / Ores and stone for tab completion, mods included. */
+    static List<String> oreNames() {
+        List<String> ores = new ArrayList<>();
+        for (Material material : Material.values()) {
+            String name = material.name();
+            if (material.isBlock() && !material.isLegacy() && (name.endsWith("_ORE") || name.equals("STONE") || name.equals("DEEPSLATE")
+                    || name.equals("ANCIENT_DEBRIS") || name.equals("NETHERRACK") || name.equals("COBBLESTONE") || name.endsWith("_BLOCK") && name.startsWith("RAW_"))) {
+                ores.add(name.toLowerCase(Locale.ROOT));
+            }
+        }
+        return ores;
+    }
+
+    void info(CommandSender sender, Mine mine) {
+        List<String> blocks = new ArrayList<>();
+        if (mine.copy) {
+            blocks.add(this.plugin.lang().get(sender, "mine-copy-contents", "%types%", String.valueOf(mine.palette == null ? 0 : mine.palette.length)));
+        } else {
+            blocks.add(describe(mine.blocks));
+        }
+        this.send(sender, "mine-info", "%mine%", mine.name, "%world%", mine.world,
+                "%from%", mine.minX + " " + mine.minY + " " + mine.minZ, "%to%", mine.maxX + " " + mine.maxY + " " + mine.maxZ,
+                "%blocks%", String.join(", ", blocks), "%interval%", String.valueOf(mine.intervalMinutes), "%percent%", String.valueOf(mine.resetPercent));
+    }
+
+    /** %ibeco_mine_<имя>_reset% — минут до обновления; _left — сколько % ещё не выкопано. / Minutes to refill; % left. */
+    @Override
+    public String placeholder(OfflinePlayer player, String params) {
+        if (!params.startsWith("mine_")) {
+            return null;
+        }
+        String rest = params.substring("mine_".length());
+        int cut = rest.lastIndexOf('_');
+        if (cut < 0) {
+            return "";
+        }
+        Mine mine = this.mines.get(rest.substring(0, cut).toLowerCase(Locale.ROOT));
+        if (mine == null) {
+            return "";
+        }
+        return switch (rest.substring(cut + 1)) {
+            case "reset" -> mine.intervalMinutes <= 0 ? "-"
+                    : duration(mine.lastReset + mine.intervalMinutes * 60_000L - System.currentTimeMillis());
+            case "left" -> String.valueOf(Math.max(0, 100 - (int) (mine.broken * 100L / Math.max(1, mine.volume()))));
+            default -> "";
+        };
+    }
+}

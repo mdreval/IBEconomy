@@ -455,6 +455,11 @@ treasury:
     death: true
     shop: true
     subscriptions: true
+    # 1.2.0
+    map-transfer: true
+    realty: true
+    income-tax: true
+    insurance: true
 
 # ----------------------------------------------------------------------------
 #  Налог на богатство / Wealth tax
@@ -1226,3 +1231,388 @@ commands:
     enabled: true
     name: account
     aliases: [sharedaccount]
+
+# ============================================================================
+#  1.2.0
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+#  Сезоны и зал славы / Seasons and hall of fame
+# ----------------------------------------------------------------------------
+# Перед вайпом карты (/ibe reset <валюта> <карта> <сумма>) плагин сам делает резервную копию всех балансов
+# (папка backups) и сохраняет топ этой карты как «сезон». Старые топы смотрят командой /halloffame <карта> [номер].
+# keep-top — сколько мест сохранять. Плейсхолдеры: %ibeco_season_<карта>%, %ibeco_hof_<карта>_<место>_name%,
+# %ibeco_hof_<карта>_<место>_value[_formatted|_short]% (прошлый сезон).
+#
+# Before a map wipe (/ibe reset <currency> <map> <amount>) the plugin backs up all balances (backups folder)
+# and saves the map's top as a "season". See old tops with /halloffame <map> [number].
+# keep-top — how many places to save. Placeholders: %ibeco_season_<map>%, %ibeco_hof_<map>_<place>_name%,
+# %ibeco_hof_<map>_<place>_value[_formatted|_short]% (the last season).
+seasons:
+  enabled: true
+  command: halloffame
+  aliases: [hof, seasons]
+  keep-top: 10
+  backup-before-wipe: true
+
+# ----------------------------------------------------------------------------
+#  Перевод денег между картами / Moving money between maps
+# ----------------------------------------------------------------------------
+# /mapmoney — маршруты и комиссии, /mapmoney <куда> <сумма> — перевести свои деньги с текущей карты,
+# /mapmoney <откуда> <куда> <сумма> — с любой карты. Комиссия уходит в казну.
+# routes — разрешённые маршруты: from (откуда), to (куда), fee-percent (комиссия %). "*" — любая карта.
+# Маршрута нет — перевод запрещён. Пустой список — функция ничего не разрешает.
+# no-return: true — после перевода Anarchy → Survival обратно Survival → Anarchy этому игроку нельзя никогда
+#   (чтобы не гоняли деньги туда-сюда). once: true — каждый маршрут можно использовать только один раз.
+# min — наименьшая сумма; daily-limit — сколько можно перевести за день (0 — без лимита).
+# Работает для валют с раздельными балансами по картам.
+#
+# /mapmoney — routes and fees, /mapmoney <to> <amount> — move your own money from your current map,
+# /mapmoney <from> <to> <amount> — from any map. The fee goes to the treasury.
+# routes — allowed routes: from, to, fee-percent. "*" — any map. No route — not allowed.
+# no-return: true — after moving Anarchy → Survival the player can never move Survival → Anarchy
+#   (no money ping-pong). once: true — each route can be used only once.
+# min — the smallest amount; daily-limit — how much per day (0 — no limit).
+# Works for currencies with separate balances per map.
+map-transfer:
+  enabled: true
+  command: mapmoney
+  aliases: [movemoney]
+  currency: ""
+  no-return: true
+  once: false
+  min: 100
+  daily-limit: 0
+  routes: []
+#    - {from: anarchy, to: survival, fee-percent: 30}
+#    - {from: anarchy, to: virus, fee-percent: 30}
+#    - {from: survival, to: virus, fee-percent: 20}
+
+# ----------------------------------------------------------------------------
+#  Продажа и аренда регионов / Region sale and rent (WorldGuard)
+# ----------------------------------------------------------------------------
+# Нужен WorldGuard 7. Админ создаёт регион как обычно (//wand, /rg define house1), потом выставляет его:
+#   /realty add house1 sale 50000            — продажа навсегда
+#   /realty add house1 rent 5000 7           — аренда на 7 дней за 5000 (продлевать: /realty extend house1)
+#   /realty add house1 sale 50000 rubies     — за другую валюту
+# Цена — в деньгах той карты, где регион (дом на Virus покупается за деньги Virus; перевести деньги: /mapmoney).
+# Игрок: /realty — меню, /realty list — список с кнопками, /realty buy|rent|extend <регион>, /realty my,
+#   /realty info <регион>, /realty sell <регион> — продать купленный обратно за sell-back-percent %,
+#   /realty tp <регион> (право ibeconomy.realty.tp).
+# Покупатель становится владельцем региона в WorldGuard (участники очищаются). Кончилась аренда — регион свободен,
+# за warn-hours часов владельцу приходит напоминание. Деньги идут в казну.
+# max-owned — сколько регионов может быть у игрока (0 — без лимита, право ibeconomy.realty.unlimited — тоже).
+# Админ: /realty free <регион> — выселить, /realty remove <регион> — снять с продажи.
+#
+# Needs WorldGuard 7. Make a region as usual (//wand, /rg define house1), then list it:
+#   /realty add house1 sale 50000            — sell forever
+#   /realty add house1 rent 5000 7           — rent for 7 days for 5000 (extend: /realty extend house1)
+#   /realty add house1 sale 50000 rubies     — for another currency
+# The price is in the money of the region's map (a house on Virus is paid with Virus money; move money: /mapmoney).
+# Player: /realty — menu, /realty list — list with buttons, /realty buy|rent|extend <region>, /realty my,
+#   /realty info <region>, /realty sell <region> — sell a bought region back for sell-back-percent %,
+#   /realty tp <region> (ibeconomy.realty.tp permission).
+# The buyer becomes the WorldGuard region owner (members are cleared). When rent ends the region is free again;
+# warn-hours before that the owner gets a reminder. The money goes to the treasury.
+# max-owned — how many regions one player may have (0 — no limit, or the ibeconomy.realty.unlimited permission).
+# Admin: /realty free <region> — evict, /realty remove <region> — take off the market.
+realty:
+  enabled: true
+  command: realty
+  aliases: [estate, houses]
+  currency: ""
+  max-owned: 3
+  sell-back-percent: 50
+  warn-hours: 24
+  confirm-menu: true
+
+# ----------------------------------------------------------------------------
+#  Заработок: мобы и руда / Earnings: mobs and ore
+# ----------------------------------------------------------------------------
+# Деньги за убийство мобов и добычу руды. Начисляются раз в минуту одной строкой истории, в action bar видно +сумма.
+# maps — где платить (пусто — везде), disabled-maps — где не платить никогда (например, Survival).
+# ores-only-in-mines: true — руда оплачивается только в шахтах (раздел mines ниже).
+# Защита от абуза: мобы со спавнеров, из яиц, от разведения, железные и снежные големы, слизни от деления
+# не платят; блоки, поставленные игроком, не платят; шёлковое касание не платит;
+# hourly-cap — сколько можно заработать в час (0 — без лимита);
+# chunk-kill-limit — сколько мобов оплачивается в одном чанке за chunk-window-minutes минут: мобоферма или
+# AFK-гринд на одном месте быстро перестают приносить деньги, а обычная охота по миру — платит.
+# vip-bonus-percent — прибавка для права ibeconomy.earn.vip. Творческий режим не платит.
+#
+# Money for killing mobs and mining ore. Paid once a minute as one history line; the action bar shows +amount.
+# maps — where it pays (empty — everywhere), disabled-maps — where it never pays (for example Survival).
+# ores-only-in-mines: true — ore pays only inside mines (the mines section below).
+# Anti-abuse: mobs from spawners, eggs, breeding, iron and snow golems, split slimes don't pay;
+# blocks placed by players don't pay; silk touch doesn't pay; hourly-cap — the most a player can earn per hour (0 — no limit);
+# chunk-kill-limit — how many mobs pay in one chunk per chunk-window-minutes: a mob farm or AFK grinding in one spot
+# soon stops paying, while normal hunting around the world pays.
+# vip-bonus-percent — extra for the ibeconomy.earn.vip permission. Creative mode never pays.
+earnings:
+  enabled: false
+  currency: ""
+  maps: []
+  disabled-maps: [survival]
+  ores-only-in-mines: false
+  action-bar: true
+  vip-bonus-percent: 0
+  chunk-kill-limit: 30   # мобов в одном чанке за окно, 0 — без лимита / mobs per chunk per window, 0 — no limit
+  chunk-window-minutes: 10
+  anti-abuse:
+    no-spawner-mobs: true
+    no-placed-blocks: true
+    no-silk-touch: true
+    hourly-cap: 2000
+  mobs:
+    ZOMBIE: 2
+    SKELETON: 2
+    CREEPER: 3
+    SPIDER: 2
+    ENDERMAN: 5
+    WITCH: 5
+    BLAZE: 6
+    WITHER_SKELETON: 10
+  ores:
+    COAL_ORE: 1
+    DEEPSLATE_COAL_ORE: 1
+    IRON_ORE: 2
+    DEEPSLATE_IRON_ORE: 2
+    GOLD_ORE: 4
+    DEEPSLATE_GOLD_ORE: 4
+    REDSTONE_ORE: 2
+    LAPIS_ORE: 3
+    DIAMOND_ORE: 15
+    DEEPSLATE_DIAMOND_ORE: 15
+    EMERALD_ORE: 20
+    ANCIENT_DEBRIS: 30
+
+# ----------------------------------------------------------------------------
+#  Шахты с обновлением руды / Refilling mines (только админы / admins only: ibeconomy.mine.admin)
+# ----------------------------------------------------------------------------
+# Зона, которая сама заново заполняется рудой: по таймеру (interval) или когда выкопано percent %.
+# Игроков внутри при обновлении поднимает наверх. Шахты хранятся в mines.yml.
+#
+# 1) Выделить место — любым способом:
+#    /ibmine wand — получить топорик: ЛКМ по блоку — угол 1, ПКМ — угол 2;
+#    или топорик WorldEdit (//wand), если WorldEdit стоит — его выделение подхватится само;
+#    или /ibmine pos1 и /ibmine pos2 — угол там, куда вы смотрите (без топорика).
+# 2) Создать:
+#    /ibmine create hub                     — смешанная руда из default-blocks ниже (стандартный вариант)
+#    /ibmine create iron iron_ore           — только железо, 100%
+#    /ibmine create ores iron_ore gold_ore  — железо и золото пополам
+#    /ibmine create mix stone:70 iron_ore:30 — свои доли (блок:вес)
+#    Руды из модов тоже можно: /ibmine create rubies modid:ruby_ore
+#    /ibmine create hub copy               — режим копии: постройте шахту руками, плагин запомнит каждый блок
+#                                            и будет восстанавливать ровно так (перестроили — /ibmine copy hub)
+# 3) Настроить: /ibmine set|unset <имя> <блок> [вес], /ibmine interval <имя> <минуты> (0 — без таймера),
+#    /ibmine percent <имя> <0-100>, /ibmine reset|info|delete <имя>, /ibmine list.
+# Плейсхолдеры: %ibeco_mine_<имя>_reset% — до обновления, %ibeco_mine_<имя>_left% — сколько % осталось.
+#
+# A zone that refills with ore by itself: on a timer (interval) or when percent % is dug out.
+# Players inside are lifted to the top. Mines live in mines.yml.
+# 1) Select the area any way you like:
+#    /ibmine wand — get the axe: left click a block — corner 1, right click — corner 2;
+#    or the WorldEdit axe (//wand) when WorldEdit is installed — its selection is used automatically;
+#    or /ibmine pos1 and /ibmine pos2 — the corner where you look (no axe needed).
+# 2) Create:
+#    /ibmine create hub                     — mixed ore from default-blocks below (the standard way)
+#    /ibmine create iron iron_ore           — iron only, 100%
+#    /ibmine create ores iron_ore gold_ore  — iron and gold half and half
+#    /ibmine create mix stone:70 iron_ore:30 — your own shares (block:weight)
+#    Modded ores work too: /ibmine create rubies modid:ruby_ore
+#    /ibmine create hub copy               — copy mode: build the mine by hand, every block is remembered
+#                                            and put back exactly (rebuilt it — /ibmine copy hub)
+# 3) Tune: /ibmine set|unset <name> <block> [weight], /ibmine interval <name> <minutes> (0 — no timer),
+#    /ibmine percent <name> <0-100>, /ibmine reset|info|delete <name>, /ibmine list.
+# Placeholders: %ibeco_mine_<name>_reset% — time to refill, %ibeco_mine_<name>_left% — % left.
+#
+# Так выглядит шахта в mines.yml (можно править руками и сделать /ibe reload):
+# A mine in mines.yml looks like this (you can edit it by hand and run /ibe reload):
+#   mines:
+#     hub:
+#       world: anarchy_hub
+#       min: [100, 30, 100]
+#       max: [130, 60, 130]
+#       blocks: {STONE: 60, COAL_ORE: 20, IRON_ORE: 15, DIAMOND_ORE: 5}
+#       interval-minutes: 15
+#       reset-percent: 0
+mines:
+  enabled: true
+  command: ibmine
+  aliases: [mine]
+  default-blocks: {STONE: 60, COAL_ORE: 20, IRON_ORE: 15, GOLD_ORE: 5, DIAMOND_ORE: 3}   # смесь для /ibmine create <имя> / the mix for /ibmine create <name>
+  wand-item: GOLDEN_AXE   # топорик /ibmine wand (WorldEdit — деревянный) / the /ibmine wand axe (WorldEdit uses a wooden one)
+
+# ----------------------------------------------------------------------------
+#  Подоходный налог / Income tax
+# ----------------------------------------------------------------------------
+# Процент с дохода уходит в казну. types — какие доходы облагать (по умолчанию заработок, продажа, таблички):
+# EARN, SELL, SIGN_SELL, PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST...
+# min-income — доход меньше этой суммы не облагается. disabled-maps — где налога нет.
+# Без налога: право ibeconomy.tax.exempt.
+#
+# A percent of income goes to the treasury. types — which income is taxed (by default earnings, selling, signs):
+# EARN, SELL, SIGN_SELL, PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST...
+# min-income — smaller income is not taxed. disabled-maps — where there is no tax.
+# No tax: the ibeconomy.tax.exempt permission.
+income-tax:
+  enabled: false
+  currency: ""
+  percent: 5
+  min-income: 0
+  types: [EARN, SELL, SIGN_SELL]
+  disabled-maps: []
+
+# ----------------------------------------------------------------------------
+#  Сбор на цель сервера / Server goals (crowdfunding)
+# ----------------------------------------------------------------------------
+# Игроки вместе скидываются на цель: /goal — прогресс, /goal give <цель> <сумма> — вложить.
+# Собрали target — всем сообщение и выполняются commands (от консоли). /goal reset <цель> — начать заново (админ).
+# announce-from — объявлять в чат вклады от этой суммы (0 — не объявлять).
+# Плейсхолдеры: %ibeco_goal_<цель>_name|collected|target|left|percent|mine[_formatted|_short]%.
+#
+# Players chip in together: /goal — progress, /goal give <goal> <amount> — contribute.
+# Goals can also be made in game (saved to goals.yml): /goal create <id> <amount> [name], /goal addcmd <id> <command>,
+# /goal clearcmd <id>, /goal delete <id>. / Цели можно создавать и в игре (goals.yml): те же команды.
+# When target is reached everyone gets a message and commands run (from the console). /goal reset <goal> — start again.
+# announce-from — announce contributions from this amount (0 — never).
+# Placeholders: %ibeco_goal_<goal>_name|collected|target|left|percent|mine[_formatted|_short]%.
+server-goals:
+  enabled: true
+  command: goal
+  aliases: [goals, crowdfund]
+  announce-from: 1000
+  goals: {}
+#    fountain:
+#      name: "&bFountain at spawn"
+#      currency: ""
+#      target: 100000
+#      commands:
+#        - "broadcast The fountain is built! Thank you!"
+#        - "eco give * 100"
+
+# ----------------------------------------------------------------------------
+#  Реферальная система / Referrals
+# ----------------------------------------------------------------------------
+# Новичок пишет /referral <кто пригласил> в первые claim-within-minutes минут игры.
+# Когда новичок наиграет required-minutes минут — награду получают оба (reward-referrer и reward-invitee)
+# и выполняются commands (%player% — новичок, %inviter% — кто пригласил).
+# block-same-ip — нельзя пригласить самого себя с твинка (общий IP). max-per-player — сколько приглашений
+# засчитывается одному игроку. /referral без игрока — сколько вы пригласили.
+# Плейсхолдеры: %ibeco_referrals%, %ibeco_referrals_paid%.
+#
+# A newcomer types /referral <inviter> within claim-within-minutes minutes of play.
+# When the newcomer has played required-minutes minutes both get a reward (reward-referrer and reward-invitee)
+# and commands run (%player% — the newcomer, %inviter% — who invited).
+# block-same-ip — you can't invite your own alt (shared IP). max-per-player — how many invites count for one player.
+# /referral alone — how many you invited. Placeholders: %ibeco_referrals%, %ibeco_referrals_paid%.
+referrals:
+  enabled: true
+  command: referral
+  aliases: [ref, invitedby]
+  currency: ""
+  claim-within-minutes: 60
+  required-minutes: 120
+  reward-referrer: 500
+  reward-invitee: 250
+  max-per-player: 20
+  block-same-ip: true
+  commands: []
+
+# ----------------------------------------------------------------------------
+#  Страховка / Insurance
+# ----------------------------------------------------------------------------
+# /insurance — статус и цена, /insurance buy <дни> — купить. Пока страховка действует, при смерти деньги
+# не теряются (раздел death-loss) или теряется меньше: cover-percent — сколько % потери снимает страховка.
+# Взнос идёт в казну. Плейсхолдеры: %ibeco_insurance% (сколько осталось), %ibeco_insured% (true/false).
+#
+# /insurance — status and price, /insurance buy <days> — buy. While insured you lose no money on death
+# (the death-loss section) or less: cover-percent — how much of the loss is covered.
+# The premium goes to the treasury. Placeholders: %ibeco_insurance% (time left), %ibeco_insured% (true/false).
+insurance:
+  enabled: true
+  command: insurance
+  aliases: [insure]
+  currency: ""
+  price-per-day: 100
+  max-days: 30
+  cover-percent: 100
+
+# ----------------------------------------------------------------------------
+#  Займы между игроками / Player-to-player loans
+# ----------------------------------------------------------------------------
+# /lend <игрок> <сумма> <процент> <дни> — предложить займ, /lend accept | deny — принять или отказаться,
+# /lend — мои долги и кто должен мне, /lend repay [номер] [сумма] — вернуть (можно частями).
+# После срока долг сам списывается с денег должника (сколько есть), пока он не вернёт всё — переводы ему запрещены
+# (overdue-blocks-transfers). Ограничения: max-active-per-borrower — сколько займов сразу у одного игрока
+# (нельзя набрать у 30 человек), max-percent, max-days, min-amount, max-amount (0 — без лимита).
+# Плейсхолдеры: %ibeco_debt%, %ibeco_lent% [_formatted|_short].
+#
+# /lend <player> <amount> <percent> <days> — offer a loan, /lend accept | deny — take or refuse it,
+# /lend — my debts and who owes me, /lend repay [number] [amount] — pay back (in parts too).
+# After the due date the debt is taken from the borrower's money (as much as there is); until it's all paid
+# the borrower can't send money (overdue-blocks-transfers). Limits: max-active-per-borrower — loans at once per player
+# (no borrowing from 30 people), max-percent, max-days, min-amount, max-amount (0 — no limit).
+# Placeholders: %ibeco_debt%, %ibeco_lent% [_formatted|_short].
+player-loans:
+  enabled: true
+  command: lend
+  aliases: [p2ploan]
+  currency: ""
+  max-active-per-borrower: 3
+  max-percent: 30
+  max-days: 14
+  min-amount: 10
+  max-amount: 0
+  overdue-blocks-transfers: true
+
+# ----------------------------------------------------------------------------
+#  Защита от твинков / Alt protection
+# ----------------------------------------------------------------------------
+# Плагин запоминает последние remember-ips IP каждого игрока. Если отправитель и получатель заходили с одного IP:
+# mode: notify — перевод проходит, админам (право ibeconomy.protection.alerts) приходит сообщение;
+# mode: block — перевод запрещён. checks — что проверять: pay, trade, lend, referral.
+# Не проверяется: право ibeconomy.alts.bypass. Все случаи пишутся в admin-actions.log.
+#
+# The plugin remembers each player's last remember-ips IPs. If the sender and the receiver joined from one IP:
+# mode: notify — the transfer goes through and admins (ibeconomy.protection.alerts) get a message;
+# mode: block — the transfer is refused. checks — what to check: pay, trade, lend, referral.
+# Not checked: the ibeconomy.alts.bypass permission. Every case goes to admin-actions.log.
+alt-protection:
+  enabled: true
+  mode: notify
+  remember-ips: 5
+  checks: [pay, trade, lend, referral]
+
+# ----------------------------------------------------------------------------
+#  Промокоды / Promo codes (заготовка / ready to use, off)
+# ----------------------------------------------------------------------------
+# /promo <код> — получить награду. У кода: amount, currency, uses (всего, 0 — без лимита), per-player,
+# expires (дата ГГГГ-ММ-ДД, пусто — без срока), permission (пусто — всем), commands (%player%).
+#
+# /promo <code> — get the reward. A code has: amount, currency, uses (total, 0 — no limit), per-player,
+# expires (YYYY-MM-DD, empty — never), permission (empty — everyone), commands (%player%).
+promo-codes:
+  enabled: false
+  command: promo
+  aliases: [promocode]
+  codes: {}
+#    START2027:
+#      amount: 500
+#      currency: ""
+#      uses: 100
+#      per-player: 1
+#      expires: "2027-01-31"
+#      permission: ""
+#      commands: []
+
+# ----------------------------------------------------------------------------
+#  Меню для Bedrock / Bedrock menus (Geyser + Floodgate)
+# ----------------------------------------------------------------------------
+# Игрокам с телефона/консоли (Geyser + Floodgate) все меню плагина (банк, перевод, топ, магазины, регионы...)
+# показываются удобной формой с кнопками вместо сундука. Без Floodgate ничего не меняется.
+#
+# Players from phones and consoles (Geyser + Floodgate) see every plugin menu (bank, pay, top, shops, regions...)
+# as a handy form with buttons instead of a chest. Without Floodgate nothing changes.
+bedrock-menus:
+  enabled: true
+  max-buttons: 54

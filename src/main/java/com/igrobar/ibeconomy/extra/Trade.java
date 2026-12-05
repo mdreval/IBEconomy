@@ -508,6 +508,9 @@ public final class Trade extends Feature implements Listener {
             if (!currency.storageGroup(leftGroup).equals(currency.storageGroup(rightGroup)) && (leftMoney.signum() > 0 || rightMoney.signum() > 0)) {
                 failed = "trade-other-map";
             }
+            if (failed == null && !this.plugin.extras().altGuard().allow(left, right.getUniqueId(), right.getName(), "trade")) {
+                failed = "trade-alt-blocked";
+            }
             if (failed == null && leftMoney.signum() > 0) {
                 EconomyResult result = this.accounts().transfer(left.getUniqueId(), right.getUniqueId(), currency, leftGroup, rightGroup, leftMoney,
                         BigDecimal.ZERO, "trade " + left.getName() + " -> " + right.getName());
