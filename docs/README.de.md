@@ -232,7 +232,7 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/balance [Spieler] [Währung]` | `bal`, `money` | Stand auf der aktuellen Karte; mit Währung auf allen Karten | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <Spieler> <Betrag> [Währung]` | | Überweisung. Große Beträge fragen nach Bestätigung | `ibeconomy.pay` |
 | `/pay * <Betrag>` | | Allen Spielern online zahlen | `ibeconomy.pay.all` |
-| `/baltop [Währung] [Karte]` | `balancetop`, `moneytop` | Reichste Spieler (Menü oder Chat) | `ibeconomy.baltop` |
+| `/baltop [Währung] [Karte] [Seite] [text]` | `balancetop`, `moneytop` | Reichste Spieler (Menü oder Chat). Beliebige Reihenfolge: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — im Chat statt im Menü | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Überweisungen annehmen oder ablehnen | `ibeconomy.paytoggle` |
 | `/withdraw <Betrag> [Währung]` | `banknote` | Scheck ausstellen | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <Betrag\|all>\|upgrade\|info]` | | Bank; ohne Argumente öffnet sich das Menü | `ibeconomy.bank` |
@@ -286,6 +286,8 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `ibtopup <Spieler> <Betrag> [Zahlungs-ID]` | Spenden-Aufladung über Konsole oder Website; dieselbe Zahlungs-ID wird nie doppelt ausgezahlt |
 
 Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `admin-actions.log` geschrieben.
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — Top einer Map im Chat" width="640"><br><sub>/baltop anarchy text — Top einer Map im Chat</sub></p>
 
 ## Berechtigungen
 

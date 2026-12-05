@@ -232,7 +232,7 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/balance [oyuncu] [para birimi]` | `bal`, `money` | Mevcut haritadaki bakiye; para birimiyle tüm haritalar | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <oyuncu> <miktar> [para birimi]` | | Transfer. Büyük miktarlar onay ister | `ibeconomy.pay` |
 | `/pay * <miktar>` | | Çevrimiçi herkese öde | `ibeconomy.pay.all` |
-| `/baltop [para birimi] [harita]` | `balancetop`, `moneytop` | En zengin oyuncular (menü veya sohbet) | `ibeconomy.baltop` |
+| `/baltop [para birimi] [harita] [sayfa] [text]` | `balancetop`, `moneytop` | En zengin oyuncular (menü veya sohbet). Herhangi bir sırayla: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — menü yerine sohbette | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Transferleri kabul et veya reddet | `ibeconomy.paytoggle` |
 | `/withdraw <miktar> [para birimi]` | `banknote` | Çek yaz | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <miktar\|all>\|upgrade\|info]` | | Banka; argümansız menüyü açar | `ibeconomy.bank` |
@@ -286,6 +286,8 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
 
 `/ibeconomy` yerine `/ibe` veya `/ibeco` da yazılabilir. Her yönetici işlemi `admin-actions.log` dosyasına yazılır.
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — tek haritanın sıralaması sohbette" width="640"><br><sub>/baltop anarchy text — tek haritanın sıralaması sohbette</sub></p>
 
 ## İzinler
 

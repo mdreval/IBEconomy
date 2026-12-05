@@ -232,7 +232,7 @@ Também é novo: cheques nominais `/withdraw <valor> [moeda] <jogador>` (`bankno
 | `/balance [jogador] [moeda]` | `bal`, `money` | Saldo no mapa atual; com moeda, em todos os mapas | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <jogador> <valor> [moeda]` | | Transferência. Valores grandes pedem confirmação | `ibeconomy.pay` |
 | `/pay * <valor>` | | Pagar todos os jogadores online | `ibeconomy.pay.all` |
-| `/baltop [moeda] [mapa]` | `balancetop`, `moneytop` | Jogadores mais ricos (menu ou chat) | `ibeconomy.baltop` |
+| `/baltop [moeda] [mapa] [página] [text]` | `balancetop`, `moneytop` | Jogadores mais ricos (menu ou chat). Em qualquer ordem: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — no chat em vez do menu | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Aceitar ou recusar transferências | `ibeconomy.paytoggle` |
 | `/withdraw <valor> [moeda]` | `banknote` | Emitir um cheque | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <valor\|all>\|upgrade\|info]` | | Banco; sem argumentos abre o menu | `ibeconomy.bank` |
@@ -286,6 +286,8 @@ Também é novo: cheques nominais `/withdraw <valor> [moeda] <jogador>` (`bankno
 | `ibtopup <jogador> <quantia> [id-pagamento]` | Recarga de doação pelo console ou site; o mesmo id de pagamento nunca é entregue duas vezes |
 
 `/ibeconomy` também pode ser escrito `/ibe` ou `/ibeco`. Toda ação de admin é gravada em `admin-actions.log`.
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — o top de um mapa no chat" width="640"><br><sub>/baltop anarchy text — o top de um mapa no chat</sub></p>
 
 ## Permissões
 

@@ -232,7 +232,7 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/balance [player] [currency]` | `bal`, `money` | Balance on the current map; with a currency, on every map | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <player> <amount> [currency]` | | Transfer. Large amounts ask for confirmation | `ibeconomy.pay` |
 | `/pay * <amount>` | | Pay every online player | `ibeconomy.pay.all` |
-| `/baltop [currency] [map]` | `balancetop`, `moneytop` | Richest players (menu or chat) | `ibeconomy.baltop` |
+| `/baltop [currency] [map] [page] [text]` | `balancetop`, `moneytop` | Richest players (menu or chat). Any order: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — in chat instead of the menu | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Accept or refuse transfers | `ibeconomy.paytoggle` |
 | `/withdraw <amount> [currency]` | `banknote` | Write a banknote | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <amount\|all>\|upgrade\|info]` | | Bank; without arguments opens the menu | `ibeconomy.bank` |
@@ -286,6 +286,8 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `ibtopup <player> <amount> [payment-id]` | Donation top-up from the console or a website; the same payment id is never delivered twice |
 
 `/ibeconomy` can also be written as `/ibe` or `/ibeco`. Every admin action is written to `admin-actions.log`.
+
+<p align="center"><img src="docs/images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — the top of one map in chat" width="640"><br><sub>/baltop anarchy text — the top of one map in chat</sub></p>
 
 ## Permissions
 

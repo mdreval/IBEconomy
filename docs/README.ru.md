@@ -232,7 +232,7 @@
 | `/balance [игрок] [валюта]` | `bal`, `money` | Баланс на текущей карте; с валютой — на всех картах | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <игрок> <сумма> [валюта]` | | Перевод. Крупные суммы требуют подтверждения | `ibeconomy.pay` |
 | `/pay * <сумма>` | | Перевести каждому игроку онлайн | `ibeconomy.pay.all` |
-| `/baltop [валюта] [карта]` | `balancetop`, `moneytop` | Самые богатые (меню или чат) | `ibeconomy.baltop` |
+| `/baltop [валюта] [карта] [страница] [text]` | `balancetop`, `moneytop` | Самые богатые (меню или чат). В любом порядке: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — в чат вместо меню | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Принимать или не принимать переводы | `ibeconomy.paytoggle` |
 | `/withdraw <сумма> [валюта]` | `banknote` | Выписать чек | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <сумма\|all>\|upgrade\|info]` | | Банк; без аргументов открывает меню | `ibeconomy.bank` |
@@ -286,6 +286,8 @@
 | `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
 
 Вместо `/ibeconomy` можно писать `/ibe` или `/ibeco`. Каждое действие админа записывается в `admin-actions.log`.
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — топ одной карты в чате" width="640"><br><sub>/baltop anarchy text — топ одной карты в чате</sub></p>
 
 ## Права
 

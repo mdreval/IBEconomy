@@ -232,7 +232,7 @@ Chaque fonction ci-dessous a sa propre section dans `config.yml` avec `enabled: 
 | `/balance [joueur] [monnaie]` | `bal`, `money` | Solde sur la carte actuelle ; avec une monnaie, sur toutes les cartes | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <joueur> <montant> [monnaie]` | | Virement. Les gros montants demandent confirmation | `ibeconomy.pay` |
 | `/pay * <montant>` | | Payer tous les joueurs en ligne | `ibeconomy.pay.all` |
-| `/baltop [monnaie] [carte]` | `balancetop`, `moneytop` | Joueurs les plus riches (menu ou chat) | `ibeconomy.baltop` |
+| `/baltop [monnaie] [carte] [page] [text]` | `balancetop`, `moneytop` | Joueurs les plus riches (menu ou chat). Dans n'importe quel ordre : `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text` ; `text` — dans le chat au lieu du menu | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Accepter ou refuser les virements | `ibeconomy.paytoggle` |
 | `/withdraw <montant> [monnaie]` | `banknote` | Faire un chèque | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <montant\|all>\|upgrade\|info]` | | Banque ; sans argument, ouvre le menu | `ibeconomy.bank` |
@@ -286,6 +286,8 @@ Chaque fonction ci-dessous a sa propre section dans `config.yml` avec `enabled: 
 | `ibtopup <joueur> <montant> [id-paiement]` | Recharge de dons depuis la console ou un site ; un même id de paiement n'est jamais livré deux fois |
 
 `/ibeconomy` s'écrit aussi `/ibe` ou `/ibeco`. Chaque action admin est écrite dans `admin-actions.log`.
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — le top d'une carte dans le chat" width="640"><br><sub>/baltop anarchy text — le top d'une carte dans le chat</sub></p>
 
 ## Permissions
 

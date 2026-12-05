@@ -232,7 +232,7 @@
 | `/balance [玩家] [货币]` | `bal`, `money` | 当前地图的余额；指定货币时显示所有地图 | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <玩家> <金额> [货币]` | | 转账。大额需要确认 | `ibeconomy.pay` |
 | `/pay * <金额>` | | 给所有在线玩家转账 | `ibeconomy.pay.all` |
-| `/baltop [货币] [地图]` | `balancetop`, `moneytop` | 富豪榜（菜单或聊天） | `ibeconomy.baltop` |
+| `/baltop [货币] [地图] [页码] [text]` | `balancetop`, `moneytop` | 富豪榜（菜单或聊天）。参数顺序任意：`/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`；`text` — 在聊天中显示而不是菜单 | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | 接受或拒绝转账 | `ibeconomy.paytoggle` |
 | `/withdraw <金额> [货币]` | `banknote` | 开支票 | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
@@ -286,6 +286,8 @@
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — 在聊天中显示单张地图的排行" width="640"><br><sub>/baltop anarchy text — 在聊天中显示单张地图的排行</sub></p>
 
 ## 权限
 

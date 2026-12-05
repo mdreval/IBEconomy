@@ -232,7 +232,7 @@ Ponadto nowe: czeki imienne `/withdraw <kwota> [waluta] <gracz>` (`banknotes.per
 | `/balance [gracz] [waluta]` | `bal`, `money` | Saldo na obecnej mapie; z walutą — na wszystkich mapach | `ibeconomy.balance`, `ibeconomy.balance.others` |
 | `/pay <gracz> <kwota> [waluta]` | | Przelew. Duże kwoty wymagają potwierdzenia | `ibeconomy.pay` |
 | `/pay * <kwota>` | | Zapłać każdemu graczowi online | `ibeconomy.pay.all` |
-| `/baltop [waluta] [mapa]` | `balancetop`, `moneytop` | Najbogatsi gracze (menu lub czat) | `ibeconomy.baltop` |
+| `/baltop [waluta] [mapa] [strona] [text]` | `balancetop`, `moneytop` | Najbogatsi gracze (menu lub czat). W dowolnej kolejności: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — na czacie zamiast menu | `ibeconomy.baltop` |
 | `/paytoggle` | `togglepay` | Przyjmuj lub odrzucaj przelewy | `ibeconomy.paytoggle` |
 | `/withdraw <kwota> [waluta]` | `banknote` | Wystaw czek | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <kwota\|all>\|upgrade\|info]` | | Bank; bez argumentów otwiera menu | `ibeconomy.bank` |
@@ -286,6 +286,8 @@ Ponadto nowe: czeki imienne `/withdraw <kwota> [waluta] <gracz>` (`banknotes.per
 | `ibtopup <gracz> <kwota> [id-płatności]` | Doładowanie dotacji z konsoli lub strony; ten sam id płatności nigdy nie jest wydany dwa razy |
 
 Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina trafia do `admin-actions.log`.
+
+<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — top jednej mapy na czacie" width="640"><br><sub>/baltop anarchy text — top jednej mapy na czacie</sub></p>
 
 ## Uprawnienia
 
