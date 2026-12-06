@@ -1088,11 +1088,80 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     // ------------------------------------------------------------------ holograms
 
+    /** Строка с этим плейсхолдером относится к этой части привата. / Which part of a private a placeholder belongs to. */
+    static final Map<String, String> LINE_PARTS = Map.of("%type%", "type", "%owner%", "owner", "%size%", "size", "%hearts%", "durability",
+            "%hp%", "durability", "%max%", "durability", "%shield%", "shield", "%id%", "id");
+
+    /**
+     * Оставить только строки нужных частей (type, owner, size, durability, shield, id). Строка без этих плейсхолдеров остаётся.
+     * Keep only the lines of the wanted parts (type, owner, size, durability, shield, id). A line without them stays.
+     */
+    static String keepLines(String template, java.util.Collection<String> parts) {
+        List<String> kept = new ArrayList<>();
+        for (String line : template.split("\n", -1)) {
+            boolean keep = true;
+            for (Map.Entry<String, String> part : LINE_PARTS.entrySet()) {
+                if (line.contains(part.getKey()) && !parts.contains(part.getValue())) {
+                    keep = false;
+                    break;
+                }
+            }
+            if (keep) {
+                kept.add(line);
+            }
+        }
+        return String.join("\n", kept);
+    }
+
+    /** Есть ли у привата на этой карте прочность (взрывы её снимают). / Whether privates on this map have durability. */
+    boolean durable(Privat privat) {
+        return !cfgList(this.cfg(privat), "damaged-by").isEmpty();
+    }
+
+    /** Части привата, которые показываются на этой карте. / The parts of a private shown on this map. */
+    List<String> parts(Privat privat) {
+        ConfigurationSection cfg = this.cfg(privat);
+        if (cfg.isList("hologram.lines")) {
+            // Прочность и щит показываются, только если они есть на этой карте.
+            // Durability and shield are shown only when this map has them.
+            boolean durable = this.durable(privat);
+            boolean shield = cfg.getBoolean("shield.enabled", true);
+            List<String> lines = new ArrayList<>();
+            for (String line : cfg.getStringList("hologram.lines")) {
+                String part = line.trim().toLowerCase(Locale.ROOT);
+                if (part.equals("durability") && !durable || part.equals("shield") && !shield) {
+                    continue;
+                }
+                lines.add(part);
+            }
+            return lines;
+        }
+        List<String> lines = new ArrayList<>(List.of("type", "owner", "size"));
+        if (this.durable(privat)) {
+            lines.add("durability");
+        }
+        if (cfg.getBoolean("shield.enabled", true)) {
+            lines.add("shield");
+        }
+        lines.add("id");
+        return lines;
+    }
+
+    /** Текст из lang/ с нужными строками и подставленными значениями. / A lang/ text with the wanted lines, filled in. */
+    String privatText(CommandSender viewer, String key, Privat privat, Object... placeholders) {
+        String template = viewer == null ? this.plugin.lang().server(key) : this.plugin.lang().get(viewer, key);
+        String text = keepLines(template, this.parts(privat));
+        for (int i = 0; i + 1 < placeholders.length; i += 2) {
+            text = text.replace(String.valueOf(placeholders[i]), String.valueOf(placeholders[i + 1]));
+        }
+        return Text.color(text);
+    }
+
     String hologramText(Privat privat) {
         long now = System.currentTimeMillis();
         String shield = privat.shielded(now) ? this.plugin.lang().server("privat-shield-on", "%time%", duration(privat.shield - now))
                 : this.plugin.lang().server("privat-shield-off");
-        String text = this.plugin.lang().server("privat-hologram", "%type%", this.typeName(privat), "%owner%", this.name(privat.owner),
+        String text = this.privatText(null, "privat-hologram", privat, "%type%", this.typeName(privat), "%owner%", this.name(privat.owner),
                 "%size%", this.size(privat), "%hearts%", hearts(privat.hp, privat.max), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max),
                 "%shield%", shield, "%id%", String.valueOf(privat.id));
         if (privat.raiding(now)) {
@@ -1250,6 +1319,10 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     void repair(Player player, Privat privat) {
+        if (!this.durable(privat)) {
+            this.send(player, "privat-off-feature"); // приваты здесь вечные / privates here are permanent
+            return;
+        }
         long now = System.currentTimeMillis();
         if (privat.hp >= privat.max) {
             this.send(player, "privat-repair-full");
@@ -1278,6 +1351,10 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     void upgrade(Player player, Privat privat) {
+        if (!this.durable(privat)) {
+            this.send(player, "privat-off-feature");
+            return;
+        }
         Type type = this.type(privat);
         if (privat.max >= type.maxDurability()) {
             this.send(player, "privat-upgrade-max", "%max%", String.valueOf(type.maxDurability()));
@@ -1529,25 +1606,27 @@ public final class PrivateBlocks extends Feature implements Listener {
         privat.members.forEach(uuid -> names.add(this.name(uuid)));
         String shield = privat.shielded(now) ? this.plugin.lang().get(player, "privat-shield-on", "%time%", duration(privat.shield - now))
                 : this.plugin.lang().get(player, "privat-shield-off");
-        menu.set(4, Menu.item(type.material(), this.typeName(privat), this.lines(player, "privat-menu-info", "%owner%", this.name(privat.owner),
+        menu.set(4, Menu.item(type.material(), this.typeName(privat), List.of(this.privatText(player, "privat-menu-info", privat, "%owner%", this.name(privat.owner),
                 "%size%", this.size(privat), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max), "%shield%", shield,
-                "%coords%", privat.x + " " + privat.y + " " + privat.z, "%id%", String.valueOf(privat.id))), null);
+                "%coords%", privat.x + " " + privat.y + " " + privat.z, "%id%", String.valueOf(privat.id)).split("\n"))), null);
         menu.set(10, Menu.head(privat.owner, this.plugin.lang().get(player, "privat-menu-members"),
                 this.lines(player, "privat-menu-members-lore", "%members%", names.isEmpty() ? "-" : String.join(", ", names),
                         "%max%", String.valueOf(this.cfg(privat).getInt("max-members", 10)))), null);
-        BigDecimal repair = money.scale(type.repairPrice().multiply(BigDecimal.valueOf(Math.max(0, privat.max - privat.hp))));
-        menu.set(11, Menu.item(Material.ANVIL, this.plugin.lang().get(player, "privat-menu-repair"),
-                this.lines(player, "privat-menu-repair-lore", "%price%", money.format(repair), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max))),
-                click -> {
-                    click.player().closeInventory();
-                    this.repair(click.player(), privat);
-                });
-        menu.set(12, Menu.item(Material.EXPERIENCE_BOTTLE, this.plugin.lang().get(player, "privat-menu-upgrade"),
-                this.lines(player, "privat-menu-upgrade-lore", "%price%", money.format(type.upgradePrice()), "%max%", String.valueOf(type.maxDurability()))),
-                click -> {
-                    click.player().closeInventory();
-                    this.upgrade(click.player(), privat);
-                });
+        if (this.durable(privat)) {
+            BigDecimal repair = money.scale(type.repairPrice().multiply(BigDecimal.valueOf(Math.max(0, privat.max - privat.hp))));
+            menu.set(11, Menu.item(Material.ANVIL, this.plugin.lang().get(player, "privat-menu-repair"),
+                    this.lines(player, "privat-menu-repair-lore", "%price%", money.format(repair), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max))),
+                    click -> {
+                        click.player().closeInventory();
+                        this.repair(click.player(), privat);
+                    });
+            menu.set(12, Menu.item(Material.EXPERIENCE_BOTTLE, this.plugin.lang().get(player, "privat-menu-upgrade"),
+                    this.lines(player, "privat-menu-upgrade-lore", "%price%", money.format(type.upgradePrice()), "%max%", String.valueOf(type.maxDurability()))),
+                    click -> {
+                        click.player().closeInventory();
+                        this.upgrade(click.player(), privat);
+                    });
+        }
         if (this.cfg(privat).getBoolean("shield.enabled", true)) {
             menu.set(13, Menu.item(Material.SHIELD, this.plugin.lang().get(player, "privat-menu-shield"),
                     this.lines(player, "privat-menu-shield-lore", "%shield%", shield)), click -> this.shieldMenu(click.player(), privat));
@@ -1869,10 +1948,12 @@ public final class PrivateBlocks extends Feature implements Listener {
         privat.members.forEach(uuid -> names.add(this.name(uuid)));
         String shield = privat.shielded(now) ? this.plugin.lang().get(player, "privat-shield-on", "%time%", duration(privat.shield - now))
                 : this.plugin.lang().get(player, "privat-shield-off");
-        this.raw(player, "privat-info", "%type%", this.typeName(privat), "%owner%", this.name(privat.owner), "%size%", this.size(privat),
-                "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max), "%shield%", shield,
+        for (String line : this.privatText(player, "privat-info", privat, "%type%", this.typeName(privat), "%owner%", this.name(privat.owner),
+                "%size%", this.size(privat), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max), "%shield%", shield,
                 "%members%", insider ? (names.isEmpty() ? "-" : String.join(", ", names)) : "?",
-                "%coords%", insider ? privat.x + " " + privat.y + " " + privat.z : "?", "%id%", String.valueOf(privat.id));
+                "%coords%", insider ? privat.x + " " + privat.y + " " + privat.z : "?", "%id%", String.valueOf(privat.id)).split("\n")) {
+            player.sendMessage(line);
+        }
         if (privat.raiding(now)) {
             this.raw(player, "privat-hologram-raid", "%time%", clock(privat.raid - now));
         }

@@ -53,6 +53,8 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 - **Bedrock (1.2.0).** Geyser/Floodgate-Spieler bekommen Formulare mit Knöpfen statt Truhenmenüs.
 - **Top-Belohnungen (1.2.1).** Jede Woche und jeden Monat bekommen die 3 Spieler mit dem höchsten Verdienst jeder Karte automatisch Preise aus der Kasse (standardmäßig 5000 / 3000 / 1000); Admins füllen die Kasse mit `/treasury add` auf.
 - **Grundstücke per Block (1.2.1).** Gold- oder Diamantblock setzen — eine WorldGuard-Region entsteht darum. Hologramme, Haltbarkeit, Raids, bezahlter Anti-Raid-Schild, versteckte Grundstücke und Effekte für Rubine, `/phome`; eigene Einstellungen für Anarchie und Survival.
+- **[SellAll]-Schild (1.2.2).** Ein Klick verkauft alles im Inventar zu den Preisen aus `prices.yml`, wie `/sell all` — stell es neben eine Mine.
+- **Auto-Aufsammeln in Minen (1.2.2).** In Minen landet alles, was aus einem Block fällt, direkt im Inventar des Spielers, der ihn abgebaut hat — niemand daneben kann es nehmen.
 
 ## Screenshots
 
@@ -137,6 +139,29 @@ Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem G
 
 So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
 
+## Neu in 1.2.2
+
+Jar ersetzen und Server neu starten. Die `config.yml` aktualisiert sich einmal selbst: Jede Grundstückskarte bekommt `hologram.lines`, und Anarchie-Grundstücke mit `height: 0` werden zu Würfeln. Danach gehören die Einstellungen dir. Ein versehentlich gelöschter Abschnitt der `config.yml` kommt mit Standardwerten zurück.
+
+### [SellAll]-Schild
+
+Ein Schild, das alles auf einmal verkauft, wie `/sell all` — stell es neben eine Mine oder Farm. Zeile 1 `[SellAll]`, Zeile 2 leer (alles aus `prices.yml`) oder ein Item (`iron_ingot`). Admins erstellen es (`ibeconomy.sign.create.sellall`); es funktioniert auch, wenn der Befehl `/sell` aus ist.
+
+### Minen-Drops gehen an den, der den Block abbaut
+
+In Minen landet alles, was aus einem Block fällt, direkt im Inventar des Spielers, der ihn abgebaut hat — niemand daneben kann es nehmen. Was nicht passt, bleibt am Boden, aber nur dieser Spieler kann es aufheben. Erz-Erfahrung bekommt er auch direkt. `mines.auto-pickup: false` und `auto-pickup-exp: false` schalten es aus.
+
+### Grundstücke auf Survival-Karten
+
+`hologram.lines` wählt pro Karte die Hologrammzeilen: `type, owner, size, durability, shield, id`. Die Survival-Vorlage zeigt nur Art, Besitzer, Größe und ID — ohne Herzen und Anti-Raid. Wo Grundstücke keine Haltbarkeit haben (`damaged-by: []`), verschwinden Reparatur und Upgrade aus dem Menü; Effekte, Schild und versteckte Grundstücke schaltest du pro Karte mit ihrem eigenen `enabled: false` aus.
+
+Die Höhe eines Grundstücks ist `height` jeder Art in `types`: `0` — die ganze Welthöhe (Standard im Survival), `N` — N Blöcke nach oben und unten vom Block. In der Anarchie sind Grundstücke Würfel, `height` = halbe `size`: Eisen 5x5x5, Gold 7x7x7, Diamant 11x11x11, Smaragd 15x15x15, Netherit 31x31x31 — der Block wird unter der Erde versteckt, Raider graben sich zu ihm durch. Eine neue Höhe gilt für neue Grundstücke.
+
+### Fehlerbehebungen
+
+Kopie-Minen (`/ibmine create <Name> copy`) jeder Form füllen sich jetzt bei `reset-percent` neu: es zählen nur die echten Blöcke der Form, nicht die Luft und Lücken drumherum.
+
+
 ## Neu in 1.2.1
 
 Jar ersetzen und Server neu starten. Die Abschnitte `top-rewards` und `private-blocks` werden von selbst ans Ende der `config.yml` angehängt; deine Einstellungen bleiben.
@@ -149,11 +174,11 @@ Ein Spieler setzt einen Schutzblock (standardmäßig einen gecrafteten Eisen-, G
 
 | Block | Größe | Haltbarkeit | Shop-Preis |
 |---|---|---|---|
-| Eisenblock | 5x5 | 1 | 5,000 |
-| Goldblock | 7x7 | 1 | 10,000 |
-| Diamantblock | 11x11 | 2 | 25,000 |
-| Smaragdblock | 15x15 | 3 | 50,000 |
-| Netheritblock | 31x31 | 5 | 150,000 |
+| Eisenblock | 5x5x5 | 1 | 5,000 |
+| Goldblock | 7x7x7 | 1 | 10,000 |
+| Diamantblock | 11x11x11 | 2 | 25,000 |
+| Smaragdblock | 15x15x15 | 3 | 50,000 |
+| Netheritblock | 31x31x31 | 5 | 150,000 |
 
 <p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
 
@@ -615,6 +640,7 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.sign.use` | alle | Shop-Schilder benutzen |
 | `ibeconomy.sign.create.trade` | alle | Eigenes `[Trade]`-Schild erstellen |
 | `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Server-Schilder `[Buy]` und `[Sell]` erstellen |
+| `ibeconomy.sign.create.sellall` | op | `[SellAll]`-Schilder erstellen (alles mit einem Klick verkaufen) |
 | `ibeconomy.sign.admin` | op | Fremde Shop-Kisten und -Schilder öffnen und abbauen |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Beim Betreten über eine neue IB-Economy-Version informiert |

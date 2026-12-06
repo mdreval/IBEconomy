@@ -53,6 +53,8 @@ Un plugin d'économie multi-monnaies pour serveurs Minecraft. Une monnaie princi
 - **Bedrock (1.2.0).** Les joueurs Geyser/Floodgate voient des formulaires à boutons au lieu des menus en coffre.
 - **Récompenses du top (1.2.1).** Chaque semaine et chaque mois, les 3 joueurs qui gagnent le plus sur chaque carte reçoivent automatiquement des prix du trésor (5000 / 3000 / 1000 par défaut) ; les admins alimentent le trésor avec `/treasury add`.
 - **Protections par bloc (1.2.1).** Posez un bloc d'or ou de diamant — une région WorldGuard apparaît autour. Hologrammes, solidité, raids, bouclier anti-raid payant, protections cachées et effets contre des rubis, `/phome` ; réglages séparés pour l'anarchie et la survie.
+- **Panneau [SellAll] (1.2.2).** Un clic vend tout l'inventaire aux prix de `prices.yml`, comme `/sell all` — à placer près d'une mine.
+- **Ramassage auto dans les mines (1.2.2).** Dans les mines, tout ce qui tombe d'un bloc va directement dans l'inventaire du joueur qui l'a cassé — personne à côté ne peut le prendre.
 
 ## Captures d'écran
 
@@ -137,6 +139,29 @@ Pour plusieurs serveurs derrière BungeeCord, Velocity ou Waterfall qui partagen
 
 Fonctionnement : chaque changement de solde part directement dans la base en une seule commande atomique, donc l'argent ne se perd pas et ne se dépense pas deux fois, même si un joueur utilise deux serveurs en même temps. Les autres serveurs reçoivent un court message « solde modifié » et le relisent. Payer un joueur sur un autre serveur fonctionne, et le message « tu as reçu de l'argent » lui parvient là-bas. Le classement, l'historique, les chèques, les comptes partagés et les gels de protection sont aussi communs. Rien à installer sur le proxy lui-même.
 
+## Nouveautés de la 1.2.2
+
+Remplacez le jar et redémarrez le serveur. `config.yml` se met à jour une seule fois : chaque carte de protections reçoit `hologram.lines` et les protections d'anarchie avec `height: 0` deviennent des cubes. Ensuite les réglages sont à vous. Une section de `config.yml` supprimée par erreur revient avec ses valeurs par défaut.
+
+### Panneau [SellAll]
+
+Un panneau qui vend tout d'un coup, comme `/sell all` — placez-le près d'une mine ou d'une ferme. Ligne 1 `[SellAll]`, ligne 2 vide (tout ce qui est dans `prices.yml`) ou un objet (`iron_ingot`). Les admins le créent (`ibeconomy.sign.create.sellall`) ; il marche même si la commande `/sell` est désactivée.
+
+### Les drops de la mine vont à celui qui casse le bloc
+
+Dans les mines, tout ce qui tombe d'un bloc va directement dans l'inventaire du joueur qui l'a cassé — personne à côté ne peut le prendre. Ce qui ne rentre pas reste au sol, mais lui seul peut le ramasser. L'expérience du minerai va aussi directement à lui. `mines.auto-pickup: false` et `auto-pickup-exp: false` le désactivent.
+
+### Protections sur les cartes survie
+
+`hologram.lines` choisit par carte les lignes de l'hologramme : `type, owner, size, durability, shield, id`. Le modèle survie n'affiche que le type, le propriétaire, la taille et l'ID — sans cœurs ni anti-raid. Là où les protections n'ont pas de solidité (`damaged-by: []`), la réparation et l'amélioration quittent le menu ; les effets, le bouclier et les protections cachées se désactivent par carte avec leur propre `enabled: false`.
+
+La hauteur d'une protection est `height` de chaque type dans `types` : `0` — toute la hauteur du monde (par défaut en survie), `N` — N blocs vers le haut et vers le bas depuis le bloc. En anarchie les protections sont des cubes, `height` = la moitié de `size` : fer 5x5x5, or 7x7x7, diamant 11x11x11, émeraude 15x15x15, netherite 31x31x31 — le bloc est caché sous terre et les raiders creusent jusqu'à lui. Une nouvelle hauteur s'applique aux nouvelles protections.
+
+### Corrections
+
+Les mines copie (`/ibmine create <nom> copy`) de toute forme se remplissent maintenant avec `reset-percent` : seuls les vrais blocs de la forme comptent, pas l'air et les vides autour.
+
+
 ## Nouveautés de la 1.2.1
 
 Remplacez le jar et redémarrez le serveur. Les sections `top-rewards` et `private-blocks` s'ajoutent seules à la fin de `config.yml` ; vos réglages restent.
@@ -149,11 +174,11 @@ Un joueur pose un bloc de protection (par défaut un bloc fabriqué de fer, d'or
 
 | Bloc | Taille | Solidité | Prix en boutique |
 |---|---|---|---|
-| Bloc de fer | 5x5 | 1 | 5,000 |
-| Bloc d'or | 7x7 | 1 | 10,000 |
-| Bloc de diamant | 11x11 | 2 | 25,000 |
-| Bloc d'émeraude | 15x15 | 3 | 50,000 |
-| Bloc de netherite | 31x31 | 5 | 150,000 |
+| Bloc de fer | 5x5x5 | 1 | 5,000 |
+| Bloc d'or | 7x7x7 | 1 | 10,000 |
+| Bloc de diamant | 11x11x11 | 2 | 25,000 |
+| Bloc d'émeraude | 15x15x15 | 3 | 50,000 |
+| Bloc de netherite | 31x31x31 | 5 | 150,000 |
 
 <p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
 
@@ -615,6 +640,7 @@ Chaque fonction ci-dessous a sa propre section dans `config.yml` avec `enabled: 
 | `ibeconomy.sign.use` | tous | Utiliser les panneaux de boutique |
 | `ibeconomy.sign.create.trade` | tous | Créer son propre panneau `[Trade]` |
 | `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Créer les panneaux serveur `[Buy]` et `[Sell]` |
+| `ibeconomy.sign.create.sellall` | op | Créer des panneaux `[SellAll]` (tout vendre en un clic) |
 | `ibeconomy.sign.admin` | op | Ouvrir et casser les coffres et panneaux de boutique des autres |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Prévenu à la connexion d'une nouvelle version d'IB Economy |

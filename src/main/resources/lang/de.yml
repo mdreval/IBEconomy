@@ -883,3 +883,11 @@ privat-unknown-type: "&cSo eine Grundstücksart gibt es nicht. Arten: &f%types%"
 privat-given: "&a%player% bekam %type% &ax%amount%."
 privat-help: "&6&lGrundstücke &7— setze einen Schutzblock, um das Gebiet zu schützen\n&e/%label% info &7— das Grundstück hier\n&e/%label% add|remove <Spieler> &7— Mitglieder\n&e/%label% list &7— deine Grundstücke\n&e/%label% view &7— Grenze zeigen\n&e/%label% menu &7— Reparatur, Schild, Effekte (oder Klick auf den Block)\n&e/%label% shield <Stunden> &7— Anti-Raid-Schild\n&e/%label% hide &7— verstecktes Grundstück\n&e/%label% shop &7— Schutzblöcke kaufen\n&e/phome [n] &7— Teleport zum Grundstück, &e/%label% sethome &7— Punkt setzen\n&e/%label% toggle &7— Schutzblöcke als normale Blöcke setzen\n&7Shift + setzen — normaler Block"
 tx-privat: "Grundstück"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "Alles"
+sign-sellall-click: "&aVerkaufen"
+sign-sellall-no-prices: "&eIn prices.yml gibt es noch keine Preise: Items eintragen (DIAMOND: 60) und /ibe reload."
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&cDein Inventar ist voll — der Rest liegt am Boden, nur du kannst ihn aufheben."

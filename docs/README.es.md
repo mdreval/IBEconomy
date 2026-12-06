@@ -53,6 +53,8 @@ Plugin de economía con varias monedas para servidores de Minecraft. Una moneda 
 - **Bedrock (1.2.0).** Los jugadores de Geyser/Floodgate ven formularios con botones en lugar de menús de cofre.
 - **Premios del top (1.2.1).** Cada semana y cada mes los 3 jugadores que más ganan en cada mapa reciben premios del tesoro automáticamente (5000 / 3000 / 1000 por defecto); los admins recargan el tesoro con `/treasury add`.
 - **Protecciones con bloques (1.2.1).** Coloca un bloque de oro o diamante y aparece una región de WorldGuard a su alrededor. Hologramas, resistencia, raids, escudo anti-raid de pago, protecciones ocultas y efectos por rubíes, `/phome`; ajustes propios para anarquía y supervivencia.
+- **Cartel [SellAll] (1.2.2).** Un clic vende todo el inventario a los precios de `prices.yml`, como `/sell all`: ponlo junto a una mina.
+- **Recogida automática en minas (1.2.2).** En las minas todo lo que cae de un bloque va directo al inventario de quien lo rompió: nadie a su lado puede quitárselo.
 
 ## Capturas de pantalla
 
@@ -137,6 +139,29 @@ Para varios servidores detrás de BungeeCord, Velocity o Waterfall con dinero co
 
 Cómo funciona: cada cambio de saldo va directo a la base como una sola orden atómica, así que el dinero no se pierde ni se gasta dos veces aunque un jugador use dos servidores a la vez. Los demás servidores reciben un mensaje corto «saldo cambiado» y vuelven a leerlo. Pagar a un jugador en otro servidor funciona, y el mensaje «has recibido dinero» le llega allí. El top, el historial, los cheques, las cuentas compartidas y las congelaciones de protección también son comunes. No hay que instalar nada en el proxy.
 
+## Novedades de 1.2.2
+
+Sustituye el jar y reinicia el servidor. `config.yml` se actualiza solo una vez: cada mapa de protecciones recibe `hologram.lines` y las protecciones de anarquía con `height: 0` pasan a ser cubos. Después los ajustes son tuyos. Una sección de `config.yml` borrada por error vuelve con sus valores por defecto.
+
+### Cartel [SellAll]
+
+Un cartel que vende todo de golpe, como `/sell all`: ponlo junto a una mina o granja. Línea 1 `[SellAll]`, línea 2 vacía (todo lo de `prices.yml`) o un objeto (`iron_ingot`). Lo crean los admins (`ibeconomy.sign.create.sellall`); funciona aunque el comando `/sell` esté apagado.
+
+### Lo que cae en la mina es para quien rompe el bloque
+
+En las minas todo lo que cae de un bloque va directo al inventario de quien lo rompió: nadie a su lado puede quitárselo. Lo que no cabe queda en el suelo, pero solo ese jugador puede recogerlo. La experiencia del mineral también va directo a él. `mines.auto-pickup: false` y `auto-pickup-exp: false` lo desactivan.
+
+### Protecciones en mapas de supervivencia
+
+`hologram.lines` elige por mapa las líneas del holograma: `type, owner, size, durability, shield, id`. La plantilla de supervivencia muestra solo tipo, dueño, tamaño e ID, sin corazones ni anti-raid. Donde las protecciones no tienen resistencia (`damaged-by: []`), reparar y mejorar desaparecen del menú; los efectos, el escudo y las protecciones ocultas se apagan por mapa con su propio `enabled: false`.
+
+La altura de una protección es `height` de cada tipo en `types`: `0` — toda la altura del mundo (por defecto en supervivencia), `N` — N bloques hacia arriba y hacia abajo desde el bloque. En anarquía las protecciones son cubos, `height` = la mitad de `size`: hierro 5x5x5, oro 7x7x7, diamante 11x11x11, esmeralda 15x15x15, netherita 31x31x31 — el bloque se esconde bajo tierra y los asaltantes cavan hasta él. Una altura nueva vale para las protecciones nuevas.
+
+### Correcciones
+
+Las minas copia (`/ibmine create <nombre> copy`) de cualquier forma ahora se rellenan con `reset-percent`: solo cuentan los bloques reales de la forma, no el aire ni los huecos alrededor.
+
+
 ## Novedades de 1.2.1
 
 Sustituye el jar y reinicia el servidor. Las secciones `top-rewards` y `private-blocks` se añaden solas al final de `config.yml`; tus ajustes se mantienen.
@@ -149,11 +174,11 @@ Un jugador coloca un bloque de protección (por defecto un bloque fabricado de h
 
 | Bloque | Tamaño | Resistencia | Precio en la tienda |
 |---|---|---|---|
-| Bloque de hierro | 5x5 | 1 | 5,000 |
-| Bloque de oro | 7x7 | 1 | 10,000 |
-| Bloque de diamante | 11x11 | 2 | 25,000 |
-| Bloque de esmeralda | 15x15 | 3 | 50,000 |
-| Bloque de netherita | 31x31 | 5 | 150,000 |
+| Bloque de hierro | 5x5x5 | 1 | 5,000 |
+| Bloque de oro | 7x7x7 | 1 | 10,000 |
+| Bloque de diamante | 11x11x11 | 2 | 25,000 |
+| Bloque de esmeralda | 15x15x15 | 3 | 50,000 |
+| Bloque de netherita | 31x31x31 | 5 | 150,000 |
 
 <p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
 
@@ -615,6 +640,7 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `ibeconomy.sign.use` | todos | Usar carteles de tienda |
 | `ibeconomy.sign.create.trade` | todos | Crear tu propio cartel `[Trade]` |
 | `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Crear carteles de servidor `[Buy]` y `[Sell]` |
+| `ibeconomy.sign.create.sellall` | op | Crear carteles `[SellAll]` (vender todo con un clic) |
 | `ibeconomy.sign.admin` | op | Abrir y romper cofres y carteles de tienda ajenos |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Aviso al entrar de una nueva versión de IB Economy |

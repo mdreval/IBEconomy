@@ -53,6 +53,8 @@ Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główn
 - **Bedrock (1.2.0).** Gracze Geyser/Floodgate widzą formularze z przyciskami zamiast menu-skrzyń.
 - **Nagrody za top (1.2.1).** Co tydzień i co miesiąc 3 graczy, którzy najwięcej zarobili na każdej mapie, automatycznie dostaje nagrody ze skarbca (domyślnie 5000 / 3000 / 1000); admini zasilają skarbiec komendą `/treasury add`.
 - **Działki z bloków (1.2.1).** Postaw blok złota lub diamentu — wokół powstaje region WorldGuard. Hologramy, wytrzymałość, rajdy, płatna tarcza anty-rajd, ukryte działki i efekty za rubiny, `/phome`; osobne ustawienia dla anarchii i survivalu.
+- **Tabliczka [SellAll] (1.2.2).** Jeden klik sprzedaje cały ekwipunek po cenach z `prices.yml`, jak `/sell all` — postaw przy kopalni.
+- **Autopodnoszenie w kopalniach (1.2.2).** W kopalniach wszystko, co wypadnie z bloku, od razu trafia do ekwipunku gracza, który go rozbił — nikt obok tego nie zabierze.
 
 ## Zrzuty ekranu
 
@@ -137,6 +139,29 @@ Dla kilku serwerów za BungeeCord, Velocity lub Waterfall ze wspólnymi pienięd
 
 Jak to działa: każda zmiana salda od razu trafia do bazy jako jedno atomowe polecenie, więc pieniądze nie giną i nie da się ich wydać dwa razy, nawet gdy gracz używa dwóch serwerów jednocześnie. Pozostałe serwery dostają krótką wiadomość „saldo się zmieniło” i odczytują je ponownie. Przelew do gracza na innym serwerze działa, a wiadomość „otrzymałeś pieniądze” dotrze tam, gdzie on jest. Ranking, historia, czeki, konta wspólne i zamrożenia ochrony też są wspólne. Na samym proxy nic nie trzeba instalować.
 
+## Nowości w 1.2.2
+
+Podmień jar i zrestartuj serwer. `config.yml` zaktualizuje się sam jeden raz: każda mapa działek dostanie `hologram.lines`, a działki na anarchii z `height: 0` staną się sześcianami. Dalej ustawienia należą do ciebie. Przypadkiem usunięta sekcja `config.yml` wróci z wartościami domyślnymi.
+
+### Tabliczka [SellAll]
+
+Tabliczka, która sprzedaje wszystko naraz, jak `/sell all` — postaw ją przy kopalni lub farmie. Linia 1 `[SellAll]`, linia 2 pusta (wszystko z `prices.yml`) lub jeden przedmiot (`iron_ingot`). Tworzą ją admini (`ibeconomy.sign.create.sellall`); działa, nawet gdy komenda `/sell` jest wyłączona.
+
+### Łup z kopalni trafia do tego, kto rozbił blok
+
+W kopalniach wszystko, co wypadnie z bloku, od razu trafia do ekwipunku gracza, który go rozbił — nikt obok tego nie zabierze. Co się nie zmieści, leży na ziemi, ale podnieść może tylko on. Doświadczenie z rudy też trafia od razu do niego. `mines.auto-pickup: false` i `auto-pickup-exp: false` wyłączają to.
+
+### Działki na mapach survival
+
+`hologram.lines` wybiera dla każdej mapy linie hologramu: `type, owner, size, durability, shield, id`. Szablon survival pokazuje tylko rodzaj, właściciela, rozmiar i ID — bez serduszek i anty-rajdu. Gdzie działki nie mają wytrzymałości (`damaged-by: []`), naprawa i ulepszanie znikają z menu; efekty, tarczę i ukryte działki wyłącza się dla mapy ich własnym `enabled: false`.
+
+Wysokość działki to `height` każdego rodzaju w `types`: `0` — cała wysokość świata (domyślnie na survivalu), `N` — N bloków w górę i w dół od bloku. Na anarchii działki są sześcianami, `height` = połowa `size`: żelazo 5x5x5, złoto 7x7x7, diament 11x11x11, szmaragd 15x15x15, netheryt 31x31x31 — blok chowa się pod ziemią, a rajderzy się do niego dokopują. Nowa wysokość działa dla nowych działek.
+
+### Poprawki
+
+Kopalnie-kopie (`/ibmine create <nazwa> copy`) dowolnego kształtu odnawiają się teraz przy `reset-percent`: liczą się tylko prawdziwe bloki kształtu, a nie powietrze i puste miejsca wokół.
+
+
 ## Nowości w 1.2.1
 
 Podmień jar i zrestartuj serwer. Sekcje `top-rewards` i `private-blocks` same dopiszą się na końcu `config.yml`; twoje ustawienia zostają.
@@ -149,11 +174,11 @@ Gracz stawia blok działki (domyślnie wytworzony blok żelaza, złota, diamentu
 
 | Blok | Rozmiar | Wytrzymałość | Cena w sklepie |
 |---|---|---|---|
-| Blok żelaza | 5x5 | 1 | 5,000 |
-| Blok złota | 7x7 | 1 | 10,000 |
-| Blok diamentu | 11x11 | 2 | 25,000 |
-| Blok szmaragdu | 15x15 | 3 | 50,000 |
-| Blok netherytu | 31x31 | 5 | 150,000 |
+| Blok żelaza | 5x5x5 | 1 | 5,000 |
+| Blok złota | 7x7x7 | 1 | 10,000 |
+| Blok diamentu | 11x11x11 | 2 | 25,000 |
+| Blok szmaragdu | 15x15x15 | 3 | 50,000 |
+| Blok netherytu | 31x31x31 | 5 | 150,000 |
 
 <p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
 
@@ -615,6 +640,7 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.sign.use` | wszyscy | Korzystanie z tabliczek sklepu |
 | `ibeconomy.sign.create.trade` | wszyscy | Tworzenie własnej tabliczki `[Trade]` |
 | `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Tworzenie tabliczek serwera `[Buy]` i `[Sell]` |
+| `ibeconomy.sign.create.sellall` | op | Tworzenie tabliczek `[SellAll]` (sprzedaż wszystkiego jednym klikiem) |
 | `ibeconomy.sign.admin` | op | Otwieranie i niszczenie cudzych skrzyń i tabliczek sklepów |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Informacja przy wejściu o nowej wersji IB Economy |

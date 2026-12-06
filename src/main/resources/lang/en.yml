@@ -885,3 +885,11 @@ privat-unknown-type: "&cNo such private type. Types: &f%types%"
 privat-given: "&aGave %player% %type% &ax%amount%."
 privat-help: "&6&lPrivates &7— place a private block to protect the area\n&e/%label% info &7— the private here\n&e/%label% add|remove <player> &7— members\n&e/%label% list &7— your privates\n&e/%label% view &7— show the border\n&e/%label% menu &7— repair, shield, effects (or click the block)\n&e/%label% shield <hours> &7— anti-raid shield\n&e/%label% hide &7— hidden private\n&e/%label% shop &7— buy private blocks\n&e/phome [n] &7— teleport to your private, &e/%label% sethome &7— set the point\n&e/%label% toggle &7— place private blocks as normal blocks\n&7Shift + place — a normal block"
 tx-privat: "Private block"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "Everything"
+sign-sellall-click: "&aClick to sell"
+sign-sellall-no-prices: "&eprices.yml has no prices yet: add items there (DIAMOND: 60) and run /ibe reload."
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&cYour inventory is full — the rest is on the ground, only you can pick it up."

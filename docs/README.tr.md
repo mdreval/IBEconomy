@@ -53,6 +53,8 @@ Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar 
 - **Bedrock (1.2.0).** Geyser/Floodgate oyuncuları sandık menüleri yerine butonlu formlar görür.
 - **Sıralama ödülleri (1.2.1).** Her hafta ve her ay her haritada en çok kazanan 3 oyuncu hazineden otomatik ödül alır (varsayılan 5000 / 3000 / 1000); yöneticiler hazineyi `/treasury add` ile doldurur.
 - **Blokla koruma (1.2.1).** Altın veya elmas blok koy — çevresinde bir WorldGuard bölgesi oluşur. Hologramlar, dayanıklılık, baskınlar, ücretli baskın kalkanı, gizli korumalar ve yakut karşılığı efektler, `/phome`; anarşi ve hayatta kalma için ayrı ayarlar.
+- **[SellAll] tabelası (1.2.2).** Tek tık envanterdeki her şeyi `prices.yml` fiyatlarıyla satar, `/sell all` gibi — bir madenin yanına koyun.
+- **Madende otomatik toplama (1.2.2).** Madenlerde bloktan düşen her şey doğrudan onu kıran oyuncunun envanterine gider — yanındaki kimse alamaz.
 
 ## Ekran görüntüleri
 
@@ -137,6 +139,29 @@ BungeeCord, Velocity veya Waterfall arkasında parası ortak olan birden fazla s
 
 Nasıl çalışır: her bakiye değişikliği tek bir atomik komutla doğrudan veritabanına yazılır, bu yüzden bir oyuncu iki sunucuyu aynı anda kullansa bile para kaybolmaz ve iki kez harcanamaz. Diğer sunucular kısa bir "bakiye değişti" mesajı alır ve bakiyeyi yeniden okur. Başka sunucudaki oyuncuya ödeme çalışır ve "para aldın" mesajı onu orada bulur. Sıralama, geçmiş, çekler, ortak hesaplar ve koruma dondurmaları da ortaktır. Proxy'nin kendisine bir şey kurmak gerekmez.
 
+## 1.2.2'deki yenilikler
+
+Jar dosyasını değiştirip sunucuyu yeniden başlatın. `config.yml` bir kez kendini günceller: her koruma haritasına `hologram.lines` eklenir ve `height: 0` olan anarşi korumaları küp olur. Sonrasında ayarlar sizindir. `config.yml` içinden yanlışlıkla silinen bir bölüm varsayılan değerleriyle geri gelir.
+
+### [SellAll] tabelası
+
+`/sell all` gibi her şeyi tek seferde satan tabela — bir madenin veya çiftliğin yanına koyun. 1. satır `[SellAll]`, 2. satır boş (`prices.yml` içindeki her şey) ya da tek eşya (`iron_ingot`). Yöneticiler oluşturur (`ibeconomy.sign.create.sellall`); `/sell` komutu kapalıyken de çalışır.
+
+### Madendeki ganimet bloğu kırana gider
+
+Madenlerde bloktan düşen her şey doğrudan onu kıran oyuncunun envanterine gider — yanındaki kimse alamaz. Sığmayan yerde kalır ama onu sadece o oyuncu alabilir. Cevherden gelen deneyim de doğrudan ona gider. `mines.auto-pickup: false` ve `auto-pickup-exp: false` kapatır.
+
+### Hayatta kalma haritalarında korumalar
+
+`hologram.lines` her harita için hologram satırlarını seçer: `type, owner, size, durability, shield, id`. Hayatta kalma şablonu sadece tür, sahip, boyut ve ID gösterir — kalp ve baskın kalkanı yok. Korumaların dayanıklılığı olmayan yerde (`damaged-by: []`) onarım ve yükseltme menüden kalkar; efektler, kalkan ve gizli korumalar harita başına kendi `enabled: false` ayarıyla kapanır.
+
+Korumanın yüksekliği `types` içindeki her türün `height` değeridir: `0` — dünyanın tüm yüksekliği (hayatta kalmada varsayılan), `N` — bloktan N blok yukarı ve aşağı. Anarşide korumalar küptür, `height` = `size` değerinin yarısı: demir 5x5x5, altın 7x7x7, elmas 11x11x11, zümrüt 15x15x15, netherit 31x31x31 — blok yerin altına saklanır, baskıncılar ona kadar kazar. Yeni yükseklik yeni korumalar için geçerlidir.
+
+### Düzeltmeler
+
+Her şekildeki kopya madenler (`/ibmine create <ad> copy`) artık `reset-percent` ile yenileniyor: sadece şeklin gerçek blokları sayılır, etrafındaki hava ve boşluklar sayılmaz.
+
+
 ## 1.2.1'deki yenilikler
 
 Jar dosyasını değiştirip sunucuyu yeniden başlatın. `top-rewards` ve `private-blocks` bölümleri `config.yml` sonuna kendiliğinden eklenir; ayarlarınız korunur.
@@ -149,11 +174,11 @@ Oyuncu bir koruma bloğu koyar (varsayılan olarak üretilmiş demir, altın, el
 
 | Blok | Boyut | Dayanıklılık | Mağaza fiyatı |
 |---|---|---|---|
-| Demir blok | 5x5 | 1 | 5,000 |
-| Altın blok | 7x7 | 1 | 10,000 |
-| Elmas blok | 11x11 | 2 | 25,000 |
-| Zümrüt blok | 15x15 | 3 | 50,000 |
-| Netherit blok | 31x31 | 5 | 150,000 |
+| Demir blok | 5x5x5 | 1 | 5,000 |
+| Altın blok | 7x7x7 | 1 | 10,000 |
+| Elmas blok | 11x11x11 | 2 | 25,000 |
+| Zümrüt blok | 15x15x15 | 3 | 50,000 |
+| Netherit blok | 31x31x31 | 5 | 150,000 |
 
 <p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
 
@@ -615,6 +640,7 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `ibeconomy.sign.use` | herkes | Mağaza tabelalarını kullanma |
 | `ibeconomy.sign.create.trade` | herkes | Kendi `[Trade]` tabelasını oluşturma |
 | `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Sunucu `[Buy]` ve `[Sell]` tabelaları oluşturma |
+| `ibeconomy.sign.create.sellall` | op | `[SellAll]` tabelaları oluştur (her şeyi tek tıkla sat) |
 | `ibeconomy.sign.admin` | op | Başkalarının mağaza sandıklarını ve tabelalarını açma ve kırma |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Girişte yeni IB Economy sürümü bildirimi |

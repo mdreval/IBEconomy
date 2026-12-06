@@ -876,3 +876,11 @@ privat-unknown-type: "&cНет такого вида привата. Виды: &
 privat-given: "&aВыдано %player%: %type% &ax%amount%."
 privat-help: "&6&lПриваты &7— поставьте блок привата, чтобы защитить место\n&e/%label% info &7— приват, где вы стоите\n&e/%label% add|remove <игрок> &7— участники\n&e/%label% list &7— ваши приваты\n&e/%label% view &7— показать границу\n&e/%label% menu &7— починка, щит, эффекты (или клик по блоку)\n&e/%label% shield <часы> &7— анти-рейд щит\n&e/%label% hide &7— скрытый приват\n&e/%label% shop &7— купить блоки привата\n&e/phome [n] &7— телепорт в свой приват, &e/%label% sethome &7— задать точку\n&e/%label% toggle &7— ставить блоки привата как обычные\n&7Shift + поставить — обычный блок"
 tx-privat: "Приват"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "Всё"
+sign-sellall-click: "&aКлик-продажа"
+sign-sellall-no-prices: "&eВ prices.yml пока нет цен: добавьте предметы (DIAMOND: 60) и сделайте /ibe reload."
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&cИнвентарь полон — остальное лежит на земле, поднять можете только вы."

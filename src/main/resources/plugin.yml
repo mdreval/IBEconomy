@@ -54,6 +54,7 @@ permissions:
       ibeconomy.privat.admin: true
       ibeconomy.sign.create.buy: true
       ibeconomy.sign.create.sell: true
+      ibeconomy.sign.create.sellall: true
       ibeconomy.sign.admin: true
   ibeconomy.pay.all:
     description: /pay * <amount> — pay every online player
@@ -162,7 +163,7 @@ permissions:
     description: /trade — safe trade window
     default: true
   ibeconomy.sign.use:
-    description: Use [Buy], [Sell] and [Trade] signs
+    description: Use [Buy], [Sell], [SellAll] and [Trade] signs
     default: true
   ibeconomy.sign.create.trade:
     description: Create your own [Trade] shop sign on a chest
@@ -172,6 +173,9 @@ permissions:
     default: op
   ibeconomy.sign.create.sell:
     description: Create server [Sell] signs
+    default: op
+  ibeconomy.sign.create.sellall:
+    description: Create [SellAll] signs — sell everything at prices.yml prices with one click
     default: op
   ibeconomy.sign.admin:
     description: Open, break and edit other players' shop chests and signs

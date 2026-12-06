@@ -1,4 +1,56 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.1" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.2" alt="IB Economy"></p>
+
+## IB Economy 1.2.2
+
+**English**
+
+Replace the jar and restart the server. New settings (`mines.auto-pickup`, `hologram.lines` in every privat map) are added to `config.yml` by themselves; your values stay as they are.
+
+[SellAll] sign
+- One click sells everything in the inventory at `prices.yml` prices, like `/sell all` (put it next to a mine). Line 2: empty (everything) or one item (`iron_ingot`). Admins create it (`ibeconomy.sign.create.sellall`); works even with the `/sell` command off.
+
+Mine auto-pickup
+- In mines everything that drops from a block goes straight into the breaker's inventory, so nobody nearby can take it. What doesn't fit stays on the ground, but only that player can pick it up. Ore experience goes to them too. `mines.auto-pickup` / `auto-pickup-exp` (on by default).
+
+Privates on survival maps
+- `hologram.lines` per map picks the hologram lines (`type, owner, size, durability, shield, id`); the survival template shows type, owner, size and ID only. Without durability (`damaged-by: []`) repair and upgrade leave the menu; effects, shield and hidden privates turn off per map with `enabled: false`.
+
+Privat height
+- Anarchy privates are now cubes: `height` = half of `size` (iron 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15, netherite 31x31x31) — the block is hidden underground and raiders dig to it. Survival keeps `height: 0` (full world height). `height` is set per type in `types`; a new height applies to new privates.
+- On the first start anarchy types with `height: 0` in your `config.yml` become cubes once. Types with another height are left alone.
+
+Fixes
+- Copy mines (`/ibmine create <name> copy`) of any shape now refill at `reset-percent`: only the real blocks of the shape count, not the air around it.
+- One-time config upgrade: on the first start `hologram.lines` is added to every map of `private-blocks.maps` that has none (your own map names too), and `config-version: 1` is written at the top of `config.yml`. Nothing else is changed; if you later remove or edit `lines`, they are not brought back.
+- Any section or top-level setting removed from `config.yml` by mistake (including those from 1.0) comes back with its defaults at the end of the file on the next start. Before, only sections added since 1.1 came back. Maps removed from `private-blocks.maps` stay removed.
+- `durability` and `shield` lines are hidden on a map without durability or with the shield off, even if `hologram.lines` lists them.
+
+New permission: `ibeconomy.sign.create.sellall` (op, part of `ibeconomy.admin`).
+
+**Русский**
+
+Замените jar и перезапустите сервер. Новые настройки (`mines.auto-pickup`, `hologram.lines` в каждой карте приватов) сами допишутся в `config.yml`, ваши значения не меняются.
+
+Табличка [SellAll]
+- Один клик продаёт всё из инвентаря по ценам `prices.yml`, как `/sell all` (поставьте у шахты). Строка 2: пусто (всё) или один предмет (`iron_ingot`). Создают админы (`ibeconomy.sign.create.sellall`); работает, даже если команда `/sell` выключена.
+
+Автоподбор в шахтах
+- В шахтах всё, что выпало из блока, сразу попадает в инвентарь тому, кто его сломал, — стоящие рядом не заберут. Не влезло — лежит на земле, но поднять может только он. Опыт из руды тоже сразу ему. `mines.auto-pickup` / `auto-pickup-exp` (включено).
+
+Приваты на картах выживания
+- `hologram.lines` для каждой карты выбирает строки голограммы (`type, owner, size, durability, shield, id`); в заготовке выживания — только вид, владелец, размер и ID. Без прочности (`damaged-by: []`) починка и улучшение пропадают из меню; эффекты, щит и скрытый приват выключаются для карты через `enabled: false`.
+
+Высота привата
+- Приваты анархии теперь кубы: `height` = половина `size` (железный 5x5x5, золотой 7x7x7, алмазный 11x11x11, изумрудный 15x15x15, незеритовый 31x31x31) — блок прячут под землёй, рейдеры докапываются до него. На выживании остаётся `height: 0` (на всю высоту мира). `height` задаётся у каждого вида в `types`; новая высота действует на новые приваты.
+- При первом запуске виды анархии с `height: 0` в вашем `config.yml` один раз станут кубами. Виды с другой высотой не трогаются.
+
+Исправления
+- Шахты в режиме копии (`/ibmine create <имя> copy`) любой формы теперь обновляются по `reset-percent`: считаются только настоящие блоки фигуры, а не воздух вокруг.
+- Разовое обновление конфига: при первом запуске в каждую карту `private-blocks.maps`, где нет `hologram.lines`, дописывается эта строка (в том числе в карты с вашими названиями), а в начало `config.yml` — `config-version: 1`. Больше ничего не меняется; если потом удалить или изменить `lines`, они не вернутся.
+- Любой раздел или настройка верхнего уровня, случайно удалённые из `config.yml` (в том числе из 1.0), при следующем запуске возвращаются в конец файла со значениями по умолчанию. Раньше возвращались только разделы, добавленные начиная с 1.1. Удалённые карты из `private-blocks.maps` не возвращаются.
+- Строки `durability` и `shield` не показываются на карте без прочности или с выключенным щитом, даже если они есть в `hologram.lines`.
+
+Новое право: `ibeconomy.sign.create.sellall` (op, входит в `ibeconomy.admin`).
 
 ## IB Economy 1.2.1
 

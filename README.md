@@ -53,6 +53,8 @@ A multi-currency economy plugin for Minecraft servers. One primary currency for 
 - **Bedrock (1.2.0).** Geyser/Floodgate players get forms with buttons instead of chest menus.
 - **Top rewards (1.2.1).** Every week and every month the top 3 earners of each map get prizes from the treasury automatically (5000 / 3000 / 1000 by default); admins can top up the treasury with `/treasury add`.
 - **Block privates (1.2.1).** Place a gold or diamond block — a WorldGuard region appears around it. Holograms, durability, raids, a paid anti-raid shield, hidden privates and effects for rubies, `/phome`; separate settings for anarchy and survival maps.
+- **[SellAll] sign (1.2.2).** One click sells everything in the inventory at `prices.yml` prices, like `/sell all` — put it next to a mine.
+- **Mine auto-pickup (1.2.2).** In mines everything that drops from a block goes straight into the inventory of the player who broke it — nobody standing next to them can take it.
 
 ## Screenshots
 
@@ -137,6 +139,29 @@ For several servers behind BungeeCord, Velocity or Waterfall that share money:
 
 How it works: every balance change goes straight to the database as one atomic statement, so money cannot be lost or spent twice, even if a player uses two servers at once. The other servers get a short "balance changed" message and re-read that balance. Paying a player on another server works, and the "you received money" message reaches them there. The top, history, banknotes, shared accounts and protection freezes are shared too. Nothing has to be installed on the proxy itself.
 
+## What's new in 1.2.2
+
+Replace the jar and restart the server. `config.yml` updates itself once: `hologram.lines` is added to every privat map, and anarchy privates with `height: 0` become cubes. After that the settings are yours. Any section removed from `config.yml` by mistake comes back with its defaults.
+
+### [SellAll] sign
+
+A sign that sells everything at once, like `/sell all` — put it next to a mine or a farm. Line 1 `[SellAll]`, line 2 empty (everything listed in `prices.yml`) or one item (`iron_ingot`). Admins create it (`ibeconomy.sign.create.sellall`); it works even when the `/sell` command is off.
+
+### Mine drops go to the one who broke the block
+
+In mines everything that drops from a block goes straight into the inventory of the player who broke it — nobody standing next to them can take it. What doesn't fit stays on the ground, but only that player can pick it up. Ore experience goes to them too. `mines.auto-pickup: false` and `auto-pickup-exp: false` turn it off.
+
+### Privates on survival maps
+
+`hologram.lines` per map picks the hologram lines: `type, owner, size, durability, shield, id`. The survival template shows only type, owner, size and ID — no hearts and no anti-raid. Where privates have no durability (`damaged-by: []`) repair and upgrade leave the menu; effects, the shield and hidden privates are turned off per map with their own `enabled: false`.
+
+Privat height is `height` of each type in `types`: `0` — full world height (the survival default), `N` — N blocks up and down from the block. On anarchy privates are cubes, `height` = half of `size`: iron 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15, netherite 31x31x31 — the block is hidden underground and raiders dig to it. A new height applies to new privates.
+
+### Fixes
+
+Copy mines (`/ibmine create <name> copy`) of any shape now refill at `reset-percent`: only the real blocks of the shape count, not the air and empty spots around it.
+
+
 ## What's new in 1.2.1
 
 Replace the jar and restart the server. The `top-rewards` and `private-blocks` sections are added to the end of `config.yml` by themselves; your settings stay.
@@ -149,11 +174,11 @@ A player places a private block (by default a crafted iron, gold, diamond, emera
 
 | Block | Size | Durability | Shop price |
 |---|---|---|---|
-| Iron block | 5x5 | 1 | 5,000 |
-| Gold block | 7x7 | 1 | 10,000 |
-| Diamond block | 11x11 | 2 | 25,000 |
-| Emerald block | 15x15 | 3 | 50,000 |
-| Netherite block | 31x31 | 5 | 150,000 |
+| Iron block | 5x5x5 | 1 | 5,000 |
+| Gold block | 7x7x7 | 1 | 10,000 |
+| Diamond block | 11x11x11 | 2 | 25,000 |
+| Emerald block | 15x15x15 | 3 | 50,000 |
+| Netherite block | 31x31x31 | 5 | 150,000 |
 
 <p align="center"><img src="docs/images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
 
@@ -615,6 +640,7 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `ibeconomy.sign.use` | everyone | Use shop signs |
 | `ibeconomy.sign.create.trade` | everyone | Create your own `[Trade]` sign |
 | `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Create server `[Buy]` and `[Sell]` signs |
+| `ibeconomy.sign.create.sellall` | op | Create `[SellAll]` signs (sell everything with one click) |
 | `ibeconomy.sign.admin` | op | Open and break other players' shop chests and signs |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.update.notify` | op | Told on join about a new IB Economy version |

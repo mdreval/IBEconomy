@@ -883,3 +883,11 @@ privat-unknown-type: "&cNie ma takiego rodzaju działki. Rodzaje: &f%types%"
 privat-given: "&aDano %player%: %type% &ax%amount%."
 privat-help: "&6&lDziałki &7— postaw blok działki, aby chronić teren\n&e/%label% info &7— działka tutaj\n&e/%label% add|remove <gracz> &7— członkowie\n&e/%label% list &7— twoje działki\n&e/%label% view &7— pokaż granicę\n&e/%label% menu &7— naprawa, tarcza, efekty (lub klik w blok)\n&e/%label% shield <godziny> &7— tarcza anty-rajd\n&e/%label% hide &7— ukryta działka\n&e/%label% shop &7— kup bloki działek\n&e/phome [n] &7— teleport na działkę, &e/%label% sethome &7— ustaw punkt\n&e/%label% toggle &7— stawiaj bloki działek jak zwykłe\n&7Shift + postaw — zwykły blok"
 tx-privat: "Działka"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "Wszystko"
+sign-sellall-click: "&aSprzedaj"
+sign-sellall-no-prices: "&eW prices.yml nie ma jeszcze cen: dodaj przedmioty (DIAMOND: 60) i wpisz /ibe reload."
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&cEkwipunek pełny — reszta leży na ziemi, tylko ty możesz ją podnieść."

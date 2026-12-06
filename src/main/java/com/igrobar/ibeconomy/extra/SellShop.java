@@ -49,9 +49,7 @@ public final class SellShop extends Feature {
     @Override
     protected void reloaded() {
         this.prices.clear();
-        if (!this.enabled) {
-            return;
-        }
+        // Цены читаются и при выключенной /sell: ими пользуются таблички [SellAll]. / Prices load even with /sell off: [SellAll] signs use them.
         File file = new File(this.plugin.getDataFolder(), "prices.yml");
         if (!file.exists() && this.plugin.getResource("prices.yml") != null) {
             this.plugin.saveResource("prices.yml", false);
@@ -83,6 +81,16 @@ public final class SellShop extends Feature {
     }
 
     /** Цена за 1 штуку на карте (null — не покупается). / Price per item on a map (null — not bought). */
+    /** Есть ли хоть одна цена в prices.yml. / Whether prices.yml has any price. */
+    boolean hasPrices() {
+        for (Map<Material, BigDecimal> map : this.prices.values()) {
+            if (!map.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     BigDecimal price(Material material, String group) {
         Map<Material, BigDecimal> map = this.prices.get(group.toLowerCase(Locale.ROOT));
         if (map != null && map.containsKey(material)) {

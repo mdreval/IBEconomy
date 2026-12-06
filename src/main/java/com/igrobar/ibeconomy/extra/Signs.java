@@ -92,15 +92,21 @@ public final class Signs extends Feature implements Listener {
     }
 
     private String tag(String type) {
+        if (type.equals("sellall")) {
+            return this.config.getString("tags.sellall", "[SellAll]");
+        }
         return this.config.getString("tags." + type, "[" + Character.toUpperCase(type.charAt(0)) + type.substring(1) + "]");
     }
 
     private String typeOf(String firstLine) {
         String line = com.igrobar.ibeconomy.util.Text.strip(firstLine == null ? "" : firstLine).trim();
-        for (String type : List.of("buy", "sell", "trade")) {
+        for (String type : List.of("buy", "sell", "trade", "sellall")) {
             if (line.equalsIgnoreCase(com.igrobar.ibeconomy.util.Text.strip(this.tag(type)))) {
                 return type;
             }
+        }
+        if (line.equalsIgnoreCase("[SellAll]") || line.equalsIgnoreCase("[Sell All]")) {
+            return "sellall";
         }
         return null;
     }
@@ -120,6 +126,10 @@ public final class Signs extends Feature implements Listener {
         if (!player.hasPermission("ibeconomy.sign.create." + type)) {
             this.send(player, "no-permission");
             event.setCancelled(true);
+            return;
+        }
+        if (type.equals("sellall")) {
+            this.createSellAll(event, player);
             return;
         }
         Integer amount = parseAmount(event.getLine(1));
@@ -240,6 +250,54 @@ public final class Signs extends Feature implements Listener {
             }
             sign.update(true, false);
         }, 1L);
+        this.send(player, "sign-created");
+    }
+
+    /**
+     * [SellAll]: клик — продать серверу всё из инвентаря по ценам prices.yml (как /sell all). Строка 2 — пусто или all,
+     * либо один предмет (например, iron_ingot) — тогда продаётся только он.
+     * [SellAll]: a click sells everything in the inventory at prices.yml prices (like /sell all). Line 2 — empty or all,
+     * or one item (for example iron_ingot) — then only that item is sold.
+     */
+    private void createSellAll(SignChangeEvent event, Player player) {
+        String filter = com.igrobar.ibeconomy.util.Text.strip(event.getLine(1) == null ? "" : event.getLine(1)).trim();
+        if (filter.isEmpty()) {
+            filter = com.igrobar.ibeconomy.util.Text.strip(event.getLine(2) == null ? "" : event.getLine(2)).trim();
+        }
+        Material only = null;
+        if (!filter.isEmpty() && !filter.equalsIgnoreCase("all") && !filter.equals("*")) {
+            only = Material.matchMaterial(filter.replace(' ', '_'));
+            if (only == null || !only.isItem() || only.isAir()) {
+                this.send(player, "sign-bad-item", "%input%", filter);
+                event.setCancelled(true);
+                return;
+            }
+        }
+        event.setLine(0, com.igrobar.ibeconomy.util.Text.color(this.config.getString("colors.sellall", "&1") + this.tag("sellall")));
+        event.setLine(1, only == null ? cut(this.plugin.lang().get(player, "sign-sellall-everything"), 15) : cut(itemName(new ItemStack(only)), 15));
+        event.setLine(2, "");
+        event.setLine(3, cut(com.igrobar.ibeconomy.util.Text.color(this.plugin.lang().get(player, "sign-sellall-click")), 15));
+        String encoded = encode(new ItemStack(only == null ? Material.CHEST : only));
+        int amount = only == null ? 0 : 1; // 0 — всё / 0 — everything
+        Block block = event.getBlock();
+        this.plugin.tasks().playerLater(player, () -> {
+            if (!(block.getState() instanceof Sign sign)) {
+                return;
+            }
+            PersistentDataContainer data = sign.getPersistentDataContainer();
+            data.set(this.keyType, PersistentDataType.STRING, "sellall");
+            data.set(this.keyAmount, PersistentDataType.INTEGER, amount);
+            data.set(this.keyItem, PersistentDataType.STRING, encoded);
+            try {
+                sign.setWaxed(true);
+            } catch (Throwable ignored) {
+                // старое ядро / old server core
+            }
+            sign.update(true, false);
+        }, 1L);
+        if (!this.plugin.extras().sell().hasPrices()) {
+            this.send(player, "sign-sellall-no-prices");
+        }
         this.send(player, "sign-created");
     }
 
@@ -405,6 +463,7 @@ public final class Signs extends Feature implements Listener {
         switch (shop.type()) {
             case "buy" -> this.serverBuy(player, shop);
             case "sell" -> this.serverSell(player, shop);
+            case "sellall" -> this.plugin.extras().sell().sell(player, shop.amount() == 0 ? "all" : shop.item().getType().name().toLowerCase(Locale.ROOT), "sign");
             default -> {
                 if (owner) {
                     Container container = this.container(block);

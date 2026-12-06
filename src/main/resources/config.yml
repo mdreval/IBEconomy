@@ -5,6 +5,10 @@
 #  После правки / after editing: /ibeconomy reload
 # ============================================================================
 
+# Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
+# Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
+config-version: 1
+
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
 #
@@ -1022,6 +1026,13 @@ trade:
 # [Trade] — a player shop: right click buys from the chest, left click sells into it; the owner gets the money.
 # hand — the item in your hand (with enchantments and name). A currency may follow the price: 100 rubies.
 # Someone else's shop chest can't be opened, broken, blown up or emptied by a hopper.
+#
+# [SellAll] (1.2.1) — клик продаёт серверу всё из инвентаря по ценам prices.yml, как /sell all (например, у шахты).
+#   Строка 2: пусто или all — всё, что есть в prices.yml; имя предмета (iron_ingot) — только он. Создают админы
+#   (ibeconomy.sign.create.sellall). Работает и при выключенной команде /sell; disabled-maps и daily-limit из sell действуют.
+# [SellAll] (1.2.1) — a click sells everything in the inventory at prices.yml prices, like /sell all (e.g. next to a mine).
+#   Line 2: empty or all — everything listed in prices.yml; an item name (iron_ingot) — only that item. Admins create them
+#   (ibeconomy.sign.create.sellall). Works even with the /sell command off; sell's disabled-maps and daily-limit apply.
 signs:
   enabled: true
   currency: ""
@@ -1029,10 +1040,12 @@ signs:
     buy: "[Buy]"
     sell: "[Sell]"
     trade: "[Trade]"
+    sellall: "[SellAll]"
   colors:
     buy: "&1"
     sell: "&1"
     trade: "&1"
+    sellall: "&1"
 
 # ----------------------------------------------------------------------------
 #  Голограммы топа / Top holograms
@@ -1416,6 +1429,7 @@ earnings:
 #                                            и будет восстанавливать ровно так (перестроили — /ibmine copy hub)
 # 3) Настроить: /ibmine set|unset <имя> <блок> [вес], /ibmine interval <имя> <минуты> (0 — без таймера),
 #    /ibmine percent <имя> <0-100>, /ibmine reset|info|delete <имя>, /ibmine list.
+#    В режиме копии percent считается от настоящих блоков фигуры: воздух и пустоты внутри зоны не считаются.
 # Плейсхолдеры: %ibeco_mine_<имя>_reset% — до обновления, %ibeco_mine_<имя>_left% — сколько % осталось.
 #
 # A zone that refills with ore by itself: on a timer (interval) or when percent % is dug out.
@@ -1434,6 +1448,7 @@ earnings:
 #                                            and put back exactly (rebuilt it — /ibmine copy hub)
 # 3) Tune: /ibmine set|unset <name> <block> [weight], /ibmine interval <name> <minutes> (0 — no timer),
 #    /ibmine percent <name> <0-100>, /ibmine reset|info|delete <name>, /ibmine list.
+#    In copy mode percent counts the real blocks of the shape: air and empty spots inside the box don't count.
 # Placeholders: %ibeco_mine_<name>_reset% — time to refill, %ibeco_mine_<name>_left% — % left.
 #
 # Так выглядит шахта в mines.yml (можно править руками и сделать /ibe reload):
@@ -1452,6 +1467,11 @@ mines:
   aliases: [mine]
   default-blocks: {STONE: 60, COAL_ORE: 20, IRON_ORE: 15, GOLD_ORE: 5, DIAMOND_ORE: 3}   # смесь для /ibmine create <имя> / the mix for /ibmine create <name>
   wand-item: GOLDEN_AXE   # топорик /ibmine wand (WorldEdit — деревянный) / the /ibmine wand axe (WorldEdit uses a wooden one)
+  # Добыча сразу в инвентарь тому, кто сломал блок: рядом стоящие не подберут. Не влезло — лежит на земле, но поднять может
+  # только он. auto-pickup-exp — опыт из руды тоже сразу ему. / Drops go straight into the breaker's inventory, so nobody
+  # nearby takes them; what doesn't fit stays on the ground for the breaker only. auto-pickup-exp — ore experience too.
+  auto-pickup: true
+  auto-pickup-exp: true
 
 # ----------------------------------------------------------------------------
 #  Подоходный налог / Income tax
@@ -1687,7 +1707,11 @@ top-rewards:
 #  Приваты блоками / Private blocks (WorldGuard 7)
 # ----------------------------------------------------------------------------
 # Игрок ставит блок из types (например, скрафченный золотой блок) — вокруг создаётся регион WorldGuard размером
-# size x size (на всю высоту мира или height блоков вверх и вниз), игрок — владелец.
+# size x size, игрок — владелец.
+# Высота — height у каждого вида в types: 0 — на всю высоту мира (от бедрока до неба), N — на N блоков вверх и вниз от блока.
+#   Анархия: куб, height = половина size (iron 5 → 2: 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
+#   netherite 31 → 15: 31x31x31) — блок прячут под землёй, рейдеры докапываются до него. Выживание: height: 0.
+#   Новая высота действует на новые приваты; поставленные остаются прежнего размера.
 # maps — у каждой карты свои настройки: подпись (anarchy, survival — любое имя), worlds — миры этой карты (имена, как в папке
 # сервера; ад и энд — отдельные миры), и все настройки ниже. Нужна ещё карта — скопируйте блок и поменяйте имя и worlds.
 # В мирах, которых нет ни в одной карте, блок ставится как обычный. enabled: false — карта выключена.
@@ -1712,6 +1736,9 @@ top-rewards:
 # effects — эффекты для хозяина и участников, пока они внутри своего привата (на minutes минут); currency: "" — деньги карты,
 #   rubies — рубины; types — для каких видов приватов (пусто — для всех).
 # enter-leave-message: chat | actionbar | off — сообщение, когда входишь в свой приват и выходишь из него (чужие не видно).
+# hologram.lines — какие строки показывать над блоком: type, owner, size, durability (сердечки), shield (анти-рейд), id.
+#   На выживании хватит [type, owner, size, id]. Без durability нет починки и улучшения в меню; сами эффекты,
+#   щит и скрытый приват выключаются в effects/shield/hide (enabled: false).
 # home — /phome [номер]: телепорт в свой приват; from-worlds — откуда можно (пусто — отовсюду, например [anarchy_hub]),
 #   warmup-seconds — сколько стоять не двигаясь. home-command — имя команды (общее для всех карт).
 # shop — /privat shop: блоки привата за деньги; worlds — где ещё открывается (кроме миров карты; например хаб анархии),
@@ -1723,7 +1750,11 @@ top-rewards:
 # Плейсхолдеры: %ibeco_privat_count%, %ibeco_privat_limit%, %ibeco_privat_raid%, %ibeco_privat_here_owner|type|hp|max|shield%.
 #
 # A player places a block from types (for example a crafted gold block) and a WorldGuard region of size x size is made
-# around it (full world height, or height blocks up and down) with the player as owner.
+# around it with the player as owner.
+# Height is height of each type in types: 0 — the full world height (bedrock to sky), N — N blocks up and down from the block.
+#   Anarchy: a cube, height = half of size (iron 5 → 2: 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
+#   netherite 31 → 15: 31x31x31) — the block is hidden underground and raiders dig to it. Survival: height: 0.
+#   A new height applies to new privates; placed ones keep their size.
 # maps — every map has its own settings: a label (anarchy, survival — any name), worlds — the worlds of that map (names as in
 # the server folder; the nether and the end are separate worlds), and all the settings below. Need another map — copy a
 # block and change its name and worlds. In worlds that are in no map the block is a normal block. enabled: false — map off.
@@ -1748,6 +1779,9 @@ top-rewards:
 # effects — effects for the owner and members while they are inside their private (for minutes minutes); currency: "" — the
 #   map's money, rubies — rubies; types — which private types (empty — all).
 # enter-leave-message: chat | actionbar | off — a message when you enter or leave your own private (others' are not shown).
+# hologram.lines — which lines to show above the block: type, owner, size, durability (hearts), shield (anti-raid), id.
+#   [type, owner, size, id] is enough on survival. Repair and upgrade leave the menu when privates have no durability;
+#   effects, the shield and hidden privates are turned off in effects/shield/hide (enabled: false).
 # home — /phome [number]: teleport to your private; from-worlds — from where (empty — anywhere, e.g. [anarchy_hub]),
 #   warmup-seconds — how long to stand still. home-command — the command name (shared by all maps).
 # shop — /privat shop: private blocks for money; worlds — where else it opens (besides the map's worlds; e.g. the anarchy hub),
@@ -1780,11 +1814,11 @@ private-blocks:
       flags:
         pvp: allow
       types:
-        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, price: 5000, repair-price: 500, upgrade-price: 5000}
-        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, price: 10000, repair-price: 1000, upgrade-price: 10000}
-        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, price: 25000, repair-price: 2500, upgrade-price: 20000}
-        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, price: 50000, repair-price: 5000, upgrade-price: 40000}
-        netherite: {block: NETHERITE_BLOCK, name: "", size: 31, height: 0, durability: 5, max-durability: 8, price: 150000, repair-price: 10000, upgrade-price: 80000}
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 2, durability: 1, max-durability: 3, price: 5000, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 3, durability: 1, max-durability: 3, price: 10000, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 5, durability: 2, max-durability: 4, price: 25000, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 7, durability: 3, max-durability: 5, price: 50000, repair-price: 5000, upgrade-price: 40000}
+        netherite: {block: NETHERITE_BLOCK, name: "", size: 31, height: 15, durability: 5, max-durability: 8, price: 150000, repair-price: 10000, upgrade-price: 80000}
       damaged-by: [TNT, PRIMED_TNT, TNT_MINECART, MINECART_TNT, CREEPER, END_CRYSTAL, ENDER_CRYSTAL, WITHER, WITHER_SKULL, FIREBALL, BLOCK]
       damage-radius: 4.0
       damage-when-cancelled: true
@@ -1817,6 +1851,7 @@ private-blocks:
       enter-leave-message: chat
       hologram:
         enabled: true
+        lines: [type, owner, size, durability, shield, id]
         height: 1.3
         view-range: 0.5
       border-seconds: 5
@@ -1891,6 +1926,7 @@ private-blocks:
       enter-leave-message: chat
       hologram:
         enabled: true
+        lines: [type, owner, size, id]
         height: 1.3
         view-range: 0.5
       border-seconds: 5

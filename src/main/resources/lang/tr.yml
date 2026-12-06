@@ -883,3 +883,11 @@ privat-unknown-type: "&cBöyle bir koruma türü yok. Türler: &f%types%"
 privat-given: "&a%player% oyuncusuna verildi: %type% &ax%amount%."
 privat-help: "&6&lKorumalar &7— alanı korumak için koruma bloğu yerleştir\n&e/%label% info &7— buradaki koruma\n&e/%label% add|remove <oyuncu> &7— üyeler\n&e/%label% list &7— korumaların\n&e/%label% view &7— sınırı göster\n&e/%label% menu &7— onarım, kalkan, efektler (veya bloğa tıkla)\n&e/%label% shield <saat> &7— baskın kalkanı\n&e/%label% hide &7— gizli koruma\n&e/%label% shop &7— koruma bloğu satın al\n&e/phome [n] &7— korumana ışınlan, &e/%label% sethome &7— noktayı ayarla\n&e/%label% toggle &7— koruma bloklarını normal blok gibi yerleştir\n&7Shift + yerleştir — normal blok"
 tx-privat: "Koruma"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "Her şey"
+sign-sellall-click: "&aTıkla: sat"
+sign-sellall-no-prices: "&eprices.yml içinde henüz fiyat yok: eşya ekleyin (DIAMOND: 60) ve /ibe reload yapın."
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&cEnvanterin dolu — kalanı yerde, sadece sen alabilirsin."

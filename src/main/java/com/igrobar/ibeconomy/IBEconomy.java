@@ -267,22 +267,17 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    /** Разделы, которые появились в 1.1 и дописываются в старый config.yml. / Sections added in 1.1. */
-    private static final List<String> NEW_SECTIONS = List.of("treasury", "wealth-tax", "inactive-tax", "loans", "term-deposits", "undo", "stats",
-            "death-loss", "bounty", "daily", "lottery", "coinflip", "sell", "donation-shop", "subscriptions", "coins", "clans", "discord-bot",
-            "notifications", "pay-limit", "donations", "pay-menu", "trade", "signs", "holograms", "public-top", "update-check", "join-message",
-            // 1.2.0
-            "seasons", "map-transfer", "realty", "earnings", "mines", "income-tax", "server-goals", "referrals", "insurance", "player-loans",
-            "alt-protection", "promo-codes", "bedrock-menus",
-            // 1.2.1
-            "top-rewards", "private-blocks");
+    /** Версия config.yml (config-version), до которой доводят разовые обновления. / config.yml version reached by one-time upgrades. */
+    private static final int CONFIG_VERSION = 1;
 
     private void loadFiles() {
         this.saveDefaultConfig();
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
-            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, new File(this.getDataFolder(), "config.yml"), NEW_SECTIONS);
+            // Любой удалённый раздел (и из первых версий) возвращается по умолчанию в конец config.yml.
+            // Any removed section (from the first versions too) comes back with defaults at the end of config.yml.
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, new File(this.getDataFolder(), "config.yml"), null);
             if (!added.isEmpty()) {
-                this.getLogger().info("New settings were added to the end of config.yml: " + String.join(", ", added));
+                this.getLogger().info("Missing settings were added to the end of config.yml: " + String.join(", ", added));
             }
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
@@ -319,6 +314,36 @@ public final class IBEconomy extends JavaPlugin {
             } catch (java.io.IOException exception) {
                 this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
             }
+        }
+        // Разовые обновления по config-version: каждое делается один раз, дальше настройки только у админа.
+        // One-time upgrades by config-version: each runs once, after that the settings are the admin's.
+        File configFile = new File(this.getDataFolder(), "config.yml");
+        try {
+            int version = com.igrobar.ibeconomy.config.ConfigUpgrade.version(configFile);
+            if (version < 1) {
+                // 1.2.2: строки голограммы привата (hologram.lines) в каждую карту, где их нет. Больше ничего не меняется.
+                // 1.2.2: privat hologram lines (hologram.lines) into every map that has none. Nothing else is changed.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "private-blocks", "maps", java.util.Set.of("types", "flags", "effects.list"), java.util.Set.of("hologram.lines"));
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+                // 1.2.2: приваты анархии — куб: у видов с height: 0 ставится height = половина size. Выживание не трогается.
+                // 1.2.2: anarchy privates are cubes: types with height: 0 get height = half of size. Survival is not touched.
+                int cubes = com.igrobar.ibeconomy.config.ConfigUpgrade.cubeHeights(configFile, "private-blocks", "maps", "anarchy");
+                if (cubes > 0) {
+                    this.getLogger().info("Anarchy private blocks are now cubes (height = half of size) in config.yml: " + cubes + " types.");
+                }
+            }
+            if (version < CONFIG_VERSION) {
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.setVersion(defaults, configFile, CONFIG_VERSION);
+                }
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
         }
         this.reloadConfig();
         this.settings.load(this.getConfig());

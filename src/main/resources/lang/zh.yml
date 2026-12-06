@@ -883,3 +883,11 @@ privat-unknown-type: "&c没有这种领地。种类：&f%types%"
 privat-given: "&a已给 %player%：%type% &ax%amount%。"
 privat-help: "&6&l领地 &7—— 放下领地方块来保护区域\n&e/%label% info &7—— 这里的领地\n&e/%label% add|remove <玩家> &7—— 成员\n&e/%label% list &7—— 你的领地\n&e/%label% view &7—— 显示边界\n&e/%label% menu &7—— 修复、护盾、效果（或点击方块）\n&e/%label% shield <小时> &7—— 防突袭护盾\n&e/%label% hide &7—— 隐藏领地\n&e/%label% shop &7—— 购买领地方块\n&e/phome [n] &7—— 传送到你的领地，&e/%label% sethome &7—— 设置传送点\n&e/%label% toggle &7—— 把领地方块当普通方块放置\n&7Shift + 放置 —— 普通方块"
 tx-privat: "领地"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "全部"
+sign-sellall-click: "&a点击出售"
+sign-sellall-no-prices: "&eprices.yml 里还没有价格：添加物品（DIAMOND: 60）后执行 /ibe reload。"
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&c背包已满——剩下的掉在地上，只有你能捡起。"

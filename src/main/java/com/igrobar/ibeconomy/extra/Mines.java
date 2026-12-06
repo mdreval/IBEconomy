@@ -28,6 +28,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -60,6 +61,8 @@ public final class Mines extends Feature implements Listener {
         boolean copy;
         volatile String[] palette;
         volatile char[] pattern;
+        /** Сколько в копии настоящих блоков (без воздуха). / How many real (non-air) blocks the copy has. */
+        volatile long filled;
 
         Mine(String name) {
             this.name = name;
@@ -86,6 +89,31 @@ public final class Mines extends Feature implements Listener {
             return (long) (this.maxX - this.minX + 1) * (this.maxY - this.minY + 1) * (this.maxZ - this.minZ + 1);
         }
 
+        /**
+         * Сколько блоков можно выкопать: в копии — только настоящие блоки (воздух не считается), иначе весь объём.
+         * How many blocks can be dug: in a copy only real blocks (air doesn't count), otherwise the whole volume.
+         */
+        long diggable() {
+            return this.copy && this.filled > 0 ? this.filled : this.volume();
+        }
+
+        /** Стоял ли в копии в этой точке настоящий блок. / Whether the copy has a real block at this point. */
+        boolean solidInCopy(int x, int y, int z) {
+            char[] pattern = this.pattern;
+            String[] palette = this.palette;
+            if (!this.copy || pattern == null || palette == null) {
+                return true;
+            }
+            int index = this.index(x, y, z);
+            return index >= 0 && index < pattern.length && pattern[index] < palette.length && !isAir(palette[pattern[index]]);
+        }
+
+        void setCopy(String[] palette, char[] pattern) {
+            this.palette = palette;
+            this.pattern = pattern;
+            this.filled = countFilled(palette, pattern);
+        }
+
         boolean contains(Location location) {
             return location.getWorld() != null && location.getWorld().getName().equals(this.world)
                     && location.getBlockX() >= this.minX && location.getBlockX() <= this.maxX
@@ -95,6 +123,32 @@ public final class Mines extends Feature implements Listener {
     }
 
     static final long MAX_VOLUME = 2_000_000L;
+
+    /** Воздух в палитре копии (air, cave_air, void_air). / Air in the copy palette. */
+    static boolean isAir(String blockData) {
+        String lower = blockData == null ? "" : blockData.toLowerCase(Locale.ROOT);
+        int bracket = lower.indexOf('[');
+        String id = bracket < 0 ? lower : lower.substring(0, bracket);
+        return id.isEmpty() || id.endsWith(":air") || id.endsWith(":cave_air") || id.endsWith(":void_air") || id.equals("air");
+    }
+
+    /** Сколько точек копии — не воздух. / How many points of the copy are not air. */
+    static long countFilled(String[] palette, char[] pattern) {
+        if (palette == null || pattern == null) {
+            return 0;
+        }
+        boolean[] air = new boolean[palette.length];
+        for (int i = 0; i < palette.length; i++) {
+            air[i] = isAir(palette[i]);
+        }
+        long filled = 0;
+        for (char index : pattern) {
+            if (index < air.length && !air[index]) {
+                filled++;
+            }
+        }
+        return filled;
+    }
     private final Map<String, Mine> mines = new ConcurrentHashMap<>();
     private final Map<UUID, Location[]> selections = new ConcurrentHashMap<>();
     private final java.util.Set<String> resetting = ConcurrentHashMap.newKeySet();
@@ -424,6 +478,65 @@ public final class Mines extends Feature implements Listener {
         }
     }
 
+    private final Map<UUID, Long> fullWarned = new ConcurrentHashMap<>();
+
+    private Mine mineAt(Location location) {
+        for (Mine mine : this.mines.values()) {
+            if (mine.contains(location)) {
+                return mine;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Добыча в шахте сразу попадает в инвентарь тому, кто сломал блок: рядом стоящие её не подберут.
+     * Не влезло — остаётся на земле, но поднять может только он. auto-pickup: false — выключить.
+     * Mine drops go straight into the breaker's inventory, so nobody nearby picks them up. What doesn't fit stays
+     * on the ground, but only the breaker can pick it up. auto-pickup: false — turn it off.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDrop(BlockDropItemEvent event) {
+        if (!this.enabled || !this.config.getBoolean("auto-pickup", true)) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE || this.mineAt(event.getBlock().getLocation()) == null) {
+            return;
+        }
+        boolean full = false;
+        java.util.Iterator<org.bukkit.entity.Item> items = event.getItems().iterator();
+        while (items.hasNext()) {
+            org.bukkit.entity.Item item = items.next();
+            Map<Integer, ItemStack> left = player.getInventory().addItem(item.getItemStack().clone());
+            if (left.isEmpty()) {
+                items.remove();
+            } else {
+                item.setItemStack(left.values().iterator().next());
+                item.setOwner(player.getUniqueId()); // поднять может только он / only they can pick it up
+                full = true;
+            }
+        }
+        if (full) {
+            long now = System.currentTimeMillis();
+            Long last = this.fullWarned.put(player.getUniqueId(), now);
+            if (last == null || now - last > 5000) {
+                this.send(player, "mine-inventory-full");
+            }
+        }
+    }
+
+    /** Опыт из руды в шахте — сразу игроку. / Ore experience in a mine goes straight to the player. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onExp(BlockBreakEvent event) {
+        if (!this.enabled || event.getExpToDrop() <= 0 || !this.config.getBoolean("auto-pickup", true)
+                || !this.config.getBoolean("auto-pickup-exp", true) || this.mineAt(event.getBlock().getLocation()) == null) {
+            return;
+        }
+        event.getPlayer().giveExp(event.getExpToDrop());
+        event.setExpToDrop(0);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         if (!this.enabled) {
@@ -431,8 +544,12 @@ public final class Mines extends Feature implements Listener {
         }
         for (Mine mine : this.mines.values()) {
             if (mine.resetPercent > 0 && mine.contains(event.getBlock().getLocation())) {
+                Block block = event.getBlock();
+                if (!mine.solidInCopy(block.getX(), block.getY(), block.getZ())) {
+                    return; // в копии здесь воздух: блок поставил игрок / air in the copy: a player placed this block
+                }
                 mine.broken++;
-                if (mine.broken * 100L >= mine.volume() * mine.resetPercent) {
+                if (mine.broken * 100L >= mine.diggable() * mine.resetPercent) {
                     mine.broken = 0;
                     this.plugin.tasks().global(() -> this.reset(mine, null));
                 }
@@ -582,8 +699,7 @@ public final class Mines extends Feature implements Listener {
                 this.plugin.getLogger().warning("Mine " + mine.name + ": no saved copy, run /ibmine copy " + mine.name);
                 return;
             }
-            mine.palette = (String[]) copy[0];
-            mine.pattern = (char[]) copy[1];
+            mine.setCopy((String[]) copy[0], (char[]) copy[1]);
         } catch (IOException exception) {
             this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
         }
@@ -646,13 +762,12 @@ public final class Mines extends Feature implements Listener {
             this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
             return;
         }
-        mine.palette = palette;
-        mine.pattern = pattern;
         mine.copy = true;
+        mine.setCopy(palette, pattern);
         mine.lastReset = System.currentTimeMillis();
         this.mines.put(mine.name, mine);
         this.save();
-        this.send(by, "mine-copied", "%mine%", mine.name, "%blocks%", String.valueOf(mine.volume()), "%types%", String.valueOf(palette.length));
+        this.send(by, "mine-copied", "%mine%", mine.name, "%blocks%", String.valueOf(mine.filled), "%types%", String.valueOf(palette.length));
     }
 
     @Override
@@ -840,7 +955,7 @@ public final class Mines extends Feature implements Listener {
                 }
                 this.send(sender, "mine-list-title");
                 for (Mine mine : feature.mines.values()) {
-                    this.raw(sender, "mine-list-line", "%mine%", mine.name, "%world%", mine.world, "%blocks%", String.valueOf(mine.volume()),
+                    this.raw(sender, "mine-list-line", "%mine%", mine.name, "%world%", mine.world, "%blocks%", String.valueOf(mine.diggable()),
                             "%interval%", String.valueOf(mine.intervalMinutes), "%percent%", String.valueOf(mine.resetPercent));
                 }
             }
@@ -927,7 +1042,7 @@ public final class Mines extends Feature implements Listener {
         return switch (rest.substring(cut + 1)) {
             case "reset" -> mine.intervalMinutes <= 0 ? "-"
                     : duration(mine.lastReset + mine.intervalMinutes * 60_000L - System.currentTimeMillis());
-            case "left" -> String.valueOf(Math.max(0, 100 - (int) (mine.broken * 100L / Math.max(1, mine.volume()))));
+            case "left" -> String.valueOf(Math.max(0, 100 - (int) (mine.broken * 100L / Math.max(1, mine.diggable()))));
             default -> "";
         };
     }

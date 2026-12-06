@@ -883,3 +883,11 @@ privat-unknown-type: "&cEsse tipo de proteção não existe. Tipos: &f%types%"
 privat-given: "&aEntregue a %player%: %type% &ax%amount%."
 privat-help: "&6&lProteções &7— coloque um bloco de proteção para proteger a área\n&e/%label% info &7— a proteção aqui\n&e/%label% add|remove <jogador> &7— membros\n&e/%label% list &7— suas proteções\n&e/%label% view &7— mostrar a borda\n&e/%label% menu &7— reparo, escudo, efeitos (ou clique no bloco)\n&e/%label% shield <horas> &7— escudo anti-raid\n&e/%label% hide &7— proteção oculta\n&e/%label% shop &7— comprar blocos de proteção\n&e/phome [n] &7— teleporte para sua proteção, &e/%label% sethome &7— definir o ponto\n&e/%label% toggle &7— colocar blocos de proteção como normais\n&7Shift + colocar — bloco normal"
 tx-privat: "Proteção"
+
+# 1.2.1 [SellAll]
+sign-sellall-everything: "Tudo"
+sign-sellall-click: "&aVender"
+sign-sellall-no-prices: "&eprices.yml ainda não tem preços: adicione itens (DIAMOND: 60) e use /ibe reload."
+
+# 1.2.2 mines auto-pickup
+mine-inventory-full: "&cSeu inventário está cheio — o resto está no chão, só você pode pegar."
