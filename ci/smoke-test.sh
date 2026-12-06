@@ -62,7 +62,7 @@ grep -q 'Done (' server.log || { cd "$ROOT"; fail "The server did not start in 1
 # 4. Команды плагина из консоли / plugin commands from the console
 for command in "ibeconomy info" "ibeconomy currencies" "ibeconomy groups" "ibeconomy backup" "eco give CiPlayer 10" \
     "eco history CiPlayer" "eco stats 7" "eco undo 1" "treasury" "treasury give CiPlayer 1" "lottery draw" "loan info CiPlayer" \
-    "ibeconomy reload" "ibeconomy info" "eco stats" "ibeconomy update"; do
+    "ibeconomy reload" "ibeconomy info" "eco stats" "ibeconomy update" "toprewards" "treasury add 100" "privat"; do
   echo "$command" >&3
   sleep 2
 done
@@ -74,7 +74,8 @@ exec 3>&-
 cd "$ROOT"
 
 # 5. Проверки / checks
-grep -qE 'IB Economy .* enabled' run/server.log || fail "IB Economy did not enable"
+# 1.2.1: при запуске логотип в рамке со строкой «started in N ms» (startup-banner) / 1.2.1: the startup logo has "started in N ms"
+grep -qE 'IB Economy .* enabled|started in [0-9]+ ms' run/server.log || fail "IB Economy did not enable"
 if grep -nE "Error occurred while (enabling|disabling) IBEconomy|Could not load 'plugins/IBEconomy|at com\.igrobar\.ibeconomy|(ERROR|SEVERE)\]: \[IBEconomy\]" run/server.log; then
   fail "IB Economy logged errors"
 fi
