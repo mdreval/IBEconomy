@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · **Українська** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+**Повний посібник, як працює кожна функція:** [English](GUIDE.md) · [Русский](GUIDE.ru.md) · [Українська](GUIDE.uk.md) · [Deutsch](GUIDE.de.md) · [Español](GUIDE.es.md) · [Français](GUIDE.fr.md) · [Polski](GUIDE.pl.md) · [Português](GUIDE.pt.md) · [Türkçe](GUIDE.tr.md) · [中文](GUIDE.zh.md)
+
 **Довідник з налаштувань, кожне налаштування докладно:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
@@ -21,61 +23,48 @@
 
 ## Можливості
 
-- **Кілька валют.** Кожна валюта — файл у `currencies/`: назва, символ, знаки після коми, стартовий баланс, ліміти, податок на переказ, затримка, власна команда (`/rubies`).
-- **Баланси по картах.** Світи об'єднуються в карти (Виживання, Анархія, Хаб...). Валюта може мати свій баланс на кожній карті або один на весь сервер. Гроші не залишають своєї карти: перекази, банк, спільні рахунки й чеки працюють у межах однієї карти, тому зароблене на анархії не можна витратити на виживанні.
-- **Vault і VaultUnlocked.** Магазини, роботи, аукціони й ринки працюють з основною валютою через Vault; плагіни VaultUnlocked бачать усі валюти.
-- **Нагорода за час у грі.** Кожні N хвилин активної гри гравець отримує гроші (АФК не рахується). Різні суми за правами.
-- **Банк із відсотками.** Вклад окремо від гаманця, рівні з місткістю та відсотками. Можна вимкнути. AFK-гравцям відсотки не нараховуються.
-- **Чеки.** `/withdraw 1000` перетворює гроші на предмет. Кожен чек спрацьовує один раз, тому дюп копії марний.
-- **Обмін.** `/exchange rubies dollars 5` за вашим курсом і лише в дозволених напрямках.
-- **Спільні рахунки.** Рахунки клану чи міста з власником і учасниками.
-- **Захист від аномалій.** Адміни отримують попередження, якщо гравець отримав забагато за короткий час; за бажанням — автоматичне заморожування.
-- **Захист від твінків.** Новачок може віддавати гроші (`/pay`, чеки, спільні рахунки) лише після `pay.min-playtime-minutes` хвилин гри (за замовчуванням 60), тож твінки не можуть «годувати» основний акаунт.
-- **Резервні копії.** Автоматичні CSV-копії всіх балансів, відновлення однією командою `/ibeconomy restore`.
-- **Веб-панель.** Перегляд у браузері: підсумки, топ, баланси та історія гравця. Вхід за токеном.
-- **Discord.** Великі перекази та дії адмінів у канал через webhook.
-- **Працює поруч із CMI, EssentialsX та іншими.** Див. [Режим сумісності](#режим-сумісності).
-- **Імпорт** з CMI, XConomy, TheNewEconomy, EasyEco, EssentialsX, PlayerPoints і будь-якої економіки Vault.
-- **10 мов**: англійська, російська, українська, німецька, іспанська, французька, польська, португальська, турецька, китайська. Кожен гравець може бачити повідомлення мовою своєї гри.
-- **Folia** з першого дня.
-- **Мережі серверів** (BungeeCord, Velocity, Waterfall): одне налаштування вмикає спільні гроші на всіх серверах. За замовчуванням вимкнено — одиночному серверу MySQL не потрібен.
-- **Скарбниця сервера (1.1).** Податки, комісії та програші не зникають, а накопичуються у скарбниці; з неї адміни видають призи й кредити.
-- **Фінанси (1.1).** Кредити з відсотками та штрафом за прострочення, строкові вклади, податок на багатство, податок за неактивність, `/eco undo` і статистика економіки.
-- **Ігрові механіки (1.1).** Втрата грошей під час смерті на вибраних картах, нагороди за голову, щоденна нагорода із серією, лотерея, монетка.
-- **Торгівля (1.1).** `/sell` і `/worth` з цінами за картами та лімітом на добу, магазин за донат-валюту, регулярні платежі (оренда привату, внесок VIP), іменні чеки, фізичні монети із захистом від дюпу.
-- **Інтеграції (1.1).** Скарбниця клану й міста (SimpleClans, Towny...), команди бота Discord через DiscordSRV, `/ibe open` для NPC і голограм, назви карт різними мовами, ActionBar і звук під час надходження грошей, ліміт переказів на добу.
-- **Торгівля (1.1.2).** Безпечне вікно `/trade` для речей і грошей, таблички магазину `[Buy]` `[Sell]` `[Trade]` як в EssentialsX, меню `/pay` з головами гравців, плаваючі ціни `/sell`.
-- **Донат (1.1.2).** Поповнення з сайту: магазин продає лише донат-валюту й виконує консольну команду; гравці її викликати не можуть, один платіж не видається двічі.
-- **Топи (1.1.2).** Вбудовані голограми топу (за весь час, тиждень, день), публічна сторінка топу на своєму порту, графіки у веб-панелі.
-- **Сезони (1.2.0).** Перед вайпом карти плагін робить резервну копію всіх балансів і зберігає топ карти як сезон: `/halloffame anarchy`, `/baltop anarchy season 1`.
-- **Гроші між картами (1.2.0).** `/mapmoney` переказує власні гроші на іншу карту дозволеними маршрутами, з комісією (наприклад, 30%), лише в один бік.
-- **Магазин регіонів (1.2.0).** Продаж і оренда регіонів WorldGuard (будинків) за гроші їхньої карти: `/realty`.
-- **Заробіток і шахти (1.2.0).** Гроші за мобів і руду з захистом від абузу, шахти, що самі заповнюються рудою, податок на прибуток.
-- **Спільнота (1.2.0).** Збір на ціль сервера, реферали з перевіркою IP, страховка від втрати грошей при смерті, позики між гравцями, захист від твінків, промокоди (готові, вимкнені).
-- **Bedrock (1.2.0).** Гравці Geyser/Floodgate бачать форми з кнопками замість меню-скринь.
-- **Нагороди за топ (1.2.1).** Щотижня й щомісяця троє найкращих за заробітком гравців кожної карти самі отримують призи зі скарбниці (типово 5000 / 3000 / 1000); адміни поповнюють скарбницю командою `/treasury add`.
-- **Привати блоками (1.2.1).** Поставив золотий чи алмазний блок — навколо з'явився регіон WorldGuard. Голограми, міцність, рейди, платний анти-рейд щит, приховані привати й ефекти за рубіни, `/phome`; свої налаштування для анархії та виживання.
-- **Табличка [SellAll] (1.2.2).** Один клік продає все з інвентарю за цінами `prices.yml`, як `/sell all`, — поставте біля шахти.
-- **Автопідбір у шахтах (1.2.2).** У шахтах усе, що випало з блоку, одразу потрапляє в інвентар тому, хто його зламав, — ті, хто стоїть поруч, не заберуть.
+Кожна функція має свій `enabled: true/false` у `config.yml`. Натисніть на функцію — відкриється її розділ у [посібнику](GUIDE.uk.md).
+
+| Розділ | Що всередині |
+|---|---|
+| **[Початок роботи](GUIDE.uk.md#getting-started)** | [Встановлення](GUIDE.uk.md#installation) · [Переїзд з іншого плагіна](GUIDE.uk.md#moving-in) · [Хто зберігає гроші](GUIDE.uk.md#economy-provider) · [Мережа серверів (BungeeCord, Velocity)](GUIDE.uk.md#network) |
+| **[Валюти і карти](GUIDE.uk.md#currencies-and-maps)** | [Валюти](GUIDE.uk.md#currencies) · [Карти](GUIDE.uk.md#maps) · [Обмін валют](GUIDE.uk.md#exchange) · [Гроші між картами](GUIDE.uk.md#map-transfer) · [Сезони і зала слави](GUIDE.uk.md#seasons) |
+| **[Перекази і торгівля](GUIDE.uk.md#paying-and-trading)** | [/pay, запити і меню з головами](GUIDE.uk.md#pay) · [Безпечний /trade](GUIDE.uk.md#trade) · [Таблички-магазини](GUIDE.uk.md#signs) · [Спільні рахунки і банки кланів](GUIDE.uk.md#shared-accounts) |
+| **[Банк і грошові інструменти](GUIDE.uk.md#bank-and-money-tools)** | [Банк з відсотками](GUIDE.uk.md#bank) · [Банкноти і монети](GUIDE.uk.md#banknotes) · [Кредити і вклади](GUIDE.uk.md#loans) · [Страховка](GUIDE.uk.md#insurance) |
+| **[Заробіток](GUIDE.uk.md#earning-money)** | [Нагорода за онлайн](GUIDE.uk.md#playtime-reward) · [Щоденна нагорода](GUIDE.uk.md#daily-reward) · [Гроші за мобів і руду](GUIDE.uk.md#mobs-and-ore) · [Шахти з оновленням руди](GUIDE.uk.md#mines) · [/sell і /worth](GUIDE.uk.md#sell) · [Реферали і промокоди](GUIDE.uk.md#referrals) · [Нагороди за топ тижня і місяця](GUIDE.uk.md#top-rewards) |
+| **[Привати блоками](GUIDE.uk.md#block-privates)** | Регіон WorldGuard від поставленого блока: куби на анархії, уся висота на виживанні, міцність, рейди, антирейд-щит, приховані привати, ефекти, `/phome` |
+| **[Продаж регіонів](GUIDE.uk.md#region-shop)** | Продаж і оренда регіонів WorldGuard (будинків) за гроші їхньої карти: `/realty` |
+| **[Скарбниця і податки](GUIDE.uk.md#treasury-and-taxes)** | [Скарбниця](GUIDE.uk.md#treasury) · [Податки](GUIDE.uk.md#taxes) · [Втрата грошей при смерті](GUIDE.uk.md#death-loss) |
+| **[Ігри та спільнота](GUIDE.uk.md#games-and-community)** | [Нагороди за голову](GUIDE.uk.md#bounties) · [Лотерея і монетка](GUIDE.uk.md#lottery) · [Цілі сервера](GUIDE.uk.md#server-goals) |
+| **[Магазини і донат](GUIDE.uk.md#shops-and-donations)** | [Донат-магазин](GUIDE.uk.md#donation-shop) · [Поповнення з сайту](GUIDE.uk.md#website-top-up) · [Регулярні платежі](GUIDE.uk.md#subscriptions) |
+| **[Топ, голограми та екрани](GUIDE.uk.md#tops-and-screens)** | [Топ](GUIDE.uk.md#top) · [Голограми топу](GUIDE.uk.md#holograms) · [Привітання під час входу](GUIDE.uk.md#join-greeting) · [Публічний топ і сповіщення](GUIDE.uk.md#public-top) · [Меню для Bedrock](GUIDE.uk.md#bedrock) · [Плейсхолдери](GUIDE.uk.md#placeholders) |
+| **[Захист та інструменти адміна](GUIDE.uk.md#protection-and-admin)** | [Захист від твінків і аномалій](GUIDE.uk.md#alt-protection) · [Скасування і статистика](GUIDE.uk.md#undo-and-stats) · [Резервні копії](GUIDE.uk.md#backups) · [Перевірка оновлень](GUIDE.uk.md#update-check) |
+| **[Discord і веб-панель](GUIDE.uk.md#discord-and-web)** | Вебхук Discord, `!balance` і `!top` через DiscordSRV, веб-панель лише для перегляду з графіками |
+| **[Мови, команди, API](GUIDE.uk.md#languages-and-api)** | 10 мов, свої назви команд і синоніми, API та події для розробників |
 
 ## Знімки екрана
 
+<details>
+<summary><b>Показати 42 знімків</b></summary>
+
 <table>
-<tr><td align="center" width="50%"><img src="images/screenshots/01-balance.png" alt="Баланс на кожній карті"><br><sub>Баланс на кожній карті</sub></td><td align="center" width="50%"><img src="images/screenshots/02-playtime-reward.png" alt="Нагорода за онлайн"><br><sub>Нагорода за онлайн</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/09-baltop.png" alt="Топ багатіїв"><br><sub>Топ багатіїв</sub></td><td align="center" width="50%"><img src="images/screenshots/03-bank.png" alt="Банк"><br><sub>Банк</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/04-banknote.png" alt="Чек"><br><sub>Чек</sub></td><td align="center" width="50%"><img src="images/screenshots/05-banknote-cash.png" alt="Погашення чека"><br><sub>Погашення чека</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Історія операцій"><br><sub>Історія операцій</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Курси обміну"><br><sub>Курси обміну</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Меню адміна"><br><sub>Меню адміна</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Спільні рахунки"><br><sub>Спільні рахунки</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Інформація про плагін"><br><sub>Інформація про плагін</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Плейсхолдери на скорборді"><br><sub>Плейсхолдери на скорборді</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Бот Discord: !balance і !top"><br><sub>Бот Discord: !balance і !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: великі перекази й дії адмінів"><br><sub>Discord: великі перекази й дії адмінів</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Підтвердження великого переказу"><br><sub>Підтвердження великого переказу</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Статистика економіки: /eco stats"><br><sub>Статистика економіки: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top за кількома картами"><br><sub>Discord: !top за кількома картами</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Історія: натисніть на рядок, щоб скасувати"><br><sub>Історія: натисніть на рядок, щоб скасувати</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Строкові вклади з кнопкою [Закрити достроково]"><br><sub>Строкові вклади з кнопкою [Закрити достроково]</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Донат-магазин"><br><sub>Донат-магазин</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Іменний чек"><br><sub>Іменний чек</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Кредити"><br><sub>Кредити</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Лотерея"><br><sub>Лотерея</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Щоденна нагорода і /sell"><br><sub>Щоденна нагорода і /sell</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="Безпечний обмін: обидві половини вікна"><br><sub>Безпечний обмін: обидві половини вікна</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="Запит на обмін з кнопками"><br><sub>Запит на обмін з кнопками</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="Введення своєї суми"><br><sub>Введення своєї суми</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="Голограма: найбагатші"><br><sub>Голограма: найбагатші</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="Голограма: заробили найбільше за тиждень"><br><sub>Голограма: заробили найбільше за тиждень</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="Голограма: заробили найбільше сьогодні"><br><sub>Голограма: заробили найбільше сьогодні</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="Табличка [Buy]"><br><sub>Табличка [Buy]</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="Табличка [Trade] на скрині"><br><sub>Табличка [Trade] на скрині</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Баланс на кожній карті</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Нагорода за онлайн</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Топ багатіїв</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Банк</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Чек</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Погашення чека</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Історія операцій</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Курси обміну</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Меню адміна</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/12-shared-accounts.png"><img src="images/screenshots/12-shared-accounts.png" width="260"></a><br><sub>Спільні рахунки</sub></td><td align="center" width="33%"><a href="images/screenshots/07-info.png"><img src="images/screenshots/07-info.png" width="260"></a><br><sub>Інформація про плагін</sub></td><td align="center" width="33%"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="260"></a><br><sub>Плейсхолдери на скорборді</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/14-discord-bot.png"><img src="images/screenshots/14-discord-bot.png" width="260"></a><br><sub>Бот Discord: !balance і !top</sub></td><td align="center" width="33%"><a href="images/screenshots/13-discord-notifications.png"><img src="images/screenshots/13-discord-notifications.png" width="260"></a><br><sub>Discord: великі перекази й дії адмінів</sub></td><td align="center" width="33%"><a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="260"></a><br><sub>Підтвердження великого переказу</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/16-eco-stats.png"><img src="images/screenshots/16-eco-stats.png" width="260"></a><br><sub>Статистика економіки: /eco stats</sub></td><td align="center" width="33%"><a href="images/screenshots/17-discord-top-maps.png"><img src="images/screenshots/17-discord-top-maps.png" width="260"></a><br><sub>Discord: !top за кількома картами</sub></td><td align="center" width="33%"><a href="images/screenshots/18-history-undo.png"><img src="images/screenshots/18-history-undo.png" width="260"></a><br><sub>Історія: натисніть на рядок, щоб скасувати</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/21-term-deposits.png"><img src="images/screenshots/21-term-deposits.png" width="260"></a><br><sub>Строкові вклади з кнопкою [Закрити достроково]</sub></td><td align="center" width="33%"><a href="images/screenshots/19-donation-shop.png"><img src="images/screenshots/19-donation-shop.png" width="260"></a><br><sub>Донат-магазин</sub></td><td align="center" width="33%"><a href="images/screenshots/20-personal-banknote.png"><img src="images/screenshots/20-personal-banknote.png" width="260"></a><br><sub>Іменний чек</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/22-loan.png"><img src="images/screenshots/22-loan.png" width="260"></a><br><sub>Кредити</sub></td><td align="center" width="33%"><a href="images/screenshots/23-lottery.png"><img src="images/screenshots/23-lottery.png" width="260"></a><br><sub>Лотерея</sub></td><td align="center" width="33%"><a href="images/screenshots/24-daily-sell.png"><img src="images/screenshots/24-daily-sell.png" width="260"></a><br><sub>Щоденна нагорода і /sell</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/26-trade-window.png"><img src="images/screenshots/26-trade-window.png" width="260"></a><br><sub>Безпечний обмін: обидві половини вікна</sub></td><td align="center" width="33%"><a href="images/screenshots/25-trade-request.png"><img src="images/screenshots/25-trade-request.png" width="260"></a><br><sub>Запит на обмін з кнопками</sub></td><td align="center" width="33%"><a href="images/screenshots/27-trade-amount.png"><img src="images/screenshots/27-trade-amount.png" width="260"></a><br><sub>Введення своєї суми</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/28-hologram-top.png"><img src="images/screenshots/28-hologram-top.png" width="260"></a><br><sub>Голограма: найбагатші</sub></td><td align="center" width="33%"><a href="images/screenshots/29-hologram-week.png"><img src="images/screenshots/29-hologram-week.png" width="260"></a><br><sub>Голограма: заробили найбільше за тиждень</sub></td><td align="center" width="33%"><a href="images/screenshots/30-hologram-day.png"><img src="images/screenshots/30-hologram-day.png" width="260"></a><br><sub>Голограма: заробили найбільше сьогодні</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/31-sign-buy.png"><img src="images/screenshots/31-sign-buy.png" width="260"></a><br><sub>Табличка [Buy]</sub></td><td align="center" width="33%"><a href="images/screenshots/32-sign-trade.png"><img src="images/screenshots/32-sign-trade.png" width="260"></a><br><sub>Табличка [Trade] на скрині</sub></td><td align="center" width="33%"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="260"></a><br><sub>/insurance buy · /lend між гравцями</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="260"></a><br><sub>У хабі /daily питає карту</sub></td><td align="center" width="33%"><a href="images/screenshots/43-mine-mixed.png"><img src="images/screenshots/43-mine-mixed.png" width="260"></a><br><sub>Змішана шахта</sub></td><td align="center" width="33%"><a href="images/screenshots/44-mine-diamond-blocks.png"><img src="images/screenshots/44-mine-diamond-blocks.png" width="260"></a><br><sub>Шахта з одного блока</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="260"></a><br><sub>Привати всіх видів: власник, розмір, міцність у сердечках, антирейд, номер</sub></td><td align="center" width="33%"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="260"></a><br><sub>/privat shop · меню привату · антирейд-щит · повідомлення про вхід і вихід</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>Меню /realty</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="260"></a><br><sub>/realty list та info</sub></td><td align="center" width="33%"><a href="images/screenshots/38-baltop-text.png"><img src="images/screenshots/38-baltop-text.png" width="260"></a><br><sub>/baltop anarchy text</sub></td><td align="center" width="33%"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="260"></a><br><sub>Привітання під час входу</sub></td></tr>
 </table>
+
+</details>
 
 ## Вимоги
 
@@ -93,7 +82,7 @@
 3. Запустіть сервер. Плагін створить `plugins/IBEconomy/` з `config.yml`, `currencies/` і `lang/`.
 4. Вкажіть карти в `world-groups` і мову в `language`, потім виконайте `/ibeconomy reload`.
 
-Якщо встановлено інший плагін економіки (CMI, EssentialsX, EasyEco...), спершу прочитайте [Режим сумісності](#режим-сумісності).
+Якщо встановлено інший плагін економіки (CMI, EssentialsX, EasyEco...), спершу прочитайте [Режим сумісності](GUIDE.uk.md#economy-provider).
 
 ## Перехід з іншого плагіна
 
@@ -107,419 +96,10 @@
 3. Перевірте попередній перегляд і підтвердіть `/ibe confirm` протягом 30 секунд.
 4. Видаліть старий плагін (або вимкніть у ньому економіку) і перезапустіть сервер.
 
-## Режим сумісності
-
-Ключ `economy-provider` у `config.yml` вирішує, хто зберігає **основні** гроші:
-
-| Значення | Що відбувається |
-|---|---|
-| `ibeconomy` | Гроші зберігає IB Economy, реєструється у Vault і займає `/balance`, `/pay`, `/baltop`. Рекомендовано. |
-| `CMI`, `Essentials`, `XConomy`, ... | Основну валюту зберігає вказаний плагін. IB Economy читає й змінює її через Vault, не реєструє свої `/balance` і `/pay`, але дає додаткові валюти, банк, чеки, нагороди та плейсхолдери. |
-| `auto` | Якщо знайдено інший плагін економіки, основну валюту зберігає він, інакше IB Economy. |
-
-Ті самі гроші може зберігати лише один плагін, тому це одне значення, а не список перемикачів.
-
-## Мережа серверів (BungeeCord, Velocity)
-
-Одиночному серверу тут нічого робити не треба: мережевий режим за замовчуванням вимкнено, MySQL не потрібен.
-
-Для кількох серверів за BungeeCord, Velocity або Waterfall зі спільними грошима:
-
-1. Створіть одну базу MySQL або MariaDB.
-2. На кожному сервері поставте `storage.type: mysql` і однакові дані підключення.
-3. На кожному сервері поставте `network.enabled: true` і унікальне `network.server-name` (`survival`, `skyblock`, ...).
-4. Файли `currencies/` і `world-groups` мають бути однаковими на всіх серверах.
-5. Перезапустіть сервери. `/ibeconomy info` покаже «Мережа: увімкнена».
-
-| Ключ | За замовчуванням | Що робить |
-|---|---|---|
-| `network.enabled` | `false` | Увімкнути мережевий режим |
-| `network.server-name` | `""` | Унікальне ім'я цього сервера |
-| `network.sync` | `database` | Як сервери дізнаються про зміни: `database` — через таблицю `ibeco_sync` у тій самій базі, нічого ставити не треба, затримка близько 0,5 с; `redis` — через Redis Pub/Sub, миттєво, потрібен сервер Redis |
-| `network.poll-millis` | `500` | Як часто перевіряти зміни при `sync: database` |
-| `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Підключення до Redis |
-
-Як це працює: кожна зміна балансу одразу пишеться в базу однією атомарною командою, тому гроші не губляться і не витрачаються двічі, навіть якщо гравець користується двома серверами одночасно. Інші сервери отримують коротке повідомлення «баланс змінився» і перечитують цей баланс. Переказ гравцю на іншому сервері працює, і повідомлення «вам надійшли гроші» дійде туди, де він зараз. Топ, історія, чеки, спільні рахунки й заморожування захисту теж спільні. На сам проксі нічого ставити не треба.
-
-## Що нового в 1.2.2
-
-Замініть jar і перезапустіть сервер. `config.yml` один раз оновиться сам: у кожну карту приватів допишеться `hologram.lines`, а привати анархії з `height: 0` стануть кубами. Далі налаштування ваші. Випадково видалений розділ `config.yml` повернеться зі значеннями за замовчуванням.
-
-### Табличка [SellAll]
-
-Табличка, яка продає все одразу, як `/sell all`, — поставте її біля шахти чи ферми. Рядок 1 `[SellAll]`, рядок 2 — порожньо (усе, що є в `prices.yml`) або один предмет (`iron_ingot`). Створюють адміни (`ibeconomy.sign.create.sellall`); працює, навіть якщо команду `/sell` вимкнено.
-
-### Видобуток у шахті — тому, хто зламав блок
-
-У шахтах усе, що випало з блоку, одразу потрапляє в інвентар тому, хто його зламав, — ті, хто стоїть поруч, не заберуть. Не вмістилося — лежить на землі, але підняти може лише він. Досвід із руди теж одразу йому. `mines.auto-pickup: false` і `auto-pickup-exp: false` — вимкнути.
-
-### Привати на картах виживання
-
-`hologram.lines` для кожної карти вибирає рядки голограми: `type, owner, size, durability, shield, id`. У заготовці виживання — лише вид, власник, розмір і ID, без сердечок і анти-рейду. Де привати не мають міцності (`damaged-by: []`), ремонт і покращення зникають із меню; ефекти, щит і прихований приват вимикаються для карти своїм `enabled: false`.
-
-Висота привату — `height` у кожного виду в `types`: `0` — на всю висоту світу (за замовчуванням на виживанні), `N` — на N блоків угору і вниз від блока. На анархії привати — куби, `height` = (`size` − 1) / 2, бо регіон іде на `height` блоків униз, містить шар самого блока й іде на `height` блоків угору (`size: 5, height: 2` → 2 + 1 + 2 = 5): залізний 5x5x5, золотий 7x7x7, алмазний 11x11x11, смарагдовий 15x15x15, незеритовий 31x31x31 — блок ховають під землею, рейдери докопуються до нього. Нова висота діє на нові привати. Докладно: [як працюють size і height](CONFIG.uk.md#як-працюють-size-і-height).
-
-### Виправлення
-
-Шахти в режимі копії (`/ibmine create <назва> copy`) будь-якої форми тепер оновлюються за `reset-percent`: рахуються лише справжні блоки фігури, а не повітря й порожнечі навколо.
-
-
-## Що нового в 1.2.1
-
-Замініть jar і перезапустіть сервер. Розділи `top-rewards` і `private-blocks` самі допишуться в кінець `config.yml`, ваші налаштування залишаються.
-
-<p align="center"><img src="images/headers/new-1.2.1.png" alt="Нове в 1.2.1" width="900"></p>
-
-### Привати блоками (WorldGuard)
-
-Гравець ставить блок привату (типово скрафчений залізний, золотий, алмазний, смарагдовий чи незеритовий блок) — навколо з'являється регіон WorldGuard, гравець у ньому власник. Працює лише у світах, які ви вкажете, і кожна карта має свої налаштування: анархія — рейди й вибухи; виживання — чесні вічні привати (готова заготовка, типово вимкнена).
-
-| Блок | Розмір | Міцність | Ціна в магазині |
-|---|---|---|---|
-| Залізний блок | 5x5x5 | 1 | 5,000 |
-| Золотий блок | 7x7x7 | 1 | 10,000 |
-| Алмазний блок | 11x11x11 | 2 | 25,000 |
-| Смарагдовий блок | 15x15x15 | 3 | 50,000 |
-| Незеритовий блок | 31x31x31 | 5 | 150,000 |
-
-<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
-
-<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
-
-- Голограма над блоком: вид, власник, розмір, міцність сердечками, анти-рейд, ID.
-- Із затиснутим Shift — звичайний блок. Усередині свого привату блок завжди звичайний (з них можна будувати). `/privat toggle` — вимкнути для себе.
-- Пріоритет регіону 10: приват стає всередині великих зон з нижчим пріоритетом і не заходить на чужі привати та регіони з пріоритетом 10+ (спавн, хаб).
-- Міцність: кожен вибух біля блоку знімає 1. На нулі блок зникає (не випадає) і приват видаляється. Сам блок не можна підірвати, зсунути поршнем чи зламати візером.
-- Рейд: власнику й учасникам напис, звук і повідомлення з координатами; 2 хвилини після останнього влучання приват не можна зняти, лагодити й закрити щитом.
-- Анти-рейд щит `/privat shield <години>` за гроші: вибухи не шкодять привату; між щитами перерва.
-- Прихований приват `/privat hide` за рубіни: голограму й відомості бачать лише власник і учасники.
-- Ефекти у своєму привату на 1 годину: невидимість і опір за рубіни; поспіх, швидкість, регенерація, нічний зір за гроші.
-- Ремонт і покращення міцності за гроші; усі гроші йдуть до скарбниці.
-- Повідомлення, коли заходиш у свій приват і виходиш з нього (чужі привати не видаються).
-- `/phome [n]` — телепорт у свій приват (5 с не рухаючись, з дозволених світів); `/privat sethome` — точка.
-- `/privat shop` — купити блоки привату (наприклад, на хабі анархії за гроші анархії); адмінам — `/privat give`.
-- Клік по блоку — меню (у Bedrock-гравців — форма).
-
-```yaml
-private-blocks:
-  command: privat
-  home-command: phome
-  maps:
-    anarchy:
-      worlds: [anarchy]
-      explosions-break-blocks: true      # рейди
-      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
-      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
-      hide: {currency: rubies, price: 100}
-      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # приклад
-      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # приклад
-    survival:
-      enabled: false                     # увімкніть для чесних приватів
-      worlds: [survival]
-      explosions-break-blocks: false
-      damaged-by: []                     # вічні
-      flags: {pvp: deny, tnt: deny}
-```
-
-### Логотип під час запуску
-
-Під час запуску в консолі малюється логотип IB Economy у рамці: версія, сервер, сховище, валюти, скільки функцій увімкнено й за скільки запустився плагін. `startup-banner: false` — один короткий рядок.
-
-### Нагороди за топ тижня й місяця
-
-Кожні 7 днів троє гравців, які найбільше заробили на карті, отримують призи: 5000, 3000 і 1000. Кожні 30 днів — топ місяця (15000, 9000, 3000). Гроші беруться зі скарбниці (податки, комісії, перекази між картами...), тому призи не друкують нові гроші.
-
-- «Заробив» — це дохід із гри: продаж, робота, моби й руда, щоденна нагорода, лотерея, нагороди за голову, відсотки, реферали. Гроші від інших гравців не рахуються, тому місце не можна купити переказами. `by: balance` — рахувати за балансом наприкінці періоду.
-- Кожна карта має свій топ і свої призи (Survival, Anarchy, Virus окремо). `maps` — які карти (порожньо — усі), `skip-maps` — які пропустити (хаб).
-- Якщо у скарбниці менше, ніж приз, приз зменшується до наявного. `from-treasury: false` — призи новими грошима.
-- Переможців оголошують у чаті й у Discord, кожен отримує особисте повідомлення. `commands` — додаткові команди за місце (ранг, предмет).
-- Місць стільки, скільки чисел у `rewards`; можна додати свої періоди (наприклад `day: {days: 1, ...}`).
-- Перший період починається під час запуску сервера з 1.2.1; перша тижнева видача — через 7 днів.
-- Адміни з `ibeconomy.top.exempt` і приховані гравці в топ не потрапляють.
-
-```yaml
-top-rewards:
-  enabled: true
-  by: earned            # earned | balance
-  from-treasury: true
-  maps: []              # порожньо — усі карти
-  skip-maps: [hub]
-  periods:
-    week:
-      days: 7
-      rewards: [5000, 3000, 1000]   # 1, 2, 3 місце; більше чисел — більше місць
-    month:
-      days: 30
-      rewards: [15000, 9000, 3000]
-      commands:
-        - ["lp user %player% parent addtemp top1 30d"]   # 1 місце
-```
-
-Команди: `/toprewards` — періоди, призи й скільки лишилося (усім); `/toprewards payout week` — видати призи тижня зараз і почати новий тиждень (адмін). Плейсхолдер: `%ibeco_toprewards_week_left%` — скільки лишилося до тижневої видачі.
-
-### Поповнення скарбниці
-
-`/treasury add <сума> [валюта] [карта]` — адмін кладе гроші до скарбниці, наприклад на перші призи чи для тестів. Гравці так не можуть. Приклад: `/treasury add 20000 dollars anarchy`. Скарбниця спільних валют тепер показується як «весь сервер», а не «-».
-
-
-## Що нового в 1.2.0
-
-Замініть jar і перезапустіть сервер. 13 нових розділів самі додадуться в кінець `config.yml`, ваші налаштування залишаються. Усе вимикається через `enabled: false`. **Вимкнено за замовчуванням:** заробіток, податок на прибуток, промокоди. Решта ввімкнена, але нічого не робить, доки ви її не налаштуєте (маршрути, регіони, цілі).
-
-<p align="center"><img src="images/headers/new-1.2.0.png" alt="Нове в 1.2.0" width="900"></p>
-
-### Сезони і зала слави
-
-Вайп карти — як і раніше одна команда: `/ibeconomy reset dollars anarchy 0` (або `all` — усі карти). Тепер перед вайпом:
-
-- робиться резервна копія **всіх** балансів (`backups/`, повернути — `/ibeconomy restore <файл>`);
-- топ карти (`seasons.keep-top`, за замовчуванням 10) зберігається як сезон — сезон 1, 2, 3...
-
-Старі топи: `/halloffame anarchy` (останній сезон), `/halloffame anarchy 2` або `/baltop anarchy season 1`. Плейсхолдери: `%ibeco_season_anarchy%` (номер останнього сезону), `%ibeco_hof_anarchy_1_name%`, `%ibeco_hof_anarchy_1_value_formatted%` (топ останнього сезону).
-
-### Переказ грошей між картами
-
-`/mapmoney` — відкриті маршрути й комісії. `/mapmoney survival 5000` — переказати 5000 з поточної карти на Survival, `/mapmoney anarchy virus 5000` — з будь-якої карти. Комісія йде в скарбницю.
-
-```yaml
-map-transfer:
-  no-return: true     # після Anarchy → Survival переказати Survival → Anarchy цьому гравцю не можна ніколи
-  once: false         # true — кожен маршрут лише один раз
-  min: 100
-  daily-limit: 0      # 0 — без ліміту
-  routes:
-    - {from: anarchy, to: survival, fee-percent: 30}
-    - {from: anarchy, to: virus, fee-percent: 30}
-    - {from: "*", to: virus, fee-percent: 20}   # "*" — будь-яка карта
-```
-
-Немає маршруту — немає переказу. З `no-return: true` гроші не поганяти туди-сюди: хто переказав Anarchy → Survival, той уже не перекаже Survival → Anarchy.
-
-### Магазин регіонів (WorldGuard)
-
-Потрібен WorldGuard 7. Створіть регіон як завжди (`//wand`, `/rg define house1`) і виставте його:
-
-- `/realty add house1 sale 50000` — продаж назавжди;
-- `/realty add house1 rent 5000 7` — оренда на 7 днів за 5000 (продовжити: `/realty extend house1`);
-- `/realty add house1 sale 50000 rubies` — за іншу валюту.
-
-Ціна — у грошах тієї карти, де регіон: будинок на Virus купується за гроші Virus (переказати туди гроші — `/mapmoney`). Гравцям: `/realty` — меню, `/realty list` — список у чаті з кнопками **[Купити]** / **[Орендувати]**, `/realty buy|rent|extend <регіон>`, `/realty my`, `/realty info <регіон>`, `/realty sell <регіон>` (продати назад за `sell-back-percent`, за замовчуванням 50%), `/realty tp <регіон>`. Якщо стоїте в регіоні, назву можна не писати.
-
-Покупець стає власником регіону у WorldGuard (учасники очищуються). Закінчилась оренда — регіон знову вільний; за `warn-hours` (24) години власнику приходить нагадування. `max-owned` — скільки регіонів в одного гравця (3). Адмін: `/realty free <регіон>` — виселити, `/realty remove <регіон>` — зняти з продажу. Гроші йдуть у скарбницю.
-
-<p align="center"><img src="images/screenshots/39-realty-house.png" alt="/realty add house1 sale 50000" width="640"><br><sub>/realty add house1 sale 50000</sub></p>
-
-<p align="center"><img src="images/screenshots/41-realty-menu.png" alt="/realty" width="380"><br><sub>/realty</sub></p>
-
-<p align="center"><img src="images/screenshots/40-realty-list-info.png" alt="/realty list · /realty info house1" width="600"><br><sub>/realty list · /realty info house1</sub></p>
-
-### Заробіток: моби і руда
-
-`earnings.enabled: true` — гроші за вбивство мобів і видобуток руди, ціни в `mobs` і `ores`. Нараховується раз на хвилину одним рядком історії, в action bar видно `+2 (zombie)`.
-
-- `maps` — де платити (порожньо — скрізь), `disabled-maps` — де ніколи (за замовчуванням Survival);
-- `ores-only-in-mines: true` — руда оплачується лише в шахтах;
-- захист від абузу: не платять моби зі спавнерів і з яєць, поставлені гравцем блоки, шовковий дотик, творчий режим; `hourly-cap` (2000) — максимум на годину;
-- мобоферми: `chunk-kill-limit` (30) мобів в одному чанку за `chunk-window-minutes` (10) хвилин — ферма чи AFK-гринд на одному місці швидко перестають платити, звичайне полювання платить; моби від розведення, големи й слизні від поділу теж не платять;
-- `vip-bonus-percent` для права `ibeconomy.earn.vip`.
-
-Продати видобуту руду й лут з мобів за гроші — `/sell` (розділ `sell`, ціни за картами в `prices.yml`) або таблички `[Sell]`.
-
-### Шахти з оновленням руди
-
-Зона, що сама заново заповнюється рудою — наприклад, шахта на хабі анархії.
-
-1. Виділіть місце — будь-яким способом: `/ibmine wand` дає золоту сокиру (ЛКМ по блоку — кут 1, ПКМ — кут 2); або сокира WorldEdit `//wand` — її виділення підхопиться саме; або `/ibmine pos1` і `/ibmine pos2` (блок, на який дивитесь), якщо сокири не використовуєте;
-2. `/ibmine create hub` — стандартна шахта зі змішаною рудою з `mines.default-blocks` у config.yml (камінь, вугілля, залізо, золото, алмази);
-   `/ibmine create iron iron_ore` — лише залізо, 100%; `/ibmine create ores iron_ore gold_ore` — навпіл; `/ibmine create mix stone:70 iron_ore:30` — свої частки; руди з модів теж: `/ibmine create rubies modid:ruby_ore`;
-3. `/ibmine set hub diamond_ore 10`, `/ibmine unset hub coal_ore` — змінити склад потім (вага = частка);
-4. `/ibmine interval hub 15` — оновлювати кожні 15 хвилин, `/ibmine percent hub 70` — або коли викопано 70%;
-5. `/ibmine reset hub`, `/ibmine info hub`, `/ibmine list`, `/ibmine delete hub`.
-
-Приклади — по одній руді на шахту (перед кожною виділяйте нове місце; перше слово після `create` — назва шахти):
-
-```
-/ibmine create iron iron_ore
-/ibmine create gold gold_ore
-/ibmine create emerald emerald_ore
-/ibmine create diamond diamond_ore
-/ibmine create diamondblock diamond_block
-/ibmine create iron2 stone:70 iron_ore:30
-/ibmine interval iron 15
-```
-
-**Режим копії — шахта, намальована вручну.** Розставте блоки так, як хочете (будь-які, з модів теж), виділіть місце і напишіть `/ibmine create hub copy`. Плагін запам'ятає кожен блок там, де він стоїть, і кожне оновлення поверне ту саму картинку: руда на тих самих місцях, камінь на тих самих місцях. Змінили малюнок — перебудуйте і напишіть `/ibmine copy hub`, новий вигляд збережеться. Копія зберігається в `mines/<назва>.copy`. Зберігаються лише блоки, без вмісту скринь. `/ibmine set` до шахт-копій не застосовується.
-
-Створювати шахти можуть лише адміни (`ibeconomy.mine.admin`, op) — у гравців сокира нічого не робить.
-
-Гравців усередині піднімає нагору. Шахти зберігаються в `mines.yml`. Плейсхолдери: `%ibeco_mine_hub_reset%` (до оновлення), `%ibeco_mine_hub_left%` (скільки % залишилось).
-
-<p align="center"><img src="images/screenshots/43-mine-mixed.png" alt="/ibmine create hub" width="640"><br><sub>/ibmine create hub</sub></p>
-
-<p align="center"><img src="images/screenshots/44-mine-diamond-blocks.png" alt="/ibmine create diamondblock diamond_block" width="640"><br><sub>/ibmine create diamondblock diamond_block</sub></p>
-
-<p align="center"><img src="images/screenshots/45-mine-info.png" alt="/ibmine info diamondblock" width="600"><br><sub>/ibmine info diamondblock</sub></p>
-
-### Податок на прибуток
-
-`income-tax.enabled: true`, `percent: 5` — 5% вибраних доходів іде в скарбницю. `types` — які доходи: за замовчуванням `EARN, SELL, SIGN_SELL`; ще `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`... `min-income`, `disabled-maps`. Без податку: `ibeconomy.tax.exempt`.
-
-### Збір на ціль сервера
-
-```yaml
-server-goals:
-  announce-from: 1000
-  goals:
-    fountain:
-      name: "&bFountain at spawn"
-      target: 100000
-      commands:
-        - "broadcast The fountain is built!"
-```
-
-Або прямо в грі, без config.yml: `/goal create fountain 100000 Фонтан на спавні`, потім `/goal addcmd fountain broadcast Фонтан збудовано!` (зберігається в `goals.yml`; `/goal delete fountain` — видалити).
-
-`/goal` — смужки прогресу, `/goal give fountain 500` — вкласти. Зібрали суму — усім повідомлення і виконуються команди. `/goal reset fountain` — почати заново. Плейсхолдери: `%ibeco_goal_fountain_percent%`, `_collected`, `_target`, `_left`, `_name`, `_mine` (+ `_formatted`/`_short`).
-
-### Реферальна система
-
-Новачок пише `/referral <хто запросив>` у перші `claim-within-minutes` (60) хвилин. Коли новачок зіграє `required-minutes` (120), нагороду отримують обидва: `reward-referrer` (500) і `reward-invitee` (250), плюс `commands`. Акаунти з одного IP не можуть запрошувати один одного (`block-same-ip`), одному гравцю зараховується до `max-per-player` (20) запрошень. `/referral` — скільки ви запросили. Плейсхолдери: `%ibeco_referrals%`, `%ibeco_referrals_paid%`.
-
-### Страховка
-
-`/insurance` — статус і ціна, `/insurance buy 7` — застрахуватися на 7 днів (`price-per-day` 100, до `max-days` 30). Поки страховка діє, при смерті гроші не втрачаються (розділ `death-loss`) або втрачається менше — `cover-percent`. Плейсхолдери: `%ibeco_insurance%` (скільки залишилось), `%ibeco_insured%`.
-
-### Позики між гравцями
-
-- `/lend Steve 1000 10 7` — запропонувати Steve 1000 під 10% на 7 днів (поверне 1100);
-- `/lend accept` · `/lend deny` — позичальник відповідає (2 хвилини);
-- `/lend` — мої борги і хто винен мені, `/lend repay [номер] [сума]` — повернути, можна частинами.
-
-Після терміну борг сам списується з грошей боржника (скільки є), і доки він не поверне все, перекази йому закриті. Обмеження: `max-active-per-borrower` (3 — не можна набрати у 30 людей), `max-percent` (30), `max-days` (14), `min-amount`, `max-amount`. Плейсхолдери: `%ibeco_debt%`, `%ibeco_lent%`.
-
-<p align="center"><img src="images/screenshots/42-insurance-loans.png" alt="/insurance buy 30 · /lend · /lend repay" width="600"><br><sub>/insurance buy 30 · /lend · /lend repay</sub></p>
-
-### Захист від твінків
-
-Плагін запам'ятовує останні IP кожного гравця. Коли гроші або речі йдуть між акаунтами, які заходили з одного IP (`/pay`, `/trade`, `/lend`, `/referral`):
-
-- `mode: notify` (за замовчуванням) — проходить, адмінам з `ibeconomy.protection.alerts` приходить повідомлення;
-- `mode: block` — заборонено.
-
-`checks` — що перевіряти. Не перевіряється: `ibeconomy.alts.bypass`. Усі випадки пишуться в `admin-actions.log`.
-
-### Промокоди (готові, вимкнені)
-
-```yaml
-promo-codes:
-  enabled: true
-  codes:
-    START2027: {amount: 500, uses: 100, per-player: 1, expires: "2027-01-31"}
-```
-
-`/promo START2027`. У коду ще можуть бути `currency`, `permission` і `commands`.
-
-### Меню для Bedrock
-
-З Geyser + Floodgate гравці з телефонів і консолей бачать усі меню плагіна — банк, `/pay`, топ, магазини, регіони, адмін-меню — як форму з кнопками. Нічого налаштовувати не треба; без Floodgate нічого не змінюється. Вимкнути: `bedrock-menus.enabled: false`.
-
-## Що нового в 1.1.5
-
-Замініть jar і перезапустіть сервер. Новий розділ `join-message` сам допишеться в `config.yml` і буде **ввімкнений**.
-
-- **Привітання під час входу.** Коли гравець заходить (з AuthMe — після `/login`), він бачить свою голову з квадратиків і поруч: гроші на кожній карті, рубіни та інші спільні валюти, вклад у банку, місце в топі, непогашений кредит, нагороду дня і кнопки **[Банк] [Нагорода] [Історія]**. Текст — мовою з `language`, усі 10 мов.
-- **Карти без грошей не показуються.** `hide-maps` (за замовчуванням `hub, lobby, spawn`) не виводяться ніколи, `maps` — вибрати карти вручну, `hide-empty-maps: true` — не показувати карти, де в гравця нічого немає.
-- **Голова:** картинка 8×8 за посиланням `head.url` (mc-heads.net за ніком). Якщо не завантажилася — обличчя Стіва; `head.enabled: false` — лише текст.
-- **Нагорода дня — на потрібну карту.** У хабі `/daily` показує кнопки з картами, і гравець обирає, куди отримати нагороду; `/daily <карта>` — одразу на карту. Хаб: `daily.hub-maps` (за замовчуванням `hub, lobby, spawn`); куди можна: `daily.reward-maps` (порожньо — усі карти з `world-groups`).
-- `/ibeconomy welcome [гравець]` — подивитися привітання без перезаходу.
-- **Нові плейсхолдери:** `%ibeco_balances%` / `%ibeco_balances_<валюта>%` — гроші на всіх картах одним рядком (`Виживання: $12,450 · Анархія: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<карта>%` — вклад у банку. `%ibeco_balances%` працює і при `join-message.enabled: false`. Карти: `join-message.maps` (порожньо — усі карти з `world-groups`) без `join-message.hide-maps`; назви — з `group-names`; карти з нулем теж показуються.
-
-<p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Привітання під час входу" width="640"><br><sub>Привітання під час входу</sub></p>
-
-<p align="center"><img src="images/screenshots/37-daily-map-choice.png" alt="У хабі /daily питає, на яку карту отримати нагороду" width="640"><br><sub>У хабі /daily питає, на яку карту отримати нагороду</sub></p>
-
-**Стоїть CMI?** CMI теж вітає гравців (`Motd: welcomeMessage` у `plugins/CMI/config.yml`); під час запуску IB Economy нагадає про це в консолі. Залиште одне привітання:
-
-- привітання IB Economy — у `config.yml` CMI поставте `Motd: none` і виконайте `/cmi reload`; якщо `joinServer` у `plugins/CMI/Settings/EventCommands.yml` виконує `cmi ctext ...`, поставте там теж `Enabled: false`;
-- привітання CMI — поставте `join-message.enabled: false` і вставте плейсхолдери IB Economy в текст `welcomeMessage` у `plugins/CMI/CustomText.yml`, наприклад:
-
-```
-&7Your money: &f%ibeco_balances%
-&7Rubies: &f%ibeco_balance_rubies_formatted%
-&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
-```
-
-## Що нового в 1.1.4
-
-Замініть jar і перезапустіть сервер. `config.yml` оновиться сам: у `update-check` старе `interval-hours` стане `interval-seconds` і додасться `github-fallback`, інші ваші налаштування залишаться.
-
-- **Перевірка оновлень працює на більшій кількості серверів.** Spigot опитується так само, як це роблять інші плагіни; у 1.1.2–1.1.3 на деяких ядрах (наприклад, Youer) запит міг мовчки не проходити, і сповіщення не з'являлося.
-- **GitHub Releases як запасний варіант.** Якщо Spigot не відповів, плагін перевіряє GitHub Releases (`github-fallback: true`); кнопка [Завантажити] тоді веде на GitHub.
-- **Помилки видно.** Якщо перевірка не вдалася, причина (код відповіді або помилка) один раз пишеться в консоль, а коли все знову працює — рядок про це.
-- **`/ibeconomy update`** — перевірити просто зараз і побачити відповідь (працює навіть при `enabled: false`).
-- **Інтервал у секундах:** `interval-seconds` (мінімум 60): `600` = 10 хвилин, `1800` = 30 хвилин, `3600` = 1 година (за замовчуванням), `10800` = 3 години. Перевірка ввімкнена одразу, навіть якщо розділу немає в `config.yml`.
-- **Меню адміна:** у балансах гравця є кнопка **← Назад** до списку гравців, а в історії операцій, відкритій звідти, — кнопка «Назад» до балансів.
-
-## Що нового в 1.1.2
-
-У кожної функції свій розділ у `config.yml` з рядком `enabled: true/false`. Після оновлення нові розділи **дописуються в кінець вашого config.yml автоматично**, нові тексти — в `lang/*.yml`. Перезапустіть сервер повністю (не `/reload`).
-
-| Функція | Розділ `config.yml` | Типово | Команди |
-|---|---|---|---|
-| Безпечний обмін: спільне вікно для речей і грошей, підтверджують обидва, речі повертаються при закритті або виході | `trade` | увімк | `/trade <гравець>` |
-| Таблички магазину як в EssentialsX: `[Buy]`, `[Sell]` (сервер) і `[Trade]` (магазин гравця на скрині) | `signs` | увімк | — |
-| Меню `/pay`: голови гравців → сума → підтвердження | `pay-menu` | увімк | `/pay` |
-| Плаваючі ціни `/sell`: падають, коли предмет багато продають, і відновлюються щогодини | `sell.floating` | вимк | `/worth` |
-| Поповнення донат-валюти з сайту (лише консоль) | `donations` | увімк | `ibtopup` |
-| Голограми топу: найбагатші, заробили найбільше за тиждень, за день | `holograms` | увімк | `/ibholo` |
-| Публічна сторінка топу для гравців, свій порт 8156 | `public-top` | увімк | — |
-| Перевірка оновлень: у консоль і адмінам при вході приходить повідомлення про нову версію з посиланням на завантаження (Spigot, а якщо він не відповів — GitHub Releases). Перевірити вручну: `/ibeconomy update` | `update-check` | увімк | — |
-| Привітання під час входу: голова, гроші на кожній карті (без хабу), банк, топ, кредит, нагорода дня і кнопки. Перевірити: `/ibeconomy welcome` | `join-message` | увімк | — |
-| Графіки у веб-панелі: день, тиждень, місяць, пів року | `stats` | увімк | веб-панель |
-| Імпорт з CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
-
-**Таблички магазину.** 1-й рядок — `[Buy]`, `[Sell]` або `[Trade]`; 2-й — кількість; 3-й — id предмета (`diamond`) або `hand` (предмет з руки, з чарами й назвою); 4-й — ціна, для `[Trade]` `B 100 : S 60` (ціна купівлі й продажу). Після ціни можна вказати валюту: `100 rubies`. `[Trade]` ставиться на скриню або бочку: ПКМ — купити з неї, ЛКМ — продати в неї, гроші отримує власник. Чужу скриню магазину не можна відкрити, зламати, підірвати чи спустошити лійкою.
-
-**Поповнення з сайту.** У магазині (Tebex, EasyDonate, свій сайт) вкажіть консольну команду `ibtopup {player} {amount} {payment_id}`. Сайт продає лише валюту; ранги й набори гравець купує в грі в `/donateshop`. Виконати команду може лише консоль або RCON (`donations.console-only: true`); право `ibeconomy.topup` не видано нікому, навіть OP. Можна ввімкнути бонус від суми (`donations.bonus`) і оголошення в чат.
-
-**Голограми.** Станьте в потрібне місце й виконайте `/ibholo create <ім'я> top`, `week` або `day`, можна з валютою й картою: `/ibholo create spawn top dollars survival`. Є `move`, `delete`, `list`, `refresh`. Плагін голограм не потрібен (TextDisplay); голограми зберігаються в `holograms.yml` і оновлюються щохвилини. Тиждень рахується з понеділка, день — з опівночі; які операції вважаються заробітком — у `holograms.earn-types`. Карта може бути будь-якою, не лише та, де ви стоїте: поставте в хабі голограму з топом анархії — `/ibholo create anarchy_top top anarchy`, або змініть карту в готової — `/ibholo set <ім'я> map <карта>` (`here` — карта, де голограма стоїть). Валюту й карту можна писати в будь-якому порядку. З 1.1.3 обмежень немає: ставте скільки завгодно голограм будь-яких видів на будь-яких картах. Ім'я можна не писати — `/ibholo create top` назве її `top-1`, `top-2` і так далі; зайняте ім'я більше не переносить стару голограму, а пропонує вільне. Усі голограми оновлюються щохвилини (`refresh-minutes`). Перекази між гравцями (`/pay`, `/trade`, таблички `[Trade]`) заробітком не вважаються; щоб рахувати їх, додайте `PAY_IN` до `earn-types`.
-
-**Публічна сторінка топу.** Працює сама по собі, без адмін-панелі: `http://<ip-сервера>:8156/` — топ за весь час, тиждень і день, вкладки валют і карт, голови гравців. Щоб дати посилання гравцям, відкрийте порт у хостингу; `public-top.enabled: false` — вимкнути.
-
-## Що нового в 1.1
-
-Кожна функція нижче має свій розділ у `config.yml` з рядком `enabled: true/false`; вимкнена функція не реєструє команд і нічого не робить. Після оновлення з 1.0 нові розділи **автоматично дописуються в кінець вашого config.yml** (ваші налаштування й коментарі не змінюються). Змініть значення й виконайте `/ibeconomy reload`.
-
-| Функція | Розділ `config.yml` | Типово | Команди |
-|---|---|---|---|
-| Скарбниця сервера: збирає податки й комісії, з неї платяться призи й кредити | `treasury` | увімк | `/treasury` |
-| Податок на багатство: відсоток із суми понад поріг | `wealth-tax` | вимк | — |
-| Податок за неактивність для тих, хто не заходив N днів | `inactive-tax` | вимк | — |
-| Кредити з відсотками, строком, штрафом за прострочення та забороною переказів | `loans` | вимк | `/loan` |
-| Строкові вклади: гроші заблоковані на N днів під більший відсоток | `term-deposits` | вимк | `/termdeposit` |
-| Скасування будь-якої операції за номером з історії | `undo` | увімк | `/eco undo <номер>` |
-| Статистика економіки: скільки грошей створено й вилучено, за типами | `stats` | увімк | `/eco stats [дні]`, вебпанель |
-| Втрата грошей під час смерті на вибраних картах (вбивці, чеком або до скарбниці) | `death-loss` | вимк | — |
-| Нагороди за голову гравців | `bounty` | вимк | `/bounty` |
-| Щоденна нагорода з бонусом за серію та множниками за правами | `daily` | увімк | `/daily` |
-| Лотерея з власним банком на кожній карті | `lottery` | вимк | `/lottery` |
-| Монетка між двома гравцями | `coinflip` | вимк | `/coinflip` |
-| Продаж предметів серверу, ціни за картами в `prices.yml`, ліміт на добу | `sell` | вимк | `/sell`, `/worth` |
-| Магазин за донат-валюту з `shop.yml` | `donation-shop` | вимк | `/donateshop` |
-| Регулярні платежі: оренда привату за кількістю блоків, внесок VIP | `subscriptions` | вимк | `/subscriptions` |
-| Фізичні монети з обліком випуску проти дюпу | `coins` | вимк | `/coins` |
-| Скарбниця клану або міста (будь-який плагін кланів через PlaceholderAPI) | `clans` | вимк | `/clanbank` |
-| Команди бота Discord через DiscordSRV | `discord-bot` | вимк | `!balance`, `!top` |
-| ActionBar і звук під час надходження грошей | `notifications` | увімк | — |
-| Ліміт переказів на добу для кожної валюти | `pay-limit` | вимк | — |
-
-Ще нового: іменні чеки `/withdraw <сума> [валюта] <гравець>` (`banknotes.personal`), назви карт різними мовами в `group-names` (`survival_group: {en: Survival, uk: Виживання}`), `network.run-global-tasks` (у мережі податки, лотерею й вклади рахує лише один сервер), `/ibe open <гравець> <меню>` для NPC і голограм (Citizens, FancyNpcs, DecentHolograms: виконувати як команду консолі) і `#номер` на початку кожного рядка історії для `/eco undo`.
-
-**Не плутати:** **чек** (`/withdraw`, з 1.0, увімкнено) — папірець із сумою, готівкою отримується один раз правим кліком; **монетка** (`/coinflip`, вимкнено) — не предмет, а гра: ставка 50 на 50 між двома гравцями; **фізичні монети** (`/coins`, вимкнено) — гроші у вигляді золотих предметів (1, 10, 100), що складаються в стаки. Іменні чеки ввімкнено типово (`banknotes.personal: true`).
-
 ## Команди
 
-### Гравці
+<details>
+<summary><b>Команди гравців</b></summary>
 
 | Команда | Аліаси | Що робить | Право |
 |---|---|---|---|
@@ -558,7 +138,10 @@ promo-codes:
 | `/lend <гравець> <сума> <відсоток> <дні>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Позики між гравцями | `ibeconomy.lend` |
 | `/promo <код>` | `promocode` | Активувати промокод | `ibeconomy.promo` |
 
-### Адміни
+</details>
+
+<details>
+<summary><b>Команди адмінів</b></summary>
 
 | Команда | Що робить |
 |---|---|
@@ -599,9 +182,12 @@ promo-codes:
 
 Замість `/ibeconomy` можна писати `/ibe` або `/ibeco`. Кожна дія адміна записується в `admin-actions.log`.
 
-<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — топ однієї карти в чаті" width="640"><br><sub>/baltop anarchy text — топ однієї карти в чаті</sub></p>
+</details>
 
 ## Права
+
+<details>
+<summary><b>Усі права</b></summary>
 
 | Право | За замовчуванням | Що дає |
 |---|---|---|
@@ -668,7 +254,14 @@ promo-codes:
 
 **Як адміну сховатися з топу.** Видайте гравцю або групі право `ibeconomy.top.exempt` — і він зникне з усіх топів: `/baltop`, меню топу, плейсхолдерів топу та вебпанелі. Гроші не чіпаються, власні команди балансу працюють як звичайно. Приклад для LuckPerms: `/lp group admin permission set ibeconomy.top.exempt true`. Якщо право забрати (або поставити `false`), гравець повернеться в топ під час наступного входу або відкриття `/baltop`. Зверніть увагу: `*` містить і це право, тож власник із `*` буде прихований; щоб залишитися в топі, поставте явно: `/lp group owner permission set ibeconomy.top.exempt false`.
 
+</details>
+
+<a id="placeholders"></a>
+
 ## Плейсхолдери (PlaceholderAPI)
+
+<details>
+<summary><b>Усі плейсхолдери</b></summary>
 
 | Плейсхолдер | Значення |
 |---|---|
@@ -706,27 +299,11 @@ promo-codes:
 
 До грошових плейсхолдерів можна додати `_formatted` і `_short` у кінці.
 
+</details>
+
 ## Налаштування
 
-**Кожне налаштування докладно розібране в [довіднику з налаштувань](CONFIG.uk.md)** — за розділами, зі значеннями за замовчуванням: `config.yml`, файли валют, `prices.yml` і `shop.yml`.
-
-Донат-магазин видає донатну валюту консольною командою, наприклад `rubies give {name} 100` або `eco give {name} 100 rubies order:{id}`.
-
-## Веб-панель
-
-Встановіть `web-panel.enabled: true` і перезапустіть сервер. Токен створюється в `plugins/IBEconomy/web-token.txt`. Відкрийте `http://<сервер>:8765/` і введіть токен. Панель лише показує дані й не може змінювати баланси. Для доступу з інтернету поставте перед нею HTTPS (nginx, Cloudflare Tunnel) або залиште `bind: 127.0.0.1` і заходьте через SSH-тунель.
-
-**Графіки (1.1.2).** На сторінці статистики — графіки за день, тиждень, місяць і пів року. Окрема публічна сторінка топу для гравців описана в розділі «Що нового в 1.1.2».
-
-## Для розробників
-
-```java
-IBEconomyAPI api = Bukkit.getServicesManager().load(IBEconomyAPI.class);
-BigDecimal rubies = api.getBalance(player.getUniqueId(), "rubies", null);
-api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "нагорода за квест");
-```
-
-Події: `IBTransactionEvent` (скасовувана, перед переказом) і `IBBalanceChangeEvent` (після будь-якої зміни).
+Кожне налаштування зі значенням за замовчуванням: **[довідник з налаштувань](CONFIG.uk.md)**. Як працює кожна функція, крок за кроком: **[посібник](GUIDE.uk.md)**. Що змінювалося в кожній версії: **[список змін](../RELEASE_NOTES.md)**.
 
 ## Збірка
 

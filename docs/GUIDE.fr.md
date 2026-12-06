@@ -1,0 +1,823 @@
+<p align="center"><img src="images/banner.png" alt="IB Economy" width="760"></p>
+
+<h1 align="center">IB Economy — Guide</h1>
+
+<p align="center">
+<a href="GUIDE.md">English</a> · <a href="GUIDE.ru.md">Русский</a> · <a href="GUIDE.uk.md">Українська</a> · <a href="GUIDE.de.md">Deutsch</a> · <a href="GUIDE.es.md">Español</a> · <b>Français</b> · <a href="GUIDE.pl.md">Polski</a> · <a href="GUIDE.pt.md">Português</a> · <a href="GUIDE.tr.md">Türkçe</a> · <a href="GUIDE.zh.md">中文</a>
+</p>
+
+<p align="center">
+Comment fonctionne chaque fonction et comment la configurer, étape par étape.<br>
+Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de configuration</b></a> · Aperçu : <a href="README.fr.md"><b>README</b></a>
+</p>
+
+---
+
+<a id="contents"></a>
+## Sommaire
+
+| | | |
+|---|---|---|
+| **1. [Premiers pas](#getting-started)** | **6. [Protections par bloc](#block-privates)** | **11. [Top, hologrammes et écrans](#tops-and-screens)** |
+| [Installation](#installation) · [Migration](#moving-in) | **7. [Boutique de régions](#region-shop)** | [Top](#top) · [Hologrammes](#holograms) · [Accueil](#join-greeting) |
+| [Qui gère l'argent](#economy-provider) · [Réseau](#network) | **8. [Trésor et impôts](#treasury-and-taxes)** | [Top public](#public-top) · [Bedrock](#bedrock) · [Placeholders](#placeholders) |
+| **2. [Monnaies et cartes](#currencies-and-maps)** | [Trésor](#treasury) · [Impôts](#taxes) · [Perte à la mort](#death-loss) | **12. [Protection et outils admin](#protection-and-admin)** |
+| [Monnaies](#currencies) · [Cartes](#maps) · [Change](#exchange) | **9. [Jeux et communauté](#games-and-community)** | [Anti-doubles comptes](#alt-protection) · [Annulation et stats](#undo-and-stats) |
+| [Argent entre cartes](#map-transfer) · [Saisons](#seasons) | [Primes](#bounties) · [Loterie](#lottery) · [Objectifs](#server-goals) | [Sauvegardes](#backups) · [Mises à jour](#update-check) |
+| **3. [Payer et échanger](#paying-and-trading)** | **10. [Boutiques et dons](#shops-and-donations)** | **13. [Discord et panneau web](#discord-and-web)** |
+| [/pay](#pay) · [/trade](#trade) · [Panneaux](#signs) · [Comptes](#shared-accounts) | [Boutique de dons](#donation-shop) · [Recharge](#website-top-up) | **14. [Langues, commandes, API](#languages-and-api)** |
+| **4. [Banque et outils financiers](#bank-and-money-tools)** | [Abonnements](#subscriptions) | |
+| [Banque](#bank) · [Billets](#banknotes) · [Prêts](#loans) · [Assurance](#insurance) | | |
+| **5. [Gagner de l'argent](#earning-money)** | | |
+| [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | |
+| [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | |
+
+> [!TIP]
+> Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
+
+---
+
+<a id="getting-started"></a>
+## 1. Premiers pas
+
+<a id="installation"></a>
+### Installation
+
+1. Placez `IBEconomy-<version>.jar` dans `plugins/`.
+2. Installez **Vault** ou **VaultUnlocked** si vos boutiques et métiers utilisent Vault (presque tous).
+3. Démarrez le serveur : `plugins/IBEconomy/` apparaît avec `config.yml`, `currencies/` et `lang/`.
+4. Définissez les cartes dans `world-groups` et la langue dans `language`, puis `/ibe reload`.
+
+> [!NOTE]
+> Un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco) ? Lisez d'abord [Qui gère l'argent](#economy-provider).
+
+<a id="moving-in"></a>
+### Migrer depuis un autre plugin
+
+1. Installez IB Economy à côté de l'ancien plugin et démarrez le serveur.
+2. Lancez une commande d'import :
+
+| Commande | D'où viennent les soldes |
+|---|---|
+| `/ibe import cmi` · `xconomy` · `tne` | CMI, XConomy, TheNewEconomy — directement depuis leur base SQLite |
+| `/ibe import easyeco` | EasyEco avec ses cartes |
+| `/ibe import essentials` | `userdata` d'EssentialsX |
+| `/ibe import playerpoints rubies` | PlayerPoints vers la monnaie rubies |
+| `/ibe import vault <plugin>` | toute économie enregistrée dans Vault (y compris quand l'ancien plugin garde l'argent en MySQL) |
+
+3. Vérifiez l'aperçu et confirmez avec `/ibe confirm` sous 30 secondes. Monnaie et carte possibles : `/ibe import cmi dollars survival`.
+4. Retirez l'ancien plugin (ou désactivez son économie) et redémarrez.
+
+<a id="economy-provider"></a>
+### Qui gère l'argent
+
+Un seul réglage, `economy-provider`, décide qui gère la monnaie **principale** :
+
+| Valeur | Ce qui se passe |
+|---|---|
+| `ibeconomy` | IB Economy gère l'argent, s'enregistre dans Vault et prend en charge `/balance`, `/pay`, `/baltop`. **Recommandé.** |
+| `CMI`, `Essentials`, `XConomy`... | Ce plugin gère la monnaie principale. IB Economy l'utilise via Vault, n'enregistre pas ses propres `/balance` et `/pay`, et apporte quand même monnaies supplémentaires, banque, billets, récompenses et placeholders. |
+| `auto` | Un autre plugin d'économie s'il est trouvé, sinon IB Economy. |
+
+<a id="network"></a>
+### Réseau de serveurs (BungeeCord, Velocity)
+
+Un serveur seul n'a besoin de rien ici. Pour plusieurs serveurs avec un argent commun :
+
+1. Créez une base MySQL ou MariaDB.
+2. Sur chaque serveur : `storage.type: mysql` avec la même connexion, `network.enabled: true` et son propre `network.server-name`.
+3. Les mêmes fichiers `currencies/` et `world-groups` partout.
+4. `network.run-global-tasks: true` sur **un seul** serveur : il gère impôts, loterie, dépôts et contrôle des prêts.
+5. Redémarrez. `/ibe info` affiche « Network: on ».
+
+Chaque changement de solde est une instruction atomique en base : l'argent ne peut ni disparaître ni être dépensé deux fois, même sur deux serveurs en même temps. `sync: database` ne demande rien, `sync: redis` est instantané. Rien à installer sur le proxy. → [Réglages](CONFIG.fr.md#basics)
+
+---
+
+<a id="currencies-and-maps"></a>
+## 2. Monnaies et cartes
+
+<a id="currencies"></a>
+### Monnaies
+
+Chaque fichier de `currencies/` est une monnaie ; le nom du fichier est son id (`dollars`, `rubies`). Copiez un fichier pour ajouter une monnaie : de don, jetons, gemmes.
+
+<details>
+<summary><b>Exemple : currencies/rubies.yml</b></summary>
+
+```yaml
+name: "Ruby"
+name-plural: "Rubies"
+symbol: "R"
+format: "{amount} {symbol}"
+decimals: 0
+per-world-group: false     # un solde pour tout le serveur
+starting-balance: 0
+max-balance: -1            # -1 = sans limite
+pay: {enabled: true, tax-percent: 0, minimum: 1, cooldown-seconds: 5}
+protected-from-wipes: true # un wipe exige --force
+command: {name: rubies, aliases: [ruby]}
+```
+</details>
+
+- Exactement une monnaie a `primary: true` : Vault, les boutiques et les métiers l'utilisent.
+- `per-world-group: true` — un solde propre à chaque carte ; `false` — un seul pour tout le serveur.
+- Admins : `/rubies give|take|set <joueur> <montant>` — chaque monnaie peut avoir sa propre commande. → [Tous les réglages de monnaie](CONFIG.fr.md#currency-files)
+
+<a id="maps"></a>
+### Cartes
+
+Les mondes sont regroupés en cartes. Chaque carte a son propre solde et son propre nom :
+
+```yaml
+world-groups:
+  survival_group: [survival, survival_nether, survival_the_end]
+  anarchy_group: [anarchy, anarchy_nether, anarchy_the_end]
+group-names:
+  survival_group: "Survie"
+  anarchy_group:          # un nom par langue
+    en: "Anarchy"
+    fr: "Anarchie"
+```
+
+- Les joueurs voient `group-names` dans le chat, les menus, sur les billets et dans les placeholders. Modifiables à tout moment.
+- Les mondes non listés appartiennent à la carte `default`.
+- **Ne renommez pas l'id d'un groupe** (`survival_group`) quand il contient déjà de l'argent : l'argent est stocké sous cet id.
+
+> [!IMPORTANT]
+> **L'argent reste sur sa carte.** `/pay`, les demandes de paiement, la banque et les comptes partagés fonctionnent sur la même carte, et un billet ne s'encaisse que sur la carte où il a été émis. L'argent gagné en anarchie ne se dépense pas en survie.
+
+<a id="exchange"></a>
+### Change de monnaie
+
+`/exchange rubies dollars 5` à vos taux, seulement dans les sens autorisés :
+
+```yaml
+exchange:
+  fee-percent: 0
+  rates:
+    rubies-dollars: 100   # 1 rubis = 100 dollars, seulement dans ce sens
+```
+
+N'autorisez pas le change dans les deux sens entre une monnaie par carte et une monnaie globale, sinon l'argent passe d'une carte à l'autre par elle.
+
+<p align="center"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="420"></a><br><sub>/exchange — taux de change</sub></p>
+
+<a id="map-transfer"></a>
+### Argent entre cartes
+
+Les joueurs déplacent **leur propre** argent vers une autre carte par des routes autorisées. Les frais vont au trésor.
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `/mapmoney` | affiche les routes |
+| `/mapmoney survival 5000` | de la carte actuelle vers Survie |
+| `/mapmoney anarchy virus 5000` | depuis n'importe quelle carte |
+
+```yaml
+map-transfer:
+  no-return: true     # après Anarchie → Survie, jamais Survie → Anarchie
+  once: false         # true = chaque route une seule fois
+  min: 100
+  daily-limit: 0
+  routes:
+    - {from: anarchy, to: survival, fee-percent: 30}
+    - {from: "*", to: virus, fee-percent: 20}   # "*" = n'importe quelle carte
+```
+
+Pas de route, pas de transfert. → [Réglages](CONFIG.fr.md#seasons-maps-realty)
+
+<a id="seasons"></a>
+### Saisons et panthéon
+
+Un wipe de carte tient en une commande : `/ibe reset dollars anarchy 0` (ou `all` pour toutes les cartes). Avant le wipe, le plugin :
+
+- sauvegarde **tous** les soldes dans `backups/` (`/ibe restore <fichier>` les rétablit) ;
+- enregistre le top de la carte comme saison : saison 1, 2, 3...
+
+Anciens tops : `/halloffame anarchy`, `/halloffame anarchy 2`, `/baltop anarchy season 1`. Sur le scoreboard : `%ibeco_hof_anarchy_1_name%`, `%ibeco_hof_anarchy_1_value_formatted%`.
+
+---
+
+<a id="paying-and-trading"></a>
+## 3. Payer et échanger
+
+<a id="pay"></a>
+### /pay, demandes et menu des têtes
+
+- `/pay <joueur> <montant> [monnaie]` ; `/pay * <montant>` — à tous les joueurs en ligne.
+- Les montants à partir de `pay.confirm-above` (10 000) demandent un clic dans le menu de confirmation.
+- `/pay` **sans argument** ouvre les têtes des joueurs en ligne → boutons de montant ou « Autre montant » → confirmation. Un bouton change la monnaie.
+- `/payrequest <joueur> <montant>` — demander de l'argent avec les boutons **Payer / Refuser**. `/paytoggle` — bloquer les paiements entrants.
+- À la connexion, le joueur voit combien d'argent est arrivé en son absence.
+- Limite quotidienne de `/pay` par monnaie : `pay-limit` (désactivée par défaut).
+
+<p align="center">
+<a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="380"></a>
+<a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="380"></a><br>
+<sub>Confirmation d'un gros paiement · /history</sub>
+</p>
+
+<a id="trade"></a>
+### /trade sécurisé
+
+1. `/trade <joueur>` envoie une demande avec les boutons **[Accepter] / [Refuser]** (60 secondes).
+2. Dans la fenêtre partagée, chacun a sa moitié : un clic sur un objet de l'inventaire le pose, un clic dans votre moitié le reprend. L'argent : les boutons `+montant` ou un montant libre.
+3. La laine rouge/verte est votre confirmation ; tout changement réinitialise les deux.
+4. L'échange n'a lieu que si **les deux** confirment. Fermer la fenêtre, se déconnecter ou arrêter le serveur rend à chacun ses objets.
+
+L'argent est revérifié au moment de l'échange ; les mêmes protections que `/pay` s'appliquent. `trade.max-distance: 32` (0 — partout, l'argent exige la même carte).
+
+<p align="center"><a href="images/gallery/1.1.2-trade.png"><img src="images/gallery/1.1.2-trade.png" width="620"></a><br><sub>Demande avec boutons, les deux moitiés de la fenêtre, les deux confirment</sub></p>
+
+<a id="signs"></a>
+### Panneaux de boutique
+
+Ils s'écrivent comme dans EssentialsX :
+
+```text
+[Buy]      [Sell]     [Trade]        [SellAll]   <- ligne 1
+1          16         4                          <- quantité
+diamond    wheat      hand                       <- id de l'objet ou hand = objet en main
+100        5          B 100 : S 60               <- prix
+```
+
+| Panneau | Qui le crée | Ce qu'il fait |
+|---|---|---|
+| `[Buy]` / `[Sell]` | admins (`ibeconomy.sign.create.buy` / `.sell`) | acheter au serveur / vendre au serveur, sans coffre |
+| `[Trade]` | joueurs | une boutique sur un coffre ou un tonneau : clic droit achète, clic gauche vend ; le propriétaire reçoit ou paie l'argent |
+| `[SellAll]` | admins (`ibeconomy.sign.create.sellall`) | vend tout l'inventaire aux prix de `prices.yml` ; ligne 2 vide = tout, ou un seul objet. Fonctionne même avec `/sell` désactivé |
+
+- Une monnaie peut suivre le prix : `100 rubies`.
+- Le propriétaire voit le stock d'un clic et retire le panneau avec **Shift + clic gauche**.
+- Les panneaux sont cirés ; les autres ne peuvent ni ouvrir, ni casser, ni faire exploser, ni vider par entonnoir un coffre de boutique.
+
+<p align="center"><a href="images/gallery/1.1.2-signs.png"><img src="images/gallery/1.1.2-signs.png" width="620"></a><br><sub>Panneau serveur [Buy] · boutique joueur [Trade] sur un coffre</sub></p>
+
+<a id="shared-accounts"></a>
+### Comptes partagés et banques de clan
+
+- `/account create <nom>`, `add <joueur>`, `deposit`, `withdraw` — un compte de clan, de ville ou d'équipe avec un propriétaire et des membres (jusqu'à `shared-accounts.max-per-player` par propriétaire).
+- `/clanbank` — une banque de clan ou de ville pour **n'importe quel** plugin de clans via PlaceholderAPI. SimpleClans : `%simpleclans_clan_tag%` / `%simpleclans_is_leader%` ; Towny : `%townyadvanced_town%` / `%townyadvanced_is_mayor%`. Seuls les chefs retirent ; impôt de clan périodique en option.
+
+<p align="center"><a href="images/screenshots/12-shared-accounts.png"><img src="images/screenshots/12-shared-accounts.png" width="420"></a><br><sub>/account — comptes partagés</sub></p>
+
+---
+
+<a id="bank-and-money-tools"></a>
+## 4. Banque et outils financiers
+
+<a id="bank"></a>
+### Banque avec intérêts
+
+`/bank` — une épargne séparée du porte-monnaie. Les boutiques et `/pay` ne peuvent pas la dépenser.
+
+- Intérêts toutes les `interest-interval-minutes` : épargne × `interest-percent`, mais pas plus de `max-interest`.
+- Les joueurs AFK ne reçoivent rien, donc les fermes AFK ne marchent pas. Avec les valeurs par défaut, le niveau 3 rapporte au plus 400 par heure.
+- `/bank upgrade` achète le niveau suivant (plus de capacité, plus d'intérêts).
+
+```yaml
+bank:
+  levels:
+    1: {capacity: 10000, interest-percent: 0.2, max-interest: 20, upgrade-cost: 0}
+    2: {capacity: 50000, interest-percent: 0.3, max-interest: 150, upgrade-cost: 5000}
+    3: {capacity: 250000, interest-percent: 0.4, max-interest: 400, upgrade-cost: 25000}
+```
+
+<p align="center"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="420"></a><br><sub>/bank — menu de la banque</sub></p>
+
+<a id="banknotes"></a>
+### Billets et pièces
+
+| | Billet `/withdraw` | Pièces `/coins` |
+|---|---|---|
+| Ce que c'est | un objet papier d'un montant fixe | de l'argent en objets d'or empilables |
+| Encaisser | clic droit | `/coins deposit [hand\|all]` ou clic droit |
+| Anti-duplication | chaque billet ne sert qu'une fois | le serveur compte les pièces émises et n'en accepte jamais plus |
+| Par défaut | activé | désactivé |
+
+- **Billet nominatif :** `/withdraw <montant> [monnaie] <joueur>` — seul ce joueur peut l'encaisser.
+- Les deux ne s'encaissent que sur la carte où ils ont été créés.
+
+<p align="center"><a href="images/gallery/1.1-deposits-banknote.png"><img src="images/gallery/1.1-deposits-banknote.png" width="620"></a><br><sub>Dépôts à terme avec bouton [Clôturer plus tôt] · billet nominatif</sub></p>
+
+<a id="loans"></a>
+### Prêts et dépôts
+
+**Prêts du serveur** — `/loan take <montant>`, `/loan repay [montant|all]`. Dette = montant + `interest-percent`. En retard : une pénalité, `/pay` et billets bloqués, la dette est prélevée automatiquement du porte-monnaie. Les niveaux de banque plus élevés permettent de plus gros prêts ; `from-treasury: true` prête l'argent du trésor.
+
+**Dépôts à terme** — `/termdeposit open week 5000` : l'argent est bloqué quelques jours et revient avec des intérêts. `close <id>` avant terme — sans intérêts.
+
+**Prêts entre joueurs** — `/lend Steve 1000 10 7` propose à Steve 1000 à 10 % sur 7 jours (il rembourse 1100).
+
+1. Steve répond avec **[Accepter] / [Refuser]** ou `/lend accept|deny` sous 2 minutes.
+2. `/lend` liste les dettes dans les deux sens avec un bouton **[Rembourser]** ; `/lend repay <numéro> [montant]` rembourse en plusieurs fois.
+3. Après l'échéance, la dette est prélevée automatiquement ; d'ici là, l'emprunteur ne peut pas envoyer d'argent.
+
+<a id="insurance"></a>
+### Assurance
+
+`/insurance buy 7` — assuré, mourir ne coûte pas d'argent (voir [Perte à la mort](#death-loss)) ou coûte moins avec `cover-percent`. La prime va au trésor.
+
+<p align="center"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="460"></a><br><sub>/insurance buy · /lend entre joueurs</sub></p>
+
+→ [Réglages : prêts, dépôts, assurance](CONFIG.fr.md#loans-deposits-undo-stats)
+
+---
+
+<a id="earning-money"></a>
+## 5. Gagner de l'argent
+
+<a id="playtime-reward"></a>
+### Récompense de temps de jeu
+
+Toutes les `interval-minutes` de jeu **actif**, le joueur reçoit de l'argent. Rester inactif plus de `afk-minutes` ne compte pas.
+
+```yaml
+playtime-rewards:
+  interval-minutes: 30
+  disabled-maps: [hub]
+  mode: best                 # best = seulement la plus grosse récompense ; all = toutes celles qui correspondent
+  rewards:
+    default: {permission: "", amount: 50}
+    vip: {permission: "ibeconomy.reward.vip", amount: 100, maps: [survival]}
+```
+
+Chaque récompense : permission (vide — tout le monde), monnaie, montant, commandes console (`%player%`) et cartes.
+
+<a id="daily-reward"></a>
+### Récompense quotidienne
+
+`/daily` — une récompense avec bonus de série (+50 par jour consécutif, jusqu'à 7 jours) et multiplicateurs par permission (`ibeconomy.daily.vip: 1.5`).
+
+- Avec une monnaie par carte, la récompense va sur la carte où se trouve le joueur.
+- **Au hub**, il n'y a rien à dépenser : `/daily` affiche un bouton par carte et le joueur choisit. `/daily <carte>` l'envoie directement.
+- `reward-maps` limite les cartes ; `choose-map: false` affiche « indisponible ici » à la place.
+
+<p align="center">
+<a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="380"></a>
+<a href="images/gallery/1.1-lottery-daily.png"><img src="images/gallery/1.1-lottery-daily.png" width="380"></a><br>
+<sub>Au hub, /daily demande la carte · loterie, récompense quotidienne et /sell</sub>
+</p>
+
+<a id="mobs-and-ore"></a>
+### Argent pour les mobs et le minerai
+
+Désactivé par défaut. De l'argent par mob et par minerai, versé une fois par minute en une ligne d'historique ; la barre d'action affiche `+montant`.
+
+- **Ne paie jamais :** mode créatif, mobs de spawners/œufs/élevage, golems, slimes divisés, minerai posé par un joueur, toucher de soie.
+- `chunk-kill-limit: 30` par 10 minutes : les fermes à mobs et le farm AFK ne rapportent plus.
+- `hourly-cap: 2000`, `ores-only-in-mines`, cartes où ça paie, bonus VIP (`ibeconomy.earn.vip`).
+
+<a id="mines"></a>
+### Mines qui se régénèrent
+
+Une boîte qui se remplit seule de minerai, par ex. au hub d'anarchie. Réservé aux admins (`ibeconomy.mine.admin`).
+
+**1. Sélectionnez la zone** — au choix :
+
+| Méthode | Comment |
+|---|---|
+| `/ibmine wand` | une hache en or : clic gauche — coin 1, clic droit — coin 2 |
+| WorldEdit `//wand` | sa sélection est reprise automatiquement |
+| `/ibmine pos1` / `pos2` | le bloc que vous regardez |
+
+**2. Créez la mine** (le premier mot après `create` est son nom) :
+
+```text
+/ibmine create hub                      # mélange standard de mines.default-blocks
+/ibmine create iron iron_ore            # fer uniquement
+/ibmine create ores iron_ore gold_ore   # moitié-moitié
+/ibmine create mix stone:70 iron_ore:30 # proportions personnalisées
+/ibmine create rubies modid:ruby_ore    # les minerais de mods marchent aussi
+/ibmine create hub copy                 # mode copie — une mine construite à la main
+```
+
+**3. Réglez la régénération :**
+
+```text
+/ibmine interval hub 15        # toutes les 15 minutes (0 = sans minuterie)
+/ibmine percent hub 70         # ou quand 70 % sont minés
+/ibmine set hub diamond_ore 10 / unset hub coal_ore
+/ibmine reset hub | info hub | list | delete hub
+```
+
+> [!TIP]
+> **Mode copie** — construisez la mine à la main (n'importe quels blocs, mods compris), sélectionnez-la et lancez `/ibmine create hub copy`. Chaque régénération restaure la même image. Design modifié ? Reconstruisez puis `/ibmine copy hub`. L'air dans une mine copie reste de l'air et ne compte pas comme bloc.
+
+- La mine se remplit dès sa création ; les joueurs à l'intérieur sont remontés avant chaque régénération.
+- **Ramassage automatique :** le butin va directement dans l'inventaire de celui qui a cassé le bloc — personne à côté ne peut le prendre ; ce qui ne rentre pas reste au sol pour lui seul.
+- Placeholders : `%ibeco_mine_hub_reset%`, `%ibeco_mine_hub_left%`.
+- Posez un [panneau](#signs) `[SellAll]` à côté de la mine : un clic vend le minerai.
+
+<p align="center">
+<a href="images/screenshots/43-mine-mixed.png"><img src="images/screenshots/43-mine-mixed.png" width="380"></a>
+<a href="images/screenshots/44-mine-diamond-blocks.png"><img src="images/screenshots/44-mine-diamond-blocks.png" width="380"></a><br>
+<sub>Mine mixte · mine d'un seul bloc</sub>
+</p>
+
+→ [Réglages : gains et mines](CONFIG.fr.md#earnings-and-mines)
+
+<a id="sell"></a>
+### /sell et /worth
+
+`/sell hand|all|<objet>`, `/worth [objet]` — vendre des objets au serveur. Désactivé par défaut.
+
+- Prix dans `prices.yml` : prix généraux et prix propres à chaque carte (`0` — non racheté sur cette carte).
+- Les objets renommés ou enchantés ne sont pas rachetés ; `daily-limit` limite l'argent par jour.
+- **Prix flottants** (désactivés par défaut) : chaque `step` objets vendus baisse le prix de `drop-percent`, jamais sous `min-percent` ; les prix remontent chaque heure.
+
+<a id="referrals"></a>
+### Parrainage et codes promo
+
+- **Parrainage :** un nouveau joueur tape `/referral <parrain>` dans sa première heure. Après 2 heures de jeu, les deux reçoivent une récompense et vos commandes s'exécutent. Des comptes de la même IP ne peuvent pas se parrainer.
+- **Codes promo** (désactivés par défaut) : `/promo START2027` — montant, utilisations, par joueur, expiration, permission, commandes. → [Réglages](CONFIG.fr.md#more-features)
+
+<a id="top-rewards"></a>
+### Récompenses du top de la semaine et du mois
+
+Tous les 7 jours, les trois joueurs ayant le plus **gagné** sur une carte reçoivent 5000 / 3000 / 1000 ; tous les 30 jours, 15000 / 9000 / 3000. Séparément sur chaque carte.
+
+- **Gagné** = ventes, mobs et minerai, récompense quotidienne, récompenses, loterie, primes, intérêts, parrainages. Les paiements des joueurs ne comptent pas : une place ne s'achète pas. `by: balance` classe plutôt selon l'argent en fin de période.
+- Les prix viennent **du trésor** ; s'il manque, le prix diminue. Renflouez-le : `/treasury add 20000 dollars anarchy`.
+- Plus de places : `rewards: [10000, 5000, 3000, 1000, 500]` ; un prix quotidien : `day: {days: 1, rewards: [500]}` ; des commandes par place donnent grades ou objets.
+- `/toprewards` — périodes, prix et temps restant ; `/toprewards payout week` paie maintenant (admin). Placeholder `%ibeco_toprewards_week_left%`.
+
+<details>
+<summary><b>Exemple : top-rewards</b></summary>
+
+```yaml
+top-rewards:
+  by: earned              # earned | balance
+  from-treasury: true
+  skip-maps: [hub]
+  periods:
+    week:  {days: 7,  rewards: [5000, 3000, 1000]}
+    month:
+      days: 30
+      rewards: [15000, 9000, 3000]
+      commands:            # une liste par place : %player%, %place%
+        - ["lp user %player% parent addtemp top1 30d"]
+```
+</details>
+
+---
+
+<a id="block-privates"></a>
+## 6. Protections par bloc
+
+> Nécessite **WorldGuard 7**. Commandes : `/privat`, `/phome`.
+
+Un joueur pose un bloc de protection : une région WorldGuard apparaît autour, avec le joueur comme propriétaire (priorité 10). Chaque carte dans `private-blocks.maps` a ses propres réglages et mondes ; ailleurs, le bloc est un bloc normal.
+
+<p align="center"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="640"></a><br><sub>Protections de tous types : propriétaire, taille, durabilité en cœurs, état anti-raid, numéro</sub></p>
+
+### Anarchie et survie
+
+| | Anarchie | Survie |
+|---|---|---|
+| Taille | un cube : 5×5×5 ... 31×31×31 | toute la hauteur du monde |
+| Explosions | la TNT casse les blocs à l'intérieur (raids) | rien ne casse à l'intérieur |
+| Durabilité | des cœurs, chaque explosion proche en retire 1 | aucune — les protections sont permanentes |
+| Alerte raid, bouclier, protection cachée | activés | désactivés |
+| Flags WorldGuard | `pvp: allow` | `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` |
+
+Chaque option (`shield`, `hide`, `effects`, durabilité) s'active ou se désactive par carte.
+
+### Taille et hauteur
+
+Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(size − 1) / 2` blocs de chaque côté. `height` fonctionne pareil vers le haut et vers le bas :
+
+| Type | `size` | `height` | Bas + bloc + haut | Région |
+|---|---|---|---|---|
+| fer | 5 | 2 | 2 + 1 + 2 | 5×5×5 |
+| or | 7 | 3 | 3 + 1 + 3 | 7×7×7 |
+| diamant | 11 | 5 | 5 + 1 + 5 | 11×11×11 |
+| émeraude | 15 | 7 | 7 + 1 + 7 | 15×15×15 |
+| netherite | 31 | 15 | 15 + 1 + 15 | 31×31×31 |
+
+`height: 0` — de la bedrock au ciel (survie). Ajoutez vos propres types de bloc avec leurs tailles et prix. Une nouvelle taille s'applique aux nouvelles protections.
+
+### Poser et jouer
+
+- **Accroupi** — pose un bloc normal. Dans votre propre protection, le bloc est toujours normal (pour construire). `/privat toggle` — protections désactivées pour vous.
+- Une protection ne chevauche jamais d'autres protections ni des régions de priorité 10+ (donnez 10 ou plus au spawn et au hub). Elle tient dans les zones de priorité inférieure.
+- **Clic sur le bloc** — le menu de la protection (formulaires sur Bedrock).
+- **Message d'entrée et de sortie** de vos protections — dans le chat ou la barre d'action.
+
+### Durabilité et raids (anarchie)
+
+- Une explosion de `damaged-by` dans un rayon de `damage-radius` (4) autour du bloc retire 1. À zéro, le bloc disparaît (sans drop) et la région est supprimée.
+- Le bloc lui-même n'est jamais cassé par l'explosion, les pistons, les withers ou les endermen.
+- Un impact lance un **raid** de 2 minutes : propriétaire et membres reçoivent un titre, un son et un message avec les coordonnées ; jusqu'à la fin, impossible de retirer, réparer ou activer le bouclier.
+- `/privat repair` et `/privat upgrade` — contre de l'argent, versé au trésor.
+
+### Bouclier, protections cachées, effets
+
+| Commande | Ce qu'elle donne |
+|---|---|
+| `/privat shield 6` | bouclier anti-raid : pendant 6 heures les explosions ne font rien (payant, délai entre boucliers) |
+| `/privat hide` | protection cachée : seuls les membres voient l'hologramme et les infos (contre des rubis) |
+| `/privat effects` | invisibilité, résistance (rubis), célérité, vitesse, régénération, vision nocturne (argent) — 1 heure dans la protection |
+| `/privat add\|remove <joueur>` | membres |
+| `/phome [n]` · `/privat sethome` | téléportation vers votre protection (5 s sans bouger) |
+| `/privat shop` | acheter des blocs de protection, par ex. au hub d'anarchie |
+| `/privat give <joueur> <type>` | admin : donner des blocs de protection |
+
+<p align="center"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="640"></a><br><sub>/privat shop · menu de la protection · bouclier anti-raid · message d'entrée et de sortie</sub></p>
+
+### Lignes de l'hologramme
+
+`hologram.lines` par carte : `type, owner, size, durability, shield, id`. Durabilité et bouclier n'apparaissent que là où la carte les a. Sans `lines` — automatique.
+
+→ [Tous les réglages des protections](CONFIG.fr.md#block-privates)
+
+---
+
+<a id="region-shop"></a>
+## 7. Boutique de régions
+
+> Nécessite **WorldGuard 7** (WorldEdit pour la sélection).
+
+Vendez ou louez des régions prêtes (maisons) contre l'argent de leur carte :
+
+```text
+//wand                                    (sélectionnez la maison)
+/rg define house1
+/realty add house1 sale 50000             # vente définitive
+/realty add house2 rent 5000 7            # location : 5000 pour 7 jours
+/realty add house3 sale 300 rubies        # autre monnaie
+```
+
+| Qui | Commandes |
+|---|---|
+| Joueurs | `/realty` — menu (vert — à vendre, jaune — à louer, vert clair — à vous) ; `/realty list` ; `buy\|rent\|extend <région>` ; `my`, `info`, `tp`, `sell` |
+| Admins | `/realty free <région>` — expulser ; `/realty remove <région>` — retirer du marché |
+
+- L'acheteur devient le seul propriétaire WorldGuard ; la protection WG habituelle s'applique.
+- La location se termine seule ; un rappel arrive `warn-hours` avant. L'argent des ventes et locations va au trésor.
+
+<p align="center">
+<a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="380"></a>
+<a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="380"></a><br>
+<sub>Menu /realty · /realty list et info</sub>
+</p>
+
+---
+
+<a id="treasury-and-taxes"></a>
+## 8. Trésor et impôts
+
+<a id="treasury"></a>
+### Trésor
+
+Impôts, frais et pertes s'accumulent dans le trésor au lieu de disparaître. Il peut financer des prix et des prêts.
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `/treasury` | l'argent du trésor sur chaque carte |
+| `/treasury give <joueur> <montant>` | verser un prix (admin) |
+| `/treasury take <montant>` | retirer de l'argent (admin) |
+| `/treasury add <montant> [monnaie] [carte]` | ajouter de l'argent (admin) |
+
+`collect.<source>: false` — cet argent quitte simplement l'économie. → [Réglages](CONFIG.fr.md#treasury-and-taxes)
+
+<a id="taxes"></a>
+### Impôts
+
+| Impôt | Fonctionnement | Par défaut |
+|---|---|---|
+| **Sur le revenu** | un pourcentage de revenus choisis (mobs, minerai, ventes...) | désactivé |
+| **Sur la fortune** | un pourcentage de la part au-dessus d'un seuil (1 000 000 à 0,5 % → un solde de 3 000 000 paie 10 000) | désactivé |
+| **D'inactivité** | les absents depuis 60 jours perdent 5 % par jour, jamais sous 1000 | désactivé |
+| **Sur les transferts** | par monnaie, `pay.tax-percent` | 0 % |
+
+Exonération : `ibeconomy.tax.exempt`.
+
+<a id="death-loss"></a>
+### Perte d'argent à la mort
+
+Désactivée par défaut, seulement sur les cartes indiquées (l'anarchie !). Le joueur perd `percent` de son porte-monnaie : au **tueur**, en **billet** au sol, au **trésor** ou nulle part. Exemptés : `ibeconomy.deathloss.exempt` et les assurés.
+
+---
+
+<a id="games-and-community"></a>
+## 9. Jeux et communauté
+
+<a id="bounties"></a>
+### Primes
+
+`/bounty set <joueur> <montant>` — celui qui tue la cible touche la prime. Des frais vont au trésor ; les primes non réclamées reviennent à leurs auteurs après 7 jours. `/bounty list` — un menu.
+
+<a id="lottery"></a>
+### Loterie et pile ou face
+
+- **Loterie** — `/lottery buy [nombre]`, un tirage toutes les 24 heures, une cagnotte par carte, une part au trésor. Moins de 2 joueurs — la cagnotte est reportée.
+- **Pile ou face** — `/coinflip <joueur> <montant>`, un duel 50/50 ; le gagnant paie des frais. Désactivé par défaut.
+
+<a id="server-goals"></a>
+### Objectifs du serveur
+
+Les joueurs cotisent ensemble : `/goal` affiche des barres de progression, `/goal give fountain 500` contribue. Une fois l'objectif atteint, tout le monde reçoit un message et vos commandes s'exécutent.
+
+```text
+/goal create fountain 100000 &bFontaine au spawn
+/goal addcmd fountain broadcast La fontaine est construite ! Merci !
+/goal reset fountain | clearcmd fountain | delete fountain
+```
+
+---
+
+<a id="shops-and-donations"></a>
+## 10. Boutiques et dons
+
+<a id="donation-shop"></a>
+### Boutique de dons
+
+`/donateshop` — un menu issu de `shop.yml`. Chaque article : emplacement, icône, nom, description (`%price%`), prix, monnaie, commandes console (`%player%`, `%uuid%`), permission et `once` (un achat par joueur).
+
+<p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Boutique de dons · prêts</sub></p>
+
+<a id="website-top-up"></a>
+### Recharge depuis le site
+
+Votre boutique (Tebex, EasyDonate, votre propre site) ne vend que la monnaie de don ; grades et kits s'achètent en jeu dans `/donateshop`. Définissez la commande console :
+
+```text
+ibtopup {player} {amount} {payment_id}
+```
+
+- Seuls la console ou RCON peuvent l'exécuter ; personne n'a `ibeconomy.topup`, même pas les OP.
+- Un même id de paiement n'est **jamais livré deux fois**.
+- `bonus: {1000: 10, 5000: 20}` — +10 % à partir de 1000, +20 % à partir de 5000.
+- Variante : `eco give {name} 100 rubies order:{id}`.
+
+<a id="subscriptions"></a>
+### Paiements récurrents
+
+Tous les `every-days` jours, les joueurs ayant une permission paient `amount` + `per-unit` × un nombre issu de PlaceholderAPI : loyer de terrain selon sa taille, abonnement VIP. Pas assez d'argent — commandes `on-fail` (retirer le grade) et nouvelle tentative. `/subscriptions` montre ce qui sera prélevé.
+
+<details>
+<summary><b>Exemple : loyer de terrain</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    claim-rent:
+      name: "Loyer de terrain"
+      permission: "griefprevention.createclaims"
+      unit-placeholder: "%griefprevention_claims%"
+      per-unit: 50
+      every-days: 7
+      on-fail: ["msg %player% Le loyer du terrain n'est pas payé !"]
+```
+</details>
+
+---
+
+<a id="tops-and-screens"></a>
+## 11. Top, hologrammes et écrans
+
+<a id="top"></a>
+### Top
+
+`/baltop [monnaie] [carte]` — un menu avec des têtes (ou `text` dans le chat). Les meilleurs de la semaine et du jour sont sur des [hologrammes](#holograms).
+
+> [!TIP]
+> **Masquer les admins du top :** donnez `ibeconomy.top.exempt` — ils disparaissent de `/baltop`, des placeholders et du panneau web ; leur argent n'est pas touché. `*` inclut cette permission, donc un propriétaire avec `*` la met explicitement à `false` pour rester dans le top.
+
+<p align="center">
+<a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="380"></a>
+<a href="images/screenshots/38-baltop-text.png"><img src="images/screenshots/38-baltop-text.png" width="380"></a><br>
+<sub>/baltop · /baltop anarchy text</sub>
+</p>
+
+<a id="holograms"></a>
+### Hologrammes du top
+
+Intégrés (TextDisplay, sans plugin d'hologrammes). Placez-vous où il doit apparaître :
+
+| Commande | Hologramme |
+|---|---|
+| `/ibholo create top` | les plus riches |
+| `/ibholo create week` | ceux qui ont le plus gagné depuis lundi |
+| `/ibholo create day` | ceux qui ont le plus gagné depuis minuit |
+| `/ibholo create spawn_top top dollars survival` | nom, monnaie et carte personnalisés |
+
+- Sans limite, n'importe quelle carte — même le top d'anarchie au hub : `/ibholo create anarchy_top top anarchy`.
+- `/ibholo set <nom> map|currency|type|size`, `move`, `delete`, `list`, `refresh`.
+- Les paiements entre joueurs ne sont pas des gains ; ajoutez `PAY_IN` à `earn-types` pour les compter.
+
+<p align="center"><a href="images/gallery/1.1.2-holograms.png"><img src="images/gallery/1.1.2-holograms.png" width="620"></a><br><sub>Les plus riches · les meilleurs gains de la semaine et du jour</sub></p>
+
+<a id="join-greeting"></a>
+### Accueil à la connexion
+
+À la connexion (avec AuthMe, après `/login`), le joueur voit sa tête dessinée en blocs et à côté : l'argent sur chaque carte, les monnaies globales, la banque, sa place au top, un prêt en cours, la récompense du jour et les boutons **[Banque] [Quotidienne] [Historique]**. `/ibe welcome [joueur]` l'affiche sans reconnexion.
+
+> [!NOTE]
+> **Vous utilisez CMI ?** Gardez un seul accueil. Le nôtre : `Motd: none` dans le `config.yml` de CMI et `/cmi reload`. Celui de CMI : `join-message.enabled: false` et `%ibeco_balances%` dans le `welcomeMessage` de CMI.
+
+<p align="center"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="560"></a><br><sub>Accueil à la connexion</sub></p>
+
+<a id="public-top"></a>
+### Top public et notifications
+
+- **Top public** — `http://<ip-du-serveur>:8156/` pour les joueurs : top de tous les temps, de la semaine et du jour, onglets de monnaies et de cartes, têtes. Sans connexion, seulement des pseudos et des montants.
+- **Notifications** — `+500$` au-dessus de la barre d'action et un son quand de l'argent arrive.
+- **PNJ et boutons** — `ibe open %player% bank|top|shop|daily` en commande console depuis Citizens, FancyNpcs ou DecentHolograms.
+
+<a id="bedrock"></a>
+### Menus Bedrock
+
+Avec Geyser + Floodgate, les joueurs sur mobile et console voient chaque menu — banque, `/pay`, top, historique, boutiques, `/realty`, protections, menu admin — sous forme de formulaire à boutons. Rien à configurer.
+
+<a id="placeholders"></a>
+### Placeholders
+
+La liste complète est dans le [README](README.fr.md#placeholders). Règles communes :
+
+- Tout placeholder d'argent accepte `_formatted` ou `_short` : `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
+- `<monnaie>` — `dollars`, `rubies` ; `<carte>` — `survival_group`, `survival` ou un monde ; `<n>` — une place du top.
+- `%ibeco_balances%` — l'argent de toutes les cartes sur une ligne : `Survie : $12,450 · Anarchie : $3,200`.
+
+<p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Placeholders sur un scoreboard</sub></p>
+
+---
+
+<a id="protection-and-admin"></a>
+## 12. Protection et outils admin
+
+<a id="alt-protection"></a>
+### Anti-doubles comptes et anomalies
+
+- **Seuil de temps de jeu** — un nouveau joueur ne peut donner de l'argent qu'après `pay.min-playtime-minutes` (60) de jeu. Les doubles comptes ne peuvent pas regrouper l'argent de départ sur un compte principal.
+- **Même IP** — paiements, échanges, prêts et parrainages entre comptes d'une même IP alertent les admins (`mode: notify`) ou sont refusés (`block`). Exemption : `ibeconomy.alts.bypass`.
+- **Anomalies** — si quelqu'un reçoit plus que la limite en 10 minutes, une alerte se déclenche ; `freeze: true` le gèle jusqu'à `/ibe unfreeze`.
+- Tout est écrit dans `admin-actions.log`.
+
+<a id="undo-and-stats"></a>
+### Annulation et statistiques
+
+- `/eco history <joueur>` affiche `#id` sur chaque ligne — un clic ou `/eco undo <id>` l'annule (un paiement revient à l'expéditeur).
+- `/eco stats 7` — argent créé et retiré par type ; le panneau web propose des graphiques par jour, semaine, mois et semestre.
+- `/ibe menu` — menu admin : joueurs, soldes, historique, donner et retirer en un clic.
+
+<p align="center">
+<a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
+<a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="380"></a><br>
+<sub>/eco history — un clic annule · /ibe menu</sub>
+</p>
+
+<a id="backups"></a>
+### Sauvegardes
+
+Les soldes sont sauvegardés dans `backups/*.csv` toutes les 24 heures (les 7 dernières sont gardées) et avant chaque wipe de carte.
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `/ibe backup` | faire une sauvegarde maintenant |
+| `/ibe backups` | liste des sauvegardes |
+| `/ibe restore <fichier>` | restaurer — l'état actuel est sauvegardé d'abord ; confirmez avec `/ibe confirm` |
+
+Une sauvegarde contient les soldes. Le reste (protections, mines, historique) est dans `data.db` : pour tout revenir en arrière, arrêtez le serveur et remplacez `data.db`.
+
+<a id="update-check"></a>
+### Vérification des mises à jour
+
+10 secondes après le démarrage puis toutes les heures, le plugin cherche une nouvelle version (Spigot, puis GitHub). Les admins reçoivent à la connexion un message avec un bouton **[Télécharger]**. `/ibe update` vérifie tout de suite. Rien n'est installé automatiquement.
+
+---
+
+<a id="discord-and-web"></a>
+## 13. Discord et panneau web
+
+**Webhook Discord** — gros paiements, actions admin, achats, primes et gagnants de la loterie sont envoyés dans un salon. Paramètres du salon → Intégrations → Webhooks → copier l'URL → `discord.webhook-url`. Aucun bot requis.
+
+**Bot Discord** (nécessite DiscordSRV) — `!balance`, `!balance <joueur>`, `!top`, `!top <monnaie> <carte>`. Utilisez un salon dédié.
+
+**Panneau web** — `web-panel.enabled: true`, redémarrez, le jeton est dans `web-token.txt`, ouvrez `http://<serveur>:8765/`. Lecture seule : totaux, top, recherche de joueur, historique, graphiques. Pour un accès depuis internet, placez HTTPS devant ou `bind: 127.0.0.1` avec un tunnel SSH.
+
+<p align="center"><a href="images/gallery/discord.png?v=1.1.3"><img src="images/gallery/discord.png?v=1.1.3" width="620"></a><br><sub>Webhook Discord · !balance et !top via DiscordSRV</sub></p>
+
+---
+
+<a id="languages-and-api"></a>
+## 14. Langues, commandes, API
+
+- **Langues :** `language: en | ru | uk | de | es | fr | pl | pt | tr | zh`. Avec `use-player-language: true`, chaque joueur voit la langue de son client. Tous les textes sont dans `lang/*.yml`.
+- **Commandes personnalisées :** toute commande peut être renommée, désactivée ou recevoir des alias — section `commands` ou `command` / `aliases` dans la section d'une fonction. → [Noms des commandes](CONFIG.fr.md#command-names)
+- **Pour les développeurs :**
+
+```java
+IBEconomyAPI api = Bukkit.getServicesManager().load(IBEconomyAPI.class);
+BigDecimal rubies = api.getBalance(player.getUniqueId(), "rubies", null);
+api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest reward");
+```
+
+Événements : `IBTransactionEvent` (annulable) et `IBBalanceChangeEvent`.
+
+---
+
+<p align="center"><a href="#contents">↑ Retour au sommaire</a> · <a href="CONFIG.fr.md">Guide de configuration</a> · <a href="README.fr.md">README</a></p>

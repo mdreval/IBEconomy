@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+**Vollständiges Handbuch, wie jede Funktion arbeitet:** [English](GUIDE.md) · [Русский](GUIDE.ru.md) · [Українська](GUIDE.uk.md) · [Deutsch](GUIDE.de.md) · [Español](GUIDE.es.md) · [Français](GUIDE.fr.md) · [Polski](GUIDE.pl.md) · [Português](GUIDE.pt.md) · [Türkçe](GUIDE.tr.md) · [中文](GUIDE.zh.md)
+
 **Konfigurationshandbuch, jede Einstellung erklärt:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
@@ -21,61 +23,48 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 
 ## Funktionen
 
-- **Mehrere Währungen.** Jede Währung ist eine Datei in `currencies/`: Name, Symbol, Nachkommastellen, Startguthaben, Limits, Überweisungsgebühr, Wartezeit, eigener Befehl (`/rubies`).
-- **Kontostände pro Karte.** Welten werden zu Karten gruppiert (Survival, Anarchy, Hub...). Eine Währung kann auf jeder Karte einen eigenen Stand haben oder einen für den ganzen Server. Geld bleibt auf seiner Karte: Überweisungen, Bank, Gemeinschaftskonten und Schecks wirken nur innerhalb einer Karte, auf Anarchie verdientes Geld lässt sich also nicht im Survival ausgeben.
-- **Vault und VaultUnlocked.** Shops, Jobs, Auktionen und Märkte nutzen die Hauptwährung über Vault; VaultUnlocked-Plugins sehen alle Währungen.
-- **Belohnung für Spielzeit.** Alle N Minuten aktiven Spiels gibt es Geld (AFK zählt nicht). Unterschiedliche Beträge per Berechtigung.
-- **Bank mit Zinsen.** Ersparnisse getrennt von der Geldbörse, Stufen mit Kapazität und Zinsen. Abschaltbar. AFK-Spieler bekommen keine Zinsen.
-- **Schecks.** `/withdraw 1000` macht aus Geld einen Gegenstand. Jeder Scheck wirkt nur einmal, eine duplizierte Kopie ist wertlos.
-- **Tausch.** `/exchange rubies dollars 5` zu deinen Kursen, nur in erlaubte Richtungen.
-- **Gemeinschaftskonten.** Clan- oder Stadtkonten mit Besitzer und Mitgliedern.
-- **Anomalie-Schutz.** Admins werden gewarnt, wenn ein Spieler in kurzer Zeit zu viel erhält; optional automatisches Einfrieren.
-- **Schutz vor Zweitaccounts.** Neue Spieler können Geld (`/pay`, Schecks, Gemeinschaftskonten) erst nach `pay.min-playtime-minutes` Minuten Spielzeit weitergeben (Standard 60), so können Zweitaccounts keinen Hauptaccount füttern.
-- **Sicherungen.** Automatische CSV-Sicherungen aller Kontostände, Wiederherstellung mit einem Befehl: `/ibeconomy restore`.
-- **Web-Panel.** Nur-Lese-Ansicht im Browser: Summen, Bestenliste, Kontostände und Verlauf eines Spielers. Anmeldung per Token.
-- **Discord.** Große Überweisungen und Admin-Aktionen per Webhook in einen Kanal.
-- **Funktioniert neben CMI, EssentialsX und anderen.** Siehe [Kompatibilitätsmodus](#kompatibilitätsmodus).
-- **Import** aus CMI, XConomy, TheNewEconomy, EasyEco, EssentialsX, PlayerPoints und jeder Vault-Economy.
-- **10 Sprachen**: Englisch, Russisch, Ukrainisch, Deutsch, Spanisch, Französisch, Polnisch, Portugiesisch, Türkisch, Chinesisch. Jeder Spieler kann Nachrichten in der Sprache seines Spiels sehen.
-- **Folia** vom ersten Tag an.
-- **Servernetzwerke** (BungeeCord, Velocity, Waterfall): eine Einstellung schaltet gemeinsames Geld auf allen Servern ein. Standardmäßig aus — ein einzelner Server braucht kein MySQL.
-- **Serverkasse (1.1).** Steuern, Gebühren und Verluste verschwinden nicht, sondern landen in der Kasse; daraus zahlen Admins Preise und Kredite.
-- **Finanzen (1.1).** Kredite mit Zinsen und Verzugsstrafe, Festgeld, Vermögenssteuer, Inaktivitätssteuer, `/eco undo` und Wirtschaftsstatistik.
-- **Spielmechaniken (1.1).** Geldverlust beim Tod auf gewählten Karten, Kopfgelder, tägliche Belohnung mit Serie, Lotterie, Münzwurf.
-- **Handel (1.1).** `/sell` und `/worth` mit Preisen pro Karte und Tageslimit, Shop für die Spendenwährung, wiederkehrende Zahlungen (Grundstücksmiete, VIP-Beitrag), persönliche Schecks, physische Münzen mit Dupe-Schutz.
-- **Integrationen (1.1).** Clan- und Stadtkasse (SimpleClans, Towny...), Discord-Bot-Befehle über DiscordSRV, `/ibe open` für NPCs und Hologramme, Kartennamen pro Sprache, ActionBar und Ton bei Einnahmen, tägliches Überweisungslimit.
-- **Handel (1.1.2).** Sicheres `/trade`-Fenster für Items und Geld, Shop-Schilder `[Buy]` `[Sell]` `[Trade]` wie in EssentialsX, `/pay`-Menü mit Spielerköpfen, schwankende `/sell`-Preise.
-- **Spenden (1.1.2).** Aufladung über die Website: der Shop verkauft nur die Spendenwährung und führt einen Konsolenbefehl aus; Spieler können ihn nicht nutzen, dieselbe Zahlung wird nie doppelt gutgeschrieben.
-- **Bestenlisten (1.1.2).** Eingebaute Top-Hologramme (gesamt, Woche, Tag), eine öffentliche Top-Seite auf eigenem Port, Diagramme im Web-Panel.
-- **Saisons (1.2.0).** Vor einem Karten-Wipe sichert das Plugin alle Kontostände und speichert die Rangliste der Karte als Saison: `/halloffame anarchy`, `/baltop anarchy season 1`.
-- **Geld zwischen Karten (1.2.0).** `/mapmoney` verschiebt dein eigenes Geld auf erlaubten Routen auf eine andere Karte, mit Gebühr (z. B. 30 %), nur in eine Richtung.
-- **Regionsmarkt (1.2.0).** WorldGuard-Regionen (Häuser) für das Geld ihrer Karte verkaufen oder vermieten: `/realty`.
-- **Verdienst und Minen (1.2.0).** Geld für Mobs und Erz mit Schutz gegen Missbrauch, Minen, die sich selbst auffüllen, Einkommensteuer.
-- **Gemeinschaft (1.2.0).** Serverziele (Crowdfunding), Empfehlungen mit IP-Prüfung, Versicherung gegen Geldverlust beim Tod, Kredite zwischen Spielern, Schutz vor Zweitkonten, Promo-Codes (fertig, aus).
-- **Bedrock (1.2.0).** Geyser/Floodgate-Spieler bekommen Formulare mit Knöpfen statt Truhenmenüs.
-- **Top-Belohnungen (1.2.1).** Jede Woche und jeden Monat bekommen die 3 Spieler mit dem höchsten Verdienst jeder Karte automatisch Preise aus der Kasse (standardmäßig 5000 / 3000 / 1000); Admins füllen die Kasse mit `/treasury add` auf.
-- **Grundstücke per Block (1.2.1).** Gold- oder Diamantblock setzen — eine WorldGuard-Region entsteht darum. Hologramme, Haltbarkeit, Raids, bezahlter Anti-Raid-Schild, versteckte Grundstücke und Effekte für Rubine, `/phome`; eigene Einstellungen für Anarchie und Survival.
-- **[SellAll]-Schild (1.2.2).** Ein Klick verkauft alles im Inventar zu den Preisen aus `prices.yml`, wie `/sell all` — stell es neben eine Mine.
-- **Auto-Aufsammeln in Minen (1.2.2).** In Minen landet alles, was aus einem Block fällt, direkt im Inventar des Spielers, der ihn abgebaut hat — niemand daneben kann es nehmen.
+Jede Funktion hat ihr eigenes `enabled: true/false` in `config.yml`. Klicke auf eine Funktion, um ihr Kapitel im [Handbuch](GUIDE.de.md) zu öffnen.
+
+| Kapitel | Inhalt |
+|---|---|
+| **[Erste Schritte](GUIDE.de.md#getting-started)** | [Installation](GUIDE.de.md#installation) · [Umzug von einem anderen Plugin](GUIDE.de.md#moving-in) · [Wer das Geld verwaltet](GUIDE.de.md#economy-provider) · [Servernetzwerk (BungeeCord, Velocity)](GUIDE.de.md#network) |
+| **[Währungen und Karten](GUIDE.de.md#currencies-and-maps)** | [Währungen](GUIDE.de.md#currencies) · [Karten](GUIDE.de.md#maps) · [Währungsumtausch](GUIDE.de.md#exchange) · [Geld zwischen Karten](GUIDE.de.md#map-transfer) · [Saisons und Ruhmeshalle](GUIDE.de.md#seasons) |
+| **[Zahlen und Handeln](GUIDE.de.md#paying-and-trading)** | [/pay, Anfragen und Kopf-Menü](GUIDE.de.md#pay) · [Sicheres /trade](GUIDE.de.md#trade) · [Shop-Schilder](GUIDE.de.md#signs) · [Gemeinsame Konten und Clanbanken](GUIDE.de.md#shared-accounts) |
+| **[Bank und Geldwerkzeuge](GUIDE.de.md#bank-and-money-tools)** | [Bank mit Zinsen](GUIDE.de.md#bank) · [Banknoten und Münzen](GUIDE.de.md#banknotes) · [Kredite und Festgeld](GUIDE.de.md#loans) · [Versicherung](GUIDE.de.md#insurance) |
+| **[Geld verdienen](GUIDE.de.md#earning-money)** | [Spielzeit-Belohnung](GUIDE.de.md#playtime-reward) · [Tägliche Belohnung](GUIDE.de.md#daily-reward) · [Geld für Mobs und Erz](GUIDE.de.md#mobs-and-ore) · [Minen, die sich auffüllen](GUIDE.de.md#mines) · [/sell und /worth](GUIDE.de.md#sell) · [Empfehlungen und Promo-Codes](GUIDE.de.md#referrals) · [Top-Belohnungen der Woche und des Monats](GUIDE.de.md#top-rewards) |
+| **[Grundstücke per Block](GUIDE.de.md#block-privates)** | Eine WorldGuard-Region aus einem gesetzten Block: Würfel in der Anarchie, volle Höhe im Survival, Haltbarkeit, Raids, Anti-Raid-Schild, versteckte Grundstücke, Effekte, `/phome` |
+| **[Regionsshop](GUIDE.de.md#region-shop)** | WorldGuard-Regionen (Häuser) für das Geld ihrer Karte verkaufen und vermieten: `/realty` |
+| **[Staatskasse und Steuern](GUIDE.de.md#treasury-and-taxes)** | [Staatskasse](GUIDE.de.md#treasury) · [Steuern](GUIDE.de.md#taxes) · [Geldverlust beim Tod](GUIDE.de.md#death-loss) |
+| **[Spiele und Community](GUIDE.de.md#games-and-community)** | [Kopfgelder](GUIDE.de.md#bounties) · [Lotterie und Münzwurf](GUIDE.de.md#lottery) · [Serverziele](GUIDE.de.md#server-goals) |
+| **[Shops und Spenden](GUIDE.de.md#shops-and-donations)** | [Spenden-Shop](GUIDE.de.md#donation-shop) · [Aufladung über die Website](GUIDE.de.md#website-top-up) · [Regelmäßige Zahlungen](GUIDE.de.md#subscriptions) |
+| **[Top, Hologramme, Anzeigen](GUIDE.de.md#tops-and-screens)** | [Top](GUIDE.de.md#top) · [Top-Hologramme](GUIDE.de.md#holograms) · [Begrüßung beim Beitritt](GUIDE.de.md#join-greeting) · [Öffentliches Top und Benachrichtigungen](GUIDE.de.md#public-top) · [Bedrock-Menüs](GUIDE.de.md#bedrock) · [Platzhalter](GUIDE.de.md#placeholders) |
+| **[Schutz und Admin-Werkzeuge](GUIDE.de.md#protection-and-admin)** | [Zweitaccount-Schutz und Anomalien](GUIDE.de.md#alt-protection) · [Rückgängig und Statistik](GUIDE.de.md#undo-and-stats) · [Backups](GUIDE.de.md#backups) · [Update-Prüfung](GUIDE.de.md#update-check) |
+| **[Discord und Web-Panel](GUIDE.de.md#discord-and-web)** | Discord-Webhook, `!balance` und `!top` über DiscordSRV, Web-Panel nur zum Lesen mit Diagrammen |
+| **[Sprachen, Befehle, API](GUIDE.de.md#languages-and-api)** | 10 Sprachen, eigene Befehlsnamen und Aliase, API und Events für Entwickler |
 
 ## Screenshots
 
+<details>
+<summary><b>42 Screenshots anzeigen</b></summary>
+
 <table>
-<tr><td align="center" width="50%"><img src="images/screenshots/01-balance.png" alt="Kontostand auf jeder Map"><br><sub>Kontostand auf jeder Map</sub></td><td align="center" width="50%"><img src="images/screenshots/02-playtime-reward.png" alt="Belohnung für Spielzeit"><br><sub>Belohnung für Spielzeit</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/09-baltop.png" alt="Reichste Spieler"><br><sub>Reichste Spieler</sub></td><td align="center" width="50%"><img src="images/screenshots/03-bank.png" alt="Bank"><br><sub>Bank</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/04-banknote.png" alt="Scheck"><br><sub>Scheck</sub></td><td align="center" width="50%"><img src="images/screenshots/05-banknote-cash.png" alt="Scheck einlösen"><br><sub>Scheck einlösen</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/06-history.png" alt="Transaktionsverlauf"><br><sub>Transaktionsverlauf</sub></td><td align="center" width="50%"><img src="images/screenshots/11-exchange.png" alt="Wechselkurse"><br><sub>Wechselkurse</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/10-admin-menu.png" alt="Admin-Menü"><br><sub>Admin-Menü</sub></td><td align="center" width="50%"><img src="images/screenshots/12-shared-accounts.png" alt="Gemeinsame Konten"><br><sub>Gemeinsame Konten</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/07-info.png" alt="Plugin-Info"><br><sub>Plugin-Info</sub></td><td align="center" width="50%"><img src="images/screenshots/08-placeholders.png" alt="Platzhalter im Scoreboard"><br><sub>Platzhalter im Scoreboard</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/14-discord-bot.png" alt="Discord-Bot: !balance und !top"><br><sub>Discord-Bot: !balance und !top</sub></td><td align="center" width="50%"><img src="images/screenshots/13-discord-notifications.png" alt="Discord: große Überweisungen und Admin-Aktionen"><br><sub>Discord: große Überweisungen und Admin-Aktionen</sub><br><br><img src="images/screenshots/15-pay-confirm.png" alt="Bestätigung einer großen Überweisung"><br><sub>Bestätigung einer großen Überweisung</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/16-eco-stats.png" alt="Wirtschaftsstatistik: /eco stats"><br><sub>Wirtschaftsstatistik: /eco stats</sub></td><td align="center" width="50%"><img src="images/screenshots/17-discord-top-maps.png" alt="Discord: !top für mehrere Karten"><br><sub>Discord: !top für mehrere Karten</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/18-history-undo.png" alt="Verlauf: Zeile anklicken zum Rückgängigmachen"><br><sub>Verlauf: Zeile anklicken zum Rückgängigmachen</sub></td><td align="center" width="50%"><img src="images/screenshots/21-term-deposits.png" alt="Festgeld mit Knopf [Vorzeitig schließen]"><br><sub>Festgeld mit Knopf [Vorzeitig schließen]</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/19-donation-shop.png" alt="Spenden-Shop"><br><sub>Spenden-Shop</sub></td><td align="center" width="50%"><img src="images/screenshots/20-personal-banknote.png" alt="Persönlicher Scheck"><br><sub>Persönlicher Scheck</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/22-loan.png" alt="Kredite"><br><sub>Kredite</sub></td><td align="center" width="50%"><img src="images/screenshots/23-lottery.png" alt="Lotterie"><br><sub>Lotterie</sub><br><br><img src="images/screenshots/24-daily-sell.png" alt="Tägliche Belohnung und /sell"><br><sub>Tägliche Belohnung und /sell</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/26-trade-window.png" alt="Sicherer Handel: beide Hälften des Fensters"><br><sub>Sicherer Handel: beide Hälften des Fensters</sub></td><td align="center" width="50%"><img src="images/screenshots/25-trade-request.png" alt="Handelsanfrage mit Buttons"><br><sub>Handelsanfrage mit Buttons</sub><br><br><img src="images/screenshots/27-trade-amount.png" alt="Eigenen Betrag eingeben"><br><sub>Eigenen Betrag eingeben</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/28-hologram-top.png" alt="Hologramm: reichste Spieler"><br><sub>Hologramm: reichste Spieler</sub></td><td align="center" width="50%"><img src="images/screenshots/29-hologram-week.png" alt="Hologramm: Top-Verdiener der Woche"><br><sub>Hologramm: Top-Verdiener der Woche</sub><br><br><img src="images/screenshots/30-hologram-day.png" alt="Hologramm: Top-Verdiener heute"><br><sub>Hologramm: Top-Verdiener heute</sub></td></tr>
-<tr><td align="center" width="50%"><img src="images/screenshots/31-sign-buy.png" alt="[Buy]-Schild"><br><sub>[Buy]-Schild</sub></td><td align="center" width="50%"><img src="images/screenshots/32-sign-trade.png" alt="[Trade]-Schild an einer Kiste"><br><sub>[Trade]-Schild an einer Kiste</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Kontostand auf jeder Map</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Belohnung für Spielzeit</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Reichste Spieler</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Bank</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Scheck</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Scheck einlösen</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Transaktionsverlauf</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Wechselkurse</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Admin-Menü</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/12-shared-accounts.png"><img src="images/screenshots/12-shared-accounts.png" width="260"></a><br><sub>Gemeinsame Konten</sub></td><td align="center" width="33%"><a href="images/screenshots/07-info.png"><img src="images/screenshots/07-info.png" width="260"></a><br><sub>Plugin-Info</sub></td><td align="center" width="33%"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="260"></a><br><sub>Platzhalter im Scoreboard</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/14-discord-bot.png"><img src="images/screenshots/14-discord-bot.png" width="260"></a><br><sub>Discord-Bot: !balance und !top</sub></td><td align="center" width="33%"><a href="images/screenshots/13-discord-notifications.png"><img src="images/screenshots/13-discord-notifications.png" width="260"></a><br><sub>Discord: große Überweisungen und Admin-Aktionen</sub></td><td align="center" width="33%"><a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="260"></a><br><sub>Bestätigung einer großen Überweisung</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/16-eco-stats.png"><img src="images/screenshots/16-eco-stats.png" width="260"></a><br><sub>Wirtschaftsstatistik: /eco stats</sub></td><td align="center" width="33%"><a href="images/screenshots/17-discord-top-maps.png"><img src="images/screenshots/17-discord-top-maps.png" width="260"></a><br><sub>Discord: !top für mehrere Karten</sub></td><td align="center" width="33%"><a href="images/screenshots/18-history-undo.png"><img src="images/screenshots/18-history-undo.png" width="260"></a><br><sub>Verlauf: Zeile anklicken zum Rückgängigmachen</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/21-term-deposits.png"><img src="images/screenshots/21-term-deposits.png" width="260"></a><br><sub>Festgeld mit Knopf [Vorzeitig schließen]</sub></td><td align="center" width="33%"><a href="images/screenshots/19-donation-shop.png"><img src="images/screenshots/19-donation-shop.png" width="260"></a><br><sub>Spenden-Shop</sub></td><td align="center" width="33%"><a href="images/screenshots/20-personal-banknote.png"><img src="images/screenshots/20-personal-banknote.png" width="260"></a><br><sub>Persönlicher Scheck</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/22-loan.png"><img src="images/screenshots/22-loan.png" width="260"></a><br><sub>Kredite</sub></td><td align="center" width="33%"><a href="images/screenshots/23-lottery.png"><img src="images/screenshots/23-lottery.png" width="260"></a><br><sub>Lotterie</sub></td><td align="center" width="33%"><a href="images/screenshots/24-daily-sell.png"><img src="images/screenshots/24-daily-sell.png" width="260"></a><br><sub>Tägliche Belohnung und /sell</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/26-trade-window.png"><img src="images/screenshots/26-trade-window.png" width="260"></a><br><sub>Sicherer Handel: beide Hälften des Fensters</sub></td><td align="center" width="33%"><a href="images/screenshots/25-trade-request.png"><img src="images/screenshots/25-trade-request.png" width="260"></a><br><sub>Handelsanfrage mit Buttons</sub></td><td align="center" width="33%"><a href="images/screenshots/27-trade-amount.png"><img src="images/screenshots/27-trade-amount.png" width="260"></a><br><sub>Eigenen Betrag eingeben</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/28-hologram-top.png"><img src="images/screenshots/28-hologram-top.png" width="260"></a><br><sub>Hologramm: reichste Spieler</sub></td><td align="center" width="33%"><a href="images/screenshots/29-hologram-week.png"><img src="images/screenshots/29-hologram-week.png" width="260"></a><br><sub>Hologramm: Top-Verdiener der Woche</sub></td><td align="center" width="33%"><a href="images/screenshots/30-hologram-day.png"><img src="images/screenshots/30-hologram-day.png" width="260"></a><br><sub>Hologramm: Top-Verdiener heute</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/31-sign-buy.png"><img src="images/screenshots/31-sign-buy.png" width="260"></a><br><sub>[Buy]-Schild</sub></td><td align="center" width="33%"><a href="images/screenshots/32-sign-trade.png"><img src="images/screenshots/32-sign-trade.png" width="260"></a><br><sub>[Trade]-Schild an einer Kiste</sub></td><td align="center" width="33%"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="260"></a><br><sub>/insurance buy · /lend zwischen Spielern</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="260"></a><br><sub>Im Hub fragt /daily nach der Karte</sub></td><td align="center" width="33%"><a href="images/screenshots/43-mine-mixed.png"><img src="images/screenshots/43-mine-mixed.png" width="260"></a><br><sub>Gemischte Mine</sub></td><td align="center" width="33%"><a href="images/screenshots/44-mine-diamond-blocks.png"><img src="images/screenshots/44-mine-diamond-blocks.png" width="260"></a><br><sub>Mine aus einem Block</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="260"></a><br><sub>Grundstücke aller Arten: Besitzer, Größe, Haltbarkeit in Herzen, Anti-Raid-Status, Nummer</sub></td><td align="center" width="33%"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="260"></a><br><sub>/privat shop · Grundstücksmenü · Anti-Raid-Schild · Betreten-/Verlassen-Nachricht</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>/realty-Menü</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="260"></a><br><sub>/realty list und info</sub></td><td align="center" width="33%"><a href="images/screenshots/38-baltop-text.png"><img src="images/screenshots/38-baltop-text.png" width="260"></a><br><sub>/baltop anarchy text</sub></td><td align="center" width="33%"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="260"></a><br><sub>Begrüßung beim Beitritt</sub></td></tr>
 </table>
+
+</details>
 
 ## Voraussetzungen
 
@@ -93,7 +82,7 @@ Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwäh
 3. Starte den Server. Das Plugin erstellt `plugins/IBEconomy/` mit `config.yml`, `currencies/` und `lang/`.
 4. Trage deine Karten in `world-groups` und die Sprache in `language` ein, dann `/ibeconomy reload`.
 
-Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies zuerst den [Kompatibilitätsmodus](#kompatibilitätsmodus).
+Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies zuerst den [Kompatibilitätsmodus](GUIDE.de.md#economy-provider).
 
 ## Umzug von einem anderen Plugin
 
@@ -107,419 +96,10 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 3. Prüfe die Vorschau und bestätige innerhalb von 30 Sekunden mit `/ibe confirm`.
 4. Entferne das alte Plugin (oder schalte seine Economy ab) und starte neu.
 
-## Kompatibilitätsmodus
-
-Der Schlüssel `economy-provider` in `config.yml` legt fest, wer das **Hauptgeld** verwaltet:
-
-| Wert | Was passiert |
-|---|---|
-| `ibeconomy` | IB Economy verwaltet das Geld, registriert sich in Vault und übernimmt `/balance`, `/pay`, `/baltop`. Empfohlen. |
-| `CMI`, `Essentials`, `XConomy`, ... | Das genannte Plugin verwaltet die Hauptwährung. IB Economy liest und ändert sie über Vault, registriert kein eigenes `/balance` und `/pay` und bietet weiterhin Zusatzwährungen, Bank, Schecks, Belohnungen und Platzhalter. |
-| `auto` | Wird ein anderes Economy-Plugin gefunden, verwaltet es die Hauptwährung, sonst IB Economy. |
-
-Dasselbe Geld kann nur ein Plugin verwalten, daher ist das ein einzelner Wert und keine Liste von Schaltern.
-
-## Servernetzwerk (BungeeCord, Velocity)
-
-Ein einzelner Server braucht hier nichts: der Netzwerkmodus ist standardmäßig aus, MySQL ist nicht nötig.
-
-Für mehrere Server hinter BungeeCord, Velocity oder Waterfall mit gemeinsamem Geld:
-
-1. Lege eine MySQL- oder MariaDB-Datenbank an.
-2. Setze auf jedem Server `storage.type: mysql` und dieselben Verbindungsdaten.
-3. Setze auf jedem Server `network.enabled: true` und einen eindeutigen `network.server-name` (`survival`, `skyblock`, ...).
-4. Nutze auf allen Servern dieselben Dateien in `currencies/` und dieselben `world-groups`.
-5. Starte die Server neu. `/ibeconomy info` zeigt „Netzwerk: an“.
-
-| Schlüssel | Standard | Bedeutung |
-|---|---|---|
-| `network.enabled` | `false` | Netzwerkmodus einschalten |
-| `network.server-name` | `""` | Eindeutiger Name dieses Servers |
-| `network.sync` | `database` | Wie Server von Änderungen erfahren: `database` — über die Tabelle `ibeco_sync` in derselben Datenbank, nichts zu installieren, etwa 0,5 s Verzögerung; `redis` — über Redis Pub/Sub, sofort, braucht einen Redis-Server |
-| `network.poll-millis` | `500` | Wie oft bei `sync: database` nach Änderungen gesucht wird |
-| `network.redis.host` · `port` · `username` · `password` · `channel` | `localhost` · `6379` · `""` · `""` · `ibeconomy` | Redis-Verbindung |
-
-So funktioniert es: jede Änderung eines Kontostands geht sofort als ein atomarer Befehl in die Datenbank, daher geht kein Geld verloren und nichts wird doppelt ausgegeben, selbst wenn ein Spieler zwei Server gleichzeitig nutzt. Die anderen Server bekommen eine kurze Nachricht „Kontostand geändert“ und lesen ihn neu. Überweisungen an Spieler auf einem anderen Server funktionieren, und die Nachricht „du hast Geld erhalten“ erreicht sie dort. Bestenliste, Verlauf, Schecks, Gemeinschaftskonten und Schutz-Sperren sind ebenfalls gemeinsam. Auf dem Proxy selbst muss nichts installiert werden.
-
-## Neu in 1.2.2
-
-Jar ersetzen und Server neu starten. Die `config.yml` aktualisiert sich einmal selbst: Jede Grundstückskarte bekommt `hologram.lines`, und Anarchie-Grundstücke mit `height: 0` werden zu Würfeln. Danach gehören die Einstellungen dir. Ein versehentlich gelöschter Abschnitt der `config.yml` kommt mit Standardwerten zurück.
-
-### [SellAll]-Schild
-
-Ein Schild, das alles auf einmal verkauft, wie `/sell all` — stell es neben eine Mine oder Farm. Zeile 1 `[SellAll]`, Zeile 2 leer (alles aus `prices.yml`) oder ein Item (`iron_ingot`). Admins erstellen es (`ibeconomy.sign.create.sellall`); es funktioniert auch, wenn der Befehl `/sell` aus ist.
-
-### Minen-Drops gehen an den, der den Block abbaut
-
-In Minen landet alles, was aus einem Block fällt, direkt im Inventar des Spielers, der ihn abgebaut hat — niemand daneben kann es nehmen. Was nicht passt, bleibt am Boden, aber nur dieser Spieler kann es aufheben. Erz-Erfahrung bekommt er auch direkt. `mines.auto-pickup: false` und `auto-pickup-exp: false` schalten es aus.
-
-### Grundstücke auf Survival-Karten
-
-`hologram.lines` wählt pro Karte die Hologrammzeilen: `type, owner, size, durability, shield, id`. Die Survival-Vorlage zeigt nur Art, Besitzer, Größe und ID — ohne Herzen und Anti-Raid. Wo Grundstücke keine Haltbarkeit haben (`damaged-by: []`), verschwinden Reparatur und Upgrade aus dem Menü; Effekte, Schild und versteckte Grundstücke schaltest du pro Karte mit ihrem eigenen `enabled: false` aus.
-
-Die Höhe eines Grundstücks ist `height` jeder Art in `types`: `0` — die ganze Welthöhe (Standard im Survival), `N` — N Blöcke nach oben und unten vom Block. In der Anarchie sind Grundstücke Würfel, `height` = (`size` − 1) / 2, denn die Region reicht `height` Blöcke nach unten, nimmt die Schicht des Blocks selbst und reicht `height` Blöcke nach oben (`size: 5, height: 2` → 2 + 1 + 2 = 5): Eisen 5x5x5, Gold 7x7x7, Diamant 11x11x11, Smaragd 15x15x15, Netherit 31x31x31 — der Block wird unter der Erde versteckt, Raider graben sich zu ihm durch. Eine neue Höhe gilt für neue Grundstücke. Mehr: [wie size und height funktionieren](CONFIG.de.md#wie-size-und-height-funktionieren).
-
-### Fehlerbehebungen
-
-Kopie-Minen (`/ibmine create <Name> copy`) jeder Form füllen sich jetzt bei `reset-percent` neu: es zählen nur die echten Blöcke der Form, nicht die Luft und Lücken drumherum.
-
-
-## Neu in 1.2.1
-
-Jar ersetzen und Server neu starten. Die Abschnitte `top-rewards` und `private-blocks` werden von selbst ans Ende der `config.yml` angehängt; deine Einstellungen bleiben.
-
-<p align="center"><img src="images/headers/new-1.2.1.png" alt="Neu in 1.2.1" width="900"></p>
-
-### Grundstücke per Block (WorldGuard)
-
-Ein Spieler setzt einen Schutzblock (standardmäßig einen gecrafteten Eisen-, Gold-, Diamant-, Smaragd- oder Netheritblock) und um ihn entsteht eine WorldGuard-Region mit ihm als Besitzer. Es funktioniert nur in den Welten, die du angibst, und jede Karte hat eigene Einstellungen: Anarchie — Raids und Explosionen; Survival — faire, dauerhafte Grundstücke (fertige Vorlage, standardmäßig aus).
-
-| Block | Größe | Haltbarkeit | Shop-Preis |
-|---|---|---|---|
-| Eisenblock | 5x5x5 | 1 | 5,000 |
-| Goldblock | 7x7x7 | 1 | 10,000 |
-| Diamantblock | 11x11x11 | 2 | 25,000 |
-| Smaragdblock | 15x15x15 | 3 | 50,000 |
-| Netheritblock | 31x31x31 | 5 | 150,000 |
-
-<p align="center"><img src="images/gallery/1.2.1-privates.png" alt="Privates" width="900"></p>
-
-<p align="center"><img src="images/gallery/1.2.1-privat-menus.png" alt="Private menus" width="900"></p>
-
-- Hologramm über dem Block: Art, Besitzer, Größe, Haltbarkeit in Herzen, Anti-Raid-Status, ID.
-- Beim Schleichen setzen — normaler Block. In deinem eigenen Grundstück ist der Block immer normal (du kannst damit bauen). `/privat toggle` — für dich aus.
-- Regionspriorität 10: Grundstücke passen in große Zonen mit niedrigerer Priorität und überschneiden nie andere Grundstücke oder Regionen mit Priorität 10+ (Spawn, Hub).
-- Haltbarkeit: jede Explosion nahe am Block nimmt 1. Bei null verschwindet der Block (kein Drop) und das Grundstück ist weg. Der Block selbst kann nicht gesprengt, von Kolben verschoben oder vom Wither genommen werden.
-- Raid: Besitzer und Mitglieder bekommen Titel, Ton und Nachricht mit Koordinaten; 2 Minuten nach dem letzten Treffer kann das Grundstück nicht entfernt, repariert oder geschützt werden.
-- Anti-Raid-Schild `/privat shield <Stunden>` für Geld: Explosionen schaden dem Grundstück nicht; Pause zwischen Schilden.
-- Verstecktes Grundstück `/privat hide` für Rubine: nur Besitzer und Mitglieder sehen Hologramm und Infos.
-- Effekte im eigenen Grundstück für 1 Stunde: Unsichtbarkeit und Resistenz für Rubine; Eile, Schnelligkeit, Regeneration, Nachtsicht für Geld.
-- Reparatur und Haltbarkeits-Upgrades für Geld; das ganze Geld geht in die Kasse.
-- Eine Nachricht, wenn du dein Grundstück betrittst oder verlässt (fremde Grundstücke werden nicht verraten).
-- `/phome [n]` — Teleport zum Grundstück (5 s stillstehen, aus erlaubten Welten); `/privat sethome` — der Punkt.
-- `/privat shop` — Schutzblöcke kaufen (z. B. im Anarchie-Hub mit Anarchie-Geld); Admins: `/privat give`.
-- Klick auf den Block — Menü (Bedrock-Spieler bekommen ein Formular).
-
-```yaml
-private-blocks:
-  command: privat
-  home-command: phome
-  maps:
-    anarchy:
-      worlds: [anarchy]
-      explosions-break-blocks: true      # Raids
-      damaged-by: [TNT, CREEPER, END_CRYSTAL, WITHER, ...]
-      shield: {price-per-hour: 2000, max-hours: 12, cooldown-hours: 24}
-      hide: {currency: rubies, price: 100}
-      home: {from-worlds: [anarchy_hub], warmup-seconds: 5}   # Beispiel
-      shop: {worlds: [anarchy_hub], pay-map: anarchy}          # Beispiel
-    survival:
-      enabled: false                     # für faire Grundstücke einschalten
-      worlds: [survival]
-      explosions-break-blocks: false
-      damaged-by: []                     # dauerhaft
-      flags: {pvp: deny, tnt: deny}
-```
-
-### Logo beim Start
-
-Beim Start zeigt die Konsole das IB-Economy-Logo im Rahmen: Version, Server, Speicher, Währungen, eingeschaltete Funktionen und Startzeit. `startup-banner: false` — stattdessen eine kurze Zeile.
-
-### Top-Belohnungen der Woche und des Monats
-
-Alle 7 Tage bekommen die drei Spieler, die auf einer Karte am meisten verdient haben, Preise: 5000, 3000 und 1000. Alle 30 Tage — die Top des Monats (15000, 9000, 3000). Das Geld kommt aus der Kasse (Steuern, Gebühren, Kartenüberweisungen...), Preise drucken also kein neues Geld.
-
-- „Verdient“ heißt Einkommen aus dem Spiel: Verkauf, Jobs, Mobs und Erz, Tagesbonus, Lotterie, Kopfgelder, Zinsen, Einladungen. Geld von anderen Spielern zählt nicht, ein Platz lässt sich also nicht mit Überweisungen kaufen. `by: balance` — stattdessen nach dem Kontostand am Ende des Zeitraums.
-- Jede Karte hat ihre eigene Top und eigene Preise (Survival, Anarchy, Virus getrennt). `maps` — welche Karten (leer = alle), `skip-maps` — welche auslassen (Hub).
-- Hat die Kasse weniger als der Preis, wird der Preis auf das Vorhandene gekürzt. `from-treasury: false` — Preise als neues Geld.
-- Die Gewinner werden im Chat und in Discord verkündet; jeder bekommt eine persönliche Nachricht. `commands` — zusätzliche Befehle pro Platz (Rang, Item).
-- So viele Plätze wie Zahlen in `rewards`; eigene Zeiträume möglich (zum Beispiel `day: {days: 1, ...}`).
-- Der erste Zeitraum beginnt beim Serverstart mit 1.2.1; die erste Wochenauszahlung 7 Tage später.
-- Admins mit `ibeconomy.top.exempt` und versteckte Spieler sind nicht in der Top.
-
-```yaml
-top-rewards:
-  enabled: true
-  by: earned            # earned | balance
-  from-treasury: true
-  maps: []              # leer = alle Karten
-  skip-maps: [hub]
-  periods:
-    week:
-      days: 7
-      rewards: [5000, 3000, 1000]   # 1., 2., 3. Platz; mehr Zahlen = mehr Plätze
-    month:
-      days: 30
-      rewards: [15000, 9000, 3000]
-      commands:
-        - ["lp user %player% parent addtemp top1 30d"]   # 1. Platz
-```
-
-Befehle: `/toprewards` — Zeiträume, Preise und Restzeit (alle); `/toprewards payout week` — Wochenpreise jetzt auszahlen und eine neue Woche starten (Admin). Platzhalter: `%ibeco_toprewards_week_left%` — Zeit bis zur Wochenauszahlung.
-
-### Geld in die Kasse legen
-
-`/treasury add <Betrag> [Währung] [Karte]` — ein Admin legt Geld in die Kasse, zum Beispiel für die ersten Preise oder für Tests. Spieler können das nicht. Beispiel: `/treasury add 20000 dollars anarchy`. Die Kasse globaler Währungen wird jetzt als „der ganze Server“ statt „-“ angezeigt.
-
-
-## Neu in 1.2.0
-
-Jar ersetzen und Server neu starten. Die 13 neuen Abschnitte werden automatisch ans Ende der `config.yml` angehängt, deine Einstellungen bleiben. Alles lässt sich mit `enabled: false` abschalten. **Standardmäßig aus:** Verdienst, Einkommensteuer, Promo-Codes. Der Rest ist an, tut aber nichts, bis du ihn einrichtest (Routen, Regionen, Ziele).
-
-<p align="center"><img src="images/headers/new-1.2.0.png" alt="Neu in 1.2.0" width="900"></p>
-
-### Saisons und Ruhmeshalle
-
-Der Karten-Wipe ist weiterhin ein Befehl: `/ibeconomy reset dollars anarchy 0` (oder `all` für alle Karten). Jetzt passiert vor dem Wipe:
-
-- ein Backup **aller** Kontostände (`backups/`, wiederherstellen mit `/ibeconomy restore <Datei>`);
-- die Rangliste der Karte (`seasons.keep-top`, standardmäßig 10) wird als Saison gespeichert — Saison 1, 2, 3...
-
-Alte Ranglisten: `/halloffame anarchy` (letzte Saison), `/halloffame anarchy 2` oder `/baltop anarchy season 1`. Platzhalter: `%ibeco_season_anarchy%` (Nummer der letzten Saison), `%ibeco_hof_anarchy_1_name%`, `%ibeco_hof_anarchy_1_value_formatted%` (Rangliste der letzten Saison).
-
-### Geld zwischen Karten verschieben
-
-`/mapmoney` zeigt offene Routen und Gebühren. `/mapmoney survival 5000` verschiebt 5000 von deiner aktuellen Karte nach Survival, `/mapmoney anarchy virus 5000` — von jeder Karte. Die Gebühr geht an die Staatskasse.
-
-```yaml
-map-transfer:
-  no-return: true     # nach Anarchy → Survival kann der Spieler nie mehr Survival → Anarchy verschieben
-  once: false         # true — jede Route nur einmal
-  min: 100
-  daily-limit: 0      # 0 — kein Limit
-  routes:
-    - {from: anarchy, to: survival, fee-percent: 30}
-    - {from: anarchy, to: virus, fee-percent: 30}
-    - {from: "*", to: virus, fee-percent: 20}   # "*" — jede Karte
-```
-
-Keine Route — keine Überweisung. Mit `no-return: true` lässt sich Geld nicht hin und her schieben: wer Anarchy → Survival verschoben hat, kann nicht Survival → Anarchy.
-
-### Regionsmarkt (WorldGuard)
-
-Braucht WorldGuard 7. Erstelle eine Region wie gewohnt (`//wand`, `/rg define house1`) und biete sie an:
-
-- `/realty add house1 sale 50000` — Verkauf für immer;
-- `/realty add house1 rent 5000 7` — Miete für 7 Tage für 5000 (verlängern: `/realty extend house1`);
-- `/realty add house1 sale 50000 rubies` — für eine andere Währung.
-
-Der Preis ist im Geld der Karte der Region: ein Haus auf Virus wird mit Virus-Geld bezahlt (Geld dorthin: `/mapmoney`). Spieler: `/realty` — Menü, `/realty list` — Liste im Chat mit **[Kaufen]** / **[Mieten]**, `/realty buy|rent|extend <Region>`, `/realty my`, `/realty info <Region>`, `/realty sell <Region>` (zurückverkaufen für `sell-back-percent`, standardmäßig 50 %), `/realty tp <Region>`. Wer in der Region steht, kann den Namen weglassen.
-
-Der Käufer wird Besitzer der Region in WorldGuard (Mitglieder werden entfernt). Endet die Miete, ist die Region wieder frei; `warn-hours` (24) vorher bekommt der Besitzer eine Erinnerung. `max-owned` — Regionen pro Spieler (3). Admin: `/realty free <Region>` — räumen, `/realty remove <Region>` — vom Markt nehmen. Das Geld geht an die Staatskasse.
-
-<p align="center"><img src="images/screenshots/39-realty-house.png" alt="/realty add house1 sale 50000" width="640"><br><sub>/realty add house1 sale 50000</sub></p>
-
-<p align="center"><img src="images/screenshots/41-realty-menu.png" alt="/realty" width="380"><br><sub>/realty</sub></p>
-
-<p align="center"><img src="images/screenshots/40-realty-list-info.png" alt="/realty list · /realty info house1" width="600"><br><sub>/realty list · /realty info house1</sub></p>
-
-### Verdienst: Mobs und Erz
-
-`earnings.enabled: true` — Geld fürs Töten von Mobs und Abbauen von Erz, Preise in `mobs` und `ores`. Ausgezahlt einmal pro Minute als eine Verlaufszeile; die Action Bar zeigt `+2 (zombie)`.
-
-- `maps` — wo es zahlt (leer — überall), `disabled-maps` — nie (standardmäßig Survival);
-- `ores-only-in-mines: true` — Erz zahlt nur in Minen;
-- Schutz: kein Geld für Spawner- und Ei-Mobs, von Spielern gesetzte Blöcke, Behutsamkeit, Kreativmodus; `hourly-cap` (2000) — höchstens pro Stunde;
-- Mobfarmen: `chunk-kill-limit` (30) Mobs pro Chunk in `chunk-window-minutes` (10) Minuten — eine Farm oder AFK-Grinden an einer Stelle zahlt bald nichts mehr, normales Jagen zahlt; Mobs aus Zucht, Golems und geteilte Schleime zahlen auch nicht;
-- `vip-bonus-percent` für `ibeconomy.earn.vip`.
-
-Erz und Mob-Drops verkaufst du mit `/sell` (Abschnitt `sell`, Preise pro Karte in `prices.yml`) oder an `[Sell]`-Schildern.
-
-### Minen, die sich auffüllen
-
-Eine Zone, die sich selbst wieder mit Erz füllt — zum Beispiel eine Mine im Anarchy-Hub.
-
-1. Bereich wählen — wie du willst: `/ibmine wand` gibt eine Goldaxt (Linksklick auf einen Block — Ecke 1, Rechtsklick — Ecke 2); oder die WorldEdit-Axt `//wand` — ihre Auswahl wird automatisch genommen; oder `/ibmine pos1` und `/ibmine pos2` (der Block, auf den du schaust), wenn du keine Äxte nutzt;
-2. `/ibmine create hub` — die Standard-Mine mit gemischtem Erz aus `mines.default-blocks` in der config.yml (Stein, Kohle, Eisen, Gold, Diamanten);
-   `/ibmine create iron iron_ore` — nur Eisen, 100 %; `/ibmine create ores iron_ore gold_ore` — halb und halb; `/ibmine create mix stone:70 iron_ore:30` — eigene Anteile; auch Mod-Erze: `/ibmine create rubies modid:ruby_ore`;
-3. `/ibmine set hub diamond_ore 10`, `/ibmine unset hub coal_ore` — Inhalt später ändern (Gewicht = Anteil);
-4. `/ibmine interval hub 15` — alle 15 Minuten auffüllen, `/ibmine percent hub 70` — oder wenn 70 % abgebaut sind;
-5. `/ibmine reset hub`, `/ibmine info hub`, `/ibmine list`, `/ibmine delete hub`.
-
-Beispiele — ein Erz pro Mine (vor jeder Mine einen neuen Bereich wählen; das erste Wort nach `create` ist der Name):
-
-```
-/ibmine create iron iron_ore
-/ibmine create gold gold_ore
-/ibmine create emerald emerald_ore
-/ibmine create diamond diamond_ore
-/ibmine create diamondblock diamond_block
-/ibmine create iron2 stone:70 iron_ore:30
-/ibmine interval iron 15
-```
-
-**Kopiermodus — eine selbst gebaute Mine.** Setze die Blöcke so, wie du willst (beliebige, auch aus Mods), wähle den Bereich und gib `/ibmine create hub copy` ein. Das Plugin merkt sich jeden Block genau an seiner Stelle, und jedes Auffüllen stellt dasselbe Bild wieder her: Erz an denselben Stellen, Stein an denselben Stellen. Design geändert? Umbauen und `/ibmine copy hub` — das neue Aussehen wird gespeichert. Die Kopie liegt in `mines/<Name>.copy`. Gespeichert werden nur Blöcke, keine Truheninhalte. `/ibmine set` gilt nicht für Kopie-Minen.
-
-Minen erstellen können nur Admins (`ibeconomy.mine.admin`, op) — in Spielerhänden tut die Axt nichts.
-
-Spieler darin werden nach oben gebracht. Minen stehen in `mines.yml`. Platzhalter: `%ibeco_mine_hub_reset%` (Zeit bis zum Auffüllen), `%ibeco_mine_hub_left%` (% übrig).
-
-<p align="center"><img src="images/screenshots/43-mine-mixed.png" alt="/ibmine create hub" width="640"><br><sub>/ibmine create hub</sub></p>
-
-<p align="center"><img src="images/screenshots/44-mine-diamond-blocks.png" alt="/ibmine create diamondblock diamond_block" width="640"><br><sub>/ibmine create diamondblock diamond_block</sub></p>
-
-<p align="center"><img src="images/screenshots/45-mine-info.png" alt="/ibmine info diamondblock" width="600"><br><sub>/ibmine info diamondblock</sub></p>
-
-### Einkommensteuer
-
-`income-tax.enabled: true`, `percent: 5` — 5 % der gewählten Einnahmen gehen an die Staatskasse. `types` — welche Einnahmen: standardmäßig `EARN, SELL, SIGN_SELL`; auch `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`... `min-income`, `disabled-maps`. Keine Steuer: `ibeconomy.tax.exempt`.
-
-### Serverziele (Crowdfunding)
-
-```yaml
-server-goals:
-  announce-from: 1000
-  goals:
-    fountain:
-      name: "&bFountain at spawn"
-      target: 100000
-      commands:
-        - "broadcast The fountain is built!"
-```
-
-Oder direkt im Spiel, ohne config.yml: `/goal create fountain 100000 Brunnen am Spawn`, dann `/goal addcmd fountain broadcast Der Brunnen steht!` (gespeichert in `goals.yml`; `/goal delete fountain` löscht es).
-
-`/goal` — Fortschrittsbalken, `/goal give fountain 500` — beitragen. Ist das Ziel erreicht, bekommen alle eine Nachricht und die Befehle laufen. `/goal reset fountain` — neu starten. Platzhalter: `%ibeco_goal_fountain_percent%`, `_collected`, `_target`, `_left`, `_name`, `_mine` (+ `_formatted`/`_short`).
-
-### Empfehlungen
-
-Ein Neuling schreibt `/referral <Einladender>` in den ersten `claim-within-minutes` (60) Minuten. Hat er `required-minutes` (120) gespielt, bekommen beide eine Belohnung: `reward-referrer` (500) und `reward-invitee` (250), dazu `commands`. Konten mit derselben IP können sich nicht gegenseitig einladen (`block-same-ip`), pro Spieler zählen bis zu `max-per-player` (20). `/referral` — wie viele du eingeladen hast. Platzhalter: `%ibeco_referrals%`, `%ibeco_referrals_paid%`.
-
-### Versicherung
-
-`/insurance` — Status und Preis, `/insurance buy 7` — 7 Tage versichern (`price-per-day` 100, bis `max-days` 30). Solange du versichert bist, kostet der Tod kein Geld (Abschnitt `death-loss`) oder weniger — `cover-percent`. Platzhalter: `%ibeco_insurance%` (Restzeit), `%ibeco_insured%`.
-
-### Kredite zwischen Spielern
-
-- `/lend Steve 1000 10 7` — Steve 1000 zu 10 % für 7 Tage anbieten (er zahlt 1100 zurück);
-- `/lend accept` · `/lend deny` — der Kreditnehmer antwortet (2 Minuten);
-- `/lend` — meine Schulden und wer mir schuldet, `/lend repay [Nummer] [Betrag]` — zurückzahlen, auch in Teilen.
-
-Nach Fälligkeit wird die Schuld automatisch vom Geld des Schuldners abgezogen (so viel da ist), und bis alles bezahlt ist, kann er kein Geld senden. Grenzen: `max-active-per-borrower` (3 — man kann nicht bei 30 Leuten leihen), `max-percent` (30), `max-days` (14), `min-amount`, `max-amount`. Platzhalter: `%ibeco_debt%`, `%ibeco_lent%`.
-
-<p align="center"><img src="images/screenshots/42-insurance-loans.png" alt="/insurance buy 30 · /lend · /lend repay" width="600"><br><sub>/insurance buy 30 · /lend · /lend repay</sub></p>
-
-### Schutz vor Zweitkonten
-
-Das Plugin merkt sich die letzten IPs jedes Spielers. Gehen Geld oder Items zwischen Konten, die von derselben IP kamen (`/pay`, `/trade`, `/lend`, `/referral`):
-
-- `mode: notify` (Standard) — es geht durch, Admins mit `ibeconomy.protection.alerts` bekommen eine Nachricht;
-- `mode: block` — es wird abgelehnt.
-
-`checks` — was geprüft wird. Nicht geprüft: `ibeconomy.alts.bypass`. Jeder Fall landet in `admin-actions.log`.
-
-### Promo-Codes (fertig, aus)
-
-```yaml
-promo-codes:
-  enabled: true
-  codes:
-    START2027: {amount: 500, uses: 100, per-player: 1, expires: "2027-01-31"}
-```
-
-`/promo START2027`. Ein Code kann auch `currency`, `permission` und `commands` haben.
-
-### Bedrock-Menüs
-
-Mit Geyser + Floodgate sehen Spieler auf Handys und Konsolen jedes Plugin-Menü — Bank, `/pay`, Rangliste, Shops, Regionen, Admin-Menü — als Formular mit Knöpfen. Nichts einzurichten; ohne Floodgate ändert sich nichts. Aus: `bedrock-menus.enabled: false`.
-
-## Neu in 1.1.5
-
-Jar ersetzen und den Server neu starten. Der neue Abschnitt `join-message` wird automatisch zu `config.yml` hinzugefügt und ist **an**.
-
-- **Begrüßung beim Betreten.** Betritt ein Spieler den Server (mit AuthMe — nach `/login`), sieht er seinen Kopf aus Blöcken und daneben: Geld auf jeder Map, Rubine und andere globale Währungen, Bankguthaben, Platz im Top, einen offenen Kredit, die tägliche Belohnung und die Buttons **[Bank] [Belohnung] [Verlauf]**. Der Text folgt `language`, in allen 10 Sprachen.
-- **Maps ohne Geld werden ausgelassen.** `hide-maps` (Standard `hub, lobby, spawn`) erscheinen nie, `maps` wählt Maps von Hand, `hide-empty-maps: true` lässt Maps aus, auf denen der Spieler nichts hat.
-- **Kopf:** ein 8×8-Bild von `head.url` (mc-heads.net nach Name). Lädt es nicht, erscheint Steves Gesicht; `head.enabled: false` — nur Text.
-- **Tägliche Belohnung auf die richtige Map.** Im Hub zeigt `/daily` Map-Buttons, und der Spieler wählt, wohin die Belohnung geht; `/daily <Map>` schickt sie direkt dorthin. Hub: `daily.hub-maps` (Standard `hub, lobby, spawn`); erlaubte Maps: `daily.reward-maps` (leer — alle Maps aus `world-groups`).
-- `/ibeconomy welcome [Spieler]` — die Begrüßung ohne Neubetreten ansehen.
-- **Neue Platzhalter:** `%ibeco_balances%` / `%ibeco_balances_<Währung>%` — Geld auf jeder Map in einer Zeile (`Survival: $12,450 · Anarchy: $3,120`), `%ibeco_bank%` / `%ibeco_bank_<Map>%` — Bankguthaben. `%ibeco_balances%` funktioniert auch mit `join-message.enabled: false`. Maps: `join-message.maps` (leer — alle Maps aus `world-groups`) ohne `join-message.hide-maps`; Namen aus `group-names`; Maps mit 0 werden auch gezeigt.
-
-<p align="center"><img src="images/screenshots/36-join-greeting.png?v=2" alt="Begrüßung beim Betreten" width="640"><br><sub>Begrüßung beim Betreten</sub></p>
-
-<p align="center"><img src="images/screenshots/37-daily-map-choice.png" alt="Im Hub fragt /daily, welche Map die Belohnung bekommt" width="640"><br><sub>Im Hub fragt /daily, welche Map die Belohnung bekommt</sub></p>
-
-**CMI installiert?** CMI begrüßt Spieler ebenfalls (`Motd: welcomeMessage` in `plugins/CMI/config.yml`); beim Start weist IB Economy in der Konsole darauf hin. Behalte eine Begrüßung:
-
-- die von IB Economy — setze `Motd: none` in der `config.yml` von CMI und führe `/cmi reload` aus; führt `joinServer` in `plugins/CMI/Settings/EventCommands.yml` `cmi ctext ...` aus, setze dort auch `Enabled: false`;
-- die von CMI — setze `join-message.enabled: false` und füge IB-Economy-Platzhalter in den Text `welcomeMessage` in `plugins/CMI/CustomText.yml` ein, zum Beispiel:
-
-```
-&7Your money: &f%ibeco_balances%
-&7Rubies: &f%ibeco_balance_rubies_formatted%
-&7Survival: &f%ibeco_balance_dollars_survival_formatted% &7bank &f%ibeco_bank_survival_formatted%
-```
-
-## Neu in 1.1.4
-
-Jar ersetzen und den Server neu starten. `config.yml` wird selbst aktualisiert: in `update-check` wird das alte `interval-hours` zu `interval-seconds` und `github-fallback` kommt dazu, deine übrigen Einstellungen bleiben.
-
-- **Update-Prüfung funktioniert auf mehr Servern.** Spigot wird so abgefragt wie von anderen Plugins; in 1.1.2–1.1.3 konnte die Anfrage auf manchen Kernen (z. B. Youer) still fehlschlagen, sodass kein Hinweis kam.
-- **GitHub Releases als Ausweichquelle.** Antwortet Spigot nicht, prüft das Plugin GitHub Releases (`github-fallback: true`); der Button [Herunterladen] führt dann zu GitHub.
-- **Fehler werden angezeigt.** Schlägt eine Prüfung fehl, steht der Grund (HTTP-Code oder Fehler) einmal in der Konsole, und eine Zeile, sobald es wieder klappt.
-- **`/ibeconomy update`** — sofort prüfen und die Antwort sehen (geht auch bei `enabled: false`).
-- **Intervall in Sekunden:** `interval-seconds` (mindestens 60): `600` = 10 Minuten, `1800` = 30 Minuten, `3600` = 1 Stunde (Standard), `10800` = 3 Stunden. Die Prüfung ist standardmäßig an, auch wenn der Abschnitt in `config.yml` fehlt.
-- **Admin-Menü:** die Kontostände eines Spielers haben einen **← Zurück**-Button zur Spielerliste, und der dort geöffnete Verlauf einen Zurück-Button zu den Kontoständen.
-
-## Neu in 1.1.2
-
-Jede Funktion hat einen eigenen Abschnitt in `config.yml` mit `enabled: true/false`. Nach dem Update werden die neuen Abschnitte **automatisch ans Ende deiner config.yml angehängt**, neue Texte in `lang/*.yml`. Starte den Server vollständig neu (nicht `/reload`).
-
-| Funktion | Abschnitt in `config.yml` | Standard | Befehle |
-|---|---|---|---|
-| Sicherer Handel: gemeinsames Fenster für Items und Geld, beide bestätigen, Items kommen beim Schließen oder Verlassen zurück | `trade` | an | `/trade <Spieler>` |
-| Shop-Schilder wie in EssentialsX: `[Buy]`, `[Sell]` (Server) und `[Trade]` (Spieler-Shop an einer Kiste) | `signs` | an | — |
-| `/pay`-Menü: Spielerköpfe → Betrag → Bestätigung | `pay-menu` | an | `/pay` |
-| Schwankende `/sell`-Preise: sinken bei vielen Verkäufen, erholen sich stündlich | `sell.floating` | aus | `/worth` |
-| Aufladung der Spendenwährung über die Website (nur Konsole) | `donations` | an | `ibtopup` |
-| Top-Hologramme: reichste Spieler, Top-Verdiener der Woche, heute | `holograms` | an | `/ibholo` |
-| Öffentliche Top-Seite für Spieler, eigener Port 8156 | `public-top` | an | — |
-| Update-Prüfung: Konsole und Admins beim Betreten erfahren von einer neuen Version, mit Download-Link (Spigot, GitHub Releases falls Spigot nicht antwortet). Manuell: `/ibeconomy update` | `update-check` | an | — |
-| Begrüßung beim Betreten: Kopf, Geld auf jeder Map (ohne Hub), Bank, Top, Kredit, tägliche Belohnung und Buttons. Testen: `/ibeconomy welcome` | `join-message` | an | — |
-| Diagramme im Web-Panel: Tag, Woche, Monat, halbes Jahr | `stats` | an | Web-Panel |
-| Import aus CMI, XConomy, TheNewEconomy | — | — | `/ibe import cmi\|xconomy\|tne` |
-
-**Shop-Schilder.** Zeile 1 — `[Buy]`, `[Sell]` oder `[Trade]`; Zeile 2 — Anzahl; Zeile 3 — Item-ID (`diamond`) oder `hand` (das Item in der Hand, mit Verzauberungen und Namen); Zeile 4 — Preis, für `[Trade]` `B 100 : S 60` (Kauf- und Verkaufspreis). Nach dem Preis kann eine Währung stehen: `100 rubies`. `[Trade]` gehört an eine Kiste oder ein Fass: Rechtsklick kauft daraus, Linksklick verkauft hinein, der Besitzer bekommt das Geld. Fremde Shop-Kisten können nicht geöffnet, abgebaut, gesprengt oder per Trichter geleert werden.
-
-**Aufladung über die Website.** Trage in deinem Shop (Tebex, EasyDonate, eigene Seite) den Konsolenbefehl `ibtopup {player} {amount} {payment_id}` ein. Der Shop verkauft nur die Währung; Ränge und Kits kaufen Spieler im Spiel in `/donateshop`. Nur Konsole oder RCON dürfen ihn ausführen (`donations.console-only: true`); `ibeconomy.topup` hat niemand, auch keine OPs. Optional Bonus nach Betrag (`donations.bonus`) und Chat-Ankündigung.
-
-**Hologramme.** Stell dich an die gewünschte Stelle und führe `/ibholo create <Name> top`, `week` oder `day` aus, optional mit Währung und Karte: `/ibholo create spawn top dollars survival`. Dazu `move`, `delete`, `list`, `refresh`. Kein Hologramm-Plugin nötig (TextDisplay); gespeichert in `holograms.yml`, jede Minute aktualisiert. Die Woche zählt ab Montag, der Tag ab Mitternacht; welche Vorgänge als Verdienst zählen, steht in `holograms.earn-types`. Die Karte kann jede sein, nicht nur die, auf der du stehst: stell im Hub ein Hologramm mit der Anarchy-Bestenliste auf — `/ibholo create anarchy_top top anarchy` — oder ändere die Karte eines vorhandenen mit `/ibholo set <Name> map <Karte>` (`here` — die Karte, auf der es steht). Währung und Karte in beliebiger Reihenfolge. Seit 1.1.3 gibt es keine Grenze: stell beliebig viele Hologramme jeder Art auf beliebige Karten. Der Name kann wegfallen — `/ibholo create top` nennt es `top-1`, `top-2` usw.; ein vergebener Name verschiebt das alte Hologramm nicht mehr, sondern schlägt einen freien vor. Alle Hologramme werden jede Minute aktualisiert (`refresh-minutes`). Überweisungen zwischen Spielern (`/pay`, `/trade`, `[Trade]`-Schilder) zählen nicht als Verdienst; füge `PAY_IN` zu `earn-types` hinzu, um sie mitzuzählen.
-
-**Öffentliche Top-Seite.** Läuft eigenständig, ohne Admin-Panel: `http://<Server-IP>:8156/` — Bestenliste gesamt, Woche und Tag, Tabs für Währungen und Karten, Spielerköpfe. Öffne den Port bei deinem Hoster, um den Link zu teilen; `public-top.enabled: false` schaltet sie ab.
-
-## Neu in 1.1
-
-Jede Funktion unten hat einen eigenen Abschnitt in `config.yml` mit `enabled: true/false`; eine deaktivierte Funktion registriert keine Befehle und tut nichts. Nach dem Update von 1.0 werden die neuen Abschnitte **automatisch ans Ende deiner config.yml angehängt** (deine Einstellungen und Kommentare bleiben unverändert). Werte anpassen, dann `/ibeconomy reload`.
-
-| Funktion | Abschnitt in `config.yml` | Standard | Befehle |
-|---|---|---|---|
-| Serverkasse: sammelt Steuern und Gebühren, zahlt Preise und Kredite | `treasury` | an | `/treasury` |
-| Vermögenssteuer: Prozentsatz auf den Teil über einer Schwelle | `wealth-tax` | aus | — |
-| Inaktivitätssteuer für Spieler, die N Tage nicht online waren | `inactive-tax` | aus | — |
-| Kredite mit Zinsen, Laufzeit, Verzugsstrafe und Überweisungssperre | `loans` | aus | `/loan` |
-| Festgeld: Geld für N Tage gebunden, zu höherem Zins | `term-deposits` | aus | `/termdeposit` |
-| Jeden Vorgang anhand seiner Nummer aus dem Verlauf rückgängig machen | `undo` | an | `/eco undo <Nr>` |
-| Wirtschaftsstatistik: erzeugtes und entferntes Geld nach Typ | `stats` | an | `/eco stats [Tage]`, Webpanel |
-| Geldverlust beim Tod auf gewählten Karten (an den Mörder, als Scheck oder an die Kasse) | `death-loss` | aus | — |
-| Kopfgelder auf Spieler | `bounty` | aus | `/bounty` |
-| Tägliche Belohnung mit Serienbonus und Multiplikatoren per Recht | `daily` | an | `/daily` |
-| Lotterie mit eigenem Jackpot pro Karte | `lottery` | aus | `/lottery` |
-| Münzwurf zwischen zwei Spielern | `coinflip` | aus | `/coinflip` |
-| Gegenstände an den Server verkaufen, Preise pro Karte in `prices.yml`, Tageslimit | `sell` | aus | `/sell`, `/worth` |
-| Shop für die Spendenwährung aus `shop.yml` | `donation-shop` | aus | `/donateshop` |
-| Wiederkehrende Zahlungen: Grundstücksmiete nach Blöcken, VIP-Beitrag | `subscriptions` | aus | `/subscriptions` |
-| Physische Münzen mit Ausgabebuch gegen Dupes | `coins` | aus | `/coins` |
-| Clan- oder Stadtkasse (jedes Clan-Plugin über PlaceholderAPI) | `clans` | aus | `/clanbank` |
-| Discord-Bot-Befehle über DiscordSRV | `discord-bot` | aus | `!balance`, `!top` |
-| ActionBar und Ton bei Einnahmen | `notifications` | an | — |
-| Tägliches Überweisungslimit pro Währung | `pay-limit` | aus | — |
-
-Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`banknotes.personal`), Kartennamen pro Sprache in `group-names` (`survival_group: {en: Survival, de: Überleben}`), `network.run-global-tasks` (im Netzwerk berechnet nur ein Server Steuern, Lotterie und Festgeld), `/ibe open <Spieler> <Menü>` für NPCs und Hologramme (Citizens, FancyNpcs, DecentHolograms: als Konsolenbefehl ausführen) und `#Nr` am Anfang jeder Verlaufszeile für `/eco undo`.
-
-**Nicht verwechseln:** ein **Scheck** (`/withdraw`, seit 1.0, an) ist ein Papier mit festem Betrag, einmal per Rechtsklick einlösbar; der **Münzwurf** (`/coinflip`, aus) ist kein Gegenstand, sondern eine 50/50-Wette zwischen zwei Spielern; **physische Münzen** (`/coins`, aus) sind Geld als stapelbare Goldgegenstände (1, 10, 100). Persönliche Schecks sind standardmäßig an (`banknotes.personal: true`).
-
 ## Befehle
 
-### Spieler
+<details>
+<summary><b>Spielerbefehle</b></summary>
 
 | Befehl | Aliase | Funktion | Berechtigung |
 |---|---|---|---|
@@ -558,7 +138,10 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/lend <Spieler> <Betrag> <Prozent> <Tage>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Kredite zwischen Spielern | `ibeconomy.lend` |
 | `/promo <Code>` | `promocode` | Promo-Code einlösen | `ibeconomy.promo` |
 
-### Admins
+</details>
+
+<details>
+<summary><b>Adminbefehle</b></summary>
 
 | Befehl | Funktion |
 |---|---|
@@ -599,9 +182,12 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 
 Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `admin-actions.log` geschrieben.
 
-<p align="center"><img src="images/screenshots/38-baltop-text.png" alt="/baltop anarchy text — Top einer Map im Chat" width="640"><br><sub>/baltop anarchy text — Top einer Map im Chat</sub></p>
+</details>
 
 ## Berechtigungen
+
+<details>
+<summary><b>Alle Berechtigungen</b></summary>
 
 | Berechtigung | Standard | Bedeutung |
 |---|---|---|
@@ -668,7 +254,14 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 
 **Admins aus der Bestenliste ausblenden.** Gib einem Spieler oder einer Gruppe `ibeconomy.top.exempt`, dann verschwindet er aus jeder Bestenliste: `/baltop`, dem Top-Menü, den Top-Platzhaltern und dem Webpanel. Sein Geld bleibt unberührt, seine eigenen Kontostand-Befehle funktionieren wie gewohnt. Beispiel für LuckPerms: `/lp group admin permission set ibeconomy.top.exempt true`. Wird die Berechtigung entzogen (oder auf `false` gesetzt), erscheint der Spieler wieder, sobald er joint oder `/baltop` öffnet. Achtung: `*` enthält auch diese Berechtigung, ein Owner mit `*` ist also ausgeblendet; um sichtbar zu bleiben, setze sie ausdrücklich: `/lp group owner permission set ibeconomy.top.exempt false`.
 
+</details>
+
+<a id="placeholders"></a>
+
 ## Platzhalter (PlaceholderAPI)
+
+<details>
+<summary><b>Alle Platzhalter</b></summary>
 
 | Platzhalter | Wert |
 |---|---|
@@ -706,27 +299,11 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 
 Geld-Platzhalter akzeptieren auch `_formatted` und `_short` am Ende.
 
+</details>
+
 ## Konfiguration
 
-**Jede Einstellung wird im [Konfigurationshandbuch](CONFIG.de.md) erklärt** — Abschnitt für Abschnitt, mit Standardwerten: `config.yml`, Währungsdateien, `prices.yml` und `shop.yml`.
-
-Ein Spenden-Shop vergibt die Spendenwährung per Konsolenbefehl, zum Beispiel `rubies give {name} 100` oder `eco give {name} 100 rubies order:{id}`.
-
-## Web-Panel
-
-Setze `web-panel.enabled: true` und starte neu. Der Token wird in `plugins/IBEconomy/web-token.txt` erstellt. Öffne `http://<Server>:8765/` und gib den Token ein. Das Panel zeigt nur Daten und kann keine Kontostände ändern. Für Zugriff aus dem Internet setze HTTPS davor (nginx, Cloudflare Tunnel) oder lass `bind: 127.0.0.1` und nutze einen SSH-Tunnel.
-
-**Diagramme (1.1.2).** Die Statistikseite zeigt Diagramme für einen Tag, eine Woche, einen Monat und ein halbes Jahr. Die separate öffentliche Top-Seite für Spieler steht unter „Neu in 1.1.2“.
-
-## Für Entwickler
-
-```java
-IBEconomyAPI api = Bukkit.getServicesManager().load(IBEconomyAPI.class);
-BigDecimal rubies = api.getBalance(player.getUniqueId(), "rubies", null);
-api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "Quest-Belohnung");
-```
-
-Events: `IBTransactionEvent` (abbrechbar, vor einer Überweisung) und `IBBalanceChangeEvent` (nach jeder Änderung).
+Jede Einstellung mit Standardwert: **[Konfigurationshandbuch](CONFIG.de.md)**. Wie jede Funktion arbeitet, Schritt für Schritt: **[Handbuch](GUIDE.de.md)**. Was sich in jeder Version geändert hat: **[Versionshinweise](../RELEASE_NOTES.md)**.
 
 ## Bauen
 
