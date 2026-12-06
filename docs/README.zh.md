@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · **中文**
 
+**配置指南，每项设置详解：** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@
 
 `hologram.lines` 按地图选择全息文字的行：`type, owner, size, durability, shield, id`。生存模板只显示种类、主人、大小和 ID——没有爱心和防突袭。领地没有耐久的地方（`damaged-by: []`），菜单里的修复和提升会隐藏；效果、护盾和隐藏领地按地图用各自的 `enabled: false` 关闭。
 
-领地高度是 `types` 中每种方块的 `height`：`0` —— 整个世界高度（生存默认），`N` —— 从方块向上和向下各 N 格。无政府地图上领地是立方体，`height` = `size` 的一半：铁块 5x5x5、金块 7x7x7、钻石块 11x11x11、绿宝石块 15x15x15、下界合金块 31x31x31 —— 方块藏在地下，突袭者要挖到它。新的高度只对新领地生效。
+领地高度是 `types` 中每种方块的 `height`：`0` —— 整个世界高度（生存默认），`N` —— 从方块向上和向下各 N 格。无政府地图上领地是立方体，`height` = (`size` − 1) / 2，因为区域向下 `height` 格、包含方块本身这一层、再向上 `height` 格（`size: 5, height: 2` → 2 + 1 + 2 = 5）：铁块 5x5x5、金块 7x7x7、钻石块 11x11x11、绿宝石块 15x15x15、下界合金块 31x31x31 —— 方块藏在地下，突袭者要挖到它。新的高度只对新领地生效。 详见：[size 和 height 如何计算](CONFIG.zh.md#size-和-height-如何计算)。
 
 ### 修复
 
@@ -583,7 +585,7 @@ promo-codes:
 | `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
 | `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
 | `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
-| `/phome [n]` | 传送到你的领地 |
+| `/phome [n]` · `/privat home [n]` | 传送到你的领地 |
 | `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
@@ -651,7 +653,8 @@ promo-codes:
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | 所有人 | 领地、`/phome` |
 | `ibeconomy.privat.admin` | op | 给予、删除、打开和破坏任何领地 |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | 无人 | 更多领地 |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | 无人 | 更多领地：`privat.limit.5` —— 每张地图 5 个 |
+| `playtime-rewards.rewards.<名称>.permission` 中的任意权限（示例 `ibeconomy.reward.vip`） | 无人 | 对应的在线奖励（`mode: best` 时取最大者） |
 | `ibeconomy.earn.vip` | 无人 | 怪物和矿石收入加成（`earnings.vip-bonus-percent`） |
 | `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
 | `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
@@ -705,18 +708,7 @@ promo-codes:
 
 ## 配置
 
-`config.yml` 带俄语和英语注释。主要部分：
-
-- `language`、`use-player-language` — 消息语言；
-- `economy-provider`、`external-mode` — 谁保管资金；
-- `world-groups`、`group-names` — 地图；
-- `storage` — SQLite（默认）或 MySQL/MariaDB；
-- `pay` — 超过金额时确认，付款请求；
-- `playtime-rewards` — 在线时长奖励；
-- `banknotes`、`bank`、`exchange` — 第 2 阶段功能，每项都可关闭；
-- `shared-accounts`、`protection`、`web-panel`、`discord`、`backups`；
-- `commands` — 所有命令的名称和别名，或 `enabled: false`。
-- 1.1 功能——每个都有自己的部分（见上方“1.1 新功能”）；`prices.yml`——`/sell` 价格，`shop.yml`——捐赠商店商品。两个文件都会在启用对应功能时生成。
+**每项设置都在[配置指南](CONFIG.zh.md)中详细说明** —— 按部分列出并附默认值：`config.yml`、货币文件、`prices.yml` 和 `shop.yml`。
 
 赞助商店用控制台命令发放赞助货币，例如 `rubies give {name} 100` 或 `eco give {name} 100 rubies order:{id}`。
 

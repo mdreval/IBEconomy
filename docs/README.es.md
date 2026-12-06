@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · **Español** · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+**Guía de configuración, cada ajuste explicado:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@ En las minas todo lo que cae de un bloque va directo al inventario de quien lo r
 
 `hologram.lines` elige por mapa las líneas del holograma: `type, owner, size, durability, shield, id`. La plantilla de supervivencia muestra solo tipo, dueño, tamaño e ID, sin corazones ni anti-raid. Donde las protecciones no tienen resistencia (`damaged-by: []`), reparar y mejorar desaparecen del menú; los efectos, el escudo y las protecciones ocultas se apagan por mapa con su propio `enabled: false`.
 
-La altura de una protección es `height` de cada tipo en `types`: `0` — toda la altura del mundo (por defecto en supervivencia), `N` — N bloques hacia arriba y hacia abajo desde el bloque. En anarquía las protecciones son cubos, `height` = la mitad de `size`: hierro 5x5x5, oro 7x7x7, diamante 11x11x11, esmeralda 15x15x15, netherita 31x31x31 — el bloque se esconde bajo tierra y los asaltantes cavan hasta él. Una altura nueva vale para las protecciones nuevas.
+La altura de una protección es `height` de cada tipo en `types`: `0` — toda la altura del mundo (por defecto en supervivencia), `N` — N bloques hacia arriba y hacia abajo desde el bloque. En anarquía las protecciones son cubos, `height` = (`size` − 1) / 2, porque la región baja `height` bloques, incluye la capa del propio bloque y sube `height` bloques (`size: 5, height: 2` → 2 + 1 + 2 = 5): hierro 5x5x5, oro 7x7x7, diamante 11x11x11, esmeralda 15x15x15, netherita 31x31x31 — el bloque se esconde bajo tierra y los asaltantes cavan hasta él. Una altura nueva vale para las protecciones nuevas. Más: [cómo funcionan size y height](CONFIG.es.md#cómo-funcionan-size-y-height).
 
 ### Correcciones
 
@@ -583,7 +585,7 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `/toprewards payout <periodo>` | Pagar los premios del top ahora y empezar un periodo nuevo |
 | `/privat` · `info` · `add\|remove <jugador>` · `list` · `view` · `menu` · `toggle` | Protecciones con bloques |
 | `/privat repair` · `upgrade` · `shield <horas>` · `hide` · `effects` · `shop` · `sethome` | Protección: reparar, escudo, oculta, efectos, tienda |
-| `/phome [n]` | Teletransporte a tu protección |
+| `/phome [n]` · `/privat home [n]` | Teletransporte a tu protección |
 | `/privat give <jugador> <tipo> [cantidad]` · `delete` · `list <jugador>` | Admin: protecciones |
 | `/lottery draw` | Sortear la lotería ahora |
 | `/loan info <jugador>` · `forgive <jugador>` | Ver o perdonar el préstamo de un jugador |
@@ -651,7 +653,8 @@ También es nuevo: cheques nominativos `/withdraw <cantidad> [moneda] <jugador>`
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | todos | protecciones, `/phome` |
 | `ibeconomy.privat.admin` | op | dar, borrar, abrir y romper cualquier protección |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nadie | más protecciones |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nadie | más protecciones: `privat.limit.5` — 5 por mapa |
+| Cualquier permiso de `playtime-rewards.rewards.<nombre>.permission` (ejemplo `ibeconomy.reward.vip`) | nadie | Esa recompensa por tiempo de juego (con `mode: best` gana la mayor) |
 | `ibeconomy.earn.vip` | nadie | Bonus al dinero por mobs y minerales (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | nadie | La protección contra multicuentas no lo comprueba |
 | `ibeconomy.realty.unlimited` | nadie | Sin límite de regiones |
@@ -705,18 +708,7 @@ Los placeholders de dinero aceptan también `_formatted` y `_short` al final.
 
 ## Configuración
 
-`config.yml` está comentado en ruso e inglés. Secciones principales:
-
-- `language`, `use-player-language` — idioma de los mensajes;
-- `economy-provider`, `external-mode` — quién guarda el dinero;
-- `world-groups`, `group-names` — mapas;
-- `storage` — SQLite (por defecto) o MySQL/MariaDB;
-- `pay` — confirmación a partir de una cantidad, solicitudes de pago;
-- `playtime-rewards` — recompensa por tiempo en línea;
-- `banknotes`, `bank`, `exchange` — funciones de la etapa 2, cada una desactivable;
-- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
-- `commands` — nombres y alias de todos los comandos, o `enabled: false`.
-- funciones 1.1 — una sección cada una (ver «Novedades de 1.1» arriba); `prices.yml` — precios de `/sell`, `shop.yml` — artículos de la tienda de donación. Ambos archivos aparecen al activar su función.
+**Cada ajuste se explica en la [guía de configuración](CONFIG.es.md)** — sección por sección, con valores por defecto: `config.yml`, archivos de monedas, `prices.yml` y `shop.yml`.
 
 Una tienda de donaciones entrega la moneda con un comando de consola, por ejemplo `rubies give {name} 100` o `eco give {name} 100 rubies order:{id}`.
 

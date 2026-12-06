@@ -2,6 +2,8 @@
 
 [English](../README.md) · **Русский** · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+**Справочник по настройкам, каждая настройка подробно:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@
 
 `hologram.lines` для каждой карты выбирает строки голограммы: `type, owner, size, durability, shield, id`. В заготовке выживания — только вид, владелец, размер и ID, без сердечек и анти-рейда. Где у приватов нет прочности (`damaged-by: []`), починка и улучшение пропадают из меню; эффекты, щит и скрытый приват выключаются для карты своим `enabled: false`.
 
-Высота привата — `height` у каждого вида в `types`: `0` — на всю высоту мира (по умолчанию на выживании), `N` — на N блоков вверх и вниз от блока. На анархии приваты — кубы, `height` = половина `size`: железный 5x5x5, золотой 7x7x7, алмазный 11x11x11, изумрудный 15x15x15, незеритовый 31x31x31 — блок прячут под землёй, рейдеры докапываются до него. Новая высота действует на новые приваты.
+Высота привата — `height` у каждого вида в `types`: `0` — на всю высоту мира (по умолчанию на выживании), `N` — на N блоков вверх и вниз от блока. На анархии приваты — кубы, `height` = (`size` − 1) / 2, потому что регион идёт на `height` блоков вниз, включает слой самого блока и идёт на `height` блоков вверх (`size: 5, height: 2` → 2 + 1 + 2 = 5): железный 5x5x5, золотой 7x7x7, алмазный 11x11x11, изумрудный 15x15x15, незеритовый 31x31x31 — блок прячут под землёй, рейдеры докапываются до него. Новая высота действует на новые приваты. Подробно: [как работают size и height](CONFIG.ru.md#как-работают-size-и-height).
 
 ### Исправления
 
@@ -583,7 +585,7 @@ promo-codes:
 | `/toprewards payout <период>` | Выдать награды за топ сейчас и начать новый период |
 | `/privat` · `info` · `add\|remove <игрок>` · `list` · `view` · `menu` · `toggle` | Приваты блоками |
 | `/privat repair` · `upgrade` · `shield <часы>` · `hide` · `effects` · `shop` · `sethome` | Приват: починка, щит, скрытый приват, эффекты, магазин |
-| `/phome [n]` | Телепорт в свой приват |
+| `/phome [n]` · `/privat home [n]` | Телепорт в свой приват |
 | `/privat give <игрок> <вид> [кол-во]` · `delete` · `list <игрок>` | Админ: приваты |
 | `/lottery draw` | Разыграть лотерею сейчас |
 | `/loan info <игрок>` · `forgive <игрок>` | Посмотреть или списать кредит игрока |
@@ -651,7 +653,8 @@ promo-codes:
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | всем | приваты, `/phome` |
 | `ibeconomy.privat.admin` | op | выдать, удалить, открыть и сломать любой приват |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | никому | больше приватов |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | никому | больше приватов: `privat.limit.5` — 5 на карте |
+| Любое право из `playtime-rewards.rewards.<имя>.permission` (пример `ibeconomy.reward.vip`) | никому | Эта награда за онлайн (при `mode: best` — самая большая) |
 | `ibeconomy.earn.vip` | никому | Прибавка к деньгам за мобов и руду (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | никому | Защита от твинков не проверяет |
 | `ibeconomy.realty.unlimited` | никому | Без лимита регионов |
@@ -705,18 +708,7 @@ promo-codes:
 
 ## Настройки
 
-`config.yml` прокомментирован на русском и английском. Главные разделы:
-
-- `language`, `use-player-language` — язык сообщений;
-- `economy-provider`, `external-mode` — кто хранит деньги;
-- `world-groups`, `group-names` — карты;
-- `storage` — SQLite (по умолчанию) или MySQL/MariaDB;
-- `pay` — подтверждение от суммы, запросы оплаты;
-- `playtime-rewards` — награда за время в игре;
-- `banknotes`, `bank`, `exchange` — функции этапа 2, каждую можно выключить;
-- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
-- `commands` — имена и алиасы всех команд или `enabled: false`.
-- функции 1.1 — у каждой свой раздел (см. «Что нового в 1.1» выше); `prices.yml` — цены `/sell`, `shop.yml` — товары донат-магазина. Оба файла появляются, когда функция включена.
+**Каждая настройка подробно разобрана в [справочнике по настройкам](CONFIG.ru.md)** — по разделам, со значениями по умолчанию: `config.yml`, файлы валют, `prices.yml` и `shop.yml`.
 
 Донат-магазин выдаёт донатную валюту консольной командой, например `rubies give {name} 100` или `eco give {name} 100 rubies order:{id}`.
 

@@ -1,0 +1,774 @@
+# IB Economy —— 配置指南
+
+[English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · **中文**
+
+插件的每一项设置，按部分逐一用简单的话说明。返回 [README](README.zh.md)。
+
+## 目录
+
+- [开始之前](#before-you-start)
+- [插件的文件](#files-of-the-plugin)
+- [基础：语言、谁保管钱、地图、存储](#basics)
+- [转账、排行榜、奖励](#transfers-top-rewards)
+- [钞票、银行、兑换](#banknotes-bank-exchange)
+- [Discord、备份、管理菜单、共享账户、保护、网页面板](#service)
+- [国库与税收](#treasury-and-taxes)
+- [贷款、定期存款、撤销、统计](#loans-deposits-undo-stats)
+- [死亡损失、悬赏、每日奖励、彩票、抛硬币](#pvp-and-games)
+- [出售、捐赠商店、订阅、硬币、公会](#selling-and-shops)
+- [Discord 机器人、通知、限额、捐赠、付款菜单、交易](#bot-notifications-trade)
+- [告示牌、全息图、公开排行榜、欢迎信息、更新](#signs-holograms-greeting)
+- [命令名称](#command-names)
+- [赛季、地图间转钱、区域商店](#seasons-maps-realty)
+- [收入与矿场](#earnings-and-mines)
+- [所得税、目标、推荐、保险、玩家借贷、小号防护、兑换码、Bedrock](#more-features)
+- [排行榜奖励](#top-rewards)
+- [方块领地](#block-privates)
+- [货币文件](#currency-files)
+- [prices.yml 与 shop.yml](#prices-and-shop)
+
+<a id="before-you-start"></a>
+## 开始之前
+
+- 设置在 `plugins/IBEconomy/config.yml` 中。用任意文本编辑器（Notepad++、VS Code）打开，以 UTF-8 保存。
+- 修改后输入 `/ibe reload`（或重启服务器）。网络设置和命令名称需要重启。
+- **YAML 规则。** 只用空格缩进，不要用 Tab；保持与相邻行相同的缩进。含特殊字符的文本要加引号：`name: "&6硬币"`。列表写成 `[a, b, c]` 或每行一个 `- 项目`。`{}` 和 `[]` 表示"空"。
+- **地图。** 很多设置接受地图。可以写组名（`survival_group`）、简称（`survival`）或该地图的任意世界。
+- **货币。** `currency: ""` 表示主货币（通常是美元）。否则写货币 id，即 `currencies/` 中的文件名（`rubies`）。
+- **颜色。** 名称和文本中可以用 `&a`、`&6`、`&l` 等。
+- **任何功能都可以关闭**：在其部分中写 `enabled: false`。
+- **更新会自动修复文件。** 如果误删了整个部分，下次启动时它会以默认值回到文件末尾。删除的领地地图、方块种类、效果和自己的货币不会回来——这是你的决定。
+- 顶部的 `config-version` 是文件版本。不要修改：插件用它进行一次性更新（例如只添加一次新设置）。
+- 搞乱了？删除 `config.yml` 并重启：会生成一个包含全部默认值和注释的新文件。
+
+<a id="files-of-the-plugin"></a>
+## 插件的文件
+
+| 文件 | 说明 |
+|---|---|
+| `config.yml` | 全部设置（本指南）。 |
+| `currencies/*.yml` | 每种货币一个文件：`dollars.yml`、`rubies.yml`。见[货币文件](#currency-files)。 |
+| `lang/*.yml` | 10 种语言的全部消息。任何文本都可修改；缺失的行在启动时补上。 |
+| `prices.yml` | `/sell` 和 `[SellAll]` 告示牌的价格。 |
+| `shop.yml` | 捐赠商店 `/donateshop` 的商品。 |
+| `mines.yml`、`holograms.yml`、`goals.yml` | 游戏中创建的矿场、全息图和服务器目标。可以手动修改后 `/ibe reload`。 |
+| `data.db` | SQLite 数据库（余额、历史、领地……）。不要编辑。 |
+| `backups/` | 余额备份 `balances-<日期>.csv`。 |
+| `web-token.txt` | 网页面板的登录令牌。 |
+| `admin-actions.log` | 管理员操作、冻结和小号警报的日志。 |
+
+<a id="basics"></a>
+## 基础：语言、谁保管钱、地图、存储
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `config-version` | `1` | 文件版本。不要修改。 |
+| `language` | `en` | 消息语言：`en ru uk de es fr pl pt tr zh`。 |
+| `use-player-language` | `true` | 每位玩家看到其 Minecraft 客户端语言的消息；控制台用 `language`。 |
+| `startup-banner` | `true` | 启动时在控制台显示 IB Economy 标志，含版本、存储、货币和功能。`false` —— 一行简短信息。 |
+| `economy-provider` | `ibeconomy` | 谁保管钱。`ibeconomy` —— 本插件（推荐），它注册到 Vault 并接管 `/balance /pay /baltop`。插件名（`CMI`、`Essentials`、`XConomy`……）—— 由该插件保管主货币，IB Economy 通过 Vault 增加自己的货币和功能。`auto` —— 如找到其他经济插件则用它。 |
+| `external-mode.disable-own-balance-commands` | `true` | 当其他插件保管钱时，不注册我们的 `/balance /pay /baltop /paytoggle /eco`，避免冲突。 |
+| `world-groups` | `{}` | 地图。同组的世界共享余额：`survival_group: [survival, survival_nether, survival_the_end]`。未列出的世界属于 `default` 组。不要重命名已有钱的组。 |
+| `group-names` | `{}` | 玩家看到的地图名称：`survival_group: "生存"`，或按语言分别写（`en: "Anarchy"`、`zh: "无政府"`）。 |
+| `storage.type` | `sqlite` | `sqlite` —— `data.db` 文件，无需设置。`mysql` —— MySQL/MariaDB（服务器网络需要）。 |
+| `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL 连接。 |
+| `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | 额外的连接参数。 |
+| `storage.mysql.pool-size` | `4` | 保持打开的连接数。 |
+| `storage.table-prefix` | `ibeco_` | 插件数据表的前缀。 |
+| `storage.autosave-seconds` | `5` | 变更的余额写入数据库的频率。关服时全部写入。 |
+| `storage.offline-cache-minutes` | `5` | 离线玩家的余额使用后在内存中保留多久。 |
+| `history.enabled` | `true` | 记录每笔操作（谁、多少、在哪、为何），用于 `/history` 和 `/eco history`。 |
+| `history.keep-days` | `90` | 历史保留天数。 |
+| `format.thousands-separator` | `" "` | 千位分隔符：`1 500`。 |
+| `format.decimal-separator` | `"."` | 小数分隔符：`1 500.50`。 |
+
+**服务器网络**（`network`）。只有一个服务器 —— 保持 `enabled: false`，不要改动。多个服务器在 BungeeCord/Velocity 后共享钱：每个服务器都用同一个数据库的 `storage.type: mysql`、`network.enabled: true`、唯一的 `server-name`，以及相同的 `currencies/` 和 `world-groups`。需要重启。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `network.enabled` | `false` | 开启网络模式。 |
+| `network.server-name` | `""` | 本服务器的唯一名称（`survival`、`skyblock`）。 |
+| `network.sync` | `database` | 服务器如何得知变化：`database`（`ibeco_sync` 表，无需安装，约 `poll-millis` 延迟）或 `redis`（即时，需要 Redis）。 |
+| `network.poll-millis` | `500` | `database` 模式下检查数据库的频率。 |
+| `network.run-global-tasks` | `true` | 税收、彩票、存款等全局任务在这里运行。网络中必须恰好有一个服务器为 `true`。 |
+| `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Redis 连接；`username` 仅用于带 ACL 的 Redis 6+。 |
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `hooks.vault` | `true` | 注册到 Vault（主货币）。 |
+| `hooks.vault-unlocked` | `true` | 注册到 VaultUnlocked（所有货币）。 |
+| `hooks.route-transfers-to-sender-group` | `true` | 商店或市场通过 Vault 在玩家之间转钱时，收款人在付款人的地图上收到。 |
+
+<a id="transfers-top-rewards"></a>
+## 转账、排行榜、奖励
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `pay.offline-income-message` | `true` | 进服时告诉玩家离线期间收到多少钱。 |
+| `pay.confirm-above` | `10000` | 达到此金额的转账需在菜单中确认。`0` —— 从不。 |
+| `pay.requests` | `true` | `/payrequest` —— 向玩家要钱（可点击"付款"/"拒绝"）。 |
+| `pay.min-playtime-minutes` | `60` | 游戏满这么多分钟后才能给钱（`/pay`、钞票、共享账户）。阻止新小号。`0` —— 不限。`ibeconomy.bypass.playtime` 可跳过。 |
+| `top.size` | `100` | 排行榜保存的玩家数。 |
+| `top.refresh-seconds` | `60` | 重新计算排行榜的频率。 |
+| `top.menu` | `true` | `/baltop` 打开带头像的菜单；`false` —— 在聊天中显示文字。 |
+
+**在线奖励**（`playtime-rewards`）：每 N 分钟有效游戏时间给钱；挂机时间不算。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `enabled` | `true` | 开/关。 |
+| `interval-minutes` | `30` | 发奖频率。 |
+| `disabled-maps` | `[hub]` | 不计时的地图。 |
+| `afk-minutes` | `5` | 超过此时间无操作即视为挂机。 |
+| `mode` | `best` | `best` —— 只给玩家有权限的最大奖励；`all` —— 给所有符合的奖励。 |
+| `rewards.<名称>.permission` | `""` / `ibeconomy.reward.vip` | 谁能领。空 —— 所有人。任意权限名都可以。 |
+| `rewards.<名称>.currency` | `""` | 奖励的货币。 |
+| `rewards.<名称>.amount` | `50` / `100` | 金额。 |
+| `rewards.<名称>.commands` | `[]` | 发放时执行的控制台命令，`%player%` 为玩家名。 |
+| `rewards.<名称>.maps` | `[]` | 只在这些地图（空 —— 全部）。各地图可发不同金额。 |
+
+<a id="banknotes-bank-exchange"></a>
+## 钞票、银行、兑换
+
+**钞票** —— `/withdraw <金额> [货币]` 把钱变成物品；右键兑现。每张钞票只能用一次，复制品无效。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `banknotes.enabled` | `true` | 开/关。 |
+| `banknotes.material` | `PAPER` | 钞票物品。 |
+| `banknotes.minimum` | `1` | 最小面额。 |
+| `banknotes.same-map-only` | `true` | 只能在开出的地图兑现，无政府的钱到不了生存。 |
+| `banknotes.personal` | `true` | `/withdraw <金额> [货币] <玩家>` —— 只有该玩家能兑现（`ibeconomy.banknote.personal`）。 |
+
+**银行** —— `/bank`：带利息的储蓄。银行里的钱不会被商店和 `/pay` 花掉。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `bank.enabled` | `true` | 开/关。 |
+| `bank.currency` | `""` | 银行货币。 |
+| `bank.interest-interval-minutes` | `60` | 计息频率。 |
+| `bank.interest-only-online` | `true` | 只给在线玩家利息。 |
+| `bank.afk-minutes` | `5` | 挂机玩家没有利息。`0` —— 所有人都有。 |
+| `bank.levels.<n>.capacity` | `10000 / 50000 / 250000` | 该等级的容量。 |
+| `bank.levels.<n>.interest-percent` | `0.2 / 0.3 / 0.4` | 每次计息的利率。 |
+| `bank.levels.<n>.max-interest` | `20 / 150 / 400` | 单次利息上限（`0` —— 无上限）。 |
+| `bank.levels.<n>.upgrade-cost` | `0 / 5000 / 25000` | 等级价格（`/bank upgrade`）。照此添加更多等级。 |
+
+**兑换** —— `/exchange <从> <到> <金额>`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `exchange.enabled` | `true` | 开/关。 |
+| `exchange.fee-percent` | `0` | 手续费百分比（进入国库）。 |
+| `exchange.rates` | `rubies-dollars: 100` | `a-b: N` 表示 1 a = N b。只有列出的方向可用。不要在"按地图"货币和全服货币之间允许双向兑换，否则钱会在地图间流动。 |
+
+<a id="service"></a>
+## Discord、备份、管理菜单、共享账户、保护、网页面板
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `discord.enabled` | `false` | 通过 webhook 向 Discord 频道发送通知。 |
+| `discord.webhook-url` | `""` | 频道设置 → 整合 → Webhooks → 复制 URL。 |
+| `discord.large-transfer` | `10000` | 报告达到此金额的转账。 |
+| `discord.admin-actions` | `true` | 报告管理员的 give/take/set、清空、导入。 |
+| `discord.donations` | `true` | 报告捐赠充值。 |
+| `backups.every-hours` | `24` | 每 N 小时自动备份余额（`0` —— 仅手动，`/ibe backup`）。 |
+| `backups.keep` | `7` | 保留最近几个备份。恢复：`/ibe restore <文件>`。 |
+| `admin-menu.step` | `100` | `/ibe menu`：一次点击的金额；Shift —— ×10。 |
+| `shared-accounts.enabled` | `true` | `/account` —— 公会、城镇或团队的账户；成员可存可取。 |
+| `shared-accounts.max-per-player` | `3` | 一名玩家可拥有的账户数。 |
+| `protection.enabled` | `true` | 监视过快收到过多钱的玩家，并提醒管理员（`ibeconomy.protection.alerts`）和 Discord。 |
+| `protection.window-minutes` | `10` | 检查的时间窗口。 |
+| `protection.freeze` | `false` | `true` —— 立即冻结此类玩家（不能转账、开钞票、兑换、从银行取钱），直到 `/ibe unfreeze <玩家>`。 |
+| `protection.limits.<货币>` | `dollars: 100000`、`rubies: 1000` | 每个窗口的限额。没有该行的货币不检查。 |
+| `web-panel.enabled` | `false` | 浏览器中的管理页面（只读）：总额、排行榜、玩家查询、历史、统计。 |
+| `web-panel.bind` | `0.0.0.0` | `127.0.0.1` —— 只限本机（通过 SSH 隧道）。 |
+| `web-panel.port` | `8765` | 端口；在主机商处开放。 |
+| `web-panel.token` | `""` | 登录令牌；空 —— 在 `web-token.txt` 中生成。从互联网访问请在前面加 HTTPS。 |
+
+<a id="treasury-and-taxes"></a>
+## 国库与税收
+
+**国库** —— 税、手续费和损失不会消失，而是进入这里；奖金和贷款可以从中支付。`/treasury` —— 查看；管理员：`give`、`take`、`add`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `treasury.enabled` | `true` | 开/关。 |
+| `treasury.command` / `aliases` | `treasury` / `[]` | 命令名和别名。 |
+| `treasury.collect.<来源>` | `true` | 哪些钱进国库：`pay-tax`、`exchange-fee`、`wealth-tax`、`inactive-tax`、`loans`、`lottery`、`bounty`、`coinflip`、`death`、`shop`、`subscriptions`、`map-transfer`、`realty`、`income-tax`、`insurance`、`private-blocks`。`false` —— 这些钱直接离开经济。 |
+
+**财富税** —— 每 `interval-hours` 小时对超过 `threshold` 的部分收取百分比。例：门槛 1 000 000、0.5%、余额 3 000 000 → 税 10 000。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `wealth-tax.enabled` | `false` | 开/关。 |
+| `wealth-tax.interval-hours` | `24` | 频率。 |
+| `wealth-tax.threshold` | `1000000` | 低于此的钱从不征税。 |
+| `wealth-tax.percent` | `0.5` | 超出门槛部分的百分比。 |
+| `wealth-tax.currencies` / `maps` | `[]` | 只对这些货币 / 地图（空 —— 全部）。 |
+| `wealth-tax.exempt-players` | `[]` | 永不征税的玩家名（以及权限 `ibeconomy.tax.exempt`）。 |
+
+**不活跃税** —— 超过 `after-days` 天未上线的玩家每 `interval-hours` 小时损失一定百分比；他们的钱回到经济中。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `inactive-tax.enabled` | `false` | 开/关。 |
+| `inactive-tax.after-days` | `60` | 未上线天数。 |
+| `inactive-tax.interval-hours` | `24` | 频率。 |
+| `inactive-tax.percent` | `5` | 余额百分比。 |
+| `inactive-tax.min-balance` | `1000` | 永不低于此值。 |
+| `inactive-tax.currencies` / `maps` | `[]` | 只对这些（空 —— 全部）。 |
+
+<a id="loans-deposits-undo-stats"></a>
+## 贷款、定期存款、撤销、统计
+
+**服务器贷款** —— `/loan take <金额>`、`/loan repay [金额|all]`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `loans.enabled` | `false` | 开/关。 |
+| `loans.command` / `aliases` | `loan` / `[credit]` | 命令。 |
+| `loans.currency` | `""` | 货币。 |
+| `loans.min-amount` / `max-amount` | `100` / `5000` | 贷款大小。 |
+| `loans.max-by-bank-level.<等级>` | `2: 10000`、`3: 25000` | 银行等级越高，可贷越多。 |
+| `loans.interest-percent` | `10` | 欠款 = 金额 + 此百分比。 |
+| `loans.term-days` | `7` | 还款天数。 |
+| `loans.min-playtime-hours` | `5` | 借款所需游戏小时数。 |
+| `loans.from-treasury` | `false` | `true` —— 贷款从国库发放（国库空 —— 无贷款）。 |
+| `loans.overdue.fine-percent` | `5` | 逾期一次性罚款。 |
+| `loans.overdue.block-transfers` | `true` | 逾期者不能 `/pay`，也不能开钞票。 |
+| `loans.overdue.auto-collect` | `true` | 自动从余额扣还欠款。 |
+
+**定期存款** —— `/termdeposit open <方案> <金额>`：钱锁定若干天后连本带息返还；提前 `close <id>` —— 没有利息。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `term-deposits.enabled` | `false` | 开/关。 |
+| `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | 命令。 |
+| `term-deposits.currency` | `""` | 货币。 |
+| `term-deposits.max-active` | `3` | 每名玩家同时存款数。 |
+| `term-deposits.interest-from-treasury` | `false` | `true` —— 利息由国库支付（不足则无利息）。 |
+| `term-deposits.plans.<方案>.days / percent / min / max` | `week: 7 / 3 / 1000 / 100000`、`month: 30 / 15 / 5000 / 500000` | 方案：期限、利率、最小和最大金额。可自行添加。 |
+| `undo.enabled` | `true` | `/eco undo <id>` 撤销 `/eco history` 中的操作；转账退回给付款人。 |
+| `stats.enabled` | `true` | `/eco stats [天数]` 和网页面板统计页：钱的产生与流出。 |
+| `stats.keep-days` | `200` | 每日快照保留天数。 |
+
+<a id="pvp-and-games"></a>
+## 死亡损失、悬赏、每日奖励、彩票、抛硬币
+
+**死亡损失** —— 玩家死亡时失去部分余额（仅在列出的地图）。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `death-loss.enabled` | `false` | 开/关。 |
+| `death-loss.maps` | `[anarchy]` | 生效地图。 |
+| `death-loss.only-pvp` | `true` | 只在被玩家杀死时。 |
+| `death-loss.percent` | `10` | 余额百分比。 |
+| `death-loss.max` | `0` | 上限（`0` —— 无）。 |
+| `death-loss.min-balance` | `0` | 低于此值不再损失。 |
+| `death-loss.to` | `killer` | 钱的去向：`killer`（凶手）、`banknote`（掉落为钞票）、`treasury`（国库）、`none`（消失）。 |
+| `death-loss.no-killer` | `banknote` | 非玩家致死时同理（`only-pvp: false`）。 |
+
+不受影响：`ibeconomy.deathloss.exempt`；保险可以抵消损失。
+
+**悬赏** —— `/bounty set <玩家> <金额>`；杀死目标即可领取。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `bounty.enabled` | `false` | 开/关。 |
+| `bounty.command` / `aliases` | `bounty` / `[hunt]` | 命令。 |
+| `bounty.currency` | `""` | 货币。 |
+| `bounty.min` / `max` | `100` / `0` | 限额（`0` —— 无上限）。 |
+| `bounty.fee-percent` | `5` | 发布时的手续费（进入国库）。 |
+| `bounty.expire-days` | `7` | 无人领取的悬赏退回给发布者。 |
+| `bounty.maps` | `[]` | 只在这些地图。 |
+| `bounty.menu` | `true` | `/bounty list` 以菜单显示。 |
+| `bounty.discord` | `true` | 在 Discord 公告。 |
+
+**每日奖励** —— `/daily`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `daily.enabled` | `true` | 开/关。 |
+| `daily.command` / `aliases` | `daily` / `[reward]` | 命令。 |
+| `daily.currency` | `""` | 货币。 |
+| `daily.amount` | `100` | 基础奖励。 |
+| `daily.streak-bonus` | `50` | 每连续一天的额外奖励。 |
+| `daily.max-streak` | `7` | 连续天数到此不再增长。 |
+| `daily.cooldown-hours` | `20` | 两次奖励间隔小时数。 |
+| `daily.reset-after-hours` | `48` | 超过此时间未领，连续天数重新开始。 |
+| `daily.multipliers.<权限>` | `ibeconomy.daily.vip: 1.5`、`ibeconomy.daily.premium: 2` | 按权限的倍数；取最大者。任意权限名都可以。 |
+| `daily.disabled-maps` | `[]` | 那里没有 `/daily`。 |
+| `daily.remind-on-join` | `true` | 进服时提醒奖励已可领取。 |
+| `daily.hub-maps` | `[hub, lobby, spawn]` | 在大厅中 `/daily` 显示地图按钮，由玩家选择。 |
+| `daily.reward-maps` | `[]` | 奖励可以发往的地图（空 —— 全部）。`/daily <地图>` —— 直接发往该地图。 |
+| `daily.choose-map` | `true` | `false` —— 显示"此处不可用"而不是按钮。 |
+
+**彩票** —— `/lottery buy [数量]`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `lottery.enabled` | `false` | 开/关。 |
+| `lottery.command` / `aliases` | `lottery` / `[lotto]` | 命令。 |
+| `lottery.currency` | `""` | 货币。 |
+| `lottery.ticket-price` | `100` | 彩票价格。 |
+| `lottery.max-tickets` | `10` | 每人每期彩票数。 |
+| `lottery.draw-every-hours` | `24` | 开奖频率。 |
+| `lottery.treasury-percent` | `10` | 奖池中归国库的部分。 |
+| `lottery.min-players` | `2` | 人数不足 —— 奖池滚存。 |
+| `lottery.broadcast` / `discord` | `true` | 公布中奖者。 |
+
+**抛硬币** —— `/coinflip <玩家> <金额>`，50/50 对决。默认关闭（属于赌博）。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `coinflip.enabled` | `false` | 开/关。 |
+| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | 命令。 |
+| `coinflip.currency` | `""` | 货币。 |
+| `coinflip.min` / `max` | `10` / `100000` | 下注限额。 |
+| `coinflip.fee-percent` | `5` | 从赢得的钱中扣的手续费（进入国库）。 |
+| `coinflip.expire-seconds` | `60` | 挑战等待多久。 |
+
+<a id="selling-and-shops"></a>
+## 出售、捐赠商店、订阅、硬币、公会
+
+**卖给服务器** —— `/sell hand|all|<物品>`、`/worth [物品]`。价格在 `prices.yml` 中。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `sell.enabled` | `false` | 开/关（`[SellAll]` 告示牌仍使用价格）。 |
+| `sell.command` / `aliases` | `sell` / `[]` | 命令。 |
+| `sell.worth-command` | `worth` | 查价命令的名称（空 —— 无）。 |
+| `sell.currency` | `""` | 货币。 |
+| `sell.daily-limit` | `50000` | 玩家每天通过出售能赚的钱（`0` —— 不限）。 |
+| `sell.plain-items-only` | `true` | 不收购改过名或附魔的物品。 |
+| `sell.disabled-maps` | `[]` | 那里不能出售。 |
+| `sell.floating.enabled` | `false` | 浮动价格：卖得越多价格越低。 |
+| `sell.floating.step` | `640` | 每卖出这么多件…… |
+| `sell.floating.drop-percent` | `5` | ……价格下降此百分比…… |
+| `sell.floating.min-percent` | `30` | ……但不低于基础价格的此百分比。 |
+| `sell.floating.recover-percent-per-hour` | `10` | 价格每小时回升。 |
+
+**捐赠商店** —— `/donateshop`，来自 `shop.yml` 的菜单，执行控制台命令。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `donation-shop.enabled` | `false` | 开/关。 |
+| `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | 命令。 |
+| `donation-shop.currency` | `rubies` | 商品默认货币。 |
+
+**订阅** —— 定期付款：领地租金、VIP 费用，什么都行。`/subscriptions` —— 查看扣什么、何时扣。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `subscriptions.enabled` | `false` | 开/关。 |
+| `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | 命令。 |
+| `list.<id>.name` | `"VIP"` | 给玩家看的名称。 |
+| `list.<id>.permission` | `group.vip` | 谁付费（拥有此权限的玩家）。 |
+| `list.<id>.currency` | `""` | 货币。 |
+| `list.<id>.amount` | `1000` | 固定金额。 |
+| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | 来自 PlaceholderAPI 的数字，例如圈地方块数…… |
+| `list.<id>.per-unit` | `0` / `50` | ……每单位收这么多。 |
+| `list.<id>.every-days` | `30` | 频率。 |
+| `list.<id>.to` | `treasury` | `treasury` 或 `none`。 |
+| `list.<id>.retry-hours` | `24` | 钱不够 —— 隔这么久再试。 |
+| `list.<id>.on-success` / `on-fail` | `[]` / 命令 | 付款后 / 玩家付不起时的控制台命令（例如撤销头衔）。 |
+
+**硬币** —— `/coins withdraw <金额>` 发放硬币物品，`/coins deposit [hand|all]` 收回。服务器统计已发放的硬币，所以复制品会被拒绝。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `coins.enabled` | `false` | 开/关。 |
+| `coins.command` / `aliases` | `coins` / `[coin]` | 命令。 |
+| `coins.currency` | `""` | 货币。 |
+| `coins.name` | `"&6Coin %value%"` | 物品名称。 |
+| `coins.same-map-only` | `true` | 只能在取出的地图存回。 |
+| `coins.right-click-deposit` | `true` | 右键硬币即可存入。 |
+| `coins.denominations.<面值>` | `1: GOLD_NUGGET`、`10: GOLD_INGOT`、`100: GOLD_BLOCK` | 面值 → 物品。 |
+
+**公会银行** —— `/clanbank`，通过 PlaceholderAPI 与任何公会插件配合。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `clans.enabled` | `false` | 开/关。 |
+| `clans.command` / `aliases` | `clanbank` / `[cbank]` | 命令。 |
+| `clans.currency` | `""` | 货币。 |
+| `clans.clan-placeholder` | `%simpleclans_clan_tag%` | 给出公会名称（Towny：`%townyadvanced_town%`）。 |
+| `clans.leader-placeholder` | `%simpleclans_is_leader%` | 判断玩家是否为首领（Towny：`%townyadvanced_is_mayor%`）。 |
+| `clans.leader-values` | `["yes", "true"]` | 表示"首领"的值。只有首领能取钱。 |
+| `clans.show-in-top` | `false` | 公会银行显示在排行榜中。 |
+| `clans.tax.enabled / amount / every-days` | `false / 100 / 7` | 成员定期向公会银行付款。 |
+
+<a id="bot-notifications-trade"></a>
+## Discord 机器人、通知、限额、捐赠、付款菜单、交易
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `discord-bot.enabled` | `false` | Discord 中的 `!balance [玩家]` 和 `!top [货币]`（需要 DiscordSRV；用 `/discord link` 绑定账号）。 |
+| `discord-bot.prefix` | `!` | 命令前缀。 |
+| `discord-bot.channels` | `[]` | 机器人回复的频道 id（空 —— 全部）。 |
+| `discord-bot.top-map` | `default` | `!top` 显示的地图：一个、一组或 `all`。 |
+| `discord-bot.top-size` | `10` | `!top` 中的名次数。 |
+| `discord-bot.commands.balance / top` | `balance / top` | 机器人命令名称。 |
+| `notifications.enabled` | `true` | 收到钱时在快捷栏上方显示"+500$"并播放声音。 |
+| `notifications.actionbar` | `true` | 在动作栏显示。 |
+| `notifications.sound` | `entity.experience_orb.pickup` | 声音（空 —— 无）。 |
+| `notifications.volume` / `pitch` | `0.6` / `1.4` | 音量和音调。 |
+| `notifications.income-only` | `true` | 只提示收入。 |
+| `notifications.min-amount` | `0` | 更小的金额不提示。 |
+| `notifications.types` | `[]` | 只提示这些操作类型（空 —— 全部）。 |
+| `pay-limit.enabled` | `false` | 每日 `/pay` 限额（防止出售游戏币）。 |
+| `pay-limit.limits.<货币>` | `dollars: 100000`、`rubies: 500` | 每日限额。不限：`ibeconomy.bypass.paylimit`。 |
+| `donations.enabled` | `true` | 供捐赠商店（Tebex、EasyDonate）使用的 `ibtopup <玩家> <金额> <支付id>`。同一支付 id 绝不发放两次。 |
+| `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | 命令。 |
+| `donations.console-only` | `true` | 只有控制台/RCON 能执行；`false` —— 拥有 `ibeconomy.topup` 的玩家也可以。 |
+| `donations.currency` | `rubies` | 捐赠货币。 |
+| `donations.broadcast` | `false` | 在聊天中公告充值。 |
+| `donations.bonus` | `{}` | 充值奖励：`1000: 10` —— 满 1000 加 10%。 |
+| `pay-menu.enabled` | `true` | 不带参数的 `/pay` 打开玩家头像菜单 → 金额 → 确认。 |
+| `pay-menu.amounts` | `[10, 100, 1000, 10000, 100000]` | 金额按钮；"其他金额"在聊天中输入。 |
+| `pay-menu.all-currencies` | `true` | 切换货币的按钮。 |
+| `pay-menu.hide-vanished` | `true` | 隐藏隐身的管理员。 |
+| `trade.enabled` | `true` | `/trade <玩家>` —— 安全的物品和金钱交易窗口；双方都要确认。 |
+| `trade.command` / `aliases` | `trade` / `[ibtrade]` | 命令。 |
+| `trade.max-distance` | `32` | 双方必须多近（`0` —— 任意位置；交易金钱需在同一地图）。 |
+| `trade.currency` | `""` | 货币。 |
+| `trade.money-buttons` | `[100, 1000, 10000]` | "+金额"按钮。 |
+
+<a id="signs-holograms-greeting"></a>
+## 告示牌、全息图、公开排行榜、欢迎信息、更新
+
+**告示牌。** 第 1 行是标签。`[Buy]` —— 从服务器购买，`[Sell]` —— 卖给服务器（由管理员创建）。箱子上的 `[Trade]` —— 玩家商店。`[SellAll]` —— 按 `prices.yml` 价格卖出整个背包。第 2 行 —— 数量，第 3 行 —— 物品（`hand` —— 手中物品），第 4 行 —— 价格（`100`、`100 rubies`，`[Trade]` 写 `B 100 : S 60`）。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `signs.enabled` | `true` | 开/关。 |
+| `signs.currency` | `""` | 默认货币。 |
+| `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | 第 1 行写的标签。 |
+| `signs.colors.*` | `&1` | 标签颜色。 |
+
+**全息图** —— 内置（TextDisplay，1.19.4+）。`/ibholo create [名称] top|week|day [货币] [地图]`、`move`、`set`、`delete`、`list`、`refresh`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `holograms.enabled` | `true` | 开/关。 |
+| `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | 命令。 |
+| `holograms.size` | `10` | 新全息图显示的名次数（`/ibholo set <名称> size` 修改已有的）。 |
+| `holograms.refresh-minutes` | `1` | 所有全息图刷新频率。 |
+| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | 哪些操作计入 `week` 和 `day` 的收入。加上 `PAY_IN` 可把转账也算进去。 |
+
+**公开排行榜** —— 给玩家看的网页：总榜、周榜、日榜。无需登录。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `public-top.enabled` | `true` | 开/关。 |
+| `public-top.bind` / `port` | `0.0.0.0` / `8156` | 地址和端口。 |
+| `public-top.title` | `""` | 页面标题（空 —— 使用 `lang/` 中的标准标题）。 |
+| `public-top.language` | `""` | 页面语言（空 —— 使用 `language`）。 |
+| `public-top.size` | `25` | 显示的名次数。 |
+| `public-top.currencies` / `maps` | `[]` | 显示哪些（空 —— 全部）。 |
+| `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | 头像图片（空 —— 无）。 |
+| `public-top.accent-color` | `#f2c14e` | 页面主色。 |
+| `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | 数据刷新频率。 |
+
+**进服欢迎** —— 用方块画的头像，以及每张地图的钱、银行、排名、贷款、每日奖励和按钮。测试：`/ibe welcome [玩家]`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `join-message.enabled` | `true` | 开/关。 |
+| `join-message.delay-ticks` | `20` | 进服后的延迟（20 tick = 1 秒）。 |
+| `join-message.wait-for-login` | `true` | 配合 AuthMe —— 在 `/login` 后显示。 |
+| `join-message.cmi-hint` | `true` | 若 CMI 也发欢迎信息，在控制台提示。 |
+| `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | 8×8 头像。 |
+| `join-message.maps` | `[]` | 显示的地图（空 —— 全部）。 |
+| `join-message.hide-maps` | `[hub, lobby, spawn]` | 永不显示。 |
+| `join-message.hide-empty-maps` | `false` | 跳过没有钱的地图。 |
+| `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | 显示哪些行。 |
+| `join-message.buttons.bank / daily / history` | `/bank`、`/daily`、`/history` | 按钮命令（空 —— 无按钮）。 |
+| `join-message.extra-lines` | `[]` | 自定义行（颜色和占位符可用）。 |
+
+**更新检查** —— 查找新版本并通知管理员（`ibeconomy.update.notify`）。不会自动安装任何东西。`/ibe update` 立即检查。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `update-check.enabled` | `true` | 开/关。 |
+| `update-check.notify-admins` | `true` | 管理员进服时通知。 |
+| `update-check.interval-seconds` | `3600` | 频率（至少 60）。 |
+| `update-check.source` | `auto` | `auto` —— 先 Spigot 后 GitHub；`spigot`；`github`。 |
+| `update-check.github-fallback` | `true` | Spigot 无响应时使用 GitHub。 |
+| `update-check.spigot-resource-id` | `141083` | Spigot 上的插件页面。 |
+
+<a id="command-names"></a>
+## 命令名称
+
+`commands` 用于重命名主要命令。每个都有 `enabled`、`name`、`aliases`；`enabled: false` —— 不注册该命令。需要重启。
+
+| 命令 | 默认名称 | 默认别名 |
+|---|---|---|
+| `balance` | `balance` | `bal, money` |
+| `pay` | `pay` | — |
+| `baltop` | `baltop` | `balancetop, moneytop` |
+| `paytoggle` | `paytoggle` | `togglepay` |
+| `eco` | `eco` | `economy` |
+| `main` | `ibeconomy` | `ibe, ibeco` |
+| `withdraw` | `withdraw` | `banknote` |
+| `bank` | `bank` | — |
+| `exchange` | `exchange` | `convert` |
+| `payrequest` | `payrequest` | `requestmoney` |
+| `history` | `history` | `transactions` |
+| `account` | `account` | `sharedaccount` |
+
+`commands.override-other-plugins: true` —— 即使 CMI 或 EssentialsX 已注册这些名称也接管。其他功能的 `command` 和 `aliases` 在各自的部分中。
+
+<a id="seasons-maps-realty"></a>
+## 赛季、地图间转钱、区域商店
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `seasons.enabled` | `true` | 清空地图前（`/ibe reset`）把该地图的排行榜保存为赛季；`/halloffame <地图> [n]`。 |
+| `seasons.command` / `aliases` | `halloffame` / `[hof, seasons]` | 命令。 |
+| `seasons.keep-top` | `10` | 保存的名次数。 |
+| `seasons.backup-before-wipe` | `true` | 每次清空前完整备份余额。 |
+| `map-transfer.enabled` | `true` | `/mapmoney <目标> <金额>` —— 把自己的钱转到另一张地图，收手续费。 |
+| `map-transfer.command` / `aliases` | `mapmoney` / `[movemoney]` | 命令。 |
+| `map-transfer.currency` | `""` | 货币。 |
+| `map-transfer.no-return` | `true` | 无政府 → 生存之后，永远不能生存 → 无政府（防止来回倒腾）。 |
+| `map-transfer.once` | `false` | 每条路线只能用一次。 |
+| `map-transfer.min` | `100` | 最小金额。 |
+| `map-transfer.daily-limit` | `0` | 每日（`0` —— 不限）。 |
+| `map-transfer.routes` | `[]` | 允许的路线：`- {from: anarchy, to: survival, fee-percent: 30}`；`*` —— 任意地图。没有路线 —— 不允许。 |
+
+**区域商店**（需要 WorldGuard 7）。先创建区域（`/rg define house1`），再 `/realty add house1 sale 50000` 或 `rent 5000 7`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `realty.enabled` | `true` | 开/关。 |
+| `realty.command` / `aliases` | `realty` / `[estate, houses]` | 命令。 |
+| `realty.currency` | `""` | 默认货币。 |
+| `realty.max-owned` | `3` | 每名玩家的区域数（`0` —— 不限；`ibeconomy.realty.unlimited`）。 |
+| `realty.sell-back-percent` | `50` | `/realty sell` 退还此百分比。 |
+| `realty.warn-hours` | `24` | 租期结束前提醒。 |
+| `realty.confirm-menu` | `true` | 在菜单中确认购买。 |
+
+<a id="earnings-and-mines"></a>
+## 收入与矿场
+
+**收入** —— 击杀怪物和挖矿得钱，每分钟结算一次。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `earnings.enabled` | `false` | 开/关。 |
+| `earnings.currency` | `""` | 货币。 |
+| `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | 在哪里给钱 / 哪里永远不给。 |
+| `earnings.ores-only-in-mines` | `false` | 矿石只在矿场内给钱。 |
+| `earnings.action-bar` | `true` | 显示"+金额"。 |
+| `earnings.vip-bonus-percent` | `0` | `ibeconomy.earn.vip` 的额外加成。 |
+| `earnings.chunk-kill-limit` | `30` | 每个区块每个窗口内给钱的怪物数 —— 刷怪塔很快不再给钱。`0` —— 不限。 |
+| `earnings.chunk-window-minutes` | `10` | 窗口时长。 |
+| `earnings.anti-abuse.no-spawner-mobs` | `true` | 刷怪笼、刷怪蛋、繁殖的怪物、傀儡、分裂的史莱姆不给钱。 |
+| `earnings.anti-abuse.no-placed-blocks` | `true` | 玩家放置的方块不给钱。 |
+| `earnings.anti-abuse.no-silk-touch` | `true` | 精准采集不给钱。 |
+| `earnings.anti-abuse.hourly-cap` | `2000` | 每小时最多能赚多少（`0` —— 无上限）。 |
+| `earnings.mobs.<怪物>` | `ZOMBIE: 2`、`ENDERMAN: 5`…… | 每只怪物的钱。 |
+| `earnings.ores.<方块>` | `DIAMOND_ORE: 15`…… | 每块矿石的钱。 |
+
+**矿场** —— 会自动重新填满矿石的区域。用 `/ibmine wand`（或 WorldEdit，或 `pos1`/`pos2`）选区，然后 `/ibmine create <名称> [方块|copy]`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `mines.enabled` | `true` | 开/关。 |
+| `mines.command` / `aliases` | `ibmine` / `[mine]` | 命令。 |
+| `mines.default-blocks` | `{STONE: 60, COAL_ORE: 20, IRON_ORE: 15, GOLD_ORE: 5, DIAMOND_ORE: 3}` | `/ibmine create <名称>` 的混合（方块: 权重）。 |
+| `mines.wand-item` | `GOLDEN_AXE` | 选区斧。 |
+| `mines.auto-pickup` | `true` | 掉落物直接进入破坏者的背包；放不下的留在地上，只有他能捡。 |
+| `mines.auto-pickup-exp` | `true` | 矿石经验也直接给他。 |
+
+`mines.yml` 中的每个矿场：`world`、`min`、`max`、`blocks`、`interval-minutes`（`0` —— 无定时）、`reset-percent`（挖掉这么多时重新填满）。
+
+<a id="more-features"></a>
+## 所得税、目标、推荐、保险、玩家借贷、小号防护、兑换码、Bedrock
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `income-tax.enabled` | `false` | 收入的一部分进入国库。 |
+| `income-tax.currency` | `""` | 货币。 |
+| `income-tax.percent` | `5` | 百分比。 |
+| `income-tax.min-income` | `0` | 更小的收入不征税。 |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | 征税的收入：还有 `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`。 |
+| `income-tax.disabled-maps` | `[]` | 那里不征税。 |
+| `server-goals.enabled` | `true` | 玩家一起凑钱：`/goal give <目标> <金额>`；达成后执行你的命令。 |
+| `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | 命令。 |
+| `server-goals.announce-from` | `1000` | 达到此金额的捐献会公告（`0` —— 从不）。 |
+| `server-goals.goals.<id>` | `{}` | `name`、`currency`、`target`、`commands`。也可在游戏中创建：`/goal create`。 |
+| `referrals.enabled` | `true` | 新玩家输入 `/referral <邀请人>`；游戏一段时间后双方都得到奖励。 |
+| `referrals.command` / `aliases` | `referral` / `[ref, invitedby]` | 命令。 |
+| `referrals.currency` | `""` | 货币。 |
+| `referrals.claim-within-minutes` | `60` | 新玩家必须在这段游戏时间内填写邀请人。 |
+| `referrals.required-minutes` | `120` | 发放奖励前需要的游戏时间。 |
+| `referrals.reward-referrer` / `reward-invitee` | `500` / `250` | 奖励。 |
+| `referrals.max-per-player` | `20` | 每名玩家计入的邀请数。 |
+| `referrals.block-same-ip` | `true` | 不能邀请自己的小号。 |
+| `referrals.commands` | `[]` | 命令（`%player%` —— 新玩家，`%inviter%`）。 |
+| `insurance.enabled` | `true` | `/insurance buy <天数>` —— 投保期间死亡不丢钱。 |
+| `insurance.command` / `aliases` | `insurance` / `[insure]` | 命令。 |
+| `insurance.currency` | `""` | 货币。 |
+| `insurance.price-per-day` | `100` | 价格。 |
+| `insurance.max-days` | `30` | 最长保期。 |
+| `insurance.cover-percent` | `100` | 损失的赔付比例。 |
+| `player-loans.enabled` | `true` | `/lend <玩家> <金额> <利率> <天数>` —— 玩家之间借贷。 |
+| `player-loans.command` / `aliases` | `lend` / `[p2ploan]` | 命令。 |
+| `player-loans.currency` | `""` | 货币。 |
+| `player-loans.max-active-per-borrower` | `3` | 每名借款人同时借款数。 |
+| `player-loans.max-percent` / `max-days` | `30` / `14` | 借款要约的上限。 |
+| `player-loans.min-amount` / `max-amount` | `10` / `0` | 金额限制（`0` —— 无）。 |
+| `player-loans.overdue-blocks-transfers` | `true` | 逾期借款人还清前不能转出钱。 |
+| `alt-protection.enabled` | `true` | 检查同一 IP 玩家之间的转账。 |
+| `alt-protection.mode` | `notify` | `notify` —— 放行并通知管理员；`block` —— 拒绝。 |
+| `alt-protection.remember-ips` | `5` | 每名玩家记住的最近 IP 数。 |
+| `alt-protection.checks` | `[pay, trade, lend, referral]` | 检查哪些操作。不检查：`ibeconomy.alts.bypass`。 |
+| `promo-codes.enabled` | `false` | `/promo <代码>`。 |
+| `promo-codes.command` / `aliases` | `promo` / `[promocode]` | 命令。 |
+| `promo-codes.codes.<代码>` | `{}` | `amount`、`currency`、`uses`（`0` —— 不限）、`per-player`、`expires`（`YYYY-MM-DD`）、`permission`、`commands`。 |
+| `bedrock-menus.enabled` | `true` | Bedrock 玩家（Geyser + Floodgate）看到表单而不是箱子菜单。 |
+| `bedrock-menus.max-buttons` | `54` | 每个表单的按钮数。 |
+
+<a id="top-rewards"></a>
+## 排行榜奖励
+
+给某一时期最好的玩家发奖，每张地图单独计算。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `top-rewards.enabled` | `true` | 开/关。 |
+| `top-rewards.command` / `aliases` | `toprewards` / `[topprizes]` | 命令。 |
+| `top-rewards.currency` | `""` | 货币。 |
+| `top-rewards.by` | `earned` | `earned` —— 该时期赚得最多的人（转账不算）；`balance` —— 期末钱最多的人。 |
+| `top-rewards.from-treasury` | `true` | 奖金从国库出；不够时奖金缩减（`/treasury add`）。`false` —— 新产生的钱。 |
+| `top-rewards.maps` / `skip-maps` | `[]` / `[hub]` | 哪些地图（空 —— 全部）/ 跳过哪些。 |
+| `top-rewards.broadcast` / `discord` | `true` | 公布获奖者。 |
+| `periods.<名称>.enabled` | `true` | 时期开/关（`week`、`month` 或自定义）。 |
+| `periods.<名称>.days` | `7` / `30` | 时长。 |
+| `periods.<名称>.rewards` | `[5000, 3000, 1000]` / `[15000, 9000, 3000]` | 第 1、2、3……名的奖金。 |
+| `periods.<名称>.commands` | `[]` | 按名次执行的命令：每个名次一个列表，`%player%`、`%place%`。 |
+
+<a id="block-privates"></a>
+## 方块领地
+
+玩家放下领地方块，周围就会出现一个 WorldGuard 区域（需要 WorldGuard 7）。每张地图在 `maps` 中有自己的设置。命令：`/privat`、`/phome`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `private-blocks.enabled` | `true` | 开/关。 |
+| `private-blocks.command` / `aliases` | `privat` / `[privates]` | 命令。 |
+| `private-blocks.home-command-enabled` | `true` | `/phome` 开/关。 |
+| `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | 传送命令。 |
+| `maps.<地图>` | `anarchy`、`survival` | 一张领地地图，名称随意。复制一个块即可再加一张地图。 |
+
+### `size` 和 `height` 如何计算
+
+领地方块是中心。区域向各个方向延伸相同的格数：
+
+- **宽和长** —— `size`。方块本身加上每侧 `(size − 1) / 2` 格：`size: 5` 就是 2 + 1 + 2 = 5 格。请用奇数（5、7、11……），让方块正好位于中间。
+- **高度** —— 从方块**向下** `height` 格，加上方块本身这一层，再**向上** `height` 格。总高度 = `height` + 1 + `height`。
+- **立方体**（无政府）需要 `height = (size − 1) / 2`：
+
+| 种类 | `size` | `height` | 下 + 方块 + 上 | 区域 |
+|---|---|---|---|---|
+| 铁块 | 5 | 2 | 2 + 1 + 2 = 5 | 5×5×5 |
+| 金块 | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
+| 钻石块 | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
+| 绿宝石块 | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
+| 下界合金块 | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+
+- **`height: 0`** —— 整个世界高度，从基岩到天空（生存的默认值）。领地永远不会高于世界。
+- 任何形状都可以：`size: 11, height: 10` 是 11×11、高 21 格。
+- 新的 `height` 或 `size` 只对修改之后放下的领地生效；已有的领地保持原尺寸。
+- 1.2.2 把 `height: 0` 的无政府种类一次性改成了立方体。之后数值由你决定。
+
+每张地图内的设置（无政府值 / 生存值）：
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `enabled` | `true` / `true` | 地图开/关。 |
+| `worlds` | `[anarchy]` / `[survival]` | 地图的世界，名称与服务器文件夹一致（下界和末地是独立的世界）。在其他世界方块就是普通方块。 |
+| `source` | `any` | `any` —— 任何这种方块都会成为领地（合成的、挖到的）；`item` —— 只有来自 `/privat give` 或 `/privat shop` 的方块。 |
+| `sneak-places-normal-block` | `true` | 潜行时放下普通方块。 |
+| `limit` | `3` | 每名玩家在该地图的领地数。更多：`ibeconomy.privat.limit.<n>` 或 `ibeconomy.privat.unlimited`。 |
+| `max-members` | `10` | 每个领地的玩家数（`/privat add`）。 |
+| `priority` | `10` | 区域优先级。给出生点和大厅 10 以上，领地就永远不会与之重叠。 |
+| `allow-inside-lower-priority` | `true` | 领地可以放在优先级更低的大区域内；在那里以领地规则为准。 |
+| `currency` | `""` | 商店、修复和护盾的货币。 |
+| `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | 每个新领地的 WorldGuard 标志。任何标志都可以（`use: deny`、`greeting: "文本"`）。 |
+| `types.<种类>.block` | `IRON_BLOCK`…… | 成为领地的方块。可以添加自己的种类。 |
+| `types.<种类>.name` | `""` | 给玩家看的名称（空 —— 使用 `lang/` 中的 `privat-type-<种类>`）。 |
+| `types.<种类>.size` | `5 / 7 / 11 / 15 / 31` | 宽和长。 |
+| `types.<种类>.height` | 无政府 `2 / 3 / 5 / 7 / 15`，生存 `0` | `0` —— 整个世界高度。`N` —— 向上 N 格、向下 N 格，见上文。新高度只对新领地生效。 |
+| `types.<种类>.durability` / `max-durability` | `1 / 3` …… `5 / 8` | 初始生命 / 升级后的上限。 |
+| `types.<种类>.price` | `5000` …… `150000` | `/privat shop` 中的价格。 |
+| `types.<种类>.repair-price` / `upgrade-price` | `500 / 5000` …… | 每点修复价 / 每级升级价。 |
+| `types.<种类>.hidden` | — | `true` —— 该种类一开始就是隐藏的。 |
+| `damaged-by` | 无政府 `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`，生存 `[]` | 什么会扣耐久。`[]` —— 领地永久：没有爱心，菜单中没有修复和升级。 |
+| `damage-radius` | `4.0` | 比此距离更近的爆炸扣 1。耐久为 0 时方块消失，领地被删除。 |
+| `damage-when-cancelled` | `true` | 即使 WorldGuard 标志取消了爆炸，也照样扣耐久。 |
+| `explosions-break-blocks` | `true` / `false` | TNT 会炸掉他人领地内的方块（突袭）。 |
+| `raid.seconds` | `120` | 被击中后的突袭模式：不能移除、修复或开启护盾。 |
+| `raid.notify` | `true` / `false` | 向领主和成员显示标题、声音和消息。 |
+| `repair-delay-minutes` | `10` | 距最后一次爆炸这么久后才能修复。 |
+| `shield.enabled` | `true` / `false` | 付费防突袭护盾：爆炸毫无作用。 |
+| `shield.currency / price-per-hour / max-hours / cooldown-hours / options` | `"" / 2000 / 12 / 24 / [1, 3, 6, 12]` | 货币、价格、最长护盾、两次护盾的间隔、菜单选项。 |
+| `hide.enabled` | `true` / `false` | 隐藏领地：只有成员能看到全息图。 |
+| `hide.currency` / `price` | `rubies` / `100` | 它的价格。 |
+| `effects.enabled` | `true` | 成员在自己领地内获得效果。 |
+| `effects.minutes` | `60` | 购买的效果持续多久。 |
+| `effects.list.<效果>` | `invisibility, resistance, haste, speed, regeneration, night_vision` | `price`、`currency`（`""` —— 金钱，`rubies`）、`level`、`types`（空 —— 所有种类）、`icon`。 |
+| `enter-leave-message` | `chat` | 进出自己领地时的消息：`chat`、`actionbar`、`off`。 |
+| `hologram.enabled` | `true` | 方块上方的全息图。 |
+| `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | 行：`type, owner, size, durability`（爱心）、`shield`、`id`。只有地图启用了耐久和护盾时才显示这两行。没有 `lines` —— 自动。 |
+| `hologram.height` | `1.3` | 距方块的高度。 |
+| `hologram.view-range` | `0.5` | 可见距离（`1.0` ≈ 64 格）。 |
+| `border-seconds` | `5` | 放下后显示粒子边界。 |
+| `lightning-on-place` | `false` | 放下时的无害闪电。 |
+| `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | 声音。 |
+| `home.enabled` | `true` | `/phome [n]`。 |
+| `home.members` | `true` | 成员也能传送。 |
+| `home.from-worlds` | `[]` | 从哪里可以传送（空 —— 任何地方）。 |
+| `home.warmup-seconds` | `5` | 传送前需站着不动（管理员 —— 立即）。 |
+| `home.cooldown-seconds` | `60` | 两次传送的间隔。 |
+| `shop.enabled` | `true` | `/privat shop` —— 购买领地方块。 |
+| `shop.worlds` | `[]` | 还在哪里可以打开（例如大厅）。 |
+| `shop.pay-map` | `""` | 用哪张地图的钱（空 —— 玩家所在地图）。 |
+
+<a id="currency-files"></a>
+## 货币文件
+
+`currencies/` 中的每个文件是一种货币；文件名就是它的 id（`dollars`、`rubies`）。复制一个文件即可新增货币。
+
+| 设置 | 默认值（dollars / rubies） | 作用 |
+|---|---|---|
+| `primary` | `true` / `false` | 主货币（Vault、商店、职业）。恰好一种。 |
+| `enabled` | `true` | 开/关。 |
+| `name` / `name-plural` | `Dollar / Dollars`、`Ruby / Rubies` | 名称。 |
+| `symbol` | `$` / `♦` | 符号。 |
+| `format` | `{amount}{symbol}` / `{amount} {symbol}` | 金额显示格式。 |
+| `decimals` | `2` / `0` | 小数位数。 |
+| `icon` | `GOLD_INGOT` / `EMERALD` | 菜单中的物品。 |
+| `per-world-group` | `true` / `false` | `true` —— 每张地图各有余额；`false` —— 全服一个余额。 |
+| `starting-balance` | `500` / `0` | 新玩家的钱。 |
+| `starting-balance-per-group` | `{}` | 按地图设置：`hub_group: 0`（或 `/ibe startbalance`）。 |
+| `max-balance` | `-1` | 上限（`-1` —— 无）。 |
+| `allow-negative` / `min-balance` | `false` / `0` | 是否允许负数以及最低到多少。 |
+| `pay.enabled` | `true` | 可用 `/pay` 转账。 |
+| `pay.tax-percent` | `0` | 转账税。 |
+| `pay.minimum` | `1` | 最小转账额。 |
+| `pay.cooldown-seconds` | `0` / `5` | 两次转账的间隔。 |
+| `protected-from-wipes` | `false` / `true` | 清空时需要 `--force`。 |
+| `permission` | `""` | 谁能看到和使用（空 —— 所有人）。 |
+| `command.name` / `aliases` | `""` / `rubies [ruby]` | 专属命令：`/rubies give|take|set`。 |
+| `show-in-top` | `true` | 显示在 `/baltop` 中。 |
+
+<a id="prices-and-shop"></a>
+## prices.yml 与 shop.yml
+
+**prices.yml** —— `default:` 所有地图的价格（`WHEAT: 2`）；`maps: <地图>:` 某张地图自己的价格，`0` —— 该地图不收购。未列出的物品不收购。名称为 Minecraft 材料名。
+
+**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。

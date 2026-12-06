@@ -1027,10 +1027,10 @@ trade:
 # hand — the item in your hand (with enchantments and name). A currency may follow the price: 100 rubies.
 # Someone else's shop chest can't be opened, broken, blown up or emptied by a hopper.
 #
-# [SellAll] (1.2.1) — клик продаёт серверу всё из инвентаря по ценам prices.yml, как /sell all (например, у шахты).
+# [SellAll] (1.2.2) — клик продаёт серверу всё из инвентаря по ценам prices.yml, как /sell all (например, у шахты).
 #   Строка 2: пусто или all — всё, что есть в prices.yml; имя предмета (iron_ingot) — только он. Создают админы
 #   (ibeconomy.sign.create.sellall). Работает и при выключенной команде /sell; disabled-maps и daily-limit из sell действуют.
-# [SellAll] (1.2.1) — a click sells everything in the inventory at prices.yml prices, like /sell all (e.g. next to a mine).
+# [SellAll] (1.2.2) — a click sells everything in the inventory at prices.yml prices, like /sell all (e.g. next to a mine).
 #   Line 2: empty or all — everything listed in prices.yml; an item name (iron_ingot) — only that item. Admins create them
 #   (ibeconomy.sign.create.sellall). Works even with the /sell command off; sell's disabled-maps and daily-limit apply.
 signs:
@@ -1708,8 +1708,9 @@ top-rewards:
 # ----------------------------------------------------------------------------
 # Игрок ставит блок из types (например, скрафченный золотой блок) — вокруг создаётся регион WorldGuard размером
 # size x size, игрок — владелец.
-# Высота — height у каждого вида в types: 0 — на всю высоту мира (от бедрока до неба), N — на N блоков вверх и вниз от блока.
-#   Анархия: куб, height = половина size (iron 5 → 2: 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
+# Высота — height у каждого вида в types: 0 — на всю высоту мира (от бедрока до неба), N — на N блоков вниз от блока,
+#   слой самого блока и N блоков вверх: всего N + 1 + N. Ширина так же: size 5 — это 2 + блок + 2.
+#   Анархия: куб, height = (size − 1) / 2 (iron 5 → 2: 2+1+2 = 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
 #   netherite 31 → 15: 31x31x31) — блок прячут под землёй, рейдеры докапываются до него. Выживание: height: 0.
 #   Новая высота действует на новые приваты; поставленные остаются прежнего размера.
 # maps — у каждой карты свои настройки: подпись (anarchy, survival — любое имя), worlds — миры этой карты (имена, как в папке
@@ -1751,8 +1752,9 @@ top-rewards:
 #
 # A player places a block from types (for example a crafted gold block) and a WorldGuard region of size x size is made
 # around it with the player as owner.
-# Height is height of each type in types: 0 — the full world height (bedrock to sky), N — N blocks up and down from the block.
-#   Anarchy: a cube, height = half of size (iron 5 → 2: 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
+# Height is height of each type in types: 0 — the full world height (bedrock to sky), N — N blocks down from the block,
+#   the block's own layer and N blocks up: N + 1 + N in total. Width works the same: size 5 is 2 + block + 2.
+#   Anarchy: a cube, height = (size − 1) / 2 (iron 5 → 2: 2+1+2 = 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
 #   netherite 31 → 15: 31x31x31) — the block is hidden underground and raiders dig to it. Survival: height: 0.
 #   A new height applies to new privates; placed ones keep their size.
 # maps — every map has its own settings: a label (anarchy, survival — any name), worlds — the worlds of that map (names as in

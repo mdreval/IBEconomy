@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+**Konfigurationshandbuch, jede Einstellung erklärt:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@ In Minen landet alles, was aus einem Block fällt, direkt im Inventar des Spiele
 
 `hologram.lines` wählt pro Karte die Hologrammzeilen: `type, owner, size, durability, shield, id`. Die Survival-Vorlage zeigt nur Art, Besitzer, Größe und ID — ohne Herzen und Anti-Raid. Wo Grundstücke keine Haltbarkeit haben (`damaged-by: []`), verschwinden Reparatur und Upgrade aus dem Menü; Effekte, Schild und versteckte Grundstücke schaltest du pro Karte mit ihrem eigenen `enabled: false` aus.
 
-Die Höhe eines Grundstücks ist `height` jeder Art in `types`: `0` — die ganze Welthöhe (Standard im Survival), `N` — N Blöcke nach oben und unten vom Block. In der Anarchie sind Grundstücke Würfel, `height` = halbe `size`: Eisen 5x5x5, Gold 7x7x7, Diamant 11x11x11, Smaragd 15x15x15, Netherit 31x31x31 — der Block wird unter der Erde versteckt, Raider graben sich zu ihm durch. Eine neue Höhe gilt für neue Grundstücke.
+Die Höhe eines Grundstücks ist `height` jeder Art in `types`: `0` — die ganze Welthöhe (Standard im Survival), `N` — N Blöcke nach oben und unten vom Block. In der Anarchie sind Grundstücke Würfel, `height` = (`size` − 1) / 2, denn die Region reicht `height` Blöcke nach unten, nimmt die Schicht des Blocks selbst und reicht `height` Blöcke nach oben (`size: 5, height: 2` → 2 + 1 + 2 = 5): Eisen 5x5x5, Gold 7x7x7, Diamant 11x11x11, Smaragd 15x15x15, Netherit 31x31x31 — der Block wird unter der Erde versteckt, Raider graben sich zu ihm durch. Eine neue Höhe gilt für neue Grundstücke. Mehr: [wie size und height funktionieren](CONFIG.de.md#wie-size-und-height-funktionieren).
 
 ### Fehlerbehebungen
 
@@ -583,7 +585,7 @@ Außerdem neu: persönliche Schecks `/withdraw <Betrag> [Währung] <Spieler>` (`
 | `/toprewards payout <Zeitraum>` | Top-Belohnungen jetzt auszahlen und einen neuen Zeitraum starten |
 | `/privat` · `info` · `add\|remove <Spieler>` · `list` · `view` · `menu` · `toggle` | Grundstücke per Block |
 | `/privat repair` · `upgrade` · `shield <Stunden>` · `hide` · `effects` · `shop` · `sethome` | Grundstück: Reparatur, Schild, versteckt, Effekte, Shop |
-| `/phome [n]` | Teleport zum eigenen Grundstück |
+| `/phome [n]` · `/privat home [n]` | Teleport zum eigenen Grundstück |
 | `/privat give <Spieler> <Art> [Anzahl]` · `delete` · `list <Spieler>` | Admin: Grundstücke |
 | `/lottery draw` | Lotterie jetzt ziehen |
 | `/loan info <Spieler>` · `forgive <Spieler>` | Kredit eines Spielers ansehen oder erlassen |
@@ -651,7 +653,8 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | alle | Grundstücke, `/phome` |
 | `ibeconomy.privat.admin` | op | geben, löschen, jedes Grundstück öffnen und abbauen |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | niemand | mehr Grundstücke |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | niemand | mehr Grundstücke: `privat.limit.5` — 5 pro Karte |
+| Jedes Recht aus `playtime-rewards.rewards.<name>.permission` (Beispiel `ibeconomy.reward.vip`) | niemand | Diese Spielzeit-Belohnung (bei `mode: best` gewinnt die größte) |
 | `ibeconomy.earn.vip` | niemand | Bonus auf Geld für Mobs und Erz (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | niemand | Wird vom Zweitkonten-Schutz nicht geprüft |
 | `ibeconomy.realty.unlimited` | niemand | Kein Limit für Regionen |
@@ -705,18 +708,7 @@ Geld-Platzhalter akzeptieren auch `_formatted` und `_short` am Ende.
 
 ## Konfiguration
 
-`config.yml` ist auf Russisch und Englisch kommentiert. Die wichtigsten Abschnitte:
-
-- `language`, `use-player-language` — Sprache der Nachrichten;
-- `economy-provider`, `external-mode` — wer das Geld verwaltet;
-- `world-groups`, `group-names` — Karten;
-- `storage` — SQLite (Standard) oder MySQL/MariaDB;
-- `pay` — Bestätigung ab einem Betrag, Zahlungsanfragen;
-- `playtime-rewards` — Belohnung für Spielzeit;
-- `banknotes`, `bank`, `exchange` — Funktionen der Stufe 2, jede abschaltbar;
-- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
-- `commands` — Namen und Aliase aller Befehle oder `enabled: false`.
-- Funktionen 1.1 — je ein Abschnitt (siehe „Neu in 1.1“ oben); `prices.yml` — Preise für `/sell`, `shop.yml` — Artikel des Spenden-Shops. Beide Dateien erscheinen, wenn die Funktion aktiviert ist.
+**Jede Einstellung wird im [Konfigurationshandbuch](CONFIG.de.md) erklärt** — Abschnitt für Abschnitt, mit Standardwerten: `config.yml`, Währungsdateien, `prices.yml` und `shop.yml`.
 
 Ein Spenden-Shop vergibt die Spendenwährung per Konsolenbefehl, zum Beispiel `rubies give {name} 100` oder `eco give {name} 100 rubies order:{id}`.
 

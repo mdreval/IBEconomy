@@ -1,0 +1,774 @@
+# IB Economy — yapılandırma rehberi
+
+[English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · **Türkçe** · [中文](CONFIG.zh.md)
+
+Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) sayfasına dön.
+
+## İçindekiler
+
+- [Başlamadan önce](#before-you-start)
+- [Eklentinin dosyaları](#files-of-the-plugin)
+- [Temeller: dil, parayı kim tutar, haritalar, depolama](#basics)
+- [Transferler, sıralama, ödüller](#transfers-top-rewards)
+- [Banknotlar, banka, döviz](#banknotes-bank-exchange)
+- [Discord, yedekler, yönetici menüsü, ortak hesaplar, koruma, web paneli](#service)
+- [Hazine ve vergiler](#treasury-and-taxes)
+- [Krediler, vadeli mevduat, geri alma, istatistikler](#loans-deposits-undo-stats)
+- [Ölümde kayıp, ödül avı, günlük ödül, piyango, yazı tura](#pvp-and-games)
+- [Satış, bağış mağazası, abonelikler, madeni paralar, klanlar](#selling-and-shops)
+- [Discord botu, bildirimler, limitler, bağışlar, ödeme menüsü, takas](#bot-notifications-trade)
+- [Tabelalar, hologramlar, herkese açık sıralama, karşılama, güncellemeler](#signs-holograms-greeting)
+- [Komut adları](#command-names)
+- [Sezonlar, haritalar arası para, bölge mağazası](#seasons-maps-realty)
+- [Kazançlar ve madenler](#earnings-and-mines)
+- [Gelir vergisi, hedefler, davetler, sigorta, oyuncu kredileri, yan hesap koruması, promosyon kodları, Bedrock](#more-features)
+- [Sıralama ödülleri](#top-rewards)
+- [Blokla korumalar](#block-privates)
+- [Para birimi dosyaları](#currency-files)
+- [prices.yml ve shop.yml](#prices-and-shop)
+
+<a id="before-you-start"></a>
+## Başlamadan önce
+
+- Ayarlar `plugins/IBEconomy/config.yml` içinde. Herhangi bir metin düzenleyiciyle açın (Notepad++, VS Code) ve UTF-8 olarak kaydedin.
+- Düzenledikten sonra `/ibe reload` yazın (ya da sunucuyu yeniden başlatın). Ağ ayarları ve komut adları yeniden başlatma ister.
+- **YAML kuralları.** Girintide yalnızca boşluk kullanın, asla sekme değil; komşu satırların girintisini koruyun. Özel karakterli metin tırnak içine yazılır: `name: "&6Madeni para"`. Liste `[a, b, c]` ya da satır başına bir `- öğe` şeklindedir. `{}` ve `[]` "boş" demektir.
+- **Haritalar.** Birçok ayar bir harita alır. Grubu (`survival_group`), kısa adı (`survival`) ya da o haritanın herhangi bir dünyasını yazabilirsiniz.
+- **Para birimi.** `currency: ""` ana para birimidir (genelde dolar). Yoksa para biriminin id'sini yazın: `currencies/` içindeki dosya adı (`rubies`).
+- **Renkler.** `&a`, `&6`, `&l` vb. adlarda ve metinlerde çalışır.
+- **Her özellik kapatılabilir:** kendi bölümünde `enabled: false`.
+- **Güncellemeler dosyayı kendisi onarır.** Yanlışlıkla koca bir bölümü silerseniz, bir sonraki açılışta varsayılan değerlerle dosyanın sonuna geri gelir. Silinen koruma haritaları, blok türleri, efektler ve kendi para birimleriniz geri gelmez: bu sizin kararınız.
+- En üstteki `config-version` dosyanın sürümüdür. Değiştirmeyin: eklenti bunu tek seferlik güncellemeler için kullanır (örneğin yeni ayarları bir kez eklemek).
+- Kayboldunuz mu? `config.yml` dosyasını silip yeniden başlatın: tüm varsayılanlar ve açıklamalarla yeni bir dosya oluşur.
+
+<a id="files-of-the-plugin"></a>
+## Eklentinin dosyaları
+
+| Dosya | Ne olduğu |
+|---|---|
+| `config.yml` | Tüm ayarlar (bu rehber). |
+| `currencies/*.yml` | Para birimi başına bir dosya: `dollars.yml`, `rubies.yml`. Bkz. [Para birimi dosyaları](#currency-files). |
+| `lang/*.yml` | 10 dilde tüm mesajlar. Her metin değiştirilebilir; eksik satırlar açılışta eklenir. |
+| `prices.yml` | `/sell` ve `[SellAll]` tabelaları için fiyatlar. |
+| `shop.yml` | Bağış mağazası `/donateshop` ürünleri. |
+| `mines.yml`, `holograms.yml`, `goals.yml` | Oyunda oluşturulan madenler, hologramlar ve sunucu hedefleri. Elle düzenleyip `/ibe reload` yapabilirsiniz. |
+| `data.db` | SQLite veritabanı (bakiyeler, geçmiş, korumalar...). Düzenlemeyin. |
+| `backups/` | Bakiye yedekleri `balances-<tarih>.csv`. |
+| `web-token.txt` | Web paneli giriş anahtarı. |
+| `admin-actions.log` | Yönetici işlemleri, dondurmalar ve yan hesap uyarıları kaydı. |
+
+<a id="basics"></a>
+## Temeller: dil, parayı kim tutar, haritalar, depolama
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `config-version` | `1` | Dosya sürümü. Değiştirmeyin. |
+| `language` | `en` | Mesaj dili: `en ru uk de es fr pl pt tr zh`. |
+| `use-player-language` | `true` | Her oyuncu mesajları Minecraft istemcisinin dilinde görür; konsol `language` kullanır. |
+| `startup-banner` | `true` | Açılışta konsolda sürüm, depolama, para birimleri ve özelliklerle IB Economy logosu. `false` — kısa bir satır. |
+| `economy-provider` | `ibeconomy` | Parayı kim tutar. `ibeconomy` — bu eklenti (önerilir), Vault'a kaydolur ve `/balance /pay /baltop` komutlarını alır. Bir eklenti adı (`CMI`, `Essentials`, `XConomy`...) — ana para birimini o eklenti tutar, IB Economy Vault üzerinden ek para birimleri ve özellikler ekler. `auto` — bulunursa başka bir ekonomi eklentisi. |
+| `external-mode.disable-own-balance-commands` | `true` | Parayı başka eklenti tutarken çakışmasın diye bizim `/balance /pay /baltop /paytoggle /eco` komutlarımız kaydedilmez. |
+| `world-groups` | `{}` | Haritalar. Bir gruptaki dünyalar bakiyeyi paylaşır: `survival_group: [survival, survival_nether, survival_the_end]`. Listede olmayan dünyalar `default` grubundadır. İçinde para olan bir grubun adını değiştirmeyin. |
+| `group-names` | `{}` | Oyuncuların gördüğü harita adları: `survival_group: "Hayatta Kalma"` ya da dil başına bir tane (`en: "Anarchy"`, `tr: "Anarşi"`). |
+| `storage.type` | `sqlite` | `sqlite` — `data.db` dosyası, ayar gerekmez. `mysql` — MySQL/MariaDB (sunucu ağı için gerekli). |
+| `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL bağlantısı. |
+| `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Ek bağlantı seçenekleri. |
+| `storage.mysql.pool-size` | `4` | Kaç bağlantı açık tutulur. |
+| `storage.table-prefix` | `ibeco_` | Eklenti tablolarının ön eki. |
+| `storage.autosave-seconds` | `5` | Değişen bakiyelerin veritabanına ne sıklıkla yazıldığı. Kapanışta her şey yazılır. |
+| `storage.offline-cache-minutes` | `5` | Çevrimdışı oyuncuların bakiyeleri kullanımdan sonra bellekte ne kadar kalır. |
+| `history.enabled` | `true` | `/history` ve `/eco history` için her işlemi kaydet (kim, ne kadar, nerede, neden). |
+| `history.keep-days` | `90` | Geçmişin kaç gün tutulduğu. |
+| `format.thousands-separator` | `" "` | Binlik ayırıcı: `1 500`. |
+| `format.decimal-separator` | `"."` | Ondalık ayırıcı: `1 500.50`. |
+
+**Sunucu ağı** (`network`). Tek sunucu — `enabled: false` bırakın ve dokunmayın. BungeeCord/Velocity arkasında ortak paralı birkaç sunucu: her birinde aynı veritabanıyla `storage.type: mysql`, `network.enabled: true`, benzersiz bir `server-name`, aynı `currencies/` ve `world-groups`. Yeniden başlatma gerekir.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `network.enabled` | `false` | Ağ modunu açar. |
+| `network.server-name` | `""` | Bu sunucunun benzersiz adı (`survival`, `skyblock`). |
+| `network.sync` | `database` | Sunucular değişiklikleri nasıl öğrenir: `database` (`ibeco_sync` tablosu, kurulum yok, yaklaşık `poll-millis` gecikme) ya da `redis` (anında, Redis gerekir). |
+| `network.poll-millis` | `500` | `database` modunda veritabanının ne sıklıkla kontrol edildiği. |
+| `network.run-global-tasks` | `true` | Vergiler, piyango, mevduatlar ve diğer genel işler burada çalışır. Ağda tam olarak bir sunucuda `true` olmalı. |
+| `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Redis bağlantısı; `username` yalnızca ACL'li Redis 6+ için. |
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `hooks.vault` | `true` | Vault'a kaydol (ana para birimi). |
+| `hooks.vault-unlocked` | `true` | VaultUnlocked'a kaydol (tüm para birimleri). |
+| `hooks.route-transfers-to-sender-group` | `true` | Bir mağaza ya da pazar Vault üzerinden oyuncular arasında para taşıdığında, alıcı parayı gönderenin haritasında alır. |
+
+<a id="transfers-top-rewards"></a>
+## Transferler, sıralama, ödüller
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `pay.offline-income-message` | `true` | Girişte, oyuncu yokken ne kadar para geldiğini söyle. |
+| `pay.confirm-above` | `10000` | Bu tutardan itibaren transferler menüde onay ister. `0` — asla. |
+| `pay.requests` | `true` | `/payrequest` — bir oyuncudan para iste (Öde / Reddet düğmeleri). |
+| `pay.min-playtime-minutes` | `60` | Para vermek (`/pay`, banknotlar, ortak hesaplar) ancak bu kadar dakika oynadıktan sonra. Yeni yan hesapları durdurur. `0` — sınır yok. `ibeconomy.bypass.playtime` atlar. |
+| `top.size` | `100` | Sıralamanın kaç oyuncu tuttuğu. |
+| `top.refresh-seconds` | `60` | Sıralamanın ne sıklıkla yeniden hesaplandığı. |
+| `top.menu` | `true` | `/baltop` kafalı bir menü açar; `false` — sohbette metin. |
+
+**Oyun süresi ödülü** (`playtime-rewards`): her N dakikalık aktif oyunda para; AFK süresi sayılmaz.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `enabled` | `true` | Açık/kapalı. |
+| `interval-minutes` | `30` | Ödülün ne sıklıkla verildiği. |
+| `disabled-maps` | `[hub]` | Sürenin sayılmadığı haritalar. |
+| `afk-minutes` | `5` | Bundan uzun hiçbir şey yapmayan AFK sayılır. |
+| `mode` | `best` | `best` — oyuncunun izni olan en büyük ödül; `all` — uyan tüm ödüller. |
+| `rewards.<ad>.permission` | `""` / `ibeconomy.reward.vip` | Kim alır. Boş — herkes. Her izin adı çalışır. |
+| `rewards.<ad>.currency` | `""` | Ödülün para birimi. |
+| `rewards.<ad>.amount` | `50` / `100` | Tutar. |
+| `rewards.<ad>.commands` | `[]` | Ödemede konsol komutları, `%player%` oyuncu adıdır. |
+| `rewards.<ad>.maps` | `[]` | Yalnızca bu haritalarda (boş — her yerde). Böylece haritalar farklı öder. |
+
+<a id="banknotes-bank-exchange"></a>
+## Banknotlar, banka, döviz
+
+**Banknotlar** — `/withdraw <tutar> [para birimi]` parayı bir eşyaya çevirir; sağ tık bozdurur. Her banknot bir kez çalışır, kopyalanmış bir kopya çalışmaz.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `banknotes.enabled` | `true` | Açık/kapalı. |
+| `banknotes.material` | `PAPER` | Banknotun eşyası. |
+| `banknotes.minimum` | `1` | En küçük banknot. |
+| `banknotes.same-map-only` | `true` | Yalnızca yazıldığı haritada bozdurulur; böylece anarşi parası hayatta kalmaya geçemez. |
+| `banknotes.personal` | `true` | `/withdraw <tutar> [para birimi] <oyuncu>` — yalnızca o oyuncu bozdurabilir (`ibeconomy.banknote.personal`). |
+
+**Banka** — `/bank`: faizli birikim. Bankadaki parayı mağazalar ve `/pay` harcayamaz.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `bank.enabled` | `true` | Açık/kapalı. |
+| `bank.currency` | `""` | Bankanın para birimi. |
+| `bank.interest-interval-minutes` | `60` | Faizin ne sıklıkla eklendiği. |
+| `bank.interest-only-online` | `true` | Faiz yalnızca çevrimiçi oyunculara. |
+| `bank.afk-minutes` | `5` | AFK oyuncular faiz almaz. `0` — herkes alır. |
+| `bank.levels.<n>.capacity` | `10000 / 50000 / 250000` | Seviyenin kapasitesi. |
+| `bank.levels.<n>.interest-percent` | `0.2 / 0.3 / 0.4` | Ödeme başına faiz. |
+| `bank.levels.<n>.max-interest` | `20 / 150 / 400` | Bir ödemenin üst sınırı (`0` — sınır yok). |
+| `bank.levels.<n>.upgrade-cost` | `0 / 5000 / 25000` | Seviyenin fiyatı (`/bank upgrade`). Aynı şekilde daha fazla seviye ekleyin. |
+
+**Döviz** — `/exchange <kaynak> <hedef> <tutar>`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `exchange.enabled` | `true` | Açık/kapalı. |
+| `exchange.fee-percent` | `0` | Yüzde ücret (hazineye). |
+| `exchange.rates` | `rubies-dollars: 100` | `a-b: N`, 1 a = N b demektir. Yalnızca listelenen yönler çalışır. Harita başına bir para birimi ile tüm sunucunun para birimi arasında iki yönlü değişime izin vermeyin, yoksa para haritalar arasında geçer. |
+
+<a id="service"></a>
+## Discord, yedekler, yönetici menüsü, ortak hesaplar, koruma, web paneli
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `discord.enabled` | `false` | Webhook ile bir Discord kanalına bildirimler. |
+| `discord.webhook-url` | `""` | Kanal ayarları → Entegrasyonlar → Webhook'lar → URL'yi kopyala. |
+| `discord.large-transfer` | `10000` | Bu tutardan itibaren transferleri bildir. |
+| `discord.admin-actions` | `true` | Yönetici give/take/set, sıfırlamalar, içe aktarmaları bildir. |
+| `discord.donations` | `true` | Bağış yüklemelerini bildir. |
+| `backups.every-hours` | `24` | Her N saatte otomatik bakiye yedeği (`0` — yalnızca elle, `/ibe backup`). |
+| `backups.keep` | `7` | Kaç son yedek tutulur. Geri yükle: `/ibe restore <dosya>`. |
+| `admin-menu.step` | `100` | `/ibe menu`: bir tıklamanın tutarı; Shift — ×10. |
+| `shared-accounts.enabled` | `true` | `/account` — klan, kasaba ya da takım hesabı; üyeler yatırır ve çeker. |
+| `shared-accounts.max-per-player` | `3` | Bir oyuncunun sahip olabileceği hesap sayısı. |
+| `protection.enabled` | `true` | Çok hızlı çok para alanları izler ve yöneticileri (`ibeconomy.protection.alerts`) ve Discord'u uyarır. |
+| `protection.window-minutes` | `10` | Kontrolün zaman penceresi. |
+| `protection.freeze` | `false` | `true` — böyle bir oyuncuyu hemen dondur (transfer, banknot, döviz, banka çekimi yok) `/ibe unfreeze <oyuncu>` yapılana kadar. |
+| `protection.limits.<para birimi>` | `dollars: 100000`, `rubies: 1000` | Pencere başına sınır. Satırı olmayan para birimleri kontrol edilmez. |
+| `web-panel.enabled` | `false` | Tarayıcıda yönetici sayfası (salt okunur): toplamlar, sıralama, oyuncu arama, geçmiş, istatistikler. |
+| `web-panel.bind` | `0.0.0.0` | `127.0.0.1` — yalnızca bu makine (SSH tüneli ile). |
+| `web-panel.port` | `8765` | Port; barındırıcınızda açın. |
+| `web-panel.token` | `""` | Giriş anahtarı; boş — `web-token.txt` içinde oluşturulur. İnternetten erişim için önüne HTTPS koyun. |
+
+<a id="treasury-and-taxes"></a>
+## Hazine ve vergiler
+
+**Hazine** — vergiler, ücretler ve kayıplar kaybolmaz, buraya gelir; ödüller ve krediler buradan ödenebilir. `/treasury` — görüntüle; yöneticiler: `give`, `take`, `add`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `treasury.enabled` | `true` | Açık/kapalı. |
+| `treasury.command` / `aliases` | `treasury` / `[]` | Komut adı ve takma adlar. |
+| `treasury.collect.<kaynak>` | `true` | Hazineye ne gider: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — o para ekonomiden çıkar. |
+
+**Servet vergisi** — her `interval-hours` saatte `threshold` üstündeki tutarın bir yüzdesi alınır. Örnek: eşik 1 000 000, %0.5, bakiye 3 000 000 → vergi 10 000.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `wealth-tax.enabled` | `false` | Açık/kapalı. |
+| `wealth-tax.interval-hours` | `24` | Ne sıklıkla. |
+| `wealth-tax.threshold` | `1000000` | Altındaki para hiç vergilenmez. |
+| `wealth-tax.percent` | `0.5` | Eşiğin üstündeki kısmın yüzdesi. |
+| `wealth-tax.currencies` / `maps` | `[]` | Yalnızca bu para birimleri / haritalar (boş — hepsi). |
+| `wealth-tax.exempt-players` | `[]` | Hiç vergilenmeyen adlar (ayrıca `ibeconomy.tax.exempt` izni). |
+
+**Pasif vergisi** — `after-days` gündür girmeyen oyuncular her `interval-hours` saatte bir yüzde kaybeder; paraları ekonomiye döner.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `inactive-tax.enabled` | `false` | Açık/kapalı. |
+| `inactive-tax.after-days` | `60` | Girişsiz gün sayısı. |
+| `inactive-tax.interval-hours` | `24` | Ne sıklıkla. |
+| `inactive-tax.percent` | `5` | Bakiyenin yüzdesi. |
+| `inactive-tax.min-balance` | `1000` | Asla bunun altına düşmez. |
+| `inactive-tax.currencies` / `maps` | `[]` | Yalnızca bunlar (boş — hepsi). |
+
+<a id="loans-deposits-undo-stats"></a>
+## Krediler, vadeli mevduat, geri alma, istatistikler
+
+**Sunucudan kredi** — `/loan take <tutar>`, `/loan repay [tutar|all]`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `loans.enabled` | `false` | Açık/kapalı. |
+| `loans.command` / `aliases` | `loan` / `[credit]` | Komut. |
+| `loans.currency` | `""` | Para birimi. |
+| `loans.min-amount` / `max-amount` | `100` / `5000` | Kredi büyüklüğü. |
+| `loans.max-by-bank-level.<seviye>` | `2: 10000`, `3: 25000` | Yüksek banka seviyelerinde daha büyük krediler. |
+| `loans.interest-percent` | `10` | Borç = tutar + bu yüzde. |
+| `loans.term-days` | `7` | Geri ödeme günü. |
+| `loans.min-playtime-hours` | `5` | Kredi için gereken oyun saati. |
+| `loans.from-treasury` | `false` | `true` — krediler hazineden verilir (hazine boşsa kredi yok). |
+| `loans.overdue.fine-percent` | `5` | Gecikmede tek seferlik ceza. |
+| `loans.overdue.block-transfers` | `true` | Gecikenler `/pay` kullanamaz, banknot yazamaz. |
+| `loans.overdue.auto-collect` | `true` | Borç bakiyeden otomatik alınır. |
+
+**Vadeli mevduat** — `/termdeposit open <plan> <tutar>`: para birkaç gün kilitlenir ve faizle döner; erken `close <id>` — faizsiz.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `term-deposits.enabled` | `false` | Açık/kapalı. |
+| `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Komut. |
+| `term-deposits.currency` | `""` | Para birimi. |
+| `term-deposits.max-active` | `3` | Oyuncu başına aynı anda mevduat. |
+| `term-deposits.interest-from-treasury` | `false` | `true` — faizi hazine öder (yetmezse faiz yok). |
+| `term-deposits.plans.<plan>.days / percent / min / max` | `week: 7 / 3 / 1000 / 100000`, `month: 30 / 15 / 5000 / 500000` | Planlar: süre, faiz, en küçük ve en büyük tutar. Kendi planlarınızı ekleyin. |
+| `undo.enabled` | `true` | `/eco undo <id>` `/eco history` içindeki bir işlemi geri alır; transfer gönderene döner. |
+| `stats.enabled` | `true` | `/eco stats [gün]` ve web panelinin istatistik sayfası: oluşan ve çıkan para. |
+| `stats.keep-days` | `200` | Tutulan günlük anlık görüntü günleri. |
+
+<a id="pvp-and-games"></a>
+## Ölümde kayıp, ödül avı, günlük ödül, piyango, yazı tura
+
+**Ölümde kayıp** — oyuncular ölünce bakiyelerinin bir kısmını kaybeder (yalnızca listelenen haritalarda).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `death-loss.enabled` | `false` | Açık/kapalı. |
+| `death-loss.maps` | `[anarchy]` | Nerede çalışır. |
+| `death-loss.only-pvp` | `true` | Yalnızca bir oyuncu öldürdüyse. |
+| `death-loss.percent` | `10` | Bakiyenin yüzdesi. |
+| `death-loss.max` | `0` | Üst sınır (`0` — yok). |
+| `death-loss.min-balance` | `0` | Bunun altında hiçbir şey kaybedilmez. |
+| `death-loss.to` | `killer` | Para nereye gider: `killer`, `banknote` (banknot olarak düşer), `treasury`, `none`. |
+| `death-loss.no-killer` | `banknote` | Öldüren oyuncu yoksa aynısı (`only-pvp: false`). |
+
+Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
+
+**Ödül avı** — `/bounty set <oyuncu> <tutar>`; hedefi öldür, ödülü al.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `bounty.enabled` | `false` | Açık/kapalı. |
+| `bounty.command` / `aliases` | `bounty` / `[hunt]` | Komut. |
+| `bounty.currency` | `""` | Para birimi. |
+| `bounty.min` / `max` | `100` / `0` | Sınırlar (`0` — azami yok). |
+| `bounty.fee-percent` | `5` | Koyarken ücret (hazineye). |
+| `bounty.expire-days` | `7` | Alınmayan ödüller koyanlara döner. |
+| `bounty.maps` | `[]` | Yalnızca bu haritalarda. |
+| `bounty.menu` | `true` | `/bounty list` menü olarak. |
+| `bounty.discord` | `true` | Discord'da duyur. |
+
+**Günlük ödül** — `/daily`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `daily.enabled` | `true` | Açık/kapalı. |
+| `daily.command` / `aliases` | `daily` / `[reward]` | Komut. |
+| `daily.currency` | `""` | Para birimi. |
+| `daily.amount` | `100` | Temel ödül. |
+| `daily.streak-bonus` | `50` | Art arda her gün için ek. |
+| `daily.max-streak` | `7` | Seri burada büyümeyi bırakır. |
+| `daily.cooldown-hours` | `20` | Ödüller arası saat. |
+| `daily.reset-after-hours` | `48` | Daha uzun kaçırırsan seri baştan başlar. |
+| `daily.multipliers.<izin>` | `ibeconomy.daily.vip: 1.5`, `ibeconomy.daily.premium: 2` | İzne göre çarpan; en büyüğü geçerli. Her izin adı çalışır. |
+| `daily.disabled-maps` | `[]` | Orada `/daily` yok. |
+| `daily.remind-on-join` | `true` | Hazır olduğunda girişte hatırlat. |
+| `daily.hub-maps` | `[hub, lobby, spawn]` | Lobide `/daily` harita düğmeleri gösterir, oyuncu seçer. |
+| `daily.reward-maps` | `[]` | Ödülün gidebileceği haritalar (boş — hepsi). `/daily <harita>` — doğrudan oraya. |
+| `daily.choose-map` | `true` | `false` — düğmeler yerine "burada kullanılamaz". |
+
+**Piyango** — `/lottery buy [adet]`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `lottery.enabled` | `false` | Açık/kapalı. |
+| `lottery.command` / `aliases` | `lottery` / `[lotto]` | Komut. |
+| `lottery.currency` | `""` | Para birimi. |
+| `lottery.ticket-price` | `100` | Bilet fiyatı. |
+| `lottery.max-tickets` | `10` | Çekiliş başına oyuncu bileti. |
+| `lottery.draw-every-hours` | `24` | Çekilişin ne sıklıkla yapıldığı. |
+| `lottery.treasury-percent` | `10` | Havuzun hazineye giden payı. |
+| `lottery.min-players` | `2` | Daha az oyuncu — havuz devreder. |
+| `lottery.broadcast` / `discord` | `true` | Kazananı duyur. |
+
+**Yazı tura** — `/coinflip <oyuncu> <tutar>`, 50/50 düello. Varsayılan kapalı (kumar).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `coinflip.enabled` | `false` | Açık/kapalı. |
+| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | Komut. |
+| `coinflip.currency` | `""` | Para birimi. |
+| `coinflip.min` / `max` | `10` / `100000` | Bahis sınırları. |
+| `coinflip.fee-percent` | `5` | Kazançtan ücret (hazineye). |
+| `coinflip.expire-seconds` | `60` | Bir meydan okumanın ne kadar beklediği. |
+
+<a id="selling-and-shops"></a>
+## Satış, bağış mağazası, abonelikler, madeni paralar, klanlar
+
+**Sunucuya satış** — `/sell hand|all|<eşya>`, `/worth [eşya]`. Fiyatlar `prices.yml` içinde.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `sell.enabled` | `false` | Açık/kapalı (fiyatlar `[SellAll]` tabelaları için yine çalışır). |
+| `sell.command` / `aliases` | `sell` / `[]` | Komut. |
+| `sell.worth-command` | `worth` | Fiyat komutunun adı (boş — yok). |
+| `sell.currency` | `""` | Para birimi. |
+| `sell.daily-limit` | `50000` | Bir oyuncunun satarak günde kazanabileceği para (`0` — sınır yok). |
+| `sell.plain-items-only` | `true` | Adlandırılmış ya da büyülü eşyalar alınmaz. |
+| `sell.disabled-maps` | `[]` | Orada satış yok. |
+| `sell.floating.enabled` | `false` | Değişken fiyatlar: çok satış fiyatı düşürür. |
+| `sell.floating.step` | `640` | Her bu kadar satılan eşyada... |
+| `sell.floating.drop-percent` | `5` | ...fiyat bu yüzde kadar düşer... |
+| `sell.floating.min-percent` | `30` | ...ama temel fiyatın bu yüzdesinin altına inmez. |
+| `sell.floating.recover-percent-per-hour` | `10` | Fiyatlar her saat toparlanır. |
+
+**Bağış mağazası** — `/donateshop`, `shop.yml` dosyasından konsol komutları çalıştıran bir menü.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `donation-shop.enabled` | `false` | Açık/kapalı. |
+| `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Komut. |
+| `donation-shop.currency` | `rubies` | Ürünlerin varsayılan para birimi. |
+
+**Abonelikler** — düzenli ödemeler: koruma kirası, VIP ücreti, ne isterseniz. `/subscriptions` — ne zaman ne çekileceği.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `subscriptions.enabled` | `false` | Açık/kapalı. |
+| `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Komut. |
+| `list.<id>.name` | `"VIP"` | Oyunculara gösterilen ad. |
+| `list.<id>.permission` | `group.vip` | Kim öder (bu izne sahip oyuncular). |
+| `list.<id>.currency` | `""` | Para birimi. |
+| `list.<id>.amount` | `1000` | Sabit tutar. |
+| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | PlaceholderAPI'den bir sayı, örn. korunan bloklar... |
+| `list.<id>.per-unit` | `0` / `50` | ...her birim bu kadar tutar. |
+| `list.<id>.every-days` | `30` | Ne sıklıkla. |
+| `list.<id>.to` | `treasury` | `treasury` ya da `none`. |
+| `list.<id>.retry-hours` | `24` | Para yetmezse bundan sonra tekrar dene. |
+| `list.<id>.on-success` / `on-fail` | `[]` / komutlar | Ödemeden sonra / oyuncu ödeyemediğinde konsol komutları (örn. rütbeyi al). |
+
+**Madeni paralar** — `/coins withdraw <tutar>` eşya olarak madeni para verir, `/coins deposit [hand|all]` geri alır. Sunucu verilen paraları sayar, kopyalar reddedilir.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `coins.enabled` | `false` | Açık/kapalı. |
+| `coins.command` / `aliases` | `coins` / `[coin]` | Komut. |
+| `coins.currency` | `""` | Para birimi. |
+| `coins.name` | `"&6Coin %value%"` | Eşyanın adı. |
+| `coins.same-map-only` | `true` | Yalnızca alındığı haritada yatırılır. |
+| `coins.right-click-deposit` | `true` | Madeni paraya sağ tık yatırır. |
+| `coins.denominations.<değer>` | `1: GOLD_NUGGET`, `10: GOLD_INGOT`, `100: GOLD_BLOCK` | Değer → eşya. |
+
+**Klan bankası** — `/clanbank`, PlaceholderAPI ile her klan eklentisiyle çalışır.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `clans.enabled` | `false` | Açık/kapalı. |
+| `clans.command` / `aliases` | `clanbank` / `[cbank]` | Komut. |
+| `clans.currency` | `""` | Para birimi. |
+| `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Klan adını verir (Towny: `%townyadvanced_town%`). |
+| `clans.leader-placeholder` | `%simpleclans_is_leader%` | Oyuncunun lider olup olmadığı (Towny: `%townyadvanced_is_mayor%`). |
+| `clans.leader-values` | `["yes", "true"]` | "Lider" anlamına gelen değerler. Yalnızca liderler çeker. |
+| `clans.show-in-top` | `false` | Klan bankaları sıralamada. |
+| `clans.tax.enabled / amount / every-days` | `false / 100 / 7` | Üyeler düzenli olarak klan bankasına öder. |
+
+<a id="bot-notifications-trade"></a>
+## Discord botu, bildirimler, limitler, bağışlar, ödeme menüsü, takas
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `discord-bot.enabled` | `false` | Discord'da `!balance [oyuncu]` ve `!top [para birimi]` (DiscordSRV gerekir; hesabı `/discord link` ile bağlayın). |
+| `discord-bot.prefix` | `!` | Komut ön eki. |
+| `discord-bot.channels` | `[]` | Botun cevap verdiği kanal id'leri (boş — hepsi). |
+| `discord-bot.top-map` | `default` | `!top` hangi haritaları gösterir: bir tane, bir liste ya da `all`. |
+| `discord-bot.top-size` | `10` | `!top` içindeki sıra sayısı. |
+| `discord-bot.commands.balance / top` | `balance / top` | Bot komutlarının adları. |
+| `notifications.enabled` | `true` | Para geldiğinde hızlı çubuğun üstünde "+500$" ve bir ses. |
+| `notifications.actionbar` | `true` | Eylem çubuğunda göster. |
+| `notifications.sound` | `entity.experience_orb.pickup` | Ses (boş — yok). |
+| `notifications.volume` / `pitch` | `0.6` / `1.4` | Ses düzeyi ve perdesi. |
+| `notifications.income-only` | `true` | Yalnızca gelen para. |
+| `notifications.min-amount` | `0` | Daha küçük tutarlar sessiz. |
+| `notifications.types` | `[]` | Yalnızca bu işlem türleri (boş — hepsi). |
+| `pay-limit.enabled` | `false` | Günlük `/pay` sınırı (oyun parası satışına karşı). |
+| `pay-limit.limits.<para birimi>` | `dollars: 100000`, `rubies: 500` | Günlük sınır. Sınırsız: `ibeconomy.bypass.paylimit`. |
+| `donations.enabled` | `true` | Bağış mağazaları için `ibtopup <oyuncu> <tutar> <ödeme-id>` (Tebex, EasyDonate). Bir ödeme id'si asla iki kez teslim edilmez. |
+| `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Komut. |
+| `donations.console-only` | `true` | Yalnızca konsol/RCON çalıştırabilir; `false` — `ibeconomy.topup` iznine sahip oyuncular da. |
+| `donations.currency` | `rubies` | Bağış para birimi. |
+| `donations.broadcast` | `false` | Yüklemeleri sohbette duyur. |
+| `donations.bonus` | `{}` | Yükleme bonusu: `1000: 10` — 1000'den itibaren %10. |
+| `pay-menu.enabled` | `true` | Argümansız `/pay` oyuncu kafaları menüsü açar → tutar → onay. |
+| `pay-menu.amounts` | `[10, 100, 1000, 10000, 100000]` | Tutar düğmeleri; "Başka tutar" sohbete yazılır. |
+| `pay-menu.all-currencies` | `true` | Para birimini değiştiren bir düğme. |
+| `pay-menu.hide-vanished` | `true` | Görünmez yöneticileri gizle. |
+| `trade.enabled` | `true` | `/trade <oyuncu>` — eşya ve para için güvenli pencere; iki taraf da onaylar. |
+| `trade.command` / `aliases` | `trade` / `[ibtrade]` | Komut. |
+| `trade.max-distance` | `32` | Oyuncuların ne kadar yakın olması gerektiği (`0` — her yerde; para için aynı harita gerekir). |
+| `trade.currency` | `""` | Para birimi. |
+| `trade.money-buttons` | `[100, 1000, 10000]` | "+tutar" düğmeleri. |
+
+<a id="signs-holograms-greeting"></a>
+## Tabelalar, hologramlar, herkese açık sıralama, karşılama, güncellemeler
+
+**Tabelalar.** 1. satır etikettir. `[Buy]` — sunucudan al, `[Sell]` — sunucuya sat (yöneticiler oluşturur). Sandık üzerinde `[Trade]` — oyuncu dükkânı. `[SellAll]` — tüm envanteri `prices.yml` fiyatlarından satar. 2. satır — miktar, 3. satır — eşya (`hand` — elinizdeki), 4. satır — fiyat (`100`, `100 rubies`, `[Trade]` için `B 100 : S 60`).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `signs.enabled` | `true` | Açık/kapalı. |
+| `signs.currency` | `""` | Varsayılan para birimi. |
+| `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | 1. satıra yazılan etiketler. |
+| `signs.colors.*` | `&1` | Etiketin rengi. |
+
+**Hologramlar** — yerleşik (TextDisplay, 1.19.4+). `/ibholo create [ad] top|week|day [para birimi] [harita]`, `move`, `set`, `delete`, `list`, `refresh`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `holograms.enabled` | `true` | Açık/kapalı. |
+| `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | Komut. |
+| `holograms.size` | `10` | Yeni bir hologramdaki sıra sayısı (`/ibholo set <ad> size` var olanı değiştirir). |
+| `holograms.refresh-minutes` | `1` | Tüm hologramların ne sıklıkla yenilendiği. |
+| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` ve `day` için hangi işlemlerin kazanç sayıldığı. Transferleri de saymak için `PAY_IN` ekleyin. |
+
+**Herkese açık sıralama** — oyuncular için bir web sayfası: tüm zamanlar, haftalık ve günlük sıralama. Giriş yok.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `public-top.enabled` | `true` | Açık/kapalı. |
+| `public-top.bind` / `port` | `0.0.0.0` / `8156` | Adres ve port. |
+| `public-top.title` | `""` | Sayfa başlığı (boş — `lang/` içindeki standart başlık). |
+| `public-top.language` | `""` | Sayfa dili (boş — `language`). |
+| `public-top.size` | `25` | Gösterilen sıra sayısı. |
+| `public-top.currencies` / `maps` | `[]` | Hangileri (boş — hepsi). |
+| `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | Kafa resimleri (boş — yok). |
+| `public-top.accent-color` | `#f2c14e` | Sayfanın ana rengi. |
+| `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Verilerin ne sıklıkla yenilendiği. |
+
+**Girişte karşılama** — bloklarla çizilmiş bir kafa ve her haritadaki para, banka, sıralamadaki yer, kredi, günlük ödül ve düğmeler. Deneyin: `/ibe welcome [oyuncu]`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `join-message.enabled` | `true` | Açık/kapalı. |
+| `join-message.delay-ticks` | `20` | Girişten sonraki gecikme (20 tick = 1 sn). |
+| `join-message.wait-for-login` | `true` | AuthMe ile — `/login` sonrası göster. |
+| `join-message.cmi-hint` | `true` | CMI de karşılıyorsa konsolda ipucu. |
+| `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | 8×8 kafa. |
+| `join-message.maps` | `[]` | Gösterilecek haritalar (boş — hepsi). |
+| `join-message.hide-maps` | `[hub, lobby, spawn]` | Hiç gösterilmez. |
+| `join-message.hide-empty-maps` | `false` | Boş haritaları atla. |
+| `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | Hangi satırların gösterileceği. |
+| `join-message.buttons.bank / daily / history` | `/bank`, `/daily`, `/history` | Düğme komutları (boş — düğme yok). |
+| `join-message.extra-lines` | `[]` | Kendi satırlarınız (renkler ve placeholder'lar çalışır). |
+
+**Güncelleme kontrolü** — yeni sürümü arar ve yöneticilere bildirir (`ibeconomy.update.notify`). Hiçbir şey kendiliğinden kurulmaz. `/ibe update` şimdi kontrol eder.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `update-check.enabled` | `true` | Açık/kapalı. |
+| `update-check.notify-admins` | `true` | Girişte yöneticilere bildir. |
+| `update-check.interval-seconds` | `3600` | Ne sıklıkla (en az 60). |
+| `update-check.source` | `auto` | `auto` — önce Spigot, sonra GitHub; `spigot`; `github`. |
+| `update-check.github-fallback` | `true` | Spigot cevap vermezse GitHub kullan. |
+| `update-check.spigot-resource-id` | `141083` | Spigot'taki eklenti sayfası. |
+
+<a id="command-names"></a>
+## Komut adları
+
+`commands` ana komutları yeniden adlandırır. Her birinde `enabled`, `name`, `aliases` var; `enabled: false` — komut kaydedilmez. Yeniden başlatma gerekir.
+
+| Komut | Varsayılan ad | Varsayılan takma adlar |
+|---|---|---|
+| `balance` | `balance` | `bal, money` |
+| `pay` | `pay` | — |
+| `baltop` | `baltop` | `balancetop, moneytop` |
+| `paytoggle` | `paytoggle` | `togglepay` |
+| `eco` | `eco` | `economy` |
+| `main` | `ibeconomy` | `ibe, ibeco` |
+| `withdraw` | `withdraw` | `banknote` |
+| `bank` | `bank` | — |
+| `exchange` | `exchange` | `convert` |
+| `payrequest` | `payrequest` | `requestmoney` |
+| `history` | `history` | `transactions` |
+| `account` | `account` | `sharedaccount` |
+
+`commands.override-other-plugins: true` — CMI ya da EssentialsX kaydetmiş olsa bile bu adları al. Diğer özelliklerin `command` ve `aliases` ayarları kendi bölümlerindedir.
+
+<a id="seasons-maps-realty"></a>
+## Sezonlar, haritalar arası para, bölge mağazası
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `seasons.enabled` | `true` | Harita sıfırlamasından önce (`/ibe reset`) haritanın sıralaması sezon olarak kaydedilir; `/halloffame <harita> [n]`. |
+| `seasons.command` / `aliases` | `halloffame` / `[hof, seasons]` | Komut. |
+| `seasons.keep-top` | `10` | Kaydedilen sıra sayısı. |
+| `seasons.backup-before-wipe` | `true` | Her sıfırlamadan önce tam bakiye yedeği. |
+| `map-transfer.enabled` | `true` | `/mapmoney <hedef> <tutar>` — kendi paranı ücretle başka bir haritaya taşı. |
+| `map-transfer.command` / `aliases` | `mapmoney` / `[movemoney]` | Komut. |
+| `map-transfer.currency` | `""` | Para birimi. |
+| `map-transfer.no-return` | `true` | Anarşi → Hayatta Kalma sonrası asla Hayatta Kalma → Anarşi (gidip gelme yok). |
+| `map-transfer.once` | `false` | Her rota yalnızca bir kez. |
+| `map-transfer.min` | `100` | En küçük tutar. |
+| `map-transfer.daily-limit` | `0` | Günlük (`0` — sınır yok). |
+| `map-transfer.routes` | `[]` | İzinli rotalar: `- {from: anarchy, to: survival, fee-percent: 30}`; `*` — her harita. Rota yoksa izin yok. |
+
+**Bölge mağazası** (WorldGuard 7 gerekir). Bir bölge oluşturun (`/rg define house1`), sonra `/realty add house1 sale 50000` ya da `rent 5000 7`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `realty.enabled` | `true` | Açık/kapalı. |
+| `realty.command` / `aliases` | `realty` / `[estate, houses]` | Komut. |
+| `realty.currency` | `""` | Varsayılan para birimi. |
+| `realty.max-owned` | `3` | Oyuncu başına bölge (`0` — sınır yok; `ibeconomy.realty.unlimited`). |
+| `realty.sell-back-percent` | `50` | `/realty sell` bu yüzdeyi geri verir. |
+| `realty.warn-hours` | `24` | Kira bitmeden hatırlatma. |
+| `realty.confirm-menu` | `true` | Satın almaları menüde onayla. |
+
+<a id="earnings-and-mines"></a>
+## Kazançlar ve madenler
+
+**Kazançlar** — moblar ve cevherler için para, dakikada bir ödenir.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `earnings.enabled` | `false` | Açık/kapalı. |
+| `earnings.currency` | `""` | Para birimi. |
+| `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Nerede öder / nerede asla. |
+| `earnings.ores-only-in-mines` | `false` | Cevher yalnızca madenlerde öder. |
+| `earnings.action-bar` | `true` | "+tutar" göster. |
+| `earnings.vip-bonus-percent` | `0` | `ibeconomy.earn.vip` için ek. |
+| `earnings.chunk-kill-limit` | `30` | Pencere başına bir chunk'ta ödeme yapan mob sayısı: mob çiftlikleri ödemeyi keser. `0` — sınır yok. |
+| `earnings.chunk-window-minutes` | `10` | Pencere. |
+| `earnings.anti-abuse.no-spawner-mobs` | `true` | Spawner, yumurta, üreme moblar, golemler ve bölünen balçıklar ödemez. |
+| `earnings.anti-abuse.no-placed-blocks` | `true` | Oyuncuların koyduğu bloklar ödemez. |
+| `earnings.anti-abuse.no-silk-touch` | `true` | İpeksi dokunuş ödemez. |
+| `earnings.anti-abuse.hourly-cap` | `2000` | Saatlik azami kazanç (`0` — sınır yok). |
+| `earnings.mobs.<MOB>` | `ZOMBIE: 2`, `ENDERMAN: 5`... | Mob başına para. |
+| `earnings.ores.<BLOK>` | `DIAMOND_ORE: 15`... | Cevher başına para. |
+
+**Madenler** — kendiliğinden cevherle dolan alanlar. `/ibmine wand` ile seçin (ya da WorldEdit, ya da `pos1`/`pos2`), sonra `/ibmine create <ad> [bloklar|copy]`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `mines.enabled` | `true` | Açık/kapalı. |
+| `mines.command` / `aliases` | `ibmine` / `[mine]` | Komut. |
+| `mines.default-blocks` | `{STONE: 60, COAL_ORE: 20, IRON_ORE: 15, GOLD_ORE: 5, DIAMOND_ORE: 3}` | `/ibmine create <ad>` karışımı (blok: ağırlık). |
+| `mines.wand-item` | `GOLDEN_AXE` | Seçim baltası. |
+| `mines.auto-pickup` | `true` | Düşenler doğrudan kıranın envanterine gider; sığmayan yalnızca onun için yerde kalır. |
+| `mines.auto-pickup-exp` | `true` | Cevher deneyimi de doğrudan ona gider. |
+
+`mines.yml` içinde her maden: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — zamanlayıcı yok), `reset-percent` (bu kadarı kazılınca doldur).
+
+<a id="more-features"></a>
+## Gelir vergisi, hedefler, davetler, sigorta, oyuncu kredileri, yan hesap koruması, promosyon kodları, Bedrock
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `income-tax.enabled` | `false` | Gelirin bir yüzdesi hazineye gider. |
+| `income-tax.currency` | `""` | Para birimi. |
+| `income-tax.percent` | `5` | Yüzde. |
+| `income-tax.min-income` | `0` | Daha küçük gelir vergilenmez. |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Vergilenen gelir: ayrıca `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`. |
+| `income-tax.disabled-maps` | `[]` | Orada vergi yok. |
+| `server-goals.enabled` | `true` | Oyuncular birlikte para toplar: `/goal give <hedef> <tutar>`; hedefe ulaşınca komutlarınız çalışır. |
+| `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | Komut. |
+| `server-goals.announce-from` | `1000` | Bu tutardan itibaren katkıları duyur (`0` — asla). |
+| `server-goals.goals.<id>` | `{}` | `name`, `currency`, `target`, `commands`. Ya da oyunda oluşturun: `/goal create`. |
+| `referrals.enabled` | `true` | Yeni oyuncu `/referral <davet-eden>` yazar; biraz oyun süresinden sonra ikisi de ödül alır. |
+| `referrals.command` / `aliases` | `referral` / `[ref, invitedby]` | Komut. |
+| `referrals.currency` | `""` | Para birimi. |
+| `referrals.claim-within-minutes` | `60` | Yeni oyuncu davet edeni bu oyun süresi içinde belirtmeli. |
+| `referrals.required-minutes` | `120` | Ödemeden önceki oyun süresi. |
+| `referrals.reward-referrer` / `reward-invitee` | `500` / `250` | Ödüller. |
+| `referrals.max-per-player` | `20` | Oyuncu başına sayılan davetler. |
+| `referrals.block-same-ip` | `true` | Kendi yan hesabınızı davet edemezsiniz. |
+| `referrals.commands` | `[]` | Komutlar (`%player%` — yeni oyuncu, `%inviter%`). |
+| `insurance.enabled` | `true` | `/insurance buy <gün>` — sigortalıyken ölünce para kaybetmezsin. |
+| `insurance.command` / `aliases` | `insurance` / `[insure]` | Komut. |
+| `insurance.currency` | `""` | Para birimi. |
+| `insurance.price-per-day` | `100` | Fiyat. |
+| `insurance.max-days` | `30` | En uzun sigorta. |
+| `insurance.cover-percent` | `100` | Kaybın ne kadarının karşılandığı. |
+| `player-loans.enabled` | `true` | `/lend <oyuncu> <tutar> <yüzde> <gün>` — oyuncular arası krediler. |
+| `player-loans.command` / `aliases` | `lend` / `[p2ploan]` | Komut. |
+| `player-loans.currency` | `""` | Para birimi. |
+| `player-loans.max-active-per-borrower` | `3` | Borçlu başına aynı anda kredi. |
+| `player-loans.max-percent` / `max-days` | `30` / `14` | Bir teklifin sınırları. |
+| `player-loans.min-amount` / `max-amount` | `10` / `0` | Tutar sınırları (`0` — yok). |
+| `player-loans.overdue-blocks-transfers` | `true` | Geciken borçlular ödeyene kadar para gönderemez. |
+| `alt-protection.enabled` | `true` | Aynı IP'den oyuncular arası transferleri kontrol eder. |
+| `alt-protection.mode` | `notify` | `notify` — izin ver ve yöneticilere bildir; `block` — reddet. |
+| `alt-protection.remember-ips` | `5` | Oyuncu başına hatırlanan son IP'ler. |
+| `alt-protection.checks` | `[pay, trade, lend, referral]` | Neyin kontrol edildiği. Kontrol edilmeyen: `ibeconomy.alts.bypass`. |
+| `promo-codes.enabled` | `false` | `/promo <kod>`. |
+| `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Komut. |
+| `promo-codes.codes.<KOD>` | `{}` | `amount`, `currency`, `uses` (`0` — sınırsız), `per-player`, `expires` (`YYYY-AA-GG`), `permission`, `commands`. |
+| `bedrock-menus.enabled` | `true` | Bedrock oyuncuları (Geyser + Floodgate) sandık menüleri yerine formlar görür. |
+| `bedrock-menus.max-buttons` | `54` | Form başına düğme. |
+
+<a id="top-rewards"></a>
+## Sıralama ödülleri
+
+Bir dönemin en iyi oyuncularına ödüller, her haritada ayrı.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `top-rewards.enabled` | `true` | Açık/kapalı. |
+| `top-rewards.command` / `aliases` | `toprewards` / `[topprizes]` | Komut. |
+| `top-rewards.currency` | `""` | Para birimi. |
+| `top-rewards.by` | `earned` | `earned` — dönemde en çok kazanan (transferler sayılmaz); `balance` — sonunda en çok parası olan. |
+| `top-rewards.from-treasury` | `true` | Ödüller hazineden çıkar; yetmezse ödül küçülür (`/treasury add`). `false` — yeni para. |
+| `top-rewards.maps` / `skip-maps` | `[]` / `[hub]` | Hangi haritalar (boş — hepsi) / hangileri atlanır. |
+| `top-rewards.broadcast` / `discord` | `true` | Kazananları duyur. |
+| `periods.<ad>.enabled` | `true` | Dönem açık/kapalı (`week`, `month` ya da kendi döneminiz). |
+| `periods.<ad>.days` | `7` / `30` | Uzunluk. |
+| `periods.<ad>.rewards` | `[5000, 3000, 1000]` / `[15000, 9000, 3000]` | 1., 2., 3.... sıra ödülü. |
+| `periods.<ad>.commands` | `[]` | Sıraya göre komutlar: sıra başına bir liste, `%player%`, `%place%`. |
+
+<a id="block-privates"></a>
+## Blokla korumalar
+
+Oyuncu bir koruma bloğu koyar ve etrafında bir WorldGuard bölgesi oluşur (WorldGuard 7 gerekir). Her haritanın `maps` içinde kendi ayarları vardır. Komutlar: `/privat`, `/phome`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `private-blocks.enabled` | `true` | Açık/kapalı. |
+| `private-blocks.command` / `aliases` | `privat` / `[privates]` | Komut. |
+| `private-blocks.home-command-enabled` | `true` | `/phome` açık/kapalı. |
+| `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Işınlanma komutu. |
+| `maps.<harita>` | `anarchy`, `survival` | Bir koruma haritası, ad serbest. Başka bir harita eklemek için bloğu kopyalayın. |
+
+### `size` ve `height` nasıl çalışır
+
+Koruma bloğu merkezdir. Bölge her yöne aynı sayıda blok uzanır:
+
+- **Genişlik ve uzunluk** — `size`. Bloğun kendisi artı her yana `(size − 1) / 2` blok: `size: 5` 2 + 1 + 2 = 5 bloktur. Blok tam ortada dursun diye tek sayılar (5, 7, 11...) kullanın.
+- **Yükseklik** — bloktan **aşağı** `height` blok, bloğun kendi katmanı ve **yukarı** `height` blok. Toplam yükseklik = `height` + 1 + `height`.
+- **Küp** (anarşi) için `height = (size − 1) / 2` gerekir:
+
+| Tür | `size` | `height` | Aşağı + blok + yukarı | Bölge |
+|---|---|---|---|---|
+| demir | 5 | 2 | 2 + 1 + 2 = 5 | 5×5×5 |
+| altın | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
+| elmas | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
+| zümrüt | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
+| netherit | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+
+- **`height: 0`** — ana kayadan gökyüzüne dünyanın tüm yüksekliği (hayatta kalmada varsayılan). Bir koruma asla dünyadan yüksek olmaz.
+- Her şekil mümkün: `size: 11, height: 10` 11×11 ve 21 blok yüksekliktedir.
+- Yeni bir `height` ya da `size` yalnızca değişiklikten sonra konan korumalar için geçerlidir; konmuş olanlar boyutunu korur.
+- 1.2.2, `height: 0` olan anarşi türlerini bir kez küpe çevirdi. Sonrasında değerler sizindir.
+
+Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `enabled` | `true` / `true` | Harita açık/kapalı. |
+| `worlds` | `[anarchy]` / `[survival]` | Haritanın dünyaları, adlar sunucu klasöründeki gibi (nether ve end ayrı dünyalardır). Başka yerde blok normal bloktur. |
+| `source` | `any` | `any` — böyle her blok korumaya dönüşür (üretilmiş, kazılmış); `item` — yalnızca `/privat give` ya da `/privat shop` blokları. |
+| `sneak-places-normal-block` | `true` | Eğilerek normal blok konur. |
+| `limit` | `3` | Haritada oyuncu başına koruma. Daha fazlası: `ibeconomy.privat.limit.<n>` ya da `ibeconomy.privat.unlimited`. |
+| `max-members` | `10` | Koruma başına oyuncu (`/privat add`). |
+| `priority` | `10` | Bölge önceliği. Doğma noktasına ve lobiye 10+ verin, korumalar onlarla asla çakışmaz. |
+| `allow-inside-lower-priority` | `true` | Koruma, daha düşük öncelikli büyük alanların içinde durabilir; orada onun kuralları geçer. |
+| `currency` | `""` | Mağaza, onarım ve kalkan para birimi. |
+| `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | Her yeni korumanın WorldGuard bayrakları. Her bayrak çalışır (`use: deny`, `greeting: "metin"`). |
+| `types.<tür>.block` | `IRON_BLOCK`... | Korumaya dönüşen blok. Kendi türlerinizi ekleyin. |
+| `types.<tür>.name` | `""` | Oyunculara ad (boş — `lang/` içinden `privat-type-<tür>`). |
+| `types.<tür>.size` | `5 / 7 / 11 / 15 / 31` | Genişlik ve uzunluk. |
+| `types.<tür>.height` | anarşi `2 / 3 / 5 / 7 / 15`, hayatta kalma `0` | `0` — dünyanın tüm yüksekliği. `N` — N blok yukarı ve N aşağı, yukarıya bakın. Yeni yükseklik — yalnızca yeni korumalar için. |
+| `types.<tür>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Başlangıçta / yükseltmelerden sonra can. |
+| `types.<tür>.price` | `5000` ... `150000` | `/privat shop` fiyatı. |
+| `types.<tür>.repair-price` / `upgrade-price` | `500 / 5000` ... | Puan başına onarım / seviye başına yükseltme. |
+| `types.<tür>.hidden` | — | `true` — tür baştan gizlidir. |
+| `damaged-by` | anarşi `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`, hayatta kalma `[]` | Dayanıklılığı ne düşürür. `[]` — kalıcı korumalar: kalp yok, menüde onarım ve yükseltme yok. |
+| `damage-radius` | `4.0` | Bundan yakın patlamalar 1 düşürür. 0'da blok kaybolur ve koruma silinir. |
+| `damage-when-cancelled` | `true` | Bir WorldGuard bayrağı patlamayı iptal etse bile dayanıklılık düşür. |
+| `explosions-break-blocks` | `true` / `false` | TNT başkasının korumasındaki blokları kırar (baskınlar). |
+| `raid.seconds` | `120` | Vuruştan sonra baskın modu: kaldırma, onarım ya da kalkan yok. |
+| `raid.notify` | `true` / `false` | Sahibe ve üyelere başlık, ses ve mesaj. |
+| `repair-delay-minutes` | `10` | Onarım ancak son patlamadan bu kadar sonra. |
+| `shield.enabled` | `true` / `false` | Ücretli baskın kalkanı: patlamalar hiçbir şey yapmaz. |
+| `shield.currency / price-per-hour / max-hours / cooldown-hours / options` | `"" / 2000 / 12 / 24 / [1, 3, 6, 12]` | Para birimi, fiyat, en uzun kalkan, kalkanlar arası bekleme, menü seçenekleri. |
+| `hide.enabled` | `true` / `false` | Gizli koruma: hologramı yalnızca üyeler görür. |
+| `hide.currency` / `price` | `rubies` / `100` | Fiyatı. |
+| `effects.enabled` | `true` | Korumalarının içindeki üyelere efektler. |
+| `effects.minutes` | `60` | Satın alınan efektin süresi. |
+| `effects.list.<efekt>` | `invisibility, resistance, haste, speed, regeneration, night_vision` | `price`, `currency` (`""` — para, `rubies`), `level`, `types` (boş — tüm türler), `icon`. |
+| `enter-leave-message` | `chat` | Kendi korumana girip çıkarken mesaj: `chat`, `actionbar`, `off`. |
+| `hologram.enabled` | `true` | Bloğun üstünde hologram. |
+| `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | Satırlar: `type, owner, size, durability` (kalpler), `shield`, `id`. Dayanıklılık ve kalkan yalnızca haritada varsa görünür. `lines` yoksa — otomatik. |
+| `hologram.height` | `1.3` | Bloğun üstündeki yükseklik. |
+| `hologram.view-range` | `0.5` | Görüş mesafesi (`1.0` ≈ 64 blok). |
+| `border-seconds` | `5` | Koyduktan sonra parçacık sınırı. |
+| `lightning-on-place` | `false` | Koyarken zararsız şimşek. |
+| `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | Sesler. |
+| `home.enabled` | `true` | `/phome [n]`. |
+| `home.members` | `true` | Üyeler de ışınlanabilir. |
+| `home.from-worlds` | `[]` | Nereden (boş — her yerden). |
+| `home.warmup-seconds` | `5` | Işınlanmadan önce kıpırdamadan bekle (yöneticiler — hemen). |
+| `home.cooldown-seconds` | `60` | Işınlanmalar arası bekleme. |
+| `shop.enabled` | `true` | `/privat shop` — koruma blokları satın al. |
+| `shop.worlds` | `[]` | Başka nerede açılır (örn. lobi). |
+| `shop.pay-map` | `""` | Hangi haritanın parasıyla (boş — oyuncunun bulunduğu harita). |
+
+<a id="currency-files"></a>
+## Para birimi dosyaları
+
+`currencies/` içindeki her dosya bir para birimidir; dosya adı id'sidir (`dollars`, `rubies`). Para birimi eklemek için bir dosyayı kopyalayın.
+
+| Ayar | Varsayılan (dollars / rubies) | Ne yapar |
+|---|---|---|
+| `primary` | `true` / `false` | Ana para birimi (Vault, mağazalar, meslekler). Tam olarak bir tane. |
+| `enabled` | `true` | Açık/kapalı. |
+| `name` / `name-plural` | `Dollar / Dollars`, `Ruby / Rubies` | Adlar. |
+| `symbol` | `$` / `♦` | Simge. |
+| `format` | `{amount}{symbol}` / `{amount} {symbol}` | Tutarların görünümü. |
+| `decimals` | `2` / `0` | Ondalık basamak. |
+| `icon` | `GOLD_INGOT` / `EMERALD` | Menülerdeki eşya. |
+| `per-world-group` | `true` / `false` | `true` — her haritada ayrı bakiye; `false` — sunucu için bir tane. |
+| `starting-balance` | `500` / `0` | Yeni oyuncunun parası. |
+| `starting-balance-per-group` | `{}` | Harita başına: `hub_group: 0` (ya da `/ibe startbalance`). |
+| `max-balance` | `-1` | Azami (`-1` — yok). |
+| `allow-negative` / `min-balance` | `false` / `0` | Borca izin ve ne kadar aşağı. |
+| `pay.enabled` | `true` | `/pay` ile gönderilebilir. |
+| `pay.tax-percent` | `0` | Transfer vergisi. |
+| `pay.minimum` | `1` | En küçük transfer. |
+| `pay.cooldown-seconds` | `0` / `5` | Transferler arası bekleme. |
+| `protected-from-wipes` | `false` / `true` | Sıfırlama `--force` ister. |
+| `permission` | `""` | Kim görebilir ve kullanabilir (boş — herkes). |
+| `command.name` / `aliases` | `""` / `rubies [ruby]` | Kendi komutu: `/rubies give|take|set`. |
+| `show-in-top` | `true` | `/baltop` içinde gösterilir. |
+
+<a id="prices-and-shop"></a>
+## prices.yml ve shop.yml
+
+**prices.yml** — `default:` tüm haritalardaki fiyatlar (`WHEAT: 2`); `maps: <harita>:` bir haritanın kendi fiyatları, `0` — orada alınmaz. Listede olmayan eşyalar alınmaz. Adlar: Minecraft malzemeleri.
+
+**shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma).

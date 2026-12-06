@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · **Polski** · [Português](README.pt.md) · [Türkçe](README.tr.md) · [中文](README.zh.md)
 
+**Przewodnik po konfiguracji, każde ustawienie opisane:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@ W kopalniach wszystko, co wypadnie z bloku, od razu trafia do ekwipunku gracza, 
 
 `hologram.lines` wybiera dla każdej mapy linie hologramu: `type, owner, size, durability, shield, id`. Szablon survival pokazuje tylko rodzaj, właściciela, rozmiar i ID — bez serduszek i anty-rajdu. Gdzie działki nie mają wytrzymałości (`damaged-by: []`), naprawa i ulepszanie znikają z menu; efekty, tarczę i ukryte działki wyłącza się dla mapy ich własnym `enabled: false`.
 
-Wysokość działki to `height` każdego rodzaju w `types`: `0` — cała wysokość świata (domyślnie na survivalu), `N` — N bloków w górę i w dół od bloku. Na anarchii działki są sześcianami, `height` = połowa `size`: żelazo 5x5x5, złoto 7x7x7, diament 11x11x11, szmaragd 15x15x15, netheryt 31x31x31 — blok chowa się pod ziemią, a rajderzy się do niego dokopują. Nowa wysokość działa dla nowych działek.
+Wysokość działki to `height` każdego rodzaju w `types`: `0` — cała wysokość świata (domyślnie na survivalu), `N` — N bloków w górę i w dół od bloku. Na anarchii działki są sześcianami, `height` = (`size` − 1) / 2, bo region sięga `height` bloków w dół, obejmuje warstwę samego bloku i sięga `height` bloków w górę (`size: 5, height: 2` → 2 + 1 + 2 = 5): żelazo 5x5x5, złoto 7x7x7, diament 11x11x11, szmaragd 15x15x15, netheryt 31x31x31 — blok chowa się pod ziemią, a rajderzy się do niego dokopują. Nowa wysokość działa dla nowych działek. Więcej: [jak działają size i height](CONFIG.pl.md#jak-działają-size-i-height).
 
 ### Poprawki
 
@@ -583,7 +585,7 @@ Ponadto nowe: czeki imienne `/withdraw <kwota> [waluta] <gracz>` (`banknotes.per
 | `/toprewards payout <okres>` | Wypłać nagrody za top teraz i zacznij nowy okres |
 | `/privat` · `info` · `add\|remove <gracz>` · `list` · `view` · `menu` · `toggle` | Działki z bloków |
 | `/privat repair` · `upgrade` · `shield <godziny>` · `hide` · `effects` · `shop` · `sethome` | Działka: naprawa, tarcza, ukryta, efekty, sklep |
-| `/phome [n]` | Teleport na własną działkę |
+| `/phome [n]` · `/privat home [n]` | Teleport na własną działkę |
 | `/privat give <gracz> <rodzaj> [ilość]` · `delete` · `list <gracz>` | Admin: działki |
 | `/lottery draw` | Rozlosuj loterię teraz |
 | `/loan info <gracz>` · `forgive <gracz>` | Zobacz lub umorz pożyczkę gracza |
@@ -651,7 +653,8 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | wszyscy | działki, `/phome` |
 | `ibeconomy.privat.admin` | op | dawać, usuwać, otwierać i niszczyć każdą działkę |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nikt | więcej działek |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nikt | więcej działek: `privat.limit.5` — 5 na mapę |
+| Dowolne uprawnienie z `playtime-rewards.rewards.<nazwa>.permission` (przykład `ibeconomy.reward.vip`) | nikt | Ta nagroda za czas gry (przy `mode: best` wygrywa największa) |
 | `ibeconomy.earn.vip` | nikt | Bonus do pieniędzy za moby i rudy (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | nikt | Nie sprawdzany przez ochronę przed multikontami |
 | `ibeconomy.realty.unlimited` | nikt | Bez limitu regionów |
@@ -705,18 +708,7 @@ Placeholdery pieniędzy przyjmują też `_formatted` i `_short` na końcu.
 
 ## Konfiguracja
 
-`config.yml` ma komentarze po rosyjsku i angielsku. Główne sekcje:
-
-- `language`, `use-player-language` — język wiadomości;
-- `economy-provider`, `external-mode` — kto trzyma pieniądze;
-- `world-groups`, `group-names` — mapy;
-- `storage` — SQLite (domyślnie) lub MySQL/MariaDB;
-- `pay` — potwierdzenie od kwoty, prośby o zapłatę;
-- `playtime-rewards` — nagroda za czas online;
-- `banknotes`, `bank`, `exchange` — funkcje etapu 2, każdą można wyłączyć;
-- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
-- `commands` — nazwy i aliasy wszystkich komend lub `enabled: false`.
-- funkcje 1.1 — każda ma swoją sekcję (zob. „Nowości w 1.1” wyżej); `prices.yml` — ceny `/sell`, `shop.yml` — przedmioty sklepu dotacji. Oba pliki pojawiają się po włączeniu funkcji.
+**Każde ustawienie jest opisane w [przewodniku po konfiguracji](CONFIG.pl.md)** — sekcja po sekcji, z wartościami domyślnymi: `config.yml`, pliki walut, `prices.yml` i `shop.yml`.
 
 Sklep z dotacjami wydaje walutę komendą konsoli, np. `rubies give {name} 100` albo `eco give {name} 100 rubies order:{id}`.
 

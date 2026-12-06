@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.2" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.2.2b" alt="IB Economy"></p>
 
 ## IB Economy 1.2.2
 
@@ -16,7 +16,7 @@ Privates on survival maps
 - `hologram.lines` per map picks the hologram lines (`type, owner, size, durability, shield, id`); the survival template shows type, owner, size and ID only. Without durability (`damaged-by: []`) repair and upgrade leave the menu; effects, shield and hidden privates turn off per map with `enabled: false`.
 
 Privat height
-- Anarchy privates are now cubes: `height` = half of `size` (iron 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15, netherite 31x31x31) — the block is hidden underground and raiders dig to it. Survival keeps `height: 0` (full world height). `height` is set per type in `types`; a new height applies to new privates.
+- Anarchy privates are now cubes: `height` = (`size` − 1) / 2 — `height` blocks down, the block's own layer, `height` blocks up (2 + 1 + 2 = 5; iron 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15, netherite 31x31x31) — the block is hidden underground and raiders dig to it. Survival keeps `height: 0` (full world height). `height` is set per type in `types`; a new height applies to new privates.
 - On the first start anarchy types with `height: 0` in your `config.yml` become cubes once. Types with another height are left alone.
 
 Fixes
@@ -41,7 +41,7 @@ New permission: `ibeconomy.sign.create.sellall` (op, part of `ibeconomy.admin`).
 - `hologram.lines` для каждой карты выбирает строки голограммы (`type, owner, size, durability, shield, id`); в заготовке выживания — только вид, владелец, размер и ID. Без прочности (`damaged-by: []`) починка и улучшение пропадают из меню; эффекты, щит и скрытый приват выключаются для карты через `enabled: false`.
 
 Высота привата
-- Приваты анархии теперь кубы: `height` = половина `size` (железный 5x5x5, золотой 7x7x7, алмазный 11x11x11, изумрудный 15x15x15, незеритовый 31x31x31) — блок прячут под землёй, рейдеры докапываются до него. На выживании остаётся `height: 0` (на всю высоту мира). `height` задаётся у каждого вида в `types`; новая высота действует на новые приваты.
+- Приваты анархии теперь кубы: `height` = (`size` − 1) / 2 — `height` блоков вниз, слой самого блока, `height` блоков вверх (2 + 1 + 2 = 5; железный 5x5x5, золотой 7x7x7, алмазный 11x11x11, изумрудный 15x15x15, незеритовый 31x31x31) — блок прячут под землёй, рейдеры докапываются до него. На выживании остаётся `height: 0` (на всю высоту мира). `height` задаётся у каждого вида в `types`; новая высота действует на новые приваты.
 - При первом запуске виды анархии с `height: 0` в вашем `config.yml` один раз станут кубами. Виды с другой высотой не трогаются.
 
 Исправления

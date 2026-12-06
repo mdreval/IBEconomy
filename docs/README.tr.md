@@ -2,6 +2,8 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Português](README.pt.md) · **Türkçe** · [中文](README.zh.md)
 
+**Yapılandırma rehberi, her ayar açıklanmış:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@ Madenlerde bloktan düşen her şey doğrudan onu kıran oyuncunun envanterine g
 
 `hologram.lines` her harita için hologram satırlarını seçer: `type, owner, size, durability, shield, id`. Hayatta kalma şablonu sadece tür, sahip, boyut ve ID gösterir — kalp ve baskın kalkanı yok. Korumaların dayanıklılığı olmayan yerde (`damaged-by: []`) onarım ve yükseltme menüden kalkar; efektler, kalkan ve gizli korumalar harita başına kendi `enabled: false` ayarıyla kapanır.
 
-Korumanın yüksekliği `types` içindeki her türün `height` değeridir: `0` — dünyanın tüm yüksekliği (hayatta kalmada varsayılan), `N` — bloktan N blok yukarı ve aşağı. Anarşide korumalar küptür, `height` = `size` değerinin yarısı: demir 5x5x5, altın 7x7x7, elmas 11x11x11, zümrüt 15x15x15, netherit 31x31x31 — blok yerin altına saklanır, baskıncılar ona kadar kazar. Yeni yükseklik yeni korumalar için geçerlidir.
+Korumanın yüksekliği `types` içindeki her türün `height` değeridir: `0` — dünyanın tüm yüksekliği (hayatta kalmada varsayılan), `N` — bloktan N blok yukarı ve aşağı. Anarşide korumalar küptür, `height` = (`size` − 1) / 2, çünkü bölge `height` blok aşağı iner, bloğun kendi katmanını içerir ve `height` blok yukarı çıkar (`size: 5, height: 2` → 2 + 1 + 2 = 5): demir 5x5x5, altın 7x7x7, elmas 11x11x11, zümrüt 15x15x15, netherit 31x31x31 — blok yerin altına saklanır, baskıncılar ona kadar kazar. Yeni yükseklik yeni korumalar için geçerlidir. Ayrıntı: [size ve height nasıl çalışır](CONFIG.tr.md#size-ve-height-nasıl-çalışır).
 
 ### Düzeltmeler
 
@@ -583,7 +585,7 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `/toprewards payout <dönem>` | Sıralama ödüllerini şimdi ver ve yeni dönem başlat |
 | `/privat` · `info` · `add\|remove <oyuncu>` · `list` · `view` · `menu` · `toggle` | Blokla koruma |
 | `/privat repair` · `upgrade` · `shield <saat>` · `hide` · `effects` · `shop` · `sethome` | Koruma: onarım, kalkan, gizli, efektler, mağaza |
-| `/phome [n]` | Korumana ışınlan |
+| `/phome [n]` · `/privat home [n]` | Korumana ışınlan |
 | `/privat give <oyuncu> <tür> [miktar]` · `delete` · `list <oyuncu>` | Yönetici: korumalar |
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
@@ -651,7 +653,8 @@ Ayrıca yeni: kişiye özel çekler `/withdraw <miktar> [para birimi] <oyuncu>` 
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | herkes | korumalar, `/phome` |
 | `ibeconomy.privat.admin` | op | ver, sil, her korumayı aç ve kır |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | hiç kimse | daha fazla koruma |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | hiç kimse | daha fazla koruma: `privat.limit.5` — harita başına 5 |
+| `playtime-rewards.rewards.<ad>.permission` içindeki herhangi bir izin (örnek `ibeconomy.reward.vip`) | hiç kimse | O oyun süresi ödülü (`mode: best` ile en büyüğü geçerli) |
 | `ibeconomy.earn.vip` | kimse | Mob ve cevher parasına bonus (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | kimse | Yan hesap korumasıyla kontrol edilmez |
 | `ibeconomy.realty.unlimited` | kimse | Bölge sınırı yok |
@@ -705,18 +708,7 @@ Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 
 ## Yapılandırma
 
-`config.yml` Rusça ve İngilizce açıklamalıdır. Ana bölümler:
-
-- `language`, `use-player-language` — mesaj dili;
-- `economy-provider`, `external-mode` — parayı kim tutar;
-- `world-groups`, `group-names` — haritalar;
-- `storage` — SQLite (varsayılan) veya MySQL/MariaDB;
-- `pay` — belirli miktarın üstünde onay, ödeme istekleri;
-- `playtime-rewards` — çevrimiçi süre ödülü;
-- `banknotes`, `bank`, `exchange` — 2. aşama özellikleri, her biri kapatılabilir;
-- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
-- `commands` — tüm komutların adları ve takma adları veya `enabled: false`.
-- 1.1 özellikleri — her birinin kendi bölümü var (yukarıdaki «1.1'deki yenilikler» kısmına bak); `prices.yml` — `/sell` fiyatları, `shop.yml` — bağış mağazası ürünleri. İki dosya da özellik açılınca oluşur.
+**Her ayar [yapılandırma rehberinde](CONFIG.tr.md) açıklanır** — bölüm bölüm, varsayılan değerlerle: `config.yml`, para birimi dosyaları, `prices.yml` ve `shop.yml`.
 
 Bağış mağazası parayı bir konsol komutuyla verir, örneğin `rubies give {name} 100` veya `eco give {name} 100 rubies order:{id}`.
 

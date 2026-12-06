@@ -2,6 +2,8 @@
 
 **English** · [Русский](docs/README.ru.md) · [Українська](docs/README.uk.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md) · [Français](docs/README.fr.md) · [Polski](docs/README.pl.md) · [Português](docs/README.pt.md) · [Türkçe](docs/README.tr.md) · [中文](docs/README.zh.md)
 
+**Configuration guide, every setting explained:** [English](docs/CONFIG.md) · [Русский](docs/CONFIG.ru.md) · [Українська](docs/CONFIG.uk.md) · [Deutsch](docs/CONFIG.de.md) · [Español](docs/CONFIG.es.md) · [Français](docs/CONFIG.fr.md) · [Polski](docs/CONFIG.pl.md) · [Português](docs/CONFIG.pt.md) · [Türkçe](docs/CONFIG.tr.md) · [中文](docs/CONFIG.zh.md)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -155,7 +157,7 @@ In mines everything that drops from a block goes straight into the inventory of 
 
 `hologram.lines` per map picks the hologram lines: `type, owner, size, durability, shield, id`. The survival template shows only type, owner, size and ID — no hearts and no anti-raid. Where privates have no durability (`damaged-by: []`) repair and upgrade leave the menu; effects, the shield and hidden privates are turned off per map with their own `enabled: false`.
 
-Privat height is `height` of each type in `types`: `0` — full world height (the survival default), `N` — N blocks up and down from the block. On anarchy privates are cubes, `height` = half of `size`: iron 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15, netherite 31x31x31 — the block is hidden underground and raiders dig to it. A new height applies to new privates.
+Privat height is `height` of each type in `types`: `0` — full world height (the survival default), `N` — N blocks up and down from the block. On anarchy privates are cubes, `height` = (`size` − 1) / 2, because the region goes `height` blocks down, takes the block's own layer and goes `height` blocks up (`size: 5, height: 2` → 2 + 1 + 2 = 5): iron 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15, netherite 31x31x31 — the block is hidden underground and raiders dig to it. A new height applies to new privates. See [how size and height work](docs/CONFIG.md#how-size-and-height-work).
 
 ### Fixes
 
@@ -583,7 +585,7 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `/toprewards payout <period>` | Pay the top rewards now and start a new period |
 | `/privat` · `info` · `add\|remove <player>` · `list` · `view` · `menu` · `toggle` | Block privates |
 | `/privat repair` · `upgrade` · `shield <hours>` · `hide` · `effects` · `shop` · `sethome` | Private: repair, shield, hidden private, effects, shop |
-| `/phome [n]` | Teleport to your private |
+| `/phome [n]` · `/privat home [n]` | Teleport to your private |
 | `/privat give <player> <type> [amount]` · `delete` · `list <player>` | Admin: privates |
 | `/lottery draw` | Draw the lottery now |
 | `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
@@ -651,7 +653,8 @@ Also new: personal banknotes `/withdraw <amount> [currency] <player>` (`banknote
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | everyone | privates, `/phome` |
 | `ibeconomy.privat.admin` | op | give, delete, open and break any private |
-| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nobody | more privates |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nobody | more privates: `privat.limit.5` — 5 per map |
+| Any permission from `playtime-rewards.rewards.<name>.permission` (example `ibeconomy.reward.vip`) | nobody | That playtime reward (the biggest one wins with `mode: best`) |
 | `ibeconomy.earn.vip` | nobody | Bonus to mob and ore money (`earnings.vip-bonus-percent`) |
 | `ibeconomy.alts.bypass` | nobody | Not checked by alt protection |
 | `ibeconomy.realty.unlimited` | nobody | No limit on owned regions |
@@ -705,18 +708,7 @@ Money placeholders also accept `_formatted` and `_short` at the end.
 
 ## Configuration
 
-`config.yml` is commented in Russian and English. The main sections:
-
-- `language`, `use-player-language` — message language;
-- `economy-provider`, `external-mode` — who keeps the money;
-- `world-groups`, `group-names` — maps;
-- `storage` — SQLite (default) or MySQL/MariaDB;
-- `pay` — confirmation above an amount, payment requests;
-- `playtime-rewards` — reward for time online;
-- `banknotes`, `bank`, `exchange` — stage 2 features, each can be turned off;
-- `shared-accounts`, `protection`, `web-panel`, `discord`, `backups`;
-- `commands` — names and aliases of every command, or `enabled: false`.
-- 1.1 features — one section each (see «What's new in 1.1» above); `prices.yml` — `/sell` prices, `shop.yml` — donation shop items. Both files appear when their feature is enabled.
+**Every setting is explained in the [configuration guide](docs/CONFIG.md)** — section by section, with default values, for `config.yml`, the currency files, `prices.yml` and `shop.yml`.
 
 A donation store gives the donation currency with a console command, for example `rubies give {name} 100` or `eco give {name} 100 rubies order:{id}`.
 

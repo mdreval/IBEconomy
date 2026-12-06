@@ -1,0 +1,774 @@
+# IB Economy — довідник з налаштувань
+
+[English](CONFIG.md) · [Русский](CONFIG.ru.md) · **Українська** · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
+
+Усі налаштування плагіна за розділами, простими словами. Назад до [README](README.uk.md).
+
+## Зміст
+
+- [Перед початком](#before-you-start)
+- [Файли плагіна](#files-of-the-plugin)
+- [Основне: мова, хто зберігає гроші, карти, база даних](#basics)
+- [Перекази, топ, нагороди](#transfers-top-rewards)
+- [Банкноти, банк, обмін](#banknotes-bank-exchange)
+- [Discord, резервні копії, меню адміна, спільні рахунки, захист, веб-панель](#service)
+- [Скарбниця і податки](#treasury-and-taxes)
+- [Кредити, вклади, скасування операцій, статистика](#loans-deposits-undo-stats)
+- [Втрата при смерті, нагорода за голову, щоденна нагорода, лотерея, монетка](#pvp-and-games)
+- [Продаж, донат-магазин, підписки, монети, клани](#selling-and-shops)
+- [Discord-бот, сповіщення, ліміти, донат, меню переказу, обмін речами](#bot-notifications-trade)
+- [Таблички, голограми, публічний топ, привітання, оновлення](#signs-holograms-greeting)
+- [Назви команд](#command-names)
+- [Сезони, гроші між картами, продаж регіонів](#seasons-maps-realty)
+- [Заробіток і шахти](#earnings-and-mines)
+- [Податок на дохід, цілі, реферали, страховка, позики гравцям, захист від твінків, промокоди, Bedrock](#more-features)
+- [Нагороди за топ](#top-rewards)
+- [Привати блоками](#block-privates)
+- [Файли валют](#currency-files)
+- [prices.yml і shop.yml](#prices-and-shop)
+
+<a id="before-you-start"></a>
+## Перед початком
+
+- Налаштування лежать у `plugins/IBEconomy/config.yml`. Відкрийте його будь-яким текстовим редактором (Notepad++, VS Code) і зберігайте в UTF-8.
+- Після змін введіть `/ibe reload` (або перезапустіть сервер). Налаштування мережі й назви команд діють лише після перезапуску.
+- **Правила YAML.** Відступи лише пробілами, не табуляцією; тримайте такий самий відступ, як у сусідніх рядків. Текст зі спецсимволами — у лапках: `name: "&6Монета"`. Список — `[a, b, c]` або по одному `- пункт` на рядок. `{}` і `[]` означають «порожньо».
+- **Карти.** Багато налаштувань приймають карту. Можна писати групу (`survival_group`), коротке ім'я (`survival`) або будь-який світ цієї карти.
+- **Валюта.** `currency: ""` — основна валюта (зазвичай долари). Інакше пишіть id валюти — ім'я файлу в `currencies/` (`rubies`).
+- **Кольори.** У назвах і текстах працюють `&a`, `&6`, `&l` та інші.
+- **Будь-яку функцію можна вимкнути** через `enabled: false` у її розділі.
+- **Оновлення самі виправляють файл.** Якщо випадково видалити цілий розділ, під час наступного запуску він повернеться в кінець файлу зі значеннями за замовчуванням. Видалені карти приватів, види блоків, ефекти та ваші валюти не повертаються — це ваше рішення.
+- `config-version` на початку файлу — версія файлу. Не змінюйте її: за нею плагін робить разові оновлення (наприклад, один раз дописує нові налаштування).
+- Заплуталися? Видаліть `config.yml` і перезапустіть сервер: створиться новий файл з усіма налаштуваннями за замовчуванням і коментарями.
+
+<a id="files-of-the-plugin"></a>
+## Файли плагіна
+
+| Файл | Що це |
+|---|---|
+| `config.yml` | Усі налаштування (цей довідник). |
+| `currencies/*.yml` | По файлу на валюту: `dollars.yml`, `rubies.yml`. Див. [Файли валют](#currency-files). |
+| `lang/*.yml` | Усі повідомлення 10 мовами. Будь-який текст можна змінити; відсутні рядки дописуються під час запуску. |
+| `prices.yml` | Ціни для `/sell` і табличок `[SellAll]`. |
+| `shop.yml` | Товари донат-магазину `/donateshop`. |
+| `mines.yml`, `holograms.yml`, `goals.yml` | Шахти, голограми й цілі сервера, створені в грі. Можна правити вручну і робити `/ibe reload`. |
+| `data.db` | База SQLite (баланси, історія, привати...). Не редагувати. |
+| `backups/` | Резервні копії балансів `balances-<дата>.csv`. |
+| `web-token.txt` | Токен входу у веб-панель. |
+| `admin-actions.log` | Журнал дій адмінів, заморожень і тривог щодо твінків. |
+
+<a id="basics"></a>
+## Основне: мова, хто зберігає гроші, карти, база даних
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `config-version` | `1` | Версія файлу. Не змінювати. |
+| `language` | `en` | Мова повідомлень: `en ru uk de es fr pl pt tr zh`. |
+| `use-player-language` | `true` | Кожен гравець бачить повідомлення мовою свого клієнта Minecraft; консоль — мовою `language`. |
+| `startup-banner` | `true` | Логотип IB Economy в консолі під час запуску: версія, сховище, валюти, функції. `false` — один короткий рядок. |
+| `economy-provider` | `ibeconomy` | Хто зберігає гроші. `ibeconomy` — цей плагін (рекомендовано), він реєструється у Vault і бере собі `/balance /pay /baltop`. Ім'я плагіна (`CMI`, `Essentials`, `XConomy`...) — основну валюту зберігає він, а IB Economy через Vault додає свої валюти й функції. `auto` — інший плагін економіки, якщо знайдено. |
+| `external-mode.disable-own-balance-commands` | `true` | Коли гроші зберігає інший плагін, наші `/balance /pay /baltop /paytoggle /eco` не реєструються, щоб не заважати його командам. |
+| `world-groups` | `{}` | Карти. Світи однієї групи мають спільний баланс: `survival_group: [survival, survival_nether, survival_the_end]`. Світи, яких немає в списку, — група `default`. Не перейменовуйте групу, на якій уже є гроші. |
+| `group-names` | `{}` | Назви карт для гравців: `survival_group: "Виживання"` або за мовами (`en: "Anarchy"`, `uk: "Анархія"`). |
+| `storage.type` | `sqlite` | `sqlite` — файл `data.db`, нічого налаштовувати не треба. `mysql` — MySQL/MariaDB (потрібно для мережі серверів). |
+| `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Підключення до MySQL. |
+| `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Додаткові параметри підключення. |
+| `storage.mysql.pool-size` | `4` | Скільки з'єднань тримати відкритими. |
+| `storage.table-prefix` | `ibeco_` | Префікс таблиць плагіна. |
+| `storage.autosave-seconds` | `5` | Як часто змінені баланси записуються в базу. Під час вимкнення сервера записується все. |
+| `storage.offline-cache-minutes` | `5` | Скільки хвилин баланси офлайн-гравців тримаються в пам'яті після використання. |
+| `history.enabled` | `true` | Записувати кожну операцію (хто, скільки, де, за що) для `/history` і `/eco history`. |
+| `history.keep-days` | `90` | Скільки днів зберігати історію. |
+| `format.thousands-separator` | `" "` | Роздільник тисяч: `1 500`. |
+| `format.decimal-separator` | `"."` | Десятковий роздільник: `1 500.50`. |
+
+**Мережа серверів** (`network`). Один сервер — залиште `enabled: false` і нічого не чіпайте. Кілька серверів за BungeeCord/Velocity зі спільними грошима: на кожному `storage.type: mysql` з однією базою, `network.enabled: true`, своє `server-name`, однакові `currencies/` і `world-groups`. Потрібен перезапуск.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `network.enabled` | `false` | Увімкнути режим мережі. |
+| `network.server-name` | `""` | Унікальне ім'я цього сервера (`survival`, `skyblock`). |
+| `network.sync` | `database` | Як сервери дізнаються про зміни: `database` (таблиця `ibeco_sync`, нічого ставити не треба, затримка близько `poll-millis`) або `redis` (миттєво, потрібен Redis). |
+| `network.poll-millis` | `500` | Як часто перевіряти базу в режимі `database`. |
+| `network.run-global-tasks` | `true` | Податки, лотерея, вклади та інші спільні задачі йдуть на цьому сервері. У мережі `true` має бути рівно в одного. |
+| `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Підключення до Redis; `username` — лише для Redis 6+ з ACL. |
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `hooks.vault` | `true` | Реєструватися у Vault (основна валюта). |
+| `hooks.vault-unlocked` | `true` | Реєструватися у VaultUnlocked (усі валюти). |
+| `hooks.route-transfers-to-sender-group` | `true` | Коли магазин або ринок переказує гроші від гравця гравцю через Vault, отримувач отримує їх на карті відправника. |
+
+<a id="transfers-top-rewards"></a>
+## Перекази, топ, нагороди
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `pay.offline-income-message` | `true` | Під час входу сказати, скільки грошей надійшло, поки гравця не було. |
+| `pay.confirm-above` | `10000` | Перекази від цієї суми потребують підтвердження в меню. `0` — ніколи. |
+| `pay.requests` | `true` | `/payrequest` — попросити в гравця гроші (кнопки «Оплатити» / «Відмовити»). |
+| `pay.min-playtime-minutes` | `60` | Віддавати гроші (`/pay`, банкноти, спільні рахунки) можна лише після стількох хвилин гри. Захист від свіжих твінків. `0` — без обмеження. `ibeconomy.bypass.playtime` знімає обмеження. |
+| `top.size` | `100` | Скільки гравців зберігає топ. |
+| `top.refresh-seconds` | `60` | Як часто перераховується топ. |
+| `top.menu` | `true` | `/baltop` відкриває меню з головами; `false` — текст у чат. |
+
+**Нагорода за онлайн** (`playtime-rewards`): гроші кожні N хвилин активної гри; час в AFK не рахується.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `enabled` | `true` | Увімк/вимк. |
+| `interval-minutes` | `30` | Як часто видається нагорода. |
+| `disabled-maps` | `[hub]` | Карти, де час не рахується. |
+| `afk-minutes` | `5` | Хто нічого не робив довше — в AFK. |
+| `mode` | `best` | `best` — лише найбільша нагорода, на яку є право; `all` — усі відповідні. |
+| `rewards.<ім'я>.permission` | `""` / `ibeconomy.reward.vip` | Хто отримує нагороду. Порожньо — усі. Можна будь-яке ім'я права. |
+| `rewards.<ім'я>.currency` | `""` | Валюта нагороди. |
+| `rewards.<ім'я>.amount` | `50` / `100` | Сума. |
+| `rewards.<ім'я>.commands` | `[]` | Команди консолі під час видачі, `%player%` — нік. |
+| `rewards.<ім'я>.maps` | `[]` | Лише на цих картах (порожньо — скрізь). Так карти платять різні суми. |
+
+<a id="banknotes-bank-exchange"></a>
+## Банкноти, банк, обмін
+
+**Банкноти** — `/withdraw <сума> [валюта]` перетворює гроші на предмет; правий клік обготівковує. Кожна банкнота спрацьовує один раз, дублікат — ні.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `banknotes.enabled` | `true` | Увімк/вимк. |
+| `banknotes.material` | `PAPER` | Предмет банкноти. |
+| `banknotes.minimum` | `1` | Мінімальна банкнота. |
+| `banknotes.same-map-only` | `true` | Обготівковується лише на карті, де виписана, — гроші анархії не потраплять на виживання. |
+| `banknotes.personal` | `true` | `/withdraw <сума> [валюта] <гравець>` — обготівкувати може лише цей гравець (`ibeconomy.banknote.personal`). |
+
+**Банк** — `/bank`: вклад з відсотками. Гроші в банку не витрачаються магазинами й `/pay`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `bank.enabled` | `true` | Увімк/вимк. |
+| `bank.currency` | `""` | Валюта банку. |
+| `bank.interest-interval-minutes` | `60` | Як часто нараховуються відсотки. |
+| `bank.interest-only-online` | `true` | Відсотки лише тим, хто в грі. |
+| `bank.afk-minutes` | `5` | AFK-гравці відсотків не отримують. `0` — отримують усі. |
+| `bank.levels.<n>.capacity` | `10000 / 50000 / 250000` | Скільки вміщує рівень. |
+| `bank.levels.<n>.interest-percent` | `0.2 / 0.3 / 0.4` | Відсоток за одне нарахування. |
+| `bank.levels.<n>.max-interest` | `20 / 150 / 400` | Максимум одного нарахування (`0` — без межі). |
+| `bank.levels.<n>.upgrade-cost` | `0 / 5000 / 25000` | Ціна рівня (`/bank upgrade`). Нові рівні додаються так само. |
+
+**Обмін** — `/exchange <з> <в> <сума>`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `exchange.enabled` | `true` | Увімк/вимк. |
+| `exchange.fee-percent` | `0` | Комісія у відсотках (до скарбниці). |
+| `exchange.rates` | `rubies-dollars: 100` | `a-b: N` означає 1 a = N b. Працюють лише вказані напрямки. Не дозволяйте обмін в обидва боки між валютою «за картами» і спільною, інакше через неї гроші підуть між картами. |
+
+<a id="service"></a>
+## Discord, резервні копії, меню адміна, спільні рахунки, захист, веб-панель
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `discord.enabled` | `false` | Сповіщення в канал Discord через webhook. |
+| `discord.webhook-url` | `""` | Налаштування каналу → Інтеграції → Вебхуки → скопіювати URL. |
+| `discord.large-transfer` | `10000` | Повідомляти про перекази від цієї суми. |
+| `discord.admin-actions` | `true` | Повідомляти про видачу/зняття/встановлення адміном, вайпи, імпорт. |
+| `discord.donations` | `true` | Повідомляти про поповнення донату. |
+| `backups.every-hours` | `24` | Автокопія балансів кожні N годин (`0` — лише вручну, `/ibe backup`). |
+| `backups.keep` | `7` | Скільки останніх копій зберігати. Відновити: `/ibe restore <файл>`. |
+| `admin-menu.step` | `100` | `/ibe menu`: сума одного кліку; Shift — ×10. |
+| `shared-accounts.enabled` | `true` | `/account` — рахунок клану, міста або команди; учасники кладуть і знімають. |
+| `shared-accounts.max-per-player` | `3` | Скільки рахунків може створити один гравець. |
+| `protection.enabled` | `true` | Стежить за гравцями, які надто швидко отримують багато грошей, і попереджає адмінів (`ibeconomy.protection.alerts`) і Discord. |
+| `protection.window-minutes` | `10` | Вікно перевірки у хвилинах. |
+| `protection.freeze` | `false` | `true` — одразу заморожувати такого гравця (без переказів, банкнот, обміну й зняття з банку) до `/ibe unfreeze <гравець>`. |
+| `protection.limits.<валюта>` | `dollars: 100000`, `rubies: 1000` | Поріг за вікно. Валюти без рядка не перевіряються. |
+| `web-panel.enabled` | `false` | Веб-сторінка для адміна (лише перегляд): підсумки, топ, пошук гравця, історія, статистика. |
+| `web-panel.bind` | `0.0.0.0` | `127.0.0.1` — лише ця машина (через SSH-тунель). |
+| `web-panel.port` | `8765` | Порт; відкрийте його в хостингу. |
+| `web-panel.token` | `""` | Токен входу; порожньо — створюється в `web-token.txt`. Для доступу з інтернету поставте HTTPS перед панеллю. |
+
+<a id="treasury-and-taxes"></a>
+## Скарбниця і податки
+
+**Скарбниця** — податки, комісії та втрати не зникають, а йдуть сюди; з неї можна платити призи й кредити. `/treasury` — переглянути; адміни: `give`, `take`, `add`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `treasury.enabled` | `true` | Увімк/вимк. |
+| `treasury.command` / `aliases` | `treasury` / `[]` | Команда і синоніми. |
+| `treasury.collect.<джерело>` | `true` | Що йде до скарбниці: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — ці гроші просто йдуть з економіки. |
+
+**Податок на багатство** — кожні `interval-hours` береться відсоток із суми вище `threshold`. Приклад: поріг 1 000 000, 0.5%, баланс 3 000 000 → податок 10 000.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `wealth-tax.enabled` | `false` | Увімк/вимк. |
+| `wealth-tax.interval-hours` | `24` | Як часто. |
+| `wealth-tax.threshold` | `1000000` | Гроші нижче порогу не оподатковуються. |
+| `wealth-tax.percent` | `0.5` | Відсоток із частини вище порогу. |
+| `wealth-tax.currencies` / `maps` | `[]` | Лише ці валюти / карти (порожньо — усі). |
+| `wealth-tax.exempt-players` | `[]` | Ніки, з яких податок не береться (і право `ibeconomy.tax.exempt`). |
+
+**Податок на неактивних** — хто не заходив `after-days` днів, втрачає відсоток кожні `interval-hours`; їхні гроші повертаються в економіку.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `inactive-tax.enabled` | `false` | Увімк/вимк. |
+| `inactive-tax.after-days` | `60` | Днів без входу. |
+| `inactive-tax.interval-hours` | `24` | Як часто. |
+| `inactive-tax.percent` | `5` | Відсоток від балансу. |
+| `inactive-tax.min-balance` | `1000` | Нижче цього не знімається. |
+| `inactive-tax.currencies` / `maps` | `[]` | Лише ці (порожньо — усі). |
+
+<a id="loans-deposits-undo-stats"></a>
+## Кредити, вклади, скасування операцій, статистика
+
+**Кредит у сервера** — `/loan take <сума>`, `/loan repay [сума|all]`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `loans.enabled` | `false` | Увімк/вимк. |
+| `loans.command` / `aliases` | `loan` / `[credit]` | Команда. |
+| `loans.currency` | `""` | Валюта. |
+| `loans.min-amount` / `max-amount` | `100` / `5000` | Розмір кредиту. |
+| `loans.max-by-bank-level.<рівень>` | `2: 10000`, `3: 25000` | Більший кредит за високого рівня банку. |
+| `loans.interest-percent` | `10` | Борг = сума + цей відсоток. |
+| `loans.term-days` | `7` | Днів на повернення. |
+| `loans.min-playtime-hours` | `5` | Скільки годин гри потрібно для кредиту. |
+| `loans.from-treasury` | `false` | `true` — кредити видаються зі скарбниці (порожня скарбниця — немає кредитів). |
+| `loans.overdue.fine-percent` | `5` | Разовий штраф за прострочення. |
+| `loans.overdue.block-transfers` | `true` | Прострочені не можуть `/pay` і виписувати банкноти. |
+| `loans.overdue.auto-collect` | `true` | Борг сам списується з гаманця. |
+
+**Строкові вклади** — `/termdeposit open <план> <сума>`: гроші заморожені на строк і повертаються з відсотками; `close <id>` достроково — без відсотків.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `term-deposits.enabled` | `false` | Увімк/вимк. |
+| `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Команда. |
+| `term-deposits.currency` | `""` | Валюта. |
+| `term-deposits.max-active` | `3` | Вкладів одночасно в гравця. |
+| `term-deposits.interest-from-treasury` | `false` | `true` — відсотки платить скарбниця (не вистачає — без відсотків). |
+| `term-deposits.plans.<план>.days / percent / min / max` | `week: 7 / 3 / 1000 / 100000`, `month: 30 / 15 / 5000 / 500000` | Плани: строк, відсоток, мінімальна й максимальна сума. Можна додати свої. |
+| `undo.enabled` | `true` | `/eco undo <id>` скасовує операцію з `/eco history`; переказ повертається відправнику. |
+| `stats.enabled` | `true` | `/eco stats [дні]` і сторінка «Статистика» веб-панелі: скільки грошей створено й прибрано. |
+| `stats.keep-days` | `200` | Скільки днів зберігати щоденні знімки. |
+
+<a id="pvp-and-games"></a>
+## Втрата при смерті, нагорода за голову, щоденна нагорода, лотерея, монетка
+
+**Втрата при смерті** — гравець втрачає частину гаманця при смерті (лише на вказаних картах).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `death-loss.enabled` | `false` | Увімк/вимк. |
+| `death-loss.maps` | `[anarchy]` | Де працює. |
+| `death-loss.only-pvp` | `true` | Лише якщо вбив гравець. |
+| `death-loss.percent` | `10` | Відсоток гаманця. |
+| `death-loss.max` | `0` | Межа (`0` — немає). |
+| `death-loss.min-balance` | `0` | Нижче цього нічого не втрачається. |
+| `death-loss.to` | `killer` | Куди йдуть гроші: `killer` (вбивці), `banknote` (випадає банкнотою), `treasury` (до скарбниці), `none` (зникають). |
+| `death-loss.no-killer` | `banknote` | Те саме, якщо вбив не гравець (`only-pvp: false`). |
+
+Не втрачають: право `ibeconomy.deathloss.exempt`; страховка може покрити втрату.
+
+**Нагорода за голову** — `/bounty set <гравець> <сума>`; убий ціль — отримай нагороду.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `bounty.enabled` | `false` | Увімк/вимк. |
+| `bounty.command` / `aliases` | `bounty` / `[hunt]` | Команда. |
+| `bounty.currency` | `""` | Валюта. |
+| `bounty.min` / `max` | `100` / `0` | Межі (`0` — без максимуму). |
+| `bounty.fee-percent` | `5` | Комісія при призначенні (до скарбниці). |
+| `bounty.expire-days` | `7` | Незатребувані нагороди повертаються тим, хто призначив. |
+| `bounty.maps` | `[]` | Лише на цих картах. |
+| `bounty.menu` | `true` | `/bounty list` — меню. |
+| `bounty.discord` | `true` | Повідомляти в Discord. |
+
+**Щоденна нагорода** — `/daily`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `daily.enabled` | `true` | Увімк/вимк. |
+| `daily.command` / `aliases` | `daily` / `[reward]` | Команда. |
+| `daily.currency` | `""` | Валюта. |
+| `daily.amount` | `100` | Базова нагорода. |
+| `daily.streak-bonus` | `50` | Надбавка за кожен день поспіль. |
+| `daily.max-streak` | `7` | Далі серія не росте. |
+| `daily.cooldown-hours` | `20` | Годин між нагородами. |
+| `daily.reset-after-hours` | `48` | Пропустив довше — серія спочатку. |
+| `daily.multipliers.<право>` | `ibeconomy.daily.vip: 1.5`, `ibeconomy.daily.premium: 2` | Множник за правом; береться найбільший. Можна будь-яке ім'я права. |
+| `daily.disabled-maps` | `[]` | Там немає `/daily`. |
+| `daily.remind-on-join` | `true` | Нагадувати під час входу, що нагорода готова. |
+| `daily.hub-maps` | `[hub, lobby, spawn]` | У хабі `/daily` показує кнопки карт — гравець обирає, куди отримати. |
+| `daily.reward-maps` | `[]` | Карти, куди можна отримати нагороду (порожньо — усі). `/daily <карта>` — одразу туди. |
+| `daily.choose-map` | `true` | `false` — «тут недоступно» замість кнопок. |
+
+**Лотерея** — `/lottery buy [к-сть]`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `lottery.enabled` | `false` | Увімк/вимк. |
+| `lottery.command` / `aliases` | `lottery` / `[lotto]` | Команда. |
+| `lottery.currency` | `""` | Валюта. |
+| `lottery.ticket-price` | `100` | Ціна квитка. |
+| `lottery.max-tickets` | `10` | Квитків на гравця за розіграш. |
+| `lottery.draw-every-hours` | `24` | Як часто розіграш. |
+| `lottery.treasury-percent` | `10` | Частка банку до скарбниці. |
+| `lottery.min-players` | `2` | Менше гравців — банк переноситься. |
+| `lottery.broadcast` / `discord` | `true` | Оголошувати переможця. |
+
+**Монетка** — `/coinflip <гравець> <сума>`, дуель 50/50. За замовчуванням вимкнено (азартна гра).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `coinflip.enabled` | `false` | Увімк/вимк. |
+| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | Команда. |
+| `coinflip.currency` | `""` | Валюта. |
+| `coinflip.min` / `max` | `10` / `100000` | Межі ставки. |
+| `coinflip.fee-percent` | `5` | Комісія з виграшу (до скарбниці). |
+| `coinflip.expire-seconds` | `60` | Скільки чекає виклик. |
+
+<a id="selling-and-shops"></a>
+## Продаж, донат-магазин, підписки, монети, клани
+
+**Продаж серверу** — `/sell hand|all|<предмет>`, `/worth [предмет]`. Ціни — у `prices.yml`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `sell.enabled` | `false` | Увімк/вимк (ціни все одно працюють для табличок `[SellAll]`). |
+| `sell.command` / `aliases` | `sell` / `[]` | Команда. |
+| `sell.worth-command` | `worth` | Ім'я команди цін (порожньо — немає). |
+| `sell.currency` | `""` | Валюта. |
+| `sell.daily-limit` | `50000` | Скільки грошей гравець може заробити продажем за день (`0` — без ліміту). |
+| `sell.plain-items-only` | `true` | Предмети з назвою або чарами не купуються. |
+| `sell.disabled-maps` | `[]` | Там продаж вимкнено. |
+| `sell.floating.enabled` | `false` | Плаваючі ціни: багато продажів знижують ціну. |
+| `sell.floating.step` | `640` | Кожні стільки проданих предметів... |
+| `sell.floating.drop-percent` | `5` | ...ціна падає на цей відсоток... |
+| `sell.floating.min-percent` | `30` | ...але не нижче цього відсотка від базової. |
+| `sell.floating.recover-percent-per-hour` | `10` | Ціни відновлюються щогодини. |
+
+**Донат-магазин** — `/donateshop`, меню з `shop.yml`, запускає команди консолі.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `donation-shop.enabled` | `false` | Увімк/вимк. |
+| `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Команда. |
+| `donation-shop.currency` | `rubies` | Валюта товарів за замовчуванням. |
+
+**Підписки** — регулярні платежі: оренда привату, плата за VIP, будь-що. `/subscriptions` — що і коли спишеться.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `subscriptions.enabled` | `false` | Увімк/вимк. |
+| `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Команда. |
+| `list.<id>.name` | `"VIP"` | Назва для гравців. |
+| `list.<id>.permission` | `group.vip` | Хто платить (гравці з цим правом). |
+| `list.<id>.currency` | `""` | Валюта. |
+| `list.<id>.amount` | `1000` | Фіксована сума. |
+| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | Число з PlaceholderAPI, наприклад заприватені блоки... |
+| `list.<id>.per-unit` | `0` / `50` | ...кожна одиниця коштує стільки. |
+| `list.<id>.every-days` | `30` | Як часто. |
+| `list.<id>.to` | `treasury` | `treasury` або `none`. |
+| `list.<id>.retry-hours` | `24` | Не вистачило грошей — повтор через стільки годин. |
+| `list.<id>.on-success` / `on-fail` | `[]` / команди | Команди консолі після оплати / коли заплатити нічим (наприклад, зняти ранг). |
+
+**Монети** — `/coins withdraw <сума>` видає монети-предмети, `/coins deposit [hand|all]` приймає назад. Сервер рахує видані монети, тому дублі не приймаються.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `coins.enabled` | `false` | Увімк/вимк. |
+| `coins.command` / `aliases` | `coins` / `[coin]` | Команда. |
+| `coins.currency` | `""` | Валюта. |
+| `coins.name` | `"&6Coin %value%"` | Назва предмета. |
+| `coins.same-map-only` | `true` | Здати можна лише на карті, де взяли. |
+| `coins.right-click-deposit` | `true` | Правий клік по монеті — здати. |
+| `coins.denominations.<номінал>` | `1: GOLD_NUGGET`, `10: GOLD_INGOT`, `100: GOLD_BLOCK` | Номінал → предмет. |
+
+**Банк клану** — `/clanbank`, працює з будь-яким плагіном кланів через PlaceholderAPI.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `clans.enabled` | `false` | Увімк/вимк. |
+| `clans.command` / `aliases` | `clanbank` / `[cbank]` | Команда. |
+| `clans.currency` | `""` | Валюта. |
+| `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Дає назву клану (Towny: `%townyadvanced_town%`). |
+| `clans.leader-placeholder` | `%simpleclans_is_leader%` | Чи гравець лідер (Towny: `%townyadvanced_is_mayor%`). |
+| `clans.leader-values` | `["yes", "true"]` | Значення, що означають «лідер». Знімати можуть лише лідери. |
+| `clans.show-in-top` | `false` | Банки кланів у топі. |
+| `clans.tax.enabled / amount / every-days` | `false / 100 / 7` | Учасники регулярно платять у банк клану. |
+
+<a id="bot-notifications-trade"></a>
+## Discord-бот, сповіщення, ліміти, донат, меню переказу, обмін речами
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `discord-bot.enabled` | `false` | `!balance [гравець]` і `!top [валюта]` у Discord (потрібен DiscordSRV; акаунт прив'язується `/discord link`). |
+| `discord-bot.prefix` | `!` | Префікс команд. |
+| `discord-bot.channels` | `[]` | id каналів, де бот відповідає (порожньо — скрізь). |
+| `discord-bot.top-map` | `default` | Які карти показує `!top`: одна, список або `all`. |
+| `discord-bot.top-size` | `10` | Місць у `!top`. |
+| `discord-bot.commands.balance / top` | `balance / top` | Назви команд бота. |
+| `notifications.enabled` | `true` | «+500$» над хотбаром і звук, коли надходять гроші. |
+| `notifications.actionbar` | `true` | Показувати над хотбаром. |
+| `notifications.sound` | `entity.experience_orb.pickup` | Звук (порожньо — без звуку). |
+| `notifications.volume` / `pitch` | `0.6` / `1.4` | Гучність і висота звуку. |
+| `notifications.income-only` | `true` | Лише вхідні гроші. |
+| `notifications.min-amount` | `0` | Менші суми без сповіщення. |
+| `notifications.types` | `[]` | Лише ці типи операцій (порожньо — усі). |
+| `pay-limit.enabled` | `false` | Денний ліміт `/pay` (проти продажу ігрових грошей). |
+| `pay-limit.limits.<валюта>` | `dollars: 100000`, `rubies: 500` | Ліміт на день. Без ліміту: `ibeconomy.bypass.paylimit`. |
+| `donations.enabled` | `true` | `ibtopup <гравець> <сума> <id-платежу>` для донат-магазинів (Tebex, EasyDonate). Один id платежу не видається двічі. |
+| `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Команда. |
+| `donations.console-only` | `true` | Запускати може лише консоль/RCON; `false` — ще гравці з `ibeconomy.topup`. |
+| `donations.currency` | `rubies` | Донат-валюта. |
+| `donations.broadcast` | `false` | Оголошувати поповнення в чат. |
+| `donations.bonus` | `{}` | Бонус до поповнення: `1000: 10` — від 1000 +10%. |
+| `pay-menu.enabled` | `true` | `/pay` без аргументів відкриває меню голів гравців → сума → підтвердження. |
+| `pay-menu.amounts` | `[10, 100, 1000, 10000, 100000]` | Кнопки сум; «Інша сума» вводиться в чат. |
+| `pay-menu.all-currencies` | `true` | Кнопка зміни валюти. |
+| `pay-menu.hide-vanished` | `true` | Не показувати адмінів у ваніші. |
+| `trade.enabled` | `true` | `/trade <гравець>` — безпечне вікно для речей і грошей; підтверджують обидва. |
+| `trade.command` / `aliases` | `trade` / `[ibtrade]` | Команда. |
+| `trade.max-distance` | `32` | Як близько мають стояти гравці (`0` — будь-де; для грошей потрібна одна карта). |
+| `trade.currency` | `""` | Валюта. |
+| `trade.money-buttons` | `[100, 1000, 10000]` | Кнопки «+сума». |
+
+<a id="signs-holograms-greeting"></a>
+## Таблички, голограми, публічний топ, привітання, оновлення
+
+**Таблички.** Рядок 1 — тег. `[Buy]` — купити в сервера, `[Sell]` — продати серверу (створюють адміни). `[Trade]` на скрині — магазин гравця. `[SellAll]` — продає весь інвентар за цінами `prices.yml`. Рядок 2 — кількість, рядок 3 — предмет (`hand` — предмет у руці), рядок 4 — ціна (`100`, `100 rubies`, для `[Trade]` `B 100 : S 60`).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `signs.enabled` | `true` | Увімк/вимк. |
+| `signs.currency` | `""` | Валюта за замовчуванням. |
+| `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | Теги в першому рядку. |
+| `signs.colors.*` | `&1` | Колір тегу. |
+
+**Голограми** — вбудовані (TextDisplay, 1.19.4+). `/ibholo create [ім'я] top|week|day [валюта] [карта]`, `move`, `set`, `delete`, `list`, `refresh`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `holograms.enabled` | `true` | Увімк/вимк. |
+| `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | Команда. |
+| `holograms.size` | `10` | Скільки місць у новій голограмі (`/ibholo set <ім'я> size` змінює в готової). |
+| `holograms.refresh-minutes` | `1` | Як часто оновлюються всі голограми. |
+| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Які операції вважаються заробітком для `week` і `day`. Додайте `PAY_IN`, щоб рахувати й перекази. |
+
+**Публічний топ** — веб-сторінка для гравців: топ за весь час, тиждень і день. Без входу.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `public-top.enabled` | `true` | Увімк/вимк. |
+| `public-top.bind` / `port` | `0.0.0.0` / `8156` | Адреса і порт. |
+| `public-top.title` | `""` | Заголовок сторінки (порожньо — стандартний з `lang/`). |
+| `public-top.language` | `""` | Мова сторінки (порожньо — `language`). |
+| `public-top.size` | `25` | Скільки місць показувати. |
+| `public-top.currencies` / `maps` | `[]` | Які (порожньо — усі). |
+| `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | Картинки голів (порожньо — без них). |
+| `public-top.accent-color` | `#f2c14e` | Основний колір сторінки. |
+| `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Як часто оновлюються дані. |
+
+**Привітання під час входу** — голова з блоків і гроші на кожній карті, банк, місце в топі, кредит, нагорода дня і кнопки. Перевірити: `/ibe welcome [гравець]`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `join-message.enabled` | `true` | Увімк/вимк. |
+| `join-message.delay-ticks` | `20` | Затримка після входу (20 тіків = 1 с). |
+| `join-message.wait-for-login` | `true` | З AuthMe — показати після `/login`. |
+| `join-message.cmi-hint` | `true` | Підказка в консолі, якщо CMI теж вітає гравців. |
+| `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | Голова 8×8. |
+| `join-message.maps` | `[]` | Які карти показувати (порожньо — усі). |
+| `join-message.hide-maps` | `[hub, lobby, spawn]` | Ніколи не показувати. |
+| `join-message.hide-empty-maps` | `false` | Пропускати карти, де нічого немає. |
+| `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | Які рядки показувати. |
+| `join-message.buttons.bank / daily / history` | `/bank`, `/daily`, `/history` | Команди кнопок (порожньо — без кнопки). |
+| `join-message.extra-lines` | `[]` | Свої рядки (кольори й плейсхолдери працюють). |
+
+**Перевірка оновлень** — шукає нову версію і повідомляє адмінам (`ibeconomy.update.notify`). Нічого не встановлюється саме. `/ibe update` — перевірити зараз.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `update-check.enabled` | `true` | Увімк/вимк. |
+| `update-check.notify-admins` | `true` | Повідомляти адмінам під час входу. |
+| `update-check.interval-seconds` | `3600` | Як часто (не менше 60). |
+| `update-check.source` | `auto` | `auto` — Spigot, потім GitHub; `spigot`; `github`. |
+| `update-check.github-fallback` | `true` | Питати GitHub, якщо Spigot не відповідає. |
+| `update-check.spigot-resource-id` | `141083` | Сторінка плагіна на Spigot. |
+
+<a id="command-names"></a>
+## Назви команд
+
+`commands` перейменовує основні команди. У кожної є `enabled`, `name`, `aliases`; `enabled: false` — команда не реєструється. Потрібен перезапуск.
+
+| Команда | Ім'я за замовчуванням | Синоніми за замовчуванням |
+|---|---|---|
+| `balance` | `balance` | `bal, money` |
+| `pay` | `pay` | — |
+| `baltop` | `baltop` | `balancetop, moneytop` |
+| `paytoggle` | `paytoggle` | `togglepay` |
+| `eco` | `eco` | `economy` |
+| `main` | `ibeconomy` | `ibe, ibeco` |
+| `withdraw` | `withdraw` | `banknote` |
+| `bank` | `bank` | — |
+| `exchange` | `exchange` | `convert` |
+| `payrequest` | `payrequest` | `requestmoney` |
+| `history` | `history` | `transactions` |
+| `account` | `account` | `sharedaccount` |
+
+`commands.override-other-plugins: true` — забрати ці імена, навіть якщо їх зареєстрував CMI або EssentialsX. В інших функцій `command` і `aliases` лежать у їхніх розділах.
+
+<a id="seasons-maps-realty"></a>
+## Сезони, гроші між картами, продаж регіонів
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `seasons.enabled` | `true` | Перед вайпом карти (`/ibe reset`) топ карти зберігається як сезон; `/halloffame <карта> [n]`. |
+| `seasons.command` / `aliases` | `halloffame` / `[hof, seasons]` | Команда. |
+| `seasons.keep-top` | `10` | Скільки місць зберігати. |
+| `seasons.backup-before-wipe` | `true` | Повна копія балансів перед кожним вайпом. |
+| `map-transfer.enabled` | `true` | `/mapmoney <куди> <сума>` — перенести свої гроші на іншу карту з комісією. |
+| `map-transfer.command` / `aliases` | `mapmoney` / `[movemoney]` | Команда. |
+| `map-transfer.currency` | `""` | Валюта. |
+| `map-transfer.no-return` | `true` | Після Анархія → Виживання вже ніколи Виживання → Анархія (без «пінг-понгу»). |
+| `map-transfer.once` | `false` | Кожен маршрут — лише один раз. |
+| `map-transfer.min` | `100` | Мінімальна сума. |
+| `map-transfer.daily-limit` | `0` | На день (`0` — без ліміту). |
+| `map-transfer.routes` | `[]` | Дозволені маршрути: `- {from: anarchy, to: survival, fee-percent: 30}`; `*` — будь-яка карта. Немає маршруту — не можна. |
+
+**Продаж регіонів** (потрібен WorldGuard 7). Створіть регіон (`/rg define house1`), потім `/realty add house1 sale 50000` або `rent 5000 7`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `realty.enabled` | `true` | Увімк/вимк. |
+| `realty.command` / `aliases` | `realty` / `[estate, houses]` | Команда. |
+| `realty.currency` | `""` | Валюта за замовчуванням. |
+| `realty.max-owned` | `3` | Регіонів на гравця (`0` — без ліміту; `ibeconomy.realty.unlimited`). |
+| `realty.sell-back-percent` | `50` | `/realty sell` повертає цей відсоток. |
+| `realty.warn-hours` | `24` | Нагадування до кінця оренди. |
+| `realty.confirm-menu` | `true` | Підтверджувати купівлю в меню. |
+
+<a id="earnings-and-mines"></a>
+## Заробіток і шахти
+
+**Заробіток** — гроші за мобів і руду, нараховуються раз на хвилину.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `earnings.enabled` | `false` | Увімк/вимк. |
+| `earnings.currency` | `""` | Валюта. |
+| `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Де платить / де ніколи. |
+| `earnings.ores-only-in-mines` | `false` | Руда платить лише в шахтах. |
+| `earnings.action-bar` | `true` | Показувати «+сума». |
+| `earnings.vip-bonus-percent` | `0` | Надбавка для `ibeconomy.earn.vip`. |
+| `earnings.chunk-kill-limit` | `30` | Скільки мобів платять в одному чанку за вікно — мобоферми перестають платити. `0` — без ліміту. |
+| `earnings.chunk-window-minutes` | `10` | Вікно у хвилинах. |
+| `earnings.anti-abuse.no-spawner-mobs` | `true` | Моби зі спавнерів, яєць, розмноження, ґолеми, поділені слизні не платять. |
+| `earnings.anti-abuse.no-placed-blocks` | `true` | Блоки, поставлені гравцями, не платять. |
+| `earnings.anti-abuse.no-silk-touch` | `true` | Шовковий дотик не платить. |
+| `earnings.anti-abuse.hourly-cap` | `2000` | Максимум заробітку на годину (`0` — без межі). |
+| `earnings.mobs.<МОБ>` | `ZOMBIE: 2`, `ENDERMAN: 5`... | Гроші за моба. |
+| `earnings.ores.<БЛОК>` | `DIAMOND_ORE: 15`... | Гроші за руду. |
+
+**Шахти** — зони, які самі заповнюються рудою. Виділіть `/ibmine wand` (або WorldEdit, або `pos1`/`pos2`), потім `/ibmine create <ім'я> [блоки|copy]`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `mines.enabled` | `true` | Увімк/вимк. |
+| `mines.command` / `aliases` | `ibmine` / `[mine]` | Команда. |
+| `mines.default-blocks` | `{STONE: 60, COAL_ORE: 20, IRON_ORE: 15, GOLD_ORE: 5, DIAMOND_ORE: 3}` | Суміш для `/ibmine create <ім'я>` (блок: вага). |
+| `mines.wand-item` | `GOLDEN_AXE` | Сокирка виділення. |
+| `mines.auto-pickup` | `true` | Видобуток одразу в інвентар тому, хто зламав; не влізло — лежить на землі лише для нього. |
+| `mines.auto-pickup-exp` | `true` | Досвід із руди теж одразу йому. |
+
+Кожна шахта в `mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — без таймера), `reset-percent` (оновити, коли викопано стільки відсотків).
+
+<a id="more-features"></a>
+## Податок на дохід, цілі, реферали, страховка, позики гравцям, захист від твінків, промокоди, Bedrock
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `income-tax.enabled` | `false` | Відсоток доходу йде до скарбниці. |
+| `income-tax.currency` | `""` | Валюта. |
+| `income-tax.percent` | `5` | Відсоток. |
+| `income-tax.min-income` | `0` | Менший дохід не оподатковується. |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Який дохід оподатковується: ще `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`. |
+| `income-tax.disabled-maps` | `[]` | Там податку немає. |
+| `server-goals.enabled` | `true` | Гравці скидаються разом: `/goal give <ціль> <сума>`; після досягнення запускаються ваші команди. |
+| `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | Команда. |
+| `server-goals.announce-from` | `1000` | Оголошувати внески від цієї суми (`0` — ніколи). |
+| `server-goals.goals.<id>` | `{}` | `name`, `currency`, `target`, `commands`. Або створіть у грі: `/goal create`. |
+| `referrals.enabled` | `true` | Новачок пише `/referral <запросивший>`; обидва отримують нагороду після часу в грі. |
+| `referrals.command` / `aliases` | `referral` / `[ref, invitedby]` | Команда. |
+| `referrals.currency` | `""` | Валюта. |
+| `referrals.claim-within-minutes` | `60` | Новачок має назвати запросившого за стільки хвилин гри. |
+| `referrals.required-minutes` | `120` | Скільки хвилин зіграти до виплати. |
+| `referrals.reward-referrer` / `reward-invitee` | `500` / `250` | Нагороди. |
+| `referrals.max-per-player` | `20` | Скільки запрошень зараховується одному гравцю. |
+| `referrals.block-same-ip` | `true` | Не можна запросити свого твінка. |
+| `referrals.commands` | `[]` | Команди (`%player%` — новачок, `%inviter%`). |
+| `insurance.enabled` | `true` | `/insurance buy <дні>` — поки застрахований, гроші при смерті не втрачаються. |
+| `insurance.command` / `aliases` | `insurance` / `[insure]` | Команда. |
+| `insurance.currency` | `""` | Валюта. |
+| `insurance.price-per-day` | `100` | Ціна. |
+| `insurance.max-days` | `30` | Найдовший строк. |
+| `insurance.cover-percent` | `100` | Яка частина втрати покривається. |
+| `player-loans.enabled` | `true` | `/lend <гравець> <сума> <відсоток> <дні>` — позики між гравцями. |
+| `player-loans.command` / `aliases` | `lend` / `[p2ploan]` | Команда. |
+| `player-loans.currency` | `""` | Валюта. |
+| `player-loans.max-active-per-borrower` | `3` | Позик одночасно в позичальника. |
+| `player-loans.max-percent` / `max-days` | `30` / `14` | Межі пропозиції. |
+| `player-loans.min-amount` / `max-amount` | `10` / `0` | Межі суми (`0` — немає). |
+| `player-loans.overdue-blocks-transfers` | `true` | Прострочені не можуть переказувати гроші, доки не повернуть. |
+| `alt-protection.enabled` | `true` | Перевіряє перекази між гравцями з одного IP. |
+| `alt-protection.mode` | `notify` | `notify` — пропустити й повідомити адмінам; `block` — заборонити. |
+| `alt-protection.remember-ips` | `5` | Скільки останніх IP пам'ятати. |
+| `alt-protection.checks` | `[pay, trade, lend, referral]` | Що перевіряти. Без перевірки: `ibeconomy.alts.bypass`. |
+| `promo-codes.enabled` | `false` | `/promo <код>`. |
+| `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Команда. |
+| `promo-codes.codes.<КОД>` | `{}` | `amount`, `currency`, `uses` (`0` — без ліміту), `per-player`, `expires` (`РРРР-ММ-ДД`), `permission`, `commands`. |
+| `bedrock-menus.enabled` | `true` | Гравці Bedrock (Geyser + Floodgate) бачать форми замість меню-скринь. |
+| `bedrock-menus.max-buttons` | `54` | Кнопок у формі. |
+
+<a id="top-rewards"></a>
+## Нагороди за топ
+
+Призи найкращим гравцям за період, окремо на кожній карті.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `top-rewards.enabled` | `true` | Увімк/вимк. |
+| `top-rewards.command` / `aliases` | `toprewards` / `[topprizes]` | Команда. |
+| `top-rewards.currency` | `""` | Валюта. |
+| `top-rewards.by` | `earned` | `earned` — хто більше заробив за період (перекази не рахуються); `balance` — у кого більше грошей наприкінці. |
+| `top-rewards.from-treasury` | `true` | Призи зі скарбниці; не вистачає — приз зменшується (`/treasury add`). `false` — нові гроші. |
+| `top-rewards.maps` / `skip-maps` | `[]` / `[hub]` | Які карти (порожньо — усі) / які пропустити. |
+| `top-rewards.broadcast` / `discord` | `true` | Оголошувати переможців. |
+| `periods.<ім'я>.enabled` | `true` | Період увімк/вимк (`week`, `month` або свій). |
+| `periods.<ім'я>.days` | `7` / `30` | Довжина. |
+| `periods.<ім'я>.rewards` | `[5000, 3000, 1000]` / `[15000, 9000, 3000]` | Приз за 1-ше, 2-ге, 3-тє... місце. |
+| `periods.<ім'я>.commands` | `[]` | Команди за місцями: список на місце, `%player%`, `%place%`. |
+
+<a id="block-privates"></a>
+## Привати блоками
+
+Гравець ставить блок привату — навколо з'являється регіон WorldGuard (потрібен WorldGuard 7). У кожної карти свої налаштування в `maps`. Команди: `/privat`, `/phome`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `private-blocks.enabled` | `true` | Увімк/вимк. |
+| `private-blocks.command` / `aliases` | `privat` / `[privates]` | Команда. |
+| `private-blocks.home-command-enabled` | `true` | `/phome` увімк/вимк. |
+| `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Команда телепорту. |
+| `maps.<карта>` | `anarchy`, `survival` | Карта приватів, ім'я будь-яке. Скопіюйте блок, щоб додати ще одну. |
+
+### Як працюють `size` і `height`
+
+Блок привату — центр. Регіон іде на однакову кількість блоків в усі боки від нього:
+
+- **Ширина й довжина** — `size`. Сам блок плюс `(size − 1) / 2` блоків у кожен бік: `size: 5` — це 2 + 1 + 2 = 5 блоків. Беріть непарні розміри (5, 7, 11...), щоб блок стояв рівно посередині.
+- **Висота** — `height` блоків **униз** від блока, шар самого блока і `height` блоків **угору**. Усього у висоту = `height` + 1 + `height`.
+- **Куб** (анархія) виходить при `height = (size − 1) / 2`:
+
+| Вид | `size` | `height` | Униз + блок + угору | Регіон |
+|---|---|---|---|---|
+| залізний | 5 | 2 | 2 + 1 + 2 = 5 | 5×5×5 |
+| золотий | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
+| алмазний | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
+| смарагдовий | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
+| незеритовий | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+
+- **`height: 0`** — на всю висоту світу, від бедроку до неба (за замовчуванням на виживанні). Вищим за світ приват не буває.
+- Можна зробити будь-яку форму: `size: 11, height: 10` — це 11×11 і 21 блок у висоту.
+- Нові `height` або `size` діють лише на привати, поставлені після зміни; ті, що вже стоять, лишаються попереднього розміру.
+- У 1.2.2 види анархії з `height: 0` один раз стали кубами. Далі значення ваші.
+
+Налаштування всередині кожної карти (значення анархії / значення виживання):
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `enabled` | `true` / `true` | Карта увімк/вимк. |
+| `worlds` | `[anarchy]` / `[survival]` | Світи карти, імена як у теці сервера (пекло й енд — окремі світи). В інших світах блок звичайний. |
+| `source` | `any` | `any` — приватом стає будь-який такий блок (скрафтений, викопаний); `item` — лише з `/privat give` або `/privat shop`. |
+| `sneak-places-normal-block` | `true` | Із Shift ставиться звичайний блок. |
+| `limit` | `3` | Приватів у гравця на карті. Більше: `ibeconomy.privat.limit.<n>` або `ibeconomy.privat.unlimited`. |
+| `max-members` | `10` | Гравців в одному приваті (`/privat add`). |
+| `priority` | `10` | Пріоритет регіону. Спавну й хабу ставте 10+ — привати на них не залізуть. |
+| `allow-inside-lower-priority` | `true` | Приват можна ставити всередині великих зон з нижчим пріоритетом; там його правила головніші. |
+| `currency` | `""` | Валюта магазину, ремонту й щита. |
+| `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | Прапорці WorldGuard кожного нового привату. Можна будь-який прапорець (`use: deny`, `greeting: "текст"`). |
+| `types.<вид>.block` | `IRON_BLOCK`... | Блок, який стає приватом. Можна додати свої види. |
+| `types.<вид>.name` | `""` | Назва для гравців (порожньо — `privat-type-<вид>` з `lang/`). |
+| `types.<вид>.size` | `5 / 7 / 11 / 15 / 31` | Ширина й довжина. |
+| `types.<вид>.height` | анархія `2 / 3 / 5 / 7 / 15`, виживання `0` | `0` — на всю висоту світу. `N` — на N блоків угору й N вниз від блока, тому `size: 5, height: 2` — куб 5×5×5. Нова висота — лише для нових приватів. |
+| `types.<вид>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Життя під час встановлення / після покращень. |
+| `types.<вид>.price` | `5000` ... `150000` | Ціна в `/privat shop`. |
+| `types.<вид>.repair-price` / `upgrade-price` | `500 / 5000` ... | Ремонт за одиницю / покращення за рівень. |
+| `types.<вид>.hidden` | — | `true` — вид одразу прихований. |
+| `damaged-by` | анархія `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`, виживання `[]` | Що знімає міцність. `[]` — привати вічні: без сердечок, без ремонту й покращення в меню. |
+| `damage-radius` | `4.0` | Вибух ближче цього до блока знімає 1. На нулі блок зникає, приват видаляється. |
+| `damage-when-cancelled` | `true` | Знімати міцність, навіть якщо вибух скасовано прапорцем WorldGuard. |
+| `explosions-break-blocks` | `true` / `false` | Динаміт ламає блоки всередині чужого привату (рейди). |
+| `raid.seconds` | `120` | Режим рейду після влучання: не можна зняти, полагодити й увімкнути щит. |
+| `raid.notify` | `true` / `false` | Напис, звук і повідомлення власнику та учасникам. |
+| `repair-delay-minutes` | `10` | Лагодити можна лише через стільки хвилин після вибуху. |
+| `shield.enabled` | `true` / `false` | Платний антирейд-щит: вибухи нічого не роблять. |
+| `shield.currency / price-per-hour / max-hours / cooldown-hours / options` | `"" / 2000 / 12 / 24 / [1, 3, 6, 12]` | Валюта, ціна, найдовший щит, перерва між щитами, варіанти в меню. |
+| `hide.enabled` | `true` / `false` | Прихований приват: голограму бачать лише учасники. |
+| `hide.currency` / `price` | `rubies` / `100` | Його ціна. |
+| `effects.enabled` | `true` | Ефекти для учасників усередині свого привату. |
+| `effects.minutes` | `60` | Скільки триває куплений ефект. |
+| `effects.list.<ефект>` | `invisibility, resistance, haste, speed, regeneration, night_vision` | `price`, `currency` (`""` — гроші, `rubies`), `level`, `types` (порожньо — усі види), `icon`. |
+| `enter-leave-message` | `chat` | Повідомлення при вході у свій приват і виході: `chat`, `actionbar`, `off`. |
+| `hologram.enabled` | `true` | Голограма над блоком. |
+| `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | Рядки: `type, owner, size, durability` (сердечка), `shield`, `id`. Міцність і щит видно, лише якщо вони є на карті. Без `lines` — автоматично. |
+| `hologram.height` | `1.3` | Висота над блоком. |
+| `hologram.view-range` | `0.5` | Дальність видимості (`1.0` ≈ 64 блоки). |
+| `border-seconds` | `5` | Межа частинками після встановлення. |
+| `lightning-on-place` | `false` | Нешкідлива блискавка під час встановлення. |
+| `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | Звуки. |
+| `home.enabled` | `true` | `/phome [n]`. |
+| `home.members` | `true` | Учасники теж можуть телепортуватися. |
+| `home.from-worlds` | `[]` | Звідки можна (порожньо — звідусіль). |
+| `home.warmup-seconds` | `5` | Стояти нерухомо перед телепортом (адміни — одразу). |
+| `home.cooldown-seconds` | `60` | Перерва між телепортами. |
+| `shop.enabled` | `true` | `/privat shop` — купити блоки привату. |
+| `shop.worlds` | `[]` | Де ще відкривається (наприклад, хаб). |
+| `shop.pay-map` | `""` | Грошима якої карти (порожньо — карти, де стоїть гравець). |
+
+<a id="currency-files"></a>
+## Файли валют
+
+Кожен файл у `currencies/` — одна валюта; ім'я файлу — її id (`dollars`, `rubies`). Скопіюйте файл, щоб додати валюту.
+
+| Налаштування | За замовчуванням (dollars / rubies) | Що робить |
+|---|---|---|
+| `primary` | `true` / `false` | Основна валюта (Vault, магазини, роботи). Рівно одна. |
+| `enabled` | `true` | Увімк/вимк. |
+| `name` / `name-plural` | `Dollar / Dollars`, `Ruby / Rubies` | Назви. |
+| `symbol` | `$` / `♦` | Символ. |
+| `format` | `{amount}{symbol}` / `{amount} {symbol}` | Як виглядає сума. |
+| `decimals` | `2` / `0` | Знаків після коми. |
+| `icon` | `GOLD_INGOT` / `EMERALD` | Предмет у меню. |
+| `per-world-group` | `true` / `false` | `true` — свій баланс на кожній карті; `false` — один на сервер. |
+| `starting-balance` | `500` / `0` | Гроші нового гравця. |
+| `starting-balance-per-group` | `{}` | За картами: `hub_group: 0` (або `/ibe startbalance`). |
+| `max-balance` | `-1` | Максимум (`-1` — немає). |
+| `allow-negative` / `min-balance` | `false` / `0` | Чи можна в мінус і наскільки. |
+| `pay.enabled` | `true` | Можна переказувати через `/pay`. |
+| `pay.tax-percent` | `0` | Податок на переказ. |
+| `pay.minimum` | `1` | Мінімальний переказ. |
+| `pay.cooldown-seconds` | `0` / `5` | Перерва між переказами. |
+| `protected-from-wipes` | `false` / `true` | Для вайпу потрібен `--force`. |
+| `permission` | `""` | Хто бачить і використовує (порожньо — усі). |
+| `command.name` / `aliases` | `""` / `rubies [ruby]` | Своя команда: `/rubies give|take|set`. |
+| `show-in-top` | `true` | Показувати в `/baltop`. |
+
+<a id="prices-and-shop"></a>
+## prices.yml і shop.yml
+
+**prices.yml** — `default:` ціни на всіх картах (`WHEAT: 2`); `maps: <карта>:` свої ціни для карти, `0` — там не купується. Предмети не зі списку не купуються. Назви — матеріали Minecraft.
+
+**shop.yml** — `rows` меню, далі `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (хто може купити), `once` (`true` — одна покупка на гравця).
