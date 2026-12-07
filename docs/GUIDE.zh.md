@@ -26,8 +26,8 @@
 | [跨地图转账](#map-transfer) · [赛季](#seasons) | [悬赏](#bounties) · [彩票](#lottery) · [目标](#server-goals) | [备份](#backups) · [更新检查](#update-check) |
 | **3. [付款与交易](#paying-and-trading)** | **10. [商店与捐赠](#shops-and-donations)** | **13. [Discord 与网页面板](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [告示牌](#signs) · [共享账户](#shared-accounts) | [捐赠商店](#donation-shop) · [网站充值](#website-top-up) | **14. [语言、命令、API](#languages-and-api)** |
-| **4. [银行与金钱工具](#bank-and-money-tools)** | [订阅](#subscriptions) | |
-| [银行](#bank) · [纸币](#banknotes) · [贷款](#loans) · [保险](#insurance) | | |
+| **4. [银行与金钱工具](#bank-and-money-tools)** | [订阅](#subscriptions) | **15. [商人（NPC）](#traders)** |
+| [银行](#bank) · [纸币](#banknotes) · [贷款](#loans) · [保险](#insurance) | | [商店](#trader-shop) · [村民交易窗口](#trader-merchant) · [职员](#trader-clerks) |
 | **5. [赚钱](#earning-money)** | | |
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | |
@@ -694,22 +694,69 @@ subscriptions:
 </p>
 
 <a id="holograms"></a>
-### 排行榜全息图
+### 全息图
 
-内置（TextDisplay，无需全息图插件）。站在要放置的位置：
+内置（TextDisplay，无需全息图插件），数量不限，任何地图均可。站到想放的位置，选一个模板即可。
 
-| 命令 | 全息图 |
-|---|---|
-| `/ibholo create top` | 最富有的玩家 |
-| `/ibholo create week` | 本周一以来赚得最多的玩家 |
-| `/ibholo create day` | 今日零点以来赚得最多的玩家 |
-| `/ibholo create spawn_top top dollars survival` | 自定义名称、货币和地图 |
+<a id="hologram-templates"></a>
+**模板** — `/ibholo templates` 列出全部：
 
-- 无数量限制，任意地图 —— 甚至可以在大厅放无政府排行榜：`/ibholo create anarchy_top top anarchy`。
-- `/ibholo set <名称> map|currency|type|size`、`move`、`delete`、`list`、`refresh`。
-- 玩家间转账不算收入；把 `PAY_IN` 加入 `earn-types` 即可计入。
+| 模板 | 显示内容 | 示例 |
+|---|---|---|
+| `top` · `week` · `day` | 首富榜 · 本周收入榜 · 今日收入榜 | `/ibholo create top` |
+| `tops` | 每 8 秒在三个榜单间切换 | `/ibholo create tops anarchy` |
+| `mine` | 剩余矿石进度条、重置倒计时 | `/ibholo create mine hub` |
+| `goal` | 服务器目标：进度条、已筹集、剩余 | `/ibholo create goal fountain` |
+| `lottery` | 奖池和开奖倒计时；点击 — 买彩票 | `/ibholo create lottery` |
+| `toprewards` | 周榜和月榜奖励、距发放时间 | `/ibholo create toprewards` |
+| `halloffame` | 上赛季前 3 名 | `/ibholo create halloffame anarchy` |
+| `bounties` | 最高的 5 个悬赏 | `/ibholo create bounties` |
+| `treasury` · `economy` | 国库 · 总货币量、首富、今日收入 | `/ibholo create economy` |
+| `exchange` · `realty` | 汇率 · 出售中的房屋 | `/ibholo create realty` |
+| `event` | 倒计时，结束后显示“已开始！” | `/ibholo create event 2026-12-31 20:00 新年` |
+| `info` | 自定义文字：规则、公告 | `/ibholo create rules info 规则` |
+| `balance` · `daily` · `welcome` | **个人**：每人看到自己的余额、连签、名字 | `/ibholo create balance` |
+| `button` | 打开菜单的按钮 | `/ibholo create button shop` |
 
-<p align="center"><a href="images/gallery/1.1.2-holograms.png"><img src="images/gallery/1.1.2-holograms.png" width="620"></a><br><sub>最富有的玩家 · 本周与今日收入最高</sub></p>
+- 自定义名称放在最前：`/ibholo create spawn_top top dollars survival`。榜单可显示任意地图 —— 甚至在大厅显示无政府地图的榜单。
+- 活动时间：`2026-12-31 20:00`、`20:00`（下一个）、`+2h30m`、`+1d`。
+- 公告板文字：`/ibholo text rules add &f禁止破坏`，然后 `set 2 <文本>`、`remove 2`、`clear`、`title <文本>`。支持颜色和任意占位符。
+- 修改单个：`/ibholo set <名称> map|currency|size|template|arg|time <值>`；还有 `move <名称>`、`delete <名称>`、`list`、`refresh`。名称被占用也没关系：新全息图会自动获得空闲名称（`top-3`），所以同样的全息图和按钮可以放在任意多处、任意地图。
+
+<a id="hologram-look"></a>
+**外观与动画**
+
+每个模板都有渐变标题、分隔线、顶部旋转的物品、背景和尺寸。动画：`shimmer`（闪光扫过文字）、`gradient`、`wave`、`rainbow`、`pulse`、`blink`、`type`（打字机）、`scroll`；`tops` 翻页，倒计时每秒跳动，物品旋转（`spin`）、上下浮动（`bob`）或摇摆（`swing`）。
+
+```text
+/ibholo set mine-1 animation off            # 此全息图关闭动画
+/ibholo set mine-1 scale 1.5                # 放大
+/ibholo set mine-1 background #B0000000     # 或 none / default
+/ibholo set mine-1 icon DIAMOND             # 或 none；  motion spin|bob|swing|none
+/ibholo set mine-1 width 320                # 更宽的行
+/ibholo set mine-1 scale default            # 恢复模板设置
+```
+
+关闭全部动画：`holograms.animations: false`。文字、颜色、图标和自定义模板都在 `holograms-templates.yml` 中 —— 每行可使用 `{anim:…}`、`{bar:…}`、`{if:…}` 和 `%占位符%`；文件内有完整说明。
+
+<a id="personal-holograms"></a>
+**个人全息图**
+
+`balance`、`daily`、`welcome` 以及任何设置了 `personal: true` 的模板，会向每位玩家显示他自己的数据：同一个全息图，每人看到自己的余额、连签和名字。任何玩家占位符都可用，包括其他插件的 PlaceholderAPI 占位符。
+
+<a id="hologram-buttons"></a>
+**可点击全息图与按钮**
+
+右键打开菜单：`top` 全息图打开排行榜，`lottery` — 买彩票，`daily` — 领取奖励。任意全息图：`/ibholo set <名称> click <动作>`；单独的按钮：`/ibholo create button <动作>`。排行榜会打开它所显示地图的排行榜（大厅里的无政府榜单打开无政府排行榜）。点击兑换、目标、彩票、保险和悬赏时，还会在聊天中发送按钮，把命令填入聊天栏 —— `/exchange rubies dollars `、`/goal give fountain `、`/lottery buy 1`、`/insurance buy 7`、`/bounty set ` —— 玩家补全后按回车。
+
+动作：`bank`、`top`、`history`、`shop`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
+
+> [!NOTE]
+> 基岩版（Geyser）玩家可能无法点击全息图 —— 在旁边放一个[商人](#traders)作为备用。
+
+<p align="center"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="620"></a><br><sub>全息图模板：个人余额、经济、活动、汇率、目标、名人堂、公告板、彩票、矿场、房产、排行榜、国库、欢迎</sub></p>
+
+<p align="center"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="620"></a><br><sub>按钮：邀请好友、全部出售、赞助商店、保险、转账、领地方块、悬赏、历史、共享账户、银行</sub></p>
 
 <a id="join-greeting"></a>
 ### 登录欢迎
@@ -817,6 +864,62 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 ```
 
 事件：`IBTransactionEvent`（可取消）和 `IBBalanceChangeEvent`。
+
+---
+
+<a id="traders"></a>
+## 15. 商人（NPC）
+
+自带商人，无需 Citizens 或其他插件：一个生物 —— 任意职业和群系的村民、流浪商人、猪灵…… —— 站在原地，转向玩家，无敌，头顶有动画名字。点击即打开它的窗口。基岩版玩家照常点击。
+
+即使 WorldGuard 或其他保护禁止生物（大厅的 `mob-spawning deny`），商人也会出现。它们无法被移动、推动或伤害；若被挪开会自动回到原位。
+
+```text
+/ibtrader create miner ore-buyer       # 矿石收购商，自带商品
+/ibtrader set miner name &b&l矿工老王  # 自定义名字
+```
+
+模板（`/ibtrader presets`）：
+
+| 模板 | 作用 | 模式 |
+|---|---|---|
+| `ore-buyer` · `farmer` · `fisher` · `hunter` | 收购矿石、作物、鱼、怪物掉落（有每日上限） | shop |
+| `lumberjack` · `blacksmith` | 收购和出售木材 · 出售工具和盔甲 | shop |
+| `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | 打开银行、兑换、`/realty`、领地方块、彩票 | action |
+| `coin-merchant` | 在村民交易窗口用[硬币](#banknotes)换物品 | merchant |
+
+<a id="trader-shop"></a>
+### 商店 —— 用钱买卖
+
+手持物品：`/ibtrader additem <id> <售价> <收购价> [数量] [库存]`（`0` — 不卖 / 不收；物品完整保存，包括名称和附魔）。`/ibtrader addcommand <id> <价格> <命令>` 出售一条命令 —— 称号、礼包；图标为手中物品。
+
+- 左键买一份，Shift — 一次 8 份；右键卖出，Shift — 全部。底部按钮切换购买 / 出售（基岩版方便）。
+- 收购商（`ore-buyer`、`hunter`……）只收购：玩家右键出售自己的矿石或掉落物；左键点击此类商品会提示。
+- 使用商人所在地图的货币。购买的钱进入国库（`buy-to-treasury`）；收购付出的是新货币或由国库支付（`sell-from-treasury`）。
+- `traders.yml` 中每件商品可设：`stock` 和 `restock-minutes`、每位玩家的 `daily-limit`、`permission`、浮动收购价（每卖出 `price-drop-step` 件降 `price-drop-percent`，不低于 `price-min-percent`，每小时回升）。
+
+<a id="trader-merchant"></a>
+### 村民交易窗口 —— 以物换物
+
+手持玩家将获得的物品：`/ibtrader addtrade <id> <价格> [价格2] [上限]`。价格可以是 `DIAMOND:2`、`EMERALD:5` 或 IB Economy 硬币 `coin:10x5` —— 商人所在地图的 5 枚面值 10 的硬币。
+
+<a id="trader-clerks"></a>
+### 职员 —— 打开菜单
+
+`/ibtrader set <id> action bank` — 点击打开银行（任意[动作](#hologram-buttons)）：银行家、兑换商、房产中介、彩票销售员。
+
+### 外观与管理
+
+```text
+/ibtrader set <id> entity PIGLIN          # profession FARMER · villager-type DESERT · baby on
+/ibtrader set <id> look off               # hologram off · subtitle &7名字下方的文字
+/ibtrader move <id>   ·   list   ·   info <id>   ·   removeitem <id> <n>   ·   delete <id>   ·   open <id> [玩家]
+/ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
+```
+
+全息图或按钮可以打开商人：`/ibholo set <名称> click trader:<id>`。所有数据保存在 `traders.yml`，库存保存在 `traders-state.yml`。→ [设置](CONFIG.zh.md#traders)
+
+<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>模板商人：商店、职员、硬币商人</sub></p>
 
 ---
 

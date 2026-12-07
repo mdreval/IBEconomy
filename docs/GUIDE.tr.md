@@ -26,8 +26,8 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Haritalar arası para](#map-transfer) · [Sezonlar](#seasons) | [Ödüller](#bounties) · [Piyango](#lottery) · [Hedefler](#server-goals) | [Yedekler](#backups) · [Güncellemeler](#update-check) |
 | **3. [Ödeme ve takas](#paying-and-trading)** | **10. [Mağazalar ve bağışlar](#shops-and-donations)** | **13. [Discord ve web paneli](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [Tabelalar](#signs) · [Hesaplar](#shared-accounts) | [Bağış mağazası](#donation-shop) · [Yükleme](#website-top-up) | **14. [Diller, komutlar, API](#languages-and-api)** |
-| **4. [Banka ve para araçları](#bank-and-money-tools)** | [Abonelikler](#subscriptions) | |
-| [Banka](#bank) · [Banknotlar](#banknotes) · [Krediler](#loans) · [Sigorta](#insurance) | | |
+| **4. [Banka ve para araçları](#bank-and-money-tools)** | [Abonelikler](#subscriptions) | **15. [Tüccarlar (NPC)](#traders)** |
+| [Banka](#bank) · [Banknotlar](#banknotes) · [Krediler](#loans) · [Sigorta](#insurance) | | [Dükkân](#trader-shop) · [Köylü penceresi](#trader-merchant) · [Görevliler](#trader-clerks) |
 | **5. [Para kazanmak](#earning-money)** | | |
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | |
@@ -694,22 +694,69 @@ subscriptions:
 </p>
 
 <a id="holograms"></a>
-### Sıralama hologramları
+### Hologramlar
 
-Yerleşik (TextDisplay, hologram eklentisi yok). Olması gereken yerde durun:
+Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritada. İstediğin yerde dur ve bir şablon seç.
 
-| Komut | Hologram |
-|---|---|
-| `/ibholo create top` | en zenginler |
-| `/ibholo create week` | pazartesiden beri en çok kazananlar |
-| `/ibholo create day` | gece yarısından beri en çok kazananlar |
-| `/ibholo create spawn_top top dollars survival` | özel ad, para birimi ve harita |
+<a id="hologram-templates"></a>
+**Şablonlar** — `/ibholo templates` hepsini gösterir:
 
-- Sınır yok, herhangi bir harita — hub'da anarşi sıralaması bile: `/ibholo create anarchy_top top anarchy`.
-- `/ibholo set <ad> map|currency|type|size`, `move`, `delete`, `list`, `refresh`.
-- Oyuncular arası ödemeler kazanç değildir; saymak için `earn-types` listesine `PAY_IN` ekleyin.
+| Şablon | Gösterir | Örnek |
+|---|---|---|
+| `top` · `week` · `day` | en zenginler · haftanın en çok kazananları · günün | `/ibholo create top` |
+| `tops` | 8 saniyede bir üçü arasında geçer | `/ibholo create tops anarchy` |
+| `mine` | kalan maden çubukla, yenilenme sayacı | `/ibholo create mine hub` |
+| `goal` | bir sunucu hedefi: çubuk, toplanan, kalan | `/ibholo create goal fountain` |
+| `lottery` | ödül havuzu ve çekiliş sayacı; tıkla — bilet al | `/ibholo create lottery` |
+| `toprewards` | haftanın ve ayın ödülleri, ödemeye kalan süre | `/ibholo create toprewards` |
+| `halloffame` | son sezonun ilk 3'ü | `/ibholo create halloffame anarchy` |
+| `bounties` | en yüksek 5 ödül | `/ibholo create bounties` |
+| `treasury` · `economy` | hazine · tüm para, en zengin, bugün kazanılan | `/ibholo create economy` |
+| `exchange` · `realty` | döviz kurları · satılık evler | `/ibholo create realty` |
+| `event` | geri sayım, sonra «Başladı!» | `/ibholo create event 2026-12-31 20:00 Yılbaşı` |
+| `info` | kendi satırların: kurallar, haberler | `/ibholo create rules info Kurallar` |
+| `balance` · `daily` · `welcome` | **kişisel**: herkes kendi parasını, serisini, adını görür | `/ibholo create balance` |
+| `button` | menü açan bir düğme | `/ibholo create button shop` |
 
-<p align="center"><a href="images/gallery/1.1.2-holograms.png"><img src="images/gallery/1.1.2-holograms.png" width="620"></a><br><sub>En zenginler · bu hafta ve bugün en çok kazananlar</sub></p>
+- Önce kendi adın: `/ibholo create spawn_top top dollars survival`. Bir top herhangi bir haritayı gösterebilir — hub'da Anarşi topunu bile.
+- Etkinlik zamanı: `2026-12-31 20:00`, `20:00` (bir sonraki), `+2h30m`, `+1d`.
+- Pano satırları: `/ibholo text rules add &fGrief yasak`, sonra `set 2 <metin>`, `remove 2`, `clear`, `title <metin>`. Renkler ve her placeholder çalışır.
+- Birini değiştir: `/ibholo set <ad> map|currency|size|template|arg|time <değer>`; ayrıca `move <ad>`, `delete <ad>`, `list`, `refresh`. Dolu ad sorun değil: yeni hologram boş bir ad alır (`top-3`), yani aynı hologram ve düğmeler istediğin kadar yere, her haritaya konabilir.
+
+<a id="hologram-look"></a>
+**Görünüm ve animasyonlar**
+
+Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyası, arka planı ve boyutu var. Animasyonlar: `shimmer` (metinde bir parıltı geçer), `gradient`, `wave`, `rainbow`, `pulse`, `blink`, `type` (daktilo), `scroll`; `tops` sayfa çevirir, sayaçlar her saniye işler, eşya döner (`spin`), iner-çıkar (`bob`) ya da sallanır (`swing`).
+
+```text
+/ibholo set mine-1 animation off            # bu hologram animasyonsuz
+/ibholo set mine-1 scale 1.5                # daha büyük
+/ibholo set mine-1 background #B0000000     # ya da none / default
+/ibholo set mine-1 icon DIAMOND             # ya da none;  motion spin|bob|swing|none
+/ibholo set mine-1 width 320                # daha geniş satırlar
+/ibholo set mine-1 scale default            # şablona dön
+```
+
+Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, simgeler ve kendi şablonların `holograms-templates.yml` içinde — her satır `{anim:…}`, `{bar:…}`, `{if:…}` ve `%placeholder%` kullanabilir; dosya her şeyi açıklar.
+
+<a id="personal-holograms"></a>
+**Kişisel hologramlar**
+
+`balance`, `daily`, `welcome` ve `personal: true` olan her şablon her oyuncuya kendi sayılarını gösterir: tek hologram, ama herkes kendi bakiyesini, serisini ve adını görür. Her oyuncu placeholder'ı çalışır, diğer eklentilerin PlaceholderAPI placeholder'ları da.
+
+<a id="hologram-buttons"></a>
+**Tıklanabilir hologramlar ve düğmeler**
+
+Sağ tık bir menü açar: `top` hologramı topu, `lottery` — bileti, `daily` — ödülü açar. Herhangi bir hologram: `/ibholo set <ad> click <eylem>`; ayrı düğme: `/ibholo create button <eylem>`. Bir top, gösterdiği haritanın topunu açar (hub'daki Anarşi topu Anarşi topunu açar). Döviz, hedef, piyango, sigorta ve ödül tıklamaları ayrıca sohbete, komutu sohbet satırına koyan düğmeler gönderir — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; oyuncu tamamlar ve Enter'a basar.
+
+Eylemler: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
+
+> [!NOTE]
+> Bedrock (Geyser) oyuncuları hologramlara tıklayamayabilir — yedek olarak yanına bir [tüccar](#traders) koy.
+
+<p align="center"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="620"></a><br><sub>Hologram şablonları: kişisel bakiye, ekonomi, etkinlik, kurlar, hedef, şöhret salonu, pano, piyango, maden, emlak, sıralamalar, hazine, karşılama</sub></p>
+
+<p align="center"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="620"></a><br><sub>Düğmeler: arkadaş davet et, hepsini sat, bağış mağazası, sigorta, para gönder, koruma blokları, ödüller, geçmiş, ortak hesaplar, banka</sub></p>
 
 <a id="join-greeting"></a>
 ### Girişte karşılama
@@ -817,6 +864,62 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 ```
 
 Olaylar: `IBTransactionEvent` (iptal edilebilir) ve `IBBalanceChangeEvent`.
+
+---
+
+<a id="traders"></a>
+## 15. Tüccarlar (NPC)
+
+Kendi tüccarların, Citizens veya başka eklenti olmadan: bir mob — her meslekten ve biyomdan köylü, gezgin tüccar, piglin... — yerinde durur, oyunculara döner, ölümsüzdür ve başının üstünde animasyonlu bir adı vardır. Tıklamak penceresini açar. Bedrock oyuncuları her zamanki gibi tıklar.
+
+Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerde bile görünür (hub'da `mob-spawning deny`). Taşınamaz, itilemez, vurulamaz; bir şey tüccarı kaydırırsa yerine döner.
+
+```text
+/ibtrader create miner ore-buyer       # maden alıcısı, eşyalarıyla birlikte
+/ibtrader set miner name &b&lMadenci Ali  # kendi adı
+```
+
+Şablonlar (`/ibtrader presets`):
+
+| Şablon | Ne yapar | Mod |
+|---|---|---|
+| `ore-buyer` · `farmer` · `fisher` · `hunter` | maden, ürün, balık, mob ganimeti alır (günlük limitlerle) | shop |
+| `lumberjack` · `blacksmith` | odun alır ve satar · alet ve zırh satar | shop |
+| `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | bankayı, döviz bürosunu, `/realty`, koruma bloklarını, piyangoyu açar | action |
+| `coin-merchant` | köylü penceresinde [paralar](#banknotes) karşılığı eşya | merchant |
+
+<a id="trader-shop"></a>
+### Dükkân — para karşılığı alır ve satar
+
+Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [adet] [stok]` (`0` — satmaz / almaz; eşya adı ve büyüleriyle bütün olarak kaydedilir). `/ibtrader addcommand <id> <fiyat> <komut>` bir komut satar — rütbe, kit; simge eldeki eşyadır.
+
+- Sol tık bir parti alır, Shift — bir kerede 8; sağ tık satar, Shift — hepsini. Alttaki düğme alma / satma arasında geçiş yapar (Bedrock'ta kullanışlı).
+- Alıcı (`ore-buyer`, `hunter`...) sadece satın alır: oyuncu kendi madenini veya ganimetini sağ tıkla satar; böyle bir eşyaya sol tık bunu hatırlatır.
+- Tüccarın durduğu haritanın parası. Alımlar hazineye gider (`buy-to-treasury`); tüccarın aldıkları yeni paradır ya da hazine öder (`sell-from-treasury`).
+- `traders.yml` içinde eşya başına: `stock` ve `restock-minutes`, oyuncu başına `daily-limit`, `permission`, değişken alış fiyatı (her `price-drop-step` satışta `price-drop-percent`, `price-min-percent` altına inmez, her saat toparlanır).
+
+<a id="trader-merchant"></a>
+### Köylü penceresi — eşyaya eşya
+
+Oyuncunun alacağını eline al: `/ibtrader addtrade <id> <fiyat> [fiyat2] [limit]`. Fiyat `DIAMOND:2`, `EMERALD:5` ya da IB Economy paraları `coin:10x5` — tüccarın haritasından 10'luk 5 para.
+
+<a id="trader-clerks"></a>
+### Görevliler — menü açar
+
+`/ibtrader set <id> action bank` — tıklama bankayı açar (herhangi bir [eylem](#hologram-buttons)): bankacı, sarraf, emlakçı, piyango satıcısı.
+
+### Görünüm ve yönetim
+
+```text
+/ibtrader set <id> entity PIGLIN          # profession FARMER · villager-type DESERT · baby on
+/ibtrader set <id> look off               # hologram off · subtitle &7Adın altındaki satır
+/ibtrader move <id>   ·   list   ·   info <id>   ·   removeitem <id> <n>   ·   delete <id>   ·   open <id> [oyuncu]
+/ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
+```
+
+Bir hologram ya da düğme tüccar açabilir: `/ibholo set <ad> click trader:<id>`. Her şey `traders.yml` içinde, stok `traders-state.yml` içinde saklanır. → [Ayarlar](CONFIG.tr.md#traders)
+
+<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı</sub></p>
 
 ---
 

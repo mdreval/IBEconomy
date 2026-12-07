@@ -26,8 +26,8 @@ Jede Einstellung mit Standardwert: <a href="CONFIG.de.md"><b>Konfigurationshandb
 | [Geld zwischen Karten](#map-transfer) · [Saisons](#seasons) | [Kopfgeld](#bounties) · [Lotterie](#lottery) · [Ziele](#server-goals) | [Backups](#backups) · [Updates](#update-check) |
 | **3. [Zahlen und Handeln](#paying-and-trading)** | **10. [Shops und Spenden](#shops-and-donations)** | **13. [Discord und Web-Panel](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [Schilder](#signs) · [Konten](#shared-accounts) | [Spenden-Shop](#donation-shop) · [Aufladung](#website-top-up) | **14. [Sprachen, Befehle, API](#languages-and-api)** |
-| **4. [Bank und Geldwerkzeuge](#bank-and-money-tools)** | [Abos](#subscriptions) | |
-| [Bank](#bank) · [Banknoten](#banknotes) · [Kredite](#loans) · [Versicherung](#insurance) | | |
+| **4. [Bank und Geldwerkzeuge](#bank-and-money-tools)** | [Abos](#subscriptions) | **15. [Händler (NPC)](#traders)** |
+| [Bank](#bank) · [Banknoten](#banknotes) · [Kredite](#loans) · [Versicherung](#insurance) | | [Shop](#trader-shop) · [Dorfbewohner-Fenster](#trader-merchant) · [Angestellte](#trader-clerks) |
 | **5. [Geld verdienen](#earning-money)** | | |
 | [Spielzeit](#playtime-reward) · [Täglich](#daily-reward) · [Mobs und Erz](#mobs-and-ore) | | |
 | [Minen](#mines) · [/sell](#sell) · [Top-Belohnungen](#top-rewards) | | |
@@ -694,22 +694,69 @@ subscriptions:
 </p>
 
 <a id="holograms"></a>
-### Top-Hologramme
+### Hologramme
 
-Eingebaut (TextDisplay, kein Hologramm-Plugin). Stell dich dorthin, wo es stehen soll:
+Eingebaut (TextDisplay, ohne Hologramm-Plugin), beliebig viele, auf jeder Karte. Stell dich an die Stelle und wähle eine Vorlage.
 
-| Befehl | Hologramm |
-|---|---|
-| `/ibholo create top` | die reichsten Spieler |
-| `/ibholo create week` | die Top-Verdiener seit Montag |
-| `/ibholo create day` | die Top-Verdiener seit Mitternacht |
-| `/ibholo create spawn_top top dollars survival` | eigener Name, Währung und Karte |
+<a id="hologram-templates"></a>
+**Vorlagen** — `/ibholo templates` listet alle:
 
-- Kein Limit, jede Karte — sogar das Anarchie-Top im Hub: `/ibholo create anarchy_top top anarchy`.
-- `/ibholo set <Name> map|currency|type|size`, `move`, `delete`, `list`, `refresh`.
-- Überweisungen zwischen Spielern sind kein Verdienst; `PAY_IN` zu `earn-types` hinzufügen, um sie zu zählen.
+| Vorlage | Zeigt | Beispiel |
+|---|---|---|
+| `top` · `week` · `day` | die Reichsten · Top-Verdiener der Woche · des Tages | `/ibholo create top` |
+| `tops` | blättert alle drei alle 8 Sekunden durch | `/ibholo create tops anarchy` |
+| `mine` | restliches Erz mit Balken, Auffüll-Timer | `/ibholo create mine hub` |
+| `goal` | ein Serverziel: Balken, gesammelt, offen | `/ibholo create goal fountain` |
+| `lottery` | Jackpot und Ziehungs-Timer; Klick — Los kaufen | `/ibholo create lottery` |
+| `toprewards` | Preise der Woche und des Monats, Zeit bis zur Auszahlung | `/ibholo create toprewards` |
+| `halloffame` | Top 3 der letzten Saison | `/ibholo create halloffame anarchy` |
+| `bounties` | die 5 höchsten Kopfgelder | `/ibholo create bounties` |
+| `treasury` · `economy` | Staatskasse · alles Geld, der Reichste, heute verdient | `/ibholo create economy` |
+| `exchange` · `realty` | Wechselkurse · Häuser auf dem Markt | `/ibholo create realty` |
+| `event` | ein Countdown, dann „Hat begonnen!" | `/ibholo create event 2026-12-31 20:00 Neujahr` |
+| `info` | eigene Zeilen: Regeln, News | `/ibholo create rules info Regeln` |
+| `balance` · `daily` · `welcome` | **persönlich**: jeder sieht sein Geld, seine Serie, seinen Namen | `/ibholo create balance` |
+| `button` | ein Knopf, der ein Menü öffnet | `/ibholo create button shop` |
 
-<p align="center"><a href="images/gallery/1.1.2-holograms.png"><img src="images/gallery/1.1.2-holograms.png" width="620"></a><br><sub>Reichste Spieler · Top-Verdiener dieser Woche und heute</sub></p>
+- Eigener Name zuerst: `/ibholo create spawn_top top dollars survival`. Ein Top kann jede Karte zeigen — sogar das Anarchie-Top im Hub.
+- Event-Zeit: `2026-12-31 20:00`, `20:00` (die nächste), `+2h30m`, `+1d`.
+- Zeilen der Infotafel: `/ibholo text rules add &fKein Griefing`, dann `set 2 <Text>`, `remove 2`, `clear`, `title <Text>`. Farben und alle Platzhalter funktionieren.
+- Eines ändern: `/ibholo set <Name> map|currency|size|template|arg|time <Wert>`; dazu `move <Name>`, `delete <Name>`, `list`, `refresh`. Ein vergebener Name stört nicht: das neue Hologramm bekommt einen freien (`top-3`) — gleiche Hologramme und Knöpfe beliebig oft, an jedem Ort, auf jeder Karte.
+
+<a id="hologram-look"></a>
+**Aussehen und Animationen**
+
+Jede Vorlage hat einen Titel mit Farbverlauf, eine Trennlinie, einen drehenden Gegenstand darüber, einen Hintergrund und eine Größe. Animationen: `shimmer` (ein Glanz läuft über den Text), `gradient`, `wave`, `rainbow`, `pulse`, `blink`, `type` (Schreibmaschine), `scroll`; `tops` blättert, Timer ticken jede Sekunde, der Gegenstand dreht sich (`spin`), wippt (`bob`) oder schwingt (`swing`).
+
+```text
+/ibholo set mine-1 animation off            # dieses Hologramm ohne Animationen
+/ibholo set mine-1 scale 1.5                # größer
+/ibholo set mine-1 background #B0000000     # oder none / default
+/ibholo set mine-1 icon DIAMOND             # oder none;  motion spin|bob|swing|none
+/ibholo set mine-1 width 320                # breitere Zeilen
+/ibholo set mine-1 scale default            # zurück zur Vorlage
+```
+
+Alle Animationen aus: `holograms.animations: false`. Texte, Farben, Symbole und eigene Vorlagen stehen in `holograms-templates.yml` — jede Zeile kann `{anim:…}`, `{bar:…}`, `{if:…}` und `%Platzhalter%` nutzen; die Datei erklärt alles.
+
+<a id="personal-holograms"></a>
+**Persönliche Hologramme**
+
+`balance`, `daily`, `welcome` und jede Vorlage mit `personal: true` zeigen jedem Spieler seine eigenen Zahlen: ein Hologramm, und jeder sieht seinen Kontostand, seine Serie und seinen Namen. Jeder Spieler-Platzhalter funktioniert, auch PlaceholderAPI-Platzhalter anderer Plugins.
+
+<a id="hologram-buttons"></a>
+**Klickbare Hologramme und Knöpfe**
+
+Rechtsklick öffnet ein Menü: das Hologramm `top` öffnet das Top, `lottery` — ein Los, `daily` — die Belohnung. Jedes Hologramm: `/ibholo set <Name> click <Aktion>`; ein eigener Knopf: `/ibholo create button <Aktion>`. Ein Top öffnet das Top der Karte, die es zeigt (das Anarchie-Top im Hub öffnet das Anarchie-Top). Klicks auf Wechsel, Ziel, Lotterie, Versicherung und Kopfgeld schicken außerdem Chat-Knöpfe, die den Befehl in die Chatzeile setzen — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —, der Spieler ergänzt ihn und drückt Enter.
+
+Aktionen: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `command:<Spielerbefehl>`, `console:<Konsolenbefehl mit %player%>`. Dieselben Aktionen öffnen Menüs aus NPCs anderer Plugins: `ibe open %player% <Aktion>`.
+
+> [!NOTE]
+> Bedrock-Spieler (Geyser) können Hologramme eventuell nicht anklicken — stell einen [Händler](#traders) daneben als Ersatz.
+
+<p align="center"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="620"></a><br><sub>Hologramm-Vorlagen: persönlicher Kontostand, Wirtschaft, Event, Kurse, Ziel, Ruhmeshalle, Infotafel, Lotterie, Mine, Immobilien, Tops, Staatskasse, Begrüßung</sub></p>
+
+<p align="center"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="620"></a><br><sub>Knöpfe: Freund einladen, alles verkaufen, Spendenshop, Versicherung, Geld senden, Grundstücksblöcke, Kopfgelder, Verlauf, Gemeinschaftskonten, Bank</sub></p>
 
 <a id="join-greeting"></a>
 ### Begrüßung beim Beitritt
@@ -817,6 +864,62 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 ```
 
 Events: `IBTransactionEvent` (abbrechbar) und `IBBalanceChangeEvent`.
+
+---
+
+<a id="traders"></a>
+## 15. Händler (NPC)
+
+Eigene Händler, ohne Citizens oder andere Plugins: ein Mob — ein Dorfbewohner jedes Berufs und Bioms, ein fahrender Händler, ein Piglin... — steht still, dreht sich zu Spielern, ist unverwundbar und hat einen animierten Namen über dem Kopf. Ein Klick öffnet sein Fenster. Bedrock-Spieler klicken wie gewohnt.
+
+Händler erscheinen auch dort, wo WorldGuard oder ein anderer Schutz Mobs verbietet (`mob-spawning deny` im Hub). Sie lassen sich nicht verschieben, schubsen oder verletzen; wird einer verschoben, kehrt er zurück.
+
+```text
+/ibtrader create miner ore-buyer       # ein Erzhändler, schon mit Waren
+/ibtrader set miner name &b&lBergmann Jo  # eigener Name
+```
+
+Vorlagen (`/ibtrader presets`):
+
+| Vorlage | Was er tut | Modus |
+|---|---|---|
+| `ore-buyer` · `farmer` · `fisher` · `hunter` | kauft Erz, Ernte, Fisch, Mob-Drops an (mit Tageslimits) | shop |
+| `lumberjack` · `blacksmith` | kauft und verkauft Holz · verkauft Werkzeug und Rüstung | shop |
+| `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | öffnet Bank, Umtausch, `/realty`, Grundstücksblöcke, Lotterie | action |
+| `coin-merchant` | Gegenstände für [Münzen](#banknotes) im Dorfbewohner-Fenster | merchant |
+
+<a id="trader-shop"></a>
+### Shop — kauft und verkauft für Geld
+
+Gegenstand in die Hand: `/ibtrader additem <id> <Kaufpreis> <Ankaufpreis> [Anzahl] [Vorrat]` (`0` — wird nicht verkauft / nicht angekauft; der Gegenstand wird komplett gespeichert, mit Name und Verzauberungen). `/ibtrader addcommand <id> <Preis> <Befehl>` verkauft einen Befehl — Rang, Kit; Symbol ist der Gegenstand in der Hand.
+
+- Linksklick kauft ein Los, Shift — 8 auf einmal; Rechtsklick verkauft, Shift — alles. Der Knopf unten schaltet Kaufen / Verkaufen um (praktisch auf Bedrock).
+- Ein Aufkäufer (`ore-buyer`, `hunter`...) kauft nur an: der Spieler verkauft sein Erz oder seine Beute mit Rechtsklick; ein Linksklick auf so einen Artikel gibt einen Hinweis.
+- Geld der Karte, auf der der Händler steht. Käufe gehen in die Staatskasse (`buy-to-treasury`); Ankäufe sind neues Geld oder aus der Staatskasse (`sell-from-treasury`).
+- Pro Angebot in `traders.yml`: `stock` und `restock-minutes`, `daily-limit` pro Spieler, `permission`, schwankender Ankaufpreis (`price-drop-percent` je `price-drop-step` verkauft, nie unter `price-min-percent`, erholt sich stündlich).
+
+<a id="trader-merchant"></a>
+### Dorfbewohner-Fenster — Ware gegen Ware
+
+Nimm in die Hand, was der Spieler bekommt: `/ibtrader addtrade <id> <Preis> [Preis2] [Limit]`. Ein Preis ist `DIAMOND:2`, `EMERALD:5` oder IB-Economy-Münzen `coin:10x5` — 5 Münzen zu 10 der Karte des Händlers.
+
+<a id="trader-clerks"></a>
+### Angestellte — öffnen ein Menü
+
+`/ibtrader set <id> action bank` — ein Klick öffnet die Bank (jede [Aktion](#hologram-buttons)): Bankier, Geldwechsler, Makler, Lotterieverkäufer.
+
+### Aussehen und Verwaltung
+
+```text
+/ibtrader set <id> entity PIGLIN          # profession FARMER · villager-type DESERT · baby on
+/ibtrader set <id> look off               # hologram off · subtitle &7Zeile unter dem Namen
+/ibtrader move <id>   ·   list   ·   info <id>   ·   removeitem <id> <n>   ·   delete <id>   ·   open <id> [Spieler]
+/ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
+```
+
+Ein Hologramm oder Knopf kann einen Händler öffnen: `/ibholo set <Name> click trader:<id>`. Alles wird in `traders.yml` gespeichert, der Vorrat in `traders-state.yml`. → [Einstellungen](CONFIG.de.md#traders)
+
+<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Händler aus den Vorlagen: Läden, Angestellte, Münzhändler</sub></p>
 
 ---
 

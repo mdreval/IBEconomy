@@ -49,6 +49,7 @@ permissions:
       ibeconomy.update.notify: true
       ibeconomy.realty.admin: true
       ibeconomy.mine.admin: true
+      ibeconomy.trader.admin: true
       ibeconomy.goal.admin: true
       ibeconomy.toprewards.admin: true
       ibeconomy.privat.admin: true
@@ -181,7 +182,7 @@ permissions:
     description: Open, break and edit other players' shop chests and signs
     default: op
   ibeconomy.holo:
-    description: /ibholo — top holograms
+    description: /ibholo — holograms (templates, animations, buttons)
     default: op
   ibeconomy.update.notify:
     description: Told on join when a new IB Economy version is out
@@ -204,6 +205,12 @@ permissions:
     default: op
   ibeconomy.earn:
     description: Get money for mobs and ore (earnings section)
+    default: true
+  ibeconomy.trader.admin:
+    description: /ibtrader — create and set up traders (NPC)
+    default: op
+  ibeconomy.trader.use:
+    description: Trade with traders (NPC)
     default: true
   ibeconomy.mine.admin:
     description: /ibmine — create and manage refilling mines

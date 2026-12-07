@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 1
+config-version: 2
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -1048,48 +1048,107 @@ signs:
     sellall: "&1"
 
 # ----------------------------------------------------------------------------
-#  Голограммы топа / Top holograms
+#  Голограммы / Holograms
 # ----------------------------------------------------------------------------
-# Встроенные, без других плагинов (TextDisplay, 1.19.4+). Голограмм может быть сколько угодно, любых видов,
-# на любых картах. Встаньте в нужное место:
-#   /ibholo create top     — самые богатые
-#   /ibholo create week    — кто больше заработал за неделю (с понедельника)
-#   /ibholo create day     — кто больше заработал за день (с полуночи)
-# Имя даётся само (top-1, top-2, week-1...). Своё имя: /ibholo create spawn_top top. Имена не повторяются:
-# занятое имя не трогает старую голограмму, а предлагает свободное. Перенести готовую — /ibholo move <имя>.
-# Карта может быть любой, не только та, где вы стоите: в хабе можно показать топ анархии.
-#   /ibholo create top anarchy                    — топ карты Anarchy, где бы голограмма ни стояла
-#   /ibholo create day rubies virus               — своя валюта и карта (в любом порядке)
-#   /ibholo set <имя> map <карта|here>            — сменить карту у готовой голограммы (here — где стоит)
-#   /ibholo set <имя> currency|type|size <значение>, а также move, delete, list (имена и карты), refresh.
-# refresh-minutes — как часто обновляются все голограммы (1 — каждую минуту; refresh — сразу).
-# Сохраняются в holograms.yml (поле map можно поправить руками и сделать /ibe reload).
-# earn-types — какие операции считаются заработком. Переводы между игроками (/pay, /trade, таблички [Trade]) —
-# не заработок; чтобы считать и их, добавьте PAY_IN.
+# Встроенные, без других плагинов (TextDisplay, 1.19.4+). Сколько угодно, на любых картах. Встаньте в нужное место:
+#   /ibholo create <шаблон> [аргумент]        — имя даётся само (mine-1, top-2...)
+#   /ibholo create <имя> <шаблон> [аргумент]  — своё имя
+#   /ibholo templates                         — все шаблоны
+# Шаблоны (holograms-templates.yml — тексты, цвета, значки, анимации, свои шаблоны):
+#   top, week, day, tops (листает топы), mine <шахта>, goal <цель>, lottery, toprewards, halloffame <карта>, bounties,
+#   treasury, economy, exchange, realty, event <время> [название], info [заголовок], balance, daily, welcome (личные:
+#   каждый видит свои цифры), button <действие> (кнопка: bank, shop, daily, top, pay, realty, privat-shop, lottery...).
+#   /ibholo create event 2026-12-31 20:00 Новый год    /ibholo create event +2h Турнир    /ibholo create event 20:00 Ивент
+#   /ibholo create rules info Правила                  /ibholo text rules add &fНе гриферить
+#   /ibholo create button shop                         /ibholo create mine-board mine hub
+# У готовой: /ibholo set <имя> template|arg|map|currency|size|animation|scale|background|icon|motion|click|width|time <значение>
+#   (default — вернуть как в шаблоне), move, delete, list, refresh, text <имя> add|set|remove|clear|title.
+# Карта топа может быть любой: /ibholo create top anarchy — топ Анархии где угодно (в хабе тоже).
+# animations — анимации всех голограмм (у каждой своя: /ibholo set <имя> animation on|off).
+# animation-ticks — скорость кадров (2 — 10 кадров в секунду). clicks — клики по голограммам (кнопки, меню).
+# view-distance — с какого расстояния голограмма обновляется и личные голограммы показываются игроку.
+# height — на сколько блоков выше ваших ног ставится голограмма. separator — линия {line} в шаблонах.
+# size — строк в топе по умолчанию. earn-types — какие операции считаются заработком (топы недели и дня).
+# Переводы между игроками (/pay, /trade, таблички [Trade]) — не заработок; чтобы считать и их, добавьте PAY_IN.
+# Сохраняются в holograms.yml (можно править руками и сделать /ibe reload).
 #
-# Built in, no other plugin (TextDisplay, 1.19.4+). Any number of holograms, of any kind, on any map.
-# Stand where you want it:
-#   /ibholo create top     — the richest
-#   /ibholo create week    — top earners this week (since Monday)
-#   /ibholo create day     — top earners today (since midnight)
-# The name is given automatically (top-1, top-2, week-1...). Own name: /ibholo create spawn_top top. Names are unique:
-# a taken name leaves the old hologram alone and suggests a free one. Move an existing one — /ibholo move <name>.
-# The map can be any map, not only the one you stand on: the hub can show the Anarchy top.
-#   /ibholo create top anarchy                    — the Anarchy top wherever the hologram stands
-#   /ibholo create day rubies virus               — own currency and map (any order)
-#   /ibholo set <name> map <map|here>             — change the map of an existing hologram (here — where it stands)
-#   /ibholo set <name> currency|type|size <value>, also move, delete, list (names and maps), refresh.
-# refresh-minutes — how often all holograms are refreshed (1 — every minute; refresh — right now).
-# Saved in holograms.yml (the map field can be edited by hand, then /ibe reload).
-# earn-types — which operations count as earnings. Transfers between players (/pay, /trade, [Trade] signs) are not
-# earnings; add PAY_IN to count them too.
+# Built in, no other plugin (TextDisplay, 1.19.4+). Any number, on any map. Stand where you want it:
+#   /ibholo create <template> [argument]        — the name is given automatically (mine-1, top-2...)
+#   /ibholo create <name> <template> [argument] — own name
+#   /ibholo templates                           — all templates
+# Templates (holograms-templates.yml — texts, colours, icons, animations, your own templates):
+#   top, week, day, tops (flips through tops), mine <mine>, goal <goal>, lottery, toprewards, halloffame <map>, bounties,
+#   treasury, economy, exchange, realty, event <time> [title], info [title], balance, daily, welcome (personal: each
+#   player sees own numbers), button <action> (bank, shop, daily, top, pay, realty, privat-shop, lottery...).
+#   /ibholo create event 2026-12-31 20:00 New Year    /ibholo create event +2h Tournament    /ibholo create event 20:00 Event
+#   /ibholo create rules info Rules                   /ibholo text rules add &fNo griefing
+#   /ibholo create button shop                        /ibholo create mine-board mine hub
+# An existing one: /ibholo set <name> template|arg|map|currency|size|animation|scale|background|icon|motion|click|width|time
+#   <value> (default — back to the template), move, delete, list, refresh, text <name> add|set|remove|clear|title.
+# A top can show any map: /ibholo create top anarchy — the Anarchy top anywhere (the hub too).
+# animations — animations of all holograms (each one too: /ibholo set <name> animation on|off).
+# animation-ticks — frame speed (2 — 10 frames a second). clicks — clicking holograms (buttons, menus).
+# view-distance — from how far a hologram is refreshed and personal holograms are shown to a player.
+# height — how many blocks above your feet a hologram is placed. separator — the {line} line in templates.
+# size — top lines by default. earn-types — which operations count as earnings (week and day tops).
+# Transfers between players (/pay, /trade, [Trade] signs) are not earnings; add PAY_IN to count them too.
+# Saved in holograms.yml (edit by hand, then /ibe reload).
 holograms:
   enabled: true
   command: ibholo
   aliases: [ibhologram]
   size: 10
-  refresh-minutes: 1
-  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]
+  animations: true
+  animation-ticks: 2
+  clicks: true
+  click-cooldown-ms: 600
+  view-distance: 48
+  height: 1.2
+  separator: "&8&m                                        "
+  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, TRADER_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]
+
+# ----------------------------------------------------------------------------
+#  Торговцы (NPC) / Traders (NPC)
+# ----------------------------------------------------------------------------
+# Свои торговцы, без других плагинов: моб (житель любой профессии, странствующий торговец, пиглин...) с голограммой.
+# Встаньте на место и введите /ibtrader create <id> [заготовка|моб]:
+#   /ibtrader create miner ore-buyer   — скупщик руды; заготовки: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith,
+#                                        banker, exchanger, realtor, privat-seller, lottery, coin-merchant (/ibtrader presets)
+#   /ibtrader create bob villager      — пустой житель
+# Товары: /ibtrader additem <id> <цена покупки> <цена скупки> [штук] [запас] — предмет из руки (0 — не продаёт/не скупает);
+#   /ibtrader addcommand <id> <цена> <команда с %player%> — товар-команда (ранг, кит); /ibtrader addtrade <id> <цена> [цена2]
+#   [лимит] — сделка в окне жителя за предмет в руке (цена: DIAMOND:2 или coin:10x5); removeitem, removetrade, info.
+# Внешний вид: /ibtrader set <id> name|entity|profession|villager-type|baby|look|mode|action|currency|hologram|subtitle <значение>,
+#   move, delete, list, open <id> [игрок]. Голограмма или кнопка может открыть торговца: click trader:<id>, /ibe open <игрок> trader:<id>.
+# Деньги — карты, где стоит торговец. buy-to-treasury — деньги за покупки идут в казну.
+# sell-from-treasury — за скупку платит казна (если в казне не хватает — скупка не проходит); false — новые деньги, как /sell.
+# look-at-players — поворачивается к ближайшему игроку. name-animation — анимация имени над головой (none — без неё).
+# Торговцы и товары — в traders.yml (там же описание всех настроек и заготовки).
+#
+# Own traders, no other plugin: a mob (a villager of any profession, wandering trader, piglin...) with a hologram.
+# Stand on the spot and type /ibtrader create <id> [preset|mob]:
+#   /ibtrader create miner ore-buyer   — an ore buyer; presets: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith,
+#                                        banker, exchanger, realtor, privat-seller, lottery, coin-merchant (/ibtrader presets)
+#   /ibtrader create bob villager      — an empty villager
+# Goods: /ibtrader additem <id> <buy price> <buy-back price> [amount] [stock] — the item in your hand (0 — not sold/bought);
+#   /ibtrader addcommand <id> <price> <command with %player%> — a command offer (rank, kit); /ibtrader addtrade <id> <cost>
+#   [cost2] [limit] — a villager-window trade for the item in your hand (cost: DIAMOND:2 or coin:10x5); removeitem, removetrade, info.
+# Look: /ibtrader set <id> name|entity|profession|villager-type|baby|look|mode|action|currency|hologram|subtitle <value>,
+#   move, delete, list, open <id> [player]. A hologram or button can open a trader: click trader:<id>, /ibe open <player> trader:<id>.
+# Money is the money of the map the trader stands on. buy-to-treasury — money from purchases goes to the treasury.
+# sell-from-treasury — the treasury pays for buy-backs (not enough in it — the sale fails); false — new money, like /sell.
+# look-at-players — turns to the nearest player. name-animation — animation of the name above the head (none — off).
+# Traders and goods are in traders.yml (with every setting explained and the presets).
+traders:
+  enabled: true
+  command: ibtrader
+  aliases: [ibnpc, traders]
+  look-at-players: true
+  animations: true
+  name-animation: "shimmer,#FFD36E,#FFFFFF,bold"
+  label-background: "#90101018"
+  buy-to-treasury: true
+  sell-from-treasury: false
 
 # ----------------------------------------------------------------------------
 #  Публичная страница топа / Public top page
@@ -1196,6 +1255,16 @@ update-check:
   source: auto
   github-fallback: true
   spigot-resource-id: 141083
+
+# Анонимная статистика bStats (bstats.org): сколько серверов используют плагин, онлайн, версии Minecraft, ядра и Java,
+# страна, тип хранилища, сколько валют, включены ли голограммы, торговцы и сеть. Без IP, названий серверов, игроков и денег.
+# Выключить: metrics: false здесь или enabled: false в plugins/bStats/config.yml (выключает для всех плагинов).
+#
+# Anonymous bStats statistics (bstats.org): how many servers use the plugin, players online, Minecraft, server software
+# and Java versions, country, storage type, number of currencies, whether holograms, traders and the network are on.
+# No IPs, server names, players or money. Turn it off: metrics: false here or enabled: false in plugins/bStats/config.yml
+# (turns it off for every plugin).
+metrics: true
 
 # ----------------------------------------------------------------------------
 #  Команды / Commands
@@ -1490,7 +1559,7 @@ income-tax:
   currency: ""
   percent: 5
   min-income: 0
-  types: [EARN, SELL, SIGN_SELL]
+  types: [EARN, SELL, SIGN_SELL, TRADER_SELL]
   disabled-maps: []
 
 # ----------------------------------------------------------------------------

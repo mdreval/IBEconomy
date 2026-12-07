@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Un plugin d'économie multi-monnaies pour serveurs Minecraft. Une monnaie principale pour les boutiques et les métiers, autant de monnaies supplémentaires que voulu (par exemple une monnaie de dons), des soldes séparés par carte, une banque avec intérêts, des chèques, le change, des comptes partagés, une protection contre les dupes, des sauvegardes et un panneau web. Gratuit ; le code est lisible, mais le copier ou le modifier demande l'autorisation de l'auteur.
+Un plugin d'économie multi-monnaies pour serveurs Minecraft. Une monnaie principale pour les boutiques et les métiers, autant de monnaies supplémentaires que voulu (par exemple une monnaie de dons), des soldes séparés par carte, une banque avec intérêts, des chèques, le change, des comptes partagés, une protection contre les dupes, des sauvegardes et un panneau web. Des hologrammes animés à partir de modèles avec des boutons cliquables et ses propres marchands PNJ, sans autre plugin. Gratuit ; le code est lisible, mais le copier ou le modifier demande l'autorisation de l'auteur.
 
 ## Fonctionnalités
 
@@ -37,17 +37,19 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 | **[Trésor et impôts](GUIDE.fr.md#treasury-and-taxes)** | [Trésor](GUIDE.fr.md#treasury) · [Impôts](GUIDE.fr.md#taxes) · [Perte d'argent à la mort](GUIDE.fr.md#death-loss) |
 | **[Jeux et communauté](GUIDE.fr.md#games-and-community)** | [Primes](GUIDE.fr.md#bounties) · [Loterie et pile ou face](GUIDE.fr.md#lottery) · [Objectifs du serveur](GUIDE.fr.md#server-goals) |
 | **[Boutiques et dons](GUIDE.fr.md#shops-and-donations)** | [Boutique de dons](GUIDE.fr.md#donation-shop) · [Recharge depuis le site](GUIDE.fr.md#website-top-up) · [Paiements récurrents](GUIDE.fr.md#subscriptions) |
-| **[Top, hologrammes et écrans](GUIDE.fr.md#tops-and-screens)** | [Top](GUIDE.fr.md#top) · [Hologrammes du top](GUIDE.fr.md#holograms) · [Accueil à la connexion](GUIDE.fr.md#join-greeting) · [Top public et notifications](GUIDE.fr.md#public-top) · [Menus Bedrock](GUIDE.fr.md#bedrock) · [Placeholders](GUIDE.fr.md#placeholders) |
+| **[Top, hologrammes et écrans](GUIDE.fr.md#tops-and-screens)** | [Top](GUIDE.fr.md#top) · [Hologrammes](GUIDE.fr.md#holograms) · [Accueil à la connexion](GUIDE.fr.md#join-greeting) · [Top public et notifications](GUIDE.fr.md#public-top) · [Menus Bedrock](GUIDE.fr.md#bedrock) · [Placeholders](GUIDE.fr.md#placeholders) |
 | **[Protection et outils admin](GUIDE.fr.md#protection-and-admin)** | [Anti-doubles comptes et anomalies](GUIDE.fr.md#alt-protection) · [Annulation et statistiques](GUIDE.fr.md#undo-and-stats) · [Sauvegardes](GUIDE.fr.md#backups) · [Vérification des mises à jour](GUIDE.fr.md#update-check) |
 | **[Discord et panneau web](GUIDE.fr.md#discord-and-web)** | Webhook Discord, `!balance` et `!top` via DiscordSRV, panneau web en lecture seule avec graphiques |
 | **[Langues, commandes, API](GUIDE.fr.md#languages-and-api)** | 10 langues, noms de commandes et alias personnalisés, API et événements pour les développeurs |
+| **[Marchands (PNJ)](GUIDE.fr.md#traders)** | [Boutique](GUIDE.fr.md#trader-shop) · [Fenêtre du villageois](GUIDE.fr.md#trader-merchant) · [Employés](GUIDE.fr.md#trader-clerks) |
 
 ## Captures d'écran
 
 <details>
-<summary><b>Afficher 42 captures</b></summary>
+<summary><b>Afficher 45 captures</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Modèles d'hologrammes : solde personnel, économie, événement, change, objectif, panthéon, panneau, loterie, mine, immobilier, tops, trésor, accueil</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Boutons : inviter un ami, tout vendre, boutique de dons, assurance, envoyer de l'argent, blocs de protection, primes, historique, comptes partagés, banque</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Marchands des modèles : boutiques, employés, marchand de pièces</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Solde sur chaque carte</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Récompense de temps de jeu</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Joueurs les plus riches</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Banque</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Chèque</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Encaisser un chèque</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Historique des transactions</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Taux de change</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Menu admin</sub></td></tr>
@@ -172,8 +174,9 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/privat give <joueur> <type> [nombre]` · `delete` · `list <joueur>` | Admin : protections |
 | `/lottery draw` | Tirer la loterie maintenant |
 | `/loan info <joueur>` · `forgive <joueur>` | Voir ou annuler le prêt d'un joueur |
-| `/ibeconomy open <joueur> <top\|history\|bank\|shop\|commande...>` | Ouvrir un menu pour un joueur (PNJ, hologramme, bouton) |
-| `/ibholo create [nom] top\|week\|day [devise] [carte]` · `move` · `delete` · `list` · `refresh` | Hologrammes de classement de n'importe quelle carte (aussi `/ibe holo`) ; `/ibholo set <nom> map\|currency\|type\|size <valeur>` modifie un hologramme existant |
+| `/ibeconomy open <joueur> <action>` | Ouvrir un menu pour un joueur : `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` et plus (PNJ d'autres plugins, boutons) |
+| `/ibholo create [nom] <modèle> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologrammes à partir de 20 modèles : tops, mine, objectif, loterie, trésor, événement, panneau, solde personnel, boutons ; animations, taille, fond, action au clic (aussi `/ibe holo`) |
+| `/ibtrader create <id> [modèle\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Marchands PNJ : boutique contre de l'argent, fenêtre du villageois, employés qui ouvrent des menus |
 | `ibtopup <joueur> <montant> [id-paiement]` | Recharge de dons depuis la console ou un site ; un même id de paiement n'est jamais livré deux fois |
 | `/ibeconomy reset ...` (1.2.0) | Avant la remise à zéro : sauvegarde de tous les soldes et classement de la carte enregistré comme saison |
 | `/realty add <région> sale <prix> [monnaie] [monde]` · `add <région> rent <prix> <jours> ...` · `remove\|free <région>` | Mettre des régions WorldGuard sur le marché, les retirer, expulser |
@@ -231,6 +234,8 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `ibeconomy.sign.create.sellall` | op | Créer des panneaux `[SellAll]` (tout vendre en un clic) |
 | `ibeconomy.sign.admin` | op | Ouvrir et casser les coffres et panneaux de boutique des autres |
 | `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.use` | tous | Commercer avec les marchands PNJ |
 | `ibeconomy.update.notify` | op | Prévenu à la connexion d'une nouvelle version d'IB Economy |
 | `ibeconomy.topup` | personne | `ibtopup` par un joueur (seulement avec `donations.console-only: false`) ; la console n'en a jamais besoin |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | tous | Commandes joueur de la 1.2.0 et gains |

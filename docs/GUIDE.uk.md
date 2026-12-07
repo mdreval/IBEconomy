@@ -26,8 +26,8 @@
 | [Гроші між картами](#map-transfer) · [Сезони](#seasons) | [Нагороди за голову](#bounties) · [Лотерея](#lottery) · [Цілі](#server-goals) | [Резервні копії](#backups) · [Оновлення](#update-check) |
 | **3. [Перекази і торгівля](#paying-and-trading)** | **10. [Магазини і донат](#shops-and-donations)** | **13. [Discord і веб-панель](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [Таблички](#signs) · [Рахунки](#shared-accounts) | [Донат-магазин](#donation-shop) · [Поповнення](#website-top-up) | **14. [Мови, команди, API](#languages-and-api)** |
-| **4. [Банк і грошові інструменти](#bank-and-money-tools)** | [Підписки](#subscriptions) | |
-| [Банк](#bank) · [Банкноти](#banknotes) · [Кредити](#loans) · [Страховка](#insurance) | | |
+| **4. [Банк і грошові інструменти](#bank-and-money-tools)** | [Підписки](#subscriptions) | **15. [Торговці (NPC)](#traders)** |
+| [Банк](#bank) · [Банкноти](#banknotes) · [Кредити](#loans) · [Страховка](#insurance) | | [Магазин](#trader-shop) · [Вікно жителя](#trader-merchant) · [Службовці](#trader-clerks) |
 | **5. [Заробіток](#earning-money)** | | |
 | [За онлайн](#playtime-reward) · [Щоденна](#daily-reward) · [Моби і руда](#mobs-and-ore) | | |
 | [Шахти](#mines) · [/sell](#sell) · [Нагороди за топ](#top-rewards) | | |
@@ -694,22 +694,69 @@ subscriptions:
 </p>
 
 <a id="holograms"></a>
-### Голограми топу
+### Голограми
 
-Вбудовані (TextDisplay, без плагіна голограм). Станьте, де вона має бути:
+Вбудовані (TextDisplay, без плагіна голограм), скільки завгодно, на будь-яких картах. Станьте в потрібне місце і виберіть шаблон.
 
-| Команда | Голограма |
-|---|---|
-| `/ibholo create top` | найбагатші |
-| `/ibholo create week` | найбільше заробили з понеділка |
-| `/ibholo create day` | найбільше заробили з півночі |
-| `/ibholo create spawn_top top dollars survival` | своє ім'я, валюта і карта |
+<a id="hologram-templates"></a>
+**Шаблони** — `/ibholo templates` покаже всі:
 
-- Без обмежень, будь-яка карта — навіть топ анархії в хабі: `/ibholo create anarchy_top top anarchy`.
-- `/ibholo set <ім'я> map|currency|type|size`, `move`, `delete`, `list`, `refresh`.
-- Перекази між гравцями — не заробіток; додайте `PAY_IN` до `earn-types`, щоб їх рахувати.
+| Шаблон | Що показує | Приклад |
+|---|---|---|
+| `top` · `week` · `day` | найбагатші · хто найбільше заробив за тиждень · за день | `/ibholo create top` |
+| `tops` | гортає всі три кожні 8 секунд | `/ibholo create tops anarchy` |
+| `mine` | скільки руди лишилося (смуга), таймер оновлення | `/ibholo create mine hub` |
+| `goal` | ціль сервера: смуга, зібрано, лишилося | `/ibholo create goal fountain` |
+| `lottery` | банк і таймер розіграшу; клік — купити квиток | `/ibholo create lottery` |
+| `toprewards` | призи тижня і місяця, час до виплати | `/ibholo create toprewards` |
+| `halloffame` | топ-3 минулого сезону | `/ibholo create halloffame anarchy` |
+| `bounties` | 5 найдорожчих голів | `/ibholo create bounties` |
+| `treasury` · `economy` | скарбниця · усі гроші, найбагатший, зароблено сьогодні | `/ibholo create economy` |
+| `exchange` · `realty` | курси обміну · будинки в продажу | `/ibholo create realty` |
+| `event` | відлік, потім «Почався!» | `/ibholo create event 2026-12-31 20:00 Новий рік` |
+| `info` | свої рядки: правила, новини | `/ibholo create rules info Правила` |
+| `balance` · `daily` · `welcome` | **особисті**: кожен бачить свої гроші, серію, нік | `/ibholo create balance` |
+| `button` | кнопка, що відкриває меню | `/ibholo create button shop` |
 
-<p align="center"><a href="images/gallery/1.1.2-holograms.png"><img src="images/gallery/1.1.2-holograms.png" width="620"></a><br><sub>Найбагатші · найкращі за тиждень і за сьогодні</sub></p>
+- Своє ім'я — першим словом: `/ibholo create spawn_top top dollars survival`. Топ може показувати будь-яку карту — навіть топ Анархії в хабі.
+- Час івенту: `2026-12-31 20:00`, `20:00` (найближчий), `+2h30m`, `+1d`.
+- Рядки інфо-дошки: `/ibholo text rules add &fНе гриферити`, далі `set 2 <текст>`, `remove 2`, `clear`, `title <текст>`. Працюють кольори і будь-які плейсхолдери.
+- Змінити одну: `/ibholo set <ім'я> map|currency|size|template|arg|time <значення>`; ще `move <ім'я>`, `delete <ім'я>`, `list`, `refresh`. Зайняте ім'я не заважає: нова голограма отримує вільне (`top-3`), тому однакові голограми й кнопки можна ставити скільки завгодно, у будь-яких місцях і на будь-яких картах.
+
+<a id="hologram-look"></a>
+**Оформлення та анімації**
+
+У кожного шаблону заголовок із градієнтом, розділювач, предмет, що крутиться згори, фон і розмір. Анімації: `shimmer` (по тексту біжить відблиск), `gradient`, `wave`, `rainbow`, `pulse`, `blink`, `type` (друкарська машинка), `scroll`; `tops` гортає сторінки, таймери цокають щосекунди, предмет крутиться (`spin`), гойдається (`bob`) або повертається (`swing`).
+
+```text
+/ibholo set mine-1 animation off            # ця голограма без анімацій
+/ibholo set mine-1 scale 1.5                # більша
+/ibholo set mine-1 background #B0000000     # або none / default
+/ibholo set mine-1 icon DIAMOND             # або none;  motion spin|bob|swing|none
+/ibholo set mine-1 width 320                # ширші рядки
+/ibholo set mine-1 scale default            # повернути як у шаблоні
+```
+
+Вимкнути всі анімації: `holograms.animations: false`. Тексти, кольори, значки і свої шаблони — у `holograms-templates.yml`: у кожному рядку можна використовувати `{anim:…}`, `{bar:…}`, `{if:…}` і `%плейсхолдери%`, у файлі все розписано.
+
+<a id="personal-holograms"></a>
+**Особисті голограми**
+
+`balance`, `daily`, `welcome` і будь-який шаблон із `personal: true` показують кожному гравцеві його цифри: голограма одна, а кожен бачить свій баланс, свою серію і свій нік. Працює будь-який плейсхолдер гравця, зокрема плейсхолдери PlaceholderAPI з інших плагінів.
+
+<a id="hologram-buttons"></a>
+**Клікабельні голограми й кнопки**
+
+Правий клік відкриває меню: голограма `top` — топ, `lottery` — купівлю квитка, `daily` — нагороду. Будь-якій голограмі: `/ibholo set <ім'я> click <дія>`; окрема кнопка: `/ibholo create button <дія>`. Топ відкриває топ тієї карти, яку показує (топ анархії на хабі відкриває топ анархії). Клік по обміну, цілі, лотереї, страховці й нагородах за голову ще надсилає в чат кнопки, що вставляють команду в рядок чату — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set `, — гравець дописує й тисне Enter.
+
+Дії: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `command:<команда гравця>`, `console:<команда консолі з %player%>`. Ті самі дії відкривають меню з NPC інших плагінів: `ibe open %player% <дія>`.
+
+> [!NOTE]
+> Гравці Bedrock (Geyser) можуть не змогти клікнути по голограмі — поставте поруч [торговця](#traders) як запасний варіант.
+
+<p align="center"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="620"></a><br><sub>Шаблони голограм: особистий баланс, економіка, подія, курси, ціль, зала слави, інфодошка, лотерея, шахта, нерухомість, топи, скарбниця, привітання</sub></p>
+
+<p align="center"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="620"></a><br><sub>Кнопки: запросити друга, продати все, донат-магазин, страховка, переказ, блоки привату, нагороди за голову, історія, спільні рахунки, банк</sub></p>
 
 <a id="join-greeting"></a>
 ### Привітання під час входу
@@ -817,6 +864,62 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 ```
 
 Події: `IBTransactionEvent` (скасовувана) і `IBBalanceChangeEvent`.
+
+---
+
+<a id="traders"></a>
+## 15. Торговці (NPC)
+
+Свої торговці, без Citizens та інших плагінів: моб — житель будь-якої професії та біому, мандрівний торговець, піглін... — стоїть на місці, повертається до гравців, невразливий, над головою анімоване ім'я. Клік відкриває його вікно. Гравці Bedrock клікають як зазвичай.
+
+Торговці з'являються навіть там, де мобів забороняє WorldGuard чи інший захист (`mob-spawning deny` на хабі). Їх не можна зсунути, штовхнути чи вдарити; якщо щось змістить торговця, він повернеться на місце.
+
+```text
+/ibtrader create miner ore-buyer       # скупник руди, уже з товарами
+/ibtrader set miner name &b&lШахтар Петро  # своє ім'я
+```
+
+Заготовки (`/ibtrader presets`):
+
+| Заготовка | Що робить | Режим |
+|---|---|---|
+| `ore-buyer` · `farmer` · `fisher` · `hunter` | скуповує руду, урожай, рибу, лут із мобів (з денними лімітами) | shop |
+| `lumberjack` · `blacksmith` | купує і продає дерево · продає інструменти та броню | shop |
+| `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | відкриває банк, обмін, `/realty`, блоки приватів, лотерею | action |
+| `coin-merchant` | речі за [монети](#banknotes) у вікні жителя | merchant |
+
+<a id="trader-shop"></a>
+### Магазин — купує і продає за гроші
+
+Візьміть предмет у руку: `/ibtrader additem <id> <ціна покупки> <ціна скупки> [штук] [запас]` (`0` — не продає / не скуповує; предмет зберігається повністю, з назвою і чарами). `/ibtrader addcommand <id> <ціна> <команда>` продає команду — ранг, кит; значок — предмет у руці.
+
+- Лівий клік — купити лот, Shift — одразу 8; правий — продати, Shift — усе. Кнопка внизу перемикає покупку / продаж (зручно на Bedrock).
+- Скупник (`ore-buyer`, `hunter`...) лише купує: гравець продає свою руду чи лут правим кліком; на лівий клік по такому товару торговець підкаже.
+- Гроші — тієї карти, де стоїть торговець. Гроші за покупки йдуть до скарбниці (`buy-to-treasury`); скупка — нові гроші або зі скарбниці (`sell-from-treasury`).
+- У товару в `traders.yml`: `stock` і `restock-minutes`, `daily-limit` на гравця, `permission`, плаваюча ціна скупки (`price-drop-percent` на кожні `price-drop-step` проданих, не нижче `price-min-percent`, відновлюється щогодини).
+
+<a id="trader-merchant"></a>
+### Вікно жителя — річ за річ
+
+Візьміть у руку те, що отримає гравець: `/ibtrader addtrade <id> <ціна> [ціна2] [ліміт]`. Ціна — `DIAMOND:2`, `EMERALD:5` або монети IB Economy `coin:10x5` — 5 монет по 10 карти торговця.
+
+<a id="trader-clerks"></a>
+### Службовці — відкривають меню
+
+`/ibtrader set <id> action bank` — клік відкриває банк (будь-яка [дія](#hologram-buttons)): банкір, міняйло, рієлтор, продавець лотереї.
+
+### Вигляд і керування
+
+```text
+/ibtrader set <id> entity PIGLIN          # profession FARMER · villager-type DESERT · baby on
+/ibtrader set <id> look off               # hologram off · subtitle &7Рядок під ім'ям
+/ibtrader move <id>   ·   list   ·   info <id>   ·   removeitem <id> <n>   ·   delete <id>   ·   open <id> [гравець]
+/ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
+```
+
+Голограма або кнопка може відкрити торговця: `/ibholo set <ім'я> click trader:<id>`. Усе зберігається в `traders.yml`, запас — у `traders-state.yml`. → [Налаштування](CONFIG.uk.md#traders)
+
+<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Торговці з шаблонів: крамниці, службовці, торговець за монети</sub></p>
 
 ---
 

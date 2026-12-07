@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar ve meslekler için bir ana para birimi, istediğin kadar ek para birimi (örneğin bağış parası), her harita için ayrı bakiye, faizli banka, çekler, döviz, ortak hesaplar, dupe koruması, yedekler ve web paneli. Ücretsiz; kaynak kodu okunabilir, ancak kopyalamak ve değiştirmek için yazarın izni gerekir.
+Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar ve meslekler için bir ana para birimi, istediğin kadar ek para birimi (örneğin bağış parası), her harita için ayrı bakiye, faizli banka, çekler, döviz, ortak hesaplar, dupe koruması, yedekler ve web paneli. Tıklanabilir düğmeli, şablonlu animasyonlu hologramlar ve ek eklenti gerektirmeyen kendi NPC tüccarları. Ücretsiz; kaynak kodu okunabilir, ancak kopyalamak ve değiştirmek için yazarın izni gerekir.
 
 ## Özellikler
 
@@ -37,17 +37,19 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Hazine ve vergiler](GUIDE.tr.md#treasury-and-taxes)** | [Hazine](GUIDE.tr.md#treasury) · [Vergiler](GUIDE.tr.md#taxes) · [Ölümde para kaybı](GUIDE.tr.md#death-loss) |
 | **[Oyunlar ve topluluk](GUIDE.tr.md#games-and-community)** | [Kafa ödülleri](GUIDE.tr.md#bounties) · [Piyango ve yazı tura](GUIDE.tr.md#lottery) · [Sunucu hedefleri](GUIDE.tr.md#server-goals) |
 | **[Mağazalar ve bağışlar](GUIDE.tr.md#shops-and-donations)** | [Bağış mağazası](GUIDE.tr.md#donation-shop) · [Web sitesinden yükleme](GUIDE.tr.md#website-top-up) · [Düzenli ödemeler](GUIDE.tr.md#subscriptions) |
-| **[Sıralama, hologramlar, ekranlar](GUIDE.tr.md#tops-and-screens)** | [Sıralama](GUIDE.tr.md#top) · [Sıralama hologramları](GUIDE.tr.md#holograms) · [Girişte karşılama](GUIDE.tr.md#join-greeting) · [Herkese açık sıralama ve bildirimler](GUIDE.tr.md#public-top) · [Bedrock menüleri](GUIDE.tr.md#bedrock) · [Placeholder'lar](GUIDE.tr.md#placeholders) |
+| **[Sıralama, hologramlar, ekranlar](GUIDE.tr.md#tops-and-screens)** | [Sıralama](GUIDE.tr.md#top) · [Hologramlar](GUIDE.tr.md#holograms) · [Girişte karşılama](GUIDE.tr.md#join-greeting) · [Herkese açık sıralama ve bildirimler](GUIDE.tr.md#public-top) · [Bedrock menüleri](GUIDE.tr.md#bedrock) · [Placeholder'lar](GUIDE.tr.md#placeholders) |
 | **[Koruma ve yönetici araçları](GUIDE.tr.md#protection-and-admin)** | [Yan hesap koruması ve anomaliler](GUIDE.tr.md#alt-protection) · [Geri alma ve istatistikler](GUIDE.tr.md#undo-and-stats) · [Yedekler](GUIDE.tr.md#backups) · [Güncelleme kontrolü](GUIDE.tr.md#update-check) |
 | **[Discord ve web paneli](GUIDE.tr.md#discord-and-web)** | Discord webhook, DiscordSRV ile `!balance` ve `!top`, grafikli salt okunur web paneli |
 | **[Diller, komutlar, API](GUIDE.tr.md#languages-and-api)** | 10 dil, kendi komut adları ve takma adlar, geliştiriciler için API ve olaylar |
+| **[Tüccarlar (NPC)](GUIDE.tr.md#traders)** | [Dükkân](GUIDE.tr.md#trader-shop) · [Köylü penceresi](GUIDE.tr.md#trader-merchant) · [Görevliler](GUIDE.tr.md#trader-clerks) |
 
 ## Ekran görüntüleri
 
 <details>
-<summary><b>42 ekran görüntüsünü göster</b></summary>
+<summary><b>45 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Hologram şablonları: kişisel bakiye, ekonomi, etkinlik, kurlar, hedef, şöhret salonu, pano, piyango, maden, emlak, sıralamalar, hazine, karşılama</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Düğmeler: arkadaş davet et, hepsini sat, bağış mağazası, sigorta, para gönder, koruma blokları, ödüller, geçmiş, ortak hesaplar, banka</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Her haritada bakiye</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Oyun süresi ödülü</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>En zengin oyuncular</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Banka</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Çek</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Çeki bozdurma</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>İşlem geçmişi</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Döviz kurları</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Yönetici menüsü</sub></td></tr>
@@ -172,8 +174,9 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/privat give <oyuncu> <tür> [miktar]` · `delete` · `list <oyuncu>` | Yönetici: korumalar |
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
-| `/ibeconomy open <oyuncu> <top\|history\|bank\|shop\|komut...>` | Bir oyuncuya menü aç (NPC, hologram, düğme) |
-| `/ibholo create [ad] top\|week\|day [para birimi] [harita]` · `move` · `delete` · `list` · `refresh` | Herhangi bir haritanın sıralama hologramları (ayrıca `/ibe holo`); `/ibholo set <ad> map\|currency\|type\|size <değer>` var olanı değiştirir |
+| `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
+| `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
+| `/ibtrader create <id> [şablon\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
 | `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
 | `/ibeconomy reset ...` (1.2.0) | Sıfırlamadan önce: tüm bakiyelerin yedeği ve haritanın sıralaması sezon olarak kaydedilir |
 | `/realty add <bölge> sale <fiyat> [para] [dünya]` · `add <bölge> rent <fiyat> <gün> ...` · `remove\|free <bölge>` | WorldGuard bölgelerini pazara koy, kaldır, tahliye et |
@@ -231,6 +234,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.sign.create.sellall` | op | `[SellAll]` tabelaları oluştur (her şeyi tek tıkla sat) |
 | `ibeconomy.sign.admin` | op | Başkalarının mağaza sandıklarını ve tabelalarını açma ve kırma |
 | `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.use` | herkes | NPC tüccarlarla ticaret |
 | `ibeconomy.update.notify` | op | Girişte yeni IB Economy sürümü bildirimi |
 | `ibeconomy.topup` | kimse | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | herkes | 1.2.0 oyuncu komutları ve kazanç |

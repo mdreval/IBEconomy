@@ -24,6 +24,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 - [Income tax, goals, referrals, insurance, player loans, alt protection, promo codes, Bedrock](#more-features)
 - [Top rewards](#top-rewards)
 - [Block privates](#block-privates)
+- [Traders (NPC)](#traders)
 - [Currency files](#currency-files)
 - [prices.yml and shop.yml](#prices-and-shop)
 
@@ -50,6 +51,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `prices.yml` | Prices for `/sell` and `[SellAll]` signs. |
 | `shop.yml` | Items of the donation shop `/donateshop`. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Mines, holograms and server goals made in game. You can edit them and `/ibe reload`. |
+| `holograms-templates.yml`, `traders.yml` | Hologram templates (texts, colours, animations) · traders, their goods and presets. `traders-state.yml` keeps the stock. |
 | `data.db` | The SQLite database (balances, history, privates...). Do not edit. |
 | `backups/` | Balance backups `balances-<date>.csv`. |
 | `web-token.txt` | Login token of the web panel. |
@@ -445,14 +447,20 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | Tags written on line 1. |
 | `signs.colors.*` | `&1` | Color of the tag. |
 
-**Holograms** — built in (TextDisplay, 1.19.4+). `/ibholo create [name] top|week|day [currency] [map]`, `move`, `set`, `delete`, `list`, `refresh`.
+**Holograms** — built in (TextDisplay, 1.19.4+). `/ibholo create [name] <template> [argument]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Templates, texts, colours and animations are in `holograms-templates.yml` (the file explains every option); placed holograms are in `holograms.yml`.
 
 | Setting | Default | What it does |
 |---|---|---|
 | `holograms.enabled` | `true` | On/off. |
 | `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | Command. |
-| `holograms.size` | `10` | Places shown in a new hologram (`/ibholo set <name> size` changes one). |
-| `holograms.refresh-minutes` | `1` | How often all holograms refresh. |
+| `holograms.size` | `10` | Places shown in a new top (`/ibholo set <name> size` changes one). |
+| `holograms.animations` | `true` | Animations of all holograms (one hologram: `/ibholo set <name> animation on/off`). |
+| `holograms.animation-ticks` | `2` | Frame speed: `2` — 10 frames a second, more — slower. |
+| `holograms.clicks` | `true` | Clicks on holograms and buttons. |
+| `holograms.click-cooldown-ms` | `600` | Pause between clicks of one player. |
+| `holograms.view-distance` | `48` | From how far a hologram is refreshed and a personal hologram is shown. |
+| `holograms.height` | `1.2` | How many blocks above your feet a new hologram is placed. |
+| `holograms.separator` | `"&8&m       …"` | The `{line}` separator in templates. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Which operations count as earnings for `week` and `day`. Add `PAY_IN` to count transfers too. |
 
 **Public top** — a web page for players: all-time, weekly and daily top. No login.
@@ -495,6 +503,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `update-check.source` | `auto` | `auto` — Spigot, then GitHub; `spigot`; `github`. |
 | `update-check.github-fallback` | `true` | Use GitHub when Spigot doesn't answer. |
 | `update-check.spigot-resource-id` | `141083` | Plugin page on Spigot. |
+| `metrics` | `true` | Anonymous [bStats](https://bstats.org) statistics: server count, players online, versions, country, storage type, number of currencies, whether holograms, traders and the network are on. No IPs, server names, players or money. Also off with `enabled: false` in `plugins/bStats/config.yml`. |
 
 ## Command names
 
@@ -732,6 +741,24 @@ Settings inside each map (anarchy value / survival value):
 | `shop.enabled` | `true` | `/privat shop` — buy private blocks. |
 | `shop.worlds` | `[]` | Where else it opens (e.g. the hub). |
 | `shop.pay-map` | `""` | Whose money (empty — the map the player stands on). |
+
+<a id="traders"></a>
+## Traders (NPC)
+
+Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The traders and their goods are saved in `traders.yml` — the file explains every offer setting (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) and holds the presets.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `traders.enabled` | `true` | On/off. |
+| `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Admin command. |
+| `traders.look-at-players` | `true` | New traders turn to the nearest player. |
+| `traders.animations` | `true` | Animated name above the head. |
+| `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation of the name (`none` — a still name). |
+| `traders.label-background` | `"#90101018"` | Background of the name (`#AARRGGBB`, `none`). |
+| `traders.buy-to-treasury` | `true` | Money from purchases goes to the treasury. |
+| `traders.sell-from-treasury` | `false` | `true` — the treasury pays for buy-backs (no money — no sale); `false` — new money, like `/sell`. |
+
+Permissions: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (everyone) — trading. Money operations are `TRADER_BUY` / `TRADER_SELL` in the history and stats.
 
 ## Currency files
 

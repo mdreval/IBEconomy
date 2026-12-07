@@ -61,6 +61,7 @@ public final class Extras {
     private final BedrockMenus bedrock;
     private final TopRewards topRewards;
     private final PrivateBlocks privateBlocks;
+    private final Traders traders;
     private final ChatInput chatInput;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
@@ -111,11 +112,12 @@ public final class Extras {
         this.bedrock = new BedrockMenus(plugin);
         this.topRewards = new TopRewards(plugin);
         this.privateBlocks = new PrivateBlocks(plugin);
+        this.traders = new Traders(plugin);
         this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
-                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks);
+                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -151,7 +153,9 @@ public final class Extras {
                 continue;
             }
             try {
-                for (BaseCommand command : feature.commands()) {
+                List<BaseCommand> commands = feature.commands();
+                feature.registered = commands;
+                for (BaseCommand command : commands) {
                     registry.register(command, override);
                 }
             } catch (RuntimeException exception) {
@@ -222,6 +226,7 @@ public final class Extras {
         this.publicTop.stop();
         this.earnings.shutdown();
         this.privateBlocks.stop();
+        this.traders.shutdown();
     }
 
     public Treasury treasury() { return this.treasury; }
@@ -318,6 +323,14 @@ public final class Extras {
 
     public TopRewards topRewards() {
         return this.topRewards;
+    }
+
+    public Traders traders() {
+        return this.traders;
+    }
+
+    public Coins coins() {
+        return this.coins;
     }
 
     public PrivateBlocks privateBlocks() {

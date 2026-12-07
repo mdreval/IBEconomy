@@ -179,6 +179,7 @@ public final class IBEconomy extends JavaPlugin {
             this.accounts.setOnline(player.getUniqueId(), player.getName(), true, this.service.groupOf(player));
         }
         this.startTimers();
+        this.startMetrics();
         this.warnAboutOtherEconomies();
         String provider = this.accounts.external() == null ? "IB Economy" : this.accounts.external().pluginName();
         if (this.getConfig().getBoolean("startup-banner", true)) {
@@ -225,6 +226,10 @@ public final class IBEconomy extends JavaPlugin {
     @Override
     public void onDisable() {
         this.ready = false;
+        if (this.metrics != null) {
+            this.metrics.shutdown();
+            this.metrics = null;
+        }
         if (this.network != null) {
             this.network.stop();
             this.network = null;
@@ -268,7 +273,39 @@ public final class IBEconomy extends JavaPlugin {
     }
 
     /** Версия config.yml (config-version), до которой доводят разовые обновления. / config.yml version reached by one-time upgrades. */
-    private static final int CONFIG_VERSION = 1;
+    /** Номер плагина на bStats.org. / The plugin id on bStats.org. */
+    private static final int BSTATS_ID = 35922;
+    private com.igrobar.ibeconomy.metrics.Metrics metrics;
+
+    /**
+     * Анонимная статистика bStats (сколько серверов, версии). Выключается metrics: false здесь
+     * или enabled: false в plugins/bStats/config.yml.
+     * Anonymous bStats statistics (server count, versions). Turned off with metrics: false here
+     * or enabled: false in plugins/bStats/config.yml.
+     */
+    private void startMetrics() {
+        if (BSTATS_ID <= 0 || !this.getConfig().getBoolean("metrics", true)) {
+            return;
+        }
+        try {
+            com.igrobar.ibeconomy.metrics.Metrics stats = new com.igrobar.ibeconomy.metrics.Metrics(this, BSTATS_ID);
+            stats.addCustomChart(new com.igrobar.ibeconomy.metrics.Metrics.SimplePie("storage",
+                    () -> this.getConfig().getString("storage.type", "sqlite").toLowerCase(java.util.Locale.ROOT)));
+            stats.addCustomChart(new com.igrobar.ibeconomy.metrics.Metrics.SimplePie("currencies",
+                    () -> String.valueOf(this.currencies.ids().size())));
+            stats.addCustomChart(new com.igrobar.ibeconomy.metrics.Metrics.SimplePie("holograms",
+                    () -> this.getConfig().getBoolean("holograms.enabled", true) ? "on" : "off"));
+            stats.addCustomChart(new com.igrobar.ibeconomy.metrics.Metrics.SimplePie("traders",
+                    () -> this.getConfig().getBoolean("traders.enabled", true) ? "on" : "off"));
+            stats.addCustomChart(new com.igrobar.ibeconomy.metrics.Metrics.SimplePie("network",
+                    () -> this.getConfig().getBoolean("network.enabled", false) ? "on" : "off"));
+            this.metrics = stats;
+        } catch (Throwable throwable) {
+            this.getLogger().log(Level.FINE, "bStats: " + throwable.getMessage());
+        }
+    }
+
+    private static final int CONFIG_VERSION = 2;
 
     private void loadFiles() {
         this.saveDefaultConfig();
@@ -335,6 +372,25 @@ public final class IBEconomy extends JavaPlugin {
                 int cubes = com.igrobar.ibeconomy.config.ConfigUpgrade.cubeHeights(configFile, "private-blocks", "maps", "anarchy");
                 if (cubes > 0) {
                     this.getLogger().info("Anarchy private blocks are now cubes (height = half of size) in config.yml: " + cubes + " types.");
+                }
+            }
+            if (version < 2) {
+                // 1.3.0: новые настройки голограмм (анимации, клики, высота...) дописываются в раздел holograms один раз;
+                // в старый стандартный список earn-types добавляется TRADER_SELL. Остальное не трогается.
+                // 1.3.0: new hologram settings (animations, clicks, height...) are added to the holograms section once;
+                // TRADER_SELL is added to the old default earn-types list. Nothing else is touched.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, "holograms", java.util.Map.of());
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New hologram settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+                String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                String oldEarn = "  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]";
+                if (text.contains(oldEarn)) {
+                    java.nio.file.Files.writeString(configFile.toPath(), text.replace(oldEarn,
+                            "  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, TRADER_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]"),
+                            java.nio.charset.StandardCharsets.UTF_8);
                 }
             }
             if (version < CONFIG_VERSION) {

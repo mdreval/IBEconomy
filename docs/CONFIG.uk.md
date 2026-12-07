@@ -24,6 +24,7 @@
 - [Податок на дохід, цілі, реферали, страховка, позики гравцям, захист від твінків, промокоди, Bedrock](#more-features)
 - [Нагороди за топ](#top-rewards)
 - [Привати блоками](#block-privates)
+- [Торговці (NPC)](#traders)
 - [Файли валют](#currency-files)
 - [prices.yml і shop.yml](#prices-and-shop)
 
@@ -52,6 +53,7 @@
 | `prices.yml` | Ціни для `/sell` і табличок `[SellAll]`. |
 | `shop.yml` | Товари донат-магазину `/donateshop`. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Шахти, голограми й цілі сервера, створені в грі. Можна правити вручну і робити `/ibe reload`. |
+| `holograms-templates.yml`, `traders.yml` | Шаблони голограм (тексти, кольори, анімації) · торговці, їхні товари і заготовки. `traders-state.yml` зберігає запас. |
 | `data.db` | База SQLite (баланси, історія, привати...). Не редагувати. |
 | `backups/` | Резервні копії балансів `balances-<дата>.csv`. |
 | `web-token.txt` | Токен входу у веб-панель. |
@@ -447,14 +449,20 @@
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | Теги в першому рядку. |
 | `signs.colors.*` | `&1` | Колір тегу. |
 
-**Голограми** — вбудовані (TextDisplay, 1.19.4+). `/ibholo create [ім'я] top|week|day [валюта] [карта]`, `move`, `set`, `delete`, `list`, `refresh`.
+**Голограми** — вбудовані (TextDisplay, 1.19.4+). `/ibholo create [ім'я] <шаблон> [аргумент]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Шаблони, тексти, кольори та анімації — у `holograms-templates.yml` (у файлі розписано кожен параметр); поставлені голограми — у `holograms.yml`.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
 | `holograms.enabled` | `true` | Увімк/вимк. |
 | `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | Команда. |
-| `holograms.size` | `10` | Скільки місць у новій голограмі (`/ibholo set <ім'я> size` змінює в готової). |
-| `holograms.refresh-minutes` | `1` | Як часто оновлюються всі голограми. |
+| `holograms.size` | `10` | Скільки місць у новому топі (`/ibholo set <ім'я> size` змінює в одній). |
+| `holograms.animations` | `true` | Анімації всіх голограм (в одній: `/ibholo set <ім'я> animation on/off`). |
+| `holograms.animation-ticks` | `2` | Швидкість кадрів: `2` — 10 кадрів на секунду, більше — повільніше. |
+| `holograms.clicks` | `true` | Кліки по голограмах і кнопках. |
+| `holograms.click-cooldown-ms` | `600` | Пауза між кліками одного гравця. |
+| `holograms.view-distance` | `48` | З якої відстані голограма оновлюється і особиста голограма показується. |
+| `holograms.height` | `1.2` | На скільки блоків вище ніг ставиться нова голограма. |
+| `holograms.separator` | `"&8&m       …"` | Лінія `{line}` у шаблонах. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Які операції вважаються заробітком для `week` і `day`. Додайте `PAY_IN`, щоб рахувати й перекази. |
 
 **Публічний топ** — веб-сторінка для гравців: топ за весь час, тиждень і день. Без входу.
@@ -497,6 +505,7 @@
 | `update-check.source` | `auto` | `auto` — Spigot, потім GitHub; `spigot`; `github`. |
 | `update-check.github-fallback` | `true` | Питати GitHub, якщо Spigot не відповідає. |
 | `update-check.spigot-resource-id` | `141083` | Сторінка плагіна на Spigot. |
+| `metrics` | `true` | Анонімна статистика [bStats](https://bstats.org): скільки серверів, онлайн, версії, країна, тип сховища, кількість валют, чи увімкнені голограми, торговці й мережа. Без IP, назв серверів, гравців і грошей. Ще вимикається `enabled: false` у `plugins/bStats/config.yml`. |
 
 <a id="command-names"></a>
 ## Назви команд
@@ -737,6 +746,24 @@
 | `shop.enabled` | `true` | `/privat shop` — купити блоки привату. |
 | `shop.worlds` | `[]` | Де ще відкривається (наприклад, хаб). |
 | `shop.pay-map` | `""` | Грошима якої карти (порожньо — карти, де стоїть гравець). |
+
+<a id="traders"></a>
+## Торговці (NPC)
+
+Свої торговці без інших плагінів: `/ibtrader create <id> [заготовка|моб]`. Торговці й товари зберігаються в `traders.yml` — там розписано кожен параметр товару (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) і лежать заготовки.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `traders.enabled` | `true` | Увімк/вимк. |
+| `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Команда адміна. |
+| `traders.look-at-players` | `true` | Нові торговці повертаються до найближчого гравця. |
+| `traders.animations` | `true` | Анімоване ім'я над головою. |
+| `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анімація імені (`none` — нерухоме). |
+| `traders.label-background` | `"#90101018"` | Фон імені (`#AARRGGBB`, `none`). |
+| `traders.buy-to-treasury` | `true` | Гроші за покупки йдуть до скарбниці. |
+| `traders.sell-from-treasury` | `false` | `true` — за скупку платить скарбниця (немає грошей — немає угоди); `false` — нові гроші, як `/sell`. |
+
+Права: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (усі) — торгувати. В історії та статистиці операції — `TRADER_BUY` / `TRADER_SELL`.
 
 <a id="currency-files"></a>
 ## Файли валют

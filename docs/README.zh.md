@@ -19,7 +19,7 @@
 
 # IB Economy
 
-面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。免费使用；源代码可供阅读，但复制和修改须经作者许可。
+面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。 免费使用；源代码可供阅读，但复制和修改须经作者许可。
 
 ## 功能
 
@@ -37,17 +37,19 @@
 | **[国库与税收](GUIDE.zh.md#treasury-and-taxes)** | [国库](GUIDE.zh.md#treasury) · [税收](GUIDE.zh.md#taxes) · [死亡损失金钱](GUIDE.zh.md#death-loss) |
 | **[游戏与社区](GUIDE.zh.md#games-and-community)** | [悬赏](GUIDE.zh.md#bounties) · [彩票与抛硬币](GUIDE.zh.md#lottery) · [服务器目标](GUIDE.zh.md#server-goals) |
 | **[商店与捐赠](GUIDE.zh.md#shops-and-donations)** | [捐赠商店](GUIDE.zh.md#donation-shop) · [网站充值](GUIDE.zh.md#website-top-up) · [定期付款](GUIDE.zh.md#subscriptions) |
-| **[排行榜、全息图与界面](GUIDE.zh.md#tops-and-screens)** | [排行榜](GUIDE.zh.md#top) · [排行榜全息图](GUIDE.zh.md#holograms) · [登录欢迎](GUIDE.zh.md#join-greeting) · [公开排行榜与通知](GUIDE.zh.md#public-top) · [Bedrock 菜单](GUIDE.zh.md#bedrock) · [占位符](GUIDE.zh.md#placeholders) |
+| **[排行榜、全息图与界面](GUIDE.zh.md#tops-and-screens)** | [排行榜](GUIDE.zh.md#top) · [全息图](GUIDE.zh.md#holograms) · [登录欢迎](GUIDE.zh.md#join-greeting) · [公开排行榜与通知](GUIDE.zh.md#public-top) · [Bedrock 菜单](GUIDE.zh.md#bedrock) · [占位符](GUIDE.zh.md#placeholders) |
 | **[保护与管理工具](GUIDE.zh.md#protection-and-admin)** | [防小号与异常检测](GUIDE.zh.md#alt-protection) · [撤销与统计](GUIDE.zh.md#undo-and-stats) · [备份](GUIDE.zh.md#backups) · [更新检查](GUIDE.zh.md#update-check) |
 | **[Discord 与网页面板](GUIDE.zh.md#discord-and-web)** | Discord Webhook，通过 DiscordSRV 的 `!balance` 和 `!top`，带图表的只读网页面板 |
 | **[语言、命令、API](GUIDE.zh.md#languages-and-api)** | 10 种语言，自定义命令名称和别名，面向开发者的 API 和事件 |
+| **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
 
 ## 截图
 
 <details>
-<summary><b>显示 42 张截图</b></summary>
+<summary><b>显示 45 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>全息图模板：个人余额、经济、活动、汇率、目标、名人堂、公告板、彩票、矿场、房产、排行榜、国库、欢迎</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>按钮：邀请好友、全部出售、赞助商店、保险、转账、领地方块、悬赏、历史、共享账户、银行</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>模板商人：商店、职员、硬币商人</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>每张地图的余额</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>在线时长奖励</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>富豪榜</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>银行</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>支票</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>兑现支票</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>交易记录</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>汇率</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>管理员菜单</sub></td></tr>
@@ -172,8 +174,9 @@
 | `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
-| `/ibeconomy open <玩家> <top\|history\|bank\|shop\|命令...>` | 为玩家打开菜单（NPC、全息图、按钮） |
-| `/ibholo create [名称] top\|week\|day [货币] [地图]` · `move` · `delete` · `list` · `refresh` | 任意地图的排行榜全息图（也可用 `/ibe holo`）；`/ibholo set <名称> map\|currency\|type\|size <值>` 修改已有全息图 |
+| `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`、`command:...` 等（其他插件的 NPC、按钮） |
+| `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
+| `/ibtrader create <id> [模板\|生物]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 | `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
 | `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` | 上架 WorldGuard 区域、下架、收回 |
@@ -231,6 +234,8 @@
 | `ibeconomy.sign.create.sellall` | op | 创建 `[SellAll]` 告示牌（一键卖出全部） |
 | `ibeconomy.sign.admin` | op | 打开和破坏他人的商店箱子与告示牌 |
 | `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.use` | 所有人 | 与 NPC 商人交易 |
 | `ibeconomy.update.notify` | op | 进入时提示 IB Economy 新版本 |
 | `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |

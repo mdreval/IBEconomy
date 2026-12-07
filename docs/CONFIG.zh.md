@@ -24,6 +24,7 @@
 - [所得税、目标、推荐、保险、玩家借贷、小号防护、兑换码、Bedrock](#more-features)
 - [排行榜奖励](#top-rewards)
 - [方块领地](#block-privates)
+- [商人（NPC）](#traders)
 - [货币文件](#currency-files)
 - [prices.yml 与 shop.yml](#prices-and-shop)
 
@@ -52,6 +53,7 @@
 | `prices.yml` | `/sell` 和 `[SellAll]` 告示牌的价格。 |
 | `shop.yml` | 捐赠商店 `/donateshop` 的商品。 |
 | `mines.yml`、`holograms.yml`、`goals.yml` | 游戏中创建的矿场、全息图和服务器目标。可以手动修改后 `/ibe reload`。 |
+| `holograms-templates.yml`、`traders.yml` | 全息图模板（文字、颜色、动画）· 商人及其商品和模板。`traders-state.yml` 保存库存。 |
 | `data.db` | SQLite 数据库（余额、历史、领地……）。不要编辑。 |
 | `backups/` | 余额备份 `balances-<日期>.csv`。 |
 | `web-token.txt` | 网页面板的登录令牌。 |
@@ -447,15 +449,21 @@
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | 第 1 行写的标签。 |
 | `signs.colors.*` | `&1` | 标签颜色。 |
 
-**全息图** —— 内置（TextDisplay，1.19.4+）。`/ibholo create [名称] top|week|day [货币] [地图]`、`move`、`set`、`delete`、`list`、`refresh`。
+**全息图** — 内置（TextDisplay，1.19.4+）。`/ibholo create [名称] <模板> [参数]`、`templates`、`set`、`text`、`move`、`delete`、`list`、`refresh`。模板、文字、颜色和动画在 `holograms-templates.yml` 中（文件内说明每个选项）；已放置的全息图在 `holograms.yml` 中。
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `holograms.enabled` | `true` | 开/关。 |
 | `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | 命令。 |
-| `holograms.size` | `10` | 新全息图显示的名次数（`/ibholo set <名称> size` 修改已有的）。 |
-| `holograms.refresh-minutes` | `1` | 所有全息图刷新频率。 |
-| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | 哪些操作计入 `week` 和 `day` 的收入。加上 `PAY_IN` 可把转账也算进去。 |
+| `holograms.size` | `10` | 新榜单的名次数（`/ibholo set <名称> size` 修改单个）。 |
+| `holograms.animations` | `true` | 所有全息图的动画（单个：`/ibholo set <名称> animation on/off`）。 |
+| `holograms.animation-ticks` | `2` | 帧速：`2` — 每秒 10 帧，数值越大越慢。 |
+| `holograms.clicks` | `true` | 全息图和按钮的点击。 |
+| `holograms.click-cooldown-ms` | `600` | 同一玩家两次点击的间隔。 |
+| `holograms.view-distance` | `48` | 在多远距离内更新全息图并显示个人全息图。 |
+| `holograms.height` | `1.2` | 新全息图放在脚下上方多少格。 |
+| `holograms.separator` | `"&8&m       …"` | 模板中的 `{line}` 分隔线。 |
+| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` 和 `day` 统计哪些操作为收入。加入 `PAY_IN` 可把转账也算进去。 |
 
 **公开排行榜** —— 给玩家看的网页：总榜、周榜、日榜。无需登录。
 
@@ -497,6 +505,7 @@
 | `update-check.source` | `auto` | `auto` —— 先 Spigot 后 GitHub；`spigot`；`github`。 |
 | `update-check.github-fallback` | `true` | Spigot 无响应时使用 GitHub。 |
 | `update-check.spigot-resource-id` | `141083` | Spigot 上的插件页面。 |
+| `metrics` | `true` | 匿名 [bStats](https://bstats.org) 统计：服务器数量、在线人数、版本、国家、存储类型、货币数量、全息图/商人/网络是否开启。不含 IP、服务器名称、玩家和金钱。也可在 `plugins/bStats/config.yml` 中设 `enabled: false` 关闭。 |
 
 <a id="command-names"></a>
 ## 命令名称
@@ -737,6 +746,24 @@
 | `shop.enabled` | `true` | `/privat shop` —— 购买领地方块。 |
 | `shop.worlds` | `[]` | 还在哪里可以打开（例如大厅）。 |
 | `shop.pay-map` | `""` | 用哪张地图的钱（空 —— 玩家所在地图）。 |
+
+<a id="traders"></a>
+## 商人（NPC）
+
+无需其他插件的自带商人：`/ibtrader create <id> [模板|生物]`。商人及商品保存在 `traders.yml` —— 其中说明了每个商品设置（`buy`、`sell`、`amount`、`stock`、`restock-minutes`、`daily-limit`、`permission`、`commands`、`price-drop-percent`……）并附有模板。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `traders.enabled` | `true` | 开/关。 |
+| `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | 管理员命令。 |
+| `traders.look-at-players` | `true` | 新商人会转向最近的玩家。 |
+| `traders.animations` | `true` | 头顶动画名字。 |
+| `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | 名字动画（`none` — 静止）。 |
+| `traders.label-background` | `"#90101018"` | 名字背景（`#AARRGGBB`、`none`）。 |
+| `traders.buy-to-treasury` | `true` | 购买的钱进入国库。 |
+| `traders.sell-from-treasury` | `false` | `true` — 国库支付商人的收购（没钱则不交易）；`false` — 新货币，同 `/sell`。 |
+
+权限：`ibeconomy.trader.admin`（OP）— `/ibtrader`；`ibeconomy.trader.use`（所有人）— 交易。历史和统计中这些操作为 `TRADER_BUY` / `TRADER_SELL`。
 
 <a id="currency-files"></a>
 ## 货币文件

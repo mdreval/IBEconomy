@@ -1,0 +1,305 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import com.igrobar.ibeconomy.currency.Currency;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+
+/**
+ * Действия по клику (голограммы, торговцы, /ibe open): открыть меню плагина или выполнить команду.
+ * Click actions (holograms, traders, /ibe open): open a plugin menu or run a command.
+ * bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange, toprewards, bounty, sell, halloffame,
+ * mapmoney, account, insurance, referral, trader:&lt;id&gt;, command:&lt;команда игрока&gt;, console:&lt;команда консоли, %player%&gt;
+ */
+public final class Actions {
+    public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
+            "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral");
+
+    private Actions() {
+    }
+
+    /** Названия для Tab: готовые действия, trader:&lt;id&gt;, command:, console:. / Names for Tab completion. */
+    public static List<String> complete(IBEconomy plugin) {
+        List<String> names = new ArrayList<>(NAMES);
+        if (plugin.extras() != null) {
+            for (String id : plugin.extras().traders().ids()) {
+                names.add("trader:" + id);
+            }
+        }
+        names.add("command:");
+        names.add("console:");
+        return names;
+    }
+
+    /** Значок действия (кнопки-голограммы, торговцы-«служащие»). / The action's icon. */
+    public static Material icon(String action) {
+        String name = base(action);
+        return switch (name) {
+            case "bank" -> Material.GOLD_BLOCK;
+            case "top" -> Material.GOLDEN_HELMET;
+            case "history" -> Material.WRITABLE_BOOK;
+            case "shop" -> Material.EMERALD;
+            case "pay" -> Material.GOLD_INGOT;
+            case "daily" -> Material.CHEST;
+            case "lottery" -> Material.SUNFLOWER;
+            case "goals" -> Material.BEACON;
+            case "realty" -> Material.OAK_DOOR;
+            case "privat-shop" -> Material.DIAMOND_BLOCK;
+            case "exchange" -> Material.AMETHYST_SHARD;
+            case "toprewards" -> Material.NETHER_STAR;
+            case "bounty" -> Material.SKELETON_SKULL;
+            case "sell" -> Material.HOPPER;
+            case "halloffame" -> Material.TOTEM_OF_UNDYING;
+            case "mapmoney" -> Material.COMPASS;
+            case "account" -> Material.ENDER_CHEST;
+            case "insurance" -> Material.SHIELD;
+            case "referral" -> Material.CAKE;
+            case "trader" -> Material.EMERALD;
+            default -> Material.PAPER;
+        };
+    }
+
+    /** Ключ текста-названия действия в lang. / Lang key of the action's title. */
+    public static String titleKey(String action) {
+        return "action-" + base(action);
+    }
+
+    static String base(String action) {
+        String lower = action == null ? "" : action.trim().toLowerCase(Locale.ROOT);
+        int colon = lower.indexOf(':');
+        return colon < 0 ? lower : lower.substring(0, colon);
+    }
+
+    /** Известно ли такое действие. / Whether the action is known. */
+    public static boolean valid(String action) {
+        String name = base(action);
+        return NAMES.contains(name) || name.equals("trader") || name.equals("command") || name.equals("console");
+    }
+
+    private static String core(IBEconomy plugin, String key, String fallback) {
+        var settings = plugin.settings().commands.get(key);
+        return settings == null || settings.name() == null || settings.name().isBlank() ? fallback : settings.name();
+    }
+
+    private static String label(Feature feature, String fallback) {
+        if (feature != null && !feature.registered.isEmpty()) {
+            return feature.registered.get(0).getName();
+        }
+        return feature == null ? fallback : feature.commandName(fallback);
+    }
+
+    /**
+     * Команда функции — напрямую, без поиска по имени (не попадёт в чужой /bounty другого плагина).
+     * Выключена — сообщение. Возвращает true, если команда выполнена.
+     * The feature's own command, called directly (never another plugin's /bounty). Off — a message.
+     */
+    static boolean feature(IBEconomy plugin, Player player, Feature feature, String... args) {
+        if (feature == null || !feature.enabled()) {
+            plugin.lang().send(player, "feature-disabled");
+            return false;
+        }
+        if (feature.registered.isEmpty()) {
+            player.performCommand((feature.commandName("") + " " + String.join(" ", args)).trim());
+            return true;
+        }
+        com.igrobar.ibeconomy.command.BaseCommand command = feature.registered.get(0);
+        command.execute(player, command.getName(), args);
+        return true;
+    }
+
+    /**
+     * Кнопки в чате: клик вставляет команду в строку чата, игрок дописывает и жмёт Enter.
+     * Chat buttons: a click puts the command into the chat line, the player finishes it and presses Enter.
+     */
+    static void suggest(IBEconomy plugin, Player player, List<String[]> buttons) {
+        if (buttons.isEmpty()) {
+            return;
+        }
+        net.md_5.bungee.api.chat.TextComponent line = new net.md_5.bungee.api.chat.TextComponent(
+                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(plugin.lang().get(player, "suggest-hint") + " "));
+        for (String[] button : buttons) {
+            net.md_5.bungee.api.chat.TextComponent part = new net.md_5.bungee.api.chat.TextComponent(
+                    net.md_5.bungee.api.chat.TextComponent.fromLegacyText(button[0]));
+            part.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND, button[1]));
+            part.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                    new net.md_5.bungee.api.chat.hover.content.Text(plugin.lang().get(player, "suggest-hover", "%command%", button[1].trim()))));
+            line.addExtra(part);
+            line.addExtra(new net.md_5.bungee.api.chat.TextComponent(" "));
+        }
+        player.spigot().sendMessage(line);
+    }
+
+    /**
+     * Выполнить действие для игрока (в его потоке). Возвращает false, если действие неизвестно.
+     * Run the action for the player (on the player's thread). Returns false if the action is unknown.
+     */
+    public static boolean run(IBEconomy plugin, Player player, String action) {
+        if (action == null || action.isBlank()) {
+            return false;
+        }
+        String trimmed = action.trim();
+        String name = base(trimmed);
+        String rest = trimmed.contains(":") ? trimmed.substring(trimmed.indexOf(':') + 1).trim() : "";
+        Extras extras = plugin.extras();
+        var service = plugin.service();
+        switch (name) {
+            case "top" -> {
+                // top:<валюта>:<карта> — топ той карты, что показывает голограмма / the map the hologram shows
+                String[] parts = rest.isEmpty() ? new String[0] : rest.split(":", 2);
+                Currency currency = parts.length > 0 ? service.currencyManager().get(parts[0]) : null;
+                if (currency == null) {
+                    currency = service.currencyManager().primary();
+                }
+                String group = parts.length > 1 && !parts[1].isBlank() ? parts[1] : service.groupOf(player.getUniqueId());
+                com.igrobar.ibeconomy.gui.TopMenu.open(plugin, player, currency, group, 0);
+            }
+            case "history" -> plugin.tasks().async(() -> com.igrobar.ibeconomy.feature.HistoryMenu.open(plugin, player,
+                    player.getUniqueId(), player.getName(), null, 0));
+            case "shop" -> {
+                if (extras.shop().enabled()) {
+                    extras.shop().open(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "pay" -> {
+                if (extras.payMenu().enabled()) {
+                    extras.payMenu().openPlayers(player, null, 0);
+                } else {
+                    player.performCommand(core(plugin, "pay", "pay"));
+                }
+            }
+            case "trader" -> {
+                if (!extras.traders().open(player, rest)) {
+                    plugin.lang().send(player, "trader-not-found", "%name%", rest);
+                }
+            }
+            case "command" -> {
+                if (!rest.isEmpty()) {
+                    player.performCommand(rest.startsWith("/") ? rest.substring(1) : rest.replace("%player%", player.getName()));
+                }
+            }
+            case "console" -> {
+                if (!rest.isEmpty()) {
+                    String command = (rest.startsWith("/") ? rest.substring(1) : rest).replace("%player%", player.getName());
+                    plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
+                }
+            }
+            case "bank" -> player.performCommand(core(plugin, "bank", "bank"));
+            case "exchange" -> {
+                String label = core(plugin, "exchange", "exchange");
+                player.performCommand(label);
+                List<String[]> buttons = new ArrayList<>();
+                for (String pair : plugin.settings().exchangeRates.keySet()) {
+                    String[] ids = pair.split("-", 2);
+                    Currency from = service.currencyManager().get(ids[0]);
+                    Currency to = ids.length > 1 ? service.currencyManager().get(ids[1]) : null;
+                    if (from != null && to != null) {
+                        buttons.add(new String[] {plugin.lang().get(player, "suggest-exchange", "%from%", from.namePlural(), "%to%", to.namePlural()),
+                                "/" + label + " " + from.id() + " " + to.id() + " "});
+                    }
+                }
+                suggest(plugin, player, buttons);
+            }
+            case "account" -> {
+                // каждый видит свои общие счета: участников и баланс, плюс кнопки «положить / снять»
+                // everyone sees their own shared accounts: members and balance, plus deposit / withdraw buttons
+                String label = core(plugin, "account", "account");
+                plugin.tasks().async(() -> {
+                    String names;
+                    try {
+                        names = service.accounts().storage().getData(player.getUniqueId(), "shared_accounts");
+                    } catch (Exception exception) {
+                        names = null;
+                    }
+                    List<String> list = new ArrayList<>();
+                    if (names != null) {
+                        for (String part : names.split(",")) {
+                            if (!part.isBlank()) {
+                                list.add(part.trim());
+                            }
+                        }
+                    }
+                    plugin.tasks().player(player, () -> {
+                        List<String[]> buttons = new ArrayList<>();
+                        if (list.isEmpty()) {
+                            player.performCommand(label);
+                            buttons.add(new String[] {plugin.lang().get(player, "suggest-account-create"), "/" + label + " create "});
+                        } else {
+                            for (String acc : list) {
+                                player.performCommand(label + " " + acc);
+                                buttons.add(new String[] {plugin.lang().get(player, "suggest-account-deposit", "%name%", acc),
+                                        "/" + label + " deposit " + acc + " "});
+                                buttons.add(new String[] {plugin.lang().get(player, "suggest-account-withdraw", "%name%", acc),
+                                        "/" + label + " withdraw " + acc + " "});
+                            }
+                        }
+                        // сведения о счёте приходят из фона — кнопки чуть позже, под ними / account info comes async — buttons a bit later
+                        plugin.tasks().playerLater(player, () -> suggest(plugin, player, buttons), 10L);
+                    });
+                });
+            }
+            case "daily" -> feature(plugin, player, extras.daily());
+            case "lottery" -> {
+                if (feature(plugin, player, extras.lottery())) {
+                    String label = label(extras.lottery(), "lottery");
+                    List<String[]> buttons = new ArrayList<>();
+                    for (int count : new int[] {1, 5, 10}) {
+                        buttons.add(new String[] {plugin.lang().get(player, "suggest-lottery", "%count%", String.valueOf(count)),
+                                "/" + label + " buy " + count});
+                    }
+                    suggest(plugin, player, buttons);
+                }
+            }
+            case "goals" -> {
+                if (feature(plugin, player, extras.serverGoals())) {
+                    String label = label(extras.serverGoals(), "goal");
+                    List<String[]> buttons = new ArrayList<>();
+                    List<String> ids = extras.serverGoals().ids();
+                    if (!rest.isEmpty() && ids.stream().anyMatch(rest::equalsIgnoreCase)) {
+                        ids = List.of(rest);
+                    }
+                    for (String id : ids) {
+                        buttons.add(new String[] {plugin.lang().get(player, "suggest-goal", "%goal%", id), "/" + label + " give " + id + " "});
+                    }
+                    suggest(plugin, player, buttons);
+                }
+            }
+            case "realty" -> feature(plugin, player, extras.realty());
+            case "privat-shop" -> feature(plugin, player, extras.privateBlocks(), "shop");
+            case "toprewards" -> feature(plugin, player, extras.topRewards());
+            case "bounty" -> {
+                if (feature(plugin, player, extras.bounties(), "list")) {
+                    suggest(plugin, player, List.<String[]>of(new String[] {plugin.lang().get(player, "suggest-bounty"),
+                            "/" + label(extras.bounties(), "bounty") + " set "}));
+                }
+            }
+            case "sell" -> feature(plugin, player, extras.sell(), "all");
+            case "halloffame" -> feature(plugin, player, extras.seasons(), rest.isEmpty() ? service.groupOf(player.getUniqueId()) : rest);
+            case "mapmoney" -> feature(plugin, player, extras.mapTransfer());
+            case "insurance" -> {
+                if (feature(plugin, player, extras.insurance())) {
+                    String label = label(extras.insurance(), "insurance");
+                    int max = Math.max(1, extras.insurance().config.getInt("max-days", 30));
+                    List<String[]> buttons = new ArrayList<>();
+                    for (int days : new int[] {1, 7, max}) {
+                        if (days <= max && buttons.stream().noneMatch(b -> b[1].endsWith(" " + days))) {
+                            buttons.add(new String[] {plugin.lang().get(player, "suggest-insurance", "%days%", String.valueOf(days)),
+                                    "/" + label + " buy " + days});
+                        }
+                    }
+                    suggest(plugin, player, buttons);
+                }
+            }
+            case "referral" -> feature(plugin, player, extras.referrals());
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+}

@@ -24,6 +24,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Gelir vergisi, hedefler, davetler, sigorta, oyuncu kredileri, yan hesap koruması, promosyon kodları, Bedrock](#more-features)
 - [Sıralama ödülleri](#top-rewards)
 - [Blokla korumalar](#block-privates)
+- [Tüccarlar (NPC)](#traders)
 - [Para birimi dosyaları](#currency-files)
 - [prices.yml ve shop.yml](#prices-and-shop)
 
@@ -52,6 +53,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `prices.yml` | `/sell` ve `[SellAll]` tabelaları için fiyatlar. |
 | `shop.yml` | Bağış mağazası `/donateshop` ürünleri. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Oyunda oluşturulan madenler, hologramlar ve sunucu hedefleri. Elle düzenleyip `/ibe reload` yapabilirsiniz. |
+| `holograms-templates.yml`, `traders.yml` | Hologram şablonları (metinler, renkler, animasyonlar) · tüccarlar, eşyaları ve şablonları. `traders-state.yml` stoku tutar. |
 | `data.db` | SQLite veritabanı (bakiyeler, geçmiş, korumalar...). Düzenlemeyin. |
 | `backups/` | Bakiye yedekleri `balances-<tarih>.csv`. |
 | `web-token.txt` | Web paneli giriş anahtarı. |
@@ -447,15 +449,21 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | 1. satıra yazılan etiketler. |
 | `signs.colors.*` | `&1` | Etiketin rengi. |
 
-**Hologramlar** — yerleşik (TextDisplay, 1.19.4+). `/ibholo create [ad] top|week|day [para birimi] [harita]`, `move`, `set`, `delete`, `list`, `refresh`.
+**Hologramlar** — dahili (TextDisplay, 1.19.4+). `/ibholo create [ad] <şablon> [argüman]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Şablonlar, metinler, renkler ve animasyonlar `holograms-templates.yml` içinde (dosya her seçeneği açıklar); yerleştirilen hologramlar `holograms.yml` içinde.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `holograms.enabled` | `true` | Açık/kapalı. |
+| `holograms.enabled` | `true` | Aç/kapat. |
 | `holograms.command` / `aliases` | `ibholo` / `[ibhologram]` | Komut. |
-| `holograms.size` | `10` | Yeni bir hologramdaki sıra sayısı (`/ibholo set <ad> size` var olanı değiştirir). |
-| `holograms.refresh-minutes` | `1` | Tüm hologramların ne sıklıkla yenilendiği. |
-| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` ve `day` için hangi işlemlerin kazanç sayıldığı. Transferleri de saymak için `PAY_IN` ekleyin. |
+| `holograms.size` | `10` | Yeni bir toptaki sıra sayısı (`/ibholo set <ad> size` birini değiştirir). |
+| `holograms.animations` | `true` | Tüm hologramların animasyonları (tek biri: `/ibholo set <ad> animation on/off`). |
+| `holograms.animation-ticks` | `2` | Kare hızı: `2` — saniyede 10, daha fazlası — daha yavaş. |
+| `holograms.clicks` | `true` | Hologram ve düğme tıklamaları. |
+| `holograms.click-cooldown-ms` | `600` | Bir oyuncunun tıklamaları arası bekleme. |
+| `holograms.view-distance` | `48` | Hangi mesafeden hologram güncellenir ve kişisel hologram gösterilir. |
+| `holograms.height` | `1.2` | Yeni hologramın ayaklarının kaç blok üstüne konacağı. |
+| `holograms.separator` | `"&8&m       …"` | Şablonlardaki `{line}` çizgisi. |
+| `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` ve `day` için hangi işlemler kazanç sayılır. Transferleri de saymak için `PAY_IN` ekle. |
 
 **Herkese açık sıralama** — oyuncular için bir web sayfası: tüm zamanlar, haftalık ve günlük sıralama. Giriş yok.
 
@@ -497,6 +505,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `update-check.source` | `auto` | `auto` — önce Spigot, sonra GitHub; `spigot`; `github`. |
 | `update-check.github-fallback` | `true` | Spigot cevap vermezse GitHub kullan. |
 | `update-check.spigot-resource-id` | `141083` | Spigot'taki eklenti sayfası. |
+| `metrics` | `true` | Anonim [bStats](https://bstats.org) istatistiği: sunucu sayısı, çevrimiçi oyuncu, sürümler, ülke, depolama türü, para birimi sayısı, hologram, tüccar ve ağın açık olup olmadığı. IP, sunucu adı, oyuncu ve para yok. `plugins/bStats/config.yml` içinde `enabled: false` ile de kapanır. |
 
 <a id="command-names"></a>
 ## Komut adları
@@ -737,6 +746,24 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 | `shop.enabled` | `true` | `/privat shop` — koruma blokları satın al. |
 | `shop.worlds` | `[]` | Başka nerede açılır (örn. lobi). |
 | `shop.pay-map` | `""` | Hangi haritanın parasıyla (boş — oyuncunun bulunduğu harita). |
+
+<a id="traders"></a>
+## Tüccarlar (NPC)
+
+Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]`. Tüccarlar ve eşyalar `traders.yml` içinde saklanır — her eşya ayarı orada açıklanır (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) ve şablonlar oradadır.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `traders.enabled` | `true` | Aç/kapat. |
+| `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Yönetici komutu. |
+| `traders.look-at-players` | `true` | Yeni tüccarlar en yakın oyuncuya döner. |
+| `traders.animations` | `true` | Baş üstünde animasyonlu ad. |
+| `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Ad animasyonu (`none` — sabit). |
+| `traders.label-background` | `"#90101018"` | Ad arka planı (`#AARRGGBB`, `none`). |
+| `traders.buy-to-treasury` | `true` | Alımlardan gelen para hazineye gider. |
+| `traders.sell-from-treasury` | `false` | `true` — tüccarın aldıklarını hazine öder (para yoksa işlem yok); `false` — `/sell` gibi yeni para. |
+
+İzinler: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (herkes) — ticaret. Geçmişte ve istatistiklerde işlemler `TRADER_BUY` / `TRADER_SELL` olarak görünür.
 
 <a id="currency-files"></a>
 ## Para birimi dosyaları

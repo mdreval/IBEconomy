@@ -87,10 +87,14 @@ public final class Lang {
      * Texts rewritten in a new version without a new placeholder: key → "this is the old text".
      */
     static final Map<String, java.util.function.Predicate<String>> REVISED = Map.of(
-            "holo-usage", own -> !own.contains("(top-1"), // 1.1.3: имя голограммы необязательно / the hologram name is optional
-            "holo-none", own -> own.contains("create top top"),
+            // 1.1.3: имя голограммы необязательно; 1.3.0: шаблоны / 1.1.3: the name is optional; 1.3.0: templates
+            "holo-usage", own -> !own.contains("templates"),
+            "holo-none", own -> !own.contains("templates"),
+            "holo-set-usage", own -> !own.contains("animation"), // 1.3.0: анимации, значок, клик... / animations, icon, click...
+            "usage-open", own -> !own.contains("trader"), // 1.3.0: торговцы и все меню / traders and every menu
             "help-admin", own -> !own.contains("/privat give"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat
             "usage-treasury", own -> !own.contains(" add "), // 1.2.1: /treasury add
+            "holo-name-taken", own -> own.contains(" move "), // 1.3.0: занятое имя — создаётся под свободным / a taken name gets a free one
             "join-indent", own -> own.length() < 20); // 1.1.5: отступ под головой / indent under the head
 
     /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */

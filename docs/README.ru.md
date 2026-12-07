@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Плагин экономики с несколькими валютами для серверов Minecraft. Основная валюта для магазинов и работ, любое число дополнительных (например, донатная), свои балансы на каждой карте, банк с процентами, чеки, обмен валют, общие счета, защита от дюпа, резервные копии и веб-панель. Бесплатный; код открыт для чтения, но копировать и изменять его можно только с разрешения автора.
+Плагин экономики с несколькими валютами для серверов Minecraft. Основная валюта для магазинов и работ, любое число дополнительных (например, донатная), свои балансы на каждой карте, банк с процентами, чеки, обмен валют, общие счета, защита от дюпа, резервные копии и веб-панель. Анимированные голограммы по шаблонам с кликабельными кнопками и свои NPC-торговцы без сторонних плагинов. Бесплатный; код открыт для чтения, но копировать и изменять его можно только с разрешения автора.
 
 ## Возможности
 
@@ -37,17 +37,19 @@
 | **[Казна и налоги](GUIDE.ru.md#treasury-and-taxes)** | [Казна](GUIDE.ru.md#treasury) · [Налоги](GUIDE.ru.md#taxes) · [Потеря денег при смерти](GUIDE.ru.md#death-loss) |
 | **[Игры и сообщество](GUIDE.ru.md#games-and-community)** | [Награды за голову](GUIDE.ru.md#bounties) · [Лотерея и монетка](GUIDE.ru.md#lottery) · [Цели сервера](GUIDE.ru.md#server-goals) |
 | **[Магазины и донат](GUIDE.ru.md#shops-and-donations)** | [Донат-магазин](GUIDE.ru.md#donation-shop) · [Пополнение с сайта](GUIDE.ru.md#website-top-up) · [Регулярные платежи](GUIDE.ru.md#subscriptions) |
-| **[Топ, голограммы и экраны](GUIDE.ru.md#tops-and-screens)** | [Топ](GUIDE.ru.md#top) · [Голограммы топа](GUIDE.ru.md#holograms) · [Приветствие при входе](GUIDE.ru.md#join-greeting) · [Публичный топ и уведомления](GUIDE.ru.md#public-top) · [Меню для Bedrock](GUIDE.ru.md#bedrock) · [Плейсхолдеры](GUIDE.ru.md#placeholders) |
+| **[Топ, голограммы и экраны](GUIDE.ru.md#tops-and-screens)** | [Топ](GUIDE.ru.md#top) · [Голограммы](GUIDE.ru.md#holograms) · [Приветствие при входе](GUIDE.ru.md#join-greeting) · [Публичный топ и уведомления](GUIDE.ru.md#public-top) · [Меню для Bedrock](GUIDE.ru.md#bedrock) · [Плейсхолдеры](GUIDE.ru.md#placeholders) |
 | **[Защита и инструменты админа](GUIDE.ru.md#protection-and-admin)** | [Защита от твинков и аномалий](GUIDE.ru.md#alt-protection) · [Отмена и статистика](GUIDE.ru.md#undo-and-stats) · [Резервные копии](GUIDE.ru.md#backups) · [Проверка обновлений](GUIDE.ru.md#update-check) |
 | **[Discord и веб-панель](GUIDE.ru.md#discord-and-web)** | Вебхук Discord, `!balance` и `!top` через DiscordSRV, веб-панель только для просмотра с графиками |
 | **[Языки, команды, API](GUIDE.ru.md#languages-and-api)** | 10 языков, свои названия команд и синонимы, API и события для разработчиков |
+| **[Торговцы (NPC)](GUIDE.ru.md#traders)** | [Магазин](GUIDE.ru.md#trader-shop) · [Окно жителя](GUIDE.ru.md#trader-merchant) · [Служащие](GUIDE.ru.md#trader-clerks) |
 
 ## Скриншоты
 
 <details>
-<summary><b>Показать 42 скриншотов</b></summary>
+<summary><b>Показать 45 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Шаблоны голограмм: личный баланс, экономика, событие, курсы, цель, зал славы, инфодоска, лотерея, шахта, недвижимость, топы, казна, приветствие</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Кнопки: пригласить друга, продать всё, донат-магазин, страховка, перевод, блоки привата, награды за голову, история, общие счета, банк</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Торговцы из шаблонов: магазины, служащие, торговец за монеты</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Баланс на каждой карте</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Награда за онлайн</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Топ богачей</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Банк</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Чек</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Обналичивание чека</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>История операций</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Курсы обмена</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Меню админа</sub></td></tr>
@@ -172,8 +174,9 @@
 | `/privat give <игрок> <вид> [кол-во]` · `delete` · `list <игрок>` | Админ: приваты |
 | `/lottery draw` | Разыграть лотерею сейчас |
 | `/loan info <игрок>` · `forgive <игрок>` | Посмотреть или списать кредит игрока |
-| `/ibeconomy open <игрок> <top\|history\|bank\|shop\|команда...>` | Открыть меню игроку (NPC, голограмма, кнопка) |
-| `/ibholo create [имя] top\|week\|day [валюта] [карта]` · `move` · `delete` · `list` · `refresh` | Голограммы топа любой карты (также `/ibe holo`); `/ibholo set <имя> map\|currency\|type\|size <значение>` меняет готовую |
+| `/ibeconomy open <игрок> <действие>` | Открыть меню игроку: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` и другие (NPC других плагинов, кнопки) |
+| `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 20 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
+| `/ibtrader create <id> [шаблон\|моб]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговцы: магазин за деньги, окно жителя, служащие, открывающие меню |
 | `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервная копия всех балансов и топ карты сохраняется как сезон |
 | `/realty add <регион> sale <цена> [валюта] [мир]` · `add <регион> rent <цена> <дни> ...` · `remove\|free <регион>` | Выставить регионы WorldGuard, снять, выселить |
@@ -231,6 +234,8 @@
 | `ibeconomy.sign.create.sellall` | op | Создавать таблички `[SellAll]` (продать всё одним кликом) |
 | `ibeconomy.sign.admin` | op | Открывать и ломать чужие сундуки и таблички магазинов |
 | `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.use` | всем | Торговать с NPC-торговцами |
 | `ibeconomy.update.notify` | op | Сообщение о новой версии IB Economy при входе |
 | `ibeconomy.topup` | никому | `ibtopup` от игрока (только при `donations.console-only: false`); консоли право не нужно |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | всем | Команды игроков 1.2.0 и заработок |

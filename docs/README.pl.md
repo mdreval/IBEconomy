@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główna dla sklepów i prac, dowolna liczba dodatkowych (np. waluta za dotacje), osobne salda na każdej mapie, bank z odsetkami, czeki, wymiana walut, konta wspólne, ochrona przed dupem, kopie zapasowe i panel WWW. Darmowy; kod można czytać, ale kopiowanie i zmiany wymagają zgody autora.
+Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główna dla sklepów i prac, dowolna liczba dodatkowych (np. waluta za dotacje), osobne salda na każdej mapie, bank z odsetkami, czeki, wymiana walut, konta wspólne, ochrona przed dupem, kopie zapasowe i panel WWW. Animowane hologramy z szablonów z klikalnymi przyciskami i własni handlarze NPC bez dodatkowych pluginów. Darmowy; kod można czytać, ale kopiowanie i zmiany wymagają zgody autora.
 
 ## Funkcje
 
@@ -37,17 +37,19 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 | **[Skarbiec i podatki](GUIDE.pl.md#treasury-and-taxes)** | [Skarbiec](GUIDE.pl.md#treasury) · [Podatki](GUIDE.pl.md#taxes) · [Strata pieniędzy przy śmierci](GUIDE.pl.md#death-loss) |
 | **[Gry i społeczność](GUIDE.pl.md#games-and-community)** | [Nagrody za głowę](GUIDE.pl.md#bounties) · [Loteria i rzut monetą](GUIDE.pl.md#lottery) · [Cele serwera](GUIDE.pl.md#server-goals) |
 | **[Sklepy i dotacje](GUIDE.pl.md#shops-and-donations)** | [Sklep dotacji](GUIDE.pl.md#donation-shop) · [Doładowanie ze strony](GUIDE.pl.md#website-top-up) · [Regularne płatności](GUIDE.pl.md#subscriptions) |
-| **[Top, hologramy i ekrany](GUIDE.pl.md#tops-and-screens)** | [Top](GUIDE.pl.md#top) · [Hologramy topu](GUIDE.pl.md#holograms) · [Powitanie przy wejściu](GUIDE.pl.md#join-greeting) · [Publiczny top i powiadomienia](GUIDE.pl.md#public-top) · [Menu dla Bedrock](GUIDE.pl.md#bedrock) · [Placeholdery](GUIDE.pl.md#placeholders) |
+| **[Top, hologramy i ekrany](GUIDE.pl.md#tops-and-screens)** | [Top](GUIDE.pl.md#top) · [Hologramy](GUIDE.pl.md#holograms) · [Powitanie przy wejściu](GUIDE.pl.md#join-greeting) · [Publiczny top i powiadomienia](GUIDE.pl.md#public-top) · [Menu dla Bedrock](GUIDE.pl.md#bedrock) · [Placeholdery](GUIDE.pl.md#placeholders) |
 | **[Ochrona i narzędzia admina](GUIDE.pl.md#protection-and-admin)** | [Ochrona przed multikontami i anomaliami](GUIDE.pl.md#alt-protection) · [Cofanie i statystyki](GUIDE.pl.md#undo-and-stats) · [Kopie zapasowe](GUIDE.pl.md#backups) · [Sprawdzanie aktualizacji](GUIDE.pl.md#update-check) |
 | **[Discord i panel web](GUIDE.pl.md#discord-and-web)** | Webhook Discord, `!balance` i `!top` przez DiscordSRV, panel web tylko do podglądu z wykresami |
 | **[Języki, komendy, API](GUIDE.pl.md#languages-and-api)** | 10 języków, własne nazwy komend i aliasy, API i zdarzenia dla deweloperów |
+| **[Handlarze (NPC)](GUIDE.pl.md#traders)** | [Sklep](GUIDE.pl.md#trader-shop) · [Okno wieśniaka](GUIDE.pl.md#trader-merchant) · [Urzędnicy](GUIDE.pl.md#trader-clerks) |
 
 ## Zrzuty ekranu
 
 <details>
-<summary><b>Pokaż 42 zrzutów ekranu</b></summary>
+<summary><b>Pokaż 45 zrzutów ekranu</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Szablony hologramów: osobiste saldo, ekonomia, event, kursy, cel, galeria sław, tablica, loteria, kopalnia, nieruchomości, topki, skarbiec, powitanie</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Przyciski: zaproś znajomego, sprzedaj wszystko, sklep dotacji, ubezpieczenie, przelew, bloki działek, nagrody za głowę, historia, konta wspólne, bank</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Handlarze z szablonów: sklepy, urzędnicy, handlarz za monety</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Saldo na każdej mapie</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Nagroda za czas gry</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Najbogatsi gracze</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Bank</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Czek</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Realizacja czeku</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Historia transakcji</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Kursy wymiany</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Menu admina</sub></td></tr>
@@ -172,8 +174,9 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/privat give <gracz> <rodzaj> [ilość]` · `delete` · `list <gracz>` | Admin: działki |
 | `/lottery draw` | Rozlosuj loterię teraz |
 | `/loan info <gracz>` · `forgive <gracz>` | Zobacz lub umorz pożyczkę gracza |
-| `/ibeconomy open <gracz> <top\|history\|bank\|shop\|komenda...>` | Otwórz menu graczowi (NPC, hologram, przycisk) |
-| `/ibholo create [nazwa] top\|week\|day [waluta] [mapa]` · `move` · `delete` · `list` · `refresh` | Hologramy topki dowolnej mapy (także `/ibe holo`); `/ibholo set <nazwa> map\|currency\|type\|size <wartość>` zmienia istniejący |
+| `/ibeconomy open <gracz> <akcja>` | Otwórz menu graczowi: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` i inne (NPC innych pluginów, przyciski) |
+| `/ibholo create [nazwa] <szablon> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramy z 20 szablonów: topki, kopalnia, cel, loteria, skarbiec, event, tablica, osobiste saldo, przyciski; animacje, rozmiar, tło, akcja po kliknięciu (także `/ibe holo`) |
+| `/ibtrader create <id> [szablon\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Handlarze NPC: sklep za pieniądze, okno wieśniaka, urzędnicy otwierający menu |
 | `ibtopup <gracz> <kwota> [id-płatności]` | Doładowanie dotacji z konsoli lub strony; ten sam id płatności nigdy nie jest wydany dwa razy |
 | `/ibeconomy reset ...` (1.2.0) | Przed wipem: kopia wszystkich sald i top mapy zapisany jako sezon |
 | `/realty add <region> sale <cena> [waluta] [świat]` · `add <region> rent <cena> <dni> ...` · `remove\|free <region>` | Wystaw regiony WorldGuard, zdejmij, eksmituj |
@@ -231,6 +234,8 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.sign.create.sellall` | op | Tworzenie tabliczek `[SellAll]` (sprzedaż wszystkiego jednym klikiem) |
 | `ibeconomy.sign.admin` | op | Otwieranie i niszczenie cudzych skrzyń i tabliczek sklepów |
 | `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.use` | wszyscy | Handel z handlarzami NPC |
 | `ibeconomy.update.notify` | op | Informacja przy wejściu o nowej wersji IB Economy |
 | `ibeconomy.topup` | nikt | `ibtopup` od gracza (tylko przy `donations.console-only: false`); konsola go nie potrzebuje |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | wszyscy | Komendy graczy 1.2.0 i zarobki |

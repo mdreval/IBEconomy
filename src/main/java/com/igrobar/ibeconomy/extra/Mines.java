@@ -150,6 +150,13 @@ public final class Mines extends Feature implements Listener {
         return filled;
     }
     private final Map<String, Mine> mines = new ConcurrentHashMap<>();
+
+    /** Имена шахт (голограммы, Tab). / Mine names (holograms, Tab). */
+    List<String> names() {
+        List<String> names = new java.util.ArrayList<>(this.mines.keySet());
+        java.util.Collections.sort(names);
+        return names;
+    }
     private final Map<UUID, Location[]> selections = new ConcurrentHashMap<>();
     private final java.util.Set<String> resetting = ConcurrentHashMap.newKeySet();
 

@@ -28,7 +28,7 @@ import org.bukkit.entity.Player;
  * Ranked by money earned in the period (by: earned) or by balance at the end (by: balance). Every map has its own top and prizes.
  */
 public final class TopRewards extends Feature {
-    static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "EARN", "LOTTERY_WIN", "COINFLIP_WIN",
+    static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "TRADER_SELL", "DAILY", "EARN", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "REFERRAL");
 
     /** Период наград. / A reward period. */

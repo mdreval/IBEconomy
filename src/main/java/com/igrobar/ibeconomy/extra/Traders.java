@@ -1,0 +1,1668 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.EconomyResult;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.config.WorldGroups;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.platform.Tasks;
+import com.igrobar.ibeconomy.util.Money;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.Merchant;
+import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+/**
+ * Свои торговцы без других плагинов: моб (житель любой профессии, странник, пиглин...) с голограммой над головой.
+ * Режимы: shop — меню: покупает и продаёт за деньги (запас, пополнение, дневной лимит, плавающая цена, права);
+ * merchant — окно жителя, обмен вещь на вещь (и на монеты IB Economy); action — «служащий»: банкир, меняла, риелтор...
+ * Own traders without other plugins: a mob (a villager of any profession, wandering trader, piglin...) with a hologram.
+ * Modes: shop — a menu that buys and sells for money (stock, restock, daily limit, floating price, permissions);
+ * merchant — the villager trade window, item for item (and for IB Economy coins); action — a "clerk": banker, exchanger...
+ */
+public final class Traders extends Feature implements Listener {
+    public static final List<String> MODES = List.of("shop", "merchant", "action");
+
+    /** Товар меню. / A shop offer. */
+    static final class Offer {
+        ItemStack item;
+        int amount = 1;
+        BigDecimal buy = BigDecimal.ZERO;
+        BigDecimal sell = BigDecimal.ZERO;
+        int stock = -1;
+        int restockMinutes = 60;
+        int dailyLimit;
+        String permission = "";
+        List<String> commands = new ArrayList<>();
+        String name = "";
+        double dropPercent;
+        int dropStep = 64;
+        double minPercent = 50;
+    }
+
+    /** Сделка окна жителя. / A trade-window recipe. */
+    static final class Recipe {
+        ItemStack result;
+        String cost1 = "";
+        String cost2 = "";
+        int maxUses;
+    }
+
+    /** Торговец. / A trader. */
+    static final class Trader {
+        String id;
+        String name = "";
+        Location location;
+        String entity = "VILLAGER";
+        String profession = "NONE";
+        String villagerType = "PLAINS";
+        boolean baby;
+        boolean look = true;
+        String mode = "shop";
+        String action = "";
+        String currency = "";
+        boolean hologram = true;
+        List<String> subtitle = new ArrayList<>();
+        List<Offer> offers = new ArrayList<>();
+        List<Recipe> recipes = new ArrayList<>();
+    }
+
+    /** Состояние на сервере: сущности, запас, проданное. / Runtime state. */
+    static final class State {
+        LivingEntity entity;
+        TextDisplay label;
+        String applied;
+        volatile boolean watched;
+        final Map<Integer, Integer> stock = new ConcurrentHashMap<>();
+        final Map<Integer, Long> restocked = new ConcurrentHashMap<>();
+        final Map<Integer, Integer> sold = new ConcurrentHashMap<>();
+    }
+
+    private final NamespacedKey key;
+    private final Map<String, Trader> traders = new LinkedHashMap<>();
+    private final Map<String, State> states = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> sellMode = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
+    private YamlConfiguration presets = new YamlConfiguration();
+    private Tasks.Handle secondTask;
+    private Tasks.Handle frameTask;
+    private volatile long frame;
+    private File file;
+    private File stateFile;
+    private long lastHour;
+
+    public Traders(IBEconomy plugin) {
+        super(plugin);
+        this.key = new NamespacedKey(plugin, "trader");
+    }
+
+    @Override
+    protected String path() {
+        return "traders";
+    }
+
+    @Override
+    protected boolean enabledByDefault() {
+        return true;
+    }
+
+    // ------------------------------------------------------------------ loading and saving
+
+    @Override
+    protected void reloaded() {
+        this.file = new File(this.plugin.getDataFolder(), "traders.yml");
+        this.stateFile = new File(this.plugin.getDataFolder(), "traders-state.yml");
+        if (!this.file.isFile() && this.plugin.getResource("traders.yml") != null) {
+            this.plugin.saveResource("traders.yml", false);
+        }
+        this.despawnAll();
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
+        YamlConfiguration builtIn = new YamlConfiguration();
+        try (var stream = this.plugin.getResource("traders.yml")) {
+            if (stream != null) {
+                builtIn = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            }
+        } catch (IOException ignored) {
+            // нет в jar / not in the jar
+        }
+        this.presets = new YamlConfiguration();
+        for (YamlConfiguration source : List.of(builtIn, yaml)) {
+            ConfigurationSection section = source.getConfigurationSection("presets");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    this.presets.set(id.toLowerCase(Locale.ROOT), section.getConfigurationSection(id));
+                }
+            }
+        }
+        synchronized (this.traders) {
+            this.traders.clear();
+            ConfigurationSection section = yaml.getConfigurationSection("traders");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection entry = section.getConfigurationSection(id);
+                    World world = entry == null ? null : Bukkit.getWorld(entry.getString("world", ""));
+                    if (world == null) {
+                        continue;
+                    }
+                    Trader trader = this.read(id.toLowerCase(Locale.ROOT), entry);
+                    trader.location = new Location(world, entry.getDouble("x"), entry.getDouble("y"), entry.getDouble("z"),
+                            (float) entry.getDouble("yaw"), 0f);
+                    this.traders.put(trader.id, trader);
+                }
+            }
+        }
+        this.loadState();
+        if (this.secondTask != null) {
+            this.secondTask.cancel();
+            this.secondTask = null;
+        }
+        if (this.frameTask != null) {
+            this.frameTask.cancel();
+            this.frameTask = null;
+        }
+        if (this.enabled) {
+            this.secondTask = this.plugin.tasks().asyncTimer(this::second, 40L, 20L);
+            this.frameTask = this.plugin.tasks().globalTimer(this::frame, 43L, 3L);
+        }
+    }
+
+    /** Торговец из раздела traders.yml (или из заготовки). / A trader from a traders.yml section (or a preset). */
+    private Trader read(String id, ConfigurationSection entry) {
+        Trader trader = new Trader();
+        trader.id = id;
+        trader.name = entry.getString("name", id);
+        trader.entity = entry.getString("entity", "VILLAGER").toUpperCase(Locale.ROOT);
+        trader.profession = entry.getString("profession", "NONE").toUpperCase(Locale.ROOT);
+        trader.villagerType = entry.getString("villager-type", "PLAINS").toUpperCase(Locale.ROOT);
+        trader.baby = entry.getBoolean("baby", false);
+        trader.look = entry.getBoolean("look-at-players", this.config.getBoolean("look-at-players", true));
+        trader.mode = entry.getString("mode", "shop").toLowerCase(Locale.ROOT);
+        trader.action = entry.getString("action", "");
+        trader.currency = entry.getString("currency", "");
+        trader.hologram = entry.getBoolean("hologram", true);
+        trader.subtitle = new ArrayList<>(entry.getStringList("subtitle"));
+        for (Map<?, ?> map : entry.getMapList("offers")) {
+            YamlConfiguration one = new YamlConfiguration();
+            map.forEach((k, v) -> one.set(String.valueOf(k), v));
+            Offer offer = new Offer();
+            offer.item = this.item(one.get("item"));
+            offer.amount = Math.max(1, one.getInt("amount", offer.item == null ? 1 : offer.item.getAmount()));
+            offer.buy = nonNegative(one.getString("buy", "0"));
+            offer.sell = nonNegative(one.getString("sell", "0"));
+            offer.stock = one.getInt("stock", -1);
+            offer.restockMinutes = Math.max(1, one.getInt("restock-minutes", 60));
+            offer.dailyLimit = Math.max(0, one.getInt("daily-limit", 0));
+            offer.permission = one.getString("permission", "");
+            offer.commands = new ArrayList<>(one.getStringList("commands"));
+            offer.name = one.getString("name", "");
+            offer.dropPercent = Math.max(0, one.getDouble("price-drop-percent", 0));
+            offer.dropStep = Math.max(1, one.getInt("price-drop-step", 64));
+            offer.minPercent = Math.max(1, Math.min(100, one.getDouble("price-min-percent", 50)));
+            if (offer.item == null) {
+                offer.item = new ItemStack(Material.PAPER);
+            }
+            trader.offers.add(offer);
+        }
+        for (Map<?, ?> map : entry.getMapList("trades")) {
+            YamlConfiguration one = new YamlConfiguration();
+            map.forEach((k, v) -> one.set(String.valueOf(k), v));
+            Recipe recipe = new Recipe();
+            recipe.result = this.item(one.get("result"));
+            recipe.cost1 = one.getString("cost", one.getString("cost1", ""));
+            recipe.cost2 = one.getString("cost2", "");
+            recipe.maxUses = Math.max(0, one.getInt("max-uses", 0));
+            if (recipe.result != null && !recipe.cost1.isBlank()) {
+                trader.recipes.add(recipe);
+            }
+        }
+        return trader;
+    }
+
+    /** Предмет: "DIAMOND", "DIAMOND:16" или сохранённый целиком (с названием, чарами). / An item: material, material:amount or a saved stack. */
+    private ItemStack item(Object value) {
+        if (value instanceof ItemStack stack) {
+            return stack.clone();
+        }
+        if (value instanceof ConfigurationSection section) {
+            ItemStack stack = section.getItemStack("stack");
+            return stack == null ? null : stack.clone();
+        }
+        if (value instanceof Map<?, ?> map && map.containsKey("v") || value instanceof Map<?, ?> m2 && m2.containsKey("type")) {
+            try {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> raw = (Map<String, Object>) value;
+                return ItemStack.deserialize(raw);
+            } catch (RuntimeException exception) {
+                return null;
+            }
+        }
+        if (value == null) {
+            return null;
+        }
+        String text = String.valueOf(value).trim();
+        int amount = 1;
+        int colon = text.lastIndexOf(':');
+        if (colon > 0 && text.substring(colon + 1).matches("\\d+")) {
+            amount = Integer.parseInt(text.substring(colon + 1));
+            text = text.substring(0, colon);
+        }
+        Material material = Material.matchMaterial(text);
+        return material == null || material.isAir() ? null : new ItemStack(material, Math.max(1, Math.min(material.getMaxStackSize(), amount)));
+    }
+
+    private static BigDecimal nonNegative(String text) {
+        BigDecimal value = Money.parse(text);
+        return value == null || value.signum() < 0 ? BigDecimal.ZERO : value;
+    }
+
+    private void write(ConfigurationSection section, Trader trader) {
+        section.set("name", trader.name);
+        if (trader.location != null) {
+            section.set("world", trader.location.getWorld().getName());
+            section.set("x", trader.location.getX());
+            section.set("y", trader.location.getY());
+            section.set("z", trader.location.getZ());
+            section.set("yaw", trader.location.getYaw());
+        }
+        section.set("entity", trader.entity);
+        section.set("profession", trader.profession);
+        section.set("villager-type", trader.villagerType);
+        section.set("baby", trader.baby);
+        section.set("look-at-players", trader.look);
+        section.set("mode", trader.mode);
+        section.set("action", trader.action.isEmpty() ? null : trader.action);
+        section.set("currency", trader.currency.isEmpty() ? null : trader.currency);
+        section.set("hologram", trader.hologram);
+        section.set("subtitle", trader.subtitle.isEmpty() ? null : trader.subtitle);
+        List<Map<String, Object>> offers = new ArrayList<>();
+        for (Offer offer : trader.offers) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("item", plain(offer.item) ? offer.item.getType().name() : offer.item);
+            map.put("amount", offer.amount);
+            map.put("buy", offer.buy.toPlainString());
+            map.put("sell", offer.sell.toPlainString());
+            if (offer.stock >= 0) {
+                map.put("stock", offer.stock);
+                map.put("restock-minutes", offer.restockMinutes);
+            }
+            if (offer.dailyLimit > 0) {
+                map.put("daily-limit", offer.dailyLimit);
+            }
+            if (!offer.permission.isEmpty()) {
+                map.put("permission", offer.permission);
+            }
+            if (!offer.commands.isEmpty()) {
+                map.put("commands", offer.commands);
+            }
+            if (!offer.name.isEmpty()) {
+                map.put("name", offer.name);
+            }
+            if (offer.dropPercent > 0) {
+                map.put("price-drop-percent", offer.dropPercent);
+                map.put("price-drop-step", offer.dropStep);
+                map.put("price-min-percent", offer.minPercent);
+            }
+            offers.add(map);
+        }
+        section.set("offers", offers.isEmpty() ? null : offers);
+        List<Map<String, Object>> trades = new ArrayList<>();
+        for (Recipe recipe : trader.recipes) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("result", plain(recipe.result) ? recipe.result.getType().name() + ":" + recipe.result.getAmount() : recipe.result);
+            map.put("cost", recipe.cost1);
+            if (!recipe.cost2.isEmpty()) {
+                map.put("cost2", recipe.cost2);
+            }
+            if (recipe.maxUses > 0) {
+                map.put("max-uses", recipe.maxUses);
+            }
+            trades.add(map);
+        }
+        section.set("trades", trades.isEmpty() ? null : trades);
+    }
+
+    /** Простой предмет без названия и чар. / A plain item without a name or enchantments. */
+    static boolean plain(ItemStack item) {
+        if (item == null) {
+            return true;
+        }
+        ItemMeta meta = item.getItemMeta();
+        return meta == null || !meta.hasDisplayName() && !meta.hasLore() && !meta.hasEnchants() && !meta.hasCustomModelData();
+    }
+
+    private void save() {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
+        yaml.set("traders", null);
+        synchronized (this.traders) {
+            for (Trader trader : this.traders.values()) {
+                this.write(yaml.createSection("traders." + trader.id), trader);
+            }
+        }
+        try {
+            yaml.save(this.file);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not save traders.yml: " + exception.getMessage());
+        }
+    }
+
+    private void loadState() {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.stateFile);
+        this.states.clear();
+        for (String id : yaml.getKeys(false)) {
+            ConfigurationSection section = yaml.getConfigurationSection(id);
+            if (section == null) {
+                continue;
+            }
+            State state = this.state(id);
+            for (String key : section.getKeys(false)) {
+                String[] parts = key.split("-", 2);
+                if (parts.length < 2) {
+                    continue;
+                }
+                int index = (int) number(parts[1], -1);
+                switch (parts[0]) {
+                    case "stock" -> state.stock.put(index, section.getInt(key));
+                    case "restocked" -> state.restocked.put(index, section.getLong(key));
+                    case "sold" -> state.sold.put(index, section.getInt(key));
+                    default -> {
+                    }
+                }
+            }
+        }
+    }
+
+    private void saveState() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        for (Map.Entry<String, State> entry : this.states.entrySet()) {
+            State state = entry.getValue();
+            state.stock.forEach((i, v) -> yaml.set(entry.getKey() + ".stock-" + i, v));
+            state.restocked.forEach((i, v) -> yaml.set(entry.getKey() + ".restocked-" + i, v));
+            state.sold.forEach((i, v) -> yaml.set(entry.getKey() + ".sold-" + i, v));
+        }
+        try {
+            yaml.save(this.stateFile);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not save traders-state.yml: " + exception.getMessage());
+        }
+    }
+
+    private State state(String id) {
+        return this.states.computeIfAbsent(id, key -> new State());
+    }
+
+    public List<String> ids() {
+        synchronized (this.traders) {
+            return new ArrayList<>(this.traders.keySet());
+        }
+    }
+
+    Trader get(String id) {
+        synchronized (this.traders) {
+            return id == null ? null : this.traders.get(id.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /** Имя торговца для кнопок-голограмм. / Trader name for hologram buttons. */
+    public String displayName(String id) {
+        Trader trader = this.get(id);
+        return trader == null ? null : trader.name;
+    }
+
+    List<String> presetIds() {
+        return new ArrayList<>(this.presets.getKeys(false));
+    }
+
+    // ------------------------------------------------------------------ entities
+
+    private boolean loaded(Location location) {
+        return location.getWorld() != null && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    /** Раз в секунду: пополнение запаса, кто рядом, сущности на месте. / Once a second: restock, who is near, entities. */
+    private void second() {
+        List<Trader> list;
+        synchronized (this.traders) {
+            list = new ArrayList<>(this.traders.values());
+        }
+        long now = System.currentTimeMillis();
+        boolean hour = now / 3_600_000L != this.lastHour;
+        if (hour) {
+            this.lastHour = now / 3_600_000L;
+        }
+        boolean changed = false;
+        for (Trader trader : list) {
+            State state = this.state(trader.id);
+            for (int i = 0; i < trader.offers.size(); i++) {
+                Offer offer = trader.offers.get(i);
+                if (offer.stock >= 0) {
+                    long last = state.restocked.getOrDefault(i, 0L);
+                    if (now - last >= offer.restockMinutes * 60_000L) {
+                        state.stock.put(i, offer.stock);
+                        state.restocked.put(i, now);
+                        changed = true;
+                    }
+                }
+                if (hour && offer.dropPercent > 0 && state.sold.getOrDefault(i, 0) > 0) {
+                    // цены восстанавливаются каждый час / prices recover every hour
+                    state.sold.put(i, Math.max(0, state.sold.get(i) - offer.dropStep));
+                    changed = true;
+                }
+            }
+            boolean watched = false;
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                Location at = player.getLocation();
+                if (at.getWorld() != null && at.getWorld().equals(trader.location.getWorld()) && at.distanceSquared(trader.location) < 48 * 48) {
+                    watched = true;
+                    break;
+                }
+            }
+            state.watched = watched;
+            this.plugin.tasks().location(trader.location, () -> this.sync(trader, state));
+        }
+        if (changed) {
+            this.saveState();
+        }
+    }
+
+    private void frame() {
+        this.frame++;
+        List<Trader> list;
+        synchronized (this.traders) {
+            list = new ArrayList<>(this.traders.values());
+        }
+        for (Trader trader : list) {
+            State state = this.states.get(trader.id);
+            if (state != null && state.watched && trader.hologram && this.config.getBoolean("animations", true)) {
+                this.plugin.tasks().location(trader.location, () -> this.applyLabel(trader, state));
+            }
+        }
+    }
+
+    private void sync(Trader trader, State state) {
+        if (!this.enabled || !this.loaded(trader.location)) {
+            return;
+        }
+        synchronized (this.traders) {
+            if (this.traders.get(trader.id) != trader) {
+                return;
+            }
+        }
+        if (state.entity == null || !state.entity.isValid()) {
+            state.entity = this.find(trader.location, trader.id, LivingEntity.class);
+            if (state.entity == null) {
+                state.entity = this.spawn(trader);
+            }
+        }
+        if (state.entity == null) {
+            return;
+        }
+        if (state.entity.getLocation().distanceSquared(trader.location) > 0.5) {
+            state.entity.teleport(trader.location);
+        }
+        if (trader.look) {
+            Player nearest = null;
+            double best = 8 * 8;
+            for (Player player : state.entity.getWorld().getPlayers()) {
+                double distance = player.getLocation().distanceSquared(state.entity.getLocation());
+                if (distance < best) {
+                    best = distance;
+                    nearest = player;
+                }
+            }
+            if (nearest != null) {
+                Location from = state.entity.getEyeLocation();
+                Location to = nearest.getEyeLocation();
+                double dx = to.getX() - from.getX();
+                double dz = to.getZ() - from.getZ();
+                double dy = to.getY() - from.getY();
+                float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+                state.entity.setRotation(yaw, Math.max(-40, Math.min(40, pitch)));
+            }
+        }
+        if (trader.hologram) {
+            Location at = trader.location.clone().add(0, state.entity.getHeight() + 0.25, 0);
+            if (state.label == null || !state.label.isValid()) {
+                state.label = this.find(trader.location, trader.id + "#label", TextDisplay.class);
+            }
+            if (state.label == null || !state.label.isValid()) {
+                state.label = trader.location.getWorld().spawn(at, TextDisplay.class, spawned -> {
+                    spawned.setPersistent(false);
+                    spawned.setBillboard(Display.Billboard.CENTER);
+                    spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
+                    spawned.setShadowed(true);
+                    spawned.setDefaultBackground(false);
+                    spawned.setBackgroundColor(Holograms.argb(this.config.getString("label-background", "#90101018")));
+                    spawned.setLineWidth(220);
+                    spawned.setText(" ");
+                    spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, trader.id + "#label");
+                });
+                state.applied = null;
+            } else if (state.label.getLocation().distanceSquared(at) > 0.04) {
+                state.label.teleport(at);
+            }
+            this.applyLabel(trader, state);
+        } else if (state.label != null) {
+            if (state.label.isValid()) {
+                state.label.remove();
+            }
+            state.label = null;
+        }
+    }
+
+    private String label(Trader trader) {
+        String language = this.plugin.lang().serverLanguage();
+        StringBuilder out = new StringBuilder();
+        String name = Text.strip(Text.color(trader.name));
+        String style = this.config.getString("name-animation", "shimmer,#FFD36E,#FFFFFF,bold");
+        out.append(style.isBlank() || style.equalsIgnoreCase("none") ? trader.name : "{anim:" + style + ":" + name + "}");
+        for (String line : trader.subtitle) {
+            out.append('\n').append(line);
+        }
+        String hint = switch (trader.mode) {
+            case "merchant" -> "trader-hint-merchant";
+            case "action" -> "trader-hint-action";
+            default -> "trader-hint-shop";
+        };
+        out.append('\n').append("{anim:pulse,#9CA3AF,#FFFFFF:").append(this.plugin.lang().raw(language, hint)).append('}');
+        return out.toString();
+    }
+
+    private void applyLabel(Trader trader, State state) {
+        if (state.label == null || !state.label.isValid()) {
+            return;
+        }
+        String text = Text.color(HoloAnim.render(this.label(trader), this.frame, !this.config.getBoolean("animations", true)));
+        if (!text.equals(state.applied)) {
+            state.label.setText(text);
+            state.applied = text;
+        }
+    }
+
+    private LivingEntity spawn(Trader trader) {
+        EntityType type;
+        try {
+            type = EntityType.valueOf(trader.entity);
+        } catch (IllegalArgumentException exception) {
+            type = EntityType.VILLAGER;
+        }
+        if (type.getEntityClass() == null || !LivingEntity.class.isAssignableFrom(type.getEntityClass()) || !type.isSpawnable()) {
+            type = EntityType.VILLAGER;
+        }
+        // метка ставится ДО события спавна — по ней onSpawn разрешает торговца даже там, где мобов запрещает WorldGuard
+        // the tag is set BEFORE the spawn event — onSpawn lets the trader in even where WorldGuard forbids mobs
+        @SuppressWarnings("unchecked")
+        Class<Entity> entityClass = (Class<Entity>) type.getEntityClass();
+        Entity spawned = trader.location.getWorld().spawn(trader.location, entityClass,
+                entity -> entity.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, trader.id));
+        if (!spawned.isValid()) {
+            // не дали заспавнить (другой плагин отменил после нас) / the spawn was refused (cancelled after us)
+            spawned.remove();
+            return null;
+        }
+        if (!(spawned instanceof LivingEntity living)) {
+            spawned.remove();
+            return null;
+        }
+        living.setPersistent(false); // создаётся заново / respawned
+        living.setRemoveWhenFarAway(false);
+        living.setAI(false);
+        living.setInvulnerable(true);
+        living.setSilent(true);
+        living.setCollidable(false);
+        living.setCanPickupItems(false);
+        living.setGravity(false);
+        living.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, trader.id);
+        if (!trader.hologram) {
+            living.setCustomName(Text.color(trader.name));
+            living.setCustomNameVisible(true);
+        }
+        if (living instanceof org.bukkit.entity.Ageable ageable) {
+            if (trader.baby) {
+                ageable.setBaby();
+            } else {
+                ageable.setAdult();
+            }
+        }
+        if (living instanceof Villager villager) {
+            try {
+                villager.setProfession(org.bukkit.Registry.VILLAGER_PROFESSION.get(org.bukkit.NamespacedKey.minecraft(trader.profession.toLowerCase(Locale.ROOT))));
+            } catch (RuntimeException ignored) {
+                // неизвестная профессия / unknown profession
+            }
+            try {
+                villager.setVillagerType(org.bukkit.Registry.VILLAGER_TYPE.get(org.bukkit.NamespacedKey.minecraft(trader.villagerType.toLowerCase(Locale.ROOT))));
+            } catch (RuntimeException ignored) {
+                // неизвестный тип / unknown type
+            }
+            villager.setVillagerLevel(5);
+        }
+        return living;
+    }
+
+    private <T extends Entity> T find(Location location, String tag, Class<T> type) {
+        if (!this.loaded(location)) {
+            return null;
+        }
+        T found = null;
+        for (Entity entity : location.getWorld().getNearbyEntities(location, 3, 4, 3)) {
+            if (type.isInstance(entity) && tag.equals(entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING))) {
+                if (found == null && entity.isValid()) {
+                    found = type.cast(entity);
+                } else {
+                    entity.remove();
+                }
+            }
+        }
+        return found;
+    }
+
+    private void despawn(Trader trader) {
+        State state = this.states.get(trader.id);
+        Location location = trader.location;
+        this.plugin.tasks().location(location, () -> {
+            if (state != null) {
+                if (state.entity != null && state.entity.isValid()) {
+                    state.entity.remove();
+                }
+                if (state.label != null && state.label.isValid()) {
+                    state.label.remove();
+                }
+                state.entity = null;
+                state.label = null;
+            }
+            if (this.loaded(location)) {
+                for (Entity entity : location.getWorld().getNearbyEntities(location, 3, 4, 3)) {
+                    String tag = entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
+                    if (tag != null && (tag.equals(trader.id) || tag.startsWith(trader.id + "#"))) {
+                        entity.remove();
+                    }
+                }
+            }
+        });
+    }
+
+    private void despawnAll() {
+        List<Trader> list;
+        synchronized (this.traders) {
+            list = new ArrayList<>(this.traders.values());
+        }
+        list.forEach(this::despawn);
+    }
+
+    public void shutdown() {
+        if (this.secondTask != null) {
+            this.secondTask.cancel();
+        }
+        if (this.frameTask != null) {
+            this.frameTask.cancel();
+        }
+        this.saveState();
+        if (Tasks.isFolia()) {
+            return;
+        }
+        for (State state : this.states.values()) {
+            try {
+                if (state.entity != null && state.entity.isValid()) {
+                    state.entity.remove();
+                }
+                if (state.label != null && state.label.isValid()) {
+                    state.label.remove();
+                }
+            } catch (RuntimeException ignored) {
+                // мир выгружен / the world is unloaded
+            }
+        }
+    }
+
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        for (Entity entity : event.getEntities()) {
+            String tag = entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
+            if (tag == null) {
+                continue;
+            }
+            String id = tag.contains("#") ? tag.substring(0, tag.indexOf('#')) : tag;
+            State state = this.states.get(id);
+            boolean tracked = state != null && (state.entity == entity || state.label == entity);
+            if (!this.enabled || this.get(id) == null || !tracked) {
+                entity.remove();
+            }
+        }
+    }
+
+    /**
+     * Наши торговцы появляются везде: защита (WorldGuard mob-spawning, CMI...) отменяет спавн мобов — возвращаем.
+     * Our traders appear everywhere: protections (WorldGuard mob-spawning, CMI...) cancel mob spawns — we undo it.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSpawn(org.bukkit.event.entity.CreatureSpawnEvent event) {
+        this.allow(event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSpawn(org.bukkit.event.entity.EntitySpawnEvent event) {
+        this.allow(event);
+    }
+
+    private void allow(org.bukkit.event.entity.EntitySpawnEvent event) {
+        if (event.isCancelled() && this.enabled
+                && event.getEntity().getPersistentDataContainer().has(this.key, PersistentDataType.STRING)) {
+            event.setCancelled(false);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent event) {
+        if (event.getEntity().getPersistentDataContainer().has(this.key, PersistentDataType.STRING)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTarget(EntityTargetEvent event) {
+        if (event.getEntity().getPersistentDataContainer().has(this.key, PersistentDataType.STRING)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onClick(PlayerInteractEntityEvent event) {
+        String tag = event.getRightClicked().getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
+        if (tag == null || tag.contains("#")) {
+            return;
+        }
+        event.setCancelled(true); // своё окно вместо обычной торговли жителя / our window instead of the villager's
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
+            return;
+        }
+        Player player = event.getPlayer();
+        long now = System.currentTimeMillis();
+        Long last = this.lastClick.put(player.getUniqueId(), now);
+        if (last != null && now - last < 400) {
+            return;
+        }
+        if (!player.hasPermission("ibeconomy.trader.use")) {
+            this.send(player, "no-permission");
+            return;
+        }
+        this.plugin.tasks().player(player, () -> this.open(player, tag));
+    }
+
+    // ------------------------------------------------------------------ opening
+
+    /** Открыть торговца игроку (клик, голограмма, /ibe open). / Open a trader for a player. */
+    public boolean open(Player player, String id) {
+        Trader trader = this.get(id);
+        if (trader == null || !this.enabled) {
+            return false;
+        }
+        switch (trader.mode) {
+            case "action" -> {
+                if (!Actions.run(this.plugin, player, trader.action)) {
+                    this.send(player, "holo-click-unknown", "%action%", trader.action);
+                }
+            }
+            case "merchant" -> this.openMerchant(player, trader);
+            default -> this.openShop(player, trader, 0);
+        }
+        try {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.6f, 1.1f);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+        return true;
+    }
+
+    private Currency currencyOf(Trader trader) {
+        return this.currency(trader.currency.isBlank() ? null : trader.currency);
+    }
+
+    private String groupOf(Trader trader, Currency currency) {
+        String group = this.plugin.service().groups().groupOf(trader.location.getWorld().getName());
+        return currency.storageGroup(group == null ? WorldGroups.DEFAULT_GROUP : group);
+    }
+
+    /** Цена продажи игроком с учётом «плавающей» цены. / The player's sell price with the floating price applied. */
+    private BigDecimal sellPrice(Trader trader, int index) {
+        Offer offer = trader.offers.get(index);
+        if (offer.dropPercent <= 0 || offer.sell.signum() <= 0) {
+            return offer.sell;
+        }
+        int sold = this.state(trader.id).sold.getOrDefault(index, 0);
+        double factor = Math.max(offer.minPercent / 100.0, 1 - (sold / offer.dropStep) * offer.dropPercent / 100.0);
+        return offer.sell.multiply(BigDecimal.valueOf(factor)).setScale(2, RoundingMode.DOWN);
+    }
+
+    private void openShop(Player player, Trader trader, int page) {
+        Currency currency = this.currencyOf(trader);
+        boolean selling = this.sellMode.getOrDefault(player.getUniqueId(), false);
+        int perPage = 45;
+        int pages = Math.max(1, (trader.offers.size() + perPage - 1) / perPage);
+        int current = Math.max(0, Math.min(page, pages - 1));
+        Menu menu = new Menu(6, Text.color(trader.name));
+        State state = this.state(trader.id);
+        for (int slot = 0; slot < perPage; slot++) {
+            int index = current * perPage + slot;
+            if (index >= trader.offers.size()) {
+                break;
+            }
+            Offer offer = trader.offers.get(index);
+            ItemStack icon = offer.item.clone();
+            icon.setAmount(Math.max(1, Math.min(icon.getMaxStackSize(), offer.amount)));
+            ItemMeta meta = icon.getItemMeta();
+            if (meta != null) {
+                if (!offer.name.isEmpty()) {
+                    meta.setDisplayName(Text.color(offer.name));
+                }
+                List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                lore.add("");
+                if (offer.buy.signum() > 0) {
+                    lore.add(this.plugin.lang().get(player, "trader-lore-buy", "%price%", currency.format(offer.buy), "%amount%", String.valueOf(offer.amount)));
+                }
+                BigDecimal sell = this.sellPrice(trader, index);
+                if (sell.signum() > 0) {
+                    lore.add(this.plugin.lang().get(player, "trader-lore-sell", "%price%", currency.format(sell), "%amount%", String.valueOf(offer.amount)));
+                }
+                if (offer.stock >= 0) {
+                    lore.add(this.plugin.lang().get(player, "trader-lore-stock", "%stock%", String.valueOf(state.stock.getOrDefault(index, offer.stock)),
+                            "%max%", String.valueOf(offer.stock)));
+                }
+                if (offer.dailyLimit > 0) {
+                    lore.add(this.plugin.lang().get(player, "trader-lore-limit", "%left%", String.valueOf(this.limitLeft(player, trader, index)),
+                            "%limit%", String.valueOf(offer.dailyLimit)));
+                }
+                if (!offer.permission.isEmpty() && !player.hasPermission(offer.permission)) {
+                    lore.add(this.plugin.lang().get(player, "trader-lore-locked"));
+                }
+                lore.add(this.plugin.lang().get(player, selling ? "trader-lore-click-sell" : "trader-lore-click-buy"));
+                meta.setLore(lore);
+                icon.setItemMeta(meta);
+            }
+            int at = index;
+            menu.set(slot, icon, click -> {
+                boolean sellClick = this.sellMode.getOrDefault(click.player().getUniqueId(), false) || click.right();
+                if (sellClick) {
+                    this.sell(click.player(), trader, at, click.shift());
+                } else {
+                    this.buy(click.player(), trader, at, click.shift() ? 8 : 1);
+                }
+                this.plugin.tasks().playerLater(click.player(), () -> this.openShop(click.player(), trader, current), 1L);
+            });
+        }
+        ItemStack filler = Menu.item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
+        for (int slot = 45; slot < 54; slot++) {
+            menu.set(slot, filler, null);
+        }
+        if (current > 0) {
+            menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-previous"), List.of()),
+                    click -> this.openShop(click.player(), trader, current - 1));
+        }
+        if (current < pages - 1) {
+            menu.set(53, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-next"), List.of()),
+                    click -> this.openShop(click.player(), trader, current + 1));
+        }
+        menu.set(48, Menu.item(selling ? Material.HOPPER : Material.EMERALD,
+                this.plugin.lang().get(player, selling ? "trader-mode-sell" : "trader-mode-buy"),
+                List.of(this.plugin.lang().get(player, "trader-mode-switch"))), click -> {
+                    this.sellMode.put(click.player().getUniqueId(), !this.sellMode.getOrDefault(click.player().getUniqueId(), false));
+                    this.openShop(click.player(), trader, current);
+                });
+        String group = this.groupOf(trader, currency);
+        menu.set(50, Menu.item(Material.GOLD_NUGGET, this.plugin.lang().get(player, "trader-balance",
+                "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group))), List.of()), null);
+        menu.open(player);
+    }
+
+    private String limitKey(Trader trader, int index) {
+        return "trader:" + trader.id + ":" + index;
+    }
+
+    private int limitUsed(Player player, Trader trader, int index) {
+        String value = this.data(player.getUniqueId(), this.limitKey(trader, index));
+        if (value == null || !value.startsWith(today() + ":")) {
+            return 0;
+        }
+        return (int) number(value.substring(value.indexOf(':') + 1), 0);
+    }
+
+    private int limitLeft(Player player, Trader trader, int index) {
+        Offer offer = trader.offers.get(index);
+        return Math.max(0, offer.dailyLimit - this.limitUsed(player, trader, index));
+    }
+
+    private void countLimit(Player player, Trader trader, int index, int lots) {
+        if (trader.offers.get(index).dailyLimit <= 0) {
+            return;
+        }
+        this.data(player.getUniqueId(), this.limitKey(trader, index), today() + ":" + (this.limitUsed(player, trader, index) + lots));
+    }
+
+    /** Поместится ли предмет в инвентарь. / Whether the items fit into the inventory. */
+    static boolean fits(Player player, ItemStack item, int count) {
+        int left = count;
+        for (ItemStack slot : player.getInventory().getStorageContents()) {
+            if (slot == null || slot.getType().isAir()) {
+                left -= item.getMaxStackSize();
+            } else if (slot.isSimilar(item)) {
+                left -= Math.max(0, slot.getMaxStackSize() - slot.getAmount());
+            }
+            if (left <= 0) {
+                return true;
+            }
+        }
+        return left <= 0;
+    }
+
+    /** Игрок покупает lots лотов. / The player buys lots of an offer. */
+    void buy(Player player, Trader trader, int index, int wanted) {
+        Offer offer = trader.offers.get(index);
+        if (offer.buy.signum() <= 0) {
+            // скупщик: этот товар он только покупает у игроков / a buyer: this item is only bought from players
+            this.send(player, offer.sell.signum() > 0 ? "trader-only-buys" : "trader-not-selling");
+            return;
+        }
+        if (!offer.permission.isEmpty() && !player.hasPermission(offer.permission)) {
+            this.send(player, "no-permission");
+            return;
+        }
+        if (this.blocked(player)) {
+            return;
+        }
+        State state = this.state(trader.id);
+        int lots = Math.max(1, wanted);
+        if (offer.stock >= 0) {
+            lots = Math.min(lots, state.stock.getOrDefault(index, offer.stock));
+            if (lots <= 0) {
+                this.send(player, "trader-out-of-stock");
+                return;
+            }
+        }
+        if (offer.dailyLimit > 0) {
+            lots = Math.min(lots, this.limitLeft(player, trader, index));
+            if (lots <= 0) {
+                this.send(player, "trader-limit-reached", "%limit%", String.valueOf(offer.dailyLimit));
+                return;
+            }
+        }
+        boolean giveItem = offer.commands.isEmpty();
+        if (giveItem) {
+            while (lots > 0 && !fits(player, offer.item, offer.amount * lots)) {
+                lots--;
+            }
+            if (lots <= 0) {
+                this.send(player, "trader-inventory-full");
+                return;
+            }
+        }
+        Currency currency = this.currencyOf(trader);
+        String group = this.groupOf(trader, currency);
+        BigDecimal price = offer.buy.multiply(BigDecimal.valueOf(lots));
+        EconomyResult result = this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.TRADER_BUY, player.getName(), null,
+                Text.strip(Text.color(trader.name)) + ": " + offer.amount * lots + " " + offer.item.getType().name().toLowerCase(Locale.ROOT));
+        if (!result.success()) {
+            this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
+            return;
+        }
+        if (this.config.getBoolean("buy-to-treasury", true)) {
+            int finalLots = lots;
+            this.plugin.tasks().async(() -> this.treasury().collect("trader", currency, group, price, trader.id + " x" + finalLots));
+        }
+        if (offer.stock >= 0) {
+            state.stock.merge(index, -lots, Integer::sum);
+        }
+        this.countLimit(player, trader, index, lots);
+        if (giveItem) {
+            int total = offer.amount * lots;
+            while (total > 0) {
+                ItemStack give = offer.item.clone();
+                int stack = Math.min(total, give.getMaxStackSize());
+                give.setAmount(stack);
+                for (ItemStack rest : player.getInventory().addItem(give).values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), rest);
+                }
+                total -= stack;
+            }
+        } else {
+            for (int lot = 0; lot < lots; lot++) {
+                for (String command : offer.commands) {
+                    String line = command.replace("%player%", player.getName()).replace("%uuid%", player.getUniqueId().toString());
+                    this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line));
+                }
+            }
+        }
+        this.send(player, "trader-bought", "%amount%", String.valueOf(offer.amount * lots), "%item%", this.itemName(offer),
+                "%price%", currency.format(price));
+        try {
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.2f);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+    }
+
+    private String itemName(Offer offer) {
+        if (!offer.name.isEmpty()) {
+            return Text.color(offer.name);
+        }
+        ItemMeta meta = offer.item.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) {
+            return meta.getDisplayName();
+        }
+        return offer.item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+    }
+
+    private boolean matches(Offer offer, ItemStack item) {
+        if (item == null || item.getType() != offer.item.getType()) {
+            return false;
+        }
+        return plain(offer.item) ? plain(item) : item.isSimilar(offer.item);
+    }
+
+    /** Игрок продаёт торговцу (shift — всё, что есть). / The player sells to the trader (shift — everything). */
+    void sell(Player player, Trader trader, int index, boolean all) {
+        Offer offer = trader.offers.get(index);
+        BigDecimal unit = this.sellPrice(trader, index);
+        if (unit.signum() <= 0) {
+            this.send(player, offer.buy.signum() > 0 ? "trader-only-sells" : "trader-not-buying");
+            return;
+        }
+        if (!offer.permission.isEmpty() && !player.hasPermission(offer.permission)) {
+            this.send(player, "no-permission");
+            return;
+        }
+        if (this.blocked(player)) {
+            return;
+        }
+        int have = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (this.matches(offer, item)) {
+                have += item.getAmount();
+            }
+        }
+        int lots = have / offer.amount;
+        if (lots <= 0) {
+            this.send(player, "trader-nothing-to-sell", "%amount%", String.valueOf(offer.amount), "%item%", this.itemName(offer));
+            return;
+        }
+        if (!all) {
+            lots = 1;
+        }
+        if (offer.dailyLimit > 0) {
+            lots = Math.min(lots, this.limitLeft(player, trader, index));
+            if (lots <= 0) {
+                this.send(player, "trader-limit-reached", "%limit%", String.valueOf(offer.dailyLimit));
+                return;
+            }
+        }
+        Currency currency = this.currencyOf(trader);
+        String group = this.groupOf(trader, currency);
+        BigDecimal money = unit.multiply(BigDecimal.valueOf(lots));
+        boolean fromTreasury = this.config.getBoolean("sell-from-treasury", false);
+        if (fromTreasury && this.treasury().balance(currency, group).compareTo(money) < 0) {
+            this.send(player, "trader-treasury-empty");
+            return;
+        }
+        int remove = lots * offer.amount;
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (int i = 0; i < contents.length && remove > 0; i++) {
+            ItemStack item = contents[i];
+            if (this.matches(offer, item)) {
+                int take = Math.min(remove, item.getAmount());
+                item.setAmount(item.getAmount() - take);
+                contents[i] = item.getAmount() <= 0 ? null : item;
+                remove -= take;
+            }
+        }
+        player.getInventory().setStorageContents(contents);
+        String reason = Text.strip(Text.color(trader.name)) + ": " + lots * offer.amount + " " + offer.item.getType().name().toLowerCase(Locale.ROOT);
+        EconomyResult result = fromTreasury
+                ? this.treasury().pay(player.getUniqueId(), currency, group, money, player.getName(), reason, TxType.TRADER_SELL)
+                : this.accounts().deposit(player.getUniqueId(), currency, group, money, TxType.TRADER_SELL, player.getName(), null, reason);
+        if (!result.success()) {
+            // вернуть предметы / give the items back
+            ItemStack back = offer.item.clone();
+            int total = lots * offer.amount;
+            while (total > 0) {
+                int stack = Math.min(total, back.getMaxStackSize());
+                ItemStack give = back.clone();
+                give.setAmount(stack);
+                player.getInventory().addItem(give).values().forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+                total -= stack;
+            }
+            this.send(player, "error", "%error%", result.toString());
+            return;
+        }
+        if (offer.dropPercent > 0) {
+            this.state(trader.id).sold.merge(index, lots * offer.amount, Integer::sum);
+        }
+        this.countLimit(player, trader, index, lots);
+        this.send(player, "trader-sold", "%amount%", String.valueOf(lots * offer.amount), "%item%", this.itemName(offer),
+                "%price%", currency.format(money));
+        try {
+            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 0.9f);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+    }
+
+    // ------------------------------------------------------------------ villager window
+
+    /** Цена в окне жителя: "DIAMOND:2" или "coin:10x5" (монеты IB Economy). / A cost: material:amount or coin:value x count. */
+    private ItemStack cost(Player viewer, Trader trader, String spec) {
+        if (spec == null || spec.isBlank()) {
+            return null;
+        }
+        String text = spec.trim();
+        if (text.toLowerCase(Locale.ROOT).startsWith("coin:")) {
+            Coins coins = this.plugin.extras().coins();
+            if (!coins.enabled()) {
+                return null;
+            }
+            String body = text.substring(5).toLowerCase(Locale.ROOT);
+            int count = 1;
+            int x = body.indexOf('x');
+            if (x > 0) {
+                count = (int) number(body.substring(x + 1), 1);
+                body = body.substring(0, x);
+            }
+            BigDecimal value = Money.parse(body);
+            if (value == null) {
+                return null;
+            }
+            Material material = null;
+            for (Map.Entry<BigDecimal, Material> entry : coins.denominations().entrySet()) {
+                if (entry.getKey().compareTo(value) == 0) {
+                    material = entry.getValue();
+                }
+            }
+            if (material == null) {
+                return null;
+            }
+            Currency currency = coins.currency();
+            String group = currency.storageGroup(this.plugin.service().groups().groupOf(trader.location.getWorld().getName()));
+            return coins.coin(viewer, currency, group == null ? WorldGroups.DEFAULT_GROUP : group, value, material, Math.max(1, Math.min(64, count)));
+        }
+        return this.item(text);
+    }
+
+    private void openMerchant(Player player, Trader trader) {
+        List<MerchantRecipe> recipes = new ArrayList<>();
+        for (Recipe recipe : trader.recipes) {
+            ItemStack first = this.cost(player, trader, recipe.cost1);
+            if (first == null || recipe.result == null) {
+                continue;
+            }
+            MerchantRecipe trade = new MerchantRecipe(recipe.result.clone(), 0, recipe.maxUses <= 0 ? Integer.MAX_VALUE : recipe.maxUses, false);
+            trade.addIngredient(first);
+            ItemStack second = this.cost(player, trader, recipe.cost2);
+            if (second != null) {
+                trade.addIngredient(second);
+            }
+            recipes.add(trade);
+        }
+        if (recipes.isEmpty()) {
+            this.send(player, "trader-no-trades");
+            return;
+        }
+        Merchant merchant = Bukkit.createMerchant(Text.color(trader.name));
+        merchant.setRecipes(recipes);
+        player.openMerchant(merchant, true);
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    @Override
+    public List<BaseCommand> commands() {
+        Traders feature = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("ibtrader"), this.commandAliases(List.of("ibnpc", "traders")), "ibeconomy.trader.admin") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                feature.handle(sender, label, args);
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                return feature.complete(args);
+            }
+        });
+    }
+
+    List<String> complete(String[] args) {
+        if (args.length == 1) {
+            return List.of("create", "presets", "list", "info", "set", "additem", "addcommand", "removeitem", "items", "addtrade", "removetrade",
+                    "move", "open", "delete");
+        }
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (args.length == 2 && !action.equals("create") && !action.equals("presets") && !action.equals("list")) {
+            return this.ids();
+        }
+        if (action.equals("create") && args.length == 3) {
+            List<String> options = new ArrayList<>(this.presetIds());
+            for (String type : List.of("VILLAGER", "WANDERING_TRADER", "PIGLIN", "ZOMBIE_VILLAGER", "WITCH", "IRON_GOLEM", "ALLAY", "FOX", "PANDA")) {
+                options.add(type.toLowerCase(Locale.ROOT));
+            }
+            return options;
+        }
+        if (action.equals("set")) {
+            if (args.length == 3) {
+                return List.of("name", "entity", "profession", "villager-type", "baby", "look", "mode", "action", "currency", "hologram", "subtitle");
+            }
+            if (args.length == 4) {
+                return switch (args[2].toLowerCase(Locale.ROOT)) {
+                    case "entity" -> List.of("VILLAGER", "WANDERING_TRADER", "PIGLIN", "ZOMBIE_VILLAGER", "WITCH", "IRON_GOLEM", "SNOW_GOLEM", "ALLAY");
+                    case "profession" -> List.of("NONE", "ARMORER", "BUTCHER", "CARTOGRAPHER", "CLERIC", "FARMER", "FISHERMAN", "FLETCHER",
+                            "LEATHERWORKER", "LIBRARIAN", "MASON", "NITWIT", "SHEPHERD", "TOOLSMITH", "WEAPONSMITH");
+                    case "villager-type" -> List.of("PLAINS", "DESERT", "JUNGLE", "SAVANNA", "SNOW", "SWAMP", "TAIGA");
+                    case "baby", "look", "hologram" -> List.of("on", "off");
+                    case "mode" -> MODES;
+                    case "action" -> Actions.complete(this.plugin);
+                    case "currency" -> this.plugin.service().currencyManager().ids();
+                    default -> List.of();
+                };
+            }
+        }
+        if (action.equals("additem")) {
+            return switch (args.length) {
+                case 3 -> List.of("<buy-price>", "0", "100");
+                case 4 -> List.of("<sell-price>", "0", "50");
+                case 5 -> List.of("<amount>", "1", "16", "64");
+                case 6 -> List.of("<stock>", "-1", "64");
+                default -> List.of();
+            };
+        }
+        if (action.equals("addtrade")) {
+            return args.length <= 4 ? List.of("DIAMOND:2", "EMERALD:5", "coin:10x5", "coin:100") : List.of("0", "16");
+        }
+        return List.of();
+    }
+
+    private Trader need(CommandSender sender, String id) {
+        Trader trader = this.get(id);
+        if (trader == null) {
+            this.send(sender, "trader-not-found", "%name%", id);
+        }
+        return trader;
+    }
+
+    private void changed(Trader trader) {
+        this.despawn(trader);
+        this.save();
+    }
+
+    public void handle(CommandSender sender, String label, String[] args) {
+        if (!this.enabled) {
+            this.send(sender, "trader-disabled");
+            return;
+        }
+        String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+        String id = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        switch (action) {
+            case "create" -> {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                if (id.isEmpty() || !id.matches("[a-z0-9_-]+")) {
+                    this.send(sender, "trader-usage", "%label%", label);
+                    return;
+                }
+                if (this.get(id) != null) {
+                    this.send(sender, "trader-exists", "%name%", id);
+                    return;
+                }
+                String kind = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+                Trader trader;
+                ConfigurationSection preset = kind.isEmpty() ? null : this.presets.getConfigurationSection(kind);
+                if (preset != null) {
+                    trader = this.read(id, preset);
+                    trader.name = this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "trader-preset-" + kind);
+                    if (trader.name.startsWith("trader-preset-") || trader.name.isBlank()) {
+                        trader.name = preset.getString("name", id);
+                    }
+                } else {
+                    trader = new Trader();
+                    trader.id = id;
+                    trader.name = "&e" + args[1];
+                    if (!kind.isEmpty()) {
+                        try {
+                            EntityType.valueOf(kind.toUpperCase(Locale.ROOT));
+                            trader.entity = kind.toUpperCase(Locale.ROOT);
+                        } catch (IllegalArgumentException exception) {
+                            this.send(sender, "trader-unknown-kind", "%input%", kind, "%presets%", String.join(", ", this.presetIds()));
+                            return;
+                        }
+                    }
+                }
+                Location location = player.getLocation().clone();
+                location.setPitch(0);
+                trader.location = location;
+                synchronized (this.traders) {
+                    this.traders.put(id, trader);
+                }
+                this.save();
+                this.send(sender, "trader-created", "%name%", id, "%mode%", trader.mode, "%label%", label);
+            }
+            case "presets" -> this.send(sender, "trader-presets", "%presets%", String.join(", ", this.presetIds()));
+            case "list" -> {
+                List<String> ids = this.ids();
+                if (ids.isEmpty()) {
+                    this.send(sender, "trader-none", "%label%", label);
+                    return;
+                }
+                for (String each : ids) {
+                    Trader trader = this.get(each);
+                    Location l = trader.location;
+                    this.raw(sender, "trader-list-line", "%name%", each, "%title%", Text.color(trader.name), "%mode%", trader.mode,
+                            "%where%", l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
+                }
+            }
+            case "info", "items" -> {
+                Trader trader = this.need(sender, id);
+                if (trader == null) {
+                    return;
+                }
+                this.raw(sender, "trader-info", "%name%", trader.id, "%title%", Text.color(trader.name), "%mode%", trader.mode,
+                        "%entity%", trader.entity, "%action%", trader.action.isEmpty() ? "-" : trader.action);
+                Currency currency = this.currencyOf(trader);
+                for (int i = 0; i < trader.offers.size(); i++) {
+                    Offer offer = trader.offers.get(i);
+                    this.raw(sender, "trader-item-line", "%n%", String.valueOf(i + 1), "%item%", this.itemName(offer), "%amount%",
+                            String.valueOf(offer.amount), "%buy%", offer.buy.signum() > 0 ? currency.format(offer.buy) : "-",
+                            "%sell%", offer.sell.signum() > 0 ? currency.format(offer.sell) : "-");
+                }
+                for (int i = 0; i < trader.recipes.size(); i++) {
+                    Recipe recipe = trader.recipes.get(i);
+                    this.raw(sender, "trader-trade-line", "%n%", String.valueOf(i + 1), "%result%",
+                            recipe.result.getType().name().toLowerCase(Locale.ROOT) + " x" + recipe.result.getAmount(),
+                            "%cost%", recipe.cost1 + (recipe.cost2.isEmpty() ? "" : " + " + recipe.cost2));
+                }
+            }
+            case "delete", "remove" -> {
+                Trader trader = this.need(sender, id);
+                if (trader == null) {
+                    return;
+                }
+                this.despawn(trader);
+                synchronized (this.traders) {
+                    this.traders.remove(trader.id);
+                }
+                this.states.remove(trader.id);
+                this.save();
+                this.saveState();
+                this.send(sender, "trader-deleted", "%name%", trader.id);
+            }
+            case "move", "movehere" -> {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                Trader trader = this.need(sender, id);
+                if (trader == null) {
+                    return;
+                }
+                this.despawn(trader);
+                Location location = player.getLocation().clone();
+                location.setPitch(0);
+                trader.location = location;
+                this.save();
+                this.send(sender, "trader-moved", "%name%", trader.id);
+            }
+            case "open" -> {
+                Player target = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : sender instanceof Player p ? p : null;
+                if (target == null) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                if (!this.open(target, id)) {
+                    this.send(sender, "trader-not-found", "%name%", id);
+                }
+            }
+            case "set" -> this.set(sender, label, args);
+            case "additem" -> this.addItem(sender, label, args);
+            case "addcommand" -> this.addCommand(sender, label, args);
+            case "removeitem", "removetrade" -> {
+                Trader trader = this.need(sender, id);
+                if (trader == null) {
+                    return;
+                }
+                int index = args.length > 2 ? (int) number(args[2], 0) - 1 : -1;
+                List<?> list = action.equals("removeitem") ? trader.offers : trader.recipes;
+                if (index < 0 || index >= list.size()) {
+                    this.send(sender, "trader-usage", "%label%", label);
+                    return;
+                }
+                list.remove(index);
+                if (action.equals("removeitem")) {
+                    this.states.remove(trader.id); // номера товаров сдвинулись / offer numbers shifted
+                }
+                this.save();
+                this.send(sender, "trader-changed", "%name%", trader.id);
+            }
+            case "addtrade" -> {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                Trader trader = this.need(sender, id);
+                if (trader == null) {
+                    return;
+                }
+                ItemStack hand = player.getInventory().getItemInMainHand();
+                if (hand.getType().isAir() || args.length < 3) {
+                    this.send(sender, "trader-addtrade-usage", "%label%", label);
+                    return;
+                }
+                Recipe recipe = new Recipe();
+                recipe.result = hand.clone();
+                recipe.cost1 = args[2];
+                int next = 3;
+                if (args.length > 3 && !args[3].matches("\\d+")) {
+                    recipe.cost2 = args[3];
+                    next = 4;
+                }
+                recipe.maxUses = args.length > next ? (int) number(args[next], 0) : 0;
+                if (this.cost(player, trader, recipe.cost1) == null || !recipe.cost2.isEmpty() && this.cost(player, trader, recipe.cost2) == null) {
+                    this.send(sender, "trader-bad-cost", "%input%", recipe.cost2.isEmpty() || this.cost(player, trader, recipe.cost1) == null
+                            ? recipe.cost1 : recipe.cost2);
+                    return;
+                }
+                trader.recipes.add(recipe);
+                if (!trader.mode.equals("merchant")) {
+                    trader.mode = "merchant";
+                }
+                this.save();
+                this.send(sender, "trader-trade-added", "%name%", trader.id, "%n%", String.valueOf(trader.recipes.size()));
+            }
+            default -> this.send(sender, "trader-usage", "%label%", label);
+        }
+    }
+
+    private void addItem(CommandSender sender, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        Trader trader = this.need(sender, args.length > 1 ? args[1] : "");
+        if (trader == null) {
+            return;
+        }
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        BigDecimal buy = args.length > 2 ? Money.parse(args[2]) : null;
+        BigDecimal sell = args.length > 3 ? Money.parse(args[3]) : BigDecimal.ZERO;
+        if (hand.getType().isAir() || buy == null || sell == null || buy.signum() < 0 || sell.signum() < 0 || buy.signum() == 0 && sell.signum() == 0) {
+            this.send(sender, "trader-additem-usage", "%label%", label);
+            return;
+        }
+        Offer offer = new Offer();
+        offer.item = hand.clone();
+        offer.item.setAmount(1);
+        offer.amount = args.length > 4 ? (int) Math.max(1, number(args[4], hand.getAmount())) : hand.getAmount();
+        offer.buy = buy;
+        offer.sell = sell;
+        offer.stock = args.length > 5 ? (int) number(args[5], -1) : -1;
+        trader.offers.add(offer);
+        if (!trader.mode.equals("shop")) {
+            trader.mode = "shop";
+        }
+        this.save();
+        this.send(sender, "trader-item-added", "%name%", trader.id, "%n%", String.valueOf(trader.offers.size()));
+    }
+
+    /** /ibtrader addcommand &lt;id&gt; &lt;цена&gt; &lt;команда консоли с %player%&gt; — товар-команда (значок — предмет в руке). */
+    private void addCommand(CommandSender sender, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        Trader trader = this.need(sender, args.length > 1 ? args[1] : "");
+        if (trader == null) {
+            return;
+        }
+        BigDecimal price = args.length > 2 ? Money.parse(args[2]) : null;
+        if (price == null || price.signum() <= 0 || args.length < 4) {
+            this.send(sender, "trader-addcommand-usage", "%label%", label);
+            return;
+        }
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        Offer offer = new Offer();
+        offer.item = hand.getType().isAir() ? new ItemStack(Material.PAPER) : hand.clone();
+        offer.item.setAmount(1);
+        offer.buy = price;
+        offer.commands = new ArrayList<>(List.of(String.join(" ", Arrays.asList(args).subList(3, args.length))));
+        trader.offers.add(offer);
+        trader.mode = "shop";
+        this.save();
+        this.send(sender, "trader-item-added", "%name%", trader.id, "%n%", String.valueOf(trader.offers.size()));
+    }
+
+    private void set(CommandSender sender, String label, String[] args) {
+        Trader trader = this.need(sender, args.length > 1 ? args[1] : "");
+        if (trader == null) {
+            return;
+        }
+        if (args.length < 4) {
+            this.send(sender, "trader-set-usage", "%label%", label);
+            return;
+        }
+        String what = args[2].toLowerCase(Locale.ROOT);
+        String value = String.join(" ", Arrays.asList(args).subList(3, args.length));
+        boolean on = value.equalsIgnoreCase("on") || value.equalsIgnoreCase("true") || value.equalsIgnoreCase("yes");
+        switch (what) {
+            case "name" -> trader.name = value;
+            case "entity", "type" -> {
+                try {
+                    EntityType type = EntityType.valueOf(value.toUpperCase(Locale.ROOT));
+                    if (type.getEntityClass() == null || !LivingEntity.class.isAssignableFrom(type.getEntityClass())) {
+                        throw new IllegalArgumentException();
+                    }
+                    trader.entity = type.name();
+                } catch (IllegalArgumentException exception) {
+                    this.send(sender, "trader-unknown-kind", "%input%", value, "%presets%", String.join(", ", this.presetIds()));
+                    return;
+                }
+            }
+            case "profession" -> trader.profession = value.toUpperCase(Locale.ROOT);
+            case "villager-type", "biome" -> trader.villagerType = value.toUpperCase(Locale.ROOT);
+            case "baby" -> trader.baby = on;
+            case "look" -> trader.look = on;
+            case "hologram" -> trader.hologram = on;
+            case "mode" -> {
+                if (!MODES.contains(value.toLowerCase(Locale.ROOT))) {
+                    this.send(sender, "trader-set-usage", "%label%", label);
+                    return;
+                }
+                trader.mode = value.toLowerCase(Locale.ROOT);
+            }
+            case "action" -> {
+                if (!Actions.valid(value)) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", Actions.NAMES));
+                    return;
+                }
+                trader.action = value;
+                trader.mode = "action";
+            }
+            case "currency" -> {
+                var currency = this.plugin.service().currencyManager().get(value);
+                if (currency == null) {
+                    this.send(sender, "unknown-currency", "%input%", value, "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
+                    return;
+                }
+                trader.currency = currency.id();
+            }
+            case "subtitle" -> trader.subtitle = value.equalsIgnoreCase("none") ? new ArrayList<>() : new ArrayList<>(List.of(value.split("\\\\n")));
+            default -> {
+                this.send(sender, "trader-set-usage", "%label%", label);
+                return;
+            }
+        }
+        this.changed(trader);
+        this.send(sender, "trader-changed", "%name%", trader.id);
+    }
+
+    /** Сколько торговцев (для тестов). / Trader count. */
+    public int count() {
+        synchronized (this.traders) {
+            return this.traders.size();
+        }
+    }
+
+    /** Для тестов: цена продажи с плавающей ценой. / For tests. */
+    BigDecimal testSellPrice(String id, int index) {
+        return this.sellPrice(this.get(id), index);
+    }
+
+    /** Для тестов: отметить проданное. / For tests. */
+    void testSold(String id, int index, int count) {
+        this.state(id).sold.merge(index, count, Integer::sum);
+    }
+
+    /** Заготовки (для тестов). / Presets (for tests). */
+    Map<String, Integer> presetOfferCounts() {
+        Map<String, Integer> counts = new HashMap<>();
+        for (String id : this.presetIds()) {
+            ConfigurationSection section = this.presets.getConfigurationSection(id);
+            counts.put(id, section == null ? 0 : section.getMapList("offers").size() + section.getMapList("trades").size());
+        }
+        return counts;
+    }
+}

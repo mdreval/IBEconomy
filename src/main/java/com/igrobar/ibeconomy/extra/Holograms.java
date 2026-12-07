@@ -4,58 +4,137 @@ import com.igrobar.ibeconomy.IBEconomy;
 import com.igrobar.ibeconomy.command.BaseCommand;
 import com.igrobar.ibeconomy.config.WorldGroups;
 import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.platform.Tasks;
 import com.igrobar.ibeconomy.storage.Rows;
+import com.igrobar.ibeconomy.util.Text;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
+import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Встроенные голограммы топа (TextDisplay, без других плагинов): top — богачи, week/day — кто больше заработал за неделю/день.
- * Built-in top holograms (TextDisplay, no other plugin): top — richest, week/day — who earned the most this week/day.
- * /ibholo create <имя> <top|week|day> [валюта] [карта] · set <имя> map|currency|type|size <значение> · delete · move · list · refresh
- * Карта может быть любой: голограмма в хабе может показывать топ анархии. / Any map: a hologram in the hub can show the anarchy top.
+ * Встроенные голограммы (TextDisplay, без других плагинов) из шаблонов holograms-templates.yml:
+ * топы, шахты, цели, лотерея, призы, зал славы, головы, казна, экономика, курсы, недвижимость, ивенты, инфо-доски,
+ * личные (у каждого свои цифры), кнопки. Анимации текста, значок над текстом, масштаб, фон, клик.
+ * Built-in holograms (TextDisplay, no other plugin) from holograms-templates.yml templates: tops, mines, goals, lottery,
+ * prizes, hall of fame, bounties, treasury, economy, rates, real estate, events, info boards, personal ones (each player
+ * sees own numbers) and buttons. Text animations, an icon above the text, scale, background, click.
  */
 public final class Holograms extends Feature implements Listener {
+    /** Виды топа (веб-страница топа). / Top kinds (public top page). */
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
-            "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL");
+            "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes):([^}]*)}");
+    private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
+    private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
+    private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
 
-    record Holo(String name, Location location, String kind, String currency, String map, int size) {
+    /** Шаблон. / A template. */
+    record Tpl(String id, String needs, boolean personal, String click, String icon, String motion, double scale, String background,
+            int width, int refreshSeconds, int pageSeconds, List<List<String>> pages) {
+    }
+
+    /** Голограмма из holograms.yml. / A hologram from holograms.yml. */
+    static final class Holo {
+        String name;
+        Location location;
+        String template;
+        String arg = "";
+        String currency = "";
+        String map = "";
+        int size;
+        Boolean animation;
+        Double scale;
+        String background;
+        String icon;
+        String motion;
+        String click;
+        Integer width;
+        String title = "";
+        List<String> text = new ArrayList<>();
+        long time;
+
+        String id() {
+            return this.name.toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** Сущности и тексты одной голограммы. / Entities and texts of one hologram. */
+    static final class View {
+        TextDisplay text;
+        ItemDisplay icon;
+        Interaction hitbox;
+        final Map<UUID, TextDisplay> personal = new ConcurrentHashMap<>();
+        volatile String resolved;
+        final Map<UUID, String> resolvedFor = new ConcurrentHashMap<>();
+        volatile long lastRefresh;
+        volatile int page = -1;
+        volatile boolean watched;
+        volatile boolean dirty = true;
+        String applied;
+        final Map<UUID, String> appliedFor = new HashMap<>();
+        int motionStep;
+        int lines = 1;
+        int chars = 10;
     }
 
     private final NamespacedKey key;
+    private final NamespacedKey clickKey;
     private final Map<String, Holo> holos = new LinkedHashMap<>();
-    /** Голограмма → её сущность (ссылка, а не UUID: на гибридных ядрах поиск по UUID ненадёжен). / Hologram → its entity. */
-    private final Map<String, TextDisplay> entities = new ConcurrentHashMap<>();
-    private final Map<String, String> texts = new ConcurrentHashMap<>();
+    private final Map<String, View> views = new ConcurrentHashMap<>();
+    private final Map<String, Tpl> templates = new LinkedHashMap<>();
+    private List<String> rowFormat = List.of("&e#%place% &f%player% &7— &a%amount%");
+    private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
+    private volatile long frame;
+    private Tasks.Handle secondTask;
+    private Tasks.Handle frameTask;
     private File file;
 
     public Holograms(IBEconomy plugin) {
         super(plugin);
         this.key = new NamespacedKey(plugin, "hologram");
+        this.clickKey = new NamespacedKey(plugin, "hologram_click");
     }
 
     @Override
@@ -68,9 +147,13 @@ public final class Holograms extends Feature implements Listener {
         return true;
     }
 
+    // ------------------------------------------------------------------ loading
+
     @Override
     protected void reloaded() {
+        this.loadTemplates();
         this.file = new File(this.plugin.getDataFolder(), "holograms.yml");
+        this.removeAll();
         synchronized (this.holos) {
             this.holos.clear();
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
@@ -83,15 +166,108 @@ public final class Holograms extends Feature implements Listener {
                 if (world == null) {
                     continue; // мир ещё не загружен / the world is not loaded yet
                 }
-                Location location = new Location(world, section.getDouble("x"), section.getDouble("y"), section.getDouble("z"));
-                this.holos.put(name.toLowerCase(Locale.ROOT), new Holo(name, location, section.getString("type", "top"), section.getString("currency", ""),
-                        section.getString("map", ""), section.getInt("size", this.config.getInt("size", 10))));
+                Holo holo = new Holo();
+                holo.name = name;
+                holo.location = new Location(world, section.getDouble("x"), section.getDouble("y"), section.getDouble("z"));
+                holo.template = section.getString("template", section.getString("type", "top")).toLowerCase(Locale.ROOT);
+                holo.arg = section.getString("arg", "");
+                holo.currency = section.getString("currency", "");
+                holo.map = section.getString("map", "");
+                holo.size = section.getInt("size", this.config.getInt("size", 10));
+                holo.animation = section.contains("animation") ? section.getBoolean("animation") : null;
+                holo.scale = section.contains("scale") ? section.getDouble("scale") : null;
+                holo.background = section.getString("background", null);
+                holo.icon = section.getString("icon", null);
+                holo.motion = section.getString("icon-motion", null);
+                holo.click = section.getString("click", null);
+                holo.width = section.contains("width") ? section.getInt("width") : null;
+                holo.title = section.getString("title", "");
+                holo.text = new ArrayList<>(section.getStringList("text"));
+                holo.time = section.getLong("time", 0L);
+                this.holos.put(holo.id(), holo);
             }
         }
+        if (this.secondTask != null) {
+            this.secondTask.cancel();
+            this.secondTask = null;
+        }
+        if (this.frameTask != null) {
+            this.frameTask.cancel();
+            this.frameTask = null;
+        }
         if (this.enabled) {
-            this.plugin.tasks().async(this::refreshAll);
-        } else {
-            this.removeAll();
+            this.secondTask = this.plugin.tasks().asyncTimer(this::second, 40L, 20L);
+            long ticks = Math.max(1, this.config.getInt("animation-ticks", 2));
+            this.frameTask = this.plugin.tasks().globalTimer(this::frame, 45L, ticks);
+        }
+    }
+
+    private void loadTemplates() {
+        YamlConfiguration builtIn = new YamlConfiguration();
+        try (var stream = this.plugin.getResource("holograms-templates.yml")) {
+            if (stream != null) {
+                builtIn = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            }
+        } catch (IOException ignored) {
+            // нет в jar — только свои / not in the jar — own templates only
+        }
+        File own = new File(this.plugin.getDataFolder(), "holograms-templates.yml");
+        if (!own.isFile() && this.plugin.getResource("holograms-templates.yml") != null) {
+            this.plugin.saveResource("holograms-templates.yml", false);
+        }
+        YamlConfiguration custom = own.isFile() ? YamlConfiguration.loadConfiguration(own) : new YamlConfiguration();
+        synchronized (this.templates) {
+            this.templates.clear();
+            for (YamlConfiguration source : List.of(builtIn, custom)) {
+                ConfigurationSection section = source.getConfigurationSection("templates");
+                if (section == null) {
+                    continue;
+                }
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection tpl = section.getConfigurationSection(id);
+                    if (tpl != null) {
+                        this.templates.put(id.toLowerCase(Locale.ROOT), this.template(id.toLowerCase(Locale.ROOT), tpl));
+                    }
+                }
+            }
+        }
+        List<String> rows = custom.isList("row-format") ? custom.getStringList("row-format") : builtIn.getStringList("row-format");
+        if (!rows.isEmpty()) {
+            this.rowFormat = rows;
+        }
+    }
+
+    private Tpl template(String id, ConfigurationSection section) {
+        List<List<String>> pages = new ArrayList<>();
+        if (section.isList("pages")) {
+            for (Object page : section.getList("pages", List.of())) {
+                if (page instanceof List<?> lines) {
+                    List<String> strings = new ArrayList<>();
+                    lines.forEach(line -> strings.add(String.valueOf(line)));
+                    pages.add(strings);
+                }
+            }
+        }
+        if (pages.isEmpty()) {
+            pages.add(section.getStringList("lines"));
+        }
+        return new Tpl(id, section.getString("needs", "none").toLowerCase(Locale.ROOT), section.getBoolean("personal", false),
+                section.getString("click", ""), section.getString("icon", "none"), section.getString("icon-motion", "none"),
+                section.getDouble("scale", 1.0), section.getString("background", "default"), section.getInt("width", 260),
+                Math.max(1, section.getInt("refresh-seconds", 5)), Math.max(2, section.getInt("page-seconds", 8)), pages);
+    }
+
+    Tpl tpl(Holo holo) {
+        synchronized (this.templates) {
+            Tpl tpl = this.templates.get(holo.template);
+            return tpl != null ? tpl : this.templates.getOrDefault("top", new Tpl("top", "none", false, "", "none", "none", 1.0, "default",
+                    260, 60, 8, List.of(List.of("{rows:top}"))));
+        }
+    }
+
+    public List<String> templateIds() {
+        synchronized (this.templates) {
+            return new ArrayList<>(this.templates.keySet());
         }
     }
 
@@ -99,15 +275,26 @@ public final class Holograms extends Feature implements Listener {
         YamlConfiguration yaml = new YamlConfiguration();
         synchronized (this.holos) {
             for (Holo holo : this.holos.values()) {
-                ConfigurationSection section = yaml.createSection(holo.name());
-                section.set("world", holo.location().getWorld().getName());
-                section.set("x", holo.location().getX());
-                section.set("y", holo.location().getY());
-                section.set("z", holo.location().getZ());
-                section.set("type", holo.kind());
-                section.set("currency", holo.currency());
-                section.set("map", holo.map());
-                section.set("size", holo.size());
+                ConfigurationSection section = yaml.createSection(holo.name);
+                section.set("world", holo.location.getWorld().getName());
+                section.set("x", holo.location.getX());
+                section.set("y", holo.location.getY());
+                section.set("z", holo.location.getZ());
+                section.set("template", holo.template);
+                section.set("arg", holo.arg.isEmpty() ? null : holo.arg);
+                section.set("currency", holo.currency);
+                section.set("map", holo.map);
+                section.set("size", holo.size);
+                section.set("animation", holo.animation);
+                section.set("scale", holo.scale);
+                section.set("background", holo.background);
+                section.set("icon", holo.icon);
+                section.set("icon-motion", holo.motion);
+                section.set("click", holo.click);
+                section.set("width", holo.width);
+                section.set("title", holo.title.isEmpty() ? null : holo.title);
+                section.set("text", holo.text.isEmpty() ? null : holo.text);
+                section.set("time", holo.time == 0 ? null : holo.time);
             }
         }
         try {
@@ -117,27 +304,19 @@ public final class Holograms extends Feature implements Listener {
         }
     }
 
-    @Override
-    public void minute() {
-        long period = Math.max(1, this.config.getInt("refresh-minutes", 1));
-        if ((System.currentTimeMillis() / 60_000L) % period == 0) {
-            this.refreshAll();
-        }
-    }
-
-    // ------------------------------------------------------------------ text
+    // ------------------------------------------------------------------ data helpers
 
     private Currency currencyOf(Holo holo) {
-        return this.currency(holo.currency().isBlank() ? null : holo.currency());
+        return this.currency(holo.currency.isBlank() ? null : holo.currency);
     }
 
     private String groupOf(Holo holo, Currency currency) {
         String group;
-        if (!holo.map().isBlank()) {
-            String resolved = this.resolveMap(holo.map());
-            group = resolved == null ? holo.map() : resolved;
+        if (!holo.map.isBlank()) {
+            String resolved = this.resolveMap(holo.map);
+            group = resolved == null ? holo.map : resolved;
         } else {
-            group = this.plugin.service().groups().groupOf(holo.location().getWorld().getName());
+            group = this.plugin.service().groups().groupOf(holo.location.getWorld().getName());
         }
         return currency.storageGroup(group == null ? WorldGroups.DEFAULT_GROUP : group);
     }
@@ -156,7 +335,7 @@ public final class Holograms extends Feature implements Listener {
         }
         String wanted = input.replace("_", " ").trim();
         for (String group : this.plugin.service().groups().names()) {
-            String shown = com.igrobar.ibeconomy.util.Text.strip(this.plugin.groupDisplayName(group)).trim();
+            String shown = Text.strip(this.plugin.groupDisplayName(group)).trim();
             if (shown.equalsIgnoreCase(wanted) || shown.replace(" ", "").equalsIgnoreCase(wanted.replace(" ", ""))) {
                 return group;
             }
@@ -185,14 +364,13 @@ public final class Holograms extends Feature implements Listener {
         return names;
     }
 
-    /** Чья карта показывается: выбранная или «где стоит». / Which map is shown: the chosen one or "where it stands". */
     String sourceName(Holo holo) {
         Currency currency = this.currencyOf(holo);
         if (!currency.perWorldGroup()) {
             return this.plugin.lang().raw(this.plugin.lang().serverLanguage(), "holo-map-global");
         }
         String name = this.plugin.groupDisplayName(this.groupOf(holo, currency));
-        return holo.map().isBlank() ? this.plugin.lang().raw(this.plugin.lang().serverLanguage(), "holo-map-here", "%map%", name) : name;
+        return holo.map.isBlank() ? this.plugin.lang().raw(this.plugin.lang().serverLanguage(), "holo-map-here", "%map%", name) : name;
     }
 
     private String mapList() {
@@ -211,8 +389,7 @@ public final class Holograms extends Feature implements Listener {
                 return top.size() > size ? new ArrayList<>(top.subList(0, size)) : top;
             }
             long since = kind.equals("week") ? weekStart() : dayStart();
-            List<String> types = this.config.isList("earn-types") ? this.config.getStringList("earn-types") : DEFAULT_EARN;
-            return this.storage().earnedTop(currency.id(), group, since, types, size);
+            return this.storage().earnedTop(currency.id(), group, since, this.earnTypes(), size);
         } catch (Exception exception) {
             this.plugin.getLogger().warning("holograms: " + exception.getMessage());
             return List.of();
@@ -224,219 +401,862 @@ public final class Holograms extends Feature implements Listener {
     }
 
     public static long dayStart() {
-        return java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        return LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
     public static long weekStart() {
-        return java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        return LocalDate.now().with(java.time.DayOfWeek.MONDAY).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
-    private String text(Holo holo) {
+    // ------------------------------------------------------------------ text building
+
+    /** Кэш на одно обновление: одинаковые запросы к базе делаются один раз. / Per-refresh cache. */
+    private final Map<String, Object> cycle = new ConcurrentHashMap<>();
+
+    private String separator() {
+        return this.config.getString("separator", "&8&m                                        ") + "&r";
+    }
+
+    /**
+     * Текст голограммы (страница page) для зрителя (null — общий), анимации ещё не применены.
+     * The hologram text (page) for a viewer (null — shared), animations not applied yet.
+     */
+    String build(Holo holo, Tpl tpl, Player viewer, int page) {
+        List<String> lines = tpl.pages().get(Math.floorMod(page, tpl.pages().size()));
+        String language = viewer == null ? this.plugin.lang().serverLanguage() : this.plugin.lang().languageOf(viewer);
         Currency currency = this.currencyOf(holo);
         String group = this.groupOf(holo, currency);
-        String language = this.plugin.lang().serverLanguage();
-        String map = currency.perWorldGroup() ? this.plugin.groupDisplayName(group) : "";
-        StringBuilder text = new StringBuilder(this.plugin.lang().raw(language, "holo-title-" + holo.kind(), "%currency%", currency.namePlural(), "%map%", map));
-        if (currency.perWorldGroup() && !map.isBlank()) {
-            text.append('\n').append(this.plugin.lang().raw(language, "holo-map", "%map%", map));
-        }
-        Map<String, List<Rows.Top>> cache = this.cycle;
-        String cacheKey = holo.kind() + "|" + currency.id() + "|" + group + "|" + holo.size();
-        List<Rows.Top> rows = cache == null ? null : cache.get(cacheKey);
-        if (rows == null) {
-            rows = this.rows(holo.kind(), currency, group, holo.size());
-            if (cache != null) {
-                cache.put(cacheKey, rows);
+        StringBuilder out = new StringBuilder();
+        for (String raw : lines) {
+            String line = this.line(holo, raw, viewer, language, currency, group);
+            if (line == null) {
+                continue;
             }
+            if (out.length() > 0) {
+                out.append('\n');
+            }
+            out.append(line);
         }
-        for (int i = 0; i < rows.size(); i++) {
-            Rows.Top row = rows.get(i);
-            String name = row.name() == null ? row.uuid().toString().substring(0, 8) : row.name();
-            text.append('\n').append(this.plugin.lang().raw(language, "holo-line", "%place%", String.valueOf(i + 1), "%player%", name,
-                    "%amount%", currency.format(row.balance())));
-        }
-        if (rows.isEmpty()) {
-            text.append('\n').append(this.plugin.lang().raw(language, "holo-empty"));
-        }
-        if (!holo.kind().equals("top")) {
-            text.append('\n').append(this.plugin.lang().raw(language, "holo-footer-" + holo.kind()));
-        }
-        return com.igrobar.ibeconomy.util.Text.color(text.toString());
+        return out.toString();
     }
 
-    // ------------------------------------------------------------------ entities
+    private String line(Holo holo, String raw, Player viewer, String language, Currency currency, String group) {
+        String line = raw;
+        String mapName = currency.perWorldGroup() ? this.plugin.groupDisplayName(group) : this.plugin.lang().raw(language, "holo-map-global");
+        String title = holo.title == null || holo.title.isBlank()
+                ? this.plugin.lang().raw(language, holo.template.equals("event") ? "ht-event-title" : "ht-info-title") : holo.title;
+        line = line.replace("{arg}", holo.arg)
+                .replace("{map}", mapName)
+                .replace("{currency}", currency.namePlural())
+                .replace("{player}", viewer == null ? "" : viewer.getName())
+                .replace("{online}", String.valueOf(Bukkit.getOnlinePlayers().size()))
+                .replace("{title}", title)
+                .replace("{line}", this.separator());
+        if (line.contains("{action-title}")) {
+            line = line.replace("{action-title}", this.actionTitle(holo.arg, language));
+        }
+        if (line.contains("{treasury}")) {
+            line = line.replace("{treasury}", currency.format(this.treasury().balance(currency, group)));
+        }
+        if (line.contains("{total}")) {
+            line = line.replace("{total}", currency.format(this.plugin.top().total(currency, group)));
+        }
+        if (line.contains("{richest}")) {
+            List<Rows.Top> top = this.cachedRows("top", currency, group, 1);
+            line = line.replace("{richest}", top.isEmpty() ? "-" : (top.get(0).name() == null ? "?" : top.get(0).name()) + " &7("
+                    + currency.format(top.get(0).balance()) + "&7)");
+        }
+        if (line.contains("{earned-today}")) {
+            line = line.replace("{earned-today}", currency.format(this.earnedToday(currency, group)));
+        }
+        if (line.contains("{countdown}")) {
+            line = line.replace("{countdown}", this.countdown(holo, language));
+        }
+        if (line.contains("{text}")) {
+            line = line.replace("{text}", holo.text.isEmpty() ? "&7" + this.plugin.lang().raw(language, "ht-info-empty") : String.join("\n", holo.text));
+        }
+        if (line.contains("{rates}")) {
+            line = line.replace("{rates}", this.rates());
+        }
+        if (line.contains("{balances}")) {
+            line = line.replace("{balances}", viewer == null ? "" : this.balances(viewer));
+        }
+        Matcher tokens = TOKEN.matcher(line);
+        StringBuilder buffer = new StringBuilder();
+        while (tokens.find()) {
+            String value = switch (tokens.group(1)) {
+                case "t" -> this.plugin.lang().raw(language, tokens.group(2).trim());
+                case "rows" -> this.rowsText(holo, tokens.group(2).trim(), currency, group, language);
+                case "bounties" -> this.bountiesText((int) number(tokens.group(2).trim(), 5), currency, group, language);
+                case "prizes" -> this.prizes(tokens.group(2).trim(), currency);
+                default -> "";
+            };
+            tokens.appendReplacement(buffer, Matcher.quoteReplacement(value));
+        }
+        tokens.appendTail(buffer);
+        line = this.placeholders(viewer, buffer.toString());
+        line = this.conditions(line);
+        Matcher bars = BAR.matcher(line);
+        buffer = new StringBuilder();
+        while (bars.find()) {
+            bars.appendReplacement(buffer, Matcher.quoteReplacement(bar(bars.group(1))));
+        }
+        bars.appendTail(buffer);
+        return buffer.toString();
+    }
 
-    /** Строки, уже посчитанные в этом обновлении: одинаковые голограммы делают один запрос. / Rows already counted in this refresh. */
-    private volatile Map<String, List<Rows.Top>> cycle;
+    /** Свои плейсхолдеры и (если есть) PlaceholderAPI. / Own placeholders and PlaceholderAPI when present. */
+    private String placeholders(Player viewer, String text) {
+        if (text.indexOf('%') < 0) {
+            return text;
+        }
+        if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            try {
+                return Papi.apply(viewer, text);
+            } catch (Throwable ignored) {
+                // старая версия PlaceholderAPI — только свои / old PlaceholderAPI — own ones only
+            }
+        }
+        Matcher own = OWN.matcher(text);
+        StringBuilder buffer = new StringBuilder();
+        while (own.find()) {
+            String value = com.igrobar.ibeconomy.hook.Placeholders.resolve(this.plugin, viewer, own.group(1));
+            own.appendReplacement(buffer, Matcher.quoteReplacement(value == null ? "" : value));
+        }
+        own.appendTail(buffer);
+        return buffer.toString();
+    }
 
-    synchronized void refreshAll() {
+    /** Вызов PlaceholderAPI; класс грузится только при наличии плагина. / PlaceholderAPI call, loaded only when present. */
+    private static final class Papi {
+        static String apply(OfflinePlayer player, String text) {
+            return me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(player, text);
+        }
+    }
+
+    /** {if:ЗНАЧЕНИЕ?ДА|НЕТ} (вложенные скобки внутри ДА/НЕТ разрешены). / Nested braces in YES/NO are allowed. */
+    static String conditions(String text) {
+        int start = text.indexOf("{if:");
+        int guard = 0;
+        while (start >= 0 && guard++ < 20) {
+            int depth = 0;
+            int end = -1;
+            for (int i = start; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '{') {
+                    depth++;
+                } else if (c == '}') {
+                    depth--;
+                    if (depth == 0) {
+                        end = i;
+                        break;
+                    }
+                }
+            }
+            if (end < 0) {
+                break;
+            }
+            String body = text.substring(start + 4, end);
+            int question = body.indexOf('?');
+            String value = question < 0 ? body : body.substring(0, question);
+            String rest = question < 0 ? "" : body.substring(question + 1);
+            int bar = topLevelBar(rest);
+            String yes = bar < 0 ? rest : rest.substring(0, bar);
+            String no = bar < 0 ? "" : rest.substring(bar + 1);
+            String v = Text.strip(Text.color(value)).trim().toLowerCase(Locale.ROOT);
+            boolean truth = v.equals("true") || v.equals("yes") || v.equals("1") || v.equals("да");
+            text = text.substring(0, start) + (truth ? yes : no) + text.substring(end + 1);
+            start = text.indexOf("{if:");
+        }
+        return text;
+    }
+
+    private static int topLevelBar(String text) {
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth--;
+            } else if (c == '|' && depth == 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Полоса заполнения на 20 делений. / A 20-cell progress bar. */
+    static String bar(String input) {
+        double percent;
+        try {
+            String value = Text.strip(Text.color(input)).replace("%", "").replace(",", ".").trim();
+            if (value.contains("/")) {
+                String[] parts = value.split("/", 2);
+                double max = Double.parseDouble(parts[1].replaceAll("[^0-9.]", ""));
+                percent = max <= 0 ? 0 : Double.parseDouble(parts[0].replaceAll("[^0-9.]", "")) * 100 / max;
+            } else {
+                percent = Double.parseDouble(value.replaceAll("[^0-9.]", ""));
+            }
+        } catch (NumberFormatException exception) {
+            percent = 0;
+        }
+        percent = Math.max(0, Math.min(100, percent));
+        int filled = (int) Math.round(percent / 5);
+        String color = percent >= 66 ? "&#4ADE80" : percent >= 33 ? "&#FACC15" : "&#F87171";
+        return "&8[" + color + "▌".repeat(filled) + "&#3F3F46" + "▌".repeat(20 - filled) + "&8] &f" + Math.round(percent) + "%";
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Rows.Top> cachedRows(String kind, Currency currency, String group, int size) {
+        String cacheKey = "rows|" + kind + "|" + currency.id() + "|" + group + "|" + size;
+        Object cached = this.cycle.get(cacheKey);
+        if (cached != null) {
+            return (List<Rows.Top>) cached;
+        }
+        List<Rows.Top> rows = this.rows(kind, currency, group, size);
+        this.cycle.put(cacheKey, rows);
+        return rows;
+    }
+
+    private String rowsText(Holo holo, String kind, Currency currency, String group, String language) {
+        String what = kind.contains(":") ? kind.substring(0, kind.indexOf(':')) : kind;
+        int size = kind.contains(":") ? (int) number(kind.substring(kind.indexOf(':') + 1), holo.size) : holo.size;
+        if (!KINDS.contains(what)) {
+            what = "top";
+        }
+        List<Rows.Top> rows = this.cachedRows(what, currency, group, Math.max(1, size));
+        if (rows.isEmpty()) {
+            return "&7" + this.plugin.lang().raw(language, "holo-empty");
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < rows.size(); i++) {
+            Rows.Top row = rows.get(i);
+            String format = this.rowFormat.get(Math.min(i, this.rowFormat.size() - 1));
+            String name = row.name() == null ? row.uuid().toString().substring(0, 8) : row.name();
+            if (out.length() > 0) {
+                out.append('\n');
+            }
+            out.append(format.replace("%place%", String.valueOf(i + 1)).replace("%player%", name).replace("%amount%", currency.format(row.balance())));
+        }
+        return out.toString();
+    }
+
+    private String bountiesText(int size, Currency currency, String group, String language) {
+        Map<UUID, BigDecimal> totals = new HashMap<>();
+        for (Rows.Record record : this.plugin.extras().bounties().all()) {
+            if (record.group().equals(group) && (record.currency() == null || record.currency().equalsIgnoreCase(currency.id()))) {
+                totals.merge(record.uuid(), record.amount(), BigDecimal::add);
+            }
+        }
+        if (totals.isEmpty()) {
+            return "&7" + this.plugin.lang().raw(language, "ht-bounties-empty");
+        }
+        List<Map.Entry<UUID, BigDecimal>> sorted = new ArrayList<>(totals.entrySet());
+        sorted.sort((a, b) -> b.getValue().compareTo(a.getValue()));
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < Math.min(size, sorted.size()); i++) {
+            String name = Bukkit.getOfflinePlayer(sorted.get(i).getKey()).getName();
+            if (out.length() > 0) {
+                out.append('\n');
+            }
+            out.append("&#FF5A5A&l").append(i + 1).append(". &f").append(name == null ? "?" : name).append(" &8» &#FFD166")
+                    .append(currency.format(sorted.get(i).getValue()));
+        }
+        return out.toString();
+    }
+
+    private String prizes(String period, Currency currency) {
+        for (TopRewards.Period entry : this.plugin.extras().topRewards().periods()) {
+            if (entry.id().equalsIgnoreCase(period)) {
+                List<String> parts = new ArrayList<>();
+                String[] colors = {"&#FFD700", "&#E6E6E6", "&#E8A46A"};
+                for (int i = 0; i < entry.prizes().size(); i++) {
+                    parts.add((i < colors.length ? colors[i] : "&f") + currency.format(entry.prizes().get(i)));
+                }
+                return String.join(" &8· ", parts);
+            }
+        }
+        return "-";
+    }
+
+    private String rates() {
+        List<String> lines = new ArrayList<>();
+        for (Map.Entry<String, String> entry : this.plugin.settings().exchangeRates.entrySet()) {
+            String[] pair = entry.getKey().split("-", 2);
+            Currency from = this.plugin.service().currencyManager().get(pair[0]);
+            Currency to = pair.length > 1 ? this.plugin.service().currencyManager().get(pair[1]) : null;
+            BigDecimal rate = com.igrobar.ibeconomy.util.Money.parse(entry.getValue());
+            if (from != null && to != null && rate != null) {
+                lines.add("&f" + from.format(BigDecimal.ONE) + " &8→ &a" + to.format(rate));
+            }
+        }
+        return lines.isEmpty() ? "&7-" : String.join("\n", lines);
+    }
+
+    private String balances(Player viewer) {
+        List<String> lines = new ArrayList<>();
+        Currency primary = this.plugin.service().currencyManager().primary();
+        List<String> maps = this.plugin.extras().welcome().maps();
+        if (primary.perWorldGroup()) {
+            for (String group : maps) {
+                String storage = primary.storageGroup(group);
+                lines.add("&7" + this.plugin.groupDisplayName(storage, viewer) + " &8» &a"
+                        + primary.format(this.accounts().balance(viewer.getUniqueId(), primary, storage)));
+            }
+        } else {
+            lines.add("&7" + primary.namePlural() + " &8» &a"
+                    + primary.format(this.accounts().balance(viewer.getUniqueId(), primary, primary.storageGroup(WorldGroups.DEFAULT_GROUP))));
+        }
+        for (Currency currency : this.plugin.service().currencyManager().all()) {
+            if (currency != primary && !currency.perWorldGroup()) {
+                lines.add("&7" + currency.namePlural() + " &8» &d"
+                        + currency.format(this.accounts().balance(viewer.getUniqueId(), currency, currency.storageGroup(WorldGroups.DEFAULT_GROUP))));
+            }
+        }
+        return String.join("\n", lines);
+    }
+
+    private BigDecimal earnedToday(Currency currency, String group) {
+        String cacheKey = "earned|" + currency.id() + "|" + group;
+        Object cached = this.cycle.get(cacheKey);
+        if (cached instanceof BigDecimal value) {
+            return value;
+        }
+        BigDecimal total = BigDecimal.ZERO;
+        try {
+            for (Rows.Top row : this.storage().earnedTop(currency.id(), group, dayStart(), this.earnTypes(), 100000)) {
+                total = total.add(row.balance());
+            }
+        } catch (Exception exception) {
+            // нет данных / no data
+        }
+        this.cycle.put(cacheKey, total);
+        return total;
+    }
+
+    private String countdown(Holo holo, String language) {
+        long left = holo.time - System.currentTimeMillis();
+        if (holo.time <= 0) {
+            return "&7" + this.plugin.lang().raw(language, "ht-event-no-time");
+        }
+        if (left <= 0) {
+            return "{anim:blink,&a&l:" + this.plugin.lang().raw(language, "ht-event-now") + "}";
+        }
+        long seconds = left / 1000;
+        long days = seconds / 86400;
+        String clock = String.format(Locale.ROOT, "%02d:%02d:%02d", (seconds % 86400) / 3600, (seconds % 3600) / 60, seconds % 60);
+        return "&7" + this.plugin.lang().raw(language, "ht-event-starts") + " &#FFD166&l" + (days > 0 ? days + "d " : "") + clock;
+    }
+
+    String actionTitle(String action, String language) {
+        if (action != null && Actions.base(action).equals("trader")) {
+            String name = this.plugin.extras().traders().displayName(action.substring(action.indexOf(':') + 1));
+            if (name != null) {
+                return Text.strip(Text.color(name));
+            }
+        }
+        return this.plugin.lang().raw(language, Actions.titleKey(action));
+    }
+
+    // ------------------------------------------------------------------ timers
+
+    private boolean animate(Holo holo) {
+        return holo.animation == null ? this.config.getBoolean("animations", true) : holo.animation;
+    }
+
+    private int page(Tpl tpl) {
+        return tpl.pages().size() <= 1 ? 0 : (int) ((System.currentTimeMillis() / 1000 / tpl.pageSeconds()) % tpl.pages().size());
+    }
+
+    private double viewDistance() {
+        return Math.max(8, this.config.getInt("view-distance", 48));
+    }
+
+    /** Раз в секунду (фон): пересчитать тексты, кто рядом; затем в потоке региона — сущности. / Once a second (background). */
+    private void second() {
         List<Holo> list;
         synchronized (this.holos) {
             list = new ArrayList<>(this.holos.values());
         }
-        this.cycle = new java.util.HashMap<>();
-        try {
-            for (Holo holo : list) {
-                try {
-                    this.refresh(holo);
-                } catch (RuntimeException exception) {
-                    this.plugin.getLogger().warning("hologram " + holo.name() + ": " + exception.getMessage());
+        this.cycle.clear();
+        long now = System.currentTimeMillis();
+        double distance = this.viewDistance();
+        for (Holo holo : list) {
+            try {
+                View view = this.views.computeIfAbsent(holo.id(), id -> new View());
+                Tpl tpl = this.tpl(holo);
+                List<Player> near = new ArrayList<>();
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    Location at = player.getLocation();
+                    if (at.getWorld() != null && at.getWorld().equals(holo.location.getWorld()) && at.distanceSquared(holo.location) <= distance * distance) {
+                        near.add(player);
+                    }
                 }
+                view.watched = !near.isEmpty();
+                int page = this.page(tpl);
+                boolean due = view.dirty || page != view.page || now - view.lastRefresh >= tpl.refreshSeconds() * 1000L;
+                if (tpl.personal()) {
+                    for (Player player : near) {
+                        if (due || !view.resolvedFor.containsKey(player.getUniqueId())) {
+                            view.resolvedFor.put(player.getUniqueId(), this.build(holo, tpl, player, page));
+                        }
+                    }
+                    view.resolvedFor.keySet().removeIf(uuid -> near.stream().noneMatch(p -> p.getUniqueId().equals(uuid)));
+                    view.resolved = view.resolvedFor.isEmpty() ? this.build(holo, tpl, null, page) : view.resolvedFor.values().iterator().next();
+                } else if (due && (view.watched || view.resolved == null)) {
+                    view.resolved = this.build(holo, tpl, null, page);
+                }
+                if (due) {
+                    view.lastRefresh = now;
+                    view.page = page;
+                    view.dirty = false;
+                }
+                List<Player> viewers = near;
+                this.plugin.tasks().location(holo.location, () -> this.sync(holo, tpl, view, viewers));
+            } catch (RuntimeException exception) {
+                this.plugin.getLogger().warning("hologram " + holo.name + ": " + exception.getMessage());
             }
-        } finally {
-            this.cycle = null;
         }
     }
 
-    /** Посчитать текст в фоне и показать в потоке региона. / Build the text in background, show it on the region thread. */
-    void refresh(Holo holo) {
-        String text = this.text(holo);
-        this.texts.put(holo.name().toLowerCase(Locale.ROOT), text);
-        this.plugin.tasks().location(holo.location(), () -> this.show(holo, text));
+    /** Кадр анимации. / An animation frame. */
+    private void frame() {
+        this.frame++;
+        List<Holo> list;
+        synchronized (this.holos) {
+            list = new ArrayList<>(this.holos.values());
+        }
+        for (Holo holo : list) {
+            View view = this.views.get(holo.id());
+            if (view == null || !view.watched || !this.animate(holo)) {
+                continue;
+            }
+            String resolved = view.resolved;
+            if (resolved == null || !HoloAnim.animated(resolved) && view.resolvedFor.values().stream().noneMatch(HoloAnim::animated)) {
+                continue;
+            }
+            this.plugin.tasks().location(holo.location, () -> this.applyText(holo, view));
+        }
     }
 
-    private void show(Holo holo, String text) {
-        Location location = holo.location();
-        if (location.getWorld() == null || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
-            return; // покажем при загрузке чанка / shown when the chunk loads
-        }
-        String id = holo.name().toLowerCase(Locale.ROOT);
-        TextDisplay display = this.entities.get(id);
-        if (display == null || !display.isValid() || !display.getWorld().equals(location.getWorld())
-                || display.getLocation().distanceSquared(location) > 0.25) {
-            display = this.find(location, id);
-        }
-        if (display != null) {
-            display.setText(text);
-            this.entities.put(id, display);
+    private boolean loaded(Location location) {
+        return location.getWorld() != null && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    private String tag(Holo holo, String role) {
+        return role.isEmpty() ? holo.id() : holo.id() + "#" + role;
+    }
+
+    /** Сущности на месте, позиции, значок, личные копии, текст (поток региона). / Entities, icon, personal copies, text. */
+    private void sync(Holo holo, Tpl tpl, View view, List<Player> viewers) {
+        if (!this.enabled || !this.loaded(holo.location)) {
             return;
         }
-        display = location.getWorld().spawn(location, TextDisplay.class, spawned -> {
+        synchronized (this.holos) {
+            if (this.holos.get(holo.id()) != holo) {
+                return; // голограмму удалили или заменили / the hologram was deleted or replaced
+            }
+        }
+        String sample = view.resolved == null ? "" : view.resolved;
+        String[] lines = Text.strip(Text.color(HoloAnim.render(sample, 0, true))).split("\n", -1);
+        // длинные строки переносятся по ширине — считаем и их, чтобы значок не наезжал на текст
+        // long lines wrap at the width — count them too, so the icon does not cover the text
+        int widthPx = Math.max(40, holo.width != null ? holo.width : tpl.width());
+        int wrapped = 0;
+        int longest = 1;
+        for (String line : lines) {
+            int px = (int) Math.ceil(line.length() * 6.2);
+            wrapped += Math.max(1, (px + widthPx - 1) / widthPx);
+            longest = Math.max(longest, Math.min(line.length(), widthPx / 6));
+        }
+        view.lines = Math.max(1, wrapped);
+        view.chars = longest;
+        float scale = (float) (holo.scale != null ? holo.scale : tpl.scale());
+        float height = view.lines * 0.25f * scale + 0.1f;
+        if (tpl.personal()) {
+            if (view.text != null && view.text.isValid()) {
+                view.text.remove();
+            }
+            view.text = null;
+            for (Player player : viewers) {
+                TextDisplay copy = view.personal.get(player.getUniqueId());
+                if (copy == null || !copy.isValid()) {
+                    copy = this.spawnText(holo, tpl, this.tag(holo, "p"), scale, true);
+                    player.showEntity(this.plugin, copy);
+                    view.personal.put(player.getUniqueId(), copy);
+                    view.appliedFor.remove(player.getUniqueId());
+                }
+            }
+            for (Map.Entry<UUID, TextDisplay> entry : new ArrayList<>(view.personal.entrySet())) {
+                if (viewers.stream().noneMatch(p -> p.getUniqueId().equals(entry.getKey()))) {
+                    if (entry.getValue().isValid()) {
+                        entry.getValue().remove();
+                    }
+                    view.personal.remove(entry.getKey());
+                    view.appliedFor.remove(entry.getKey());
+                }
+            }
+        } else if (view.text == null || !view.text.isValid()) {
+            view.text = this.find(holo.location, this.tag(holo, ""), TextDisplay.class);
+            if (view.text == null) {
+                view.text = this.spawnText(holo, tpl, this.tag(holo, ""), scale, false);
+            }
+            view.applied = null;
+        }
+        this.syncIcon(holo, tpl, view, scale, height);
+        this.syncHitbox(holo, tpl, view, scale, height);
+        this.applyText(holo, view);
+    }
+
+    private TextDisplay spawnText(Holo holo, Tpl tpl, String tag, float scale, boolean hidden) {
+        return holo.location.getWorld().spawn(holo.location, TextDisplay.class, spawned -> {
+            if (hidden) {
+                spawned.setVisibleByDefault(false); // личная: видит только свой игрок / personal: only its player sees it
+            }
             spawned.setPersistent(false); // не сохраняется в мир, создаётся заново / not saved to the world, respawned
             spawned.setBillboard(Display.Billboard.CENTER);
             spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
             spawned.setShadowed(true);
-            spawned.setLineWidth(400);
-            spawned.setText(text);
-            spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, id);
+            spawned.setSeeThrough(false);
+            spawned.setLineWidth(holo.width != null ? holo.width : tpl.width());
+            String background = holo.background != null ? holo.background : tpl.background();
+            if (background == null || background.equalsIgnoreCase("default")) {
+                spawned.setDefaultBackground(true);
+            } else {
+                spawned.setDefaultBackground(false);
+                spawned.setBackgroundColor(argb(background));
+            }
+            if (Math.abs(scale - 1f) > 0.001f) {
+                DisplayUtil.transform(spawned, 0f, 0f, scale);
+            }
+            spawned.setText(" ");
+            spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, tag);
         });
-        this.entities.put(id, display);
     }
 
-    /**
-     * Найти уже стоящую голограмму с этим именем рядом с местом; лишние копии убрать.
-     * Find the hologram with this name standing at the place; extra copies are removed.
-     */
-    private TextDisplay find(Location location, String id) {
-        TextDisplay found = null;
-        for (Entity entity : location.getWorld().getNearbyEntities(location, 1.5, 1.5, 1.5)) {
-            if (entity instanceof TextDisplay display && id.equals(display.getPersistentDataContainer().get(this.key, PersistentDataType.STRING))) {
-                if (found == null && display.isValid()) {
-                    found = display;
+    static Color argb(String value) {
+        String hex = value.trim();
+        if (hex.equalsIgnoreCase("none") || hex.equalsIgnoreCase("transparent")) {
+            return Color.fromARGB(0, 0, 0, 0);
+        }
+        try {
+            if (hex.startsWith("#")) {
+                hex = hex.substring(1);
+            }
+            long number = Long.parseLong(hex, 16);
+            if (hex.length() <= 6) {
+                number |= 0x80000000L;
+            }
+            return Color.fromARGB((int) (number >> 24 & 0xFF), (int) (number >> 16 & 0xFF), (int) (number >> 8 & 0xFF), (int) (number & 0xFF));
+        } catch (NumberFormatException exception) {
+            return Color.fromARGB(0x40, 0, 0, 0);
+        }
+    }
+
+    private Material iconOf(Holo holo, Tpl tpl) {
+        String icon = holo.icon != null ? holo.icon : tpl.icon();
+        if (icon == null || icon.isBlank() || icon.equalsIgnoreCase("none")) {
+            return null;
+        }
+        if (icon.equalsIgnoreCase("auto")) {
+            return Actions.icon(holo.arg);
+        }
+        Material material = Material.matchMaterial(icon.trim());
+        return material == null || material.isAir() ? null : material;
+    }
+
+    static boolean centered(Material material) {
+        String name = material.name();
+        return name.equals("SHIELD") || name.equals("BOW") || name.equals("CROSSBOW") || name.equals("TRIDENT") || name.equals("SPYGLASS")
+                || name.equals("FISHING_ROD") || name.equals("MACE");
+    }
+
+    private void syncIcon(Holo holo, Tpl tpl, View view, float scale, float height) {
+        Material material = this.iconOf(holo, tpl);
+        if (material == null) {
+            if (view.icon != null && view.icon.isValid()) {
+                view.icon.remove();
+            }
+            view.icon = null;
+            return;
+        }
+        Location at = holo.location.clone().add(0, height + 0.55 * scale, 0);
+        if (view.icon == null || !view.icon.isValid()) {
+            view.icon = this.find(holo.location, this.tag(holo, "icon"), ItemDisplay.class, 8);
+        }
+        if (view.icon == null || !view.icon.isValid()) {
+            view.icon = holo.location.getWorld().spawn(at, ItemDisplay.class, spawned -> {
+                spawned.setPersistent(false);
+                spawned.setBillboard(Display.Billboard.FIXED);
+                if (centered(material)) {
+                    // щит, лук, трезубец: модель «в руке» смещена — рисуем как в рамке, по центру
+                    // shield, bow, trident: the in-hand model is offset — draw it like in a frame, centered
+                    spawned.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                }
+                spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, this.tag(holo, "icon"));
+            });
+        }
+        ItemDisplay icon = view.icon;
+        if (icon.getItemStack() == null || icon.getItemStack().getType() != material) {
+            icon.setItemStack(new ItemStack(material));
+            icon.setItemDisplayTransform(centered(material) ? ItemDisplay.ItemDisplayTransform.FIXED : ItemDisplay.ItemDisplayTransform.NONE);
+        }
+        if (icon.getLocation().distanceSquared(at) > 0.01) {
+            icon.teleport(at);
+        }
+        String motion = (holo.motion != null ? holo.motion : tpl.motion()).toLowerCase(Locale.ROOT);
+        boolean move = this.animate(holo) && !motion.equals("none");
+        float size = (centered(material) ? 1.3f : 0.7f) * scale;
+        int step = view.motionStep++;
+        float angle = 0f;
+        float offset = 0f;
+        if (move) {
+            switch (motion) {
+                case "spin" -> angle = (float) (step % 4 * Math.PI / 2);
+                case "bob" -> {
+                    offset = step % 2 == 0 ? 0.12f : -0.02f;
+                    angle = (float) (step % 8 * Math.PI / 4) * 0.25f;
+                }
+                case "swing" -> angle = step % 2 == 0 ? 0.6f : -0.6f;
+                default -> {
+                }
+            }
+            icon.setInterpolationDelay(0);
+            icon.setInterpolationDuration(20);
+        }
+        DisplayUtil.transform(icon, offset, angle, size);
+    }
+
+    private void syncHitbox(Holo holo, Tpl tpl, View view, float scale, float height) {
+        String click = holo.click != null ? holo.click : tpl.click();
+        if (tpl.needs().equals("action") && (click == null || click.isBlank())) {
+            click = holo.arg;
+        }
+        boolean clickable = click != null && !click.isBlank() && this.config.getBoolean("clicks", true);
+        if (clickable && !click.contains(":")) {
+            // клик знает карту и валюту голограммы: топ анархии на хабе открывает топ анархии
+            // the click knows the hologram's map and currency: the Anarchy top in the hub opens the Anarchy top
+            String base = Actions.base(click);
+            if (base.equals("top") || base.equals("halloffame")) {
+                Currency currency = this.currencyOf(holo);
+                String group = this.groupOf(holo, currency);
+                click = base.equals("top") ? "top:" + currency.id() + ":" + group : "halloffame:" + group;
+            } else if (base.equals("goals") && tpl.needs().equals("goal") && holo.arg != null && !holo.arg.isBlank()) {
+                click = "goals:" + holo.arg;
+            }
+        }
+        if (!clickable) {
+            if (view.hitbox != null && view.hitbox.isValid()) {
+                view.hitbox.remove();
+            }
+            view.hitbox = null;
+            return;
+        }
+        float width = Math.max(1.2f, Math.min((holo.width != null ? holo.width : tpl.width()) / 40f, view.chars * 0.15f) * scale);
+        if (view.hitbox == null || !view.hitbox.isValid()) {
+            view.hitbox = this.find(holo.location, this.tag(holo, "click"), Interaction.class);
+        }
+        if (view.hitbox == null || !view.hitbox.isValid()) {
+            view.hitbox = holo.location.getWorld().spawn(holo.location, Interaction.class, spawned -> {
+                spawned.setPersistent(false);
+                spawned.setResponsive(true);
+                spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, this.tag(holo, "click"));
+            });
+        }
+        view.hitbox.getPersistentDataContainer().set(this.clickKey, PersistentDataType.STRING, click);
+        if (Math.abs(view.hitbox.getInteractionWidth() - width) > 0.05f) {
+            view.hitbox.setInteractionWidth(width);
+        }
+        if (Math.abs(view.hitbox.getInteractionHeight() - height) > 0.05f) {
+            view.hitbox.setInteractionHeight(height);
+        }
+    }
+
+    /** Показать текущий кадр (поток региона). / Show the current frame (region thread). */
+    private void applyText(Holo holo, View view) {
+        boolean still = !this.animate(holo);
+        long frame = this.frame;
+        if (view.text != null && view.text.isValid() && view.resolved != null) {
+            String text = Text.color(HoloAnim.render(view.resolved, frame, still));
+            if (!text.equals(view.applied)) {
+                view.text.setText(text);
+                view.applied = text;
+            }
+        }
+        for (Map.Entry<UUID, TextDisplay> entry : view.personal.entrySet()) {
+            String resolved = view.resolvedFor.get(entry.getKey());
+            if (resolved == null || !entry.getValue().isValid()) {
+                continue;
+            }
+            String text = Text.color(HoloAnim.render(resolved, frame, still));
+            if (!text.equals(view.appliedFor.get(entry.getKey()))) {
+                entry.getValue().setText(text);
+                view.appliedFor.put(entry.getKey(), text);
+            }
+        }
+    }
+
+    private <T extends Entity> T find(Location location, String tag, Class<T> type) {
+        return this.find(location, tag, type, 2.5);
+    }
+
+    /** Найти свою сущность рядом; лишние копии убрать. / Find our entity nearby; extra copies are removed. */
+    private <T extends Entity> T find(Location location, String tag, Class<T> type, double radius) {
+        T found = null;
+        for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
+            if (type.isInstance(entity) && tag.equals(entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING))) {
+                if (found == null && entity.isValid()) {
+                    found = type.cast(entity);
                 } else {
-                    display.remove();
+                    entity.remove();
                 }
             }
         }
         return found;
     }
 
-    /** Убрать сущность голограммы (по ссылке и по месту). / Remove a hologram's entity (by reference and by place). */
-    private void remove(String id) {
-        TextDisplay display = this.entities.remove(id);
-        Holo holo;
-        synchronized (this.holos) {
-            holo = this.holos.get(id);
-        }
-        Location location = holo != null ? holo.location() : display != null ? display.getLocation() : null;
-        if (location == null) {
-            return;
-        }
+    /** Убрать все сущности голограммы. / Remove all of a hologram's entities. */
+    private void remove(Holo holo) {
+        View view = this.views.remove(holo.id());
+        Location location = holo.location;
         this.plugin.tasks().location(location, () -> {
-            if (display != null && display.isValid()) {
-                display.remove();
+            if (view != null) {
+                for (Entity entity : this.entities(view)) {
+                    if (entity.isValid()) {
+                        entity.remove();
+                    }
+                }
             }
-            if (location.getWorld() != null && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
-                TextDisplay left = this.find(location, id);
-                if (left != null) {
-                    left.remove();
+            if (this.loaded(location)) {
+                for (Entity entity : location.getWorld().getNearbyEntities(location, 8, 8, 8)) {
+                    String tag = entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
+                    if (tag != null && (tag.equals(holo.id()) || tag.startsWith(holo.id() + "#"))) {
+                        entity.remove();
+                    }
                 }
             }
         });
     }
 
+    private List<Entity> entities(View view) {
+        List<Entity> list = new ArrayList<>();
+        if (view.text != null) {
+            list.add(view.text);
+        }
+        if (view.icon != null) {
+            list.add(view.icon);
+        }
+        if (view.hitbox != null) {
+            list.add(view.hitbox);
+        }
+        list.addAll(view.personal.values());
+        return list;
+    }
+
     private void removeAll() {
-        for (String id : new ArrayList<>(this.entities.keySet())) {
-            this.remove(id);
-        }
-    }
-
-    /** При выключении плагина. / On plugin disable. */
-    public void shutdown() {
-        if (com.igrobar.ibeconomy.platform.Tasks.isFolia()) {
-            return; // на Folia сущности без сохранения исчезнут сами / non-persistent entities vanish by themselves
-        }
-        for (TextDisplay display : this.entities.values()) {
-            try {
-                if (display.isValid()) {
-                    display.remove();
-                }
-            } catch (RuntimeException ignored) {
-                // мир уже выгружен / the world is already unloaded
-            }
-        }
-        this.entities.clear();
-    }
-
-    /** Убрать голограммы, которых больше нет в holograms.yml, и лишние копии. / Remove deleted holograms and extra copies. */
-    @EventHandler
-    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
-        if (!this.enabled) {
-            return;
-        }
-        for (Entity entity : event.getEntities()) {
-            if (!(entity instanceof TextDisplay display)) {
-                continue;
-            }
-            String id = display.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
-            if (id == null) {
-                continue;
-            }
-            boolean known;
-            synchronized (this.holos) {
-                known = this.holos.containsKey(id);
-            }
-            TextDisplay tracked = this.entities.get(id);
-            if (!known || (tracked != null && tracked != display && tracked.isValid())) {
-                display.remove();
-            }
-        }
-    }
-
-    @EventHandler
-    public void onChunkLoad(ChunkLoadEvent event) {
-        if (!this.enabled) {
-            return;
-        }
-        Chunk chunk = event.getChunk();
         List<Holo> list;
         synchronized (this.holos) {
             list = new ArrayList<>(this.holos.values());
         }
         for (Holo holo : list) {
-            Location location = holo.location();
-            if (location.getWorld().equals(chunk.getWorld()) && location.getBlockX() >> 4 == chunk.getX() && location.getBlockZ() >> 4 == chunk.getZ()) {
-                String text = this.texts.get(holo.name().toLowerCase(Locale.ROOT));
-                if (text != null) {
-                    this.plugin.tasks().location(location, () -> this.show(holo, text));
-                } else {
-                    this.plugin.tasks().async(() -> this.refresh(holo));
+            this.remove(holo);
+        }
+        this.views.clear();
+    }
+
+    /** При выключении плагина. / On plugin disable. */
+    public void shutdown() {
+        if (this.secondTask != null) {
+            this.secondTask.cancel();
+        }
+        if (this.frameTask != null) {
+            this.frameTask.cancel();
+        }
+        if (Tasks.isFolia()) {
+            return; // на Folia сущности без сохранения исчезнут сами / non-persistent entities vanish by themselves
+        }
+        for (View view : this.views.values()) {
+            for (Entity entity : this.entities(view)) {
+                try {
+                    if (entity.isValid()) {
+                        entity.remove();
+                    }
+                } catch (RuntimeException ignored) {
+                    // мир уже выгружен / the world is already unloaded
                 }
+            }
+        }
+        this.views.clear();
+    }
+
+    /** Убрать сущности удалённых голограмм и лишние копии. / Remove entities of deleted holograms and extra copies. */
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        for (Entity entity : event.getEntities()) {
+            String tag = entity.getPersistentDataContainer().get(this.key, PersistentDataType.STRING);
+            if (tag == null) {
+                continue;
+            }
+            String id = tag.contains("#") ? tag.substring(0, tag.indexOf('#')) : tag;
+            View view = this.views.get(id);
+            boolean known;
+            synchronized (this.holos) {
+                known = this.holos.containsKey(id);
+            }
+            boolean tracked = view != null && this.entities(view).contains(entity);
+            if (!this.enabled || !known || !tracked) {
+                entity.remove();
             }
         }
     }
 
-    // ------------------------------------------------------------------ command
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
+        this.lastClick.remove(uuid);
+        for (Map.Entry<String, View> entry : this.views.entrySet()) {
+            TextDisplay copy = entry.getValue().personal.remove(uuid);
+            entry.getValue().resolvedFor.remove(uuid);
+            if (copy != null) {
+                this.plugin.tasks().location(copy.getLocation(), () -> {
+                    if (copy.isValid()) {
+                        copy.remove();
+                    }
+                });
+            }
+        }
+    }
+
+    /** Клик по голограмме. / A click on a hologram. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onClick(PlayerInteractEntityEvent event) {
+        if (!(event.getRightClicked() instanceof Interaction hitbox)) {
+            return;
+        }
+        String action = hitbox.getPersistentDataContainer().get(this.clickKey, PersistentDataType.STRING);
+        if (action == null) {
+            return;
+        }
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        long now = System.currentTimeMillis();
+        Long last = this.lastClick.get(player.getUniqueId());
+        if (last != null && now - last < Math.max(200, this.config.getInt("click-cooldown-ms", 600))) {
+            return;
+        }
+        this.lastClick.put(player.getUniqueId(), now);
+        try {
+            player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.6f, 1.4f);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+        if (!Actions.run(this.plugin, player, action)) {
+            this.send(player, "holo-click-unknown", "%action%", action);
+        }
+    }
+
+    // ------------------------------------------------------------------ commands
 
     @Override
     public List<BaseCommand> commands() {
@@ -454,32 +1274,61 @@ public final class Holograms extends Feature implements Listener {
         });
     }
 
+    private List<String> names() {
+        synchronized (this.holos) {
+            List<String> names = new ArrayList<>();
+            this.holos.values().forEach(holo -> names.add(holo.name));
+            return names;
+        }
+    }
+
+    private List<String> argOptions(String needs) {
+        return switch (needs) {
+            case "mine" -> this.plugin.extras().mines().names();
+            case "goal" -> this.plugin.extras().serverGoals().ids();
+            case "map" -> this.mapNames();
+            case "action" -> Actions.complete(this.plugin);
+            case "time" -> List.of("20:00", "+1h", "+30m", LocalDate.now().plusDays(1) + " 18:00");
+            case "text" -> List.of("<title>");
+            default -> {
+                List<String> options = new ArrayList<>(this.mapNames());
+                this.plugin.service().currencyManager().all().forEach(currency -> options.add(currency.id()));
+                yield options;
+            }
+        };
+    }
+
     public List<String> complete(String[] args) {
         if (args.length == 1) {
-            return List.of("create", "set", "move", "delete", "list", "refresh");
+            return List.of("create", "templates", "set", "text", "move", "delete", "list", "refresh");
         }
         String action = args[0].toLowerCase(Locale.ROOT);
-        if (args.length == 2 && !action.equals("create")) {
-            synchronized (this.holos) {
-                List<String> names = new ArrayList<>();
-                this.holos.values().forEach(holo -> names.add(holo.name()));
-                return names;
+        if (action.equals("create")) {
+            List<String> ids = this.templateIds();
+            if (args.length == 2) {
+                return ids;
             }
+            String first = args[1].toLowerCase(Locale.ROOT);
+            if (args.length == 3 && !ids.contains(first)) {
+                return ids;
+            }
+            String template = ids.contains(first) && !(args.length > 2 && ids.contains(args[2].toLowerCase(Locale.ROOT))) ? first : args[2].toLowerCase(Locale.ROOT);
+            Tpl tpl;
+            synchronized (this.templates) {
+                tpl = this.templates.get(template);
+            }
+            return tpl == null ? List.of() : this.argOptions(tpl.needs());
         }
         if (args.length == 2) {
-            return List.of("top", "week", "day");
+            return this.names();
         }
-        if (action.equals("create")) {
-            if (args.length == 3 && !KINDS.contains(args[1].toLowerCase(Locale.ROOT))) {
-                return KINDS;
-            }
-            List<String> options = new ArrayList<>(this.mapNames());
-            this.plugin.service().currencyManager().all().forEach(currency -> options.add(currency.id()));
-            return options;
+        if (action.equals("text")) {
+            return args.length == 3 ? List.of("add", "set", "remove", "clear", "title") : List.of();
         }
         if (action.equals("set")) {
             if (args.length == 3) {
-                return List.of("map", "currency", "type", "size");
+                return List.of("template", "arg", "map", "currency", "size", "animation", "scale", "background", "icon", "motion", "click",
+                        "width", "time");
             }
             if (args.length == 4) {
                 return switch (args[2].toLowerCase(Locale.ROOT)) {
@@ -489,18 +1338,82 @@ public final class Holograms extends Feature implements Listener {
                         yield maps;
                     }
                     case "currency" -> {
-                        List<String> ids = new ArrayList<>();
-                        this.plugin.service().currencyManager().all().forEach(currency -> ids.add(currency.id()));
+                        List<String> ids = new ArrayList<>(this.plugin.service().currencyManager().ids());
                         ids.add("default");
                         yield ids;
                     }
-                    case "type" -> KINDS;
+                    case "template", "type" -> this.templateIds();
                     case "size" -> List.of("5", "10", "15");
+                    case "animation" -> List.of("on", "off", "default");
+                    case "scale" -> List.of("0.8", "1.0", "1.2", "1.5", "2.0");
+                    case "background" -> List.of("default", "none", "#A0000000", "#B0102030");
+                    case "icon" -> List.of("none", "auto", "DIAMOND", "GOLD_BLOCK", "EMERALD", "NETHER_STAR");
+                    case "motion" -> List.of("spin", "bob", "swing", "none");
+                    case "click" -> {
+                        List<String> actions = new ArrayList<>(Actions.complete(this.plugin));
+                        actions.add("none");
+                        yield actions;
+                    }
+                    case "width" -> List.of("200", "260", "320");
+                    case "time" -> List.of("20:00", "+1h", LocalDate.now().plusDays(1) + " 18:00");
                     default -> List.of();
                 };
             }
         }
         return List.of();
+    }
+
+    /** Время ивента: 2026-12-31 20:00, 20:00 (ближайшее), +1h30m, +2d. / Event time. */
+    static long parseTime(String input) {
+        String text = input.trim();
+        try {
+            if (text.startsWith("+")) {
+                Matcher matcher = Pattern.compile("(\\d+)([dhm])").matcher(text.substring(1).toLowerCase(Locale.ROOT));
+                long millis = 0;
+                boolean any = false;
+                while (matcher.find()) {
+                    any = true;
+                    long value = Long.parseLong(matcher.group(1));
+                    millis += switch (matcher.group(2)) {
+                        case "d" -> value * 86_400_000L;
+                        case "h" -> value * 3_600_000L;
+                        default -> value * 60_000L;
+                    };
+                }
+                return any ? System.currentTimeMillis() + millis : -1;
+            }
+            if (text.matches("\\d{1,2}:\\d{2}")) {
+                LocalTime time = LocalTime.parse(text.length() == 4 ? "0" + text : text);
+                LocalDateTime at = LocalDate.now().atTime(time);
+                if (at.isBefore(LocalDateTime.now())) {
+                    at = at.plusDays(1);
+                }
+                return at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+            }
+            LocalDateTime at = LocalDateTime.parse(text.replace('T', ' '), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+            return at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        } catch (RuntimeException exception) {
+            return -1;
+        }
+    }
+
+    private Holo find(CommandSender sender, String name, String label) {
+        Holo holo;
+        synchronized (this.holos) {
+            holo = this.holos.get(name.toLowerCase(Locale.ROOT));
+        }
+        if (holo == null) {
+            this.send(sender, name.isEmpty() ? "holo-usage" : "holo-not-found", "%name%", name, "%label%", label);
+        }
+        return holo;
+    }
+
+    private void changed(Holo holo) {
+        this.remove(holo);
+        synchronized (this.holos) {
+            this.holos.put(holo.id(), holo);
+        }
+        this.save();
     }
 
     public void handle(CommandSender sender, String label, String[] args) {
@@ -514,182 +1427,52 @@ public final class Holograms extends Feature implements Listener {
         }
         String action = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
         switch (action) {
-            case "create" -> {
-                if (!(sender instanceof Player player)) {
-                    this.send(sender, "players-only");
-                    return;
-                }
-                if (args.length < 2) {
-                    this.send(sender, "holo-usage", "%label%", label);
-                    return;
-                }
-                // /ibholo create <тип> [...] — имя придумывается само (top-1, top-2...);
-                // /ibholo create <имя> <тип> [...] — своё имя / own name
-                String name;
-                String kind;
-                int options;
-                String first = args[1].toLowerCase(Locale.ROOT);
-                if (KINDS.contains(first) && (args.length == 2 || !KINDS.contains(args[2].toLowerCase(Locale.ROOT)))) {
-                    kind = first;
-                    name = this.freeName(kind);
-                    options = 2;
-                } else {
-                    name = args[1];
-                    kind = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
-                    options = 3;
-                }
-                if (!KINDS.contains(kind)) {
-                    this.send(sender, "holo-usage", "%label%", label);
-                    return;
-                }
-                synchronized (this.holos) {
-                    if (this.holos.containsKey(name.toLowerCase(Locale.ROOT))) {
-                        // имя занято — не трогаем чужую голограмму / name taken — the other hologram is not touched
-                        this.send(sender, "holo-name-taken", "%name%", name, "%free%", this.freeName(kind), "%label%", label);
-                        return;
+            case "create" -> this.create(sender, label, args);
+            case "templates", "template" -> {
+                String language = this.plugin.lang().languageOf(sender);
+                this.send(sender, "holo-templates-header");
+                for (String id : this.templateIds()) {
+                    Tpl tpl;
+                    synchronized (this.templates) {
+                        tpl = this.templates.get(id);
                     }
+                    String needs = tpl.needs().equals("none") ? "" : " <" + tpl.needs() + ">";
+                    this.raw(sender, "holo-template-line", "%id%", id, "%needs%", needs, "%description%",
+                            this.plugin.lang().raw(language, "ht-desc-" + id), "%personal%",
+                            tpl.personal() ? this.plugin.lang().raw(language, "holo-personal-mark") : "");
                 }
-                // дальше в любом порядке: валюта и/или карта / then in any order: currency and/or map
-                String currency = "";
-                String map = "";
-                for (int i = options; i < args.length; i++) {
-                    if (currency.isEmpty() && this.plugin.service().currencyManager().get(args[i]) != null) {
-                        currency = this.plugin.service().currencyManager().get(args[i]).id();
-                    } else if (map.isEmpty() && this.resolveMap(args[i]) != null) {
-                        map = this.resolveMap(args[i]);
-                    } else {
-                        this.send(sender, "holo-unknown-option", "%input%", args[i], "%maps%", this.mapList(),
-                                "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
-                        return;
-                    }
-                }
-                Location location = player.getLocation().clone().add(0, 2.2, 0);
-                location.setYaw(0);
-                location.setPitch(0);
-                Holo holo = new Holo(name, location, kind, currency, map, this.config.getInt("size", 10));
-                String id = name.toLowerCase(Locale.ROOT);
-                synchronized (this.holos) {
-                    this.holos.put(id, holo);
-                }
-                this.save();
-                this.plugin.tasks().async(() -> this.refresh(holo));
-                this.send(sender, "holo-created", "%name%", name, "%type%", kind);
-                this.send(sender, "holo-source", "%name%", name, "%map%", this.sourceName(holo));
+                this.send(sender, "holo-templates-footer", "%label%", label);
             }
             case "delete", "remove" -> {
-                String id = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
-                Holo holo;
-                synchronized (this.holos) {
-                    holo = this.holos.get(id);
-                }
+                Holo holo = this.find(sender, args.length > 1 ? args[1] : "", label);
                 if (holo == null) {
-                    this.send(sender, "holo-not-found", "%name%", id);
                     return;
                 }
-                this.remove(id);
+                this.remove(holo);
                 synchronized (this.holos) {
-                    this.holos.remove(id);
+                    this.holos.remove(holo.id());
                 }
-                this.texts.remove(id);
                 this.save();
-                this.send(sender, "holo-deleted", "%name%", holo.name());
+                this.send(sender, "holo-deleted", "%name%", holo.name);
             }
             case "move", "movehere" -> {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
                 }
-                String id = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
-                Holo old;
-                synchronized (this.holos) {
-                    old = this.holos.get(id);
-                }
-                if (old == null) {
-                    this.send(sender, "holo-not-found", "%name%", id);
+                Holo holo = this.find(sender, args.length > 1 ? args[1] : "", label);
+                if (holo == null) {
                     return;
                 }
-                this.remove(id);
-                Location location = player.getLocation().clone().add(0, 2.2, 0);
-                Holo holo = new Holo(old.name(), location, old.kind(), old.currency(), old.map(), old.size());
-                synchronized (this.holos) {
-                    this.holos.put(id, holo);
-                }
-                this.save();
-                this.plugin.tasks().async(() -> this.refresh(holo));
-                this.send(sender, "holo-moved", "%name%", holo.name());
+                this.remove(holo);
+                holo.location = this.placeAt(player);
+                this.changed(holo);
+                this.send(sender, "holo-moved", "%name%", holo.name);
             }
-            case "set", "edit" -> {
-                // /ibholo set <имя> map|currency|type|size <значение>
-                String id = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
-                Holo old;
-                synchronized (this.holos) {
-                    old = this.holos.get(id);
-                }
-                if (old == null) {
-                    this.send(sender, args.length > 1 ? "holo-not-found" : "holo-usage", "%name%", id, "%label%", label);
-                    return;
-                }
-                if (args.length < 4) {
-                    this.send(sender, "holo-set-usage", "%label%", label);
-                    return;
-                }
-                String what = args[2].toLowerCase(Locale.ROOT);
-                String value = args[3];
-                Holo holo;
-                switch (what) {
-                    case "map" -> {
-                        String map = value.equalsIgnoreCase("here") || value.equalsIgnoreCase("auto") ? "" : this.resolveMap(value);
-                        if (map == null) {
-                            this.send(sender, "unknown-map", "%input%", value, "%maps%", this.mapList());
-                            return;
-                        }
-                        holo = new Holo(old.name(), old.location(), old.kind(), old.currency(), map, old.size());
-                    }
-                    case "currency" -> {
-                        String currency = value.equalsIgnoreCase("default") ? "" : null;
-                        if (currency == null) {
-                            var found = this.plugin.service().currencyManager().get(value);
-                            if (found == null) {
-                                this.send(sender, "unknown-currency", "%input%", value, "%currencies%",
-                                        String.join(", ", this.plugin.service().currencyManager().ids()));
-                                return;
-                            }
-                            currency = found.id();
-                        }
-                        holo = new Holo(old.name(), old.location(), old.kind(), currency, old.map(), old.size());
-                    }
-                    case "type" -> {
-                        String kind = value.toLowerCase(Locale.ROOT);
-                        if (!KINDS.contains(kind)) {
-                            this.send(sender, "holo-set-usage", "%label%", label);
-                            return;
-                        }
-                        holo = new Holo(old.name(), old.location(), kind, old.currency(), old.map(), old.size());
-                    }
-                    case "size" -> {
-                        int size;
-                        try {
-                            size = Math.max(1, Math.min(30, Integer.parseInt(value)));
-                        } catch (NumberFormatException exception) {
-                            this.send(sender, "holo-set-usage", "%label%", label);
-                            return;
-                        }
-                        holo = new Holo(old.name(), old.location(), old.kind(), old.currency(), old.map(), size);
-                    }
-                    default -> {
-                        this.send(sender, "holo-set-usage", "%label%", label);
-                        return;
-                    }
-                }
-                synchronized (this.holos) {
-                    this.holos.put(id, holo);
-                }
-                this.save();
-                this.plugin.tasks().async(() -> this.refresh(holo));
-                this.send(sender, "holo-changed", "%name%", holo.name(), "%map%", this.sourceName(holo));
-            }
+            case "text" -> this.text(sender, label, args);
+            case "set", "edit" -> this.set(sender, label, args);
             case "refresh", "update" -> {
-                this.plugin.tasks().async(this::refreshAll);
+                this.views.values().forEach(view -> view.dirty = true);
                 this.send(sender, "holo-refreshed");
             }
             default -> {
@@ -699,13 +1482,309 @@ public final class Holograms extends Feature implements Listener {
                         return;
                     }
                     for (Holo holo : this.holos.values()) {
-                        Location l = holo.location();
-                        this.raw(sender, "holo-list-line", "%name%", holo.name(), "%type%", holo.kind(),
-                                "%currency%", holo.currency().isBlank() ? "-" : holo.currency(), "%map%", this.sourceName(holo), "%where%",
+                        Location l = holo.location;
+                        this.raw(sender, "holo-list-line", "%name%", holo.name, "%type%", holo.template + (holo.arg.isEmpty() ? "" : " " + holo.arg),
+                                "%currency%", holo.currency.isBlank() ? "-" : holo.currency, "%map%", this.sourceName(holo), "%where%",
                                 l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
                     }
                 }
             }
+        }
+    }
+
+    private Location placeAt(Player player) {
+        Location location = player.getLocation().clone().add(0, this.config.getDouble("height", 1.2), 0);
+        location.setYaw(0);
+        location.setPitch(0);
+        return location;
+    }
+
+    private void create(CommandSender sender, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        if (args.length < 2) {
+            this.send(sender, "holo-usage", "%label%", label);
+            return;
+        }
+        List<String> ids = this.templateIds();
+        // /ibholo create <шаблон> [...] — имя придумывается само; /ibholo create <имя> <шаблон> [...] — своё имя
+        // /ibholo create <template> [...] — the name is made up; /ibholo create <name> <template> [...] — own name
+        String first = args[1].toLowerCase(Locale.ROOT);
+        String name;
+        String template;
+        int next;
+        if (ids.contains(first) && (args.length == 2 || !ids.contains(args[2].toLowerCase(Locale.ROOT)))) {
+            template = first;
+            name = this.freeName(template);
+            next = 2;
+        } else {
+            name = args[1];
+            template = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+            next = 3;
+        }
+        Tpl tpl;
+        synchronized (this.templates) {
+            tpl = this.templates.get(template);
+        }
+        if (tpl == null) {
+            this.send(sender, "holo-unknown-template", "%input%", template.isEmpty() ? name : template, "%templates%", String.join(", ", ids),
+                    "%label%", label);
+            return;
+        }
+        synchronized (this.holos) {
+            if (this.holos.containsKey(name.toLowerCase(Locale.ROOT))) {
+                // имя занято — старую не трогаем, новая получает свободное имя (одинаковых голограмм сколько угодно)
+                // name taken — the old one stays, the new one gets a free name (any number of the same holograms)
+                String free = this.freeName(name.toLowerCase(Locale.ROOT).replaceAll("-\\d+$", ""));
+                this.send(sender, "holo-name-taken", "%name%", name, "%free%", free, "%label%", label);
+                name = free;
+            }
+        }
+        Holo holo = new Holo();
+        holo.name = name;
+        holo.template = template;
+        holo.size = this.config.getInt("size", 10);
+        holo.location = this.placeAt(player);
+        List<String> rest = new ArrayList<>(Arrays.asList(args).subList(Math.min(next, args.length), args.length));
+        switch (tpl.needs()) {
+            case "mine", "goal", "action", "map" -> {
+                if (rest.isEmpty()) {
+                    this.send(sender, "holo-needs-" + tpl.needs(), "%label%", label, "%template%", template, "%options%",
+                            String.join(", ", this.argOptions(tpl.needs())));
+                    return;
+                }
+                String value = rest.remove(0);
+                if (tpl.needs().equals("mine") && !this.plugin.extras().mines().names().contains(value.toLowerCase(Locale.ROOT))) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", this.argOptions("mine")));
+                    return;
+                }
+                if (tpl.needs().equals("goal") && this.plugin.extras().serverGoals().ids().stream().noneMatch(value::equalsIgnoreCase)) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", this.argOptions("goal")));
+                    return;
+                }
+                if (tpl.needs().equals("action") && !Actions.valid(value)) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", Actions.NAMES));
+                    return;
+                }
+                if (tpl.needs().equals("map")) {
+                    String map = this.resolveMap(value);
+                    if (map == null) {
+                        this.send(sender, "unknown-map", "%input%", value, "%maps%", this.mapList());
+                        return;
+                    }
+                    holo.map = map;
+                }
+                holo.arg = tpl.needs().equals("action") ? value : value.toLowerCase(Locale.ROOT);
+                if (tpl.needs().equals("action")) {
+                    holo.arg = String.join(" ", rest.isEmpty() ? List.of(value) : prepend(value, rest));
+                    rest.clear();
+                }
+            }
+            case "time" -> {
+                if (rest.isEmpty()) {
+                    this.send(sender, "holo-needs-time", "%label%", label, "%template%", template);
+                    return;
+                }
+                long time = -1;
+                int used = 1;
+                if (rest.size() >= 2) {
+                    time = parseTime(rest.get(0) + " " + rest.get(1));
+                    used = 2;
+                }
+                if (time < 0) {
+                    time = parseTime(rest.get(0));
+                    used = 1;
+                }
+                if (time < 0) {
+                    this.send(sender, "holo-needs-time", "%label%", label, "%template%", template);
+                    return;
+                }
+                holo.time = time;
+                rest = new ArrayList<>(rest.subList(used, rest.size()));
+                holo.title = String.join(" ", rest);
+                rest.clear();
+            }
+            case "text" -> {
+                holo.title = String.join(" ", rest);
+                rest.clear();
+            }
+            default -> {
+            }
+        }
+        // дальше в любом порядке: валюта и/или карта / then in any order: currency and/or map
+        for (String option : rest) {
+            if (holo.currency.isEmpty() && this.plugin.service().currencyManager().get(option) != null) {
+                holo.currency = this.plugin.service().currencyManager().get(option).id();
+            } else if (holo.map.isEmpty() && this.resolveMap(option) != null) {
+                holo.map = this.resolveMap(option);
+            } else {
+                this.send(sender, "holo-unknown-option", "%input%", option, "%maps%", this.mapList(),
+                        "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
+                return;
+            }
+        }
+        synchronized (this.holos) {
+            this.holos.put(holo.id(), holo);
+        }
+        this.save();
+        this.send(sender, "holo-created", "%name%", name, "%type%", template);
+        if (tpl.needs().equals("text")) {
+            this.send(sender, "holo-text-hint", "%label%", label, "%name%", name);
+        }
+        if (KINDS.contains(template) || template.equals("tops")) {
+            this.send(sender, "holo-source", "%name%", name, "%map%", this.sourceName(holo));
+        }
+    }
+
+    private static List<String> prepend(String first, List<String> rest) {
+        List<String> all = new ArrayList<>();
+        all.add(first);
+        all.addAll(rest);
+        return all;
+    }
+
+    /** /ibholo text <имя> add|set <n>|remove <n>|clear|title ... / Info board lines. */
+    private void text(CommandSender sender, String label, String[] args) {
+        Holo holo = this.find(sender, args.length > 1 ? args[1] : "", label);
+        if (holo == null) {
+            return;
+        }
+        String what = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+        String value = args.length > 3 ? String.join(" ", Arrays.asList(args).subList(3, args.length)) : "";
+        switch (what) {
+            case "add" -> {
+                if (value.isEmpty()) {
+                    this.send(sender, "holo-text-usage", "%label%", label);
+                    return;
+                }
+                holo.text.add(value);
+            }
+            case "set" -> {
+                int line = args.length > 3 ? (int) number(args[3], -1) : -1;
+                if (line < 1 || line > holo.text.size() || args.length < 5) {
+                    this.send(sender, "holo-text-usage", "%label%", label);
+                    return;
+                }
+                holo.text.set(line - 1, String.join(" ", Arrays.asList(args).subList(4, args.length)));
+            }
+            case "remove" -> {
+                int line = args.length > 3 ? (int) number(args[3], -1) : -1;
+                if (line < 1 || line > holo.text.size()) {
+                    this.send(sender, "holo-text-usage", "%label%", label);
+                    return;
+                }
+                holo.text.remove(line - 1);
+            }
+            case "clear" -> holo.text.clear();
+            case "title" -> holo.title = value;
+            default -> {
+                this.send(sender, "holo-text-usage", "%label%", label);
+                for (int i = 0; i < holo.text.size(); i++) {
+                    this.raw(sender, "holo-text-line", "%n%", String.valueOf(i + 1), "%text%", holo.text.get(i));
+                }
+                return;
+            }
+        }
+        this.save();
+        View view = this.views.get(holo.id());
+        if (view != null) {
+            view.dirty = true;
+        }
+        this.send(sender, "holo-changed-simple", "%name%", holo.name);
+    }
+
+    private void set(CommandSender sender, String label, String[] args) {
+        Holo holo = this.find(sender, args.length > 1 ? args[1] : "", label);
+        if (holo == null) {
+            return;
+        }
+        if (args.length < 4) {
+            this.send(sender, "holo-set-usage", "%label%", label);
+            return;
+        }
+        String what = args[2].toLowerCase(Locale.ROOT);
+        String value = String.join(" ", Arrays.asList(args).subList(3, args.length));
+        boolean reset = value.equalsIgnoreCase("default");
+        switch (what) {
+            case "map" -> {
+                String map = value.equalsIgnoreCase("here") || value.equalsIgnoreCase("auto") ? "" : this.resolveMap(value);
+                if (map == null) {
+                    this.send(sender, "unknown-map", "%input%", value, "%maps%", this.mapList());
+                    return;
+                }
+                holo.map = map;
+            }
+            case "currency" -> {
+                if (reset) {
+                    holo.currency = "";
+                } else {
+                    var found = this.plugin.service().currencyManager().get(value);
+                    if (found == null) {
+                        this.send(sender, "unknown-currency", "%input%", value, "%currencies%",
+                                String.join(", ", this.plugin.service().currencyManager().ids()));
+                        return;
+                    }
+                    holo.currency = found.id();
+                }
+            }
+            case "template", "type" -> {
+                if (!this.templateIds().contains(value.toLowerCase(Locale.ROOT))) {
+                    this.send(sender, "holo-unknown-template", "%input%", value, "%templates%", String.join(", ", this.templateIds()), "%label%", label);
+                    return;
+                }
+                holo.template = value.toLowerCase(Locale.ROOT);
+            }
+            case "arg" -> holo.arg = value;
+            case "size" -> holo.size = (int) Math.max(1, Math.min(30, number(value, holo.size)));
+            case "animation", "animations" -> holo.animation = reset ? null : value.equalsIgnoreCase("on") || value.equalsIgnoreCase("true");
+            case "scale" -> {
+                try {
+                    holo.scale = reset ? null : Math.max(0.3, Math.min(5.0, Double.parseDouble(value.replace(',', '.'))));
+                } catch (NumberFormatException exception) {
+                    this.send(sender, "holo-set-usage", "%label%", label);
+                    return;
+                }
+            }
+            case "background", "bg" -> holo.background = reset ? null : value;
+            case "icon" -> {
+                if (!reset && !value.equalsIgnoreCase("none") && !value.equalsIgnoreCase("auto") && Material.matchMaterial(value) == null) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", "none, auto, DIAMOND, GOLD_BLOCK...");
+                    return;
+                }
+                holo.icon = reset ? null : value;
+            }
+            case "motion", "icon-motion" -> holo.motion = reset ? null : value.toLowerCase(Locale.ROOT);
+            case "click" -> {
+                if (!reset && !value.equalsIgnoreCase("none") && !Actions.valid(value)) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", Actions.NAMES));
+                    return;
+                }
+                holo.click = reset ? null : value.equalsIgnoreCase("none") ? "" : value;
+            }
+            case "width" -> holo.width = reset ? null : (int) Math.max(50, Math.min(1000, number(value, 260)));
+            case "time" -> {
+                long time = parseTime(value);
+                if (time < 0) {
+                    this.send(sender, "holo-needs-time", "%label%", label, "%template%", holo.template);
+                    return;
+                }
+                holo.time = time;
+            }
+            default -> {
+                this.send(sender, "holo-set-usage", "%label%", label);
+                return;
+            }
+        }
+        this.changed(holo);
+        this.send(sender, "holo-changed", "%name%", holo.name, "%map%", this.sourceName(holo));
+    }
+
+    /** Есть ли голограммы (для тестов и /ibe info). / Hologram count. */
+    public int count() {
+        synchronized (this.holos) {
+            return this.holos.size();
         }
     }
 }

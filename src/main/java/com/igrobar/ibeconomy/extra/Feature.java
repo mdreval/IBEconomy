@@ -82,6 +82,9 @@ public abstract class Feature {
     }
 
     /** Имя команды и алиасы из раздела (command / aliases). / Command name and aliases from the section. */
+    /** Зарегистрированные команды функции (для кнопок и голограмм). / The feature's registered commands (buttons, holograms). */
+    java.util.List<com.igrobar.ibeconomy.command.BaseCommand> registered = java.util.List.of();
+
     protected String commandName(String fallback) {
         String name = this.config.getString("command", fallback);
         return name == null || name.isBlank() ? fallback : name.trim().toLowerCase(Locale.ROOT);

@@ -552,21 +552,16 @@ public final class MainCommand extends BaseCommand {
             this.send(sender, "player-not-found", "%player%", args[1]);
             return;
         }
-        String what = args[2].toLowerCase(Locale.ROOT);
+        String what = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
         this.plugin.tasks().player(target, () -> {
-            var service = this.plugin.service();
-            switch (what) {
-                case "top", "baltop" -> com.igrobar.ibeconomy.gui.TopMenu.open(this.plugin, target, service.currencyManager().primary(),
-                        service.groupOf(target.getUniqueId()), 0);
-                case "history" -> this.plugin.tasks().async(() -> com.igrobar.ibeconomy.feature.HistoryMenu.open(this.plugin, target,
-                        target.getUniqueId(), target.getName(), null, 0));
-                case "shop", "donateshop" -> this.plugin.extras().shop().open(target);
-                default -> {
-                    // любая команда плагина от имени игрока: bank, daily, lottery, bounty, sell...
-                    // any plugin command as the player: bank, daily, lottery, bounty, sell...
-                    String command = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length));
-                    target.performCommand(command);
-                }
+            // bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange, toprewards, bounty, sell,
+            // trader:<id>, command:<...>, console:<...>; иначе — команда плагина от имени игрока / otherwise a command as the player
+            String action = what.toLowerCase(Locale.ROOT).equals("baltop") ? "top" : what.toLowerCase(Locale.ROOT).equals("donateshop") ? "shop" : what;
+            if (action.toLowerCase(Locale.ROOT).startsWith("trader ")) {
+                action = "trader:" + action.substring(7).trim();
+            }
+            if (!com.igrobar.ibeconomy.extra.Actions.valid(action) || !com.igrobar.ibeconomy.extra.Actions.run(this.plugin, target, action)) {
+                target.performCommand(what);
             }
         });
     }
@@ -583,7 +578,7 @@ public final class MainCommand extends BaseCommand {
             if (args.length == 2) {
                 return players();
             }
-            return args.length == 3 ? List.of("top", "history", "bank", "shop", "daily", "lottery", "bounty", "sell", "loan", "termdeposit") : List.of();
+            return args.length == 3 ? com.igrobar.ibeconomy.extra.Actions.complete(this.plugin) : List.of();
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         var currencies = this.plugin.service().currencyManager();
