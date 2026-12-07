@@ -877,6 +877,7 @@ Los comerciantes aparecen incluso donde WorldGuard u otra protección prohíbe m
 ```text
 /ibtrader create miner ore-buyer       # un comprador de mineral, ya con artículos
 /ibtrader set miner name &b&lMinero Juan  # nombre propio
+/ibtrader create shop1 VILLAGER        # un comerciante vacío sin artículos — luego additem / addcommand / addtrade / set
 ```
 
 Plantillas (`/ibtrader presets`):

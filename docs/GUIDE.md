@@ -877,6 +877,7 @@ Traders appear even where WorldGuard or another protection forbids mobs (`mob-sp
 ```text
 /ibtrader create miner ore-buyer       # an ore buyer, already with goods
 /ibtrader set miner name &b&lMiner Joe  # own name
+/ibtrader create shop1 VILLAGER        # an empty trader with no items — then additem / addcommand / addtrade / set
 ```
 
 Presets (`/ibtrader presets`):

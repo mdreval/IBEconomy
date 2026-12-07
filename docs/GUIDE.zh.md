@@ -877,6 +877,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 ```text
 /ibtrader create miner ore-buyer       # 矿石收购商，自带商品
 /ibtrader set miner name &b&l矿工老王  # 自定义名字
+/ibtrader create shop1 VILLAGER        # 不带商品的空商人 —— 之后用 additem / addcommand / addtrade / set
 ```
 
 模板（`/ibtrader presets`）：

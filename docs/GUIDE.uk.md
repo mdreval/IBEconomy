@@ -877,6 +877,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 ```text
 /ibtrader create miner ore-buyer       # скупник руди, уже з товарами
 /ibtrader set miner name &b&lШахтар Петро  # своє ім'я
+/ibtrader create shop1 VILLAGER        # порожній торговець без товарів — далі additem / addcommand / addtrade / set
 ```
 
 Заготовки (`/ibtrader presets`):

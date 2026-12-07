@@ -877,6 +877,7 @@ Les marchands apparaissent même là où WorldGuard ou une autre protection inte
 ```text
 /ibtrader create miner ore-buyer       # un acheteur de minerai, déjà avec ses articles
 /ibtrader set miner name &b&lMineur Jo  # nom personnel
+/ibtrader create shop1 VILLAGER        # un marchand vide sans articles — puis additem / addcommand / addtrade / set
 ```
 
 Modèles (`/ibtrader presets`) :

@@ -877,6 +877,7 @@ Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerd
 ```text
 /ibtrader create miner ore-buyer       # maden alıcısı, eşyalarıyla birlikte
 /ibtrader set miner name &b&lMadenci Ali  # kendi adı
+/ibtrader create shop1 VILLAGER        # eşyasız boş bir tüccar — sonra additem / addcommand / addtrade / set
 ```
 
 Şablonlar (`/ibtrader presets`):

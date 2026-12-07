@@ -877,6 +877,7 @@ Händler erscheinen auch dort, wo WorldGuard oder ein anderer Schutz Mobs verbie
 ```text
 /ibtrader create miner ore-buyer       # ein Erzhändler, schon mit Waren
 /ibtrader set miner name &b&lBergmann Jo  # eigener Name
+/ibtrader create shop1 VILLAGER        # ein leerer Händler ohne Waren — danach additem / addcommand / addtrade / set
 ```
 
 Vorlagen (`/ibtrader presets`):

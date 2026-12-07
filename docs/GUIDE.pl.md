@@ -877,6 +877,7 @@ Handlarze pojawiają się nawet tam, gdzie WorldGuard lub inna ochrona zabrania 
 ```text
 /ibtrader create miner ore-buyer       # skupujący rudy, od razu z towarami
 /ibtrader set miner name &b&lGórnik Janek  # własna nazwa
+/ibtrader create shop1 VILLAGER        # pusty handlarz bez towarów — potem additem / addcommand / addtrade / set
 ```
 
 Szablony (`/ibtrader presets`):
