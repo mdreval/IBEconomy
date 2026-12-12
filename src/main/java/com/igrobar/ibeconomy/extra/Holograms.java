@@ -72,7 +72,7 @@ public final class Holograms extends Feature implements Listener {
 
     /** Шаблон. / A template. */
     record Tpl(String id, String needs, boolean personal, String click, String icon, String motion, double scale, String background,
-            int width, int refreshSeconds, int pageSeconds, List<List<String>> pages) {
+            int width, int refreshSeconds, int pageSeconds, List<List<String>> pages, HoloBox box, double iconOffset) {
     }
 
     /** Голограмма из holograms.yml. / A hologram from holograms.yml. */
@@ -91,6 +91,12 @@ public final class Holograms extends Feature implements Listener {
         String motion;
         String click;
         Integer width;
+        Integer boxWidth;
+        Integer boxRows;
+        Integer padding;
+        Integer paddingTop;
+        Integer paddingBottom;
+        Double iconOffset;
         String title = "";
         List<String> text = new ArrayList<>();
         long time;
@@ -181,6 +187,12 @@ public final class Holograms extends Feature implements Listener {
                 holo.motion = section.getString("icon-motion", null);
                 holo.click = section.getString("click", null);
                 holo.width = section.contains("width") ? section.getInt("width") : null;
+                holo.boxWidth = section.contains("box-width") ? section.getInt("box-width") : null;
+                holo.boxRows = section.contains("box-rows") ? section.getInt("box-rows") : null;
+                holo.padding = section.contains("padding") ? section.getInt("padding") : null;
+                holo.paddingTop = section.contains("padding-top") ? section.getInt("padding-top") : null;
+                holo.paddingBottom = section.contains("padding-bottom") ? section.getInt("padding-bottom") : null;
+                holo.iconOffset = section.contains("icon-offset") ? section.getDouble("icon-offset") : null;
                 holo.title = section.getString("title", "");
                 holo.text = new ArrayList<>(section.getStringList("text"));
                 holo.time = section.getLong("time", 0L);
@@ -202,6 +214,65 @@ public final class Holograms extends Feature implements Listener {
         }
     }
 
+    /**
+     * 1.3.0: в старый holograms-templates.yml дописать в каждый шаблон box-width, box-rows, padding, padding-top,
+     * padding-bottom, icon-offset (все 0) — один раз, правки админа не трогаются.
+     * 1.3.0: add box-width, box-rows, padding, padding-top, padding-bottom, icon-offset (all 0) to every template of an old
+     * holograms-templates.yml — once, the admin's edits stay as they are.
+     */
+    private void addBoxKeys(File file) {
+        try {
+            List<String> lines = new ArrayList<>(java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+            List<String> out = new ArrayList<>();
+            boolean changed = false;
+            boolean inTemplates = false;
+            int start = -1;
+            for (int i = 0; i <= lines.size(); i++) {
+                String line = i < lines.size() ? lines.get(i) : null;
+                boolean templateStart = line != null && inTemplates && line.matches("  [^ #][^:]*:\\s*");
+                boolean end = line == null || (line.matches("[^ #].*") && !line.startsWith("templates:"));
+                if ((templateStart || end) && start >= 0) {
+                    changed |= this.addBoxKeys(out, start);
+                    start = -1;
+                }
+                if (line == null) {
+                    break;
+                }
+                if (line.startsWith("templates:")) {
+                    inTemplates = true;
+                } else if (end) {
+                    inTemplates = false;
+                }
+                out.add(line);
+                if (templateStart) {
+                    start = out.size() - 1;
+                }
+            }
+            if (changed) {
+                java.nio.file.Files.write(file.toPath(), out, StandardCharsets.UTF_8);
+            }
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("holograms-templates.yml: " + exception.getMessage());
+        }
+    }
+
+    /** Дописать ключи рамки в шаблон, что начинается со строки start. / Add the box keys to the template starting at start. */
+    private boolean addBoxKeys(List<String> out, int start) {
+        int at = start + 1; // нет width — сразу после строки шаблона / no width — right after the template line
+        for (int i = start + 1; i < out.size(); i++) {
+            String line = out.get(i);
+            if (line.startsWith("    box-width:")) {
+                return false;
+            }
+            if (line.startsWith("    width:")) {
+                at = i + 1;
+            }
+        }
+        out.addAll(at, List.of("    box-width: 0", "    box-rows: 0", "    padding: 0", "    padding-top: 0", "    padding-bottom: 0",
+                "    icon-offset: 0.0"));
+        return true;
+    }
+
     private void loadTemplates() {
         YamlConfiguration builtIn = new YamlConfiguration();
         try (var stream = this.plugin.getResource("holograms-templates.yml")) {
@@ -214,6 +285,9 @@ public final class Holograms extends Feature implements Listener {
         File own = new File(this.plugin.getDataFolder(), "holograms-templates.yml");
         if (!own.isFile() && this.plugin.getResource("holograms-templates.yml") != null) {
             this.plugin.saveResource("holograms-templates.yml", false);
+        }
+        if (own.isFile()) {
+            this.addBoxKeys(own);
         }
         YamlConfiguration custom = own.isFile() ? YamlConfiguration.loadConfiguration(own) : new YamlConfiguration();
         synchronized (this.templates) {
@@ -254,14 +328,30 @@ public final class Holograms extends Feature implements Listener {
         return new Tpl(id, section.getString("needs", "none").toLowerCase(Locale.ROOT), section.getBoolean("personal", false),
                 section.getString("click", ""), section.getString("icon", "none"), section.getString("icon-motion", "none"),
                 section.getDouble("scale", 1.0), section.getString("background", "default"), section.getInt("width", 260),
-                Math.max(1, section.getInt("refresh-seconds", 5)), Math.max(2, section.getInt("page-seconds", 8)), pages);
+                Math.max(1, section.getInt("refresh-seconds", 5)), Math.max(2, section.getInt("page-seconds", 8)), pages,
+                new HoloBox(Math.max(0, section.getInt("box-width", 0)), Math.max(0, section.getInt("box-rows", 0)),
+                        Math.max(0, section.getInt("padding", 0)), Math.max(0, section.getInt("padding-top", 0)),
+                        Math.max(0, section.getInt("padding-bottom", 0))),
+                section.getDouble("icon-offset", 0.0));
+    }
+
+    /** Рамка: своя у голограммы или из шаблона. / The box: the hologram's own or the template's. */
+    static HoloBox box(Holo holo, Tpl tpl) {
+        HoloBox base = tpl.box();
+        return new HoloBox(holo.boxWidth != null ? holo.boxWidth : base.width(), holo.boxRows != null ? holo.boxRows : base.rows(),
+                holo.padding != null ? holo.padding : base.padding(), holo.paddingTop != null ? holo.paddingTop : base.top(),
+                holo.paddingBottom != null ? holo.paddingBottom : base.bottom());
+    }
+
+    static int wrapWidth(Holo holo, Tpl tpl) {
+        return holo.width != null ? holo.width : tpl.width();
     }
 
     Tpl tpl(Holo holo) {
         synchronized (this.templates) {
             Tpl tpl = this.templates.get(holo.template);
             return tpl != null ? tpl : this.templates.getOrDefault("top", new Tpl("top", "none", false, "", "none", "none", 1.0, "default",
-                    260, 60, 8, List.of(List.of("{rows:top}"))));
+                    260, 60, 8, List.of(List.of("{rows:top}")), HoloBox.NONE, 0.0));
         }
     }
 
@@ -292,6 +382,12 @@ public final class Holograms extends Feature implements Listener {
                 section.set("icon-motion", holo.motion);
                 section.set("click", holo.click);
                 section.set("width", holo.width);
+                section.set("box-width", holo.boxWidth);
+                section.set("box-rows", holo.boxRows);
+                section.set("padding", holo.padding);
+                section.set("padding-top", holo.paddingTop);
+                section.set("padding-bottom", holo.paddingBottom);
+                section.set("icon-offset", holo.iconOffset);
                 section.set("title", holo.title.isEmpty() ? null : holo.title);
                 section.set("text", holo.text.isEmpty() ? null : holo.text);
                 section.set("time", holo.time == 0 ? null : holo.time);
@@ -756,6 +852,15 @@ public final class Holograms extends Feature implements Listener {
                 return Text.strip(Text.color(name));
             }
         }
+        if (action != null && Actions.base(action).equals("case")) {
+            // кнопка кейса показывает его название (Обычный кейс, Донатный кейс...) / a case button shows the case name
+            String id = action.substring(action.indexOf(':') + 1).trim();
+            com.igrobar.ibeconomy.extra.Cases.Template template = this.plugin.extras().cases().template(id);
+            if (template != null) {
+                return Text.strip(Text.color(com.igrobar.ibeconomy.extra.Traders.translate(template.name,
+                        key -> this.plugin.lang().raw(language, key))));
+            }
+        }
         return this.plugin.lang().raw(language, Actions.titleKey(action));
     }
 
@@ -859,6 +964,7 @@ public final class Holograms extends Feature implements Listener {
             }
         }
         String sample = view.resolved == null ? "" : view.resolved;
+        HoloBox box = box(holo, tpl);
         String[] lines = Text.strip(Text.color(HoloAnim.render(sample, 0, true))).split("\n", -1);
         // длинные строки переносятся по ширине — считаем и их, чтобы значок не наезжал на текст
         // long lines wrap at the width — count them too, so the icon does not cover the text
@@ -872,6 +978,12 @@ public final class Holograms extends Feature implements Listener {
         }
         view.lines = Math.max(1, wrapped);
         view.chars = longest;
+        if (box.active()) {
+            // рамка: строк ровно столько, сколько после раскладки / the box: exactly the laid-out line count
+            String laid = box.layout(Text.color(HoloAnim.render(sample, 0, true)), widthPx);
+            view.lines = HoloBox.count(laid);
+            view.chars = Math.max(1, HoloBox.widest(laid) / 6);
+        }
         float scale = (float) (holo.scale != null ? holo.scale : tpl.scale());
         float height = view.lines * 0.25f * scale + 0.1f;
         if (tpl.personal()) {
@@ -919,7 +1031,8 @@ public final class Holograms extends Feature implements Listener {
             spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
             spawned.setShadowed(true);
             spawned.setSeeThrough(false);
-            spawned.setLineWidth(holo.width != null ? holo.width : tpl.width());
+            HoloBox frameBox = box(holo, tpl);
+            spawned.setLineWidth(frameBox.active() ? frameBox.lineWidth(wrapWidth(holo, tpl)) : wrapWidth(holo, tpl));
             String background = holo.background != null ? holo.background : tpl.background();
             if (background == null || background.equalsIgnoreCase("default")) {
                 spawned.setDefaultBackground(true);
@@ -981,7 +1094,9 @@ public final class Holograms extends Feature implements Listener {
             view.icon = null;
             return;
         }
-        Location at = holo.location.clone().add(0, height + 0.55 * scale, 0);
+        // icon-offset: выше (+) или ниже (-) в блоках / higher (+) or lower (-) in blocks
+        double lift = holo.iconOffset != null ? holo.iconOffset : tpl.iconOffset();
+        Location at = holo.location.clone().add(0, height + 0.55 * scale + lift, 0);
         if (view.icon == null || !view.icon.isValid()) {
             view.icon = this.find(holo.location, this.tag(holo, "icon"), ItemDisplay.class, 8);
         }
@@ -1053,7 +1168,10 @@ public final class Holograms extends Feature implements Listener {
             view.hitbox = null;
             return;
         }
-        float width = Math.max(1.2f, Math.min((holo.width != null ? holo.width : tpl.width()) / 40f, view.chars * 0.15f) * scale);
+        HoloBox clickBox = box(holo, tpl);
+        float width = clickBox.active()
+                ? Math.max(1.2f, view.chars * 6 / 40f * scale) // рамка: по ширине фона / the box: the background width
+                : Math.max(1.2f, Math.min((holo.width != null ? holo.width : tpl.width()) / 40f, view.chars * 0.15f) * scale);
         if (view.hitbox == null || !view.hitbox.isValid()) {
             view.hitbox = this.find(holo.location, this.tag(holo, "click"), Interaction.class);
         }
@@ -1077,8 +1195,11 @@ public final class Holograms extends Feature implements Listener {
     private void applyText(Holo holo, View view) {
         boolean still = !this.animate(holo);
         long frame = this.frame;
+        Tpl tpl = this.tpl(holo);
+        HoloBox box = box(holo, tpl);
+        int wrap = wrapWidth(holo, tpl);
         if (view.text != null && view.text.isValid() && view.resolved != null) {
-            String text = Text.color(HoloAnim.render(view.resolved, frame, still));
+            String text = box.layout(Text.color(HoloAnim.render(view.resolved, frame, still)), wrap);
             if (!text.equals(view.applied)) {
                 view.text.setText(text);
                 view.applied = text;
@@ -1089,7 +1210,7 @@ public final class Holograms extends Feature implements Listener {
             if (resolved == null || !entry.getValue().isValid()) {
                 continue;
             }
-            String text = Text.color(HoloAnim.render(resolved, frame, still));
+            String text = box.layout(Text.color(HoloAnim.render(resolved, frame, still)), wrap);
             if (!text.equals(view.appliedFor.get(entry.getKey()))) {
                 entry.getValue().setText(text);
                 view.appliedFor.put(entry.getKey(), text);
@@ -1328,7 +1449,7 @@ public final class Holograms extends Feature implements Listener {
         if (action.equals("set")) {
             if (args.length == 3) {
                 return List.of("template", "arg", "map", "currency", "size", "animation", "scale", "background", "icon", "motion", "click",
-                        "width", "time");
+                        "width", "box-width", "box-rows", "padding", "padding-top", "padding-bottom", "icon-offset", "time");
             }
             if (args.length == 4) {
                 return switch (args[2].toLowerCase(Locale.ROOT)) {
@@ -1355,6 +1476,11 @@ public final class Holograms extends Feature implements Listener {
                         yield actions;
                     }
                     case "width" -> List.of("200", "260", "320");
+                    case "box-width" -> List.of("0", "240", "300", "360", "default");
+                    case "box-rows" -> List.of("0", "4", "6", "8", "default");
+                    case "padding" -> List.of("0", "8", "12", "20", "default");
+                    case "padding-top", "padding-bottom" -> List.of("0", "1", "2", "default");
+                    case "icon-offset" -> List.of("0", "0.3", "-0.3", "1", "default");
                     case "time" -> List.of("20:00", "+1h", LocalDate.now().plusDays(1) + " 18:00");
                     default -> List.of();
                 };
@@ -1764,6 +1890,20 @@ public final class Holograms extends Feature implements Listener {
                 holo.click = reset ? null : value.equalsIgnoreCase("none") ? "" : value;
             }
             case "width" -> holo.width = reset ? null : (int) Math.max(50, Math.min(1000, number(value, 260)));
+            case "box-width" -> holo.boxWidth = reset ? null : (int) Math.max(0, Math.min(1000, number(value, 0)));
+            case "box-rows" -> holo.boxRows = reset ? null : (int) Math.max(0, Math.min(30, number(value, 0)));
+            case "padding" -> holo.padding = reset ? null : (int) Math.max(0, Math.min(200, number(value, 0)));
+            case "padding-top" -> holo.paddingTop = reset ? null : (int) Math.max(0, Math.min(10, number(value, 0)));
+            case "padding-bottom" -> holo.paddingBottom = reset ? null : (int) Math.max(0, Math.min(10, number(value, 0)));
+            case "icon-offset" -> {
+                double offset;
+                try {
+                    offset = Double.parseDouble(value.replace(',', '.'));
+                } catch (NumberFormatException exception) {
+                    offset = 0;
+                }
+                holo.iconOffset = reset ? null : Math.max(-5.0, Math.min(5.0, offset));
+            }
             case "time" -> {
                 long time = parseTime(value);
                 if (time < 0) {

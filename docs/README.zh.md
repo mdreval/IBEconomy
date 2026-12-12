@@ -19,7 +19,7 @@
 
 # IB Economy
 
-面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。 免费使用；源代码可供阅读，但复制和修改须经作者许可。
+面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。内置箱子，带钥匙、限时等级和魔法图腾。 免费使用；源代码可供阅读，但复制和修改须经作者许可。
 
 ## 功能
 
@@ -42,14 +42,16 @@
 | **[Discord 与网页面板](GUIDE.zh.md#discord-and-web)** | Discord Webhook，通过 DiscordSRV 的 `!balance` 和 `!top`，带图表的只读网页面板 |
 | **[语言、命令、API](GUIDE.zh.md#languages-and-api)** | 10 种语言，自定义命令名称和别名，面向开发者的 API 和事件 |
 | **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
+| **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
 
 ## 截图
 
 <details>
-<summary><b>显示 45 张截图</b></summary>
+<summary><b>显示 47 张截图</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>全息图模板：个人余额、经济、活动、汇率、目标、名人堂、公告板、彩票、矿场、房产、排行榜、国库、欢迎</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>按钮：邀请好友、全部出售、赞助商店、保险、转账、领地方块、悬赏、历史、共享账户、银行</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>模板商人：商店、职员、硬币商人</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>箱子菜单、转盘、选牌、方块上开启、商店里的实体钥匙和 /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>模板商人：商店、职员、硬币商人——名称跟随玩家语言</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>全息图模板：个人余额、经济、活动、汇率、目标、名人堂、公告板、彩票、矿场、房产、排行榜、国库、欢迎</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>按钮：邀请好友、全部出售、赞助商店、保险、转账、领地方块、悬赏、历史、共享账户、银行</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>每张地图的余额</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>在线时长奖励</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>富豪榜</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>银行</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>支票</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>兑现支票</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>交易记录</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>汇率</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>管理员菜单</sub></td></tr>
@@ -139,6 +141,7 @@
 | `/insurance [buy <天数>]` | `insure` | 死亡损失保险 | `ibeconomy.insurance` |
 | `/lend <玩家> <金额> <利率> <天数>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | 玩家间借款 | `ibeconomy.lend` |
 | `/promo <兑换码>` | `promocode` | 使用兑换码 | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | 你的箱子钥匙和最近的奖品 | `ibeconomy.case.use` |
 
 </details>
 
@@ -174,9 +177,10 @@
 | `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
-| `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`、`command:...` 等（其他插件的 NPC、按钮） |
+| `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`command:...` 等（其他插件的 NPC、按钮） |
 | `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
 | `/ibtrader create <id> [模板\|生物]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 | `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
 | `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` | 上架 WorldGuard 区域、下架、收回 |
@@ -236,6 +240,8 @@
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
 | `ibeconomy.trader.use` | 所有人 | 与 NPC 商人交易 |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | 所有人 | 开启箱子 |
 | `ibeconomy.update.notify` | op | 进入时提示 IB Economy 新版本 |
 | `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
@@ -298,6 +304,7 @@
 | `%ibeco_earned_hour%` | 本小时从怪物和矿石赚到的钱 |
 | `%ibeco_goal_<目标>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | 服务器目标 |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | 已邀请、已计入 |
+| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | 箱子的虚拟钥匙、已开启箱子数 |
 | `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 |

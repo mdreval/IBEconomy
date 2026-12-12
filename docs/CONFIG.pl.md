@@ -25,6 +25,7 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 - [Nagrody za top](#top-rewards)
 - [Działki z bloków](#block-privates)
 - [Handlarze (NPC)](#traders)
+- [Skrzynie](#cases)
 - [Pliki walut](#currency-files)
 - [prices.yml i shop.yml](#prices-and-shop)
 
@@ -53,7 +54,8 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 | `prices.yml` | Ceny dla `/sell` i tabliczek `[SellAll]`. |
 | `shop.yml` | Towary sklepu z dotacjami `/donateshop`. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Kopalnie, hologramy i cele serwera stworzone w grze. Można je edytować ręcznie i zrobić `/ibe reload`. |
-| `holograms-templates.yml`, `traders.yml` | Szablony hologramów (teksty, kolory, animacje) · handlarze, ich towary i szablony. `traders-state.yml` przechowuje zapas. |
+| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Szablony hologramów (teksty, kolory, animacje) · handlarze, ich towary i szablony. `traders-state.yml` przechowuje zapas. Szablony: `traders-templates.yml`, postawieni handlarze: `traders.yml`. |
+| `cases-templates.yml`, `cases.yml` | Szablony skrzyń (nagrody, ceny, rangi, magiczne totemy) · postawione skrzynie. |
 | `data.db` | Baza SQLite (salda, historia, działki...). Nie edytować. |
 | `backups/` | Kopie sald `balances-<data>.csv`. |
 | `web-token.txt` | Token logowania do panelu WWW. |
@@ -750,7 +752,7 @@ Ustawienia w każdej mapie (wartość anarchii / wartość survivalu):
 <a id="traders"></a>
 ## Handlarze (NPC)
 
-Własni handlarze bez innych pluginów: `/ibtrader create <id> [szablon|mob]`. Handlarze i towary zapisują się w `traders.yml` — tam opisano każde ustawienie towaru (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) i leżą szablony.
+Własni handlarze bez innych pluginów: `/ibtrader create <id> [szablon|mob]`. Handlarze i towary zapisują się w `traders.yml` — tam opisano każde ustawienie towaru (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Szablony leżą w `traders-templates.yml`: nazwy i podpisy to tam klucze typu `{t:trader-preset-farmer}`, wyświetlane w języku serwera (`language`), więc po zmianie języka handlarze tłumaczą się sami. Od 1.3.1 stary `traders.yml` dzieli się sam przy starcie: postawieni handlarze zostają, własne i zmienione szablony trafiają do `traders-templates.yml`, kopia zostaje jako `traders.yml.1.3.0.bak`.
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -764,6 +766,35 @@ Własni handlarze bez innych pluginów: `/ibtrader create <id> [szablon|mob]`. H
 | `traders.sell-from-treasury` | `false` | `true` — skarbiec płaci za skup (brak pieniędzy — brak transakcji); `false` — nowe pieniądze, jak `/sell`. |
 
 Uprawnienia: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (wszyscy) — handel. W historii i statystykach operacje to `TRADER_BUY` / `TRADER_SELL`.
+
+<a id="cases"></a>
+## Skrzynie
+
+Własne skrzynie bez innych pluginów: `/ibcase create <id> <szablon>` zamienia blok, na który patrzysz, w skrzynię. Postawione skrzynie zapisują się w `cases.yml`; szablony w `cases-templates.yml`: zawartość (`rewards` z `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), cena (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` oraz sekcje `rarities`, `ranks` (grupy LuckPerms z `weight`) i magiczne `totems`. Nazwy `{t:key}` wyświetlają się w języku serwera (`language`). Klucze: `/ibcase givekey <gracz> <szablon> [ilość] [virtual|item]`.
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `cases.enabled` | `true` | Wł./wył. |
+| `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Komenda. |
+| `cases.animation` | `circle` | Na bloku: `circle` (domyślnie) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — zob. [poradnik](GUIDE.pl.md#case-animations). |
+| `cases.menu-animation` | `roulette` | Bez bloku (hologram, NPC, `/ibe open`): `roulette` (domyślnie) · `wheel` · `blind` · `quad`. |
+| `cases.lower-rank` | `reroll` | Wypadła ranga niższa od posiadanej: `reroll` — inna nagroda; `compensate` — zwrot klucza lub pieniędzy. |
+| `cases.show-chances` | `true` | Procenty w menu. |
+| `cases.broadcast` / `discord` | `true` / `true` | Ogłaszać nagrody rzadkości z `broadcast: true` na czacie / w Discordzie. |
+| `cases.command-open` | `false` | Gracze mogą otworzyć menu każdej skrzyni komendą `/ibcase open <szablon>`. |
+| `cases.hologram` / `animations` | `true` / `true` | Napis nad blokiem / jego animacja. |
+| `cases.fireworks` | `true` | Fajerwerki przy epickich i legendarnych nagrodach. |
+| `cases.name-animation` | `"gradient,#FFB347,#FF5E62,bold"` | Animacja nazwy (`none` — bez niej). |
+| `cases.label-background` | `"#90101018"` | Tło hologramu (`#AARRGGBB`). |
+| `cases.hologram-height` / `icon-height` / `view-distance` | `1.15` / `0.45` / `48` | Wysokości nad blokiem i z jakiej odległości widać hologram. |
+| `cases.key-item` | `TRIPWIRE_HOOK` | Jak wygląda klucz-przedmiot. |
+| `cases.history-size` | `20` | Ile ostatnich nagród pamięta `/ibcase history`. |
+| `cases.above` | `none` | Nad skrzynką: `none` (tylko napis) · `key` · `preview` (nagrody po kolei). |
+| `cases.effect` / `effect-color` | `ring` / `""` | Cząsteczki wokół skrzynki: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; kolor `#RRGGBB`. |
+
+`animation`, `menu-animation` to wartości domyślne; `animation`, `effect`, `effect-color`, `above` i `hologram` można ustawić każdej skrzynce w `cases-templates.yml` — linia skrzynki wygrywa.
+
+Uprawnienia: `ibeconomy.case.admin` (OP) — tworzenie skrzyń, klucze i totemy; `ibeconomy.case.use` (wszyscy) — otwieranie. Operacje pieniężne w historii: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholdery: `%ibeco_case_keys_<szablon>%`, `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Pliki walut
@@ -798,4 +829,4 @@ Każdy plik w `currencies/` to jedna waluta; nazwa pliku to jej id (`dollars`, `
 
 **prices.yml** — `default:` ceny na wszystkich mapach (`WHEAT: 2`); `maps: <mapa>:` własne ceny dla mapy, `0` — tam nie kupowane. Przedmioty spoza listy nie są kupowane. Nazwy: materiały Minecraft.
 
-**shop.yml** — `rows` menu, potem `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsola, `%player%`), `permission` (kto może kupić), `once` (`true` — jeden zakup na gracza).
+**shop.yml** — `rows` menu, potem `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsola, `%player%`), `permission` (kto może kupić), `once` (`true` — jeden zakup na gracza). Teksty w języku gracza: `{t:klucz}` — linia z `lang/*.yml`, `{key:<szablon>}` — nazwa klucza do tej skrzynki. Klucze do skrzynek w sklepie są przedmiotami (`... 1 item`).

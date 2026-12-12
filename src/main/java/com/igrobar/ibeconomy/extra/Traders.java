@@ -11,7 +11,6 @@ import com.igrobar.ibeconomy.util.Money;
 import com.igrobar.ibeconomy.util.Text;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
@@ -128,6 +127,7 @@ public final class Traders extends Feature implements Listener {
     private Tasks.Handle frameTask;
     private volatile long frame;
     private File file;
+    private File templatesFile;
     private File stateFile;
     private long lastHour;
 
@@ -151,22 +151,21 @@ public final class Traders extends Feature implements Listener {
     @Override
     protected void reloaded() {
         this.file = new File(this.plugin.getDataFolder(), "traders.yml");
+        this.templatesFile = new File(this.plugin.getDataFolder(), "traders-templates.yml");
         this.stateFile = new File(this.plugin.getDataFolder(), "traders-state.yml");
+        this.despawnAll();
+        this.migrate();
+        if (!this.templatesFile.isFile() && this.plugin.getResource("traders-templates.yml") != null) {
+            this.plugin.saveResource("traders-templates.yml", false);
+        }
         if (!this.file.isFile() && this.plugin.getResource("traders.yml") != null) {
             this.plugin.saveResource("traders.yml", false);
         }
-        this.despawnAll();
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
-        YamlConfiguration builtIn = new YamlConfiguration();
-        try (var stream = this.plugin.getResource("traders.yml")) {
-            if (stream != null) {
-                builtIn = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
-            }
-        } catch (IOException ignored) {
-            // нет в jar / not in the jar
-        }
+        YamlConfiguration builtIn = this.resource("traders-templates.yml");
+        YamlConfiguration own = YamlConfiguration.loadConfiguration(this.templatesFile);
         this.presets = new YamlConfiguration();
-        for (YamlConfiguration source : List.of(builtIn, yaml)) {
+        for (YamlConfiguration source : List.of(builtIn, own)) {
             ConfigurationSection section = source.getConfigurationSection("presets");
             if (section != null) {
                 for (String id : section.getKeys(false)) {
@@ -204,6 +203,255 @@ public final class Traders extends Feature implements Listener {
             this.secondTask = this.plugin.tasks().asyncTimer(this::second, 40L, 20L);
             this.frameTask = this.plugin.tasks().globalTimer(this::frame, 43L, 3L);
         }
+    }
+
+    /** Файл из jar (пустой, если его нет). / A file from the jar (empty if missing). */
+    private YamlConfiguration resource(String name) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        try (var stream = this.plugin.getResource(name)) {
+            if (stream != null) {
+                yaml.loadFromString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } catch (IOException | org.bukkit.configuration.InvalidConfigurationException ignored) {
+            // нет в jar / not in the jar
+        }
+        return yaml;
+    }
+
+    private static final java.util.regex.Pattern TOKEN = java.util.regex.Pattern.compile("\\{t:([a-z0-9_.-]+)}");
+
+    /** {t:ключ} → текст из lang на нужном языке. / {t:key} → a lang text in the given language. */
+    static String translate(String text, java.util.function.Function<String, String> lookup) {
+        if (text == null || !text.contains("{t:")) {
+            return text;
+        }
+        java.util.regex.Matcher matcher = TOKEN.matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(lookup.apply(matcher.group(1))));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    /** Текст торговца на языке сервера (табличка, голограмма). / Trader text in the server language (name tag, hologram). */
+    private String text(String text) {
+        return this.text(text, this.plugin.lang().serverLanguage());
+    }
+
+    private String text(String text, String language) {
+        return translate(text, key -> this.plugin.lang().raw(language, key));
+    }
+
+    /** Текст торговца на языке того, кто смотрит (меню, чат). / Trader text in the viewer's language (menus, chat). */
+    private String text(String text, CommandSender viewer) {
+        return this.text(text, this.plugin.lang().languageOf(viewer));
+    }
+
+    /**
+     * 1.3.1: заготовки переехали из traders.yml в traders-templates.yml. Старый traders.yml делится на два файла
+     * один раз: поставленные торговцы остаются в traders.yml, изменённые и свои заготовки уходят в traders-templates.yml,
+     * копия старого файла сохраняется как traders.yml.1.3.0.bak.
+     * 1.3.1: presets moved from traders.yml to traders-templates.yml. An old traders.yml is split once: placed traders
+     * stay in traders.yml, changed and own presets go to traders-templates.yml, a copy of the old file is kept as
+     * traders.yml.1.3.0.bak.
+     */
+    private void migrate() {
+        if (!this.file.isFile()) {
+            return;
+        }
+        YamlConfiguration old = YamlConfiguration.loadConfiguration(this.file);
+        if (!old.contains("presets")) {
+            return;
+        }
+        try {
+            java.nio.file.Files.copy(this.file.toPath(), new File(this.file.getParentFile(), "traders.yml.1.3.0.bak").toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            YamlConfiguration defaults = this.resource("traders-templates.yml");
+            YamlConfiguration templates = this.templatesFile.isFile() ? YamlConfiguration.loadConfiguration(this.templatesFile)
+                    : this.resource("traders-templates.yml");
+            YamlConfiguration placed = this.resource("traders.yml");
+            Map<String, java.util.Set<String>> known = new HashMap<>();
+            ConfigurationSection ids = defaults.getConfigurationSection("presets");
+            List<Map<String, String>> bundled = new ArrayList<>();
+            for (String language : com.igrobar.ibeconomy.config.Lang.LANGUAGES) {
+                bundled.add(com.igrobar.ibeconomy.config.Lang.defaults(language));
+            }
+            if (ids != null) {
+                for (String id : ids.getKeys(false)) {
+                    for (String key : List.of("trader-preset-" + id, "trader-sub-" + id)) {
+                        java.util.Set<String> texts = known.computeIfAbsent(key, k -> new java.util.HashSet<>());
+                        for (int i = 0; i < bundled.size(); i++) {
+                            String text = bundled.get(i).get(key);
+                            if (text != null) {
+                                texts.add(text);
+                            }
+                            texts.add(this.plugin.lang().raw(com.igrobar.ibeconomy.config.Lang.LANGUAGES.get(i), key));
+                        }
+                    }
+                }
+            }
+            Map<String, String> english = bundled.get(0);
+            int[] moved = split(old, defaults, templates, placed, known, key -> english.getOrDefault(key, key));
+            templates.save(this.templatesFile);
+            placed.save(this.file);
+            this.plugin.getLogger().info("traders.yml split: " + moved[0] + " traders stay in traders.yml, " + moved[1]
+                    + " own or changed presets moved to traders-templates.yml (old file: traders.yml.1.3.0.bak)");
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not split traders.yml: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * Разделить старый traders.yml (для тестов без сервера). / Split an old traders.yml (testable without a server).
+     * @param known ключ → все его тексты на всех языках / key → all its texts in every language
+     * @param english ключ → английский текст 1.3.0 / key → the 1.3.0 English text
+     * @return {торговцев, заготовок перенесено} / {traders, presets moved}
+     */
+    static int[] split(YamlConfiguration old, YamlConfiguration defaults, YamlConfiguration templates, YamlConfiguration placed,
+            Map<String, java.util.Set<String>> known, java.util.function.Function<String, String> english) {
+        int presetsMoved = 0;
+        ConfigurationSection oldPresets = old.getConfigurationSection("presets");
+        if (oldPresets != null) {
+            for (String id : oldPresets.getKeys(false)) {
+                ConfigurationSection mine = oldPresets.getConfigurationSection(id);
+                if (mine == null) {
+                    continue;
+                }
+                ConfigurationSection base = defaults.getConfigurationSection("presets." + id);
+                if (base == null) {
+                    templates.set("presets." + id, mine); // своя заготовка — как есть / an own preset — as it is
+                    presetsMoved++;
+                    continue;
+                }
+                // встроенная заготовка: название и подпись теперь из lang (ключи), а свой текст этой заготовки
+                // запоминается, чтобы узнать по нему поставленных из неё торговцев
+                // a built-in preset: name and subtitle now come from lang (keys); its own text is remembered
+                // to recognise traders placed from it
+                known.computeIfAbsent("trader-preset-" + id, k -> new java.util.HashSet<>()).add(mine.getString("name", ""));
+                for (String line : mine.getStringList("subtitle")) {
+                    known.computeIfAbsent("trader-sub-" + id, k -> new java.util.HashSet<>()).add(line);
+                }
+                YamlConfiguration kept = new YamlConfiguration();
+                for (String key : mine.getKeys(false)) {
+                    kept.set(key, mine.get(key));
+                }
+                kept.set("name", "{t:trader-preset-" + id + "}");
+                kept.set("subtitle", List.of("{t:trader-sub-" + id + "}"));
+                if (canon(kept).equals(canon(base))) {
+                    continue; // товары не менялись — берётся новая / goods unchanged — the new one is used
+                }
+                templates.set("presets." + id, kept); // свои цены и товары остаются / own prices and goods stay
+                presetsMoved++;
+            }
+        }
+        int tradersMoved = 0;
+        ConfigurationSection oldTraders = old.getConfigurationSection("traders");
+        if (oldTraders != null) {
+            for (String id : oldTraders.getKeys(false)) {
+                ConfigurationSection trader = oldTraders.getConfigurationSection(id);
+                if (trader == null) {
+                    continue;
+                }
+                placed.set("traders." + id, trader);
+                // торговец из встроенной заготовки — название и подпись принудительно ключами (переводятся);
+                // место, моб, товары и остальное не трогаем. Свой торговец (не из заготовки) остаётся как есть.
+                // a trader from a built-in preset gets key name and subtitle (translated) by force;
+                // position, mob, goods and the rest stay. An own trader (not from a preset) stays as it is.
+                String preset = keyOf(known, "trader-preset-", trader.getString("name", ""));
+                preset = preset != null ? preset.substring("trader-preset-".length()) : presetOf(trader, oldPresets, defaults);
+                if (preset != null) {
+                    placed.set("traders." + id + ".name", "{t:trader-preset-" + preset + "}");
+                    placed.set("traders." + id + ".subtitle", List.of("{t:trader-sub-" + preset + "}"));
+                } else {
+                    List<String> subtitle = trader.getStringList("subtitle");
+                    if (subtitle.size() == 1) {
+                        String subKey = keyOf(known, "trader-sub-", subtitle.get(0));
+                        if (subKey != null) {
+                            placed.set("traders." + id + ".subtitle", List.of("{t:" + subKey + "}"));
+                        }
+                    }
+                }
+                tradersMoved++;
+            }
+        }
+        return new int[] {tradersMoved, presetsMoved};
+    }
+
+    /** Из какой встроенной заготовки поставлен торговец (режим, действие, товары). / Which built-in preset a trader came from. */
+    private static String presetOf(ConfigurationSection trader, ConfigurationSection oldPresets, YamlConfiguration defaults) {
+        ConfigurationSection builtIn = defaults.getConfigurationSection("presets");
+        if (builtIn == null) {
+            return null;
+        }
+        for (String id : builtIn.getKeys(false)) {
+            List<ConfigurationSection> candidates = new ArrayList<>();
+            candidates.add(builtIn.getConfigurationSection(id));
+            if (oldPresets != null && oldPresets.getConfigurationSection(id) != null) {
+                candidates.add(oldPresets.getConfigurationSection(id));
+            }
+            for (ConfigurationSection preset : candidates) {
+                if (preset == null) {
+                    continue;
+                }
+                boolean same = preset.getString("mode", "shop").equalsIgnoreCase(trader.getString("mode", "shop"))
+                        && preset.getString("action", "").equalsIgnoreCase(trader.getString("action", ""))
+                        && preset.getString("entity", "VILLAGER").equalsIgnoreCase(trader.getString("entity", "VILLAGER"))
+                        && canon(preset.get("offers")).equals(canon(trader.get("offers")))
+                        && canon(preset.get("trades")).equals(canon(trader.get("trades")));
+                if (same) {
+                    return id;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String keyOf(Map<String, java.util.Set<String>> known, String prefix, String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String wanted = plainText(text);
+        for (Map.Entry<String, java.util.Set<String>> entry : known.entrySet()) {
+            if (!entry.getKey().startsWith(prefix)) {
+                continue;
+            }
+            for (String each : entry.getValue()) {
+                if (each != null && !each.isBlank() && plainText(each).equals(wanted)) {
+                    return entry.getKey();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Текст без цветов, пробелов по краям и регистра. / Text without colours, outer spaces and case. */
+    private static String plainText(String text) {
+        return text.replaceAll("(?i)[&§]x([&§][0-9a-f]){6}|[&§]#[0-9a-f]{6}|[&§][0-9a-fk-or]", "").trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Значение в одном виде для сравнения. / A value in one shape for comparison. */
+    private static Object canon(Object value) {
+        if (value instanceof ConfigurationSection section) {
+            Map<String, Object> map = new java.util.TreeMap<>();
+            for (String key : section.getKeys(false)) {
+                map.put(key, canon(section.get(key)));
+            }
+            return map;
+        }
+        if (value instanceof Map<?, ?> source) {
+            Map<String, Object> map = new java.util.TreeMap<>();
+            source.forEach((k, v) -> map.put(String.valueOf(k), canon(v)));
+            return map;
+        }
+        if (value instanceof List<?> list) {
+            List<Object> out = new ArrayList<>();
+            for (Object each : list) {
+                out.add(canon(each));
+            }
+            return out;
+        }
+        return String.valueOf(value);
     }
 
     /** Торговец из раздела traders.yml (или из заготовки). / A trader from a traders.yml section (or a preset). */
@@ -372,7 +620,20 @@ public final class Traders extends Feature implements Listener {
 
     private void save() {
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
+        // торговцы миров, которые ещё не загружены, остаются в файле как есть
+        // traders of worlds that are not loaded yet stay in the file as they are
+        Map<String, ConfigurationSection> waiting = new LinkedHashMap<>();
+        ConfigurationSection saved = yaml.getConfigurationSection("traders");
+        if (saved != null) {
+            for (String id : saved.getKeys(false)) {
+                ConfigurationSection entry = saved.getConfigurationSection(id);
+                if (entry != null && Bukkit.getWorld(entry.getString("world", "")) == null && this.get(id) == null) {
+                    waiting.put(id, entry);
+                }
+            }
+        }
         yaml.set("traders", null);
+        waiting.forEach((id, entry) -> yaml.set("traders." + id, entry));
         synchronized (this.traders) {
             for (Trader trader : this.traders.values()) {
                 this.write(yaml.createSection("traders." + trader.id), trader);
@@ -445,7 +706,7 @@ public final class Traders extends Feature implements Listener {
     /** Имя торговца для кнопок-голограмм. / Trader name for hologram buttons. */
     public String displayName(String id) {
         Trader trader = this.get(id);
-        return trader == null ? null : trader.name;
+        return trader == null ? null : this.text(trader.name);
     }
 
     List<String> presetIds() {
@@ -593,11 +854,12 @@ public final class Traders extends Feature implements Listener {
     private String label(Trader trader) {
         String language = this.plugin.lang().serverLanguage();
         StringBuilder out = new StringBuilder();
-        String name = Text.strip(Text.color(trader.name));
+        String title = this.text(trader.name, language);
+        String name = Text.strip(Text.color(title));
         String style = this.config.getString("name-animation", "shimmer,#FFD36E,#FFFFFF,bold");
-        out.append(style.isBlank() || style.equalsIgnoreCase("none") ? trader.name : "{anim:" + style + ":" + name + "}");
+        out.append(style.isBlank() || style.equalsIgnoreCase("none") ? title : "{anim:" + style + ":" + name + "}");
         for (String line : trader.subtitle) {
-            out.append('\n').append(line);
+            out.append('\n').append(this.text(line, language));
         }
         String hint = switch (trader.mode) {
             case "merchant" -> "trader-hint-merchant";
@@ -654,7 +916,7 @@ public final class Traders extends Feature implements Listener {
         living.setGravity(false);
         living.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, trader.id);
         if (!trader.hologram) {
-            living.setCustomName(Text.color(trader.name));
+            living.setCustomName(Text.color(this.text(trader.name)));
             living.setCustomNameVisible(true);
         }
         if (living instanceof org.bukkit.entity.Ageable ageable) {
@@ -880,7 +1142,7 @@ public final class Traders extends Feature implements Listener {
         int perPage = 45;
         int pages = Math.max(1, (trader.offers.size() + perPage - 1) / perPage);
         int current = Math.max(0, Math.min(page, pages - 1));
-        Menu menu = new Menu(6, Text.color(trader.name));
+        Menu menu = new Menu(6, Text.color(this.text(trader.name, player)));
         State state = this.state(trader.id);
         for (int slot = 0; slot < perPage; slot++) {
             int index = current * perPage + slot;
@@ -1039,7 +1301,7 @@ public final class Traders extends Feature implements Listener {
         String group = this.groupOf(trader, currency);
         BigDecimal price = offer.buy.multiply(BigDecimal.valueOf(lots));
         EconomyResult result = this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.TRADER_BUY, player.getName(), null,
-                Text.strip(Text.color(trader.name)) + ": " + offer.amount * lots + " " + offer.item.getType().name().toLowerCase(Locale.ROOT));
+                Text.strip(Text.color(this.text(trader.name))) + ": " + offer.amount * lots + " " + offer.item.getType().name().toLowerCase(Locale.ROOT));
         if (!result.success()) {
             this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
             return;
@@ -1154,7 +1416,7 @@ public final class Traders extends Feature implements Listener {
             }
         }
         player.getInventory().setStorageContents(contents);
-        String reason = Text.strip(Text.color(trader.name)) + ": " + lots * offer.amount + " " + offer.item.getType().name().toLowerCase(Locale.ROOT);
+        String reason = Text.strip(Text.color(this.text(trader.name))) + ": " + lots * offer.amount + " " + offer.item.getType().name().toLowerCase(Locale.ROOT);
         EconomyResult result = fromTreasury
                 ? this.treasury().pay(player.getUniqueId(), currency, group, money, player.getName(), reason, TxType.TRADER_SELL)
                 : this.accounts().deposit(player.getUniqueId(), currency, group, money, TxType.TRADER_SELL, player.getName(), null, reason);
@@ -1244,7 +1506,7 @@ public final class Traders extends Feature implements Listener {
             this.send(player, "trader-no-trades");
             return;
         }
-        Merchant merchant = Bukkit.createMerchant(Text.color(trader.name));
+        Merchant merchant = Bukkit.createMerchant(Text.color(this.text(trader.name, player)));
         merchant.setRecipes(recipes);
         player.openMerchant(merchant, true);
     }
@@ -1354,11 +1616,9 @@ public final class Traders extends Feature implements Listener {
                 Trader trader;
                 ConfigurationSection preset = kind.isEmpty() ? null : this.presets.getConfigurationSection(kind);
                 if (preset != null) {
+                    // название и подпись остаются ключами {t:...} — говорят на языке сервера
+                    // name and subtitle stay {t:...} keys — they speak the server language
                     trader = this.read(id, preset);
-                    trader.name = this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "trader-preset-" + kind);
-                    if (trader.name.startsWith("trader-preset-") || trader.name.isBlank()) {
-                        trader.name = preset.getString("name", id);
-                    }
                 } else {
                     trader = new Trader();
                     trader.id = id;
@@ -1392,7 +1652,7 @@ public final class Traders extends Feature implements Listener {
                 for (String each : ids) {
                     Trader trader = this.get(each);
                     Location l = trader.location;
-                    this.raw(sender, "trader-list-line", "%name%", each, "%title%", Text.color(trader.name), "%mode%", trader.mode,
+                    this.raw(sender, "trader-list-line", "%name%", each, "%title%", Text.color(this.text(trader.name, sender)), "%mode%", trader.mode,
                             "%where%", l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
                 }
             }
@@ -1401,7 +1661,7 @@ public final class Traders extends Feature implements Listener {
                 if (trader == null) {
                     return;
                 }
-                this.raw(sender, "trader-info", "%name%", trader.id, "%title%", Text.color(trader.name), "%mode%", trader.mode,
+                this.raw(sender, "trader-info", "%name%", trader.id, "%title%", Text.color(this.text(trader.name, sender)), "%mode%", trader.mode,
                         "%entity%", trader.entity, "%action%", trader.action.isEmpty() ? "-" : trader.action);
                 Currency currency = this.currencyOf(trader);
                 for (int i = 0; i < trader.offers.size(); i++) {
@@ -1620,6 +1880,13 @@ public final class Traders extends Feature implements Listener {
                 }
                 trader.action = value;
                 trader.mode = "action";
+                // NPC кейса с именем по умолчанию получает название кейса (переводится) / a case NPC with the default name takes the case name
+                if (Actions.base(value).equals("case") && trader.name.equalsIgnoreCase("&e" + trader.id)) {
+                    Cases.Template template = this.plugin.extras().cases().template(value.substring(value.indexOf(':') + 1).trim());
+                    if (template != null) {
+                        trader.name = template.name;
+                    }
+                }
             }
             case "currency" -> {
                 var currency = this.plugin.service().currencyManager().get(value);

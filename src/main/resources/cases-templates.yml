@@ -1,0 +1,248 @@
+# ============================================================================
+#  IB Economy — кейсы: шаблоны, привилегии, тотемы / cases: templates, ranks, totems
+# ============================================================================
+# Посмотрите на блок (сундук, эндер-сундук, шалкер — любой) и введите /ibcase create <id> <шаблон>:
+#   /ibcase create spawn1 donate     — блок стал донатным кейсом; над ним надпись, вокруг частицы
+# Поставленные кейсы хранятся в cases.yml (место и шаблон). Здесь — что внутри и сколько стоит.
+# После правки: /ibe reload.
+#
+# Как открыть кейс:
+#   key: true          — ключом. Ключи бывают предметом (можно передать и продать) и виртуальными (в базе, не теряются):
+#                        /ibcase givekey <игрок> <шаблон> [кол-во] [item|virtual]. Ключ из магазина, топов, промокодов — та же команда.
+#   price / currency   — за деньги: price: 500, currency: dollars (деньги карты, где стоит кейс) или rubies (донат). 0 — нельзя.
+#   free-every-hours   — бесплатно раз в N часов (0 — нет).
+#   daily-limit        — сколько раз в день один игрок может открыть (0 — без лимита).
+#   pity: {every: 20, rarity: epic} — гарантия: если 20 открытий подряд не было epic или лучше, следующее — гарантированно такое.
+#
+# Награда (rewards), можно несколько видов в одной:
+#   weight   — вес (шанс = вес / сумма весов; проценты видны игрокам в меню)
+#   rarity   — common, rare, epic, legendary (раздел rarities: цвет, объявление в чат и Discord)
+#   item     — DIAMOND:3 или предмет целиком (/ibcase additem <шаблон> <редкость> <вес> — из руки, с названием и чарами)
+#   money + currency — деньги:  {money: 1000, currency: dollars}
+#   rank + time      — привилегия из раздела ranks на время: {rank: vip, time: 7d}; без time — навсегда
+#   key + amount     — ключ от другого кейса: {key: donate, amount: 1}
+#   totem + days     — магический тотем из раздела totems: {totem: luck, days: 3}
+#   xp               — уровни опыта;   commands — команды консоли (%player%);   name / icon — своё название и значок в меню
+#
+# Вид и анимация кейса — свои у каждого кейса. Нет строки — берётся из раздела cases в config.yml (там значения
+# по умолчанию для всех кейсов). Строка здесь важнее config.yml и меняет только этот кейс.
+#   animation    — анимация открытия на блоке: circle (призы кружат), spin (предмет крутится и останавливается),
+#                  beam (столб света), quad (4 сундука вокруг игрока), roulette (рулетка в меню), wheel (колесо в меню),
+#                  blind (игрок выбирает одну из 7 закрытых карт). Если кейс открыт без блока (NPC, голограмма) —
+#                  roulette, wheel, blind и quad работают и там, а circle, spin, beam заменяются на menu-animation из config.yml
+#   effect       — частицы вокруг кейса: helix (спираль), ring (кольцо), vortex (вихрь), beacon (столб), sparkle (искры),
+#                  flame (огоньки), none (без частиц).  effect-color — цвет частиц "#RRGGBB"
+#   above        — что висит над кейсом: none (ничего, только надпись), key (ключ кейса), preview (призы по очереди)
+#   hologram     — надпись над кейсом: true / false
+#
+# Названия {t:ключ} — тексты из lang/<язык>.yml на языке сервера (language в config.yml). Можно писать и свой текст.
+#
+# Look at a block (a chest, ender chest, shulker — any) and type /ibcase create <id> <template>:
+#   /ibcase create spawn1 donate     — the block becomes a donation case with a text above it and particles around it
+# Placed cases live in cases.yml (position and template). This file says what is inside and what it costs.
+# After editing: /ibe reload.
+#
+# How a case is opened:
+#   key: true          — with a key. Keys are items (can be given and sold) or virtual (kept in the database, never lost):
+#                        /ibcase givekey <player> <template> [amount] [item|virtual]. Keys from the shop, tops, promo codes — same command.
+#   price / currency   — for money: price: 500, currency: dollars (money of the map the case stands on) or rubies (donation). 0 — no.
+#   free-every-hours   — free once every N hours (0 — no).
+#   daily-limit        — how many times a day one player may open it (0 — no limit).
+#   pity: {every: 20, rarity: epic} — a guarantee: after 20 opens in a row without epic or better, the next one is such.
+#
+# Reward (rewards), several kinds in one are fine:
+#   weight   — weight (chance = weight / sum of weights; players see the percents in the menu)
+#   rarity   — common, rare, epic, legendary (the rarities section: colour, chat and Discord announcement)
+#   item     — DIAMOND:3 or a whole item (/ibcase additem <template> <rarity> <weight> — from your hand, with name and enchantments)
+#   money + currency — money:  {money: 1000, currency: dollars}
+#   rank + time      — a rank from the ranks section for a while: {rank: vip, time: 7d}; no time — forever
+#   key + amount     — a key to another case: {key: donate, amount: 1}
+#   totem + days     — a magic totem from the totems section: {totem: luck, days: 3}
+#   xp               — experience levels;   commands — console commands (%player%);   name / icon — own name and menu icon
+#
+# Look and animation — each case has its own. No line — taken from the cases section of config.yml (the defaults
+# for all cases). A line here wins over config.yml and changes only this case.
+#   animation    — the opening animation on a block: circle (prizes orbit), spin (an item spins and stops),
+#                  beam (a column of light), quad (4 chests around the player), roulette (a roulette menu), wheel (a wheel menu),
+#                  blind (the player picks one of 7 closed cards). When a case is opened without a block (NPC, hologram),
+#                  roulette, wheel, blind and quad work there too, and circle, spin, beam become menu-animation from config.yml
+#   effect       — particles around the case: helix, ring, vortex, beacon (column), sparkle, flame, none (no particles).
+#                  effect-color — the particle colour "#RRGGBB"
+#   above        — what floats above the case: none (nothing, only the text), key (the case key), preview (prizes in turn)
+#   hologram     — the text above the case: true / false
+#
+# {t:key} names are texts from lang/<language>.yml in the server language (language in config.yml). Your own text works too.
+
+# Редкости: цвет и объявление. / Rarities: colour and announcement.
+rarities:
+  common:    {name: "{t:case-rarity-common}", color: "&7", broadcast: false, order: 1}   # case-rarity-common: «Обычный» / "Common"
+  rare:      {name: "{t:case-rarity-rare}", color: "&9", broadcast: false, order: 2}   # case-rarity-rare: «Редкий» / "Rare"
+  epic:      {name: "{t:case-rarity-epic}", color: "&5", broadcast: true, order: 3}   # case-rarity-epic: «Эпический» / "Epic"
+  legendary: {name: "{t:case-rarity-legendary}", color: "&6", broadcast: true, order: 4}   # case-rarity-legendary: «Легендарный» / "Legendary"
+
+# Привилегии (группы LuckPerms). weight — старшинство: если выпала привилегия ниже той, что уже есть у игрока,
+# по lower-rank в config.yml приз перекручивается (reroll) или возвращается потраченное (compensate).
+# give — выдать на время (%time% — 7d, 12h...), give-forever — навсегда. Переименуйте и добавьте свои.
+# Ranks (LuckPerms groups). weight — seniority: if a rank lower than the player's own drops, the prize is re-rolled
+# (reroll) or the cost is given back (compensate) — lower-rank in config.yml.
+# give — for a while (%time% — 7d, 12h...), give-forever — forever. Rename them and add your own.
+ranks:
+  vip:
+    name: "&aVip"
+    weight: 30
+    give: "lp user %player% parent addtemp vip %time% accumulate"
+    give-forever: "lp user %player% parent add vip"
+  vipplus:
+    name: "&aVip&2+"
+    weight: 35
+    give: "lp user %player% parent addtemp vipplus %time% accumulate"
+    give-forever: "lp user %player% parent add vipplus"
+  premium:
+    name: "&bPremium"
+    weight: 40
+    give: "lp user %player% parent addtemp premium %time% accumulate"
+    give-forever: "lp user %player% parent add premium"
+  deluxe:
+    name: "&dDeluxe"
+    weight: 45
+    give: "lp user %player% parent addtemp deluxe %time% accumulate"
+    give-forever: "lp user %player% parent add deluxe"
+  legend:
+    name: "&6Legend"
+    weight: 50
+    give: "lp user %player% parent addtemp legend %time% accumulate"
+    give-forever: "lp user %player% parent add legend"
+  ultra:
+    name: "&c&lUltra"
+    weight: 55
+    give: "lp user %player% parent addtemp ultra %time% accumulate"
+    give-forever: "lp user %player% parent add ultra"
+
+# Магические тотемы: работают, пока лежат во второй руке (keep-inventory — где угодно в инвентаре), и исчезают
+# через days дней. effects — эффекты (ИМЯ:уровень); sell-bonus — % к деньгам за /sell; keep-inventory — при смерти
+# вещи и опыт остаются, тотем ломается. Обычный тотем бессмертия — простая награда item: TOTEM_OF_UNDYING.
+# Magic totems work while held in the off hand (keep-inventory — anywhere in the inventory) and vanish after days
+# days. effects — effects (NAME:level); sell-bonus — % more money for /sell; keep-inventory — items and XP stay on
+# death, the totem breaks. The plain totem of undying is a simple reward: item: TOTEM_OF_UNDYING.
+totems:
+  luck:
+    name: "{t:totem-name-luck}"   # totem-name-luck: «Тотем удачи» / "Totem of luck"
+    item: SUNFLOWER
+    days: 3
+    effects: [LUCK:1]
+    sell-bonus: 20
+  miner:
+    name: "{t:totem-name-miner}"   # totem-name-miner: «Тотем шахтёра» / "Totem of the miner"
+    item: AMETHYST_SHARD
+    days: 3
+    effects: [HASTE:2]
+  night:
+    name: "{t:totem-name-night}"   # totem-name-night: «Тотем ночи» / "Totem of the night"
+    item: ENDER_EYE
+    days: 3
+    effects: [NIGHT_VISION:1]
+  speed:
+    name: "{t:totem-name-speed}"   # totem-name-speed: «Тотем ветра» / "Totem of the wind"
+    item: FEATHER
+    days: 3
+    effects: [SPEED:2, JUMP_BOOST:1]
+  keeper:
+    name: "{t:totem-name-keeper}"   # totem-name-keeper: «Тотем хранителя» / "Totem of the keeper"
+    item: HEART_OF_THE_SEA
+    days: 7
+    keep-inventory: true
+
+# Кейсы. / Cases.
+cases:
+  daily:
+    name: "{t:case-name-daily}"   # case-name-daily: «Ежедневный кейс» / "Daily case"
+    icon: BARREL
+    effect: sparkle
+    animation: spin
+    key: false
+    price: 0
+    free-every-hours: 24
+    rewards:
+      - {rarity: common, weight: 40, item: "BREAD:16"}
+      - {rarity: common, weight: 30, money: 150, currency: dollars}
+      - {rarity: common, weight: 15, item: "IRON_INGOT:8"}
+      - {rarity: rare, weight: 10, item: "DIAMOND:1"}
+      - {rarity: epic, weight: 4, key: common, amount: 1}
+      - {rarity: legendary, weight: 1, key: donate, amount: 1}
+  common:
+    name: "{t:case-name-common}"   # case-name-common: «Обычный кейс» / "Common case"
+    icon: CHEST
+    effect: ring
+    effect-color: "#FFFFFF"
+    animation: roulette
+    key: true
+    price: 500
+    currency: dollars
+    pity: {every: 25, rarity: epic}
+    rewards:
+      - {rarity: common, weight: 30, item: "COAL:32"}
+      - {rarity: common, weight: 25, money: 300, currency: dollars}
+      - {rarity: common, weight: 20, item: "IRON_INGOT:16"}
+      - {rarity: rare, weight: 10, item: "DIAMOND:3"}
+      - {rarity: rare, weight: 6, xp: 15}
+      - {rarity: epic, weight: 4, item: TOTEM_OF_UNDYING}
+      - {rarity: epic, weight: 3, rank: vip, time: 1d}
+      - {rarity: legendary, weight: 1, key: donate, amount: 1}
+  rare:
+    name: "{t:case-name-rare}"   # case-name-rare: «Редкий кейс» / "Rare case"
+    icon: ENDER_CHEST
+    effect: vortex
+    effect-color: "#4FC3F7"
+    animation: beam
+    key: true
+    price: 2500
+    currency: dollars
+    pity: {every: 15, rarity: epic}
+    rewards:
+      - {rarity: common, weight: 25, money: 1500, currency: dollars}
+      - {rarity: common, weight: 20, item: "GOLD_INGOT:32"}
+      - {rarity: rare, weight: 15, item: "DIAMOND:8"}
+      - {rarity: rare, weight: 12, item: "ENCHANTED_GOLDEN_APPLE:1"}
+      - {rarity: rare, weight: 10, item: TOTEM_OF_UNDYING}
+      - {rarity: epic, weight: 8, rank: vip, time: 3d}
+      - {rarity: epic, weight: 6, totem: miner, days: 3}
+      - {rarity: legendary, weight: 3, item: "NETHERITE_INGOT:1"}
+      - {rarity: legendary, weight: 1, key: donate, amount: 1}
+  donate:
+    name: "{t:case-name-donate}"   # case-name-donate: «Донатный кейс» / "Donation case"
+    icon: PURPLE_SHULKER_BOX
+    effect: helix
+    effect-color: "#B04DFF"
+    animation: wheel
+    key: true
+    price: 50
+    currency: rubies
+    pity: {every: 10, rarity: epic}
+    rewards:
+      - {rarity: common, weight: 25, money: 25, currency: rubies}
+      - {rarity: common, weight: 20, rank: vip, time: 7d}
+      - {rarity: rare, weight: 15, rank: vipplus, time: 7d}
+      - {rarity: rare, weight: 12, totem: luck, days: 3}
+      - {rarity: rare, weight: 10, totem: night, days: 3}
+      - {rarity: epic, weight: 8, rank: premium, time: 3d}
+      - {rarity: epic, weight: 5, totem: keeper, days: 7}
+      - {rarity: legendary, weight: 3, rank: deluxe, time: 3d}
+      - {rarity: legendary, weight: 2, key: legendary, amount: 1}
+  legendary:
+    name: "{t:case-name-legendary}"   # case-name-legendary: «Легендарный кейс» / "Legendary case"
+    icon: YELLOW_SHULKER_BOX
+    effect: beacon
+    effect-color: "#FFC93C"
+    animation: quad
+    key: true
+    price: 200
+    currency: rubies
+    pity: {every: 6, rarity: legendary}
+    rewards:
+      - {rarity: rare, weight: 30, rank: premium, time: 7d}
+      - {rarity: rare, weight: 20, money: 100, currency: rubies}
+      - {rarity: epic, weight: 20, rank: deluxe, time: 7d}
+      - {rarity: epic, weight: 12, totem: speed, days: 7}
+      - {rarity: legendary, weight: 10, rank: legend, time: 7d}
+      - {rarity: legendary, weight: 6, rank: ultra, time: 3d}
+      - {rarity: legendary, weight: 2, rank: legend}

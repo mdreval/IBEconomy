@@ -28,8 +28,8 @@ Jede Einstellung mit Standardwert: <a href="CONFIG.de.md"><b>Konfigurationshandb
 | [/pay](#pay) · [/trade](#trade) · [Schilder](#signs) · [Konten](#shared-accounts) | [Spenden-Shop](#donation-shop) · [Aufladung](#website-top-up) | **14. [Sprachen, Befehle, API](#languages-and-api)** |
 | **4. [Bank und Geldwerkzeuge](#bank-and-money-tools)** | [Abos](#subscriptions) | **15. [Händler (NPC)](#traders)** |
 | [Bank](#bank) · [Banknoten](#banknotes) · [Kredite](#loans) · [Versicherung](#insurance) | | [Shop](#trader-shop) · [Dorfbewohner-Fenster](#trader-merchant) · [Angestellte](#trader-clerks) |
-| **5. [Geld verdienen](#earning-money)** | | |
-| [Spielzeit](#playtime-reward) · [Täglich](#daily-reward) · [Mobs und Erz](#mobs-and-ore) | | |
+| **5. [Geld verdienen](#earning-money)** | | **16. [Kisten und Totems](#cases)** |
+| [Spielzeit](#playtime-reward) · [Täglich](#daily-reward) · [Mobs und Erz](#mobs-and-ore) | | [Schlüssel](#case-keys) · [Preise](#case-prizes) · [Totems](#totems) |
 | [Minen](#mines) · [/sell](#sell) · [Top-Belohnungen](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ Spieler legen zusammen: `/goal` zeigt Fortschrittsbalken, `/goal give fountain 5
 <a id="donation-shop"></a>
 ### Spenden-Shop
 
-`/donateshop` — ein Menü aus `shop.yml`. Jeder Artikel: Slot, Icon, Name, Beschreibung (`%price%`), Preis, Währung, Konsolenbefehle (`%player%`, `%uuid%`), Recht und `once` (ein Kauf pro Spieler).
+`/donateshop` — ein Menü aus `shop.yml`. Jeder Artikel: Slot, Icon, Name, Beschreibung (`%price%`), Preis, Währung, Konsolenbefehle (`%player%`, `%uuid%`), Recht und `once` (ein Kauf pro Spieler). Texte in der Sprache des Spielers: `{t:key}` — eine Zeile aus `lang/*.yml`, `{key:<Vorlage>}` — der Name des Schlüssels dieser Kiste. Kistenschlüssel im Shop sind Items (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Spenden-Shop · Kredite</sub></p>
 
@@ -734,6 +734,9 @@ Jede Vorlage hat einen Titel mit Farbverlauf, eine Trennlinie, einen drehenden G
 /ibholo set mine-1 background #B0000000     # oder none / default
 /ibholo set mine-1 icon DIAMOND             # oder none;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # breitere Zeilen
+/ibholo set mine-1 box-width 300          # feste Hintergrundbreite 300 px: Text bricht um, der Hintergrund springt nicht
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # feste Höhe in Zeilen und Innenabstand
+/ibholo set mine-1 icon-offset 0.3        # Symbol höher (-0.3 — tiefer)
 /ibholo set mine-1 scale default            # zurück zur Vorlage
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Events: `IBTransactionEvent` (abbrechbar) und `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Vorlagentexte und `{t:…}`-Schlüssel
+
+Die Vorlagen von Hologrammen, Händlern und Kisten zeigen Texte über Schlüssel wie `{t:ht-top-title}`. Ein Schlüssel ist eine Zeile aus `lang/<Sprache>.yml` in der Serversprache (`language`; persönliche Hologramme — in der Sprache des Spielers), ein Sprachwechsel übersetzt also alles auf einmal. In den Vorlagendateien steht bei jedem Schlüssel ein Hinweis mit seinem Text: `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Schlüssel | Wo |
+|---|---|
+| `ht-*` | Hologramme (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | Händlernamen, Untertitel und die „Klick“-Zeile (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | Kistennamen, Seltenheiten, magische Totems (`cases-templates.yml`) |
+
+- **Überall ändern:** den Schlüssel in `plugins/IBEconomy/lang/<Sprache>.yml` suchen, den Text ändern, `/ibe reload`. Alle Hologramme, Händler und Kisten mit diesem Schlüssel ändern sich.
+- **Nur an einer Stelle ändern:** statt des Schlüssels einen eigenen Text in die Vorlage schreiben, z. B. `name: "&e&lBergmann Jo"`. Ein eigener Text bleibt in jeder Sprache gleich.
+- Updates überschreiben deine Texte nie: das Plugin ergänzt nur fehlende neue Schlüssel.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ Nimm in die Hand, was der Spieler bekommt: `/ibtrader addtrade <id> <Preis> [Pre
 
 `/ibtrader set <id> action bank` — ein Klick öffnet die Bank (jede [Aktion](#hologram-buttons)): Bankier, Geldwechsler, Makler, Lotterieverkäufer.
 
+
+```text
+/ibtrader create casedonate villager                # ein NPC, der die Spenden-Kiste öffnet
+/ibtrader set casedonate action case:donate
+```
+
 ### Aussehen und Verwaltung
 
 ```text
@@ -918,9 +943,155 @@ Nimm in die Hand, was der Spieler bekommt: `/ibtrader addtrade <id> <Preis> [Pre
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Ein Hologramm oder Knopf kann einen Händler öffnen: `/ibholo set <Name> click trader:<id>`. Alles wird in `traders.yml` gespeichert, der Vorrat in `traders-state.yml`. → [Einstellungen](CONFIG.de.md#traders)
+Ein Hologramm oder Knopf kann einen Händler öffnen: `/ibholo set <Name> click trader:<id>`. Aufgestellte Händler werden in `traders.yml` gespeichert, Vorlagen in `traders-templates.yml`, der Vorrat in `traders-state.yml`. → [Einstellungen](CONFIG.de.md#traders) · [Vorlagentexte](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Händler aus den Vorlagen: Läden, Angestellte, Münzhändler</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Händler aus den Vorlagen: Läden, Angestellte, Münzhändler — Namen in der Sprache des Spielers</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Kisten und Totems
+
+Eigene Kisten, ohne CrateReloaded oder andere Plugins. Schau auf einen beliebigen Block — Truhe, Endertruhe, Shulker, Fass — und mach ihn zur Kiste. Darüber erscheinen Name und Preis, ringsum Partikel. Ein Rechtsklick öffnet ein Menü mit **allen Preisen und Chancen** und den Knöpfen „mit Schlüssel öffnen“, „für Geld öffnen“, „kostenlos öffnen“.
+
+```text
+/ibcase create spawn1 donate          # der Block, auf den du schaust, wird eine Spenden-Kiste
+/ibcase create spawn2 common          # Vorlagen: daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 virtuelle Schlüssel; mit item am Ende — Schlüssel als Gegenstand
+/ibcase delete spawn1   ·   list   ·   additem <Vorlage> <Seltenheit> <Gewicht>   ·   givetotem <Spieler> <Totem> [Tage]
+```
+
+| Vorlage | Geöffnet | Inhalt |
+|---|---|---|
+| `daily` | einmal am Tag kostenlos | Essen, Geld, Erz, manchmal ein Schlüssel |
+| `common` · `rare` | Schlüssel oder Spielgeld | Erz, Geld, Totem der Unsterblichkeit, Vip für 1–3 Tage, ein Spenden-Schlüssel |
+| `donate` | Schlüssel oder Rubine | Vip, Vip+, Premium, Deluxe für 3–7 Tage, magische Totems, Rubine zurück |
+| `legendary` | Schlüssel oder Rubine | Premium, Deluxe, Legend, Ultra; Legend für immer mit kleiner Chance |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Fünf eingebaute Kisten: Text darüber, Partikel ringsum — jede mit eigenen</sub></p>
+
+<a id="case-animations"></a>
+### Animationen
+
+`config.yml` enthält den **Standard** für alle Kisten: `cases.animation` auf einem Block, `cases.menu-animation` ohne Block (Hologramm, NPC, `/ibe open`). Jede Kiste kann in `cases-templates.yml` ihre **eigene** `animation:` haben — dann gilt diese, die anderen Kisten behalten den Standard. Die eingebauten Kisten: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Ohne Block funktionieren `roulette`, `wheel`, `blind` und `quad` auch dort; `circle`, `spin` und `beam` werden zu `menu-animation`. Epische und legendäre Preise bekommen ein Feuerwerk und eine Ansage im Chat und in Discord.
+
+| Animation | Was Spieler sehen |
+|---|---|
+| `circle` (Standard) | Preise kreisen über dem Block und verschwinden nacheinander; der gezogene steigt in die Mitte |
+| `spin` | der Gegenstand über dem Block wechselt schnell, wird langsamer und bleibt beim Preis stehen |
+| `beam` | aus der Kiste steigt eine Lichtsäule, der Preis fliegt mit einem Blitz nach oben |
+| `quad` | um den Spieler erscheinen 4 Truhen und öffnen sich nacheinander; der Preis ist in der letzten |
+| `roulette` | ein Roulette-Menü wie in CS:GO (Standard für `menu-animation`) |
+| `wheel` | Preise stehen im Kreis im Menü, ein Licht läuft herum und hält beim Preis |
+| `blind` | 7 verdeckte Karten — der Spieler wählt eine (nach 20 Sekunden öffnet sich eine von selbst) |
+
+Während einer Animation auf dem Block öffnet sich der Deckel von Truhe, Endertruhe, Shulker oder Fass und schließt sich wieder.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Kistenmenüs, das Rad, Kartenwahl, Öffnen auf dem Block, Schlüssel-Items im Shop und /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### Aussehen einer Kiste
+
+Jede Einstellung unten steht im Abschnitt `cases` der `config.yml` (Standard für alle Kisten) und lässt sich für eine Kiste in `cases-templates.yml` setzen. Eine Zeile in der Kiste gewinnt; keine Zeile — der Standard aus `config.yml`. Sonst überschreiben sich die beiden Dateien nicht.
+
+| Einstellung | Werte |
+|---|---|
+| `effect` | Partikel um die Kiste: `helix` (Spirale) · `ring` · `vortex` (Wirbel) · `beacon` (Säule) · `sparkle` (Funken) · `flame` · `none`. Standard `ring`; die eingebauten: `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | Partikelfarbe `"#RRGGBB"`; leer — die eigene Farbe des Effekts |
+| `above` | was über der Kiste schwebt: `none` (nur der Text, Standard) · `key` (der Schlüssel) · `preview` (Preise der Reihe nach) |
+| `hologram` | der Text über der Kiste: `true` (Standard) / `false` |
+| `animation` | die Öffnungsanimation, siehe Tabelle oben |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### Eine Kiste als Hologramm-Knopf oder NPC
+
+Eine Kiste braucht keinen Block: ein Hologramm-Knopf, ein Händler oder ein NPC eines anderen Plugins öffnet ihr Menü. Eine Kiste für Dollar und eine für Rubine — das sind einfach zwei Vorlagen:
+
+```text
+/ibholo create case-dollars button case:common      # ein Knopf für die Kiste für Dollar
+/ibholo create case-donate button case:donate       # ein Knopf für die Spenden-Kiste
+/ibtrader create casedollars villager               # ein NPC, der die Kiste für Dollar öffnet
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # ein NPC, der die Spenden-Kiste öffnet
+/ibtrader set casedonate action case:donate
+/ibe open <Spieler> case:donate                     # für NPCs anderer Plugins (Citizens, ZNPCs…)
+```
+
+Knopf und NPC zeigen den Namen ihrer Kiste („Normale Kiste“, „Spenden-Kiste“) in der Serversprache; einen eigenen setzt `/ibholo set <Name> title …` oder `/ibtrader set <id> name …`. Spielgeld wird von der Karte genommen, auf der der Spieler steht.
+
+<a id="case-editing"></a>
+### Kisten bearbeiten
+
+- Der ganze Inhalt steht in `cases-templates.yml`, Abschnitt `cases`: `price` und `currency` (`dollars` oder `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` und die Liste `rewards`. Danach — `/ibe reload`.
+- Eine neue Kiste — kopiere eine Vorlage unter neuem Namen (`vip-case:`), ändere sie und stelle sie auf: `/ibcase create spawn3 vip-case`.
+- Einen Gegenstand aus der Hand mit Name und Verzauberungen hinzufügen: `/ibcase additem <Vorlage> <Seltenheit> <Gewicht>`; je größer das Gewicht, desto öfter fällt er — Spieler sehen die Prozente im Menü.
+- Aufgestellte Kisten stehen in `cases.yml` (Welt, Block, Vorlage); `/ibcase delete <id>` entfernt eine Kiste, der Block bleibt ein normaler Block.
+
+<a id="case-prize-types"></a>
+### Was in eine Kiste kann
+
+Jede Kiste — für Dollar oder für Rubine — kann all das enthalten. Eine Zeile in `rewards` ist ein Preis; `weight` ist seine Chance, `rarity` Farbe und Ansage:
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # ein Gegenstand (oder aus der Hand: /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # Geld jeder Währung
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # ein Rang für 7 Tage (ohne time — für immer)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # ein Schlüssel für eine andere Kiste
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # ein magisches Totem für 3 Tage
+  - {rarity: rare, weight: 8, xp: 15}                              # EP-Level
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # beliebige Konsolenbefehle mit eigenem Namen und Symbol
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # mehrere Dinge in einem Preis
+```
+
+Eigene magische Totems gehören in den Abschnitt `totems` (`effects`, `sell-bonus`, `keep-inventory`, `days`), eigene Ränge in `ranks` (`weight`, `give`, `give-forever`).
+
+<a id="case-keys"></a>
+### Schlüssel
+
+- **Virtuelle** Schlüssel liegen in der Datenbank: sie gehen nicht verloren und können nicht gestohlen werden. **Schlüssel-Gegenstände** kann man weitergeben, verkaufen und in eine Truhe legen; man kann sie nicht platzieren oder fälschen.
+- `/ibcase keys` — deine Schlüssel, `/ibcase history` — deine letzten Preise. Ein Rechtsklick auf die Kiste mit ihrem Schlüssel in der Hand öffnet sie sofort.
+- **Der Spenden-Shop verkauft Schlüssel-Items** für jede Kiste mit Schlüssel: `ibcase givekey %player% <Vorlage> 1 item` in `shop.yml`. Schlüsselname und Shop-Texte folgen der Sprache des Spielers (`{key:donate}`, `{t:shop-price}`). Ohne `item` gibt der Befehl einen virtuellen Schlüssel — praktisch für Admins, Top-Belohnungen, Promo-Codes und Aufladungen auf der Website.
+- Ein aus einer Kiste gewonnener Schlüssel ist **virtuell**: Der Chat schreibt „virtueller Schlüssel“ und sagt, wo er ist (`/ibcase keys`, das Kistenmenü).
+- Ein Knopf, Hologramm oder NPC öffnet ein Kistenmenü: `/ibholo set <Name> click case:donate`, `/ibe open <Spieler> case:donate`.
+
+<a id="case-prizes"></a>
+### Preise, Ränge und Fairness
+
+- Ein Preis ist ein Gegenstand (aus der Hand gespeichert, mit Name und Verzauberungen), Geld jeder Währung, ein Rang auf Zeit (`{rank: vip, time: 7d}`), ein Schlüssel für eine andere Kiste, ein magisches Totem, EP-Level oder beliebige Befehle.
+- Ränge sind LuckPerms-Gruppen in `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra mit Gewichten 30–55. Benenne sie um und füge eigene hinzu; ein Rang auf Zeit nutzt `parent addtemp ... accumulate` und verlängert einen vorhandenen.
+- Fällt ein Rang, der **niedriger** ist als der des Spielers, wird neu gezogen (`lower-rank: reroll`, Standard). Mit `lower-rank: compensate` bekommt der Spieler das Ausgegebene zurück — Schlüssel oder Geld — und kann noch einmal öffnen.
+- Garantie (`pity`): nach N Öffnungen ohne epischen Preis ist der nächste episch oder besser. `daily-limit` — Öffnungen pro Tag, `free-every-hours` — eine kostenlose Öffnung.
+- Der Preis wird vor der Animation gespeichert: verlässt der Spieler das Spiel oder stoppt der Server, bekommt er ihn beim nächsten Betreten.
+
+<a id="totems"></a>
+### Totems
+
+Das normale **Totem der Unsterblichkeit** ist ein einfacher Preis. **Magische Totems** wirken, solange sie in der zweiten Hand liegen, und verschwinden nach ihren Tagen (`totems` in `cases-templates.yml`):
+
+| Totem | Wirkung |
+|---|---|
+| `luck` | Glück und **+20 % Geld** bei `/sell` |
+| `miner` | Eile II |
+| `night` | Nachtsicht |
+| `speed` | Tempo II und Sprungkraft |
+| `keeper` | irgendwo im Inventar: beim Tod bleiben Sachen und EP, das Totem zerbricht |
+
+Totems kann man nicht werfen oder platzieren. Von Hand geben: `/ibcase givetotem <Spieler> luck 3`.
+
+Aufgestellte Kisten werden in `cases.yml` gespeichert, Inhalt und Preise in `cases-templates.yml`. → [Einstellungen](CONFIG.de.md#cases) · [Vorlagentexte](#template-texts)
 
 ---
 

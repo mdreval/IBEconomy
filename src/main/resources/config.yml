@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 2
+config-version: 5
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -1123,7 +1123,8 @@ holograms:
 # Деньги — карты, где стоит торговец. buy-to-treasury — деньги за покупки идут в казну.
 # sell-from-treasury — за скупку платит казна (если в казне не хватает — скупка не проходит); false — новые деньги, как /sell.
 # look-at-players — поворачивается к ближайшему игроку. name-animation — анимация имени над головой (none — без неё).
-# Торговцы и товары — в traders.yml (там же описание всех настроек и заготовки).
+# Поставленные торговцы — в traders.yml, заготовки и описание всех настроек — в traders-templates.yml.
+# Названия {t:ключ} показываются на языке сервера (language): сменили язык — торговцы переведены.
 #
 # Own traders, no other plugin: a mob (a villager of any profession, wandering trader, piglin...) with a hologram.
 # Stand on the spot and type /ibtrader create <id> [preset|mob]:
@@ -1138,7 +1139,8 @@ holograms:
 # Money is the money of the map the trader stands on. buy-to-treasury — money from purchases goes to the treasury.
 # sell-from-treasury — the treasury pays for buy-backs (not enough in it — the sale fails); false — new money, like /sell.
 # look-at-players — turns to the nearest player. name-animation — animation of the name above the head (none — off).
-# Traders and goods are in traders.yml (with every setting explained and the presets).
+# Placed traders are in traders.yml, presets and every setting explained — in traders-templates.yml.
+# {t:key} names are shown in the server language (language): change it and the traders are translated.
 traders:
   enabled: true
   command: ibtrader
@@ -1149,6 +1151,85 @@ traders:
   label-background: "#90101018"
   buy-to-treasury: true
   sell-from-treasury: false
+
+# ----------------------------------------------------------------------------
+#  Кейсы / Cases
+# ----------------------------------------------------------------------------
+# Свои кейсы, без других плагинов. Посмотрите на блок и введите /ibcase create <id> <шаблон>
+# (шаблоны: daily, common, rare, donate, legendary — /ibcase templates). Над блоком появятся надпись и частицы.
+# ПКМ по кейсу — меню: все призы с шансами, кнопки «открыть ключом / за деньги / бесплатно». ПКМ ключом в руке — сразу.
+# Ключи: /ibcase givekey <игрок> <шаблон> [кол-во] [virtual|item] — виртуальные (в базе) или предметом. Для магазина
+# и наград за донат используйте эту же команду. Игрок: /ibcase keys, /ibcase history.
+# Голограмма, кнопка или NPC открывают меню кейса: click case:<шаблон>, /ibe open <игрок> case:<шаблон>.
+# Что внутри, цены, привилегии (ranks) и магические тотемы — в cases-templates.yml; поставленные кейсы — в cases.yml.
+# Здесь — настройки ПО УМОЛЧАНИЮ для всех кейсов. animation, menu-animation, effect, effect-color, above и hologram
+# можно задать и у каждого кейса в cases-templates.yml: если у кейса строка есть — берётся она, если нет — отсюда.
+# animation — анимация кейса на блоке:
+#   circle   — призы кружат над блоком и по одному исчезают, выпавший поднимается в центр (по умолчанию)
+#   spin     — предмет над блоком быстро сменяется, замедляется и останавливается на призе
+#   beam     — из кейса поднимается столб света, приз вылетает вверх со вспышкой
+#   quad     — вокруг игрока появляются 4 сундука и открываются по очереди, в последнем приз
+#   roulette — рулетка в меню (как в CS:GO), wheel — колесо в меню, blind — игрок сам выбирает одну из 7 закрытых карт
+# menu-animation — когда кейс открыт без блока (голограмма, NPC, /ibe open): roulette (по умолчанию), wheel, blind или quad.
+# lower-rank: если выпала привилегия ниже той, что уже есть: reroll — перекрутить приз (по умолчанию),
+#   compensate — вернуть потраченное (ключ или деньги), чтобы открыть ещё раз.
+# show-chances — проценты в меню. broadcast / discord — объявлять призы редкостей с broadcast: true.
+# command-open — игроки могут открыть меню любого кейса командой /ibcase open <шаблон> (по умолчанию нет).
+# key-item — каким предметом выглядит ключ. history-size — сколько последних призов помнить.
+# above — что висит над кейсом: none (ничего, только надпись; по умолчанию), key (ключ), preview (призы по очереди).
+# effect — частицы вокруг кейса: helix (спираль), ring (кольцо), vortex (вихрь), beacon (столб), sparkle (искры),
+#   flame (огоньки), none (без частиц). effect-color — цвет частиц "#RRGGBB" (пусто — свой цвет у каждого эффекта).
+# hologram — надпись над кейсами (true / false).
+#
+# Own cases, no other plugin. Look at a block and type /ibcase create <id> <template>
+# (templates: daily, common, rare, donate, legendary — /ibcase templates). A text and particles appear above the block.
+# Right click — a menu: every prize with its chance, buttons "open with a key / for money / for free". With a key in hand — at once.
+# Keys: /ibcase givekey <player> <template> [amount] [virtual|item] — virtual (database) or an item. Use the same command
+# for the shop and donation rewards. Players: /ibcase keys, /ibcase history.
+# A hologram, button or NPC opens a case menu: click case:<template>, /ibe open <player> case:<template>.
+# What is inside, prices, ranks and magic totems — in cases-templates.yml; placed cases — in cases.yml.
+# These are the DEFAULT settings for all cases. animation, menu-animation, effect, effect-color, above and hologram
+# can also be set for each case in cases-templates.yml: if the case has the line, it is used; if not — the one here.
+# animation — the animation of a case on a block:
+#   circle   — prizes orbit above the block and vanish one by one, the dropped one rises to the middle (default)
+#   spin     — the item above the block changes fast, slows down and stops on the prize
+#   beam     — a column of light rises from the case, the prize flies up with a burst
+#   quad     — 4 chests appear around the player and open one after another, the prize is in the last one
+#   roulette — a roulette menu (like CS:GO), wheel — a wheel menu, blind — the player picks one of 7 closed cards
+# menu-animation — when a case is opened without a block (hologram, NPC, /ibe open): roulette (default), wheel, blind or quad.
+# lower-rank: when a rank lower than the player's own drops: reroll — pick another prize (default),
+#   compensate — give back what was spent (a key or money) to open again.
+# show-chances — percents in the menu. broadcast / discord — announce prizes of rarities with broadcast: true.
+# command-open — players may open any case menu with /ibcase open <template> (off by default).
+# key-item — what a key looks like. history-size — how many last prizes to remember.
+# above — what floats above a case: none (nothing, only the text; default), key (the key), preview (prizes in turn).
+# effect — particles around a case: helix, ring, vortex, beacon (column), sparkle, flame, none (no particles).
+#   effect-color — the particle colour "#RRGGBB" (empty — each effect has its own colour).
+# hologram — the text above cases (true / false).
+cases:
+  enabled: true
+  command: ibcase
+  aliases: [cases, crates]
+  animation: circle
+  menu-animation: roulette
+  lower-rank: reroll
+  show-chances: true
+  broadcast: true
+  discord: true
+  command-open: false
+  hologram: true
+  above: none
+  effect: ring
+  effect-color: ""
+  animations: true
+  fireworks: true
+  name-animation: "gradient,#FFB347,#FF5E62,bold"
+  label-background: "#90101018"
+  hologram-height: 1.15
+  icon-height: 0.45
+  view-distance: 48
+  key-item: TRIPWIRE_HOOK
+  history-size: 20
 
 # ----------------------------------------------------------------------------
 #  Публичная страница топа / Public top page

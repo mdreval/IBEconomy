@@ -305,7 +305,103 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 2;
+    private static final int CONFIG_VERSION = 5;
+
+    /** Файл шаблонов кейсов из тестовой сборки: ни у одного кейса нет animation и effect. / A test-build case templates file. */
+    public static boolean outdatedCaseTemplates(File file) {
+        if (!file.isFile()) {
+            return false;
+        }
+        org.bukkit.configuration.file.YamlConfiguration yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+        org.bukkit.configuration.ConfigurationSection cases = yaml.getConfigurationSection("cases");
+        if (cases == null || cases.getKeys(false).isEmpty()) {
+            return false;
+        }
+        for (String id : cases.getKeys(false)) {
+            if (cases.contains(id + ".animation") || cases.contains(id + ".effect") || cases.contains(id + ".above") || cases.contains(id + ".hologram")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Один раз: старые строки магазина по умолчанию → ключи-предметы и {t:} тексты; ключи от других кейсов
+     * добавляются в свободные слоты. Свои товары и изменённые строки админа не трогаются.
+     * Once: the old default shop lines → key items and {t:} texts; keys to the other cases go into free slots.
+     * The admin's own goods and changed lines stay.
+     */
+    public static List<String> upgradeShop(File shopFile) throws java.io.IOException {
+        List<String> changes = new java.util.ArrayList<>();
+        String text = java.nio.file.Files.readString(shopFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+        String updated = text.replace("\"ibcase givekey %player% donate 1\"", "\"ibcase givekey %player% donate 1 item\"")
+                .replace("'ibcase givekey %player% donate 1'", "'ibcase givekey %player% donate 1 item'")
+                .replace("\"&bКлюч от донатного кейса / Donation case key\"", "\"&b{key:donate}\"")
+                .replace("\"&8Донат-магазин / Donation shop\"", "\"{t:shop-title}\"")
+                .replace("\"&eЦена / Price: &f%price%\"", "\"&e{t:shop-price}: &f%price%\"");
+        if (!updated.equals(text)) {
+            java.nio.file.Files.writeString(shopFile.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
+            changes.add("the donate key is now a key item, texts follow the player's language");
+        }
+        org.bukkit.configuration.file.YamlConfiguration shop = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(shopFile);
+        org.bukkit.configuration.ConfigurationSection items = shop.getConfigurationSection("items");
+        if (items == null) {
+            return changes;
+        }
+        java.util.Set<Integer> used = new java.util.HashSet<>();
+        java.util.Set<String> keyed = new java.util.HashSet<>();
+        for (String id : items.getKeys(false)) {
+            used.add(items.getInt(id + ".slot", -1));
+            for (String command : items.getStringList(id + ".commands")) {
+                String[] parts = command.trim().toLowerCase(java.util.Locale.ROOT).split("\\s+");
+                if (parts.length >= 4 && parts[0].replace("/", "").equals("ibcase") && parts[1].equals("givekey")) {
+                    keyed.add(parts[3]);
+                }
+            }
+        }
+        int size = Math.max(1, Math.min(6, shop.getInt("rows", 3))) * 9;
+        Object[][] keys = {{"common", 500, "dollars", new int[] {12, 10, 9}}, {"rare", 2500, "dollars", new int[] {14, 16, 17}},
+                {"donate", 50, "", new int[] {13, 14, 15}}, {"legendary", 200, "", new int[] {16, 17, 18}}};
+        boolean added = false;
+        for (Object[] key : keys) {
+            String id = (String) key[0];
+            if (keyed.contains(id) || items.contains("key-" + id)) {
+                continue;
+            }
+            int slot = -1;
+            for (int wanted : (int[]) key[3]) {
+                if (wanted < size && !used.contains(wanted)) {
+                    slot = wanted;
+                    break;
+                }
+            }
+            for (int free = 0; slot < 0 && free < size; free++) {
+                if (!used.contains(free)) {
+                    slot = free;
+                }
+            }
+            if (slot < 0) {
+                continue;
+            }
+            used.add(slot);
+            String path = "key-" + id + ".";
+            items.set(path + "slot", slot);
+            items.set(path + "icon", "TRIPWIRE_HOOK");
+            items.set(path + "name", "&b{key:" + id + "}");
+            items.set(path + "lore", List.of("{t:shop-key-lore}", "", "&e{t:shop-price}: &f%price%"));
+            items.set(path + "price", key[1]);
+            items.set(path + "currency", key[2]);
+            items.set(path + "commands", List.of("ibcase givekey %player% " + id + " 1 item"));
+            items.set(path + "permission", "");
+            items.set(path + "once", false);
+            changes.add("added key-" + id + " (slot " + slot + ")");
+            added = true;
+        }
+        if (added) {
+            shop.save(shopFile);
+        }
+        return changes;
+    }
 
     private void loadFiles() {
         this.saveDefaultConfig();
@@ -391,6 +487,58 @@ public final class IBEconomy extends JavaPlugin {
                     java.nio.file.Files.writeString(configFile.toPath(), text.replace(oldEarn,
                             "  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, TRADER_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]"),
                             java.nio.charset.StandardCharsets.UTF_8);
+                }
+            }
+            if (version < 3) {
+                // 1.3.1: ключ от кейса в shop.yml — встроенные кейсы вместо CrateReloaded. Меняется только старая строка
+                // по умолчанию (один раз); свои команды и товары админа не трогаются.
+                // 1.3.1: the case key in shop.yml uses the built-in cases instead of CrateReloaded. Only the old default
+                // line changes (once); the admin's own commands and goods stay.
+                File shopFile = new File(this.getDataFolder(), "shop.yml");
+                if (shopFile.isFile()) {
+                    String shop = java.nio.file.Files.readString(shopFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                    String updated = shop.replace("\"crate give %player% donate 1\"", "\"ibcase givekey %player% donate 1\"")
+                            .replace("'crate give %player% donate 1'", "'ibcase givekey %player% donate 1'")
+                            .replace("\"&bКлюч от кейса / Crate key\"", "\"&bКлюч от донатного кейса / Donation case key\"");
+                    if (!updated.equals(shop)) {
+                        java.nio.file.Files.writeString(shopFile.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
+                        this.getLogger().info("shop.yml: the case key now gives a key to the built-in donate case (ibcase givekey).");
+                    }
+                }
+            }
+            if (version < 4) {
+                // 1.3.1: магазин выдаёт ключи-предметы, тексты на языке игрока, ключи от всех кейсов.
+                // 1.3.1: the shop gives key items, texts in the player's language, keys to every case.
+                File shopFile = new File(this.getDataFolder(), "shop.yml");
+                if (shopFile.isFile()) {
+                    List<String> changes = upgradeShop(shopFile);
+                    if (!changes.isEmpty()) {
+                        this.getLogger().info("shop.yml: " + String.join("; ", changes));
+                    }
+                }
+            }
+            if (version < 5) {
+                // 1.3.1: новые настройки кейсов (above, effect, effect-color...) добавляются в раздел cases один раз.
+                // 1.3.1: new case settings (above, effect, effect-color...) are added to the cases section once.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, "cases", java.util.Map.of());
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New case settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+                // cases-templates.yml из тестовых сборок 1.3.1 (ещё без animation и effect) меняется на новый один раз,
+                // старый остаётся рядом копией. / cases-templates.yml from 1.3.1 test builds (without animation and effect)
+                // is replaced with the new one once; the old one stays next to it as a copy.
+                File templates = new File(this.getDataFolder(), "cases-templates.yml");
+                if (outdatedCaseTemplates(templates)) {
+                    File copy = new File(this.getDataFolder(), "cases-templates.yml.old-" + System.currentTimeMillis());
+                    java.nio.file.Files.copy(templates.toPath(), copy.toPath());
+                    try (java.io.InputStream fresh = this.getResource("cases-templates.yml")) {
+                        if (fresh != null) {
+                            java.nio.file.Files.copy(fresh, templates.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                            this.getLogger().info("cases-templates.yml was replaced with the new one (animation, effect for each case); the old file: " + copy.getName());
+                        }
+                    }
                 }
             }
             if (version < CONFIG_VERSION) {
@@ -734,7 +882,7 @@ public final class IBEconomy extends JavaPlugin {
     }
 
     /** Виды уведомлений для Discord. / Notice kinds for Discord. */
-    public enum Notice { ADMIN, BOUNTY, LOTTERY, DONATION, TOP_REWARDS }
+    public enum Notice { ADMIN, BOUNTY, LOTTERY, DONATION, TOP_REWARDS, CASES }
 
     /** Уведомление в Discord по его настройкам. / Notice to Discord by its settings. */
     public void notify(Notice kind, String text) {
@@ -744,6 +892,7 @@ public final class IBEconomy extends JavaPlugin {
             case LOTTERY -> this.getConfig().getBoolean("lottery.discord", true);
             case DONATION -> this.getConfig().getBoolean("discord.donations", true);
             case TOP_REWARDS -> this.getConfig().getBoolean("top-rewards.discord", true);
+            case CASES -> this.getConfig().getBoolean("cases.discord", true);
         };
         if (this.discord != null && discordWants) {
             this.discord.send(text);

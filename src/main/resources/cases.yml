@@ -1,0 +1,10 @@
+# ============================================================================
+#  IB Economy — поставленные кейсы / placed cases
+# ============================================================================
+# Здесь хранятся кейсы, поставленные командой /ibcase create <id> <шаблон>: мир, блок и шаблон.
+# Можно править руками и сделать /ibe reload. Что внутри кейса и цены — в cases-templates.yml.
+#
+# Cases placed with /ibcase create <id> <template> live here: world, block and template.
+# Edit by hand and run /ibe reload. What is inside a case and the prices — in cases-templates.yml.
+
+cases: {}

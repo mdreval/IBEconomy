@@ -58,6 +58,11 @@ final class FoliaTasks implements Tasks {
     }
 
     @Override
+    public void locationLater(org.bukkit.Location location, Runnable task, long delayTicks) {
+        Bukkit.getRegionScheduler().runDelayed(this.plugin, location, scheduled -> task.run(), Math.max(1L, delayTicks));
+    }
+
+    @Override
     public void cancelAll() {
         Bukkit.getGlobalRegionScheduler().cancelTasks(this.plugin);
         Bukkit.getAsyncScheduler().cancelTasks(this.plugin);

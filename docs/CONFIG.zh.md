@@ -25,6 +25,7 @@
 - [排行榜奖励](#top-rewards)
 - [方块领地](#block-privates)
 - [商人（NPC）](#traders)
+- [箱子](#cases)
 - [货币文件](#currency-files)
 - [prices.yml 与 shop.yml](#prices-and-shop)
 
@@ -53,7 +54,8 @@
 | `prices.yml` | `/sell` 和 `[SellAll]` 告示牌的价格。 |
 | `shop.yml` | 捐赠商店 `/donateshop` 的商品。 |
 | `mines.yml`、`holograms.yml`、`goals.yml` | 游戏中创建的矿场、全息图和服务器目标。可以手动修改后 `/ibe reload`。 |
-| `holograms-templates.yml`、`traders.yml` | 全息图模板（文字、颜色、动画）· 商人及其商品和模板。`traders-state.yml` 保存库存。 |
+| `holograms-templates.yml`、`traders-templates.yml`、`traders.yml` | 全息图模板（文字、颜色、动画）· 商人及其商品和模板。`traders-state.yml` 保存库存。 模板：`traders-templates.yml`，已放置的商人：`traders.yml`。 |
+| `cases-templates.yml`、`cases.yml` | 箱子模板（奖品、价格、等级、魔法图腾）· 已放置的箱子。 |
 | `data.db` | SQLite 数据库（余额、历史、领地……）。不要编辑。 |
 | `backups/` | 余额备份 `balances-<日期>.csv`。 |
 | `web-token.txt` | 网页面板的登录令牌。 |
@@ -750,7 +752,7 @@
 <a id="traders"></a>
 ## 商人（NPC）
 
-无需其他插件的自带商人：`/ibtrader create <id> [模板|生物]`。商人及商品保存在 `traders.yml` —— 其中说明了每个商品设置（`buy`、`sell`、`amount`、`stock`、`restock-minutes`、`daily-limit`、`permission`、`commands`、`price-drop-percent`……）并附有模板。
+无需其他插件的自带商人：`/ibtrader create <id> [模板|生物]`。商人及商品保存在 `traders.yml` —— 其中说明了每个商品设置（`buy`、`sell`、`amount`、`stock`、`restock-minutes`、`daily-limit`、`permission`、`commands`、`price-drop-percent`……）。模板位于 `traders-templates.yml`：其中的名称和副标题是 `{t:trader-preset-farmer}` 这样的键，按服务器语言（`language`）显示，因此切换语言后商人会自动翻译。从 1.3.1 起，旧的 `traders.yml` 会在启动时自动拆分：已放置的商人保留，自建和改过的模板移到 `traders-templates.yml`，旧文件副本保存为 `traders.yml.1.3.0.bak`。
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -764,6 +766,35 @@
 | `traders.sell-from-treasury` | `false` | `true` — 国库支付商人的收购（没钱则不交易）；`false` — 新货币，同 `/sell`。 |
 
 权限：`ibeconomy.trader.admin`（OP）— `/ibtrader`；`ibeconomy.trader.use`（所有人）— 交易。历史和统计中这些操作为 `TRADER_BUY` / `TRADER_SELL`。
+
+<a id="cases"></a>
+## 箱子
+
+无需其他插件的自带箱子：`/ibcase create <id> <模板>` 把你看着的方块变成箱子。已放置的箱子保存在 `cases.yml`；模板保存在 `cases-templates.yml`：内容（`rewards`，含 `weight`、`rarity`、`item`、`money`、`rank` + `time`、`key`、`totem`、`xp`、`commands`）、价格（`price`、`currency`）、`key`、`free-every-hours`、`daily-limit`、`pity`，以及 `rarities`、`ranks`（带 `weight` 的 LuckPerms 组）和魔法 `totems` 部分。`{t:key}` 名称按服务器语言（`language`）显示。钥匙：`/ibcase givekey <玩家> <模板> [数量] [virtual|item]`。
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `cases.enabled` | `true` | 开/关。 |
+| `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | 命令。 |
+| `cases.animation` | `circle` | 方块上：`circle`（默认）· `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` —— 见[指南](GUIDE.zh.md#case-animations)。 |
+| `cases.menu-animation` | `roulette` | 无方块（全息图、NPC、`/ibe open`）：`roulette`（默认）· `wheel` · `blind` · `quad`。 |
+| `cases.lower-rank` | `reroll` | 开出低于已有的等级：`reroll` —— 换一个奖品；`compensate` —— 退还钥匙或钱。 |
+| `cases.show-chances` | `true` | 菜单中显示百分比。 |
+| `cases.broadcast` / `discord` | `true` / `true` | 在聊天 / Discord 中公告 `broadcast: true` 稀有度的奖品。 |
+| `cases.command-open` | `false` | 玩家可以用 `/ibcase open <模板>` 打开任意箱子菜单。 |
+| `cases.hologram` / `animations` | `true` / `true` | 方块上方的文字 / 其动画。 |
+| `cases.fireworks` | `true` | 史诗和传说奖品放烟花。 |
+| `cases.name-animation` | `"gradient,#FFB347,#FF5E62,bold"` | 名称动画（`none` —— 静止）。 |
+| `cases.label-background` | `"#90101018"` | 全息图背景（`#AARRGGBB`）。 |
+| `cases.hologram-height` / `icon-height` / `view-distance` | `1.15` / `0.45` / `48` | 方块上方的高度和全息图显示距离。 |
+| `cases.key-item` | `TRIPWIRE_HOOK` | 物品钥匙的外观。 |
+| `cases.history-size` | `20` | `/ibcase history` 保留多少条最近奖品。 |
+| `cases.above` | `none` | 箱子上方：`none`（仅文字）· `key` · `preview`（奖品轮流）。 |
+| `cases.effect` / `effect-color` | `ring` / `""` | 箱子周围的粒子：`helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`；颜色 `#RRGGBB`。 |
+
+`animation`、`menu-animation` 为默认值；`animation`、`effect`、`effect-color`、`above` 和 `hologram` 可在 `cases-templates.yml` 中为每个箱子单独设置——箱子里的设置优先。
+
+权限：`ibeconomy.case.admin`（OP）—— 创建箱子、钥匙和图腾；`ibeconomy.case.use`（所有人）—— 开启。历史中的资金操作：`CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`。占位符：`%ibeco_case_keys_<模板>%`、`%ibeco_cases_opened%`。
 
 <a id="currency-files"></a>
 ## 货币文件
@@ -798,4 +829,4 @@
 
 **prices.yml** —— `default:` 所有地图的价格（`WHEAT: 2`）；`maps: <地图>:` 某张地图自己的价格，`0` —— 该地图不收购。未列出的物品不收购。名称为 Minecraft 材料名。
 
-**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。
+**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。

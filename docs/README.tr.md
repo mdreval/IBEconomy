@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar ve meslekler için bir ana para birimi, istediğin kadar ek para birimi (örneğin bağış parası), her harita için ayrı bakiye, faizli banka, çekler, döviz, ortak hesaplar, dupe koruması, yedekler ve web paneli. Tıklanabilir düğmeli, şablonlu animasyonlu hologramlar ve ek eklenti gerektirmeyen kendi NPC tüccarları. Ücretsiz; kaynak kodu okunabilir, ancak kopyalamak ve değiştirmek için yazarın izni gerekir.
+Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar ve meslekler için bir ana para birimi, istediğin kadar ek para birimi (örneğin bağış parası), her harita için ayrı bakiye, faizli banka, çekler, döviz, ortak hesaplar, dupe koruması, yedekler ve web paneli. Tıklanabilir düğmeli, şablonlu animasyonlu hologramlar ve ek eklenti gerektirmeyen kendi NPC tüccarları. Anahtarlı, süreli rütbeli ve büyülü totemli yerleşik kasalar. Ücretsiz; kaynak kodu okunabilir, ancak kopyalamak ve değiştirmek için yazarın izni gerekir.
 
 ## Özellikler
 
@@ -42,14 +42,16 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Discord ve web paneli](GUIDE.tr.md#discord-and-web)** | Discord webhook, DiscordSRV ile `!balance` ve `!top`, grafikli salt okunur web paneli |
 | **[Diller, komutlar, API](GUIDE.tr.md#languages-and-api)** | 10 dil, kendi komut adları ve takma adlar, geliştiriciler için API ve olaylar |
 | **[Tüccarlar (NPC)](GUIDE.tr.md#traders)** | [Dükkân](GUIDE.tr.md#trader-shop) · [Köylü penceresi](GUIDE.tr.md#trader-merchant) · [Görevliler](GUIDE.tr.md#trader-clerks) |
+| **[Kasalar ve totemler](GUIDE.tr.md#cases)** | [Anahtarlar](GUIDE.tr.md#case-keys) · [Ödüller](GUIDE.tr.md#case-prizes) · [Totemler](GUIDE.tr.md#totems) |
 
 ## Ekran görüntüleri
 
 <details>
-<summary><b>45 ekran görüntüsünü göster</b></summary>
+<summary><b>47 ekran görüntüsünü göster</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Hologram şablonları: kişisel bakiye, ekonomi, etkinlik, kurlar, hedef, şöhret salonu, pano, piyango, maden, emlak, sıralamalar, hazine, karşılama</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Düğmeler: arkadaş davet et, hepsini sat, bağış mağazası, sigorta, para gönder, koruma blokları, ödüller, geçmiş, ortak hesaplar, banka</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Beş hazır kasa: üstte yazı, çevrede parçacıklar — her birinin kendine ait</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Kasa menüleri, çark, kart seçme, blok üzerinde açılış, mağazada eşya anahtarlar ve /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı — adlar oyuncunun dilinde</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Hologram şablonları: kişisel bakiye, ekonomi, etkinlik, kurlar, hedef, şöhret salonu, pano, piyango, maden, emlak, sıralamalar, hazine, karşılama</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Düğmeler: arkadaş davet et, hepsini sat, bağış mağazası, sigorta, para gönder, koruma blokları, ödüller, geçmiş, ortak hesaplar, banka</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Her haritada bakiye</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Oyun süresi ödülü</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>En zengin oyuncular</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Banka</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Çek</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Çeki bozdurma</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>İşlem geçmişi</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Döviz kurları</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Yönetici menüsü</sub></td></tr>
@@ -139,6 +141,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/insurance [buy <gün>]` | `insure` | Ölümde para kaybına karşı sigorta | `ibeconomy.insurance` |
 | `/lend <oyuncu> <miktar> <yüzde> <gün>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Oyuncular arası borç | `ibeconomy.lend` |
 | `/promo <kod>` | `promocode` | Promosyon kodu kullan | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | Kasa anahtarların ve son ödüllerin | `ibeconomy.case.use` |
 
 </details>
 
@@ -174,9 +177,10 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/privat give <oyuncu> <tür> [miktar]` · `delete` · `list <oyuncu>` | Yönetici: korumalar |
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
-| `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
+| `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
 | `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
 | `/ibtrader create <id> [şablon\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Kasalar: bloğa yerleştir, anahtar ve totem ver, ödül ekle |
 | `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
 | `/ibeconomy reset ...` (1.2.0) | Sıfırlamadan önce: tüm bakiyelerin yedeği ve haritanın sıralaması sezon olarak kaydedilir |
 | `/realty add <bölge> sale <fiyat> [para] [dünya]` · `add <bölge> rent <fiyat> <gün> ...` · `remove\|free <bölge>` | WorldGuard bölgelerini pazara koy, kaldır, tahliye et |
@@ -236,6 +240,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
 | `ibeconomy.trader.use` | herkes | NPC tüccarlarla ticaret |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | herkes | Kasa açmak |
 | `ibeconomy.update.notify` | op | Girişte yeni IB Economy sürümü bildirimi |
 | `ibeconomy.topup` | kimse | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | herkes | 1.2.0 oyuncu komutları ve kazanç |
@@ -298,6 +304,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_earned_hour%` | Bu saat moblar ve cevherden kazanılan |
 | `%ibeco_goal_<hedef>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Sunucu hedefi |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Davet edilen, sayılan |
+| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Kasanın sanal anahtarları, açılan kasalar |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Sigorta: kalan süre, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Oyunculara borç, size borç |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Kendi bölgeleri, boş ilanlar |

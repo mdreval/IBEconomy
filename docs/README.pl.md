@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główna dla sklepów i prac, dowolna liczba dodatkowych (np. waluta za dotacje), osobne salda na każdej mapie, bank z odsetkami, czeki, wymiana walut, konta wspólne, ochrona przed dupem, kopie zapasowe i panel WWW. Animowane hologramy z szablonów z klikalnymi przyciskami i własni handlarze NPC bez dodatkowych pluginów. Darmowy; kod można czytać, ale kopiowanie i zmiany wymagają zgody autora.
+Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główna dla sklepów i prac, dowolna liczba dodatkowych (np. waluta za dotacje), osobne salda na każdej mapie, bank z odsetkami, czeki, wymiana walut, konta wspólne, ochrona przed dupem, kopie zapasowe i panel WWW. Animowane hologramy z szablonów z klikalnymi przyciskami i własni handlarze NPC bez dodatkowych pluginów. Wbudowane skrzynie z kluczami, rangami na czas i magicznymi totemami. Darmowy; kod można czytać, ale kopiowanie i zmiany wymagają zgody autora.
 
 ## Funkcje
 
@@ -42,14 +42,16 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 | **[Discord i panel web](GUIDE.pl.md#discord-and-web)** | Webhook Discord, `!balance` i `!top` przez DiscordSRV, panel web tylko do podglądu z wykresami |
 | **[Języki, komendy, API](GUIDE.pl.md#languages-and-api)** | 10 języków, własne nazwy komend i aliasy, API i zdarzenia dla deweloperów |
 | **[Handlarze (NPC)](GUIDE.pl.md#traders)** | [Sklep](GUIDE.pl.md#trader-shop) · [Okno wieśniaka](GUIDE.pl.md#trader-merchant) · [Urzędnicy](GUIDE.pl.md#trader-clerks) |
+| **[Skrzynie i totemy](GUIDE.pl.md#cases)** | [Klucze](GUIDE.pl.md#case-keys) · [Nagrody](GUIDE.pl.md#case-prizes) · [Totemy](GUIDE.pl.md#totems) |
 
 ## Zrzuty ekranu
 
 <details>
-<summary><b>Pokaż 45 zrzutów ekranu</b></summary>
+<summary><b>Pokaż 47 zrzutów ekranu</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Szablony hologramów: osobiste saldo, ekonomia, event, kursy, cel, galeria sław, tablica, loteria, kopalnia, nieruchomości, topki, skarbiec, powitanie</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Przyciski: zaproś znajomego, sprzedaj wszystko, sklep dotacji, ubezpieczenie, przelew, bloki działek, nagrody za głowę, historia, konta wspólne, bank</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Handlarze z szablonów: sklepy, urzędnicy, handlarz za monety</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Pięć wbudowanych skrzynek: napis u góry, cząsteczki wokół — każda ma swoje</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Menu skrzynek, koło, wybór karty, otwieranie na bloku, klucze-przedmioty w sklepie i /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Handlarze z szablonów: sklepy, urzędnicy, handlarz za monety — nazwy w języku gracza</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Szablony hologramów: osobiste saldo, ekonomia, event, kursy, cel, galeria sław, tablica, loteria, kopalnia, nieruchomości, topki, skarbiec, powitanie</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Przyciski: zaproś znajomego, sprzedaj wszystko, sklep dotacji, ubezpieczenie, przelew, bloki działek, nagrody za głowę, historia, konta wspólne, bank</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Saldo na każdej mapie</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Nagroda za czas gry</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Najbogatsi gracze</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Bank</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Czek</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Realizacja czeku</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Historia transakcji</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Kursy wymiany</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Menu admina</sub></td></tr>
@@ -139,6 +141,7 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/insurance [buy <dni>]` | `insure` | Ubezpieczenie od utraty przy śmierci | `ibeconomy.insurance` |
 | `/lend <gracz> <kwota> <procent> <dni>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Pożyczki między graczami | `ibeconomy.lend` |
 | `/promo <kod>` | `promocode` | Użyj kodu promocyjnego | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | Twoje klucze do skrzyń i ostatnie nagrody | `ibeconomy.case.use` |
 
 </details>
 
@@ -174,9 +177,10 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/privat give <gracz> <rodzaj> [ilość]` · `delete` · `list <gracz>` | Admin: działki |
 | `/lottery draw` | Rozlosuj loterię teraz |
 | `/loan info <gracz>` · `forgive <gracz>` | Zobacz lub umorz pożyczkę gracza |
-| `/ibeconomy open <gracz> <akcja>` | Otwórz menu graczowi: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` i inne (NPC innych pluginów, przyciski) |
+| `/ibeconomy open <gracz> <akcja>` | Otwórz menu graczowi: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` i inne (NPC innych pluginów, przyciski) |
 | `/ibholo create [nazwa] <szablon> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramy z 20 szablonów: topki, kopalnia, cel, loteria, skarbiec, event, tablica, osobiste saldo, przyciski; animacje, rozmiar, tło, akcja po kliknięciu (także `/ibe holo`) |
 | `/ibtrader create <id> [szablon\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Handlarze NPC: sklep za pieniądze, okno wieśniaka, urzędnicy otwierający menu |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Skrzynie: postaw na bloku, daj klucze i totemy, dodaj nagrody |
 | `ibtopup <gracz> <kwota> [id-płatności]` | Doładowanie dotacji z konsoli lub strony; ten sam id płatności nigdy nie jest wydany dwa razy |
 | `/ibeconomy reset ...` (1.2.0) | Przed wipem: kopia wszystkich sald i top mapy zapisany jako sezon |
 | `/realty add <region> sale <cena> [waluta] [świat]` · `add <region> rent <cena> <dni> ...` · `remove\|free <region>` | Wystaw regiony WorldGuard, zdejmij, eksmituj |
@@ -236,6 +240,8 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
 | `ibeconomy.trader.use` | wszyscy | Handel z handlarzami NPC |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | wszyscy | Otwierać skrzynie |
 | `ibeconomy.update.notify` | op | Informacja przy wejściu o nowej wersji IB Economy |
 | `ibeconomy.topup` | nikt | `ibtopup` od gracza (tylko przy `donations.console-only: false`); konsola go nie potrzebuje |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | wszyscy | Komendy graczy 1.2.0 i zarobki |
@@ -298,6 +304,7 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_earned_hour%` | Zarobione na mobach i rudach w tej godzinie |
 | `%ibeco_goal_<cel>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Cel serwera |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Zaproszeni, zaliczeni |
+| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Wirtualne klucze do skrzyni, otwarte skrzynie |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Ubezpieczenie: pozostały czas, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Winien graczom, winni tobie |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Własne regiony, wolne oferty |

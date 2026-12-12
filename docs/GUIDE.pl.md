@@ -28,8 +28,8 @@ Każde ustawienie z wartością domyślną: <a href="CONFIG.pl.md"><b>poradnik k
 | [/pay](#pay) · [/trade](#trade) · [Tabliczki](#signs) · [Konta](#shared-accounts) | [Sklep dotacji](#donation-shop) · [Doładowanie](#website-top-up) | **14. [Języki, komendy, API](#languages-and-api)** |
 | **4. [Bank i narzędzia finansowe](#bank-and-money-tools)** | [Subskrypcje](#subscriptions) | **15. [Handlarze (NPC)](#traders)** |
 | [Bank](#bank) · [Banknoty](#banknotes) · [Pożyczki](#loans) · [Ubezpieczenie](#insurance) | | [Sklep](#trader-shop) · [Okno wieśniaka](#trader-merchant) · [Urzędnicy](#trader-clerks) |
-| **5. [Zarabianie](#earning-money)** | | |
-| [Za czas gry](#playtime-reward) · [Dzienna](#daily-reward) · [Moby i ruda](#mobs-and-ore) | | |
+| **5. [Zarabianie](#earning-money)** | | **16. [Skrzynie i totemy](#cases)** |
+| [Za czas gry](#playtime-reward) · [Dzienna](#daily-reward) · [Moby i ruda](#mobs-and-ore) | | [Klucze](#case-keys) · [Nagrody](#case-prizes) · [Totemy](#totems) |
 | [Kopalnie](#mines) · [/sell](#sell) · [Nagrody za top](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ Gracze składają się razem: `/goal` pokazuje paski postępu, `/goal give fount
 <a id="donation-shop"></a>
 ### Sklep dotacji
 
-`/donateshop` — menu z `shop.yml`. Każdy towar: slot, ikona, nazwa, opis (`%price%`), cena, waluta, komendy konsoli (`%player%`, `%uuid%`), uprawnienie i `once` (jeden zakup na gracza).
+`/donateshop` — menu z `shop.yml`. Każdy towar: slot, ikona, nazwa, opis (`%price%`), cena, waluta, komendy konsoli (`%player%`, `%uuid%`), uprawnienie i `once` (jeden zakup na gracza). Teksty w języku gracza: `{t:klucz}` — linia z `lang/*.yml`, `{key:<szablon>}` — nazwa klucza do tej skrzynki. Klucze do skrzynek w sklepie są przedmiotami (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Sklep dotacji · pożyczki</sub></p>
 
@@ -734,6 +734,9 @@ Każdy szablon ma tytuł z gradientem, linię oddzielającą, kręcący się prz
 /ibholo set mine-1 background #B0000000     # albo none / default
 /ibholo set mine-1 icon DIAMOND             # albo none;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # szersze linie
+/ibholo set mine-1 box-width 300          # tło o stałej szerokości 300 px: tekst się zawija, tło nie skacze
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # stała wysokość w liniach i wewnętrzne marginesy
+/ibholo set mine-1 icon-offset 0.3        # ikona wyżej (-0.3 — niżej)
 /ibholo set mine-1 scale default            # wróć do szablonu
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Zdarzenia: `IBTransactionEvent` (anulowalne) i `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Teksty szablonów i klucze `{t:…}`
+
+Szablony hologramów, handlarzy i skrzyń pokazują teksty przez klucze typu `{t:ht-top-title}`. Klucz to linia z `lang/<język>.yml` w języku serwera (`language`; hologramy osobiste — w języku gracza), więc zmiana języka tłumaczy wszystko naraz. W plikach szablonów przy każdym kluczu jest podpowiedź z jego tekstem: `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Klucze | Gdzie |
+|---|---|
+| `ht-*` | hologramy (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | imiona handlarzy, podpisy i linia „kliknij” (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | nazwy skrzyń, rzadkości, magiczne totemy (`cases-templates.yml`) |
+
+- **Zmienić wszędzie:** znajdź klucz w `plugins/IBEconomy/lang/<język>.yml`, popraw tekst, `/ibe reload`. Zmienią się wszystkie hologramy, handlarze i skrzynie z tym kluczem.
+- **Zmienić tylko w jednym miejscu:** wpisz w szablonie własny tekst zamiast klucza, np. `name: "&e&lGórnik Jan"`. Własny tekst jest taki sam w każdym języku.
+- Aktualizacje nigdy nie nadpisują twoich tekstów: plugin tylko dopisuje brakujące nowe klucze.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ Weź do ręki to, co dostanie gracz: `/ibtrader addtrade <id> <cena> [cena2] [li
 
 `/ibtrader set <id> action bank` — kliknięcie otwiera bank (dowolna [akcja](#hologram-buttons)): bankier, kantor, agent nieruchomości, sprzedawca losów.
 
+
+```text
+/ibtrader create casedonate villager                # NPC, który otwiera skrzynię donate
+/ibtrader set casedonate action case:donate
+```
+
 ### Wygląd i zarządzanie
 
 ```text
@@ -918,9 +943,155 @@ Weź do ręki to, co dostanie gracz: `/ibtrader addtrade <id> <cena> [cena2] [li
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Hologram lub przycisk może otworzyć handlarza: `/ibholo set <nazwa> click trader:<id>`. Wszystko zapisuje się w `traders.yml`, zapas w `traders-state.yml`. → [Ustawienia](CONFIG.pl.md#traders)
+Hologram lub przycisk może otworzyć handlarza: `/ibholo set <nazwa> click trader:<id>`. Postawieni handlarze zapisują się w `traders.yml`, szablony w `traders-templates.yml`, zapas w `traders-state.yml`. → [Ustawienia](CONFIG.pl.md#traders) · [Teksty szablonów](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Handlarze z szablonów: sklepy, urzędnicy, handlarz za monety</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Handlarze z szablonów: sklepy, urzędnicy, handlarz za monety — nazwy w języku gracza</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Skrzynie i totemy
+
+Własne skrzynki, bez CrateReloaded i innych pluginów. Spójrz na dowolny blok — skrzynię, skrzynię Endu, shulkera, beczkę — i zrób z niego skrzynkę. Nad nim pojawią się nazwa i cena, wokół — cząsteczki. PPM otwiera menu z **wszystkimi nagrodami i szansami** oraz przyciskami „otwórz kluczem”, „otwórz za pieniądze”, „otwórz za darmo”.
+
+```text
+/ibcase create spawn1 donate          # blok, na który patrzysz, staje się skrzynią donate
+/ibcase create spawn2 common          # szablony: daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 wirtualne klucze; z item na końcu — klucze jako przedmiot
+/ibcase delete spawn1   ·   list   ·   additem <szablon> <rzadkość> <waga>   ·   givetotem <gracz> <totem> [dni]
+```
+
+| Szablon | Otwieranie | Zawartość |
+|---|---|---|
+| `daily` | za darmo raz dziennie | jedzenie, pieniądze, ruda, czasem klucz |
+| `common` · `rare` | klucz lub pieniądze z gry | ruda, pieniądze, totem nieśmiertelności, Vip na 1–3 dni, klucz donate |
+| `donate` | klucz lub rubiny | Vip, Vip+, Premium, Deluxe na 3–7 dni, magiczne totemy, zwrot rubinów |
+| `legendary` | klucz lub rubiny | Premium, Deluxe, Legend, Ultra; Legend na zawsze z małą szansą |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Pięć wbudowanych skrzynek: napis u góry, cząsteczki wokół — każda ma swoje</sub></p>
+
+<a id="case-animations"></a>
+### Animacje
+
+W `config.yml` jest animacja **domyślna** dla wszystkich skrzynek: `cases.animation` na bloku, `cases.menu-animation` bez bloku (hologram, NPC, `/ibe open`). Każda skrzynka może mieć **własną** `animation:` w `cases-templates.yml` — wtedy liczy się ona, reszta skrzynek zostaje domyślna. Wbudowane skrzynki: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Bez bloku `roulette`, `wheel`, `blind` i `quad` działają i tam, a `circle`, `spin` i `beam` zmieniają się na `menu-animation`. Epickie i legendarne nagrody mają fajerwerki i ogłoszenie na czacie i w Discordzie.
+
+| Animacja | Co widzą gracze |
+|---|---|
+| `circle` (domyślnie) | nagrody krążą nad blokiem i znikają po jednej; wylosowana unosi się do środka |
+| `spin` | przedmiot nad blokiem szybko się zmienia, zwalnia i zatrzymuje na nagrodzie |
+| `beam` | ze skrzyni wznosi się słup światła, nagroda wylatuje w górę z błyskiem |
+| `quad` | wokół gracza pojawiają się 4 skrzynie i otwierają się po kolei; nagroda jest w ostatniej |
+| `roulette` | menu-ruletka jak w CS:GO (domyślnie dla `menu-animation`) |
+| `wheel` | nagrody stoją w kole w menu, światło biegnie dookoła i zatrzymuje się na nagrodzie |
+| `blind` | 7 zakrytych kart — gracz sam wybiera jedną (po 20 sekundach odkryje się sama) |
+
+Podczas animacji na bloku wieko skrzyni, skrzyni Endu, shulkera lub beczki otwiera się i znów zamyka.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Menu skrzynek, koło, wybór karty, otwieranie na bloku, klucze-przedmioty w sklepie i /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### Wygląd skrzynki
+
+Każde ustawienie poniżej jest w sekcji `cases` w `config.yml` (domyślnie dla wszystkich skrzynek) i można je ustawić jednej skrzynce w `cases-templates.yml`. Linia skrzynki wygrywa; brak linii — wartość z `config.yml`. Inaczej te pliki się nie nadpisują.
+
+| Ustawienie | Wartości |
+|---|---|
+| `effect` | cząsteczki wokół skrzynki: `helix` (spirala) · `ring` (pierścień) · `vortex` (wir) · `beacon` (słup) · `sparkle` (iskry) · `flame` · `none`. Domyślnie `ring`; wbudowane: `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | kolor cząsteczek `"#RRGGBB"`; puste — własny kolor efektu |
+| `above` | co wisi nad skrzynką: `none` (tylko napis, domyślnie) · `key` (klucz) · `preview` (nagrody po kolei) |
+| `hologram` | napis nad skrzynką: `true` (domyślnie) / `false` |
+| `animation` | animacja otwierania, patrz tabela wyżej |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### Skrzynia jako przycisk-hologram lub NPC
+
+Skrzynia nie potrzebuje bloku: jej menu otwiera przycisk-hologram, handlarz albo NPC innego pluginu. Osobna skrzynia za dolary i osobna za rubiny to po prostu dwa szablony:
+
+```text
+/ibholo create case-dollars button case:common      # przycisk skrzyni za dolary
+/ibholo create case-donate button case:donate       # przycisk skrzyni donate
+/ibtrader create casedollars villager               # NPC, który otwiera skrzynię za dolary
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # NPC, który otwiera skrzynię donate
+/ibtrader set casedonate action case:donate
+/ibe open <gracz> case:donate                       # dla NPC innych pluginów (Citizens, ZNPCs…)
+```
+
+Przycisk i NPC pokazują nazwę swojej skrzyni („Zwykła skrzynia”, „Skrzynia donate”) w języku serwera; własną nazwę ustawia `/ibholo set <nazwa> title …` lub `/ibtrader set <id> name …`. Pieniądze z gry pobierane są z mapy, na której stoi gracz.
+
+<a id="case-editing"></a>
+### Edycja skrzyń
+
+- Cała zawartość jest w `cases-templates.yml`, sekcja `cases`: `price` i `currency` (`dollars` lub `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` i lista `rewards`. Potem — `/ibe reload`.
+- Nowa skrzynia — skopiuj szablon pod nową nazwą (`vip-case:`), zmień i postaw: `/ibcase create spawn3 vip-case`.
+- Dodaj przedmiot z ręki z nazwą i zaklęciami: `/ibcase additem <szablon> <rzadkość> <waga>`; im większa waga, tym częściej wypada — gracze widzą procenty w menu.
+- Postawione skrzynie są w `cases.yml` (świat, blok, szablon); `/ibcase delete <id>` usuwa skrzynię, blok zostaje zwykłym blokiem.
+
+<a id="case-prize-types"></a>
+### Co można włożyć do skrzyni
+
+Każda skrzynia — za dolary czy za rubiny — może zawierać dowolną z tych rzeczy. Jedna linia w `rewards` to jedna nagroda; `weight` to jej szansa, `rarity` — kolor i ogłoszenie:
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # przedmiot (albo z ręki: /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # pieniądze dowolnej waluty
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # ranga na 7 dni (bez time — na zawsze)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # klucz do innej skrzyni
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # magiczny totem na 3 dni
+  - {rarity: rare, weight: 8, xp: 15}                              # poziomy doświadczenia
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # dowolne komendy konsoli z własną nazwą i ikoną
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # kilka rzeczy w jednej nagrodzie
+```
+
+Własne magiczne totemy dodaj w sekcji `totems` (`effects`, `sell-bonus`, `keep-inventory`, `days`), własne rangi — w `ranks` (`weight`, `give`, `give-forever`).
+
+<a id="case-keys"></a>
+### Klucze
+
+- **Wirtualne** klucze są w bazie danych: nie zgubisz ich i nikt ich nie ukradnie. **Klucze-przedmioty** można dać, sprzedać i schować do skrzyni; nie da się ich postawić ani podrobić.
+- `/ibcase keys` — twoje klucze, `/ibcase history` — ostatnie nagrody. PPM na skrzynię z jej kluczem w ręce otwiera ją od razu.
+- **Sklep z dotacjami sprzedaje klucze-przedmioty** do każdej skrzynki z kluczem: `ibcase givekey %player% <szablon> 1 item` w `shop.yml`. Nazwa klucza i teksty sklepu są w języku gracza (`{key:donate}`, `{t:shop-price}`). Bez `item` komenda daje klucz wirtualny — wygodne dla adminów, nagród za topkę, kodów promocyjnych i doładowań na stronie.
+- Klucz wylosowany ze skrzynki jest **wirtualny**: czat pisze „wirtualny klucz” i podpowiada, gdzie go szukać (`/ibcase keys`, menu skrzynki).
+- Przycisk, hologram lub NPC otwiera menu skrzyni: `/ibholo set <nazwa> click case:donate`, `/ibe open <gracz> case:donate`.
+
+<a id="case-prizes"></a>
+### Nagrody, rangi i uczciwość
+
+- Nagroda to przedmiot (zapisany z ręki z nazwą i zaklęciami), pieniądze dowolnej waluty, ranga na czas (`{rank: vip, time: 7d}`), klucz do innej skrzyni, magiczny totem, poziomy doświadczenia albo dowolne komendy.
+- Rangi to grupy LuckPerms w `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra z wagami 30–55. Zmień ich nazwy i dodaj własne; ranga na czas używa `parent addtemp ... accumulate`, więc przedłuża tę, którą gracz już ma.
+- Jeśli wypadnie ranga **niższa** od tej, którą gracz ma, nagroda jest losowana ponownie (`lower-rank: reroll`, domyślnie). Z `lower-rank: compensate` gracz dostaje zwrot wydanego — klucz albo pieniądze — i może otworzyć jeszcze raz.
+- Gwarancja (`pity`): po N otwarciach z rzędu bez epickiej nagrody następna jest epicka lub lepsza. `daily-limit` — otwarć dziennie, `free-every-hours` — darmowe otwarcie.
+- Nagroda jest zapisywana przed animacją: jeśli gracz wyjdzie albo serwer się zatrzyma, dostanie ją przy następnym wejściu.
+
+<a id="totems"></a>
+### Totemy
+
+Zwykły **totem nieśmiertelności** to prosta nagroda. **Magiczne totemy** działają, gdy są w drugiej ręce, i znikają po upływie swoich dni (`totems` w `cases-templates.yml`):
+
+| Totem | Działanie |
+|---|---|
+| `luck` | Szczęście i **+20% pieniędzy** za `/sell` |
+| `miner` | Pośpiech II |
+| `night` | Noktowizja |
+| `speed` | Szybkość II i zwiększony skok |
+| `keeper` | wystarczy w ekwipunku: po śmierci rzeczy i doświadczenie zostają, totem pęka |
+
+Totemów nie da się rzucić ani postawić. Daj ręcznie: `/ibcase givetotem <gracz> luck 3`.
+
+Postawione skrzynie zapisują się w `cases.yml`, zawartość i ceny — w `cases-templates.yml`. → [Ustawienia](CONFIG.pl.md#cases) · [Teksty szablonów](#template-texts)
 
 ---
 

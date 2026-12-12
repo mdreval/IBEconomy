@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Plugin de economia com várias moedas para servidores de Minecraft. Uma moeda principal para lojas e empregos, quantas moedas extras quiser (por exemplo, uma de doações), saldos separados por mapa, banco com juros, cheques, câmbio, contas compartilhadas, proteção contra dupe, backups e painel web. Hologramas animados por modelos com botões clicáveis e comerciantes NPC próprios, sem plugins extras. Grátis; o código pode ser lido, mas copiar ou alterar exige permissão do autor.
+Plugin de economia com várias moedas para servidores de Minecraft. Uma moeda principal para lojas e empregos, quantas moedas extras quiser (por exemplo, uma de doações), saldos separados por mapa, banco com juros, cheques, câmbio, contas compartilhadas, proteção contra dupe, backups e painel web. Hologramas animados por modelos com botões clicáveis e comerciantes NPC próprios, sem plugins extras. Caixas embutidas com chaves, ranks temporários e totens mágicos. Grátis; o código pode ser lido, mas copiar ou alterar exige permissão do autor.
 
 ## Recursos
 
@@ -42,14 +42,16 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 | **[Discord e painel web](GUIDE.pt.md#discord-and-web)** | Webhook do Discord, `!balance` e `!top` via DiscordSRV, painel web só de leitura com gráficos |
 | **[Idiomas, comandos, API](GUIDE.pt.md#languages-and-api)** | 10 idiomas, nomes de comandos e apelidos próprios, API e eventos para desenvolvedores |
 | **[Comerciantes (NPC)](GUIDE.pt.md#traders)** | [Loja](GUIDE.pt.md#trader-shop) · [Janela de aldeão](GUIDE.pt.md#trader-merchant) · [Atendentes](GUIDE.pt.md#trader-clerks) |
+| **[Caixas e totens](GUIDE.pt.md#cases)** | [Chaves](GUIDE.pt.md#case-keys) · [Prêmios](GUIDE.pt.md#case-prizes) · [Totens](GUIDE.pt.md#totems) |
 
 ## Capturas de tela
 
 <details>
-<summary><b>Mostrar 45 capturas</b></summary>
+<summary><b>Mostrar 47 capturas</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Modelos de hologramas: saldo pessoal, economia, evento, câmbio, meta, hall da fama, quadro, loteria, mina, imóveis, tops, tesouro, boas-vindas</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Botões: convidar amigo, vender tudo, loja de doações, seguro, enviar dinheiro, blocos de proteção, recompensas, histórico, contas compartilhadas, banco</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Comerciantes dos modelos: lojas, atendentes, comerciante de moedas</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Cinco caixas incluídas: texto acima, partículas ao redor — cada uma com as suas</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Menus das caixas, a roda, escolher carta, abertura no bloco, chaves físicas na loja e /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Comerciantes dos modelos: lojas, atendentes, comerciante de moedas — nomes no idioma do jogador</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Modelos de hologramas: saldo pessoal, economia, evento, câmbio, meta, hall da fama, quadro, loteria, mina, imóveis, tops, tesouro, boas-vindas</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Botões: convidar amigo, vender tudo, loja de doações, seguro, enviar dinheiro, blocos de proteção, recompensas, histórico, contas compartilhadas, banco</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Saldo em cada mapa</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Recompensa por tempo de jogo</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Jogadores mais ricos</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Banco</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Cheque</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Descontar um cheque</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Histórico de transações</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Taxas de câmbio</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Menu de administrador</sub></td></tr>
@@ -139,6 +141,7 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/insurance [buy <dias>]` | `insure` | Seguro contra perda na morte | `ibeconomy.insurance` |
 | `/lend <jogador> <quantia> <porcentagem> <dias>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Empréstimos entre jogadores | `ibeconomy.lend` |
 | `/promo <código>` | `promocode` | Usar um código promocional | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | Suas chaves de caixas e últimos prêmios | `ibeconomy.case.use` |
 
 </details>
 
@@ -174,9 +177,10 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/privat give <jogador> <tipo> [quantidade]` · `delete` · `list <jogador>` | Admin: proteções |
 | `/lottery draw` | Sortear a loteria agora |
 | `/loan info <jogador>` · `forgive <jogador>` | Ver ou perdoar o empréstimo de um jogador |
-| `/ibeconomy open <jogador> <ação>` | Abrir um menu para um jogador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` e mais (NPCs de outros plugins, botões) |
+| `/ibeconomy open <jogador> <ação>` | Abrir um menu para um jogador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` e mais (NPCs de outros plugins, botões) |
 | `/ibholo create [nome] <modelo> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 20 modelos: tops, mina, meta, loteria, tesouro, evento, quadro, saldo pessoal, botões; animações, tamanho, fundo, ação ao clicar (também `/ibe holo`) |
 | `/ibtrader create <id> [modelo\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Comerciantes NPC: loja por dinheiro, janela de aldeão, atendentes que abrem menus |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Caixas: colocar num bloco, dar chaves e totens, adicionar prêmios |
 | `ibtopup <jogador> <quantia> [id-pagamento]` | Recarga de doação pelo console ou site; o mesmo id de pagamento nunca é entregue duas vezes |
 | `/ibeconomy reset ...` (1.2.0) | Antes do reset: backup de todos os saldos e top do mapa salvo como temporada |
 | `/realty add <região> sale <preço> [moeda] [mundo]` · `add <região> rent <preço> <dias> ...` · `remove\|free <região>` | Colocar regiões do WorldGuard no mercado, retirar, despejar |
@@ -236,6 +240,8 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
 | `ibeconomy.trader.use` | todos | Negociar com comerciantes NPC |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | todos | Abrir caixas |
 | `ibeconomy.update.notify` | op | Aviso ao entrar sobre nova versão do IB Economy |
 | `ibeconomy.topup` | ninguém | `ibtopup` por um jogador (só com `donations.console-only: false`); o console nunca precisa |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | todos | Comandos de jogador da 1.2.0 e ganhos |
@@ -298,6 +304,7 @@ Jogadores comuns não podem alterar saldos de outros: todo comando que faz isso 
 | `%ibeco_earned_hour%` | Ganho com mobs e minérios nesta hora |
 | `%ibeco_goal_<meta>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Meta do servidor |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Convidados, contados |
+| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Chaves virtuais de uma caixa, caixas abertas |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Seguro: tempo restante, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Devido a jogadores, devido a você |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Regiões próprias, ofertas livres |

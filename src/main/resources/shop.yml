@@ -15,47 +15,97 @@
 #   permission — купить может только игрок с этим правом (пусто — все) / only players with this permission can buy
 #   once       — true: купить можно один раз / true: can be bought only once
 #
-# Команды должны существовать на сервере (LuckPerms, CrateReloaded, CMI и т. д.) — замените примеры своими.
-# The commands must exist on your server (LuckPerms, CrateReloaded, CMI, ...) — replace the examples with yours.
+# Команды должны существовать на сервере (LuckPerms, CMI и т. д.) — замените примеры своими.
+# Ключ от кейса — встроенные кейсы IB Economy: ibcase givekey %player% <шаблон> 1 item (шаблоны — cases-templates.yml).
+#   item — ключ-предметом (его видно в инвентаре, можно передать); без item — виртуальный ключ (в базе, не теряется).
+# Тексты на языке игрока: {t:ключ} — строка из lang/*.yml, {key:шаблон} — название ключа от этого кейса.
+# The commands must exist on your server (LuckPerms, CMI, ...) — replace the examples with yours.
+# A case key — the built-in IB Economy cases: ibcase givekey %player% <template> 1 item (templates — cases-templates.yml).
+#   item — as a key item (seen in the inventory, can be passed on); without item — a virtual key (in the database, never lost).
+# Texts in the player's language: {t:key} — a line from lang/*.yml, {key:template} — the name of that case's key.
 
-title: "&8Донат-магазин / Donation shop"
+title: "{t:shop-title}"
 rows: 3
 
 items:
   vip:
-    slot: 11
+    slot: 10
     icon: GOLD_INGOT
     name: "&6VIP (30 дней / 30 days)"
     lore:
       - "&7Префикс и /kit vip"
       - "&7Prefix and /kit vip"
       - ""
-      - "&eЦена / Price: &f%price%"
+      - "&e{t:shop-price}: &f%price%"
     price: 300
     currency: ""
     commands:
       - "lp user %player% parent addtemp vip 30d"
     permission: ""
     once: false
-  key:
+  key-common:
+    slot: 12
+    icon: TRIPWIRE_HOOK
+    name: "&b{key:common}"
+    lore:
+      - "{t:shop-key-lore}"
+      - ""
+      - "&e{t:shop-price}: &f%price%"
+    price: 500
+    currency: "dollars"
+    commands:
+      - "ibcase givekey %player% common 1 item"
+    permission: ""
+    once: false
+  key-rare:
     slot: 13
     icon: TRIPWIRE_HOOK
-    name: "&bКлюч от кейса / Crate key"
+    name: "&b{key:rare}"
     lore:
-      - "&eЦена / Price: &f%price%"
+      - "{t:shop-key-lore}"
+      - ""
+      - "&e{t:shop-price}: &f%price%"
+    price: 2500
+    currency: "dollars"
+    commands:
+      - "ibcase givekey %player% rare 1 item"
+    permission: ""
+    once: false
+  key-donate:
+    slot: 14
+    icon: TRIPWIRE_HOOK
+    name: "&b{key:donate}"
+    lore:
+      - "{t:shop-key-lore}"
+      - ""
+      - "&e{t:shop-price}: &f%price%"
     price: 50
     currency: ""
     commands:
-      - "crate give %player% donate 1"
+      - "ibcase givekey %player% donate 1 item"
+    permission: ""
+    once: false
+  key-legendary:
+    slot: 15
+    icon: TRIPWIRE_HOOK
+    name: "&b{key:legendary}"
+    lore:
+      - "{t:shop-key-lore}"
+      - ""
+      - "&e{t:shop-price}: &f%price%"
+    price: 200
+    currency: ""
+    commands:
+      - "ibcase givekey %player% legendary 1 item"
     permission: ""
     once: false
   starter:
-    slot: 15
+    slot: 16
     icon: CHEST
     name: "&aСтартовый набор / Starter kit"
     lore:
       - "&7Только один раз / Only once"
-      - "&eЦена / Price: &f%price%"
+      - "&e{t:shop-price}: &f%price%"
     price: 20
     currency: ""
     commands:

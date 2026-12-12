@@ -87,16 +87,44 @@ public final class DonationShop extends Feature {
         });
     }
 
+    private static final java.util.regex.Pattern KEY_TOKEN = java.util.regex.Pattern.compile("\\{key:([A-Za-z0-9_-]+)}");
+
+    /**
+     * Текст на языке игрока: {t:ключ} — строка из lang, {key:шаблон} — название ключа от кейса.
+     * Text in the player's language: {t:key} — a lang line, {key:template} — the case key name.
+     */
+    String localize(String text, Player player) {
+        if (text == null) {
+            return "";
+        }
+        String out = text;
+        if (out.contains("{key:")) {
+            Cases cases = this.plugin.extras() == null ? null : this.plugin.extras().cases();
+            java.util.regex.Matcher matcher = KEY_TOKEN.matcher(out);
+            StringBuilder built = new StringBuilder();
+            while (matcher.find()) {
+                String id = matcher.group(1);
+                matcher.appendReplacement(built, java.util.regex.Matcher.quoteReplacement(cases == null ? id : cases.keyName(id, player)));
+            }
+            matcher.appendTail(built);
+            out = built.toString();
+        }
+        String language = this.plugin.lang().languageOf(player);
+        return Text.color(Traders.translate(out, key -> this.plugin.lang().raw(language, key)));
+    }
+
     public void open(Player player) {
         int rows = Math.max(1, Math.min(6, this.shop.getInt("rows", 3)));
-        Menu menu = new Menu(rows, Text.color(this.shop.getString("title", "&8Shop")));
+        Menu menu = new Menu(rows, this.localize(this.shop.getString("title", "&8Shop"), player));
         for (Offer offer : this.offers()) {
             Currency currency = this.currency(offer.currency().isBlank() ? null : offer.currency());
             List<String> lore = new ArrayList<>();
             for (String line : offer.lore()) {
-                lore.add(Text.color(line.replace("%price%", currency.format(offer.price()))));
+                for (String part : this.localize(line.replace("%price%", currency.format(offer.price())), player).split("\n", -1)) {
+                    lore.add(part);
+                }
             }
-            menu.set(offer.slot(), Menu.item(offer.icon(), Text.color(offer.name()), lore), click -> this.buy(click.player(), offer));
+            menu.set(offer.slot(), Menu.item(offer.icon(), this.localize(offer.name(), player), lore), click -> this.buy(click.player(), offer));
         }
         menu.open(player);
     }
@@ -110,7 +138,7 @@ public final class DonationShop extends Feature {
             return;
         }
         Currency currency = this.currency(offer.currency().isBlank() ? null : offer.currency());
-        String description = this.plugin.lang().get(player, "shop-confirm", "%item%", Text.color(offer.name()), "%price%", currency.format(offer.price()));
+        String description = this.plugin.lang().get(player, "shop-confirm", "%item%", this.localize(offer.name(), player), "%price%", currency.format(offer.price()));
         player.closeInventory();
         ConfirmMenu.open(this.plugin, player, description, () -> this.plugin.tasks().async(() -> this.pay(player, offer, currency)));
     }
@@ -135,7 +163,7 @@ public final class DonationShop extends Feature {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", name).replace("%uuid%", player.getUniqueId().toString()));
             }
         });
-        this.send(player, "shop-bought", "%item%", Text.color(offer.name()), "%price%", currency.format(offer.price()));
+        this.send(player, "shop-bought", "%item%", this.localize(offer.name(), player), "%price%", currency.format(offer.price()));
         this.plugin.audit(name + " bought " + offer.id() + " for " + offer.price().toPlainString() + " " + currency.id());
     }
 }

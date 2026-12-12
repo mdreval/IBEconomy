@@ -28,8 +28,8 @@ Cada configuração com seu valor padrão: <a href="CONFIG.pt.md"><b>guia de con
 | [/pay](#pay) · [/trade](#trade) · [Placas](#signs) · [Contas](#shared-accounts) | [Loja de doações](#donation-shop) · [Recarga](#website-top-up) | **14. [Idiomas, comandos, API](#languages-and-api)** |
 | **4. [Banco e ferramentas de dinheiro](#bank-and-money-tools)** | [Assinaturas](#subscriptions) | **15. [Comerciantes (NPC)](#traders)** |
 | [Banco](#bank) · [Cédulas](#banknotes) · [Empréstimos](#loans) · [Seguro](#insurance) | | [Loja](#trader-shop) · [Janela de aldeão](#trader-merchant) · [Atendentes](#trader-clerks) |
-| **5. [Ganhar dinheiro](#earning-money)** | | |
-| [Tempo de jogo](#playtime-reward) · [Diária](#daily-reward) · [Mobs e minério](#mobs-and-ore) | | |
+| **5. [Ganhar dinheiro](#earning-money)** | | **16. [Caixas e totens](#cases)** |
+| [Tempo de jogo](#playtime-reward) · [Diária](#daily-reward) · [Mobs e minério](#mobs-and-ore) | | [Chaves](#case-keys) · [Prêmios](#case-prizes) · [Totens](#totems) |
 | [Minas](#mines) · [/sell](#sell) · [Prêmios do top](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ Os jogadores contribuem juntos: `/goal` mostra barras de progresso, `/goal give 
 <a id="donation-shop"></a>
 ### Loja de doações
 
-`/donateshop` — um menu de `shop.yml`. Cada item: slot, ícone, nome, descrição (`%price%`), preço, moeda, comandos de console (`%player%`, `%uuid%`), permissão e `once` (uma compra por jogador).
+`/donateshop` — um menu de `shop.yml`. Cada item: slot, ícone, nome, descrição (`%price%`), preço, moeda, comandos de console (`%player%`, `%uuid%`), permissão e `once` (uma compra por jogador). Textos no idioma do jogador: `{t:chave}` — uma linha de `lang/*.yml`, `{key:<modelo>}` — o nome da chave dessa caixa. As chaves de caixas na loja são físicas (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Loja de doações · empréstimos</sub></p>
 
@@ -734,6 +734,9 @@ Cada modelo tem um título em degradê, uma linha separadora, um item girando no
 /ibholo set mine-1 background #B0000000     # ou none / default
 /ibholo set mine-1 icon DIAMOND             # ou none;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # linhas mais largas
+/ibholo set mine-1 box-width 300          # fundo fixo de 300 px: o texto quebra a linha, o fundo não pula
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # altura fixa em linhas e margem interna
+/ibholo set mine-1 icon-offset 0.3        # ícone mais alto (-0.3 — mais baixo)
 /ibholo set mine-1 scale default            # voltar ao modelo
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Eventos: `IBTransactionEvent` (cancelável) e `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Textos dos modelos e chaves `{t:…}`
+
+Os modelos de hologramas, comerciantes e caixas mostram textos por chaves como `{t:ht-top-title}`. Uma chave é uma linha de `lang/<idioma>.yml` no idioma do servidor (`language`; hologramas pessoais — no idioma do jogador), então trocar o idioma traduz tudo de uma vez. Nos arquivos de modelos, cada chave tem uma dica com seu texto: `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Chaves | Onde |
+|---|---|
+| `ht-*` | hologramas (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | nomes dos comerciantes, subtítulos e a linha "clique" (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | nomes das caixas, raridades, totens mágicos (`cases-templates.yml`) |
+
+- **Mudar em todo lugar:** procure a chave em `plugins/IBEconomy/lang/<idioma>.yml`, edite o texto, `/ibe reload`. Todos os hologramas, comerciantes e caixas com essa chave mudam.
+- **Mudar em um só lugar:** escreva seu próprio texto no modelo em vez da chave, por exemplo `name: "&e&lMinerador Zé"`. Um texto próprio é igual em qualquer idioma.
+- Atualizações nunca sobrescrevem seus textos: o plugin só adiciona chaves novas que faltam.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ Segure o que o jogador vai receber: `/ibtrader addtrade <id> <preço> [preço2] 
 
 `/ibtrader set <id> action bank` — um clique abre o banco (qualquer [ação](#hologram-buttons)): banqueiro, cambista, corretor de imóveis, vendedor de loteria.
 
+
+```text
+/ibtrader create casedonate villager                # um NPC que abre a caixa de doação
+/ibtrader set casedonate action case:donate
+```
+
 ### Aparência e gestão
 
 ```text
@@ -918,9 +943,155 @@ Segure o que o jogador vai receber: `/ibtrader addtrade <id> <preço> [preço2] 
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Um holograma ou botão pode abrir um comerciante: `/ibholo set <nome> click trader:<id>`. Tudo é salvo em `traders.yml`, o estoque em `traders-state.yml`. → [Configurações](CONFIG.pt.md#traders)
+Um holograma ou botão pode abrir um comerciante: `/ibholo set <nome> click trader:<id>`. Comerciantes colocados são salvos em `traders.yml`, modelos em `traders-templates.yml`, o estoque em `traders-state.yml`. → [Configurações](CONFIG.pt.md#traders) · [Textos dos modelos](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Comerciantes dos modelos: lojas, atendentes, comerciante de moedas</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Comerciantes dos modelos: lojas, atendentes, comerciante de moedas — nomes no idioma do jogador</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Caixas e totens
+
+Caixas próprias, sem CrateReloaded nem outros plugins. Olhe para qualquer bloco — um baú, um baú do End, um shulker, um barril — e transforme-o em caixa. Acima aparecem o nome e o preço, ao redor partículas. Um clique direito abre um menu com **todos os prêmios e chances** e botões «abrir com chave», «abrir por dinheiro», «abrir grátis».
+
+```text
+/ibcase create spawn1 donate          # o bloco para o qual você olha vira uma caixa de doação
+/ibcase create spawn2 common          # modelos: daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 chaves virtuais; com item no fim — chaves como item
+/ibcase delete spawn1   ·   list   ·   additem <modelo> <raridade> <peso>   ·   givetotem <jogador> <totem> [dias]
+```
+
+| Modelo | Como abre | Conteúdo |
+|---|---|---|
+| `daily` | grátis uma vez por dia | comida, dinheiro, minério, às vezes uma chave |
+| `common` · `rare` | chave ou dinheiro do jogo | minério, dinheiro, totem da imortalidade, Vip por 1–3 dias, uma chave de doação |
+| `donate` | chave ou rubis | Vip, Vip+, Premium, Deluxe por 3–7 dias, totens mágicos, rubis de volta |
+| `legendary` | chave ou rubis | Premium, Deluxe, Legend, Ultra; Legend para sempre com pouca chance |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Cinco caixas incluídas: texto acima, partículas ao redor — cada uma com as suas</sub></p>
+
+<a id="case-animations"></a>
+### Animações
+
+O `config.yml` guarda o **padrão** para todas as caixas: `cases.animation` em um bloco, `cases.menu-animation` sem bloco (holograma, NPC, `/ibe open`). Cada caixa pode ter **a sua** `animation:` em `cases-templates.yml` — então vale ela, e as outras caixas mantêm o padrão. As caixas incluídas: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Sem bloco, `roulette`, `wheel`, `blind` e `quad` também funcionam; `circle`, `spin` e `beam` viram `menu-animation`. Prêmios épicos e lendários têm fogos de artifício e anúncio no chat e no Discord.
+
+| Animação | O que os jogadores veem |
+|---|---|
+| `circle` (padrão) | os prêmios giram sobre o bloco e somem um a um; o sorteado sobe ao centro |
+| `spin` | o item sobre o bloco muda rápido, desacelera e para no prêmio |
+| `beam` | uma coluna de luz sobe da caixa, o prêmio voa para cima com um clarão |
+| `quad` | 4 baús aparecem em volta do jogador e abrem um após o outro; o prêmio está no último |
+| `roulette` | um menu de roleta como no CS:GO (padrão para `menu-animation`) |
+| `wheel` | os prêmios ficam em círculo no menu, uma luz gira e para no prêmio |
+| `blind` | 7 cartas fechadas — o jogador escolhe uma (após 20 segundos abre sozinha) |
+
+Durante uma animação no bloco, a tampa do baú, baú do End, shulker ou barril abre e fecha de novo.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Menus das caixas, a roda, escolher carta, abertura no bloco, chaves físicas na loja e /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### A aparência de uma caixa
+
+Cada ajuste abaixo está na seção `cases` do `config.yml` (padrão para todas as caixas) e pode ser definido para uma caixa em `cases-templates.yml`. A linha da caixa vale; sem linha — o padrão do `config.yml`. Os dois arquivos não se sobrepõem de outra forma.
+
+| Ajuste | Valores |
+|---|---|
+| `effect` | partículas ao redor da caixa: `helix` (espiral) · `ring` (anel) · `vortex` (redemoinho) · `beacon` (coluna) · `sparkle` (faíscas) · `flame` · `none`. Padrão `ring`; as incluídas: `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | cor das partículas `"#RRGGBB"`; vazio — a cor própria do efeito |
+| `above` | o que flutua sobre a caixa: `none` (só o texto, padrão) · `key` (a chave) · `preview` (prêmios em sequência) |
+| `hologram` | o texto sobre a caixa: `true` (padrão) / `false` |
+| `animation` | a animação de abertura, veja a tabela acima |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### Uma caixa como botão-holograma ou NPC
+
+Uma caixa não precisa de bloco: um botão-holograma, um comerciante ou o NPC de outro plugin abre o menu dela. Uma caixa por dólares e outra por rubis são simplesmente dois modelos:
+
+```text
+/ibholo create case-dollars button case:common      # um botão para a caixa por dólares
+/ibholo create case-donate button case:donate       # um botão para a caixa de doação
+/ibtrader create casedollars villager               # um NPC que abre a caixa por dólares
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # um NPC que abre a caixa de doação
+/ibtrader set casedonate action case:donate
+/ibe open <jogador> case:donate                     # para NPCs de outros plugins (Citizens, ZNPCs…)
+```
+
+O botão e o NPC mostram o nome da sua caixa ("Caixa comum", "Caixa de doação") no idioma do servidor; um nome próprio com `/ibholo set <nome> title …` ou `/ibtrader set <id> name …`. O dinheiro do jogo é tirado do mapa onde o jogador está.
+
+<a id="case-editing"></a>
+### Editar caixas
+
+- Todo o conteúdo fica em `cases-templates.yml`, seção `cases`: `price` e `currency` (`dollars` ou `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` e a lista `rewards`. Depois — `/ibe reload`.
+- Uma caixa nova — copie um modelo com outro nome (`vip-case:`), altere e coloque: `/ibcase create spawn3 vip-case`.
+- Adicionar um item da mão com nome e encantamentos: `/ibcase additem <modelo> <raridade> <peso>`; quanto maior o peso, mais vezes sai — os jogadores veem as porcentagens no menu.
+- Caixas colocadas ficam em `cases.yml` (mundo, bloco, modelo); `/ibcase delete <id>` remove a caixa, o bloco volta a ser normal.
+
+<a id="case-prize-types"></a>
+### O que dá para colocar numa caixa
+
+Qualquer caixa — por dólares ou por rubis — pode ter qualquer coisa desta lista. Uma linha em `rewards` é um prêmio; `weight` é a chance, `rarity` a cor e o anúncio:
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # um item (ou da mão: /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # dinheiro de qualquer moeda
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # um rank por 7 dias (sem time — para sempre)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # uma chave de outra caixa
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # um totem mágico por 3 dias
+  - {rarity: rare, weight: 8, xp: 15}                              # níveis de XP
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # quaisquer comandos de console com nome e ícone próprios
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # várias coisas num prêmio
+```
+
+Seus totens mágicos vão na seção `totems` (`effects`, `sell-bonus`, `keep-inventory`, `days`), seus ranks em `ranks` (`weight`, `give`, `give-forever`).
+
+<a id="case-keys"></a>
+### Chaves
+
+- Chaves **virtuais** ficam no banco de dados: não se perdem nem são roubadas. Chaves **item** podem ser dadas, vendidas e guardadas num baú; não podem ser colocadas nem falsificadas.
+- `/ibcase keys` — suas chaves, `/ibcase history` — seus últimos prêmios. Um clique direito na caixa com a chave dela na mão abre na hora.
+- **A loja de doações vende chaves físicas** de todas as caixas com chave: `ibcase givekey %player% <modelo> 1 item` no `shop.yml`. O nome da chave e os textos da loja seguem o idioma do jogador (`{key:donate}`, `{t:shop-price}`). Sem `item`, o comando dá uma chave virtual — útil para admins, prêmios do top, códigos promocionais e recargas no site.
+- Uma chave ganha numa caixa é **virtual**: o chat diz «chave virtual» e mostra onde ela está (`/ibcase keys`, o menu da caixa).
+- Um botão, holograma ou NPC abre o menu de uma caixa: `/ibholo set <nome> click case:donate`, `/ibe open <jogador> case:donate`.
+
+<a id="case-prizes"></a>
+### Prêmios, ranks e justiça
+
+- Um prêmio é um item (salvo da mão com nome e encantamentos), dinheiro de qualquer moeda, um rank por um tempo (`{rank: vip, time: 7d}`), uma chave de outra caixa, um totem mágico, níveis de XP ou quaisquer comandos.
+- Os ranks são grupos do LuckPerms em `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra com pesos 30–55. Renomeie-os e adicione os seus; um rank temporário usa `parent addtemp ... accumulate` e prolonga o que o jogador já tem.
+- Se sair um rank **menor** que o do jogador, o prêmio é sorteado de novo (`lower-rank: reroll`, padrão). Com `lower-rank: compensate` o jogador recebe de volta o que gastou — a chave ou o dinheiro — e pode abrir de novo.
+- Garantia (`pity`): depois de N aberturas seguidas sem prêmio épico, a próxima é épica ou melhor. `daily-limit` — aberturas por dia, `free-every-hours` — uma abertura grátis.
+- O prêmio é salvo antes da animação: se o jogador sair ou o servidor parar, ele o recebe na próxima entrada.
+
+<a id="totems"></a>
+### Totens
+
+O **totem da imortalidade** comum é um prêmio simples. **Totens mágicos** funcionam enquanto estão na mão secundária e somem quando acabam seus dias (`totems` em `cases-templates.yml`):
+
+| Totem | Efeito |
+|---|---|
+| `luck` | Sorte e **+20% de dinheiro** no `/sell` |
+| `miner` | Pressa II |
+| `night` | Visão noturna |
+| `speed` | Velocidade II e super pulo |
+| `keeper` | em qualquer lugar do inventário: ao morrer, itens e XP ficam, o totem quebra |
+
+Totens não podem ser jogados nem colocados. Dar manualmente: `/ibcase givetotem <jogador> luck 3`.
+
+Caixas colocadas são salvas em `cases.yml`; conteúdo e preços, em `cases-templates.yml`. → [Configurações](CONFIG.pt.md#cases) · [Textos dos modelos](#template-texts)
 
 ---
 

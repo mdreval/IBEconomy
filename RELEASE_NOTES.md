@@ -1,47 +1,51 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.3.0" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.3.1" alt="IB Economy"></p>
 
-## IB Economy 1.3.0
+## IB Economy 1.3.1
 
 **English**
 
-Replace the jar and restart the server. New settings (`holograms`, `traders`) are added to `config.yml` by themselves; your values stay as they are. Holograms you already placed keep working.
+Replace the jar and restart the server. The new `cases` section is added to `config.yml` by itself; your values stay as they are.
 
-Hologram templates
-- 20 ready templates: `top`, `week`, `day`, `tops` (pages), `mine`, `goal`, `lottery`, `toprewards`, `halloffame`, `bounties`, `treasury`, `economy`, `exchange`, `realty`, `event` (countdown), `info` (your own lines), `balance`, `daily`, `welcome`, `button`. `/ibholo create [name] <template> [argument]`, `/ibholo templates`.
-- Animations: shimmer, gradient, wave, rainbow, pulse, blink, typewriter, scroll; a spinning item on top, background, size. `/ibholo set <name> animation|scale|background|icon|motion|width ...`; all animations off with `holograms.animations: false`.
-- Personal holograms: one hologram, every player sees their own balance, streak and name. Any placeholder works, PlaceholderAPI too.
-- Clickable holograms and buttons: `/ibholo set <name> click <action>` opens the bank, top, shop, lottery, daily reward, a trader or runs a command. A top opens the top of the map it shows. Exchange, goal, lottery, insurance and bounty clicks send chat buttons that put the command into the chat line (`/exchange rubies dollars `, `/lottery buy 1`...).
-- The same hologram can stand in any number of places: a taken name gets a free one (`top-3`).
-- Texts, colours and your own templates: `holograms-templates.yml`.
+> [!IMPORTANT]
+> **Traders now use two files.** On the first start an old `traders.yml` is split by itself: placed traders stay in `traders.yml` (position, mob, goods, actions are not touched), presets move to the new `traders-templates.yml`. A copy of the old file is kept as `traders.yml.1.3.0.bak`. The names and subtitles of traders made from presets become keys like `{t:trader-preset-farmer}` and follow `language` in `config.yml`, so switching the language translates them. Want your own wording? Change `trader-preset-*` / `trader-sub-*` in `lang/<language>.yml`, or write your own text in `traders.yml` (placed traders) or `traders-templates.yml` (presets).
 
-NPC traders (no extra plugins)
-- `/ibtrader create <id> [preset|mob]`: a villager (any profession and biome), wandering trader, piglin or another mob that stands still, turns to players and has an animated name.
-- Shop for money: buy and sell, stock with restock, daily limits, floating buy price, commands for sale. Villager window: item for item, IB Economy coins as a price. Clerks: banker, exchanger, realtor, lottery seller open their menu.
-- 12 presets in `traders.yml`: ore buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor, privat seller, lottery, coin merchant. Bedrock players click them as usual. Traders appear even where WorldGuard forbids mobs (`mob-spawning deny`) and can't be moved or hurt.
+Cases (no extra plugins)
+- `/ibcase create <id> <template>` turns the block you look at into a case: its name and price above it, particles around it. Templates: `daily` (free once a day), `common` and `rare` (game money), `donate` and `legendary` (rubies).
+- A right click shows every prize with its chance and buttons to open with a key, for money or for free. Keys are virtual (kept in the database) or items: `/ibcase givekey <player> <template> [amount] [virtual|item]`. `/ibcase keys`, `/ibcase history`.
+- Prizes: items, money, timed LuckPerms ranks (Vip … Ultra, renamable), keys, magic totems, XP, commands. A rank lower than the player's own is re-rolled, or the cost is given back with `lower-rank: compensate`. Guarantee after N opens, daily limit, announcements in chat and Discord.
+- 7 animations — `circle`, `spin`, `beam` (a column of light), `quad` (4 chests around the player), menus `roulette`, `wheel`, `blind` (pick a card) — and 7 particle effects: `helix`, `ring`, `vortex`, `beacon`, `sparkle`, `flame`, `none`. `config.yml` holds the default; each case can have its own `animation`, `effect`, `effect-color`, `above` and `hologram` in `cases-templates.yml` — a line in the case wins. The built-in cases each have their own animation and particles. The lid of a chest, shulker or barrel opens during the animation. A prize is saved before the animation and given on the next join if the player leaves.
+- Magic totems with a time limit: luck (+20% for `/sell`), miner, night, wind, keeper (keeps items on death). The plain totem of undying is a prize too.
+- Files: `cases-templates.yml` (what is inside, prices, ranks, totems), `cases.yml` (placed cases). A case without a block: `/ibholo create <name> button case:donate`, `/ibtrader set <id> action case:donate`, `/ibe open <player> case:donate`. The button and the NPC show the case name in the server language.
+- The donation shop sells item keys to every case with a key; shop texts and key names follow the player's language. On the first start `shop.yml` is updated once: the old default key line becomes an item key (`ibcase givekey %player% donate 1 item`), keys to the other cases go into free slots. Your own goods and commands are not touched. A key won from a case is virtual, and the chat says so.
 
-Other
-- `/ibe open <player> <action>` knows all menus: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:` / `console:` and more — for NPCs of other plugins.
-- New history types `TRADER_BUY` / `TRADER_SELL`; trader sales count in week/day tops and income tax.
-- New permissions: `ibeconomy.trader.admin` (op), `ibeconomy.trader.use` (everyone).
+Holograms
+- A fixed window: `box-width`, `box-rows`, inner `padding`, `padding-top`, `padding-bottom` — text wraps inside, the background no longer jumps when a line changes. `icon-offset` moves the top icon up or down. All are 0 by default and are added to every template in `holograms-templates.yml` by themselves.
+
+Fixes
+- Lottery messages name the map (draw postponed, `/lottery`, admin report).
+- Traders and cases of a world that is not loaded yet are no longer erased from the file when it is saved.
+- New permissions: `ibeconomy.case.admin` (op), `ibeconomy.case.use` (everyone). New history types `CASE_OPEN`, `CASE_WIN`, `CASE_REFUND`.
 
 **Русский**
 
-Замените jar и перезапустите сервер. Новые настройки (`holograms`, `traders`) добавятся в `config.yml` сами; ваши значения не меняются. Уже поставленные голограммы продолжают работать.
+Замените jar и перезапустите сервер. Новый раздел `cases` добавится в `config.yml` сам; ваши значения не меняются.
 
-Шаблоны голограмм
-- 20 готовых шаблонов: `top`, `week`, `day`, `tops` (страницы), `mine`, `goal`, `lottery`, `toprewards`, `halloffame`, `bounties`, `treasury`, `economy`, `exchange`, `realty`, `event` (обратный отсчёт), `info` (свои строки), `balance`, `daily`, `welcome`, `button`. `/ibholo create [имя] <шаблон> [аргумент]`, `/ibholo templates`.
-- Анимации: перелив, градиент, волна, радуга, пульс, мигание, печатная машинка, бегущая строка; вращающийся предмет сверху, фон, размер. `/ibholo set <имя> animation|scale|background|icon|motion|width ...`; все анимации выключаются `holograms.animations: false`.
-- Личные голограммы: одна голограмма, каждый видит свой баланс, серию и ник. Работает любой плейсхолдер, и PlaceholderAPI тоже.
-- Кликабельные голограммы и кнопки: `/ibholo set <имя> click <действие>` открывает банк, топ, магазин, лотерею, ежедневную награду, торговца или выполняет команду. Топ открывает топ той карты, которую показывает. Клик по обмену, цели, лотерее, страховке и наградам за голову присылает в чат кнопки, которые вставляют команду в строку чата (`/exchange rubies dollars `, `/lottery buy 1`...).
-- Одинаковую голограмму можно ставить сколько угодно раз: занятое имя заменяется свободным (`top-3`).
-- Тексты, цвета и свои шаблоны: `holograms-templates.yml`.
+> [!IMPORTANT]
+> **Торговцы теперь в двух файлах.** При первом запуске старый `traders.yml` делится сам: поставленные торговцы остаются в `traders.yml` (место, моб, товары, действия не меняются), заготовки переезжают в новый `traders-templates.yml`. Копия старого файла сохраняется как `traders.yml.1.3.0.bak`. Названия и подписи торговцев из заготовок становятся ключами вида `{t:trader-preset-farmer}` и показываются на языке `language` из `config.yml` — при смене языка они переводятся. Хотите свои слова? Измените `trader-preset-*` / `trader-sub-*` в `lang/<язык>.yml` или впишите свой текст в `traders.yml` (поставленные торговцы) или `traders-templates.yml` (заготовки).
 
-NPC-торговцы (без сторонних плагинов)
-- `/ibtrader create <id> [шаблон|моб]`: житель (любая профессия и биом), странствующий торговец, пиглин или другой моб стоит на месте, поворачивается к игрокам, над головой анимированное имя.
-- Магазин за деньги: покупка и продажа, запас с пополнением, дневные лимиты, плавающая цена скупки, продажа команд. Окно жителя: вещь за вещь, монеты IB Economy как цена. Служащие: банкир, меняла, риелтор, продавец лотереи открывают своё меню.
-- 12 шаблонов в `traders.yml`: скупщик руды, фермер, рыбак, охотник, лесоруб, кузнец, банкир, меняла, риелтор, продавец приватов, лотерея, торговец за монеты. Игроки Bedrock кликают как обычно. Торговцы появляются даже там, где мобов запрещает WorldGuard (`mob-spawning deny`), их нельзя сдвинуть или ударить.
+Кейсы (без сторонних плагинов)
+- `/ibcase create <id> <шаблон>` превращает блок, на который вы смотрите, в кейс: сверху название и цена, вокруг частицы. Шаблоны: `daily` (бесплатно раз в день), `common` и `rare` (игровые деньги), `donate` и `legendary` (рубины).
+- ПКМ показывает все призы с шансами и кнопки: открыть ключом, за деньги или бесплатно. Ключи — виртуальные (в базе) или предметом: `/ibcase givekey <игрок> <шаблон> [кол-во] [virtual|item]`. `/ibcase keys`, `/ibcase history`.
+- Призы: предметы, деньги, привилегии LuckPerms на время (Vip … Ultra, можно переименовать), ключи, магические тотемы, опыт, команды. Привилегия ниже имеющейся перекручивается, а с `lower-rank: compensate` потраченное возвращается. Гарантия через N открытий, дневной лимит, объявления в чат и Discord.
+- 7 анимаций — `circle`, `spin`, `beam` (столб света), `quad` (4 сундука вокруг игрока), меню `roulette`, `wheel`, `blind` (выбор карты) — и 7 эффектов частиц: `helix`, `ring`, `vortex`, `beacon`, `sparkle`, `flame`, `none`. В `config.yml` — значение по умолчанию; у каждого кейса в `cases-templates.yml` можно задать свои `animation`, `effect`, `effect-color`, `above` и `hologram` — строка у кейса важнее. У встроенных кейсов анимация и частицы свои. Во время анимации крышка сундука, шалкера или бочки открывается. Приз записывается до анимации и выдаётся при следующем входе, если игрок вышел.
+- Магические тотемы со сроком: удачи (+20% за `/sell`), шахтёра, ночи, ветра, хранителя (вещи остаются при смерти). Обычный тотем бессмертия — тоже приз.
+- Файлы: `cases-templates.yml` (что внутри, цены, привилегии, тотемы), `cases.yml` (поставленные кейсы). Кейс без блока: `/ibholo create <имя> button case:donate`, `/ibtrader set <id> action case:donate`, `/ibe open <игрок> case:donate`. Кнопка и NPC показывают название кейса на языке сервера.
+- Донат-магазин продаёт ключи-предметы от всех кейсов с ключом; тексты магазина и названия ключей — на языке игрока. При первом запуске `shop.yml` обновляется один раз: старая строка ключа по умолчанию выдаёт ключ-предмет (`ibcase givekey %player% donate 1 item`), ключи от других кейсов встают в свободные слоты. Ваши товары и команды не трогаются. Ключ, выпавший из кейса, — виртуальный, и чат так и пишет.
 
-Прочее
-- `/ibe open <игрок> <действие>` знает все меню: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:` / `console:` и другие — для NPC других плагинов.
-- Новые типы в истории `TRADER_BUY` / `TRADER_SELL`; продажи торговцам считаются в топах недели/дня и в подоходном налоге.
-- Новые права: `ibeconomy.trader.admin` (op), `ibeconomy.trader.use` (всем).
+Голограммы
+- Фиксированное окно: `box-width`, `box-rows`, внутренние отступы `padding`, `padding-top`, `padding-bottom` — текст переносится внутри, фон больше не прыгает при смене строки. `icon-offset` поднимает или опускает значок сверху. По умолчанию всё 0 и само добавляется в каждый шаблон `holograms-templates.yml`.
+
+Исправления
+- Сообщения лотереи называют карту (перенос розыгрыша, `/lottery`, отчёт админу).
+- Торговцы и кейсы мира, который ещё не загружен, больше не стираются из файла при сохранении.
+- Новые права: `ibeconomy.case.admin` (op), `ibeconomy.case.use` (всем). Новые типы в истории `CASE_OPEN`, `CASE_WIN`, `CASE_REFUND`.

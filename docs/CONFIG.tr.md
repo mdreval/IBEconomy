@@ -25,6 +25,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Sıralama ödülleri](#top-rewards)
 - [Blokla korumalar](#block-privates)
 - [Tüccarlar (NPC)](#traders)
+- [Kasalar](#cases)
 - [Para birimi dosyaları](#currency-files)
 - [prices.yml ve shop.yml](#prices-and-shop)
 
@@ -53,7 +54,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `prices.yml` | `/sell` ve `[SellAll]` tabelaları için fiyatlar. |
 | `shop.yml` | Bağış mağazası `/donateshop` ürünleri. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Oyunda oluşturulan madenler, hologramlar ve sunucu hedefleri. Elle düzenleyip `/ibe reload` yapabilirsiniz. |
-| `holograms-templates.yml`, `traders.yml` | Hologram şablonları (metinler, renkler, animasyonlar) · tüccarlar, eşyaları ve şablonları. `traders-state.yml` stoku tutar. |
+| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Hologram şablonları (metinler, renkler, animasyonlar) · tüccarlar, eşyaları ve şablonları. `traders-state.yml` stoku tutar. Şablonlar: `traders-templates.yml`, yerleştirilen tüccarlar: `traders.yml`. |
+| `cases-templates.yml`, `cases.yml` | Kasa şablonları (ödüller, fiyatlar, rütbeler, büyülü totemler) · yerleştirilen kasalar. |
 | `data.db` | SQLite veritabanı (bakiyeler, geçmiş, korumalar...). Düzenlemeyin. |
 | `backups/` | Bakiye yedekleri `balances-<tarih>.csv`. |
 | `web-token.txt` | Web paneli giriş anahtarı. |
@@ -750,7 +752,7 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 <a id="traders"></a>
 ## Tüccarlar (NPC)
 
-Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]`. Tüccarlar ve eşyalar `traders.yml` içinde saklanır — her eşya ayarı orada açıklanır (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) ve şablonlar oradadır.
+Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]`. Tüccarlar ve eşyalar `traders.yml` içinde saklanır — her eşya ayarı orada açıklanır (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Şablonlar `traders-templates.yml` içindedir: oradaki ad ve alt yazılar `{t:trader-preset-farmer}` gibi anahtarlardır ve sunucu dilinde (`language`) gösterilir, yani dil değişince tüccarlar kendiliğinden çevrilir. 1.3.1 ile eski `traders.yml` açılışta kendiliğinden bölünür: yerleştirilen tüccarlar kalır, kendi ve değiştirilmiş şablonlar `traders-templates.yml` dosyasına taşınır, eski dosyanın kopyası `traders.yml.1.3.0.bak` olarak saklanır.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -764,6 +766,35 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 | `traders.sell-from-treasury` | `false` | `true` — tüccarın aldıklarını hazine öder (para yoksa işlem yok); `false` — `/sell` gibi yeni para. |
 
 İzinler: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (herkes) — ticaret. Geçmişte ve istatistiklerde işlemler `TRADER_BUY` / `TRADER_SELL` olarak görünür.
+
+<a id="cases"></a>
+## Kasalar
+
+Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktığın bloğu kasaya çevirir. Yerleştirilen kasalar `cases.yml` içinde; şablonlar `cases-templates.yml` içinde saklanır: içerik (`weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands` ile `rewards`), fiyat (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` ve `rarities`, `ranks` (`weight` içeren LuckPerms grupları) ile büyülü `totems` bölümleri. `{t:key}` adları sunucu dilinde (`language`) gösterilir. Anahtarlar: `/ibcase givekey <oyuncu> <şablon> [adet] [virtual|item]`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `cases.enabled` | `true` | Açık/kapalı. |
+| `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Komut. |
+| `cases.animation` | `circle` | Blokta: `circle` (varsayılan) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — [rehbere](GUIDE.tr.md#case-animations) bak. |
+| `cases.menu-animation` | `roulette` | Bloksuz (hologram, NPC, `/ibe open`): `roulette` (varsayılan) · `wheel` · `blind` · `quad`. |
+| `cases.lower-rank` | `reroll` | Kendi rütbesinden düşük rütbe çıktı: `reroll` — başka ödül; `compensate` — anahtarı ya da parayı geri ver. |
+| `cases.show-chances` | `true` | Menüde yüzdeler. |
+| `cases.broadcast` / `discord` | `true` / `true` | `broadcast: true` olan nadirliklerin ödüllerini sohbette / Discord'da duyur. |
+| `cases.command-open` | `false` | Oyuncular her kasanın menüsünü `/ibcase open <şablon>` ile açabilir. |
+| `cases.hologram` / `animations` | `true` / `true` | Bloğun üstündeki yazı / animasyonu. |
+| `cases.fireworks` | `true` | Destansı ve efsanevi ödüllerde havai fişek. |
+| `cases.name-animation` | `"gradient,#FFB347,#FF5E62,bold"` | Ad animasyonu (`none` — sabit). |
+| `cases.label-background` | `"#90101018"` | Hologram arka planı (`#AARRGGBB`). |
+| `cases.hologram-height` / `icon-height` / `view-distance` | `1.15` / `0.45` / `48` | Bloğun üstündeki yükseklikler ve görünme mesafesi. |
+| `cases.key-item` | `TRIPWIRE_HOOK` | Eşya anahtarın görünümü. |
+| `cases.history-size` | `20` | `/ibcase history` kaç son ödülü tutar. |
+| `cases.above` | `none` | Kasanın üstü: `none` (sadece yazı) · `key` · `preview` (ödüller sırayla). |
+| `cases.effect` / `effect-color` | `ring` / `""` | Kasanın çevresinde parçacıklar: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; renk `#RRGGBB`. |
+
+`animation`, `menu-animation` varsayılanlardır; `animation`, `effect`, `effect-color`, `above` ve `hologram` her kasa için `cases-templates.yml` içinde verilebilir — kasadaki satır geçerlidir.
+
+İzinler: `ibeconomy.case.admin` (OP) — kasa oluşturma, anahtar ve totemler; `ibeconomy.case.use` (herkes) — açma. Geçmişteki para işlemleri: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Yer tutucular: `%ibeco_case_keys_<şablon>%`, `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Para birimi dosyaları
@@ -798,4 +829,4 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 
 **prices.yml** — `default:` tüm haritalardaki fiyatlar (`WHEAT: 2`); `maps: <harita>:` bir haritanın kendi fiyatları, `0` — orada alınmaz. Listede olmayan eşyalar alınmaz. Adlar: Minecraft malzemeleri.
 
-**shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma).
+**shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`).

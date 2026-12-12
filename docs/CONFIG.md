@@ -25,6 +25,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 - [Top rewards](#top-rewards)
 - [Block privates](#block-privates)
 - [Traders (NPC)](#traders)
+- [Cases](#cases)
 - [Currency files](#currency-files)
 - [prices.yml and shop.yml](#prices-and-shop)
 
@@ -51,7 +52,8 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `prices.yml` | Prices for `/sell` and `[SellAll]` signs. |
 | `shop.yml` | Items of the donation shop `/donateshop`. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Mines, holograms and server goals made in game. You can edit them and `/ibe reload`. |
-| `holograms-templates.yml`, `traders.yml` | Hologram templates (texts, colours, animations) · traders, their goods and presets. `traders-state.yml` keeps the stock. |
+| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Hologram templates (texts, colours, animations) · traders, their goods and presets. `traders-state.yml` keeps the stock. Presets: `traders-templates.yml`, placed traders: `traders.yml`. |
+| `cases-templates.yml`, `cases.yml` | Case templates (prizes, prices, ranks, magic totems) · placed cases. |
 | `data.db` | The SQLite database (balances, history, privates...). Do not edit. |
 | `backups/` | Balance backups `balances-<date>.csv`. |
 | `web-token.txt` | Login token of the web panel. |
@@ -745,7 +747,7 @@ Settings inside each map (anarchy value / survival value):
 <a id="traders"></a>
 ## Traders (NPC)
 
-Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The traders and their goods are saved in `traders.yml` — the file explains every offer setting (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) and holds the presets.
+Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The traders and their goods are saved in `traders.yml` — the file explains every offer setting (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Presets live in `traders-templates.yml`: names and subtitles there are keys like `{t:trader-preset-farmer}` and follow the server `language`, so switching the language translates the traders. Since 1.3.1 an old `traders.yml` is split by itself on start: placed traders stay, your own and changed presets move to `traders-templates.yml`, a copy is kept as `traders.yml.1.3.0.bak`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -787,9 +789,38 @@ Each file in `currencies/` is one currency; the file name is its id (`dollars`, 
 | `command.name` / `aliases` | `""` / `rubies [ruby]` | Own command: `/rubies give|take|set`. |
 | `show-in-top` | `true` | Listed in `/baltop`. |
 
+<a id="cases"></a>
+## Cases
+
+Own cases without other plugins: `/ibcase create <id> <template>` turns the block you look at into a case. Placed cases are saved in `cases.yml`; templates in `cases-templates.yml` — what is inside (`rewards` with `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), the price (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, and the `rarities`, `ranks` (LuckPerms groups with `weight`) and magic `totems` sections. Names `{t:key}` follow the server `language`. Keys: `/ibcase givekey <player> <template> [amount] [virtual|item]`.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `cases.enabled` | `true` | On/off. |
+| `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Command. |
+| `cases.animation` | `circle` | On a block: `circle` (default) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — see the [guide](GUIDE.md#case-animations). |
+| `cases.menu-animation` | `roulette` | Without a block (hologram, NPC, `/ibe open`): `roulette` (default) · `wheel` · `blind` · `quad`. |
+| `cases.lower-rank` | `reroll` | A rank lower than the player's own dropped: `reroll` — another prize; `compensate` — give back the key or money. |
+| `cases.show-chances` | `true` | Percents in the menu. |
+| `cases.broadcast` / `discord` | `true` / `true` | Announce prizes of rarities with `broadcast: true` in chat / Discord. |
+| `cases.command-open` | `false` | Players may open any case menu with `/ibcase open <template>`. |
+| `cases.hologram` / `animations` | `true` / `true` | The text above the block / its animation. |
+| `cases.fireworks` | `true` | Firework for epic and legendary prizes. |
+| `cases.name-animation` | `"gradient,#FFB347,#FF5E62,bold"` | Animation of the name (`none` — still). |
+| `cases.label-background` | `"#90101018"` | Hologram background (`#AARRGGBB`). |
+| `cases.hologram-height` / `icon-height` / `view-distance` | `1.15` / `0.45` / `48` | Heights above the block and how far the hologram is shown. |
+| `cases.key-item` | `TRIPWIRE_HOOK` | What a key item looks like. |
+| `cases.history-size` | `20` | How many last prizes `/ibcase history` keeps. |
+| `cases.above` | `none` | Above the case: `none` (only the text) · `key` · `preview` (prizes in turn). |
+| `cases.effect` / `effect-color` | `ring` / `""` | Particles around a case: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; colour `#RRGGBB`. |
+
+`animation`, `menu-animation` are defaults; `animation`, `effect`, `effect-color`, `above` and `hologram` can be set for each case in `cases-templates.yml` — a line in the case wins.
+
+Permissions: `ibeconomy.case.admin` (OP) — creating cases, keys and totems; `ibeconomy.case.use` (everyone) — opening. Money operations are `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND` in the history. Placeholders: `%ibeco_case_keys_<template>%`, `%ibeco_cases_opened%`.
+
 <a id="prices-and-shop"></a>
 ## prices.yml and shop.yml
 
 **prices.yml** — `default:` prices on every map (`WHEAT: 2`); `maps: <map>:` own prices for a map, `0` — not bought there. Items not listed are not bought. Names: Minecraft materials.
 
-**shop.yml** — `rows` of the menu, then `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (who may buy), `once` (`true` — one purchase per player).
+**shop.yml** — `rows` of the menu, then `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (who may buy), `once` (`true` — one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`).

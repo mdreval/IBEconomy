@@ -62,6 +62,7 @@ public final class Extras {
     private final TopRewards topRewards;
     private final PrivateBlocks privateBlocks;
     private final Traders traders;
+    private final Cases cases;
     private final ChatInput chatInput;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
@@ -113,11 +114,12 @@ public final class Extras {
         this.topRewards = new TopRewards(plugin);
         this.privateBlocks = new PrivateBlocks(plugin);
         this.traders = new Traders(plugin);
+        this.cases = new Cases(plugin);
         this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
-                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders);
+                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -227,6 +229,7 @@ public final class Extras {
         this.earnings.shutdown();
         this.privateBlocks.stop();
         this.traders.shutdown();
+        this.cases.shutdown();
     }
 
     public Treasury treasury() { return this.treasury; }
@@ -327,6 +330,10 @@ public final class Extras {
 
     public Traders traders() {
         return this.traders;
+    }
+
+    public Cases cases() {
+        return this.cases;
     }
 
     public Coins coins() {

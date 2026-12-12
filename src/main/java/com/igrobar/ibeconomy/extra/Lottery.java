@@ -95,9 +95,9 @@ public final class Lottery extends Feature {
     }
 
     /** Розыгрыш на всех картах (в фоне). / Draw on every map (background). */
-    /** @return сколько карт перенесено из-за нехватки участников / how many maps were carried over for too few players */
-    public synchronized int draw() throws SQLException {
-        int carried = 0;
+    /** @return карты, перенесённые из-за нехватки участников / maps carried over for too few players */
+    public synchronized List<String> draw() throws SQLException {
+        List<String> carried = new ArrayList<>();
         Map<String, List<Rows.Record>> byGroup = new HashMap<>();
         for (Rows.Record record : this.storage().records(KIND, null)) {
             byGroup.computeIfAbsent(record.group(), key -> new ArrayList<>()).add(record);
@@ -108,10 +108,15 @@ public final class Lottery extends Feature {
             String group = entry.getKey();
             if (tickets.size() < minPlayers) {
                 // мало участников — билеты и банк переходят на следующий розыгрыш / too few players — carried over
-                carried++;
+                carried.add(this.plugin.groupDisplayName(group));
                 for (Rows.Record record : tickets) {
-                    this.tell(record.uuid(), "lottery-carried", "%min%", String.valueOf(minPlayers),
-                            "%pot%", this.currency(record.currency()).format(this.pot(group)));
+                    Player owner = Bukkit.getPlayer(record.uuid());
+                    if (owner == null) {
+                        continue;
+                    }
+                    Currency own = this.currency(record.currency());
+                    this.send(owner, "lottery-carried", "%min%", String.valueOf(minPlayers),
+                            "%pot%", own.format(this.pot(group)), "%map%", this.mapName(own, group, owner));
                 }
                 continue;
             }
@@ -167,9 +172,10 @@ public final class Lottery extends Feature {
                     this.async(() -> {
                         try {
                             lottery.storage().setMeta("lottery.next", String.valueOf(System.currentTimeMillis() + lottery.interval()));
-                            int carried = lottery.draw();
-                            this.send(sender, carried > 0 ? "lottery-drawn-carried" : "lottery-drawn",
-                                    "%min%", String.valueOf(Math.max(1, lottery.config.getInt("min-players", 2))));
+                            List<String> carried = lottery.draw();
+                            this.send(sender, carried.isEmpty() ? "lottery-drawn" : "lottery-drawn-carried",
+                                    "%min%", String.valueOf(Math.max(1, lottery.config.getInt("min-players", 2))),
+                                    "%maps%", String.join(", ", carried));
                         } catch (SQLException exception) {
                             this.send(sender, "error", "%error%", exception.getMessage());
                         }
@@ -196,7 +202,7 @@ public final class Lottery extends Feature {
                 }
                 this.async(() -> {
                     Rows.Record ticket = lottery.ticket(player.getUniqueId(), group);
-                    this.send(sender, "lottery-info", "%pot%", currency.format(lottery.pot(group)),
+                    this.send(sender, "lottery-info", "%map%", lottery.mapName(currency, group, sender), "%pot%", currency.format(lottery.pot(group)),
                             "%tickets%", ticket == null ? "0" : ticket.amount().toBigInteger().toString(),
                             "%price%", currency.format(lottery.money("ticket-price", "100")),
                             "%time%", duration(lottery.next() - System.currentTimeMillis()), "%label%", label);

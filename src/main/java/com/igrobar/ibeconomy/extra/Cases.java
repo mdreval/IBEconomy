@@ -1,0 +1,2818 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.EconomyResult;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.config.WorldGroups;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.platform.Tasks;
+import com.igrobar.ibeconomy.util.Money;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.File;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+
+/**
+ * Кейсы без других плагинов: блок на карте (или меню из NPC, голограммы, /ibe open) с призами по шансам.
+ * Открытие ключом (предмет или виртуальный), за деньги карты или донат-валюту, бесплатно раз в N часов; гарантия
+ * редкого приза, дневной лимит, привилегии LuckPerms на время (ниже имеющейся — перекрут или возврат), магические
+ * тотемы со сроком. Анимация над блоком или рулетка в меню. Шаблоны — cases-templates.yml, поставленные — cases.yml.
+ * Cases without other plugins: a block on the map (or a menu from an NPC, hologram, /ibe open) with prizes by chance.
+ * Opened with a key (item or virtual), for map money or donation currency, free every N hours; a rare-prize guarantee,
+ * a daily limit, timed LuckPerms ranks (lower than owned — re-roll or refund), magic totems with a time limit.
+ * Animation above the block or a roulette menu. Templates — cases-templates.yml, placed ones — cases.yml.
+ */
+public final class Cases extends Feature implements Listener {
+
+    /** Редкость. / A rarity. */
+    record Rarity(String id, String name, String color, boolean broadcast, int order) {
+    }
+
+    /** Привилегия. / A rank. */
+    record Rank(String id, String name, int weight, String group, String give, String forever) {
+    }
+
+    /** Магический тотем. / A magic totem. */
+    static final class Totem {
+        String id;
+        String name = "";
+        Material item = Material.SUNFLOWER;
+        int days = 3;
+        final List<String> effects = new ArrayList<>();
+        double sellBonus;
+        boolean keep;
+    }
+
+    /** Приз. / A reward. */
+    static final class Reward {
+        int index;
+        String rarity = "common";
+        int weight = 1;
+        ItemStack item;
+        BigDecimal money;
+        String currency = "";
+        String rank = "";
+        String time = "";
+        String key = "";
+        int amount = 1;
+        String totem = "";
+        int days;
+        int xp;
+        final List<String> commands = new ArrayList<>();
+        String name = "";
+        String icon = "";
+        String itemSpec = "";
+    }
+
+    /** Шаблон кейса. / A case template. */
+    static final class Template {
+        String id;
+        String name = "";
+        Material icon = Material.CHEST;
+        boolean key = true;
+        BigDecimal price = BigDecimal.ZERO;
+        String currency = "";
+        int freeHours;
+        int dailyLimit;
+        int pityEvery;
+        String pityRarity = "epic";
+        /** Эффект частиц вокруг кейса (пусто — из config.yml). / The particle effect (empty — config.yml). */
+        String effect = "";
+        String effectColor = "";
+        /** Анимация открытия (пусто — из config.yml). / The opening animation (empty — config.yml). */
+        String animation = "";
+        /** Что над кейсом: none, key, preview (пусто — из config.yml). / What floats above: none, key, preview. */
+        String above = "";
+        /** Голограмма над кейсом (null — из config.yml). / The hologram above the case (null — config.yml). */
+        Boolean hologram;
+        final List<Reward> rewards = new ArrayList<>();
+    }
+
+    /** Эффекты частиц. / Particle effects. */
+    static final List<String> EFFECTS = List.of("helix", "ring", "vortex", "beacon", "sparkle", "flame", "none");
+    /** Что над кейсом. / What floats above a case. */
+    static final List<String> ABOVE = List.of("none", "key", "preview", "icon");
+
+    /** Поставленный кейс. / A placed case. */
+    static final class Placed {
+        String id;
+        String template;
+        Location block;
+    }
+
+    /** Сущности над блоком. / Entities above the block. */
+    static final class View {
+        TextDisplay label;
+        ItemDisplay icon;
+        String applied;
+        volatile boolean watched;
+        volatile boolean busy;
+        volatile String prize;
+        float angle;
+        int preview;
+        int effectStep;
+    }
+
+    /** Чем заплачено. / How it was paid. */
+    enum Paid { KEY_VIRTUAL, KEY_ITEM, MONEY, FREE, ADMIN }
+
+    private final NamespacedKey tag;
+    private final NamespacedKey keyTag;
+    private final NamespacedKey totemTag;
+    private final NamespacedKey untilTag;
+    private final Map<String, Rarity> rarities = new LinkedHashMap<>();
+    private final Map<String, Rank> ranks = new LinkedHashMap<>();
+    private final Map<String, Totem> totems = new LinkedHashMap<>();
+    private final Map<String, Template> templates = new LinkedHashMap<>();
+    private final Map<String, Placed> placed = new LinkedHashMap<>();
+    private final Map<String, View> views = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> opening = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
+    private final Map<UUID, Object> locks = new ConcurrentHashMap<>();
+    private Tasks.Handle secondTask;
+    private Tasks.Handle frameTask;
+    private Tasks.Handle totemTask;
+    private volatile long frame;
+    private long totemTicks;
+    private File file;
+    private File templatesFile;
+
+    public Cases(IBEconomy plugin) {
+        super(plugin);
+        this.tag = new NamespacedKey(plugin, "ibcase");
+        this.keyTag = new NamespacedKey(plugin, "ibcase_key");
+        this.totemTag = new NamespacedKey(plugin, "ibcase_totem");
+        this.untilTag = new NamespacedKey(plugin, "ibcase_until");
+    }
+
+    @Override
+    protected String path() {
+        return "cases";
+    }
+
+    @Override
+    protected boolean enabledByDefault() {
+        return true;
+    }
+
+    // ------------------------------------------------------------------ loading
+
+    @Override
+    protected void reloaded() {
+        this.file = new File(this.plugin.getDataFolder(), "cases.yml");
+        this.templatesFile = new File(this.plugin.getDataFolder(), "cases-templates.yml");
+        this.despawnAll();
+        if (!this.templatesFile.isFile() && this.plugin.getResource("cases-templates.yml") != null) {
+            this.plugin.saveResource("cases-templates.yml", false);
+        }
+        if (!this.file.isFile() && this.plugin.getResource("cases.yml") != null) {
+            this.plugin.saveResource("cases.yml", false);
+        }
+        YamlConfiguration builtIn = this.resource("cases-templates.yml");
+        YamlConfiguration own = YamlConfiguration.loadConfiguration(this.templatesFile);
+        this.rarities.clear();
+        this.ranks.clear();
+        this.totems.clear();
+        this.templates.clear();
+        for (YamlConfiguration source : List.of(builtIn, own)) {
+            ConfigurationSection section = source.getConfigurationSection("rarities");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection r = section.getConfigurationSection(id);
+                    if (r != null) {
+                        String key = lower(id);
+                        this.rarities.put(key, new Rarity(key, r.getString("name", id), r.getString("color", "&7"),
+                                r.getBoolean("broadcast", false), r.getInt("order", 1)));
+                    }
+                }
+            }
+            section = source.getConfigurationSection("ranks");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection r = section.getConfigurationSection(id);
+                    if (r != null) {
+                        String key = lower(id);
+                        this.ranks.put(key, new Rank(key, r.getString("name", id), r.getInt("weight", 0), r.getString("group", key),
+                                r.getString("give", ""), r.getString("give-forever", "")));
+                    }
+                }
+            }
+            section = source.getConfigurationSection("totems");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection t = section.getConfigurationSection(id);
+                    if (t != null) {
+                        Totem totem = new Totem();
+                        totem.id = lower(id);
+                        totem.name = t.getString("name", id);
+                        totem.item = Menu.material(t.getString("item"), Material.SUNFLOWER);
+                        totem.days = Math.max(0, t.getInt("days", 3));
+                        totem.effects.addAll(t.getStringList("effects"));
+                        totem.sellBonus = Math.max(0, t.getDouble("sell-bonus", 0));
+                        totem.keep = t.getBoolean("keep-inventory", false);
+                        this.totems.put(totem.id, totem);
+                    }
+                }
+            }
+            section = source.getConfigurationSection("cases");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection c = section.getConfigurationSection(id);
+                    if (c != null) {
+                        this.templates.put(lower(id), readTemplate(lower(id), c));
+                    }
+                }
+            }
+        }
+        synchronized (this.placed) {
+            this.placed.clear();
+            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
+            ConfigurationSection section = yaml.getConfigurationSection("cases");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection entry = section.getConfigurationSection(id);
+                    World world = entry == null ? null : Bukkit.getWorld(entry.getString("world", ""));
+                    if (world == null) {
+                        continue;
+                    }
+                    Placed one = new Placed();
+                    one.id = lower(id);
+                    one.template = lower(entry.getString("template", ""));
+                    one.block = new Location(world, entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
+                    this.placed.put(one.id, one);
+                }
+            }
+        }
+        this.cancelTasks();
+        if (this.enabled) {
+            this.secondTask = this.plugin.tasks().asyncTimer(this::second, 40L, 20L);
+            this.frameTask = this.plugin.tasks().globalTimer(this::frame, 45L, 2L);
+            this.totemTask = this.plugin.tasks().globalTimer(this::totemTick, 60L, 40L);
+        }
+    }
+
+    private void cancelTasks() {
+        for (Tasks.Handle handle : new Tasks.Handle[] {this.secondTask, this.frameTask, this.totemTask}) {
+            if (handle != null) {
+                handle.cancel();
+            }
+        }
+        this.secondTask = null;
+        this.frameTask = null;
+        this.totemTask = null;
+    }
+
+    private YamlConfiguration resource(String name) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        try (var stream = this.plugin.getResource(name)) {
+            if (stream != null) {
+                yaml.loadFromString(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } catch (IOException | org.bukkit.configuration.InvalidConfigurationException ignored) {
+            // нет в jar / not in the jar
+        }
+        return yaml;
+    }
+
+    static Template readTemplate(String id, ConfigurationSection c) {
+        return readTemplate(id, c, null);
+    }
+
+    /**
+     * base — встроенный шаблон с тем же именем: из него берутся настройки, которых нет в файле сервера
+     * (effect, effect-color, above, hologram), — старый файл получает их без правок.
+     * base — the built-in template of the same name: settings missing from the server's file come from it.
+     */
+    static Template readTemplate(String id, ConfigurationSection c, ConfigurationSection base) {
+        Template template = new Template();
+        template.id = id;
+        template.name = c.getString("name", id);
+        template.icon = material(c.getString("icon"), Material.CHEST);
+        // своя настройка шаблона важнее config.yml; нет строки или неизвестное значение — из config.yml
+        // the template's own setting wins over config.yml; no line or an unknown value — from config.yml
+        String effect = lower(c.getString("effect", base == null ? "" : base.getString("effect", ""))).trim();
+        template.effect = EFFECTS.contains(effect) ? effect : "";
+        template.effectColor = c.getString("effect-color", base == null ? "" : base.getString("effect-color", "")).trim();
+        String animation = lower(c.getString("animation", base == null ? "" : base.getString("animation", ""))).trim();
+        if (animation.equals("block")) {
+            animation = "circle";
+        }
+        template.animation = BLOCK_ANIMATIONS.contains(animation) ? animation : "";
+        String above = lower(c.getString("above", base == null ? "" : base.getString("above", ""))).trim();
+        template.above = ABOVE.contains(above) ? above : "";
+        if (c.contains("hologram")) {
+            template.hologram = c.getBoolean("hologram");
+        } else if (base != null && base.contains("hologram")) {
+            template.hologram = base.getBoolean("hologram");
+        }
+        template.key = c.getBoolean("key", true);
+        template.price = nonNegative(c.getString("price", "0"));
+        template.currency = c.getString("currency", "");
+        template.freeHours = Math.max(0, c.getInt("free-every-hours", 0));
+        template.dailyLimit = Math.max(0, c.getInt("daily-limit", 0));
+        ConfigurationSection pity = c.getConfigurationSection("pity");
+        if (pity != null) {
+            template.pityEvery = Math.max(0, pity.getInt("every", 0));
+            template.pityRarity = lower(pity.getString("rarity", "epic"));
+        }
+        int index = 0;
+        for (Map<?, ?> map : c.getMapList("rewards")) {
+            YamlConfiguration one = new YamlConfiguration();
+            map.forEach((k, v) -> one.set(String.valueOf(k), v));
+            Reward reward = new Reward();
+            reward.index = index++;
+            reward.rarity = lower(one.getString("rarity", "common"));
+            reward.weight = Math.max(0, one.getInt("weight", 1));
+            reward.item = safeItem(one.get("item"));
+            reward.itemSpec = one.contains("item") ? String.valueOf(one.get("item")) : "";
+            if (one.contains("money")) {
+                reward.money = nonNegative(one.getString("money", "0"));
+            }
+            reward.currency = one.getString("currency", "");
+            reward.rank = lower(one.getString("rank", ""));
+            reward.time = one.getString("time", "");
+            reward.key = lower(one.getString("key", ""));
+            reward.amount = Math.max(1, one.getInt("amount", 1));
+            reward.totem = lower(one.getString("totem", ""));
+            reward.days = Math.max(0, one.getInt("days", 0));
+            reward.xp = Math.max(0, one.getInt("xp", 0));
+            reward.commands.addAll(one.getStringList("commands"));
+            if (one.isString("command")) {
+                reward.commands.add(one.getString("command"));
+            }
+            reward.name = one.getString("name", "");
+            reward.icon = one.getString("icon", "");
+            template.rewards.add(reward);
+        }
+        return template;
+    }
+
+    /** Предмет или null, если реестр предметов недоступен (тесты без сервера). / An item or null without a registry. */
+    private static ItemStack safeItem(Object value) {
+        try {
+            return item(value);
+        } catch (Throwable exception) {
+            return null;
+        }
+    }
+
+    private static Material material(String name, Material fallback) {
+        try {
+            return Menu.material(name, fallback);
+        } catch (Throwable exception) {
+            return fallback;
+        }
+    }
+
+    private static BigDecimal nonNegative(String text) {
+        BigDecimal value = Money.parse(text);
+        return value == null || value.signum() < 0 ? BigDecimal.ZERO : value;
+    }
+
+    /** Предмет: "DIAMOND", "DIAMOND:16" или сохранённый целиком. / An item: material, material:amount or a saved stack. */
+    static ItemStack item(Object value) {
+        if (value instanceof ItemStack stack) {
+            return stack.clone();
+        }
+        if (value instanceof ConfigurationSection section) {
+            ItemStack stack = section.getItemStack("stack");
+            return stack == null ? null : stack.clone();
+        }
+        if (value instanceof Map<?, ?> map && (map.containsKey("v") || map.containsKey("type"))) {
+            try {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> raw = (Map<String, Object>) value;
+                return ItemStack.deserialize(raw);
+            } catch (RuntimeException exception) {
+                return null;
+            }
+        }
+        if (value == null) {
+            return null;
+        }
+        String text = String.valueOf(value).trim();
+        int amount = 1;
+        int colon = text.lastIndexOf(':');
+        if (colon > 0 && text.substring(colon + 1).matches("\\d+")) {
+            amount = Integer.parseInt(text.substring(colon + 1));
+            text = text.substring(0, colon);
+        }
+        Material material = Material.matchMaterial(text);
+        return material == null || material.isAir() ? null : new ItemStack(material, Math.max(1, Math.min(material.getMaxStackSize(), amount)));
+    }
+
+    private void savePlaced() {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
+        Map<String, ConfigurationSection> waiting = new LinkedHashMap<>();
+        ConfigurationSection saved = yaml.getConfigurationSection("cases");
+        if (saved != null) {
+            for (String id : saved.getKeys(false)) {
+                ConfigurationSection entry = saved.getConfigurationSection(id);
+                if (entry != null && Bukkit.getWorld(entry.getString("world", "")) == null && this.placedCase(id) == null) {
+                    waiting.put(id, entry); // мир ещё не загружен / the world is not loaded yet
+                }
+            }
+        }
+        yaml.set("cases", null);
+        waiting.forEach((id, entry) -> yaml.set("cases." + id, entry));
+        synchronized (this.placed) {
+            for (Placed one : this.placed.values()) {
+                String base = "cases." + one.id;
+                yaml.set(base + ".world", one.block.getWorld().getName());
+                yaml.set(base + ".x", one.block.getBlockX());
+                yaml.set(base + ".y", one.block.getBlockY());
+                yaml.set(base + ".z", one.block.getBlockZ());
+                yaml.set(base + ".template", one.template);
+            }
+        }
+        if (yaml.getConfigurationSection("cases") == null) {
+            yaml.createSection("cases");
+        }
+        try {
+            yaml.save(this.file);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not save cases.yml: " + exception.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------------ lookups
+
+    Placed placedCase(String id) {
+        synchronized (this.placed) {
+            return id == null ? null : this.placed.get(lower(id));
+        }
+    }
+
+    private Placed at(Block block) {
+        synchronized (this.placed) {
+            for (Placed one : this.placed.values()) {
+                if (one.block.getWorld().equals(block.getWorld()) && one.block.getBlockX() == block.getX()
+                        && one.block.getBlockY() == block.getY() && one.block.getBlockZ() == block.getZ()) {
+                    return one;
+                }
+            }
+        }
+        return null;
+    }
+
+    Template template(String id) {
+        return id == null ? null : this.templates.get(lower(id));
+    }
+
+    public List<String> templateIds() {
+        return new ArrayList<>(this.templates.keySet());
+    }
+
+    public List<String> placedIds() {
+        synchronized (this.placed) {
+            return new ArrayList<>(this.placed.keySet());
+        }
+    }
+
+    /** {t:ключ} → текст на языке. / {t:key} → a text in the language. */
+    private String text(String text, String language) {
+        return Traders.translate(text, key -> this.plugin.lang().raw(language, key));
+    }
+
+    private String text(String text, CommandSender viewer) {
+        return this.text(text, this.plugin.lang().languageOf(viewer));
+    }
+
+    private String serverText(String text) {
+        return this.text(text, this.plugin.lang().serverLanguage());
+    }
+
+    /** Название шаблона для кнопок и голограмм. / Template name for buttons and holograms. */
+    public String displayName(String id, CommandSender viewer) {
+        Template template = this.template(id);
+        return template == null ? null : this.text(template.name, viewer);
+    }
+
+    private Rarity rarity(String id) {
+        Rarity rarity = this.rarities.get(lower(id));
+        return rarity == null ? new Rarity(lower(id), id, "&7", false, 1) : rarity;
+    }
+
+    private Currency currencyOf(String id) {
+        return this.currency(id == null || id.isBlank() ? null : id);
+    }
+
+    private String groupAt(Location location, Currency currency, Player player) {
+        String group = location == null ? this.group(player.getUniqueId())
+                : this.plugin.service().groups().groupOf(location.getWorld().getName());
+        return currency.storageGroup(group == null ? WorldGroups.DEFAULT_GROUP : group);
+    }
+
+    // ------------------------------------------------------------------ reward texts and icons
+
+    /** Название приза на языке. / Reward name in a language. */
+    String rewardName(Reward reward, String language) {
+        if (!reward.name.isBlank()) {
+            return this.text(reward.name, language);
+        }
+        List<String> parts = new ArrayList<>();
+        if (reward.item != null) {
+            ItemMeta meta = reward.item.getItemMeta();
+            String name = meta != null && meta.hasDisplayName() ? meta.getDisplayName() : pretty(reward.item.getType());
+            parts.add(name + (reward.item.getAmount() > 1 ? " x" + reward.item.getAmount() : ""));
+        }
+        if (reward.money != null && reward.money.signum() > 0) {
+            parts.add(this.currencyOf(reward.currency).format(reward.money));
+        }
+        if (!reward.rank.isEmpty()) {
+            Rank rank = this.ranks.get(reward.rank);
+            String name = rank == null ? reward.rank : rank.name();
+            parts.add(name + " &7(" + (reward.time.isBlank() ? this.plugin.lang().raw(language, "case-forever") : reward.time) + "&7)");
+        }
+        if (!reward.key.isEmpty()) {
+            Template other = this.template(reward.key);
+            parts.add(this.plugin.lang().raw(language, "case-reward-key", "%amount%", String.valueOf(reward.amount),
+                    "%case%", other == null ? reward.key : this.text(other.name, language)));
+        }
+        if (!reward.totem.isEmpty()) {
+            Totem totem = this.totems.get(reward.totem);
+            int days = reward.days > 0 ? reward.days : totem == null ? 0 : totem.days;
+            parts.add((totem == null ? reward.totem : this.text(totem.name, language)) + " &7(" + days + "d)");
+        }
+        if (reward.xp > 0) {
+            parts.add(this.plugin.lang().raw(language, "case-reward-xp", "%levels%", String.valueOf(reward.xp)));
+        }
+        if (parts.isEmpty()) {
+            parts.add("?");
+        }
+        return String.join(" &7+ &r", parts);
+    }
+
+    private static String pretty(Material material) {
+        String name = material.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /** Значок приза. / The reward icon. */
+    ItemStack icon(Reward reward) {
+        if (!reward.icon.isBlank()) {
+            return new ItemStack(Menu.material(reward.icon, Material.PAPER));
+        }
+        if (reward.item != null) {
+            return reward.item.clone();
+        }
+        if (!reward.rank.isEmpty()) {
+            return new ItemStack(Material.NAME_TAG);
+        }
+        if (!reward.totem.isEmpty()) {
+            Totem totem = this.totems.get(reward.totem);
+            return new ItemStack(totem == null ? Material.TOTEM_OF_UNDYING : totem.item);
+        }
+        if (!reward.key.isEmpty()) {
+            return new ItemStack(Material.TRIPWIRE_HOOK);
+        }
+        if (reward.money != null) {
+            return new ItemStack(this.currencyOf(reward.currency).id().equalsIgnoreCase("rubies") ? Material.EMERALD : Material.GOLD_INGOT);
+        }
+        if (reward.xp > 0) {
+            return new ItemStack(Material.EXPERIENCE_BOTTLE);
+        }
+        return new ItemStack(Material.PAPER);
+    }
+
+    /** Шанс приза в процентах. / The reward chance in percent. */
+    static double chance(Template template, Reward reward) {
+        long total = 0;
+        for (Reward each : template.rewards) {
+            total += each.weight;
+        }
+        return total <= 0 ? 0 : reward.weight * 100.0 / total;
+    }
+
+    // ------------------------------------------------------------------ choosing a reward
+
+    /** Старшая привилегия игрока (вес). / The player's highest rank weight. */
+    int rankWeight(Player player) {
+        int best = Integer.MIN_VALUE;
+        for (Rank rank : this.ranks.values()) {
+            String permission = "group." + rank.group();
+            if (player.isPermissionSet(permission) && player.hasPermission(permission)) {
+                best = Math.max(best, rank.weight());
+            }
+        }
+        return best;
+    }
+
+    /** Приз ниже привилегии игрока. / The reward rank is lower than the player's own. */
+    boolean lower(Reward reward, int ownWeight) {
+        if (reward.rank.isEmpty() || ownWeight == Integer.MIN_VALUE) {
+            return false;
+        }
+        Rank rank = this.ranks.get(reward.rank);
+        return rank != null && rank.weight() < ownWeight;
+    }
+
+    /**
+     * Выбрать приз по весам. minOrder — гарантия (не ниже этой редкости), ownWeight — привилегия игрока: призы-привилегии
+     * ниже неё не выпадают (перекрут). null — выбрать нечего.
+     * Pick a reward by weight. minOrder — the guarantee (not below this rarity), ownWeight — the player's rank: lower
+     * rank rewards are skipped (re-roll). null — nothing to pick.
+     */
+    Reward pick(Template template, int minOrder, int ownWeight, boolean skipLower) {
+        return pick(template.rewards, id -> this.rarity(id).order(), reward -> skipLower && this.lower(reward, ownWeight), minOrder);
+    }
+
+    /** Выбор по весам без сервера (для тестов тоже). / Weighted pick without a server (tests too). */
+    static Reward pick(List<Reward> rewards, java.util.function.ToIntFunction<String> order,
+            java.util.function.Predicate<Reward> skip, int minOrder) {
+        List<Reward> pool = new ArrayList<>();
+        for (Reward reward : rewards) {
+            if (reward.weight <= 0 || order.applyAsInt(reward.rarity) < minOrder || skip.test(reward)) {
+                continue;
+            }
+            pool.add(reward);
+        }
+        if (pool.isEmpty()) {
+            return minOrder > 0 ? pick(rewards, order, skip, 0) : null;
+        }
+        long total = 0;
+        for (Reward reward : pool) {
+            total += reward.weight;
+        }
+        long roll = ThreadLocalRandom.current().nextLong(total);
+        for (Reward reward : pool) {
+            roll -= reward.weight;
+            if (roll < 0) {
+                return reward;
+            }
+        }
+        return pool.get(pool.size() - 1);
+    }
+
+    // ------------------------------------------------------------------ keys
+
+    /** Ключ-предмет на языке сервера. / A key item in the server language. */
+    public ItemStack keyItem(String templateId, int amount) {
+        return this.keyItem(templateId, amount, null);
+    }
+
+    /** Название ключа на языке игрока (null — сервера). / The key name in the player's language (null — the server's). */
+    public String keyName(String templateId, CommandSender viewer) {
+        Template template = this.template(templateId);
+        String language = viewer == null ? this.plugin.lang().serverLanguage() : this.plugin.lang().languageOf(viewer);
+        String name = template == null ? templateId : this.text(template.name, language);
+        return Text.color(this.plugin.lang().raw(language, "case-key-name", "%case%", Text.color(name)));
+    }
+
+    /** Ключ-предмет на языке того, кто его получает. / A key item in the language of whoever receives it. */
+    public ItemStack keyItem(String templateId, int amount, CommandSender viewer) {
+        String language = viewer == null ? this.plugin.lang().serverLanguage() : this.plugin.lang().languageOf(viewer);
+        ItemStack key = new ItemStack(Menu.material(this.config.getString("key-item", "TRIPWIRE_HOOK"), Material.TRIPWIRE_HOOK),
+                Math.max(1, Math.min(64, amount)));
+        ItemMeta meta = key.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(this.keyName(templateId, viewer));
+            List<String> lore = new ArrayList<>();
+            for (String line : Text.color(this.plugin.lang().raw(language, "case-key-lore")).split("\n")) {
+                lore.add(line);
+            }
+            meta.setLore(lore);
+            try {
+                meta.setEnchantmentGlintOverride(true);
+            } catch (Throwable ignored) {
+                // старое ядро / an old core
+            }
+            meta.getPersistentDataContainer().set(this.keyTag, PersistentDataType.STRING, lower(templateId));
+            key.setItemMeta(meta);
+        }
+        return key;
+    }
+
+    private String keyOf(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        return item.getItemMeta().getPersistentDataContainer().get(this.keyTag, PersistentDataType.STRING);
+    }
+
+    int virtualKeys(UUID uuid, String templateId) {
+        return (int) number(this.data(uuid, "case_keys:" + lower(templateId)), 0);
+    }
+
+    /** Замок игрока: ключи меняются по очереди. / A per-player lock: keys change one at a time. */
+    private Object lock(UUID uuid) {
+        return this.locks.computeIfAbsent(uuid, key -> new Object());
+    }
+
+    void addVirtualKeys(UUID uuid, String templateId, int delta) {
+        synchronized (this.lock(uuid)) {
+            int now = Math.max(0, this.virtualKeys(uuid, templateId) + delta);
+            this.data(uuid, "case_keys:" + lower(templateId), now == 0 ? null : String.valueOf(now));
+        }
+    }
+
+    /** Списать один виртуальный ключ, если он есть. / Take one virtual key if there is one. */
+    boolean takeVirtualKey(UUID uuid, String templateId) {
+        synchronized (this.lock(uuid)) {
+            int have = this.virtualKeys(uuid, templateId);
+            if (have <= 0) {
+                return false;
+            }
+            this.data(uuid, "case_keys:" + lower(templateId), have == 1 ? null : String.valueOf(have - 1));
+            return true;
+        }
+    }
+
+    private int itemKeys(Player player, String templateId) {
+        int count = 0;
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (lower(templateId).equals(this.keyOf(item))) {
+                count += item.getAmount();
+            }
+        }
+        return count;
+    }
+
+    private boolean takeItemKey(Player player, String templateId) {
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (lower(templateId).equals(this.keyOf(item))) {
+                if (item.getAmount() > 1) {
+                    item.setAmount(item.getAmount() - 1);
+                } else {
+                    inventory.setItem(slot, null);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void giveItem(Player player, ItemStack item) {
+        for (ItemStack left : player.getInventory().addItem(item).values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), left);
+        }
+    }
+
+    // ------------------------------------------------------------------ totems
+
+    /** Тотем-предмет со сроком. / A totem item with a time limit. */
+    public ItemStack totemItem(String totemId, int days) {
+        Totem totem = this.totems.get(lower(totemId));
+        if (totem == null) {
+            return null;
+        }
+        int length = days > 0 ? days : totem.days;
+        long until = length <= 0 ? 0 : System.currentTimeMillis() + length * 86_400_000L;
+        ItemStack item = new ItemStack(totem.item);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(Text.color(this.serverText(totem.name)));
+            List<String> lore = new ArrayList<>();
+            for (String effect : totem.effects) {
+                lore.add(Text.color("&7• &f" + pretty(effect)));
+            }
+            if (totem.sellBonus > 0) {
+                lore.add(this.plugin.lang().server("case-totem-lore-sell", "%percent%", String.valueOf(Math.round(totem.sellBonus))));
+            }
+            if (totem.keep) {
+                lore.add(this.plugin.lang().server("case-totem-lore-keep"));
+            }
+            if (until > 0) {
+                lore.add(this.plugin.lang().server("case-totem-lore-until", "%date%", new SimpleDateFormat("dd.MM.yyyy HH:mm").format(new Date(until))));
+            }
+            lore.add(this.plugin.lang().server(totem.keep ? "case-totem-lore-hint-keep" : "case-totem-lore-hint"));
+            meta.setLore(lore);
+            try {
+                meta.setEnchantmentGlintOverride(true);
+            } catch (Throwable ignored) {
+                // старое ядро / an old core
+            }
+            meta.getPersistentDataContainer().set(this.totemTag, PersistentDataType.STRING, totem.id);
+            meta.getPersistentDataContainer().set(this.untilTag, PersistentDataType.LONG, until);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private static String pretty(String effect) {
+        String[] parts = effect.split(":", 2);
+        String name = parts[0].toLowerCase(Locale.ROOT).replace('_', ' ');
+        name = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        return parts.length > 1 ? name + " " + roman(parts[1].trim()) : name;
+    }
+
+    private static String roman(String level) {
+        return switch (level) {
+            case "1" -> "I";
+            case "2" -> "II";
+            case "3" -> "III";
+            case "4" -> "IV";
+            case "5" -> "V";
+            default -> level;
+        };
+    }
+
+    private Totem totemOf(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        String id = item.getItemMeta().getPersistentDataContainer().get(this.totemTag, PersistentDataType.STRING);
+        return id == null ? null : this.totems.get(id);
+    }
+
+    private boolean expired(ItemStack item) {
+        Long until = item.getItemMeta().getPersistentDataContainer().get(this.untilTag, PersistentDataType.LONG);
+        return until != null && until > 0 && until < System.currentTimeMillis();
+    }
+
+    /** Бонус к /sell от тотема во второй руке, %. / The /sell bonus from the off-hand totem, %. */
+    public double sellBonus(Player player) {
+        if (!this.enabled || player == null) {
+            return 0;
+        }
+        ItemStack off = player.getInventory().getItemInOffHand();
+        Totem totem = this.totemOf(off);
+        return totem == null || this.expired(off) ? 0 : totem.sellBonus;
+    }
+
+    private static PotionEffectType effectType(String name) {
+        String key = name.trim().toLowerCase(Locale.ROOT);
+        try {
+            PotionEffectType type = org.bukkit.Registry.EFFECT.get(NamespacedKey.minecraft(key));
+            if (type != null) {
+                return type;
+            }
+        } catch (Throwable ignored) {
+            // старый реестр / an old registry
+        }
+        @SuppressWarnings("deprecation")
+        PotionEffectType old = PotionEffectType.getByName(name.trim().toUpperCase(Locale.ROOT));
+        return old;
+    }
+
+    /** Раз в 2 секунды: эффекты тотема во второй руке, просроченные тотемы исчезают. / Every 2 s: totem effects, expiry. */
+    private void totemTick() {
+        if (this.totems.isEmpty()) {
+            return;
+        }
+        boolean scan = ++this.totemTicks % 15 == 0; // раз в 30 секунд весь инвентарь / the whole inventory every 30 s
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            this.plugin.tasks().player(player, () -> this.totemFor(player, scan));
+        }
+    }
+
+    private void totemFor(Player player, boolean scanAll) {
+        PlayerInventory inventory = player.getInventory();
+        ItemStack off = inventory.getItemInOffHand();
+        Totem totem = this.totemOf(off);
+        if (totem != null) {
+            if (this.expired(off)) {
+                inventory.setItemInOffHand(null);
+                this.send(player, "case-totem-expired", "%totem%", Text.color(this.text(totem.name, player)));
+            } else {
+                for (String spec : totem.effects) {
+                    String[] parts = spec.split(":", 2);
+                    PotionEffectType type = effectType(parts[0]);
+                    int level = parts.length > 1 ? (int) number(parts[1], 1) : 1;
+                    if (type != null) {
+                        player.addPotionEffect(new PotionEffect(type, 70, Math.max(0, level - 1), true, false, true));
+                    }
+                }
+            }
+        }
+        if (scanAll) {
+            for (int slot = 0; slot < inventory.getSize(); slot++) {
+                ItemStack item = inventory.getItem(slot);
+                Totem each = this.totemOf(item);
+                if (each != null && this.expired(item)) {
+                    inventory.setItem(slot, null);
+                    this.send(player, "case-totem-expired", "%totem%", Text.color(this.text(each.name, player)));
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent event) {
+        if (!this.enabled || event.getKeepInventory()) {
+            return;
+        }
+        Player player = event.getEntity();
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            Totem totem = this.totemOf(item);
+            if (totem != null && totem.keep && !this.expired(item)) {
+                event.setKeepInventory(true);
+                event.setKeepLevel(true);
+                event.getDrops().clear();
+                event.setDroppedExp(0);
+                if (item.getAmount() > 1) {
+                    item.setAmount(item.getAmount() - 1);
+                } else {
+                    inventory.setItem(slot, null);
+                }
+                this.send(player, "case-totem-saved", "%totem%", Text.color(this.text(totem.name, player)));
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ entities above the block
+
+    private boolean loaded(Location location) {
+        return location.getWorld() != null && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4);
+    }
+
+    private View view(String id) {
+        return this.views.computeIfAbsent(id, key -> new View());
+    }
+
+    private void second() {
+        List<Placed> list;
+        synchronized (this.placed) {
+            list = new ArrayList<>(this.placed.values());
+        }
+        int distance = Math.max(8, this.config.getInt("view-distance", 48));
+        for (Placed one : list) {
+            View view = this.view(one.id);
+            boolean watched = false;
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                Location at = player.getLocation();
+                if (at.getWorld() != null && at.getWorld().equals(one.block.getWorld()) && at.distanceSquared(one.block) < (double) distance * distance) {
+                    watched = true;
+                    break;
+                }
+            }
+            view.watched = watched;
+            this.plugin.tasks().location(one.block, () -> this.sync(one, view));
+        }
+    }
+
+    private void frame() {
+        this.frame++;
+        boolean animations = this.config.getBoolean("animations", true);
+        boolean effects = true;
+        List<Placed> list;
+        synchronized (this.placed) {
+            list = new ArrayList<>(this.placed.values());
+        }
+        for (Placed one : list) {
+            View view = this.views.get(one.id);
+            if (view != null && view.watched) {
+                this.plugin.tasks().location(one.block, () -> {
+                    if (animations) {
+                        this.animate(one, view);
+                    }
+                    if (effects && !view.busy) {
+                        this.idleEffect(one, this.template(one.template), view);
+                    }
+                });
+            }
+        }
+    }
+
+    private void animate(Placed one, View view) {
+        Template template = this.template(one.template);
+        if (!view.busy && template != null && this.frame % 20 == 0 && this.aboveMode(template).equals("preview")
+                && view.icon != null && view.icon.isValid()) {
+            view.preview++;
+            ItemStack next = this.aboveItem(template, view);
+            if (next != null) {
+                view.icon.setItemStack(next);
+            }
+        }
+        if (view.icon != null && view.icon.isValid()) {
+            view.angle += view.busy ? 0.9f : 0.25f;
+            view.icon.setInterpolationDelay(0);
+            view.icon.setInterpolationDuration(2);
+            float bob = (float) Math.sin(this.frame / 6.0) * 0.06f;
+            DisplayUtil.transform(view.icon, bob, view.angle, 0.8f);
+        }
+        if (this.frame % 2 == 0) {
+            this.applyLabel(one, view);
+        }
+    }
+
+    private Location labelAt(Placed one) {
+        return one.block.clone().add(0.5, 1.0 + this.config.getDouble("hologram-height", 1.15), 0.5);
+    }
+
+    private Location iconAt(Placed one) {
+        return one.block.clone().add(0.5, 1.0 + this.config.getDouble("icon-height", 0.45), 0.5);
+    }
+
+    private void sync(Placed one, View view) {
+        if (!this.enabled || !this.loaded(one.block)) {
+            return;
+        }
+        synchronized (this.placed) {
+            if (this.placed.get(one.id) != one) {
+                return;
+            }
+        }
+        Template template = this.template(one.template);
+        if (this.hologramOn(template)) {
+            Location at = this.labelAt(one);
+            if (view.label == null || !view.label.isValid()) {
+                view.label = this.find(one.block, one.id + "#label", TextDisplay.class);
+            }
+            if (view.label == null || !view.label.isValid()) {
+                view.label = one.block.getWorld().spawn(at, TextDisplay.class, spawned -> {
+                    spawned.setPersistent(false);
+                    spawned.setBillboard(Display.Billboard.CENTER);
+                    spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
+                    spawned.setShadowed(true);
+                    spawned.setDefaultBackground(false);
+                    spawned.setBackgroundColor(Holograms.argb(this.config.getString("label-background", "#90101018")));
+                    spawned.setLineWidth(220);
+                    spawned.setText(" ");
+                    spawned.getPersistentDataContainer().set(this.tag, PersistentDataType.STRING, one.id + "#label");
+                });
+                view.applied = null;
+            } else if (view.label.getLocation().distanceSquared(at) > 0.04) {
+                view.label.teleport(at);
+            }
+            this.applyLabel(one, view);
+        } else if (view.label != null) {
+            if (view.label.isValid()) {
+                view.label.remove();
+            }
+            view.label = null;
+        }
+        if (!view.busy) {
+            // над кейсом: ничего, ключ или призы по очереди / above the case: nothing, the key or prizes in turn
+            ItemStack above = template == null ? null : this.aboveItem(template, view);
+            if (above == null) {
+                if (view.icon == null) {
+                    view.icon = this.find(one.block, one.id + "#icon", ItemDisplay.class);
+                }
+                if (view.icon != null) {
+                    view.icon.remove();
+                    view.icon = null;
+                }
+            } else {
+                ItemDisplay icon = this.ensureIcon(one, view, above);
+                if (icon.getItemStack() == null || icon.getItemStack().getType() != above.getType()) {
+                    icon.setItemStack(above);
+                }
+            }
+        }
+    }
+
+    /** Голограмма над кейсом: настройка шаблона или config.yml. / The hologram: the template setting or config.yml. */
+    private boolean hologramOn(Template template) {
+        return template != null && template.hologram != null ? template.hologram : this.config.getBoolean("hologram", true);
+    }
+
+    /** Что над кейсом: none, key, preview, icon. / What floats above: none, key, preview, icon. */
+    private String aboveMode(Template template) {
+        String mode = template != null && !template.above.isEmpty() ? template.above : lower(this.config.getString("above", "none"));
+        return ABOVE.contains(mode) ? mode : "none";
+    }
+
+    private ItemStack aboveItem(Template template, View view) {
+        return switch (this.aboveMode(template)) {
+            case "key" -> new ItemStack(Menu.material(this.config.getString("key-item", "TRIPWIRE_HOOK"), Material.TRIPWIRE_HOOK));
+            case "preview" -> {
+                if (template.rewards.isEmpty()) {
+                    yield null;
+                }
+                ItemStack item = this.icon(template.rewards.get(Math.floorMod(view.preview, template.rewards.size()))).clone();
+                item.setAmount(1);
+                yield item;
+            }
+            case "icon" -> new ItemStack(template.icon);
+            default -> null;
+        };
+    }
+
+    /** Предмет над кейсом (создаётся при надобности). / The item above the case (created when needed). */
+    private ItemDisplay ensureIcon(Placed one, View view, ItemStack item) {
+        Location iconAt = this.iconAt(one);
+        if (view.icon == null || !view.icon.isValid()) {
+            view.icon = this.find(one.block, one.id + "#icon", ItemDisplay.class);
+        }
+        if (view.icon == null || !view.icon.isValid()) {
+            view.icon = one.block.getWorld().spawn(iconAt, ItemDisplay.class, spawned -> {
+                spawned.setPersistent(false);
+                spawned.setBillboard(Display.Billboard.FIXED);
+                spawned.setItemStack(item);
+                spawned.getPersistentDataContainer().set(this.tag, PersistentDataType.STRING, one.id + "#icon");
+            });
+            DisplayUtil.transform(view.icon, 0f, 0f, 0.8f);
+        } else if (view.icon.getLocation().distanceSquared(iconAt) > 0.04) {
+            view.icon.teleport(iconAt);
+        }
+        return view.icon;
+    }
+
+    /** После анимации вернуть то, что было над кейсом. / After an animation put back what floats above. */
+    private void restoreAbove(Placed one, View view) {
+        Template template = this.template(one.template);
+        ItemStack above = template == null ? null : this.aboveItem(template, view);
+        if (view.icon != null && view.icon.isValid()) {
+            if (above == null) {
+                view.icon.remove();
+                view.icon = null;
+            } else {
+                view.icon.setItemStack(above);
+            }
+        }
+        this.lid(one, false);
+    }
+
+    /** Открыть или закрыть крышку сундука, эндер-сундука, шалкера, бочки. / Open or close a chest, shulker or barrel lid. */
+    private void lid(Placed one, boolean open) {
+        try {
+            org.bukkit.block.BlockState state = one.block.getBlock().getState();
+            if (state instanceof org.bukkit.block.Lidded lidded) {
+                if (open) {
+                    lidded.open();
+                } else {
+                    lidded.close();
+                }
+            }
+        } catch (Throwable ignored) {
+            // ядро без крышек / a core without lids
+        }
+    }
+
+    /** Эффект частиц вокруг кейса, пока он стоит. / The particle effect around an idle case. */
+    /** Эффект частиц: свой у шаблона, иначе из config.yml. / The particle effect: the template's own, else config.yml. */
+    String effectOf(Template template) {
+        if (template != null && !template.effect.isEmpty()) {
+            return template.effect;
+        }
+        String configured = lower(this.config.getString("effect", "ring")).trim();
+        return EFFECTS.contains(configured) ? configured : "none";
+    }
+
+    private String effectColor(Template template) {
+        return template != null && !template.effectColor.isBlank() ? template.effectColor : this.config.getString("effect-color", "").trim();
+    }
+
+    private void idleEffect(Placed one, Template template, View view) {
+        String effect = this.effectOf(template);
+        if (template == null || effect.equals("none")) {
+            return;
+        }
+        String color = this.effectColor(template);
+        int step = view.effectStep++;
+        Location center = one.block.clone().add(0.5, 0, 0.5);
+        switch (effect) {
+            case "ring" -> {
+                for (int k = 0; k < 2; k++) {
+                    double angle = step * 0.35 + k * Math.PI;
+                    this.dust(color, center.clone().add(Math.cos(angle) * 0.85, 0.15, Math.sin(angle) * 0.85), template, "#FFFFFF");
+                }
+            }
+            case "helix" -> {
+                double y = (step % 25) / 25.0 * 1.3 + 0.1;
+                for (int k = 0; k < 2; k++) {
+                    double angle = step * 0.4 + k * Math.PI;
+                    this.dust(color, center.clone().add(Math.cos(angle) * 0.6, y, Math.sin(angle) * 0.6), template, "#B04DFF");
+                }
+            }
+            case "vortex" -> {
+                for (int k = 0; k < 3; k++) {
+                    double t = ((step + k * 8) % 24) / 24.0;
+                    double radius = 0.9 * (1 - t);
+                    double angle = step * 0.5 + k * 2.1;
+                    this.dust(color, center.clone().add(Math.cos(angle) * radius, t * 1.4 + 0.1, Math.sin(angle) * radius), template, "#4FC3F7");
+                }
+            }
+            case "beacon" -> {
+                this.dust(color, center.clone().add(0, (step % 15) / 15.0 * 1.6 + 0.3, 0), template, "#FFC93C");
+                if (step % 15 == 0) {
+                    for (int k = 0; k < 6; k++) {
+                        double angle = k * Math.PI / 3;
+                        this.dust(color, center.clone().add(Math.cos(angle) * 0.35, 1.9, Math.sin(angle) * 0.35), template, "#FFC93C");
+                    }
+                }
+            }
+            case "sparkle" -> {
+                if (step % 2 == 0) {
+                    ThreadLocalRandom random = ThreadLocalRandom.current();
+                    Location at = center.clone().add(random.nextDouble(-0.7, 0.7), random.nextDouble(0.2, 1.3), random.nextDouble(-0.7, 0.7));
+                    if (color.isBlank()) {
+                        this.particles(at, Particle.HAPPY_VILLAGER, 1, 0, 0);
+                    } else {
+                        this.dust(color, at, template, "#7CFC7C");
+                    }
+                }
+            }
+            case "flame" -> {
+                if (step % 2 == 0) {
+                    int corner = (step / 2) % 4;
+                    double dx = corner < 2 ? 0.45 : -0.45;
+                    double dz = corner % 2 == 0 ? 0.45 : -0.45;
+                    this.particles(center.clone().add(dx, 0.2, dz), Particle.FLAME, 1, 0.02, 0.01);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private void dust(String color, Location at, Template template, String fallback) {
+        try {
+            org.bukkit.Color rgb;
+            try {
+                String hex = (color.isBlank() ? fallback : color).replace("#", "").trim();
+                rgb = org.bukkit.Color.fromRGB(Integer.parseInt(hex, 16) & 0xFFFFFF);
+            } catch (NumberFormatException exception) {
+                rgb = org.bukkit.Color.WHITE;
+            }
+            at.getWorld().spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, new Particle.DustOptions(rgb, 0.9f));
+        } catch (Throwable ignored) {
+            // старое ядро без частицы / an old core without the particle
+        }
+    }
+
+    private String label(Placed one, View view) {
+        String language = this.plugin.lang().serverLanguage();
+        Template template = this.template(one.template);
+        if (template == null) {
+            return "&c?" + one.template;
+        }
+        StringBuilder out = new StringBuilder();
+        String name = Text.strip(Text.color(this.text(template.name, language)));
+        String style = this.config.getString("name-animation", "gradient,#FFB347,#FF5E62,bold");
+        out.append(style.isBlank() || style.equalsIgnoreCase("none") ? this.text(template.name, language) : "{anim:" + style + ":" + name + "}");
+        if (view.prize != null) {
+            out.append('\n').append(view.prize);
+            return out.toString();
+        }
+        if (template.price.signum() > 0) {
+            out.append('\n').append(this.plugin.lang().raw(language, "case-label-price", "%price%",
+                    this.currencyOf(template.currency).format(template.price)));
+        }
+        if (template.freeHours > 0) {
+            out.append('\n').append(this.plugin.lang().raw(language, "case-label-free", "%hours%", String.valueOf(template.freeHours)));
+        }
+        if (template.key) {
+            out.append('\n').append(this.plugin.lang().raw(language, "case-label-key"));
+        }
+        out.append('\n').append("{anim:pulse,#9CA3AF,#FFFFFF:").append(this.plugin.lang().raw(language, "case-hint")).append('}');
+        return out.toString();
+    }
+
+    private void applyLabel(Placed one, View view) {
+        if (view.label == null || !view.label.isValid()) {
+            return;
+        }
+        String text = Text.color(HoloAnim.render(this.label(one, view), this.frame, !this.config.getBoolean("animations", true)));
+        if (!text.equals(view.applied)) {
+            view.label.setText(text);
+            view.applied = text;
+        }
+    }
+
+    private <T extends Entity> T find(Location location, String wanted, Class<T> type) {
+        if (!this.loaded(location)) {
+            return null;
+        }
+        T found = null;
+        for (Entity entity : location.getWorld().getNearbyEntities(location.clone().add(0.5, 1.5, 0.5), 2, 3, 2)) {
+            if (type.isInstance(entity) && wanted.equals(entity.getPersistentDataContainer().get(this.tag, PersistentDataType.STRING))) {
+                if (found == null && entity.isValid()) {
+                    found = type.cast(entity);
+                } else {
+                    entity.remove();
+                }
+            }
+        }
+        return found;
+    }
+
+    private void removeView(View view) {
+        if (view.label != null && view.label.isValid()) {
+            view.label.remove();
+        }
+        if (view.icon != null && view.icon.isValid()) {
+            view.icon.remove();
+        }
+        view.label = null;
+        view.icon = null;
+        view.applied = null;
+    }
+
+    private void despawn(Placed one) {
+        View view = this.views.remove(one.id);
+        Location location = one.block;
+        this.plugin.tasks().location(location, () -> {
+            if (view != null) {
+                this.removeView(view);
+            }
+            if (this.loaded(location)) {
+                for (Entity entity : location.getWorld().getNearbyEntities(location.clone().add(0.5, 1.5, 0.5), 2, 3, 2)) {
+                    String value = entity.getPersistentDataContainer().get(this.tag, PersistentDataType.STRING);
+                    if (value != null && value.startsWith(one.id + "#")) {
+                        entity.remove();
+                    }
+                }
+            }
+        });
+    }
+
+    private void despawnAll() {
+        List<Placed> list;
+        synchronized (this.placed) {
+            list = new ArrayList<>(this.placed.values());
+        }
+        list.forEach(this::despawn);
+    }
+
+    public void shutdown() {
+        this.cancelTasks();
+        if (Tasks.isFolia()) {
+            return;
+        }
+        for (View view : this.views.values()) {
+            try {
+                this.removeView(view);
+            } catch (RuntimeException ignored) {
+                // мир выгружен / the world is unloaded
+            }
+        }
+    }
+
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        for (Entity entity : event.getEntities()) {
+            String value = entity.getPersistentDataContainer().get(this.tag, PersistentDataType.STRING);
+            if (value == null) {
+                continue;
+            }
+            String id = value.contains("#") ? value.substring(0, value.indexOf('#')) : value;
+            View view = this.views.get(id);
+            boolean tracked = view != null && (view.label == entity || view.icon == entity);
+            if (!this.enabled || this.placedCase(id) == null || !tracked) {
+                entity.remove();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ block protection and clicks
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onInteract(PlayerInteractEvent event) {
+        if (!this.enabled) {
+            return;
+        }
+        ItemStack hand = event.getItem();
+        if (hand != null && this.totemOf(hand) != null && (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)) {
+            event.setCancelled(true); // тотем не бросается и не ставится / a totem is not thrown or placed
+        }
+        Block block = event.getClickedBlock();
+        if (block == null || event.getAction() != Action.RIGHT_CLICK_BLOCK && event.getAction() != Action.LEFT_CLICK_BLOCK) {
+            return;
+        }
+        Placed one = this.at(block);
+        if (one == null) {
+            return;
+        }
+        event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (event.getAction() == Action.LEFT_CLICK_BLOCK && player.hasPermission("ibeconomy.case.admin") && player.isSneaking()) {
+            return; // админ может ломать блок через /ibcase delete / admins use /ibcase delete
+        }
+        long now = System.currentTimeMillis();
+        Long last = this.lastClick.put(player.getUniqueId(), now);
+        if (last != null && now - last < 400) {
+            return;
+        }
+        if (!player.hasPermission("ibeconomy.case.use")) {
+            this.send(player, "no-permission");
+            return;
+        }
+        Template template = this.template(one.template);
+        if (template == null) {
+            this.send(player, "case-template-unknown", "%name%", one.template, "%templates%", String.join(", ", this.templateIds()));
+            return;
+        }
+        // ПКМ с ключом в руке — сразу открыть; иначе меню с призами и шансами
+        // right click with the key in hand opens at once; otherwise the menu with prizes and chances
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && template.key && template.id.equals(this.keyOf(hand))) {
+            this.plugin.tasks().player(player, () -> this.open(player, template, one, Paid.KEY_ITEM));
+            return;
+        }
+        this.plugin.tasks().player(player, () -> this.openMenu(player, template, one));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        if (this.enabled && this.at(event.getBlock()) != null) {
+            event.setCancelled(true);
+            this.send(event.getPlayer(), "case-protected");
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        ItemStack item = event.getItemInHand();
+        if (this.keyOf(item) != null || this.totemOf(item) != null) {
+            event.setCancelled(true); // ключ и тотем не ставятся / keys and totems are not placed
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(EntityExplodeEvent event) {
+        event.blockList().removeIf(block -> this.at(block) != null);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(BlockExplodeEvent event) {
+        event.blockList().removeIf(block -> this.at(block) != null);
+    }
+
+    // ------------------------------------------------------------------ menu
+
+    /** Открыть меню кейса без блока (голограмма, NPC, /ibe open case:&lt;шаблон&gt;). / Open a case menu without a block. */
+    public boolean openMenu(Player player, String templateId) {
+        Template template = this.template(templateId);
+        if (template == null || !this.enabled) {
+            return false;
+        }
+        this.openMenu(player, template, null);
+        return true;
+    }
+
+    private void openMenu(Player player, Template template, Placed one) {
+        String title = Text.color(this.text(template.name, player));
+        Menu menu = new Menu(6, title);
+        List<Reward> sorted = new ArrayList<>(template.rewards);
+        sorted.sort(Comparator.comparingInt((Reward r) -> -this.rarity(r.rarity).order()).thenComparingInt(r -> -r.weight));
+        String language = this.plugin.lang().languageOf(player);
+        int slot = 0;
+        for (Reward reward : sorted) {
+            if (slot >= 45 || reward.weight <= 0) {
+                continue;
+            }
+            Rarity rarity = this.rarity(reward.rarity);
+            ItemStack icon = this.icon(reward);
+            ItemMeta meta = icon.getItemMeta();
+            if (meta != null) {
+                meta.setDisplayName(Text.color(rarity.color() + this.rewardName(reward, language)));
+                List<String> lore = new ArrayList<>();
+                lore.add(this.plugin.lang().get(player, "case-menu-rarity", "%rarity%", Text.color(rarity.color() + this.text(rarity.name(), language))));
+                if (this.config.getBoolean("show-chances", true)) {
+                    lore.add(this.plugin.lang().get(player, "case-menu-chance", "%chance%", String.format(Locale.ROOT, "%.2f", chance(template, reward))));
+                }
+                meta.setLore(lore);
+                icon.setItemMeta(meta);
+            }
+            menu.set(slot++, icon, null);
+        }
+        for (int i = 45; i < 54; i++) {
+            menu.set(i, Menu.item(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()), null);
+        }
+        menu.open(player);
+        UUID uuid = player.getUniqueId();
+        int keysInHand = this.itemKeys(player, template.id);
+        this.plugin.tasks().async(() -> {
+            int virtual = this.virtualKeys(uuid, template.id);
+            long freeAt = number(this.data(uuid, "case_free:" + template.id), 0) + template.freeHours * 3_600_000L;
+            int pity = (int) number(this.data(uuid, "case_pity:" + template.id), 0);
+            this.plugin.tasks().player(player, () -> {
+                List<String> info = new ArrayList<>();
+                if (template.key) {
+                    info.add(this.plugin.lang().get(player, "case-menu-keys", "%virtual%", String.valueOf(virtual), "%items%", String.valueOf(keysInHand)));
+                }
+                if (template.pityEvery > 0) {
+                    info.add(this.plugin.lang().get(player, "case-menu-pity", "%left%", String.valueOf(Math.max(1, template.pityEvery - pity)),
+                            "%rarity%", Text.color(this.rarity(template.pityRarity).color() + this.text(this.rarity(template.pityRarity).name(), player))));
+                }
+                if (template.dailyLimit > 0) {
+                    info.add(this.plugin.lang().get(player, "case-menu-limit", "%limit%", String.valueOf(template.dailyLimit)));
+                }
+                menu.set(45, Menu.item(Material.BOOK, this.plugin.lang().get(player, "case-menu-info"), info), null);
+                if (template.key) {
+                    menu.set(47, Menu.item(Material.TRIPWIRE_HOOK, this.plugin.lang().get(player, "case-menu-open-key"),
+                            List.of(this.plugin.lang().get(player, "case-menu-open-key-lore", "%count%", String.valueOf(virtual + keysInHand)))),
+                            click -> this.plugin.tasks().player(click.player(),
+                                    () -> this.open(click.player(), template, one, virtual > 0 ? Paid.KEY_VIRTUAL : Paid.KEY_ITEM)));
+                }
+                if (template.price.signum() > 0) {
+                    menu.set(49, Menu.item(Material.GOLD_INGOT, this.plugin.lang().get(player, "case-menu-open-money"),
+                            List.of(this.plugin.lang().get(player, "case-menu-open-money-lore", "%price%",
+                                    this.currencyOf(template.currency).format(template.price)))),
+                            click -> this.plugin.tasks().player(click.player(), () -> this.open(click.player(), template, one, Paid.MONEY)));
+                }
+                if (template.freeHours > 0) {
+                    long left = freeAt - System.currentTimeMillis();
+                    menu.set(51, Menu.item(left <= 0 ? Material.LIME_DYE : Material.GRAY_DYE, this.plugin.lang().get(player, "case-menu-open-free"),
+                            List.of(left <= 0 ? this.plugin.lang().get(player, "case-menu-free-ready")
+                                    : this.plugin.lang().get(player, "case-menu-free-wait", "%time%", duration(left)))),
+                            click -> this.plugin.tasks().player(click.player(), () -> this.open(click.player(), template, one, Paid.FREE)));
+                }
+                menu.set(53, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "case-menu-close"), List.of()),
+                        click -> this.plugin.tasks().player(click.player(), () -> click.player().closeInventory()));
+            });
+        });
+    }
+
+    // ------------------------------------------------------------------ opening
+
+    /**
+     * Открыть кейс: проверки и оплата, выбор приза, анимация, выдача. Вызывается в потоке игрока.
+     * Open a case: checks and payment, the pick, the animation, the reward. Called on the player's thread.
+     */
+    void open(Player player, Template template, Placed one, Paid paid) {
+        UUID uuid = player.getUniqueId();
+        Long since = this.opening.get(uuid);
+        if (since != null && System.currentTimeMillis() - since < 15_000L) {
+            this.send(player, "case-wait");
+            return;
+        }
+        String animation = this.animationFor(one, template);
+        boolean blockAnimation = one != null && usesBlock(animation);
+        View view = one == null ? null : this.view(one.id);
+        if (blockAnimation) {
+            synchronized (view) {
+                if (view.busy) {
+                    this.send(player, "case-busy");
+                    return;
+                }
+                view.busy = true; // занято сразу, до оплаты / taken at once, before the payment
+            }
+        }
+        if (paid == Paid.KEY_ITEM) {
+            if (!template.key || !this.takeItemKey(player, template.id)) {
+                this.release(uuid, one, blockAnimation);
+                this.send(player, "case-no-key", "%case%", Text.color(this.text(template.name, player)));
+                return;
+            }
+        }
+        this.opening.put(uuid, System.currentTimeMillis());
+        player.closeInventory();
+        Progress progress = new Progress();
+        progress.paid = paid == Paid.KEY_ITEM; // ключ-предмет уже забран / the key item is already taken
+        this.plugin.tasks().async(() -> {
+            try {
+                this.payAndPick(player, template, one, paid, progress, blockAnimation, animation);
+            } catch (RuntimeException exception) {
+                this.release(uuid, one, blockAnimation);
+                if (progress.paid && !progress.pending) {
+                    // оплачено, но приз не записан — вернуть потраченное / paid but no prize recorded — give it back
+                    Currency currency = this.currencyOf(template.currency);
+                    this.refund(player, template, paid, currency, this.groupAt(one == null ? null : one.block, currency, player));
+                }
+                this.plugin.getLogger().warning("Case " + template.id + ": " + exception);
+            }
+        });
+    }
+
+    /** Что уже сделано при открытии. / What is already done while opening. */
+    private static final class Progress {
+        volatile boolean paid;
+        volatile boolean pending;
+    }
+
+    /** Открытие закончилось без анимации: снять «занято». / Opening ended without an animation: clear "busy". */
+    private void release(UUID uuid, Placed one, boolean blockAnimation) {
+        this.opening.remove(uuid);
+        if (blockAnimation && one != null) {
+            this.view(one.id).busy = false;
+        }
+    }
+
+    /** Оплата и выбор приза (в фоне). / Payment and the pick (background). */
+    private void payAndPick(Player player, Template template, Placed one, Paid paid, Progress progress, boolean blockAnimation,
+            String animation) {
+        UUID uuid = player.getUniqueId();
+        String today = today();
+        String dayValue = this.data(uuid, "case_day:" + template.id);
+        int usedToday = dayValue != null && dayValue.startsWith(today + ":") ? (int) number(dayValue.substring(today.length() + 1), 0) : 0;
+        if (template.dailyLimit > 0 && usedToday >= template.dailyLimit) {
+            this.refundKey(uuid, template, paid);
+            this.release(uuid, one, blockAnimation);
+            this.send(player, "case-daily-limit", "%limit%", String.valueOf(template.dailyLimit));
+            return;
+        }
+        Currency currency = this.currencyOf(template.currency);
+        String group = this.groupAt(one == null ? null : one.block, currency, player);
+        switch (paid) {
+            case KEY_VIRTUAL -> {
+                if (!template.key || !this.takeVirtualKey(uuid, template.id)) {
+                    this.release(uuid, one, blockAnimation);
+                    // виртуальных нет — пробуем ключ-предмет / no virtual keys — try a key item
+                    this.plugin.tasks().player(player, () -> this.open(player, template, one, Paid.KEY_ITEM));
+                    return;
+                }
+                progress.paid = true;
+            }
+            case MONEY -> {
+                if (template.price.signum() <= 0) {
+                    this.release(uuid, one, blockAnimation);
+                    return;
+                }
+                EconomyResult result = this.accounts().withdraw(uuid, currency, group, template.price, TxType.CASE_OPEN, player.getName(), null,
+                        "case " + template.id);
+                if (!result.success()) {
+                    this.release(uuid, one, blockAnimation);
+                    this.send(player, "case-not-enough", "%price%", currency.format(template.price),
+                            "%balance%", currency.format(this.accounts().balance(uuid, currency, group)));
+                    return;
+                }
+                progress.paid = true;
+            }
+            case FREE -> {
+                if (template.freeHours <= 0) {
+                    this.release(uuid, one, blockAnimation);
+                    return;
+                }
+                long last = number(this.data(uuid, "case_free:" + template.id), 0);
+                long left = last + template.freeHours * 3_600_000L - System.currentTimeMillis();
+                if (left > 0) {
+                    this.release(uuid, one, blockAnimation);
+                    this.send(player, "case-free-wait", "%time%", duration(left));
+                    return;
+                }
+                this.data(uuid, "case_free:" + template.id, String.valueOf(System.currentTimeMillis()));
+                progress.paid = true;
+            }
+            default -> {
+            }
+        }
+        // гарантия / the guarantee
+        int pity = (int) number(this.data(uuid, "case_pity:" + template.id), 0);
+        int pityOrder = template.pityEvery > 0 ? this.rarity(template.pityRarity).order() : Integer.MAX_VALUE;
+        int minOrder = template.pityEvery > 0 && pity + 1 >= template.pityEvery ? pityOrder : 0;
+        int own = this.rankWeight(player);
+        boolean compensate = "compensate".equalsIgnoreCase(this.config.getString("lower-rank", "reroll"));
+        Reward reward = this.pick(template, minOrder, own, false);
+        if (reward != null && this.lower(reward, own)) {
+            reward = compensate ? null : this.pick(template, minOrder, own, true);
+        }
+        if (reward == null) {
+            // возврат потраченного, чтобы можно было открыть ещё раз / give back what was spent to open again
+            this.refund(player, template, paid, currency, group);
+            this.release(uuid, one, blockAnimation);
+            return;
+        }
+        // приз записан до анимации; лимит и счётчик — только за настоящее открытие
+        // the prize is recorded before the animation; the limit and counter only for a real open
+        this.addPending(uuid, template.id, reward.index);
+        progress.pending = true;
+        this.data(uuid, "case_day:" + template.id, today + ":" + (usedToday + 1));
+        this.data(uuid, "case_opened", String.valueOf(number(this.data(uuid, "case_opened"), 0) + 1));
+        this.data(uuid, "case_pity:" + template.id, this.rarity(reward.rarity).order() >= pityOrder ? null : String.valueOf(pity + 1));
+        String language = this.plugin.lang().languageOf(player);
+        this.history(uuid, template, Text.strip(Text.color(this.rewardName(reward, language))));
+        Reward prize = reward;
+        switch (animation) {
+            case "spin" -> this.plugin.tasks().location(one.block, () -> this.blockAnimation(player, template, one, prize));
+            case "circle" -> this.plugin.tasks().location(one.block, () -> this.circleAnimation(player, template, one, prize));
+            case "beam" -> this.plugin.tasks().location(one.block, () -> this.beamAnimation(player, template, one, prize));
+            case "quad" -> this.plugin.tasks().player(player, () -> this.quadAnimation(player, template, prize));
+            case "wheel" -> this.plugin.tasks().player(player, () -> this.wheel(player, template, prize));
+            case "blind" -> this.plugin.tasks().player(player, () -> this.blind(player, template, prize));
+            default -> this.plugin.tasks().player(player, () -> this.roulette(player, template, prize));
+        }
+    }
+
+    /** Анимации для кейса на блоке и без блока (меню, NPC, голограмма). / Animations for a block case and without a block. */
+    static final List<String> BLOCK_ANIMATIONS = List.of("circle", "spin", "beam", "quad", "roulette", "wheel", "blind");
+    static final List<String> MENU_ANIMATIONS = List.of("roulette", "wheel", "blind", "quad");
+
+    /** Какая анимация: animation — кейс на блоке, menu-animation — без блока. / Which animation to use. */
+    String animationFor(Placed one) {
+        return this.animationFor(one, one == null ? null : this.template(one.template));
+    }
+
+    /**
+     * Анимация: своя у шаблона, иначе из config.yml. Из меню — анимация шаблона, если она идёт в меню, иначе menu-animation.
+     * The animation: the template's own, else config.yml. From the menu — the template's one if it works there, else menu-animation.
+     */
+    String animationFor(Placed one, Template template) {
+        return pickAnimation(template == null ? "" : template.animation, this.config.getString("animation", "circle"),
+                this.config.getString("menu-animation", "roulette"), one != null);
+    }
+
+    static String pickAnimation(String own, String configured, String menuConfigured, boolean onBlock) {
+        if (own != null && !own.isBlank() && (onBlock ? BLOCK_ANIMATIONS : MENU_ANIMATIONS).contains(lower(own))) {
+            return lower(own);
+        }
+        return chooseAnimation(onBlock ? configured : menuConfigured, onBlock);
+    }
+
+    /** Анимация из настройки (неизвестная — по умолчанию). / The animation from the setting (unknown — the default). */
+    static String chooseAnimation(String configured, boolean onBlock) {
+        String chosen = lower(configured).trim();
+        if (chosen.equals("block")) {
+            chosen = "circle"; // старое имя из ранней сборки 1.3.1 / an old name from an early 1.3.1 build
+        }
+        List<String> allowed = onBlock ? BLOCK_ANIMATIONS : MENU_ANIMATIONS;
+        return allowed.contains(chosen) ? chosen : onBlock ? "circle" : "roulette";
+    }
+
+    /** Анимация идёт над блоком кейса (блок занят на время). / The animation runs above the case block (the block is busy). */
+    static boolean usesBlock(String animation) {
+        return animation.equals("circle") || animation.equals("spin") || animation.equals("beam");
+    }
+
+    private void refundKey(UUID uuid, Template template, Paid paid) {
+        if (paid == Paid.KEY_ITEM) {
+            this.addVirtualKeys(uuid, template.id, 1);
+        }
+    }
+
+    /** Вернуть потраченное (ключ или деньги). / Give back what was spent (a key or money). */
+    private void refund(Player player, Template template, Paid paid, Currency currency, String group) {
+        UUID uuid = player.getUniqueId();
+        String what;
+        switch (paid) {
+            case KEY_ITEM, KEY_VIRTUAL -> {
+                this.addVirtualKeys(uuid, template.id, 1);
+                what = this.plugin.lang().get(player, "case-reward-key", "%amount%", "1", "%case%", Text.color(this.text(template.name, player)));
+            }
+            case MONEY -> {
+                this.accounts().deposit(uuid, currency, group, template.price, TxType.CASE_REFUND, "case", null, "case " + template.id);
+                what = currency.format(template.price);
+            }
+            case FREE -> {
+                this.data(uuid, "case_free:" + template.id, null);
+                what = this.plugin.lang().get(player, "case-menu-open-free");
+            }
+            default -> what = "-";
+        }
+        this.send(player, "case-compensated", "%what%", what);
+    }
+
+    // ------------------------------------------------------------------ pending rewards and history
+
+    private synchronized void addPending(UUID uuid, String templateId, int index) {
+        String old = this.data(uuid, "case_pending");
+        String entry = templateId + "|" + index;
+        this.data(uuid, "case_pending", old == null || old.isBlank() ? entry : old + ";" + entry);
+    }
+
+    private synchronized boolean removePending(UUID uuid, String templateId, int index) {
+        String old = this.data(uuid, "case_pending");
+        if (old == null || old.isBlank()) {
+            return false;
+        }
+        List<String> parts = new ArrayList<>(List.of(old.split(";")));
+        boolean removed = parts.remove(templateId + "|" + index);
+        this.data(uuid, "case_pending", parts.isEmpty() ? null : String.join(";", parts));
+        return removed;
+    }
+
+    @Override
+    public void join(Player player) {
+        UUID uuid = player.getUniqueId();
+        Long since = this.opening.get(uuid);
+        if (since != null && System.currentTimeMillis() - since < 20_000L) {
+            // кейс ещё крутится — приз выдаст его конец, а ожидающие проверим позже
+            // a case is still spinning — its end gives the prize; pending ones are checked later
+            this.plugin.tasks().playerLater(player, () -> this.join(player), 400L);
+            return;
+        }
+        this.plugin.tasks().async(() -> {
+            String pending = this.data(uuid, "case_pending");
+            if (pending == null || pending.isBlank()) {
+                return;
+            }
+            List<String[]> list = new ArrayList<>();
+            for (String entry : pending.split(";")) {
+                String[] parts = entry.split("\\|", 2);
+                if (parts.length == 2) {
+                    list.add(parts);
+                }
+            }
+            // каждый приз снимается с ожидания только после выдачи; неизвестные остаются
+            // each prize leaves the pending list only once given; unknown ones stay
+            this.plugin.tasks().playerLater(player, () -> {
+                int given = 0;
+                for (String[] parts : list) {
+                    Template template = this.template(parts[0]);
+                    int index = (int) number(parts[1], -1);
+                    if (template != null && index >= 0 && index < template.rewards.size()
+                            && this.grant(player, template, template.rewards.get(index), true)) {
+                        given++;
+                    }
+                }
+                if (given > 0) {
+                    this.send(player, "case-pending", "%count%", String.valueOf(given));
+                }
+            }, 60L);
+        });
+    }
+
+    private void history(UUID uuid, Template template, String rewardText) {
+        String old = this.data(uuid, "case_history");
+        List<String> lines = new ArrayList<>();
+        lines.add(System.currentTimeMillis() + "|" + template.id + "|" + rewardText.replace("\n", " ").replace(";", ","));
+        if (old != null && !old.isBlank()) {
+            lines.addAll(List.of(old.split(";")));
+        }
+        int keep = Math.max(1, this.config.getInt("history-size", 20));
+        this.data(uuid, "case_history", String.join(";", lines.subList(0, Math.min(keep, lines.size()))));
+    }
+
+    // ------------------------------------------------------------------ animations
+
+    private List<ItemStack> strip(Template template, int length) {
+        List<ItemStack> icons = new ArrayList<>();
+        List<Reward> rewards = template.rewards;
+        for (int i = 0; i < length; i++) {
+            icons.add(this.icon(rewards.get(ThreadLocalRandom.current().nextInt(rewards.size()))));
+        }
+        return icons;
+    }
+
+    /** Анимация над блоком: предметы меняются всё медленнее и останавливаются на призе. / Above-the-block animation. */
+    private void blockAnimation(Player player, Template template, Placed one, Reward prize) {
+        View view = this.view(one.id);
+        view.busy = true;
+        this.ensureIcon(one, view, new ItemStack(Material.AIR));
+        this.lid(one, true);
+        List<ItemStack> icons = this.strip(template, 22);
+        icons.add(this.icon(prize));
+        this.blockStep(player, template, one, view, icons, 0, prize);
+    }
+
+    private void blockStep(Player player, Template template, Placed one, View view, List<ItemStack> icons, int step, Reward prize) {
+        if (step < icons.size()) {
+            if (view.icon != null && view.icon.isValid()) {
+                ItemStack shown = icons.get(step).clone();
+                shown.setAmount(1);
+                view.icon.setItemStack(shown);
+            }
+            try {
+                one.block.getWorld().playSound(one.block.clone().add(0.5, 1, 0.5), Sound.BLOCK_NOTE_BLOCK_HAT, 0.7f, 0.8f + step * 0.05f);
+            } catch (RuntimeException ignored) {
+                // нет звука / no sound
+            }
+            long delay = 2L + step / 4;
+            this.plugin.tasks().locationLater(one.block, () -> this.blockStep(player, template, one, view, icons, step + 1, prize), delay);
+            return;
+        }
+        Rarity rarity = this.rarity(prize.rarity);
+        view.prize = rarity.color() + "&l" + this.rewardName(prize, this.plugin.lang().serverLanguage());
+        view.applied = null;
+        this.applyLabel(one, view);
+        this.effects(one.block.clone().add(0.5, 1.4, 0.5), rarity);
+        this.plugin.tasks().player(player, () -> this.finish(player, template, prize));
+        this.plugin.tasks().locationLater(one.block, () -> {
+            view.prize = null;
+            view.busy = false;
+            view.applied = null;
+            this.restoreAbove(one, view);
+            this.applyLabel(one, view);
+        }, 60L);
+    }
+
+    private void effects(Location at, Rarity rarity) {
+        try {
+            World world = at.getWorld();
+            world.playSound(at, rarity.order() >= 3 ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.0f);
+            world.spawnParticle(rarity.order() >= 4 ? Particle.TOTEM_OF_UNDYING : Particle.HAPPY_VILLAGER, at, rarity.order() >= 3 ? 60 : 15,
+                    0.4, 0.4, 0.4, 0.2);
+            if (rarity.order() >= 3 && this.config.getBoolean("fireworks", true)) {
+                org.bukkit.entity.Firework firework = world.spawn(at, org.bukkit.entity.Firework.class, spawned -> {
+                    org.bukkit.inventory.meta.FireworkMeta meta = spawned.getFireworkMeta();
+                    meta.addEffect(org.bukkit.FireworkEffect.builder().with(org.bukkit.FireworkEffect.Type.BALL_LARGE)
+                            .withColor(rarity.order() >= 4 ? org.bukkit.Color.ORANGE : org.bukkit.Color.PURPLE).withFlicker().build());
+                    meta.setPower(0);
+                    spawned.setFireworkMeta(meta);
+                    spawned.getPersistentDataContainer().set(this.tag, PersistentDataType.STRING, "firework");
+                });
+                firework.detonate();
+            }
+        } catch (RuntimeException ignored) {
+            // старое ядро без частицы / an old core without the particle
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFireworkDamage(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        if ("firework".equals(event.getDamager().getPersistentDataContainer().get(this.tag, PersistentDataType.STRING))) {
+            event.setCancelled(true); // салют кейса не ранит / the case firework does no damage
+        }
+    }
+
+    /** Рулетка в меню: ряд предметов едет и останавливается на призе под стрелкой. / The roulette menu. */
+    private void roulette(Player player, Template template, Reward prize) {
+        Menu menu = new Menu(3, this.plugin.lang().get(player, "case-roulette-title", "%case%", Text.color(this.text(template.name, player))));
+        for (int i = 0; i < 27; i++) {
+            menu.set(i, Menu.item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of()), null);
+        }
+        menu.set(4, Menu.item(Material.HOPPER, this.plugin.lang().get(player, "case-roulette-arrow"), List.of()), null);
+        menu.set(22, Menu.item(Material.HOPPER, this.plugin.lang().get(player, "case-roulette-arrow"), List.of()), null);
+        List<ItemStack> icons = this.strip(template, 35); // шаги 0..26 читают до индекса 34 / steps 0..26 read up to index 34
+        icons.set(30, this.icon(prize)); // приз окажется в центре (ячейка 13) на последнем шаге / the prize ends in the middle
+        menu.open(player);
+        this.rouletteStep(player, template, menu, icons, 0, prize);
+    }
+
+    private void rouletteStep(Player player, Template template, Menu menu, List<ItemStack> icons, int step, Reward prize) {
+        int steps = 26;
+        if (step <= steps) {
+            for (int i = 0; i < 9; i++) {
+                ItemStack shown = icons.get(step + i).clone();
+                menu.set(9 + i, shown, null);
+            }
+            try {
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 0.9f + step * 0.04f);
+            } catch (RuntimeException ignored) {
+                // нет звука / no sound
+            }
+            long delay = 1L + step * step / 90L;
+            this.plugin.tasks().playerLater(player, () -> this.rouletteStep(player, template, menu, icons, step + 1, prize), delay);
+            return;
+        }
+        Rarity rarity = this.rarity(prize.rarity);
+        ItemStack shown = this.icon(prize);
+        ItemMeta meta = shown.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(Text.color(rarity.color() + "&l" + this.rewardName(prize, this.plugin.lang().languageOf(player))));
+            shown.setItemMeta(meta);
+        }
+        menu.set(13, shown, null);
+        this.effects(player.getLocation().clone().add(0, 1, 0), rarity);
+        this.finish(player, template, prize);
+        this.plugin.tasks().playerLater(player, () -> {
+            if (player.getOpenInventory().getTopInventory().getHolder() == menu) {
+                player.closeInventory();
+            }
+        }, 40L);
+    }
+
+    // ------------------------------------------------------------------ more animations
+
+    /** Тег временной сущности анимации. / Tag of a temporary animation entity. */
+    private <T extends Entity> T animEntity(Location at, Class<T> type, String owner, java.util.function.Consumer<T> setup) {
+        return at.getWorld().spawn(at, type, spawned -> {
+            spawned.setPersistent(false);
+            spawned.getPersistentDataContainer().set(this.tag, PersistentDataType.STRING, owner + "#anim");
+            setup.accept(spawned);
+        });
+    }
+
+    private static void teleportSmooth(Display display, Location to, int ticks) {
+        try {
+            display.setTeleportDuration(ticks);
+        } catch (Throwable ignored) {
+            // старое ядро — без плавности / an old core — no smoothing
+        }
+        display.teleport(to);
+    }
+
+    private void sound(Location at, Sound sound, float volume, float pitch) {
+        try {
+            at.getWorld().playSound(at, sound, volume, pitch);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+    }
+
+    private void particles(Location at, Particle particle, int count, double spread, double speed) {
+        try {
+            at.getWorld().spawnParticle(particle, at, count, spread, spread, spread, speed);
+        } catch (RuntimeException ignored) {
+            // нет частицы / no particle
+        }
+    }
+
+    private void hideIcon(View view) {
+        if (view.icon != null && view.icon.isValid()) {
+            view.icon.setItemStack(new ItemStack(Material.AIR));
+        }
+    }
+
+    /** Конец анимации над блоком: приз в голограмме, эффекты, выдача, через 3 с всё как было. / End of a block animation. */
+    private void endOnBlock(Player player, Template template, Placed one, View view, Reward prize, List<Entity> temporary) {
+        Rarity rarity = this.rarity(prize.rarity);
+        view.prize = rarity.color() + "&l" + this.rewardName(prize, this.plugin.lang().serverLanguage());
+        view.applied = null;
+        this.applyLabel(one, view);
+        this.effects(one.block.clone().add(0.5, 1.6, 0.5), rarity);
+        this.plugin.tasks().player(player, () -> this.finish(player, template, prize));
+        this.plugin.tasks().locationLater(one.block, () -> {
+            for (Entity entity : temporary) {
+                if (entity.isValid()) {
+                    entity.remove();
+                }
+            }
+            view.prize = null;
+            view.busy = false;
+            view.applied = null;
+            this.restoreAbove(one, view);
+            this.applyLabel(one, view);
+        }, 60L);
+    }
+
+    /**
+     * Круг (по умолчанию): призы кружат над блоком и по одному исчезают, остаётся выпавший — он поднимается в центр.
+     * Circle (default): prizes orbit above the block and vanish one by one; the one left rises to the middle.
+     */
+    private void circleAnimation(Player player, Template template, Placed one, Reward prize) {
+        View view = this.view(one.id);
+        view.busy = true;
+        this.lid(one, true);
+        this.hideIcon(view);
+        Location center = one.block.clone().add(0.5, 1.45, 0.5);
+        int count = 8;
+        List<ItemStack> icons = this.strip(template, count - 1);
+        int prizeAt = ThreadLocalRandom.current().nextInt(count);
+        icons.add(prizeAt, this.icon(prize));
+        List<ItemDisplay> items = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            ItemStack shown = icons.get(i).clone();
+            shown.setAmount(1);
+            Location at = orbit(center, 1.15, Math.PI * 2 * i / count);
+            ItemDisplay item = this.animEntity(at, ItemDisplay.class, one.id, spawned -> {
+                spawned.setBillboard(Display.Billboard.CENTER);
+                spawned.setItemStack(shown);
+            });
+            DisplayUtil.transform(item, 0f, 0f, 0.55f);
+            items.add(item);
+        }
+        this.sound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.6f);
+        this.circleStep(player, template, one, view, center, items, prizeAt, 0, prize);
+    }
+
+    private static Location orbit(Location center, double radius, double angle) {
+        return center.clone().add(Math.cos(angle) * radius, Math.sin(angle * 2) * 0.08, Math.sin(angle) * radius);
+    }
+
+    private void circleStep(Player player, Template template, Placed one, View view, Location center, List<ItemDisplay> items,
+            int prizeAt, int step, Reward prize) {
+        int count = items.size();
+        double turn = step * 0.22;
+        int alive = 0;
+        for (int i = 0; i < count; i++) {
+            ItemDisplay item = items.get(i);
+            if (item.isValid()) {
+                alive++;
+                teleportSmooth(item, orbit(center, 1.15, turn + Math.PI * 2 * i / count), 2);
+            }
+        }
+        if (alive > 1) {
+            if (step > 10 && step % 5 == 0) {
+                // убрать случайный не-призовой / remove a random non-prize one
+                List<Integer> others = new ArrayList<>();
+                for (int i = 0; i < count; i++) {
+                    if (i != prizeAt && items.get(i).isValid()) {
+                        others.add(i);
+                    }
+                }
+                ItemDisplay gone = items.get(others.get(ThreadLocalRandom.current().nextInt(others.size())));
+                this.particles(gone.getLocation(), Particle.CLOUD, 6, 0.1, 0.02);
+                gone.remove();
+                this.sound(center, Sound.ENTITY_ITEM_PICKUP, 0.6f, 0.7f + step * 0.02f);
+            } else {
+                this.sound(center, Sound.BLOCK_NOTE_BLOCK_HAT, 0.35f, 1.2f);
+            }
+            this.plugin.tasks().locationLater(one.block, () -> this.circleStep(player, template, one, view, center, items, prizeAt, step + 1, prize), 2L);
+            return;
+        }
+        ItemDisplay winner = items.get(prizeAt);
+        teleportSmooth(winner, center.clone().add(0, 0.35, 0), 10);
+        DisplayUtil.transform(winner, 0f, 0f, 0.85f);
+        List<Entity> temporary = new ArrayList<>(items);
+        this.plugin.tasks().locationLater(one.block, () -> this.endOnBlock(player, template, one, view, prize, temporary), 10L);
+    }
+
+    /**
+     * Луч: из кейса поднимается столб света, затем приз вылетает вверх со вспышкой.
+     * Beam: a column of light rises from the case, then the prize flies up with a burst.
+     */
+    private void beamAnimation(Player player, Template template, Placed one, Reward prize) {
+        View view = this.view(one.id);
+        view.busy = true;
+        this.lid(one, true);
+        this.hideIcon(view);
+        Location base = one.block.clone().add(0.5, 1.0, 0.5);
+        this.sound(base, Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.2f);
+        this.beamStep(player, template, one, view, base, 0, prize);
+    }
+
+    private void beamStep(Player player, Template template, Placed one, View view, Location base, int step, Reward prize) {
+        if (step < 24) {
+            double height = Math.min(3.2, step * 0.16);
+            for (double y = 0; y <= height; y += 0.2) {
+                this.particles(base.clone().add(0, y, 0), Particle.END_ROD, 1, 0.03, 0.0);
+            }
+            this.particles(base.clone().add(0, 0.1, 0), Particle.ENCHANT, 8, 0.4, 0.6);
+            if (step % 4 == 0) {
+                this.sound(base, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 0.6f + step * 0.05f);
+            }
+            this.plugin.tasks().locationLater(one.block, () -> this.beamStep(player, template, one, view, base, step + 1, prize), 2L);
+            return;
+        }
+        ItemStack shown = this.icon(prize).clone();
+        shown.setAmount(1);
+        ItemDisplay item = this.animEntity(base.clone().add(0, 0.2, 0), ItemDisplay.class, one.id, spawned -> {
+            spawned.setBillboard(Display.Billboard.CENTER);
+            spawned.setItemStack(shown);
+        });
+        DisplayUtil.transform(item, 0f, 0f, 0.8f);
+        teleportSmooth(item, base.clone().add(0, 0.95, 0), 12);
+        this.plugin.tasks().locationLater(one.block, () -> {
+            this.particles(base.clone().add(0, 0.95, 0), Particle.FIREWORK, 40, 0.3, 0.15);
+            this.sound(base, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 0.8f, 1.0f);
+            this.endOnBlock(player, template, one, view, prize, List.of(item));
+        }, 12L);
+    }
+
+    /**
+     * Четыре сундука: вокруг игрока появляются 4 сундука и открываются по очереди; в последнем — приз.
+     * Four chests: 4 chests appear around the player and open one after another; the last one holds the prize.
+     */
+    private void quadAnimation(Player player, Template template, Reward prize) {
+        Location feet = player.getLocation().getBlock().getLocation();
+        String owner = "anim-" + player.getUniqueId();
+        int[][] offsets = {{2, 0}, {0, 2}, {-2, 0}, {0, -2}};
+        List<Entity> temporary = new ArrayList<>();
+        List<Location> tops = new ArrayList<>();
+        for (int[] offset : offsets) {
+            Location at = feet.clone().add(offset[0], 0, offset[1]);
+            org.bukkit.block.data.BlockData data = Material.CHEST.createBlockData();
+            if (data instanceof org.bukkit.block.data.Directional directional) {
+                // крышкой к игроку / facing the player
+                directional.setFacing(offset[0] > 0 ? org.bukkit.block.BlockFace.WEST : offset[0] < 0 ? org.bukkit.block.BlockFace.EAST
+                        : offset[1] > 0 ? org.bukkit.block.BlockFace.NORTH : org.bukkit.block.BlockFace.SOUTH);
+            }
+            org.bukkit.entity.BlockDisplay chest = this.animEntity(at, org.bukkit.entity.BlockDisplay.class, owner, spawned -> spawned.setBlock(data));
+            temporary.add(chest);
+            tops.add(at.clone().add(0.5, 1.4, 0.5));
+            this.particles(at.clone().add(0.5, 0.5, 0.5), Particle.CLOUD, 10, 0.3, 0.02);
+        }
+        this.sound(feet, Sound.BLOCK_CHEST_LOCKED, 0.8f, 1.0f);
+        this.quadStep(player, template, prize, tops, temporary, 0);
+    }
+
+    private void quadStep(Player player, Template template, Reward prize, List<Location> tops, List<Entity> temporary, int index) {
+        if (!player.isOnline()) {
+            temporary.forEach(Entity::remove);
+            this.finish(player, template, prize); // приз остаётся в ожидании / the prize stays pending
+            return;
+        }
+        if (index < tops.size()) {
+            Location top = tops.get(index);
+            boolean last = index == tops.size() - 1;
+            ItemStack shown = (last ? this.icon(prize) : this.strip(template, 1).get(0)).clone();
+            shown.setAmount(1);
+            ItemDisplay item = this.animEntity(top, ItemDisplay.class, "anim-" + player.getUniqueId(), spawned -> {
+                spawned.setBillboard(Display.Billboard.CENTER);
+                spawned.setItemStack(shown);
+            });
+            DisplayUtil.transform(item, 0f, 0f, last ? 0.8f : 0.5f);
+            temporary.add(item);
+            this.sound(top, Sound.BLOCK_CHEST_OPEN, 0.8f, 0.9f + index * 0.1f);
+            this.particles(top, last ? Particle.TOTEM_OF_UNDYING : Particle.WITCH, last ? 30 : 10, 0.3, 0.1);
+            this.plugin.tasks().playerLater(player, () -> this.quadStep(player, template, prize, tops, temporary, index + 1), last ? 6L : 16L);
+            return;
+        }
+        this.effects(tops.get(tops.size() - 1), this.rarity(prize.rarity));
+        this.finish(player, template, prize);
+        this.plugin.tasks().playerLater(player, () -> temporary.forEach(entity -> {
+            if (entity.isValid()) {
+                entity.remove();
+            }
+        }), 60L);
+    }
+
+    /** Кольцо ячеек колеса в меню на 5 рядов. / The wheel ring of slots in a 5-row menu. */
+    private static final int[] WHEEL = {1, 2, 3, 4, 5, 6, 7, 16, 25, 34, 43, 42, 41, 40, 39, 38, 37, 28, 19, 10};
+
+    /**
+     * Колесо: призы стоят кругом в меню, подсветка бежит по кругу, замедляется и останавливается на призе.
+     * Wheel: prizes stand in a ring in the menu, a highlight runs around, slows down and stops on the prize.
+     */
+    private void wheel(Player player, Template template, Reward prize) {
+        Menu menu = new Menu(5, this.plugin.lang().get(player, "case-roulette-title", "%case%", Text.color(this.text(template.name, player))));
+        for (int i = 0; i < 45; i++) {
+            menu.set(i, Menu.item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of()), null);
+        }
+        List<ItemStack> icons = this.strip(template, WHEEL.length);
+        int target = ThreadLocalRandom.current().nextInt(WHEEL.length);
+        icons.set(target, this.icon(prize));
+        for (int i = 0; i < WHEEL.length; i++) {
+            ItemStack shown = icons.get(i).clone();
+            shown.setAmount(1);
+            menu.set(WHEEL[i], shown, null);
+        }
+        menu.set(22, Menu.item(Material.NETHER_STAR, this.plugin.lang().get(player, "case-roulette-arrow"), List.of()), null);
+        menu.open(player);
+        int total = WHEEL.length * 2 + target;
+        this.wheelStep(player, template, menu, icons, 0, total, prize);
+    }
+
+    private void wheelStep(Player player, Template template, Menu menu, List<ItemStack> icons, int step, int total, Reward prize) {
+        int current = step % WHEEL.length;
+        int previous = (step - 1 + WHEEL.length) % WHEEL.length;
+        ItemStack before = icons.get(previous).clone();
+        before.setAmount(1);
+        menu.set(WHEEL[previous], before, null);
+        ItemStack lit = icons.get(current).clone();
+        lit.setAmount(1);
+        ItemMeta meta = lit.getItemMeta();
+        if (meta != null) {
+            try {
+                meta.setEnchantmentGlintOverride(true);
+            } catch (Throwable ignored) {
+                // старое ядро / an old core
+            }
+            lit.setItemMeta(meta);
+        }
+        menu.set(WHEEL[current], lit, null);
+        try {
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.4f, 0.8f + (float) step / total);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+        if (step < total) {
+            long delay = 1L + (long) Math.pow((double) step / total, 3) * 10L;
+            this.plugin.tasks().playerLater(player, () -> this.wheelStep(player, template, menu, icons, step + 1, total, prize), delay);
+            return;
+        }
+        Rarity rarity = this.rarity(prize.rarity);
+        ItemStack shown = this.icon(prize);
+        ItemMeta prizeMeta = shown.getItemMeta();
+        if (prizeMeta != null) {
+            prizeMeta.setDisplayName(Text.color(rarity.color() + "&l" + this.rewardName(prize, this.plugin.lang().languageOf(player))));
+            shown.setItemMeta(prizeMeta);
+        }
+        menu.set(22, shown, null);
+        this.effects(player.getLocation().clone().add(0, 1, 0), rarity);
+        this.finish(player, template, prize);
+        this.closeLater(player, menu);
+    }
+
+    private void closeLater(Player player, Menu menu) {
+        this.plugin.tasks().playerLater(player, () -> {
+            if (player.getOpenInventory().getTopInventory().getHolder() == menu) {
+                player.closeInventory();
+            }
+        }, 50L);
+    }
+
+    /**
+     * Вслепую: 7 закрытых карт, игрок выбирает одну; через 20 секунд без выбора карта открывается сама.
+     * Blind pick: 7 closed cards, the player picks one; without a pick in 20 seconds one opens by itself.
+     */
+    private void blind(Player player, Template template, Reward prize) {
+        Menu menu = new Menu(3, this.plugin.lang().get(player, "case-blind-title", "%case%", Text.color(this.text(template.name, player))));
+        for (int i = 0; i < 27; i++) {
+            menu.set(i, Menu.item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of()), null);
+        }
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+        for (int slot = 10; slot <= 16; slot++) {
+            int chosen = slot;
+            menu.set(slot, Menu.item(Material.PURPLE_STAINED_GLASS_PANE, this.plugin.lang().get(player, "case-blind-card"),
+                    List.of(this.plugin.lang().get(player, "case-blind-hint"))), click -> this.reveal(player, template, menu, chosen, prize, done));
+        }
+        menu.open(player);
+        try {
+            player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1.0f);
+        } catch (RuntimeException ignored) {
+            // нет звука / no sound
+        }
+        this.plugin.tasks().playerLater(player, () -> this.reveal(player, template, menu, 13, prize, done), 400L);
+    }
+
+    private void reveal(Player player, Template template, Menu menu, int chosen, Reward prize, java.util.concurrent.atomic.AtomicBoolean done) {
+        if (!done.compareAndSet(false, true)) {
+            return;
+        }
+        Rarity rarity = this.rarity(prize.rarity);
+        List<ItemStack> others = this.strip(template, 7);
+        for (int slot = 10; slot <= 16; slot++) {
+            ItemStack shown;
+            if (slot == chosen) {
+                shown = this.icon(prize);
+                ItemMeta meta = shown.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName(Text.color(rarity.color() + "&l" + this.rewardName(prize, this.plugin.lang().languageOf(player))));
+                    try {
+                        meta.setEnchantmentGlintOverride(true);
+                    } catch (Throwable ignored) {
+                        // старое ядро / an old core
+                    }
+                    shown.setItemMeta(meta);
+                }
+            } else {
+                shown = others.get(slot - 10).clone();
+                shown.setAmount(1);
+            }
+            menu.set(slot, shown, null);
+        }
+        menu.set(chosen - 9, Menu.item(Material.LIME_STAINED_GLASS_PANE, " ", List.of()), null);
+        menu.set(chosen + 9, Menu.item(Material.LIME_STAINED_GLASS_PANE, " ", List.of()), null);
+        if (player.isOnline()) {
+            this.effects(player.getLocation().clone().add(0, 1, 0), rarity);
+        }
+        this.finish(player, template, prize);
+        this.closeLater(player, menu);
+    }
+
+    /** Конец анимации: выдать приз и объявить. / The end of the animation: give the prize and announce it. */
+    private void finish(Player player, Template template, Reward prize) {
+        this.opening.remove(player.getUniqueId());
+        this.grant(player, template, prize, true);
+    }
+
+    // ------------------------------------------------------------------ giving the reward
+
+    /** Выдать приз (поток игрока). / Give the reward (player's thread). */
+    boolean grant(Player player, Template template, Reward reward, boolean fromPending) {
+        UUID uuid = player.getUniqueId();
+        if (!player.isOnline() || Bukkit.getPlayer(uuid) != player) {
+            return false; // вышел или перезашёл — приз в ожидании, выдастся при входе / left or relogged — stays pending
+        }
+        if (fromPending) {
+            this.plugin.tasks().async(() -> this.removePending(uuid, template.id, reward.index));
+        }
+        if (reward.item != null) {
+            this.giveItem(player, reward.item.clone());
+        }
+        if (!reward.totem.isEmpty()) {
+            ItemStack totem = this.totemItem(reward.totem, reward.days);
+            if (totem != null) {
+                this.giveItem(player, totem);
+            }
+        }
+        if (reward.xp > 0) {
+            player.giveExpLevels(reward.xp);
+        }
+        List<String> commands = new ArrayList<>(reward.commands);
+        if (!reward.rank.isEmpty()) {
+            Rank rank = this.ranks.get(reward.rank);
+            if (rank != null) {
+                String command = reward.time.isBlank() ? rank.forever() : rank.give().replace("%time%", reward.time);
+                if (!command.isBlank()) {
+                    commands.add(command);
+                }
+            }
+        }
+        if (!commands.isEmpty()) {
+            String name = player.getName();
+            this.plugin.tasks().global(() -> {
+                for (String command : commands) {
+                    String line = command.replace("%player%", name).replace("%uuid%", uuid.toString());
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line);
+                }
+            });
+        }
+        BigDecimal money = reward.money;
+        String key = reward.key;
+        int amount = reward.amount;
+        Location where = player.getLocation();
+        this.plugin.tasks().async(() -> {
+            if (money != null && money.signum() > 0) {
+                Currency currency = this.currencyOf(reward.currency);
+                String group = this.groupAt(where, currency, player);
+                this.accounts().deposit(uuid, currency, group, money, TxType.CASE_WIN, "case", null, "case " + template.id);
+            }
+            if (!key.isEmpty() && this.template(key) != null) {
+                this.addVirtualKeys(uuid, key, amount);
+            }
+        });
+        String language = this.plugin.lang().languageOf(player);
+        Rarity rarity = this.rarity(reward.rarity);
+        this.send(player, "case-won", "%reward%", Text.color(rarity.color() + this.rewardName(reward, language)),
+                "%case%", Text.color(this.text(template.name, player)));
+        if (!key.isEmpty()) {
+            // виртуальный ключ не виден в инвентаре — подсказать, где он / a virtual key is not in the inventory — say where it is
+            this.raw(player, "case-key-virtual-hint", "%label%", this.config.getString("command", "ibcase"));
+        }
+        if (rarity.broadcast() && this.config.getBoolean("broadcast", true)) {
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                String lang = this.plugin.lang().languageOf(online);
+                this.send(online, "case-broadcast", "%player%", player.getName(),
+                        "%reward%", Text.color(rarity.color() + this.rewardName(reward, lang)), "%case%", Text.color(this.text(template.name, lang)));
+            }
+            this.plugin.notify(IBEconomy.Notice.CASES, "🎁 " + Text.strip(this.plugin.lang().server("case-broadcast",
+                    "%player%", player.getName(), "%reward%", Text.color(this.rewardName(reward, this.plugin.lang().serverLanguage())),
+                    "%case%", Text.color(this.serverText(template.name)))));
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ placeholders
+
+    @Override
+    public String placeholder(org.bukkit.OfflinePlayer player, String params) {
+        if (player == null) {
+            return null;
+        }
+        if (params.equals("cases_opened")) {
+            return String.valueOf(number(this.data(player.getUniqueId(), "case_opened"), 0));
+        }
+        if (params.startsWith("case_keys_")) {
+            String id = params.substring("case_keys_".length());
+            return this.template(id) == null ? null : String.valueOf(this.virtualKeys(player.getUniqueId(), id));
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    @Override
+    public List<BaseCommand> commands() {
+        Cases feature = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("ibcase"), this.commandAliases(List.of("cases", "crates")), null) {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                feature.handle(sender, label, args);
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                return feature.complete(sender, args);
+            }
+        });
+    }
+
+    List<String> complete(CommandSender sender, String[] args) {
+        boolean admin = sender.hasPermission("ibeconomy.case.admin");
+        if (args.length == 1) {
+            List<String> list = new ArrayList<>(List.of("keys", "history"));
+            if (this.config.getBoolean("command-open", false) || admin) {
+                list.add("open");
+            }
+            if (admin) {
+                list.addAll(List.of("create", "delete", "list", "templates", "givekey", "takekey", "givetotem", "additem"));
+            }
+            return list;
+        }
+        String action = lower(args[0]);
+        if (args.length == 2) {
+            return switch (action) {
+                case "open", "additem" -> this.templateIds();
+                case "delete" -> this.placedIds();
+                case "givekey", "takekey", "givetotem" -> {
+                    List<String> names = new ArrayList<>();
+                    for (Player online : Bukkit.getOnlinePlayers()) {
+                        names.add(online.getName());
+                    }
+                    yield names;
+                }
+                default -> List.of();
+            };
+        }
+        if (args.length == 3) {
+            return switch (action) {
+                case "create", "givekey", "takekey" -> this.templateIds();
+                case "givetotem" -> new ArrayList<>(this.totems.keySet());
+                case "additem" -> new ArrayList<>(this.rarities.keySet());
+                default -> List.of();
+            };
+        }
+        if (args.length == 4) {
+            return switch (action) {
+                case "givekey", "takekey" -> List.of("1", "5", "10");
+                case "givetotem" -> List.of("1", "3", "7");
+                case "additem" -> List.of("1", "5", "10", "25");
+                default -> List.of();
+            };
+        }
+        if (args.length == 5 && action.equals("givekey")) {
+            return List.of("virtual", "item");
+        }
+        return List.of();
+    }
+
+    void handle(CommandSender sender, String label, String[] args) {
+        if (!this.enabled) {
+            this.send(sender, "feature-disabled");
+            return;
+        }
+        String action = args.length == 0 ? "keys" : lower(args[0]);
+        boolean admin = sender.hasPermission("ibeconomy.case.admin");
+        switch (action) {
+            case "keys" -> this.showKeys(sender);
+            case "history" -> this.showHistory(sender);
+            case "open" -> {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                if (!admin && !this.config.getBoolean("command-open", false)) {
+                    this.send(sender, "no-permission");
+                    return;
+                }
+                if (args.length < 2 || !this.openMenu(player, args[1])) {
+                    this.send(sender, "case-template-unknown", "%name%", args.length < 2 ? "?" : args[1], "%templates%", String.join(", ", this.templateIds()));
+                }
+            }
+            default -> {
+                if (!admin) {
+                    this.send(sender, "case-help", "%label%", label);
+                    return;
+                }
+                this.admin(sender, label, action, args);
+            }
+        }
+    }
+
+    private void showKeys(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        Map<String, Integer> items = new HashMap<>();
+        for (Template template : this.templates.values()) {
+            if (template.key) {
+                items.put(template.id, this.itemKeys(player, template.id));
+            }
+        }
+        UUID uuid = player.getUniqueId();
+        this.plugin.tasks().async(() -> {
+            boolean any = false;
+            for (Template template : this.templates.values()) {
+                if (!template.key) {
+                    continue;
+                }
+                int virtual = this.virtualKeys(uuid, template.id);
+                int inHand = items.getOrDefault(template.id, 0);
+                if (virtual + inHand > 0) {
+                    any = true;
+                    this.raw(player, "case-keys-line", "%case%", Text.color(this.text(template.name, player)),
+                            "%virtual%", String.valueOf(virtual), "%items%", String.valueOf(inHand));
+                }
+            }
+            if (!any) {
+                this.send(player, "case-keys-none");
+            }
+        });
+    }
+
+    private void showHistory(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        UUID uuid = player.getUniqueId();
+        this.plugin.tasks().async(() -> {
+            String history = this.data(uuid, "case_history");
+            if (history == null || history.isBlank()) {
+                this.send(player, "case-history-empty");
+                return;
+            }
+            SimpleDateFormat format = new SimpleDateFormat("dd.MM HH:mm");
+            for (String line : history.split(";")) {
+                String[] parts = line.split("\\|", 3);
+                if (parts.length < 3) {
+                    continue;
+                }
+                Template template = this.template(parts[1]);
+                this.raw(player, "case-history-line", "%time%", format.format(new Date(number(parts[0], 0))),
+                        "%case%", Text.color(template == null ? parts[1] : this.text(template.name, player)), "%reward%", parts[2]);
+            }
+        });
+    }
+
+    private void admin(CommandSender sender, String label, String action, String[] args) {
+        String id = args.length > 1 ? lower(args[1]) : "";
+        switch (action) {
+            case "create" -> {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                if (id.isEmpty() || !id.matches("[a-z0-9_-]+") || args.length < 3) {
+                    this.send(sender, "case-help", "%label%", label);
+                    return;
+                }
+                Template template = this.template(args[2]);
+                if (template == null) {
+                    this.send(sender, "case-template-unknown", "%name%", args[2], "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                if (this.placedCase(id) != null) {
+                    this.send(sender, "case-exists", "%name%", id);
+                    return;
+                }
+                Block block = player.getTargetBlockExact(6);
+                if (block == null || block.getType().isAir()) {
+                    this.send(sender, "case-look-at-block");
+                    return;
+                }
+                if (this.at(block) != null) {
+                    this.send(sender, "case-exists", "%name%", this.at(block).id);
+                    return;
+                }
+                Placed one = new Placed();
+                one.id = id;
+                one.template = template.id;
+                one.block = block.getLocation();
+                synchronized (this.placed) {
+                    this.placed.put(id, one);
+                }
+                this.savePlaced();
+                this.send(sender, "case-created", "%name%", id, "%case%", Text.color(this.text(template.name, sender)));
+            }
+            case "delete" -> {
+                Placed one = this.placedCase(id);
+                if (one == null) {
+                    this.send(sender, "case-not-found", "%name%", id);
+                    return;
+                }
+                synchronized (this.placed) {
+                    this.placed.remove(one.id);
+                }
+                this.despawn(one);
+                this.savePlaced();
+                this.send(sender, "case-deleted", "%name%", one.id);
+            }
+            case "list" -> {
+                List<String> ids = this.placedIds();
+                if (ids.isEmpty()) {
+                    this.send(sender, "case-none", "%label%", label);
+                    return;
+                }
+                for (String each : ids) {
+                    Placed one = this.placedCase(each);
+                    Location l = one.block;
+                    this.raw(sender, "case-list-line", "%name%", each, "%template%", one.template,
+                            "%where%", l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
+                }
+            }
+            case "templates" -> {
+                List<String> names = new ArrayList<>();
+                for (Template template : this.templates.values()) {
+                    names.add(template.id + " (" + Text.strip(Text.color(this.text(template.name, sender))) + ")");
+                }
+                this.send(sender, "case-templates", "%templates%", String.join(", ", names));
+            }
+            case "givekey", "takekey" -> {
+                if (args.length < 3) {
+                    this.send(sender, "case-help", "%label%", label);
+                    return;
+                }
+                Template template = this.template(args[2]);
+                if (template == null) {
+                    this.send(sender, "case-template-unknown", "%name%", args[2], "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                int amount = (int) Math.max(1, Math.min(10_000, args.length > 3 ? number(args[3], 1) : 1));
+                boolean asItem = args.length > 4 && lower(args[4]).equals("item");
+                org.bukkit.OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
+                    this.send(sender, "player-not-found", "%player%", args[1]);
+                    return;
+                }
+                UUID uuid = target.getUniqueId();
+                String caseName = Text.color(this.text(template.name, sender));
+                if (action.equals("takekey")) {
+                    this.plugin.tasks().async(() -> {
+                        this.addVirtualKeys(uuid, template.id, -amount);
+                        this.send(sender, "case-key-taken", "%player%", String.valueOf(target.getName()), "%amount%", String.valueOf(amount), "%case%", caseName);
+                    });
+                    return;
+                }
+                Player online = target.getPlayer();
+                if (asItem && online != null) {
+                    this.plugin.tasks().player(online, () -> {
+                        int left = amount;
+                        while (left > 0) {
+                            int part = Math.min(64, left);
+                            this.giveItem(online, this.keyItem(template.id, part, online));
+                            left -= part;
+                        }
+                    });
+                } else {
+                    this.plugin.tasks().async(() -> this.addVirtualKeys(uuid, template.id, amount));
+                }
+                this.send(sender, "case-key-given", "%player%", String.valueOf(target.getName()), "%amount%", String.valueOf(amount), "%case%", caseName);
+                if (online != null) {
+                    this.send(online, "case-key-received", "%amount%", String.valueOf(amount), "%case%", Text.color(this.text(template.name, online)));
+                }
+            }
+            case "givetotem" -> {
+                if (args.length < 3) {
+                    this.send(sender, "case-help", "%label%", label);
+                    return;
+                }
+                Player online = Bukkit.getPlayerExact(args[1]);
+                if (online == null) {
+                    this.send(sender, "player-not-found", "%player%", args[1]);
+                    return;
+                }
+                int days = args.length > 3 ? (int) number(args[3], 0) : 0;
+                ItemStack totem = this.totemItem(args[2], days);
+                if (totem == null) {
+                    this.send(sender, "case-totem-unknown", "%name%", args[2], "%totems%", String.join(", ", this.totems.keySet()));
+                    return;
+                }
+                this.plugin.tasks().player(online, () -> this.giveItem(online, totem));
+                this.send(sender, "case-totem-given", "%player%", online.getName(), "%totem%", String.valueOf(totem.getItemMeta().getDisplayName()));
+            }
+            case "additem" -> {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                Template template = this.template(id);
+                if (template == null || args.length < 4) {
+                    this.send(sender, template == null ? "case-template-unknown" : "case-help", "%name%", id, "%label%", label,
+                            "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                ItemStack hand = player.getInventory().getItemInMainHand();
+                if (hand == null || hand.getType().isAir()) {
+                    this.send(sender, "case-hand-empty");
+                    return;
+                }
+                String rarity = lower(args[2]);
+                int weight = (int) Math.max(1, number(args[3], 1));
+                this.addReward(template.id, rarity, weight, hand.clone());
+                this.send(sender, "case-item-added", "%case%", Text.color(this.text(template.name, sender)), "%rarity%", rarity,
+                        "%weight%", String.valueOf(weight));
+            }
+            default -> this.send(sender, "case-help", "%label%", label);
+        }
+    }
+
+    /** Дописать приз-предмет в шаблон (cases-templates.yml) и перечитать. / Add an item reward to a template and reload. */
+    private void addReward(String templateId, String rarity, int weight, ItemStack item) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
+        String path = "cases." + templateId;
+        if (!yaml.isConfigurationSection(path)) {
+            // шаблон есть только в jar — копируем его в файл сервера / the template is only in the jar — copy it
+            YamlConfiguration builtIn = this.resource("cases-templates.yml");
+            yaml.set(path, builtIn.getConfigurationSection(path));
+        }
+        List<Map<?, ?>> rewards = new ArrayList<>(yaml.getMapList(path + ".rewards"));
+        Map<String, Object> reward = new LinkedHashMap<>();
+        reward.put("rarity", rarity);
+        reward.put("weight", weight);
+        reward.put("item", Traders.plain(item) ? item.getType().name() + ":" + item.getAmount() : item);
+        rewards.add(reward);
+        yaml.set(path + ".rewards", rewards);
+        try {
+            yaml.save(this.templatesFile);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not save cases-templates.yml: " + exception.getMessage());
+        }
+        Template template = readTemplate(templateId, yaml.getConfigurationSection(path));
+        this.templates.put(templateId, template);
+    }
+
+    // ------------------------------------------------------------------ tests
+
+    /** Для тестов: загрузить шаблоны из файла без сервера. / For tests: load templates from a file without a server. */
+    static Map<String, Integer> testRewardCounts(YamlConfiguration yaml) {
+        Map<String, Integer> counts = new HashMap<>();
+        ConfigurationSection cases = yaml.getConfigurationSection("cases");
+        if (cases != null) {
+            for (String id : cases.getKeys(false)) {
+                counts.put(id, cases.getMapList(id + ".rewards").size());
+            }
+        }
+        return counts;
+    }
+}

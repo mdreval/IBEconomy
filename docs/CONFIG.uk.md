@@ -25,6 +25,7 @@
 - [Нагороди за топ](#top-rewards)
 - [Привати блоками](#block-privates)
 - [Торговці (NPC)](#traders)
+- [Кейси](#cases)
 - [Файли валют](#currency-files)
 - [prices.yml і shop.yml](#prices-and-shop)
 
@@ -53,7 +54,8 @@
 | `prices.yml` | Ціни для `/sell` і табличок `[SellAll]`. |
 | `shop.yml` | Товари донат-магазину `/donateshop`. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Шахти, голограми й цілі сервера, створені в грі. Можна правити вручну і робити `/ibe reload`. |
-| `holograms-templates.yml`, `traders.yml` | Шаблони голограм (тексти, кольори, анімації) · торговці, їхні товари і заготовки. `traders-state.yml` зберігає запас. |
+| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Шаблони голограм (тексти, кольори, анімації) · торговці, їхні товари і заготовки. `traders-state.yml` зберігає запас. Заготовки — `traders-templates.yml`, поставлені торговці — `traders.yml`. |
+| `cases-templates.yml`, `cases.yml` | Шаблони кейсів (призи, ціни, привілеї, магічні тотеми) · поставлені кейси. |
 | `data.db` | База SQLite (баланси, історія, привати...). Не редагувати. |
 | `backups/` | Резервні копії балансів `balances-<дата>.csv`. |
 | `web-token.txt` | Токен входу у веб-панель. |
@@ -750,7 +752,7 @@
 <a id="traders"></a>
 ## Торговці (NPC)
 
-Свої торговці без інших плагінів: `/ibtrader create <id> [заготовка|моб]`. Торговці й товари зберігаються в `traders.yml` — там розписано кожен параметр товару (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) і лежать заготовки.
+Свої торговці без інших плагінів: `/ibtrader create <id> [заготовка|моб]`. Торговці й товари зберігаються в `traders.yml` — там розписано кожен параметр товару (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Заготовки лежать у `traders-templates.yml`: назви й підписи там — ключі на кшталт `{t:trader-preset-farmer}` і показуються мовою сервера (`language`), тож після зміни мови торговці перекладаються самі. З 1.3.1 старий `traders.yml` під час запуску ділиться сам: поставлені торговці лишаються, свої та змінені заготовки переїжджають у `traders-templates.yml`, копія старого файлу — `traders.yml.1.3.0.bak`.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -764,6 +766,35 @@
 | `traders.sell-from-treasury` | `false` | `true` — за скупку платить скарбниця (немає грошей — немає угоди); `false` — нові гроші, як `/sell`. |
 
 Права: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (усі) — торгувати. В історії та статистиці операції — `TRADER_BUY` / `TRADER_SELL`.
+
+<a id="cases"></a>
+## Кейси
+
+Свої кейси без інших плагінів: `/ibcase create <id> <шаблон>` перетворює блок, на який ви дивитеся, на кейс. Поставлені кейси зберігаються в `cases.yml`; шаблони — у `cases-templates.yml`: що всередині (`rewards` з `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), ціна (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, а також розділи `rarities`, `ranks` (групи LuckPerms з `weight`) і магічні `totems`. Назви `{t:ключ}` показуються мовою сервера (`language`). Ключі: `/ibcase givekey <гравець> <шаблон> [к-сть] [virtual|item]`.
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `cases.enabled` | `true` | Увімк/вимк. |
+| `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Команда. |
+| `cases.animation` | `circle` | На блоці: `circle` (за замовчуванням) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — див. [гайд](GUIDE.uk.md#case-animations). |
+| `cases.menu-animation` | `roulette` | Без блока (голограма, NPC, `/ibe open`): `roulette` (за замовчуванням) · `wheel` · `blind` · `quad`. |
+| `cases.lower-rank` | `reroll` | Випав привілей нижчий за наявний: `reroll` — інший приз; `compensate` — повернути ключ або гроші. |
+| `cases.show-chances` | `true` | Відсотки в меню. |
+| `cases.broadcast` / `discord` | `true` / `true` | Оголошувати призи рідкостей з `broadcast: true` у чат / Discord. |
+| `cases.command-open` | `false` | Гравці можуть відкрити меню будь-якого кейса командою `/ibcase open <шаблон>`. |
+| `cases.hologram` / `animations` | `true` / `true` | Напис над блоком / його анімація. |
+| `cases.fireworks` | `true` | Салют на епічних і легендарних призах. |
+| `cases.name-animation` | `"gradient,#FFB347,#FF5E62,bold"` | Анімація назви (`none` — без неї). |
+| `cases.label-background` | `"#90101018"` | Тло голограми (`#AARRGGBB`). |
+| `cases.hologram-height` / `icon-height` / `view-distance` | `1.15` / `0.45` / `48` | Висоти над блоком і з якої відстані видно голограму. |
+| `cases.key-item` | `TRIPWIRE_HOOK` | Яким предметом виглядає ключ. |
+| `cases.history-size` | `20` | Скільки останніх призів зберігає `/ibcase history`. |
+| `cases.above` | `none` | Над кейсом: `none` (лише напис) · `key` · `preview` (призи по черзі). |
+| `cases.effect` / `effect-color` | `ring` / `""` | Частинки довкола кейса: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; колір `#RRGGBB`. |
+
+`animation`, `menu-animation` — значення за замовчуванням; `animation`, `effect`, `effect-color`, `above` і `hologram` можна задати кожному кейсу в `cases-templates.yml` — рядок у кейса важливіший.
+
+Права: `ibeconomy.case.admin` (OP) — створення кейсів, ключі й тотеми; `ibeconomy.case.use` (усім) — відкриття. Грошові операції в історії — `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Плейсхолдери: `%ibeco_case_keys_<шаблон>%`, `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Файли валют
@@ -798,4 +829,4 @@
 
 **prices.yml** — `default:` ціни на всіх картах (`WHEAT: 2`); `maps: <карта>:` свої ціни для карти, `0` — там не купується. Предмети не зі списку не купуються. Назви — матеріали Minecraft.
 
-**shop.yml** — `rows` меню, далі `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (хто може купити), `once` (`true` — одна покупка на гравця).
+**shop.yml** — `rows` меню, далі `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (хто може купити), `once` (`true` — одна покупка на гравця). Тексти мовою гравця: `{t:ключ}` — рядок із `lang/*.yml`, `{key:<шаблон>}` — назва ключа від цього кейса. Ключі від кейсів у магазині — предметом (`... 1 item`).

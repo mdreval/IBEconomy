@@ -109,6 +109,9 @@ public abstract class BaseCommand extends Command implements PluginIdentifiableC
     protected static List<String> filter(List<String> values, String prefix) {
         String lower = prefix.toLowerCase(Locale.ROOT);
         List<String> result = new ArrayList<>();
+        if (values == null) {
+            return result;
+        }
         for (String value : values) {
             if (value != null && value.toLowerCase(Locale.ROOT).startsWith(lower)) {
                 result.add(value);

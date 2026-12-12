@@ -28,8 +28,8 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | [/pay](#pay) · [/trade](#trade) · [Panneaux](#signs) · [Comptes](#shared-accounts) | [Boutique de dons](#donation-shop) · [Recharge](#website-top-up) | **14. [Langues, commandes, API](#languages-and-api)** |
 | **4. [Banque et outils financiers](#bank-and-money-tools)** | [Abonnements](#subscriptions) | **15. [Marchands (PNJ)](#traders)** |
 | [Banque](#bank) · [Billets](#banknotes) · [Prêts](#loans) · [Assurance](#insurance) | | [Boutique](#trader-shop) · [Fenêtre du villageois](#trader-merchant) · [Employés](#trader-clerks) |
-| **5. [Gagner de l'argent](#earning-money)** | | |
-| [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | |
+| **5. [Gagner de l'argent](#earning-money)** | | **16. [Coffres et totems](#cases)** |
+| [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | [Clés](#case-keys) · [Prix](#case-prizes) · [Totems](#totems) |
 | [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ Les joueurs cotisent ensemble : `/goal` affiche des barres de progression, `/goa
 <a id="donation-shop"></a>
 ### Boutique de dons
 
-`/donateshop` — un menu issu de `shop.yml`. Chaque article : emplacement, icône, nom, description (`%price%`), prix, monnaie, commandes console (`%player%`, `%uuid%`), permission et `once` (un achat par joueur).
+`/donateshop` — un menu issu de `shop.yml`. Chaque article : emplacement, icône, nom, description (`%price%`), prix, monnaie, commandes console (`%player%`, `%uuid%`), permission et `once` (un achat par joueur). Textes dans la langue du joueur : `{t:clé}` — une ligne de `lang/*.yml`, `{key:<modèle>}` — le nom de la clé de cette caisse. Les clés de caisses en boutique sont physiques (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Boutique de dons · prêts</sub></p>
 
@@ -734,6 +734,9 @@ Chaque modèle a un titre en dégradé, une ligne de séparation, un objet qui t
 /ibholo set mine-1 background #B0000000     # ou none / default
 /ibholo set mine-1 icon DIAMOND             # ou none ;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # lignes plus larges
+/ibholo set mine-1 box-width 300          # fond fixe de 300 px : le texte passe à la ligne, le fond ne bouge pas
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # hauteur fixe en lignes et marge intérieure
+/ibholo set mine-1 icon-offset 0.3        # icône plus haut (-0.3 — plus bas)
 /ibholo set mine-1 scale default            # revenir au modèle
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Événements : `IBTransactionEvent` (annulable) et `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Textes des modèles et clés `{t:…}`
+
+Les modèles d'hologrammes, de marchands et de coffres affichent leurs textes par des clés comme `{t:ht-top-title}`. Une clé est une ligne de `lang/<langue>.yml` dans la langue du serveur (`language` ; hologrammes personnels — dans celle du joueur), donc changer de langue traduit tout d'un coup. Dans les fichiers de modèles, chaque clé a une indication avec son texte : `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Clés | Où |
+|---|---|
+| `ht-*` | hologrammes (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | noms des marchands, sous-titres et ligne « cliquez » (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | noms des coffres, raretés, totems magiques (`cases-templates.yml`) |
+
+- **Changer partout :** cherchez la clé dans `plugins/IBEconomy/lang/<langue>.yml`, modifiez le texte, `/ibe reload`. Tous les hologrammes, marchands et coffres avec cette clé changent.
+- **Changer à un seul endroit :** écrivez votre propre texte à la place de la clé dans le modèle, par exemple `name: "&e&lMineur Jo"`. Un texte à vous reste le même dans toutes les langues.
+- Les mises à jour n'écrasent jamais vos textes : le plugin ajoute seulement les nouvelles clés manquantes.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ Prenez en main ce que le joueur recevra : `/ibtrader addtrade <id> <prix> [prix2
 
 `/ibtrader set <id> action bank` — un clic ouvre la banque (n'importe quelle [action](#hologram-buttons)) : banquier, changeur, agent immobilier, vendeur de loterie.
 
+
+```text
+/ibtrader create casedonate villager                # un PNJ qui ouvre le coffre de don
+/ibtrader set casedonate action case:donate
+```
+
 ### Apparence et gestion
 
 ```text
@@ -918,9 +943,155 @@ Prenez en main ce que le joueur recevra : `/ibtrader addtrade <id> <prix> [prix2
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Un hologramme ou un bouton peut ouvrir un marchand : `/ibholo set <nom> click trader:<id>`. Tout est enregistré dans `traders.yml`, le stock dans `traders-state.yml`. → [Réglages](CONFIG.fr.md#traders)
+Un hologramme ou un bouton peut ouvrir un marchand : `/ibholo set <nom> click trader:<id>`. Les marchands placés sont enregistrés dans `traders.yml`, les modèles dans `traders-templates.yml`, le stock dans `traders-state.yml`. → [Réglages](CONFIG.fr.md#traders) · [Textes des modèles](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Marchands des modèles : boutiques, employés, marchand de pièces</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Marchands des modèles : boutiques, employés, marchand de pièces — noms dans la langue du joueur</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Coffres et totems
+
+Des caisses à vous, sans CrateReloaded ni autre plugin. Regardez n'importe quel bloc — un coffre, un coffre de l'Ender, un shulker, un tonneau — et faites-en une caisse. Au-dessus apparaissent le nom et le prix, autour des particules. Un clic droit ouvre un menu avec **tous les lots et leurs chances**, et les boutons « ouvrir avec une clé », « ouvrir contre de l'argent », « ouvrir gratuitement ».
+
+```text
+/ibcase create spawn1 donate          # le bloc regardé devient un coffre de don
+/ibcase create spawn2 common          # modèles : daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 clés virtuelles ; avec item à la fin — des clés objets
+/ibcase delete spawn1   ·   list   ·   additem <modèle> <rareté> <poids>   ·   givetotem <joueur> <totem> [jours]
+```
+
+| Modèle | Ouverture | Contenu |
+|---|---|---|
+| `daily` | gratuit une fois par jour | nourriture, argent, minerai, parfois une clé |
+| `common` · `rare` | clé ou argent du jeu | minerai, argent, totem d'immortalité, Vip pour 1 à 3 jours, une clé de don |
+| `donate` | clé ou rubis | Vip, Vip+, Premium, Deluxe pour 3 à 7 jours, totems magiques, rubis rendus |
+| `legendary` | clé ou rubis | Premium, Deluxe, Legend, Ultra ; Legend pour toujours avec une petite chance |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Cinq caisses intégrées : le texte au-dessus, les particules autour — chacune les siennes</sub></p>
+
+<a id="case-animations"></a>
+### Animations
+
+`config.yml` contient la valeur **par défaut** pour toutes les caisses : `cases.animation` sur un bloc, `cases.menu-animation` sans bloc (hologramme, PNJ, `/ibe open`). Chaque caisse peut avoir **sa propre** `animation:` dans `cases-templates.yml` — c'est alors elle qui sert, les autres caisses gardent la valeur par défaut. Les caisses intégrées : `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Sans bloc, `roulette`, `wheel`, `blind` et `quad` fonctionnent aussi ; `circle`, `spin` et `beam` deviennent `menu-animation`. Les lots épiques et légendaires ont un feu d'artifice et une annonce dans le chat et sur Discord.
+
+| Animation | Ce que voient les joueurs |
+|---|---|
+| `circle` (par défaut) | les prix tournent au-dessus du bloc et disparaissent un à un ; celui qui reste monte au centre |
+| `spin` | l'objet au-dessus du bloc change vite, ralentit et s'arrête sur le prix |
+| `beam` | une colonne de lumière monte du coffre, le prix s'envole avec un éclat |
+| `quad` | 4 coffres apparaissent autour du joueur et s'ouvrent l'un après l'autre ; le prix est dans le dernier |
+| `roulette` | un menu roulette comme dans CS:GO (par défaut pour `menu-animation`) |
+| `wheel` | les prix forment un cercle dans le menu, une lumière tourne et s'arrête sur le prix |
+| `blind` | 7 cartes fermées — le joueur en choisit une (au bout de 20 secondes elle s'ouvre seule) |
+
+Pendant une animation sur le bloc, le couvercle du coffre, du coffre de l'Ender, du shulker ou du tonneau s'ouvre puis se referme.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Menus des caisses, la roue, le choix de carte, l'ouverture sur le bloc, les clés physiques en boutique et /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### L'apparence d'une caisse
+
+Chaque réglage ci-dessous est dans la section `cases` de `config.yml` (par défaut pour toutes les caisses) et peut être fixé pour une caisse dans `cases-templates.yml`. La ligne de la caisse l'emporte ; pas de ligne — la valeur de `config.yml`. Les deux fichiers ne s'écrasent pas autrement.
+
+| Réglage | Valeurs |
+|---|---|
+| `effect` | particules autour de la caisse : `helix` (spirale) · `ring` (anneau) · `vortex` (tourbillon) · `beacon` (colonne) · `sparkle` (étincelles) · `flame` · `none`. Par défaut `ring` ; les intégrées : `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | couleur des particules `"#RRGGBB"` ; vide — la couleur propre à l'effet |
+| `above` | ce qui flotte au-dessus : `none` (seulement le texte, par défaut) · `key` (la clé) · `preview` (les lots tour à tour) |
+| `hologram` | le texte au-dessus de la caisse : `true` (par défaut) / `false` |
+| `animation` | l'animation d'ouverture, voir le tableau ci-dessus |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### Un coffre en bouton-hologramme ou en PNJ
+
+Un coffre n'a pas besoin de bloc : un bouton-hologramme, un marchand ou le PNJ d'un autre plugin ouvre son menu. Un coffre contre des dollars et un contre des rubis, ce sont juste deux modèles :
+
+```text
+/ibholo create case-dollars button case:common      # un bouton pour le coffre contre des dollars
+/ibholo create case-donate button case:donate       # un bouton pour le coffre de don
+/ibtrader create casedollars villager               # un PNJ qui ouvre le coffre contre des dollars
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # un PNJ qui ouvre le coffre de don
+/ibtrader set casedonate action case:donate
+/ibe open <joueur> case:donate                      # pour les PNJ d'autres plugins (Citizens, ZNPCs…)
+```
+
+Le bouton et le PNJ affichent le nom de leur coffre (« Coffre commun », « Coffre de don ») dans la langue du serveur ; un nom à vous avec `/ibholo set <nom> title …` ou `/ibtrader set <id> name …`. L'argent du jeu est pris sur la carte où se trouve le joueur.
+
+<a id="case-editing"></a>
+### Modifier les coffres
+
+- Tout le contenu est dans `cases-templates.yml`, section `cases` : `price` et `currency` (`dollars` ou `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` et la liste `rewards`. Ensuite — `/ibe reload`.
+- Un nouveau coffre — copiez un modèle sous un autre nom (`vip-case:`), modifiez-le et posez-le : `/ibcase create spawn3 vip-case`.
+- Ajouter un objet de la main avec nom et enchantements : `/ibcase additem <modèle> <rareté> <poids>` ; plus le poids est grand, plus il tombe souvent — les joueurs voient les pourcentages dans le menu.
+- Les coffres placés sont dans `cases.yml` (monde, bloc, modèle) ; `/ibcase delete <id>` retire un coffre, le bloc redevient ordinaire.
+
+<a id="case-prize-types"></a>
+### Ce qu'on peut mettre dans un coffre
+
+Tout coffre — contre des dollars ou des rubis — peut contenir n'importe quoi de cette liste. Une ligne dans `rewards` est un prix ; `weight` est sa chance, `rarity` sa couleur et son annonce :
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # un objet (ou depuis la main : /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # de l'argent de toute devise
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # un grade pour 7 jours (sans time — pour toujours)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # une clé d'un autre coffre
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # un totem magique pour 3 jours
+  - {rarity: rare, weight: 8, xp: 15}                              # des niveaux d'XP
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # n'importe quelle commande console avec votre nom et icône
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # plusieurs choses dans un prix
+```
+
+Vos totems magiques vont dans la section `totems` (`effects`, `sell-bonus`, `keep-inventory`, `days`), vos grades dans `ranks` (`weight`, `give`, `give-forever`).
+
+<a id="case-keys"></a>
+### Clés
+
+- Les clés **virtuelles** sont dans la base de données : impossible de les perdre ou de les voler. Les clés **objets** se donnent, se vendent et se rangent dans un coffre ; elles ne se posent pas et ne se falsifient pas.
+- `/ibcase keys` — vos clés, `/ibcase history` — vos derniers prix. Un clic droit sur le coffre avec sa clé en main l'ouvre aussitôt.
+- **La boutique de dons vend des clés physiques** pour chaque caisse à clé : `ibcase givekey %player% <modèle> 1 item` dans `shop.yml`. Le nom de la clé et les textes de la boutique suivent la langue du joueur (`{key:donate}`, `{t:shop-price}`). Sans `item`, la commande donne une clé virtuelle — pratique pour les admins, les récompenses du top, les codes promo et les recharges sur le site.
+- Une clé gagnée dans une caisse est **virtuelle** : le chat écrit « clé virtuelle » et indique où la trouver (`/ibcase keys`, le menu de la caisse).
+- Un bouton, un hologramme ou un PNJ ouvre le menu d'un coffre : `/ibholo set <nom> click case:donate`, `/ibe open <joueur> case:donate`.
+
+<a id="case-prizes"></a>
+### Prix, grades et équité
+
+- Un prix est un objet (enregistré depuis la main avec nom et enchantements), de l'argent de n'importe quelle devise, un grade pour un temps (`{rank: vip, time: 7d}`), une clé d'un autre coffre, un totem magique, des niveaux d'XP ou des commandes.
+- Les grades sont des groupes LuckPerms dans `cases-templates.yml` (`ranks`) : Vip, Vip+, Premium, Deluxe, Legend, Ultra avec des poids de 30 à 55. Renommez-les et ajoutez les vôtres ; un grade temporaire utilise `parent addtemp ... accumulate` et prolonge celui que le joueur a déjà.
+- Si un grade **inférieur** à celui du joueur tombe, le prix est retiré (`lower-rank: reroll`, par défaut). Avec `lower-rank: compensate`, le joueur récupère ce qu'il a dépensé — la clé ou l'argent — et peut rouvrir.
+- Garantie (`pity`) : après N ouvertures sans prix épique, la suivante est épique ou mieux. `daily-limit` — ouvertures par jour, `free-every-hours` — une ouverture gratuite.
+- Le prix est enregistré avant l'animation : si le joueur part ou si le serveur s'arrête, il le reçoit à sa prochaine connexion.
+
+<a id="totems"></a>
+### Totems
+
+Le **totem d'immortalité** ordinaire est un prix simple. Les **totems magiques** agissent tant qu'ils sont dans la main secondaire et disparaissent à la fin de leurs jours (`totems` dans `cases-templates.yml`) :
+
+| Totem | Effet |
+|---|---|
+| `luck` | Chance et **+20 % d'argent** avec `/sell` |
+| `miner` | Célérité II |
+| `night` | Vision nocturne |
+| `speed` | Rapidité II et saut amélioré |
+| `keeper` | n'importe où dans l'inventaire : à la mort, objets et XP restent, le totem se brise |
+
+Les totems ne se lancent pas et ne se posent pas. En donner un : `/ibcase givetotem <joueur> luck 3`.
+
+Les coffres placés sont enregistrés dans `cases.yml`, le contenu et les prix dans `cases-templates.yml`. → [Réglages](CONFIG.fr.md#cases) · [Textes des modèles](#template-texts)
 
 ---
 

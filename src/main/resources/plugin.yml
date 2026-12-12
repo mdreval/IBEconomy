@@ -50,6 +50,7 @@ permissions:
       ibeconomy.realty.admin: true
       ibeconomy.mine.admin: true
       ibeconomy.trader.admin: true
+      ibeconomy.case.admin: true
       ibeconomy.goal.admin: true
       ibeconomy.toprewards.admin: true
       ibeconomy.privat.admin: true
@@ -211,6 +212,12 @@ permissions:
     default: op
   ibeconomy.trader.use:
     description: Trade with traders (NPC)
+    default: true
+  ibeconomy.case.admin:
+    description: /ibcase — place cases, give keys and totems
+    default: op
+  ibeconomy.case.use:
+    description: Open cases
     default: true
   ibeconomy.mine.admin:
     description: /ibmine — create and manage refilling mines

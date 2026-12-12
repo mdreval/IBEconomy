@@ -28,8 +28,8 @@
 | [/pay](#pay) · [/trade](#trade) · [告示牌](#signs) · [共享账户](#shared-accounts) | [捐赠商店](#donation-shop) · [网站充值](#website-top-up) | **14. [语言、命令、API](#languages-and-api)** |
 | **4. [银行与金钱工具](#bank-and-money-tools)** | [订阅](#subscriptions) | **15. [商人（NPC）](#traders)** |
 | [银行](#bank) · [纸币](#banknotes) · [贷款](#loans) · [保险](#insurance) | | [商店](#trader-shop) · [村民交易窗口](#trader-merchant) · [职员](#trader-clerks) |
-| **5. [赚钱](#earning-money)** | | |
-| [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | |
+| **5. [赚钱](#earning-money)** | | **16. [箱子和图腾](#cases)** |
+| [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ top-rewards:
 <a id="donation-shop"></a>
 ### 捐赠商店
 
-`/donateshop` —— 来自 `shop.yml` 的菜单。每件商品：槽位、图标、名称、描述（`%price%`）、价格、货币、控制台命令（`%player%`、`%uuid%`）、权限和 `once`（每位玩家限购一次）。
+`/donateshop` —— 来自 `shop.yml` 的菜单。每件商品：槽位、图标、名称、描述（`%price%`）、价格、货币、控制台命令（`%player%`、`%uuid%`）、权限和 `once`（每位玩家限购一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>捐赠商店 · 贷款</sub></p>
 
@@ -734,6 +734,9 @@ subscriptions:
 /ibholo set mine-1 background #B0000000     # 或 none / default
 /ibholo set mine-1 icon DIAMOND             # 或 none；  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # 更宽的行
+/ibholo set mine-1 box-width 300          # 固定 300 像素宽的背景：文字自动换行，背景不再跳动
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # 固定行数高度和内边距
+/ibholo set mine-1 icon-offset 0.3        # 图标更高（-0.3 为更低）
 /ibholo set mine-1 scale default            # 恢复模板设置
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 事件：`IBTransactionEvent`（可取消）和 `IBBalanceChangeEvent`。
 
+
+<a id="template-texts"></a>
+### 模板文本和 `{t:…}` 键
+
+全息图、商人和箱子的模板通过 `{t:ht-top-title}` 这样的键显示文本。键是服务器语言（`language`；个人全息图为玩家语言）的 `lang/<语言>.yml` 中的一行，所以切换语言后一切会同时翻译。模板文件中每个键旁边都有显示其文本的提示：`{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`。
+
+| 键 | 位置 |
+|---|---|
+| `ht-*` | 全息图（`holograms-templates.yml`） |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | 商人名称、副标题和"点击"行（`traders-templates.yml`） |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | 箱子名称、稀有度、魔法图腾（`cases-templates.yml`） |
+
+- **全部修改：** 在 `plugins/IBEconomy/lang/<语言>.yml` 中找到该键，修改文本，`/ibe reload`。所有使用此键的全息图、商人和箱子都会改变。
+- **只改一处：** 在模板中用自己的文本代替键，例如 `name: "&e&l矿工老王"`。自己的文本在任何语言下都一样。
+- 更新永远不会覆盖你的文本：插件只会补上缺少的新键。
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 `/ibtrader set <id> action bank` — 点击打开银行（任意[动作](#hologram-buttons)）：银行家、兑换商、房产中介、彩票销售员。
 
+
+```text
+/ibtrader create casedonate villager                # 打开捐赠箱子的 NPC
+/ibtrader set casedonate action case:donate
+```
+
 ### 外观与管理
 
 ```text
@@ -918,9 +943,155 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-全息图或按钮可以打开商人：`/ibholo set <名称> click trader:<id>`。所有数据保存在 `traders.yml`，库存保存在 `traders-state.yml`。→ [设置](CONFIG.zh.md#traders)
+全息图或按钮可以打开商人：`/ibholo set <名称> click trader:<id>`。已放置的商人保存在 `traders.yml`，模板保存在 `traders-templates.yml`，库存保存在 `traders-state.yml`。→ [设置](CONFIG.zh.md#traders) · [模板文本](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>模板商人：商店、职员、硬币商人</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>模板商人：商店、职员、硬币商人——名称跟随玩家语言</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. 箱子和图腾
+
+自带箱子，无需 CrateReloaded 或其他插件。看向任意方块——箱子、末影箱、潜影盒、木桶——即可把它变成箱子。上方显示名称和价格，周围环绕粒子。右键打开菜单，显示**所有奖品及其概率**，并有「用钥匙开启」「花钱开启」「免费开启」按钮。
+
+```text
+/ibcase create spawn1 donate          # 你看着的方块变成捐赠箱子
+/ibcase create spawn2 common          # 模板：daily、common、rare、donate、legendary（/ibcase templates）
+/ibcase givekey Steve donate 3        # 3 把虚拟钥匙；末尾加 item —— 物品钥匙
+/ibcase delete spawn1   ·   list   ·   additem <模板> <稀有度> <权重>   ·   givetotem <玩家> <图腾> [天数]
+```
+
+| 模板 | 开启方式 | 内容 |
+|---|---|---|
+| `daily` | 每天免费一次 | 食物、钱、矿物，偶尔有钥匙 |
+| `common` · `rare` | 钥匙或游戏货币 | 矿物、钱、不死图腾、1–3 天 Vip、捐赠钥匙 |
+| `donate` | 钥匙或红宝石 | 3–7 天的 Vip、Vip+、Premium、Deluxe，魔法图腾，返还红宝石 |
+| `legendary` | 钥匙或红宝石 | Premium、Deluxe、Legend、Ultra；小概率永久 Legend |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></p>
+
+<a id="case-animations"></a>
+### 动画
+
+`config.yml` 保存所有箱子的**默认值**：方块上为 `cases.animation`，无方块时（全息图、NPC、`/ibe open`）为 `cases.menu-animation`。每个箱子都可以在 `cases-templates.yml` 中设置**自己的** `animation:`——此时使用它，其他箱子保持默认。内置箱子：`daily` — `spin`、`common` — `roulette`、`rare` — `beam`、`donate` — `wheel`、`legendary` — `quad`。无方块打开时，`roulette`、`wheel`、`blind` 和 `quad` 同样可用；`circle`、`spin` 和 `beam` 改用 `menu-animation`。史诗和传说奖品会放烟花，并在聊天和 Discord 中公告。
+
+| 动画 | 玩家看到什么 |
+|---|---|
+| `circle`（默认） | 奖品在方块上方环绕并逐个消失，开出的奖品升到中间 |
+| `spin` | 方块上方的物品快速切换，逐渐变慢并停在奖品上 |
+| `beam` | 箱子升起一道光柱，奖品伴随闪光飞上天 |
+| `quad` | 玩家周围出现 4 个箱子并依次打开，奖品在最后一个里 |
+| `roulette` | 像 CS:GO 那样的轮盘菜单（`menu-animation` 的默认值） |
+| `wheel` | 奖品在菜单中排成一圈，光点绕圈跑动并停在奖品上 |
+| `blind` | 7 张盖着的卡——玩家自己选一张（20 秒后会自动翻开） |
+
+方块上播放动画时，箱子、末影箱、潜影盒或木桶的盖子会打开，然后重新合上。
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>箱子菜单、转盘、选牌、方块上开启、商店里的实体钥匙和 /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### 箱子的外观
+
+下面每项设置都位于 `config.yml` 的 `cases` 部分（所有箱子的默认值），也可以在 `cases-templates.yml` 中为单个箱子设置。箱子里的设置优先；没有该行则使用 `config.yml` 的默认值。两个文件不会以其他方式互相覆盖。
+
+| 设置 | 取值 |
+|---|---|
+| `effect` | 箱子周围的粒子：`helix`（螺旋）· `ring`（光环）· `vortex`（漩涡）· `beacon`（光柱）· `sparkle`（闪光）· `flame`（火焰）· `none`。默认 `ring`；内置：`daily` sparkle、`common` ring、`rare` vortex、`donate` helix、`legendary` beacon |
+| `effect-color` | 粒子颜色 `"#RRGGBB"`；留空——使用效果自带颜色 |
+| `above` | 箱子上方显示：`none`（仅文字，默认）· `key`（箱子的钥匙）· `preview`（奖品轮流显示） |
+| `hologram` | 箱子上方的文字：`true`（默认）/ `false` |
+| `animation` | 开启动画，见上表 |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### 作为全息按钮或 NPC 的箱子
+
+箱子不一定需要方块：全息按钮、商人或其他插件的 NPC 都能打开它的菜单。美元箱子和红宝石箱子只是两个模板：
+
+```text
+/ibholo create case-dollars button case:common      # 美元箱子的按钮
+/ibholo create case-donate button case:donate       # 捐赠箱子的按钮
+/ibtrader create casedollars villager               # 打开美元箱子的 NPC
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # 打开捐赠箱子的 NPC
+/ibtrader set casedonate action case:donate
+/ibe open <玩家> case:donate                         # 用于其他插件的 NPC（Citizens、ZNPCs…）
+```
+
+按钮和 NPC 会用服务器语言显示自己箱子的名称（「普通箱子」「捐赠箱子」）；自定义名称用 `/ibholo set <名称> title …` 或 `/ibtrader set <id> name …`。游戏货币从玩家所在的地图扣除。
+
+<a id="case-editing"></a>
+### 编辑箱子
+
+- 所有内容都在 `cases-templates.yml` 的 `cases` 部分：`price` 和 `currency`（`dollars` 或 `rubies`）、`key`、`free-every-hours`、`daily-limit`、`pity` 和 `rewards` 列表。修改后 —— `/ibe reload`。
+- 新箱子——把模板复制成新名称（`vip-case:`），修改后放置：`/ibcase create spawn3 vip-case`。
+- 添加手中的物品（含名称和附魔）：`/ibcase additem <模板> <稀有度> <权重>`；权重越大掉落越频繁——玩家在菜单中能看到百分比。
+- 已放置的箱子在 `cases.yml`（世界、方块、模板）；`/ibcase delete <id>` 移除箱子，方块保持为普通方块。
+
+<a id="case-prize-types"></a>
+### 箱子里可以放什么
+
+任何箱子——美元的或红宝石的——都可以放下面任意内容。`rewards` 中一行就是一个奖品；`weight` 是概率，`rarity` 是颜色和公告：
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # 物品（或手中物品：/ibcase additem）
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # 任意货币
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # 7 天的等级（不写 time —— 永久）
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # 其他箱子的钥匙
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # 3 天的魔法图腾
+  - {rarity: rare, weight: 8, xp: 15}                              # 经验等级
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # 任意控制台命令，可自定义名称和图标
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # 一个奖品包含多样东西
+```
+
+自定义魔法图腾写在 `totems` 部分（`effects`、`sell-bonus`、`keep-inventory`、`days`），自定义等级写在 `ranks`（`weight`、`give`、`give-forever`）。
+
+<a id="case-keys"></a>
+### 钥匙
+
+- **虚拟**钥匙存在数据库中：不会丢失，也不会被偷。**物品**钥匙可以赠送、出售、放进箱子；不能放置，也无法伪造。
+- `/ibcase keys` —— 你的钥匙，`/ibcase history` —— 最近的奖品。手持该箱子的钥匙右键箱子会立即开启。
+- **赞助商店出售实体钥匙**，覆盖所有需要钥匙的箱子：`shop.yml` 中的 `ibcase givekey %player% <模板> 1 item`。钥匙名称和商店文字跟随玩家语言（`{key:donate}`、`{t:shop-price}`）。不加 `item` 时命令发放虚拟钥匙——适合管理员、排行奖励、兑换码和网站充值。
+- 从箱子里开出的钥匙是**虚拟**的：聊天会写明「虚拟钥匙」并提示位置（`/ibcase keys`、箱子菜单）。
+- 按钮、全息图或 NPC 可以打开箱子菜单：`/ibholo set <名称> click case:donate`、`/ibe open <玩家> case:donate`。
+
+<a id="case-prizes"></a>
+### 奖品、等级与公平
+
+- 奖品可以是物品（从手中保存，含名称和附魔）、任意货币、限时等级（`{rank: vip, time: 7d}`）、其他箱子的钥匙、魔法图腾、经验等级或任意命令。
+- 等级是 `cases-templates.yml` 中（`ranks`）的 LuckPerms 组：Vip、Vip+、Premium、Deluxe、Legend、Ultra，权重 30–55。可以改名或添加自己的；限时等级用 `parent addtemp ... accumulate`，会延长玩家已有的等级。
+- 如果开出的等级**低于**玩家已有的，会重新抽取（`lower-rank: reroll`，默认）。设为 `lower-rank: compensate` 时，退还玩家所花的钥匙或钱，可以再开一次。
+- 保底（`pity`）：连续 N 次没有史诗奖品后，下一次必定是史诗或更好。`daily-limit` —— 每日开启次数，`free-every-hours` —— 免费开启。
+- 奖品在动画前就已记录：玩家离线或服务器停止，下次进入时会补发。
+
+<a id="totems"></a>
+### 图腾
+
+普通的**不死图腾**是普通奖品。**魔法图腾**放在副手时生效，期限到后消失（`cases-templates.yml` 中的 `totems`）：
+
+| 图腾 | 效果 |
+|---|---|
+| `luck` | 幸运，`/sell` 多得 **20% 的钱** |
+| `miner` | 急迫 II |
+| `night` | 夜视 |
+| `speed` | 速度 II 和跳跃提升 |
+| `keeper` | 放在背包任意位置：死亡时保留物品和经验，图腾损坏 |
+
+图腾不能投掷或放置。手动发放：`/ibcase givetotem <玩家> luck 3`。
+
+已放置的箱子保存在 `cases.yml`，内容和价格保存在 `cases-templates.yml`。→ [设置](CONFIG.zh.md#cases) · [模板文本](#template-texts)
 
 ---
 

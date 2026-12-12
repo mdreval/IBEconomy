@@ -28,8 +28,8 @@ Every setting with its default value: <a href="CONFIG.md"><b>configuration guide
 | [/pay](#pay) · [/trade](#trade) · [Signs](#signs) · [Accounts](#shared-accounts) | [Donation shop](#donation-shop) · [Top-up](#website-top-up) | **14. [Languages, commands, API](#languages-and-api)** |
 | **4. [Bank and money tools](#bank-and-money-tools)** | [Subscriptions](#subscriptions) | **15. [Traders (NPC)](#traders)** |
 | [Bank](#bank) · [Banknotes](#banknotes) · [Loans](#loans) · [Insurance](#insurance) | | [Shop](#trader-shop) · [Villager window](#trader-merchant) · [Clerks](#trader-clerks) |
-| **5. [Earning money](#earning-money)** | | |
-| [Playtime](#playtime-reward) · [Daily](#daily-reward) · [Mobs and ore](#mobs-and-ore) | | |
+| **5. [Earning money](#earning-money)** | | **16. [Cases and totems](#cases)** |
+| [Playtime](#playtime-reward) · [Daily](#daily-reward) · [Mobs and ore](#mobs-and-ore) | | [Keys](#case-keys) · [Prizes](#case-prizes) · [Totems](#totems) |
 | [Mines](#mines) · [/sell](#sell) · [Top rewards](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ Players chip in together: `/goal` shows progress bars, `/goal give fountain 500`
 <a id="donation-shop"></a>
 ### Donation shop
 
-`/donateshop` — a menu from `shop.yml`. Each item: slot, icon, name, lore (`%price%`), price, currency, console commands (`%player%`, `%uuid%`), permission and `once` (one purchase per player).
+`/donateshop` — a menu from `shop.yml`. Each item: slot, icon, name, lore (`%price%`), price, currency, console commands (`%player%`, `%uuid%`), permission and `once` (one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Donation shop · loans</sub></p>
 
@@ -734,6 +734,9 @@ Every template has a gradient title, a separator, a spinning item above it, a ba
 /ibholo set mine-1 background #B0000000     # or none / default
 /ibholo set mine-1 icon DIAMOND             # or none;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # wider lines
+/ibholo set mine-1 box-width 300          # fixed background 300 px wide: text wraps, the background never jumps
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # fixed height in lines and inner padding
+/ibholo set mine-1 icon-offset 0.3        # the icon higher (-0.3 — lower)
 /ibholo set mine-1 scale default            # back to the template
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Events: `IBTransactionEvent` (cancellable) and `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Template texts and `{t:…}` keys
+
+The templates of holograms, traders and cases show texts through keys like `{t:ht-top-title}`. A key is a line from `lang/<language>.yml` in the server `language` (personal holograms — in the player's language), so switching the language translates everything at once. In the template files every key has a hint with its text: `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Keys | Where |
+|---|---|
+| `ht-*` | holograms (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | trader names, subtitles and the "click" line (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | case names, rarities, magic totems (`cases-templates.yml`) |
+
+- **Change it everywhere:** find the key in `plugins/IBEconomy/lang/<language>.yml`, edit the text, `/ibe reload`. Every hologram, trader and case with this key changes.
+- **Change one place only:** write your own text instead of the key in the template, for example `name: "&e&lMiner Joe"`. Your own text stays the same in every language.
+- Updates never overwrite your texts: the plugin only adds new keys that are missing.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ Hold what the player gets and type `/ibtrader addtrade <id> <cost> [cost2] [limi
 
 `/ibtrader set <id> action bank` — a click opens the bank (any [action](#hologram-buttons)): a banker, a money changer, a realtor, a lottery seller.
 
+
+```text
+/ibtrader create casedonate villager                # an NPC that opens the donation case
+/ibtrader set casedonate action case:donate
+```
+
 ### Look and management
 
 ```text
@@ -918,9 +943,155 @@ Hold what the player gets and type `/ibtrader addtrade <id> <cost> [cost2] [limi
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-A hologram or button can open a trader: `/ibholo set <name> click trader:<id>`. Everything is saved in `traders.yml`, stock in `traders-state.yml`. → [Settings](CONFIG.md#traders)
+A hologram or button can open a trader: `/ibholo set <name> click trader:<id>`. Placed traders are saved in `traders.yml`, presets in `traders-templates.yml`, stock in `traders-state.yml`. → [Settings](CONFIG.md#traders) · [Template texts](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Traders from the presets: shops, clerks, coin merchant</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Traders from the presets: shops, clerks, coin merchant — names in the player's language</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Cases and totems
+
+Own cases, no CrateReloaded or other plugin. Look at any block — a chest, an ender chest, a shulker, a barrel — and turn it into a case. Its name and price appear above it and particles circle around it. A right click opens a menu with **every prize and its chance**, and buttons "open with a key", "open for money", "open for free".
+
+```text
+/ibcase create spawn1 donate          # the block you look at becomes a donation case
+/ibcase create spawn2 common          # templates: daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 virtual keys; add item — keys as items
+/ibcase delete spawn1   ·   list   ·   additem <template> <rarity> <weight>   ·   givetotem <player> <totem> [days]
+```
+
+| Template | Opened | Inside |
+|---|---|---|
+| `daily` | free once a day | food, money, ore, sometimes a key |
+| `common` · `rare` | key or game money | ore, money, totem of undying, Vip for 1–3 days, a donation key |
+| `donate` | key or rubies | Vip, Vip+, Premium, Deluxe for 3–7 days, magic totems, rubies back |
+| `legendary` | key or rubies | Premium, Deluxe, Legend, Ultra; Legend forever with a small chance |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Five built-in cases: the text above, particles around — each case its own</sub></p>
+
+<a id="case-animations"></a>
+### Animations
+
+`config.yml` holds the **default** for all cases: `cases.animation` on a block, `cases.menu-animation` without a block (hologram, NPC, `/ibe open`). Each case can have **its own** `animation:` in `cases-templates.yml` — then that one is used, and the other cases keep the default. The built-in cases: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Opened without a block, `roulette`, `wheel`, `blind` and `quad` work there too; `circle`, `spin` and `beam` become `menu-animation`. Epic and legendary prizes get a firework and an announcement in chat and Discord.
+
+| Animation | What players see |
+|---|---|
+| `circle` (default) | prizes orbit above the block and vanish one by one; the dropped one rises to the middle |
+| `spin` | the item above the block changes fast, slows down and stops on the prize |
+| `beam` | a column of light rises from the case, the prize flies up with a burst |
+| `quad` | 4 chests appear around the player and open one after another; the prize is in the last one |
+| `roulette` | a roulette menu like CS:GO (default for `menu-animation`) |
+| `wheel` | prizes stand in a ring in the menu, a light runs around and stops on the prize |
+| `blind` | 7 closed cards — the player picks one (opens by itself after 20 seconds) |
+
+During an animation on a block the lid of a chest, ender chest, shulker or barrel opens and closes again.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Case menus, the wheel, pick-a-card, the opening on a block, item keys in the shop and /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### How a case looks
+
+Every setting below is in the `cases` section of `config.yml` (the default for all cases) and can be set for one case in `cases-templates.yml`. A line in the case wins; no line — the default from `config.yml`. The two files never override each other in any other way.
+
+| Setting | Values |
+|---|---|
+| `effect` | particles around the case: `helix` (spiral) · `ring` · `vortex` · `beacon` (column) · `sparkle` · `flame` · `none`. Default `ring`; the built-in cases: `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | particle colour `"#RRGGBB"`; empty — the effect's own colour |
+| `above` | what floats above the case: `none` (only the text, default) · `key` (the case key) · `preview` (prizes in turn) |
+| `hologram` | the text above the case: `true` (default) / `false` |
+| `animation` | the opening animation, see the table above |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### A case as a hologram button or an NPC
+
+A case doesn't need a block: a hologram button, a trader or another plugin's NPC can open its menu. Make one for game money and one for rubies — they are just two templates:
+
+```text
+/ibholo create case-dollars button case:common      # a button for the case for dollars
+/ibholo create case-donate button case:donate       # a button for the donation case
+/ibtrader create casedollars villager               # an NPC that opens the case for dollars
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # an NPC that opens the donation case
+/ibtrader set casedonate action case:donate
+/ibe open <player> case:donate                      # for NPCs of other plugins (Citizens, ZNPCs…)
+```
+
+The button and the NPC show the name of their case ("Common case", "Donation case") in the server language; `/ibholo set <name> title …` or `/ibtrader set <id> name …` sets your own. Game money is taken from the map the player stands on.
+
+<a id="case-editing"></a>
+### Editing cases
+
+- Everything inside a case is in `cases-templates.yml`, section `cases`: `price` and `currency` (`dollars` or `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` and the `rewards` list. After editing — `/ibe reload`.
+- A new case — copy a template under a new name (`vip-case:`), change it and place it: `/ibcase create spawn3 vip-case`.
+- Add an item from your hand with its name and enchantments: `/ibcase additem <template> <rarity> <weight>`; the bigger the weight, the more often it drops — players see the percents in the menu.
+- Placed cases are in `cases.yml` (world, block, template); `/ibcase delete <id>` removes a case, the block stays an ordinary block.
+
+<a id="case-prize-types"></a>
+### What you can put in a case
+
+Any case — for dollars or for rubies — can hold any of these. One line in `rewards` is one prize; `weight` is its chance, `rarity` its colour and announcement:
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # an item (or add it from your hand: /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # money of any currency
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # a rank for 7 days (no time — forever)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # a key to another case
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # a magic totem for 3 days
+  - {rarity: rare, weight: 8, xp: 15}                              # XP levels
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # any console commands with your own name and icon
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # several things in one prize
+```
+
+Your own magic totems go to the `totems` section (`effects`, `sell-bonus`, `keep-inventory`, `days`), your own ranks — to `ranks` (`weight`, `give`, `give-forever`).
+
+<a id="case-keys"></a>
+### Keys
+
+- **Virtual** keys live in the database: they can't be lost or stolen. **Item** keys can be given, sold and kept in a chest; they can't be placed or faked.
+- `/ibcase keys` — your keys, `/ibcase history` — your last prizes. A right click on a case with its key in hand opens it at once.
+- **The donation shop sells item keys** to every case with a key: `ibcase givekey %player% <template> 1 item` in `shop.yml`. The key and shop texts follow the player's language (`{key:donate}`, `{t:shop-price}`). Without `item` the command gives a virtual key — handy for admins, top rewards, promo codes and the website top-up.
+- A key won from a case is **virtual**: the chat says "virtual key" and tells where to find it (`/ibcase keys`, the case menu).
+- A button, hologram or NPC can open a case menu: `/ibholo set <name> click case:donate`, `/ibe open <player> case:donate`.
+
+<a id="case-prizes"></a>
+### Prizes, ranks and fairness
+
+- A prize can be an item (saved from your hand with name and enchantments), money of any currency, a rank for a while (`{rank: vip, time: 7d}`), a key to another case, a magic totem, XP levels or any commands.
+- Ranks are LuckPerms groups in `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra with weights 30–55. Rename them and add your own; a timed rank uses `parent addtemp ... accumulate`, so it extends one the player already has.
+- If a rank **lower** than the player's own drops, the prize is re-rolled (`lower-rank: reroll`, default). With `lower-rank: compensate` the player gets back what was spent — the key or the money — and can open again.
+- Guarantee (`pity`): after N opens in a row without an epic prize the next one is epic or better. `daily-limit` — opens per day, `free-every-hours` — a free open.
+- A prize is saved before the animation: if the player leaves or the server stops, it is given on the next join.
+
+<a id="totems"></a>
+### Totems
+
+The plain **totem of undying** is an ordinary prize. **Magic totems** work while held in the off hand and vanish after their days run out (`totems` in `cases-templates.yml`):
+
+| Totem | Effect |
+|---|---|
+| `luck` | Luck and **+20% money** for `/sell` |
+| `miner` | Haste II |
+| `night` | Night vision |
+| `speed` | Speed II and Jump boost |
+| `keeper` | anywhere in the inventory: on death items and XP stay, the totem breaks |
+
+Totems can't be thrown or placed. Give one by hand: `/ibcase givetotem <player> luck 3`.
+
+Placed cases are saved in `cases.yml`, what is inside and the prices — in `cases-templates.yml`. → [Settings](CONFIG.md#cases) · [Template texts](#template-texts)
 
 ---
 

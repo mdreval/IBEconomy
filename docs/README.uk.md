@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Плагін економіки з кількома валютами для серверів Minecraft. Основна валюта для магазинів і робіт, будь-яка кількість додаткових (наприклад, донатна), окремі баланси на кожній карті, банк із відсотками, чеки, обмін валют, спільні рахунки, захист від дюпу, резервні копії та веб-панель. Анімовані голограми за шаблонами з клікабельними кнопками та власні NPC-торговці без сторонніх плагінів. Безкоштовний; код відкритий для читання, але копіювати та змінювати його можна лише з дозволу автора.
+Плагін економіки з кількома валютами для серверів Minecraft. Основна валюта для магазинів і робіт, будь-яка кількість додаткових (наприклад, донатна), окремі баланси на кожній карті, банк із відсотками, чеки, обмін валют, спільні рахунки, захист від дюпу, резервні копії та веб-панель. Анімовані голограми за шаблонами з клікабельними кнопками та власні NPC-торговці без сторонніх плагінів. Вбудовані кейси з ключами, привілеями на час і магічними тотемами. Безкоштовний; код відкритий для читання, але копіювати та змінювати його можна лише з дозволу автора.
 
 ## Можливості
 
@@ -42,14 +42,16 @@
 | **[Discord і веб-панель](GUIDE.uk.md#discord-and-web)** | Вебхук Discord, `!balance` і `!top` через DiscordSRV, веб-панель лише для перегляду з графіками |
 | **[Мови, команди, API](GUIDE.uk.md#languages-and-api)** | 10 мов, свої назви команд і синоніми, API та події для розробників |
 | **[Торговці (NPC)](GUIDE.uk.md#traders)** | [Магазин](GUIDE.uk.md#trader-shop) · [Вікно жителя](GUIDE.uk.md#trader-merchant) · [Службовці](GUIDE.uk.md#trader-clerks) |
+| **[Кейси й тотеми](GUIDE.uk.md#cases)** | [Ключі](GUIDE.uk.md#case-keys) · [Призи](GUIDE.uk.md#case-prizes) · [Тотеми](GUIDE.uk.md#totems) |
 
 ## Знімки екрана
 
 <details>
-<summary><b>Показати 45 знімків</b></summary>
+<summary><b>Показати 47 знімків</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Шаблони голограм: особистий баланс, економіка, подія, курси, ціль, зала слави, інфодошка, лотерея, шахта, нерухомість, топи, скарбниця, привітання</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Кнопки: запросити друга, продати все, донат-магазин, страховка, переказ, блоки привату, нагороди за голову, історія, спільні рахунки, банк</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="260"></a><br><sub>Торговці з шаблонів: крамниці, службовці, торговець за монети</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>П'ять вбудованих кейсів: напис зверху, частинки довкола — у кожного свої</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Меню кейсів, колесо, вибір карти, відкриття на блоці, ключі-предмети в магазині та /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Торговці з шаблонів: крамниці, службовці, торговець за монети — імена мовою гравця</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Шаблони голограм: особистий баланс, економіка, подія, курси, ціль, зала слави, інфодошка, лотерея, шахта, нерухомість, топи, скарбниця, привітання</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Кнопки: запросити друга, продати все, донат-магазин, страховка, переказ, блоки привату, нагороди за голову, історія, спільні рахунки, банк</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Баланс на кожній карті</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Нагорода за онлайн</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Топ багатіїв</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/03-bank.png"><img src="images/screenshots/03-bank.png" width="260"></a><br><sub>Банк</sub></td><td align="center" width="33%"><a href="images/screenshots/04-banknote.png"><img src="images/screenshots/04-banknote.png" width="260"></a><br><sub>Чек</sub></td><td align="center" width="33%"><a href="images/screenshots/05-banknote-cash.png"><img src="images/screenshots/05-banknote-cash.png" width="260"></a><br><sub>Погашення чека</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/06-history.png"><img src="images/screenshots/06-history.png" width="260"></a><br><sub>Історія операцій</sub></td><td align="center" width="33%"><a href="images/screenshots/11-exchange.png"><img src="images/screenshots/11-exchange.png" width="260"></a><br><sub>Курси обміну</sub></td><td align="center" width="33%"><a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="260"></a><br><sub>Меню адміна</sub></td></tr>
@@ -139,6 +141,7 @@
 | `/insurance [buy <дні>]` | `insure` | Страховка від втрати грошей при смерті | `ibeconomy.insurance` |
 | `/lend <гравець> <сума> <відсоток> <дні>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Позики між гравцями | `ibeconomy.lend` |
 | `/promo <код>` | `promocode` | Активувати промокод | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | Ваші ключі від кейсів і останні призи | `ibeconomy.case.use` |
 
 </details>
 
@@ -174,9 +177,10 @@
 | `/privat give <гравець> <вид> [к-сть]` · `delete` · `list <гравець>` | Адмін: привати |
 | `/lottery draw` | Розіграти лотерею зараз |
 | `/loan info <гравець>` · `forgive <гравець>` | Переглянути або списати кредит гравця |
-| `/ibeconomy open <гравець> <дія>` | Відкрити меню гравцю: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `command:...` та інші (NPC інших плагінів, кнопки) |
+| `/ibeconomy open <гравець> <дія>` | Відкрити меню гравцю: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` та інші (NPC інших плагінів, кнопки) |
 | `/ibholo create [ім'я] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограми з 20 шаблонів: топи, шахта, ціль, лотерея, скарбниця, подія, інфодошка, особистий баланс, кнопки; анімації, розмір, фон, дія за кліком (також `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговці: магазин за гроші, вікно жителя, службовці, що відкривають меню |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Кейси: поставити на блок, видати ключі й тотеми, додати призи |
 | `ibtopup <гравець> <сума> [номер-платежу]` | Поповнення донату з консолі або з сайту; один номер платежу не видається двічі |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервна копія всіх балансів і топ карти зберігається як сезон |
 | `/realty add <регіон> sale <ціна> [валюта] [світ]` · `add <регіон> rent <ціна> <дні> ...` · `remove\|free <регіон>` | Виставити регіони WorldGuard, зняти, виселити |
@@ -236,6 +240,8 @@
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
 | `ibeconomy.trader.use` | усім | Торгувати з NPC-торговцями |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | усім | Відкривати кейси |
 | `ibeconomy.update.notify` | op | Повідомлення про нову версію IB Economy при вході |
 | `ibeconomy.topup` | нікому | `ibtopup` від гравця (лише при `donations.console-only: false`); консолі право не потрібне |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | усім | Команди гравців 1.2.0 і заробіток |
@@ -298,6 +304,7 @@
 | `%ibeco_earned_hour%` | Зароблено на мобах і руді за цю годину |
 | `%ibeco_goal_<ціль>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Ціль сервера |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Запрошено, зараховано |
+| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Віртуальні ключі від кейса, відкрито кейсів |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Страховка: скільки залишилось, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Винен гравцям, винні вам |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Власні регіони, вільні оголошення |

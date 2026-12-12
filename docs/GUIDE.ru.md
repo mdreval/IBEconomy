@@ -28,8 +28,8 @@
 | [/pay](#pay) · [/trade](#trade) · [Таблички](#signs) · [Счета](#shared-accounts) | [Донат-магазин](#donation-shop) · [Пополнение](#website-top-up) | **14. [Языки, команды, API](#languages-and-api)** |
 | **4. [Банк и денежные инструменты](#bank-and-money-tools)** | [Подписки](#subscriptions) | **15. [Торговцы (NPC)](#traders)** |
 | [Банк](#bank) · [Банкноты](#banknotes) · [Кредиты](#loans) · [Страховка](#insurance) | | [Магазин](#trader-shop) · [Окно жителя](#trader-merchant) · [Служащие](#trader-clerks) |
-| **5. [Заработок](#earning-money)** | | |
-| [За онлайн](#playtime-reward) · [Ежедневная](#daily-reward) · [Мобы и руда](#mobs-and-ore) | | |
+| **5. [Заработок](#earning-money)** | | **16. [Кейсы и тотемы](#cases)** |
+| [За онлайн](#playtime-reward) · [Ежедневная](#daily-reward) · [Мобы и руда](#mobs-and-ore) | | [Ключи](#case-keys) · [Призы](#case-prizes) · [Тотемы](#totems) |
 | [Шахты](#mines) · [/sell](#sell) · [Награды за топ](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ top-rewards:
 <a id="donation-shop"></a>
 ### Донат-магазин
 
-`/donateshop` — меню из `shop.yml`. У каждого товара: слот, иконка, название, описание (`%price%`), цена, валюта, команды консоли (`%player%`, `%uuid%`), право и `once` (одна покупка на игрока).
+`/donateshop` — меню из `shop.yml`. У каждого товара: слот, иконка, название, описание (`%price%`), цена, валюта, команды консоли (`%player%`, `%uuid%`), право и `once` (одна покупка на игрока). Тексты на языке игрока: `{t:ключ}` — строка из `lang/*.yml`, `{key:<шаблон>}` — название ключа от этого кейса. Ключи от кейсов в магазине — предметом (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Донат-магазин · кредиты</sub></p>
 
@@ -734,6 +734,9 @@ subscriptions:
 /ibholo set mine-1 background #B0000000     # или none / default
 /ibholo set mine-1 icon DIAMOND             # или none;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # строки шире
+/ibholo set mine-1 box-width 300          # фон шириной 300 px закреплён: текст переносится, фон не прыгает
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # высота в строках и внутренние отступы
+/ibholo set mine-1 icon-offset 0.3        # значок выше (-0.3 — ниже)
 /ibholo set mine-1 scale default            # вернуть как в шаблоне
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 События: `IBTransactionEvent` (отменяемое) и `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Тексты шаблонов и ключи `{t:…}`
+
+Шаблоны голограмм, торговцев и кейсов показывают тексты через ключи вида `{t:ht-top-title}`. Ключ — это строка из `lang/<язык>.yml` на языке сервера (`language`; у личных голограмм — на языке игрока), поэтому при смене языка всё переводится сразу. В файлах шаблонов у каждого ключа есть подсказка с его текстом: `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Ключи | Где |
+|---|---|
+| `ht-*` | голограммы (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | имена торговцев, подписи и строка «нажми» (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | названия кейсов, редкости, магические тотемы (`cases-templates.yml`) |
+
+- **Изменить везде:** найдите ключ в `plugins/IBEconomy/lang/<язык>.yml`, поправьте текст, `/ibe reload`. Изменятся все голограммы, торговцы и кейсы с этим ключом.
+- **Изменить только в одном месте:** впишите в шаблон свой текст вместо ключа, например `name: "&e&lШахтёр Джо"`. Свой текст одинаков на любом языке.
+- Обновления не перезаписывают ваши тексты: плагин только дописывает новые ключи, которых нет.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 `/ibtrader set <id> action bank` — клик открывает банк (любое [действие](#hologram-buttons)): банкир, меняла, риелтор, продавец лотереи.
 
+
+```text
+/ibtrader create casedonate villager                # NPC, который открывает донатный кейс
+/ibtrader set casedonate action case:donate
+```
+
 ### Вид и управление
 
 ```text
@@ -918,9 +943,155 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Голограмма или кнопка может открыть торговца: `/ibholo set <имя> click trader:<id>`. Всё сохраняется в `traders.yml`, запас — в `traders-state.yml`. → [Настройки](CONFIG.ru.md#traders)
+Голограмма или кнопка может открыть торговца: `/ibholo set <имя> click trader:<id>`. Поставленные торговцы сохраняются в `traders.yml`, заготовки — в `traders-templates.yml`, запас — в `traders-state.yml`. → [Настройки](CONFIG.ru.md#traders) · [Тексты шаблонов](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Торговцы из шаблонов: магазины, служащие, торговец за монеты</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Торговцы из шаблонов: магазины, служащие, торговец за монеты — имена на языке игрока</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Кейсы и тотемы
+
+Свои кейсы, без CrateReloaded и других плагинов. Посмотрите на любой блок — сундук, эндер-сундук, шалкер, бочку — и сделайте его кейсом. Над ним появятся название и цена, вокруг — частицы. ПКМ открывает меню со **всеми призами и шансами** и кнопками «открыть ключом», «открыть за деньги», «открыть бесплатно».
+
+```text
+/ibcase create spawn1 donate          # блок, на который смотрите, становится донатным кейсом
+/ibcase create spawn2 common          # шаблоны: daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 виртуальных ключа; в конце item — ключи предметом
+/ibcase delete spawn1   ·   list   ·   additem <шаблон> <редкость> <вес>   ·   givetotem <игрок> <тотем> [дней]
+```
+
+| Шаблон | Как открыть | Что внутри |
+|---|---|---|
+| `daily` | бесплатно раз в день | еда, деньги, руда, иногда ключ |
+| `common` · `rare` | ключом или за игровые деньги | руда, деньги, тотем бессмертия, Vip на 1–3 дня, донатный ключ |
+| `donate` | ключом или за рубины | Vip, Vip+, Premium, Deluxe на 3–7 дней, магические тотемы, рубины назад |
+| `legendary` | ключом или за рубины | Premium, Deluxe, Legend, Ultra; Legend навсегда с маленьким шансом |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Пять встроенных кейсов: надпись сверху, частицы вокруг — у каждого свои</sub></p>
+
+<a id="case-animations"></a>
+### Анимации
+
+В `config.yml` — анимация **по умолчанию** для всех кейсов: `cases.animation` на блоке, `cases.menu-animation` без блока (голограмма, NPC, `/ibe open`). У каждого кейса может быть **своя** `animation:` в `cases-templates.yml` — тогда берётся она, остальные кейсы остаются по умолчанию. Встроенные кейсы: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Без блока `roulette`, `wheel`, `blind` и `quad` работают и там, а `circle`, `spin` и `beam` заменяются на `menu-animation`. Эпические и легендарные призы — с фейерверком и объявлением в чат и Discord.
+
+| Анимация | Что видят игроки |
+|---|---|
+| `circle` (по умолчанию) | призы кружат над блоком и по одному исчезают, выпавший поднимается в центр |
+| `spin` | предмет над блоком быстро сменяется, замедляется и останавливается на призе |
+| `beam` | из кейса поднимается столб света, приз вылетает вверх со вспышкой |
+| `quad` | вокруг игрока появляются 4 сундука и открываются по очереди, в последнем — приз |
+| `roulette` | рулетка в меню, как в CS:GO (по умолчанию для `menu-animation`) |
+| `wheel` | призы стоят кругом в меню, подсветка бежит по кругу и останавливается на призе |
+| `blind` | 7 закрытых карт — игрок сам выбирает одну (через 20 секунд откроется сама) |
+
+Во время анимации на блоке крышка сундука, эндер-сундука, шалкера или бочки открывается и снова закрывается.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Меню кейсов, колесо, выбор карты, открытие на блоке, ключи-предметы в магазине и /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### Вид кейса
+
+Все настройки ниже есть в разделе `cases` в `config.yml` (по умолчанию для всех кейсов) и задаются для одного кейса в `cases-templates.yml`. Строка у кейса важнее; нет строки — берётся из `config.yml`. Больше эти файлы друг друга не перебивают.
+
+| Настройка | Значения |
+|---|---|
+| `effect` | частицы вокруг кейса: `helix` (спираль) · `ring` (кольцо) · `vortex` (вихрь) · `beacon` (столб) · `sparkle` (искры) · `flame` (огоньки) · `none`. По умолчанию `ring`; встроенные: `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | цвет частиц `"#RRGGBB"`; пусто — свой цвет эффекта |
+| `above` | что висит над кейсом: `none` (только надпись, по умолчанию) · `key` (ключ кейса) · `preview` (призы по очереди) |
+| `hologram` | надпись над кейсом: `true` (по умолчанию) / `false` |
+| `animation` | анимация открытия, см. таблицу выше |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### Кейс как кнопка-голограмма или NPC
+
+Кейсу не обязателен блок: его меню открывают кнопка-голограмма, торговец или NPC другого плагина. Отдельный кейс за доллары и отдельный за рубины — это просто два шаблона:
+
+```text
+/ibholo create case-dollars button case:common      # кнопка кейса за доллары
+/ibholo create case-donate button case:donate       # кнопка донатного кейса
+/ibtrader create casedollars villager               # NPC, который открывает кейс за доллары
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # NPC, который открывает донатный кейс
+/ibtrader set casedonate action case:donate
+/ibe open <игрок> case:donate                       # для NPC других плагинов (Citizens, ZNPCs…)
+```
+
+Кнопка и NPC показывают название своего кейса («Обычный кейс», «Донатный кейс») на языке сервера; своё название — `/ibholo set <имя> title …` или `/ibtrader set <id> name …`. Игровые деньги берутся с карты, где стоит игрок.
+
+<a id="case-editing"></a>
+### Как редактировать кейсы
+
+- Всё содержимое кейсов — в `cases-templates.yml`, раздел `cases`: `price` и `currency` (`dollars` или `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` и список `rewards`. После правки — `/ibe reload`.
+- Новый кейс — скопируйте шаблон под новым именем (`vip-case:`), измените и поставьте: `/ibcase create spawn3 vip-case`.
+- Добавить предмет из руки с названием и чарами: `/ibcase additem <шаблон> <редкость> <вес>`; чем больше вес, тем чаще выпадает — игроки видят проценты в меню.
+- Поставленные кейсы — в `cases.yml` (мир, блок, шаблон); `/ibcase delete <id>` убирает кейс, блок остаётся обычным.
+
+<a id="case-prize-types"></a>
+### Что можно положить в кейс
+
+В любой кейс — за доллары или за рубины — можно положить любое из этого. Одна строка в `rewards` — один приз; `weight` — его шанс, `rarity` — цвет и объявление:
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # предмет (или из руки: /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # деньги любой валюты
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # привилегия на 7 дней (без time — навсегда)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # ключ от другого кейса
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # магический тотем на 3 дня
+  - {rarity: rare, weight: 8, xp: 15}                              # уровни опыта
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # любые команды консоли со своим названием и значком
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # несколько вещей в одном призе
+```
+
+Свои магические тотемы — в разделе `totems` (`effects`, `sell-bonus`, `keep-inventory`, `days`), свои привилегии — в `ranks` (`weight`, `give`, `give-forever`).
+
+<a id="case-keys"></a>
+### Ключи
+
+- **Виртуальные** ключи хранятся в базе: их не потерять и не украсть. **Ключи-предметы** можно передать, продать, положить в сундук; их нельзя поставить или подделать.
+- `/ibcase keys` — ваши ключи, `/ibcase history` — последние призы. ПКМ по кейсу с его ключом в руке открывает сразу.
+- **Донат-магазин продаёт ключи-предметы** от всех кейсов с ключом: `ibcase givekey %player% <шаблон> 1 item` в `shop.yml`. Названия ключа и тексты магазина — на языке игрока (`{key:donate}`, `{t:shop-price}`). Без `item` команда даёт виртуальный ключ — удобно для админов, наград за топ, промокодов и пополнения на сайте.
+- Ключ, выпавший из кейса, — **виртуальный**: чат так и пишет «виртуальный ключ» и подсказывает, где он (`/ibcase keys`, меню кейса).
+- Кнопка, голограмма или NPC открывают меню кейса: `/ibholo set <имя> click case:donate`, `/ibe open <игрок> case:donate`.
+
+<a id="case-prizes"></a>
+### Призы, привилегии и честность
+
+- Приз — предмет (сохраняется из руки с названием и чарами), деньги любой валюты, привилегия на время (`{rank: vip, time: 7d}`), ключ от другого кейса, магический тотем, уровни опыта или любые команды.
+- Привилегии — группы LuckPerms в `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra с весами 30–55. Переименуйте их и добавьте свои; на время выдаётся через `parent addtemp ... accumulate`, поэтому срок уже имеющейся привилегии продлевается.
+- Если выпала привилегия **ниже** той, что уже есть у игрока, приз перекручивается (`lower-rank: reroll`, по умолчанию). С `lower-rank: compensate` игроку возвращается потраченное — ключ или деньги, — и он может открыть ещё раз.
+- Гарантия (`pity`): после N открытий подряд без эпического приза следующий — эпический или лучше. `daily-limit` — открытий в день, `free-every-hours` — бесплатное открытие.
+- Приз записывается до анимации: если игрок вышел или сервер остановился, он получит приз при следующем входе.
+
+<a id="totems"></a>
+### Тотемы
+
+Обычный **тотем бессмертия** — простой приз. **Магические тотемы** работают, пока лежат во второй руке, и исчезают, когда кончится срок (`totems` в `cases-templates.yml`):
+
+| Тотем | Действие |
+|---|---|
+| `luck` | Удача и **+20% денег** за `/sell` |
+| `miner` | Спешка II |
+| `night` | Ночное зрение |
+| `speed` | Скорость II и прыгучесть |
+| `keeper` | достаточно держать в инвентаре: при смерти вещи и опыт остаются, тотем ломается |
+
+Тотемы нельзя бросить или поставить. Выдать вручную: `/ibcase givetotem <игрок> luck 3`.
+
+Поставленные кейсы сохраняются в `cases.yml`, что внутри и цены — в `cases-templates.yml`. → [Настройки](CONFIG.ru.md#cases) · [Тексты шаблонов](#template-texts)
 
 ---
 

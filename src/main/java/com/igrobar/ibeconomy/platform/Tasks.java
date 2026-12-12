@@ -35,6 +35,9 @@ public interface Tasks {
     /** Поток региона, где находится место (Folia) или главный поток. / Thread of the location's region (Folia) or main thread. */
     void location(org.bukkit.Location location, Runnable task);
 
+    /** Через delayTicks в потоке региона места. / After delayTicks on the location's region thread. */
+    void locationLater(org.bukkit.Location location, Runnable task, long delayTicks);
+
     void cancelAll();
 
     static boolean isFolia() {

@@ -15,6 +15,11 @@
 #   scale           — размер (1.0 — обычный, 1.5 — крупнее)
 #   background      — фон: "#AARRGGBB" (AA — прозрачность), none — без фона, default — серый как у табличек
 #   width           — ширина строки в пикселях (больше — шире)
+#   box-width       — ширина фона в пикселях, закреплена: текст переносится по словам, фон не прыгает; 0 — по тексту
+#   box-rows        — высота фона в строках, закреплена (недостающие строки — пустые); 0 — по тексту
+#   padding         — отступ текста от левого и правого края фона, в пикселях (шаг 4)
+#   padding-top     — пустых строк сверху внутри фона; padding-bottom — снизу
+#   icon-offset     — значок выше (+0.3) или ниже (-0.3), в блоках
 #   refresh-seconds — как часто пересчитывать цифры
 #   lines           — строки; pages — несколько страниц, меняются каждые page-seconds
 #
@@ -46,6 +51,11 @@
 #   scale           — size (1.0 — normal, 1.5 — bigger)
 #   background      — "#AARRGGBB" (AA — opacity), none — no background, default — grey like signs
 #   width           — line width in pixels (more — wider)
+#   box-width       — background width in pixels, fixed: text wraps by words, the background never jumps; 0 — fits the text
+#   box-rows        — background height in lines, fixed (missing lines stay empty); 0 — fits the text
+#   padding         — text gap from the left and right edge of the background, in pixels (step 4)
+#   padding-top     — empty lines on top inside the background; padding-bottom — at the bottom
+#   icon-offset     — the icon higher (+0.3) or lower (-0.3), in blocks
 #   refresh-seconds — how often the numbers are recalculated
 #   lines           — lines; pages — several pages, switched every page-seconds
 #
@@ -78,62 +88,86 @@ templates:
     scale: 1.0
     background: "#A0140F05"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     click: top
     lines:
-      - "{anim:shimmer,#FFC93C,#FFF7D1,bold:★ {t:ht-top-title} ★}"
+      - "{anim:shimmer,#FFC93C,#FFF7D1,bold:★ {t:ht-top-title} ★}"   # ht-top-title: «Самые богатые» / "Richest players"
       - "&7{map}"
       - "{line}"
       - "{rows:top}"
       - "{line}"
-      - "{anim:pulse,#8A8A8A,#FFFFFF:{t:ht-click-top}}"
+      - "{anim:pulse,#8A8A8A,#FFFFFF:{t:ht-click-top}}"   # ht-click-top: «Клик — открыть топ» / "Click — open the top"
   week:
     needs: none
     icon: CLOCK
     icon-motion: spin
     background: "#A0051420"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     lines:
-      - "{anim:shimmer,#4FC3F7,#E1F5FE,bold:★ {t:ht-week-title} ★}"
+      - "{anim:shimmer,#4FC3F7,#E1F5FE,bold:★ {t:ht-week-title} ★}"   # ht-week-title: «Заработали за неделю» / "Top earners · week"
       - "&7{map}"
       - "{line}"
       - "{rows:week}"
       - "{line}"
-      - "&8{t:ht-reset-week}"
+      - "&8{t:ht-reset-week}"   # ht-reset-week: «Сброс каждый понедельник» / "Resets every Monday"
   day:
     needs: none
     icon: SUNFLOWER
     icon-motion: spin
     background: "#A0051A0A"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     lines:
-      - "{anim:shimmer,#7CFC9A,#EAFFEF,bold:★ {t:ht-day-title} ★}"
+      - "{anim:shimmer,#7CFC9A,#EAFFEF,bold:★ {t:ht-day-title} ★}"   # ht-day-title: «Заработали сегодня» / "Top earners · today"
       - "&7{map}"
       - "{line}"
       - "{rows:day}"
       - "{line}"
-      - "&8{t:ht-reset-day}"
+      - "&8{t:ht-reset-day}"   # ht-reset-day: «Сброс в полночь» / "Resets at midnight"
   tops:
     needs: none
     icon: NETHER_STAR
     icon-motion: spin
     background: "#A0100A18"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     page-seconds: 8
     click: top
     pages:
-      - - "{anim:shimmer,#FFC93C,#FFF7D1,bold:★ {t:ht-top-title} ★}"
+      - - "{anim:shimmer,#FFC93C,#FFF7D1,bold:★ {t:ht-top-title} ★}"   # ht-top-title: «Самые богатые» / "Richest players"
         - "&7{map} &8• &f1/3"
         - "{line}"
         - "{rows:top}"
-      - - "{anim:shimmer,#4FC3F7,#E1F5FE,bold:★ {t:ht-week-title} ★}"
+      - - "{anim:shimmer,#4FC3F7,#E1F5FE,bold:★ {t:ht-week-title} ★}"   # ht-week-title: «Заработали за неделю» / "Top earners · week"
         - "&7{map} &8• &f2/3"
         - "{line}"
         - "{rows:week}"
-      - - "{anim:shimmer,#7CFC9A,#EAFFEF,bold:★ {t:ht-day-title} ★}"
+      - - "{anim:shimmer,#7CFC9A,#EAFFEF,bold:★ {t:ht-day-title} ★}"   # ht-day-title: «Заработали сегодня» / "Top earners · today"
         - "&7{map} &8• &f3/3"
         - "{line}"
         - "{rows:day}"
@@ -145,29 +179,41 @@ templates:
     icon-motion: swing
     background: "#A00A1420"
     width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 2
     lines:
-      - "{anim:shimmer,#5EEAD4,#F0FDFA,bold:⛏ {t:ht-mine-title} {arg} ⛏}"
+      - "{anim:shimmer,#5EEAD4,#F0FDFA,bold:⛏ {t:ht-mine-title} {arg} ⛏}"   # ht-mine-title: «Шахта» / "Mine"
       - "{line}"
-      - "&7{t:ht-mine-left}: &f%ibeco_mine_{arg}_left%%"
+      - "&7{t:ht-mine-left}: &f%ibeco_mine_{arg}_left%%"   # ht-mine-left: «Руды осталось» / "Ore left"
       - "{bar:%ibeco_mine_{arg}_left%}"
-      - "&7{t:ht-mine-reset}: {anim:pulse,#FFD166,#FFFFFF:%ibeco_mine_{arg}_reset%}"
+      - "&7{t:ht-mine-reset}: {anim:pulse,#FFD166,#FFFFFF:%ibeco_mine_{arg}_reset%}"   # ht-mine-reset: «Обновление через» / "Refill in"
   goal:
     needs: goal
     icon: BEACON
     icon-motion: bob
     background: "#A0101A30"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 5
     click: goals
     lines:
-      - "{anim:gradient,#A78BFA,#38BDF8,bold:✦ {t:ht-goal-title} ✦}"
+      - "{anim:gradient,#A78BFA,#38BDF8,bold:✦ {t:ht-goal-title} ✦}"   # ht-goal-title: «Цель сервера» / "Server goal"
       - "&f%ibeco_goal_{arg}_name%"
       - "{line}"
       - "{bar:%ibeco_goal_{arg}_percent%}"
-      - "&7{t:ht-goal-collected}: &a%ibeco_goal_{arg}_collected_formatted% &8/ &f%ibeco_goal_{arg}_target_formatted%"
-      - "&7{t:ht-goal-left}: &e%ibeco_goal_{arg}_left_formatted%"
-      - "{anim:pulse,#8A8A8A,#FFFFFF:{t:ht-goal-hint}}"
+      - "&7{t:ht-goal-collected}: &a%ibeco_goal_{arg}_collected_formatted% &8/ &f%ibeco_goal_{arg}_target_formatted%"   # ht-goal-collected: «Собрано» / "Collected"
+      - "&7{t:ht-goal-left}: &e%ibeco_goal_{arg}_left_formatted%"   # ht-goal-left: «Осталось» / "Left"
+      - "{anim:pulse,#8A8A8A,#FFFFFF:{t:ht-goal-hint}}"   # ht-goal-hint: «Внести: /goal give» / "Chip in: /goal give"
 
   # ---------------------------------------------------------------- игры, призы / games, prizes
   lottery:
@@ -176,41 +222,59 @@ templates:
     icon-motion: spin
     background: "#A0201405"
     width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 2
     click: lottery
     lines:
-      - "{anim:rainbow,bold:✪ {t:ht-lottery-title} ✪}"
+      - "{anim:rainbow,bold:✪ {t:ht-lottery-title} ✪}"   # ht-lottery-title: «Лотерея» / "Lottery"
       - "{line}"
-      - "&7{t:ht-lottery-pot}: {anim:shimmer,#FFD700,#FFFFFF,bold:%ibeco_lottery_pot_formatted%}"
-      - "&7{t:ht-lottery-next}: &f%ibeco_lottery_next%"
+      - "&7{t:ht-lottery-pot}: {anim:shimmer,#FFD700,#FFFFFF,bold:%ibeco_lottery_pot_formatted%}"   # ht-lottery-pot: «Банк» / "Jackpot"
+      - "&7{t:ht-lottery-next}: &f%ibeco_lottery_next%"   # ht-lottery-next: «Розыгрыш через» / "Draw in"
       - "{line}"
-      - "{anim:blink,&a:{t:ht-lottery-hint}}"
+      - "{anim:blink,&a:{t:ht-lottery-hint}}"   # ht-lottery-hint: «Нажми, чтобы купить билет!» / "Click to buy a ticket!"
   toprewards:
     needs: none
     icon: NETHER_STAR
     icon-motion: spin
     background: "#A01A1005"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 10
     click: toprewards
     lines:
-      - "{anim:shimmer,#FFB347,#FFF3E0,bold:✯ {t:ht-toprewards-title} ✯}"
+      - "{anim:shimmer,#FFB347,#FFF3E0,bold:✯ {t:ht-toprewards-title} ✯}"   # ht-toprewards-title: «Призы топа» / "Top prizes"
       - "{line}"
-      - "&e{t:ht-week}: {prizes:week}"
-      - "&8{t:ht-payout-in} &7%ibeco_toprewards_week_left%"
-      - "&6{t:ht-month}: {prizes:month}"
-      - "&8{t:ht-payout-in} &7%ibeco_toprewards_month_left%"
+      - "&e{t:ht-week}: {prizes:week}"   # ht-week: «Неделя» / "Week"
+      - "&8{t:ht-payout-in} &7%ibeco_toprewards_week_left%"   # ht-payout-in: «выплата через» / "payout in"
+      - "&6{t:ht-month}: {prizes:month}"   # ht-month: «Месяц» / "Month"
+      - "&8{t:ht-payout-in} &7%ibeco_toprewards_month_left%"   # ht-payout-in: «выплата через» / "payout in"
   halloffame:
     needs: map
     icon: TOTEM_OF_UNDYING
     icon-motion: bob
     background: "#A01A1408"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     click: halloffame
     lines:
-      - "{anim:shimmer,#E6C200,#FFFBE0,bold:♛ {t:ht-hof-title} ♛}"
-      - "&7{map} &8• &f{t:ht-season} %ibeco_season_{arg}%"
+      - "{anim:shimmer,#E6C200,#FFFBE0,bold:♛ {t:ht-hof-title} ♛}"   # ht-hof-title: «Зал славы» / "Hall of fame"
+      - "&7{map} &8• &f{t:ht-season} %ibeco_season_{arg}%"   # ht-season: «Сезон» / "Season"
       - "{line}"
       - "&#FFD700&l❶ &f%ibeco_hof_{arg}_1_name% &8» &#FFE066%ibeco_hof_{arg}_1_value_formatted%"
       - "&#D9D9D9&l❷ &f%ibeco_hof_{arg}_2_name% &8» &#E6E6E6%ibeco_hof_{arg}_2_value_formatted%"
@@ -221,14 +285,20 @@ templates:
     icon-motion: swing
     background: "#B0200505"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 20
     click: bounty
     lines:
-      - "{anim:pulse,#FF3B3B,#FF9E9E,bold:☠ {t:ht-bounties-title} ☠}"
+      - "{anim:pulse,#FF3B3B,#FF9E9E,bold:☠ {t:ht-bounties-title} ☠}"   # ht-bounties-title: «Разыскиваются» / "Wanted"
       - "{line}"
       - "{bounties:5}"
       - "{line}"
-      - "&8{t:ht-click-open}"
+      - "&8{t:ht-click-open}"   # ht-click-open: «Нажми, чтобы открыть» / "Click to open"
 
   # ---------------------------------------------------------------- деньги сервера / server money
   treasury:
@@ -237,9 +307,15 @@ templates:
     icon-motion: spin
     background: "#A0181005"
     width: 220
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 30
     lines:
-      - "{anim:shimmer,#F5C542,#FFFFFF,bold:⚖ {t:ht-treasury-title} ⚖}"
+      - "{anim:shimmer,#F5C542,#FFFFFF,bold:⚖ {t:ht-treasury-title} ⚖}"   # ht-treasury-title: «Казна сервера» / "Server treasury"
       - "&7{map}"
       - "{line}"
       - "{anim:gradient,#FFD54F,#FFB300,bold:{treasury}}"
@@ -249,42 +325,60 @@ templates:
     icon-motion: spin
     background: "#A0051A10"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 30
     lines:
-      - "{anim:gradient,#34D399,#60A5FA,bold:◆ {t:ht-economy-title} ◆}"
+      - "{anim:gradient,#34D399,#60A5FA,bold:◆ {t:ht-economy-title} ◆}"   # ht-economy-title: «Экономика сервера» / "Server economy"
       - "&7{map}"
       - "{line}"
-      - "&7{t:ht-economy-total}: &a{total}"
-      - "&7{t:ht-economy-richest}: &f{richest}"
-      - "&7{t:ht-economy-today}: &e{earned-today}"
-      - "&7{t:ht-online}: &f{online}"
+      - "&7{t:ht-economy-total}: &a{total}"   # ht-economy-total: «Денег на карте» / "Money on the map"
+      - "&7{t:ht-economy-richest}: &f{richest}"   # ht-economy-richest: «Самый богатый» / "Richest"
+      - "&7{t:ht-economy-today}: &e{earned-today}"   # ht-economy-today: «Заработано сегодня» / "Earned today"
+      - "&7{t:ht-online}: &f{online}"   # ht-online: «Игроков в сети» / "Players online"
   exchange:
     needs: none
     icon: AMETHYST_SHARD
     icon-motion: spin
     background: "#A0140A20"
     width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     click: exchange
     lines:
-      - "{anim:wave,#C084FC,#F0ABFC,bold:⇄ {t:ht-exchange-title} ⇄}"
+      - "{anim:wave,#C084FC,#F0ABFC,bold:⇄ {t:ht-exchange-title} ⇄}"   # ht-exchange-title: «Курсы обмена» / "Exchange rates"
       - "{line}"
       - "{rates}"
       - "{line}"
-      - "&8{t:ht-click-open}"
+      - "&8{t:ht-click-open}"   # ht-click-open: «Нажми, чтобы открыть» / "Click to open"
   realty:
     needs: none
     icon: OAK_DOOR
     icon-motion: bob
     background: "#A0101810"
     width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 30
     click: realty
     lines:
-      - "{anim:shimmer,#A3E635,#F7FEE7,bold:⌂ {t:ht-realty-title} ⌂}"
+      - "{anim:shimmer,#A3E635,#F7FEE7,bold:⌂ {t:ht-realty-title} ⌂}"   # ht-realty-title: «Недвижимость» / "Real estate"
       - "{line}"
-      - "&7{t:ht-realty-free}: &a%ibeco_realty_free%"
-      - "{anim:blink,&e:{t:ht-realty-hint}}"
+      - "&7{t:ht-realty-free}: &a%ibeco_realty_free%"   # ht-realty-free: «Домов в продаже» / "Houses on the market"
+      - "{anim:blink,&e:{t:ht-realty-hint}}"   # ht-realty-hint: «Нажми, чтобы выбрать дом» / "Click to choose a house"
 
   # ---------------------------------------------------------------- ивенты, инфо / events, info
   event:
@@ -293,6 +387,12 @@ templates:
     icon-motion: bob
     background: "#B0200A20"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 1
     lines:
       - "{anim:rainbow,bold:✸ {title} ✸}"
@@ -304,6 +404,12 @@ templates:
     icon-motion: bob
     background: "#A0101018"
     width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 30
     lines:
       - "{anim:shimmer,#60A5FA,#E0F2FE,bold:✎ {title} ✎}"
@@ -318,16 +424,22 @@ templates:
     icon-motion: spin
     background: "#A0181005"
     width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 3
     click: bank
     lines:
-      - "{anim:shimmer,#FFD36E,#FFFFFF,bold:$ {t:ht-balance-title} $}"
+      - "{anim:shimmer,#FFD36E,#FFFFFF,bold:$ {t:ht-balance-title} $}"   # ht-balance-title: «Твои деньги» / "Your money"
       - "&7{player}"
       - "{line}"
       - "{balances}"
-      - "&7{t:ht-balance-bank}: &b%ibeco_bank_formatted%"
+      - "&7{t:ht-balance-bank}: &b%ibeco_bank_formatted%"   # ht-balance-bank: «Банк» / "Bank"
       - "{line}"
-      - "&8{t:ht-click-bank}"
+      - "&8{t:ht-click-bank}"   # ht-click-bank: «Клик — открыть банк» / "Click — open the bank"
   daily:
     needs: none
     personal: true
@@ -335,13 +447,19 @@ templates:
     icon-motion: bob
     background: "#A0081A08"
     width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 2
     click: daily
     lines:
-      - "{anim:shimmer,#86EFAC,#FFFFFF,bold:❀ {t:ht-daily-title} ❀}"
+      - "{anim:shimmer,#86EFAC,#FFFFFF,bold:❀ {t:ht-daily-title} ❀}"   # ht-daily-title: «Ежедневная награда» / "Daily reward"
       - "{line}"
-      - "&7{t:ht-daily-streak}: &e%ibeco_daily_streak%"
-      - "{if:%ibeco_daily_ready%?{anim:blink,&a&l:{t:ht-daily-ready}}|&7{t:ht-daily-wait}: &f%ibeco_daily_next%}"
+      - "&7{t:ht-daily-streak}: &e%ibeco_daily_streak%"   # ht-daily-streak: «Серия» / "Streak"
+      - "{if:%ibeco_daily_ready%?{anim:blink,&a&l:{t:ht-daily-ready}}|&7{t:ht-daily-wait}: &f%ibeco_daily_next%}"   # ht-daily-ready: «Готово! Нажми, чтобы забрать» / "Ready! Click to claim"; ht-daily-wait: «Следующая через» / "Next in"
   welcome:
     needs: none
     personal: true
@@ -349,13 +467,19 @@ templates:
     icon-motion: spin
     background: "#A0100A1A"
     width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 5
     lines:
-      - "{anim:gradient,#F472B6,#60A5FA,bold:{t:ht-welcome-title}}"
+      - "{anim:gradient,#F472B6,#60A5FA,bold:{t:ht-welcome-title}}"   # ht-welcome-title: «Добро пожаловать!» / "Welcome!"
       - "&f{player}"
       - "{line}"
       - "&7%ibeco_balances%"
-      - "&7{t:ht-online}: &f{online}"
+      - "&7{t:ht-online}: &f{online}"   # ht-online: «Игроков в сети» / "Players online"
 
   # ---------------------------------------------------------------- кнопки / buttons
   button:
@@ -365,8 +489,14 @@ templates:
     scale: 1.1
     background: "#B0102030"
     width: 200
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
     refresh-seconds: 60
     lines:
       - "{anim:shimmer,#FDE68A,#FFFFFF,bold:{action-title}}"
       - "{line}"
-      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"   # ht-click: «▶ НАЖМИ ◀» / "▶ CLICK ◀"

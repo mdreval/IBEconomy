@@ -91,11 +91,13 @@ public final class Lang {
             "holo-usage", own -> !own.contains("templates"),
             "holo-none", own -> !own.contains("templates"),
             "holo-set-usage", own -> !own.contains("animation"), // 1.3.0: анимации, значок, клик... / animations, icon, click...
-            "usage-open", own -> !own.contains("trader"), // 1.3.0: торговцы и все меню / traders and every menu
-            "help-admin", own -> !own.contains("/privat give"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat
+            "usage-open", own -> !own.contains("case:"), // 1.3.0: торговцы и все меню, 1.3.1: кейсы / traders and every menu, 1.3.1: cases
+            "help-admin", own -> !own.contains("/ibcase"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat, 1.3.1: /ibtrader, /ibcase
             "usage-treasury", own -> !own.contains(" add "), // 1.2.1: /treasury add
             "holo-name-taken", own -> own.contains(" move "), // 1.3.0: занятое имя — создаётся под свободным / a taken name gets a free one
-            "join-indent", own -> own.length() < 20); // 1.1.5: отступ под головой / indent under the head
+            "join-indent", own -> own.length() < 20, // 1.1.5: отступ под головой / indent under the head
+            // 1.3.1: ключ из кейса — виртуальный / a key from a case is virtual
+            "case-reward-key", own -> java.util.Set.of("&f%amount% × key to %case%", "&f%amount% × ключ от %case%", "&f%amount% × ключ від %case%", "&f%amount% × Schlüssel für %case%", "&f%amount% × llave de %case%", "&f%amount% × clé de %case%", "&f%amount% × klucz do %case%", "&f%amount% × chave de %case%", "&f%amount% × %case% anahtarı", "&f%amount% × %case% 钥匙").contains(own));
 
     /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */
     static boolean lacksPlaceholder(String own, String fresh) {

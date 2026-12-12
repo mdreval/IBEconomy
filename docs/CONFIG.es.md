@@ -25,6 +25,7 @@ Cada ajuste del plugin, sección por sección, con palabras sencillas. Volver al
 - [Premios del top](#top-rewards)
 - [Protecciones por bloque](#block-privates)
 - [Comerciantes (NPC)](#traders)
+- [Cajas](#cases)
 - [Archivos de monedas](#currency-files)
 - [prices.yml y shop.yml](#prices-and-shop)
 
@@ -53,7 +54,8 @@ Cada ajuste del plugin, sección por sección, con palabras sencillas. Volver al
 | `prices.yml` | Precios para `/sell` y los carteles `[SellAll]`. |
 | `shop.yml` | Artículos de la tienda de donaciones `/donateshop`. |
 | `mines.yml`, `holograms.yml`, `goals.yml` | Minas, hologramas y metas del servidor creados en el juego. Puedes editarlos y hacer `/ibe reload`. |
-| `holograms-templates.yml`, `traders.yml` | Plantillas de hologramas (textos, colores, animaciones) · comerciantes, sus artículos y plantillas. `traders-state.yml` guarda las existencias. |
+| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Plantillas de hologramas (textos, colores, animaciones) · comerciantes, sus artículos y plantillas. `traders-state.yml` guarda las existencias. Plantillas: `traders-templates.yml`, comerciantes colocados: `traders.yml`. |
+| `cases-templates.yml`, `cases.yml` | Plantillas de cajas (premios, precios, rangos, tótems mágicos) · cajas colocadas. |
 | `data.db` | La base SQLite (saldos, historial, protecciones...). No editar. |
 | `backups/` | Copias de saldos `balances-<fecha>.csv`. |
 | `web-token.txt` | Token de acceso al panel web. |
@@ -750,7 +752,7 @@ Ajustes dentro de cada mapa (valor de anarquía / valor de supervivencia):
 <a id="traders"></a>
 ## Comerciantes (NPC)
 
-Comerciantes propios sin otros plugins: `/ibtrader create <id> [plantilla|mob]`. Los comerciantes y sus artículos se guardan en `traders.yml` — allí se explica cada ajuste de artículo (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...) y están las plantillas.
+Comerciantes propios sin otros plugins: `/ibtrader create <id> [plantilla|mob]`. Los comerciantes y sus artículos se guardan en `traders.yml` — allí se explica cada ajuste de artículo (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Las plantillas están en `traders-templates.yml`: allí nombres y subtítulos son claves como `{t:trader-preset-farmer}` y se muestran en el idioma del servidor (`language`), así que al cambiar el idioma los comerciantes se traducen solos. Desde 1.3.1 un `traders.yml` antiguo se divide solo al arrancar: los comerciantes colocados se quedan, las plantillas propias y cambiadas pasan a `traders-templates.yml` y se guarda una copia como `traders.yml.1.3.0.bak`.
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
@@ -764,6 +766,35 @@ Comerciantes propios sin otros plugins: `/ibtrader create <id> [plantilla|mob]`.
 | `traders.sell-from-treasury` | `false` | `true` — el tesoro paga lo que el comerciante compra (sin dinero — no hay trato); `false` — dinero nuevo, como `/sell`. |
 
 Permisos: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.use` (todos) — comerciar. En el historial y las estadísticas las operaciones son `TRADER_BUY` / `TRADER_SELL`.
+
+<a id="cases"></a>
+## Cajas
+
+Cajas propias sin otros plugins: `/ibcase create <id> <plantilla>` convierte en caja el bloque que miras. Las cajas colocadas se guardan en `cases.yml`; las plantillas en `cases-templates.yml`: el contenido (`rewards` con `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), el precio (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` y las secciones `rarities`, `ranks` (grupos de LuckPerms con `weight`) y `totems` mágicos. Los nombres `{t:key}` siguen el `language` del servidor. Llaves: `/ibcase givekey <jugador> <plantilla> [cantidad] [virtual|item]`.
+
+| Ajuste | Por defecto | Qué hace |
+|---|---|---|
+| `cases.enabled` | `true` | Activar/desactivar. |
+| `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Comando. |
+| `cases.animation` | `circle` | Sobre un bloque: `circle` (por defecto) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — ver la [guía](GUIDE.es.md#case-animations). |
+| `cases.menu-animation` | `roulette` | Sin bloque (holograma, NPC, `/ibe open`): `roulette` (por defecto) · `wheel` · `blind` · `quad`. |
+| `cases.lower-rank` | `reroll` | Salió un rango menor que el propio: `reroll` — otro premio; `compensate` — devolver la llave o el dinero. |
+| `cases.show-chances` | `true` | Porcentajes en el menú. |
+| `cases.broadcast` / `discord` | `true` / `true` | Anunciar premios de rarezas con `broadcast: true` en el chat / Discord. |
+| `cases.command-open` | `false` | Los jugadores pueden abrir el menú de cualquier caja con `/ibcase open <plantilla>`. |
+| `cases.hologram` / `animations` | `true` / `true` | El texto sobre el bloque / su animación. |
+| `cases.fireworks` | `true` | Fuegos artificiales en premios épicos y legendarios. |
+| `cases.name-animation` | `"gradient,#FFB347,#FF5E62,bold"` | Animación del nombre (`none` — fijo). |
+| `cases.label-background` | `"#90101018"` | Fondo del holograma (`#AARRGGBB`). |
+| `cases.hologram-height` / `icon-height` / `view-distance` | `1.15` / `0.45` / `48` | Alturas sobre el bloque y distancia a la que se ve. |
+| `cases.key-item` | `TRIPWIRE_HOOK` | Cómo se ve una llave objeto. |
+| `cases.history-size` | `20` | Cuántos premios guarda `/ibcase history`. |
+| `cases.above` | `none` | Sobre la caja: `none` (solo texto) · `key` · `preview` (premios por turnos). |
+| `cases.effect` / `effect-color` | `ring` / `""` | Partículas alrededor de una caja: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; color `#RRGGBB`. |
+
+`animation`, `menu-animation` son valores por defecto; `animation`, `effect`, `effect-color`, `above` y `hologram` se pueden fijar para cada caja en `cases-templates.yml` — la línea de la caja manda.
+
+Permisos: `ibeconomy.case.admin` (OP) — crear cajas, llaves y tótems; `ibeconomy.case.use` (todos) — abrir. Operaciones de dinero en el historial: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders: `%ibeco_case_keys_<plantilla>%`, `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Archivos de monedas
@@ -798,4 +829,4 @@ Cada archivo en `currencies/` es una moneda; el nombre del archivo es su id (`do
 
 **prices.yml** — `default:` precios en todos los mapas (`WHEAT: 2`); `maps: <mapa>:` precios propios de un mapa, `0` — ahí no se compra. Los objetos no listados no se compran. Nombres: materiales de Minecraft.
 
-**shop.yml** — `rows` del menú y luego `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (consola, `%player%`), `permission` (quién puede comprar), `once` (`true` — una compra por jugador).
+**shop.yml** — `rows` del menú y luego `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (consola, `%player%`), `permission` (quién puede comprar), `once` (`true` — una compra por jugador). Textos en el idioma del jugador: `{t:clave}` — una línea de `lang/*.yml`, `{key:<plantilla>}` — el nombre de la llave de esa caja. Las llaves de cajas en la tienda son físicas (`... 1 item`).

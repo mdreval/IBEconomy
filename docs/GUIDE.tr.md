@@ -28,8 +28,8 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [/pay](#pay) · [/trade](#trade) · [Tabelalar](#signs) · [Hesaplar](#shared-accounts) | [Bağış mağazası](#donation-shop) · [Yükleme](#website-top-up) | **14. [Diller, komutlar, API](#languages-and-api)** |
 | **4. [Banka ve para araçları](#bank-and-money-tools)** | [Abonelikler](#subscriptions) | **15. [Tüccarlar (NPC)](#traders)** |
 | [Banka](#bank) · [Banknotlar](#banknotes) · [Krediler](#loans) · [Sigorta](#insurance) | | [Dükkân](#trader-shop) · [Köylü penceresi](#trader-merchant) · [Görevliler](#trader-clerks) |
-| **5. [Para kazanmak](#earning-money)** | | |
-| [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | |
+| **5. [Para kazanmak](#earning-money)** | | **16. [Kasalar ve totemler](#cases)** |
+| [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | |
 
 > [!TIP]
@@ -634,7 +634,7 @@ Oyuncular birlikte katkıda bulunur: `/goal` ilerleme çubuklarını gösterir, 
 <a id="donation-shop"></a>
 ### Bağış mağazası
 
-`/donateshop` — `shop.yml` dosyasından bir menü. Her ürün: slot, simge, ad, açıklama (`%price%`), fiyat, para birimi, konsol komutları (`%player%`, `%uuid%`), yetki ve `once` (oyuncu başına bir satın alma).
+`/donateshop` — `shop.yml` dosyasından bir menü. Her ürün: slot, simge, ad, açıklama (`%price%`), fiyat, para birimi, konsol komutları (`%player%`, `%uuid%`), yetki ve `once` (oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Bağış mağazası · krediler</sub></p>
 
@@ -734,6 +734,9 @@ Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyas
 /ibholo set mine-1 background #B0000000     # ya da none / default
 /ibholo set mine-1 icon DIAMOND             # ya da none;  motion spin|bob|swing|none
 /ibholo set mine-1 width 320                # daha geniş satırlar
+/ibholo set mine-1 box-width 300          # 300 px sabit arka plan: metin alt satıra geçer, arka plan zıplamaz
+/ibholo set mine-1 box-rows 6   ·   padding 12   ·   padding-top 1   ·   padding-bottom 1   # satır olarak sabit yükseklik ve iç boşluk
+/ibholo set mine-1 icon-offset 0.3        # simge daha yukarı (-0.3 — daha aşağı)
 /ibholo set mine-1 scale default            # şablona dön
 ```
 
@@ -865,6 +868,22 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Olaylar: `IBTransactionEvent` (iptal edilebilir) ve `IBBalanceChangeEvent`.
 
+
+<a id="template-texts"></a>
+### Şablon metinleri ve `{t:…}` anahtarları
+
+Hologram, tüccar ve kasa şablonları metinleri `{t:ht-top-title}` gibi anahtarlarla gösterir. Anahtar, sunucu dilindeki (`language`; kişisel hologramlarda oyuncunun dilindeki) `lang/<dil>.yml` dosyasından bir satırdır; bu yüzden dil değişince her şey birden çevrilir. Şablon dosyalarında her anahtarın yanında metnini gösteren bir ipucu vardır: `{t:ht-top-title}   # ht-top-title: «Самые богатые» / "Richest players"`.
+
+| Anahtarlar | Nerede |
+|---|---|
+| `ht-*` | hologramlar (`holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | tüccar adları, alt yazılar ve "tıkla" satırı (`traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | kasa adları, nadirlikler, büyülü totemler (`cases-templates.yml`) |
+
+- **Her yerde değiştir:** anahtarı `plugins/IBEconomy/lang/<dil>.yml` içinde bul, metni düzenle, `/ibe reload`. Bu anahtarı kullanan tüm hologramlar, tüccarlar ve kasalar değişir.
+- **Tek yerde değiştir:** şablonda anahtar yerine kendi metnini yaz, örneğin `name: "&e&lMadenci Ali"`. Kendi metnin her dilde aynı kalır.
+- Güncellemeler metinlerinin üzerine asla yazmaz: eklenti yalnızca eksik yeni anahtarları ekler.
+
 ---
 
 <a id="traders"></a>
@@ -909,6 +928,12 @@ Oyuncunun alacağını eline al: `/ibtrader addtrade <id> <fiyat> [fiyat2] [limi
 
 `/ibtrader set <id> action bank` — tıklama bankayı açar (herhangi bir [eylem](#hologram-buttons)): bankacı, sarraf, emlakçı, piyango satıcısı.
 
+
+```text
+/ibtrader create casedonate villager                # bağış kasasını açan NPC
+/ibtrader set casedonate action case:donate
+```
+
 ### Görünüm ve yönetim
 
 ```text
@@ -918,9 +943,155 @@ Oyuncunun alacağını eline al: `/ibtrader addtrade <id> <fiyat> [fiyat2] [limi
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Bir hologram ya da düğme tüccar açabilir: `/ibholo set <ad> click trader:<id>`. Her şey `traders.yml` içinde, stok `traders-state.yml` içinde saklanır. → [Ayarlar](CONFIG.tr.md#traders)
+Bir hologram ya da düğme tüccar açabilir: `/ibholo set <ad> click trader:<id>`. Yerleştirilen tüccarlar `traders.yml`, şablonlar `traders-templates.yml`, stok `traders-state.yml` içinde saklanır. → [Ayarlar](CONFIG.tr.md#traders) · [Şablon metinleri](#template-texts)
 
-<p align="center"><a href="images/gallery/1.3.0-traders.png"><img src="images/gallery/1.3.0-traders.png" width="620"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı</sub></p>
+<p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı — adlar oyuncunun dilinde</sub></p>
+
+---
+
+<a id="cases"></a>
+## 16. Kasalar ve totemler
+
+Kendi kasalarınız, CrateReloaded ya da başka eklenti olmadan. Herhangi bir bloğa — sandık, ender sandığı, shulker, varil — bakın ve kasaya çevirin. Üstünde adı ve fiyatı, çevresinde parçacıklar belirir. Sağ tık, **tüm ödülleri ve şanslarını** gösteren ve «anahtarla aç», «parayla aç», «ücretsiz aç» düğmeleri olan bir menü açar.
+
+```text
+/ibcase create spawn1 donate          # baktığın blok bağış kasası olur
+/ibcase create spawn2 common          # şablonlar: daily, common, rare, donate, legendary (/ibcase templates)
+/ibcase givekey Steve donate 3        # 3 sanal anahtar; sonuna item yazarsan eşya olarak
+/ibcase delete spawn1   ·   list   ·   additem <şablon> <nadirlik> <ağırlık>   ·   givetotem <oyuncu> <totem> [gün]
+```
+
+| Şablon | Nasıl açılır | İçinde |
+|---|---|---|
+| `daily` | günde bir kez ücretsiz | yiyecek, para, maden, bazen anahtar |
+| `common` · `rare` | anahtar ya da oyun parası | maden, para, ölümsüzlük totemi, 1–3 günlük Vip, bağış anahtarı |
+| `donate` | anahtar ya da yakut | 3–7 günlük Vip, Vip+, Premium, Deluxe, büyülü totemler, geri yakut |
+| `legendary` | anahtar ya da yakut | Premium, Deluxe, Legend, Ultra; düşük şansla kalıcı Legend |
+
+<p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Beş hazır kasa: üstte yazı, çevrede parçacıklar — her birinin kendine ait</sub></p>
+
+<a id="case-animations"></a>
+### Animasyonlar
+
+`config.yml` tüm kasalar için **varsayılanı** tutar: blok üzerinde `cases.animation`, bloksuz (hologram, NPC, `/ibe open`) `cases.menu-animation`. Her kasanın `cases-templates.yml` içinde **kendi** `animation:` satırı olabilir — o zaman o kullanılır, diğer kasalar varsayılanda kalır. Hazır kasalar: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Bloksuz açılınca `roulette`, `wheel`, `blind` ve `quad` orada da çalışır; `circle`, `spin` ve `beam` `menu-animation` olur. Destansı ve efsanevi ödüllerde havai fişek ve sohbet ile Discord'da duyuru olur.
+
+| Animasyon | Oyuncular ne görür |
+|---|---|
+| `circle` (varsayılan) | ödüller bloğun üstünde döner ve tek tek kaybolur; çıkan ödül ortaya yükselir |
+| `spin` | bloğun üstündeki eşya hızla değişir, yavaşlar ve ödülde durur |
+| `beam` | kasadan bir ışık sütunu yükselir, ödül parıltıyla yukarı uçar |
+| `quad` | oyuncunun çevresinde 4 sandık belirir ve sırayla açılır; ödül sonuncusundadır |
+| `roulette` | CS:GO'daki gibi rulet menüsü (`menu-animation` için varsayılan) |
+| `wheel` | ödüller menüde daire şeklinde durur, bir ışık dolaşır ve ödülde durur |
+| `blind` | 7 kapalı kart — oyuncu birini seçer (20 saniye sonra kendiliğinden açılır) |
+
+Blok üzerindeki animasyon sırasında sandığın, ender sandığının, shulker'ın ya da varilin kapağı açılır ve yeniden kapanır.
+
+<p align="center"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="820"></a><br><sub>Kasa menüleri, çark, kart seçme, blok üzerinde açılış, mağazada eşya anahtarlar ve /ibcase keys</sub></p>
+
+<a id="case-look"></a>
+### Kasanın görünümü
+
+Aşağıdaki her ayar `config.yml` içindeki `cases` bölümünde (tüm kasalar için varsayılan) bulunur ve tek bir kasa için `cases-templates.yml` içinde verilebilir. Kasadaki satır geçerlidir; satır yoksa `config.yml`deki varsayılan. İki dosya başka hiçbir şekilde birbirini ezmez.
+
+| Ayar | Değerler |
+|---|---|
+| `effect` | kasanın çevresindeki parçacıklar: `helix` (sarmal) · `ring` (halka) · `vortex` (girdap) · `beacon` (sütun) · `sparkle` (kıvılcım) · `flame` · `none`. Varsayılan `ring`; hazır kasalar: `daily` sparkle, `common` ring, `rare` vortex, `donate` helix, `legendary` beacon |
+| `effect-color` | parçacık rengi `"#RRGGBB"`; boş — efektin kendi rengi |
+| `above` | kasanın üstünde ne durur: `none` (sadece yazı, varsayılan) · `key` (anahtar) · `preview` (ödüller sırayla) |
+| `hologram` | kasanın üstündeki yazı: `true` (varsayılan) / `false` |
+| `animation` | açılış animasyonu, yukarıdaki tabloya bakın |
+
+```yaml
+cases:
+  legendary:
+    animation: quad
+    effect: beacon
+    effect-color: "#FFC93C"
+    above: none
+    hologram: true
+```
+
+<a id="case-buttons"></a>
+### Hologram düğmesi ya da NPC olarak kasa
+
+Kasanın bloğa ihtiyacı yoktur: menüsünü bir hologram düğmesi, bir tüccar ya da başka eklentinin NPC'si açar. Dolarla açılan ve yakutla açılan kasa sadece iki şablondur:
+
+```text
+/ibholo create case-dollars button case:common      # dolar kasasının düğmesi
+/ibholo create case-donate button case:donate       # bağış kasasının düğmesi
+/ibtrader create casedollars villager               # dolar kasasını açan NPC
+/ibtrader set casedollars action case:common
+/ibtrader create casedonate villager                # bağış kasasını açan NPC
+/ibtrader set casedonate action case:donate
+/ibe open <oyuncu> case:donate                      # başka eklentilerin NPC'leri için (Citizens, ZNPCs…)
+```
+
+Düğme ve NPC kendi kasasının adını ("Sıradan kasa", "Bağış kasası") sunucu dilinde gösterir; kendi adın için `/ibholo set <ad> title …` ya da `/ibtrader set <id> name …`. Oyun parası oyuncunun bulunduğu haritadan alınır.
+
+<a id="case-editing"></a>
+### Kasaları düzenleme
+
+- Tüm içerik `cases-templates.yml` içindeki `cases` bölümündedir: `price` ve `currency` (`dollars` ya da `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` ve `rewards` listesi. Sonra — `/ibe reload`.
+- Yeni kasa — bir şablonu yeni adla kopyala (`vip-case:`), değiştir ve yerleştir: `/ibcase create spawn3 vip-case`.
+- Elindeki eşyayı adı ve büyüleriyle ekle: `/ibcase additem <şablon> <nadirlik> <ağırlık>`; ağırlık ne kadar büyükse o kadar sık çıkar — oyuncular menüde yüzdeleri görür.
+- Yerleştirilen kasalar `cases.yml` içindedir (dünya, blok, şablon); `/ibcase delete <id>` kasayı kaldırır, blok sıradan blok olarak kalır.
+
+<a id="case-prize-types"></a>
+### Kasaya neler konabilir
+
+Her kasaya — dolarla ya da yakutla — bunlardan herhangi biri konabilir. `rewards` içindeki bir satır bir ödüldür; `weight` şansı, `rarity` rengi ve duyurusudur:
+
+```yaml
+rewards:
+  - {rarity: common, weight: 30, item: "DIAMOND:3"}                # bir eşya (ya da elden: /ibcase additem)
+  - {rarity: common, weight: 25, money: 1000, currency: dollars}   # herhangi bir para birimi
+  - {rarity: rare, weight: 10, rank: vip, time: 7d}                # 7 günlük rütbe (time yoksa kalıcı)
+  - {rarity: epic, weight: 5, key: donate, amount: 1}              # başka bir kasanın anahtarı
+  - {rarity: epic, weight: 5, totem: luck, days: 3}                # 3 günlük büyülü totem
+  - {rarity: rare, weight: 8, xp: 15}                              # TP seviyeleri
+  - {rarity: legendary, weight: 1, name: "&bFly 3d", icon: FEATHER, commands: ["lp user %player% permission settemp essentials.fly true 3d"]}
+    # kendi adı ve simgesiyle her türlü konsol komutu
+  - {rarity: epic, weight: 3, rank: vip, time: 3d, money: 1000, currency: dollars}
+    # tek ödülde birkaç şey
+```
+
+Kendi büyülü totemlerin `totems` bölümüne (`effects`, `sell-bonus`, `keep-inventory`, `days`), kendi rütbelerin `ranks` bölümüne (`weight`, `give`, `give-forever`) yazılır.
+
+<a id="case-keys"></a>
+### Anahtarlar
+
+- **Sanal** anahtarlar veritabanındadır: kaybolmaz, çalınmaz. **Eşya** anahtarlar verilebilir, satılabilir, sandığa konabilir; yere konamaz ve sahtesi yapılamaz.
+- `/ibcase keys` — anahtarların, `/ibcase history` — son ödüllerin. Elinde kasanın anahtarıyla kasaya sağ tıklamak onu hemen açar.
+- **Bağış mağazası, anahtarlı her kasa için eşya anahtar satar**: `shop.yml` içinde `ibcase givekey %player% <şablon> 1 item`. Anahtarın adı ve mağaza yazıları oyuncunun dilindedir (`{key:donate}`, `{t:shop-price}`). `item` olmadan komut sanal anahtar verir — yöneticiler, sıralama ödülleri, promosyon kodları ve sitedeki yüklemeler için kullanışlıdır.
+- Kasadan çıkan anahtar **sanaldır**: sohbet «sanal anahtar» yazar ve nerede olduğunu söyler (`/ibcase keys`, kasa menüsü).
+- Bir düğme, hologram ya da NPC kasa menüsünü açar: `/ibholo set <ad> click case:donate`, `/ibe open <oyuncu> case:donate`.
+
+<a id="case-prizes"></a>
+### Ödüller, rütbeler ve adalet
+
+- Ödül bir eşya (elden adı ve büyüleriyle kaydedilir), herhangi bir para birimi, süreli rütbe (`{rank: vip, time: 7d}`), başka bir kasanın anahtarı, büyülü totem, TP seviyesi ya da herhangi komutlar olabilir.
+- Rütbeler `cases-templates.yml` içindeki (`ranks`) LuckPerms gruplarıdır: 30–55 ağırlıklı Vip, Vip+, Premium, Deluxe, Legend, Ultra. Adlarını değiştir, kendininkileri ekle; süreli rütbe `parent addtemp ... accumulate` kullanır, oyuncunun zaten olanı uzar.
+- Oyuncunun kendininkinden **düşük** bir rütbe çıkarsa ödül yeniden çekilir (`lower-rank: reroll`, varsayılan). `lower-rank: compensate` ile oyuncuya harcadığı — anahtar ya da para — geri verilir ve tekrar açabilir.
+- Garanti (`pity`): üst üste N açılışta destansı ödül çıkmazsa sıradaki destansı ya da daha iyisidir. `daily-limit` — günlük açılış, `free-every-hours` — ücretsiz açılış.
+- Ödül animasyondan önce kaydedilir: oyuncu çıkarsa ya da sunucu durursa sonraki girişinde alır.
+
+<a id="totems"></a>
+### Totemler
+
+Sıradan **ölümsüzlük totemi** basit bir ödüldür. **Büyülü totemler** ikinci eldeyken çalışır ve günleri dolunca kaybolur (`cases-templates.yml` içinde `totems`):
+
+| Totem | Etki |
+|---|---|
+| `luck` | Şans ve `/sell` için **+%20 para** |
+| `miner` | Acele II |
+| `night` | Gece görüşü |
+| `speed` | Hız II ve zıplama |
+| `keeper` | envanterde olması yeter: ölünce eşyalar ve TP kalır, totem kırılır |
+
+Totemler atılamaz ve yere konamaz. Elle vermek: `/ibcase givetotem <oyuncu> luck 3`.
+
+Yerleştirilen kasalar `cases.yml`, içerik ve fiyatlar `cases-templates.yml` içinde saklanır. → [Ayarlar](CONFIG.tr.md#cases) · [Şablon metinleri](#template-texts)
 
 ---
 

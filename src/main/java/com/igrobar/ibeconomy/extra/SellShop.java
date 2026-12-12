@@ -364,6 +364,11 @@ public final class SellShop extends Feature {
             this.send(player, limit.signum() > 0 && already.compareTo(limit) >= 0 ? "sell-limit" : "sell-nothing", "%limit%", currency.format(limit));
             return;
         }
+        // магический тотем удачи во второй руке — бонус к выручке / a luck totem in the off hand — a bonus to the payout
+        double bonus = this.plugin.extras().cases().sellBonus(player);
+        if (bonus > 0) {
+            total = total.add(total.multiply(BigDecimal.valueOf(bonus / 100.0)));
+        }
         BigDecimal money = currency.scale(total);
         String storage = currency.storageGroup(group);
         this.accounts().deposit(player.getUniqueId(), currency, storage, money, TxType.SELL, "sell", null, "sold " + count + " items");
