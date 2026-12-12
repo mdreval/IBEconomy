@@ -794,7 +794,7 @@ Własne skrzynie bez innych pluginów: `/ibcase create <id> <szablon>` zamienia 
 
 `animation`, `menu-animation` to wartości domyślne; `animation`, `effect`, `effect-color`, `above` i `hologram` można ustawić każdej skrzynce w `cases-templates.yml` — linia skrzynki wygrywa.
 
-Uprawnienia: `ibeconomy.case.admin` (OP) — tworzenie skrzyń, klucze i totemy; `ibeconomy.case.use` (wszyscy) — otwieranie. Operacje pieniężne w historii: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholdery: `%ibeco_case_keys_<szablon>%`, `%ibeco_cases_opened%`.
+Uprawnienia: `ibeconomy.case.admin` (OP) — tworzenie skrzyń, klucze i totemy; `ibeconomy.case.use` (wszyscy) — otwieranie. Operacje pieniężne w historii: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholdery: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<szablon>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Pliki walut

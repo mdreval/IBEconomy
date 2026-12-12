@@ -794,7 +794,7 @@
 
 `animation`、`menu-animation` 为默认值；`animation`、`effect`、`effect-color`、`above` 和 `hologram` 可在 `cases-templates.yml` 中为每个箱子单独设置——箱子里的设置优先。
 
-权限：`ibeconomy.case.admin`（OP）—— 创建箱子、钥匙和图腾；`ibeconomy.case.use`（所有人）—— 开启。历史中的资金操作：`CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`。占位符：`%ibeco_case_keys_<模板>%`、`%ibeco_cases_opened%`。
+权限：`ibeconomy.case.admin`（OP）—— 创建箱子、钥匙和图腾；`ibeconomy.case.use`（所有人）—— 开启。历史中的资金操作：`CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`。占位符：`%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<模板>`)、`%ibeco_cases_opened%`。
 
 <a id="currency-files"></a>
 ## 货币文件

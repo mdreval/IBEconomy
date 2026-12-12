@@ -1037,6 +1037,44 @@ cases:
 - Добавить предмет из руки с названием и чарами: `/ibcase additem <шаблон> <редкость> <вес>`; чем больше вес, тем чаще выпадает — игроки видят проценты в меню.
 - Поставленные кейсы — в `cases.yml` (мир, блок, шаблон); `/ibcase delete <id>` убирает кейс, блок остаётся обычным.
 
+<a id="case-own"></a>
+### Свой кейс
+
+1. Скопируйте любой шаблон в `cases-templates.yml` (раздел `cases`) под новым id, например `vip-case:`. Id — это то, что вы пишете в командах и плейсхолдерах; `name` — то, что видят игроки.
+2. Задайте `name`, `icon`, как он открывается (`key`, `price` + `currency`, `free-every-hours`) и, если хотите, свои `animation`, `effect`, `above`. Затем `/ibe reload`.
+3. Посмотрите на **любой блок** в пределах 6 блоков — сундук, шалкер, бочку, маяк, блок-статую — и введите `/ibcase create vipspawn vip-case`.
+4. Возьмите в руку **любой предмет** — зачарованный, переименованный, с описанием, прокачанный — и введите `/ibcase additem vip-case epic 5`. Предмет сохраняется целиком; повторите для каждого приза. Деньги, привилегии, ключи, тотемы и команды дописываются в `rewards` вручную.
+5. Ключи: `/ibcase givekey <игрок> vip-case 1 item`, в магазине — `ibcase givekey %player% vip-case 1 item`. В плейсхолдерах тот же id: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Или соберите кейс целиком в игре, не открывая файл — всё сразу сохраняется в `cases-templates.yml`, перезагрузка не нужна:
+
+```text
+/ibcase template create vip-case                                                               # пустой кейс
+/ibcase template create vip-case donate                                                        # копия донатного
+/ibcase template set vip-case name &d&lVIP case                                                # что видят игроки
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # значок, цена, ключ, анимация, частицы...
+/ibcase template set vip-case animation default                                                # вернуть значение из config.yml
+/ibcase template info vip-case                                                                 # настройки и призы с номерами
+/ibcase template removeitem vip-case 3                                                         # убрать приз №3 (админы видят номера и в меню кейса)
+/ibcase template delete vip-case                                                               # удалить (если он не стоит ни на одном блоке)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: буквы, цифры, - и _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+Имена `items` и `total` заняты плейсхолдерами: команда их не примет, а кейс с таким именем, вписанный в файл руками, при запуске переименуется в `items1` / `total1` (поставленные кейсы переедут вместе с ним). Один кейс можно поставить на несколько блоков: `/ibcase create vipspawn2 vip-case`. Пустой кейс нельзя открыть, пока в нём нет призов.
+
 <a id="case-prize-types"></a>
 ### Что можно положить в кейс
 

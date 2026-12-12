@@ -794,7 +794,7 @@ Eigene Kisten ohne andere Plugins: `/ibcase create <id> <Vorlage>` macht den Blo
 
 `animation`, `menu-animation` sind Standardwerte; `animation`, `effect`, `effect-color`, `above` und `hologram` lassen sich für jede Kiste in `cases-templates.yml` setzen — eine Zeile in der Kiste gewinnt.
 
-Rechte: `ibeconomy.case.admin` (OP) — Kisten erstellen, Schlüssel und Totems; `ibeconomy.case.use` (alle) — Öffnen. Geldvorgänge im Verlauf: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Platzhalter: `%ibeco_case_keys_<Vorlage>%`, `%ibeco_cases_opened%`.
+Rechte: `ibeconomy.case.admin` (OP) — Kisten erstellen, Schlüssel und Totems; `ibeconomy.case.use` (alle) — Öffnen. Geldvorgänge im Verlauf: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Platzhalter: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<Vorlage>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Währungsdateien

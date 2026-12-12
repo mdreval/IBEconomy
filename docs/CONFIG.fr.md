@@ -794,7 +794,7 @@ Vos coffres sans autre plugin : `/ibcase create <id> <modèle>` transforme en co
 
 `animation`, `menu-animation` sont des valeurs par défaut ; `animation`, `effect`, `effect-color`, `above` et `hologram` se règlent pour chaque caisse dans `cases-templates.yml` — la ligne de la caisse l'emporte.
 
-Permissions : `ibeconomy.case.admin` (OP) — créer des coffres, clés et totems ; `ibeconomy.case.use` (tous) — ouvrir. Opérations d'argent dans l'historique : `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders : `%ibeco_case_keys_<modèle>%`, `%ibeco_cases_opened%`.
+Permissions : `ibeconomy.case.admin` (OP) — créer des coffres, clés et totems ; `ibeconomy.case.use` (tous) — ouvrir. Opérations d'argent dans l'historique : `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders : `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<modèle>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Fichiers de monnaies

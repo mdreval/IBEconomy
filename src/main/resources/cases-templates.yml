@@ -4,6 +4,8 @@
 # Посмотрите на блок (сундук, эндер-сундук, шалкер — любой) и введите /ibcase create <id> <шаблон>:
 #   /ibcase create spawn1 donate     — блок стал донатным кейсом; над ним надпись, вокруг частицы
 # Поставленные кейсы хранятся в cases.yml (место и шаблон). Здесь — что внутри и сколько стоит.
+# Свой кейс без правки файла: /ibcase template create <id> [копия-из], set <id> <настройка> <значение>, removeitem, delete, info.
+# Имена items и total заняты плейсхолдерами — такой кейс при запуске переименуется в items1 / total1.
 # После правки: /ibe reload.
 #
 # Как открыть кейс:
@@ -40,6 +42,8 @@
 # Look at a block (a chest, ender chest, shulker — any) and type /ibcase create <id> <template>:
 #   /ibcase create spawn1 donate     — the block becomes a donation case with a text above it and particles around it
 # Placed cases live in cases.yml (position and template). This file says what is inside and what it costs.
+# Your own case without editing this file: /ibcase template create <id> [copy-from], set <id> <setting> <value>, removeitem, delete, info.
+# The names items and total belong to the placeholders — such a case is renamed to items1 / total1 on start.
 # After editing: /ibe reload.
 #
 # How a case is opened:

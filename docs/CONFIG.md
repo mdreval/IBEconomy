@@ -816,7 +816,7 @@ Own cases without other plugins: `/ibcase create <id> <template>` turns the bloc
 
 `animation`, `menu-animation` are defaults; `animation`, `effect`, `effect-color`, `above` and `hologram` can be set for each case in `cases-templates.yml` — a line in the case wins.
 
-Permissions: `ibeconomy.case.admin` (OP) — creating cases, keys and totems; `ibeconomy.case.use` (everyone) — opening. Money operations are `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND` in the history. Placeholders: `%ibeco_case_keys_<template>%`, `%ibeco_cases_opened%`.
+Permissions: `ibeconomy.case.admin` (OP) — creating cases, keys and totems; `ibeconomy.case.use` (everyone) — opening. Money operations are `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND` in the history. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<template>`), `%ibeco_cases_opened%`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml and shop.yml

@@ -1037,6 +1037,44 @@ Le bouton et le PNJ affichent le nom de leur coffre (« Coffre commun », « Cof
 - Ajouter un objet de la main avec nom et enchantements : `/ibcase additem <modèle> <rareté> <poids>` ; plus le poids est grand, plus il tombe souvent — les joueurs voient les pourcentages dans le menu.
 - Les coffres placés sont dans `cases.yml` (monde, bloc, modèle) ; `/ibcase delete <id>` retire un coffre, le bloc redevient ordinaire.
 
+<a id="case-own"></a>
+### Votre propre caisse
+
+1. Copiez n'importe quel modèle dans `cases-templates.yml` (section `cases`) sous un nouvel id, par exemple `vip-case:`. L'id est ce que vous tapez dans les commandes et placeholders ; `name` est ce que voient les joueurs.
+2. Réglez `name`, `icon`, la façon de l'ouvrir (`key`, `price` + `currency`, `free-every-hours`) et, si vous voulez, ses propres `animation`, `effect`, `above`. Puis `/ibe reload`.
+3. Regardez **n'importe quel bloc** à 6 blocs au plus — un coffre, un shulker, un tonneau, une balise, un bloc décoratif — et tapez `/ibcase create vipspawn vip-case`.
+4. Prenez **n'importe quel objet** en main — enchanté, renommé, avec description, amélioré — et tapez `/ibcase additem vip-case epic 5`. L'objet est enregistré tel quel ; recommencez pour chaque lot. Argent, grades, clés, totems et commandes s'écrivent à la main dans `rewards`.
+5. Clés : `/ibcase givekey <joueur> vip-case 1 item`, en boutique — `ibcase givekey %player% vip-case 1 item`. Les placeholders utilisent le même id : `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Ou créez toute la caisse en jeu, sans ouvrir le fichier — tout est enregistré aussitôt dans `cases-templates.yml`, sans rechargement :
+
+```text
+/ibcase template create vip-case                                                               # une caisse vide
+/ibcase template create vip-case donate                                                        # une copie de donate
+/ibcase template set vip-case name &d&lVIP case                                                # ce que voient les joueurs
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # icône, prix, clé, animation, particules...
+/ibcase template set vip-case animation default                                                # revenir à la valeur de config.yml
+/ibcase template info vip-case                                                                 # réglages et lots numérotés
+/ibcase template removeitem vip-case 3                                                         # retirer le lot n°3 (les admins voient aussi les numéros dans le menu)
+/ibcase template delete vip-case                                                               # supprimer (seulement si elle n'est posée sur aucun bloc)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: lettres, chiffres, - et _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+Les noms `items` et `total` appartiennent aux placeholders : la commande les refuse, et une caisse ainsi nommée à la main dans le fichier est renommée `items1` / `total1` au démarrage (les caisses posées suivent). Une caisse peut être posée sur plusieurs blocs : `/ibcase create vipspawn2 vip-case`. Une caisse vide ne s'ouvre pas tant qu'elle n'a pas de lots.
+
 <a id="case-prize-types"></a>
 ### Ce qu'on peut mettre dans un coffre
 

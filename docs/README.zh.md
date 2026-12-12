@@ -42,7 +42,7 @@
 | **[Discord 与网页面板](GUIDE.zh.md#discord-and-web)** | Discord Webhook，通过 DiscordSRV 的 `!balance` 和 `!top`，带图表的只读网页面板 |
 | **[语言、命令、API](GUIDE.zh.md#languages-and-api)** | 10 种语言，自定义命令名称和别名，面向开发者的 API 和事件 |
 | **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
-| **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
+| **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [自建箱子](GUIDE.zh.md#case-own) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
 
 ## 截图
 
@@ -180,7 +180,7 @@
 | `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`command:...` 等（其他插件的 NPC、按钮） |
 | `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
 | `/ibtrader create <id> [模板\|生物]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 | `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
 | `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` | 上架 WorldGuard 区域、下架、收回 |
@@ -304,7 +304,7 @@
 | `%ibeco_earned_hour%` | 本小时从怪物和矿石赚到的钱 |
 | `%ibeco_goal_<目标>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | 服务器目标 |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | 已邀请、已计入 |
-| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | 箱子的虚拟钥匙、已开启箱子数 |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | 全部虚拟钥匙 / 背包里的实体钥匙 / 两者合计；末尾加 `_<模板>` 只算一个箱子：`%ibeco_case_keys_legendary%`。已开启箱子数 |
 | `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 |

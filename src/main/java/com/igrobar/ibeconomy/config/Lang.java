@@ -92,7 +92,8 @@ public final class Lang {
             "holo-none", own -> !own.contains("templates"),
             "holo-set-usage", own -> !own.contains("animation"), // 1.3.0: анимации, значок, клик... / animations, icon, click...
             "usage-open", own -> !own.contains("case:"), // 1.3.0: торговцы и все меню, 1.3.1: кейсы / traders and every menu, 1.3.1: cases
-            "help-admin", own -> !own.contains("/ibcase"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat, 1.3.1: /ibtrader, /ibcase
+            "help-admin", own -> !own.contains("/ibcase template"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat, 1.3.1: /ibtrader, /ibcase, 1.3.2: /ibcase template
+            "case-help", own -> !own.contains("template create"), // 1.3.2: свои кейсы командами / own cases by commands
             "usage-treasury", own -> !own.contains(" add "), // 1.2.1: /treasury add
             "holo-name-taken", own -> own.contains(" move "), // 1.3.0: занятое имя — создаётся под свободным / a taken name gets a free one
             "join-indent", own -> own.length() < 20, // 1.1.5: отступ под головой / indent under the head

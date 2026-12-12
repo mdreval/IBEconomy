@@ -42,7 +42,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 | **[Discord and web panel](docs/GUIDE.md#discord-and-web)** | Discord webhook, `!balance` and `!top` through DiscordSRV, read-only web panel with charts |
 | **[Languages, commands, API](docs/GUIDE.md#languages-and-api)** | 10 languages, your own command names and aliases, API and events for developers |
 | **[Traders (NPC)](docs/GUIDE.md#traders)** | [Shop](docs/GUIDE.md#trader-shop) · [Villager window](docs/GUIDE.md#trader-merchant) · [Clerks](docs/GUIDE.md#trader-clerks) |
-| **[Cases and totems](docs/GUIDE.md#cases)** | [Keys](docs/GUIDE.md#case-keys) · [Prizes](docs/GUIDE.md#case-prizes) · [Totems](docs/GUIDE.md#totems) |
+| **[Cases and totems](docs/GUIDE.md#cases)** | [Keys](docs/GUIDE.md#case-keys) · [Own case](docs/GUIDE.md#case-own) · [Prizes](docs/GUIDE.md#case-prizes) · [Totems](docs/GUIDE.md#totems) |
 
 ## Screenshots
 
@@ -180,7 +180,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/ibeconomy open <player> <action>` | Open a menu for a player: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` and more (NPC of other plugins, buttons) |
 | `/ibholo create [name] <template> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Holograms from 20 templates: tops, mine, goal, lottery, treasury, event, info board, personal balance, buttons; animations, size, background, click action (also `/ibe holo`) |
 | `/ibtrader create <id> [preset\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC traders: shop for money, villager window, clerks that open menus |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Cases: place on a block, give keys and totems, add prizes |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Cases: place on a block, give keys and totems, add prizes |
 | `ibtopup <player> <amount> [payment-id]` | Donation top-up from the console or a website; the same payment id is never delivered twice |
 | `/ibeconomy reset ...` (1.2.0) | Before the wipe: a backup of all balances and the map's top saved as a season |
 | `/realty add <region> sale <price> [currency] [world]` · `add <region> rent <price> <days> ...` · `remove\|free <region>` | Put WorldGuard regions on the market, take them off, evict |
@@ -304,7 +304,7 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_earned_hour%` | Earned from mobs and ore this hour |
 | `%ibeco_goal_<goal>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Server goal |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Invited, counted |
-| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Virtual case keys, cases opened |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | All virtual case keys / key items in the inventory / both; `_<template>` at the end — one case: `%ibeco_case_keys_legendary%`. Cases opened |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Insurance: time left, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Owed to players, owed to you |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Own regions, free listings |

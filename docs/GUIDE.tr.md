@@ -1037,6 +1037,44 @@ Düğme ve NPC kendi kasasının adını ("Sıradan kasa", "Bağış kasası") s
 - Elindeki eşyayı adı ve büyüleriyle ekle: `/ibcase additem <şablon> <nadirlik> <ağırlık>`; ağırlık ne kadar büyükse o kadar sık çıkar — oyuncular menüde yüzdeleri görür.
 - Yerleştirilen kasalar `cases.yml` içindedir (dünya, blok, şablon); `/ibcase delete <id>` kasayı kaldırır, blok sıradan blok olarak kalır.
 
+<a id="case-own"></a>
+### Kendi kasanız
+
+1. `cases-templates.yml` içinde (`cases` bölümü) herhangi bir şablonu yeni bir id ile kopyalayın, örneğin `vip-case:`. Id komutlarda ve yer tutucularda yazdığınızdır; `name` oyuncuların gördüğüdür.
+2. `name`, `icon`, nasıl açılacağını (`key`, `price` + `currency`, `free-every-hours`) ve isterseniz kendi `animation`, `effect`, `above` ayarlarını verin. Sonra `/ibe reload`.
+3. 6 blok içindeki **herhangi bir bloğa** — sandık, shulker, varil, fener, süs bloğu — bakın ve `/ibcase create vipspawn vip-case` yazın.
+4. Elinize **herhangi bir eşya** alın — büyülü, yeniden adlandırılmış, açıklamalı, geliştirilmiş — ve `/ibcase additem vip-case epic 5` yazın. Eşya olduğu gibi kaydedilir; her ödül için tekrarlayın. Para, rütbe, anahtar, totem ve komutlar `rewards` içine elle yazılır.
+5. Anahtarlar: `/ibcase givekey <oyuncu> vip-case 1 item`, mağazada — `ibcase givekey %player% vip-case 1 item`. Yer tutucular aynı id'yi kullanır: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Ya da dosyayı açmadan kasayı tamamen oyunda kurun — her şey hemen `cases-templates.yml` dosyasına kaydedilir, yeniden yükleme gerekmez:
+
+```text
+/ibcase template create vip-case                                                               # boş bir kasa
+/ibcase template create vip-case donate                                                        # donate kopyası
+/ibcase template set vip-case name &d&lVIP case                                                # oyuncuların gördüğü
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # simge, fiyat, anahtar, animasyon, parçacık...
+/ibcase template set vip-case animation default                                                # config.yml'deki değere dön
+/ibcase template info vip-case                                                                 # ayarlar ve numaralı ödüller
+/ibcase template removeitem vip-case 3                                                         # 3 numaralı ödülü kaldır (yöneticiler numaraları kasa menüsünde de görür)
+/ibcase template delete vip-case                                                               # sil (yalnızca hiçbir blokta durmuyorsa)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: harf, rakam, - ve _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+`items` ve `total` adları yer tutuculara ayrılmıştır: komut bunları kabul etmez, dosyaya elle bu adla yazılan kasa ise açılışta `items1` / `total1` olarak yeniden adlandırılır (konmuş kasalar da onu izler). Bir kasa birden çok blokta durabilir: `/ibcase create vipspawn2 vip-case`. Boş bir kasa, ödül eklenene kadar açılamaz.
+
 <a id="case-prize-types"></a>
 ### Kasaya neler konabilir
 

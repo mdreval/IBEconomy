@@ -1037,6 +1037,44 @@ Przycisk i NPC pokazują nazwę swojej skrzyni („Zwykła skrzynia”, „Skrzy
 - Dodaj przedmiot z ręki z nazwą i zaklęciami: `/ibcase additem <szablon> <rzadkość> <waga>`; im większa waga, tym częściej wypada — gracze widzą procenty w menu.
 - Postawione skrzynie są w `cases.yml` (świat, blok, szablon); `/ibcase delete <id>` usuwa skrzynię, blok zostaje zwykłym blokiem.
 
+<a id="case-own"></a>
+### Własna skrzynka
+
+1. Skopiuj dowolny szablon w `cases-templates.yml` (sekcja `cases`) pod nowym id, np. `vip-case:`. Id wpisujesz w komendach i placeholderach; `name` widzą gracze.
+2. Ustaw `name`, `icon`, sposób otwierania (`key`, `price` + `currency`, `free-every-hours`) i jeśli chcesz własne `animation`, `effect`, `above`. Potem `/ibe reload`.
+3. Spójrz na **dowolny blok** w zasięgu 6 bloków — skrzynię, shulkera, beczkę, latarnię, blok-posąg — i wpisz `/ibcase create vipspawn vip-case`.
+4. Weź do ręki **dowolny przedmiot** — zaklęty, przemianowany, z opisem, ulepszony — i wpisz `/ibcase additem vip-case epic 5`. Przedmiot zapisuje się w całości; powtórz dla każdej nagrody. Pieniądze, rangi, klucze, totemy i komendy dopisujesz w `rewards` ręcznie.
+5. Klucze: `/ibcase givekey <gracz> vip-case 1 item`, w sklepie — `ibcase givekey %player% vip-case 1 item`. Placeholdery używają tego samego id: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Albo zbuduj całą skrzynkę w grze, bez otwierania pliku — wszystko od razu zapisuje się w `cases-templates.yml`, bez przeładowania:
+
+```text
+/ibcase template create vip-case                                                               # pusta skrzynka
+/ibcase template create vip-case donate                                                        # kopia donate
+/ibcase template set vip-case name &d&lVIP case                                                # to, co widzą gracze
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # ikona, cena, klucz, animacja, cząsteczki...
+/ibcase template set vip-case animation default                                                # wróć do wartości z config.yml
+/ibcase template info vip-case                                                                 # ustawienia i ponumerowane nagrody
+/ibcase template removeitem vip-case 3                                                         # usuń nagrodę nr 3 (admini widzą numery także w menu skrzynki)
+/ibcase template delete vip-case                                                               # usuń (tylko gdy nie stoi na żadnym bloku)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: litery, cyfry, - i _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+Nazwy `items` i `total` należą do placeholderów: komenda ich nie przyjmie, a skrzynka tak nazwana ręcznie w pliku przy starcie zmieni nazwę na `items1` / `total1` (postawione skrzynki pójdą za nią). Jedną skrzynkę można postawić na kilku blokach: `/ibcase create vipspawn2 vip-case`. Pustej skrzynki nie da się otworzyć, dopóki nie ma nagród.
+
 <a id="case-prize-types"></a>
 ### Co można włożyć do skrzyni
 

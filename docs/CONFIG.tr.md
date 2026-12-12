@@ -794,7 +794,7 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 
 `animation`, `menu-animation` varsayılanlardır; `animation`, `effect`, `effect-color`, `above` ve `hologram` her kasa için `cases-templates.yml` içinde verilebilir — kasadaki satır geçerlidir.
 
-İzinler: `ibeconomy.case.admin` (OP) — kasa oluşturma, anahtar ve totemler; `ibeconomy.case.use` (herkes) — açma. Geçmişteki para işlemleri: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Yer tutucular: `%ibeco_case_keys_<şablon>%`, `%ibeco_cases_opened%`.
+İzinler: `ibeconomy.case.admin` (OP) — kasa oluşturma, anahtar ve totemler; `ibeconomy.case.use` (herkes) — açma. Geçmişteki para işlemleri: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Yer tutucular: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<şablon>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Para birimi dosyaları

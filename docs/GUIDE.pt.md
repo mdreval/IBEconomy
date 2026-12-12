@@ -1037,6 +1037,44 @@ O botão e o NPC mostram o nome da sua caixa ("Caixa comum", "Caixa de doação"
 - Adicionar um item da mão com nome e encantamentos: `/ibcase additem <modelo> <raridade> <peso>`; quanto maior o peso, mais vezes sai — os jogadores veem as porcentagens no menu.
 - Caixas colocadas ficam em `cases.yml` (mundo, bloco, modelo); `/ibcase delete <id>` remove a caixa, o bloco volta a ser normal.
 
+<a id="case-own"></a>
+### A sua própria caixa
+
+1. Copie qualquer modelo em `cases-templates.yml` (seção `cases`) com um id novo, por exemplo `vip-case:`. O id é o que você digita em comandos e placeholders; `name` é o que os jogadores veem.
+2. Defina `name`, `icon`, como ela abre (`key`, `price` + `currency`, `free-every-hours`) e, se quiser, sua própria `animation`, `effect`, `above`. Depois `/ibe reload`.
+3. Olhe para **qualquer bloco** a até 6 blocos — um baú, um shulker, um barril, um sinalizador, um bloco decorativo — e digite `/ibcase create vipspawn vip-case`.
+4. Pegue **qualquer item** na mão — encantado, renomeado, com descrição, melhorado — e digite `/ibcase additem vip-case epic 5`. O item é salvo inteiro; repita para cada prêmio. Dinheiro, cargos, chaves, totens e comandos são escritos em `rewards` à mão.
+5. Chaves: `/ibcase givekey <jogador> vip-case 1 item`, na loja — `ibcase givekey %player% vip-case 1 item`. Os placeholders usam o mesmo id: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Ou monte a caixa inteira no jogo, sem abrir o arquivo — tudo é salvo na hora em `cases-templates.yml`, sem recarregar:
+
+```text
+/ibcase template create vip-case                                                               # uma caixa vazia
+/ibcase template create vip-case donate                                                        # uma cópia de donate
+/ibcase template set vip-case name &d&lVIP case                                                # o que os jogadores veem
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # ícone, preço, chave, animação, partículas...
+/ibcase template set vip-case animation default                                                # voltar ao valor do config.yml
+/ibcase template info vip-case                                                                 # ajustes e prêmios numerados
+/ibcase template removeitem vip-case 3                                                         # remover o prêmio nº 3 (admins também veem os números no menu da caixa)
+/ibcase template delete vip-case                                                               # apagar (só se não estiver em nenhum bloco)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: letras, números, - e _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+Os nomes `items` e `total` são dos placeholders: o comando os recusa, e uma caixa com esse nome escrita à mão no arquivo é renomeada para `items1` / `total1` ao iniciar (as caixas colocadas a acompanham). Uma caixa pode ficar em vários blocos: `/ibcase create vipspawn2 vip-case`. Uma caixa vazia não abre até ter prêmios.
+
 <a id="case-prize-types"></a>
 ### O que dá para colocar numa caixa
 

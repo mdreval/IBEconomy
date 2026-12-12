@@ -42,7 +42,7 @@
 | **[Discord и веб-панель](GUIDE.ru.md#discord-and-web)** | Вебхук Discord, `!balance` и `!top` через DiscordSRV, веб-панель только для просмотра с графиками |
 | **[Языки, команды, API](GUIDE.ru.md#languages-and-api)** | 10 языков, свои названия команд и синонимы, API и события для разработчиков |
 | **[Торговцы (NPC)](GUIDE.ru.md#traders)** | [Магазин](GUIDE.ru.md#trader-shop) · [Окно жителя](GUIDE.ru.md#trader-merchant) · [Служащие](GUIDE.ru.md#trader-clerks) |
-| **[Кейсы и тотемы](GUIDE.ru.md#cases)** | [Ключи](GUIDE.ru.md#case-keys) · [Призы](GUIDE.ru.md#case-prizes) · [Тотемы](GUIDE.ru.md#totems) |
+| **[Кейсы и тотемы](GUIDE.ru.md#cases)** | [Ключи](GUIDE.ru.md#case-keys) · [Свой кейс](GUIDE.ru.md#case-own) · [Призы](GUIDE.ru.md#case-prizes) · [Тотемы](GUIDE.ru.md#totems) |
 
 ## Скриншоты
 
@@ -180,7 +180,7 @@
 | `/ibeconomy open <игрок> <действие>` | Открыть меню игроку: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` и другие (NPC других плагинов, кнопки) |
 | `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 20 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговцы: магазин за деньги, окно жителя, служащие, открывающие меню |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
 | `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервная копия всех балансов и топ карты сохраняется как сезон |
 | `/realty add <регион> sale <цена> [валюта] [мир]` · `add <регион> rent <цена> <дни> ...` · `remove\|free <регион>` | Выставить регионы WorldGuard, снять, выселить |
@@ -304,7 +304,7 @@
 | `%ibeco_earned_hour%` | Заработано на мобах и руде за этот час |
 | `%ibeco_goal_<цель>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Цель сервера |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Приглашено, засчитано |
-| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Виртуальные ключи от кейса, открыто кейсов |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Все виртуальные ключи от кейсов / ключи-предметы в инвентаре / всё вместе; `_<шаблон>` в конце — один кейс: `%ibeco_case_keys_legendary%`. Открыто кейсов |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Страховка: сколько осталось, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Должен игрокам, должны вам |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Свои регионы, свободные объявления |

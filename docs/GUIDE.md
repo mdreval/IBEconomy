@@ -1037,6 +1037,44 @@ The button and the NPC show the name of their case ("Common case", "Donation cas
 - Add an item from your hand with its name and enchantments: `/ibcase additem <template> <rarity> <weight>`; the bigger the weight, the more often it drops — players see the percents in the menu.
 - Placed cases are in `cases.yml` (world, block, template); `/ibcase delete <id>` removes a case, the block stays an ordinary block.
 
+<a id="case-own"></a>
+### Your own case
+
+1. Copy any template in `cases-templates.yml` (section `cases`) under a new id, for example `vip-case:`. The id is what you type in commands and placeholders; `name` is what players see.
+2. Set `name`, `icon`, how it opens (`key`, `price` + `currency`, `free-every-hours`) and, if you like, its own `animation`, `effect`, `above`. Then `/ibe reload`.
+3. Look at **any block** within 6 blocks — a chest, a shulker, a barrel, a beacon, a statue block — and type `/ibcase create vipspawn vip-case`.
+4. Take **any item** in your hand — enchanted, renamed, with lore, upgraded — and type `/ibcase additem vip-case epic 5`. The item is saved whole; repeat for every prize. Money, ranks, keys, totems and commands are written into `rewards` by hand.
+5. Keys: `/ibcase givekey <player> vip-case 1 item`, in the shop — `ibcase givekey %player% vip-case 1 item`. Placeholders use the same id: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Or build the whole case in game, without opening the file — everything is saved to `cases-templates.yml` at once, no reload needed:
+
+```text
+/ibcase template create vip-case                                                               # an empty case
+/ibcase template create vip-case donate                                                        # a copy of donate
+/ibcase template set vip-case name &d&lVIP case                                                # what players see
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # icon, price, key, animation, particles...
+/ibcase template set vip-case animation default                                                # back to the value from config.yml
+/ibcase template info vip-case                                                                 # settings and numbered prizes
+/ibcase template removeitem vip-case 3                                                         # remove prize #3 (admins also see numbers in the case menu)
+/ibcase template delete vip-case                                                               # delete (only when it stands on no block)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: letters, digits, - and _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+The names `items` and `total` belong to the placeholders: the command refuses them, and a case with such a name written into the file by hand is renamed to `items1` / `total1` on start (placed cases follow it). A case can stand on several blocks: `/ibcase create vipspawn2 vip-case`. An empty case can't be opened until it has prizes.
+
 <a id="case-prize-types"></a>
 ### What you can put in a case
 

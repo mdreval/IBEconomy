@@ -42,7 +42,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Discord ve web paneli](GUIDE.tr.md#discord-and-web)** | Discord webhook, DiscordSRV ile `!balance` ve `!top`, grafikli salt okunur web paneli |
 | **[Diller, komutlar, API](GUIDE.tr.md#languages-and-api)** | 10 dil, kendi komut adları ve takma adlar, geliştiriciler için API ve olaylar |
 | **[Tüccarlar (NPC)](GUIDE.tr.md#traders)** | [Dükkân](GUIDE.tr.md#trader-shop) · [Köylü penceresi](GUIDE.tr.md#trader-merchant) · [Görevliler](GUIDE.tr.md#trader-clerks) |
-| **[Kasalar ve totemler](GUIDE.tr.md#cases)** | [Anahtarlar](GUIDE.tr.md#case-keys) · [Ödüller](GUIDE.tr.md#case-prizes) · [Totemler](GUIDE.tr.md#totems) |
+| **[Kasalar ve totemler](GUIDE.tr.md#cases)** | [Anahtarlar](GUIDE.tr.md#case-keys) · [Kendi kasanız](GUIDE.tr.md#case-own) · [Ödüller](GUIDE.tr.md#case-prizes) · [Totemler](GUIDE.tr.md#totems) |
 
 ## Ekran görüntüleri
 
@@ -180,7 +180,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
 | `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
 | `/ibtrader create <id> [şablon\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Kasalar: bloğa yerleştir, anahtar ve totem ver, ödül ekle |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Kasalar: bloğa yerleştir, anahtar ve totem ver, ödül ekle |
 | `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
 | `/ibeconomy reset ...` (1.2.0) | Sıfırlamadan önce: tüm bakiyelerin yedeği ve haritanın sıralaması sezon olarak kaydedilir |
 | `/realty add <bölge> sale <fiyat> [para] [dünya]` · `add <bölge> rent <fiyat> <gün> ...` · `remove\|free <bölge>` | WorldGuard bölgelerini pazara koy, kaldır, tahliye et |
@@ -304,7 +304,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_earned_hour%` | Bu saat moblar ve cevherden kazanılan |
 | `%ibeco_goal_<hedef>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Sunucu hedefi |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Davet edilen, sayılan |
-| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Kasanın sanal anahtarları, açılan kasalar |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Tüm sanal kasa anahtarları / envanterdeki eşya anahtarlar / ikisi birden; sonda `_<şablon>` — tek kasa: `%ibeco_case_keys_legendary%`. Açılan kasalar |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Sigorta: kalan süre, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Oyunculara borç, size borç |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Kendi bölgeleri, boş ilanlar |

@@ -42,7 +42,7 @@ Cada función tiene su propio `enabled: true/false` en `config.yml`. Haz clic en
 | **[Discord y panel web](GUIDE.es.md#discord-and-web)** | Webhook de Discord, `!balance` y `!top` mediante DiscordSRV, panel web de solo lectura con gráficas |
 | **[Idiomas, comandos, API](GUIDE.es.md#languages-and-api)** | 10 idiomas, nombres de comandos y alias propios, API y eventos para desarrolladores |
 | **[Comerciantes (NPC)](GUIDE.es.md#traders)** | [Tienda](GUIDE.es.md#trader-shop) · [Ventana de aldeano](GUIDE.es.md#trader-merchant) · [Empleados](GUIDE.es.md#trader-clerks) |
-| **[Cajas y tótems](GUIDE.es.md#cases)** | [Llaves](GUIDE.es.md#case-keys) · [Premios](GUIDE.es.md#case-prizes) · [Tótems](GUIDE.es.md#totems) |
+| **[Cajas y tótems](GUIDE.es.md#cases)** | [Llaves](GUIDE.es.md#case-keys) · [Caja propia](GUIDE.es.md#case-own) · [Premios](GUIDE.es.md#case-prizes) · [Tótems](GUIDE.es.md#totems) |
 
 ## Capturas de pantalla
 
@@ -180,7 +180,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/ibeconomy open <jugador> <acción>` | Abrir un menú a un jugador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` y más (NPC de otros plugins, botones) |
 | `/ibholo create [nombre] <plantilla> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 20 plantillas: tops, mina, meta, lotería, tesoro, evento, tablón, saldo personal, botones; animaciones, tamaño, fondo, acción al clic (también `/ibe holo`) |
 | `/ibtrader create <id> [plantilla\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Comerciantes NPC: tienda por dinero, ventana de aldeano, empleados que abren menús |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` | Cajas: colocar en un bloque, dar llaves y tótems, añadir premios |
+| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Cajas: colocar en un bloque, dar llaves y tótems, añadir premios |
 | `ibtopup <jugador> <cantidad> [id-pago]` | Recarga de donación desde la consola o la web; el mismo id de pago nunca se entrega dos veces |
 | `/ibeconomy reset ...` (1.2.0) | Antes del reinicio: copia de todos los saldos y el top del mapa guardado como temporada |
 | `/realty add <región> sale <precio> [moneda] [mundo]` · `add <región> rent <precio> <días> ...` · `remove\|free <región>` | Poner regiones de WorldGuard en el mercado, retirarlas, desalojar |
@@ -304,7 +304,7 @@ Los jugadores normales no pueden cambiar saldos ajenos: todo comando que lo hace
 | `%ibeco_earned_hour%` | Ganado con mobs y minerales esta hora |
 | `%ibeco_goal_<meta>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Meta del servidor |
 | `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Invitados, contados |
-| `%ibeco_case_keys_<template>%` · `%ibeco_cases_opened%` | Llaves virtuales de una caja, cajas abiertas |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Todas las llaves virtuales / llaves físicas en el inventario / ambas; `_<plantilla>` al final — una caja: `%ibeco_case_keys_legendary%`. Cajas abiertas |
 | `%ibeco_insurance%` · `%ibeco_insured%` | Seguro: tiempo restante, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Lo que debes a jugadores, lo que te deben |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Regiones propias, ofertas libres |

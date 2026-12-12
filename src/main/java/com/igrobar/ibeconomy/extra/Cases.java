@@ -176,6 +176,9 @@ public final class Cases extends Feature implements Listener {
     private final Map<UUID, Long> opening = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
     private final Map<UUID, Object> locks = new ConcurrentHashMap<>();
+    /** Ключи-предметы в инвентаре для плейсхолдеров (считаются в потоке игрока). / Key items for placeholders (counted on the player's thread). */
+    private final Map<UUID, Map<String, Integer>> itemKeyCache = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> itemKeyCounted = new ConcurrentHashMap<>();
     private Tasks.Handle secondTask;
     private Tasks.Handle frameTask;
     private Tasks.Handle totemTask;
@@ -217,6 +220,18 @@ public final class Cases extends Feature implements Listener {
         }
         YamlConfiguration builtIn = this.resource("cases-templates.yml");
         YamlConfiguration own = YamlConfiguration.loadConfiguration(this.templatesFile);
+        // имена items и total заняты плейсхолдерами — такой кейс переименовывается (items → items1)
+        // the names items and total belong to the placeholders — such a case is renamed (items → items1)
+        Map<String, String> renamed = renameReserved(own);
+        if (!renamed.isEmpty()) {
+            try {
+                own.save(this.templatesFile);
+            } catch (IOException exception) {
+                this.plugin.getLogger().warning("Could not save cases-templates.yml: " + exception.getMessage());
+            }
+            renamed.forEach((from, to) -> this.plugin.getLogger().warning("cases-templates.yml: the case name '" + from
+                    + "' is taken by placeholders, the case was renamed to '" + to + "'."));
+        }
         this.rarities.clear();
         this.ranks.clear();
         this.totems.clear();
@@ -285,10 +300,14 @@ public final class Cases extends Feature implements Listener {
                     Placed one = new Placed();
                     one.id = lower(id);
                     one.template = lower(entry.getString("template", ""));
+                    one.template = renamed.getOrDefault(one.template, one.template);
                     one.block = new Location(world, entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
                     this.placed.put(one.id, one);
                 }
             }
+        }
+        if (!renamed.isEmpty()) {
+            this.savePlaced();
         }
         this.cancelTasks();
         if (this.enabled) {
@@ -323,6 +342,53 @@ public final class Cases extends Feature implements Listener {
 
     static Template readTemplate(String id, ConfigurationSection c) {
         return readTemplate(id, c, null);
+    }
+
+    /** Глубокая копия раздела в обычные Map. / A deep copy of a section into plain maps. */
+    static Map<String, Object> deepCopy(ConfigurationSection section) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (section == null) {
+            return out;
+        }
+        for (String key : section.getKeys(false)) {
+            Object value = section.get(key);
+            out.put(key, value instanceof ConfigurationSection inner ? deepCopy(inner) : value);
+        }
+        return out;
+    }
+
+    /** Имена, занятые плейсхолдерами (%ibeco_case_keys_items%, _total%). / Names taken by the placeholders. */
+    static final List<String> RESERVED = List.of("items", "total");
+
+    /** Годится ли имя для нового кейса. / Whether a name fits a new case. */
+    static boolean validTemplateId(String id) {
+        return id != null && id.matches("[a-z0-9_-]{1,32}") && !RESERVED.contains(id);
+    }
+
+    /**
+     * Переименовать кейсы с занятыми именами: items → items1 (или items2, если items1 уже есть).
+     * Rename cases with taken names: items → items1 (or items2 if items1 exists). Returns old → new.
+     */
+    static Map<String, String> renameReserved(YamlConfiguration yaml) {
+        Map<String, String> renamed = new LinkedHashMap<>();
+        ConfigurationSection cases = yaml.getConfigurationSection("cases");
+        if (cases == null) {
+            return renamed;
+        }
+        for (String id : new ArrayList<>(cases.getKeys(false))) {
+            if (!RESERVED.contains(lower(id))) {
+                continue;
+            }
+            int n = 1;
+            while (cases.contains(lower(id) + n)) {
+                n++;
+            }
+            String to = lower(id) + n;
+            cases.createSection(to, deepCopy(cases.getConfigurationSection(id)));
+            cases.set(id, null);
+            renamed.put(lower(id), to);
+        }
+        return renamed;
     }
 
     /**
@@ -1507,6 +1573,10 @@ public final class Cases extends Feature implements Listener {
                 if (this.config.getBoolean("show-chances", true)) {
                     lore.add(this.plugin.lang().get(player, "case-menu-chance", "%chance%", String.format(Locale.ROOT, "%.2f", chance(template, reward))));
                 }
+                if (player.hasPermission("ibeconomy.case.admin")) {
+                    // номер приза для /ibcase template removeitem / the prize number for /ibcase template removeitem
+                    lore.add(this.plugin.lang().get(player, "case-menu-number", "%number%", String.valueOf(reward.index + 1), "%template%", template.id));
+                }
                 meta.setLore(lore);
                 icon.setItemMeta(meta);
             }
@@ -1568,6 +1638,10 @@ public final class Cases extends Feature implements Listener {
      */
     void open(Player player, Template template, Placed one, Paid paid) {
         UUID uuid = player.getUniqueId();
+        if (template.rewards.stream().noneMatch(r -> r.weight > 0)) {
+            this.send(player, "case-empty", "%case%", Text.color(this.text(template.name, player)));
+            return;
+        }
         Long since = this.opening.get(uuid);
         if (since != null && System.currentTimeMillis() - since < 15_000L) {
             this.send(player, "case-wait");
@@ -2451,11 +2525,92 @@ public final class Cases extends Feature implements Listener {
         if (params.equals("cases_opened")) {
             return String.valueOf(number(this.data(player.getUniqueId(), "case_opened"), 0));
         }
-        if (params.startsWith("case_keys_")) {
-            String id = params.substring("case_keys_".length());
-            return this.template(id) == null ? null : String.valueOf(this.virtualKeys(player.getUniqueId(), id));
+        // case_keys — все виртуальные, case_keys_items — все ключи-предметы, case_keys_total — всё вместе;
+        // с _<шаблон> в конце — только для этого кейса.
+        // case_keys — all virtual, case_keys_items — all key items, case_keys_total — both; with _<template> — one case only.
+        if (params.equals("case_keys") || params.startsWith("case_keys_")) {
+            String rest = params.equals("case_keys") ? "" : params.substring("case_keys_".length());
+            String kind = "virtual";
+            if (rest.equals("items") || rest.startsWith("items_")) {
+                kind = "items";
+                rest = rest.equals("items") ? "" : rest.substring("items_".length());
+            } else if (rest.equals("total") || rest.startsWith("total_")) {
+                kind = "total";
+                rest = rest.equals("total") ? "" : rest.substring("total_".length());
+            }
+            if (!rest.isEmpty() && this.template(rest) == null) {
+                return null;
+            }
+            List<String> ids = rest.isEmpty() ? this.templateIds() : List.of(lower(rest));
+            UUID uuid = player.getUniqueId();
+            int virtual = 0;
+            int items = 0;
+            if (!kind.equals("items")) {
+                for (String id : ids) {
+                    virtual += this.virtualKeys(uuid, id);
+                }
+            }
+            if (!kind.equals("virtual")) {
+                Map<String, Integer> counted = this.itemKeyCounts(player.getPlayer());
+                for (String id : ids) {
+                    items += counted.getOrDefault(id, 0);
+                }
+            }
+            return String.valueOf(kind.equals("virtual") ? virtual : kind.equals("items") ? items : virtual + items);
         }
         return null;
+    }
+
+    /**
+     * Ключи-предметы игрока по шаблонам. Инвентарь читается только в потоке игрока: плейсхолдеры часто
+     * спрашивают из другого потока (TAB), тогда отдаётся число, посчитанное не больше секунды назад.
+     * A player's key items per template. The inventory is read on the player's thread only: placeholders are often
+     * asked from another thread (TAB), then a count made at most a second ago is returned.
+     */
+    Map<String, Integer> itemKeyCounts(Player player) {
+        if (player == null || !player.isOnline()) {
+            return Map.of();
+        }
+        UUID uuid = player.getUniqueId();
+        boolean here;
+        try {
+            here = Bukkit.isOwnedByCurrentRegion(player);
+        } catch (Throwable old) {
+            here = Bukkit.isPrimaryThread(); // ядро без регионов / a core without regions
+        }
+        if (here) {
+            Map<String, Integer> counted = this.countItemKeys(player);
+            this.itemKeyCache.put(uuid, counted);
+            this.itemKeyCounted.put(uuid, System.currentTimeMillis());
+            return counted;
+        }
+        long at = this.itemKeyCounted.getOrDefault(uuid, 0L);
+        if (System.currentTimeMillis() - at > 1000L) {
+            this.itemKeyCounted.put(uuid, System.currentTimeMillis());
+            this.plugin.tasks().player(player, () -> {
+                if (player.isOnline()) {
+                    this.itemKeyCache.put(uuid, this.countItemKeys(player));
+                }
+            });
+        }
+        return this.itemKeyCache.getOrDefault(uuid, Map.of());
+    }
+
+    private Map<String, Integer> countItemKeys(Player player) {
+        Map<String, Integer> counted = new java.util.HashMap<>();
+        for (ItemStack item : player.getInventory().getContents()) {
+            String id = this.keyOf(item);
+            if (id != null) {
+                counted.merge(id, item.getAmount(), Integer::sum);
+            }
+        }
+        return counted;
+    }
+
+    @EventHandler
+    public void onQuitKeys(org.bukkit.event.player.PlayerQuitEvent event) {
+        this.itemKeyCache.remove(event.getPlayer().getUniqueId());
+        this.itemKeyCounted.remove(event.getPlayer().getUniqueId());
     }
 
     // ------------------------------------------------------------------ commands
@@ -2484,11 +2639,49 @@ public final class Cases extends Feature implements Listener {
                 list.add("open");
             }
             if (admin) {
-                list.addAll(List.of("create", "delete", "list", "templates", "givekey", "takekey", "givetotem", "additem"));
+                list.addAll(List.of("create", "delete", "list", "templates", "template", "givekey", "takekey", "givetotem", "additem"));
             }
             return list;
         }
         String action = lower(args[0]);
+        if (action.equals("template") && admin) {
+            String sub = args.length > 1 ? lower(args[1]) : "";
+            if (args.length == 2) {
+                return List.of("create", "set", "removeitem", "delete", "info");
+            }
+            if (args.length == 3) {
+                return sub.equals("create") ? List.of("<id>") : this.templateIds();
+            }
+            if (args.length == 4) {
+                return switch (sub) {
+                    case "create" -> this.templateIds();
+                    case "set" -> TEMPLATE_FIELDS;
+                    case "removeitem" -> {
+                        Template t = this.template(args[2]);
+                        List<String> numbers = new ArrayList<>();
+                        for (int i = 1; t != null && i <= t.rewards.size(); i++) {
+                            numbers.add(String.valueOf(i));
+                        }
+                        yield numbers;
+                    }
+                    default -> List.of();
+                };
+            }
+            if (args.length == 5 && sub.equals("set")) {
+                return switch (lower(args[3])) {
+                    case "key" -> List.of("true", "false");
+                    case "hologram" -> List.of("true", "false", "default");
+                    case "animation" -> withDefault(BLOCK_ANIMATIONS);
+                    case "effect" -> withDefault(EFFECTS);
+                    case "above" -> withDefault(ABOVE);
+                    case "effect-color" -> List.of("#FFC93C", "#B04DFF", "#4FC3F7", "default");
+                    case "currency" -> List.of("dollars", "rubies");
+                    case "icon" -> List.of("CHEST", "ENDER_CHEST", "BARREL", "PURPLE_SHULKER_BOX", "YELLOW_SHULKER_BOX");
+                    default -> List.of();
+                };
+            }
+            return List.of();
+        }
         if (args.length == 2) {
             return switch (action) {
                 case "open", "additem" -> this.templateIds();
@@ -2681,6 +2874,7 @@ public final class Cases extends Feature implements Listener {
                             "%where%", l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
                 }
             }
+            case "template" -> this.templateCommand(sender, label, args);
             case "templates" -> {
                 List<String> names = new ArrayList<>();
                 for (Template template : this.templates.values()) {
@@ -2775,6 +2969,281 @@ public final class Cases extends Feature implements Listener {
             }
             default -> this.send(sender, "case-help", "%label%", label);
         }
+    }
+
+    // ------------------------------------------------------------------ /ibcase template
+
+    private static List<String> withDefault(List<String> values) {
+        List<String> out = new ArrayList<>(values);
+        out.add("default");
+        return out;
+    }
+
+    static final List<String> TEMPLATE_FIELDS = List.of("name", "icon", "price", "currency", "key", "free-every-hours", "daily-limit",
+            "animation", "effect", "effect-color", "above", "hologram");
+
+    /**
+     * Свои кейсы командами: create, set, removeitem, delete, info. Всё пишется в cases-templates.yml.
+     * Own cases by commands: create, set, removeitem, delete, info. Everything is written to cases-templates.yml.
+     */
+    private void templateCommand(CommandSender sender, String label, String[] args) {
+        String sub = args.length > 1 ? lower(args[1]) : "";
+        String id = args.length > 2 ? lower(args[2]) : "";
+        if (sub.isEmpty() || id.isEmpty()) {
+            this.send(sender, "case-template-help", "%label%", label);
+            return;
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
+        String path = "cases." + id;
+        switch (sub) {
+            case "create" -> {
+                if (!validTemplateId(id)) {
+                    this.send(sender, RESERVED.contains(id) ? "case-template-reserved" : "case-template-bad-name", "%name%", id);
+                    return;
+                }
+                if (this.template(id) != null || yaml.contains(path)) {
+                    this.send(sender, "case-template-exists", "%name%", id);
+                    return;
+                }
+                if (args.length > 3) {
+                    String from = lower(args[3]);
+                    ConfigurationSection source = yaml.getConfigurationSection("cases." + from);
+                    if (source == null) {
+                        source = this.resource("cases-templates.yml").getConfigurationSection("cases." + from);
+                    }
+                    if (source == null) {
+                        this.send(sender, "case-template-unknown", "%name%", from, "%templates%", String.join(", ", this.templateIds()));
+                        return;
+                    }
+                    yaml.createSection(path, deepCopy(source));
+                    yaml.set(path + ".name", "&e" + id);
+                } else {
+                    yaml.set(path + ".name", "&e" + id);
+                    yaml.set(path + ".icon", "CHEST");
+                    yaml.set(path + ".key", true);
+                    yaml.set(path + ".price", 0);
+                    yaml.set(path + ".rewards", new ArrayList<>());
+                }
+                if (this.saveTemplates(yaml, id)) {
+                    this.send(sender, args.length > 3 ? "case-template-copied" : "case-template-created", "%name%", id,
+                            "%from%", args.length > 3 ? lower(args[3]) : "", "%label%", label);
+                }
+            }
+            case "set" -> {
+                if (this.template(id) == null) {
+                    this.send(sender, "case-template-unknown", "%name%", id, "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                String field = args.length > 3 ? lower(args[3]) : "";
+                String value = args.length > 4 ? String.join(" ", java.util.Arrays.copyOfRange(args, 4, args.length)).trim() : "";
+                if (!TEMPLATE_FIELDS.contains(field) || value.isEmpty()) {
+                    this.send(sender, "case-template-fields", "%fields%", String.join(", ", TEMPLATE_FIELDS));
+                    return;
+                }
+                Object stored = templateValue(field, value);
+                if (stored == null) {
+                    this.send(sender, "case-template-bad-value", "%field%", field, "%value%", value, "%hint%", templateHint(field));
+                    return;
+                }
+                this.copyBuiltIn(yaml, id);
+                yaml.set(path + "." + field, stored.equals(DEFAULT) ? null : stored);
+                if (this.saveTemplates(yaml, id)) {
+                    this.send(sender, "case-template-set", "%name%", id, "%field%", field,
+                            "%value%", stored.equals(DEFAULT) ? "config.yml" : value);
+                }
+            }
+            case "removeitem" -> {
+                Template template = this.template(id);
+                if (template == null) {
+                    this.send(sender, "case-template-unknown", "%name%", id, "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                this.copyBuiltIn(yaml, id);
+                List<Map<?, ?>> rewards = new ArrayList<>(yaml.getMapList(path + ".rewards"));
+                int number = args.length > 3 ? (int) number(args[3], 0) : 0;
+                if (number < 1 || number > rewards.size()) {
+                    this.send(sender, "case-template-bad-number", "%max%", String.valueOf(rewards.size()), "%name%", id, "%label%", label);
+                    return;
+                }
+                rewards.remove(number - 1);
+                yaml.set(path + ".rewards", rewards);
+                if (this.saveTemplates(yaml, id)) {
+                    this.send(sender, "case-template-item-removed", "%number%", String.valueOf(number), "%name%", id);
+                }
+            }
+            case "delete" -> {
+                if (this.template(id) == null && !yaml.contains(path)) {
+                    this.send(sender, "case-template-unknown", "%name%", id, "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                List<String> using = new ArrayList<>();
+                synchronized (this.placed) {
+                    for (Placed one : this.placed.values()) {
+                        if (one.template.equals(id)) {
+                            using.add(one.id);
+                        }
+                    }
+                }
+                if (!using.isEmpty()) {
+                    this.send(sender, "case-template-in-use", "%name%", id, "%cases%", String.join(", ", using), "%label%", label);
+                    return;
+                }
+                yaml.set(path, null);
+                try {
+                    yaml.save(this.templatesFile);
+                } catch (IOException exception) {
+                    this.send(sender, "error", "%error%", exception.getMessage());
+                    return;
+                }
+                this.templates.remove(id);
+                this.send(sender, "case-template-deleted", "%name%", id);
+            }
+            case "info" -> {
+                Template template = this.template(id);
+                if (template == null) {
+                    this.send(sender, "case-template-unknown", "%name%", id, "%templates%", String.join(", ", this.templateIds()));
+                    return;
+                }
+                String language = this.plugin.lang().languageOf(sender);
+                this.raw(sender, "case-template-info", "%name%", id, "%title%", Text.color(this.text(template.name, sender)),
+                        "%icon%", template.icon.name(), "%price%", template.price.toPlainString() + (template.currency.isEmpty() ? "" : " " + template.currency),
+                        "%key%", String.valueOf(template.key),
+                        "%animation%", template.animation.isEmpty() ? "config.yml" : template.animation,
+                        "%effect%", template.effect.isEmpty() ? "config.yml" : template.effect);
+                for (Reward reward : template.rewards) {
+                    this.raw(sender, "case-template-info-line", "%number%", String.valueOf(reward.index + 1),
+                            "%reward%", Text.color(this.rarity(reward.rarity).color() + this.rewardName(reward, language)),
+                            "%rarity%", reward.rarity, "%weight%", String.valueOf(reward.weight));
+                }
+                if (template.rewards.isEmpty()) {
+                    this.raw(sender, "case-template-info-empty", "%name%", id, "%label%", label);
+                }
+            }
+            default -> this.send(sender, "case-template-help", "%label%", label);
+        }
+    }
+
+    /** «Вернуть как в config.yml» — строка удаляется. / "Back to config.yml" — the line is removed. */
+    static final String DEFAULT = "\u0000default";
+
+    /** Значение для cases-templates.yml или null, если оно не подходит. / A value for the file, or null if it does not fit. */
+    static Object templateValue(String field, String value) {
+        String v = value.trim();
+        String low = lower(v);
+        boolean reset = low.equals("default") || low.equals("config");
+        switch (field) {
+            case "name":
+                return v;
+            case "icon": {
+                Material m;
+                try {
+                    m = Material.matchMaterial(v);
+                } catch (Throwable noServer) {
+                    m = null;
+                }
+                if (m == null && v.toUpperCase(Locale.ROOT).matches("[A-Z0-9_]+") && noRegistry()) {
+                    return v.toUpperCase(Locale.ROOT); // тесты без сервера / tests without a server
+                }
+                if (m == null) {
+                    return null;
+                }
+                boolean item;
+                try {
+                    item = m.isItem();
+                } catch (Throwable noServer) {
+                    item = !m.name().endsWith("_WALL_SIGN"); // тесты без сервера / tests without a server
+                }
+                return item ? m.name() : null;
+            }
+            case "price": {
+                BigDecimal price = nonNegative(v);
+                return price == null || (price.signum() == 0 && !v.matches("0+([.,]0+)?")) ? null : price.stripTrailingZeros().toPlainString();
+            }
+            case "currency":
+                return v.matches("[A-Za-z0-9_-]+") ? v : null;
+            case "key":
+            case "hologram":
+                if (reset && field.equals("hologram")) {
+                    return DEFAULT;
+                }
+                return low.equals("true") || low.equals("on") || low.equals("yes") ? Boolean.TRUE
+                        : low.equals("false") || low.equals("off") || low.equals("no") ? Boolean.FALSE : null;
+            case "free-every-hours":
+            case "daily-limit":
+                return v.matches("\\d{1,5}") ? Integer.parseInt(v) : null;
+            case "animation":
+                return reset ? DEFAULT : BLOCK_ANIMATIONS.contains(low) ? low : null;
+            case "effect":
+                return reset ? DEFAULT : EFFECTS.contains(low) ? low : null;
+            case "above":
+                return reset ? DEFAULT : ABOVE.contains(low) ? low : null;
+            case "effect-color":
+                return reset ? DEFAULT : v.matches("#?[0-9A-Fa-f]{6}") ? (v.startsWith("#") ? v : "#" + v).toUpperCase(Locale.ROOT) : null;
+            default:
+                return null;
+        }
+    }
+
+    private static boolean noRegistry() {
+        try {
+            Material.matchMaterial("STONE");
+            return false;
+        } catch (Throwable noServer) {
+            return true;
+        }
+    }
+
+    /** Подсказка с допустимыми значениями. / A hint with the allowed values. */
+    static String templateHint(String field) {
+        return switch (field) {
+            case "icon" -> "DIAMOND, CHEST, PURPLE_SHULKER_BOX...";
+            case "price", "free-every-hours", "daily-limit" -> "0, 50, 500...";
+            case "currency" -> "dollars, rubies...";
+            case "key" -> "true / false";
+            case "hologram" -> "true / false / default";
+            case "animation" -> String.join(", ", BLOCK_ANIMATIONS) + ", default";
+            case "effect" -> String.join(", ", EFFECTS) + ", default";
+            case "above" -> String.join(", ", ABOVE) + ", default";
+            case "effect-color" -> "#FF55FF, default";
+            default -> "";
+        };
+    }
+
+    /** Встроенный шаблон, которого ещё нет в файле, копируется туда. / A built-in template missing from the file is copied there. */
+    private void copyBuiltIn(YamlConfiguration yaml, String id) {
+        String path = "cases." + id;
+        if (!yaml.isConfigurationSection(path)) {
+            ConfigurationSection builtIn = this.resource("cases-templates.yml").getConfigurationSection(path);
+            if (builtIn != null) {
+                yaml.createSection(path, deepCopy(builtIn));
+            }
+        }
+    }
+
+    /** Сохранить файл и перечитать один шаблон. / Save the file and re-read one template. */
+    private boolean saveTemplates(YamlConfiguration yaml, String id) {
+        try {
+            yaml.save(this.templatesFile);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("Could not save cases-templates.yml: " + exception.getMessage());
+            return false;
+        }
+        ConfigurationSection section = yaml.getConfigurationSection("cases." + id);
+        if (section != null) {
+            this.templates.put(id, readTemplate(id, section));
+        }
+        // надписи и частицы поставленных кейсов обновятся сами / labels and particles of placed cases refresh by themselves
+        synchronized (this.placed) {
+            for (Placed one : this.placed.values()) {
+                if (one.template.equals(id)) {
+                    View view = this.views.get(one.id);
+                    if (view != null) {
+                        view.applied = null;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /** Дописать приз-предмет в шаблон (cases-templates.yml) и перечитать. / Add an item reward to a template and reload. */

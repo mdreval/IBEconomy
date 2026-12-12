@@ -1037,6 +1037,44 @@ cases:
 - 添加手中的物品（含名称和附魔）：`/ibcase additem <模板> <稀有度> <权重>`；权重越大掉落越频繁——玩家在菜单中能看到百分比。
 - 已放置的箱子在 `cases.yml`（世界、方块、模板）；`/ibcase delete <id>` 移除箱子，方块保持为普通方块。
 
+<a id="case-own"></a>
+### 自建箱子
+
+1. 在 `cases-templates.yml`（`cases` 部分）中把任意模板复制为新 id，例如 `vip-case:`。id 用于命令和占位符；`name` 是玩家看到的名称。
+2. 设置 `name`、`icon`、开启方式（`key`、`price` + `currency`、`free-every-hours`），也可以设置自己的 `animation`、`effect`、`above`。然后执行 `/ibe reload`。
+3. 看向 6 格内的**任意方块**——箱子、潜影盒、木桶、信标、装饰方块——输入 `/ibcase create vipspawn vip-case`。
+4. 手持**任意物品**——附魔、改名、带描述、强化过的都行——输入 `/ibcase additem vip-case epic 5`。物品会被完整保存；每个奖品重复一次。金钱、权限组、钥匙、图腾和命令需手动写入 `rewards`。
+5. 钥匙：`/ibcase givekey <玩家> vip-case 1 item`，商店中为 `ibcase givekey %player% vip-case 1 item`。占位符使用同一个 id：`%ibeco_case_keys_vip-case%`、`%ibeco_case_keys_items_vip-case%`、`%ibeco_case_keys_total_vip-case%`。
+
+也可以完全在游戏里创建箱子，无需打开文件——所有内容会立即保存到 `cases-templates.yml`，无需重载：
+
+```text
+/ibcase template create vip-case                                                               # 空箱子
+/ibcase template create vip-case donate                                                        # 复制 donate
+/ibcase template set vip-case name &d&lVIP case                                                # 玩家看到的名称
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # 图标、价格、钥匙、动画、粒子……
+/ibcase template set vip-case animation default                                                # 恢复为 config.yml 的值
+/ibcase template info vip-case                                                                 # 查看设置和带编号的奖品
+/ibcase template removeitem vip-case 3                                                         # 移除 3 号奖品（管理员在箱子菜单中也能看到编号）
+/ibcase template delete vip-case                                                               # 删除（仅当它没有放在任何方块上时）
+```
+
+```yaml
+cases:
+  vip-case:                      # id: 字母、数字、- 和 _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+`items` 和 `total` 这两个名称属于占位符：命令会拒绝它们；如果手动在文件里写了这样的箱子，启动时会自动改名为 `items1` / `total1`（已放置的箱子会随之更新）。一个箱子可以放在多个方块上：`/ibcase create vipspawn2 vip-case`。空箱子在添加奖品前无法开启。
+
 <a id="case-prize-types"></a>
 ### 箱子里可以放什么
 

@@ -794,7 +794,7 @@ Caixas próprias sem outros plugins: `/ibcase create <id> <modelo>` transforma e
 
 `animation`, `menu-animation` são padrões; `animation`, `effect`, `effect-color`, `above` e `hologram` podem ser definidos para cada caixa em `cases-templates.yml` — a linha da caixa vale.
 
-Permissões: `ibeconomy.case.admin` (OP) — criar caixas, chaves e totens; `ibeconomy.case.use` (todos) — abrir. Operações de dinheiro no histórico: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders: `%ibeco_case_keys_<modelo>%`, `%ibeco_cases_opened%`.
+Permissões: `ibeconomy.case.admin` (OP) — criar caixas, chaves e totens; `ibeconomy.case.use` (todos) — abrir. Operações de dinheiro no histórico: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<modelo>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Arquivos de moedas

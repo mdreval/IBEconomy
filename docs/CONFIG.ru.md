@@ -794,7 +794,7 @@
 
 `animation`, `menu-animation` — значения по умолчанию; `animation`, `effect`, `effect-color`, `above` и `hologram` можно задать каждому кейсу в `cases-templates.yml` — строка у кейса важнее.
 
-Права: `ibeconomy.case.admin` (OP) — создание кейсов, ключи и тотемы; `ibeconomy.case.use` (всем) — открытие. Денежные операции в истории — `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Плейсхолдеры: `%ibeco_case_keys_<шаблон>%`, `%ibeco_cases_opened%`.
+Права: `ibeconomy.case.admin` (OP) — создание кейсов, ключи и тотемы; `ibeconomy.case.use` (всем) — открытие. Денежные операции в истории — `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Плейсхолдеры: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<шаблон>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
 ## Файлы валют

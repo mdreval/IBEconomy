@@ -1037,6 +1037,44 @@ Knopf und NPC zeigen den Namen ihrer Kiste („Normale Kiste“, „Spenden-Kist
 - Einen Gegenstand aus der Hand mit Name und Verzauberungen hinzufügen: `/ibcase additem <Vorlage> <Seltenheit> <Gewicht>`; je größer das Gewicht, desto öfter fällt er — Spieler sehen die Prozente im Menü.
 - Aufgestellte Kisten stehen in `cases.yml` (Welt, Block, Vorlage); `/ibcase delete <id>` entfernt eine Kiste, der Block bleibt ein normaler Block.
 
+<a id="case-own"></a>
+### Eine eigene Kiste
+
+1. Kopiere eine beliebige Vorlage in `cases-templates.yml` (Abschnitt `cases`) unter einer neuen ID, z. B. `vip-case:`. Die ID schreibst du in Befehlen und Platzhaltern; `name` sehen die Spieler.
+2. Setze `name`, `icon`, wie sie geöffnet wird (`key`, `price` + `currency`, `free-every-hours`) und nach Wunsch eigene `animation`, `effect`, `above`. Dann `/ibe reload`.
+3. Schau auf **einen beliebigen Block** in 6 Blöcken Entfernung — Truhe, Shulker, Fass, Leuchtfeuer, Statuenblock — und tippe `/ibcase create vipspawn vip-case`.
+4. Nimm **ein beliebiges Item** in die Hand — verzaubert, umbenannt, mit Beschreibung, aufgewertet — und tippe `/ibcase additem vip-case epic 5`. Das Item wird komplett gespeichert; wiederhole es für jeden Preis. Geld, Ränge, Schlüssel, Totems und Befehle trägst du in `rewards` von Hand ein.
+5. Schlüssel: `/ibcase givekey <Spieler> vip-case 1 item`, im Shop — `ibcase givekey %player% vip-case 1 item`. Platzhalter nutzen dieselbe ID: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
+
+Oder bau die ganze Kiste im Spiel, ohne die Datei zu öffnen — alles wird sofort in `cases-templates.yml` gespeichert, kein Reload nötig:
+
+```text
+/ibcase template create vip-case                                                               # eine leere Kiste
+/ibcase template create vip-case donate                                                        # eine Kopie von donate
+/ibcase template set vip-case name &d&lVIP case                                                # was Spieler sehen
+/ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # Symbol, Preis, Schlüssel, Animation, Partikel...
+/ibcase template set vip-case animation default                                                # zurück zum Wert aus config.yml
+/ibcase template info vip-case                                                                 # Einstellungen und nummerierte Preise
+/ibcase template removeitem vip-case 3                                                         # Preis #3 entfernen (Admins sehen die Nummern auch im Kistenmenü)
+/ibcase template delete vip-case                                                               # löschen (nur wenn sie auf keinem Block steht)
+```
+
+```yaml
+cases:
+  vip-case:                      # id: Buchstaben, Ziffern, - und _
+    name: "&d&lVIP case"
+    icon: AMETHYST_CLUSTER
+    key: true
+    price: 0
+    animation: wheel
+    effect: helix
+    effect-color: "#FF55FF"
+    rewards:
+      - {rarity: rare, weight: 20, item: "DIAMOND:5"}
+```
+
+Die Namen `items` und `total` gehören den Platzhaltern: Der Befehl lehnt sie ab, und eine von Hand so benannte Kiste wird beim Start in `items1` / `total1` umbenannt (aufgestellte Kisten folgen). Eine Kiste kann auf mehreren Blöcken stehen: `/ibcase create vipspawn2 vip-case`. Eine leere Kiste lässt sich erst mit Preisen öffnen.
+
 <a id="case-prize-types"></a>
 ### Was in eine Kiste kann
 
