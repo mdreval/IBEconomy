@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Gagner de l'argent
 
+**Pas de dollars au hub.** `no-income-maps: [hub]` dans `config.yml` — sur ces cartes l'argent par carte ne se gagne pas : `/sell` et sell all, panneaux de vente, marchands sans carte propre, mobs et minerai, échange en dollars, prêts, encaissement de chèques, codes promo en dollars. Les rubis (monnaie globale) ne sont pas limités. `[]` — aucune limite. Au hub `/exchange` propose des boutons de cartes dans le chat (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Récompense de temps de jeu
 
@@ -636,6 +638,8 @@ Les joueurs cotisent ensemble : `/goal` affiche des barres de progression, `/goa
 
 `/donateshop` — un menu issu de `shop.yml`. Chaque article : emplacement, icône, nom, description (`%price%`), prix, monnaie, commandes console (`%player%`, `%uuid%`), permission et `once` (un achat par joueur). Textes dans la langue du joueur : `{t:clé}` — une ligne de `lang/*.yml`, `{key:<modèle>}` — le nom de la clé de cette caisse. Les clés de caisses en boutique sont physiques (`... 1 item`).
 
+**Une boutique par carte (1.3.4).** `shops:` dans `shop.yml` contient une boutique par carte : `shops.hub` — grades uniquement (VIP, VIP+, Premium, Deluxe, Legend, Ultra contre des rubis, donnés tout de suite), `shops.default` — clés et kits pour chaque carte sans section propre, avec le nom de la carte dans le titre ; ajoutez `shops.virus:` etc. pour une carte à part. L'argent est pris sur la carte de la boutique. `/donateshop virus`, un bouton `shop:virus` ou `/ibholo create shop virus` ouvrent la boutique de Virus de partout ; ce qui est acheté au hub pour une autre carte attend que le joueur y entre (`delivery: map`, grades — `delivery: now`). `donation-shop.disabled-maps: [hub]` — `shops.default` ne s'y ouvre pas. Un ancien `shop.yml` (juste `items`) est converti tout seul au démarrage : vos articles vont dans `shops.default`, la boutique du hub est ajoutée, l'ancien fichier est gardé en `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Boutique de dons · prêts</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ Intégrés (TextDisplay, sans plugin d'hologrammes), autant que vous voulez, sur
 | `lottery` | cagnotte et minuterie du tirage ; clic — acheter un ticket | `/ibholo create lottery` |
 | `casino` | top 3 des gagnants : sans carte — toutes les cartes, avec carte — cette carte (`/ibholo create casino virus`) ; clic — menu du casino | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | jeux du casino : paris, cagnotte, multiplicateur, minuterie ([plus](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | la boutique de dons ; avec une carte — la boutique de cette carte de partout (hub compris), clic — ouvrir | `/ibholo create shop virus` |
 | `toprewards` | prix de la semaine et du mois, temps avant versement | `/ibholo create toprewards` |
 | `halloffame` | top 3 de la dernière saison | `/ibholo create halloffame anarchy` |
 | `bounties` | les 5 plus grosses primes | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs
 
 Le clic droit ouvre un menu : l'hologramme `top` ouvre le top, `lottery` — un ticket, `daily` — la récompense. N'importe quel hologramme : `/ibholo set <nom> click <action>` ; un bouton à part : `/ibholo create button <action>`. Un top ouvre le top de la carte qu'il affiche (le top de l'Anarchie au hub ouvre le top de l'Anarchie). Les clics sur le change, l'objectif, la loterie, l'assurance et les primes envoient aussi des boutons dans le chat qui mettent la commande dans la ligne du chat — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — ; le joueur la complète et appuie sur Entrée.
 
-Actions : `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
+Actions : `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
 
 > [!NOTE]
 > Les joueurs Bedrock (Geyser) ne peuvent peut-être pas cliquer sur les hologrammes — placez un [marchand](#traders) à côté en solution de secours.
@@ -973,7 +978,7 @@ Des caisses à vous, sans CrateReloaded ni autre plugin. Regardez n'importe quel
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Cinq caisses intégrées : le texte au-dessus, les particules autour — chacune les siennes</sub></p>
 
-**Quelle carte.** Le prix et les gains en argent d'une caisse vont sur la carte où elle se trouve. Une caisse au hub peut payer sur une autre carte : `/ibcase create spawn1 donate virus` — ouverte au hub, le prix et l'argent passent par « Virus ». `cases.disabled-maps: [hub]` — les caisses ne marchent pas pour ces cartes : une ancienne caisse au hub sans carte le dit aux joueurs, et l'admin voit comment la replacer (`/ibcase delete spawn1`, puis `/ibcase create spawn1 donate virus`). `/ibcase list` affiche la carte de chaque caisse.
+**Quelle carte.** Le prix et les gains en argent d'une caisse vont sur la carte où elle se trouve. Une caisse au hub peut payer sur une autre carte : `/ibcase create spawn1 donate virus` — ouverte au hub, le prix et l'argent passent par « Virus ». `cases.disabled-maps: [hub]` — les caisses ne marchent pas pour ces cartes : une ancienne caisse au hub sans carte le dit aux joueurs, et l'admin voit comment la replacer (`/ibcase delete spawn1`, puis `/ibcase create spawn1 donate virus`). `/ibcase list` affiche la carte de chaque caisse. Un bouton ou un PNJ ouvre aussi une caisse pour une carte : `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (Tab propose les cartes). Les objets, totems, XP et commandes d'une telle caisse attendent que le joueur entre sur cette carte (inventaires séparés) ; l'argent y arrive tout de suite.
 
 <a id="case-animations"></a>
 ### Animations

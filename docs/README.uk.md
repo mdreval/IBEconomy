@@ -116,7 +116,7 @@
 | `/paytoggle` | `togglepay` | Приймати чи не приймати перекази | `ibeconomy.paytoggle` |
 | `/withdraw <сума> [валюта]` | `banknote` | Виписати чек | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <сума\|all>\|upgrade\|info]` | | Банк; без аргументів відкриває меню | `ibeconomy.bank` |
-| `/exchange <з> <в> <сума>` | `convert` | Обмін валют | `ibeconomy.exchange` |
+| `/exchange <з> <в> <сума> [карта]` | `convert` | Обмін валют | `ibeconomy.exchange` |
 | `/payrequest <гравець> <сума> [валюта]` | `requestmoney` | Попросити оплату (кнопки «Оплатити» / «Відхилити») | `ibeconomy.payrequest` |
 | `/history [валюта] [сторінка]` | `transactions` | Власна історія операцій у меню | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Спільні рахунки: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
@@ -133,7 +133,7 @@
 | `/crash [сума [авто]]` · `cashout` · `/roulette [<red\|black\|green> <сума>]` | | Краш, рулетка | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [сума [міни]]` · `/tower [сума [easy\|medium\|hard]]` · `/blackjack [сума]` | `bj` | Міни, вежа, блекджек проти сервера | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<предмет>]` · `/worth [предмет]` | | Продати предмети серверу, дізнатися ціни | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop` | `dshop` | Магазин за донат | `ibeconomy.shop` |
+| `/donateshop [карта]` | `dshop` | Магазин за донат | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Власні регулярні платежі | `ibeconomy.subscriptions` |
 | `/coins withdraw <сума>` · `deposit [hand\|all]` | `coin` | Фізичні монети | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <сума>]` | `cbank` | Скарбниця клану (знімати — лише лідер) | `ibeconomy.clanbank` |

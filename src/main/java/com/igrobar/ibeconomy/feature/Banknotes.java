@@ -253,6 +253,10 @@ public final class Banknotes implements Listener {
             this.plugin.lang().send(player, "banknote-not-yours");
             return;
         }
+        // долларовый чек обналичивается на карте, не в хабе (no-income-maps) / a dollar note is cashed on a map, not in the hub
+        if (this.plugin.noIncome(player, currency, currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId())))) {
+            return;
+        }
         ItemStack single = item.clone();
         single.setAmount(1);
         item.setAmount(item.getAmount() - 1);

@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Заработок
 
+**В хабе доллары не зарабатываются.** `no-income-maps: [hub]` в `config.yml` — на этих картах деньги по картам не заработать: `/sell` и sell all, таблички продажи, торговцы без своей карты, мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары. Рубины (общая валюта) не ограничиваются. `[]` — без ограничения. В хабе `/exchange` предлагает в чате кнопки карт (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Награда за онлайн
 
@@ -636,6 +638,8 @@ top-rewards:
 
 `/donateshop` — меню из `shop.yml`. У каждого товара: слот, иконка, название, описание (`%price%`), цена, валюта, команды консоли (`%player%`, `%uuid%`), право и `once` (одна покупка на игрока). Тексты на языке игрока: `{t:ключ}` — строка из `lang/*.yml`, `{key:<шаблон>}` — название ключа от этого кейса. Ключи от кейсов в магазине — предметом (`... 1 item`).
 
+**Свой магазин на каждой карте (1.3.4).** В `shop.yml` раздел `shops:` хранит магазин каждой карты: `shops.hub` — только привилегии (VIP, VIP+, Premium, Deluxe, Legend, Ultra за рубины, выдаются сразу), `shops.default` — ключи и наборы для всех карт без своего раздела, в заголовке — название карты; для своей карты добавьте `shops.virus:` и т. д. Деньги списываются на карте магазина. `/donateshop virus`, кнопка `shop:virus` или `/ibholo create shop virus` открывают магазин Вируса откуда угодно; товар, купленный из хаба для другой карты, ждёт, пока игрок туда зайдёт (`delivery: map`, привилегии — `delivery: now`). `donation-shop.disabled-maps: [hub]` — там `shops.default` не открывается. Старый `shop.yml` (просто `items`) при запуске переводится сам: ваши товары — в `shops.default`, добавляется магазин хаба, старый файл сохраняется как `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Донат-магазин · кредиты</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ subscriptions:
 | `lottery` | банк и таймер розыгрыша; клик — купить билет | `/ibholo create lottery` |
 | `casino` | топ-3 победителей казино: без карты — все карты, с картой — эта карта (`/ibholo create casino virus`); клик — меню казино | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | игры казино: ставки, банк, множитель, таймер вращения ([подробнее](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | донат-магазин; с картой — магазин этой карты откуда угодно (и из хаба), клик — открыть | `/ibholo create shop virus` |
 | `toprewards` | призы недели и месяца, время до выплаты | `/ibholo create toprewards` |
 | `halloffame` | топ-3 прошлого сезона | `/ibholo create halloffame anarchy` |
 | `bounties` | 5 самых дорогих голов | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ subscriptions:
 
 Правый клик открывает меню: голограмма `top` — топ, `lottery` — покупку билета, `daily` — награду. Любой голограмме: `/ibholo set <имя> click <действие>`; отдельная кнопка: `/ibholo create button <действие>`. Топ открывает топ той карты, которую показывает (топ анархии на хабе открывает топ анархии). Клик по обмену, цели, лотерее, страховке и наградам за голову ещё присылает в чат кнопки, которые вставляют команду в строку чата — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set `, — игрок дописывает и жмёт Enter.
 
-Действия: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<команда игрока>`, `console:<команда консоли с %player%>`. Те же действия открывают меню из NPC других плагинов: `ibe open %player% <действие>`.
+Действия: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<команда игрока>`, `console:<команда консоли с %player%>`. Те же действия открывают меню из NPC других плагинов: `ibe open %player% <действие>`.
 
 > [!NOTE]
 > Игроки Bedrock (Geyser) могут не суметь кликнуть по голограмме — поставьте рядом [торговца](#traders) как запасной вариант.
@@ -973,7 +978,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Пять встроенных кейсов: надпись сверху, частицы вокруг — у каждого свои</sub></p>
 
-**За какую карту.** Цена кейса и денежные призы идут на карту, где стоит кейс. Кейс в хабе может платить на другую карту: `/ibcase create spawn1 donate virus` — открывают в хабе, а цена списывается и деньги приходят на «Вирус». `cases.disabled-maps: [hub]` — кейсы за эти карты не работают: старый кейс в хабе без карты пишет об этом игрокам, а админ видит, как поставить его заново (`/ibcase delete spawn1`, затем `/ibcase create spawn1 donate virus`). `/ibcase list` показывает карту каждого кейса.
+**За какую карту.** Цена кейса и денежные призы идут на карту, где стоит кейс. Кейс в хабе может платить на другую карту: `/ibcase create spawn1 donate virus` — открывают в хабе, а цена списывается и деньги приходят на «Вирус». `cases.disabled-maps: [hub]` — кейсы за эти карты не работают: старый кейс в хабе без карты пишет об этом игрокам, а админ видит, как поставить его заново (`/ibcase delete spawn1`, затем `/ibcase create spawn1 donate virus`). `/ibcase list` показывает карту каждого кейса. Кнопка или NPC тоже открывают кейс за карту: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (карты подсказывает Tab). Предметы, тотемы, опыт и команды из такого кейса ждут, пока игрок зайдёт на эту карту (инвентари карт разные); деньги приходят туда сразу.
 
 <a id="case-animations"></a>
 ### Анимации

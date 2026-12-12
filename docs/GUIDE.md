@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Earning money
 
+**No dollars in the hub.** `no-income-maps: [hub]` in `config.yml` — on these maps per-map money can't be earned: `/sell` and sell all, sell signs, traders without their own map, mobs and ore, exchanging into dollars, loans, cashing banknotes, dollar promo codes. Rubies (a global currency) are not limited. `[]` — no limit. In the hub `/exchange` offers map buttons in chat (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Playtime reward
 
@@ -636,6 +638,8 @@ Players chip in together: `/goal` shows progress bars, `/goal give fountain 500`
 
 `/donateshop` — a menu from `shop.yml`. Each item: slot, icon, name, lore (`%price%`), price, currency, console commands (`%player%`, `%uuid%`), permission and `once` (one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`).
 
+**A shop for every map (1.3.4).** `shops:` in `shop.yml` holds a shop per map: `shops.hub` — privileges only (VIP, VIP+, Premium, Deluxe, Legend, Ultra for rubies, given at once), `shops.default` — keys and kits for every map without its own section, titled with the map name; add `shops.virus:` and so on for a map of its own. The money is taken on the shop's map. `/donateshop virus`, a `shop:virus` button or `/ibholo create shop virus` open the Virus shop from anywhere; goods bought from the hub for another map wait until the player enters it (`delivery: map`, privileges — `delivery: now`). `donation-shop.disabled-maps: [hub]` — `shops.default` doesn't open there. An old `shop.yml` (plain `items`) is converted on start by itself: your items go to `shops.default`, the hub shop is added, the old file is kept as `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Donation shop · loans</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ Built in (TextDisplay, no hologram plugin), any number, on any map. Stand where 
 | `lottery` | jackpot and draw timer; click — buy a ticket | `/ibholo create lottery` |
 | `casino` | top 3 casino winners: without a map — all maps, with a map — that map (`/ibholo create casino virus`); click — the casino menu | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | casino games: bets, pot, multiplier, spin timer ([more](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | the donation shop; with a map — that map's shop from anywhere (the hub too), click — open it | `/ibholo create shop virus` |
 | `toprewards` | week and month prizes, time to payout | `/ibholo create toprewards` |
 | `halloffame` | top 3 of the last season | `/ibholo create halloffame anarchy` |
 | `bounties` | the 5 biggest bounties | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ All animations off: `holograms.animations: false`. Texts, colours, icons and you
 
 Right click opens a menu: the `top` hologram opens the top, `lottery` — a ticket, `daily` — the reward. Any hologram: `/ibholo set <name> click <action>`; a separate button: `/ibholo create button <action>`. A top opens the top of the map it shows (the Anarchy top in the hub opens the Anarchy top). Exchange, goal, lottery, insurance and bounty clicks also send chat buttons that put the command into the chat line — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — the player finishes it and presses Enter.
 
-Actions: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<player command>`, `console:<console command with %player%>`. The same actions open menus from other plugins' NPCs: `ibe open %player% <action>`.
+Actions: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<player command>`, `console:<console command with %player%>`. The same actions open menus from other plugins' NPCs: `ibe open %player% <action>`.
 
 > [!NOTE]
 > Bedrock players (Geyser) may not be able to click holograms — put a [trader](#traders) next to it as a backup.
@@ -973,7 +978,7 @@ Own cases, no CrateReloaded or other plugin. Look at any block — a chest, an e
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Five built-in cases: the text above, particles around — each case its own</sub></p>
 
-**Which map.** The price and money prizes of a case go to the map where the case stands. A case in the hub can pay to another map: `/ibcase create spawn1 donate virus` — opened in the hub, it takes the price and pays money on «Virus». `cases.disabled-maps: [hub]` — cases don't work for those maps: an old case in the hub without a map tells players so, and an admin sees how to place it again (`/ibcase delete spawn1`, then `/ibcase create spawn1 donate virus`). `/ibcase list` shows each case's map.
+**Which map.** The price and money prizes of a case go to the map where the case stands. A case in the hub can pay to another map: `/ibcase create spawn1 donate virus` — opened in the hub, it takes the price and pays money on «Virus». `cases.disabled-maps: [hub]` — cases don't work for those maps: an old case in the hub without a map tells players so, and an admin sees how to place it again (`/ibcase delete spawn1`, then `/ibcase create spawn1 donate virus`). `/ibcase list` shows each case's map. A button or NPC opens a case for a map too: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (Tab suggests the maps). Items, totems, xp and commands from such a case wait until the player enters that map (map inventories are separate); money goes there at once.
 
 <a id="case-animations"></a>
 ### Animations

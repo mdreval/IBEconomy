@@ -75,6 +75,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 | `external-mode.disable-own-balance-commands` | `true` | Verwaltet ein anderes Plugin das Geld, werden unsere `/balance /pay /baltop /paytoggle /eco` nicht registriert, damit sie nicht kollidieren. |
 | `world-groups` | `{}` | Karten. Welten einer Gruppe teilen ein Guthaben: `survival_group: [survival, survival_nether, survival_the_end]`. Nicht aufgeführte Welten gehören zu `default`. Benenne keine Gruppe um, auf der schon Geld liegt. |
 | `group-names` | `{}` | Kartennamen für Spieler: `survival_group: "Survival"` oder pro Sprache (`en: "Anarchy"`, `de: "Anarchie"`). |
+| `no-income-maps` | `[hub]` | auf diesen Karten lässt sich kartenbezogenes Geld nicht verdienen: `/sell` und sell all, Verkaufsschilder, Händler ohne eigene Karte, Mobs und Erz, Umtausch in Dollar, Kredite, Einlösen von Schecks, Dollar-Promocodes. Rubine (globale Währung) sind nicht betroffen. `[]` — keine Grenze. |
 | `storage.type` | `sqlite` | `sqlite` — Datei `data.db`, nichts einzurichten. `mysql` — MySQL/MariaDB (nötig für ein Servernetzwerk). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL-Verbindung. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Zusätzliche Verbindungsoptionen. |
@@ -166,6 +167,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 | `exchange.enabled` | `true` | An/aus. |
 | `exchange.fee-percent` | `0` | Gebühr in Prozent (in die Staatskasse). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` bedeutet 1 a = N b. Nur aufgeführte Richtungen gehen. Keinen Umtausch in beide Richtungen zwischen einer Pro-Karte- und einer serverweiten Währung erlauben, sonst wandert Geld zwischen Karten. |
+| `exchange.credit-maps` | `[]` | Karten für die Kartenknöpfe beim Umtausch im Hub (`no-income-maps`): `/exchange` fragt dort im Chat, wohin die Dollar gehen, wie `/daily`; auch direkt `/exchange rubies dollars 5 virus`. `[]` — alle Karten außer `no-income-maps`. |
 
 <a id="service"></a>
 ## Discord, Backups, Admin-Menü, gemeinsame Konten, Schutz, Web-Panel
@@ -287,6 +289,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `bounty.fee-percent` | `5` | Gebühr beim Aussetzen (in die Staatskasse). |
 | `bounty.expire-days` | `7` | Nicht eingelöste Kopfgelder gehen an die Aussetzer zurück. |
 | `bounty.maps` | `[]` | Nur auf diesen Karten. |
+| `bounty.disabled-maps` | `[hub]` | Hier kann kein Kopfgeld gesetzt werden (der Hub); es wird auf der Karte eingelöst, auf der es gesetzt wurde. |
 | `bounty.menu` | `true` | `/bounty list` als Menü. |
 | `bounty.discord` | `true` | In Discord ankündigen. |
 
@@ -352,6 +355,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `donation-shop.enabled` | `false` | An/aus. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Befehl. |
 | `donation-shop.currency` | `rubies` | Standardwährung der Artikel. |
+| `donation-shop.disabled-maps` | `[hub]` | Karten, auf denen `shops.default` nicht öffnet (ein eigener Abschnitt, `shops.hub`, funktioniert). |
 
 **Abos** — regelmäßige Zahlungen: Grundstücksmiete, VIP-Gebühr, alles Mögliche. `/subscriptions` — was wann abgebucht wird.
 
@@ -859,4 +863,4 @@ Außerdem: `treasury.collect.casino` (`true`) — die Gebühr von Jackpot und SS
 
 **prices.yml** — `default:` Preise auf jeder Karte (`WHEAT: 2`); `maps: <Karte>:` eigene Preise für eine Karte, `0` — dort nicht gekauft. Nicht aufgeführte Items werden nicht gekauft. Namen: Minecraft-Materialien.
 
-**shop.yml** — `rows` des Menüs, dann `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (Konsole, `%player%`), `permission` (wer kaufen darf), `once` (`true` — ein Kauf pro Spieler). Texte in der Sprache des Spielers: `{t:key}` — eine Zeile aus `lang/*.yml`, `{key:<Vorlage>}` — der Name des Schlüssels dieser Kiste. Kistenschlüssel im Shop sind Items (`... 1 item`).
+**shop.yml** — `rows` des Menüs, dann `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (Konsole, `%player%`), `permission` (wer kaufen darf), `once` (`true` — ein Kauf pro Spieler). Texte in der Sprache des Spielers: `{t:key}` — eine Zeile aus `lang/*.yml`, `{key:<Vorlage>}` — der Name des Schlüssels dieser Kiste. Kistenschlüssel im Shop sind Items (`... 1 item`). Seit 1.3.4 ist das nach Karten unter `shops.<karte>` gruppiert (`hub`, `default`, eigene), pro Shop mit `title`, `rows` und `delivery` (`map` / `now`); ein Artikel kann `delivery` überschreiben.

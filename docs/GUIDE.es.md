@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Ganar dinero
 
+**Sin dólares en el hub.** `no-income-maps: [hub]` en `config.yml` — en esos mapas no se gana dinero por mapa: `/sell` y sell all, carteles de venta, comerciantes sin mapa propio, mobs y minerales, cambio a dólares, préstamos, cobro de cheques, códigos promo en dólares. Los rubíes (moneda global) no se limitan. `[]` — sin límite. En el hub `/exchange` ofrece botones de mapas en el chat (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Recompensa por jugar
 
@@ -636,6 +638,8 @@ Los jugadores aportan juntos: `/goal` muestra barras de progreso, `/goal give fo
 
 `/donateshop` — un menú de `shop.yml`. Cada artículo: hueco, icono, nombre, descripción (`%price%`), precio, moneda, comandos de consola (`%player%`, `%uuid%`), permiso y `once` (una compra por jugador). Textos en el idioma del jugador: `{t:clave}` — una línea de `lang/*.yml`, `{key:<plantilla>}` — el nombre de la llave de esa caja. Las llaves de cajas en la tienda son físicas (`... 1 item`).
 
+**Una tienda por mapa (1.3.4).** `shops:` en `shop.yml` guarda una tienda por mapa: `shops.hub` — solo rangos (VIP, VIP+, Premium, Deluxe, Legend, Ultra por rubíes, se dan al instante), `shops.default` — llaves y kits para cada mapa sin sección propia, con el nombre del mapa en el título; añade `shops.virus:` etc. para un mapa propio. El dinero se cobra en el mapa de la tienda. `/donateshop virus`, un botón `shop:virus` o `/ibholo create shop virus` abren la tienda de Virus desde cualquier lugar; lo comprado en el hub para otro mapa espera a que el jugador entre en él (`delivery: map`, rangos — `delivery: now`). `donation-shop.disabled-maps: [hub]` — ahí `shops.default` no se abre. Un `shop.yml` antiguo (solo `items`) se convierte solo al iniciar: tus artículos pasan a `shops.default`, se añade la tienda del hub y el archivo viejo se guarda como `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Tienda de donación · préstamos</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ Integrados (TextDisplay, sin plugin de hologramas), los que quieras, en cualquie
 | `lottery` | bote y temporizador del sorteo; clic — comprar boleto | `/ibholo create lottery` |
 | `casino` | top 3 de ganadores: sin mapa — todos los mapas, con mapa — ese mapa (`/ibholo create casino virus`); clic — menú del casino | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | juegos del casino: apuestas, bote, multiplicador, temporizador ([más](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | la tienda de donaciones; con mapa — la tienda de ese mapa desde cualquier sitio (también el hub), clic — abrir | `/ibholo create shop virus` |
 | `toprewards` | premios de la semana y del mes, tiempo hasta el pago | `/ibholo create toprewards` |
 | `halloffame` | top 3 de la última temporada | `/ibholo create halloffame anarchy` |
 | `bounties` | las 5 recompensas más altas | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ Todas las animaciones fuera: `holograms.animations: false`. Textos, colores, ico
 
 El clic derecho abre un menú: el holograma `top` abre el top, `lottery` — un boleto, `daily` — la recompensa. Cualquier holograma: `/ibholo set <nombre> click <acción>`; un botón aparte: `/ibholo create button <acción>`. Un top abre el top del mapa que muestra (el top de Anarquía en el hub abre el top de Anarquía). Los clics en cambio, meta, lotería, seguro y recompensas además envían botones al chat que ponen el comando en la línea del chat — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; el jugador lo completa y pulsa Enter.
 
-Acciones: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<comando del jugador>`, `console:<comando de consola con %player%>`. Las mismas acciones abren menús desde NPC de otros plugins: `ibe open %player% <acción>`.
+Acciones: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<comando del jugador>`, `console:<comando de consola con %player%>`. Las mismas acciones abren menús desde NPC de otros plugins: `ibe open %player% <acción>`.
 
 > [!NOTE]
 > Los jugadores de Bedrock (Geyser) quizá no puedan hacer clic en hologramas — pon un [comerciante](#traders) al lado como alternativa.
@@ -973,7 +978,7 @@ Cajas propias, sin CrateReloaded ni otros plugins. Mira cualquier bloque — un 
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Cinco cajas incluidas: texto encima, partículas alrededor — cada una las suyas</sub></p>
 
-**Qué mapa.** El precio y los premios en dinero de un cofre van al mapa donde está. Un cofre en el hub puede pagar a otro mapa: `/ibcase create spawn1 donate virus` — se abre en el hub, pero el precio y el dinero van a «Virus». `cases.disabled-maps: [hub]` — los cofres no funcionan para esos mapas: un cofre antiguo en el hub sin mapa lo avisa a los jugadores y el admin ve cómo volver a colocarlo (`/ibcase delete spawn1`, luego `/ibcase create spawn1 donate virus`). `/ibcase list` muestra el mapa de cada cofre.
+**Qué mapa.** El precio y los premios en dinero de un cofre van al mapa donde está. Un cofre en el hub puede pagar a otro mapa: `/ibcase create spawn1 donate virus` — se abre en el hub, pero el precio y el dinero van a «Virus». `cases.disabled-maps: [hub]` — los cofres no funcionan para esos mapas: un cofre antiguo en el hub sin mapa lo avisa a los jugadores y el admin ve cómo volver a colocarlo (`/ibcase delete spawn1`, luego `/ibcase create spawn1 donate virus`). `/ibcase list` muestra el mapa de cada cofre. Un botón o NPC también abre un cofre para un mapa: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (Tab sugiere los mapas). Los objetos, tótems, experiencia y comandos de esa caja esperan a que el jugador entre en ese mapa (los inventarios son distintos); el dinero llega allí al instante.
 
 <a id="case-animations"></a>
 ### Animaciones

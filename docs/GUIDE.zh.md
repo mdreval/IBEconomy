@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. 赚钱
 
+**大厅不产出美元。** `config.yml` 中的 `no-income-maps: [hub]` —— 这些地图上无法赚取按地图的货币：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码。红宝石（全局货币）不受限制。`[]` —— 不限制。在大厅 `/exchange` 会在聊天中显示地图按钮（`exchange.credit-maps`）。
+
 <a id="playtime-reward"></a>
 ### 在线奖励
 
@@ -636,6 +638,8 @@ top-rewards:
 
 `/donateshop` —— 来自 `shop.yml` 的菜单。每件商品：槽位、图标、名称、描述（`%price%`）、价格、货币、控制台命令（`%player%`、`%uuid%`）、权限和 `once`（每位玩家限购一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。
 
+**每张地图各有商店（1.3.4）。** `shop.yml` 中的 `shops:` 为每张地图保存一个商店：`shops.hub` —— 只卖特权（用红宝石购买 VIP、VIP+、Premium、Deluxe、Legend、Ultra，立即发放），`shops.default` —— 没有自己分区的所有地图的钥匙和礼包，标题显示地图名；需要单独的地图商店就添加 `shops.virus:` 等。扣款在商店所属地图。`/donateshop virus`、按钮 `shop:virus` 或 `/ibholo create shop virus` 可在任何地方打开 Virus 的商店；在大厅为其他地图购买的商品会等玩家进入该地图后发放（`delivery: map`，特权为 `delivery: now`）。`donation-shop.disabled-maps: [hub]` —— 那里不打开 `shops.default`。旧的 `shop.yml`（只有 `items`）会在启动时自动转换：你的商品放入 `shops.default`，添加大厅商店，旧文件保存为 `shop-old.yml`。
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>捐赠商店 · 贷款</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ subscriptions:
 | `lottery` | 奖池和开奖倒计时；点击 — 买彩票 | `/ibholo create lottery` |
 | `casino` | 赌场前三名：不带地图 —— 所有地图，带地图 —— 该地图（`/ibholo create casino virus`）；点击 —— 赌场菜单 | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | 赌场游戏：下注、奖池、倍数、转动倒计时（[详情](#casino-holograms)） | `/ibholo create jackpot anarchy` |
+| `shop` | 捐赠商店；带地图 —— 在任何地方（包括大厅）打开该地图的商店，点击 —— 打开 | `/ibholo create shop virus` |
 | `toprewards` | 周榜和月榜奖励、距发放时间 | `/ibholo create toprewards` |
 | `halloffame` | 上赛季前 3 名 | `/ibholo create halloffame anarchy` |
 | `bounties` | 最高的 5 个悬赏 | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ subscriptions:
 
 右键打开菜单：`top` 全息图打开排行榜，`lottery` — 买彩票，`daily` — 领取奖励。任意全息图：`/ibholo set <名称> click <动作>`；单独的按钮：`/ibholo create button <动作>`。排行榜会打开它所显示地图的排行榜（大厅里的无政府榜单打开无政府排行榜）。点击兑换、目标、彩票、保险和悬赏时，还会在聊天中发送按钮，把命令填入聊天栏 —— `/exchange rubies dollars `、`/goal give fountain `、`/lottery buy 1`、`/insurance buy 7`、`/bounty set ` —— 玩家补全后按回车。
 
-动作：`bank`、`top`、`history`、`shop`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>`、`casino`、`casino:<游戏>`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
+动作：`bank`、`top`、`history`、`shop[:<map>]`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
 
 > [!NOTE]
 > 基岩版（Geyser）玩家可能无法点击全息图 —— 在旁边放一个[商人](#traders)作为备用。
@@ -973,7 +978,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></p>
 
-**计入哪张地图。** 箱子的价格和金钱奖品计入箱子所在的地图。大厅里的箱子可以为其他地图付款：`/ibcase create spawn1 donate virus` —— 在大厅打开，价格和金钱都走「Virus」。`cases.disabled-maps: [hub]` —— 这些地图的箱子不工作：大厅里没有地图的旧箱子会提示玩家，管理员会看到如何重新放置（`/ibcase delete spawn1`，然后 `/ibcase create spawn1 donate virus`）。`/ibcase list` 显示每个箱子的地图。
+**计入哪张地图。** 箱子的价格和金钱奖品计入箱子所在的地图。大厅里的箱子可以为其他地图付款：`/ibcase create spawn1 donate virus` —— 在大厅打开，价格和金钱都走「Virus」。`cases.disabled-maps: [hub]` —— 这些地图的箱子不工作：大厅里没有地图的旧箱子会提示玩家，管理员会看到如何重新放置（`/ibcase delete spawn1`，然后 `/ibcase create spawn1 donate virus`）。`/ibcase list` 显示每个箱子的地图。 按钮或 NPC 也能为某张地图打开箱子：`/ibholo create donatebtn button case:donate:virus`、`/ibtrader set <id> action case:donate:virus`（Tab 会提示地图）。此类箱子的物品、图腾、经验和命令会等玩家进入该地图后发放（各地图背包不同）；金钱立即存入该地图。
 
 <a id="case-animations"></a>
 ### 动画

@@ -1398,6 +1398,9 @@ public final class Traders extends Feature implements Listener {
         }
         Currency currency = this.currencyOf(trader);
         String group = this.groupOf(trader, currency);
+        if (this.plugin.noIncome(player, currency, group)) {
+            return; // торговец без карты в хабе не скупает за доллары хаба / a map-less trader in the hub doesn't pay hub dollars
+        }
         BigDecimal money = unit.multiply(BigDecimal.valueOf(lots));
         boolean fromTreasury = this.config.getBoolean("sell-from-treasury", false);
         if (fromTreasury && this.treasury().balance(currency, group).compareTo(money) < 0) {
@@ -1557,7 +1560,7 @@ public final class Traders extends Feature implements Listener {
                     case "villager-type" -> List.of("PLAINS", "DESERT", "JUNGLE", "SAVANNA", "SNOW", "SWAMP", "TAIGA");
                     case "baby", "look", "hologram" -> List.of("on", "off");
                     case "mode" -> MODES;
-                    case "action" -> Actions.complete(this.plugin);
+                    case "action" -> Actions.complete(this.plugin, args[3]);
                     case "currency" -> this.plugin.service().currencyManager().ids();
                     default -> List.of();
                 };
@@ -1882,7 +1885,7 @@ public final class Traders extends Feature implements Listener {
                 trader.mode = "action";
                 // NPC кейса с именем по умолчанию получает название кейса (переводится) / a case NPC with the default name takes the case name
                 if (Actions.base(value).equals("case") && trader.name.equalsIgnoreCase("&e" + trader.id)) {
-                    Cases.Template template = this.plugin.extras().cases().template(value.substring(value.indexOf(':') + 1).trim());
+                    Cases.Template template = this.plugin.extras().cases().template(value.substring(value.indexOf(':') + 1).split(":")[0].trim());
                     if (template != null) {
                         trader.name = template.name;
                     }

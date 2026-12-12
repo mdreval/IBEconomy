@@ -570,8 +570,11 @@ public final class Signs extends Feature implements Listener {
             this.send(player, "sign-no-items", "%item%", this.label(shop));
             return;
         }
-        remove(player.getInventory(), shop.item(), shop.amount());
         String group = this.group(player.getUniqueId());
+        if (this.plugin.noIncome(player, currency, currency.storageGroup(group))) {
+            return; // no-income-maps (хаб) / the hub
+        }
+        remove(player.getInventory(), shop.item(), shop.amount());
         this.plugin.tasks().async(() -> {
             EconomyResult result = this.accounts().deposit(player.getUniqueId(), currency, group, price, TxType.SIGN_SELL, player.getName(), null,
                     "sign sell " + this.label(shop));
@@ -662,6 +665,10 @@ public final class Signs extends Feature implements Listener {
         Currency currency = shop.currency();
         BigDecimal price = shop.sell();
         String group = this.group(player.getUniqueId());
+        if (this.plugin.noIncome(player, currency, currency.storageGroup(group))) {
+            this.busy.remove(lock);
+            return; // no-income-maps (хаб) / the hub
+        }
         remove(player.getInventory(), shop.item(), shop.amount());
         this.plugin.tasks().async(() -> {
             EconomyResult result = this.accounts().transfer(shop.owner(), player.getUniqueId(), currency, group, group, price, BigDecimal.ZERO,

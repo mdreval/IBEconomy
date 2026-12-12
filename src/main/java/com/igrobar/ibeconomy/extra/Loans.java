@@ -320,6 +320,9 @@ public final class Loans extends Feature {
         }
         boolean fromTreasury = this.config.getBoolean("from-treasury", false);
         String storage = currency.storageGroup(group);
+        if (this.plugin.noIncome(player, currency, storage)) {
+            return; // кредит в долларах — не в хабе / a dollar loan — not in the hub
+        }
         if (fromTreasury) {
             EconomyResult paid = this.treasury().pay(uuid, currency, storage, amount, "loan", "loan");
             if (!paid.success()) {

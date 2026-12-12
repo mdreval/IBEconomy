@@ -172,6 +172,11 @@ public final class Bounties extends Feature implements Listener {
                     this.send(sender, "feature-not-here");
                     return;
                 }
+                // disabled-maps: здесь награды не ставят (хаб) / no bounties are set here (the hub)
+                if (bounties.onMap(bounties.list("disabled-maps"), group)) {
+                    this.send(sender, "bounty-map-off", "%map%", bounties.plugin.groupDisplayName(group, player));
+                    return;
+                }
                 String storage = currency.storageGroup(group);
                 this.async(() -> {
                     EcoService.OfflineTarget target = this.plugin.service().find(args[1]);
@@ -227,8 +232,11 @@ public final class Bounties extends Feature implements Listener {
             private void list(CommandSender sender, String label) {
                 this.async(() -> {
                     Map<UUID, BigDecimal> totals = new LinkedHashMap<>();
+                    // по картам: где выставлена награда (её забирают только там) / per map: where the bounty is (claimed only there)
+                    Map<UUID, Map<String, BigDecimal>> byMap = new LinkedHashMap<>();
                     for (Rows.Record record : bounties.all()) {
                         totals.merge(record.uuid(), record.amount(), BigDecimal::add);
+                        byMap.computeIfAbsent(record.uuid(), key -> new LinkedHashMap<>()).merge(record.group(), record.amount(), BigDecimal::add);
                     }
                     List<Map.Entry<UUID, BigDecimal>> sorted = new ArrayList<>(totals.entrySet());
                     sorted.sort(Map.Entry.<UUID, BigDecimal>comparingByValue().reversed());
@@ -243,8 +251,14 @@ public final class Bounties extends Feature implements Listener {
                                 }
                                 OfflinePlayer target = Bukkit.getOfflinePlayer(entry.getKey());
                                 String name = target.getName() == null ? "?" : target.getName();
-                                menu.set(slot++, Menu.head(entry.getKey(), this.plugin.lang().get(player, "menu-bounty-entry", "%player%", name),
-                                        List.of(this.plugin.lang().get(player, "menu-bounty-lore", "%amount%", currency.format(entry.getValue())))), null);
+                                List<String> lore = new ArrayList<>();
+                                lore.add(this.plugin.lang().get(player, "menu-bounty-lore", "%amount%", currency.format(entry.getValue())));
+                                lore.add(this.plugin.lang().get(player, "menu-bounty-maps"));
+                                for (Map.Entry<String, BigDecimal> map : byMap.getOrDefault(entry.getKey(), Map.of()).entrySet()) {
+                                    lore.add(this.plugin.lang().get(player, "menu-bounty-map-line", "%map%", this.plugin.groupDisplayName(map.getKey(), player),
+                                            "%amount%", currency.format(map.getValue())));
+                                }
+                                menu.set(slot++, Menu.head(entry.getKey(), this.plugin.lang().get(player, "menu-bounty-entry", "%player%", name), lore), null);
                             }
                             if (slot == 0) {
                                 menu.set(22, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "menu-bounty-empty"), List.of()), null);
@@ -260,6 +274,10 @@ public final class Bounties extends Feature implements Listener {
                     for (Map.Entry<UUID, BigDecimal> entry : sorted.subList(0, Math.min(10, sorted.size()))) {
                         OfflinePlayer target = Bukkit.getOfflinePlayer(entry.getKey());
                         this.raw(sender, "bounty-list-line", "%player%", target.getName() == null ? "?" : target.getName(), "%amount%", currency.format(entry.getValue()));
+                        for (Map.Entry<String, BigDecimal> map : byMap.getOrDefault(entry.getKey(), Map.of()).entrySet()) {
+                            this.raw(sender, "menu-bounty-map-line", "%map%", this.plugin.groupDisplayName(map.getKey(), sender instanceof Player p ? p : null),
+                                    "%amount%", currency.format(map.getValue()));
+                        }
                     }
                     this.raw(sender, "usage-bounty", "%label%", label);
                 });

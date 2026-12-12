@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Заробіток
 
+**У хабі долари не заробляються.** `no-income-maps: [hub]` у `config.yml` — на цих картах гроші за картами не заробити: `/sell` і sell all, таблички продажу, торговці без своєї карти, моби й руда, обмін у долари, кредит, обготівкування чеків, промокоди на долари. Рубіни (спільна валюта) не обмежуються. `[]` — без обмеження. У хабі `/exchange` пропонує в чаті кнопки карт (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Нагорода за онлайн
 
@@ -636,6 +638,8 @@ top-rewards:
 
 `/donateshop` — меню з `shop.yml`. Кожен товар: слот, іконка, назва, опис (`%price%`), ціна, валюта, команди консолі (`%player%`, `%uuid%`), право і `once` (одна покупка на гравця). Тексти мовою гравця: `{t:ключ}` — рядок із `lang/*.yml`, `{key:<шаблон>}` — назва ключа від цього кейса. Ключі від кейсів у магазині — предметом (`... 1 item`).
 
+**Свій магазин на кожній карті (1.3.4).** У `shop.yml` розділ `shops:` зберігає магазин кожної карти: `shops.hub` — лише привілеї (VIP, VIP+, Premium, Deluxe, Legend, Ultra за рубіни, видаються одразу), `shops.default` — ключі та набори для всіх карт без свого розділу, у заголовку — назва карти; для своєї карти додайте `shops.virus:` тощо. Гроші списуються на карті магазину. `/donateshop virus`, кнопка `shop:virus` або `/ibholo create shop virus` відкривають магазин Вірусу звідусіль; товар, куплений із хабу для іншої карти, чекає, поки гравець туди зайде (`delivery: map`, привілеї — `delivery: now`). `donation-shop.disabled-maps: [hub]` — там `shops.default` не відкривається. Старий `shop.yml` (просто `items`) під час запуску перетворюється сам: ваші товари — у `shops.default`, додається магазин хабу, старий файл зберігається як `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Донат-магазин · кредити</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ subscriptions:
 | `lottery` | банк і таймер розіграшу; клік — купити квиток | `/ibholo create lottery` |
 | `casino` | топ-3 переможців казино: без карти — усі карти, з картою — ця карта (`/ibholo create casino virus`); клік — меню казино | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | ігри казино: ставки, банк, множник, таймер обертання ([докладніше](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | донат-магазин; з картою — магазин цієї карти звідусіль (і з хабу), клік — відкрити | `/ibholo create shop virus` |
 | `toprewards` | призи тижня і місяця, час до виплати | `/ibholo create toprewards` |
 | `halloffame` | топ-3 минулого сезону | `/ibholo create halloffame anarchy` |
 | `bounties` | 5 найдорожчих голів | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ subscriptions:
 
 Правий клік відкриває меню: голограма `top` — топ, `lottery` — купівлю квитка, `daily` — нагороду. Будь-якій голограмі: `/ibholo set <ім'я> click <дія>`; окрема кнопка: `/ibholo create button <дія>`. Топ відкриває топ тієї карти, яку показує (топ анархії на хабі відкриває топ анархії). Клік по обміну, цілі, лотереї, страховці й нагородах за голову ще надсилає в чат кнопки, що вставляють команду в рядок чату — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set `, — гравець дописує й тисне Enter.
 
-Дії: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<команда гравця>`, `console:<команда консолі з %player%>`. Ті самі дії відкривають меню з NPC інших плагінів: `ibe open %player% <дія>`.
+Дії: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<команда гравця>`, `console:<команда консолі з %player%>`. Ті самі дії відкривають меню з NPC інших плагінів: `ibe open %player% <дія>`.
 
 > [!NOTE]
 > Гравці Bedrock (Geyser) можуть не змогти клікнути по голограмі — поставте поруч [торговця](#traders) як запасний варіант.
@@ -973,7 +978,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>П'ять вбудованих кейсів: напис зверху, частинки довкола — у кожного свої</sub></p>
 
-**За яку карту.** Ціна кейса й грошові призи йдуть на карту, де стоїть кейс. Кейс у хабі може платити на іншу карту: `/ibcase create spawn1 donate virus` — відкривають у хабі, а ціна списується й гроші приходять на «Вірус». `cases.disabled-maps: [hub]` — кейси за ці карти не працюють: старий кейс у хабі без карти пише про це гравцям, а адмін бачить, як поставити його заново (`/ibcase delete spawn1`, потім `/ibcase create spawn1 donate virus`). `/ibcase list` показує карту кожного кейса.
+**За яку карту.** Ціна кейса й грошові призи йдуть на карту, де стоїть кейс. Кейс у хабі може платити на іншу карту: `/ibcase create spawn1 donate virus` — відкривають у хабі, а ціна списується й гроші приходять на «Вірус». `cases.disabled-maps: [hub]` — кейси за ці карти не працюють: старий кейс у хабі без карти пише про це гравцям, а адмін бачить, як поставити його заново (`/ibcase delete spawn1`, потім `/ibcase create spawn1 donate virus`). `/ibcase list` показує карту кожного кейса. Кнопка або NPC теж відкривають кейс за карту: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (карти підказує Tab). Предмети, тотеми, досвід і команди з такого кейса чекають, поки гравець зайде на цю карту (інвентарі карт різні); гроші надходять туди одразу.
 
 <a id="case-animations"></a>
 ### Анімації

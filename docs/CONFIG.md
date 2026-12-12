@@ -73,6 +73,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `external-mode.disable-own-balance-commands` | `true` | When another plugin keeps the money, do not register our `/balance /pay /baltop /paytoggle /eco` so they don't clash. |
 | `world-groups` | `{}` | Maps. Worlds of one group share a balance: `survival_group: [survival, survival_nether, survival_the_end]`. Worlds not listed belong to `default`. Don't rename a group that already holds money. |
 | `group-names` | `{}` | Map names players see: `survival_group: "Survival"` or one per language (`en: "Anarchy"`, `ru: "Анархия"`). |
+| `no-income-maps` | `[hub]` | on these maps per-map money can't be earned: `/sell` and sell all, sell signs, traders without their own map, mobs and ore, exchanging into dollars, loans, cashing banknotes, dollar promo codes. Rubies (a global currency) are not limited. `[]` — no limit. |
 | `storage.type` | `sqlite` | `sqlite` — `data.db` file, nothing to set up. `mysql` — MySQL/MariaDB (needed for a server network). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL connection. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Extra connection options. |
@@ -164,6 +165,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `exchange.enabled` | `true` | On/off. |
 | `exchange.fee-percent` | `0` | Fee in percent (to the treasury). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` means 1 a = N b. Only listed directions work. Don't allow both ways between a per-map and a server-wide currency, or money can move between maps. |
+| `exchange.credit-maps` | `[]` | Maps for the map buttons when exchanging in the hub (`no-income-maps`): `/exchange` there asks in chat where to credit the dollars, like `/daily`; also `/exchange rubies dollars 5 virus`. `[]` — every map except `no-income-maps`. |
 
 <a id="service"></a>
 ## Discord, backups, admin menu, shared accounts, protection, web panel
@@ -285,6 +287,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `bounty.fee-percent` | `5` | Fee when placing (to the treasury). |
 | `bounty.expire-days` | `7` | Unclaimed bounties go back to the setters. |
 | `bounty.maps` | `[]` | Only on these maps. |
+| `bounty.disabled-maps` | `[hub]` | Bounties can't be placed on these maps (the hub); a bounty is claimed on the map it was placed on. |
 | `bounty.menu` | `true` | `/bounty list` as a menu. |
 | `bounty.discord` | `true` | Announce in Discord. |
 
@@ -350,6 +353,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `donation-shop.enabled` | `false` | On/off. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Command. |
 | `donation-shop.currency` | `rubies` | Default currency of the items. |
+| `donation-shop.disabled-maps` | `[hub]` | Maps where `shops.default` doesn't open (a map's own section, `shops.hub`, still works). |
 
 **Subscriptions** — regular payments: claim rent, VIP fee, anything. `/subscriptions` — what is charged and when.
 
@@ -853,4 +857,4 @@ Also: `treasury.collect.casino` (`true`) — the jackpot and RPS fee goes to the
 
 **prices.yml** — `default:` prices on every map (`WHEAT: 2`); `maps: <map>:` own prices for a map, `0` — not bought there. Items not listed are not bought. Names: Minecraft materials.
 
-**shop.yml** — `rows` of the menu, then `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (who may buy), `once` (`true` — one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`).
+**shop.yml** — `rows` of the menu, then `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (who may buy), `once` (`true` — one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`). Since 1.3.4 the same is grouped by map under `shops.<map>` (`hub`, `default`, your own), with `title`, `rows` and `delivery` (`map` / `now`) per shop; an item can override `delivery`.

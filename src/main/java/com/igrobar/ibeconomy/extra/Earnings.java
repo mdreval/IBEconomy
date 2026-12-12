@@ -89,7 +89,7 @@ public final class Earnings extends Feature implements Listener {
 
     /** Платят ли на этой карте. / Whether this map pays. */
     boolean paysOn(String group) {
-        if (this.onMap(this.list("disabled-maps"), group)) {
+        if (this.onMap(this.list("disabled-maps"), group) || this.plugin.noIncome(this.currency(), group)) {
             return false;
         }
         return this.list("maps").isEmpty() || this.onMap(this.list("maps"), group);

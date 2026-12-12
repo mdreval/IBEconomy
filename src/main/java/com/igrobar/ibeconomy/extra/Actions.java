@@ -33,12 +33,53 @@ public final class Actions {
                 names.add("case:" + id);
             }
             names.add("casino");
+            names.add("casino:menu");
             for (String id : plugin.extras().casino().gameIds()) {
                 names.add("casino:" + id);
             }
         }
         names.add("command:");
         names.add("console:");
+        return names;
+    }
+
+    /**
+     * Подсказки с учётом набранного: после «case:donate» или «casino:crash» — ещё и с картой («case:donate:virus»).
+     * Карты, закрытые в cases/casino.disabled-maps, не подсказываются.
+     * Suggestions for what is typed: after "case:donate" or "casino:crash" — also with a map ("case:donate:virus").
+     */
+    public static List<String> complete(IBEconomy plugin, String typed) {
+        List<String> names = complete(plugin);
+        if (typed == null || plugin.extras() == null) {
+            return names;
+        }
+        String low = typed.toLowerCase(java.util.Locale.ROOT);
+        int first = low.indexOf(':');
+        if (first < 0) {
+            return names;
+        }
+        if (low.startsWith("shop:")) {
+            for (String map : plugin.extras().shop().shopMaps()) {
+                names.add("shop:" + map);
+            }
+            return names;
+        }
+        String base = low.substring(0, first);
+        int second = low.indexOf(':', first + 1);
+        String id = second < 0 ? low.substring(first + 1) : low.substring(first + 1, second);
+        boolean known = base.equals("case") ? plugin.extras().cases().template(id) != null
+                : base.equals("casino") && (id.equals("menu") || plugin.extras().casino().game(id) != null);
+        if (!known) {
+            return names;
+        }
+        for (String map : plugin.service().groups().names()) {
+            String group = plugin.service().groups().resolve(map);
+            boolean allowed = base.equals("case") ? plugin.extras().cases().mapAllowed(group == null ? map : group)
+                    : plugin.extras().casino().mapAllowed(group == null ? map : group);
+            if (allowed) {
+                names.add(base + ":" + id + ":" + (map.endsWith("_group") ? map.substring(0, map.length() - 6) : map));
+            }
+        }
         return names;
     }
 
@@ -170,7 +211,7 @@ public final class Actions {
                     player.getUniqueId(), player.getName(), null, 0));
             case "shop" -> {
                 if (extras.shop().enabled()) {
-                    extras.shop().open(player);
+                    extras.shop().open(player, rest); // shop:<карта> — магазин этой карты / that map's shop
                 } else {
                     plugin.lang().send(player, "feature-disabled");
                 }

@@ -75,6 +75,7 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 | `external-mode.disable-own-balance-commands` | `true` | Gdy pieniądze trzyma inny plugin, nasze `/balance /pay /baltop /paytoggle /eco` nie są rejestrowane, żeby się nie gryzły. |
 | `world-groups` | `{}` | Mapy. Światy jednej grupy mają wspólne saldo: `survival_group: [survival, survival_nether, survival_the_end]`. Światy spoza listy należą do `default`. Nie zmieniaj nazwy grupy, na której są już pieniądze. |
 | `group-names` | `{}` | Nazwy map dla graczy: `survival_group: "Survival"` albo po jednej na język (`en: "Anarchy"`, `pl: "Anarchia"`). |
+| `no-income-maps` | `[hub]` | na tych mapach nie zarobisz pieniędzy mapy: `/sell` i sell all, tabliczki sprzedaży, handlarze bez własnej mapy, moby i ruda, wymiana na dolary, kredyty, realizacja czeków, kody promo na dolary. Rubiny (waluta wspólna) nie są ograniczone. `[]` — bez limitu. |
 | `storage.type` | `sqlite` | `sqlite` — plik `data.db`, nic do ustawiania. `mysql` — MySQL/MariaDB (potrzebne do sieci serwerów). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Połączenie MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Dodatkowe opcje połączenia. |
@@ -166,6 +167,7 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 | `exchange.enabled` | `true` | Wł./wył. |
 | `exchange.fee-percent` | `0` | Prowizja w procentach (do skarbca). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` znaczy 1 a = N b. Działają tylko wymienione kierunki. Nie pozwalaj na wymianę w obie strony między walutą „na mapę" a walutą całego serwera, bo pieniądze przejdą między mapami. |
+| `exchange.credit-maps` | `[]` | Mapy przycisków przy wymianie w hubie (`no-income-maps`): `/exchange` pyta tam na czacie, na którą mapę wpłacić dolary, jak `/daily`; także od razu `/exchange rubies dollars 5 virus`. `[]` — wszystkie mapy poza `no-income-maps`. |
 
 <a id="service"></a>
 ## Discord, kopie zapasowe, menu admina, wspólne konta, ochrona, panel WWW
@@ -287,6 +289,7 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `bounty.fee-percent` | `5` | Prowizja przy wystawieniu (do skarbca). |
 | `bounty.expire-days` | `7` | Nieodebrane nagrody wracają do wystawiających. |
 | `bounty.maps` | `[]` | Tylko na tych mapach. |
+| `bounty.disabled-maps` | `[hub]` | Tu nie można wystawić nagrody (hub); nagrodę odbiera się na mapie, na której ją wystawiono. |
 | `bounty.menu` | `true` | `/bounty list` jako menu. |
 | `bounty.discord` | `true` | Ogłaszać na Discordzie. |
 
@@ -352,6 +355,7 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `donation-shop.enabled` | `false` | Wł./wył. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Komenda. |
 | `donation-shop.currency` | `rubies` | Domyślna waluta towarów. |
+| `donation-shop.disabled-maps` | `[hub]` | Mapy, gdzie `shops.default` się nie otwiera (własna sekcja mapy, `shops.hub`, działa). |
 
 **Subskrypcje** — regularne płatności: czynsz za działkę, opłata VIP, cokolwiek. `/subscriptions` — co i kiedy zostanie pobrane.
 
@@ -859,4 +863,4 @@ Także: `treasury.collect.casino` (`true`) — opłata jackpota i KPN trafia do 
 
 **prices.yml** — `default:` ceny na wszystkich mapach (`WHEAT: 2`); `maps: <mapa>:` własne ceny dla mapy, `0` — tam nie kupowane. Przedmioty spoza listy nie są kupowane. Nazwy: materiały Minecraft.
 
-**shop.yml** — `rows` menu, potem `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsola, `%player%`), `permission` (kto może kupić), `once` (`true` — jeden zakup na gracza). Teksty w języku gracza: `{t:klucz}` — linia z `lang/*.yml`, `{key:<szablon>}` — nazwa klucza do tej skrzynki. Klucze do skrzynek w sklepie są przedmiotami (`... 1 item`).
+**shop.yml** — `rows` menu, potem `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsola, `%player%`), `permission` (kto może kupić), `once` (`true` — jeden zakup na gracza). Teksty w języku gracza: `{t:klucz}` — linia z `lang/*.yml`, `{key:<szablon>}` — nazwa klucza do tej skrzynki. Klucze do skrzynek w sklepie są przedmiotami (`... 1 item`). Od 1.3.4 to samo jest pogrupowane według map w `shops.<mapa>` (`hub`, `default`, własne), każdy sklep ma `title`, `rows` i `delivery` (`map` / `now`); towar może mieć własne `delivery`.

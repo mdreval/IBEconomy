@@ -75,6 +75,7 @@
 | `external-mode.disable-own-balance-commands` | `true` | 当其他插件保管钱时，不注册我们的 `/balance /pay /baltop /paytoggle /eco`，避免冲突。 |
 | `world-groups` | `{}` | 地图。同组的世界共享余额：`survival_group: [survival, survival_nether, survival_the_end]`。未列出的世界属于 `default` 组。不要重命名已有钱的组。 |
 | `group-names` | `{}` | 玩家看到的地图名称：`survival_group: "生存"`，或按语言分别写（`en: "Anarchy"`、`zh: "无政府"`）。 |
+| `no-income-maps` | `[hub]` | 这些地图上无法赚取按地图的货币：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码。红宝石（全局货币）不受限制。`[]` —— 不限制。 |
 | `storage.type` | `sqlite` | `sqlite` —— `data.db` 文件，无需设置。`mysql` —— MySQL/MariaDB（服务器网络需要）。 |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL 连接。 |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | 额外的连接参数。 |
@@ -166,6 +167,7 @@
 | `exchange.enabled` | `true` | 开/关。 |
 | `exchange.fee-percent` | `0` | 手续费百分比（进入国库）。 |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` 表示 1 a = N b。只有列出的方向可用。不要在"按地图"货币和全服货币之间允许双向兑换，否则钱会在地图间流动。 |
+| `exchange.credit-maps` | `[]` | 在大厅（`no-income-maps`）兑换时的地图按钮：那里 `/exchange` 会在聊天中询问美元存入哪张地图，与 `/daily` 相同；也可直接 `/exchange rubies dollars 5 virus`。`[]` —— 除 `no-income-maps` 外的所有地图。 |
 
 <a id="service"></a>
 ## Discord、备份、管理菜单、共享账户、保护、网页面板
@@ -287,6 +289,7 @@
 | `bounty.fee-percent` | `5` | 发布时的手续费（进入国库）。 |
 | `bounty.expire-days` | `7` | 无人领取的悬赏退回给发布者。 |
 | `bounty.maps` | `[]` | 只在这些地图。 |
+| `bounty.disabled-maps` | `[hub]` | 不能在这些地图悬赏（大厅）；悬赏在发布它的地图领取。 |
 | `bounty.menu` | `true` | `/bounty list` 以菜单显示。 |
 | `bounty.discord` | `true` | 在 Discord 公告。 |
 
@@ -352,6 +355,7 @@
 | `donation-shop.enabled` | `false` | 开/关。 |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | 命令。 |
 | `donation-shop.currency` | `rubies` | 商品默认货币。 |
+| `donation-shop.disabled-maps` | `[hub]` | 不打开 `shops.default` 的地图（地图自己的分区，如 `shops.hub`，仍然可用）。 |
 
 **订阅** —— 定期付款：领地租金、VIP 费用，什么都行。`/subscriptions` —— 查看扣什么、何时扣。
 
@@ -859,4 +863,4 @@
 
 **prices.yml** —— `default:` 所有地图的价格（`WHEAT: 2`）；`maps: <地图>:` 某张地图自己的价格，`0` —— 该地图不收购。未列出的物品不收购。名称为 Minecraft 材料名。
 
-**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。
+**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。自 1.3.4 起，同样的内容按地图放在 `shops.<地图>` 下（`hub`、`default`、你自己的），每个商店有 `title`、`rows` 和 `delivery`（`map` / `now`）；单个商品可以覆盖 `delivery`。

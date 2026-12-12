@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Zarabianie
 
+**Brak dolarów w hubie.** `no-income-maps: [hub]` w `config.yml` — na tych mapach nie zarobisz pieniędzy mapy: `/sell` i sell all, tabliczki sprzedaży, handlarze bez własnej mapy, moby i ruda, wymiana na dolary, kredyty, realizacja czeków, kody promo na dolary. Rubiny (waluta wspólna) nie są ograniczone. `[]` — bez limitu. W hubie `/exchange` pokazuje na czacie przyciski map (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Nagroda za czas gry
 
@@ -636,6 +638,8 @@ Gracze składają się razem: `/goal` pokazuje paski postępu, `/goal give fount
 
 `/donateshop` — menu z `shop.yml`. Każdy towar: slot, ikona, nazwa, opis (`%price%`), cena, waluta, komendy konsoli (`%player%`, `%uuid%`), uprawnienie i `once` (jeden zakup na gracza). Teksty w języku gracza: `{t:klucz}` — linia z `lang/*.yml`, `{key:<szablon>}` — nazwa klucza do tej skrzynki. Klucze do skrzynek w sklepie są przedmiotami (`... 1 item`).
 
+**Własny sklep na każdej mapie (1.3.4).** `shops:` w `shop.yml` trzyma sklep każdej mapy: `shops.hub` — tylko rangi (VIP, VIP+, Premium, Deluxe, Legend, Ultra za rubiny, wydawane od razu), `shops.default` — klucze i zestawy dla każdej mapy bez własnej sekcji, z nazwą mapy w tytule; dla własnej mapy dodaj `shops.virus:` itd. Pieniądze pobiera się na mapie sklepu. `/donateshop virus`, przycisk `shop:virus` lub `/ibholo create shop virus` otwierają sklep Virusa skądkolwiek; towar kupiony w hubie dla innej mapy czeka, aż gracz na nią wejdzie (`delivery: map`, rangi — `delivery: now`). `donation-shop.disabled-maps: [hub]` — tam `shops.default` się nie otwiera. Stary `shop.yml` (samo `items`) przy starcie zmienia się sam: twoje towary trafiają do `shops.default`, dochodzi sklep huba, stary plik zostaje jako `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Sklep dotacji · pożyczki</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ Wbudowane (TextDisplay, bez pluginu hologramów), dowolnie wiele, na każdej map
 | `lottery` | pula i licznik losowania; klik — kup los | `/ibholo create lottery` |
 | `casino` | top 3 zwycięzców: bez mapy — wszystkie mapy, z mapą — ta mapa (`/ibholo create casino virus`); klik — menu kasyna | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | gry kasyna: zakłady, pula, mnożnik, licznik obrotu ([więcej](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | sklep za donate; z mapą — sklep tej mapy skądkolwiek (też z huba), klik — otwórz | `/ibholo create shop virus` |
 | `toprewards` | nagrody tygodnia i miesiąca, czas do wypłaty | `/ibholo create toprewards` |
 | `halloffame` | top 3 ostatniego sezonu | `/ibholo create halloffame anarchy` |
 | `bounties` | 5 najwyższych nagród za głowę | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ Wszystkie animacje wyłączone: `holograms.animations: false`. Teksty, kolory, i
 
 Prawy klik otwiera menu: hologram `top` — top, `lottery` — zakup losu, `daily` — nagrodę. Dowolny hologram: `/ibholo set <nazwa> click <akcja>`; osobny przycisk: `/ibholo create button <akcja>`. Top otwiera top mapy, którą pokazuje (top Anarchii w hubie otwiera top Anarchii). Kliknięcia w wymianę, cel, loterię, ubezpieczenie i nagrody za głowę wysyłają też przyciski na czat, które wstawiają komendę do linii czatu — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — gracz ją uzupełnia i naciska Enter.
 
-Akcje: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<komenda gracza>`, `console:<komenda konsoli z %player%>`. Te same akcje otwierają menu z NPC innych pluginów: `ibe open %player% <akcja>`.
+Akcje: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<komenda gracza>`, `console:<komenda konsoli z %player%>`. Te same akcje otwierają menu z NPC innych pluginów: `ibe open %player% <akcja>`.
 
 > [!NOTE]
 > Gracze Bedrock (Geyser) mogą nie móc kliknąć hologramu — postaw obok [handlarza](#traders) jako zapas.
@@ -973,7 +978,7 @@ Własne skrzynki, bez CrateReloaded i innych pluginów. Spójrz na dowolny blok 
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Pięć wbudowanych skrzynek: napis u góry, cząsteczki wokół — każda ma swoje</sub></p>
 
-**Za jaką mapę.** Cena i nagrody pieniężne skrzynki idą na mapę, na której stoi. Skrzynka w hubie może płacić na inną mapę: `/ibcase create spawn1 donate virus` — otwierana w hubie, a cena i pieniądze idą na «Virus». `cases.disabled-maps: [hub]` — skrzynki nie działają dla tych map: stara skrzynka w hubie bez mapy mówi o tym graczom, a admin widzi, jak ją postawić ponownie (`/ibcase delete spawn1`, potem `/ibcase create spawn1 donate virus`). `/ibcase list` pokazuje mapę każdej skrzynki.
+**Za jaką mapę.** Cena i nagrody pieniężne skrzynki idą na mapę, na której stoi. Skrzynka w hubie może płacić na inną mapę: `/ibcase create spawn1 donate virus` — otwierana w hubie, a cena i pieniądze idą na «Virus». `cases.disabled-maps: [hub]` — skrzynki nie działają dla tych map: stara skrzynka w hubie bez mapy mówi o tym graczom, a admin widzi, jak ją postawić ponownie (`/ibcase delete spawn1`, potem `/ibcase create spawn1 donate virus`). `/ibcase list` pokazuje mapę każdej skrzynki. Przycisk lub NPC też otwiera skrzynkę za mapę: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (Tab podpowiada mapy). Przedmioty, totemy, doświadczenie i komendy z takiej skrzyni czekają, aż gracz wejdzie na tę mapę (ekwipunki map są osobne); pieniądze trafiają tam od razu.
 
 <a id="case-animations"></a>
 ### Animacje

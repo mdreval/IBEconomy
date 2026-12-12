@@ -24,92 +24,198 @@
 #   item — as a key item (seen in the inventory, can be passed on); without item — a virtual key (in the database, never lost).
 # Texts in the player's language: {t:key} — a line from lang/*.yml, {key:template} — the name of that case's key.
 
-title: "{t:shop-title}"
-rows: 3
+# ----------------------------------------------------------------------------
+# Магазины по картам (1.3.4) / Shops per map (1.3.4)
+# ----------------------------------------------------------------------------
+# shops.<карта>  — свой магазин карты (карта: группа, коротко — virus, survival — или мир). Можно сколько угодно.
+# shops.default  — магазин всех карт, у которых нет своего раздела; в заголовке — название карты (%map%).
+# shops.hub      — магазин хаба: только привилегии (их выдача не зависит от карты). Без раздела hub магазин
+#                  на хабе закрыт (donation-shop.disabled-maps в config.yml).
+# Деньги списываются на карте магазина. Кнопка или голограмма с картой открывает магазин этой карты откуда угодно:
+#   /ibholo create shopvirus shop virus,  /ibholo create btn button shop:virus,  /donateshop virus
+# delivery — когда выполнять команды: map — на карте магазина (купил из хаба — товар ждёт, пока игрок туда зайдёт),
+#            now — сразу (привилегии, права). Ставится на весь магазин или на отдельный товар.
+# once — «один раз» считается отдельно на каждой карте.
+#
+# shops.<map>   — a map's own shop (map: a group, short — virus, survival — or a world). As many as you like.
+# shops.default — the shop of every map without its own section; the title shows the map name (%map%).
+# shops.hub     — the hub shop: privileges only (they don't depend on the map). Without a hub section the shop is
+#                 closed in the hub (donation-shop.disabled-maps in config.yml).
+# The money is taken on the shop's map. A button or hologram with a map opens that map's shop from anywhere.
+# delivery — when the commands run: map — on the shop's map (bought from the hub — the goods wait until the player
+#            enters that map), now — at once (privileges, permissions). Set for the whole shop or one item.
+# once — "only once" counts separately on every map.
+# Привилегии ниже — группы LuckPerms (vip, vipplus, premium, deluxe, legend, ultra): переименуйте под свой сервер.
+# The privileges below are LuckPerms groups (vip, vipplus, premium, deluxe, legend, ultra): rename them for your server.
 
-items:
-  vip:
-    slot: 10
-    icon: GOLD_INGOT
-    name: "&6VIP (30 дней / 30 days)"
-    lore:
-      - "&7Префикс и /kit vip"
-      - "&7Prefix and /kit vip"
-      - ""
-      - "&e{t:shop-price}: &f%price%"
-    price: 300
-    currency: ""
-    commands:
-      - "lp user %player% parent addtemp vip 30d"
-    permission: ""
-    once: false
-  key-common:
-    slot: 12
-    icon: TRIPWIRE_HOOK
-    name: "&b{key:common}"
-    lore:
-      - "{t:shop-key-lore}"
-      - ""
-      - "&e{t:shop-price}: &f%price%"
-    price: 500
-    currency: "dollars"
-    commands:
-      - "ibcase givekey %player% common 1 item"
-    permission: ""
-    once: false
-  key-rare:
-    slot: 13
-    icon: TRIPWIRE_HOOK
-    name: "&b{key:rare}"
-    lore:
-      - "{t:shop-key-lore}"
-      - ""
-      - "&e{t:shop-price}: &f%price%"
-    price: 2500
-    currency: "dollars"
-    commands:
-      - "ibcase givekey %player% rare 1 item"
-    permission: ""
-    once: false
-  key-donate:
-    slot: 14
-    icon: TRIPWIRE_HOOK
-    name: "&b{key:donate}"
-    lore:
-      - "{t:shop-key-lore}"
-      - ""
-      - "&e{t:shop-price}: &f%price%"
-    price: 50
-    currency: ""
-    commands:
-      - "ibcase givekey %player% donate 1 item"
-    permission: ""
-    once: false
-  key-legendary:
-    slot: 15
-    icon: TRIPWIRE_HOOK
-    name: "&b{key:legendary}"
-    lore:
-      - "{t:shop-key-lore}"
-      - ""
-      - "&e{t:shop-price}: &f%price%"
-    price: 200
-    currency: ""
-    commands:
-      - "ibcase givekey %player% legendary 1 item"
-    permission: ""
-    once: false
-  starter:
-    slot: 16
-    icon: CHEST
-    name: "&aСтартовый набор / Starter kit"
-    lore:
-      - "&7Только один раз / Only once"
-      - "&e{t:shop-price}: &f%price%"
-    price: 20
-    currency: ""
-    commands:
-      - "give %player% iron_sword 1"
-      - "give %player% bread 32"
-    permission: ""
-    once: true
+shops:
+  hub:
+    title: "{t:shop-hub-title}"
+    rows: 3
+    delivery: now
+    items:
+      vip:
+        slot: 10
+        icon: GOLD_INGOT
+        name: "&6VIP &7(30 {t:shop-days})"
+        lore:
+          - "{t:shop-rank-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 300
+        currency: ""
+        commands:
+          - "lp user %player% parent addtemp vip 30d"
+        permission: ""
+        once: false
+      vipplus:
+        slot: 11
+        icon: GOLD_BLOCK
+        name: "&eVIP+ &7(30 {t:shop-days})"
+        lore:
+          - "{t:shop-rank-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 500
+        currency: ""
+        commands:
+          - "lp user %player% parent addtemp vipplus 30d"
+        permission: ""
+        once: false
+      premium:
+        slot: 12
+        icon: DIAMOND
+        name: "&bPremium &7(30 {t:shop-days})"
+        lore:
+          - "{t:shop-rank-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 800
+        currency: ""
+        commands:
+          - "lp user %player% parent addtemp premium 30d"
+        permission: ""
+        once: false
+      deluxe:
+        slot: 14
+        icon: EMERALD
+        name: "&aDeluxe &7(30 {t:shop-days})"
+        lore:
+          - "{t:shop-rank-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 1200
+        currency: ""
+        commands:
+          - "lp user %player% parent addtemp deluxe 30d"
+        permission: ""
+        once: false
+      legend:
+        slot: 15
+        icon: NETHER_STAR
+        name: "&dLegend &7(30 {t:shop-days})"
+        lore:
+          - "{t:shop-rank-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 2000
+        currency: ""
+        commands:
+          - "lp user %player% parent addtemp legend 30d"
+        permission: ""
+        once: false
+      ultra:
+        slot: 16
+        icon: DRAGON_EGG
+        name: "&cUltra &7(30 {t:shop-days})"
+        lore:
+          - "{t:shop-rank-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 3000
+        currency: ""
+        commands:
+          - "lp user %player% parent addtemp ultra 30d"
+        permission: ""
+        once: false
+  default:
+    title: "{t:shop-title-map}"
+    rows: 3
+    delivery: map
+    items:
+      key-common:
+        slot: 12
+        icon: TRIPWIRE_HOOK
+        name: "&b{key:common}"
+        lore:
+          - "{t:shop-key-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 500
+        currency: "dollars"
+        commands:
+          - "ibcase givekey %player% common 1 item"
+        permission: ""
+        once: false
+      key-rare:
+        slot: 13
+        icon: TRIPWIRE_HOOK
+        name: "&b{key:rare}"
+        lore:
+          - "{t:shop-key-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 2500
+        currency: "dollars"
+        commands:
+          - "ibcase givekey %player% rare 1 item"
+        permission: ""
+        once: false
+      key-donate:
+        slot: 14
+        icon: TRIPWIRE_HOOK
+        name: "&b{key:donate}"
+        lore:
+          - "{t:shop-key-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 50
+        currency: ""
+        commands:
+          - "ibcase givekey %player% donate 1 item"
+        permission: ""
+        once: false
+      key-legendary:
+        slot: 15
+        icon: TRIPWIRE_HOOK
+        name: "&b{key:legendary}"
+        lore:
+          - "{t:shop-key-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 200
+        currency: ""
+        commands:
+          - "ibcase givekey %player% legendary 1 item"
+        permission: ""
+        once: false
+      starter:
+        slot: 16
+        icon: CHEST
+        name: "&aСтартовый набор / Starter kit"
+        lore:
+          - "&7Только один раз / Only once"
+          - "&e{t:shop-price}: &f%price%"
+        price: 20
+        currency: ""
+        commands:
+          - "give %player% iron_sword 1"
+          - "give %player% bread 32"
+        permission: ""
+        once: true
+  # Свой магазин карты — скопируйте сюда default и поменяйте товары / A map's own shop — copy default here and change it:
+  # virus:
+  #   title: "{t:shop-title-map}"
+  #   rows: 3
+  #   delivery: map
+  #   items: {...}

@@ -75,6 +75,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `external-mode.disable-own-balance-commands` | `true` | Parayı başka eklenti tutarken çakışmasın diye bizim `/balance /pay /baltop /paytoggle /eco` komutlarımız kaydedilmez. |
 | `world-groups` | `{}` | Haritalar. Bir gruptaki dünyalar bakiyeyi paylaşır: `survival_group: [survival, survival_nether, survival_the_end]`. Listede olmayan dünyalar `default` grubundadır. İçinde para olan bir grubun adını değiştirmeyin. |
 | `group-names` | `{}` | Oyuncuların gördüğü harita adları: `survival_group: "Hayatta Kalma"` ya da dil başına bir tane (`en: "Anarchy"`, `tr: "Anarşi"`). |
+| `no-income-maps` | `[hub]` | içindeki `no-income-maps: [hub]` — bu haritalarda harita parası kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları. Yakutlar (ortak para) sınırlanmaz. `[]` — sınır yok. |
 | `storage.type` | `sqlite` | `sqlite` — `data.db` dosyası, ayar gerekmez. `mysql` — MySQL/MariaDB (sunucu ağı için gerekli). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL bağlantısı. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Ek bağlantı seçenekleri. |
@@ -166,6 +167,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `exchange.enabled` | `true` | Açık/kapalı. |
 | `exchange.fee-percent` | `0` | Yüzde ücret (hazineye). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N`, 1 a = N b demektir. Yalnızca listelenen yönler çalışır. Harita başına bir para birimi ile tüm sunucunun para birimi arasında iki yönlü değişime izin vermeyin, yoksa para haritalar arasında geçer. |
+| `exchange.credit-maps` | `[]` | Hub'da (`no-income-maps`) değişimde harita düğmeleri: orada `/exchange` doları hangi haritaya yatıracağını sohbette sorar, `/daily` gibi; doğrudan `/exchange rubies dollars 5 virus` da olur. `[]` — `no-income-maps` dışındaki tüm haritalar. |
 
 <a id="service"></a>
 ## Discord, yedekler, yönetici menüsü, ortak hesaplar, koruma, web paneli
@@ -287,6 +289,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `bounty.fee-percent` | `5` | Koyarken ücret (hazineye). |
 | `bounty.expire-days` | `7` | Alınmayan ödüller koyanlara döner. |
 | `bounty.maps` | `[]` | Yalnızca bu haritalarda. |
+| `bounty.disabled-maps` | `[hub]` | Burada ödül konulamaz (hub); ödül konulduğu haritada alınır. |
 | `bounty.menu` | `true` | `/bounty list` menü olarak. |
 | `bounty.discord` | `true` | Discord'da duyur. |
 
@@ -352,6 +355,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `donation-shop.enabled` | `false` | Açık/kapalı. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Komut. |
 | `donation-shop.currency` | `rubies` | Ürünlerin varsayılan para birimi. |
+| `donation-shop.disabled-maps` | `[hub]` | `shops.default` açılmayan haritalar (haritanın kendi bölümü, `shops.hub`, çalışır). |
 
 **Abonelikler** — düzenli ödemeler: koruma kirası, VIP ücreti, ne isterseniz. `/subscriptions` — ne zaman ne çekileceği.
 
@@ -859,4 +863,4 @@ Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye 
 
 **prices.yml** — `default:` tüm haritalardaki fiyatlar (`WHEAT: 2`); `maps: <harita>:` bir haritanın kendi fiyatları, `0` — orada alınmaz. Listede olmayan eşyalar alınmaz. Adlar: Minecraft malzemeleri.
 
-**shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`).
+**shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`). 1.3.4'ten beri aynısı `shops.<harita>` altında haritalara göre gruplanır (`hub`, `default`, kendi haritaların), her mağazada `title`, `rows` ve `delivery` (`map` / `now`); bir ürün `delivery` değerini değiştirebilir.

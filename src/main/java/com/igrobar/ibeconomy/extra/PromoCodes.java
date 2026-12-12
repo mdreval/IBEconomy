@@ -121,6 +121,9 @@ public final class PromoCodes extends Feature {
         Currency currency = this.currency(code.getString("currency", ""));
         BigDecimal amount = currency.scale(this.money(code, "amount", "0"));
         String group = currency.storageGroup(this.plugin.service().groupOf(uuid));
+        if (amount.signum() > 0 && this.plugin.noIncome(player, currency, group)) {
+            return; // промокод на доллары — не в хабе / a dollar promo code — not in the hub
+        }
         try {
             this.storage().addRecord(KIND, uuid, group, currency.id(), amount, name, 0L);
         } catch (SQLException exception) {

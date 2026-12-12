@@ -116,7 +116,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/paytoggle` | `togglepay` | Aceptar o rechazar transferencias | `ibeconomy.paytoggle` |
 | `/withdraw <cantidad> [moneda]` | `banknote` | Emitir un cheque | `ibeconomy.banknote` |
 | `/bank [deposit\|withdraw <cantidad\|all>\|upgrade\|info]` | | Banco; sin argumentos abre el menú | `ibeconomy.bank` |
-| `/exchange <de> <a> <cantidad>` | `convert` | Cambiar monedas | `ibeconomy.exchange` |
+| `/exchange <de> <a> <cantidad> [mapa]` | `convert` | Cambiar monedas | `ibeconomy.exchange` |
 | `/payrequest <jugador> <cantidad> [moneda]` | `requestmoney` | Pedir un pago (botones Pagar / Rechazar) | `ibeconomy.payrequest` |
 | `/history [moneda] [página]` | `transactions` | Tu historial en un menú | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Cuentas compartidas: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
@@ -133,7 +133,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/crash [cantidad [auto]]` · `cashout` · `/roulette [<red\|black\|green> <cantidad>]` | | Crash, ruleta | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [cantidad [minas]]` · `/tower [cantidad [easy\|medium\|hard]]` · `/blackjack [cantidad]` | `bj` | Minas, torre, blackjack contra el servidor | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<objeto>]` · `/worth [objeto]` | | Vender objetos al servidor, ver precios | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop` | `dshop` | Tienda de donación | `ibeconomy.shop` |
+| `/donateshop [mapa]` | `dshop` | Tienda de donación | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Tus pagos periódicos | `ibeconomy.subscriptions` |
 | `/coins withdraw <cantidad>` · `deposit [hand\|all]` | `coin` | Monedas físicas | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <cantidad>]` | `cbank` | Banco del clan (retirar: solo el líder) | `ibeconomy.clanbank` |

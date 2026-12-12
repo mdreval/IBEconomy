@@ -597,6 +597,31 @@ templates:
       - "&7%ibeco_balances%"
       - "&7{t:ht-online}: &f{online}"   # ht-online: «Игроков в сети» / "Players online"
 
+  # ---------------------------------------------------------------- донат-магазин / donation shop (1.3.4)
+  # /ibholo create shop virus — магазин карты Вирус (деньги Вируса, товар выдаётся на Вирусе) даже в хабе;
+  # без карты — магазин той карты, где стоит игрок. / /ibholo create shop virus — the Virus shop (Virus money,
+  # goods given on Virus) even in the hub; without a map — the shop of the map the player stands on.
+  shop:
+    needs: none
+    icon: EMERALD
+    icon-motion: spin
+    background: "#A0145028"
+    width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: shop
+    lines:
+      - "{anim:shimmer,#50C878,#FFFFFF,bold:✦ {t:ht-shop-title} ✦}"   # ht-shop-title: «Донат-магазин» / "Donation shop"
+      - "&7{map}"
+      - "{line}"
+      - "&7{t:ht-shop-line}"   # ht-shop-line: «Ключи, наборы и привилегии» / "Keys, kits and privileges"
+      - "{line}"
+      - "{anim:blink,&a:{t:ht-shop-hint}}"   # ht-shop-hint: «Нажми, чтобы открыть магазин!» / "Click to open the shop!"
   # ---------------------------------------------------------------- кнопки / buttons
   button:
     needs: action

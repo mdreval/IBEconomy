@@ -306,6 +306,9 @@ public final class SellShop extends Feature {
             return;
         }
         Currency currency = this.currency();
+        if (this.plugin.noIncome(player, currency, currency.storageGroup(group))) {
+            return; // no-income-maps (хаб): долларов тут не заработать / no dollars to earn here
+        }
         PlayerInventory inventory = player.getInventory();
         List<Integer> slots = new ArrayList<>();
         Material only = null;

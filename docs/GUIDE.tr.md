@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Para kazanmak
 
+**Hub'da dolar kazanılmaz.** `config.yml` içindeki `no-income-maps: [hub]` — bu haritalarda harita parası kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları. Yakutlar (ortak para) sınırlanmaz. `[]` — sınır yok. Hub'da `/exchange` sohbette harita düğmeleri sunar (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Oyun süresi ödülü
 
@@ -636,6 +638,8 @@ Oyuncular birlikte katkıda bulunur: `/goal` ilerleme çubuklarını gösterir, 
 
 `/donateshop` — `shop.yml` dosyasından bir menü. Her ürün: slot, simge, ad, açıklama (`%price%`), fiyat, para birimi, konsol komutları (`%player%`, `%uuid%`), yetki ve `once` (oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`).
 
+**Her haritaya kendi mağazası (1.3.4).** `shop.yml` içindeki `shops:` her haritanın mağazasını tutar: `shops.hub` — yalnızca rütbeler (yakut karşılığı VIP, VIP+, Premium, Deluxe, Legend, Ultra, hemen verilir), `shops.default` — kendi bölümü olmayan her harita için anahtarlar ve kitler, başlıkta harita adı; kendi haritan için `shops.virus:` vb. ekle. Para mağazanın haritasından alınır. `/donateshop virus`, `shop:virus` düğmesi veya `/ibholo create shop virus` Virus mağazasını her yerden açar; hub'dan başka harita için alınan ürün oyuncu o haritaya girene kadar bekler (`delivery: map`, rütbeler — `delivery: now`). `donation-shop.disabled-maps: [hub]` — orada `shops.default` açılmaz. Eski bir `shop.yml` (yalnızca `items`) açılışta kendiliğinden dönüştürülür: ürünlerin `shops.default` içine gider, hub mağazası eklenir, eski dosya `shop-old.yml` olarak saklanır.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Bağış mağazası · krediler</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritad
 | `lottery` | ödül havuzu ve çekiliş sayacı; tıkla — bilet al | `/ibholo create lottery` |
 | `casino` | ilk 3 kazanan: haritasız — tüm haritalar, haritayla — o harita (`/ibholo create casino virus`); tıkla — kumarhane menüsü | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | kumarhane oyunları: bahisler, kasa, çarpan, dönüş sayacı ([fazlası](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | bağış mağazası; haritayla — o haritanın mağazası her yerden (hub dahil), tıkla — aç | `/ibholo create shop virus` |
 | `toprewards` | haftanın ve ayın ödülleri, ödemeye kalan süre | `/ibholo create toprewards` |
 | `halloffame` | son sezonun ilk 3'ü | `/ibholo create halloffame anarchy` |
 | `bounties` | en yüksek 5 ödül | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, sim
 
 Sağ tık bir menü açar: `top` hologramı topu, `lottery` — bileti, `daily` — ödülü açar. Herhangi bir hologram: `/ibholo set <ad> click <eylem>`; ayrı düğme: `/ibholo create button <eylem>`. Bir top, gösterdiği haritanın topunu açar (hub'daki Anarşi topu Anarşi topunu açar). Döviz, hedef, piyango, sigorta ve ödül tıklamaları ayrıca sohbete, komutu sohbet satırına koyan düğmeler gönderir — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; oyuncu tamamlar ve Enter'a basar.
 
-Eylemler: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
+Eylemler: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
 
 > [!NOTE]
 > Bedrock (Geyser) oyuncuları hologramlara tıklayamayabilir — yedek olarak yanına bir [tüccar](#traders) koy.
@@ -973,7 +978,7 @@ Kendi kasalarınız, CrateReloaded ya da başka eklenti olmadan. Herhangi bir bl
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Beş hazır kasa: üstte yazı, çevrede parçacıklar — her birinin kendine ait</sub></p>
 
-**Hangi harita.** Kasanın fiyatı ve para ödülleri kasanın durduğu haritaya gider. Hub'daki bir kasa başka haritaya ödeyebilir: `/ibcase create spawn1 donate virus` — hub'da açılır, fiyat ve para «Virus» üzerinden gider. `cases.disabled-maps: [hub]` — bu haritalar için kasalar çalışmaz: hub'daki eski haritasız kasa bunu oyunculara söyler, yönetici yeniden nasıl koyacağını görür (`/ibcase delete spawn1`, sonra `/ibcase create spawn1 donate virus`). `/ibcase list` her kasanın haritasını gösterir.
+**Hangi harita.** Kasanın fiyatı ve para ödülleri kasanın durduğu haritaya gider. Hub'daki bir kasa başka haritaya ödeyebilir: `/ibcase create spawn1 donate virus` — hub'da açılır, fiyat ve para «Virus» üzerinden gider. `cases.disabled-maps: [hub]` — bu haritalar için kasalar çalışmaz: hub'daki eski haritasız kasa bunu oyunculara söyler, yönetici yeniden nasıl koyacağını görür (`/ibcase delete spawn1`, sonra `/ibcase create spawn1 donate virus`). `/ibcase list` her kasanın haritasını gösterir. Düğme veya NPC de bir harita için kasa açar: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (Tab haritaları önerir). Böyle bir kasadan çıkan eşyalar, totemler, XP ve komutlar oyuncu o haritaya girene kadar bekler (harita envanterleri ayrıdır); para oraya hemen gider.
 
 <a id="case-animations"></a>
 ### Animasyonlar

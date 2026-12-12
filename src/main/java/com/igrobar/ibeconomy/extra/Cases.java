@@ -176,6 +176,8 @@ public final class Cases extends Feature implements Listener {
     private final Map<String, Placed> placed = new LinkedHashMap<>();
     private final Map<String, View> views = new ConcurrentHashMap<>();
     private final Map<UUID, Long> opening = new ConcurrentHashMap<>();
+    /** Карта текущего открытия (для выдачи приза в конце анимации). / The map of the current opening (for the prize at the end). */
+    private final Map<UUID, String> openMaps = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
     private final Map<UUID, Object> locks = new ConcurrentHashMap<>();
     /** Ключи-предметы в инвентаре для плейсхолдеров (считаются в потоке игрока). / Key items for placeholders (counted on the player's thread). */
@@ -620,6 +622,12 @@ public final class Cases extends Feature implements Listener {
      * The case's map: its own, else the map of its world; without a placed case — the player's map.
      */
     String mapOf(Placed one, Player player) {
+        if (one == null && player != null) {
+            PlayMap chosen = this.playMaps.get(player.getUniqueId());
+            if (chosen != null && chosen.until() >= System.currentTimeMillis()) {
+                return chosen.group();
+            }
+        }
         String group = one == null ? this.plugin.service().groupOf(player.getUniqueId())
                 : one.map != null ? one.map : this.plugin.service().groups().groupOf(one.block.getWorld().getName());
         return group == null ? WorldGroups.DEFAULT_GROUP : group;
@@ -1585,13 +1593,57 @@ public final class Cases extends Feature implements Listener {
     // ------------------------------------------------------------------ menu
 
     /** Открыть меню кейса без блока (голограмма, NPC, /ibe open case:&lt;шаблон&gt;). / Open a case menu without a block. */
-    public boolean openMenu(Player player, String templateId) {
+    /**
+     * Кнопка/NPC/команда: «кейс» или «кейс:карта». С картой цена и призы идут на неё, даже если игрок в хабе.
+     * A button/NPC/command: "case" or "case:map". With a map the price and prizes go to that map, even in the hub.
+     */
+    public boolean openMenu(Player player, String raw) {
+        String templateId = raw == null ? "" : raw.trim();
+        String map = null;
+        int colon = templateId.indexOf(':');
+        if (colon >= 0) {
+            map = templateId.substring(colon + 1).trim();
+            templateId = templateId.substring(0, colon).trim();
+        }
         Template template = this.template(templateId);
         if (template == null || !this.enabled) {
             return false;
         }
+        if (map != null && !map.isEmpty()) {
+            String group = this.plugin.service().groups().resolve(map);
+            if (group == null) {
+                this.send(player, "unknown-map", "%input%", map, "%maps%", String.join(", ", this.plugin.service().groups().names()));
+                return true;
+            }
+            this.playMaps.put(player.getUniqueId(), new PlayMap(group, System.currentTimeMillis() + PLAY_MAP_MILLIS));
+        } else {
+            this.playMaps.remove(player.getUniqueId());
+        }
+        if (!this.checkMap(player, null)) {
+            return true;
+        }
         this.openMenu(player, template, null);
         return true;
+    }
+
+    /** Карта, выбранная кнопкой/NPC (case:кейс:карта), и до какого времени. / The map chosen by a button/NPC. */
+    private record PlayMap(String group, long until) {
+    }
+
+    private final Map<UUID, PlayMap> playMaps = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long PLAY_MAP_MILLIS = 15 * 60 * 1000L;
+
+    @EventHandler
+    public void onCaseWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        this.playMaps.remove(event.getPlayer().getUniqueId());
+        // зашёл на карту — выдать призы, которые ждали её / entered a map — give the prizes waiting for it
+        this.join(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onCaseQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        this.playMaps.remove(event.getPlayer().getUniqueId());
+        this.openMaps.remove(event.getPlayer().getUniqueId());
     }
 
     private void openMenu(Player player, Template template, Placed one) {
@@ -1761,6 +1813,7 @@ public final class Cases extends Feature implements Listener {
         String map = this.mapOf(one, player);
         String group = currency.storageGroup(map);
         this.data(uuid, "case_map", map); // деньги-призы этого открытия идут сюда / money prizes of this opening go here
+        this.openMaps.put(uuid, map);
         switch (paid) {
             case KEY_VIRTUAL -> {
                 if (!template.key || !this.takeVirtualKey(uuid, template.id)) {
@@ -1822,7 +1875,7 @@ public final class Cases extends Feature implements Listener {
         }
         // приз записан до анимации; лимит и счётчик — только за настоящее открытие
         // the prize is recorded before the animation; the limit and counter only for a real open
-        this.addPending(uuid, template.id, reward.index);
+        this.addPending(uuid, template.id, reward.index, map);
         progress.pending = true;
         this.data(uuid, "case_day:" + template.id, today + ":" + (usedToday + 1));
         this.data(uuid, "case_opened", String.valueOf(number(this.data(uuid, "case_opened"), 0) + 1));
@@ -1911,9 +1964,15 @@ public final class Cases extends Feature implements Listener {
 
     // ------------------------------------------------------------------ pending rewards and history
 
-    private synchronized void addPending(UUID uuid, String templateId, int index) {
+    /** Запись ожидающего приза: кейс|номер|карта. / A pending prize entry: case|index|map. */
+    private synchronized void addPending(UUID uuid, String templateId, int index, String map) {
+        this.addPending(uuid, templateId, index, map, false);
+    }
+
+    /** rankGiven — ранг из приза уже выдан (он общий на сервер), при выдаче на карте его не повторять. / The rank was already given. */
+    private synchronized void addPending(UUID uuid, String templateId, int index, String map, boolean rankGiven) {
         String old = this.data(uuid, "case_pending");
-        String entry = templateId + "|" + index;
+        String entry = templateId + "|" + index + (map == null || map.isBlank() ? "" : "|" + map + (rankGiven ? "|r" : ""));
         this.data(uuid, "case_pending", old == null || old.isBlank() ? entry : old + ";" + entry);
     }
 
@@ -1923,7 +1982,15 @@ public final class Cases extends Feature implements Listener {
             return false;
         }
         List<String> parts = new ArrayList<>(List.of(old.split(";")));
-        boolean removed = parts.remove(templateId + "|" + index);
+        boolean removed = false;
+        for (int i = 0; i < parts.size(); i++) {
+            String entry = parts.get(i);
+            if (entry.equals(templateId + "|" + index) || entry.startsWith(templateId + "|" + index + "|")) {
+                parts.remove(i);
+                removed = true;
+                break;
+            }
+        }
         this.data(uuid, "case_pending", parts.isEmpty() ? null : String.join(";", parts));
         return removed;
     }
@@ -1945,8 +2012,8 @@ public final class Cases extends Feature implements Listener {
             }
             List<String[]> list = new ArrayList<>();
             for (String entry : pending.split(";")) {
-                String[] parts = entry.split("\\|", 2);
-                if (parts.length == 2) {
+                String[] parts = entry.split("\\|", 4);
+                if (parts.length >= 2) {
                     list.add(parts);
                 }
             }
@@ -1954,11 +2021,18 @@ public final class Cases extends Feature implements Listener {
             // each prize leaves the pending list only once given; unknown ones stay
             this.plugin.tasks().playerLater(player, () -> {
                 int given = 0;
+                String here = this.plugin.service().groupOf(uuid);
                 for (String[] parts : list) {
                     Template template = this.template(parts[0]);
                     int index = (int) number(parts[1], -1);
+                    // приз для другой карты молча ждёт её / a prize for another map waits for it quietly
+                    if (template != null && index >= 0 && index < template.rewards.size() && parts.length > 2 && !parts[2].isBlank()
+                            && !parts[2].equalsIgnoreCase(here) && physical(template.rewards.get(index))) {
+                        continue;
+                    }
                     if (template != null && index >= 0 && index < template.rewards.size()
-                            && this.grant(player, template, template.rewards.get(index), true)) {
+                            && this.grant(player, template, template.rewards.get(index), true, parts.length > 2 ? parts[2] : null,
+                            parts.length > 3 && parts[3].equals("r"))) {
                         given++;
                     }
                 }
@@ -2482,16 +2556,72 @@ public final class Cases extends Feature implements Listener {
     /** Конец анимации: выдать приз и объявить. / The end of the animation: give the prize and announce it. */
     private void finish(Player player, Template template, Reward prize) {
         this.opening.remove(player.getUniqueId());
-        this.grant(player, template, prize, true);
+        this.grant(player, template, prize, true, this.openMaps.remove(player.getUniqueId()));
     }
 
     // ------------------------------------------------------------------ giving the reward
 
     /** Выдать приз (поток игрока). / Give the reward (player's thread). */
     boolean grant(Player player, Template template, Reward reward, boolean fromPending) {
+        return this.grant(player, template, reward, fromPending, null);
+    }
+
+    /**
+     * Есть ли в призе вещи для инвентаря карты (предмет, тотем, опыт, команды). Ранг общий на весь сервер — не считается.
+     * Whether the prize has things for the map inventory (item, totem, xp, commands). A rank is server-wide — not counted.
+     */
+    private static boolean physical(Reward reward) {
+        return reward.item != null || !reward.totem.isEmpty() || reward.xp > 0 || !reward.commands.isEmpty();
+    }
+
+    /** Команда выдачи ранга из приза ("" — нет ранга). / The rank command of a prize ("" — no rank). */
+    private String rankCommand(Reward reward) {
+        if (reward.rank.isEmpty()) {
+            return "";
+        }
+        Rank rank = this.ranks.get(reward.rank);
+        if (rank == null) {
+            return "";
+        }
+        return reward.time.isBlank() ? rank.forever() : rank.give().replace("%time%", reward.time);
+    }
+
+    /**
+     * map — карта открытия. Кейс за другую карту (открыт в хабе): предмет, тотем, опыт и команды ждут, пока игрок
+     * зайдёт на ту карту (инвентари карт разные); деньги — на ту карту. / map — the map of the opening. A case for
+     * another map (opened in the hub): item, totem, xp and commands wait until the player enters that map.
+     */
+    boolean grant(Player player, Template template, Reward reward, boolean fromPending, String map) {
+        return this.grant(player, template, reward, fromPending, map, false);
+    }
+
+    boolean grant(Player player, Template template, Reward reward, boolean fromPending, String map, boolean rankGiven) {
         UUID uuid = player.getUniqueId();
         if (!player.isOnline() || Bukkit.getPlayer(uuid) != player) {
             return false; // вышел или перезашёл — приз в ожидании, выдастся при входе / left or relogged — stays pending
+        }
+        if (map != null && !map.isBlank() && physical(reward) && !map.equalsIgnoreCase(this.plugin.service().groupOf(uuid))) {
+            String waiting = map;
+            String rankLine = rankGiven ? "" : this.rankCommand(reward);
+            if (!rankLine.isBlank()) {
+                // ранг общий на сервер — выдаётся сразу, остальное ждёт карту / a rank is server-wide — given now, the rest waits
+                String name = player.getName();
+                this.plugin.tasks().global(() -> {
+                    String line = rankLine.replace("%player%", name).replace("%uuid%", uuid.toString());
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line);
+                });
+            }
+            boolean markRank = rankGiven || !rankLine.isBlank();
+            this.plugin.tasks().async(() -> {
+                if (fromPending) {
+                    this.removePending(uuid, template.id, reward.index);
+                }
+                this.addPending(uuid, template.id, reward.index, waiting, markRank);
+            });
+            String language = this.plugin.lang().languageOf(player);
+            this.send(player, "case-prize-waits", "%reward%", Text.color(this.rarity(reward.rarity).color() + this.rewardName(reward, language)),
+                    "%map%", this.plugin.groupDisplayName(map, player));
+            return false;
         }
         if (fromPending) {
             this.plugin.tasks().async(() -> this.removePending(uuid, template.id, reward.index));
@@ -2509,7 +2639,7 @@ public final class Cases extends Feature implements Listener {
             player.giveExpLevels(reward.xp);
         }
         List<String> commands = new ArrayList<>(reward.commands);
-        if (!reward.rank.isEmpty()) {
+        if (!reward.rank.isEmpty() && !rankGiven) {
             Rank rank = this.ranks.get(reward.rank);
             if (rank != null) {
                 String command = reward.time.isBlank() ? rank.forever() : rank.give().replace("%time%", reward.time);
@@ -2534,8 +2664,8 @@ public final class Cases extends Feature implements Listener {
         this.plugin.tasks().async(() -> {
             if (money != null && money.signum() > 0) {
                 Currency currency = this.currencyOf(reward.currency);
-                String map = this.data(uuid, "case_map");
-                String group = map == null || map.isBlank() ? this.groupAt(where, currency, player) : currency.storageGroup(map);
+                String target = map != null && !map.isBlank() ? map : this.data(uuid, "case_map");
+                String group = target == null || target.isBlank() ? this.groupAt(where, currency, player) : currency.storageGroup(target);
                 this.accounts().deposit(uuid, currency, group, money, TxType.CASE_WIN, "case", null, "case " + template.id);
             }
             if (!key.isEmpty() && this.template(key) != null) {

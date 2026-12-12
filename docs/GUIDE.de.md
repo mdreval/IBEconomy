@@ -328,6 +328,8 @@ bank:
 <a id="earning-money"></a>
 ## 5. Geld verdienen
 
+**Keine Dollar im Hub.** `no-income-maps: [hub]` in `config.yml` — auf diesen Karten lässt sich kartenbezogenes Geld nicht verdienen: `/sell` und sell all, Verkaufsschilder, Händler ohne eigene Karte, Mobs und Erz, Umtausch in Dollar, Kredite, Einlösen von Schecks, Dollar-Promocodes. Rubine (globale Währung) sind nicht betroffen. `[]` — keine Grenze. Im Hub bietet `/exchange` Kartenknöpfe im Chat an (`exchange.credit-maps`).
+
 <a id="playtime-reward"></a>
 ### Spielzeit-Belohnung
 
@@ -636,6 +638,8 @@ Spieler legen zusammen: `/goal` zeigt Fortschrittsbalken, `/goal give fountain 5
 
 `/donateshop` — ein Menü aus `shop.yml`. Jeder Artikel: Slot, Icon, Name, Beschreibung (`%price%`), Preis, Währung, Konsolenbefehle (`%player%`, `%uuid%`), Recht und `once` (ein Kauf pro Spieler). Texte in der Sprache des Spielers: `{t:key}` — eine Zeile aus `lang/*.yml`, `{key:<Vorlage>}` — der Name des Schlüssels dieser Kiste. Kistenschlüssel im Shop sind Items (`... 1 item`).
 
+**Ein Shop pro Karte (1.3.4).** `shops:` in `shop.yml` enthält einen Shop pro Karte: `shops.hub` — nur Ränge (VIP, VIP+, Premium, Deluxe, Legend, Ultra für Rubine, sofort vergeben), `shops.default` — Schlüssel und Kits für jede Karte ohne eigenen Abschnitt, mit dem Kartennamen im Titel; für eine eigene Karte `shops.virus:` usw. hinzufügen. Bezahlt wird auf der Karte des Shops. `/donateshop virus`, ein Button `shop:virus` oder `/ibholo create shop virus` öffnen den Virus-Shop von überall; im Hub für eine andere Karte gekaufte Ware wartet, bis der Spieler sie betritt (`delivery: map`, Ränge — `delivery: now`). `donation-shop.disabled-maps: [hub]` — dort öffnet `shops.default` nicht. Eine alte `shop.yml` (nur `items`) wird beim Start selbst umgestellt: deine Artikel landen in `shops.default`, der Hub-Shop kommt dazu, die alte Datei bleibt als `shop-old.yml`.
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Spenden-Shop · Kredite</sub></p>
 
 <a id="website-top-up"></a>
@@ -710,6 +714,7 @@ Eingebaut (TextDisplay, ohne Hologramm-Plugin), beliebig viele, auf jeder Karte.
 | `lottery` | Jackpot und Ziehungs-Timer; Klick — Los kaufen | `/ibholo create lottery` |
 | `casino` | Top 3 der Casino-Gewinner: ohne Karte — alle Karten, mit Karte — diese Karte (`/ibholo create casino virus`); Klick — Casino-Menü | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | Casino-Spiele: Wetten, Topf, Multiplikator, Dreh-Timer ([mehr](#casino-holograms)) | `/ibholo create jackpot anarchy` |
+| `shop` | der Spendenshop; mit Karte — der Shop dieser Karte von überall (auch im Hub), Klick — öffnen | `/ibholo create shop virus` |
 | `toprewards` | Preise der Woche und des Monats, Zeit bis zur Auszahlung | `/ibholo create toprewards` |
 | `halloffame` | Top 3 der letzten Saison | `/ibholo create halloffame anarchy` |
 | `bounties` | die 5 höchsten Kopfgelder | `/ibholo create bounties` |
@@ -754,7 +759,7 @@ Alle Animationen aus: `holograms.animations: false`. Texte, Farben, Symbole und 
 
 Rechtsklick öffnet ein Menü: das Hologramm `top` öffnet das Top, `lottery` — ein Los, `daily` — die Belohnung. Jedes Hologramm: `/ibholo set <Name> click <Aktion>`; ein eigener Knopf: `/ibholo create button <Aktion>`. Ein Top öffnet das Top der Karte, die es zeigt (das Anarchie-Top im Hub öffnet das Anarchie-Top). Klicks auf Wechsel, Ziel, Lotterie, Versicherung und Kopfgeld schicken außerdem Chat-Knöpfe, die den Befehl in die Chatzeile setzen — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —, der Spieler ergänzt ihn und drückt Enter.
 
-Aktionen: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<Spielerbefehl>`, `console:<Konsolenbefehl mit %player%>`. Dieselben Aktionen öffnen Menüs aus NPCs anderer Plugins: `ibe open %player% <Aktion>`.
+Aktionen: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<Spielerbefehl>`, `console:<Konsolenbefehl mit %player%>`. Dieselben Aktionen öffnen Menüs aus NPCs anderer Plugins: `ibe open %player% <Aktion>`.
 
 > [!NOTE]
 > Bedrock-Spieler (Geyser) können Hologramme eventuell nicht anklicken — stell einen [Händler](#traders) daneben als Ersatz.
@@ -973,7 +978,7 @@ Eigene Kisten, ohne CrateReloaded oder andere Plugins. Schau auf einen beliebige
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Fünf eingebaute Kisten: Text darüber, Partikel ringsum — jede mit eigenen</sub></p>
 
-**Welche Karte.** Preis und Geldpreise eines Cases gehen auf die Karte, auf der er steht. Ein Case im Hub kann auf eine andere Karte zahlen: `/ibcase create spawn1 donate virus` — im Hub geöffnet, Preis und Geld laufen über «Virus». `cases.disabled-maps: [hub]` — für diese Karten funktionieren Cases nicht: ein alter Case im Hub ohne Karte sagt das den Spielern, ein Admin sieht, wie man ihn neu setzt (`/ibcase delete spawn1`, dann `/ibcase create spawn1 donate virus`). `/ibcase list` zeigt die Karte jedes Cases.
+**Welche Karte.** Preis und Geldpreise eines Cases gehen auf die Karte, auf der er steht. Ein Case im Hub kann auf eine andere Karte zahlen: `/ibcase create spawn1 donate virus` — im Hub geöffnet, Preis und Geld laufen über «Virus». `cases.disabled-maps: [hub]` — für diese Karten funktionieren Cases nicht: ein alter Case im Hub ohne Karte sagt das den Spielern, ein Admin sieht, wie man ihn neu setzt (`/ibcase delete spawn1`, dann `/ibcase create spawn1 donate virus`). `/ibcase list` zeigt die Karte jedes Cases. Auch ein Knopf oder NPC öffnet einen Case für eine Karte: `/ibholo create donatebtn button case:donate:virus`, `/ibtrader set <id> action case:donate:virus` (Tab schlägt die Karten vor). Gegenstände, Totems, XP und Befehle aus so einer Kiste warten, bis der Spieler diese Karte betritt (Inventare der Karten sind getrennt); Geld kommt sofort dort an.
 
 <a id="case-animations"></a>
 ### Animationen

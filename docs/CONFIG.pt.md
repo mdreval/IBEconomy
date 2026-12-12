@@ -75,6 +75,7 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 | `external-mode.disable-own-balance-commands` | `true` | Quando outro plugin guarda o dinheiro, nossos `/balance /pay /baltop /paytoggle /eco` não são registrados para não conflitar. |
 | `world-groups` | `{}` | Mapas. Mundos de um grupo dividem o saldo: `survival_group: [survival, survival_nether, survival_the_end]`. Mundos não listados ficam no grupo `default`. Não renomeie um grupo que já tem dinheiro. |
 | `group-names` | `{}` | Nomes dos mapas para os jogadores: `survival_group: "Sobrevivência"` ou um por idioma (`en: "Anarchy"`, `pt: "Anarquia"`). |
+| `no-income-maps` | `[hub]` | nesses mapas não se ganha dinheiro por mapa: `/sell` e sell all, placas de venda, comerciantes sem mapa próprio, mobs e minério, câmbio para dólares, empréstimos, troca de cheques, códigos promo em dólares. Rubis (moeda global) não são limitados. `[]` — sem limite. |
 | `storage.type` | `sqlite` | `sqlite` — arquivo `data.db`, nada a configurar. `mysql` — MySQL/MariaDB (necessário para rede de servidores). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Conexão MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Opções extras da conexão. |
@@ -166,6 +167,7 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 | `exchange.enabled` | `true` | Ligado/desligado. |
 | `exchange.fee-percent` | `0` | Taxa em porcentagem (para o tesouro). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` significa 1 a = N b. Só as direções listadas funcionam. Não permita câmbio nos dois sentidos entre uma moeda por mapa e uma do servidor todo, senão o dinheiro passa de um mapa a outro. |
+| `exchange.credit-maps` | `[]` | Mapas dos botões ao trocar no hub (`no-income-maps`): ali `/exchange` pergunta no chat em qual mapa creditar os dólares, como `/daily`; também `/exchange rubies dollars 5 virus`. `[]` — todos os mapas menos `no-income-maps`. |
 
 <a id="service"></a>
 ## Discord, backups, menu de admin, contas compartilhadas, proteção, painel web
@@ -287,6 +289,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `bounty.fee-percent` | `5` | Taxa ao colocar (para o tesouro). |
 | `bounty.expire-days` | `7` | As não cobradas voltam para quem colocou. |
 | `bounty.maps` | `[]` | Só nestes mapas. |
+| `bounty.disabled-maps` | `[hub]` | Aqui não é possível colocar recompensas (o hub); ela é ganha no mapa onde foi colocada. |
 | `bounty.menu` | `true` | `/bounty list` como menu. |
 | `bounty.discord` | `true` | Anunciar no Discord. |
 
@@ -352,6 +355,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `donation-shop.enabled` | `false` | Ligado/desligado. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Comando. |
 | `donation-shop.currency` | `rubies` | Moeda padrão dos itens. |
+| `donation-shop.disabled-maps` | `[hub]` | Mapas onde `shops.default` não abre (uma seção própria, `shops.hub`, funciona). |
 
 **Assinaturas** — pagamentos regulares: aluguel de proteção, taxa VIP, o que quiser. `/subscriptions` — o que é cobrado e quando.
 
@@ -859,4 +863,4 @@ Também: `treasury.collect.casino` (`true`) — a taxa do jackpot e PPT vai ao t
 
 **prices.yml** — `default:` preços em todos os mapas (`WHEAT: 2`); `maps: <mapa>:` preços próprios de um mapa, `0` — não comprado ali. Itens fora da lista não são comprados. Nomes: materiais do Minecraft.
 
-**shop.yml** — `rows` do menu e depois `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (quem pode comprar), `once` (`true` — uma compra por jogador). Textos no idioma do jogador: `{t:chave}` — uma linha de `lang/*.yml`, `{key:<modelo>}` — o nome da chave dessa caixa. As chaves de caixas na loja são físicas (`... 1 item`).
+**shop.yml** — `rows` do menu e depois `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (quem pode comprar), `once` (`true` — uma compra por jogador). Textos no idioma do jogador: `{t:chave}` — uma linha de `lang/*.yml`, `{key:<modelo>}` — o nome da chave dessa caixa. As chaves de caixas na loja são físicas (`... 1 item`). Desde 1.3.4 o mesmo é agrupado por mapa em `shops.<mapa>` (`hub`, `default`, os seus), com `title`, `rows` e `delivery` (`map` / `now`) por loja; um item pode mudar `delivery`.

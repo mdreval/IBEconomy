@@ -305,7 +305,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 8;
+    private static final int CONFIG_VERSION = 10;
 
     /**
      * Перенести старый раздел coinflip в casino.coinflip (текстом, комментарии остаются). Если монетка была включена —
@@ -655,6 +655,31 @@ public final class IBEconomy extends JavaPlugin {
                     }
                 }
             }
+            if (version < 10) {
+                // 1.3.4: donation-shop.disabled-maps (по умолчанию [hub]) / donation-shop.disabled-maps (default [hub])
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, "donation-shop", java.util.Map.of());
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New donation-shop settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+                // 1.3.4: exchange.credit-maps / exchange.credit-maps
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, "exchange", java.util.Map.of());
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New exchange settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+            }
+            if (version < 9) {
+                // 1.3.4: bounty.disabled-maps (по умолчанию [hub]) / bounty.disabled-maps (default [hub])
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, "bounty", java.util.Map.of());
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New bounty settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+            }
             if (version < 8) {
                 List<String> raised = raiseHouseEdge(configFile);
                 if (!raised.isEmpty()) {
@@ -947,6 +972,37 @@ public final class IBEconomy extends JavaPlugin {
     }
 
     /** Название карты на языке того, кто смотрит. / Map name in the viewer's language. */
+    /**
+     * Нельзя заработать эту валюту на этой карте (no-income-maps, например хаб): продажа, торговцы, мобы и руда,
+     * обмен, кредит, чеки, промокоды. Только валюты с балансом по картам — общая (рубины) не ограничивается.
+     * This currency can't be earned on this map (no-income-maps, e.g. the hub): selling, traders, mobs and ore,
+     * exchange, loans, banknotes, promo codes. Only per-map currencies — a global one (rubies) is never limited.
+     */
+    public boolean noIncome(Currency currency, String group) {
+        if (currency == null || !currency.perWorldGroup() || group == null) {
+            return false;
+        }
+        for (String entry : this.getConfig().getStringList("no-income-maps")) {
+            if (entry == null || entry.isBlank()) {
+                continue;
+            }
+            String resolved = this.service().groups().resolve(entry.trim());
+            if (group.equalsIgnoreCase(resolved == null ? entry.trim() : resolved)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Сообщить, что тут не заработать, и вернуть true. / Tell the player no income here and return true. */
+    public boolean noIncome(CommandSender sender, Currency currency, String group) {
+        if (!this.noIncome(currency, group)) {
+            return false;
+        }
+        this.lang().send(sender, "income-map-off", "%map%", this.groupDisplayName(group, sender));
+        return true;
+    }
+
     public String groupDisplayName(String group, CommandSender viewer) {
         if (group == null) {
             return "-";

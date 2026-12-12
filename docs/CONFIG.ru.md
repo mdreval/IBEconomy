@@ -75,6 +75,7 @@
 | `external-mode.disable-own-balance-commands` | `true` | Когда деньги хранит другой плагин, наши `/balance /pay /baltop /paytoggle /eco` не регистрируются, чтобы не мешать его командам. |
 | `world-groups` | `{}` | Карты. Миры одной группы делят баланс: `survival_group: [survival, survival_nether, survival_the_end]`. Миры, которых нет в списке, — группа `default`. Не переименовывайте группу, на которой уже есть деньги. |
 | `group-names` | `{}` | Названия карт для игроков: `survival_group: "Выживание"` или по языкам (`en: "Anarchy"`, `ru: "Анархия"`). |
+| `no-income-maps` | `[hub]` | на этих картах деньги по картам не заработать: `/sell` и sell all, таблички продажи, торговцы без своей карты, мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары. Рубины (общая валюта) не ограничиваются. `[]` — без ограничения. |
 | `storage.type` | `sqlite` | `sqlite` — файл `data.db`, ничего настраивать не надо. `mysql` — MySQL/MariaDB (нужно для сети серверов). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Подключение к MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Дополнительные параметры подключения. |
@@ -166,6 +167,7 @@
 | `exchange.enabled` | `true` | Вкл/выкл. |
 | `exchange.fee-percent` | `0` | Комиссия в процентах (в казну). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` значит 1 a = N b. Работают только указанные направления. Не разрешайте обмен в обе стороны между валютой «по картам» и общей, иначе через неё деньги уйдут между картами. |
+| `exchange.credit-maps` | `[]` | Карты для кнопок при обмене в хабе (`no-income-maps`): `/exchange` там спрашивает в чате, на какую карту зачислить доллары, как `/daily`; можно и сразу `/exchange rubies dollars 5 virus`. `[]` — все карты, кроме `no-income-maps`. |
 
 <a id="service"></a>
 ## Discord, резервные копии, меню админа, общие счета, защита, веб-панель
@@ -287,6 +289,7 @@
 | `bounty.fee-percent` | `5` | Комиссия при назначении (в казну). |
 | `bounty.expire-days` | `7` | Невостребованные награды возвращаются назначившим. |
 | `bounty.maps` | `[]` | Только на этих картах. |
+| `bounty.disabled-maps` | `[hub]` | Здесь награду поставить нельзя (хаб); награда забирается на той карте, где её поставили. |
 | `bounty.menu` | `true` | `/bounty list` — меню. |
 | `bounty.discord` | `true` | Сообщать в Discord. |
 
@@ -352,6 +355,7 @@
 | `donation-shop.enabled` | `false` | Вкл/выкл. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Команда. |
 | `donation-shop.currency` | `rubies` | Валюта товаров по умолчанию. |
+| `donation-shop.disabled-maps` | `[hub]` | Карты, где `shops.default` не открывается (свой раздел карты, `shops.hub`, работает). |
 
 **Подписки** — регулярные платежи: аренда привата, плата за VIP, что угодно. `/subscriptions` — что и когда спишется.
 
@@ -859,4 +863,4 @@
 
 **prices.yml** — `default:` цены на всех картах (`WHEAT: 2`); `maps: <карта>:` свои цены для карты, `0` — там не покупается. Предметы не из списка не покупаются. Названия — материалы Minecraft.
 
-**shop.yml** — `rows` меню, затем `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (кто может купить), `once` (`true` — одна покупка на игрока). Тексты на языке игрока: `{t:ключ}` — строка из `lang/*.yml`, `{key:<шаблон>}` — название ключа от этого кейса. Ключи от кейсов в магазине — предметом (`... 1 item`).
+**shop.yml** — `rows` меню, затем `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (кто может купить), `once` (`true` — одна покупка на игрока). Тексты на языке игрока: `{t:ключ}` — строка из `lang/*.yml`, `{key:<шаблон>}` — название ключа от этого кейса. Ключи от кейсов в магазине — предметом (`... 1 item`). С 1.3.4 то же самое разложено по картам в `shops.<карта>` (`hub`, `default`, свои), у каждого магазина `title`, `rows` и `delivery` (`map` / `now`); у товара можно задать свой `delivery`.

@@ -273,6 +273,96 @@ public final class Holograms extends Feature implements Listener {
         return true;
     }
 
+    /**
+     * Дописать в holograms-templates.yml админа шаблоны из плагина, которых там нет (например, казино 1.3.3), вместе с их
+     * заголовком-комментарием. Шаблоны и правки админа не трогаются. Удалённый админом шаблон и так берётся из плагина,
+     * поэтому возвращается в файл с текстом по умолчанию.
+     * Add to the admin's holograms-templates.yml the plugin's templates it lacks (e.g. the 1.3.3 casino ones) with their
+     * header comment. The admin's templates and edits stay as they are. A template the admin deleted is taken from the
+     * plugin anyway, so it comes back into the file with the default text.
+     */
+    private boolean addMissingTemplates(File file, List<String> builtIn) {
+        try {
+            List<String> own = new ArrayList<>(java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+            java.util.Set<String> ownIds = new java.util.HashSet<>();
+            int templatesAt = -1;
+            int lastTemplateLine = -1;
+            boolean inTemplates = false;
+            for (int i = 0; i < own.size(); i++) {
+                String line = own.get(i);
+                if (line.startsWith("templates:")) {
+                    inTemplates = true;
+                    templatesAt = i;
+                    lastTemplateLine = i;
+                    continue;
+                }
+                if (line.matches("[^ #].*")) {
+                    inTemplates = false;
+                }
+                if (inTemplates) {
+                    if (line.matches("  [^ #][^:]*:\\s*(#.*)?")) {
+                        ownIds.add(line.trim().substring(0, line.trim().indexOf(':')).toLowerCase(Locale.ROOT));
+                    }
+                    if (!line.isBlank()) {
+                        lastTemplateLine = i;
+                    }
+                }
+            }
+            // шаблоны плагина: id → строки (с комментарием-заголовком перед ним) / plugin templates: id → lines (with the header comment)
+            java.util.Map<String, List<String>> missing = new java.util.LinkedHashMap<>();
+            List<String> header = new ArrayList<>();
+            String current = null;
+            inTemplates = false;
+            for (String line : builtIn) {
+                if (line.startsWith("templates:")) {
+                    inTemplates = true;
+                    continue;
+                }
+                if (!inTemplates) {
+                    continue;
+                }
+                if (line.matches("[^ #].*")) {
+                    break;
+                }
+                if (line.matches("  [^ #][^:]*:\\s*(#.*)?")) {
+                    String id = line.trim().substring(0, line.trim().indexOf(':')).toLowerCase(Locale.ROOT);
+                    current = ownIds.contains(id) ? null : id;
+                    if (current != null) {
+                        List<String> block = new ArrayList<>(header);
+                        block.add(line);
+                        missing.put(current, block);
+                    }
+                    header.clear();
+                } else if (line.startsWith("  #")) {
+                    header.clear();
+                    header.add(line);
+                    current = null;
+                } else if (current != null && !line.isBlank()) {
+                    missing.get(current).add(line);
+                }
+            }
+            if (missing.isEmpty()) {
+                return false;
+            }
+            List<String> add = new ArrayList<>();
+            missing.values().forEach(add::addAll);
+            if (templatesAt < 0) {
+                if (!own.isEmpty() && !own.get(own.size() - 1).isBlank()) {
+                    own.add("");
+                }
+                own.add("templates:");
+                own.addAll(add);
+            } else {
+                own.addAll(lastTemplateLine + 1, add);
+            }
+            java.nio.file.Files.write(file.toPath(), own, StandardCharsets.UTF_8);
+            return true;
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("holograms-templates.yml: " + exception.getMessage());
+            return false;
+        }
+    }
+
     private void loadTemplates() {
         YamlConfiguration builtIn = new YamlConfiguration();
         try (var stream = this.plugin.getResource("holograms-templates.yml")) {
@@ -288,6 +378,13 @@ public final class Holograms extends Feature implements Listener {
         }
         if (own.isFile()) {
             this.addBoxKeys(own);
+            try (var stream = this.plugin.getResource("holograms-templates.yml")) {
+                if (stream != null) {
+                    this.addMissingTemplates(own, new java.io.BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).lines().toList());
+                }
+            } catch (IOException ignored) {
+                // нет в jar — дописывать нечего / not in the jar — nothing to add
+            }
         }
         YamlConfiguration custom = own.isFile() ? YamlConfiguration.loadConfiguration(own) : new YamlConfiguration();
         synchronized (this.templates) {
@@ -857,7 +954,7 @@ public final class Holograms extends Feature implements Listener {
         }
         if (action != null && Actions.base(action).equals("case")) {
             // кнопка кейса показывает его название (Обычный кейс, Донатный кейс...) / a case button shows the case name
-            String id = action.substring(action.indexOf(':') + 1).trim();
+            String id = action.substring(action.indexOf(':') + 1).split(":")[0].trim();
             com.igrobar.ibeconomy.extra.Cases.Template template = this.plugin.extras().cases().template(id);
             if (template != null) {
                 return Text.strip(Text.color(com.igrobar.ibeconomy.extra.Traders.translate(template.name,
@@ -1172,6 +1269,10 @@ public final class Holograms extends Feature implements Listener {
             }
         }
         // казино с картой: играют за карту голограммы, даже в хабе / a casino with a map plays for the hologram's map, even in the hub
+        // донат-магазин с картой: магазин этой карты / a donation shop with a map: that map's shop
+        if (clickable && Actions.base(click).equals("shop") && !click.contains(":") && holo.map != null && !holo.map.isBlank()) {
+            click = "shop:" + holo.map;
+        }
         if (clickable && Actions.base(click).equals("casino") && holo.map != null && !holo.map.isBlank()) {
             String rest = click.contains(":") ? click.substring(click.indexOf(':') + 1).trim() : "";
             if (!rest.contains(":")) {
@@ -1421,11 +1522,15 @@ public final class Holograms extends Feature implements Listener {
     }
 
     private List<String> argOptions(String needs) {
+        return this.argOptions(needs, "");
+    }
+
+    private List<String> argOptions(String needs, String typed) {
         return switch (needs) {
             case "mine" -> this.plugin.extras().mines().names();
             case "goal" -> this.plugin.extras().serverGoals().ids();
             case "map" -> this.mapNames();
-            case "action" -> Actions.complete(this.plugin);
+            case "action" -> Actions.complete(this.plugin, typed);
             case "time" -> List.of("20:00", "+1h", "+30m", LocalDate.now().plusDays(1) + " 18:00");
             case "text" -> List.of("<title>");
             default -> {
@@ -1455,7 +1560,7 @@ public final class Holograms extends Feature implements Listener {
             synchronized (this.templates) {
                 tpl = this.templates.get(template);
             }
-            return tpl == null ? List.of() : this.argOptions(tpl.needs());
+            return tpl == null ? List.of() : this.argOptions(tpl.needs(), args[args.length - 1]);
         }
         if (args.length == 2) {
             return this.names();
@@ -1488,7 +1593,7 @@ public final class Holograms extends Feature implements Listener {
                     case "icon" -> List.of("none", "auto", "DIAMOND", "GOLD_BLOCK", "EMERALD", "NETHER_STAR");
                     case "motion" -> List.of("spin", "bob", "swing", "none");
                     case "click" -> {
-                        List<String> actions = new ArrayList<>(Actions.complete(this.plugin));
+                        List<String> actions = new ArrayList<>(Actions.complete(this.plugin, args[args.length - 1]));
                         actions.add("none");
                         yield actions;
                     }

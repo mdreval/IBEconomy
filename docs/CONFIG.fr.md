@@ -75,6 +75,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 | `external-mode.disable-own-balance-commands` | `true` | Quand un autre plugin garde l'argent, nos `/balance /pay /baltop /paytoggle /eco` ne sont pas enregistrées pour éviter les conflits. |
 | `world-groups` | `{}` | Cartes. Les mondes d'un groupe partagent un solde : `survival_group: [survival, survival_nether, survival_the_end]`. Les mondes non listés sont dans `default`. Ne renommez pas un groupe qui contient déjà de l'argent. |
 | `group-names` | `{}` | Noms de cartes vus par les joueurs : `survival_group: "Survie"` ou un par langue (`en: "Anarchy"`, `fr: "Anarchie"`). |
+| `no-income-maps` | `[hub]` | sur ces cartes l'argent par carte ne se gagne pas : `/sell` et sell all, panneaux de vente, marchands sans carte propre, mobs et minerai, échange en dollars, prêts, encaissement de chèques, codes promo en dollars. Les rubis (monnaie globale) ne sont pas limités. `[]` — aucune limite. |
 | `storage.type` | `sqlite` | `sqlite` — fichier `data.db`, rien à configurer. `mysql` — MySQL/MariaDB (nécessaire pour un réseau de serveurs). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Connexion MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Options de connexion en plus. |
@@ -166,6 +167,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 | `exchange.enabled` | `true` | Activé/désactivé. |
 | `exchange.fee-percent` | `0` | Frais en pourcentage (au trésor). |
 | `exchange.rates` | `rubies-dollars: 100` | `a-b: N` veut dire 1 a = N b. Seules les directions listées marchent. N'autorisez pas le change dans les deux sens entre une monnaie par carte et une monnaie de tout le serveur, sinon l'argent passera d'une carte à l'autre. |
+| `exchange.credit-maps` | `[]` | Cartes des boutons lors d'un échange au hub (`no-income-maps`) : `/exchange` y demande dans le chat sur quelle carte créditer les dollars, comme `/daily` ; aussi `/exchange rubies dollars 5 virus`. `[]` — toutes les cartes sauf `no-income-maps`. |
 
 <a id="service"></a>
 ## Discord, sauvegardes, menu admin, comptes partagés, protection, panneau web
@@ -287,6 +289,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `bounty.fee-percent` | `5` | Frais à la pose (au trésor). |
 | `bounty.expire-days` | `7` | Les primes non touchées reviennent à ceux qui les ont posées. |
 | `bounty.maps` | `[]` | Seulement sur ces cartes. |
+| `bounty.disabled-maps` | `[hub]` | Impossible de mettre une prime ici (le hub) ; elle se gagne sur la carte où elle a été posée. |
 | `bounty.menu` | `true` | `/bounty list` en menu. |
 | `bounty.discord` | `true` | Annoncer dans Discord. |
 
@@ -352,6 +355,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `donation-shop.enabled` | `false` | Activé/désactivé. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Commande. |
 | `donation-shop.currency` | `rubies` | Monnaie par défaut des articles. |
+| `donation-shop.disabled-maps` | `[hub]` | Cartes où `shops.default` ne s'ouvre pas (une section propre, `shops.hub`, fonctionne). |
 
 **Abonnements** — paiements réguliers : loyer de protection, frais VIP, n'importe quoi. `/subscriptions` — ce qui est prélevé et quand.
 
@@ -859,4 +863,4 @@ Aussi : `treasury.collect.casino` (`true`) — la taxe du jackpot et de PFC va a
 
 **prices.yml** — `default:` prix sur toutes les cartes (`WHEAT: 2`) ; `maps: <carte>:` prix propres à une carte, `0` — pas acheté là. Les objets non listés ne sont pas achetés. Noms : matériaux Minecraft.
 
-**shop.yml** — `rows` du menu, puis `items.<id>` : `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (qui peut acheter), `once` (`true` — un achat par joueur). Textes dans la langue du joueur : `{t:clé}` — une ligne de `lang/*.yml`, `{key:<modèle>}` — le nom de la clé de cette caisse. Les clés de caisses en boutique sont physiques (`... 1 item`).
+**shop.yml** — `rows` du menu, puis `items.<id>` : `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (qui peut acheter), `once` (`true` — un achat par joueur). Textes dans la langue du joueur : `{t:clé}` — une ligne de `lang/*.yml`, `{key:<modèle>}` — le nom de la clé de cette caisse. Les clés de caisses en boutique sont physiques (`... 1 item`). Depuis 1.3.4 le tout est rangé par carte sous `shops.<carte>` (`hub`, `default`, les vôtres), avec `title`, `rows` et `delivery` (`map` / `now`) par boutique ; un article peut changer `delivery`.

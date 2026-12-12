@@ -578,7 +578,7 @@ public final class MainCommand extends BaseCommand {
             if (args.length == 2) {
                 return players();
             }
-            return args.length == 3 ? com.igrobar.ibeconomy.extra.Actions.complete(this.plugin) : List.of();
+            return args.length == 3 ? com.igrobar.ibeconomy.extra.Actions.complete(this.plugin, args[2]) : List.of();
         }
         String action = args[0].toLowerCase(Locale.ROOT);
         var currencies = this.plugin.service().currencyManager();

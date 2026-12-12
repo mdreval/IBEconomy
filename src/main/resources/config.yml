@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 8
+config-version: 10
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -82,6 +82,16 @@ group-names: {}
 #    en: "Anarchy"
 #    ru: "Анархия"
 #    uk: "Анархія"
+
+# Карты, где деньги по картам (доллары) не зарабатываются: /sell и sell all, таблички продажи, торговцы (без своей
+# карты), мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары. Общая валюта (рубины)
+# не ограничивается. Торговец со своей картой платит на неё.
+# Пусто [] — ограничения нет. Карта: группа, коротко (hub) или мир.
+#
+# Maps where per-map money (dollars) can't be earned: /sell and sell all, sell signs, traders (without their own map),
+# mobs and ore, exchanging into dollars, loans, cashing banknotes, dollar promo codes. A global currency (rubies)
+# is never limited. A trader with a map pays to its own map. Empty [] — no limit. A map: group, short (hub) or world.
+no-income-maps: [hub]
 
 # ----------------------------------------------------------------------------
 #  Хранение / Storage
@@ -337,6 +347,11 @@ exchange:
   fee-percent: 0
   rates:
     rubies-dollars: 100
+  # Карты, на которые можно зачислить доллары при обмене в хабе (no-income-maps): /exchange в хабе предлагает в чате
+  # кнопки этих карт, как /daily. Пусто [] — все карты, кроме no-income-maps. Карта: группа, коротко (virus) или мир.
+  # Maps dollars can be credited to when exchanging in the hub (no-income-maps): /exchange in the hub offers buttons
+  # of these maps in chat, like /daily. Empty [] — every map except no-income-maps. A map: group, short (virus) or world.
+  credit-maps: []
 
 # ----------------------------------------------------------------------------
 #  Discord
@@ -650,6 +665,8 @@ bounty:
   expire-days: 7
   # Пусто — все карты / Empty — every map
   maps: []
+  # Здесь награды ставить нельзя (например, хаб) / Bounties can't be set here (e.g. the hub)
+  disabled-maps: [hub]
   menu: true
   # Сообщать в Discord (раздел discord выше) / Announce in Discord (the discord section above)
   discord: true
@@ -920,6 +937,10 @@ donation-shop:
   command: donateshop
   aliases: [dshop]
   currency: rubies
+  # Карты без своего раздела в shop.yml, где магазин не открывается (раздел shops.default тут не работает).
+  # Свой раздел (shops.hub) работает и здесь. / Maps without their own shop.yml section where the shop doesn't open
+  # (shops.default doesn't work here). An own section (shops.hub) works here too.
+  disabled-maps: [hub]
 
 # ----------------------------------------------------------------------------
 #  Регулярные платежи (аренда привата, взносы) / Recurring payments (claim rent, fees)
