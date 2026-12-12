@@ -541,7 +541,10 @@ public final class Holograms extends Feature implements Listener {
         String mapName = currency.perWorldGroup() ? this.plugin.groupDisplayName(group) : this.plugin.lang().raw(language, "holo-map-global");
         String title = holo.title == null || holo.title.isBlank()
                 ? this.plugin.lang().raw(language, holo.template.equals("event") ? "ht-event-title" : "ht-info-title") : holo.title;
+        String scope = holo.map == null || holo.map.isBlank() ? this.plugin.lang().raw(language, "holo-all-maps") : this.plugin.groupDisplayName(holo.map);
         line = line.replace("{arg}", holo.arg)
+                .replace("{scope}", scope)
+                .replace("{mapkey}", holo.map == null || holo.map.isBlank() ? "all" : holo.map)
                 .replace("{map}", mapName)
                 .replace("{currency}", currency.namePlural())
                 .replace("{player}", viewer == null ? "" : viewer.getName())
@@ -861,6 +864,13 @@ public final class Holograms extends Feature implements Listener {
                         key -> this.plugin.lang().raw(language, key))));
             }
         }
+        if (action != null && Actions.base(action).equals("casino") && action.contains(":")) {
+            // кнопка игры показывает её название / a game button shows the game's name
+            CasinoGame game = this.plugin.extras().casino().game(action.substring(action.indexOf(':') + 1).split(":")[0]);
+            if (game != null) {
+                return Text.strip(game.name(language));
+            }
+        }
         return this.plugin.lang().raw(language, Actions.titleKey(action));
     }
 
@@ -1159,6 +1169,13 @@ public final class Holograms extends Feature implements Listener {
                 click = base.equals("top") ? "top:" + currency.id() + ":" + group : "halloffame:" + group;
             } else if (base.equals("goals") && tpl.needs().equals("goal") && holo.arg != null && !holo.arg.isBlank()) {
                 click = "goals:" + holo.arg;
+            }
+        }
+        // казино с картой: играют за карту голограммы, даже в хабе / a casino with a map plays for the hologram's map, even in the hub
+        if (clickable && Actions.base(click).equals("casino") && holo.map != null && !holo.map.isBlank()) {
+            String rest = click.contains(":") ? click.substring(click.indexOf(':') + 1).trim() : "";
+            if (!rest.contains(":")) {
+                click = "casino:" + (rest.isEmpty() ? "menu" : rest) + ":" + holo.map;
             }
         }
         if (!clickable) {
@@ -1750,6 +1767,12 @@ public final class Holograms extends Feature implements Listener {
                         "%currencies%", String.join(", ", this.plugin.service().currencyManager().ids()));
                 return;
             }
+        }
+        // казино нельзя ставить за карту, где оно закрыто (casino.disabled-maps) / no casino holograms for closed maps
+        if (java.util.Set.of("casino", "coinflip", "jackpot", "crash", "roulette").contains(template) && !holo.map.isBlank()
+                && !this.plugin.extras().casino().mapAllowed(this.resolveMap(holo.map) == null ? holo.map : this.resolveMap(holo.map))) {
+            this.send(sender, "casino-map-off", "%map%", this.plugin.groupDisplayName(this.resolveMap(holo.map) == null ? holo.map : this.resolveMap(holo.map)));
+            return;
         }
         synchronized (this.holos) {
             this.holos.put(holo.id(), holo);

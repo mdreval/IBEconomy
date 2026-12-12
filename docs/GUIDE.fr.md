@@ -30,7 +30,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | [Banque](#bank) · [Billets](#banknotes) · [Prêts](#loans) · [Assurance](#insurance) | | [Boutique](#trader-shop) · [Fenêtre du villageois](#trader-merchant) · [Employés](#trader-clerks) |
 | **5. [Gagner de l'argent](#earning-money)** | | **16. [Coffres et totems](#cases)** |
 | [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | [Clés](#case-keys) · [Prix](#case-prizes) · [Totems](#totems) |
-| [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | |
+| [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | **17. [Casino](#casino)** · [Jeux](#casino-games) · [Limites](#casino-limits) · [Machines](#casino-slots) |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -613,7 +613,7 @@ Désactivée par défaut, seulement sur les cartes indiquées (l'anarchie !). Le
 ### Loterie et pile ou face
 
 - **Loterie** — `/lottery buy [nombre]`, un tirage toutes les 24 heures, une cagnotte par carte, une part au trésor. Moins de 2 joueurs — la cagnotte est reportée.
-- **Pile ou face** — `/coinflip <joueur> <montant>`, un duel 50/50 ; le gagnant paie des frais. Désactivé par défaut.
+- **Pile ou face** — depuis 1.3.3 dans le [casino](#casino) : un tableau de paris, des défis, et aussi jackpot, crash, roulette et plus.
 
 <a id="server-goals"></a>
 ### Objectifs du serveur
@@ -708,6 +708,8 @@ Intégrés (TextDisplay, sans plugin d'hologrammes), autant que vous voulez, sur
 | `mine` | minerai restant avec barre, minuterie de remplissage | `/ibholo create mine hub` |
 | `goal` | un objectif du serveur : barre, collecté, restant | `/ibholo create goal fountain` |
 | `lottery` | cagnotte et minuterie du tirage ; clic — acheter un ticket | `/ibholo create lottery` |
+| `casino` | top 3 des gagnants : sans carte — toutes les cartes, avec carte — cette carte (`/ibholo create casino virus`) ; clic — menu du casino | `/ibholo create casino` |
+| `coinflip` · `jackpot` · `crash` · `roulette` | jeux du casino : paris, cagnotte, multiplicateur, minuterie ([plus](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `toprewards` | prix de la semaine et du mois, temps avant versement | `/ibholo create toprewards` |
 | `halloffame` | top 3 de la dernière saison | `/ibholo create halloffame anarchy` |
 | `bounties` | les 5 plus grosses primes | `/ibholo create bounties` |
@@ -752,7 +754,7 @@ Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs
 
 Le clic droit ouvre un menu : l'hologramme `top` ouvre le top, `lottery` — un ticket, `daily` — la récompense. N'importe quel hologramme : `/ibholo set <nom> click <action>` ; un bouton à part : `/ibholo create button <action>`. Un top ouvre le top de la carte qu'il affiche (le top de l'Anarchie au hub ouvre le top de l'Anarchie). Les clics sur le change, l'objectif, la loterie, l'assurance et les primes envoient aussi des boutons dans le chat qui mettent la commande dans la ligne du chat — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — ; le joueur la complète et appuie sur Entrée.
 
-Actions : `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
+Actions : `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
 
 > [!NOTE]
 > Les joueurs Bedrock (Geyser) ne peuvent peut-être pas cliquer sur les hologrammes — placez un [marchand](#traders) à côté en solution de secours.
@@ -906,6 +908,7 @@ Modèles (`/ibtrader presets`) :
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | achète minerai, récoltes, poissons, butin de mobs (avec limites journalières) | shop |
 | `lumberjack` · `blacksmith` | achète et vend du bois · vend outils et armures | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | ouvre la banque, le change, `/realty`, les blocs de protection, la loterie | action |
+| `croupier` | ouvre le menu du [casino](#casino) (ou un jeu : `action casino:<jeu>`) | action |
 | `coin-merchant` | objets contre des [pièces](#banknotes) dans la fenêtre du villageois | merchant |
 
 <a id="trader-shop"></a>
@@ -969,6 +972,8 @@ Des caisses à vous, sans CrateReloaded ni autre plugin. Regardez n'importe quel
 | `legendary` | clé ou rubis | Premium, Deluxe, Legend, Ultra ; Legend pour toujours avec une petite chance |
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Cinq caisses intégrées : le texte au-dessus, les particules autour — chacune les siennes</sub></p>
+
+**Quelle carte.** Le prix et les gains en argent d'une caisse vont sur la carte où elle se trouve. Une caisse au hub peut payer sur une autre carte : `/ibcase create spawn1 donate virus` — ouverte au hub, le prix et l'argent passent par « Virus ». `cases.disabled-maps: [hub]` — les caisses ne marchent pas pour ces cartes : une ancienne caisse au hub sans carte le dit aux joueurs, et l'admin voit comment la replacer (`/ibcase delete spawn1`, puis `/ibcase create spawn1 donate virus`). `/ibcase list` affiche la carte de chaque caisse.
 
 <a id="case-animations"></a>
 ### Animations
@@ -1130,6 +1135,106 @@ Le **totem d'immortalité** ordinaire est un prix simple. Les **totems magiques*
 Les totems ne se lancent pas et ne se posent pas. En donner un : `/ibcase givetotem <joueur> luck 3`.
 
 Les coffres placés sont enregistrés dans `cases.yml`, le contenu et les prix dans `cases-templates.yml`. → [Réglages](CONFIG.fr.md#cases) · [Textes des modèles](#template-texts)
+
+---
+
+<a id="casino"></a>
+## 17. Casino
+
+Neuf jeux dans un menu : `/casino` ouvre une fenêtre avec une belle icône pour chaque jeu — un clic ouvre le jeu. Le casino est **désactivé par défaut** (`casino.enabled: false`) : ce sont des jeux d'argent, activez-le seulement là où vos règles le permettent. Chaque jeu se désactive séparément et a sa commande, ses alias, sa monnaie, ses limites de mise et ses boutons de mise rapide.
+
+<a id="casino-games"></a>
+### Les jeux
+
+| Jeu | Commande | Contre | Comment ça marche |
+|---|---|---|---|
+| **Pile ou face** | `/coinflip` (`/cf`) | joueurs | Un tableau de paris ouverts : `/cf 1000 heads` place un pari, n'importe qui peut le prendre dans `/cf`. Défi direct : `/cf <joueur> <montant>`, l'autre reçoit **[Accepter] [Refuser]**. 50/50, la pièce tourne dans un menu. |
+| **Jackpot** | `/jackpot` (`/jp`) | joueurs | Tout le monde met de l'argent dans la cagnotte de sa carte. Quand le deuxième joueur arrive, un minuteur démarre (`duration-seconds`, 60). Votre chance = votre part : 750 sur 1000 — 75 %. Une roue de têtes choisit le gagnant. |
+| **Pierre, feuille, ciseaux** | `/rps <joueur> <montant>` | joueurs | Défi → acceptation → les deux choisissent dans un menu (`pick-seconds`, sinon au hasard). Une égalité rend les deux mises. |
+| **Crash** | `/crash` | serveur | Mises pendant `betting-seconds` (10), puis le multiplicateur monte ×1.00, ×1.20, ×2.50… Encaissez avec le bouton ou `/crash cashout` avant le crash. `/crash 1000 2` — encaissement automatique à ×2. |
+| **Roulette** | `/roulette` | serveur | Un tour toutes les `round-seconds` (30). 15 cases : 7 rouges ×2, 7 noires ×2, 1 verte ×14. Misez dans le menu ou `/roulette red 500`. |
+| **Mines** | `/mines` | serveur | Un champ 5×5, de 1 à 24 mines (`/mines 500 5`). Chaque case sûre augmente le multiplicateur ; encaissez quand vous voulez. Une mine — la mise est perdue. Fermer le menu encaisse. |
+| **Tour** | `/tower` | serveur | 5 étages ; à chaque étage une dalle est un piège. Facile — 4 dalles, moyen — 3, difficile — 2 (sommet ×32 avant l'avantage). Encaissez après n'importe quel étage. |
+| **Machines à sous** | clic sur une machine | serveur | Trois rouleaux, trois identiques ou une paire paient (la table est dans le menu). Les machines sont sur des blocs : regardez un bloc, `/slots create <id>`. |
+| **Blackjack** | `/blackjack` (`/bj`) | serveur | Carte, rester, doubler. Le croupier tire jusqu'à 17. Une victoire paie ×2, le blackjack 3:2, l'égalité rend la mise. |
+
+Chaque commande sans arguments ouvre le menu du jeu avec des boutons de mise rapide (`quick-bets`) et « Votre montant… » — le montant s'écrit dans le chat.
+
+<a id="casino-limits"></a>
+### Limites, taxe et équité
+
+- **Quelle carte.** Les mises et gains vont sur la carte où se trouve le joueur. Un hologramme, bouton, PNJ ou machine avec une carte joue pour cette carte même au hub : `/ibholo create casino virus`, `/ibholo create jackpot virus`, action de bouton ou de PNJ `casino:crash:virus`, `/slots create lucky1 virus`, `/casino crash virus`. Le menu du casino affiche la carte. `casino.disabled-maps: [hub]` ferme le casino pour ces cartes.
+- **Parties par jour.** Chaque jeu contre le serveur a `daily-plays: 10` — 10 manches par jour et par joueur. `0` — sans limite. Les jeux entre joueurs ont `0` par défaut. `ibeconomy.casino.unlimited` retire la limite d'un joueur ou d'un groupe.
+- **Limite de pertes par jour.** `casino.daily-loss-limit` — combien un joueur peut perdre par jour dans tous les jeux réunis. `0` (défaut) — désactivée.
+- **Taxe.** Dans les jeux entre joueurs, le gagnant reçoit la cagnotte moins `fee-percent` (5 %) ; la taxe va au [trésor](#treasury) (`treasury.collect.coinflip` pour pile ou face, `treasury.collect.casino` pour le jackpot et PFC).
+- **Avantage du serveur.** `house-edge` (10 %) au crash, aux mines et à la tour ; la roulette paie selon `payout-red|black|green` ; la table des machines rend ≈ 94,8 % sur la durée (le nombre est dans le menu). Symboles et gains dans `casino.slots.symbols`.
+- **Monnaies.** Seulement la monnaie principale par défaut. Rubis et autres monnaies seulement avec `casino.allow-extra-currencies: true` et la monnaie dans `currency` du jeu.
+- **Doubles comptes.** `block-alts: true` — impossible de jouer contre son propre second compte (même IP).
+- **Gros gains.** Un gain supérieur à `broadcast-win` (10 000) est annoncé dans le chat.
+- **Sécurité.** La mise est prise avant la manche, le gain payé tout de suite. Si le serveur s'arrête au milieu d'une manche, la mise est rendue à la prochaine connexion. L'argent du casino apparaît dans l'historique comme `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND` (joueurs) et `HOUSE_BET`, `HOUSE_WIN` (serveur).
+
+<a id="casino-slots"></a>
+### Machines à sous
+
+1. Posez n'importe quel bloc là où la machine doit être : distributeur, bloc musical, pot décoré.
+2. Regardez-le et tapez `/slots create lucky1`. Les joueurs font un clic droit et jouent.
+3. `/slots list` — toutes les machines, `/slots delete lucky1` — en retirer une. Tant que la machine existe, le bloc ne peut pas être cassé. Sauvegarde dans `casino-slots.yml`.
+
+`play-by-command: true` — les joueurs ouvrent les machines avec `/slots` partout.
+
+<a id="casino-holograms"></a>
+### Hologrammes, boutons et PNJ
+
+| Modèle | Affiche | Exemple |
+|---|---|---|
+| `casino` | top 3 des gagnants : sans carte — toutes les cartes, avec carte — cette carte (`/ibholo create casino virus`) ; clic — menu du casino | `/ibholo create casino` |
+| `coinflip` | paris ouverts et le plus gros ; clic — tableau | `/ibholo create coinflip` |
+| `jackpot` | cagnotte, joueurs et minuteur d'une carte, dernier gagnant ; clic — rejoindre | `/ibholo create jackpot anarchy` |
+| `crash` | multiplicateur actuel et derniers résultats ; clic — jouer | `/ibholo create crash survival` |
+| `roulette` | temps avant le tour et dernières couleurs ; clic — miser | `/ibholo create roulette survival` |
+
+- **Un bouton pour chaque jeu :** `/ibholo create crashbtn button casino:crash` — le titre devient le nom du jeu dans la langue du joueur. `casino` sans jeu — tout le menu.
+- **Un PNJ croupier :** `/ibtrader create dealer croupier` — le modèle `croupier` ouvre le menu du casino. Pour un jeu : `/ibtrader set dealer action casino:blackjack` — le croupier prend le nom du jeu dans la langue du joueur (sauf si vous lui avez donné votre propre nom).
+- **Autres plugins** (Citizens, FancyNpcs, menus) : `/ibe open %player% casino:roulette`.
+
+<a id="casino-commands"></a>
+### Commandes, permissions, placeholders
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `/casino` · `/casino <jeu>` | Menu du casino · ouvrir un jeu |
+| `/casino stats [joueur]` | Joué, gagné, perdu, misé, profit dans chaque jeu |
+| `/coinflip [<montant> [heads\|tails]] \| <joueur> <montant> [côté] \| accept\|deny <joueur> \| cancel \| toggle \| stats` | Pile ou face ; `cancel` — reprendre vos paris, `toggle` — refuser les défis |
+| `/jackpot [montant]` · `/rps <joueur> <montant>` · `accept\|deny <joueur>` | Jackpot, pierre-feuille-ciseaux |
+| `/crash [montant [auto]] \| cashout` · `/roulette [<red\|black\|green> <montant>]` | Crash, roulette |
+| `/mines [montant [mines]]` · `/tower [montant [easy\|medium\|hard]]` · `/blackjack [montant]` | Mines, tour, blackjack |
+| `/slots create <id> [carte]` · `delete <id>` · `list` | Machines à sous (admin) |
+
+Permissions : `ibeconomy.casino` — le menu ; `ibeconomy.casino.<jeu>` — un jeu (tous `true` par défaut ; l'ancien `ibeconomy.coinflip` marche aussi pour pile ou face) ; `ibeconomy.casino.admin` (op) — `/slots create|delete` ; `ibeconomy.casino.unlimited` (personne) — pas de limite quotidienne.
+
+Placeholders (`<jeu>` : `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`) :
+
+| Placeholder | Valeur |
+|---|---|
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` | Tous les jeux : manches, victoires, défaites, % de victoires |
+| `%ibeco_casino_wagered%` · `%ibeco_casino_profit%` | Tous les jeux : argent misé, profit (peut être négatif) |
+| `%ibeco_casino_<jeu>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Pareil pour un jeu |
+| `%ibeco_casino_<jeu>_plays_left%` | Parties restantes aujourd'hui (`∞` — sans limite) |
+| `%ibeco_casino_loss_left%` | Combien on peut encore perdre aujourd'hui (`∞` — sans limite) |
+| `%ibeco_casino_top_<jeu\|all>_<n>_name%` · `_value` | Top par profit, place `n` |
+| `%ibeco_casino_top_map_<carte\|all>_<n>_name%` · `_value` | Top d'une carte par profit (tous les jeux) ; `all` — toutes les cartes |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Paris ouverts sur le tableau, le plus gros |
+| `%ibeco_jackpot_pot[_<carte>]%` · `_players` · `_left` · `_chance` | Jackpot d'une carte (ou de la vôtre) : cagnotte, joueurs, secondes, votre chance % |
+| `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Dernier gagnant et cagnotte |
+| `%ibeco_crash_multiplier[_<carte>]%` · `_state` · `_players` · `_left` | Crash : multiplicateur, état, joueurs, secondes avant le départ |
+| `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash : derniers résultats, dernier point de crash |
+| `%ibeco_roulette_left[_<carte>]%` · `_players` | Roulette : secondes avant le tour, joueurs |
+| `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roulette : derniers numéros, dernier numéro et couleur |
+
+Les placeholders d'argent acceptent `_formatted` et `_short`. → [Réglages](CONFIG.fr.md#casino)
+
+> [!NOTE]
+> **Depuis 1.3.2.** L'ancienne section `coinflip:` est déplacée dans `casino.coinflip` au premier démarrage (commande, monnaie, limites, taxe, alias). Si pile ou face était activé, le casino s'active avec seulement pile ou face ; activez les autres jeux vous-même.
 
 ---
 

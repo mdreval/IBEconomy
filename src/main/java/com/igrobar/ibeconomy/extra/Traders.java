@@ -1887,6 +1887,12 @@ public final class Traders extends Feature implements Listener {
                         trader.name = template.name;
                     }
                 }
+                // NPC игры казино получает её название (переводится) / a casino game NPC takes the game's name (translated)
+                if (Actions.base(value).equals("casino") && value.contains(":")
+                        && (trader.name.equalsIgnoreCase("&e" + trader.id) || trader.name.equals("{t:trader-preset-croupier}") || trader.name.startsWith("{t:casino-game-"))
+                        && this.plugin.extras().casino().game(value.substring(value.indexOf(':') + 1).split(":")[0]) != null) {
+                    trader.name = "{t:casino-game-" + value.substring(value.indexOf(':') + 1).split(":")[0].trim().toLowerCase(java.util.Locale.ROOT) + "}";
+                }
             }
             case "currency" -> {
                 var currency = this.plugin.service().currencyManager().get(value);

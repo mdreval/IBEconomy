@@ -305,7 +305,101 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 5;
+    private static final int CONFIG_VERSION = 8;
+
+    /**
+     * Перенести старый раздел coinflip в casino.coinflip (текстом, комментарии остаются). Если монетка была включена —
+     * включается казино, но из игр только монетка. / Move the old coinflip section into casino.coinflip (as text).
+     */
+    /**
+     * 1.3.3: преимущество сервера в краше, минах и башне 4 → 10, только если админ его не менял.
+     * 1.3.3: the server's edge in crash, mines and tower 4 → 10, only if the admin kept the old default.
+     */
+    public static List<String> raiseHouseEdge(File configFile) throws java.io.IOException {
+        List<String> lines = new java.util.ArrayList<>(java.nio.file.Files.readAllLines(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8));
+        List<String> changed = new java.util.ArrayList<>();
+        boolean casino = false;
+        String game = null;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (!line.isEmpty() && !line.startsWith(" ") && !line.startsWith("#")) {
+                casino = line.startsWith("casino:");
+                game = null;
+                continue;
+            }
+            if (!casino) {
+                continue;
+            }
+            if (line.startsWith("  ") && !line.startsWith("   ") && line.trim().endsWith(":")) {
+                game = line.trim().substring(0, line.trim().length() - 1);
+                continue;
+            }
+            if (game != null && java.util.Set.of("crash", "mines", "tower").contains(game) && line.matches("    house-edge: 4(\\.0)?(\\s+#.*)?")) {
+                lines.set(i, line.replaceFirst("house-edge: 4(\\.0)?", "house-edge: 10"));
+                changed.add(game);
+            }
+        }
+        if (!changed.isEmpty()) {
+            java.nio.file.Files.write(configFile.toPath(), lines, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return changed;
+    }
+
+    public static List<String> moveCoinflip(File configFile) throws java.io.IOException {
+        List<String> moved = new java.util.ArrayList<>();
+        String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+        org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            yaml.loadFromString(text);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return moved;
+        }
+        org.bukkit.configuration.ConfigurationSection old = yaml.getConfigurationSection("coinflip");
+        int casino = text.indexOf("\ncasino:\n");
+        if (old == null || casino < 0) {
+            return moved;
+        }
+        int coin = text.indexOf("\n  coinflip:\n", casino);
+        int next = coin < 0 ? -1 : text.indexOf("\n  jackpot:\n", coin);
+        if (coin < 0 || next < 0) {
+            return moved;
+        }
+        String block = text.substring(coin, next);
+        for (String key : List.of("command", "currency", "min", "max", "fee-percent", "expire-seconds")) {
+            if (!old.contains(key) || old.isConfigurationSection(key)) {
+                continue;
+            }
+            Object value = old.get(key);
+            String rendered = value instanceof String string ? "\"" + string.replace("\"", "\\\"") + "\"" : String.valueOf(value);
+            String updated = block.replaceFirst("\n    " + java.util.regex.Pattern.quote(key) + ": [^\n]*",
+                    java.util.regex.Matcher.quoteReplacement("\n    " + key + ": " + rendered));
+            if (!updated.equals(block)) {
+                block = updated;
+                moved.add(key);
+            }
+        }
+        if (old.contains("aliases") && old.isList("aliases")) {
+            block = block.replaceFirst("\n    aliases: [^\n]*", java.util.regex.Matcher.quoteReplacement("\n    aliases: " + old.getStringList("aliases")));
+            moved.add("aliases");
+        }
+        String result = text.substring(0, coin) + block + text.substring(next);
+        if (old.getBoolean("enabled", false)) {
+            // включить казино, но из игр только монетку / turn the casino on, but only the coinflip game
+            int start = result.indexOf("\ncasino:\n");
+            String head = result.substring(0, start);
+            String tail = result.substring(start);
+            tail = tail.replaceFirst("\n  enabled: false", "\n  enabled: true");
+            for (String game : List.of("jackpot", "rps", "crash", "roulette", "mines", "tower", "slots", "blackjack")) {
+                tail = tail.replaceFirst("(\n  " + game + ":\n    enabled: )true", "$1false");
+            }
+            result = head + tail;
+            moved.add("enabled");
+        }
+        if (!result.equals(text)) {
+            java.nio.file.Files.writeString(configFile.toPath(), result, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return moved;
+    }
 
     /** Файл шаблонов кейсов из тестовой сборки: ни у одного кейса нет animation и effect. / A test-build case templates file. */
     public static boolean outdatedCaseTemplates(File file) {
@@ -517,6 +611,14 @@ public final class IBEconomy extends JavaPlugin {
                     }
                 }
             }
+            if (version < 6) {
+                // 1.3.3: монетка стала частью казино — свои значения старого раздела coinflip переносятся в casino.coinflip.
+                // 1.3.3: coinflip became part of the casino — the old coinflip values move to casino.coinflip.
+                List<String> moved = moveCoinflip(configFile);
+                if (!moved.isEmpty()) {
+                    this.getLogger().info("config.yml: coinflip settings moved to casino.coinflip: " + String.join(", ", moved));
+                }
+            }
             if (version < 5) {
                 // 1.3.1: новые настройки кейсов (above, effect, effect-color...) добавляются в раздел cases один раз.
                 // 1.3.1: new case settings (above, effect, effect-color...) are added to the cases section once.
@@ -539,6 +641,24 @@ public final class IBEconomy extends JavaPlugin {
                             this.getLogger().info("cases-templates.yml was replaced with the new one (animation, effect for each case); the old file: " + copy.getName());
                         }
                     }
+                }
+            }
+            if (version < 7) {
+                // 1.3.3: cases.disabled-maps и casino.disabled-maps (по умолчанию [hub]) дописываются один раз.
+                // 1.3.3: cases.disabled-maps and casino.disabled-maps (default [hub]) are added once.
+                for (String section : List.of("cases", "casino")) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, section, java.util.Map.of());
+                        if (!added.isEmpty()) {
+                            this.getLogger().info("New " + section + " settings were added to config.yml: " + String.join(", ", added));
+                        }
+                    }
+                }
+            }
+            if (version < 8) {
+                List<String> raised = raiseHouseEdge(configFile);
+                if (!raised.isEmpty()) {
+                    this.getLogger().info("config.yml: casino house-edge 4 -> 10 in " + String.join(", ", raised));
                 }
             }
             if (version < CONFIG_VERSION) {

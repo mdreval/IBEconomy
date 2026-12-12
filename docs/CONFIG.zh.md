@@ -26,6 +26,7 @@
 - [方块领地](#block-privates)
 - [商人（NPC）](#traders)
 - [箱子](#cases)
+- [赌场](#casino)
 - [货币文件](#currency-files)
 - [prices.yml 与 shop.yml](#prices-and-shop)
 
@@ -199,7 +200,7 @@
 |---|---|---|
 | `treasury.enabled` | `true` | 开/关。 |
 | `treasury.command` / `aliases` | `treasury` / `[]` | 命令名和别名。 |
-| `treasury.collect.<来源>` | `true` | 哪些钱进国库：`pay-tax`、`exchange-fee`、`wealth-tax`、`inactive-tax`、`loans`、`lottery`、`bounty`、`coinflip`、`death`、`shop`、`subscriptions`、`map-transfer`、`realty`、`income-tax`、`insurance`、`private-blocks`。`false` —— 这些钱直接离开经济。 |
+| `treasury.collect.<来源>` | `true` | 哪些钱进国库：`pay-tax`、`exchange-fee`、`wealth-tax`、`inactive-tax`、`loans`、`lottery`、`bounty`、`coinflip`、`casino`、`death`、`shop`、`subscriptions`、`map-transfer`、`realty`、`income-tax`、`insurance`、`private-blocks`。`false` —— 这些钱直接离开经济。 |
 
 **财富税** —— 每 `interval-hours` 小时对超过 `threshold` 的部分收取百分比。例：门槛 1 000 000、0.5%、余额 3 000 000 → 税 10 000。
 
@@ -322,16 +323,7 @@
 | `lottery.min-players` | `2` | 人数不足 —— 奖池滚存。 |
 | `lottery.broadcast` / `discord` | `true` | 公布中奖者。 |
 
-**抛硬币** —— `/coinflip <玩家> <金额>`，50/50 对决。默认关闭（属于赌博）。
-
-| 设置 | 默认值 | 作用 |
-|---|---|---|
-| `coinflip.enabled` | `false` | 开/关。 |
-| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | 命令。 |
-| `coinflip.currency` | `""` | 货币。 |
-| `coinflip.min` / `max` | `10` / `100000` | 下注限额。 |
-| `coinflip.fee-percent` | `5` | 从赢得的钱中扣的手续费（进入国库）。 |
-| `coinflip.expire-seconds` | `60` | 挑战等待多久。 |
+**抛硬币** —— 1.3.3 起移入[赌场](#casino)（`casino.coinflip`）；旧的 `coinflip:` 部分会自动迁移。
 
 <a id="selling-and-shops"></a>
 ## 出售、捐赠商店、订阅、硬币、公会
@@ -605,7 +597,7 @@
 | `income-tax.currency` | `""` | 货币。 |
 | `income-tax.percent` | `5` | 百分比。 |
 | `income-tax.min-income` | `0` | 更小的收入不征税。 |
-| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | 征税的收入：还有 `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`。 |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | 征税的收入：还有 `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, CASINO_WIN, HOUSE_WIN, INTEREST`。 |
 | `income-tax.disabled-maps` | `[]` | 那里不征税。 |
 | `server-goals.enabled` | `true` | 玩家一起凑钱：`/goal give <目标> <金额>`；达成后执行你的命令。 |
 | `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | 命令。 |
@@ -775,6 +767,7 @@
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `cases.enabled` | `true` | 开/关。 |
+| `cases.disabled-maps` | `[hub]` | 箱子不工作的地图。带地图的箱子（`/ibcase create <id> <模板> <地图>`）即使在大厅也为该地图付款。 |
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | 命令。 |
 | `cases.animation` | `circle` | 方块上：`circle`（默认）· `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` —— 见[指南](GUIDE.zh.md#case-animations)。 |
 | `cases.menu-animation` | `roulette` | 无方块（全息图、NPC、`/ibe open`）：`roulette`（默认）· `wheel` · `blind` · `quad`。 |
@@ -823,6 +816,43 @@
 | `permission` | `""` | 谁能看到和使用（空 —— 所有人）。 |
 | `command.name` / `aliases` | `""` / `rubies [ruby]` | 专属命令：`/rubies give|take|set`。 |
 | `show-in-top` | `true` | 显示在 `/baltop` 中。 |
+
+<a id="casino"></a>
+## 赌场
+
+九种游戏和 `/casino` 菜单 —— [玩法说明](GUIDE.zh.md#casino)。默认关闭。`<游戏>` —— `coinflip`、`jackpot`、`rps`、`crash`、`roulette`、`mines`、`tower`、`slots`、`blackjack`。
+
+| 设置 | 默认 | 作用 |
+|---|---|---|
+| `casino.enabled` | `false` | 整个赌场的开关（博彩游戏 —— 默认关闭）。 |
+| `casino.command` / `aliases` | `casino` / `[]` | 菜单命令。 |
+| `casino.allow-extra-currencies` | `false` | 允许用红宝石等额外货币下注（`false` —— 无论 `currency` 写什么都只用主货币）。 |
+| `casino.daily-loss-limit` | `0` | 一位玩家每天在所有游戏中合计最多能输多少；`0` —— 不限。 |
+| `casino.broadcast-win` | `10000` | 超过此金额的奖金在聊天中公告；`0` —— 从不。 |
+| `casino.block-alts` | `true` | 不能和自己的小号对赌（同一 IP）。 |
+| `casino.disabled-maps` | `[hub]` | 不能游戏的地图，例如 `[hub]`。带地图的全息图、按钮、NPC 或老虎机即使在大厅也为其地图游戏。 |
+| `casino.<游戏>.enabled` | `true` | 单个游戏的开关。 |
+| `casino.<游戏>.command` / `aliases` | — | 游戏命令（`/coinflip` `[cf]`、`/jackpot` `[jp]`、`/rps`、`/crash`、`/roulette`、`/mines`、`/tower`、`/slots`、`/blackjack` `[bj]`）。 |
+| `casino.<游戏>.currency` | `""` | 货币；`""` —— 主货币。 |
+| `casino.<游戏>.min` / `max` | `10` / `100000` · `50000` · `10000` | 下注上下限（玩家游戏 100000，服务器游戏 50000，老虎机 10000）。 |
+| `casino.<游戏>.daily-plays` | `10` · `0` | 每位玩家每天次数：服务器游戏 `10`，玩家游戏 `0`；`0` —— 不限。`ibeconomy.casino.unlimited` 不受限制。 |
+| `casino.<游戏>.quick-bets` | `[100, 1000, 5000, 10000]` | 游戏菜单中的下注按钮。 |
+| `casino.coinflip\|jackpot\|rps.fee-percent` | `5` | 从玩家奖池收取的国库税费，%。 |
+| `casino.coinflip.max-open` / `expire-minutes` | `3` / `10` | 每位玩家在面板上的公开下注数 · 等待多久。 |
+| `casino.coinflip.expire-seconds` | `60` | 直接挑战等待多久。 |
+| `casino.coinflip.broadcast-bet` | `10000` | 超过此金额的下注在聊天中公告；`0` —— 从不。 |
+| `casino.jackpot.duration-seconds` / `wait-minutes` / `max-players` | `60` / `5` / `20` | 第二位玩家加入后的回合时长 · 无人加入时退款 · 每回合人数。 |
+| `casino.rps.expire-seconds` / `pick-seconds` | `60` / `20` | 挑战等待多久 · 选择时间。 |
+| `casino.crash\|mines\|tower.house-edge` | `10` | 服务器优势，%。 |
+| `casino.crash.betting-seconds` / `speed` / `max-multiplier` | `10` / `0.08` / `50` | 下注时间 · 倍数增长速度 · 最高点。 |
+| `casino.roulette.round-seconds` | `30` | 两次转动之间的时间。 |
+| `casino.roulette.payout-red` / `payout-black` / `payout-green` | `2` / `2` / `14` | 红、黑、绿的赔付（× 下注）。 |
+| `casino.mines.default-mines` | `3` | 只给金额时的雷数。 |
+| `casino.tower.default-mode` | `medium` | `easy`（4 块）· `medium`（3）· `hard`（2）。 |
+| `casino.slots.play-by-command` | `false` | `/slots` 可在任何地方打开老虎机（无需机器）。 |
+| `casino.slots.symbols` | 6 个符号 | 符号：`item`、`weight`（出现频率）、`pay3`（三个相同，× 下注）、`pay2`（一对）。老虎机菜单显示返还率 %。 |
+
+另外：`treasury.collect.casino`（`true`）—— 奖池和石头剪刀布的税费进入国库（抛硬币为 `treasury.collect.coinflip`）。历史类型：`CASINO_BET`、`CASINO_WIN`、`CASINO_REFUND`、`HOUSE_BET`、`HOUSE_WIN`。老虎机保存在 `casino-slots.yml`。权限：`ibeconomy.casino`、`ibeconomy.casino.<游戏>`、`ibeconomy.casino.admin`、`ibeconomy.casino.unlimited`。
 
 <a id="prices-and-shop"></a>
 ## prices.yml 与 shop.yml

@@ -30,7 +30,7 @@
 | [银行](#bank) · [纸币](#banknotes) · [贷款](#loans) · [保险](#insurance) | | [商店](#trader-shop) · [村民交易窗口](#trader-merchant) · [职员](#trader-clerks) |
 | **5. [赚钱](#earning-money)** | | **16. [箱子和图腾](#cases)** |
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
-| [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | |
+| [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | **17. [赌场](#casino)** · [游戏](#casino-games) · [限制](#casino-limits) · [老虎机](#casino-slots) |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -613,7 +613,7 @@ top-rewards:
 ### 彩票与抛硬币
 
 - **彩票** —— `/lottery buy [数量]`，每 24 小时开奖一次，每张地图一个奖池，一部分进入国库。少于 2 名玩家 —— 奖池滚存。
-- **抛硬币** —— `/coinflip <玩家> <数额>`，50/50 对决；赢家支付手续费。默认关闭。
+- **抛硬币** —— 1.3.3 起移入[赌场](#casino)：下注面板、挑战，还有奖池、崩盘、轮盘等游戏。
 
 <a id="server-goals"></a>
 ### 服务器目标
@@ -708,6 +708,8 @@ subscriptions:
 | `mine` | 剩余矿石进度条、重置倒计时 | `/ibholo create mine hub` |
 | `goal` | 服务器目标：进度条、已筹集、剩余 | `/ibholo create goal fountain` |
 | `lottery` | 奖池和开奖倒计时；点击 — 买彩票 | `/ibholo create lottery` |
+| `casino` | 赌场前三名：不带地图 —— 所有地图，带地图 —— 该地图（`/ibholo create casino virus`）；点击 —— 赌场菜单 | `/ibholo create casino` |
+| `coinflip` · `jackpot` · `crash` · `roulette` | 赌场游戏：下注、奖池、倍数、转动倒计时（[详情](#casino-holograms)） | `/ibholo create jackpot anarchy` |
 | `toprewards` | 周榜和月榜奖励、距发放时间 | `/ibholo create toprewards` |
 | `halloffame` | 上赛季前 3 名 | `/ibholo create halloffame anarchy` |
 | `bounties` | 最高的 5 个悬赏 | `/ibholo create bounties` |
@@ -752,7 +754,7 @@ subscriptions:
 
 右键打开菜单：`top` 全息图打开排行榜，`lottery` — 买彩票，`daily` — 领取奖励。任意全息图：`/ibholo set <名称> click <动作>`；单独的按钮：`/ibholo create button <动作>`。排行榜会打开它所显示地图的排行榜（大厅里的无政府榜单打开无政府排行榜）。点击兑换、目标、彩票、保险和悬赏时，还会在聊天中发送按钮，把命令填入聊天栏 —— `/exchange rubies dollars `、`/goal give fountain `、`/lottery buy 1`、`/insurance buy 7`、`/bounty set ` —— 玩家补全后按回车。
 
-动作：`bank`、`top`、`history`、`shop`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
+动作：`bank`、`top`、`history`、`shop`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>`、`casino`、`casino:<游戏>`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
 
 > [!NOTE]
 > 基岩版（Geyser）玩家可能无法点击全息图 —— 在旁边放一个[商人](#traders)作为备用。
@@ -906,6 +908,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | 收购矿石、作物、鱼、怪物掉落（有每日上限） | shop |
 | `lumberjack` · `blacksmith` | 收购和出售木材 · 出售工具和盔甲 | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | 打开银行、兑换、`/realty`、领地方块、彩票 | action |
+| `croupier` | 打开[赌场](#casino)菜单（或单个游戏：`action casino:<游戏>`） | action |
 | `coin-merchant` | 在村民交易窗口用[硬币](#banknotes)换物品 | merchant |
 
 <a id="trader-shop"></a>
@@ -969,6 +972,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 | `legendary` | 钥匙或红宝石 | Premium、Deluxe、Legend、Ultra；小概率永久 Legend |
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></p>
+
+**计入哪张地图。** 箱子的价格和金钱奖品计入箱子所在的地图。大厅里的箱子可以为其他地图付款：`/ibcase create spawn1 donate virus` —— 在大厅打开，价格和金钱都走「Virus」。`cases.disabled-maps: [hub]` —— 这些地图的箱子不工作：大厅里没有地图的旧箱子会提示玩家，管理员会看到如何重新放置（`/ibcase delete spawn1`，然后 `/ibcase create spawn1 donate virus`）。`/ibcase list` 显示每个箱子的地图。
 
 <a id="case-animations"></a>
 ### 动画
@@ -1130,6 +1135,106 @@ rewards:
 图腾不能投掷或放置。手动发放：`/ibcase givetotem <玩家> luck 3`。
 
 已放置的箱子保存在 `cases.yml`，内容和价格保存在 `cases-templates.yml`。→ [设置](CONFIG.zh.md#cases) · [模板文本](#template-texts)
+
+---
+
+<a id="casino"></a>
+## 17. 赌场
+
+一个菜单里有九种游戏：`/casino` 打开一个窗口，每种游戏都有漂亮的图标——点击即可进入游戏。赌场**默认关闭**（`casino.enabled: false`）：这是博彩游戏，只在规则允许的地方开启。每种游戏都可以单独关闭，各有自己的命令、别名、货币、下注上下限和快速下注按钮。
+
+<a id="casino-games"></a>
+### 游戏
+
+| 游戏 | 命令 | 对手 | 玩法 |
+|---|---|---|---|
+| **抛硬币** | `/coinflip`（`/cf`） | 玩家 | 公开下注面板：`/cf 1000 heads` 把下注放上面板，任何人都能在 `/cf` 中接受。直接挑战：`/cf <玩家> <金额>`，对方收到 **[接受] [拒绝]** 按钮。50/50，硬币在菜单里旋转。 |
+| **奖池** | `/jackpot`（`/jp`） | 玩家 | 大家把钱投入所在地图的同一个奖池。第二位玩家加入后开始倒计时（`duration-seconds`，60）。胜率 = 你在奖池中的份额：1000 中占 750 — 75%。由头像转盘选出赢家。 |
+| **石头剪刀布** | `/rps <玩家> <金额>` | 玩家 | 挑战 → 接受 → 双方在菜单中选择（`pick-seconds`，超时随机）。平局退回双方下注。 |
+| **崩盘** | `/crash` | 服务器 | 下注 `betting-seconds`（10）秒，然后倍数上涨 ×1.00、×1.20、×2.50……在崩盘前点按钮或 `/crash cashout` 兑现。`/crash 1000 2` — 到 ×2 自动兑现。 |
+| **轮盘** | `/roulette` | 服务器 | 每 `round-seconds`（30）秒转一次。15 格：7 红 ×2、7 黑 ×2、1 绿 ×14。在菜单中下注或 `/roulette red 500`。 |
+| **扫雷** | `/mines` | 服务器 | 5×5 格，1–24 颗雷（`/mines 500 5`）。每翻开一个安全格倍数就上升，随时可兑现。踩雷 — 下注输掉。关闭菜单即兑现。 |
+| **高塔** | `/tower` | 服务器 | 5 层，每层有一块是陷阱。简单 — 4 块，普通 — 3 块，困难 — 2 块（扣除优势前顶层 ×32）。每层之后都可兑现。 |
+| **老虎机** | 点击老虎机 | 服务器 | 三个转轴，三个相同或一对即中奖（赔付表在菜单里）。老虎机放在方块上：看向方块，`/slots create <id>`。 |
+| **二十一点** | `/blackjack`（`/bj`） | 服务器 | 要牌、停牌、加倍。庄家要牌到 17。获胜赔 ×2，黑杰克 3:2，平局退回下注。 |
+
+不带参数的命令会打开游戏菜单，其中有快速下注按钮（`quick-bets`）和「自定义金额…」——金额在聊天中输入。
+
+<a id="casino-limits"></a>
+### 限制、税费与公平
+
+- **计入哪张地图。** 下注和奖金计入玩家所在的地图。带地图的全息图、按钮、NPC 或老虎机即使在大厅也为该地图游戏：`/ibholo create casino virus`、`/ibholo create jackpot virus`、按钮或 NPC 动作 `casino:crash:virus`、`/slots create lucky1 virus`、`/casino crash virus`。赌场菜单会显示地图。`casino.disabled-maps: [hub]` 关闭这些地图的赌场。
+- **每日次数。** 每个对服务器的游戏都有 `daily-plays: 10` — 每位玩家每天 10 局。`0` — 不限。玩家之间的游戏默认 `0`。`ibeconomy.casino.unlimited` 可为玩家或组取消限制。
+- **每日亏损上限。** `casino.daily-loss-limit` — 一位玩家每天在所有游戏中合计最多能输多少。`0`（默认）— 关闭。
+- **税费。** 玩家之间的游戏中，赢家拿到奖池减去 `fee-percent`（5%）；税费进入[国库](#treasury)（抛硬币为 `treasury.collect.coinflip`，奖池和石头剪刀布为 `treasury.collect.casino`）。
+- **服务器优势。** 崩盘、扫雷和高塔有 `house-edge`（10%）；轮盘按 `payout-red|black|green` 赔付；老虎机赔付表长期返还约 94.8%（数值显示在老虎机菜单中）。符号和赔率在 `casino.slots.symbols` 中修改。
+- **货币。** 默认只用主货币。红宝石等额外货币只有在 `casino.allow-extra-currencies: true` 且游戏的 `currency` 设为该货币时才可用。
+- **小号。** `block-alts: true` — 不能和自己的第二个账号对赌（同一 IP）。
+- **大奖。** 超过 `broadcast-win`（10 000）的奖金会在聊天中公告。
+- **安全。** 下注在开局前扣除，奖金立即发放。如果服务器在一局中途停止，下注会在下次进入时退回。赌场资金在历史中记为 `CASINO_BET`、`CASINO_WIN`、`CASINO_REFUND`（玩家）和 `HOUSE_BET`、`HOUSE_WIN`（服务器）。
+
+<a id="casino-slots"></a>
+### 老虎机
+
+1. 在老虎机的位置放任意方块：发射器、音符盒、饰纹陶罐。
+2. 看向它并输入 `/slots create lucky1`。玩家右键点击即可游戏。
+3. `/slots list` — 全部老虎机，`/slots delete lucky1` — 移除。老虎机存在时方块无法破坏。数据保存在 `casino-slots.yml`。
+
+`play-by-command: true` — 玩家可在任何地方用 `/slots` 打开老虎机。
+
+<a id="casino-holograms"></a>
+### 全息图、按钮和 NPC
+
+| 模板 | 显示 | 示例 |
+|---|---|---|
+| `casino` | 赌场前三名：不带地图 —— 所有地图，带地图 —— 该地图（`/ibholo create casino virus`）；点击 —— 赌场菜单 | `/ibholo create casino` |
+| `coinflip` | 公开下注和最大一注；点击 — 面板 | `/ibholo create coinflip` |
+| `jackpot` | 某地图的奖池、玩家、倒计时和上一位赢家；点击 — 参与 | `/ibholo create jackpot anarchy` |
+| `crash` | 当前倍数和最近结果；点击 — 游戏 | `/ibholo create crash survival` |
+| `roulette` | 距离转动的时间和最近颜色；点击 — 下注 | `/ibholo create roulette survival` |
+
+- **任意游戏的按钮：** `/ibholo create crashbtn button casino:crash` — 标题会变成玩家语言中的游戏名。不带游戏的 `casino` — 整个菜单。
+- **NPC 荷官：** `/ibtrader create dealer croupier` — `croupier` 预设打开赌场菜单。单个游戏：`/ibtrader set dealer action casino:blackjack` — 荷官会显示玩家语言中的游戏名（除非你给它起了自己的名字）。
+- **其他插件**（Citizens、FancyNpcs、菜单）：`/ibe open %player% casino:roulette`。
+
+<a id="casino-commands"></a>
+### 命令、权限、占位符
+
+| 命令 | 作用 |
+|---|---|
+| `/casino` · `/casino <游戏>` | 赌场菜单 · 打开某个游戏 |
+| `/casino stats [玩家]` | 每个游戏的局数、胜、负、下注额、盈利 |
+| `/coinflip [<金额> [heads\|tails]] \| <玩家> <金额> [一面] \| accept\|deny <玩家> \| cancel \| toggle \| stats` | 抛硬币；`cancel` — 取回自己的下注，`toggle` — 拒绝挑战 |
+| `/jackpot [金额]` · `/rps <玩家> <金额>` · `accept\|deny <玩家>` | 奖池、石头剪刀布 |
+| `/crash [金额 [自动]] \| cashout` · `/roulette [<red\|black\|green> <金额>]` | 崩盘、轮盘 |
+| `/mines [金额 [雷数]]` · `/tower [金额 [easy\|medium\|hard]]` · `/blackjack [金额]` | 扫雷、高塔、二十一点 |
+| `/slots create <id> [地图]` · `delete <id>` · `list` | 老虎机（管理员） |
+
+权限：`ibeconomy.casino` — 菜单；`ibeconomy.casino.<游戏>` — 单个游戏（默认全部 `true`；抛硬币也接受旧的 `ibeconomy.coinflip`）；`ibeconomy.casino.admin`（op）— `/slots create|delete`；`ibeconomy.casino.unlimited`（无人）— 无每日次数限制。
+
+占位符（`<游戏>`：`coinflip`、`jackpot`、`rps`、`crash`、`roulette`、`mines`、`tower`、`slots`、`blackjack`）：
+
+| 占位符 | 值 |
+|---|---|
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` | 全部游戏：局数、胜、负、胜率 % |
+| `%ibeco_casino_wagered%` · `%ibeco_casino_profit%` | 全部游戏：下注金额、盈利（可为负） |
+| `%ibeco_casino_<游戏>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 单个游戏的同类数据 |
+| `%ibeco_casino_<游戏>_plays_left%` | 今天剩余次数（`∞` — 不限） |
+| `%ibeco_casino_loss_left%` | 今天还能输多少（`∞` — 不限） |
+| `%ibeco_casino_top_<游戏\|all>_<n>_name%` · `_value` | 按盈利排名，第 `n` 名 |
+| `%ibeco_casino_top_map_<地图\|all>_<n>_name%` · `_value` | 单张地图按盈利排名（全部游戏合计）；`all` —— 所有地图 |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | 面板上的公开下注、最大一注 |
+| `%ibeco_jackpot_pot[_<地图>]%` · `_players` · `_left` · `_chance` | 某地图（或你所在地图）的奖池：金额、玩家、秒数、你的胜率 % |
+| `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | 上一位赢家和奖池 |
+| `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` | 崩盘：倍数、状态、玩家、开始倒计时 |
+| `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：最近结果、上一次崩盘点 |
+| `%ibeco_roulette_left[_<地图>]%` · `_players` | 轮盘：转动倒计时、玩家 |
+| `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：最近数字、上一个数字和颜色 |
+
+金额占位符支持 `_formatted` 和 `_short`。→ [设置](CONFIG.zh.md#casino)
+
+> [!NOTE]
+> **从 1.3.2 升级。** 旧的 `coinflip:` 部分在首次启动时会移入 `casino.coinflip`（命令、货币、上下限、税费、别名）。如果之前开启了抛硬币，赌场会开启但只有抛硬币；其他游戏请自行开启。
 
 ---
 

@@ -5,7 +5,7 @@
 #   /ibtrader create miner ore-buyer     — скупщик руды (заготовка)
 #   /ibtrader create bob villager        — пустой житель, товары добавляются командами
 # Заготовки (presets) ниже: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor,
-# privat-seller, lottery, coin-merchant. Свои заготовки можно дописать сюда же.
+# privat-seller, lottery, croupier (казино), coin-merchant. Свои заготовки можно дописать сюда же.
 #
 # Режимы (mode):
 #   shop     — меню: игрок покупает (buy) и продаёт (sell) за деньги карты, где стоит торговец
@@ -30,7 +30,7 @@
 #   /ibtrader create miner ore-buyer     — an ore buyer (preset)
 #   /ibtrader create bob villager        — an empty villager, add goods with commands
 # Presets below: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor, privat-seller,
-# lottery, coin-merchant. Add your own presets here.
+# lottery, croupier (casino), coin-merchant. Add your own presets here.
 #
 # Modes:
 #   shop     — a menu: the player buys (buy) and sells (sell) for the money of the map the trader stands on
@@ -190,6 +190,14 @@ presets:
     mode: action
     action: lottery
     subtitle: ["{t:trader-sub-lottery}"]   # trader-sub-lottery: «Испытай удачу» / "Try your luck"
+  croupier:
+    name: "{t:trader-preset-croupier}"   # trader-preset-croupier: «Крупье» / "Croupier"
+    entity: VILLAGER
+    profession: CLERIC
+    villager-type: SWAMP
+    mode: action
+    action: casino   # casino — всё меню, casino:<игра> — одна игра / the whole menu, casino:<game> — one game
+    subtitle: ["{t:trader-sub-croupier}"]   # trader-sub-croupier: «Казино: 9 игр» / "Casino: 9 games"
   coin-merchant:
     name: "{t:trader-preset-coin-merchant}"   # trader-preset-coin-merchant: «Монетный торговец» / "Coin merchant"
     entity: PIGLIN

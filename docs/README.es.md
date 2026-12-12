@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Plugin de economía con varias monedas para servidores de Minecraft. Una moneda principal para tiendas y trabajos, cualquier número de monedas extra (por ejemplo, una de donaciones), saldos separados por mapa, banco con intereses, cheques, cambio de moneda, cuentas compartidas, protección contra dupeos, copias de seguridad y panel web. Hologramas animados por plantillas con botones clicables y comerciantes NPC propios, sin plugins extra. Cajas integradas con llaves, rangos temporales y tótems mágicos. Gratis; el código se puede leer, pero copiarlo o modificarlo requiere permiso del autor.
+Plugin de economía con varias monedas para servidores de Minecraft. Una moneda principal para tiendas y trabajos, cualquier número de monedas extra (por ejemplo, una de donaciones), saldos separados por mapa, banco con intereses, cheques, cambio de moneda, cuentas compartidas, protección contra dupeos, copias de seguridad y panel web. Hologramas animados por plantillas con botones clicables y comerciantes NPC propios, sin plugins extra. Cajas integradas con llaves, rangos temporales y tótems mágicos. Un casino con nueve juegos: cara o cruz, jackpot, crash, ruleta, minas, torre, tragaperras, blackjack, piedra-papel-tijera. Gratis; el código se puede leer, pero copiarlo o modificarlo requiere permiso del autor.
 
 ## Funciones
 
@@ -43,13 +43,15 @@ Cada función tiene su propio `enabled: true/false` en `config.yml`. Haz clic en
 | **[Idiomas, comandos, API](GUIDE.es.md#languages-and-api)** | 10 idiomas, nombres de comandos y alias propios, API y eventos para desarrolladores |
 | **[Comerciantes (NPC)](GUIDE.es.md#traders)** | [Tienda](GUIDE.es.md#trader-shop) · [Ventana de aldeano](GUIDE.es.md#trader-merchant) · [Empleados](GUIDE.es.md#trader-clerks) |
 | **[Cajas y tótems](GUIDE.es.md#cases)** | [Llaves](GUIDE.es.md#case-keys) · [Caja propia](GUIDE.es.md#case-own) · [Premios](GUIDE.es.md#case-prizes) · [Tótems](GUIDE.es.md#totems) |
+| **[Casino](GUIDE.es.md#casino)** | [Juegos](GUIDE.es.md#casino-games) · [Límites e impuesto](GUIDE.es.md#casino-limits) · [Tragaperras](GUIDE.es.md#casino-slots) · [Hologramas y NPC](GUIDE.es.md#casino-holograms) |
 
 ## Capturas de pantalla
 
 <details>
-<summary><b>Mostrar 47 capturas</b></summary>
+<summary><b>Mostrar 49 capturas</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino: el menú de nueve juegos, tragaperras, torre, minas, ruleta, jackpot, tablero de cara o cruz</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Hologramas del casino para cualquier mapa: top, ruleta, crash, cara o cruz, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Cinco cajas incluidas: texto encima, partículas alrededor — cada una las suyas</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Menús de cajas, la rueda, elegir carta, apertura sobre el bloque, llaves físicas en la tienda y /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Comerciantes de las plantillas: tiendas, empleados, comerciante de monedas — nombres en el idioma del jugador</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Plantillas de hologramas: saldo personal, economía, evento, cambio, meta, salón de la fama, tablón, lotería, mina, inmuebles, tops, tesoro, bienvenida</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Botones: invitar a un amigo, vender todo, tienda de donaciones, seguro, enviar dinero, bloques de protección, recompensas, historial, cuentas compartidas, banco</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Saldo en cada mapa</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Recompensa por tiempo de juego</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Jugadores más ricos</sub></td></tr>
@@ -125,7 +127,11 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/daily` | `reward` | Recompensa diaria | `ibeconomy.daily` |
 | `/lottery [buy [cantidad]]` | `lotto` | Lotería | `ibeconomy.lottery` |
 | `/bounty [list\|set <jugador> <cantidad>\|<jugador>]` | `hunt` | Recompensas por cabezas | `ibeconomy.bounty` |
-| `/coinflip <jugador> <cantidad>` · `accept\|deny <jugador>` | `cf` | Cara o cruz | `ibeconomy.coinflip` |
+| `/casino [<juego>\|stats [jugador]]` | | El menú del casino: nueve juegos, un clic abre uno; `stats` — tus resultados | `ibeconomy.casino` |
+| `/coinflip [<cantidad> [heads\|tails]]` · `<jugador> <cantidad>` · `accept\|deny <jugador>` · `cancel` · `toggle` · `stats` | `cf` | Cara o cruz: tablero de apuestas y desafíos | `ibeconomy.casino.coinflip` |
+| `/jackpot [cantidad]` · `/rps <jugador> <cantidad>` · `accept\|deny <jugador>` | `jp` | Jackpot (bote común), piedra-papel-tijera | `ibeconomy.casino.jackpot`, `.rps` |
+| `/crash [cantidad [auto]]` · `cashout` · `/roulette [<red\|black\|green> <cantidad>]` | | Crash, ruleta | `ibeconomy.casino.crash`, `.roulette` |
+| `/mines [cantidad [minas]]` · `/tower [cantidad [easy\|medium\|hard]]` · `/blackjack [cantidad]` | `bj` | Minas, torre, blackjack contra el servidor | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<objeto>]` · `/worth [objeto]` | | Vender objetos al servidor, ver precios | `ibeconomy.sell`, `ibeconomy.worth` |
 | `/donateshop` | `dshop` | Tienda de donación | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Tus pagos periódicos | `ibeconomy.subscriptions` |
@@ -177,10 +183,11 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/privat give <jugador> <tipo> [cantidad]` · `delete` · `list <jugador>` | Admin: protecciones |
 | `/lottery draw` | Sortear la lotería ahora |
 | `/loan info <jugador>` · `forgive <jugador>` | Ver o perdonar el préstamo de un jugador |
-| `/ibeconomy open <jugador> <acción>` | Abrir un menú a un jugador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` y más (NPC de otros plugins, botones) |
-| `/ibholo create [nombre] <plantilla> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 20 plantillas: tops, mina, meta, lotería, tesoro, evento, tablón, saldo personal, botones; animaciones, tamaño, fondo, acción al clic (también `/ibe holo`) |
+| `/ibeconomy open <jugador> <acción>` | Abrir un menú a un jugador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<juego>`, `command:...` y más (NPC de otros plugins, botones) |
+| `/ibholo create [nombre] <plantilla> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 25 plantillas: tops, mina, meta, lotería, tesoro, evento, tablón, saldo personal, botones; animaciones, tamaño, fondo, acción al clic (también `/ibe holo`) |
 | `/ibtrader create <id> [plantilla\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Comerciantes NPC: tienda por dinero, ventana de aldeano, empleados que abren menús |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Cajas: colocar en un bloque, dar llaves y tótems, añadir premios |
+| `/ibcase create <id> <template> [mapa]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Cajas: colocar en un bloque, dar llaves y tótems, añadir premios |
+| `/slots create <id>` · `delete <id>` · `list` | Tragaperras: el bloque que miras se vuelve una máquina |
 | `ibtopup <jugador> <cantidad> [id-pago]` | Recarga de donación desde la consola o la web; el mismo id de pago nunca se entrega dos veces |
 | `/ibeconomy reset ...` (1.2.0) | Antes del reinicio: copia de todos los saldos y el top del mapa guardado como temporada |
 | `/realty add <región> sale <precio> [moneda] [mundo]` · `add <región> rent <precio> <días> ...` · `remove\|free <región>` | Poner regiones de WorldGuard en el mercado, retirarlas, desalojar |
@@ -242,6 +249,9 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `ibeconomy.trader.use` | todos | Comerciar con comerciantes NPC |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | todos | Abrir cajas |
+| `ibeconomy.casino` · `casino.<juego>` | todos | El menú del casino y cada juego (`coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`); el antiguo `ibeconomy.coinflip` sigue valiendo |
+| `ibeconomy.casino.admin` | op | `/slots create\|delete` |
+| `ibeconomy.casino.unlimited` | nadie | Sin límite diario en el casino |
 | `ibeconomy.update.notify` | op | Aviso al entrar de una nueva versión de IB Economy |
 | `ibeconomy.topup` | nadie | `ibtopup` desde un jugador (solo con `donations.console-only: false`); la consola nunca lo necesita |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | todos | Comandos de jugador de 1.2.0 y ganancias |
@@ -308,6 +318,15 @@ Los jugadores normales no pueden cambiar saldos ajenos: todo comando que lo hace
 | `%ibeco_insurance%` · `%ibeco_insured%` | Seguro: tiempo restante, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Lo que debes a jugadores, lo que te deben |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Regiones propias, ofertas libres |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Casino, todos los juegos: rondas, victorias, derrotas, % de victorias, apostado, beneficio |
+| `%ibeco_casino_<juego>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Lo mismo para un juego |
+| `%ibeco_casino_<juego>_plays_left%` · `%ibeco_casino_loss_left%` | Partidas restantes hoy · cuánto más se puede perder hoy (`∞` — sin límite) |
+| `%ibeco_casino_top_<juego\|all>_<n>_name%` · `_value` | Top del casino por beneficio |
+| `%ibeco_casino_top_map_<mapa\|all>_<n>_name%` · `_value` | Top de un mapa por beneficio (todos los juegos); `all` — todos los mapas |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Apuestas abiertas de cara o cruz, la mayor |
+| `%ibeco_jackpot_pot[_<mapa>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: bote, jugadores, segundos al sorteo, tu probabilidad %; último ganador y bote |
+| `%ibeco_crash_multiplier[_<mapa>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: multiplicador, estado, jugadores, segundos al inicio; últimos resultados |
+| `%ibeco_roulette_left[_<mapa>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Ruleta: segundos al giro, jugadores; últimos números, último número y color |
 
 Los placeholders de dinero aceptan también `_formatted` y `_short` al final.
 

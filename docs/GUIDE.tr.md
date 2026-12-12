@@ -30,7 +30,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Banka](#bank) · [Banknotlar](#banknotes) · [Krediler](#loans) · [Sigorta](#insurance) | | [Dükkân](#trader-shop) · [Köylü penceresi](#trader-merchant) · [Görevliler](#trader-clerks) |
 | **5. [Para kazanmak](#earning-money)** | | **16. [Kasalar ve totemler](#cases)** |
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
-| [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | |
+| [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -613,7 +613,7 @@ Varsayılan olarak kapalı, yalnızca belirtilen haritalarda (anarşi!). Oyuncu 
 ### Piyango ve yazı tura
 
 - **Piyango** — `/lottery buy [adet]`, her 24 saatte bir çekiliş, harita başına bir havuz, bir kısmı hazineye. 2'den az oyuncu — havuz devreder.
-- **Yazı tura** — `/coinflip <oyuncu> <miktar>`, 50/50 düello; kazanan bir ücret öder. Varsayılan olarak kapalı.
+- **Yazı tura** — 1.3.3 ile [kumarhaneye](#casino) taşındı: bahis panosu, meydan okumalar, ayrıca jackpot, crash, rulet ve daha fazlası.
 
 <a id="server-goals"></a>
 ### Sunucu hedefleri
@@ -708,6 +708,8 @@ Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritad
 | `mine` | kalan maden çubukla, yenilenme sayacı | `/ibholo create mine hub` |
 | `goal` | bir sunucu hedefi: çubuk, toplanan, kalan | `/ibholo create goal fountain` |
 | `lottery` | ödül havuzu ve çekiliş sayacı; tıkla — bilet al | `/ibholo create lottery` |
+| `casino` | ilk 3 kazanan: haritasız — tüm haritalar, haritayla — o harita (`/ibholo create casino virus`); tıkla — kumarhane menüsü | `/ibholo create casino` |
+| `coinflip` · `jackpot` · `crash` · `roulette` | kumarhane oyunları: bahisler, kasa, çarpan, dönüş sayacı ([fazlası](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `toprewards` | haftanın ve ayın ödülleri, ödemeye kalan süre | `/ibholo create toprewards` |
 | `halloffame` | son sezonun ilk 3'ü | `/ibholo create halloffame anarchy` |
 | `bounties` | en yüksek 5 ödül | `/ibholo create bounties` |
@@ -752,7 +754,7 @@ Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, sim
 
 Sağ tık bir menü açar: `top` hologramı topu, `lottery` — bileti, `daily` — ödülü açar. Herhangi bir hologram: `/ibholo set <ad> click <eylem>`; ayrı düğme: `/ibholo create button <eylem>`. Bir top, gösterdiği haritanın topunu açar (hub'daki Anarşi topu Anarşi topunu açar). Döviz, hedef, piyango, sigorta ve ödül tıklamaları ayrıca sohbete, komutu sohbet satırına koyan düğmeler gönderir — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; oyuncu tamamlar ve Enter'a basar.
 
-Eylemler: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
+Eylemler: `bank`, `top`, `history`, `shop`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>`, `casino`, `casino:<game>`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
 
 > [!NOTE]
 > Bedrock (Geyser) oyuncuları hologramlara tıklayamayabilir — yedek olarak yanına bir [tüccar](#traders) koy.
@@ -906,6 +908,7 @@ Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerd
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | maden, ürün, balık, mob ganimeti alır (günlük limitlerle) | shop |
 | `lumberjack` · `blacksmith` | odun alır ve satar · alet ve zırh satar | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | bankayı, döviz bürosunu, `/realty`, koruma bloklarını, piyangoyu açar | action |
+| `croupier` | [kumarhane](#casino) menüsünü açar (ya da tek oyun: `action casino:<oyun>`) | action |
 | `coin-merchant` | köylü penceresinde [paralar](#banknotes) karşılığı eşya | merchant |
 
 <a id="trader-shop"></a>
@@ -969,6 +972,8 @@ Kendi kasalarınız, CrateReloaded ya da başka eklenti olmadan. Herhangi bir bl
 | `legendary` | anahtar ya da yakut | Premium, Deluxe, Legend, Ultra; düşük şansla kalıcı Legend |
 
 <p align="center"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="820"></a><br><sub>Beş hazır kasa: üstte yazı, çevrede parçacıklar — her birinin kendine ait</sub></p>
+
+**Hangi harita.** Kasanın fiyatı ve para ödülleri kasanın durduğu haritaya gider. Hub'daki bir kasa başka haritaya ödeyebilir: `/ibcase create spawn1 donate virus` — hub'da açılır, fiyat ve para «Virus» üzerinden gider. `cases.disabled-maps: [hub]` — bu haritalar için kasalar çalışmaz: hub'daki eski haritasız kasa bunu oyunculara söyler, yönetici yeniden nasıl koyacağını görür (`/ibcase delete spawn1`, sonra `/ibcase create spawn1 donate virus`). `/ibcase list` her kasanın haritasını gösterir.
 
 <a id="case-animations"></a>
 ### Animasyonlar
@@ -1130,6 +1135,106 @@ Sıradan **ölümsüzlük totemi** basit bir ödüldür. **Büyülü totemler** 
 Totemler atılamaz ve yere konamaz. Elle vermek: `/ibcase givetotem <oyuncu> luck 3`.
 
 Yerleştirilen kasalar `cases.yml`, içerik ve fiyatlar `cases-templates.yml` içinde saklanır. → [Ayarlar](CONFIG.tr.md#cases) · [Şablon metinleri](#template-texts)
+
+---
+
+<a id="casino"></a>
+## 17. Kumarhane
+
+Tek menüde dokuz oyun: `/casino` her oyun için güzel bir simgeyle bir pencere açar — tıklamak oyunu açar. Kumarhane **varsayılan olarak kapalıdır** (`casino.enabled: false`): bu bir şans oyunudur, yalnızca kurallarınızın izin verdiği yerde açın. Her oyun ayrı kapatılabilir; her birinin kendi komutu, takma adları, para birimi, bahis sınırları ve hızlı bahis düğmeleri vardır.
+
+<a id="casino-games"></a>
+### Oyunlar
+
+| Oyun | Komut | Kime karşı | Nasıl oynanır |
+|---|---|---|---|
+| **Yazı tura** | `/coinflip` (`/cf`) | oyunculara | Açık bahis panosu: `/cf 1000 heads` panoya bahis koyar, herkes onu `/cf` içinde kabul edebilir. Doğrudan meydan okuma: `/cf <oyuncu> <miktar>`, diğeri **[Kabul] [Reddet]** düğmelerini alır. 50/50, para menüde döner. |
+| **Jackpot** | `/jackpot` (`/jp`) | oyunculara | Herkes kendi haritasının ortak kasasına para koyar. İkinci oyuncu girince sayaç başlar (`duration-seconds`, 60). Şansın = kasadaki payın: 1000'de 750 — %75. Kafalardan bir çark kazananı seçer. |
+| **Taş, kağıt, makas** | `/rps <oyuncu> <miktar>` | oyunculara | Meydan okuma → kabul → ikisi de menüde seçer (`pick-seconds`, yetişmezse rastgele). Beraberlik iki bahsi de iade eder. |
+| **Crash** | `/crash` | sunucuya | `betting-seconds` (10) boyunca bahis, sonra çarpan yükselir ×1.00, ×1.20, ×2.50… Çökmeden önce düğmeyle ya da `/crash cashout` ile çek. `/crash 1000 2` — ×2'de otomatik çekim. |
+| **Rulet** | `/roulette` | sunucuya | Her `round-seconds` (30) bir dönüş. 15 hücre: 7 kırmızı ×2, 7 siyah ×2, 1 yeşil ×14. Menüde ya da `/roulette red 500` ile bahis. |
+| **Mayınlar** | `/mines` | sunucuya | 5×5 alan, 1–24 mayın (`/mines 500 5`). Her güvenli kare çarpanı artırır; istediğin an çek. Mayın — bahis yanar. Menüyü kapatmak çeker. |
+| **Kule** | `/tower` | sunucuya | 5 kat; her katta bir plaka tuzaktır. Kolay — 4 plaka, orta — 3, zor — 2 (tepe avantajdan önce ×32). Her kattan sonra çekebilirsin. |
+| **Slot** | makineye tıklama | sunucuya | Üç makara, üç aynı ya da bir çift öder (ödeme tablosu menüde). Makineler bloklarda durur: bir bloğa bak, `/slots create <id>`. |
+| **Blackjack** | `/blackjack` (`/bj`) | sunucuya | Kart çek, dur, ikiye katla. Krupiye 17'ye kadar çeker. Kazanç ×2, blackjack 3:2 öder, beraberlik bahsi iade eder. |
+
+Argümansız her komut, hızlı bahis düğmeleri (`quick-bets`) ve «Kendi miktarın…» düğmesiyle oyunun menüsünü açar — miktar sohbete yazılır.
+
+<a id="casino-limits"></a>
+### Sınırlar, vergi ve adalet
+
+- **Hangi harita.** Bahisler ve kazançlar oyuncunun bulunduğu haritaya gider. Haritası olan hologram, düğme, NPC veya slot makinesi hub'da bile o harita için oynar: `/ibholo create casino virus`, `/ibholo create jackpot virus`, düğme veya NPC eylemi `casino:crash:virus`, `/slots create lucky1 virus`, `/casino crash virus`. Kumarhane menüsü haritayı gösterir. `casino.disabled-maps: [hub]` bu haritalar için kumarhaneyi kapatır.
+- **Günlük oyun.** Sunucuya karşı her oyunda `daily-plays: 10` — oyuncu başına günde 10 tur. `0` — sınırsız. Oyuncular arası oyunlarda varsayılan `0`. `ibeconomy.casino.unlimited` bir oyuncunun veya grubun sınırını kaldırır.
+- **Günlük kayıp sınırı.** `casino.daily-loss-limit` — bir oyuncunun tüm oyunlarda toplam günde ne kadar kaybedebileceği. `0` (varsayılan) — kapalı.
+- **Vergi.** Oyuncular arası oyunlarda kazanan kasadan `fee-percent` (%5) düşülmüş tutarı alır; vergi [hazineye](#treasury) gider (yazı tura için `treasury.collect.coinflip`, jackpot ve TKM için `treasury.collect.casino`).
+- **Sunucu avantajı.** Crash, mayınlar ve kulede `house-edge` (%10); rulet `payout-red|black|green`'e göre öder; slot tablosu uzun vadede ≈ %94,8 geri verir (sayı slot menüsünde görünür). Semboller ve ödemeler `casino.slots.symbols` içinde.
+- **Para birimleri.** Varsayılan olarak yalnızca ana birim. Yakutlar ve diğer ek birimler yalnızca `casino.allow-extra-currencies: true` ve oyunun `currency` ayarındaki birimle çalışır.
+- **İkinci hesaplar.** `block-alts: true` — kendi ikinci hesabına karşı oynanamaz (aynı IP).
+- **Büyük kazançlar.** `broadcast-win` (10 000) üstündeki kazanç sohbette duyurulur.
+- **Güvenlik.** Bahis turdan önce alınır, kazanç hemen ödenir. Sunucu tur ortasında durursa bahis bir sonraki girişte iade edilir. Kumarhane parası geçmişte `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND` (oyuncular) ve `HOUSE_BET`, `HOUSE_WIN` (sunucu) olarak yazılır.
+
+<a id="casino-slots"></a>
+### Slot makineleri
+
+1. Makinenin duracağı yere herhangi bir blok koy: fırlatıcı, nota bloğu, süslü çömlek.
+2. Ona bak ve `/slots create lucky1` yaz. Oyuncular sağ tıklayıp oynar.
+3. `/slots list` — tüm makineler, `/slots delete lucky1` — kaldır. Makine varken blok kırılamaz. Makineler `casino-slots.yml` içinde saklanır.
+
+`play-by-command: true` — oyuncular slotu her yerde `/slots` ile açabilir.
+
+<a id="casino-holograms"></a>
+### Hologramlar, düğmeler ve NPC'ler
+
+| Şablon | Gösterir | Örnek |
+|---|---|---|
+| `casino` | ilk 3 kazanan: haritasız — tüm haritalar, haritayla — o harita (`/ibholo create casino virus`); tıkla — kumarhane menüsü | `/ibholo create casino` |
+| `coinflip` | açık bahisler ve en büyüğü; tıkla — pano | `/ibholo create coinflip` |
+| `jackpot` | bir haritanın kasası, oyuncuları ve sayacı, son kazanan; tıkla — katıl | `/ibholo create jackpot anarchy` |
+| `crash` | şu anki çarpan ve son sonuçlar; tıkla — oyna | `/ibholo create crash survival` |
+| `roulette` | dönüşe kalan süre ve son renkler; tıkla — bahis | `/ibholo create roulette survival` |
+
+- **Herhangi bir oyuna düğme:** `/ibholo create crashbtn button casino:crash` — başlık oyuncunun dilinde oyunun adı olur. Oyunsuz `casino` — tüm menü.
+- **NPC krupiye:** `/ibtrader create dealer croupier` — `croupier` şablonu kumarhane menüsünü açar. Tek oyun için: `/ibtrader set dealer action casino:blackjack` — krupiye oyuncunun dilinde oyunun adını alır (ona kendi adını vermediysen).
+- **Diğer eklentiler** (Citizens, FancyNpcs, menüler): `/ibe open %player% casino:roulette`.
+
+<a id="casino-commands"></a>
+### Komutlar, izinler, yer tutucular
+
+| Komut | Ne yapar |
+|---|---|
+| `/casino` · `/casino <oyun>` | Kumarhane menüsü · bir oyunu aç |
+| `/casino stats [oyuncu]` | Her oyunda oynanan, kazanılan, kaybedilen, yatırılan, kâr |
+| `/coinflip [<miktar> [heads\|tails]] \| <oyuncu> <miktar> [taraf] \| accept\|deny <oyuncu> \| cancel \| toggle \| stats` | Yazı tura; `cancel` — bahislerini geri al, `toggle` — meydan okumaları reddet |
+| `/jackpot [miktar]` · `/rps <oyuncu> <miktar>` · `accept\|deny <oyuncu>` | Jackpot, taş-kağıt-makas |
+| `/crash [miktar [oto]] \| cashout` · `/roulette [<red\|black\|green> <miktar>]` | Crash, rulet |
+| `/mines [miktar [mayın]]` · `/tower [miktar [easy\|medium\|hard]]` · `/blackjack [miktar]` | Mayınlar, kule, blackjack |
+| `/slots create <id> [harita]` · `delete <id>` · `list` | Slot makineleri (yönetici) |
+
+İzinler: `ibeconomy.casino` — menü; `ibeconomy.casino.<oyun>` — tek oyun (varsayılan hepsi `true`; yazı tura için eski `ibeconomy.coinflip` da çalışır); `ibeconomy.casino.admin` (op) — `/slots create|delete`; `ibeconomy.casino.unlimited` (kimse) — günlük oyun sınırı yok.
+
+Yer tutucular (`<oyun>`: `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`):
+
+| Yer tutucu | Değer |
+|---|---|
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` | Tüm oyunlar: tur, galibiyet, mağlubiyet, % galibiyet |
+| `%ibeco_casino_wagered%` · `%ibeco_casino_profit%` | Tüm oyunlar: yatırılan para, kâr (eksi olabilir) |
+| `%ibeco_casino_<oyun>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Aynısı tek oyun için |
+| `%ibeco_casino_<oyun>_plays_left%` | Bugün kalan oyun (`∞` — sınırsız) |
+| `%ibeco_casino_loss_left%` | Bugün daha ne kadar kaybedilebilir (`∞` — sınırsız) |
+| `%ibeco_casino_top_<oyun\|all>_<n>_name%` · `_value` | Kâra göre sıralama, `n`. sıra |
+| `%ibeco_casino_top_map_<harita\|all>_<n>_name%` · `_value` | Bir haritanın kâra göre sıralaması (tüm oyunlar); `all` — tüm haritalar |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Panodaki açık bahisler, en büyüğü |
+| `%ibeco_jackpot_pot[_<harita>]%` · `_players` · `_left` · `_chance` | Bir haritanın (ya da seninkinin) jackpotu: kasa, oyuncu, saniye, şansın % |
+| `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Son kazanan ve kasa |
+| `%ibeco_crash_multiplier[_<harita>]%` · `_state` · `_players` · `_left` | Crash: çarpan, durum, oyuncu, başlangıca saniye |
+| `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: son sonuçlar, son çöküş noktası |
+| `%ibeco_roulette_left[_<harita>]%` · `_players` | Rulet: dönüşe saniye, oyuncu |
+| `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Rulet: son sayılar, son sayı ve renk |
+
+Para yer tutucuları `_formatted` ve `_short` kabul eder. → [Ayarlar](CONFIG.tr.md#casino)
+
+> [!NOTE]
+> **1.3.2'den geçiş.** Eski `coinflip:` bölümü ilk açılışta `casino.coinflip` içine taşınır (komut, birim, sınırlar, vergi, takma adlar). Yazı tura açıksa kumarhane yalnızca yazı turayla açılır; diğer oyunları kendin aç.
 
 ---
 

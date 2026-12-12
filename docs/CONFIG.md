@@ -26,6 +26,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 - [Block privates](#block-privates)
 - [Traders (NPC)](#traders)
 - [Cases](#cases)
+- [Casino](#casino)
 - [Currency files](#currency-files)
 - [prices.yml and shop.yml](#prices-and-shop)
 
@@ -197,7 +198,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 |---|---|---|
 | `treasury.enabled` | `true` | On/off. |
 | `treasury.command` / `aliases` | `treasury` / `[]` | Command name and aliases. |
-| `treasury.collect.<source>` | `true` | What goes to the treasury: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — that money just leaves the economy. |
+| `treasury.collect.<source>` | `true` | What goes to the treasury: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `casino`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — that money just leaves the economy. |
 
 **Wealth tax** — every `interval-hours` a percent of the amount above `threshold` is taken. Example: threshold 1 000 000, 0.5%, balance 3 000 000 → tax 10 000.
 
@@ -320,16 +321,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `lottery.min-players` | `2` | Fewer players — the pot carries over. |
 | `lottery.broadcast` / `discord` | `true` | Announce the winner. |
 
-**Coinflip** — `/coinflip <player> <amount>`, 50/50 duel. Off by default (gambling).
-
-| Setting | Default | What it does |
-|---|---|---|
-| `coinflip.enabled` | `false` | On/off. |
-| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | Command. |
-| `coinflip.currency` | `""` | Currency. |
-| `coinflip.min` / `max` | `10` / `100000` | Bet limits. |
-| `coinflip.fee-percent` | `5` | Fee from the winnings (to the treasury). |
-| `coinflip.expire-seconds` | `60` | How long a challenge waits. |
+**Coinflip** — moved into the [casino](#casino) in 1.3.3 (`casino.coinflip`); the old `coinflip:` section is moved automatically.
 
 <a id="selling-and-shops"></a>
 ## Selling, donation shop, subscriptions, coins, clans
@@ -602,7 +594,7 @@ Each mine in `mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`
 | `income-tax.currency` | `""` | Currency. |
 | `income-tax.percent` | `5` | Percent. |
 | `income-tax.min-income` | `0` | Smaller income isn't taxed. |
-| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Taxed income: also `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`. |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Taxed income: also `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, CASINO_WIN, HOUSE_WIN, INTEREST`. |
 | `income-tax.disabled-maps` | `[]` | No tax there. |
 | `server-goals.enabled` | `true` | Players chip in together: `/goal give <goal> <amount>`; at the target your commands run. |
 | `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | Command. |
@@ -797,6 +789,7 @@ Own cases without other plugins: `/ibcase create <id> <template>` turns the bloc
 | Setting | Default | What it does |
 |---|---|---|
 | `cases.enabled` | `true` | On/off. |
+| `cases.disabled-maps` | `[hub]` | Maps cases don't work for. A case with a map (`/ibcase create <id> <template> <map>`) pays to that map even in the hub. |
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Command. |
 | `cases.animation` | `circle` | On a block: `circle` (default) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — see the [guide](GUIDE.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Without a block (hologram, NPC, `/ibe open`): `roulette` (default) · `wheel` · `blind` · `quad`. |
@@ -817,6 +810,43 @@ Own cases without other plugins: `/ibcase create <id> <template>` turns the bloc
 `animation`, `menu-animation` are defaults; `animation`, `effect`, `effect-color`, `above` and `hologram` can be set for each case in `cases-templates.yml` — a line in the case wins.
 
 Permissions: `ibeconomy.case.admin` (OP) — creating cases, keys and totems; `ibeconomy.case.use` (everyone) — opening. Money operations are `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND` in the history. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<template>`), `%ibeco_cases_opened%`.
+
+<a id="casino"></a>
+## Casino
+
+Nine games and the `/casino` menu — [how they work](GUIDE.md#casino). Off by default. `<game>` — `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `casino.enabled` | `false` | On/off for the whole casino (gambling — off by default). |
+| `casino.command` / `aliases` | `casino` / `[]` | The menu command. |
+| `casino.allow-extra-currencies` | `false` | Rubies and other extra currencies may be bet (`false` — only the primary one, whatever `currency` says). |
+| `casino.daily-loss-limit` | `0` | How much a player may lose a day in all games together; `0` — no limit. |
+| `casino.broadcast-win` | `10000` | Announce wins bigger than this in chat; `0` — never. |
+| `casino.block-alts` | `true` | No games against your own alt (same IP). |
+| `casino.disabled-maps` | `[hub]` | Maps nobody can play for, e.g. `[hub]`. A hologram, button, NPC or slot machine with a map plays for its map even in the hub. |
+| `casino.<game>.enabled` | `true` | On/off for one game. |
+| `casino.<game>.command` / `aliases` | — | The game's command (`/coinflip` `[cf]`, `/jackpot` `[jp]`, `/rps`, `/crash`, `/roulette`, `/mines`, `/tower`, `/slots`, `/blackjack` `[bj]`). |
+| `casino.<game>.currency` | `""` | Currency; `""` — the primary one. |
+| `casino.<game>.min` / `max` | `10` / `100000` · `50000` · `10000` | Bet limits (player games 100000, server games 50000, slots 10000). |
+| `casino.<game>.daily-plays` | `10` · `0` | Plays a day per player: server games `10`, player games `0`; `0` — no limit. `ibeconomy.casino.unlimited` ignores it. |
+| `casino.<game>.quick-bets` | `[100, 1000, 5000, 10000]` | Bet buttons in the game's menus. |
+| `casino.coinflip\|jackpot\|rps.fee-percent` | `5` | Fee from the players' pot to the treasury, %. |
+| `casino.coinflip.max-open` / `expire-minutes` | `3` / `10` | Open bets per player on the board · how long they wait. |
+| `casino.coinflip.expire-seconds` | `60` | How long a direct challenge waits. |
+| `casino.coinflip.broadcast-bet` | `10000` | Announce bets bigger than this in chat; `0` — never. |
+| `casino.jackpot.duration-seconds` / `wait-minutes` / `max-players` | `60` / `5` / `20` | Round length after the second player · refund if nobody joins · players per round. |
+| `casino.rps.expire-seconds` / `pick-seconds` | `60` / `20` | How long a challenge waits · time to pick. |
+| `casino.crash\|mines\|tower.house-edge` | `10` | The server's edge, %. |
+| `casino.crash.betting-seconds` / `speed` / `max-multiplier` | `10` / `0.08` / `50` | Betting time · how fast the multiplier grows · the highest point. |
+| `casino.roulette.round-seconds` | `30` | Time between spins. |
+| `casino.roulette.payout-red` / `payout-black` / `payout-green` | `2` / `2` / `14` | Payouts (× the bet) for red, black, green. |
+| `casino.mines.default-mines` | `3` | Mines when the amount is given without them. |
+| `casino.tower.default-mode` | `medium` | `easy` (4 tiles) · `medium` (3) · `hard` (2). |
+| `casino.slots.play-by-command` | `false` | `/slots` opens slots anywhere (without a machine). |
+| `casino.slots.symbols` | 6 symbols | Symbols: `item`, `weight` (how often), `pay3` (three of a kind, × the bet), `pay2` (a pair). The slot menu shows the return %. |
+
+Also: `treasury.collect.casino` (`true`) — the jackpot and RPS fee goes to the treasury (`treasury.collect.coinflip` for the coin flip). History types: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Slot machines are saved in `casino-slots.yml`. Permissions: `ibeconomy.casino`, `ibeconomy.casino.<game>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml and shop.yml

@@ -145,6 +145,8 @@ public final class Cases extends Feature implements Listener {
         String id;
         String template;
         Location block;
+        /** Карта, на которую идут цена и деньги-призы (null — карта, где стоит кейс). / The map the price and money prizes go to. */
+        String map;
     }
 
     /** Сущности над блоком. / Entities above the block. */
@@ -302,6 +304,8 @@ public final class Cases extends Feature implements Listener {
                     one.template = lower(entry.getString("template", ""));
                     one.template = renamed.getOrDefault(one.template, one.template);
                     one.block = new Location(world, entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
+                    String map = entry.getString("map", "");
+                    one.map = map.isBlank() ? null : map;
                     this.placed.put(one.id, one);
                 }
             }
@@ -536,6 +540,7 @@ public final class Cases extends Feature implements Listener {
                 yaml.set(base + ".y", one.block.getBlockY());
                 yaml.set(base + ".z", one.block.getBlockZ());
                 yaml.set(base + ".template", one.template);
+                yaml.set(base + ".map", one.map);
             }
         }
         if (yaml.getConfigurationSection("cases") == null) {
@@ -608,6 +613,40 @@ public final class Cases extends Feature implements Listener {
 
     private Currency currencyOf(String id) {
         return this.currency(id == null || id.isBlank() ? null : id);
+    }
+
+    /**
+     * Карта кейса: своя (/ibcase create … <карта>), иначе карта мира кейса; без кейса — карта игрока.
+     * The case's map: its own, else the map of its world; without a placed case — the player's map.
+     */
+    String mapOf(Placed one, Player player) {
+        String group = one == null ? this.plugin.service().groupOf(player.getUniqueId())
+                : one.map != null ? one.map : this.plugin.service().groups().groupOf(one.block.getWorld().getName());
+        return group == null ? WorldGroups.DEFAULT_GROUP : group;
+    }
+
+    /** Работают ли кейсы за эту карту (cases.disabled-maps). / Whether cases work for this map. */
+    boolean mapAllowed(String group) {
+        for (String entry : this.config.getStringList("disabled-maps")) {
+            String resolved = this.plugin.service().groups().resolve(entry);
+            if (entry.equalsIgnoreCase(group) || (resolved != null && resolved.equalsIgnoreCase(group))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Сказать, что кейс за эту карту не работает (админу — как поставить заново). / Tell the case is closed for this map. */
+    private boolean checkMap(Player player, Placed one) {
+        String group = this.mapOf(one, player);
+        if (this.mapAllowed(group)) {
+            return true;
+        }
+        this.send(player, "case-map-off", "%map%", this.plugin.groupDisplayName(group, player));
+        if (one != null && player.hasPermission("ibeconomy.case.admin")) {
+            this.send(player, "case-map-off-admin", "%label%", this.commandName("ibcase"), "%name%", one.id, "%case%", one.template);
+        }
+        return false;
     }
 
     private String groupAt(Location location, Currency currency, Player player) {
@@ -1505,6 +1544,9 @@ public final class Cases extends Feature implements Listener {
             this.send(player, "case-template-unknown", "%name%", one.template, "%templates%", String.join(", ", this.templateIds()));
             return;
         }
+        if (!this.checkMap(player, one)) {
+            return;
+        }
         // ПКМ с ключом в руке — сразу открыть; иначе меню с призами и шансами
         // right click with the key in hand opens at once; otherwise the menu with prizes and chances
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && template.key && template.id.equals(this.keyOf(hand))) {
@@ -1638,6 +1680,9 @@ public final class Cases extends Feature implements Listener {
      */
     void open(Player player, Template template, Placed one, Paid paid) {
         UUID uuid = player.getUniqueId();
+        if (!this.checkMap(player, one)) {
+            return;
+        }
         if (template.rewards.stream().noneMatch(r -> r.weight > 0)) {
             this.send(player, "case-empty", "%case%", Text.color(this.text(template.name, player)));
             return;
@@ -1678,7 +1723,7 @@ public final class Cases extends Feature implements Listener {
                 if (progress.paid && !progress.pending) {
                     // оплачено, но приз не записан — вернуть потраченное / paid but no prize recorded — give it back
                     Currency currency = this.currencyOf(template.currency);
-                    this.refund(player, template, paid, currency, this.groupAt(one == null ? null : one.block, currency, player));
+                    this.refund(player, template, paid, currency, currency.storageGroup(this.mapOf(one, player)));
                 }
                 this.plugin.getLogger().warning("Case " + template.id + ": " + exception);
             }
@@ -1713,7 +1758,9 @@ public final class Cases extends Feature implements Listener {
             return;
         }
         Currency currency = this.currencyOf(template.currency);
-        String group = this.groupAt(one == null ? null : one.block, currency, player);
+        String map = this.mapOf(one, player);
+        String group = currency.storageGroup(map);
+        this.data(uuid, "case_map", map); // деньги-призы этого открытия идут сюда / money prizes of this opening go here
         switch (paid) {
             case KEY_VIRTUAL -> {
                 if (!template.key || !this.takeVirtualKey(uuid, template.id)) {
@@ -2487,7 +2534,8 @@ public final class Cases extends Feature implements Listener {
         this.plugin.tasks().async(() -> {
             if (money != null && money.signum() > 0) {
                 Currency currency = this.currencyOf(reward.currency);
-                String group = this.groupAt(where, currency, player);
+                String map = this.data(uuid, "case_map");
+                String group = map == null || map.isBlank() ? this.groupAt(where, currency, player) : currency.storageGroup(map);
                 this.accounts().deposit(uuid, currency, group, money, TxType.CASE_WIN, "case", null, "case " + template.id);
             }
             if (!key.isEmpty() && this.template(key) != null) {
@@ -2706,6 +2754,7 @@ public final class Cases extends Feature implements Listener {
         }
         if (args.length == 4) {
             return switch (action) {
+                case "create" -> new ArrayList<>(this.plugin.service().groups().names());
                 case "givekey", "takekey" -> List.of("1", "5", "10");
                 case "givetotem" -> List.of("1", "3", "7");
                 case "additem" -> List.of("1", "5", "10", "25");
@@ -2842,6 +2891,20 @@ public final class Cases extends Feature implements Listener {
                 one.id = id;
                 one.template = template.id;
                 one.block = block.getLocation();
+                if (args.length > 3) {
+                    String map = this.plugin.service().groups().resolve(args[3]);
+                    if (map == null) {
+                        this.send(sender, "unknown-map", "%input%", args[3], "%maps%", String.join(", ", this.plugin.service().groups().names()));
+                        return;
+                    }
+                    one.map = map;
+                }
+                String map = this.mapOf(one, player);
+                if (!this.mapAllowed(map)) {
+                    this.send(sender, "case-map-create", "%map%", this.plugin.groupDisplayName(map, player), "%label%", label, "%name%", id,
+                            "%case%", template.id);
+                    return;
+                }
                 synchronized (this.placed) {
                     this.placed.put(id, one);
                 }
@@ -2871,7 +2934,8 @@ public final class Cases extends Feature implements Listener {
                     Placed one = this.placedCase(each);
                     Location l = one.block;
                     this.raw(sender, "case-list-line", "%name%", each, "%template%", one.template,
-                            "%where%", l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
+                            "%where%", l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ()
+                                    + " → " + Text.strip(Text.color(this.plugin.groupDisplayName(this.mapOf(one, null), sender))));
                 }
             }
             case "template" -> this.templateCommand(sender, label, args);

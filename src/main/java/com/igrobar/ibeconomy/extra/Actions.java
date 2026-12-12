@@ -32,6 +32,10 @@ public final class Actions {
             for (String id : plugin.extras().cases().templateIds()) {
                 names.add("case:" + id);
             }
+            names.add("casino");
+            for (String id : plugin.extras().casino().gameIds()) {
+                names.add("casino:" + id);
+            }
         }
         names.add("command:");
         names.add("console:");
@@ -63,6 +67,7 @@ public final class Actions {
             case "referral" -> Material.CAKE;
             case "trader" -> Material.EMERALD;
             case "case" -> Material.CHEST;
+            case "casino" -> Material.GOLD_NUGGET;
             default -> Material.PAPER;
         };
     }
@@ -81,7 +86,7 @@ public final class Actions {
     /** Известно ли такое действие. / Whether the action is known. */
     public static boolean valid(String action) {
         String name = base(action);
-        return NAMES.contains(name) || name.equals("trader") || name.equals("case") || name.equals("command") || name.equals("console");
+        return NAMES.contains(name) || name.equals("trader") || name.equals("case") || name.equals("casino") || name.equals("command") || name.equals("console");
     }
 
     private static String core(IBEconomy plugin, String key, String fallback) {
@@ -185,6 +190,11 @@ public final class Actions {
             case "case" -> {
                 if (!extras.cases().openMenu(player, rest)) {
                     plugin.lang().send(player, "case-template-unknown", "%name%", rest, "%templates%", String.join(", ", extras.cases().templateIds()));
+                }
+            }
+            case "casino" -> {
+                if (!extras.casino().open(player, rest)) {
+                    plugin.lang().send(player, "casino-unknown", "%name%", rest, "%games%", String.join(", ", extras.casino().gameIds()));
                 }
             }
             case "command" -> {

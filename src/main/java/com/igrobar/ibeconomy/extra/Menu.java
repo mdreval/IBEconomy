@@ -24,6 +24,7 @@ public final class Menu implements MenuHolder {
 
     private final Inventory inventory;
     private final Map<Integer, Consumer<Click>> actions = new HashMap<>();
+    private Consumer<Player> onClose;
 
     public Menu(int rows, String title) {
         String cut = title.length() > 64 ? title.substring(0, 64) : title;
@@ -54,6 +55,21 @@ public final class Menu implements MenuHolder {
 
     public void open(Player player) {
         player.openInventory(this.inventory);
+    }
+
+    /** Что сделать, когда игрок закрыл меню. / What to do when the player closes the menu. */
+    public Menu onClose(Consumer<Player> action) {
+        this.onClose = action;
+        return this;
+    }
+
+    /** Вызывается слушателем при закрытии. / Called by the listener on close. */
+    public void closed(Player player) {
+        Consumer<Player> action = this.onClose;
+        if (action != null) {
+            this.onClose = null;
+            action.accept(player);
+        }
     }
 
     @Override

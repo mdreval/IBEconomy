@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 5
+config-version: 8
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -457,6 +457,7 @@ treasury:
   command: treasury
   aliases: []
   collect:
+    casino: true
     pay-tax: true
     exchange-fee: true
     wealth-tax: true
@@ -720,22 +721,163 @@ lottery:
   discord: true
 
 # ----------------------------------------------------------------------------
-#  Монетка / Coinflip
+#  Казино / Casino
 # ----------------------------------------------------------------------------
-# /coinflip <игрок> <сумма> — вызов, второй игрок принимает кнопкой в чате. Победитель забирает оба взноса
-# минус fee-percent (в казну). Только на одной карте. Выключено по умолчанию: это азартная игра.
+# Девять игр и общее меню /casino (красивые значки, клик — в игру). Выключено по умолчанию: это азартные игры.
+# Между игроками: coinflip (монетка: доска ставок /cf и вызов /cf <игрок> <сумма>), jackpot (общий банк, шанс — доля вклада),
+#   rps (камень-ножницы-бумага). С банка игроков берётся fee-percent в казну.
+# Против сервера: crash (множитель растёт, забери до обвала), roulette (красное ×2, чёрное ×2, зелёное ×14), mines (мины 5×5),
+#   tower (башня), slots (слоты на блоке: /slots create <id>, смотря на блок), blackjack (блэкджек).
+#   house-edge — преимущество сервера, % (10 — игроки в среднем теряют 10% ставок; выше — чаще проигрывают); daily-plays — сколько раз в день игрок может играть (0 — без лимита).
+# Общие настройки:
+#   allow-extra-currencies — можно ли ставить рубины и другие доп. валюты (false — только основная, даже если указана другая).
+#   daily-loss-limit       — сколько игрок может проиграть за день во всех играх (0 — без лимита).
+#   broadcast-win          — объявлять в чат выигрыш больше этой суммы (0 — не объявлять).
+#   block-alts             — нельзя играть против своих твинков (тот же IP).
+#   disabled-maps          — карты, за которые играть нельзя (например [hub]). Голограмма, кнопка или NPC с картой
+#                            (/ibholo create jackpot virus, casino:crash:virus) играет за свою карту даже в хабе.
+# У каждой игры: enabled, command, aliases, currency ("" — основная), min, max, quick-bets (кнопки ставок в меню).
+# Кнопки и NPC: click casino или casino:<игра> — /ibholo create <имя> button casino:crash, /ibtrader set <id> action casino:mines.
+# Свои значения меняются в любой момент: /ibe reload.
 #
-# /coinflip <player> <amount> — a challenge, the other player accepts with a chat button. The winner takes both bets
-# minus fee-percent (to the treasury). Same map only. Off by default: it is gambling.
-coinflip:
+# Nine games and the /casino menu (nice icons, a click opens the game). Off by default: it is gambling.
+# Between players: coinflip (the board of bets /cf and challenges /cf <player> <amount>), jackpot (a shared pot, the chance
+#   is the share), rps (rock-paper-scissors). fee-percent of the players' pot goes to the treasury.
+# Against the server: crash (the multiplier rises, cash out before it crashes), roulette (red ×2, black ×2, green ×14),
+#   mines (5×5), tower, slots (slot machines on blocks: /slots create <id> looking at a block), blackjack.
+#   house-edge — the server's edge, % (10 — players lose 10% of bets on average; higher — they lose more often); daily-plays — how many times a day a player may play (0 — no limit).
+# Shared settings:
+#   allow-extra-currencies — whether rubies and other extra currencies may be used (false — only the primary one).
+#   daily-loss-limit       — how much a player may lose a day in all games together (0 — no limit).
+#   broadcast-win          — announce wins bigger than this in chat (0 — never).
+#   block-alts             — players can't play against their own alts (same IP).
+#   disabled-maps          — maps nobody can play for (e.g. [hub]). A hologram, button or NPC with a map
+#                            (/ibholo create jackpot virus, casino:crash:virus) plays for its map even in the hub.
+# Every game: enabled, command, aliases, currency ("" — the primary one), min, max, quick-bets (bet buttons in menus).
+# Buttons and NPCs: click casino or casino:<game> — /ibholo create <name> button casino:crash, /ibtrader set <id> action casino:mines.
+casino:
   enabled: false
-  command: coinflip
-  aliases: [cf]
-  currency: ""
-  min: 10
-  max: 100000
-  fee-percent: 5
-  expire-seconds: 60
+  command: casino
+  aliases: []
+  allow-extra-currencies: false
+  daily-loss-limit: 0
+  broadcast-win: 10000
+  block-alts: true
+  disabled-maps: [hub]
+  coinflip:
+    enabled: true
+    command: coinflip
+    aliases: [cf]
+    currency: ""
+    min: 10
+    max: 100000
+    fee-percent: 5
+    max-open: 3
+    expire-minutes: 10
+    expire-seconds: 60
+    broadcast-bet: 10000
+    daily-plays: 0
+    quick-bets: [100, 1000, 5000, 10000]
+  jackpot:
+    enabled: true
+    command: jackpot
+    aliases: [jp]
+    currency: ""
+    min: 10
+    max: 100000
+    fee-percent: 5
+    duration-seconds: 60
+    wait-minutes: 5
+    max-players: 20
+    daily-plays: 0
+    quick-bets: [100, 1000, 5000, 10000]
+  rps:
+    enabled: true
+    command: rps
+    aliases: []
+    currency: ""
+    min: 10
+    max: 100000
+    fee-percent: 5
+    expire-seconds: 60
+    pick-seconds: 20
+    daily-plays: 0
+  crash:
+    enabled: true
+    command: crash
+    aliases: []
+    currency: ""
+    min: 10
+    max: 50000
+    house-edge: 10
+    betting-seconds: 10
+    speed: 0.08
+    max-multiplier: 50
+    daily-plays: 10
+    quick-bets: [100, 500, 1000, 5000]
+  roulette:
+    enabled: true
+    command: roulette
+    aliases: []
+    currency: ""
+    min: 10
+    max: 50000
+    round-seconds: 30
+    payout-red: 2
+    payout-black: 2
+    payout-green: 14
+    daily-plays: 10
+    quick-bets: [100, 500, 1000, 5000]
+  mines:
+    enabled: true
+    command: mines
+    aliases: []
+    currency: ""
+    min: 10
+    max: 50000
+    house-edge: 10
+    default-mines: 3
+    daily-plays: 10
+    quick-bets: [100, 500, 1000, 5000]
+  tower:
+    enabled: true
+    command: tower
+    aliases: []
+    currency: ""
+    min: 10
+    max: 50000
+    house-edge: 10
+    default-mode: medium
+    daily-plays: 10
+    quick-bets: [100, 500, 1000, 5000]
+  slots:
+    enabled: true
+    command: slots
+    aliases: []
+    currency: ""
+    min: 10
+    max: 10000
+    play-by-command: false
+    daily-plays: 10
+    quick-bets: [10, 50, 100, 500]
+    # Символы: item — предмет, weight — как часто выпадает, pay3 — три одинаковых (× ставка), pay2 — два одинаковых.
+    # Symbols: item, weight — how often, pay3 — three of a kind (× the bet), pay2 — two of a kind. Default return ≈ 94.8%.
+    symbols:
+      - {item: SWEET_BERRIES, weight: 35, pay3: 5, pay2: 1.5}
+      - {item: APPLE, weight: 25, pay3: 10, pay2: 0}
+      - {item: GOLD_INGOT, weight: 18, pay3: 20, pay2: 0}
+      - {item: EMERALD, weight: 12, pay3: 40, pay2: 0}
+      - {item: DIAMOND, weight: 7, pay3: 80, pay2: 0}
+      - {item: NETHER_STAR, weight: 3, pay3: 250, pay2: 0}
+  blackjack:
+    enabled: true
+    command: blackjack
+    aliases: [bj]
+    currency: ""
+    min: 10
+    max: 50000
+    daily-plays: 10
+    quick-bets: [100, 500, 1000, 5000]
 
 # ----------------------------------------------------------------------------
 #  Продажа предметов / Selling items
@@ -1208,6 +1350,7 @@ traders:
 # hologram — the text above cases (true / false).
 cases:
   enabled: true
+  disabled-maps: [hub]   # карты, за которые кейсы не работают; кейс с картой (/ibcase create <id> <кейс> <карта>) платит на неё даже в хабе / maps cases don't work for; a case with a map pays to that map even in the hub
   command: ibcase
   aliases: [cases, crates]
   animation: circle

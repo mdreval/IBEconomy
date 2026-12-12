@@ -51,6 +51,7 @@ permissions:
       ibeconomy.mine.admin: true
       ibeconomy.trader.admin: true
       ibeconomy.case.admin: true
+      ibeconomy.casino.admin: true
       ibeconomy.goal.admin: true
       ibeconomy.toprewards.admin: true
       ibeconomy.privat.admin: true
@@ -118,8 +119,44 @@ permissions:
     description: /lottery — buy lottery tickets
     default: true
   ibeconomy.coinflip:
-    description: /coinflip — coin flip duels
+    description: /coinflip — coin flip (old permission, still works)
     default: true
+  ibeconomy.casino:
+    description: /casino — the casino menu
+    default: true
+  ibeconomy.casino.coinflip:
+    description: "/coinflip — coin flip: the board of bets and challenges"
+    default: true
+  ibeconomy.casino.jackpot:
+    description: /jackpot — jackpot rounds
+    default: true
+  ibeconomy.casino.rps:
+    description: /rps — rock-paper-scissors for a bet
+    default: true
+  ibeconomy.casino.crash:
+    description: /crash — crash
+    default: true
+  ibeconomy.casino.roulette:
+    description: /roulette — roulette
+    default: true
+  ibeconomy.casino.mines:
+    description: /mines — mines
+    default: true
+  ibeconomy.casino.tower:
+    description: /tower — tower
+    default: true
+  ibeconomy.casino.slots:
+    description: Play slot machines
+    default: true
+  ibeconomy.casino.blackjack:
+    description: /blackjack — blackjack
+    default: true
+  ibeconomy.casino.admin:
+    description: /slots create|delete|list — place slot machines
+    default: op
+  ibeconomy.casino.unlimited:
+    description: No daily game and loss limits in the casino
+    default: false
   ibeconomy.sell:
     description: /sell — sell items to the server
     default: true

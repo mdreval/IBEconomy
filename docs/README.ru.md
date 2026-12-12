@@ -19,7 +19,7 @@
 
 # IB Economy
 
-Плагин экономики с несколькими валютами для серверов Minecraft. Основная валюта для магазинов и работ, любое число дополнительных (например, донатная), свои балансы на каждой карте, банк с процентами, чеки, обмен валют, общие счета, защита от дюпа, резервные копии и веб-панель. Анимированные голограммы по шаблонам с кликабельными кнопками и свои NPC-торговцы без сторонних плагинов. Встроенные кейсы с ключами, привилегиями на время и магическими тотемами. Бесплатный; код открыт для чтения, но копировать и изменять его можно только с разрешения автора.
+Плагин экономики с несколькими валютами для серверов Minecraft. Основная валюта для магазинов и работ, любое число дополнительных (например, донатная), свои балансы на каждой карте, банк с процентами, чеки, обмен валют, общие счета, защита от дюпа, резервные копии и веб-панель. Анимированные голограммы по шаблонам с кликабельными кнопками и свои NPC-торговцы без сторонних плагинов. Встроенные кейсы с ключами, привилегиями на время и магическими тотемами. Казино из девяти игр: монетка, джекпот, краш, рулетка, мины, башня, слоты, блэкджек, камень-ножницы-бумага. Бесплатный; код открыт для чтения, но копировать и изменять его можно только с разрешения автора.
 
 ## Возможности
 
@@ -43,13 +43,15 @@
 | **[Языки, команды, API](GUIDE.ru.md#languages-and-api)** | 10 языков, свои названия команд и синонимы, API и события для разработчиков |
 | **[Торговцы (NPC)](GUIDE.ru.md#traders)** | [Магазин](GUIDE.ru.md#trader-shop) · [Окно жителя](GUIDE.ru.md#trader-merchant) · [Служащие](GUIDE.ru.md#trader-clerks) |
 | **[Кейсы и тотемы](GUIDE.ru.md#cases)** | [Ключи](GUIDE.ru.md#case-keys) · [Свой кейс](GUIDE.ru.md#case-own) · [Призы](GUIDE.ru.md#case-prizes) · [Тотемы](GUIDE.ru.md#totems) |
+| **[Казино](GUIDE.ru.md#casino)** | [Игры](GUIDE.ru.md#casino-games) · [Лимиты и налог](GUIDE.ru.md#casino-limits) · [Игровые автоматы](GUIDE.ru.md#casino-slots) · [Голограммы и NPC](GUIDE.ru.md#casino-holograms) |
 
 ## Скриншоты
 
 <details>
-<summary><b>Показать 47 скриншотов</b></summary>
+<summary><b>Показать 49 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Казино: меню девяти игр, слоты, башня, мины, рулетка, джекпот, доска монетки</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Голограммы казино для любой карты: топ, рулетка, краш, монетка, джекпот</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Пять встроенных кейсов: надпись сверху, частицы вокруг — у каждого свои</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Меню кейсов, колесо, выбор карты, открытие на блоке, ключи-предметы в магазине и /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Торговцы из шаблонов: магазины, служащие, торговец за монеты — имена на языке игрока</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Шаблоны голограмм: личный баланс, экономика, событие, курсы, цель, зал славы, инфодоска, лотерея, шахта, недвижимость, топы, казна, приветствие</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Кнопки: пригласить друга, продать всё, донат-магазин, страховка, перевод, блоки привата, награды за голову, история, общие счета, банк</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>Баланс на каждой карте</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>Награда за онлайн</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>Топ богачей</sub></td></tr>
@@ -125,7 +127,11 @@
 | `/daily` | `reward` | Ежедневная награда | `ibeconomy.daily` |
 | `/lottery [buy [кол-во]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <игрок> <сумма>\|<игрок>]` | `hunt` | Награды за голову | `ibeconomy.bounty` |
-| `/coinflip <игрок> <сумма>` · `accept\|deny <игрок>` | `cf` | Монетка | `ibeconomy.coinflip` |
+| `/casino [<игра>\|stats [игрок]]` | | Меню казино: девять игр, клик открывает игру; `stats` — ваши результаты | `ibeconomy.casino` |
+| `/coinflip [<сумма> [heads\|tails]]` · `<игрок> <сумма>` · `accept\|deny <игрок>` · `cancel` · `toggle` · `stats` | `cf` | Монетка: доска ставок и вызовы | `ibeconomy.casino.coinflip` |
+| `/jackpot [сумма]` · `/rps <игрок> <сумма>` · `accept\|deny <игрок>` | `jp` | Джекпот (общий банк), камень-ножницы-бумага | `ibeconomy.casino.jackpot`, `.rps` |
+| `/crash [сумма [авто]]` · `cashout` · `/roulette [<red\|black\|green> <сумма>]` | | Краш, рулетка | `ibeconomy.casino.crash`, `.roulette` |
+| `/mines [сумма [мины]]` · `/tower [сумма [easy\|medium\|hard]]` · `/blackjack [сумма]` | `bj` | Мины, башня, блэкджек против сервера | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<предмет>]` · `/worth [предмет]` | | Продать предметы серверу, узнать цены | `ibeconomy.sell`, `ibeconomy.worth` |
 | `/donateshop` | `dshop` | Магазин за донат | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Свои регулярные платежи | `ibeconomy.subscriptions` |
@@ -177,10 +183,11 @@
 | `/privat give <игрок> <вид> [кол-во]` · `delete` · `list <игрок>` | Админ: приваты |
 | `/lottery draw` | Разыграть лотерею сейчас |
 | `/loan info <игрок>` · `forgive <игрок>` | Посмотреть или списать кредит игрока |
-| `/ibeconomy open <игрок> <действие>` | Открыть меню игроку: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `command:...` и другие (NPC других плагинов, кнопки) |
-| `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 20 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
+| `/ibeconomy open <игрок> <действие>` | Открыть меню игроку: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<игра>`, `command:...` и другие (NPC других плагинов, кнопки) |
+| `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 25 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговцы: магазин за деньги, окно жителя, служащие, открывающие меню |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
+| `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
+| `/slots create <id>` · `delete <id>` · `list` | Игровые автоматы: блок, на который вы смотрите, становится автоматом |
 | `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервная копия всех балансов и топ карты сохраняется как сезон |
 | `/realty add <регион> sale <цена> [валюта] [мир]` · `add <регион> rent <цена> <дни> ...` · `remove\|free <регион>` | Выставить регионы WorldGuard, снять, выселить |
@@ -242,6 +249,9 @@
 | `ibeconomy.trader.use` | всем | Торговать с NPC-торговцами |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | всем | Открывать кейсы |
+| `ibeconomy.casino` · `casino.<игра>` | все | Меню казино и каждая игра (`coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`); старое `ibeconomy.coinflip` тоже работает |
+| `ibeconomy.casino.admin` | op | `/slots create\|delete` |
+| `ibeconomy.casino.unlimited` | никто | Без дневного лимита игр в казино |
 | `ibeconomy.update.notify` | op | Сообщение о новой версии IB Economy при входе |
 | `ibeconomy.topup` | никому | `ibtopup` от игрока (только при `donations.console-only: false`); консоли право не нужно |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | всем | Команды игроков 1.2.0 и заработок |
@@ -308,6 +318,15 @@
 | `%ibeco_insurance%` · `%ibeco_insured%` | Страховка: сколько осталось, `true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | Должен игрокам, должны вам |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Свои регионы, свободные объявления |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Казино, все игры: раунды, победы, поражения, % побед, поставлено, прибыль |
+| `%ibeco_casino_<игра>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | То же для одной игры |
+| `%ibeco_casino_<игра>_plays_left%` · `%ibeco_casino_loss_left%` | Игр осталось сегодня · сколько ещё можно проиграть сегодня (`∞` — без лимита) |
+| `%ibeco_casino_top_<игра\|all>_<n>_name%` · `_value` | Топ казино по прибыли |
+| `%ibeco_casino_top_map_<карта\|all>_<n>_name%` · `_value` | Топ одной карты по прибыли (все игры вместе); `all` — все карты |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Открытые ставки монетки, самая крупная |
+| `%ibeco_jackpot_pot[_<карта>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Джекпот: банк, игроки, секунды до розыгрыша, ваш шанс %; последний победитель и банк |
+| `%ibeco_crash_multiplier[_<карта>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Краш: множитель, состояние, игроки, секунды до старта; последние результаты |
+| `%ibeco_roulette_left[_<карта>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Рулетка: секунды до вращения, игроки; последние числа, последнее число и цвет |
 
 К денежным плейсхолдерам можно добавить `_formatted` и `_short` в конце.
 

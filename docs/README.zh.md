@@ -19,7 +19,7 @@
 
 # IB Economy
 
-面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。内置箱子，带钥匙、限时等级和魔法图腾。 免费使用；源代码可供阅读，但复制和修改须经作者许可。
+面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。内置箱子，带钥匙、限时等级和魔法图腾。内置九种游戏的赌场：抛硬币、奖池、崩盘、轮盘、扫雷、高塔、老虎机、二十一点、石头剪刀布。 免费使用；源代码可供阅读，但复制和修改须经作者许可。
 
 ## 功能
 
@@ -43,13 +43,15 @@
 | **[语言、命令、API](GUIDE.zh.md#languages-and-api)** | 10 种语言，自定义命令名称和别名，面向开发者的 API 和事件 |
 | **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
 | **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [自建箱子](GUIDE.zh.md#case-own) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
+| **[赌场](GUIDE.zh.md#casino)** | [游戏](GUIDE.zh.md#casino-games) · [限制和税费](GUIDE.zh.md#casino-limits) · [老虎机](GUIDE.zh.md#casino-slots) · [全息图和 NPC](GUIDE.zh.md#casino-holograms) |
 
 ## 截图
 
 <details>
-<summary><b>显示 47 张截图</b></summary>
+<summary><b>显示 49 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>赌场：九种游戏的菜单、老虎机、高塔、扫雷、轮盘、奖池、抛硬币面板</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>任意地图的赌场全息图：排行、轮盘、崩盘、抛硬币、奖池</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>箱子菜单、转盘、选牌、方块上开启、商店里的实体钥匙和 /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>模板商人：商店、职员、硬币商人——名称跟随玩家语言</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>全息图模板：个人余额、经济、活动、汇率、目标、名人堂、公告板、彩票、矿场、房产、排行榜、国库、欢迎</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>按钮：邀请好友、全部出售、赞助商店、保险、转账、领地方块、悬赏、历史、共享账户、银行</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" width="260"></a><br><sub>每张地图的余额</sub></td><td align="center" width="33%"><a href="images/screenshots/02-playtime-reward.png"><img src="images/screenshots/02-playtime-reward.png" width="260"></a><br><sub>在线时长奖励</sub></td><td align="center" width="33%"><a href="images/screenshots/09-baltop.png"><img src="images/screenshots/09-baltop.png" width="260"></a><br><sub>富豪榜</sub></td></tr>
@@ -125,7 +127,11 @@
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
 | `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |
-| `/coinflip <玩家> <金额>` · `accept\|deny <玩家>` | `cf` | 抛硬币 | `ibeconomy.coinflip` |
+| `/casino [<游戏>\|stats [玩家]]` | | 赌场菜单：九种游戏，点击打开；`stats` —— 你的战绩 | `ibeconomy.casino` |
+| `/coinflip [<金额> [heads\|tails]]` · `<玩家> <金额>` · `accept\|deny <玩家>` · `cancel` · `toggle` · `stats` | `cf` | 抛硬币：下注面板和挑战 | `ibeconomy.casino.coinflip` |
+| `/jackpot [金额]` · `/rps <玩家> <金额>` · `accept\|deny <玩家>` | `jp` | 奖池（共同奖池）、石头剪刀布 | `ibeconomy.casino.jackpot`、`.rps` |
+| `/crash [金额 [自动]]` · `cashout` · `/roulette [<red\|black\|green> <金额>]` | | 崩盘、轮盘 | `ibeconomy.casino.crash`、`.roulette` |
+| `/mines [金额 [雷数]]` · `/tower [金额 [easy\|medium\|hard]]` · `/blackjack [金额]` | `bj` | 对服务器的扫雷、高塔、二十一点 | `ibeconomy.casino.mines`、`.tower`、`.blackjack` |
 | `/sell [hand\|all\|<物品>]` · `/worth [物品]` | | 向服务器出售物品、查看价格 | `ibeconomy.sell`、`ibeconomy.worth` |
 | `/donateshop` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | 自己的定期付款 | `ibeconomy.subscriptions` |
@@ -177,10 +183,11 @@
 | `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
-| `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`command:...` 等（其他插件的 NPC、按钮） |
-| `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 20 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
+| `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`casino:<游戏>`、`command:...` 等（其他插件的 NPC、按钮） |
+| `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 25 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
 | `/ibtrader create <id> [模板\|生物]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
-| `/ibcase create <id> <template>` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
+| `/ibcase create <id> <template> [地图]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
+| `/slots create <id>` · `delete <id>` · `list` | 老虎机：你看着的方块变成老虎机 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 | `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
 | `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` | 上架 WorldGuard 区域、下架、收回 |
@@ -242,6 +249,9 @@
 | `ibeconomy.trader.use` | 所有人 | 与 NPC 商人交易 |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | 所有人 | 开启箱子 |
+| `ibeconomy.casino` · `casino.<游戏>` | 所有人 | 赌场菜单和每个游戏（`coinflip`、`jackpot`、`rps`、`crash`、`roulette`、`mines`、`tower`、`slots`、`blackjack`）；旧的 `ibeconomy.coinflip` 依然有效 |
+| `ibeconomy.casino.admin` | op | `/slots create\|delete` |
+| `ibeconomy.casino.unlimited` | 无人 | 赌场无每日次数限制 |
 | `ibeconomy.update.notify` | op | 进入时提示 IB Economy 新版本 |
 | `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
@@ -308,6 +318,15 @@
 | `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` |
 | `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 |
 | `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 赌场全部游戏：局数、胜、负、胜率 %、下注额、盈利 |
+| `%ibeco_casino_<游戏>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 单个游戏的同类数据 |
+| `%ibeco_casino_<游戏>_plays_left%` · `%ibeco_casino_loss_left%` | 今天剩余次数 · 今天还能输多少（`∞` —— 不限） |
+| `%ibeco_casino_top_<游戏\|all>_<n>_name%` · `_value` | 按盈利的赌场排行 |
+| `%ibeco_casino_top_map_<地图\|all>_<n>_name%` · `_value` | 单张地图按盈利排名（全部游戏合计）；`all` —— 所有地图 |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | 抛硬币公开下注、最大一注 |
+| `%ibeco_jackpot_pot[_<地图>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | 奖池：金额、玩家、开奖秒数、你的胜率 %；上一位赢家和奖池 |
+| `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 |
+| `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 

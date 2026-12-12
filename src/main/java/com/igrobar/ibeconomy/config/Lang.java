@@ -86,19 +86,21 @@ public final class Lang {
      * Тексты, переписанные в новой версии без нового плейсхолдера: ключ → «это старый текст».
      * Texts rewritten in a new version without a new placeholder: key → "this is the old text".
      */
-    static final Map<String, java.util.function.Predicate<String>> REVISED = Map.of(
+    static final Map<String, java.util.function.Predicate<String>> REVISED = Map.ofEntries(
             // 1.1.3: имя голограммы необязательно; 1.3.0: шаблоны / 1.1.3: the name is optional; 1.3.0: templates
-            "holo-usage", own -> !own.contains("templates"),
-            "holo-none", own -> !own.contains("templates"),
-            "holo-set-usage", own -> !own.contains("animation"), // 1.3.0: анимации, значок, клик... / animations, icon, click...
-            "usage-open", own -> !own.contains("case:"), // 1.3.0: торговцы и все меню, 1.3.1: кейсы / traders and every menu, 1.3.1: cases
-            "help-admin", own -> !own.contains("/ibcase template"), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat, 1.3.1: /ibtrader, /ibcase, 1.3.2: /ibcase template
-            "case-help", own -> !own.contains("template create"), // 1.3.2: свои кейсы командами / own cases by commands
-            "usage-treasury", own -> !own.contains(" add "), // 1.2.1: /treasury add
-            "holo-name-taken", own -> own.contains(" move "), // 1.3.0: занятое имя — создаётся под свободным / a taken name gets a free one
-            "join-indent", own -> own.length() < 20, // 1.1.5: отступ под головой / indent under the head
+            Map.entry("holo-usage", own -> !own.contains("templates")),
+            Map.entry("holo-none", own -> !own.contains("templates")),
+            Map.entry("holo-set-usage", own -> !own.contains("animation")), // 1.3.0: анимации, значок, клик... / animations, icon, click...
+            Map.entry("usage-open", own -> !own.contains("case:")), // 1.3.0: торговцы и все меню, 1.3.1: кейсы / traders and every menu, 1.3.1: cases
+            Map.entry("help-admin", own -> !own.contains("/slots ") || !own.matches("(?s).*create <id> <[^>]+> \\[.*")), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat, 1.3.1: /ibtrader, /ibcase, 1.3.2: /ibcase template, 1.3.3: /slots, /casino
+            Map.entry("case-help", own -> !own.contains("template create") || !own.matches("(?s).*create <id> <[^>]+> \\[.*")), // 1.3.2: свои кейсы командами, 1.3.3: карта кейса / own cases by commands, the case map
+            Map.entry("usage-treasury", own -> !own.contains(" add ")), // 1.2.1: /treasury add
+            Map.entry("holo-name-taken", own -> own.contains(" move ")), // 1.3.0: занятое имя — создаётся под свободным / a taken name gets a free one
+            Map.entry("join-indent", own -> own.length() < 20), // 1.1.5: отступ под головой / indent under the head
             // 1.3.1: ключ из кейса — виртуальный / a key from a case is virtual
-            "case-reward-key", own -> java.util.Set.of("&f%amount% × key to %case%", "&f%amount% × ключ от %case%", "&f%amount% × ключ від %case%", "&f%amount% × Schlüssel für %case%", "&f%amount% × llave de %case%", "&f%amount% × clé de %case%", "&f%amount% × klucz do %case%", "&f%amount% × chave de %case%", "&f%amount% × %case% anahtarı", "&f%amount% × %case% 钥匙").contains(own));
+            Map.entry("case-reward-key", own -> java.util.Set.of("&f%amount% × key to %case%", "&f%amount% × ключ от %case%", "&f%amount% × ключ від %case%", "&f%amount% × Schlüssel für %case%", "&f%amount% × llave de %case%", "&f%amount% × clé de %case%", "&f%amount% × klucz do %case%", "&f%amount% × chave de %case%", "&f%amount% × %case% anahtarı", "&f%amount% × %case% 钥匙").contains(own)),
+            // 1.3.3: монетка с доской ставок и /slots, /casino / coinflip board and /slots, /casino
+            Map.entry("usage-coinflip", own -> !own.contains("toggle")));
 
     /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */
     static boolean lacksPlaceholder(String own, String fresh) {

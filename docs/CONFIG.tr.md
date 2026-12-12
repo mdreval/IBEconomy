@@ -26,6 +26,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Blokla korumalar](#block-privates)
 - [Tüccarlar (NPC)](#traders)
 - [Kasalar](#cases)
+- [Kumarhane](#casino)
 - [Para birimi dosyaları](#currency-files)
 - [prices.yml ve shop.yml](#prices-and-shop)
 
@@ -199,7 +200,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 |---|---|---|
 | `treasury.enabled` | `true` | Açık/kapalı. |
 | `treasury.command` / `aliases` | `treasury` / `[]` | Komut adı ve takma adlar. |
-| `treasury.collect.<kaynak>` | `true` | Hazineye ne gider: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — o para ekonomiden çıkar. |
+| `treasury.collect.<kaynak>` | `true` | Hazineye ne gider: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `casino`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — o para ekonomiden çıkar. |
 
 **Servet vergisi** — her `interval-hours` saatte `threshold` üstündeki tutarın bir yüzdesi alınır. Örnek: eşik 1 000 000, %0.5, bakiye 3 000 000 → vergi 10 000.
 
@@ -322,16 +323,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `lottery.min-players` | `2` | Daha az oyuncu — havuz devreder. |
 | `lottery.broadcast` / `discord` | `true` | Kazananı duyur. |
 
-**Yazı tura** — `/coinflip <oyuncu> <tutar>`, 50/50 düello. Varsayılan kapalı (kumar).
-
-| Ayar | Varsayılan | Ne yapar |
-|---|---|---|
-| `coinflip.enabled` | `false` | Açık/kapalı. |
-| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | Komut. |
-| `coinflip.currency` | `""` | Para birimi. |
-| `coinflip.min` / `max` | `10` / `100000` | Bahis sınırları. |
-| `coinflip.fee-percent` | `5` | Kazançtan ücret (hazineye). |
-| `coinflip.expire-seconds` | `60` | Bir meydan okumanın ne kadar beklediği. |
+**Yazı tura** — 1.3.3 ile [kumarhaneye](#casino) taşındı (`casino.coinflip`); eski `coinflip:` bölümü kendiliğinden taşınır.
 
 <a id="selling-and-shops"></a>
 ## Satış, bağış mağazası, abonelikler, madeni paralar, klanlar
@@ -605,7 +597,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `income-tax.currency` | `""` | Para birimi. |
 | `income-tax.percent` | `5` | Yüzde. |
 | `income-tax.min-income` | `0` | Daha küçük gelir vergilenmez. |
-| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Vergilenen gelir: ayrıca `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`. |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Vergilenen gelir: ayrıca `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, CASINO_WIN, HOUSE_WIN, INTEREST`. |
 | `income-tax.disabled-maps` | `[]` | Orada vergi yok. |
 | `server-goals.enabled` | `true` | Oyuncular birlikte para toplar: `/goal give <hedef> <tutar>`; hedefe ulaşınca komutlarınız çalışır. |
 | `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | Komut. |
@@ -775,6 +767,7 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `cases.enabled` | `true` | Açık/kapalı. |
+| `cases.disabled-maps` | `[hub]` | Kasaların çalışmadığı haritalar. Haritası olan kasa (`/ibcase create <id> <şablon> <harita>`) hub'da bile o haritaya öder. |
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Komut. |
 | `cases.animation` | `circle` | Blokta: `circle` (varsayılan) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — [rehbere](GUIDE.tr.md#case-animations) bak. |
 | `cases.menu-animation` | `roulette` | Bloksuz (hologram, NPC, `/ibe open`): `roulette` (varsayılan) · `wheel` · `blind` · `quad`. |
@@ -823,6 +816,43 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 | `permission` | `""` | Kim görebilir ve kullanabilir (boş — herkes). |
 | `command.name` / `aliases` | `""` / `rubies [ruby]` | Kendi komutu: `/rubies give|take|set`. |
 | `show-in-top` | `true` | `/baltop` içinde gösterilir. |
+
+<a id="casino"></a>
+## Kumarhane
+
+Dokuz oyun ve `/casino` menüsü — [nasıl çalışırlar](GUIDE.tr.md#casino). Varsayılan olarak kapalı. `<oyun>` — `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `casino.enabled` | `false` | Tüm kumarhaneyi aç/kapat (şans oyunu — varsayılan kapalı). |
+| `casino.command` / `aliases` | `casino` / `[]` | Menü komutu. |
+| `casino.allow-extra-currencies` | `false` | Yakut ve diğer ek birimlerle bahis yapılabilir (`false` — `currency` ne derse desin yalnızca ana birim). |
+| `casino.daily-loss-limit` | `0` | Bir oyuncunun tüm oyunlarda toplam günde ne kadar kaybedebileceği; `0` — sınırsız. |
+| `casino.broadcast-win` | `10000` | Bundan büyük kazançları sohbette duyur; `0` — asla. |
+| `casino.block-alts` | `true` | Kendi ikinci hesabına karşı oyun yok (aynı IP). |
+| `casino.disabled-maps` | `[hub]` | Kimsenin oynayamayacağı haritalar, ör. `[hub]`. Haritası olan hologram, düğme, NPC veya makine hub'da bile kendi haritası için oynar. |
+| `casino.<oyun>.enabled` | `true` | Tek oyunu aç/kapat. |
+| `casino.<oyun>.command` / `aliases` | — | Oyunun komutu (`/coinflip` `[cf]`, `/jackpot` `[jp]`, `/rps`, `/crash`, `/roulette`, `/mines`, `/tower`, `/slots`, `/blackjack` `[bj]`). |
+| `casino.<oyun>.currency` | `""` | Para birimi; `""` — ana birim. |
+| `casino.<oyun>.min` / `max` | `10` / `100000` · `50000` · `10000` | Bahis sınırları (oyuncu oyunları 100000, sunucu oyunları 50000, slot 10000). |
+| `casino.<oyun>.daily-plays` | `10` · `0` | Oyuncu başına günlük oyun: sunucu oyunları `10`, oyuncu oyunları `0`; `0` — sınırsız. `ibeconomy.casino.unlimited` bunu yok sayar. |
+| `casino.<oyun>.quick-bets` | `[100, 1000, 5000, 10000]` | Oyun menülerindeki bahis düğmeleri. |
+| `casino.coinflip\|jackpot\|rps.fee-percent` | `5` | Oyuncu kasasından hazineye vergi, %. |
+| `casino.coinflip.max-open` / `expire-minutes` | `3` / `10` | Panoda oyuncu başına açık bahis · ne kadar beklerler. |
+| `casino.coinflip.expire-seconds` | `60` | Doğrudan meydan okuma ne kadar bekler. |
+| `casino.coinflip.broadcast-bet` | `10000` | Bundan büyük bahisleri sohbette duyur; `0` — asla. |
+| `casino.jackpot.duration-seconds` / `wait-minutes` / `max-players` | `60` / `5` / `20` | İkinci oyuncudan sonra tur süresi · kimse gelmezse iade · turdaki oyuncu sayısı. |
+| `casino.rps.expire-seconds` / `pick-seconds` | `60` / `20` | Meydan okuma ne kadar bekler · seçim süresi. |
+| `casino.crash\|mines\|tower.house-edge` | `10` | Sunucu avantajı, %. |
+| `casino.crash.betting-seconds` / `speed` / `max-multiplier` | `10` / `0.08` / `50` | Bahis süresi · çarpan artış hızı · en yüksek nokta. |
+| `casino.roulette.round-seconds` | `30` | Dönüşler arası süre. |
+| `casino.roulette.payout-red` / `payout-black` / `payout-green` | `2` / `2` / `14` | Kırmızı, siyah, yeşil için ödeme (× bahis). |
+| `casino.mines.default-mines` | `3` | Yalnızca miktar verildiğinde mayın sayısı. |
+| `casino.tower.default-mode` | `medium` | `easy` (4 plaka) · `medium` (3) · `hard` (2). |
+| `casino.slots.play-by-command` | `false` | `/slots` slotu her yerde açar (makinesiz). |
+| `casino.slots.symbols` | 6 sembol | Semboller: `item`, `weight` (sıklık), `pay3` (üç aynı, × bahis), `pay2` (çift). Slot menüsü geri dönüş %'sini gösterir. |
+
+Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye gider (yazı tura için `treasury.collect.coinflip`). Geçmiş türleri: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Slot makineleri `casino-slots.yml` içinde. İzinler: `ibeconomy.casino`, `ibeconomy.casino.<oyun>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml ve shop.yml

@@ -26,6 +26,7 @@
 - [Приваты блоками](#block-privates)
 - [Торговцы (NPC)](#traders)
 - [Кейсы](#cases)
+- [Казино](#casino)
 - [Файлы валют](#currency-files)
 - [prices.yml и shop.yml](#prices-and-shop)
 
@@ -199,7 +200,7 @@
 |---|---|---|
 | `treasury.enabled` | `true` | Вкл/выкл. |
 | `treasury.command` / `aliases` | `treasury` / `[]` | Команда и синонимы. |
-| `treasury.collect.<источник>` | `true` | Что идёт в казну: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — эти деньги просто уходят из экономики. |
+| `treasury.collect.<источник>` | `true` | Что идёт в казну: `pay-tax`, `exchange-fee`, `wealth-tax`, `inactive-tax`, `loans`, `lottery`, `bounty`, `coinflip`, `casino`, `death`, `shop`, `subscriptions`, `map-transfer`, `realty`, `income-tax`, `insurance`, `private-blocks`. `false` — эти деньги просто уходят из экономики. |
 
 **Налог на богатство** — каждые `interval-hours` берётся процент с суммы выше `threshold`. Пример: порог 1 000 000, 0.5%, баланс 3 000 000 → налог 10 000.
 
@@ -322,16 +323,7 @@
 | `lottery.min-players` | `2` | Меньше игроков — банк переносится. |
 | `lottery.broadcast` / `discord` | `true` | Объявлять победителя. |
 
-**Монетка** — `/coinflip <игрок> <сумма>`, дуэль 50/50. По умолчанию выключено (азартная игра).
-
-| Настройка | По умолчанию | Что делает |
-|---|---|---|
-| `coinflip.enabled` | `false` | Вкл/выкл. |
-| `coinflip.command` / `aliases` | `coinflip` / `[cf]` | Команда. |
-| `coinflip.currency` | `""` | Валюта. |
-| `coinflip.min` / `max` | `10` / `100000` | Пределы ставки. |
-| `coinflip.fee-percent` | `5` | Комиссия с выигрыша (в казну). |
-| `coinflip.expire-seconds` | `60` | Сколько ждёт вызов. |
+**Монетка** — в 1.3.3 переехала в [казино](#casino) (`casino.coinflip`); старый раздел `coinflip:` переносится сам.
 
 <a id="selling-and-shops"></a>
 ## Продажа, донат-магазин, подписки, монеты, кланы
@@ -605,7 +597,7 @@
 | `income-tax.currency` | `""` | Валюта. |
 | `income-tax.percent` | `5` | Процент. |
 | `income-tax.min-income` | `0` | Меньший доход не облагается. |
-| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Какой доход облагается: ещё `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST`. |
+| `income-tax.types` | `[EARN, SELL, SIGN_SELL]` | Какой доход облагается: ещё `PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, CASINO_WIN, HOUSE_WIN, INTEREST`. |
 | `income-tax.disabled-maps` | `[]` | Там налога нет. |
 | `server-goals.enabled` | `true` | Игроки скидываются вместе: `/goal give <цель> <сумма>`; при достижении запускаются ваши команды. |
 | `server-goals.command` / `aliases` | `goal` / `[goals, crowdfund]` | Команда. |
@@ -775,6 +767,7 @@
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `cases.enabled` | `true` | Вкл/выкл. |
+| `cases.disabled-maps` | `[hub]` | Карты, за которые кейсы не работают. Кейс с картой (`/ibcase create <id> <шаблон> <карта>`) платит на неё даже в хабе. |
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Команда. |
 | `cases.animation` | `circle` | На блоке: `circle` (по умолчанию) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — см. [гайд](GUIDE.ru.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Без блока (голограмма, NPC, `/ibe open`): `roulette` (по умолчанию) · `wheel` · `blind` · `quad`. |
@@ -823,6 +816,43 @@
 | `permission` | `""` | Кто видит и использует (пусто — все). |
 | `command.name` / `aliases` | `""` / `rubies [ruby]` | Своя команда: `/rubies give|take|set`. |
 | `show-in-top` | `true` | Показывать в `/baltop`. |
+
+<a id="casino"></a>
+## Казино
+
+Девять игр и меню `/casino` — [как они работают](GUIDE.ru.md#casino). По умолчанию выключено. `<игра>` — `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`.
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `casino.enabled` | `false` | Вкл/выкл всего казино (азартные игры — по умолчанию выключено). |
+| `casino.command` / `aliases` | `casino` / `[]` | Команда меню. |
+| `casino.allow-extra-currencies` | `false` | Можно ставить рубины и другие доп. валюты (`false` — только основная, что бы ни было в `currency`). |
+| `casino.daily-loss-limit` | `0` | Сколько игрок может проиграть за день во всех играх вместе; `0` — без лимита. |
+| `casino.broadcast-win` | `10000` | Объявлять в чат выигрыши больше этой суммы; `0` — никогда. |
+| `casino.block-alts` | `true` | Нельзя играть против своего твинка (тот же IP). |
+| `casino.disabled-maps` | `[hub]` | Карты, за которые играть нельзя, например `[hub]`. Голограмма, кнопка, NPC или автомат с картой играют за свою карту даже в хабе. |
+| `casino.<игра>.enabled` | `true` | Вкл/выкл одной игры. |
+| `casino.<игра>.command` / `aliases` | — | Команда игры (`/coinflip` `[cf]`, `/jackpot` `[jp]`, `/rps`, `/crash`, `/roulette`, `/mines`, `/tower`, `/slots`, `/blackjack` `[bj]`). |
+| `casino.<игра>.currency` | `""` | Валюта; `""` — основная. |
+| `casino.<игра>.min` / `max` | `10` / `100000` · `50000` · `10000` | Пределы ставки (игры между игроками 100000, против сервера 50000, слоты 10000). |
+| `casino.<игра>.daily-plays` | `10` · `0` | Игр в день на игрока: против сервера `10`, между игроками `0`; `0` — без лимита. `ibeconomy.casino.unlimited` его не замечает. |
+| `casino.<игра>.quick-bets` | `[100, 1000, 5000, 10000]` | Кнопки ставок в меню игры. |
+| `casino.coinflip\|jackpot\|rps.fee-percent` | `5` | Налог с банка игроков в казну, %. |
+| `casino.coinflip.max-open` / `expire-minutes` | `3` / `10` | Открытых ставок на игрока на доске · сколько они ждут. |
+| `casino.coinflip.expire-seconds` | `60` | Сколько ждёт прямой вызов. |
+| `casino.coinflip.broadcast-bet` | `10000` | Объявлять в чат ставки больше этой суммы; `0` — никогда. |
+| `casino.jackpot.duration-seconds` / `wait-minutes` / `max-players` | `60` / `5` / `20` | Длина раунда после второго игрока · возврат, если никто не вошёл · игроков в раунде. |
+| `casino.rps.expire-seconds` / `pick-seconds` | `60` / `20` | Сколько ждёт вызов · время на выбор. |
+| `casino.crash\|mines\|tower.house-edge` | `10` | Преимущество сервера, %. |
+| `casino.crash.betting-seconds` / `speed` / `max-multiplier` | `10` / `0.08` / `50` | Время ставок · скорость роста множителя · наивысшая точка. |
+| `casino.roulette.round-seconds` | `30` | Время между вращениями. |
+| `casino.roulette.payout-red` / `payout-black` / `payout-green` | `2` / `2` / `14` | Выплаты (× ставка) за красное, чёрное, зелёное. |
+| `casino.mines.default-mines` | `3` | Мин, если указана только сумма. |
+| `casino.tower.default-mode` | `medium` | `easy` (4 плитки) · `medium` (3) · `hard` (2). |
+| `casino.slots.play-by-command` | `false` | `/slots` открывает слоты где угодно (без автомата). |
+| `casino.slots.symbols` | 6 символов | Символы: `item`, `weight` (как часто), `pay3` (три одинаковых, × ставка), `pay2` (пара). В меню слотов виден % возврата. |
+
+Ещё: `treasury.collect.casino` (`true`) — налог джекпота и КНБ идёт в казну (для монетки — `treasury.collect.coinflip`). Типы в истории: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Игровые автоматы хранятся в `casino-slots.yml`. Права: `ibeconomy.casino`, `ibeconomy.casino.<игра>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml и shop.yml

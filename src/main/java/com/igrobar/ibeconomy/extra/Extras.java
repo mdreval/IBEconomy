@@ -29,7 +29,7 @@ public final class Extras {
     private final Bounties bounties;
     private final Daily daily;
     private final Lottery lottery;
-    private final Coinflip coinflip;
+    private final Casino casino;
     private final SellShop sell;
     private final DonationShop shop;
     private final Subscriptions subscriptions;
@@ -81,7 +81,7 @@ public final class Extras {
         this.bounties = new Bounties(plugin);
         this.daily = new Daily(plugin);
         this.lottery = new Lottery(plugin);
-        this.coinflip = new Coinflip(plugin);
+        this.casino = new Casino(plugin);
         this.sell = new SellShop(plugin);
         this.shop = new DonationShop(plugin);
         this.subscriptions = new Subscriptions(plugin);
@@ -117,7 +117,7 @@ public final class Extras {
         this.cases = new Cases(plugin);
         this.chatInput = new ChatInput(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
-                this.bounties, this.daily, this.lottery, this.coinflip, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
+                this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
                 this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases);
     }
@@ -222,7 +222,7 @@ public final class Extras {
 
     public void shutdown() {
         this.discordBot.stop();
-        this.coinflip.refundAll();
+        this.casino.shutdown();
         this.trade.shutdown();
         this.holograms.shutdown();
         this.publicTop.stop();
@@ -330,6 +330,10 @@ public final class Extras {
 
     public Traders traders() {
         return this.traders;
+    }
+
+    public Casino casino() {
+        return this.casino;
     }
 
     public Cases cases() {

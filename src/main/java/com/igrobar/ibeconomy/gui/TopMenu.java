@@ -130,6 +130,13 @@ public final class TopMenu implements InventoryHolder {
             }
         }
 
+        @EventHandler
+        public void onClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+            if (event.getInventory().getHolder() instanceof com.igrobar.ibeconomy.extra.Menu menu && event.getPlayer() instanceof Player player) {
+                menu.closed(player);
+            }
+        }
+
         @EventHandler(ignoreCancelled = true)
         public void onDrag(InventoryDragEvent event) {
             InventoryHolder holder = event.getInventory().getHolder();
