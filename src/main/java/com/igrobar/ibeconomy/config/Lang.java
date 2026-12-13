@@ -95,6 +95,7 @@ public final class Lang {
             Map.entry("help-admin", own -> !own.contains("/slots ") || !own.matches("(?s).*create <id> <[^>]+> \\[.*")), // 1.1.4: /ibe update, 1.1.5: /ibe welcome, 1.2.0: /realty, /ibmine, /goal, 1.2.1: /toprewards, /treasury add, /privat, 1.3.1: /ibtrader, /ibcase, 1.3.2: /ibcase template, 1.3.3: /slots, /casino
             Map.entry("case-help", own -> !own.contains("template create") || !own.matches("(?s).*create <id> <[^>]+> \\[.*")), // 1.3.2: свои кейсы командами, 1.3.3: карта кейса / own cases by commands, the case map
             Map.entry("usage-treasury", own -> !own.contains(" add ")), // 1.2.1: /treasury add
+            Map.entry("usage-exchange", own -> !own.contains("> [")), // 1.3.5: карта для зачисления / the map to credit
             Map.entry("holo-name-taken", own -> own.contains(" move ")), // 1.3.0: занятое имя — создаётся под свободным / a taken name gets a free one
             Map.entry("join-indent", own -> own.length() < 20), // 1.1.5: отступ под головой / indent under the head
             // 1.3.1: ключ из кейса — виртуальный / a key from a case is virtual

@@ -863,4 +863,4 @@
 
 **prices.yml** —— `default:` 所有地图的价格（`WHEAT: 2`）；`maps: <地图>:` 某张地图自己的价格，`0` —— 该地图不收购。未列出的物品不收购。名称为 Minecraft 材料名。
 
-**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。自 1.3.4 起，同样的内容按地图放在 `shops.<地图>` 下（`hub`、`default`、你自己的），每个商店有 `title`、`rows` 和 `delivery`（`map` / `now`）；单个商品可以覆盖 `delivery`。
+**shop.yml** —— 菜单的 `rows`，然后是 `items.<id>`：`slot`、`icon`、`name`、`lore`、`price`、`currency`（`""` —— 使用 `donation-shop.currency`）、`commands`（控制台执行，`%player%`）、`permission`（谁可以购买）、`once`（`true` —— 每名玩家只能买一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。自 1.3.4 起，同样的内容按地图放在 `shops.<地图>` 下（`hub`、`default`、你自己的），每个商店有 `title`、`rows` 和 `delivery`（`map` / `now`）；单个商品可以覆盖 `delivery`。自 1.3.5 起：任意名称的商店（`map:`、`permission`、`permission-name`、`hide-locked`、`discounts`）以及商品字段 `permission-name`、`owned-permission`、`discounts` —— 见指南。

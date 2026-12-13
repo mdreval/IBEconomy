@@ -1270,7 +1270,9 @@ public final class Holograms extends Feature implements Listener {
         }
         // казино с картой: играют за карту голограммы, даже в хабе / a casino with a map plays for the hologram's map, even in the hub
         // донат-магазин с картой: магазин этой карты / a donation shop with a map: that map's shop
-        if (clickable && Actions.base(click).equals("shop") && !click.contains(":") && holo.map != null && !holo.map.isBlank()) {
+        if (clickable && Actions.base(click).equals("shop") && !click.contains(":") && holo.arg != null && !holo.arg.isBlank()) {
+            click = "shop:" + holo.arg; // магазин с именем (/ibholo create shop vip) / a named shop
+        } else if (clickable && Actions.base(click).equals("shop") && !click.contains(":") && holo.map != null && !holo.map.isBlank()) {
             click = "shop:" + holo.map;
         }
         if (clickable && Actions.base(click).equals("casino") && holo.map != null && !holo.map.isBlank()) {
@@ -1559,6 +1561,11 @@ public final class Holograms extends Feature implements Listener {
             Tpl tpl;
             synchronized (this.templates) {
                 tpl = this.templates.get(template);
+            }
+            if (tpl != null && tpl.id().equals("shop")) {
+                List<String> options = new ArrayList<>(this.mapNames());
+                options.addAll(this.plugin.extras().shop().namedShops(null)); // магазины с именем / named shops
+                return options;
             }
             return tpl == null ? List.of() : this.argOptions(tpl.needs(), args[args.length - 1]);
         }
@@ -1863,7 +1870,9 @@ public final class Holograms extends Feature implements Listener {
         }
         // дальше в любом порядке: валюта и/или карта / then in any order: currency and/or map
         for (String option : rest) {
-            if (holo.currency.isEmpty() && this.plugin.service().currencyManager().get(option) != null) {
+            if (template.equals("shop") && (holo.arg == null || holo.arg.isEmpty()) && this.plugin.extras().shop().namedSection(option) != null) {
+                holo.arg = this.plugin.extras().shop().namedSection(option).getName(); // магазин с именем / a named shop
+            } else if (holo.currency.isEmpty() && this.plugin.service().currencyManager().get(option) != null) {
                 holo.currency = this.plugin.service().currencyManager().get(option).id();
             } else if (holo.map.isEmpty() && this.resolveMap(option) != null) {
                 holo.map = this.resolveMap(option);

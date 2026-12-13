@@ -133,7 +133,7 @@
 | `/crash [сумма [авто]]` · `cashout` · `/roulette [<red\|black\|green> <сумма>]` | | Краш, рулетка | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [сумма [мины]]` · `/tower [сумма [easy\|medium\|hard]]` · `/blackjack [сумма]` | `bj` | Мины, башня, блэкджек против сервера | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<предмет>]` · `/worth [предмет]` | | Продать предметы серверу, узнать цены | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop [карта]` | `dshop` | Магазин за донат | `ibeconomy.shop` |
+| `/donateshop [карта|магазин]` | `dshop` | Магазин за донат | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Свои регулярные платежи | `ibeconomy.subscriptions` |
 | `/coins withdraw <сумма>` · `deposit [hand\|all]` | `coin` | Физические монеты | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <сумма>]` | `cbank` | Казна клана (снимать — только лидер) | `ibeconomy.clanbank` |

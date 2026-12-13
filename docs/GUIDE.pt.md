@@ -640,6 +640,16 @@ Os jogadores contribuem juntos: `/goal` mostra barras de progresso, `/goal give 
 
 **Uma loja por mapa (1.3.4).** `shops:` no `shop.yml` guarda uma loja por mapa: `shops.hub` — só cargos (VIP, VIP+, Premium, Deluxe, Legend, Ultra por rubis, entregues na hora), `shops.default` — chaves e kits para todo mapa sem seção própria, com o nome do mapa no título; adicione `shops.virus:` etc. para um mapa próprio. O dinheiro é cobrado no mapa da loja. `/donateshop virus`, um botão `shop:virus` ou `/ibholo create shop virus` abrem a loja do Virus de qualquer lugar; o que for comprado no hub para outro mapa espera o jogador entrar nele (`delivery: map`, cargos — `delivery: now`). `donation-shop.disabled-maps: [hub]` — ali `shops.default` não abre. Um `shop.yml` antigo (só `items`) é convertido sozinho ao iniciar: seus itens vão para `shops.default`, a loja do hub é adicionada e o arquivo antigo fica como `shop-old.yml`.
 
+**Lojas próprias, itens por cargo e descontos (1.3.5).** Além das lojas de mapa, `shops:` aceita lojas com qualquer nome: `shops.vip:` com `map: anarchy` é uma segunda loja no Anarchy (sem `map:` — o mapa onde o jogador está). Abre com `/donateshop vip`, um botão ou NPC `shop:vip` (`/ibtrader set <id> action shop:vip`, do Citizens `ibe open %player% shop:vip`) ou um holograma `/ibholo create shop vip`. O Tab sugere só as lojas que o jogador pode abrir.
+- `permission` / `permission-name` na loja — quem pode abri-la; os outros veem «Esta loja é só para VIP».
+- `permission` / `permission-name` num item — o item aparece com «🔒 Só para Legend» na descrição e não pode ser comprado. `hide-locked: true` na loja esconde esses itens (desligado por padrão).
+- `owned-permission: "group.vip"` — quem já tem vê «✔ Você já tem» e não paga duas vezes (os cargos do hub usam).
+- `once: true` — após a compra o item mostra «✔ Comprado».
+- `discounts: {"group.vip": 5, "group.legend": 15}` na loja ou no item — vale o maior desconto do jogador, o preço antigo aparece riscado. No hub é um desconto no próximo cargo.
+O novo `shop.yml` traz exemplos: `vip` (só VIP, com um item só para Legend), `legend` (itens de uma vez), `mixed` (para todos, itens para VIP, Premium, Legend, descontos por cargo). Os exemplos são adicionados sozinhos uma vez também a um `shop.yml` existente (`vip` e `mixed` em `anarchy`, `legend` em `survival` — troque `map:` pelos seus mapas ou remova); suas lojas ficam, exemplos apagados não voltam. A loja do hub também recebe uma vez o desconto no próximo cargo e «Você já tem», se vende os cargos padrão; seus preços ficam.
+
+<p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Loja de cargos: um item para cada cargo</sub></p>
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Loja de doações · empréstimos</sub></p>
 
 <a id="website-top-up"></a>
@@ -759,7 +769,7 @@ Todas as animações desligadas: `holograms.animations: false`. Textos, cores, �
 
 Clique direito abre um menu: o holograma `top` abre o top, `lottery` — um bilhete, `daily` — a recompensa. Qualquer holograma: `/ibholo set <nome> click <ação>`; um botão separado: `/ibholo create button <ação>`. Um top abre o top do mapa que mostra (o top da Anarquia no hub abre o top da Anarquia). Cliques em câmbio, meta, loteria, seguro e recompensas também enviam botões no chat que colocam o comando na linha do chat — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; o jogador completa e aperta Enter.
 
-Ações: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<comando do jogador>`, `console:<comando de console com %player%>`. As mesmas ações abrem menus a partir de NPCs de outros plugins: `ibe open %player% <ação>`.
+Ações: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<comando do jogador>`, `console:<comando de console com %player%>`. As mesmas ações abrem menus a partir de NPCs de outros plugins: `ibe open %player% <ação>`.
 
 > [!NOTE]
 > Jogadores Bedrock (Geyser) talvez não consigam clicar em hologramas — coloque um [comerciante](#traders) ao lado como alternativa.

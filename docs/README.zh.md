@@ -133,7 +133,7 @@
 | `/crash [金额 [自动]]` · `cashout` · `/roulette [<red\|black\|green> <金额>]` | | 崩盘、轮盘 | `ibeconomy.casino.crash`、`.roulette` |
 | `/mines [金额 [雷数]]` · `/tower [金额 [easy\|medium\|hard]]` · `/blackjack [金额]` | `bj` | 对服务器的扫雷、高塔、二十一点 | `ibeconomy.casino.mines`、`.tower`、`.blackjack` |
 | `/sell [hand\|all\|<物品>]` · `/worth [物品]` | | 向服务器出售物品、查看价格 | `ibeconomy.sell`、`ibeconomy.worth` |
-| `/donateshop [地图]` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
+| `/donateshop [地图|商店]` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | 自己的定期付款 | `ibeconomy.subscriptions` |
 | `/coins withdraw <金额>` · `deposit [hand\|all]` | `coin` | 实体硬币 | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <金额>]` | `cbank` | 公会金库（取款：仅首领） | `ibeconomy.clanbank` |

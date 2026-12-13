@@ -640,6 +640,16 @@ top-rewards:
 
 **每张地图各有商店（1.3.4）。** `shop.yml` 中的 `shops:` 为每张地图保存一个商店：`shops.hub` —— 只卖特权（用红宝石购买 VIP、VIP+、Premium、Deluxe、Legend、Ultra，立即发放），`shops.default` —— 没有自己分区的所有地图的钥匙和礼包，标题显示地图名；需要单独的地图商店就添加 `shops.virus:` 等。扣款在商店所属地图。`/donateshop virus`、按钮 `shop:virus` 或 `/ibholo create shop virus` 可在任何地方打开 Virus 的商店；在大厅为其他地图购买的商品会等玩家进入该地图后发放（`delivery: map`，特权为 `delivery: now`）。`donation-shop.disabled-maps: [hub]` —— 那里不打开 `shops.default`。旧的 `shop.yml`（只有 `items`）会在启动时自动转换：你的商品放入 `shops.default`，添加大厅商店，旧文件保存为 `shop-old.yml`。
 
+**自定义商店、特权专属商品和折扣（1.3.5）。** 除地图商店外，`shops:` 还可以有任意名称的商店：带 `map: anarchy` 的 `shops.vip:` 是 Anarchy 上的第二个商店（没有 `map:` —— 玩家所在的地图）。用 `/donateshop vip`、按钮或 NPC `shop:vip`（`/ibtrader set <id> action shop:vip`，Citizens 中 `ibe open %player% shop:vip`）或全息图 `/ibholo create shop vip` 打开。Tab 只提示玩家能打开的商店。
+- 商店的 `permission` / `permission-name` —— 谁能打开；其他人看到“此商店仅限 VIP”。
+- 商品的 `permission` / `permission-name` —— 商品可见，描述中显示“🔒 仅限 Legend”，无法购买。商店上的 `hide-locked: true` 则会隐藏这些商品（默认关闭）。
+- `owned-permission: "group.vip"` —— 已拥有该权限的玩家看到“✔ 你已拥有”，不会重复付款（大厅的特权已设置）。
+- `once: true` —— 购买后商品显示“✔ 已购买”。
+- 商店或商品上的 `discounts: {"group.vip": 5, "group.legend": 15}` —— 按玩家最大的折扣计算，原价划线。在大厅中这是升级到下一级特权的折扣。
+新的 `shop.yml` 附带示例：`vip`（仅限 VIP，内含仅限 Legend 的商品）、`legend`（一次性商品）、`mixed`（所有人可开，混合 VIP、Premium、Legend 商品，按特权折扣）。示例也会自动一次性加入已有的 `shop.yml`（`vip` 和 `mixed` 在 `anarchy`，`legend` 在 `survival` —— 把 `map:` 改成你的地图或删除）；你自己的商店保持不变，删除的示例不会再出现。如果大厅商店出售标准特权，也会一次性加入下一级特权折扣和“你已拥有”；你的价格不变。
+
+<p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>特权商店：每个特权都有自己的商品</sub></p>
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>捐赠商店 · 贷款</sub></p>
 
 <a id="website-top-up"></a>
@@ -759,7 +769,7 @@ subscriptions:
 
 右键打开菜单：`top` 全息图打开排行榜，`lottery` — 买彩票，`daily` — 领取奖励。任意全息图：`/ibholo set <名称> click <动作>`；单独的按钮：`/ibholo create button <动作>`。排行榜会打开它所显示地图的排行榜（大厅里的无政府榜单打开无政府排行榜）。点击兑换、目标、彩票、保险和悬赏时，还会在聊天中发送按钮，把命令填入聊天栏 —— `/exchange rubies dollars `、`/goal give fountain `、`/lottery buy 1`、`/insurance buy 7`、`/bounty set ` —— 玩家补全后按回车。
 
-动作：`bank`、`top`、`history`、`shop[:<map>]`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
+动作：`bank`、`top`、`history`、`shop[:<map|shop>]`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
 
 > [!NOTE]
 > 基岩版（Geyser）玩家可能无法点击全息图 —— 在旁边放一个[商人](#traders)作为备用。

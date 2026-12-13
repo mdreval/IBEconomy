@@ -133,7 +133,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/crash [montant [auto]]` · `cashout` · `/roulette [<red\|black\|green> <montant>]` | | Crash, roulette | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [montant [mines]]` · `/tower [montant [easy\|medium\|hard]]` · `/blackjack [montant]` | `bj` | Mines, tour, blackjack contre le serveur | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<objet>]` · `/worth [objet]` | | Vendre des objets au serveur, voir les prix | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop [carte]` | `dshop` | Boutique de dons | `ibeconomy.shop` |
+| `/donateshop [carte|boutique]` | `dshop` | Boutique de dons | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Vos paiements récurrents | `ibeconomy.subscriptions` |
 | `/coins withdraw <montant>` · `deposit [hand\|all]` | `coin` | Pièces physiques | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <montant>]` | `cbank` | Banque du clan (retrait : chef uniquement) | `ibeconomy.clanbank` |

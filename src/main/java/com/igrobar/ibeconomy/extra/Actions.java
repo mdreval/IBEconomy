@@ -59,8 +59,8 @@ public final class Actions {
             return names;
         }
         if (low.startsWith("shop:")) {
-            for (String map : plugin.extras().shop().shopMaps()) {
-                names.add("shop:" + map);
+            for (String map : plugin.extras().shop().shopTargets(null)) {
+                names.add("shop:" + map); // карты и магазины с именем / maps and named shops
             }
             return names;
         }

@@ -1966,13 +1966,18 @@ public final class Cases extends Feature implements Listener {
 
     /** Запись ожидающего приза: кейс|номер|карта. / A pending prize entry: case|index|map. */
     private synchronized void addPending(UUID uuid, String templateId, int index, String map) {
-        this.addPending(uuid, templateId, index, map, false);
+        this.addPending(uuid, templateId, index, map, false, false);
     }
 
-    /** rankGiven — ранг из приза уже выдан (он общий на сервер), при выдаче на карте его не повторять. / The rank was already given. */
-    private synchronized void addPending(UUID uuid, String templateId, int index, String map, boolean rankGiven) {
+    /**
+     * rankGiven — ранг из приза уже выдан (он общий на сервер), при выдаче на карте его не повторять;
+     * waits — приз ждёт свою карту (для сообщения при выдаче). Флаги: r, w.
+     * rankGiven — the prize's rank was already given (server-wide), don't repeat it; waits — the prize waits for its map.
+     */
+    private synchronized void addPending(UUID uuid, String templateId, int index, String map, boolean rankGiven, boolean waits) {
         String old = this.data(uuid, "case_pending");
-        String entry = templateId + "|" + index + (map == null || map.isBlank() ? "" : "|" + map + (rankGiven ? "|r" : ""));
+        String flags = (rankGiven ? "r" : "") + (waits ? "w" : "");
+        String entry = templateId + "|" + index + (map == null || map.isBlank() ? "" : "|" + map + (flags.isEmpty() ? "" : "|" + flags));
         this.data(uuid, "case_pending", old == null || old.isBlank() ? entry : old + ";" + entry);
     }
 
@@ -2021,6 +2026,7 @@ public final class Cases extends Feature implements Listener {
             // each prize leaves the pending list only once given; unknown ones stay
             this.plugin.tasks().playerLater(player, () -> {
                 int given = 0;
+                int waited = 0;
                 String here = this.plugin.service().groupOf(uuid);
                 for (String[] parts : list) {
                     Template template = this.template(parts[0]);
@@ -2032,12 +2038,19 @@ public final class Cases extends Feature implements Listener {
                     }
                     if (template != null && index >= 0 && index < template.rewards.size()
                             && this.grant(player, template, template.rewards.get(index), true, parts.length > 2 ? parts[2] : null,
-                            parts.length > 3 && parts[3].equals("r"))) {
-                        given++;
+                            parts.length > 3 && parts[3].contains("r"))) {
+                        if (parts.length > 3 && parts[3].contains("w")) {
+                            waited++; // ждал карту / waited for the map
+                        } else {
+                            given++; // открылся, пока игрока не было / opened while the player was away
+                        }
                     }
                 }
                 if (given > 0) {
                     this.send(player, "case-pending", "%count%", String.valueOf(given));
+                }
+                if (waited > 0) {
+                    this.send(player, "case-map-delivered", "%count%", String.valueOf(waited), "%map%", this.plugin.groupDisplayName(here, player));
                 }
             }, 60L);
         });
@@ -2616,7 +2629,7 @@ public final class Cases extends Feature implements Listener {
                 if (fromPending) {
                     this.removePending(uuid, template.id, reward.index);
                 }
-                this.addPending(uuid, template.id, reward.index, waiting, markRank);
+                this.addPending(uuid, template.id, reward.index, waiting, markRank, true);
             });
             String language = this.plugin.lang().languageOf(player);
             this.send(player, "case-prize-waits", "%reward%", Text.color(this.rarity(reward.rarity).color() + this.rewardName(reward, language)),

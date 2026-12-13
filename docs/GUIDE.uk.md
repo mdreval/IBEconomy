@@ -640,6 +640,16 @@ top-rewards:
 
 **Свій магазин на кожній карті (1.3.4).** У `shop.yml` розділ `shops:` зберігає магазин кожної карти: `shops.hub` — лише привілеї (VIP, VIP+, Premium, Deluxe, Legend, Ultra за рубіни, видаються одразу), `shops.default` — ключі та набори для всіх карт без свого розділу, у заголовку — назва карти; для своєї карти додайте `shops.virus:` тощо. Гроші списуються на карті магазину. `/donateshop virus`, кнопка `shop:virus` або `/ibholo create shop virus` відкривають магазин Вірусу звідусіль; товар, куплений із хабу для іншої карти, чекає, поки гравець туди зайде (`delivery: map`, привілеї — `delivery: now`). `donation-shop.disabled-maps: [hub]` — там `shops.default` не відкривається. Старий `shop.yml` (просто `items`) під час запуску перетворюється сам: ваші товари — у `shops.default`, додається магазин хабу, старий файл зберігається як `shop-old.yml`.
 
+**Власні магазини, товари для привілеїв і знижки (1.3.5).** Крім магазинів карт, у `shops:` можна робити магазини з будь-якою назвою: `shops.vip:` з `map: anarchy` — другий магазин на Анархії (без `map:` — карта, де стоїть гравець). Відкривається `/donateshop vip`, кнопкою або NPC `shop:vip` (`/ibtrader set <id> action shop:vip`, з Citizens — `ibe open %player% shop:vip`) або голограмою `/ibholo create shop vip`. Tab підказує лише магазини, які гравець може відкрити.
+- `permission` / `permission-name` у магазину — хто може його відкрити; іншим — «Цей магазин лише для VIP».
+- `permission` / `permission-name` у товару — товар видно, в описі «🔒 Лише для Legend», купити не можна. `hide-locked: true` у магазину натомість ховає такі товари (за замовчуванням вимкнено).
+- `owned-permission: "group.vip"` — хто вже має це право, бачить «✔ У вас уже є» і не заплатить двічі (у рангів хабу стоїть).
+- `once: true` — після покупки в товару «✔ Куплено».
+- `discounts: {"group.vip": 5, "group.legend": 15}` у магазину чи товару — діє найбільша знижка гравця, стара ціна закреслена. У хабі це знижка на наступний ранг.
+У новому `shop.yml` є готові приклади: `vip` (лише для VIP, усередині товар лише для Legend), `legend` (речі на один раз), `mixed` (для всіх, упереміш товари для VIP, Premium, Legend, знижки за рангами). Приклади один раз самі дописуються й до наявного `shop.yml` (`vip` і `mixed` — на `anarchy`, `legend` — на `survival`; змініть `map:` на свої карти або приберіть); ваші магазини не змінюються, видалені приклади не повертаються. Магазину хабу так само один раз дописуються знижка на наступний ранг і «✔ У вас уже є», якщо в ньому стандартні ранги; ваші ціни не змінюються.
+
+<p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Магазин привілеїв: у кожного привілею свій товар</sub></p>
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Донат-магазин · кредити</sub></p>
 
 <a id="website-top-up"></a>
@@ -759,7 +769,7 @@ subscriptions:
 
 Правий клік відкриває меню: голограма `top` — топ, `lottery` — купівлю квитка, `daily` — нагороду. Будь-якій голограмі: `/ibholo set <ім'я> click <дія>`; окрема кнопка: `/ibholo create button <дія>`. Топ відкриває топ тієї карти, яку показує (топ анархії на хабі відкриває топ анархії). Клік по обміну, цілі, лотереї, страховці й нагородах за голову ще надсилає в чат кнопки, що вставляють команду в рядок чату — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set `, — гравець дописує й тисне Enter.
 
-Дії: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<команда гравця>`, `console:<команда консолі з %player%>`. Ті самі дії відкривають меню з NPC інших плагінів: `ibe open %player% <дія>`.
+Дії: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<команда гравця>`, `console:<команда консолі з %player%>`. Ті самі дії відкривають меню з NPC інших плагінів: `ibe open %player% <дія>`.
 
 > [!NOTE]
 > Гравці Bedrock (Geyser) можуть не змогти клікнути по голограмі — поставте поруч [торговця](#traders) як запасний варіант.

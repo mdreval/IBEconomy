@@ -13,7 +13,13 @@
 #   currency   — валюта (пусто — currency из config.yml, раздел donation-shop) / currency (empty — from config.yml)
 #   commands   — команды от консоли после оплаты (%player%, %uuid%) / console commands after payment
 #   permission — купить может только игрок с этим правом (пусто — все) / only players with this permission can buy
-#   once       — true: купить можно один раз / true: can be bought only once
+#   once       — true: купить можно один раз (потом в описании «Куплено») / true: only once (then the lore says "Bought")
+#   permission-name  — как назвать привилегию в «🔒 Только для …» (пусто — хвост права: group.vip → vip)
+#                      / the rank name in "🔒 Only for …" (empty — the end of the permission: group.vip → vip)
+#   owned-permission — у игрока уже есть это право (например group.vip) — «✔ У вас уже есть», не продаётся
+#                      / the player already has it (e.g. group.vip) — "✔ You already have it", not sold
+#   discounts  — скидки товара: "право": проценты (заменяют скидки магазина) / item discounts: "permission": percent
+#   delivery   — map | now: своя выдача у товара / map | now: the item's own delivery
 #
 # Команды должны существовать на сервере (LuckPerms, CMI и т. д.) — замените примеры своими.
 # Ключ от кейса — встроенные кейсы IB Economy: ibcase givekey %player% <шаблон> 1 item (шаблоны — cases-templates.yml).
@@ -37,6 +43,12 @@
 #            now — сразу (привилегии, права). Ставится на весь магазин или на отдельный товар.
 # once — «один раз» считается отдельно на каждой карте.
 #
+# Свои магазины с именем (1.3.5): shops.<имя> с map: <карта> (или без map — карта, где стоит игрок). Открываются
+#   /donateshop <имя>, кнопкой или NPC shop:<имя>, голограммой /ibholo create shop <имя>. Примеры — vip, legend, mixed внизу.
+# У магазина: permission — кто может открыть (остальным — «Этот магазин только для …»), permission-name — название
+#   привилегии, hide-locked: true — товары без права не показываются (по умолчанию false — видны с «🔒 Только для …»),
+#   discounts — скидки по правам: "group.vip": 10 (берётся самая большая; старая цена зачёркнута).
+#
 # shops.<map>   — a map's own shop (map: a group, short — virus, survival — or a world). As many as you like.
 # shops.default — the shop of every map without its own section; the title shows the map name (%map%).
 # shops.hub     — the hub shop: privileges only (they don't depend on the map). Without a hub section the shop is
@@ -45,14 +57,31 @@
 # delivery — when the commands run: map — on the shop's map (bought from the hub — the goods wait until the player
 #            enters that map), now — at once (privileges, permissions). Set for the whole shop or one item.
 # once — "only once" counts separately on every map.
+#
+# Named shops (1.3.5): shops.<name> with map: <map> (or no map — the map the player stands on). Opened with
+#   /donateshop <name>, a shop:<name> button or NPC, a hologram /ibholo create shop <name>. Examples — vip, legend, mixed below.
+# A shop has: permission — who may open it (others get "This shop is only for …"), permission-name — the rank name,
+#   hide-locked: true — items the player can't buy are hidden (default false — shown with "🔒 Only for …"),
+#   discounts — discounts by permission: "group.vip": 10 (the biggest one counts; the old price is struck out).
 # Привилегии ниже — группы LuckPerms (vip, vipplus, premium, deluxe, legend, ultra): переименуйте под свой сервер.
 # The privileges below are LuckPerms groups (vip, vipplus, premium, deluxe, legend, ultra): rename them for your server.
+
+# Версия файла: плагин по ней один раз дописывает новые примеры (удалённые примеры не возвращаются).
+# File version: the plugin adds new examples once by it (deleted examples don't come back).
+shop-version: 2
 
 shops:
   hub:
     title: "{t:shop-hub-title}"
     rows: 3
     delivery: now
+    # скидка на следующий ранг тем, у кого уже есть ранг ниже / a discount on the next rank for players with a lower one
+    discounts:
+      "group.vip": 5
+      "group.vipplus": 10
+      "group.premium": 15
+      "group.deluxe": 20
+      "group.legend": 25
     items:
       vip:
         slot: 10
@@ -67,6 +96,7 @@ shops:
         commands:
           - "lp user %player% parent addtemp vip 30d"
         permission: ""
+        owned-permission: "group.vip"
         once: false
       vipplus:
         slot: 11
@@ -81,6 +111,7 @@ shops:
         commands:
           - "lp user %player% parent addtemp vipplus 30d"
         permission: ""
+        owned-permission: "group.vipplus"
         once: false
       premium:
         slot: 12
@@ -95,6 +126,7 @@ shops:
         commands:
           - "lp user %player% parent addtemp premium 30d"
         permission: ""
+        owned-permission: "group.premium"
         once: false
       deluxe:
         slot: 14
@@ -109,6 +141,7 @@ shops:
         commands:
           - "lp user %player% parent addtemp deluxe 30d"
         permission: ""
+        owned-permission: "group.deluxe"
         once: false
       legend:
         slot: 15
@@ -123,6 +156,7 @@ shops:
         commands:
           - "lp user %player% parent addtemp legend 30d"
         permission: ""
+        owned-permission: "group.legend"
         once: false
       ultra:
         slot: 16
@@ -137,6 +171,7 @@ shops:
         commands:
           - "lp user %player% parent addtemp ultra 30d"
         permission: ""
+        owned-permission: "group.ultra"
         once: false
   default:
     title: "{t:shop-title-map}"
@@ -219,3 +254,169 @@ shops:
   #   rows: 3
   #   delivery: map
   #   items: {...}
+
+  # ---------------------------------------------------------------- примеры магазинов с именем (1.3.5) / named shop examples
+  # VIP-магазин: открывают только игроки с group.vip; внутри — товар только для Legend и скидка Legend.
+  # map — карта магазина (деньги и выдача там); уберите map — будет карта, где стоит игрок. Нет такой карты — тоже карта игрока.
+  # VIP shop: only players with group.vip can open it; inside — an item for Legend only and a Legend discount.
+  # map — the shop's map (money and delivery there); remove map — the player's map. No such map — the player's map too.
+  vip:
+    map: anarchy
+    title: "{t:shop-vip-title}"
+    rows: 3
+    delivery: map
+    permission: "group.vip"
+    permission-name: "&6VIP"
+    hide-locked: false
+    discounts:
+      "group.legend": 10
+    items:
+      gapples:
+        slot: 11
+        icon: GOLDEN_APPLE
+        name: "&e{t:shop-ex-gapples} &7×16"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 40
+        currency: ""
+        commands:
+          - "give %player% golden_apple 16"
+      key-rare:
+        slot: 13
+        icon: TRIPWIRE_HOOK
+        name: "&9{key:rare} &7×3"
+        lore:
+          - "{t:shop-key-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 6000
+        currency: dollars
+        commands:
+          - "ibcase givekey %player% rare 3 item"
+      netherite:
+        slot: 15
+        icon: NETHERITE_INGOT
+        name: "&5{t:shop-ex-netherite} &7×2"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 120
+        currency: ""
+        commands:
+          - "give %player% netherite_ingot 2"
+        permission: "group.legend"
+        permission-name: "&dLegend"
+
+  # Магазин Legend: только для group.legend, вещи покупаются один раз («Куплено»). / Legend shop: group.legend only, once each.
+  legend:
+    map: survival
+    title: "{t:shop-legend-title}"
+    rows: 3
+    delivery: map
+    permission: "group.legend"
+    permission-name: "&dLegend"
+    items:
+      elytra:
+        slot: 11
+        icon: ELYTRA
+        name: "&d{t:shop-ex-elytra}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 500
+        currency: ""
+        commands:
+          - "give %player% elytra 1"
+        once: true
+      totems:
+        slot: 13
+        icon: TOTEM_OF_UNDYING
+        name: "&e{t:shop-ex-totem} &7×3"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 150
+        currency: ""
+        commands:
+          - "give %player% totem_of_undying 3"
+      key-legendary:
+        slot: 15
+        icon: TRIPWIRE_HOOK
+        name: "&6{key:legendary}"
+        lore:
+          - "{t:shop-key-lore}"
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 150
+        currency: ""
+        commands:
+          - "ibcase givekey %player% legendary 1 item"
+        once: true
+
+  # Магазин для всех, но вперемешку: часть товаров только для VIP, Premium, Legend; скидки по рангам.
+  # A shop for everyone with mixed items: some only for VIP, Premium, Legend; discounts by rank.
+  mixed:
+    map: anarchy
+    title: "{t:shop-mixed-title}"
+    rows: 3
+    delivery: map
+    hide-locked: false
+    discounts:
+      "group.vip": 5
+      "group.premium": 10
+      "group.legend": 15
+    items:
+      xp:
+        slot: 10
+        icon: EXPERIENCE_BOTTLE
+        name: "&a{t:shop-ex-xp} &7×32"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 2000
+        currency: dollars
+        commands:
+          - "give %player% experience_bottle 32"
+      gapples:
+        slot: 12
+        icon: GOLDEN_APPLE
+        name: "&e{t:shop-ex-gapples} &7×8"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 3000
+        currency: dollars
+        commands:
+          - "give %player% golden_apple 8"
+        permission: "group.vip"
+        permission-name: "&6VIP"
+      diamonds:
+        slot: 14
+        icon: DIAMOND
+        name: "&b{t:shop-ex-diamonds} &7×16"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 80
+        currency: ""
+        commands:
+          - "give %player% diamond 16"
+        permission: "group.premium"
+        permission-name: "&bPremium"
+      netherite:
+        slot: 16
+        icon: NETHERITE_INGOT
+        name: "&5{t:shop-ex-netherite}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 90
+        currency: ""
+        commands:
+          - "give %player% netherite_ingot 1"
+        permission: "group.legend"
+        permission-name: "&dLegend"
+        # своя скидка товара вместо скидок магазина / the item's own discount instead of the shop's
+        discounts:
+          "group.ultra": 20

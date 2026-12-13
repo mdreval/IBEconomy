@@ -640,6 +640,16 @@ top-rewards:
 
 **Свой магазин на каждой карте (1.3.4).** В `shop.yml` раздел `shops:` хранит магазин каждой карты: `shops.hub` — только привилегии (VIP, VIP+, Premium, Deluxe, Legend, Ultra за рубины, выдаются сразу), `shops.default` — ключи и наборы для всех карт без своего раздела, в заголовке — название карты; для своей карты добавьте `shops.virus:` и т. д. Деньги списываются на карте магазина. `/donateshop virus`, кнопка `shop:virus` или `/ibholo create shop virus` открывают магазин Вируса откуда угодно; товар, купленный из хаба для другой карты, ждёт, пока игрок туда зайдёт (`delivery: map`, привилегии — `delivery: now`). `donation-shop.disabled-maps: [hub]` — там `shops.default` не открывается. Старый `shop.yml` (просто `items`) при запуске переводится сам: ваши товары — в `shops.default`, добавляется магазин хаба, старый файл сохраняется как `shop-old.yml`.
 
+**Свои магазины, товары для привилегий и скидки (1.3.5).** Кроме магазинов карт, в `shops:` можно делать магазины с любым именем: `shops.vip:` с `map: anarchy` — второй магазин на Анархии (без `map:` — карта, где стоит игрок). Открывается `/donateshop vip`, кнопкой или NPC `shop:vip` (`/ibtrader set <id> action shop:vip`, из Citizens — `ibe open %player% shop:vip`) или голограммой `/ibholo create shop vip`. Tab подсказывает только магазины, которые игрок может открыть.
+- `permission` / `permission-name` у магазина — кто может его открыть; остальным — «Этот магазин только для VIP».
+- `permission` / `permission-name` у товара — товар виден, в описании «🔒 Только для Legend», купить нельзя. `hide-locked: true` у магазина вместо этого прячет такие товары (по умолчанию выключено).
+- `owned-permission: "group.vip"` — у кого это право уже есть, видит «✔ У вас уже есть» и не заплатит дважды (у рангов хаба стоит).
+- `once: true` — после покупки у товара «✔ Куплено».
+- `discounts: {"group.vip": 5, "group.legend": 15}` у магазина или товара — действует самая большая скидка игрока, старая цена зачёркнута. В хабе это скидка на следующий ранг.
+В новом `shop.yml` есть готовые примеры: `vip` (только для VIP, внутри товар только для Legend), `legend` (вещи на один раз), `mixed` (для всех, вперемешку товары для VIP, Premium, Legend, скидки по рангам). Примеры один раз сами дописываются и в существующий `shop.yml` (`vip` и `mixed` — на `anarchy`, `legend` — на `survival`; поменяйте `map:` на свои карты или уберите); ваши магазины не трогаются, удалённые примеры не возвращаются. Магазину хаба так же один раз дописываются скидка на следующий ранг и «✔ У вас уже есть», если в нём стандартные ранги; ваши цены не меняются.
+
+<p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Магазин привилегий: у каждой привилегии свой товар</sub></p>
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Донат-магазин · кредиты</sub></p>
 
 <a id="website-top-up"></a>
@@ -759,7 +769,7 @@ subscriptions:
 
 Правый клик открывает меню: голограмма `top` — топ, `lottery` — покупку билета, `daily` — награду. Любой голограмме: `/ibholo set <имя> click <действие>`; отдельная кнопка: `/ibholo create button <действие>`. Топ открывает топ той карты, которую показывает (топ анархии на хабе открывает топ анархии). Клик по обмену, цели, лотерее, страховке и наградам за голову ещё присылает в чат кнопки, которые вставляют команду в строку чата — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set `, — игрок дописывает и жмёт Enter.
 
-Действия: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<команда игрока>`, `console:<команда консоли с %player%>`. Те же действия открывают меню из NPC других плагинов: `ibe open %player% <действие>`.
+Действия: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<команда игрока>`, `console:<команда консоли с %player%>`. Те же действия открывают меню из NPC других плагинов: `ibe open %player% <действие>`.
 
 > [!NOTE]
 > Игроки Bedrock (Geyser) могут не суметь кликнуть по голограмме — поставьте рядом [торговца](#traders) как запасной вариант.

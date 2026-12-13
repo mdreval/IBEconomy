@@ -640,6 +640,16 @@ Oyuncular birlikte katkıda bulunur: `/goal` ilerleme çubuklarını gösterir, 
 
 **Her haritaya kendi mağazası (1.3.4).** `shop.yml` içindeki `shops:` her haritanın mağazasını tutar: `shops.hub` — yalnızca rütbeler (yakut karşılığı VIP, VIP+, Premium, Deluxe, Legend, Ultra, hemen verilir), `shops.default` — kendi bölümü olmayan her harita için anahtarlar ve kitler, başlıkta harita adı; kendi haritan için `shops.virus:` vb. ekle. Para mağazanın haritasından alınır. `/donateshop virus`, `shop:virus` düğmesi veya `/ibholo create shop virus` Virus mağazasını her yerden açar; hub'dan başka harita için alınan ürün oyuncu o haritaya girene kadar bekler (`delivery: map`, rütbeler — `delivery: now`). `donation-shop.disabled-maps: [hub]` — orada `shops.default` açılmaz. Eski bir `shop.yml` (yalnızca `items`) açılışta kendiliğinden dönüştürülür: ürünlerin `shops.default` içine gider, hub mağazası eklenir, eski dosya `shop-old.yml` olarak saklanır.
 
+**Kendi mağazaların, rütbeye özel ürünler ve indirimler (1.3.5).** Harita mağazalarının yanında `shops:` her isimde mağaza alabilir: `map: anarchy` ile `shops.vip:` Anarchy'de ikinci bir mağazadır (`map:` yoksa — oyuncunun bulunduğu harita). `/donateshop vip`, `shop:vip` düğmesi veya NPC'si (`/ibtrader set <id> action shop:vip`, Citizens'tan `ibe open %player% shop:vip`) ya da `/ibholo create shop vip` hologramıyla açılır. Tab yalnızca oyuncunun açabileceği mağazaları önerir.
+- Mağazada `permission` / `permission-name` — kimin açabileceği; diğerleri «Bu mağaza yalnızca VIP için» görür.
+- Üründe `permission` / `permission-name` — ürün görünür, açıklamasında «🔒 Yalnızca Legend için» yazar, satın alınamaz. Mağazada `hide-locked: true` bunun yerine böyle ürünleri gizler (varsayılan kapalı).
+- `owned-permission: "group.vip"` — buna zaten sahip olan «✔ Zaten sende var» görür ve iki kez ödemez (hub rütbelerinde var).
+- `once: true` — satın aldıktan sonra üründe «✔ Satın alındı» görünür.
+- Mağazada veya üründe `discounts: {"group.vip": 5, "group.legend": 15}` — oyuncunun en büyük indirimi geçerlidir, eski fiyatın üstü çizilir. Hub'da bu bir sonraki rütbeye indirimdir.
+Yeni `shop.yml` hazır örnekler içerir: `vip` (yalnızca VIP, içinde Legend'a özel ürün), `legend` (tek seferlik ürünler), `mixed` (herkese, VIP, Premium, Legend ürünleri karışık, rütbe indirimleri). Örnekler mevcut bir `shop.yml` dosyasına da bir kez kendiliğinden eklenir (`vip` ve `mixed` `anarchy` üzerinde, `legend` `survival` üzerinde — `map:` değerini kendi haritalarına göre değiştir ya da kaldır); kendi mağazaların kalır, silinen örnekler geri gelmez. Hub mağazası standart rütbeleri satıyorsa ona da bir kez sonraki rütbe indirimi ve «Zaten sende var» eklenir; fiyatların değişmez.
+
+<p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Rütbe mağazası: her rütbeye ayrı ürün</sub></p>
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Bağış mağazası · krediler</sub></p>
 
 <a id="website-top-up"></a>
@@ -759,7 +769,7 @@ Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, sim
 
 Sağ tık bir menü açar: `top` hologramı topu, `lottery` — bileti, `daily` — ödülü açar. Herhangi bir hologram: `/ibholo set <ad> click <eylem>`; ayrı düğme: `/ibholo create button <eylem>`. Bir top, gösterdiği haritanın topunu açar (hub'daki Anarşi topu Anarşi topunu açar). Döviz, hedef, piyango, sigorta ve ödül tıklamaları ayrıca sohbete, komutu sohbet satırına koyan düğmeler gönderir — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; oyuncu tamamlar ve Enter'a basar.
 
-Eylemler: `bank`, `top`, `history`, `shop[:<map>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
+Eylemler: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
 
 > [!NOTE]
 > Bedrock (Geyser) oyuncuları hologramlara tıklayamayabilir — yedek olarak yanına bir [tüccar](#traders) koy.
