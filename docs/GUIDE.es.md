@@ -650,6 +650,15 @@ El nuevo `shop.yml` trae ejemplos: `vip` (solo VIP, con un artículo solo para L
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Tienda de rangos: un artículo para cada rango</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Plantillas de holograma shop-vip, shop-legend y shop-mixed</sub></p>
+
+**Tu propia tienda en 4 pasos (1.3.6).**
+1. En `shop.yml` copia cualquier tienda con nombre (por ejemplo `mixed`) dentro de `shops:` y ponle tu nombre, por ejemplo `prizes:`; define `map:`, `title: "&aPremios · %map%"` y tus artículos.
+2. `/ibe reload` — el plugin crea solo la plantilla de holograma `shop-prizes` en `holograms-templates.yml` (el título sale de la tienda, el clic la abre). Cambia allí colores, icono y líneas como en cualquier plantilla.
+3. Colócala: `/ibholo create shop-prizes`.
+4. O conéctala de otra forma: botón `/ibholo create button shop:prizes` (muestra «Premios»), NPC `/ibtrader set <id> action shop:prizes`, Citizens y otros plugins de NPC — comando de consola `ibe open %player% shop:prizes`, o `/donateshop prizes`.
+La plantilla se crea una vez: si la borras no vuelve (lista `shop-templates-made` al final de `holograms-templates.yml`; quita el nombre para crearla de nuevo).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Tienda de donación · préstamos</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ Integrados (TextDisplay, sin plugin de hologramas), los que quieras, en cualquie
 | `casino` | top 3 de ganadores: sin mapa — todos los mapas, con mapa — ese mapa (`/ibholo create casino virus`); clic — menú del casino | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | juegos del casino: apuestas, bote, multiplicador, temporizador ([más](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | la tienda de donaciones; con mapa — la tienda de ese mapa desde cualquier sitio (también el hub), clic — abrir | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | las tiendas de ejemplo de `shop.yml` en sus colores: VIP dorada, Legend morada, para todos azul; clic — esa tienda (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | premios de la semana y del mes, tiempo hasta el pago | `/ibholo create toprewards` |
 | `halloffame` | top 3 de la última temporada | `/ibholo create halloffame anarchy` |
 | `bounties` | las 5 recompensas más altas | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ Integrados (TextDisplay, sin plugin de hologramas), los que quieras, en cualquie
 | `info` | tus propias líneas: reglas, noticias | `/ibholo create rules info Reglas` |
 | `balance` · `daily` · `welcome` | **personales**: cada uno ve su dinero, su racha, su nombre | `/ibholo create balance` |
 | `button` | un botón que abre un menú | `/ibholo create button shop` |
+
+Todos los botones usan esta plantilla; el texto sale de la acción (`casino:jackpot` → «Jackpot», `shop:prizes` → el nombre de la tienda), el icono se elige solo (`icon: auto`). Cambia `button` en `holograms-templates.yml` y cambian todos; para un botón con otro estilo copia `button` con otro nombre (`button-gold`, `needs: action`) y colócalo con `/ibholo create button-gold casino:jackpot`.
+
+Ejemplo — un botón dorado: añade esto a `templates:` en `holograms-templates.yml`, `/ibe reload`, luego `/ibholo create button-gold casino:jackpot` (o cualquier otra acción).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Tu propio texto en cualquier holograma (1.3.6).** Sin tocar la plantilla:
+- `/ibholo text <nombre> title <texto>` — reemplaza la primera línea (funcionan los colores `&6`, `&#FFD700` y `{anim:...}`), p. ej. `/ibholo text button-12 title &6&lCaja legendaria &7· Anarchy`; `/ibholo text <nombre> title` sin texto — vuelve a la línea de la plantilla.
+- `/ibholo text <nombre> add <texto>` — una línea bajo el título; `set <n> <texto>`, `remove <n>`, `clear` — cambiarlas o quitarlas.
+Los botones de una caja o juego para un mapa añaden el mapa solos: `case:legendary:anarchy` → «Caja legendaria · Anarchy».
 
 - Nombre propio primero: `/ibholo create spawn_top top dollars survival`. Un top puede mostrar cualquier mapa — incluso el top de Anarquía en el hub.
 - Hora del evento: `2026-12-31 20:00`, `20:00` (la próxima), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ Tus tótems mágicos van en la sección `totems` (`effects`, `sell-bonus`, `keep
 - Un premio es un objeto (guardado desde la mano con nombre y encantamientos), dinero de cualquier moneda, un rango por un tiempo (`{rank: vip, time: 7d}`), una llave de otra caja, un tótem mágico, niveles de XP o cualquier comando.
 - Los rangos son grupos de LuckPerms en `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra con pesos 30–55. Renómbralos y añade los tuyos; un rango temporal usa `parent addtemp ... accumulate`, así alarga el que el jugador ya tiene.
 - Si sale un rango **menor** que el del jugador, el premio se vuelve a sortear (`lower-rank: reroll`, por defecto). Con `lower-rank: compensate` el jugador recupera lo gastado — la llave o el dinero — y puede abrir otra vez.
+- Desde 1.3.6 pasa lo mismo con un rango que el jugador **ya tiene**: nunca sale dos veces. En el menú de la caja ese rango muestra «✔ Ya lo tienes» (o «✔ Tienes un rango mayor») y «En su lugar sale otro premio» (con `compensate` — se devuelve la llave o el dinero).
 - Garantía (`pity`): tras N aperturas seguidas sin premio épico, la siguiente es épica o mejor. `daily-limit` — aperturas por día, `free-every-hours` — una apertura gratis.
 - El premio se guarda antes de la animación: si el jugador sale o el servidor se detiene, lo recibe al volver a entrar.
 

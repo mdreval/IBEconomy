@@ -650,6 +650,15 @@ Nowy `shop.yml` ma gotowe przykłady: `vip` (tylko VIP, w środku towar tylko dl
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Sklep rang: dla każdej rangi własny towar</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Szablony hologramów shop-vip, shop-legend i shop-mixed</sub></p>
+
+**Własny sklep w 4 krokach (1.3.6).**
+1. W `shop.yml` skopiuj dowolny sklep z nazwą (np. `mixed`) w `shops:` i nazwij po swojemu, np. `prizes:`; ustaw `map:`, `title: "&aNagrody · %map%"` i swoje towary.
+2. `/ibe reload` — plugin sam zrobi szablon hologramu `shop-prizes` w `holograms-templates.yml` (tytuł brany ze sklepu, klik go otwiera). Kolory, ikonę i linie zmieniaj tam jak w każdym szablonie.
+3. Postaw hologram: `/ibholo create shop-prizes`.
+4. Albo podepnij sklep inaczej: przycisk `/ibholo create button shop:prizes` (pokaże „Nagrody”), NPC `/ibtrader set <id> action shop:prizes`, Citizens i inne pluginy NPC — komenda z konsoli `ibe open %player% shop:prizes`, albo `/donateshop prizes`.
+Szablon tworzy się raz: usunięty nie wraca (lista `shop-templates-made` na końcu `holograms-templates.yml`; usuń stamtąd nazwę, by zrobić go znowu).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Sklep dotacji · pożyczki</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ Wbudowane (TextDisplay, bez pluginu hologramów), dowolnie wiele, na każdej map
 | `casino` | top 3 zwycięzców: bez mapy — wszystkie mapy, z mapą — ta mapa (`/ibholo create casino virus`); klik — menu kasyna | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | gry kasyna: zakłady, pula, mnożnik, licznik obrotu ([więcej](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | sklep za donate; z mapą — sklep tej mapy skądkolwiek (też z huba), klik — otwórz | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | przykładowe sklepy z `shop.yml` we własnych kolorach: złoty VIP, fioletowy Legend, niebieski sklep dla wszystkich; klik — ten sklep (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | nagrody tygodnia i miesiąca, czas do wypłaty | `/ibholo create toprewards` |
 | `halloffame` | top 3 ostatniego sezonu | `/ibholo create halloffame anarchy` |
 | `bounties` | 5 najwyższych nagród za głowę | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ Wbudowane (TextDisplay, bez pluginu hologramów), dowolnie wiele, na każdej map
 | `info` | własne linie: zasady, nowości | `/ibholo create rules info Zasady` |
 | `balance` · `daily` · `welcome` | **osobiste**: każdy widzi swoje pieniądze, serię, nick | `/ibholo create balance` |
 | `button` | przycisk otwierający menu | `/ibholo create button shop` |
+
+Wszystkie przyciski używają tego jednego szablonu; tekst bierze się z akcji (`casino:jackpot` → „Jackpot”, `shop:prizes` → nazwa sklepu), ikona dobiera się sama (`icon: auto`). Zmień `button` w `holograms-templates.yml` — zmienią się wszystkie przyciski; dla jednego przycisku w innym stylu skopiuj `button` pod nową nazwą (`button-gold`, `needs: action`) i stawiaj `/ibholo create button-gold casino:jackpot`.
+
+Przykład — złoty przycisk: dodaj to do `templates:` w `holograms-templates.yml`, `/ibe reload`, potem `/ibholo create button-gold casino:jackpot` (albo dowolna inna akcja).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Własny tekst na dowolnym hologramie (1.3.6).** Bez ruszania szablonu:
+- `/ibholo text <nazwa> title <tekst>` — zastępuje pierwszą linię (działają kolory `&6`, `&#FFD700` i `{anim:...}`), np. `/ibholo text button-12 title &6&lLegendarna skrzynia &7· Anarchia`; `/ibholo text <nazwa> title` bez tekstu — powrót do linii szablonu.
+- `/ibholo text <nazwa> add <tekst>` — linia pod tytułem; `set <n> <tekst>`, `remove <n>`, `clear` — zmienić lub usunąć.
+Przyciski skrzyni lub gry za mapę same dopisują mapę: `case:legendary:anarchy` → „Legendarna skrzynia · Anarchia”.
 
 - Własna nazwa jako pierwsze słowo: `/ibholo create spawn_top top dollars survival`. Top może pokazywać dowolną mapę — nawet top Anarchii w hubie.
 - Czas eventu: `2026-12-31 20:00`, `20:00` (najbliższa), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ Własne magiczne totemy dodaj w sekcji `totems` (`effects`, `sell-bonus`, `keep-
 - Nagroda to przedmiot (zapisany z ręki z nazwą i zaklęciami), pieniądze dowolnej waluty, ranga na czas (`{rank: vip, time: 7d}`), klucz do innej skrzyni, magiczny totem, poziomy doświadczenia albo dowolne komendy.
 - Rangi to grupy LuckPerms w `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra z wagami 30–55. Zmień ich nazwy i dodaj własne; ranga na czas używa `parent addtemp ... accumulate`, więc przedłuża tę, którą gracz już ma.
 - Jeśli wypadnie ranga **niższa** od tej, którą gracz ma, nagroda jest losowana ponownie (`lower-rank: reroll`, domyślnie). Z `lower-rank: compensate` gracz dostaje zwrot wydanego — klucz albo pieniądze — i może otworzyć jeszcze raz.
+- Od 1.3.6 tak samo z rangą, którą gracz **już ma**: nie wypada drugi raz. W menu skrzyni przy takiej randze jest „✔ Już to masz” (albo „✔ Masz wyższą rangę”) i „Zamiast niej wypadnie inna nagroda” (z `compensate` — zwrot klucza lub pieniędzy).
 - Gwarancja (`pity`): po N otwarciach z rzędu bez epickiej nagrody następna jest epicka lub lepsza. `daily-limit` — otwarć dziennie, `free-every-hours` — darmowe otwarcie.
 - Nagroda jest zapisywana przed animacją: jeśli gracz wyjdzie albo serwer się zatrzyma, dostanie ją przy następnym wejściu.
 

@@ -650,6 +650,15 @@ Le nouveau `shop.yml` contient des exemples : `vip` (VIP seulement, avec un arti
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Boutique des grades : un article par grade</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Modèles d'hologramme shop-vip, shop-legend et shop-mixed</sub></p>
+
+**Votre boutique en 4 étapes (1.3.6).**
+1. Dans `shop.yml`, copiez une boutique nommée (par exemple `mixed`) sous `shops:` et renommez-la, par exemple `prizes:` ; réglez `map:`, `title: "&aPrix · %map%"` et vos articles.
+2. `/ibe reload` — le plugin crée tout seul le modèle d'hologramme `shop-prizes` dans `holograms-templates.yml` (le titre vient de la boutique, le clic l'ouvre). Changez-y couleurs, icône et lignes comme pour tout modèle.
+3. Posez-le : `/ibholo create shop-prizes`.
+4. Ou reliez la boutique autrement : bouton `/ibholo create button shop:prizes` (affiche « Prix »), PNJ `/ibtrader set <id> action shop:prizes`, Citizens et autres plugins de PNJ — commande console `ibe open %player% shop:prizes`, ou `/donateshop prizes`.
+Un modèle est créé une fois : supprimé, il ne revient pas (liste `shop-templates-made` à la fin de `holograms-templates.yml` ; retirez le nom pour le recréer).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Boutique de dons · prêts</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ Intégrés (TextDisplay, sans plugin d'hologrammes), autant que vous voulez, sur
 | `casino` | top 3 des gagnants : sans carte — toutes les cartes, avec carte — cette carte (`/ibholo create casino virus`) ; clic — menu du casino | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | jeux du casino : paris, cagnotte, multiplicateur, minuterie ([plus](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | la boutique de dons ; avec une carte — la boutique de cette carte de partout (hub compris), clic — ouvrir | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | les boutiques d'exemple de `shop.yml` dans leurs couleurs : VIP doré, Legend violet, pour tous bleu ; clic — cette boutique (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | prix de la semaine et du mois, temps avant versement | `/ibholo create toprewards` |
 | `halloffame` | top 3 de la dernière saison | `/ibholo create halloffame anarchy` |
 | `bounties` | les 5 plus grosses primes | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ Intégrés (TextDisplay, sans plugin d'hologrammes), autant que vous voulez, sur
 | `info` | vos propres lignes : règles, nouvelles | `/ibholo create rules info Règles` |
 | `balance` · `daily` · `welcome` | **personnels** : chacun voit son argent, sa série, son pseudo | `/ibholo create balance` |
 | `button` | un bouton qui ouvre un menu | `/ibholo create button shop` |
+
+Tous les boutons utilisent ce modèle ; le texte vient de l'action (`casino:jackpot` → « Jackpot », `shop:prizes` → le nom de la boutique), l'icône est choisie toute seule (`icon: auto`). Modifiez `button` dans `holograms-templates.yml` et tous les boutons changent ; pour un bouton d'un autre style, copiez `button` sous un autre nom (`button-gold`, `needs: action`) et posez-le avec `/ibholo create button-gold casino:jackpot`.
+
+Exemple — un bouton doré : ajoutez ceci dans `templates:` de `holograms-templates.yml`, `/ibe reload`, puis `/ibholo create button-gold casino:jackpot` (ou toute autre action).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Votre texte sur n'importe quel hologramme (1.3.6).** Sans toucher au modèle :
+- `/ibholo text <nom> title <texte>` — remplace la première ligne (couleurs `&6`, `&#FFD700` et `{anim:...}` acceptées), p. ex. `/ibholo text button-12 title &6&lCaisse légendaire &7· Anarchy` ; `/ibholo text <nom> title` sans texte — retour à la ligne du modèle.
+- `/ibholo text <nom> add <texte>` — une ligne sous le titre ; `set <n> <texte>`, `remove <n>`, `clear` — les changer ou retirer.
+Les boutons d'une caisse ou d'un jeu pour une carte ajoutent la carte tout seuls : `case:legendary:anarchy` → « Caisse légendaire · Anarchy ».
 
 - Nom personnel en premier : `/ibholo create spawn_top top dollars survival`. Un top peut afficher n'importe quelle carte — même le top de l'Anarchie au hub.
 - Heure de l'événement : `2026-12-31 20:00`, `20:00` (la prochaine), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ Vos totems magiques vont dans la section `totems` (`effects`, `sell-bonus`, `kee
 - Un prix est un objet (enregistré depuis la main avec nom et enchantements), de l'argent de n'importe quelle devise, un grade pour un temps (`{rank: vip, time: 7d}`), une clé d'un autre coffre, un totem magique, des niveaux d'XP ou des commandes.
 - Les grades sont des groupes LuckPerms dans `cases-templates.yml` (`ranks`) : Vip, Vip+, Premium, Deluxe, Legend, Ultra avec des poids de 30 à 55. Renommez-les et ajoutez les vôtres ; un grade temporaire utilise `parent addtemp ... accumulate` et prolonge celui que le joueur a déjà.
 - Si un grade **inférieur** à celui du joueur tombe, le prix est retiré (`lower-rank: reroll`, par défaut). Avec `lower-rank: compensate`, le joueur récupère ce qu'il a dépensé — la clé ou l'argent — et peut rouvrir.
+- Depuis 1.3.6 c'est pareil pour un grade que le joueur **a déjà** : il ne tombe jamais deux fois. Dans le menu de la caisse ce grade affiche « ✔ Vous l'avez déjà » (ou « ✔ Vous avez un grade supérieur ») et « Un autre gain tombe à la place » (avec `compensate` — clé ou argent rendu).
 - Garantie (`pity`) : après N ouvertures sans prix épique, la suivante est épique ou mieux. `daily-limit` — ouvertures par jour, `free-every-hours` — une ouverture gratuite.
 - Le prix est enregistré avant l'animation : si le joueur part ou si le serveur s'arrête, il le reçoit à sa prochaine connexion.
 

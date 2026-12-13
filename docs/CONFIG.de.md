@@ -775,7 +775,7 @@ Eigene Kisten ohne andere Plugins: `/ibcase create <id> <Vorlage>` macht den Blo
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Befehl. |
 | `cases.animation` | `circle` | Auf einem Block: `circle` (Standard) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — siehe [Anleitung](GUIDE.de.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Ohne Block (Hologramm, NPC, `/ibe open`): `roulette` (Standard) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | Ein niedrigerer Rang als der eigene fiel: `reroll` — ein anderer Preis; `compensate` — Schlüssel oder Geld zurück. |
+| `cases.lower-rank` | `reroll` | Ein Rang, den der Spieler schon hat, oder ein niedrigerer fiel: `reroll` — ein anderer Preis; `compensate` — Schlüssel oder Geld zurück. |
 | `cases.show-chances` | `true` | Prozente im Menü. |
 | `cases.broadcast` / `discord` | `true` / `true` | Preise von Seltenheiten mit `broadcast: true` im Chat / in Discord ansagen. |
 | `cases.command-open` | `false` | Spieler dürfen jedes Kistenmenü mit `/ibcase open <Vorlage>` öffnen. |

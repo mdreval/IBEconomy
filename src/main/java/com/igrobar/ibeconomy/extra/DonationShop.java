@@ -372,6 +372,50 @@ public final class DonationShop extends Feature implements Listener {
         return null;
     }
 
+    /**
+     * Магазины с именем в файле shop.yml (без загрузки магазина) — для шаблонов голограмм.
+     * Named shops in a shop.yml file (without loading the shop) — for hologram templates.
+     */
+    public static List<String> namedIn(YamlConfiguration file, java.util.function.Function<String, String> resolve) {
+        List<String> names = new ArrayList<>();
+        ConfigurationSection shops = file.getConfigurationSection("shops");
+        if (shops == null) {
+            return names;
+        }
+        for (String key : shops.getKeys(false)) {
+            ConfigurationSection section = shops.getConfigurationSection(key);
+            if (section == null || key.equalsIgnoreCase("default") || key.equalsIgnoreCase("hub")) {
+                continue;
+            }
+            if (section.contains("map") || resolve.apply(key) == null) {
+                names.add(key);
+            }
+        }
+        return names;
+    }
+
+    /** Название магазина для голограммы: title без %map% и цветов. / The shop name for a hologram: title without %map% and colours. */
+    public String holoTitle(String name, String language) {
+        ConfigurationSection section = this.namedSection(name);
+        if (section == null) {
+            return name;
+        }
+        String title = Traders.translate(section.getString("title", name), key -> this.plugin.lang().raw(language, key));
+        String plain = Text.strip(Text.color(title.replace("%map%", ""))).trim();
+        while (!plain.isEmpty() && "·-|:•".indexOf(plain.charAt(plain.length() - 1)) >= 0) {
+            plain = plain.substring(0, plain.length() - 1).trim();
+        }
+        return plain.isEmpty() ? name : plain;
+    }
+
+    /** Карта магазина для голограммы ("" — карта игрока). / The shop's map for a hologram ("" — the player's map). */
+    public String holoMap(String name) {
+        ConfigurationSection section = this.namedSection(name);
+        String map = section == null ? "" : section.getString("map", "");
+        String group = map.isBlank() ? null : this.plugin.service().groups().resolve(map);
+        return group == null ? "" : this.plugin.groupDisplayName(group);
+    }
+
     /** Имена магазинов с именем (все или только те, что может открыть sender). / Named shops (all, or the ones sender may open). */
     public List<String> namedShops(CommandSender sender) {
         List<String> names = new ArrayList<>();

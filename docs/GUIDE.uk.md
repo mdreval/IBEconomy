@@ -650,6 +650,15 @@ top-rewards:
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Магазин привілеїв: у кожного привілею свій товар</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Шаблони голограм shop-vip, shop-legend і shop-mixed</sub></p>
+
+**Свій магазин за 4 кроки (1.3.6).**
+1. У `shop.yml` скопіюйте будь-який магазин з назвою (наприклад `mixed`) усередині `shops:` і назвіть по-своєму, наприклад `prizes:`; задайте `map:`, `title: "&aПризи · %map%"` і свої товари.
+2. `/ibe reload` — плагін сам зробить шаблон голограми `shop-prizes` у `holograms-templates.yml` (заголовок береться з магазину, клік відкриває його). Кольори, значок і рядки змінюйте там, як у будь-якого шаблону.
+3. Поставте голограму: `/ibholo create shop-prizes`.
+4. Або прикріпіть магазин до іншого: кнопка `/ibholo create button shop:prizes` (на ній буде «Призи»), NPC `/ibtrader set <id> action shop:prizes`, Citizens та інші плагіни NPC — команда з консолі `ibe open %player% shop:prizes`, або команда `/donateshop prizes`.
+Шаблон робиться один раз: видаліть його — він не повернеться (список — `shop-templates-made` наприкінці `holograms-templates.yml`; приберіть назву звідти, щоб зробити знову).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Донат-магазин · кредити</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ subscriptions:
 | `casino` | топ-3 переможців казино: без карти — усі карти, з картою — ця карта (`/ibholo create casino virus`); клік — меню казино | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | ігри казино: ставки, банк, множник, таймер обертання ([докладніше](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | донат-магазин; з картою — магазин цієї карти звідусіль (і з хабу), клік — відкрити | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | магазини-приклади з `shop.yml` у своїх кольорах: золотий VIP, фіолетовий Legend, синій магазин для всіх; клік — цей магазин (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | призи тижня і місяця, час до виплати | `/ibholo create toprewards` |
 | `halloffame` | топ-3 минулого сезону | `/ibholo create halloffame anarchy` |
 | `bounties` | 5 найдорожчих голів | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ subscriptions:
 | `info` | свої рядки: правила, новини | `/ibholo create rules info Правила` |
 | `balance` · `daily` · `welcome` | **особисті**: кожен бачить свої гроші, серію, нік | `/ibholo create balance` |
 | `button` | кнопка, що відкриває меню | `/ibholo create button shop` |
+
+Усі кнопки використовують цей один шаблон; текст береться з дії (`casino:jackpot` → «Джекпот», `shop:prizes` → назва магазину), значок підбирається сам (`icon: auto`). Змініть `button` у `holograms-templates.yml` — зміняться всі кнопки; для однієї кнопки в іншому стилі скопіюйте `button` під новою назвою (`button-gold`, `needs: action`) і ставте `/ibholo create button-gold casino:jackpot`.
+
+Приклад — золота кнопка: додайте це в `templates:` у `holograms-templates.yml`, `/ibe reload`, потім `/ibholo create button-gold casino:jackpot` (або будь-яка інша дія).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Свій текст на будь-якій голограмі (1.3.6).** Шаблон чіпати не треба:
+- `/ibholo text <назва> title <текст>` — замінює перший рядок (працюють кольори `&6`, `&#FFD700` і `{anim:...}`), наприклад `/ibholo text button-12 title &6&lЛегендарний кейс &7· Анархія`; `/ibholo text <назва> title` без тексту — повернути рядок шаблону.
+- `/ibholo text <назва> add <текст>` — рядок під заголовком; `set <n> <текст>`, `remove <n>`, `clear` — змінити або прибрати.
+Кнопки кейса чи гри за карту самі дописують карту: `case:legendary:anarchy` → «Легендарний кейс · Анархія».
 
 - Своє ім'я — першим словом: `/ibholo create spawn_top top dollars survival`. Топ може показувати будь-яку карту — навіть топ Анархії в хабі.
 - Час івенту: `2026-12-31 20:00`, `20:00` (найближчий), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ rewards:
 - Приз — предмет (зберігається з руки з назвою й чарами), гроші будь-якої валюти, привілей на час (`{rank: vip, time: 7d}`), ключ від іншого кейса, магічний тотем, рівні досвіду або будь-які команди.
 - Привілеї — групи LuckPerms у `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra з вагами 30–55. Перейменуйте їх і додайте свої; на час видається через `parent addtemp ... accumulate`, тож строк наявного привілею продовжується.
 - Якщо випав привілей **нижчий** за наявний у гравця, приз перекручується (`lower-rank: reroll`, за замовчуванням). З `lower-rank: compensate` гравцеві повертається витрачене — ключ або гроші, — і він може відкрити ще раз.
+- З 1.3.6 так само з привілеєм, який у гравця **вже є**: повторно він не випадає. У меню кейса в такого привілею написано «✔ У вас уже є» (або «✔ У вас привілей вищий») і «Замість нього випаде інший приз» (з `compensate` — «повернемо ключ або гроші»).
 - Гарантія (`pity`): після N відкриттів поспіль без епічного призу наступний — епічний або кращий. `daily-limit` — відкриттів на день, `free-every-hours` — безкоштовне відкриття.
 - Приз записується до анімації: якщо гравець вийшов або сервер зупинився, він отримає приз під час наступного входу.
 

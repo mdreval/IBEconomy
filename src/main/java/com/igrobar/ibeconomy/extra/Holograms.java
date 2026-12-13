@@ -363,6 +363,111 @@ public final class Holograms extends Feature implements Listener {
         }
     }
 
+    /** Описание шаблона; у созданных для магазинов — «магазин X из shop.yml». / A template description. */
+    private String templateDescription(String language, String id) {
+        String text = this.plugin.lang().raw(language, "ht-desc-" + id);
+        if (text.equals("ht-desc-" + id) && id.startsWith("shop-")) {
+            return this.plugin.lang().raw(language, "ht-desc-shop-named", "%shop%", id.substring(5));
+        }
+        return text;
+    }
+
+    private static final java.util.regex.Pattern SHOP_TOKEN = java.util.regex.Pattern.compile("\\{shop-(title|map)(:[A-Za-z0-9_-]+)?}");
+
+    /**
+     * Для каждого нового магазина с именем из shop.yml дописывает шаблон голограммы shop-&lt;имя&gt; (клик — этот магазин).
+     * Шаблон делается один раз: удалённый не возвращается (список — shop-templates-made). Возвращает имена новых.
+     * For each new named shop in shop.yml adds a shop-&lt;name&gt; hologram template (click — that shop). Made once:
+     * a deleted one doesn't come back (the list — shop-templates-made). Returns the new names.
+     */
+    public static List<String> addShopTemplates(File file, File shopFile, java.util.Set<String> builtInIds,
+                                                java.util.function.Function<String, String> resolve) throws IOException {
+        List<String> made = new ArrayList<>();
+        if (!file.isFile() || !shopFile.isFile()) {
+            return made;
+        }
+        {
+            List<String> names = DonationShop.namedIn(YamlConfiguration.loadConfiguration(shopFile), resolve);
+            YamlConfiguration current = YamlConfiguration.loadConfiguration(file);
+            List<String> done = new ArrayList<>(current.getStringList("shop-templates-made"));
+            ConfigurationSection templates = current.getConfigurationSection("templates");
+            List<String> add = new ArrayList<>();
+            for (String name : names) {
+                String id = "shop-" + name.toLowerCase(Locale.ROOT);
+                if (builtInIds.contains(id) || (templates != null && templates.contains(id)) || done.contains(name.toLowerCase(Locale.ROOT))) {
+                    continue;
+                }
+                add.add("  # магазин " + name + " из shop.yml — шаблон создан сам, меняйте как хотите / shop " + name
+                        + " from shop.yml — made by itself, change it as you like");
+                add.add("  " + id + ":");
+                add.add("    needs: none");
+                add.add("    icon: EMERALD");
+                add.add("    icon-motion: spin");
+                add.add("    background: \"#A0145028\"");
+                add.add("    width: 240");
+                add.add("    box-width: 0");
+                add.add("    box-rows: 0");
+                add.add("    padding: 0");
+                add.add("    padding-top: 0");
+                add.add("    padding-bottom: 0");
+                add.add("    icon-offset: -0.6");
+                add.add("    refresh-seconds: 60");
+                add.add("    click: shop:" + name);
+                add.add("    lines:");
+                add.add("      - \"{anim:shimmer,#50C878,#FFFFFF,bold:✦ {shop-title:" + name + "} ✦}\"");
+                add.add("      - \"&7{shop-map:" + name + "}\"");
+                add.add("      - \"{line}\"");
+                add.add("      - \"&7{t:ht-shop-line}\"");
+                add.add("      - \"{line}\"");
+                add.add("      - \"{anim:blink,&a:{t:ht-shop-hint}}\"");
+                done.add(name.toLowerCase(Locale.ROOT));
+                made.add(id);
+            }
+            if (made.isEmpty()) {
+                return made;
+            }
+            List<String> own = new ArrayList<>(java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+            int last = -1;
+            boolean in = false;
+            for (int i = 0; i < own.size(); i++) {
+                String line = own.get(i);
+                if (line.startsWith("templates:")) {
+                    in = true;
+                    last = i;
+                    continue;
+                }
+                if (line.matches("[^ #].*")) {
+                    in = false;
+                }
+                if (in && !line.isBlank()) {
+                    last = i;
+                }
+            }
+            if (last < 0) {
+                own.add("templates:");
+                own.addAll(add);
+            } else {
+                own.addAll(last + 1, add);
+            }
+            String list = "shop-templates-made: [" + String.join(", ", done) + "]";
+            boolean replaced = false;
+            for (int i = 0; i < own.size(); i++) {
+                if (own.get(i).startsWith("shop-templates-made:")) {
+                    own.set(i, list);
+                    replaced = true;
+                }
+            }
+            if (!replaced) {
+                own.add("");
+                own.add("# Магазины из shop.yml, для которых шаблон уже создан (удалите имя — шаблон сделается снова).");
+                own.add("# Shops from shop.yml that already got a template (remove a name — the template is made again).");
+                own.add(list);
+            }
+            java.nio.file.Files.write(file.toPath(), own, StandardCharsets.UTF_8);
+        }
+        return made;
+    }
+
     private void loadTemplates() {
         YamlConfiguration builtIn = new YamlConfiguration();
         try (var stream = this.plugin.getResource("holograms-templates.yml")) {
@@ -384,6 +489,17 @@ public final class Holograms extends Feature implements Listener {
                 }
             } catch (IOException ignored) {
                 // нет в jar — дописывать нечего / not in the jar — nothing to add
+            }
+            ConfigurationSection shipped = builtIn.getConfigurationSection("templates");
+            try {
+                List<String> made = addShopTemplates(own, new File(this.plugin.getDataFolder(), "shop.yml"),
+                        shipped == null ? java.util.Set.of() : shipped.getKeys(false), key -> this.plugin.service().groups().resolve(key));
+                if (!made.isEmpty()) {
+                    this.plugin.getLogger().info("New hologram templates for shops in shop.yml: " + String.join(", ", made)
+                            + " (/ibholo create " + made.get(0) + ")");
+                }
+            } catch (IOException exception) {
+                this.plugin.getLogger().warning("holograms-templates.yml: " + exception.getMessage());
             }
         }
         YamlConfiguration custom = own.isFile() ? YamlConfiguration.loadConfiguration(own) : new YamlConfiguration();
@@ -616,6 +732,18 @@ public final class Holograms extends Feature implements Listener {
      */
     String build(Holo holo, Tpl tpl, Player viewer, int page) {
         List<String> lines = tpl.pages().get(Math.floorMod(page, tpl.pages().size()));
+        // свой заголовок и свои строки у любой голограммы (/ibholo text <имя> title|add): заголовок заменяет первую
+        // строку шаблона, строки встают под ней. У инфо-досок и ивентов — как раньше ({title}, {text}).
+        // An own title and lines for any hologram: the title replaces the template's first line, the lines go under it.
+        boolean board = lines.stream().anyMatch(l -> l.contains("{title}") || l.contains("{text}"));
+        boolean ownTitle = holo.title != null && !holo.title.isBlank();
+        if (!board && (ownTitle || !holo.text.isEmpty()) && !lines.isEmpty()) {
+            lines = new ArrayList<>(lines);
+            if (ownTitle) {
+                lines.set(0, holo.title);
+            }
+            lines.addAll(1, holo.text);
+        }
         String language = viewer == null ? this.plugin.lang().serverLanguage() : this.plugin.lang().languageOf(viewer);
         Currency currency = this.currencyOf(holo);
         String group = this.groupOf(holo, currency);
@@ -650,6 +778,19 @@ public final class Holograms extends Feature implements Listener {
                 .replace("{line}", this.separator());
         if (line.contains("{action-title}")) {
             line = line.replace("{action-title}", this.actionTitle(holo.arg, language));
+        }
+        // {shop-title:имя} и {shop-map:имя} — название и карта магазина из shop.yml / the shop's name and map from shop.yml
+        if (line.contains("{shop-")) {
+            java.util.regex.Matcher matcher = SHOP_TOKEN.matcher(line);
+            StringBuilder built = new StringBuilder();
+            while (matcher.find()) {
+                String name = matcher.group(2) == null || matcher.group(2).isEmpty() ? holo.arg : matcher.group(2).substring(1);
+                String value = matcher.group(1).equals("title") ? this.plugin.extras().shop().holoTitle(name, language)
+                        : this.plugin.extras().shop().holoMap(name);
+                matcher.appendReplacement(built, java.util.regex.Matcher.quoteReplacement(value));
+            }
+            matcher.appendTail(built);
+            line = built.toString();
         }
         if (line.contains("{treasury}")) {
             line = line.replace("{treasury}", currency.format(this.treasury().balance(currency, group)));
@@ -945,6 +1086,16 @@ public final class Holograms extends Feature implements Listener {
         return "&7" + this.plugin.lang().raw(language, "ht-event-starts") + " &#FFD166&l" + (days > 0 ? days + "d " : "") + clock;
     }
 
+    /** « · Анархия» для кнопки за карту (case:донат:anarchy, casino:crash:anarchy). / " · Anarchy" for a map button. */
+    private String mapSuffix(String action) {
+        String[] parts = action.split(":");
+        if (parts.length < 3 || parts[2].isBlank()) {
+            return "";
+        }
+        String group = this.plugin.service().groups().resolve(parts[2].trim());
+        return group == null ? "" : " · " + Text.strip(Text.color(this.plugin.groupDisplayName(group)));
+    }
+
     String actionTitle(String action, String language) {
         if (action != null && Actions.base(action).equals("trader")) {
             String name = this.plugin.extras().traders().displayName(action.substring(action.indexOf(':') + 1));
@@ -958,15 +1109,20 @@ public final class Holograms extends Feature implements Listener {
             com.igrobar.ibeconomy.extra.Cases.Template template = this.plugin.extras().cases().template(id);
             if (template != null) {
                 return Text.strip(Text.color(com.igrobar.ibeconomy.extra.Traders.translate(template.name,
-                        key -> this.plugin.lang().raw(language, key))));
+                        key -> this.plugin.lang().raw(language, key)))) + this.mapSuffix(action);
             }
         }
         if (action != null && Actions.base(action).equals("casino") && action.contains(":")) {
             // кнопка игры показывает её название / a game button shows the game's name
             CasinoGame game = this.plugin.extras().casino().game(action.substring(action.indexOf(':') + 1).split(":")[0]);
             if (game != null) {
-                return Text.strip(game.name(language));
+                return Text.strip(game.name(language)) + this.mapSuffix(action);
             }
+        }
+        if (action != null && Actions.base(action).equals("shop") && action.contains(":")
+                && this.plugin.extras().shop().namedSection(action.substring(action.indexOf(':') + 1)) != null) {
+            // кнопка магазина с именем показывает его название / a named shop button shows the shop's name
+            return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1), language);
         }
         return this.plugin.lang().raw(language, Actions.titleKey(action));
     }
@@ -1693,7 +1849,7 @@ public final class Holograms extends Feature implements Listener {
                     }
                     String needs = tpl.needs().equals("none") ? "" : " <" + tpl.needs() + ">";
                     this.raw(sender, "holo-template-line", "%id%", id, "%needs%", needs, "%description%",
-                            this.plugin.lang().raw(language, "ht-desc-" + id), "%personal%",
+                            this.templateDescription(language, id), "%personal%",
                             tpl.personal() ? this.plugin.lang().raw(language, "holo-personal-mark") : "");
                 }
                 this.send(sender, "holo-templates-footer", "%label%", label);

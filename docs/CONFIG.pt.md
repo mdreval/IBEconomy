@@ -775,7 +775,7 @@ Caixas próprias sem outros plugins: `/ibcase create <id> <modelo>` transforma e
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Comando. |
 | `cases.animation` | `circle` | Num bloco: `circle` (padrão) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — veja o [guia](GUIDE.pt.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Sem bloco (holograma, NPC, `/ibe open`): `roulette` (padrão) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | Saiu um rank menor que o próprio: `reroll` — outro prêmio; `compensate` — devolver a chave ou o dinheiro. |
+| `cases.lower-rank` | `reroll` | Saiu um cargo que o jogador já tem ou menor: `reroll` — outro prêmio; `compensate` — devolver a chave ou o dinheiro. |
 | `cases.show-chances` | `true` | Porcentagens no menu. |
 | `cases.broadcast` / `discord` | `true` / `true` | Anunciar prêmios de raridades com `broadcast: true` no chat / Discord. |
 | `cases.command-open` | `false` | Jogadores podem abrir o menu de qualquer caixa com `/ibcase open <modelo>`. |

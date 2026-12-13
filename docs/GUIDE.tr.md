@@ -650,6 +650,15 @@ Yeni `shop.yml` hazır örnekler içerir: `vip` (yalnızca VIP, içinde Legend'a
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Rütbe mağazası: her rütbeye ayrı ürün</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>shop-vip, shop-legend ve shop-mixed hologram şablonları</sub></p>
+
+**4 adımda kendi mağazan (1.3.6).**
+1. `shop.yml` içinde `shops:` altındaki isimli bir mağazayı (örneğin `mixed`) kopyala ve kendi adını ver, örneğin `prizes:`; `map:`, `title: "&aÖdüller · %map%"` ve ürünlerini ayarla.
+2. `/ibe reload` — eklenti `holograms-templates.yml` içine `shop-prizes` hologram şablonunu kendisi oluşturur (başlık mağazadan alınır, tıklama onu açar). Renk, simge ve satırları orada her şablon gibi değiştir.
+3. Yerleştir: `/ibholo create shop-prizes`.
+4. Ya da mağazayı başka yere bağla: düğme `/ibholo create button shop:prizes` («Ödüller» yazar), NPC `/ibtrader set <id> action shop:prizes`, Citizens ve diğer NPC eklentileri — konsol komutu `ibe open %player% shop:prizes`, ya da `/donateshop prizes`.
+Şablon bir kez oluşturulur: silersen geri gelmez (liste `holograms-templates.yml` sonundaki `shop-templates-made`; yeniden oluşturmak için adı oradan kaldır).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Bağış mağazası · krediler</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritad
 | `casino` | ilk 3 kazanan: haritasız — tüm haritalar, haritayla — o harita (`/ibholo create casino virus`); tıkla — kumarhane menüsü | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | kumarhane oyunları: bahisler, kasa, çarpan, dönüş sayacı ([fazlası](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | bağış mağazası; haritayla — o haritanın mağazası her yerden (hub dahil), tıkla — aç | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | `shop.yml` örnek mağazaları kendi renklerinde: altın VIP, mor Legend, mavi herkes için mağaza; tıkla — o mağaza (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | haftanın ve ayın ödülleri, ödemeye kalan süre | `/ibholo create toprewards` |
 | `halloffame` | son sezonun ilk 3'ü | `/ibholo create halloffame anarchy` |
 | `bounties` | en yüksek 5 ödül | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritad
 | `info` | kendi satırların: kurallar, haberler | `/ibholo create rules info Kurallar` |
 | `balance` · `daily` · `welcome` | **kişisel**: herkes kendi parasını, serisini, adını görür | `/ibholo create balance` |
 | `button` | menü açan bir düğme | `/ibholo create button shop` |
+
+Tüm düğmeler bu tek şablonu kullanır; yazı eylemden gelir (`casino:jackpot` → «Jackpot», `shop:prizes` → mağaza adı), simge kendiliğinden seçilir (`icon: auto`). `holograms-templates.yml` içinde `button` değiştirirsen tüm düğmeler değişir; tek bir düğme farklı görünsün istersen `button` şablonunu yeni adla kopyala (`button-gold`, `needs: action`) ve `/ibholo create button-gold casino:jackpot` ile yerleştir.
+
+Örnek — altın düğme: bunu `holograms-templates.yml` içindeki `templates:` altına ekle, `/ibe reload`, sonra `/ibholo create button-gold casino:jackpot` (ya da başka bir eylem).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Her hologramda kendi yazın (1.3.6).** Şablona dokunmadan:
+- `/ibholo text <ad> title <yazı>` — ilk satırı değiştirir (`&6`, `&#FFD700` renkleri ve `{anim:...}` çalışır), örn. `/ibholo text button-12 title &6&lEfsanevi kasa &7· Anarchy`; `/ibholo text <ad> title` yazısız — şablonun satırına dön.
+- `/ibholo text <ad> add <yazı>` — başlığın altına satır; `set <n> <yazı>`, `remove <n>`, `clear` — değiştir ya da kaldır.
+Bir harita için kasa ya da oyun düğmeleri haritayı kendisi ekler: `case:legendary:anarchy` → «Efsanevi kasa · Anarchy».
 
 - Önce kendi adın: `/ibholo create spawn_top top dollars survival`. Bir top herhangi bir haritayı gösterebilir — hub'da Anarşi topunu bile.
 - Etkinlik zamanı: `2026-12-31 20:00`, `20:00` (bir sonraki), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ Kendi büyülü totemlerin `totems` bölümüne (`effects`, `sell-bonus`, `keep-
 - Ödül bir eşya (elden adı ve büyüleriyle kaydedilir), herhangi bir para birimi, süreli rütbe (`{rank: vip, time: 7d}`), başka bir kasanın anahtarı, büyülü totem, TP seviyesi ya da herhangi komutlar olabilir.
 - Rütbeler `cases-templates.yml` içindeki (`ranks`) LuckPerms gruplarıdır: 30–55 ağırlıklı Vip, Vip+, Premium, Deluxe, Legend, Ultra. Adlarını değiştir, kendininkileri ekle; süreli rütbe `parent addtemp ... accumulate` kullanır, oyuncunun zaten olanı uzar.
 - Oyuncunun kendininkinden **düşük** bir rütbe çıkarsa ödül yeniden çekilir (`lower-rank: reroll`, varsayılan). `lower-rank: compensate` ile oyuncuya harcadığı — anahtar ya da para — geri verilir ve tekrar açabilir.
+- 1.3.6'dan beri oyuncunun **zaten sahip olduğu** rütbe için de aynısı geçerli: iki kez çıkmaz. Kasa menüsünde böyle bir rütbede «✔ Zaten sende var» (ya da «✔ Daha yüksek rütben var») ve «Yerine başka bir ödül çıkar» yazar (`compensate` ile — anahtar ya da para iade edilir).
 - Garanti (`pity`): üst üste N açılışta destansı ödül çıkmazsa sıradaki destansı ya da daha iyisidir. `daily-limit` — günlük açılış, `free-every-hours` — ücretsiz açılış.
 - Ödül animasyondan önce kaydedilir: oyuncu çıkarsa ya da sunucu durursa sonraki girişinde alır.
 

@@ -1334,8 +1334,9 @@ traders:
 #   quad     — вокруг игрока появляются 4 сундука и открываются по очереди, в последнем приз
 #   roulette — рулетка в меню (как в CS:GO), wheel — колесо в меню, blind — игрок сам выбирает одну из 7 закрытых карт
 # menu-animation — когда кейс открыт без блока (голограмма, NPC, /ibe open): roulette (по умолчанию), wheel, blind или quad.
-# lower-rank: если выпала привилегия ниже той, что уже есть: reroll — перекрутить приз (по умолчанию),
-#   compensate — вернуть потраченное (ключ или деньги), чтобы открыть ещё раз.
+# lower-rank: если выпала привилегия, которая у игрока уже есть, или ниже его: reroll — перекрутить приз (по умолчанию),
+#   compensate — вернуть потраченное (ключ или деньги), чтобы открыть ещё раз. В меню кейса у такой привилегии
+#   написано «✔ У вас уже есть» / «✔ У вас привилегия выше».
 # show-chances — проценты в меню. broadcast / discord — объявлять призы редкостей с broadcast: true.
 # command-open — игроки могут открыть меню любого кейса командой /ibcase open <шаблон> (по умолчанию нет).
 # key-item — каким предметом выглядит ключ. history-size — сколько последних призов помнить.
@@ -1360,8 +1361,9 @@ traders:
 #   quad     — 4 chests appear around the player and open one after another, the prize is in the last one
 #   roulette — a roulette menu (like CS:GO), wheel — a wheel menu, blind — the player picks one of 7 closed cards
 # menu-animation — when a case is opened without a block (hologram, NPC, /ibe open): roulette (default), wheel, blind or quad.
-# lower-rank: when a rank lower than the player's own drops: reroll — pick another prize (default),
-#   compensate — give back what was spent (a key or money) to open again.
+# lower-rank: when a rank the player already has, or a lower one, drops: reroll — pick another prize (default),
+#   compensate — give back what was spent (a key or money) to open again. The case menu marks such a rank with
+#   "✔ You already have it" / "✔ You have a higher rank".
 # show-chances — percents in the menu. broadcast / discord — announce prizes of rarities with broadcast: true.
 # command-open — players may open any case menu with /ibcase open <template> (off by default).
 # key-item — what a key looks like. history-size — how many last prizes to remember.

@@ -758,13 +758,16 @@ public final class Cases extends Feature implements Listener {
         return best;
     }
 
-    /** Приз ниже привилегии игрока. / The reward rank is lower than the player's own. */
+    /**
+     * Приз-привилегия, которая игроку не нужна: такая же, как у него (уже есть), или ниже. Повторно не выдаётся.
+     * A rank reward the player doesn't need: the same as theirs (already owned) or lower. Never given again.
+     */
     boolean lower(Reward reward, int ownWeight) {
         if (reward.rank.isEmpty() || ownWeight == Integer.MIN_VALUE) {
             return false;
         }
         Rank rank = this.ranks.get(reward.rank);
-        return rank != null && rank.weight() < ownWeight;
+        return rank != null && rank.weight() <= ownWeight;
     }
 
     /**
@@ -1652,6 +1655,8 @@ public final class Cases extends Feature implements Listener {
         List<Reward> sorted = new ArrayList<>(template.rewards);
         sorted.sort(Comparator.comparingInt((Reward r) -> -this.rarity(r.rarity).order()).thenComparingInt(r -> -r.weight));
         String language = this.plugin.lang().languageOf(player);
+        int own = this.rankWeight(player);
+        boolean compensate = "compensate".equalsIgnoreCase(this.config.getString("lower-rank", "reroll"));
         int slot = 0;
         for (Reward reward : sorted) {
             if (slot >= 45 || reward.weight <= 0) {
@@ -1666,6 +1671,13 @@ public final class Cases extends Feature implements Listener {
                 lore.add(this.plugin.lang().get(player, "case-menu-rarity", "%rarity%", Text.color(rarity.color() + this.text(rarity.name(), language))));
                 if (this.config.getBoolean("show-chances", true)) {
                     lore.add(this.plugin.lang().get(player, "case-menu-chance", "%chance%", String.format(Locale.ROOT, "%.2f", chance(template, reward))));
+                }
+                if (this.lower(reward, own)) {
+                    // привилегия уже есть или есть выше — повторно не выпадет / the rank is owned or a higher one is — won't drop again
+                    Rank rank = this.ranks.get(reward.rank);
+                    lore.add("");
+                    lore.add(this.plugin.lang().get(player, rank != null && rank.weight() == own ? "case-menu-owned" : "case-menu-higher"));
+                    lore.add(this.plugin.lang().get(player, compensate ? "case-menu-refund" : "case-menu-reroll"));
                 }
                 if (player.hasPermission("ibeconomy.case.admin")) {
                     // номер приза для /ibcase template removeitem / the prize number for /ibcase template removeitem

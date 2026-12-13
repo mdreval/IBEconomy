@@ -775,7 +775,7 @@ Własne skrzynie bez innych pluginów: `/ibcase create <id> <szablon>` zamienia 
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Komenda. |
 | `cases.animation` | `circle` | Na bloku: `circle` (domyślnie) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — zob. [poradnik](GUIDE.pl.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Bez bloku (hologram, NPC, `/ibe open`): `roulette` (domyślnie) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | Wypadła ranga niższa od posiadanej: `reroll` — inna nagroda; `compensate` — zwrot klucza lub pieniędzy. |
+| `cases.lower-rank` | `reroll` | Wypadła ranga, którą gracz już ma, lub niższa: `reroll` — inna nagroda; `compensate` — zwrot klucza lub pieniędzy. |
 | `cases.show-chances` | `true` | Procenty w menu. |
 | `cases.broadcast` / `discord` | `true` / `true` | Ogłaszać nagrody rzadkości z `broadcast: true` na czacie / w Discordzie. |
 | `cases.command-open` | `false` | Gracze mogą otworzyć menu każdej skrzyni komendą `/ibcase open <szablon>`. |

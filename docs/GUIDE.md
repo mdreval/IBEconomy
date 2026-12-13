@@ -650,6 +650,15 @@ The new `shop.yml` has ready examples: `vip` (VIP only, one Legend-only item ins
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Rank shop: one item for each rank</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Hologram templates shop-vip, shop-legend and shop-mixed</sub></p>
+
+**Your own shop in 4 steps (1.3.6).**
+1. In `shop.yml` copy any named shop (for example `mixed`) under `shops:` and give it your name, for example `prizes:`; set `map:`, `title: "&aPrizes · %map%"` and your items.
+2. `/ibe reload` — the plugin makes the hologram template `shop-prizes` in `holograms-templates.yml` by itself (the title is taken from the shop, the click opens it). Change its colours, icon and lines there like any template.
+3. Place it: `/ibholo create shop-prizes`.
+4. Or attach the shop elsewhere: a button `/ibholo create button shop:prizes` (shows "Prizes"), an NPC `/ibtrader set <id> action shop:prizes`, Citizens and other NPC plugins — console command `ibe open %player% shop:prizes`, or the command `/donateshop prizes`.
+A template is made once: delete it and it doesn't come back (the list is `shop-templates-made` at the end of `holograms-templates.yml`; remove the name there to get it again).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Donation shop · loans</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ Built in (TextDisplay, no hologram plugin), any number, on any map. Stand where 
 | `casino` | top 3 casino winners: without a map — all maps, with a map — that map (`/ibholo create casino virus`); click — the casino menu | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | casino games: bets, pot, multiplier, spin timer ([more](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | the donation shop; with a map — that map's shop from anywhere (the hub too), click — open it | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | example shops from `shop.yml` in their own colours: gold VIP, purple Legend, blue shop for everyone; click — that shop (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | week and month prizes, time to payout | `/ibholo create toprewards` |
 | `halloffame` | top 3 of the last season | `/ibholo create halloffame anarchy` |
 | `bounties` | the 5 biggest bounties | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ Built in (TextDisplay, no hologram plugin), any number, on any map. Stand where 
 | `info` | your own lines: rules, news | `/ibholo create rules info Rules` |
 | `balance` · `daily` · `welcome` | **personal**: everyone sees own money, streak, name | `/ibholo create balance` |
 | `button` | a button that opens a menu | `/ibholo create button shop` |
+
+All buttons use this one template; the text comes from the action (`casino:jackpot` → "Jackpot", `shop:prizes` → the shop name), the icon is chosen by itself (`icon: auto`). Change `button` in `holograms-templates.yml` and every button changes; for one button in another style copy `button` under a new name (`button-gold`, `needs: action`) and place it with `/ibholo create button-gold casino:jackpot`.
+
+Example — a gold button: add this to `templates:` in `holograms-templates.yml`, `/ibe reload`, then `/ibholo create button-gold casino:jackpot` (or any other action).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Your own text on any hologram (1.3.6).** Without touching the template:
+- `/ibholo text <name> title <text>` — replaces the first line (colours `&6`, `&#FFD700` and `{anim:...}` work), e.g. `/ibholo text button-12 title &6&lLegendary case &7· Anarchy`; `/ibholo text <name> title` with nothing — back to the template's line.
+- `/ibholo text <name> add <text>` — a line under the title; `set <n> <text>`, `remove <n>`, `clear` — change or remove them.
+Buttons of a case or game for a map add the map by themselves: `case:legendary:anarchy` → "Legendary case · Anarchy".
 
 - Own name first: `/ibholo create spawn_top top dollars survival`. A top can show any map — even the Anarchy top in the hub.
 - Event time: `2026-12-31 20:00`, `20:00` (the nearest), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ Your own magic totems go to the `totems` section (`effects`, `sell-bonus`, `keep
 - A prize can be an item (saved from your hand with name and enchantments), money of any currency, a rank for a while (`{rank: vip, time: 7d}`), a key to another case, a magic totem, XP levels or any commands.
 - Ranks are LuckPerms groups in `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra with weights 30–55. Rename them and add your own; a timed rank uses `parent addtemp ... accumulate`, so it extends one the player already has.
 - If a rank **lower** than the player's own drops, the prize is re-rolled (`lower-rank: reroll`, default). With `lower-rank: compensate` the player gets back what was spent — the key or the money — and can open again.
+- Since 1.3.6 the same goes for a rank the player **already has**: it never drops twice. In the case menu such a rank shows "✔ You already have it" (or "✔ You have a higher rank") and "Another prize drops instead" (with `compensate` — "the key or money comes back").
 - Guarantee (`pity`): after N opens in a row without an epic prize the next one is epic or better. `daily-limit` — opens per day, `free-every-hours` — a free open.
 - A prize is saved before the animation: if the player leaves or the server stops, it is given on the next join.
 

@@ -650,6 +650,15 @@ top-rewards:
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>特权商店：每个特权都有自己的商品</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>全息图模板 shop-vip、shop-legend 和 shop-mixed</sub></p>
+
+**4 步创建自己的商店（1.3.6）。**
+1. 在 `shop.yml` 的 `shops:` 下复制任意一个有名称的商店（例如 `mixed`），改成你的名字，例如 `prizes:`；设置 `map:`、`title: "&a奖品 · %map%"` 和你的商品。
+2. `/ibe reload` —— 插件会自动在 `holograms-templates.yml` 中生成全息图模板 `shop-prizes`（标题取自商店，点击打开它）。颜色、图标和行像其他模板一样在那里修改。
+3. 放置：`/ibholo create shop-prizes`。
+4. 或者用其他方式连接商店：按钮 `/ibholo create button shop:prizes`（显示“奖品”）、NPC `/ibtrader set <id> action shop:prizes`、Citizens 等 NPC 插件 —— 控制台命令 `ibe open %player% shop:prizes`，或命令 `/donateshop prizes`。
+模板只生成一次：删除后不会再出现（列表在 `holograms-templates.yml` 末尾的 `shop-templates-made`；从中删除名字即可重新生成）。
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>捐赠商店 · 贷款</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ subscriptions:
 | `casino` | 赌场前三名：不带地图 —— 所有地图，带地图 —— 该地图（`/ibholo create casino virus`）；点击 —— 赌场菜单 | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | 赌场游戏：下注、奖池、倍数、转动倒计时（[详情](#casino-holograms)） | `/ibholo create jackpot anarchy` |
 | `shop` | 捐赠商店；带地图 —— 在任何地方（包括大厅）打开该地图的商店，点击 —— 打开 | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | `shop.yml` 中的示例商店，各有颜色：金色 VIP、紫色 Legend、蓝色所有人的商店；点击 —— 打开该商店（`shop:vip` …） | `/ibholo create shop-vip` |
 | `toprewards` | 周榜和月榜奖励、距发放时间 | `/ibholo create toprewards` |
 | `halloffame` | 上赛季前 3 名 | `/ibholo create halloffame anarchy` |
 | `bounties` | 最高的 5 个悬赏 | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ subscriptions:
 | `info` | 自定义文字：规则、公告 | `/ibholo create rules info 规则` |
 | `balance` · `daily` · `welcome` | **个人**：每人看到自己的余额、连签、名字 | `/ibholo create balance` |
 | `button` | 打开菜单的按钮 | `/ibholo create button shop` |
+
+所有按钮都使用这一个模板；文字来自动作（`casino:jackpot` → “Jackpot”，`shop:prizes` → 商店名称），图标自动选择（`icon: auto`）。修改 `holograms-templates.yml` 中的 `button` 会改变所有按钮；如果只想让某个按钮换风格，把 `button` 复制成新名字（`button-gold`，`needs: action`），然后用 `/ibholo create button-gold casino:jackpot` 放置。
+
+示例 —— 金色按钮：把下面内容加到 `holograms-templates.yml` 的 `templates:` 中，`/ibe reload`，然后 `/ibholo create button-gold casino:jackpot`（或任何其他动作）。
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**在任何全息图上使用自己的文字（1.3.6）。** 无需修改模板：
+- `/ibholo text <名称> title <文字>` —— 替换第一行（支持颜色 `&6`、`&#FFD700` 和 `{anim:...}`），例如 `/ibholo text button-12 title &6&l传奇箱子 &7· Anarchy`；`/ibholo text <名称> title` 不带文字 —— 恢复模板的行。
+- `/ibholo text <名称> add <文字>` —— 标题下方的一行；`set <n> <文字>`、`remove <n>`、`clear` —— 修改或删除。
+为某张地图设置的箱子或游戏按钮会自动加上地图名：`case:legendary:anarchy` → “传奇箱子 · Anarchy”。
 
 - 自定义名称放在最前：`/ibholo create spawn_top top dollars survival`。榜单可显示任意地图 —— 甚至在大厅显示无政府地图的榜单。
 - 活动时间：`2026-12-31 20:00`、`20:00`（下一个）、`+2h30m`、`+1d`。
@@ -1131,6 +1165,7 @@ rewards:
 - 奖品可以是物品（从手中保存，含名称和附魔）、任意货币、限时等级（`{rank: vip, time: 7d}`）、其他箱子的钥匙、魔法图腾、经验等级或任意命令。
 - 等级是 `cases-templates.yml` 中（`ranks`）的 LuckPerms 组：Vip、Vip+、Premium、Deluxe、Legend、Ultra，权重 30–55。可以改名或添加自己的；限时等级用 `parent addtemp ... accumulate`，会延长玩家已有的等级。
 - 如果开出的等级**低于**玩家已有的，会重新抽取（`lower-rank: reroll`，默认）。设为 `lower-rank: compensate` 时，退还玩家所花的钥匙或钱，可以再开一次。
+- 自 1.3.6 起，玩家**已拥有**的等级也一样：不会重复掉落。箱子菜单中这类等级显示“✔ 你已拥有”（或“✔ 你有更高的特权”）以及“会改为掉落其他奖品”（使用 `compensate` 时 —— 退还钥匙或金钱）。
 - 保底（`pity`）：连续 N 次没有史诗奖品后，下一次必定是史诗或更好。`daily-limit` —— 每日开启次数，`free-every-hours` —— 免费开启。
 - 奖品在动画前就已记录：玩家离线或服务器停止，下次进入时会补发。
 

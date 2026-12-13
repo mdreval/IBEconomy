@@ -775,7 +775,7 @@
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Команда. |
 | `cases.animation` | `circle` | На блоці: `circle` (за замовчуванням) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — див. [гайд](GUIDE.uk.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Без блока (голограма, NPC, `/ibe open`): `roulette` (за замовчуванням) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | Випав привілей нижчий за наявний: `reroll` — інший приз; `compensate` — повернути ключ або гроші. |
+| `cases.lower-rank` | `reroll` | Випав привілей, який уже є, або нижчий: `reroll` — інший приз; `compensate` — повернути ключ або гроші. |
 | `cases.show-chances` | `true` | Відсотки в меню. |
 | `cases.broadcast` / `discord` | `true` / `true` | Оголошувати призи рідкостей з `broadcast: true` у чат / Discord. |
 | `cases.command-open` | `false` | Гравці можуть відкрити меню будь-якого кейса командою `/ibcase open <шаблон>`. |

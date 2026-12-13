@@ -775,7 +775,7 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Komut. |
 | `cases.animation` | `circle` | Blokta: `circle` (varsayılan) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — [rehbere](GUIDE.tr.md#case-animations) bak. |
 | `cases.menu-animation` | `roulette` | Bloksuz (hologram, NPC, `/ibe open`): `roulette` (varsayılan) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | Kendi rütbesinden düşük rütbe çıktı: `reroll` — başka ödül; `compensate` — anahtarı ya da parayı geri ver. |
+| `cases.lower-rank` | `reroll` | Oyuncunun zaten sahip olduğu ya da daha düşük bir rütbe çıktı: `reroll` — başka ödül; `compensate` — anahtarı ya da parayı geri ver. |
 | `cases.show-chances` | `true` | Menüde yüzdeler. |
 | `cases.broadcast` / `discord` | `true` / `true` | `broadcast: true` olan nadirliklerin ödüllerini sohbette / Discord'da duyur. |
 | `cases.command-open` | `false` | Oyuncular her kasanın menüsünü `/ibcase open <şablon>` ile açabilir. |

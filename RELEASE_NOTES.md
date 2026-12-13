@@ -1,35 +1,51 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.3.5" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.3.6" alt="IB Economy"></p>
 
-## IB Economy 1.3.5
+## IB Economy 1.3.6
 
 **English**
 
-Replace the jar and restart the server. The example shops `vip`, `legend` and `mixed` are added to your `shop.yml` once by themselves (on `anarchy` and `survival` — change `map:` to your maps), and the hub shop gets the next-rank discount and "already owned" once; your own shops and prices stay.
+Replace the jar and restart the server.
 
-**Donation shop: named shops, rank-only items, discounts**
-- **Named shops.** Next to map shops, `shops:` can hold shops with any name: `shops.vip:` with `map: anarchy` is a second shop on Anarchy (without `map:` — the player's map). Open it with `/donateshop vip`, a `shop:vip` button or NPC, or `/ibholo create shop vip`. Tab suggests only shops the player may open.
-- **Rank-only shop.** `permission` + `permission-name` on a shop: others get "This shop is only for VIP".
-- **Rank-only items.** `permission` + `permission-name` on an item: the item stays visible with "🔒 Only for Legend" in its lore and can't be bought. `hide-locked: true` on the shop hides such items instead (off by default).
-- **Already owned.** `owned-permission: "group.vip"` shows "✔ You already have it" and blocks paying twice; the hub ranks use it. Items with `once: true` show "✔ Bought" after the purchase.
-- **Discounts.** `discounts: {"group.vip": 5, "group.legend": 15}` on a shop or an item: the biggest discount the player has counts, the old price is struck out. The default hub gives a discount on the next rank.
-- **Examples**: `vip` (VIP only, one Legend-only item inside), `legend` (one-time items), `mixed` (for everyone, items for VIP, Premium and Legend mixed, rank discounts).
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/gallery/1.3.6-shop-holograms.png" width="720"></p>
 
-**Small fixes**
-- The `/exchange` usage line shows the optional map: `/exchange <from> <to> <amount> [map]`. Your lang files get the new line by themselves.
-- Prizes of a hub case opened for another map come with their own message when the player enters that map ("Case prizes opened for Virus were given: 1"), not "while you were away".
+- **Your own shop with its own hologram — no template writing.** Create a shop in `shop.yml` and the plugin makes its hologram template:
+  1. Copy a named shop under `shops:` and give it your name, for example `prizes:` with `map: anarchy`, `title: "&aPrizes · %map%"` and your items.
+  2. `/ibe reload` — the template `shop-prizes` appears in `holograms-templates.yml` (title from the shop, click opens it); change colours and lines there.
+  3. `/ibholo create shop-prizes` — the hologram is placed.
+  4. The same shop on a button `/ibholo create button shop:prizes` (it shows "Prizes"), on an NPC `/ibtrader set <id> action shop:prizes`, from Citizens `ibe open %player% shop:prizes`, by command `/donateshop prizes`.
+  A template is made once; a deleted one doesn't come back (`shop-templates-made` at the end of `holograms-templates.yml`).
+- **Hologram templates for the example shops** — each in its own colour and with its own texts: `shop-vip` (gold, "VIP shop · Only for VIP"), `shop-legend` (purple, "Legend shop · Only for Legend"), `shop-mixed` (blue, "Shop for everyone · Some items are for ranks"). A click opens that shop: `/ibholo create shop-vip`. They are added to your `holograms-templates.yml` by themselves; if you rename a shop in `shop.yml`, change `click: shop:<name>`.
+- **Cases: "you already have it".** A rank the player already has no longer drops again (before, only lower ranks were skipped) — another prize drops instead, or with `lower-rank: compensate` the key or money comes back. In the case menu such a rank shows "✔ You already have it" or "✔ You have a higher rank".
+- **Your own text on any hologram:** `/ibholo text <name> title <text>` replaces the first line (colours and `{anim:...}` work), `/ibholo text <name> add <text>` adds lines under it — without editing the template. Example: `/ibholo text button-12 title &6&lLegendary case &7· Anarchy`. Buttons of a case or game for a map show the map by themselves: `case:legendary:anarchy` → "Legendary case · Anarchy".
+- **Buttons:** all buttons use one template `button` in `holograms-templates.yml`; the text comes from the action (`casino:jackpot` → "Jackpot", `shop:prizes` → the shop name). A button in its own style: copy `button` as `button-gold` (keep `needs: action`), change the colours, then `/ibholo create button-gold casino:jackpot`. The guide has a ready gold button.
+- The example shop `mixed` is now called "Shop for everyone" instead of "Rank shop": everyone can buy in it, only some items are for ranks. Your lang files get the new names by themselves (only if you didn't change them).
+
+**Full example: a case button for Anarchy in the hub**
+1. Stand where the button should be and place it: `/ibholo create button case:legendary:anarchy` — it shows "Legendary case · Anarchy", the price and prizes go to Anarchy.
+2. Your own title: `/ibholo text button-12 title &6&lLegendary case &7· Anarchy` (the name of the hologram is in the chat after step 1 or in `/ibholo list`).
+3. A line under it: `/ibholo text button-12 add &7Prizes go to Anarchy`.
+4. A gold look for one button: copy the `button` template in `holograms-templates.yml` as `button-gold` (keep `needs: action`, set `background: "#B0403008"` and gold colours in the lines), `/ibe reload`, then `/ibholo create button-gold case:legendary:anarchy`. The guide has the ready template.
+5. Back to the template text: `/ibholo text button-12 title` (empty) and `/ibholo text button-12 clear`.
 
 **Русский**
 
-Замените jar и перезапустите сервер. Магазины-примеры `vip`, `legend` и `mixed` один раз сами дописываются в ваш `shop.yml` (на `anarchy` и `survival` — поменяйте `map:` на свои карты), а магазину хаба один раз дописываются скидка на следующий ранг и «✔ У вас уже есть»; ваши магазины и цены не трогаются.
+Замените jar и перезапустите сервер.
 
-**Донат-магазин: свои магазины, товары для привилегий, скидки**
-- **Магазины с именем.** Рядом с магазинами карт в `shops:` можно делать магазины с любым именем: `shops.vip:` с `map: anarchy` — второй магазин на Анархии (без `map:` — карта игрока). Открывается `/donateshop vip`, кнопкой или NPC `shop:vip`, голограммой `/ibholo create shop vip`. Tab подсказывает только магазины, которые игрок может открыть.
-- **Магазин для привилегии.** `permission` + `permission-name` у магазина: остальным — «Этот магазин только для VIP».
-- **Товары для привилегии.** `permission` + `permission-name` у товара: товар виден, в описании «🔒 Только для Legend», купить нельзя. `hide-locked: true` у магазина вместо этого прячет такие товары (по умолчанию выключено).
-- **Уже есть.** `owned-permission: "group.vip"` показывает «✔ У вас уже есть» и не даёт заплатить дважды; так сделано у рангов хаба. Товары с `once: true` после покупки показывают «✔ Куплено».
-- **Скидки.** `discounts: {"group.vip": 5, "group.legend": 15}` у магазина или товара: действует самая большая скидка игрока, старая цена зачёркнута. В хабе по умолчанию — скидка на следующий ранг.
-- **Примеры**: `vip` (только для VIP, внутри товар только для Legend), `legend` (вещи на один раз), `mixed` (для всех, вперемешку товары для VIP, Premium, Legend, скидки по рангам).
+- **Свой магазин со своей голограммой — шаблон писать не нужно.** Создаёте магазин в `shop.yml`, а шаблон голограммы плагин делает сам:
+  1. Скопируйте магазин с именем внутри `shops:` и назовите по-своему, например `prizes:` с `map: anarchy`, `title: "&aПризы · %map%"` и своими товарами.
+  2. `/ibe reload` — в `holograms-templates.yml` появится шаблон `shop-prizes` (заголовок из магазина, клик открывает его); цвета и строки меняйте там.
+  3. `/ibholo create shop-prizes` — голограмма поставлена.
+  4. Тот же магазин на кнопке `/ibholo create button shop:prizes` (на ней будет «Призы»), на NPC `/ibtrader set <id> action shop:prizes`, из Citizens `ibe open %player% shop:prizes`, командой `/donateshop prizes`.
+  Шаблон делается один раз; удалённый не возвращается (`shop-templates-made` в конце `holograms-templates.yml`).
+- **Шаблоны голограмм для магазинов-примеров** — у каждого свой цвет и свои надписи: `shop-vip` (золотой, «VIP-магазин · Только для VIP»), `shop-legend` (фиолетовый, «Магазин Legend · Только для Legend»), `shop-mixed` (синий, «Магазин для всех · Есть товары для привилегий»). Клик открывает этот магазин: `/ibholo create shop-vip`. В ваш `holograms-templates.yml` они дописываются сами; если переименуете магазин в `shop.yml`, поменяйте `click: shop:<имя>`.
+- **Кейсы: «у вас уже есть».** Привилегия, которая у игрока уже есть, больше не выпадает повторно (раньше пропускались только ранги ниже) — выпадает другой приз, а с `lower-rank: compensate` возвращаются ключ или деньги. В меню кейса у такой привилегии написано «✔ У вас уже есть» или «✔ У вас привилегия выше».
+- **Свой текст на любой голограмме:** `/ibholo text <имя> title <текст>` заменяет первую строку (работают цвета и `{anim:...}`), `/ibholo text <имя> add <текст>` добавляет строки под ней — без правки шаблона. Пример: `/ibholo text button-12 title &6&lЛегендарный кейс &7· Анархия`. Кнопки кейса или игры за карту сами показывают карту: `case:legendary:anarchy` → «Легендарный кейс · Анархия».
+- **Кнопки:** все кнопки используют один шаблон `button` в `holograms-templates.yml`; текст берётся из действия (`casino:jackpot` → «Джекпот», `shop:prizes` → название магазина). Кнопка в своём стиле: скопируйте `button` как `button-gold` (оставьте `needs: action`), поменяйте цвета и ставьте `/ibholo create button-gold casino:jackpot`. В гайде есть готовая золотая кнопка.
+- Магазин-пример `mixed` теперь называется «Магазин для всех», а не «Магазин привилегий»: покупать в нём могут все, только часть товаров — для привилегий. Названия в ваших lang-файлах обновятся сами (если вы их не меняли).
 
-**Мелкие правки**
-- Подсказка `/exchange` показывает необязательную карту: `/exchange <из> <в> <сумма> [карта]`. Строка в ваших lang-файлах обновится сама.
-- Призы кейса из хаба, открытого за другую карту, при входе на эту карту приходят со своим сообщением («Выданы призы из кейсов, открытых за карту Вирус: 1»), а не «пока вас не было».
+**Полный пример: кнопка кейса за Анархию в хабе**
+1. Встаньте, где будет кнопка, и поставьте её: `/ibholo create button case:legendary:anarchy` — на ней «Легендарный кейс · Анархия», цена и призы идут на Анархию.
+2. Свой заголовок: `/ibholo text button-12 title &6&lЛегендарный кейс &7· Анархия` (имя голограммы — в чате после шага 1 или в `/ibholo list`).
+3. Строка под ним: `/ibholo text button-12 add &7Призы зачисляются на Анархию`.
+4. Золотой вид для одной кнопки: скопируйте шаблон `button` в `holograms-templates.yml` как `button-gold` (оставьте `needs: action`, поставьте `background: "#B0403008"` и золотые цвета в строках), `/ibe reload`, затем `/ibholo create button-gold case:legendary:anarchy`. Готовый шаблон есть в гайде.
+5. Вернуть текст шаблона: `/ibholo text button-12 title` (без текста) и `/ibholo text button-12 clear`.

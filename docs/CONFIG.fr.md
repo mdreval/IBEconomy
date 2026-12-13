@@ -775,7 +775,7 @@ Vos coffres sans autre plugin : `/ibcase create <id> <modèle>` transforme en co
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Commande. |
 | `cases.animation` | `circle` | Sur un bloc : `circle` (par défaut) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — voir le [guide](GUIDE.fr.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Sans bloc (hologramme, PNJ, `/ibe open`) : `roulette` (par défaut) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | Un grade inférieur au sien est tombé : `reroll` — un autre prix ; `compensate` — rendre la clé ou l'argent. |
+| `cases.lower-rank` | `reroll` | Un grade déjà possédé ou inférieur est tombé: `reroll` — un autre prix ; `compensate` — rendre la clé ou l'argent. |
 | `cases.show-chances` | `true` | Pourcentages dans le menu. |
 | `cases.broadcast` / `discord` | `true` / `true` | Annoncer les prix des raretés avec `broadcast: true` dans le chat / sur Discord. |
 | `cases.command-open` | `false` | Les joueurs peuvent ouvrir le menu de tout coffre avec `/ibcase open <modèle>`. |

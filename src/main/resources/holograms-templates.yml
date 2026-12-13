@@ -35,6 +35,7 @@
 #   {prizes:week}    — призы периода наград топа; {rates} — курсы обмена; {balances} — деньги игрока на каждой карте
 #   {countdown}      — сколько осталось до времени голограммы; {title} и {text} — заголовок и строки инфо-доски/ивента
 #   {treasury}       — деньги в казне карты; {action-title} — название действия кнопки
+#   {shop-title:имя} {shop-map:имя} — название и карта магазина из shop.yml (шаблоны shop-<имя> делаются сами)
 #   {total} {richest} {earned-today} — экономика карты
 #   {anim:вид[,опции]:текст} — анимация: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (опции: #цвет1,#цвет2,bold)
 #
@@ -72,6 +73,7 @@
 #   {prizes:week}    — prizes of a top-rewards period; {rates} — exchange rates; {balances} — the player's money on every map
 #   {countdown}      — time left to the hologram's time; {title} and {text} — title and lines of an info board/event
 #   {treasury}       — money in the map's treasury; {action-title} — the button action's name
+#   {shop-title:name} {shop-map:name} — the name and map of a shop from shop.yml (shop-<name> templates are made by themselves)
 #   {total} {richest} {earned-today} — the map's economy
 #   {anim:kind[,options]:text} — animation: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (options: #colour1,#colour2,bold)
 
@@ -622,6 +624,72 @@ templates:
       - "&7{t:ht-shop-line}"   # ht-shop-line: «Ключи, наборы и привилегии» / "Keys, kits and privileges"
       - "{line}"
       - "{anim:blink,&a:{t:ht-shop-hint}}"   # ht-shop-hint: «Нажми, чтобы открыть магазин!» / "Click to open the shop!"
+  # Голограммы магазинов-примеров из shop.yml (1.3.5): клик открывает свой магазин. Переименовали магазин в shop.yml —
+  # поменяйте click: shop:<имя>. / Holograms of the shop.yml example shops (1.3.5): a click opens that shop. Renamed the
+  # shop in shop.yml — change click: shop:<name>.
+  shop-vip:
+    needs: none
+    icon: GOLD_INGOT
+    icon-motion: spin
+    background: "#A0302208"
+    width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: -0.6
+    refresh-seconds: 60
+    click: shop:vip
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:✦ {t:ht-shop-vip-title} ✦}"
+      - "&6{t:ht-shop-vip-line}"
+      - "{line}"
+      - "&7{t:ht-shop-line}"
+      - "{line}"
+      - "{anim:blink,&e:{t:ht-shop-hint}}"
+  shop-legend:
+    needs: none
+    icon: NETHER_STAR
+    icon-motion: spin
+    background: "#A0280838"
+    width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: -0.6
+    refresh-seconds: 60
+    click: shop:legend
+    lines:
+      - "{anim:shimmer,#D946EF,#F5D0FE,bold:✦ {t:ht-shop-legend-title} ✦}"
+      - "&5{t:ht-shop-legend-line}"
+      - "{line}"
+      - "&7{t:ht-shop-line}"
+      - "{line}"
+      - "{anim:blink,&d:{t:ht-shop-hint}}"
+  shop-mixed:
+    needs: none
+    icon: DIAMOND
+    icon-motion: bob
+    background: "#A0082040"
+    width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: -0.6
+    refresh-seconds: 60
+    click: shop:mixed
+    lines:
+      - "{anim:shimmer,#38BDF8,#E0F2FE,bold:✦ {t:ht-shop-mixed-title} ✦}"
+      - "&3{t:ht-shop-mixed-line}"
+      - "{line}"
+      - "&7{t:ht-shop-line}"
+      - "{line}"
+      - "{anim:blink,&b:{t:ht-shop-hint}}"
   # ---------------------------------------------------------------- кнопки / buttons
   button:
     needs: action

@@ -775,7 +775,7 @@
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | 命令。 |
 | `cases.animation` | `circle` | 方块上：`circle`（默认）· `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` —— 见[指南](GUIDE.zh.md#case-animations)。 |
 | `cases.menu-animation` | `roulette` | 无方块（全息图、NPC、`/ibe open`）：`roulette`（默认）· `wheel` · `blind` · `quad`。 |
-| `cases.lower-rank` | `reroll` | 开出低于已有的等级：`reroll` —— 换一个奖品；`compensate` —— 退还钥匙或钱。 |
+| `cases.lower-rank` | `reroll` | 开出玩家已拥有或更低的等级：`reroll` —— 换一个奖品；`compensate` —— 退还钥匙或钱。 |
 | `cases.show-chances` | `true` | 菜单中显示百分比。 |
 | `cases.broadcast` / `discord` | `true` / `true` | 在聊天 / Discord 中公告 `broadcast: true` 稀有度的奖品。 |
 | `cases.command-open` | `false` | 玩家可以用 `/ibcase open <模板>` 打开任意箱子菜单。 |

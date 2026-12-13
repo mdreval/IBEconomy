@@ -650,6 +650,15 @@ Die neue `shop.yml` enthält Beispiele: `vip` (nur VIP, darin ein Artikel nur f�
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Rang-Shop: für jeden Rang ein eigener Artikel</sub></p>
 
+<p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Hologramm-Vorlagen shop-vip, shop-legend und shop-mixed</sub></p>
+
+**Eigener Shop in 4 Schritten (1.3.6).**
+1. Kopiere in `shop.yml` einen Shop mit Namen (z. B. `mixed`) unter `shops:` und benenne ihn um, z. B. `prizes:`; setze `map:`, `title: "&aPreise · %map%"` und deine Artikel.
+2. `/ibe reload` — das Plugin erstellt die Hologramm-Vorlage `shop-prizes` in `holograms-templates.yml` von selbst (Titel aus dem Shop, Klick öffnet ihn). Farben, Icon und Zeilen änderst du dort wie bei jeder Vorlage.
+3. Aufstellen: `/ibholo create shop-prizes`.
+4. Oder den Shop anders anbinden: Button `/ibholo create button shop:prizes` (zeigt „Preise“), NPC `/ibtrader set <id> action shop:prizes`, Citizens und andere NPC-Plugins — Konsolenbefehl `ibe open %player% shop:prizes`, oder `/donateshop prizes`.
+Eine Vorlage wird einmal erstellt: gelöscht kommt sie nicht zurück (Liste `shop-templates-made` am Ende von `holograms-templates.yml`; Namen dort entfernen, um sie neu zu erstellen).
+
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Spenden-Shop · Kredite</sub></p>
 
 <a id="website-top-up"></a>
@@ -725,6 +734,7 @@ Eingebaut (TextDisplay, ohne Hologramm-Plugin), beliebig viele, auf jeder Karte.
 | `casino` | Top 3 der Casino-Gewinner: ohne Karte — alle Karten, mit Karte — diese Karte (`/ibholo create casino virus`); Klick — Casino-Menü | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | Casino-Spiele: Wetten, Topf, Multiplikator, Dreh-Timer ([mehr](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | der Spendenshop; mit Karte — der Shop dieser Karte von überall (auch im Hub), Klick — öffnen | `/ibholo create shop virus` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | die Beispiel-Shops aus `shop.yml` in eigenen Farben: goldener VIP-, violetter Legend-, blauer Shop für alle; Klick — dieser Shop (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | Preise der Woche und des Monats, Zeit bis zur Auszahlung | `/ibholo create toprewards` |
 | `halloffame` | Top 3 der letzten Saison | `/ibholo create halloffame anarchy` |
 | `bounties` | die 5 höchsten Kopfgelder | `/ibholo create bounties` |
@@ -734,6 +744,30 @@ Eingebaut (TextDisplay, ohne Hologramm-Plugin), beliebig viele, auf jeder Karte.
 | `info` | eigene Zeilen: Regeln, News | `/ibholo create rules info Regeln` |
 | `balance` · `daily` · `welcome` | **persönlich**: jeder sieht sein Geld, seine Serie, seinen Namen | `/ibholo create balance` |
 | `button` | ein Knopf, der ein Menü öffnet | `/ibholo create button shop` |
+
+Alle Buttons nutzen diese eine Vorlage; der Text kommt aus der Aktion (`casino:jackpot` → „Jackpot“, `shop:prizes` → der Shop-Name), das Icon wird selbst gewählt (`icon: auto`). Ändere `button` in `holograms-templates.yml` und alle Buttons ändern sich; für einen Button in anderem Stil kopiere `button` unter neuem Namen (`button-gold`, `needs: action`) und stelle ihn mit `/ibholo create button-gold casino:jackpot` auf.
+
+Beispiel — ein goldener Button: das unter `templates:` in `holograms-templates.yml` einfügen, `/ibe reload`, dann `/ibholo create button-gold casino:jackpot` (oder jede andere Aktion).
+
+```yaml
+  button-gold:
+    needs: action
+    icon: auto
+    icon-motion: bob
+    scale: 1.1
+    background: "#B0403008"
+    width: 200
+    refresh-seconds: 60
+    lines:
+      - "{anim:shimmer,#FFD700,#FFF6C2,bold:★ {action-title} ★}"
+      - "{line}"
+      - "{anim:pulse,#FFB300,#FFFFFF:{t:ht-click}}"
+```
+
+**Eigener Text auf jedem Hologramm (1.3.6).** Ohne die Vorlage anzufassen:
+- `/ibholo text <name> title <text>` — ersetzt die erste Zeile (Farben `&6`, `&#FFD700` und `{anim:...}` gehen), z. B. `/ibholo text button-12 title &6&lLegendäre Kiste &7· Anarchy`; `/ibholo text <name> title` ohne Text — zurück zur Vorlagenzeile.
+- `/ibholo text <name> add <text>` — eine Zeile unter dem Titel; `set <n> <text>`, `remove <n>`, `clear` — ändern oder entfernen.
+Buttons einer Kiste oder eines Spiels für eine Karte zeigen die Karte von selbst: `case:legendary:anarchy` → „Legendäre Kiste · Anarchy“.
 
 - Eigener Name zuerst: `/ibholo create spawn_top top dollars survival`. Ein Top kann jede Karte zeigen — sogar das Anarchie-Top im Hub.
 - Event-Zeit: `2026-12-31 20:00`, `20:00` (die nächste), `+2h30m`, `+1d`.
@@ -1131,6 +1165,7 @@ Eigene magische Totems gehören in den Abschnitt `totems` (`effects`, `sell-bonu
 - Ein Preis ist ein Gegenstand (aus der Hand gespeichert, mit Name und Verzauberungen), Geld jeder Währung, ein Rang auf Zeit (`{rank: vip, time: 7d}`), ein Schlüssel für eine andere Kiste, ein magisches Totem, EP-Level oder beliebige Befehle.
 - Ränge sind LuckPerms-Gruppen in `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra mit Gewichten 30–55. Benenne sie um und füge eigene hinzu; ein Rang auf Zeit nutzt `parent addtemp ... accumulate` und verlängert einen vorhandenen.
 - Fällt ein Rang, der **niedriger** ist als der des Spielers, wird neu gezogen (`lower-rank: reroll`, Standard). Mit `lower-rank: compensate` bekommt der Spieler das Ausgegebene zurück — Schlüssel oder Geld — und kann noch einmal öffnen.
+- Seit 1.3.6 gilt das auch für einen Rang, den der Spieler **schon hat**: er fällt nie doppelt. Im Kisten-Menü steht bei so einem Rang „✔ Hast du schon“ (oder „✔ Du hast einen höheren Rang“) und „Stattdessen gibt es einen anderen Preis“ (mit `compensate` — Schlüssel oder Geld zurück).
 - Garantie (`pity`): nach N Öffnungen ohne epischen Preis ist der nächste episch oder besser. `daily-limit` — Öffnungen pro Tag, `free-every-hours` — eine kostenlose Öffnung.
 - Der Preis wird vor der Animation gespeichert: verlässt der Spieler das Spiel oder stoppt der Server, bekommt er ihn beim nächsten Betreten.
 

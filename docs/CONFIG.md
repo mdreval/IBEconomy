@@ -797,7 +797,7 @@ Own cases without other plugins: `/ibcase create <id> <template>` turns the bloc
 | `cases.command` / `aliases` | `ibcase` / `[cases, crates]` | Command. |
 | `cases.animation` | `circle` | On a block: `circle` (default) · `spin` · `beam` · `quad` · `roulette` · `wheel` · `blind` — see the [guide](GUIDE.md#case-animations). |
 | `cases.menu-animation` | `roulette` | Without a block (hologram, NPC, `/ibe open`): `roulette` (default) · `wheel` · `blind` · `quad`. |
-| `cases.lower-rank` | `reroll` | A rank lower than the player's own dropped: `reroll` — another prize; `compensate` — give back the key or money. |
+| `cases.lower-rank` | `reroll` | A rank the player already has or lower dropped: `reroll` — another prize; `compensate` — give back the key or money. |
 | `cases.show-chances` | `true` | Percents in the menu. |
 | `cases.broadcast` / `discord` | `true` / `true` | Announce prizes of rarities with `broadcast: true` in chat / Discord. |
 | `cases.command-open` | `false` | Players may open any case menu with `/ibcase open <template>`. |
