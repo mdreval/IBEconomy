@@ -72,8 +72,18 @@ public final class Holograms extends Feature implements Listener {
 
     /** Шаблон. / A template. */
     record Tpl(String id, String needs, boolean personal, String click, String icon, String motion, double scale, String background,
+            int width, int refreshSeconds, int pageSeconds, List<List<String>> pages, HoloBox box, double iconOffset,
+            String backgroundMode, double lineSpacing) {
+        Tpl(String id, String needs, boolean personal, String click, String icon, String motion, double scale, String background,
             int width, int refreshSeconds, int pageSeconds, List<List<String>> pages, HoloBox box, double iconOffset) {
+            this(id, needs, personal, click, icon, motion, scale, background, width, refreshSeconds, pageSeconds, pages, box, iconOffset, "block", 0.1);
+        }
     }
+
+    /** 1.4.1: фон: block — один под всем текстом, lines — у каждой строки свой, none — без фона. / Background modes. */
+    static final List<String> BACKGROUND_MODES = List.of("block", "lines", "none");
+    /** Высота одной строки текста в блоках при масштабе 1. / One text line's height in blocks at scale 1. */
+    static final float LINE = 0.25f;
 
     /** Голограмма из holograms.yml. / A hologram from holograms.yml. */
     static final class Holo {
@@ -94,12 +104,17 @@ public final class Holograms extends Feature implements Listener {
         Integer boxWidth;
         Integer boxRows;
         Integer padding;
-        Integer paddingTop;
-        Integer paddingBottom;
+        Double paddingTop;
+        Double paddingBottom;
+        String backgroundMode;
+        Double lineSpacing;
         Double iconOffset;
         String title = "";
         List<String> text = new ArrayList<>();
         long time;
+        /** 1.4.1: надпись торговца — не сохраняется и не видна в /ibholo. / A trader label — not saved, not in /ibholo. */
+        boolean managed;
+        Map<String, String> vars = Map.of();
 
         String id() {
             return this.name.toLowerCase(Locale.ROOT);
@@ -123,6 +138,12 @@ public final class Holograms extends Feature implements Listener {
         int motionStep;
         int lines = 1;
         int chars = 10;
+        /** 1.4.1: строки со своим фоном и полосы дробного отступа. / Lines with own backgrounds and fractional padding strips. */
+        final List<TextDisplay> rows = new ArrayList<>();
+        final List<String> rowsApplied = new ArrayList<>();
+        TextDisplay padTop;
+        TextDisplay padBottom;
+        String padApplied;
     }
 
     private final NamespacedKey key;
@@ -190,8 +211,10 @@ public final class Holograms extends Feature implements Listener {
                 holo.boxWidth = section.contains("box-width") ? section.getInt("box-width") : null;
                 holo.boxRows = section.contains("box-rows") ? section.getInt("box-rows") : null;
                 holo.padding = section.contains("padding") ? section.getInt("padding") : null;
-                holo.paddingTop = section.contains("padding-top") ? section.getInt("padding-top") : null;
-                holo.paddingBottom = section.contains("padding-bottom") ? section.getInt("padding-bottom") : null;
+                holo.paddingTop = section.contains("padding-top") ? section.getDouble("padding-top") : null;
+                holo.paddingBottom = section.contains("padding-bottom") ? section.getDouble("padding-bottom") : null;
+                holo.backgroundMode = section.getString("background-mode", null);
+                holo.lineSpacing = section.contains("line-spacing") ? section.getDouble("line-spacing") : null;
                 holo.iconOffset = section.contains("icon-offset") ? section.getDouble("icon-offset") : null;
                 holo.title = section.getString("title", "");
                 holo.text = new ArrayList<>(section.getStringList("text"));
@@ -553,9 +576,10 @@ public final class Holograms extends Feature implements Listener {
                 section.getDouble("scale", 1.0), section.getString("background", "default"), section.getInt("width", 260),
                 Math.max(1, section.getInt("refresh-seconds", 5)), Math.max(2, section.getInt("page-seconds", 8)), pages,
                 new HoloBox(Math.max(0, section.getInt("box-width", 0)), Math.max(0, section.getInt("box-rows", 0)),
-                        Math.max(0, section.getInt("padding", 0)), Math.max(0, section.getInt("padding-top", 0)),
-                        Math.max(0, section.getInt("padding-bottom", 0))),
-                section.getDouble("icon-offset", 0.0));
+                        Math.max(0, section.getInt("padding", 0)), Math.max(0, section.getDouble("padding-top", 0)),
+                        Math.max(0, section.getDouble("padding-bottom", 0))),
+                section.getDouble("icon-offset", 0.0), backgroundMode(section.getString("background-mode", "block")),
+                Math.max(0, Math.min(2, section.getDouble("line-spacing", 0.1))));
     }
 
     /** Рамка: своя у голограммы или из шаблона. / The box: the hologram's own or the template's. */
@@ -564,6 +588,30 @@ public final class Holograms extends Feature implements Listener {
         return new HoloBox(holo.boxWidth != null ? holo.boxWidth : base.width(), holo.boxRows != null ? holo.boxRows : base.rows(),
                 holo.padding != null ? holo.padding : base.padding(), holo.paddingTop != null ? holo.paddingTop : base.top(),
                 holo.paddingBottom != null ? holo.paddingBottom : base.bottom());
+    }
+
+    /** Число с дробью (0.5 или 0,5). / A decimal number (0.5 or 0,5). */
+    static double decimal(String value, double fallback) {
+        try {
+            return Double.parseDouble(value.trim().replace(',', '.'));
+        } catch (NumberFormatException exception) {
+            return fallback;
+        }
+    }
+
+    static String backgroundMode(String value) {
+        String mode = value == null ? "block" : value.toLowerCase(Locale.ROOT);
+        return BACKGROUND_MODES.contains(mode) ? mode : "block";
+    }
+
+    /** Режим фона голограммы (личные — только block или none). / The background mode (personal ones — block or none). */
+    static String mode(Holo holo, Tpl tpl) {
+        String mode = holo.backgroundMode != null ? backgroundMode(holo.backgroundMode) : tpl.backgroundMode();
+        return tpl.personal() && mode.equals("lines") ? "block" : mode;
+    }
+
+    static double spacing(Holo holo, Tpl tpl) {
+        return holo.lineSpacing != null ? holo.lineSpacing : tpl.lineSpacing();
     }
 
     static int wrapWidth(Holo holo, Tpl tpl) {
@@ -588,6 +636,9 @@ public final class Holograms extends Feature implements Listener {
         YamlConfiguration yaml = new YamlConfiguration();
         synchronized (this.holos) {
             for (Holo holo : this.holos.values()) {
+                if (holo.managed) {
+                    continue;
+                }
                 ConfigurationSection section = yaml.createSection(holo.name);
                 section.set("world", holo.location.getWorld().getName());
                 section.set("x", holo.location.getX());
@@ -610,6 +661,8 @@ public final class Holograms extends Feature implements Listener {
                 section.set("padding", holo.padding);
                 section.set("padding-top", holo.paddingTop);
                 section.set("padding-bottom", holo.paddingBottom);
+                section.set("background-mode", holo.backgroundMode);
+                section.set("line-spacing", holo.lineSpacing);
                 section.set("icon-offset", holo.iconOffset);
                 section.set("title", holo.title.isEmpty() ? null : holo.title);
                 section.set("text", holo.text.isEmpty() ? null : holo.text);
@@ -773,10 +826,25 @@ public final class Holograms extends Feature implements Listener {
 
     private String line(Holo holo, String raw, Player viewer, String language, Currency currency, String group) {
         String line = raw;
+        if (!holo.vars.isEmpty()) {
+            for (Map.Entry<String, String> var : holo.vars.entrySet()) {
+                line = line.replace("{" + var.getKey() + "}", var.getValue());
+            }
+            // строка только из пустого значения торговца (нет подписи, подсказка выключена) — не показывать
+            // a line made only of an empty trader value (no subtitle, the hint is off) — not shown
+            if (raw.contains("{trader-") && Text.strip(Text.color(HoloAnim.render(line, 0, true))).isBlank()) {
+                return null;
+            }
+        }
         String mapName = currency.perWorldGroup() ? this.plugin.groupDisplayName(group) : this.plugin.lang().raw(language, "holo-map-global");
         String title = holo.title == null || holo.title.isBlank()
-                ? this.plugin.lang().raw(language, holo.template.equals("event") ? "ht-event-title" : "ht-info-title") : holo.title;
+                ? holo.template.equals("event") || holo.template.equals("info")
+                        ? this.plugin.lang().raw(language, holo.template.equals("event") ? "ht-event-title" : "ht-info-title") : ""
+                : holo.title;
         String scope = holo.map == null || holo.map.isBlank() ? this.plugin.lang().raw(language, "holo-all-maps") : this.plugin.groupDisplayName(holo.map);
+        if (raw.trim().equals("{title}") && title.isBlank()) {
+            return null; // своя голограмма без заголовка / an own hologram without a title
+        }
         line = line.replace("{arg}", holo.arg)
                 .replace("{scope}", scope)
                 .replace("{mapkey}", holo.map == null || holo.map.isBlank() ? "all" : holo.map)
@@ -1308,8 +1376,45 @@ public final class Holograms extends Feature implements Listener {
             view.chars = Math.max(1, HoloBox.widest(laid) / 6);
         }
         float scale = (float) (holo.scale != null ? holo.scale : tpl.scale());
-        float height = view.lines * 0.25f * scale + 0.1f;
-        if (tpl.personal()) {
+        float height = view.lines * LINE * scale + 0.1f;
+        String mode = mode(holo, tpl);
+        if (mode.equals("lines")) {
+            // каждая строка — своя сущность со своим фоном / every line is its own entity with its own background
+            if (view.text != null && view.text.isValid()) {
+                view.text.remove();
+            }
+            view.text = null;
+            this.removePads(view);
+            List<String> rows = this.rowTexts(holo, tpl, sample, 0, true);
+            float stride = (float) (LINE * (1 + spacing(holo, tpl)) * scale);
+            while (view.rows.size() > rows.size()) {
+                TextDisplay extra = view.rows.remove(view.rows.size() - 1);
+                if (extra.isValid()) {
+                    extra.remove();
+                }
+            }
+            for (int i = 0; i < rows.size(); i++) {
+                TextDisplay row = i < view.rows.size() ? view.rows.get(i) : null;
+                if (row == null || !row.isValid()) {
+                    row = this.spawnText(holo, tpl, this.tag(holo, "r" + i), scale, false);
+                    row.setLineWidth(4000); // свои переносы уже сделаны / own wrapping is done already
+                    if (i < view.rows.size()) {
+                        view.rows.set(i, row);
+                    } else {
+                        view.rows.add(row);
+                    }
+                }
+                // сверху вниз: первая строка выше всех / top down: the first line is the highest
+                DisplayUtil.transformY(row, (rows.size() - 1 - i) * stride, scale, scale);
+            }
+            view.rowsApplied.clear();
+            height = rows.size() * stride + 0.1f;
+        } else {
+            this.removeRows(view);
+        }
+        if (mode.equals("lines")) {
+            // ничего — строки уже на месте / nothing — the lines are in place
+        } else if (tpl.personal()) {
             if (view.text != null && view.text.isValid()) {
                 view.text.remove();
             }
@@ -1339,9 +1444,81 @@ public final class Holograms extends Feature implements Listener {
             }
             view.applied = null;
         }
+        if (!mode.equals("lines") && !tpl.personal() && (box.topFraction() > 0.001 || box.bottomFraction() > 0.001)) {
+            height += this.syncPads(holo, tpl, view, box, scale);
+        } else if (!mode.equals("lines")) {
+            this.removePads(view);
+        }
         this.syncIcon(holo, tpl, view, scale, height);
         this.syncHitbox(holo, tpl, view, scale, height);
         this.applyText(holo, view);
+    }
+
+    /** Строки для режима lines: свой перенос и боковой отступ у каждой. / Lines for the lines mode: own wrap and side padding. */
+    private List<String> rowTexts(Holo holo, Tpl tpl, String resolved, long frame, boolean still) {
+        HoloBox side = new HoloBox(0, 0, Math.max(1, box(holo, tpl).padding()), 0, 0);
+        List<String> out = new ArrayList<>();
+        for (String line : Text.color(HoloAnim.render(resolved, frame, still)).split("\n", -1)) {
+            if (Text.strip(line).isBlank()) {
+                continue; // пустая строка — без полосы фона / an empty line — no background strip
+            }
+            out.addAll(List.of(side.layout(line, wrapWidth(holo, tpl)).split("\n", -1)));
+        }
+        return out;
+    }
+
+    /**
+     * Дробный отступ сверху и снизу (0.5 строки): тонкие полосы того же фона над и под текстом. Возвращает их высоту.
+     * Fractional top and bottom padding (0.5 of a line): thin strips of the same background above and below. Returns their height.
+     */
+    private float syncPads(Holo holo, Tpl tpl, View view, HoloBox box, float scale) {
+        float added = 0;
+        float textHeight = view.lines * LINE * scale;
+        double top = box.topFraction();
+        double bottom = box.bottomFraction();
+        if (top > 0.001) {
+            if (view.padTop == null || !view.padTop.isValid()) {
+                view.padTop = this.spawnText(holo, tpl, this.tag(holo, "pt"), scale, false);
+                view.padApplied = null;
+            }
+            DisplayUtil.transformY(view.padTop, textHeight - 0.01f * scale, scale, (float) (scale * top));
+            added += (float) (LINE * scale * top);
+        } else if (view.padTop != null) {
+            view.padTop.remove();
+            view.padTop = null;
+        }
+        if (bottom > 0.001) {
+            if (view.padBottom == null || !view.padBottom.isValid()) {
+                view.padBottom = this.spawnText(holo, tpl, this.tag(holo, "pb"), scale, false);
+                view.padApplied = null;
+            }
+            DisplayUtil.transformY(view.padBottom, (float) (-LINE * scale * bottom) + 0.01f * scale, scale, (float) (scale * bottom));
+        } else if (view.padBottom != null) {
+            view.padBottom.remove();
+            view.padBottom = null;
+        }
+        return added;
+    }
+
+    private void removePads(View view) {
+        for (TextDisplay pad : new TextDisplay[] {view.padTop, view.padBottom}) {
+            if (pad != null && pad.isValid()) {
+                pad.remove();
+            }
+        }
+        view.padTop = null;
+        view.padBottom = null;
+        view.padApplied = null;
+    }
+
+    private void removeRows(View view) {
+        for (TextDisplay row : view.rows) {
+            if (row.isValid()) {
+                row.remove();
+            }
+        }
+        view.rows.clear();
+        view.rowsApplied.clear();
     }
 
     private TextDisplay spawnText(Holo holo, Tpl tpl, String tag, float scale, boolean hidden) {
@@ -1357,6 +1534,9 @@ public final class Holograms extends Feature implements Listener {
             HoloBox frameBox = box(holo, tpl);
             spawned.setLineWidth(frameBox.active() ? frameBox.lineWidth(wrapWidth(holo, tpl)) : wrapWidth(holo, tpl));
             String background = holo.background != null ? holo.background : tpl.background();
+            if (mode(holo, tpl).equals("none")) {
+                background = "none";
+            }
             if (background == null || background.equalsIgnoreCase("default")) {
                 spawned.setDefaultBackground(true);
             } else {
@@ -1550,11 +1730,40 @@ public final class Holograms extends Feature implements Listener {
         Tpl tpl = this.tpl(holo);
         HoloBox box = box(holo, tpl);
         int wrap = wrapWidth(holo, tpl);
+        if (!view.rows.isEmpty() && view.resolved != null) {
+            List<String> rows = this.rowTexts(holo, tpl, view.resolved, frame, still);
+            if (rows.size() != view.rows.size()) {
+                view.dirty = true; // число строк поменялось — пересоберёт sync / the line count changed — sync rebuilds
+            }
+            for (int i = 0; i < Math.min(rows.size(), view.rows.size()); i++) {
+                TextDisplay row = view.rows.get(i);
+                String text = rows.get(i);
+                if (row.isValid() && (i >= view.rowsApplied.size() || !text.equals(view.rowsApplied.get(i)))) {
+                    row.setText(text);
+                    while (view.rowsApplied.size() <= i) {
+                        view.rowsApplied.add("");
+                    }
+                    view.rowsApplied.set(i, text);
+                }
+            }
+        }
         if (view.text != null && view.text.isValid() && view.resolved != null) {
             String text = box.layout(Text.color(HoloAnim.render(view.resolved, frame, still)), wrap);
             if (!text.equals(view.applied)) {
                 view.text.setText(text);
                 view.applied = text;
+            }
+            if (view.padTop != null || view.padBottom != null) {
+                // полоса той же ширины, что и фон текста / a strip as wide as the text's background
+                String pad = HoloBox.spaces(Math.max(1, HoloBox.widest(text)));
+                if (!pad.equals(view.padApplied)) {
+                    for (TextDisplay strip : new TextDisplay[] {view.padTop, view.padBottom}) {
+                        if (strip != null && strip.isValid()) {
+                            strip.setText(pad);
+                        }
+                    }
+                    view.padApplied = pad;
+                }
             }
         }
         for (Map.Entry<UUID, TextDisplay> entry : view.personal.entrySet()) {
@@ -1622,6 +1831,13 @@ public final class Holograms extends Feature implements Listener {
         }
         if (view.hitbox != null) {
             list.add(view.hitbox);
+        }
+        list.addAll(view.rows);
+        if (view.padTop != null) {
+            list.add(view.padTop);
+        }
+        if (view.padBottom != null) {
+            list.add(view.padBottom);
         }
         list.addAll(view.personal.values());
         return list;
@@ -1750,7 +1966,7 @@ public final class Holograms extends Feature implements Listener {
     private List<String> names() {
         synchronized (this.holos) {
             List<String> names = new ArrayList<>();
-            this.holos.values().forEach(holo -> names.add(holo.name));
+            this.holos.values().stream().filter(holo -> !holo.managed).forEach(holo -> names.add(holo.name));
             return names;
         }
     }
@@ -1810,7 +2026,8 @@ public final class Holograms extends Feature implements Listener {
         if (action.equals("set")) {
             if (args.length == 3) {
                 return List.of("template", "arg", "map", "currency", "size", "animation", "scale", "background", "icon", "motion", "click",
-                        "width", "box-width", "box-rows", "padding", "padding-top", "padding-bottom", "icon-offset", "time");
+                        "width", "box-width", "box-rows", "padding", "padding-top", "padding-bottom", "icon-offset", "time",
+                        "background-mode", "line-spacing");
             }
             if (args.length == 4) {
                 return switch (args[2].toLowerCase(Locale.ROOT)) {
@@ -1840,7 +2057,9 @@ public final class Holograms extends Feature implements Listener {
                     case "box-width" -> List.of("0", "240", "300", "360", "default");
                     case "box-rows" -> List.of("0", "4", "6", "8", "default");
                     case "padding" -> List.of("0", "8", "12", "20", "default");
-                    case "padding-top", "padding-bottom" -> List.of("0", "1", "2", "default");
+                    case "padding-top", "padding-bottom" -> List.of("0", "0.3", "0.5", "1", "1.5", "default");
+                    case "background-mode", "bg-mode" -> List.of("block", "lines", "none", "default");
+                    case "line-spacing" -> List.of("0", "0.1", "0.2", "0.5", "default");
                     case "icon-offset" -> List.of("0", "0.3", "-0.3", "1", "default");
                     case "time" -> List.of("20:00", "+1h", LocalDate.now().plusDays(1) + " 18:00");
                     default -> List.of();
@@ -1888,6 +2107,9 @@ public final class Holograms extends Feature implements Listener {
         Holo holo;
         synchronized (this.holos) {
             holo = this.holos.get(name.toLowerCase(Locale.ROOT));
+        }
+        if (holo != null && holo.managed) {
+            holo = null;
         }
         if (holo == null) {
             this.send(sender, name.isEmpty() ? "holo-usage" : "holo-not-found", "%name%", name, "%label%", label);
@@ -1964,11 +2186,14 @@ public final class Holograms extends Feature implements Listener {
             }
             default -> {
                 synchronized (this.holos) {
-                    if (this.holos.isEmpty()) {
+                    if (this.holos.values().stream().allMatch(holo -> holo.managed)) {
                         this.send(sender, "holo-none", "%label%", label);
                         return;
                     }
                     for (Holo holo : this.holos.values()) {
+                        if (holo.managed) {
+                            continue;
+                        }
                         Location l = holo.location;
                         this.raw(sender, "holo-list-line", "%name%", holo.name, "%type%", holo.template + (holo.arg.isEmpty() ? "" : " " + holo.arg),
                                 "%currency%", holo.currency.isBlank() ? "-" : holo.currency, "%map%", this.sourceName(holo), "%where%",
@@ -2262,8 +2487,16 @@ public final class Holograms extends Feature implements Listener {
             case "box-width" -> holo.boxWidth = reset ? null : (int) Math.max(0, Math.min(1000, number(value, 0)));
             case "box-rows" -> holo.boxRows = reset ? null : (int) Math.max(0, Math.min(30, number(value, 0)));
             case "padding" -> holo.padding = reset ? null : (int) Math.max(0, Math.min(200, number(value, 0)));
-            case "padding-top" -> holo.paddingTop = reset ? null : (int) Math.max(0, Math.min(10, number(value, 0)));
-            case "padding-bottom" -> holo.paddingBottom = reset ? null : (int) Math.max(0, Math.min(10, number(value, 0)));
+            case "padding-top" -> holo.paddingTop = reset ? null : Math.max(0, Math.min(10, decimal(value, 0)));
+            case "padding-bottom" -> holo.paddingBottom = reset ? null : Math.max(0, Math.min(10, decimal(value, 0)));
+            case "background-mode", "bg-mode" -> {
+                if (!reset && !BACKGROUND_MODES.contains(value.toLowerCase(Locale.ROOT))) {
+                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", BACKGROUND_MODES));
+                    return;
+                }
+                holo.backgroundMode = reset ? null : value.toLowerCase(Locale.ROOT);
+            }
+            case "line-spacing" -> holo.lineSpacing = reset ? null : Math.max(0, Math.min(2, decimal(value, 0.1)));
             case "icon-offset" -> {
                 double offset;
                 try {
@@ -2293,7 +2526,72 @@ public final class Holograms extends Feature implements Listener {
     /** Есть ли голограммы (для тестов и /ibe info). / Hologram count. */
     public int count() {
         synchronized (this.holos) {
-            return this.holos.size();
+            return (int) this.holos.values().stream().filter(holo -> !holo.managed).count();
+        }
+    }
+
+    // ------------------------------------------------------------------ 1.4.1: надписи торговцев / trader labels
+
+    /** Есть ли такой шаблон. / Whether the template exists. */
+    public boolean hasTemplate(String id) {
+        synchronized (this.templates) {
+            return id != null && this.templates.containsKey(id.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /**
+     * Надпись над торговцем по шаблону голограммы: создать или обновить. false — голограммы выключены или шаблона нет
+     * (торговец показывает свою простую надпись). Клик по надписи открывает торговца.
+     * A label above a trader from a hologram template: create or update. false — holograms are off or there is no such
+     * template (the trader shows its simple label). A click on the label opens the trader.
+     */
+    public boolean traderLabel(String traderId, Location at, String template, Map<String, String> vars) {
+        if (!this.enabled || !this.hasTemplate(template)) {
+            return false;
+        }
+        String id = "trader#" + traderId.toLowerCase(Locale.ROOT);
+        String tpl = template.toLowerCase(Locale.ROOT);
+        Holo old;
+        synchronized (this.holos) {
+            old = this.holos.get(id);
+        }
+        if (old != null && old.template.equals(tpl) && old.location.getWorld() == at.getWorld() && old.location.distanceSquared(at) <= 0.04) {
+            if (!old.vars.equals(vars)) {
+                // поменялся только текст — пересобрать / only the text changed — rebuild
+                old.vars = Map.copyOf(vars);
+                View view = this.views.get(old.id());
+                if (view != null) {
+                    view.dirty = true;
+                }
+            }
+            return true;
+        }
+        if (old != null) {
+            this.remove(old);
+            this.views.remove(old.id());
+        }
+        Holo holo = new Holo();
+        holo.name = id;
+        holo.location = at.clone();
+        holo.template = tpl;
+        holo.click = "trader:" + traderId;
+        holo.managed = true;
+        holo.vars = Map.copyOf(vars);
+        synchronized (this.holos) {
+            this.holos.put(holo.id(), holo);
+        }
+        return true;
+    }
+
+    /** Убрать надпись торговца. / Remove a trader's label. */
+    public void removeTraderLabel(String traderId) {
+        Holo holo;
+        synchronized (this.holos) {
+            holo = this.holos.remove("trader#" + traderId.toLowerCase(Locale.ROOT));
+        }
+        if (holo != null) {
+            this.remove(holo);
+            this.views.remove(holo.id());
         }
     }
 }

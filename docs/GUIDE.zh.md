@@ -803,6 +803,9 @@ subscriptions:
 | `exchange` · `realty` | 汇率 · 出售中的房屋 | `/ibholo create realty` |
 | `event` | 倒计时，结束后显示“已开始！” | `/ibholo create event 2026-12-31 20:00 新年` |
 | `info` | 自定义文字：规则、公告 | `/ibholo create rules info 规则` |
+| `custom` | 自定义全息图：只有你的标题和行，颜色、动画、背景随意 | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | 传送门上方的现成标牌：绿色生存 · 红色无政府，文字支持所有语言 | `/ibholo create surv world-survival` |
+| `world-hub` | **个人**大厅标牌：问候、总在线和各地图在线人数 | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **个人**：每人看到自己的余额、连签、名字 | `/ibholo create balance` |
 | `button` | 打开菜单的按钮 | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ subscriptions:
 /ibholo set mine-1 icon-offset 0.3        # 图标更高（-0.3 为更低）
 /ibholo set mine-1 scale default            # 恢复模板设置
 ```
+
+**自定义全息图与背景（1.4.1）。** 无需 CMI 或 DecentHolograms：
+
+```text
+/ibholo create old custom                               # 一个放你自己文字的空全息图
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # 行数不限
+/ibholo set old background #A0202020                     # 颜色（#AARRGGBB）、none、default
+/ibholo set old background-mode lines                    # block —— 一个背景，lines —— 每行一条，none —— 无背景
+/ibholo set old line-spacing 0.2                         # 条之间的间距（lines 模式），以行的比例计
+/ibholo set old padding-top 0.5                          # 可用小数：0.3、0.5、1.5（padding-bottom 同理）
+```
+
+`world-survival`、`world-anarchy` 和 `world-hub` 是传送门上方的现成标牌：动画标题、彩色背景、服务器语言的文字。`world-hub` 是个人的：按名字问候每个玩家，并显示总在线和各地图在线人数（`%ibeco_online_maps%`）。在 `holograms-templates.yml` 里用你自己的名字复制任何一个，就能为你的世界做一个。在 `lines` 模式下每行是一条独立的背景条；个人全息图始终只有一个背景。
 
 关闭全部动画：`holograms.animations: false`。文字、颜色、图标和自定义模板都在 `holograms-templates.yml` 中 —— 每行可使用 `{anim:…}`、`{bar:…}`、`{if:…}` 和 `%占位符%`；文件内有完整说明。
 
@@ -903,6 +920,7 @@ subscriptions:
 - 所有金钱占位符都支持 `_formatted` 或 `_short`：`%ibeco_treasury_formatted%`、`%ibeco_bounty_short%`。
 - `<货币>` —— `dollars`、`rubies`；`<地图>` —— `survival_group`、`survival` 或某个世界；`<n>` —— 排名位置。
 - `%ibeco_balances%` —— 一行显示所有地图的金钱：`生存: $12,450 · 无政府: $3,200`。
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — 在线玩家：总数 · 各地图一行显示（不含 `no-income-maps`）· 某一地图.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>计分板上的占位符</sub></p>
 
@@ -1003,7 +1021,9 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 自带商人，无需 Citizens 或其他插件：一个生物 —— 任意职业和群系的村民、流浪商人、猪灵…… —— 站在原地，转向玩家，无敌，头顶有动画名字。点击即打开它的窗口。基岩版玩家照常点击。
 
-即使 WorldGuard 或其他保护禁止生物（大厅的 `mob-spawning deny`），商人也会出现。它们无法被移动、推动或伤害；若被挪开会自动回到原位。
+即使 WorldGuard 或其他保护禁止生物（大厅的 `mob-spawning deny`），商人也会出现。它们无法被移动、推动或伤害；若被挪开会自动回到原位。 任何生物都可以当商人（`/ibtrader create <id> <生物>`，按 Tab 显示完整列表：zombie、witch、pig、panda……），首领和盔甲架除外。商人不会在阳光下燃烧（僵尸、骷髅），不会变成别的生物（僵尸变溺尸、猪灵变僵尸、村民变女巫），也不会传送（末影人）。
+
+**商人头顶的标签**（1.4.1）是一个全息图模板 —— `holograms-templates.yml` 中的 `trader`，每项设置都在那里说明。改了它，所有商人都会跟着变：行、颜色、动画、宽度、背景、大小、边框，甚至带占位符的个人行。给部分商人自己的外观：复制 `trader` 块，改名（`trader-vip`），`/ibe reload` 后 `/ibtrader set <id> label trader-vip`（`label default` —— 改回，`label off` —— 简单标签）。行中可用：`{trader-name}`、`{trader-name-plain}`、`{trader-subtitle}`、`{trader-hint}`。底部提示：`/ibtrader set <id> hint off` —— 不显示，`hint <文本>` —— 自定义，`hint on` —— 按模式。所有商人的模板 —— `config.yml` 中的 `traders.label-template`。
 
 ```text
 /ibtrader create miner ore-buyer       # 矿石收购商，自带商品
@@ -1038,7 +1058,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 <a id="trader-merchant"></a>
 ### 村民交易窗口 —— 以物换物
 
-手持玩家将获得的物品：`/ibtrader addtrade <id> <价格> [价格2] [上限]`。价格可以是 `DIAMOND:2`、`EMERALD:5` 或 IB Economy 硬币 `coin:10x5` —— 商人所在地图的 5 枚面值 10 的硬币。
+手持玩家将获得的物品：`/ibtrader addtrade <id> <价格> [价格2] [上限]`。价格可以是 `DIAMOND:2`、`EMERALD:5` 或 IB Economy 硬币 `coin:10x5` —— 商人所在地图的 5 枚面值 10 的硬币。 **金币只在商人所在地图有效**（1.4.1）：金币商人只接受它所在地图（地图组）的金币，因此 `/ibtrader create` 不需要指定地图。在 `no-income-maps`（大厅）上以及 `coins.enabled: false` 时，金币交易不会打开，玩家会看到商人在哪些地图可用；管理员在那里放置时会收到警告。请把金币商人放在各地图上。交给商人的金币会从已发行金币数中扣除，防刷保护保持准确。
 
 <a id="trader-clerks"></a>
 ### 职员 —— 打开菜单

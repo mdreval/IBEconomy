@@ -327,6 +327,7 @@
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Казна клана |
 | `%ibeco_pay_left[_<валюта>]%` | Сколько ещё можно перевести сегодня |
 | `%ibeco_balances%` · `%ibeco_balances_<валюта>%` | Деньги на всех картах одной строкой (без `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Игроков в сети: всего · все карты одной строкой (без `no-income-maps`) · на одной карте |
 | `%ibeco_bank%` · `%ibeco_bank_<карта>%` | Вклад в банке |
 | `%ibeco_season_<карта>%` · `%ibeco_hof_<карта>_<место>_name%` · `_value` | Сезоны: номер последнего; топ последнего сезона |
 | `%ibeco_mine_<шахта>_reset%` · `%ibeco_mine_<шахта>_left%` | Шахта: до обновления, сколько % осталось |

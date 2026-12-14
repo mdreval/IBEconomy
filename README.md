@@ -327,6 +327,7 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clan bank |
 | `%ibeco_pay_left[_<currency>]%` | How much can still be sent today |
 | `%ibeco_balances%` · `%ibeco_balances_<currency>%` | Money on every map in one line (without `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Players online: total · every map in one line (without `no-income-maps`) · on one map |
 | `%ibeco_bank%` · `%ibeco_bank_<map>%` | Bank savings |
 | `%ibeco_season_<map>%` · `%ibeco_hof_<map>_<place>_name%` · `_value` | Seasons: last number; the last season's top |
 | `%ibeco_mine_<mine>_reset%` · `%ibeco_mine_<mine>_left%` | Mine: time to refill, % left |

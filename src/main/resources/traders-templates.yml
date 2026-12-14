@@ -202,6 +202,10 @@ presets:
     mode: action
     action: casino   # casino — всё меню, casino:<игра> — одна игра / the whole menu, casino:<game> — one game
     subtitle: ["{t:trader-sub-croupier}"]   # trader-sub-croupier: «Казино: 9 игр» / "Casino: 9 games"
+  # 1.4.1: принимает только монеты карты, где стоит (группы карт). На картах из no-income-maps (хаб) и при
+  # coins.enabled: false не открывается — ставьте его на картах. Карта в /ibtrader create не нужна.
+  # 1.4.1: takes only the coins of the map (map group) where it stands. On no-income-maps (the hub) and with
+  # coins.enabled: false it doesn't open — place it on the maps. No map is needed in /ibtrader create.
   coin-merchant:
     name: "{t:trader-preset-coin-merchant}"   # trader-preset-coin-merchant: «Монетный торговец» / "Coin merchant"
     entity: PIGLIN

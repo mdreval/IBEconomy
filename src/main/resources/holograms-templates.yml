@@ -23,6 +23,10 @@
 #   icon-offset     — значок выше (+0.3) или ниже (-0.3), в блоках
 #   refresh-seconds — как часто пересчитывать цифры
 #   lines           — строки; pages — несколько страниц, меняются каждые page-seconds
+#   background-mode — 1.4.1: block — один фон под всем текстом (по умолчанию), lines — у каждой строки своя полоса фона,
+#                     none — без фона
+#   line-spacing    — 1.4.1: расстояние между полосами в режиме lines, в долях строки (0.1 — чуть-чуть, 0.5 — полстроки)
+#   padding-top / padding-bottom — пустые строки сверху и снизу внутри фона; можно дробно: 0.3, 0.5, 1.5
 #
 # В строках:
 #   &a, &l, &#RRGGBB — цвета; %ibeco_...% и любые плейсхолдеры PlaceholderAPI (у личных — свои у каждого игрока)
@@ -35,6 +39,7 @@
 #   {prizes:week}    — призы периода наград топа; {rates} — курсы обмена; {balances} — деньги игрока на каждой карте
 #   {countdown}      — сколько осталось до времени голограммы; {title} и {text} — заголовок и строки инфо-доски/ивента
 #   {treasury}       — деньги в казне карты; {action-title} — название действия кнопки
+#   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<карта>% — игроков в сети: всего, по картам, на одной карте (1.4.1)
 #   {shop-title:имя} {shop-map:имя} — название и карта магазина из shop.yml (шаблоны shop-<имя> делаются сами)
 #   {total} {richest} {earned-today} — экономика карты
 #   {anim:вид[,опции]:текст} — анимация: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (опции: #цвет1,#цвет2,bold)
@@ -61,6 +66,10 @@
 #   icon-offset     — the icon higher (+0.3) or lower (-0.3), in blocks
 #   refresh-seconds — how often the numbers are recalculated
 #   lines           — lines; pages — several pages, switched every page-seconds
+#   background-mode — 1.4.1: block — one background under all the text (default), lines — a strip of background per line,
+#                     none — no background
+#   line-spacing    — 1.4.1: the gap between strips in the lines mode, in parts of a line (0.1 — a little, 0.5 — half a line)
+#   padding-top / padding-bottom — empty lines on top and at the bottom inside the background; fractions work: 0.3, 0.5, 1.5
 #
 # In lines:
 #   &a, &l, &#RRGGBB — colours; %ibeco_...% and any PlaceholderAPI placeholders (personal ones — each player's own)
@@ -73,6 +82,7 @@
 #   {prizes:week}    — prizes of a top-rewards period; {rates} — exchange rates; {balances} — the player's money on every map
 #   {countdown}      — time left to the hologram's time; {title} and {text} — title and lines of an info board/event
 #   {treasury}       — money in the map's treasury; {action-title} — the button action's name
+#   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<map>% — players online: total, per map, on one map (1.4.1)
 #   {shop-title:name} {shop-map:name} — the name and map of a shop from shop.yml (shop-<name> templates are made by themselves)
 #   {total} {richest} {earned-today} — the map's economy
 #   {anim:kind[,options]:text} — animation: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (options: #colour1,#colour2,bold)
@@ -845,3 +855,151 @@ templates:
       - "{anim:shimmer,#FDE68A,#FFFFFF,bold:{action-title}}"
       - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"   # ht-click: «▶ НАЖМИ ◀» / "▶ CLICK ◀"
+  # ---------------------------------------------------------------- 1.4.1: надпись над торговцем / the label above a trader
+  # Этот шаблон рисует надпись над всеми торговцами (/ibtrader). Здесь работает всё, что умеют голограммы: строки, цвета,
+  # анимации, ширина (width), фон (background), размер (scale), рамка (box-*, padding*), страницы (pages), личные строки
+  # (personal: true и плейсхолдеры игрока). Клик по надписи открывает торговца. Значок (icon) лучше оставить none — торговец сам значок.
+  # Значения торговца в строках:
+  #   {trader-name}       — имя с цветами (/ibtrader set <id> name)
+  #   {trader-name-plain} — имя без цветов (для {anim:...})
+  #   {trader-subtitle}   — строки подписи (/ibtrader set <id> subtitle)
+  #   {trader-hint}       — подсказка внизу: по режиму торговца, свой текст или ничего (/ibtrader set <id> hint <текст|off|on>)
+  #   {trader-id}         — id торговца
+  # Строка, в которой значение торговца пустое (нет подписи, подсказка выключена), не показывается.
+  # Свой вид для части торговцев: скопируйте этот блок ниже, дайте ему другое имя (например trader-vip), поменяйте что нужно,
+  # /ibe reload и /ibtrader set <id> label trader-vip. Обратно — /ibtrader set <id> label default; простая надпись — label off.
+  # Шаблон для всех торговцев сразу — traders.label-template в config.yml.
+  #
+  # This template draws the label above every trader (/ibtrader). Everything holograms can do works here: lines, colours,
+  # animations, width, background, scale, the box (box-*, padding*), pages, personal lines (personal: true and player
+  # placeholders). A click on the label opens the trader. Keep icon: none — the trader itself is the icon.
+  # The trader's values in lines:
+  #   {trader-name}       — the name with colours (/ibtrader set <id> name)
+  #   {trader-name-plain} — the name without colours (for {anim:...})
+  #   {trader-subtitle}   — the subtitle lines (/ibtrader set <id> subtitle)
+  #   {trader-hint}       — the hint at the bottom: by the trader's mode, own text or nothing (/ibtrader set <id> hint <text|off|on>)
+  #   {trader-id}         — the trader's id
+  # A line whose trader value is empty (no subtitle, the hint is off) is not shown.
+  # Your own look for some traders: copy this block below, give it another name (for example trader-vip), change what you need,
+  # /ibe reload and /ibtrader set <id> label trader-vip. Back — /ibtrader set <id> label default; the simple label — label off.
+  # The template for all traders at once — traders.label-template in config.yml.
+  trader:
+    needs: none
+    personal: false
+    icon: none
+    icon-motion: none
+    scale: 1.0
+    background: "#90101018"
+    width: 220
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 5
+    lines:
+      - "{anim:shimmer,#FFD36E,#FFFFFF,bold:{trader-name-plain}}"
+      - "{trader-subtitle}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{trader-hint}}"
+
+  # ---------------------------------------------------------------- 1.4.1: свои голограммы и таблички миров / own holograms and world signs
+  # custom — пустая голограмма для своего текста: /ibholo create <имя> custom, затем
+  #   /ibholo text <имя> title <заголовок>   (можно {anim:...}, цвета &a и &#RRGGBB, плейсхолдеры)
+  #   /ibholo text <имя> add <строка>        (сколько угодно строк; set <n> <строка>, remove <n>, clear)
+  #   /ibholo set <имя> background "#A0103010" | background-mode lines | width 320 | padding-top 0.5 | scale 1.2 | icon GRASS_BLOCK
+  # world-survival, world-anarchy, world-hub — готовые таблички над порталами в миры; тексты переводятся ({t:...} в lang/).
+  # Скопируйте любой шаблон под своим именем, чтобы сделать такой же для своего мира.
+  #
+  # custom — an empty hologram for your own text: /ibholo create <name> custom, then
+  #   /ibholo text <name> title <title>      ({anim:...}, &a and &#RRGGBB colours, placeholders work)
+  #   /ibholo text <name> add <line>         (as many lines as you like; set <n> <line>, remove <n>, clear)
+  #   /ibholo set <name> background "#A0103010" | background-mode lines | width 320 | padding-top 0.5 | scale 1.2 | icon GRASS_BLOCK
+  # world-survival, world-anarchy, world-hub — ready signs above portals to worlds; the texts are translated ({t:...} in lang/).
+  # Copy any template under your own name to make the same for your own world.
+  custom:
+    needs: none
+    icon: none
+    icon-motion: none
+    scale: 1.0
+    background: default
+    background-mode: block
+    line-spacing: 0.1
+    width: 320
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 10
+    lines:
+      - "{title}"
+      - "{text}"
+  world-survival:
+    needs: none
+    icon: none
+    icon-motion: none
+    scale: 1.0
+    background: "#A0123A12"
+    background-mode: block
+    line-spacing: 0.1
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.3
+    padding-bottom: 0.3
+    icon-offset: 0.0
+    refresh-seconds: 30
+    lines:
+      - "{anim:shimmer,#1B8E1B,#7CFC00,bold:{t:ht-world-survival-title}}"   # ht-world-survival-title: «ВЫЖИВАНИЕ» / "SURVIVAL"
+      - "&f{t:ht-world-survival-1}"
+      - "&e{t:ht-world-survival-2}"
+      - "&a{t:ht-world-survival-3}"
+  world-anarchy:
+    needs: none
+    icon: none
+    icon-motion: none
+    scale: 1.0
+    background: "#A03A0A0A"
+    background-mode: block
+    line-spacing: 0.1
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.3
+    padding-bottom: 0.3
+    icon-offset: 0.0
+    refresh-seconds: 30
+    lines:
+      - "{anim:pulse,#8B0000,#FF3B3B,bold:{t:ht-world-anarchy-title}}"   # ht-world-anarchy-title: «АНАРХИЯ» / "ANARCHY"
+      - "&#FF6B6B{t:ht-world-anarchy-1}"
+      - "&e{t:ht-world-anarchy-2}"
+      - "&4{t:ht-world-anarchy-3}"
+  world-hub:
+    needs: none
+    personal: true
+    icon: none
+    icon-motion: none
+    scale: 1.0
+    background: "#A03A2C08"
+    background-mode: block
+    line-spacing: 0.1
+    width: 360
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.3
+    padding-bottom: 0.3
+    icon-offset: 0.0
+    refresh-seconds: 5
+    lines:
+      - "{anim:gradient,#FFB300,#FFF3C4,bold:✦ {t:ht-world-hub-title} ✦}"   # ht-world-hub-title: «ХАБ» / "HUB"
+      - "&f{t:ht-world-hub-hello} &e{player}&f!"
+      - "&7{t:ht-world-hub-1}"
+      - "&e{t:ht-world-hub-2}"
+      - "{line}"
+      - "&7{t:ht-world-hub-online}: &a{online}"
+      - "%ibeco_online_maps%"

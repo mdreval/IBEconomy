@@ -327,6 +327,7 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Banque du clan |
 | `%ibeco_pay_left[_<monnaie>]%` | Montant encore envoyable aujourd'hui |
 | `%ibeco_balances%` · `%ibeco_balances_<monnaie>%` | Argent de chaque carte sur une ligne (sans `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Joueurs en ligne : total · chaque carte sur une ligne (sans `no-income-maps`) · sur une carte |
 | `%ibeco_bank%` · `%ibeco_bank_<carte>%` | Épargne en banque |
 | `%ibeco_season_<carte>%` · `%ibeco_hof_<carte>_<place>_name%` · `_value` | Saisons : dernier numéro ; classement de la dernière saison |
 | `%ibeco_mine_<mine>_reset%` · `%ibeco_mine_<mine>_left%` | Mine : temps avant remplissage, % restant |

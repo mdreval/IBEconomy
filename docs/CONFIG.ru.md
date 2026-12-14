@@ -467,6 +467,7 @@
 | `holograms.height` | `1.2` | На сколько блоков выше ног ставится новая голограмма. |
 | `holograms.separator` | `"&8&m       …"` | Линия `{line}` в шаблонах. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Какие операции считаются заработком для `week` и `day`. Добавьте `PAY_IN`, чтобы считать и переводы. |
+| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — один фон под текстом, `lines` — полоса на каждую строку, `none` — без фона; расстояние между полосами в долях строки. `padding-top`/`padding-bottom` можно дробно (0.5). У одной голограммы: `/ibholo set <имя> background-mode|line-spacing|padding-top <значение>`. [Свои голограммы](GUIDE.ru.md#holograms). |
 
 **Публичный топ** — веб-страница для игроков: топ за всё время, неделю и день. Без входа.
 
@@ -763,6 +764,7 @@
 | `traders.animations` | `true` | Анимированное имя над головой. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анимация имени (`none` — неподвижное). |
 | `traders.label-background` | `"#90101018"` | Фон имени (`#AARRGGBB`, `none`). |
+| `traders.label-template` | `trader` | 1.4.1: шаблон голограммы для надписи над торговцами (`holograms-templates.yml`): строки, ширина, фон, размер, рамка, личные строки. Свой у торговца: `/ibtrader set <id> label <шаблон>`. `""` — простая надпись (две настройки выше). |
 | `traders.buy-to-treasury` | `true` | Деньги за покупки идут в казну. |
 | `traders.sell-from-treasury` | `false` | `true` — за скупку платит казна (нет денег — нет сделки); `false` — новые деньги, как `/sell`. |
 
@@ -960,7 +962,7 @@
 
 Скидки не складываются: действует самая большая из акции, товара дня, скидки ранга и скидки [ивента](#economy-events). [Как это выглядит](GUIDE.ru.md#donation-shop).
 
-**Обновление с 1.3.x.** `config-version` теперь `12`. При первом запуске в `config.yml` с комментариями добавляются разделы `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` и `treasury.collect.auction`; ваши значения не трогаются. Новые шаблоны голограмм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) и заготовки торговцев добавляются в `holograms-templates.yml` и `traders-templates.yml` при запуске и `/ibe reload`. Чтобы получить новую версию шаблона, который у вас уже есть, удалите его из файла и сделайте `/ibe reload`.
+**Обновление с 1.3.x.** `config-version` теперь `12` (1.4.0). При первом запуске в `config.yml` с комментариями добавляются разделы `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` и `treasury.collect.auction`; ваши значения не трогаются. Новые шаблоны голограмм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) и заготовки торговцев добавляются в `holograms-templates.yml` и `traders-templates.yml` при запуске и `/ibe reload`. Чтобы получить новую версию шаблона, который у вас уже есть, удалите его из файла и сделайте `/ibe reload`. **С 1.4.1** (`config-version: 13`) первый запуск ещё и один раз чинит файлы: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` и `cases-templates.yml` получают порядок и комментарии новой установки, дописываются все недостающие настройки (ваши списки — карты, задания, уровни, ивенты, лестницы рангов, магазины — не трогаются), пустые значения там, где должно быть `false`, снова получают `false`, старый раздел `coinflip:` удаляется. Ваши значения сохраняются; копия каждого изменённого файла — `*.before-1.4.1`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml и shop.yml

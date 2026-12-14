@@ -349,7 +349,48 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 12;
+    private static final int CONFIG_VERSION = 13;
+
+    /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
+    private void repairFiles(File configFile) {
+        record Target(String name, String section, boolean fill) {
+        }
+        List<Target> targets = List.of(new Target("config.yml", null, true), new Target("shop.yml", "shops", false),
+                new Target("holograms-templates.yml", "templates", true), new Target("traders-templates.yml", "presets", true),
+                new Target("cases-templates.yml", null, false));
+        for (Target target : targets) {
+            File file = new File(this.getDataFolder(), target.name());
+            if (!file.isFile()) {
+                continue;
+            }
+            try {
+                byte[] before = java.nio.file.Files.readAllBytes(file.toPath());
+                File copy = new File(this.getDataFolder(), target.name() + ".before-1.4.1");
+                java.nio.file.Files.write(copy.toPath(), before); // копия до правки / a copy before any change
+                List<String> notes;
+                try (java.io.InputStream defaults = this.getResource(target.name())) {
+                    if (target.name().equals("config.yml")) {
+                        // старый раздел coinflip уже перенесён в casino.coinflip / the old coinflip section was moved already
+                        org.bukkit.configuration.file.YamlConfiguration yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+                        java.util.Set<String> drop = yaml.isConfigurationSection("casino.coinflip") ? java.util.Set.of("coinflip") : java.util.Set.of();
+                        notes = com.igrobar.ibeconomy.config.ConfigUpgrade.repair(defaults, file, drop);
+                    } else {
+                        notes = com.igrobar.ibeconomy.config.ConfigUpgrade.repairTemplates(defaults, file, target.section(), target.fill());
+                    }
+                }
+                byte[] after = java.nio.file.Files.readAllBytes(file.toPath());
+                if (java.util.Arrays.equals(before, after)) {
+                    java.nio.file.Files.deleteIfExists(copy.toPath()); // ничего не поменялось / nothing changed
+                } else {
+                    this.getLogger().info(target.name() + " was checked and repaired (your values are kept, a copy: " + copy.getName() + "): "
+                            + String.join("; ", notes));
+                }
+            } catch (java.io.IOException | RuntimeException exception) {
+                this.getLogger().warning("Could not check " + target.name() + ": " + exception.getMessage());
+            }
+        }
+    }
+
 
     /**
      * Перенести старый раздел coinflip в casino.coinflip (текстом, комментарии остаются). Если монетка была включена —
@@ -758,6 +799,13 @@ public final class IBEconomy extends JavaPlugin {
                         }
                     }
                 }
+            }
+            if (version < 13) {
+                // 1.4.1: разовая починка всех основных файлов: порядок как в новом файле, недостающие настройки,
+                // пропавшие false. Значения админа не меняются; перед правкой — копия *.before-1.4.1.
+                // 1.4.1: a one-time repair of the main files: the new file's order, missing settings, lost false values.
+                // The admin's values are kept; a *.before-1.4.1 copy is made first.
+                this.repairFiles(configFile);
             }
             if (version < CONFIG_VERSION) {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {

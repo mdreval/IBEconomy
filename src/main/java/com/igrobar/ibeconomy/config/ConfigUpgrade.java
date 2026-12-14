@@ -351,6 +351,461 @@ public final class ConfigUpgrade {
         return added;
     }
 
+    // ------------------------------------------------------------------ 1.4.1: разовая починка / one-time repair
+
+    /**
+     * Свободные списки админа: сюда ничего не дописывается (удалённое админом не возвращается).
+     * The admin's free lists: nothing is added inside them (what the admin removed doesn't come back).
+     */
+    public static final Map<String, Set<String>> FREE_LISTS = Map.ofEntries(
+            Map.entry("world-groups", Set.of("*")), Map.entry("group-names", Set.of("*")),
+            Map.entry("playtime-rewards", Set.of("rewards")), Map.entry("bank", Set.of("levels")),
+            Map.entry("exchange", Set.of("rates")), Map.entry("protection", Set.of("limits")),
+            Map.entry("loans", Set.of("max-by-bank-level")), Map.entry("term-deposits", Set.of("plans")),
+            Map.entry("daily", Set.of("multipliers")), Map.entry("subscriptions", Set.of("list")),
+            Map.entry("coins", Set.of("denominations")), Map.entry("pay-limit", Set.of("limits")),
+            Map.entry("donations", Set.of("bonus")), Map.entry("earnings", Set.of("mobs", "ores")),
+            Map.entry("server-goals", Set.of("goals")), Map.entry("promo-codes", Set.of("codes")),
+            Map.entry("top-rewards", Set.of("periods")), Map.entry("private-blocks", Set.of("maps")),
+            Map.entry("auction", Set.of("tax", "limits", "price-limits")), Map.entry("quests", Set.of("pool")),
+            Map.entry("pass", Set.of("levels", "map-levels")), Map.entry("economy-events", Set.of("list")),
+            Map.entry("mines", Set.of("default-blocks")), Map.entry("subscriptions.list", Set.of("*")));
+
+    /**
+     * 1.4.1: разовая починка config.yml. Разделы встают в порядке нового файла (с его комментариями), недостающие
+     * настройки дописываются на всех уровнях, пустые значения там, где в новом файле true/false, получают значение
+     * из нового файла, строки, из которых пропало «false», восстанавливаются. Значения админа не меняются; разделы,
+     * которых нет в новом файле, остаются в конце. Разделы из {@code drop} удаляются (уже перенесённые старые).
+     * 1.4.1: a one-time config.yml repair. Sections go in the order of the new file (with its comments), missing settings
+     * are added at every level, empty values where the new file has true/false get the new file's value, strings that
+     * lost "false" are restored. The admin's values are kept; sections the new file doesn't have stay at the end.
+     * Sections in {@code drop} are removed (old ones that were already moved).
+     *
+     * @return что сделано / what was done
+     */
+    public static List<String> repair(InputStream defaults, File file, Set<String> drop) throws IOException {
+        List<String> notes = new ArrayList<>();
+        if (defaults == null || !file.isFile()) {
+            return notes;
+        }
+        byte[] templateBytes = defaults.readAllBytes();
+        List<String> template = List.of(new String(templateBytes, StandardCharsets.UTF_8).split("\\R", -1));
+        List<String> own = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        // 1. порядок разделов / the order of sections
+        List<String> ordered = reorderTop(own, template, drop, notes, true, true);
+        // настройки внутри разделов — тоже по порядку нового файла и с его комментариями (свободные списки не трогаем)
+        // settings inside sections — also in the new file's order with its comments (free lists are left alone)
+        for (String section : topKeys(template)) {
+            if (!FREE_LISTS.getOrDefault(section, Set.of()).contains("*")) {
+                ordered = reorderChildren(ordered, template, section, false);
+            }
+        }
+        if (!ordered.equals(own)) {
+            Files.writeString(file.toPath(), String.join(System.lineSeparator(), ordered), StandardCharsets.UTF_8);
+            notes.add("sections in the order of the new file");
+        }
+        // 2. недостающие настройки / missing settings
+        for (String section : topKeys(template)) {
+            if (FREE_LISTS.getOrDefault(section, Set.of()).contains("*")) {
+                continue;
+            }
+            Set<String> skip = new HashSet<>(FREE_LISTS.getOrDefault(section, Set.of()));
+            String mapsKey = section.equals("private-blocks") ? "maps" : null;
+            if (mapsKey != null) {
+                skip = new HashSet<>(Set.of("types", "flags", "effects.list"));
+            }
+            List<String> added = addMissingNested(new java.io.ByteArrayInputStream(templateBytes), file, section, mapsKey, skip, null);
+            if (!added.isEmpty()) {
+                notes.add("added " + String.join(", ", added));
+            }
+        }
+        // после дописывания записи могут совпасть с новыми — ещё раз по порядку и с комментариями
+        // after adding, entries may match the new ones — order and comments once more
+        List<String> sections = new ArrayList<>();
+        for (String section : topKeys(template)) {
+            if (!FREE_LISTS.getOrDefault(section, Set.of()).contains("*")) {
+                sections.add(section);
+            }
+        }
+        refreshEntries(file, template, sections);
+        // 3. пустые значения и пропавшее «false» / empty values and lost "false"
+        fillBlanks(file, template, notes);
+        return notes;
+    }
+
+    /**
+     * 1.4.1: разовая починка файла шаблонов (holograms-templates.yml, traders-templates.yml, cases-templates.yml, shop.yml):
+     * разделы и записи {@code section} — в порядке нового файла с его комментариями, свои записи админа — после них;
+     * в записях с тем же именем дописываются недостающие настройки ({@code fill}); пустые true/false восстанавливаются.
+     * 1.4.1: a one-time repair of a templates file: sections and the entries of {@code section} in the new file's order with
+     * its comments, the admin's own entries after them; entries with the same name get missing settings ({@code fill});
+     * empty true/false values are restored.
+     */
+    public static List<String> repairTemplates(InputStream defaults, File file, String section, boolean fill) throws IOException {
+        List<String> notes = new ArrayList<>();
+        if (defaults == null || !file.isFile()) {
+            return notes;
+        }
+        byte[] templateBytes = defaults.readAllBytes();
+        List<String> template = List.of(new String(templateBytes, StandardCharsets.UTF_8).split("\\R", -1));
+        List<String> own = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        // старая раскладка файла (нет разделов нового) — порядок не трогаем / an old layout — the order is left alone
+        boolean sameLayout = fill || new HashSet<>(topKeys(own)).containsAll(topKeys(template));
+        List<String> ordered = sameLayout ? reorderTop(own, template, Set.of(), notes, false, fill) : own;
+        if (section != null) {
+            ordered = reorderChildren(ordered, template, section, fill);
+        }
+        if (!ordered.equals(own)) {
+            Files.writeString(file.toPath(), String.join(System.lineSeparator(), ordered), StandardCharsets.UTF_8);
+            notes.add("entries in the order of the new file");
+        }
+        if (fill && section != null) {
+            List<String> added = addMissingNested(new java.io.ByteArrayInputStream(templateBytes), file, section, null, Set.of(), null);
+            if (!added.isEmpty()) {
+                notes.add("added " + String.join(", ", added));
+            }
+        }
+        if (section != null && sameLayout) {
+            refreshEntries(file, template, List.of(section));
+        }
+        fillBlanks(file, template, notes);
+        return notes;
+    }
+
+    /**
+     * Пустое значение у настройки, которая в новом файле true/false, — это пропавшее «false»: ставим false.
+     * Строка, из которой пропало «false» (useSSL=&...), получает значение нового файла.
+     * An empty value of a setting that is true/false in the new file is a lost "false": put false.
+     * A string that lost "false" (useSSL=&...) gets the new file's value.
+     */
+    static void fillBlanks(File file, List<String> template, List<String> notes) throws IOException {
+        List<String> own = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        Map<String, String> templateValues = scalarPaths(template);
+        Set<String> booleanKeys = new HashSet<>();
+        for (Map.Entry<String, String> entry : templateValues.entrySet()) {
+            String clean = unquote(entry.getValue());
+            if (clean.equals("true") || clean.equals("false")) {
+                String full = entry.getKey();
+                booleanKeys.add(full.substring(full.lastIndexOf('.') + 1));
+            }
+        }
+        List<String> fixed = new ArrayList<>();
+        String[] path = new String[64];
+        for (int i = 0; i < own.size(); i++) {
+            String line = own.get(i);
+            if (!content(line) || line.trim().startsWith("-")) {
+                continue;
+            }
+            Matcher matcher = ANY_KEY.matcher(line);
+            if (!matcher.find()) {
+                continue;
+            }
+            int depth = Math.min(indent(line) / 2, path.length - 1);
+            path[depth] = matcher.group(2);
+            String full = String.join(".", java.util.Arrays.copyOf(path, depth + 1));
+            String rest = matcher.group(3);
+            String comment = "";
+            String value = rest.trim();
+            if (value.startsWith("#")) {
+                comment = value;
+                value = "";
+            } else if (!value.startsWith("\"") && !value.startsWith("'") && value.contains(" #")) {
+                comment = value.substring(value.indexOf(" #")).trim();
+                value = value.substring(0, value.indexOf(" #")).trim();
+            }
+            String expected = templateValues.get(full);
+            String replacement = null;
+            if (value.isEmpty() && !hasChildren(own, i)) {
+                String clean = expected == null ? null : unquote(expected);
+                if (clean != null ? clean.equals("true") || clean.equals("false") : booleanKeys.contains(matcher.group(2))) {
+                    replacement = "false";
+                }
+            } else if (expected != null && !value.isEmpty() && expected.contains("false") && !value.equals(expected)
+                    && expected.replace("false", "").equals(value)) {
+                replacement = expected;
+            }
+            if (replacement != null) {
+                own.set(i, matcher.group(1) + matcher.group(2) + ": " + replacement + (comment.isEmpty() ? "" : "   " + comment));
+                fixed.add(full);
+            }
+        }
+        if (!fixed.isEmpty()) {
+            Files.writeString(file.toPath(), String.join(System.lineSeparator(), own), StandardCharsets.UTF_8);
+            notes.add("empty values restored: " + String.join(", ", fixed));
+        }
+    }
+
+    private static String unquote(String value) {
+        String text = value.trim();
+        if (text.length() > 1 && (text.startsWith("\"") && text.endsWith("\"") || text.startsWith("'") && text.endsWith("'"))) {
+            return text.substring(1, text.length() - 1);
+        }
+        return text;
+    }
+
+    private static boolean hasChildren(List<String> lines, int line) {
+        int level = indent(lines.get(line));
+        for (int i = line + 1; i < lines.size(); i++) {
+            if (!content(lines.get(i))) {
+                continue;
+            }
+            return indent(lines.get(i)) > level || indent(lines.get(i)) == level && lines.get(i).trim().startsWith("-");
+        }
+        return false;
+    }
+
+    /** Пути и значения всех простых настроек файла. / Paths and values of every plain setting. */
+    static Map<String, String> scalarPaths(List<String> lines) {
+        Map<String, String> out = new java.util.HashMap<>();
+        String[] path = new String[64];
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (!content(line) || line.trim().startsWith("-")) {
+                continue;
+            }
+            Matcher matcher = ANY_KEY.matcher(line);
+            if (!matcher.find()) {
+                continue;
+            }
+            int depth = Math.min(indent(line) / 2, path.length - 1);
+            path[depth] = matcher.group(2);
+            String rest = matcher.group(3).trim();
+            if (rest.isEmpty() || rest.startsWith("#")) {
+                continue;
+            }
+            int hash = rest.indexOf(" #");
+            if (hash >= 0 && !rest.startsWith("\"") && !rest.startsWith("'")) {
+                rest = rest.substring(0, hash).trim();
+            }
+            out.put(String.join(".", java.util.Arrays.copyOf(path, depth + 1)), rest);
+        }
+        return out;
+    }
+
+    private static List<String> topKeys(List<String> lines) {
+        List<String> keys = new ArrayList<>();
+        for (String line : lines) {
+            Matcher matcher = TOP_KEY.matcher(line);
+            if (matcher.find()) {
+                keys.add(matcher.group(1));
+            }
+        }
+        return keys;
+    }
+
+    /** Блоки верхнего уровня: ключ → [начало ключа, конец тела). / Top-level blocks: key → [key line, body end). */
+    private static Map<String, int[]> topBlocks(List<String> lines) {
+        Map<String, int[]> blocks = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < lines.size(); i++) {
+            Matcher matcher = TOP_KEY.matcher(lines.get(i));
+            if (!matcher.find()) {
+                continue;
+            }
+            int end = i + 1;
+            int last = i;
+            while (end < lines.size() && !TOP_KEY.matcher(lines.get(end)).find()) {
+                String text = lines.get(end);
+                if (!text.isBlank() && (text.startsWith(" ") || text.startsWith("-"))) {
+                    last = end;
+                }
+                end++;
+            }
+            blocks.putIfAbsent(matcher.group(1), new int[] {i, last + 1});
+        }
+        return blocks;
+    }
+
+    /**
+     * Новый порядок: шапка и комментарии разделов — из нового файла, тело раздела — из файла сервера (или новое,
+     * если раздела нет). Разделы, которых нет в новом файле, — в конце.
+     * The new order: the header and section comments come from the new file, a section's body from the server's file
+     * (or the new one if the section is missing). Sections the new file lacks go to the end.
+     */
+    static List<String> reorderTop(List<String> own, List<String> template, Set<String> drop, List<String> notes, boolean header,
+                                   boolean addMissing) {
+        Map<String, int[]> ownBlocks = topBlocks(own);
+        Map<String, int[]> templateBlocks = topBlocks(template);
+        if (ownBlocks.isEmpty() || templateBlocks.isEmpty()) {
+            return own;
+        }
+        List<String> out = new ArrayList<>();
+        int cursor = 0;
+        for (Map.Entry<String, int[]> entry : templateBlocks.entrySet()) {
+            int[] block = entry.getValue();
+            int[] mine = ownBlocks.get(entry.getKey());
+            if (mine == null && !addMissing) {
+                // раздела нет и добавлять не нужно — без его комментариев / no section and nothing to add — skip its comments
+                cursor = block[1];
+                continue;
+            }
+            out.addAll(template.subList(cursor, block[0])); // комментарии перед разделом / comments before the section
+            if (mine != null) {
+                out.addAll(own.subList(mine[0], mine[1]));
+            } else {
+                out.addAll(template.subList(block[0], block[1]));
+            }
+            cursor = block[1];
+        }
+        out.addAll(template.subList(cursor, template.size()));
+        List<String> extra = new ArrayList<>();
+        for (Map.Entry<String, int[]> entry : ownBlocks.entrySet()) {
+            if (templateBlocks.containsKey(entry.getKey())) {
+                continue;
+            }
+            if (drop.contains(entry.getKey())) {
+                notes.add("removed the old section " + entry.getKey());
+                continue;
+            }
+            extra.addAll(own.subList(entry.getValue()[0], entry.getValue()[1]));
+        }
+        if (!extra.isEmpty()) {
+            while (!out.isEmpty() && out.get(out.size() - 1).isBlank()) {
+                out.remove(out.size() - 1);
+            }
+            if (!header) {
+                out.addAll(extra);
+                out.add("");
+                return out;
+            }
+            out.add("");
+            out.add("# ----------------------------------------------------------------------------");
+            out.add("#  Настройки, которых нет в этой версии (оставлены как были) / Settings this version doesn't have (kept as they were)");
+            out.add("# ----------------------------------------------------------------------------");
+            out.addAll(extra);
+            out.add("");
+        }
+        return out;
+    }
+
+
+    /** Записи раздела: имя → [начало комментариев, строка ключа, конец]. / Section entries: name → [comments, key, end]. */
+    private static Map<String, int[]> entries(List<String> lines, int start, int end) {
+        Map<String, int[]> out = new java.util.LinkedHashMap<>();
+        int level = childIndent(lines, start, end);
+        if (level < 0) {
+            return out;
+        }
+        List<Integer> keyLines = new ArrayList<>();
+        for (int i = start; i < end; i++) {
+            String line = lines.get(i);
+            if (content(line) && indent(line) == level && ANY_KEY.matcher(line).find() && !line.trim().startsWith("-")) {
+                keyLines.add(i);
+            }
+        }
+        int previousEnd = start;
+        for (int k = 0; k < keyLines.size(); k++) {
+            int key = keyLines.get(k);
+            int limit = k + 1 < keyLines.size() ? keyLines.get(k + 1) : end;
+            int last = key;
+            for (int i = key + 1; i < limit; i++) {
+                String text = lines.get(i);
+                if (!text.isBlank() && indent(text) > level) {
+                    last = i;
+                }
+            }
+            Matcher matcher = ANY_KEY.matcher(lines.get(key));
+            matcher.find();
+            out.putIfAbsent(matcher.group(2), new int[] {previousEnd, key, last + 1});
+            previousEnd = last + 1;
+        }
+        return out;
+    }
+
+    /**
+     * Записи раздела {@code section} — в порядке нового файла с его комментариями; записи админа, которых нет в новом
+     * файле, — после них со своими комментариями. Новые записи добавляются, только если {@code fill}.
+     * The entries of {@code section} in the new file's order with its comments; the admin's entries the new file
+     * doesn't have follow with their own comments. New entries are added only when {@code fill}.
+     */
+    static List<String> reorderChildren(List<String> own, List<String> template, String section, boolean fill) {
+        int ownKey = topKey(own, section);
+        int templateKey = topKey(template, section);
+        if (ownKey < 0 || templateKey < 0) {
+            return own;
+        }
+        int ownEnd = topBlocks(own).get(section)[1];
+        int templateEnd = topBlocks(template).get(section)[1];
+        Map<String, int[]> mine = entries(own, ownKey + 1, ownEnd);
+        Map<String, int[]> theirs = entries(template, templateKey + 1, templateEnd);
+        if (mine.isEmpty() || theirs.isEmpty() || childIndent(own, ownKey + 1, ownEnd) != childIndent(template, templateKey + 1, templateEnd)) {
+            return own;
+        }
+        List<String> body = new ArrayList<>();
+        for (Map.Entry<String, int[]> entry : theirs.entrySet()) {
+            int[] t = entry.getValue();
+            int[] o = mine.get(entry.getKey());
+            if (o == null && !fill) {
+                continue;
+            }
+            body.addAll(template.subList(t[0], t[1]));
+            if (o != null && sameIgnoringComments(own.subList(o[1], o[2]), template.subList(t[1], t[2]))) {
+                body.addAll(template.subList(t[1], t[2])); // те же значения — с комментариями нового файла / same values — new comments
+            } else if (o != null) {
+                body.addAll(own.subList(o[1], o[2]));
+            } else {
+                body.addAll(template.subList(t[1], t[2]));
+            }
+        }
+        for (Map.Entry<String, int[]> entry : mine.entrySet()) {
+            if (!theirs.containsKey(entry.getKey())) {
+                int[] o = entry.getValue();
+                body.addAll(own.subList(o[0], o[2]));
+            }
+        }
+        // хвост раздела нового файла (закомментированные примеры) / the new file's section tail (commented examples)
+        int templateLast = 0;
+        for (int[] t : theirs.values()) {
+            templateLast = Math.max(templateLast, t[2]);
+        }
+        if (templateLast < templateEnd) {
+            body.addAll(template.subList(templateLast, templateEnd));
+        }
+        List<String> out = new ArrayList<>(own.subList(0, ownKey + 1));
+        out.addAll(body);
+        out.addAll(own.subList(ownEnd, own.size()));
+        return out;
+    }
+
+
+
+    private static void refreshEntries(File file, List<String> template, List<String> sections) throws IOException {
+        List<String> own = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        List<String> ordered = own;
+        for (String section : sections) {
+            ordered = reorderChildren(ordered, template, section, false);
+        }
+        if (!ordered.equals(own)) {
+            Files.writeString(file.toPath(), String.join(System.lineSeparator(), ordered), StandardCharsets.UTF_8);
+        }
+    }
+
+    /** Те же строки без комментариев и пробелов в конце. / The same lines without comments and trailing spaces. */
+    static boolean sameIgnoringComments(List<String> a, List<String> b) {
+        return stripComments(a).equals(stripComments(b));
+    }
+
+    private static List<String> stripComments(List<String> lines) {
+        List<String> out = new ArrayList<>();
+        for (String line : lines) {
+            if (!content(line)) {
+                continue;
+            }
+            boolean quoted = false;
+            int cut = line.length();
+            for (int i = 0; i < line.length(); i++) {
+                char ch = line.charAt(i);
+                if (ch == '"') {
+                    quoted = !quoted;
+                } else if (ch == '#' && !quoted && i > 0 && Character.isWhitespace(line.charAt(i - 1))) {
+                    cut = i;
+                    break;
+                }
+            }
+            out.add(line.substring(0, cut).stripTrailing());
+        }
+        return out;
+    }
+
     /** Дописывает ключи шаблона в [ownStart, ownEnd); возвращает число вставленных строк. / Returns inserted line count. */
     private static int merge(List<String> own, int ownStart, int ownEnd, List<String> template, int templateStart, int templateEnd,
                              String path, Set<String> skip, Set<String> only, List<String> added, String label) {

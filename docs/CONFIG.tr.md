@@ -467,6 +467,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `holograms.height` | `1.2` | Yeni hologramın ayaklarının kaç blok üstüne konacağı. |
 | `holograms.separator` | `"&8&m       …"` | Şablonlardaki `{line}` çizgisi. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` ve `day` için hangi işlemler kazanç sayılır. Transferleri de saymak için `PAY_IN` ekle. |
+| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — metnin altında tek arka plan, `lines` — her satıra şerit, `none` — yok; şeritler arası boşluk satırın kesri olarak. `padding-top`/`padding-bottom` kesirli olabilir (0.5). Tek hologramda: `/ibholo set <ad> background-mode|line-spacing|padding-top <değer>`. [Kendi hologramların](GUIDE.tr.md#holograms). |
 
 **Herkese açık sıralama** — oyuncular için bir web sayfası: tüm zamanlar, haftalık ve günlük sıralama. Giriş yok.
 
@@ -763,6 +764,7 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 | `traders.animations` | `true` | Baş üstünde animasyonlu ad. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Ad animasyonu (`none` — sabit). |
 | `traders.label-background` | `"#90101018"` | Ad arka planı (`#AARRGGBB`, `none`). |
+| `traders.label-template` | `trader` | 1.4.1: tüccarların üstündeki yazının hologram şablonu (`holograms-templates.yml`): satırlar, genişlik, arka plan, boyut, çerçeve, kişisel satırlar. Bir tüccara özel: `/ibtrader set <id> label <şablon>`. `""` — basit yazı (yukarıdaki iki ayar). |
 | `traders.buy-to-treasury` | `true` | Alımlardan gelen para hazineye gider. |
 | `traders.sell-from-treasury` | `false` | `true` — tüccarın aldıklarını hazine öder (para yoksa işlem yok); `false` — `/sell` gibi yeni para. |
 
@@ -960,7 +962,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 
 İndirimler toplanmaz: kampanya, günün ürünü, rütbe indirimi ve [etkinlik](#economy-events) indiriminden en büyüğü geçerlidir. [Nasıl görünür](GUIDE.tr.md#donation-shop).
 
-**1.3.x'ten güncelleme.** `config-version` artık `12`. İlk açılışta `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` ve `treasury.collect.auction` bölümleri yorumlarıyla `config.yml`'ye eklenir; değerleriniz değişmez. Yeni hologram şablonları (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) ve tüccar şablonları açılışta ve `/ibe reload` ile `holograms-templates.yml` ve `traders-templates.yml` dosyalarına eklenir. Zaten olan bir şablonun yeni sürümü için onu dosyadan silip `/ibe reload` yapın.
+**1.3.x'ten güncelleme.** `config-version` artık `12` (1.4.0). İlk açılışta `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` ve `treasury.collect.auction` bölümleri yorumlarıyla `config.yml`'ye eklenir; değerleriniz değişmez. Yeni hologram şablonları (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) ve tüccar şablonları açılışta ve `/ibe reload` ile `holograms-templates.yml` ve `traders-templates.yml` dosyalarına eklenir. Zaten olan bir şablonun yeni sürümü için onu dosyadan silip `/ibe reload` yapın. **1.4.1'den beri** (`config-version: 13`) ilk açılış dosyaları ayrıca bir kez onarır: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` ve `cases-templates.yml` yeni kurulumun sırasını ve yorumlarını alır, eksik her ayar eklenir (kendi listeleriniz — haritalar, görevler, seviyeler, etkinlikler, rütbe merdivenleri, mağazalar — değiştirilmez), `false` olması gereken boş değerler yeniden `false` olur, eski `coinflip:` bölümü kaldırılır. Değerleriniz korunur; değişen her dosyanın kopyası `*.before-1.4.1` olarak saklanır.
 
 <a id="prices-and-shop"></a>
 ## prices.yml ve shop.yml

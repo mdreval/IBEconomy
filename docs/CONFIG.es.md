@@ -467,6 +467,7 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 | `holograms.height` | `1.2` | Cuántos bloques sobre tus pies se coloca un holograma nuevo. |
 | `holograms.separator` | `"&8&m       …"` | El separador `{line}` en las plantillas. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Qué operaciones cuentan como ganancias para `week` y `day`. Añade `PAY_IN` para contar también los pagos. |
+| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — un fondo bajo el texto, `lines` — una franja por línea, `none` — sin fondo; la separación entre franjas en partes de línea. `padding-top`/`padding-bottom` admiten fracciones (0.5). Por holograma: `/ibholo set <nombre> background-mode|line-spacing|padding-top <valor>`. [Hologramas propios](GUIDE.es.md#holograms). |
 
 **Top público** — una página web para jugadores: top de siempre, semanal y diario. Sin login.
 
@@ -763,6 +764,7 @@ Comerciantes propios sin otros plugins: `/ibtrader create <id> [plantilla|mob]`.
 | `traders.animations` | `true` | Nombre animado encima de la cabeza. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animación del nombre (`none` — fijo). |
 | `traders.label-background` | `"#90101018"` | Fondo del nombre (`#AARRGGBB`, `none`). |
+| `traders.label-template` | `trader` | 1.4.1: la plantilla de holograma para el rótulo sobre los comerciantes (`holograms-templates.yml`): líneas, ancho, fondo, tamaño, marco, líneas personales. Propia de un comerciante: `/ibtrader set <id> label <plantilla>`. `""` — el rótulo simple (los dos ajustes de arriba). |
 | `traders.buy-to-treasury` | `true` | El dinero de las compras va al tesoro. |
 | `traders.sell-from-treasury` | `false` | `true` — el tesoro paga lo que el comerciante compra (sin dinero — no hay trato); `false` — dinero nuevo, como `/sell`. |
 
@@ -960,7 +962,7 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 
 Los descuentos no se suman: cuenta el mayor entre la oferta, el artículo del día, el descuento de rango y el del [evento](#economy-events). [Cómo se ve](GUIDE.es.md#donation-shop).
 
-**Actualizar desde 1.3.x.** `config-version` ahora es `12`. En el primer inicio se añaden a `config.yml`, con comentarios, las secciones `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` y `treasury.collect.auction`; sus valores no se tocan. Las plantillas nuevas de hologramas (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) y de comerciantes se añaden a `holograms-templates.yml` y `traders-templates.yml` al iniciar y con `/ibe reload`. Para la versión nueva de una plantilla que ya tiene, bórrela del archivo y use `/ibe reload`.
+**Actualizar desde 1.3.x.** `config-version` ahora es `12` (1.4.0). En el primer inicio se añaden a `config.yml`, con comentarios, las secciones `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` y `treasury.collect.auction`; sus valores no se tocan. Las plantillas nuevas de hologramas (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) y de comerciantes se añaden a `holograms-templates.yml` y `traders-templates.yml` al iniciar y con `/ibe reload`. Para la versión nueva de una plantilla que ya tiene, bórrela del archivo y use `/ibe reload`. **Desde 1.4.1** (`config-version: 13`) el primer inicio además repara los archivos una vez: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` y `cases-templates.yml` reciben el orden y los comentarios de una instalación nueva, se añade cada ajuste que falte (sus propias listas — mapas, misiones, niveles, eventos, escaleras de rangos, tiendas — no se tocan), los valores vacíos donde debería haber `false` vuelven a `false` y se quita la vieja sección `coinflip:`. Sus valores se conservan; una copia de cada archivo cambiado queda como `*.before-1.4.1`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml y shop.yml

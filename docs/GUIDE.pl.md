@@ -803,6 +803,9 @@ Wbudowane (TextDisplay, bez pluginu hologramów), dowolnie wiele, na każdej map
 | `exchange` · `realty` | kursy wymiany · domy na sprzedaż | `/ibholo create realty` |
 | `event` | odliczanie, potem „Zaczęło się!" | `/ibholo create event 2026-12-31 20:00 Nowy Rok` |
 | `info` | własne linie: zasady, nowości | `/ibholo create rules info Zasady` |
+| `custom` | własny hologram: tylko twój tytuł i linie, dowolne kolory, animacje i tła | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | gotowe tablice nad portalami: zielone Przetrwanie · czerwona Anarchia, teksty w każdym języku | `/ibholo create surv world-survival` |
+| `world-hub` | **osobista** tablica huba: powitanie, gracze online łącznie i na każdej mapie | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **osobiste**: każdy widzi swoje pieniądze, serię, nick | `/ibholo create balance` |
 | `button` | przycisk otwierający menu | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ Każdy szablon ma tytuł z gradientem, linię oddzielającą, kręcący się prz
 /ibholo set mine-1 icon-offset 0.3        # ikona wyżej (-0.3 — niżej)
 /ibholo set mine-1 scale default            # wróć do szablonu
 ```
+
+**Własne hologramy i tła (1.4.1).** Bez CMI i DecentHolograms:
+
+```text
+/ibholo create old custom                               # pusty hologram na twój tekst
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # dowolnie wiele linii
+/ibholo set old background #A0202020                     # kolor (#AARRGGBB), none, default
+/ibholo set old background-mode lines                    # block — jedno tło, lines — pasek na każdą linię, none — bez tła
+/ibholo set old line-spacing 0.2                         # odstęp między paskami (tryb lines), w częściach linii
+/ibholo set old padding-top 0.5                          # można ułamkowo: 0.3, 0.5, 1.5 (też padding-bottom)
+```
+
+`world-survival`, `world-anarchy` i `world-hub` to gotowe tablice nad portalami: animowany tytuł, kolorowe tło, teksty w języku serwera. `world-hub` jest osobista: wita każdego gracza po nicku i pokazuje, kto jest online łącznie i na każdej mapie (`%ibeco_online_maps%`). Skopiuj dowolną w `holograms-templates.yml` pod własną nazwą dla swojego świata. W trybie `lines` każda linia to osobny pasek; osobiste hologramy zawsze mają jedno tło.
 
 Wszystkie animacje wyłączone: `holograms.animations: false`. Teksty, kolory, ikony i własne szablony są w `holograms-templates.yml` — każda linia może używać `{anim:…}`, `{bar:…}`, `{if:…}` i `%placeholderów%`; plik wszystko wyjaśnia.
 
@@ -903,6 +920,7 @@ Pełna lista jest w [README](README.pl.md#placeholders). Zasady dla wszystkich:
 - Każdy placeholder pieniędzy przyjmuje `_formatted` lub `_short`: `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
 - `<waluta>` — `dollars`, `rubies`; `<mapa>` — `survival_group`, `survival` lub świat; `<n>` — miejsce w topie.
 - `%ibeco_balances%` — pieniądze na wszystkich mapach w jednej linii: `Survival: $12,450 · Anarchia: $3,200`.
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — Gracze online: łącznie · każda mapa w jednej linii (bez `no-income-maps`) · na jednej mapie.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Placeholdery na tablicy wyników</sub></p>
 
@@ -1003,7 +1021,9 @@ Szablony hologramów, handlarzy i skrzyń pokazują teksty przez klucze typu `{t
 
 Własni handlarze, bez Citizens i innych pluginów: mob — wieśniak dowolnego zawodu i biomu, wędrowny handlarz, piglin... — stoi w miejscu, odwraca się do graczy, jest nieśmiertelny i ma nad głową animowaną nazwę. Kliknięcie otwiera jego okno. Gracze Bedrock klikają jak zwykle.
 
-Handlarze pojawiają się nawet tam, gdzie WorldGuard lub inna ochrona zabrania mobów (`mob-spawning deny` w hubie). Nie da się ich przesunąć, popchnąć ani zranić; jeśli coś przesunie handlarza, wraca na miejsce.
+Handlarze pojawiają się nawet tam, gdzie WorldGuard lub inna ochrona zabrania mobów (`mob-spawning deny` w hubie). Nie da się ich przesunąć, popchnąć ani zranić; jeśli coś przesunie handlarza, wraca na miejsce. Handlarzem może być każdy mob (`/ibtrader create <id> <mob>`, Tab pokazuje całą listę: zombie, witch, pig, panda...), poza bossami i stojakami na zbroję. Handlarz nie płonie w słońcu (zombie, szkielety), nie zmienia się w innego moba (zombie w topielca, piglin w zombie, wieśniak w wiedźmę) i się nie teleportuje (endermany).
+
+**Napis nad handlarzem** (1.4.1) to szablon hologramu — `trader` w `holograms-templates.yml`, każde ustawienie jest tam opisane. Zmień go, a zmienią się wszyscy handlarze: linie, kolory, animacje, szerokość, tło, rozmiar, ramka, nawet linie osobiste z placeholderami. Własny wygląd dla części handlarzy: skopiuj blok `trader`, zmień nazwę (`trader-vip`), `/ibe reload` i `/ibtrader set <id> label trader-vip` (`label default` — z powrotem, `label off` — prosty napis). W liniach: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. Podpowiedź na dole: `/ibtrader set <id> hint off` — brak, `hint <tekst>` — własna, `hint on` — wg trybu. Szablon dla wszystkich — `traders.label-template` w `config.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # skupujący rudy, od razu z towarami
@@ -1038,7 +1058,7 @@ Weź przedmiot do ręki: `/ibtrader additem <id> <cena sprzedaży> <cena skupu> 
 <a id="trader-merchant"></a>
 ### Okno wieśniaka — rzecz za rzecz
 
-Weź do ręki to, co dostanie gracz: `/ibtrader addtrade <id> <cena> [cena2] [limit]`. Cena to `DIAMOND:2`, `EMERALD:5` lub monety IB Economy `coin:10x5` — 5 monet po 10 z mapy handlarza.
+Weź do ręki to, co dostanie gracz: `/ibtrader addtrade <id> <cena> [cena2] [limit]`. Cena to `DIAMOND:2`, `EMERALD:5` lub monety IB Economy `coin:10x5` — 5 monet po 10 z mapy handlarza. **Monety działają tylko na mapie handlarza** (1.4.1): handlarz monet przyjmuje monety mapy (grupy map), na której stoi, więc `/ibtrader create` nie potrzebuje mapy. Na `no-income-maps` (hub) i przy `coins.enabled: false` wymiany za monety się nie otwierają, gracz widzi, na jakich mapach handlarz działa; admin przy stawianiu go tam dostaje ostrzeżenie. Stawiaj handlarzy monet na mapach. Monety oddane handlarzowi są odejmowane od licznika wydanych monet, więc ochrona przed dupem pozostaje dokładna.
 
 <a id="trader-clerks"></a>
 ### Urzędnicy — otwierają menu

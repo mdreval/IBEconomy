@@ -12,12 +12,29 @@ import java.util.List;
  * @param width     ширина фона в пикселях, 0 — по тексту / background width in pixels, 0 — fits the text
  * @param rows      высота фона в строках, 0 — по тексту / background height in lines, 0 — fits the text
  * @param padding   отступ слева и справа в пикселях / left and right padding in pixels
- * @param top       пустых строк сверху / empty lines on top
- * @param bottom    пустых строк снизу / empty lines at the bottom
+ * @param top       пустых строк сверху, можно дробно (0.5) / empty lines on top, fractions work (0.5)
+ * @param bottom    пустых строк снизу, можно дробно / empty lines at the bottom, fractions work
  */
-record HoloBox(int width, int rows, int padding, int top, int bottom) {
+record HoloBox(int width, int rows, int padding, double top, double bottom) {
 
     static final HoloBox NONE = new HoloBox(0, 0, 0, 0, 0);
+
+    /** Целых пустых строк сверху / снизу и дробные остатки. / Whole empty lines on top / at the bottom and the fractions. */
+    int topLines() {
+        return (int) Math.floor(this.top + 1e-9);
+    }
+
+    int bottomLines() {
+        return (int) Math.floor(this.bottom + 1e-9);
+    }
+
+    double topFraction() {
+        return Math.max(0, this.top - this.topLines());
+    }
+
+    double bottomFraction() {
+        return Math.max(0, this.bottom - this.bottomLines());
+    }
 
     boolean active() {
         return this.width > 0 || this.rows > 0 || this.padding > 0 || this.top > 0 || this.bottom > 0;
@@ -52,13 +69,13 @@ record HoloBox(int width, int rows, int padding, int top, int bottom) {
         }
         int target = this.width > 0 ? this.width : widest + 2 * Math.max(0, this.padding);
         List<String> out = new ArrayList<>();
-        for (int i = 0; i < this.top; i++) {
+        for (int i = 0; i < this.topLines(); i++) {
             out.add(spaces(target));
         }
         for (List<Glyph> line : lines) {
             out.add(pad(line, target));
         }
-        for (int i = 0; i < this.bottom; i++) {
+        for (int i = 0; i < this.bottomLines(); i++) {
             out.add(spaces(target));
         }
         while (this.rows > 0 && out.size() < this.rows) {
@@ -181,7 +198,7 @@ record HoloBox(int width, int rows, int padding, int top, int bottom) {
         return out.toString();
     }
 
-    private static String spaces(int target) {
+    static String spaces(int target) {
         return "§r" + " ".repeat(Math.max(1, target / 4));
     }
 

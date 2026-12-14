@@ -803,6 +803,9 @@ Intégrés (TextDisplay, sans plugin d'hologrammes), autant que vous voulez, sur
 | `exchange` · `realty` | taux de change · maisons en vente | `/ibholo create realty` |
 | `event` | un compte à rebours, puis « C'est parti ! » | `/ibholo create event 2026-12-31 20:00 Nouvel an` |
 | `info` | vos propres lignes : règles, nouvelles | `/ibholo create rules info Règles` |
+| `custom` | votre propre hologramme : seulement votre titre et vos lignes, couleurs, animations et fonds libres | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | panneaux prêts au-dessus des portails : Survie verte · Anarchie rouge, textes dans toutes les langues | `/ibholo create surv world-survival` |
+| `world-hub` | panneau **personnel** du hub : accueil, joueurs en ligne au total et par carte | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **personnels** : chacun voit son argent, sa série, son pseudo | `/ibholo create balance` |
 | `button` | un bouton qui ouvre un menu | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ Chaque modèle a un titre en dégradé, une ligne de séparation, un objet qui t
 /ibholo set mine-1 icon-offset 0.3        # icône plus haut (-0.3 — plus bas)
 /ibholo set mine-1 scale default            # revenir au modèle
 ```
+
+**Hologrammes personnels et fonds (1.4.1).** Sans CMI ni DecentHolograms :
+
+```text
+/ibholo create old custom                               # un hologramme vide pour votre texte
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # autant de lignes que vous voulez
+/ibholo set old background #A0202020                     # couleur (#AARRGGBB), none, default
+/ibholo set old background-mode lines                    # block — un fond, lines — une bande par ligne, none — aucun
+/ibholo set old line-spacing 0.2                         # l'écart entre les bandes (mode lines), en parts de ligne
+/ibholo set old padding-top 0.5                          # les fractions marchent : 0.3, 0.5, 1.5 (padding-bottom aussi)
+```
+
+`world-survival`, `world-anarchy` et `world-hub` sont des panneaux prêts au-dessus des portails : titre animé, fond coloré, textes dans la langue du serveur. `world-hub` est personnel : il salue chaque joueur par son nom et montre qui est en ligne au total et sur chaque carte (`%ibeco_online_maps%`). Copiez-en un dans `holograms-templates.yml` sous votre propre nom pour votre propre monde. En mode `lines` chaque ligne est une bande à part ; les hologrammes personnels gardent toujours un seul fond.
 
 Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs, icônes et vos propres modèles sont dans `holograms-templates.yml` — chaque ligne peut utiliser `{anim:…}`, `{bar:…}`, `{if:…}` et des `%placeholders%` ; le fichier explique tout.
 
@@ -903,6 +920,7 @@ La liste complète est dans le [README](README.fr.md#placeholders). Règles comm
 - Tout placeholder d'argent accepte `_formatted` ou `_short` : `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
 - `<monnaie>` — `dollars`, `rubies` ; `<carte>` — `survival_group`, `survival` ou un monde ; `<n>` — une place du top.
 - `%ibeco_balances%` — l'argent de toutes les cartes sur une ligne : `Survie : $12,450 · Anarchie : $3,200`.
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — Joueurs en ligne : total · chaque carte sur une ligne (sans `no-income-maps`) · sur une carte.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Placeholders sur un scoreboard</sub></p>
 
@@ -1003,7 +1021,9 @@ Les modèles d'hologrammes, de marchands et de coffres affichent leurs textes pa
 
 Des marchands à vous, sans Citizens ni autre plugin : un mob — un villageois de n'importe quel métier et biome, un marchand ambulant, un piglin... — reste immobile, se tourne vers les joueurs, est invulnérable et porte un nom animé au-dessus de la tête. Un clic ouvre sa fenêtre. Les joueurs Bedrock cliquent comme d'habitude.
 
-Les marchands apparaissent même là où WorldGuard ou une autre protection interdit les mobs (`mob-spawning deny` au hub). Impossible de les déplacer, pousser ou blesser ; si quelque chose en déplace un, il revient.
+Les marchands apparaissent même là où WorldGuard ou une autre protection interdit les mobs (`mob-spawning deny` au hub). Impossible de les déplacer, pousser ou blesser ; si quelque chose en déplace un, il revient. N'importe quel mob peut être marchand (`/ibtrader create <id> <mob>`, Tab montre toute la liste : zombie, witch, pig, panda...), sauf les boss et les porte-armures. Un marchand ne brûle pas au soleil (zombies, squelettes), ne se transforme pas en un autre mob (zombie en noyé, piglin en zombie, villageois en sorcière) et ne se téléporte pas (endermen).
+
+**L'étiquette au-dessus d'un marchand** (1.4.1) est un modèle d'hologramme — `trader` dans `holograms-templates.yml`, chaque réglage y est expliqué. Modifiez-le et tous les marchands changent : lignes, couleurs, animations, largeur, fond, taille, cadre, même des lignes personnelles avec placeholders. Un look propre pour certains : copiez le bloc `trader`, renommez-le (`trader-vip`), `/ibe reload` puis `/ibtrader set <id> label trader-vip` (`label default` — revenir, `label off` — l'étiquette simple). Dans les lignes : `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. L'indice du bas : `/ibtrader set <id> hint off` — aucun, `hint <texte>` — le vôtre, `hint on` — selon le mode. Le modèle de tous — `traders.label-template` dans `config.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # un acheteur de minerai, déjà avec ses articles
@@ -1038,7 +1058,7 @@ Objet en main : `/ibtrader additem <id> <prix de vente> <prix de rachat> [quanti
 <a id="trader-merchant"></a>
 ### Fenêtre du villageois — objet contre objet
 
-Prenez en main ce que le joueur recevra : `/ibtrader addtrade <id> <prix> [prix2] [limite]`. Un prix est `DIAMOND:2`, `EMERALD:5` ou des pièces IB Economy `coin:10x5` — 5 pièces de 10 de la carte du marchand.
+Prenez en main ce que le joueur recevra : `/ibtrader addtrade <id> <prix> [prix2] [limite]`. Un prix est `DIAMOND:2`, `EMERALD:5` ou des pièces IB Economy `coin:10x5` — 5 pièces de 10 de la carte du marchand. **Les pièces ne valent que sur la carte du marchand** (1.4.1) : un marchand de pièces prend les pièces de la carte (groupe de cartes) où il se trouve, donc `/ibtrader create` n'a pas besoin de carte. Sur `no-income-maps` (le hub) et avec `coins.enabled: false`, les échanges en pièces ne s'ouvrent pas, le joueur voit sur quelles cartes le marchand marche ; l'admin reçoit un avertissement en le posant là. Placez les marchands de pièces sur les cartes. Les pièces données à un marchand sont retirées du compte des pièces émises, la protection anti-dupe reste donc exacte.
 
 <a id="trader-clerks"></a>
 ### Employés — ouvrent un menu

@@ -327,6 +327,7 @@ Los jugadores normales no pueden cambiar saldos ajenos: todo comando que lo hace
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Banco del clan |
 | `%ibeco_pay_left[_<moneda>]%` | Cuánto se puede enviar todavía hoy |
 | `%ibeco_balances%` · `%ibeco_balances_<moneda>%` | Dinero en cada mapa en una línea (sin `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Jugadores en línea: total · cada mapa en una línea (sin `no-income-maps`) · en un mapa |
 | `%ibeco_bank%` · `%ibeco_bank_<mapa>%` | Ahorro en el banco |
 | `%ibeco_season_<mapa>%` · `%ibeco_hof_<mapa>_<puesto>_name%` · `_value` | Temporadas: último número; top de la última temporada |
 | `%ibeco_mine_<mina>_reset%` · `%ibeco_mine_<mina>_left%` | Mina: tiempo hasta rellenar, % que queda |

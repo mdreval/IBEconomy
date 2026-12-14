@@ -803,6 +803,9 @@ Integrados (TextDisplay, sin plugin de hologramas), los que quieras, en cualquie
 | `exchange` · `realty` | tasas de cambio · casas en venta | `/ibholo create realty` |
 | `event` | una cuenta atrás, luego «¡Ha empezado!» | `/ibholo create event 2026-12-31 20:00 Año Nuevo` |
 | `info` | tus propias líneas: reglas, noticias | `/ibholo create rules info Reglas` |
+| `custom` | holograma propio: solo su título y sus líneas, cualquier color, animación y fondo | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | carteles listos sobre portales: Supervivencia verde · Anarquía roja, textos en todos los idiomas | `/ibholo create surv world-survival` |
+| `world-hub` | cartel **personal** del hub: saludo, jugadores en línea en total y por mapa | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **personales**: cada uno ve su dinero, su racha, su nombre | `/ibholo create balance` |
 | `button` | un botón que abre un menú | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ Cada plantilla tiene un título con degradado, un separador, un objeto que gira 
 /ibholo set mine-1 icon-offset 0.3        # icono más arriba (-0.3 — más abajo)
 /ibholo set mine-1 scale default            # volver a la plantilla
 ```
+
+**Hologramas propios y fondos (1.4.1).** Sin CMI ni DecentHolograms:
+
+```text
+/ibholo create old custom                               # un holograma vacío para su texto
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # tantas líneas como quiera
+/ibholo set old background #A0202020                     # color (#AARRGGBB), none, default
+/ibholo set old background-mode lines                    # block — un fondo, lines — una franja por línea, none — sin fondo
+/ibholo set old line-spacing 0.2                         # la separación entre franjas (modo lines), en partes de línea
+/ibholo set old padding-top 0.5                          # admite fracciones: 0.3, 0.5, 1.5 (también padding-bottom)
+```
+
+`world-survival`, `world-anarchy` y `world-hub` son carteles listos sobre portales: título animado, fondo de color, textos en el idioma del servidor. `world-hub` es personal: saluda a cada jugador por su nombre y muestra quién está en línea en total y en cada mapa (`%ibeco_online_maps%`). Copie cualquiera en `holograms-templates.yml` con su propio nombre para su propio mundo. En el modo `lines` cada línea es una franja aparte; los hologramas personales siempre usan un fondo.
 
 Todas las animaciones fuera: `holograms.animations: false`. Textos, colores, iconos y tus propias plantillas están en `holograms-templates.yml` — cada línea puede usar `{anim:…}`, `{bar:…}`, `{if:…}` y `%placeholders%`; el archivo lo explica todo.
 
@@ -903,6 +920,7 @@ La lista completa está en el [README](README.es.md#placeholders). Reglas para t
 - Cualquier placeholder de dinero acepta `_formatted` o `_short`: `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
 - `<moneda>` — `dollars`, `rubies`; `<mapa>` — `survival_group`, `survival` o un mundo; `<n>` — un puesto del top.
 - `%ibeco_balances%` — el dinero de todos los mapas en una línea: `Supervivencia: $12,450 · Anarquía: $3,200`.
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — Jugadores en línea: total · cada mapa en una línea (sin `no-income-maps`) · en un mapa.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Placeholders en un marcador</sub></p>
 
@@ -1003,7 +1021,9 @@ Las plantillas de hologramas, comerciantes y cajas muestran textos mediante clav
 
 Comerciantes propios, sin Citizens ni otros plugins: un mob — un aldeano de cualquier oficio y bioma, un vendedor ambulante, un piglin... — está quieto, se gira hacia los jugadores, es invulnerable y tiene un nombre animado encima. Un clic abre su ventana. Los jugadores de Bedrock hacen clic como siempre.
 
-Los comerciantes aparecen incluso donde WorldGuard u otra protección prohíbe mobs (`mob-spawning deny` en el hub). No se pueden mover, empujar ni herir; si algo desplaza a uno, vuelve a su sitio.
+Los comerciantes aparecen incluso donde WorldGuard u otra protección prohíbe mobs (`mob-spawning deny` en el hub). No se pueden mover, empujar ni herir; si algo desplaza a uno, vuelve a su sitio. Cualquier mob puede ser comerciante (`/ibtrader create <id> <mob>`, Tab muestra la lista completa: zombie, witch, pig, panda...), salvo jefes y soportes de armadura. Un comerciante no arde al sol (zombis, esqueletos), no se convierte en otro mob (zombi en ahogado, piglin en zombi, aldeano en bruja) y no se teletransporta (endermans).
+
+**El rótulo sobre un comerciante** (1.4.1) es una plantilla de holograma — `trader` en `holograms-templates.yml`, allí se explica cada ajuste. Cámbiela y cambian todos los comerciantes: líneas, colores, animaciones, ancho, fondo, tamaño, marco, incluso líneas personales con placeholders. Un aspecto propio para algunos: copie el bloque `trader`, renómbrelo (`trader-vip`), `/ibe reload` y `/ibtrader set <id> label trader-vip` (`label default` — volver, `label off` — el rótulo simple). En las líneas: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. La pista de abajo: `/ibtrader set <id> hint off` — ninguna, `hint <texto>` — propia, `hint on` — según el modo. La plantilla de todos — `traders.label-template` en `config.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # un comprador de mineral, ya con artículos
@@ -1038,7 +1058,7 @@ Sostén un objeto: `/ibtrader additem <id> <precio de venta> <precio de compra> 
 <a id="trader-merchant"></a>
 ### Ventana de aldeano — objeto por objeto
 
-Sostén lo que recibirá el jugador: `/ibtrader addtrade <id> <precio> [precio2] [límite]`. Un precio es `DIAMOND:2`, `EMERALD:5` o monedas de IB Economy `coin:10x5` — 5 monedas de 10 del mapa del comerciante.
+Sostén lo que recibirá el jugador: `/ibtrader addtrade <id> <precio> [precio2] [límite]`. Un precio es `DIAMOND:2`, `EMERALD:5` o monedas de IB Economy `coin:10x5` — 5 monedas de 10 del mapa del comerciante. **Las monedas solo valen en el mapa del comerciante** (1.4.1): un comerciante de monedas acepta las monedas del mapa (grupo de mapas) donde está, así que `/ibtrader create` no necesita mapa. En `no-income-maps` (el hub) y con `coins.enabled: false` los tratos por monedas no se abren, el jugador ve en qué mapas funciona; el admin recibe un aviso al ponerlo allí. Ponga los comerciantes de monedas en los mapas. Las monedas dadas a un comerciante se restan del recuento de monedas emitidas, así la protección contra duplicados sigue exacta.
 
 <a id="trader-clerks"></a>
 ### Empleados — abren un menú

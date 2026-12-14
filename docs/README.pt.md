@@ -327,6 +327,7 @@ Jogadores comuns não podem alterar saldos de outros: todo comando que faz isso 
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Banco do clã |
 | `%ibeco_pay_left[_<moeda>]%` | Quanto ainda pode ser enviado hoje |
 | `%ibeco_balances%` · `%ibeco_balances_<moeda>%` | Dinheiro de cada mapa em uma linha (sem `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Jogadores online: total · cada mapa numa linha (sem `no-income-maps`) · num mapa |
 | `%ibeco_bank%` · `%ibeco_bank_<mapa>%` | Poupança no banco |
 | `%ibeco_season_<mapa>%` · `%ibeco_hof_<mapa>_<posição>_name%` · `_value` | Temporadas: último número; top da última temporada |
 | `%ibeco_mine_<mina>_reset%` · `%ibeco_mine_<mina>_left%` | Mina: tempo até recarregar, % que resta |

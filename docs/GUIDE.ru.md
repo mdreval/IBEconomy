@@ -803,6 +803,9 @@ subscriptions:
 | `exchange` · `realty` | курсы обмена · дома в продаже | `/ibholo create realty` |
 | `event` | отсчёт, потом «Начался!» | `/ibholo create event 2026-12-31 20:00 Новый год` |
 | `info` | свои строки: правила, новости | `/ibholo create rules info Правила` |
+| `custom` | своя голограмма: только ваш заголовок и строки, любые цвета, анимации и фоны | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | готовые таблички над порталами: зелёное Выживание · красная Анархия, тексты на всех языках | `/ibholo create surv world-survival` |
+| `world-hub` | **личная** табличка хаба: приветствие, онлайн всего и на каждой карте | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **личные**: каждый видит свои деньги, серию, ник | `/ibholo create balance` |
 | `button` | кнопка, открывающая меню | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ subscriptions:
 /ibholo set mine-1 icon-offset 0.3        # значок выше (-0.3 — ниже)
 /ibholo set mine-1 scale default            # вернуть как в шаблоне
 ```
+
+**Свои голограммы и фон (1.4.1).** Без CMI и DecentHolograms:
+
+```text
+/ibholo create old custom                               # пустая голограмма для своего текста
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # сколько угодно строк
+/ibholo set old background #A0202020                     # цвет (#AARRGGBB), none, default
+/ibholo set old background-mode lines                    # block — один фон, lines — полоса на каждую строку, none — без фона
+/ibholo set old line-spacing 0.2                         # расстояние между полосами (режим lines), в долях строки
+/ibholo set old padding-top 0.5                          # можно дробно: 0.3, 0.5, 1.5 (и padding-bottom)
+```
+
+`world-survival`, `world-anarchy` и `world-hub` — готовые таблички над порталами: анимированный заголовок, цветной фон, тексты на языке сервера. `world-hub` — личная: здоровается с каждым игроком по имени и показывает, сколько игроков в сети всего и на каждой карте (`%ibeco_online_maps%`). Скопируйте любую в `holograms-templates.yml` под своим именем — и сделайте такую же для своего мира. В режиме `lines` каждая строка — отдельная полоса; у личных голограмм фон всегда один.
 
 Выключить все анимации: `holograms.animations: false`. Тексты, цвета, значки и свои шаблоны — в `holograms-templates.yml`: в каждой строке можно использовать `{anim:…}`, `{bar:…}`, `{if:…}` и `%плейсхолдеры%`, в файле всё расписано.
 
@@ -903,6 +920,7 @@ subscriptions:
 - Любой денежный плейсхолдер принимает `_formatted` или `_short`: `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
 - `<валюта>` — `dollars`, `rubies`; `<карта>` — `survival_group`, `survival` или мир; `<n>` — место в топе.
 - `%ibeco_balances%` — деньги на всех картах одной строкой: `Выживание: $12,450 · Анархия: $3,200`.
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — Игроков в сети: всего · все карты одной строкой (без `no-income-maps`) · на одной карте.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Плейсхолдеры на табло</sub></p>
 
@@ -1003,7 +1021,9 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Свои торговцы, без Citizens и других плагинов: моб — житель любой профессии и биома, странствующий торговец, пиглин... — стоит на месте, поворачивается к игрокам, неуязвим, над головой анимированное имя. Клик открывает его окно. Игроки Bedrock кликают как обычно.
 
-Торговцы появляются даже там, где мобов запрещает WorldGuard или другая защита (`mob-spawning deny` на хабе). Их нельзя сдвинуть, толкнуть или ударить; если что-то сместит торговца, он вернётся на место.
+Торговцы появляются даже там, где мобов запрещает WorldGuard или другая защита (`mob-spawning deny` на хабе). Их нельзя сдвинуть, толкнуть или ударить; если что-то сместит торговца, он вернётся на место. Торговцем может быть любой моб (`/ibtrader create <id> <моб>`, Tab показывает весь список: zombie, witch, pig, panda...), кроме боссов и стоек для брони. Торговец не горит на солнце (зомби, скелеты), не превращается в другого моба (зомби в утопленника, пиглин в зомби, житель в ведьму) и не телепортируется (эндермены).
+
+**Надпись над торговцем** (1.4.1) — это шаблон голограммы `trader` в `holograms-templates.yml`, там расписана каждая настройка. Поменяли его — поменялись все торговцы: строки, цвета, анимации, ширина, фон, размер, рамка, даже личные строки с плейсхолдерами. Свой вид для части торговцев: скопируйте блок `trader`, переименуйте (`trader-vip`), `/ibe reload` и `/ibtrader set <id> label trader-vip` (`label default` — обратно, `label off` — простая надпись). В строках: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. Подсказка внизу: `/ibtrader set <id> hint off` — без неё, `hint <текст>` — своя, `hint on` — по режиму. Шаблон для всех торговцев — `traders.label-template` в `config.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # скупщик руды, уже с товарами
@@ -1038,7 +1058,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 <a id="trader-merchant"></a>
 ### Окно жителя — вещь за вещь
 
-Возьмите в руку то, что получит игрок: `/ibtrader addtrade <id> <цена> [цена2] [лимит]`. Цена — `DIAMOND:2`, `EMERALD:5` или монеты IB Economy `coin:10x5` — 5 монет по 10 карты торговца.
+Возьмите в руку то, что получит игрок: `/ibtrader addtrade <id> <цена> [цена2] [лимит]`. Цена — `DIAMOND:2`, `EMERALD:5` или монеты IB Economy `coin:10x5` — 5 монет по 10 карты торговца. **Монеты работают только на карте торговца** (1.4.1): монетный торговец принимает монеты той карты (группы карт), где стоит, поэтому карта в `/ibtrader create` не нужна. На `no-income-maps` (хаб) и при `coins.enabled: false` сделки за монеты не открываются, игрок видит, на каких картах торговец работает; админ при установке там получает предупреждение. Ставьте монетных торговцев на картах. Монеты, отданные торговцу, вычитаются из счёта выпущенных, поэтому защита от дюпа остаётся точной.
 
 <a id="trader-clerks"></a>
 ### Служащие — открывают меню

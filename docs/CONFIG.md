@@ -465,6 +465,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `holograms.height` | `1.2` | How many blocks above your feet a new hologram is placed. |
 | `holograms.separator` | `"&8&m       …"` | The `{line}` separator in templates. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Which operations count as earnings for `week` and `day`. Add `PAY_IN` to count transfers too. |
+| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — one background under the text, `lines` — a strip per line, `none` — no background; the gap between strips in parts of a line. `padding-top`/`padding-bottom` take fractions (0.5). Per hologram: `/ibholo set <name> background-mode|line-spacing|padding-top <value>`. [Own holograms](GUIDE.md#holograms). |
 
 **Public top** — a web page for players: all-time, weekly and daily top. No login.
 
@@ -758,6 +759,7 @@ Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The tra
 | `traders.animations` | `true` | Animated name above the head. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation of the name (`none` — a still name). |
 | `traders.label-background` | `"#90101018"` | Background of the name (`#AARRGGBB`, `none`). |
+| `traders.label-template` | `trader` | 1.4.1: the hologram template for the label above traders (`holograms-templates.yml`): lines, width, background, scale, box, personal lines. A trader's own: `/ibtrader set <id> label <template>`. `""` — the simple label (the two settings above). |
 | `traders.buy-to-treasury` | `true` | Money from purchases goes to the treasury. |
 | `traders.sell-from-treasury` | `false` | `true` — the treasury pays for buy-backs (no money — no sale); `false` — new money, like `/sell`. |
 
@@ -954,7 +956,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 
 Discounts don't add up: the biggest of the sale, the item of the day, the rank discount and the [event](#economy-events) discount counts. [How it looks](GUIDE.md#donation-shop).
 
-**Upgrading from 1.3.x.** `config-version` is now `12`. On the first start the sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` and `treasury.collect.auction` are added to `config.yml` with comments; your values are not touched. New hologram templates (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) and trader presets are added to `holograms-templates.yml` and `traders-templates.yml` on start and on `/ibe reload`. To get the new version of a template you already have, delete it from the file and run `/ibe reload`.
+**Upgrading from 1.3.x.** `config-version` is now `12` (1.4.0). On the first start the sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` and `treasury.collect.auction` are added to `config.yml` with comments; your values are not touched. New hologram templates (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) and trader presets are added to `holograms-templates.yml` and `traders-templates.yml` on start and on `/ibe reload`. To get the new version of a template you already have, delete it from the file and run `/ibe reload`. **Since 1.4.1** (`config-version: 13`) the first start also repairs the files once: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` and `cases-templates.yml` get the order and comments of a fresh install, every missing setting is added (your own lists — maps, quests, levels, events, rank ladders, shops — are not touched), empty values where `false` should be get `false` again, the old `coinflip:` section is removed. Your values are kept; a copy of every changed file is saved as `*.before-1.4.1`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml and shop.yml

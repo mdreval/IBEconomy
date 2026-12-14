@@ -23,7 +23,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -245,6 +247,88 @@ public final class Coins extends Feature implements Listener {
                 this.send(player, "coins-deposited", "%amount%", currency.format(entry.getValue()));
             }
         });
+    }
+
+    /**
+     * 1.4.1: монеты, отданные торговцу в окне торговли, уходят из обращения — вычитаем их из счёта выпущенных,
+     * чтобы защита от дюпа оставалась точной.
+     * 1.4.1: coins given to a merchant leave circulation — take them off the issued count so the dupe guard stays exact.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTrade(InventoryClickEvent event) {
+        if (!(event.getInventory() instanceof MerchantInventory inventory) || event.getRawSlot() != 2
+                || !(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        ItemStack result = inventory.getItem(2);
+        if (result == null || result.getType().isAir()) {
+            return;
+        }
+        Map<String, BigDecimal> before = this.coinsIn(inventory);
+        if (before.isEmpty()) {
+            return;
+        }
+        this.plugin.tasks().playerLater(player, () -> {
+            Map<String, BigDecimal> after = this.coinsIn(inventory);
+            Map<String, BigDecimal> spent = spent(before, after);
+            if (spent.isEmpty()) {
+                return;
+            }
+            this.plugin.tasks().async(() -> {
+                for (Map.Entry<String, BigDecimal> entry : spent.entrySet()) {
+                    String[] parts = entry.getKey().split(";", 2);
+                    Currency currency = this.plugin.service().currencyManager().get(parts[0]);
+                    if (currency == null) {
+                        continue;
+                    }
+                    try {
+                        this.retire(currency, parts[1], entry.getValue());
+                    } catch (SQLException exception) {
+                        this.plugin.getLogger().warning("Coins: " + exception.getMessage());
+                    }
+                }
+            });
+        }, 1L);
+    }
+
+    /** Монеты в двух ячейках цены окна торговли. / Coins in the two cost slots of the trade window. */
+    private Map<String, BigDecimal> coinsIn(MerchantInventory inventory) {
+        Map<String, BigDecimal> totals = new TreeMap<>();
+        for (int slot = 0; slot < 2; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            String[] coin = this.read(item);
+            if (coin == null) {
+                continue;
+            }
+            try {
+                totals.merge(coin[0] + ";" + coin[1], new BigDecimal(coin[2]).multiply(BigDecimal.valueOf(item.getAmount())), BigDecimal::add);
+            } catch (NumberFormatException ignored) {
+                // испорченная монета / a broken coin
+            }
+        }
+        return totals;
+    }
+
+    /** Сколько монет ушло: было минус стало (только положительное). / How many coins left: before minus after. */
+    static Map<String, BigDecimal> spent(Map<String, BigDecimal> before, Map<String, BigDecimal> after) {
+        Map<String, BigDecimal> out = new TreeMap<>();
+        for (Map.Entry<String, BigDecimal> entry : before.entrySet()) {
+            BigDecimal left = after.getOrDefault(entry.getKey(), BigDecimal.ZERO);
+            BigDecimal gone = entry.getValue().subtract(left);
+            if (gone.signum() > 0) {
+                out.put(entry.getKey(), gone);
+            }
+        }
+        return out;
+    }
+
+    /** Убрать из счёта выпущенных (не ниже нуля). / Take off the issued count (not below zero). */
+    synchronized void retire(Currency currency, String group, BigDecimal amount) throws SQLException {
+        String key = this.ledgerKey(currency, group);
+        String value = this.storage().getMeta(key);
+        BigDecimal now = value == null ? BigDecimal.ZERO : new BigDecimal(value);
+        BigDecimal next = now.subtract(amount);
+        this.storage().setMeta(key, (next.signum() < 0 ? BigDecimal.ZERO : next).toPlainString());
     }
 
     private String[] read(ItemStack item) {

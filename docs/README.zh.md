@@ -327,6 +327,7 @@
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | 公会金库 |
 | `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 |
 | `%ibeco_balances%` · `%ibeco_balances_<货币>%` | 一行显示所有地图的资金（不含 `join-message.hide-maps`） |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | 在线玩家：总数 · 各地图一行显示（不含 `no-income-maps`）· 某一地图 |
 | `%ibeco_bank%` · `%ibeco_bank_<地图>%` | 银行存款 |
 | `%ibeco_season_<地图>%` · `%ibeco_hof_<地图>_<名次>_name%` · `_value` | 赛季：最新编号；最新赛季的排行 |
 | `%ibeco_mine_<矿场>_reset%` · `%ibeco_mine_<矿场>_left%` | 矿场：距刷新时间、剩余百分比 |

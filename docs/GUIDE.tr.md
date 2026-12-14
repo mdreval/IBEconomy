@@ -803,6 +803,9 @@ Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritad
 | `exchange` · `realty` | döviz kurları · satılık evler | `/ibholo create realty` |
 | `event` | geri sayım, sonra «Başladı!» | `/ibholo create event 2026-12-31 20:00 Yılbaşı` |
 | `info` | kendi satırların: kurallar, haberler | `/ibholo create rules info Kurallar` |
+| `custom` | kendi hologramın: yalnızca başlığın ve satırların, her renk, animasyon ve arka plan | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | portalların üstüne hazır tabelalar: yeşil Hayatta Kalma · kırmızı Anarşi, metinler her dilde | `/ibholo create surv world-survival` |
+| `world-hub` | **kişisel** hub tabelası: karşılama, toplam ve her haritada çevrimiçi oyuncu | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **kişisel**: herkes kendi parasını, serisini, adını görür | `/ibholo create balance` |
 | `button` | menü açan bir düğme | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyas
 /ibholo set mine-1 icon-offset 0.3        # simge daha yukarı (-0.3 — daha aşağı)
 /ibholo set mine-1 scale default            # şablona dön
 ```
+
+**Kendi hologramların ve arka planlar (1.4.1).** CMI veya DecentHolograms olmadan:
+
+```text
+/ibholo create old custom                               # metnin için boş bir hologram
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # istediğin kadar satır
+/ibholo set old background #A0202020                     # renk (#AARRGGBB), none, default
+/ibholo set old background-mode lines                    # block — tek arka plan, lines — her satıra şerit, none — yok
+/ibholo set old line-spacing 0.2                         # şeritler arası boşluk (lines modu), satırın kesri olarak
+/ibholo set old padding-top 0.5                          # kesir olur: 0.3, 0.5, 1.5 (padding-bottom da)
+```
+
+`world-survival`, `world-anarchy` ve `world-hub` portalların üstü için hazır tabelalardır: animasyonlu başlık, renkli arka plan, metinler sunucu dilinde. `world-hub` kişiseldir: her oyuncuyu adıyla karşılar ve toplamda ve her haritada kimin çevrimiçi olduğunu gösterir (`%ibeco_online_maps%`). Kendi dünyan için herhangi birini `holograms-templates.yml` içinde kendi adınla kopyala. `lines` modunda her satır ayrı bir şerittir; kişisel hologramlarda arka plan hep tektir.
 
 Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, simgeler ve kendi şablonların `holograms-templates.yml` içinde — her satır `{anim:…}`, `{bar:…}`, `{if:…}` ve `%placeholder%` kullanabilir; dosya her şeyi açıklar.
 
@@ -903,6 +920,7 @@ Tam liste [README](README.tr.md#placeholders) içinde. Hepsi için kurallar:
 - Herhangi bir para placeholder'ı `_formatted` veya `_short` kabul eder: `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
 - `<para birimi>` — `dollars`, `rubies`; `<harita>` — `survival_group`, `survival` veya bir dünya; `<n>` — sıralamada bir yer.
 - `%ibeco_balances%` — tüm haritalardaki para tek satırda: `Hayatta Kalma: $12,450 · Anarşi: $3,200`.
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — Çevrimiçi oyuncu: toplam · her harita tek satırda (`no-income-maps` hariç) · tek haritada.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Skor tablosunda placeholder'lar</sub></p>
 
@@ -1003,7 +1021,9 @@ Hologram, tüccar ve kasa şablonları metinleri `{t:ht-top-title}` gibi anahtar
 
 Kendi tüccarların, Citizens veya başka eklenti olmadan: bir mob — her meslekten ve biyomdan köylü, gezgin tüccar, piglin... — yerinde durur, oyunculara döner, ölümsüzdür ve başının üstünde animasyonlu bir adı vardır. Tıklamak penceresini açar. Bedrock oyuncuları her zamanki gibi tıklar.
 
-Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerde bile görünür (hub'da `mob-spawning deny`). Taşınamaz, itilemez, vurulamaz; bir şey tüccarı kaydırırsa yerine döner.
+Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerde bile görünür (hub'da `mob-spawning deny`). Taşınamaz, itilemez, vurulamaz; bir şey tüccarı kaydırırsa yerine döner. Her mob tüccar olabilir (`/ibtrader create <id> <mob>`, Tab tüm listeyi gösterir: zombie, witch, pig, panda...), bosslar ve zırh standları hariç. Tüccar güneşte yanmaz (zombiler, iskeletler), başka moba dönüşmez (zombi boğulmuşa, piglin zombiye, köylü cadıya) ve ışınlanmaz (endermanlar).
+
+**Tüccarın üstündeki yazı** (1.4.1) bir hologram şablonudur — `holograms-templates.yml` içindeki `trader`, her ayar orada açıklanır. Onu değiştirin, tüm tüccarlar değişsin: satırlar, renkler, animasyonlar, genişlik, arka plan, boyut, çerçeve, hatta placeholder'lı kişisel satırlar. Bazı tüccarlara kendi görünüm: `trader` bloğunu kopyalayın, adını değiştirin (`trader-vip`), `/ibe reload` ve `/ibtrader set <id> label trader-vip` (`label default` — geri, `label off` — basit yazı). Satırlarda: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. Alttaki ipucu: `/ibtrader set <id> hint off` — yok, `hint <metin>` — kendi, `hint on` — moda göre. Tüm tüccarların şablonu — `config.yml` içinde `traders.label-template`.
 
 ```text
 /ibtrader create miner ore-buyer       # maden alıcısı, eşyalarıyla birlikte
@@ -1038,7 +1058,7 @@ Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [a
 <a id="trader-merchant"></a>
 ### Köylü penceresi — eşyaya eşya
 
-Oyuncunun alacağını eline al: `/ibtrader addtrade <id> <fiyat> [fiyat2] [limit]`. Fiyat `DIAMOND:2`, `EMERALD:5` ya da IB Economy paraları `coin:10x5` — tüccarın haritasından 10'luk 5 para.
+Oyuncunun alacağını eline al: `/ibtrader addtrade <id> <fiyat> [fiyat2] [limit]`. Fiyat `DIAMOND:2`, `EMERALD:5` ya da IB Economy paraları `coin:10x5` — tüccarın haritasından 10'luk 5 para. **Sikkeler yalnızca tüccarın haritasında geçer** (1.4.1): sikke tüccarı durduğu haritanın (harita grubunun) sikkelerini alır, bu yüzden `/ibtrader create` için harita gerekmez. `no-income-maps` (hub) üzerinde ve `coins.enabled: false` iken sikke takasları açılmaz, oyuncu tüccarın hangi haritalarda çalıştığını görür; yönetici onu oraya koyarken uyarı alır. Sikke tüccarlarını haritalara koyun. Tüccara verilen sikkeler basılan sikke sayısından düşülür, böylece kopyalama koruması kesin kalır.
 
 <a id="trader-clerks"></a>
 ### Görevliler — menü açar

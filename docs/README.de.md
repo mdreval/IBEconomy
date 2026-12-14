@@ -327,6 +327,7 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clankasse |
 | `%ibeco_pay_left[_<Währung>]%` | Wie viel heute noch überwiesen werden kann |
 | `%ibeco_balances%` · `%ibeco_balances_<Währung>%` | Geld auf jeder Map in einer Zeile (ohne `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Spieler online: gesamt · jede Karte in einer Zeile (ohne `no-income-maps`) · auf einer Karte |
 | `%ibeco_bank%` · `%ibeco_bank_<Map>%` | Bankguthaben |
 | `%ibeco_season_<Karte>%` · `%ibeco_hof_<Karte>_<Platz>_name%` · `_value` | Saisons: letzte Nummer; Rangliste der letzten Saison |
 | `%ibeco_mine_<Mine>_reset%` · `%ibeco_mine_<Mine>_left%` | Mine: Zeit bis zum Auffüllen, % übrig |

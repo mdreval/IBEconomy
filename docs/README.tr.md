@@ -327,6 +327,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Klan bankası |
 | `%ibeco_pay_left[_<para birimi>]%` | Bugün daha ne kadar gönderilebilir |
 | `%ibeco_balances%` · `%ibeco_balances_<para birimi>%` | Tüm haritalardaki para tek satırda (`join-message.hide-maps` hariç) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Çevrimiçi oyuncu: toplam · her harita tek satırda (`no-income-maps` hariç) · tek haritada |
 | `%ibeco_bank%` · `%ibeco_bank_<harita>%` | Bankadaki birikim |
 | `%ibeco_season_<harita>%` · `%ibeco_hof_<harita>_<sıra>_name%` · `_value` | Sezonlar: son numara; son sezonun sıralaması |
 | `%ibeco_mine_<maden>_reset%` · `%ibeco_mine_<maden>_left%` | Maden: dolmaya kalan süre, kalan % |

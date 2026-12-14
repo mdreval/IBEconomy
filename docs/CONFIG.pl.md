@@ -467,6 +467,7 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `holograms.height` | `1.2` | Ile bloków nad stopami stawiany jest nowy hologram. |
 | `holograms.separator` | `"&8&m       …"` | Linia `{line}` w szablonach. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Które operacje liczą się jako zarobek dla `week` i `day`. Dodaj `PAY_IN`, by liczyć też przelewy. |
+| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — jedno tło pod tekstem, `lines` — pasek na każdą linię, `none` — bez tła; odstęp między paskami w częściach linii. `padding-top`/`padding-bottom` mogą być ułamkowe (0.5). Dla jednego hologramu: `/ibholo set <nazwa> background-mode|line-spacing|padding-top <wartość>`. [Własne hologramy](GUIDE.pl.md#holograms). |
 
 **Publiczny top** — strona dla graczy: top wszech czasów, tygodnia i dnia. Bez logowania.
 
@@ -763,6 +764,7 @@ Własni handlarze bez innych pluginów: `/ibtrader create <id> [szablon|mob]`. H
 | `traders.animations` | `true` | Animowana nazwa nad głową. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animacja nazwy (`none` — nieruchoma). |
 | `traders.label-background` | `"#90101018"` | Tło nazwy (`#AARRGGBB`, `none`). |
+| `traders.label-template` | `trader` | 1.4.1: szablon hologramu dla napisu nad handlarzami (`holograms-templates.yml`): linie, szerokość, tło, rozmiar, ramka, linie osobiste. Własny handlarza: `/ibtrader set <id> label <szablon>`. `""` — prosty napis (dwa ustawienia wyżej). |
 | `traders.buy-to-treasury` | `true` | Pieniądze z zakupów idą do skarbca. |
 | `traders.sell-from-treasury` | `false` | `true` — skarbiec płaci za skup (brak pieniędzy — brak transakcji); `false` — nowe pieniądze, jak `/sell`. |
 
@@ -960,7 +962,7 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 
 Zniżki się nie sumują: liczy się największa z promocji, przedmiotu dnia, zniżki rangi i zniżki [wydarzenia](#economy-events). [Jak to wygląda](GUIDE.pl.md#donation-shop).
 
-**Aktualizacja z 1.3.x.** `config-version` to teraz `12`. Przy pierwszym starcie do `config.yml` dodawane są z komentarzami sekcje `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` i `treasury.collect.auction`; twoje wartości nie są ruszane. Nowe szablony hologramów (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) i handlarzy trafiają do `holograms-templates.yml` i `traders-templates.yml` przy starcie i `/ibe reload`. Aby dostać nową wersję szablonu, który już masz, usuń go z pliku i wykonaj `/ibe reload`.
+**Aktualizacja z 1.3.x.** `config-version` to teraz `12` (1.4.0). Przy pierwszym starcie do `config.yml` dodawane są z komentarzami sekcje `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` i `treasury.collect.auction`; twoje wartości nie są ruszane. Nowe szablony hologramów (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) i handlarzy trafiają do `holograms-templates.yml` i `traders-templates.yml` przy starcie i `/ibe reload`. Aby dostać nową wersję szablonu, który już masz, usuń go z pliku i wykonaj `/ibe reload`. **Od 1.4.1** (`config-version: 13`) pierwszy start dodatkowo raz naprawia pliki: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` i `cases-templates.yml` dostają kolejność i komentarze nowej instalacji, każde brakujące ustawienie jest dopisywane (twoje listy — mapy, zadania, poziomy, wydarzenia, drabiny rang, sklepy — nie są ruszane), puste wartości tam, gdzie powinno być `false`, znów dostają `false`, stara sekcja `coinflip:` jest usuwana. Twoje wartości zostają; kopia każdego zmienionego pliku to `*.before-1.4.1`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml i shop.yml

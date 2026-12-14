@@ -467,6 +467,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `holograms.height` | `1.2` | Combien de blocs au-dessus de vos pieds un nouvel hologramme est placé. |
 | `holograms.separator` | `"&8&m       …"` | La ligne `{line}` des modèles. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Opérations comptées comme gains pour `week` et `day`. Ajoutez `PAY_IN` pour compter aussi les transferts. |
+| `holograms-templates.yml` : `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1 : `block` — un fond sous le texte, `lines` — une bande par ligne, `none` — aucun ; l'écart entre bandes en parts de ligne. `padding-top`/`padding-bottom` acceptent des fractions (0.5). Par hologramme : `/ibholo set <nom> background-mode|line-spacing|padding-top <valeur>`. [Hologrammes personnels](GUIDE.fr.md#holograms). |
 
 **Top public** — une page web pour les joueurs : top de tous les temps, de la semaine et du jour. Sans connexion.
 
@@ -763,6 +764,7 @@ Des marchands à vous sans autre plugin : `/ibtrader create <id> [modèle|mob]`.
 | `traders.animations` | `true` | Nom animé au-dessus de la tête. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation du nom (`none` — fixe). |
 | `traders.label-background` | `"#90101018"` | Fond du nom (`#AARRGGBB`, `none`). |
+| `traders.label-template` | `trader` | 1.4.1 : le modèle d'hologramme de l'étiquette au-dessus des marchands (`holograms-templates.yml`) : lignes, largeur, fond, taille, cadre, lignes personnelles. Propre à un marchand : `/ibtrader set <id> label <modèle>`. `""` — l'étiquette simple (les deux réglages ci-dessus). |
 | `traders.buy-to-treasury` | `true` | L'argent des achats va au trésor. |
 | `traders.sell-from-treasury` | `false` | `true` — le trésor paie les rachats (pas d'argent — pas d'échange) ; `false` — argent neuf, comme `/sell`. |
 
@@ -960,7 +962,7 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 
 Les remises ne s'additionnent pas : la plus grande compte, entre la promotion, l'article du jour, la remise de rang et celle de l'[événement](#economy-events). [À quoi ça ressemble](GUIDE.fr.md#donation-shop).
 
-**Mise à jour depuis 1.3.x.** `config-version` vaut maintenant `12`. Au premier démarrage, les sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` et `treasury.collect.auction` sont ajoutées à `config.yml` avec leurs commentaires ; vos valeurs ne sont pas touchées. Les nouveaux modèles d'hologrammes (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) et de marchands sont ajoutés à `holograms-templates.yml` et `traders-templates.yml` au démarrage et à `/ibe reload`. Pour la nouvelle version d'un modèle que vous avez déjà, supprimez-le du fichier puis faites `/ibe reload`.
+**Mise à jour depuis 1.3.x.** `config-version` vaut maintenant `12` (1.4.0). Au premier démarrage, les sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` et `treasury.collect.auction` sont ajoutées à `config.yml` avec leurs commentaires ; vos valeurs ne sont pas touchées. Les nouveaux modèles d'hologrammes (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) et de marchands sont ajoutés à `holograms-templates.yml` et `traders-templates.yml` au démarrage et à `/ibe reload`. Pour la nouvelle version d'un modèle que vous avez déjà, supprimez-le du fichier puis faites `/ibe reload`. **Depuis 1.4.1** (`config-version: 13`) le premier démarrage répare aussi les fichiers une fois : `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` et `cases-templates.yml` reçoivent l'ordre et les commentaires d'une installation neuve, chaque réglage manquant est ajouté (vos propres listes — cartes, quêtes, niveaux, événements, échelles de rangs, boutiques — ne sont pas touchées), les valeurs vides là où `false` devrait être redeviennent `false`, l'ancienne section `coinflip:` est retirée. Vos valeurs sont gardées ; une copie de chaque fichier modifié est enregistrée en `*.before-1.4.1`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml et shop.yml

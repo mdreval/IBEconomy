@@ -327,6 +327,7 @@
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Скарбниця клану |
 | `%ibeco_pay_left[_<валюта>]%` | Скільки ще можна переказати сьогодні |
 | `%ibeco_balances%` · `%ibeco_balances_<валюта>%` | Гроші на всіх картах одним рядком (без `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Гравців онлайн: загалом · усі карти одним рядком (без `no-income-maps`) · на одній карті |
 | `%ibeco_bank%` · `%ibeco_bank_<карта>%` | Вклад у банку |
 | `%ibeco_season_<карта>%` · `%ibeco_hof_<карта>_<місце>_name%` · `_value` | Сезони: номер останнього; топ останнього сезону |
 | `%ibeco_mine_<шахта>_reset%` · `%ibeco_mine_<шахта>_left%` | Шахта: до оновлення, скільки % залишилось |

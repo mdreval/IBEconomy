@@ -803,6 +803,9 @@ Built in (TextDisplay, no hologram plugin), any number, on any map. Stand where 
 | `exchange` · `realty` | exchange rates · houses on the market | `/ibholo create realty` |
 | `event` | a countdown, then "Started!" | `/ibholo create event 2026-12-31 20:00 New Year` |
 | `info` | your own lines: rules, news | `/ibholo create rules info Rules` |
+| `custom` | your own hologram: only your title and lines, any colours, animations and backgrounds | `/ibholo create old custom` |
+| `world-survival` · `world-anarchy` | ready signs above portals: green Survival · red Anarchy, the texts in every language | `/ibholo create surv world-survival` |
+| `world-hub` | **personal** hub sign: hello, players online in total and on every map | `/ibholo create hubinfo world-hub` |
 | `balance` · `daily` · `welcome` | **personal**: everyone sees own money, streak, name | `/ibholo create balance` |
 | `button` | a button that opens a menu | `/ibholo create button shop` |
 
@@ -851,6 +854,20 @@ Every template has a gradient title, a separator, a spinning item above it, a ba
 /ibholo set mine-1 icon-offset 0.3        # the icon higher (-0.3 — lower)
 /ibholo set mine-1 scale default            # back to the template
 ```
+
+**Own holograms and backgrounds (1.4.1).** No CMI or DecentHolograms needed:
+
+```text
+/ibholo create old custom                               # an empty hologram for your text
+/ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
+/ibholo text old add &fA small map for experiments      # as many lines as you like
+/ibholo set old background #A0202020                     # colour (#AARRGGBB), none, default
+/ibholo set old background-mode lines                    # block — one background, lines — a strip per line, none — none
+/ibholo set old line-spacing 0.2                         # the gap between strips (lines mode), in parts of a line
+/ibholo set old padding-top 0.5                          # fractions work: 0.3, 0.5, 1.5 (padding-bottom too)
+```
+
+`world-survival`, `world-anarchy` and `world-hub` are ready signs above portals: an animated title, a coloured background, the texts in the server language. `world-hub` is personal: it greets every player by name and shows who is online in total and on every map (`%ibeco_online_maps%`). Copy any of them in `holograms-templates.yml` under your own name to make one for your own world. In the `lines` mode every line is a separate strip; personal holograms always use one background.
 
 All animations off: `holograms.animations: false`. Texts, colours, icons and your own templates are in `holograms-templates.yml` — every line can use `{anim:…}`, `{bar:…}`, `{if:…}` and `%placeholders%`; the file explains each of them.
 
@@ -903,6 +920,7 @@ The full list is in the [README](../README.md#placeholders). Rules for all of th
 - Every money placeholder accepts `_formatted` or `_short`: `%ibeco_treasury_formatted%`, `%ibeco_bounty_short%`.
 - `<currency>` — `dollars`, `rubies`; `<map>` — `survival_group`, `survival` or a world; `<n>` — a place in the top.
 - `%ibeco_balances%` — money on every map in one line: `Survival: $12,450 · Anarchy: $3,200`.
+- `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` — Players online: total · every map in one line (without `no-income-maps`) · on one map.
 
 <p align="center"><a href="images/screenshots/08-placeholders.png"><img src="images/screenshots/08-placeholders.png" width="420"></a><br><sub>Placeholders on a scoreboard</sub></p>
 
@@ -1003,7 +1021,9 @@ The templates of holograms, traders and cases show texts through keys like `{t:h
 
 Own traders, no Citizens or other plugin: a mob — a villager of any profession and biome, a wandering trader, a piglin... — stands still, turns to players, can't be hurt and has an animated name above it. A click opens its window. Bedrock players click them as usual.
 
-Traders appear even where WorldGuard or another protection forbids mobs (`mob-spawning deny` in the hub). They can't be moved, pushed or hurt; if something shifts one, it goes back.
+Traders appear even where WorldGuard or another protection forbids mobs (`mob-spawning deny` in the hub). They can't be moved, pushed or hurt; if something shifts one, it goes back. Any mob can be a trader (`/ibtrader create <id> <mob>`, Tab shows the whole list: zombie, witch, pig, panda...), except bosses and armor stands. A trader doesn't burn in the sun (zombies, skeletons), doesn't turn into another mob (a zombie into a drowned, a piglin into a zombie, a villager into a witch) and doesn't teleport (endermen).
+
+**The label above a trader** (1.4.1) is a hologram template — `trader` in `holograms-templates.yml`, it explains every setting. Change it and all traders change: lines, colours, animations, width, background, scale, the box, even personal lines with placeholders. Your own look for some traders: copy the `trader` block, rename it (`trader-vip`), `/ibe reload` and `/ibtrader set <id> label trader-vip` (`label default` — back, `label off` — the simple label). In lines: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. The bottom hint: `/ibtrader set <id> hint off` — none, `hint <text>` — your own, `hint on` — by the mode. The template for all traders — `traders.label-template` in `config.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # an ore buyer, already with goods
@@ -1038,7 +1058,7 @@ Hold an item and type `/ibtrader additem <id> <buy price> <buy-back price> [amou
 <a id="trader-merchant"></a>
 ### Villager window — item for item
 
-Hold what the player gets and type `/ibtrader addtrade <id> <cost> [cost2] [limit]`. A cost is `DIAMOND:2`, `EMERALD:5` or IB Economy coins `coin:10x5` — 5 coins of 10 of the trader's map.
+Hold what the player gets and type `/ibtrader addtrade <id> <cost> [cost2] [limit]`. A cost is `DIAMOND:2`, `EMERALD:5` or IB Economy coins `coin:10x5` — 5 coins of 10 of the trader's map. **Coins work only on the trader's own map** (1.4.1): a coin merchant takes the coins of the map (map group) where it stands, so no map is needed in `/ibtrader create`. On `no-income-maps` (the hub) and with `coins.enabled: false` the coin trades don't open, the player sees on which maps the merchant works; the admin gets a warning when placing it there. Place coin merchants on the maps. Coins given to a merchant are taken off the count of issued coins, so the dupe guard stays exact.
 
 <a id="trader-clerks"></a>
 ### Clerks — open a menu

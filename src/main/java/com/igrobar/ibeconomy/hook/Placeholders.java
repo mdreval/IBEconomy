@@ -25,6 +25,39 @@ public final class Placeholders {
         }
     }
 
+    /** Игроков в сети на каждой карте. / Players online on every map. */
+    public static java.util.Map<String, Integer> onlineByMap(IBEconomy plugin) {
+        java.util.Map<String, Integer> out = new java.util.HashMap<>();
+        for (org.bukkit.entity.Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+            try {
+                out.merge(plugin.service().groups().groupOf(online.getWorld().getName()), 1, Integer::sum);
+            } catch (RuntimeException ignored) {
+                // мир выгружается / the world is unloading
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Карты с игроками: «Анархия 5 · Вирус 2». Без карт из no-income-maps (хаб). / Maps with players, without no-income maps.
+     */
+    public static String onlineMaps(IBEconomy plugin) {
+        java.util.Map<String, Integer> counts = onlineByMap(plugin);
+        java.util.Set<String> skip = new java.util.HashSet<>();
+        for (String entry : plugin.getConfig().getStringList("no-income-maps")) {
+            String resolved = plugin.service().groups().resolve(entry);
+            skip.add(resolved == null ? entry : resolved);
+        }
+        List<String> parts = new java.util.ArrayList<>();
+        for (String group : plugin.service().groups().asMap().keySet()) {
+            if (skip.contains(group) || group.equalsIgnoreCase("default")) {
+                continue;
+            }
+            parts.add("&f" + plugin.groupDisplayName(group) + " &a" + counts.getOrDefault(group, 0));
+        }
+        return String.join(" &8• ", parts);
+    }
+
     private static final class Impl {
         private final IBEconomy plugin;
 
@@ -43,6 +76,18 @@ public final class Placeholders {
             end--;
         }
         switch (parts[0]) {
+            case "online": {
+                // 1.4.1: %ibeco_online%, %ibeco_online_maps% (каждая карта), %ibeco_online_<карта>%
+                if (end == 1) {
+                    return String.valueOf(org.bukkit.Bukkit.getOnlinePlayers().size());
+                }
+                String map = String.join("_", java.util.Arrays.copyOfRange(parts, 1, end));
+                if (map.equals("maps")) {
+                    return onlineMaps(this.plugin);
+                }
+                String group = service.groups().resolve(map);
+                return String.valueOf(onlineByMap(this.plugin).getOrDefault(group == null ? map : group, 0));
+            }
             case "balance": {
                 if (player == null) {
                     return "";

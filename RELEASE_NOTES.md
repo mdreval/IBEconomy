@@ -1,69 +1,65 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.4.0" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.4.1" alt="IB Economy"></p>
 
-## IB Economy 1.4.0
+## IB Economy 1.4.1
 
 **English**
 
-A big update: an auction with mail, quests, a season pass, economy events and shop promotions. Replace the jar and restart the server. You can update from any 1.3.x straight to 1.4.0: the new sections are added to `config.yml` by themselves, your values stay.
+Advanced holograms and fixes. Replace the jar and restart the server: on the first start the plugin checks and repairs its files by itself.
 
-**Auction `/ah` (`/auction`) and mail `/mail`**
-- **Every map has its own auction:** Anarchy lots are sold for Anarchy money and only on Anarchy, the tax goes to that map's treasury. In the hub the auction doesn't open and says on which maps it works (`auction.disabled-maps: [hub]`).
-- **Dollars or rubies:** `/ah sell 500`, `/ah sell 500 32` (part of the stack), `/ah sell 40 rubies`.
-- **Auctions with bids:** `/ah bid 1000` — the next bid is +5%, the outbid player gets the money back at once, a bid in the last 60 seconds extends the auction.
-- **A menu in a frame:** 28 lots per page, categories, sorting (new, cheap, expensive, ending), search, a player's store (`/ah player <name>`), my lots (click — remove, Shift+click — new price).
-- **Limit and tax by rank:** `auction.limits` and `auction.tax` are ladders of any permissions — VIP 7 lots and 4% tax … Ultra 20 lots and 1%, your own groups too. A player with several ranks gets the best values.
-- **Mail:** bought items that didn't fit, removed, expired and won lots come to `/mail` of their map; `/mail send <player> [note]` — a parcel from your hand, even offline.
-- Admin: `/ah admin list|remove|clear`. Hologram `/ibholo create auction`, button/NPC actions `auction` and `mail`.
-- **Top sellers per map:** `/ibholo create auction-top anarchy`; **top quest players:** `/ibholo create quests-top anarchy` (this month).
-- **From the hub:** `/ibholo create auction anarchy`, `/ah anarchy` or the action `auction:anarchy` open the Anarchy auction anywhere — buy and bid for Anarchy money, items go to Anarchy mail.
+**Advanced holograms — your own holograms without CMI or DecentHolograms**
+- `/ibholo create <name> custom`, then `/ibholo text <name> title <text>` and `/ibholo text <name> add <line>` — any title and lines with colours, `{anim:...}` animations and placeholders.
+- **Background modes:** `background-mode block` — one background under all the text (as before), `lines` — every line on its own strip, `none` — no background. `line-spacing` — the gap between strips.
+- **Fractional padding:** `padding-top` / `padding-bottom` take `0.3`, `0.5`, `1.5` — no more jumping by a whole line.
+- **Ready signs above portals:** `world-survival` (green), `world-anarchy` (red), `world-hub` (personal: greets every player, shows who is online on every map). The texts are in every server language.
+- **New placeholders:** `%ibeco_online%`, `%ibeco_online_maps%`, `%ibeco_online_<map>%`.
+- Every setting works per hologram: `/ibholo set <name> background-mode|line-spacing|padding-top|padding-bottom <value>`.
 
-**Quests `/quests`** — 3 daily and 2 weekly quests per player, a separate set and progress on every map (`quests.maps`), from a pool in `config.yml`: earn with `/sell`, mine ore or diamonds, kill mobs, open cases, sell or buy at the auction, play the casino, claim the daily reward. Rewards: money on the map, commands, season pass XP. Hologram `/ibholo create quests`.
+**One-time file repair** — on the first start 1.4.1 checks `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` and `cases-templates.yml`:
+- sections and settings go in the order of a fresh 1.4.1 install, with fresh comments;
+- every missing setting is added, at every level (for example `sell.floating`, new `treasury.collect` lines, `[SellAll]` signs), your own lists (maps, quests, levels, events, rank ladders, shops) are not touched;
+- empty values where `false` should be (`enabled:` with nothing after it) get `false` again — before, an empty value could mean `true` (for example raids and the shield on Survival privates);
+- the old `coinflip:` section (moved to `casino.coinflip` in 1.3.3) is removed;
+- **your values are kept**; a copy of every changed file is saved next to it as `*.before-1.4.1`, the console lists what was done.
 
-**Season pass `/pass`** — quest XP raises the level; every level has a free reward and a premium one for `group.vip` (and higher ranks). `pass.mode: per-map` — its own pass on every map from `pass.maps` (own XP, rewards, money; `map-levels.<map>` for own rewards); `server` — one pass, money to the map where the player claims, in the hub the player picks a map with a chat button. 10 levels out of the box with money, rubies and case keys; a new season every month. `/pass addxp <player> <xp>` for admins. Hologram `/ibholo create pass`.
+**The coin merchant works only on its own map**
+- A coin merchant (the `coin-merchant` preset or any villager window with `coin:` costs) takes only the coins of the map (map group) where it stands. No map is needed in `/ibtrader create`.
+- On `no-income-maps` (the hub) and with `coins.enabled: false` the coin trades don't open: before, the window opened but no trade went through. Now the player sees on which maps the merchant works.
+- Placing a coin merchant in the hub, the admin gets a warning with the maps where coins work.
+- Item-for-item trades (diamonds for emeralds) work everywhere as before.
 
-**Economy events** — by schedule: double money for mobs and ore, higher `/sell` prices, double quest XP, a donation shop discount, a casino happy hour. Start and end in chat. Three examples, off by default: double weekend, Friday sale, casino happy hour. Hologram `/ibholo create eco-event`; `/events` or a click on it lists every event (`economy-events.click: chat|menu`).
+**Traders from any mob** — Tab in `/ibtrader create <id> <mob>` and `/ibtrader set <id> entity` shows every mob (zombie, witch, pig, panda...), bosses and armor stands excluded. A trader no longer burns in the sun (zombies, skeletons), doesn't turn into another mob (a zombie into a drowned, a piglin into a zombie, a villager into a witch from lightning) and doesn't teleport (endermen).
 
-**Donation shop promotions** — `sale: {percent: 30, until: "2026-12-31 23:59"}` on an item, `stock: 100` (only 100 for the whole server), `daily-deal: {percent: 20}` on a shop — the item of the day. The best of rank discount, sale, item of the day and event discount counts.
+**The label above a trader is a hologram template** — `trader` in `holograms-templates.yml` (every setting explained there): lines, colours, animations, width, background, scale, box, personal lines. All traders use it (`traders.label-template`); a trader's own: copy the block under another name and `/ibtrader set <id> label <template>`. The bottom hint: `/ibtrader set <id> hint off|on|<text>`. It looks the same as before until you change it.
 
-**Named shops from the hub:** `/ibholo create shop-prizes anarchy`, `/donateshop prizes anarchy` or `shop:prizes:anarchy` — a shop without its own map opens for the given map.
-
-**New trader presets** (added to `traders-templates.yml` by themselves): auctioneer, postman, quest-giver, pass-keeper, event-herald, shop-clerk, case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift — `/ibtrader create <id> auctioneer`.
-
-**The bank and term deposits are closed in the hub** (`no-income-maps`): no deposits and no interest there.
-
-**Floating `/sell` prices per map** — `sell.floating.per-map: true`: wheat sold on Anarchy gets cheaper only on Anarchy.
-
-New permissions: `ibeconomy.auction`, `ibeconomy.auction.admin`, `ibeconomy.quests`, `ibeconomy.pass`, `ibeconomy.pass.admin`, `ibeconomy.events`. Placeholders take a map at the end: `%ibeco_pass_level_anarchy%`. New placeholders: `%ibeco_auction_lots|limit|mail|has_mail|total|all%`, `%ibeco_quests_daily_done|daily_total|weekly_done|weekly_total%`, `%ibeco_pass_level|max|xp|season%`, `%ibeco_event_active|on|left|next|next_in%`. Everything is in the guide in 10 languages.
+**Dupe protection for coins** — coins given to a merchant are now taken off the count of issued coins, so `/coins deposit` stays exact.
 
 **Русский**
 
-Большое обновление: аукцион с почтой, задания, сезонный пропуск, экономические ивенты и акции магазина. Замените jar и перезапустите сервер. Обновляться можно с любой 1.3.x сразу на 1.4.0: новые разделы допишутся в `config.yml` сами, ваши значения останутся.
+Улучшенные голограммы и исправления. Замените jar и перезапустите сервер: при первом запуске плагин сам проверит и починит свои файлы.
 
-**Аукцион `/ah` (`/auction`) и почта `/mail`**
-- **У каждой карты свой аукцион:** лоты Анархии продаются за деньги Анархии и только на Анархии, налог идёт в казну этой карты. В хабе аукцион не открывается и пишет, на каких картах он работает (`auction.disabled-maps: [hub]`).
-- **Доллары или рубины:** `/ah sell 500`, `/ah sell 500 32` (часть стака), `/ah sell 40 rubies`.
-- **Торги со ставками:** `/ah bid 1000` — следующая ставка +5%, перебитому деньги возвращаются сразу, ставка в последние 60 секунд продлевает торги.
-- **Меню в рамке:** 28 лотов на странице, категории, сортировка (новые, дешёвые, дорогие, скоро закончатся), поиск, витрина игрока (`/ah player <ник>`), мои лоты (клик — снять, Shift+клик — новая цена).
-- **Лимит и налог по рангу:** `auction.limits` и `auction.tax` — лестницы любых прав: VIP 7 лотов и 4% налога … Ultra 20 лотов и 1%, свои группы тоже. Игроку с несколькими рангами берутся лучшие значения.
-- **Почта:** купленное, что не влезло, снятые, истёкшие и выигранные лоты приходят в `/mail` своей карты; `/mail send <игрок> [записка]` — посылка из руки, даже офлайн.
-- Админ: `/ah admin list|remove|clear`. Голограмма `/ibholo create auction`, действия кнопок/NPC `auction` и `mail`.
-- **Лучшие продавцы карты:** `/ibholo create auction-top anarchy`; **лучшие в заданиях:** `/ibholo create quests-top anarchy` (за месяц).
-- **Из хаба:** `/ibholo create auction anarchy`, `/ah anarchy` или действие `auction:anarchy` открывают аукцион Анархии где угодно — покупать и ставить за деньги Анархии, предметы приходят в почту Анархии.
+**Улучшенные голограммы — свои голограммы без CMI и DecentHolograms**
+- `/ibholo create <имя> custom`, затем `/ibholo text <имя> title <текст>` и `/ibholo text <имя> add <строка>` — любой заголовок и строки с цветами, анимациями `{anim:...}` и плейсхолдерами.
+- **Режимы фона:** `background-mode block` — один фон под всем текстом (как раньше), `lines` — у каждой строки своя полоса, `none` — без фона. `line-spacing` — расстояние между полосами.
+- **Дробные отступы:** `padding-top` / `padding-bottom` принимают `0.3`, `0.5`, `1.5` — больше не скачет сразу на целую строку.
+- **Готовые таблички над порталами:** `world-survival` (зелёная), `world-anarchy` (красная), `world-hub` (личная: здоровается с каждым игроком, показывает онлайн на каждой карте). Тексты на всех языках сервера.
+- **Новые плейсхолдеры:** `%ibeco_online%`, `%ibeco_online_maps%`, `%ibeco_online_<map>%`.
+- Каждая настройка работает и у одной голограммы: `/ibholo set <имя> background-mode|line-spacing|padding-top|padding-bottom <значение>`.
 
-**Задания `/quests`** — 3 ежедневных и 2 еженедельных задания каждому игроку, отдельный набор и прогресс на каждой карте (`quests.maps`), из пула в `config.yml`: заработать на `/sell`, добыть руду или алмазы, убить мобов, открыть кейсы, продать или купить на аукционе, сыграть в казино, забрать ежедневную награду. Награды: деньги на карте, команды, опыт сезонного пропуска. Голограмма `/ibholo create quests`.
+**Разовая починка файлов** — при первом запуске 1.4.1 проверяет `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` и `cases-templates.yml`:
+- разделы и настройки встают в порядке новой установки 1.4.1, со свежими комментариями;
+- дописываются все недостающие настройки на всех уровнях (например `sell.floating`, новые строки `treasury.collect`, таблички `[SellAll]`); ваши списки (карты, задания, уровни, ивенты, лестницы рангов, магазины) не трогаются;
+- пустые значения там, где должно быть `false` (`enabled:` без ничего), снова получают `false` — раньше пустое значение могло означать `true` (например, рейды и щит у приватов Выживания);
+- удаляется старый раздел `coinflip:` (перенесён в `casino.coinflip` ещё в 1.3.3);
+- **ваши значения сохраняются**; копия каждого изменённого файла лежит рядом как `*.before-1.4.1`, в консоли видно, что сделано.
 
-**Сезонный пропуск `/pass`** — опыт за задания поднимает уровень; на каждом уровне бесплатная награда и премиум для `group.vip` (и старших рангов). `pass.mode: per-map` — свой пропуск на каждой карте из `pass.maps` (свой опыт, награды, деньги; `map-levels.<карта>` — свои награды); `server` — один пропуск, деньги на карту, где игрок забирает награду, в хабе он выбирает карту кнопкой в чате. Из коробки 10 уровней с деньгами, рубинами и ключами кейсов; новый сезон каждый месяц. `/pass addxp <игрок> <опыт>` для админов. Голограмма `/ibholo create pass`.
+**Монетный торговец работает только на своей карте**
+- Монетный торговец (заготовка `coin-merchant` или любое окно жителя с ценой `coin:`) принимает только монеты той карты (группы карт), где стоит. Карта в `/ibtrader create` не нужна.
+- На `no-income-maps` (хаб) и при `coins.enabled: false` сделки за монеты не открываются: раньше окно открывалось, но обмен не проходил. Теперь игрок видит, на каких картах торговец работает.
+- Если поставить монетного торговца в хабе, админ получает предупреждение со списком карт, где работают монеты.
+- Обмен вещь на вещь (алмазы на изумруды) работает везде, как раньше.
 
-**Экономические ивенты** — по расписанию: двойные деньги за мобов и руду, выше цены `/sell`, двойной опыт заданий, скидка в донат-магазине, счастливый час казино. Начало и конец — в чате. Три примера, выключены: двойные выходные, пятничная распродажа, счастливый час казино. Голограмма `/ibholo create eco-event`; `/events` или клик по ней показывают все ивенты (`economy-events.click: chat|menu`).
+**Торговцы из любого моба** — Tab в `/ibtrader create <id> <моб>` и `/ibtrader set <id> entity` показывает всех мобов (zombie, witch, pig, panda...), кроме боссов и стоек для брони. Торговец больше не горит на солнце (зомби, скелеты), не превращается в другого моба (зомби в утопленника, пиглин в зомби, житель в ведьму от молнии) и не телепортируется (эндермены).
 
-**Акции донат-магазина** — `sale: {percent: 30, until: "2026-12-31 23:59"}` у товара, `stock: 100` (всего 100 на весь сервер), `daily-deal: {percent: 20}` у магазина — товар дня. Берётся лучшая из скидок: по рангу, акция, товар дня, ивент.
+**Надпись над торговцем — шаблон голограммы** — `trader` в `holograms-templates.yml` (там расписана каждая настройка): строки, цвета, анимации, ширина, фон, размер, рамка, личные строки. Им пользуются все торговцы (`traders.label-template`); свой у торговца: скопируйте блок под другим именем и `/ibtrader set <id> label <шаблон>`. Подсказка внизу: `/ibtrader set <id> hint off|on|<текст>`. Пока шаблон не меняли, надпись выглядит как раньше.
 
-**Магазины с именем из хаба:** `/ibholo create shop-prizes anarchy`, `/donateshop prizes anarchy` или `shop:prizes:anarchy` — магазин без своей карты открывается для указанной карты.
-
-**Новые заготовки торговцев** (сами допишутся в `traders-templates.yml`): аукционист, почтальон, задания, сезонный пропуск, глашатай ивентов, донат-магазин, хранитель кейсов, скупщик, охотник за головами, страховщик, ежедневный подарок — `/ibtrader create <id> auctioneer`.
-
-**Банк и срочные вклады закрыты в хабе** (`no-income-maps`): там нельзя положить деньги и не капают проценты.
-
-**Плавающие цены `/sell` для каждой карты** — `sell.floating.per-map: true`: пшеница, проданная на Анархии, дешевеет только на Анархии.
-
-Новые права: `ibeconomy.auction`, `ibeconomy.auction.admin`, `ibeconomy.quests`, `ibeconomy.pass`, `ibeconomy.pass.admin`, `ibeconomy.events`. Плейсхолдеры принимают карту в конце: `%ibeco_pass_level_anarchy%`. Новые плейсхолдеры: `%ibeco_auction_lots|limit|mail|has_mail|total|all%`, `%ibeco_quests_daily_done|daily_total|weekly_done|weekly_total%`, `%ibeco_pass_level|max|xp|season%`, `%ibeco_event_active|on|left|next|next_in%`. Всё описано в гайде на 10 языках.
+**Защита монет от дюпа** — монеты, отданные торговцу, теперь вычитаются из счёта выпущенных монет, поэтому `/coins deposit` считает точно.

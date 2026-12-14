@@ -467,6 +467,7 @@
 | `holograms.height` | `1.2` | 新全息图放在脚下上方多少格。 |
 | `holograms.separator` | `"&8&m       …"` | 模板中的 `{line}` 分隔线。 |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` 和 `day` 统计哪些操作为收入。加入 `PAY_IN` 可把转账也算进去。 |
+| `holograms-templates.yml`：`background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1：`block` —— 文字下一个背景，`lines` —— 每行一条，`none` —— 无背景；条间距以行的比例计。`padding-top`/`padding-bottom` 可用小数（0.5）。单个全息图：`/ibholo set <名称> background-mode|line-spacing|padding-top <值>`。[自定义全息图](GUIDE.zh.md#holograms)。 |
 
 **公开排行榜** —— 给玩家看的网页：总榜、周榜、日榜。无需登录。
 
@@ -763,6 +764,7 @@
 | `traders.animations` | `true` | 头顶动画名字。 |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | 名字动画（`none` — 静止）。 |
 | `traders.label-background` | `"#90101018"` | 名字背景（`#AARRGGBB`、`none`）。 |
+| `traders.label-template` | `trader` | 1.4.1：商人头顶标签使用的全息图模板（`holograms-templates.yml`）：行、宽度、背景、大小、边框、个人行。单个商人自己的：`/ibtrader set <id> label <模板>`。`""` —— 简单标签（上面两项设置）。 |
 | `traders.buy-to-treasury` | `true` | 购买的钱进入国库。 |
 | `traders.sell-from-treasury` | `false` | `true` — 国库支付商人的收购（没钱则不交易）；`false` — 新货币，同 `/sell`。 |
 
@@ -960,7 +962,7 @@
 
 折扣不叠加：取促销、今日特惠、等级折扣和[活动](#economy-events)折扣中最大的一个。[效果展示](GUIDE.zh.md#donation-shop)。
 
-**从 1.3.x 升级。** `config-version` 现在是 `12`。首次启动时会把 `auction`、`quests`、`pass`、`economy-events`、`sell.floating.per-map` 和 `treasury.collect.auction` 连同注释加入 `config.yml`；你的值不会被改动。新的全息图模板（`auction`、`quests`、`pass`、`eco-event`、`auction-top`、`quests-top`）和商人预设会在启动和 `/ibe reload` 时加入 `holograms-templates.yml` 和 `traders-templates.yml`。想要已有模板的新版本，把它从文件中删掉再 `/ibe reload`。
+**从 1.3.x 升级。** `config-version` 现在是 `12` (1.4.0)。首次启动时会把 `auction`、`quests`、`pass`、`economy-events`、`sell.floating.per-map` 和 `treasury.collect.auction` 连同注释加入 `config.yml`；你的值不会被改动。新的全息图模板（`auction`、`quests`、`pass`、`eco-event`、`auction-top`、`quests-top`）和商人预设会在启动和 `/ibe reload` 时加入 `holograms-templates.yml` 和 `traders-templates.yml`。想要已有模板的新版本，把它从文件中删掉再 `/ibe reload`。 **自 1.4.1 起**（`config-version: 13`）首次启动还会一次性修复文件：`config.yml`、`shop.yml`、`holograms-templates.yml`、`traders-templates.yml` 和 `cases-templates.yml` 按全新安装的顺序和注释排列，补上所有缺失的设置（你自己的列表 —— 地图、任务、等级、活动、等级阶梯、商店 —— 不会改动），本应为 `false` 的空值重新设为 `false`，旧的 `coinflip:` 部分被删除。你的值保持不变；每个被修改的文件都会保存一份 `*.before-1.4.1` 副本。
 
 <a id="prices-and-shop"></a>
 ## prices.yml 与 shop.yml

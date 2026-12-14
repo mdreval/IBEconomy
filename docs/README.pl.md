@@ -327,6 +327,7 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Skarbiec klanu |
 | `%ibeco_pay_left[_<waluta>]%` | Ile jeszcze można dziś przelać |
 | `%ibeco_balances%` · `%ibeco_balances_<waluta>%` | Pieniądze na wszystkich mapach w jednej linii (bez `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Gracze online: łącznie · każda mapa w jednej linii (bez `no-income-maps`) · na jednej mapie |
 | `%ibeco_bank%` · `%ibeco_bank_<mapa>%` | Oszczędności w banku |
 | `%ibeco_season_<mapa>%` · `%ibeco_hof_<mapa>_<miejsce>_name%` · `_value` | Sezony: ostatni numer; top ostatniego sezonu |
 | `%ibeco_mine_<kopalnia>_reset%` · `%ibeco_mine_<kopalnia>_left%` | Kopalnia: czas do odnowienia, ile % zostało |

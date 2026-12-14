@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 12
+config-version: 13
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -1317,6 +1317,11 @@ traders:
   animations: true
   name-animation: "shimmer,#FFD36E,#FFFFFF,bold"
   label-background: "#90101018"
+  # 1.4.1: шаблон надписи над торговцами из holograms-templates.yml (там подробно: строки, ширина, фон, подсказка).
+  # Свой у торговца: /ibtrader set <id> label <шаблон>. "" — простая надпись (name-animation и label-background выше).
+  # 1.4.1: the label template above traders from holograms-templates.yml (explained there: lines, width, background, hint).
+  # A trader's own: /ibtrader set <id> label <template>. "" — the simple label (name-animation and label-background above).
+  label-template: trader
   buy-to-treasury: true
   sell-from-treasury: false
 

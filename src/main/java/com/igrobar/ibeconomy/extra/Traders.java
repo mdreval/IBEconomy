@@ -101,6 +101,9 @@ public final class Traders extends Feature implements Listener {
         String action = "";
         String currency = "";
         boolean hologram = true;
+        /** 1.4.1: шаблон надписи ('' — общий traders.label-template); подсказка: '' — обычная, off, свой текст. */
+        String label = "";
+        String hint = "";
         List<String> subtitle = new ArrayList<>();
         List<Offer> offers = new ArrayList<>();
         List<Recipe> recipes = new ArrayList<>();
@@ -481,6 +484,8 @@ public final class Traders extends Feature implements Listener {
         trader.currency = entry.getString("currency", "");
         trader.hologram = entry.getBoolean("hologram", true);
         trader.subtitle = new ArrayList<>(entry.getStringList("subtitle"));
+        trader.label = entry.getString("label", "");
+        trader.hint = entry.getString("hint", "");
         for (Map<?, ?> map : entry.getMapList("offers")) {
             YamlConfiguration one = new YamlConfiguration();
             map.forEach((k, v) -> one.set(String.valueOf(k), v));
@@ -574,6 +579,8 @@ public final class Traders extends Feature implements Listener {
         section.set("currency", trader.currency.isEmpty() ? null : trader.currency);
         section.set("hologram", trader.hologram);
         section.set("subtitle", trader.subtitle.isEmpty() ? null : trader.subtitle);
+        section.set("label", trader.label.isEmpty() ? null : trader.label);
+        section.set("hint", trader.hint.isEmpty() ? null : trader.hint);
         List<Map<String, Object>> offers = new ArrayList<>();
         for (Offer offer : trader.offers) {
             Map<String, Object> map = new LinkedHashMap<>();
@@ -833,7 +840,15 @@ public final class Traders extends Feature implements Listener {
                 state.entity.setRotation(yaw, Math.max(-40, Math.min(40, pitch)));
             }
         }
-        if (trader.hologram) {
+        if (trader.hologram && this.templateLabel(trader, state)) {
+            // надпись по шаблону голограммы — простая не нужна / a label from a hologram template — no simple one
+            if (state.label != null) {
+                if (state.label.isValid()) {
+                    state.label.remove();
+                }
+                state.label = null;
+            }
+        } else if (trader.hologram) {
             Location at = trader.location.clone().add(0, state.entity.getHeight() + 0.25, 0);
             if (state.label == null || !state.label.isValid()) {
                 state.label = this.find(trader.location, trader.id + "#label", TextDisplay.class);
@@ -861,6 +876,68 @@ public final class Traders extends Feature implements Listener {
             }
             state.label = null;
         }
+        if (!trader.hologram) {
+            this.dropTemplateLabel(trader.id);
+        }
+    }
+
+    /** Шаблон надписи торговца: свой или общий ('' — простая надпись). / The trader's label template: own or shared. */
+    String labelTemplate(Trader trader) {
+        if (!trader.label.isBlank()) {
+            return trader.label.equalsIgnoreCase("none") || trader.label.equalsIgnoreCase("off") ? "" : trader.label;
+        }
+        return this.config.getString("label-template", "trader");
+    }
+
+    /** Надпись по шаблону голограммы; false — шаблона нет или голограммы выключены. / A label from a hologram template. */
+    private boolean templateLabel(Trader trader, State state) {
+        String template = this.labelTemplate(trader);
+        Holograms holograms = this.plugin.extras().holograms();
+        if (template.isBlank() || holograms == null || state.entity == null) {
+            this.dropTemplateLabel(trader.id);
+            return false;
+        }
+        String language = this.plugin.lang().serverLanguage();
+        String title = this.text(trader.name, language);
+        List<String> sub = new ArrayList<>();
+        for (String line : trader.subtitle) {
+            sub.add(this.text(line, language));
+        }
+        Map<String, String> vars = new LinkedHashMap<>();
+        vars.put("trader-name-plain", Text.strip(Text.color(title)));
+        vars.put("trader-name", title);
+        vars.put("trader-subtitle", String.join("\n", sub));
+        vars.put("trader-hint", this.hintText(trader, language));
+        vars.put("trader-id", trader.id);
+        Location at = trader.location.clone().add(0, state.entity.getHeight() + 0.25, 0);
+        boolean shown = holograms.traderLabel(trader.id, at, template, vars);
+        if (!shown) {
+            this.dropTemplateLabel(trader.id);
+        }
+        return shown;
+    }
+
+    private void dropTemplateLabel(String id) {
+        Holograms holograms = this.plugin.extras().holograms();
+        if (holograms != null) {
+            holograms.removeTraderLabel(id);
+        }
+    }
+
+    /** Подсказка внизу надписи: обычная по режиму, off — нет, или свой текст. / The hint: by mode, off, or own text. */
+    private String hintText(Trader trader, String language) {
+        if (trader.hint.equalsIgnoreCase("off") || trader.hint.equalsIgnoreCase("none")) {
+            return "";
+        }
+        if (!trader.hint.isBlank()) {
+            return this.text(trader.hint, language);
+        }
+        String key = switch (trader.mode) {
+            case "merchant" -> "trader-hint-merchant";
+            case "action" -> "trader-hint-action";
+            default -> "trader-hint-shop";
+        };
+        return this.plugin.lang().raw(language, key);
     }
 
     private String label(Trader trader) {
@@ -873,12 +950,10 @@ public final class Traders extends Feature implements Listener {
         for (String line : trader.subtitle) {
             out.append('\n').append(this.text(line, language));
         }
-        String hint = switch (trader.mode) {
-            case "merchant" -> "trader-hint-merchant";
-            case "action" -> "trader-hint-action";
-            default -> "trader-hint-shop";
-        };
-        out.append('\n').append("{anim:pulse,#9CA3AF,#FFFFFF:").append(this.plugin.lang().raw(language, hint)).append('}');
+        String hint = this.hintText(trader, language);
+        if (!hint.isEmpty()) {
+            out.append('\n').append("{anim:pulse,#9CA3AF,#FFFFFF:").append(hint).append('}');
+        }
         return out.toString();
     }
 
@@ -893,6 +968,68 @@ public final class Traders extends Feature implements Listener {
         }
     }
 
+    /** Боссы и служебные сущности торговцами не бывают. / Bosses and technical entities can't be traders. */
+    private static final java.util.Set<String> NOT_TRADERS = java.util.Set.of("ENDER_DRAGON", "WITHER", "ARMOR_STAND", "PLAYER", "GIANT");
+
+    /** Этот моб может быть торговцем. / This mob can be a trader. */
+    static boolean mobAllowed(EntityType type) {
+        return type != null && type.getEntityClass() != null && LivingEntity.class.isAssignableFrom(type.getEntityClass())
+                && type.isSpawnable() && !NOT_TRADERS.contains(type.name());
+    }
+
+    /** Все мобы для торговцев, по алфавиту. / Every mob a trader can be, sorted. */
+    static List<String> mobs() {
+        List<String> out = new ArrayList<>();
+        for (EntityType type : EntityType.values()) {
+            if (mobAllowed(type)) {
+                out.add(type.name().toLowerCase(Locale.ROOT));
+            }
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    /**
+     * Торговец не горит на солнце, не превращается (зомби в утопленника, пиглин в зомби, житель в ведьму от молнии)
+     * и не телепортируется (эндермен, шалкер). / A trader doesn't burn in the sun, doesn't turn into another mob
+     * and doesn't teleport.
+     */
+    private static void calm(LivingEntity living) {
+        living.setFireTicks(0);
+        for (String method : List.of("setShouldBurnInDay", "setImmuneToZombification")) {
+            try {
+                living.getClass().getMethod(method, boolean.class).invoke(living, method.equals("setImmuneToZombification"));
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // у этого моба такого нет / this mob has no such thing
+            }
+        }
+    }
+
+    private boolean isTrader(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer().has(this.key, PersistentDataType.STRING);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCombust(org.bukkit.event.entity.EntityCombustEvent event) {
+        if (this.isTrader(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTransform(org.bukkit.event.entity.EntityTransformEvent event) {
+        if (this.isTrader(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(org.bukkit.event.entity.EntityTeleportEvent event) {
+        if (this.isTrader(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
     private LivingEntity spawn(Trader trader) {
         EntityType type;
         try {
@@ -900,7 +1037,7 @@ public final class Traders extends Feature implements Listener {
         } catch (IllegalArgumentException exception) {
             type = EntityType.VILLAGER;
         }
-        if (type.getEntityClass() == null || !LivingEntity.class.isAssignableFrom(type.getEntityClass()) || !type.isSpawnable()) {
+        if (!mobAllowed(type)) {
             type = EntityType.VILLAGER;
         }
         // метка ставится ДО события спавна — по ней onSpawn разрешает торговца даже там, где мобов запрещает WorldGuard
@@ -927,6 +1064,7 @@ public final class Traders extends Feature implements Listener {
         living.setCanPickupItems(false);
         living.setGravity(false);
         living.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, trader.id);
+        calm(living);
         if (!trader.hologram) {
             living.setCustomName(Text.color(this.text(trader.name)));
             living.setCustomNameVisible(true);
@@ -972,6 +1110,7 @@ public final class Traders extends Feature implements Listener {
     }
 
     private void despawn(Trader trader) {
+        this.dropTemplateLabel(trader.id);
         State state = this.states.get(trader.id);
         Location location = trader.location;
         this.plugin.tasks().location(location, () -> {
@@ -1502,9 +1641,52 @@ public final class Traders extends Feature implements Listener {
         return this.item(text);
     }
 
+    /** Есть ли в окне сделки за монеты IB Economy. / Whether the window has trades for IB Economy coins. */
+    static boolean usesCoins(Trader trader) {
+        for (Recipe recipe : trader.recipes) {
+            if (isCoinCost(recipe.cost1) || isCoinCost(recipe.cost2)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean isCoinCost(String spec) {
+        return spec != null && spec.trim().toLowerCase(Locale.ROOT).startsWith("coin:");
+    }
+
+    /**
+     * 1.4.1: торговец за монеты меняет только монеты своей карты. На картах без дохода (хаб) и с выключенными
+     * монетами такие сделки не работают — ключ сообщения, иначе null.
+     * 1.4.1: a coin merchant trades only the coins of its own map. On no-income maps (the hub) and with coins off
+     * those trades don't work — the message key, otherwise null.
+     */
+    String coinBlock(org.bukkit.World world) {
+        Coins coins = this.plugin.extras().coins();
+        if (coins == null || !coins.enabled()) {
+            return "trader-coins-off";
+        }
+        Currency currency = coins.currency();
+        String group = currency.storageGroup(this.plugin.service().groups().groupOf(world.getName()));
+        return this.plugin.noIncome(currency, group) ? "trader-coins-here" : null;
+    }
+
+    /** Карты, где монеты работают (все, кроме no-income-maps). / Maps where coins work (all but no-income-maps). */
+    private String coinMaps(CommandSender viewer) {
+        List<String> names = new ArrayList<>();
+        for (String group : MapPick.maps(this.plugin, List.of(), this.plugin.getConfig().getStringList("no-income-maps"))) {
+            names.add(this.plugin.groupDisplayName(group, viewer));
+        }
+        return names.isEmpty() ? "-" : String.join(", ", names);
+    }
+
     private void openMerchant(Player player, Trader trader) {
         List<MerchantRecipe> recipes = new ArrayList<>();
+        String coinBlock = usesCoins(trader) ? this.coinBlock(trader.location.getWorld()) : null;
         for (Recipe recipe : trader.recipes) {
+            if (coinBlock != null && (isCoinCost(recipe.cost1) || isCoinCost(recipe.cost2))) {
+                continue; // монеты здесь не работают / coins don't work here
+            }
             ItemStack first = this.cost(player, trader, recipe.cost1);
             if (first == null || recipe.result == null) {
                 continue;
@@ -1518,7 +1700,11 @@ public final class Traders extends Feature implements Listener {
             recipes.add(trade);
         }
         if (recipes.isEmpty()) {
-            this.send(player, "trader-no-trades");
+            if (coinBlock != null) {
+                this.send(player, coinBlock, "%maps%", this.coinMaps(player));
+            } else {
+                this.send(player, "trader-no-trades");
+            }
             return;
         }
         Merchant merchant = Bukkit.createMerchant(Text.color(this.text(trader.name, player)));
@@ -1558,22 +1744,30 @@ public final class Traders extends Feature implements Listener {
         }
         if (action.equals("create") && args.length == 3) {
             List<String> options = new ArrayList<>(this.presetIds());
-            for (String type : List.of("VILLAGER", "WANDERING_TRADER", "PIGLIN", "ZOMBIE_VILLAGER", "WITCH", "IRON_GOLEM", "ALLAY", "FOX", "PANDA")) {
-                options.add(type.toLowerCase(Locale.ROOT));
-            }
+            options.addAll(mobs());
             return options;
         }
         if (action.equals("set")) {
             if (args.length == 3) {
-                return List.of("name", "entity", "profession", "villager-type", "baby", "look", "mode", "action", "currency", "hologram", "subtitle");
+                return List.of("name", "entity", "profession", "villager-type", "baby", "look", "mode", "action", "currency", "hologram", "subtitle",
+                        "label", "hint");
             }
             if (args.length == 4) {
                 return switch (args[2].toLowerCase(Locale.ROOT)) {
-                    case "entity" -> List.of("VILLAGER", "WANDERING_TRADER", "PIGLIN", "ZOMBIE_VILLAGER", "WITCH", "IRON_GOLEM", "SNOW_GOLEM", "ALLAY");
+                    case "entity" -> mobs();
                     case "profession" -> List.of("NONE", "ARMORER", "BUTCHER", "CARTOGRAPHER", "CLERIC", "FARMER", "FISHERMAN", "FLETCHER",
                             "LEATHERWORKER", "LIBRARIAN", "MASON", "NITWIT", "SHEPHERD", "TOOLSMITH", "WEAPONSMITH");
                     case "villager-type" -> List.of("PLAINS", "DESERT", "JUNGLE", "SAVANNA", "SNOW", "SWAMP", "TAIGA");
                     case "baby", "look", "hologram" -> List.of("on", "off");
+                    case "label" -> {
+                        List<String> templates = new ArrayList<>(List.of("default", "off"));
+                        Holograms holograms = this.plugin.extras().holograms();
+                        if (holograms != null) {
+                            templates.addAll(holograms.templateIds());
+                        }
+                        yield templates;
+                    }
+                    case "hint" -> List.of("on", "off");
                     case "mode" -> MODES;
                     case "action" -> Actions.complete(this.plugin, args[3]);
                     case "currency" -> this.plugin.service().currencyManager().ids();
@@ -1643,7 +1837,9 @@ public final class Traders extends Feature implements Listener {
                     trader.name = "&e" + args[1];
                     if (!kind.isEmpty()) {
                         try {
-                            EntityType.valueOf(kind.toUpperCase(Locale.ROOT));
+                            if (!mobAllowed(EntityType.valueOf(kind.toUpperCase(Locale.ROOT)))) {
+                                throw new IllegalArgumentException();
+                            }
                             trader.entity = kind.toUpperCase(Locale.ROOT);
                         } catch (IllegalArgumentException exception) {
                             this.send(sender, "trader-unknown-kind", "%input%", kind, "%presets%", String.join(", ", this.presetIds()));
@@ -1661,7 +1857,7 @@ public final class Traders extends Feature implements Listener {
                     }
                     String mapped = trader.mode.equals("action") ? Actions.withMap(trader.action, MapPick.shortName(map)) : null;
                     if (mapped == null) {
-                        this.send(sender, "trader-map-ignored", "%name%", id);
+                        this.send(sender, trader.mode.equals("merchant") && usesCoins(trader) ? "trader-coins-map-ignored" : "trader-map-ignored", "%name%", id);
                     } else {
                         trader.action = mapped;
                     }
@@ -1674,6 +1870,13 @@ public final class Traders extends Feature implements Listener {
                 }
                 this.save();
                 this.send(sender, "trader-created", "%name%", id, "%mode%", trader.mode, "%label%", label);
+                // 1.4.1: торговец за монеты в хабе — предупредить / a coin merchant in the hub — warn
+                if (trader.mode.equals("merchant") && usesCoins(trader)) {
+                    String block = this.coinBlock(location.getWorld());
+                    if (block != null) {
+                        this.send(sender, "trader-coins-warn", "%name%", id, "%maps%", this.coinMaps(sender));
+                    }
+                }
             }
             case "presets" -> this.send(sender, "trader-presets", "%presets%", String.join(", ", this.presetIds()));
             case "list" -> {
@@ -1885,7 +2088,7 @@ public final class Traders extends Feature implements Listener {
             case "entity", "type" -> {
                 try {
                     EntityType type = EntityType.valueOf(value.toUpperCase(Locale.ROOT));
-                    if (type.getEntityClass() == null || !LivingEntity.class.isAssignableFrom(type.getEntityClass())) {
+                    if (!mobAllowed(type)) {
                         throw new IllegalArgumentException();
                     }
                     trader.entity = type.name();
@@ -1936,6 +2139,25 @@ public final class Traders extends Feature implements Listener {
                 trader.currency = currency.id();
             }
             case "subtitle" -> trader.subtitle = value.equalsIgnoreCase("none") ? new ArrayList<>() : new ArrayList<>(List.of(value.split("\\\\n")));
+            case "label" -> {
+                // шаблон голограммы для надписи: default — общий, off — простая надпись
+                // a hologram template for the label: default — the shared one, off — the simple label
+                String chosen = value.toLowerCase(Locale.ROOT);
+                Holograms holograms = this.plugin.extras().holograms();
+                if (chosen.equals("default") || chosen.equals("on")) {
+                    trader.label = "";
+                } else if (chosen.equals("off") || chosen.equals("none")) {
+                    trader.label = "off";
+                } else if (holograms != null && holograms.hasTemplate(chosen)) {
+                    trader.label = chosen;
+                } else {
+                    this.send(sender, "holo-unknown-template", "%input%", value, "%label%", "ibholo",
+                            "%templates%", holograms == null ? "-" : String.join(", ", holograms.templateIds()));
+                    return;
+                }
+            }
+            case "hint" -> trader.hint = value.equalsIgnoreCase("on") || value.equalsIgnoreCase("default") ? ""
+                    : value.equalsIgnoreCase("none") ? "off" : value;
             default -> {
                 this.send(sender, "trader-set-usage", "%label%", label);
                 return;

@@ -62,4 +62,22 @@ final class DisplayUtil {
             // старое ядро без поддержки — без масштаба / an old core — no scaling
         }
     }
+
+    /**
+     * Сдвиг по высоте и масштаб с отдельной высотой (полоса фона ниже обычной строки).
+     * Height offset and a scale with its own height (a background strip lower than a normal line).
+     */
+    static void transformY(Display display, float offsetY, float scale, float scaleY) {
+        if (!init()) {
+            return;
+        }
+        try {
+            Object translation = vector.newInstance(0f, offsetY, 0f);
+            Object none = axisAngle.newInstance(0f, 0f, 1f, 0f);
+            Object size = vector.newInstance(scale, scaleY, scale);
+            setTransformation.invoke(display, transformation.newInstance(translation, none, size, axisAngle.newInstance(0f, 0f, 1f, 0f)));
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            // старое ядро / an old core
+        }
+    }
 }
