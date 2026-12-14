@@ -871,6 +871,8 @@ Every template has a gradient title, a separator, a spinning item above it, a ba
 
 `world-survival`, `world-anarchy` and `world-hub` are ready signs above portals: an animated title, a coloured background, the texts in the server language. `world-hub` is personal: it greets every player by name and shows who is online in total and on every map (`%ibeco_online_maps%`). Copy any of them in `holograms-templates.yml` under your own name to make one for your own world. In the `lines` mode every line is a separate strip; personal holograms always use one background.
 
+**Many lines at once and a fixed hologram (1.4.2).** `/ibholo text virus add &fExplore a new world!\n&eTrains • Boats • Transport\n&aYour adventures start here!` adds three lines in one command (`\n` between them). Several settings in one command: `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. A chat message holds 256 characters — split a long list into two commands. A hologram turns to every player by default; `/ibholo set <name> facing fixed` freezes it facing the spot you stand on (stand in front of it and run the command), `facing north|south|east|west` or a number of degrees — by the compass, `facing vertical` — turns only left and right, `facing player` — back to following.
+
 All animations off: `holograms.animations: false`. Texts, colours, icons and your own templates are in `holograms-templates.yml` — every line can use `{anim:…}`, `{bar:…}`, `{if:…}` and `%placeholders%`; the file explains each of them.
 
 <a id="personal-holograms"></a>

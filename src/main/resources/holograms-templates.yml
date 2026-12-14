@@ -1,91 +1,154 @@
 # ============================================================================
-#  IB Economy — шаблоны голограмм / hologram templates
+#  IB Economy — шаблоны голограмм / hologram templates (описание 1.4.2 / guide 1.4.2)
 # ============================================================================
 # Голограмма ставится командой /ibholo create <имя> <шаблон> [аргумент]. Этот файл можно править: тексты, цвета, значки,
 # анимации, свои шаблоны. Удалённый отсюда шаблон берётся из плагина как есть. После правки — /ibe reload.
+# Эта шапка обновляется плагином сама; свои заметки пишите рядом со своими шаблонами ниже.
 #
 # Настройки шаблона:
 #   needs           — что нужно указать при создании: none, mine, goal, map, time, action, text
-#   personal        — true: каждый игрок видит свои цифры (свои плейсхолдеры, %player%, баланс, серия /daily)
+#   personal        — true: каждый игрок видит свои цифры (свои плейсхолдеры, {player}, баланс, серия /daily)
 #   click           — действие по клику: bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange,
 #                     toprewards, bounty, sell, halloffame, mapmoney, account, insurance, referral, trader:<id>, case:<шаблон>,
 #                     casino (меню казино), casino:<игра> (coinflip, jackpot, rps, crash, roulette, mines, tower, slots, blackjack),
+#                     auction, quests, pass, mail, events (с картой: auction:anarchy), shop:<магазин>,
 #                     command:<команда игрока>, console:<команда консоли с %player%>. Пусто — не кликается.
-#   icon            — предмет над текстом (DIAMOND, GOLD_BLOCK...), none — без значка
+#   icon            — предмет над текстом (DIAMOND, GOLD_BLOCK...), auto — по действию кнопки, none — без значка
 #   icon-motion     — spin (крутится), bob (качается вверх-вниз), swing (поворачивается туда-сюда), none
-#   scale           — размер (1.0 — обычный, 1.5 — крупнее)
-#   background      — фон: "#AARRGGBB" (AA — прозрачность), none — без фона, default — серый как у табличек
-#   width           — ширина строки в пикселях (больше — шире)
+#   icon-offset     — значок выше (+0.3) или ниже (-0.3), в блоках
+#   scale           — размер (1.0 — обычный, 1.5 — крупнее, 0.8 — мельче)
+#   background      — цвет фона "#AARRGGBB" (AA — прозрачность: 00 — нет, FF — сплошной), none — без фона, default — серый
+#   background-mode — 1.4.1: block — один фон под всем текстом (по умолчанию), lines — у каждой строки своя полоса фона,
+#                     none — без фона (у личных голограмм lines работает как block)
+#   line-spacing    — 1.4.1: расстояние между полосами в режиме lines, в долях строки (0 — вплотную, 0.1, 0.5 — полстроки)
+#   facing          — 1.4.2: player — поворачивается к каждому игроку (по умолчанию), vertical — только влево-вправо,
+#                     north, south, east, west или число градусов — стоит неподвижно, как табличка на стене
+#   width           — ширина строки в пикселях (больше — шире, длинные строки переносятся)
 #   box-width       — ширина фона в пикселях, закреплена: текст переносится по словам, фон не прыгает; 0 — по тексту
 #   box-rows        — высота фона в строках, закреплена (недостающие строки — пустые); 0 — по тексту
-#   padding         — отступ текста от левого и правого края фона, в пикселях (шаг 4)
-#   padding-top     — пустых строк сверху внутри фона; padding-bottom — снизу
-#   icon-offset     — значок выше (+0.3) или ниже (-0.3), в блоках
+#   padding         — отступ текста от левого и правого края фона, в пикселях (2, 4, 6...)
+#   padding-top     — пустых строк сверху внутри фона; padding-bottom — снизу; можно дробно: 0.3, 0.5, 1.5
 #   refresh-seconds — как часто пересчитывать цифры
 #   lines           — строки; pages — несколько страниц, меняются каждые page-seconds
-#   background-mode — 1.4.1: block — один фон под всем текстом (по умолчанию), lines — у каждой строки своя полоса фона,
-#                     none — без фона
-#   line-spacing    — 1.4.1: расстояние между полосами в режиме lines, в долях строки (0.1 — чуть-чуть, 0.5 — полстроки)
-#   padding-top / padding-bottom — пустые строки сверху и снизу внутри фона; можно дробно: 0.3, 0.5, 1.5
 #
 # В строках:
 #   &a, &l, &#RRGGBB — цвета; %ibeco_...% и любые плейсхолдеры PlaceholderAPI (у личных — свои у каждого игрока)
 #   {t:ключ}         — текст из lang/<язык>.yml (язык сервера, у личных — язык игрока)
-#   {arg}            — то, что указали при создании (имя шахты, цели, карты...); {map} — название карты; {currency} — валюта; {scope} — карта голограммы или «Все карты»; {mapkey} — её id или all
+#   {arg}            — то, что указали при создании (имя шахты, цели, карты...); {map} — название карты; {currency} — валюта;
+#                      {scope} — карта голограммы или «Все карты»; {mapkey} — её id или all
 #   {line}           — линия-разделитель; {player} — ник игрока (личные); {online} — сколько игроков в сети
 #   {bar:ЧИСЛО}      — полоса заполнения 0-100%; {bar:A/B} — A из B
 #   {if:ЗНАЧЕНИЕ?ДА|НЕТ} — ДА, если значение true/yes/1, иначе НЕТ
 #   {rows:top|week|day} — строки топа (формат — row-format); {bounties:5} — самые дорогие головы
 #   {prizes:week}    — призы периода наград топа; {rates} — курсы обмена; {balances} — деньги игрока на каждой карте
-#   {countdown}      — сколько осталось до времени голограммы; {title} и {text} — заголовок и строки инфо-доски/ивента
+#   {countdown}      — сколько осталось до времени голограммы; {title} и {text} — заголовок и строки (/ibholo text)
 #   {treasury}       — деньги в казне карты; {action-title} — название действия кнопки
-#   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<карта>% — игроков в сети: всего, по картам, на одной карте (1.4.1)
 #   {shop-title:имя} {shop-map:имя} — название и карта магазина из shop.yml (шаблоны shop-<имя> делаются сами)
+#   {stats:quests-month:5} {stats:auction-all:10} — лучшие в заданиях / продавцы аукциона карты
 #   {total} {richest} {earned-today} — экономика карты
+#   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<карта>% — игроков в сети: всего, по картам, на одной карте
 #   {anim:вид[,опции]:текст} — анимация: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (опции: #цвет1,#цвет2,bold)
+#
+# Команды для одной голограммы (без правки файла):
+#   /ibholo create <имя> custom                      — пустая голограмма для своего текста
+#   /ibholo text <имя> title <текст>                 — заголовок (первая строка)
+#   /ibholo text <имя> add строка 1\nстрока 2        — строки, можно сразу несколько через \n; set <n> <текст>, remove <n>, clear
+#   /ibholo set <имя> <настройка> <значение>         — любая настройка выше, default — как в шаблоне
+#   /ibholo set <имя> width 340 padding 6 facing fixed — несколько настроек одной командой
+#   /ibholo set <имя> facing fixed                   — заморозить лицом к месту, где вы стоите
+#   /ibholo move <имя>, delete <имя>, list, templates, refresh
+#
+# ---------------------------------------------------------------- готовое для копирования / ready to copy
+# Анимации (вставляйте в любую строку):
+#   "{anim:shimmer,#FFD36E,#FFFFFF,bold:Текст}"   — блик бежит по тексту
+#   "{anim:gradient,#34D399,#60A5FA,bold:Текст}"  — переливание двух цветов
+#   "{anim:wave,#C084FC,#F0ABFC:Текст}"           — волна
+#   "{anim:rainbow,bold:Текст}"                   — радуга
+#   "{anim:pulse,#8B0000,#FF3B3B,bold:Текст}"     — пульсация
+#   "{anim:blink,&a:Текст}"                       — мигание
+#   "{anim:type:Текст}"                           — печатная машинка
+#   "{anim:scroll:Длинный бегущий текст}"         — бегущая строка
+# Фон (background):
+#   "#A0123A12" — зелёный, "#A03A0A0A" — красный, "#A03A2C08" — жёлтый, "#A0101830" — синий, "#A0281436" — фиолетовый,
+#   "#A0202020" — тёмно-серый, "#60000000" — полупрозрачный чёрный, none — без фона, default — как у табличек
+# Значки (icon): DIAMOND, EMERALD, GOLD_INGOT, GOLD_BLOCK, NETHER_STAR, BEACON, CHEST, ENDER_CHEST, TOTEM_OF_UNDYING,
+#   DIAMOND_SWORD, DIAMOND_PICKAXE, GRASS_BLOCK, TNT, COMPASS, CLOCK, BOOK, WRITABLE_BOOK, ANVIL, FIREWORK_ROCKET,
+#   PLAYER_HEAD, TRIPWIRE_HOOK, SUNFLOWER, AMETHYST_SHARD, OAK_DOOR — любой предмет Minecraft; none — без значка
+# Свой шаблон — скопируйте, поменяйте имя и тексты, вставьте внутрь templates: ниже, /ibe reload, /ibholo create <имя> my-sign:
+#   my-sign:
+#     needs: none
+#     icon: none
+#     background: "#A0123A12"
+#     background-mode: lines
+#     line-spacing: 0.15
+#     facing: north
+#     width: 340
+#     padding: 6
+#     padding-top: 0.3
+#     padding-bottom: 0.3
+#     refresh-seconds: 10
+#     lines:
+#       - "{anim:shimmer,#1B8E1B,#7CFC00,bold:МОЙ МИР}"
+#       - "&fЗаходи и строй!"
+#       - "&7Игроков здесь: &a%ibeco_online_survival%"
 #
 # Placed with /ibholo create <name> <template> [argument]. Edit this file freely: texts, colours, icons, animations,
 # your own templates. A template removed from here is taken from the plugin as it is. Then /ibe reload.
+# This header is updated by the plugin itself; keep your own notes next to your templates below.
 #
 # Template settings:
 #   needs           — what the create command needs: none, mine, goal, map, time, action, text
-#   personal        — true: every player sees own numbers (own placeholders, %player%, balance, /daily streak)
+#   personal        — true: every player sees own numbers (own placeholders, {player}, balance, /daily streak)
 #   click           — action on click: bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange,
 #                     toprewards, bounty, sell, halloffame, mapmoney, account, insurance, referral, trader:<id>, case:<template>,
 #                     casino (the casino menu), casino:<game> (coinflip, jackpot, rps, crash, roulette, mines, tower, slots, blackjack),
+#                     auction, quests, pass, mail, events (with a map: auction:anarchy), shop:<shop>,
 #                     command:<player command>, console:<console command with %player%>. Empty — not clickable.
-#   icon            — item above the text (DIAMOND, GOLD_BLOCK...), none — no icon
+#   icon            — item above the text (DIAMOND, GOLD_BLOCK...), auto — by the button's action, none — no icon
 #   icon-motion     — spin, bob (up and down), swing (turns back and forth), none
-#   scale           — size (1.0 — normal, 1.5 — bigger)
-#   background      — "#AARRGGBB" (AA — opacity), none — no background, default — grey like signs
-#   width           — line width in pixels (more — wider)
+#   icon-offset     — the icon higher (+0.3) or lower (-0.3), in blocks
+#   scale           — size (1.0 — normal, 1.5 — bigger, 0.8 — smaller)
+#   background      — background colour "#AARRGGBB" (AA — opacity: 00 — none, FF — solid), none — no background, default — grey
+#   background-mode — 1.4.1: block — one background under all the text (default), lines — a strip of background per line,
+#                     none — no background (personal holograms treat lines as block)
+#   line-spacing    — 1.4.1: the gap between strips in the lines mode, in parts of a line (0 — touching, 0.1, 0.5 — half a line)
+#   facing          — 1.4.2: player — turns to every player (default), vertical — only left and right,
+#                     north, south, east, west or degrees — stands still, like a sign on a wall
+#   width           — line width in pixels (more — wider, long lines wrap)
 #   box-width       — background width in pixels, fixed: text wraps by words, the background never jumps; 0 — fits the text
 #   box-rows        — background height in lines, fixed (missing lines stay empty); 0 — fits the text
-#   padding         — text gap from the left and right edge of the background, in pixels (step 4)
-#   padding-top     — empty lines on top inside the background; padding-bottom — at the bottom
-#   icon-offset     — the icon higher (+0.3) or lower (-0.3), in blocks
+#   padding         — text gap from the left and right edge of the background, in pixels (2, 4, 6...)
+#   padding-top     — empty lines on top inside the background; padding-bottom — at the bottom; fractions work: 0.3, 0.5, 1.5
 #   refresh-seconds — how often the numbers are recalculated
 #   lines           — lines; pages — several pages, switched every page-seconds
-#   background-mode — 1.4.1: block — one background under all the text (default), lines — a strip of background per line,
-#                     none — no background
-#   line-spacing    — 1.4.1: the gap between strips in the lines mode, in parts of a line (0.1 — a little, 0.5 — half a line)
-#   padding-top / padding-bottom — empty lines on top and at the bottom inside the background; fractions work: 0.3, 0.5, 1.5
 #
 # In lines:
 #   &a, &l, &#RRGGBB — colours; %ibeco_...% and any PlaceholderAPI placeholders (personal ones — each player's own)
 #   {t:key}          — text from lang/<language>.yml (server language, the player's language for personal ones)
-#   {arg}            — what was given on create (mine, goal, map name...); {map} — map name; {currency} — currency; {scope} — the hologram's map or "All maps"; {mapkey} — its id or all
+#   {arg}            — what was given on create (mine, goal, map name...); {map} — map name; {currency} — currency;
+#                      {scope} — the hologram's map or "All maps"; {mapkey} — its id or all
 #   {line}           — separator line; {player} — the player's name (personal); {online} — players online
 #   {bar:NUMBER}     — progress bar 0-100%; {bar:A/B} — A out of B
 #   {if:VALUE?YES|NO} — YES when the value is true/yes/1, otherwise NO
 #   {rows:top|week|day} — top lines (format — row-format); {bounties:5} — the biggest bounties
 #   {prizes:week}    — prizes of a top-rewards period; {rates} — exchange rates; {balances} — the player's money on every map
-#   {countdown}      — time left to the hologram's time; {title} and {text} — title and lines of an info board/event
+#   {countdown}      — time left to the hologram's time; {title} and {text} — the title and lines (/ibholo text)
 #   {treasury}       — money in the map's treasury; {action-title} — the button action's name
-#   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<map>% — players online: total, per map, on one map (1.4.1)
 #   {shop-title:name} {shop-map:name} — the name and map of a shop from shop.yml (shop-<name> templates are made by themselves)
+#   {stats:quests-month:5} {stats:auction-all:10} — the map's best at quests / auction sellers
 #   {total} {richest} {earned-today} — the map's economy
+#   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<map>% — players online: total, per map, on one map
 #   {anim:kind[,options]:text} — animation: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (options: #colour1,#colour2,bold)
+#
+# Commands for one hologram (no file editing):
+#   /ibholo create <name> custom                     — an empty hologram for your own text
+#   /ibholo text <name> title <text>                 — the title (first line)
+#   /ibholo text <name> add line 1\nline 2           — lines, several at once with \n; set <n> <text>, remove <n>, clear
+#   /ibholo set <name> <setting> <value>             — any setting above, default — as in the template
+#   /ibholo set <name> width 340 padding 6 facing fixed — several settings in one command
+#   /ibholo set <name> facing fixed                  — freeze it facing the spot you stand on
+#   /ibholo move <name>, delete <name>, list, templates, refresh
+# The ready-to-copy animations, backgrounds, icons and the my-sign template above work the same in English.
 
 row-format:
   - "&#FFD700&l❶ &f%player% &8» &#FFE066%amount%"
@@ -96,6 +159,7 @@ row-format:
 templates:
   # ---------------------------------------------------------------- топы / tops
   top:
+    facing: player
     needs: none
     icon: GOLD_BLOCK
     icon-motion: spin
@@ -118,6 +182,7 @@ templates:
       - "{line}"
       - "{anim:pulse,#8A8A8A,#FFFFFF:{t:ht-click-top}}"   # ht-click-top: «Клик — открыть топ» / "Click — open the top"
   week:
+    facing: player
     needs: none
     icon: CLOCK
     icon-motion: spin
@@ -138,6 +203,7 @@ templates:
       - "{line}"
       - "&8{t:ht-reset-week}"   # ht-reset-week: «Сброс каждый понедельник» / "Resets every Monday"
   day:
+    facing: player
     needs: none
     icon: SUNFLOWER
     icon-motion: spin
@@ -158,6 +224,7 @@ templates:
       - "{line}"
       - "&8{t:ht-reset-day}"   # ht-reset-day: «Сброс в полночь» / "Resets at midnight"
   tops:
+    facing: player
     needs: none
     icon: NETHER_STAR
     icon-motion: spin
@@ -188,6 +255,7 @@ templates:
 
   # ---------------------------------------------------------------- шахта, цель / mine, goal
   mine:
+    facing: player
     needs: mine
     icon: DIAMOND_PICKAXE
     icon-motion: swing
@@ -207,6 +275,7 @@ templates:
       - "{bar:%ibeco_mine_{arg}_left%}"
       - "&7{t:ht-mine-reset}: {anim:pulse,#FFD166,#FFFFFF:%ibeco_mine_{arg}_reset%}"   # ht-mine-reset: «Обновление через» / "Refill in"
   goal:
+    facing: player
     needs: goal
     icon: BEACON
     icon-motion: bob
@@ -231,6 +300,7 @@ templates:
 
   # ---------------------------------------------------------------- игры, призы / games, prizes
   lottery:
+    facing: player
     needs: none
     icon: SUNFLOWER
     icon-motion: spin
@@ -253,6 +323,7 @@ templates:
       - "{anim:blink,&a:{t:ht-lottery-hint}}"   # ht-lottery-hint: «Нажми, чтобы купить билет!» / "Click to buy a ticket!"
   # ---------------------------------------------------------------- казино / casino (1.3.3)
   casino:
+    facing: player
     needs: none
     icon: GOLD_NUGGET
     icon-motion: spin
@@ -277,6 +348,7 @@ templates:
       - "{line}"
       - "{anim:blink,&a:{t:ht-casino-hint}}"
   coinflip:
+    facing: player
     needs: none
     icon: GOLD_NUGGET
     icon-motion: spin
@@ -299,6 +371,7 @@ templates:
       - "{line}"
       - "{anim:blink,&a:{t:ht-cf-hint}}"
   jackpot:
+    facing: player
     needs: map
     icon: GOLD_BLOCK
     icon-motion: bob
@@ -322,6 +395,7 @@ templates:
       - "{line}"
       - "{anim:blink,&a:{t:ht-jp-hint}}"
   crash:
+    facing: player
     needs: map
     icon: FIREWORK_ROCKET
     icon-motion: bob
@@ -344,6 +418,7 @@ templates:
       - "{line}"
       - "{anim:blink,&a:{t:ht-crash-hint}}"
   roulette:
+    facing: player
     needs: map
     icon: RED_CONCRETE
     icon-motion: spin
@@ -366,6 +441,7 @@ templates:
       - "{line}"
       - "{anim:blink,&a:{t:ht-rl-hint}}"
   toprewards:
+    facing: player
     needs: none
     icon: NETHER_STAR
     icon-motion: spin
@@ -387,6 +463,7 @@ templates:
       - "&6{t:ht-month}: {prizes:month}"   # ht-month: «Месяц» / "Month"
       - "&8{t:ht-payout-in} &7%ibeco_toprewards_month_left%"   # ht-payout-in: «выплата через» / "payout in"
   halloffame:
+    facing: player
     needs: map
     icon: TOTEM_OF_UNDYING
     icon-motion: bob
@@ -408,6 +485,7 @@ templates:
       - "&#D9D9D9&l❷ &f%ibeco_hof_{arg}_2_name% &8» &#E6E6E6%ibeco_hof_{arg}_2_value_formatted%"
       - "&#CD7F32&l❸ &f%ibeco_hof_{arg}_3_name% &8» &#E8A46A%ibeco_hof_{arg}_3_value_formatted%"
   bounties:
+    facing: player
     needs: none
     icon: SKELETON_SKULL
     icon-motion: swing
@@ -430,6 +508,7 @@ templates:
 
   # ---------------------------------------------------------------- деньги сервера / server money
   treasury:
+    facing: player
     needs: none
     icon: GOLD_INGOT
     icon-motion: spin
@@ -448,6 +527,7 @@ templates:
       - "{line}"
       - "{anim:gradient,#FFD54F,#FFB300,bold:{treasury}}"
   economy:
+    facing: player
     needs: none
     icon: EMERALD
     icon-motion: spin
@@ -469,6 +549,7 @@ templates:
       - "&7{t:ht-economy-today}: &e{earned-today}"   # ht-economy-today: «Заработано сегодня» / "Earned today"
       - "&7{t:ht-online}: &f{online}"   # ht-online: «Игроков в сети» / "Players online"
   exchange:
+    facing: player
     needs: none
     icon: AMETHYST_SHARD
     icon-motion: spin
@@ -489,6 +570,7 @@ templates:
       - "{line}"
       - "&8{t:ht-click-open}"   # ht-click-open: «Нажми, чтобы открыть» / "Click to open"
   realty:
+    facing: player
     needs: none
     icon: OAK_DOOR
     icon-motion: bob
@@ -510,6 +592,7 @@ templates:
 
   # ---------------------------------------------------------------- ивенты, инфо / events, info
   event:
+    facing: player
     needs: time
     icon: FIREWORK_ROCKET
     icon-motion: bob
@@ -527,6 +610,7 @@ templates:
       - "{line}"
       - "{countdown}"
   info:
+    facing: player
     needs: text
     icon: BOOK
     icon-motion: bob
@@ -546,6 +630,7 @@ templates:
 
   # ---------------------------------------------------------------- личные / personal
   balance:
+    facing: player
     needs: none
     personal: true
     icon: GOLD_NUGGET
@@ -569,6 +654,7 @@ templates:
       - "{line}"
       - "&8{t:ht-click-bank}"   # ht-click-bank: «Клик — открыть банк» / "Click — open the bank"
   daily:
+    facing: player
     needs: none
     personal: true
     icon: CHEST
@@ -589,6 +675,7 @@ templates:
       - "&7{t:ht-daily-streak}: &e%ibeco_daily_streak%"   # ht-daily-streak: «Серия» / "Streak"
       - "{if:%ibeco_daily_ready%?{anim:blink,&a&l:{t:ht-daily-ready}}|&7{t:ht-daily-wait}: &f%ibeco_daily_next%}"   # ht-daily-ready: «Готово! Нажми, чтобы забрать» / "Ready! Click to claim"; ht-daily-wait: «Следующая через» / "Next in"
   welcome:
+    facing: player
     needs: none
     personal: true
     icon: PLAYER_HEAD
@@ -614,6 +701,7 @@ templates:
   # без карты — магазин той карты, где стоит игрок. / /ibholo create shop virus — the Virus shop (Virus money,
   # goods given on Virus) even in the hub; without a map — the shop of the map the player stands on.
   shop:
+    facing: player
     needs: none
     icon: EMERALD
     icon-motion: spin
@@ -638,6 +726,7 @@ templates:
   # поменяйте click: shop:<имя>. / Holograms of the shop.yml example shops (1.3.5): a click opens that shop. Renamed the
   # shop in shop.yml — change click: shop:<name>.
   shop-vip:
+    facing: player
     needs: none
     icon: GOLD_INGOT
     icon-motion: spin
@@ -659,6 +748,7 @@ templates:
       - "{line}"
       - "{anim:blink,&e:{t:ht-shop-hint}}"
   shop-legend:
+    facing: player
     needs: none
     icon: NETHER_STAR
     icon-motion: spin
@@ -680,6 +770,7 @@ templates:
       - "{line}"
       - "{anim:blink,&d:{t:ht-shop-hint}}"
   shop-mixed:
+    facing: player
     needs: none
     icon: DIAMOND
     icon-motion: bob
@@ -702,6 +793,7 @@ templates:
       - "{anim:blink,&b:{t:ht-shop-hint}}"
   # ---------------------------------------------------------------- 1.4.0: аукцион, задания, пропуск, ивенты / auction, quests, pass, events
   auction:
+    facing: player
     needs: none
     personal: true
     icon: ANVIL
@@ -726,6 +818,7 @@ templates:
       - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   quests:
+    facing: player
     needs: none
     personal: true
     icon: WRITABLE_BOOK
@@ -749,6 +842,7 @@ templates:
       - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   pass:
+    facing: player
     needs: none
     personal: true
     icon: NETHER_STAR
@@ -773,6 +867,7 @@ templates:
       - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   quests-top:
+    facing: player
     needs: none
     personal: false
     icon: WRITABLE_BOOK
@@ -795,6 +890,7 @@ templates:
       - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   auction-top:
+    facing: player
     needs: none
     personal: false
     icon: ANVIL
@@ -817,6 +913,7 @@ templates:
       - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   eco-event:
+    facing: player
     needs: none
     personal: false
     icon: FIREWORK_ROCKET
@@ -838,6 +935,7 @@ templates:
       - "{if:%ibeco_event_on%?&7{t:ht-ecoevent-left}: &f%ibeco_event_left%|&7{t:ht-ecoevent-next}: &f%ibeco_event_next% &8(%ibeco_event_next_in%)}"
   # ---------------------------------------------------------------- кнопки / buttons
   button:
+    facing: player
     needs: action
     icon: auto
     icon-motion: bob
@@ -884,6 +982,7 @@ templates:
   # /ibe reload and /ibtrader set <id> label trader-vip. Back — /ibtrader set <id> label default; the simple label — label off.
   # The template for all traders at once — traders.label-template in config.yml.
   trader:
+    facing: player
     needs: none
     personal: false
     icon: none
@@ -918,6 +1017,7 @@ templates:
   # world-survival, world-anarchy, world-hub — ready signs above portals to worlds; the texts are translated ({t:...} in lang/).
   # Copy any template under your own name to make the same for your own world.
   custom:
+    facing: player
     needs: none
     icon: none
     icon-motion: none
@@ -937,6 +1037,7 @@ templates:
       - "{title}"
       - "{text}"
   world-survival:
+    facing: player
     needs: none
     icon: none
     icon-motion: none
@@ -958,6 +1059,7 @@ templates:
       - "&e{t:ht-world-survival-2}"
       - "&a{t:ht-world-survival-3}"
   world-anarchy:
+    facing: player
     needs: none
     icon: none
     icon-motion: none
@@ -979,6 +1081,7 @@ templates:
       - "&e{t:ht-world-anarchy-2}"
       - "&4{t:ht-world-anarchy-3}"
   world-hub:
+    facing: player
     needs: none
     personal: true
     icon: none

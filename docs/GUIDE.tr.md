@@ -871,6 +871,8 @@ Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyas
 
 `world-survival`, `world-anarchy` ve `world-hub` portalların üstü için hazır tabelalardır: animasyonlu başlık, renkli arka plan, metinler sunucu dilinde. `world-hub` kişiseldir: her oyuncuyu adıyla karşılar ve toplamda ve her haritada kimin çevrimiçi olduğunu gösterir (`%ibeco_online_maps%`). Kendi dünyan için herhangi birini `holograms-templates.yml` içinde kendi adınla kopyala. `lines` modunda her satır ayrı bir şerittir; kişisel hologramlarda arka plan hep tektir.
 
+**Birden çok satır ve sabit hologram (1.4.2).** `/ibholo text virus add &fYeni bir dünya keşfet!\n&eTrenler • Tekneler • Ulaşım\n&aMaceraların burada başlıyor!` tek komutla üç satır ekler (aralarında `\n`). Tek komutla birden çok ayar: `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. Bir sohbet mesajı 256 karakter alır — uzun listeyi iki komuta bölün. Varsayılan olarak hologram her oyuncuya döner; `/ibholo set <ad> facing fixed` onu durduğunuz yere bakar şekilde dondurur (önüne geçip komutu yazın), `facing north|south|east|west` veya derece — yönlere göre, `facing vertical` — yalnızca sağa sola döner, `facing player` — yeniden takip eder.
+
 Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, simgeler ve kendi şablonların `holograms-templates.yml` içinde — her satır `{anim:…}`, `{bar:…}`, `{if:…}` ve `%placeholder%` kullanabilir; dosya her şeyi açıklar.
 
 <a id="personal-holograms"></a>

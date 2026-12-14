@@ -871,6 +871,8 @@ Chaque modèle a un titre en dégradé, une ligne de séparation, un objet qui t
 
 `world-survival`, `world-anarchy` et `world-hub` sont des panneaux prêts au-dessus des portails : titre animé, fond coloré, textes dans la langue du serveur. `world-hub` est personnel : il salue chaque joueur par son nom et montre qui est en ligne au total et sur chaque carte (`%ibeco_online_maps%`). Copiez-en un dans `holograms-templates.yml` sous votre propre nom pour votre propre monde. En mode `lines` chaque ligne est une bande à part ; les hologrammes personnels gardent toujours un seul fond.
 
+**Plusieurs lignes d'un coup et un hologramme fixe (1.4.2).** `/ibholo text virus add &fExplore un nouveau monde !\n&eTrains • Bateaux • Transport\n&aTon aventure commence ici !` ajoute trois lignes en une commande (`\n` entre elles). Plusieurs réglages en une commande : `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. Un message de chat contient 256 caractères — coupez une longue liste en deux commandes. Par défaut un hologramme se tourne vers chaque joueur ; `/ibholo set <nom> facing fixed` le fige face à l'endroit où vous êtes (placez-vous devant et tapez la commande), `facing north|south|east|west` ou des degrés — selon les points cardinaux, `facing vertical` — tourne seulement à gauche et à droite, `facing player` — suit de nouveau.
+
 Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs, icônes et vos propres modèles sont dans `holograms-templates.yml` — chaque ligne peut utiliser `{anim:…}`, `{bar:…}`, `{if:…}` et des `%placeholders%` ; le fichier explique tout.
 
 <a id="personal-holograms"></a>

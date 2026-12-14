@@ -871,6 +871,8 @@ Każdy szablon ma tytuł z gradientem, linię oddzielającą, kręcący się prz
 
 `world-survival`, `world-anarchy` i `world-hub` to gotowe tablice nad portalami: animowany tytuł, kolorowe tło, teksty w języku serwera. `world-hub` jest osobista: wita każdego gracza po nicku i pokazuje, kto jest online łącznie i na każdej mapie (`%ibeco_online_maps%`). Skopiuj dowolną w `holograms-templates.yml` pod własną nazwą dla swojego świata. W trybie `lines` każda linia to osobny pasek; osobiste hologramy zawsze mają jedno tło.
 
+**Wiele linii naraz i nieruchomy hologram (1.4.2).** `/ibholo text virus add &fOdkryj nowy świat!\n&ePociągi • Łodzie • Transport\n&aTwoje przygody zaczynają się tutaj!` dodaje trzy linie jedną komendą (`\n` między nimi). Kilka ustawień jedną komendą: `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. Wiadomość czatu mieści 256 znaków — długą listę podziel na dwie komendy. Domyślnie hologram obraca się do każdego gracza; `/ibholo set <nazwa> facing fixed` zamraża go przodem do miejsca, w którym stoisz (stań przed nim i wpisz komendę), `facing north|south|east|west` lub liczba stopni — według stron świata, `facing vertical` — obraca się tylko w lewo i w prawo, `facing player` — znów podąża.
+
 Wszystkie animacje wyłączone: `holograms.animations: false`. Teksty, kolory, ikony i własne szablony są w `holograms-templates.yml` — każda linia może używać `{anim:…}`, `{bar:…}`, `{if:…}` i `%placeholderów%`; plik wszystko wyjaśnia.
 
 <a id="personal-holograms"></a>

@@ -871,6 +871,8 @@ subscriptions:
 
 `world-survival`、`world-anarchy` 和 `world-hub` 是传送门上方的现成标牌：动画标题、彩色背景、服务器语言的文字。`world-hub` 是个人的：按名字问候每个玩家，并显示总在线和各地图在线人数（`%ibeco_online_maps%`）。在 `holograms-templates.yml` 里用你自己的名字复制任何一个，就能为你的世界做一个。在 `lines` 模式下每行是一条独立的背景条；个人全息图始终只有一个背景。
 
+**一次多行与固定全息图（1.4.2）。** `/ibholo text virus add &f探索一个新世界！\n&e火车 • 船 • 交通\n&a你的冒险从这里开始！` 一条命令添加三行（行之间用 `\n`）。一条命令设置多项：`/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`。聊天消息最多 256 个字符 —— 长列表请分成两条命令。默认全息图会转向每个玩家；`/ibholo set <名称> facing fixed` 将其固定为面向你所站的位置（站到它前面再输入命令），`facing north|south|east|west` 或角度数 —— 按方位，`facing vertical` —— 只左右转，`facing player` —— 恢复跟随。
+
 关闭全部动画：`holograms.animations: false`。文字、颜色、图标和自定义模板都在 `holograms-templates.yml` 中 —— 每行可使用 `{anim:…}`、`{bar:…}`、`{if:…}` 和 `%占位符%`；文件内有完整说明。
 
 <a id="personal-holograms"></a>
