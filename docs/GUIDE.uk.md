@@ -861,6 +861,8 @@ subscriptions:
 /ibholo create old custom                               # порожня голограма для свого тексту
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # скільки завгодно рядків
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # гравців на Виживанні
+/ibholo text old add &7Online: &a%ibeco_online%           # гравців онлайн загалом
 /ibholo set old background #A0202020                     # колір (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — один фон, lines — смуга на кожен рядок, none — без фону
 /ibholo set old line-spacing 0.2                         # відстань між смугами (режим lines), у частках рядка

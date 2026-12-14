@@ -861,6 +861,8 @@ subscriptions:
 /ibholo create old custom                               # 一个放你自己文字的空全息图
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # 行数不限
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # 生存地图上的玩家
+/ibholo text old add &7Online: &a%ibeco_online%           # 总在线玩家
 /ibholo set old background #A0202020                     # 颜色（#AARRGGBB）、none、default
 /ibholo set old background-mode lines                    # block —— 一个背景，lines —— 每行一条，none —— 无背景
 /ibholo set old line-spacing 0.2                         # 条之间的间距（lines 模式），以行的比例计

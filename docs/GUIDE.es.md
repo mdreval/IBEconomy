@@ -861,6 +861,8 @@ Cada plantilla tiene un título con degradado, un separador, un objeto que gira 
 /ibholo create old custom                               # un holograma vacío para su texto
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # tantas líneas como quiera
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # jugadores en Supervivencia
+/ibholo text old add &7Online: &a%ibeco_online%           # jugadores en línea en total
 /ibholo set old background #A0202020                     # color (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — un fondo, lines — una franja por línea, none — sin fondo
 /ibholo set old line-spacing 0.2                         # la separación entre franjas (modo lines), en partes de línea

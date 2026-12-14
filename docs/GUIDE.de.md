@@ -861,6 +861,8 @@ Jede Vorlage hat einen Titel mit Farbverlauf, eine Trennlinie, einen drehenden G
 /ibholo create old custom                               # ein leeres Hologramm für Ihren Text
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # beliebig viele Zeilen
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # Spieler auf Survival
+/ibholo text old add &7Online: &a%ibeco_online%           # Spieler online gesamt
 /ibholo set old background #A0202020                     # Farbe (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — ein Hintergrund, lines — ein Streifen pro Zeile, none — keiner
 /ibholo set old line-spacing 0.2                         # der Abstand zwischen Streifen (lines-Modus), in Teilen einer Zeile

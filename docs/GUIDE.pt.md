@@ -861,6 +861,8 @@ Cada modelo tem um título em degradê, uma linha separadora, um item girando no
 /ibholo create old custom                               # um holograma vazio para o seu texto
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # quantas linhas quiser
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # jogadores na Sobrevivência
+/ibholo text old add &7Online: &a%ibeco_online%           # jogadores online no total
 /ibholo set old background #A0202020                     # cor (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — um fundo, lines — uma faixa por linha, none — sem fundo
 /ibholo set old line-spacing 0.2                         # o espaço entre faixas (modo lines), em partes de linha

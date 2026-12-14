@@ -861,6 +861,8 @@ Every template has a gradient title, a separator, a spinning item above it, a ba
 /ibholo create old custom                               # an empty hologram for your text
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # as many lines as you like
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # players on Survival
+/ibholo text old add &7Online: &a%ibeco_online%           # players online in total
 /ibholo set old background #A0202020                     # colour (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — one background, lines — a strip per line, none — none
 /ibholo set old line-spacing 0.2                         # the gap between strips (lines mode), in parts of a line

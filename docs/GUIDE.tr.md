@@ -861,6 +861,8 @@ Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyas
 /ibholo create old custom                               # metnin için boş bir hologram
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # istediğin kadar satır
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # Hayatta Kalma'daki oyuncular
+/ibholo text old add &7Online: &a%ibeco_online%           # toplam çevrimiçi oyuncu
 /ibholo set old background #A0202020                     # renk (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — tek arka plan, lines — her satıra şerit, none — yok
 /ibholo set old line-spacing 0.2                         # şeritler arası boşluk (lines modu), satırın kesri olarak

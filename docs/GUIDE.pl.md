@@ -861,6 +861,8 @@ Każdy szablon ma tytuł z gradientem, linię oddzielającą, kręcący się prz
 /ibholo create old custom                               # pusty hologram na twój tekst
 /ibholo text old title {anim:shimmer,#FF9800,#FFE0B2,bold:OLD WORLD}
 /ibholo text old add &fA small map for experiments      # dowolnie wiele linii
+/ibholo text old add &7Survival: &a%ibeco_online_survival%   # gracze na Przetrwaniu
+/ibholo text old add &7Online: &a%ibeco_online%           # gracze online łącznie
 /ibholo set old background #A0202020                     # kolor (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — jedno tło, lines — pasek na każdą linię, none — bez tła
 /ibholo set old line-spacing 0.2                         # odstęp między paskami (tryb lines), w częściach linii
