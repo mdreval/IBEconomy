@@ -33,7 +33,8 @@ public final class SellShop extends Feature {
     /** Продано за сегодня: uuid → [день, сумма]. / Sold today. */
     private final Map<UUID, Object[]> sold = new ConcurrentHashMap<>();
     /** Плавающие цены: сколько продано (затухает со временем). / Floating prices: how much was sold (decays over time). */
-    private final Map<Material, Double> volume = new ConcurrentHashMap<>();
+    /** Проданный объём: «карта|МАТЕРИАЛ» (1.4.0: у каждой карты свой). / Sold volume: "map|MATERIAL" (1.4.0: per map). */
+    private final Map<String, Double> volume = new ConcurrentHashMap<>();
     private volatile boolean volumeLoaded;
     private volatile boolean volumeChanged;
 
@@ -109,21 +110,30 @@ public final class SellShop extends Feature {
      * Множитель цены при плавающих ценах: каждые step проданных предметов цена падает на drop-percent, но не ниже min-percent.
      * Price multiplier for floating prices: every step items sold lower the price by drop-percent, never below min-percent.
      */
+    /** Ключ объёма: своя цена у каждой карты (floating.per-map), иначе общая. / The volume key: per map or shared. */
+    String volumeKey(Material material, String group) {
+        return (this.config.getBoolean("floating.per-map", true) && group != null ? group.toLowerCase(Locale.ROOT) : "") + "|" + material.name();
+    }
+
     double multiplier(Material material, double extra) {
+        return this.multiplier(material, null, extra);
+    }
+
+    double multiplier(Material material, String group, double extra) {
         if (!this.floating()) {
             return 1.0;
         }
         double step = Math.max(1, this.config.getDouble("floating.step", 640));
         double drop = Math.max(0, this.config.getDouble("floating.drop-percent", 5)) / 100.0;
         double min = Math.max(0, Math.min(100, this.config.getDouble("floating.min-percent", 30))) / 100.0;
-        double sold = this.volume.getOrDefault(material, 0.0) + extra;
+        double sold = this.volume.getOrDefault(this.volumeKey(material, group), 0.0) + extra;
         return Math.max(min, 1.0 - sold / step * drop);
     }
 
     /** Текущая цена с учётом плавающей цены. / Current price including the floating price. */
     BigDecimal current(Material material, String group) {
         BigDecimal base = this.price(material, group);
-        return base == null ? null : base.multiply(BigDecimal.valueOf(this.multiplier(material, 0)));
+        return base == null ? null : base.multiply(BigDecimal.valueOf(this.multiplier(material, group, 0)));
     }
 
     private void loadVolume() {
@@ -140,10 +150,13 @@ public final class SellShop extends Feature {
             if (saved != null) {
                 for (String part : saved.split(";")) {
                     int eq = part.indexOf('=');
-                    Material material = eq > 0 ? Material.matchMaterial(part.substring(0, eq)) : null;
+                    String key = eq > 0 ? part.substring(0, eq) : "";
+                    // старый формат без карты (до 1.4.0) — общий объём / the old format without a map — shared volume
+                    String name = key.contains("|") ? key.substring(key.indexOf('|') + 1) : key;
+                    Material material = name.isEmpty() ? null : Material.matchMaterial(name);
                     if (material != null) {
                         try {
-                            this.volume.merge(material, Double.parseDouble(part.substring(eq + 1)), Double::sum);
+                            this.volume.merge(key.contains("|") ? key : "|" + material.name(), Double.parseDouble(part.substring(eq + 1)), Double::sum);
                         } catch (NumberFormatException ignored) {
                             // пропустить / skip
                         }
@@ -168,11 +181,11 @@ public final class SellShop extends Feature {
         if (this.volumeChanged || recover > 0) {
             this.volumeChanged = false;
             StringBuilder value = new StringBuilder();
-            for (Map.Entry<Material, Double> entry : this.volume.entrySet()) {
+            for (Map.Entry<String, Double> entry : this.volume.entrySet()) {
                 if (value.length() > 0) {
                     value.append(';');
                 }
-                value.append(entry.getKey().name()).append('=').append(String.format(Locale.ROOT, "%.1f", entry.getValue()));
+                value.append(entry.getKey()).append('=').append(String.format(Locale.ROOT, "%.1f", entry.getValue()));
             }
             try {
                 this.storage().setMeta("sell.volume", value.length() == 0 ? null : value.length() > 250 ? null : value.toString());
@@ -269,7 +282,7 @@ public final class SellShop extends Feature {
                         this.send(sender, "sell-not-bought", "%item%", material.name().toLowerCase(Locale.ROOT));
                         return;
                     }
-                    double multiplier = shop.multiplier(material, 0);
+                    double multiplier = shop.multiplier(material, group, 0);
                     price = currency.scale(price.multiply(BigDecimal.valueOf(multiplier)));
                     this.send(sender, "sell-worth", "%item%", material.name().toLowerCase(Locale.ROOT), "%price%", currency.format(price),
                             "%stack%", currency.format(price.multiply(BigDecimal.valueOf(material.getMaxStackSize()))));
@@ -336,7 +349,7 @@ public final class SellShop extends Feature {
                 continue;
             }
             int amount = item.getAmount();
-            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), amount / 2.0)));
+            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), group, amount / 2.0)));
             if (price.signum() <= 0) {
                 continue;
             }
@@ -354,7 +367,7 @@ public final class SellShop extends Feature {
             total = total.add(price.multiply(BigDecimal.valueOf(amount)));
             count += amount;
             if (this.floating()) {
-                this.volume.merge(item.getType(), (double) amount, Double::sum);
+                this.volume.merge(this.volumeKey(item.getType(), group), (double) amount, Double::sum);
                 this.volumeChanged = true;
             }
             if (amount >= item.getAmount()) {
@@ -368,6 +381,11 @@ public final class SellShop extends Feature {
             return;
         }
         // магический тотем удачи во второй руке — бонус к выручке / a luck totem in the off hand — a bonus to the payout
+        // ивент «продажа ×N» (economy-events) / a "sell ×N" event
+        double event = this.plugin.extras().events().sellMultiplier(group);
+        if (event != 1.0) {
+            total = total.multiply(BigDecimal.valueOf(event));
+        }
         double bonus = this.plugin.extras().cases().sellBonus(player);
         if (bonus > 0) {
             total = total.add(total.multiply(BigDecimal.valueOf(bonus / 100.0)));
@@ -382,5 +400,12 @@ public final class SellShop extends Feature {
             this.plugin.tasks().async(() -> this.data(player.getUniqueId(), "sold", value));
         }
         this.send(player, "sell-done", "%count%", String.valueOf(count), "%amount%", currency.format(money));
+        UUID seller = player.getUniqueId();
+        long earned = money.longValue();
+        int sold = count;
+        this.plugin.tasks().async(() -> {
+            this.plugin.extras().quests().progress(seller, "sell-money", null, earned);
+            this.plugin.extras().quests().progress(seller, "sell-items", null, sold);
+        });
     }
 }

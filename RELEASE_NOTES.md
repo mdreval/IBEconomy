@@ -1,51 +1,69 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.3.6" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.4.0" alt="IB Economy"></p>
 
-## IB Economy 1.3.6
+## IB Economy 1.4.0
 
 **English**
 
-Replace the jar and restart the server.
+A big update: an auction with mail, quests, a season pass, economy events and shop promotions. Replace the jar and restart the server. You can update from any 1.3.x straight to 1.4.0: the new sections are added to `config.yml` by themselves, your values stay.
 
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/gallery/1.3.6-shop-holograms.png" width="720"></p>
+**Auction `/ah` (`/auction`) and mail `/mail`**
+- **Every map has its own auction:** Anarchy lots are sold for Anarchy money and only on Anarchy, the tax goes to that map's treasury. In the hub the auction doesn't open and says on which maps it works (`auction.disabled-maps: [hub]`).
+- **Dollars or rubies:** `/ah sell 500`, `/ah sell 500 32` (part of the stack), `/ah sell 40 rubies`.
+- **Auctions with bids:** `/ah bid 1000` — the next bid is +5%, the outbid player gets the money back at once, a bid in the last 60 seconds extends the auction.
+- **A menu in a frame:** 28 lots per page, categories, sorting (new, cheap, expensive, ending), search, a player's store (`/ah player <name>`), my lots (click — remove, Shift+click — new price).
+- **Limit and tax by rank:** `auction.limits` and `auction.tax` are ladders of any permissions — VIP 7 lots and 4% tax … Ultra 20 lots and 1%, your own groups too. A player with several ranks gets the best values.
+- **Mail:** bought items that didn't fit, removed, expired and won lots come to `/mail` of their map; `/mail send <player> [note]` — a parcel from your hand, even offline.
+- Admin: `/ah admin list|remove|clear`. Hologram `/ibholo create auction`, button/NPC actions `auction` and `mail`.
+- **Top sellers per map:** `/ibholo create auction-top anarchy`; **top quest players:** `/ibholo create quests-top anarchy` (this month).
+- **From the hub:** `/ibholo create auction anarchy`, `/ah anarchy` or the action `auction:anarchy` open the Anarchy auction anywhere — buy and bid for Anarchy money, items go to Anarchy mail.
 
-- **Your own shop with its own hologram — no template writing.** Create a shop in `shop.yml` and the plugin makes its hologram template:
-  1. Copy a named shop under `shops:` and give it your name, for example `prizes:` with `map: anarchy`, `title: "&aPrizes · %map%"` and your items.
-  2. `/ibe reload` — the template `shop-prizes` appears in `holograms-templates.yml` (title from the shop, click opens it); change colours and lines there.
-  3. `/ibholo create shop-prizes` — the hologram is placed.
-  4. The same shop on a button `/ibholo create button shop:prizes` (it shows "Prizes"), on an NPC `/ibtrader set <id> action shop:prizes`, from Citizens `ibe open %player% shop:prizes`, by command `/donateshop prizes`.
-  A template is made once; a deleted one doesn't come back (`shop-templates-made` at the end of `holograms-templates.yml`).
-- **Hologram templates for the example shops** — each in its own colour and with its own texts: `shop-vip` (gold, "VIP shop · Only for VIP"), `shop-legend` (purple, "Legend shop · Only for Legend"), `shop-mixed` (blue, "Shop for everyone · Some items are for ranks"). A click opens that shop: `/ibholo create shop-vip`. They are added to your `holograms-templates.yml` by themselves; if you rename a shop in `shop.yml`, change `click: shop:<name>`.
-- **Cases: "you already have it".** A rank the player already has no longer drops again (before, only lower ranks were skipped) — another prize drops instead, or with `lower-rank: compensate` the key or money comes back. In the case menu such a rank shows "✔ You already have it" or "✔ You have a higher rank".
-- **Your own text on any hologram:** `/ibholo text <name> title <text>` replaces the first line (colours and `{anim:...}` work), `/ibholo text <name> add <text>` adds lines under it — without editing the template. Example: `/ibholo text button-12 title &6&lLegendary case &7· Anarchy`. Buttons of a case or game for a map show the map by themselves: `case:legendary:anarchy` → "Legendary case · Anarchy".
-- **Buttons:** all buttons use one template `button` in `holograms-templates.yml`; the text comes from the action (`casino:jackpot` → "Jackpot", `shop:prizes` → the shop name). A button in its own style: copy `button` as `button-gold` (keep `needs: action`), change the colours, then `/ibholo create button-gold casino:jackpot`. The guide has a ready gold button.
-- The example shop `mixed` is now called "Shop for everyone" instead of "Rank shop": everyone can buy in it, only some items are for ranks. Your lang files get the new names by themselves (only if you didn't change them).
+**Quests `/quests`** — 3 daily and 2 weekly quests per player, a separate set and progress on every map (`quests.maps`), from a pool in `config.yml`: earn with `/sell`, mine ore or diamonds, kill mobs, open cases, sell or buy at the auction, play the casino, claim the daily reward. Rewards: money on the map, commands, season pass XP. Hologram `/ibholo create quests`.
 
-**Full example: a case button for Anarchy in the hub**
-1. Stand where the button should be and place it: `/ibholo create button case:legendary:anarchy` — it shows "Legendary case · Anarchy", the price and prizes go to Anarchy.
-2. Your own title: `/ibholo text button-12 title &6&lLegendary case &7· Anarchy` (the name of the hologram is in the chat after step 1 or in `/ibholo list`).
-3. A line under it: `/ibholo text button-12 add &7Prizes go to Anarchy`.
-4. A gold look for one button: copy the `button` template in `holograms-templates.yml` as `button-gold` (keep `needs: action`, set `background: "#B0403008"` and gold colours in the lines), `/ibe reload`, then `/ibholo create button-gold case:legendary:anarchy`. The guide has the ready template.
-5. Back to the template text: `/ibholo text button-12 title` (empty) and `/ibholo text button-12 clear`.
+**Season pass `/pass`** — quest XP raises the level; every level has a free reward and a premium one for `group.vip` (and higher ranks). `pass.mode: per-map` — its own pass on every map from `pass.maps` (own XP, rewards, money; `map-levels.<map>` for own rewards); `server` — one pass, money to the map where the player claims, in the hub the player picks a map with a chat button. 10 levels out of the box with money, rubies and case keys; a new season every month. `/pass addxp <player> <xp>` for admins. Hologram `/ibholo create pass`.
+
+**Economy events** — by schedule: double money for mobs and ore, higher `/sell` prices, double quest XP, a donation shop discount, a casino happy hour. Start and end in chat. Three examples, off by default: double weekend, Friday sale, casino happy hour. Hologram `/ibholo create eco-event`; `/events` or a click on it lists every event (`economy-events.click: chat|menu`).
+
+**Donation shop promotions** — `sale: {percent: 30, until: "2026-12-31 23:59"}` on an item, `stock: 100` (only 100 for the whole server), `daily-deal: {percent: 20}` on a shop — the item of the day. The best of rank discount, sale, item of the day and event discount counts.
+
+**Named shops from the hub:** `/ibholo create shop-prizes anarchy`, `/donateshop prizes anarchy` or `shop:prizes:anarchy` — a shop without its own map opens for the given map.
+
+**New trader presets** (added to `traders-templates.yml` by themselves): auctioneer, postman, quest-giver, pass-keeper, event-herald, shop-clerk, case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift — `/ibtrader create <id> auctioneer`.
+
+**The bank and term deposits are closed in the hub** (`no-income-maps`): no deposits and no interest there.
+
+**Floating `/sell` prices per map** — `sell.floating.per-map: true`: wheat sold on Anarchy gets cheaper only on Anarchy.
+
+New permissions: `ibeconomy.auction`, `ibeconomy.auction.admin`, `ibeconomy.quests`, `ibeconomy.pass`, `ibeconomy.pass.admin`, `ibeconomy.events`. Placeholders take a map at the end: `%ibeco_pass_level_anarchy%`. New placeholders: `%ibeco_auction_lots|limit|mail|has_mail|total|all%`, `%ibeco_quests_daily_done|daily_total|weekly_done|weekly_total%`, `%ibeco_pass_level|max|xp|season%`, `%ibeco_event_active|on|left|next|next_in%`. Everything is in the guide in 10 languages.
 
 **Русский**
 
-Замените jar и перезапустите сервер.
+Большое обновление: аукцион с почтой, задания, сезонный пропуск, экономические ивенты и акции магазина. Замените jar и перезапустите сервер. Обновляться можно с любой 1.3.x сразу на 1.4.0: новые разделы допишутся в `config.yml` сами, ваши значения останутся.
 
-- **Свой магазин со своей голограммой — шаблон писать не нужно.** Создаёте магазин в `shop.yml`, а шаблон голограммы плагин делает сам:
-  1. Скопируйте магазин с именем внутри `shops:` и назовите по-своему, например `prizes:` с `map: anarchy`, `title: "&aПризы · %map%"` и своими товарами.
-  2. `/ibe reload` — в `holograms-templates.yml` появится шаблон `shop-prizes` (заголовок из магазина, клик открывает его); цвета и строки меняйте там.
-  3. `/ibholo create shop-prizes` — голограмма поставлена.
-  4. Тот же магазин на кнопке `/ibholo create button shop:prizes` (на ней будет «Призы»), на NPC `/ibtrader set <id> action shop:prizes`, из Citizens `ibe open %player% shop:prizes`, командой `/donateshop prizes`.
-  Шаблон делается один раз; удалённый не возвращается (`shop-templates-made` в конце `holograms-templates.yml`).
-- **Шаблоны голограмм для магазинов-примеров** — у каждого свой цвет и свои надписи: `shop-vip` (золотой, «VIP-магазин · Только для VIP»), `shop-legend` (фиолетовый, «Магазин Legend · Только для Legend»), `shop-mixed` (синий, «Магазин для всех · Есть товары для привилегий»). Клик открывает этот магазин: `/ibholo create shop-vip`. В ваш `holograms-templates.yml` они дописываются сами; если переименуете магазин в `shop.yml`, поменяйте `click: shop:<имя>`.
-- **Кейсы: «у вас уже есть».** Привилегия, которая у игрока уже есть, больше не выпадает повторно (раньше пропускались только ранги ниже) — выпадает другой приз, а с `lower-rank: compensate` возвращаются ключ или деньги. В меню кейса у такой привилегии написано «✔ У вас уже есть» или «✔ У вас привилегия выше».
-- **Свой текст на любой голограмме:** `/ibholo text <имя> title <текст>` заменяет первую строку (работают цвета и `{anim:...}`), `/ibholo text <имя> add <текст>` добавляет строки под ней — без правки шаблона. Пример: `/ibholo text button-12 title &6&lЛегендарный кейс &7· Анархия`. Кнопки кейса или игры за карту сами показывают карту: `case:legendary:anarchy` → «Легендарный кейс · Анархия».
-- **Кнопки:** все кнопки используют один шаблон `button` в `holograms-templates.yml`; текст берётся из действия (`casino:jackpot` → «Джекпот», `shop:prizes` → название магазина). Кнопка в своём стиле: скопируйте `button` как `button-gold` (оставьте `needs: action`), поменяйте цвета и ставьте `/ibholo create button-gold casino:jackpot`. В гайде есть готовая золотая кнопка.
-- Магазин-пример `mixed` теперь называется «Магазин для всех», а не «Магазин привилегий»: покупать в нём могут все, только часть товаров — для привилегий. Названия в ваших lang-файлах обновятся сами (если вы их не меняли).
+**Аукцион `/ah` (`/auction`) и почта `/mail`**
+- **У каждой карты свой аукцион:** лоты Анархии продаются за деньги Анархии и только на Анархии, налог идёт в казну этой карты. В хабе аукцион не открывается и пишет, на каких картах он работает (`auction.disabled-maps: [hub]`).
+- **Доллары или рубины:** `/ah sell 500`, `/ah sell 500 32` (часть стака), `/ah sell 40 rubies`.
+- **Торги со ставками:** `/ah bid 1000` — следующая ставка +5%, перебитому деньги возвращаются сразу, ставка в последние 60 секунд продлевает торги.
+- **Меню в рамке:** 28 лотов на странице, категории, сортировка (новые, дешёвые, дорогие, скоро закончатся), поиск, витрина игрока (`/ah player <ник>`), мои лоты (клик — снять, Shift+клик — новая цена).
+- **Лимит и налог по рангу:** `auction.limits` и `auction.tax` — лестницы любых прав: VIP 7 лотов и 4% налога … Ultra 20 лотов и 1%, свои группы тоже. Игроку с несколькими рангами берутся лучшие значения.
+- **Почта:** купленное, что не влезло, снятые, истёкшие и выигранные лоты приходят в `/mail` своей карты; `/mail send <игрок> [записка]` — посылка из руки, даже офлайн.
+- Админ: `/ah admin list|remove|clear`. Голограмма `/ibholo create auction`, действия кнопок/NPC `auction` и `mail`.
+- **Лучшие продавцы карты:** `/ibholo create auction-top anarchy`; **лучшие в заданиях:** `/ibholo create quests-top anarchy` (за месяц).
+- **Из хаба:** `/ibholo create auction anarchy`, `/ah anarchy` или действие `auction:anarchy` открывают аукцион Анархии где угодно — покупать и ставить за деньги Анархии, предметы приходят в почту Анархии.
 
-**Полный пример: кнопка кейса за Анархию в хабе**
-1. Встаньте, где будет кнопка, и поставьте её: `/ibholo create button case:legendary:anarchy` — на ней «Легендарный кейс · Анархия», цена и призы идут на Анархию.
-2. Свой заголовок: `/ibholo text button-12 title &6&lЛегендарный кейс &7· Анархия` (имя голограммы — в чате после шага 1 или в `/ibholo list`).
-3. Строка под ним: `/ibholo text button-12 add &7Призы зачисляются на Анархию`.
-4. Золотой вид для одной кнопки: скопируйте шаблон `button` в `holograms-templates.yml` как `button-gold` (оставьте `needs: action`, поставьте `background: "#B0403008"` и золотые цвета в строках), `/ibe reload`, затем `/ibholo create button-gold case:legendary:anarchy`. Готовый шаблон есть в гайде.
-5. Вернуть текст шаблона: `/ibholo text button-12 title` (без текста) и `/ibholo text button-12 clear`.
+**Задания `/quests`** — 3 ежедневных и 2 еженедельных задания каждому игроку, отдельный набор и прогресс на каждой карте (`quests.maps`), из пула в `config.yml`: заработать на `/sell`, добыть руду или алмазы, убить мобов, открыть кейсы, продать или купить на аукционе, сыграть в казино, забрать ежедневную награду. Награды: деньги на карте, команды, опыт сезонного пропуска. Голограмма `/ibholo create quests`.
+
+**Сезонный пропуск `/pass`** — опыт за задания поднимает уровень; на каждом уровне бесплатная награда и премиум для `group.vip` (и старших рангов). `pass.mode: per-map` — свой пропуск на каждой карте из `pass.maps` (свой опыт, награды, деньги; `map-levels.<карта>` — свои награды); `server` — один пропуск, деньги на карту, где игрок забирает награду, в хабе он выбирает карту кнопкой в чате. Из коробки 10 уровней с деньгами, рубинами и ключами кейсов; новый сезон каждый месяц. `/pass addxp <игрок> <опыт>` для админов. Голограмма `/ibholo create pass`.
+
+**Экономические ивенты** — по расписанию: двойные деньги за мобов и руду, выше цены `/sell`, двойной опыт заданий, скидка в донат-магазине, счастливый час казино. Начало и конец — в чате. Три примера, выключены: двойные выходные, пятничная распродажа, счастливый час казино. Голограмма `/ibholo create eco-event`; `/events` или клик по ней показывают все ивенты (`economy-events.click: chat|menu`).
+
+**Акции донат-магазина** — `sale: {percent: 30, until: "2026-12-31 23:59"}` у товара, `stock: 100` (всего 100 на весь сервер), `daily-deal: {percent: 20}` у магазина — товар дня. Берётся лучшая из скидок: по рангу, акция, товар дня, ивент.
+
+**Магазины с именем из хаба:** `/ibholo create shop-prizes anarchy`, `/donateshop prizes anarchy` или `shop:prizes:anarchy` — магазин без своей карты открывается для указанной карты.
+
+**Новые заготовки торговцев** (сами допишутся в `traders-templates.yml`): аукционист, почтальон, задания, сезонный пропуск, глашатай ивентов, донат-магазин, хранитель кейсов, скупщик, охотник за головами, страховщик, ежедневный подарок — `/ibtrader create <id> auctioneer`.
+
+**Банк и срочные вклады закрыты в хабе** (`no-income-maps`): там нельзя положить деньги и не капают проценты.
+
+**Плавающие цены `/sell` для каждой карты** — `sell.floating.per-map: true`: пшеница, проданная на Анархии, дешевеет только на Анархии.
+
+Новые права: `ibeconomy.auction`, `ibeconomy.auction.admin`, `ibeconomy.quests`, `ibeconomy.pass`, `ibeconomy.pass.admin`, `ibeconomy.events`. Плейсхолдеры принимают карту в конце: `%ibeco_pass_level_anarchy%`. Новые плейсхолдеры: `%ibeco_auction_lots|limit|mail|has_mail|total|all%`, `%ibeco_quests_daily_done|daily_total|weekly_done|weekly_total%`, `%ibeco_pass_level|max|xp|season%`, `%ibeco_event_active|on|left|next|next_in%`. Всё описано в гайде на 10 языках.

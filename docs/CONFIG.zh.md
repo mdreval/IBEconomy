@@ -27,6 +27,11 @@
 - [商人（NPC）](#traders)
 - [箱子](#cases)
 - [赌场](#casino)
+- [拍卖行和邮箱](#auction)
+- [任务](#quests)
+- [赛季通行证](#season-pass)
+- [经济活动](#economy-events)
+- [商店促销和 /sell 价格](#promotions)
 - [货币文件](#currency-files)
 - [prices.yml 与 shop.yml](#prices-and-shop)
 
@@ -75,7 +80,7 @@
 | `external-mode.disable-own-balance-commands` | `true` | 当其他插件保管钱时，不注册我们的 `/balance /pay /baltop /paytoggle /eco`，避免冲突。 |
 | `world-groups` | `{}` | 地图。同组的世界共享余额：`survival_group: [survival, survival_nether, survival_the_end]`。未列出的世界属于 `default` 组。不要重命名已有钱的组。 |
 | `group-names` | `{}` | 玩家看到的地图名称：`survival_group: "生存"`，或按语言分别写（`en: "Anarchy"`、`zh: "无政府"`）。 |
-| `no-income-maps` | `[hub]` | 这些地图上无法赚取按地图的货币：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码。红宝石（全局货币）不受限制。`[]` —— 不限制。 |
+| `no-income-maps` | `[hub]` | 这些地图上无法赚取按地图的货币：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码、银行和定期存款。红宝石（全局货币）不受限制。`[]` —— 不限制。 [大厅和关闭的地图](GUIDE.zh.md#map-limits) |
 | `storage.type` | `sqlite` | `sqlite` —— `data.db` 文件，无需设置。`mysql` —— MySQL/MariaDB（服务器网络需要）。 |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL 连接。 |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | 额外的连接参数。 |
@@ -857,6 +862,105 @@
 | `casino.slots.symbols` | 6 个符号 | 符号：`item`、`weight`（出现频率）、`pay3`（三个相同，× 下注）、`pay2`（一对）。老虎机菜单显示返还率 %。 |
 
 另外：`treasury.collect.casino`（`true`）—— 奖池和石头剪刀布的税费进入国库（抛硬币为 `treasury.collect.coinflip`）。历史类型：`CASINO_BET`、`CASINO_WIN`、`CASINO_REFUND`、`HOUSE_BET`、`HOUSE_WIN`。老虎机保存在 `casino-slots.yml`。权限：`ibeconomy.casino`、`ibeconomy.casino.<游戏>`、`ibeconomy.casino.admin`、`ibeconomy.casino.unlimited`。
+
+<a id="auction"></a>
+## 拍卖行和邮箱
+
+`/ah` 和 `/mail` — [使用说明](GUIDE.zh.md#auction)。每张地图都有自己的拍卖行。
+
+| 设置 | 默认 | 作用 |
+|---|---|---|
+| `auction.enabled` | `true` | 开/关。 |
+| `auction.command` / `aliases` | `ah` / `[auction]` | 拍卖行命令。 |
+| `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | 邮箱命令。 |
+| `auction.disabled-maps` | `[hub]` | 这些地图上拍卖行不打开；玩家会看到它在哪可用。邮箱在任何地方都可用。 |
+| `auction.currencies` | `[dollars, rubies]` | 可出售的货币；未指定时用第一个。 |
+| `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | 一口价拍品 · 竞拍的持续时间。 |
+| `auction.bid-step-percent` | `5` | 下一次出价至少高出这么多 %。 |
+| `auction.anti-snipe-seconds` | `60` | 最后几秒的出价延长这么长时间。 |
+| `auction.listing-fee-percent` | `0` | 上架和改价费，价格的 %，进入金库。 |
+| `auction.tax` | `default: 5`，VIP 4 … Ultra 1 | 按权限的销售税 %；取最小值。任何权限或组。 |
+| `auction.limits` | `default: 5`，VIP 7 … Ultra 20 | 按权限的同时上架数；取最大值。 |
+| `auction.price-limits.<货币>.min` / `max` | `1` / `0` | 价格范围；`0` — 不限。 |
+| `auction.blacklist` | 基岩、屏障、命令方块、刷怪笼… | 不能出售和邮寄的物品。 |
+| `auction.parcels` | `true` | `/mail send`。 |
+| `auction.announce` / `announce-from` | `false` / `1000` | 在所在地图公告从这个价格起的新拍品。 |
+
+另外：`treasury.collect.auction`（`true`）— 税和费用进入地图金库。拍品和邮箱保存在 `auction-data.yml`。历史：`AUCTION_BUY`、`AUCTION_SELL`、`AUCTION_BID`、`AUCTION_REFUND`、`AUCTION_FEE`。权限：`ibeconomy.auction`、`ibeconomy.auction.admin`。
+
+<a id="quests"></a>
+## 任务
+
+`/quests` — [使用说明](GUIDE.zh.md#quests)。
+
+| 设置 | 默认 | 作用 |
+|---|---|---|
+| `quests.enabled` | `true` | 开/关。 |
+| `quests.command` / `aliases` | `quests` / `[tasks]` | 命令。 |
+| `quests.disabled-maps` | `[hub]` | 这里任务不计数。 |
+| `quests.maps` | `[]` | 拥有独立任务和进度的地图；留空 — 除 `disabled-maps` 外全部。 |
+| `quests.currency` | `""` | 金钱奖励的货币；`""` — 主货币。 |
+| `quests.daily-count` / `weekly-count` | `3` / `2` | 每天 · 每周的任务数。 |
+| `quests.pool.<id>.period` | `daily` | `daily` 或 `weekly`。 |
+| `quests.pool.<id>.type` | — | `sell-money`、`sell-items`、`mine`、`kill`、`case-open`、`auction-sell`、`auction-buy`、`casino-play`、`casino-win`、`daily`。 |
+| `quests.pool.<id>.filter` | `""` | 材料、生物、箱子或游戏（名称的一部分即可：`DIAMOND`）。 |
+| `quests.pool.<id>.target` | — | 需要多少。 |
+| `quests.pool.<id>.name` / `icon` | — | 名称（支持 `{t:键}`）· 图标。 |
+| `quests.pool.<id>.maps` | `[]` | 只在这些地图；留空 — 任意。 |
+| `quests.pool.<id>.reward` | — | `money`、`currency`、`xp`（赛季通行证）、`commands`。 |
+
+<a id="season-pass"></a>
+## 赛季通行证
+
+`/pass` — [使用说明](GUIDE.zh.md#season-pass)。
+
+| 设置 | 默认 | 作用 |
+|---|---|---|
+| `pass.enabled` | `true` | 开/关。 |
+| `pass.command` / `aliases` | `pass` / `[battlepass]` | 命令。 |
+| `pass.reset` | `monthly` | 新赛季：`monthly`、`weekly`、`never`。 |
+| `pass.mode` | `per-map` | `per-map` — 每张地图自己的通行证；`server` — 全服一个，钱发到选择的地图。 |
+| `pass.maps` / `disabled-maps` | `[]` / `[hub]` | 有通行证的地图（per-map）；留空 — 除 `disabled-maps` 外全部。 |
+| `pass.map-levels.<地图>` | `{}` | 地图专属等级和奖励（否则用 `levels`）。 |
+| `pass.xp-per-level` | `100` | 每级经验。 |
+| `pass.premium-permission` / `premium-name` | `group.vip` / `VIP` | 谁有高级路线 · 它在菜单中的名称。 |
+| `pass.levels.<n>.free` / `premium` | 10 级 | 奖励：`money`、`currency`、`commands`、`text`、`icon`。 |
+
+<a id="economy-events"></a>
+## 经济活动
+
+[使用说明](GUIDE.zh.md#economy-events)。
+
+| 设置 | 默认 | 作用 |
+|---|---|---|
+| `economy-events.enabled` | `true` | 所有活动的开/关。 |
+| `economy-events.announce` | `true` | 在聊天中公告开始和结束。 |
+| `economy-events.click` | `chat` | `/events` 和点击全息图：`chat` — 聊天列表，`menu` — 菜单。 |
+| `economy-events.command` / `aliases` | `events` / `[ecoevents]` | 活动列表命令。 |
+| `economy-events.list.<id>.enabled` | `false`（示例） | 单个活动的开/关。 |
+| `economy-events.list.<id>.name` | — | 名称（支持 `{t:键}`）。 |
+| `economy-events.list.<id>.days` | `[]` | `MON`…`SUN`；留空 — 每天。 |
+| `economy-events.list.<id>.from` / `to` | `"00:00"` / `"23:59"` | 时间（服务器）；可以跨越午夜。 |
+| `economy-events.list.<id>.earnings-multiplier` | `1` | 生物和矿石收入 ×N。 |
+| `economy-events.list.<id>.sell-multiplier` | `1` | `/sell` 价格 ×N。 |
+| `economy-events.list.<id>.quest-xp-multiplier` | `1` | 任务的通行证经验 ×N。 |
+| `economy-events.list.<id>.shop-discount` | `0` | 捐赠商店折扣，%。 |
+| `economy-events.list.<id>.casino-edge-minus` | `0` | 赌场优势降低这么多 %。 |
+| `economy-events.list.<id>.maps` | `[]` | 只在这些地图；留空 — 所有。 |
+
+<a id="promotions"></a>
+## 商店促销和 /sell 价格
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `sell.floating.per-map` | `true` | 每张地图有自己的 `/sell` 浮动价格：在无政府地图卖出的小麦只在无政府地图降价。`false` —— 所有地图同一价格。 |
+| `shop.yml`: `sale: {percent, until}` | — | 某件商品在截止日期前打折（`"2026-12-31 23:59"`，留空 —— 不截止）；原价显示为划线价。 |
+| `shop.yml`: `stock` | — | 全服总共能买多少件；描述中显示剩余数量，售完后显示“已售罄”。 |
+| `shop.yml`: `daily-deal: {percent}` | — | 商店每天有一件商品（所有人相同）作为今日特惠，享受此折扣。 |
+
+折扣不叠加：取促销、今日特惠、等级折扣和[活动](#economy-events)折扣中最大的一个。[效果展示](GUIDE.zh.md#donation-shop)。
+
+**从 1.3.x 升级。** `config-version` 现在是 `12`。首次启动时会把 `auction`、`quests`、`pass`、`economy-events`、`sell.floating.per-map` 和 `treasury.collect.auction` 连同注释加入 `config.yml`；你的值不会被改动。新的全息图模板（`auction`、`quests`、`pass`、`eco-event`、`auction-top`、`quests-top`）和商人预设会在启动和 `/ibe reload` 时加入 `holograms-templates.yml` 和 `traders-templates.yml`。想要已有模板的新版本，把它从文件中删掉再 `/ibe reload`。
 
 <a id="prices-and-shop"></a>
 ## prices.yml 与 shop.yml

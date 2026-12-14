@@ -22,7 +22,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Kurulum](#installation) · [Taşınma](#moving-in) | **7. [Bölge mağazası](#region-shop)** | [Sıralama](#top) · [Hologramlar](#holograms) · [Karşılama](#join-greeting) |
 | [Parayı kim tutar](#economy-provider) · [Ağ](#network) | **8. [Hazine ve vergiler](#treasury-and-taxes)** | [Herkese açık sıralama](#public-top) · [Bedrock](#bedrock) · [Placeholder'lar](#placeholders) |
 | **2. [Para birimleri ve haritalar](#currencies-and-maps)** | [Hazine](#treasury) · [Vergiler](#taxes) · [Ölümde kayıp](#death-loss) | **12. [Koruma ve yönetici araçları](#protection-and-admin)** |
-| [Para birimleri](#currencies) · [Haritalar](#maps) · [Döviz](#exchange) | **9. [Oyunlar ve topluluk](#games-and-community)** | [Yan hesap koruması](#alt-protection) · [Geri alma ve istatistik](#undo-and-stats) |
+| [Para birimleri](#currencies) · [Haritalar](#maps) · [Hub ve kapalı haritalar](#map-limits) · [Döviz](#exchange) | **9. [Oyunlar ve topluluk](#games-and-community)** | [Yan hesap koruması](#alt-protection) · [Geri alma ve istatistik](#undo-and-stats) |
 | [Haritalar arası para](#map-transfer) · [Sezonlar](#seasons) | [Ödüller](#bounties) · [Piyango](#lottery) · [Hedefler](#server-goals) | [Yedekler](#backups) · [Güncellemeler](#update-check) |
 | **3. [Ödeme ve takas](#paying-and-trading)** | **10. [Mağazalar ve bağışlar](#shops-and-donations)** | **13. [Discord ve web paneli](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [Tabelalar](#signs) · [Hesaplar](#shared-accounts) | [Bağış mağazası](#donation-shop) · [Yükleme](#website-top-up) | **14. [Diller, komutlar, API](#languages-and-api)** |
@@ -31,6 +31,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **5. [Para kazanmak](#earning-money)** | | **16. [Kasalar ve totemler](#cases)** |
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
+| **18. [Açık artırma ve posta](#auction)** · [Posta ve paketler](#mail) | **19. [Görevler](#quests)** · **20. [Sezon kartı](#season-pass)** | **21. [Ekonomi etkinlikleri](#economy-events)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -146,6 +147,41 @@ group-names:
 
 > [!IMPORTANT]
 > **Para kendi haritasında kalır.** `/pay`, ödeme istekleri, banka ve ortak hesaplar aynı harita içinde çalışır; bir banknot yalnızca yazıldığı haritada bozdurulabilir. Anarşide kazanılan para hayatta kalmada harcanamaz.
+
+<a id="map-limits"></a>
+### Hub ve kapalı haritalar: ne nerede çalışır
+
+Bir haritada neyin çalışacağına iki tür ayar karar verir. İkisinde de harita grup (`survival_group`), kısa ad (`survival`) veya dünya adı olarak yazılabilir.
+
+**1. `no-income-maps` — tüm eklenti için tek ayar** (`config.yml` başında, varsayılan `[hub]`). Bu haritalarda harita parası (dolar) hiçbir yolla kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları, banka ve vadeli mevduat. Yakutlar ve diğer ortak paralar sınırlanmaz.
+
+**2. `disabled-maps` — her özelliğin kendi bölümünde.** Özelliğin kendisinin haritada açılıp açılmayacağına karar verir:
+
+| Özellik | Ayar | Varsayılan | Listedeki bir haritada |
+|---|---|---|---|
+| Açık artırma | `auction.disabled-maps` | `[hub]` | açık artırma açılmaz, oyuncu sohbette harita düğmeleri alır; posta açılır, eşyalar kendi haritasında alınır |
+| Görevler | `quests.disabled-maps` | `[hub]` | görevler sayılmaz; `/quests` harita düğmeleri sunar |
+| Sezon kartı | `pass.disabled-maps` | `[hub]` | kendi kartı yok; harita düğmeleri (`mode: server` iken oyuncu paranın nereye gideceğini seçer) |
+| Kumarhane | `casino.disabled-maps` | `[hub]` | bu haritanın parasıyla kimse oynayamaz |
+| Kasalar | `cases.disabled-maps` | `[hub]` | kasalar bu harita için çalışmaz; haritayla konan kasa (`/ibcase create <id> <kasa> <harita>`) o haritaya öder |
+| Bağış mağazası | `donation-shop.disabled-maps` | `[hub]` | haritanın `shop.yml` içinde kendi bölümü (`shops.hub`) yoksa mağaza açılmaz |
+| Oyun süresi ödülü | `playtime-rewards.disabled-maps` | `[hub]` | oyun süresi sayılmaz |
+| Ödül avı | `bounty.disabled-maps` | `[hub]` | ödül konamaz |
+| Günlük ödül | `daily.disabled-maps` | `[]` | çalışır: hub'da oyuncu haritayı sohbet düğmeleriyle seçer; listedeki haritalar düğmelerde hiç çıkmaz |
+| /sell | `sell.disabled-maps` | `[]` | hub'da satışı zaten `no-income-maps` kapatır |
+| Moblar ve cevher | `earnings.disabled-maps` | `[survival]` | başka anlam: bu haritada moblar ve cevher hiç ödemez (bu geliri olmayan normal bir harita) |
+| Gelir vergisi | `income-tax.disabled-maps` | `[]` | gelir vergisi yok |
+
+**Neden iki ayar.** `no-income-maps` bir güvenlik ağıdır: ne olursa olsun hub'da dolar oluşmaz. `disabled-maps` kolaylık içindir ve her özellik için ayrı ayarlanır, çünkü haritalar farklıdır: Survival'da moblar hiç ödemeyebilir ama açık artırma açık kalır; bağış mağazası hub'da açık, kumarhane kapalı olabilir.
+
+**Hub'ınızın veya lobinizin adı farklıysa** (örneğin `lobby`):
+
+1. `no-income-maps: [lobby]` — orada para kazanılmaz.
+2. Orada kapalı olması gereken her özellikte `disabled-maps` içindeki `hub`'ı `lobby` yapın: `auction`, `quests`, `pass`, `casino`, `cases`, `donation-shop`, `playtime-rewards`, `bounty`.
+3. `/ibe reload`.
+
+> [!IMPORTANT]
+> Yalnızca 1. adımı yaparsanız açık artırma, görevler, kart ve kumarhane lobide yine açılır. Orada kimse para almaz ama oyuncular orada sayılmayan menüleri ve görevleri görür.
 
 <a id="exchange"></a>
 ### Döviz
@@ -328,7 +364,7 @@ bank:
 <a id="earning-money"></a>
 ## 5. Para kazanmak
 
-**Hub'da dolar kazanılmaz.** `config.yml` içindeki `no-income-maps: [hub]` — bu haritalarda harita parası kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları. Yakutlar (ortak para) sınırlanmaz. `[]` — sınır yok. Hub'da `/exchange` sohbette harita düğmeleri sunar (`exchange.credit-maps`).
+**Hub'da dolar kazanılmaz.** `config.yml` içindeki `no-income-maps: [hub]` — bu haritalarda harita parası kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları, banka ve vadeli mevduat. Yakutlar (ortak para) sınırlanmaz. `[]` — sınır yok. Hub'da `/exchange` sohbette harita düğmeleri sunar (`exchange.credit-maps`). → [Hub ve kapalı haritalar](#map-limits)
 
 <a id="playtime-reward"></a>
 ### Oyun süresi ödülü
@@ -428,6 +464,7 @@ Kendi kendine madenle dolan bir kutu, örneğin anarşi hub'ında. Yalnızca yö
 - Fiyatlar `prices.yml` içinde: genel fiyatlar ve her haritanın kendi fiyatları (`0` — bu haritada alınmaz).
 - İsimli veya büyülü eşyalar alınmaz; `daily-limit` günlük parayı sınırlar.
 - **Dalgalı fiyatlar** (varsayılan olarak kapalı): her `step` satılan eşya fiyatı `drop-percent` düşürür, asla `min-percent` altına inmez; fiyatlar her saat toparlanır.
+- **Her haritanın kendi değişken fiyatı var** (1.4.0, `floating.per-map: true`): Anarşi'de satılan buğday yalnızca Anarşi'de ucuzlar. Bir [ekonomi etkinliği](#economy-events) `/sell` fiyatlarını artırabilir (`sell-multiplier`).
 
 <a id="referrals"></a>
 ### Davetler ve promosyon kodları
@@ -656,10 +693,34 @@ Yeni `shop.yml` hazır örnekler içerir: `vip` (yalnızca VIP, içinde Legend'a
 1. `shop.yml` içinde `shops:` altındaki isimli bir mağazayı (örneğin `mixed`) kopyala ve kendi adını ver, örneğin `prizes:`; `map:`, `title: "&aÖdüller · %map%"` ve ürünlerini ayarla.
 2. `/ibe reload` — eklenti `holograms-templates.yml` içine `shop-prizes` hologram şablonunu kendisi oluşturur (başlık mağazadan alınır, tıklama onu açar). Renk, simge ve satırları orada her şablon gibi değiştir.
 3. Yerleştir: `/ibholo create shop-prizes`.
+4. Kendi `map:` değeri olmayan mağaza oyuncunun bulunduğu haritada açılır. Hub'dan seçilen bir harita için satmak üzere haritayı ekle: `/ibholo create shop-prizes anarchy` — hologram Anarşi'yi gösterir ve mağazayı Anarşi parasıyla açar (alınanlar Anarşi'de verilir). Aynısı `/donateshop prizes anarchy` komutu veya `shop:prizes:anarchy` düğmesiyle.
 4. Ya da mağazayı başka yere bağla: düğme `/ibholo create button shop:prizes` («Ödüller» yazar), NPC `/ibtrader set <id> action shop:prizes`, Citizens ve diğer NPC eklentileri — konsol komutu `ibe open %player% shop:prizes`, ya da `/donateshop prizes`.
 Şablon bir kez oluşturulur: silersen geri gelmez (liste `holograms-templates.yml` sonundaki `shop-templates-made`; yeniden oluşturmak için adı oradan kaldır).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Bağış mağazası · krediler</sub></p>
+
+**Kampanyalar (1.4.0).** `shop.yml` içinde bir üründe:
+
+- `sale: {percent: 30, until: "2026-12-31 23:59"}` — o zamana kadar indirim (`until` yoksa — her zaman); açıklamada "İndirim -30% (… sonra biter)".
+- `stock: 100` — tüm sunucu için yalnızca 100 adet; açıklamada "Kalan: 37/100", sonra "Tükendi".
+
+Bir mağazada: `daily-deal: {percent: 20}` — her gün mağazanın bir ürünü (herkes için aynı) %20 indirimli **günün fırsatı** olur.
+
+Oyuncu şunların en büyüğünü alır: rütbe indirimi, kampanya, günün fırsatı, bir [ekonomi etkinliğinin](#economy-events) `shop-discount` değeri.
+
+```yaml
+shops:
+  anarchy:
+    daily-deal:
+      percent: 20
+    items:
+      kit:
+        price: 300
+        sale: {percent: 30, until: "2026-12-31 23:59"}
+      legendary-key:
+        price: 900
+        stock: 50
+```
 
 <a id="website-top-up"></a>
 ### Web sitesinden yükleme
@@ -959,6 +1020,10 @@ Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerd
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | bankayı, döviz bürosunu, `/realty`, koruma bloklarını, piyangoyu açar | action |
 | `croupier` | [kumarhane](#casino) menüsünü açar (ya da tek oyun: `action casino:<oyun>`) | action |
 | `coin-merchant` | köylü penceresinde [paralar](#banknotes) karşılığı eşya | merchant |
+| `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | [açık artırmayı](#auction), [postayı](#mail), [görevleri](#quests), [sezon kartını](#season-pass), [etkinlik listesini](#economy-events) açar; haritayla: `/ibtrader set <id> action auction:anarchy` | action |
+| `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | bağış mağazasını, bir kasayı (`case:common` — kendininkiyle değiştir), `/sell`, kelle ödüllerini, sigortayı, günlük ödülü açar | action |
+
+Sonda harita verilirse görevli hemen o haritanın menüsünü açar: `/ibtrader create auk auctioneer anarchy` (ayrıca quest-giver, pass-keeper, shop-clerk, case-keeper, croupier).
 
 <a id="trader-shop"></a>
 ### Dükkân — para karşılığı alır ve satar
@@ -1285,6 +1350,270 @@ Para yer tutucuları `_formatted` ve `_short` kabul eder. → [Ayarlar](CONFIG.t
 
 > [!NOTE]
 > **1.3.2'den geçiş.** Eski `coinflip:` bölümü ilk açılışta `casino.coinflip` içine taşınır (komut, birim, sınırlar, vergi, takma adlar). Yazı tura açıksa kumarhane yalnızca yazı turayla açılır; diğer oyunları kendin aç.
+
+<a id="auction"></a>
+## 18. Açık artırma ve posta
+
+`/ah` (ayrıca `/auction`) — oyuncuların pazarı, GlobalMarketPlus gibi, ama **her haritanın kendi açık artırması var**: Anarşi ilanları Anarşi parasıyla ve yalnızca Anarşi'de satılır, vergi o haritanın [hazinesine](#treasury) gider. Hub'da (`auction.disabled-maps: [hub]`) açık artırma açılmaz — oyuncu hangi haritalarda çalıştığını görür.
+
+<p align="center"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="720"></a><br><sub>Bir haritanın açık artırması: kategoriler, sıralama, ilanlarım, posta</sub></p>
+
+<a id="auction-selling"></a>
+### Satış
+
+Eşyayı eline al ve yaz:
+
+| Komut | Ne olur |
+|---|---|
+| `/ah sell 500` | Eşya `currencies` içindeki ilk para birimiyle (dolar) 500'e `duration-hours` (48 saat) boyunca ilana konur. |
+| `/ah sell 500 32` | Elindeki yığından sadece 32 adet. |
+| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | Yakut karşılığı (`auction.currencies` içindeki herhangi bir para). |
+| `/ah bid 1000` · `/ah bid 10 rubies` | Teklifli açık artırma: başlangıç 1000, `bid-duration-hours` (24 saat) sürer. |
+
+- **Fiyat** `price-limits.<para>.min` ile `max` arasında olmalı (`0` — sınırsız).
+- **İlan ücreti** `listing-fee-percent` (varsayılan 0) ilan verirken ve fiyat değişirken ödenir; hazineye gider.
+- **Vergi** satıcının parasından [rütbe merdivenine](#auction-ranks) göre alınır.
+- **Yasaklı eşyalar** — `blacklist` (ana kaya, bariyerler, komut blokları, spawner'lar vb.). Postayla da gönderilemezler.
+- **Büyük ilanlar sohbette:** `announce: true` ve `announce-from: 1000` — 1000 ve üstü bir ilan kendi haritasında duyurulur.
+
+<a id="auction-buying"></a>
+### Satın alma ve teklif
+
+`/ah` bulunduğun haritanın pazarını açar. İlanlar ortada, düğmeler çevresinde:
+
+| Nerede | Düğme | Ne yapar |
+|---|---|---|
+| sol üst | kitap | Nasıl çalışır, vergin ve limitin |
+| üst orta | kategori · sıralama · arama | Kategori: hepsi, bloklar, aletler, silahlar, zırh, yiyecek, iksirler, büyülü, diğer (tık — sonraki, sağ tık — önceki). Sıralama: en yeni, en ucuz, en pahalı, yakında bitenler. Arama — adın bir kısmını sohbete yaz; sağ tık — sıfırla. |
+| sağ üst | bariyer | Kapat |
+| alt | oklar | Sayfalar; Shift+tık — ilk veya son sayfa |
+| alt | kafan | İlanlarım |
+| alt orta | kağıt | Sayfa ve ilan sayısı; tık — yenile |
+| alt | vagon | Posta (bir şey bekliyorsa sandıklı vagon ve yeşil çerçeve) |
+
+- **Sabit fiyat:** ilana tıkla → onayla → para çekilir, eşya envantere gelir (doluysa — postaya). Satıcı parayı hemen, vergi düşülerek alır, çevrimdışı olsa bile.
+- **Teklifler:** teklifli bir ilana tıkla — menü sonraki teklifi önerir (`bid-step-percent`, %5 fazla); sağ tık — kendi teklifini sohbete yaz. Teklifin parası tutulur; biri geçerse hemen bir mesajla geri döner.
+- **Anti-snipe:** son `anti-snipe-seconds` (60) saniyede verilen teklif açık artırmayı bu kadar uzatır.
+- **Açık artırmanın sonu:** kazanan eşyayı o haritanın postasında alır, satıcı vergi düşülmüş parayı. Teklif yoksa — eşya satıcının postasına döner.
+- `/ah player <isim>` — bir oyuncunun ilanları, `/ah search <metin>` — ada göre arama.
+
+<a id="auction-my"></a>
+### İlanlarım
+
+`/ah my` (veya kafa düğmesi) — tüm haritalardaki bütün ilanların. Tık — ilanı kaldır (eşya postaya gider), Shift+tık — yeni fiyat (yalnızca sabit fiyat). Teklifli ilan kaldırılamaz, fiyatı değişmez.
+
+<a id="auction-ranks"></a>
+### Rütbeye göre limit ve vergi
+
+`limits` (aynı anda kaç ilan) ve `tax` (%) izin merdivenleridir. Sadece varsayılanlar değil, her izin ve grup çalışır: birden çok izni olan oyuncu **en yüksek** limiti ve **en düşük** vergiyi alır; `default` diğer herkes içindir.
+
+```yaml
+auction:
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+    "group.mycustom": 30     # kendi grubun
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.legend": 2
+    "group.ultra": 1
+```
+
+Noktalı anahtarlar tırnak içinde yazılır. `group.<isim>` LuckPerms grup iznidir; başka herhangi bir izin de olur (`"myserver.trader": 10`).
+
+<a id="mail"></a>
+### Posta ve paketler
+
+`/mail` (ayrıca `/parcels`) — posta kutusu. Buraya sığmayan alımlar, kaldırılan ve süresi dolan ilanlar, kazanılan açık artırmalar ve paketler gelir. Her eşya bir haritaya aittir: yalnızca orada alınabilir (hub'da nerede beklediğini görürsün). Tık — al, huni — hepsini al, notu sağ tık atar. Girişte oyuncu kaç eşyanın beklediğini görür.
+
+`/mail send <oyuncu> [not]` — elindeki eşyayı bulunduğun haritada bir oyuncuya (çevrimdışı da olsa) gönder. `parcels: false` paketleri kapatır.
+
+<a id="auction-admin"></a>
+### Yönetici, hologramlar ve NPC'ler
+
+| Komut | Ne yapar |
+|---|---|
+| `/ah admin list [oyuncu]` | İlanlar (numaralı) |
+| `/ah admin remove <id>` | Bir ilanı kaldır: eşya satıcının postasına döner, teklifler iade edilir |
+| `/ah admin clear <oyuncu>` | Bir oyuncunun tüm ilanlarını kaldır |
+
+- **Hologram:** `/ibholo create auction` — haritadaki ilanlar, ilanların ve limitin, posta; tık — `/ah`.
+- **Düğme / NPC / diğer eklentiler:** eylem `auction` (pazar) veya `mail` (posta): `/ibholo create button auction`, `/ibtrader set <id> action auction`, `/ibe open %player% mail`.
+- İlanlar ve posta `auction-data.yml` içinde; para geçmişe `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE` olarak yazılır.
+
+İzinler: `ibeconomy.auction` (herkes) — `/ah` ve `/mail`; `ibeconomy.auction.admin` (op) — `/ah admin`.
+
+| Yer tutucu | Değer |
+|---|---|
+| `%ibeco_auction_lots%` | Şu anki ilanların |
+| `%ibeco_auction_limit%` | İlan limitin |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Postadaki eşyalar · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Haritandaki ilanlar · tüm haritalarda |
+
+**Hub'dan başka haritanın açık artırması.** `/ah anarchy`, hologram `/ibholo create auction anarchy`, düğme veya NPC eylemi `auction:anarchy` Anarşi açık artırmasını her yerden açar: Anarşi parasıyla bak, al ve teklif ver; alınanlar Anarşi postasına gelir. İlan yalnızca haritanın kendisinde verilir. Hub'da `/ah` sohbette harita düğmeleri gösterir. Haritalı hologram o haritanın ilanlarını gösterir (`%ibeco_auction_total_anarchy%`), haritasız — hepsini.
+
+**En iyi satıcılar hologramı:** `/ibholo create auction-top anarchy` — bu ay Anarşi'nin en iyi satıcıları (satılan ilanlar), tık — Anarşi açık artırması. Kendi şablonlarında: `{stats:auction-month:5}` veya `{stats:auction-all:10}` (tüm zamanlar).
+
+→ [Ayarlar](CONFIG.tr.md#auction)
+
+<a id="quests"></a>
+## 19. Görevler
+
+`/quests` (ayrıca `/tasks`) — her gün oyuncu `config.yml` havuzundan `daily-count` (3) görev ve her hafta `weekly-count` (2) görev alır. Her oyuncunun kendi seti vardır; gün ya da hafta boyunca değişmez. Biten görev hemen öder: yapıldığı haritada para, komutlar ve sezon kartı XP'si.
+
+| Tür | Sayılan | `filter` |
+|---|---|---|
+| `sell-money` | `/sell` ile kazanılan para | — |
+| `sell-items` | `/sell` ile satılan eşyalar | — |
+| `mine` | kazılan maden (para veren bloklar) | malzeme, örn. `DIAMOND` (her elmas madeni) |
+| `kill` | öldürülen yaratıklar (para verenler) | yaratık, örn. `ZOMBIE` |
+| `case-open` | açılan kasalar | kasa id'si |
+| `auction-sell` · `auction-buy` | açık artırmada satılan · alınan | — |
+| `casino-play` · `casino-win` | oynanan · kazanılan kumarhane turları | oyun: `crash`, `mines`… |
+| `daily` | alınan günlük ödül | — |
+
+```yaml
+quests:
+  daily-count: 3
+  weekly-count: 2
+  disabled-maps: [hub]
+  pool:
+    diamonds-daily:
+      period: daily          # daily | weekly
+      type: mine
+      filter: DIAMOND
+      target: 8
+      name: "8 elmas kaz"     # veya lang'den {t:anahtar}
+      icon: DIAMOND
+      maps: [anarchy, survival] # boş — her harita
+      reward:
+        money: 400            # yapıldığı haritada
+        currency: ""          # "" — quests.currency veya ana para
+        xp: 25                # sezon kartı XP'si
+        commands: ["ibcase givekey %player% rare 1"]
+```
+
+- Görevler `disabled-maps` (hub) üzerinde ve kendi `maps` dışında sayılmaz.
+- Menü ilerleme çubuklarını, ödülleri ve yeni görevlerin ne zaman geleceğini gösterir; yıldız düğmesi [sezon kartını](#season-pass) açar.
+- Hologram `/ibholo create quests`, düğme veya NPC eylemi `quests`.
+- Para geçmişe `QUEST` olarak yazılır. İzin `ibeconomy.quests` (herkes).
+
+| Yer tutucu | Değer |
+|---|---|
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` | Günlük yapılan · verilen |
+| `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Haftalık yapılan · verilen |
+
+**Her haritanın kendi görevleri var.** Oyuncunun her haritada ayrı seti ve ilerlemesi olur: Anarşi görevleri yalnızca Anarşi'de sayılır, para Anarşi'de ödenir. `quests.maps` — görevli haritalar (boş — hepsi), `disabled-maps` — görevsiz (hub). `maps:` olan görev yalnızca o haritalarda verilir. `/quests anarchy`, hologram `/ibholo create quests anarchy` veya `quests:anarchy` eylemi haritanın görevlerini hub'dan açar; hub'da `/quests` harita düğmeleri sunar. Yer tutucular sonda harita alır: `%ibeco_quests_daily_done_anarchy%`, `%ibeco_quests_map%` — harita adı.
+
+**Görevlerde en iyiler hologramı:** `/ibholo create quests-top anarchy` — bu ay Anarşi'de en çok görev yapan, tık — Anarşi görevleri. Kendi şablonlarında: `{stats:quests-month:5}` veya `{stats:quests-all:10}` (tüm zamanlar). Haritasız hologram durduğu haritayı gösterir.
+
+→ [Ayarlar](CONFIG.tr.md#quests)
+
+<a id="season-pass"></a>
+## 20. Sezon kartı
+
+`/pass` (ayrıca `/battlepass`) — görev XP'si kartın seviyesini yükseltir: her `xp-per-level` (100) XP bir seviye. Her seviyede iki ödül var: herkes için **ücretsiz** ve `premium-permission` iznine sahip oyuncular için **premium** (`group.vip` — VIP ve onu miras alan her rütbe). Bir sezon bir ay sürer (`reset: monthly`, ayrıca `weekly` veya `never`); sonra XP ve alınan ödüller sıfırdan başlar.
+
+**Oyuncu kartı adım adım nasıl yükseltir:**
+1. Haritada görev yapar (`/quests`): her görev kart XP'si verir (`reward.xp`), `quest-xp-multiplier` olan bir etkinlik daha fazlasını verir.
+2. Her `xp-per-level` XP yeni bir seviyedir; menü ve hologram seviyeyi ve XP'yi gösterir.
+3. `/pass` açar (veya görev menüsündeki yıldızı) ve ulaşılan ödüle tıklar. Ücretsiz ödül herkes içindir, premium yalnızca `premium-permission` ile: diğerleri onu kilitli görür ve sezon sürdükçe rütbe aldıktan sonra alabilir.
+4. Her ödül sezonda bir kez alınır. Yeni sezonda XP ve alınan ödüller sıfırdan başlar.
+
+```yaml
+pass:
+  reset: monthly
+  xp-per-level: 100
+  premium-permission: "group.vip"
+  premium-name: "VIP"
+  levels:
+    1:
+      free: {money: 200}
+      premium: {money: 10, currency: rubies, icon: EMERALD}
+    5:
+      free: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}", icon: TRIPWIRE_HOOK}
+      premium: {commands: ["ibcase givekey %player% rare 2"], text: "2 × {key:rare}", icon: TRIPWIRE_HOOK}
+```
+
+- Bir ödül: `money` + `currency` (`""` — ana para), `commands` (konsol, `%player%`), `text` (menüde nasıl görüneceği, `{t:anahtar}` ve `{key:<kasa>}` çalışır), `icon`.
+- Ödüller menüde tıklanarak alınır. Paranın nereye gideceği `pass.mode` ayarına bağlıdır (aşağıda).
+- `/pass addxp <oyuncu> <xp>` — XP ver (yönetici; örn. bir mağaza ürününden veya oy eklentisinden).
+- Hologram `/ibholo create pass`, düğme veya NPC eylemi `pass`. Para geçmişe `PASS` olarak yazılır.
+
+İzinler: `ibeconomy.pass` (herkes), `ibeconomy.pass.admin` (op).
+
+| Yer tutucu | Değer |
+|---|---|
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` | Seviye · son seviye |
+| `%ibeco_pass_xp%` | Bu sezonun XP'si |
+| `%ibeco_pass_season%` | Sezon (`2026-12`) |
+
+**Harita başına veya sunucuya bir tane** (`pass.mode`):
+
+- `per-map` (varsayılan) — `pass.maps` içindeki her haritanın (boş — `disabled-maps` hariç hepsi) kendi kartı var: kendi XP'si (yalnızca o haritanın görevlerinden), kendi alınan ödülleri, o haritanın parası. Yalnızca Anarşi'de — `maps: [anarchy]`. Harita için kendi ödüller: `map-levels.anarchy.<seviye>.free/premium` (yoksa ortak `levels`).
+- `server` — tek kart: herhangi bir haritadaki görevlerden XP; para oyuncunun ödüle tıkladığı haritaya gider, hub'da sohbet düğmesiyle harita seçer.
+
+`/pass anarchy`, hologram `/ibholo create pass anarchy` veya `pass:anarchy` eylemi haritanın kartını hub'dan açar. `/pass addxp <oyuncu> <xp> [harita]` — haritasız, oyuncunun şu anki haritası. Yer tutucular sonda harita alır: `%ibeco_pass_level_anarchy%`, `%ibeco_pass_map%`.
+
+<p align="center"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="720"></a><br><sub>Bir haritanın görevleri ve sezon kartı · etkinlik listesi menüde ve sohbette</sub></p>
+
+→ [Ayarlar](CONFIG.tr.md#season-pass)
+
+<a id="economy-events"></a>
+## 21. Ekonomi etkinlikleri
+
+Takvime göre etkinlikler: belirli gün ve saatlerde çarpanlar çalışır. Başlangıç ve bitiş sohbette duyurulur. `config.yml` içindeki örnekler kapalıdır — istediklerini aç.
+
+| Etkinlik ayarı | Ne yapar |
+|---|---|
+| `days` | `[SAT, SUN]`, `[FRI]`… boş — her gün |
+| `from` · `to` | `"18:00"` · `"22:00"` (sunucu saati; `"22:00"`–`"02:00"` gece yarısını geçer) |
+| `earnings-multiplier` | yaratık ve maden parası ×N |
+| `sell-multiplier` | `/sell` fiyatları ×N |
+| `quest-xp-multiplier` | görevlerden kart XP'si ×N |
+| `shop-discount` | bağış mağazasında % indirim (oyuncunun en büyük indirimi geçerli) |
+| `casino-edge-minus` | kumarhanenin avantajı o kadar % düşer ("mutlu saat") |
+| `maps` | yalnızca bu haritalar; boş — hepsi |
+
+```yaml
+economy-events:
+  list:
+    double-weekend:
+      enabled: true
+      name: "Çifte hafta sonu"
+      days: [SAT, SUN]
+      from: "00:00"
+      to: "23:59"
+      earnings-multiplier: 2
+      quest-xp-multiplier: 2
+    friday-sale:
+      enabled: true
+      name: "Cuma indirimi"
+      days: [FRI]
+      from: "18:00"
+      to: "22:00"
+      shop-discount: 20
+```
+
+Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sıradaki.
+
+| Yer tutucu | Değer |
+|---|---|
+| `%ibeco_event_active%` · `%ibeco_event_on%` | Süren etkinlik (yoksa boş) · `true`/`false` |
+| `%ibeco_event_left%` | Bitişine kalan süre |
+| `%ibeco_event_next%` · `%ibeco_event_next_in%` | Sıradaki etkinlik · ona kalan süre |
+
+**Etkinlik listesi:** `/events` (`/ecoevents`, izin `ibeconomy.events`), `eco-event` hologramına tık veya `events` eylemi tüm etkinlikleri gösterir: hangisi sürüyor ve ne kadar kaldı, günler, saatler, haritalar ve bonuslar. `economy-events.click: chat` — sohbette, `menu` — simgeli menü.
+
+<p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologramlar: iki haritanın açık artırması, sezon kartı, görevler, ekonomi etkinliği, ayın en iyi görevcileri ve satıcıları</sub></p>
+
+→ [Ayarlar](CONFIG.tr.md#economy-events)
 
 ---
 

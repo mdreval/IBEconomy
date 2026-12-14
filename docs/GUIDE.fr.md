@@ -22,7 +22,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | [Installation](#installation) · [Migration](#moving-in) | **7. [Boutique de régions](#region-shop)** | [Top](#top) · [Hologrammes](#holograms) · [Accueil](#join-greeting) |
 | [Qui gère l'argent](#economy-provider) · [Réseau](#network) | **8. [Trésor et impôts](#treasury-and-taxes)** | [Top public](#public-top) · [Bedrock](#bedrock) · [Placeholders](#placeholders) |
 | **2. [Monnaies et cartes](#currencies-and-maps)** | [Trésor](#treasury) · [Impôts](#taxes) · [Perte à la mort](#death-loss) | **12. [Protection et outils admin](#protection-and-admin)** |
-| [Monnaies](#currencies) · [Cartes](#maps) · [Change](#exchange) | **9. [Jeux et communauté](#games-and-community)** | [Anti-doubles comptes](#alt-protection) · [Annulation et stats](#undo-and-stats) |
+| [Monnaies](#currencies) · [Cartes](#maps) · [Hub et cartes fermées](#map-limits) · [Change](#exchange) | **9. [Jeux et communauté](#games-and-community)** | [Anti-doubles comptes](#alt-protection) · [Annulation et stats](#undo-and-stats) |
 | [Argent entre cartes](#map-transfer) · [Saisons](#seasons) | [Primes](#bounties) · [Loterie](#lottery) · [Objectifs](#server-goals) | [Sauvegardes](#backups) · [Mises à jour](#update-check) |
 | **3. [Payer et échanger](#paying-and-trading)** | **10. [Boutiques et dons](#shops-and-donations)** | **13. [Discord et panneau web](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [Panneaux](#signs) · [Comptes](#shared-accounts) | [Boutique de dons](#donation-shop) · [Recharge](#website-top-up) | **14. [Langues, commandes, API](#languages-and-api)** |
@@ -31,6 +31,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | **5. [Gagner de l'argent](#earning-money)** | | **16. [Coffres et totems](#cases)** |
 | [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | [Clés](#case-keys) · [Prix](#case-prizes) · [Totems](#totems) |
 | [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | **17. [Casino](#casino)** · [Jeux](#casino-games) · [Limites](#casino-limits) · [Machines](#casino-slots) |
+| **18. [Enchères et courrier](#auction)** · [Courrier et colis](#mail) | **19. [Quêtes](#quests)** · **20. [Pass de saison](#season-pass)** | **21. [Événements économiques](#economy-events)** |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -146,6 +147,41 @@ group-names:
 
 > [!IMPORTANT]
 > **L'argent reste sur sa carte.** `/pay`, les demandes de paiement, la banque et les comptes partagés fonctionnent sur la même carte, et un billet ne s'encaisse que sur la carte où il a été émis. L'argent gagné en anarchie ne se dépense pas en survie.
+
+<a id="map-limits"></a>
+### Hub et cartes fermées : ce qui marche où
+
+Ce qui fonctionne sur une carte dépend de deux sortes de réglages. Dans les deux, une carte s'écrit comme groupe (`survival_group`), nom court (`survival`) ou nom de monde.
+
+**1. `no-income-maps` — un réglage pour tout le plugin** (en haut de `config.yml`, `[hub]` par défaut). Sur ces cartes, l'argent de la carte (dollars) ne se gagne d'aucune façon : `/sell` et sell all, panneaux de vente, marchands sans carte propre, mobs et minerai, échange en dollars, prêts, encaissement de chèques, codes promo en dollars, la banque et les dépôts à terme. Les rubis et autres monnaies globales ne sont pas limités.
+
+**2. `disabled-maps` — dans la section de chaque fonction.** Décide si la fonction elle-même s'ouvre sur une carte :
+
+| Fonction | Réglage | Par défaut | Sur une carte de la liste |
+|---|---|---|---|
+| Enchère | `auction.disabled-maps` | `[hub]` | l'enchère ne s'ouvre pas, le joueur reçoit des boutons de cartes dans le chat ; le courrier s'ouvre, les objets se récupèrent sur leur carte |
+| Quêtes | `quests.disabled-maps` | `[hub]` | les quêtes ne comptent pas ; `/quests` propose des boutons de cartes |
+| Passe de saison | `pass.disabled-maps` | `[hub]` | pas de passe propre ; boutons de cartes (en `mode: server` le joueur choisit où va l'argent) |
+| Casino | `casino.disabled-maps` | `[hub]` | personne ne peut jouer pour l'argent de cette carte |
+| Caisses | `cases.disabled-maps` | `[hub]` | les caisses ne marchent pas pour cette carte ; une caisse posée avec une carte (`/ibcase create <id> <caisse> <carte>`) paie sur cette carte |
+| Boutique de dons | `donation-shop.disabled-maps` | `[hub]` | la boutique ne s'ouvre pas, sauf si la carte a sa propre section dans `shop.yml` (`shops.hub`) |
+| Récompense de temps de jeu | `playtime-rewards.disabled-maps` | `[hub]` | le temps de jeu ne compte pas |
+| Primes | `bounty.disabled-maps` | `[hub]` | impossible de poser une prime |
+| Récompense quotidienne | `daily.disabled-maps` | `[]` | marche : au hub le joueur choisit la carte avec des boutons dans le chat ; les cartes de la liste n'apparaissent jamais dans les boutons |
+| /sell | `sell.disabled-maps` | `[]` | au hub la vente est déjà fermée par `no-income-maps` |
+| Mobs et minerai | `earnings.disabled-maps` | `[survival]` | autre sens : les mobs et le minerai ne paient jamais sur cette carte (une carte normale sans ce revenu) |
+| Impôt sur le revenu | `income-tax.disabled-maps` | `[]` | pas d'impôt sur le revenu |
+
+**Pourquoi deux réglages.** `no-income-maps` est un filet de sécurité : quoi qu'il arrive, pas de dollars au hub. `disabled-maps` sert au confort et se règle par fonction, car les cartes diffèrent : en Survie les mobs peuvent ne rien payer alors que l'enchère reste ouverte ; la boutique de dons peut être ouverte au hub et le casino non.
+
+**Si votre hub ou lobby porte un autre nom** (par exemple `lobby`) :
+
+1. `no-income-maps: [lobby]` — on n'y gagne pas d'argent.
+2. Dans chaque fonction à fermer là-bas, remplacez `hub` par `lobby` dans `disabled-maps` : `auction`, `quests`, `pass`, `casino`, `cases`, `donation-shop`, `playtime-rewards`, `bounty`.
+3. `/ibe reload`.
+
+> [!IMPORTANT]
+> Si vous ne faites que l'étape 1, l'enchère, les quêtes, le passe et le casino s'ouvrent quand même dans le lobby. Personne n'y reçoit d'argent, mais les joueurs voient des menus et des quêtes qui n'y comptent pas.
 
 <a id="exchange"></a>
 ### Change de monnaie
@@ -328,7 +364,7 @@ bank:
 <a id="earning-money"></a>
 ## 5. Gagner de l'argent
 
-**Pas de dollars au hub.** `no-income-maps: [hub]` dans `config.yml` — sur ces cartes l'argent par carte ne se gagne pas : `/sell` et sell all, panneaux de vente, marchands sans carte propre, mobs et minerai, échange en dollars, prêts, encaissement de chèques, codes promo en dollars. Les rubis (monnaie globale) ne sont pas limités. `[]` — aucune limite. Au hub `/exchange` propose des boutons de cartes dans le chat (`exchange.credit-maps`).
+**Pas de dollars au hub.** `no-income-maps: [hub]` dans `config.yml` — sur ces cartes l'argent par carte ne se gagne pas : `/sell` et sell all, panneaux de vente, marchands sans carte propre, mobs et minerai, échange en dollars, prêts, encaissement de chèques, codes promo en dollars, la banque et les dépôts à terme. Les rubis (monnaie globale) ne sont pas limités. `[]` — aucune limite. Au hub `/exchange` propose des boutons de cartes dans le chat (`exchange.credit-maps`). → [Hub et cartes fermées](#map-limits)
 
 <a id="playtime-reward"></a>
 ### Récompense de temps de jeu
@@ -428,6 +464,7 @@ Une boîte qui se remplit seule de minerai, par ex. au hub d'anarchie. Réservé
 - Prix dans `prices.yml` : prix généraux et prix propres à chaque carte (`0` — non racheté sur cette carte).
 - Les objets renommés ou enchantés ne sont pas rachetés ; `daily-limit` limite l'argent par jour.
 - **Prix flottants** (désactivés par défaut) : chaque `step` objets vendus baisse le prix de `drop-percent`, jamais sous `min-percent` ; les prix remontent chaque heure.
+- **Chaque carte a son propre prix flottant** (1.4.0, `floating.per-map: true`) : le blé vendu sur Anarchy baisse seulement sur Anarchy. Un [événement économique](#economy-events) peut monter les prix de `/sell` (`sell-multiplier`).
 
 <a id="referrals"></a>
 ### Parrainage et codes promo
@@ -656,10 +693,34 @@ Le nouveau `shop.yml` contient des exemples : `vip` (VIP seulement, avec un arti
 1. Dans `shop.yml`, copiez une boutique nommée (par exemple `mixed`) sous `shops:` et renommez-la, par exemple `prizes:` ; réglez `map:`, `title: "&aPrix · %map%"` et vos articles.
 2. `/ibe reload` — le plugin crée tout seul le modèle d'hologramme `shop-prizes` dans `holograms-templates.yml` (le titre vient de la boutique, le clic l'ouvre). Changez-y couleurs, icône et lignes comme pour tout modèle.
 3. Posez-le : `/ibholo create shop-prizes`.
+4. Une boutique sans son propre `map:` s'ouvre sur la carte où se trouve le joueur. Pour la vendre depuis le hub pour une carte choisie, ajoutez la carte : `/ibholo create shop-prizes anarchy` — l'hologramme montre Anarchy et ouvre la boutique avec l'argent d'Anarchy (les achats sont livrés sur Anarchy). Pareil avec `/donateshop prizes anarchy` ou un bouton `shop:prizes:anarchy`.
 4. Ou reliez la boutique autrement : bouton `/ibholo create button shop:prizes` (affiche « Prix »), PNJ `/ibtrader set <id> action shop:prizes`, Citizens et autres plugins de PNJ — commande console `ibe open %player% shop:prizes`, ou `/donateshop prizes`.
 Un modèle est créé une fois : supprimé, il ne revient pas (liste `shop-templates-made` à la fin de `holograms-templates.yml` ; retirez le nom pour le recréer).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Boutique de dons · prêts</sub></p>
+
+**Promotions (1.4.0).** Sur un article de `shop.yml` :
+
+- `sale: {percent: 30, until: "2026-12-31 23:59"}` — une promo jusqu'à cette heure (sans `until` — toujours) ; la description montre « Promo -30% (fin dans …) ».
+- `stock: 100` — seulement 100 pièces pour tout le serveur ; la description montre « Restant : 37/100 », puis « Épuisé ».
+
+Sur une boutique : `daily-deal: {percent: 20}` — chaque jour un article de la boutique (le même pour tous) est l'**offre du jour** à -20%.
+
+Le joueur reçoit la plus grande de : sa remise de rang, une promo, l'offre du jour, le `shop-discount` d'un [événement économique](#economy-events).
+
+```yaml
+shops:
+  anarchy:
+    daily-deal:
+      percent: 20
+    items:
+      kit:
+        price: 300
+        sale: {percent: 30, until: "2026-12-31 23:59"}
+      legendary-key:
+        price: 900
+        stock: 50
+```
 
 <a id="website-top-up"></a>
 ### Recharge depuis le site
@@ -959,6 +1020,10 @@ Modèles (`/ibtrader presets`) :
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | ouvre la banque, le change, `/realty`, les blocs de protection, la loterie | action |
 | `croupier` | ouvre le menu du [casino](#casino) (ou un jeu : `action casino:<jeu>`) | action |
 | `coin-merchant` | objets contre des [pièces](#banknotes) dans la fenêtre du villageois | merchant |
+| `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | ouvre les [enchères](#auction), le [courrier](#mail), les [quêtes](#quests), le [pass de saison](#season-pass), la [liste des événements](#economy-events) ; avec une carte : `/ibtrader set <id> action auction:anarchy` | action |
+| `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | ouvre la boutique de dons, une caisse (`case:common` — mettez la vôtre), `/sell`, les primes, l'assurance, la récompense du jour | action |
+
+Avec une carte à la fin, l'employé ouvre tout de suite le menu de cette carte : `/ibtrader create auk auctioneer anarchy` (aussi quest-giver, pass-keeper, shop-clerk, case-keeper, croupier).
 
 <a id="trader-shop"></a>
 ### Boutique — achète et vend contre de l'argent
@@ -1285,6 +1350,270 @@ Les placeholders d'argent acceptent `_formatted` et `_short`. → [Réglages](CO
 
 > [!NOTE]
 > **Depuis 1.3.2.** L'ancienne section `coinflip:` est déplacée dans `casino.coinflip` au premier démarrage (commande, monnaie, limites, taxe, alias). Si pile ou face était activé, le casino s'active avec seulement pile ou face ; activez les autres jeux vous-même.
+
+<a id="auction"></a>
+## 18. Enchères et courrier
+
+`/ah` (aussi `/auction`) — le marché des joueurs, comme GlobalMarketPlus, mais **chaque carte a ses propres enchères** : les lots d'Anarchy se vendent contre l'argent d'Anarchy et seulement sur Anarchy, la taxe va dans le [trésor](#treasury) de cette carte. Dans le hub (`auction.disabled-maps: [hub]`) les enchères ne s'ouvrent pas — le joueur voit sur quelles cartes elles marchent.
+
+<p align="center"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="720"></a><br><sub>L'enchère d'une carte : catégories, tri, mes lots, courrier</sub></p>
+
+<a id="auction-selling"></a>
+### Vendre
+
+Prenez l'objet en main et écrivez :
+
+| Commande | Ce qui se passe |
+|---|---|
+| `/ah sell 500` | L'objet est mis en vente pour 500 de la première monnaie de `currencies` (dollars) pendant `duration-hours` (48). |
+| `/ah sell 500 32` | Seulement 32 de la pile en main. |
+| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | Contre des rubis (toute monnaie de `auction.currencies`). |
+| `/ah bid 1000` · `/ah bid 10 rubies` | Une enchère : prix de départ 1000, dure `bid-duration-hours` (24). |
+
+- **Le prix** va de `price-limits.<monnaie>.min` à `max` (`0` — sans limite).
+- **Les frais de mise en vente** `listing-fee-percent` (0 par défaut) se paient à la mise en vente et au changement de prix ; ils vont au trésor.
+- **La taxe** est prise sur l'argent du vendeur selon l'[échelle des rangs](#auction-ranks).
+- **Objets interdits** — `blacklist` (bedrock, barrières, blocs de commande, générateurs, etc.). Ils ne s'envoient pas non plus par courrier.
+- **Gros lots dans le chat :** `announce: true` et `announce-from: 1000` — un lot à partir de 1000 est annoncé sur sa carte.
+
+<a id="auction-buying"></a>
+### Acheter et enchérir
+
+`/ah` ouvre le marché de la carte où vous êtes. Les lots sont au centre, les boutons autour :
+
+| Où | Bouton | Ce qu'il fait |
+|---|---|---|
+| en haut à gauche | livre | Comment ça marche, votre taxe et votre limite |
+| en haut au centre | catégorie · tri · recherche | Catégorie : tout, blocs, outils, armes, armure, nourriture, potions, enchanté, autre (clic — suivante, clic droit — précédente). Tri : plus récents, moins chers, plus chers, finissent bientôt. Recherche — écrivez une partie du nom dans le chat ; clic droit — effacer. |
+| en haut à droite | barrière | Fermer |
+| en bas | flèches | Pages ; Shift+clic — première ou dernière |
+| en bas | votre tête | Mes lots |
+| en bas au centre | papier | Page et nombre de lots ; clic — actualiser |
+| en bas | wagonnet | Courrier (wagonnet à coffre et cadre vert si quelque chose attend) |
+
+- **Prix fixe :** clic sur le lot → confirmer → l'argent est pris, l'objet va dans l'inventaire (s'il est plein — au courrier). Le vendeur reçoit l'argent tout de suite, moins la taxe, même hors ligne.
+- **Offres :** clic sur un lot aux enchères — le menu propose l'offre suivante (`bid-step-percent`, 5% de plus) ; clic droit — votre propre offre dans le chat. L'argent de l'offre est bloqué ; si l'on vous surenchérit, il revient aussitôt avec un message.
+- **Anti-snipe :** une offre dans les dernières `anti-snipe-seconds` (60) prolonge l'enchère de ce temps.
+- **Fin de l'enchère :** le gagnant reçoit l'objet au courrier de cette carte, le vendeur l'argent moins la taxe. Aucune offre — l'objet revient au courrier du vendeur.
+- `/ah player <pseudo>` — les lots d'un joueur, `/ah search <texte>` — recherche par nom.
+
+<a id="auction-my"></a>
+### Mes lots
+
+`/ah my` (ou le bouton tête) — tous vos lots sur toutes les cartes. Clic — retirer le lot (l'objet va au courrier), Shift+clic — nouveau prix (prix fixe seulement). Un lot avec des offres ne se retire pas et ne change pas de prix.
+
+<a id="auction-ranks"></a>
+### Limites et taxe selon le rang
+
+`limits` (combien de lots à la fois) et `tax` (%) sont des échelles de permissions. Toute permission ou groupe marche, pas seulement ceux de base : un joueur qui en a plusieurs reçoit la limite **la plus haute** et la taxe **la plus basse** ; `default` est pour tous les autres.
+
+```yaml
+auction:
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+    "group.mycustom": 30     # votre propre groupe
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.legend": 2
+    "group.ultra": 1
+```
+
+Les clés avec un point s'écrivent entre guillemets. `group.<nom>` est la permission de groupe LuckPerms ; toute autre permission marche aussi (`"myserver.trader": 10`).
+
+<a id="mail"></a>
+### Courrier et colis
+
+`/mail` (aussi `/parcels`) — la boîte aux lettres. Y arrivent les achats qui ne rentraient pas, les lots retirés et expirés, les enchères gagnées et les colis. Chaque objet appartient à une carte : il ne se prend que là (dans le hub vous voyez où il attend). Clic — prendre, l'entonnoir — tout prendre, une note se jette par clic droit. À la connexion, le joueur voit combien d'objets attendent.
+
+`/mail send <joueur> [note]` — envoyer l'objet en main à un joueur (même hors ligne) sur la carte où vous êtes. `parcels: false` coupe les colis.
+
+<a id="auction-admin"></a>
+### Admin, hologrammes et PNJ
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `/ah admin list [joueur]` | Les lots (avec numéros) |
+| `/ah admin remove <id>` | Retirer un lot : l'objet revient au courrier du vendeur, les offres sont rendues |
+| `/ah admin clear <joueur>` | Retirer tous les lots d'un joueur |
+
+- **Hologramme :** `/ibholo create auction` — lots sur la carte, vos lots et limite, courrier ; clic — `/ah`.
+- **Bouton / PNJ / autres plugins :** action `auction` (marché) ou `mail` (boîte) : `/ibholo create button auction`, `/ibtrader set <id> action auction`, `/ibe open %player% mail`.
+- Lots et courrier sont dans `auction-data.yml` ; l'argent va dans l'historique comme `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`.
+
+Permissions : `ibeconomy.auction` (tous) — `/ah` et `/mail` ; `ibeconomy.auction.admin` (op) — `/ah admin`.
+
+| Placeholder | Valeur |
+|---|---|
+| `%ibeco_auction_lots%` | Vos lots maintenant |
+| `%ibeco_auction_limit%` | Votre limite de lots |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Objets au courrier · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lots sur votre carte · sur toutes les cartes |
+
+**Les enchères d'une autre carte depuis le hub.** `/ah anarchy`, un hologramme `/ibholo create auction anarchy`, une action de bouton ou de PNJ `auction:anarchy` ouvrent les enchères d'Anarchy de partout : voir, acheter et enchérir avec l'argent d'Anarchy ; les achats arrivent au courrier d'Anarchy. On ne met en vente que sur la carte elle-même. Dans le hub, `/ah` affiche des boutons de cartes dans le chat. L'hologramme avec une carte montre ses lots (`%ibeco_auction_total_anarchy%`), sans carte — tous.
+
+**Hologramme des meilleurs vendeurs :** `/ibholo create auction-top anarchy` — les meilleurs vendeurs d'Anarchy ce mois-ci (lots vendus), clic — les enchères d'Anarchy. Dans vos modèles : `{stats:auction-month:5}` ou `{stats:auction-all:10}` (depuis toujours).
+
+→ [Réglages](CONFIG.fr.md#auction)
+
+<a id="quests"></a>
+## 19. Quêtes
+
+`/quests` (aussi `/tasks`) — chaque jour un joueur reçoit `daily-count` (3) quêtes et chaque semaine `weekly-count` (2) du pool de `config.yml`. Chaque joueur a les siennes ; elles ne changent pas de la journée ou de la semaine. Une quête finie paie tout de suite : de l'argent sur la carte où elle a été faite, des commandes et de l'XP du pass de saison.
+
+| Type | Compte | `filter` |
+|---|---|---|
+| `sell-money` | argent gagné avec `/sell` | — |
+| `sell-items` | objets vendus avec `/sell` | — |
+| `mine` | minerai miné (blocs qui rapportent) | matériau, p. ex. `DIAMOND` (tout minerai de diamant) |
+| `kill` | monstres tués (qui rapportent) | monstre, p. ex. `ZOMBIE` |
+| `case-open` | caisses ouvertes | id de la caisse |
+| `auction-sell` · `auction-buy` | vendu · acheté aux enchères | — |
+| `casino-play` · `casino-win` | parties de casino jouées · gagnées | jeu : `crash`, `mines`… |
+| `daily` | récompense du jour prise | — |
+
+```yaml
+quests:
+  daily-count: 3
+  weekly-count: 2
+  disabled-maps: [hub]
+  pool:
+    diamonds-daily:
+      period: daily          # daily | weekly
+      type: mine
+      filter: DIAMOND
+      target: 8
+      name: "Miner 8 diamants"  # ou {t:clé} de lang
+      icon: DIAMOND
+      maps: [anarchy, survival] # vide — toute carte
+      reward:
+        money: 400            # sur la carte où c'est fait
+        currency: ""          # "" — quests.currency ou la principale
+        xp: 25                # XP du pass de saison
+        commands: ["ibcase givekey %player% rare 1"]
+```
+
+- Les quêtes ne comptent pas sur `disabled-maps` (hub) ni hors de leurs `maps`.
+- Le menu montre les barres de progrès, les récompenses et quand arrivent les nouvelles ; le bouton étoile ouvre le [pass de saison](#season-pass).
+- Hologramme `/ibholo create quests`, action de bouton ou PNJ `quests`.
+- L'argent va dans l'historique comme `QUEST`. Permission `ibeconomy.quests` (tous).
+
+| Placeholder | Valeur |
+|---|---|
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` | Quêtes du jour faites · données |
+| `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Quêtes de la semaine faites · données |
+
+**Chaque carte a ses propres quêtes.** Un joueur a un jeu et un progrès séparés sur chaque carte : les quêtes d'Anarchy ne comptent que sur Anarchy, l'argent est versé sur Anarchy. `quests.maps` — cartes avec quêtes (vide — toutes), `disabled-maps` — sans (hub). Une quête avec `maps:` n'est donnée que sur ces cartes. `/quests anarchy`, un hologramme `/ibholo create quests anarchy` ou l'action `quests:anarchy` ouvrent les quêtes de la carte depuis le hub ; dans le hub, `/quests` propose des boutons de cartes. Les placeholders prennent une carte à la fin : `%ibeco_quests_daily_done_anarchy%`, `%ibeco_quests_map%` — le nom de la carte.
+
+**Hologramme des meilleurs en quêtes :** `/ibholo create quests-top anarchy` — qui a fait le plus de quêtes d'Anarchy ce mois-ci, clic — les quêtes d'Anarchy. Dans vos modèles : `{stats:quests-month:5}` ou `{stats:quests-all:10}` (depuis toujours). Sans carte, l'hologramme montre la carte où il se trouve.
+
+→ [Réglages](CONFIG.fr.md#quests)
+
+<a id="season-pass"></a>
+## 20. Pass de saison
+
+`/pass` (aussi `/battlepass`) — l'XP des quêtes monte le niveau du pass : chaque `xp-per-level` (100) XP est un niveau. Chaque niveau a deux récompenses : la **gratuite** pour tous et la **premium** pour les joueurs avec `premium-permission` (`group.vip` — VIP et tout rang qui en hérite). Une saison dure un mois (`reset: monthly`, aussi `weekly` ou `never`) ; ensuite l'XP et les récompenses prises repartent de zéro.
+
+**Comment un joueur monte le passe, étape par étape :**
+1. Il fait des quêtes sur la carte (`/quests`) : chaque quête donne de l'XP de passe (`reward.xp`), un événement avec `quest-xp-multiplier` en donne plus.
+2. Chaque `xp-per-level` XP fait un nouveau niveau ; le menu et l'hologramme montrent le niveau et l'XP.
+3. Il ouvre `/pass` (ou l'étoile du menu des quêtes) et clique sur une récompense atteinte. La gratuite est pour tous, la premium seulement avec `premium-permission` : les autres la voient verrouillée et peuvent la prendre plus tard, après l'achat du rang, tant que la saison dure.
+4. Chaque récompense se prend une fois par saison. À la nouvelle saison, l'XP et les récompenses repartent de zéro.
+
+```yaml
+pass:
+  reset: monthly
+  xp-per-level: 100
+  premium-permission: "group.vip"
+  premium-name: "VIP"
+  levels:
+    1:
+      free: {money: 200}
+      premium: {money: 10, currency: rubies, icon: EMERALD}
+    5:
+      free: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}", icon: TRIPWIRE_HOOK}
+      premium: {commands: ["ibcase givekey %player% rare 2"], text: "2 × {key:rare}", icon: TRIPWIRE_HOOK}
+```
+
+- Une récompense : `money` + `currency` (`""` — la principale), `commands` (console, `%player%`), `text` (affichage dans le menu, `{t:clé}` et `{key:<caisse>}` marchent), `icon`.
+- Les récompenses se prennent d'un clic dans le menu. Où va l'argent dépend de `pass.mode` (plus bas).
+- `/pass addxp <joueur> <xp>` — donner de l'XP (admin ; p. ex. depuis un article de la boutique ou un plugin de votes).
+- Hologramme `/ibholo create pass`, action de bouton ou PNJ `pass`. L'argent va dans l'historique comme `PASS`.
+
+Permissions : `ibeconomy.pass` (tous), `ibeconomy.pass.admin` (op).
+
+| Placeholder | Valeur |
+|---|---|
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` | Niveau · dernier niveau |
+| `%ibeco_pass_xp%` | XP de la saison |
+| `%ibeco_pass_season%` | Saison (`2026-12`) |
+
+**Par carte ou un seul pour le serveur** (`pass.mode`) :
+
+- `per-map` (par défaut) — chaque carte de `pass.maps` (vide — toutes sauf `disabled-maps`) a son propre pass : sa propre XP (seulement des quêtes de cette carte), ses récompenses prises, l'argent de cette carte. Seulement sur Anarchy — `maps: [anarchy]`. Récompenses propres à une carte : `map-levels.anarchy.<niveau>.free/premium` (sinon les `levels` communs).
+- `server` — un seul pass : XP des quêtes de toute carte ; l'argent va sur la carte où le joueur clique la récompense, dans le hub il choisit la carte par un bouton du chat.
+
+`/pass anarchy`, un hologramme `/ibholo create pass anarchy` ou l'action `pass:anarchy` ouvrent le pass de la carte depuis le hub. `/pass addxp <joueur> <xp> [carte]` — sans carte, la carte actuelle du joueur. Les placeholders prennent une carte à la fin : `%ibeco_pass_level_anarchy%`, `%ibeco_pass_map%`.
+
+<p align="center"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="720"></a><br><sub>Quêtes et passe de saison d'une carte · la liste des événements en menu et dans le chat</sub></p>
+
+→ [Réglages](CONFIG.fr.md#season-pass)
+
+<a id="economy-events"></a>
+## 21. Événements économiques
+
+Des événements planifiés : certains jours et à certaines heures, des multiplicateurs s'appliquent. Le début et la fin sont annoncés dans le chat. Les exemples de `config.yml` sont coupés — activez ceux qu'il vous faut.
+
+| Réglage d'un événement | Ce qu'il fait |
+|---|---|
+| `days` | `[SAT, SUN]`, `[FRI]`… vide — chaque jour |
+| `from` · `to` | `"18:00"` · `"22:00"` (heure du serveur ; `"22:00"`–`"02:00"` passe minuit) |
+| `earnings-multiplier` | argent des monstres et du minerai ×N |
+| `sell-multiplier` | prix de `/sell` ×N |
+| `quest-xp-multiplier` | XP du pass des quêtes ×N |
+| `shop-discount` | remise % dans la boutique (la plus grande remise du joueur compte) |
+| `casino-edge-minus` | l'avantage du casino baisse d'autant de % (« happy hour ») |
+| `maps` | seulement ces cartes ; vide — toutes |
+
+```yaml
+economy-events:
+  list:
+    double-weekend:
+      enabled: true
+      name: "Week-end double"
+      days: [SAT, SUN]
+      from: "00:00"
+      to: "23:59"
+      earnings-multiplier: 2
+      quest-xp-multiplier: 2
+    friday-sale:
+      enabled: true
+      name: "Soldes du vendredi"
+      days: [FRI]
+      from: "18:00"
+      to: "22:00"
+      shop-discount: 20
+```
+
+Hologramme `/ibholo create eco-event` — l'événement en cours et son temps, ou le prochain.
+
+| Placeholder | Valeur |
+|---|---|
+| `%ibeco_event_active%` · `%ibeco_event_on%` | L'événement en cours (vide sinon) · `true`/`false` |
+| `%ibeco_event_left%` | Temps jusqu'à sa fin |
+| `%ibeco_event_next%` · `%ibeco_event_next_in%` | Le prochain événement · temps jusqu'à lui |
+
+**La liste des événements :** `/events` (`/ecoevents`, permission `ibeconomy.events`), un clic sur l'hologramme `eco-event` ou l'action `events` montrent tous les événements : lequel est en cours et le temps restant, jours, heures, cartes et bonus. `economy-events.click: chat` — dans le chat, `menu` — un menu avec icônes.
+
+<p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologrammes : l'enchère de deux cartes, le passe de saison, les quêtes, un événement économique, les meilleurs aux quêtes et vendeurs du mois</sub></p>
+
+→ [Réglages](CONFIG.fr.md#economy-events)
 
 ---
 

@@ -44,13 +44,16 @@
 | **[Торговці (NPC)](GUIDE.uk.md#traders)** | [Магазин](GUIDE.uk.md#trader-shop) · [Вікно жителя](GUIDE.uk.md#trader-merchant) · [Службовці](GUIDE.uk.md#trader-clerks) |
 | **[Кейси й тотеми](GUIDE.uk.md#cases)** | [Ключі](GUIDE.uk.md#case-keys) · [Свій кейс](GUIDE.uk.md#case-own) · [Призи](GUIDE.uk.md#case-prizes) · [Тотеми](GUIDE.uk.md#totems) |
 | **[Казино](GUIDE.uk.md#casino)** | [Ігри](GUIDE.uk.md#casino-games) · [Ліміти й податок](GUIDE.uk.md#casino-limits) · [Ігрові автомати](GUIDE.uk.md#casino-slots) · [Голограми й NPC](GUIDE.uk.md#casino-holograms) |
+| **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за долари або рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
+| **[Завдання, пропуск, івенти](GUIDE.uk.md#quests)** | [Щоденні та щотижневі завдання](GUIDE.uk.md#quests) · [Сезонний пропуск (безкоштовна і VIP-гілка)](GUIDE.uk.md#season-pass) · [Економічні івенти за розкладом](GUIDE.uk.md#economy-events) |
 
 ## Знімки екрана
 
 <details>
-<summary><b>Показати 49 знімків</b></summary>
+<summary><b>Показати 52 знімки</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Аукціон карти: категорії, сортування, мої лоти, пошта</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Завдання і сезонний пропуск карти · список івентів у меню й у чаті</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Голограми: аукціон двох карт, сезонний пропуск, завдання, економічний івент, найкращі за завданнями й продавці місяця</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Казино: меню дев'яти ігор, слоти, вежа, міни, рулетка, джекпот, дошка монетки</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Голограми казино для будь-якої карти: топ, рулетка, краш, монетка, джекпот</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>П'ять вбудованих кейсів: напис зверху, частинки довкола — у кожного свої</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Меню кейсів, колесо, вибір карти, відкриття на блоці, ключі-предмети в магазині та /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Торговці з шаблонів: крамниці, службовці, торговець за монети — імена мовою гравця</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Шаблони голограм: особистий баланс, економіка, подія, курси, ціль, зала слави, інфодошка, лотерея, шахта, нерухомість, топи, скарбниця, привітання</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Кнопки: запросити друга, продати все, донат-магазин, страховка, переказ, блоки привату, нагороди за голову, історія, спільні рахунки, банк</sub></td></tr>
@@ -133,7 +136,7 @@
 | `/crash [сума [авто]]` · `cashout` · `/roulette [<red\|black\|green> <сума>]` | | Краш, рулетка | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [сума [міни]]` · `/tower [сума [easy\|medium\|hard]]` · `/blackjack [сума]` | `bj` | Міни, вежа, блекджек проти сервера | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<предмет>]` · `/worth [предмет]` | | Продати предмети серверу, дізнатися ціни | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop [карта|магазин]` | `dshop` | Магазин за донат | `ibeconomy.shop` |
+| `/donateshop [карта|магазин [карта]]` | `dshop` | Магазин за донат | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Власні регулярні платежі | `ibeconomy.subscriptions` |
 | `/coins withdraw <сума>` · `deposit [hand\|all]` | `coin` | Фізичні монети | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <сума>]` | `cbank` | Скарбниця клану (знімати — лише лідер) | `ibeconomy.clanbank` |
@@ -148,6 +151,14 @@
 | `/lend <гравець> <сума> <відсоток> <дні>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Позики між гравцями | `ibeconomy.lend` |
 | `/promo <код>` | `promocode` | Активувати промокод | `ibeconomy.promo` |
 | `/ibcase [keys\|history]` | `cases`, `crates` | Ваші ключі від кейсів і останні призи | `ibeconomy.case.use` |
+| `/ah` | `auction` | Аукціон вашої карти (меню) | `ibeconomy.auction` |
+| `/ah sell <ціна> [кількість] [валюта]` · `/ah bid <старт> [валюта]` | | Виставити предмет із руки · торги зі ставками | `ibeconomy.auction` |
+| `/ah player <нік>` · `/ah search <текст>` · `/ah my` · `/ah help` | | Лоти гравця · пошук · ваші лоти · довідка | `ibeconomy.auction` |
+| `/mail` · `/mail send <гравець> [записка]` | `parcels` | Пошта · надіслати предмет із руки | `ibeconomy.auction` |
+| `/quests` | `tasks` | Щоденні та щотижневі завдання | `ibeconomy.quests` |
+| `/pass` | `battlepass` | Сезонний пропуск | `ibeconomy.pass` |
+| `/events` | `ecoevents` | Економічні івенти: який триває, розклад, бонуси | `ibeconomy.events` |
+| `/ah <карта>` · `/quests <карта>` · `/pass <карта>` | | Відкрити аукціон, завдання, пропуск цієї карти (і з хабу) | |
 
 </details>
 
@@ -185,7 +196,7 @@
 | `/loan info <гравець>` · `forgive <гравець>` | Переглянути або списати кредит гравця |
 | `/ibeconomy open <гравець> <дія>` | Відкрити меню гравцю: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<гра>`, `command:...` та інші (NPC інших плагінів, кнопки) |
 | `/ibholo create [ім'я] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограми з 25 шаблонів: топи, шахта, ціль, лотерея, скарбниця, подія, інфодошка, особистий баланс, кнопки; анімації, розмір, фон, дія за кліком (також `/ibe holo`) |
-| `/ibtrader create <id> [шаблон\|моб]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговці: магазин за гроші, вікно жителя, службовці, що відкривають меню |
+| `/ibtrader create <id> [шаблон\|моб] [карта]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговці: магазин за гроші, вікно жителя, службовці, що відкривають меню |
 | `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Кейси: поставити на блок, видати ключі й тотеми, додати призи |
 | `/slots create <id>` · `delete <id>` · `list` | Ігрові автомати: блок, на який ви дивитеся, стає автоматом |
 | `ibtopup <гравець> <сума> [номер-платежу]` | Поповнення донату з консолі або з сайту; один номер платежу не видається двічі |
@@ -193,6 +204,8 @@
 | `/realty add <регіон> sale <ціна> [валюта] [світ]` · `add <регіон> rent <ціна> <дні> ...` · `remove\|free <регіон>` | Виставити регіони WorldGuard, зняти, виселити |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Шахти з оновленням руди |
 | `/goal create <id> <сума> [назва]` · `addcmd <id> <команда>` · `clearcmd` · `delete` · `reset <ціль>` | Запустити ціль сервера з гри (goals.yml), додати команди, видалити, почати заново |
+| `/ah admin list [гравець]` · `/ah admin remove <id>` · `/ah admin clear <гравець>` | Лоти аукціону: список · зняти один · зняти всі лоти гравця |
+| `/pass addxp <гравець> <досвід>` | Видати досвід сезонного пропуску |
 
 Замість `/ibeconomy` можна писати `/ibe` або `/ibeco`. Кожна дія адміна записується в `admin-actions.log`.
 
@@ -266,6 +279,12 @@
 | `ibeconomy.alts.bypass` | нікому | Захист від твінків не перевіряє |
 | `ibeconomy.realty.unlimited` | нікому | Без ліміту регіонів |
 | `ibeconomy.referral.late` | нікому | `/referral` після `claim-within-minutes` |
+| `ibeconomy.auction` | усім | `/ah` і `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.quests` | усім | `/quests` |
+| `ibeconomy.pass` | усім | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | усім | `/events` |
 
 `ibeconomy.protection.alerts` (op) отримує й повідомлення про твінків; `ibeconomy.tax.exempt` звільняє й від податку на прибуток.
 
@@ -327,6 +346,13 @@
 | `%ibeco_jackpot_pot[_<карта>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Джекпот: банк, гравці, секунди до розіграшу, ваш шанс %; останній переможець і банк |
 | `%ibeco_crash_multiplier[_<карта>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Краш: множник, стан, гравці, секунди до старту; останні результати |
 | `%ibeco_roulette_left[_<карта>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Рулетка: секунди до обертання, гравці; останні числа, останнє число й колір |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Ваші лоти · ваш ліміт лотів |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Предметів у пошті · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Лотів на вашій карті · на всіх картах |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Завдань виконано · видано (день, тиждень) |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Сезонний пропуск: рівень · останній рівень · досвід · сезон |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Економічний івент: поточний · `true`/`false` · до кінця · наступний · до нього |
+| `%ibeco_auction_total_<карта>%` · `%ibeco_auction_map_<карта>%` · `%ibeco_quests_daily_done_<карта>%` · `%ibeco_pass_level_<карта>%` (і `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Те саме для вказаної карти; назва карти |
 
 До грошових плейсхолдерів можна додати `_formatted` і `_short` у кінці.
 

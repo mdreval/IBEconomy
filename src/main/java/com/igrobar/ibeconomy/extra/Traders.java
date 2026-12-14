@@ -158,6 +158,18 @@ public final class Traders extends Feature implements Listener {
         if (!this.templatesFile.isFile() && this.plugin.getResource("traders-templates.yml") != null) {
             this.plugin.saveResource("traders-templates.yml", false);
         }
+        // новые заготовки из плагина (1.4.0: аукционист, почтальон…) дописываются в файл админа, его правки не трогаются
+        // new presets from the plugin (1.4.0: auctioneer, postman…) are added to the admin's file, edits stay
+        if (this.templatesFile.isFile()) {
+            try (var stream = this.plugin.getResource("traders-templates.yml")) {
+                if (stream != null && Holograms.appendMissingEntries(this.templatesFile,
+                        new java.io.BufferedReader(new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).lines().toList(), "presets")) {
+                    this.plugin.getLogger().info("New trader presets were added to traders-templates.yml");
+                }
+            } catch (java.io.IOException exception) {
+                this.plugin.getLogger().warning("traders-templates.yml: " + exception.getMessage());
+            }
+        }
         if (!this.file.isFile() && this.plugin.getResource("traders.yml") != null) {
             this.plugin.saveResource("traders.yml", false);
         }
@@ -1541,6 +1553,9 @@ public final class Traders extends Feature implements Listener {
         if (args.length == 2 && !action.equals("create") && !action.equals("presets") && !action.equals("list")) {
             return this.ids();
         }
+        if (action.equals("create") && args.length == 4) {
+            return new ArrayList<>(this.plugin.service().groups().names());
+        }
         if (action.equals("create") && args.length == 3) {
             List<String> options = new ArrayList<>(this.presetIds());
             for (String type : List.of("VILLAGER", "WANDERING_TRADER", "PIGLIN", "ZOMBIE_VILLAGER", "WITCH", "IRON_GOLEM", "ALLAY", "FOX", "PANDA")) {
@@ -1634,6 +1649,21 @@ public final class Traders extends Feature implements Listener {
                             this.send(sender, "trader-unknown-kind", "%input%", kind, "%presets%", String.join(", ", this.presetIds()));
                             return;
                         }
+                    }
+                }
+                // /ibtrader create <id> <заготовка> <карта> — служащий открывает меню этой карты (auction:anarchy…)
+                // /ibtrader create <id> <preset> <map> — the clerk opens that map's menu
+                if (args.length > 3) {
+                    String map = this.plugin.service().groups().resolve(args[3]);
+                    if (map == null) {
+                        this.send(sender, "unknown-map", "%input%", args[3], "%maps%", String.join(", ", this.plugin.service().groups().names()));
+                        return;
+                    }
+                    String mapped = trader.mode.equals("action") ? Actions.withMap(trader.action, MapPick.shortName(map)) : null;
+                    if (mapped == null) {
+                        this.send(sender, "trader-map-ignored", "%name%", id);
+                    } else {
+                        trader.action = mapped;
                     }
                 }
                 Location location = player.getLocation().clone();

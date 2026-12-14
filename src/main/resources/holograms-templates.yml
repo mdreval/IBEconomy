@@ -690,6 +690,142 @@ templates:
       - "&7{t:ht-shop-line}"
       - "{line}"
       - "{anim:blink,&b:{t:ht-shop-hint}}"
+  # ---------------------------------------------------------------- 1.4.0: аукцион, задания, пропуск, ивенты / auction, quests, pass, events
+  auction:
+    needs: none
+    personal: true
+    icon: ANVIL
+    icon-motion: spin
+    background: "#B01A1408"
+    width: 250
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 2
+    click: auction
+    lines:
+      - "{anim:shimmer,#FBBF24,#FFFFFF,bold:⚖ {t:ht-auction-title} ⚖}"
+      - "{line}"
+      - "&8%ibeco_auction_map_{mapkey}%"
+      - "&7{t:ht-auction-lots}: &e%ibeco_auction_total_{mapkey}%"
+      - "&7{t:ht-auction-mine}: &f%ibeco_auction_lots%&7/&f%ibeco_auction_limit%"
+      - "{if:%ibeco_auction_has_mail%?{anim:blink,&a:✉ {t:ht-auction-mail}: %ibeco_auction_mail%}|&8✉ 0}"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  quests:
+    needs: none
+    personal: true
+    icon: WRITABLE_BOOK
+    icon-motion: bob
+    background: "#A00A1A10"
+    width: 250
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 2
+    click: quests
+    lines:
+      - "{anim:shimmer,#86EFAC,#FFFFFF,bold:✎ {t:ht-quests-title} ✎}"
+      - "{line}"
+      - "&8%ibeco_quests_map_{mapkey}%"
+      - "&7{t:ht-quests-daily}: &a%ibeco_quests_daily_done_{mapkey}%&7/&f%ibeco_quests_daily_total_{mapkey}%"
+      - "&7{t:ht-quests-weekly}: &a%ibeco_quests_weekly_done_{mapkey}%&7/&f%ibeco_quests_weekly_total_{mapkey}%"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  pass:
+    needs: none
+    personal: true
+    icon: NETHER_STAR
+    icon-motion: spin
+    background: "#B0180A28"
+    width: 250
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 2
+    click: pass
+    lines:
+      - "{anim:rainbow,bold:★ {t:ht-pass-title} ★}"
+      - "{line}"
+      - "&8%ibeco_pass_map_{mapkey}%"
+      - "&7{t:ht-pass-level}: &d%ibeco_pass_level_{mapkey}%&7/&f%ibeco_pass_max_{mapkey}%"
+      - "&7{t:ht-pass-xp}: &f%ibeco_pass_xp_{mapkey}%"
+      - "&8{t:ht-pass-season}: %ibeco_pass_season%"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  quests-top:
+    needs: none
+    personal: false
+    icon: WRITABLE_BOOK
+    icon-motion: spin
+    background: "#A00A1A10"
+    width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: quests
+    lines:
+      - "{anim:shimmer,#86EFAC,#FFFFFF,bold:✎ {t:ht-qtop-title} ✎}"
+      - "&7{map} &8· {t:ht-this-month}"
+      - "{line}"
+      - "{stats:quests-month:5}"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  auction-top:
+    needs: none
+    personal: false
+    icon: ANVIL
+    icon-motion: spin
+    background: "#B01A1408"
+    width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: auction
+    lines:
+      - "{anim:shimmer,#FBBF24,#FFFFFF,bold:⚖ {t:ht-atop-title} ⚖}"
+      - "&7{map} &8· {t:ht-this-month}"
+      - "{line}"
+      - "{stats:auction-month:5}"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  eco-event:
+    needs: none
+    personal: false
+    icon: FIREWORK_ROCKET
+    icon-motion: bob
+    background: "#B0200A20"
+    width: 250
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 5
+    click: events
+    lines:
+      - "{anim:shimmer,#F472B6,#FFFFFF,bold:✸ {t:ht-ecoevent-title} ✸}"
+      - "{line}"
+      - "{if:%ibeco_event_on%?&a%ibeco_event_active%|&7{t:ht-ecoevent-none}}"
+      - "{if:%ibeco_event_on%?&7{t:ht-ecoevent-left}: &f%ibeco_event_left%|&7{t:ht-ecoevent-next}: &f%ibeco_event_next% &8(%ibeco_event_next_in%)}"
   # ---------------------------------------------------------------- кнопки / buttons
   button:
     needs: action

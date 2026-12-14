@@ -48,6 +48,8 @@ permissions:
       ibeconomy.holo: true
       ibeconomy.update.notify: true
       ibeconomy.realty.admin: true
+      ibeconomy.auction.admin: true
+      ibeconomy.pass.admin: true
       ibeconomy.mine.admin: true
       ibeconomy.trader.admin: true
       ibeconomy.case.admin: true
@@ -330,3 +332,21 @@ permissions:
   ibeconomy.daily.premium:
     description: Daily reward multiplier from config.yml (daily.multipliers)
     default: false
+  ibeconomy.auction:
+    description: /ah (/auction) — the players' auction and /mail parcels
+    default: true
+  ibeconomy.auction.admin:
+    description: /ah admin remove|list|clear — manage auction lots
+    default: op
+  ibeconomy.quests:
+    description: /quests — daily and weekly quests
+    default: true
+  ibeconomy.events:
+    description: /events — the economy events schedule
+    default: true
+  ibeconomy.pass:
+    description: /pass — the season pass
+    default: true
+  ibeconomy.pass.admin:
+    description: /pass addxp <player> <xp> — give season pass XP
+    default: op

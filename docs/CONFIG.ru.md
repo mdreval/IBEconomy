@@ -27,6 +27,11 @@
 - [Торговцы (NPC)](#traders)
 - [Кейсы](#cases)
 - [Казино](#casino)
+- [Аукцион и почта](#auction)
+- [Задания](#quests)
+- [Сезонный пропуск](#season-pass)
+- [Экономические ивенты](#economy-events)
+- [Акции магазина и цены /sell](#promotions)
 - [Файлы валют](#currency-files)
 - [prices.yml и shop.yml](#prices-and-shop)
 
@@ -75,7 +80,7 @@
 | `external-mode.disable-own-balance-commands` | `true` | Когда деньги хранит другой плагин, наши `/balance /pay /baltop /paytoggle /eco` не регистрируются, чтобы не мешать его командам. |
 | `world-groups` | `{}` | Карты. Миры одной группы делят баланс: `survival_group: [survival, survival_nether, survival_the_end]`. Миры, которых нет в списке, — группа `default`. Не переименовывайте группу, на которой уже есть деньги. |
 | `group-names` | `{}` | Названия карт для игроков: `survival_group: "Выживание"` или по языкам (`en: "Anarchy"`, `ru: "Анархия"`). |
-| `no-income-maps` | `[hub]` | на этих картах деньги по картам не заработать: `/sell` и sell all, таблички продажи, торговцы без своей карты, мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары. Рубины (общая валюта) не ограничиваются. `[]` — без ограничения. |
+| `no-income-maps` | `[hub]` | на этих картах деньги по картам не заработать: `/sell` и sell all, таблички продажи, торговцы без своей карты, мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары, банк и срочные вклады. Рубины (общая валюта) не ограничиваются. `[]` — без ограничения. [Хаб и закрытые карты](GUIDE.ru.md#map-limits) |
 | `storage.type` | `sqlite` | `sqlite` — файл `data.db`, ничего настраивать не надо. `mysql` — MySQL/MariaDB (нужно для сети серверов). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Подключение к MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Дополнительные параметры подключения. |
@@ -857,6 +862,105 @@
 | `casino.slots.symbols` | 6 символов | Символы: `item`, `weight` (как часто), `pay3` (три одинаковых, × ставка), `pay2` (пара). В меню слотов виден % возврата. |
 
 Ещё: `treasury.collect.casino` (`true`) — налог джекпота и КНБ идёт в казну (для монетки — `treasury.collect.coinflip`). Типы в истории: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Игровые автоматы хранятся в `casino-slots.yml`. Права: `ibeconomy.casino`, `ibeconomy.casino.<игра>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
+
+<a id="auction"></a>
+## Аукцион и почта
+
+`/ah` и `/mail` — [как это работает](GUIDE.ru.md#auction). У каждой карты свой аукцион.
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `auction.enabled` | `true` | Вкл/выкл. |
+| `auction.command` / `aliases` | `ah` / `[auction]` | Команда аукциона. |
+| `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | Команда почты. |
+| `auction.disabled-maps` | `[hub]` | На этих картах аукцион не открывается; игрок видит, где он работает. Почта работает везде. |
+| `auction.currencies` | `[dollars, rubies]` | Валюты для продажи; первая — если валюта не указана. |
+| `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Сколько висит лот с ценой · идут торги со ставками. |
+| `auction.bid-step-percent` | `5` | Следующая ставка минимум на столько % выше. |
+| `auction.anti-snipe-seconds` | `60` | Ставка в последние секунды продлевает торги на это время. |
+| `auction.listing-fee-percent` | `0` | Сбор за выставление и смену цены, % от цены, в казну. |
+| `auction.tax` | `default: 5`, VIP 4 … Ultra 1 | Налог с продажи % по правам; берётся наименьший. Любые права и группы. |
+| `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Лотов одновременно по правам; берётся наибольший. |
+| `auction.price-limits.<валюта>.min` / `max` | `1` / `0` | Границы цены; `0` — без ограничения. |
+| `auction.blacklist` | бедрок, барьер, командные блоки, спавнер… | Что нельзя продать и отправить. |
+| `auction.parcels` | `true` | `/mail send`. |
+| `auction.announce` / `announce-from` | `false` / `1000` | Объявлять новые лоты от этой цены на их карте. |
+
+Также: `treasury.collect.auction` (`true`) — налог и сборы идут в казну карты. Лоты и почта хранятся в `auction-data.yml`. История: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Права: `ibeconomy.auction`, `ibeconomy.auction.admin`.
+
+<a id="quests"></a>
+## Задания
+
+`/quests` — [как это работает](GUIDE.ru.md#quests).
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `quests.enabled` | `true` | Вкл/выкл. |
+| `quests.command` / `aliases` | `quests` / `[tasks]` | Команда. |
+| `quests.disabled-maps` | `[hub]` | Здесь задания не засчитываются. |
+| `quests.maps` | `[]` | Карты со своими заданиями и прогрессом; пусто — все, кроме `disabled-maps`. |
+| `quests.currency` | `""` | Валюта денежных наград; `""` — основная. |
+| `quests.daily-count` / `weekly-count` | `3` / `2` | Сколько заданий игрок получает в день · в неделю. |
+| `quests.pool.<id>.period` | `daily` | `daily` или `weekly`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.filter` | `""` | Материал, моб, кейс или игра (подходит часть названия: `DIAMOND`). |
+| `quests.pool.<id>.target` | — | Сколько нужно. |
+| `quests.pool.<id>.name` / `icon` | — | Название (работает `{t:ключ}`) · иконка. |
+| `quests.pool.<id>.maps` | `[]` | Только эти карты; пусто — любая. |
+| `quests.pool.<id>.reward` | — | `money`, `currency`, `xp` (сезонный пропуск), `commands`. |
+
+<a id="season-pass"></a>
+## Сезонный пропуск
+
+`/pass` — [как это работает](GUIDE.ru.md#season-pass).
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `pass.enabled` | `true` | Вкл/выкл. |
+| `pass.command` / `aliases` | `pass` / `[battlepass]` | Команда. |
+| `pass.reset` | `monthly` | Новый сезон: `monthly`, `weekly`, `never`. |
+| `pass.mode` | `per-map` | `per-map` — свой пропуск на каждой карте; `server` — один на сервер, деньги на выбранную карту. |
+| `pass.maps` / `disabled-maps` | `[]` / `[hub]` | Карты с пропуском (per-map); пусто — все, кроме `disabled-maps`. |
+| `pass.map-levels.<карта>` | `{}` | Свои уровни и награды для карты (иначе `levels`). |
+| `pass.xp-per-level` | `100` | Опыта на уровень. |
+| `pass.premium-permission` / `premium-name` | `group.vip` / `VIP` | Кому премиум-ветка · как она называется в меню. |
+| `pass.levels.<n>.free` / `premium` | 10 уровней | Награда: `money`, `currency`, `commands`, `text`, `icon`. |
+
+<a id="economy-events"></a>
+## Экономические ивенты
+
+[Как это работает](GUIDE.ru.md#economy-events).
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `economy-events.enabled` | `true` | Вкл/выкл для всех ивентов. |
+| `economy-events.announce` | `true` | Объявлять начало и конец в чате. |
+| `economy-events.click` | `chat` | `/events` и клик по голограмме: `chat` — список в чат, `menu` — меню. |
+| `economy-events.command` / `aliases` | `events` / `[ecoevents]` | Команда списка ивентов. |
+| `economy-events.list.<id>.enabled` | `false` (примеры) | Вкл/выкл одного ивента. |
+| `economy-events.list.<id>.name` | — | Название (работает `{t:ключ}`). |
+| `economy-events.list.<id>.days` | `[]` | `MON`…`SUN`; пусто — каждый день. |
+| `economy-events.list.<id>.from` / `to` | `"00:00"` / `"23:59"` | Время (сервера); может идти через полночь. |
+| `economy-events.list.<id>.earnings-multiplier` | `1` | Деньги за мобов и руду ×N. |
+| `economy-events.list.<id>.sell-multiplier` | `1` | Цены `/sell` ×N. |
+| `economy-events.list.<id>.quest-xp-multiplier` | `1` | Опыт пропуска за задания ×N. |
+| `economy-events.list.<id>.shop-discount` | `0` | Скидка в донат-магазине, %. |
+| `economy-events.list.<id>.casino-edge-minus` | `0` | Уменьшить преимущество казино на столько %. |
+| `economy-events.list.<id>.maps` | `[]` | Только эти карты; пусто — все. |
+
+<a id="promotions"></a>
+## Акции магазина и цены /sell
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `sell.floating.per-map` | `true` | У каждой карты своя плавающая цена `/sell`: пшеница, проданная на Анархии, дешевеет только на Анархии. `false` — одна цена на все карты. |
+| `shop.yml`: `sale: {percent, until}` | — | Скидка на один товар до даты (`"2026-12-31 23:59"`, пусто — без конца); старая цена зачёркнута. |
+| `shop.yml`: `stock` | — | Сколько штук может купить весь сервер; в описании видно, сколько осталось, потом «Распродано». |
+| `shop.yml`: `daily-deal: {percent}` | — | Один товар магазина в день (у всех одинаковый) — товар дня с этой скидкой. |
+
+Скидки не складываются: действует самая большая из акции, товара дня, скидки ранга и скидки [ивента](#economy-events). [Как это выглядит](GUIDE.ru.md#donation-shop).
+
+**Обновление с 1.3.x.** `config-version` теперь `12`. При первом запуске в `config.yml` с комментариями добавляются разделы `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` и `treasury.collect.auction`; ваши значения не трогаются. Новые шаблоны голограмм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) и заготовки торговцев добавляются в `holograms-templates.yml` и `traders-templates.yml` при запуске и `/ibe reload`. Чтобы получить новую версию шаблона, который у вас уже есть, удалите его из файла и сделайте `/ibe reload`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml и shop.yml

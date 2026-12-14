@@ -22,7 +22,7 @@
 | [安装](#installation) · [迁移](#moving-in) | **7. [区域商店](#region-shop)** | [排行榜](#top) · [全息图](#holograms) · [登录欢迎](#join-greeting) |
 | [谁来保管金钱](#economy-provider) · [群组服](#network) | **8. [国库与税收](#treasury-and-taxes)** | [公开排行榜](#public-top) · [Bedrock](#bedrock) · [占位符](#placeholders) |
 | **2. [货币与地图](#currencies-and-maps)** | [国库](#treasury) · [税收](#taxes) · [死亡损失](#death-loss) | **12. [保护与管理工具](#protection-and-admin)** |
-| [货币](#currencies) · [地图](#maps) · [兑换](#exchange) | **9. [游戏与社区](#games-and-community)** | [防小号](#alt-protection) · [撤销与统计](#undo-and-stats) |
+| [货币](#currencies) · [地图](#maps) · [大厅和关闭的地图](#map-limits) · [兑换](#exchange) | **9. [游戏与社区](#games-and-community)** | [防小号](#alt-protection) · [撤销与统计](#undo-and-stats) |
 | [跨地图转账](#map-transfer) · [赛季](#seasons) | [悬赏](#bounties) · [彩票](#lottery) · [目标](#server-goals) | [备份](#backups) · [更新检查](#update-check) |
 | **3. [付款与交易](#paying-and-trading)** | **10. [商店与捐赠](#shops-and-donations)** | **13. [Discord 与网页面板](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [告示牌](#signs) · [共享账户](#shared-accounts) | [捐赠商店](#donation-shop) · [网站充值](#website-top-up) | **14. [语言、命令、API](#languages-and-api)** |
@@ -31,6 +31,7 @@
 | **5. [赚钱](#earning-money)** | | **16. [箱子和图腾](#cases)** |
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | **17. [赌场](#casino)** · [游戏](#casino-games) · [限制](#casino-limits) · [老虎机](#casino-slots) |
+| **18. [拍卖行和邮箱](#auction)** · [邮箱和包裹](#mail) | **19. [任务](#quests)** · **20. [赛季通行证](#season-pass)** | **21. [经济活动](#economy-events)** |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -146,6 +147,41 @@ group-names:
 
 > [!IMPORTANT]
 > **金钱留在自己的地图上。** `/pay`、付款请求、银行和共享账户都在同一地图内工作，纸币只能在开出它的地图兑现。在无政府地图赚的钱不能在生存地图花。
+
+<a id="map-limits"></a>
+### 大厅和关闭的地图：什么在哪里生效
+
+地图上哪些功能可用由两类设置决定。两者中地图都可以写成组（`survival_group`）、简称（`survival`）或世界名。
+
+**1. `no-income-maps` —— 整个插件只有一项**（在 `config.yml` 开头，默认 `[hub]`）。在这些地图上无论如何都赚不到地图货币（美元）：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码、银行和定期存款。红宝石等全局货币不受限制。
+
+**2. `disabled-maps` —— 每个功能各自的部分里都有。** 决定功能本身在某张地图上是否打开：
+
+| 功能 | 设置 | 默认值 | 在列表中的地图上 |
+|---|---|---|---|
+| 拍卖行 | `auction.disabled-maps` | `[hub]` | 拍卖行不打开，玩家在聊天中收到地图按钮；邮箱可打开，物品要到各自地图领取 |
+| 任务 | `quests.disabled-maps` | `[hub]` | 任务不计数；`/quests` 显示地图按钮 |
+| 赛季通行证 | `pass.disabled-maps` | `[hub]` | 没有自己的通行证；显示地图按钮（`mode: server` 时玩家选择钱发到哪张地图） |
+| 赌场 | `casino.disabled-maps` | `[hub]` | 任何人都不能用这张地图的钱玩 |
+| 箱子 | `cases.disabled-maps` | `[hub]` | 箱子对这张地图无效；带地图放置的箱子（`/ibcase create <id> <箱子> <地图>`）付到那张地图 |
+| 捐赠商店 | `donation-shop.disabled-maps` | `[hub]` | 商店不打开，除非该地图在 `shop.yml` 中有自己的部分（`shops.hub`） |
+| 在线时长奖励 | `playtime-rewards.disabled-maps` | `[hub]` | 游戏时间不计 |
+| 悬赏 | `bounty.disabled-maps` | `[hub]` | 不能发布悬赏 |
+| 每日奖励 | `daily.disabled-maps` | `[]` | 可用：在大厅玩家用聊天按钮选择地图；列表中的地图不会出现在按钮里 |
+| /sell | `sell.disabled-maps` | `[]` | 大厅的出售本来就被 `no-income-maps` 关闭 |
+| 怪物和矿石 | `earnings.disabled-maps` | `[survival]` | 含义不同：这张地图上怪物和矿石永远不给钱（一张没有这种收入的普通地图） |
+| 所得税 | `income-tax.disabled-maps` | `[]` | 不收所得税 |
+
+**为什么有两项设置。** `no-income-maps` 是安全网：无论发生什么，大厅里都不会出现美元。`disabled-maps` 是为了方便，按功能分别设置，因为地图各不相同：生存服可以不给怪物钱但拍卖行照常开放；捐赠商店可以在大厅开放而赌场不开。
+
+**如果你的大厅或等候区叫别的名字**（例如 `lobby`）：
+
+1. `no-income-maps: [lobby]` —— 那里赚不到钱。
+2. 在每个需要在那里关闭的功能中，把 `disabled-maps` 里的 `hub` 改成 `lobby`：`auction`、`quests`、`pass`、`casino`、`cases`、`donation-shop`、`playtime-rewards`、`bounty`。
+3. `/ibe reload`。
+
+> [!IMPORTANT]
+> 如果只做第 1 步，拍卖行、任务、通行证和赌场在等候区仍会打开。那里没人能拿到钱，但玩家会看到在那里不计数的菜单和任务。
 
 <a id="exchange"></a>
 ### 货币兑换
@@ -328,7 +364,7 @@ bank:
 <a id="earning-money"></a>
 ## 5. 赚钱
 
-**大厅不产出美元。** `config.yml` 中的 `no-income-maps: [hub]` —— 这些地图上无法赚取按地图的货币：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码。红宝石（全局货币）不受限制。`[]` —— 不限制。在大厅 `/exchange` 会在聊天中显示地图按钮（`exchange.credit-maps`）。
+**大厅不产出美元。** `config.yml` 中的 `no-income-maps: [hub]` —— 这些地图上无法赚取按地图的货币：`/sell` 和全部出售、出售告示牌、没有指定地图的商人、怪物和矿石、兑换成美元、贷款、兑现支票、美元促销码、银行和定期存款。红宝石（全局货币）不受限制。`[]` —— 不限制。在大厅 `/exchange` 会在聊天中显示地图按钮（`exchange.credit-maps`）。 → [大厅和关闭的地图](#map-limits)
 
 <a id="playtime-reward"></a>
 ### 在线奖励
@@ -428,6 +464,7 @@ playtime-rewards:
 - 价格在 `prices.yml` 中：通用价格，以及每张地图自己的价格（`0` —— 该地图不收购）。
 - 有名称或附魔的物品不收购；`daily-limit` 限制每日收入。
 - **浮动价格**（默认关闭）：每卖出 `step` 个物品，价格下降 `drop-percent`，不低于 `min-percent`；价格每小时回升。
+- **每张地图有自己的浮动价格**（1.4.0，`floating.per-map: true`）：在无政府地图卖出的小麦只在无政府地图降价。[经济活动](#economy-events)可以提高 `/sell` 价格（`sell-multiplier`）。
 
 <a id="referrals"></a>
 ### 推荐与兑换码
@@ -656,10 +693,34 @@ top-rewards:
 1. 在 `shop.yml` 的 `shops:` 下复制任意一个有名称的商店（例如 `mixed`），改成你的名字，例如 `prizes:`；设置 `map:`、`title: "&a奖品 · %map%"` 和你的商品。
 2. `/ibe reload` —— 插件会自动在 `holograms-templates.yml` 中生成全息图模板 `shop-prizes`（标题取自商店，点击打开它）。颜色、图标和行像其他模板一样在那里修改。
 3. 放置：`/ibholo create shop-prizes`。
+4. 没有自己 `map:` 的商店会在玩家所在的地图打开。要在大厅为指定地图出售，请加上地图：`/ibholo create shop-prizes anarchy` — 全息图显示无政府地图，并以无政府地图的钱打开商店（购买的物品在无政府地图发放）。也可以用命令 `/donateshop prizes anarchy` 或按钮 `shop:prizes:anarchy`。
 4. 或者用其他方式连接商店：按钮 `/ibholo create button shop:prizes`（显示“奖品”）、NPC `/ibtrader set <id> action shop:prizes`、Citizens 等 NPC 插件 —— 控制台命令 `ibe open %player% shop:prizes`，或命令 `/donateshop prizes`。
 模板只生成一次：删除后不会再出现（列表在 `holograms-templates.yml` 末尾的 `shop-templates-made`；从中删除名字即可重新生成）。
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>捐赠商店 · 贷款</sub></p>
+
+**促销（1.4.0）。** 在 `shop.yml` 的商品上：
+
+- `sale: {percent: 30, until: "2026-12-31 23:59"}` — 到该时间为止的促销（没有 `until` — 一直有效）；描述中显示“促销 -30%（剩余 …）”。
+- `stock: 100` — 全服只有 100 件；描述中显示“剩余：37/100”，之后显示“已售罄”。
+
+在商店上：`daily-deal: {percent: 20}` — 每天商店中的一件商品（所有人相同）成为 8 折的 **每日特惠**。
+
+玩家获得以下中最大的折扣：等级折扣、促销、每日特惠、[经济活动](#economy-events)的 `shop-discount`。
+
+```yaml
+shops:
+  anarchy:
+    daily-deal:
+      percent: 20
+    items:
+      kit:
+        price: 300
+        sale: {percent: 30, until: "2026-12-31 23:59"}
+      legendary-key:
+        price: 900
+        stock: 50
+```
 
 <a id="website-top-up"></a>
 ### 网站充值
@@ -959,6 +1020,10 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | 打开银行、兑换、`/realty`、领地方块、彩票 | action |
 | `croupier` | 打开[赌场](#casino)菜单（或单个游戏：`action casino:<游戏>`） | action |
 | `coin-merchant` | 在村民交易窗口用[硬币](#banknotes)换物品 | merchant |
+| `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | 打开[拍卖行](#auction)、[邮箱](#mail)、[任务](#quests)、[赛季通行证](#season-pass)、[活动列表](#economy-events)；带地图：`/ibtrader set <id> action auction:anarchy` | action |
+| `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | 打开捐赠商店、箱子（`case:common` — 改成你的）、`/sell`、悬赏、保险、每日奖励 | action |
+
+在末尾加地图，职员会直接打开该地图的菜单：`/ibtrader create auk auctioneer anarchy`（quest-giver、pass-keeper、shop-clerk、case-keeper、croupier 同样适用）。
 
 <a id="trader-shop"></a>
 ### 商店 —— 用钱买卖
@@ -1285,6 +1350,270 @@ rewards:
 
 > [!NOTE]
 > **从 1.3.2 升级。** 旧的 `coinflip:` 部分在首次启动时会移入 `casino.coinflip`（命令、货币、上下限、税费、别名）。如果之前开启了抛硬币，赌场会开启但只有抛硬币；其他游戏请自行开启。
+
+<a id="auction"></a>
+## 18. 拍卖行和邮箱
+
+`/ah`（也可 `/auction`）— 玩家市场，类似 GlobalMarketPlus，但 **每张地图都有自己的拍卖行**：无政府地图的拍品用无政府地图的钱、只在无政府地图上出售，税款进入该地图的[金库](#treasury)。在大厅（`auction.disabled-maps: [hub]`）拍卖行不会打开 — 玩家会看到它在哪些地图可用。
+
+<p align="center"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="720"></a><br><sub>一张地图的拍卖行：分类、排序、我的拍品、邮箱</sub></p>
+
+<a id="auction-selling"></a>
+### 出售
+
+把物品拿在手上并输入：
+
+| 命令 | 结果 |
+|---|---|
+| `/ah sell 500` | 以 `currencies` 中第一种货币（美元）500 上架，持续 `duration-hours`（48 小时）。 |
+| `/ah sell 500 32` | 只上架手中堆叠的 32 个。 |
+| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | 以红宝石出售（`auction.currencies` 中的任意货币）。 |
+| `/ah bid 1000` · `/ah bid 10 rubies` | 竞拍：起拍价 1000，持续 `bid-duration-hours`（24 小时）。 |
+
+- **价格** 在 `price-limits.<货币>.min` 到 `max` 之间（`0` — 不限）。
+- **上架费** `listing-fee-percent`（默认 0）在上架和改价时支付，进入金库。
+- **税** 按[等级阶梯](#auction-ranks)从卖家所得中扣除。
+- **禁止的物品** — `blacklist`（基岩、屏障、命令方块、刷怪笼等）。它们也不能邮寄。
+- **大额拍品聊天公告：** `announce: true` 和 `announce-from: 1000` — 1000 以上的拍品在其地图公告。
+
+<a id="auction-buying"></a>
+### 购买和出价
+
+`/ah` 打开你所在地图的市场。拍品在中间，按钮在四周：
+
+| 位置 | 按钮 | 作用 |
+|---|---|---|
+| 左上 | 书 | 使用说明、你的税率和上限 |
+| 上方中间 | 分类 · 排序 · 搜索 | 分类：全部、方块、工具、武器、盔甲、食物、药水、附魔、其他（点击 — 下一个，右键 — 上一个）。排序：最新、最便宜、最贵、即将结束。搜索 — 在聊天中输入名称的一部分；右键 — 清除。 |
+| 右上 | 屏障 | 关闭 |
+| 下方 | 箭头 | 翻页；Shift+点击 — 第一页或最后一页 |
+| 下方 | 你的头颅 | 我的拍品 |
+| 下方中间 | 纸 | 页码和拍品数；点击 — 刷新 |
+| 下方 | 矿车 | 邮箱（有物品等待时为运输矿车和绿色边框） |
+
+- **一口价：** 点击拍品 → 确认 → 扣款，物品进入背包（背包满则进入邮箱）。卖家立即收到扣税后的钱，即使离线。
+- **出价：** 点击竞拍品 — 菜单给出下一次出价（`bid-step-percent`，高 5%）；右键 — 在聊天中输入自己的出价。出价的钱会被冻结；被超过时立即退回并通知。
+- **防狙击：** 在最后 `anti-snipe-seconds`（60）秒内出价会把竞拍延长这么久。
+- **竞拍结束：** 赢家在该地图的邮箱收到物品，卖家收到扣税后的钱。没人出价 — 物品退回卖家的邮箱。
+- `/ah player <玩家>` — 某个玩家的拍品，`/ah search <文字>` — 按名称搜索。
+
+<a id="auction-my"></a>
+### 我的拍品
+
+`/ah my`（或头颅按钮）— 你在所有地图上的拍品。点击 — 下架（物品进入邮箱），Shift+点击 — 改价（仅一口价）。有出价的拍品不能下架或改价。
+
+<a id="auction-ranks"></a>
+### 按等级的上限和税率
+
+`limits`（同时可上架几件）和 `tax`（%）是权限阶梯。任何权限和组都可用，不只是自带的：拥有多个的玩家取 **最高** 上限和 **最低** 税率；`default` 适用于其他所有人。
+
+```yaml
+auction:
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+    "group.mycustom": 30     # 你自己的组
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.legend": 2
+    "group.ultra": 1
+```
+
+带点的键要加引号。`group.<名称>` 是 LuckPerms 的组权限；任何其他权限也可以（`"myserver.trader": 10`）。
+
+<a id="mail"></a>
+### 邮箱和包裹
+
+`/mail`（也可 `/parcels`）— 邮箱。放不下的购买物、下架和过期的拍品、赢得的竞拍和包裹都会到这里。每件物品属于一张地图：只能在那里领取（在大厅可以看到它在哪等待）。点击 — 领取，漏斗 — 全部领取，便条用右键丢弃。进入服务器时玩家会看到有几件物品在等待。
+
+`/mail send <玩家> [便条]` — 在你所在的地图把手中物品寄给某个玩家（离线也可以）。`parcels: false` 关闭包裹。
+
+<a id="auction-admin"></a>
+### 管理、全息图和 NPC
+
+| 命令 | 作用 |
+|---|---|
+| `/ah admin list [玩家]` | 拍品（带编号） |
+| `/ah admin remove <id>` | 下架一个拍品：物品退回卖家邮箱，出价退还 |
+| `/ah admin clear <玩家>` | 下架某个玩家的所有拍品 |
+
+- **全息图：** `/ibholo create auction` — 地图上的拍品、你的拍品和上限、邮箱；点击 — `/ah`。
+- **按钮 / NPC / 其他插件：** 动作 `auction`（市场）或 `mail`（邮箱）：`/ibholo create button auction`、`/ibtrader set <id> action auction`、`/ibe open %player% mail`。
+- 拍品和邮箱保存在 `auction-data.yml`；资金记录为 `AUCTION_BUY`、`AUCTION_SELL`、`AUCTION_BID`、`AUCTION_REFUND`、`AUCTION_FEE`。
+
+权限：`ibeconomy.auction`（所有人）— `/ah` 和 `/mail`；`ibeconomy.auction.admin`（op）— `/ah admin`。
+
+| 占位符 | 值 |
+|---|---|
+| `%ibeco_auction_lots%` | 你当前的拍品 |
+| `%ibeco_auction_limit%` | 你的拍品上限 |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 |
+
+**在大厅打开其他地图的拍卖行。** `/ah anarchy`、全息图 `/ibholo create auction anarchy`、按钮或 NPC 动作 `auction:anarchy` 可在任何地方打开无政府地图的拍卖行：用无政府地图的钱浏览、购买和出价；买到的物品进入无政府地图的邮箱。上架只能在该地图本身进行。在大厅 `/ah` 会在聊天中显示地图按钮。带地图的全息图显示该地图的拍品（`%ibeco_auction_total_anarchy%`），不带地图 — 全部拍品。
+
+**最佳卖家全息图：** `/ibholo create auction-top anarchy` — 无政府地图本月最佳卖家（已售拍品），点击 — 无政府地图拍卖行。自定义模板中：`{stats:auction-month:5}` 或 `{stats:auction-all:10}`（全部时间）。
+
+→ [设置](CONFIG.zh.md#auction)
+
+<a id="quests"></a>
+## 19. 任务
+
+`/quests`（也可 `/tasks`）— 玩家每天从 `config.yml` 的任务池获得 `daily-count`（3）个任务，每周获得 `weekly-count`（2）个。每个玩家有自己的一组；一整天或一整周不变。完成任务立即发奖：在完成任务的地图上发钱、执行命令、给赛季通行证经验。
+
+| 类型 | 计数 | `filter` |
+|---|---|---|
+| `sell-money` | 通过 `/sell` 赚的钱 | — |
+| `sell-items` | 通过 `/sell` 卖出的物品 | — |
+| `mine` | 挖到的矿石（会给钱的方块） | 材料，如 `DIAMOND`（任何钻石矿） |
+| `kill` | 击杀的生物（会给钱的） | 生物，如 `ZOMBIE` |
+| `case-open` | 打开的箱子 | 箱子 id |
+| `auction-sell` · `auction-buy` | 在拍卖行卖出 · 买入 | — |
+| `casino-play` · `casino-win` | 赌场玩过 · 赢过的局数 | 游戏：`crash`、`mines`… |
+| `daily` | 领取每日奖励 | — |
+
+```yaml
+quests:
+  daily-count: 3
+  weekly-count: 2
+  disabled-maps: [hub]
+  pool:
+    diamonds-daily:
+      period: daily          # daily | weekly
+      type: mine
+      filter: DIAMOND
+      target: 8
+      name: "挖 8 颗钻石"      # 或 lang 中的 {t:键}
+      icon: DIAMOND
+      maps: [anarchy, survival] # 留空 — 任意地图
+      reward:
+        money: 400            # 在完成任务的地图
+        currency: ""          # "" — quests.currency 或主货币
+        xp: 25                # 赛季通行证经验
+        commands: ["ibcase givekey %player% rare 1"]
+```
+
+- 任务在 `disabled-maps`（大厅）和其 `maps` 之外不计数。
+- 菜单显示进度条、奖励和新任务的刷新时间；星形按钮打开[赛季通行证](#season-pass)。
+- 全息图 `/ibholo create quests`，按钮或 NPC 动作 `quests`。
+- 资金记录为 `QUEST`。权限 `ibeconomy.quests`（所有人）。
+
+| 占位符 | 值 |
+|---|---|
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` | 每日任务完成数 · 总数 |
+| `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 每周任务完成数 · 总数 |
+
+**每张地图有自己的任务。** 玩家在每张地图上有独立的任务和进度：无政府地图的任务只在无政府地图计数，钱也发到无政府地图。`quests.maps` — 有任务的地图（留空 — 全部），`disabled-maps` — 没有任务（大厅）。带 `maps:` 的任务只在这些地图出现。`/quests anarchy`、全息图 `/ibholo create quests anarchy` 或动作 `quests:anarchy` 可在大厅打开该地图的任务；在大厅 `/quests` 会给出地图按钮。占位符可在末尾加地图：`%ibeco_quests_daily_done_anarchy%`，`%ibeco_quests_map%` — 地图名称。
+
+**任务达人全息图：** `/ibholo create quests-top anarchy` — 本月在无政府地图完成任务最多的玩家，点击 — 无政府地图的任务。自定义模板中：`{stats:quests-month:5}` 或 `{stats:quests-all:10}`（全部时间）。不带地图时显示全息图所在的地图。
+
+→ [设置](CONFIG.zh.md#quests)
+
+<a id="season-pass"></a>
+## 20. 赛季通行证
+
+`/pass`（也可 `/battlepass`）— 任务经验提升通行证等级：每 `xp-per-level`（100）经验升一级。每级有两份奖励：所有人的 **免费** 奖励，以及拥有 `premium-permission` 的玩家的 **高级** 奖励（`group.vip` — VIP 及继承它的所有等级）。一个赛季持续一个月（`reset: monthly`，也可 `weekly` 或 `never`）；之后经验和已领奖励重新开始。
+
+**玩家如何逐步提升通行证：**
+1. 在地图上完成任务（`/quests`）：每个任务给予通行证经验（`reward.xp`），带 `quest-xp-multiplier` 的活动给得更多。
+2. 每 `xp-per-level` 经验升一级；菜单和全息图显示等级和经验。
+3. 打开 `/pass`（或任务菜单里的星星），点击已达到的奖励。免费奖励人人可领，高级奖励需要 `premium-permission`：其他人看到它是锁定的，在赛季内购买等级后仍可领取。
+4. 每个奖励每赛季只能领一次。新赛季开始时，经验和已领奖励重新开始。
+
+```yaml
+pass:
+  reset: monthly
+  xp-per-level: 100
+  premium-permission: "group.vip"
+  premium-name: "VIP"
+  levels:
+    1:
+      free: {money: 200}
+      premium: {money: 10, currency: rubies, icon: EMERALD}
+    5:
+      free: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}", icon: TRIPWIRE_HOOK}
+      premium: {commands: ["ibcase givekey %player% rare 2"], text: "2 × {key:rare}", icon: TRIPWIRE_HOOK}
+```
+
+- 奖励：`money` + `currency`（`""` — 主货币）、`commands`（控制台，`%player%`）、`text`（菜单中的显示，支持 `{t:键}` 和 `{key:<箱子>}`）、`icon`。
+- 在菜单中点击领取奖励。钱发到哪里取决于 `pass.mode`（见下文）。
+- `/pass addxp <玩家> <经验>` — 给予经验（管理员；例如来自商店商品或投票插件）。
+- 全息图 `/ibholo create pass`，按钮或 NPC 动作 `pass`。资金记录为 `PASS`。
+
+权限：`ibeconomy.pass`（所有人）、`ibeconomy.pass.admin`（op）。
+
+| 占位符 | 值 |
+|---|---|
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` | 等级 · 最高等级 |
+| `%ibeco_pass_xp%` | 本赛季经验 |
+| `%ibeco_pass_season%` | 赛季（`2026-12`） |
+
+**每张地图一个或全服一个**（`pass.mode`）：
+
+- `per-map`（默认）— `pass.maps` 中的每张地图（留空 — 除 `disabled-maps` 外全部）有自己的通行证：自己的经验（只来自该地图的任务）、自己已领的奖励、该地图的钱。只在无政府地图 — `maps: [anarchy]`。地图专属奖励：`map-levels.anarchy.<等级>.free/premium`（否则用通用 `levels`）。
+- `server` — 一个通行证：任何地图的任务都给经验；钱发到玩家点击奖励时所在的地图，在大厅则通过聊天按钮选择地图。
+
+`/pass anarchy`、全息图 `/ibholo create pass anarchy` 或动作 `pass:anarchy` 可在大厅打开该地图的通行证。`/pass addxp <玩家> <经验> [地图]` — 不填地图则为玩家当前地图。占位符可在末尾加地图：`%ibeco_pass_level_anarchy%`、`%ibeco_pass_map%`。
+
+<p align="center"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="720"></a><br><sub>一张地图的任务和赛季通行证 · 菜单和聊天中的活动列表</sub></p>
+
+→ [设置](CONFIG.zh.md#season-pass)
+
+<a id="economy-events"></a>
+## 21. 经济活动
+
+按计划进行的活动：在指定的日期和时间段内倍率生效。开始和结束会在聊天中公告。`config.yml` 中的示例默认关闭 — 打开你需要的。
+
+| 活动设置 | 作用 |
+|---|---|
+| `days` | `[SAT, SUN]`、`[FRI]`… 留空 — 每天 |
+| `from` · `to` | `"18:00"` · `"22:00"`（服务器时间；`"22:00"`–`"02:00"` 跨越午夜） |
+| `earnings-multiplier` | 生物和矿石收入 ×N |
+| `sell-multiplier` | `/sell` 价格 ×N |
+| `quest-xp-multiplier` | 任务的通行证经验 ×N |
+| `shop-discount` | 捐赠商店折扣 %（取玩家的最大折扣） |
+| `casino-edge-minus` | 赌场庄家优势降低这么多 %（“欢乐时光”） |
+| `maps` | 只在这些地图；留空 — 所有地图 |
+
+```yaml
+economy-events:
+  list:
+    double-weekend:
+      enabled: true
+      name: "双倍周末"
+      days: [SAT, SUN]
+      from: "00:00"
+      to: "23:59"
+      earnings-multiplier: 2
+      quest-xp-multiplier: 2
+    friday-sale:
+      enabled: true
+      name: "周五特卖"
+      days: [FRI]
+      from: "18:00"
+      to: "22:00"
+      shop-discount: 20
+```
+
+全息图 `/ibholo create eco-event` — 进行中的活动及其剩余时间，或下一个活动。
+
+| 占位符 | 值 |
+|---|---|
+| `%ibeco_event_active%` · `%ibeco_event_on%` | 进行中的活动（没有则为空）· `true`/`false` |
+| `%ibeco_event_left%` | 距结束的时间 |
+| `%ibeco_event_next%` · `%ibeco_event_next_in%` | 下一个活动 · 距它的时间 |
+
+**活动列表：** `/events`（`/ecoevents`，权限 `ibeconomy.events`）、点击 `eco-event` 全息图或动作 `events` 会显示所有活动：哪个正在进行、剩余多久、日期、时间、地图和加成。`economy-events.click: chat` — 在聊天中，`menu` — 带图标的菜单。
+
+<p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>全息图：两张地图的拍卖行、赛季通行证、任务、经济活动、本月任务达人和最佳卖家</sub></p>
+
+→ [设置](CONFIG.zh.md#economy-events)
 
 ---
 

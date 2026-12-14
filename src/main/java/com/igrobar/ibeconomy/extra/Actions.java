@@ -17,7 +17,8 @@ import org.bukkit.entity.Player;
  */
 public final class Actions {
     public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
-            "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral");
+            "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
+            "auction", "mail", "quests", "pass", "events");
 
     private Actions() {
     }
@@ -91,6 +92,11 @@ public final class Actions {
             case "top" -> Material.GOLDEN_HELMET;
             case "history" -> Material.WRITABLE_BOOK;
             case "shop" -> Material.EMERALD;
+            case "auction" -> Material.ANVIL;
+            case "mail" -> Material.CHEST_MINECART;
+            case "quests" -> Material.WRITABLE_BOOK;
+            case "pass" -> Material.NETHER_STAR;
+            case "events" -> Material.FIREWORK_ROCKET;
             case "pay" -> Material.GOLD_INGOT;
             case "daily" -> Material.CHEST;
             case "lottery" -> Material.SUNFLOWER;
@@ -116,6 +122,24 @@ public final class Actions {
     /** Ключ текста-названия действия в lang. / Lang key of the action's title. */
     public static String titleKey(String action) {
         return "action-" + base(action);
+    }
+
+    /**
+     * Действие с картой: auction → auction:anarchy, shop:Igrobar → shop:Igrobar:anarchy, casino → casino:menu:anarchy,
+     * case:common → case:common:anarchy. Действию без карт (bank, mail, events…) карта не нужна — null.
+     * An action with a map. An action that has no maps (bank, mail, events…) — null.
+     */
+    static String withMap(String action, String map) {
+        String base = base(action);
+        String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).trim() : "";
+        String first = rest.contains(":") ? rest.substring(0, rest.indexOf(':')) : rest;
+        return switch (base) {
+            case "auction", "quests", "pass" -> base + ":" + map;
+            case "shop" -> first.isEmpty() ? "shop:" + map : "shop:" + first + ":" + map;
+            case "casino" -> "casino:" + (first.isEmpty() ? "menu" : first) + ":" + map;
+            case "case" -> first.isEmpty() ? null : "case:" + first + ":" + map;
+            default -> null;
+        };
     }
 
     static String base(String action) {
@@ -212,6 +236,45 @@ public final class Actions {
             case "shop" -> {
                 if (extras.shop().enabled()) {
                     extras.shop().open(player, rest); // shop:<карта> — магазин этой карты / that map's shop
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "auction" -> {
+                if (extras.auction().enabled()) {
+                    if (rest != null && !rest.isBlank()) {
+                        extras.auction().openMap(player, rest); // auction:anarchy — аукцион этой карты / that map's auction
+                    } else {
+                        extras.auction().command(player, extras.auction().commandName("ah"), new String[0]);
+                    }
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "mail" -> {
+                if (extras.auction().enabled()) {
+                    extras.auction().mailbox(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "quests" -> {
+                if (extras.quests().enabled()) {
+                    extras.quests().open(player, rest == null || rest.isBlank() ? null : rest);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "events" -> {
+                if (extras.events().enabled()) {
+                    extras.events().show(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "pass" -> {
+                if (extras.pass().enabled()) {
+                    extras.pass().open(player, rest == null || rest.isBlank() ? null : rest, 0);
                 } else {
                     plugin.lang().send(player, "feature-disabled");
                 }

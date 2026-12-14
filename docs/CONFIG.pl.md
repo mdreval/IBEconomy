@@ -27,6 +27,11 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 - [Handlarze (NPC)](#traders)
 - [Skrzynie](#cases)
 - [Kasyno](#casino)
+- [Aukcja i poczta](#auction)
+- [Zadania](#quests)
+- [Przepustka sezonowa](#season-pass)
+- [Wydarzenia ekonomiczne](#economy-events)
+- [Promocje sklepu i ceny /sell](#promotions)
 - [Pliki walut](#currency-files)
 - [prices.yml i shop.yml](#prices-and-shop)
 
@@ -75,7 +80,7 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 | `external-mode.disable-own-balance-commands` | `true` | Gdy pieniądze trzyma inny plugin, nasze `/balance /pay /baltop /paytoggle /eco` nie są rejestrowane, żeby się nie gryzły. |
 | `world-groups` | `{}` | Mapy. Światy jednej grupy mają wspólne saldo: `survival_group: [survival, survival_nether, survival_the_end]`. Światy spoza listy należą do `default`. Nie zmieniaj nazwy grupy, na której są już pieniądze. |
 | `group-names` | `{}` | Nazwy map dla graczy: `survival_group: "Survival"` albo po jednej na język (`en: "Anarchy"`, `pl: "Anarchia"`). |
-| `no-income-maps` | `[hub]` | na tych mapach nie zarobisz pieniędzy mapy: `/sell` i sell all, tabliczki sprzedaży, handlarze bez własnej mapy, moby i ruda, wymiana na dolary, kredyty, realizacja czeków, kody promo na dolary. Rubiny (waluta wspólna) nie są ograniczone. `[]` — bez limitu. |
+| `no-income-maps` | `[hub]` | na tych mapach nie zarobisz pieniędzy mapy: `/sell` i sell all, tabliczki sprzedaży, handlarze bez własnej mapy, moby i ruda, wymiana na dolary, kredyty, realizacja czeków, kody promo na dolary, bank i lokaty terminowe. Rubiny (waluta wspólna) nie są ograniczone. `[]` — bez limitu. [Hub i zamknięte mapy](GUIDE.pl.md#map-limits) |
 | `storage.type` | `sqlite` | `sqlite` — plik `data.db`, nic do ustawiania. `mysql` — MySQL/MariaDB (potrzebne do sieci serwerów). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Połączenie MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Dodatkowe opcje połączenia. |
@@ -857,6 +862,105 @@ Dziewięć gier i menu `/casino` — [jak działają](GUIDE.pl.md#casino). Domy�
 | `casino.slots.symbols` | 6 symboli | Symbole: `item`, `weight` (jak często), `pay3` (trzy takie same, × stawka), `pay2` (para). Menu automatów pokazuje % zwrotu. |
 
 Także: `treasury.collect.casino` (`true`) — opłata jackpota i KPN trafia do skarbca (dla monety `treasury.collect.coinflip`). Typy w historii: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Automaty są zapisane w `casino-slots.yml`. Uprawnienia: `ibeconomy.casino`, `ibeconomy.casino.<gra>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
+
+<a id="auction"></a>
+## Aukcja i poczta
+
+`/ah` i `/mail` — [jak to działa](GUIDE.pl.md#auction). Każda mapa ma własną aukcję.
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `auction.enabled` | `true` | Wł./wył. |
+| `auction.command` / `aliases` | `ah` / `[auction]` | Komenda aukcji. |
+| `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | Komenda poczty. |
+| `auction.disabled-maps` | `[hub]` | Tu aukcja się nie otwiera; gracz widzi, gdzie działa. Poczta działa wszędzie. |
+| `auction.currencies` | `[dollars, rubies]` | Waluty sprzedaży; pierwsza, gdy żadnej nie podano. |
+| `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Ile trwa oferta ze stałą ceną · licytacja. |
+| `auction.bid-step-percent` | `5` | Kolejna oferta jest wyższa co najmniej o tyle %. |
+| `auction.anti-snipe-seconds` | `60` | Oferta w ostatnich sekundach przedłuża o ten czas. |
+| `auction.listing-fee-percent` | `0` | Opłata za wystawienie i zmianę ceny, % ceny, do skarbca. |
+| `auction.tax` | `default: 5`, VIP 4 … Ultra 1 | Podatek od sprzedaży % według uprawnień; liczy się najmniejszy. Każde uprawnienie i grupa. |
+| `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Ofert naraz według uprawnień; liczy się największy. |
+| `auction.price-limits.<waluta>.min` / `max` | `1` / `0` | Granice ceny; `0` — bez limitu. |
+| `auction.blacklist` | bedrock, bariera, bloki poleceń, spawner… | Czego nie można sprzedać ani wysłać. |
+| `auction.parcels` | `true` | `/mail send`. |
+| `auction.announce` / `announce-from` | `false` / `1000` | Ogłaszać nowe oferty od tej ceny na ich mapie. |
+
+Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca mapy. Oferty i poczta są w `auction-data.yml`. Historia: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Uprawnienia: `ibeconomy.auction`, `ibeconomy.auction.admin`.
+
+<a id="quests"></a>
+## Zadania
+
+`/quests` — [jak to działa](GUIDE.pl.md#quests).
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `quests.enabled` | `true` | Wł./wył. |
+| `quests.command` / `aliases` | `quests` / `[tasks]` | Komenda. |
+| `quests.disabled-maps` | `[hub]` | Tu zadania się nie liczą. |
+| `quests.maps` | `[]` | Mapy z własnymi zadaniami i postępem; pusto — wszystkie oprócz `disabled-maps`. |
+| `quests.currency` | `""` | Waluta nagród; `""` — główna. |
+| `quests.daily-count` / `weekly-count` | `3` / `2` | Zadań na dzień · na tydzień. |
+| `quests.pool.<id>.period` | `daily` | `daily` lub `weekly`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.filter` | `""` | Materiał, mob, skrzynka lub gra (wystarczy część nazwy: `DIAMOND`). |
+| `quests.pool.<id>.target` | — | Ile trzeba. |
+| `quests.pool.<id>.name` / `icon` | — | Nazwa (działa `{t:klucz}`) · ikona. |
+| `quests.pool.<id>.maps` | `[]` | Tylko te mapy; pusto — każda. |
+| `quests.pool.<id>.reward` | — | `money`, `currency`, `xp` (przepustka), `commands`. |
+
+<a id="season-pass"></a>
+## Przepustka sezonowa
+
+`/pass` — [jak to działa](GUIDE.pl.md#season-pass).
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `pass.enabled` | `true` | Wł./wył. |
+| `pass.command` / `aliases` | `pass` / `[battlepass]` | Komenda. |
+| `pass.reset` | `monthly` | Nowy sezon: `monthly`, `weekly`, `never`. |
+| `pass.mode` | `per-map` | `per-map` — własna przepustka na każdej mapie; `server` — jedna na serwer, pieniądze na wybraną mapę. |
+| `pass.maps` / `disabled-maps` | `[]` / `[hub]` | Mapy z przepustką (per-map); pusto — wszystkie oprócz `disabled-maps`. |
+| `pass.map-levels.<mapa>` | `{}` | Własne poziomy i nagrody dla mapy (inaczej `levels`). |
+| `pass.xp-per-level` | `100` | XP na poziom. |
+| `pass.premium-permission` / `premium-name` | `group.vip` / `VIP` | Kto ma gałąź premium · jak nazywa się w menu. |
+| `pass.levels.<n>.free` / `premium` | 10 poziomów | Nagroda: `money`, `currency`, `commands`, `text`, `icon`. |
+
+<a id="economy-events"></a>
+## Wydarzenia ekonomiczne
+
+[Jak to działa](GUIDE.pl.md#economy-events).
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `economy-events.enabled` | `true` | Wł./wył. wszystkich wydarzeń. |
+| `economy-events.announce` | `true` | Ogłaszać początek i koniec na czacie. |
+| `economy-events.click` | `chat` | `/events` i klik w hologram: `chat` — lista na czacie, `menu` — menu. |
+| `economy-events.command` / `aliases` | `events` / `[ecoevents]` | Komenda listy wydarzeń. |
+| `economy-events.list.<id>.enabled` | `false` (przykłady) | Wł./wył. jednego wydarzenia. |
+| `economy-events.list.<id>.name` | — | Nazwa (działa `{t:klucz}`). |
+| `economy-events.list.<id>.days` | `[]` | `MON`…`SUN`; pusto — codziennie. |
+| `economy-events.list.<id>.from` / `to` | `"00:00"` / `"23:59"` | Czas (serwera); może przechodzić przez północ. |
+| `economy-events.list.<id>.earnings-multiplier` | `1` | Pieniądze za moby i rudę ×N. |
+| `economy-events.list.<id>.sell-multiplier` | `1` | Ceny `/sell` ×N. |
+| `economy-events.list.<id>.quest-xp-multiplier` | `1` | XP przepustki za zadania ×N. |
+| `economy-events.list.<id>.shop-discount` | `0` | Zniżka w sklepie donacji, %. |
+| `economy-events.list.<id>.casino-edge-minus` | `0` | Obniżyć przewagę kasyna o tyle %. |
+| `economy-events.list.<id>.maps` | `[]` | Tylko te mapy; pusto — wszystkie. |
+
+<a id="promotions"></a>
+## Promocje sklepu i ceny /sell
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `sell.floating.per-map` | `true` | Każda mapa ma własną zmienną cenę `/sell`: pszenica sprzedana na Anarchii tanieje tylko na Anarchii. `false` — jedna cena dla wszystkich map. |
+| `shop.yml`: `sale: {percent, until}` | — | Zniżka na jeden przedmiot do daty (`"2026-12-31 23:59"`, puste — bez końca); stara cena jest przekreślona. |
+| `shop.yml`: `stock` | — | Ile sztuk może kupić cały serwer; opis pokazuje, ile zostało, potem „Wyprzedane”. |
+| `shop.yml`: `daily-deal: {percent}` | — | Jeden przedmiot sklepu dziennie (taki sam dla wszystkich) to przedmiot dnia z tą zniżką. |
+
+Zniżki się nie sumują: liczy się największa z promocji, przedmiotu dnia, zniżki rangi i zniżki [wydarzenia](#economy-events). [Jak to wygląda](GUIDE.pl.md#donation-shop).
+
+**Aktualizacja z 1.3.x.** `config-version` to teraz `12`. Przy pierwszym starcie do `config.yml` dodawane są z komentarzami sekcje `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` i `treasury.collect.auction`; twoje wartości nie są ruszane. Nowe szablony hologramów (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) i handlarzy trafiają do `holograms-templates.yml` i `traders-templates.yml` przy starcie i `/ibe reload`. Aby dostać nową wersję szablonu, który już masz, usuń go z pliku i wykonaj `/ibe reload`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml i shop.yml

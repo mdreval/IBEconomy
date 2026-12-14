@@ -44,13 +44,16 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Tüccarlar (NPC)](GUIDE.tr.md#traders)** | [Dükkân](GUIDE.tr.md#trader-shop) · [Köylü penceresi](GUIDE.tr.md#trader-merchant) · [Görevliler](GUIDE.tr.md#trader-clerks) |
 | **[Kasalar ve totemler](GUIDE.tr.md#cases)** | [Anahtarlar](GUIDE.tr.md#case-keys) · [Kendi kasanız](GUIDE.tr.md#case-own) · [Ödüller](GUIDE.tr.md#case-prizes) · [Totemler](GUIDE.tr.md#totems) |
 | **[Kumarhane](GUIDE.tr.md#casino)** | [Oyunlar](GUIDE.tr.md#casino-games) · [Sınırlar ve vergi](GUIDE.tr.md#casino-limits) · [Slot makineleri](GUIDE.tr.md#casino-slots) · [Hologramlar ve NPC'ler](GUIDE.tr.md#casino-holograms) |
+| **[Açık artırma ve posta](GUIDE.tr.md#auction)** | Her haritada dolar veya yakut için `/ah`, anti-snipe ile teklifler, rütbeye göre limit ve vergi, `/mail` ve paketler |
+| **[Görevler, sezon kartı, etkinlikler](GUIDE.tr.md#quests)** | [Günlük ve haftalık görevler](GUIDE.tr.md#quests) · [Sezon kartı (ücretsiz ve VIP dal)](GUIDE.tr.md#season-pass) · [Takvime göre ekonomi etkinlikleri](GUIDE.tr.md#economy-events) |
 
 ## Ekran görüntüleri
 
 <details>
-<summary><b>49 ekran görüntüsünü göster</b></summary>
+<summary><b>52 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Bir haritanın açık artırması: kategoriler, sıralama, ilanlarım, posta</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Bir haritanın görevleri ve sezon kartı · etkinlik listesi menüde ve sohbette</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramlar: iki haritanın açık artırması, sezon kartı, görevler, ekonomi etkinliği, ayın en iyi görevcileri ve satıcıları</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Kumarhane: dokuz oyunun menüsü, slot, kule, mayınlar, rulet, jackpot, yazı tura panosu</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Her harita için kumarhane hologramları: sıralama, rulet, crash, yazı tura, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Beş hazır kasa: üstte yazı, çevrede parçacıklar — her birinin kendine ait</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Kasa menüleri, çark, kart seçme, blok üzerinde açılış, mağazada eşya anahtarlar ve /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı — adlar oyuncunun dilinde</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Hologram şablonları: kişisel bakiye, ekonomi, etkinlik, kurlar, hedef, şöhret salonu, pano, piyango, maden, emlak, sıralamalar, hazine, karşılama</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Düğmeler: arkadaş davet et, hepsini sat, bağış mağazası, sigorta, para gönder, koruma blokları, ödüller, geçmiş, ortak hesaplar, banka</sub></td></tr>
@@ -133,7 +136,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/crash [miktar [oto]]` · `cashout` · `/roulette [<red\|black\|green> <miktar>]` | | Crash, rulet | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [miktar [mayın]]` · `/tower [miktar [easy\|medium\|hard]]` · `/blackjack [miktar]` | `bj` | Sunucuya karşı mayınlar, kule, blackjack | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<eşya>]` · `/worth [eşya]` | | Sunucuya eşya sat, fiyatları gör | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop [harita|mağaza]` | `dshop` | Bağış mağazası | `ibeconomy.shop` |
+| `/donateshop [harita|mağaza [harita]]` | `dshop` | Bağış mağazası | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Kendi düzenli ödemelerin | `ibeconomy.subscriptions` |
 | `/coins withdraw <miktar>` · `deposit [hand\|all]` | `coin` | Fiziksel madeni paralar | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <miktar>]` | `cbank` | Klan bankası (çekme: yalnızca lider) | `ibeconomy.clanbank` |
@@ -148,6 +151,14 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/lend <oyuncu> <miktar> <yüzde> <gün>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Oyuncular arası borç | `ibeconomy.lend` |
 | `/promo <kod>` | `promocode` | Promosyon kodu kullan | `ibeconomy.promo` |
 | `/ibcase [keys\|history]` | `cases`, `crates` | Kasa anahtarların ve son ödüllerin | `ibeconomy.case.use` |
+| `/ah` | `auction` | Haritanın açık artırması (menü) | `ibeconomy.auction` |
+| `/ah sell <fiyat> [adet] [para]` · `/ah bid <başlangıç> [para]` | | Elindeki eşyayı ilana koy · teklifli açık artırma | `ibeconomy.auction` |
+| `/ah player <isim>` · `/ah search <metin>` · `/ah my` · `/ah help` | | Bir oyuncunun ilanları · arama · ilanların · yardım | `ibeconomy.auction` |
+| `/mail` · `/mail send <oyuncu> [not]` | `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
+| `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
+| `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
+| `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
+| `/ah <harita>` · `/quests <harita>` · `/pass <harita>` | | O haritanın açık artırmasını, görevlerini, kartını aç (hub'dan da) | |
 
 </details>
 
@@ -185,7 +196,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
 | `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<oyun>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
 | `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 25 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
-| `/ibtrader create <id> [şablon\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
+| `/ibtrader create <id> [şablon\|mob] [harita]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
 | `/ibcase create <id> <template> [harita]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Kasalar: bloğa yerleştir, anahtar ve totem ver, ödül ekle |
 | `/slots create <id>` · `delete <id>` · `list` | Slot makineleri: baktığın blok makine olur |
 | `ibtopup <oyuncu> <miktar> [ödeme-id]` | Konsoldan veya siteden bağış yükleme; aynı ödeme kimliği asla iki kez verilmez |
@@ -193,6 +204,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/realty add <bölge> sale <fiyat> [para] [dünya]` · `add <bölge> rent <fiyat> <gün> ...` · `remove\|free <bölge>` | WorldGuard bölgelerini pazara koy, kaldır, tahliye et |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Kendiliğinden dolan madenler |
 | `/goal create <id> <miktar> [ad]` · `addcmd <id> <komut>` · `clearcmd` · `delete` · `reset <hedef>` | Sunucu hedefini oyundan başlat (goals.yml), komut ekle, sil, yeniden başlat |
+| `/ah admin list [oyuncu]` · `/ah admin remove <id>` · `/ah admin clear <oyuncu>` | Açık artırma ilanları: liste · birini kaldır · oyuncunun hepsini kaldır |
+| `/pass addxp <oyuncu> <xp>` | Sezon kartı XP'si ver |
 
 `/ibeconomy` yerine `/ibe` veya `/ibeco` da yazılabilir. Her yönetici işlemi `admin-actions.log` dosyasına yazılır.
 
@@ -266,6 +279,12 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.alts.bypass` | kimse | Yan hesap korumasıyla kontrol edilmez |
 | `ibeconomy.realty.unlimited` | kimse | Bölge sınırı yok |
 | `ibeconomy.referral.late` | kimse | `claim-within-minutes` sonrasında `/referral` |
+| `ibeconomy.auction` | herkes | `/ah` ve `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.quests` | herkes | `/quests` |
+| `ibeconomy.pass` | herkes | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | herkes | `/events` |
 
 `ibeconomy.protection.alerts` (op) yan hesap uyarılarını da alır; `ibeconomy.tax.exempt` gelir vergisinden de muaf tutar.
 
@@ -327,6 +346,13 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_jackpot_pot[_<harita>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: kasa, oyuncu, çekilişe saniye, şansın %; son kazanan ve kasa |
 | `%ibeco_crash_multiplier[_<harita>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: çarpan, durum, oyuncu, başlangıca saniye; son sonuçlar |
 | `%ibeco_roulette_left[_<harita>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Rulet: dönüşe saniye, oyuncu; son sayılar, son sayı ve renk |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | İlanların · limitin |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Postadaki eşyalar · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Haritandaki ilanlar · tüm haritalarda |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Görevler yapılan · verilen (gün, hafta) |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Sezon kartı: seviye · son seviye · XP · sezon |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Ekonomi etkinliği: süren · `true`/`false` · kalan süre · sıradaki · ona kalan süre |
+| `%ibeco_auction_total_<harita>%` · `%ibeco_auction_map_<harita>%` · `%ibeco_quests_daily_done_<harita>%` · `%ibeco_pass_level_<harita>%` (ayrıca `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Verilen harita için aynısı; harita adı |
 
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 

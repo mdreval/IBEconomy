@@ -283,6 +283,12 @@ public final class Casino extends Feature implements org.bukkit.event.Listener {
     }
 
     void record(UUID uuid, String game, String group, boolean win, BigDecimal bet, BigDecimal profit) {
+        this.plugin.tasks().async(() -> {
+            this.plugin.extras().quests().progress(uuid, "casino-play", game, 1);
+            if (win) {
+                this.plugin.extras().quests().progress(uuid, "casino-win", game, 1);
+            }
+        });
         synchronized (this.lock(uuid)) {
             Stats stats = Stats.parse(this.data(uuid, "casino_stat:" + game)).plus(win, bet, profit);
             this.data(uuid, "casino_stat:" + game, stats.format());

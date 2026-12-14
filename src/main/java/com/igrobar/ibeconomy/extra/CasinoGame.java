@@ -189,7 +189,9 @@ abstract class CasinoGame {
 
     /** Преимущество сервера, %. / The house edge, %. */
     double edge() {
-        return Math.max(0, Math.min(50, this.cfg.getDouble("house-edge", 10.0)));
+        // счастливый час (economy-events: casino-edge-minus) уменьшает преимущество сервера / a happy hour lowers the edge
+        double minus = this.plugin.extras() == null || this.plugin.extras().events() == null ? 0 : this.plugin.extras().events().casinoEdgeMinus(null);
+        return Math.max(0, Math.min(50, this.cfg.getDouble("house-edge", 10.0) - minus));
     }
 
     int dailyPlays() {

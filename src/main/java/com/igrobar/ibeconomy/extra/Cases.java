@@ -1888,6 +1888,7 @@ public final class Cases extends Feature implements Listener {
         // приз записан до анимации; лимит и счётчик — только за настоящее открытие
         // the prize is recorded before the animation; the limit and counter only for a real open
         this.addPending(uuid, template.id, reward.index, map);
+        this.plugin.tasks().async(() -> this.plugin.extras().quests().progress(uuid, "case-open", template.id, 1));
         progress.pending = true;
         this.data(uuid, "case_day:" + template.id, today + ":" + (usedToday + 1));
         this.data(uuid, "case_opened", String.valueOf(number(this.data(uuid, "case_opened"), 0) + 1));

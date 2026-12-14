@@ -38,7 +38,37 @@ public final class DonationShop extends Feature implements Listener {
     private YamlConfiguration shop = new YamlConfiguration();
 
     record Offer(String id, int slot, Material icon, String name, List<String> lore, BigDecimal price, String currency, List<String> commands,
-                 String permission, String permissionName, String ownedPermission, Map<String, Integer> discounts, boolean once, boolean onMap) {
+                 String permission, String permissionName, String ownedPermission, Map<String, Integer> discounts, boolean once, boolean onMap,
+                 int salePercent, long saleUntil, int stock) {
+    }
+
+    /** "2026-12-31 23:59" → миллисекунды (0 — без срока). / "2026-12-31 23:59" → millis (0 — no end). */
+    static long parseUntil(String text) {
+        if (text == null || text.isBlank()) {
+            return 0;
+        }
+        try {
+            String t = text.trim().replace('T', ' ');
+            java.time.LocalDateTime time = t.length() <= 10 ? java.time.LocalDate.parse(t).atTime(23, 59)
+                    : java.time.LocalDateTime.parse(t.length() == 16 ? t.replace(' ', 'T') + ":00" : t.replace(' ', 'T'));
+            return time.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        } catch (RuntimeException exception) {
+            return 0;
+        }
+    }
+
+    /** Ключ счётчика «осталось N штук» (общий на сервер). / The "N left" counter key (server-wide). */
+    static String stockKey(Shop shop, Offer offer) {
+        return "shopstock:" + (shop.legacy() ? "" : shop.key().toLowerCase(Locale.ROOT)) + ":" + offer.id();
+    }
+
+    /** Товар дня магазина: один товар на сегодня, одинаковый для всех. / The shop's item of the day. */
+    static String dealOfDay(Shop shop, List<Offer> offers) {
+        if (offers.isEmpty() || shop.section().getInt("daily-deal.percent", 0) <= 0) {
+            return null;
+        }
+        java.util.Random random = new java.util.Random((shop.key() + java.time.LocalDate.now()).hashCode());
+        return offers.get(random.nextInt(offers.size())).id();
     }
 
     /**
@@ -522,7 +552,8 @@ public final class DonationShop extends Feature implements Listener {
             offers.add(new Offer(id, item.getInt("slot", next), Menu.material(item.getString("icon"), Material.CHEST), item.getString("name", id),
                     item.getStringList("lore"), price == null ? BigDecimal.ZERO : price, item.getString("currency", ""), item.getStringList("commands"),
                     item.getString("permission", ""), item.getString("permission-name", ""), item.getString("owned-permission", ""), own,
-                    item.getBoolean("once", false), onMap));
+                    item.getBoolean("once", false), onMap, Math.max(0, Math.min(100, item.getInt("sale.percent", 0))), parseUntil(item.getString("sale.until", "")),
+                    Math.max(0, item.getInt("stock", 0))));
             next++;
         }
         return offers;
@@ -553,11 +584,15 @@ public final class DonationShop extends Feature implements Listener {
                     this.send(sender, "players-only");
                     return;
                 }
-                donation.open(player, args.length > 0 ? args[0] : null);
+                // /donateshop Igrobar anarchy — магазин с именем на карте / a named shop on a map
+                donation.open(player, args.length > 1 ? args[0] + ":" + args[1] : args.length > 0 ? args[0] : null);
             }
 
             @Override
             protected List<String> complete(CommandSender sender, String[] args) {
+                if (args.length == 2 && donation.namedSection(args[0]) != null) {
+                    return new ArrayList<>(donation.plugin.service().groups().names());
+                }
                 return args.length == 1 ? donation.shopTargets(sender) : List.of();
             }
         });
@@ -600,10 +635,17 @@ public final class DonationShop extends Feature implements Listener {
     public void open(Player player, String target) {
         String here = this.plugin.service().groupOf(player.getUniqueId());
         Shop shop;
+        // Igrobar:anarchy — магазин с именем на карте Анархия (кнопка, голограмма с картой, /donateshop Igrobar anarchy)
+        // Igrobar:anarchy — a named shop on the Anarchy map (a button, a hologram with a map, /donateshop Igrobar anarchy)
+        String forcedMap = "";
+        if (target != null && target.contains(":")) {
+            forcedMap = target.substring(target.indexOf(':') + 1).trim();
+            target = target.substring(0, target.indexOf(':'));
+        }
         ConfigurationSection namedSection = target == null || target.isBlank() ? null : this.namedSection(target.trim());
         if (namedSection != null) {
             // магазин с именем: map: — его карта, пусто — карта, где стоит игрок / a named shop: map: — its map, empty — the player's map
-            String mapName = namedSection.getString("map", "");
+            String mapName = namedSection.getString("map", "").isBlank() ? forcedMap : namedSection.getString("map", "");
             String group = mapName.isBlank() ? here : this.plugin.service().groups().resolve(mapName);
             if (group == null) {
                 group = here;
@@ -641,12 +683,16 @@ public final class DonationShop extends Feature implements Listener {
         // что уже куплено (once) — из базы, в фоне / what was bought (once) — from the database, in the background
         this.plugin.tasks().async(() -> {
             java.util.Set<String> bought = new java.util.HashSet<>();
+            Map<String, Integer> left = new java.util.HashMap<>();
             for (Offer offer : offers) {
                 if (offer.once() && this.data(uuid, onceKey(shop, offer)) != null) {
                     bought.add(offer.id());
                 }
+                if (offer.stock() > 0) {
+                    left.put(offer.id(), Math.max(0, offer.stock() - this.soldCount(shop, offer)));
+                }
             }
-            this.plugin.tasks().player(player, () -> this.show(player, shop, offers, bought));
+            this.plugin.tasks().player(player, () -> this.show(player, shop, offers, bought, left));
         });
     }
 
@@ -677,7 +723,36 @@ public final class DonationShop extends Feature implements Listener {
         return currency.scale(price.multiply(BigDecimal.valueOf(100 - percent)).divide(BigDecimal.valueOf(100), 8, java.math.RoundingMode.HALF_UP));
     }
 
-    private void show(Player player, Shop shop, List<Offer> offers, java.util.Set<String> bought) {
+    /** Сколько продано товара с лимитом (stock). / How many of a stock-limited item were sold. */
+    int soldCount(Shop shop, Offer offer) {
+        try {
+            String raw = this.storage().getMeta(stockKey(shop, offer));
+            return raw == null ? 0 : (int) number(raw, 0);
+        } catch (java.sql.SQLException exception) {
+            return 0;
+        }
+    }
+
+    /**
+     * Лучшая скидка товара для игрока: скидка по правам, акция (sale, пока идёт), товар дня, ивент. Берётся самая большая.
+     * The best discount for a player: rank discount, a running sale, the item of the day, an event. The biggest counts.
+     */
+    int bestDiscount(Player player, Shop shop, Offer offer, String deal) {
+        int percent = discount(player, offer.discounts());
+        if (offer.salePercent() > 0 && (offer.saleUntil() == 0 || offer.saleUntil() > System.currentTimeMillis())) {
+            percent = Math.max(percent, offer.salePercent());
+        }
+        if (offer.id().equals(deal)) {
+            percent = Math.max(percent, shop.section().getInt("daily-deal.percent", 0));
+        }
+        if (this.plugin.extras().events() != null) {
+            percent = Math.max(percent, this.plugin.extras().events().shopDiscount(shop.group()));
+        }
+        return Math.max(0, Math.min(100, percent));
+    }
+
+    private void show(Player player, Shop shop, List<Offer> offers, java.util.Set<String> bought, Map<String, Integer> left) {
+        String deal = dealOfDay(shop, offers);
         if (!player.isOnline()) {
             return;
         }
@@ -699,7 +774,9 @@ public final class DonationShop extends Feature implements Listener {
             boolean owned = !offer.ownedPermission().isBlank() && player.hasPermission(offer.ownedPermission());
             boolean done = bought.contains(offer.id());
             Currency currency = this.currency(offer.currency().isBlank() ? null : offer.currency());
-            int percent = discount(player, offer.discounts());
+            int percent = this.bestDiscount(player, shop, offer, deal);
+            Integer stockLeft = left.get(offer.id());
+            boolean soldOut = stockLeft != null && stockLeft <= 0;
             BigDecimal price = discounted(currency, offer.price(), percent);
             String priceText = percent > 0
                     ? this.plugin.lang().get(player, "shop-price-discount", "%old%", currency.format(offer.price()), "%price%", currency.format(price),
@@ -712,6 +789,18 @@ public final class DonationShop extends Feature implements Listener {
                 }
             }
             String rank = this.rankName(offer.permissionName(), offer.permission(), player);
+            // акции: товар дня, срок акции, остаток / promotions: item of the day, sale end, stock left
+            if (offer.id().equals(deal)) {
+                lore.add(this.plugin.lang().get(player, "shop-deal-lore", "%percent%", String.valueOf(shop.section().getInt("daily-deal.percent", 0))));
+            }
+            if (offer.salePercent() > 0 && offer.saleUntil() > System.currentTimeMillis()) {
+                lore.add(this.plugin.lang().get(player, "shop-sale-lore", "%percent%", String.valueOf(offer.salePercent()),
+                        "%time%", duration(offer.saleUntil() - System.currentTimeMillis())));
+            }
+            if (stockLeft != null) {
+                lore.add(this.plugin.lang().get(player, soldOut ? "shop-sold-out" : "shop-stock-lore", "%left%", String.valueOf(stockLeft),
+                        "%total%", String.valueOf(offer.stock())));
+            }
             if (locked) {
                 lore.add(this.plugin.lang().get(player, "shop-locked-lore", "%rank%", rank));
             } else if (owned) {
@@ -720,7 +809,9 @@ public final class DonationShop extends Feature implements Listener {
                 lore.add(this.plugin.lang().get(player, "shop-bought-lore"));
             }
             menu.set(offer.slot(), Menu.item(offer.icon(), this.localize(offer.name(), player), lore), click -> {
-                if (locked) {
+                if (soldOut) {
+                    this.send(click.player(), "shop-sold-out-msg");
+                } else if (locked) {
                     this.send(click.player(), "shop-item-locked", "%rank%", rank);
                 } else if (owned) {
                     this.send(click.player(), "shop-owned");
@@ -759,15 +850,39 @@ public final class DonationShop extends Feature implements Listener {
         return "shop:" + (shop.named() ? "@" + shop.key() : shop.group()).toLowerCase(Locale.ROOT) + ":" + offer.id();
     }
 
+    void setSold(Shop shop, Offer offer, int sold) {
+        try {
+            this.storage().setMeta(stockKey(shop, offer), String.valueOf(sold));
+        } catch (java.sql.SQLException exception) {
+            this.plugin.getLogger().warning("shop stock: " + exception.getMessage());
+        }
+    }
+
     void pay(Player player, Shop shop, Offer offer, Currency currency, BigDecimal price) {
         String once = onceKey(shop, offer);
         if (offer.once() && this.data(player.getUniqueId(), once) != null) {
             this.send(player, "shop-once");
             return;
         }
+        // лимит штук на весь сервер: занять одну до оплаты / a server-wide stock: take one before paying
+        if (offer.stock() > 0) {
+            synchronized (DonationShop.class) {
+                int sold = this.soldCount(shop, offer);
+                if (sold >= offer.stock()) {
+                    this.send(player, "shop-sold-out-msg");
+                    return;
+                }
+                this.setSold(shop, offer, sold + 1);
+            }
+        }
         // деньги — на карте магазина (для общей валюты это всё равно один баланс) / money on the shop's map
         String group = currency.storageGroup(shop.group());
         if (!this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.SHOP_BUY, player.getName(), null, "shop " + offer.id()).success()) {
+            if (offer.stock() > 0) {
+                synchronized (DonationShop.class) {
+                    this.setSold(shop, offer, Math.max(0, this.soldCount(shop, offer) - 1)); // вернуть штуку / give the unit back
+                }
+            }
             this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
             return;
         }

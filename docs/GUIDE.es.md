@@ -22,7 +22,7 @@ Cada ajuste con su valor por defecto: <a href="CONFIG.es.md"><b>guía de configu
 | [Instalación](#installation) · [Migración](#moving-in) | **7. [Tienda de regiones](#region-shop)** | [Top](#top) · [Hologramas](#holograms) · [Bienvenida](#join-greeting) |
 | [Quién guarda el dinero](#economy-provider) · [Red](#network) | **8. [Tesoro e impuestos](#treasury-and-taxes)** | [Top público](#public-top) · [Bedrock](#bedrock) · [Placeholders](#placeholders) |
 | **2. [Monedas y mapas](#currencies-and-maps)** | [Tesoro](#treasury) · [Impuestos](#taxes) · [Pérdida al morir](#death-loss) | **12. [Protección y herramientas de admin](#protection-and-admin)** |
-| [Monedas](#currencies) · [Mapas](#maps) · [Cambio](#exchange) | **9. [Juegos y comunidad](#games-and-community)** | [Anti-multicuentas](#alt-protection) · [Deshacer y estadísticas](#undo-and-stats) |
+| [Monedas](#currencies) · [Mapas](#maps) · [Hub y mapas cerrados](#map-limits) · [Cambio](#exchange) | **9. [Juegos y comunidad](#games-and-community)** | [Anti-multicuentas](#alt-protection) · [Deshacer y estadísticas](#undo-and-stats) |
 | [Dinero entre mapas](#map-transfer) · [Temporadas](#seasons) | [Recompensas](#bounties) · [Lotería](#lottery) · [Metas](#server-goals) | [Copias](#backups) · [Actualizaciones](#update-check) |
 | **3. [Pagar y comerciar](#paying-and-trading)** | **10. [Tiendas y donaciones](#shops-and-donations)** | **13. [Discord y panel web](#discord-and-web)** |
 | [/pay](#pay) · [/trade](#trade) · [Carteles](#signs) · [Cuentas](#shared-accounts) | [Tienda de donación](#donation-shop) · [Recarga](#website-top-up) | **14. [Idiomas, comandos, API](#languages-and-api)** |
@@ -31,6 +31,7 @@ Cada ajuste con su valor por defecto: <a href="CONFIG.es.md"><b>guía de configu
 | **5. [Ganar dinero](#earning-money)** | | **16. [Cajas y tótems](#cases)** |
 | [Por jugar](#playtime-reward) · [Diaria](#daily-reward) · [Mobs y mineral](#mobs-and-ore) | | [Llaves](#case-keys) · [Premios](#case-prizes) · [Tótems](#totems) |
 | [Minas](#mines) · [/sell](#sell) · [Premios del top](#top-rewards) | | **17. [Casino](#casino)** · [Juegos](#casino-games) · [Límites](#casino-limits) · [Tragaperras](#casino-slots) |
+| **18. [Subasta y correo](#auction)** · [Correo y paquetes](#mail) | **19. [Misiones](#quests)** · **20. [Pase de temporada](#season-pass)** | **21. [Eventos económicos](#economy-events)** |
 
 > [!TIP]
 > Cada función tiene su sección en `config.yml` con `enabled: true/false`. Cambia un valor y luego `/ibe reload`. Una función desactivada no registra sus comandos.
@@ -146,6 +147,41 @@ group-names:
 
 > [!IMPORTANT]
 > **El dinero se queda en su mapa.** `/pay`, las solicitudes de pago, el banco y las cuentas compartidas funcionan en el mismo mapa, y un billete solo se cobra en el mapa donde se emitió. Lo ganado en anarquía no se gasta en supervivencia.
+
+<a id="map-limits"></a>
+### Hub y mapas cerrados: qué funciona dónde
+
+Lo que funciona en un mapa lo deciden dos tipos de ajustes. En ambos un mapa puede escribirse como grupo (`survival_group`), nombre corto (`survival`) o nombre del mundo.
+
+**1. `no-income-maps` — un ajuste para todo el plugin** (al principio de `config.yml`, `[hub]` por defecto). En esos mapas no se gana dinero del mapa (dólares) de ninguna forma: `/sell` y sell all, carteles de venta, comerciantes sin mapa propio, mobs y minerales, cambio a dólares, préstamos, cobro de cheques, códigos promo en dólares, el banco y los depósitos a plazo. Los rubíes y otras monedas globales no se limitan.
+
+**2. `disabled-maps` — en la sección de cada función.** Decide si la función misma se abre en un mapa:
+
+| Función | Ajuste | Por defecto | En un mapa de la lista |
+|---|---|---|---|
+| Subasta | `auction.disabled-maps` | `[hub]` | la subasta no se abre, el jugador recibe botones de mapas en el chat; el correo se abre, los objetos se recogen en su mapa |
+| Misiones | `quests.disabled-maps` | `[hub]` | las misiones no cuentan; `/quests` ofrece botones de mapas |
+| Pase de temporada | `pass.disabled-maps` | `[hub]` | no hay pase propio; botones de mapas (con `mode: server` el jugador elige adónde va el dinero) |
+| Casino | `casino.disabled-maps` | `[hub]` | nadie puede jugar por el dinero de este mapa |
+| Cajas | `cases.disabled-maps` | `[hub]` | las cajas no funcionan para este mapa; una caja puesta con mapa (`/ibcase create <id> <caja> <mapa>`) paga a ese mapa |
+| Tienda de donaciones | `donation-shop.disabled-maps` | `[hub]` | la tienda no se abre, salvo que el mapa tenga su sección en `shop.yml` (`shops.hub`) |
+| Recompensa por tiempo | `playtime-rewards.disabled-maps` | `[hub]` | el tiempo de juego no cuenta |
+| Recompensas | `bounty.disabled-maps` | `[hub]` | no se pueden poner recompensas |
+| Recompensa diaria | `daily.disabled-maps` | `[]` | funciona: en el hub el jugador elige el mapa con botones en el chat; los mapas de la lista nunca salen en los botones |
+| /sell | `sell.disabled-maps` | `[]` | en el hub la venta ya la cierra `no-income-maps` |
+| Mobs y minerales | `earnings.disabled-maps` | `[survival]` | otro sentido: los mobs y minerales nunca pagan en este mapa (un mapa normal sin ese ingreso) |
+| Impuesto sobre ingresos | `income-tax.disabled-maps` | `[]` | sin impuesto sobre ingresos |
+
+**Por qué dos ajustes.** `no-income-maps` es una red de seguridad: pase lo que pase, no aparecen dólares en el hub. `disabled-maps` es por comodidad y va por función, porque los mapas son distintos: en Survival los mobs pueden no pagar y la subasta seguir abierta; la tienda de donaciones puede estar abierta en el hub y el casino no.
+
+**Si su hub o lobby tiene otro nombre** (por ejemplo `lobby`):
+
+1. `no-income-maps: [lobby]` — allí no se gana dinero.
+2. En cada función que deba estar cerrada allí, cambie `hub` por `lobby` en `disabled-maps`: `auction`, `quests`, `pass`, `casino`, `cases`, `donation-shop`, `playtime-rewards`, `bounty`.
+3. `/ibe reload`.
+
+> [!IMPORTANT]
+> Si solo hace el paso 1, la subasta, las misiones, el pase y el casino se siguen abriendo en el lobby. Nadie recibe dinero allí, pero los jugadores ven menús y misiones que allí no cuentan.
 
 <a id="exchange"></a>
 ### Cambio de moneda
@@ -328,7 +364,7 @@ bank:
 <a id="earning-money"></a>
 ## 5. Ganar dinero
 
-**Sin dólares en el hub.** `no-income-maps: [hub]` en `config.yml` — en esos mapas no se gana dinero por mapa: `/sell` y sell all, carteles de venta, comerciantes sin mapa propio, mobs y minerales, cambio a dólares, préstamos, cobro de cheques, códigos promo en dólares. Los rubíes (moneda global) no se limitan. `[]` — sin límite. En el hub `/exchange` ofrece botones de mapas en el chat (`exchange.credit-maps`).
+**Sin dólares en el hub.** `no-income-maps: [hub]` en `config.yml` — en esos mapas no se gana dinero por mapa: `/sell` y sell all, carteles de venta, comerciantes sin mapa propio, mobs y minerales, cambio a dólares, préstamos, cobro de cheques, códigos promo en dólares, el banco y los depósitos a plazo. Los rubíes (moneda global) no se limitan. `[]` — sin límite. En el hub `/exchange` ofrece botones de mapas en el chat (`exchange.credit-maps`). → [Hub y mapas cerrados](#map-limits)
 
 <a id="playtime-reward"></a>
 ### Recompensa por jugar
@@ -428,6 +464,7 @@ Una caja que se rellena sola de mineral, p. ej. en el hub de anarquía. Solo par
 - Precios en `prices.yml`: precios generales y propios de cada mapa (`0` — no se compra en ese mapa).
 - Los objetos con nombre o encantados no se compran; `daily-limit` limita el dinero por día.
 - **Precios variables** (desactivados por defecto): cada `step` objetos vendidos bajan el precio un `drop-percent`, nunca por debajo de `min-percent`; los precios se recuperan cada hora.
+- **Cada mapa tiene su propio precio flotante** (1.4.0, `floating.per-map: true`): el trigo vendido en Anarquía baja solo en Anarquía. Un [evento económico](#economy-events) puede subir los precios de `/sell` (`sell-multiplier`).
 
 <a id="referrals"></a>
 ### Referidos y códigos promocionales
@@ -656,10 +693,34 @@ El nuevo `shop.yml` trae ejemplos: `vip` (solo VIP, con un artículo solo para L
 1. En `shop.yml` copia cualquier tienda con nombre (por ejemplo `mixed`) dentro de `shops:` y ponle tu nombre, por ejemplo `prizes:`; define `map:`, `title: "&aPremios · %map%"` y tus artículos.
 2. `/ibe reload` — el plugin crea solo la plantilla de holograma `shop-prizes` en `holograms-templates.yml` (el título sale de la tienda, el clic la abre). Cambia allí colores, icono y líneas como en cualquier plantilla.
 3. Colócala: `/ibholo create shop-prizes`.
+4. Una tienda sin su propio `map:` se abre en el mapa donde está el jugador. Para venderla desde el hub para un mapa elegido, añade el mapa: `/ibholo create shop-prizes anarchy` — el holograma muestra Anarquía y abre la tienda con dinero de Anarquía (lo comprado se entrega en Anarquía). Igual con `/donateshop prizes anarchy` o un botón `shop:prizes:anarchy`.
 4. O conéctala de otra forma: botón `/ibholo create button shop:prizes` (muestra «Premios»), NPC `/ibtrader set <id> action shop:prizes`, Citizens y otros plugins de NPC — comando de consola `ibe open %player% shop:prizes`, o `/donateshop prizes`.
 La plantilla se crea una vez: si la borras no vuelve (lista `shop-templates-made` al final de `holograms-templates.yml`; quita el nombre para crearla de nuevo).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Tienda de donación · préstamos</sub></p>
+
+**Promociones (1.4.0).** En un artículo de `shop.yml`:
+
+- `sale: {percent: 30, until: "2026-12-31 23:59"}` — una rebaja hasta esa hora (sin `until` — siempre); la descripción muestra «Rebaja -30% (termina en …)».
+- `stock: 100` — solo 100 unidades para todo el servidor; la descripción muestra «Quedan: 37/100», luego «Agotado».
+
+En una tienda: `daily-deal: {percent: 20}` — cada día un artículo de la tienda (el mismo para todos) es la **oferta del día** con 20% de descuento.
+
+El jugador recibe el mayor de: su descuento de rango, una rebaja, la oferta del día, el `shop-discount` de un [evento económico](#economy-events).
+
+```yaml
+shops:
+  anarchy:
+    daily-deal:
+      percent: 20
+    items:
+      kit:
+        price: 300
+        sale: {percent: 30, until: "2026-12-31 23:59"}
+      legendary-key:
+        price: 900
+        stock: 50
+```
 
 <a id="website-top-up"></a>
 ### Recarga desde la web
@@ -959,6 +1020,10 @@ Plantillas (`/ibtrader presets`):
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | abre el banco, el cambio, `/realty`, bloques de protección, la lotería | action |
 | `croupier` | abre el menú del [casino](#casino) (o un juego: `action casino:<juego>`) | action |
 | `coin-merchant` | objetos por [monedas](#banknotes) en la ventana de aldeano | merchant |
+| `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | abre la [subasta](#auction), el [correo](#mail), las [misiones](#quests), el [pase de temporada](#season-pass), la [lista de eventos](#economy-events); con mapa: `/ibtrader set <id> action auction:anarchy` | action |
+| `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | abre la tienda de donaciones, una caja (`case:common` — cámbiala por la tuya), `/sell`, recompensas, el seguro, la recompensa diaria | action |
+
+Con un mapa al final, el empleado abre enseguida el menú de ese mapa: `/ibtrader create auk auctioneer anarchy` (también quest-giver, pass-keeper, shop-clerk, case-keeper, croupier).
 
 <a id="trader-shop"></a>
 ### Tienda — compra y vende por dinero
@@ -1285,6 +1350,270 @@ Los placeholders de dinero aceptan `_formatted` y `_short`. → [Ajustes](CONFIG
 
 > [!NOTE]
 > **Desde 1.3.2.** La antigua sección `coinflip:` se mueve a `casino.coinflip` en el primer arranque (comando, moneda, límites, comisión, alias). Si cara o cruz estaba activado, el casino se activa solo con cara o cruz; activa los demás juegos tú mismo.
+
+<a id="auction"></a>
+## 18. Subasta y correo
+
+`/ah` (también `/auction`) — el mercado de los jugadores, como GlobalMarketPlus, pero **cada mapa tiene su propia subasta**: los lotes de Anarquía se venden por dinero de Anarquía y solo en Anarquía, el impuesto va al [tesoro](#treasury) de ese mapa. En el hub (`auction.disabled-maps: [hub]`) la subasta no se abre — el jugador ve en qué mapas funciona.
+
+<p align="center"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="720"></a><br><sub>La subasta de un mapa: categorías, orden, mis lotes, correo</sub></p>
+
+<a id="auction-selling"></a>
+### Vender
+
+Toma el objeto en la mano y escribe:
+
+| Comando | Qué pasa |
+|---|---|
+| `/ah sell 500` | El objeto se publica por 500 de la primera moneda de `currencies` (dólares) durante `duration-hours` (48). |
+| `/ah sell 500 32` | Solo 32 del montón de la mano. |
+| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | Por rubíes (cualquier moneda de `auction.currencies`). |
+| `/ah bid 1000` · `/ah bid 10 rubies` | Una subasta con pujas: precio inicial 1000, dura `bid-duration-hours` (24). |
+
+- **El precio** va de `price-limits.<moneda>.min` a `max` (`0` — sin límite).
+- **La tarifa de publicación** `listing-fee-percent` (0 por defecto) se paga al publicar y al cambiar el precio; va al tesoro.
+- **El impuesto** se toma del dinero del vendedor según la [escalera de rangos](#auction-ranks).
+- **Objetos prohibidos** — `blacklist` (bedrock, barreras, bloques de comandos, generadores, etc.). Tampoco se pueden enviar por correo.
+- **Lotes grandes en el chat:** `announce: true` y `announce-from: 1000` — un lote desde 1000 se anuncia en su mapa.
+
+<a id="auction-buying"></a>
+### Comprar y pujar
+
+`/ah` abre el mercado del mapa donde estás. Los lotes están en el centro, los botones alrededor:
+
+| Dónde | Botón | Qué hace |
+|---|---|---|
+| arriba a la izquierda | libro | Cómo funciona, tu impuesto y tu límite |
+| arriba al centro | categoría · orden · búsqueda | Categoría: todo, bloques, herramientas, armas, armadura, comida, pociones, encantado, otros (clic — siguiente, clic derecho — atrás). Orden: más nuevos, más baratos, más caros, terminan pronto. Búsqueda — escribe parte del nombre en el chat; clic derecho — borrar. |
+| arriba a la derecha | barrera | Cerrar |
+| abajo | flechas | Páginas; Shift+clic — primera o última |
+| abajo | tu cabeza | Mis lotes |
+| abajo al centro | papel | Página y número de lotes; clic — actualizar |
+| abajo | vagoneta | Correo (vagoneta con cofre y marco verde si algo espera) |
+
+- **Precio fijo:** clic en el lote → confirmar → se cobra el dinero, el objeto va al inventario (si está lleno — al correo). El vendedor recibe el dinero al momento, menos el impuesto, incluso desconectado.
+- **Pujas:** clic en un lote con pujas — el menú ofrece la siguiente puja (`bid-step-percent`, un 5% más); clic derecho — tu propia puja en el chat. El dinero de la puja queda retenido; si te superan, vuelve al momento con un mensaje.
+- **Anti-snipe:** una puja en los últimos `anti-snipe-seconds` (60) alarga la subasta ese tiempo.
+- **Fin de la subasta:** el ganador recibe el objeto en el correo de ese mapa, el vendedor el dinero menos el impuesto. Sin pujas — el objeto vuelve al correo del vendedor.
+- `/ah player <nombre>` — los lotes de un jugador, `/ah search <texto>` — búsqueda por nombre.
+
+<a id="auction-my"></a>
+### Mis lotes
+
+`/ah my` (o el botón de la cabeza) — todos tus lotes en todos los mapas. Clic — retirar el lote (el objeto va al correo), Shift+clic — nuevo precio (solo precio fijo). Un lote con pujas no se puede retirar ni cambiar de precio.
+
+<a id="auction-ranks"></a>
+### Límites e impuesto por rango
+
+`limits` (cuántos lotes a la vez) y `tax` (%) son escaleras de permisos. Funciona cualquier permiso o grupo, no solo los de serie: un jugador con varios recibe el límite **más alto** y el impuesto **más bajo**; `default` es para todos los demás.
+
+```yaml
+auction:
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+    "group.mycustom": 30     # tu propio grupo
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.legend": 2
+    "group.ultra": 1
+```
+
+Las claves con punto van entre comillas. `group.<nombre>` es el permiso de grupo de LuckPerms; cualquier otro permiso también sirve (`"myserver.trader": 10`).
+
+<a id="mail"></a>
+### Correo y paquetes
+
+`/mail` (también `/parcels`) — el buzón. Aquí llegan las compras que no cupieron, lotes retirados y caducados, subastas ganadas y paquetes. Cada objeto pertenece a un mapa: solo se puede tomar allí (en el hub ves dónde espera). Clic — tomar, la tolva — tomar todo, una nota se tira con clic derecho. Al entrar, el jugador ve cuántos objetos esperan.
+
+`/mail send <jugador> [nota]` — enviar el objeto de tu mano a un jugador (también desconectado) en el mapa donde estás. `parcels: false` desactiva los paquetes.
+
+<a id="auction-admin"></a>
+### Admin, hologramas y NPCs
+
+| Comando | Qué hace |
+|---|---|
+| `/ah admin list [jugador]` | Lotes (con números) |
+| `/ah admin remove <id>` | Retirar un lote: el objeto vuelve al correo del vendedor, las pujas se devuelven |
+| `/ah admin clear <jugador>` | Retirar todos los lotes de un jugador |
+
+- **Holograma:** `/ibholo create auction` — lotes en el mapa, tus lotes y límite, correo; clic — `/ah`.
+- **Botón / NPC / otros plugins:** acción `auction` (mercado) o `mail` (buzón): `/ibholo create button auction`, `/ibtrader set <id> action auction`, `/ibe open %player% mail`.
+- Lotes y correo se guardan en `auction-data.yml`; el dinero va al historial como `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`.
+
+Permisos: `ibeconomy.auction` (todos) — `/ah` y `/mail`; `ibeconomy.auction.admin` (op) — `/ah admin`.
+
+| Placeholder | Valor |
+|---|---|
+| `%ibeco_auction_lots%` | Tus lotes ahora |
+| `%ibeco_auction_limit%` | Tu límite de lotes |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Objetos en tu correo · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lotes en tu mapa · en todos los mapas |
+
+**La subasta de otro mapa desde el hub.** `/ah anarchy`, un holograma `/ibholo create auction anarchy`, una acción de botón o NPC `auction:anarchy` abren la subasta de Anarquía desde cualquier lugar: ver, comprar y pujar con dinero de Anarquía; lo comprado llega al correo de Anarquía. Solo se publica en el propio mapa. En el hub `/ah` muestra botones de mapas en el chat. El holograma con mapa muestra sus lotes (`%ibeco_auction_total_anarchy%`), sin mapa — todos.
+
+**Holograma de mejores vendedores:** `/ibholo create auction-top anarchy` — los mejores vendedores de Anarquía este mes (lotes vendidos), clic — la subasta de Anarquía. En tus plantillas: `{stats:auction-month:5}` o `{stats:auction-all:10}` (todo el tiempo).
+
+→ [Ajustes](CONFIG.es.md#auction)
+
+<a id="quests"></a>
+## 19. Misiones
+
+`/quests` (también `/tasks`) — cada día un jugador recibe `daily-count` (3) misiones y cada semana `weekly-count` (2) del grupo en `config.yml`. Cada jugador tiene las suyas; no cambian en todo el día o la semana. Una misión completada paga al momento: dinero en el mapa donde se hizo, comandos y XP del pase de temporada.
+
+| Tipo | Cuenta | `filter` |
+|---|---|---|
+| `sell-money` | dinero ganado con `/sell` | — |
+| `sell-items` | objetos vendidos con `/sell` | — |
+| `mine` | mineral extraído (bloques que pagan) | material, p. ej. `DIAMOND` (cualquier mena de diamante) |
+| `kill` | mobs matados (que pagan) | mob, p. ej. `ZOMBIE` |
+| `case-open` | cajas abiertas | id de la caja |
+| `auction-sell` · `auction-buy` | vendido · comprado en la subasta | — |
+| `casino-play` · `casino-win` | rondas de casino jugadas · ganadas | juego: `crash`, `mines`… |
+| `daily` | recompensa diaria reclamada | — |
+
+```yaml
+quests:
+  daily-count: 3
+  weekly-count: 2
+  disabled-maps: [hub]
+  pool:
+    diamonds-daily:
+      period: daily          # daily | weekly
+      type: mine
+      filter: DIAMOND
+      target: 8
+      name: "Extrae 8 diamantes"  # o {t:clave} de lang
+      icon: DIAMOND
+      maps: [anarchy, survival] # vacío — cualquier mapa
+      reward:
+        money: 400            # en el mapa donde se hizo
+        currency: ""          # "" — quests.currency o la principal
+        xp: 25                # XP del pase de temporada
+        commands: ["ibcase givekey %player% rare 1"]
+```
+
+- Las misiones no cuentan en `disabled-maps` (hub) ni fuera de sus `maps`.
+- El menú muestra barras de progreso, recompensas y cuándo llegan nuevas; el botón de estrella abre el [pase de temporada](#season-pass).
+- Holograma `/ibholo create quests`, acción de botón o NPC `quests`.
+- El dinero va al historial como `QUEST`. Permiso `ibeconomy.quests` (todos).
+
+| Placeholder | Valor |
+|---|---|
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` | Diarias hechas · dadas |
+| `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Semanales hechas · dadas |
+
+**Cada mapa tiene sus propias misiones.** Un jugador tiene un conjunto y progreso propio en cada mapa: las misiones de Anarquía cuentan solo en Anarquía, el dinero se paga en Anarquía. `quests.maps` — mapas con misiones (vacío — todos), `disabled-maps` — sin ellas (hub). Una misión con `maps:` solo se da en esos mapas. `/quests anarchy`, un holograma `/ibholo create quests anarchy` o la acción `quests:anarchy` abren las misiones del mapa desde el hub; en el hub `/quests` ofrece botones de mapas. Los placeholders aceptan un mapa al final: `%ibeco_quests_daily_done_anarchy%`, `%ibeco_quests_map%` — el nombre del mapa.
+
+**Holograma de mejores en misiones:** `/ibholo create quests-top anarchy` — quién hizo más misiones de Anarquía este mes, clic — las misiones de Anarquía. En tus plantillas: `{stats:quests-month:5}` o `{stats:quests-all:10}` (todo el tiempo). Sin mapa el holograma muestra el mapa donde está.
+
+→ [Ajustes](CONFIG.es.md#quests)
+
+<a id="season-pass"></a>
+## 20. Pase de temporada
+
+`/pass` (también `/battlepass`) — la XP de las misiones sube el nivel del pase: cada `xp-per-level` (100) XP es un nivel. Cada nivel tiene dos recompensas: la **gratis** para todos y la **premium** para jugadores con `premium-permission` (`group.vip` — VIP y todo rango que lo herede). Una temporada dura un mes (`reset: monthly`, también `weekly` o `never`); luego la XP y las recompensas reclamadas empiezan de cero.
+
+**Cómo sube un jugador el pase, paso a paso:**
+1. Hace misiones en el mapa (`/quests`): cada misión da XP del pase (`reward.xp`); un evento con `quest-xp-multiplier` da más.
+2. Cada `xp-per-level` XP es un nivel nuevo; el menú y el holograma muestran el nivel y la XP.
+3. Abre `/pass` (o la estrella del menú de misiones) y hace clic en una recompensa alcanzada. La gratuita es para todos, la premium solo con `premium-permission`: los demás la ven bloqueada y pueden tomarla más tarde, tras comprar el rango, mientras dure la temporada.
+4. Cada recompensa se toma una vez por temporada. Con una temporada nueva, la XP y las recompensas empiezan de cero.
+
+```yaml
+pass:
+  reset: monthly
+  xp-per-level: 100
+  premium-permission: "group.vip"
+  premium-name: "VIP"
+  levels:
+    1:
+      free: {money: 200}
+      premium: {money: 10, currency: rubies, icon: EMERALD}
+    5:
+      free: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}", icon: TRIPWIRE_HOOK}
+      premium: {commands: ["ibcase givekey %player% rare 2"], text: "2 × {key:rare}", icon: TRIPWIRE_HOOK}
+```
+
+- Una recompensa: `money` + `currency` (`""` — la principal), `commands` (consola, `%player%`), `text` (cómo se muestra en el menú, funcionan `{t:clave}` y `{key:<caja>}`), `icon`.
+- Las recompensas se reclaman con un clic en el menú. Adónde va el dinero depende de `pass.mode` (abajo).
+- `/pass addxp <jugador> <xp>` — dar XP (admin; p. ej., desde un artículo de la tienda o un plugin de votos).
+- Holograma `/ibholo create pass`, acción de botón o NPC `pass`. El dinero va al historial como `PASS`.
+
+Permisos: `ibeconomy.pass` (todos), `ibeconomy.pass.admin` (op).
+
+| Placeholder | Valor |
+|---|---|
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` | Nivel · último nivel |
+| `%ibeco_pass_xp%` | XP de la temporada |
+| `%ibeco_pass_season%` | Temporada (`2026-12`) |
+
+**Por mapa o uno para el servidor** (`pass.mode`):
+
+- `per-map` (por defecto) — cada mapa de `pass.maps` (vacío — todos menos `disabled-maps`) tiene su propio pase: su XP (solo de misiones de ese mapa), sus recompensas tomadas, dinero de ese mapa. Solo en Anarquía — `maps: [anarchy]`. Recompensas propias para un mapa: `map-levels.anarchy.<nivel>.free/premium` (si no, los `levels` comunes).
+- `server` — un pase: XP de misiones de cualquier mapa; el dinero va al mapa donde el jugador pulsa la recompensa, en el hub elige el mapa con un botón del chat.
+
+`/pass anarchy`, un holograma `/ibholo create pass anarchy` o la acción `pass:anarchy` abren el pase del mapa desde el hub. `/pass addxp <jugador> <xp> [mapa]` — sin mapa, el mapa actual del jugador. Los placeholders aceptan un mapa al final: `%ibeco_pass_level_anarchy%`, `%ibeco_pass_map%`.
+
+<p align="center"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="720"></a><br><sub>Misiones y pase de temporada de un mapa · la lista de eventos en menú y en el chat</sub></p>
+
+→ [Ajustes](CONFIG.es.md#season-pass)
+
+<a id="economy-events"></a>
+## 21. Eventos económicos
+
+Eventos por horario: en días y horas dados funcionan multiplicadores. El inicio y el fin se anuncian en el chat. Los ejemplos de `config.yml` están apagados — activa los que quieras.
+
+| Ajuste de un evento | Qué hace |
+|---|---|
+| `days` | `[SAT, SUN]`, `[FRI]`… vacío — cada día |
+| `from` · `to` | `"18:00"` · `"22:00"` (hora del servidor; `"22:00"`–`"02:00"` pasa la medianoche) |
+| `earnings-multiplier` | dinero por mobs y mineral ×N |
+| `sell-multiplier` | precios de `/sell` ×N |
+| `quest-xp-multiplier` | XP del pase por misiones ×N |
+| `shop-discount` | descuento % en la tienda de donaciones (cuenta el mayor descuento del jugador) |
+| `casino-edge-minus` | la ventaja de la casa del casino baja tantos % («hora feliz») |
+| `maps` | solo estos mapas; vacío — todos |
+
+```yaml
+economy-events:
+  list:
+    double-weekend:
+      enabled: true
+      name: "Fin de semana doble"
+      days: [SAT, SUN]
+      from: "00:00"
+      to: "23:59"
+      earnings-multiplier: 2
+      quest-xp-multiplier: 2
+    friday-sale:
+      enabled: true
+      name: "Rebajas del viernes"
+      days: [FRI]
+      from: "18:00"
+      to: "22:00"
+      shop-discount: 20
+```
+
+Holograma `/ibholo create eco-event` — el evento en curso y su tiempo, o el siguiente.
+
+| Placeholder | Valor |
+|---|---|
+| `%ibeco_event_active%` · `%ibeco_event_on%` | El evento en curso (vacío si no hay) · `true`/`false` |
+| `%ibeco_event_left%` | Tiempo hasta su fin |
+| `%ibeco_event_next%` · `%ibeco_event_next_in%` | El siguiente evento · tiempo hasta él |
+
+**La lista de eventos:** `/events` (`/ecoevents`, permiso `ibeconomy.events`), un clic en el holograma `eco-event` o la acción `events` muestran todos los eventos: cuál está en curso y cuánto queda, días, horas, mapas y bonos. `economy-events.click: chat` — en el chat, `menu` — un menú con iconos.
+
+<p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologramas: la subasta de dos mapas, el pase de temporada, misiones, un evento económico, los mejores en misiones y los vendedores del mes</sub></p>
+
+→ [Ajustes](CONFIG.es.md#economy-events)
 
 ---
 

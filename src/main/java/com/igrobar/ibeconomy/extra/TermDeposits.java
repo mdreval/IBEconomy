@@ -82,7 +82,8 @@ public final class TermDeposits extends Feature {
         Currency currency = this.currency(record.currency());
         this.accounts().deposit(record.uuid(), currency, record.group(), record.amount(), TxType.TERM_CLOSE, "term", null, "term #" + record.id());
         BigDecimal interest = BigDecimal.ZERO;
-        if (matured) {
+        // на картах без дохода (хаб) проценты не начисляются / no interest on no-income maps (the hub)
+        if (matured && !this.plugin.noIncome(currency, record.group())) {
             String[] parts = record.extra() == null ? new String[0] : record.extra().split(";");
             BigDecimal percent = parts.length > 1 ? new BigDecimal(parts[1]) : BigDecimal.ZERO;
             interest = currency.scale(percent(record.amount(), percent));
@@ -148,6 +149,9 @@ public final class TermDeposits extends Feature {
                 }
                 Plan chosen = plan;
                 String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
+                if (this.plugin.noIncome(player, currency, group)) {
+                    return;
+                }
                 this.async(() -> {
                     if (terms.deposits(player.getUniqueId()).size() >= terms.config.getInt("max-active", 3)) {
                         this.send(player, "term-max", "%max%", String.valueOf(terms.config.getInt("max-active", 3)));

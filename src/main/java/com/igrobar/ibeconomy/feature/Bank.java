@@ -223,6 +223,9 @@ public final class Bank {
                     && this.plugin.rewards().isAfk(uuid, this.plugin.settings().bankAfkMinutes)) {
                 continue;
             }
+            if (this.plugin.noIncome(wallet, group)) {
+                continue; // в хабе проценты не начисляются / no interest in the hub
+            }
             BigDecimal saved = accounts.balance(uuid, savings, group);
             if (saved.signum() <= 0) {
                 continue;
@@ -259,6 +262,11 @@ public final class Bank {
                 }
                 String action = args.length == 0 ? "menu" : args[0].toLowerCase(Locale.ROOT);
                 Currency wallet = bank.walletCurrency();
+                // на картах без заработка (хаб, no-income-maps) банк закрыт: иначе проценты капали бы в хабе
+                // the bank is closed on no-income maps (the hub): otherwise interest would grow in the hub
+                if (this.plugin.noIncome(player, wallet, wallet.storageGroup(this.plugin.service().groupOf(player.getUniqueId())))) {
+                    return;
+                }
                 switch (action) {
                     case "deposit", "put", "withdraw", "take" -> {
                         if (args.length < 2) {

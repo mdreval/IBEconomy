@@ -44,13 +44,16 @@
 | **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
 | **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [自建箱子](GUIDE.zh.md#case-own) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
 | **[赌场](GUIDE.zh.md#casino)** | [游戏](GUIDE.zh.md#casino-games) · [限制和税费](GUIDE.zh.md#casino-limits) · [老虎机](GUIDE.zh.md#casino-slots) · [全息图和 NPC](GUIDE.zh.md#casino-holograms) |
+| **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah`，美元或红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
+| **[任务、通行证、活动](GUIDE.zh.md#quests)** | [每日和每周任务](GUIDE.zh.md#quests) · [赛季通行证（免费和 VIP 路线）](GUIDE.zh.md#season-pass) · [按计划的经济活动](GUIDE.zh.md#economy-events) |
 
 ## 截图
 
 <details>
-<summary><b>显示 49 张截图</b></summary>
+<summary><b>显示 52 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>一张地图的拍卖行：分类、排序、我的拍品、邮箱</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>一张地图的任务和赛季通行证 · 菜单和聊天中的活动列表</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>全息图：两张地图的拍卖行、赛季通行证、任务、经济活动、本月任务达人和最佳卖家</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>赌场：九种游戏的菜单、老虎机、高塔、扫雷、轮盘、奖池、抛硬币面板</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>任意地图的赌场全息图：排行、轮盘、崩盘、抛硬币、奖池</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>箱子菜单、转盘、选牌、方块上开启、商店里的实体钥匙和 /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>模板商人：商店、职员、硬币商人——名称跟随玩家语言</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>全息图模板：个人余额、经济、活动、汇率、目标、名人堂、公告板、彩票、矿场、房产、排行榜、国库、欢迎</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>按钮：邀请好友、全部出售、赞助商店、保险、转账、领地方块、悬赏、历史、共享账户、银行</sub></td></tr>
@@ -133,7 +136,7 @@
 | `/crash [金额 [自动]]` · `cashout` · `/roulette [<red\|black\|green> <金额>]` | | 崩盘、轮盘 | `ibeconomy.casino.crash`、`.roulette` |
 | `/mines [金额 [雷数]]` · `/tower [金额 [easy\|medium\|hard]]` · `/blackjack [金额]` | `bj` | 对服务器的扫雷、高塔、二十一点 | `ibeconomy.casino.mines`、`.tower`、`.blackjack` |
 | `/sell [hand\|all\|<物品>]` · `/worth [物品]` | | 向服务器出售物品、查看价格 | `ibeconomy.sell`、`ibeconomy.worth` |
-| `/donateshop [地图|商店]` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
+| `/donateshop [地图|商店 [地图]]` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | 自己的定期付款 | `ibeconomy.subscriptions` |
 | `/coins withdraw <金额>` · `deposit [hand\|all]` | `coin` | 实体硬币 | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <金额>]` | `cbank` | 公会金库（取款：仅首领） | `ibeconomy.clanbank` |
@@ -148,6 +151,14 @@
 | `/lend <玩家> <金额> <利率> <天数>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | 玩家间借款 | `ibeconomy.lend` |
 | `/promo <兑换码>` | `promocode` | 使用兑换码 | `ibeconomy.promo` |
 | `/ibcase [keys\|history]` | `cases`, `crates` | 你的箱子钥匙和最近的奖品 | `ibeconomy.case.use` |
+| `/ah` | `auction` | 你所在地图的拍卖行（菜单） | `ibeconomy.auction` |
+| `/ah sell <价格> [数量] [货币]` · `/ah bid <起拍价> [货币]` | | 上架手中物品 · 竞拍 | `ibeconomy.auction` |
+| `/ah player <玩家>` · `/ah search <文字>` · `/ah my` · `/ah help` | | 某玩家的拍品 · 搜索 · 你的拍品 · 帮助 | `ibeconomy.auction` |
+| `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
+| `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
+| `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
+| `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
+| `/ah <地图>` · `/quests <地图>` · `/pass <地图>` | | 打开该地图的拍卖行、任务、通行证（大厅也可） | |
 
 </details>
 
@@ -185,7 +196,7 @@
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
 | `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`casino:<游戏>`、`command:...` 等（其他插件的 NPC、按钮） |
 | `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 25 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
-| `/ibtrader create <id> [模板\|生物]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
+| `/ibtrader create <id> [模板\|生物] [地图]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
 | `/ibcase create <id> <template> [地图]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
 | `/slots create <id>` · `delete <id>` · `list` | 老虎机：你看着的方块变成老虎机 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
@@ -193,6 +204,8 @@
 | `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` | 上架 WorldGuard 区域、下架、收回 |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | 自动刷新的矿场 |
 | `/goal create <id> <金额> [名称]` · `addcmd <id> <命令>` · `clearcmd` · `delete` · `reset <目标>` | 在游戏中开启服务器目标（goals.yml）、添加命令、删除、重新开始 |
+| `/ah admin list [玩家]` · `/ah admin remove <id>` · `/ah admin clear <玩家>` | 拍卖行拍品：列表 · 下架一个 · 下架某玩家的全部 |
+| `/pass addxp <玩家> <经验>` | 给予赛季通行证经验 |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
 
@@ -266,6 +279,12 @@
 | `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
 | `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
 | `ibeconomy.referral.late` | 无人 | 超过 `claim-within-minutes` 后仍可 `/referral` |
+| `ibeconomy.auction` | 所有人 | `/ah` 和 `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.quests` | 所有人 | `/quests` |
+| `ibeconomy.pass` | 所有人 | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | 所有人 | `/events` |
 
 `ibeconomy.protection.alerts`（op）也会收到小号提醒；`ibeconomy.tax.exempt` 同时免除所得税。
 
@@ -327,6 +346,13 @@
 | `%ibeco_jackpot_pot[_<地图>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | 奖池：金额、玩家、开奖秒数、你的胜率 %；上一位赢家和奖池 |
 | `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 |
 | `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 任务完成数 · 总数（每日、每周） |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | 通行证：等级 · 最高等级 · 经验 · 赛季 |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | 经济活动：进行中 · `true`/`false` · 剩余时间 · 下一个 · 距它的时间 |
+| `%ibeco_auction_total_<地图>%` · `%ibeco_auction_map_<地图>%` · `%ibeco_quests_daily_done_<地图>%` · `%ibeco_pass_level_<地图>%`（以及 `_xp_`、`_max_`）· `%ibeco_quests_map%` · `%ibeco_pass_map%` | 指定地图的同类数据；地图名称 |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 

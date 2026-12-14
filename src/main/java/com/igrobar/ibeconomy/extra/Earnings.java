@@ -185,6 +185,12 @@ public final class Earnings extends Feature implements Listener {
             }
         }
         this.earn(player, price, block.getType().name());
+        this.quest(player.getUniqueId(), "mine", block.getType().name());
+    }
+
+    /** Прогресс заданий «добыть» и «убить» (1.4.0). / Quest progress for mining and killing (1.4.0). */
+    private void quest(UUID uuid, String type, String what) {
+        this.plugin.tasks().async(() -> this.plugin.extras().quests().progress(uuid, type, what, 1));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -202,6 +208,7 @@ public final class Earnings extends Feature implements Listener {
             return;
         }
         this.earn(killer, price, entity.getType().name());
+        this.quest(killer.getUniqueId(), "kill", entity.getType().name());
     }
 
     /**
@@ -234,6 +241,11 @@ public final class Earnings extends Feature implements Listener {
             return;
         }
         BigDecimal amount = price;
+        // ивент «деньги ×N» (economy-events) / a "money ×N" event
+        double event = this.plugin.extras().events().earningsMultiplier(group);
+        if (event != 1.0) {
+            amount = amount.multiply(BigDecimal.valueOf(event));
+        }
         if (player.hasPermission("ibeconomy.earn.vip")) {
             amount = amount.multiply(BigDecimal.ONE.add(percent(BigDecimal.ONE, this.money("vip-bonus-percent", "0"))));
         }

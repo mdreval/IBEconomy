@@ -60,6 +60,17 @@ public final class ConfigUpgrade {
             while (start < i && lines.get(start).isBlank()) {
                 start++;
             }
+            // Закомментированный пример, приклеенный снизу к предыдущей настройке (group-names: {} и под ним
+            // "#  survival_group: ..."), — часть той настройки, а не заголовок этого раздела: пропускаем его.
+            // A commented example stuck under the previous setting belongs to it, not to this section's header: skip it.
+            while (start < i && start > 0 && !lines.get(start - 1).isBlank() && !lines.get(start - 1).startsWith("#")) {
+                while (start < i && lines.get(start).startsWith("#")) {
+                    start++;
+                }
+                while (start < i && lines.get(start).isBlank()) {
+                    start++;
+                }
+            }
             // тело раздела: строки с отступом / section body: indented lines
             int end = i + 1;
             while (end < lines.size() && (lines.get(end).isBlank() || lines.get(end).startsWith(" "))) {

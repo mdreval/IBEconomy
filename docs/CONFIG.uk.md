@@ -27,6 +27,11 @@
 - [Торговці (NPC)](#traders)
 - [Кейси](#cases)
 - [Казино](#casino)
+- [Аукціон і пошта](#auction)
+- [Завдання](#quests)
+- [Сезонний пропуск](#season-pass)
+- [Економічні івенти](#economy-events)
+- [Акції магазину й ціни /sell](#promotions)
 - [Файли валют](#currency-files)
 - [prices.yml і shop.yml](#prices-and-shop)
 
@@ -75,7 +80,7 @@
 | `external-mode.disable-own-balance-commands` | `true` | Коли гроші зберігає інший плагін, наші `/balance /pay /baltop /paytoggle /eco` не реєструються, щоб не заважати його командам. |
 | `world-groups` | `{}` | Карти. Світи однієї групи мають спільний баланс: `survival_group: [survival, survival_nether, survival_the_end]`. Світи, яких немає в списку, — група `default`. Не перейменовуйте групу, на якій уже є гроші. |
 | `group-names` | `{}` | Назви карт для гравців: `survival_group: "Виживання"` або за мовами (`en: "Anarchy"`, `uk: "Анархія"`). |
-| `no-income-maps` | `[hub]` | на цих картах гроші за картами не заробити: `/sell` і sell all, таблички продажу, торговці без своєї карти, моби й руда, обмін у долари, кредит, обготівкування чеків, промокоди на долари. Рубіни (спільна валюта) не обмежуються. `[]` — без обмеження. |
+| `no-income-maps` | `[hub]` | на цих картах гроші за картами не заробити: `/sell` і sell all, таблички продажу, торговці без своєї карти, моби й руда, обмін у долари, кредит, обготівкування чеків, промокоди на долари, банк і строкові вклади. Рубіни (спільна валюта) не обмежуються. `[]` — без обмеження. [Хаб і закриті карти](GUIDE.uk.md#map-limits) |
 | `storage.type` | `sqlite` | `sqlite` — файл `data.db`, нічого налаштовувати не треба. `mysql` — MySQL/MariaDB (потрібно для мережі серверів). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | Підключення до MySQL. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Додаткові параметри підключення. |
@@ -857,6 +862,105 @@
 | `casino.slots.symbols` | 6 символів | Символи: `item`, `weight` (як часто), `pay3` (три однакових, × ставка), `pay2` (пара). У меню слотів видно % повернення. |
 
 Ще: `treasury.collect.casino` (`true`) — податок джекпоту й КНП іде до скарбниці (для монетки — `treasury.collect.coinflip`). Типи в історії: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Ігрові автомати зберігаються в `casino-slots.yml`. Права: `ibeconomy.casino`, `ibeconomy.casino.<гра>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
+
+<a id="auction"></a>
+## Аукціон і пошта
+
+`/ah` і `/mail` — [як це працює](GUIDE.uk.md#auction). У кожної карти свій аукціон.
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `auction.enabled` | `true` | Увімк/вимк. |
+| `auction.command` / `aliases` | `ah` / `[auction]` | Команда аукціону. |
+| `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | Команда пошти. |
+| `auction.disabled-maps` | `[hub]` | На цих картах аукціон не відкривається; гравець бачить, де він працює. Пошта працює всюди. |
+| `auction.currencies` | `[dollars, rubies]` | Валюти для продажу; перша — якщо валюту не вказано. |
+| `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Скільки висить лот із ціною · тривають торги зі ставками. |
+| `auction.bid-step-percent` | `5` | Наступна ставка щонайменше на стільки % вища. |
+| `auction.anti-snipe-seconds` | `60` | Ставка в останні секунди продовжує торги на цей час. |
+| `auction.listing-fee-percent` | `0` | Збір за виставлення й зміну ціни, % від ціни, у скарбницю. |
+| `auction.tax` | `default: 5`, VIP 4 … Ultra 1 | Податок із продажу % за правами; береться найменший. Будь-які права й групи. |
+| `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Лотів одночасно за правами; береться найбільший. |
+| `auction.price-limits.<валюта>.min` / `max` | `1` / `0` | Межі ціни; `0` — без обмеження. |
+| `auction.blacklist` | бедрок, бар'єр, командні блоки, спавнер… | Що не можна продати й надіслати. |
+| `auction.parcels` | `true` | `/mail send`. |
+| `auction.announce` / `announce-from` | `false` / `1000` | Оголошувати нові лоти від цієї ціни на їхній карті. |
+
+Також: `treasury.collect.auction` (`true`) — податок і збори йдуть у скарбницю карти. Лоти й пошта зберігаються в `auction-data.yml`. Історія: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Права: `ibeconomy.auction`, `ibeconomy.auction.admin`.
+
+<a id="quests"></a>
+## Завдання
+
+`/quests` — [як це працює](GUIDE.uk.md#quests).
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `quests.enabled` | `true` | Увімк/вимк. |
+| `quests.command` / `aliases` | `quests` / `[tasks]` | Команда. |
+| `quests.disabled-maps` | `[hub]` | Тут завдання не зараховуються. |
+| `quests.maps` | `[]` | Карти зі своїми завданнями й прогресом; порожньо — усі, крім `disabled-maps`. |
+| `quests.currency` | `""` | Валюта грошових нагород; `""` — основна. |
+| `quests.daily-count` / `weekly-count` | `3` / `2` | Скільки завдань гравець отримує на день · на тиждень. |
+| `quests.pool.<id>.period` | `daily` | `daily` або `weekly`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.filter` | `""` | Матеріал, моб, кейс або гра (підходить частина назви: `DIAMOND`). |
+| `quests.pool.<id>.target` | — | Скільки потрібно. |
+| `quests.pool.<id>.name` / `icon` | — | Назва (працює `{t:ключ}`) · іконка. |
+| `quests.pool.<id>.maps` | `[]` | Лише ці карти; порожньо — будь-яка. |
+| `quests.pool.<id>.reward` | — | `money`, `currency`, `xp` (сезонний пропуск), `commands`. |
+
+<a id="season-pass"></a>
+## Сезонний пропуск
+
+`/pass` — [як це працює](GUIDE.uk.md#season-pass).
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `pass.enabled` | `true` | Увімк/вимк. |
+| `pass.command` / `aliases` | `pass` / `[battlepass]` | Команда. |
+| `pass.reset` | `monthly` | Новий сезон: `monthly`, `weekly`, `never`. |
+| `pass.mode` | `per-map` | `per-map` — свій пропуск на кожній карті; `server` — один на сервер, гроші на обрану карту. |
+| `pass.maps` / `disabled-maps` | `[]` / `[hub]` | Карти з пропуском (per-map); порожньо — усі, крім `disabled-maps`. |
+| `pass.map-levels.<карта>` | `{}` | Свої рівні й нагороди для карти (інакше `levels`). |
+| `pass.xp-per-level` | `100` | Досвіду на рівень. |
+| `pass.premium-permission` / `premium-name` | `group.vip` / `VIP` | Кому преміум-гілка · як вона називається в меню. |
+| `pass.levels.<n>.free` / `premium` | 10 рівнів | Нагорода: `money`, `currency`, `commands`, `text`, `icon`. |
+
+<a id="economy-events"></a>
+## Економічні івенти
+
+[Як це працює](GUIDE.uk.md#economy-events).
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `economy-events.enabled` | `true` | Увімк/вимк для всіх івентів. |
+| `economy-events.announce` | `true` | Оголошувати початок і кінець у чаті. |
+| `economy-events.click` | `chat` | `/events` і клік по голограмі: `chat` — список у чат, `menu` — меню. |
+| `economy-events.command` / `aliases` | `events` / `[ecoevents]` | Команда списку івентів. |
+| `economy-events.list.<id>.enabled` | `false` (приклади) | Увімк/вимк одного івенту. |
+| `economy-events.list.<id>.name` | — | Назва (працює `{t:ключ}`). |
+| `economy-events.list.<id>.days` | `[]` | `MON`…`SUN`; порожньо — щодня. |
+| `economy-events.list.<id>.from` / `to` | `"00:00"` / `"23:59"` | Час (сервера); може йти через північ. |
+| `economy-events.list.<id>.earnings-multiplier` | `1` | Гроші за мобів і руду ×N. |
+| `economy-events.list.<id>.sell-multiplier` | `1` | Ціни `/sell` ×N. |
+| `economy-events.list.<id>.quest-xp-multiplier` | `1` | Досвід пропуску за завдання ×N. |
+| `economy-events.list.<id>.shop-discount` | `0` | Знижка в донат-магазині, %. |
+| `economy-events.list.<id>.casino-edge-minus` | `0` | Зменшити перевагу казино на стільки %. |
+| `economy-events.list.<id>.maps` | `[]` | Лише ці карти; порожньо — усі. |
+
+<a id="promotions"></a>
+## Акції магазину й ціни /sell
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `sell.floating.per-map` | `true` | У кожної карти своя плаваюча ціна `/sell`: пшениця, продана на Анархії, дешевшає лише на Анархії. `false` — одна ціна на всі карти. |
+| `shop.yml`: `sale: {percent, until}` | — | Знижка на один товар до дати (`"2026-12-31 23:59"`, порожньо — без кінця); стара ціна закреслена. |
+| `shop.yml`: `stock` | — | Скільки штук може купити весь сервер; в описі видно залишок, потім «Розпродано». |
+| `shop.yml`: `daily-deal: {percent}` | — | Один товар магазину на день (у всіх однаковий) — товар дня з цією знижкою. |
+
+Знижки не додаються: діє найбільша з акції, товару дня, знижки рангу та знижки [івенту](#economy-events). [Як це виглядає](GUIDE.uk.md#donation-shop).
+
+**Оновлення з 1.3.x.** `config-version` тепер `12`. Під час першого запуску в `config.yml` з коментарями додаються розділи `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` і `treasury.collect.auction`; ваші значення не чіпаються. Нові шаблони голограм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) і заготовки торговців додаються в `holograms-templates.yml` і `traders-templates.yml` під час запуску та `/ibe reload`. Щоб отримати нову версію шаблону, який у вас уже є, видаліть його з файлу й зробіть `/ibe reload`.
 
 <a id="prices-and-shop"></a>
 ## prices.yml і shop.yml

@@ -272,6 +272,50 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
+    /**
+     * Дописывает строки сразу после строки sub (например "  floating:") внутри раздела section, если в этом подразделе
+     * ещё нет ключа key. Отступы подраздела — 4 пробела. Возвращает true, если дописано.
+     * Inserts lines right after the sub line inside section unless the sub-section already has key. Returns true if added.
+     */
+    public static boolean insertAfter(java.io.File file, String section, String sub, String key, List<String> add) throws java.io.IOException {
+        if (!file.isFile()) {
+            return false;
+        }
+        List<String> lines = new java.util.ArrayList<>(List.of(java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8).split("\\R", -1)));
+        int start = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith(section + ":")) {
+                start = i;
+                break;
+            }
+        }
+        if (start < 0) {
+            return false;
+        }
+        for (int i = start + 1; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (!line.isEmpty() && !line.startsWith(" ") && !line.startsWith("#")) {
+                return false; // раздел кончился / the section ended
+            }
+            if (line.startsWith(sub) && line.substring(sub.length()).trim().replaceAll("#.*$", "").isEmpty()) {
+                int end = i + 1;
+                while (end < lines.size() && (lines.get(end).startsWith("    ") || lines.get(end).trim().isEmpty() || lines.get(end).trim().startsWith("#"))) {
+                    if (lines.get(end).trim().startsWith(key)) {
+                        return false;
+                    }
+                    if (lines.get(end).trim().isEmpty()) {
+                        break;
+                    }
+                    end++;
+                }
+                lines.addAll(end, add);
+                java.nio.file.Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines), java.nio.charset.StandardCharsets.UTF_8);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Версия config.yml (config-version), до которой доводят разовые обновления. / config.yml version reached by one-time upgrades. */
     /** Номер плагина на bStats.org. / The plugin id on bStats.org. */
     private static final int BSTATS_ID = 35922;
@@ -305,7 +349,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 10;
+    private static final int CONFIG_VERSION = 12;
 
     /**
      * Перенести старый раздел coinflip в casino.coinflip (текстом, комментарии остаются). Если монетка была включена —
@@ -684,6 +728,35 @@ public final class IBEconomy extends JavaPlugin {
                 List<String> raised = raiseHouseEdge(configFile);
                 if (!raised.isEmpty()) {
                     this.getLogger().info("config.yml: casino house-edge 4 -> 10 in " + String.join(", ", raised));
+                }
+            }
+            if (version < 11) {
+                // 1.4.0: sell.floating.per-map и treasury.collect.auction — одна строка в подраздел, если её нет.
+                // 1.4.0: sell.floating.per-map and treasury.collect.auction — one line into the sub-section if missing.
+                List<String> added = new java.util.ArrayList<>();
+                if (insertAfter(configFile, "sell", "  floating:", "per-map:", List.of(
+                        "    # 1.4.0: true — у каждой карты своя плавающая цена / every map has its own floating price",
+                        "    per-map: true"))) {
+                    added.add("sell.floating.per-map");
+                }
+                if (insertAfter(configFile, "treasury", "  collect:", "auction:", List.of(
+                        "    # 1.4.0: налог и сбор аукциона / auction tax and fees",
+                        "    auction: true"))) {
+                    added.add("treasury.collect.auction");
+                }
+                if (!added.isEmpty()) {
+                    this.getLogger().info("New settings were added to config.yml: " + String.join(", ", added));
+                }
+            }
+            if (version < 12) {
+                // 1.4.0: pass.mode/maps/disabled-maps/map-levels, quests.maps, economy-events.click/command/aliases
+                for (String section : List.of("pass", "quests", "economy-events")) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile, section, java.util.Map.of());
+                        if (!added.isEmpty()) {
+                            this.getLogger().info("New " + section + " settings were added to config.yml: " + String.join(", ", added));
+                        }
+                    }
                 }
             }
             if (version < CONFIG_VERSION) {

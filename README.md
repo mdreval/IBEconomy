@@ -44,13 +44,16 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 | **[Traders (NPC)](docs/GUIDE.md#traders)** | [Shop](docs/GUIDE.md#trader-shop) · [Villager window](docs/GUIDE.md#trader-merchant) · [Clerks](docs/GUIDE.md#trader-clerks) |
 | **[Cases and totems](docs/GUIDE.md#cases)** | [Keys](docs/GUIDE.md#case-keys) · [Own case](docs/GUIDE.md#case-own) · [Prizes](docs/GUIDE.md#case-prizes) · [Totems](docs/GUIDE.md#totems) |
 | **[Casino](docs/GUIDE.md#casino)** | [Games](docs/GUIDE.md#casino-games) · [Limits and tax](docs/GUIDE.md#casino-limits) · [Slot machines](docs/GUIDE.md#casino-slots) · [Holograms and NPCs](docs/GUIDE.md#casino-holograms) |
+| **[Auction and mail](docs/GUIDE.md#auction)** | `/ah` per map for dollars or rubies, bids with anti-snipe, lot limit and tax by rank, `/mail` and parcels |
+| **[Quests, season pass, events](docs/GUIDE.md#quests)** | [Daily and weekly quests](docs/GUIDE.md#quests) · [Season pass (free and VIP branch)](docs/GUIDE.md#season-pass) · [Economy events by schedule](docs/GUIDE.md#economy-events) |
 
 ## Screenshots
 
 <details>
-<summary><b>Show 49 screenshots</b></summary>
+<summary><b>Show 52 screenshots</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-auction.png"><img src="docs/images/gallery/1.4.0-auction.png" width="260"></a><br><sub>The auction of a map: categories, sorting, my lots, mail</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-quests-pass-events.png"><img src="docs/images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Quests and the season pass of a map · the event list in a menu and in chat</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-holograms.png"><img src="docs/images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Holograms: the auction of two maps, the season pass, quests, an economy event, the best at quests and the top sellers of the month</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.3.3-casino-games.png"><img src="docs/images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino: the menu of nine games, slots, tower, mines, roulette, jackpot, the coin-flip board</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.3-casino-holograms.png"><img src="docs/images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Casino holograms for any map: top winners, roulette, crash, coin flip, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.3.1-cases.png"><img src="docs/images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Five built-in cases: the text above, particles around — each case its own</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.1-case-opening.png"><img src="docs/images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Case menus, the wheel, pick-a-card, the opening on a block, item keys in the shop and /ibcase keys</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.1-traders.png"><img src="docs/images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Traders from the presets: shops, clerks, coin merchant — names in the player's language</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.3.0-holograms.png"><img src="docs/images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Hologram templates: personal balance, economy, event, exchange, goal, hall of fame, info board, lottery, mine, real estate, tops, treasury, welcome</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.0-buttons.png"><img src="docs/images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Buttons: invite a friend, sell all, donation shop, insurance, send money, private blocks, bounties, history, shared accounts, bank</sub></td></tr>
@@ -133,7 +136,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/crash [amount [auto]]` · `cashout` · `/roulette [<red\|black\|green> <amount>]` | | Crash, roulette | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [amount [mines]]` · `/tower [amount [easy\|medium\|hard]]` · `/blackjack [amount]` | `bj` | Mines, tower, blackjack against the server | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<item>]` · `/worth [item]` | | Sell items to the server, see prices | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop [map|shop]` | `dshop` | Donation shop | `ibeconomy.shop` |
+| `/donateshop [map|shop [map]]` | `dshop` | Donation shop | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Own recurring payments | `ibeconomy.subscriptions` |
 | `/coins withdraw <amount>` · `deposit [hand\|all]` | `coin` | Physical coins | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <amount>]` | `cbank` | Clan bank (withdraw: leader only) | `ibeconomy.clanbank` |
@@ -148,6 +151,14 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/lend <player> <amount> <percent> <days>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Loans between players | `ibeconomy.lend` |
 | `/promo <code>` | `promocode` | Redeem a promo code | `ibeconomy.promo` |
 | `/ibcase [keys\|history]` | `cases`, `crates` | Your case keys and last prizes | `ibeconomy.case.use` |
+| `/ah` | `auction` | The auction of your map (menu) | `ibeconomy.auction` |
+| `/ah sell <price> [amount] [currency]` · `/ah bid <start> [currency]` | | List the item in your hand · an auction with bids | `ibeconomy.auction` |
+| `/ah player <name>` · `/ah search <text>` · `/ah my` · `/ah help` | | A player's lots · search · your lots · help | `ibeconomy.auction` |
+| `/mail` · `/mail send <player> [note]` | `parcels` | Mailbox · send the item in your hand | `ibeconomy.auction` |
+| `/quests` | `tasks` | Daily and weekly quests | `ibeconomy.quests` |
+| `/pass` | `battlepass` | Season pass | `ibeconomy.pass` |
+| `/events` | `ecoevents` | Economy events: running, schedule, bonuses | `ibeconomy.events` |
+| `/ah <map>` · `/quests <map>` · `/pass <map>` | | Open that map's auction, quests, pass (from the hub too) | |
 
 </details>
 
@@ -185,7 +196,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
 | `/ibeconomy open <player> <action>` | Open a menu for a player: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<game>`, `command:...` and more (NPC of other plugins, buttons) |
 | `/ibholo create [name] <template> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Holograms from 25 templates: tops, mine, goal, lottery, treasury, event, info board, personal balance, buttons; animations, size, background, click action (also `/ibe holo`) |
-| `/ibtrader create <id> [preset\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC traders: shop for money, villager window, clerks that open menus |
+| `/ibtrader create <id> [preset\|mob] [map]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC traders: shop for money, villager window, clerks that open menus |
 | `/ibcase create <id> <template> [map]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Cases: place on a block, give keys and totems, add prizes |
 | `/slots create <id>` · `delete <id>` · `list` | Slot machines: the block you look at becomes a machine |
 | `ibtopup <player> <amount> [payment-id]` | Donation top-up from the console or a website; the same payment id is never delivered twice |
@@ -193,6 +204,8 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/realty add <region> sale <price> [currency] [world]` · `add <region> rent <price> <days> ...` · `remove\|free <region>` | Put WorldGuard regions on the market, take them off, evict |
 | `/ibmine wand\|pos1\|pos2\|create <name> [ore...\|copy]\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Refilling mines |
 | `/goal create <id> <amount> [name]` · `addcmd <id> <command>` · `clearcmd` · `delete` · `reset <goal>` | Start a server goal from the game (goals.yml), add commands, delete, start again |
+| `/ah admin list [player]` · `/ah admin remove <id>` · `/ah admin clear <player>` | Auction lots: list · remove one · remove all of a player |
+| `/pass addxp <player> <xp>` | Give season pass XP |
 
 `/ibeconomy` can also be written as `/ibe` or `/ibeco`. Every admin action is written to `admin-actions.log`.
 
@@ -266,6 +279,12 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.alts.bypass` | nobody | Not checked by alt protection |
 | `ibeconomy.realty.unlimited` | nobody | No limit on owned regions |
 | `ibeconomy.referral.late` | nobody | `/referral` after `claim-within-minutes` |
+| `ibeconomy.auction` | everyone | `/ah` and `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.quests` | everyone | `/quests` |
+| `ibeconomy.pass` | everyone | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | everyone | `/events` |
 
 `ibeconomy.protection.alerts` (op) also gets alt alerts; `ibeconomy.tax.exempt` also frees from income tax.
 
@@ -327,6 +346,13 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_jackpot_pot[_<map>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: pot, players, seconds to the draw, your chance %; the last winner and pot |
 | `%ibeco_crash_multiplier[_<map>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: multiplier, state, players, seconds to start; last results |
 | `%ibeco_roulette_left[_<map>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roulette: seconds to the spin, players; last numbers, the last number and color |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Your auction lots · your lot limit |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Items in your mail · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lots on your map · on all maps |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Quests done · given (daily, weekly) |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Season pass: level · last level · XP · season |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Economy event: running · `true`/`false` · time left · next · time to it |
+| `%ibeco_auction_total_<map>%` · `%ibeco_auction_map_<map>%` · `%ibeco_quests_daily_done_<map>%` · `%ibeco_pass_level_<map>%` (also `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | The same for a given map; the map name |
 
 Money placeholders also accept `_formatted` and `_short` at the end.
 

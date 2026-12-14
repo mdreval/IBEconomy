@@ -65,7 +65,7 @@ public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
-    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes):([^}]*)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats):([^}]*)}");
     private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
     private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
     private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
@@ -283,84 +283,94 @@ public final class Holograms extends Feature implements Listener {
      */
     private boolean addMissingTemplates(File file, List<String> builtIn) {
         try {
-            List<String> own = new ArrayList<>(java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
-            java.util.Set<String> ownIds = new java.util.HashSet<>();
-            int templatesAt = -1;
-            int lastTemplateLine = -1;
-            boolean inTemplates = false;
-            for (int i = 0; i < own.size(); i++) {
-                String line = own.get(i);
-                if (line.startsWith("templates:")) {
-                    inTemplates = true;
-                    templatesAt = i;
-                    lastTemplateLine = i;
-                    continue;
-                }
-                if (line.matches("[^ #].*")) {
-                    inTemplates = false;
-                }
-                if (inTemplates) {
-                    if (line.matches("  [^ #][^:]*:\\s*(#.*)?")) {
-                        ownIds.add(line.trim().substring(0, line.trim().indexOf(':')).toLowerCase(Locale.ROOT));
-                    }
-                    if (!line.isBlank()) {
-                        lastTemplateLine = i;
-                    }
-                }
-            }
-            // шаблоны плагина: id → строки (с комментарием-заголовком перед ним) / plugin templates: id → lines (with the header comment)
-            java.util.Map<String, List<String>> missing = new java.util.LinkedHashMap<>();
-            List<String> header = new ArrayList<>();
-            String current = null;
-            inTemplates = false;
-            for (String line : builtIn) {
-                if (line.startsWith("templates:")) {
-                    inTemplates = true;
-                    continue;
-                }
-                if (!inTemplates) {
-                    continue;
-                }
-                if (line.matches("[^ #].*")) {
-                    break;
-                }
-                if (line.matches("  [^ #][^:]*:\\s*(#.*)?")) {
-                    String id = line.trim().substring(0, line.trim().indexOf(':')).toLowerCase(Locale.ROOT);
-                    current = ownIds.contains(id) ? null : id;
-                    if (current != null) {
-                        List<String> block = new ArrayList<>(header);
-                        block.add(line);
-                        missing.put(current, block);
-                    }
-                    header.clear();
-                } else if (line.startsWith("  #")) {
-                    header.clear();
-                    header.add(line);
-                    current = null;
-                } else if (current != null && !line.isBlank()) {
-                    missing.get(current).add(line);
-                }
-            }
-            if (missing.isEmpty()) {
-                return false;
-            }
-            List<String> add = new ArrayList<>();
-            missing.values().forEach(add::addAll);
-            if (templatesAt < 0) {
-                if (!own.isEmpty() && !own.get(own.size() - 1).isBlank()) {
-                    own.add("");
-                }
-                own.add("templates:");
-                own.addAll(add);
-            } else {
-                own.addAll(lastTemplateLine + 1, add);
-            }
-            java.nio.file.Files.write(file.toPath(), own, StandardCharsets.UTF_8);
-            return true;
+            return appendMissingEntries(file, builtIn, "templates");
         } catch (IOException exception) {
             this.plugin.getLogger().warning("holograms-templates.yml: " + exception.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Дописать в файл админа записи раздела section (templates:, presets:), которых там нет, с их комментарием-заголовком.
+     * Свои записи и правки админа не трогаются. Используется для шаблонов голограмм и заготовок торговцев.
+     * Add to the admin's file the entries of section (templates:, presets:) it lacks, with their header comment.
+     * The admin's entries and edits stay. Used for hologram templates and trader presets.
+     */
+    static boolean appendMissingEntries(File file, List<String> builtIn, String section) throws IOException {
+        List<String> own = new ArrayList<>(java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+        java.util.Set<String> ownIds = new java.util.HashSet<>();
+        int templatesAt = -1;
+        int lastTemplateLine = -1;
+        boolean inTemplates = false;
+        for (int i = 0; i < own.size(); i++) {
+            String line = own.get(i);
+            if (line.startsWith(section + ":")) {
+                inTemplates = true;
+                templatesAt = i;
+                lastTemplateLine = i;
+                continue;
+            }
+            if (line.matches("[^ #].*")) {
+                inTemplates = false;
+            }
+            if (inTemplates) {
+                if (line.matches("  [^ #][^:]*:\\s*(#.*)?")) {
+                    ownIds.add(line.trim().substring(0, line.trim().indexOf(':')).toLowerCase(Locale.ROOT));
+                }
+                if (!line.isBlank()) {
+                    lastTemplateLine = i;
+                }
+            }
+        }
+        // шаблоны плагина: id → строки (с комментарием-заголовком перед ним) / plugin templates: id → lines (with the header comment)
+        java.util.Map<String, List<String>> missing = new java.util.LinkedHashMap<>();
+        List<String> header = new ArrayList<>();
+        String current = null;
+        inTemplates = false;
+        for (String line : builtIn) {
+            if (line.startsWith(section + ":")) {
+                inTemplates = true;
+                continue;
+            }
+            if (!inTemplates) {
+                continue;
+            }
+            if (line.matches("[^ #].*")) {
+                break;
+            }
+            if (line.matches("  [^ #][^:]*:\\s*(#.*)?")) {
+                String id = line.trim().substring(0, line.trim().indexOf(':')).toLowerCase(Locale.ROOT);
+                current = ownIds.contains(id) ? null : id;
+                if (current != null) {
+                    List<String> block = new ArrayList<>(header);
+                    block.add(line);
+                    missing.put(current, block);
+                }
+                header.clear();
+            } else if (line.startsWith("  #")) {
+                header.clear();
+                header.add(line);
+                current = null;
+            } else if (current != null && !line.isBlank()) {
+                missing.get(current).add(line);
+            }
+        }
+        if (missing.isEmpty()) {
+            return false;
+        }
+        List<String> add = new ArrayList<>();
+        missing.values().forEach(add::addAll);
+        if (templatesAt < 0) {
+            if (!own.isEmpty() && !own.get(own.size() - 1).isBlank()) {
+                own.add("");
+            }
+            own.add(section + ":");
+            own.addAll(add);
+        } else {
+            own.addAll(lastTemplateLine + 1, add);
+        }
+        java.nio.file.Files.write(file.toPath(), own, StandardCharsets.UTF_8);
+        return true;
     }
 
     /** Описание шаблона; у созданных для магазинов — «магазин X из shop.yml». / A template description. */
@@ -787,6 +797,11 @@ public final class Holograms extends Feature implements Listener {
                 String name = matcher.group(2) == null || matcher.group(2).isEmpty() ? holo.arg : matcher.group(2).substring(1);
                 String value = matcher.group(1).equals("title") ? this.plugin.extras().shop().holoTitle(name, language)
                         : this.plugin.extras().shop().holoMap(name);
+                if (matcher.group(1).equals("map") && value.isEmpty() && !holo.map.isBlank()) {
+                    // у магазина нет своей карты — карта голограммы / the shop has no map — the hologram's map
+                    String shopGroup = this.resolveMap(holo.map);
+                    value = this.plugin.groupDisplayName(shopGroup == null ? holo.map : shopGroup);
+                }
                 matcher.appendReplacement(built, java.util.regex.Matcher.quoteReplacement(value));
             }
             matcher.appendTail(built);
@@ -826,6 +841,7 @@ public final class Holograms extends Feature implements Listener {
                 case "rows" -> this.rowsText(holo, tokens.group(2).trim(), currency, group, language);
                 case "bounties" -> this.bountiesText((int) number(tokens.group(2).trim(), 5), currency, group, language);
                 case "prizes" -> this.prizes(tokens.group(2).trim(), currency);
+                case "stats" -> this.statsText(holo, tokens.group(2).trim(), language);
                 default -> "";
             };
             tokens.appendReplacement(buffer, Matcher.quoteReplacement(value));
@@ -979,6 +995,43 @@ public final class Holograms extends Feature implements Listener {
         return out.toString();
     }
 
+    /**
+     * {stats:quests-month:5} / {stats:auction-all:10} — топ карты голограммы: выполненные задания или проданные лоты
+     * за месяц или за всё время. Карта — из /ibholo create ... <карта> или мир голограммы.
+     * The hologram map's top: quests done or lots sold this month or all time.
+     */
+    private String statsText(Holo holo, String arg, String language) {
+        String[] parts = arg.split(":");
+        String kind = parts[0].startsWith("auction") ? "auction" : "quests";
+        boolean monthly = !parts[0].endsWith("-all");
+        int size = parts.length > 1 ? (int) number(parts[1], 5) : holo.size;
+        String group;
+        if (!holo.map.isBlank()) {
+            String resolved = this.resolveMap(holo.map);
+            group = resolved == null ? holo.map : resolved;
+        } else {
+            group = this.plugin.service().groups().groupOf(holo.location.getWorld().getName());
+        }
+        String cacheKey = "stats|" + kind + "|" + monthly + "|" + group + "|" + size;
+        @SuppressWarnings("unchecked")
+        List<PlayerStats.Entry> rows = (List<PlayerStats.Entry>) this.cycle.computeIfAbsent(cacheKey, k -> PlayerStats.top(this.plugin, kind, group, monthly, Math.max(1, size)));
+        if (rows.isEmpty()) {
+            return "&7" + this.plugin.lang().raw(language, "holo-empty");
+        }
+        String unit = this.plugin.lang().raw(language, kind.equals("auction") ? "ht-unit-sold" : "ht-unit-quests");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < rows.size(); i++) {
+            PlayerStats.Entry row = rows.get(i);
+            String format = this.rowFormat.get(Math.min(i, this.rowFormat.size() - 1));
+            if (out.length() > 0) {
+                out.append('\n');
+            }
+            out.append(format.replace("%place%", String.valueOf(i + 1)).replace("%player%", row.name())
+                    .replace("%amount%", row.count() + " " + unit));
+        }
+        return out.toString();
+    }
+
     private String bountiesText(int size, Currency currency, String group, String language) {
         Map<UUID, BigDecimal> totals = new HashMap<>();
         for (Rows.Record record : this.plugin.extras().bounties().all()) {
@@ -1120,9 +1173,16 @@ public final class Holograms extends Feature implements Listener {
             }
         }
         if (action != null && Actions.base(action).equals("shop") && action.contains(":")
-                && this.plugin.extras().shop().namedSection(action.substring(action.indexOf(':') + 1)) != null) {
-            // кнопка магазина с именем показывает его название / a named shop button shows the shop's name
-            return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1), language);
+                && this.plugin.extras().shop().namedSection(action.substring(action.indexOf(':') + 1).split(":")[0]) != null) {
+            // кнопка магазина с именем показывает его название (и карту, если указана) / a named shop button shows its name (and map)
+            return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1).split(":")[0], language) + this.mapSuffix(action);
+        }
+        if (action != null && java.util.Set.of("auction", "quests", "pass").contains(Actions.base(action)) && action.contains(":")) {
+            // auction:anarchy → «Аукцион · Анархия» / "Auction · Anarchy"
+            String group = this.plugin.service().groups().resolve(action.substring(action.indexOf(':') + 1).trim());
+            if (group != null) {
+                return this.plugin.lang().raw(language, Actions.titleKey(action)) + " · " + Text.strip(Text.color(this.plugin.groupDisplayName(group)));
+            }
         }
         return this.plugin.lang().raw(language, Actions.titleKey(action));
     }
@@ -1430,6 +1490,22 @@ public final class Holograms extends Feature implements Listener {
             click = "shop:" + holo.arg; // магазин с именем (/ibholo create shop vip) / a named shop
         } else if (clickable && Actions.base(click).equals("shop") && !click.contains(":") && holo.map != null && !holo.map.isBlank()) {
             click = "shop:" + holo.map;
+        }
+        // аукцион, задания, пропуск с картой: меню этой карты, даже в хабе / with a map: that map's menu, even in the hub
+        if (clickable && java.util.Set.of("auction", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")
+                && holo.map != null && !holo.map.isBlank()) {
+            click = Actions.base(click) + ":" + holo.map;
+        }
+        // магазин с картой голограммы: shop → shop:<карта>, shop:Igrobar → shop:Igrobar:<карта> (магазин без своей map:)
+        // a shop with the hologram's map: shop → shop:<map>, shop:Igrobar → shop:Igrobar:<map> (a shop without its own map:)
+        if (clickable && Actions.base(click).equals("shop") && holo.map != null && !holo.map.isBlank()) {
+            String rest = click.contains(":") ? click.substring(click.indexOf(':') + 1).trim() : "";
+            if (rest.isEmpty()) {
+                click = "shop:" + holo.map;
+            } else if (!rest.contains(":") && this.plugin.extras().shop().namedSection(rest) != null
+                    && this.plugin.extras().shop().namedSection(rest).getString("map", "").isBlank()) {
+                click = "shop:" + rest + ":" + holo.map;
+            }
         }
         if (clickable && Actions.base(click).equals("casino") && holo.map != null && !holo.map.isBlank()) {
             String rest = click.contains(":") ? click.substring(click.indexOf(':') + 1).trim() : "";

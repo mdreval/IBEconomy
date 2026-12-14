@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 10
+config-version: 12
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -84,12 +84,12 @@ group-names: {}
 #    uk: "Анархія"
 
 # Карты, где деньги по картам (доллары) не зарабатываются: /sell и sell all, таблички продажи, торговцы (без своей
-# карты), мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары. Общая валюта (рубины)
+# карты), мобы и руда, обмен в доллары, кредит, обналичивание чеков, промокоды на доллары, банк и срочные вклады. Общая валюта (рубины)
 # не ограничивается. Торговец со своей картой платит на неё.
 # Пусто [] — ограничения нет. Карта: группа, коротко (hub) или мир.
 #
 # Maps where per-map money (dollars) can't be earned: /sell and sell all, sell signs, traders (without their own map),
-# mobs and ore, exchanging into dollars, loans, cashing banknotes, dollar promo codes. A global currency (rubies)
+# mobs and ore, exchanging into dollars, loans, cashing banknotes, dollar promo codes, the bank and term deposits. A global currency (rubies)
 # is never limited. A trader with a map pays to its own map. Empty [] — no limit. A map: group, short (hub) or world.
 no-income-maps: [hub]
 
@@ -491,6 +491,8 @@ treasury:
     insurance: true
     # 1.2.1
     private-blocks: true
+    # 1.4.0: налог и сбор аукциона / auction tax and fees
+    auction: true
 
 # ----------------------------------------------------------------------------
 #  Налог на богатство / Wealth tax
@@ -925,6 +927,9 @@ sell:
     drop-percent: 5
     min-percent: 30
     recover-percent-per-hour: 10
+    # 1.4.0: true — у каждой карты своя плавающая цена (продали пшеницу на Анархии — дешевле только там)
+    # 1.4.0: true — every map has its own floating price (wheat sold on Anarchy gets cheaper only there)
+    per-map: true
 
 # ----------------------------------------------------------------------------
 #  Магазин за донат-валюту / Donation shop
@@ -2262,3 +2267,310 @@ private-blocks:
         enabled: true
         worlds: []
         pay-map: ""
+
+# ----------------------------------------------------------------------------
+#  Аукцион / Auction (1.4.0)
+# ----------------------------------------------------------------------------
+# /ah — рынок игроков. У каждой карты свой аукцион: предметы и деньги этой карты, налог — в казну этой карты.
+# /ah sell <цена> [кол-во] [валюта] — выставить предмет из руки по цене; /ah bid <старт> [валюта] — на торги (ставки);
+# /ah player <ник> — витрина игрока; /ah search <текст>; /ah my — мои лоты (снять, Shift+клик — новая цена);
+# /mail — почтовый ящик (купленное, снятое, истёкшее, выигранное), /mail send <ник> [записка] — посылка из руки.
+# На картах из disabled-maps (хаб) аукцион не открывается — игрок видит, на каких картах он есть.
+# limits и tax — лестница прав: у кого право выше, тому больше лотов и меньше налог (default — всем остальным).
+# Свои группы — просто впишите "group.<имя>": число.
+#
+# /ah — the players' market. Every map has its own auction: that map's items and money, tax goes to that map's treasury.
+# /ah sell <price> [amount] [currency] — list the item in hand; /ah bid <start> [currency] — an auction with bids;
+# /ah player <name> — a player's store; /ah search <text>; /ah my — my lots (remove, Shift+click — new price);
+# /mail — the mailbox (bought, removed, expired, won), /mail send <player> [note] — a parcel from your hand.
+# On disabled-maps (the hub) the auction doesn't open — the player sees which maps have it.
+# limits and tax are a permission ladder: a higher rank gets more lots and a lower tax (default — everyone else).
+# Your own groups — just add "group.<name>": number.
+auction:
+  enabled: true
+  command: ah
+  aliases: [auction]
+  mail-command: mail
+  mail-aliases: [parcels]
+  disabled-maps: [hub]
+  # Валюты для продажи (первая — по умолчанию) / Currencies to sell for (the first is the default)
+  currencies: [dollars, rubies]
+  duration-hours: 48
+  bid-duration-hours: 24
+  # Шаг ставки, % от текущей; ставка в последние anti-snipe-seconds продлевает торги
+  # The bid step, % of the current bid; a bid in the last anti-snipe-seconds extends the auction
+  bid-step-percent: 5
+  anti-snipe-seconds: 60
+  # Сбор за выставление, % от цены (0 — бесплатно) / Listing fee, % of the price (0 — free)
+  listing-fee-percent: 0
+  # Налог с продажи, % (в казну карты) / Sale tax, % (to the map's treasury)
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.vipplus": 3.5
+    "group.premium": 3
+    "group.deluxe": 2.5
+    "group.legend": 2
+    "group.ultra": 1
+  # Сколько лотов одновременно / How many lots at once
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+  # Цена от и до (0 — без ограничения) / Price from and to (0 — no limit)
+  price-limits:
+    dollars:
+      min: 1
+      max: 0
+    rubies:
+      min: 1
+      max: 0
+  # Что нельзя продать и отправить посылкой / What can't be sold or sent as a parcel
+  blacklist: [BEDROCK, BARRIER, COMMAND_BLOCK, CHAIN_COMMAND_BLOCK, REPEATING_COMMAND_BLOCK, STRUCTURE_BLOCK, JIGSAW, DEBUG_STICK, SPAWNER, LIGHT]
+  # Посылки /mail send / Parcels /mail send
+  parcels: true
+  # Объявлять в чате карты новые лоты дороже announce-from / Announce new lots above announce-from in the map's chat
+  announce: false
+  announce-from: 1000
+
+# ----------------------------------------------------------------------------
+#  Задания / Quests (1.4.0)
+# ----------------------------------------------------------------------------
+# /quests — каждый день daily-count заданий и каждую неделю weekly-count из пула ниже (у каждого игрока свой набор).
+# Выполнил — награда сразу: деньги (на карте, где выполнено), команды, опыт сезонного пропуска (xp).
+# type: sell-money (заработать продажей /sell), sell-items (продать предметов), mine (добыть руду, filter — материал),
+#   kill (убить мобов, filter — моб), case-open (открыть кейсы, filter — кейс), auction-sell, auction-buy,
+#   casino-play, casino-win (filter — игра: crash, mines…), daily (забрать /daily).
+# maps — только на этих картах (пусто — на любой, кроме disabled-maps).
+#
+# /quests — every day daily-count quests and every week weekly-count from the pool below (each player gets their own set).
+# Done — the reward at once: money (on the map where it was done), commands, season pass XP (xp).
+# type: sell-money, sell-items, mine (filter — material), kill (filter — mob), case-open (filter — case), auction-sell,
+#   auction-buy, casino-play, casino-win (filter — game), daily. maps — only on these maps (empty — any but disabled-maps).
+quests:
+  enabled: true
+  command: quests
+  aliases: [tasks]
+  # У каждой карты свои задания и свой прогресс: задания Анархии засчитываются только на Анархии.
+  # maps — карты с заданиями (пусто — все), disabled-maps — без заданий. /quests <карта> или голограмма
+  # «/ibholo create quests anarchy» в хабе открывает задания этой карты.
+  # Every map has its own quests and progress: Anarchy quests count only on Anarchy. maps — maps with quests (empty —
+  # all), disabled-maps — without. /quests <map> or a hologram "/ibholo create quests anarchy" in the hub opens that map's quests.
+  maps: []
+  disabled-maps: [hub]
+  currency: ""
+  daily-count: 3
+  weekly-count: 2
+  pool:
+    sell-daily:
+      period: daily
+      type: sell-money
+      target: 2000
+      name: "{t:q-name-sell-money}"
+      icon: GOLD_INGOT
+      reward: {money: 300, xp: 20}
+    mine-daily:
+      period: daily
+      type: mine
+      target: 64
+      name: "{t:q-name-mine}"
+      icon: IRON_PICKAXE
+      reward: {money: 250, xp: 20}
+    diamonds-daily:
+      period: daily
+      type: mine
+      filter: DIAMOND
+      target: 8
+      name: "{t:q-name-diamonds}"
+      icon: DIAMOND
+      reward: {money: 400, xp: 25}
+    kill-daily:
+      period: daily
+      type: kill
+      target: 30
+      name: "{t:q-name-kill}"
+      icon: IRON_SWORD
+      reward: {money: 250, xp: 20}
+    daily-claim:
+      period: daily
+      type: daily
+      target: 1
+      name: "{t:q-name-daily}"
+      icon: CHEST
+      reward: {money: 100, xp: 10}
+    casino-daily:
+      period: daily
+      type: casino-play
+      target: 5
+      name: "{t:q-name-casino}"
+      icon: GOLD_NUGGET
+      reward: {money: 150, xp: 15}
+    case-daily:
+      period: daily
+      type: case-open
+      target: 1
+      name: "{t:q-name-case}"
+      icon: TRIPWIRE_HOOK
+      reward: {money: 100, xp: 15}
+    sell-weekly:
+      period: weekly
+      type: sell-money
+      target: 25000
+      name: "{t:q-name-sell-money}"
+      icon: GOLD_BLOCK
+      reward: {money: 3000, xp: 100}
+    mine-weekly:
+      period: weekly
+      type: mine
+      target: 500
+      name: "{t:q-name-mine}"
+      icon: DIAMOND_PICKAXE
+      reward: {money: 2000, xp: 80}
+    kill-weekly:
+      period: weekly
+      type: kill
+      target: 300
+      name: "{t:q-name-kill}"
+      icon: DIAMOND_SWORD
+      reward: {money: 2000, xp: 80}
+    auction-sell-weekly:
+      period: weekly
+      type: auction-sell
+      target: 5
+      name: "{t:q-name-auction-sell}"
+      icon: ANVIL
+      reward: {money: 1500, xp: 80}
+    auction-buy-weekly:
+      period: weekly
+      type: auction-buy
+      target: 3
+      name: "{t:q-name-auction-buy}"
+      icon: EMERALD
+      reward: {money: 1000, xp: 60}
+    case-weekly:
+      period: weekly
+      type: case-open
+      target: 10
+      name: "{t:q-name-case}"
+      icon: TRIPWIRE_HOOK
+      reward:
+        xp: 80
+        commands: ["ibcase givekey %player% rare 1"]
+
+# ----------------------------------------------------------------------------
+#  Сезонный пропуск / Season pass (1.4.0)
+# ----------------------------------------------------------------------------
+# /pass — опыт за задания поднимает уровень (xp-per-level опыта на уровень). На каждом уровне награда бесплатной ветки
+# (free) и премиум-ветки (premium — для игроков с premium-permission). reset: monthly (каждый месяц), weekly, never.
+# Награда: money + currency, commands (от консоли, %player%), text — как показать в меню, icon.
+# Деньги забираются на карте (в хабе доллары не зачисляются — no-income-maps).
+#
+# /pass — quest XP raises the level (xp-per-level XP per level). Every level has a free reward and a premium reward
+# (for players with premium-permission). reset: monthly, weekly, never. A reward: money + currency, commands (console,
+# %player%), text — how to show it in the menu, icon. Money is claimed on a map (no dollars in the hub — no-income-maps).
+pass:
+  enabled: true
+  command: pass
+  aliases: [battlepass]
+  # mode: per-map — у каждой карты из maps свой пропуск: свой опыт (за задания этой карты), свои награды, деньги этой
+  #   карты. Карты не из списка (и disabled-maps) — без пропуска. Нужен только на Анархии — maps: [anarchy].
+  # mode: server — один пропуск на весь сервер: опыт за задания с любой карты; деньги — на карту, где игрок нажал
+  #   «забрать», а в хабе он выбирает карту кнопкой в чате.
+  # map-levels.<карта> — свои уровни и награды для карты (иначе общие levels).
+  # mode: per-map — every map from maps has its own pass: its own XP (from that map's quests), rewards and money of that
+  #   map. Maps not listed (and disabled-maps) have no pass. Only on Anarchy — maps: [anarchy].
+  # mode: server — one pass for the whole server: XP from quests on any map; money goes to the map where the player
+  #   clicks "claim", in the hub the player picks a map with a chat button.
+  # map-levels.<map> — own levels and rewards for a map (otherwise the shared levels).
+  mode: per-map
+  maps: []
+  disabled-maps: [hub]
+  map-levels: {}
+  reset: monthly
+  xp-per-level: 100
+  premium-permission: "group.vip"
+  premium-name: "VIP"
+  levels:
+    1:
+      free: {money: 200}
+      premium: {money: 10, currency: rubies, icon: EMERALD}
+    2:
+      free: {money: 300}
+      premium: {commands: ["ibcase givekey %player% common 1"], text: "{key:common}", icon: TRIPWIRE_HOOK}
+    3:
+      free: {commands: ["ibcase givekey %player% common 1"], text: "{key:common}", icon: TRIPWIRE_HOOK}
+      premium: {money: 1000}
+    4:
+      free: {money: 500}
+      premium: {money: 20, currency: rubies, icon: EMERALD}
+    5:
+      free: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}", icon: TRIPWIRE_HOOK}
+      premium: {commands: ["ibcase givekey %player% rare 2"], text: "2 × {key:rare}", icon: TRIPWIRE_HOOK}
+    6:
+      free: {money: 700}
+      premium: {money: 2000}
+    7:
+      free: {money: 15, currency: rubies, icon: EMERALD}
+      premium: {money: 30, currency: rubies, icon: EMERALD}
+    8:
+      free: {money: 1000}
+      premium: {commands: ["ibcase givekey %player% donate 1"], text: "{key:donate}", icon: TRIPWIRE_HOOK}
+    9:
+      free: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}", icon: TRIPWIRE_HOOK}
+      premium: {money: 5000}
+    10:
+      free: {money: 2000}
+      premium: {commands: ["ibcase givekey %player% legendary 1"], text: "{key:legendary}", icon: NETHER_STAR}
+
+# ----------------------------------------------------------------------------
+#  Экономические ивенты / Economy events (1.4.0)
+# ----------------------------------------------------------------------------
+# В дни days (MON…SUN, пусто — каждый день) с from до to действуют множители: earnings-multiplier (деньги за мобов и
+# руду), sell-multiplier (/sell), quest-xp-multiplier (опыт заданий), shop-discount (скидка % в донат-магазине),
+# casino-edge-minus (на сколько % меньше преимущество казино — «счастливый час»). maps — только на этих картах.
+# Начало и конец объявляются в чате; %ibeco_event_active%, %ibeco_event_left%, %ibeco_event_next%, %ibeco_event_next_in%.
+# Примеры выключены (enabled: false) — включите нужные.
+#
+# On days (MON…SUN, empty — every day) from `from` to `to` multipliers apply: earnings-multiplier (mob and ore money),
+# sell-multiplier (/sell), quest-xp-multiplier, shop-discount (% off in the donation shop), casino-edge-minus (how many %
+# lower the casino house edge — a "happy hour"). maps — only these maps. Start and end are announced in chat.
+# The examples are off (enabled: false) — turn on the ones you want.
+economy-events:
+  enabled: true
+  announce: true
+  # /events и клик по голограмме eco-event: chat — список в чат, menu — меню с иконками
+  # /events and a click on the eco-event hologram: chat — a list in chat, menu — a menu with icons
+  click: chat
+  command: events
+  aliases: [ecoevents]
+  list:
+    double-weekend:
+      enabled: false
+      name: "{t:ev-name-weekend}"
+      days: [SAT, SUN]
+      from: "00:00"
+      to: "23:59"
+      earnings-multiplier: 2
+      quest-xp-multiplier: 2
+      maps: []
+    friday-sale:
+      enabled: false
+      name: "{t:ev-name-sale}"
+      days: [FRI]
+      from: "18:00"
+      to: "22:00"
+      shop-discount: 20
+      maps: []
+    happy-hour:
+      enabled: false
+      name: "{t:ev-name-happy}"
+      days: []
+      from: "21:00"
+      to: "22:00"
+      casino-edge-minus: 5
+      sell-multiplier: 1.2
+      maps: []

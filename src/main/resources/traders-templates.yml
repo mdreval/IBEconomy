@@ -5,12 +5,14 @@
 #   /ibtrader create miner ore-buyer     — скупщик руды (заготовка)
 #   /ibtrader create bob villager        — пустой житель, товары добавляются командами
 # Заготовки (presets) ниже: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor,
-# privat-seller, lottery, croupier (казино), coin-merchant. Свои заготовки можно дописать сюда же.
+# privat-seller, lottery, croupier (казино), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper,
+# event-herald, shop-clerk, case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift. Свои заготовки можно дописать сюда же.
 #
 # Режимы (mode):
 #   shop     — меню: игрок покупает (buy) и продаёт (sell) за деньги карты, где стоит торговец
 #   merchant — окно жителя: вещь за вещь; цена может быть в монетах IB Economy: "coin:10x5" (5 монет по 10)
-#   action   — «служащий»: клик открывает меню плагина (action: bank, exchange, realty, privat-shop, lottery, daily, top...)
+#   action   — «служащий»: клик открывает меню плагина (action: bank, exchange, realty, privat-shop, lottery, daily, top,
+#              auction, mail, quests, pass, events, shop, case:<кейс>, casino, sell, bounty, insurance...)
 #
 # Товар (offers):
 #   item     — DIAMOND или предмет целиком (сохраняется командой /ibtrader additem из руки, с названием и чарами)
@@ -30,12 +32,14 @@
 #   /ibtrader create miner ore-buyer     — an ore buyer (preset)
 #   /ibtrader create bob villager        — an empty villager, add goods with commands
 # Presets below: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor, privat-seller,
-# lottery, croupier (casino), coin-merchant. Add your own presets here.
+# lottery, croupier (casino), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper, event-herald, shop-clerk,
+# case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift. Add your own presets here.
 #
 # Modes:
 #   shop     — a menu: the player buys (buy) and sells (sell) for the money of the map the trader stands on
 #   merchant — the villager trade window: item for item; a cost can be IB Economy coins: "coin:10x5" (5 coins of 10)
-#   action   — a "clerk": a click opens a plugin menu (action: bank, exchange, realty, privat-shop, lottery, daily, top...)
+#   action   — a "clerk": a click opens a plugin menu (action: bank, exchange, realty, privat-shop, lottery, daily, top,
+#              auction, mail, quests, pass, events, shop, case:<case>, casino, sell, bounty, insurance...)
 #
 # Offer:
 #   item     — DIAMOND or a whole item (saved from your hand by /ibtrader additem, with name and enchantments)
@@ -208,3 +212,100 @@ presets:
       - {result: "GOLDEN_APPLE:1", cost: "coin:10x5"}
       - {result: "EXPERIENCE_BOTTLE:8", cost: "coin:10x3"}
       - {result: "ENDER_PEARL:4", cost: "coin:10x4"}
+  # ---------------------------------------------------------------- 1.4.0: служащие для новых и старых меню / clerks for new and older menus
+  # С картой: /ibtrader set <id> action auction:anarchy (так же quests:, pass:, shop:) — меню этой карты, даже в хабе.
+  # With a map: /ibtrader set <id> action auction:anarchy (also quests:, pass:, shop:) — that map's menu, even in the hub.
+  auctioneer:
+    name: "{t:trader-preset-auctioneer}"   # trader-preset-auctioneer: «Аукционист» / "Auctioneer"
+    entity: VILLAGER
+    profession: LIBRARIAN
+    villager-type: DESERT
+    mode: action
+    action: auction
+    subtitle: ["{t:trader-sub-auctioneer}"]   # trader-sub-auctioneer: «Аукцион карты» / "The map auction"
+  # postman
+  postman:
+    name: "{t:trader-preset-postman}"   # trader-preset-postman: «Почтальон» / "Postman"
+    entity: VILLAGER
+    profession: CARTOGRAPHER
+    villager-type: TAIGA
+    mode: action
+    action: mail
+    subtitle: ["{t:trader-sub-postman}"]   # trader-sub-postman: «Ваша почта и посылки» / "Your mail and parcels"
+  # quest-giver
+  quest-giver:
+    name: "{t:trader-preset-quest-giver}"   # trader-preset-quest-giver: «Задания» / "Quest giver"
+    entity: VILLAGER
+    profession: LIBRARIAN
+    villager-type: PLAINS
+    mode: action
+    action: quests
+    subtitle: ["{t:trader-sub-quest-giver}"]   # trader-sub-quest-giver: «Ежедневные и еженедельные задания» / "Daily and weekly quests"
+  # pass-keeper
+  pass-keeper:
+    name: "{t:trader-preset-pass-keeper}"   # trader-preset-pass-keeper: «Сезонный пропуск» / "Season pass"
+    entity: VILLAGER
+    profession: CLERIC
+    villager-type: SNOW
+    mode: action
+    action: pass
+    subtitle: ["{t:trader-sub-pass-keeper}"]   # trader-sub-pass-keeper: «Награды сезона» / "Season rewards"
+  # event-herald
+  event-herald:
+    name: "{t:trader-preset-event-herald}"   # trader-preset-event-herald: «Глашатай» / "Herald"
+    entity: WANDERING_TRADER
+    mode: action
+    action: events
+    subtitle: ["{t:trader-sub-event-herald}"]   # trader-sub-event-herald: «Экономические ивенты» / "Economy events"
+  # shop-clerk
+  shop-clerk:
+    name: "{t:trader-preset-shop-clerk}"   # trader-preset-shop-clerk: «Донат-магазин» / "Donation shop"
+    entity: VILLAGER
+    profession: WEAPONSMITH
+    villager-type: SAVANNA
+    mode: action
+    action: shop
+    subtitle: ["{t:trader-sub-shop-clerk}"]   # trader-sub-shop-clerk: «Ключи, киты и привилегии» / "Keys, kits and privileges"
+  # case-keeper
+  case-keeper:
+    name: "{t:trader-preset-case-keeper}"   # trader-preset-case-keeper: «Хранитель кейсов» / "Case keeper"
+    entity: PIGLIN
+    mode: action
+    action: case:common   # case:<кейс> — свой кейс из cases.yml / your case from cases.yml
+    subtitle: ["{t:trader-sub-case-keeper}"]   # trader-sub-case-keeper: «Открыть кейс» / "Open a case"
+  # buyer
+  buyer:
+    name: "{t:trader-preset-buyer}"   # trader-preset-buyer: «Скупщик» / "Buyer"
+    entity: VILLAGER
+    profession: FARMER
+    villager-type: PLAINS
+    mode: action
+    action: sell
+    subtitle: ["{t:trader-sub-buyer}"]   # trader-sub-buyer: «Продать всё из инвентаря» / "Sell your inventory"
+  # bounty-hunter
+  bounty-hunter:
+    name: "{t:trader-preset-bounty-hunter}"   # trader-preset-bounty-hunter: «Охотник за головами» / "Bounty hunter"
+    entity: VILLAGER
+    profession: BUTCHER
+    villager-type: SWAMP
+    mode: action
+    action: bounty
+    subtitle: ["{t:trader-sub-bounty-hunter}"]   # trader-sub-bounty-hunter: «Награды за головы» / "Bounties"
+  # insurance-agent
+  insurance-agent:
+    name: "{t:trader-preset-insurance-agent}"   # trader-preset-insurance-agent: «Страховщик» / "Insurance agent"
+    entity: VILLAGER
+    profession: CLERIC
+    villager-type: PLAINS
+    mode: action
+    action: insurance
+    subtitle: ["{t:trader-sub-insurance-agent}"]   # trader-sub-insurance-agent: «Страховка вещей» / "Item insurance"
+  # daily-gift
+  daily-gift:
+    name: "{t:trader-preset-daily-gift}"   # trader-preset-daily-gift: «Ежедневный подарок» / "Daily gift"
+    entity: VILLAGER
+    profession: SHEPHERD
+    villager-type: TAIGA
+    mode: action
+    action: daily
+    subtitle: ["{t:trader-sub-daily-gift}"]   # trader-sub-daily-gift: «Награда каждый день» / "A reward every day"

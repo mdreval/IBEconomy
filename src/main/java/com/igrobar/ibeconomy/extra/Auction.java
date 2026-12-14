@@ -1,0 +1,1537 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.TxType;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.feature.ConfirmMenu;
+import com.igrobar.ibeconomy.util.Money;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+/**
+ * Аукцион (1.4.0): у каждой карты свой рынок — предметы и деньги этой карты. Продажа по цене или ставками, категории,
+ * поиск, сортировка, витрина игрока, почтовый ящик (купленное, снятое, истёкшее, посылки /mail send). Лимит лотов и
+ * налог — по лестнице прав (group.vip … group.ultra). На картах из disabled-maps (хаб) не открывается.
+ * Auction (1.4.0): every map has its own market — that map's items and money. Fixed price or bids, categories, search,
+ * sorting, a player's store, a mailbox (bought, removed, expired, parcels /mail send). Listing limit and tax follow a
+ * permission ladder (group.vip … group.ultra). Doesn't open on disabled-maps (the hub).
+ */
+public final class Auction extends Feature implements Listener {
+    /** Лот. bid — ставки (price — текущая ставка или стартовая цена). / A lot. bid — bidding (price — the current bid or the start). */
+    static final class Lot {
+        long id;
+        UUID seller;
+        String sellerName;
+        String group;
+        String currency;
+        BigDecimal price;
+        boolean bid;
+        UUID bidder;
+        String bidderName;
+        String item;
+        long created;
+        long until;
+    }
+
+    /** Письмо: предмет (или null — только записка) на карте group. / A mail entry: an item (or null — a note) on map group. */
+    static final class Mail {
+        long id;
+        String group;
+        String item;
+        String from;
+        String reason;
+        long time;
+    }
+
+    /** Что игрок смотрит в меню. / What the player looks at in the menu. */
+    static final class View {
+        String category = "all";
+        String sort = "new";
+        String search = "";
+        UUID seller;
+        String sellerName;
+        int page;
+        int mailPage;
+        /** Карта, чей аукцион открыт (голограмма или кнопка с картой); null — карта игрока. / The viewed map; null — the player's map. */
+        String group;
+    }
+
+    static final List<String> CATEGORIES = List.of("all", "blocks", "tools", "weapons", "armor", "food", "potions", "enchanted", "misc");
+    static final List<String> SORTS = List.of("new", "cheap", "expensive", "ending");
+
+    private final Map<Long, Lot> lots = new ConcurrentHashMap<>();
+    private final Map<UUID, List<Mail>> mail = new ConcurrentHashMap<>();
+    private final Map<UUID, View> views = new ConcurrentHashMap<>();
+    private long nextId = 1;
+    private boolean loaded;
+
+    public Auction(IBEconomy plugin) {
+        super(plugin);
+    }
+
+    @Override
+    protected String path() {
+        return "auction";
+    }
+
+    private File file() {
+        return new File(this.plugin.getDataFolder(), "auction-data.yml");
+    }
+
+    @Override
+    protected void reloaded() {
+        if (!this.loaded) {
+            this.load();
+            this.loaded = true;
+        }
+    }
+
+    // ------------------------------------------------------------------ storage
+
+    private synchronized void load() {
+        File file = this.file();
+        if (!file.isFile()) {
+            return;
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        this.nextId = yaml.getLong("next-id", 1);
+        ConfigurationSection lotsSection = yaml.getConfigurationSection("lots");
+        if (lotsSection != null) {
+            for (String key : lotsSection.getKeys(false)) {
+                ConfigurationSection s = lotsSection.getConfigurationSection(key);
+                if (s == null) {
+                    continue;
+                }
+                try {
+                    Lot lot = new Lot();
+                    lot.id = Long.parseLong(key);
+                    lot.seller = UUID.fromString(s.getString("seller"));
+                    lot.sellerName = s.getString("seller-name", "?");
+                    lot.group = s.getString("map", "");
+                    lot.currency = s.getString("currency", "");
+                    lot.price = Money.parse(s.getString("price", "0"));
+                    lot.bid = s.getBoolean("bid");
+                    String bidder = s.getString("bidder", "");
+                    lot.bidder = bidder.isEmpty() ? null : UUID.fromString(bidder);
+                    lot.bidderName = s.getString("bidder-name", "");
+                    lot.item = s.getString("item");
+                    lot.created = s.getLong("created");
+                    lot.until = s.getLong("until");
+                    this.lots.put(lot.id, lot);
+                } catch (RuntimeException exception) {
+                    this.plugin.getLogger().warning("auction-data.yml: bad lot " + key);
+                }
+            }
+        }
+        ConfigurationSection mailSection = yaml.getConfigurationSection("mail");
+        if (mailSection != null) {
+            for (String owner : mailSection.getKeys(false)) {
+                List<Mail> list = new ArrayList<>();
+                for (Map<?, ?> raw : mailSection.getMapList(owner)) {
+                    Mail entry = new Mail();
+                    entry.id = Long.parseLong(String.valueOf(raw.get("id")));
+                    entry.group = String.valueOf(raw.get("map"));
+                    Object item = raw.get("item");
+                    entry.item = item == null ? null : String.valueOf(item);
+                    entry.from = String.valueOf(raw.get("from"));
+                    entry.reason = String.valueOf(raw.get("reason"));
+                    entry.time = Long.parseLong(String.valueOf(raw.get("time")));
+                    list.add(entry);
+                }
+                try {
+                    this.mail.put(UUID.fromString(owner), list);
+                } catch (IllegalArgumentException ignored) {
+                    // не UUID / not a UUID
+                }
+            }
+        }
+    }
+
+    /** Сохранить всё (снимок под замком, запись в фоне). / Save everything (snapshot under the lock, write in the background). */
+    private void save() {
+        String text;
+        synchronized (this) {
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.set("next-id", this.nextId);
+            for (Lot lot : this.lots.values()) {
+                String p = "lots." + lot.id + ".";
+                yaml.set(p + "seller", lot.seller.toString());
+                yaml.set(p + "seller-name", lot.sellerName);
+                yaml.set(p + "map", lot.group);
+                yaml.set(p + "currency", lot.currency);
+                yaml.set(p + "price", lot.price.toPlainString());
+                yaml.set(p + "bid", lot.bid);
+                yaml.set(p + "bidder", lot.bidder == null ? "" : lot.bidder.toString());
+                yaml.set(p + "bidder-name", lot.bidderName == null ? "" : lot.bidderName);
+                yaml.set(p + "item", lot.item);
+                yaml.set(p + "created", lot.created);
+                yaml.set(p + "until", lot.until);
+            }
+            for (Map.Entry<UUID, List<Mail>> entry : this.mail.entrySet()) {
+                if (entry.getValue().isEmpty()) {
+                    continue;
+                }
+                List<Map<String, Object>> list = new ArrayList<>();
+                for (Mail m : entry.getValue()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("id", m.id);
+                    row.put("map", m.group);
+                    if (m.item != null) {
+                        row.put("item", m.item);
+                    }
+                    row.put("from", m.from);
+                    row.put("reason", m.reason);
+                    row.put("time", m.time);
+                    list.add(row);
+                }
+                yaml.set("mail." + entry.getKey(), list);
+            }
+            text = yaml.saveToString();
+        }
+        File file = this.file();
+        this.plugin.tasks().async(() -> {
+            synchronized (Auction.class) {
+                try {
+                    File temp = new File(file.getParentFile(), file.getName() + ".tmp");
+                    java.nio.file.Files.writeString(temp.toPath(), text, java.nio.charset.StandardCharsets.UTF_8);
+                    java.nio.file.Files.move(temp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.io.IOException exception) {
+                    try {
+                        java.nio.file.Files.writeString(file.toPath(), text, java.nio.charset.StandardCharsets.UTF_8);
+                    } catch (java.io.IOException again) {
+                        this.plugin.getLogger().warning("Could not save auction-data.yml: " + again.getMessage());
+                    }
+                }
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ settings
+
+    /** Аукцион открыт на этой карте. / The auction is open on this map. */
+    boolean mapAllowed(String group) {
+        return group != null && !"default".equalsIgnoreCase(group) && !this.onMap(this.list("disabled-maps"), group);
+    }
+
+    List<String> allowedMaps() {
+        List<String> out = new ArrayList<>();
+        for (String group : this.plugin.service().groups().asMap().keySet()) {
+            if (this.mapAllowed(group)) {
+                out.add(group);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Открыть аукцион карты (кнопка, голограмма, NPC с картой). Выставлять лоты можно только на самой карте.
+     * Open a map's auction (a button, hologram or NPC with a map). Lots can be listed only on the map itself.
+     */
+    public void openMap(Player player, String map) {
+        String group = MapPick.resolve(this.plugin, map);
+        if (group == null || !this.mapAllowed(group)) {
+            String here = group == null ? this.plugin.service().groupOf(player.getUniqueId()) : group;
+            this.send(player, "ah-map-off", "%map%", this.plugin.groupDisplayName(here, player), "%maps%", this.openMaps(player));
+            return;
+        }
+        View view = this.view(player);
+        view.group = group.equalsIgnoreCase(this.plugin.service().groupOf(player.getUniqueId())) ? null : group;
+        view.seller = null;
+        view.sellerName = null;
+        view.page = 0;
+        this.browse(player);
+    }
+
+    /** Карта открытого аукциона. / The map of the open auction. */
+    String viewGroup(Player player) {
+        View view = this.view(player);
+        return view.group != null ? view.group : this.plugin.service().groupOf(player.getUniqueId());
+    }
+
+    /** Можно ли покупать лот этой карты: игрок на ней или открыл её аукцион. / Whether the player may buy on that map. */
+    boolean canTrade(Player player, String lotGroup) {
+        return lotGroup.equalsIgnoreCase(this.plugin.service().groupOf(player.getUniqueId())) || lotGroup.equalsIgnoreCase(this.viewGroup(player));
+    }
+
+    /** Названия карт, где аукцион работает. / The names of maps with an auction. */
+    String openMaps(CommandSender viewer) {
+        List<String> names = new ArrayList<>();
+        for (String group : this.plugin.service().groups().asMap().keySet()) {
+            if (this.mapAllowed(group)) {
+                names.add(this.plugin.groupDisplayName(group, viewer));
+            }
+        }
+        return names.isEmpty() ? "-" : String.join("&7, &f", names);
+    }
+
+    /** Валюты, за которые можно продавать (первая — по умолчанию). / Currencies to sell for (the first is the default). */
+    List<Currency> currencies() {
+        List<Currency> out = new ArrayList<>();
+        for (String id : this.list("currencies")) {
+            Currency currency = this.plugin.service().currencyManager().get(id);
+            if (currency != null && !out.contains(currency)) {
+                out.add(currency);
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(this.plugin.service().currencyManager().primary());
+        }
+        return out;
+    }
+
+    /** Лестница прав: "право" → число, плюс default. / A permission ladder: "permission" → number, plus default. */
+    static Map<String, Double> ladder(ConfigurationSection section) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        if (section == null) {
+            return out;
+        }
+        // точка в праве (group.vip) — для Bukkit вложенный раздел, берём листья / dotted keys are nested for Bukkit
+        for (String key : section.getKeys(true)) {
+            if (!section.isConfigurationSection(key)) {
+                out.put(key, section.getDouble(key));
+            }
+        }
+        return out;
+    }
+
+    /** Значение лестницы для игрока: max (лимиты) или min (налог) среди его прав и default. / The ladder value for a player. */
+    static double ladderValue(Map<String, Double> ladder, java.util.function.Predicate<String> has, boolean highest, double fallback) {
+        double value = ladder.getOrDefault("default", fallback);
+        for (Map.Entry<String, Double> entry : ladder.entrySet()) {
+            if (entry.getKey().equals("default") || !has.test(entry.getKey())) {
+                continue;
+            }
+            value = highest ? Math.max(value, entry.getValue()) : Math.min(value, entry.getValue());
+        }
+        return value;
+    }
+
+    int limit(Player player) {
+        return (int) ladderValue(ladder(this.config.getConfigurationSection("limits")), player::hasPermission, true, 5);
+    }
+
+    double tax(Player player) {
+        return ladderValue(ladder(this.config.getConfigurationSection("tax")), player::hasPermission, false, 5);
+    }
+
+    /** Налог продавца, когда его нет в сети (по сохранённому при выставлении). / Tax for an offline seller. */
+    double taxOf(UUID seller) {
+        Player online = Bukkit.getPlayer(seller);
+        if (online != null) {
+            return this.tax(online);
+        }
+        return ladderValue(ladder(this.config.getConfigurationSection("tax")), key -> false, false, 5);
+    }
+
+    BigDecimal priceLimit(Currency currency, String which) {
+        BigDecimal value = Money.parse(this.config.getString("price-limits." + currency.id() + "." + which, "0"));
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    boolean blacklisted(ItemStack item) {
+        for (String name : this.list("blacklist")) {
+            if (item.getType().name().equalsIgnoreCase(name.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    long durationMillis(boolean bid) {
+        double hours = this.config.getDouble(bid ? "bid-duration-hours" : "duration-hours", bid ? 24 : 48);
+        return (long) (Math.max(0.05, hours) * 3_600_000L);
+    }
+
+    /** Категория предмета. / The item's category. */
+    static String category(ItemStack item) {
+        Material type = item.getType();
+        String name = type.name();
+        ItemMeta meta = item.getItemMeta();
+        if (type == Material.ENCHANTED_BOOK || (meta != null && meta.hasEnchants())) {
+            return "enchanted";
+        }
+        if (name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE") || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")
+                || type == Material.SHIELD || type == Material.ELYTRA || name.endsWith("_HORSE_ARMOR")) {
+            return "armor";
+        }
+        if (name.endsWith("_SWORD") || type == Material.BOW || type == Material.CROSSBOW || type == Material.TRIDENT || name.equals("MACE")
+                || type == Material.ARROW || name.endsWith("_ARROW")) {
+            return "weapons";
+        }
+        if (name.endsWith("_PICKAXE") || name.endsWith("_AXE") || name.endsWith("_SHOVEL") || name.endsWith("_HOE") || type == Material.SHEARS
+                || type == Material.FISHING_ROD || type == Material.FLINT_AND_STEEL || name.endsWith("BRUSH")) {
+            return "tools";
+        }
+        if (name.contains("POTION") || type == Material.EXPERIENCE_BOTTLE) {
+            return "potions";
+        }
+        if (type.isEdible()) {
+            return "food";
+        }
+        if (type.isBlock()) {
+            return "blocks";
+        }
+        return "misc";
+    }
+
+    static String itemName(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) {
+            return meta.getDisplayName();
+        }
+        String name = item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /** Следующая минимальная ставка. / The next minimal bid. */
+    BigDecimal nextBid(Lot lot, Currency currency) {
+        if (lot.bidder == null) {
+            return lot.price;
+        }
+        BigDecimal step = lot.price.multiply(BigDecimal.valueOf(this.config.getDouble("bid-step-percent", 5))).divide(BigDecimal.valueOf(100), 8, RoundingMode.UP);
+        BigDecimal next = currency.scale(lot.price.add(step));
+        if (next.compareTo(lot.price) <= 0) {
+            next = lot.price.add(BigDecimal.ONE); // шаг меньше копейки — хотя бы +1 / a step below one unit — at least +1
+        }
+        return next;
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    @Override
+    public List<BaseCommand> commands() {
+        Auction auction = this;
+        List<BaseCommand> list = new ArrayList<>();
+        list.add(new BaseCommand(this.plugin, this.commandName("ah"), this.commandAliases(List.of("auction")), "ibeconomy.auction") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                auction.command(sender, label, args);
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                return auction.complete(sender, args);
+            }
+        });
+        String mailName = this.config.getString("mail-command", "mail");
+        if (mailName != null && !mailName.isBlank()) {
+            list.add(new BaseCommand(this.plugin, mailName, this.config.getStringList("mail-aliases"), "ibeconomy.auction") {
+                @Override
+                protected void run(CommandSender sender, String label, String[] args) {
+                    auction.mailCommand(sender, label, args);
+                }
+
+                @Override
+                protected List<String> complete(CommandSender sender, String[] args) {
+                    if (args.length == 1) {
+                        return List.of("send");
+                    }
+                    return args.length == 2 && args[0].equalsIgnoreCase("send") ? null : List.of();
+                }
+            });
+        }
+        return list;
+    }
+
+    List<String> complete(CommandSender sender, String[] args) {
+        if (args.length == 1) {
+            List<String> out = new ArrayList<>(List.of("sell", "bid", "player", "search", "my", "mail"));
+            if (sender.hasPermission("ibeconomy.auction.admin")) {
+                out.add("admin");
+            }
+            return out;
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if ((sub.equals("sell") && args.length == 4) || (sub.equals("bid") && args.length == 3)) {
+            return this.currencies().stream().map(Currency::id).toList();
+        }
+        if ((sub.equals("sell") || sub.equals("bid")) && args.length == 2) {
+            return List.of("<price>");
+        }
+        if (sub.equals("sell") && args.length == 3) {
+            return List.of("1", "16", "32", "64");
+        }
+        if (sub.equals("player") && args.length == 2) {
+            return null;
+        }
+        if (sub.equals("admin") && sender.hasPermission("ibeconomy.auction.admin")) {
+            if (args.length == 2) {
+                return List.of("remove", "list", "clear");
+            }
+            if (args.length == 3 && args[1].equalsIgnoreCase("remove")) {
+                return this.lots.keySet().stream().map(String::valueOf).toList();
+            }
+            if (args.length == 3) {
+                return null;
+            }
+        }
+        return List.of();
+    }
+
+    void command(CommandSender sender, String label, String[] args) {
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("admin")) {
+            this.admin(sender, label, args);
+            return;
+        }
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        String group = this.plugin.service().groupOf(player.getUniqueId());
+        // /ah anarchy — аукцион карты Анархия (из хаба тоже): смотреть, покупать, ставить
+        // /ah anarchy — the Anarchy auction (from the hub too): browse, buy, bid
+        String asMap = args.length == 1 && !List.of("sell", "bid", "auction", "player", "search", "my", "mail", "help", "?").contains(sub)
+                ? MapPick.resolve(this.plugin, args[0]) : null;
+        if (asMap != null) {
+            this.openMap(player, asMap);
+            return;
+        }
+        if (!this.mapAllowed(group)) {
+            // хаб: аукцион не открывается, подсказка и кнопки карт / the hub: closed, a hint and map buttons
+            this.send(player, "ah-map-off", "%map%", this.plugin.groupDisplayName(group, player), "%maps%", this.openMaps(player));
+            MapPick.offer(this.plugin, player, this.allowedMaps(), m -> "/" + label + " " + m);
+            return;
+        }
+        this.view(player).group = null;
+        switch (sub) {
+            case "sell" -> this.sell(player, label, args, false);
+            case "bid", "auction" -> this.sell(player, label, args, true);
+            case "player" -> {
+                if (args.length < 2) {
+                    this.send(player, "ah-usage", "%label%", label);
+                    return;
+                }
+                OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                View view = this.view(player);
+                view.seller = target.getUniqueId();
+                view.sellerName = target.getName() == null ? args[1] : target.getName();
+                view.page = 0;
+                this.browse(player);
+            }
+            case "search" -> {
+                View view = this.view(player);
+                view.search = args.length > 1 ? String.join(" ", java.util.Arrays.asList(args).subList(1, args.length)).toLowerCase(Locale.ROOT) : "";
+                view.page = 0;
+                this.browse(player);
+            }
+            case "my" -> this.myLots(player);
+            case "mail" -> this.mailbox(player);
+            case "help", "?" -> this.send(player, "ah-usage", "%label%", label);
+            default -> {
+                View view = this.view(player);
+                view.seller = null;
+                view.sellerName = null;
+                this.browse(player);
+            }
+        }
+    }
+
+    private View view(Player player) {
+        return this.views.computeIfAbsent(player.getUniqueId(), uuid -> new View());
+    }
+
+    // ------------------------------------------------------------------ selling
+
+    private long activeLots(UUID uuid) {
+        return this.lots.values().stream().filter(lot -> lot.seller.equals(uuid)).count();
+    }
+
+    void sell(Player player, String label, String[] args, boolean bid) {
+        if (this.blocked(player)) {
+            return;
+        }
+        if (args.length < 2) {
+            this.send(player, "ah-usage", "%label%", label);
+            return;
+        }
+        BigDecimal price = Money.parse(args[1]);
+        int argCurrency = bid ? 2 : 3;
+        Currency currency = this.currencies().get(0);
+        if (args.length > argCurrency) {
+            Currency chosen = this.plugin.service().currencyManager().get(args[argCurrency]);
+            if (chosen == null || !this.currencies().contains(chosen)) {
+                this.send(player, "ah-bad-currency", "%currencies%", String.join(", ", this.currencies().stream().map(Currency::id).toList()));
+                return;
+            }
+            currency = chosen;
+        }
+        if (price == null || price.signum() <= 0) {
+            this.send(player, "invalid-amount", "%input%", args[1]);
+            return;
+        }
+        price = currency.scale(price);
+        BigDecimal min = this.priceLimit(currency, "min");
+        BigDecimal max = this.priceLimit(currency, "max");
+        if (min.signum() > 0 && price.compareTo(min) < 0 || max.signum() > 0 && price.compareTo(max) > 0) {
+            this.send(player, "ah-price-range", "%min%", currency.format(min), "%max%", max.signum() > 0 ? currency.format(max) : "∞");
+            return;
+        }
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        if (hand == null || hand.getType() == Material.AIR || hand.getAmount() <= 0) {
+            this.send(player, "ah-empty-hand");
+            return;
+        }
+        if (this.blacklisted(hand)) {
+            this.send(player, "ah-blacklisted");
+            return;
+        }
+        int amount = hand.getAmount();
+        if (!bid && args.length > 2) {
+            amount = (int) number(args[2], -1);
+            if (amount < 1 || amount > hand.getAmount()) {
+                this.send(player, "invalid-amount", "%input%", args[2]);
+                return;
+            }
+        }
+        int limit = this.limit(player);
+        if (this.activeLots(player.getUniqueId()) >= limit) {
+            this.send(player, "ah-limit", "%limit%", String.valueOf(limit));
+            return;
+        }
+        // взять предмет сейчас, в потоке игрока / take the item now, on the player's thread
+        ItemStack lotItem = hand.clone();
+        lotItem.setAmount(amount);
+        if (amount >= hand.getAmount()) {
+            player.getInventory().setItemInMainHand(null);
+        } else {
+            hand.setAmount(hand.getAmount() - amount);
+        }
+        String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
+        String map = this.plugin.service().groupOf(player.getUniqueId());
+        BigDecimal fee = percent(price, BigDecimal.valueOf(this.config.getDouble("listing-fee-percent", 0)));
+        fee = currency.scale(fee);
+        BigDecimal finalPrice = price;
+        Currency finalCurrency = currency;
+        BigDecimal finalFee = fee;
+        this.plugin.tasks().async(() -> {
+            if (finalFee.signum() > 0) {
+                if (!this.accounts().withdraw(player.getUniqueId(), finalCurrency, group, finalFee, TxType.AUCTION_FEE, player.getName(), null, "auction fee").success()) {
+                    this.send(player, "ah-no-fee", "%fee%", finalCurrency.format(finalFee));
+                    this.giveBack(player, map, lotItem, "ah-reason-returned");
+                    return;
+                }
+                this.treasury().collect("auction", finalCurrency, group, finalFee, "listing fee");
+            }
+            Lot lot = new Lot();
+            synchronized (this) {
+                lot.id = this.nextId++;
+            }
+            lot.seller = player.getUniqueId();
+            lot.sellerName = player.getName();
+            lot.group = map;
+            lot.currency = finalCurrency.id();
+            lot.price = finalPrice;
+            lot.bid = bid;
+            lot.item = Signs.encode(lotItem);
+            lot.created = System.currentTimeMillis();
+            lot.until = lot.created + this.durationMillis(bid);
+            this.lots.put(lot.id, lot);
+            this.save();
+            this.send(player, bid ? "ah-listed-bid" : "ah-listed", "%item%", itemName(lotItem), "%amount%", String.valueOf(lotItem.getAmount()),
+                    "%price%", finalCurrency.format(finalPrice), "%time%", duration(lot.until - lot.created));
+            this.plugin.audit(player.getName() + " listed #" + lot.id + " " + lotItem.getType() + "x" + lotItem.getAmount() + " for " + finalPrice.toPlainString()
+                    + " " + finalCurrency.id() + (bid ? " (bid)" : "") + " on " + map);
+            this.announce(lot, lotItem, finalCurrency);
+        });
+    }
+
+    private void announce(Lot lot, ItemStack item, Currency currency) {
+        BigDecimal from = Money.parse(this.config.getString("announce-from", "0"));
+        if (!this.config.getBoolean("announce", false) || from == null || lot.price.compareTo(from) < 0) {
+            return;
+        }
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (lot.group.equalsIgnoreCase(this.plugin.service().groupOf(online.getUniqueId()))) {
+                this.send(online, "ah-announce", "%player%", lot.sellerName, "%item%", itemName(item), "%amount%", String.valueOf(item.getAmount()),
+                        "%price%", currency.format(lot.price));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ menus
+
+    private List<Lot> filtered(Player player, View view) {
+        String group = this.viewGroup(player);
+        List<Lot> list = new ArrayList<>();
+        for (Lot lot : this.lots.values()) {
+            if (!lot.group.equalsIgnoreCase(group) || (view.seller != null && !lot.seller.equals(view.seller))) {
+                continue;
+            }
+            ItemStack item = Signs.decode(lot.item);
+            if (item == null) {
+                continue;
+            }
+            if (!view.category.equals("all") && !category(item).equals(view.category)) {
+                continue;
+            }
+            if (!view.search.isEmpty()) {
+                String text = (item.getType().name().replace('_', ' ') + " " + Text.strip(Text.color(itemName(item))) + " " + lot.sellerName).toLowerCase(Locale.ROOT);
+                if (!text.contains(view.search)) {
+                    continue;
+                }
+            }
+            list.add(lot);
+        }
+        Comparator<Lot> order = switch (view.sort) {
+            case "cheap" -> Comparator.comparing((Lot lot) -> lot.price);
+            case "expensive" -> Comparator.comparing((Lot lot) -> lot.price).reversed();
+            case "ending" -> Comparator.comparingLong((Lot lot) -> lot.until);
+            default -> Comparator.comparingLong((Lot lot) -> lot.created).reversed();
+        };
+        list.sort(order);
+        return list;
+    }
+
+    private ItemStack lotIcon(Player player, Lot lot, boolean own) {
+        ItemStack item = Signs.decode(lot.item);
+        if (item == null) {
+            item = new ItemStack(Material.BARRIER);
+        }
+        Currency currency = this.currency(lot.currency);
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.add(Text.color("&8&m                    "));
+        lore.add(this.plugin.lang().get(player, "ah-lore-seller", "%player%", lot.sellerName));
+        if (lot.bid) {
+            lore.add(this.plugin.lang().get(player, lot.bidder == null ? "ah-lore-start" : "ah-lore-bid", "%price%", currency.format(lot.price),
+                    "%player%", lot.bidderName == null ? "" : lot.bidderName));
+        } else {
+            lore.add(this.plugin.lang().get(player, "ah-lore-price", "%price%", currency.format(lot.price)));
+        }
+        lore.add(this.plugin.lang().get(player, "ah-lore-left", "%time%", duration(lot.until - System.currentTimeMillis())));
+        lore.add("");
+        if (own) {
+            lore.add(this.plugin.lang().get(player, lot.bid && lot.bidder != null ? "ah-lore-own-bids" : (lot.bid ? "ah-lore-own-bid" : "ah-lore-own")));
+        } else if (lot.bid) {
+            lore.add(this.plugin.lang().get(player, "ah-lore-click-bid", "%price%", currency.format(this.nextBid(lot, currency))));
+        } else {
+            lore.add(this.plugin.lang().get(player, "ah-lore-click-buy"));
+        }
+        if (player.hasPermission("ibeconomy.auction.admin")) {
+            lore.add(Text.color("&8#" + lot.id));
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    void browse(Player player) {
+        View view = this.view(player);
+        String group = this.viewGroup(player);
+        List<Lot> list = this.filtered(player, view);
+        int pages = Math.max(1, (list.size() + INNER.length - 1) / INNER.length);
+        view.page = Math.max(0, Math.min(view.page, pages - 1));
+        String title = this.plugin.lang().get(player, view.seller == null ? "ah-title" : "ah-title-player", "%map%",
+                this.plugin.groupDisplayName(group, player), "%player%", view.sellerName == null ? "" : view.sellerName,
+                "%page%", String.valueOf(view.page + 1), "%pages%", String.valueOf(pages));
+        Menu menu = new Menu(6, title);
+        int mails = this.mailOf(player.getUniqueId()).size();
+        this.frame(menu, mails > 0 ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE);
+        for (int i = 0; i < INNER.length && view.page * INNER.length + i < list.size(); i++) {
+            Lot lot = list.get(view.page * INNER.length + i);
+            boolean own = lot.seller.equals(player.getUniqueId());
+            menu.set(INNER[i], this.lotIcon(player, lot, own), click -> {
+                if (own) {
+                    this.myLots(click.player());
+                } else if (lot.bid) {
+                    this.bid(click.player(), lot.id, click.right() || click.shift());
+                } else {
+                    this.buy(click.player(), lot.id);
+                }
+            });
+        }
+        if (view.page > 0) {
+            menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-prev"), List.of()), click -> {
+                view.page = click.shift() ? 0 : view.page - 1;
+                this.browse(click.player());
+            });
+        }
+        List<String> catLore = new ArrayList<>();
+        for (String category : CATEGORIES) {
+            catLore.add((category.equals(view.category) ? "&a▶ " : "&7  ") + this.plugin.lang().raw(this.plugin.lang().languageOf(player), "ah-cat-" + category));
+        }
+        menu.set(3, Menu.item(categoryIcon(view.category), this.plugin.lang().get(player, "ah-category"), colorAll(catLore)), click -> {
+            int at = CATEGORIES.indexOf(view.category);
+            view.category = CATEGORIES.get(Math.floorMod(at + (click.right() ? -1 : 1), CATEGORIES.size()));
+            view.page = 0;
+            this.browse(click.player());
+        });
+        List<String> sortLore = new ArrayList<>();
+        for (String sort : SORTS) {
+            sortLore.add((sort.equals(view.sort) ? "&a▶ " : "&7  ") + this.plugin.lang().raw(this.plugin.lang().languageOf(player), "ah-sort-" + sort));
+        }
+        menu.set(4, Menu.item(Material.COMPARATOR, this.plugin.lang().get(player, "ah-sort"), colorAll(sortLore)), click -> {
+            int at = SORTS.indexOf(view.sort);
+            view.sort = SORTS.get(Math.floorMod(at + (click.right() ? -1 : 1), SORTS.size()));
+            view.page = 0;
+            this.browse(click.player());
+        });
+        menu.set(5, Menu.item(view.search.isEmpty() ? Material.SPYGLASS : Material.NAME_TAG, this.plugin.lang().get(player, "ah-search"),
+                List.of(this.plugin.lang().get(player, "ah-search-lore", "%search%", view.search.isEmpty() ? "-" : view.search).split("\n"))), click -> {
+            Player who = click.player();
+            if (click.right()) {
+                view.search = "";
+                view.seller = null;
+                view.sellerName = null;
+                view.page = 0;
+                this.browse(who);
+                return;
+            }
+            who.closeInventory();
+            this.plugin.extras().chatInput().ask(who, "ah-search-ask", text -> {
+                view.search = text.toLowerCase(Locale.ROOT);
+                view.page = 0;
+                this.browse(who);
+            });
+        });
+        long mine = this.activeLots(player.getUniqueId());
+        menu.set(47, Menu.head(player.getUniqueId(), this.plugin.lang().get(player, "ah-my"),
+                List.of(this.plugin.lang().get(player, "ah-my-lore", "%count%", String.valueOf(mine), "%limit%", String.valueOf(this.limit(player))))),
+                click -> this.myLots(click.player()));
+        menu.set(51, Menu.item(mails > 0 ? Material.CHEST_MINECART : Material.MINECART, this.plugin.lang().get(player, "ah-mailbox"),
+                List.of(this.plugin.lang().get(player, "ah-mailbox-lore", "%count%", String.valueOf(mails)))), click -> this.mailbox(click.player()));
+        menu.set(49, Menu.item(Material.PAPER, this.plugin.lang().get(player, "ah-page", "%page%", String.valueOf(view.page + 1), "%pages%", String.valueOf(pages)),
+                List.of(this.plugin.lang().get(player, "ah-page-lore", "%count%", String.valueOf(list.size())).split("\n"))), click -> this.browse(click.player()));
+        menu.set(8, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        menu.set(0, Menu.item(Material.KNOWLEDGE_BOOK, this.plugin.lang().get(player, "ah-help-title"),
+                List.of(this.plugin.lang().get(player, "ah-help-lore", "%tax%", trim(this.tax(player)), "%limit%", String.valueOf(this.limit(player))).split("\n"))),
+                click -> {
+                });
+        if (view.page < pages - 1) {
+            menu.set(53, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-next"), List.of()), click -> {
+                view.page = click.shift() ? Integer.MAX_VALUE : view.page + 1;
+                this.browse(click.player());
+            });
+        }
+        menu.open(player);
+    }
+
+    /** Внутренние слоты меню 6×9 в рамке: 4 ряда по 7. / The inner slots of a framed 6×9 menu: 4 rows of 7. */
+    static final int[] INNER = innerSlots();
+
+    private static int[] innerSlots() {
+        int[] out = new int[28];
+        int n = 0;
+        for (int row = 1; row <= 4; row++) {
+            for (int col = 1; col <= 7; col++) {
+                out[n++] = row * 9 + col;
+            }
+        }
+        return out;
+    }
+
+    /** Рамка из стекла по краю меню (кнопки ставятся поверх). / A glass frame around the menu (buttons go on top). */
+    void frame(Menu menu, Material glass) {
+        ItemStack pane = Menu.item(glass, " ", List.of());
+        for (int slot = 0; slot < 54; slot++) {
+            int row = slot / 9;
+            int col = slot % 9;
+            if (row == 0 || row == 5 || col == 0 || col == 8) {
+                menu.set(slot, pane, click -> {
+                });
+            }
+        }
+    }
+
+    static Material categoryIcon(String category) {
+        return switch (category) {
+            case "blocks" -> Material.GRASS_BLOCK;
+            case "tools" -> Material.IRON_PICKAXE;
+            case "weapons" -> Material.IRON_SWORD;
+            case "armor" -> Material.IRON_CHESTPLATE;
+            case "food" -> Material.BREAD;
+            case "potions" -> Material.POTION;
+            case "enchanted" -> Material.ENCHANTED_BOOK;
+            case "misc" -> Material.BUNDLE;
+            default -> Material.HOPPER;
+        };
+    }
+
+    private static List<String> colorAll(List<String> lines) {
+        List<String> out = new ArrayList<>();
+        for (String line : lines) {
+            out.add(Text.color(line));
+        }
+        return out;
+    }
+
+    static String trim(double value) {
+        return value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
+    }
+
+    void myLots(Player player) {
+        Menu menu = new Menu(6, this.plugin.lang().get(player, "ah-my-title"));
+        this.frame(menu, Material.LIGHT_BLUE_STAINED_GLASS_PANE);
+        List<Lot> own = this.lots.values().stream().filter(lot -> lot.seller.equals(player.getUniqueId()))
+                .sorted(Comparator.comparingLong((Lot lot) -> lot.created).reversed()).toList();
+        for (int i = 0; i < INNER.length && i < own.size(); i++) {
+            Lot lot = own.get(i);
+            ItemStack icon = this.lotIcon(player, lot, true);
+            if (!lot.group.equalsIgnoreCase(this.plugin.service().groupOf(player.getUniqueId()))) {
+                ItemMeta meta = icon.getItemMeta();
+                if (meta != null) {
+                    List<String> lore = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
+                    lore.add(this.plugin.lang().get(player, "ah-lore-other-map", "%map%", this.plugin.groupDisplayName(lot.group, player)));
+                    meta.setLore(lore);
+                    icon.setItemMeta(meta);
+                }
+            }
+            menu.set(INNER[i], icon, click -> {
+                if (click.shift() && !lot.bid) {
+                    this.reprice(click.player(), lot.id);
+                } else {
+                    this.cancel(click.player(), lot.id);
+                }
+            });
+        }
+        menu.set(0, Menu.item(Material.KNOWLEDGE_BOOK, this.plugin.lang().get(player, "ah-my-help"),
+                List.of(this.plugin.lang().get(player, "ah-my-help-lore").split("\n"))), click -> {
+                });
+        menu.set(4, Menu.head(player.getUniqueId(), this.plugin.lang().get(player, "ah-my"),
+                List.of(this.plugin.lang().get(player, "ah-my-lore", "%count%", String.valueOf(own.size()), "%limit%", String.valueOf(this.limit(player))))),
+                click -> {
+                });
+        menu.set(8, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-back"), List.of()), click -> this.browse(click.player()));
+        menu.set(51, Menu.item(Material.CHEST_MINECART, this.plugin.lang().get(player, "ah-mailbox"),
+                List.of(this.plugin.lang().get(player, "ah-mailbox-lore", "%count%", String.valueOf(this.mailOf(player.getUniqueId()).size())))),
+                click -> this.mailbox(click.player()));
+        menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ buying and bidding
+
+    void buy(Player player, long id) {
+        Lot lot = this.lots.get(id);
+        if (lot == null) {
+            this.send(player, "ah-gone");
+            this.browse(player);
+            return;
+        }
+        Currency currency = this.currency(lot.currency);
+        ItemStack item = Signs.decode(lot.item);
+        String description = this.plugin.lang().get(player, "ah-confirm-buy", "%item%", item == null ? "?" : itemName(item),
+                "%amount%", item == null ? "1" : String.valueOf(item.getAmount()), "%price%", currency.format(lot.price), "%player%", lot.sellerName);
+        player.closeInventory();
+        ConfirmMenu.open(this.plugin, player, description, () -> this.plugin.tasks().async(() -> this.doBuy(player, id)));
+    }
+
+    private void doBuy(Player player, long id) {
+        Lot lot;
+        synchronized (this) {
+            lot = this.lots.get(id);
+            if (lot == null || lot.bid) {
+                this.send(player, "ah-gone");
+                return;
+            }
+            if (lot.seller.equals(player.getUniqueId())) {
+                this.send(player, "ah-own");
+                return;
+            }
+            if (!this.canTrade(player, lot.group)) {
+                this.send(player, "ah-wrong-map", "%map%", this.plugin.groupDisplayName(lot.group, player));
+                return;
+            }
+            this.lots.remove(id); // занят этим покупателем / claimed by this buyer
+        }
+        Currency currency = this.currency(lot.currency);
+        String group = currency.storageGroup(lot.group);
+        if (!this.accounts().withdraw(player.getUniqueId(), currency, group, lot.price, TxType.AUCTION_BUY, player.getName(), lot.seller, "auction #" + lot.id).success()) {
+            this.lots.put(lot.id, lot); // вернуть лот / put the lot back
+            this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
+            return;
+        }
+        this.save();
+        ItemStack item = Signs.decode(lot.item);
+        this.paySeller(lot, currency, lot.price, player.getName(), item);
+        this.giveBack(player, lot.group, item, "ah-reason-bought");
+        this.send(player, "ah-bought", "%item%", item == null ? "?" : itemName(item), "%amount%", item == null ? "1" : String.valueOf(item.getAmount()),
+                "%price%", currency.format(lot.price));
+        this.plugin.audit(player.getName() + " bought auction #" + lot.id + " for " + lot.price.toPlainString() + " " + currency.id());
+        this.progress(player.getUniqueId(), "auction-buy", 1);
+    }
+
+    /** Продавцу — цена минус налог (налог в казну), записка если не в сети. / Pay the seller the price minus tax. */
+    private void paySeller(Lot lot, Currency currency, BigDecimal amount, String buyer, ItemStack item) {
+        String group = currency.storageGroup(lot.group);
+        BigDecimal tax = currency.scale(percent(amount, BigDecimal.valueOf(this.taxOf(lot.seller))));
+        BigDecimal net = amount.subtract(tax);
+        this.accounts().deposit(lot.seller, currency, group, net, TxType.AUCTION_SELL, buyer, null, "auction #" + lot.id);
+        this.treasury().collect("auction", currency, group, tax, "auction tax #" + lot.id);
+        String name = item == null ? "?" : itemName(item);
+        Player seller = Bukkit.getPlayer(lot.seller);
+        if (seller != null) {
+            this.send(seller, "ah-sold", "%item%", name, "%amount%", item == null ? "1" : String.valueOf(item.getAmount()), "%player%", buyer,
+                    "%price%", currency.format(net), "%tax%", currency.format(tax));
+        } else {
+            this.addMail(lot.seller, lot.group, null, buyer, "sold:" + name + ":" + currency.format(net));
+        }
+        this.progress(lot.seller, "auction-sell", 1);
+        String statGroup = lot.group;
+        this.plugin.tasks().async(() -> PlayerStats.add(this.plugin, "auction", lot.seller, statGroup)); // топ продавцов карты / the map's seller top
+    }
+
+    void bid(Player player, long id, boolean custom) {
+        Lot lot = this.lots.get(id);
+        if (lot == null) {
+            this.send(player, "ah-gone");
+            this.browse(player);
+            return;
+        }
+        Currency currency = this.currency(lot.currency);
+        BigDecimal next = this.nextBid(lot, currency);
+        if (custom) {
+            player.closeInventory();
+            this.plugin.extras().chatInput().ask(player, "ah-bid-ask", text -> {
+                BigDecimal amount = Money.parse(text);
+                if (amount == null || amount.compareTo(next) < 0) {
+                    this.send(player, "ah-bid-low", "%price%", currency.format(next));
+                    return;
+                }
+                BigDecimal scaled = currency.scale(amount);
+                this.plugin.tasks().async(() -> this.doBid(player, id, scaled));
+            }, "%price%", currency.format(next));
+            return;
+        }
+        ItemStack item = Signs.decode(lot.item);
+        String description = this.plugin.lang().get(player, "ah-confirm-bid", "%item%", item == null ? "?" : itemName(item), "%price%", currency.format(next));
+        player.closeInventory();
+        ConfirmMenu.open(this.plugin, player, description, () -> this.plugin.tasks().async(() -> this.doBid(player, id, next)));
+    }
+
+    private void doBid(Player player, long id, BigDecimal amount) {
+        Lot lot = this.lots.get(id);
+        if (lot == null || !lot.bid) {
+            this.send(player, "ah-gone");
+            return;
+        }
+        if (lot.seller.equals(player.getUniqueId())) {
+            this.send(player, "ah-own");
+            return;
+        }
+        if (player.getUniqueId().equals(lot.bidder)) {
+            this.send(player, "ah-bid-already");
+            return;
+        }
+        if (!this.canTrade(player, lot.group)) {
+            this.send(player, "ah-wrong-map", "%map%", this.plugin.groupDisplayName(lot.group, player));
+            return;
+        }
+        Currency currency = this.currency(lot.currency);
+        String group = currency.storageGroup(lot.group);
+        if (amount.compareTo(this.nextBid(lot, currency)) < 0) {
+            this.send(player, "ah-bid-low", "%price%", currency.format(this.nextBid(lot, currency)));
+            return;
+        }
+        // деньги ставки держатся у плагина до конца торгов / the bid money is held until the auction ends
+        if (!this.accounts().withdraw(player.getUniqueId(), currency, group, amount, TxType.AUCTION_BID, player.getName(), lot.seller, "auction bid #" + lot.id).success()) {
+            this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
+            return;
+        }
+        UUID previous;
+        BigDecimal previousAmount;
+        synchronized (this) {
+            Lot current = this.lots.get(id);
+            if (current == null || amount.compareTo(this.nextBid(current, currency)) < 0) {
+                // пока платили — лот ушёл или ставку перебили / the lot is gone or outbid meanwhile
+                this.accounts().deposit(player.getUniqueId(), currency, group, amount, TxType.AUCTION_REFUND, "auction", null, "auction bid back #" + id);
+                this.send(player, current == null ? "ah-gone" : "ah-bid-low", "%price%", current == null ? "" : currency.format(this.nextBid(current, currency)));
+                return;
+            }
+            previous = current.bidder;
+            previousAmount = current.price;
+            current.bidder = player.getUniqueId();
+            current.bidderName = player.getName();
+            current.price = amount;
+            long extend = (long) (this.config.getDouble("anti-snipe-seconds", 60) * 1000);
+            if (extend > 0 && current.until - System.currentTimeMillis() < extend) {
+                current.until = System.currentTimeMillis() + extend; // ставка в последнюю минуту продлевает торги / a last-minute bid extends
+            }
+        }
+        this.save();
+        if (previous != null) {
+            this.accounts().deposit(previous, currency, group, previousAmount, TxType.AUCTION_REFUND, "auction", null, "outbid #" + id);
+            this.tell(previous, "ah-outbid", "%player%", player.getName(), "%price%", currency.format(amount));
+        }
+        this.tell(lot.seller, "ah-new-bid", "%player%", player.getName(), "%price%", currency.format(amount));
+        this.send(player, "ah-bid-done", "%price%", currency.format(amount));
+    }
+
+    // ------------------------------------------------------------------ own lots
+
+    void cancel(Player player, long id) {
+        Lot lot;
+        synchronized (this) {
+            lot = this.lots.get(id);
+            if (lot == null || !lot.seller.equals(player.getUniqueId())) {
+                this.send(player, "ah-gone");
+                return;
+            }
+            if (lot.bid && lot.bidder != null) {
+                this.send(player, "ah-has-bids");
+                return;
+            }
+            this.lots.remove(id);
+        }
+        this.save();
+        ItemStack item = Signs.decode(lot.item);
+        this.giveBack(player, lot.group, item, "ah-reason-removed");
+        this.send(player, "ah-removed", "%item%", item == null ? "?" : itemName(item));
+        this.plugin.tasks().player(player, () -> this.myLots(player));
+    }
+
+    void reprice(Player player, long id) {
+        Lot lot = this.lots.get(id);
+        if (lot == null) {
+            return;
+        }
+        Currency currency = this.currency(lot.currency);
+        player.closeInventory();
+        this.plugin.extras().chatInput().ask(player, "ah-reprice-ask", text -> {
+            BigDecimal price = Money.parse(text);
+            if (price == null || price.signum() <= 0) {
+                this.send(player, "invalid-amount", "%input%", text);
+                return;
+            }
+            BigDecimal scaled = currency.scale(price);
+            BigDecimal fee = currency.scale(percent(scaled, BigDecimal.valueOf(this.config.getDouble("listing-fee-percent", 0))));
+            String group = currency.storageGroup(lot.group);
+            this.plugin.tasks().async(() -> {
+                if (fee.signum() > 0) {
+                    if (!this.accounts().withdraw(player.getUniqueId(), currency, group, fee, TxType.AUCTION_FEE, player.getName(), null, "auction fee").success()) {
+                        this.send(player, "ah-no-fee", "%fee%", currency.format(fee));
+                        return;
+                    }
+                    this.treasury().collect("auction", currency, group, fee, "reprice fee");
+                }
+                Lot current = this.lots.get(id);
+                if (current == null) {
+                    return;
+                }
+                current.price = scaled;
+                this.save();
+                this.send(player, "ah-repriced", "%price%", currency.format(scaled));
+            });
+        }, "%price%", currency.format(lot.price));
+    }
+
+    // ------------------------------------------------------------------ mailbox
+
+    List<Mail> mailOf(UUID uuid) {
+        return this.mail.getOrDefault(uuid, List.of());
+    }
+
+    private synchronized void addMail(UUID owner, String group, String item, String from, String reason) {
+        Mail entry = new Mail();
+        entry.id = this.nextId++;
+        entry.group = group;
+        entry.item = item;
+        entry.from = from;
+        entry.reason = reason;
+        entry.time = System.currentTimeMillis();
+        this.mail.computeIfAbsent(owner, uuid -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(entry);
+        this.save();
+    }
+
+    /**
+     * Отдать предмет игроку на карте group: в инвентарь, если он на этой карте и есть место, иначе — в почтовый ящик.
+     * Give an item to a player on map group: into the inventory if they are on that map and have room, else to the mailbox.
+     */
+    void giveBack(Player player, String group, ItemStack item, String reason) {
+        if (item == null) {
+            return;
+        }
+        UUID uuid = player.getUniqueId();
+        if (!player.isOnline() || !group.equalsIgnoreCase(this.plugin.service().groupOf(uuid))) {
+            this.addMail(uuid, group, Signs.encode(item), "auction", reason);
+            this.tell(uuid, "ah-to-mail", "%map%", this.plugin.groupDisplayName(group, player));
+            return;
+        }
+        this.plugin.tasks().player(player, () -> {
+            Map<Integer, ItemStack> left = player.getInventory().addItem(item.clone());
+            if (!left.isEmpty()) {
+                for (ItemStack rest : left.values()) {
+                    this.addMail(uuid, group, Signs.encode(rest), "auction", reason);
+                }
+                this.send(player, "ah-to-mail", "%map%", this.plugin.groupDisplayName(group, player));
+            }
+        });
+    }
+
+    void mailbox(Player player) {
+        String here = this.plugin.service().groupOf(player.getUniqueId());
+        Menu menu = new Menu(6, this.plugin.lang().get(player, "ah-mail-title", "%map%", this.plugin.groupDisplayName(here, player)));
+        this.frame(menu, Material.ORANGE_STAINED_GLASS_PANE);
+        List<Mail> list = new ArrayList<>(this.mailOf(player.getUniqueId()));
+        list.sort(Comparator.comparingLong((Mail m) -> m.time).reversed());
+        View view = this.view(player);
+        int pages = Math.max(1, (list.size() + INNER.length - 1) / INNER.length);
+        view.mailPage = Math.max(0, Math.min(view.mailPage, pages - 1));
+        int offset = view.mailPage * INNER.length;
+        for (int i = 0; i < INNER.length && offset + i < list.size(); i++) {
+            Mail entry = list.get(offset + i);
+            ItemStack icon = entry.item == null ? new ItemStack(Material.PAPER) : Signs.decode(entry.item);
+            if (icon == null) {
+                icon = new ItemStack(Material.BARRIER);
+            }
+            ItemMeta meta = icon.getItemMeta();
+            if (meta != null) {
+                List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                lore.add(Text.color("&8&m                    "));
+                lore.add(this.mailReason(player, entry));
+                lore.add(this.plugin.lang().get(player, "ah-mail-from", "%player%", entry.from, "%time%", duration(System.currentTimeMillis() - entry.time)));
+                boolean here2 = entry.group.equalsIgnoreCase(here);
+                if (entry.item == null) {
+                    lore.add(this.plugin.lang().get(player, "ah-mail-dismiss"));
+                    meta.setDisplayName(this.plugin.lang().get(player, "ah-mail-note"));
+                } else {
+                    lore.add(this.plugin.lang().get(player, here2 ? "ah-mail-take" : "ah-mail-other-map", "%map%", this.plugin.groupDisplayName(entry.group, player)));
+                }
+                meta.setLore(lore);
+                icon.setItemMeta(meta);
+            }
+            menu.set(INNER[i], icon, click -> this.claim(click.player(), entry.id));
+        }
+        if (view.mailPage > 0) {
+            menu.set(48, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-prev"), List.of()), click -> {
+                view.mailPage--;
+                this.mailbox(click.player());
+            });
+        }
+        if (view.mailPage < pages - 1) {
+            menu.set(50, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-next"), List.of()), click -> {
+                view.mailPage++;
+                this.mailbox(click.player());
+            });
+        }
+        menu.set(49, Menu.item(Material.PAPER, this.plugin.lang().get(player, "ah-page", "%page%", String.valueOf(view.mailPage + 1), "%pages%", String.valueOf(pages)),
+                List.of(this.plugin.lang().get(player, "ah-mailbox-lore", "%count%", String.valueOf(list.size())))), click -> this.mailbox(click.player()));
+        menu.set(8, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-back"), List.of()), click -> {
+            if (this.mapAllowed(this.viewGroup(click.player()))) {
+                this.browse(click.player());
+            } else {
+                click.player().closeInventory();
+            }
+        });
+        menu.set(53, Menu.item(Material.HOPPER, this.plugin.lang().get(player, "ah-mail-all"), List.of()), click -> this.claimAll(click.player()));
+        menu.open(player);
+    }
+
+    private String mailReason(Player player, Mail entry) {
+        if (entry.reason.startsWith("sold:")) {
+            String[] parts = entry.reason.split(":", 3);
+            return this.plugin.lang().get(player, "ah-reason-sold", "%item%", parts.length > 1 ? parts[1] : "", "%price%", parts.length > 2 ? parts[2] : "");
+        }
+        if (entry.reason.startsWith("parcel:")) {
+            return this.plugin.lang().get(player, "ah-reason-parcel", "%text%", entry.reason.substring(7));
+        }
+        return this.plugin.lang().get(player, entry.reason.startsWith("ah-") ? entry.reason : "ah-reason-returned");
+    }
+
+    void claim(Player player, long id) {
+        UUID uuid = player.getUniqueId();
+        List<Mail> list = this.mail.get(uuid);
+        if (list == null) {
+            return;
+        }
+        Mail entry = list.stream().filter(m -> m.id == id).findFirst().orElse(null);
+        if (entry == null) {
+            this.mailbox(player);
+            return;
+        }
+        if (entry.item != null && !entry.group.equalsIgnoreCase(this.plugin.service().groupOf(uuid))) {
+            this.send(player, "ah-mail-other-map-msg", "%map%", this.plugin.groupDisplayName(entry.group, player));
+            return;
+        }
+        if (entry.item != null && player.getInventory().firstEmpty() < 0) {
+            this.send(player, "ah-mail-full");
+            return;
+        }
+        synchronized (this) {
+            if (!list.remove(entry)) {
+                return; // уже забрали / already taken
+            }
+        }
+        this.save();
+        if (entry.item != null) {
+            ItemStack item = Signs.decode(entry.item);
+            if (item != null) {
+                Map<Integer, ItemStack> left = player.getInventory().addItem(item);
+                for (ItemStack rest : left.values()) {
+                    this.addMail(uuid, entry.group, Signs.encode(rest), entry.from, entry.reason);
+                }
+            }
+        }
+        this.mailbox(player);
+    }
+
+    void claimAll(Player player) {
+        String here = this.plugin.service().groupOf(player.getUniqueId());
+        for (Mail entry : new ArrayList<>(this.mailOf(player.getUniqueId()))) {
+            if ((entry.item == null || entry.group.equalsIgnoreCase(here)) && (entry.item == null || player.getInventory().firstEmpty() >= 0)) {
+                List<Mail> list = this.mail.get(player.getUniqueId());
+                boolean removed;
+                synchronized (this) {
+                    removed = list != null && list.remove(entry);
+                }
+                if (removed && entry.item != null) {
+                    ItemStack item = Signs.decode(entry.item);
+                    if (item != null) {
+                        for (ItemStack rest : player.getInventory().addItem(item).values()) {
+                            this.addMail(player.getUniqueId(), entry.group, Signs.encode(rest), entry.from, entry.reason);
+                        }
+                    }
+                }
+            }
+        }
+        this.save();
+        this.mailbox(player);
+    }
+
+    void mailCommand(CommandSender sender, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            this.send(sender, "players-only");
+            return;
+        }
+        if (args.length == 0) {
+            this.mailbox(player);
+            return;
+        }
+        if (!args[0].equalsIgnoreCase("send") || args.length < 2) {
+            this.send(player, "ah-mail-usage", "%label%", label);
+            return;
+        }
+        if (!this.config.getBoolean("parcels", true)) {
+            this.send(player, "feature-disabled");
+            return;
+        }
+        if (this.blocked(player)) {
+            return;
+        }
+        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+        if (target.getUniqueId().equals(player.getUniqueId()) || (!target.hasPlayedBefore() && !target.isOnline())) {
+            this.send(player, "player-not-found", "%player%", args[1]);
+            return;
+        }
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        if (hand == null || hand.getType() == Material.AIR) {
+            this.send(player, "ah-empty-hand");
+            return;
+        }
+        if (this.blacklisted(hand)) {
+            this.send(player, "ah-blacklisted");
+            return;
+        }
+        ItemStack parcel = hand.clone();
+        player.getInventory().setItemInMainHand(null);
+        String group = this.plugin.service().groupOf(player.getUniqueId());
+        String note = args.length > 2 ? String.join(" ", java.util.Arrays.asList(args).subList(2, args.length)) : "";
+        this.addMail(target.getUniqueId(), group, Signs.encode(parcel), player.getName(), "parcel:" + Text.strip(note));
+        this.send(player, "ah-parcel-sent", "%player%", target.getName() == null ? args[1] : target.getName(), "%item%", itemName(parcel),
+                "%map%", this.plugin.groupDisplayName(group, player));
+        this.tell(target.getUniqueId(), "ah-parcel-got", "%player%", player.getName(), "%map%", this.plugin.groupDisplayName(group, player));
+        this.plugin.audit(player.getName() + " sent a parcel " + parcel.getType() + "x" + parcel.getAmount() + " to " + target.getName() + " on " + group);
+    }
+
+    // ------------------------------------------------------------------ time
+
+    @Override
+    public void minute() {
+        if (!this.enabled) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        List<Lot> done = new ArrayList<>();
+        synchronized (this) {
+            for (Lot lot : new ArrayList<>(this.lots.values())) {
+                if (lot.until <= now) {
+                    this.lots.remove(lot.id);
+                    done.add(lot);
+                }
+            }
+        }
+        if (done.isEmpty()) {
+            return;
+        }
+        this.save();
+        for (Lot lot : done) {
+            Currency currency = this.currency(lot.currency);
+            ItemStack item = Signs.decode(lot.item);
+            if (lot.bid && lot.bidder != null) {
+                // торги закончились: предмет — победителю, деньги (уже снятые) — продавцу / ended: item to the winner, money to the seller
+                this.paySeller(lot, currency, lot.price, lot.bidderName, item);
+                this.addMail(lot.bidder, lot.group, Signs.encode(item), lot.sellerName, "ah-reason-won");
+                this.tell(lot.bidder, "ah-won", "%item%", item == null ? "?" : itemName(item), "%price%", currency.format(lot.price),
+                        "%map%", this.plugin.groupDisplayName(lot.group));
+                this.progress(lot.bidder, "auction-buy", 1);
+            } else if (item != null) {
+                this.addMail(lot.seller, lot.group, Signs.encode(item), "auction", "ah-reason-expired");
+                this.tell(lot.seller, "ah-expired", "%item%", itemName(item));
+            }
+        }
+    }
+
+    @Override
+    public void join(Player player) {
+        long notes = this.mailOf(player.getUniqueId()).stream().filter(m -> m.item == null).count();
+        int items = (int) this.mailOf(player.getUniqueId()).stream().filter(m -> m.item != null).count();
+        if (notes + items > 0) {
+            this.plugin.tasks().playerLater(player, () -> this.send(player, "ah-join", "%count%", String.valueOf(notes + items)), 60L);
+        }
+    }
+
+    /** Прогресс заданий (если задания включены). / Quest progress (when quests are on). */
+    private void progress(UUID uuid, String type, long amount) {
+        if (this.plugin.extras() != null && this.plugin.extras().quests() != null) {
+            this.plugin.extras().quests().progress(uuid, type, null, amount);
+        }
+    }
+
+    // ------------------------------------------------------------------ admin
+
+    void admin(CommandSender sender, String label, String[] args) {
+        if (!sender.hasPermission("ibeconomy.auction.admin")) {
+            this.send(sender, "no-permission");
+            return;
+        }
+        String what = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        switch (what) {
+            case "remove" -> {
+                long id = args.length > 2 ? number(args[2], -1) : -1;
+                Lot lot;
+                synchronized (this) {
+                    lot = this.lots.remove(id);
+                }
+                if (lot == null) {
+                    this.send(sender, "ah-gone");
+                    return;
+                }
+                Currency currency = this.currency(lot.currency);
+                if (lot.bidder != null) {
+                    this.plugin.tasks().async(() -> this.accounts().deposit(lot.bidder, currency, currency.storageGroup(lot.group), lot.price,
+                            TxType.AUCTION_REFUND, "auction", null, "removed by admin #" + id));
+                }
+                this.addMail(lot.seller, lot.group, lot.item, "admin", "ah-reason-admin");
+                this.send(sender, "ah-admin-removed", "%id%", String.valueOf(id));
+            }
+            case "list" -> {
+                OfflinePlayer target = args.length > 2 ? Bukkit.getOfflinePlayer(args[2]) : null;
+                int shown = 0;
+                for (Lot lot : this.lots.values()) {
+                    if (target != null && !lot.seller.equals(target.getUniqueId())) {
+                        continue;
+                    }
+                    ItemStack item = Signs.decode(lot.item);
+                    this.raw(sender, "ah-admin-line", "%id%", String.valueOf(lot.id), "%player%", lot.sellerName, "%item%", item == null ? "?" : itemName(item),
+                            "%amount%", item == null ? "1" : String.valueOf(item.getAmount()), "%price%", this.currency(lot.currency).format(lot.price),
+                            "%map%", this.plugin.groupDisplayName(lot.group));
+                    if (++shown >= 50) {
+                        break;
+                    }
+                }
+                if (shown == 0) {
+                    this.send(sender, "ah-admin-empty");
+                }
+            }
+            case "clear" -> {
+                OfflinePlayer target = args.length > 2 ? Bukkit.getOfflinePlayer(args[2]) : null;
+                if (target == null) {
+                    this.send(sender, "ah-admin-usage", "%label%", label);
+                    return;
+                }
+                int removed = 0;
+                for (Lot lot : new ArrayList<>(this.lots.values())) {
+                    if (lot.seller.equals(target.getUniqueId()) && this.lots.remove(lot.id) != null) {
+                        if (lot.bidder != null) {
+                            Currency currency = this.currency(lot.currency);
+                            this.plugin.tasks().async(() -> this.accounts().deposit(lot.bidder, currency, currency.storageGroup(lot.group), lot.price,
+                                    TxType.AUCTION_REFUND, "auction", null, "cleared by admin #" + lot.id));
+                        }
+                        this.addMail(lot.seller, lot.group, lot.item, "admin", "ah-reason-admin");
+                        removed++;
+                    }
+                }
+                this.send(sender, "ah-admin-cleared", "%count%", String.valueOf(removed), "%player%", target.getName() == null ? args[2] : target.getName());
+            }
+            default -> this.send(sender, "ah-admin-usage", "%label%", label);
+        }
+    }
+
+    // ------------------------------------------------------------------ placeholders
+
+    @Override
+    public String placeholder(OfflinePlayer player, String params) {
+        if (!params.startsWith("auction_")) {
+            return null;
+        }
+        String key = params.substring(8);
+        UUID uuid = player == null ? null : player.getUniqueId();
+        return switch (key) {
+            case "lots" -> uuid == null ? "0" : String.valueOf(this.activeLots(uuid));
+            case "limit" -> player != null && player.getPlayer() != null ? String.valueOf(this.limit(player.getPlayer())) : "0";
+            case "mail" -> uuid == null ? "0" : String.valueOf(this.mailOf(uuid).size());
+            case "has_mail" -> String.valueOf(uuid != null && !this.mailOf(uuid).isEmpty());
+            case "total" -> {
+                String group = uuid == null ? null : this.plugin.service().groupOf(uuid);
+                yield String.valueOf(this.lots.values().stream().filter(lot -> group == null || lot.group.equalsIgnoreCase(group)).count());
+            }
+            case "all" -> String.valueOf(this.lots.size());
+            case "map" -> uuid == null ? "" : this.plugin.groupDisplayName(this.plugin.service().groupOf(uuid));
+            default -> {
+                // auction_total_<карта> — лоты карты (all — всех карт), auction_map_<карта> — название
+                // auction_total_<map> — that map's lots (all — every map), auction_map_<map> — its name
+                if (key.startsWith("total_") || key.startsWith("map_")) {
+                    String arg = key.substring(key.indexOf('_') + 1);
+                    String group = MapPick.resolve(this.plugin, arg);
+                    if (key.startsWith("map_")) {
+                        yield group == null ? this.plugin.lang().raw(this.plugin.lang().languageOf(player == null ? null : player.getPlayer()), "holo-all-maps")
+                                : this.plugin.groupDisplayName(group);
+                    }
+                    yield String.valueOf(group == null ? this.lots.size()
+                            : this.lots.values().stream().filter(lot -> lot.group.equalsIgnoreCase(group)).count());
+                }
+                yield null;
+            }
+        };
+    }
+
+    /** Для тестов: число лотов. / For tests: the number of lots. */
+    int size() {
+        return this.lots.size();
+    }
+
+    Map<String, Object> debug() {
+        Map<String, Object> out = new HashMap<>();
+        out.put("lots", this.lots.size());
+        out.put("mail", this.mail.size());
+        return out;
+    }
+}

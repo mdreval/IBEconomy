@@ -27,6 +27,11 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Tüccarlar (NPC)](#traders)
 - [Kasalar](#cases)
 - [Kumarhane](#casino)
+- [Açık artırma ve posta](#auction)
+- [Görevler](#quests)
+- [Sezon kartı](#season-pass)
+- [Ekonomi etkinlikleri](#economy-events)
+- [Mağaza kampanyaları ve /sell fiyatları](#promotions)
 - [Para birimi dosyaları](#currency-files)
 - [prices.yml ve shop.yml](#prices-and-shop)
 
@@ -75,7 +80,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `external-mode.disable-own-balance-commands` | `true` | Parayı başka eklenti tutarken çakışmasın diye bizim `/balance /pay /baltop /paytoggle /eco` komutlarımız kaydedilmez. |
 | `world-groups` | `{}` | Haritalar. Bir gruptaki dünyalar bakiyeyi paylaşır: `survival_group: [survival, survival_nether, survival_the_end]`. Listede olmayan dünyalar `default` grubundadır. İçinde para olan bir grubun adını değiştirmeyin. |
 | `group-names` | `{}` | Oyuncuların gördüğü harita adları: `survival_group: "Hayatta Kalma"` ya da dil başına bir tane (`en: "Anarchy"`, `tr: "Anarşi"`). |
-| `no-income-maps` | `[hub]` | içindeki `no-income-maps: [hub]` — bu haritalarda harita parası kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları. Yakutlar (ortak para) sınırlanmaz. `[]` — sınır yok. |
+| `no-income-maps` | `[hub]` | Bu haritalarda harita parası kazanılamaz: `/sell` ve sell all, satış tabelaları, kendi haritası olmayan tüccarlar, moblar ve cevher, dolara çevirme, krediler, çek bozdurma, dolar promosyon kodları, banka ve vadeli mevduat. Yakutlar (ortak para) sınırlanmaz. `[]` — sınır yok. [Hub ve kapalı haritalar](GUIDE.tr.md#map-limits) |
 | `storage.type` | `sqlite` | `sqlite` — `data.db` dosyası, ayar gerekmez. `mysql` — MySQL/MariaDB (sunucu ağı için gerekli). |
 | `storage.mysql.host / port / database / user / password` | `localhost / 3306 / minecraft / root / ""` | MySQL bağlantısı. |
 | `storage.mysql.parameters` | `useSSL=false&characterEncoding=utf8` | Ek bağlantı seçenekleri. |
@@ -857,6 +862,105 @@ Dokuz oyun ve `/casino` menüsü — [nasıl çalışırlar](GUIDE.tr.md#casino)
 | `casino.slots.symbols` | 6 sembol | Semboller: `item`, `weight` (sıklık), `pay3` (üç aynı, × bahis), `pay2` (çift). Slot menüsü geri dönüş %'sini gösterir. |
 
 Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye gider (yazı tura için `treasury.collect.coinflip`). Geçmiş türleri: `CASINO_BET`, `CASINO_WIN`, `CASINO_REFUND`, `HOUSE_BET`, `HOUSE_WIN`. Slot makineleri `casino-slots.yml` içinde. İzinler: `ibeconomy.casino`, `ibeconomy.casino.<oyun>`, `ibeconomy.casino.admin`, `ibeconomy.casino.unlimited`.
+
+<a id="auction"></a>
+## Açık artırma ve posta
+
+`/ah` ve `/mail` — [nasıl çalışır](GUIDE.tr.md#auction). Her haritanın kendi açık artırması var.
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `auction.enabled` | `true` | Aç/kapat. |
+| `auction.command` / `aliases` | `ah` / `[auction]` | Açık artırma komutu. |
+| `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | Posta komutu. |
+| `auction.disabled-maps` | `[hub]` | Burada açık artırma açılmaz; oyuncu nerede çalıştığını görür. Posta her yerde çalışır. |
+| `auction.currencies` | `[dollars, rubies]` | Satış para birimleri; yazılmazsa ilki. |
+| `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Sabit fiyatlı ilanın · teklifli açık artırmanın süresi. |
+| `auction.bid-step-percent` | `5` | Sonraki teklif en az bu kadar % yüksek. |
+| `auction.anti-snipe-seconds` | `60` | Son saniyelerdeki teklif bu kadar uzatır. |
+| `auction.listing-fee-percent` | `0` | İlan ve fiyat değişikliği ücreti, fiyatın %'si, hazineye. |
+| `auction.tax` | `default: 5`, VIP 4 … Ultra 1 | İzne göre satış vergisi %; en küçüğü geçerli. Her izin ve grup. |
+| `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | İzne göre aynı anda ilan; en büyüğü geçerli. |
+| `auction.price-limits.<para>.min` / `max` | `1` / `0` | Fiyat sınırları; `0` — sınırsız. |
+| `auction.blacklist` | ana kaya, bariyer, komut blokları, spawner… | Satılamayan ve gönderilemeyenler. |
+| `auction.parcels` | `true` | `/mail send`. |
+| `auction.announce` / `announce-from` | `false` / `1000` | Bu fiyattan itibaren yeni ilanları kendi haritasında duyur. |
+
+Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın hazinesine gider. İlanlar ve posta `auction-data.yml` içinde. Geçmiş: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. İzinler: `ibeconomy.auction`, `ibeconomy.auction.admin`.
+
+<a id="quests"></a>
+## Görevler
+
+`/quests` — [nasıl çalışır](GUIDE.tr.md#quests).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `quests.enabled` | `true` | Aç/kapat. |
+| `quests.command` / `aliases` | `quests` / `[tasks]` | Komut. |
+| `quests.disabled-maps` | `[hub]` | Burada görevler sayılmaz. |
+| `quests.maps` | `[]` | Kendi görevleri ve ilerlemesi olan haritalar; boş — `disabled-maps` hariç hepsi. |
+| `quests.currency` | `""` | Para ödüllerinin birimi; `""` — ana para. |
+| `quests.daily-count` / `weekly-count` | `3` / `2` | Günde · haftada görev sayısı. |
+| `quests.pool.<id>.period` | `daily` | `daily` veya `weekly`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.filter` | `""` | Malzeme, yaratık, kasa veya oyun (adın bir kısmı yeter: `DIAMOND`). |
+| `quests.pool.<id>.target` | — | Ne kadar gerekli. |
+| `quests.pool.<id>.name` / `icon` | — | Ad (`{t:anahtar}` çalışır) · simge. |
+| `quests.pool.<id>.maps` | `[]` | Yalnızca bu haritalar; boş — her biri. |
+| `quests.pool.<id>.reward` | — | `money`, `currency`, `xp` (sezon kartı), `commands`. |
+
+<a id="season-pass"></a>
+## Sezon kartı
+
+`/pass` — [nasıl çalışır](GUIDE.tr.md#season-pass).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `pass.enabled` | `true` | Aç/kapat. |
+| `pass.command` / `aliases` | `pass` / `[battlepass]` | Komut. |
+| `pass.reset` | `monthly` | Yeni sezon: `monthly`, `weekly`, `never`. |
+| `pass.mode` | `per-map` | `per-map` — her haritada kendi kartı; `server` — sunucuya bir tane, para seçilen haritaya. |
+| `pass.maps` / `disabled-maps` | `[]` / `[hub]` | Kartlı haritalar (per-map); boş — `disabled-maps` hariç hepsi. |
+| `pass.map-levels.<harita>` | `{}` | Harita için kendi seviyeler ve ödüller (yoksa `levels`). |
+| `pass.xp-per-level` | `100` | Seviye başına XP. |
+| `pass.premium-permission` / `premium-name` | `group.vip` / `VIP` | Premium dalı kimin · menüdeki adı. |
+| `pass.levels.<n>.free` / `premium` | 10 seviye | Bir ödül: `money`, `currency`, `commands`, `text`, `icon`. |
+
+<a id="economy-events"></a>
+## Ekonomi etkinlikleri
+
+[Nasıl çalışır](GUIDE.tr.md#economy-events).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `economy-events.enabled` | `true` | Tüm etkinlikleri aç/kapat. |
+| `economy-events.announce` | `true` | Başlangıç ve bitişi sohbette duyur. |
+| `economy-events.click` | `chat` | `/events` ve hologram tıkı: `chat` — sohbette liste, `menu` — menü. |
+| `economy-events.command` / `aliases` | `events` / `[ecoevents]` | Etkinlik listesi komutu. |
+| `economy-events.list.<id>.enabled` | `false` (örnekler) | Bir etkinliği aç/kapat. |
+| `economy-events.list.<id>.name` | — | Ad (`{t:anahtar}` çalışır). |
+| `economy-events.list.<id>.days` | `[]` | `MON`…`SUN`; boş — her gün. |
+| `economy-events.list.<id>.from` / `to` | `"00:00"` / `"23:59"` | Saat (sunucu); gece yarısını geçebilir. |
+| `economy-events.list.<id>.earnings-multiplier` | `1` | Yaratık ve maden parası ×N. |
+| `economy-events.list.<id>.sell-multiplier` | `1` | `/sell` fiyatları ×N. |
+| `economy-events.list.<id>.quest-xp-multiplier` | `1` | Görevlerden kart XP'si ×N. |
+| `economy-events.list.<id>.shop-discount` | `0` | Bağış mağazasında indirim, %. |
+| `economy-events.list.<id>.casino-edge-minus` | `0` | Kumarhane avantajını bu kadar % düşür. |
+| `economy-events.list.<id>.maps` | `[]` | Yalnızca bu haritalar; boş — hepsi. |
+
+<a id="promotions"></a>
+## Mağaza kampanyaları ve /sell fiyatları
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `sell.floating.per-map` | `true` | Her haritanın kendi değişken `/sell` fiyatı vardır: Anarşi'de satılan buğday yalnızca Anarşi'de ucuzlar. `false` — tüm haritalar için tek fiyat. |
+| `shop.yml`: `sale: {percent, until}` | — | Bir ürüne bir tarihe kadar indirim (`"2026-12-31 23:59"`, boş — sonsuz); eski fiyat üstü çizili görünür. |
+| `shop.yml`: `stock` | — | Tüm sunucunun kaç adet alabileceği; açıklamada kalan miktar, sonra "Tükendi" görünür. |
+| `shop.yml`: `daily-deal: {percent}` | — | Mağazanın her gün bir ürünü (herkes için aynı) bu indirimle günün ürünüdür. |
+
+İndirimler toplanmaz: kampanya, günün ürünü, rütbe indirimi ve [etkinlik](#economy-events) indiriminden en büyüğü geçerlidir. [Nasıl görünür](GUIDE.tr.md#donation-shop).
+
+**1.3.x'ten güncelleme.** `config-version` artık `12`. İlk açılışta `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` ve `treasury.collect.auction` bölümleri yorumlarıyla `config.yml`'ye eklenir; değerleriniz değişmez. Yeni hologram şablonları (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) ve tüccar şablonları açılışta ve `/ibe reload` ile `holograms-templates.yml` ve `traders-templates.yml` dosyalarına eklenir. Zaten olan bir şablonun yeni sürümü için onu dosyadan silip `/ibe reload` yapın.
 
 <a id="prices-and-shop"></a>
 ## prices.yml ve shop.yml

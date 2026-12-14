@@ -64,6 +64,10 @@ public final class Extras {
     private final Traders traders;
     private final Cases cases;
     private final ChatInput chatInput;
+    private final Auction auction;
+    private final Quests quests;
+    private final SeasonPass pass;
+    private final EconomyEvents events;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -116,10 +120,15 @@ public final class Extras {
         this.traders = new Traders(plugin);
         this.cases = new Cases(plugin);
         this.chatInput = new ChatInput(plugin);
+        this.auction = new Auction(plugin);
+        this.quests = new Quests(plugin);
+        this.pass = new SeasonPass(plugin);
+        this.events = new EconomyEvents(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
-                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases);
+                this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases,
+                this.auction, this.quests, this.pass, this.events);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -243,6 +252,14 @@ public final class Extras {
     public Lottery lottery() { return this.lottery; }
     public SellShop sell() { return this.sell; }
     public DonationShop shop() { return this.shop; }
+
+    public Auction auction() { return this.auction; }
+
+    public Quests quests() { return this.quests; }
+
+    public SeasonPass pass() { return this.pass; }
+
+    public EconomyEvents events() { return this.events; }
     public Bounties bounties() { return this.bounties; }
     public Notifications notifications() { return this.notifications; }
     public PayLimit payLimit() { return this.payLimit; }

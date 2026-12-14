@@ -44,13 +44,16 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 | **[Marchands (PNJ)](GUIDE.fr.md#traders)** | [Boutique](GUIDE.fr.md#trader-shop) · [Fenêtre du villageois](GUIDE.fr.md#trader-merchant) · [Employés](GUIDE.fr.md#trader-clerks) |
 | **[Coffres et totems](GUIDE.fr.md#cases)** | [Clés](GUIDE.fr.md#case-keys) · [Caisse à vous](GUIDE.fr.md#case-own) · [Prix](GUIDE.fr.md#case-prizes) · [Totems](GUIDE.fr.md#totems) |
 | **[Casino](GUIDE.fr.md#casino)** | [Jeux](GUIDE.fr.md#casino-games) · [Limites et taxe](GUIDE.fr.md#casino-limits) · [Machines à sous](GUIDE.fr.md#casino-slots) · [Hologrammes et PNJ](GUIDE.fr.md#casino-holograms) |
+| **[Enchères et courrier](GUIDE.fr.md#auction)** | `/ah` par carte en dollars ou rubis, offres avec anti-snipe, limite et taxe selon le rang, `/mail` et colis |
+| **[Quêtes, pass, événements](GUIDE.fr.md#quests)** | [Quêtes du jour et de la semaine](GUIDE.fr.md#quests) · [Pass de saison (branche gratuite et VIP)](GUIDE.fr.md#season-pass) · [Événements économiques planifiés](GUIDE.fr.md#economy-events) |
 
 ## Captures d'écran
 
 <details>
-<summary><b>Afficher 49 captures</b></summary>
+<summary><b>Afficher 52 captures</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>L'enchère d'une carte : catégories, tri, mes lots, courrier</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Quêtes et passe de saison d'une carte · la liste des événements en menu et dans le chat</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologrammes : l'enchère de deux cartes, le passe de saison, les quêtes, un événement économique, les meilleurs aux quêtes et vendeurs du mois</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino : le menu des neuf jeux, machines à sous, tour, mines, roulette, jackpot, tableau pile ou face</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Hologrammes du casino pour toute carte : top, roulette, crash, pile ou face, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Cinq caisses intégrées : le texte au-dessus, les particules autour — chacune les siennes</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Menus des caisses, la roue, le choix de carte, l'ouverture sur le bloc, les clés physiques en boutique et /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Marchands des modèles : boutiques, employés, marchand de pièces — noms dans la langue du joueur</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.0-holograms.png"><img src="images/gallery/1.3.0-holograms.png" width="260"></a><br><sub>Modèles d'hologrammes : solde personnel, économie, événement, change, objectif, panthéon, panneau, loterie, mine, immobilier, tops, trésor, accueil</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.0-buttons.png"><img src="images/gallery/1.3.0-buttons.png" width="260"></a><br><sub>Boutons : inviter un ami, tout vendre, boutique de dons, assurance, envoyer de l'argent, blocs de protection, primes, historique, comptes partagés, banque</sub></td></tr>
@@ -133,7 +136,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/crash [montant [auto]]` · `cashout` · `/roulette [<red\|black\|green> <montant>]` | | Crash, roulette | `ibeconomy.casino.crash`, `.roulette` |
 | `/mines [montant [mines]]` · `/tower [montant [easy\|medium\|hard]]` · `/blackjack [montant]` | `bj` | Mines, tour, blackjack contre le serveur | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
 | `/sell [hand\|all\|<objet>]` · `/worth [objet]` | | Vendre des objets au serveur, voir les prix | `ibeconomy.sell`, `ibeconomy.worth` |
-| `/donateshop [carte|boutique]` | `dshop` | Boutique de dons | `ibeconomy.shop` |
+| `/donateshop [carte|boutique [carte]]` | `dshop` | Boutique de dons | `ibeconomy.shop` |
 | `/subscriptions` | `subs` | Vos paiements récurrents | `ibeconomy.subscriptions` |
 | `/coins withdraw <montant>` · `deposit [hand\|all]` | `coin` | Pièces physiques | `ibeconomy.coins` |
 | `/clanbank [deposit\|withdraw <montant>]` | `cbank` | Banque du clan (retrait : chef uniquement) | `ibeconomy.clanbank` |
@@ -148,6 +151,14 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/lend <joueur> <montant> <pourcentage> <jours>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Prêts entre joueurs | `ibeconomy.lend` |
 | `/promo <code>` | `promocode` | Utiliser un code promo | `ibeconomy.promo` |
 | `/ibcase [keys\|history]` | `cases`, `crates` | Vos clés de coffres et derniers prix | `ibeconomy.case.use` |
+| `/ah` | `auction` | Les enchères de votre carte (menu) | `ibeconomy.auction` |
+| `/ah sell <prix> [quantité] [monnaie]` · `/ah bid <départ> [monnaie]` | | Vendre l'objet en main · enchère avec offres | `ibeconomy.auction` |
+| `/ah player <pseudo>` · `/ah search <texte>` · `/ah my` · `/ah help` | | Lots d'un joueur · recherche · vos lots · aide | `ibeconomy.auction` |
+| `/mail` · `/mail send <joueur> [note]` | `parcels` | Boîte aux lettres · envoyer l'objet en main | `ibeconomy.auction` |
+| `/quests` | `tasks` | Quêtes du jour et de la semaine | `ibeconomy.quests` |
+| `/pass` | `battlepass` | Pass de saison | `ibeconomy.pass` |
+| `/events` | `ecoevents` | Événements économiques : en cours, horaire, bonus | `ibeconomy.events` |
+| `/ah <carte>` · `/quests <carte>` · `/pass <carte>` | | Ouvrir les enchères, quêtes, pass de cette carte (aussi depuis le hub) | |
 
 </details>
 
@@ -185,7 +196,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/loan info <joueur>` · `forgive <joueur>` | Voir ou annuler le prêt d'un joueur |
 | `/ibeconomy open <joueur> <action>` | Ouvrir un menu pour un joueur : `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<jeu>`, `command:...` et plus (PNJ d'autres plugins, boutons) |
 | `/ibholo create [nom] <modèle> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologrammes à partir de 25 modèles : tops, mine, objectif, loterie, trésor, événement, panneau, solde personnel, boutons ; animations, taille, fond, action au clic (aussi `/ibe holo`) |
-| `/ibtrader create <id> [modèle\|mob]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Marchands PNJ : boutique contre de l'argent, fenêtre du villageois, employés qui ouvrent des menus |
+| `/ibtrader create <id> [modèle\|mob] [carte]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Marchands PNJ : boutique contre de l'argent, fenêtre du villageois, employés qui ouvrent des menus |
 | `/ibcase create <id> <template> [carte]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Coffres : poser sur un bloc, donner des clés et totems, ajouter des prix |
 | `/slots create <id>` · `delete <id>` · `list` | Machines à sous : le bloc regardé devient une machine |
 | `ibtopup <joueur> <montant> [id-paiement]` | Recharge de dons depuis la console ou un site ; un même id de paiement n'est jamais livré deux fois |
@@ -193,6 +204,8 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/realty add <région> sale <prix> [monnaie] [monde]` · `add <région> rent <prix> <jours> ...` · `remove\|free <région>` | Mettre des régions WorldGuard sur le marché, les retirer, expulser |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Mines qui se remplissent |
 | `/goal create <id> <montant> [nom]` · `addcmd <id> <commande>` · `clearcmd` · `delete` · `reset <objectif>` | Lancer un objectif depuis le jeu (goals.yml), ajouter des commandes, supprimer, relancer |
+| `/ah admin list [joueur]` · `/ah admin remove <id>` · `/ah admin clear <joueur>` | Lots aux enchères : liste · en retirer un · retirer tous ceux d'un joueur |
+| `/pass addxp <joueur> <xp>` | Donner de l'XP de pass |
 
 `/ibeconomy` s'écrit aussi `/ibe` ou `/ibeco`. Chaque action admin est écrite dans `admin-actions.log`.
 
@@ -266,6 +279,12 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `ibeconomy.alts.bypass` | personne | Non vérifié par la protection anti-multicomptes |
 | `ibeconomy.realty.unlimited` | personne | Pas de limite de régions |
 | `ibeconomy.referral.late` | personne | `/referral` après `claim-within-minutes` |
+| `ibeconomy.auction` | tous | `/ah` et `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.quests` | tous | `/quests` |
+| `ibeconomy.pass` | tous | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | tous | `/events` |
 
 `ibeconomy.protection.alerts` (op) reçoit aussi les alertes multicomptes ; `ibeconomy.tax.exempt` exonère aussi de l'impôt sur le revenu.
 
@@ -327,6 +346,13 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 | `%ibeco_jackpot_pot[_<carte>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot : cagnotte, joueurs, secondes avant le tirage, votre chance % ; dernier gagnant et cagnotte |
 | `%ibeco_crash_multiplier[_<carte>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash : multiplicateur, état, joueurs, secondes avant le départ ; derniers résultats |
 | `%ibeco_roulette_left[_<carte>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roulette : secondes avant le tour, joueurs ; derniers numéros, dernier numéro et couleur |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Vos lots · votre limite |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Objets au courrier · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lots sur votre carte · sur toutes les cartes |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Quêtes faites · données (jour, semaine) |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Pass de saison : niveau · dernier niveau · XP · saison |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Événement économique : en cours · `true`/`false` · temps restant · prochain · temps jusqu'à lui |
+| `%ibeco_auction_total_<carte>%` · `%ibeco_auction_map_<carte>%` · `%ibeco_quests_daily_done_<carte>%` · `%ibeco_pass_level_<carte>%` (aussi `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | La même chose pour une carte ; le nom de la carte |
 
 Les placeholders d'argent acceptent aussi `_formatted` et `_short` à la fin.
 

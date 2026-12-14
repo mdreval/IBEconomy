@@ -19,7 +19,9 @@ public enum TxType {
     // 1.3.1
     CASE_OPEN, CASE_WIN, CASE_REFUND,
     // 1.3.3: казино — ставки между игроками и против сервера / casino — bets between players and against the server
-    CASINO_BET, CASINO_WIN, CASINO_REFUND, HOUSE_BET, HOUSE_WIN;
+    CASINO_BET, CASINO_WIN, CASINO_REFUND, HOUSE_BET, HOUSE_WIN,
+    // 1.4.0: аукцион, задания, пропуск / auction, quests, season pass
+    AUCTION_BUY, AUCTION_SELL, AUCTION_BID, AUCTION_REFUND, AUCTION_FEE, QUEST, PASS;
 
     /**
      * +1 — деньги пришли, -1 — ушли, 0 — нельзя однозначно сказать (установка, импорт, банк).
@@ -30,11 +32,11 @@ public enum TxType {
             case DEPOSIT, PAY_IN, ADMIN_GIVE, REWARD, EXCHANGE_IN, INTEREST, NOTE_IN, DONATE, LOAN_TAKE, TERM_CLOSE, TREASURY_IN, DEATH_GAIN,
                  BOUNTY_WIN, DAILY, LOTTERY_WIN, COINFLIP_WIN, SELL, CLAN_OUT, SIGN_SELL,
                  EARN, MAP_IN, REFERRAL, P2P_GET, P2P_RECEIVE, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, CASE_REFUND,
-                 CASINO_WIN, CASINO_REFUND, HOUSE_WIN -> 1;
+                 CASINO_WIN, CASINO_REFUND, HOUSE_WIN, AUCTION_SELL, AUCTION_REFUND, QUEST, PASS -> 1;
             case WITHDRAW, PAY_OUT, PAY_TAX, ADMIN_TAKE, EXCHANGE_OUT, NOTE_OUT, BANK_UPGRADE, PAY_ALL, LOAN_REPAY, TERM_OPEN, TAX, TREASURY_OUT,
                  DEATH_LOSS, BOUNTY_SET, LOTTERY_BUY, COINFLIP_BET, SHOP_BUY, SUBSCRIPTION, CLAN_IN, RENT, SIGN_BUY,
                  MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY, PRIVAT, TRADER_BUY, CASE_OPEN,
-                 CASINO_BET, HOUSE_BET -> -1;
+                 CASINO_BET, HOUSE_BET, AUCTION_BUY, AUCTION_BID, AUCTION_FEE -> -1;
             default -> 0;
         };
     }
@@ -45,14 +47,14 @@ public enum TxType {
      */
     public boolean isSource() {
         return switch (this) {
-            case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL, SIGN_SELL, EARN, REFERRAL, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, HOUSE_WIN -> true;
+            case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL, SIGN_SELL, EARN, REFERRAL, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, HOUSE_WIN, QUEST, PASS -> true;
             default -> false;
         };
     }
 
     public boolean isSink() {
         return switch (this) {
-            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT, TRADER_BUY, CASE_OPEN, HOUSE_BET -> true;
+            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT, TRADER_BUY, CASE_OPEN, HOUSE_BET, AUCTION_FEE -> true;
             default -> false;
         };
     }
