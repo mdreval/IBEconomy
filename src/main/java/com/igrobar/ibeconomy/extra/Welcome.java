@@ -400,13 +400,25 @@ public final class Welcome extends Feature implements Listener {
     /** Голова 8×8: из кэша, по ссылке head.url или лицо Стива. / 8×8 head: cached, from head.url or Steve's face. */
     int[][] head(String name) {
         String key = name.toLowerCase(Locale.ROOT);
+        int[][] face = null;
+        // 1.4.5: сначала скин самого игрока на сервере (профиль со скином от CMI/SkinsRestorer — работает и на
+        // оффлайн-сервере), потом head.url по нику, потом Стив.
+        // First the player's own skin on the server (the profile carries the CMI/SkinsRestorer skin — works on offline
+        // servers too), then head.url by name, then Steve.
+        try {
+            face = this.skinFace(name);
+        } catch (Exception | LinkageError exception) {
+            this.plugin.getLogger().fine("Could not read the skin of " + name + ": " + exception.getMessage());
+        }
+        if (face != null) {
+            return face;
+        }
         int[][] cached = this.heads.get(key);
         if (cached != null) {
             return cached;
         }
-        int[][] face = null;
         String url = this.config.getString("head.url", "https://mc-heads.net/avatar/{name}/8");
-        if (url != null && !url.isBlank()) {
+        if (face == null && url != null && !url.isBlank()) {
             try {
                 face = download(url.replace("{name}", URLEncoder.encode(name, StandardCharsets.UTF_8)));
             } catch (Exception | LinkageError exception) {
@@ -419,6 +431,33 @@ public final class Welcome extends Feature implements Listener {
             this.heads.put(key, face);
         }
         return face;
+    }
+
+    /** Лицо из скина игрока на сервере; null — нет скина. / The face from the player's skin on the server. */
+    private int[][] skinFace(String name) throws Exception {
+        org.bukkit.entity.Player player = org.bukkit.Bukkit.getPlayerExact(name);
+        if (player == null) {
+            return null;
+        }
+        // Скин часто приходит через 1–3 с после входа — ждём до head.wait-seconds (мы уже в фоновом потоке).
+        // The skin often arrives 1–3 s after joining — wait up to head.wait-seconds (we are already on a background thread).
+        long until = System.currentTimeMillis() + Math.max(0, this.config.getLong("head.wait-seconds", 5)) * 1000L;
+        while (true) {
+            java.net.URL skin = player.isOnline() ? player.getPlayerProfile().getTextures().getSkin() : null;
+            if (skin != null) {
+                int[][] face = Heads.read(skin);
+                if (face != null) {
+                    return face;
+                }
+            }
+            if (!player.isOnline() || System.currentTimeMillis() >= until) {
+                break;
+            }
+            Thread.sleep(500);
+        }
+        // Нет свежего скина — лицо, запомненное с прошлого входа. / No fresh skin — the face remembered from last time.
+        Heads heads = Heads.get();
+        return heads == null ? null : heads.face(player.getUniqueId());
     }
 
     static int[][] download(String url) throws Exception {

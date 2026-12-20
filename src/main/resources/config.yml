@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 16
+config-version: 19
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -713,6 +713,21 @@ daily:
   hub-maps: [hub, lobby, spawn]
   reward-maps: []
   choose-map: true
+  # 1.4.5: награды за серию дней подряд — в день N серии сверху обычной награды. amount — деньги (currency — валюта,
+  # пусто — валюта daily), commands — команды консоли (%player%, %streak%), broadcast: true — сообщить всем.
+  # Пропустил день (reset-after-hours) — серия с 1, и награды можно получить снова. milestones: {} — без них.
+  # 1.4.5: streak rewards — on streak day N on top of the normal reward. amount — money (currency — the currency,
+  # empty — the daily currency), commands — console commands (%player%, %streak%), broadcast: true — tell everyone.
+  # Missed a day (reset-after-hours) — the streak restarts at 1 and the rewards can be earned again. milestones: {} — none.
+  milestones:
+    7:
+      amount: 1000
+    14:
+      amount: 3000
+    30:
+      amount: 50
+      currency: rubies
+      broadcast: true
 
 # ----------------------------------------------------------------------------
 #  Лотерея / Lottery
@@ -1337,6 +1352,11 @@ traders:
   # 1.4.1: the label template above traders from holograms-templates.yml (explained there: lines, width, background, hint).
   # A trader's own: /ibtrader set <id> label <template>. "" — the simple label (name-animation and label-background above).
   label-template: trader
+  # 1.4.5: плавающие цены у торговцев: price-drop-* (скупка дешевеет, когда много сдают) и price-rise-* (продажа
+  # дорожает, когда много раскупают) — задаются у товара в traders.yml / traders-templates.yml. false — все цены постоянные.
+  # 1.4.5: floating trader prices: price-drop-* (buy-back gets cheaper when a lot is sold) and price-rise-* (the price
+  # rises when a lot is bought) — set per offer in traders.yml / traders-templates.yml. false — all prices are fixed.
+  floating-prices: true
   buy-to-treasury: true
   sell-from-treasury: false
 
@@ -1429,11 +1449,17 @@ cases:
 # Работает сама по себе, админ-панель для неё не нужна. Без входа, показывает только ники и суммы.
 # Чтобы открыть из интернета — откройте порт port у хостинга. bind: 127.0.0.1 — только с этой машины.
 # head-url — картинки голов ({name} или {uuid}); пусто — без картинок.
+# head-source (1.4.5): skin — лицо из скина игрока на сервере (CMI, SkinsRestorer; работает в оффлайн-режиме),
+#   а кого сервер ещё не видел со скином — по head-url; url — всегда только head-url (как до 1.4.5).
+# Порт: у этой страницы свой port (здесь), у админ-панели web-panel — свой. Это две разные страницы на разных портах.
 #
 # A separate page for players (link it on your site, in Discord): all-time, weekly and daily top.
 # Works on its own, the admin panel is not needed. No login, shows only names and amounts.
 # To reach it from the internet, open the port at your host. bind: 127.0.0.1 — this machine only.
 # head-url — head pictures ({name} or {uuid}); empty — no pictures.
+# head-source (1.4.5): skin — the face from the player's skin on the server (CMI, SkinsRestorer; works in offline mode),
+#   players the server hasn't seen with a skin yet use head-url; url — always head-url only (as before 1.4.5).
+# Port: this page has its own port (here), the web-panel admin panel has its own. They are two separate pages on separate ports.
 public-top:
   enabled: true
   bind: 0.0.0.0
@@ -1444,6 +1470,7 @@ public-top:
   currencies: []
   maps: []
   head-url: "https://mc-heads.net/avatar/{name}/32"
+  head-source: skin
   accent-color: "#f2c14e"
   refresh-seconds: 60
   cache-seconds: 60
@@ -1454,7 +1481,9 @@ public-top:
 # Включено сразу. Когда игрок заходит (с AuthMe — после /login), он видит свою голову из квадратиков и рядом:
 # деньги на каждой карте (кроме hide-maps — хаб, лобби), общие валюты (рубины), вклад в банке, место в топе,
 # кредит, награду дня и кнопки [Банк] [Награда] [История]. Текст — на языке из language.
-# Голова: картинка 8×8 по ссылке head.url ({name} — ник). Если не загрузилась — лицо Стива. head.enabled: false — без головы.
+# Голова: сначала скин игрока на сервере (CMI/SkinsRestorer, работает и в оффлайн-режиме, 1.4.5), потом картинка 8×8 по ссылке
+# head.url ({name} — ник), если ничего нет — лицо Стива. head.enabled: false — без головы.
+# head.wait-seconds — сколько секунд ждать, пока плагин скинов поставит скин после входа (пока ждём, приветствие не показывается).
 # maps — какие карты показывать (группа, коротко или мир); пусто — все карты из world-groups. hide-maps — никогда не показывать.
 # hide-empty-maps: true — не показывать карты, где у игрока ничего нет.
 # show — какие строки показывать. buttons — кнопки и их команды (пустая команда — без кнопки).
@@ -1467,7 +1496,9 @@ public-top:
 # On by default. When a player joins (with AuthMe — after /login) they see their head drawn with blocks and next to it:
 # money on every map (except hide-maps — hub, lobby), global currencies (rubies), bank savings, place in the top,
 # loan, daily reward and buttons [Bank] [Daily] [History]. Text is in the language from language.
-# Head: an 8×8 picture from head.url ({name} is the player name). If it can't be loaded — Steve's face. head.enabled: false — no head.
+# Head: first the player's skin on the server (CMI/SkinsRestorer, works in offline mode too, 1.4.5), then an 8×8 picture from
+# head.url ({name} is the player name), otherwise Steve's face. head.enabled: false — no head.
+# head.wait-seconds — how many seconds to wait for the skin plugin to apply the skin after joining (the greeting waits too).
 # maps — which maps to show (group, short name or world); empty — every map from world-groups. hide-maps — never shown.
 # hide-empty-maps: true — skip maps where the player has nothing.
 # show — which lines to show. buttons — buttons and their commands (empty command — no button).
@@ -1484,6 +1515,7 @@ join-message:
   head:
     enabled: true
     url: "https://mc-heads.net/avatar/{name}/8"
+    wait-seconds: 5
   maps: []
   hide-maps: [hub, lobby, spawn]
   hide-empty-maps: false
@@ -2672,12 +2704,32 @@ menu:
   # 1.4.4: the "≡ Main menu" button (a compass) bottom-left in feature chest menus: bank, history, admin menu, shops...
   # It leads to the section the player came from (normal or admin). false — no button.
   home-button: true
+  # 1.4.5: куда ведёт кнопка «≡ Главное меню» (и в /booster, /jobs, банке...): своё меню из menus/ (main — /ibm).
+  # Нет такого меню или "" — в /ibmenu. Из раздела админа кнопка всегда ведёт в раздел админа.
+  # 1.4.5: where the "≡ Main menu" button leads (also in /booster, /jobs, the bank...): a custom menu from menus/ (main — /ibm).
+  # No such menu or "" — /ibmenu. From the admin section the button always leads to the admin section.
+  home-menu: main
+  # 1.4.5: кнопка «Хаб» в меню ([action] hub): есть команда /hub и hub-use-command: true — она;
+  # иначе телепорт на точку появления мира hub-world (имя без учёта регистра). [action] spawn: /spawn, если есть,
+  # иначе точка появления текущего мира (поставьте её: /setworldspawn). [action] world:<имя> — в любой мир.
+  # 1.4.5: the "Hub" button in menus ([action] hub): a /hub command with hub-use-command: true — that command;
+  # otherwise a teleport to the spawn point of the world hub-world (any case). [action] spawn: /spawn if there is one,
+  # otherwise the current world's spawn point (set it: /setworldspawn). [action] world:<name> — to any world.
+  hub-world: hub
+  hub-use-command: true
   # окна и у функций: банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ
   # (false — у них старые меню-сундуки и чат) / windows for features too: bank, deposits, exchange, lottery, insurance,
   # bounties, shared accounts, goals, daily reward, top (false — their old chest menus and chat)
   dialog-screens: true
   extra-lines: []
   buttons:
+    # 1.4.5: назад в главное меню сервера (menus/main.yml, /ibm); нет такого меню — кнопка скрыта
+    # 1.4.5: back to the server main menu (menus/main.yml, /ibm); no such menu — the button is hidden
+    main-menu:
+      action: "open:main"
+      icon: COMPASS
+      color: "&e"
+      symbol: "⌂"
     bank:
       action: bank
       icon: GOLD_BLOCK
@@ -2805,10 +2857,33 @@ menu:
       icon: TOTEM_OF_UNDYING
       color: "&e"
       symbol: "✪"
+    # 1.4.5
+    jobs:
+      action: jobs
+      icon: IRON_PICKAXE
+      color: "&2"
+      symbol: "⚒"
+    boosters:
+      action: boosters
+      icon: EXPERIENCE_BOTTLE
+      color: "&a"
+      symbol: "⚡"
   admin:
     enabled: true
     permission: ibeconomy.menu.admin
     buttons:
+      statues:
+        command: "ibstatue list"
+        permission: ibeconomy.statues.admin
+        icon: ARMOR_STAND
+        color: "&6"
+        symbol: "♛"
+      menus:
+        command: "ibmenus list"
+        permission: ibeconomy.menus.admin
+        icon: BOOKSHELF
+        color: "&d"
+        symbol: "☰"
       players:
         command: "ibeconomy menu"
         permission: ibeconomy.admin
@@ -2879,3 +2954,320 @@ menu:
         icon: COMMAND_BLOCK
         color: "&c"
         symbol: "↻"
+
+# ============================================================================
+#  Функции версии 1.4.5 / Version 1.4.5 features
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+#  Свои меню (как DeluxeMenus) / Custom menus (like DeluxeMenus)  (1.4.5)
+# ----------------------------------------------------------------------------
+# Каждый файл в папке plugins/IBEconomy/menus/ — одно меню (имя файла = имя меню). При первом запуске там появятся
+# готовые: main (главное меню сервера, /ibm: профессии, задания, награды, магазин, казино, спавн), shop-example (магазин), example (все возможности
+# с подробными комментариями — начните с него). Файлы DeluxeMenus можно просто скопировать в menus/ — они работают как есть.
+# /ibmenus open <меню> [игрок] — открыть, /ibmenus list — список, /ibmenus reload — перечитать.
+# Голограмма, NPC, кнопка /ibmenu: click open:<меню>.
+# dynamic-prices — плавающие цены у товаров shop: в меню: купили много — дороже (до max-percent), продали много —
+#   дешевле (до min-percent); каждые step штук цена меняется на change-percent, за час возвращается на recover-percent-per-hour.
+#
+# Every file in plugins/IBEconomy/menus/ is one menu (file name = menu name). On first start you get ready ones:
+# main (the server main menu, /ibm: jobs, quests, rewards, shop, casino, spawn), shop-example (a shop), example (every option with
+# detailed comments — start there). DeluxeMenus files can simply be copied into menus/ — they work as they are.
+# /ibmenus open <menu> [player] — open, /ibmenus list — the list, /ibmenus reload — reload.
+# A hologram, NPC, /ibmenu button: click open:<menu>.
+# dynamic-prices — floating prices of shop: goods in menus: bought a lot — dearer (up to max-percent), sold a lot —
+#   cheaper (down to min-percent); every step items change the price by change-percent, it recovers recover-percent-per-hour.
+custom-menus:
+  enabled: true
+  command: ibmenus
+  aliases: [cmenu]
+  folder: menus
+  buy-sound: ENTITY_EXPERIENCE_ORB_PICKUP
+  sell-sound: ENTITY_EXPERIENCE_ORB_PICKUP
+  dynamic-prices:
+    enabled: false
+    per-map: true
+    step: 64
+    change-percent: 5
+    min-percent: 50
+    max-percent: 200
+    recover-percent-per-hour: 10
+
+# ----------------------------------------------------------------------------
+#  Бустеры / Boosters  (1.4.5)
+# ----------------------------------------------------------------------------
+# /booster — меню бустеров, /booster buy <id>. Бустер умножает заработок: earnings (мобы и руда), sell (/sell), jobs (профессии).
+# list — какие бустеры продаются: multiplier — во сколько раз (1.5, 2, 3, 5, 10...), minutes — на сколько минут,
+#   price — цена, currency — валюта (пусто — основная, деньги карты, где стоит игрок; rubies — за рубины),
+#   global: true — на весь сервер (всем игрокам, объявляется в чат), permission — право на покупку, icon — значок.
+# Купил тот же множитель — время складывается; больший — заменяет; меньший при активном большем не купить.
+# stack: true — личный и общий перемножаются (x2 × x2 = x4), false — берётся больший. to-treasury — деньги в казну.
+# Админ: /booster give <игрок> <id> [минуты], /booster clear <игрок>. Плейсхолдеры: %ibeco_booster%, %ibeco_booster_left%,
+#   %ibeco_booster_global%, %ibeco_booster_global_left%. Голограмма, NPC, кнопка: click boosters.
+#
+# /booster — the boosters menu, /booster buy <id>. A booster multiplies earnings: earnings (mobs and ore), sell (/sell), jobs.
+# list — boosters for sale: multiplier — how many times (1.5, 2, 3, 5, 10...), minutes — for how long,
+#   price — the price, currency — the currency (empty — primary, the money of the player's map; rubies — for rubies),
+#   global: true — for the whole server (every player, announced in chat), permission — needed to buy, icon — the icon.
+# Same multiplier — the time adds up; a bigger one replaces; a smaller one can't be bought while a bigger is active.
+# stack: true — personal and global multiply (x2 × x2 = x4), false — the bigger one wins. to-treasury — money to the treasury.
+# Admin: /booster give <player> <id> [minutes], /booster clear <player>. Placeholders: %ibeco_booster%, %ibeco_booster_left%,
+#   %ibeco_booster_global%, %ibeco_booster_global_left%. A hologram, NPC, button: click boosters.
+boosters:
+  enabled: true
+  command: booster
+  aliases: [boosters, boost]
+  applies-to: [earnings, sell, jobs]
+  stack: true
+  to-treasury: true
+  list:
+    x1_5:
+      name: "{t:booster-name-x1_5}"
+      multiplier: 1.5
+      minutes: 30
+      price: 5000
+      currency: ""
+      global: false
+      icon: LIME_DYE
+    x2:
+      name: "{t:booster-name-x2}"
+      multiplier: 2
+      minutes: 30
+      price: 15000
+      currency: ""
+      global: false
+      icon: EMERALD
+    x2-rubies:
+      name: "{t:booster-name-x2-rubies}"
+      multiplier: 2
+      minutes: 60
+      price: 30
+      currency: rubies
+      global: false
+      icon: DIAMOND
+
+# ----------------------------------------------------------------------------
+#  Профессии / Jobs  (1.4.5)
+# ----------------------------------------------------------------------------
+# /jobs — меню: ЛКМ — устроиться, ПКМ по своей — уволиться. /jobs join|quit <профессия>.
+# NPC: /ibtrader create <id> job-center — «биржа труда» (открывает меню); job-woodcutter, job-miner, job-farmer, job-hunter,
+#   job-fisher — наниматель одной профессии: клик — устроиться, ещё раз (в течение 6 с) — уволиться. Своё: click job:<профессия>.
+# За работу — деньги (currency, деньги карты, где работаете) и опыт. С каждым уровнем оплата +level-bonus-percent %.
+# Опыт до следующего уровня: xp-base × уровень^xp-power. xp-per-money — опыта за каждую 1 оплаты.
+# max-jobs — сколько профессий сразу (max-jobs-permissions — больше по праву). rejoin-cooldown-minutes — пауза после увольнения.
+# keep-level — уволился и вернулся — уровень сохранился. disabled-maps — где профессии не платят (хаб).
+# Профессия: break (сломать блок), harvest (собрать спелый урожай), kill (убить моба), fish (поймать), place (поставить блок).
+#   Значение — оплата за 1 штуку. "*_LOG" — все брёвна, "*" — всё остальное. level-commands: {10: ["..."]} — команды за уровень.
+# Защита: поставленные игроком блоки и мобы из спавнеров не оплачиваются (anti-abuse).
+# Плейсхолдеры: %ibeco_jobs%, %ibeco_job_<профессия>_level%. Бустеры (applies-to: jobs) и ивенты «деньги ×N» действуют.
+#
+# /jobs — the menu: left click — join, right click on yours — quit. /jobs join|quit <job>.
+# NPCs: /ibtrader create <id> job-center — a "job centre" (opens the menu); job-woodcutter, job-miner, job-farmer, job-hunter,
+#   job-fisher — hires for one job: click — join, click again (within 6 s) — quit. Your own: click job:<job>.
+# Work pays money (currency, the money of the map you work on) and XP. Every level adds level-bonus-percent % to the pay.
+# XP to the next level: xp-base × level^xp-power. xp-per-money — XP for each 1 of pay.
+# max-jobs — jobs at once (max-jobs-permissions — more by permission). rejoin-cooldown-minutes — a pause after quitting.
+# keep-level — quit and come back — the level is kept. disabled-maps — where jobs don't pay (hub).
+# A job: break (break a block), harvest (pick ripe crops), kill (kill a mob), fish (catch), place (place a block).
+#   The value is the pay for 1. "*_LOG" — every log, "*" — everything else. level-commands: {10: ["..."]} — commands for a level.
+# Protection: blocks placed by players and spawner mobs don't pay (anti-abuse).
+# Placeholders: %ibeco_jobs%, %ibeco_job_<job>_level%. Boosters (applies-to: jobs) and "money ×N" events work.
+jobs:
+  enabled: true
+  command: jobs
+  aliases: [job]
+  currency: ""
+  max-jobs: 1
+  max-jobs-permissions:
+    ibeconomy.jobs.vip: 2
+  rejoin-cooldown-minutes: 30
+  keep-level: true
+  max-level: 50
+  level-bonus-percent: 5
+  xp-base: 100
+  xp-power: 1.5
+  xp-per-money: 1
+  action-bar: true
+  disabled-maps: [hub, lobby, spawn]
+  anti-abuse:
+    no-placed-blocks: true
+    no-spawner-mobs: true
+  list:
+    woodcutter:
+      name: "{t:job-name-woodcutter}"
+      description: "{t:job-desc-woodcutter}"
+      icon: IRON_AXE
+      break:
+        "*_LOG": 1.5
+        "*_STEM": 1.5
+        "*_WOOD": 1.5
+    miner:
+      name: "{t:job-name-miner}"
+      description: "{t:job-desc-miner}"
+      icon: IRON_PICKAXE
+      break:
+        STONE: 0.1
+        DEEPSLATE: 0.15
+        NETHERRACK: 0.05
+        COAL_ORE: 2
+        DEEPSLATE_COAL_ORE: 2.5
+        COPPER_ORE: 2
+        DEEPSLATE_COPPER_ORE: 2.5
+        IRON_ORE: 4
+        DEEPSLATE_IRON_ORE: 5
+        GOLD_ORE: 6
+        DEEPSLATE_GOLD_ORE: 7
+        NETHER_GOLD_ORE: 3
+        NETHER_QUARTZ_ORE: 3
+        REDSTONE_ORE: 3
+        DEEPSLATE_REDSTONE_ORE: 3.5
+        LAPIS_ORE: 5
+        DEEPSLATE_LAPIS_ORE: 6
+        DIAMOND_ORE: 20
+        DEEPSLATE_DIAMOND_ORE: 25
+        EMERALD_ORE: 25
+        DEEPSLATE_EMERALD_ORE: 30
+        ANCIENT_DEBRIS: 50
+    farmer:
+      name: "{t:job-name-farmer}"
+      description: "{t:job-desc-farmer}"
+      icon: IRON_HOE
+      harvest:
+        WHEAT: 1
+        CARROTS: 1
+        POTATOES: 1
+        BEETROOTS: 1.2
+        NETHER_WART: 1.5
+        COCOA: 1.2
+        SWEET_BERRY_BUSH: 0.8
+        MELON: 1
+        PUMPKIN: 1.5
+        SUGAR_CANE: 0.4
+        CACTUS: 0.4
+        BAMBOO: 0.1
+    hunter:
+      name: "{t:job-name-hunter}"
+      description: "{t:job-desc-hunter}"
+      icon: IRON_SWORD
+      kill:
+        ZOMBIE: 4
+        HUSK: 4
+        DROWNED: 5
+        SKELETON: 5
+        STRAY: 5
+        SPIDER: 4
+        CAVE_SPIDER: 4
+        CREEPER: 6
+        ENDERMAN: 8
+        WITCH: 10
+        BLAZE: 8
+        PIGLIN_BRUTE: 12
+        WITHER_SKELETON: 12
+        PILLAGER: 6
+        VINDICATOR: 10
+        EVOKER: 25
+        "*": 1
+    fisher:
+      name: "{t:job-name-fisher}"
+      description: "{t:job-desc-fisher}"
+      icon: FISHING_ROD
+      fish:
+        COD: 4
+        SALMON: 5
+        PUFFERFISH: 8
+        TROPICAL_FISH: 12
+        "*": 3
+
+# ----------------------------------------------------------------------------
+#  Статуи топа / Top statues  (1.4.5)
+# ----------------------------------------------------------------------------
+# Статуя — стойка в броне (1 место — золото, 2 — железо, 3 — бронза) со скином игрока с этого места топа и надписью.
+# Встаньте на место и посмотрите туда, откуда подходят игроки:
+#   /ibstatue podium <имя> [валюта] [карта|-] [stand|head] — сразу три статуи: 1 место — где вы, 2 — слева, 3 — справа
+#                                                         (если смотреть на них); podium-spacing — расстояние, podium-heights — подъём
+#   /ibstatue set <имя> <место> [валюта] [карта|-] [stand|head] — одна статуя любого места (4, 5, 10...)
+#   /ibstatue move <имя>, /ibstatue remove <имя> (podium — сразу все три), /ibstatue list, /ibstatue update
+# Валюта по умолчанию — основная; карта — пусто или "-" — карта, где стоит статуя. style: stand — стойка, head — большая голова.
+# lines — надпись: {color} цвет места (colors), {place}, {name}, {amount}, {currency}, {map}, {t:ключ}. Скин берётся из heads.yml
+# (запоминается, когда игрок заходит), поэтому работает и в оффлайн-режиме. Статуи — в statues.yml.
+#
+# A statue is an armour stand (1st place gold, 2nd iron, 3rd bronze) with the skin of the player in that top place and a label.
+# Stand on the spot and look towards where players come from:
+#   /ibstatue podium <name> [currency] [map|-] [stand|head] — three statues at once: 1st where you are, 2nd on the left, 3rd on
+#                                                          the right (as seen facing them); podium-spacing, podium-heights — lift
+#   /ibstatue set <name> <place> [currency] [map|-] [stand|head] — one statue of any place (4, 5, 10...)
+#   /ibstatue move <name>, /ibstatue remove <name> (a podium — all three), /ibstatue list, /ibstatue update
+# The currency defaults to primary; map — empty or "-" — the statue's map. style: stand — an armour stand, head — a big head.
+# lines — the label: {color} the place colour (colors), {place}, {name}, {amount}, {currency}, {map}, {t:key}. The skin comes from
+# heads.yml (remembered when the player joins), so it works in offline mode too. Statues are kept in statues.yml.
+top-statues:
+  enabled: true
+  command: ibstatue
+  aliases: [ibstatues, topstatue]
+  style: stand
+  armor: true
+  marker: true
+  check-seconds: 5
+  label-height: 2.35
+  head-scale: 1.6
+  background-alpha: 64
+  podium-spacing: 2.0
+  podium-heights: [0.0, 0.0, 0.0]
+  colors:
+    "1": "&6"
+    "2": "&f"
+    "3": "&#CD7F32"
+    other: "&7"
+  lines:
+    - "{color}&l#{place} &r{color}{name}"
+    - "&e{amount}"
+
+# ----------------------------------------------------------------------------
+#  Предметы-меню / Menu items  (1.4.5)
+# ----------------------------------------------------------------------------
+# Как ItemJoin: на каждой карте свой предмет в хотбаре (9-я ячейка: звезда в хабе, компас — главное меню), клик (ПКМ, ЛКМ или в инвентаре) открывает
+# меню. Предмет выдаётся при входе, смене мира и возрождении (give-on), не выпадает, не перекладывается, не теряется при смерти.
+# items.<id>:
+#   worlds — миры (имена миров, не карт): [hub, lobby]; "*" — все остальные (если в этой ячейке нет предмета с точным миром)
+#   except-worlds — где не выдавать; slot — ячейка 0-8 (хотбар) или 9-35; material, name, lore, glow, model-data — вид
+#   open — какое меню из menus/ открыть (hub, main, своё); или action — любое действие (menu, bank, jobs, "command: spawn")
+#   permission — кому выдавать (пусто — всем)
+# held-slot — какую ячейку выбрать после выдачи (-1 — не трогать). replace-old-items — заменить в ячейке предмет того же
+# материала с названием (остатки ItemJoin). disabled-gamemodes — кому не выдавать (CREATIVE, SPECTATOR).
+# Тексты {t:ключ} — на языке игрока. Удалили ItemJoin — эти настройки делают то же самое.
+#
+# Like ItemJoin: every map gets its own hotbar item (slot 9: a star in the hub, a compass for the main menu), a click (right, left or in the inventory) opens a menu.
+# Given on join, world change and respawn (give-on); it can't be dropped or moved and is kept on death.
+# items.<id>:
+#   worlds — worlds (world names, not maps): [hub, lobby]; "*" — every other world (when this slot has no exact-world item)
+#   except-worlds — where not to give; slot — slot 0-8 (hotbar) or 9-35; material, name, lore, glow, model-data — the look
+#   open — which menu from menus/ to open (hub, main, your own); or action — any action (menu, bank, jobs, "command: spawn")
+#   permission — who gets it (empty — everyone)
+# held-slot — which slot to select after giving (-1 — leave it). replace-old-items — replace an item of the same material
+# with a name in that slot (ItemJoin leftovers). disabled-gamemodes — who doesn't get it (CREATIVE, SPECTATOR).
+# {t:key} texts are in the player's language. Removed ItemJoin — these settings do the same.
+menu-items:
+  enabled: true
+  give-on: [join, world-change, respawn]
+  delay-ticks: 4
+  held-slot: -1
+  protect: true
+  left-click: true
+  open-from-inventory: true
+  replace-old-items: true
+  disabled-gamemodes: [SPECTATOR]
+  items:
+    hub:
+      worlds: [hub, lobby, spawn]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&l{t:cmx-title-hub}"
+      lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
+      open: hub
+    main:
+      worlds: ["*"]
+      slot: 8
+      material: COMPASS
+      name: "&e&l{t:cmx-main}"
+      lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
+      open: main

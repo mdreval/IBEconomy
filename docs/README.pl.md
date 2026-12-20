@@ -46,6 +46,7 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 | **[Kasyno](GUIDE.pl.md#casino)** | [Gry](GUIDE.pl.md#casino-games) · [Limity i podatek](GUIDE.pl.md#casino-limits) · [Automaty](GUIDE.pl.md#casino-slots) · [Hologramy i NPC](GUIDE.pl.md#casino-holograms) |
 | **[Aukcja i poczta](GUIDE.pl.md#auction)** | `/ah` na każdej mapie za dolary lub rubiny, licytacje z anti-snipe, limit i podatek według rangi, `/mail` i paczki |
 | **[Zadania, przepustka, wydarzenia](GUIDE.pl.md#quests)** | [Zadania dzienne i tygodniowe](GUIDE.pl.md#quests) · [Przepustka sezonowa (darmowa i VIP)](GUIDE.pl.md#season-pass) · [Wydarzenia ekonomiczne według harmonogramu](GUIDE.pl.md#economy-events) |
+| **[Menu, prace, boostery, posągi (1.4.5)](GUIDE.pl.md#custom-menus)** | [Własne menu — pliki DeluxeMenus działają bez zmian](GUIDE.pl.md#custom-menus) · [Prace z zatrudnieniem u NPC](GUIDE.pl.md#jobs) · [Boostery ×2](GUIDE.pl.md#boosters) · [Posągi topki](GUIDE.pl.md#top-statues) · [Przedmioty-menu](GUIDE.pl.md#menu-items) |
 
 ## Zrzuty ekranu
 
@@ -53,6 +54,7 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 <summary><b>Pokaż 69 zrzutów ekranu</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Własne menu (1.4.5): wybór trybu w hubie, menu główne serwera, menu mapy i sklep ze stronami</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Posągi topki ze skinami na podium, prace z zapłatą za akcje, boostery</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Menu IB Economy jako okno (1.21.6+) i skrzynia, z sekcją admina</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Menu główne /ibmenu: wszystkie funkcje w jednym oknie (1.21.6+), sekcja admina, formularze przelewu i admina</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Bank, wymiana, nagroda dzienna, lokaty i formularz kwoty — okna z polami</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Okna: nagrody za głowę, ubezpieczenie, wspólne konta, top, cele, loteria</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Aukcja mapy: kategorie, sortowanie, moje oferty, poczta</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Zadania i przepustka sezonowa mapy · lista wydarzeń w menu i na czacie</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramy: aukcja dwóch map, przepustka sezonowa, zadania, wydarzenie ekonomiczne, najlepsi w zadaniach i sprzedawcy miesiąca</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Kasyno: menu dziewięciu gier, automaty, wieża, miny, ruletka, jackpot, tablica monety</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Hologramy kasyna dla dowolnej mapy: top, ruletka, crash, moneta, jackpot</sub></td></tr>
@@ -129,6 +131,10 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/loan [take <kwota>\|repay [kwota\|all]]` | `credit` | Pożyczka | `ibeconomy.loan` |
 | `/termdeposit [open <plan> <kwota>\|close <nr>]` | `term` | Lokaty terminowe | `ibeconomy.termdeposit` |
 | `/ibmenu` · `/ibmenu admin` | — | Menu główne ze wszystkimi funkcjami (okno na 1.21.6+, inaczej skrzynia) · Sekcja admina menu głównego | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | Własne menu z `menus/`: open, list, reload | `ibeconomy.menus.admin` |
+| `/jobs [join\|quit <job>]` | `job` | Prace: menu, zatrudnij, odejdź | `ibeconomy.jobs` |
+| `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Boostery zarobku: menu, kup; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
+| `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Posągi topki: podium, set, move, remove, list | `ibeconomy.statues.admin` |
 | `/daily` | `reward` | Codzienna nagroda | `ibeconomy.daily` |
 | `/lottery [buy [ilość]]` | `lotto` | Loteria | `ibeconomy.lottery` |
 | `/bounty [list\|set <gracz> <kwota>\|<gracz>]` | `hunt` | Nagrody za głowy | `ibeconomy.bounty` |

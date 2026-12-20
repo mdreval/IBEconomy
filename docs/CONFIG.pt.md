@@ -483,6 +483,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `public-top.size` | `25` | Posições mostradas. |
 | `public-top.currencies` / `maps` | `[]` | Quais (vazio — todas). |
 | `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | Imagens de cabeças (vazio — nenhuma). |
+| `public-top.head-source` | `skin` | `skin` — cabeças pela skin do jogador no servidor (CMI, SkinsRestorer, também offline; a página serve `/head/<uuid>.png`); `url` — só `head-url`, como antes. 1.4.5. |
 | `public-top.accent-color` | `#f2c14e` | Cor principal da página. |
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Com que frequência os dados atualizam. |
 
@@ -495,6 +496,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `join-message.wait-for-login` | `true` | Com AuthMe — mostrar após `/login`. |
 | `join-message.cmi-hint` | `true` | Dica no console se o CMI também der boas-vindas. |
 | `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | A cabeça 8×8. |
+| `join-message.head.wait-seconds` | `5` | Quantos segundos esperar a skin antes da saudação (plugins de skin a aplicam 1–3 s após entrar). 1.4.5. |
 | `join-message.maps` | `[]` | Mapas mostrados (vazio — todos). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Nunca mostrados. |
 | `join-message.hide-empty-maps` | `false` | Pular mapas sem nada. |
@@ -975,6 +977,8 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 | `menu.button-width` | `150` | Largura do botão na janela. |
 | `menu.hide-unavailable` | `true` | Esconder botões de funções desligadas. |
 | `menu.home-button` | `true` | Botão «≡ Menu principal» (bússola) no canto inferior esquerdo dos menus baú; volta à seção de origem. 1.4.4. |
+| `menu.home-menu` | `main` | Para onde leva «≡ Menu principal»: um menu de `menus/` (`main` — `/ibm`); `""` ou sem esse menu — `/ibmenu`. O botão `main-menu` em `menu.buttons` abre-o a partir do `/ibmenu`. 1.4.5. |
+| `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Mundo para `[action] hub` quando não há comando `/hub` (sem diferenciar maiúsculas). `hub-use-command: false` — sempre para este mundo. 1.4.5. |
 | `menu.dialog-screens` | `true` | Janelas também para funções (1.21.6+): banco, depósitos, câmbio, loteria, seguro, recompensas, contas compartilhadas, metas, recompensa diária, top. `false` — baús e chat antigos. |
 | `menu.extra-lines` | `[]` | Linhas próprias abaixo do saldo (cores `&`, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | o id | Uma ação de clique como o `click` dos hologramas: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<modelo>`... |
@@ -983,6 +987,86 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Item do baú, cor do nome, nome próprio (vazio — do lang), permissão (sem permissão — sem botão). `symbol` — um símbolo antes do nome (`""` — nenhum). |
 | `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | A seção de admin (`/ibmenu admin`). |
 | `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Os mesmos campos dos botões; cada um com sua permissão. |
+
+<a id="custom-menus"></a>
+## Menus próprios (1.4.5)
+
+[Como fica](GUIDE.pt.md#custom-menus).
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `custom-menus.enabled` | `true` | Ligar/desligar. |
+| `custom-menus.command / aliases` | `ibmenus / [cmenu]` | O comando: open, list, reload. |
+| `custom-menus.folder` | `menus` | Pasta dos menus dentro de plugins/IBEconomy. |
+| `custom-menus.buy-sound / sell-sound` | `ENTITY_EXPERIENCE_ORB_PICKUP` | Som após comprar / vender. |
+| `custom-menus.dynamic-prices.enabled` | `false` | Preços flutuantes dos itens shop:. |
+| `custom-menus.dynamic-prices.step / change-percent` | `64 / 5` | A cada step unidades compradas/vendidas o preço muda change-percent %. |
+| `custom-menus.dynamic-prices.min-percent / max-percent` | `50 / 200` | Limites do preço em % do base. |
+| `custom-menus.dynamic-prices.recover-percent-per-hour` | `10` | Velocidade de volta ao preço normal. |
+| `custom-menus.dynamic-prices.per-map` | `true` | Cada mapa com seu preço. |
+
+<a id="jobs"></a>
+## Profissões (1.4.5)
+
+[Como fica](GUIDE.pt.md#jobs).
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `jobs.enabled / command / aliases` | `true / jobs / [job]` | Ligar e o comando. |
+| `jobs.currency` | `""` | Moeda do pagamento (vazio — principal do mapa). |
+| `jobs.max-jobs / max-jobs-permissions` | `1 / {ibeconomy.jobs.vip: 2}` | Profissões ao mesmo tempo; mais por permissão. |
+| `jobs.rejoin-cooldown-minutes / keep-level` | `30 / true` | Pausa após sair; nível mantido. |
+| `jobs.max-level / level-bonus-percent` | `50 / 5` | Nível máximo; +% por nível. |
+| `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | XP ao nível = xp-base × nível^xp-power; XP por 1 pago. |
+| `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Pagamento acima da barra; mapas sem pagamento. |
+| `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Sem pagamento por blocos colocados e mobs de spawner. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place: {CHAVE: pagamento}, level-commands: {N: [...]}. |
+
+<a id="boosters"></a>
+## Boosters (1.4.5)
+
+[Como fica](GUIDE.pt.md#boosters).
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Ligar e o comando. |
+| `boosters.applies-to` | `[earnings, sell, jobs]` | O que multiplicam. |
+| `boosters.stack` | `true` | Pessoal × global; false — o maior. |
+| `boosters.to-treasury` | `true` | Dinheiro vai ao tesouro. |
+| `boosters.list.<id>` | `x1_5, x2, x2-rubies` | name, multiplier, minutes, price, currency (vazio — principal; rubies), global, icon, permission, enabled. |
+
+<a id="top-statues"></a>
+## Estátuas do top (1.4.5)
+
+[Como fica](GUIDE.pt.md#top-statues).
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Ligar e o comando. |
+| `top-statues.style / armor / marker` | `stand / true / true` | stand ou head; armadura por posição; sem hitbox. |
+| `top-statues.check-seconds` | `5` | Com que frequência são verificadas. |
+| `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Altura da legenda, tamanho da cabeça, fundo. |
+| `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Distância entre estátuas do pódio e altura. |
+| `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Cores e linhas ({color} {place} {name} {amount} {currency} {map}). |
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | Dia da sequência → amount, currency, commands, broadcast (1.4.5). |
+| `traders.floating-prices` | `true` | Preços flutuantes dos comerciantes; false — fixos (1.4.5). |
+
+<a id="menu-items"></a>
+## Itens de menu (1.4.5)
+
+[Como fica](GUIDE.pt.md#menu-items).
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `menu-items.enabled` | `true` | Ligar/desligar. |
+| `menu-items.give-on` | `[join, world-change, respawn]` | Quando dar. |
+| `menu-items.held-slot / delay-ticks` | `-1 / 4` | Espaço a selecionar (-1 — não); atraso. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Não dá para jogar fora; clique esq. também abre; clique no inventário abre. |
+| `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Substituir itens antigos do ItemJoin; modos sem itens. |
+| `menu-items.items.<id>` | `hub, main` | worlds ("*" — os outros), except-worlds, slot, material, name, lore, glow, model-data, open (menu) ou action, permission. |
 
 <a id="promotions"></a>
 ## Promoções da loja e preços do /sell

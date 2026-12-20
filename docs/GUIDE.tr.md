@@ -32,7 +32,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
 | **18. [Açık artırma ve posta](#auction)** · [Posta ve paketler](#mail) | **19. [Görevler](#quests)** · **20. [Sezon kartı](#season-pass)** | **21. [Ekonomi etkinlikleri](#economy-events)** |
-| **22. [Ana menü](#main-menu)** | | |
+| **22. [Ana menü](#main-menu)** · **23. [Özel menüler (DeluxeMenus yerine)](#custom-menus)** | **24. [Meslekler](#jobs)** · **25. [Güçlendiriciler](#boosters)** | **26. [Sıralama heykelleri](#top-statues)** · **27. [Menü eşyaları](#menu-items)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -392,6 +392,14 @@ Her ödül: yetki (boş — herkes), para birimi, miktar, konsol komutları (`%p
 - Harita başı para biriminde ödül, oyuncunun bulunduğu haritaya gider.
 - **Hub'da** harcanacak bir şey yok, bu yüzden `/daily` her harita için bir düğme gösterir ve oyuncu seçer. `/daily <harita>` doğrudan oraya gönderir.
 - `reward-maps` haritaları sınırlar; `choose-map: false` bunun yerine "burada kullanılamaz" der.
+
+**Seri bonusları (1.4.5).** `daily.milestones` — serinin N. gününde normal ödülün üstüne ek ödüller: varsayılan 7 gün — 1000, 14 gün — 3000, 30 gün — 50 yakut ve duyuru. Her gün: `amount`, `currency` (boş — /daily parası), `commands` (`%player%`, `%streak%`), `broadcast: true`. `reset-after-hours`tan fazla kaçırırsan seri 1'den başlar ve bonuslar yeniden kazanılabilir. Yer tutucu `%ibeco_daily_next_milestone%` — sonraki bonusun günü.
+```yaml
+daily:
+  milestones:
+    7: {amount: 1000}
+    30: {amount: 50, currency: rubies, commands: ["lp user %player% permission settemp kits.streak true 7d"], broadcast: true}
+```
 
 <p align="center">
 <a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="380"></a>
@@ -955,12 +963,25 @@ Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyas
 
 **Birden çok satır ve sabit hologram (1.4.2).** `/ibholo text virus add &fYeni bir dünya keşfet!\n&eTrenler • Tekneler • Ulaşım\n&aMaceraların burada başlıyor!` tek komutla üç satır ekler (aralarında `\n`). Tek komutla birden çok ayar: `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. Bir sohbet mesajı 256 karakter alır — uzun listeyi iki komuta bölün. Varsayılan olarak hologram her oyuncuya döner; `/ibholo set <ad> facing fixed` onu durduğunuz yere bakar şekilde dondurur (önüne geçip komutu yazın), `facing north|south|east|west` veya derece — yönlere göre, `facing vertical` — yalnızca sağa sola döner, `facing player` — yeniden takip eder.
 
+**Kişisel hologram ve oyuncunun kafası (1.4.5).** `/ibholo set <name> personal on` — her oyuncu hologramı kendi dilinde (`{t:anahtar}` metinleri) ve kendi PlaceholderAPI değerleriyle görür. `off` — herkese bir tane, `default` — şablondaki gibi. `icon PLAYER_HEAD` ile herkes üstünde **kendi kafasını** görür. Spawnda bir karşılama tabelası:
+```
+/ibholo create hello custom
+/ibholo set hello personal on icon PLAYER_HEAD icon-motion none facing fixed click command:kit start
+/ibholo text hello title &a{t:hs-welcome} MyServer
+/ibholo text hello add &6%player_name%
+/ibholo text hello add &f{t:hs-deaths} = %statistic_deaths%
+/ibholo text hello add &b{t:hs-kit-click}
+```
+`facing fixed` — sabit durur ve komutu yazarken durduğunuz yöne bakar. Hazır metinler `lang/<dil>.yml` içinde: `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc` — değiştirin veya kendi anahtarlarınızı ekleyin.
+
 Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, simgeler ve kendi şablonların `holograms-templates.yml` içinde — her satır `{anim:…}`, `{bar:…}`, `{if:…}` ve `%placeholder%` kullanabilir; dosya her şeyi açıklar.
 
 <a id="personal-holograms"></a>
 **Kişisel hologramlar**
 
 `balance`, `daily`, `welcome` ve `personal: true` olan her şablon her oyuncuya kendi sayılarını gösterir: tek hologram, ama herkes kendi bakiyesini, serisini ve adını görür. Her oyuncu placeholder'ı çalışır, diğer eklentilerin PlaceholderAPI placeholder'ları da.
+
+**1.4.5: her hologram kişisel olabilir** — `/ibholo set <ad> personal on` (`off` — herkese bir tane, `default` — şablondaki gibi). Herkes onu kendi dilinde ve kendi placeholder'larıyla görür. `icon PLAYER_HEAD` ile her oyuncu **kendi kafasını** kendi skiniyle görür. Simge `animation: false` olsa da `icon-motion` ile hareket eder. Spawn için 10 dilde hazır metinler: `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc`.
 
 <a id="hologram-buttons"></a>
 **Tıklanabilir hologramlar ve düğmeler**
@@ -986,12 +1007,15 @@ Girişte (AuthMe ile — `/login` sonrası) oyuncu bloklarla çizilmiş kafasın
 
 <p align="center"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="560"></a><br><sub>Girişte karşılama</sub></p>
 
+**Çevrimdışı sunucularda gerçek skinli kafa (1.4.5).** Karşılamadaki kafa oyuncunun sunucudaki skinini kullanır (CMI, SkinsRestorer) — artık Steve yok. Karşılama skini `join-message.head.wait-seconds` (5) saniyeye kadar bekler; skin yoksa `join-message.head.url` görseli, sonra Steve.
+
 <a id="public-top"></a>
 ### Herkese açık sıralama ve bildirimler
 
 - **Herkese açık sıralama** — oyuncular için `http://<sunucu-ip>:8156/`: tüm zamanlar, haftalık ve günlük sıralama, para birimi ve harita sekmeleri, kafalar. Giriş yok, yalnızca adlar ve miktarlar.
 - **Bildirimler** — para geldiğinde hotbar üzerinde `+500$` ve bir ses.
 - **NPC'ler ve düğmeler** — Citizens, FancyNpcs veya DecentHolograms'tan konsol komutu olarak `ibe open %player% bank|top|shop|daily`.
+- **Top sayfasında kafalar (1.4.5)** — `public-top.head-source: skin`: skinlerden yüzler, sayfa kendisi sunar (`/head/<uuid>.png`) ve `heads.yml` içinde saklar. `url` — eskisi gibi yalnızca `head-url`.
 
 <a id="bedrock"></a>
 ### Bedrock menüleri
@@ -1144,6 +1168,7 @@ Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [a
 - Alıcı (`ore-buyer`, `hunter`...) sadece satın alır: oyuncu kendi madenini veya ganimetini sağ tıkla satar; böyle bir eşyaya sol tık bunu hatırlatır.
 - Tüccarın durduğu haritanın parası. Alımlar hazineye gider (`buy-to-treasury`); tüccarın aldıkları yeni paradır ya da hazine öder (`sell-from-treasury`).
 - `traders.yml` içinde eşya başına: `stock` ve `restock-minutes`, oyuncu başına `daily-limit`, `permission`, değişken alış fiyatı (her `price-drop-step` satışta `price-drop-percent`, `price-min-percent` altına inmez, her saat toparlanır).
+- **1.4.5:** çok alınınca satış fiyatı artar: her `price-rise-step` alımda `price-rise-percent`, en fazla `price-max-percent` (varsayılan %200), saatte bir geri döner. `traders.floating-prices: false` — tüm tüccar fiyatları sabit.
 
 <a id="trader-merchant"></a>
 ### Köylü penceresi — eşyaya eşya
@@ -1741,6 +1766,8 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 
 **«≡ Ana menü» düğmesi (1.4.4).** Ana menüden açılan sandık menülerinde — banka, geçmiş, yönetici menüsünün oyuncu listesi, mağazalar, listeler — sol altta bir pusula var: tek tıkla ana menüye, geldiğiniz bölüme (normal veya **Yönetim**) dönersiniz. Örnek: **Yönetim** → **Oyuncular** → kafalar → pusula → yine yönetici bölümü. Oyuncu bakiyeleri penceresinde ok yine oyuncu listesine götürür. Düğme yalnızca boş bir yuvaya konur; kapatmak için `menu.home-button: false`.
 
+**Düğme sırası ve sayfalar (1.4.5).** Yuva numarası yoktur: düğmeler `menu.buttons` (ve `menu.admin.buttons`) sırasını izler, gizli olanlar yer kaplamaz. Düğmeniz üçüncü olsun mu? Listede üçüncü sıraya yazın. Diyalog penceresi tüm düğmeleri gösterir ve kaydırılır. Sandık sayfa başına 28 düğme gösterir (7’li 4 sıra); daha fazlası olunca sayfalar çıkar: sol altta «← Önceki sayfa», sağ altta «Sonraki sayfa →», başlıkta sayfa numarası. 28 veya daha az düğmede ok yoktur. Örnek: 25 standart + 5 kendi düğmeniz = 30 → 1. sayfada 28, 2. sayfada 2.
+
 **Yönetici düğmeleri ve yetkiler.** Önce `ibeconomy.menu.admin` gerekir (yoksa **Yönetim** düğmesi olmaz ve `/ibmenu admin` açılmaz), sonra her düğmenin kendi yetkisi vardır — yetki yoksa düğme yok. `ibeconomy.admin` hepsini içerir (OP gibi).
 
 | Düğme | Yetki |
@@ -1780,6 +1807,509 @@ menu:
 Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman `/menu` da çalışır (başka eklenti kullanmıyorsa).
 
 → [Ayarlar](CONFIG.tr.md#main-menu)
+
+
+---
+
+<a id="custom-menus"></a>
+## 23. Özel menüler (DeluxeMenus yerine)
+
+Özel menüler kendin çizdiğin sandık pencereleridir: hangi eşya hangi yuvada, ne yazıyor, tıklayınca ne oluyor. Artık DeluxeMenus gerekmez — **onun dosyaları burada olduğu gibi çalışır**.
+
+**Nerede durur.** `plugins/IBEconomy/menus/` klasöründe. Bir dosya = bir menü, menü adı = dosya adı: `menus/donate.yml` → `donate` menüsü. Alt klasörler de olur: `menus/shop/ores.yml` → `ores` menüsü. 1.4.5'in ilk açılışında dört hazır menü gelir:
+
+| Dosya | Ne | Nasıl açılır |
+|---|---|---|
+| `main.yml` | Sunucunun ana menüsü: meslekler, güçlendiriciler, görevler, sezon kartı, günlük ödül, davetler, piyango, mağaza, mezat, /sell, posta, kumarhane, Doğma noktası ve Hub düğmeleri. Ekonominin geri kalanı (banka, ödeme, döviz, mevduat…) — «IB Economy» düğmesi (`/ibmenu`). Örnek düğmelerini yalnız yöneticiler görür. Kapalı özellikler gizlenir. | `/ibm` |
+| `hub.yml` | Hub menüsü: oyun modu seçimi (Survival, Anarchy, SkyBlock, Creative, Mini-games dünya düğmeleri — komutları kendi haritalarına göre değiştir), günlük ödül, «Ana menü» ve «IB Economy menüsü». Hub'daki yıldız açar (menü eşyaları). | `/hubmenu` |
+| `shop-example.yml` | 2 sayfalık mağaza örneği: madenler, yiyecek, yakutla satılan bir eşya. | `/ibmenus open shop-example` |
+| `example.yml` | **Bir ders kitabı**: her seçenek İngilizce ve Rusça açıklamalı. Buradan başla. | `/ibexample` |
+
+**Hazır menüler senin şablonlarındır.** Eklenti onları `menus/` içine bir kez koyar; sonra normal dosyalardır — istediğin gibi değiştir. Her değişiklikten sonra — `/ibmenus reload`.
+- **Düğme kaldır** — bloğunu tümüyle sil: düğme adının satırı (ör. `lottery:`) ve altındaki girintili satırlar.
+- **Taşı** — `slot:` değiştir (0–53, üst sıra 0–8).
+- **Metni değiştir** — `{t:anahtar}` yerine kendi metnini yaz ya da anahtarı `lang/<dil>.yml` içinde değiştir.
+- **Simgeyi değiştir** — `material: DIAMOND` ya da `basehead-...` kafa.
+- **Düğme ekle** — birini kopyala, yeni ad ve boş `slot` ver.
+- **Kendi menün** — `menus/` içinde yeni dosya (adımlar aşağıda) ya da `main.yml` kopyası.
+
+**Eklenti hazır menüleri nasıl izler (`menus/.installed` dosyası).** Servis listesidir, dokunma. **Değiştirmediğin** menü eklentiyle kendiliğinden güncellenir; **değiştirdiğine** bir daha dokunulmaz; **sildiğin** geri gelmez. Fabrika haline dön: dosyayı ve `.installed` içindeki satırını sil, sonra `/ibmenus reload`.
+
+**Menü ve düğme izinleri (LuckPerms ya da herhangi bir izin eklentisi).**
+- **Tüm menü** — menü dosyasında `permission: menu.vip`: yalnızca bu izni olan açabilir (`/lp group vip permission set menu.vip true`). `permission-message` — kendi ret metnin.
+- **Tek düğme** — düğmede `permission:`: yalnızca izinliler görür. `!` ile tersi, yalnızca izni **olmayanlar**.
+- **Koşullar** — paraya, eşyaya, XP'ye, placeholder'lara göre düğmeyi göster, tıklamaya ya da açmaya izin ver.
+- Adminler her menüyü `/ibmenus open <menü> [oyuncu]` ile açar (`ibeconomy.menus.admin`).
+```yaml
+# menus/vip.yml — the whole menu only for VIPs
+command: vipmenu
+title: "&d&lVIP"
+rows: 3
+permission: menu.vip                 # /lp group vip permission set menu.vip true
+permission-message: "&cVIP only: /donate"
+items:
+  fly:
+    slot: 11
+    material: FEATHER
+    name: "&bFly"
+    permission: group.vip            # the button is seen only with this permission
+    actions:
+      any: ["[player] fly", "[close]"]
+  buy-vip:
+    slot: 13
+    material: DIAMOND
+    name: "&eBuy VIP"
+    permission: "!group.vip"         # "!" — seen only WITHOUT the permission
+    actions:
+      any: ["[open] donate"]
+```
+
+**Komutlar**
+
+| Komut | Ne yapar | İzin |
+|---|---|---|
+| `/ibmenus open <menü>` | menüyü kendine aç | menünün kendi `permission:` izni |
+| `/ibmenus open <menü> <oyuncu>` | menüyü bir oyuncuya aç (konsol, başka eklentilerin NPC'leri) | `ibeconomy.menus.admin` |
+| `/ibmenus list` | menüler ve komutları | `ibeconomy.menus.admin` |
+| `/ibmenus reload` | düzenlemeden sonra dosyaları yeniden yükle (yeni komutları da kaydeder) | `ibeconomy.menus.admin` |
+
+Hologram, tüccar NPC, `/ibmenu` düğmesi: `open:<menü>` eylemi — ör. `/ibholo set welcome click open:main`, `/ibtrader set bob action open:donate`. Citizens NPC'leri: konsol komutu `ibmenus open donate %player%`.
+
+**Adım 1. Boş menü.** `menus/donate.yml` oluştur:
+```yaml
+command: donate            # /donate opens the menu (a list works too: [donate, d])
+title: "&6&lDonate"        # window title: &colours, &#FF8800, <gradient:#ff0000:#ffff00>text</gradient>
+rows: 3                    # 1-6 rows (or size: 27)
+frame: ORANGE_STAINED_GLASS_PANE   # a frame around the edges (or "" — none)
+items: {}
+```
+`/ibmenus reload` yaz, sonra `/donate` — çerçeveli boş bir pencere açılır.
+
+**Adım 2. Bir düğme.** Yuvalar sıfırdan sayılır: üst sıra 0–8, ikinci 9–17, üçüncü 18–26 ve böyle 53'e kadar.
+```yaml
+items:
+  vip:
+    slot: 13
+    material: DIAMOND
+    name: "&b&lVIP for 30 days"
+    lore:
+      - "&7Prefix, /fly, /kit vip"
+      - ""
+      - "&ePrice: &f300 rubies"
+    glow: true
+    price: "300 rubies"          # taken before the actions; "500" — the primary currency
+    actions:
+      any:
+        - "[console] lp user %player% parent addtemp vip 30d"
+        - "[message] &aYou bought VIP!"
+        - "[sound] ENTITY_PLAYER_LEVELUP"
+        - "[close]"
+```
+Yakut yetmezse oyuncu bir mesaj alır, hiçbir şey çalışmaz.
+
+**Farklı tıklamalar.** `actions:` içinde `left`, `right`, `shift-left`, `shift-right`, `middle` (tekerlek) ve `any` (geri kalan her şey):
+```yaml
+  warp:
+    slot: 11
+    material: COMPASS
+    name: "&aTeleports"
+    actions:
+      left: ["[player] spawn", "[close]"]
+      right: ["[open] warps"]
+```
+
+**Tüm eylemler**
+
+| Eylem | Ne yapar |
+|---|---|
+| `[player] komut` | oyuncu olarak komut |
+| `[console] komut` | konsol olarak komut (`%player%` — ad) |
+| `[message] metin` · `[broadcast] metin` | oyuncuya · herkese mesaj |
+| `[actionbar] metin` · `[title] başlık;alt başlık` | hotbar üstünde · ekranda yazı |
+| `[sound] SES [ses düzeyi] [perde]` | bir ses (`UI_BUTTON_CLICK`, `ENTITY_PLAYER_LEVELUP`...) |
+| `[open] menü` | başka menü aç (DeluxeMenus'taki `[openguimenu]` ile aynı) |
+| `[back]` | gelinen menüye dön |
+| `[next-page]` · `[prev-page]` | sonraki · önceki sayfa |
+| `[close]` · `[refresh]` | kapat · yeniden çiz (bakiyeleri yenile) |
+| `[action] eylem` | herhangi bir IB Economy eylemi: `bank`, `pay`, `history`, `auction`, `mail`, `jobs`, `boosters`, `daily`, `quests`, `pass`, `top`, `casino:crash`, `case:donate`, `trader:<id>`, `job:<meslek>`, `menu`... |
+| `[takemoney] 500 [para] [harita]` · `[givemoney] 500 [para] [harita]` | para al · ver (para birimi yoksa ana para, harita yoksa oyuncunun haritası) |
+| `[giveexp] 100` · `[takeexp] 5L` | deneyim (`L` — seviye) |
+| `[chat] metin` | oyuncu sohbete yazar |
+
+Eylemin önüne `<delay=20>` (20 tick = 1 saniye bekle) ve `<chance=50>` (%50 şansla çalışır) koyabilirsin: `"<delay=40><chance=10>[givemoney] 1000"`.
+
+**Yer tutucular.** Adlarda, açıklamalarda ve eylemlerde `%player%` ve tüm PlaceholderAPI yer tutucuları çalışır. Bizim `%ibeco_…%` **PlaceholderAPI olmadan da** çalışır: `%ibeco_balances%`, `%ibeco_balance_rubies_formatted%`, `%ibeco_daily_streak%`, `%ibeco_jobs%`, `%ibeco_booster%`... `{t:anahtar}` metinleri oyuncunun dilinde `lang/<dil>.yml` dosyasından gelir — tek menü aynı anda 10 dilde. `update-interval: 10` — pencereyi her 10 saniyede yeniden çiz.
+
+**Eşyalar ve kafalar**
+- `material: DIAMOND` — herhangi bir eşya; `amount: 16` — adet.
+- `head-self` — oyuncunun kendi kafası **kendi skin'iyle** (çevrimdışı sunucuda da), `head-Notch` — ada göre, `basehead-<base64>` — kafa sitesinden (minecraft-heads.com, «Value» alanı), `texture-<id>` — doku kimliğiyle.
+- `enchantments: ["sharpness;5"]`, `glow: true`, `hide-attributes: true`, `hide-flags: true`, `model-data: 1001` (CustomModelData), `item-model: "mypack:coin"` (1.21.4+).
+- `slots: [0, 8, "45-53"]` — tek simge birçok yuvada (çerçeveler, şeritler).
+
+**Düğmeyi kim görür**
+- `permission: group.vip` — yalnız izinle; `permission: "!group.vip"` — yalnız izin **yoksa** (ör. satın alınca kaybolan «VIP al» düğmesi).
+- `feature: jobs` — yalnız o IB Economy özelliği config.yml'de açıksa.
+- Bir yuvada iki simge — uyan ilki gösterilir, sırayı `priority` belirler (küçük — önce). `example.yml` içindeki `daily-ready` ve `daily-wait`e bak.
+
+**Koşullar (DeluxeMenus gibi).** `view-requirement` — simge gösterilsin mi, `click-requirement` (veya `left-click-requirement`...) — tıklanabilir mi, `open-requirement` — menü açılabilir mi:
+```yaml
+  trade:
+    slot: 15
+    material: EMERALD
+    name: "&a10 emeralds → 1000$"
+    click-requirement:
+      requirements:
+        emeralds:
+          type: has item
+          material: EMERALD
+          amount: 10
+          deny-commands: ["[message] &cYou need 10 emeralds"]
+    actions:
+      any: ["[console] clear %player% emerald 10", "[givemoney] 1000"]
+```
+Türler: `has permission`, `has money` (`amount`, `currency`), `has item` (`material`, `amount`), `has exp` (`amount`, `level: true`), `string equals`, `string equals ignorecase`, `string contains`, `regex matches`, karşılaştırmalar `>=` `<=` `==` `!=` `>` `<` (`input` ve `output` alanları). Türün önüne `!` tersine çevirir: `"!has permission"`. `deny-commands` — reddedilince, `success-commands` — başarılıysa, `optional: true`, `minimum-requirements: 2`.
+
+**Mağaza eşyaları.** `shop:` bölümü olan simge kendiliğinden ürüne dönüşür — fiyat satırları açıklamaya kendisi eklenir:
+```yaml
+  diamond:
+    slot: 22
+    material: DIAMOND
+    shop: {buy: 500, sell: 350}           # buy for 500, sell back for 350
+  totem:
+    slot: 31
+    material: TOTEM_OF_UNDYING
+    shop: {buy: 25, sell: 0, currency: rubies, stack: 1}   # only sold, for rubies, one at a time
+```
+Sol tık — 1 al, Shift+sol — bir yığın al (`stack`, varsayılan 64), sağ tık — 1 sat, Shift+sağ — bir yığın sat, orta tık — envanterdeki **hepsini** sat. `buy: 0` — satılmaz, `sell: 0` — alınmaz. Para oyuncunun haritasının parası ya da ortak bakiyedir (yakut). Adlı veya büyülü eşyalar alınmaz.
+
+**Değişken fiyatlar** (`custom-menus.dynamic-prices.enabled: true`): her `step` (64) alınan adette fiyat `change-percent` (%5) artar, en fazla `max-percent` (%200); her 64 satılanda düşer, en az `min-percent` (%50). Her saat `recover-percent-per-hour` (%10) geri döner. Açıklamada «▲ Fiyat +10% (çok alınıyor)» görünür. `per-map: true` — her haritanın kendi fiyatı.
+
+**Sayfalar.** `page: 2` olan simge 2. sayfadadır, `page: 0` — tüm sayfalarda. Sayfa düğmeleri `[prev-page]` ve `[next-page]` kullanır. Başlıkta `{page}` ve `{pages}`. Hazır örnek — `shop-example.yml`.
+
+**DeluxeMenus'tan geçiş — 3 adım**
+1. `plugins/DeluxeMenus/gui_menus/` içindeki dosyaları `plugins/IBEconomy/menus/` içine kopyala.
+2. DeluxeMenus'u kaldır (yoksa ikisi de aynı komutları ister) ve yeniden başlat (veya `/ibmenus reload`).
+3. Menüleri alışık olduğun komutlarla aç (`open_command`). Desteklenen: `menu_title`, `open_command`, `size`, `items`, `material` (ve `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Desteklenmeyen: menü argümanları (`args`), `[connect]` (BungeeCord) ve `javascript` koşulları. İpucu: `[takemoney]`/`[console] give`/`checkitem` ile yapılmış «alıcıları» `shop: {buy, sell}` ile değiştir — 60 satır yerine 1.
+
+**NPC'siz alıcılar.** `trader:<şablon>` eylemi bir tüccar şablonunun mağazasını NPC olmadan, oyuncunun haritasında, menüden açar: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Fiyatlar ve ürünler `traders-templates.yml`den.
+
+**Geri, komut kontrolü ve hazır menü güncellemeleri.** `[back]` geldiğin menüye döner, sayfa çevirdikten sonra da; komutla açıldıysa Ana menüye (`menu.home-menu`). `type: has command` + `command: hub` koşulu düğmeyi yalnızca sunucuda o komut varsa gösterir — örneğin warp düğmesini yalnızca `/warp` varsa göstermek için.
+
+**Başka eklenti olmadan spawn, hub ve dünyalar.** `[action] spawn` — varsa `/spawn` komutu (CMI, EssentialsX), yoksa mevcut dünyanın doğma noktası (`/setworldspawn`). `[action] hub` — varsa `/hub`, yoksa `menu.hub-world` dünyasına ışınlanma (varsayılan `hub`, büyük/küçük harf fark etmez). `[action] world:survival` — herhangi bir dünyaya; `hub.yml` düğmeleri böyle çalışır. Komut yoksa adminler sohbette ipucu görür. Düzenlemediğin hazır menüler eklentiyle güncellenir; düzenlenen ve silinenlere dokunulmaz. `example` ve `shop-example` yalnızca adminlere açılır (`ibeconomy.menus.admin`).
+
+**Bedrock.** Bedrock oyuncuları (Geyser) aynı menüleri düğmeli form olarak görür.
+
+**Ana menü ve IB Economy — arasında geçiş.** İki ayrı menü: **«Ana menü»** (`/ibm`, `menus/main.yml` dosyası) — oyuncuların günlük kullandıkları, ve **«IB Economy»** (`/ibmenu`) — tüm ekonomi. Ana menüde «IB Economy» düğmesi, `/ibmenu`de «Ana menü» düğmesi (`menu.buttons.main-menu`) var. Banka, güçlendirici, meslek, geçmiş vb. menülerde sol alttaki «≡ Ana menü» düğmesi `menu.home-menu` menüsüne gider (varsayılan `main`); `""` — `/ibmenu`. `main` içindeki «Menü örneği», «Mağaza örneği» ve «Yönetici» düğmelerini **yalnız yöneticiler** görür.
+
+**Hub ve para.** Kazanç olmayan haritalarda (`no-income-maps`, genelde hub) menüler o haritanın parasını ödemez: haritasız `[givemoney]` ve `shop:` ürünlerini satmak «burada kazanılamaz» der. Belirli bir harita için: `[givemoney] 100 dollars virus`.
+
+**Oyuncunun dilinde adlar.** Menüye `{t:anahtar}` yaz — metin `lang/<dil>.yml`den gelir. Hazır anahtarlar: `cmx-main`, `cmx-classic`, `cmx-title-modes`, `cmx-title-hub`, `cmx-title-survival`, `cmx-title-anarchy`, `cmx-title-map`, `cmx-title-warps`, `cmx-shop`, `cmx-spawn`, `cmx-hub`, `cmx-rtp`, `cmx-go-world`, `cmx-click-go`, `cmx-back`, `cmx-close`... (tam liste `lang/tr.yml` sonunda, `cmx-` satırları).
+
+→ [Ayarlar](CONFIG.tr.md#custom-menus)
+
+<a id="jobs"></a>
+## 24. Meslekler
+
+Oyuncu bir işe girer ve normal oynayarak para ve meslek deneyimi kazanır: ağaç keser, kazar, hasat eder, avlanır, balık tutar. Seviye arttıkça ödeme artar.
+
+**Hazır meslekler**
+
+| Meslek | Ödenen iş | Örnek |
+|---|---|---|
+| Oduncu (`woodcutter`) | kütük, sap, odun kırmak | meşe 1.5$ |
+| Madenci (`miner`) | taş, derin kayrak, tüm cevherler | elmas cevheri 20$, derin 25$, kadim kalıntı 50$ |
+| Çiftçi (`farmer`) | **olgun** ürün hasadı: buğday, havuç, patates, pancar, nether siğili, kakao, balkabağı, karpuz, şeker kamışı | balkabağı 1.5$ |
+| Avcı (`hunter`) | düşman yaratık öldürmek | enderman 8$, çağırıcı 25$, diğerleri 1$ |
+| Balıkçı (`fisher`) | oltayla balık tutmak | tropikal balık 12$ |
+
+**Oyuncu nasıl işe girer**
+- `/jobs` — meslek menüsü: ne kadar ödüyor, seviyen. **Sol tık** — gir, kendi mesleğine **sağ tık** — ayrıl.
+- `/jobs join miner`, `/jobs quit miner`.
+- **Bir NPC'de.** Yönetici bir işveren koyar (yerinde durarak): `/ibtrader create forester job-woodcutter` (ayrıca `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`). Oyuncu NPC'ye tıklar — işe girdi. Yine tıklar — seviyesini ve «ayrılmak için 6 saniye içinde tekrar tıkla» ipucunu görür. `/ibtrader create jobs job-center` — tüm meslek menüsünü açan «İş bulma kurumu». Kendi NPC'n: `/ibtrader set <id> action job:farmer`.
+
+**Para ve seviyeler**
+- Para, çalışılan haritada `jobs.currency` para birimiyle (boş — ana para) ödenir. Dakikada bir tek geçmiş satırıyla (ve çıkışta) yatırılır; hotbar üstünde `Madenci +20$ | XP 120/300` görünür.
+- Deneyim: ödemenin her 1$'ı `xp-per-money` XP verir. Seviye 2 için `xp-base` (100), sonra `xp-base × seviye^xp-power`. En fazla `max-level` (50).
+- Her seviye ödemeye **+%5** ekler (`level-bonus-percent`): seviye 11'de madenci %50 fazla kazanır.
+- Seviye ödülleri komutlardır:
+```yaml
+jobs:
+  list:
+    miner:
+      level-commands:
+        10: ["give %player% diamond_pickaxe 1", "broadcast %player% is a level 10 miner!"]
+        25: ["lp user %player% permission set kits.miner true"]
+```
+- Güçlendiriciler (`applies-to: jobs`) ve «para ×2» etkinlikleri meslekleri de çarpar.
+
+**Sınırlar ve koruma**
+- `max-jobs: 1` — aynı anda meslek sayısı; izinle daha fazla: `max-jobs-permissions: {ibeconomy.jobs.vip: 2}`.
+- `rejoin-cooldown-minutes: 30` — ayrıldıktan sonra yeni meslek 30 dakika sonra.
+- `keep-level: true` — ayrılıp dönersen seviye kalır.
+- Ödenmeyenler: oyuncuların koyduğu bloklar, olmamış ürünler, spawner ve yumurta yaratıkları, yaratıcı mod, `disabled-maps` haritaları (hub).
+
+**Kendi mesleğin** — `jobs.list` içine ekle:
+```yaml
+    builder:
+      name: "&e&lBuilder"
+      description: "&7Place blocks — get money"
+      icon: BRICKS
+      place:
+        "*": 0.05          # any block
+        "*_CONCRETE": 0.2  # any concrete
+```
+İş türleri: `break`, `harvest`, `kill`, `fish`, `place`. Anahtar eşya/blok/yaratıktır; `*_LOG` — maske, `*` — geri kalan her şey.
+
+Yer tutucular: `%ibeco_jobs%`, `%ibeco_job_miner_level%`, `%ibeco_job_miner%` (true/false).
+
+→ [Ayarlar](CONFIG.tr.md#jobs)
+
+<a id="boosters"></a>
+## 25. Güçlendiriciler
+
+Güçlendirici «30 dakika boyunca kazanç ×2» demektir. Yaratık ve maden parasına, `/sell`e ve mesleklere etki eder (`applies-to: [earnings, sell, jobs]`).
+
+**Oyuncular:** `/booster` — bir menü: şu an ne aktif, fiyat ve süreleriyle tüm güçlendiriciler, satın almak için tıkla. `/booster buy x2`.
+
+**Hazır güçlendiriciler:**
+
+| id | Çarpan | Süre | Fiyat |
+|---|---|---|---|
+| `x1_5` | ×1.5 | 30 dk | 5000 normal para |
+| `x2` | ×2 | 30 dk | 15000 normal para |
+| `x2-rubies` | ×2 | 60 dk | 30 yakut |
+
+**Kendi güçlendiricin** — `boosters.list` içinde:
+```yaml
+boosters:
+  list:
+    x5-global:
+      name: "&6&lBooster ×5 for everyone"
+      multiplier: 5           # any: 1.5, 2, 3, 5, 10
+      minutes: 15
+      price: 500
+      currency: rubies        # empty — the primary currency (the money of the player's map)
+      global: true            # for the whole server: every player, announced in chat
+      icon: NETHER_STAR
+      permission: ""          # needed to buy (empty — everyone)
+```
+**Kurallar:** aynı çarpan tekrar — süreler toplanır; daha büyüğü — yerine geçer; büyük olan sürerken küçüğü alınamaz. `stack: true` — kişisel ve genel çarpılır (×2 × ×2 = ×4), `false` — büyük olan geçerli. `to-treasury: true` — güçlendirici parası hazineye gider.
+
+**Yöneticiler:** `/booster give <oyuncu> <id> [dakika]` — ver (oy ödülü, bağış), `/booster clear <oyuncu>` — kaldır.
+
+Yer tutucular: `%ibeco_booster%`, `%ibeco_booster_left%`, `%ibeco_booster_global%`, `%ibeco_booster_global_left%`, `%ibeco_booster_total%`. Hologram, NPC, düğme: `boosters` eylemi.
+
+→ [Ayarlar](CONFIG.tr.md#boosters)
+
+<a id="top-statues"></a>
+## 26. Sıralama heykelleri
+
+En zengin oyuncuların skin'leriyle zırh askılıkları ve bir yazı: sıra, ad, miktar. Sıralama değişince kendiliğinden güncellenir.
+
+**Üç heykelli kürsü kurmak**
+1. **1. sıranın** olacağı yere dur ve **oyuncuların geldiği yöne bak** (heykeller de öyle bakar).
+2. `/ibstatue podium spawn` yaz.
+3. Üç heykel çıkar: 1. sıra durduğun yerde (altın zırh), 2. solunda (demir), 3. sağında (bronz), önden bakınca. Aralık — `podium-spacing` (2 blok), her birinin yüksekliği — `podium-heights: [0.5, 0.25, 0]`.
+
+**Diğer komutlar** (izin `ibeconomy.statues.admin`)
+
+| Komut | Ne yapar |
+|---|---|
+| `/ibstatue podium <ad> [para] [harita\|-] [stand\|head]` | aynı anda üç heykel (`<ad>-1`, `-2`, `-3`) |
+| `/ibstatue set <ad> <sıra> [para] [harita\|-] [stand\|head]` | herhangi bir sıra için tek heykel: `/ibstatue set fourth 4` |
+| `/ibstatue move <ad>` | heykeli durduğun yere taşı |
+| `/ibstatue remove <ad>` | heykeli kaldır (kürsüde — üçünü de) |
+| `/ibstatue list` · `/ibstatue update` | liste · şimdi güncelle |
+
+Örnekler: `/ibstatue podium rich rubies` — yakut sıralaması; `/ibstatue podium anarchy dollars anarchy` — heykeller hub'da dursa da anarşinin dolar sıralaması; `/ibstatue podium heads - - head` — askılık yerine büyük kafalar.
+
+**Görünüm** (config.yml'de `top-statues`): `style: stand` veya `head` (`head-scale`), `armor: false` — zırhsız, `lines` — yazı (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — her sıranın rengi. Skin'ler `heads.yml`den gelir — eklenti oyuncu girince skin'i hatırlar, bu yüzden çevrimdışı sunucuda da gerçek yüzler görünür. Boş sıra — kafatası ve «henüz kimse».
+
+**Hub'da heykel.** Kendi parası olmayan haritada (hub) hangi sıralamanın gösterileceğini yaz: `/ibstatue podium spawn dollars virus`. Harita yazmazsan komut haritaları listeler.
+
+**İstediğin kadar kürsü, her haritada.** Her üçlünün kendi adı var; yeniler eskileri asla kaldırmaz (hologramlar gibi). En kolayı adsız: `/ibstatue podium` — ad ve para durduğun haritadan. Hub'da hangi haritanın gösterileceğini yaz, ad yerine `-` koy: `/ibstatue podium - dollars virus`, `/ibstatue podium - dollars old`. Ad alınmışsa yeniler numara alır (`virus_2`), eskiler kalır; eklenti yeni adı söyler. Taşı: `/ibstatue move <ad>`; kaldır: `/ibstatue remove <ad>`; liste: `/ibstatue list`.
+
+→ [Ayarlar](CONFIG.tr.md#top-statues)
+
+
+---
+
+<a id="menu-items"></a>
+## 27. Menü eşyaları (ItemJoin yerine)
+
+IB Economy oyunculara menü açan bir hotbar eşyasını kendisi verir — ItemJoin eklentisi gibi. Her haritanın kendi eşyası olabilir: hub'da yıldız hub menüsünü, survival'da survival menüsünü, anarşide anarşi menüsünü açar. Sağ tık, sol tık ya da envanterde tıklamak menüyü açar. Sonra ItemJoin'i kaldırabilirsin.
+
+**Ayarsız, hemen çalışanlar**
+- `hub`, `lobby`, `spawn` dünyalarında oyuncunun son (9.) yuvasında **«Hub menüsü»** yıldızı var — `menus/hub.yml` (`/hubmenu`) açar.
+- Diğer tüm dünyalarda **«Ana menü»** pusulası — `menus/main.yml` (`/ibm`) açar.
+- Girişte, dünya değişiminde ve yeniden doğunca verilir. Atılamaz, taşınamaz, yerleştirilemez, sandığa konamaz; ölünce düşmez ve yeniden doğunca geri gelir.
+- Ad ve açıklamalar oyuncunun dilinde (`{t:anahtar}`).
+
+`config.yml` içinde böyle yazılır (`menu-items` bölümü 1.4.5'e güncellerken kendiliğinden eklenir):
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub, lobby, spawn]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&l{t:cmx-title-hub}"
+      lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
+      open: hub
+    main:
+      worlds: ["*"]
+      slot: 8
+      material: COMPASS
+      name: "&e&l{t:cmx-main}"
+      lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
+      open: main
+```
+
+**Adım 1. Dünya adlarını öğren.** Eşyalar IB Economy haritalarına değil, **dünyalara** bağlıdır. Dünya adı klasörünün adıdır (`hub`, `world`, `survival_nether`...). Görmek için: `/mv list` (Multiverse), sunucu klasörleri ya da olmayan bir dünyanın düğmesine bas — eklenti tüm dünyaları listeler. Bir harita genelde 3 dünyadır: normal, `_nether`, `_the_end` — üçünü de yaz.
+
+**Adım 2. Her harita için kendi eşyan.** Hub, survival ve anarşisi olan bir sunucu için örnek. Her eşya `items:` içinde ayrı bir bloktur; blok adı serbest. `survival-menu` ve `anarchy-menu` menüleri `menus/` içindeki dosyalarındır («Kendi menülerin» bölümüne göre oluştur ya da `main.yml`yi kopyala).
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&lHub"
+      open: hub
+    survival:
+      worlds: [survival, survival_nether, survival_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&a&lSurvival"
+      lore: ["&7Shop, jobs, warps"]
+      open: survival-menu        # menus/survival-menu.yml
+    anarchy:
+      worlds: [anarchy, anarchy_nether, anarchy_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&c&lAnarchy"
+      open: anarchy-menu         # menus/anarchy-menu.yml
+    main:
+      worlds: ["*"]              # every other world
+      slot: 8
+      material: COMPASS
+      name: "&e&lMain menu"
+      open: main
+```
+Kaydet ve `/ibe reload` yaz (ya da yeniden başlat) — oyuncular yeni eşyaları hemen alır.
+
+**Eklenti eşyayı nasıl seçer**
+- Her yuva için önce `worlds` listesinde oyuncunun dünyası açıkça yazan eşya aranır.
+- Yoksa aynı yuva için `worlds: ["*"]` olan eşya alınır. `"*"` «diğer tüm dünyalar» demektir.
+- `except-worlds` — bu dünyalarda asla.
+- Farklı yuvalardaki eşyalar birbirini etkilemez.
+- Dünya değişince eskisi alınır, yeni dünyanınki verilir.
+
+**Bir eşyanın ayarları (`menu-items.items.<ad>`)**
+
+| Ayar | Ne yapar |
+|---|---|
+| `worlds` | dünyalar; `"*"` — diğerleri |
+| `except-worlds` | eşya verilmeyen dünyalar |
+| `slot` | 0–8 — hotbar (8 — son), 9–35 — envanter |
+| `material` | `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `name` · `lore` | ad ve açıklama: `&` renkleri, `&#FF8800`, `{t:anahtar}`, placeholder'lar |
+| `glow` · `model-data` | parıltı · CustomModelData |
+| `open` | hangi menü: `menus/` içindeki dosya adı, `.yml` olmadan |
+| `action` | `open` yerine herhangi bir eylem: `menu`, `jobs`, `bank`, `"command: spawn"`, `world:survival` |
+| `permission` | yalnızca bu izinle |
+| `enabled` | `false` — geçici kapat |
+
+**Genel ayarlar (`menu-items`)**
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `enabled` | `true` | aç/kapat |
+| `give-on` | `[join, world-change, respawn]` | ne zaman verilir |
+| `delay-ticks` | `4` | girişten sonra gecikme (20 = 1 sn) |
+| `held-slot` | `-1` | seçilecek yuva (`-1` — dokunma) |
+| `protect` | `true` | atılamaz/taşınamaz; ölünce kalır |
+| `left-click` | `true` | sol tık da açar |
+| `open-from-inventory` | `true` | envanterde tık da açar |
+| `replace-old-items` | `true` | o yuvadaki eski ItemJoin eşyasını değiştirir |
+| `disabled-gamemodes` | `[SPECTATOR]` | eşya verilmeyen modlar |
+
+**Daha fazla örnek (`items:` içine ekle).** Warp komutlu pusula, yalnızca VIP'lere sandık, etkinlik dünyası dışında her yerde ekonomi menülü altın külçe:
+```yaml
+    # a compass in slot 1 that runs a command, in every world
+    warps:
+      worlds: ["*"]
+      slot: 0
+      material: COMPASS
+      name: "&6Warps"
+      action: "command: warp"
+    # an item only VIPs get
+    vip-kit:
+      worlds: ["*"]
+      slot: 7
+      material: CHEST
+      name: "&d&lVIP kit"
+      permission: group.vip
+      glow: true
+      action: "command: kit vip"
+    # the IB Economy menu (/ibmenu) in the hub, but not in the event world
+    economy:
+      worlds: ["*"]
+      except-worlds: [event]
+      slot: 4
+      material: GOLD_INGOT
+      name: "&6&lIB Economy"
+      action: menu
+```
+
+**ItemJoin'in nesi karşılanır.** Menü eşyaları tamamen: her eşya, ad, açıklama, parıltı, model, yuva, dünyalar, izin, ne açtığı ya da yaptığı, koruma. **Karşılanmaz:** kalıcı normal eşya verme (ilk giriş kitleri), bekleme süreleri ve nadir ItemJoin özellikleri — bunlar için ItemJoin'i ya da bir kit eklentisini tut.
+
+**ItemJoin'den geçiş — adım adım**
+1. `plugins/ItemJoin/items.yml` dosyasını aç ve her eşya için `menu-items.items` içinde bir blok yap (aşağıdaki tablo).
+2. ItemJoin'in açtığı menüleri (DeluxeMenus) `plugins/IBEconomy/menus/` içine kopyala — olduğu gibi çalışırlar.
+3. ItemJoin'i kaldır, yeniden başlat. Eski yıldızlar kendiliğinden değişir (`replace-old-items`).
+
+Ne nereye: `id` → `material`; `slot` → `slot`; `name` → `name`; `lore` → `lore`; `enabled-worlds` → `worlds`; menü açma komutlu `interact` → `open: <menü>`; başka komut → `action: "command: <komut>"`; `permission-node` → `permission`; `itemflags` — zaten açık (`protect: true`).
+
+ItemJoin'de → IB Economy'de:
+```yaml
+# plugins/ItemJoin/items.yml (before)
+items:
+  hub-star:
+    id: NETHER_STAR
+    slot: 8
+    name: '&b&lHub menu'
+    lore: ['&7Right click']
+    enabled-worlds: hub
+    interact:
+      player: 'dm open hub_menu'
+    itemflags: inventory-modify, death-keep
+```
+```yaml
+# plugins/IBEconomy/config.yml (after)
+menu-items:
+  items:
+    hub-star:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: '&b&lHub menu'
+      lore: ['&7Right click']
+      open: hub_menu           # the DeluxeMenus file copied to menus/hub_menu.yml
+```
+
+**Sık sorulanlar**
+- **Eşya gelmedi.** `worlds` içindeki dünya adını, `menu-items.enabled: true` olduğunu kontrol et, `/ibe reload` yaz. İzleyiciler eşya almaz.
+- **Yuvada zaten bir şey var.** Dokunulmaz — eşya ilk boş yuvaya gider.
+- **Menü açılmıyor.** `open` içindeki ad `menus/` içindeki bir dosyayla aynı olmalı. Liste: `/ibmenus list`.
+- **Bir dünyada iki eşya.** Farklı `slot`.
+- **Bir dünyada kaldır.** Dünyayı `except-worlds` içine ekle.
+- **Hepsini kapat.** `menu-items.enabled: false`.
+
+→ [Ayarlar](CONFIG.tr.md#menu-items)
 
 ---
 

@@ -246,6 +246,11 @@ public final class Earnings extends Feature implements Listener {
         if (event != 1.0) {
             amount = amount.multiply(BigDecimal.valueOf(event));
         }
+        // 1.4.5: бустер / booster
+        double boost = this.plugin.extras().boosters().multiplier(uuid, "earnings");
+        if (boost != 1.0) {
+            amount = amount.multiply(BigDecimal.valueOf(boost));
+        }
         if (player.hasPermission("ibeconomy.earn.vip")) {
             amount = amount.multiply(BigDecimal.ONE.add(percent(BigDecimal.ONE, this.money("vip-bonus-percent", "0"))));
         }

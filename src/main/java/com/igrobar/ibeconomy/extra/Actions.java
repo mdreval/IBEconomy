@@ -18,7 +18,7 @@ import org.bukkit.entity.Player;
 public final class Actions {
     public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
             "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
-            "auction", "mail", "quests", "pass", "events", "menu", "deposits");
+            "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs");
 
     private Actions() {
     }
@@ -37,6 +37,14 @@ public final class Actions {
             names.add("casino:menu");
             for (String id : plugin.extras().casino().gameIds()) {
                 names.add("casino:" + id);
+            }
+        }
+        if (plugin.extras() != null) {
+            for (String menu : plugin.extras().customMenus().names()) {
+                names.add("open:" + menu);
+            }
+            for (String job : plugin.extras().jobs().ids()) {
+                names.add("job:" + job);
             }
         }
         names.add("command:");
@@ -117,6 +125,11 @@ public final class Actions {
             case "trader" -> Material.EMERALD;
             case "case" -> Material.CHEST;
             case "casino" -> Material.GOLD_NUGGET;
+            case "open" -> Material.BOOK;
+            case "spawn" -> Material.END_CRYSTAL;
+            case "hub", "world" -> Material.ENDER_EYE;
+            case "boosters" -> Material.EXPERIENCE_BOTTLE;
+            case "jobs", "job" -> Material.IRON_PICKAXE;
             default -> Material.PAPER;
         };
     }
@@ -153,7 +166,7 @@ public final class Actions {
     /** Известно ли такое действие. / Whether the action is known. */
     public static boolean valid(String action) {
         String name = base(action);
-        return NAMES.contains(name) || name.equals("trader") || name.equals("case") || name.equals("casino") || name.equals("command") || name.equals("console");
+        return NAMES.contains(name) || name.equals("open") || name.equals("job") || name.equals("trader") || name.equals("case") || name.equals("casino") || name.equals("command") || name.equals("console");
     }
 
     static String core(IBEconomy plugin, String key, String fallback) {
@@ -207,6 +220,28 @@ public final class Actions {
             line.addExtra(new net.md_5.bungee.api.chat.TextComponent(" "));
         }
         player.spigot().sendMessage(line);
+    }
+
+    /** В мир по имени (без учёта регистра), на его точку появления. / To a world by name (any case), at its spawn point. */
+    static void goWorld(IBEconomy plugin, Player player, String name) {
+        String wanted = name == null ? "" : name.trim();
+        for (org.bukkit.World world : Bukkit.getWorlds()) {
+            if (world.getName().equalsIgnoreCase(wanted)) {
+                teleport(player, world.getSpawnLocation());
+                return;
+            }
+        }
+        plugin.lang().send(player, "world-not-found", "%world%", wanted,
+                "%worlds%", String.join(", ", Bukkit.getWorlds().stream().map(org.bukkit.World::getName).toList()));
+    }
+
+    /** Телепорт, безопасный для Folia. / A Folia-safe teleport. */
+    static void teleport(Player player, org.bukkit.Location to) {
+        try {
+            player.getClass().getMethod("teleportAsync", org.bukkit.Location.class).invoke(player, to.clone().add(0.5, 0, 0.5));
+        } catch (Exception exception) {
+            player.teleport(to.clone().add(0.5, 0, 0.5));
+        }
     }
 
     /**
@@ -314,6 +349,24 @@ public final class Actions {
                     plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
                 }
             }
+            case "spawn" -> {
+                // есть /spawn (CMI, EssentialsX...) — он; нет — точка появления текущего мира
+                // a /spawn command (CMI, EssentialsX...) if any; otherwise the current world's spawn point
+                if (CustomMenus.commandExists("spawn")) {
+                    player.performCommand("spawn");
+                } else {
+                    teleport(player, player.getWorld().getSpawnLocation());
+                }
+            }
+            case "hub" -> {
+                String world = rest.isEmpty() ? plugin.getConfig().getString("menu.hub-world", "hub") : rest;
+                if (rest.isEmpty() && plugin.getConfig().getBoolean("menu.hub-use-command", true) && CustomMenus.commandExists("hub")) {
+                    player.performCommand("hub");
+                } else {
+                    goWorld(plugin, player, world);
+                }
+            }
+            case "world" -> goWorld(plugin, player, rest);
             case "bank" -> player.performCommand(core(plugin, "bank", "bank"));
             case "exchange" -> {
                 String label = core(plugin, "exchange", "exchange");
@@ -422,6 +475,34 @@ public final class Actions {
             }
             case "referral" -> feature(plugin, player, extras.referrals());
             case "menu" -> extras.mainMenu().open(player, false);
+            case "boosters" -> {
+                if (extras.boosters().enabled()) {
+                    extras.boosters().open(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "jobs" -> {
+                if (extras.jobs().enabled()) {
+                    extras.jobs().open(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "job" -> {
+                // job:<профессия> — устроиться / уволиться (для NPC) / join or quit (for NPCs)
+                if (extras.jobs().enabled()) {
+                    extras.jobs().npc(player, rest);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "open" -> {
+                // 1.4.5: open:<меню из menus/> / open:<a menu from menus/>
+                if (!extras.customMenus().open(player, rest, false, false)) {
+                    return true;
+                }
+            }
             case "deposits" -> feature(plugin, player, extras.terms());
             default -> {
                 return false;

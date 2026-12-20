@@ -483,6 +483,7 @@
 | `public-top.size` | `25` | Скільки місць показувати. |
 | `public-top.currencies` / `maps` | `[]` | Які (порожньо — усі). |
 | `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | Картинки голів (порожньо — без них). |
+| `public-top.head-source` | `skin` | `skin` — голови за скіном гравця на сервері (CMI, SkinsRestorer, працює й офлайн; сторінка сама віддає `/head/<uuid>.png`); `url` — лише `head-url`, як раніше. 1.4.5. |
 | `public-top.accent-color` | `#f2c14e` | Основний колір сторінки. |
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Як часто оновлюються дані. |
 
@@ -495,6 +496,7 @@
 | `join-message.wait-for-login` | `true` | З AuthMe — показати після `/login`. |
 | `join-message.cmi-hint` | `true` | Підказка в консолі, якщо CMI теж вітає гравців. |
 | `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | Голова 8×8. |
+| `join-message.head.wait-seconds` | `5` | Скільки секунд чекати скін гравця перед привітанням (плагіни скінів ставлять його за 1–3 с після входу). 1.4.5. |
 | `join-message.maps` | `[]` | Які карти показувати (порожньо — усі). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Ніколи не показувати. |
 | `join-message.hide-empty-maps` | `false` | Пропускати карти, де нічого немає. |
@@ -975,6 +977,8 @@
 | `menu.button-width` | `150` | Ширина кнопки у вікні. |
 | `menu.hide-unavailable` | `true` | Ховати кнопки вимкнених функцій. |
 | `menu.home-button` | `true` | Кнопка «≡ Головне меню» (компас) унизу ліворуч у меню-скринях функцій; веде в розділ, звідки прийшли. 1.4.4. |
+| `menu.home-menu` | `main` | Куди веде «≡ Головне меню»: власне меню з `menus/` (`main` — `/ibm`); `""` або меню немає — `/ibmenu`. Кнопка `main-menu` у `menu.buttons` відкриває його з `/ibmenu`. 1.4.5. |
+| `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Світ для `[action] hub`, якщо немає команди `/hub` (регістр неважливий). `hub-use-command: false` — завжди телепорт у цей світ. 1.4.5. |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
 | `menu.extra-lines` | `[]` | Свої рядки під балансом (`&` кольори, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | id кнопки | Дія як `click` у голограм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |
@@ -983,6 +987,86 @@
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Предмет у скрині, колір назви, своя назва (порожньо — з lang), право (немає права — немає кнопки). `symbol` — значок перед назвою (`""` — без значка). |
 | `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Розділ для адмінів (`/ibmenu admin`). |
 | `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Ті самі поля, що в кнопок; у кожної своє право. |
+
+<a id="custom-menus"></a>
+## Власні меню (1.4.5)
+
+[Як це виглядає](GUIDE.uk.md#custom-menus).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `custom-menus.enabled` | `true` | Увімк./вимк. |
+| `custom-menus.command / aliases` | `ibmenus / [cmenu]` | Команда: open, list, reload. |
+| `custom-menus.folder` | `menus` | Тека з файлами меню всередині plugins/IBEconomy. |
+| `custom-menus.buy-sound / sell-sound` | `ENTITY_EXPERIENCE_ORB_PICKUP` | Звук після купівлі / продажу товару. |
+| `custom-menus.dynamic-prices.enabled` | `false` | Плаваючі ціни товарів shop:. |
+| `custom-menus.dynamic-prices.step / change-percent` | `64 / 5` | Кожні step куплених/проданих штук ціна змінюється на change-percent %. |
+| `custom-menus.dynamic-prices.min-percent / max-percent` | `50 / 200` | Межі ціни у % від звичайної. |
+| `custom-menus.dynamic-prices.recover-percent-per-hour` | `10` | Як швидко ціна повертається до звичайної. |
+| `custom-menus.dynamic-prices.per-map` | `true` | У кожної карти своя ціна. |
+
+<a id="jobs"></a>
+## Професії (1.4.5)
+
+[Як це виглядає](GUIDE.uk.md#jobs).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `jobs.enabled / command / aliases` | `true / jobs / [job]` | Увімк./вимк. і команда. |
+| `jobs.currency` | `""` | Валюта оплати (порожньо — основна, гроші карти). |
+| `jobs.max-jobs / max-jobs-permissions` | `1 / {ibeconomy.jobs.vip: 2}` | Професій одночасно; більше за правом. |
+| `jobs.rejoin-cooldown-minutes / keep-level` | `30 / true` | Пауза після звільнення; рівень зберігається. |
+| `jobs.max-level / level-bonus-percent` | `50 / 5` | Максимальний рівень; +% оплати за рівень. |
+| `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | Досвід до рівня = xp-base × рівень^xp-power; досвіду за 1 оплати. |
+| `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Оплата над хотбаром; карти, де не платять. |
+| `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Не платити за поставлені блоки і мобів зі спавнерів. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place: {КЛЮЧ: оплата}, level-commands: {N: [...]}. |
+
+<a id="boosters"></a>
+## Бустери (1.4.5)
+
+[Як це виглядає](GUIDE.uk.md#boosters).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Увімк./вимк. і команда. |
+| `boosters.applies-to` | `[earnings, sell, jobs]` | Що множать бустери. |
+| `boosters.stack` | `true` | Особистий × загальний перемножуються; false — більший. |
+| `boosters.to-treasury` | `true` | Гроші за бустери — у казну. |
+| `boosters.list.<id>` | `x1_5, x2, x2-rubies` | name, multiplier, minutes, price, currency (порожньо — основна; rubies), global, icon, permission, enabled. |
+
+<a id="top-statues"></a>
+## Статуї топу (1.4.5)
+
+[Як це виглядає](GUIDE.uk.md#top-statues).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Увімк./вимк. і команда. |
+| `top-statues.style / armor / marker` | `stand / true / true` | stand або head; броня за місцем; без хітбоксу. |
+| `top-statues.check-seconds` | `5` | Як часто статуї перевіряються й оновлюються. |
+| `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Висота напису, розмір голови (head), тло напису. |
+| `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Відстань між статуями п'єдесталу та їх підйом. |
+| `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Кольори місць і рядки напису ({color} {place} {name} {amount} {currency} {map}). |
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | День серії → amount, currency, commands, broadcast (1.4.5). |
+| `traders.floating-prices` | `true` | Плаваючі ціни торговців (price-drop-*, price-rise-*); false — постійні (1.4.5). |
+
+<a id="menu-items"></a>
+## Предмети-меню (1.4.5)
+
+[Як це виглядає](GUIDE.uk.md#menu-items).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `menu-items.enabled` | `true` | Увімк./вимк. |
+| `menu-items.give-on` | `[join, world-change, respawn]` | Коли видавати предмети. |
+| `menu-items.held-slot / delay-ticks` | `-1 / 4` | Яку комірку вибрати (-1 — не чіпати); затримка після входу. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Не можна викинути й перекласти; ЛКМ теж відкриває; клік в інвентарі відкриває. |
+| `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Замінювати старі предмети ItemJoin; режими без предметів. |
+| `menu-items.items.<id>` | `hub, main` | worlds ("*" — інші), except-worlds, slot, material, name, lore, glow, model-data, open (меню) або action, permission. |
 
 <a id="promotions"></a>
 ## Акції магазину й ціни /sell

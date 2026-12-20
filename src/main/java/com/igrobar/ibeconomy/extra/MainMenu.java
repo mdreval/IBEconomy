@@ -151,6 +151,9 @@ public final class MainMenu extends Feature {
             case "bank" -> plugin.settings().bankEnabled && plugin.bank() != null;
             case "account" -> plugin.settings().sharedEnabled;
             case "menu" -> false;
+            case "boosters" -> extras.boosters().enabled();
+            case "jobs", "job" -> extras.jobs().enabled();
+            case "open" -> extras.customMenus().enabled() && extras.customMenus().exists(action.substring(action.indexOf(':') + 1).trim());
             default -> true;
         };
     }
@@ -165,7 +168,8 @@ public final class MainMenu extends Feature {
         if (!button.title().isBlank()) {
             return com.igrobar.ibeconomy.util.Text.color(button.title());
         }
-        String key = button.admin() ? "mm-admin-" + button.key() : button.action().isBlank() ? "menu-" + button.key() : Actions.titleKey(button.action());
+        String key = button.admin() ? "mm-admin-" + button.key()
+                : button.action().isBlank() || Actions.base(button.action()).equals("open") ? "menu-" + button.key() : Actions.titleKey(button.action());
         String text = this.plugin.lang().get(player, key);
         return text.equals(key) ? button.key() : text;
     }
@@ -215,6 +219,14 @@ public final class MainMenu extends Feature {
         }
         boolean admin = menu.from.getOrDefault(player.getUniqueId(), false) && menu.adminAllowed(player);
         player.closeInventory();
+        // 1.4.5: «Главное меню» — своё меню из menus/ (menu.home-menu, по умолчанию main), если оно есть; админ — в раздел админа.
+        // 1.4.5: "Main menu" is the custom menu from menus/ (menu.home-menu, main by default) when it exists; admins go to their section.
+        String home = menu.config.getString("home-menu", "main");
+        CustomMenus custom = plugin.extras().customMenus();
+        if (!admin && home != null && !home.isBlank() && custom != null && custom.enabled() && custom.exists(home)) {
+            plugin.tasks().player(player, () -> custom.open(player, home, false, false));
+            return;
+        }
         plugin.tasks().player(player, () -> menu.open(player, admin));
     }
 
@@ -629,20 +641,38 @@ public final class MainMenu extends Feature {
 
     // ------------------------------------------------------------------ chest
 
+    /** Кнопок на одной странице сундука: 4 ряда по 7. / Buttons per chest page: 4 rows of 7. */
+    static final int PER_PAGE = 28;
+
     void chest(Player player, boolean admin, String header) {
+        this.chest(player, admin, header, 0);
+    }
+
+    /**
+     * Меню-сундук. Больше 28 кнопок — страницы со стрелками внизу (1.4.5); 28 и меньше — без стрелок.
+     * The chest menu. More than 28 buttons — pages with arrows at the bottom (1.4.5); 28 or fewer — no arrows.
+     */
+    void chest(Player player, boolean admin, String header, int page) {
         List<Button> shown = new ArrayList<>();
         for (Button button : this.buttons(admin)) {
             if (this.visible(player, button)) {
                 shown.add(button);
             }
         }
-        int buttonRows = Math.max(1, Math.min(4, (shown.size() + 6) / 7));
+        int pages = Math.max(1, (shown.size() + PER_PAGE - 1) / PER_PAGE);
+        int current = Math.max(0, Math.min(page, pages - 1));
+        List<Button> onPage = shown.subList(current * PER_PAGE, Math.min(shown.size(), (current + 1) * PER_PAGE));
+        int buttonRows = pages > 1 ? 4 : Math.max(1, Math.min(4, (onPage.size() + 6) / 7));
         int rows = buttonRows + 2;
-        Menu menu = new Menu(rows, this.plugin.lang().get(player, admin ? "mm-admin-title" : "menu-title")).noHome();
+        String title = this.plugin.lang().get(player, admin ? "mm-admin-title" : "menu-title");
+        if (pages > 1) {
+            title = title + " " + (current + 1) + "/" + pages;
+        }
+        Menu menu = new Menu(rows, title).noHome();
         List<String> lore = new ArrayList<>(List.of(header.split("\n")));
         menu.set(4, Menu.head(player.getUniqueId(), "§f" + player.getName(), lore), null);
-        for (int i = 0; i < shown.size() && i < buttonRows * 7; i++) {
-            Button button = shown.get(i);
+        for (int i = 0; i < onPage.size() && i < buttonRows * 7; i++) {
+            Button button = onPage.get(i);
             int slot = (1 + i / 7) * 9 + 1 + i % 7;
             String color = button.color().isBlank() ? "§e" : com.igrobar.ibeconomy.util.Text.color(button.color());
             List<String> buttonLore = button.inputs().isEmpty() || !button.action().isBlank() ? List.of()
@@ -659,6 +689,19 @@ public final class MainMenu extends Feature {
         } else if (this.adminAllowed(player)) {
             menu.set(last + 5, Menu.item(Material.COMMAND_BLOCK, this.plugin.lang().get(player, "menu-admin"), List.of()),
                     click -> this.open(player, true));
+        }
+        if (pages > 1) {
+            // стрелки страниц по краям нижнего ряда / page arrows at the edges of the bottom row
+            List<String> pageLore = List.of(this.plugin.lang().get(player, "menu-page", "%page%", String.valueOf(current + 1),
+                    "%pages%", String.valueOf(pages)));
+            if (current > 0) {
+                menu.set(last, Menu.item(Material.SPECTRAL_ARROW, this.plugin.lang().get(player, "menu-previous"), pageLore),
+                        click -> this.chest(player, admin, header, current - 1));
+            }
+            if (current < pages - 1) {
+                menu.set(last + 8, Menu.item(Material.SPECTRAL_ARROW, this.plugin.lang().get(player, "menu-next"), pageLore),
+                        click -> this.chest(player, admin, header, current + 1));
+            }
         }
         menu.open(player);
     }

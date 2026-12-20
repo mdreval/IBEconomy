@@ -46,6 +46,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 | **[Casino](docs/GUIDE.md#casino)** | [Games](docs/GUIDE.md#casino-games) · [Limits and tax](docs/GUIDE.md#casino-limits) · [Slot machines](docs/GUIDE.md#casino-slots) · [Holograms and NPCs](docs/GUIDE.md#casino-holograms) |
 | **[Auction and mail](docs/GUIDE.md#auction)** | `/ah` per map for dollars or rubies, bids with anti-snipe, lot limit and tax by rank, `/mail` and parcels |
 | **[Quests, season pass, events](docs/GUIDE.md#quests)** | [Daily and weekly quests](docs/GUIDE.md#quests) · [Season pass (free and VIP branch)](docs/GUIDE.md#season-pass) · [Economy events by schedule](docs/GUIDE.md#economy-events) |
+| **[Menus, jobs, boosters, statues (1.4.5)](docs/GUIDE.md#custom-menus)** | [Custom menus — DeluxeMenus files work as they are](docs/GUIDE.md#custom-menus) · [Jobs with NPC hiring](docs/GUIDE.md#jobs) · [Boosters ×2](docs/GUIDE.md#boosters) · [Top statues](docs/GUIDE.md#top-statues) · [Menu items](docs/GUIDE.md#menu-items) |
 
 ## Screenshots
 
@@ -53,6 +54,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 <summary><b>Show 69 screenshots</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="docs/images/gallery/1.4.5-custom-menus.png"><img src="docs/images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Custom menus (1.4.5): hub game-mode menu, server main menu, a map menu and a shop with pages</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.5-jobs-boosters-statues.png"><img src="docs/images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Top statues with player skins on a podium, jobs with pay per action, boosters</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.5-ibmenu.png"><img src="docs/images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>IB Economy menu as a window (1.21.6+) and as a chest, with the admin section</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.4.3-main-menu.png"><img src="docs/images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Main menu /ibmenu: every feature in one window (1.21.6+), the admin section, pay and admin forms</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.3-bank-deposits.png"><img src="docs/images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Bank, exchange, daily reward, term deposits and an amount form — windows with fields</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.3-windows.png"><img src="docs/images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Windows: bounties, insurance, shared accounts, top, server goals, lottery</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-auction.png"><img src="docs/images/gallery/1.4.0-auction.png" width="260"></a><br><sub>The auction of a map: categories, sorting, my lots, mail</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-quests-pass-events.png"><img src="docs/images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Quests and the season pass of a map · the event list in a menu and in chat</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-holograms.png"><img src="docs/images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Holograms: the auction of two maps, the season pass, quests, an economy event, the best at quests and the top sellers of the month</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.3.3-casino-games.png"><img src="docs/images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino: the menu of nine games, slots, tower, mines, roulette, jackpot, the coin-flip board</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.3-casino-holograms.png"><img src="docs/images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Casino holograms for any map: top winners, roulette, crash, coin flip, jackpot</sub></td></tr>
@@ -129,6 +131,10 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/loan [take <amount>\|repay [amount\|all]]` | `credit` | Loan | `ibeconomy.loan` |
 | `/termdeposit [open <plan> <amount>\|close <id>]` | `term` | Term deposits | `ibeconomy.termdeposit` |
 | `/ibmenu` · `/ibmenu admin` | — | Main menu with every feature (a window on 1.21.6+, a chest otherwise) · Admin section of the main menu | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | Custom menus from `menus/`: open, list, reload | `ibeconomy.menus.admin` |
+| `/jobs [join\|quit <job>]` | `job` | Jobs: menu, join, quit | `ibeconomy.jobs` |
+| `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Earning boosters: menu, buy; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
+| `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Top statues: podium, set, move, remove, list | `ibeconomy.statues.admin` |
 | `/daily` | `reward` | Daily reward | `ibeconomy.daily` |
 | `/lottery [buy [count]]` | `lotto` | Lottery | `ibeconomy.lottery` |
 | `/bounty [list\|set <player> <amount>\|<player>]` | `hunt` | Bounties | `ibeconomy.bounty` |

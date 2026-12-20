@@ -32,7 +32,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | [Clés](#case-keys) · [Prix](#case-prizes) · [Totems](#totems) |
 | [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | **17. [Casino](#casino)** · [Jeux](#casino-games) · [Limites](#casino-limits) · [Machines](#casino-slots) |
 | **18. [Enchères et courrier](#auction)** · [Courrier et colis](#mail) | **19. [Quêtes](#quests)** · **20. [Pass de saison](#season-pass)** | **21. [Événements économiques](#economy-events)** |
-| **22. [Menu principal](#main-menu)** | | |
+| **22. [Menu principal](#main-menu)** · **23. [Menus personnalisés (remplace DeluxeMenus)](#custom-menus)** | **24. [Métiers](#jobs)** · **25. [Boosters](#boosters)** | **26. [Statues du top](#top-statues)** · **27. [Objets de menu](#menu-items)** |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -392,6 +392,14 @@ Chaque récompense : permission (vide — tout le monde), monnaie, montant, comm
 - Avec une monnaie par carte, la récompense va sur la carte où se trouve le joueur.
 - **Au hub**, il n'y a rien à dépenser : `/daily` affiche un bouton par carte et le joueur choisit. `/daily <carte>` l'envoie directement.
 - `reward-maps` limite les cartes ; `choose-map: false` affiche « indisponible ici » à la place.
+
+**Bonus de série (1.4.5).** `daily.milestones` — récompenses en plus le jour N de la série : par défaut 7 jours — 1000, 14 jours — 3000, 30 jours — 50 rubis et une annonce. Chaque jour : `amount`, `currency` (vide — la monnaie de /daily), `commands` (`%player%`, `%streak%`), `broadcast: true`. Plus de `reset-after-hours` manquées — la série repart à 1 et les bonus se regagnent. Placeholder `%ibeco_daily_next_milestone%` — le jour du prochain bonus.
+```yaml
+daily:
+  milestones:
+    7: {amount: 1000}
+    30: {amount: 50, currency: rubies, commands: ["lp user %player% permission settemp kits.streak true 7d"], broadcast: true}
+```
 
 <p align="center">
 <a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="380"></a>
@@ -955,12 +963,25 @@ Chaque modèle a un titre en dégradé, une ligne de séparation, un objet qui t
 
 **Plusieurs lignes d'un coup et un hologramme fixe (1.4.2).** `/ibholo text virus add &fExplore un nouveau monde !\n&eTrains • Bateaux • Transport\n&aTon aventure commence ici !` ajoute trois lignes en une commande (`\n` entre elles). Plusieurs réglages en une commande : `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. Un message de chat contient 256 caractères — coupez une longue liste en deux commandes. Par défaut un hologramme se tourne vers chaque joueur ; `/ibholo set <nom> facing fixed` le fige face à l'endroit où vous êtes (placez-vous devant et tapez la commande), `facing north|south|east|west` ou des degrés — selon les points cardinaux, `facing vertical` — tourne seulement à gauche et à droite, `facing player` — suit de nouveau.
 
+**Hologramme personnel et la tête du joueur (1.4.5).** `/ibholo set <name> personal on` — chaque joueur voit l’hologramme dans sa langue (textes `{t:clé}`) avec ses propres valeurs PlaceholderAPI. `off` — un pour tous, `default` — comme dans le modèle. Avec `icon PLAYER_HEAD`, chacun voit **sa propre tête** au-dessus. Un panneau de bienvenue au spawn :
+```
+/ibholo create hello custom
+/ibholo set hello personal on icon PLAYER_HEAD icon-motion none facing fixed click command:kit start
+/ibholo text hello title &a{t:hs-welcome} MyServer
+/ibholo text hello add &6%player_name%
+/ibholo text hello add &f{t:hs-deaths} = %statistic_deaths%
+/ibholo text hello add &b{t:hs-kit-click}
+```
+`facing fixed` — reste immobile et regarde là où vous êtes en tapant la commande. Textes prêts dans `lang/<langue>.yml` : `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc` — modifiez-les ou ajoutez vos clés.
+
 Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs, icônes et vos propres modèles sont dans `holograms-templates.yml` — chaque ligne peut utiliser `{anim:…}`, `{bar:…}`, `{if:…}` et des `%placeholders%` ; le fichier explique tout.
 
 <a id="personal-holograms"></a>
 **Hologrammes personnels**
 
 `balance`, `daily`, `welcome` et tout modèle avec `personal: true` montrent à chaque joueur ses propres chiffres : un seul hologramme, et chacun voit son solde, sa série et son pseudo. Tout placeholder de joueur fonctionne, y compris ceux de PlaceholderAPI d'autres plugins.
+
+**1.4.5 : tout hologramme peut être personnel** — `/ibholo set <nom> personal on` (`off` — un pour tous, `default` — comme le modèle). Chacun le voit dans sa langue et avec ses placeholders. Avec `icon PLAYER_HEAD`, chaque joueur voit **sa propre tête** avec son skin. L'icône bouge selon `icon-motion` même avec `animation: false`. Textes prêts pour le spawn en 10 langues : `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc`.
 
 <a id="hologram-buttons"></a>
 **Hologrammes cliquables et boutons**
@@ -986,12 +1007,15 @@ Actions : `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lotter
 
 <p align="center"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="560"></a><br><sub>Accueil à la connexion</sub></p>
 
+**Tête avec le vrai skin sur les serveurs hors ligne (1.4.5).** La tête de l'accueil utilise le skin du joueur sur le serveur (CMI, SkinsRestorer) — fini Steve. L'accueil attend le skin jusqu'à `join-message.head.wait-seconds` (5) secondes ; sans skin — l'image de `join-message.head.url`, puis Steve.
+
 <a id="public-top"></a>
 ### Top public et notifications
 
 - **Top public** — `http://<ip-du-serveur>:8156/` pour les joueurs : top de tous les temps, de la semaine et du jour, onglets de monnaies et de cartes, têtes. Sans connexion, seulement des pseudos et des montants.
 - **Notifications** — `+500$` au-dessus de la barre d'action et un son quand de l'argent arrive.
 - **PNJ et boutons** — `ibe open %player% bank|top|shop|daily` en commande console depuis Citizens, FancyNpcs ou DecentHolograms.
+- **Têtes sur la page du top (1.4.5)** — `public-top.head-source: skin` : visages selon les skins, servis par la page (`/head/<uuid>.png`) et mémorisés dans `heads.yml`. `url` — seulement `head-url`, comme avant.
 
 <a id="bedrock"></a>
 ### Menus Bedrock
@@ -1144,6 +1168,7 @@ Objet en main : `/ibtrader additem <id> <prix de vente> <prix de rachat> [quanti
 - Un acheteur (`ore-buyer`, `hunter`...) ne fait qu'acheter : le joueur vend son minerai ou son butin au clic droit ; un clic gauche sur un tel article le lui indique.
 - L'argent de la carte où se trouve le marchand. Les achats vont au trésor (`buy-to-treasury`) ; les rachats sont de l'argent neuf ou payés par le trésor (`sell-from-treasury`).
 - Par article dans `traders.yml` : `stock` et `restock-minutes`, `daily-limit` par joueur, `permission`, prix de rachat flottant (`price-drop-percent` tous les `price-drop-step` vendus, jamais sous `price-min-percent`, remonte chaque heure).
+- **1.4.5 :** le prix de vente monte quand on achète beaucoup : `price-rise-percent` toutes les `price-rise-step` unités achetées, jusqu'à `price-max-percent` (200 % par défaut), retour chaque heure. `traders.floating-prices: false` — tous les prix des marchands fixes.
 
 <a id="trader-merchant"></a>
 ### Fenêtre du villageois — objet contre objet
@@ -1741,6 +1766,8 @@ Hologramme `/ibholo create eco-event` — l'événement en cours et son temps, o
 
 **Bouton « ≡ Menu principal » (1.4.4).** Les menus coffre ouverts depuis le menu principal — banque, historique, liste des joueurs du menu admin, boutiques, listes — ont une boussole en bas à gauche : un clic et vous revenez au menu principal, dans la même section (normale ou **Gestion**) d’où vous veniez. Exemple : **Gestion** → **Joueurs** → têtes → boussole → retour dans la section admin. Dans la fenêtre des soldes du joueur, la flèche ramène toujours à la liste des joueurs. Le bouton ne prend qu’une case libre ; désactivez-le avec `menu.home-button: false`.
 
+**Ordre des boutons et pages (1.4.5).** Pas de numéros de case : les boutons suivent l’ordre de `menu.buttons` (et `menu.admin.buttons`), ceux qui sont masqués ne prennent pas de place. Vous voulez votre bouton en troisième ? Mettez-le troisième dans la liste. La fenêtre de dialogue montre tous les boutons et défile. Le coffre montre 28 boutons par page (4 rangées de 7) ; au-delà, des pages apparaissent : « ← Page précédente » en bas à gauche, « Page suivante → » en bas à droite, le numéro de page dans le titre. Avec 28 ou moins, pas de flèches. Exemple : 25 boutons standard + 5 à vous = 30 → la page 1 en a 28, la page 2 en a 2.
+
 **Boutons admin et permissions.** Il faut d'abord `ibeconomy.menu.admin` (sinon pas de bouton **Gestion** et `/ibmenu admin` ne s'ouvre pas), puis chaque bouton a sa permission — pas de permission, pas de bouton. `ibeconomy.admin` les inclut toutes (comme un OP).
 
 | Bouton | Permission |
@@ -1780,6 +1807,509 @@ menu:
 Plus court ? `menu.command: menu` ou `menu.aliases: [menu, m]` — alors `/menu` marche aussi (si aucun autre plugin ne l'utilise).
 
 → [Réglages](CONFIG.fr.md#main-menu)
+
+
+---
+
+<a id="custom-menus"></a>
+## 23. Menus personnalisés (remplace DeluxeMenus)
+
+Les menus personnalisés sont des fenêtres-coffres que vous dessinez vous-même : quel objet dans quelle case, quel texte, ce que fait un clic. DeluxeMenus n'est plus nécessaire — **ses fichiers fonctionnent ici tels quels**.
+
+**Où ils se trouvent.** Dossier `plugins/IBEconomy/menus/`. Un fichier = un menu, nom du menu = nom du fichier : `menus/donate.yml` → menu `donate`. Les sous-dossiers marchent : `menus/shop/ores.yml` → menu `ores`. Au premier démarrage de 1.4.5, quatre menus prêts apparaissent :
+
+| Fichier | Ce que c'est | Ouvrir |
+|---|---|---|
+| `main.yml` | Le menu principal du serveur : métiers, boosters, quêtes, passe, récompense du jour, invitations, loterie, boutique, enchères, /sell, courrier, casino, boutons Spawn et Hub. Le reste de l'économie (banque, paiement, change, dépôts…) — bouton « IB Economy » (`/ibmenu`). Seuls les admins voient les boutons d'exemple. Les fonctions désactivées se cachent. | `/ibm` |
+| `hub.yml` | Le menu du hub : choisir un mode (boutons de mondes Survival, Anarchy, SkyBlock, Creative, Mini-games — adaptez les commandes à vos cartes), récompense du jour, « Menu principal » et « Menu IB Economy ». L'étoile du hub l'ouvre (objets de menu). | `/hubmenu` |
+| `shop-example.yml` | Exemple de boutique sur 2 pages : minerais, nourriture, un article en rubis. | `/ibmenus open shop-example` |
+| `example.yml` | **Un tutoriel** : chaque option commentée en anglais et en russe. Commencez par lui. | `/ibexample` |
+
+**Les menus prêts sont vos modèles.** Le plugin les place une fois dans `menus/` ; ensuite ce sont des fichiers normaux : modifiez-les à votre guise. Après chaque modification — `/ibmenus reload`.
+- **Retirer un bouton** — supprimez tout son bloc : la ligne avec son nom (ex. `lottery:`) et toutes les lignes indentées dessous.
+- **Le déplacer** — changez `slot:` (0–53, rangée du haut 0–8).
+- **Changer un texte** — écrivez le vôtre à la place de `{t:clé}` ou changez la clé dans `lang/<langue>.yml`.
+- **Changer l'icône** — `material: DIAMOND` ou une tête `basehead-...`.
+- **Ajouter un bouton** — copiez-en un, donnez un nouveau nom et un `slot` libre.
+- **Votre menu** — nouveau fichier dans `menus/` (étapes ci-dessous) ou copie de `main.yml`.
+
+**Comment le plugin suit les menus prêts (fichier `menus/.installed`).** Liste de service, n'y touchez pas. Un menu **non modifié** se met à jour seul avec le plugin ; un menu **modifié** n'est plus jamais touché ; un menu **supprimé** ne revient pas. Retrouver la version d'origine : supprimez le fichier et sa ligne dans `.installed`, puis `/ibmenus reload`.
+
+**Permissions sur les menus et les boutons (LuckPerms ou tout plugin de permissions).**
+- **Tout le menu** — `permission: menu.vip` dans le fichier : seuls les joueurs ayant cette permission peuvent l'ouvrir (`/lp group vip permission set menu.vip true`). `permission-message` — votre texte de refus.
+- **Un bouton** — `permission:` sur le bouton : visible seulement avec la permission. Avec `!` — l'inverse, seulement **sans**.
+- **Conditions** — afficher un bouton, autoriser le clic ou l'ouverture selon l'argent, les objets, l'XP, les placeholders.
+- Les admins ouvrent tout menu avec `/ibmenus open <menu> [joueur]` (`ibeconomy.menus.admin`).
+```yaml
+# menus/vip.yml — the whole menu only for VIPs
+command: vipmenu
+title: "&d&lVIP"
+rows: 3
+permission: menu.vip                 # /lp group vip permission set menu.vip true
+permission-message: "&cVIP only: /donate"
+items:
+  fly:
+    slot: 11
+    material: FEATHER
+    name: "&bFly"
+    permission: group.vip            # the button is seen only with this permission
+    actions:
+      any: ["[player] fly", "[close]"]
+  buy-vip:
+    slot: 13
+    material: DIAMOND
+    name: "&eBuy VIP"
+    permission: "!group.vip"         # "!" — seen only WITHOUT the permission
+    actions:
+      any: ["[open] donate"]
+```
+
+**Commandes**
+
+| Commande | Effet | Permission |
+|---|---|---|
+| `/ibmenus open <menu>` | ouvrir un menu pour soi | le `permission:` du menu |
+| `/ibmenus open <menu> <joueur>` | ouvrir un menu à un joueur (console, PNJ d'autres plugins) | `ibeconomy.menus.admin` |
+| `/ibmenus list` | les menus et leurs commandes | `ibeconomy.menus.admin` |
+| `/ibmenus reload` | recharger les fichiers après modification (et enregistrer les nouvelles commandes) | `ibeconomy.menus.admin` |
+
+Hologramme, PNJ marchand, bouton de `/ibmenu` : l'action `open:<menu>` — p. ex. `/ibholo set welcome click open:main`, `/ibtrader set bob action open:donate`. PNJ Citizens : la commande console `ibmenus open donate %player%`.
+
+**Étape 1. Un menu vide.** Créez `menus/donate.yml` :
+```yaml
+command: donate            # /donate opens the menu (a list works too: [donate, d])
+title: "&6&lDonate"        # window title: &colours, &#FF8800, <gradient:#ff0000:#ffff00>text</gradient>
+rows: 3                    # 1-6 rows (or size: 27)
+frame: ORANGE_STAINED_GLASS_PANE   # a frame around the edges (or "" — none)
+items: {}
+```
+Tapez `/ibmenus reload`, puis `/donate` — une fenêtre vide avec un cadre s'ouvre.
+
+**Étape 2. Un bouton.** Les cases se comptent depuis zéro : rangée du haut 0–8, deuxième 9–17, troisième 18–26 et ainsi de suite jusqu'à 53.
+```yaml
+items:
+  vip:
+    slot: 13
+    material: DIAMOND
+    name: "&b&lVIP for 30 days"
+    lore:
+      - "&7Prefix, /fly, /kit vip"
+      - ""
+      - "&ePrice: &f300 rubies"
+    glow: true
+    price: "300 rubies"          # taken before the actions; "500" — the primary currency
+    actions:
+      any:
+        - "[console] lp user %player% parent addtemp vip 30d"
+        - "[message] &aYou bought VIP!"
+        - "[sound] ENTITY_PLAYER_LEVELUP"
+        - "[close]"
+```
+Pas assez de rubis — le joueur reçoit un message et rien ne s'exécute.
+
+**Clics différents.** Dans `actions:` : `left`, `right`, `shift-left`, `shift-right`, `middle` (molette) et `any` (tout le reste) :
+```yaml
+  warp:
+    slot: 11
+    material: COMPASS
+    name: "&aTeleports"
+    actions:
+      left: ["[player] spawn", "[close]"]
+      right: ["[open] warps"]
+```
+
+**Toutes les actions**
+
+| Action | Effet |
+|---|---|
+| `[player] commande` | commande en tant que joueur |
+| `[console] commande` | commande en tant que console (`%player%` — le pseudo) |
+| `[message] texte` · `[broadcast] texte` | message au joueur · à tous |
+| `[actionbar] texte` · `[title] titre;sous-titre` | texte au-dessus de la barre · à l'écran |
+| `[sound] SON [volume] [hauteur]` | un son (`UI_BUTTON_CLICK`, `ENTITY_PLAYER_LEVELUP`...) |
+| `[open] menu` | ouvrir un autre menu (comme `[openguimenu]` dans DeluxeMenus) |
+| `[back]` | revenir au menu précédent |
+| `[next-page]` · `[prev-page]` | page suivante · précédente |
+| `[close]` · `[refresh]` | fermer · redessiner (soldes à jour) |
+| `[action] action` | toute action IB Economy : `bank`, `pay`, `history`, `auction`, `mail`, `jobs`, `boosters`, `daily`, `quests`, `pass`, `top`, `casino:crash`, `case:donate`, `trader:<id>`, `job:<métier>`, `menu`... |
+| `[takemoney] 500 [monnaie] [carte]` · `[givemoney] 500 [monnaie] [carte]` | retirer · donner de l'argent (sans monnaie — la principale, sans carte — celle du joueur) |
+| `[giveexp] 100` · `[takeexp] 5L` | expérience (`L` — niveaux) |
+| `[chat] texte` | le joueur l'écrit dans le chat |
+
+Avant une action : `<delay=20>` (attendre 20 ticks = 1 seconde) et `<chance=50>` (s'exécute avec 50 % de chance) : `"<delay=40><chance=10>[givemoney] 1000"`.
+
+**Placeholders.** Dans les noms, descriptions et actions : `%player%` et tout placeholder PlaceholderAPI. Les nôtres `%ibeco_…%` marchent **même sans PlaceholderAPI** : `%ibeco_balances%`, `%ibeco_balance_rubies_formatted%`, `%ibeco_daily_streak%`, `%ibeco_jobs%`, `%ibeco_booster%`... Les textes `{t:clé}` viennent de `lang/<langue>.yml` dans la langue du joueur — un menu en 10 langues d'un coup. `update-interval: 10` — redessiner toutes les 10 secondes.
+
+**Objets et têtes**
+- `material: DIAMOND` — n'importe quel objet ; `amount: 16` — la quantité.
+- `head-self` — la tête du joueur **avec son skin** (aussi sur serveur hors ligne), `head-Notch` — par pseudo, `basehead-<base64>` — d'un site de têtes (minecraft-heads.com, champ « Value »), `texture-<id>` — par id de texture.
+- `enchantments: ["sharpness;5"]`, `glow: true`, `hide-attributes: true`, `hide-flags: true`, `model-data: 1001` (CustomModelData), `item-model: "mypack:coin"` (1.21.4+).
+- `slots: [0, 8, "45-53"]` — une icône dans plusieurs cases (cadres, bandes).
+
+**Qui voit un bouton**
+- `permission: group.vip` — seulement avec la permission ; `permission: "!group.vip"` — seulement **sans** (p. ex. « Acheter VIP » qui disparaît après l'achat).
+- `feature: jobs` — seulement si cette fonction d'IB Economy est activée dans config.yml.
+- Deux icônes dans une case — la première qui convient s'affiche, `priority` fixe l'ordre (plus petit — d'abord). Voir `daily-ready` et `daily-wait` dans `example.yml`.
+
+**Conditions (comme DeluxeMenus).** `view-requirement` — afficher l'icône ou non, `click-requirement` (ou `left-click-requirement`...) — clic autorisé, `open-requirement` — ouverture autorisée :
+```yaml
+  trade:
+    slot: 15
+    material: EMERALD
+    name: "&a10 emeralds → 1000$"
+    click-requirement:
+      requirements:
+        emeralds:
+          type: has item
+          material: EMERALD
+          amount: 10
+          deny-commands: ["[message] &cYou need 10 emeralds"]
+    actions:
+      any: ["[console] clear %player% emerald 10", "[givemoney] 1000"]
+```
+Types : `has permission`, `has money` (`amount`, `currency`), `has item` (`material`, `amount`), `has exp` (`amount`, `level: true`), `string equals`, `string equals ignorecase`, `string contains`, `regex matches`, comparaisons `>=` `<=` `==` `!=` `>` `<` (champs `input` et `output`). `!` devant inverse : `"!has permission"`. `deny-commands` — en cas de refus, `success-commands` — en cas de succès, `optional: true`, `minimum-requirements: 2`.
+
+**Articles de boutique.** Une icône avec `shop:` devient un article — les lignes de prix s'ajoutent seules :
+```yaml
+  diamond:
+    slot: 22
+    material: DIAMOND
+    shop: {buy: 500, sell: 350}           # buy for 500, sell back for 350
+  totem:
+    slot: 31
+    material: TOTEM_OF_UNDYING
+    shop: {buy: 25, sell: 0, currency: rubies, stack: 1}   # only sold, for rubies, one at a time
+```
+Clic gauche — acheter 1, Shift+gauche — acheter une pile (`stack`, 64 par défaut), clic droit — vendre 1, Shift+droit — vendre une pile, clic molette — vendre **tout** de l'inventaire. `buy: 0` — pas en vente, `sell: 0` — pas racheté. L'argent est celui de la carte du joueur ou le solde commun (rubis). Les objets nommés ou enchantés ne sont pas rachetés.
+
+**Prix flottants** (`custom-menus.dynamic-prices.enabled: true`) : toutes les `step` (64) unités achetées, le prix monte de `change-percent` (5 %), jusqu'à `max-percent` (200 %) ; toutes les 64 vendues, il baisse, jusqu'à `min-percent` (50 %). Chaque heure il revient de `recover-percent-per-hour` (10 %). La description affiche « ▲ Prix +10% (très demandé) ». `per-map: true` — un prix par carte.
+
+**Pages.** Une icône avec `page: 2` est en page 2, `page: 0` — sur toutes. Les boutons de page utilisent `[prev-page]` et `[next-page]`. `{page}` et `{pages}` dans le titre. Exemple prêt — `shop-example.yml`.
+
+**Passer de DeluxeMenus — 3 étapes**
+1. Copiez les fichiers de `plugins/DeluxeMenus/gui_menus/` vers `plugins/IBEconomy/menus/`.
+2. Supprimez DeluxeMenus (sinon les deux veulent les mêmes commandes) et redémarrez (ou `/ibmenus reload`).
+3. Ouvrez les menus avec leurs commandes habituelles (`open_command`). Pris en charge : `menu_title`, `open_command`, `size`, `items`, `material` (et `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Non pris en charge : arguments de menu (`args`), `[connect]` (BungeeCord) et conditions `javascript`. Astuce : remplacez les « racheteurs » faits de `[takemoney]`/`[console] give`/`checkitem` par `shop: {buy, sell}` — 1 ligne au lieu de 60.
+
+**Racheteurs sans PNJ.** L'action `trader:<modèle>` ouvre la boutique d'un modèle de marchand depuis un menu, sans PNJ, sur la carte du joueur : `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Prix et articles de `traders-templates.yml`.
+
+**Retour, vérification des commandes et mise à jour des menus prêts.** `[back]` ramène au menu précédent, même après avoir tourné les pages ; ouvert par une commande — au Menu principal (`menu.home-menu`). La condition `type: has command` + `command: hub` n'affiche un bouton que si le serveur a cette commande — par exemple, n'afficher un bouton de warps que si `/warp` existe.
+
+**Spawn, hub et mondes sans autres plugins.** `[action] spawn` — la commande `/spawn` si elle existe (CMI, EssentialsX), sinon le point d'apparition du monde actuel (`/setworldspawn`). `[action] hub` — `/hub` s'il existe, sinon téléportation vers le monde de `menu.hub-world` (par défaut `hub`, casse ignorée). `[action] world:survival` — vers n'importe quel monde ; les boutons de `hub.yml` fonctionnent ainsi. Commande absente — les admins voient un indice dans le chat. Les menus prêts non modifiés se mettent à jour avec le plugin ; modifiés ou supprimés, ils restent. `example` et `shop-example` ne s'ouvrent qu'aux admins (`ibeconomy.menus.admin`).
+
+**Bedrock.** Les joueurs Bedrock (Geyser) reçoivent les mêmes menus sous forme de formulaire à boutons.
+
+**Menu principal et IB Economy — comment passer de l'un à l'autre.** Deux menus différents : **« Menu principal »** (`/ibm`, fichier `menus/main.yml`) — l'usage quotidien des joueurs, et **« IB Economy »** (`/ibmenu`) — toute l'économie. Le menu principal a un bouton « IB Economy », `/ibmenu` un bouton « Menu principal » (`menu.buttons.main-menu`). Le bouton « ≡ Menu principal » en bas à gauche dans la banque, les boosters, les métiers, l'historique, etc. mène au menu de `menu.home-menu` (`main` par défaut) ; `""` — à `/ibmenu`. Les boutons « Exemple de menu », « Exemple de boutique » et « Admin » de `main` ne sont visibles **que des admins**.
+
+**Hub et argent.** Sur les cartes sans gains (`no-income-maps`, souvent le hub), les menus ne versent pas l'argent de cette carte : `[givemoney]` sans carte et la vente d'articles `shop:` affichent « impossible de gagner ici ». Pour une carte précise : `[givemoney] 100 dollars virus`.
+
+**Noms dans la langue du joueur.** Écrivez `{t:clé}` dans le menu — le texte vient de `lang/<langue>.yml`. Clés prêtes : `cmx-main`, `cmx-classic`, `cmx-title-modes`, `cmx-title-hub`, `cmx-title-survival`, `cmx-title-anarchy`, `cmx-title-map`, `cmx-title-warps`, `cmx-shop`, `cmx-spawn`, `cmx-hub`, `cmx-rtp`, `cmx-go-world`, `cmx-click-go`, `cmx-back`, `cmx-close`... (liste complète à la fin de `lang/fr.yml`, lignes `cmx-`).
+
+→ [Réglages](CONFIG.fr.md#custom-menus)
+
+<a id="jobs"></a>
+## 24. Métiers
+
+Le joueur prend un métier et gagne de l'argent et de l'XP de métier en jouant normalement : couper du bois, miner, récolter, chasser, pêcher. Le salaire monte avec le niveau.
+
+**Métiers fournis**
+
+| Métier | Payé pour | Exemple |
+|---|---|---|
+| Bûcheron (`woodcutter`) | casser bûches, tiges, bois | chêne 1.5$ |
+| Mineur (`miner`) | pierre, ardoise des abîmes, tous les minerais | minerai de diamant 20$, des abîmes 25$, débris 50$ |
+| Fermier (`farmer`) | récolter des cultures **mûres** : blé, carottes, pommes de terre, betteraves, verrues, cacao, citrouille, pastèque, canne | citrouille 1.5$ |
+| Chasseur (`hunter`) | tuer des monstres hostiles | enderman 8$, évocateur 25$, autres 1$ |
+| Pêcheur (`fisher`) | pêcher à la canne | poisson tropical 12$ |
+
+**Comment un joueur prend un métier**
+- `/jobs` — le menu des métiers : ce qu'ils paient, votre niveau. **Clic gauche** — commencer, **clic droit** sur le vôtre — démissionner.
+- `/jobs join miner`, `/jobs quit miner`.
+- **Chez un PNJ.** L'admin place un employeur (debout sur place) : `/ibtrader create forester job-woodcutter` (aussi `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`). Le joueur clique sur le PNJ — embauché. Il reclique — il voit son niveau et « recliquez sous 6 secondes pour démissionner ». `/ibtrader create jobs job-center` — une « Agence pour l'emploi » qui ouvre le menu de tous les métiers. Votre propre PNJ : `/ibtrader set <id> action job:farmer`.
+
+**Argent et niveaux**
+- L'argent est dans la monnaie `jobs.currency` (vide — la principale) sur la carte où l'on travaille. Versé une fois par minute en une ligne d'historique (et à la déconnexion) ; au-dessus de la barre : `Mineur +20$ | XP 120/300`.
+- XP : chaque 1$ de salaire donne `xp-per-money` XP. Le niveau 2 demande `xp-base` (100), puis `xp-base × niveau^xp-power`. Maximum `max-level` (50).
+- Chaque niveau donne **+5 %** de salaire (`level-bonus-percent`) : au niveau 11, un mineur gagne 50 % de plus.
+- Les récompenses de niveau sont des commandes :
+```yaml
+jobs:
+  list:
+    miner:
+      level-commands:
+        10: ["give %player% diamond_pickaxe 1", "broadcast %player% is a level 10 miner!"]
+        25: ["lp user %player% permission set kits.miner true"]
+```
+- Les boosters (`applies-to: jobs`) et les événements « argent ×2 » s'appliquent aussi aux métiers.
+
+**Limites et protection**
+- `max-jobs: 1` — métiers simultanés ; plus par permission : `max-jobs-permissions: {ibeconomy.jobs.vip: 2}`.
+- `rejoin-cooldown-minutes: 30` — après une démission, nouveau métier dans 30 minutes.
+- `keep-level: true` — si vous revenez, le niveau est conservé.
+- Non payé : blocs posés par des joueurs, cultures pas mûres, monstres de générateurs et d'œufs, créatif, cartes de `disabled-maps` (hub).
+
+**Votre propre métier** — ajoutez-le dans `jobs.list` :
+```yaml
+    builder:
+      name: "&e&lBuilder"
+      description: "&7Place blocks — get money"
+      icon: BRICKS
+      place:
+        "*": 0.05          # any block
+        "*_CONCRETE": 0.2  # any concrete
+```
+Types de travail : `break`, `harvest`, `kill`, `fish`, `place`. La clé est un objet/bloc/monstre ; `*_LOG` — un masque, `*` — tout le reste.
+
+Placeholders : `%ibeco_jobs%`, `%ibeco_job_miner_level%`, `%ibeco_job_miner%` (true/false).
+
+→ [Réglages](CONFIG.fr.md#jobs)
+
+<a id="boosters"></a>
+## 25. Boosters
+
+Un booster, c'est « gains ×2 pendant 30 minutes ». Il agit sur l'argent des monstres et minerais, `/sell` et les métiers (`applies-to: [earnings, sell, jobs]`).
+
+**Joueurs :** `/booster` — un menu : ce qui est actif, tous les boosters avec prix et durée, clic pour acheter. `/booster buy x2`.
+
+**Boosters prêts :**
+
+| id | Multiplicateur | Durée | Prix |
+|---|---|---|---|
+| `x1_5` | ×1.5 | 30 min | 5000 d'argent normal |
+| `x2` | ×2 | 30 min | 15000 d'argent normal |
+| `x2-rubies` | ×2 | 60 min | 30 rubis |
+
+**Votre booster** — dans `boosters.list` :
+```yaml
+boosters:
+  list:
+    x5-global:
+      name: "&6&lBooster ×5 for everyone"
+      multiplier: 5           # any: 1.5, 2, 3, 5, 10
+      minutes: 15
+      price: 500
+      currency: rubies        # empty — the primary currency (the money of the player's map)
+      global: true            # for the whole server: every player, announced in chat
+      icon: NETHER_STAR
+      permission: ""          # needed to buy (empty — everyone)
+```
+**Règles :** le même multiplicateur encore — la durée s'additionne ; un plus grand — remplace ; un plus petit ne peut pas être acheté tant qu'un plus grand est actif. `stack: true` — personnel et global se multiplient (×2 × ×2 = ×4), `false` — le plus grand l'emporte. `to-treasury: true` — l'argent va au trésor.
+
+**Admins :** `/booster give <joueur> <id> [minutes]` — offrir (récompense de vote, don), `/booster clear <joueur>` — retirer.
+
+Placeholders : `%ibeco_booster%`, `%ibeco_booster_left%`, `%ibeco_booster_global%`, `%ibeco_booster_global_left%`, `%ibeco_booster_total%`. Hologramme, PNJ, bouton : l'action `boosters`.
+
+→ [Réglages](CONFIG.fr.md#boosters)
+
+<a id="top-statues"></a>
+## 26. Statues du top
+
+Des porte-armures avec les skins des joueurs les plus riches et une étiquette : place, pseudo, montant. Elles se mettent à jour seules quand le top change.
+
+**Poser un podium de trois statues**
+1. Placez-vous à l'endroit de la **1re place** et **regardez d'où viennent les joueurs** (les statues regarderont pareil).
+2. Tapez `/ibstatue podium spawn`.
+3. Trois statues apparaissent : 1re là où vous êtes (armure en or), 2e à sa gauche (fer), 3e à sa droite (bronze), vues de face. Distance — `podium-spacing` (2 blocs), hauteur de chacune — `podium-heights: [0.5, 0.25, 0]`.
+
+**Autres commandes** (permission `ibeconomy.statues.admin`)
+
+| Commande | Effet |
+|---|---|
+| `/ibstatue podium <nom> [monnaie] [carte\|-] [stand\|head]` | trois statues d'un coup (`<nom>-1`, `-2`, `-3`) |
+| `/ibstatue set <nom> <place> [monnaie] [carte\|-] [stand\|head]` | une statue de n'importe quelle place : `/ibstatue set fourth 4` |
+| `/ibstatue move <nom>` | déplacer la statue là où vous êtes |
+| `/ibstatue remove <nom>` | retirer la statue (un podium — les trois) |
+| `/ibstatue list` · `/ibstatue update` | la liste · mettre à jour maintenant |
+
+Exemples : `/ibstatue podium rich rubies` — top des rubis ; `/ibstatue podium anarchy dollars anarchy` — top des dollars de l'anarchie même si les statues sont au hub ; `/ibstatue podium heads - - head` — grosses têtes au lieu de porte-armures.
+
+**Apparence** (`top-statues` dans config.yml) : `style: stand` ou `head` (`head-scale`), `armor: false` — sans armure, `lines` — l'étiquette (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — couleur de chaque place. Les skins viennent de `heads.yml` — le plugin retient le skin quand le joueur se connecte, donc les vrais visages s'affichent aussi en mode hors ligne. Une place vide affiche un crâne et « personne encore ».
+
+**Une statue au hub.** Sur une carte sans argent propre (hub), indiquez quel top afficher : `/ibstatue podium spawn dollars virus`. Sans carte, la commande liste les cartes.
+
+**Autant de podiums que vous voulez, sur toutes les cartes.** Chaque trio a son nom ; les nouveaux ne retirent jamais les anciens (comme les hologrammes). Le plus simple, sans nom : `/ibstatue podium` — nom et argent de la carte où vous êtes. Au hub, indiquez quelle carte afficher et mettez `-` à la place du nom : `/ibstatue podium - dollars virus`, `/ibstatue podium - dollars old`. Nom pris — les nouvelles reçoivent un numéro (`virus_2`), les anciennes restent ; le plugin donne le nouveau nom. Déplacer : `/ibstatue move <nom>` ; retirer : `/ibstatue remove <nom>` ; liste : `/ibstatue list`.
+
+→ [Réglages](CONFIG.fr.md#top-statues)
+
+
+---
+
+<a id="menu-items"></a>
+## 27. Objets de menu (remplacement d'ItemJoin)
+
+IB Economy donne aux joueurs un objet dans la barre qui ouvre un menu, comme le plugin ItemJoin. Chaque carte peut avoir le sien : au hub une étoile ouvre le menu du hub, en survie celui de la survie, en anarchie celui de l'anarchie. Clic droit, gauche ou dans l'inventaire ouvre le menu. Vous pouvez ensuite supprimer ItemJoin.
+
+**Ce qui marche tout de suite, sans réglage**
+- Dans les mondes `hub`, `lobby`, `spawn`, le joueur a dans la dernière case (9e) une étoile **« Menu du hub »** qui ouvre `menus/hub.yml` (`/hubmenu`).
+- Dans tous les autres mondes, une boussole **« Menu principal »** qui ouvre `menus/main.yml` (`/ibm`).
+- Donné à la connexion, au changement de monde et après la réapparition. Impossible à jeter, déplacer, poser ou ranger ; il reste à la mort et revient à la réapparition.
+- Noms et descriptions dans la langue du joueur (`{t:clé}`).
+
+Voici ce que contient `config.yml` (la section `menu-items` est ajoutée seule à la mise à jour 1.4.5) :
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub, lobby, spawn]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&l{t:cmx-title-hub}"
+      lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
+      open: hub
+    main:
+      worlds: ["*"]
+      slot: 8
+      material: COMPASS
+      name: "&e&l{t:cmx-main}"
+      lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
+      open: main
+```
+
+**Étape 1. Trouver les noms des mondes.** Les objets sont liés aux **mondes**, pas aux cartes d'IB Economy. Le nom d'un monde est celui de son dossier (`hub`, `world`, `survival_nether`...). Pour les voir : `/mv list` (Multiverse), les dossiers du serveur, ou cliquez sur un bouton d'un monde inexistant — le plugin liste tous les mondes. Une carte a souvent 3 mondes : normal, `_nether` et `_the_end` ; inscrivez les trois.
+
+**Étape 2. Un objet par carte.** Exemple pour un serveur avec hub, survie et anarchie. Chaque objet est un bloc dans `items:` ; le nom du bloc est libre. Les menus `survival-menu` et `anarchy-menu` sont vos fichiers dans `menus/` (voir « Menus personnalisés » ou copiez `main.yml`).
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&lHub"
+      open: hub
+    survival:
+      worlds: [survival, survival_nether, survival_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&a&lSurvival"
+      lore: ["&7Shop, jobs, warps"]
+      open: survival-menu        # menus/survival-menu.yml
+    anarchy:
+      worlds: [anarchy, anarchy_nether, anarchy_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&c&lAnarchy"
+      open: anarchy-menu         # menus/anarchy-menu.yml
+    main:
+      worlds: ["*"]              # every other world
+      slot: 8
+      material: COMPASS
+      name: "&e&lMain menu"
+      open: main
+```
+Enregistrez et tapez `/ibe reload` (ou redémarrez) : les joueurs reçoivent tout de suite les nouveaux objets.
+
+**Comment le plugin choisit l'objet**
+- Pour chaque case, d'abord un objet dont `worlds` nomme le monde du joueur.
+- Sinon, l'objet avec `worlds: ["*"]` pour la même case. `"*"` veut dire « tous les autres mondes ».
+- `except-worlds` : jamais dans ces mondes.
+- Des objets dans des cases différentes ne se gênent pas.
+- Changement de monde : l'ancien est retiré, celui du nouveau monde est donné.
+
+**Réglages d'un objet (`menu-items.items.<nom>`)**
+
+| Réglage | Ce qu'il fait |
+|---|---|
+| `worlds` | mondes ; `"*"` — les autres |
+| `except-worlds` | mondes sans objet |
+| `slot` | 0–8 — barre (8 — la dernière), 9–35 — inventaire |
+| `material` | `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `name` · `lore` | nom et description : couleurs `&`, `&#FF8800`, `{t:clé}`, placeholders |
+| `glow` · `model-data` | brillance · CustomModelData |
+| `open` | quel menu : nom de fichier de `menus/` sans `.yml` |
+| `action` | à la place d'`open`, toute action : `menu`, `jobs`, `bank`, `"command: spawn"`, `world:survival` |
+| `permission` | seulement avec cette permission |
+| `enabled` | `false` — désactiver pour l'instant |
+
+**Réglages généraux (`menu-items`)**
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `enabled` | `true` | activer/désactiver |
+| `give-on` | `[join, world-change, respawn]` | quand donner |
+| `delay-ticks` | `4` | délai après la connexion (20 = 1 s) |
+| `held-slot` | `-1` | case à sélectionner (`-1` — non) |
+| `protect` | `true` | ni jetable ni déplaçable ; reste à la mort |
+| `left-click` | `true` | le clic gauche ouvre aussi |
+| `open-from-inventory` | `true` | un clic dans l'inventaire ouvre aussi |
+| `replace-old-items` | `true` | remplace l'ancien objet ItemJoin dans cette case |
+| `disabled-gamemodes` | `[SPECTATOR]` | modes sans objets |
+
+**Autres exemples (à ajouter dans `items:`).** Une boussole avec la commande des warps, un coffre réservé aux VIP, un lingot d'or avec le menu économie partout sauf dans le monde d'événement :
+```yaml
+    # a compass in slot 1 that runs a command, in every world
+    warps:
+      worlds: ["*"]
+      slot: 0
+      material: COMPASS
+      name: "&6Warps"
+      action: "command: warp"
+    # an item only VIPs get
+    vip-kit:
+      worlds: ["*"]
+      slot: 7
+      material: CHEST
+      name: "&d&lVIP kit"
+      permission: group.vip
+      glow: true
+      action: "command: kit vip"
+    # the IB Economy menu (/ibmenu) in the hub, but not in the event world
+    economy:
+      worlds: ["*"]
+      except-worlds: [event]
+      slot: 4
+      material: GOLD_INGOT
+      name: "&6&lIB Economy"
+      action: menu
+```
+
+**Ce qui est remplacé d'ItemJoin.** Les objets de menu entièrement : tout objet, nom, description, brillance, modèle, case, mondes, permission, ce qu'il ouvre ou fait, protection. **Non remplacé :** donner des objets ordinaires à garder (kits à la première connexion), recharges et fonctions rares d'ItemJoin — gardez ItemJoin ou un plugin de kits pour cela.
+
+**Passer d'ItemJoin, étape par étape**
+1. Ouvrez `plugins/ItemJoin/items.yml` et créez un bloc dans `menu-items.items` pour chaque objet (tableau ci-dessous).
+2. Copiez les menus qu'ouvrait ItemJoin (DeluxeMenus) dans `plugins/IBEconomy/menus/` : ils marchent tels quels.
+3. Supprimez ItemJoin et redémarrez. Les vieilles étoiles sont remplacées seules (`replace-old-items`).
+
+Correspondances : `id` → `material` ; `slot` → `slot` ; `name` → `name` ; `lore` → `lore` ; `enabled-worlds` → `worlds` ; `interact` avec une commande d'ouverture de menu → `open: <menu>` ; autre commande → `action: "command: <commande>"` ; `permission-node` → `permission` ; `itemflags` — déjà actifs (`protect: true`).
+
+Avant dans ItemJoin → maintenant dans IB Economy :
+```yaml
+# plugins/ItemJoin/items.yml (before)
+items:
+  hub-star:
+    id: NETHER_STAR
+    slot: 8
+    name: '&b&lHub menu'
+    lore: ['&7Right click']
+    enabled-worlds: hub
+    interact:
+      player: 'dm open hub_menu'
+    itemflags: inventory-modify, death-keep
+```
+```yaml
+# plugins/IBEconomy/config.yml (after)
+menu-items:
+  items:
+    hub-star:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: '&b&lHub menu'
+      lore: ['&7Right click']
+      open: hub_menu           # the DeluxeMenus file copied to menus/hub_menu.yml
+```
+
+**Questions fréquentes**
+- **L'objet n'apparaît pas.** Vérifiez le nom du monde dans `worlds`, que `menu-items.enabled: true`, puis `/ibe reload`. Les spectateurs n'en reçoivent pas.
+- **La case est déjà occupée.** On n'y touche pas : l'objet va dans la première case libre.
+- **Le menu ne s'ouvre pas.** Le nom dans `open` doit correspondre à un fichier de `menus/`. Liste : `/ibmenus list`.
+- **Deux objets dans un monde.** Des `slot` différents.
+- **Le retirer d'un monde.** Ajoutez le monde à `except-worlds`.
+- **Tout couper.** `menu-items.enabled: false`.
+
+→ [Réglages](CONFIG.fr.md#menu-items)
 
 ---
 

@@ -46,6 +46,7 @@
 | **[赌场](GUIDE.zh.md#casino)** | [游戏](GUIDE.zh.md#casino-games) · [限制和税费](GUIDE.zh.md#casino-limits) · [老虎机](GUIDE.zh.md#casino-slots) · [全息图和 NPC](GUIDE.zh.md#casino-holograms) |
 | **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah`，美元或红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
 | **[任务、通行证、活动](GUIDE.zh.md#quests)** | [每日和每周任务](GUIDE.zh.md#quests) · [赛季通行证（免费和 VIP 路线）](GUIDE.zh.md#season-pass) · [按计划的经济活动](GUIDE.zh.md#economy-events) |
+| **[菜单、职业、加成、雕像（1.4.5）](GUIDE.zh.md#custom-menus)** | [自定义菜单——DeluxeMenus 文件直接可用](GUIDE.zh.md#custom-menus) · [在 NPC 处入职的职业](GUIDE.zh.md#jobs) · [加成 ×2](GUIDE.zh.md#boosters) · [排行雕像](GUIDE.zh.md#top-statues) · [菜单物品](GUIDE.zh.md#menu-items) |
 
 ## 截图
 
@@ -53,6 +54,7 @@
 <summary><b>显示 69 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>自定义菜单（1.4.5）：大厅模式选择、服务器主菜单、地图菜单与分页商店</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>领奖台上带玩家皮肤的排行雕像、按动作付费的职业、加成器</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>IB Economy 菜单的窗口版（1.21.6+）与箱子版，含管理员部分</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>主菜单 /ibmenu：所有功能在一个窗口中（1.21.6+），管理员部分，转账与管理表单</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>银行、兑换、每日奖励、定期存款和金额表单 —— 带输入框的窗口</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>窗口：悬赏、保险、共享账户、排行、服务器目标、彩票</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>一张地图的拍卖行：分类、排序、我的拍品、邮箱</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>一张地图的任务和赛季通行证 · 菜单和聊天中的活动列表</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>全息图：两张地图的拍卖行、赛季通行证、任务、经济活动、本月任务达人和最佳卖家</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>赌场：九种游戏的菜单、老虎机、高塔、扫雷、轮盘、奖池、抛硬币面板</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>任意地图的赌场全息图：排行、轮盘、崩盘、抛硬币、奖池</sub></td></tr>
@@ -129,6 +131,10 @@
 | `/loan [take <金额>\|repay [金额\|all]]` | `credit` | 贷款 | `ibeconomy.loan` |
 | `/termdeposit [open <方案> <金额>\|close <编号>]` | `term` | 定期存款 | `ibeconomy.termdeposit` |
 | `/ibmenu` · `/ibmenu admin` | — | 包含所有功能的主菜单（1.21.6+ 为窗口，否则为箱子） · 主菜单的管理员部分 | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | `menus/` 中的自定义菜单：open、list、reload | `ibeconomy.menus.admin` |
+| `/jobs [join\|quit <job>]` | `job` | 职业：菜单、入职、辞职 | `ibeconomy.jobs` |
+| `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | 收益加成：菜单、购买；管理员 give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
+| `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | 排行雕像：podium、set、move、remove、list | `ibeconomy.statues.admin` |
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
 | `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |

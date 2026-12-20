@@ -483,6 +483,7 @@
 | `public-top.size` | `25` | 显示的名次数。 |
 | `public-top.currencies` / `maps` | `[]` | 显示哪些（空 —— 全部）。 |
 | `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | 头像图片（空 —— 无）。 |
+| `public-top.head-source` | `skin` | `skin`——使用服务器上玩家的皮肤头像（CMI、SkinsRestorer，离线模式也可用；页面自行提供 `/head/<uuid>.png`）；`url`——与以前一样只用 `head-url`。1.4.5。 |
 | `public-top.accent-color` | `#f2c14e` | 页面主色。 |
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | 数据刷新频率。 |
 
@@ -495,6 +496,7 @@
 | `join-message.wait-for-login` | `true` | 配合 AuthMe —— 在 `/login` 后显示。 |
 | `join-message.cmi-hint` | `true` | 若 CMI 也发欢迎信息，在控制台提示。 |
 | `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | 8×8 头像。 |
+| `join-message.head.wait-seconds` | `5` | 进入欢迎语前等待玩家皮肤的秒数（皮肤插件通常在进入后 1–3 秒应用）。1.4.5。 |
 | `join-message.maps` | `[]` | 显示的地图（空 —— 全部）。 |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | 永不显示。 |
 | `join-message.hide-empty-maps` | `false` | 跳过没有钱的地图。 |
@@ -975,6 +977,8 @@
 | `menu.button-width` | `150` | 窗口中按钮宽度。 |
 | `menu.hide-unavailable` | `true` | 隐藏已关闭功能的按钮。 |
 | `menu.home-button` | `true` | 箱子菜单左下角的「≡ 主菜单」按钮（指南针），返回玩家来时的分区。1.4.4。 |
+| `menu.home-menu` | `main` | 「≡ 主菜单」通往哪里：`menus/` 中的自定义菜单（`main`——`/ibm`）；`""` 或该菜单不存在——`/ibmenu`。`menu.buttons` 中的 `main-menu` 按钮可从 `/ibmenu` 打开它。1.4.5。 |
+| `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | 没有 `/hub` 命令时 `[action] hub` 前往的世界（不区分大小写）。`hub-use-command: false`——总是传送到该世界。1.4.5。 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
 | `menu.extra-lines` | `[]` | 余额下方的自定义行（`&` 颜色、PlaceholderAPI）。 |
 | `menu.buttons.<id>.action` | 按钮 id | 点击动作，与全息图的 `click` 相同：`bank`、`deposits`、`pay`、`history`、`shop`、`auction`、`quests`、`pass`、`casino:menu`、`top`、`daily`、`mail`、`realty`、`exchange`、`bounty`、`lottery`、`trader:<id>`、`case:<模板>`…… |
@@ -983,6 +987,86 @@
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | 箱子中的物品、名称颜色、自定义名称（留空 —— 来自 lang）、权限（没有权限 —— 看不到按钮）。 `symbol` —— 名称前的符号（`""` —— 无）。 |
 | `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | 管理员部分（`/ibmenu admin`）。 |
 | `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | 与按钮相同的字段；每个都有自己的权限。 |
+
+<a id="custom-menus"></a>
+## 自定义菜单 (1.4.5)
+
+[效果](GUIDE.zh.md#custom-menus).
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `custom-menus.enabled` | `true` | 开/关。 |
+| `custom-menus.command / aliases` | `ibmenus / [cmenu]` | 命令：open、list、reload。 |
+| `custom-menus.folder` | `menus` | plugins/IBEconomy 内的菜单文件夹。 |
+| `custom-menus.buy-sound / sell-sound` | `ENTITY_EXPERIENCE_ORB_PICKUP` | 买入/卖出后的声音。 |
+| `custom-menus.dynamic-prices.enabled` | `false` | shop: 商品的浮动价格。 |
+| `custom-menus.dynamic-prices.step / change-percent` | `64 / 5` | 每买入/卖出 step 个，价格变动 change-percent %。 |
+| `custom-menus.dynamic-prices.min-percent / max-percent` | `50 / 200` | 价格上下限（基准价的 %）。 |
+| `custom-menus.dynamic-prices.recover-percent-per-hour` | `10` | 价格恢复速度。 |
+| `custom-menus.dynamic-prices.per-map` | `true` | 每张地图独立价格。 |
+
+<a id="jobs"></a>
+## 职业 (1.4.5)
+
+[效果](GUIDE.zh.md#jobs).
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `jobs.enabled / command / aliases` | `true / jobs / [job]` | 开关与命令。 |
+| `jobs.currency` | `""` | 报酬货币（留空为地图主货币）。 |
+| `jobs.max-jobs / max-jobs-permissions` | `1 / {ibeconomy.jobs.vip: 2}` | 同时职业数；按权限增加。 |
+| `jobs.rejoin-cooldown-minutes / keep-level` | `30 / true` | 辞职后冷却；保留等级。 |
+| `jobs.max-level / level-bonus-percent` | `50 / 5` | 最高等级；每级报酬 +%。 |
+| `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | 升级经验 = xp-base × 等级^xp-power；每 1 报酬的经验。 |
+| `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | 快捷栏上方提示；不付费的地图。 |
+| `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | 放置的方块和刷怪笼生物不付费。 |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name、description、icon、permission、break / harvest / kill / fish / place: {键: 报酬}、level-commands: {N: [...]}。 |
+
+<a id="boosters"></a>
+## 加成 (1.4.5)
+
+[效果](GUIDE.zh.md#boosters).
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | 开关与命令。 |
+| `boosters.applies-to` | `[earnings, sell, jobs]` | 加成作用范围。 |
+| `boosters.stack` | `true` | 个人×全服相乘；false 取较大者。 |
+| `boosters.to-treasury` | `true` | 收入进入国库。 |
+| `boosters.list.<id>` | `x1_5, x2, x2-rubies` | name、multiplier、minutes、price、currency（留空为主货币；rubies）、global、icon、permission、enabled。 |
+
+<a id="top-statues"></a>
+## 排行雕像 (1.4.5)
+
+[效果](GUIDE.zh.md#top-statues).
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | 开关与命令。 |
+| `top-statues.style / armor / marker` | `stand / true / true` | stand 或 head；按名次穿甲；无碰撞箱。 |
+| `top-statues.check-seconds` | `5` | 检查与更新间隔。 |
+| `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | 文字高度、头颅大小、背景。 |
+| `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | 领奖台间距与高度。 |
+| `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | 名次颜色与文字行（{color} {place} {name} {amount} {currency} {map}）。 |
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | 连签天数 → amount、currency、commands、broadcast（1.4.5）。 |
+| `traders.floating-prices` | `true` | 商人浮动价格；false 为固定（1.4.5）。 |
+
+<a id="menu-items"></a>
+## 菜单物品 (1.4.5)
+
+[效果](GUIDE.zh.md#menu-items).
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `menu-items.enabled` | `true` | 开/关。 |
+| `menu-items.give-on` | `[join, world-change, respawn]` | 何时发放。 |
+| `menu-items.held-slot / delay-ticks` | `-1 / 4` | 发放后选中的格子（-1 不动）；延迟。 |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | 不可丢弃/移动；左键也能打开；背包中点击也能打开。 |
+| `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | 替换旧的 ItemJoin 物品；不发放的游戏模式。 |
+| `menu-items.items.<id>` | `hub, main` | worlds（"*" 其他）、except-worlds、slot、material、name、lore、glow、model-data、open（菜单）或 action、permission。 |
 
 <a id="promotions"></a>
 ## 商店促销和 /sell 价格

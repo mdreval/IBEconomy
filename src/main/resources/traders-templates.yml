@@ -313,3 +313,52 @@ presets:
     mode: action
     action: daily
     subtitle: ["{t:trader-sub-daily-gift}"]   # trader-sub-daily-gift: «Награда каждый день» / "A reward every day"
+  # 1.4.5: профессии / jobs
+  job-center:
+    name: "{t:trader-preset-job-center}"   # «Биржа труда» / "Job centre"
+    entity: VILLAGER
+    profession: LIBRARIAN
+    villager-type: PLAINS
+    mode: action
+    action: jobs
+    subtitle: ["{t:trader-sub-job-center}"]   # «Выбери профессию» / "Choose a job"
+  job-woodcutter:
+    name: "{t:trader-preset-job-woodcutter}"   # «Лесничий» / "Forester"
+    entity: VILLAGER
+    profession: FLETCHER
+    villager-type: TAIGA
+    mode: action
+    action: "job:woodcutter"
+    subtitle: ["{t:trader-sub-job-hire}"]   # «Клик — устроиться, ещё клик — уволиться» / "Click to join, click again to quit"
+  job-miner:
+    name: "{t:trader-preset-job-miner}"   # «Бригадир шахты» / "Mine foreman"
+    entity: VILLAGER
+    profession: TOOLSMITH
+    villager-type: SNOW
+    mode: action
+    action: "job:miner"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-farmer:
+    name: "{t:trader-preset-job-farmer}"   # «Хозяин фермы» / "Farm owner"
+    entity: VILLAGER
+    profession: FARMER
+    villager-type: PLAINS
+    mode: action
+    action: "job:farmer"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-hunter:
+    name: "{t:trader-preset-job-hunter}"   # «Егерь» / "Gamekeeper"
+    entity: VILLAGER
+    profession: BUTCHER
+    villager-type: SAVANNA
+    mode: action
+    action: "job:hunter"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-fisher:
+    name: "{t:trader-preset-job-fisher}"   # «Старый рыбак» / "Old fisherman"
+    entity: VILLAGER
+    profession: FISHERMAN
+    villager-type: SWAMP
+    mode: action
+    action: "job:fisher"
+    subtitle: ["{t:trader-sub-job-hire}"]

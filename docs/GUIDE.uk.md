@@ -32,7 +32,7 @@
 | [За онлайн](#playtime-reward) · [Щоденна](#daily-reward) · [Моби і руда](#mobs-and-ore) | | [Ключі](#case-keys) · [Призи](#case-prizes) · [Тотеми](#totems) |
 | [Шахти](#mines) · [/sell](#sell) · [Нагороди за топ](#top-rewards) | | **17. [Казино](#casino)** · [Ігри](#casino-games) · [Ліміти](#casino-limits) · [Слоти](#casino-slots) |
 | **18. [Аукціон і пошта](#auction)** · [Пошта й посилки](#mail) | **19. [Завдання](#quests)** · **20. [Сезонний пропуск](#season-pass)** | **21. [Економічні івенти](#economy-events)** |
-| **22. [Головне меню](#main-menu)** | | |
+| **22. [Головне меню](#main-menu)** · **23. [Власні меню (заміна DeluxeMenus)](#custom-menus)** | **24. [Професії](#jobs)** · **25. [Бустери](#boosters)** | **26. [Статуї топу](#top-statues)** · **27. [Предмети-меню](#menu-items)** |
 
 > [!TIP]
 > Кожна функція має свій розділ у `config.yml` з `enabled: true/false`. Змінили значення — введіть `/ibe reload`. Вимкнена функція не реєструє команди.
@@ -392,6 +392,14 @@ playtime-rewards:
 - Для валюти «за картами» нагорода приходить на карту, де стоїть гравець.
 - **У хабі** витрачати нічого, тому `/daily` показує кнопку кожної карти, і гравець обирає. `/daily <карта>` — одразу туди.
 - `reward-maps` обмежує карти; `choose-map: false` — «тут недоступно» замість кнопок.
+
+**Бонуси за серію (1.4.5).** У `daily.milestones` — додаткові нагороди в N-й день серії, зверху звичайної: типово 7 днів — 1000, 14 днів — 3000, 30 днів — 50 рубінів і оголошення всім. У кожного дня: `amount`, `currency` (порожньо — валюта /daily), `commands` (`%player%`, `%streak%`), `broadcast: true`. Пропустив більше `reset-after-hours` — серія з 1, бонуси можна отримати знову. Плейсхолдер `%ibeco_daily_next_milestone%` — день наступного бонусу.
+```yaml
+daily:
+  milestones:
+    7: {amount: 1000}
+    30: {amount: 50, currency: rubies, commands: ["lp user %player% permission settemp kits.streak true 7d"], broadcast: true}
+```
 
 <p align="center">
 <a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="380"></a>
@@ -955,12 +963,25 @@ subscriptions:
 
 **Багато рядків одразу й нерухома голограма (1.4.2).** `/ibholo text virus add &fДосліджуй новий світ!\n&eПотяги • Човни • Транспорт\n&aТвої пригоди починаються тут!` додає три рядки однією командою (`\n` між ними). Кілька налаштувань однією командою: `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. У повідомлення чату вміщується 256 символів — довгий список розбийте на дві команди. Типово голограма повертається до кожного гравця; `/ibholo set <ім'я> facing fixed` заморожує її обличчям до місця, де ви стоїте (станьте перед нею й введіть команду), `facing north|south|east|west` або число градусів — за сторонами світу, `facing vertical` — повертається лише вліво-вправо, `facing player` — знову стежить за гравцем.
 
+**Особиста голограма й голова гравця (1.4.5).** `/ibholo set <ім'я> personal on` — кожен гравець бачить голограму своєю мовою (тексти `{t:ключ}`) і зі своїми значеннями PlaceholderAPI (`%player_name%`, `%statistic_deaths%`, перезарядка кіта...). `off` — одна голограма для всіх, `default` — як у шаблоні. Якщо в такої голограми `icon PLAYER_HEAD`, кожен бачить над нею **свою голову**. Табличка привітання на спавні, крок за кроком:
+```
+/ibholo create hello custom
+/ibholo set hello personal on icon PLAYER_HEAD icon-motion none facing fixed click command:kit start
+/ibholo text hello title &a{t:hs-welcome} МійСервер
+/ibholo text hello add &6%player_name%
+/ibholo text hello add &f{t:hs-deaths} = %statistic_deaths%
+/ibholo text hello add &b{t:hs-kit-click}
+```
+`facing fixed` — голограма стоїть нерухомо й дивиться туди, де ви стоїте в момент команди. Готові тексти для таких табличок — у `lang/<мова>.yml`: `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc` — змінюйте їх або додавайте свої ключі.
+
 Вимкнути всі анімації: `holograms.animations: false`. Тексти, кольори, значки і свої шаблони — у `holograms-templates.yml`: у кожному рядку можна використовувати `{anim:…}`, `{bar:…}`, `{if:…}` і `%плейсхолдери%`, у файлі все розписано.
 
 <a id="personal-holograms"></a>
 **Особисті голограми**
 
 `balance`, `daily`, `welcome` і будь-який шаблон із `personal: true` показують кожному гравцеві його цифри: голограма одна, а кожен бачить свій баланс, свою серію і свій нік. Працює будь-який плейсхолдер гравця, зокрема плейсхолдери PlaceholderAPI з інших плагінів.
+
+**1.4.5: особистою можна зробити будь-яку голограму** — `/ibholo set <ім'я> personal on` (`off` — одна для всіх, `default` — як у шаблоні). Кожен бачить її своєю мовою і зі своїми плейсхолдерами. З `icon PLAYER_HEAD` кожен бачить **свою голову** зі своїм скіном. Значок рухається за `icon-motion` навіть з `animation: false`. Готові тексти для табло на 10 мовах: `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc`.
 
 <a id="hologram-buttons"></a>
 **Клікабельні голограми й кнопки**
@@ -986,12 +1007,15 @@ subscriptions:
 
 <p align="center"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="560"></a><br><sub>Привітання під час входу</sub></p>
 
+**Голова зі скіном на офлайн-сервері (1.4.5).** Голова в привітанні береться зі скіна гравця на сервері (CMI, SkinsRestorer) — більше не Стів. Привітання чекає скін до `join-message.head.wait-seconds` (5) секунд; немає скіна — картинка з `join-message.head.url`, потім Стів.
+
 <a id="public-top"></a>
 ### Публічний топ і сповіщення
 
 - **Публічний топ** — `http://<ip-сервера>:8156/` для гравців: топ за весь час, тиждень і день, вкладки валют і карт, голови. Без входу, лише ніки й суми.
 - **Сповіщення** — `+500$` над хотбаром і звук, коли надходять гроші.
 - **NPC і кнопки** — `ibe open %player% bank|top|shop|daily` командою консолі з Citizens, FancyNpcs або DecentHolograms.
+- **Голови на сторінці топу (1.4.5)** — `public-top.head-source: skin`: обличчя за скінами гравців, сторінка віддає їх сама (`/head/<uuid>.png`) і запам'ятовує в `heads.yml`. `url` — лише `head-url`, як раніше.
 
 <a id="bedrock"></a>
 ### Меню для Bedrock
@@ -1144,6 +1168,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - Скупник (`ore-buyer`, `hunter`...) лише купує: гравець продає свою руду чи лут правим кліком; на лівий клік по такому товару торговець підкаже.
 - Гроші — тієї карти, де стоїть торговець. Гроші за покупки йдуть до скарбниці (`buy-to-treasury`); скупка — нові гроші або зі скарбниці (`sell-from-treasury`).
 - У товару в `traders.yml`: `stock` і `restock-minutes`, `daily-limit` на гравця, `permission`, плаваюча ціна скупки (`price-drop-percent` на кожні `price-drop-step` проданих, не нижче `price-min-percent`, відновлюється щогодини).
+- **1.4.5:** ціна продажу зростає, коли розкуповують: `price-rise-percent` на кожні `price-rise-step` куплених, не вище `price-max-percent` (типово 200 %), щогодини повертається. `traders.floating-prices: false` — усі ціни в торговців постійні.
 
 <a id="trader-merchant"></a>
 ### Вікно жителя — річ за річ
@@ -1741,6 +1766,8 @@ economy-events:
 
 **Кнопка «≡ Головне меню» (1.4.4).** У меню-скринях, що відкриваються з головного меню, — банк, історія, список гравців адмін-меню, магазини, списки — унизу ліворуч компас: один клік, і ви знову в головному меню, у тому ж розділі (звичайному або **Керування**), звідки прийшли. Приклад: **Керування** → **Гравці** → список голів → компас → знову розділ адміна. У вікні балансів гравця стрілка, як і раніше, веде до списку гравців. Кнопка займає лише вільну клітинку; вимкнути — `menu.home-button: false`.
 
+**Порядок кнопок і сторінки (1.4.5).** Номерів клітинок немає: кнопки йдуть у порядку `menu.buttons` (і `menu.admin.buttons`), приховані місця не займають. Хочете свою кнопку третьою — поставте її третьою в списку. Вікно-діалог показує всі кнопки й прокручується. Скриня показує 28 кнопок на сторінку (4 ряди по 7); якщо більше — з’являються сторінки: «← Попередня сторінка» внизу ліворуч, «Наступна сторінка →» внизу праворуч, номер сторінки в заголовку. 28 і менше — стрілок немає. Приклад: 25 стандартних + 5 своїх = 30 → на першій сторінці 28, на другій 2.
+
 **Кнопки адміна і права.** Спершу потрібне право `ibeconomy.menu.admin` (без нього немає кнопки **Керування** і `/ibmenu admin` не відкриється), далі в кожної кнопки своє право — немає права, немає кнопки. `ibeconomy.admin` містить їх усі (як в опа).
 
 | Кнопка | Право |
@@ -1780,6 +1807,509 @@ menu:
 Хочете коротше? `menu.command: menu` або `menu.aliases: [menu, m]` — тоді працює й `/menu` (якщо її не зайняв інший плагін).
 
 → [Налаштування](CONFIG.uk.md#main-menu)
+
+
+---
+
+<a id="custom-menus"></a>
+## 23. Власні меню (заміна DeluxeMenus)
+
+Власні меню — це будь-які вікна-скрині, які ви малюєте самі: який предмет у якій комірці, що написано, що відбувається по кліку. Плагін DeluxeMenus для цього більше не потрібен — **його файли працюють у нас як є**.
+
+**Де лежать.** Тека `plugins/IBEconomy/menus/`. Один файл = одне меню, ім'я меню = ім'я файлу: `menus/donate.yml` → меню `donate`. Підтеки теж можна: `menus/shop/ores.yml` → меню `ores`. Під час першого запуску 1.4.5 у теці з'являться чотири готові меню:
+
+| Файл | Що це | Як відкрити |
+|---|---|---|
+| `main.yml` | Головне меню сервера: професії, бустери, завдання, пропуск, нагорода дня, запрошення, лотерея, магазин, аукціон, /sell, пошта, казино, кнопки «Спавн» і «Хаб». Решта економіки (банк, переказ, обмін, вклади…) — кнопка «IB Economy» (`/ibmenu`). Кнопки прикладів бачать лише адміни. Вимкнені функції ховаються самі. | `/ibm` |
+| `hub.yml` | Меню хабу: вибір ігрового режиму (кнопки світів Survival, Anarchy, SkyBlock, Creative, Mini-games — змініть команди під свої карти), нагорода дня, «Головне меню» і «Меню IB Economy». Відкривається зіркою в хабі (предмети-меню). | `/hubmenu` |
+| `shop-example.yml` | Приклад магазину на 2 сторінки: руди, їжа, товар за рубіни. | `/ibmenus open shop-example` |
+| `example.yml` | **Підручник**: кожна можливість з коментарями російською та англійською. Почніть з нього. | `/ibexample` |
+
+**Готові меню — це ваші заготовки.** Плагін кладе їх у `menus/` один раз, далі це звичайні файли: змінюйте як завгодно. Після кожної правки — `/ibmenus reload`.
+- **Прибрати кнопку** — видаліть її блок повністю: рядок з ім'ям кнопки (напр. `lottery:`) і всі рядки з відступом під ним.
+- **Переставити** — змініть `slot:` (0–53, верхній ряд 0–8).
+- **Змінити текст** — впишіть свій замість `{t:ключ}` або змініть ключ у `lang/<мова>.yml`.
+- **Змінити значок** — `material: DIAMOND` або голова `basehead-...`.
+- **Додати кнопку** — скопіюйте будь-яку кнопку, дайте нове ім'я і вільний `slot`.
+- **Своє меню** — новий файл у `menus/` (кроки нижче) або копія `main.yml`.
+
+**Як плагін стежить за готовими меню (файл `menus/.installed`).** Службовий список, чіпати не треба. Меню, яке ви **не змінювали**, оновиться з плагіном само; **змінене** плагін більше не чіпає; **видалене** не повернеться. Повернути заводське: видаліть файл меню і його рядок у `.installed`, потім `/ibmenus reload`.
+
+**Права на меню і кнопки (LuckPerms і будь-який плагін прав).**
+- **Усе меню** — `permission: menu.vip` у файлі меню: відкрити зможе лише той, у кого є це право (`/lp group vip permission set menu.vip true`). `permission-message` — свій текст відмови.
+- **Одна кнопка** — `permission:` у кнопки: бачать лише з правом. З `!` — навпаки, лише **без** права.
+- **Умови** — показ кнопки, клік чи відкриття меню за грошима, предметами, досвідом, плейсхолдерами.
+- Адміни відкривають будь-яке меню: `/ibmenus open <меню> [гравець]` (`ibeconomy.menus.admin`).
+```yaml
+# menus/vip.yml — the whole menu only for VIPs
+command: vipmenu
+title: "&d&lVIP"
+rows: 3
+permission: menu.vip                 # /lp group vip permission set menu.vip true
+permission-message: "&cVIP only: /donate"
+items:
+  fly:
+    slot: 11
+    material: FEATHER
+    name: "&bFly"
+    permission: group.vip            # the button is seen only with this permission
+    actions:
+      any: ["[player] fly", "[close]"]
+  buy-vip:
+    slot: 13
+    material: DIAMOND
+    name: "&eBuy VIP"
+    permission: "!group.vip"         # "!" — seen only WITHOUT the permission
+    actions:
+      any: ["[open] donate"]
+```
+
+**Команди**
+
+| Команда | Що робить | Право |
+|---|---|---|
+| `/ibmenus open <меню>` | відкрити меню собі | право самого меню (`permission:`) |
+| `/ibmenus open <меню> <гравець>` | відкрити меню гравцю (консоль, NPC інших плагінів) | `ibeconomy.menus.admin` |
+| `/ibmenus list` | список меню та їхніх команд | `ibeconomy.menus.admin` |
+| `/ibmenus reload` | перечитати файли після правки (і зареєструвати нові команди) | `ibeconomy.menus.admin` |
+
+Голограма, торговець-NPC, кнопка `/ibmenu`: дія `open:<меню>` — наприклад `/ibholo set welcome click open:main`, `/ibtrader set bob action open:donate`. NPC Citizens: консольна команда `ibmenus open donate %player%`.
+
+**Крок 1. Порожнє меню.** Створіть файл `menus/donate.yml`:
+```yaml
+command: donate            # /donate opens the menu (a list works too: [donate, d])
+title: "&6&lDonate"        # window title: &colours, &#FF8800, <gradient:#ff0000:#ffff00>text</gradient>
+rows: 3                    # 1-6 rows (or size: 27)
+frame: ORANGE_STAINED_GLASS_PANE   # a frame around the edges (or "" — none)
+items: {}
+```
+Введіть `/ibmenus reload`, потім `/donate` — відкриється порожнє вікно з рамкою.
+
+**Крок 2. Кнопка.** Комірки рахуються з нуля: верхній ряд 0–8, другий 9–17, третій 18–26 і так далі до 53.
+```yaml
+items:
+  vip:
+    slot: 13
+    material: DIAMOND
+    name: "&b&lVIP for 30 days"
+    lore:
+      - "&7Prefix, /fly, /kit vip"
+      - ""
+      - "&ePrice: &f300 rubies"
+    glow: true
+    price: "300 rubies"          # taken before the actions; "500" — the primary currency
+    actions:
+      any:
+        - "[console] lp user %player% parent addtemp vip 30d"
+        - "[message] &aYou bought VIP!"
+        - "[sound] ENTITY_PLAYER_LEVELUP"
+        - "[close]"
+```
+Не вистачає рубінів — гравець отримає повідомлення, команда не виконається.
+
+**Різні кліки.** У `actions:` можна задати `left` (ЛКМ), `right` (ПКМ), `shift-left`, `shift-right`, `middle` (коліщатко) і `any` (усе інше):
+```yaml
+  warp:
+    slot: 11
+    material: COMPASS
+    name: "&aTeleports"
+    actions:
+      left: ["[player] spawn", "[close]"]
+      right: ["[open] warps"]
+```
+
+**Усі дії**
+
+| Дія | Що робить |
+|---|---|
+| `[player] команда` | команда від імені гравця |
+| `[console] команда` | команда від консолі (`%player%` — нік) |
+| `[message] текст` · `[broadcast] текст` | повідомлення гравцю · усім |
+| `[actionbar] текст` · `[title] заголовок;підзаголовок` | текст над хотбаром · на екрані |
+| `[sound] ЗВУК [гучність] [висота]` | звук (`UI_BUTTON_CLICK`, `ENTITY_PLAYER_LEVELUP`...) |
+| `[open] меню` | відкрити інше меню (те саме, що `[openguimenu]` у DeluxeMenus) |
+| `[back]` | повернутися в меню, з якого прийшли |
+| `[next-page]` · `[prev-page]` | наступна · попередня сторінка |
+| `[close]` · `[refresh]` | закрити · перемалювати (оновити баланси) |
+| `[action] дія` | будь-яка дія IB Economy: `bank`, `pay`, `history`, `auction`, `mail`, `jobs`, `boosters`, `daily`, `quests`, `pass`, `top`, `casino:crash`, `case:donate`, `trader:<id>`, `job:<професія>`, `menu`... |
+| `[takemoney] 500 [валюта] [карта]` · `[givemoney] 500 [валюта] [карта]` | зняти · видати гроші (без валюти — основна, без карти — карта гравця) |
+| `[giveexp] 100` · `[takeexp] 5L` | досвід (`L` — рівні) |
+| `[chat] текст` | гравець пише в чат |
+
+Перед дією можна поставити `<delay=20>` (зачекати 20 тіків = 1 секунду) і `<chance=50>` (виконається з шансом 50 %): `"<delay=40><chance=10>[givemoney] 1000"`.
+
+**Плейсхолдери.** У назві, описі та діях працюють `%player%` і будь-які плейсхолдери PlaceholderAPI. Наші `%ibeco_…%` працюють **навіть без PlaceholderAPI**: `%ibeco_balances%` (усі баланси), `%ibeco_balance_rubies_formatted%`, `%ibeco_daily_streak%`, `%ibeco_jobs%`, `%ibeco_booster%`... Тексти `{t:ключ}` беруться з `lang/<мова>.yml` мовою гравця — одне меню одразу 10 мовами. `update-interval: 10` — перемальовувати вікно кожні 10 секунд.
+
+**Предмети та голови**
+- `material: DIAMOND` — будь-який предмет; `amount: 16` — кількість.
+- `head-self` — голова самого гравця **з його скіном** (працює і на офлайн-сервері), `head-Notch` — голова гравця за ніком, `basehead-<base64>` — голова з сайту голів (minecraft-heads.com, поле «Value»), `texture-<id>` — за id текстури.
+- `enchantments: ["sharpness;5"]`, `glow: true` (сяйво без чар в описі), `hide-attributes: true`, `hide-flags: true`, `model-data: 1001` (CustomModelData ресурспаку), `item-model: "mypack:coin"` (1.21.4+).
+- `slots: [0, 8, "45-53"]` — одна іконка одразу в кількох комірках (рамки, смуги).
+
+**Хто бачить кнопку**
+- `permission: group.vip` — видно лише з правом; `permission: "!group.vip"` — лише **без** права (наприклад кнопка «Купити VIP», що зникає після покупки).
+- `feature: jobs` — видно, лише якщо функцію IB Economy увімкнено в config.yml.
+- Дві іконки в одній комірці — показується перша, що підходить, порядок задає `priority` (менше — раніше). Див. `daily-ready` і `daily-wait` в `example.yml`.
+
+**Умови (як у DeluxeMenus).** `view-requirement` — показувати іконку чи ні, `click-requirement` (або `left-click-requirement`, `right-click-requirement`...) — чи можна натиснути, `open-requirement` — чи можна відкрити меню:
+```yaml
+  trade:
+    slot: 15
+    material: EMERALD
+    name: "&a10 emeralds → 1000$"
+    click-requirement:
+      requirements:
+        emeralds:
+          type: has item
+          material: EMERALD
+          amount: 10
+          deny-commands: ["[message] &cYou need 10 emeralds"]
+    actions:
+      any: ["[console] clear %player% emerald 10", "[givemoney] 1000"]
+```
+Типи: `has permission`, `has money` (`amount`, `currency`), `has item` (`material`, `amount`), `has exp` (`amount`, `level: true`), `string equals`, `string equals ignorecase`, `string contains`, `regex matches`, порівняння `>=` `<=` `==` `!=` `>` `<` (поля `input` і `output`). `!` перед типом — навпаки: `"!has permission"`. `deny-commands` — при відмові, `success-commands` — при успіху, `optional: true`, `minimum-requirements: 2`.
+
+**Товари магазину.** Іконка з розділом `shop:` сама стає товаром — опис із цінами допишеться сам:
+```yaml
+  diamond:
+    slot: 22
+    material: DIAMOND
+    shop: {buy: 500, sell: 350}           # buy for 500, sell back for 350
+  totem:
+    slot: 31
+    material: TOTEM_OF_UNDYING
+    shop: {buy: 25, sell: 0, currency: rubies, stack: 1}   # only sold, for rubies, one at a time
+```
+ЛКМ — купити 1, Shift+ЛКМ — купити стак (`stack`, типово 64), ПКМ — продати 1, Shift+ПКМ — продати стак, коліщатко — продати **все** таке з інвентарю. `buy: 0` — не продається, `sell: 0` — не скуповується. Гроші — карти, де стоїть гравець, або спільний баланс (рубіни). Предмети з назвою чи чарами не скуповуються.
+
+**Плаваючі ціни** (`custom-menus.dynamic-prices.enabled: true`): кожні `step` (64) куплених штук ціна зростає на `change-percent` (5 %), але не вище `max-percent` (200 %); кожні 64 продані — падає, але не нижче `min-percent` (50 %). Щогодини ціна повертається на `recover-percent-per-hour` (10 %). В описі видно «▲ Ціна +10% (розкуповують)». `per-map: true` — на кожній карті своя ціна.
+
+**Сторінки.** В іконки `page: 2` — вона на 2-й сторінці, `page: 0` — на всіх. Кнопки гортання — дії `[prev-page]` і `[next-page]`. У назві вікна `{page}` і `{pages}`. Готовий приклад — `shop-example.yml`.
+
+**Переїзд з DeluxeMenus — 3 кроки**
+1. Скопіюйте файли з `plugins/DeluxeMenus/gui_menus/` до `plugins/IBEconomy/menus/`.
+2. Видаліть DeluxeMenus (інакше обидва захочуть ті самі команди) і перезапустіть сервер (або `/ibmenus reload`).
+3. Відкривайте меню звичними командами (`open_command`). Працює: `menu_title`, `open_command`, `size`, `items`, `material` (і `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Немає: аргументів меню (`args`), `[connect]` (BungeeCord) і `javascript`-умов. Порада: товари-«скупники» з `[takemoney]`/`[console] give`/`checkitem` замініть на `shop: {buy, sell}` — 1 рядок замість 60.
+
+**Скупники без NPC.** Дія `trader:<заготовка>` відкриває магазин заготовки торговця просто з меню, без NPC, на карті гравця: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Ціни й товари — з `traders-templates.yml`.
+
+**Назад, перевірка команд і оновлення готових меню.** `[back]` повертає в меню, звідки прийшли, і після гортання сторінок теж; якщо меню відкрили командою — у Головне меню (`menu.home-menu`). Умова `type: has command` + `command: hub` показує кнопку, лише якщо на сервері є така команда — наприклад, щоб показати кнопку варпів лише за наявності `/warp`.
+
+**Спавн, хаб і світи без інших плагінів.** `[action] spawn` — команда `/spawn`, якщо є, інакше точка появи поточного світу (`/setworldspawn`). `[action] hub` — команда `/hub`, якщо є, інакше телепорт у світ з `menu.hub-world` (типово `hub`, регістр неважливий). `[action] world:survival` — у будь-який світ; так зроблено кнопки світів у `hub.yml`. Команда не існує — адмін побачить підказку в чаті. Готові меню, які ви не правили, оновлюються з плагіном; правлені й видалені не чіпаються. `example` і `shop-example` відкриваються лише адмінам (`ibeconomy.menus.admin`).
+
+**Bedrock.** Гравці з Bedrock (Geyser) отримують ті самі меню формою з кнопками.
+
+**Головне меню та IB Economy — як переходити.** Два різні меню: **«Головне меню»** (`/ibm`, файл `menus/main.yml`) — те, чим гравці користуються щодня, і **«IB Economy»** (`/ibmenu`) — усі функції економіки. У «Головному меню» є кнопка «IB Economy», у `/ibmenu` — кнопка «Головне меню» (`menu.buttons.main-menu`). Кнопка «≡ Головне меню» внизу ліворуч у меню банку, бустерів, професій, історії тощо веде в меню з `menu.home-menu` (типово `main`); `""` — у `/ibmenu`. Кнопки «Приклад меню», «Приклад магазину» й «Адмін» у `main` бачать **лише адміни**.
+
+**Хаб і гроші.** На картах без заробітку (`no-income-maps`, зазвичай хаб) меню не видають гроші цієї карти: `[givemoney]` без карти й продаж товарів `shop:` пишуть «тут не можна заробити». Видати гроші на конкретну карту: `[givemoney] 100 dollars virus`.
+
+**Назви мовою гравця.** Пишіть у меню `{t:ключ}` — текст береться з `lang/<мова>.yml`. Готові ключі: `cmx-main`, `cmx-classic`, `cmx-title-modes`, `cmx-title-hub`, `cmx-title-survival`, `cmx-title-anarchy`, `cmx-title-map`, `cmx-title-warps`, `cmx-shop`, `cmx-spawn`, `cmx-hub`, `cmx-rtp`, `cmx-go-world`, `cmx-click-go`, `cmx-back`, `cmx-close`... (повний список — наприкінці `lang/uk.yml`, рядки `cmx-`).
+
+→ [Налаштування](CONFIG.uk.md#custom-menus)
+
+<a id="jobs"></a>
+## 24. Професії
+
+Гравець влаштовується на роботу й отримує гроші та досвід професії за звичайну гру: рубає дерева, копає, збирає врожай, полює, ловить рибу. З рівнем оплата зростає.
+
+**Професії з коробки**
+
+| Професія | За що платять | Приклад |
+|---|---|---|
+| Лісоруб (`woodcutter`) | зламати колоду, ніжку гриба, деревину | дуб 1.5$ |
+| Шахтар (`miner`) | камінь, глибинний сланець, усі руди | алмазна руда 20$, глибинна 25$, уламки 50$ |
+| Фермер (`farmer`) | зібрати **стиглий** урожай: пшениця, морква, картопля, буряк, пекельний наріст, какао, гарбуз, кавун, очерет | гарбуз 1.5$ |
+| Мисливець (`hunter`) | убити ворожого моба | ендермен 8$, евокер 25$, інші 1$ |
+| Рибалка (`fisher`) | впіймати рибу вудкою | тропічна риба 12$ |
+
+**Як гравцю влаштуватися**
+- `/jobs` — меню професій: скільки платять, ваш рівень. **ЛКМ** — влаштуватися, **ПКМ** по своїй — звільнитися.
+- `/jobs join miner`, `/jobs quit miner`.
+- **У NPC.** Адмін ставить наймача (стоячи на місці): `/ibtrader create forester job-woodcutter` (також `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`). Гравець клікає по NPC — влаштувався. Клікає ще раз — бачить свій рівень і підказку «натисніть ще раз протягом 6 секунд, щоб звільнитися». `/ibtrader create jobs job-center` — «Біржа праці», відкриває меню всіх професій. Своєму NPC: `/ibtrader set <id> action job:farmer`.
+
+**Гроші та рівні**
+- Гроші — валюта `jobs.currency` (порожньо — основна) на карту, де гравець працює. Нараховуються раз на хвилину одним рядком історії (і при виході), над хотбаром видно `Шахтар +20$ | досвід 120/300`.
+- Досвід: за кожен 1$ оплати — `xp-per-money` досвіду. До рівня 2 потрібно `xp-base` (100), далі `xp-base × рівень^xp-power`. Максимум — `max-level` (50).
+- Кожен рівень дає **+5 %** до оплати (`level-bonus-percent`): на рівні 11 шахтар отримує на 50 % більше.
+- Нагорода за рівень — команди:
+```yaml
+jobs:
+  list:
+    miner:
+      level-commands:
+        10: ["give %player% diamond_pickaxe 1", "broadcast %player% is a level 10 miner!"]
+        25: ["lp user %player% permission set kits.miner true"]
+```
+- Бустери (`applies-to: jobs`) та івенти «гроші ×2» множать і професії.
+
+**Обмеження та захист**
+- `max-jobs: 1` — скільки професій одночасно; більше за правом: `max-jobs-permissions: {ibeconomy.jobs.vip: 2}`.
+- `rejoin-cooldown-minutes: 30` — після звільнення нову професію можна взяти через 30 хвилин.
+- `keep-level: true` — звільнився й повернувся — рівень зберігся.
+- Не платять: блоки, поставлені гравцями, незрілий урожай, моби зі спавнерів і яєць, креатив, карти з `disabled-maps` (хаб).
+
+**Своя професія** — додайте в `jobs.list`:
+```yaml
+    builder:
+      name: "&e&lBuilder"
+      description: "&7Place blocks — get money"
+      icon: BRICKS
+      place:
+        "*": 0.05          # any block
+        "*_CONCRETE": 0.2  # any concrete
+```
+Види роботи: `break`, `harvest`, `kill`, `fish`, `place`. Ключ — предмет/блок/моб; `*_LOG` — маска, `*` — усе інше.
+
+Плейсхолдери: `%ibeco_jobs%`, `%ibeco_job_miner_level%`, `%ibeco_job_miner%` (true/false).
+
+→ [Налаштування](CONFIG.uk.md#jobs)
+
+<a id="boosters"></a>
+## 25. Бустери
+
+Бустер — «заробіток ×2 на 30 хвилин». Діє на гроші за мобів і руду, `/sell` і професії (`applies-to: [earnings, sell, jobs]`).
+
+**Гравцю:** `/booster` — меню: що ввімкнено зараз, усі бустери з ціною та часом, клік — купити. `/booster buy x2`.
+
+**Готові бустери:**
+
+| id | Множник | Час | Ціна |
+|---|---|---|---|
+| `x1_5` | ×1.5 | 30 хв | 5000 звичайних грошей |
+| `x2` | ×2 | 30 хв | 15000 звичайних грошей |
+| `x2-rubies` | ×2 | 60 хв | 30 рубінів |
+
+**Свій бустер** — у `boosters.list`:
+```yaml
+boosters:
+  list:
+    x5-global:
+      name: "&6&lBooster ×5 for everyone"
+      multiplier: 5           # any: 1.5, 2, 3, 5, 10
+      minutes: 15
+      price: 500
+      currency: rubies        # empty — the primary currency (the money of the player's map)
+      global: true            # for the whole server: every player, announced in chat
+      icon: NETHER_STAR
+      permission: ""          # needed to buy (empty — everyone)
+```
+**Правила:** той самий множник ще раз — час додається; більший — замінює; менший, поки діє більший, купити не можна. `stack: true` — особистий і загальний перемножуються (×2 × ×2 = ×4), `false` — береться більший. `to-treasury: true` — гроші за бустери йдуть у казну.
+
+**Адміну:** `/booster give <гравець> <id> [хвилини]` — видати (нагорода за голосування, донат), `/booster clear <гравець>` — зняти.
+
+Плейсхолдери: `%ibeco_booster%`, `%ibeco_booster_left%`, `%ibeco_booster_global%`, `%ibeco_booster_global_left%`, `%ibeco_booster_total%`. Голограма, NPC, кнопка: дія `boosters`.
+
+→ [Налаштування](CONFIG.uk.md#boosters)
+
+<a id="top-statues"></a>
+## 26. Статуї топу
+
+Стійки для броні зі скінами найбагатших гравців і написом: місце, нік, сума. Оновлюються самі, коли змінюється топ.
+
+**Поставити п'єдестал із трьох статуй**
+1. Станьте туди, де буде **1 місце**, і **подивіться туди, звідки підходять гравці** (статуї повернуться так само).
+2. Введіть `/ibstatue podium spawn`.
+3. З'являться три статуї: 1 місце — на вашому місці (золота броня), 2 — ліворуч (залізна), 3 — праворуч (бронзова), якщо дивитися на них. Відстань — `podium-spacing` (2 блоки), підйом кожної — `podium-heights: [0.5, 0.25, 0]`.
+
+**Інші команди** (право `ibeconomy.statues.admin`)
+
+| Команда | Що робить |
+|---|---|
+| `/ibstatue podium <ім'я> [валюта] [карта\|-] [stand\|head]` | три статуї одразу (`<ім'я>-1`, `-2`, `-3`) |
+| `/ibstatue set <ім'я> <місце> [валюта] [карта\|-] [stand\|head]` | одна статуя будь-якого місця: `/ibstatue set fourth 4` |
+| `/ibstatue move <ім'я>` | перенести статую туди, де ви стоїте |
+| `/ibstatue remove <ім'я>` | прибрати статую (для п'єдесталу — усі три) |
+| `/ibstatue list` · `/ibstatue update` | список · оновити зараз |
+
+Приклади: `/ibstatue podium rich rubies` — топ за рубінами; `/ibstatue podium anarchy dollars anarchy` — топ доларів анархії, навіть якщо статуї стоять у хабі; `/ibstatue podium heads - - head` — великі голови замість стійок.
+
+**Вигляд** (`top-statues` у config.yml): `style: stand` або `head` (`head-scale`), `armor: false` — без броні, `lines` — напис (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — колір кожного місця. Скіни беруться з `heads.yml` — плагін запам'ятовує скін, коли гравець заходить, тож і на офлайн-сервері будуть справжні обличчя. Порожнє місце — череп і «поки нікого».
+
+**Статуя в хабі.** На карті без своїх грошей (хаб) вкажіть, чий топ показувати: `/ibstatue podium spawn dollars virus`. Без карти команда підкаже список карт.
+
+**П'єдесталів скільки завгодно, на будь-яких картах.** Кожна трійка має своє ім'я, нові ніколи не прибирають старі (як голограми). Найпростіше — без імені: `/ibstatue podium` — ім'я й гроші за картою, де ви стоїте. У хабі вкажіть, чию карту показувати, а замість імені поставте `-`: `/ibstatue podium - dollars virus`, `/ibstatue podium - dollars old`. Ім'я зайняте — нові статуї отримають номер (`virus_2`), старі лишаться; плагін напише нове ім'я. Перенести: `/ibstatue move <ім'я>`; прибрати: `/ibstatue remove <ім'я>`; список: `/ibstatue list`.
+
+→ [Налаштування](CONFIG.uk.md#top-statues)
+
+
+---
+
+<a id="menu-items"></a>
+## 27. Предмети-меню (заміна ItemJoin)
+
+IB Economy сам видає гравцям предмет у хотбарі, який відкриває меню, — як плагін ItemJoin. На кожній карті може бути свій предмет: у хабі зірка відкриває меню хабу, на виживанні — меню виживання, на анархії — меню анархії. Клік правою, лівою кнопкою або просто в інвентарі відкриває меню. ItemJoin після цього можна видалити.
+
+**Що працює одразу, без налаштування**
+- У світах `hub`, `lobby`, `spawn` у гравця в останній (9-й) комірці хотбару зірка **«Меню хабу»** — відкриває `menus/hub.yml` (`/hubmenu`).
+- В усіх інших світах — компас **«Головне меню»** — відкриває `menus/main.yml` (`/ibm`).
+- Предмет видається при вході, при переході в інший світ і після відродження. Його не можна викинути, перекласти, поставити чи покласти в скриню; при смерті він не випадає й повертається після відродження.
+- Назви та описи — мовою гравця (`{t:ключ}`).
+
+Так це записано в `config.yml` (розділ `menu-items` додається сам під час оновлення до 1.4.5):
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub, lobby, spawn]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&l{t:cmx-title-hub}"
+      lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
+      open: hub
+    main:
+      worlds: ["*"]
+      slot: 8
+      material: COMPASS
+      name: "&e&l{t:cmx-main}"
+      lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
+      open: main
+```
+
+**Крок 1. Дізнайтеся імена світів.** Предмети прив'язуються до **світів**, а не до карт IB Economy. Ім'я світу — це ім'я його папки на сервері (`hub`, `world`, `survival_nether`...). Подивитися: `/mv list` (Multiverse), список папок сервера або натисніть кнопку світу, якого немає, — плагін напише всі світи. У карти зазвичай 3 світи: звичайний, `_nether` і `_the_end` — впишіть усі три.
+
+**Крок 2. Свій предмет на кожну карту.** Приклад для сервера з хабом, виживанням і анархією. Кожен предмет — окремий блок у `items:`; ім'я блоку вигадайте будь-яке. Меню `survival-menu` і `anarchy-menu` — ваші файли в `menus/` (створіть їх за розділом «Свої меню» або скопіюйте `main.yml`).
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&lHub"
+      open: hub
+    survival:
+      worlds: [survival, survival_nether, survival_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&a&lSurvival"
+      lore: ["&7Shop, jobs, warps"]
+      open: survival-menu        # menus/survival-menu.yml
+    anarchy:
+      worlds: [anarchy, anarchy_nether, anarchy_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&c&lAnarchy"
+      open: anarchy-menu         # menus/anarchy-menu.yml
+    main:
+      worlds: ["*"]              # every other world
+      slot: 8
+      material: COMPASS
+      name: "&e&lMain menu"
+      open: main
+```
+Збережіть файл і введіть `/ibe reload` (або перезапустіть сервер) — гравці одразу отримають нові предмети.
+
+**Як плагін вибирає предмет**
+- Для кожної комірки спершу шукається предмет, у `worlds` якого прямо вказано світ гравця.
+- Якщо такого немає — береться предмет з `worlds: ["*"]` для тієї ж комірки. Тож `"*"` — це «усі інші світи».
+- `except-worlds` — у цих світах предмет не видається ніколи.
+- Предмети в різних комірках не заважають один одному.
+- Перейшов в інший світ — старий предмет прибирається, видається предмет нового світу.
+
+**Налаштування одного предмета (`menu-items.items.<ім'я>`)**
+
+| Налаштування | Що робить |
+|---|---|
+| `worlds` | світи, де видавати; `"*"` — усі інші |
+| `except-worlds` | світи, де не видавати |
+| `slot` | комірка: 0–8 — хотбар (8 — остання), 9–35 — інвентар |
+| `material` | предмет: `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `name` · `lore` | назва й опис: кольори `&`, `&#FF8800`, `{t:ключ}`, плейсхолдери |
+| `glow` · `model-data` | світіння · CustomModelData ресурспаку |
+| `open` | яке меню відкрити: ім'я файлу з `menus/` без `.yml` |
+| `action` | замість `open` — будь-яка дія: `menu`, `jobs`, `bank`, `"command: spawn"`, `world:survival` |
+| `permission` | видавати лише з цим правом |
+| `enabled` | `false` — тимчасово вимкнути предмет |
+
+**Загальні налаштування (`menu-items`)**
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `enabled` | `true` | увімкнути/вимкнути функцію |
+| `give-on` | `[join, world-change, respawn]` | коли видавати |
+| `delay-ticks` | `4` | затримка після входу (20 = 1 с) |
+| `held-slot` | `-1` | яку комірку вибрати після видачі (`-1` — не чіпати) |
+| `protect` | `true` | не можна викинути, перекласти; не випадає при смерті |
+| `left-click` | `true` | відкривати й лівою кнопкою |
+| `open-from-inventory` | `true` | клік в інвентарі теж відкриває |
+| `replace-old-items` | `true` | замінити старий предмет ItemJoin у цій комірці |
+| `disabled-gamemodes` | `[SPECTATOR]` | у яких режимах не видавати |
+
+**Ще приклади (додайте в `items:`).** Компас із командою варпів, скриня лише для VIP, злиток золота з меню економіки скрізь, крім світу івенту:
+```yaml
+    # a compass in slot 1 that runs a command, in every world
+    warps:
+      worlds: ["*"]
+      slot: 0
+      material: COMPASS
+      name: "&6Warps"
+      action: "command: warp"
+    # an item only VIPs get
+    vip-kit:
+      worlds: ["*"]
+      slot: 7
+      material: CHEST
+      name: "&d&lVIP kit"
+      permission: group.vip
+      glow: true
+      action: "command: kit vip"
+    # the IB Economy menu (/ibmenu) in the hub, but not in the event world
+    economy:
+      worlds: ["*"]
+      except-worlds: [event]
+      slot: 4
+      material: GOLD_INGOT
+      name: "&6&lIB Economy"
+      action: menu
+```
+
+**Що з ItemJoin замінюється.** Предмети-меню повністю: будь-який предмет, назва, опис, світіння, модель, комірка, світи, право, що відкриває чи робить, захист. **Не замінюється:** видача звичайних предметів назавжди (набори при першому вході), перезарядка й рідкісні функції ItemJoin — для них залиште ItemJoin або плагін китів.
+
+**Переїзд з ItemJoin — покроково**
+1. Відкрийте `plugins/ItemJoin/items.yml`. Для кожного предмета зробіть блок у `menu-items.items` за таблицею нижче.
+2. Меню, які відкривав ItemJoin (DeluxeMenus), скопіюйте в `plugins/IBEconomy/menus/` — вони працюють як є.
+3. Видаліть ItemJoin, перезапустіть сервер. Старі зірки в інвентарях заміняться самі (`replace-old-items`).
+
+Що куди: `id` → `material`; `slot` → `slot`; `name` → `name`; `lore` → `lore`; `enabled-worlds` → `worlds`; `interact` з командою відкриття меню → `open: <ім'я меню>`; інша команда → `action: "command: <команда>"`; `permission-node` → `permission`; `itemflags` — уже ввімкнено (`protect: true`).
+
+Було в ItemJoin → стало в IB Economy:
+```yaml
+# plugins/ItemJoin/items.yml (before)
+items:
+  hub-star:
+    id: NETHER_STAR
+    slot: 8
+    name: '&b&lHub menu'
+    lore: ['&7Right click']
+    enabled-worlds: hub
+    interact:
+      player: 'dm open hub_menu'
+    itemflags: inventory-modify, death-keep
+```
+```yaml
+# plugins/IBEconomy/config.yml (after)
+menu-items:
+  items:
+    hub-star:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: '&b&lHub menu'
+      lore: ['&7Right click']
+      open: hub_menu           # the DeluxeMenus file copied to menus/hub_menu.yml
+```
+
+**Часті питання**
+- **Предмет не з'явився.** Перевірте ім'я світу у `worlds`, що `menu-items.enabled: true`, і введіть `/ibe reload`. Спостерігачам предмет не видається.
+- **У комірці вже є річ гравця.** Плагін її не чіпає — предмет ляже в першу вільну комірку.
+- **Меню не відкривається.** Ім'я в `open` має збігатися з ім'ям файлу в `menus/`. Список: `/ibmenus list`.
+- **Два предмети в одному світі.** Дайте їм різні `slot`.
+- **Прибрати предмет в одному світі.** Додайте світ у `except-worlds`.
+- **Вимкнути все.** `menu-items.enabled: false`.
+
+→ [Налаштування](CONFIG.uk.md#menu-items)
 
 ---
 

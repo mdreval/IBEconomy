@@ -386,6 +386,11 @@ public final class SellShop extends Feature {
         if (event != 1.0) {
             total = total.multiply(BigDecimal.valueOf(event));
         }
+        // 1.4.5: бустер / booster
+        double boost = this.plugin.extras().boosters().multiplier(player.getUniqueId(), "sell");
+        if (boost != 1.0) {
+            total = total.multiply(BigDecimal.valueOf(boost));
+        }
         double bonus = this.plugin.extras().cases().sellBonus(player);
         if (bonus > 0) {
             total = total.add(total.multiply(BigDecimal.valueOf(bonus / 100.0)));

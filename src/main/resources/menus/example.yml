@@ -1,0 +1,243 @@
+# ============================================================================
+#  IB Economy 1.4.5 — пример меню со ВСЕМИ возможностями / an example menu with EVERY option
+#  Открыть: /ibmenus open example   (после правки файла: /ibmenus reload)
+#  Open: /ibmenus open example      (after editing the file: /ibmenus reload)
+#
+#  Имя меню = имя файла (example.yml → example). Можно класть в подпапки menus/shop/ores.yml → ores.
+#  The menu name = the file name (example.yml → example). Sub-folders work: menus/shop/ores.yml → ores.
+#
+#  Файлы DeluxeMenus работают как есть: menu_title, open_command, size, display_name, left_click_commands,
+#  view_requirement, open_requirement, [player] [console] [message] [openguimenu] [takemoney] [givemoney]...
+#  DeluxeMenus files work as they are: menu_title, open_command, size, display_name, left_click_commands,
+#  view_requirement, open_requirement, [player] [console] [message] [openguimenu] [takemoney] [givemoney]...
+# ============================================================================
+
+# ---------------------------------------------------------------- меню / the menu
+# Название окна: цвета &a, &#FF8800, <gradient:#ff0000:#00ff00>текст</gradient>, {t:ключ}, %плейсхолдеры%, {page} {pages}.
+# Window title: colours &a, &#FF8800, <gradient:#ff0000:#00ff00>text</gradient>, {t:key}, %placeholders%, {page} {pages}.
+title: "&#FF8800&lПример / Example"
+# Команды открытия (одна или список). Пусто — только /ibmenus open example и click open:example.
+# Open commands (one or a list). Empty — only /ibmenus open example and click open:example.
+command: [ibexample]
+# Строк в окне 1-6 (или size: 9..54). / Rows 1-6 (or size: 9..54).
+rows: 6
+# Право на открытие; permission-message — своё сообщение при отказе. "" — открыть может любой.
+# Permission to open; permission-message — own denial text. "" — anyone can open it.
+# Пример — только для админов / the example is for admins only
+permission: "ibeconomy.menus.admin"
+permission-message: ""
+# Рамка по краям и заливка пустых ячеек (любой предмет). "" — без них.
+# A frame around the edges and a fill for empty slots (any item). "" — none.
+frame: GRAY_STAINED_GLASS_PANE
+fill: ""
+# Раз в N секунд перерисовывать (балансы, время). 0 — не обновлять. / Redraw every N seconds (balances, time). 0 — never.
+update-interval: 10
+# Страниц (если больше, чем самый большой page у иконок). / Pages (if more than the biggest icon page).
+pages: 1
+# Действия при открытии и закрытии. / Actions on open and close.
+open-commands: ["[sound] BLOCK_CHEST_OPEN"]
+close-commands: []
+# Условие открытия (как в DeluxeMenus). / An open requirement (like DeluxeMenus).
+# open-requirement:
+#   requirements:
+#     vip:
+#       type: has permission
+#       permission: group.vip
+#       deny-commands: ["[message] &cТолько для VIP / VIP only"]
+
+# ---------------------------------------------------------------- иконки / icons
+items:
+  # Простая кнопка: ячейка (0..53), предмет, название, описание, действия.
+  # A simple button: the slot (0..53), the item, name, lore, actions.
+  bank:
+    slot: 10
+    material: GOLD_BLOCK
+    name: "&6&lБанк / Bank"
+    lore:
+      - "&7Ваши деньги: / Your money:"
+      - "%ibeco_balances%"
+      - ""
+      - "&e▶ Нажмите / Click"
+    # Действия на любой клик. / Actions for any click.
+    actions:
+      any:
+        - "[sound] UI_BUTTON_CLICK"
+        - "[action] bank"
+
+  # Разные действия на разные клики: left, right, shift-left, shift-right, middle (колёсико), any (все остальные).
+  # Different actions per click: left, right, shift-left, shift-right, middle, any (everything else).
+  clicks:
+    slot: 11
+    material: COMPASS
+    name: "&b&lЛКМ / ПКМ"
+    lore:
+      - "&aЛКМ &7— спавн / &aLeft &7— spawn"
+      - "&cПКМ &7— хаб / &cRight &7— hub"
+      - "&eShift+ЛКМ &7— сообщение / message"
+    actions:
+      left: ["[player] spawn", "[close]"]
+      right: ["[player] hub", "[close]"]
+      shift-left: ["[message] &aПривет, %player%! / Hi, %player%!"]
+
+  # Платная кнопка: price — списывается перед действиями ("500" — основная валюта, "10 rubies" — рубины).
+  # Не хватает денег — сообщение cm-not-enough. A paid button: price is taken before the actions.
+  paid:
+    slot: 12
+    material: GOLDEN_APPLE
+    name: "&6&lНабор за 500 / A kit for 500"
+    lore: ["&7Цена / Price: &e500"]
+    price: "500"
+    actions:
+      any: ["[console] give %player% golden_apple 3", "[message] &aКуплено! / Bought!"]
+
+  # Видна только с правом (permission) или только БЕЗ права ("!group.vip").
+  # Shown only with a permission (permission) or only WITHOUT it ("!group.vip").
+  vip-only:
+    slot: 13
+    material: DIAMOND
+    permission: group.vip
+    glow: true
+    name: "&b&lТолько VIP / VIP only"
+  not-vip:
+    slot: 13
+    material: COAL
+    permission: "!group.vip"
+    name: "&7Купите VIP / Buy VIP"
+
+  # feature: <действие> — кнопка видна, только если эта функция IB Economy включена.
+  # feature: <action> — the button is shown only when that IB Economy feature is on.
+  jobs:
+    slot: 14
+    material: IRON_PICKAXE
+    feature: jobs
+    hide-attributes: true
+    name: "&2&l{t:action-jobs}"
+    actions:
+      any: ["[action] jobs"]
+
+  # Головы: head-self (своя голова со скином), head-<ник>, basehead-<base64>, texture-<id текстуры>.
+  # Heads: head-self (your own head with the skin), head-<name>, basehead-<base64>, texture-<texture id>.
+  me:
+    slot: 4
+    material: head-self
+    name: "&e%player%"
+    lore: ["&7Работа / Job: &f%ibeco_jobs%", "&7Бустер / Booster: &a%ibeco_booster%"]
+  globe:
+    slot: 15
+    material: basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTMzOWYxNDE0NTBmZjU5ZjgwNDA1MTMyOWRlOTg2NWI4NGJhMjQ5NzVjNTY5ZjNiMjJjMzM1Y2VjOWI3OWE4MyJ9fX0=
+    name: "&a&lГлобус / Globe"
+
+  # Несколько ячеек одной иконкой: slots: [список] и диапазоны "19-25".
+  # One icon in many slots: slots: [list] and ranges "19-25".
+  line:
+    slots: ["19-25"]
+    material: LIME_STAINED_GLASS_PANE
+    name: " "
+
+  # Две иконки в одной ячейке: показывается первая, чьё условие выполнено (priority: меньше — раньше).
+  # Two icons in one slot: the first one whose requirement passes is shown (priority: lower — first).
+  daily-ready:
+    slot: 31
+    priority: 1
+    material: CHEST_MINECART
+    name: "&a&lНаграда готова! / Reward ready!"
+    view-requirement:
+      requirements:
+        ready:
+          type: string equals
+          input: "%ibeco_daily_ready%"
+          output: "true"
+    actions:
+      any: ["[action] daily", "[refresh]"]
+  daily-wait:
+    slot: 31
+    priority: 2
+    material: MINECART
+    name: "&7Награда через / Next reward in: &f%ibeco_daily_next%"
+    lore: ["&7Серия / Streak: &e%ibeco_daily_streak%"]
+
+  # Условие на клик (click-requirement, или left-click-requirement и т. п.). Типы условий:
+  #   has permission, has money (amount, currency), has item (material, amount), has exp (amount, level: true),
+  #   string equals / string equals ignorecase / string contains, regex matches (regex, input),
+  #   >=  <=  ==  !=  >  < (input, output — числа). "!" перед типом — наоборот ("!has permission").
+  #   deny-commands — при отказе, success-commands — при успехе, optional: true — необязательное,
+  #   minimum-requirements: N — достаточно N выполненных.
+  # A click requirement (click-requirement, or left-click-requirement etc.). Requirement types:
+  #   has permission, has money (amount, currency), has item (material, amount), has exp (amount, level: true),
+  #   string equals / string equals ignorecase / string contains, regex matches (regex, input),
+  #   >=  <=  ==  !=  >  < (input, output — numbers). "!" before the type inverts it ("!has permission").
+  #   deny-commands — on failure, success-commands — on success, optional: true — optional,
+  #   minimum-requirements: N — N passed ones are enough.
+  trade:
+    slot: 32
+    material: EMERALD
+    name: "&a&l10 изумрудов → 1000 / 10 emeralds → 1000"
+    click-requirement:
+      requirements:
+        emeralds:
+          type: has item
+          material: EMERALD
+          amount: 10
+          deny-commands: ["[message] &cНужно 10 изумрудов / You need 10 emeralds", "[sound] ENTITY_VILLAGER_NO"]
+    actions:
+      any: ["[console] clear %player% emerald 10", "[givemoney] 1000", "[message] &a+1000"]
+
+  # Товар магазина: shop: (подробно — shop-example.yml). / A shop good: shop: (details — shop-example.yml).
+  apple:
+    slot: 33
+    material: APPLE
+    shop: {buy: 10, sell: 3}
+
+  # Задержка и шанс в действиях: перед действием <delay=20> (тики, 20 = 1 с) и <chance=50> (процент), например
+  #   "<delay=40>[message] &7Прошло 2 секунды" или "<chance=10>[console] give %player% diamond 1".
+  # Delay and chance in actions: <delay=20> (ticks, 20 = 1 s) and <chance=50> (percent) before an action.
+  # Деньги ([givemoney], товары shop:) на картах без заработка (no-income-maps, хаб) не выдаются.
+  # Money ([givemoney], shop: goods) is never paid out on no-income maps (no-income-maps, the hub).
+
+  # Все действия / every action:
+  #   [player] команда — от игрока         [console] команда — от консоли     [chat] текст — написать в чат
+  #   [message] текст  [broadcast] текст   [actionbar] текст                  [title] заголовок;подзаголовок
+  #   [sound] ЗВУК [громкость] [высота]    [close]   [refresh] — перерисовать [back] — в прошлое меню
+  #   [open] меню (= [openguimenu])        [next-page]  [prev-page]
+  #   [action] действие IB Economy: bank, pay, history, shop, auction, mail, quests, pass, daily, lottery, top, jobs,
+  #            boosters, casino:crash, case:<шаблон>, trader:<id>, job:<профессия>, open:<меню>, menu...
+  #   [takemoney] 500 [валюта] [карта]     [givemoney] 500 [валюта] [карта]   [giveexp] 100 / 5L   [takeexp] 100 / 5L
+  #   %player% и любые плейсхолдеры PlaceholderAPI; %ibeco_…% работают и без PlaceholderAPI.
+  #   [player] command — as the player     [console] command — as console     [chat] text — say in chat
+  #   [message] text  [broadcast] text     [actionbar] text                   [title] title;subtitle
+  #   [sound] SOUND [volume] [pitch]       [close]   [refresh] — redraw       [back] — to the previous menu
+  #   [open] menu (= [openguimenu])        [next-page]  [prev-page]
+  #   [action] an IB Economy action (see above)
+  #   [takemoney] 500 [currency] [map]     [givemoney] 500 [currency] [map]   [giveexp] 100 / 5L   [takeexp] 100 / 5L
+  #   %player% and any PlaceholderAPI placeholders; %ibeco_…% work without PlaceholderAPI too.
+
+  # Прочее у иконки: amount (кол-во), enchantments ["sharpness;5"], glow: true, hide-attributes, hide-enchantments,
+  # hide-flags (всё скрыть), model-data (CustomModelData ресурспака), item-model (1.21.4+, "namespace:id").
+  # Other icon options: amount, enchantments ["sharpness;5"], glow: true, hide-attributes, hide-enchantments,
+  # hide-flags (hide everything), model-data (resource pack CustomModelData), item-model (1.21.4+, "namespace:id").
+  sword:
+    slot: 16
+    material: NETHERITE_SWORD
+    amount: 1
+    enchantments: ["sharpness;5", "unbreaking;3"]
+    hide-flags: true
+    name: "&c&lМеч / Sword"
+
+  back:
+    slot: 48
+    material: ARROW
+    name: "&e« Назад / Back"
+    actions:
+      any: ["[back]"]
+  close:
+    slot: 49
+    material: BARRIER
+    name: "&c&lЗакрыть / Close"
+    actions:
+      any: ["[close]"]
+  main:
+    slot: 50
+    material: NETHER_STAR
+    name: "&6&lГлавное меню / Main menu"
+    actions:
+      any: ["[open] main"]

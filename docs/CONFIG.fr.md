@@ -483,6 +483,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `public-top.size` | `25` | Places affichées. |
 | `public-top.currencies` / `maps` | `[]` | Lesquelles (vide — toutes). |
 | `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | Images de têtes (vide — aucune). |
+| `public-top.head-source` | `skin` | `skin` — têtes selon le skin du joueur sur le serveur (CMI, SkinsRestorer, aussi hors ligne ; la page sert `/head/<uuid>.png`) ; `url` — seulement `head-url`, comme avant. 1.4.5. |
 | `public-top.accent-color` | `#f2c14e` | Couleur principale de la page. |
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Fréquence de mise à jour des données. |
 
@@ -495,6 +496,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `join-message.wait-for-login` | `true` | Avec AuthMe — afficher après `/login`. |
 | `join-message.cmi-hint` | `true` | Astuce dans la console si CMI accueille aussi les joueurs. |
 | `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | La tête 8×8. |
+| `join-message.head.wait-seconds` | `5` | Combien de secondes attendre le skin avant l'accueil (les plugins de skins l'appliquent 1–3 s après la connexion). 1.4.5. |
 | `join-message.maps` | `[]` | Cartes à montrer (vide — toutes). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Jamais montrées. |
 | `join-message.hide-empty-maps` | `false` | Ignorer les cartes vides. |
@@ -975,6 +977,8 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 | `menu.button-width` | `150` | Largeur des boutons dans la fenêtre. |
 | `menu.hide-unavailable` | `true` | Masquer les boutons des fonctions désactivées. |
 | `menu.home-button` | `true` | Bouton « ≡ Menu principal » (boussole) en bas à gauche des menus coffre ; ramène à la section d’origine. 1.4.4. |
+| `menu.home-menu` | `main` | Où mène « ≡ Menu principal » : un menu de `menus/` (`main` — `/ibm`) ; `""` ou menu absent — `/ibmenu`. Le bouton `main-menu` de `menu.buttons` l'ouvre depuis `/ibmenu`. 1.4.5. |
+| `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Monde pour `[action] hub` s'il n'y a pas de commande `/hub` (casse ignorée). `hub-use-command: false` — toujours vers ce monde. 1.4.5. |
 | `menu.dialog-screens` | `true` | Fenêtres aussi pour les fonctions (1.21.6+) : banque, dépôts, change, loterie, assurance, primes, comptes partagés, objectifs, récompense quotidienne, top. `false` — anciens coffres et chat. |
 | `menu.extra-lines` | `[]` | Vos lignes sous le solde (couleurs `&`, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | l'id | Une action de clic comme le `click` des hologrammes : `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<modèle>`... |
@@ -983,6 +987,86 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Objet du coffre, couleur du nom, nom personnalisé (vide — depuis lang), permission (sans permission — pas de bouton). `symbol` — un symbole avant le nom (`""` — aucun). |
 | `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | La section admin (`/ibmenu admin`). |
 | `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Mêmes champs que les boutons ; chacun a sa permission. |
+
+<a id="custom-menus"></a>
+## Menus personnalisés (1.4.5)
+
+[À quoi ça ressemble](GUIDE.fr.md#custom-menus).
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `custom-menus.enabled` | `true` | Activer/désactiver. |
+| `custom-menus.command / aliases` | `ibmenus / [cmenu]` | La commande : open, list, reload. |
+| `custom-menus.folder` | `menus` | Dossier des menus dans plugins/IBEconomy. |
+| `custom-menus.buy-sound / sell-sound` | `ENTITY_EXPERIENCE_ORB_PICKUP` | Son après achat / vente. |
+| `custom-menus.dynamic-prices.enabled` | `false` | Prix flottants des articles shop:. |
+| `custom-menus.dynamic-prices.step / change-percent` | `64 / 5` | Toutes les step unités achetées/vendues, le prix bouge de change-percent %. |
+| `custom-menus.dynamic-prices.min-percent / max-percent` | `50 / 200` | Limites du prix en % du prix de base. |
+| `custom-menus.dynamic-prices.recover-percent-per-hour` | `10` | Vitesse de retour au prix normal. |
+| `custom-menus.dynamic-prices.per-map` | `true` | Un prix par carte. |
+
+<a id="jobs"></a>
+## Métiers (1.4.5)
+
+[À quoi ça ressemble](GUIDE.fr.md#jobs).
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `jobs.enabled / command / aliases` | `true / jobs / [job]` | Activer et la commande. |
+| `jobs.currency` | `""` | Monnaie du salaire (vide — principale de la carte). |
+| `jobs.max-jobs / max-jobs-permissions` | `1 / {ibeconomy.jobs.vip: 2}` | Métiers à la fois ; plus par permission. |
+| `jobs.rejoin-cooldown-minutes / keep-level` | `30 / true` | Pause après démission ; niveau conservé. |
+| `jobs.max-level / level-bonus-percent` | `50 / 5` | Niveau max ; +% de salaire par niveau. |
+| `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | XP au niveau = xp-base × niveau^xp-power ; XP par 1 payé. |
+| `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Salaire au-dessus de la barre ; cartes sans salaire. |
+| `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Pas de salaire pour blocs posés et monstres de générateur. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place : {CLÉ: salaire}, level-commands : {N: [...]}. |
+
+<a id="boosters"></a>
+## Boosters (1.4.5)
+
+[À quoi ça ressemble](GUIDE.fr.md#boosters).
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Activer et la commande. |
+| `boosters.applies-to` | `[earnings, sell, jobs]` | Ce qu'ils multiplient. |
+| `boosters.stack` | `true` | Personnel × global ; false — le plus grand. |
+| `boosters.to-treasury` | `true` | L'argent va au trésor. |
+| `boosters.list.<id>` | `x1_5, x2, x2-rubies` | name, multiplier, minutes, price, currency (vide — principale ; rubies), global, icon, permission, enabled. |
+
+<a id="top-statues"></a>
+## Statues du top (1.4.5)
+
+[À quoi ça ressemble](GUIDE.fr.md#top-statues).
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Activer et la commande. |
+| `top-statues.style / armor / marker` | `stand / true / true` | stand ou head ; armure par place ; sans hitbox. |
+| `top-statues.check-seconds` | `5` | Fréquence de vérification. |
+| `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Hauteur de l'étiquette, taille de tête, fond. |
+| `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Distance entre statues du podium et hauteur. |
+| `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Couleurs et lignes ({color} {place} {name} {amount} {currency} {map}). |
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | Jour de série → amount, currency, commands, broadcast (1.4.5). |
+| `traders.floating-prices` | `true` | Prix flottants des marchands ; false — fixes (1.4.5). |
+
+<a id="menu-items"></a>
+## Objets de menu (1.4.5)
+
+[À quoi ça ressemble](GUIDE.fr.md#menu-items).
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `menu-items.enabled` | `true` | Activer/désactiver. |
+| `menu-items.give-on` | `[join, world-change, respawn]` | Quand les donner. |
+| `menu-items.held-slot / delay-ticks` | `-1 / 4` | Case à sélectionner (-1 — non) ; délai. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Ni jetable ni déplaçable ; clic gauche ouvre aussi ; clic dans l'inventaire ouvre. |
+| `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Remplacer les vieux objets ItemJoin ; modes sans objets. |
+| `menu-items.items.<id>` | `hub, main` | worlds ("*" — les autres), except-worlds, slot, material, name, lore, glow, model-data, open (menu) ou action, permission. |
 
 <a id="promotions"></a>
 ## Promotions de la boutique et prix de /sell

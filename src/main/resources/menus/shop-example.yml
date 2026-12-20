@@ -1,0 +1,137 @@
+# ============================================================================
+#  IB Economy 1.4.5 — пример магазина / shop example  (/ibmenus open shop-example)
+#
+#  Товар — это иконка с разделом shop:
+#    ЛКМ — купить 1, Shift+ЛКМ — купить stack (по умолчанию 64), ПКМ — продать 1, Shift+ПКМ — продать stack,
+#    колёсико (средняя кнопка) — продать всё такое из инвентаря. Строки цен в описании добавляются сами.
+#    buy: 0 — не продаётся, sell: 0 — не скупается. currency — валюта (пусто — основная: деньги карты, где стоит игрок).
+#    Плавающие цены — custom-menus.dynamic-prices в config.yml (купили много — дороже, продали много — дешевле).
+#  Страницы: у иконки page: 2 — она на 2-й странице (page: 0 — на всех). Кнопки [prev-page] / [next-page].
+#
+#  A good is an icon with a shop: section:
+#    left click — buy 1, shift+left — buy stack (64 by default), right click — sell 1, shift+right — sell stack,
+#    middle click — sell all of it from the inventory. Price lines are added to the lore by themselves.
+#    buy: 0 — not sold, sell: 0 — not bought. currency — the currency (empty — primary: the money of the player's map).
+#    Floating prices — custom-menus.dynamic-prices in config.yml (bought a lot — dearer, sold a lot — cheaper).
+#  Pages: an icon with page: 2 is on page 2 (page: 0 — on every page). Buttons [prev-page] / [next-page].
+# ============================================================================
+title: "{t:cmx-shop-title} &8({page}/{pages})"
+# Пример — только для админов. Чтобы открыть магазин всем, поставьте permission: ""
+# The example is for admins only. To open the shop to everyone, set permission: ""
+permission: "ibeconomy.menus.admin"
+rows: 6
+frame: GREEN_STAINED_GLASS_PANE
+items:
+  # ---------------------------------------------------------------- страница 1 / page 1: руды / ores
+  coal:
+    slot: 10
+    material: COAL
+    shop: {buy: 15, sell: 5}
+  iron:
+    slot: 11
+    material: IRON_INGOT
+    shop: {buy: 60, sell: 25}
+  gold:
+    slot: 12
+    material: GOLD_INGOT
+    shop: {buy: 120, sell: 50}
+  redstone:
+    slot: 13
+    material: REDSTONE
+    shop: {buy: 20, sell: 6}
+  lapis:
+    slot: 14
+    material: LAPIS_LAZULI
+    shop: {buy: 30, sell: 10}
+  diamond:
+    slot: 15
+    material: DIAMOND
+    shop: {buy: 500, sell: 350}
+  emerald:
+    slot: 16
+    material: EMERALD
+    shop: {buy: 600, sell: 400}
+  netherite:
+    slot: 22
+    material: NETHERITE_INGOT
+    name: "&5&lNetherite"
+    glow: true
+    shop: {buy: 15000, sell: 9000, stack: 8}
+  # пример товара за донат-валюту / a good for the donation currency
+  totem:
+    slot: 31
+    material: TOTEM_OF_UNDYING
+    shop: {buy: 25, sell: 0, currency: rubies, stack: 1}
+
+  # ---------------------------------------------------------------- страница 2 / page 2: еда и ферма / food and farm
+  wheat:
+    page: 2
+    slot: 10
+    material: WHEAT
+    shop: {buy: 4, sell: 1.5}
+  carrot:
+    page: 2
+    slot: 11
+    material: CARROT
+    shop: {buy: 4, sell: 1.5}
+  potato:
+    page: 2
+    slot: 12
+    material: POTATO
+    shop: {buy: 4, sell: 1.5}
+  bread:
+    page: 2
+    slot: 13
+    material: BREAD
+    shop: {buy: 12, sell: 0}
+  cooked_beef:
+    page: 2
+    slot: 14
+    material: COOKED_BEEF
+    shop: {buy: 20, sell: 6}
+  golden_carrot:
+    page: 2
+    slot: 15
+    material: GOLDEN_CARROT
+    shop: {buy: 60, sell: 0}
+  pumpkin:
+    page: 2
+    slot: 16
+    material: PUMPKIN
+    shop: {buy: 10, sell: 3}
+
+  # ---------------------------------------------------------------- кнопки внизу (на всех страницах) / bottom buttons
+  prev:
+    page: 0
+    slot: 45
+    material: ARROW
+    name: "&e« {t:cmx-prev}"
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[prev-page]"]
+  balance:
+    page: 0
+    slot: 48
+    material: head-self
+    name: "&6%player%"
+    lore: ["{t:cmx-your-balance}", "%ibeco_balances%"]
+  close:
+    page: 0
+    slot: 49
+    material: BARRIER
+    name: "&c&l{t:cmx-close}"
+    actions:
+      any: ["[close]"]
+  back:
+    page: 0
+    slot: 50
+    material: OAK_DOOR
+    name: "&e{t:cmx-back}"
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[back]"]
+  next:
+    page: 0
+    slot: 53
+    material: ARROW
+    name: "&e{t:cmx-next} »"
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[next-page]"]

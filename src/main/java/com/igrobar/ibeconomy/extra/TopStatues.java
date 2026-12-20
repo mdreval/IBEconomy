@@ -1,0 +1,579 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.currency.Currency;
+import com.igrobar.ibeconomy.platform.Tasks;
+import com.igrobar.ibeconomy.storage.Rows;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.EulerAngle;
+
+/**
+ * 1.4.5: статуи топа — стойка в броне (или большая голова) со скином игрока с N-го места и надписью с суммой.
+ * Встаньте на место: /ibstatue podium &lt;имя&gt; — сразу три (1, 2, 3 место), /ibstatue set &lt;имя&gt; &lt;место&gt; — одна.
+ * 1.4.5: top statues — an armour stand (or a big head) with the skin of the player in place N and a label with the amount.
+ * Stand on the spot: /ibstatue podium &lt;name&gt; — three at once (places 1, 2, 3), /ibstatue set &lt;name&gt; &lt;place&gt; — one.
+ */
+public final class TopStatues extends Feature {
+
+    static final class Statue {
+        String id;
+        String world;
+        double x;
+        double y;
+        double z;
+        float yaw;
+        int place;
+        String currency = "";
+        String map = "";
+        String style = "stand";
+        ArmorStand stand;
+        ItemDisplay head;
+        TextDisplay label;
+        UUID shown;
+        String text;
+    }
+
+    private final Map<String, Statue> statues = new LinkedHashMap<>();
+    private final NamespacedKey key;
+    private Tasks.Handle timer;
+
+    public TopStatues(IBEconomy plugin) {
+        super(plugin);
+        this.key = new NamespacedKey(plugin, "top_statue");
+    }
+
+    @Override
+    protected String path() {
+        return "top-statues";
+    }
+
+    private File file() {
+        return new File(this.plugin.getDataFolder(), "statues.yml");
+    }
+
+    @Override
+    protected void reloaded() {
+        this.shutdown();
+        this.statues.clear();
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file());
+        ConfigurationSection list = yaml.getConfigurationSection("statues");
+        if (list != null) {
+            for (String id : list.getKeys(false)) {
+                ConfigurationSection one = list.getConfigurationSection(id);
+                if (one == null) {
+                    continue;
+                }
+                Statue statue = new Statue();
+                statue.id = id;
+                statue.world = one.getString("world", "world");
+                statue.x = one.getDouble("x");
+                statue.y = one.getDouble("y");
+                statue.z = one.getDouble("z");
+                statue.yaw = (float) one.getDouble("yaw");
+                statue.place = Math.max(1, one.getInt("place", 1));
+                statue.currency = one.getString("currency", "");
+                statue.map = one.getString("map", "");
+                statue.style = one.getString("style", "stand");
+                this.statues.put(id.toLowerCase(Locale.ROOT), statue);
+            }
+        }
+        if (this.enabled) {
+            long period = Math.max(2, this.config.getLong("check-seconds", 5)) * 20L;
+            this.timer = this.plugin.tasks().globalTimer(this::tick, 40L, period);
+        }
+    }
+
+    private void save() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        for (Statue statue : this.statues.values()) {
+            String path = "statues." + statue.id;
+            yaml.set(path + ".world", statue.world);
+            yaml.set(path + ".x", statue.x);
+            yaml.set(path + ".y", statue.y);
+            yaml.set(path + ".z", statue.z);
+            yaml.set(path + ".yaw", statue.yaw);
+            yaml.set(path + ".place", statue.place);
+            yaml.set(path + ".currency", statue.currency);
+            yaml.set(path + ".map", statue.map);
+            yaml.set(path + ".style", statue.style);
+        }
+        try {
+            yaml.save(this.file());
+        } catch (Exception exception) {
+            this.plugin.getLogger().warning("statues.yml: " + exception.getMessage());
+        }
+    }
+
+    public void shutdown() {
+        if (this.timer != null) {
+            this.timer.cancel();
+            this.timer = null;
+        }
+        for (Statue statue : this.statues.values()) {
+            Location location = this.location(statue);
+            if (location == null) {
+                continue;
+            }
+            this.plugin.tasks().location(location, () -> this.despawn(statue));
+        }
+    }
+
+    private Location location(Statue statue) {
+        World world = Bukkit.getWorld(statue.world);
+        return world == null ? null : new Location(world, statue.x, statue.y, statue.z, statue.yaw, 0);
+    }
+
+    private void tick() {
+        for (Statue statue : new ArrayList<>(this.statues.values())) {
+            Location location = this.location(statue);
+            if (location == null) {
+                continue;
+            }
+            this.plugin.tasks().location(location, () -> this.sync(statue, location));
+        }
+    }
+
+    private Currency currencyOf(Statue statue) {
+        return this.currency(statue.currency.isBlank() ? null : statue.currency);
+    }
+
+    private String groupOf(Statue statue, World world) {
+        if (!statue.map.isBlank()) {
+            String resolved = this.plugin.service().groups().resolve(statue.map);
+            return resolved == null ? statue.map : resolved;
+        }
+        return this.plugin.service().groupOfWorld(world.getName());
+    }
+
+    private static boolean alive(Entity entity) {
+        return entity != null && entity.isValid() && !entity.isDead();
+    }
+
+    /** Поставить / обновить статую (в потоке региона). / Spawn / update a statue (on the region thread). */
+    private void sync(Statue statue, Location location) {
+        World world = location.getWorld();
+        if (world == null || !world.isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
+            return;
+        }
+        Currency currency = this.currencyOf(statue);
+        String group = this.groupOf(statue, world);
+        List<Rows.Top> top = this.plugin.top().top(currency, group);
+        Rows.Top row = statue.place <= top.size() ? top.get(statue.place - 1) : null;
+        boolean head = statue.style.equalsIgnoreCase("head");
+        if (head) {
+            if (!alive(statue.head)) {
+                statue.head = world.spawn(location.clone().add(0, 0.6, 0), ItemDisplay.class, display -> {
+                    display.setPersistent(false);
+                    display.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, statue.id);
+                    float scale = (float) this.config.getDouble("head-scale", 1.6);
+                    display.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(0, 0, 0),
+                            new org.joml.Quaternionf(), new org.joml.Vector3f(scale, scale, scale), new org.joml.Quaternionf()));
+                    display.setRotation(statue.yaw, 0);
+                });
+                statue.shown = null;
+            }
+        } else if (!alive(statue.stand)) {
+            statue.stand = world.spawn(location, ArmorStand.class, stand -> {
+                stand.setPersistent(false);
+                stand.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, statue.id);
+                stand.setGravity(false);
+                stand.setInvulnerable(true);
+                stand.setBasePlate(false);
+                stand.setArms(true);
+                stand.setMarker(this.config.getBoolean("marker", true));
+                stand.setRotation(statue.yaw, 0);
+                stand.setRightArmPose(new EulerAngle(Math.toRadians(-110), Math.toRadians(-10), 0));
+                stand.setLeftArmPose(new EulerAngle(Math.toRadians(-15), 0, Math.toRadians(-10)));
+                try {
+                    stand.addEquipmentLock(org.bukkit.inventory.EquipmentSlot.HEAD, ArmorStand.LockType.REMOVING_OR_CHANGING);
+                    stand.addEquipmentLock(org.bukkit.inventory.EquipmentSlot.CHEST, ArmorStand.LockType.REMOVING_OR_CHANGING);
+                    stand.addEquipmentLock(org.bukkit.inventory.EquipmentSlot.LEGS, ArmorStand.LockType.REMOVING_OR_CHANGING);
+                    stand.addEquipmentLock(org.bukkit.inventory.EquipmentSlot.FEET, ArmorStand.LockType.REMOVING_OR_CHANGING);
+                    stand.addEquipmentLock(org.bukkit.inventory.EquipmentSlot.HAND, ArmorStand.LockType.REMOVING_OR_CHANGING);
+                } catch (Throwable ignored) {
+                    // старое ядро / old server
+                }
+                this.dress(stand, statue.place);
+            });
+            statue.shown = null;
+        }
+        UUID uuid = row == null ? null : row.uuid();
+        if (statue.shown == null || !statue.shown.equals(uuid == null ? new UUID(0, 0) : uuid)) {
+            ItemStack skull = row == null ? new ItemStack(Material.SKELETON_SKULL) : Heads.headItem(row.uuid(), row.name());
+            if (head) {
+                statue.head.setItemStack(skull);
+            } else {
+                EntityEquipment equipment = statue.stand.getEquipment();
+                if (equipment != null) {
+                    equipment.setHelmet(skull);
+                }
+            }
+            statue.shown = uuid == null ? new UUID(0, 0) : uuid;
+        }
+        String text = this.label(statue, row, currency, group);
+        double height = head ? 1.9 : this.config.getDouble("label-height", 2.35);
+        if (!alive(statue.label)) {
+            statue.label = world.spawn(location.clone().add(0, height, 0), TextDisplay.class, display -> {
+                display.setPersistent(false);
+                display.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, statue.id);
+                display.setBillboard(Display.Billboard.CENTER);
+                display.setAlignment(TextDisplay.TextAlignment.CENTER);
+                display.setShadowed(true);
+                try {
+                    display.setBackgroundColor(Color.fromARGB(this.config.getInt("background-alpha", 64), 0, 0, 0));
+                } catch (Throwable ignored) {
+                    // нет фона / no background
+                }
+            });
+            statue.text = null;
+        }
+        if (!text.equals(statue.text)) {
+            statue.label.setText(text);
+            statue.text = text;
+        }
+    }
+
+    /** Броня по месту: 1 — золото, 2 — железо, 3 — бронза (кожа), дальше — кольчуга. / Armour by place. */
+    private void dress(ArmorStand stand, int place) {
+        if (!this.config.getBoolean("armor", true)) {
+            return;
+        }
+        EntityEquipment equipment = stand.getEquipment();
+        if (equipment == null) {
+            return;
+        }
+        switch (place) {
+            case 1 -> {
+                equipment.setChestplate(new ItemStack(Material.GOLDEN_CHESTPLATE));
+                equipment.setLeggings(new ItemStack(Material.GOLDEN_LEGGINGS));
+                equipment.setBoots(new ItemStack(Material.GOLDEN_BOOTS));
+                equipment.setItemInMainHand(new ItemStack(Material.NETHERITE_SWORD));
+            }
+            case 2 -> {
+                equipment.setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
+                equipment.setLeggings(new ItemStack(Material.IRON_LEGGINGS));
+                equipment.setBoots(new ItemStack(Material.IRON_BOOTS));
+                equipment.setItemInMainHand(new ItemStack(Material.DIAMOND_SWORD));
+            }
+            case 3 -> {
+                equipment.setChestplate(leather(Material.LEATHER_CHESTPLATE));
+                equipment.setLeggings(leather(Material.LEATHER_LEGGINGS));
+                equipment.setBoots(leather(Material.LEATHER_BOOTS));
+                equipment.setItemInMainHand(new ItemStack(Material.GOLDEN_SWORD));
+            }
+            default -> {
+                equipment.setChestplate(new ItemStack(Material.CHAINMAIL_CHESTPLATE));
+                equipment.setLeggings(new ItemStack(Material.CHAINMAIL_LEGGINGS));
+                equipment.setBoots(new ItemStack(Material.CHAINMAIL_BOOTS));
+            }
+        }
+    }
+
+    private static ItemStack leather(Material material) {
+        ItemStack item = new ItemStack(material);
+        if (item.getItemMeta() instanceof LeatherArmorMeta meta) {
+            meta.setColor(Color.fromRGB(0xCD7F32));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private String label(Statue statue, Rows.Top row, Currency currency, String group) {
+        String color = switch (statue.place) {
+            case 1 -> this.config.getString("colors.1", "&6");
+            case 2 -> this.config.getString("colors.2", "&f");
+            case 3 -> this.config.getString("colors.3", "&#CD7F32");
+            default -> this.config.getString("colors.other", "&7");
+        };
+        List<String> lines = this.config.getStringList("lines");
+        if (lines.isEmpty()) {
+            lines = List.of("{color}&l#{place} &r{color}{name}", "&e{amount}");
+        }
+        String language = this.plugin.lang().serverLanguage();
+        String empty = this.plugin.lang().raw(language, "statue-empty");
+        List<String> out = new ArrayList<>();
+        for (String line : lines) {
+            out.add(Traders.translate(line, k -> this.plugin.lang().raw(language, k))
+                    .replace("{color}", color)
+                    .replace("{place}", String.valueOf(statue.place))
+                    .replace("{name}", row == null ? empty : row.name() == null ? row.uuid().toString().substring(0, 8) : row.name())
+                    .replace("{amount}", row == null ? "-" : currency.format(row.balance()))
+                    .replace("{currency}", currency.namePlural())
+                    .replace("{map}", this.plugin.groupDisplayName(currency.storageGroup(group))));
+        }
+        return Text.color(String.join("\n", out));
+    }
+
+    private void despawn(Statue statue) {
+        for (Entity entity : new Entity[] {statue.stand, statue.head, statue.label}) {
+            if (entity != null && entity.isValid()) {
+                entity.remove();
+            }
+        }
+        statue.stand = null;
+        statue.head = null;
+        statue.label = null;
+        statue.shown = null;
+        statue.text = null;
+    }
+
+    private void remove(Statue statue) {
+        Location location = this.location(statue);
+        if (location != null) {
+            this.plugin.tasks().location(location, () -> this.despawn(statue));
+        }
+        this.statues.remove(statue.id.toLowerCase(Locale.ROOT));
+    }
+
+    /** Занято ли имя (для пьедестала — имя-1..3). / Whether a name is taken (for a podium — name-1..3). */
+    private boolean taken(String id, boolean podium) {
+        String key = id.toLowerCase(Locale.ROOT);
+        if (podium) {
+            return this.statues.containsKey(key + "-1") || this.statues.containsKey(key + "-2")
+                    || this.statues.containsKey(key + "-3") || this.statues.containsKey(key);
+        }
+        return this.statues.containsKey(key) || this.statues.containsKey(key + "-1");
+    }
+
+    /** Пьедестал: 1 — где вы стоите, 2 — слева, 3 — справа. / A podium: 1 where you stand, 2 on the left, 3 on the right. */
+    private void podium(String id, Location here, String currencyId, String map, String style) {
+        double spacing = this.config.getDouble("podium-spacing", 2.0);
+        double radians = Math.toRadians(here.getYaw());
+        double rightX = -Math.cos(radians);
+        double rightZ = -Math.sin(radians);
+        List<Double> heights = this.config.getDoubleList("podium-heights");
+        for (int place = 1; place <= 3; place++) {
+            double side = place == 1 ? 0 : place == 2 ? -spacing : spacing;
+            double lift = heights.size() >= place ? heights.get(place - 1) : 0;
+            Location spot = here.clone().add(-rightX * side, lift, -rightZ * side);
+            this.create(id + "-" + place, spot, here.getYaw(), place, currencyId, map, style);
+        }
+    }
+
+    private Statue create(String id, Location location, float yaw, int place, String currency, String map, String style) {
+        Statue old = this.statues.get(id.toLowerCase(Locale.ROOT));
+        if (old != null) {
+            this.remove(old);
+        }
+        Statue statue = new Statue();
+        statue.id = id;
+        statue.world = location.getWorld().getName();
+        statue.x = location.getBlockX() + 0.5;
+        statue.y = location.getY();
+        statue.z = location.getBlockZ() + 0.5;
+        statue.yaw = yaw;
+        statue.place = place;
+        statue.currency = currency;
+        statue.map = map;
+        statue.style = style;
+        this.statues.put(id.toLowerCase(Locale.ROOT), statue);
+        Location at = this.location(statue);
+        this.plugin.tasks().location(at, () -> this.sync(statue, at));
+        return statue;
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    @Override
+    public List<BaseCommand> commands() {
+        TopStatues self = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("ibstatue"), this.commandAliases(List.of("ibstatues", "topstatue")),
+                "ibeconomy.statues.admin") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                String sub = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
+                switch (sub) {
+                    case "list" -> {
+                        List<String> names = new ArrayList<>();
+                        for (Statue statue : self.statues.values()) {
+                            names.add(statue.id + " (#" + statue.place + ", " + statue.world + " " + (int) statue.x + " " + (int) statue.y + " " + (int) statue.z + ")");
+                        }
+                        this.send(sender, "statue-list", "%count%", String.valueOf(names.size()), "%list%", String.join(", ", names));
+                    }
+                    case "remove", "delete" -> {
+                        if (args.length < 2) {
+                            this.send(sender, "statue-usage", "%label%", label);
+                            return;
+                        }
+                        String id = args[1].toLowerCase(Locale.ROOT);
+                        List<Statue> found = new ArrayList<>();
+                        for (Statue statue : self.statues.values()) {
+                            String own = statue.id.toLowerCase(Locale.ROOT);
+                            if (own.equals(id) || own.matches(java.util.regex.Pattern.quote(id) + "-\\d+")) {
+                                found.add(statue);
+                            }
+                        }
+                        if (found.isEmpty()) {
+                            this.send(sender, "statue-not-found", "%name%", args[1]);
+                            return;
+                        }
+                        found.forEach(self::remove);
+                        self.save();
+                        this.send(sender, "statue-removed", "%name%", args[1], "%count%", String.valueOf(found.size()));
+                    }
+                    case "update" -> {
+                        for (Statue statue : self.statues.values()) {
+                            statue.shown = null;
+                            statue.text = null;
+                        }
+                        this.plugin.top().refreshAll();
+                        self.tick();
+                        this.send(sender, "statue-updated");
+                    }
+                    case "set", "podium", "move" -> {
+                        if (!(sender instanceof Player player)) {
+                            this.send(sender, "players-only");
+                            return;
+                        }
+                        if ((args.length < 2 && !sub.equals("podium")) || (sub.equals("set") && args.length < 3)) {
+                            this.send(sender, "statue-usage", "%label%", label);
+                            return;
+                        }
+                        // /ibstatue podium без имени — имя = карта, где вы стоите (на каждой карте свой пьедестал)
+                        // /ibstatue podium without a name — the name is your map (every map gets its own podium)
+                        boolean named = args.length >= 2 && !args[1].equals("-"); // "-" — имя само / "-" — automatic name
+                        String id = named ? args[1]
+                                : String.valueOf(this.plugin.service().groupOfWorld(player.getWorld().getName())).replace("_group", "");
+                        Location here = player.getLocation();
+                        // статуя смотрит туда же, куда смотрите вы (встаньте и посмотрите туда, откуда подходят игроки)
+                        // the statue looks where you look (stand there and look towards where players come from)
+                        float yaw = here.getYaw();
+                        if (sub.equals("move")) {
+                            Statue statue = self.statues.get(id.toLowerCase(Locale.ROOT));
+                            Statue first = self.statues.get((id + "-1").toLowerCase(Locale.ROOT));
+                            if (statue == null && first != null) {
+                                // целый пьедестал переезжает сюда / the whole podium moves here
+                                self.podium(id, here, first.currency, first.map, first.style);
+                                self.save();
+                                this.send(sender, "statue-moved", "%name%", id);
+                                return;
+                            }
+                            if (statue == null) {
+                                this.send(sender, "statue-not-found", "%name%", id);
+                                return;
+                            }
+                            self.create(statue.id, here, yaw, statue.place, statue.currency, statue.map, statue.style);
+                            self.save();
+                            this.send(sender, "statue-moved", "%name%", id);
+                            return;
+                        }
+                        int index = sub.equals("set") ? 3 : 2;
+                        String currencyId = args.length > index ? args[index] : "";
+                        Currency currency = currencyId.isBlank() ? null : this.plugin.service().currencyManager().get(currencyId);
+                        if (!currencyId.isBlank() && currency == null) {
+                            this.send(sender, "unknown-currency", "%input%", currencyId, "%currencies%", String.join(", ", this.currencyIds(sender)));
+                            return;
+                        }
+                        String map = args.length > index + 1 ? args[index + 1] : "";
+                        if (map.equals("-")) {
+                            map = "";
+                        }
+                        String style = args.length > index + 2 ? args[index + 2].toLowerCase(Locale.ROOT) : self.config.getString("style", "stand");
+                        if (!style.equals("head")) {
+                            style = "stand";
+                        }
+                        // на карте без заработка (хаб) нужно указать, чей топ показывать / on a no-income map (hub) the map is required
+                        Currency shown = currency == null ? self.currency() : currency;
+                        String here2 = this.plugin.service().groupOfWorld(here.getWorld().getName());
+                        if (map.isBlank() && this.plugin.noIncome(shown, shown.storageGroup(here2))) {
+                            List<String> maps = new ArrayList<>();
+                            for (String name : this.plugin.service().groups().names()) {
+                                String resolved = this.plugin.service().groups().resolve(name);
+                                if (!this.plugin.noIncome(shown, shown.storageGroup(resolved == null ? name : resolved))) {
+                                    maps.add(name.endsWith("_group") ? name.substring(0, name.length() - 6) : name);
+                                }
+                            }
+                            this.send(sender, "statue-choose-map", "%maps%", String.join(", ", maps), "%label%", label);
+                            return;
+                        }
+                        // имя без указания — карта, чей топ показывается; занятое имя получает номер (_2, _3...),
+                        // старые статуи остаются на месте — пьедесталов сколько угодно, на любых картах
+                        // no name — the map whose top is shown; a taken name gets a number (_2, _3...),
+                        // the old statues stay where they are — any number of podiums on any maps
+                        if (!named && !map.isBlank()) {
+                            id = map;
+                        }
+                        String wanted = id;
+                        int number = 1;
+                        while (self.taken(id, sub.equals("podium"))) {
+                            number++;
+                            id = wanted + "_" + number;
+                        }
+                        if (number > 1 && named) {
+                            this.send(sender, "statue-renamed", "%name%", wanted, "%new%", id, "%label%", label);
+                        }
+                        if (sub.equals("set")) {
+                            int place = (int) number(args[2], 0);
+                            if (place < 1) {
+                                this.send(sender, "statue-usage", "%label%", label);
+                                return;
+                            }
+                            self.create(id, here, yaw, place, currencyId, map, style);
+                            self.save();
+                            this.send(sender, "statue-created", "%name%", id, "%place%", String.valueOf(place));
+                            return;
+                        }
+                        self.podium(id, here, currencyId, map, style);
+                        self.save();
+                        this.send(sender, "statue-podium", "%name%", id);
+                    }
+                    default -> this.send(sender, "statue-usage", "%label%", label);
+                }
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                if (args.length == 1) {
+                    return List.of("podium", "set", "move", "remove", "list", "update");
+                }
+                String sub = args[0].toLowerCase(Locale.ROOT);
+                if (args.length == 2 && (sub.equals("remove") || sub.equals("move"))) {
+                    return new ArrayList<>(self.statues.keySet());
+                }
+                if (args.length == 3 && sub.equals("set")) {
+                    return List.of("1", "2", "3", "4", "5");
+                }
+                int index = sub.equals("set") ? 4 : 3;
+                if (args.length == index) {
+                    return this.currencyIds(sender);
+                }
+                if (args.length == index + 1) {
+                    List<String> maps = new ArrayList<>(this.plugin.service().groups().names());
+                    maps.add("-");
+                    return maps;
+                }
+                if (args.length == index + 2) {
+                    return List.of("stand", "head");
+                }
+                return List.of();
+            }
+        });
+    }
+}

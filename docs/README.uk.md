@@ -46,6 +46,7 @@
 | **[Казино](GUIDE.uk.md#casino)** | [Ігри](GUIDE.uk.md#casino-games) · [Ліміти й податок](GUIDE.uk.md#casino-limits) · [Ігрові автомати](GUIDE.uk.md#casino-slots) · [Голограми й NPC](GUIDE.uk.md#casino-holograms) |
 | **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за долари або рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
 | **[Завдання, пропуск, івенти](GUIDE.uk.md#quests)** | [Щоденні та щотижневі завдання](GUIDE.uk.md#quests) · [Сезонний пропуск (безкоштовна і VIP-гілка)](GUIDE.uk.md#season-pass) · [Економічні івенти за розкладом](GUIDE.uk.md#economy-events) |
+| **[Меню, професії, бустери, статуї (1.4.5)](GUIDE.uk.md#custom-menus)** | [Власні меню — файли DeluxeMenus працюють як є](GUIDE.uk.md#custom-menus) · [Професії з наймом у NPC](GUIDE.uk.md#jobs) · [Бустери ×2](GUIDE.uk.md#boosters) · [Статуї топу](GUIDE.uk.md#top-statues) · [Предмети-меню](GUIDE.uk.md#menu-items) |
 
 ## Знімки екрана
 
@@ -53,6 +54,7 @@
 <summary><b>Показати 69 знімків</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Свої меню (1.4.5): меню хабу з режимами, головне меню сервера, меню карти й магазин зі сторінками</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуї топу зі скінами гравців на п'єдесталі, професії з оплатою за дії, бустери</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Меню IB Economy вікном (1.21.6+) і скринею, з розділом адміна</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Головне меню /ibmenu: усі функції в одному вікні (1.21.6+), розділ для адмінів, форми переказу та видачі</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмін, щоденна нагорода, вклади і форма суми — вікна з полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Вікна: нагороди за голову, страховка, спільні рахунки, топ, цілі сервера, лотерея</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Аукціон карти: категорії, сортування, мої лоти, пошта</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Завдання і сезонний пропуск карти · список івентів у меню й у чаті</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Голограми: аукціон двох карт, сезонний пропуск, завдання, економічний івент, найкращі за завданнями й продавці місяця</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Казино: меню дев'яти ігор, слоти, вежа, міни, рулетка, джекпот, дошка монетки</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Голограми казино для будь-якої карти: топ, рулетка, краш, монетка, джекпот</sub></td></tr>
@@ -129,6 +131,10 @@
 | `/loan [take <сума>\|repay [сума\|all]]` | `credit` | Кредит | `ibeconomy.loan` |
 | `/termdeposit [open <план> <сума>\|close <номер>]` | `term` | Строкові вклади | `ibeconomy.termdeposit` |
 | `/ibmenu` · `/ibmenu admin` | — | Головне меню з усіма функціями (вікно на 1.21.6+, інакше скриня) · Розділ для адмінів у головному меню | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | Власні меню з `menus/`: open, list, reload | `ibeconomy.menus.admin` |
+| `/jobs [join\|quit <job>]` | `job` | Професії: меню, влаштуватися, звільнитися | `ibeconomy.jobs` |
+| `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Бустери заробітку: меню, купити; адмін give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
+| `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Статуї топу: podium, set, move, remove, list | `ibeconomy.statues.admin` |
 | `/daily` | `reward` | Щоденна нагорода | `ibeconomy.daily` |
 | `/lottery [buy [кількість]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <гравець> <сума>\|<гравець>]` | `hunt` | Нагороди за голову | `ibeconomy.bounty` |

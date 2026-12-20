@@ -77,6 +77,10 @@ public final class Traders extends Feature implements Listener {
         double dropPercent;
         int dropStep = 64;
         double minPercent = 50;
+        /** 1.4.5: цена продажи растёт, когда раскупают. / 1.4.5: the buy price rises when bought a lot. */
+        double risePercent;
+        int riseStep = 64;
+        double maxPercent = 200;
     }
 
     /** Сделка окна жителя. / A trade-window recipe. */
@@ -118,6 +122,7 @@ public final class Traders extends Feature implements Listener {
         final Map<Integer, Integer> stock = new ConcurrentHashMap<>();
         final Map<Integer, Long> restocked = new ConcurrentHashMap<>();
         final Map<Integer, Integer> sold = new ConcurrentHashMap<>();
+        final Map<Integer, Integer> bought = new ConcurrentHashMap<>();
     }
 
     private final NamespacedKey key;
@@ -503,6 +508,9 @@ public final class Traders extends Feature implements Listener {
             offer.dropPercent = Math.max(0, one.getDouble("price-drop-percent", 0));
             offer.dropStep = Math.max(1, one.getInt("price-drop-step", 64));
             offer.minPercent = Math.max(1, Math.min(100, one.getDouble("price-min-percent", 50)));
+            offer.risePercent = Math.max(0, one.getDouble("price-rise-percent", 0));
+            offer.riseStep = Math.max(1, one.getInt("price-rise-step", 64));
+            offer.maxPercent = Math.max(100, one.getDouble("price-max-percent", 200));
             if (offer.item == null) {
                 offer.item = new ItemStack(Material.PAPER);
             }
@@ -609,6 +617,11 @@ public final class Traders extends Feature implements Listener {
                 map.put("price-drop-step", offer.dropStep);
                 map.put("price-min-percent", offer.minPercent);
             }
+            if (offer.risePercent > 0) {
+                map.put("price-rise-percent", offer.risePercent);
+                map.put("price-rise-step", offer.riseStep);
+                map.put("price-max-percent", offer.maxPercent);
+            }
             offers.add(map);
         }
         section.set("offers", offers.isEmpty() ? null : offers);
@@ -684,6 +697,7 @@ public final class Traders extends Feature implements Listener {
                     case "stock" -> state.stock.put(index, section.getInt(key));
                     case "restocked" -> state.restocked.put(index, section.getLong(key));
                     case "sold" -> state.sold.put(index, section.getInt(key));
+                    case "bought" -> state.bought.put(index, section.getInt(key));
                     default -> {
                     }
                 }
@@ -698,6 +712,7 @@ public final class Traders extends Feature implements Listener {
             state.stock.forEach((i, v) -> yaml.set(entry.getKey() + ".stock-" + i, v));
             state.restocked.forEach((i, v) -> yaml.set(entry.getKey() + ".restocked-" + i, v));
             state.sold.forEach((i, v) -> yaml.set(entry.getKey() + ".sold-" + i, v));
+            state.bought.forEach((i, v) -> yaml.set(entry.getKey() + ".bought-" + i, v));
         }
         try {
             yaml.save(this.stateFile);
@@ -765,6 +780,10 @@ public final class Traders extends Feature implements Listener {
                 if (hour && offer.dropPercent > 0 && state.sold.getOrDefault(i, 0) > 0) {
                     // цены восстанавливаются каждый час / prices recover every hour
                     state.sold.put(i, Math.max(0, state.sold.get(i) - offer.dropStep));
+                    changed = true;
+                }
+                if (hour && offer.risePercent > 0 && state.bought.getOrDefault(i, 0) > 0) {
+                    state.bought.put(i, Math.max(0, state.bought.get(i) - offer.riseStep));
                     changed = true;
                 }
             }
@@ -1247,6 +1266,9 @@ public final class Traders extends Feature implements Listener {
     /** Открыть торговца игроку (клик, голограмма, /ibe open). / Open a trader for a player. */
     public boolean open(Player player, String id) {
         Trader trader = this.get(id);
+        if (trader == null && this.enabled && id != null) {
+            trader = this.virtual(player, id);
+        }
         if (trader == null || !this.enabled) {
             return false;
         }
@@ -1267,6 +1289,25 @@ public final class Traders extends Feature implements Listener {
         return true;
     }
 
+    /**
+     * 1.4.5: trader:&lt;заготовка&gt; без NPC — магазин заготовки (ore-buyer, farmer...) на карте, где стоит игрок.
+     * Удобно для кнопок своих меню. Товары и цены — из traders-templates.yml.
+     * 1.4.5: trader:&lt;preset&gt; without an NPC — the preset's shop on the player's map. Handy for custom menu buttons.
+     */
+    private Trader virtual(Player player, String id) {
+        String key = id.toLowerCase(Locale.ROOT).trim();
+        if (key.startsWith("preset:")) {
+            key = key.substring(7);
+        }
+        ConfigurationSection preset = this.presets.getConfigurationSection(key);
+        if (preset == null) {
+            return null;
+        }
+        Trader trader = this.read("preset-" + key, preset);
+        trader.location = player.getLocation().clone();
+        return trader;
+    }
+
     private Currency currencyOf(Trader trader) {
         return this.currency(trader.currency.isBlank() ? null : trader.currency);
     }
@@ -1279,12 +1320,23 @@ public final class Traders extends Feature implements Listener {
     /** Цена продажи игроком с учётом «плавающей» цены. / The player's sell price with the floating price applied. */
     private BigDecimal sellPrice(Trader trader, int index) {
         Offer offer = trader.offers.get(index);
-        if (offer.dropPercent <= 0 || offer.sell.signum() <= 0) {
+        if (offer.dropPercent <= 0 || offer.sell.signum() <= 0 || !this.config.getBoolean("floating-prices", true)) {
             return offer.sell;
         }
         int sold = this.state(trader.id).sold.getOrDefault(index, 0);
         double factor = Math.max(offer.minPercent / 100.0, 1 - (sold / offer.dropStep) * offer.dropPercent / 100.0);
         return offer.sell.multiply(BigDecimal.valueOf(factor)).setScale(2, RoundingMode.DOWN);
+    }
+
+    /** 1.4.5: цена покупки игроком с учётом роста. / 1.4.5: the player's buy price with the rise applied. */
+    BigDecimal buyPrice(Trader trader, int index) {
+        Offer offer = trader.offers.get(index);
+        if (offer.risePercent <= 0 || offer.buy.signum() <= 0 || !this.config.getBoolean("floating-prices", true)) {
+            return offer.buy;
+        }
+        int bought = this.state(trader.id).bought.getOrDefault(index, 0);
+        double factor = Math.min(offer.maxPercent / 100.0, 1 + (bought / offer.riseStep) * offer.risePercent / 100.0);
+        return offer.buy.multiply(BigDecimal.valueOf(factor)).setScale(2, RoundingMode.UP);
     }
 
     private void openShop(Player player, Trader trader, int page) {
@@ -1311,7 +1363,7 @@ public final class Traders extends Feature implements Listener {
                 List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
                 lore.add("");
                 if (offer.buy.signum() > 0) {
-                    lore.add(this.plugin.lang().get(player, "trader-lore-buy", "%price%", currency.format(offer.buy), "%amount%", String.valueOf(offer.amount)));
+                    lore.add(this.plugin.lang().get(player, "trader-lore-buy", "%price%", currency.format(this.buyPrice(trader, index)), "%amount%", String.valueOf(offer.amount)));
                 }
                 BigDecimal sell = this.sellPrice(trader, index);
                 if (sell.signum() > 0) {
@@ -1450,7 +1502,7 @@ public final class Traders extends Feature implements Listener {
         }
         Currency currency = this.currencyOf(trader);
         String group = this.groupOf(trader, currency);
-        BigDecimal price = offer.buy.multiply(BigDecimal.valueOf(lots));
+        BigDecimal price = this.buyPrice(trader, index).multiply(BigDecimal.valueOf(lots));
         EconomyResult result = this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.TRADER_BUY, player.getName(), null,
                 Text.strip(Text.color(this.text(trader.name))) + ": " + offer.amount * lots + " " + offer.item.getType().name().toLowerCase(Locale.ROOT));
         if (!result.success()) {
@@ -1463,6 +1515,9 @@ public final class Traders extends Feature implements Listener {
         }
         if (offer.stock >= 0) {
             state.stock.merge(index, -lots, Integer::sum);
+        }
+        if (offer.risePercent > 0) {
+            state.bought.merge(index, lots * offer.amount, Integer::sum);
         }
         this.countLimit(player, trader, index, lots);
         if (giveItem) {

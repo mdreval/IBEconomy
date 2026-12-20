@@ -127,6 +127,7 @@ public final class IBEconomy extends JavaPlugin {
 
         this.getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         this.getServer().getPluginManager().registerEvents(new TopMenu.Clicks(this), this);
+        this.getServer().getPluginManager().registerEvents(new com.igrobar.ibeconomy.extra.Heads(this), this);
         this.rewards = new PlaytimeRewards(this);
         this.getServer().getPluginManager().registerEvents(this.rewards, this);
         this.banknotes = new com.igrobar.ibeconomy.feature.Banknotes(this);
@@ -349,7 +350,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 16;
+    private static final int CONFIG_VERSION = 19;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -899,6 +900,44 @@ public final class IBEconomy extends JavaPlugin {
                     if (com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "menu", "home-button", "  # окна и у функций")) {
                         this.getLogger().info("config.yml updated: menu.home-button");
                     }
+                }
+            }
+            if (version < 19) {
+                // 1.4.5 (config-version 17–18, всё повторно безопасно / every step is safe to repeat):
+                // 1.4.5: join-message.head.wait-seconds и public-top.head-source, если их нет. Значения админа не трогаются.
+                // 1.4.5: join-message.head.wait-seconds and public-top.head-source if missing. Admin values are untouched.
+                java.util.List<String> added = new java.util.ArrayList<>();
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "join-message", null, java.util.Set.of(), java.util.Set.of("head.wait-seconds")));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "public-top", null, java.util.Set.of(), java.util.Set.of("head-source")));
+                }
+                // 1.4.5: свои меню, бустеры, профессии, статуи — новые разделы целиком; награды за серию /daily,
+                // плавающие цены торговцев, кнопки «Профессии» и «Бустеры» в /ibmenu. Значения админа не трогаются.
+                // 1.4.5: custom menus, boosters, jobs, statues — whole new sections; /daily streak rewards,
+                // trader floating prices, the Jobs and Boosters buttons in /ibmenu. Admin values are untouched.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, configFile,
+                            java.util.List.of("custom-menus", "boosters", "jobs", "top-statues", "menu-items")));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "daily", null, java.util.Set.of(), java.util.Set.of("milestones")));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "traders", null, java.util.Set.of(), java.util.Set.of("floating-prices")));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "menu", null, java.util.Set.of(), java.util.Set.of("home-menu", "hub-world", "hub-use-command", "buttons.main-menu", "buttons.jobs", "buttons.boosters",
+                                    "admin.buttons.statues", "admin.buttons.menus")));
+                }
+                if (!added.isEmpty()) {
+                    this.getLogger().info("New settings were added to config.yml: " + String.join(", ", added));
                 }
             }
             if (version < CONFIG_VERSION) {

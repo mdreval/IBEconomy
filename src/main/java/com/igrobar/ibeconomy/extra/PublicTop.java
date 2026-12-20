@@ -93,6 +93,10 @@ public final class PublicTop extends Feature {
     private void handle(HttpExchange exchange) throws IOException {
         try {
             String path = exchange.getRequestURI().getPath();
+            if (path.startsWith("/head/") && path.endsWith(".png")) {
+                this.sendHead(exchange, path.substring(6, path.length() - 4));
+                return;
+            }
             if (!path.equals("/") && !path.equals("/index.html")) {
                 this.send(exchange, 404, "<!DOCTYPE html><p>Not found</p>");
                 return;
@@ -116,11 +120,40 @@ public final class PublicTop extends Feature {
         }
     }
 
+    /** Лицо игрока из его скина на сервере (1.4.5). / The player's face from their skin on the server (1.4.5). */
+    private void sendHead(HttpExchange exchange, String raw) throws Exception {
+        Heads heads = Heads.get();
+        int[][] face = null;
+        try {
+            face = heads == null ? null : heads.face(java.util.UUID.fromString(raw));
+        } catch (IllegalArgumentException ignored) {
+            // не UUID / not a UUID
+        }
+        if (face == null) {
+            exchange.sendResponseHeaders(404, -1);
+            return;
+        }
+        byte[] bytes = Heads.png(face, 32);
+        exchange.getResponseHeaders().set("Content-Type", "image/png");
+        exchange.getResponseHeaders().set("Cache-Control", "max-age=600");
+        exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+
+    private boolean skinHeads() {
+        return !"url".equalsIgnoreCase(this.config.getString("head-source", "skin"));
+    }
+
     private void send(HttpExchange exchange, int status, String html) throws IOException {
         byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
         String heads = this.config.getString("head-url", "https://mc-heads.net/avatar/{name}/32");
-        String imageSource = heads == null || heads.isBlank() ? "" : " img-src " + origin(heads) + ";";
+        String imageSource = heads == null || heads.isBlank()
+                ? (this.skinHeads() ? " img-src 'self';" : "")
+                : " img-src " + (this.skinHeads() ? "'self' " : "") + origin(heads) + ";";
         exchange.getResponseHeaders().set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline';" + imageSource);
         exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
         exchange.sendResponseHeaders(status, bytes.length);
@@ -280,7 +313,11 @@ public final class PublicTop extends Feature {
             Rows.Top row = rows.get(i);
             String name = row.name() == null ? row.uuid().toString().substring(0, 8) : row.name();
             html.append("<tr><td class=p>#").append(i + 1).append("</td><td>");
-            if (heads != null && !heads.isBlank()) {
+            // 1.4.5: сначала скин игрока на сервере (/head/<uuid>.png), потом head-url. / Server skin first, then head-url.
+            Heads known = this.skinHeads() ? Heads.get() : null;
+            if (known != null && known.face(row.uuid()) != null) {
+                html.append("<img alt='' loading=lazy src='/head/").append(row.uuid()).append(".png'>");
+            } else if (heads != null && !heads.isBlank()) {
                 html.append("<img alt='' loading=lazy src='").append(esc(heads.replace("{name}", URLEncoder.encode(name, StandardCharsets.UTF_8))
                         .replace("{uuid}", row.uuid().toString()))).append("'>");
             }

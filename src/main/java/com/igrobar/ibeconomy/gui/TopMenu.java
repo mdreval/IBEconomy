@@ -111,7 +111,7 @@ public final class TopMenu implements InventoryHolder {
             if (holder instanceof MenuHolder) {
                 event.setCancelled(true);
                 if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() == event.getInventory()) {
-                    ((MenuHolder) holder).click(this.plugin, player, event.getRawSlot(), event.isShiftClick(), event.isRightClick());
+                    ((MenuHolder) holder).click(this.plugin, player, event.getRawSlot(), event.getClick());
                 }
                 return;
             }

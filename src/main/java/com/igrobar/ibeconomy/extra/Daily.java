@@ -243,6 +243,36 @@ public final class Daily extends Feature {
         if (currency.perWorldGroup()) {
             this.send(player, "daily-claimed-map", "%map%", this.plugin.groupDisplayName(currency.storageGroup(group), player));
         }
+        this.milestone(player, group, streak);
+    }
+
+    /**
+     * 1.4.5: награды за серию: milestones: {7: {amount: 1000, currency: "", commands: [...]}}. Выдаются в день серии N.
+     * 1.4.5: streak rewards: given on streak day N.
+     */
+    private void milestone(Player player, String group, long streak) {
+        org.bukkit.configuration.ConfigurationSection section = this.config.getConfigurationSection("milestones." + streak);
+        if (section == null) {
+            return;
+        }
+        Currency currency = this.currency(section.getString("currency", "").isBlank() ? null : section.getString("currency"));
+        BigDecimal amount = currency.scale(this.money(section, "amount", "0"));
+        if (amount.signum() > 0) {
+            this.accounts().deposit(player.getUniqueId(), currency, currency.storageGroup(group), amount, TxType.DAILY, "daily", null,
+                    "daily streak " + streak);
+        }
+        for (String command : section.getStringList("commands")) {
+            String filled = command.replace("%player%", player.getName()).replace("%streak%", String.valueOf(streak));
+            this.plugin.tasks().global(() -> org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(), filled));
+        }
+        this.send(player, "daily-milestone", "%streak%", String.valueOf(streak), "%amount%", amount.signum() > 0 ? currency.format(amount) : "-");
+        if (section.getBoolean("broadcast", false)) {
+            for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+                if (online != player) {
+                    this.send(online, "daily-milestone-broadcast", "%player%", player.getName(), "%streak%", String.valueOf(streak));
+                }
+            }
+        }
     }
 
     /** %ibeco_daily_streak%, %ibeco_daily_ready%, %ibeco_daily_next%. */
@@ -259,6 +289,20 @@ public final class Daily extends Feature {
                 yield String.valueOf(state[0] > 0 && System.currentTimeMillis() - state[0] <= reset ? state[1] : 0);
             }
             case "daily_ready" -> String.valueOf(this.waitLeft(uuid) <= 0);
+            case "daily_next_milestone" -> {
+                long[] state = this.state(uuid);
+                long next = 0;
+                org.bukkit.configuration.ConfigurationSection milestones = this.config.getConfigurationSection("milestones");
+                if (milestones != null) {
+                    for (String key : milestones.getKeys(false)) {
+                        long day = number(key, 0);
+                        if (day > state[1] && (next == 0 || day < next)) {
+                            next = day;
+                        }
+                    }
+                }
+                yield String.valueOf(next);
+            }
             case "daily_next" -> {
                 long left = this.waitLeft(uuid);
                 yield left <= 0 ? "0m" : duration(left);

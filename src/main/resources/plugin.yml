@@ -58,6 +58,9 @@ permissions:
       ibeconomy.goal.admin: true
       ibeconomy.toprewards.admin: true
       ibeconomy.privat.admin: true
+      ibeconomy.menus.admin: true
+      ibeconomy.booster.admin: true
+      ibeconomy.statues.admin: true
       ibeconomy.sign.create.buy: true
       ibeconomy.sign.create.sell: true
       ibeconomy.sign.create.sellall: true
@@ -356,4 +359,22 @@ permissions:
     default: true
   ibeconomy.pass.admin:
     description: /pass addxp <player> <xp> — give season pass XP
+    default: op
+  ibeconomy.menus.admin:
+    description: /ibmenus list|reload, open menus for other players (1.4.5)
+    default: op
+  ibeconomy.booster:
+    description: /booster (1.4.5)
+    default: true
+  ibeconomy.booster.admin:
+    description: /booster give|clear (1.4.5)
+    default: op
+  ibeconomy.jobs:
+    description: /jobs (1.4.5)
+    default: true
+  ibeconomy.jobs.vip:
+    description: More jobs at once (jobs.max-jobs-permissions) (1.4.5)
+    default: false
+  ibeconomy.statues.admin:
+    description: /ibstatue — top statues (1.4.5)
     default: op

@@ -112,6 +112,8 @@ public final class Holograms extends Feature implements Listener {
         String facing;
         Float yaw;
         Double iconOffset;
+        /** 1.4.5: true — каждый игрок видит своё (свои плейсхолдеры, язык, голову); null — как в шаблоне. */
+        Boolean personal;
         String title = "";
         List<String> text = new ArrayList<>();
         long time;
@@ -130,6 +132,8 @@ public final class Holograms extends Feature implements Listener {
         ItemDisplay icon;
         Interaction hitbox;
         final Map<UUID, TextDisplay> personal = new ConcurrentHashMap<>();
+        /** 1.4.5: голова игрока над личной голограммой — своя у каждого. / The viewer's own head above a personal hologram. */
+        final Map<UUID, ItemDisplay> heads = new ConcurrentHashMap<>();
         volatile String resolved;
         final Map<UUID, String> resolvedFor = new ConcurrentHashMap<>();
         volatile long lastRefresh;
@@ -225,6 +229,7 @@ public final class Holograms extends Feature implements Listener {
                 holo.facing = section.getString("facing", null);
                 holo.yaw = section.contains("yaw") ? (float) section.getDouble("yaw") : null;
                 holo.iconOffset = section.contains("icon-offset") ? section.getDouble("icon-offset") : null;
+                holo.personal = section.contains("personal") ? section.getBoolean("personal") : null;
                 holo.title = section.getString("title", "");
                 holo.text = new ArrayList<>(section.getStringList("text"));
                 holo.time = section.getLong("time", 0L);
@@ -751,11 +756,21 @@ public final class Holograms extends Feature implements Listener {
     }
 
     Tpl tpl(Holo holo) {
+        Tpl tpl;
         synchronized (this.templates) {
-            Tpl tpl = this.templates.get(holo.template);
-            return tpl != null ? tpl : this.templates.getOrDefault("top", new Tpl("top", "none", false, "", "none", "none", 1.0, "default",
-                    260, 60, 8, List.of(List.of("{rows:top}")), HoloBox.NONE, 0.0));
+            tpl = this.templates.get(holo.template);
+            if (tpl == null) {
+                tpl = this.templates.getOrDefault("top", new Tpl("top", "none", false, "", "none", "none", 1.0, "default",
+                        260, 60, 8, List.of(List.of("{rows:top}")), HoloBox.NONE, 0.0));
+            }
         }
+        if (holo.personal != null && holo.personal != tpl.personal()) {
+            // 1.4.5: /ibholo set <имя> personal on|off — своя настройка голограммы / the hologram's own setting
+            tpl = new Tpl(tpl.id(), tpl.needs(), holo.personal, tpl.click(), tpl.icon(), tpl.motion(), tpl.scale(), tpl.background(),
+                    tpl.width(), tpl.refreshSeconds(), tpl.pageSeconds(), tpl.pages(), tpl.box(), tpl.iconOffset(), tpl.backgroundMode(),
+                    tpl.lineSpacing(), tpl.facing());
+        }
+        return tpl;
     }
 
     public List<String> templateIds() {
@@ -798,6 +813,7 @@ public final class Holograms extends Feature implements Listener {
                 section.set("facing", holo.facing);
                 section.set("yaw", holo.yaw);
                 section.set("icon-offset", holo.iconOffset);
+                section.set("personal", holo.personal);
                 section.set("title", holo.title.isEmpty() ? null : holo.title);
                 section.set("text", holo.text.isEmpty() ? null : holo.text);
                 section.set("time", holo.time == 0 ? null : holo.time);
@@ -1391,6 +1407,15 @@ public final class Holograms extends Feature implements Listener {
 
     // ------------------------------------------------------------------ timers
 
+    /**
+     * 1.4.5: движение значка зависит только от icon-motion (и общего animations), а не от animation голограммы:
+     * можно выключить переливы текста и оставить значок двигаться. / Icon motion depends only on icon-motion (and the
+     * global animations), not on the hologram's animation: text effects can be off while the icon still moves.
+     */
+    private boolean iconMoves(Holo holo, String motion) {
+        return this.config.getBoolean("animations", true) && !motion.equals("none");
+    }
+
     private boolean animate(Holo holo) {
         return holo.animation == null ? this.config.getBoolean("animations", true) : holo.animation;
     }
@@ -1589,7 +1614,7 @@ public final class Holograms extends Feature implements Listener {
         } else {
             this.removePersonalPads(view, null);
         }
-        this.syncIcon(holo, tpl, view, scale, height);
+        this.syncIcon(holo, tpl, view, scale, height, viewers);
         this.syncHitbox(holo, tpl, view, scale, height);
         this.applyText(holo, view);
     }
@@ -1790,8 +1815,18 @@ public final class Holograms extends Feature implements Listener {
                 || name.equals("FISHING_ROD") || name.equals("MACE");
     }
 
-    private void syncIcon(Holo holo, Tpl tpl, View view, float scale, float height) {
+    private void syncIcon(Holo holo, Tpl tpl, View view, float scale, float height, List<Player> viewers) {
         Material material = this.iconOf(holo, tpl);
+        if (material == Material.PLAYER_HEAD && tpl.personal()) {
+            // 1.4.5: каждый игрок видит над голограммой свою голову / every player sees their own head above the hologram
+            if (view.icon != null && view.icon.isValid()) {
+                view.icon.remove();
+            }
+            view.icon = null;
+            this.syncHeads(holo, tpl, view, scale, height, viewers);
+            return;
+        }
+        this.removeHeads(view, null);
         if (material == null) {
             if (view.icon != null && view.icon.isValid()) {
                 view.icon.remove();
@@ -1826,7 +1861,7 @@ public final class Holograms extends Feature implements Listener {
             icon.teleport(at);
         }
         String motion = (holo.motion != null ? holo.motion : tpl.motion()).toLowerCase(Locale.ROOT);
-        boolean move = this.animate(holo) && !motion.equals("none");
+        boolean move = this.iconMoves(holo, motion);
         float size = (centered(material) ? 1.3f : 0.7f) * scale;
         int step = view.motionStep++;
         float angle = 0f;
@@ -1846,6 +1881,75 @@ public final class Holograms extends Feature implements Listener {
             icon.setInterpolationDuration(20);
         }
         DisplayUtil.transform(icon, offset, angle, size);
+    }
+
+    /** Личные головы: своя голова у каждого игрока рядом, видит только он. / Personal heads: only the owner sees their head. */
+    private void syncHeads(Holo holo, Tpl tpl, View view, float scale, float height, List<Player> viewers) {
+        double lift = holo.iconOffset != null ? holo.iconOffset : tpl.iconOffset();
+        Location at = holo.location.clone().add(0, height + 0.55 * scale + lift, 0);
+        String motion = (holo.motion != null ? holo.motion : tpl.motion()).toLowerCase(Locale.ROOT);
+        boolean move = this.iconMoves(holo, motion);
+        int step = view.motionStep++;
+        float angle = 0f;
+        float offset = 0f;
+        if (move) {
+            switch (motion) {
+                case "spin" -> angle = (float) (step % 4 * Math.PI / 2);
+                case "bob" -> {
+                    offset = step % 2 == 0 ? 0.12f : -0.02f;
+                    angle = (float) (step % 8 * Math.PI / 4) * 0.25f;
+                }
+                case "swing" -> angle = step % 2 == 0 ? 0.6f : -0.6f;
+                default -> {
+                }
+            }
+        }
+        for (Player player : viewers) {
+            ItemDisplay head = view.heads.get(player.getUniqueId());
+            if (head == null || !head.isValid()) {
+                ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
+                if (skull.getItemMeta() instanceof org.bukkit.inventory.meta.SkullMeta meta) {
+                    try {
+                        // профиль игрока в сети уже со скином (и на оффлайн-сервере со SkinsRestorer/CMI)
+                        // the online player's profile already carries the skin (also on offline servers with SkinsRestorer/CMI)
+                        meta.setOwnerProfile(player.getPlayerProfile());
+                    } catch (Throwable old) {
+                        meta.setOwningPlayer(player);
+                    }
+                    skull.setItemMeta(meta);
+                }
+                head = holo.location.getWorld().spawn(at, ItemDisplay.class, spawned -> {
+                    spawned.setPersistent(false);
+                    spawned.setVisibleByDefault(false);
+                    spawned.setBillboard(Display.Billboard.FIXED);
+                    spawned.setItemStack(skull);
+                    spawned.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, this.tag(holo, "head"));
+                });
+                player.showEntity(this.plugin, head);
+                view.heads.put(player.getUniqueId(), head);
+            }
+            if (head.getLocation().distanceSquared(at) > 0.01) {
+                head.teleport(at);
+            }
+            if (move) {
+                head.setInterpolationDelay(0);
+                head.setInterpolationDuration(20);
+            }
+            DisplayUtil.transform(head, offset, angle, 0.7f * scale);
+        }
+        this.removeHeads(view, viewers);
+    }
+
+    /** Убрать головы ушедших (null — все). / Remove the heads of players who left (null — all). */
+    private void removeHeads(View view, List<Player> keep) {
+        for (Map.Entry<UUID, ItemDisplay> entry : new ArrayList<>(view.heads.entrySet())) {
+            if (keep == null || keep.stream().noneMatch(p -> p.getUniqueId().equals(entry.getKey()))) {
+                if (entry.getValue().isValid()) {
+                    entry.getValue().remove();
+                }
+                view.heads.remove(entry.getKey());
+            }
+        }
     }
 
     private void syncHitbox(Holo holo, Tpl tpl, View view, float scale, float height) {
@@ -2057,6 +2161,7 @@ public final class Holograms extends Feature implements Listener {
             list.add(view.padBottom);
         }
         list.addAll(view.personal.values());
+        list.addAll(view.heads.values());
         return list;
     }
 
@@ -2123,6 +2228,14 @@ public final class Holograms extends Feature implements Listener {
         this.lastClick.remove(uuid);
         for (Map.Entry<String, View> entry : this.views.entrySet()) {
             TextDisplay copy = entry.getValue().personal.remove(uuid);
+            ItemDisplay head = entry.getValue().heads.remove(uuid);
+            if (head != null) {
+                this.plugin.tasks().location(head.getLocation(), () -> {
+                    if (head.isValid()) {
+                        head.remove();
+                    }
+                });
+            }
             entry.getValue().resolvedFor.remove(uuid);
             entry.getValue().padAppliedFor.remove(uuid);
             for (TextDisplay gone : new TextDisplay[] {copy, entry.getValue().padTopFor.remove(uuid), entry.getValue().padBottomFor.remove(uuid)}) {
@@ -2247,7 +2360,7 @@ public final class Holograms extends Feature implements Listener {
             if (args.length == 3) {
                 return List.of("template", "arg", "map", "currency", "size", "animation", "scale", "background", "icon", "motion", "click",
                         "width", "box-width", "box-rows", "padding", "padding-top", "padding-bottom", "icon-offset", "time",
-                        "background-mode", "line-spacing", "facing");
+                        "background-mode", "line-spacing", "facing", "personal");
             }
             if (args.length == 4) {
                 return switch (args[2].toLowerCase(Locale.ROOT)) {
@@ -2281,6 +2394,7 @@ public final class Holograms extends Feature implements Listener {
                     case "background-mode", "bg-mode" -> List.of("block", "lines", "none", "default");
                     case "line-spacing" -> List.of("0", "0.1", "0.2", "0.5", "default");
                     case "facing", "face" -> List.of("fixed", "player", "vertical", "north", "south", "east", "west");
+                    case "personal" -> List.of("on", "off", "default");
                     case "icon-offset" -> List.of("0", "0.3", "-0.3", "1", "default");
                     case "time" -> List.of("20:00", "+1h", LocalDate.now().plusDays(1) + " 18:00");
                     default -> List.of();
@@ -2664,7 +2778,7 @@ public final class Holograms extends Feature implements Listener {
     /** Ключи /ibholo set — для нескольких настроек одной командой. / /ibholo set keys — for several settings at once. */
     static final java.util.Set<String> SET_KEYS = java.util.Set.of("template", "type", "arg", "map", "currency", "size", "animation", "scale",
             "background", "bg", "icon", "motion", "icon-motion", "click", "width", "box-width", "box-rows", "padding", "padding-top",
-            "padding-bottom", "icon-offset", "time", "background-mode", "bg-mode", "line-spacing", "facing", "face");
+            "padding-bottom", "icon-offset", "time", "background-mode", "bg-mode", "line-spacing", "facing", "face", "personal");
     private boolean batch;
 
     private void set(CommandSender sender, String label, String[] args) {
@@ -2791,6 +2905,7 @@ public final class Holograms extends Feature implements Listener {
                 holo.backgroundMode = reset ? null : value.toLowerCase(Locale.ROOT);
             }
             case "line-spacing" -> holo.lineSpacing = reset ? null : Math.max(0, Math.min(2, decimal(value, 0.1)));
+            case "personal" -> holo.personal = reset ? null : value.equalsIgnoreCase("on") || value.equalsIgnoreCase("true");
             case "icon-offset" -> {
                 double offset;
                 try {

@@ -1,0 +1,103 @@
+# ============================================================================
+#  IB Economy 1.4.5 — меню хаба / the hub menu  (/hubmenu, предмет-звезда в хабе / the star item in the hub)
+#  Кнопки миров — пример: [action] world:<имя мира> переносит на точку появления мира. Поменяйте имена под свои карты
+#  или поставьте свою команду: "[player] warp survival", "[player] server survival"...
+#  World buttons are an example: [action] world:<world name> moves to the world's spawn point. Change the names for your maps
+#  or use your own command: "[player] warp survival", "[player] server survival"...
+#  Тексты {t:ключ} — из lang/<язык>.yml на языке игрока; можно писать и свой текст прямо здесь.
+#  {t:key} texts come from lang/<language>.yml in the player's language; you can also write your own text right here.
+# ============================================================================
+command: hubmenu
+title: "&#36D626&l{t:cmx-title-modes}"
+rows: 5
+update-interval: 10
+items:
+  top:
+    slots: ["0-8"]
+    material: LIME_STAINED_GLASS_PANE
+    name: " "
+    priority: 9
+  side:
+    slots: [9, 17, 18, 26, 27, 35]
+    material: GREEN_STAINED_GLASS_PANE
+    name: " "
+    priority: 9
+  bottom:
+    slots: ["36-44"]
+    material: LIME_STAINED_GLASS_PANE
+    name: " "
+    priority: 9
+  profile:
+    slot: 4
+    material: head-self
+    name: "&6&l%player%"
+    lore: ["{t:cmx-your-balance}", "%ibeco_balances%", "", "{t:cmx-profile-hint}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] history"]
+  # ---- миры: замените команды на свои / worlds: replace the commands with yours
+  survival:
+    slot: 20
+    material: GRASS_BLOCK
+    name: "&2&lSURVIVAL"
+    lore: ["{t:cmx-go-world} Survival", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[action] world:survival", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  anarchy:
+    slot: 21
+    material: NETHERITE_SWORD
+    hide-attributes: true
+    name: "&c&lANARCHY"
+    lore: ["{t:cmx-go-world} Anarchy", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[action] world:anarchy", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  skyblock:
+    slot: 22
+    material: OAK_SAPLING
+    name: "&b&lSKYBLOCK"
+    lore: ["{t:cmx-go-world} SkyBlock", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[action] world:skyblock", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  creative:
+    slot: 23
+    material: BRICKS
+    name: "&e&lCREATIVE"
+    lore: ["{t:cmx-go-world} Creative", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[action] world:creative", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  minigames:
+    slot: 24
+    material: CAKE
+    name: "&d&lMINI-GAMES"
+    lore: ["{t:cmx-lore-partygames}", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[action] world:minigames", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  daily:
+    slot: 31
+    feature: daily
+    material: CHEST
+    name: "&9&l{t:action-daily}"
+    lore: ["{t:cmx-streak}", "{t:cmx-next-reward}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] daily", "[refresh]"]
+  # ---- два меню: главное (menus/main.yml) и IB Economy (/ibmenu) / two menus: main and IB Economy
+  main-menu:
+    slot: 39
+    material: COMPASS
+    glow: true
+    name: "&e&l{t:cmx-main}"
+    lore: ["{t:cmx-lore-main}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[open] main"]
+  close:
+    slot: 40
+    material: BARRIER
+    name: "&c&l{t:cmx-close}"
+    actions:
+      any: ["[close]", "[sound] BLOCK_CHEST_CLOSE"]
+  ib-economy:
+    slot: 41
+    material: GOLD_BLOCK
+    name: "&6&l{t:cmx-classic}"
+    lore: ["{t:cmx-lore-classic}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] menu"]

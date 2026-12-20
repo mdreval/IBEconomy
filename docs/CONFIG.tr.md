@@ -483,6 +483,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `public-top.size` | `25` | Gösterilen sıra sayısı. |
 | `public-top.currencies` / `maps` | `[]` | Hangileri (boş — hepsi). |
 | `public-top.head-url` | `https://mc-heads.net/avatar/{name}/32` | Kafa resimleri (boş — yok). |
+| `public-top.head-source` | `skin` | `skin` — sunucudaki oyuncu skininden kafalar (CMI, SkinsRestorer, çevrimdışında da; sayfa `/head/<uuid>.png` sunar); `url` — eskisi gibi yalnızca `head-url`. 1.4.5. |
 | `public-top.accent-color` | `#f2c14e` | Sayfanın ana rengi. |
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Verilerin ne sıklıkla yenilendiği. |
 
@@ -495,6 +496,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `join-message.wait-for-login` | `true` | AuthMe ile — `/login` sonrası göster. |
 | `join-message.cmi-hint` | `true` | CMI de karşılıyorsa konsolda ipucu. |
 | `join-message.head.enabled` / `url` | `true` / `mc-heads.net/avatar/{name}/8` | 8×8 kafa. |
+| `join-message.head.wait-seconds` | `5` | Karşılamadan önce skin için kaç saniye beklenir (skin eklentileri girişten 1–3 sn sonra uygular). 1.4.5. |
 | `join-message.maps` | `[]` | Gösterilecek haritalar (boş — hepsi). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Hiç gösterilmez. |
 | `join-message.hide-empty-maps` | `false` | Boş haritaları atla. |
@@ -975,6 +977,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.button-width` | `150` | Penceredeki düğme genişliği. |
 | `menu.hide-unavailable` | `true` | Kapalı özelliklerin düğmelerini gizle. |
 | `menu.home-button` | `true` | Sandık menülerinde sol altta «≡ Ana menü» düğmesi (pusula); oyuncunun geldiği bölüme döner. 1.4.4. |
+| `menu.home-menu` | `main` | «≡ Ana menü» nereye gider: `menus/` içinden özel menü (`main` — `/ibm`); `""` veya menü yoksa — `/ibmenu`. `menu.buttons` içindeki `main-menu` düğmesi onu `/ibmenu`den açar. 1.4.5. |
+| `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
 | `menu.extra-lines` | `[]` | Bakiyenin altına kendi satırların (`&` renkler, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | düğme id'si | Hologramların `click`'i gibi bir tıklama eylemi: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<şablon>`... |
@@ -983,6 +987,86 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Sandık eşyası, ad rengi, kendi adı (boş — lang'den), yetki (yetki yoksa düğme yok). `symbol` — adın önündeki simge (`""` — yok). |
 | `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Yönetici bölümü (`/ibmenu admin`). |
 | `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Düğmelerle aynı alanlar; her birinin kendi yetkisi var. |
+
+<a id="custom-menus"></a>
+## Özel menüler (1.4.5)
+
+[Nasıl görünür](GUIDE.tr.md#custom-menus).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `custom-menus.enabled` | `true` | Aç/kapat. |
+| `custom-menus.command / aliases` | `ibmenus / [cmenu]` | Komut: open, list, reload. |
+| `custom-menus.folder` | `menus` | plugins/IBEconomy içindeki menü klasörü. |
+| `custom-menus.buy-sound / sell-sound` | `ENTITY_EXPERIENCE_ORB_PICKUP` | Alış / satış sonrası ses. |
+| `custom-menus.dynamic-prices.enabled` | `false` | shop: ürünlerinin değişken fiyatı. |
+| `custom-menus.dynamic-prices.step / change-percent` | `64 / 5` | Her step alım/satımda fiyat change-percent % değişir. |
+| `custom-menus.dynamic-prices.min-percent / max-percent` | `50 / 200` | Temel fiyatın %'si olarak sınırlar. |
+| `custom-menus.dynamic-prices.recover-percent-per-hour` | `10` | Fiyatın normale dönüş hızı. |
+| `custom-menus.dynamic-prices.per-map` | `true` | Her haritanın kendi fiyatı. |
+
+<a id="jobs"></a>
+## Meslekler (1.4.5)
+
+[Nasıl görünür](GUIDE.tr.md#jobs).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `jobs.enabled / command / aliases` | `true / jobs / [job]` | Aç/kapat ve komut. |
+| `jobs.currency` | `""` | Ödeme parası (boş — haritanın ana parası). |
+| `jobs.max-jobs / max-jobs-permissions` | `1 / {ibeconomy.jobs.vip: 2}` | Aynı anda meslek; izinle fazlası. |
+| `jobs.rejoin-cooldown-minutes / keep-level` | `30 / true` | Ayrıldıktan sonra bekleme; seviye korunur. |
+| `jobs.max-level / level-bonus-percent` | `50 / 5` | En yüksek seviye; seviye başına +%. |
+| `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | Seviye XP = xp-base × seviye^xp-power; 1 ödeme başına XP. |
+| `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Hotbar üstünde ödeme; ödenmeyen haritalar. |
+| `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Konulan blok ve spawner yaratığı ödenmez. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place: {ANAHTAR: ödeme}, level-commands: {N: [...]}. |
+
+<a id="boosters"></a>
+## Güçlendiriciler (1.4.5)
+
+[Nasıl görünür](GUIDE.tr.md#boosters).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Aç/kapat ve komut. |
+| `boosters.applies-to` | `[earnings, sell, jobs]` | Neyi çarparlar. |
+| `boosters.stack` | `true` | Kişisel × genel; false — büyük olan. |
+| `boosters.to-treasury` | `true` | Para hazineye gider. |
+| `boosters.list.<id>` | `x1_5, x2, x2-rubies` | name, multiplier, minutes, price, currency (boş — ana; rubies), global, icon, permission, enabled. |
+
+<a id="top-statues"></a>
+## Sıralama heykelleri (1.4.5)
+
+[Nasıl görünür](GUIDE.tr.md#top-statues).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Aç/kapat ve komut. |
+| `top-statues.style / armor / marker` | `stand / true / true` | stand veya head; sıraya göre zırh; hitbox yok. |
+| `top-statues.check-seconds` | `5` | Kontrol sıklığı. |
+| `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Yazı yüksekliği, kafa boyutu, arka plan. |
+| `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Kürsü heykelleri arası mesafe ve yükseklik. |
+| `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Sıra renkleri ve yazı ({color} {place} {name} {amount} {currency} {map}). |
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | Seri günü → amount, currency, commands, broadcast (1.4.5). |
+| `traders.floating-prices` | `true` | Tüccar değişken fiyatları; false — sabit (1.4.5). |
+
+<a id="menu-items"></a>
+## Menü eşyaları (1.4.5)
+
+[Nasıl görünür](GUIDE.tr.md#menu-items).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `menu-items.enabled` | `true` | Aç/kapat. |
+| `menu-items.give-on` | `[join, world-change, respawn]` | Ne zaman verilir. |
+| `menu-items.held-slot / delay-ticks` | `-1 / 4` | Seçilecek yuva (-1 — dokunma); gecikme. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Atılamaz/taşınamaz; sol tık da açar; envanterde tık açar. |
+| `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Eski ItemJoin eşyalarını değiştir; eşya verilmeyen modlar. |
+| `menu-items.items.<id>` | `hub, main` | worlds ("*" — diğerleri), except-worlds, slot, material, name, lore, glow, model-data, open (menü) veya action, permission. |
 
 <a id="promotions"></a>
 ## Mağaza kampanyaları ve /sell fiyatları

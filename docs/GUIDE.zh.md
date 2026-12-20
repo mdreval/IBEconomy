@@ -32,7 +32,7 @@
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | **17. [赌场](#casino)** · [游戏](#casino-games) · [限制](#casino-limits) · [老虎机](#casino-slots) |
 | **18. [拍卖行和邮箱](#auction)** · [邮箱和包裹](#mail) | **19. [任务](#quests)** · **20. [赛季通行证](#season-pass)** | **21. [经济活动](#economy-events)** |
-| **22. [主菜单](#main-menu)** | | |
+| **22. [主菜单](#main-menu)** · **23. [自定义菜单（替代 DeluxeMenus）](#custom-menus)** | **24. [职业](#jobs)** · **25. [加成](#boosters)** | **26. [排行雕像](#top-statues)** · **27. [菜单物品](#menu-items)** |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -392,6 +392,14 @@ playtime-rewards:
 - 对按地图货币，奖励发到玩家所在的地图。
 - **在大厅**没地方花钱，所以 `/daily` 为每张地图显示一个按钮，由玩家选择。`/daily <地图>` 直接发到那里。
 - `reward-maps` 限制地图；`choose-map: false` 则显示“此处不可用”。
+
+**连签奖励（1.4.5）。** `daily.milestones`——在连签第 N 天额外发放的奖励：默认 7 天——1000，14 天——3000，30 天——50 红宝石并全服公告。每天可设：`amount`、`currency`（留空为 /daily 的货币）、`commands`（`%player%`、`%streak%`）、`broadcast: true`。断签超过 `reset-after-hours`——连签从 1 重新开始，奖励可再次获得。占位符 `%ibeco_daily_next_milestone%`——下一个奖励的天数。
+```yaml
+daily:
+  milestones:
+    7: {amount: 1000}
+    30: {amount: 50, currency: rubies, commands: ["lp user %player% permission settemp kits.streak true 7d"], broadcast: true}
+```
 
 <p align="center">
 <a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="380"></a>
@@ -955,12 +963,25 @@ subscriptions:
 
 **一次多行与固定全息图（1.4.2）。** `/ibholo text virus add &f探索一个新世界！\n&e火车 • 船 • 交通\n&a你的冒险从这里开始！` 一条命令添加三行（行之间用 `\n`）。一条命令设置多项：`/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`。聊天消息最多 256 个字符 —— 长列表请分成两条命令。默认全息图会转向每个玩家；`/ibholo set <名称> facing fixed` 将其固定为面向你所站的位置（站到它前面再输入命令），`facing north|south|east|west` 或角度数 —— 按方位，`facing vertical` —— 只左右转，`facing player` —— 恢复跟随。
 
+**个人全息图与玩家自己的头颅（1.4.5）。** `/ibholo set <name> personal on` — 每个玩家看到自己语言的全息图（`{t:键}` 文本）和自己的 PlaceholderAPI 数值。`off` — 所有人共用一个，`default` — 按模板。设置 `icon PLAYER_HEAD` 后，每个人在上方看到**自己的头颅**。出生点欢迎牌示例：
+```
+/ibholo create hello custom
+/ibholo set hello personal on icon PLAYER_HEAD icon-motion none facing fixed click command:kit start
+/ibholo text hello title &a{t:hs-welcome} MyServer
+/ibholo text hello add &6%player_name%
+/ibholo text hello add &f{t:hs-deaths} = %statistic_deaths%
+/ibholo text hello add &b{t:hs-kit-click}
+```
+`facing fixed` — 全息图固定不动，朝向你输入命令时所站的位置。现成文本在 `lang/<语言>.yml`： `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc` — 可修改或添加自己的键。
+
 关闭全部动画：`holograms.animations: false`。文字、颜色、图标和自定义模板都在 `holograms-templates.yml` 中 —— 每行可使用 `{anim:…}`、`{bar:…}`、`{if:…}` 和 `%占位符%`；文件内有完整说明。
 
 <a id="personal-holograms"></a>
 **个人全息图**
 
 `balance`、`daily`、`welcome` 以及任何设置了 `personal: true` 的模板，会向每位玩家显示他自己的数据：同一个全息图，每人看到自己的余额、连签和名字。任何玩家占位符都可用，包括其他插件的 PlaceholderAPI 占位符。
+
+**1.4.5：任何全息图都可以设为个人全息图**——`/ibholo set <名称> personal on`（`off`——所有人看到同一个，`default`——按模板）。每个人都以自己的语言、自己的占位符看到它。配合 `icon PLAYER_HEAD`，每位玩家都会看到带自己皮肤的 **自己的头**。即使 `animation: false`，图标仍按 `icon-motion` 运动。出生点看板的 10 语言现成文本：`hs-welcome`、`hs-deaths`、`hs-kit-click`、`hs-kit-buy`、`hs-click`、`hs-play-friends`、`hs-back-spawn`、`hs-scoreboard`、`hs-auction`、`hs-auction-desc`。
 
 <a id="hologram-buttons"></a>
 **可点击全息图与按钮**
@@ -986,12 +1007,15 @@ subscriptions:
 
 <p align="center"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="560"></a><br><sub>登录欢迎</sub></p>
 
+**离线服务器上的真实皮肤头像（1.4.5）。** 欢迎语中的头像使用玩家在服务器上的皮肤（CMI、SkinsRestorer）——不再是史蒂夫。欢迎语最多等待 `join-message.head.wait-seconds`（5）秒获取皮肤；没有皮肤则用 `join-message.head.url` 的图片，再不行用史蒂夫。
+
 <a id="public-top"></a>
 ### 公开排行榜与通知
 
 - **公开排行榜** —— 面向玩家的 `http://<服务器-ip>:8156/`：总榜、周榜和日榜，货币和地图标签页，头像。无需登录，只显示名字和金额。
 - **通知** —— 收到钱时在快捷栏上方显示 `+500$` 并播放声音。
 - **NPC 与按钮** —— 在 Citizens、FancyNpcs 或 DecentHolograms 中用控制台命令 `ibe open %player% bank|top|shop|daily`。
+- **排行页面上的头像（1.4.5）**——`public-top.head-source: skin`：按玩家皮肤生成头像，由页面自行提供（`/head/<uuid>.png`）并记在 `heads.yml` 中。`url`——与以前一样只用 `head-url`。
 
 <a id="bedrock"></a>
 ### Bedrock 菜单
@@ -1144,6 +1168,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - 收购商（`ore-buyer`、`hunter`……）只收购：玩家右键出售自己的矿石或掉落物；左键点击此类商品会提示。
 - 使用商人所在地图的货币。购买的钱进入国库（`buy-to-treasury`）；收购付出的是新货币或由国库支付（`sell-from-treasury`）。
 - `traders.yml` 中每件商品可设：`stock` 和 `restock-minutes`、每位玩家的 `daily-limit`、`permission`、浮动收购价（每卖出 `price-drop-step` 件降 `price-drop-percent`，不低于 `price-min-percent`，每小时回升）。
+- **1.4.5：** 大量购买时售价上涨：每买入 `price-rise-step` 个上涨 `price-rise-percent`，最高 `price-max-percent`（默认 200%），每小时恢复。`traders.floating-prices: false`——所有商人价格固定。
 
 <a id="trader-merchant"></a>
 ### 村民交易窗口 —— 以物换物
@@ -1741,6 +1766,8 @@ economy-events:
 
 **「≡ 主菜单」按钮（1.4.4）。** 从主菜单打开的箱子菜单——银行、历史、管理菜单的玩家列表、商店、各种列表——左下角都有一个指南针：点一下回到主菜单，并回到你来时的分区（普通或 **管理**）。例子：**管理** → **玩家** → 头颅列表 → 指南针 → 回到管理分区。在玩家余额窗口中，箭头仍然返回玩家列表。按钮只放在空格子里；用 `menu.home-button: false` 关闭。
 
+**按钮顺序与分页（1.4.5）。** 没有格子编号：按钮按 `menu.buttons`（以及 `menu.admin.buttons`）中的顺序排列，隐藏的按钮不占位置。想让你的按钮排第三？就把它写在列表第三位。对话窗口显示所有按钮并可滚动。箱子每页显示 28 个按钮（4 行 × 7）；更多时会出现分页：左下角「← 上一页」，右下角「下一页 →」，标题中显示页码。28 个及以下没有箭头。例子：25 个标准按钮 + 5 个自定义 = 30 → 第 1 页 28 个，第 2 页 2 个。
+
 **管理按钮与权限.** 首先需要 `ibeconomy.menu.admin`（没有它就没有 **管理** 按钮，`/ibmenu admin` 也打不开），然后每个按钮各有权限 —— 没有权限就看不到按钮。`ibeconomy.admin` 包含全部（和 OP 一样）。
 
 | 按钮 | 权限 |
@@ -1780,6 +1807,509 @@ menu:
 想要更短的命令？设置 `menu.command: menu` 或 `menu.aliases: [menu, m]` —— 这样 `/menu` 也能用（前提是没有其他插件占用）。
 
 → [设置](CONFIG.zh.md#main-menu)
+
+
+---
+
+<a id="custom-menus"></a>
+## 23. 自定义菜单（替代 DeluxeMenus）
+
+自定义菜单就是你自己设计的箱子窗口：哪个格子放什么物品、写什么字、点击后做什么。不再需要 DeluxeMenus——**它的文件在这里可以直接使用**。
+
+**存放位置。** `plugins/IBEconomy/menus/` 文件夹。一个文件 = 一个菜单，菜单名 = 文件名：`menus/donate.yml` → 菜单 `donate`。支持子文件夹：`menus/shop/ores.yml` → 菜单 `ores`。1.4.5 首次启动时会生成四个现成菜单：
+
+| 文件 | 内容 | 打开方式 |
+|---|---|---|
+| `main.yml` | 服务器主菜单：职业、加成、任务、通行证、每日奖励、邀请、彩票、商店、拍卖、/sell、邮件、赌场、出生点和大厅按钮。其余经济功能（银行、转账、兑换、存款……）——「IB Economy」按钮（`/ibmenu`）。示例按钮仅管理员可见。关闭的功能会自动隐藏。 | `/ibm` |
+| `hub.yml` | 大厅菜单：选择游戏模式（Survival、Anarchy、SkyBlock、Creative、Mini-games 世界按钮——请改成你的地图命令）、每日奖励、「主菜单」和「IB Economy 菜单」。大厅里的星星打开它（菜单物品）。 | `/hubmenu` |
+| `shop-example.yml` | 2 页商店示例：矿物、食物、用红宝石购买的物品。 | `/ibmenus open shop-example` |
+| `example.yml` | **教程**：每个选项都有英文和俄文注释。从这里开始。 | `/ibexample` |
+
+**现成菜单就是你的模板。** 插件只在 `menus/` 中放一次；之后就是普通文件——随意修改。每次修改后——`/ibmenus reload`。
+- **删除按钮**——删掉整个块：按钮名那一行（如 `lottery:`）及其下所有缩进行。
+- **移动按钮**——改 `slot:`（0–53，第一行 0–8）。
+- **改文字**——用自己的文字替换 `{t:键}`，或在 `lang/<语言>.yml` 中改键的内容。
+- **改图标**——`material: DIAMOND` 或 `basehead-...` 头颅。
+- **添加按钮**——复制任意按钮，起新名并给空的 `slot`。
+- **自己的菜单**——在 `menus/` 新建文件（见下方步骤）或复制 `main.yml`。
+
+**插件如何跟踪现成菜单（`menus/.installed` 文件）。** 这是服务列表，不用动。**未修改**的菜单会随插件更新自动替换；**修改过**的不再被动；**删除**的不会再出现。恢复出厂版本：删除菜单文件及其在 `.installed` 中的那一行，然后 `/ibmenus reload`。
+
+**菜单和按钮权限（LuckPerms 或任意权限插件）。**
+- **整个菜单**——在菜单文件中写 `permission: menu.vip`：只有拥有该权限的玩家能打开（`/lp group vip permission set menu.vip true`）。`permission-message`——自定义拒绝文字。
+- **单个按钮**——按钮上的 `permission:`：仅有权限者可见。加 `!` 则相反，仅 **没有** 权限者可见。
+- **条件**——按金钱、物品、经验、占位符决定按钮显示、点击或打开菜单。
+- 管理员可用 `/ibmenus open <菜单> [玩家]` 打开任意菜单（`ibeconomy.menus.admin`）。
+```yaml
+# menus/vip.yml — the whole menu only for VIPs
+command: vipmenu
+title: "&d&lVIP"
+rows: 3
+permission: menu.vip                 # /lp group vip permission set menu.vip true
+permission-message: "&cVIP only: /donate"
+items:
+  fly:
+    slot: 11
+    material: FEATHER
+    name: "&bFly"
+    permission: group.vip            # the button is seen only with this permission
+    actions:
+      any: ["[player] fly", "[close]"]
+  buy-vip:
+    slot: 13
+    material: DIAMOND
+    name: "&eBuy VIP"
+    permission: "!group.vip"         # "!" — seen only WITHOUT the permission
+    actions:
+      any: ["[open] donate"]
+```
+
+**命令**
+
+| 命令 | 作用 | 权限 |
+|---|---|---|
+| `/ibmenus open <菜单>` | 为自己打开菜单 | 菜单自身的 `permission:` |
+| `/ibmenus open <菜单> <玩家>` | 为玩家打开菜单（控制台、其他插件的 NPC） | `ibeconomy.menus.admin` |
+| `/ibmenus list` | 菜单及其命令列表 | `ibeconomy.menus.admin` |
+| `/ibmenus reload` | 编辑后重新加载文件（并注册新命令） | `ibeconomy.menus.admin` |
+
+全息图、商人 NPC、`/ibmenu` 按钮：动作 `open:<菜单>`——例如 `/ibholo set welcome click open:main`、`/ibtrader set bob action open:donate`。Citizens NPC：控制台命令 `ibmenus open donate %player%`。
+
+**第 1 步：空菜单。** 创建 `menus/donate.yml`：
+```yaml
+command: donate            # /donate opens the menu (a list works too: [donate, d])
+title: "&6&lDonate"        # window title: &colours, &#FF8800, <gradient:#ff0000:#ffff00>text</gradient>
+rows: 3                    # 1-6 rows (or size: 27)
+frame: ORANGE_STAINED_GLASS_PANE   # a frame around the edges (or "" — none)
+items: {}
+```
+输入 `/ibmenus reload`，然后 `/donate`——会打开一个带边框的空窗口。
+
+**第 2 步：按钮。** 格子从 0 开始计数：第一行 0–8，第二行 9–17，第三行 18–26，依此类推直到 53。
+```yaml
+items:
+  vip:
+    slot: 13
+    material: DIAMOND
+    name: "&b&lVIP for 30 days"
+    lore:
+      - "&7Prefix, /fly, /kit vip"
+      - ""
+      - "&ePrice: &f300 rubies"
+    glow: true
+    price: "300 rubies"          # taken before the actions; "500" — the primary currency
+    actions:
+      any:
+        - "[console] lp user %player% parent addtemp vip 30d"
+        - "[message] &aYou bought VIP!"
+        - "[sound] ENTITY_PLAYER_LEVELUP"
+        - "[close]"
+```
+红宝石不够时，玩家会收到提示，什么都不会执行。
+
+**不同的点击。** 在 `actions:` 中可设置 `left`（左键）、`right`（右键）、`shift-left`、`shift-right`、`middle`（中键）和 `any`（其他所有）：
+```yaml
+  warp:
+    slot: 11
+    material: COMPASS
+    name: "&aTeleports"
+    actions:
+      left: ["[player] spawn", "[close]"]
+      right: ["[open] warps"]
+```
+
+**所有动作**
+
+| 动作 | 作用 |
+|---|---|
+| `[player] 命令` | 以玩家身份执行命令 |
+| `[console] 命令` | 以控制台执行命令（`%player%` 为玩家名） |
+| `[message] 文本` · `[broadcast] 文本` | 发给玩家 · 发给所有人 |
+| `[actionbar] 文本` · `[title] 标题;副标题` | 快捷栏上方文字 · 屏幕标题 |
+| `[sound] 声音 [音量] [音调]` | 播放声音（`UI_BUTTON_CLICK`、`ENTITY_PLAYER_LEVELUP`……） |
+| `[open] 菜单` | 打开另一个菜单（等同 DeluxeMenus 的 `[openguimenu]`） |
+| `[back]` | 返回上一个菜单 |
+| `[next-page]` · `[prev-page]` | 下一页 · 上一页 |
+| `[close]` · `[refresh]` | 关闭 · 重绘（刷新余额） |
+| `[action] 动作` | 任意 IB Economy 动作：`bank`、`pay`、`history`、`auction`、`mail`、`jobs`、`boosters`、`daily`、`quests`、`pass`、`top`、`casino:crash`、`case:donate`、`trader:<id>`、`job:<职业>`、`menu`…… |
+| `[takemoney] 500 [货币] [地图]` · `[givemoney] 500 [货币] [地图]` | 扣钱 · 给钱（不写货币为主货币，不写地图为玩家所在地图） |
+| `[giveexp] 100` · `[takeexp] 5L` | 经验（`L` 表示等级） |
+| `[chat] 文本` | 让玩家在聊天中发言 |
+
+动作前可以加 `<delay=20>`（等待 20 tick = 1 秒）和 `<chance=50>`（50% 概率执行）：`"<delay=40><chance=10>[givemoney] 1000"`。
+
+**占位符。** 名称、描述和动作中可用 `%player%` 及任意 PlaceholderAPI 占位符。我们的 `%ibeco_…%` **即使没有 PlaceholderAPI 也能用**：`%ibeco_balances%`、`%ibeco_balance_rubies_formatted%`、`%ibeco_daily_streak%`、`%ibeco_jobs%`、`%ibeco_booster%`……`{t:键}` 文本来自玩家语言的 `lang/<语言>.yml`——一个菜单同时支持 10 种语言。`update-interval: 10`——每 10 秒重绘窗口。
+
+**物品与头颅**
+- `material: DIAMOND`——任意物品；`amount: 16`——数量。
+- `head-self`——玩家自己的头颅**带皮肤**（离线服务器也可以），`head-Notch`——按玩家名，`basehead-<base64>`——来自头颅网站（minecraft-heads.com 的「Value」字段），`texture-<id>`——按纹理 id。
+- `enchantments: ["sharpness;5"]`、`glow: true`、`hide-attributes: true`、`hide-flags: true`、`model-data: 1001`（资源包 CustomModelData）、`item-model: "mypack:coin"`（1.21.4+）。
+- `slots: [0, 8, "45-53"]`——一个图标放在多个格子（边框、条纹）。
+
+**谁能看到按钮**
+- `permission: group.vip`——有权限才显示；`permission: "!group.vip"`——**没有**权限才显示（例如购买后消失的「购买 VIP」按钮）。
+- `feature: jobs`——仅当该 IB Economy 功能在 config.yml 中开启时显示。
+- 同一格两个图标——显示第一个符合条件的，顺序由 `priority` 决定（越小越优先）。参见 `example.yml` 中的 `daily-ready` 和 `daily-wait`。
+
+**条件（同 DeluxeMenus）。** `view-requirement`——是否显示图标，`click-requirement`（或 `left-click-requirement`……）——能否点击，`open-requirement`——能否打开菜单：
+```yaml
+  trade:
+    slot: 15
+    material: EMERALD
+    name: "&a10 emeralds → 1000$"
+    click-requirement:
+      requirements:
+        emeralds:
+          type: has item
+          material: EMERALD
+          amount: 10
+          deny-commands: ["[message] &cYou need 10 emeralds"]
+    actions:
+      any: ["[console] clear %player% emerald 10", "[givemoney] 1000"]
+```
+类型：`has permission`、`has money`（`amount`、`currency`）、`has item`（`material`、`amount`）、`has exp`（`amount`、`level: true`）、`string equals`、`string equals ignorecase`、`string contains`、`regex matches`、比较 `>=` `<=` `==` `!=` `>` `<`（字段 `input` 和 `output`）。类型前加 `!` 表示取反：`"!has permission"`。`deny-commands`——失败时，`success-commands`——成功时，`optional: true`，`minimum-requirements: 2`。
+
+**商店商品。** 带 `shop:` 的图标自动成为商品——价格说明会自动加到描述里：
+```yaml
+  diamond:
+    slot: 22
+    material: DIAMOND
+    shop: {buy: 500, sell: 350}           # buy for 500, sell back for 350
+  totem:
+    slot: 31
+    material: TOTEM_OF_UNDYING
+    shop: {buy: 25, sell: 0, currency: rubies, stack: 1}   # only sold, for rubies, one at a time
+```
+左键——买 1 个，Shift+左键——买一组（`stack`，默认 64），右键——卖 1 个，Shift+右键——卖一组，中键——卖出背包里**全部**该物品。`buy: 0`——不出售，`sell: 0`——不收购。钱来自玩家所在地图（分地图货币）或共享余额（红宝石）。带名字或附魔的物品不收购。
+
+**浮动价格**（config.yml 中 `custom-menus.dynamic-prices.enabled: true`）：每买入 `step`（64）个，价格上涨 `change-percent`（5%），最高 `max-percent`（200%）；每卖出 64 个下降，最低 `min-percent`（50%）。每小时按 `recover-percent-per-hour`（10%）恢复。描述中显示「▲ 价格 +10%（需求旺）」。`per-map: true`——每张地图价格独立。
+
+**分页。** 图标设 `page: 2` 即在第 2 页，`page: 0`——每页都显示。翻页按钮使用 `[prev-page]` 和 `[next-page]`。标题中可用 `{page}` 和 `{pages}`。现成示例——`shop-example.yml`。
+
+**从 DeluxeMenus 迁移——3 步**
+1. 把 `plugins/DeluxeMenus/gui_menus/` 里的文件复制到 `plugins/IBEconomy/menus/`。
+2. 删除 DeluxeMenus（否则两者会争夺相同命令），重启（或 `/ibmenus reload`）。
+3. 用原来的命令（`open_command`）打开菜单。支持：`menu_title`、`open_command`、`size`、`items`、`material`（及 `basehead-`）、`slot`/`slots`、`display_name`、`lore`、`left_click_commands`、`right_click_commands`、`shift_*`、`middle_click_commands`、`*_requirement`、`view_requirement`、`open_requirement`、`priority`、`[player]`、`[console]`、`[message]`、`[openguimenu]`、`[close]`、`[refresh]`、`[sound]`、`[takemoney]`、`[givemoney]`、`<delay=>`。不支持：菜单参数（`args`）、`[connect]`（BungeeCord）和 `javascript` 条件。建议：用 `[takemoney]`/`[console] give`/`checkitem` 做的「收购」商品改成 `shop: {buy, sell}`——1 行代替 60 行。
+
+**无需 NPC 的收购商。** 动作 `trader:<模板>` 可直接从菜单打开商人模板的商店，无需 NPC，按玩家所在地图结算：`[action] trader:ore-buyer`、`trader:farmer`、`trader:fisher`、`trader:hunter`、`trader:lumberjack`、`trader:blacksmith`。价格和商品来自 `traders-templates.yml`。
+
+**返回、命令检查与现成菜单更新。** `[back]` 返回来源菜单，翻页后也一样；用命令打开的菜单则返回主菜单（`menu.home-menu`）。条件 `type: has command` + `command: hub` 仅在服务器有该命令时显示按钮——例如仅在存在 `/warp` 时显示传送点按钮。
+
+**无需其他插件的出生点、大厅和世界。** `[action] spawn`——有 `/spawn` 命令（CMI、EssentialsX）就用它，否则传送到当前世界出生点（用 `/setworldspawn` 设置）。`[action] hub`——有 `/hub` 就用它，否则传送到 `menu.hub-world` 中的世界（默认 `hub`，不区分大小写）。`[action] world:survival`——前往任意世界；`hub.yml` 的世界按钮即如此。按钮命令不存在时，管理员会在聊天中看到提示。未修改的现成菜单会随插件更新；修改或删除的不会被动。`example` 与 `shop-example` 仅对管理员开放（`ibeconomy.menus.admin`）。
+
+**Bedrock。** Bedrock 玩家（Geyser）会以带按钮的表单形式看到同样的菜单。
+
+**主菜单与 IB Economy——如何切换。** 两个不同的菜单：**「主菜单」**（`/ibm`，文件 `menus/main.yml`）——玩家日常使用的功能；**「IB Economy」**（`/ibmenu`）——所有经济功能。主菜单里有「IB Economy」按钮，`/ibmenu` 里有「主菜单」按钮（`menu.buttons.main-menu`）。银行、加成、职业、历史等菜单左下角的「≡ 主菜单」按钮通往 `menu.home-menu` 指定的菜单（默认 `main`）；`""`——通往 `/ibmenu`。`main` 中的「菜单示例」「商店示例」「管理」按钮**仅管理员可见**。
+
+**大厅与金钱。** 在无收入地图（`no-income-maps`，通常是大厅）菜单不会发放该地图的货币：未指定地图的 `[givemoney]` 和出售 `shop:` 商品会提示「此处无法赚钱」。指定地图发放：`[givemoney] 100 dollars virus`。
+
+**按玩家语言显示名称。** 在菜单中写 `{t:键}`——文本来自 `lang/<语言>.yml`。现成的键：`cmx-main`、`cmx-classic`、`cmx-title-modes`、`cmx-title-hub`、`cmx-title-survival`、`cmx-title-anarchy`、`cmx-title-map`、`cmx-title-warps`、`cmx-shop`、`cmx-spawn`、`cmx-hub`、`cmx-rtp`、`cmx-go-world`、`cmx-click-go`、`cmx-back`、`cmx-close`……（完整列表见 `lang/zh.yml` 末尾的 `cmx-` 行）。
+
+→ [设置](CONFIG.zh.md#custom-menus)
+
+<a id="jobs"></a>
+## 24. 职业
+
+玩家入职后，正常游戏即可获得金钱和职业经验：砍树、挖矿、收割、打猎、钓鱼。等级越高，报酬越高。
+
+**内置职业**
+
+| 职业 | 付费项目 | 示例 |
+|---|---|---|
+| 伐木工（`woodcutter`） | 破坏原木、菌柄、木头 | 橡木 1.5$ |
+| 矿工（`miner`） | 石头、深板岩、所有矿石 | 钻石矿 20$，深层钻石矿 25$，远古残骸 50$ |
+| 农夫（`farmer`） | 收割**成熟**作物：小麦、胡萝卜、马铃薯、甜菜、下界疣、可可、南瓜、西瓜、甘蔗 | 南瓜 1.5$ |
+| 猎人（`hunter`） | 击杀敌对生物 | 末影人 8$，唤魔者 25$，其他 1$ |
+| 渔夫（`fisher`） | 用钓竿钓鱼 | 热带鱼 12$ |
+
+**玩家如何入职**
+- `/jobs`——职业菜单：报酬和你的等级。**左键**——入职，对自己的职业**右键**——辞职。
+- `/jobs join miner`、`/jobs quit miner`。
+- **通过 NPC。** 管理员站在原地放置雇主：`/ibtrader create forester job-woodcutter`（还有 `job-miner`、`job-farmer`、`job-hunter`、`job-fisher`）。玩家点击 NPC——入职。再次点击——显示等级和「6 秒内再次点击即可辞职」。`/ibtrader create jobs job-center`——「职业介绍所」，打开所有职业的菜单。自己的 NPC：`/ibtrader set <id> action job:farmer`。
+
+**金钱与等级**
+- 金钱为 `jobs.currency` 货币（留空为主货币），发放到玩家工作所在地图。每分钟以一条历史记录结算一次（退出时也结算），快捷栏上方显示 `矿工 +20$ | 经验 120/300`。
+- 经验：每 1$ 报酬获得 `xp-per-money` 经验。升到 2 级需要 `xp-base`（100），之后为 `xp-base × 等级^xp-power`。上限 `max-level`（50）。
+- 每级增加 **+5%** 报酬（`level-bonus-percent`）：11 级矿工多赚 50%。
+- 升级奖励为命令：
+```yaml
+jobs:
+  list:
+    miner:
+      level-commands:
+        10: ["give %player% diamond_pickaxe 1", "broadcast %player% is a level 10 miner!"]
+        25: ["lp user %player% permission set kits.miner true"]
+```
+- 加成（`applies-to: jobs`）和「金钱 ×2」活动同样作用于职业。
+
+**限制与保护**
+- `max-jobs: 1`——同时可有的职业数；按权限增加：`max-jobs-permissions: {ibeconomy.jobs.vip: 2}`。
+- `rejoin-cooldown-minutes: 30`——辞职后 30 分钟才能入职新职业。
+- `keep-level: true`——辞职后回来等级保留。
+- 不付费：玩家放置的方块、未成熟作物、刷怪笼和刷怪蛋生物、创造模式、`disabled-maps` 中的地图（大厅）。
+
+**自定义职业**——加入 `jobs.list`：
+```yaml
+    builder:
+      name: "&e&lBuilder"
+      description: "&7Place blocks — get money"
+      icon: BRICKS
+      place:
+        "*": 0.05          # any block
+        "*_CONCRETE": 0.2  # any concrete
+```
+工作类型：`break`、`harvest`、`kill`、`fish`、`place`。键为物品/方块/生物；`*_LOG` 为通配，`*` 为其他所有。
+
+占位符：`%ibeco_jobs%`、`%ibeco_job_miner_level%`、`%ibeco_job_miner%`（true/false）。
+
+→ [设置](CONFIG.zh.md#jobs)
+
+<a id="boosters"></a>
+## 25. 加成
+
+加成就是「30 分钟内收益 ×2」。作用于刷怪/挖矿收入、`/sell` 和职业（`applies-to: [earnings, sell, jobs]`）。
+
+**玩家：** `/booster`——菜单：当前生效的加成、所有加成的价格和时长，点击购买。`/booster buy x2`。
+
+**现成加成：**
+
+| id | 倍率 | 时长 | 价格 |
+|---|---|---|---|
+| `x1_5` | ×1.5 | 30 分钟 | 5000 普通货币 |
+| `x2` | ×2 | 30 分钟 | 15000 普通货币 |
+| `x2-rubies` | ×2 | 60 分钟 | 30 红宝石 |
+
+**自定义加成**——在 `boosters.list` 中：
+```yaml
+boosters:
+  list:
+    x5-global:
+      name: "&6&lBooster ×5 for everyone"
+      multiplier: 5           # any: 1.5, 2, 3, 5, 10
+      minutes: 15
+      price: 500
+      currency: rubies        # empty — the primary currency (the money of the player's map)
+      global: true            # for the whole server: every player, announced in chat
+      icon: NETHER_STAR
+      permission: ""          # needed to buy (empty — everyone)
+```
+**规则：** 再次购买相同倍率——时长叠加；更大的——替换；更大的生效期间不能买更小的。`stack: true`——个人与全服相乘（×2 × ×2 = ×4），`false`——取较大者。`to-treasury: true`——加成收入进入国库。
+
+**管理员：** `/booster give <玩家> <id> [分钟]`——发放（投票奖励、赞助），`/booster clear <玩家>`——移除。
+
+占位符：`%ibeco_booster%`、`%ibeco_booster_left%`、`%ibeco_booster_global%`、`%ibeco_booster_global_left%`、`%ibeco_booster_total%`。全息图、NPC、按钮：动作 `boosters`。
+
+→ [设置](CONFIG.zh.md#boosters)
+
+<a id="top-statues"></a>
+## 26. 排行雕像
+
+带有最富玩家皮肤的盔甲架，并显示名次、名字、金额。排行变化时自动更新。
+
+**放置三座雕像的领奖台**
+1. 站在**第 1 名**的位置，**面向玩家走来的方向**（雕像会朝同一方向）。
+2. 输入 `/ibstatue podium spawn`。
+3. 出现三座雕像：第 1 名在你站的位置（金甲），第 2 名在其左侧（铁甲），第 3 名在右侧（青铜），以正面观看为准。间距——`podium-spacing`（2 格），各自高度——`podium-heights: [0.5, 0.25, 0]`。
+
+**其他命令**（权限 `ibeconomy.statues.admin`）
+
+| 命令 | 作用 |
+|---|---|
+| `/ibstatue podium <名称> [货币] [地图\|-] [stand\|head]` | 一次放三座（`<名称>-1`、`-2`、`-3`） |
+| `/ibstatue set <名称> <名次> [货币] [地图\|-] [stand\|head]` | 任意名次的一座雕像：`/ibstatue set fourth 4` |
+| `/ibstatue move <名称>` | 把雕像移到你站的位置 |
+| `/ibstatue remove <名称>` | 移除雕像（领奖台——三座都移除） |
+| `/ibstatue list` · `/ibstatue update` | 列表 · 立即更新 |
+
+示例：`/ibstatue podium rich rubies`——红宝石排行；`/ibstatue podium anarchy dollars anarchy`——即使雕像在大厅也显示无政府地图的美元排行；`/ibstatue podium heads - - head`——用大头颅代替盔甲架。
+
+**外观**（config.yml 中的 `top-statues`）：`style: stand` 或 `head`（`head-scale`），`armor: false`——不穿盔甲，`lines`——文字（`{color}`、`{place}`、`{name}`、`{amount}`、`{currency}`、`{map}`），`colors`——各名次颜色。皮肤来自 `heads.yml`——玩家进服时插件会记住皮肤，因此离线服务器也能显示真实面孔。空名次显示骷髅头和「暂无」。
+
+**大厅里的雕像。** 在没有自己货币的地图（大厅）需指定显示哪张地图的排行：`/ibstatue podium spawn dollars virus`。不写地图时命令会列出地图。
+
+**领奖台数量不限，任何地图都可以。** 每组三座雕像有自己的名称；新建的永远不会移除旧的（和全息图一样）。最简单是不写名称：`/ibstatue podium`——名称和货币取自你所在的地图。在大厅中指定要显示哪张地图，并用 `-` 代替名称：`/ibstatue podium - dollars virus`、`/ibstatue podium - dollars old`。名称已被占用——新雕像会加编号（`virus_2`），旧的保持原位；插件会告知新名称。移动：`/ibstatue move <名称>`；删除：`/ibstatue remove <名称>`；列表：`/ibstatue list`。
+
+→ [设置](CONFIG.zh.md#top-statues)
+
+
+---
+
+<a id="menu-items"></a>
+## 27. 菜单物品（替代 ItemJoin）
+
+IB Economy 会自己给玩家一个快捷栏物品，用来打开菜单——就像 ItemJoin 插件。每张地图都可以有自己的物品：大厅里的星星打开大厅菜单，生存服打开生存菜单，无政府服打开无政府菜单。右键、左键或在背包中点击都能打开菜单。之后可以删除 ItemJoin。
+
+**开箱即用，无需设置**
+- 在 `hub`、`lobby`、`spawn` 世界，玩家快捷栏最后一格（第 9 格）有 **「大厅菜单」** 之星——打开 `menus/hub.yml`（`/hubmenu`）。
+- 其他所有世界——**「主菜单」** 指南针——打开 `menus/main.yml`（`/ibm`）。
+- 进入、切换世界和重生后发放。无法丢弃、移动、放置或放进箱子；死亡不掉落，重生后归还。
+- 名称和描述使用玩家的语言（`{t:键}`）。
+
+`config.yml` 中是这样写的（升级到 1.4.5 时 `menu-items` 段会自动添加）：
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub, lobby, spawn]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&l{t:cmx-title-hub}"
+      lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
+      open: hub
+    main:
+      worlds: ["*"]
+      slot: 8
+      material: COMPASS
+      name: "&e&l{t:cmx-main}"
+      lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
+      open: main
+```
+
+**第 1 步：查出世界名.** 物品绑定的是 **世界**，不是 IB Economy 的地图。世界名就是它的文件夹名（`hub`、`world`、`survival_nether`……）。查看方式：`/mv list`（Multiverse）、服务器文件夹，或点一个不存在的世界按钮——插件会列出全部世界。一张地图通常有 3 个世界：普通、`_nether`、`_the_end`——三个都写上。
+
+**第 2 步：每张地图一个物品.** 下面是有大厅、生存和无政府的服务器示例。每个物品是 `items:` 下的一个块，块名随意。`survival-menu` 和 `anarchy-menu` 是你在 `menus/` 中的文件（按「自定义菜单」创建，或复制 `main.yml` 修改）。
+```yaml
+menu-items:
+  enabled: true
+  items:
+    hub:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: "&b&lHub"
+      open: hub
+    survival:
+      worlds: [survival, survival_nether, survival_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&a&lSurvival"
+      lore: ["&7Shop, jobs, warps"]
+      open: survival-menu        # menus/survival-menu.yml
+    anarchy:
+      worlds: [anarchy, anarchy_nether, anarchy_the_end]
+      slot: 8
+      material: NETHER_STAR
+      name: "&c&lAnarchy"
+      open: anarchy-menu         # menus/anarchy-menu.yml
+    main:
+      worlds: ["*"]              # every other world
+      slot: 8
+      material: COMPASS
+      name: "&e&lMain menu"
+      open: main
+```
+保存后输入 `/ibe reload`（或重启）——玩家立刻获得新物品。
+
+**插件如何选择物品**
+- 对每个格子，先找 `worlds` 中直接写了玩家所在世界的物品。
+- 没有的话，取同一格子 `worlds: ["*"]` 的物品。所以 `"*"` 表示「其他所有世界」。
+- `except-worlds`——这些世界永远不发。
+- 不同格子的物品互不影响。
+- 切换世界——旧物品被收回，发放新世界的物品。
+
+**单个物品的设置（`menu-items.items.<名称>`）**
+
+| 设置 | 作用 |
+|---|---|
+| `worlds` | 发放的世界；`"*"`——其他世界 |
+| `except-worlds` | 不发放的世界 |
+| `slot` | 0–8 快捷栏（8 为最后一格），9–35 背包 |
+| `material` | `NETHER_STAR`、`COMPASS`、`CLOCK`…… |
+| `name` · `lore` | 名称与描述：`&` 颜色、`&#FF8800`、`{t:键}`、占位符 |
+| `glow` · `model-data` | 发光 · 资源包 CustomModelData |
+| `open` | 打开哪个菜单：`menus/` 中的文件名，不带 `.yml` |
+| `action` | 代替 `open`——任意动作：`menu`、`jobs`、`bank`、`"command: spawn"`、`world:survival` |
+| `permission` | 仅拥有此权限者获得 |
+| `enabled` | `false`——暂时关闭 |
+
+**通用设置（`menu-items`）**
+
+| 设置 | 默认 | 作用 |
+|---|---|---|
+| `enabled` | `true` | 开/关 |
+| `give-on` | `[join, world-change, respawn]` | 何时发放 |
+| `delay-ticks` | `4` | 进入后延迟（20 = 1 秒） |
+| `held-slot` | `-1` | 发放后选中的格子（`-1` 不动） |
+| `protect` | `true` | 不可丢弃/移动；死亡不掉落 |
+| `left-click` | `true` | 左键也能打开 |
+| `open-from-inventory` | `true` | 背包中点击也能打开 |
+| `replace-old-items` | `true` | 替换该格中 ItemJoin 的旧物品 |
+| `disabled-gamemodes` | `[SPECTATOR]` | 不发放的游戏模式 |
+
+**更多示例（加到 `items:` 下）.** 带传送点命令的指南针、仅 VIP 的箱子、除活动世界外到处都有的经济菜单金锭：
+```yaml
+    # a compass in slot 1 that runs a command, in every world
+    warps:
+      worlds: ["*"]
+      slot: 0
+      material: COMPASS
+      name: "&6Warps"
+      action: "command: warp"
+    # an item only VIPs get
+    vip-kit:
+      worlds: ["*"]
+      slot: 7
+      material: CHEST
+      name: "&d&lVIP kit"
+      permission: group.vip
+      glow: true
+      action: "command: kit vip"
+    # the IB Economy menu (/ibmenu) in the hub, but not in the event world
+    economy:
+      worlds: ["*"]
+      except-worlds: [event]
+      slot: 4
+      material: GOLD_INGOT
+      name: "&6&lIB Economy"
+      action: menu
+```
+
+**替代了 ItemJoin 的哪些功能。** 菜单物品完全替代：任意物品、名称、描述、发光、模型、格子、世界、权限、打开或执行的内容、保护。**不替代：** 发放可保留的普通物品（首次进入礼包）、冷却及 ItemJoin 的少见功能——需要的话为此保留 ItemJoin 或礼包插件。
+
+**从 ItemJoin 迁移——逐步说明**
+1. 打开 `plugins/ItemJoin/items.yml`，按下表为每个物品在 `menu-items.items` 中建一个块。
+2. 把 ItemJoin 打开的菜单（DeluxeMenus）复制到 `plugins/IBEconomy/menus/`——原样可用。
+3. 删除 ItemJoin 并重启。玩家背包里的旧星星会自动替换（`replace-old-items`）。
+
+对应关系：`id` → `material`；`slot` → `slot`；`name` → `name`；`lore` → `lore`；`enabled-worlds` → `worlds`；打开菜单命令的 `interact` → `open: <菜单>`；其他命令 → `action: "command: <命令>"`；`permission-node` → `permission`；`itemflags`——已默认开启（`protect: true`）。
+
+ItemJoin 中的写法 → IB Economy 中的写法：
+```yaml
+# plugins/ItemJoin/items.yml (before)
+items:
+  hub-star:
+    id: NETHER_STAR
+    slot: 8
+    name: '&b&lHub menu'
+    lore: ['&7Right click']
+    enabled-worlds: hub
+    interact:
+      player: 'dm open hub_menu'
+    itemflags: inventory-modify, death-keep
+```
+```yaml
+# plugins/IBEconomy/config.yml (after)
+menu-items:
+  items:
+    hub-star:
+      worlds: [hub]
+      slot: 8
+      material: NETHER_STAR
+      name: '&b&lHub menu'
+      lore: ['&7Right click']
+      open: hub_menu           # the DeluxeMenus file copied to menus/hub_menu.yml
+```
+
+**常见问题**
+- **物品没出现。** 检查 `worlds` 中的世界名、`menu-items.enabled: true`，然后输入 `/ibe reload`。旁观者不发放。
+- **该格已有玩家物品。** 不会动它——物品放到第一个空格。
+- **菜单打不开。** `open` 中的名称须与 `menus/` 中的文件名一致。列表：`/ibmenus list`。
+- **同一世界两个物品。** 用不同的 `slot`。
+- **某个世界不要。** 把世界加入 `except-worlds`。
+- **全部关闭。** `menu-items.enabled: false`。
+
+→ [设置](CONFIG.zh.md#menu-items)
 
 ---
 
