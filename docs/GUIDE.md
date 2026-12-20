@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3: which map pays.** In the hub (`no-income-maps`) nothing is charged and no "not paid" message is shown — the payment waits until the player enters a map. `maps: [survival]` — always charge from the Survival balance, wherever the player is. With two maps (`maps: [survival, anarchy]`) the payment is still charged once: from the map the player is on, otherwise from the first one. Different claims on different maps with different prices — make two payments, one map each:
+
+<details>
+<summary><b>Example: different rent on two maps</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "Claim rent (Survival)"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "Claim rent (Anarchy)"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+Every 7 days 100$ is taken from the Survival balance and 50$ from the Anarchy balance, independently.
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>

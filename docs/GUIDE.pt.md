@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3: qual mapa paga.** No hub (`no-income-maps`) nada é cobrado e não aparece «não pago» — o pagamento espera o jogador entrar num mapa. `maps: [survival]` — sempre cobrar do saldo de Survival, esteja o jogador onde estiver. Com dois mapas (`maps: [survival, anarchy]`) a cobrança continua única: do mapa onde o jogador está, senão do primeiro. Proteções diferentes em mapas diferentes com preços diferentes — crie dois pagamentos, cada um com seu mapa:
+
+<details>
+<summary><b>Exemplo: aluguel diferente em dois mapas</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "Aluguel de proteção (Survival)"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "Aluguel de proteção (Anarchy)"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+A cada 7 dias são cobrados 100$ do saldo de Survival e 50$ do de Anarchy, separadamente.
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>

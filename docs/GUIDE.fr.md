@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3 : quelle carte paie.** Dans le hub (`no-income-maps`) rien n'est prélevé et aucun message « non payé » — le paiement attend que le joueur entre sur une carte. `maps: [survival]` — toujours prélever sur le solde de Survie, où que soit le joueur. Avec deux cartes (`maps: [survival, anarchy]`) le paiement reste unique : sur la carte où est le joueur, sinon sur la première. Des protections différentes sur des cartes différentes avec des prix différents — créez deux paiements, chacun avec sa carte :
+
+<details>
+<summary><b>Exemple : loyer différent sur deux cartes</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "Loyer de protection (Survie)"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "Loyer de protection (Anarchie)"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+Tous les 7 jours, 100$ sont prélevés sur le solde de Survie et 50$ sur celui d'Anarchie, séparément.
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>

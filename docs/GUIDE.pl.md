@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3: z której mapy pobierać.** W hubie (`no-income-maps`) nic nie jest pobierane i nie ma komunikatu „nie zapłacono” — płatność czeka, aż gracz wejdzie na mapę. `maps: [survival]` — zawsze pobieraj z salda Survival, gdziekolwiek jest gracz. Przy dwóch mapach (`maps: [survival, anarchy]`) płatność i tak jest jedna: z mapy, na której jest gracz, inaczej z pierwszej. Różne działki na różnych mapach i różne ceny — zrób dwie płatności, każdą ze swoją mapą:
+
+<details>
+<summary><b>Przykład: różny czynsz na dwóch mapach</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "Czynsz za działkę (Survival)"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "Czynsz za działkę (Anarchy)"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+Co 7 dni pobierze się 100$ z salda Survival i 50$ z salda Anarchy, niezależnie.
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>

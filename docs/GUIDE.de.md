@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3: welche Karte zahlt.** Im Hub (`no-income-maps`) wird nichts abgebucht und keine „nicht bezahlt“-Meldung gezeigt — die Zahlung wartet, bis der Spieler eine Karte betritt. `maps: [survival]` — immer vom Survival-Guthaben abbuchen, egal wo der Spieler ist. Mit zwei Karten (`maps: [survival, anarchy]`) wird trotzdem einmal abgebucht: von der Karte, auf der der Spieler ist, sonst von der ersten. Verschiedene Grundstücke auf verschiedenen Karten mit verschiedenen Preisen — zwei Zahlungen anlegen, jede mit ihrer Karte:
+
+<details>
+<summary><b>Beispiel: verschiedene Miete auf zwei Karten</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "Grundstücksmiete (Survival)"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "Grundstücksmiete (Anarchy)"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+Alle 7 Tage werden 100$ vom Survival-Guthaben und 50$ vom Anarchy-Guthaben abgebucht, unabhängig voneinander.
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>

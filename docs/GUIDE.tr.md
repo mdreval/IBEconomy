@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3: hangi harita öder.** Hub'da (`no-income-maps`) hiçbir şey kesilmez ve «ödenmedi» yazmaz — ödeme oyuncu bir haritaya girene kadar bekler. `maps: [survival]` — oyuncu nerede olursa olsun her zaman Survival bakiyesinden kes. İki haritada (`maps: [survival, anarchy]`) ödeme yine bir kez kesilir: oyuncunun bulunduğu haritadan, değilse ilkinden. Farklı haritalarda farklı araziler ve farklı fiyatlar — iki ödeme yapın, her birinin kendi haritası olsun:
+
+<details>
+<summary><b>Örnek: iki haritada farklı kira</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "Arazi kirası (Survival)"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "Arazi kirası (Anarchy)"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+Her 7 günde Survival bakiyesinden 100$, Anarchy bakiyesinden 50$ ayrı ayrı kesilir.
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>

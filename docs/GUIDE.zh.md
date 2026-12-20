@@ -759,6 +759,29 @@ subscriptions:
 ```
 </details>
 
+**1.4.3：从哪张地图扣款。** 在大厅（`no-income-maps`）里不扣款，也不显示“未支付”——等玩家进入地图后再扣。`maps: [survival]` —— 无论玩家在哪，总是从生存服的余额扣款。写两张地图（`maps: [survival, anarchy]`）时仍只扣一次：从玩家当前所在的地图扣，否则从第一张扣。不同地图上有不同领地、价格不同 —— 创建两笔付款，每笔各用一张地图：
+
+<details>
+<summary><b>示例：两张地图不同的租金</b></summary>
+
+```yaml
+subscriptions:
+  enabled: true
+  list:
+    rent-survival:
+      name: "领地租金（生存）"
+      amount: 100
+      every-days: 7
+      maps: [survival]
+    rent-anarchy:
+      name: "领地租金（无政府）"
+      amount: 50
+      every-days: 7
+      maps: [anarchy]
+```
+每 7 天分别从生存服余额扣 100$、从无政府服余额扣 50$，互不影响。
+</details>
+
 ---
 
 <a id="tops-and-screens"></a>
