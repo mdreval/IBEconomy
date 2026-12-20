@@ -31,6 +31,7 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 - [Missões](#quests)
 - [Passe de temporada](#season-pass)
 - [Eventos econômicos](#economy-events)
+- [Menu principal](#main-menu)
 - [Promoções da loja e preços do /sell](#promotions)
 - [Arquivos de moedas](#currency-files)
 - [prices.yml e shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `list.<id>.every-days` | `30` | Com que frequência. |
 | `list.<id>.to` | `treasury` | `treasury` ou `none`. |
 | `list.<id>.retry-hours` | `24` | Sem dinheiro suficiente — tentar de novo depois. |
+| `list.<id>.maps` | `[]` | 1.4.3: de qual saldo de mapa cobrar (ex. `[survival]` — onde ficam as proteções), esteja o jogador onde estiver. Vazio — o mapa atual do jogador, mas nunca no hub (`no-income-maps`): lá nada é cobrado e não aparece «não pago», o pagamento espera o jogador entrar num mapa. |
 | `list.<id>.on-success` / `on-fail` | `[]` / comandos | Comandos do console após pagar / quando o jogador não consegue pagar (por ex. tirar o cargo). |
 
 **Moedas físicas** — `/coins withdraw <valor>` dá moedas como itens, `/coins deposit [hand|all]` recebe de volta. O servidor conta as moedas emitidas, então cópias são recusadas.
@@ -949,6 +951,28 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 | `economy-events.list.<id>.shop-discount` | `0` | Desconto na loja de doações, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Baixar a vantagem do cassino em tantos %. |
 | `economy-events.list.<id>.maps` | `[]` | Só estes mapas; vazio — todos. |
+
+<a id="main-menu"></a>
+## Menu principal
+
+[Como fica](GUIDE.pt.md#main-menu).
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `menu.enabled` | `true` | Ligar/desligar. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Comando. |
+| `menu.style` | `auto` | `auto` — uma janela de diálogo do Minecraft em servidor e cliente 1.21.6+, um baú para os demais; `dialog` — sempre tentar a janela; `chest` — sempre um baú. |
+| `menu.columns` | `2` | Botões por linha na janela (1-4). |
+| `menu.button-width` | `150` | Largura do botão na janela. |
+| `menu.hide-unavailable` | `true` | Esconder botões de funções desligadas. |
+| `menu.dialog-screens` | `true` | Janelas também para funções (1.21.6+): banco, depósitos, câmbio, loteria, seguro, recompensas, contas compartilhadas, metas, recompensa diária, top. `false` — baús e chat antigos. |
+| `menu.extra-lines` | `[]` | Linhas próprias abaixo do saldo (cores `&`, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | o id | Uma ação de clique como o `click` dos hologramas: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<modelo>`... |
+| `menu.buttons.<id>.command` | — | Um comando do jogador em vez de uma ação; `{player}`, `{amount}`, `{text}` vêm de `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Campos da janela (`player`, `amount`, `text`). No baú o comando vai para a linha do chat. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Item do baú, cor do nome, nome próprio (vazio — do lang), permissão (sem permissão — sem botão). `symbol` — um símbolo antes do nome (`""` — nenhum). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | A seção de admin (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Os mesmos campos dos botões; cada um com sua permissão. |
 
 <a id="promotions"></a>
 ## Promoções da loja e preços do /sell

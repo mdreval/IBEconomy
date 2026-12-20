@@ -13,12 +13,12 @@ import org.bukkit.entity.Player;
  * Действия по клику (голограммы, торговцы, /ibe open): открыть меню плагина или выполнить команду.
  * Click actions (holograms, traders, /ibe open): open a plugin menu or run a command.
  * bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange, toprewards, bounty, sell, halloffame,
- * mapmoney, account, insurance, referral, trader:&lt;id&gt;, command:&lt;команда игрока&gt;, console:&lt;команда консоли, %player%&gt;
+ * mapmoney, account, insurance, referral, menu, deposits, trader:&lt;id&gt;, command:&lt;команда игрока&gt;, console:&lt;команда консоли, %player%&gt;
  */
 public final class Actions {
     public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
             "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
-            "auction", "mail", "quests", "pass", "events");
+            "auction", "mail", "quests", "pass", "events", "menu", "deposits");
 
     private Actions() {
     }
@@ -112,6 +112,8 @@ public final class Actions {
             case "account" -> Material.ENDER_CHEST;
             case "insurance" -> Material.SHIELD;
             case "referral" -> Material.CAKE;
+            case "menu" -> Material.COMPASS;
+            case "deposits" -> Material.EXPERIENCE_BOTTLE;
             case "trader" -> Material.EMERALD;
             case "case" -> Material.CHEST;
             case "casino" -> Material.GOLD_NUGGET;
@@ -154,12 +156,12 @@ public final class Actions {
         return NAMES.contains(name) || name.equals("trader") || name.equals("case") || name.equals("casino") || name.equals("command") || name.equals("console");
     }
 
-    private static String core(IBEconomy plugin, String key, String fallback) {
+    static String core(IBEconomy plugin, String key, String fallback) {
         var settings = plugin.settings().commands.get(key);
         return settings == null || settings.name() == null || settings.name().isBlank() ? fallback : settings.name();
     }
 
-    private static String label(Feature feature, String fallback) {
+    static String label(Feature feature, String fallback) {
         if (feature != null && !feature.registered.isEmpty()) {
             return feature.registered.get(0).getName();
         }
@@ -419,6 +421,8 @@ public final class Actions {
                 }
             }
             case "referral" -> feature(plugin, player, extras.referrals());
+            case "menu" -> extras.mainMenu().open(player, false);
+            case "deposits" -> feature(plugin, player, extras.terms());
             default -> {
                 return false;
             }

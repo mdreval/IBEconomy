@@ -1,0 +1,770 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.command.BaseCommand;
+import com.igrobar.ibeconomy.currency.Currency;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+
+/**
+ * 1.4.3: главное меню /ibmenu — все функции плагина в одном окне и раздел для админов.
+ * На сервере и клиенте 1.21.6+ — окно-диалог Minecraft (без ресурспака), иначе — меню-сундук с теми же кнопками.
+ * 1.4.3: the main menu /ibmenu — every plugin feature in one window plus an admin section.
+ * Server and client 1.21.6+ — a Minecraft dialog window (no resource pack), otherwise a chest menu with the same buttons.
+ */
+public final class MainMenu extends Feature {
+    /** Протокол клиента 1.21.6 (ViaVersion). / The 1.21.6 client protocol (ViaVersion). */
+    static final int DIALOG_PROTOCOL = 771;
+    private static final Pattern SAFE = Pattern.compile("[\\p{L}\\p{N}_.,:+-]{1,48}");
+    private static final Pattern SAFE_TEXT = Pattern.compile("[^/\\\\\"§&;|]{1,100}");
+    /** Поля, которые могут быть с пробелами (только последним). / Inputs that may contain spaces (only the last one). */
+    private static final List<String> TEXT_INPUTS = List.of("text", "reason", "message");
+
+    /** Кнопка меню. / A menu button. */
+    record Button(String key, boolean admin, String action, String command, List<String> inputs, String icon, String color,
+                  String title, String permission, String symbol) {
+        String id() {
+            return (this.admin ? "admin." : "") + this.key;
+        }
+    }
+
+    /** Значки кнопок по умолчанию (шрифт Minecraft их знает). / Default button symbols (the Minecraft font has them). */
+    static final java.util.Map<String, String> SYMBOLS = java.util.Map.ofEntries(
+            java.util.Map.entry("bank", "⛃"), java.util.Map.entry("deposits", "⌛"), java.util.Map.entry("pay", "➜"),
+            java.util.Map.entry("history", "✎"), java.util.Map.entry("shop", "✦"), java.util.Map.entry("auction", "⚒"),
+            java.util.Map.entry("quests", "✔"), java.util.Map.entry("pass", "★"), java.util.Map.entry("casino", "♣"),
+            java.util.Map.entry("top", "♛"), java.util.Map.entry("daily", "☀"), java.util.Map.entry("mail", "✉"),
+            java.util.Map.entry("realty", "⌂"), java.util.Map.entry("exchange", "⇄"), java.util.Map.entry("bounty", "☠"),
+            java.util.Map.entry("lottery", "✿"), java.util.Map.entry("players", "☺"), java.util.Map.entry("give", "✚"),
+            java.util.Map.entry("take", "✖"), java.util.Map.entry("set", "✎"), java.util.Map.entry("treasury", "⛃"),
+            java.util.Map.entry("holograms", "✧"), java.util.Map.entry("traders", "☻"), java.util.Map.entry("backup", "⬇"),
+            java.util.Map.entry("update", "⟳"), java.util.Map.entry("reload", "↻"), java.util.Map.entry("insurance", "☂"),
+            java.util.Map.entry("account", "⚿"), java.util.Map.entry("goals", "⚑"), java.util.Map.entry("sell", "♻"),
+            java.util.Map.entry("events", "✷"), java.util.Map.entry("mapmoney", "⇆"), java.util.Map.entry("referral", "☘"),
+            java.util.Map.entry("toprewards", "♕"), java.util.Map.entry("halloffame", "✪"));
+
+    public MainMenu(IBEconomy plugin) {
+        super(plugin);
+    }
+
+    @Override
+    protected String path() {
+        return "menu";
+    }
+
+    @Override
+    protected boolean enabledByDefault() {
+        return true;
+    }
+
+    @Override
+    protected boolean enabledWithoutSection() {
+        return true;
+    }
+
+    // ------------------------------------------------------------------ buttons
+
+    List<Button> buttons(boolean admin) {
+        List<Button> list = new ArrayList<>();
+        ConfigurationSection section = admin ? this.config.getConfigurationSection("admin.buttons") : this.config.getConfigurationSection("buttons");
+        if (section == null) {
+            return admin ? List.of() : defaults();
+        }
+        for (String key : section.getKeys(false)) {
+            ConfigurationSection button = section.getConfigurationSection(key);
+            if (button == null) {
+                continue;
+            }
+            String action = button.getString("action", admin || button.contains("command") ? "" : key);
+            list.add(new Button(key.toLowerCase(Locale.ROOT), admin, action == null ? "" : action.trim(), button.getString("command", "").trim(),
+                    button.getStringList("inputs").stream().map(input -> input.trim().toLowerCase(Locale.ROOT)).filter(input -> !input.isEmpty()).toList(),
+                    button.getString("icon", ""), button.getString("color", ""), button.getString("title", ""), button.getString("permission", ""),
+                    button.contains("symbol") ? button.getString("symbol", "") : SYMBOLS.getOrDefault(key.toLowerCase(Locale.ROOT), "")));
+        }
+        return list;
+    }
+
+    private static List<Button> defaults() {
+        List<Button> list = new ArrayList<>();
+        for (String key : List.of("bank", "deposits", "pay", "history", "shop", "auction", "quests", "pass", "casino", "top", "daily", "mail",
+                "realty", "exchange", "bounty", "lottery", "insurance", "account", "goals", "sell", "events", "mapmoney", "referral",
+                "toprewards", "halloffame")) {
+            list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key, key.equals("pay") ? "pay {player} {amount}" : "",
+                    key.equals("pay") ? List.of("player", "amount") : List.of(), "", "", "", "", SYMBOLS.getOrDefault(key, "")));
+        }
+        return list;
+    }
+
+    /** Видит ли игрок кнопку: право, функция включена. / Whether the player sees the button. */
+    boolean visible(Player player, Button button) {
+        if (!button.permission().isBlank() && !player.hasPermission(button.permission())) {
+            return false;
+        }
+        if (button.action().isBlank() || !this.config.getBoolean("hide-unavailable", true)) {
+            return true;
+        }
+        return available(this.plugin, button.action());
+    }
+
+    /** Включена ли функция действия. / Whether the action's feature is on. */
+    static boolean available(IBEconomy plugin, String action) {
+        Extras extras = plugin.extras();
+        if (extras == null) {
+            return false;
+        }
+        return switch (Actions.base(action)) {
+            case "shop" -> extras.shop().enabled();
+            case "auction", "mail" -> extras.auction().enabled();
+            case "quests" -> extras.quests().enabled();
+            case "pass" -> extras.pass().enabled();
+            case "events" -> extras.events().enabled();
+            case "daily" -> extras.daily().enabled();
+            case "lottery" -> extras.lottery().enabled();
+            case "goals" -> extras.serverGoals().enabled();
+            case "realty" -> extras.realty().enabled();
+            case "privat-shop" -> extras.privateBlocks().enabled();
+            case "toprewards" -> extras.topRewards().enabled();
+            case "bounty" -> extras.bounties().enabled();
+            case "sell" -> extras.sell().enabled();
+            case "halloffame" -> extras.seasons().enabled();
+            case "mapmoney" -> extras.mapTransfer().enabled();
+            case "insurance" -> extras.insurance().enabled();
+            case "referral" -> extras.referrals().enabled();
+            case "casino" -> extras.casino().enabled();
+            case "case" -> extras.cases().enabled();
+            case "trader" -> extras.traders().enabled();
+            case "deposits" -> extras.terms().enabled();
+            case "exchange" -> plugin.settings().exchangeEnabled && !plugin.settings().exchangeRates.isEmpty();
+            case "bank" -> plugin.settings().bankEnabled && plugin.bank() != null;
+            case "account" -> plugin.settings().sharedEnabled;
+            case "menu" -> false;
+            default -> true;
+        };
+    }
+
+    /** Название со значком. / The name with the symbol. */
+    String label(Player player, Button button) {
+        String title = this.title(player, button);
+        return button.symbol() == null || button.symbol().isBlank() ? title : button.symbol() + " " + title;
+    }
+
+    String title(Player player, Button button) {
+        if (!button.title().isBlank()) {
+            return com.igrobar.ibeconomy.util.Text.color(button.title());
+        }
+        String key = button.admin() ? "mm-admin-" + button.key() : button.action().isBlank() ? "menu-" + button.key() : Actions.titleKey(button.action());
+        String text = this.plugin.lang().get(player, key);
+        return text.equals(key) ? button.key() : text;
+    }
+
+    Material icon(Button button) {
+        Material fallback = button.action().isBlank() ? Material.PAPER : Actions.icon(button.action());
+        return Menu.material(button.icon().isBlank() ? null : button.icon(), fallback);
+    }
+
+    Button find(String id) {
+        boolean admin = id.startsWith("admin.");
+        String key = admin ? id.substring(6) : id;
+        for (Button button : this.buttons(admin)) {
+            if (button.key().equalsIgnoreCase(key)) {
+                return button;
+            }
+        }
+        return null;
+    }
+
+    boolean adminAllowed(Player player) {
+        return this.config.getBoolean("admin.enabled", true)
+                && player.hasPermission(this.config.getString("admin.permission", "ibeconomy.menu.admin"));
+    }
+
+    // ------------------------------------------------------------------ open
+
+    /** Открыть меню: диалог, если можно, иначе сундук. / Open the menu: a dialog when possible, otherwise a chest. */
+    public void open(Player player, boolean admin) {
+        if (!this.enabled()) {
+            this.send(player, "feature-disabled");
+            return;
+        }
+        if (admin && !this.adminAllowed(player)) {
+            this.send(player, "no-permission");
+            return;
+        }
+        this.plugin.tasks().async(() -> {
+            String header = this.header(player);
+            this.plugin.tasks().player(player, () -> {
+                if (this.useDialog(player)) {
+                    String json = this.dialog(player, admin, header);
+                    this.show(player, json, () -> this.chest(player, admin, header));
+                } else {
+                    this.chest(player, admin, header);
+                }
+            });
+        });
+    }
+
+    private String header(Player player) {
+        Currency currency = this.plugin.service().currencyManager().primary();
+        String group = this.plugin.service().groupOf(player.getUniqueId());
+        String balance;
+        try {
+            balance = currency.format(this.plugin.service().balance(player.getUniqueId(), currency));
+        } catch (RuntimeException exception) {
+            balance = "-";
+        }
+        String text = this.plugin.lang().get(player, "menu-header", "%balance%", balance, "%map%", this.mapName(currency, group, player),
+                "%player%", player.getName());
+        List<String> lines = new ArrayList<>(List.of(text));
+        for (String line : this.config.getStringList("extra-lines")) {
+            lines.add(com.igrobar.ibeconomy.util.Text.color(Papi.apply(player, line.replace("%player%", player.getName()))));
+        }
+        return String.join("\n", lines);
+    }
+
+    /** Диалог: style auto/dialog, сервер и клиент 1.21.6+, не Bedrock. / Dialog: style, server and client 1.21.6+, not Bedrock. */
+    boolean useDialog(Player player) {
+        String style = this.config.getString("style", "auto").toLowerCase(Locale.ROOT);
+        if (style.equals("chest")) {
+            return false;
+        }
+        if (BedrockMenus.bedrock(player.getUniqueId())) {
+            this.why("Bedrock player " + player.getName());
+            return false;
+        }
+        String version = minecraftVersion();
+        if (!style.equals("dialog") && !serverDialogs(version)) {
+            this.why("server version " + version + " is below 1.21.6");
+            return false;
+        }
+        int protocol = clientProtocol(player.getUniqueId());
+        if (protocol >= 0 && protocol < DIALOG_PROTOCOL) {
+            this.why(player.getName() + " joined with an old client (ViaVersion protocol " + protocol + ")");
+            return false;
+        }
+        return true;
+    }
+
+    private final java.util.Set<String> told = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Почему открыт сундук — один раз в консоль. / Why a chest was opened — once to the console. */
+    void why(String reason) {
+        if (this.told.add(reason)) {
+            this.plugin.getLogger().info("menu: a chest menu instead of a dialog window — " + reason + ".");
+        }
+    }
+
+    /** Версия Minecraft: Paper getMinecraftVersion, иначе getBukkitVersion. / The Minecraft version. */
+    static String minecraftVersion() {
+        try {
+            Object value = Bukkit.class.getMethod("getMinecraftVersion").invoke(null);
+            if (value instanceof String text && !text.isBlank()) {
+                return text;
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            // не Paper / not Paper
+        }
+        return Bukkit.getBukkitVersion();
+    }
+
+    /** Версия сервера 1.21.6+ (или новая нумерация 26.x). / Server version 1.21.6+ (or the new 26.x numbering). */
+    static boolean serverDialogs(String bukkitVersion) {
+        if (bukkitVersion == null) {
+            return false;
+        }
+        // 1.21.1-R0.1-SNAPSHOT, 1.21.10, 26.3, 26.3.build.15-alpha... — берём первые числа / take the leading numbers
+        java.util.regex.Matcher matcher = Pattern.compile("(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?").matcher(bukkitVersion);
+        if (!matcher.find()) {
+            return false;
+        }
+        int major = Integer.parseInt(matcher.group(1));
+        int minor = matcher.group(2) == null ? 0 : Integer.parseInt(matcher.group(2));
+        int patch = matcher.group(3) == null ? 0 : Integer.parseInt(matcher.group(3));
+        if (major != 1) {
+            return major > 1;
+        }
+        return minor > 21 || (minor == 21 && patch >= 6);
+    }
+
+    /** Протокол клиента через ViaVersion, -1 — неизвестно. / Client protocol via ViaVersion, -1 — unknown. */
+    static int clientProtocol(UUID uuid) {
+        try {
+            if (!Bukkit.getPluginManager().isPluginEnabled("ViaVersion")) {
+                return -1;
+            }
+            ClassLoader loader = Bukkit.getPluginManager().getPlugin("ViaVersion").getClass().getClassLoader();
+            Class<?> via = Class.forName("com.viaversion.viaversion.api.Via", true, loader);
+            Object api = via.getMethod("getAPI").invoke(null);
+            Object value = api.getClass().getMethod("getPlayerVersion", UUID.class).invoke(api, uuid);
+            return value instanceof Number number ? number.intValue() : -1;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            return -1;
+        }
+    }
+
+    // ------------------------------------------------------------------ dialog
+
+    /** Можно ли показать этому игроку окно (меню включено, 1.21.6+). / Whether this player can get a window. */
+    public boolean dialogs(Player player) {
+        return this.enabled() && this.config.getBoolean("dialog-screens", true) && this.useDialog(player);
+    }
+
+    /** Команда меню (для кнопки «Назад»). / The menu command (for the Back button). */
+    String menuCommand() {
+        return this.label();
+    }
+
+    /** Кнопка с командой игрока. / A button running a player command. */
+    JsonObject commandButton(String label, String tooltip, String command) {
+        return this.button(label, tooltip, runCommand(command), Math.max(40, Math.min(1024, this.config.getInt("button-width", 150))));
+    }
+
+    /** Кнопка, открывающая окно с полями: команда с $(ключ). / A button with a dynamic command. */
+    JsonObject templateButton(String label, String template) {
+        JsonObject action = new JsonObject();
+        action.addProperty("type", "minecraft:dynamic/run_command");
+        action.addProperty("template", template);
+        return this.button(label, null, action, 150);
+    }
+
+    static JsonObject textInput(String key, String label, String initial) {
+        JsonObject input = new JsonObject();
+        input.addProperty("type", "minecraft:text");
+        input.addProperty("key", key);
+        input.add("label", component(label));
+        input.addProperty("width", 200);
+        input.addProperty("max_length", 48);
+        if (initial != null && !initial.isEmpty()) {
+            input.addProperty("initial", initial);
+        }
+        return input;
+    }
+
+    /** Выбор из списка: варианты [id, подпись]. / A choice from a list: options [id, label]. */
+    static JsonObject optionInput(String key, String label, List<String[]> options) {
+        JsonObject input = new JsonObject();
+        input.addProperty("type", "minecraft:single_option");
+        input.addProperty("key", key);
+        input.add("label", component(label));
+        input.addProperty("width", 200);
+        JsonArray list = new JsonArray();
+        for (int i = 0; i < options.size(); i++) {
+            JsonObject option = new JsonObject();
+            option.addProperty("id", options.get(i)[0]);
+            option.add("display", component(options.get(i)[1]));
+            if (i == 0) {
+                option.addProperty("initial", true);
+            }
+            list.add(option);
+        }
+        input.add("options", list);
+        return input;
+    }
+
+    /** Окно: заголовок, текст, кнопки, внизу «Назад» (back — команда). / A window: title, text, buttons, Back at the bottom. */
+    void window(Player player, String title, String body, List<JsonObject> buttons, String back) {
+        JsonObject dialog = new JsonObject();
+        dialog.addProperty("type", "minecraft:multi_action");
+        dialog.add("title", component(title));
+        JsonArray bodies = new JsonArray();
+        if (body != null && !body.isBlank()) {
+            bodies.add(message(body));
+        }
+        dialog.add("body", bodies);
+        JsonArray actions = new JsonArray();
+        buttons.forEach(actions::add);
+        if (actions.isEmpty()) {
+            actions.add(this.commandButton(this.plugin.lang().get(player, "menu-back"), null, back));
+        }
+        dialog.add("actions", actions);
+        dialog.addProperty("columns", Math.max(1, Math.min(4, this.config.getInt("columns", 2))));
+        JsonObject exit = new JsonObject();
+        exit.add("label", component(this.plugin.lang().get(player, "menu-back")));
+        exit.addProperty("width", Math.max(40, Math.min(1024, this.config.getInt("button-width", 150))));
+        exit.add("action", runCommand(back));
+        dialog.add("exit_action", exit);
+        this.show(player, new GsonBuilder().disableHtmlEscaping().create().toJson(dialog), () -> { });
+    }
+
+    /** Окно с полями и кнопкой «Подтвердить» (template — команда с $(ключ)). / A form window. */
+    void formWindow(Player player, String title, String body, List<JsonObject> inputs, String template, String back) {
+        JsonObject dialog = new JsonObject();
+        dialog.addProperty("type", "minecraft:confirmation");
+        dialog.add("title", component(title));
+        JsonArray bodies = new JsonArray();
+        if (body != null && !body.isBlank()) {
+            bodies.add(message(body));
+        }
+        dialog.add("body", bodies);
+        JsonArray list = new JsonArray();
+        inputs.forEach(list::add);
+        dialog.add("inputs", list);
+        dialog.add("yes", this.templateButton(this.plugin.lang().get(player, "menu-confirm"), template));
+        dialog.add("no", this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(back), 150));
+        this.show(player, new GsonBuilder().disableHtmlEscaping().create().toJson(dialog), () -> { });
+    }
+
+    /**
+     * Показать окно: сначала напрямую пакетом (Paper, Mojang-имена), затем ванильной командой /dialog, иначе fallback.
+     * Show the window: first directly as a packet (Paper, Mojang names), then the vanilla /dialog command, otherwise fallback.
+     */
+    void show(Player player, String json, Runnable fallback) {
+        this.plugin.tasks().player(player, () -> {
+            try {
+                sendPacket(player, json);
+                return;
+            } catch (Throwable throwable) {
+                this.why("direct dialog failed: " + reason(throwable));
+            }
+            this.plugin.tasks().global(() -> {
+                boolean shown;
+                try {
+                    shown = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:dialog show " + player.getUniqueId() + " " + json);
+                } catch (RuntimeException exception) {
+                    shown = false;
+                    this.why("the /dialog command failed: " + reason(exception));
+                }
+                if (!shown) {
+                    this.plugin.tasks().player(player, fallback);
+                }
+            });
+        });
+    }
+
+    /** Самая глубокая причина ошибки. / The deepest cause of an error. */
+    static String reason(Throwable throwable) {
+        Throwable cause = throwable;
+        while (cause.getCause() != null && cause.getCause() != cause) {
+            cause = cause.getCause();
+        }
+        return cause.getClass().getSimpleName() + ": " + cause.getMessage();
+    }
+
+    /** Окно-диалог пакетом ClientboundShowDialogPacket (Paper 1.21.6+). / A dialog window as a packet. */
+    static void sendPacket(Player player, String json) throws Exception {
+        ClassLoader loader = Bukkit.getServer().getClass().getClassLoader();
+        Class<?> dialogType = Class.forName("net.minecraft.server.dialog.Dialog", true, loader);
+        Object codec = dialogType.getField("DIRECT_CODEC").get(null);
+        Class<?> dynamicOps = Class.forName("com.mojang.serialization.DynamicOps", true, loader);
+        Object jsonOps = Class.forName("com.mojang.serialization.JsonOps", true, loader).getField("INSTANCE").get(null);
+        Object server = Class.forName("net.minecraft.server.MinecraftServer", true, loader).getMethod("getServer").invoke(null);
+        Object registries = server.getClass().getMethod("registryAccess").invoke(server);
+        Object ops = null;
+        for (java.lang.reflect.Method method : Class.forName("net.minecraft.resources.RegistryOps", true, loader).getMethods()) {
+            if (method.getName().equals("create") && method.getParameterCount() == 2
+                    && java.lang.reflect.Modifier.isStatic(method.getModifiers()) && method.getParameterTypes()[1].isInstance(registries)) {
+                ops = method.invoke(null, jsonOps, registries);
+                break;
+            }
+        }
+        if (ops == null) {
+            throw new IllegalStateException("RegistryOps.create not found");
+        }
+        Object element = Class.forName("com.google.gson.JsonParser", true, loader).getMethod("parseString", String.class).invoke(null, json);
+        Object result = Class.forName("com.mojang.serialization.Decoder", true, loader).getMethod("parse", dynamicOps, Object.class)
+                .invoke(codec, ops, element);
+        Class<?> dataResult = Class.forName("com.mojang.serialization.DataResult", true, loader);
+        Object error = dataResult.getMethod("error").invoke(result);
+        if (error instanceof java.util.Optional<?> optional && optional.isPresent()) {
+            Object partial = optional.get();
+            throw new IllegalArgumentException(String.valueOf(partial.getClass().getMethod("message").invoke(partial)));
+        }
+        Object dialog = ((java.util.Optional<?>) dataResult.getMethod("result").invoke(result)).orElseThrow();
+        Class<?> holderType = Class.forName("net.minecraft.core.Holder", true, loader);
+        Object holder = holderType.getMethod("direct", Object.class).invoke(null, dialog);
+        Object packet = Class.forName("net.minecraft.network.protocol.common.ClientboundShowDialogPacket", true, loader)
+                .getConstructor(holderType).newInstance(holder);
+        Object handle = player.getClass().getMethod("getHandle").invoke(player);
+        Object connection = handle.getClass().getField("connection").get(handle);
+        Class<?> packetType = Class.forName("net.minecraft.network.protocol.Packet", true, loader);
+        java.lang.reflect.Method send = null;
+        for (Class<?> type = connection.getClass(); type != null && send == null; type = type.getSuperclass()) {
+            try {
+                send = type.getMethod("send", packetType);
+            } catch (NoSuchMethodException ignored) {
+                // ищем выше / look higher
+            }
+        }
+        if (send == null) {
+            throw new IllegalStateException("connection.send not found");
+        }
+        send.invoke(connection, packet);
+    }
+
+    private String label() {
+        return this.registered.isEmpty() ? this.commandName("ibmenu") : this.registered.get(0).getName();
+    }
+
+    static JsonElement component(String legacy) {
+        net.md_5.bungee.api.chat.BaseComponent[] parts = net.md_5.bungee.api.chat.TextComponent.fromLegacyText(legacy == null ? "" : legacy);
+        return JsonParser.parseString(net.md_5.bungee.chat.ComponentSerializer.toString(parts));
+    }
+
+    private static JsonObject runCommand(String command) {
+        JsonObject action = new JsonObject();
+        action.addProperty("type", "minecraft:run_command");
+        action.addProperty("command", command);
+        return action;
+    }
+
+    private JsonObject button(String label, String tooltip, JsonObject action, int width) {
+        JsonObject button = new JsonObject();
+        button.add("label", component(label));
+        if (tooltip != null && !tooltip.isBlank()) {
+            button.add("tooltip", component(tooltip));
+        }
+        button.addProperty("width", width);
+        button.add("action", action);
+        return button;
+    }
+
+    private static JsonObject message(String text) {
+        JsonObject body = new JsonObject();
+        body.addProperty("type", "minecraft:plain_message");
+        body.add("contents", component(text));
+        body.addProperty("width", 300);
+        return body;
+    }
+
+    /** JSON окна главного меню или раздела админа. / JSON of the main or admin dialog. */
+    String dialog(Player player, boolean admin, String header) {
+        String label = this.label();
+        int width = Math.max(40, Math.min(1024, this.config.getInt("button-width", 150)));
+        JsonObject dialog = new JsonObject();
+        dialog.addProperty("type", "minecraft:multi_action");
+        dialog.add("title", component(this.plugin.lang().get(player, admin ? "mm-admin-title" : "menu-title")));
+        JsonArray body = new JsonArray();
+        body.add(message(header));
+        dialog.add("body", body);
+        JsonArray actions = new JsonArray();
+        for (Button button : this.buttons(admin)) {
+            if (!this.visible(player, button)) {
+                continue;
+            }
+            String color = button.color().isBlank() ? "" : com.igrobar.ibeconomy.util.Text.color(button.color());
+            String hint = button.inputs().isEmpty() ? null : this.plugin.lang().get(player, "menu-form-hint");
+            actions.add(this.button(color + this.label(player, button), hint, runCommand(label + " click " + button.id()), width));
+        }
+        if (admin) {
+            actions.add(this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(label), width));
+        } else if (this.adminAllowed(player)) {
+            actions.add(this.button(this.plugin.lang().get(player, "menu-admin"), null, runCommand(label + " admin"), width));
+        }
+        dialog.add("actions", actions);
+        dialog.addProperty("columns", Math.max(1, Math.min(4, this.config.getInt("columns", 2))));
+        JsonObject exit = new JsonObject();
+        exit.add("label", component(this.plugin.lang().get(player, "menu-close")));
+        exit.addProperty("width", width);
+        dialog.add("exit_action", exit);
+        return new GsonBuilder().disableHtmlEscaping().create().toJson(dialog);
+    }
+
+    /** JSON окна с полями (перевод, выдать деньги...). / JSON of a form window (pay, give money...). */
+    String form(Player player, Button button) {
+        String label = this.label();
+        JsonObject dialog = new JsonObject();
+        dialog.addProperty("type", "minecraft:confirmation");
+        dialog.add("title", component(this.title(player, button)));
+        JsonArray inputs = new JsonArray();
+        StringBuilder template = new StringBuilder(label + " run " + button.id());
+        for (String key : button.inputs()) {
+            JsonObject input = new JsonObject();
+            input.addProperty("type", "minecraft:text");
+            input.addProperty("key", key.replaceAll("[^a-z0-9_]", "_"));
+            String text = this.plugin.lang().get(player, "menu-input-" + key);
+            input.add("label", component(text.equals("menu-input-" + key) ? key : text));
+            input.addProperty("width", 200);
+            input.addProperty("max_length", TEXT_INPUTS.contains(key) ? 100 : 48);
+            inputs.add(input);
+            template.append(" $(").append(key.replaceAll("[^a-z0-9_]", "_")).append(')');
+        }
+        dialog.add("inputs", inputs);
+        JsonObject yesAction = new JsonObject();
+        yesAction.addProperty("type", "minecraft:dynamic/run_command");
+        yesAction.addProperty("template", template.toString());
+        dialog.add("yes", this.button(this.plugin.lang().get(player, "menu-confirm"), null, yesAction, 150));
+        dialog.add("no", this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(button.admin() ? label + " admin" : label), 150));
+        return new GsonBuilder().disableHtmlEscaping().create().toJson(dialog);
+    }
+
+    // ------------------------------------------------------------------ chest
+
+    void chest(Player player, boolean admin, String header) {
+        List<Button> shown = new ArrayList<>();
+        for (Button button : this.buttons(admin)) {
+            if (this.visible(player, button)) {
+                shown.add(button);
+            }
+        }
+        int buttonRows = Math.max(1, Math.min(4, (shown.size() + 6) / 7));
+        int rows = buttonRows + 2;
+        Menu menu = new Menu(rows, this.plugin.lang().get(player, admin ? "mm-admin-title" : "menu-title"));
+        List<String> lore = new ArrayList<>(List.of(header.split("\n")));
+        menu.set(4, Menu.head(player.getUniqueId(), "§f" + player.getName(), lore), null);
+        for (int i = 0; i < shown.size() && i < buttonRows * 7; i++) {
+            Button button = shown.get(i);
+            int slot = (1 + i / 7) * 9 + 1 + i % 7;
+            String color = button.color().isBlank() ? "§e" : com.igrobar.ibeconomy.util.Text.color(button.color());
+            List<String> buttonLore = button.inputs().isEmpty() || !button.action().isBlank() ? List.of()
+                    : List.of(this.plugin.lang().get(player, "menu-chat-hint"));
+            menu.set(slot, Menu.item(this.icon(button), color + this.label(player, button), buttonLore), click -> {
+                player.closeInventory();
+                this.plugin.tasks().player(player, () -> this.press(player, button, false));
+            });
+        }
+        int last = (rows - 1) * 9;
+        menu.set(last + 4, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "menu-close"), List.of()), click -> player.closeInventory());
+        if (admin) {
+            menu.set(last + 3, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.open(player, false));
+        } else if (this.adminAllowed(player)) {
+            menu.set(last + 5, Menu.item(Material.COMMAND_BLOCK, this.plugin.lang().get(player, "menu-admin"), List.of()),
+                    click -> this.open(player, true));
+        }
+        menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ clicks
+
+    /**
+     * Нажатие кнопки. dialog — из окна-диалога: кнопка с полями открывает форму; из сундука — действие или подсказка в чат.
+     * A button press. From a dialog a button with inputs opens a form; from a chest — the action or a chat suggestion.
+     */
+    void press(Player player, Button button, boolean dialog) {
+        if (!this.visible(player, button) || (button.admin() && !this.adminAllowed(player))) {
+            this.send(player, "no-permission");
+            return;
+        }
+        if (dialog && !button.inputs().isEmpty() && !button.command().isBlank()) {
+            this.show(player, this.form(player, button), () -> this.press(player, button, false));
+            return;
+        }
+        if (!button.action().isBlank()) {
+            if (dialog && DialogScreens.open(this.plugin, player, button.action())) {
+                return;
+            }
+            if (!Actions.run(this.plugin, player, button.action())) {
+                this.send(player, "menu-unknown-button", "%button%", button.key());
+            }
+            return;
+        }
+        if (button.command().isBlank()) {
+            return;
+        }
+        if (!button.inputs().isEmpty()) {
+            // сундук: команда в строку чата, игрок дописывает / chest: the command goes into the chat line
+            String command = button.command();
+            int brace = command.indexOf('{');
+            String prefix = (brace < 0 ? command : command.substring(0, brace)).trim();
+            Actions.suggest(this.plugin, player, List.<String[]>of(new String[] {this.title(player, button), "/" + prefix + " "}));
+            return;
+        }
+        this.perform(player, button.command());
+    }
+
+    /** Форма отправлена: проверить поля и выполнить команду кнопки. / A form is sent: check the inputs and run the command. */
+    void submit(Player player, Button button, String[] values) {
+        if (!this.visible(player, button) || (button.admin() && !this.adminAllowed(player)) || button.command().isBlank()) {
+            this.send(player, "no-permission");
+            return;
+        }
+        String command = button.command();
+        List<String> inputs = button.inputs();
+        for (int i = 0; i < inputs.size(); i++) {
+            String key = inputs.get(i);
+            boolean lastText = i == inputs.size() - 1 && TEXT_INPUTS.contains(key);
+            String value = lastText ? String.join(" ", java.util.Arrays.copyOfRange(values, Math.min(i, values.length), values.length)).trim()
+                    : i < values.length ? values[i].trim() : "";
+            if (value.isEmpty() || !(lastText ? SAFE_TEXT : SAFE).matcher(value).matches()) {
+                this.send(player, "menu-bad-input", "%field%", this.inputName(player, key));
+                return;
+            }
+            command = command.replace("{" + key + "}", value);
+        }
+        this.perform(player, command);
+    }
+
+    private String inputName(Player player, String key) {
+        String text = this.plugin.lang().get(player, "menu-input-" + key);
+        return text.equals("menu-input-" + key) ? key : text;
+    }
+
+    private void perform(Player player, String command) {
+        String line = command.startsWith("/") ? command.substring(1) : command;
+        player.performCommand(line.replace("%player%", player.getName()));
+    }
+
+    // ------------------------------------------------------------------ command
+
+    @Override
+    public List<BaseCommand> commands() {
+        MainMenu menu = this;
+        return List.of(new BaseCommand(this.plugin, this.commandName("ibmenu"), this.commandAliases(List.of()), "ibeconomy.menu") {
+            @Override
+            protected void run(CommandSender sender, String label, String[] args) {
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                    return;
+                }
+                String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+                switch (sub) {
+                    case "admin" -> menu.open(player, true);
+                    case "form" -> {
+                        // окно с полями из DialogScreens / a form window from DialogScreens
+                        if (args.length < 2 || !DialogScreens.form(this.plugin, player, args[1].toLowerCase(Locale.ROOT))) {
+                            this.send(sender, "menu-unknown-button", "%button%", args.length < 2 ? "" : args[1]);
+                        }
+                    }
+                    case "open" -> {
+                        // окно функции, если есть, иначе обычное действие / the feature's window, otherwise the normal action
+                        if (args.length >= 2 && !DialogScreens.open(this.plugin, player, args[1]) && !Actions.run(this.plugin, player, args[1])) {
+                            this.send(sender, "menu-unknown-button", "%button%", args[1]);
+                        }
+                    }
+                    case "chest" -> {
+                        if (args.length >= 2 && !Actions.run(this.plugin, player, args[1])) {
+                            this.send(sender, "menu-unknown-button", "%button%", args[1]);
+                        }
+                    }
+                    case "debug" -> {
+                        if (!menu.adminAllowed(player)) {
+                            this.send(sender, "no-permission");
+                            return;
+                        }
+                        // что видит плагин: версия, клиент, стиль, итог / what the plugin sees
+                        sender.sendMessage("§7menu: version §f" + minecraftVersion() + "§7, dialogs on server: §f" + serverDialogs(minecraftVersion())
+                                + "§7, client protocol: §f" + clientProtocol(player.getUniqueId()) + "§7, bedrock: §f" + BedrockMenus.bedrock(player.getUniqueId())
+                                + "§7, style: §f" + menu.config.getString("style", "auto") + "§7, window: §f" + menu.useDialog(player));
+                    }
+                    case "click", "run" -> {
+                        Button button = args.length < 2 ? null : menu.find(args[1].toLowerCase(Locale.ROOT));
+                        if (button == null) {
+                            this.send(sender, "menu-unknown-button", "%button%", args.length < 2 ? "" : args[1]);
+                        } else if (sub.equals("click")) {
+                            menu.press(player, button, menu.useDialog(player));
+                        } else {
+                            menu.submit(player, button, java.util.Arrays.copyOfRange(args, 2, args.length));
+                        }
+                    }
+                    default -> menu.open(player, false);
+                }
+            }
+
+            @Override
+            protected List<String> complete(CommandSender sender, String[] args) {
+                return args.length == 1 && sender instanceof Player player && menu.adminAllowed(player) ? List.of("admin") : List.of();
+            }
+        });
+    }
+}

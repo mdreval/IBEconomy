@@ -32,6 +32,7 @@ Jede Einstellung mit Standardwert: <a href="CONFIG.de.md"><b>Konfigurationshandb
 | [Spielzeit](#playtime-reward) · [Täglich](#daily-reward) · [Mobs und Erz](#mobs-and-ore) | | [Schlüssel](#case-keys) · [Preise](#case-prizes) · [Totems](#totems) |
 | [Minen](#mines) · [/sell](#sell) · [Top-Belohnungen](#top-rewards) | | **17. [Casino](#casino)** · [Spiele](#casino-games) · [Limits](#casino-limits) · [Slots](#casino-slots) |
 | **18. [Auktion und Post](#auction)** · [Post und Pakete](#mail) | **19. [Aufgaben](#quests)** · **20. [Saisonpass](#season-pass)** | **21. [Wirtschafts-Events](#economy-events)** |
+| **22. [Hauptmenü](#main-menu)** | | |
 
 > [!TIP]
 > Jede Funktion hat ihren eigenen Abschnitt in `config.yml` mit `enabled: true/false`. Wert ändern, dann `/ibe reload`. Eine ausgeschaltete Funktion registriert keine Befehle.
@@ -1638,6 +1639,39 @@ Hologramm `/ibholo create eco-event` — das laufende Event und seine Zeit oder 
 <p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologramme: Auktionshaus zweier Karten, Season Pass, Quests, Wirtschafts-Event, die besten Quest-Spieler und Verkäufer des Monats</sub></p>
 
 → [Einstellungen](CONFIG.de.md#economy-events)
+
+<a id="main-menu"></a>
+## 22. Hauptmenü
+
+`/ibmenu` öffnet alle Funktionen in einem Fenster: Bank, Festgeld, Überweisung, Verlauf, Shop, Auktion, Aufgaben, Saisonpass, Casino, Top, tägliche Belohnung, Post, Immobilien, Umtausch, Kopfgelder, Lotterie. Oben stehen Kontostand und Karte; Tasten ausgeschalteter Funktionen sind ausgeblendet. Außerdem im Menü: Versicherung, Gemeinschaftskonten, Serverziele, /sell, Events, Geld zwischen Karten, Empfehlungen, Top-Preise, Ruhmeshalle.
+
+**Was Spieler sehen**
+- **Server und Client 1.21.6 oder neuer** — ein echtes Minecraft-Fenster (Dialog) mit Tasten in Spalten. **Geld überweisen** öffnet ein Formular mit den Feldern „Spielername“ und „Betrag“ und der Taste **Bestätigen**. Kein Ressourcenpaket nötig.
+- **Alle anderen** — Server unter 1.21.6, alter Client über ViaVersion, Bedrock-Spieler — bekommen ein Truhenmenü mit denselben Tasten. Eine Taste mit Feldern setzt den Befehl in die Chatzeile.
+- Läuft auf Paper, Purpur, Folia, Spigot und Hybriden (Youer, Mohist, Arclight): das Fenster öffnet der Vanilla-Befehl `/dialog`.
+
+**Funktionsfenster.** Ab 1.21.6 öffnen die Tasten auch Fenster: **Bank** (Stufe, Guthaben, Zinsen, einzahlen / abheben mit Betragsfeld, alles, Stufe erhöhen), **Festgeld** (Pläne, Einlage eröffnen — Plan aus Liste, Betrag eintippen, schließen), **Umtausch** (Paar aus Liste und Betrag), **Lotterie**, **Versicherung**, **Kopfgelder**, **Gemeinschaftskonten**, **Serverziele**, **tägliche Belohnung**, **Top**. `/bank` öffnet auch das Bankfenster. Bildschirme mit Items bleiben Truhen. `menu.dialog-screens: false` — alte Menüs.
+
+**Admin-Bereich** — `/ibmenu admin` oder die Taste **Verwaltung** unten (Recht `ibeconomy.menu.admin`, OPs haben es): Spieler, Geld geben / abziehen / setzen (Formular), Spielerverlauf, Staatskasse, Hologramme, Händler, Sicherung, Update-Prüfung, Neuladen. Jede Taste braucht zusätzlich ihr eigenes Recht.
+
+**Eigene Tasten** — in `config.yml` → `menu.buttons` (und `menu.admin.buttons`):
+```yaml
+menu:
+  buttons:
+    spawn:
+      command: "spawn"
+      icon: COMPASS
+      title: "&aZum Spawn"
+    gift:
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      title: "&dGeld schenken"
+```
+`action` — jede Klickaktion (wie bei Hologrammen), `command` — ein Spielerbefehl, `inputs` — Fensterfelder. `style: chest` — Truhe für alle. Hologramme, Händler oder NPCs öffnen das Menü mit der Aktion `menu`. Ein Ressourcenpaket ist optional.
+
+Kürzer gewünscht? `menu.command: menu` oder `menu.aliases: [menu, m]` — dann geht auch `/menu` (wenn kein anderes Plugin es nutzt).
+
+→ [Einstellungen](CONFIG.de.md#main-menu)
 
 ---
 

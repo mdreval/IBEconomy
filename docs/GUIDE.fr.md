@@ -32,6 +32,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | [Temps de jeu](#playtime-reward) · [Quotidienne](#daily-reward) · [Mobs et minerai](#mobs-and-ore) | | [Clés](#case-keys) · [Prix](#case-prizes) · [Totems](#totems) |
 | [Mines](#mines) · [/sell](#sell) · [Récompenses du top](#top-rewards) | | **17. [Casino](#casino)** · [Jeux](#casino-games) · [Limites](#casino-limits) · [Machines](#casino-slots) |
 | **18. [Enchères et courrier](#auction)** · [Courrier et colis](#mail) | **19. [Quêtes](#quests)** · **20. [Pass de saison](#season-pass)** | **21. [Événements économiques](#economy-events)** |
+| **22. [Menu principal](#main-menu)** | | |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -1638,6 +1639,39 @@ Hologramme `/ibholo create eco-event` — l'événement en cours et son temps, o
 <p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologrammes : l'enchère de deux cartes, le passe de saison, les quêtes, un événement économique, les meilleurs aux quêtes et vendeurs du mois</sub></p>
 
 → [Réglages](CONFIG.fr.md#economy-events)
+
+<a id="main-menu"></a>
+## 22. Menu principal
+
+`/ibmenu` ouvre toutes les fonctions dans une seule fenêtre : banque, dépôts à terme, virement, historique, boutique, enchères, quêtes, passe de saison, casino, top, récompense quotidienne, courrier, immobilier, change, primes, loterie. En haut, le solde et la carte ; les boutons des fonctions désactivées sont masqués. Aussi dans le menu : assurance, comptes partagés, objectifs, /sell, événements, argent entre cartes, parrainages, prix du top, panthéon.
+
+**Ce que voient les joueurs**
+- **Serveur et client 1.21.6 ou plus récents** — une vraie fenêtre Minecraft (dialogue) avec des boutons en colonnes. **Envoyer de l'argent** ouvre un formulaire avec les champs « Pseudo du joueur » et « Montant » et le bouton **Confirmer**. Aucun pack de ressources n'est nécessaire.
+- **Les autres** — serveur sous 1.21.6, ancien client via ViaVersion, joueur Bedrock — ont un menu-coffre avec les mêmes boutons. Un bouton avec des champs met la commande dans la ligne de chat.
+- Fonctionne sur Paper, Purpur, Folia, Spigot et les hybrides (Youer, Mohist, Arclight) : la fenêtre s'ouvre avec la commande vanilla `/dialog`.
+
+**Fenêtres des fonctions.** En 1.21.6+ les boutons ouvrent aussi des fenêtres : **banque** (niveau, épargne, intérêts, déposer / retirer avec un champ de montant, tout, monter de niveau), **dépôts** (plans, ouvrir — plan dans une liste et montant, fermer), **change** (paire dans une liste et montant), **loterie**, **assurance**, **primes**, **comptes partagés**, **objectifs**, **récompense quotidienne**, **top**. `/bank` ouvre aussi la fenêtre de la banque. Les écrans avec objets restent des coffres. `menu.dialog-screens: false` — anciens menus.
+
+**Section admin** — `/ibmenu admin` ou le bouton **Gestion** en bas (permission `ibeconomy.menu.admin`, les OP l'ont) : joueurs, donner / retirer / définir de l'argent (formulaire), historique du joueur, trésor, hologrammes, marchands, sauvegarde, mises à jour, rechargement. Chaque bouton demande aussi sa propre permission.
+
+**Vos boutons** — dans `config.yml` → `menu.buttons` (et `menu.admin.buttons`) :
+```yaml
+menu:
+  buttons:
+    spawn:
+      command: "spawn"
+      icon: COMPASS
+      title: "&aAu spawn"
+    gift:
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      title: "&dOffrir de l'argent"
+```
+`action` — toute action de clic (comme les hologrammes), `command` — une commande joueur, `inputs` — les champs de la fenêtre. `style: chest` — coffre pour tous. Hologrammes, marchands ou PNJ ouvrent le menu avec l'action `menu`. Le pack de ressources est facultatif.
+
+Plus court ? `menu.command: menu` ou `menu.aliases: [menu, m]` — alors `/menu` marche aussi (si aucun autre plugin ne l'utilise).
+
+→ [Réglages](CONFIG.fr.md#main-menu)
 
 ---
 

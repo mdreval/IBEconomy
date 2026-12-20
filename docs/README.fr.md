@@ -50,9 +50,10 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 ## Captures d'écran
 
 <details>
-<summary><b>Afficher 52 captures</b></summary>
+<summary><b>Afficher 69 captures</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Menu principal /ibmenu : toutes les fonctions dans une fenêtre (1.21.6+), section admin, formulaires de virement et d'admin</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Banque, change, récompense quotidienne, dépôts et un formulaire de montant — fenêtres avec champs</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Fenêtres : primes, assurance, comptes partagés, top, objectifs, loterie</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>L'enchère d'une carte : catégories, tri, mes lots, courrier</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Quêtes et passe de saison d'une carte · la liste des événements en menu et dans le chat</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologrammes : l'enchère de deux cartes, le passe de saison, les quêtes, un événement économique, les meilleurs aux quêtes et vendeurs du mois</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino : le menu des neuf jeux, machines à sous, tour, mines, roulette, jackpot, tableau pile ou face</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Hologrammes du casino pour toute carte : top, roulette, crash, pile ou face, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Cinq caisses intégrées : le texte au-dessus, les particules autour — chacune les siennes</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Menus des caisses, la roue, le choix de carte, l'ouverture sur le bloc, les clés physiques en boutique et /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Marchands des modèles : boutiques, employés, marchand de pièces — noms dans la langue du joueur</sub></td></tr>
@@ -127,6 +128,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/withdraw <montant> [monnaie] <joueur>` | | Chèque nominatif : seul ce joueur peut l'encaisser | `ibeconomy.banknote.personal` |
 | `/loan [take <montant>\|repay [montant\|all]]` | `credit` | Prêt | `ibeconomy.loan` |
 | `/termdeposit [open <plan> <montant>\|close <n°>]` | `term` | Dépôts à terme | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Menu principal avec toutes les fonctions (fenêtre en 1.21.6+, sinon coffre) · Section admin du menu principal | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | Récompense quotidienne | `ibeconomy.daily` |
 | `/lottery [buy [nombre]]` | `lotto` | Loterie | `ibeconomy.lottery` |
 | `/bounty [list\|set <joueur> <montant>\|<joueur>]` | `hunt` | Primes | `ibeconomy.bounty` |

@@ -50,9 +50,10 @@
 ## Скриншоты
 
 <details>
-<summary><b>Показать 52 скриншота</b></summary>
+<summary><b>Показать 69 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Главное меню /ibmenu: все функции в одном окне (1.21.6+), раздел для админов, формы перевода и выдачи</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмен, награда дня, вклады и форма суммы — окна с полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Окна: награды за голову, страховка, общие счета, топ, цели сервера, лотерея</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Аукцион карты: категории, сортировка, мои лоты, почта</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Задания и сезонный пропуск карты · список ивентов в меню и в чате</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Голограммы: аукцион двух карт, сезонный пропуск, задания, экономический ивент, лучшие по заданиям и продавцы месяца</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Казино: меню девяти игр, слоты, башня, мины, рулетка, джекпот, доска монетки</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Голограммы казино для любой карты: топ, рулетка, краш, монетка, джекпот</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Пять встроенных кейсов: надпись сверху, частицы вокруг — у каждого свои</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Меню кейсов, колесо, выбор карты, открытие на блоке, ключи-предметы в магазине и /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Торговцы из шаблонов: магазины, служащие, торговец за монеты — имена на языке игрока</sub></td></tr>
@@ -127,6 +128,7 @@
 | `/withdraw <сумма> [валюта] <игрок>` | | Именной чек: обналичить может только этот игрок | `ibeconomy.banknote.personal` |
 | `/loan [take <сумма>\|repay [сумма\|all]]` | `credit` | Кредит | `ibeconomy.loan` |
 | `/termdeposit [open <план> <сумма>\|close <номер>]` | `term` | Срочные вклады | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Главное меню со всеми функциями (окно на 1.21.6+, иначе сундук) · Раздел для админов в главном меню | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | Ежедневная награда | `ibeconomy.daily` |
 | `/lottery [buy [кол-во]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <игрок> <сумма>\|<игрок>]` | `hunt` | Награды за голову | `ibeconomy.bounty` |

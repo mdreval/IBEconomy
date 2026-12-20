@@ -32,6 +32,7 @@
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | **17. [赌场](#casino)** · [游戏](#casino-games) · [限制](#casino-limits) · [老虎机](#casino-slots) |
 | **18. [拍卖行和邮箱](#auction)** · [邮箱和包裹](#mail) | **19. [任务](#quests)** · **20. [赛季通行证](#season-pass)** | **21. [经济活动](#economy-events)** |
+| **22. [主菜单](#main-menu)** | | |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -1638,6 +1639,39 @@ economy-events:
 <p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>全息图：两张地图的拍卖行、赛季通行证、任务、经济活动、本月任务达人和最佳卖家</sub></p>
 
 → [设置](CONFIG.zh.md#economy-events)
+
+<a id="main-menu"></a>
+## 22. 主菜单
+
+`/ibmenu`在一个窗口中打开所有功能：银行、定期存款、转账、记录、商店、拍卖、任务、赛季通行证、赌场、排行、每日奖励、邮件、房产、兑换、悬赏、彩票。顶部显示玩家余额和地图；已关闭功能的按钮会被隐藏。 菜单中还有：保险、共享账户、服务器目标、/sell、活动、地图间转账、邀请、排行奖励、名人堂。
+
+**玩家看到什么**
+- **服务器和客户端都是 1.21.6 或更新** —— 真正的 Minecraft 窗口（对话框），按钮分列排列。**转账** 会打开一个带“玩家名”和“金额”输入框以及 **确认** 按钮的表单。不需要资源包。
+- **其他玩家** —— 服务器低于 1.21.6、通过 ViaVersion 的旧客户端、基岩版玩家 —— 会看到按钮相同的箱子菜单。带输入框的按钮会把命令放进聊天栏。
+- 支持 Paper、Purpur、Folia、Spigot 以及混合端（Youer、Mohist、Arclight）：窗口通过原版 `/dialog` 命令打开。
+
+**功能窗口。** 在 1.21.6+ 上按钮也会打开窗口：**银行**（等级、存款、利息、带金额输入框的存入 / 取出、全部、升级）、**定期存款**（方案、开设 —— 从列表选方案并输入金额、关闭）、**兑换**（从列表选货币对并输入金额）、**彩票**、**保险**、**悬赏**、**共享账户**、**服务器目标**、**每日奖励**、**排行**。`/bank` 也会打开银行窗口。带物品的界面仍是箱子菜单。`menu.dialog-screens: false` —— 使用旧菜单。
+
+**管理员部分** —— `/ibmenu admin` 或底部的 **管理** 按钮（权限 `ibeconomy.menu.admin`，OP 默认拥有）：玩家、发放 / 扣除 / 设置金钱（表单）、玩家记录、国库、全息图、商人、备份、检查更新、重载。每个按钮还需要各自的权限。
+
+**自定义按钮** —— 在 `config.yml` → `menu.buttons`（以及 `menu.admin.buttons`）：
+```yaml
+menu:
+  buttons:
+    spawn:
+      command: "spawn"
+      icon: COMPASS
+      title: "&a回到出生点"
+    gift:
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      title: "&d赠送金钱"
+```
+`action` —— 任意点击动作（与全息图相同），`command` —— 玩家命令，`inputs` —— 窗口输入框。`style: chest` —— 所有人都用箱子菜单。全息图、商人或 NPC 可以用动作 `menu` 打开菜单。资源包可选。
+
+想要更短的命令？设置 `menu.command: menu` 或 `menu.aliases: [menu, m]` —— 这样 `/menu` 也能用（前提是没有其他插件占用）。
+
+→ [设置](CONFIG.zh.md#main-menu)
 
 ---
 

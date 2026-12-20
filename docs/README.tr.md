@@ -50,9 +50,10 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 ## Ekran görüntüleri
 
 <details>
-<summary><b>52 ekran görüntüsünü göster</b></summary>
+<summary><b>69 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Ana menü /ibmenu: tüm özellikler tek pencerede (1.21.6+), yönetici bölümü, para gönderme ve yönetici formları</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Banka, döviz, günlük ödül, mevduat ve miktar formu — alanlı pencereler</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Pencereler: kelle ödülleri, sigorta, ortak hesaplar, top, hedefler, piyango</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Bir haritanın açık artırması: kategoriler, sıralama, ilanlarım, posta</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Bir haritanın görevleri ve sezon kartı · etkinlik listesi menüde ve sohbette</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramlar: iki haritanın açık artırması, sezon kartı, görevler, ekonomi etkinliği, ayın en iyi görevcileri ve satıcıları</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Kumarhane: dokuz oyunun menüsü, slot, kule, mayınlar, rulet, jackpot, yazı tura panosu</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Her harita için kumarhane hologramları: sıralama, rulet, crash, yazı tura, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Beş hazır kasa: üstte yazı, çevrede parçacıklar — her birinin kendine ait</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Kasa menüleri, çark, kart seçme, blok üzerinde açılış, mağazada eşya anahtarlar ve /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Şablonlardan tüccarlar: dükkânlar, görevliler, para tüccarı — adlar oyuncunun dilinde</sub></td></tr>
@@ -127,6 +128,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/withdraw <miktar> [para birimi] <oyuncu>` | | Kişiye özel çek: yalnızca o oyuncu bozdurabilir | `ibeconomy.banknote.personal` |
 | `/loan [take <miktar>\|repay [miktar\|all]]` | `credit` | Kredi | `ibeconomy.loan` |
 | `/termdeposit [open <plan> <miktar>\|close <no>]` | `term` | Vadeli mevduat | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Tüm özelliklerle ana menü (1.21.6+ pencere, değilse sandık) · Ana menünün yönetici bölümü | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | Günlük ödül | `ibeconomy.daily` |
 | `/lottery [buy [adet]]` | `lotto` | Piyango | `ibeconomy.lottery` |
 | `/bounty [list\|set <oyuncu> <miktar>\|<oyuncu>]` | `hunt` | Kelle ödülleri | `ibeconomy.bounty` |

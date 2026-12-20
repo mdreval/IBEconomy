@@ -45,6 +45,7 @@ permissions:
       ibeconomy.loan.admin: true
       ibeconomy.lottery.admin: true
       ibeconomy.open: true
+      ibeconomy.menu.admin: true
       ibeconomy.holo: true
       ibeconomy.update.notify: true
       ibeconomy.realty.admin: true
@@ -114,6 +115,12 @@ permissions:
   ibeconomy.bounty:
     description: /bounty — place and view bounties
     default: true
+  ibeconomy.menu:
+    description: /ibmenu — main menu with every feature
+    default: true
+  ibeconomy.menu.admin:
+    description: /ibmenu admin — admin section of the main menu
+    default: op
   ibeconomy.daily:
     description: /daily — daily reward
     default: true

@@ -31,6 +31,7 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 - [Zadania](#quests)
 - [Przepustka sezonowa](#season-pass)
 - [Wydarzenia ekonomiczne](#economy-events)
+- [Menu główne](#main-menu)
 - [Promocje sklepu i ceny /sell](#promotions)
 - [Pliki walut](#currency-files)
 - [prices.yml i shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `list.<id>.every-days` | `30` | Jak często. |
 | `list.<id>.to` | `treasury` | `treasury` lub `none`. |
 | `list.<id>.retry-hours` | `24` | Za mało pieniędzy — ponowna próba po tym czasie. |
+| `list.<id>.maps` | `[]` | 1.4.3: z salda której mapy pobierać (np. `[survival]` — gdzie są działki), gdziekolwiek jest gracz. Puste — z mapy, na której gracz jest, ale nigdy w hubie (`no-income-maps`): tam nic nie jest pobierane i nie ma komunikatu „nie zapłacono”, płatność czeka, aż gracz wejdzie na mapę. |
 | `list.<id>.on-success` / `on-fail` | `[]` / komendy | Komendy konsoli po zapłacie / gdy gracz nie może zapłacić (np. zdjąć rangę). |
 
 **Monety** — `/coins withdraw <kwota>` daje monety-przedmioty, `/coins deposit [hand|all]` przyjmuje je z powrotem. Serwer liczy wydane monety, więc duplikaty są odrzucane.
@@ -949,6 +951,28 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 | `economy-events.list.<id>.shop-discount` | `0` | Zniżka w sklepie donacji, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Obniżyć przewagę kasyna o tyle %. |
 | `economy-events.list.<id>.maps` | `[]` | Tylko te mapy; pusto — wszystkie. |
+
+<a id="main-menu"></a>
+## Menu główne
+
+[Jak to wygląda](GUIDE.pl.md#main-menu).
+
+| Ustawienie | Domyślnie | Co robi |
+|---|---|---|
+| `menu.enabled` | `true` | Wł./wył. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Komenda. |
+| `menu.style` | `auto` | `auto` — okno dialogowe Minecrafta na serwerze i kliencie 1.21.6+, skrzynia dla pozostałych; `dialog` — zawsze próbuj okna; `chest` — zawsze skrzynia. |
+| `menu.columns` | `2` | Przycisków w rzędzie okna (1-4). |
+| `menu.button-width` | `150` | Szerokość przycisku w oknie. |
+| `menu.hide-unavailable` | `true` | Ukrywaj przyciski wyłączonych funkcji. |
+| `menu.dialog-screens` | `true` | Okna także dla funkcji (1.21.6+): bank, lokaty, wymiana, loteria, ubezpieczenie, nagrody, wspólne konta, cele, nagroda dzienna, top. `false` — stare skrzynie i czat. |
+| `menu.extra-lines` | `[]` | Własne linie pod saldem (kolory `&`, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | id przycisku | Akcja kliknięcia jak `click` hologramów: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<szablon>`... |
+| `menu.buttons.<id>.command` | — | Komenda gracza zamiast akcji; `{player}`, `{amount}`, `{text}` pochodzą z `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Pola okna (`player`, `amount`, `text`). W skrzyni komenda trafia do linii czatu. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Przedmiot w skrzyni, kolor nazwy, własna nazwa (puste — z lang), uprawnienie (bez uprawnienia — brak przycisku). `symbol` — znak przed nazwą (`""` — brak). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Sekcja admina (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Te same pola co przyciski; każdy ma własne uprawnienie. |
 
 <a id="promotions"></a>
 ## Promocje sklepu i ceny /sell

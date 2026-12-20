@@ -211,15 +211,91 @@ public final class Lang {
         if (text.isEmpty()) {
             return;
         }
-        sender.sendMessage(Text.color(this.raw(language, "prefix") + text));
+        this.deliver(sender, Text.color(this.raw(language, "prefix") + text));
     }
 
     /** Отправить без префикса. / Send without prefix. */
     public void sendRaw(CommandSender sender, String key, Object... placeholders) {
         String text = this.raw(this.languageOf(sender), key, placeholders);
         if (!text.isEmpty()) {
-            sender.sendMessage(Text.color(text));
+            this.deliver(sender, Text.color(text));
         }
+    }
+
+    /** Команда в тексте: /слово и аргументы до знака препинания. / A command in text: /word and arguments up to punctuation. */
+    static final java.util.regex.Pattern COMMAND = java.util.regex.Pattern.compile(
+            "(?<![^\\s(«\"'])/[A-Za-z][\\w:-]*(?: (?:[^\\s,;)!?«»\"']|\\.(?=\\S))+)*");
+
+    /**
+     * 1.4.3: всё, что похоже на команду, кликабельно — клик вставляет её в строку чата (до первого &lt;аргумента&gt;).
+     * 1.4.3: anything that looks like a command is clickable — a click puts it into the chat line (up to the first &lt;argument&gt;).
+     */
+    void deliver(CommandSender sender, String colored) {
+        if (!(sender instanceof Player player) || colored.indexOf('/') < 0 || !COMMAND.matcher(org.bukkit.ChatColor.stripColor(colored)).find()) {
+            sender.sendMessage(colored);
+            return;
+        }
+        try {
+            player.spigot().sendMessage(clickable(colored, command -> this.get(player, "suggest-hover", "%command%", command)));
+        } catch (RuntimeException | LinkageError exception) {
+            sender.sendMessage(colored);
+        }
+    }
+
+    /** Текст с кликабельными командами. / Text with clickable commands. */
+    static net.md_5.bungee.api.chat.BaseComponent[] clickable(String colored, java.util.function.Function<String, String> hover) {
+        List<net.md_5.bungee.api.chat.BaseComponent> out = new java.util.ArrayList<>();
+        for (net.md_5.bungee.api.chat.BaseComponent part : net.md_5.bungee.api.chat.TextComponent.fromLegacyText(colored)) {
+            if (!(part instanceof net.md_5.bungee.api.chat.TextComponent text) || part.getClickEvent() != null) {
+                out.add(part);
+                continue;
+            }
+            String value = text.getText();
+            java.util.regex.Matcher matcher = COMMAND.matcher(value);
+            int last = 0;
+            while (matcher.find()) {
+                if (matcher.start() > last) {
+                    out.add(copy(text, value.substring(last, matcher.start())));
+                }
+                String shown = matcher.group();
+                net.md_5.bungee.api.chat.TextComponent command = copy(text, shown);
+                String suggest = suggestion(shown);
+                command.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND, suggest));
+                command.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                        new net.md_5.bungee.api.chat.hover.content.Text(hover.apply(suggest.trim()))));
+                out.add(command);
+                last = matcher.end();
+            }
+            out.add(last == 0 ? text : copy(text, value.substring(last)));
+        }
+        return out.toArray(new net.md_5.bungee.api.chat.BaseComponent[0]);
+    }
+
+    private static net.md_5.bungee.api.chat.TextComponent copy(net.md_5.bungee.api.chat.TextComponent style, String text) {
+        net.md_5.bungee.api.chat.TextComponent part = new net.md_5.bungee.api.chat.TextComponent(style);
+        part.setText(text);
+        return part;
+    }
+
+    /** Что вставить: команда до первого &lt;, [, {, | (тогда с пробелом в конце). / What to insert. */
+    static String suggestion(String shown) {
+        int cut = shown.length();
+        for (char mark : new char[] {'<', '[', '{', '|'}) {
+            int at = shown.indexOf(mark);
+            if (at >= 0 && at < cut) {
+                cut = at;
+            }
+        }
+        if (cut == shown.length()) {
+            return shown.trim();
+        }
+        String head = shown.substring(0, cut);
+        int space = head.lastIndexOf(' ');
+        // "set <имя> animation|scale" — обрезаем по слову перед |, а не посреди / cut at the word before |
+        if (shown.charAt(cut) == '|' && space > 0) {
+            head = head.substring(0, space);
+        }
+        return head.trim() + " ";
     }
 
     public Map<String, String> texts(String language) {

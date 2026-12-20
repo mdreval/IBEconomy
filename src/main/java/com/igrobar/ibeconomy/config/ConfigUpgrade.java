@@ -369,7 +369,8 @@ public final class ConfigUpgrade {
             Map.entry("top-rewards", Set.of("periods")), Map.entry("private-blocks", Set.of("maps")),
             Map.entry("auction", Set.of("tax", "limits", "price-limits")), Map.entry("quests", Set.of("pool")),
             Map.entry("pass", Set.of("levels", "map-levels")), Map.entry("economy-events", Set.of("list")),
-            Map.entry("mines", Set.of("default-blocks")), Map.entry("subscriptions.list", Set.of("*")));
+            Map.entry("mines", Set.of("default-blocks")), Map.entry("subscriptions.list", Set.of("*")),
+            Map.entry("menu", Set.of("buttons")), Map.entry("menu.admin", Set.of("buttons")));
 
     /**
      * 1.4.1: разовая починка config.yml. Разделы встают в порядке нового файла (с его комментариями), недостающие

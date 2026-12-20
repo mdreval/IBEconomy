@@ -31,6 +31,7 @@
 - [Завдання](#quests)
 - [Сезонний пропуск](#season-pass)
 - [Економічні івенти](#economy-events)
+- [Головне меню](#main-menu)
 - [Акції магазину й ціни /sell](#promotions)
 - [Файли валют](#currency-files)
 - [prices.yml і shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@
 | `list.<id>.every-days` | `30` | Як часто. |
 | `list.<id>.to` | `treasury` | `treasury` або `none`. |
 | `list.<id>.retry-hours` | `24` | Не вистачило грошей — повтор через стільки годин. |
+| `list.<id>.maps` | `[]` | 1.4.3: з балансу якої карти списувати (наприклад `[survival]` — де приватні ділянки), хоч би де був гравець. Порожньо — з карти, де гравець зараз, але не в хабі (`no-income-maps`): там нічого не списується й не пише «не оплачено», платіж чекає, поки гравець зайде на карту. |
 | `list.<id>.on-success` / `on-fail` | `[]` / команди | Команди консолі після оплати / коли заплатити нічим (наприклад, зняти ранг). |
 
 **Монети** — `/coins withdraw <сума>` видає монети-предмети, `/coins deposit [hand|all]` приймає назад. Сервер рахує видані монети, тому дублі не приймаються.
@@ -949,6 +951,28 @@
 | `economy-events.list.<id>.shop-discount` | `0` | Знижка в донат-магазині, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Зменшити перевагу казино на стільки %. |
 | `economy-events.list.<id>.maps` | `[]` | Лише ці карти; порожньо — усі. |
+
+<a id="main-menu"></a>
+## Головне меню
+
+[Як це виглядає](GUIDE.uk.md#main-menu).
+
+| Налаштування | За замовчуванням | Що робить |
+|---|---|---|
+| `menu.enabled` | `true` | Увімк/вимк. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Команда. |
+| `menu.style` | `auto` | `auto` — вікно-діалог Minecraft на сервері й клієнті 1.21.6+, скриня в інших; `dialog` — завжди пробувати вікно; `chest` — завжди скриня. |
+| `menu.columns` | `2` | Кнопок у ряду вікна (1-4). |
+| `menu.button-width` | `150` | Ширина кнопки у вікні. |
+| `menu.hide-unavailable` | `true` | Ховати кнопки вимкнених функцій. |
+| `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
+| `menu.extra-lines` | `[]` | Свої рядки під балансом (`&` кольори, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | id кнопки | Дія як `click` у голограм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |
+| `menu.buttons.<id>.command` | — | Команда гравця замість дії; `{player}`, `{amount}`, `{text}` беруться з `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Поля вікна (`player`, `amount`, `text`). У скрині команда вставляється в рядок чату. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Предмет у скрині, колір назви, своя назва (порожньо — з lang), право (немає права — немає кнопки). `symbol` — значок перед назвою (`""` — без значка). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Розділ для адмінів (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Ті самі поля, що в кнопок; у кожної своє право. |
 
 <a id="promotions"></a>
 ## Акції магазину й ціни /sell

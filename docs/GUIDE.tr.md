@@ -32,6 +32,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
 | **18. [Açık artırma ve posta](#auction)** · [Posta ve paketler](#mail) | **19. [Görevler](#quests)** · **20. [Sezon kartı](#season-pass)** | **21. [Ekonomi etkinlikleri](#economy-events)** |
+| **22. [Ana menü](#main-menu)** | | |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -1638,6 +1639,39 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 <p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologramlar: iki haritanın açık artırması, sezon kartı, görevler, ekonomi etkinliği, ayın en iyi görevcileri ve satıcıları</sub></p>
 
 → [Ayarlar](CONFIG.tr.md#economy-events)
+
+<a id="main-menu"></a>
+## 22. Ana menü
+
+`/ibmenu` tüm özellikleri tek pencerede açar: banka, vadeli mevduat, para gönderme, geçmiş, mağaza, açık artırma, görevler, sezon kartı, kumarhane, top, günlük ödül, posta, emlak, döviz, kelle ödülleri, piyango. Üstte bakiye ve harita görünür; kapalı özelliklerin düğmeleri gizlenir. Menüde ayrıca: sigorta, ortak hesaplar, hedefler, /sell, etkinlikler, haritalar arası para, davetler, top ödülleri, şöhret salonu.
+
+**Oyuncular ne görür**
+- **Sunucu ve istemci 1.21.6 veya daha yeni** — düğmeleri sütunlarda olan gerçek bir Minecraft penceresi (diyalog). **Para gönder** «Oyuncu adı» ve «Miktar» alanları ve **Onayla** düğmesi olan bir form açar. Kaynak paketi gerekmez.
+- **Diğerleri** — 1.21.6 altı sunucu, ViaVersion ile eski istemci, Bedrock oyuncusu — aynı düğmelerle sandık menüsü alır. Alanlı bir düğme komutu sohbet satırına koyar.
+- Paper, Purpur, Folia, Spigot ve hibritlerde (Youer, Mohist, Arclight) çalışır: pencere vanilla `/dialog` komutuyla açılır.
+
+**Özellik pencereleri.** 1.21.6+ sürümde düğmeler pencere de açar: **banka** (seviye, birikim, faiz, miktar alanıyla yatır / çek, hepsi, seviye yükselt), **mevduat** (planlar, aç — listeden plan ve miktar, kapat), **döviz** (listeden çift ve miktar), **piyango**, **sigorta**, **kelle ödülleri**, **ortak hesaplar**, **hedefler**, **günlük ödül**, **top**. `/bank` de banka penceresini açar. Eşyalı ekranlar sandık kalır. `menu.dialog-screens: false` — eski menüler.
+
+**Yönetici bölümü** — `/ibmenu admin` veya alttaki **Yönetim** düğmesi (`ibeconomy.menu.admin` yetkisi, OP'lerde var): oyuncular, para ver / al / ayarla (form), oyuncu geçmişi, hazine, hologramlar, tüccarlar, yedek, güncellemeler, yenileme. Her düğme ayrıca kendi yetkisini ister.
+
+**Kendi düğmeleriniz** — `config.yml` → `menu.buttons` (ve `menu.admin.buttons`):
+```yaml
+menu:
+  buttons:
+    spawn:
+      command: "spawn"
+      icon: COMPASS
+      title: "&aSpawn'a git"
+    gift:
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      title: "&dPara hediye et"
+```
+`action` — herhangi bir tıklama eylemi (hologramlardaki gibi), `command` — oyuncu komutu, `inputs` — pencere alanları. `style: chest` — herkese sandık. Hologram, tüccar veya NPC menüyü `menu` eylemiyle açar. Kaynak paketi isteğe bağlıdır.
+
+Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman `/menu` da çalışır (başka eklenti kullanmıyorsa).
+
+→ [Ayarlar](CONFIG.tr.md#main-menu)
 
 ---
 

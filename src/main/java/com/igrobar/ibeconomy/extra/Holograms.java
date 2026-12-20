@@ -710,6 +710,18 @@ public final class Holograms extends Feature implements Listener {
         return -1;
     }
 
+    /** Шаблон надписи торговца ({trader-...}) — вручную не ставится. / A trader label template — not placed by hand. */
+    static boolean traderOnly(Tpl tpl) {
+        for (List<String> page : tpl.pages()) {
+            for (String line : page) {
+                if (line.contains("{trader-")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Число с дробью (0.5 или 0,5). / A decimal number (0.5 or 0,5). */
     static double decimal(String value, double fallback) {
         try {
@@ -2355,6 +2367,21 @@ public final class Holograms extends Feature implements Listener {
                         tpl = this.templates.get(id);
                     }
                     String needs = tpl.needs().equals("none") ? "" : " <" + tpl.needs() + ">";
+                    if (sender instanceof Player player && !traderOnly(tpl)) {
+                        // 1.4.3: клик по строке — команда создания в строке чата, остаётся нажать Enter
+                        // 1.4.3: a click on the line puts the create command into the chat line, then just Enter
+                        String line = this.plugin.lang().get(player, "holo-template-line", "%id%", id, "%needs%", needs, "%description%",
+                                this.templateDescription(language, id), "%personal%",
+                                tpl.personal() ? this.plugin.lang().raw(language, "holo-personal-mark") : "");
+                        String command = "/" + label + " create " + id + (tpl.needs().equals("none") ? "" : " ");
+                        net.md_5.bungee.api.chat.TextComponent part = new net.md_5.bungee.api.chat.TextComponent(
+                                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(line));
+                        part.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND, command));
+                        part.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                                new net.md_5.bungee.api.chat.hover.content.Text(this.plugin.lang().get(player, "suggest-hover", "%command%", command.trim()))));
+                        player.spigot().sendMessage(part);
+                        continue;
+                    }
                     this.raw(sender, "holo-template-line", "%id%", id, "%needs%", needs, "%description%",
                             this.templateDescription(language, id), "%personal%",
                             tpl.personal() ? this.plugin.lang().raw(language, "holo-personal-mark") : "");
@@ -2448,6 +2475,11 @@ public final class Holograms extends Feature implements Listener {
         Tpl tpl;
         synchronized (this.templates) {
             tpl = this.templates.get(template);
+        }
+        if (tpl != null && traderOnly(tpl)) {
+            // 1.4.3: надпись торговца ставится сама над NPC / a trader label is placed above the NPC by itself
+            this.send(sender, "holo-template-trader-only", "%template%", template);
+            return;
         }
         if (tpl == null) {
             this.send(sender, "holo-unknown-template", "%input%", template.isEmpty() ? name : template, "%templates%", String.join(", ", ids),

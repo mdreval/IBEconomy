@@ -28,6 +28,7 @@ public final class Extras {
     private final DeathLoss deathLoss;
     private final Bounties bounties;
     private final Daily daily;
+    private final MainMenu mainMenu;
     private final Lottery lottery;
     private final Casino casino;
     private final SellShop sell;
@@ -124,11 +125,12 @@ public final class Extras {
         this.quests = new Quests(plugin);
         this.pass = new SeasonPass(plugin);
         this.events = new EconomyEvents(plugin);
+        this.mainMenu = new MainMenu(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
                 this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases,
-                this.auction, this.quests, this.pass, this.events);
+                this.auction, this.quests, this.pass, this.events, this.mainMenu);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -249,6 +251,7 @@ public final class Extras {
     public Undo undo() { return this.undo; }
     public Stats stats() { return this.stats; }
     public Daily daily() { return this.daily; }
+    public MainMenu mainMenu() { return this.mainMenu; }
     public Lottery lottery() { return this.lottery; }
     public SellShop sell() { return this.sell; }
     public DonationShop shop() { return this.shop; }

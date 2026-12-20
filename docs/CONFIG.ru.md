@@ -31,6 +31,7 @@
 - [Задания](#quests)
 - [Сезонный пропуск](#season-pass)
 - [Экономические ивенты](#economy-events)
+- [Главное меню](#main-menu)
 - [Акции магазина и цены /sell](#promotions)
 - [Файлы валют](#currency-files)
 - [prices.yml и shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@
 | `list.<id>.every-days` | `30` | Как часто. |
 | `list.<id>.to` | `treasury` | `treasury` или `none`. |
 | `list.<id>.retry-hours` | `24` | Не хватило денег — повтор через столько часов. |
+| `list.<id>.maps` | `[]` | 1.4.3: с баланса какой карты списывать (например `[survival]` — где приваты), где бы игрок ни был. Пусто — с карты, где игрок сейчас, но не в хабе (`no-income-maps`): там ничего не списывается и не пишет «не оплачено», платёж ждёт, пока игрок зайдёт на карту. |
 | `list.<id>.on-success` / `on-fail` | `[]` / команды | Команды консоли после оплаты / когда заплатить нечем (например, снять ранг). |
 
 **Монеты** — `/coins withdraw <сумма>` выдаёт монеты-предметы, `/coins deposit [hand|all]` принимает обратно. Сервер считает выданные монеты, поэтому дубли не принимаются.
@@ -949,6 +951,28 @@
 | `economy-events.list.<id>.shop-discount` | `0` | Скидка в донат-магазине, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Уменьшить преимущество казино на столько %. |
 | `economy-events.list.<id>.maps` | `[]` | Только эти карты; пусто — все. |
+
+<a id="main-menu"></a>
+## Главное меню
+
+[Как это выглядит](GUIDE.ru.md#main-menu).
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `menu.enabled` | `true` | Вкл/выкл. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Команда. |
+| `menu.style` | `auto` | `auto` — окно-диалог Minecraft на сервере и клиенте 1.21.6+, сундук у остальных; `dialog` — всегда пробовать окно; `chest` — всегда сундук. |
+| `menu.columns` | `2` | Кнопок в ряду окна (1-4). |
+| `menu.button-width` | `150` | Ширина кнопки в окне. |
+| `menu.hide-unavailable` | `true` | Скрывать кнопки выключенных функций. |
+| `menu.dialog-screens` | `true` | Окна и у функций (1.21.6+): банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ. `false` — старые меню-сундуки и чат. |
+| `menu.extra-lines` | `[]` | Свои строки под балансом (`&` цвета, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | id кнопки | Действие как `click` у голограмм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |
+| `menu.buttons.<id>.command` | — | Команда игрока вместо действия; `{player}`, `{amount}`, `{text}` берутся из `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Поля окна (`player`, `amount`, `text`). В сундуке команда вставляется в строку чата. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Предмет в сундуке, цвет названия, своё название (пусто — из lang), право (нет права — нет кнопки). `symbol` — значок перед названием (`""` — без значка). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Раздел для админов (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Те же поля, что у кнопок; у каждой своё право. |
 
 <a id="promotions"></a>
 ## Акции магазина и цены /sell

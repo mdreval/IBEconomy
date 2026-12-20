@@ -31,6 +31,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 - [Quests](#quests)
 - [Season pass](#season-pass)
 - [Economy events](#economy-events)
+- [Main menu](#main-menu)
 - [Shop promotions and /sell prices](#promotions)
 - [Currency files](#currency-files)
 - [prices.yml and shop.yml](#prices-and-shop)
@@ -375,6 +376,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `list.<id>.every-days` | `30` | How often. |
 | `list.<id>.to` | `treasury` | `treasury` or `none`. |
 | `list.<id>.retry-hours` | `24` | Not enough money — retry after this. |
+| `list.<id>.maps` | `[]` | 1.4.3: which map's balance pays (e.g. `[survival]` — where the claims are), wherever the player is. Empty — the player's current map, but never in the hub (`no-income-maps`): there nothing is charged and no "not paid" message is shown, the payment waits until the player enters a map. |
 | `list.<id>.on-success` / `on-fail` | `[]` / commands | Console commands after paying / when the player can't pay (e.g. remove the rank). |
 
 **Coins** — `/coins withdraw <amount>` gives coin items, `/coins deposit [hand|all]` takes them back. The server counts issued coins, so dupes are refused.
@@ -943,6 +945,28 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `economy-events.list.<id>.shop-discount` | `0` | Donation shop discount, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Lower the casino house edge by this many %. |
 | `economy-events.list.<id>.maps` | `[]` | Only these maps; empty — all. |
+
+<a id="main-menu"></a>
+## Main menu
+
+[How it looks](GUIDE.md#main-menu).
+
+| Setting | Default | What it does |
+|---|---|---|
+| `menu.enabled` | `true` | On/off. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Command. |
+| `menu.style` | `auto` | `auto` — a Minecraft dialog window on server and client 1.21.6+, a chest for everyone else; `dialog` — always try the window; `chest` — always a chest. |
+| `menu.columns` | `2` | Buttons per row in the window (1-4). |
+| `menu.button-width` | `150` | Button width in the window. |
+| `menu.hide-unavailable` | `true` | Hide buttons of disabled features. |
+| `menu.dialog-screens` | `true` | Windows for features too (1.21.6+): bank, term deposits, exchange, lottery, insurance, bounties, shared accounts, goals, daily reward, top. `false` — their old chest menus and chat. |
+| `menu.extra-lines` | `[]` | Your own lines under the balance (`&` colours, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | the id | A click action like holograms' `click`: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<template>`... |
+| `menu.buttons.<id>.command` | — | A player command instead of an action; `{player}`, `{amount}`, `{text}` are filled from `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Window fields (`player`, `amount`, `text`). In a chest the command goes into the chat line. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Chest item, name colour, own name (empty — from lang), permission (no permission — no button). `symbol` — a symbol before the name (`""` — none). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | The admin section (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Same fields as buttons; each has its own permission. |
 
 <a id="promotions"></a>
 ## Shop promotions and /sell prices

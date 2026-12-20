@@ -32,6 +32,7 @@ Every setting with its default value: <a href="CONFIG.md"><b>configuration guide
 | [Playtime](#playtime-reward) · [Daily](#daily-reward) · [Mobs and ore](#mobs-and-ore) | | [Keys](#case-keys) · [Prizes](#case-prizes) · [Totems](#totems) |
 | [Mines](#mines) · [/sell](#sell) · [Top rewards](#top-rewards) | | **17. [Casino](#casino)** · [Games](#casino-games) · [Limits](#casino-limits) · [Slots](#casino-slots) |
 | **18. [Auction and mail](#auction)** · [Mail and parcels](#mail) | **19. [Quests](#quests)** · **20. [Season pass](#season-pass)** | **21. [Economy events](#economy-events)** |
+| **22. [Main menu](#main-menu)** | | |
 
 > [!TIP]
 > Every feature has its own section in `config.yml` with `enabled: true/false`. Change a value, then run `/ibe reload`. A turned-off feature registers no commands.
@@ -1638,6 +1639,42 @@ Hologram `/ibholo create eco-event` — the running event and its time, or the n
 <p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Holograms: the auction of two maps, the season pass, quests, an economy event, the best at quests and the top sellers of the month</sub></p>
 
 → [Settings](CONFIG.md#economy-events)
+
+<a id="main-menu"></a>
+## 22. Main menu
+
+`/ibmenu` opens every feature in one window: bank, term deposits, pay, history, shop, auction, quests, season pass, casino, top, daily reward, mail, realty, exchange, bounties, lottery. The player's balance and map are at the top; buttons of disabled features are hidden. Also in the menu: insurance, shared accounts, server goals, /sell, events, money between maps, referrals, top prizes, hall of fame.
+
+**What players see**
+- **Server and client 1.21.6 or newer** — a real Minecraft window (dialog) with buttons in columns. The **Pay** button opens a form with "Player name" and "Amount" fields and a **Confirm** button. No resource pack is needed.
+- **Everyone else** — a server below 1.21.6, an old client through ViaVersion, a Bedrock player — gets a chest menu with the same buttons. A button that needs fields puts the command into the chat line.
+- It works on Paper, Purpur, Folia, Spigot and hybrids (Youer, Mohist, Arclight): the window is opened with the vanilla `/dialog` command.
+
+**Feature windows.** On 1.21.6+ the buttons open windows too: **bank** (level, savings, interest, deposit / withdraw with an amount field, all, upgrade), **term deposits** (plans, open a deposit — choose the plan from a list and type the amount, close one), **exchange** (choose the pair from a list, type the amount), **lottery** (pot, buy 1/5/10), **insurance**, **bounties** (set: player and amount), **shared accounts**, **server goals**, **daily reward** (streak, claim), **top** (ten richest). `/bank` opens the bank window too. Screens with items stay chests: auction, shop, /sell, quests, pass, casino games, cases, traders, privates, mail, history. `menu.dialog-screens: false` keeps the old menus.
+
+**Admin section** — `/ibmenu admin` or the **Admin** button at the bottom (permission `ibeconomy.menu.admin`, ops have it): players (the admin player menu), give / take / set money (a form with player and amount), player history, treasury, holograms, traders, backup, update check, reload. Each button also needs its own permission, so a moderator sees only what they may use.
+
+**Your own buttons** — in `config.yml` → `menu.buttons` (and `menu.admin.buttons`):
+```yaml
+menu:
+  buttons:
+    spawn:
+      command: "spawn"
+      icon: COMPASS
+      color: "&a"
+      title: "&aTo spawn"
+    gift:
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      title: "&dGift money"
+```
+`action` takes any click action (like holograms: `shop:Igrobar`, `trader:farmer`, `case:donate`...), `command` runs a player command, `inputs` adds window fields. `style: chest` forces the chest for everyone. A hologram, trader or NPC can open the menu with the click action `menu`.
+
+A resource pack is optional: the standard window looks like the game's own menus; with a pack you can put your font symbols into `title` and your own items into `icon`.
+
+Want a shorter command? `menu.command: menu` or `menu.aliases: [menu, m]` — then `/menu` works too (if no other plugin uses it).
+
+→ [Settings](CONFIG.md#main-menu)
 
 ---
 

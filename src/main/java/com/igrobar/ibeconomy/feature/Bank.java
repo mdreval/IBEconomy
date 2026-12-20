@@ -293,7 +293,7 @@ public final class Bank {
                     }
                     case "upgrade" -> this.async(() -> bank.upgrade(player));
                     case "info" -> this.async(() -> bank.info(player));
-                    default -> this.plugin.tasks().player(player, () -> BankMenu.open(this.plugin, bank, player));
+                    default -> this.plugin.tasks().player(player, () -> bank.openMenu(player));
                 }
             }
 
@@ -302,6 +302,27 @@ public final class Bank {
                 return args.length == 1 ? List.of("deposit", "withdraw", "upgrade", "info") : args.length == 2 ? List.of("100", "1000", "all") : List.of();
             }
         };
+    }
+
+    /**
+     * 1.4.3: сведения для окна банка: уровень, вместимость, процент, стоимость следующего уровня (null — максимум).
+     * 1.4.3: data for the bank window: level, capacity, interest, next level cost (null — max level).
+     */
+    public Object[] summary(UUID uuid) {
+        int level = this.level(uuid);
+        Settings.BankLevel settings = this.levelSettings(level);
+        Settings.BankLevel next = this.next(level);
+        return new Object[] {level, number(settings.capacity()), settings.interestPercent(), next == null ? null : number(next.upgradeCost())};
+    }
+
+    /** 1.4.3: открыть банк — окном (1.21.6+) или меню-сундуком. / Open the bank — a window (1.21.6+) or a chest menu. */
+    public void openMenu(Player player) {
+        var menu = this.plugin.extras() == null ? null : this.plugin.extras().mainMenu();
+        if (menu != null && menu.dialogs(player)) {
+            com.igrobar.ibeconomy.extra.DialogScreens.bank(this.plugin, player);
+        } else {
+            BankMenu.open(this.plugin, this, player);
+        }
     }
 
     void info(Player player) {

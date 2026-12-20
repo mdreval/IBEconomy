@@ -31,6 +31,7 @@ Cada ajuste del plugin, sección por sección, con palabras sencillas. Volver al
 - [Misiones](#quests)
 - [Pase de temporada](#season-pass)
 - [Eventos económicos](#economy-events)
+- [Menú principal](#main-menu)
 - [Promociones de la tienda y precios de /sell](#promotions)
 - [Archivos de monedas](#currency-files)
 - [prices.yml y shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 | `list.<id>.every-days` | `30` | Cada cuánto. |
 | `list.<id>.to` | `treasury` | `treasury` o `none`. |
 | `list.<id>.retry-hours` | `24` | Sin dinero suficiente — reintentar tras esto. |
+| `list.<id>.maps` | `[]` | 1.4.3: de qué saldo de mapa se cobra (p. ej. `[survival]` — donde están las protecciones), esté donde esté el jugador. Vacío — el mapa actual del jugador, pero nunca en el hub (`no-income-maps`): allí no se cobra nada ni se muestra «no pagado», el pago espera a que el jugador entre a un mapa. |
 | `list.<id>.on-success` / `on-fail` | `[]` / comandos | Comandos de consola tras pagar / cuando el jugador no puede pagar (p. ej. quitar el rango). |
 
 **Monedas físicas** — `/coins withdraw <cantidad>` da monedas como objetos, `/coins deposit [hand|all]` las recoge. El servidor cuenta las monedas emitidas, así que los duplicados se rechazan.
@@ -949,6 +951,28 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 | `economy-events.list.<id>.shop-discount` | `0` | Descuento en la tienda de donaciones, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Bajar la ventaja del casino tantos %. |
 | `economy-events.list.<id>.maps` | `[]` | Solo estos mapas; vacío — todos. |
+
+<a id="main-menu"></a>
+## Menú principal
+
+[Cómo se ve](GUIDE.es.md#main-menu).
+
+| Ajuste | Por defecto | Qué hace |
+|---|---|---|
+| `menu.enabled` | `true` | Activar/desactivar. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Comando. |
+| `menu.style` | `auto` | `auto` — una ventana de diálogo de Minecraft en servidor y cliente 1.21.6+, un cofre para los demás; `dialog` — siempre intentar la ventana; `chest` — siempre un cofre. |
+| `menu.columns` | `2` | Botones por fila en la ventana (1-4). |
+| `menu.button-width` | `150` | Ancho del botón en la ventana. |
+| `menu.hide-unavailable` | `true` | Ocultar botones de funciones desactivadas. |
+| `menu.dialog-screens` | `true` | Ventanas también para funciones (1.21.6+): banco, depósitos, cambio, lotería, seguro, recompensas, cuentas compartidas, metas, recompensa diaria, top. `false` — sus cofres y chat de antes. |
+| `menu.extra-lines` | `[]` | Líneas propias bajo el saldo (colores `&`, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | el id | Una acción de clic como `click` de los hologramas: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<plantilla>`... |
+| `menu.buttons.<id>.command` | — | Un comando del jugador en vez de una acción; `{player}`, `{amount}`, `{text}` salen de `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Campos de la ventana (`player`, `amount`, `text`). En el cofre el comando va a la línea del chat. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Objeto del cofre, color del nombre, nombre propio (vacío — de lang), permiso (sin permiso — sin botón). `symbol` — un símbolo antes del nombre (`""` — ninguno). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | La sección de administración (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Los mismos campos que los botones; cada uno con su permiso. |
 
 <a id="promotions"></a>
 ## Promociones de la tienda y precios de /sell

@@ -27,7 +27,7 @@ public final class Subscriptions extends Feature {
     private final Map<String, Long> next = new ConcurrentHashMap<>();
 
     record Plan(String id, String name, String permission, String currency, BigDecimal amount, String unitPlaceholder, BigDecimal perUnit,
-                long everyMillis, boolean toTreasury, List<String> onSuccess, List<String> onFail, long retryMillis) {
+                long everyMillis, boolean toTreasury, List<String> onSuccess, List<String> onFail, long retryMillis, List<String> maps) {
     }
 
     public Subscriptions(IBEconomy plugin) {
@@ -55,7 +55,8 @@ public final class Subscriptions extends Feature {
             plans.add(new Plan(id, plan.getString("name", id), plan.getString("permission", ""), plan.getString("currency", ""),
                     amount == null ? BigDecimal.ZERO : amount, plan.getString("unit-placeholder", ""), perUnit == null ? BigDecimal.ZERO : perUnit,
                     Math.max(1, plan.getLong("every-days", 7)) * 86_400_000L, "treasury".equalsIgnoreCase(plan.getString("to", "treasury")),
-                    plan.getStringList("on-success"), plan.getStringList("on-fail"), Math.max(1, plan.getLong("retry-hours", 24)) * 3_600_000L));
+                    plan.getStringList("on-success"), plan.getStringList("on-fail"), Math.max(1, plan.getLong("retry-hours", 24)) * 3_600_000L,
+                    plan.getStringList("maps").stream().filter(map -> map != null && !map.isBlank()).map(String::trim).toList()));
         }
         return plans;
     }
@@ -100,8 +101,7 @@ public final class Subscriptions extends Feature {
                 } else {
                     // плейсхолдеры читаем в потоке игрока / placeholders are read on the player's thread
                     this.plugin.tasks().player(player, () -> {
-                        BigDecimal units = Money.parse(Papi.apply(player, plan.unitPlaceholder()).replaceAll("[^0-9.,-]", ""));
-                        BigDecimal amount = plan.amount().add(units == null ? BigDecimal.ZERO : units.multiply(plan.perUnit()));
+                        BigDecimal amount = this.total(player, plan);
                         this.plugin.tasks().async(() -> this.charge(player, plan, amount));
                     });
                 }
@@ -117,7 +117,10 @@ public final class Subscriptions extends Feature {
         }
         Currency currency = this.currency(plan.currency().isBlank() ? null : plan.currency());
         BigDecimal amount = currency.scale(rawAmount);
-        String group = currency.storageGroup(this.group(uuid));
+        String group = this.chargeGroup(currency, this.group(uuid), plan);
+        if (group == null) {
+            return; // 1.4.3: игрок в хабе (no-income-maps) — спишем, когда зайдёт на карту / in the hub — charged on a real map
+        }
         boolean paid = amount.signum() <= 0
                 || this.accounts().withdraw(uuid, currency, group, amount, TxType.SUBSCRIPTION, plan.id(), null, "subscription " + plan.id()).success();
         if (paid) {
@@ -132,6 +135,37 @@ public final class Subscriptions extends Feature {
             this.send(player, "sub-failed", "%name%", plan.name(), "%amount%", currency.format(amount));
             this.run(plan.onFail(), player, amount);
         }
+    }
+
+    /** Сумма для игрока: amount + per-unit × плейсхолдер (не подставился — 0 единиц). / The player's amount. */
+    BigDecimal total(Player player, Plan plan) {
+        if (plan.unitPlaceholder().isBlank()) {
+            return plan.amount();
+        }
+        String text = Papi.apply(player, plan.unitPlaceholder());
+        BigDecimal units = text == null || text.contains("%") ? null : Money.parse(text.replaceAll("[^0-9.,-]", ""));
+        return plan.amount().add(units == null ? BigDecimal.ZERO : units.multiply(plan.perUnit()));
+    }
+
+    /**
+     * 1.4.3: с какой карты списывать. maps задан — с карты из списка (своя, если игрок на ней, иначе первая), где бы игрок ни был.
+     * maps пуст — с карты игрока, но не в хабе (no-income-maps): null — подождать. Общая валюта — общий баланс.
+     * Which map pays. maps set — a listed map (the player's own if on it, else the first), wherever the player is.
+     * maps empty — the player's map, but never the hub (no-income-maps): null — wait. A global currency — the global balance.
+     */
+    String chargeGroup(Currency currency, String current, Plan plan) {
+        if (!currency.perWorldGroup()) {
+            return currency.storageGroup(current);
+        }
+        if (!plan.maps().isEmpty()) {
+            if (current != null && this.onMap(plan.maps(), current)) {
+                return current;
+            }
+            String first = plan.maps().get(0);
+            String resolved = this.plugin.service().groups().resolve(first);
+            return resolved == null ? first : resolved;
+        }
+        return current == null || this.plugin.noIncome(currency, current) ? null : current;
     }
 
     private void run(List<String> commands, Player player, BigDecimal amount) {
@@ -156,21 +190,26 @@ public final class Subscriptions extends Feature {
                     this.send(sender, "players-only");
                     return;
                 }
+                // 1.4.3: итоговая сумма игрока — плейсхолдеры читаем в его потоке; не подставился — только базовая сумма
+                // 1.4.3: the player's total — placeholders on the player's thread; not resolved — the base amount only
+                List<Plan> plans = new ArrayList<>();
+                List<BigDecimal> totals = new ArrayList<>();
+                for (Plan plan : subscriptions.plans()) {
+                    if (!plan.permission().isBlank() && !player.hasPermission(plan.permission())) {
+                        continue;
+                    }
+                    plans.add(plan);
+                    totals.add(subscriptions.total(player, plan));
+                }
                 this.async(() -> {
                     this.send(sender, "sub-header");
-                    int count = 0;
-                    for (Plan plan : subscriptions.plans()) {
-                        if (!plan.permission().isBlank() && !player.hasPermission(plan.permission())) {
-                            continue;
-                        }
+                    for (int i = 0; i < plans.size(); i++) {
+                        Plan plan = plans.get(i);
                         Currency currency = subscriptions.currency(plan.currency().isBlank() ? null : plan.currency());
-                        String amount = plan.unitPlaceholder().isBlank() ? currency.format(plan.amount())
-                                : currency.format(plan.amount()) + " + " + currency.format(plan.perUnit()) + " × " + plan.unitPlaceholder();
-                        this.raw(sender, "sub-line", "%name%", plan.name(), "%amount%", amount,
+                        this.raw(sender, "sub-line", "%name%", plan.name(), "%amount%", currency.format(totals.get(i)),
                                 "%time%", duration(subscriptions.nextTime(player.getUniqueId(), plan) - System.currentTimeMillis()));
-                        count++;
                     }
-                    if (count == 0) {
+                    if (plans.isEmpty()) {
                         this.raw(sender, "sub-none");
                     }
                 });

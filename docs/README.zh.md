@@ -50,9 +50,10 @@
 ## 截图
 
 <details>
-<summary><b>显示 52 张截图</b></summary>
+<summary><b>显示 69 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>主菜单 /ibmenu：所有功能在一个窗口中（1.21.6+），管理员部分，转账与管理表单</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>银行、兑换、每日奖励、定期存款和金额表单 —— 带输入框的窗口</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>窗口：悬赏、保险、共享账户、排行、服务器目标、彩票</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>一张地图的拍卖行：分类、排序、我的拍品、邮箱</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>一张地图的任务和赛季通行证 · 菜单和聊天中的活动列表</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>全息图：两张地图的拍卖行、赛季通行证、任务、经济活动、本月任务达人和最佳卖家</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>赌场：九种游戏的菜单、老虎机、高塔、扫雷、轮盘、奖池、抛硬币面板</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>任意地图的赌场全息图：排行、轮盘、崩盘、抛硬币、奖池</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>五个内置箱子：上方文字、周围粒子——各有不同</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>箱子菜单、转盘、选牌、方块上开启、商店里的实体钥匙和 /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>模板商人：商店、职员、硬币商人——名称跟随玩家语言</sub></td></tr>
@@ -127,6 +128,7 @@
 | `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |
 | `/loan [take <金额>\|repay [金额\|all]]` | `credit` | 贷款 | `ibeconomy.loan` |
 | `/termdeposit [open <方案> <金额>\|close <编号>]` | `term` | 定期存款 | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | 包含所有功能的主菜单（1.21.6+ 为窗口，否则为箱子） · 主菜单的管理员部分 | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
 | `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |

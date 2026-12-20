@@ -50,9 +50,10 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 ## Screenshots
 
 <details>
-<summary><b>Show 52 screenshots</b></summary>
+<summary><b>Show 69 screenshots</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="docs/images/gallery/1.4.3-main-menu.png"><img src="docs/images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Main menu /ibmenu: every feature in one window (1.21.6+), the admin section, pay and admin forms</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.3-bank-deposits.png"><img src="docs/images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Bank, exchange, daily reward, term deposits and an amount form — windows with fields</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.3-windows.png"><img src="docs/images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Windows: bounties, insurance, shared accounts, top, server goals, lottery</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-auction.png"><img src="docs/images/gallery/1.4.0-auction.png" width="260"></a><br><sub>The auction of a map: categories, sorting, my lots, mail</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-quests-pass-events.png"><img src="docs/images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Quests and the season pass of a map · the event list in a menu and in chat</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.4.0-holograms.png"><img src="docs/images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Holograms: the auction of two maps, the season pass, quests, an economy event, the best at quests and the top sellers of the month</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.3.3-casino-games.png"><img src="docs/images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino: the menu of nine games, slots, tower, mines, roulette, jackpot, the coin-flip board</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.3-casino-holograms.png"><img src="docs/images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Casino holograms for any map: top winners, roulette, crash, coin flip, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.3.1-cases.png"><img src="docs/images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Five built-in cases: the text above, particles around — each case its own</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.1-case-opening.png"><img src="docs/images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Case menus, the wheel, pick-a-card, the opening on a block, item keys in the shop and /ibcase keys</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.3.1-traders.png"><img src="docs/images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Traders from the presets: shops, clerks, coin merchant — names in the player's language</sub></td></tr>
@@ -127,6 +128,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/withdraw <amount> [currency] <player>` | | Personal banknote: only that player can cash it | `ibeconomy.banknote.personal` |
 | `/loan [take <amount>\|repay [amount\|all]]` | `credit` | Loan | `ibeconomy.loan` |
 | `/termdeposit [open <plan> <amount>\|close <id>]` | `term` | Term deposits | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Main menu with every feature (a window on 1.21.6+, a chest otherwise) · Admin section of the main menu | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | Daily reward | `ibeconomy.daily` |
 | `/lottery [buy [count]]` | `lotto` | Lottery | `ibeconomy.lottery` |
 | `/bounty [list\|set <player> <amount>\|<player>]` | `hunt` | Bounties | `ibeconomy.bounty` |

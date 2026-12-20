@@ -959,6 +959,11 @@ donation-shop:
 # for example, every claimed block). Not enough money — on-fail commands, retried after retry-hours hours.
 # to: treasury — money goes to the treasury, none — it just leaves the economy.
 # PlaceholderAPI is needed when unit-placeholder is used. /subscriptions — what is charged and when.
+#
+# 1.4.3: maps — с баланса какой карты списывать (например, [survival] — там, где приват). Пусто — с карты, где игрок
+# сейчас, но в хабе и других no-income-maps не списывается и не пишет «не оплачено»: спишется, когда игрок зайдёт на карту.
+# 1.4.3: maps — which map's balance pays (for example [survival] — where the claims are). Empty — the map the player is on,
+# but never in the hub and other no-income-maps, with no "not paid" message there: it is charged once the player enters a map.
 subscriptions:
   enabled: false
   command: subscriptions
@@ -975,6 +980,7 @@ subscriptions:
       every-days: 7
       to: treasury
       retry-hours: 24
+      maps: []
       on-success: []
       on-fail:
         - "msg %player% Аренда привата не оплачена! / Claim rent is not paid!"
@@ -988,6 +994,7 @@ subscriptions:
       every-days: 30
       to: treasury
       retry-hours: 24
+      maps: []
       on-success: []
       on-fail:
         - "lp user %player% parent remove vip"
@@ -2579,3 +2586,253 @@ economy-events:
       casino-edge-minus: 5
       sell-multiplier: 1.2
       maps: []
+
+# ----------------------------------------------------------------------------
+#  Главное меню /ibmenu / Main menu /ibmenu  (1.4.3)
+# ----------------------------------------------------------------------------
+# /ibmenu — все функции в одном окне, /ibmenu admin — раздел для админов (право admin.permission).
+# Своя команда: command: menu или aliases: [menu, m] — тогда работает и /menu (если её не занял другой плагин).
+# style: auto — на сервере и клиенте 1.21.6+ красивое окно-диалог Minecraft (ресурспак не нужен), у остальных
+#   (старый клиент через ViaVersion, Bedrock, сервер ниже 1.21.6) — меню-сундук с теми же кнопками;
+#   dialog — всегда пробовать окно (не вышло — сундук); chest — всегда сундук.
+# Работает на Paper, Purpur, Folia, Spigot и гибридах (Youer, Mohist, Arclight) — окно открывается ванильной командой /dialog.
+# columns — кнопок в ряду окна (1-4), button-width — ширина кнопки. hide-unavailable: true — кнопки выключенных функций скрыты.
+# extra-lines — свои строки под балансом (& цвета, плейсхолдеры PlaceholderAPI).
+# Кнопка: action — действие (как click у голограмм: bank, deposits, pay, history, shop, auction, quests, pass, casino:menu, top,
+#   daily, mail, realty, exchange, bounty, lottery, goals, sell, insurance, referral, toprewards, halloffame, mapmoney, account,
+#   privat-shop, events, trader:<id>, case:<шаблон>, shop:<магазин>...); command — команда игрока вместо действия;
+#   inputs — поля окна (player, amount, text...): в окне игрок заполняет их, и {player} {amount} подставляются в command,
+#   в сундуке команда вставляется в строку чата; icon — предмет в сундуке; color — цвет названия (&6);
+#   title — своё название (пусто — из lang); symbol — значок перед названием ("" — без значка); permission — право, без него кнопки не видно.
+# Ресурспак по желанию: в title/color можно вставить символы своего шрифта, в icon — свой предмет.
+#
+# /ibmenu — every feature in one window, /ibmenu admin — the admin section (permission admin.permission).
+# Your own command: command: menu or aliases: [menu, m] — then /menu works too (unless another plugin took it).
+# style: auto — server and client 1.21.6+ get a nice Minecraft dialog window (no resource pack needed), the rest
+#   (an old client via ViaVersion, Bedrock, a server below 1.21.6) get a chest menu with the same buttons;
+#   dialog — always try the window (fails — chest); chest — always a chest.
+# Works on Paper, Purpur, Folia, Spigot and hybrids (Youer, Mohist, Arclight) — the window opens with the vanilla /dialog command.
+# columns — buttons per row of the window (1-4), button-width — button width. hide-unavailable: true — buttons of disabled features are hidden.
+# extra-lines — your own lines under the balance (& colours, PlaceholderAPI placeholders).
+# A button: action — an action (like holograms' click: bank, deposits, pay, history, shop, auction, quests, pass, casino:menu, top,
+#   daily, mail, realty, exchange, bounty, lottery, goals, sell, insurance, referral, toprewards, halloffame, mapmoney, account,
+#   privat-shop, events, trader:<id>, case:<template>, shop:<shop>...); command — a player command instead of an action;
+#   inputs — window fields (player, amount, text...): the player fills them in the window and {player} {amount} go into command,
+#   in a chest the command is put into the chat line; icon — the item in a chest; color — the name colour (&6);
+#   title — your own name (empty — from lang); symbol — a symbol before the name ("" — none); permission — the permission, without it the button is hidden.
+# A resource pack is optional: put your font's symbols into title/color and your own item into icon.
+menu:
+  enabled: true
+  command: ibmenu
+  aliases: []
+  style: auto
+  columns: 2
+  button-width: 150
+  hide-unavailable: true
+  # окна и у функций: банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ
+  # (false — у них старые меню-сундуки и чат) / windows for features too: bank, deposits, exchange, lottery, insurance,
+  # bounties, shared accounts, goals, daily reward, top (false — their old chest menus and chat)
+  dialog-screens: true
+  extra-lines: []
+  buttons:
+    bank:
+      action: bank
+      icon: GOLD_BLOCK
+      color: "&6"
+      symbol: "⛃"
+    deposits:
+      action: deposits
+      icon: EXPERIENCE_BOTTLE
+      color: "&d"
+      symbol: "⌛"
+    pay:
+      action: pay
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      icon: GOLD_INGOT
+      color: "&b"
+      symbol: "➜"
+    history:
+      action: history
+      icon: WRITABLE_BOOK
+      color: "&7"
+      symbol: "✎"
+    shop:
+      action: shop
+      icon: EMERALD
+      color: "&a"
+      symbol: "✦"
+    auction:
+      action: auction
+      icon: ANVIL
+      color: "&e"
+      symbol: "⚒"
+    quests:
+      action: quests
+      icon: BOOK
+      color: "&3"
+      symbol: "✔"
+    pass:
+      action: pass
+      icon: NETHER_STAR
+      color: "&c"
+      symbol: "★"
+    casino:
+      action: "casino:menu"
+      icon: GOLD_NUGGET
+      color: "&c"
+      symbol: "♣"
+    top:
+      action: top
+      icon: GOLDEN_HELMET
+      color: "&6"
+      symbol: "♛"
+    daily:
+      action: daily
+      icon: CHEST
+      color: "&9"
+      symbol: "☀"
+    mail:
+      action: mail
+      icon: CHEST_MINECART
+      color: "&7"
+      symbol: "✉"
+    realty:
+      action: realty
+      icon: OAK_DOOR
+      color: "&a"
+      symbol: "⌂"
+    exchange:
+      action: exchange
+      icon: AMETHYST_SHARD
+      color: "&b"
+      symbol: "⇄"
+    bounty:
+      action: bounty
+      icon: SKELETON_SKULL
+      color: "&c"
+      symbol: "☠"
+    lottery:
+      action: lottery
+      icon: SUNFLOWER
+      color: "&e"
+      symbol: "✿"
+    insurance:
+      action: insurance
+      icon: SHIELD
+      color: "&9"
+      symbol: "☂"
+    account:
+      action: account
+      icon: ENDER_CHEST
+      color: "&3"
+      symbol: "⚿"
+    goals:
+      action: goals
+      icon: BEACON
+      color: "&b"
+      symbol: "⚑"
+    sell:
+      action: sell
+      icon: HOPPER
+      color: "&a"
+      symbol: "♻"
+    events:
+      action: events
+      icon: FIREWORK_ROCKET
+      color: "&d"
+      symbol: "✷"
+    mapmoney:
+      action: mapmoney
+      icon: COMPASS
+      color: "&b"
+      symbol: "⇆"
+    referral:
+      action: referral
+      icon: CAKE
+      color: "&a"
+      symbol: "☘"
+    toprewards:
+      action: toprewards
+      icon: NETHER_STAR
+      color: "&6"
+      symbol: "♕"
+    halloffame:
+      action: halloffame
+      icon: TOTEM_OF_UNDYING
+      color: "&e"
+      symbol: "✪"
+  admin:
+    enabled: true
+    permission: ibeconomy.menu.admin
+    buttons:
+      players:
+        command: "ibeconomy menu"
+        permission: ibeconomy.admin
+        icon: PLAYER_HEAD
+        color: "&b"
+        symbol: "☺"
+      give:
+        command: "eco give {player} {amount}"
+        inputs: [player, amount]
+        permission: ibeconomy.eco
+        icon: EMERALD
+        color: "&a"
+        symbol: "✚"
+      take:
+        command: "eco take {player} {amount}"
+        inputs: [player, amount]
+        permission: ibeconomy.eco
+        icon: REDSTONE
+        color: "&c"
+        symbol: "✖"
+      set:
+        command: "eco set {player} {amount}"
+        inputs: [player, amount]
+        permission: ibeconomy.eco
+        icon: GOLD_INGOT
+        color: "&e"
+        symbol: "✎"
+      history:
+        command: "eco history {player}"
+        inputs: [player]
+        permission: ibeconomy.eco.history
+        icon: WRITABLE_BOOK
+        color: "&7"
+        symbol: "✎"
+      treasury:
+        command: "treasury"
+        permission: ibeconomy.treasury
+        icon: GOLD_BLOCK
+        color: "&6"
+        symbol: "⛃"
+      holograms:
+        command: "ibholo list"
+        permission: ibeconomy.holo
+        icon: ARMOR_STAND
+        color: "&d"
+        symbol: "✧"
+      traders:
+        command: "ibtrader list"
+        permission: ibeconomy.trader.admin
+        icon: VILLAGER_SPAWN_EGG
+        color: "&a"
+        symbol: "☻"
+      backup:
+        command: "ibeconomy backup"
+        permission: ibeconomy.admin
+        icon: ENDER_CHEST
+        color: "&3"
+        symbol: "⬇"
+      update:
+        command: "ibeconomy update"
+        permission: ibeconomy.admin
+        icon: COMPASS
+        color: "&b"
+        symbol: "⟳"
+      reload:
+        command: "ibeconomy reload"
+        permission: ibeconomy.admin
+        icon: COMMAND_BLOCK
+        color: "&c"
+        symbol: "↻"

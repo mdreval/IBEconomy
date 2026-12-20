@@ -39,7 +39,9 @@ processResources {
 jar {
     archiveBaseName = 'IBEconomy'
     manifest {
-        attributes('Implementation-Title': 'IB Economy', 'Implementation-Version': project.version)
+        attributes('Implementation-Title': 'IB Economy', 'Implementation-Version': project.version,
+                // 1.4.3: имена Mojang — Paper не переделывает jar (окно меню) / Mojang names — Paper doesn't remap the jar (menu window)
+                'paperweight-mappings-namespace': 'mojang')
     }
 }
 

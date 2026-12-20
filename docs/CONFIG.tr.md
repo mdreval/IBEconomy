@@ -31,6 +31,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Görevler](#quests)
 - [Sezon kartı](#season-pass)
 - [Ekonomi etkinlikleri](#economy-events)
+- [Ana menü](#main-menu)
 - [Mağaza kampanyaları ve /sell fiyatları](#promotions)
 - [Para birimi dosyaları](#currency-files)
 - [prices.yml ve shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `list.<id>.every-days` | `30` | Ne sıklıkla. |
 | `list.<id>.to` | `treasury` | `treasury` ya da `none`. |
 | `list.<id>.retry-hours` | `24` | Para yetmezse bundan sonra tekrar dene. |
+| `list.<id>.maps` | `[]` | 1.4.3: hangi haritanın bakiyesinden kesileceği (ör. `[survival]` — arazilerin olduğu yer), oyuncu nerede olursa olsun. Boş — oyuncunun bulunduğu harita, ama hub'da asla (`no-income-maps`): orada hiçbir şey kesilmez ve «ödenmedi» yazmaz, ödeme oyuncu bir haritaya girene kadar bekler. |
 | `list.<id>.on-success` / `on-fail` | `[]` / komutlar | Ödemeden sonra / oyuncu ödeyemediğinde konsol komutları (örn. rütbeyi al). |
 
 **Madeni paralar** — `/coins withdraw <tutar>` eşya olarak madeni para verir, `/coins deposit [hand|all]` geri alır. Sunucu verilen paraları sayar, kopyalar reddedilir.
@@ -949,6 +951,28 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `economy-events.list.<id>.shop-discount` | `0` | Bağış mağazasında indirim, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Kumarhane avantajını bu kadar % düşür. |
 | `economy-events.list.<id>.maps` | `[]` | Yalnızca bu haritalar; boş — hepsi. |
+
+<a id="main-menu"></a>
+## Ana menü
+
+[Nasıl görünür](GUIDE.tr.md#main-menu).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `menu.enabled` | `true` | Aç/kapat. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Komut. |
+| `menu.style` | `auto` | `auto` — sunucu ve istemci 1.21.6+ ise Minecraft diyalog penceresi, diğerlerine sandık; `dialog` — her zaman pencereyi dene; `chest` — her zaman sandık. |
+| `menu.columns` | `2` | Penceredeki satır başına düğme (1-4). |
+| `menu.button-width` | `150` | Penceredeki düğme genişliği. |
+| `menu.hide-unavailable` | `true` | Kapalı özelliklerin düğmelerini gizle. |
+| `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
+| `menu.extra-lines` | `[]` | Bakiyenin altına kendi satırların (`&` renkler, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | düğme id'si | Hologramların `click`'i gibi bir tıklama eylemi: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<şablon>`... |
+| `menu.buttons.<id>.command` | — | Eylem yerine oyuncu komutu; `{player}`, `{amount}`, `{text}` `inputs`'tan gelir. |
+| `menu.buttons.<id>.inputs` | `[]` | Pencere alanları (`player`, `amount`, `text`). Sandıkta komut sohbet satırına gelir. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Sandık eşyası, ad rengi, kendi adı (boş — lang'den), yetki (yetki yoksa düğme yok). `symbol` — adın önündeki simge (`""` — yok). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Yönetici bölümü (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Düğmelerle aynı alanlar; her birinin kendi yetkisi var. |
 
 <a id="promotions"></a>
 ## Mağaza kampanyaları ve /sell fiyatları

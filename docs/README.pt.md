@@ -50,9 +50,10 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 ## Capturas de tela
 
 <details>
-<summary><b>Mostrar 52 capturas</b></summary>
+<summary><b>Mostrar 69 capturas</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Menu principal /ibmenu: todas as funções numa janela (1.21.6+), seção de admin, formulários de transferência e admin</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Banco, câmbio, recompensa diária, depósitos e um formulário de quantia — janelas com campos</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Janelas: recompensas, seguro, contas compartilhadas, top, metas, loteria</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>O leilão de um mapa: categorias, ordem, meus lotes, correio</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Missões e passe de temporada de um mapa · a lista de eventos em menu e no chat</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramas: o leilão de dois mapas, o passe de temporada, missões, um evento econômico, os melhores em missões e os vendedores do mês</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Cassino: o menu dos nove jogos, caça-níqueis, torre, minas, roleta, jackpot, quadro de cara ou coroa</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Hologramas do cassino para qualquer mapa: top, roleta, crash, cara ou coroa, jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Cinco caixas incluídas: texto acima, partículas ao redor — cada uma com as suas</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Menus das caixas, a roda, escolher carta, abertura no bloco, chaves físicas na loja e /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Comerciantes dos modelos: lojas, atendentes, comerciante de moedas — nomes no idioma do jogador</sub></td></tr>
@@ -127,6 +128,7 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/withdraw <valor> [moeda] <jogador>` | | Cheque nominal: só esse jogador pode descontá-lo | `ibeconomy.banknote.personal` |
 | `/loan [take <valor>\|repay [valor\|all]]` | `credit` | Empréstimo | `ibeconomy.loan` |
 | `/termdeposit [open <plano> <valor>\|close <n.º>]` | `term` | Depósitos a prazo | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Menu principal com todas as funções (janela no 1.21.6+, senão baú) · Seção de admin do menu principal | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | Recompensa diária | `ibeconomy.daily` |
 | `/lottery [buy [quantidade]]` | `lotto` | Loteria | `ibeconomy.lottery` |
 | `/bounty [list\|set <jogador> <valor>\|<jogador>]` | `hunt` | Recompensas por cabeça | `ibeconomy.bounty` |

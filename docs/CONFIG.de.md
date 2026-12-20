@@ -31,6 +31,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 - [Aufgaben](#quests)
 - [Saisonpass](#season-pass)
 - [Wirtschafts-Events](#economy-events)
+- [Hauptmenü](#main-menu)
 - [Shop-Aktionen und /sell-Preise](#promotions)
 - [Währungsdateien](#currency-files)
 - [prices.yml und shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `list.<id>.every-days` | `30` | Wie oft. |
 | `list.<id>.to` | `treasury` | `treasury` oder `none`. |
 | `list.<id>.retry-hours` | `24` | Zu wenig Geld — erneuter Versuch danach. |
+| `list.<id>.maps` | `[]` | 1.4.3: von welchem Kartenguthaben abgebucht wird (z. B. `[survival]` — wo die Grundstücke sind), egal wo der Spieler ist. Leer — die aktuelle Karte des Spielers, aber nie im Hub (`no-income-maps`): dort wird nichts abgebucht und keine „nicht bezahlt“-Meldung gezeigt, die Zahlung wartet, bis der Spieler eine Karte betritt. |
 | `list.<id>.on-success` / `on-fail` | `[]` / Befehle | Konsolenbefehle nach Zahlung / wenn der Spieler nicht zahlen kann (z. B. Rang entfernen). |
 
 **Münzen** — `/coins withdraw <Betrag>` gibt Münz-Items, `/coins deposit [hand|all]` nimmt sie zurück. Der Server zählt ausgegebene Münzen, Duplikate werden abgelehnt.
@@ -949,6 +951,28 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `economy-events.list.<id>.shop-discount` | `0` | Rabatt im Spendenshop, %. |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | Hausvorteil des Casinos um so viele % senken. |
 | `economy-events.list.<id>.maps` | `[]` | Nur diese Karten; leer — alle. |
+
+<a id="main-menu"></a>
+## Hauptmenü
+
+[So sieht es aus](GUIDE.de.md#main-menu).
+
+| Einstellung | Standard | Was sie tut |
+|---|---|---|
+| `menu.enabled` | `true` | An/aus. |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | Befehl. |
+| `menu.style` | `auto` | `auto` — ein Minecraft-Dialogfenster auf Server und Client 1.21.6+, eine Truhe für alle anderen; `dialog` — immer das Fenster versuchen; `chest` — immer eine Truhe. |
+| `menu.columns` | `2` | Tasten pro Reihe im Fenster (1-4). |
+| `menu.button-width` | `150` | Tastenbreite im Fenster. |
+| `menu.hide-unavailable` | `true` | Tasten ausgeschalteter Funktionen ausblenden. |
+| `menu.dialog-screens` | `true` | Fenster auch für Funktionen (1.21.6+): Bank, Festgeld, Umtausch, Lotterie, Versicherung, Kopfgelder, Gemeinschaftskonten, Ziele, tägliche Belohnung, Top. `false` — alte Truhenmenüs und Chat. |
+| `menu.extra-lines` | `[]` | Eigene Zeilen unter dem Kontostand (`&`-Farben, PlaceholderAPI). |
+| `menu.buttons.<id>.action` | die ID | Eine Klickaktion wie `click` bei Hologrammen: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<Vorlage>`... |
+| `menu.buttons.<id>.command` | — | Ein Spielerbefehl statt einer Aktion; `{player}`, `{amount}`, `{text}` kommen aus `inputs`. |
+| `menu.buttons.<id>.inputs` | `[]` | Fensterfelder (`player`, `amount`, `text`). In der Truhe kommt der Befehl in die Chatzeile. |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Truhen-Item, Namensfarbe, eigener Name (leer — aus lang), Recht (ohne Recht — keine Taste). `symbol` — ein Zeichen vor dem Namen (`""` — keins). |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | Der Admin-Bereich (`/ibmenu admin`). |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | Dieselben Felder wie bei Tasten; jede hat ihr eigenes Recht. |
 
 <a id="promotions"></a>
 ## Shop-Aktionen und /sell-Preise

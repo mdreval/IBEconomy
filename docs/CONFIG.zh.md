@@ -31,6 +31,7 @@
 - [任务](#quests)
 - [赛季通行证](#season-pass)
 - [经济活动](#economy-events)
+- [主菜单](#main-menu)
 - [商店促销和 /sell 价格](#promotions)
 - [货币文件](#currency-files)
 - [prices.yml 与 shop.yml](#prices-and-shop)
@@ -377,6 +378,7 @@
 | `list.<id>.every-days` | `30` | 频率。 |
 | `list.<id>.to` | `treasury` | `treasury` 或 `none`。 |
 | `list.<id>.retry-hours` | `24` | 钱不够 —— 隔这么久再试。 |
+| `list.<id>.maps` | `[]` | 1.4.3：从哪张地图的余额扣款（例如 `[survival]` —— 领地所在地图），无论玩家在哪。留空 —— 玩家当前所在地图，但大厅（`no-income-maps`）里永不扣款，也不显示“未支付”，等玩家进入地图后再扣。 |
 | `list.<id>.on-success` / `on-fail` | `[]` / 命令 | 付款后 / 玩家付不起时的控制台命令（例如撤销头衔）。 |
 
 **硬币** —— `/coins withdraw <金额>` 发放硬币物品，`/coins deposit [hand|all]` 收回。服务器统计已发放的硬币，所以复制品会被拒绝。
@@ -949,6 +951,28 @@
 | `economy-events.list.<id>.shop-discount` | `0` | 捐赠商店折扣，%。 |
 | `economy-events.list.<id>.casino-edge-minus` | `0` | 赌场优势降低这么多 %。 |
 | `economy-events.list.<id>.maps` | `[]` | 只在这些地图；留空 — 所有。 |
+
+<a id="main-menu"></a>
+## 主菜单
+
+[效果](GUIDE.zh.md#main-menu).
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `menu.enabled` | `true` | 开/关。 |
+| `menu.command` / `aliases` | `ibmenu` / `[]` | 命令。 |
+| `menu.style` | `auto` | `auto` —— 服务器和客户端都是 1.21.6+ 时显示 Minecraft 对话窗口，其他人显示箱子菜单；`dialog` —— 总是尝试窗口；`chest` —— 总是箱子。 |
+| `menu.columns` | `2` | 窗口中每行按钮数（1-4）。 |
+| `menu.button-width` | `150` | 窗口中按钮宽度。 |
+| `menu.hide-unavailable` | `true` | 隐藏已关闭功能的按钮。 |
+| `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
+| `menu.extra-lines` | `[]` | 余额下方的自定义行（`&` 颜色、PlaceholderAPI）。 |
+| `menu.buttons.<id>.action` | 按钮 id | 点击动作，与全息图的 `click` 相同：`bank`、`deposits`、`pay`、`history`、`shop`、`auction`、`quests`、`pass`、`casino:menu`、`top`、`daily`、`mail`、`realty`、`exchange`、`bounty`、`lottery`、`trader:<id>`、`case:<模板>`…… |
+| `menu.buttons.<id>.command` | — | 用玩家命令代替动作；`{player}`、`{amount}`、`{text}` 来自 `inputs`。 |
+| `menu.buttons.<id>.inputs` | `[]` | 窗口输入框（`player`、`amount`、`text`）。在箱子菜单中命令会放进聊天栏。 |
+| `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | 箱子中的物品、名称颜色、自定义名称（留空 —— 来自 lang）、权限（没有权限 —— 看不到按钮）。 `symbol` —— 名称前的符号（`""` —— 无）。 |
+| `menu.admin.enabled` / `permission` | `true` / `ibeconomy.menu.admin` | 管理员部分（`/ibmenu admin`）。 |
+| `menu.admin.buttons.<id>` | players, give, take, set, history, treasury, holograms, traders, backup, update, reload | 与按钮相同的字段；每个都有自己的权限。 |
 
 <a id="promotions"></a>
 ## 商店促销和 /sell 价格

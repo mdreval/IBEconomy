@@ -50,9 +50,10 @@ Jede Funktion hat ihr eigenes `enabled: true/false` in `config.yml`. Klicke auf 
 ## Screenshots
 
 <details>
-<summary><b>52 Screenshots anzeigen</b></summary>
+<summary><b>69 Screenshots anzeigen</b></summary>
 
 <table>
+<tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Hauptmenü /ibmenu: alle Funktionen in einem Fenster (1.21.6+), Admin-Bereich, Überweisungs- und Admin-Formulare</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Bank, Umtausch, tägliche Belohnung, Festgeld und ein Betragsformular — Fenster mit Feldern</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Fenster: Kopfgelder, Versicherung, Gemeinschaftskonten, Top, Serverziele, Lotterie</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Das Auktionshaus einer Karte: Kategorien, Sortierung, meine Angebote, Post</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Quests und Season Pass einer Karte · die Event-Liste im Menü und im Chat</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramme: Auktionshaus zweier Karten, Season Pass, Quests, Wirtschafts-Event, die besten Quest-Spieler und Verkäufer des Monats</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino: Menü mit neun Spielen, Slots, Turm, Minen, Roulette, Jackpot, Münzwurf-Tafel</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Casino-Hologramme für jede Karte: Top, Roulette, Crash, Münzwurf, Jackpot</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.1-cases.png"><img src="images/gallery/1.3.1-cases.png" width="260"></a><br><sub>Fünf eingebaute Kisten: Text darüber, Partikel ringsum — jede mit eigenen</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-case-opening.png"><img src="images/gallery/1.3.1-case-opening.png" width="260"></a><br><sub>Kistenmenüs, das Rad, Kartenwahl, Öffnen auf dem Block, Schlüssel-Items im Shop und /ibcase keys</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="260"></a><br><sub>Händler aus den Vorlagen: Läden, Angestellte, Münzhändler — Namen in der Sprache des Spielers</sub></td></tr>
@@ -127,6 +128,7 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 | `/withdraw <Betrag> [Währung] <Spieler>` | | Persönlicher Scheck: nur dieser Spieler kann ihn einlösen | `ibeconomy.banknote.personal` |
 | `/loan [take <Betrag>\|repay [Betrag\|all]]` | `credit` | Kredit | `ibeconomy.loan` |
 | `/termdeposit [open <Plan> <Betrag>\|close <Nr>]` | `term` | Festgeld | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Hauptmenü mit allen Funktionen (Fenster ab 1.21.6, sonst Truhe) · Admin-Bereich des Hauptmenüs | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/daily` | `reward` | Tägliche Belohnung | `ibeconomy.daily` |
 | `/lottery [buy [Anzahl]]` | `lotto` | Lotterie | `ibeconomy.lottery` |
 | `/bounty [list\|set <Spieler> <Betrag>\|<Spieler>]` | `hunt` | Kopfgelder | `ibeconomy.bounty` |

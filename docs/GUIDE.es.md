@@ -32,6 +32,7 @@ Cada ajuste con su valor por defecto: <a href="CONFIG.es.md"><b>guía de configu
 | [Por jugar](#playtime-reward) · [Diaria](#daily-reward) · [Mobs y mineral](#mobs-and-ore) | | [Llaves](#case-keys) · [Premios](#case-prizes) · [Tótems](#totems) |
 | [Minas](#mines) · [/sell](#sell) · [Premios del top](#top-rewards) | | **17. [Casino](#casino)** · [Juegos](#casino-games) · [Límites](#casino-limits) · [Tragaperras](#casino-slots) |
 | **18. [Subasta y correo](#auction)** · [Correo y paquetes](#mail) | **19. [Misiones](#quests)** · **20. [Pase de temporada](#season-pass)** | **21. [Eventos económicos](#economy-events)** |
+| **22. [Menú principal](#main-menu)** | | |
 
 > [!TIP]
 > Cada función tiene su sección en `config.yml` con `enabled: true/false`. Cambia un valor y luego `/ibe reload`. Una función desactivada no registra sus comandos.
@@ -1638,6 +1639,39 @@ Holograma `/ibholo create eco-event` — el evento en curso y su tiempo, o el si
 <p align="center"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="720"></a><br><sub>Hologramas: la subasta de dos mapas, el pase de temporada, misiones, un evento económico, los mejores en misiones y los vendedores del mes</sub></p>
 
 → [Ajustes](CONFIG.es.md#economy-events)
+
+<a id="main-menu"></a>
+## 22. Menú principal
+
+`/ibmenu` abre todas las funciones en una ventana: banco, depósitos a plazo, transferencia, historial, tienda, subasta, misiones, pase de temporada, casino, top, recompensa diaria, correo, inmuebles, cambio, recompensas por cabeza, lotería. Arriba se ven el saldo y el mapa; los botones de funciones desactivadas se ocultan. También en el menú: seguro, cuentas compartidas, metas, /sell, eventos, dinero entre mapas, referidos, premios del top, salón de la fama.
+
+**Qué ven los jugadores**
+- **Servidor y cliente 1.21.6 o más nuevos** — una ventana real de Minecraft (diálogo) con botones en columnas. **Transferir dinero** abre un formulario con los campos «Nombre del jugador» y «Cantidad» y el botón **Confirmar**. No hace falta paquete de recursos.
+- **Los demás** — servidor por debajo de 1.21.6, cliente antiguo por ViaVersion, jugador de Bedrock — reciben un menú de cofre con los mismos botones. Un botón con campos pone el comando en la línea del chat.
+- Funciona en Paper, Purpur, Folia, Spigot e híbridos (Youer, Mohist, Arclight): la ventana se abre con el comando vanilla `/dialog`.
+
+**Ventanas de funciones.** En 1.21.6+ los botones también abren ventanas: **banco** (nivel, ahorro, interés, depositar / retirar con campo de cantidad, todo, subir nivel), **depósitos** (planes, abrir — plan de una lista y cantidad, cerrar), **cambio** (par de una lista y cantidad), **lotería**, **seguro**, **recompensas**, **cuentas compartidas**, **metas**, **recompensa diaria**, **top**. `/bank` también abre la ventana del banco. Las pantallas con objetos siguen siendo cofres. `menu.dialog-screens: false` — menús antiguos.
+
+**Sección de administración** — `/ibmenu admin` o el botón **Administrar** abajo (permiso `ibeconomy.menu.admin`, los OP lo tienen): jugadores, dar / quitar / fijar dinero (formulario), historial del jugador, tesorería, hologramas, comerciantes, copia de seguridad, actualizaciones, recarga. Cada botón necesita además su propio permiso.
+
+**Botones propios** — en `config.yml` → `menu.buttons` (y `menu.admin.buttons`):
+```yaml
+menu:
+  buttons:
+    spawn:
+      command: "spawn"
+      icon: COMPASS
+      title: "&aAl spawn"
+    gift:
+      command: "pay {player} {amount}"
+      inputs: [player, amount]
+      title: "&dRegalar dinero"
+```
+`action` — cualquier acción de clic (como en hologramas), `command` — un comando del jugador, `inputs` — campos de la ventana. `style: chest` — cofre para todos. Hologramas, comerciantes o NPC abren el menú con la acción `menu`. El paquete de recursos es opcional.
+
+¿Más corto? `menu.command: menu` o `menu.aliases: [menu, m]` — entonces también funciona `/menu` (si otro plugin no lo usa).
+
+→ [Ajustes](CONFIG.es.md#main-menu)
 
 ---
 

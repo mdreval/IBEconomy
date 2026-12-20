@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy — шаблоны голограмм / hologram templates (описание 1.4.2 / guide 1.4.2)
+#  IB Economy — шаблоны голограмм / hologram templates (описание 1.4.3 / guide 1.4.3)
 # ============================================================================
 # Голограмма ставится командой /ibholo create <имя> <шаблон> [аргумент]. Этот файл можно править: тексты, цвета, значки,
 # анимации, свои шаблоны. Удалённый отсюда шаблон берётся из плагина как есть. После правки — /ibe reload.
@@ -8,7 +8,7 @@
 # Настройки шаблона:
 #   needs           — что нужно указать при создании: none, mine, goal, map, time, action, text
 #   personal        — true: каждый игрок видит свои цифры (свои плейсхолдеры, {player}, баланс, серия /daily)
-#   click           — действие по клику: bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange,
+#   click           — действие по клику: menu (главное меню, 1.4.3), deposits, bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange,
 #                     toprewards, bounty, sell, halloffame, mapmoney, account, insurance, referral, trader:<id>, case:<шаблон>,
 #                     casino (меню казино), casino:<игра> (coinflip, jackpot, rps, crash, roulette, mines, tower, slots, blackjack),
 #                     auction, quests, pass, mail, events (с картой: auction:anarchy), shop:<магазин>,
@@ -99,7 +99,7 @@
 # Template settings:
 #   needs           — what the create command needs: none, mine, goal, map, time, action, text
 #   personal        — true: every player sees own numbers (own placeholders, {player}, balance, /daily streak)
-#   click           — action on click: bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange,
+#   click           — action on click: menu (the main menu, 1.4.3), deposits, bank, top, history, shop, pay, daily, lottery, goals, realty, privat-shop, exchange,
 #                     toprewards, bounty, sell, halloffame, mapmoney, account, insurance, referral, trader:<id>, case:<template>,
 #                     casino (the casino menu), casino:<game> (coinflip, jackpot, rps, crash, roulette, mines, tower, slots, blackjack),
 #                     auction, quests, pass, mail, events (with a map: auction:anarchy), shop:<shop>,
