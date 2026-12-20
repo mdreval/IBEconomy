@@ -570,6 +570,32 @@ Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(siz
 
 `hologram.lines` par carte : `type, owner, size, durability, shield, id`. Durabilité et bouclier n'apparaissent que là où la carte les a. Sans `lines` — automatique.
 
+<a id="privat-cleanup"></a>
+### Nettoyage des protections des joueurs inactifs (1.4.4)
+
+La carte est grande et les protections des joueurs partis depuis longtemps prennent de la place. L'admin n'a pas à chercher les blocs : une commande les trouve tous.
+
+```text
+/privat cleanup                 # protections des joueurs absents depuis 180+ jours (six mois) — seulement une liste
+/privat cleanup 90              # absents depuis 90+ jours — une liste
+/privat cleanup 365 survival    # absents depuis un an+, seulement en Survie — une liste
+/privat cleanup 180 confirm     # les supprimer pour de vrai
+```
+
+- **D'abord une liste, puis la suppression.** Sans `confirm` rien n'est supprimé : on voit combien de protections, à qui, où (monde et coordonnées) et depuis combien de jours le propriétaire est absent. Cliquez sur la commande en fin de liste pour supprimer.
+- **Ce qui est supprimé :** le bloc, sa région WorldGuard et l'enregistrement — même dans des chunks non chargés. Les joueurs en ligne et ceux que le serveur n'a jamais vus ne sont jamais touchés.
+- **Rapport :** chaque protection supprimée est notée dans `plugins/IBEconomy/cleanup/privates.log`.
+- **Nettoyage automatique** — désactivé par défaut. `private-blocks.cleanup.auto: true` — une fois par jour, les protections des joueurs absents depuis `auto-days` jours (365 = un an) sont supprimées.
+- Permission : `ibeconomy.privat.admin`.
+
+```yaml
+private-blocks:
+  cleanup:
+    command-days: 180    # /privat cleanup sans jours = 180
+    auto: false          # true — nettoyage automatique une fois par jour
+    auto-days: 365       # automatique : protections des joueurs absents depuis un an
+```
+
 → [Tous les réglages des protections](CONFIG.fr.md#block-privates)
 
 ---
@@ -602,6 +628,38 @@ Vendez ou louez des régions prêtes (maisons) contre l'argent de leur carte :
 <a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="380"></a><br>
 <sub>Menu /realty · /realty list et info</sub>
 </p>
+
+
+<a id="realty-cleanup"></a>
+### Maisons des propriétaires inactifs (1.4.4)
+
+Une maison achetée appartient au propriétaire pour toujours. Mais s'il n'est pas venu depuis six mois ou plus, l'admin peut la reprendre et la remettre en vente — le propriétaire récupère une partie du prix.
+
+```text
+/realty cleanup                 # maisons achetées des propriétaires absents depuis 180+ jours — seulement une liste
+/realty cleanup 365             # absents depuis un an+ — une liste
+/realty cleanup 200 virus       # 200+ jours, seulement sur Virus — une liste
+/realty cleanup 180 confirm     # les reprendre pour de vrai
+/realty cleanup 90              # refusé : au moins min-days (180)
+```
+
+- **Pas moins de six mois.** La commande refuse moins de `min-days` (180) jours.
+- **D'abord une liste, puis la reprise.** Sans `confirm` on voit la région, le propriétaire, les jours d'absence et le remboursement.
+- **Ce qui se passe :** la maison est remise en vente à son prix, le propriétaire n'est plus propriétaire de la région WorldGuard et **`refund-percent` % du prix (75 par défaut)** va sur son solde de la carte de la maison. `refund-percent: 50`, `40`, `0` — n'importe quel nombre.
+- **Les maisons louées ne sont pas touchées** — la location finit d'elle-même.
+- **Rapport :** `plugins/IBEconomy/cleanup/realty.log`.
+- **Nettoyage automatique** — désactivé par défaut. `realty.cleanup.auto: true` — une fois par jour, les maisons des propriétaires absents depuis `auto-days` jours (365 = un an) sont reprises.
+- Permission : `ibeconomy.realty.admin`.
+
+```yaml
+realty:
+  cleanup:
+    command-days: 180    # /realty cleanup sans jours = 180
+    min-days: 180        # impossible de mettre moins
+    refund-percent: 75   # quel % du prix revient au propriétaire (0 — rien)
+    auto: false          # true — nettoyage automatique une fois par jour
+    auto-days: 365       # automatique : maisons des propriétaires absents depuis un an
+```
 
 ---
 
@@ -740,41 +798,41 @@ ibtopup {player} {amount} {payment_id}
 <a id="subscriptions"></a>
 ### Paiements récurrents
 
-Tous les `every-days` jours, les joueurs ayant une permission paient `amount` + `per-unit` × un nombre issu de PlaceholderAPI : loyer de terrain selon sa taille, abonnement VIP. Pas assez d'argent — commandes `on-fail` (retirer le grade) et nouvelle tentative. `/subscriptions` montre ce qui sera prélevé.
+Tous les `every-days` jours, les joueurs ayant `permission` (vide — tout le monde) paient `amount` + `per-unit` × un nombre issu d'un placeholder — par exemple une **taxe pour chaque protection par bloc** (`%ibeco_privat_count%`, sans PlaceholderAPI) ou une cotisation VIP. Rien à payer (0 protection) — rien n'est prélevé et aucun message. Pas assez d'argent — le joueur reçoit un message dans sa langue, les commandes `on-fail` s'exécutent (par exemple retirer un grade), nouvel essai après `retry-hours`. `name: "{t:sub-name-privat-tax}"` — le nom depuis lang dans la langue du joueur (« Taxe de protection »), ou le vôtre. `/subscriptions` montre ce qui sera prélevé. Les protections s'achètent pour toujours — c'est une taxe facultative, désactivée par défaut.
 
 <details>
-<summary><b>Exemple : loyer de terrain</b></summary>
+<summary><b>Exemple : taxe sur les protections par bloc</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    claim-rent:
-      name: "Loyer de terrain"
-      permission: "griefprevention.createclaims"
-      unit-placeholder: "%griefprevention_claims%"
+    privat-tax:
+      name: "{t:sub-name-privat-tax}"
+      permission: ""
+      unit-placeholder: "%ibeco_privat_count%"
       per-unit: 50
       every-days: 7
-      on-fail: ["msg %player% Le loyer du terrain n'est pas payé !"]
 ```
+50$ par semaine pour chaque protection par bloc du joueur ; aucune protection — rien à payer.
 </details>
 
 **1.4.3 : quelle carte paie.** Dans le hub (`no-income-maps`) rien n'est prélevé et aucun message « non payé » — le paiement attend que le joueur entre sur une carte. `maps: [survival]` — toujours prélever sur le solde de Survie, où que soit le joueur. Avec deux cartes (`maps: [survival, anarchy]`) le paiement reste unique : sur la carte où est le joueur, sinon sur la première. Des protections différentes sur des cartes différentes avec des prix différents — créez deux paiements, chacun avec sa carte :
 
 <details>
-<summary><b>Exemple : loyer différent sur deux cartes</b></summary>
+<summary><b>Exemple : taxe différente sur deux cartes</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    rent-survival:
-      name: "Loyer de protection (Survie)"
+    tax-survival:
+      name: "Taxe de protection (Survie)"
       amount: 100
       every-days: 7
       maps: [survival]
-    rent-anarchy:
-      name: "Loyer de protection (Anarchie)"
+    tax-anarchy:
+      name: "Taxe de protection (Anarchie)"
       amount: 50
       every-days: 7
       maps: [anarchy]
@@ -971,6 +1029,10 @@ La liste complète est dans le [README](README.fr.md#placeholders). Règles comm
 - `/eco history <joueur>` affiche `#id` sur chaque ligne — un clic ou `/eco undo <id>` l'annule (un paiement revient à l'expéditeur).
 - `/eco stats 7` — argent créé et retiré par type ; le panneau web propose des graphiques par jour, semaine, mois et semestre.
 - `/ibe menu` — menu admin : joueurs, soldes, historique, donner et retirer en un clic.
+  - Le montant par clic est `admin-menu.step` (100 par défaut) : clic gauche — donner, clic droit — retirer, avec Shift — ×10.
+  - Bouton **Carte** (en bas à droite, 1.4.4) : sur quelle carte les dollars et autres monnaies par carte sont donnés et retirés. Clic gauche — carte suivante, clic droit — précédente ; la description marque celle choisie. Les soldes du menu sont ceux de cette carte.
+  - Le hub (`no-income-maps`) n’est jamais proposé : si le joueur est au hub, la première carte avec de l’argent est choisie. Les rubis et autres monnaies globales sont identiques partout.
+  - Exemple : le joueur est au hub et a besoin de 1000$ sur Anarchy → `/ibe menu` → sa tête → **Carte** jusqu’à « Anarchy » → Shift + clic gauche sur les dollars.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
@@ -1676,6 +1738,8 @@ Hologramme `/ibholo create eco-event` — l'événement en cours et son temps, o
 **Fenêtres des fonctions.** En 1.21.6+ les boutons ouvrent aussi des fenêtres : **banque** (niveau, épargne, intérêts, déposer / retirer avec un champ de montant, tout, monter de niveau), **dépôts** (plans, ouvrir — plan dans une liste et montant, fermer), **change** (paire dans une liste et montant), **loterie**, **assurance**, **primes**, **comptes partagés**, **objectifs**, **récompense quotidienne**, **top**. `/bank` ouvre aussi la fenêtre de la banque. Les écrans avec objets restent des coffres. `menu.dialog-screens: false` — anciens menus.
 
 **Section admin** — `/ibmenu admin` ou le bouton **Gestion** en bas (permission `ibeconomy.menu.admin`, les OP l'ont) : joueurs, donner / retirer / définir de l'argent (formulaire), historique du joueur, trésor, hologrammes, marchands, sauvegarde, mises à jour, rechargement. Chaque bouton demande aussi sa propre permission.
+
+**Bouton « ≡ Menu principal » (1.4.4).** Les menus coffre ouverts depuis le menu principal — banque, historique, liste des joueurs du menu admin, boutiques, listes — ont une boussole en bas à gauche : un clic et vous revenez au menu principal, dans la même section (normale ou **Gestion**) d’où vous veniez. Exemple : **Gestion** → **Joueurs** → têtes → boussole → retour dans la section admin. Dans la fenêtre des soldes du joueur, la flèche ramène toujours à la liste des joueurs. Le bouton ne prend qu’une case libre ; désactivez-le avec `menu.home-button: false`.
 
 **Boutons admin et permissions.** Il faut d'abord `ibeconomy.menu.admin` (sinon pas de bouton **Gestion** et `/ibmenu admin` ne s'ouvre pas), puis chaque bouton a sa permission — pas de permission, pas de bouton. `ibeconomy.admin` les inclut toutes (comme un OP).
 

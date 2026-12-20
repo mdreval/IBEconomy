@@ -363,17 +363,18 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `donation-shop.currency` | `rubies` | Standardwährung der Artikel. |
 | `donation-shop.disabled-maps` | `[hub]` | Karten, auf denen `shops.default` nicht öffnet (ein eigener Abschnitt, `shops.hub`, funktioniert). |
 
-**Abos** — regelmäßige Zahlungen: Grundstücksmiete, VIP-Gebühr, alles Mögliche. `/subscriptions` — was wann abgebucht wird.
+**Abos** — regelmäßige Zahlungen: Grundstückssteuer, VIP-Gebühr, alles Mögliche. `/subscriptions` — was wann abgebucht wird.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
 | `subscriptions.enabled` | `false` | An/aus. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Befehl. |
-| `list.<id>.name` | `"VIP"` | Name für Spieler. |
-| `list.<id>.permission` | `group.vip` | Wer zahlt (Spieler mit diesem Recht). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4: `false` — diese Zahlung ist aus (die Beispiele sind aus). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Name für Spieler. `{t:key}` — ein lang-Text in der Sprache des Spielers (`{t:sub-name-privat-tax}` — „Grundstückssteuer“). |
+| `list.<id>.permission` | `group.vip` | Wer zahlt (Spieler mit diesem Recht). Leer — alle. |
 | `list.<id>.currency` | `""` | Währung. |
 | `list.<id>.amount` | `1000` | Fester Betrag. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | Zahl aus PlaceholderAPI, z. B. beanspruchte Blöcke... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | Eine Zahl aus einem Platzhalter: `%ibeco_privat_count%` — die Block-Grundstücke des Spielers (ohne PlaceholderAPI), oder aus PlaceholderAPI (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...jede Einheit kostet so viel. |
 | `list.<id>.every-days` | `30` | Wie oft. |
 | `list.<id>.to` | `treasury` | `treasury` oder `none`. |
@@ -564,6 +565,11 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `realty.sell-back-percent` | `50` | `/realty sell` erstattet diesen Prozentsatz. |
 | `realty.warn-hours` | `24` | Erinnerung vor Mietende. |
 | `realty.confirm-menu` | `true` | Käufe im Menü bestätigen. |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` ohne Tage. |
+| `realty.cleanup.min-days` | `180` | Weniger wird abgelehnt (ein halbes Jahr). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4: % des Preises, die der Besitzer zurückbekommt, wenn ein Haus wegen Inaktivität genommen wird (`0` — nichts). |
+| `realty.cleanup.auto` | `false` | 1.4.4: einmal am Tag Häuser von Besitzern nehmen, die `auto-days` Tage weg sind. |
+| `realty.cleanup.auto-days` | `365` | Frist der Automatik (ein Jahr). [So funktioniert es](GUIDE.de.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Verdienst und Minen
@@ -677,6 +683,9 @@ Ein Spieler setzt einen Grundstücksblock und um ihn entsteht eine WorldGuard-Re
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Befehl. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` an/aus. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Teleport-Befehl. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4: `/privat cleanup` ohne Tage. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4: einmal am Tag Grundstücke von Spielern entfernen, die `auto-days` Tage weg sind. |
+| `private-blocks.cleanup.auto-days` | `365` | Frist der Automatik (ein Jahr). [So funktioniert es](GUIDE.de.md#privat-cleanup). |
 | `maps.<Karte>` | `anarchy`, `survival` | Eine Grundstückskarte, beliebiger Name. Block kopieren, um eine weitere Karte hinzuzufügen. |
 
 ### Wie `size` und `height` funktionieren
@@ -965,6 +974,7 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu.columns` | `2` | Tasten pro Reihe im Fenster (1-4). |
 | `menu.button-width` | `150` | Tastenbreite im Fenster. |
 | `menu.hide-unavailable` | `true` | Tasten ausgeschalteter Funktionen ausblenden. |
+| `menu.home-button` | `true` | „≡ Hauptmenü“-Taste (Kompass) unten links in den Truhenmenüs der Funktionen; führt in den Bereich zurück, aus dem man kam. 1.4.4. |
 | `menu.dialog-screens` | `true` | Fenster auch für Funktionen (1.21.6+): Bank, Festgeld, Umtausch, Lotterie, Versicherung, Kopfgelder, Gemeinschaftskonten, Ziele, tägliche Belohnung, Top. `false` — alte Truhenmenüs und Chat. |
 | `menu.extra-lines` | `[]` | Eigene Zeilen unter dem Kontostand (`&`-Farben, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | die ID | Eine Klickaktion wie `click` bei Hologrammen: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<Vorlage>`... |

@@ -570,6 +570,32 @@ Der Block ist die Mitte. `size` ist Breite und Länge: der Block plus `(size −
 
 `hologram.lines` pro Karte: `type, owner, size, durability, shield, id`. Haltbarkeit und Schild erscheinen nur, wo die Karte sie hat. Ohne `lines` — automatisch.
 
+<a id="privat-cleanup"></a>
+### Aufräumen von Grundstücken inaktiver Spieler (1.4.4)
+
+Die Karte ist groß, und Grundstücke längst verschwundener Spieler nehmen Platz weg. Der Admin muss die Blöcke nicht suchen — ein Befehl findet alle.
+
+```text
+/privat cleanup                 # Grundstücke von Spielern, die 180+ Tage (ein halbes Jahr) weg sind — nur eine Liste
+/privat cleanup 90              # 90+ Tage weg — eine Liste
+/privat cleanup 365 survival    # ein Jahr+ weg, nur Survival — eine Liste
+/privat cleanup 180 confirm     # wirklich entfernen
+```
+
+- **Erst eine Liste, dann das Entfernen.** Ohne `confirm` wird nichts entfernt: man sieht, wie viele Grundstücke gefunden wurden, wem sie gehören, wo (Welt und Koordinaten) und wie viele Tage der Besitzer weg ist. Klick auf den Befehl am Ende der Liste entfernt sie.
+- **Was entfernt wird:** der Grundstücksblock, seine WorldGuard-Region und der Eintrag — auch in nicht geladenen Chunks. Spieler online und nie gesehene Spieler werden nie angefasst.
+- **Bericht:** jedes entfernte Grundstück steht in `plugins/IBEconomy/cleanup/privates.log`.
+- **Automatisches Aufräumen** — standardmäßig aus. `private-blocks.cleanup.auto: true` — einmal am Tag werden Grundstücke von Spielern entfernt, die `auto-days` Tage (365 = ein Jahr) weg sind.
+- Recht: `ibeconomy.privat.admin`.
+
+```yaml
+private-blocks:
+  cleanup:
+    command-days: 180    # /privat cleanup ohne Tage = 180
+    auto: false          # true — automatisches Aufräumen einmal am Tag
+    auto-days: 365       # automatisch: Grundstücke von Spielern, die ein Jahr weg sind
+```
+
 → [Alle Grundstückseinstellungen](CONFIG.de.md#block-privates)
 
 ---
@@ -602,6 +628,38 @@ Vorbereitete Regionen (Häuser) für das Geld ihrer Karte verkaufen oder vermiet
 <a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="380"></a><br>
 <sub>/realty-Menü · /realty list und info</sub>
 </p>
+
+
+<a id="realty-cleanup"></a>
+### Häuser inaktiver Besitzer (1.4.4)
+
+Ein gekauftes Haus gehört dem Besitzer für immer. Ist der Besitzer aber ein halbes Jahr oder länger nicht online, kann der Admin es zurücknehmen und wieder verkaufen — der Besitzer bekommt einen Teil des Preises zurück.
+
+```text
+/realty cleanup                 # gekaufte Häuser von Besitzern, die 180+ Tage weg sind — nur eine Liste
+/realty cleanup 365             # ein Jahr+ weg — eine Liste
+/realty cleanup 200 virus       # 200+ Tage, nur auf Virus — eine Liste
+/realty cleanup 180 confirm     # wirklich zurücknehmen
+/realty cleanup 90              # abgelehnt: mindestens min-days (180)
+```
+
+- **Nicht weniger als ein halbes Jahr.** Weniger als `min-days` (180) Tage lehnt der Befehl ab.
+- **Erst eine Liste, dann das Zurücknehmen.** Ohne `confirm` sieht man Region, Besitzer, Tage weg und die Erstattung.
+- **Was passiert:** das Haus ist wieder zum eigenen Preis im Verkauf, der Besitzer ist nicht mehr WorldGuard-Besitzer, und **`refund-percent` % des Preises (standardmäßig 75)** gehen auf sein Guthaben der Karte des Hauses. `refund-percent: 50`, `40`, `0` — jede Zahl.
+- **Gemietete Häuser bleiben unberührt** — die Miete endet von selbst.
+- **Bericht:** `plugins/IBEconomy/cleanup/realty.log`.
+- **Automatisches Aufräumen** — standardmäßig aus. `realty.cleanup.auto: true` — einmal am Tag werden Häuser von Besitzern genommen, die `auto-days` Tage (365 = ein Jahr) weg sind.
+- Recht: `ibeconomy.realty.admin`.
+
+```yaml
+realty:
+  cleanup:
+    command-days: 180    # /realty cleanup ohne Tage = 180
+    min-days: 180        # weniger geht nicht
+    refund-percent: 75   # wie viel % des Preises der Besitzer zurückbekommt (0 — nichts)
+    auto: false          # true — automatisch einmal am Tag
+    auto-days: 365       # automatisch: Häuser von Besitzern, die ein Jahr weg sind
+```
 
 ---
 
@@ -740,41 +798,41 @@ ibtopup {player} {amount} {payment_id}
 <a id="subscriptions"></a>
 ### Regelmäßige Zahlungen
 
-Alle `every-days` Tage zahlen Spieler mit einem Recht `amount` + `per-unit` × eine Zahl aus PlaceholderAPI — Grundstücksmiete nach Größe, eine VIP-Gebühr. Zu wenig Geld — `on-fail`-Befehle (Rang entfernen) und ein erneuter Versuch. `/subscriptions` zeigt, was abgebucht wird.
+Alle `every-days` Tage zahlen Spieler mit `permission` (leer — alle) `amount` + `per-unit` × eine Zahl aus einem Platzhalter — z. B. eine **Steuer für jedes Block-Grundstück** (`%ibeco_privat_count%`, geht ohne PlaceholderAPI) oder ein VIP-Beitrag. Nichts zu zahlen (0 Grundstücke) — es wird nichts abgebucht und keine Meldung gezeigt. Zu wenig Geld — der Spieler bekommt eine Meldung in seiner Sprache, die `on-fail`-Befehle laufen (z. B. Rang entfernen), erneuter Versuch nach `retry-hours`. `name: "{t:sub-name-privat-tax}"` — der Name aus lang in der Sprache des Spielers („Grundstückssteuer“), oder ein eigener. `/subscriptions` zeigt, was abgebucht wird. Grundstücke werden für immer gekauft — das ist eine freiwillige Steuer, standardmäßig aus.
 
 <details>
-<summary><b>Beispiel: Grundstücksmiete</b></summary>
+<summary><b>Beispiel: Steuer auf Block-Grundstücke</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    claim-rent:
-      name: "Grundstücksmiete"
-      permission: "griefprevention.createclaims"
-      unit-placeholder: "%griefprevention_claims%"
+    privat-tax:
+      name: "{t:sub-name-privat-tax}"
+      permission: ""
+      unit-placeholder: "%ibeco_privat_count%"
       per-unit: 50
       every-days: 7
-      on-fail: ["msg %player% Die Grundstücksmiete ist nicht bezahlt!"]
 ```
+50$ pro Woche für jedes Block-Grundstück des Spielers; keine Grundstücke — nichts zu zahlen.
 </details>
 
 **1.4.3: welche Karte zahlt.** Im Hub (`no-income-maps`) wird nichts abgebucht und keine „nicht bezahlt“-Meldung gezeigt — die Zahlung wartet, bis der Spieler eine Karte betritt. `maps: [survival]` — immer vom Survival-Guthaben abbuchen, egal wo der Spieler ist. Mit zwei Karten (`maps: [survival, anarchy]`) wird trotzdem einmal abgebucht: von der Karte, auf der der Spieler ist, sonst von der ersten. Verschiedene Grundstücke auf verschiedenen Karten mit verschiedenen Preisen — zwei Zahlungen anlegen, jede mit ihrer Karte:
 
 <details>
-<summary><b>Beispiel: verschiedene Miete auf zwei Karten</b></summary>
+<summary><b>Beispiel: verschiedene Steuer auf zwei Karten</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    rent-survival:
-      name: "Grundstücksmiete (Survival)"
+    tax-survival:
+      name: "Grundstückssteuer (Survival)"
       amount: 100
       every-days: 7
       maps: [survival]
-    rent-anarchy:
-      name: "Grundstücksmiete (Anarchy)"
+    tax-anarchy:
+      name: "Grundstückssteuer (Anarchy)"
       amount: 50
       every-days: 7
       maps: [anarchy]
@@ -971,6 +1029,10 @@ Die vollständige Liste steht in der [README](README.de.md#placeholders). Regeln
 - `/eco history <Spieler>` zeigt `#id` in jeder Zeile — Klick oder `/eco undo <id>` macht sie rückgängig (eine Überweisung geht an den Absender zurück).
 - `/eco stats 7` — erzeugtes und entferntes Geld nach Typ; das Web-Panel hat Diagramme für Tag, Woche, Monat und Halbjahr.
 - `/ibe menu` — Admin-Menü: Spieler, Guthaben, Verlauf, geben und nehmen mit einem Klick.
+  - Betrag pro Klick ist `admin-menu.step` (standardmäßig 100): Linksklick — geben, Rechtsklick — nehmen, mit Shift — ×10.
+  - **Karte**-Taste (unten rechts, 1.4.4): auf welcher Karte Dollar und anderes Kartengeld gegeben und genommen werden. Linksklick — nächste Karte, Rechtsklick — vorherige; die Beschreibung markiert die gewählte. Die Guthaben im Menü gelten für diese Karte.
+  - Der Hub (`no-income-maps`) wird nie angeboten: ist der Spieler im Hub, wird die erste Karte mit Geld gewählt. Rubine und andere globale Währungen sind auf allen Karten gleich.
+  - Beispiel: Der Spieler ist im Hub und braucht 1000$ auf Anarchy → `/ibe menu` → sein Kopf → **Karte**, bis „Anarchy“ steht → Shift + Linksklick auf die Dollar.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
@@ -1676,6 +1738,8 @@ Hologramm `/ibholo create eco-event` — das laufende Event und seine Zeit oder 
 **Funktionsfenster.** Ab 1.21.6 öffnen die Tasten auch Fenster: **Bank** (Stufe, Guthaben, Zinsen, einzahlen / abheben mit Betragsfeld, alles, Stufe erhöhen), **Festgeld** (Pläne, Einlage eröffnen — Plan aus Liste, Betrag eintippen, schließen), **Umtausch** (Paar aus Liste und Betrag), **Lotterie**, **Versicherung**, **Kopfgelder**, **Gemeinschaftskonten**, **Serverziele**, **tägliche Belohnung**, **Top**. `/bank` öffnet auch das Bankfenster. Bildschirme mit Items bleiben Truhen. `menu.dialog-screens: false` — alte Menüs.
 
 **Admin-Bereich** — `/ibmenu admin` oder die Taste **Verwaltung** unten (Recht `ibeconomy.menu.admin`, OPs haben es): Spieler, Geld geben / abziehen / setzen (Formular), Spielerverlauf, Staatskasse, Hologramme, Händler, Sicherung, Update-Prüfung, Neuladen. Jede Taste braucht zusätzlich ihr eigenes Recht.
+
+**„≡ Hauptmenü“-Taste (1.4.4).** Truhenmenüs, die aus dem Hauptmenü geöffnet werden — Bank, Verlauf, die Spielerliste des Admin-Menüs, Shops, Listen — haben unten links einen Kompass: ein Klick zurück ins Hauptmenü, in denselben Bereich (normal oder **Verwaltung**), aus dem man kam. Beispiel: **Verwaltung** → **Spieler** → Köpfe → Kompass → wieder im Admin-Bereich. Im Fenster der Spielerguthaben führt der Pfeil weiterhin zur Spielerliste. Die Taste nimmt nur einen freien Platz; aus mit `menu.home-button: false`.
 
 **Admin-Tasten und Rechte.** Zuerst braucht der Spieler `ibeconomy.menu.admin` (sonst gibt es keine Taste **Verwaltung** und `/ibmenu admin` öffnet sich nicht), dann hat jede Taste ihr eigenes Recht — kein Recht, keine Taste. `ibeconomy.admin` enthält alle (wie ein OP).
 

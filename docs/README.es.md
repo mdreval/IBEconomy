@@ -179,7 +179,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/ibeconomy startbalance <moneda> <mapa> <cantidad\|default>` | Saldo inicial de los jugadores nuevos en un mapa |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importar saldos (CMI, XConomy y TNE desde su base SQLite) |
 | `/ibeconomy hide\|unhide <jugador>` | Ocultar a un jugador del top |
-| `/ibeconomy menu` | Menú de admin: jugadores → saldos, clic para dar o quitar; «← Atrás» vuelve a la lista de jugadores |
+| `/ibeconomy menu` | Menú de admin: jugadores → saldos, clic para dar o quitar; «← Atrás» vuelve a la lista de jugadores; el botón de mapa elige dónde van los dólares (nunca al hub) |
 | `/ibeconomy update` | Buscar una nueva versión ahora mismo |
 | `/ibeconomy welcome [jugador]` | Mostrar el saludo al entrar |
 | `/ibeconomy backup` · `backups` · `restore <archivo>` | Copias de seguridad |
@@ -193,7 +193,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/privat` · `info` · `add\|remove <jugador>` · `list` · `view` · `menu` · `toggle` | Protecciones con bloques |
 | `/privat repair` · `upgrade` · `shield <horas>` · `hide` · `effects` · `shop` · `sethome` | Protección: reparar, escudo, oculta, efectos, tienda |
 | `/phome [n]` · `/privat home [n]` | Teletransporte a tu protección |
-| `/privat give <jugador> <tipo> [cantidad]` · `delete` · `list <jugador>` | Admin: protecciones |
+| `/privat give <jugador> <tipo> [cantidad]` · `delete` · `list <jugador>` · `cleanup [180] [map] [confirm]` | Admin: protecciones |
 | `/lottery draw` | Sortear la lotería ahora |
 | `/loan info <jugador>` · `forgive <jugador>` | Ver o perdonar el préstamo de un jugador |
 | `/ibeconomy open <jugador> <acción>` | Abrir un menú a un jugador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<juego>`, `command:...` y más (NPC de otros plugins, botones) |
@@ -203,7 +203,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/slots create <id>` · `delete <id>` · `list` | Tragaperras: el bloque que miras se vuelve una máquina |
 | `ibtopup <jugador> <cantidad> [id-pago]` | Recarga de donación desde la consola o la web; el mismo id de pago nunca se entrega dos veces |
 | `/ibeconomy reset ...` (1.2.0) | Antes del reinicio: copia de todos los saldos y el top del mapa guardado como temporada |
-| `/realty add <región> sale <precio> [moneda] [mundo]` · `add <región> rent <precio> <días> ...` · `remove\|free <región>` | Poner regiones de WorldGuard en el mercado, retirarlas, desalojar |
+| `/realty add <región> sale <precio> [moneda] [mundo]` · `add <región> rent <precio> <días> ...` · `remove\|free <región>` · `cleanup [180] [map] [confirm]` | Poner regiones de WorldGuard en el mercado, retirarlas, desalojar |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Minas que se rellenan |
 | `/goal create <id> <cantidad> [nombre]` · `addcmd <id> <comando>` · `clearcmd` · `delete` · `reset <meta>` | Iniciar una meta desde el juego (goals.yml), añadir comandos, borrar, reiniciar |
 | `/ah admin list [jugador]` · `/ah admin remove <id>` · `/ah admin clear <jugador>` | Lotes de la subasta: lista · retirar uno · retirar todos de un jugador |
@@ -270,7 +270,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `ibeconomy.update.notify` | op | Aviso al entrar de una nueva versión de IB Economy |
 | `ibeconomy.topup` | nadie | `ibtopup` desde un jugador (solo con `donations.console-only: false`); la consola nunca lo necesita |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | todos | Comandos de jugador de 1.2.0 y ganancias |
-| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | todos | `/toprewards` (1.2.1) |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | todos | protecciones, `/phome` |

@@ -363,17 +363,18 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `donation-shop.currency` | `rubies` | Domyślna waluta towarów. |
 | `donation-shop.disabled-maps` | `[hub]` | Mapy, gdzie `shops.default` się nie otwiera (własna sekcja mapy, `shops.hub`, działa). |
 
-**Subskrypcje** — regularne płatności: czynsz za działkę, opłata VIP, cokolwiek. `/subscriptions` — co i kiedy zostanie pobrane.
+**Subskrypcje** — regularne płatności: podatek od działki, opłata VIP, cokolwiek. `/subscriptions` — co i kiedy zostanie pobrane.
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `subscriptions.enabled` | `false` | Wł./wył. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Komenda. |
-| `list.<id>.name` | `"VIP"` | Nazwa dla graczy. |
-| `list.<id>.permission` | `group.vip` | Kto płaci (gracze z tym uprawnieniem). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4: `false` — ta płatność jest wyłączona (przykłady są wyłączone). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Nazwa dla graczy. `{t:klucz}` — tekst z lang w języku gracza (`{t:sub-name-privat-tax}` — „Podatek od działki”). |
+| `list.<id>.permission` | `group.vip` | Kto płaci (gracze z tym uprawnieniem). Puste — wszyscy. |
 | `list.<id>.currency` | `""` | Waluta. |
 | `list.<id>.amount` | `1000` | Stała kwota. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | Liczba z PlaceholderAPI, np. zajęte bloki... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | Liczba z placeholdera: `%ibeco_privat_count%` — działki z bloków gracza (bez PlaceholderAPI), albo z PlaceholderAPI (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...każda jednostka kosztuje tyle. |
 | `list.<id>.every-days` | `30` | Jak często. |
 | `list.<id>.to` | `treasury` | `treasury` lub `none`. |
@@ -564,6 +565,11 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `realty.sell-back-percent` | `50` | `/realty sell` zwraca ten procent. |
 | `realty.warn-hours` | `24` | Przypomnienie przed końcem najmu. |
 | `realty.confirm-menu` | `true` | Potwierdzać zakupy w menu. |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` bez dni. |
+| `realty.cleanup.min-days` | `180` | Mniej nie można (pół roku). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4: ile % ceny wraca do właściciela, gdy dom zostaje odebrany za nieaktywność (`0` — nic). |
+| `realty.cleanup.auto` | `false` | 1.4.4: raz dziennie odbierać domy właścicieli nieobecnych `auto-days` dni. |
+| `realty.cleanup.auto-days` | `365` | Termin automatycznego czyszczenia (rok). [Jak to działa](GUIDE.pl.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Zarobki i kopalnie
@@ -677,6 +683,9 @@ Gracz stawia blok działki i wokół pojawia się region WorldGuard (wymaga Worl
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Komenda. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` wł./wył. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Komenda teleportu. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4: `/privat cleanup` bez dni. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4: raz dziennie usuwać działki graczy nieobecnych `auto-days` dni. |
+| `private-blocks.cleanup.auto-days` | `365` | Termin automatycznego czyszczenia (rok). [Jak to działa](GUIDE.pl.md#privat-cleanup). |
 | `maps.<mapa>` | `anarchy`, `survival` | Mapa działek, dowolna nazwa. Skopiuj blok, żeby dodać kolejną. |
 
 ### Jak działają `size` i `height`
@@ -965,6 +974,7 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 | `menu.columns` | `2` | Przycisków w rzędzie okna (1-4). |
 | `menu.button-width` | `150` | Szerokość przycisku w oknie. |
 | `menu.hide-unavailable` | `true` | Ukrywaj przyciski wyłączonych funkcji. |
+| `menu.home-button` | `true` | Przycisk „≡ Menu główne” (kompas) w lewym dolnym rogu menu-skrzyń; wraca do sekcji, z której przyszedł gracz. 1.4.4. |
 | `menu.dialog-screens` | `true` | Okna także dla funkcji (1.21.6+): bank, lokaty, wymiana, loteria, ubezpieczenie, nagrody, wspólne konta, cele, nagroda dzienna, top. `false` — stare skrzynie i czat. |
 | `menu.extra-lines` | `[]` | Własne linie pod saldem (kolory `&`, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | id przycisku | Akcja kliknięcia jak `click` hologramów: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<szablon>`... |

@@ -47,8 +47,8 @@ public final class Subscriptions extends Feature {
         }
         for (String id : list.getKeys(false)) {
             ConfigurationSection plan = list.getConfigurationSection(id);
-            if (plan == null) {
-                continue;
+            if (plan == null || !plan.getBoolean("enabled", true)) {
+                continue; // 1.4.4: enabled: false у платежа — выключен / a payment with enabled: false is off
             }
             BigDecimal amount = Money.parse(plan.getString("amount", "0"));
             BigDecimal perUnit = Money.parse(plan.getString("per-unit", "0"));
@@ -121,20 +121,31 @@ public final class Subscriptions extends Feature {
         if (group == null) {
             return; // 1.4.3: игрок в хабе (no-income-maps) — спишем, когда зайдёт на карту / in the hub — charged on a real map
         }
-        boolean paid = amount.signum() <= 0
-                || this.accounts().withdraw(uuid, currency, group, amount, TxType.SUBSCRIPTION, plan.id(), null, "subscription " + plan.id()).success();
+        if (amount.signum() <= 0) {
+            // 1.4.4: нечего платить (например, 0 приватов) — молча на следующий срок / nothing to pay — silently next period
+            this.setNext(uuid, plan, now + plan.everyMillis());
+            return;
+        }
+        boolean paid = this.accounts().withdraw(uuid, currency, group, amount, TxType.SUBSCRIPTION, plan.id(), null, "subscription " + plan.id()).success();
         if (paid) {
             if (plan.toTreasury() && amount.signum() > 0) {
                 this.treasury().collect("subscriptions", currency, group, amount, plan.id());
             }
             this.setNext(uuid, plan, now + plan.everyMillis());
-            this.send(player, "sub-paid", "%name%", plan.name(), "%amount%", currency.format(amount), "%time%", duration(plan.everyMillis()));
+            this.send(player, "sub-paid", "%name%", this.name(player, plan), "%amount%", currency.format(amount), "%time%", duration(plan.everyMillis()));
             this.run(plan.onSuccess(), player, amount);
         } else {
             this.setNext(uuid, plan, now + plan.retryMillis());
-            this.send(player, "sub-failed", "%name%", plan.name(), "%amount%", currency.format(amount));
+            this.send(player, "sub-failed", "%name%", this.name(player, plan), "%amount%", currency.format(amount));
             this.run(plan.onFail(), player, amount);
         }
+    }
+
+    /** 1.4.4: название на языке игрока: {t:ключ} — текст из lang. / The name in the player's language: {t:key} — a lang text. */
+    String name(Player player, Plan plan) {
+        String name = plan.name();
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^\\{t:([A-Za-z0-9_.-]+)}$").matcher(name.trim());
+        return matcher.find() ? this.plugin.lang().get(player, matcher.group(1)) : com.igrobar.ibeconomy.util.Text.color(name);
     }
 
     /** Сумма для игрока: amount + per-unit × плейсхолдер (не подставился — 0 единиц). / The player's amount. */
@@ -142,7 +153,14 @@ public final class Subscriptions extends Feature {
         if (plan.unitPlaceholder().isBlank()) {
             return plan.amount();
         }
-        String text = Papi.apply(player, plan.unitPlaceholder());
+        String placeholder = plan.unitPlaceholder().trim();
+        String text;
+        if (placeholder.matches("%ibeco_[a-z0-9_]+%") && this.plugin.extras() != null) {
+            // 1.4.4: свои плейсхолдеры (%ibeco_privat_count%) — без PlaceholderAPI / own placeholders — no PlaceholderAPI needed
+            text = this.plugin.extras().placeholder(player, placeholder.substring(7, placeholder.length() - 1));
+        } else {
+            text = Papi.apply(player, placeholder);
+        }
         BigDecimal units = text == null || text.contains("%") ? null : Money.parse(text.replaceAll("[^0-9.,-]", ""));
         return plan.amount().add(units == null ? BigDecimal.ZERO : units.multiply(plan.perUnit()));
     }
@@ -206,7 +224,7 @@ public final class Subscriptions extends Feature {
                     for (int i = 0; i < plans.size(); i++) {
                         Plan plan = plans.get(i);
                         Currency currency = subscriptions.currency(plan.currency().isBlank() ? null : plan.currency());
-                        this.raw(sender, "sub-line", "%name%", plan.name(), "%amount%", currency.format(totals.get(i)),
+                        this.raw(sender, "sub-line", "%name%", subscriptions.name(player, plan), "%amount%", currency.format(totals.get(i)),
                                 "%time%", duration(subscriptions.nextTime(player.getUniqueId(), plan) - System.currentTimeMillis()));
                     }
                     if (plans.isEmpty()) {

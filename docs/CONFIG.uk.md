@@ -363,17 +363,18 @@
 | `donation-shop.currency` | `rubies` | Валюта товарів за замовчуванням. |
 | `donation-shop.disabled-maps` | `[hub]` | Карти, де `shops.default` не відкривається (власний розділ карти, `shops.hub`, працює). |
 
-**Підписки** — регулярні платежі: оренда привату, плата за VIP, будь-що. `/subscriptions` — що і коли спишеться.
+**Підписки** — регулярні платежі: податок на приват, плата за VIP, будь-що. `/subscriptions` — що і коли спишеться.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
 | `subscriptions.enabled` | `false` | Увімк/вимк. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Команда. |
-| `list.<id>.name` | `"VIP"` | Назва для гравців. |
-| `list.<id>.permission` | `group.vip` | Хто платить (гравці з цим правом). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4: `false` — платіж вимкнений (приклади вимкнені). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Назва для гравців. `{t:ключ}` — текст з lang мовою гравця (`{t:sub-name-privat-tax}` — «Податок на приват»). |
+| `list.<id>.permission` | `group.vip` | Хто платить (гравці з цим правом). Порожньо — усі. |
 | `list.<id>.currency` | `""` | Валюта. |
 | `list.<id>.amount` | `1000` | Фіксована сума. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | Число з PlaceholderAPI, наприклад заприватені блоки... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | Число з плейсхолдера: `%ibeco_privat_count%` — блоки-привати гравця (без PlaceholderAPI), або з PlaceholderAPI (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...кожна одиниця коштує стільки. |
 | `list.<id>.every-days` | `30` | Як часто. |
 | `list.<id>.to` | `treasury` | `treasury` або `none`. |
@@ -564,6 +565,11 @@
 | `realty.sell-back-percent` | `50` | `/realty sell` повертає цей відсоток. |
 | `realty.warn-hours` | `24` | Нагадування до кінця оренди. |
 | `realty.confirm-menu` | `true` | Підтверджувати купівлю в меню. |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` без днів. |
+| `realty.cleanup.min-days` | `180` | Менше не можна (пів року). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4: скільки % ціни повернути власнику, коли будинок знято за неактивність (`0` — нічого). |
+| `realty.cleanup.auto` | `false` | 1.4.4: раз на добу знімати будинки тих, хто не заходив `auto-days` днів. |
+| `realty.cleanup.auto-days` | `365` | Строк автоочищення (рік). [Як це працює](GUIDE.uk.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Заробіток і шахти
@@ -677,6 +683,9 @@
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Команда. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` увімк/вимк. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Команда телепорту. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4: `/privat cleanup` без днів. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4: раз на добу видаляти привати тих, хто не заходив `auto-days` днів. |
+| `private-blocks.cleanup.auto-days` | `365` | Строк автоочищення (рік). [Як це працює](GUIDE.uk.md#privat-cleanup). |
 | `maps.<карта>` | `anarchy`, `survival` | Карта приватів, ім'я будь-яке. Скопіюйте блок, щоб додати ще одну. |
 
 ### Як працюють `size` і `height`
@@ -965,6 +974,7 @@
 | `menu.columns` | `2` | Кнопок у ряду вікна (1-4). |
 | `menu.button-width` | `150` | Ширина кнопки у вікні. |
 | `menu.hide-unavailable` | `true` | Ховати кнопки вимкнених функцій. |
+| `menu.home-button` | `true` | Кнопка «≡ Головне меню» (компас) унизу ліворуч у меню-скринях функцій; веде в розділ, звідки прийшли. 1.4.4. |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
 | `menu.extra-lines` | `[]` | Свої рядки під балансом (`&` кольори, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | id кнопки | Дія як `click` у голограм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |

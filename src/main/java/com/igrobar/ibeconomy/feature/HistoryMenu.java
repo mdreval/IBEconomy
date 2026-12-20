@@ -142,6 +142,11 @@ public final class HistoryMenu implements MenuHolder {
         }
         if (adminBack) {
             menu.inventory.setItem(BACK_SLOT, button(Material.OAK_DOOR, plugin.lang().get(viewer, "menu-back")));
+        } else {
+            ItemStack home = com.igrobar.ibeconomy.extra.MainMenu.homeItem(plugin, viewer);
+            if (home != null) {
+                menu.inventory.setItem(BACK_SLOT, home); // 1.4.4: назад в главное меню / back to the main menu
+            }
         }
         if (rows.size() > PER_PAGE) {
             menu.inventory.setItem(53, button(Material.ARROW, plugin.lang().get(viewer, "menu-next")));
@@ -167,6 +172,8 @@ public final class HistoryMenu implements MenuHolder {
             open(plugin, player, this.owner, this.ownerName, this.filter, this.page + 1, this.adminBack);
         } else if (slot == BACK_SLOT && this.adminBack && player.hasPermission("ibeconomy.admin")) {
             AdminMenu.openPlayer(plugin, player, this.owner, this.ownerName);
+        } else if (slot == BACK_SLOT && !this.adminBack && this.inventory.getItem(BACK_SLOT) != null) {
+            com.igrobar.ibeconomy.extra.MainMenu.goHome(plugin, player);
         }
     }
 }

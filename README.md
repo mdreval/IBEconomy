@@ -179,7 +179,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/ibeconomy startbalance <currency> <map> <amount\|default>` | Starting balance for new players on a map |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Import balances (CMI, XConomy and TNE from their SQLite database) |
 | `/ibeconomy hide\|unhide <player>` | Hide a player from the top |
-| `/ibeconomy menu` | Admin menu: players → balances, click to give or take; ← Back returns to the player list |
+| `/ibeconomy menu` | Admin menu: players → balances, click to give or take; ← Back returns to the player list; the map button picks where dollars go (never the hub) |
 | `/ibeconomy update` | Check for a new version right now |
 | `/ibeconomy welcome [player]` | Show the join greeting |
 | `/ibeconomy backup` · `backups` · `restore <file>` | Backups |
@@ -193,7 +193,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/privat` · `info` · `add\|remove <player>` · `list` · `view` · `menu` · `toggle` | Block privates |
 | `/privat repair` · `upgrade` · `shield <hours>` · `hide` · `effects` · `shop` · `sethome` | Private: repair, shield, hidden private, effects, shop |
 | `/phome [n]` · `/privat home [n]` | Teleport to your private |
-| `/privat give <player> <type> [amount]` · `delete` · `list <player>` | Admin: privates |
+| `/privat give <player> <type> [amount]` · `delete` · `list <player>` · `cleanup [180] [map] [confirm]` | Admin: privates |
 | `/lottery draw` | Draw the lottery now |
 | `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
 | `/ibeconomy open <player> <action>` | Open a menu for a player: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<game>`, `command:...` and more (NPC of other plugins, buttons) |
@@ -203,7 +203,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/slots create <id>` · `delete <id>` · `list` | Slot machines: the block you look at becomes a machine |
 | `ibtopup <player> <amount> [payment-id]` | Donation top-up from the console or a website; the same payment id is never delivered twice |
 | `/ibeconomy reset ...` (1.2.0) | Before the wipe: a backup of all balances and the map's top saved as a season |
-| `/realty add <region> sale <price> [currency] [world]` · `add <region> rent <price> <days> ...` · `remove\|free <region>` | Put WorldGuard regions on the market, take them off, evict |
+| `/realty add <region> sale <price> [currency] [world]` · `add <region> rent <price> <days> ...` · `remove\|free <region>` · `cleanup [180] [map] [confirm]` | Put WorldGuard regions on the market, take them off, evict |
 | `/ibmine wand\|pos1\|pos2\|create <name> [ore...\|copy]\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Refilling mines |
 | `/goal create <id> <amount> [name]` · `addcmd <id> <command>` · `clearcmd` · `delete` · `reset <goal>` | Start a server goal from the game (goals.yml), add commands, delete, start again |
 | `/ah admin list [player]` · `/ah admin remove <id>` · `/ah admin clear <player>` | Auction lots: list · remove one · remove all of a player |
@@ -270,7 +270,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.update.notify` | op | Told on join about a new IB Economy version |
 | `ibeconomy.topup` | nobody | `ibtopup` from a player (only with `donations.console-only: false`); the console never needs it |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | everyone | 1.2.0 player commands and earnings |
-| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | everyone | `/toprewards` (1.2.1) |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | everyone | privates, `/phome` |

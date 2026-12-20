@@ -363,17 +363,18 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `donation-shop.currency` | `rubies` | Monnaie par défaut des articles. |
 | `donation-shop.disabled-maps` | `[hub]` | Cartes où `shops.default` ne s'ouvre pas (une section propre, `shops.hub`, fonctionne). |
 
-**Abonnements** — paiements réguliers : loyer de protection, frais VIP, n'importe quoi. `/subscriptions` — ce qui est prélevé et quand.
+**Abonnements** — paiements réguliers : taxe de protection, frais VIP, n'importe quoi. `/subscriptions` — ce qui est prélevé et quand.
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
 | `subscriptions.enabled` | `false` | Activé/désactivé. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Commande. |
-| `list.<id>.name` | `"VIP"` | Nom vu par les joueurs. |
-| `list.<id>.permission` | `group.vip` | Qui paie (joueurs ayant cette permission). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4 : `false` — ce paiement est désactivé (les exemples le sont). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Nom vu par les joueurs. `{t:clé}` — un texte lang dans la langue du joueur (`{t:sub-name-privat-tax}` — « Taxe de protection »). |
+| `list.<id>.permission` | `group.vip` | Qui paie (joueurs ayant cette permission). Vide — tout le monde. |
 | `list.<id>.currency` | `""` | Monnaie. |
 | `list.<id>.amount` | `1000` | Montant fixe. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | Nombre venant de PlaceholderAPI, par ex. blocs protégés... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | Un nombre issu d'un placeholder : `%ibeco_privat_count%` — les protections par bloc du joueur (sans PlaceholderAPI), ou un de PlaceholderAPI (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...chaque unité coûte ça. |
 | `list.<id>.every-days` | `30` | Fréquence. |
 | `list.<id>.to` | `treasury` | `treasury` ou `none`. |
@@ -564,6 +565,11 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `realty.sell-back-percent` | `50` | `/realty sell` rend ce pourcentage. |
 | `realty.warn-hours` | `24` | Rappel avant la fin de la location. |
 | `realty.confirm-menu` | `true` | Confirmer les achats dans un menu. |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` sans jours. |
+| `realty.cleanup.min-days` | `180` | Moins est refusé (six mois). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4 : % du prix rendu au propriétaire quand une maison est reprise pour inactivité (`0` — rien). |
+| `realty.cleanup.auto` | `false` | 1.4.4 : une fois par jour, reprendre les maisons des propriétaires absents depuis `auto-days` jours. |
+| `realty.cleanup.auto-days` | `365` | Délai du nettoyage automatique (un an). [Fonctionnement](GUIDE.fr.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Gains et mines
@@ -677,6 +683,9 @@ Un joueur pose un bloc de protection et une région WorldGuard apparaît autour 
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Commande. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` activé/désactivé. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Commande de téléportation. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4 : `/privat cleanup` sans jours. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4 : une fois par jour, supprimer les protections des joueurs absents depuis `auto-days` jours. |
+| `private-blocks.cleanup.auto-days` | `365` | Délai du nettoyage automatique (un an). [Fonctionnement](GUIDE.fr.md#privat-cleanup). |
 | `maps.<carte>` | `anarchy`, `survival` | Une carte de protections, n'importe quel nom. Copiez un bloc pour en ajouter une. |
 
 ### Comment marchent `size` et `height`
@@ -965,6 +974,7 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 | `menu.columns` | `2` | Boutons par ligne dans la fenêtre (1-4). |
 | `menu.button-width` | `150` | Largeur des boutons dans la fenêtre. |
 | `menu.hide-unavailable` | `true` | Masquer les boutons des fonctions désactivées. |
+| `menu.home-button` | `true` | Bouton « ≡ Menu principal » (boussole) en bas à gauche des menus coffre ; ramène à la section d’origine. 1.4.4. |
 | `menu.dialog-screens` | `true` | Fenêtres aussi pour les fonctions (1.21.6+) : banque, dépôts, change, loterie, assurance, primes, comptes partagés, objectifs, récompense quotidienne, top. `false` — anciens coffres et chat. |
 | `menu.extra-lines` | `[]` | Vos lignes sous le solde (couleurs `&`, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | l'id | Une action de clic comme le `click` des hologrammes : `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<modèle>`... |

@@ -570,6 +570,32 @@ The block is the center. `size` is width and length: the block plus `(size − 1
 
 `hologram.lines` per map: `type, owner, size, durability, shield, id`. Durability and shield lines show only where the map has them. Without `lines` — automatic.
 
+<a id="privat-cleanup"></a>
+### Cleanup of inactive players' privates (1.4.4)
+
+The map is big and privates of players who left long ago take space. The admin doesn't need to look for the blocks — one command finds them all.
+
+```text
+/privat cleanup                 # privates of players away 180+ days (half a year) — only a list
+/privat cleanup 90              # away 90+ days — a list
+/privat cleanup 365 survival    # away a year+, only on Survival — a list
+/privat cleanup 180 confirm     # remove them for real
+```
+
+- **First a list, then removal.** Without `confirm` nothing is removed: you see how many privates were found, whose they are, where (world and coordinates) and how many days the owner has been away. Click the command at the end of the list to remove them.
+- **What is removed:** the private block, its WorldGuard region and the record — even in unloaded chunks. Online players and players the server has never seen are never touched.
+- **Report:** every removed private is written to `plugins/IBEconomy/cleanup/privates.log` (owner, coordinates, type, days away).
+- **Auto cleanup** — off by default. `private-blocks.cleanup.auto: true` — once a day privates of players away `auto-days` days (365 = a year) are removed by themselves.
+- Permission: `ibeconomy.privat.admin` (ops have it).
+
+```yaml
+private-blocks:
+  cleanup:
+    command-days: 180    # /privat cleanup without days = 180
+    auto: false          # true — automatic cleanup once a day
+    auto-days: 365       # auto cleanup: privates of players away a year
+```
+
 → [All private settings](CONFIG.md#block-privates)
 
 ---
@@ -602,6 +628,38 @@ Sell or rent prepared regions (houses) for the money of their map:
 <a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="380"></a><br>
 <sub>/realty menu · /realty list and info</sub>
 </p>
+
+
+<a id="realty-cleanup"></a>
+### Homes of inactive owners (1.4.4)
+
+A bought home is the owner's forever. But if the owner hasn't been online for half a year or more, the admin can take it back and put it on sale again — the owner gets part of the price back.
+
+```text
+/realty cleanup                 # bought homes of owners away 180+ days — only a list
+/realty cleanup 365             # away a year+ — a list
+/realty cleanup 200 virus       # away 200+ days, only on Virus — a list
+/realty cleanup 180 confirm     # take them for real
+/realty cleanup 90              # refused: at least min-days (180)
+```
+
+- **Not less than half a year.** The command refuses fewer days than `min-days` (180) — a home can't be taken from someone who was away a couple of months.
+- **First a list, then taking.** Without `confirm` you see the region, the owner, how many days they've been away and how much they get back.
+- **What happens:** the home goes back on sale at its price, the owner stops being the WorldGuard owner, and **`refund-percent` % of the price (75 by default)** goes to the owner's balance on the home's map. `refund-percent: 50`, `40`, `0` — any number.
+- **Rented homes are not touched** — rent ends by itself.
+- **Report:** `plugins/IBEconomy/cleanup/realty.log`.
+- **Auto cleanup** — off by default. `realty.cleanup.auto: true` — once a day homes of owners away `auto-days` days (365 = a year) are taken by themselves.
+- Permission: `ibeconomy.realty.admin`.
+
+```yaml
+realty:
+  cleanup:
+    command-days: 180    # /realty cleanup without days = 180
+    min-days: 180        # fewer days can't be used
+    refund-percent: 75   # how much of the price the owner gets back (0 — nothing)
+    auto: false          # true — automatic cleanup once a day
+    auto-days: 365       # auto: homes of owners away a year
+```
 
 ---
 
@@ -740,41 +798,41 @@ ibtopup {player} {amount} {payment_id}
 <a id="subscriptions"></a>
 ### Recurring payments
 
-Every `every-days` days the players with a permission pay `amount` + `per-unit` × a number from PlaceholderAPI — claim rent by claim size, a VIP fee. Not enough money — `on-fail` commands (remove the rank) and a retry. `/subscriptions` shows what will be charged.
+Every `every-days` days the players with `permission` (empty — everyone) pay `amount` + `per-unit` × a number from a placeholder — for example a **tax for every block private** (`%ibeco_privat_count%`, works without PlaceholderAPI) or a VIP fee. Nothing to pay (0 privates) — nothing is charged and there's no message. Not enough money — the player gets a message in their language, the `on-fail` commands run (for example remove a rank) and it's retried after `retry-hours`. `name: "{t:sub-name-privat-tax}"` — the name from lang in the player's language ("Private tax"), or write your own. `/subscriptions` shows what will be charged. Privates are bought forever — this is an optional tax, off by default.
 
 <details>
-<summary><b>Example: claim rent</b></summary>
+<summary><b>Example: a tax on block privates</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    claim-rent:
-      name: "Claim rent"
-      permission: "griefprevention.createclaims"
-      unit-placeholder: "%griefprevention_claims%"
+    privat-tax:
+      name: "{t:sub-name-privat-tax}"
+      permission: ""
+      unit-placeholder: "%ibeco_privat_count%"
       per-unit: 50
       every-days: 7
-      on-fail: ["msg %player% Claim rent is not paid!"]
 ```
+50$ a week for every block private of the player; no privates — nothing to pay.
 </details>
 
 **1.4.3: which map pays.** In the hub (`no-income-maps`) nothing is charged and no "not paid" message is shown — the payment waits until the player enters a map. `maps: [survival]` — always charge from the Survival balance, wherever the player is. With two maps (`maps: [survival, anarchy]`) the payment is still charged once: from the map the player is on, otherwise from the first one. Different claims on different maps with different prices — make two payments, one map each:
 
 <details>
-<summary><b>Example: different rent on two maps</b></summary>
+<summary><b>Example: different tax on two maps</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    rent-survival:
-      name: "Claim rent (Survival)"
+    tax-survival:
+      name: "Private tax (Survival)"
       amount: 100
       every-days: 7
       maps: [survival]
-    rent-anarchy:
-      name: "Claim rent (Anarchy)"
+    tax-anarchy:
+      name: "Private tax (Anarchy)"
       amount: 50
       every-days: 7
       maps: [anarchy]
@@ -971,6 +1029,10 @@ The full list is in the [README](../README.md#placeholders). Rules for all of th
 - `/eco history <player>` shows `#id` on every line — click a line or `/eco undo <id>` to reverse it (a transfer goes back to the sender).
 - `/eco stats 7` — money created and removed by type; the web panel has charts for a day, week, month and half a year.
 - `/ibe menu` — admin menu: players, balances, history, give and take with one click.
+  - The amount per click is `admin-menu.step` (100 by default): left click — give, right click — take, with Shift — ×10.
+  - **Map** button (bottom right, 1.4.4): where dollars and other per-map money are given and taken. Left click — next map, right click — previous; the list in its description shows the chosen one. Balances in the menu are for that map.
+  - The hub (`no-income-maps`) is never offered: if the player is in the hub, the first map with money is chosen. Rubies and other global currencies are the same on every map.
+  - Example: the player is in the hub and needs 1000$ on Anarchy → `/ibe menu` → his head → **Map** until "Anarchy" → Shift + left click on the dollars.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
@@ -1676,6 +1738,8 @@ Hologram `/ibholo create eco-event` — the running event and its time, or the n
 **Feature windows.** On 1.21.6+ the buttons open windows too: **bank** (level, savings, interest, deposit / withdraw with an amount field, all, upgrade), **term deposits** (plans, open a deposit — choose the plan from a list and type the amount, close one), **exchange** (choose the pair from a list, type the amount), **lottery** (pot, buy 1/5/10), **insurance**, **bounties** (set: player and amount), **shared accounts**, **server goals**, **daily reward** (streak, claim), **top** (ten richest). `/bank` opens the bank window too. Screens with items stay chests: auction, shop, /sell, quests, pass, casino games, cases, traders, privates, mail, history. `menu.dialog-screens: false` keeps the old menus.
 
 **Admin section** — `/ibmenu admin` or the **Admin** button at the bottom (permission `ibeconomy.menu.admin`, ops have it): players (the admin player menu), give / take / set money (a form with player and amount), player history, treasury, holograms, traders, backup, update check, reload. Each button also needs its own permission, so a moderator sees only what they may use.
+
+**"≡ Main menu" button (1.4.4).** Chest menus opened from the main menu — bank, history, the admin player list, shops, lists — have a compass bottom-left: one click back to the main menu, to the same section (normal or **Admin**) you came from. Example: **Admin** → **Players** → the list of heads → compass → back in the admin section. In the player balances window the arrow still leads back to the player list. The button only takes a free slot; turn it off with `menu.home-button: false`.
 
 **Admin buttons and permissions.** First the player needs `ibeconomy.menu.admin` (otherwise there is no **Admin** button and `/ibmenu admin` doesn't open), then every button has its own permission — no permission, no button. `ibeconomy.admin` includes all of them (like an op).
 

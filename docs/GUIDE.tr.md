@@ -570,6 +570,32 @@ Blok merkezdir. `size` genişlik ve uzunluktur: blok artı her yöne `(size − 
 
 Harita başına `hologram.lines`: `type, owner, size, durability, shield, id`. Dayanıklılık ve kalkan yalnızca haritada varsa görünür. `lines` yoksa — otomatik.
 
+<a id="privat-cleanup"></a>
+### Aktif olmayan oyuncuların arazilerini temizleme (1.4.4)
+
+Harita büyük ve çoktan ayrılmış oyuncuların arazileri yer kaplıyor. Yöneticinin blokları araması gerekmez — tek komut hepsini bulur.
+
+```text
+/privat cleanup                 # 180+ gündür (yarım yıl) girmeyenlerin arazileri — yalnızca liste
+/privat cleanup 90              # 90+ gündür girmeyenler — liste
+/privat cleanup 365 survival    # bir yıldan fazladır girmeyenler, yalnızca Survival — liste
+/privat cleanup 180 confirm     # gerçekten sil
+```
+
+- **Önce liste, sonra silme.** `confirm` olmadan hiçbir şey silinmez: kaç arazi bulunduğu, kimin olduğu, nerede olduğu (dünya ve koordinat) ve sahibinin kaç gündür girmediği görünür. Silmek için listenin sonundaki komuta tıklayın.
+- **Ne silinir:** arazi bloğu, WorldGuard bölgesi ve kaydı — yüklenmemiş chunk'larda bile. Çevrimiçi oyunculara ve sunucunun hiç görmediği oyunculara dokunulmaz.
+- **Rapor:** silinen her arazi `plugins/IBEconomy/cleanup/privates.log` dosyasına yazılır.
+- **Otomatik temizlik** — varsayılan olarak kapalı. `private-blocks.cleanup.auto: true` — günde bir kez `auto-days` gündür (365 = bir yıl) girmeyenlerin arazileri kendiliğinden silinir.
+- Yetki: `ibeconomy.privat.admin`.
+
+```yaml
+private-blocks:
+  cleanup:
+    command-days: 180    # gün yazılmazsa /privat cleanup = 180
+    auto: false          # true — günde bir otomatik temizlik
+    auto-days: 365       # otomatik: bir yıldır girmeyenlerin arazileri
+```
+
 → [Tüm koruma ayarları](CONFIG.tr.md#block-privates)
 
 ---
@@ -602,6 +628,38 @@ Hazır bölgeleri (evleri) kendi haritalarının parasıyla satın veya kiralay�
 <a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="380"></a><br>
 <sub>/realty menüsü · /realty list ve info</sub>
 </p>
+
+
+<a id="realty-cleanup"></a>
+### Aktif olmayan sahiplerin evleri (1.4.4)
+
+Satın alınan ev sahibinindir, sonsuza kadar. Ama sahibi yarım yıl veya daha uzun süredir girmiyorsa yönetici evi geri alıp yeniden satışa çıkarabilir — sahibine fiyatın bir kısmı geri verilir.
+
+```text
+/realty cleanup                 # 180+ gündür girmeyen sahiplerin satın aldığı evler — yalnızca liste
+/realty cleanup 365             # bir yıldan fazladır girmeyenler — liste
+/realty cleanup 200 virus       # 200+ gün, yalnızca Virus — liste
+/realty cleanup 180 confirm     # gerçekten geri al
+/realty cleanup 90              # reddedilir: en az min-days (180)
+```
+
+- **Yarım yıldan az olmaz.** Komut `min-days` (180) günden azını kabul etmez.
+- **Önce liste, sonra geri alma.** `confirm` olmadan bölge, sahip, kaç gündür girmediği ve iade görünür.
+- **Ne olur:** ev kendi fiyatıyla yeniden satışa çıkar, sahibi WorldGuard bölgesinin sahibi olmaktan çıkar ve **fiyatın `refund-percent` %'si (varsayılan 75)** evin haritasındaki bakiyesine gelir. `refund-percent: 50`, `40`, `0` — herhangi bir sayı.
+- **Kiralık evlere dokunulmaz** — kira kendiliğinden biter.
+- **Rapor:** `plugins/IBEconomy/cleanup/realty.log`.
+- **Otomatik temizlik** — varsayılan olarak kapalı. `realty.cleanup.auto: true` — günde bir kez `auto-days` gündür (365 = bir yıl) girmeyen sahiplerin evleri geri alınır.
+- Yetki: `ibeconomy.realty.admin`.
+
+```yaml
+realty:
+  cleanup:
+    command-days: 180    # gün yazılmazsa /realty cleanup = 180
+    min-days: 180        # daha azı olmaz
+    refund-percent: 75   # fiyatın yüzde kaçı sahibine döner (0 — hiç)
+    auto: false          # true — günde bir otomatik temizlik
+    auto-days: 365       # otomatik: bir yıldır girmeyen sahiplerin evleri
+```
 
 ---
 
@@ -740,41 +798,41 @@ ibtopup {player} {amount} {payment_id}
 <a id="subscriptions"></a>
 ### Düzenli ödemeler
 
-Her `every-days` günde bir yetkisi olan oyuncular `amount` + `per-unit` × PlaceholderAPI'den bir sayı öder — boyuta göre arsa kirası, VIP ücreti. Para yetmezse — `on-fail` komutları (rütbeyi al) ve yeniden deneme. `/subscriptions` neyin çekileceğini gösterir.
+Her `every-days` günde `permission` yetkisi olan oyuncular (boş — herkes) `amount` + `per-unit` × bir yer tutucudan gelen sayı öder — örneğin **her blok arazi için vergi** (`%ibeco_privat_count%`, PlaceholderAPI olmadan çalışır) veya VIP ücreti. Ödenecek bir şey yoksa (0 arazi) hiçbir şey kesilmez ve mesaj gelmez. Para yetmezse oyuncuya kendi dilinde mesaj gelir, `on-fail` komutları çalışır (ör. rütbe alma), `retry-hours` sonra tekrar denenir. `name: "{t:sub-name-privat-tax}"` — oyuncunun dilinde lang'den ad («Arazi vergisi»), ya da kendi adınız. `/subscriptions` neyin kesileceğini gösterir. Araziler sonsuza kadar satın alınır — bu isteğe bağlı bir vergidir, varsayılan olarak kapalı.
 
 <details>
-<summary><b>Örnek: arsa kirası</b></summary>
+<summary><b>Örnek: blok arazilere vergi</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    claim-rent:
-      name: "Arsa kirası"
-      permission: "griefprevention.createclaims"
-      unit-placeholder: "%griefprevention_claims%"
+    privat-tax:
+      name: "{t:sub-name-privat-tax}"
+      permission: ""
+      unit-placeholder: "%ibeco_privat_count%"
       per-unit: 50
       every-days: 7
-      on-fail: ["msg %player% Arsa kirası ödenmedi!"]
 ```
+Oyuncunun her blok arazisi için haftada 50$; arazi yoksa ödenecek bir şey yok.
 </details>
 
 **1.4.3: hangi harita öder.** Hub'da (`no-income-maps`) hiçbir şey kesilmez ve «ödenmedi» yazmaz — ödeme oyuncu bir haritaya girene kadar bekler. `maps: [survival]` — oyuncu nerede olursa olsun her zaman Survival bakiyesinden kes. İki haritada (`maps: [survival, anarchy]`) ödeme yine bir kez kesilir: oyuncunun bulunduğu haritadan, değilse ilkinden. Farklı haritalarda farklı araziler ve farklı fiyatlar — iki ödeme yapın, her birinin kendi haritası olsun:
 
 <details>
-<summary><b>Örnek: iki haritada farklı kira</b></summary>
+<summary><b>Örnek: iki haritada farklı vergi</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    rent-survival:
-      name: "Arazi kirası (Survival)"
+    tax-survival:
+      name: "Arazi vergisi (Survival)"
       amount: 100
       every-days: 7
       maps: [survival]
-    rent-anarchy:
-      name: "Arazi kirası (Anarchy)"
+    tax-anarchy:
+      name: "Arazi vergisi (Anarchy)"
       amount: 50
       every-days: 7
       maps: [anarchy]
@@ -971,6 +1029,10 @@ Tam liste [README](README.tr.md#placeholders) içinde. Hepsi için kurallar:
 - `/eco history <oyuncu>` her satırda `#id` gösterir — tık veya `/eco undo <id>` geri alır (bir ödeme gönderene döner).
 - `/eco stats 7` — türe göre oluşan ve kaldırılan para; web panelinde gün, hafta, ay ve yarım yıl grafikleri var.
 - `/ibe menu` — yönetici menüsü: oyuncular, bakiyeler, geçmiş, tek tıkla verme ve alma.
+  - Tıklama başına miktar `admin-menu.step` (varsayılan 100): sol tık — ver, sağ tık — al, Shift ile — ×10.
+  - **Harita** düğmesi (sağ alt, 1.4.4): dolarların ve diğer harita paralarının hangi haritada verilip alınacağı. Sol tık — sonraki harita, sağ tık — önceki; açıklama seçileni işaretler. Menüdeki bakiyeler o haritanındır.
+  - Hub (`no-income-maps`) asla sunulmaz: oyuncu hubdaysa parası olan ilk harita seçilir. Yakutlar ve diğer genel para birimleri her haritada aynıdır.
+  - Örnek: oyuncu hubda ve Anarchy’de 1000$ gerekiyor → `/ibe menu` → kafası → «Anarchy» olana kadar **Harita** → dolarlara Shift + sol tık.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
@@ -1676,6 +1738,8 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 **Özellik pencereleri.** 1.21.6+ sürümde düğmeler pencere de açar: **banka** (seviye, birikim, faiz, miktar alanıyla yatır / çek, hepsi, seviye yükselt), **mevduat** (planlar, aç — listeden plan ve miktar, kapat), **döviz** (listeden çift ve miktar), **piyango**, **sigorta**, **kelle ödülleri**, **ortak hesaplar**, **hedefler**, **günlük ödül**, **top**. `/bank` de banka penceresini açar. Eşyalı ekranlar sandık kalır. `menu.dialog-screens: false` — eski menüler.
 
 **Yönetici bölümü** — `/ibmenu admin` veya alttaki **Yönetim** düğmesi (`ibeconomy.menu.admin` yetkisi, OP'lerde var): oyuncular, para ver / al / ayarla (form), oyuncu geçmişi, hazine, hologramlar, tüccarlar, yedek, güncellemeler, yenileme. Her düğme ayrıca kendi yetkisini ister.
+
+**«≡ Ana menü» düğmesi (1.4.4).** Ana menüden açılan sandık menülerinde — banka, geçmiş, yönetici menüsünün oyuncu listesi, mağazalar, listeler — sol altta bir pusula var: tek tıkla ana menüye, geldiğiniz bölüme (normal veya **Yönetim**) dönersiniz. Örnek: **Yönetim** → **Oyuncular** → kafalar → pusula → yine yönetici bölümü. Oyuncu bakiyeleri penceresinde ok yine oyuncu listesine götürür. Düğme yalnızca boş bir yuvaya konur; kapatmak için `menu.home-button: false`.
 
 **Yönetici düğmeleri ve yetkiler.** Önce `ibeconomy.menu.admin` gerekir (yoksa **Yönetim** düğmesi olmaz ve `/ibmenu admin` açılmaz), sonra her düğmenin kendi yetkisi vardır — yetki yoksa düğme yok. `ibeconomy.admin` hepsini içerir (OP gibi).
 

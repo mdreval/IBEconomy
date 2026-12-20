@@ -363,17 +363,18 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 | `donation-shop.currency` | `rubies` | Moneda por defecto de los artículos. |
 | `donation-shop.disabled-maps` | `[hub]` | Mapas donde `shops.default` no se abre (una sección propia, `shops.hub`, sí funciona). |
 
-**Suscripciones** — pagos regulares: alquiler de protección, cuota VIP, lo que sea. `/subscriptions` — qué se cobra y cuándo.
+**Suscripciones** — pagos regulares: impuesto de protección, cuota VIP, lo que sea. `/subscriptions` — qué se cobra y cuándo.
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
 | `subscriptions.enabled` | `false` | Encendido/apagado. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Comando. |
-| `list.<id>.name` | `"VIP"` | Nombre para los jugadores. |
-| `list.<id>.permission` | `group.vip` | Quién paga (jugadores con este permiso). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4: `false` — este pago está desactivado (los ejemplos lo están). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Nombre para los jugadores. `{t:clave}` — un texto de lang en el idioma del jugador (`{t:sub-name-privat-tax}` — «Impuesto de protección»). |
+| `list.<id>.permission` | `group.vip` | Quién paga (jugadores con este permiso). Vacío — todos. |
 | `list.<id>.currency` | `""` | Moneda. |
 | `list.<id>.amount` | `1000` | Cantidad fija. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | Número de PlaceholderAPI, p. ej. bloques reclamados... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | Un número de un marcador: `%ibeco_privat_count%` — las protecciones de bloque del jugador (sin PlaceholderAPI), o uno de PlaceholderAPI (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...cada unidad cuesta esto. |
 | `list.<id>.every-days` | `30` | Cada cuánto. |
 | `list.<id>.to` | `treasury` | `treasury` o `none`. |
@@ -564,6 +565,11 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 | `realty.sell-back-percent` | `50` | `/realty sell` devuelve este porcentaje. |
 | `realty.warn-hours` | `24` | Aviso antes de que termine el alquiler. |
 | `realty.confirm-menu` | `true` | Confirmar compras en un menú. |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` sin días. |
+| `realty.cleanup.min-days` | `180` | No se puede menos (medio año). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4: % del precio que recupera el dueño cuando se le quita la casa por inactividad (`0` — nada). |
+| `realty.cleanup.auto` | `false` | 1.4.4: una vez al día quitar casas de dueños ausentes `auto-days` días. |
+| `realty.cleanup.auto-days` | `365` | Plazo de la limpieza automática (un año). [Cómo funciona](GUIDE.es.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Ganancias y minas
@@ -677,6 +683,9 @@ Un jugador coloca un bloque de protección y aparece una región de WorldGuard a
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Comando. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` encendido/apagado. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Comando de teletransporte. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4: `/privat cleanup` sin días. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4: una vez al día borrar protecciones de jugadores ausentes `auto-days` días. |
+| `private-blocks.cleanup.auto-days` | `365` | Plazo de la limpieza automática (un año). [Cómo funciona](GUIDE.es.md#privat-cleanup). |
 | `maps.<mapa>` | `anarchy`, `survival` | Un mapa de protecciones, cualquier nombre. Copia un bloque para añadir otro. |
 
 ### Cómo funcionan `size` y `height`
@@ -965,6 +974,7 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 | `menu.columns` | `2` | Botones por fila en la ventana (1-4). |
 | `menu.button-width` | `150` | Ancho del botón en la ventana. |
 | `menu.hide-unavailable` | `true` | Ocultar botones de funciones desactivadas. |
+| `menu.home-button` | `true` | Botón «≡ Menú principal» (brújula) abajo a la izquierda en los menús cofre; lleva a la sección de origen. 1.4.4. |
 | `menu.dialog-screens` | `true` | Ventanas también para funciones (1.21.6+): banco, depósitos, cambio, lotería, seguro, recompensas, cuentas compartidas, metas, recompensa diaria, top. `false` — sus cofres y chat de antes. |
 | `menu.extra-lines` | `[]` | Líneas propias bajo el saldo (colores `&`, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | el id | Una acción de clic como `click` de los hologramas: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<plantilla>`... |

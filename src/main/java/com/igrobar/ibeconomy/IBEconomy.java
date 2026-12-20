@@ -309,7 +309,7 @@ public final class IBEconomy extends JavaPlugin {
                     end++;
                 }
                 lines.addAll(end, add);
-                java.nio.file.Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines), java.nio.charset.StandardCharsets.UTF_8);
+                com.igrobar.ibeconomy.config.ConfigUpgrade.write(file.toPath(), String.join(System.lineSeparator(), lines), java.nio.charset.StandardCharsets.UTF_8);
                 return true;
             }
         }
@@ -349,7 +349,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 13;
+    private static final int CONFIG_VERSION = 16;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -481,7 +481,7 @@ public final class IBEconomy extends JavaPlugin {
             moved.add("enabled");
         }
         if (!result.equals(text)) {
-            java.nio.file.Files.writeString(configFile.toPath(), result, java.nio.charset.StandardCharsets.UTF_8);
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(configFile.toPath(), result, java.nio.charset.StandardCharsets.UTF_8);
         }
         return moved;
     }
@@ -519,7 +519,7 @@ public final class IBEconomy extends JavaPlugin {
                 .replace("\"&8Донат-магазин / Donation shop\"", "\"{t:shop-title}\"")
                 .replace("\"&eЦена / Price: &f%price%\"", "\"&e{t:shop-price}: &f%price%\"");
         if (!updated.equals(text)) {
-            java.nio.file.Files.writeString(shopFile.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(shopFile.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
             changes.add("the donate key is now a key item, texts follow the player's language");
         }
         org.bukkit.configuration.file.YamlConfiguration shop = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(shopFile);
@@ -582,7 +582,64 @@ public final class IBEconomy extends JavaPlugin {
         return changes;
     }
 
+    /**
+     * 1.4.4: защита config.yml. Пропавший или пустой файл (оборванная запись, сбой диска) не превращается в стандартный конфиг:
+     * возвращается последняя хорошая копия backups/config/config-last-good.yml. Перед разовым обновлением (config-version)
+     * делается копия backups/config/config-v<версия>-<дата>.yml. Хороший файл каждый запуск копируется в config-last-good.yml.
+     * 1.4.4: config.yml protection. A missing or empty file (a broken write, a disk failure) does not become the default config:
+     * the last good copy backups/config/config-last-good.yml is put back. Before a one-time upgrade (config-version) a copy
+     * backups/config/config-v<version>-<date>.yml is made. A good file is copied to config-last-good.yml on every start.
+     */
+    private void guardConfig() {
+        File file = new File(this.getDataFolder(), "config.yml");
+        File dir = new File(this.getDataFolder(), "backups" + File.separator + "config");
+        File lastGood = new File(dir, "config-last-good.yml");
+        try {
+            new File(file.getPath() + ".tmp").delete(); // недописанный временный файл / a leftover temp file
+            if (!file.isFile()) {
+                // файла нет: был хороший — вернуть его, иначе первый запуск / no file: put the good copy back, else a first start
+                if (lastGood.isFile() && lastGood.length() > 0) {
+                    java.nio.file.Files.copy(lastGood.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    this.getLogger().severe("config.yml was MISSING — restored from " + lastGood.getPath() + ". Check your settings.");
+                }
+                return;
+            }
+            String text = java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+            if (text.isBlank()) {
+                if (lastGood.isFile() && lastGood.length() > 0) {
+                    java.nio.file.Files.copy(lastGood.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    this.getLogger().severe("config.yml was EMPTY — restored from " + lastGood.getPath() + ". Check your settings.");
+                } else {
+                    java.nio.file.Files.move(file.toPath(), new File(file.getPath() + ".empty-" + System.currentTimeMillis()).toPath());
+                    this.getLogger().severe("config.yml was EMPTY and there is no backup — a default config.yml is created.");
+                }
+                return;
+            }
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            try {
+                yaml.loadFromString(text);
+            } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+                // ошибка в YAML — ничего не трогаем, админ исправит / a YAML error — touch nothing, the admin fixes it
+                this.getLogger().severe("config.yml has a YAML error, nothing is changed in it: " + exception.getMessage());
+                return;
+            }
+            if (!dir.isDirectory() && !dir.mkdirs()) {
+                return;
+            }
+            int version = com.igrobar.ibeconomy.config.ConfigUpgrade.version(file);
+            if (version < CONFIG_VERSION) {
+                String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
+                java.nio.file.Files.copy(file.toPath(), new File(dir, "config-v" + version + "-" + stamp + ".yml").toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(lastGood.toPath(), text);
+        } catch (java.io.IOException | RuntimeException exception) {
+            this.getLogger().warning("Could not back up config.yml: " + exception.getMessage());
+        }
+    }
+
     private void loadFiles() {
+        this.guardConfig();
         this.saveDefaultConfig();
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
             // Любой удалённый раздел (и из первых версий) возвращается по умолчанию в конец config.yml.
@@ -663,7 +720,7 @@ public final class IBEconomy extends JavaPlugin {
                 String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
                 String oldEarn = "  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]";
                 if (text.contains(oldEarn)) {
-                    java.nio.file.Files.writeString(configFile.toPath(), text.replace(oldEarn,
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.write(configFile.toPath(), text.replace(oldEarn,
                             "  earn-types: [DEPOSIT, REWARD, SELL, SIGN_SELL, TRADER_SELL, DAILY, LOTTERY_WIN, COINFLIP_WIN, BOUNTY_WIN, INTEREST, DEATH_GAIN]"),
                             java.nio.charset.StandardCharsets.UTF_8);
                 }
@@ -680,7 +737,7 @@ public final class IBEconomy extends JavaPlugin {
                             .replace("'crate give %player% donate 1'", "'ibcase givekey %player% donate 1'")
                             .replace("\"&bКлюч от кейса / Crate key\"", "\"&bКлюч от донатного кейса / Donation case key\"");
                     if (!updated.equals(shop)) {
-                        java.nio.file.Files.writeString(shopFile.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
+                        com.igrobar.ibeconomy.config.ConfigUpgrade.write(shopFile.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
                         this.getLogger().info("shop.yml: the case key now gives a key to the built-in donate case (ibcase givekey).");
                     }
                 }
@@ -806,6 +863,43 @@ public final class IBEconomy extends JavaPlugin {
                 // 1.4.1: a one-time repair of the main files: the new file's order, missing settings, lost false values.
                 // The admin's values are kept; a *.before-1.4.1 copy is made first.
                 this.repairFiles(configFile);
+            }
+            if (version < 14) {
+                // 1.4.4: очистка за неактивность — private-blocks.cleanup и realty.cleanup (с комментариями), если их нет.
+                // 1.4.4: inactivity cleanup — private-blocks.cleanup and realty.cleanup (with comments) if missing.
+                List<String> added = new java.util.ArrayList<>();
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    if (com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "private-blocks", "cleanup", "  maps:")) {
+                        added.add("private-blocks.cleanup");
+                    }
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    if (com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "realty", "cleanup", null)) {
+                        added.add("realty.cleanup");
+                    }
+                }
+                if (!added.isEmpty()) {
+                    this.getLogger().info("config.yml updated: " + String.join(", ", added));
+                }
+            }
+            if (version < 15) {
+                // 1.4.4: подписки — налог на приват вместо аренды, примеры выключены (enabled: false). Повтор безопасен.
+                // 1.4.4: subscriptions — a privat tax instead of rent, examples are off (enabled: false). Safe to repeat.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.migrateSubscriptions(defaults, configFile);
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("config.yml updated: " + String.join(", ", added));
+                    }
+                }
+            }
+            if (version < 16) {
+                // 1.4.4: menu.home-button — кнопка «Главное меню» в меню-сундуках (с комментарием), если её нет.
+                // 1.4.4: menu.home-button — the Main menu button in chest menus (with comments) if missing.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    if (com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "menu", "home-button", "  # окна и у функций")) {
+                        this.getLogger().info("config.yml updated: menu.home-button");
+                    }
+                }
             }
             if (version < CONFIG_VERSION) {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {

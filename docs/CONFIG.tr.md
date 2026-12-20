@@ -363,17 +363,18 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `donation-shop.currency` | `rubies` | Ürünlerin varsayılan para birimi. |
 | `donation-shop.disabled-maps` | `[hub]` | `shops.default` açılmayan haritalar (haritanın kendi bölümü, `shops.hub`, çalışır). |
 
-**Abonelikler** — düzenli ödemeler: koruma kirası, VIP ücreti, ne isterseniz. `/subscriptions` — ne zaman ne çekileceği.
+**Abonelikler** — düzenli ödemeler: arazi vergisi, VIP ücreti, ne isterseniz. `/subscriptions` — ne zaman ne çekileceği.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `subscriptions.enabled` | `false` | Açık/kapalı. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Komut. |
-| `list.<id>.name` | `"VIP"` | Oyunculara gösterilen ad. |
-| `list.<id>.permission` | `group.vip` | Kim öder (bu izne sahip oyuncular). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4: `false` — bu ödeme kapalı (örnekler kapalı). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Oyunculara gösterilen ad. `{t:anahtar}` — oyuncunun dilinde lang metni (`{t:sub-name-privat-tax}` — «Arazi vergisi»). |
+| `list.<id>.permission` | `group.vip` | Kim öder (bu izne sahip oyuncular). Boş — herkes. |
 | `list.<id>.currency` | `""` | Para birimi. |
 | `list.<id>.amount` | `1000` | Sabit tutar. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | PlaceholderAPI'den bir sayı, örn. korunan bloklar... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | Yer tutucudan bir sayı: `%ibeco_privat_count%` — oyuncunun blok arazileri (PlaceholderAPI gerekmez) veya PlaceholderAPI'den biri (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...her birim bu kadar tutar. |
 | `list.<id>.every-days` | `30` | Ne sıklıkla. |
 | `list.<id>.to` | `treasury` | `treasury` ya da `none`. |
@@ -564,6 +565,11 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `realty.sell-back-percent` | `50` | `/realty sell` bu yüzdeyi geri verir. |
 | `realty.warn-hours` | `24` | Kira bitmeden hatırlatma. |
 | `realty.confirm-menu` | `true` | Satın almaları menüde onayla. |
+| `realty.cleanup.command-days` | `180` | Gün yazılmazsa `/realty cleanup`. |
+| `realty.cleanup.min-days` | `180` | Daha azı reddedilir (yarım yıl). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4: ev aktif olmama yüzünden alındığında sahibine dönen fiyat yüzdesi (`0` — hiç). |
+| `realty.cleanup.auto` | `false` | 1.4.4: günde bir kez `auto-days` gündür girmeyen sahiplerin evlerini al. |
+| `realty.cleanup.auto-days` | `365` | Otomatik temizlik süresi (bir yıl). [Nasıl çalışır](GUIDE.tr.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Kazançlar ve madenler
@@ -677,6 +683,9 @@ Oyuncu bir koruma bloğu koyar ve etrafında bir WorldGuard bölgesi oluşur (Wo
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Komut. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` açık/kapalı. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Işınlanma komutu. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4: gün yazılmazsa `/privat cleanup`. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4: günde bir kez `auto-days` gündür girmeyen oyuncuların arazilerini sil. |
+| `private-blocks.cleanup.auto-days` | `365` | Otomatik temizlik süresi (bir yıl). [Nasıl çalışır](GUIDE.tr.md#privat-cleanup). |
 | `maps.<harita>` | `anarchy`, `survival` | Bir koruma haritası, ad serbest. Başka bir harita eklemek için bloğu kopyalayın. |
 
 ### `size` ve `height` nasıl çalışır
@@ -965,6 +974,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.columns` | `2` | Penceredeki satır başına düğme (1-4). |
 | `menu.button-width` | `150` | Penceredeki düğme genişliği. |
 | `menu.hide-unavailable` | `true` | Kapalı özelliklerin düğmelerini gizle. |
+| `menu.home-button` | `true` | Sandık menülerinde sol altta «≡ Ana menü» düğmesi (pusula); oyuncunun geldiği bölüme döner. 1.4.4. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
 | `menu.extra-lines` | `[]` | Bakiyenin altına kendi satırların (`&` renkler, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | düğme id'si | Hologramların `click`'i gibi bir tıklama eylemi: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<şablon>`... |

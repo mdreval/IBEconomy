@@ -191,6 +191,33 @@ public final class MainMenu extends Feature {
                 && player.hasPermission(this.config.getString("admin.permission", "ibeconomy.menu.admin"));
     }
 
+    // ------------------------------------------------------------------ home (1.4.4)
+
+    /** Из какого раздела игрок пришёл: true — админ. / Which section the player came from: true — admin. */
+    private final java.util.Map<java.util.UUID, Boolean> from = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Кнопка «Главное меню» в меню-сундуках функций; null — выключена. / The Main menu button in feature chests; null — off. */
+    public static org.bukkit.inventory.ItemStack homeItem(IBEconomy plugin, Player player) {
+        MainMenu menu = plugin.extras() == null ? null : plugin.extras().mainMenu();
+        if (menu == null || !menu.enabled() || !menu.config.getBoolean("home-button", true)) {
+            return null;
+        }
+        boolean admin = menu.from.getOrDefault(player.getUniqueId(), false) && menu.adminAllowed(player);
+        return Menu.item(Material.COMPASS, plugin.lang().get(player, admin ? "menu-home-admin" : "menu-home"), List.of());
+    }
+
+    /** Назад в главное меню (в тот раздел, откуда пришёл). / Back to the main menu (the section the player came from). */
+    public static void goHome(IBEconomy plugin, Player player) {
+        MainMenu menu = plugin.extras() == null ? null : plugin.extras().mainMenu();
+        if (menu == null || !menu.enabled()) {
+            player.closeInventory();
+            return;
+        }
+        boolean admin = menu.from.getOrDefault(player.getUniqueId(), false) && menu.adminAllowed(player);
+        player.closeInventory();
+        plugin.tasks().player(player, () -> menu.open(player, admin));
+    }
+
     // ------------------------------------------------------------------ open
 
     /** Открыть меню: диалог, если можно, иначе сундук. / Open the menu: a dialog when possible, otherwise a chest. */
@@ -203,6 +230,7 @@ public final class MainMenu extends Feature {
             this.send(player, "no-permission");
             return;
         }
+        this.from.put(player.getUniqueId(), admin);
         this.plugin.tasks().async(() -> {
             String header = this.header(player);
             this.plugin.tasks().player(player, () -> {
@@ -610,7 +638,7 @@ public final class MainMenu extends Feature {
         }
         int buttonRows = Math.max(1, Math.min(4, (shown.size() + 6) / 7));
         int rows = buttonRows + 2;
-        Menu menu = new Menu(rows, this.plugin.lang().get(player, admin ? "mm-admin-title" : "menu-title"));
+        Menu menu = new Menu(rows, this.plugin.lang().get(player, admin ? "mm-admin-title" : "menu-title")).noHome();
         List<String> lore = new ArrayList<>(List.of(header.split("\n")));
         menu.set(4, Menu.head(player.getUniqueId(), "§f" + player.getName(), lore), null);
         for (int i = 0; i < shown.size() && i < buttonRows * 7; i++) {
@@ -646,6 +674,7 @@ public final class MainMenu extends Feature {
             this.send(player, "no-permission");
             return;
         }
+        this.from.put(player.getUniqueId(), button.admin());
         if (dialog && !button.inputs().isEmpty() && !button.command().isBlank()) {
             this.show(player, this.form(player, button), () -> this.press(player, button, false));
             return;

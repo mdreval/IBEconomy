@@ -361,17 +361,18 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `donation-shop.currency` | `rubies` | Default currency of the items. |
 | `donation-shop.disabled-maps` | `[hub]` | Maps where `shops.default` doesn't open (a map's own section, `shops.hub`, still works). |
 
-**Subscriptions** — regular payments: claim rent, VIP fee, anything. `/subscriptions` — what is charged and when.
+**Subscriptions** — regular payments: a tax on block privates, VIP fee, anything. `/subscriptions` — what is charged and when.
 
 | Setting | Default | What it does |
 |---|---|---|
 | `subscriptions.enabled` | `false` | On/off. |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | Command. |
-| `list.<id>.name` | `"VIP"` | Name shown to players. |
-| `list.<id>.permission` | `group.vip` | Who pays (players with this permission). |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4: `false` — this payment is off (the examples are off). |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | Name shown to players. `{t:key}` — a lang text in the player's language (`{t:sub-name-privat-tax}` — "Private tax"). |
+| `list.<id>.permission` | `group.vip` | Who pays (players with this permission). Empty — everyone. |
 | `list.<id>.currency` | `""` | Currency. |
 | `list.<id>.amount` | `1000` | Fixed amount. |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | PlaceholderAPI number, e.g. claimed blocks... |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | A number from a placeholder: `%ibeco_privat_count%` — the player's block privates (no PlaceholderAPI needed), or a PlaceholderAPI one (`%griefprevention_claims%`). |
 | `list.<id>.per-unit` | `0` / `50` | ...each unit costs this. |
 | `list.<id>.every-days` | `30` | How often. |
 | `list.<id>.to` | `treasury` | `treasury` or `none`. |
@@ -561,6 +562,11 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `realty.sell-back-percent` | `50` | `/realty sell` returns this percent. |
 | `realty.warn-hours` | `24` | Reminder before rent ends. |
 | `realty.confirm-menu` | `true` | Confirm purchases in a menu. |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` without days. |
+| `realty.cleanup.min-days` | `180` | Fewer days are refused (half a year). |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4: % of the price the owner gets back when a home is taken for inactivity (`0` — nothing). |
+| `realty.cleanup.auto` | `false` | 1.4.4: once a day take bought homes of owners away `auto-days` days. |
+| `realty.cleanup.auto-days` | `365` | Auto cleanup threshold (a year). [How it works](GUIDE.md#realty-cleanup). |
 
 <a id="earnings-and-mines"></a>
 ## Earnings and mines
@@ -672,6 +678,9 @@ A player places a private block and a WorldGuard region appears around it (needs
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | Command. |
 | `private-blocks.home-command-enabled` | `true` | `/phome` on/off. |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | Teleport command. |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4: `/privat cleanup` without days. |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4: once a day remove privates of players away `auto-days` days. |
+| `private-blocks.cleanup.auto-days` | `365` | Auto cleanup threshold (a year). [How it works](GUIDE.md#privat-cleanup). |
 | `maps.<map>` | `anarchy`, `survival` | A map of privates, any name. Copy a block to add another map. |
 
 ### How `size` and `height` work
@@ -959,6 +968,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu.columns` | `2` | Buttons per row in the window (1-4). |
 | `menu.button-width` | `150` | Button width in the window. |
 | `menu.hide-unavailable` | `true` | Hide buttons of disabled features. |
+| `menu.home-button` | `true` | "≡ Main menu" button (compass) bottom-left in feature chest menus; leads to the section the player came from. 1.4.4. |
 | `menu.dialog-screens` | `true` | Windows for features too (1.21.6+): bank, term deposits, exchange, lottery, insurance, bounties, shared accounts, goals, daily reward, top. `false` — their old chest menus and chat. |
 | `menu.extra-lines` | `[]` | Your own lines under the balance (`&` colours, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | the id | A click action like holograms' `click`: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<template>`... |

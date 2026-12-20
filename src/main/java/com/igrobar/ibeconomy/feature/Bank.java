@@ -350,6 +350,8 @@ public final class Bank {
             return this.inventory;
         }
 
+        static final int HOME_SLOT = 18;
+
         static void open(IBEconomy plugin, Bank bank, Player player) {
             BankMenu menu = new BankMenu(bank);
             Currency wallet = bank.walletCurrency();
@@ -369,6 +371,10 @@ public final class Bank {
             Settings.BankLevel next = bank.next(level);
             menu.inventory.setItem(22, button(Material.EXPERIENCE_BOTTLE, next == null ? plugin.lang().get(player, "menu-bank-max")
                     : plugin.lang().get(player, "menu-bank-upgrade", "%level%", String.valueOf(next.level()), "%cost%", wallet.format(number(next.upgradeCost())))));
+            ItemStack home = com.igrobar.ibeconomy.extra.MainMenu.homeItem(plugin, player);
+            if (home != null) {
+                menu.inventory.setItem(HOME_SLOT, home); // 1.4.4: назад в главное меню / back to the main menu
+            }
             player.openInventory(menu.inventory);
         }
 
@@ -388,6 +394,12 @@ public final class Bank {
 
         @Override
         public void click(IBEconomy plugin, Player player, int slot, boolean shift, boolean right) {
+            if (slot == HOME_SLOT) {
+                if (this.inventory.getItem(HOME_SLOT) != null) {
+                    com.igrobar.ibeconomy.extra.MainMenu.goHome(plugin, player);
+                }
+                return;
+            }
             int percent = switch (slot) {
                 case 10, 16 -> 25;
                 case 11, 15 -> 50;

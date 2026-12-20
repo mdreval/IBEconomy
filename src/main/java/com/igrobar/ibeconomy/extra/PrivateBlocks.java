@@ -382,6 +382,125 @@ public final class PrivateBlocks extends Feature implements Listener {
         });
     }
 
+    // ------------------------------------------------------------------ 1.4.4: cleanup of inactive players' privates
+
+    /**
+     * Приваты тех, кто не заходил days дней (map — только эта карта/мир, null — все).
+     * Privates of players away for days days (map — only this map/world, null — all).
+     */
+    List<Privat> inactive(long days, String map) {
+        String group = map == null ? null : this.plugin.service().groups().resolve(map);
+        List<Privat> found = new ArrayList<>();
+        for (Privat privat : this.privats.values()) {
+            if (map != null && !privat.world.equalsIgnoreCase(map) && !(group != null && group.equalsIgnoreCase(this.groupOf(privat)))) {
+                continue;
+            }
+            if (Inactivity.away(privat.owner, days)) {
+                found.add(privat);
+            }
+        }
+        found.sort(java.util.Comparator.comparing((Privat privat) -> privat.world).thenComparing(privat -> privat.owner));
+        return found;
+    }
+
+    /**
+     * /privat cleanup [дни] [карта] [confirm] — без confirm только показывает, что будет удалено.
+     * /privat cleanup [days] [map] [confirm] — without confirm only shows what would be removed.
+     */
+    void cleanup(CommandSender sender, String label, String[] args) {
+        if (!this.admin(sender)) {
+            this.send(sender, "no-permission");
+            return;
+        }
+        if (!this.loaded) {
+            this.send(sender, "privat-no-worldguard");
+            return;
+        }
+        long days = Math.max(1, this.config.getLong("cleanup.command-days", 180));
+        String map = null;
+        boolean confirm = false;
+        for (int i = 1; i < args.length; i++) {
+            String arg = args[i];
+            if (arg.equalsIgnoreCase("confirm")) {
+                confirm = true;
+            } else if (arg.matches("\\d+")) {
+                days = Math.max(1, Long.parseLong(arg));
+            } else {
+                map = arg;
+            }
+        }
+        long chosenDays = days;
+        String chosenMap = map;
+        boolean run = confirm;
+        this.plugin.tasks().async(() -> {
+            List<Privat> found = this.inactive(chosenDays, chosenMap);
+            if (found.isEmpty()) {
+                this.send(sender, "privat-cleanup-none", "%days%", String.valueOf(chosenDays));
+                return;
+            }
+            if (!run) {
+                this.send(sender, "privat-cleanup-preview", "%count%", String.valueOf(found.size()), "%days%", String.valueOf(chosenDays));
+                for (int i = 0; i < found.size() && i < 10; i++) {
+                    Privat privat = found.get(i);
+                    this.raw(sender, "privat-cleanup-line", "%owner%", this.name(privat.owner), "%world%", privat.world,
+                            "%x%", String.valueOf(privat.x), "%y%", String.valueOf(privat.y), "%z%", String.valueOf(privat.z),
+                            "%away%", String.valueOf(Inactivity.daysAway(privat.owner)));
+                }
+                if (found.size() > 10) {
+                    this.raw(sender, "privat-cleanup-more", "%count%", String.valueOf(found.size() - 10));
+                }
+                this.raw(sender, "privat-cleanup-confirm", "%command%", "/" + label + " cleanup " + chosenDays + (chosenMap == null ? "" : " " + chosenMap) + " confirm");
+                return;
+            }
+            int removed = this.removeInactive(found, sender.getName(), chosenDays);
+            this.send(sender, "privat-cleanup-done", "%count%", String.valueOf(removed), "%days%", String.valueOf(chosenDays));
+        });
+    }
+
+    /** Удалить приваты: блок, регион, запись; отчёт в cleanup/privates.log. / Remove privates and write a report. */
+    int removeInactive(List<Privat> found, String by, long days) {
+        List<String> report = new ArrayList<>();
+        String now = java.time.LocalDateTime.now().withNano(0).toString();
+        int removed = 0;
+        for (Privat privat : found) {
+            if (!this.privats.containsKey(privat.key()) || !Inactivity.away(privat.owner, days)) {
+                continue; // уже удалён или игрок зашёл / already gone or the player came back
+            }
+            report.add(now + " " + by + " removed " + privat.region() + " of " + this.name(privat.owner) + " (" + privat.owner + ") at "
+                    + privat.world + " " + privat.x + " " + privat.y + " " + privat.z + ", type " + privat.type + ", away "
+                    + Inactivity.daysAway(privat.owner) + " days");
+            Privat gone = privat;
+            this.remove(gone);
+            World world = Bukkit.getWorld(gone.world);
+            if (world != null) {
+                org.bukkit.Location location = new org.bukkit.Location(world, gone.x, gone.y, gone.z);
+                this.plugin.tasks().location(location, () -> world.getBlockAt(gone.x, gone.y, gone.z).setType(Material.AIR, false));
+            }
+            removed++;
+        }
+        Inactivity.report(this.plugin.getDataFolder(), "privates", report);
+        if (removed > 0) {
+            this.plugin.audit(by + " cleaned up " + removed + " private(s) of players away " + days + "+ days");
+            this.plugin.getLogger().info("private-blocks: removed " + removed + " private(s) of players away " + days + "+ days (cleanup/privates.log).");
+        }
+        return removed;
+    }
+
+    /** Автоочистка: выключена по умолчанию, раз в сутки, срок auto-days (365). / Auto cleanup: off by default, daily. */
+    private void autoCleanup() {
+        if (!this.config.getBoolean("cleanup.auto", false) || !this.primary()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long last = number(this.meta("privat-cleanup-last"), 0);
+        if (now - last < Inactivity.DAY) {
+            return;
+        }
+        this.meta("privat-cleanup-last", String.valueOf(now));
+        long days = Math.max(1, this.config.getLong("cleanup.auto-days", 365));
+        this.removeInactive(this.inactive(days, null), "auto-cleanup", days);
+    }
+
     private String meta(String key) {
         try {
             return this.storage().getMeta(key);
@@ -1048,6 +1167,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         if (!this.loaded) {
             return;
         }
+        this.autoCleanup();
         long now = System.currentTimeMillis();
         for (Privat privat : this.privats.values()) {
             if (privat.shield > 0 || !privat.effects.isEmpty()) {
@@ -1810,6 +1930,10 @@ public final class PrivateBlocks extends Feature implements Listener {
             this.give(sender, args);
             return;
         }
+        if (action.equals("cleanup")) {
+            this.cleanup(sender, label, args);
+            return;
+        }
         if (action.equals("list") && args.length > 1) {
             if (!this.admin(sender)) {
                 this.send(sender, "no-permission");
@@ -2017,11 +2141,17 @@ public final class PrivateBlocks extends Feature implements Listener {
             List<String> options = new ArrayList<>(List.of("info", "list", "add", "remove", "view", "toggle", "shop", "home", "sethome", "repair",
                     "upgrade", "shield", "hide", "effects", "menu"));
             if (this.admin(sender)) {
-                options.addAll(List.of("give", "delete"));
+                options.addAll(List.of("give", "delete", "cleanup"));
             }
             return filter(options, args[0]);
         }
         String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("cleanup") && this.admin(sender)) {
+            // 1.4.4: дни, карта, confirm / days, map, confirm
+            List<String> options = new ArrayList<>(List.of("90", "180", "365", "confirm"));
+            options.addAll(this.plugin.service().groups().names());
+            return filter(options, args[args.length - 1]);
+        }
         if (args.length == 2) {
             switch (action) {
                 case "add", "remove", "give", "list" -> {

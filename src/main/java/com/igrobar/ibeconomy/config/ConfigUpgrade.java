@@ -25,6 +25,25 @@ public final class ConfigUpgrade {
     }
 
     /**
+     * Безопасная запись: сначала во временный файл рядом, потом замена одним действием. Если сервер выключится
+     * посреди записи, старый файл останется целым (не пустым). / Safe write: a temp file next to it first, then one
+     * replace. If the server stops mid-write, the old file stays whole (not empty).
+     */
+    public static void write(java.nio.file.Path path, String text, java.nio.charset.Charset charset) throws IOException {
+        write(path, text);
+    }
+
+    public static void write(java.nio.file.Path path, String text) throws IOException {
+        java.nio.file.Path temp = path.resolveSibling(path.getFileName() + ".tmp");
+        Files.writeString(temp, text, StandardCharsets.UTF_8);
+        try {
+            Files.move(temp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException exception) {
+            Files.move(temp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    /**
      * @param defaults текст config.yml из jar / config.yml text from the jar
      * @param file     config.yml сервера / the server's config.yml
      * @param keys     разделы, которые можно дописать; null — любой раздел шаблона, кроме config-version
@@ -87,7 +106,7 @@ public final class ConfigUpgrade {
         }
         if (!added.isEmpty()) {
             String text = current.endsWith("\n") ? current : current + System.lineSeparator();
-            Files.writeString(file.toPath(), text + append, StandardCharsets.UTF_8);
+            write(file.toPath(), text + append);
         }
         return added;
     }
@@ -158,9 +177,256 @@ public final class ConfigUpgrade {
             added.add(key);
         }
         if (!added.isEmpty()) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), lines));
         }
         return added;
+    }
+
+    /**
+     * 1.4.4: дописать в раздел целый подраздел из jar (комментарии над ним, сам ключ и вложенные строки), если его нет.
+     * Ставится перед строкой before (например "  maps:") или в конец раздела. Остальное не трогается.
+     * 1.4.4: add a whole sub-section from the jar (its comments, the key and nested lines) if it's missing.
+     * Placed before the before line (e.g. "  maps:") or at the end of the section. Nothing else is touched.
+     *
+     * @return true, если добавлено / true if added
+     */
+    public static boolean addMissingBlock(InputStream defaults, File file, String section, String key, String before) throws IOException {
+        if (defaults == null || !file.isFile()) {
+            return false;
+        }
+        List<String> lines = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        int[] own = body(lines, section);
+        if (own == null) {
+            return false;
+        }
+        for (int i = own[0]; i < own[1]; i++) {
+            if (lines.get(i).startsWith("  " + key + ":")) {
+                return false;
+            }
+        }
+        List<String> template = List.of(new String(defaults.readAllBytes(), StandardCharsets.UTF_8).split("\\R", -1));
+        int[] theirs = body(template, section);
+        if (theirs == null) {
+            return false;
+        }
+        int start = -1;
+        for (int i = theirs[0]; i < theirs[1]; i++) {
+            if (template.get(i).startsWith("  " + key + ":")) {
+                start = i;
+                break;
+            }
+        }
+        if (start < 0) {
+            return false;
+        }
+        int from = start;
+        while (from - 1 >= theirs[0] && template.get(from - 1).startsWith("  #")) {
+            from--;
+        }
+        int to = start + 1;
+        while (to < theirs[1] && (template.get(to).startsWith("    ") || template.get(to).isBlank())) {
+            to++;
+        }
+        while (to > start + 1 && template.get(to - 1).isBlank()) {
+            to--;
+        }
+        int insertAt = own[1];
+        if (before != null) {
+            for (int i = own[0]; i < own[1]; i++) {
+                if (lines.get(i).startsWith(before)) {
+                    insertAt = i;
+                    while (insertAt - 1 >= own[0] && lines.get(insertAt - 1).startsWith("  #")) {
+                        insertAt--;
+                    }
+                    break;
+                }
+            }
+        }
+        lines.addAll(insertAt, template.subList(from, to));
+        write(file.toPath(), String.join(System.lineSeparator(), lines));
+        return true;
+    }
+
+    /**
+     * 1.4.4: раздел subscriptions — новое описание из jar; старый пример claim-rent (аренда приватов GriefPrevention)
+     * заменяется примером privat-tax (налог на блоки-приваты), у примера vip-fee название "VIP" → {t:sub-name-vip}.
+     * enabled, свои платежи админа и все остальные значения не трогаются.
+     * 1.4.4: the subscriptions section — the new description from the jar; the old claim-rent example (GriefPrevention claim
+     * rent) is replaced with the privat-tax example (block private tax), vip-fee's name "VIP" → {t:sub-name-vip}.
+     * enabled, the admin's own payments and all other values are kept.
+     *
+     * @return что сделано / what was done
+     */
+    public static List<String> migrateSubscriptions(InputStream defaults, File file) throws IOException {
+        List<String> notes = new ArrayList<>();
+        if (defaults == null || !file.isFile()) {
+            return notes;
+        }
+        List<String> lines = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        List<String> template = List.of(new String(defaults.readAllBytes(), StandardCharsets.UTF_8).split("\\R", -1));
+        int own = indexOf(lines, "subscriptions:");
+        int theirs = indexOf(template, "subscriptions:");
+        if (own < 0 || theirs < 0) {
+            return notes;
+        }
+        // 1. описание над разделом / the description above the section
+        int ownTop = commentTop(lines, own);
+        int theirTop = commentTop(template, theirs);
+        List<String> header = template.subList(theirTop, theirs);
+        if (!lines.subList(ownTop, own).equals(header)) {
+            for (int i = ownTop; i < own; i++) {
+                lines.remove(ownTop);
+            }
+            lines.addAll(ownTop, header);
+            own = ownTop + header.size();
+            notes.add("subscriptions description");
+        }
+        int[] body = body(lines, "subscriptions");
+        int[] tbody = body(template, "subscriptions");
+        if (body == null || tbody == null) {
+            write(file.toPath(), String.join(System.lineSeparator(), lines));
+            return notes;
+        }
+        // 2. claim-rent (пример GriefPrevention) → privat-tax / claim-rent (the GriefPrevention example) → privat-tax
+        int[] old = entry(lines, body, "claim-rent");
+        boolean hasTax = entry(lines, body, "privat-tax") != null;
+        // только нетронутый пример (как в jar: 50 за приват раз в 7 дней, сумма 0 или старая 100); изменённый админ
+        // использует сам — не трогаем / only the untouched example (as shipped); a changed one is in use — left alone
+        java.util.Set<String> rentLines = new java.util.HashSet<>();
+        if (old != null) {
+            for (int i = old[0]; i < old[1]; i++) {
+                rentLines.add(lines.get(i).trim());
+            }
+        }
+        boolean rentUntouched = rentLines.contains("permission: \"griefprevention.createclaims\"") && rentLines.contains("per-unit: 50")
+                && rentLines.contains("every-days: 7") && (rentLines.contains("amount: 0") || rentLines.contains("amount: 100"));
+        if (old != null && rentUntouched) {
+            int[] tax = entry(template, tbody, "privat-tax");
+            for (int i = old[0]; i < old[1]; i++) {
+                lines.remove(old[0]);
+            }
+            if (!hasTax && tax != null) {
+                lines.addAll(old[0], template.subList(tax[0], tax[1]));
+            }
+            notes.add("subscriptions.list.claim-rent -> privat-tax");
+            body = body(lines, "subscriptions");
+        }
+        // 2b. claim-rent, изменённый админом: остаётся, но старое название → «Налог на приват» на языке игрока, а старая
+        // строка msg «Аренда привата не оплачена» убирается (плагин сам пишет игроку на его языке, sub-failed).
+        // A claim-rent changed by the admin stays, but the old name becomes "Private tax" in the player's language and the old
+        // "Claim rent is not paid" msg line is removed (the plugin itself tells the player in their language, sub-failed).
+        int[] kept = body == null ? null : entry(lines, body, "claim-rent");
+        if (kept != null) {
+            for (int i = kept[1] - 1; i >= kept[0]; i--) {
+                String trimmed = lines.get(i).trim();
+                if (trimmed.equals("name: \"Аренда привата / Claim rent\"")) {
+                    lines.set(i, "      name: \"{t:sub-name-privat-tax}\"");
+                    notes.add("subscriptions.list.claim-rent.name");
+                } else if (trimmed.equals("- \"msg %player% Аренда привата не оплачена! / Claim rent is not paid!\"")) {
+                    lines.remove(i);
+                    notes.add("subscriptions.list.claim-rent.on-fail");
+                    if (i - 1 >= 0 && lines.get(i - 1).trim().equals("on-fail:")
+                            && (i >= lines.size() || !lines.get(i).trim().startsWith("- "))) {
+                        lines.set(i - 1, "      on-fail: []");
+                    }
+                }
+            }
+            body = body(lines, "subscriptions");
+        }
+        // 3. vip-fee: name "VIP" → {t:sub-name-vip}
+        int[] vip = body == null ? null : entry(lines, body, "vip-fee");
+        if (vip != null) {
+            boolean hasEnabled = false;
+            for (int i = vip[0]; i < vip[1]; i++) {
+                if (lines.get(i).trim().equals("name: \"VIP\"")) {
+                    lines.set(i, "      name: \"{t:sub-name-vip}\"");
+                    notes.add("subscriptions.list.vip-fee.name");
+                }
+                if (lines.get(i).startsWith("      enabled:")) {
+                    hasEnabled = true;
+                }
+            }
+            // пример VIP выключается, как и в новом файле, — только если он не изменён (1000, group.vip, 30 дней).
+            // Изменённый админ использует сам — не трогаем. / The VIP example is turned off like in the new file, only when
+            // it is unchanged (1000, group.vip, 30 days). A changed one is in use by the admin — left alone.
+            java.util.Set<String> vipLines = new java.util.HashSet<>();
+            for (int i = vip[0]; i < vip[1]; i++) {
+                vipLines.add(lines.get(i).trim());
+            }
+            boolean untouched = vipLines.contains("permission: \"group.vip\"") && vipLines.contains("amount: 1000") && vipLines.contains("every-days: 30");
+            if (!hasEnabled) {
+                // нетронутый пример — выключен; изменённый админом — enabled: true, работает как раньше
+                // the untouched example — off; one changed by the admin — enabled: true, works as before
+                lines.add(vip[0] + 1, "      enabled: " + !untouched);
+                notes.add("subscriptions.list.vip-fee.enabled=" + !untouched);
+            }
+            body = body(lines, "subscriptions");
+        }
+        // 4. у каждого своего платежа без строки enabled — enabled: true (как и было: платёж работает)
+        // every own payment without an enabled line gets enabled: true (as before: the payment works)
+        if (body != null) {
+            for (int i = body[0]; i < body[1]; i++) {
+                String line = lines.get(i);
+                if (!line.matches("^    [^ #][^:]*:\\s*$")) {
+                    continue;
+                }
+                int[] pay = entry(lines, body, line.trim().substring(0, line.trim().length() - 1));
+                if (pay == null || pay[0] != i) {
+                    continue;
+                }
+                boolean has = false;
+                for (int j = pay[0] + 1; j < pay[1]; j++) {
+                    if (lines.get(j).startsWith("      enabled:")) {
+                        has = true;
+                        break;
+                    }
+                }
+                if (!has) {
+                    lines.add(i + 1, "      enabled: true");
+                    notes.add("subscriptions.list." + line.trim().replace(":", "") + ".enabled=true");
+                    body = body(lines, "subscriptions");
+                }
+            }
+        }
+        if (!notes.isEmpty()) {
+            write(file.toPath(), String.join(System.lineSeparator(), lines));
+        }
+        return notes;
+    }
+
+    private static int indexOf(List<String> lines, String key) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith(key)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Начало блока комментариев над строкой (до пустой строки). / Start of the comment block above a line. */
+    private static int commentTop(List<String> lines, int index) {
+        int top = index;
+        while (top - 1 >= 0 && lines.get(top - 1).startsWith("#")) {
+            top--;
+        }
+        return top;
+    }
+
+    /** Строки подпункта list.<key> (4 пробела) внутри раздела. / Lines of a list.<key> entry (4 spaces) inside a section. */
+    private static int[] entry(List<String> lines, int[] body, String key) {
+        for (int i = body[0]; i < body[1]; i++) {
+            if (lines.get(i).startsWith("    " + key + ":")) {
+                int end = i + 1;
+                while (end < body[1] && (lines.get(end).startsWith("      ") || lines.get(end).isBlank())) {
+                    end++;
+                }
+                while (end > i + 1 && lines.get(end - 1).isBlank()) {
+                    end--;
+                }
+                return new int[] {i, end};
+            }
+        }
+        return null;
     }
 
     private static final Pattern VERSION = Pattern.compile("^config-version:\\s*(\\d+)");
@@ -191,7 +457,7 @@ public final class ConfigUpgrade {
         for (int i = 0; i < lines.size(); i++) {
             if (VERSION.matcher(lines.get(i)).find()) {
                 lines.set(i, "config-version: " + version);
-                Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines), StandardCharsets.UTF_8);
+                write(file.toPath(), String.join(System.lineSeparator(), lines));
                 return;
             }
         }
@@ -221,7 +487,7 @@ public final class ConfigUpgrade {
             block.add("");
         }
         lines.addAll(at, block);
-        Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines), StandardCharsets.UTF_8);
+        write(file.toPath(), String.join(System.lineSeparator(), lines));
     }
 
     private static final Pattern INLINE_SIZE = Pattern.compile("\\bsize:\\s*(\\d+)");
@@ -277,7 +543,7 @@ public final class ConfigUpgrade {
             }
         }
         if (changed > 0) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), lines), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), lines));
         }
         return changed;
     }
@@ -346,7 +612,7 @@ public final class ConfigUpgrade {
             }
         }
         if (!added.isEmpty()) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), own), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), own));
         }
         return added;
     }
@@ -402,7 +668,7 @@ public final class ConfigUpgrade {
             }
         }
         if (!ordered.equals(own)) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), ordered), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), ordered));
             notes.add("sections in the order of the new file");
         }
         // 2. недостающие настройки / missing settings
@@ -457,7 +723,7 @@ public final class ConfigUpgrade {
             ordered = reorderChildren(ordered, template, section, fill);
         }
         if (!ordered.equals(own)) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), ordered), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), ordered));
             notes.add("entries in the order of the new file");
         }
         if (fill && section != null) {
@@ -531,7 +797,7 @@ public final class ConfigUpgrade {
             }
         }
         if (!fixed.isEmpty()) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), own), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), own));
             notes.add("empty values restored: " + String.join(", ", fixed));
         }
     }
@@ -776,7 +1042,7 @@ public final class ConfigUpgrade {
             ordered = reorderChildren(ordered, template, section, false);
         }
         if (!ordered.equals(own)) {
-            Files.writeString(file.toPath(), String.join(System.lineSeparator(), ordered), StandardCharsets.UTF_8);
+            write(file.toPath(), String.join(System.lineSeparator(), ordered));
         }
     }
 

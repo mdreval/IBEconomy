@@ -363,17 +363,18 @@
 | `donation-shop.currency` | `rubies` | 商品默认货币。 |
 | `donation-shop.disabled-maps` | `[hub]` | 不打开 `shops.default` 的地图（地图自己的分区，如 `shops.hub`，仍然可用）。 |
 
-**订阅** —— 定期付款：领地租金、VIP 费用，什么都行。`/subscriptions` —— 查看扣什么、何时扣。
+**订阅** —— 定期付款：领地税、VIP 费用，什么都行。`/subscriptions` —— 查看扣什么、何时扣。
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `subscriptions.enabled` | `false` | 开/关。 |
 | `subscriptions.command` / `aliases` | `subscriptions` / `[subs]` | 命令。 |
-| `list.<id>.name` | `"VIP"` | 给玩家看的名称。 |
-| `list.<id>.permission` | `group.vip` | 谁付费（拥有此权限的玩家）。 |
+| `list.<id>.enabled` | `true` / `false` | 1.4.4：`false` —— 该付款关闭（示例默认关闭）。 |
+| `list.<id>.name` | `"{t:sub-name-vip}"` | 给玩家看的名称。 `{t:键}` —— 玩家语言的 lang 文本（`{t:sub-name-privat-tax}` —— “领地税”）。 |
+| `list.<id>.permission` | `group.vip` | 谁付费（拥有此权限的玩家）。 留空 —— 所有人。 |
 | `list.<id>.currency` | `""` | 货币。 |
 | `list.<id>.amount` | `1000` | 固定金额。 |
-| `list.<id>.unit-placeholder` | `""` / `%griefprevention_claims%` | 来自 PlaceholderAPI 的数字，例如圈地方块数…… |
+| `list.<id>.unit-placeholder` | `""` / `%ibeco_privat_count%` | 占位符中的数字：`%ibeco_privat_count%` —— 玩家的方块领地数（无需 PlaceholderAPI），或 PlaceholderAPI 的（`%griefprevention_claims%`）。 |
 | `list.<id>.per-unit` | `0` / `50` | ……每单位收这么多。 |
 | `list.<id>.every-days` | `30` | 频率。 |
 | `list.<id>.to` | `treasury` | `treasury` 或 `none`。 |
@@ -564,6 +565,11 @@
 | `realty.sell-back-percent` | `50` | `/realty sell` 退还此百分比。 |
 | `realty.warn-hours` | `24` | 租期结束前提醒。 |
 | `realty.confirm-menu` | `true` | 在菜单中确认购买。 |
+| `realty.cleanup.command-days` | `180` | `/realty cleanup` 不写天数时的默认值。 |
+| `realty.cleanup.min-days` | `180` | 不能更少（半年）。 |
+| `realty.cleanup.refund-percent` | `75` | 1.4.4：因不活跃收回房屋时退还房主的价格百分比（`0` —— 不退）。 |
+| `realty.cleanup.auto` | `false` | 1.4.4：每天收回 `auto-days` 天未上线房主的房屋。 |
+| `realty.cleanup.auto-days` | `365` | 自动清理期限（一年）。[原理](GUIDE.zh.md#realty-cleanup)。 |
 
 <a id="earnings-and-mines"></a>
 ## 收入与矿场
@@ -677,6 +683,9 @@
 | `private-blocks.command` / `aliases` | `privat` / `[privates]` | 命令。 |
 | `private-blocks.home-command-enabled` | `true` | `/phome` 开/关。 |
 | `private-blocks.home-command` / `home-aliases` | `phome` / `[privathome]` | 传送命令。 |
+| `private-blocks.cleanup.command-days` | `180` | 1.4.4：`/privat cleanup` 不写天数时的默认值。 |
+| `private-blocks.cleanup.auto` | `false` | 1.4.4：每天删除 `auto-days` 天未上线玩家的领地。 |
+| `private-blocks.cleanup.auto-days` | `365` | 自动清理期限（一年）。[原理](GUIDE.zh.md#privat-cleanup)。 |
 | `maps.<地图>` | `anarchy`、`survival` | 一张领地地图，名称随意。复制一个块即可再加一张地图。 |
 
 ### `size` 和 `height` 如何计算
@@ -965,6 +974,7 @@
 | `menu.columns` | `2` | 窗口中每行按钮数（1-4）。 |
 | `menu.button-width` | `150` | 窗口中按钮宽度。 |
 | `menu.hide-unavailable` | `true` | 隐藏已关闭功能的按钮。 |
+| `menu.home-button` | `true` | 箱子菜单左下角的「≡ 主菜单」按钮（指南针），返回玩家来时的分区。1.4.4。 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
 | `menu.extra-lines` | `[]` | 余额下方的自定义行（`&` 颜色、PlaceholderAPI）。 |
 | `menu.buttons.<id>.action` | 按钮 id | 点击动作，与全息图的 `click` 相同：`bank`、`deposits`、`pay`、`history`、`shop`、`auction`、`quests`、`pass`、`casino:menu`、`top`、`daily`、`mail`、`realty`、`exchange`、`bounty`、`lottery`、`trader:<id>`、`case:<模板>`…… |

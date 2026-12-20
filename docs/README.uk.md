@@ -179,7 +179,7 @@
 | `/ibeconomy startbalance <валюта> <карта> <сума\|default>` | Стартовий баланс нових гравців на карті |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Імпорт балансів (CMI, XConomy і TNE — з їхньої бази SQLite) |
 | `/ibeconomy hide\|unhide <гравець>` | Приховати гравця з топу |
-| `/ibeconomy menu` | Меню адміна: гравці → баланси, клік — видати або забрати; «← Назад» — до списку гравців |
+| `/ibeconomy menu` | Меню адміна: гравці → баланси, клік — видати або забрати; «← Назад» — до списку гравців; кнопка «Карта» — куди зараховувати долари (не в хаб) |
 | `/ibeconomy update` | Перевірити нову версію просто зараз |
 | `/ibeconomy welcome [гравець]` | Показати привітання під час входу |
 | `/ibeconomy backup` · `backups` · `restore <файл>` | Резервні копії |
@@ -193,7 +193,7 @@
 | `/privat` · `info` · `add\|remove <гравець>` · `list` · `view` · `menu` · `toggle` | Привати блоками |
 | `/privat repair` · `upgrade` · `shield <години>` · `hide` · `effects` · `shop` · `sethome` | Приват: ремонт, щит, прихований приват, ефекти, магазин |
 | `/phome [n]` · `/privat home [n]` | Телепорт у свій приват |
-| `/privat give <гравець> <вид> [к-сть]` · `delete` · `list <гравець>` | Адмін: привати |
+| `/privat give <гравець> <вид> [к-сть]` · `delete` · `list <гравець>` · `cleanup [180] [map] [confirm]` | Адмін: привати |
 | `/lottery draw` | Розіграти лотерею зараз |
 | `/loan info <гравець>` · `forgive <гравець>` | Переглянути або списати кредит гравця |
 | `/ibeconomy open <гравець> <дія>` | Відкрити меню гравцю: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<гра>`, `command:...` та інші (NPC інших плагінів, кнопки) |
@@ -203,7 +203,7 @@
 | `/slots create <id>` · `delete <id>` · `list` | Ігрові автомати: блок, на який ви дивитеся, стає автоматом |
 | `ibtopup <гравець> <сума> [номер-платежу]` | Поповнення донату з консолі або з сайту; один номер платежу не видається двічі |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервна копія всіх балансів і топ карти зберігається як сезон |
-| `/realty add <регіон> sale <ціна> [валюта] [світ]` · `add <регіон> rent <ціна> <дні> ...` · `remove\|free <регіон>` | Виставити регіони WorldGuard, зняти, виселити |
+| `/realty add <регіон> sale <ціна> [валюта] [світ]` · `add <регіон> rent <ціна> <дні> ...` · `remove\|free <регіон>` · `cleanup [180] [map] [confirm]` | Виставити регіони WorldGuard, зняти, виселити |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Шахти з оновленням руди |
 | `/goal create <id> <сума> [назва]` · `addcmd <id> <команда>` · `clearcmd` · `delete` · `reset <ціль>` | Запустити ціль сервера з гри (goals.yml), додати команди, видалити, почати заново |
 | `/ah admin list [гравець]` · `/ah admin remove <id>` · `/ah admin clear <гравець>` | Лоти аукціону: список · зняти один · зняти всі лоти гравця |
@@ -270,7 +270,7 @@
 | `ibeconomy.update.notify` | op | Повідомлення про нову версію IB Economy при вході |
 | `ibeconomy.topup` | нікому | `ibtopup` від гравця (лише при `donations.console-only: false`); консолі право не потрібне |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | усім | Команди гравців 1.2.0 і заробіток |
-| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free`, `/ibmine`, `/goal reset` |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | усім | `/toprewards` (1.2.1) |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | усім | привати, `/phome` |

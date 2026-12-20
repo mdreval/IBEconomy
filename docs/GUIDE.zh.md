@@ -570,6 +570,32 @@ top-rewards:
 
 每张地图的 `hologram.lines`：`type, owner, size, durability, shield, id`。耐久和护盾只在该地图启用时显示。没有 `lines` —— 自动生成。
 
+<a id="privat-cleanup"></a>
+### 清理不活跃玩家的领地（1.4.4）
+
+地图很大，早已离开的玩家的领地占着地方。管理员不需要去找方块 —— 一条命令全部找到。
+
+```text
+/privat cleanup                 # 180+ 天（半年）未上线玩家的领地 —— 只显示列表
+/privat cleanup 90              # 90+ 天未上线 —— 列表
+/privat cleanup 365 survival    # 一年以上未上线，只限生存服 —— 列表
+/privat cleanup 180 confirm     # 真正删除
+```
+
+- **先列表，再删除。** 不加 `confirm` 不会删除任何东西：可以看到找到多少领地、属于谁、在哪里（世界和坐标）以及房主多少天没上线。点击列表末尾的命令即可删除。
+- **删除内容：** 领地方块、它的 WorldGuard 区域和记录 —— 即使在未加载的区块中。在线玩家和服务器从未见过的玩家永远不会被处理。
+- **报告：** 每个被删除的领地都记录在 `plugins/IBEconomy/cleanup/privates.log`。
+- **自动清理** —— 默认关闭。`private-blocks.cleanup.auto: true` —— 每天自动删除 `auto-days` 天（365 = 一年）未上线玩家的领地。
+- 权限：`ibeconomy.privat.admin`。
+
+```yaml
+private-blocks:
+  cleanup:
+    command-days: 180    # /privat cleanup 不写天数 = 180
+    auto: false          # true —— 每天自动清理
+    auto-days: 365       # 自动：一年未上线玩家的领地
+```
+
 → [所有领地设置](CONFIG.zh.md#block-privates)
 
 ---
@@ -602,6 +628,38 @@ top-rewards:
 <a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="380"></a><br>
 <sub>/realty 菜单 · /realty list 与 info</sub>
 </p>
+
+
+<a id="realty-cleanup"></a>
+### 不活跃房主的房屋（1.4.4）
+
+购买的房屋永久归房主所有。但如果房主半年或更久没有上线，管理员可以收回房屋并重新出售 —— 房主会拿回部分价格。
+
+```text
+/realty cleanup                 # 180+ 天未上线房主的已购房屋 —— 只显示列表
+/realty cleanup 365             # 一年以上未上线 —— 列表
+/realty cleanup 200 virus       # 200+ 天，只限 Virus —— 列表
+/realty cleanup 180 confirm     # 真正收回
+/realty cleanup 90              # 拒绝：至少 min-days（180）
+```
+
+- **不少于半年。** 少于 `min-days`（180）天的命令会被拒绝。
+- **先列表，再收回。** 不加 `confirm` 只显示区域、房主、未上线天数和退款。
+- **会发生什么：** 房屋按原价重新出售，房主不再是 WorldGuard 区域的所有者，**价格的 `refund-percent` %（默认 75）** 会存入他在房屋所在地图的余额。`refund-percent: 50`、`40`、`0` —— 任意数字。
+- **租用的房屋不受影响** —— 租期到了自然结束。
+- **报告：** `plugins/IBEconomy/cleanup/realty.log`。
+- **自动清理** —— 默认关闭。`realty.cleanup.auto: true` —— 每天自动收回 `auto-days` 天（365 = 一年）未上线房主的房屋。
+- 权限：`ibeconomy.realty.admin`。
+
+```yaml
+realty:
+  cleanup:
+    command-days: 180    # /realty cleanup 不写天数 = 180
+    min-days: 180        # 不能更少
+    refund-percent: 75   # 房主拿回价格的百分比（0 —— 不退）
+    auto: false          # true —— 每天自动清理
+    auto-days: 365       # 自动：一年未上线房主的房屋
+```
 
 ---
 
@@ -740,41 +798,41 @@ ibtopup {player} {amount} {payment_id}
 <a id="subscriptions"></a>
 ### 定期付款
 
-每 `every-days` 天，拥有某权限的玩家支付 `amount` + `per-unit` × 来自 PlaceholderAPI 的数字 —— 按大小收领地租金、VIP 费用。钱不够 —— 执行 `on-fail` 命令（移除头衔）并稍后重试。`/subscriptions` 显示将扣除的费用。
+每 `every-days` 天，拥有 `permission`（留空 —— 所有人）的玩家支付 `amount` + `per-unit` × 占位符中的数字 —— 例如 **每个方块领地的税**（`%ibeco_privat_count%`，无需 PlaceholderAPI）或 VIP 会费。没有要付的（0 个领地）—— 不扣款也不提示。钱不够 —— 玩家会收到其语言的消息，执行 `on-fail` 命令（例如移除等级），并在 `retry-hours` 后重试。`name: "{t:sub-name-privat-tax}"` —— 使用 lang 中玩家语言的名称（“领地税”），也可以自己写。`/subscriptions` 显示将扣除什么。领地是永久购买的 —— 这是可选的税，默认关闭。
 
 <details>
-<summary><b>示例：领地租金</b></summary>
+<summary><b>示例：方块领地税</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    claim-rent:
-      name: "领地租金"
-      permission: "griefprevention.createclaims"
-      unit-placeholder: "%griefprevention_claims%"
+    privat-tax:
+      name: "{t:sub-name-privat-tax}"
+      permission: ""
+      unit-placeholder: "%ibeco_privat_count%"
       per-unit: 50
       every-days: 7
-      on-fail: ["msg %player% 领地租金未支付！"]
 ```
+玩家每个方块领地每周 50$；没有领地 —— 无需付款。
 </details>
 
 **1.4.3：从哪张地图扣款。** 在大厅（`no-income-maps`）里不扣款，也不显示“未支付”——等玩家进入地图后再扣。`maps: [survival]` —— 无论玩家在哪，总是从生存服的余额扣款。写两张地图（`maps: [survival, anarchy]`）时仍只扣一次：从玩家当前所在的地图扣，否则从第一张扣。不同地图上有不同领地、价格不同 —— 创建两笔付款，每笔各用一张地图：
 
 <details>
-<summary><b>示例：两张地图不同的租金</b></summary>
+<summary><b>示例：两张地图不同的税</b></summary>
 
 ```yaml
 subscriptions:
   enabled: true
   list:
-    rent-survival:
-      name: "领地租金（生存）"
+    tax-survival:
+      name: "领地税（生存）"
       amount: 100
       every-days: 7
       maps: [survival]
-    rent-anarchy:
-      name: "领地租金（无政府）"
+    tax-anarchy:
+      name: "领地税（无政府）"
       amount: 50
       every-days: 7
       maps: [anarchy]
@@ -971,6 +1029,10 @@ subscriptions:
 - `/eco history <玩家>` 在每行显示 `#id` —— 点击或 `/eco undo <id>` 可撤销（转账会退回给发送者）。
 - `/eco stats 7` —— 按类型统计产生和移除的金钱；网页面板有日、周、月和半年图表。
 - `/ibe menu` —— 管理菜单：玩家、余额、历史，一键给予和扣除。
+  - 每次点击的数额为 `admin-menu.step`（默认 100）：左键 — 给予，右键 — 扣除，按住 Shift — ×10。
+  - **地图**按钮（右下角，1.4.4）：选择在哪张地图上给予和扣除美元及其他分地图货币。左键 — 下一张，右键 — 上一张；按钮说明中会标出当前地图。菜单中的余额就是该地图的余额。
+  - 大厅（`no-income-maps`）不会出现在选项中：玩家在大厅时，自动选择第一张有钱的地图。红宝石等全局货币在所有地图都一样。
+  - 例子：玩家在大厅，需要在 Anarchy 上得到 1000$ → `/ibe menu` → 他的头颅 → 点 **地图** 直到「Anarchy」→ 在美元上 Shift + 左键。
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
@@ -1676,6 +1738,8 @@ economy-events:
 **功能窗口。** 在 1.21.6+ 上按钮也会打开窗口：**银行**（等级、存款、利息、带金额输入框的存入 / 取出、全部、升级）、**定期存款**（方案、开设 —— 从列表选方案并输入金额、关闭）、**兑换**（从列表选货币对并输入金额）、**彩票**、**保险**、**悬赏**、**共享账户**、**服务器目标**、**每日奖励**、**排行**。`/bank` 也会打开银行窗口。带物品的界面仍是箱子菜单。`menu.dialog-screens: false` —— 使用旧菜单。
 
 **管理员部分** —— `/ibmenu admin` 或底部的 **管理** 按钮（权限 `ibeconomy.menu.admin`，OP 默认拥有）：玩家、发放 / 扣除 / 设置金钱（表单）、玩家记录、国库、全息图、商人、备份、检查更新、重载。每个按钮还需要各自的权限。
+
+**「≡ 主菜单」按钮（1.4.4）。** 从主菜单打开的箱子菜单——银行、历史、管理菜单的玩家列表、商店、各种列表——左下角都有一个指南针：点一下回到主菜单，并回到你来时的分区（普通或 **管理**）。例子：**管理** → **玩家** → 头颅列表 → 指南针 → 回到管理分区。在玩家余额窗口中，箭头仍然返回玩家列表。按钮只放在空格子里；用 `menu.home-button: false` 关闭。
 
 **管理按钮与权限.** 首先需要 `ibeconomy.menu.admin`（没有它就没有 **管理** 按钮，`/ibmenu admin` 也打不开），然后每个按钮各有权限 —— 没有权限就看不到按钮。`ibeconomy.admin` 包含全部（和 OP 一样）。
 

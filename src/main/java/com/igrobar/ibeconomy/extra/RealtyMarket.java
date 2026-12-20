@@ -130,6 +130,13 @@ public final class RealtyMarket extends Feature {
                         }
                         this.async(() -> feature.remove(sender, args[1], action.equals("remove")));
                     }
+                    case "cleanup" -> {
+                        if (!admin) {
+                            this.send(sender, "no-permission");
+                            return;
+                        }
+                        feature.cleanup(sender, label, args);
+                    }
                     case "list" -> {
                         int page = args.length > 1 ? (int) Math.max(1, number(args[1], 1)) : 1;
                         this.async(() -> feature.list(sender, label, page));
@@ -185,9 +192,15 @@ public final class RealtyMarket extends Feature {
                         options.add("tp");
                     }
                     if (sender.hasPermission("ibeconomy.realty.admin")) {
-                        options.addAll(List.of("add", "remove", "free"));
+                        options.addAll(List.of("add", "remove", "free", "cleanup"));
                     }
                     return filter(options, args[0]);
+                }
+                if (args.length >= 2 && args[0].equalsIgnoreCase("cleanup") && sender.hasPermission("ibeconomy.realty.admin")) {
+                    // 1.4.4: дни (не меньше min-days), карта, confirm / days (at least min-days), map, confirm
+                    List<String> options = new ArrayList<>(List.of(String.valueOf(feature.minDays()), "365", "confirm"));
+                    options.addAll(this.plugin.service().groups().names());
+                    return filter(options, args[args.length - 1]);
                 }
                 if (args.length == 2 && args[0].equalsIgnoreCase("add") && sender instanceof Player player) {
                     return filter(WorldGuardBridge.at(player.getLocation()), args[1]);
@@ -558,12 +571,161 @@ public final class RealtyMarket extends Feature {
         });
     }
 
+    // ------------------------------------------------------------------ 1.4.4: cleanup of inactive owners
+
+    long minDays() {
+        return Math.max(1, this.config.getLong("cleanup.min-days", 180));
+    }
+
+    /** Купленные (не аренда) дома тех, кто не заходил days дней. / Bought (not rented) homes of players away days days. */
+    List<Listing> inactive(long days, String map) {
+        String group = map == null ? null : this.plugin.service().groups().resolve(map);
+        List<Listing> found = new ArrayList<>();
+        for (Listing listing : this.listings()) {
+            if (listing.rent() || listing.owner() == null) {
+                continue;
+            }
+            if (map != null && !listing.world().equalsIgnoreCase(map) && !(group != null && group.equalsIgnoreCase(listing.record().group()))) {
+                continue;
+            }
+            if (Inactivity.away(listing.owner(), days)) {
+                found.add(listing);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * /realty cleanup [дни] [карта] [confirm] — не меньше min-days (180); без confirm только показывает.
+     * /realty cleanup [days] [map] [confirm] — at least min-days (180); without confirm only shows.
+     */
+    void cleanup(CommandSender sender, String label, String[] args) {
+        long days = Math.max(1, this.config.getLong("cleanup.command-days", 180));
+        String map = null;
+        boolean confirm = false;
+        for (int i = 1; i < args.length; i++) {
+            String arg = args[i];
+            if (arg.equalsIgnoreCase("confirm")) {
+                confirm = true;
+            } else if (arg.matches("\\d+")) {
+                days = Long.parseLong(arg);
+            } else {
+                map = arg;
+            }
+        }
+        if (days < this.minDays()) {
+            this.send(sender, "realty-cleanup-min", "%min%", String.valueOf(this.minDays()));
+            return;
+        }
+        long chosenDays = days;
+        String chosenMap = map;
+        boolean run = confirm;
+        this.plugin.tasks().async(() -> {
+            List<Listing> found = this.inactive(chosenDays, chosenMap);
+            if (found.isEmpty()) {
+                this.send(sender, "realty-cleanup-none", "%days%", String.valueOf(chosenDays));
+                return;
+            }
+            BigDecimal percent = this.money("cleanup.refund-percent", "75");
+            if (!run) {
+                this.send(sender, "realty-cleanup-preview", "%count%", String.valueOf(found.size()), "%days%", String.valueOf(chosenDays),
+                        "%percent%", percent.stripTrailingZeros().toPlainString());
+                for (int i = 0; i < found.size() && i < 10; i++) {
+                    Listing listing = found.get(i);
+                    Currency currency = this.currencyOf(listing);
+                    this.raw(sender, "realty-cleanup-line", "%region%", listing.region(), "%owner%", this.ownerName(listing.owner()),
+                            "%away%", String.valueOf(Inactivity.daysAway(listing.owner())),
+                            "%refund%", currency.format(currency.scale(percent(listing.record().amount(), percent))));
+                }
+                if (found.size() > 10) {
+                    this.raw(sender, "realty-cleanup-more", "%count%", String.valueOf(found.size() - 10));
+                }
+                this.raw(sender, "realty-cleanup-confirm", "%command%", "/" + label + " cleanup " + chosenDays + (chosenMap == null ? "" : " " + chosenMap) + " confirm");
+                return;
+            }
+            int freed = this.freeInactive(found, sender.getName(), chosenDays);
+            this.send(sender, "realty-cleanup-done", "%count%", String.valueOf(freed), "%days%", String.valueOf(chosenDays));
+        });
+    }
+
+    private String ownerName(UUID uuid) {
+        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        return name == null ? uuid.toString().substring(0, 8) : name;
+    }
+
+    /**
+     * Снять дома с неактивных владельцев: снова на продажу, владельцу — refund-percent % цены (75), отчёт в cleanup/realty.log.
+     * Take homes from inactive owners: back on sale, the owner gets refund-percent % of the price (75), report in cleanup/realty.log.
+     */
+    synchronized int freeInactive(List<Listing> found, String by, long days) {
+        BigDecimal percent = this.money("cleanup.refund-percent", "75");
+        List<String> report = new ArrayList<>();
+        String now = java.time.LocalDateTime.now().withNano(0).toString();
+        int freed = 0;
+        for (Listing old : found) {
+            Listing listing = this.find(old.region());
+            if (listing == null || listing.rent() || listing.owner() == null || !listing.owner().equals(old.owner())
+                    || !Inactivity.away(listing.owner(), days)) {
+                continue; // уже продан, освобождён или владелец зашёл / sold, freed or the owner came back
+            }
+            try {
+                if (!this.storage().updateRecord(listing.record().id(), listing.record().amount(), listing.record().amount(), listing.extra(null, false), 0L)) {
+                    continue;
+                }
+            } catch (SQLException exception) {
+                this.plugin.getLogger().warning("realty: " + exception.getMessage());
+                continue;
+            }
+            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(listing.world(), listing.region(), null));
+            Currency currency = this.currencyOf(listing);
+            BigDecimal back = currency.scale(percent(listing.record().amount(), percent));
+            if (back.signum() > 0) {
+                this.accounts().deposit(listing.owner(), currency, listing.record().group(), back, TxType.DEPOSIT, "realty", null,
+                        "region freed for inactivity " + listing.region());
+            }
+            report.add(now + " " + by + " freed " + listing.region() + " (" + listing.world() + ") of " + this.ownerName(listing.owner()) + " ("
+                    + listing.owner() + "), away " + Inactivity.daysAway(listing.owner()) + " days, refund " + back.toPlainString() + " " + currency.id());
+            freed++;
+        }
+        Inactivity.report(this.plugin.getDataFolder(), "realty", report);
+        if (freed > 0) {
+            this.plugin.audit(by + " freed " + freed + " realty region(s) of owners away " + days + "+ days");
+            this.plugin.getLogger().info("realty: freed " + freed + " region(s) of owners away " + days + "+ days (cleanup/realty.log).");
+        }
+        return freed;
+    }
+
+    /** Автоочистка домов: выключена по умолчанию, раз в сутки, срок auto-days (365). / Auto cleanup: off by default, daily. */
+    private void autoCleanup() {
+        if (!this.config.getBoolean("cleanup.auto", false)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        String value;
+        try {
+            value = this.storage().getMeta("realty-cleanup-last");
+        } catch (SQLException exception) {
+            return;
+        }
+        if (now - number(value, 0) < Inactivity.DAY) {
+            return;
+        }
+        try {
+            this.storage().setMeta("realty-cleanup-last", String.valueOf(now));
+        } catch (SQLException exception) {
+            return;
+        }
+        long days = Math.max(this.minDays(), this.config.getLong("cleanup.auto-days", 365));
+        this.freeInactive(this.inactive(days, null), "auto-cleanup", days);
+    }
+
     /** Раз в минуту: конец аренды и предупреждение за сутки. / Once a minute: rent ends and a one-day warning. */
     @Override
     public void minute() {
         if (!this.primary()) {
             return;
         }
+        this.autoCleanup();
         long now = System.currentTimeMillis();
         long warn = this.config.getLong("warn-hours", 24) * 3_600_000L;
         for (Listing listing : this.listings()) {

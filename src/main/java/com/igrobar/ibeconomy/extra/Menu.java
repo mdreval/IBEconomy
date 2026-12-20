@@ -25,6 +25,8 @@ public final class Menu implements MenuHolder {
     private final Inventory inventory;
     private final Map<Integer, Consumer<Click>> actions = new HashMap<>();
     private Consumer<Player> onClose;
+    /** 1.4.4: кнопка «Главное меню» внизу слева, если ячейка свободна. / The Main menu button bottom-left if the slot is free. */
+    private boolean home = true;
 
     public Menu(int rows, String title) {
         String cut = title.length() > 64 ? title.substring(0, 64) : title;
@@ -53,7 +55,24 @@ public final class Menu implements MenuHolder {
         return this;
     }
 
+    /** Без кнопки «Главное меню» (само главное меню). / Without the Main menu button (the main menu itself). */
+    public Menu noHome() {
+        this.home = false;
+        return this;
+    }
+
     public void open(Player player) {
+        if (this.home && this.inventory.getSize() >= 18) {
+            int slot = this.inventory.getSize() - 9;
+            ItemStack current = this.inventory.getItem(slot);
+            if ((current == null || current.getType() == Material.AIR) && !this.actions.containsKey(slot)) {
+                IBEconomy plugin = org.bukkit.plugin.java.JavaPlugin.getPlugin(IBEconomy.class);
+                ItemStack item = MainMenu.homeItem(plugin, player);
+                if (item != null) {
+                    this.set(slot, item, click -> MainMenu.goHome(plugin, click.player()));
+                }
+            }
+        }
         player.openInventory(this.inventory);
     }
 

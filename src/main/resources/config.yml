@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 13
+config-version: 16
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -948,44 +948,52 @@ donation-shop:
   disabled-maps: [hub]
 
 # ----------------------------------------------------------------------------
-#  Регулярные платежи (аренда привата, взносы) / Recurring payments (claim rent, fees)
+#  Регулярные платежи (налог на приват, взносы, VIP) / Recurring payments (private tax, fees, VIP)
 # ----------------------------------------------------------------------------
-# Раз в every-days дней с игроков с правом permission списывается amount (+ per-unit за каждую единицу
-# из unit-placeholder — например, за каждый блок привата). Не хватило денег — команды on-fail,
-# повтор через retry-hours часов. to: treasury — деньги в казну, none — просто исчезают.
-# Нужен PlaceholderAPI, если используется unit-placeholder. /subscriptions — что и когда спишется.
+# Раз в every-days дней с игроков с правом permission (пусто — со всех) списывается amount + per-unit за каждую
+# единицу из unit-placeholder — например, налог за каждый блок-приват (%ibeco_privat_count% — без PlaceholderAPI).
+# Если платить нечего (0 приватов), ничего не списывается и сообщения нет. Не хватило денег — игроку приходит сообщение
+# на его языке, выполняются команды on-fail (например, снять ранг), повтор через retry-hours часов.
+# name — название; {t:ключ} — текст из lang на языке игрока (sub-name-privat-tax — «Налог на приват»), или свой текст.
+# to: treasury — деньги в казну, none — просто исчезают. /subscriptions — что и когда спишется.
+# maps — с баланса какой карты списывать (например, [survival]). Пусто — с карты, где игрок сейчас; в хабе и других
+# no-income-maps не списывается и не пишет «не оплачено» — спишется, когда игрок зайдёт на карту.
+# С двумя картами платёж один: с той, где игрок, иначе с первой. Разные карты — разные цены: сделайте два платежа.
+# У каждого платежа свой enabled; примеры выключены (enabled: false). Для чужих плагинов приватов — свой плейсхолдер, например %griefprevention_claims%.
 #
-# Every every-days days, players with permission pay amount (+ per-unit for each unit from unit-placeholder —
-# for example, every claimed block). Not enough money — on-fail commands, retried after retry-hours hours.
-# to: treasury — money goes to the treasury, none — it just leaves the economy.
-# PlaceholderAPI is needed when unit-placeholder is used. /subscriptions — what is charged and when.
-#
-# 1.4.3: maps — с баланса какой карты списывать (например, [survival] — там, где приват). Пусто — с карты, где игрок
-# сейчас, но в хабе и других no-income-maps не списывается и не пишет «не оплачено»: спишется, когда игрок зайдёт на карту.
-# 1.4.3: maps — which map's balance pays (for example [survival] — where the claims are). Empty — the map the player is on,
-# but never in the hub and other no-income-maps, with no "not paid" message there: it is charged once the player enters a map.
+# Every every-days days, players with permission (empty — everyone) pay amount + per-unit for each unit from
+# unit-placeholder — for example a tax for every block private (%ibeco_privat_count% — no PlaceholderAPI needed).
+# Nothing to pay (0 privates) — nothing is charged and there's no message. Not enough money — the player gets a message
+# in their language, on-fail commands run (for example remove a rank), retried after retry-hours hours.
+# name — the name; {t:key} — a lang text in the player's language (sub-name-privat-tax — "Private tax"), or your own text.
+# to: treasury — money goes to the treasury, none — it just leaves the economy. /subscriptions — what is charged and when.
+# maps — which map's balance pays (for example [survival]). Empty — the map the player is on; never in the hub and other
+# no-income-maps, with no "not paid" message there — it is charged once the player enters a map.
+# With two maps it's still one payment: from the map the player is on, otherwise the first. Different maps, different
+# prices — make two payments. Every payment has its own enabled; the examples are off (enabled: false). For other claim plugins use their placeholder,
+# for example %griefprevention_claims%.
 subscriptions:
   enabled: false
   command: subscriptions
   aliases: [subs]
   list:
-    claim-rent:
-      name: "Аренда привата / Claim rent"
-      permission: "griefprevention.createclaims"
+    privat-tax:
+      enabled: false
+      name: "{t:sub-name-privat-tax}"
+      permission: ""
       currency: ""
       amount: 0
-      # eCloud-расширение GriefPrevention: /papi ecloud download GriefPrevention
-      unit-placeholder: "%griefprevention_claims%"
+      unit-placeholder: "%ibeco_privat_count%"
       per-unit: 50
       every-days: 7
       to: treasury
       retry-hours: 24
       maps: []
       on-success: []
-      on-fail:
-        - "msg %player% Аренда привата не оплачена! / Claim rent is not paid!"
+      on-fail: []
     vip-fee:
-      name: "VIP"
+      enabled: false
+      name: "{t:sub-name-vip}"
       permission: "group.vip"
       currency: ""
       amount: 1000
@@ -1682,6 +1690,22 @@ realty:
   sell-back-percent: 50
   warn-hours: 24
   confirm-menu: true
+  # 1.4.4: снять купленные (не арендованные) дома с тех, кто давно не заходил: дом снова на продажу по своей цене, владельцу
+  # возвращается refund-percent % цены (75; 0 — ничего) на баланс карты дома. /realty cleanup [дни] [карта] — сначала список,
+  # снятие после confirm (право ibeconomy.realty.admin). Меньше min-days (180 = полгода) указать нельзя.
+  # auto: true — раз в сутки сами снимаются дома тех, кто не заходил auto-days дней (365 = год). Выключено по умолчанию.
+  # Отчёт — plugins/IBEconomy/cleanup/realty.log. Аренда не трогается: она и так кончается по сроку.
+  # 1.4.4: take bought (not rented) homes from players who haven't been online for a long time: the home goes back on sale at its
+  # price, the owner gets refund-percent % of the price back (75; 0 — nothing) on the home map's balance. /realty cleanup [days] [map]
+  # — a list first, taken after confirm (ibeconomy.realty.admin). Fewer than min-days (180 = half a year) is refused.
+  # auto: true — once a day homes of players away auto-days days (365 = a year) are taken by themselves. Off by default.
+  # Report — plugins/IBEconomy/cleanup/realty.log. Rentals are not touched: they end by themselves.
+  cleanup:
+    command-days: 180
+    min-days: 180
+    refund-percent: 75
+    auto: false
+    auto-days: 365
 
 # ----------------------------------------------------------------------------
 #  Заработок: мобы и руда / Earnings: mobs and ore
@@ -2133,6 +2157,20 @@ private-blocks:
   home-command-enabled: true
   home-command: phome
   home-aliases: [privathome]
+  # 1.4.4: очистка приватов тех, кто давно не заходил. /privat cleanup [дни] [карта] — сначала список, удаление после confirm
+  # (право ibeconomy.privat.admin). command-days — срок по умолчанию для команды (180 дней = полгода).
+  # auto: true — раз в сутки сами удаляются приваты тех, кто не заходил auto-days дней (365 = год). Выключено по умолчанию.
+  # Удаляются блок, регион и запись; отчёт — plugins/IBEconomy/cleanup/privates.log. Игроки в сети и те, кого сервер
+  # ни разу не видел, не трогаются.
+  # 1.4.4: cleanup of privates of players who haven't been online for a long time. /privat cleanup [days] [map] — a list
+  # first, removal after confirm (ibeconomy.privat.admin). command-days — the command's default (180 days = half a year).
+  # auto: true — once a day privates of players away auto-days days (365 = a year) are removed by themselves. Off by default.
+  # The block, region and record are removed; report — plugins/IBEconomy/cleanup/privates.log. Online players and players
+  # the server has never seen are never touched.
+  cleanup:
+    command-days: 180
+    auto: false
+    auto-days: 365
   maps:
     # Анархия: взрывы ломают блоки, прочность, рейды, щит, скрытые приваты и эффекты.
     # Anarchy: explosions break blocks, durability, raids, a shield, hidden privates and effects.
@@ -2629,6 +2667,11 @@ menu:
   columns: 2
   button-width: 150
   hide-unavailable: true
+  # 1.4.4: кнопка «≡ Главное меню» (компас) внизу слева в меню-сундуках функций: банк, история, админ-меню, магазины...
+  # Ведёт в тот раздел, откуда пришли (обычный или админский). false — без кнопки.
+  # 1.4.4: the "≡ Main menu" button (a compass) bottom-left in feature chest menus: bank, history, admin menu, shops...
+  # It leads to the section the player came from (normal or admin). false — no button.
+  home-button: true
   # окна и у функций: банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ
   # (false — у них старые меню-сундуки и чат) / windows for features too: bank, deposits, exchange, lottery, insurance,
   # bounties, shared accounts, goals, daily reward, top (false — their old chest menus and chat)
