@@ -1677,6 +1677,25 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 
 **Yönetici bölümü** — `/ibmenu admin` veya alttaki **Yönetim** düğmesi (`ibeconomy.menu.admin` yetkisi, OP'lerde var): oyuncular, para ver / al / ayarla (form), oyuncu geçmişi, hazine, hologramlar, tüccarlar, yedek, güncellemeler, yenileme. Her düğme ayrıca kendi yetkisini ister.
 
+**Yönetici düğmeleri ve yetkiler.** Önce `ibeconomy.menu.admin` gerekir (yoksa **Yönetim** düğmesi olmaz ve `/ibmenu admin` açılmaz), sonra her düğmenin kendi yetkisi vardır — yetki yoksa düğme yok. `ibeconomy.admin` hepsini içerir (OP gibi).
+
+| Düğme | Yetki |
+|---|---|
+| Oyuncular, Yedek, Güncellemeleri denetle, Yapılandırmayı yenile | `ibeconomy.admin` |
+| Ver, Al, Bakiyeyi ayarla | `ibeconomy.eco` |
+| Oyuncu geçmişi | `ibeconomy.eco.history` |
+| Hazine | `ibeconomy.treasury` |
+| Hologramlar | `ibeconomy.holo` |
+| Tüccarlar | `ibeconomy.trader.admin` |
+
+Örnek: yalnızca para verip geçmişi görebilen bir moderatör (LuckPerms):
+```
+/lp group moder permission set ibeconomy.menu.admin true
+/lp group moder permission set ibeconomy.eco true
+/lp group moder permission set ibeconomy.eco.history true
+```
+**Yönetim**'i görür, içinde yalnızca Ver / Al / Bakiyeyi ayarla ve Oyuncu geçmişi olur. Kendin denemek için OP'yi kaldır (konsolda `deop <ad>`) ve kendine yetkileri ver. Düğmenin yetkisi `menu.admin.buttons.<düğme>.permission` içinde değişir.
+
 **Kendi düğmeleriniz** — `config.yml` → `menu.buttons` (ve `menu.admin.buttons`):
 ```yaml
 menu:

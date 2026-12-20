@@ -1677,6 +1677,25 @@ Hologramm `/ibholo create eco-event` — das laufende Event und seine Zeit oder 
 
 **Admin-Bereich** — `/ibmenu admin` oder die Taste **Verwaltung** unten (Recht `ibeconomy.menu.admin`, OPs haben es): Spieler, Geld geben / abziehen / setzen (Formular), Spielerverlauf, Staatskasse, Hologramme, Händler, Sicherung, Update-Prüfung, Neuladen. Jede Taste braucht zusätzlich ihr eigenes Recht.
 
+**Admin-Tasten und Rechte.** Zuerst braucht der Spieler `ibeconomy.menu.admin` (sonst gibt es keine Taste **Verwaltung** und `/ibmenu admin` öffnet sich nicht), dann hat jede Taste ihr eigenes Recht — kein Recht, keine Taste. `ibeconomy.admin` enthält alle (wie ein OP).
+
+| Taste | Recht |
+|---|---|
+| Spieler, Sicherung, Nach Updates suchen, Konfig neu laden | `ibeconomy.admin` |
+| Geben, Abziehen, Kontostand setzen | `ibeconomy.eco` |
+| Spielerverlauf | `ibeconomy.eco.history` |
+| Staatskasse | `ibeconomy.treasury` |
+| Hologramme | `ibeconomy.holo` |
+| Händler | `ibeconomy.trader.admin` |
+
+Beispiel: ein Moderator, der nur Geld geben und den Verlauf sehen darf (LuckPerms):
+```
+/lp group moder permission set ibeconomy.menu.admin true
+/lp group moder permission set ibeconomy.eco true
+/lp group moder permission set ibeconomy.eco.history true
+```
+Er sieht **Verwaltung** und darin nur Geben / Abziehen / Kontostand setzen und Spielerverlauf. Zum Testen OP entfernen (`deop <Name>` in der Konsole) und sich die Rechte geben. Das Recht einer Taste ändert man in `menu.admin.buttons.<Taste>.permission`.
+
 **Eigene Tasten** — in `config.yml` → `menu.buttons` (und `menu.admin.buttons`):
 ```yaml
 menu:

@@ -1677,6 +1677,25 @@ Hologramme `/ibholo create eco-event` — l'événement en cours et son temps, o
 
 **Section admin** — `/ibmenu admin` ou le bouton **Gestion** en bas (permission `ibeconomy.menu.admin`, les OP l'ont) : joueurs, donner / retirer / définir de l'argent (formulaire), historique du joueur, trésor, hologrammes, marchands, sauvegarde, mises à jour, rechargement. Chaque bouton demande aussi sa propre permission.
 
+**Boutons admin et permissions.** Il faut d'abord `ibeconomy.menu.admin` (sinon pas de bouton **Gestion** et `/ibmenu admin` ne s'ouvre pas), puis chaque bouton a sa permission — pas de permission, pas de bouton. `ibeconomy.admin` les inclut toutes (comme un OP).
+
+| Bouton | Permission |
+|---|---|
+| Joueurs, Sauvegarde, Vérifier les mises à jour, Recharger la config | `ibeconomy.admin` |
+| Donner, Retirer, Définir le solde | `ibeconomy.eco` |
+| Historique du joueur | `ibeconomy.eco.history` |
+| Trésor | `ibeconomy.treasury` |
+| Hologrammes | `ibeconomy.holo` |
+| Marchands | `ibeconomy.trader.admin` |
+
+Exemple : un modérateur qui peut seulement donner de l'argent et voir l'historique (LuckPerms) :
+```
+/lp group moder permission set ibeconomy.menu.admin true
+/lp group moder permission set ibeconomy.eco true
+/lp group moder permission set ibeconomy.eco.history true
+```
+Il voit **Gestion** et dedans seulement Donner / Retirer / Définir le solde et Historique du joueur. Pour tester, retirez l'OP (`deop <pseudo>` dans la console) et donnez-vous les permissions. La permission d'un bouton se change dans `menu.admin.buttons.<bouton>.permission`.
+
 **Vos boutons** — dans `config.yml` → `menu.buttons` (et `menu.admin.buttons`) :
 ```yaml
 menu:

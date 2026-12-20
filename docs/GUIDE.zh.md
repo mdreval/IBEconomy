@@ -1677,6 +1677,25 @@ economy-events:
 
 **管理员部分** —— `/ibmenu admin` 或底部的 **管理** 按钮（权限 `ibeconomy.menu.admin`，OP 默认拥有）：玩家、发放 / 扣除 / 设置金钱（表单）、玩家记录、国库、全息图、商人、备份、检查更新、重载。每个按钮还需要各自的权限。
 
+**管理按钮与权限.** 首先需要 `ibeconomy.menu.admin`（没有它就没有 **管理** 按钮，`/ibmenu admin` 也打不开），然后每个按钮各有权限 —— 没有权限就看不到按钮。`ibeconomy.admin` 包含全部（和 OP 一样）。
+
+| 按钮 | 权限 |
+|---|---|
+| 玩家、备份、检查更新、重载配置 | `ibeconomy.admin` |
+| 发放、扣除、设置余额 | `ibeconomy.eco` |
+| 玩家记录 | `ibeconomy.eco.history` |
+| 国库 | `ibeconomy.treasury` |
+| 全息图 | `ibeconomy.holo` |
+| 商人 | `ibeconomy.trader.admin` |
+
+示例：只能发放金钱和查看记录的管理员（LuckPerms）：
+```
+/lp group moder permission set ibeconomy.menu.admin true
+/lp group moder permission set ibeconomy.eco true
+/lp group moder permission set ibeconomy.eco.history true
+```
+他能看到 **管理**，里面只有 发放 / 扣除 / 设置余额 和 玩家记录。想自己测试：取消 OP（控制台 `deop <名字>`）再给自己权限。按钮的权限在 `menu.admin.buttons.<按钮>.permission` 中修改。
+
 **自定义按钮** —— 在 `config.yml` → `menu.buttons`（以及 `menu.admin.buttons`）：
 ```yaml
 menu:

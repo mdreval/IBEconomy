@@ -1677,6 +1677,25 @@ Hologram `/ibholo create eco-event` — trwające wydarzenie i jego czas albo na
 
 **Sekcja admina** — `/ibmenu admin` lub przycisk **Zarządzanie** na dole (uprawnienie `ibeconomy.menu.admin`, OP mają): gracze, daj / zabierz / ustaw pieniądze (formularz), historia gracza, skarbiec, hologramy, handlarze, kopia zapasowa, aktualizacje, przeładowanie. Każdy przycisk wymaga też własnego uprawnienia.
 
+**Przyciski admina i uprawnienia.** Najpierw potrzebne jest `ibeconomy.menu.admin` (bez niego nie ma przycisku **Zarządzanie** i `/ibmenu admin` się nie otworzy), potem każdy przycisk ma swoje uprawnienie — brak uprawnienia, brak przycisku. `ibeconomy.admin` zawiera wszystkie (jak OP).
+
+| Przycisk | Uprawnienie |
+|---|---|
+| Gracze, Kopia zapasowa, Sprawdź aktualizacje, Przeładuj config | `ibeconomy.admin` |
+| Daj, Zabierz, Ustaw saldo | `ibeconomy.eco` |
+| Historia gracza | `ibeconomy.eco.history` |
+| Skarbiec | `ibeconomy.treasury` |
+| Hologramy | `ibeconomy.holo` |
+| Handlarze | `ibeconomy.trader.admin` |
+
+Przykład: moderator, który może tylko dawać pieniądze i oglądać historię (LuckPerms):
+```
+/lp group moder permission set ibeconomy.menu.admin true
+/lp group moder permission set ibeconomy.eco true
+/lp group moder permission set ibeconomy.eco.history true
+```
+Zobaczy **Zarządzanie**, a w nim tylko Daj / Zabierz / Ustaw saldo i Historię gracza. Aby sprawdzić samemu, zdejmij OP (`deop <nick>` w konsoli) i nadaj sobie uprawnienia. Uprawnienie przycisku zmienia się w `menu.admin.buttons.<przycisk>.permission`.
+
 **Własne przyciski** — w `config.yml` → `menu.buttons` (i `menu.admin.buttons`):
 ```yaml
 menu:

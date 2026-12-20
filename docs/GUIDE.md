@@ -1677,6 +1677,25 @@ Hologram `/ibholo create eco-event` — the running event and its time, or the n
 
 **Admin section** — `/ibmenu admin` or the **Admin** button at the bottom (permission `ibeconomy.menu.admin`, ops have it): players (the admin player menu), give / take / set money (a form with player and amount), player history, treasury, holograms, traders, backup, update check, reload. Each button also needs its own permission, so a moderator sees only what they may use.
 
+**Admin buttons and permissions.** First the player needs `ibeconomy.menu.admin` (otherwise there is no **Admin** button and `/ibmenu admin` doesn't open), then every button has its own permission — no permission, no button. `ibeconomy.admin` includes all of them (like an op).
+
+| Button | Permission |
+|---|---|
+| Players, Backup, Check for updates, Reload config | `ibeconomy.admin` |
+| Give, Take, Set balance | `ibeconomy.eco` |
+| Player history | `ibeconomy.eco.history` |
+| Treasury | `ibeconomy.treasury` |
+| Holograms | `ibeconomy.holo` |
+| Traders | `ibeconomy.trader.admin` |
+
+Example: a moderator who may only give money and see the history (LuckPerms):
+```
+/lp group moder permission set ibeconomy.menu.admin true
+/lp group moder permission set ibeconomy.eco true
+/lp group moder permission set ibeconomy.eco.history true
+```
+He sees **Admin**, and in it only Give / Take / Set balance and Player history. To test it yourself, remove op (`deop <name>` in the console) and give yourself the permissions. A button's permission is changed in `menu.admin.buttons.<button>.permission`.
+
 **Your own buttons** — in `config.yml` → `menu.buttons` (and `menu.admin.buttons`):
 ```yaml
 menu:
