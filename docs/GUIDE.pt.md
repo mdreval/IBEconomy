@@ -32,7 +32,7 @@ Cada configuração com seu valor padrão: <a href="CONFIG.pt.md"><b>guia de con
 | [Tempo de jogo](#playtime-reward) · [Diária](#daily-reward) · [Mobs e minério](#mobs-and-ore) | | [Chaves](#case-keys) · [Prêmios](#case-prizes) · [Totens](#totems) |
 | [Minas](#mines) · [/sell](#sell) · [Prêmios do top](#top-rewards) | | **17. [Cassino](#casino)** · [Jogos](#casino-games) · [Limites](#casino-limits) · [Caça-níqueis](#casino-slots) |
 | **18. [Leilão e correio](#auction)** · [Correio e pacotes](#mail) | **19. [Missões](#quests)** · **20. [Passe de temporada](#season-pass)** | **21. [Eventos econômicos](#economy-events)** |
-| **22. [Menu principal](#main-menu)** · **23. [Menus próprios (substitui o DeluxeMenus)](#custom-menus)** | **24. [Profissões](#jobs)** · **25. [Boosters](#boosters)** | **26. [Estátuas do top](#top-statues)** · **27. [Itens de menu](#menu-items)** |
+| **22. [Menu principal](#main-menu)** · **23. [Menus próprios (substitui o DeluxeMenus)](#custom-menus)** | **24. [Profissões](#jobs)** · **25. [Boosters](#boosters)** | **26. [Estátuas do top](#top-statues)** · **27. [Itens de menu](#menu-items)** · **28. [Kits de entrada (a outra metade do ItemJoin)](#join-kits)** |
 
 > [!TIP]
 > Cada função tem sua seção em `config.yml` com `enabled: true/false`. Mude um valor e depois `/ibe reload`. Uma função desativada não registra seus comandos.
@@ -1989,13 +1989,69 @@ Clique esquerdo — comprar 1, Shift+esq. — comprar um pack (`stack`, 64 por p
 **Migrar do DeluxeMenus — 3 passos**
 1. Copie os arquivos de `plugins/DeluxeMenus/gui_menus/` para `plugins/IBEconomy/menus/`.
 2. Remova o DeluxeMenus (senão os dois querem os mesmos comandos) e reinicie (ou `/ibmenus reload`).
-3. Abra os menus com os comandos de sempre (`open_command`). Suportado: `menu_title`, `open_command`, `size`, `items`, `material` (e `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Não suportado: argumentos de menu (`args`), `[connect]` (BungeeCord) e requisitos `javascript`. Dica: troque os «compradores» feitos com `[takemoney]`/`[console] give`/`checkitem` por `shop: {buy, sell}` — 1 linha em vez de 60.
+3. Abra os menus com os comandos de sempre (`open_command`). Suportado: `menu_title`, `open_command`, `size`, `items`, `material` (e `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Desde 1.4.6 também funcionam `args` e `[connect]`. Não suportado: só requisitos `javascript` — troque por requisitos normais. Dica: troque os «compradores» feitos com `[takemoney]`/`[console] give`/`checkitem` por `shop: {buy, sell}` — 1 linha em vez de 60.
 
 **Compradores sem NPC.** A ação `trader:<modelo>` abre a loja de um modelo de comerciante direto de um menu, sem NPC, no mapa do jogador: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Preços e itens de `traders-templates.yml`.
 
 **Voltar, verificação de comandos e atualização dos menus prontos.** `[back]` volta ao menu de onde você veio, também após virar páginas; aberto por comando — ao Menu principal (`menu.home-menu`). O requisito `type: has command` + `command: hub` mostra um botão só se o servidor tiver esse comando — por exemplo, mostrar um botão de warps só se existir `/warp`.
 
 **Spawn, hub e mundos sem outros plugins.** `[action] spawn` — o comando `/spawn` se existir (CMI, EssentialsX), senão o ponto de surgimento do mundo atual (`/setworldspawn`). `[action] hub` — `/hub` se existir, senão teleporte para o mundo de `menu.hub-world` (padrão `hub`, sem diferenciar maiúsculas). `[action] world:survival` — para qualquer mundo; assim funcionam os botões do `hub.yml`. Comando inexistente — admins veem uma dica no chat. Menus prontos não editados se atualizam com o plugin; editados e apagados ficam. `example` e `shop-example` abrem só para admins (`ibeconomy.menus.admin`).
+
+**Argumentos de menu (1.4.6) — um menu em vez de dez.** Um argumento é uma palavra que o jogador digita após o comando do menu. Ela entra no menu no lugar de `{nome}`: título, nomes e descrições dos botões, ações e requisitos. Um arquivo para muitos menus iguais: `/shop ore-buyer`, `/shop farmer`.
+- `args: [category]` — a lista de nomes. `/shop farmer` → `{category}` = `farmer`.
+- Vários: `args: [target, amount]` → `/gift Steve 100`. O último pega o resto da linha.
+- Faltam palavras — o jogador vê o uso certo; `args-usage-message` — sua mensagem.
+- Abrir com argumentos: `[open] shop farmer`, `open:shop farmer` num holograma ou NPC, `open: shop farmer` num item de menu, `/ibmenus open shop <jogador|-> farmer`.
+- Páginas e `[back]` lembram os argumentos. Não chame um argumento de `player` — `{player}` já é o nome do jogador.
+- **Cuidado:** o jogador pode digitar qualquer coisa. Use argumentos em `[console]` só em menus de admin ou verifique com um requisito (`regex matches`).
+
+Exemplo 1 — uma loja para todos os compradores:
+```yaml
+# menus/shop.yml — /shop ore-buyer, /shop farmer, /shop fisher
+command: shop
+args: [category]                          # the word after /shop
+args-usage-message: "&c/shop <ore-buyer|farmer|fisher|hunter>"
+title: "&a&lShop: {category}"
+rows: 3
+items:
+  open:
+    slot: 13
+    material: CHEST
+    name: "&eOpen: {category}"
+    actions:
+      any: ["[action] trader:{category}"]
+  back:
+    slot: 22
+    material: ARROW
+    name: "&7Back"
+    actions:
+      any: ["[back]"]
+```
+
+Exemplo 2 — um menu com dois argumentos (só admins):
+```yaml
+# menus/gift.yml — /gift Steve 100  ({target} = Steve, {amount} = 100)
+command: gift
+args: [target, amount]
+permission: ibeconomy.admin
+title: "&6Gift {amount}$ to {target}?"
+rows: 3
+items:
+  yes:
+    slot: 11
+    material: LIME_WOOL
+    name: "&aYes"
+    actions:
+      any: ["[console] eco give {target} {amount}", "[close]"]
+  no:
+    slot: 15
+    material: RED_WOOL
+    name: "&cNo"
+    actions:
+      any: ["[close]"]
+```
+
+**Para outro servidor da rede (1.4.6).** `[connect] lobby` num menu (ou a ação `connect:lobby` num holograma, NPC, item de menu) manda o jogador para o servidor `lobby` da sua rede BungeeCord ou Velocity. Nada a configurar.
 
 **Bedrock.** Jogadores Bedrock (Geyser) recebem os mesmos menus como formulário com botões.
 
@@ -2265,7 +2321,7 @@ Salve e digite `/ibe reload` (ou reinicie): os jogadores recebem os itens novos 
       action: menu
 ```
 
-**O que do ItemJoin é substituído.** Os itens de menu por completo: qualquer item, nome, descrição, brilho, modelo, espaço, mundos, permissão, o que abre ou faz, proteção. **Não substitui:** dar itens comuns para ficar (kits na primeira entrada), recargas e funções raras do ItemJoin — para isso mantenha o ItemJoin ou um plugin de kits.
+**O que do ItemJoin é substituído.** Os itens de menu por completo (esta seção). Itens comuns que ficam com o jogador (kits na primeira entrada, presentes diários) — desde 1.4.6 nos [kits de entrada](#join-kits). **Não substitui:** recargas e funções raras do ItemJoin.
 
 **Migrar do ItemJoin, passo a passo**
 1. Abra `plugins/ItemJoin/items.yml` e crie um bloco em `menu-items.items` para cada item (tabela abaixo).
@@ -2310,6 +2366,69 @@ menu-items:
 - **Desligar tudo.** `menu-items.enabled: false`.
 
 → [Configurações](CONFIG.pt.md#menu-items)
+
+
+---
+
+<a id="join-kits"></a>
+## 28. Kits de entrada (a outra metade do ItemJoin)
+
+Itens comuns que **ficam com o jogador**: kit inicial, comida, ferramentas, presente VIP diário. Diferente dos itens de menu (seção 27), podem ser jogados fora, usados e guardados. Dados ao entrar e ao mudar de mundo, se o jogador está num mundo adequado e o kit é devido.
+
+**Como ativar.** O `config.yml` já tem a seção `join-kits` com dois exemplos (`starter`, `vip-daily`), desligados. Ponha `enabled: true`, mude mundos e itens, `/ibe reload`.
+
+**Como funciona**
+- `worlds` / `except-worlds` — em quais mundos (`"*"` — todos).
+- `permission` — para quem (vazio — todos; `group.vip` — o grupo VIP do LuckPerms).
+- `repeat-hours: 0` — uma vez para sempre; `24` — uma vez por dia; `168` — uma vez por semana.
+- `per-map: true` — separado em cada mapa; `false` — uma vez no servidor todo.
+- A marca «entregue» fica no banco do plugin, sobrevive a reinícios e funciona com MySQL.
+- Inventário cheio — o resto cai aos pés.
+
+**Itens e ações.** `items` — quaisquer itens, como botões dos menus: `material`, `amount`, `name`, `lore`, `enchantments`, `glow`, `model-data`, cabeças. `slot` — nesse espaço se estiver livre. `actions` — ações como nos menus. `message` — mensagem ao jogador.
+
+**Exemplo**
+```yaml
+join-kits:
+  enabled: true
+  on-world-change: true      # also check when the player changes world
+  delay-ticks: 20            # wait after join (20 = 1 s)
+  kits:
+    starter:                 # a starter kit on every map except the hub
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub, lobby, spawn]
+      per-map: true          # once on survival, once on anarchy...
+      repeat-hours: 0        # 0 — once forever
+      message: "&aYou got the starter kit!"
+      items:
+        sword:
+          material: STONE_SWORD
+          name: "&7Starter sword"
+          enchantments: ["sharpness;1"]
+        pickaxe:
+          material: STONE_PICKAXE
+          slot: 1            # into hotbar slot 2 if it's free
+        food:
+          material: BREAD
+          amount: 16
+    vip-daily:               # a daily gift for VIPs
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub]
+      repeat-hours: 24       # once a day
+      permission: group.vip
+      items:
+        apples: {material: GOLDEN_APPLE, amount: 3}
+      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+```
+
+**Comandos de admin (permissão `ibeconomy.kits.admin`)**
+- `/ibkits list` — todos os kits.
+- `/ibkits give <jogador> <kit>` — dar agora.
+- `/ibkits reset <jogador> <kit>` — limpar a marca: será dado de novo na próxima entrada.
+
+→ [Configurações](CONFIG.pt.md#join-kits)
 
 ---
 

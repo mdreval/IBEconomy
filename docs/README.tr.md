@@ -46,7 +46,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Kumarhane](GUIDE.tr.md#casino)** | [Oyunlar](GUIDE.tr.md#casino-games) · [Sınırlar ve vergi](GUIDE.tr.md#casino-limits) · [Slot makineleri](GUIDE.tr.md#casino-slots) · [Hologramlar ve NPC'ler](GUIDE.tr.md#casino-holograms) |
 | **[Açık artırma ve posta](GUIDE.tr.md#auction)** | Her haritada dolar veya yakut için `/ah`, anti-snipe ile teklifler, rütbeye göre limit ve vergi, `/mail` ve paketler |
 | **[Görevler, sezon kartı, etkinlikler](GUIDE.tr.md#quests)** | [Günlük ve haftalık görevler](GUIDE.tr.md#quests) · [Sezon kartı (ücretsiz ve VIP dal)](GUIDE.tr.md#season-pass) · [Takvime göre ekonomi etkinlikleri](GUIDE.tr.md#economy-events) |
-| **[Menüler, meslekler, güçlendiriciler, heykeller (1.4.5)](GUIDE.tr.md#custom-menus)** | [Özel menüler — DeluxeMenus dosyaları olduğu gibi çalışır](GUIDE.tr.md#custom-menus) · [NPC'de işe alımlı meslekler](GUIDE.tr.md#jobs) · [Güçlendiriciler ×2](GUIDE.tr.md#boosters) · [Sıralama heykelleri](GUIDE.tr.md#top-statues) · [Menü eşyaları](GUIDE.tr.md#menu-items) |
+| **[Menüler, meslekler, güçlendiriciler, heykeller (1.4.5)](GUIDE.tr.md#custom-menus)** | [Özel menüler — DeluxeMenus dosyaları olduğu gibi çalışır](GUIDE.tr.md#custom-menus) · [NPC'de işe alımlı meslekler](GUIDE.tr.md#jobs) · [Güçlendiriciler ×2](GUIDE.tr.md#boosters) · [Sıralama heykelleri](GUIDE.tr.md#top-statues) · [Menü eşyaları](GUIDE.tr.md#menu-items) · [Menü argümanları · [connect]](GUIDE.tr.md#custom-menus) · [Giriş kitleri](GUIDE.tr.md#join-kits) |
 
 ## Ekran görüntüleri
 
@@ -135,6 +135,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/jobs [join\|quit <job>]` | `job` | Meslekler: menü, gir, ayrıl | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Kazanç güçlendiricileri: menü, satın al; yönetici give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Sıralama heykelleri: podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | Giriş kitleri: give, reset, list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Günlük ödül | `ibeconomy.daily` |
 | `/lottery [buy [adet]]` | `lotto` | Piyango | `ibeconomy.lottery` |
 | `/bounty [list\|set <oyuncu> <miktar>\|<oyuncu>]` | `hunt` | Kelle ödülleri | `ibeconomy.bounty` |

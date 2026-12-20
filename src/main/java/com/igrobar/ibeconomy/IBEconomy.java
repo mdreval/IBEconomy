@@ -350,7 +350,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 19;
+    private static final int CONFIG_VERSION = 20;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -938,6 +938,17 @@ public final class IBEconomy extends JavaPlugin {
                 }
                 if (!added.isEmpty()) {
                     this.getLogger().info("New settings were added to config.yml: " + String.join(", ", added));
+                }
+            }
+            if (version < 20) {
+                // 1.4.6: наборы при входе (join-kits) — новый раздел целиком, примеры выключены. Значения админа не трогаются.
+                // 1.4.6: join kits (join-kits) — a whole new section, the examples are off. Admin values are untouched.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    java.util.List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, configFile,
+                            java.util.List.of("join-kits"));
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New settings were added to config.yml: " + String.join(", ", added));
+                    }
                 }
             }
             if (version < CONFIG_VERSION) {

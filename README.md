@@ -46,7 +46,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 | **[Casino](docs/GUIDE.md#casino)** | [Games](docs/GUIDE.md#casino-games) · [Limits and tax](docs/GUIDE.md#casino-limits) · [Slot machines](docs/GUIDE.md#casino-slots) · [Holograms and NPCs](docs/GUIDE.md#casino-holograms) |
 | **[Auction and mail](docs/GUIDE.md#auction)** | `/ah` per map for dollars or rubies, bids with anti-snipe, lot limit and tax by rank, `/mail` and parcels |
 | **[Quests, season pass, events](docs/GUIDE.md#quests)** | [Daily and weekly quests](docs/GUIDE.md#quests) · [Season pass (free and VIP branch)](docs/GUIDE.md#season-pass) · [Economy events by schedule](docs/GUIDE.md#economy-events) |
-| **[Menus, jobs, boosters, statues (1.4.5)](docs/GUIDE.md#custom-menus)** | [Custom menus — DeluxeMenus files work as they are](docs/GUIDE.md#custom-menus) · [Jobs with NPC hiring](docs/GUIDE.md#jobs) · [Boosters ×2](docs/GUIDE.md#boosters) · [Top statues](docs/GUIDE.md#top-statues) · [Menu items](docs/GUIDE.md#menu-items) |
+| **[Menus, jobs, boosters, statues (1.4.5)](docs/GUIDE.md#custom-menus)** | [Custom menus — DeluxeMenus files work as they are](docs/GUIDE.md#custom-menus) · [Jobs with NPC hiring](docs/GUIDE.md#jobs) · [Boosters ×2](docs/GUIDE.md#boosters) · [Top statues](docs/GUIDE.md#top-statues) · [Menu items](docs/GUIDE.md#menu-items) · [Menu arguments · [connect]](docs/GUIDE.md#custom-menus) · [Join kits](docs/GUIDE.md#join-kits) |
 
 ## Screenshots
 
@@ -135,6 +135,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/jobs [join\|quit <job>]` | `job` | Jobs: menu, join, quit | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Earning boosters: menu, buy; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Top statues: podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | Join kits: give, reset, list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Daily reward | `ibeconomy.daily` |
 | `/lottery [buy [count]]` | `lotto` | Lottery | `ibeconomy.lottery` |
 | `/bounty [list\|set <player> <amount>\|<player>]` | `hunt` | Bounties | `ibeconomy.bounty` |

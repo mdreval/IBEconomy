@@ -64,6 +64,8 @@ public final class CustomMenus extends Feature implements Listener {
 
     private final Map<String, YamlConfiguration> menus = new LinkedHashMap<>();
     private final Map<UUID, Deque<String>> history = new ConcurrentHashMap<>();
+    /** 1.4.6: аргументы открытого меню игрока ({имя} → значение). / 1.4.6: the player's open menu arguments ({name} → value). */
+    private final Map<UUID, Map<String, String>> arguments = new ConcurrentHashMap<>();
     /** Плавающие цены: «карта|МАТЕРИАЛ» → чистый объём (купили +, продали −). / Floating prices: net volume. */
     private final Map<String, Double> volume = new ConcurrentHashMap<>();
     private volatile boolean volumeChanged;
@@ -286,12 +288,14 @@ public final class CustomMenus extends Feature implements Listener {
                 String sub = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
                 switch (sub) {
                     case "open" -> {
+                        // /ibmenus open <меню> [игрок|-] [аргументы...] / /ibmenus open <menu> [player|-] [arguments...]
                         if (args.length < 2) {
                             this.send(sender, "cm-usage", "%label%", label);
                             return;
                         }
+                        String extra = args.length > 3 ? " " + String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length)) : "";
                         Player target = sender instanceof Player player ? player : null;
-                        if (args.length >= 3) {
+                        if (args.length >= 3 && !args[2].equals("-")) {
                             if (!sender.hasPermission("ibeconomy.menus.admin")) {
                                 this.send(sender, "no-permission");
                                 return;
@@ -302,7 +306,7 @@ public final class CustomMenus extends Feature implements Listener {
                                 return;
                             }
                             Player finalTarget = target;
-                            this.plugin.tasks().player(target, () -> self.open(finalTarget, args[1], true, false));
+                            this.plugin.tasks().player(target, () -> self.open(finalTarget, args[1] + extra, true, false));
                             return;
                         }
                         if (target == null) {
@@ -310,7 +314,7 @@ public final class CustomMenus extends Feature implements Listener {
                             return;
                         }
                         Player finalTarget = target;
-                        this.plugin.tasks().player(target, () -> self.open(finalTarget, args[1], false, false));
+                        this.plugin.tasks().player(target, () -> self.open(finalTarget, args[1] + extra, false, false));
                     }
                     case "reload" -> {
                         if (!sender.hasPermission("ibeconomy.menus.admin")) {
@@ -363,7 +367,9 @@ public final class CustomMenus extends Feature implements Listener {
                 @Override
                 protected void run(CommandSender sender, String label, String[] args) {
                     if (sender instanceof Player player) {
-                        this.plugin.tasks().player(player, () -> self.open(player, name, false, false));
+                        // /shop ores — слова после команды становятся аргументами меню / words after the command are the menu's arguments
+                        String line = args.length == 0 ? name : name + " " + String.join(" ", args);
+                        this.plugin.tasks().player(player, () -> self.open(player, line, false, false));
                     } else {
                         this.send(sender, "players-only");
                     }
@@ -388,12 +394,39 @@ public final class CustomMenus extends Feature implements Listener {
         if (!this.enabled || name == null) {
             return false;
         }
-        String key = name.toLowerCase(Locale.ROOT).trim();
+        String trimmed = name.trim();
+        int space = trimmed.indexOf(' ');
+        String key = (space < 0 ? trimmed : trimmed.substring(0, space)).toLowerCase(Locale.ROOT);
+        String given = space < 0 ? "" : trimmed.substring(space + 1).trim();
         YamlConfiguration menu = this.menus.get(key);
         if (menu == null) {
-            this.send(player, "cm-not-found", "%menu%", name, "%menus%", String.join(", ", this.menus.keySet()));
+            this.send(player, "cm-not-found", "%menu%", key, "%menus%", String.join(", ", this.menus.keySet()));
             return false;
         }
+        // аргументы: args: [category] — /shop ores → {category} = ores; последний берёт остаток строки
+        // arguments: args: [category] — /shop ores → {category} = ores; the last one takes the rest of the line
+        List<String> names = strings(menu, "args");
+        Map<String, String> values = new HashMap<>();
+        if (!names.isEmpty()) {
+            String[] parts = given.isEmpty() ? new String[0] : given.split("\\s+", names.size());
+            if (parts.length < names.size()) {
+                String usage = str(menu, "args-usage-message", "");
+                List<String> commands = commandsOf(menu);
+                String shown = "<" + String.join("> <", names) + ">";
+                if (usage.isBlank()) {
+                    this.send(player, "cm-args-usage", "%command%", commands.isEmpty() ? "ibmenus open " + key + " -" : commands.get(0),
+                            "%args%", shown);
+                } else {
+                    player.sendMessage(this.text(player, usage.replace("{args}", shown)));
+                }
+                return true;
+            }
+            for (int i = 0; i < names.size(); i++) {
+                values.put(names.get(i), parts[i]);
+            }
+        }
+        Map<String, String> before = this.arguments.get(player.getUniqueId());
+        this.arguments.put(player.getUniqueId(), values);
         if (!force) {
             String permission = str(menu, "permission", "");
             if (!permission.isBlank() && !player.hasPermission(permission)) {
@@ -403,24 +436,26 @@ public final class CustomMenus extends Feature implements Listener {
                 } else {
                     player.sendMessage(this.text(player, deny));
                 }
+                this.restore(player, before);
                 return true;
             }
             ConfigurationSection requirement = sub(menu, "open-requirement");
             if (requirement != null && !this.requirements(player, requirement, null)) {
+                this.restore(player, before);
                 return true;
             }
         }
         View current = player.getOpenInventory().getTopInventory().getHolder() instanceof View view ? view : null;
         Deque<String> stack = this.history.computeIfAbsent(player.getUniqueId(), uuid -> new ArrayDeque<>());
-        if (fromMenu && current != null && !current.name.equals(key)) {
-            stack.push(current.name);
+        if (fromMenu && current != null && !(current.name.equals(key) && current.args.equals(given))) {
+            stack.push(current.args.isEmpty() ? current.name : current.name + " " + current.args);
             while (stack.size() > 20) {
                 stack.removeLast();
             }
         } else if (!fromMenu) {
             stack.clear();
         }
-        View view = new View(this, key, menu, player, Math.max(0, page));
+        View view = new View(this, key, given, menu, player, Math.max(0, page));
         view.render();
         view.switching = current != null;
         player.openInventory(view.inventory);
@@ -451,6 +486,7 @@ public final class CustomMenus extends Feature implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         this.history.remove(event.getPlayer().getUniqueId());
+        this.arguments.remove(event.getPlayer().getUniqueId());
     }
 
     // ------------------------------------------------------------------ the view
@@ -459,6 +495,8 @@ public final class CustomMenus extends Feature implements Listener {
     static final class View implements MenuHolder {
         final CustomMenus owner;
         final String name;
+        /** Аргументы, с которыми открыто (для страниц и «назад»). / The arguments it was opened with (for pages and back). */
+        final String args;
         final YamlConfiguration menu;
         final Player player;
         final Inventory inventory;
@@ -467,9 +505,10 @@ public final class CustomMenus extends Feature implements Listener {
         int pages = 1;
         boolean switching;
 
-        View(CustomMenus owner, String name, YamlConfiguration menu, Player player, int page) {
+        View(CustomMenus owner, String name, String args, YamlConfiguration menu, Player player, int page) {
             this.owner = owner;
             this.name = name;
+            this.args = args;
             this.menu = menu;
             this.player = player;
             int size = integer(menu, "size", 0);
@@ -632,10 +671,32 @@ public final class CustomMenus extends Feature implements Listener {
         String language = this.plugin.lang().languageOf(player);
         String result = Traders.translate(raw, key -> this.plugin.lang().raw(language, key));
         if (player != null) {
+            result = this.args(player, result);
             result = this.own(player, result.replace("%player%", player.getName()).replace("{player}", player.getName()));
             result = Papi.apply(player, result);
         }
         return Text.color(result);
+    }
+
+    /** {имя} → значение аргумента открытого меню. / {name} → the open menu's argument value. */
+    private String args(Player player, String text) {
+        Map<String, String> values = this.arguments.get(player.getUniqueId());
+        if (values == null || values.isEmpty() || text.indexOf('{') < 0) {
+            return text;
+        }
+        String result = text;
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            result = result.replace("{" + entry.getKey() + "}", entry.getValue());
+        }
+        return result;
+    }
+
+    private void restore(Player player, Map<String, String> before) {
+        if (before == null) {
+            this.arguments.remove(player.getUniqueId());
+        } else {
+            this.arguments.put(player.getUniqueId(), before);
+        }
     }
 
     /** Свои %ibeco_…% — работают и без PlaceholderAPI. / Our own %ibeco_…% — work without PlaceholderAPI too. */
@@ -1040,7 +1101,7 @@ public final class CustomMenus extends Feature implements Listener {
     }
 
     private String apply(Player player, String raw) {
-        String text = raw == null ? "" : raw.replace("%player%", player.getName()).replace("{player}", player.getName());
+        String text = raw == null ? "" : this.args(player, raw).replace("%player%", player.getName()).replace("{player}", player.getName());
         return Papi.apply(player, this.own(player, text));
     }
 
@@ -1140,6 +1201,7 @@ public final class CustomMenus extends Feature implements Listener {
                 }
             }
             case "open", "openguimenu", "openmenu", "menu" -> this.open(player, filled.trim(), false, true);
+            case "connect", "server" -> Actions.connect(this.plugin, player, filled.trim());
             case "back" -> {
                 Deque<String> stack = this.history.get(player.getUniqueId());
                 String previous = stack == null ? null : stack.poll();
@@ -1161,12 +1223,12 @@ public final class CustomMenus extends Feature implements Listener {
             }
             case "next-page", "nextpage" -> {
                 if (view != null && view.page + 1 < view.pages) {
-                    this.open(player, view.name, true, true, view.page + 1); // история сохраняется / history kept
+                    this.open(player, view.args.isEmpty() ? view.name : view.name + " " + view.args, true, true, view.page + 1); // история сохраняется / history kept
                 }
             }
             case "prev-page", "previous-page", "prevpage", "previouspage" -> {
                 if (view != null && view.page > 0) {
-                    this.open(player, view.name, true, true, view.page - 1);
+                    this.open(player, view.args.isEmpty() ? view.name : view.name + " " + view.args, true, true, view.page - 1);
                 }
             }
             case "action", "ib" -> {
@@ -1188,7 +1250,6 @@ public final class CustomMenus extends Feature implements Listener {
                     player.giveExp(signed);
                 }
             }
-            case "connect" -> this.plugin.getLogger().fine("[connect] is not supported: " + filled);
             default -> player.performCommand(filled);
         }
     }

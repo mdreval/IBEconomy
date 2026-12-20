@@ -32,7 +32,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
 | **18. [Açık artırma ve posta](#auction)** · [Posta ve paketler](#mail) | **19. [Görevler](#quests)** · **20. [Sezon kartı](#season-pass)** | **21. [Ekonomi etkinlikleri](#economy-events)** |
-| **22. [Ana menü](#main-menu)** · **23. [Özel menüler (DeluxeMenus yerine)](#custom-menus)** | **24. [Meslekler](#jobs)** · **25. [Güçlendiriciler](#boosters)** | **26. [Sıralama heykelleri](#top-statues)** · **27. [Menü eşyaları](#menu-items)** |
+| **22. [Ana menü](#main-menu)** · **23. [Özel menüler (DeluxeMenus yerine)](#custom-menus)** | **24. [Meslekler](#jobs)** · **25. [Güçlendiriciler](#boosters)** | **26. [Sıralama heykelleri](#top-statues)** · **27. [Menü eşyaları](#menu-items)** · **28. [Giriş kitleri (ItemJoin'in diğer yarısı)](#join-kits)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -1989,13 +1989,69 @@ Sol tık — 1 al, Shift+sol — bir yığın al (`stack`, varsayılan 64), sağ
 **DeluxeMenus'tan geçiş — 3 adım**
 1. `plugins/DeluxeMenus/gui_menus/` içindeki dosyaları `plugins/IBEconomy/menus/` içine kopyala.
 2. DeluxeMenus'u kaldır (yoksa ikisi de aynı komutları ister) ve yeniden başlat (veya `/ibmenus reload`).
-3. Menüleri alışık olduğun komutlarla aç (`open_command`). Desteklenen: `menu_title`, `open_command`, `size`, `items`, `material` (ve `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Desteklenmeyen: menü argümanları (`args`), `[connect]` (BungeeCord) ve `javascript` koşulları. İpucu: `[takemoney]`/`[console] give`/`checkitem` ile yapılmış «alıcıları» `shop: {buy, sell}` ile değiştir — 60 satır yerine 1.
+3. Menüleri alışık olduğun komutlarla aç (`open_command`). Desteklenen: `menu_title`, `open_command`, `size`, `items`, `material` (ve `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. 1.4.6'dan beri `args` ve `[connect]` da çalışır. Desteklenmeyen: yalnızca `javascript` koşulları — normal koşullarla değiştir. İpucu: `[takemoney]`/`[console] give`/`checkitem` ile yapılmış «alıcıları» `shop: {buy, sell}` ile değiştir — 60 satır yerine 1.
 
 **NPC'siz alıcılar.** `trader:<şablon>` eylemi bir tüccar şablonunun mağazasını NPC olmadan, oyuncunun haritasında, menüden açar: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Fiyatlar ve ürünler `traders-templates.yml`den.
 
 **Geri, komut kontrolü ve hazır menü güncellemeleri.** `[back]` geldiğin menüye döner, sayfa çevirdikten sonra da; komutla açıldıysa Ana menüye (`menu.home-menu`). `type: has command` + `command: hub` koşulu düğmeyi yalnızca sunucuda o komut varsa gösterir — örneğin warp düğmesini yalnızca `/warp` varsa göstermek için.
 
 **Başka eklenti olmadan spawn, hub ve dünyalar.** `[action] spawn` — varsa `/spawn` komutu (CMI, EssentialsX), yoksa mevcut dünyanın doğma noktası (`/setworldspawn`). `[action] hub` — varsa `/hub`, yoksa `menu.hub-world` dünyasına ışınlanma (varsayılan `hub`, büyük/küçük harf fark etmez). `[action] world:survival` — herhangi bir dünyaya; `hub.yml` düğmeleri böyle çalışır. Komut yoksa adminler sohbette ipucu görür. Düzenlemediğin hazır menüler eklentiyle güncellenir; düzenlenen ve silinenlere dokunulmaz. `example` ve `shop-example` yalnızca adminlere açılır (`ibeconomy.menus.admin`).
+
+**Menü argümanları (1.4.6) — on menü yerine bir menü.** Argüman, oyuncunun menü komutundan sonra yazdığı kelimedir. Menüde `{ad}` yerine geçer: başlık, düğme adları ve açıklamaları, eylemler ve koşullar. Bir dosya birçok aynı menüye hizmet eder: `/shop ore-buyer`, `/shop farmer`.
+- `args: [category]` — argüman adları. `/shop farmer` → `{category}` = `farmer`.
+- Birden çok: `args: [target, amount]` → `/gift Steve 100`. Sonuncusu satırın kalanını alır.
+- Kelime eksikse oyuncu doğru kullanımı görür; `args-usage-message` — kendi mesajın.
+- Argümanla aç: `[open] shop farmer`, hologram ya da NPC'de `open:shop farmer`, menü eşyasında `open: shop farmer`, `/ibmenus open shop <oyuncu|-> farmer`.
+- Sayfalar ve `[back]` argümanları hatırlar. Bir argümana `player` deme — `{player}` zaten oyuncu adıdır.
+- **Dikkat:** oyuncu her şeyi yazabilir. `[console]` içinde argümanı yalnızca admin menülerinde kullan ya da koşulla kontrol et (`regex matches`).
+
+Örnek 1 — tüm alıcılar için tek mağaza:
+```yaml
+# menus/shop.yml — /shop ore-buyer, /shop farmer, /shop fisher
+command: shop
+args: [category]                          # the word after /shop
+args-usage-message: "&c/shop <ore-buyer|farmer|fisher|hunter>"
+title: "&a&lShop: {category}"
+rows: 3
+items:
+  open:
+    slot: 13
+    material: CHEST
+    name: "&eOpen: {category}"
+    actions:
+      any: ["[action] trader:{category}"]
+  back:
+    slot: 22
+    material: ARROW
+    name: "&7Back"
+    actions:
+      any: ["[back]"]
+```
+
+Örnek 2 — iki argümanlı menü (yalnızca adminler):
+```yaml
+# menus/gift.yml — /gift Steve 100  ({target} = Steve, {amount} = 100)
+command: gift
+args: [target, amount]
+permission: ibeconomy.admin
+title: "&6Gift {amount}$ to {target}?"
+rows: 3
+items:
+  yes:
+    slot: 11
+    material: LIME_WOOL
+    name: "&aYes"
+    actions:
+      any: ["[console] eco give {target} {amount}", "[close]"]
+  no:
+    slot: 15
+    material: RED_WOOL
+    name: "&cNo"
+    actions:
+      any: ["[close]"]
+```
+
+**Ağdaki başka bir sunucuya (1.4.6).** Menüde `[connect] lobby` (ya da hologram, NPC, menü eşyasında `connect:lobby` eylemi) oyuncuyu BungeeCord veya Velocity ağındaki `lobby` sunucusuna gönderir. Ayar gerekmez.
 
 **Bedrock.** Bedrock oyuncuları (Geyser) aynı menüleri düğmeli form olarak görür.
 
@@ -2265,7 +2321,7 @@ Kaydet ve `/ibe reload` yaz (ya da yeniden başlat) — oyuncular yeni eşyalar�
       action: menu
 ```
 
-**ItemJoin'in nesi karşılanır.** Menü eşyaları tamamen: her eşya, ad, açıklama, parıltı, model, yuva, dünyalar, izin, ne açtığı ya da yaptığı, koruma. **Karşılanmaz:** kalıcı normal eşya verme (ilk giriş kitleri), bekleme süreleri ve nadir ItemJoin özellikleri — bunlar için ItemJoin'i ya da bir kit eklentisini tut.
+**ItemJoin'in nesi karşılanır.** Menü eşyaları tamamen (bu bölüm). Oyuncuda kalan normal eşyalar (ilk giriş kitleri, günlük hediyeler) — 1.4.6'dan beri [giriş kitlerinde](#join-kits). **Karşılanmaz:** bekleme süreleri ve nadir ItemJoin özellikleri.
 
 **ItemJoin'den geçiş — adım adım**
 1. `plugins/ItemJoin/items.yml` dosyasını aç ve her eşya için `menu-items.items` içinde bir blok yap (aşağıdaki tablo).
@@ -2310,6 +2366,69 @@ menu-items:
 - **Hepsini kapat.** `menu-items.enabled: false`.
 
 → [Ayarlar](CONFIG.tr.md#menu-items)
+
+
+---
+
+<a id="join-kits"></a>
+## 28. Giriş kitleri (ItemJoin'in diğer yarısı)
+
+**Oyuncuda kalan** normal eşyalar — başlangıç kiti, yiyecek, aletler, günlük VIP hediyesi. Menü eşyalarından (bölüm 27) farklı olarak atılabilir, kullanılabilir, sandığa konabilir. Girişte ve dünya değişiminde, oyuncu uygun dünyadaysa ve kit zamanı geldiyse verilir.
+
+**Nasıl açılır.** `config.yml` içinde iki örnekli (`starter`, `vip-daily`) `join-kits` bölümü zaten var, kapalı. `enabled: true` yap, dünyaları ve eşyaları değiştir, `/ibe reload`.
+
+**Nasıl çalışır**
+- `worlds` / `except-worlds` — hangi dünyalar (`"*"` — tümü).
+- `permission` — kime (boş — herkese; `group.vip` — LuckPerms VIP grubu).
+- `repeat-hours: 0` — bir kez, sonsuza dek; `24` — günde bir; `168` — haftada bir.
+- `per-map: true` — her haritada ayrı; `false` — tüm sunucuda bir kez.
+- «Verildi» işareti eklenti veritabanında tutulur, yeniden başlatmadan etkilenmez ve MySQL ile çalışır.
+- Envanter doluysa kalanı ayağa düşer.
+
+**Eşyalar ve eylemler.** `items` — menü düğmeleri gibi her eşya: `material`, `amount`, `name`, `lore`, `enchantments`, `glow`, `model-data`, kafalar. `slot` — boşsa bu yuvaya. `actions` — menülerdeki gibi eylemler. `message` — oyuncuya mesaj.
+
+**Örnek**
+```yaml
+join-kits:
+  enabled: true
+  on-world-change: true      # also check when the player changes world
+  delay-ticks: 20            # wait after join (20 = 1 s)
+  kits:
+    starter:                 # a starter kit on every map except the hub
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub, lobby, spawn]
+      per-map: true          # once on survival, once on anarchy...
+      repeat-hours: 0        # 0 — once forever
+      message: "&aYou got the starter kit!"
+      items:
+        sword:
+          material: STONE_SWORD
+          name: "&7Starter sword"
+          enchantments: ["sharpness;1"]
+        pickaxe:
+          material: STONE_PICKAXE
+          slot: 1            # into hotbar slot 2 if it's free
+        food:
+          material: BREAD
+          amount: 16
+    vip-daily:               # a daily gift for VIPs
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub]
+      repeat-hours: 24       # once a day
+      permission: group.vip
+      items:
+        apples: {material: GOLDEN_APPLE, amount: 3}
+      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+```
+
+**Admin komutları (izin `ibeconomy.kits.admin`)**
+- `/ibkits list` — tüm kitler.
+- `/ibkits give <oyuncu> <kit>` — hemen ver.
+- `/ibkits reset <oyuncu> <kit>` — işareti sil: bir sonraki girişte yeniden verilir.
+
+→ [Ayarlar](CONFIG.tr.md#join-kits)
 
 ---
 

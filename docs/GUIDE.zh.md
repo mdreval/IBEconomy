@@ -32,7 +32,7 @@
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | **17. [赌场](#casino)** · [游戏](#casino-games) · [限制](#casino-limits) · [老虎机](#casino-slots) |
 | **18. [拍卖行和邮箱](#auction)** · [邮箱和包裹](#mail) | **19. [任务](#quests)** · **20. [赛季通行证](#season-pass)** | **21. [经济活动](#economy-events)** |
-| **22. [主菜单](#main-menu)** · **23. [自定义菜单（替代 DeluxeMenus）](#custom-menus)** | **24. [职业](#jobs)** · **25. [加成](#boosters)** | **26. [排行雕像](#top-statues)** · **27. [菜单物品](#menu-items)** |
+| **22. [主菜单](#main-menu)** · **23. [自定义菜单（替代 DeluxeMenus）](#custom-menus)** | **24. [职业](#jobs)** · **25. [加成](#boosters)** | **26. [排行雕像](#top-statues)** · **27. [菜单物品](#menu-items)** · **28. [进入礼包（ItemJoin 的另一半）](#join-kits)** |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -1989,13 +1989,69 @@ items:
 **从 DeluxeMenus 迁移——3 步**
 1. 把 `plugins/DeluxeMenus/gui_menus/` 里的文件复制到 `plugins/IBEconomy/menus/`。
 2. 删除 DeluxeMenus（否则两者会争夺相同命令），重启（或 `/ibmenus reload`）。
-3. 用原来的命令（`open_command`）打开菜单。支持：`menu_title`、`open_command`、`size`、`items`、`material`（及 `basehead-`）、`slot`/`slots`、`display_name`、`lore`、`left_click_commands`、`right_click_commands`、`shift_*`、`middle_click_commands`、`*_requirement`、`view_requirement`、`open_requirement`、`priority`、`[player]`、`[console]`、`[message]`、`[openguimenu]`、`[close]`、`[refresh]`、`[sound]`、`[takemoney]`、`[givemoney]`、`<delay=>`。不支持：菜单参数（`args`）、`[connect]`（BungeeCord）和 `javascript` 条件。建议：用 `[takemoney]`/`[console] give`/`checkitem` 做的「收购」商品改成 `shop: {buy, sell}`——1 行代替 60 行。
+3. 用原来的命令（`open_command`）打开菜单。支持：`menu_title`、`open_command`、`size`、`items`、`material`（及 `basehead-`）、`slot`/`slots`、`display_name`、`lore`、`left_click_commands`、`right_click_commands`、`shift_*`、`middle_click_commands`、`*_requirement`、`view_requirement`、`open_requirement`、`priority`、`[player]`、`[console]`、`[message]`、`[openguimenu]`、`[close]`、`[refresh]`、`[sound]`、`[takemoney]`、`[givemoney]`、`<delay=>`。自 1.4.6 起 `args` 和 `[connect]` 也可用。不支持：只有 `javascript` 条件——请改用普通条件。建议：用 `[takemoney]`/`[console] give`/`checkitem` 做的「收购」商品改成 `shop: {buy, sell}`——1 行代替 60 行。
 
 **无需 NPC 的收购商。** 动作 `trader:<模板>` 可直接从菜单打开商人模板的商店，无需 NPC，按玩家所在地图结算：`[action] trader:ore-buyer`、`trader:farmer`、`trader:fisher`、`trader:hunter`、`trader:lumberjack`、`trader:blacksmith`。价格和商品来自 `traders-templates.yml`。
 
 **返回、命令检查与现成菜单更新。** `[back]` 返回来源菜单，翻页后也一样；用命令打开的菜单则返回主菜单（`menu.home-menu`）。条件 `type: has command` + `command: hub` 仅在服务器有该命令时显示按钮——例如仅在存在 `/warp` 时显示传送点按钮。
 
 **无需其他插件的出生点、大厅和世界。** `[action] spawn`——有 `/spawn` 命令（CMI、EssentialsX）就用它，否则传送到当前世界出生点（用 `/setworldspawn` 设置）。`[action] hub`——有 `/hub` 就用它，否则传送到 `menu.hub-world` 中的世界（默认 `hub`，不区分大小写）。`[action] world:survival`——前往任意世界；`hub.yml` 的世界按钮即如此。按钮命令不存在时，管理员会在聊天中看到提示。未修改的现成菜单会随插件更新；修改或删除的不会被动。`example` 与 `shop-example` 仅对管理员开放（`ibeconomy.menus.admin`）。
+
+**菜单参数（1.4.6）——一个菜单代替十个。** 参数是玩家在菜单命令后输入的词。它会替换菜单中的 `{名称}`：窗口标题、按钮名称和描述、动作和条件。一个文件即可服务多个相同的菜单：`/shop ore-buyer`、`/shop farmer`。
+- `args: [category]`——参数名列表。`/shop farmer` → `{category}` = `farmer`。
+- 多个参数：`args: [target, amount]` → `/gift Steve 100`。最后一个参数取该行剩余部分。
+- 词数不够——玩家会看到正确用法；`args-usage-message`——自定义提示。
+- 带参数打开：其他菜单中的 `[open] shop farmer`、全息图或 NPC 上的 `open:shop farmer`、菜单物品的 `open: shop farmer`、`/ibmenus open shop <玩家|-> farmer`。
+- 翻页和 `[back]` 会记住参数。不要把参数命名为 `player`——`{player}` 已表示玩家名。
+- **注意：** 玩家可以输入任何内容。只在管理员菜单中把参数放进 `[console]`，或用条件（`regex matches`）检查。
+
+示例 1——一个商店对应所有收购商：
+```yaml
+# menus/shop.yml — /shop ore-buyer, /shop farmer, /shop fisher
+command: shop
+args: [category]                          # the word after /shop
+args-usage-message: "&c/shop <ore-buyer|farmer|fisher|hunter>"
+title: "&a&lShop: {category}"
+rows: 3
+items:
+  open:
+    slot: 13
+    material: CHEST
+    name: "&eOpen: {category}"
+    actions:
+      any: ["[action] trader:{category}"]
+  back:
+    slot: 22
+    material: ARROW
+    name: "&7Back"
+    actions:
+      any: ["[back]"]
+```
+
+示例 2——带两个参数的菜单（仅管理员）：
+```yaml
+# menus/gift.yml — /gift Steve 100  ({target} = Steve, {amount} = 100)
+command: gift
+args: [target, amount]
+permission: ibeconomy.admin
+title: "&6Gift {amount}$ to {target}?"
+rows: 3
+items:
+  yes:
+    slot: 11
+    material: LIME_WOOL
+    name: "&aYes"
+    actions:
+      any: ["[console] eco give {target} {amount}", "[close]"]
+  no:
+    slot: 15
+    material: RED_WOOL
+    name: "&cNo"
+    actions:
+      any: ["[close]"]
+```
+
+**前往网络中的其他服务器（1.4.6）。** 菜单中的 `[connect] lobby`（或全息图、NPC、菜单物品上的 `connect:lobby` 动作）会把玩家送到 BungeeCord 或 Velocity 网络中的 `lobby` 服务器。无需任何设置。
 
 **Bedrock。** Bedrock 玩家（Geyser）会以带按钮的表单形式看到同样的菜单。
 
@@ -2265,7 +2321,7 @@ menu-items:
       action: menu
 ```
 
-**替代了 ItemJoin 的哪些功能。** 菜单物品完全替代：任意物品、名称、描述、发光、模型、格子、世界、权限、打开或执行的内容、保护。**不替代：** 发放可保留的普通物品（首次进入礼包）、冷却及 ItemJoin 的少见功能——需要的话为此保留 ItemJoin 或礼包插件。
+**替代了 ItemJoin 的哪些功能。** 菜单物品完全替代（本节）。留在玩家身上的普通物品（首次进入礼包、每日礼物）——自 1.4.6 起见[进入礼包](#join-kits)。**不替代：** 冷却及 ItemJoin 的少见功能。
 
 **从 ItemJoin 迁移——逐步说明**
 1. 打开 `plugins/ItemJoin/items.yml`，按下表为每个物品在 `menu-items.items` 中建一个块。
@@ -2310,6 +2366,69 @@ menu-items:
 - **全部关闭。** `menu-items.enabled: false`。
 
 → [设置](CONFIG.zh.md#menu-items)
+
+
+---
+
+<a id="join-kits"></a>
+## 28. 进入礼包（ItemJoin 的另一半）
+
+**留在玩家身上**的普通物品——新手礼包、食物、工具、每日 VIP 礼物。与菜单物品（第 27 节）不同，它们可以丢弃、使用、放进箱子。玩家进入或切换世界时，若在合适的世界且礼包到期，即发放。
+
+**如何开启。** `config.yml` 中已有 `join-kits` 段，含两个示例（`starter`、`vip-daily`），默认关闭。设为 `enabled: true`，修改世界和物品，`/ibe reload`。
+
+**工作方式**
+- `worlds` / `except-worlds`——在哪些世界发放（`"*"`——全部）。
+- `permission`——发给谁（空——所有人；`group.vip`——LuckPerms 的 VIP 组）。
+- `repeat-hours: 0`——永久一次；`24`——每天一次；`168`——每周一次。
+- `per-map: true`——每张地图分别一次；`false`——全服一次。
+- 「已发放」标记存于插件数据库，重启不丢，支持 MySQL 多服。
+- 背包满时多余物品掉在脚下。
+
+**物品与动作.** `items`——任意物品，写法同菜单按钮：`material`、`amount`、`name`、`lore`、`enchantments`、`glow`、`model-data`、头颅。`slot`——若该格为空则放入。`actions`——与菜单相同的动作。`message`——给玩家的消息。
+
+**示例**
+```yaml
+join-kits:
+  enabled: true
+  on-world-change: true      # also check when the player changes world
+  delay-ticks: 20            # wait after join (20 = 1 s)
+  kits:
+    starter:                 # a starter kit on every map except the hub
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub, lobby, spawn]
+      per-map: true          # once on survival, once on anarchy...
+      repeat-hours: 0        # 0 — once forever
+      message: "&aYou got the starter kit!"
+      items:
+        sword:
+          material: STONE_SWORD
+          name: "&7Starter sword"
+          enchantments: ["sharpness;1"]
+        pickaxe:
+          material: STONE_PICKAXE
+          slot: 1            # into hotbar slot 2 if it's free
+        food:
+          material: BREAD
+          amount: 16
+    vip-daily:               # a daily gift for VIPs
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub]
+      repeat-hours: 24       # once a day
+      permission: group.vip
+      items:
+        apples: {material: GOLDEN_APPLE, amount: 3}
+      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+```
+
+**管理员命令（权限 `ibeconomy.kits.admin`）**
+- `/ibkits list`——所有礼包。
+- `/ibkits give <玩家> <礼包>`——立即发放。
+- `/ibkits reset <玩家> <礼包>`——清除标记：下次进入时再次发放。
+
+→ [设置](CONFIG.zh.md#join-kits)
 
 ---
 

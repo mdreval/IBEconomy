@@ -1062,6 +1062,20 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Replace old ItemJoin items; game modes without items. |
 | `menu-items.items.<id>` | `hub, main` | worlds ("*" — others), except-worlds, slot, material, name, lore, glow, model-data, open (menu) or action, permission. |
 
+<a id="join-kits"></a>
+## Join kits (the other half of ItemJoin) (1.4.6)
+
+[How it looks](GUIDE.md#join-kits).
+
+| Setting | Default | What it does |
+|---|---|---|
+| `join-kits.enabled` | `true` | On/off. |
+| `join-kits.on-world-change / delay-ticks` | `true / 20` | Also check on world change; delay after join (20 = 1 s). |
+| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | Where the kit is given (world names, "*" — all). |
+| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0 — once forever, 24 — once a day; per-map — separately on every map. |
+| `join-kits.kits.<id>.permission / message` | `""` | Who gets it (empty — everyone); a message to the player. |
+| `join-kits.kits.<id>.items / actions` | `—` | Items (material, amount, name, lore, enchantments, glow, model-data, slot) and actions as in custom menus. |
+
 <a id="promotions"></a>
 ## Shop promotions and /sell prices
 

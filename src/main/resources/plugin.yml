@@ -61,6 +61,7 @@ permissions:
       ibeconomy.menus.admin: true
       ibeconomy.booster.admin: true
       ibeconomy.statues.admin: true
+      ibeconomy.kits.admin: true
       ibeconomy.sign.create.buy: true
       ibeconomy.sign.create.sell: true
       ibeconomy.sign.create.sellall: true
@@ -377,4 +378,7 @@ permissions:
     default: false
   ibeconomy.statues.admin:
     description: /ibstatue — top statues (1.4.5)
+    default: op
+  ibeconomy.kits.admin:
+    description: /ibkits — join kits (1.4.6)
     default: op

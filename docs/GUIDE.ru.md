@@ -32,7 +32,7 @@
 | [За онлайн](#playtime-reward) · [Ежедневная](#daily-reward) · [Мобы и руда](#mobs-and-ore) | | [Ключи](#case-keys) · [Призы](#case-prizes) · [Тотемы](#totems) |
 | [Шахты](#mines) · [/sell](#sell) · [Награды за топ](#top-rewards) | | **17. [Казино](#casino)** · [Игры](#casino-games) · [Лимиты](#casino-limits) · [Слоты](#casino-slots) |
 | **18. [Аукцион и почта](#auction)** · [Почта и посылки](#mail) | **19. [Задания](#quests)** · **20. [Сезонный пропуск](#season-pass)** | **21. [Экономические ивенты](#economy-events)** |
-| **22. [Главное меню](#main-menu)** · **23. [Свои меню (замена DeluxeMenus)](#custom-menus)** | **24. [Профессии](#jobs)** · **25. [Бустеры](#boosters)** | **26. [Статуи топа](#top-statues)** · **27. [Предметы-меню](#menu-items)** |
+| **22. [Главное меню](#main-menu)** · **23. [Свои меню (замена DeluxeMenus)](#custom-menus)** | **24. [Профессии](#jobs)** · **25. [Бустеры](#boosters)** | **26. [Статуи топа](#top-statues)** · **27. [Предметы-меню](#menu-items)** · **28. [Наборы при входе (вторая половина ItemJoin)](#join-kits)** |
 
 > [!TIP]
 > У каждой функции свой раздел в `config.yml` с `enabled: true/false`. Поменяли значение — введите `/ibe reload`. Выключенная функция не регистрирует команды.
@@ -1996,13 +1996,69 @@ items:
 **Переезд с DeluxeMenus — 3 шага**
 1. Скопируйте файлы из `plugins/DeluxeMenus/gui_menus/` в `plugins/IBEconomy/menus/`.
 2. Удалите DeluxeMenus (иначе обе программы захотят одни и те же команды) и перезапустите сервер (или `/ibmenus reload`).
-3. Откройте меню их обычными командами (`open_command`). Работает: `menu_title`, `open_command`, `size`, `items`, `material` (и `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `update`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Чего нет: аргументы меню (`args`), `[connect]` (BungeeCord) и `javascript`-условия — их нужно переписать. Совет: товары-«скупщики» с `[takemoney]`/`[console] give`/`checkitem` замените на `shop: {buy, sell}` — 1 строка вместо 60.
+3. Откройте меню их обычными командами (`open_command`). Работает: `menu_title`, `open_command`, `size`, `items`, `material` (и `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `update`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. С 1.4.6 работают и `args`, и `[connect]`. Чего нет: только `javascript`-условия — замените их обычными условиями. Совет: товары-«скупщики» с `[takemoney]`/`[console] give`/`checkitem` замените на `shop: {buy, sell}` — 1 строка вместо 60.
 
 **Скупщики без NPC.** Действие `trader:<заготовка>` открывает магазин заготовки торговца прямо из меню, без NPC, на карте, где стоит игрок: `[action] trader:ore-buyer` (руда), `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Цены и товары — из `traders-templates.yml`, плавающие цены работают. `trader:<id>` поставленного NPC открывает его магазин.
 
 **Назад, проверка команд и обновление готовых меню.** `[back]` возвращает в меню, откуда пришли, и после листания страниц тоже; если меню открыли командой, `[back]` ведёт в Главное меню (`menu.home-menu`). Условие `type: has command` + `command: hub` показывает кнопку, только если на сервере есть такая команда — например, чтобы показать кнопку варпов только при наличии `/warp`.
 
 **Спавн, хаб и миры без других плагинов.** `[action] spawn` — команда `/spawn`, если она есть (CMI, EssentialsX), иначе точка появления текущего мира (поставьте её командой `/setworldspawn`). `[action] hub` — команда `/hub`, если есть, иначе телепорт в мир из `menu.hub-world` (по умолчанию `hub`, регистр не важен). `[action] world:survival` — в любой мир на его точку появления; так сделаны кнопки миров в `hub.yml`. Нет такого мира — игрок увидит список миров сервера. Если кнопка запускает команду, которой нет, админ увидит подсказку в чате. Готовые меню (`main`, `hub`, `shop-example`, `example`), которые вы не правили, обновляются вместе с плагином; правленые и удалённые не трогаются. Примеры `example` и `shop-example` открываются только админам (`ibeconomy.menus.admin`).
+
+**Аргументы меню (1.4.6) — одно меню вместо десяти.** Аргумент — это слово, которое игрок пишет после команды меню. Оно подставляется внутрь меню вместо `{имя}`: в название окна, названия и описания кнопок, действия и условия. Так один файл обслуживает много одинаковых меню: `/shop ore-buyer`, `/shop farmer`, `/shop fisher`.
+- `args: [category]` — список имён аргументов. `/shop farmer` → `{category}` = `farmer`.
+- Несколько: `args: [target, amount]` → `/gift Steve 100`. Последний аргумент забирает остаток строки (`/note Привет всем` → одно `{text}`).
+- Слов не хватает — игрок увидит правильную команду; `args-usage-message: "&c/shop <...>"` — своё сообщение (`{args}` — список аргументов).
+- Открыть с аргументами: `[open] shop farmer` в другом меню, `open:shop farmer` на голограмме, NPC или кнопке `/ibmenu`, `open: shop farmer` у предмета-меню, из консоли `/ibmenus open shop <игрок> farmer` (себе — `/ibmenus open shop - farmer`).
+- Листание страниц и `[back]` помнят аргументы. Не называйте аргумент `player` — `{player}` уже значит ник игрока.
+- **Осторожно:** игрок может написать после команды что угодно. Подставляйте аргумент в `[console]` только в меню для админов (`permission:`) или проверяйте его условием (`regex matches`).
+
+Пример 1 — один магазин на всех скупщиков:
+```yaml
+# menus/shop.yml — /shop ore-buyer, /shop farmer, /shop fisher
+command: shop
+args: [category]                          # the word after /shop
+args-usage-message: "&c/shop <ore-buyer|farmer|fisher|hunter>"
+title: "&a&lShop: {category}"
+rows: 3
+items:
+  open:
+    slot: 13
+    material: CHEST
+    name: "&eOpen: {category}"
+    actions:
+      any: ["[action] trader:{category}"]
+  back:
+    slot: 22
+    material: ARROW
+    name: "&7Back"
+    actions:
+      any: ["[back]"]
+```
+
+Пример 2 — меню с двумя аргументами (только для админов):
+```yaml
+# menus/gift.yml — /gift Steve 100  ({target} = Steve, {amount} = 100)
+command: gift
+args: [target, amount]
+permission: ibeconomy.admin
+title: "&6Gift {amount}$ to {target}?"
+rows: 3
+items:
+  yes:
+    slot: 11
+    material: LIME_WOOL
+    name: "&aYes"
+    actions:
+      any: ["[console] eco give {target} {amount}", "[close]"]
+  no:
+    slot: 15
+    material: RED_WOOL
+    name: "&cNo"
+    actions:
+      any: ["[close]"]
+```
+
+**На другой сервер сети (1.4.6).** `[connect] lobby` в меню (или действие `connect:lobby` на голограмме, NPC, предмете-меню) отправляет игрока на сервер `lobby` вашей сети BungeeCord или Velocity. Имя — как в конфиге прокси. Настраивать ничего не нужно.
 
 **Bedrock.** Игроки с Bedrock (Geyser) получают те же меню формой с кнопками (если в `bedrock-menus` включено).
 
@@ -2272,7 +2328,7 @@ menu-items:
       action: menu
 ```
 
-**Что из ItemJoin заменяется.** Предметы-меню полностью: любой предмет, название, описание, свечение, модель, ячейка, миры, право, что открывает или делает, защита. **Не заменяется:** выдача обычных предметов насовсем (наборы при первом входе), перезарядка предметов и редкие функции ItemJoin — если они нужны, оставьте ItemJoin или плагин китов только для них.
+**Что из ItemJoin заменяется.** Предметы-меню — полностью (этот раздел): любой предмет, название, описание, свечение, модель, ячейка, миры, право, что открывает или делает, защита. Обычные предметы, которые остаются у игрока (наборы при первом входе, ежедневные подарки), — с 1.4.6 в [наборах при входе](#join-kits). **Не заменяется:** перезарядки предметов и редкие функции ItemJoin.
 
 **Переезд с ItemJoin — пошагово**
 1. Откройте `plugins/ItemJoin/items.yml` (или `config.yml` ItemJoin). Для каждого предмета сделайте блок в `menu-items.items` по таблице ниже.
@@ -2317,6 +2373,69 @@ menu-items:
 - **Выключить всё.** `menu-items.enabled: false` — предметы пропадут у всех при следующем входе или смене мира.
 
 → [Настройки](CONFIG.ru.md#menu-items)
+
+
+---
+
+<a id="join-kits"></a>
+## 28. Наборы при входе (вторая половина ItemJoin)
+
+Обычные предметы, которые **остаются у игрока** — набор новичка, еда, инструменты, ежедневный подарок VIP. В отличие от предметов-меню (раздел 27), их можно выбросить, использовать, положить в сундук. Выдаются при входе и при переходе в другой мир, если игрок в подходящем мире и набор ему положен.
+
+**Как включить.** В `config.yml` уже есть раздел `join-kits` с двумя примерами — `starter` и `vip-daily`, они выключены (`enabled: false`). Поставьте `enabled: true`, поменяйте миры и предметы, `/ibe reload`.
+
+**Как это работает**
+- `worlds` / `except-worlds` — в каких мирах выдавать (имена миров, `"*"` — все).
+- `permission` — кому (пусто — всем; `group.vip` — группа VIP в LuckPerms).
+- `repeat-hours: 0` — один раз навсегда; `24` — раз в сутки; `168` — раз в неделю.
+- `per-map: true` — отдельно на каждой карте (набор новичка и на выживании, и на анархии); `false` — один раз на весь сервер.
+- Отметка «выдано» хранится в базе плагина, переживает перезапуск и работает в MySQL на нескольких серверах.
+- Полный инвентарь — лишнее падает под ноги, ничего не пропадает.
+
+**Предметы и действия.** `items` — любые предметы, как кнопки в своих меню: `material`, `amount`, `name`, `lore`, `enchantments`, `glow`, `model-data`, головы (`head-self`, `basehead-…`). `slot` — положить в эту ячейку, если она свободна. `actions` — действия как в меню: `[console] …`, `[givemoney] 500`, `[message] …`, `[sound] …`. `message` — сообщение игроку.
+
+**Пример**
+```yaml
+join-kits:
+  enabled: true
+  on-world-change: true      # also check when the player changes world
+  delay-ticks: 20            # wait after join (20 = 1 s)
+  kits:
+    starter:                 # a starter kit on every map except the hub
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub, lobby, spawn]
+      per-map: true          # once on survival, once on anarchy...
+      repeat-hours: 0        # 0 — once forever
+      message: "&aYou got the starter kit!"
+      items:
+        sword:
+          material: STONE_SWORD
+          name: "&7Starter sword"
+          enchantments: ["sharpness;1"]
+        pickaxe:
+          material: STONE_PICKAXE
+          slot: 1            # into hotbar slot 2 if it's free
+        food:
+          material: BREAD
+          amount: 16
+    vip-daily:               # a daily gift for VIPs
+      enabled: true
+      worlds: ["*"]
+      except-worlds: [hub]
+      repeat-hours: 24       # once a day
+      permission: group.vip
+      items:
+        apples: {material: GOLDEN_APPLE, amount: 3}
+      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+```
+
+**Команды админа (право `ibeconomy.kits.admin`)**
+- `/ibkits list` — все наборы.
+- `/ibkits give <игрок> <набор>` — выдать сейчас, без проверки времени.
+- `/ibkits reset <игрок> <набор>` — снять отметку (на всех картах): набор выдастся снова при следующем входе.
+
+→ [Настройки](CONFIG.ru.md#join-kits)
 
 ---
 

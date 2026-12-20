@@ -46,7 +46,7 @@
 | **[赌场](GUIDE.zh.md#casino)** | [游戏](GUIDE.zh.md#casino-games) · [限制和税费](GUIDE.zh.md#casino-limits) · [老虎机](GUIDE.zh.md#casino-slots) · [全息图和 NPC](GUIDE.zh.md#casino-holograms) |
 | **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah`，美元或红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
 | **[任务、通行证、活动](GUIDE.zh.md#quests)** | [每日和每周任务](GUIDE.zh.md#quests) · [赛季通行证（免费和 VIP 路线）](GUIDE.zh.md#season-pass) · [按计划的经济活动](GUIDE.zh.md#economy-events) |
-| **[菜单、职业、加成、雕像（1.4.5）](GUIDE.zh.md#custom-menus)** | [自定义菜单——DeluxeMenus 文件直接可用](GUIDE.zh.md#custom-menus) · [在 NPC 处入职的职业](GUIDE.zh.md#jobs) · [加成 ×2](GUIDE.zh.md#boosters) · [排行雕像](GUIDE.zh.md#top-statues) · [菜单物品](GUIDE.zh.md#menu-items) |
+| **[菜单、职业、加成、雕像（1.4.5）](GUIDE.zh.md#custom-menus)** | [自定义菜单——DeluxeMenus 文件直接可用](GUIDE.zh.md#custom-menus) · [在 NPC 处入职的职业](GUIDE.zh.md#jobs) · [加成 ×2](GUIDE.zh.md#boosters) · [排行雕像](GUIDE.zh.md#top-statues) · [菜单物品](GUIDE.zh.md#menu-items) · [菜单参数 · [connect]](GUIDE.zh.md#custom-menus) · [进入礼包](GUIDE.zh.md#join-kits) |
 
 ## 截图
 
@@ -135,6 +135,7 @@
 | `/jobs [join\|quit <job>]` | `job` | 职业：菜单、入职、辞职 | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | 收益加成：菜单、购买；管理员 give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | 排行雕像：podium、set、move、remove、list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | 进入礼包：give、reset、list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
 | `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |

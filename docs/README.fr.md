@@ -46,7 +46,7 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 | **[Casino](GUIDE.fr.md#casino)** | [Jeux](GUIDE.fr.md#casino-games) · [Limites et taxe](GUIDE.fr.md#casino-limits) · [Machines à sous](GUIDE.fr.md#casino-slots) · [Hologrammes et PNJ](GUIDE.fr.md#casino-holograms) |
 | **[Enchères et courrier](GUIDE.fr.md#auction)** | `/ah` par carte en dollars ou rubis, offres avec anti-snipe, limite et taxe selon le rang, `/mail` et colis |
 | **[Quêtes, pass, événements](GUIDE.fr.md#quests)** | [Quêtes du jour et de la semaine](GUIDE.fr.md#quests) · [Pass de saison (branche gratuite et VIP)](GUIDE.fr.md#season-pass) · [Événements économiques planifiés](GUIDE.fr.md#economy-events) |
-| **[Menus, métiers, boosters, statues (1.4.5)](GUIDE.fr.md#custom-menus)** | [Menus personnalisés — les fichiers DeluxeMenus marchent tels quels](GUIDE.fr.md#custom-menus) · [Métiers avec embauche chez un PNJ](GUIDE.fr.md#jobs) · [Boosters ×2](GUIDE.fr.md#boosters) · [Statues du top](GUIDE.fr.md#top-statues) · [Objets de menu](GUIDE.fr.md#menu-items) |
+| **[Menus, métiers, boosters, statues (1.4.5)](GUIDE.fr.md#custom-menus)** | [Menus personnalisés — les fichiers DeluxeMenus marchent tels quels](GUIDE.fr.md#custom-menus) · [Métiers avec embauche chez un PNJ](GUIDE.fr.md#jobs) · [Boosters ×2](GUIDE.fr.md#boosters) · [Statues du top](GUIDE.fr.md#top-statues) · [Objets de menu](GUIDE.fr.md#menu-items) · [Arguments de menu · [connect]](GUIDE.fr.md#custom-menus) · [Kits à la connexion](GUIDE.fr.md#join-kits) |
 
 ## Captures d'écran
 
@@ -135,6 +135,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/jobs [join\|quit <job>]` | `job` | Métiers : menu, embauche, démission | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Boosters de gains : menu, achat ; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Statues du top : podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | Kits à la connexion : give, reset, list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Récompense quotidienne | `ibeconomy.daily` |
 | `/lottery [buy [nombre]]` | `lotto` | Loterie | `ibeconomy.lottery` |
 | `/bounty [list\|set <joueur> <montant>\|<joueur>]` | `hunt` | Primes | `ibeconomy.bounty` |

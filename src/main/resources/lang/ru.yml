@@ -1813,7 +1813,7 @@ sub-name-privat-tax: "Налог на приват"
 sub-name-vip: "Взнос за VIP"
 
 # ---------------------------------------------------------------- 1.4.5: menus, boosters, jobs, statues
-cm-usage: "&e/%label% open <меню> [игрок] &7— открыть меню, &e/%label% list&7, &e/%label% reload"
+cm-usage: "&e/%label% open <меню> [игрок|-] [слова...] &7— открыть меню, &e/%label% list&7, &e/%label% reload"
 cm-reloaded: "&aМеню перечитаны: &f%count%"
 cm-list: "&6Меню (%count%): &f%menus%"
 cm-not-found: "&cНет меню &f%menu%&c. Есть: &f%menus%"
@@ -2013,3 +2013,13 @@ mi-lore-main: "&7Профессии, задания, награды,\n&7мага
 mi-click: "&e▶ Нажмите, чтобы открыть"
 statue-replaced: "&eСтатуи &f%name% &eуже стояли в мире &f%world% &e— они перенесены сюда. Для второго пьедестала дайте другое имя: &f/ibstatue podium <новое имя>"
 statue-renamed: "&eИмя &f%name% &eуже занято — новые статуи названы &f%new%&e, старые остались на месте. Перенести старые: &f/%label% move %name%&e, убрать: &f/%label% remove %name%"
+# 1.4.6: аргументы меню, наборы при входе / menu arguments, join kits
+cm-args-usage: "&cЭтому меню нужно больше слов: &f/%command% %args%"
+kits-usage: "&e/%label% list&7, &e/%label% give <игрок> <набор>&7, &e/%label% reset <игрок> <набор> &7— набор выдастся ещё раз"
+kits-not-found: "&cНабора &f%kit% &cнет. Наборы: &f%kits%"
+kits-given: "&aНабор &f%kit% &aвыдан игроку &f%player%&a."
+kits-reset: "&aНабор &f%kit% &aснова выдастся игроку &f%player% &aпри следующем входе."
+kits-list: "&eНаборы при входе: &f%kits% &7(/%label% give|reset <игрок> <набор>)"
+kits-starter-message: "&aВы получили набор новичка. Удачи!"
+kits-starter-sword: "Меч новичка"
+kits-vip-message: "&dВаш ежедневный подарок VIP!"

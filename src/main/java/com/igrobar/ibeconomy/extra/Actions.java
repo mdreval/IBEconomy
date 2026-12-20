@@ -128,6 +128,7 @@ public final class Actions {
             case "open" -> Material.BOOK;
             case "spawn" -> Material.END_CRYSTAL;
             case "hub", "world" -> Material.ENDER_EYE;
+            case "connect", "server" -> Material.ENDER_PEARL;
             case "boosters" -> Material.EXPERIENCE_BOTTLE;
             case "jobs", "job" -> Material.IRON_PICKAXE;
             default -> Material.PAPER;
@@ -233,6 +234,30 @@ public final class Actions {
         }
         plugin.lang().send(player, "world-not-found", "%world%", wanted,
                 "%worlds%", String.join(", ", Bukkit.getWorlds().stream().map(org.bukkit.World::getName).toList()));
+    }
+
+    /**
+     * 1.4.6: на другой сервер сети BungeeCord / Velocity (канал BungeeCord, команда Connect).
+     * 1.4.6: to another server of a BungeeCord / Velocity network (the BungeeCord channel, Connect).
+     */
+    static void connect(IBEconomy plugin, Player player, String server) {
+        String target = server == null ? "" : server.trim();
+        if (target.isEmpty()) {
+            return;
+        }
+        try {
+            var messenger = plugin.getServer().getMessenger();
+            if (!messenger.isOutgoingChannelRegistered(plugin, "BungeeCord")) {
+                messenger.registerOutgoingPluginChannel(plugin, "BungeeCord");
+            }
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+            out.writeUTF("Connect");
+            out.writeUTF(target);
+            player.sendPluginMessage(plugin, "BungeeCord", bytes.toByteArray());
+        } catch (Exception exception) {
+            plugin.getLogger().warning("connect " + target + ": " + exception.getMessage());
+        }
     }
 
     /** Телепорт, безопасный для Folia. / A Folia-safe teleport. */
@@ -367,6 +392,7 @@ public final class Actions {
                 }
             }
             case "world" -> goWorld(plugin, player, rest);
+            case "connect", "server" -> connect(plugin, player, rest);
             case "bank" -> player.performCommand(core(plugin, "bank", "bank"));
             case "exchange" -> {
                 String label = core(plugin, "exchange", "exchange");

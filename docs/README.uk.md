@@ -46,7 +46,7 @@
 | **[Казино](GUIDE.uk.md#casino)** | [Ігри](GUIDE.uk.md#casino-games) · [Ліміти й податок](GUIDE.uk.md#casino-limits) · [Ігрові автомати](GUIDE.uk.md#casino-slots) · [Голограми й NPC](GUIDE.uk.md#casino-holograms) |
 | **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за долари або рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
 | **[Завдання, пропуск, івенти](GUIDE.uk.md#quests)** | [Щоденні та щотижневі завдання](GUIDE.uk.md#quests) · [Сезонний пропуск (безкоштовна і VIP-гілка)](GUIDE.uk.md#season-pass) · [Економічні івенти за розкладом](GUIDE.uk.md#economy-events) |
-| **[Меню, професії, бустери, статуї (1.4.5)](GUIDE.uk.md#custom-menus)** | [Власні меню — файли DeluxeMenus працюють як є](GUIDE.uk.md#custom-menus) · [Професії з наймом у NPC](GUIDE.uk.md#jobs) · [Бустери ×2](GUIDE.uk.md#boosters) · [Статуї топу](GUIDE.uk.md#top-statues) · [Предмети-меню](GUIDE.uk.md#menu-items) |
+| **[Меню, професії, бустери, статуї (1.4.5)](GUIDE.uk.md#custom-menus)** | [Власні меню — файли DeluxeMenus працюють як є](GUIDE.uk.md#custom-menus) · [Професії з наймом у NPC](GUIDE.uk.md#jobs) · [Бустери ×2](GUIDE.uk.md#boosters) · [Статуї топу](GUIDE.uk.md#top-statues) · [Предмети-меню](GUIDE.uk.md#menu-items) · [Аргументи меню · [connect]](GUIDE.uk.md#custom-menus) · [Набори при вході](GUIDE.uk.md#join-kits) |
 
 ## Знімки екрана
 
@@ -135,6 +135,7 @@
 | `/jobs [join\|quit <job>]` | `job` | Професії: меню, влаштуватися, звільнитися | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Бустери заробітку: меню, купити; адмін give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Статуї топу: podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | Набори при вході: give, reset, list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Щоденна нагорода | `ibeconomy.daily` |
 | `/lottery [buy [кількість]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <гравець> <сума>\|<гравець>]` | `hunt` | Нагороди за голову | `ibeconomy.bounty` |

@@ -46,7 +46,7 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 | **[Kasyno](GUIDE.pl.md#casino)** | [Gry](GUIDE.pl.md#casino-games) · [Limity i podatek](GUIDE.pl.md#casino-limits) · [Automaty](GUIDE.pl.md#casino-slots) · [Hologramy i NPC](GUIDE.pl.md#casino-holograms) |
 | **[Aukcja i poczta](GUIDE.pl.md#auction)** | `/ah` na każdej mapie za dolary lub rubiny, licytacje z anti-snipe, limit i podatek według rangi, `/mail` i paczki |
 | **[Zadania, przepustka, wydarzenia](GUIDE.pl.md#quests)** | [Zadania dzienne i tygodniowe](GUIDE.pl.md#quests) · [Przepustka sezonowa (darmowa i VIP)](GUIDE.pl.md#season-pass) · [Wydarzenia ekonomiczne według harmonogramu](GUIDE.pl.md#economy-events) |
-| **[Menu, prace, boostery, posągi (1.4.5)](GUIDE.pl.md#custom-menus)** | [Własne menu — pliki DeluxeMenus działają bez zmian](GUIDE.pl.md#custom-menus) · [Prace z zatrudnieniem u NPC](GUIDE.pl.md#jobs) · [Boostery ×2](GUIDE.pl.md#boosters) · [Posągi topki](GUIDE.pl.md#top-statues) · [Przedmioty-menu](GUIDE.pl.md#menu-items) |
+| **[Menu, prace, boostery, posągi (1.4.5)](GUIDE.pl.md#custom-menus)** | [Własne menu — pliki DeluxeMenus działają bez zmian](GUIDE.pl.md#custom-menus) · [Prace z zatrudnieniem u NPC](GUIDE.pl.md#jobs) · [Boostery ×2](GUIDE.pl.md#boosters) · [Posągi topki](GUIDE.pl.md#top-statues) · [Przedmioty-menu](GUIDE.pl.md#menu-items) · [Argumenty menu · [connect]](GUIDE.pl.md#custom-menus) · [Zestawy przy wejściu](GUIDE.pl.md#join-kits) |
 
 ## Zrzuty ekranu
 
@@ -135,6 +135,7 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/jobs [join\|quit <job>]` | `job` | Prace: menu, zatrudnij, odejdź | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Boostery zarobku: menu, kup; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Posągi topki: podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | Zestawy przy wejściu: give, reset, list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Codzienna nagroda | `ibeconomy.daily` |
 | `/lottery [buy [ilość]]` | `lotto` | Loteria | `ibeconomy.lottery` |
 | `/bounty [list\|set <gracz> <kwota>\|<gracz>]` | `hunt` | Nagrody za głowy | `ibeconomy.bounty` |

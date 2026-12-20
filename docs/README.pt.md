@@ -46,7 +46,7 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 | **[Cassino](GUIDE.pt.md#casino)** | [Jogos](GUIDE.pt.md#casino-games) · [Limites e taxa](GUIDE.pt.md#casino-limits) · [Caça-níqueis](GUIDE.pt.md#casino-slots) · [Hologramas e NPCs](GUIDE.pt.md#casino-holograms) |
 | **[Leilão e correio](GUIDE.pt.md#auction)** | `/ah` por mapa por dólares ou rubis, lances com anti-snipe, limite e taxa por cargo, `/mail` e pacotes |
 | **[Missões, passe, eventos](GUIDE.pt.md#quests)** | [Missões diárias e semanais](GUIDE.pt.md#quests) · [Passe de temporada (ramo grátis e VIP)](GUIDE.pt.md#season-pass) · [Eventos econômicos agendados](GUIDE.pt.md#economy-events) |
-| **[Menus, profissões, boosters, estátuas (1.4.5)](GUIDE.pt.md#custom-menus)** | [Menus próprios — arquivos do DeluxeMenus funcionam como estão](GUIDE.pt.md#custom-menus) · [Profissões com contratação no NPC](GUIDE.pt.md#jobs) · [Boosters ×2](GUIDE.pt.md#boosters) · [Estátuas do top](GUIDE.pt.md#top-statues) · [Itens de menu](GUIDE.pt.md#menu-items) |
+| **[Menus, profissões, boosters, estátuas (1.4.5)](GUIDE.pt.md#custom-menus)** | [Menus próprios — arquivos do DeluxeMenus funcionam como estão](GUIDE.pt.md#custom-menus) · [Profissões com contratação no NPC](GUIDE.pt.md#jobs) · [Boosters ×2](GUIDE.pt.md#boosters) · [Estátuas do top](GUIDE.pt.md#top-statues) · [Itens de menu](GUIDE.pt.md#menu-items) · [Argumentos de menu · [connect]](GUIDE.pt.md#custom-menus) · [Kits de entrada](GUIDE.pt.md#join-kits) |
 
 ## Capturas de tela
 
@@ -135,6 +135,7 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/jobs [join\|quit <job>]` | `job` | Profissões: menu, entrar, sair | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Boosters de ganhos: menu, comprar; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Estátuas do top: podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkits list\|give\|reset` | `joinkits` | Kits de entrada: give, reset, list | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Recompensa diária | `ibeconomy.daily` |
 | `/lottery [buy [quantidade]]` | `lotto` | Loteria | `ibeconomy.lottery` |
 | `/bounty [list\|set <jogador> <valor>\|<jogador>]` | `hunt` | Recompensas por cabeça | `ibeconomy.bounty` |

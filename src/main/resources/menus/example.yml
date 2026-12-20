@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy 1.4.5 — пример меню со ВСЕМИ возможностями / an example menu with EVERY option
+#  IB Economy 1.4.5 — пример меню со ВСЕМИ возможностями (1.4.6: аргументы, [connect]) / an example menu with EVERY option
 #  Открыть: /ibmenus open example   (после правки файла: /ibmenus reload)
 #  Open: /ibmenus open example      (after editing the file: /ibmenus reload)
 #
@@ -44,6 +44,20 @@ close-commands: []
 #       type: has permission
 #       permission: group.vip
 #       deny-commands: ["[message] &cТолько для VIP / VIP only"]
+
+# 1.4.6: Аргументы — слова после команды меню подставляются внутрь: одно меню вместо десяти одинаковых.
+#   args: [category]                     — /shop ores → {category} = ores (в названии, кнопках, действиях, условиях)
+#   args: [target, amount]               — /gift Steve 100 → {target} = Steve, {amount} = 100; последний берёт остаток строки
+#   args-usage-message: "&c/shop <ores|food|wood>"   — своё сообщение, если слов не хватает ({args} — список)
+#   Открыть с аргументами из другого меню, голограммы, NPC: [open] shop ores · open:shop ores · /ibmenus open shop <игрок|-> ores
+#   Осторожно: не подставляйте {аргумент} в [console] без проверки — игрок может написать туда что угодно.
+# 1.4.6: Arguments — the words after the menu command go inside: one menu instead of ten identical ones.
+#   args: [category]                     — /shop ores → {category} = ores (in the title, buttons, actions, requirements)
+#   args: [target, amount]               — /gift Steve 100 → {target} = Steve, {amount} = 100; the last one takes the rest
+#   args-usage-message: "&c/shop <ores|food|wood>"   — your own message when words are missing ({args} — the list)
+#   Open with arguments from another menu, a hologram, an NPC: [open] shop ores · open:shop ores · /ibmenus open shop <player|-> ores
+#   Careful: don't put an {argument} into [console] without a check — the player can type anything there.
+# 1.4.6: [connect] lobby — на другой сервер сети BungeeCord / Velocity / to another server of a BungeeCord / Velocity network.
 
 # ---------------------------------------------------------------- иконки / icons
 items:

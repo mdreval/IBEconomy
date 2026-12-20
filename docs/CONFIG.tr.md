@@ -1068,6 +1068,20 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Eski ItemJoin eşyalarını değiştir; eşya verilmeyen modlar. |
 | `menu-items.items.<id>` | `hub, main` | worlds ("*" — diğerleri), except-worlds, slot, material, name, lore, glow, model-data, open (menü) veya action, permission. |
 
+<a id="join-kits"></a>
+## Giriş kitleri (ItemJoin'in diğer yarısı) (1.4.6)
+
+[Nasıl görünür](GUIDE.tr.md#join-kits).
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `join-kits.enabled` | `true` | Aç/kapat. |
+| `join-kits.on-world-change / delay-ticks` | `true / 20` | Dünya değişiminde de kontrol; girişten sonra gecikme. |
+| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | Nerede verilir ("*" — tümü). |
+| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0 — bir kez, 24 — günlük; per-map — her haritada ayrı. |
+| `join-kits.kits.<id>.permission / message` | `""` | Kime (boş — herkese); oyuncuya mesaj. |
+| `join-kits.kits.<id>.items / actions` | `—` | Eşyalar (material, amount, name, lore, enchantments, glow, model-data, slot) ve menülerdeki gibi eylemler. |
+
 <a id="promotions"></a>
 ## Mağaza kampanyaları ve /sell fiyatları
 
