@@ -1667,6 +1667,8 @@ menu:
       inputs: [player, amount]
       title: "&dPara hediye et"
 ```
+
+**Yalnızca VIP'lere düğmeler** — düğmeye `permission` ekleyin (ör. `permission: "group.vip"`, LuckPerms ile verin: `/lp group vip permission set group.vip true`): yetkisi olmayan düğmeyi ne pencerede ne sandıkta görür. Diğer eklentilerin NPC'leri (Citizens, ZNPCs...) menüyü `ibe open %player% menu` konsol komutuyla açar.
 `action` — herhangi bir tıklama eylemi (hologramlardaki gibi), `command` — oyuncu komutu, `inputs` — pencere alanları. `style: chest` — herkese sandık. Hologram, tüccar veya NPC menüyü `menu` eylemiyle açar. Kaynak paketi isteğe bağlıdır.
 
 Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman `/menu` da çalışır (başka eklenti kullanmıyorsa).

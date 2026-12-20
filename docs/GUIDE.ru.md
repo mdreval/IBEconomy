@@ -1668,6 +1668,8 @@ menu:
       inputs: [player, amount]
       title: "&dПодарить деньги"
 ```
+
+**Кнопки только для VIP** — добавьте кнопке `permission` (например `permission: "group.vip"` и выдайте право через LuckPerms: `/lp group vip permission set group.vip true`): без права кнопки не видно ни в окне, ни в сундуке. NPC других плагинов (Citizens, ZNPCs...) открывают меню консольной командой `ibe open %player% menu`.
 `action` — любое действие по клику (как у голограмм: `shop:Igrobar`, `trader:farmer`, `case:donate`...), `command` — команда игрока, `inputs` — поля окна. `style: chest` — сундук у всех. Голограмма, торговец или NPC открывают меню действием `menu`.
 
 Ресурспак по желанию: стандартное окно выглядит как меню самой игры; с ресурспаком можно вставить свои символы шрифта в `title` и свои предметы в `icon`.

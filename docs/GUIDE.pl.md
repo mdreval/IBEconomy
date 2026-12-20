@@ -1667,6 +1667,8 @@ menu:
       inputs: [player, amount]
       title: "&dPodaruj pieniądze"
 ```
+
+**Przyciski tylko dla VIP** — dodaj przyciskowi `permission` (np. `permission: "group.vip"` i nadaj je przez LuckPerms: `/lp group vip permission set group.vip true`): bez uprawnienia przycisku nie widać ani w oknie, ani w skrzyni. NPC innych pluginów (Citizens, ZNPCs...) otwierają menu komendą konsoli `ibe open %player% menu`.
 `action` — dowolna akcja kliknięcia (jak w hologramach), `command` — komenda gracza, `inputs` — pola okna. `style: chest` — skrzynia dla wszystkich. Hologramy, handlarze lub NPC otwierają menu akcją `menu`. Paczka zasobów jest opcjonalna.
 
 Krócej? `menu.command: menu` lub `menu.aliases: [menu, m]` — wtedy działa też `/menu` (jeśli nie zajął jej inny plugin).

@@ -1667,6 +1667,8 @@ menu:
       inputs: [player, amount]
       title: "&dПодарувати гроші"
 ```
+
+**Кнопки тільки для VIP** — додайте кнопці `permission` (наприклад `permission: "group.vip"` і видайте право через LuckPerms: `/lp group vip permission set group.vip true`): без права кнопки не видно ні у вікні, ні в скрині. NPC інших плагінів (Citizens, ZNPCs...) відкривають меню консольною командою `ibe open %player% menu`.
 `action` — будь-яка дія по кліку (як у голограм), `command` — команда гравця, `inputs` — поля вікна. `style: chest` — скриня в усіх. Голограма, торговець чи NPC відкривають меню дією `menu`. Ресурспак за бажанням.
 
 Хочете коротше? `menu.command: menu` або `menu.aliases: [menu, m]` — тоді працює й `/menu` (якщо її не зайняв інший плагін).

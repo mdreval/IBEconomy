@@ -1667,6 +1667,8 @@ menu:
       inputs: [player, amount]
       title: "&dGeld schenken"
 ```
+
+**Tasten nur für VIPs** — gib einer Taste `permission` (z. B. `permission: "group.vip"` und vergib es mit LuckPerms: `/lp group vip permission set group.vip true`): ohne das Recht ist die Taste weder im Fenster noch in der Truhe zu sehen. NPCs anderer Plugins (Citizens, ZNPCs...) öffnen das Menü mit dem Konsolenbefehl `ibe open %player% menu`.
 `action` — jede Klickaktion (wie bei Hologrammen), `command` — ein Spielerbefehl, `inputs` — Fensterfelder. `style: chest` — Truhe für alle. Hologramme, Händler oder NPCs öffnen das Menü mit der Aktion `menu`. Ein Ressourcenpaket ist optional.
 
 Kürzer gewünscht? `menu.command: menu` oder `menu.aliases: [menu, m]` — dann geht auch `/menu` (wenn kein anderes Plugin es nutzt).

@@ -1668,6 +1668,8 @@ menu:
       inputs: [player, amount]
       title: "&dGift money"
 ```
+
+**Buttons for VIPs only** — add `permission` to a button (for example `permission: "group.vip"` and give it with LuckPerms: `/lp group vip permission set group.vip true`): players without it don't see the button in the window or the chest. NPCs of other plugins (Citizens, ZNPCs...) open the menu with the console command `ibe open %player% menu`.
 `action` takes any click action (like holograms: `shop:Igrobar`, `trader:farmer`, `case:donate`...), `command` runs a player command, `inputs` adds window fields. `style: chest` forces the chest for everyone. A hologram, trader or NPC can open the menu with the click action `menu`.
 
 A resource pack is optional: the standard window looks like the game's own menus; with a pack you can put your font symbols into `title` and your own items into `icon`.

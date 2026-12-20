@@ -1667,6 +1667,8 @@ menu:
       inputs: [player, amount]
       title: "&dPresentear dinheiro"
 ```
+
+**Botões só para VIP** — adicione `permission` ao botão (por exemplo `permission: "group.vip"` e dê com LuckPerms: `/lp group vip permission set group.vip true`): sem a permissão o botão não aparece na janela nem no baú. NPCs de outros plugins (Citizens, ZNPCs...) abrem o menu com o comando de console `ibe open %player% menu`.
 `action` — qualquer ação de clique (como nos hologramas), `command` — um comando do jogador, `inputs` — campos da janela. `style: chest` — baú para todos. Hologramas, comerciantes ou NPCs abrem o menu com a ação `menu`. O pacote de recursos é opcional.
 
 Mais curto? `menu.command: menu` ou `menu.aliases: [menu, m]` — então `/menu` também funciona (se outro plugin não usar).

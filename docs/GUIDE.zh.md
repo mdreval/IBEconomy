@@ -1667,6 +1667,8 @@ menu:
       inputs: [player, amount]
       title: "&d赠送金钱"
 ```
+
+**仅 VIP 可见的按钮** —— 给按钮加 `permission`（例如 `permission: "group.vip"`，用 LuckPerms 授予：`/lp group vip permission set group.vip true`）：没有该权限的玩家在窗口和箱子菜单中都看不到这个按钮。其他插件的 NPC（Citizens、ZNPCs……）可以用控制台命令 `ibe open %player% menu` 打开菜单。
 `action` —— 任意点击动作（与全息图相同），`command` —— 玩家命令，`inputs` —— 窗口输入框。`style: chest` —— 所有人都用箱子菜单。全息图、商人或 NPC 可以用动作 `menu` 打开菜单。资源包可选。
 
 想要更短的命令？设置 `menu.command: menu` 或 `menu.aliases: [menu, m]` —— 这样 `/menu` 也能用（前提是没有其他插件占用）。
