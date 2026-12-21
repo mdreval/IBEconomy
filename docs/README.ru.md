@@ -54,6 +54,7 @@
 <summary><b>Показать 69 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Меню «Торговцы» (1.4.8): все кнопки, NPC и голограммы торговца открывают один общий магазин</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Свои меню (1.4.5): меню хаба с режимами, главное меню сервера, меню карты и магазин со страницами</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуи топа со скинами игроков на пьедестале, профессии с оплатой за действия, бустеры</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Меню IB Economy окном (1.21.6+) и сундуком, с разделом админа</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Главное меню /ibmenu: все функции в одном окне (1.21.6+), раздел для админов, формы перевода и выдачи</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмен, награда дня, вклады и форма суммы — окна с полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Окна: награды за голову, страховка, общие счета, топ, цели сервера, лотерея</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Аукцион карты: категории, сортировка, мои лоты, почта</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Задания и сезонный пропуск карты · список ивентов в меню и в чате</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Голограммы: аукцион двух карт, сезонный пропуск, задания, экономический ивент, лучшие по заданиям и продавцы месяца</sub></td></tr>
@@ -269,6 +270,7 @@
 | `ibeconomy.sign.admin` | op | Открывать и ломать чужие сундуки и таблички магазинов |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.remote` | false | 1.4.8: открывать торговцев кнопками меню, не подходя к NPC (`…remote.<магазин>` — один магазин) |
 | `ibeconomy.trader.use` | всем | Торговать с NPC-торговцами |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | всем | Открывать кейсы |

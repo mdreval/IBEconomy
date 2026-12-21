@@ -247,7 +247,7 @@ map-transfer:
 - `/pay` **без аргументів** відкриває голови гравців онлайн → кнопки сум або «Інша сума» → підтвердження. Кнопка змінює валюту.
 - `/payrequest <гравець> <сума>` — попросити грошей з кнопками **Оплатити / Відмовити**. `/paytoggle` — заборонити вхідні перекази.
 - Під час входу гравець бачить, скільки грошей надійшло, поки його не було.
-- Денний ліміт `/pay` за валютами: `pay-limit` (за замовчуванням вимкнено).
+- Денний ліміт `/pay` за валютами: `pay-limit` (за замовчуванням увімкнено).
 
 <p align="center">
 <a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="380"></a>
@@ -410,7 +410,7 @@ daily:
 <a id="mobs-and-ore"></a>
 ### Гроші за мобів і руду
 
-За замовчуванням вимкнено. Ціна за моба і за руду, виплата раз на хвилину одним рядком історії; над хотбаром `+сума`.
+За замовчуванням увімкнено. Ціна за моба і за руду, виплата раз на хвилину одним рядком історії; над хотбаром `+сума`.
 
 - **Ніколи не платять:** креатив, моби зі спавнерів/яєць/розмноження, ґолеми, поділені слизні, руда, поставлена гравцем, шовковий дотик.
 - `chunk-kill-limit: 30` за 10 хвилин — мобоферми й AFK-фарм перестають платити.
@@ -468,9 +468,11 @@ daily:
 <a id="sell"></a>
 ### /sell і /worth
 
-`/sell hand|all|<предмет>`, `/worth [предмет]` — продати предмети серверу. За замовчуванням вимкнено.
+`/sell hand|all|<предмет>`, `/worth [предмет]` — продати предмети серверу. За замовчуванням увімкнено.
 
 - Ціни в `prices.yml`: загальні й свої для кожної карти (`0` — на цій карті не купується).
+- **1.4.8: ціни на всі предмети Minecraft.** У `prices.yml` — близько 1200 предметів: дошки, блоки, їжа, інструменти, меблі. Ціни пораховані від сировини (колода 0.5, залізо 4, золото 5, алмаз 50): крафт коштує 90% від того, з чого зроблений, тож скрафтити й продати дорожче не вийде. Те, що легко фармити (камінь, бамбук, нитки, кістки, перли), коштує копійки. Не продаються командні блоки, яйця виклику, зілля, зачаровані книги, шалкери. Під час оновлення старий `prices.yml` сам замінюється цим списком (один раз); старий файл зберігається як `prices.yml.before-1.4.8`.
+- **Зношені речі** (1.4.8, `sell.damaged-items`): `scaled` — ціна × залишок міцності, `full` — як за нову, `none` — не купуються. Шалкер чи мішок із речами всередині не продається.
 - Предмети з назвою або чарами не купуються; `daily-limit` обмежує гроші на день.
 - **Плаваючі ціни** (за замовчуванням вимкнено): кожні `step` проданих предметів знижують ціну на `drop-percent`, не нижче `min-percent`; ціни відновлюються щогодини.
 - **У кожної карти своя плаваюча ціна** (1.4.0, `floating.per-map: true`): пшениця, продана на Анархії, дешевшає лише на Анархії. [Економічний івент](#economy-events) може підняти ціни `/sell` (`sell-multiplier`).
@@ -479,7 +481,7 @@ daily:
 ### Реферали і промокоди
 
 - **Реферали:** новачок пише `/referral <запросивший>` у першу годину. Через 2 години гри обидва отримують нагороду і запускаються ваші команди. Акаунти з одного IP не можуть запрошувати один одного.
-- **Промокоди** (за замовчуванням вимкнено): `/promo START2027` — сума, кількість використань, на гравця, строк, право, команди. → [Налаштування](CONFIG.uk.md#more-features)
+- **Промокоди** (за замовчуванням увімкнено, кодів немає, доки не додасте): `/promo START2027` — сума, кількість використань, на гравця, строк, право, команди. → [Налаштування](CONFIG.uk.md#more-features)
 
 <a id="top-rewards"></a>
 ### Нагороди за топ тижня і місяця
@@ -1151,11 +1153,20 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 |---|---|---|
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | скуповує руду, урожай, рибу, лут із мобів (з денними лімітами) | shop |
 | `lumberjack` · `blacksmith` | купує і продає дерево · продає інструменти та броню | shop |
+| `builder` · `home-goods` (1.4.8) | продає блоки для будівництва · усе для дому (меблі, світло, верстаки); скуповує їх за цінами `/sell` | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | відкриває банк, обмін, `/realty`, блоки приватів, лотерею | action |
 | `croupier` | відкриває меню [казино](#casino) (або одну гру: `action casino:<гра>`) | action |
 | `coin-merchant` | речі за [монети](#banknotes) у вікні жителя | merchant |
 | `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | відкриває [аукціон](#auction), [пошту](#mail), [завдання](#quests), [сезонний пропуск](#season-pass), [список івентів](#economy-events); з картою: `/ibtrader set <id> action auction:anarchy` | action |
 | `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | відкриває донат-магазин, кейс (`case:common` — замініть на свій), `/sell`, нагороди за голови, страхування, щоденну нагороду | action |
+
+**Заготовка без NPC** — кнопкою меню, голограмою чи своїм NPC (1.4.8: будівельник і «усе для дому»):
+
+```text
+[action] trader:builder                        # кнопка свого меню
+/ibholo set shopsign click trader:home-goods   # голограма
+/ibtrader create build builder                 # NPC-будівельник
+```
 
 З картою в кінці службовець одразу відкриває меню цієї карти: `/ibtrader create auk auctioneer anarchy` (так само quest-giver, pass-keeper, shop-clerk, case-keeper, croupier).
 
@@ -1169,6 +1180,40 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - Гроші — тієї карти, де стоїть торговець. Гроші за покупки йдуть до скарбниці (`buy-to-treasury`); скупка — нові гроші або зі скарбниці (`sell-from-treasury`).
 - У товару в `traders.yml`: `stock` і `restock-minutes`, `daily-limit` на гравця, `permission`, плаваюча ціна скупки (`price-drop-percent` на кожні `price-drop-step` проданих, не нижче `price-min-percent`, відновлюється щогодини).
 - **1.4.5:** ціна продажу зростає, коли розкуповують: `price-rise-percent` на кожні `price-rise-step` куплених, не вище `price-max-percent` (типово 200 %), щогодини повертається. `traders.floating-prices: false` — усі ціни в торговців постійні.
+- **1.4.8: єдина економіка.** Скупники платять 1.3 × ціну `/sell` з `prices.yml`; продаж гравцю — не дешевше `/sell` × 2. Під час оновлення на 1.4.8 усі заготовки й усі поставлені торговці перераховуються один раз (старі файли: `*.before-1.4.8`).
+- **1.4.8: один магазин — багато входів.** NPC, поставлений із заготовки, не копіює товари, а посилається на неї. Усі NPC, кнопки меню й голограми цієї заготовки відкривають один магазин: ті самі товари й ціни, спільний денний ліміт, спільний запас. Магазин працює, навіть якщо NPC ще не поставлений; правка товарів у будь-якого його NPC змінює магазин для всіх (зберігається в `traders-templates.yml`). Поставлені раніше NPC з тими самими товарами прив'язуються самі під час оновлення (старий файл: `traders.yml.before-shops`).
+- **1.4.8: з меню — за правом.** Відкрити торговця кнопкою меню (`trader:ore-buyer`), не підходячи до NPC, можна з правом `ibeconomy.trader.remote` (на один магазин: `ibeconomy.trader.remote.ore-buyer`); налаштування `traders.remote-permission`, `""` — будь-хто. Біля NPC і голограм торгують усі. Приклад для VIP: `/lp group vip permission set ibeconomy.trader.remote true`.
+- **1.4.8: меню «Торговці»** — `menus/traders.yml` (`/ibmenus open traders`, кнопка в `/menu`): усі торговці сервера в одному меню. У торговця, відкритого з меню, є кнопка **«Назад»**; у `/ibmenu` кнопка «Торговці» замінила «Призи топу» (вони лишаються в `/top`).
+
+**Приклад: один скупник руди всюди.** Кожен рядок нижче відкриває той самий магазин — товари, ціни й денні ліміти спільні. NPC зі скіном гравця (Citizens, FancyNpcs…) за кліком виконує консольну команду; NPC і голограмам право не потрібне. Гроші — у валюті карти, де гравець торгує.
+
+```text
+/ibtrader create miner ore-buyer                          # NPC (mob) at spawn
+/ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
+/ibholo set shopsign click trader:ore-buyer               # hologram
+[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+/npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
+/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
+```
+
+**1.4.8 один раз скидає готові меню.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` і `traders.yml` стають стандартними з 1.4.8, кнопки `/ibmenu` (`menu.buttons`, `menu.admin.buttons` у `config.yml`) — теж. Старі файли: `menus/before-1.4.8/` і `config.yml.before-1.4.8`. Ваші меню з іншими іменами не чіпаються; після оновлення все знову можна правити.
+
+**Приклад: NPC зі своїми товарами (не спільний магазин).** Створіть торговця **без заготовки** — `villager`, `zombie`, `piglin` чи будь-який інший моб. Його товари зберігаються в `traders.yml` і належать лише цьому NPC. Візьміть предмет у руку й додайте його; ціну скупки тримайте не вище `/sell` × 1.3, щоб економіка лишалася чесною. Денний ліміт, поповнення запасу й плаваючі ціни задаються в товару в `traders.yml`.
+
+```text
+/ibtrader create gems villager                 # stand where the NPC should be: a villager WITHOUT a preset = its own shop
+/ibtrader set gems name &d&l▸ GEMS ◂
+/ibtrader set gems profession CLERIC
+/ibtrader set gems look off
+# hold a diamond:
+/ibtrader additem gems 120 0 1                 # sells 1 diamond for 120, buys nothing (0)
+# hold iron ingots:
+/ibtrader additem gems 200 83 16 64            # sells 16 for 200, buys 16 back for 83, stock 64
+# hold any icon (a paper, a name tag…):
+/ibtrader addcommand gems 5000 lp user %player% parent add vip   # sells a VIP rank for 5000
+/ibtrader info gems                            # numbered list of its goods
+/ibtrader removeitem gems 2                    # remove good #2
+```
 
 <a id="trader-merchant"></a>
 ### Вікно жителя — річ за річ
@@ -1391,7 +1436,7 @@ rewards:
 <a id="casino"></a>
 ## 17. Казино
 
-Дев'ять ігор в одному меню: `/casino` відкриває вікно з гарним значком кожної гри — клік відкриває гру. Казино **вимкнене за замовчуванням** (`casino.enabled: false`): це азартні ігри, вмикайте лише там, де це дозволяють ваші правила. Кожну гру можна вимкнути окремо, у кожної своя команда, псевдоніми, валюта, межі ставок і кнопки швидких ставок.
+Дев'ять ігор в одному меню: `/casino` відкриває вікно з гарним значком кожної гри — клік відкриває гру. Казино **увімкнене за замовчуванням** (`casino.enabled: true`): це азартні ігри, вимкніть (`false`), якщо ваші правила їх не дозволяють. Кожну гру можна вимкнути окремо, у кожної своя команда, псевдоніми, валюта, межі ставок і кнопки швидких ставок.
 
 <a id="casino-games"></a>
 ### Ігри
@@ -2077,7 +2122,7 @@ items:
 ```
 - Станьте на місце NPC і поверніться до центру спавну — NPC дивиться туди ж. `look off` — не крутить головою.
 - Переставити: `/ibtrader move <id>`. Зайва підказка — `/ibtrader set <id> hint off`.
-- NPC зі скіном гравця — через Citizens або FancyNpcs з командою `ibmenus open shop %player%`.
+- NPC зі скіном гравця — через Citizens або FancyNpcs з командою `ibmenus open shop <p>` (Citizens; FancyNpcs: `{player}`).
 - Голограма замість NPC: `/ibholo set <ім'я> click open:shop`; набір кліком: `action kit:daily`.
 
 **Bedrock.** Гравці з Bedrock (Geyser) отримують ті самі меню формою з кнопками.

@@ -53,6 +53,7 @@ permissions:
       ibeconomy.pass.admin: true
       ibeconomy.mine.admin: true
       ibeconomy.trader.admin: true
+      ibeconomy.trader.remote: true
       ibeconomy.case.admin: true
       ibeconomy.casino.admin: true
       ibeconomy.goal.admin: true
@@ -257,6 +258,9 @@ permissions:
   ibeconomy.earn:
     description: Get money for mobs and ore (earnings section)
     default: true
+  ibeconomy.trader.remote:
+    description: 1.4.8 — open traders from menu buttons (trader:<shop>) without walking to the NPC; per shop — ibeconomy.trader.remote.<shop>
+    default: false
   ibeconomy.trader.admin:
     description: /ibtrader — create and set up traders (NPC)
     default: op

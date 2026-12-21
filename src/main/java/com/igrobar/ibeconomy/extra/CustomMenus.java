@@ -54,7 +54,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class CustomMenus extends Feature implements Listener {
 
     /** Готовые меню, которые кладутся в menus/ при первом запуске. / Stock menus copied into menus/ on first start. */
-    static final List<String> DEFAULTS = List.of("main.yml", "hub.yml", "shop-example.yml", "example.yml");
+    static final List<String> DEFAULTS = List.of("main.yml", "hub.yml", "shop-example.yml", "example.yml", "traders.yml");
 
     private static final Pattern DELAY = Pattern.compile("<delay=(\\d+)>");
     private static final Pattern CHANCE = Pattern.compile("<chance=(\\d+(?:\\.\\d+)?)>");
@@ -115,6 +115,32 @@ public final class CustomMenus extends Feature implements Listener {
             // нет списка / no list
         }
         boolean changed = false;
+        // 1.4.8, один раз: готовые меню (main, hub, примеры, traders) снова стандартные — в них новые кнопки (Торговцы).
+        // Ваши прежние файлы сохраняются в menus/before-1.4.8/. Свои меню с другими именами не трогаются.
+        // 1.4.8, once: the stock menus (main, hub, examples, traders) are reset to the defaults — they have new buttons.
+        // Your old files are kept in menus/before-1.4.8/. Your own menus with other names are not touched.
+        if (!done.contains("reset 1.4.8")) {
+            File backup = new File(folder, "before-1.4.8");
+            for (String name : DEFAULTS) {
+                File current = new File(folder, name);
+                if (current.isFile() && this.plugin.getResource("menus/" + name) != null) {
+                    try {
+                        backup.mkdirs();
+                        java.nio.file.Files.copy(current.toPath(), new File(backup, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        current.delete();
+                    } catch (Exception exception) {
+                        this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
+                        continue;
+                    }
+                }
+                done.removeIf(line -> line.equals(name) || line.startsWith(name + " "));
+            }
+            done.add("reset 1.4.8");
+            changed = true;
+            if (backup.isDirectory()) {
+                this.plugin.getLogger().info("Stock menus were reset to the 1.4.8 defaults (main, hub, examples, traders); old files: menus/before-1.4.8/");
+            }
+        }
         for (String name : DEFAULTS) {
             String hash = hashResource(name);
             String mark = name + " " + hash;
@@ -178,6 +204,9 @@ public final class CustomMenus extends Feature implements Listener {
         java.util.Arrays.sort(files);
         for (File file : files) {
             if (file.isDirectory()) {
+                if (file.getName().startsWith("before-")) {
+                    continue; // 1.4.8: копии старых меню — не загружаются / old menu copies are not loaded
+                }
                 this.loadFolder(file, prefix + file.getName() + "/");
                 continue;
             }
@@ -1261,6 +1290,16 @@ public final class CustomMenus extends Feature implements Listener {
             }
             case "action", "ib" -> {
                 String act = filled.trim();
+                // 1.4.8: торговец из меню (не у NPC) — только с правом traders.remote-permission
+                // 1.4.8: a trader from a menu (not at its NPC) — only with traders.remote-permission
+                if (act.toLowerCase(Locale.ROOT).startsWith("trader:")
+                        && !this.plugin.extras().traders().remoteAllowed(player, act.substring(7).trim())) {
+                    this.plugin.lang().send(player, "trader-remote-denied");
+                    return;
+                }
+                if (act.toLowerCase(Locale.ROOT).startsWith("trader:") && view != null) {
+                    this.plugin.extras().traders().openedFrom(player, view.name);
+                }
                 if (!Actions.run(this.plugin, player, act)) {
                     this.plugin.getLogger().warning("menus/" + (view == null ? "?" : view.name) + ": unknown action " + act);
                 }

@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy 1.4.5 — главное меню сервера / the server main menu  (/ibm, click open:main)
+#  IB Economy 1.4.8 — главное меню сервера / the server main menu  (/ibm, click open:main)
 #  Здесь только то, чем игрок пользуется каждый день: профессии, задания, награды, магазин, аукцион, казино, спавн.
 #  Все остальные функции экономики (банк, обмен, вклады, перевод...) — кнопка «Меню экономики» (/ibmenu).
 #  Добавьте свои кнопки (карты, варпы, донат) — как устроены меню, смотрите в example.yml.
@@ -186,6 +186,16 @@ items:
     lore: ["{t:cmx-lore-spawn}", "", "{t:cmx-click}"]
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[close]", "[action] spawn"]
+  # 1.4.8: все торговцы сервера — общие магазины (открыть отсюда — с правом ibeconomy.trader.remote)
+  # 1.4.8: all server traders — shared shops (opening from here needs ibeconomy.trader.remote)
+  traders:
+    slot: 31
+    feature: traders
+    material: VILLAGER_SPAWN_EGG
+    name: "&a&l{t:cmx-traders}"
+    lore: ["{t:cmx-lore-traders}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[open] traders"]
   hub:
     slot: 32
     material: ENDER_EYE

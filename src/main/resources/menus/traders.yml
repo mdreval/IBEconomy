@@ -1,0 +1,82 @@
+# ============================================================================
+#  IB Economy 1.4.8 — торговцы сервера / the server traders  (/ibmenus open traders, кнопка в главном меню)
+#  Каждая кнопка открывает общий магазин заготовки (traders-templates.yml): тот же, что у NPC на спауне, —
+#  те же товары и цены, общий дневной лимит. NPC может и не стоять — магазин всё равно работает.
+#  Открыть отсюда можно только с правом ibeconomy.trader.remote (или ibeconomy.trader.remote.<магазин>),
+#  например выдайте его VIP: /lp group vip permission set ibeconomy.trader.remote true.
+#  Без права игрок видит подсказку: найти NPC на спауне (у NPC и голограмм право не нужно).
+#  Право меняется в config.yml: traders.remote-permission ("" — открыть может любой).
+#
+#  Every button opens a preset's shared shop (traders-templates.yml): the same one as the NPC at spawn —
+#  the same offers and prices, one daily limit. The NPC doesn't even have to exist — the shop still works.
+#  Opening from here needs ibeconomy.trader.remote (or ibeconomy.trader.remote.<shop>),
+#  e.g. give it to VIPs: /lp group vip permission set ibeconomy.trader.remote true.
+#  Without it the player is told to find the NPC at spawn (NPCs and holograms need no permission).
+#  The permission is set in config.yml: traders.remote-permission ("" — anyone may open it).
+# ============================================================================
+title: "{t:cmx-traders-title}"
+rows: 4
+frame: GREEN_STAINED_GLASS_PANE
+items:
+  ore-buyer:
+    slot: 10
+    material: RAW_IRON
+    name: "{t:trader-preset-ore-buyer}"
+    lore: ["{t:trader-sub-ore-buyer}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:ore-buyer"]
+  lumberjack:
+    slot: 11
+    material: OAK_LOG
+    name: "{t:trader-preset-lumberjack}"
+    lore: ["{t:trader-sub-lumberjack}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:lumberjack"]
+  farmer:
+    slot: 12
+    material: WHEAT
+    name: "{t:trader-preset-farmer}"
+    lore: ["{t:trader-sub-farmer}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:farmer"]
+  fisher:
+    slot: 13
+    material: COD
+    name: "{t:trader-preset-fisher}"
+    lore: ["{t:trader-sub-fisher}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:fisher"]
+  hunter:
+    slot: 14
+    material: BONE
+    name: "{t:trader-preset-hunter}"
+    lore: ["{t:trader-sub-hunter}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:hunter"]
+  blacksmith:
+    slot: 15
+    material: ANVIL
+    name: "{t:trader-preset-blacksmith}"
+    lore: ["{t:trader-sub-blacksmith}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:blacksmith"]
+  builder:
+    slot: 16
+    material: BRICKS
+    name: "{t:trader-preset-builder}"
+    lore: ["{t:trader-sub-builder}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:builder"]
+  home-goods:
+    slot: 22
+    material: LANTERN
+    name: "{t:trader-preset-home-goods}"
+    lore: ["{t:trader-sub-home-goods}", "", "{t:cmx-trader-remote}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] trader:home-goods"]
+  back:
+    slot: 31
+    material: ARROW
+    name: "&7{t:cmx-back}"
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[back]"]

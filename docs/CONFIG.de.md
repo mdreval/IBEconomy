@@ -239,7 +239,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `loans.enabled` | `false` | An/aus. |
+| `loans.enabled` | `true` | An/aus. |
 | `loans.command` / `aliases` | `loan` / `[credit]` | Befehl. |
 | `loans.currency` | `""` | Währung. |
 | `loans.min-amount` / `max-amount` | `100` / `5000` | Kredithöhe. |
@@ -256,7 +256,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `term-deposits.enabled` | `false` | An/aus. |
+| `term-deposits.enabled` | `true` | An/aus. |
 | `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Befehl. |
 | `term-deposits.currency` | `""` | Währung. |
 | `term-deposits.max-active` | `3` | Gleichzeitige Festgelder pro Spieler. |
@@ -288,7 +288,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `bounty.enabled` | `false` | An/aus. |
+| `bounty.enabled` | `true` | An/aus. |
 | `bounty.command` / `aliases` | `bounty` / `[hunt]` | Befehl. |
 | `bounty.currency` | `""` | Währung. |
 | `bounty.min` / `max` | `100` / `0` | Grenzen (`0` — kein Maximum). |
@@ -322,7 +322,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `lottery.enabled` | `false` | An/aus. |
+| `lottery.enabled` | `true` | An/aus. |
 | `lottery.command` / `aliases` | `lottery` / `[lotto]` | Befehl. |
 | `lottery.currency` | `""` | Währung. |
 | `lottery.ticket-price` | `100` | Preis eines Loses. |
@@ -341,12 +341,13 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `sell.enabled` | `false` | An/aus (Preise gelten trotzdem für `[SellAll]`-Schilder). |
+| `sell.enabled` | `true` | An/aus (Preise gelten trotzdem für `[SellAll]`-Schilder). |
 | `sell.command` / `aliases` | `sell` / `[]` | Befehl. |
 | `sell.worth-command` | `worth` | Name des Preisbefehls (leer — keiner). |
 | `sell.currency` | `""` | Währung. |
 | `sell.daily-limit` | `50000` | Geld, das ein Spieler pro Tag durch Verkauf verdienen kann (`0` — kein Limit). |
 | `sell.plain-items-only` | `true` | Benannte oder verzauberte Items werden nicht gekauft. |
+| `sell.damaged-items` | `scaled` | 1.4.8: abgenutzte Werkzeuge und Rüstung: `scaled` — Preis × verbleibende Haltbarkeit, `full` — voller Preis, `none` — nicht gekauft. |
 | `sell.disabled-maps` | `[]` | Dort kein Verkauf. |
 | `sell.floating.enabled` | `false` | Schwankende Preise: viel Verkauf senkt den Preis. |
 | `sell.floating.step` | `640` | Alle so viele verkauften Items... |
@@ -358,7 +359,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `donation-shop.enabled` | `false` | An/aus. |
+| `donation-shop.enabled` | `true` | An/aus. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Befehl. |
 | `donation-shop.currency` | `rubies` | Standardwährung der Artikel. |
 | `donation-shop.disabled-maps` | `[hub]` | Karten, auf denen `shops.default` nicht öffnet (ein eigener Abschnitt, `shops.hub`, funktioniert). |
@@ -386,7 +387,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `coins.enabled` | `false` | An/aus. |
+| `coins.enabled` | `true` | An/aus. |
 | `coins.command` / `aliases` | `coins` / `[coin]` | Befehl. |
 | `coins.currency` | `""` | Währung. |
 | `coins.name` | `"&6Coin %value%"` | Name des Items. |
@@ -398,7 +399,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `clans.enabled` | `false` | An/aus. |
+| `clans.enabled` | `true` | An/aus. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Befehl. |
 | `clans.currency` | `""` | Währung. |
 | `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Liefert den Clannamen (Towny: `%townyadvanced_town%`). |
@@ -425,7 +426,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `notifications.income-only` | `true` | Nur eingehendes Geld. |
 | `notifications.min-amount` | `0` | Kleinere Beträge ohne Hinweis. |
 | `notifications.types` | `[]` | Nur diese Operationstypen (leer — alle). |
-| `pay-limit.enabled` | `false` | Tägliches `/pay`-Limit (gegen Verkauf von Spielgeld). |
+| `pay-limit.enabled` | `true` | Tägliches `/pay`-Limit (gegen Verkauf von Spielgeld). |
 | `pay-limit.limits.<Währung>` | `dollars: 100000`, `rubies: 500` | Limit pro Tag. Kein Limit: `ibeconomy.bypass.paylimit`. |
 | `donations.enabled` | `true` | `ibtopup <Spieler> <Betrag> <Zahlungs-ID>` für Spenden-Shops (Tebex, EasyDonate). Eine Zahlungs-ID wird nie doppelt geliefert. |
 | `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Befehl. |
@@ -580,7 +581,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `earnings.enabled` | `false` | An/aus. |
+| `earnings.enabled` | `true` | An/aus. |
 | `earnings.currency` | `""` | Währung. |
 | `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Wo es zahlt / nie zahlt. |
 | `earnings.ores-only-in-mines` | `false` | Erz zahlt nur in Minen. |
@@ -649,7 +650,7 @@ Jede Mine in `mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`
 | `alt-protection.mode` | `notify` | `notify` — erlauben und Admins informieren; `block` — ablehnen. |
 | `alt-protection.remember-ips` | `5` | Gemerkte letzte IPs pro Spieler. |
 | `alt-protection.checks` | `[pay, trade, lend, referral]` | Was geprüft wird. Nicht geprüft: `ibeconomy.alts.bypass`. |
-| `promo-codes.enabled` | `false` | `/promo <Code>`. |
+| `promo-codes.enabled` | `true` | `/promo <Code>`. |
 | `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Befehl. |
 | `promo-codes.codes.<CODE>` | `{}` | `amount`, `currency`, `uses` (`0` — unbegrenzt), `per-player`, `expires` (`JJJJ-MM-TT`), `permission`, `commands`. |
 | `bedrock-menus.enabled` | `true` | Bedrock-Spieler (Geyser + Floodgate) bekommen Formulare statt Kistenmenüs. |
@@ -774,6 +775,7 @@ Eigene Händler ohne andere Plugins: `/ibtrader create <id> [Vorlage|Mob]`. Hän
 | `traders.enabled` | `true` | An/aus. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Admin-Befehl. |
 | `traders.look-at-players` | `true` | Neue Händler drehen sich zum nächsten Spieler. |
+| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: einen Händler per Menü-Button (`trader:ore-buyer`) öffnen, ohne zum NPC zu gehen — nur mit dieser Berechtigung (oder `…remote.<Laden>`). `""` — jeder. NPCs und Hologramme brauchen keine. |
 | `traders.animations` | `true` | Animierter Name über dem Kopf. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation des Namens (`none` — unbewegt). |
 | `traders.label-background` | `"#90101018"` | Hintergrund des Namens (`#AARRGGBB`, `none`). |
@@ -848,7 +850,7 @@ Neun Spiele und das Menü `/casino` — [so funktionieren sie](GUIDE.de.md#casin
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
-| `casino.enabled` | `false` | An/aus für das ganze Casino (Glücksspiel — standardmäßig aus). |
+| `casino.enabled` | `true` | An/aus für das ganze Casino (Glücksspiel). |
 | `casino.command` / `aliases` | `casino` / `[]` | Der Menübefehl. |
 | `casino.allow-extra-currencies` | `false` | Rubine und andere Zusatzwährungen dürfen gesetzt werden (`false` — nur die Hauptwährung, egal was in `currency` steht). |
 | `casino.daily-loss-limit` | `0` | Wie viel ein Spieler am Tag in allen Spielen zusammen verlieren darf; `0` — kein Limit. |

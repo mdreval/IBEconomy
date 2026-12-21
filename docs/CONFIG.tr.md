@@ -239,7 +239,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `loans.enabled` | `false` | Açık/kapalı. |
+| `loans.enabled` | `true` | Açık/kapalı. |
 | `loans.command` / `aliases` | `loan` / `[credit]` | Komut. |
 | `loans.currency` | `""` | Para birimi. |
 | `loans.min-amount` / `max-amount` | `100` / `5000` | Kredi büyüklüğü. |
@@ -256,7 +256,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `term-deposits.enabled` | `false` | Açık/kapalı. |
+| `term-deposits.enabled` | `true` | Açık/kapalı. |
 | `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Komut. |
 | `term-deposits.currency` | `""` | Para birimi. |
 | `term-deposits.max-active` | `3` | Oyuncu başına aynı anda mevduat. |
@@ -288,7 +288,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `bounty.enabled` | `false` | Açık/kapalı. |
+| `bounty.enabled` | `true` | Açık/kapalı. |
 | `bounty.command` / `aliases` | `bounty` / `[hunt]` | Komut. |
 | `bounty.currency` | `""` | Para birimi. |
 | `bounty.min` / `max` | `100` / `0` | Sınırlar (`0` — azami yok). |
@@ -322,7 +322,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `lottery.enabled` | `false` | Açık/kapalı. |
+| `lottery.enabled` | `true` | Açık/kapalı. |
 | `lottery.command` / `aliases` | `lottery` / `[lotto]` | Komut. |
 | `lottery.currency` | `""` | Para birimi. |
 | `lottery.ticket-price` | `100` | Bilet fiyatı. |
@@ -341,12 +341,13 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `sell.enabled` | `false` | Açık/kapalı (fiyatlar `[SellAll]` tabelaları için yine çalışır). |
+| `sell.enabled` | `true` | Açık/kapalı (fiyatlar `[SellAll]` tabelaları için yine çalışır). |
 | `sell.command` / `aliases` | `sell` / `[]` | Komut. |
 | `sell.worth-command` | `worth` | Fiyat komutunun adı (boş — yok). |
 | `sell.currency` | `""` | Para birimi. |
 | `sell.daily-limit` | `50000` | Bir oyuncunun satarak günde kazanabileceği para (`0` — sınır yok). |
 | `sell.plain-items-only` | `true` | Adlandırılmış ya da büyülü eşyalar alınmaz. |
+| `sell.damaged-items` | `scaled` | 1.4.8: yıpranmış alet ve zırhlar: `scaled` — fiyat × kalan dayanıklılık, `full` — tam fiyat, `none` — alınmaz. |
 | `sell.disabled-maps` | `[]` | Orada satış yok. |
 | `sell.floating.enabled` | `false` | Değişken fiyatlar: çok satış fiyatı düşürür. |
 | `sell.floating.step` | `640` | Her bu kadar satılan eşyada... |
@@ -358,7 +359,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `donation-shop.enabled` | `false` | Açık/kapalı. |
+| `donation-shop.enabled` | `true` | Açık/kapalı. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Komut. |
 | `donation-shop.currency` | `rubies` | Ürünlerin varsayılan para birimi. |
 | `donation-shop.disabled-maps` | `[hub]` | `shops.default` açılmayan haritalar (haritanın kendi bölümü, `shops.hub`, çalışır). |
@@ -386,7 +387,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `coins.enabled` | `false` | Açık/kapalı. |
+| `coins.enabled` | `true` | Açık/kapalı. |
 | `coins.command` / `aliases` | `coins` / `[coin]` | Komut. |
 | `coins.currency` | `""` | Para birimi. |
 | `coins.name` | `"&6Coin %value%"` | Eşyanın adı. |
@@ -398,7 +399,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `clans.enabled` | `false` | Açık/kapalı. |
+| `clans.enabled` | `true` | Açık/kapalı. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Komut. |
 | `clans.currency` | `""` | Para birimi. |
 | `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Klan adını verir (Towny: `%townyadvanced_town%`). |
@@ -425,7 +426,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `notifications.income-only` | `true` | Yalnızca gelen para. |
 | `notifications.min-amount` | `0` | Daha küçük tutarlar sessiz. |
 | `notifications.types` | `[]` | Yalnızca bu işlem türleri (boş — hepsi). |
-| `pay-limit.enabled` | `false` | Günlük `/pay` sınırı (oyun parası satışına karşı). |
+| `pay-limit.enabled` | `true` | Günlük `/pay` sınırı (oyun parası satışına karşı). |
 | `pay-limit.limits.<para birimi>` | `dollars: 100000`, `rubies: 500` | Günlük sınır. Sınırsız: `ibeconomy.bypass.paylimit`. |
 | `donations.enabled` | `true` | Bağış mağazaları için `ibtopup <oyuncu> <tutar> <ödeme-id>` (Tebex, EasyDonate). Bir ödeme id'si asla iki kez teslim edilmez. |
 | `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Komut. |
@@ -580,7 +581,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `earnings.enabled` | `false` | Açık/kapalı. |
+| `earnings.enabled` | `true` | Açık/kapalı. |
 | `earnings.currency` | `""` | Para birimi. |
 | `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Nerede öder / nerede asla. |
 | `earnings.ores-only-in-mines` | `false` | Cevher yalnızca madenlerde öder. |
@@ -649,7 +650,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `alt-protection.mode` | `notify` | `notify` — izin ver ve yöneticilere bildir; `block` — reddet. |
 | `alt-protection.remember-ips` | `5` | Oyuncu başına hatırlanan son IP'ler. |
 | `alt-protection.checks` | `[pay, trade, lend, referral]` | Neyin kontrol edildiği. Kontrol edilmeyen: `ibeconomy.alts.bypass`. |
-| `promo-codes.enabled` | `false` | `/promo <kod>`. |
+| `promo-codes.enabled` | `true` | `/promo <kod>`. |
 | `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Komut. |
 | `promo-codes.codes.<KOD>` | `{}` | `amount`, `currency`, `uses` (`0` — sınırsız), `per-player`, `expires` (`YYYY-AA-GG`), `permission`, `commands`. |
 | `bedrock-menus.enabled` | `true` | Bedrock oyuncuları (Geyser + Floodgate) sandık menüleri yerine formlar görür. |
@@ -774,6 +775,7 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 | `traders.enabled` | `true` | Aç/kapat. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Yönetici komutu. |
 | `traders.look-at-players` | `true` | Yeni tüccarlar en yakın oyuncuya döner. |
+| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açmak bu izni (veya `…remote.<dükkan>`) gerektirir. `""` — herkes. NPC ve hologramlar için gerekmez. |
 | `traders.animations` | `true` | Baş üstünde animasyonlu ad. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Ad animasyonu (`none` — sabit). |
 | `traders.label-background` | `"#90101018"` | Ad arka planı (`#AARRGGBB`, `none`). |
@@ -848,7 +850,7 @@ Dokuz oyun ve `/casino` menüsü — [nasıl çalışırlar](GUIDE.tr.md#casino)
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `casino.enabled` | `false` | Tüm kumarhaneyi aç/kapat (şans oyunu — varsayılan kapalı). |
+| `casino.enabled` | `true` | Tüm kumarhaneyi aç/kapat (şans oyunu). |
 | `casino.command` / `aliases` | `casino` / `[]` | Menü komutu. |
 | `casino.allow-extra-currencies` | `false` | Yakut ve diğer ek birimlerle bahis yapılabilir (`false` — `currency` ne derse desin yalnızca ana birim). |
 | `casino.daily-loss-limit` | `0` | Bir oyuncunun tüm oyunlarda toplam günde ne kadar kaybedebileceği; `0` — sınırsız. |

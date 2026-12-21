@@ -247,7 +247,7 @@ Eski sıralamalar: `/halloffame anarchy`, `/halloffame anarchy 2`, `/baltop anar
 - **Argümansız** `/pay` çevrimiçi oyuncuların kafalarını açar → miktar düğmeleri veya "Başka miktar" → onay. Bir düğme para birimini değiştirir.
 - `/payrequest <oyuncu> <miktar>` — **Öde / Reddet** düğmeleriyle para iste. `/paytoggle` — gelen ödemeleri engelle.
 - Girişte oyuncu, yokken ne kadar para geldiğini görür.
-- Para birimi başına günlük `/pay` sınırı: `pay-limit` (varsayılan olarak kapalı).
+- Para birimi başına günlük `/pay` sınırı: `pay-limit` (varsayılan olarak açık).
 
 <p align="center">
 <a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="380"></a>
@@ -410,7 +410,7 @@ daily:
 <a id="mobs-and-ore"></a>
 ### Moblar ve maden için para
 
-Varsayılan olarak kapalı. Her mob ve her maden için para, dakikada bir tek geçmiş satırı olarak ödenir; aksiyon çubuğu `+miktar` gösterir.
+Varsayılan olarak açık. Her mob ve her maden için para, dakikada bir tek geçmiş satırı olarak ödenir; aksiyon çubuğu `+miktar` gösterir.
 
 - **Asla ödemez:** yaratıcı mod, spawner/yumurta/üreme mobları, golemler, bölünen slime'lar, oyuncunun koyduğu maden, ipeksi dokunuş.
 - 10 dakikada `chunk-kill-limit: 30` — mob çiftlikleri ve AFK kasma ödeme almayı bırakır.
@@ -468,9 +468,11 @@ Kendi kendine madenle dolan bir kutu, örneğin anarşi hub'ında. Yalnızca yö
 <a id="sell"></a>
 ### /sell ve /worth
 
-`/sell hand|all|<eşya>`, `/worth [eşya]` — eşyaları sunucuya sat. Varsayılan olarak kapalı.
+`/sell hand|all|<eşya>`, `/worth [eşya]` — eşyaları sunucuya sat. Varsayılan olarak açık.
 
 - Fiyatlar `prices.yml` içinde: genel fiyatlar ve her haritanın kendi fiyatları (`0` — bu haritada alınmaz).
+- **1.4.8: tüm Minecraft eşyalarına fiyat.** `prices.yml` içinde yaklaşık 1200 eşya var: kalaslar, bloklar, yiyecek, aletler, mobilya. Fiyatlar hammaddeden hesaplanır (kütük 0.5, demir 4, altın 5, elmas 50): üretilen eşya malzemelerinin %90'ı eder, yani üretip daha pahalıya satmak olmaz. Çiftliklerin kolay ürettikleri (taş, bambu, ip, kemik, inci) çok az kazandırır. Komut blokları, çağırma yumurtaları, iksirler, büyülü kitaplar ve shulker kutuları alınmaz. Güncellemede eski `prices.yml` bu listeyle kendiliğinden (bir kez) değiştirilir; eski dosya `prices.yml.before-1.4.8` olarak saklanır.
+- **Yıpranmış eşyalar** (1.4.8, `sell.damaged-items`): `scaled` — fiyat × kalan dayanıklılık, `full` — yeni gibi, `none` — alınmaz. İçinde eşya olan shulker veya kese alınmaz.
 - İsimli veya büyülü eşyalar alınmaz; `daily-limit` günlük parayı sınırlar.
 - **Dalgalı fiyatlar** (varsayılan olarak kapalı): her `step` satılan eşya fiyatı `drop-percent` düşürür, asla `min-percent` altına inmez; fiyatlar her saat toparlanır.
 - **Her haritanın kendi değişken fiyatı var** (1.4.0, `floating.per-map: true`): Anarşi'de satılan buğday yalnızca Anarşi'de ucuzlar. Bir [ekonomi etkinliği](#economy-events) `/sell` fiyatlarını artırabilir (`sell-multiplier`).
@@ -479,7 +481,7 @@ Kendi kendine madenle dolan bir kutu, örneğin anarşi hub'ında. Yalnızca yö
 ### Davetler ve promosyon kodları
 
 - **Davetler:** yeni bir oyuncu ilk saatinde `/referral <davet_eden>` yazar. 2 saat oyundan sonra ikisi de ödül alır ve komutlarınız çalışır. Aynı IP'deki hesaplar birbirini davet edemez.
-- **Promosyon kodları** (varsayılan olarak kapalı): `/promo START2027` — miktar, kullanım sayısı, oyuncu başı, son tarih, yetki, komutlar. → [Ayarlar](CONFIG.tr.md#more-features)
+- **Promosyon kodları** (varsayılan olarak açık, siz eklemeden kod yok): `/promo START2027` — miktar, kullanım sayısı, oyuncu başı, son tarih, yetki, komutlar. → [Ayarlar](CONFIG.tr.md#more-features)
 
 <a id="top-rewards"></a>
 ### Haftalık ve aylık sıralama ödülleri
@@ -1151,11 +1153,20 @@ Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerd
 |---|---|---|
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | maden, ürün, balık, mob ganimeti alır (günlük limitlerle) | shop |
 | `lumberjack` · `blacksmith` | odun alır ve satar · alet ve zırh satar | shop |
+| `builder` · `home-goods` (1.4.8) | yapı blokları · ev eşyaları (mobilya, ışık, tezgâhlar) satar; `/sell` fiyatlarıyla geri alır | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | bankayı, döviz bürosunu, `/realty`, koruma bloklarını, piyangoyu açar | action |
 | `croupier` | [kumarhane](#casino) menüsünü açar (ya da tek oyun: `action casino:<oyun>`) | action |
 | `coin-merchant` | köylü penceresinde [paralar](#banknotes) karşılığı eşya | merchant |
 | `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | [açık artırmayı](#auction), [postayı](#mail), [görevleri](#quests), [sezon kartını](#season-pass), [etkinlik listesini](#economy-events) açar; haritayla: `/ibtrader set <id> action auction:anarchy` | action |
 | `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | bağış mağazasını, bir kasayı (`case:common` — kendininkiyle değiştir), `/sell`, kelle ödüllerini, sigortayı, günlük ödülü açar | action |
+
+**NPC'siz hazır tüccar** — menü düğmesi, hologram ya da kendi NPC'niz ile (1.4.8: inşaatçı ve ev eşyaları):
+
+```text
+[action] trader:builder                        # kendi menünüzde düğme
+/ibholo set shopsign click trader:home-goods   # hologram
+/ibtrader create build builder                 # inşaatçı NPC
+```
 
 Sonda harita verilirse görevli hemen o haritanın menüsünü açar: `/ibtrader create auk auctioneer anarchy` (ayrıca quest-giver, pass-keeper, shop-clerk, case-keeper, croupier).
 
@@ -1169,6 +1180,40 @@ Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [a
 - Tüccarın durduğu haritanın parası. Alımlar hazineye gider (`buy-to-treasury`); tüccarın aldıkları yeni paradır ya da hazine öder (`sell-from-treasury`).
 - `traders.yml` içinde eşya başına: `stock` ve `restock-minutes`, oyuncu başına `daily-limit`, `permission`, değişken alış fiyatı (her `price-drop-step` satışta `price-drop-percent`, `price-min-percent` altına inmez, her saat toparlanır).
 - **1.4.5:** çok alınınca satış fiyatı artar: her `price-rise-step` alımda `price-rise-percent`, en fazla `price-max-percent` (varsayılan %200), saatte bir geri döner. `traders.floating-prices: false` — tüm tüccar fiyatları sabit.
+- **1.4.8: tek ekonomi.** Alıcılar `prices.yml` içindeki `/sell` fiyatının 1.3 katını öder; oyuncuya satış asla `/sell` × 2'nin altında olmaz. 1.4.8'e güncellemede tüm hazır tüccarlar ve yerleştirilen tüm tüccarlar bir kez yeniden hesaplanır (eski dosyalar: `*.before-1.4.8`).
+- **1.4.8: tek dükkan, çok kapı.** Hazır tüccardan konan NPC teklifleri kopyalamaz, hazır tüccara bağlanır. O hazır tüccarın tüm NPC'leri, menü düğmeleri ve hologramları aynı dükkanı açar: aynı teklifler ve fiyatlar, ortak günlük limit, ortak stok. Dükkan hiç NPC konmadan da çalışır; NPC'lerinden birinin eşyalarını değiştirmek hepsini değiştirir (`traders-templates.yml` içine kaydedilir). Önceden konmuş, aynı eşyalara sahip NPC'ler güncellemede kendiliğinden bağlanır (eski dosya: `traders.yml.before-shops`).
+- **1.4.8: menüden — izinle.** Tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açmak `ibeconomy.trader.remote` ister (tek dükkan: `ibeconomy.trader.remote.ore-buyer`); ayar `traders.remote-permission`, `""` — herkes. NPC ve hologramda herkes ticaret yapar. VIP için örnek: `/lp group vip permission set ibeconomy.trader.remote true`.
+- **1.4.8: Tüccarlar menüsü** — `menus/traders.yml` (`/ibmenus open traders`, `/menu` içinde düğme): sunucunun tüm tüccarları tek menüde. Menüden açılan tüccarda **Geri** düğmesi vardır; `/ibmenu` içinde Tüccarlar düğmesi Top ödüllerinin yerini aldı (onlar `/top` içinde kalır).
+
+**Örnek: her yerde tek cevher alıcısı.** Aşağıdaki her satır aynı dükkanı açar — teklifler, fiyatlar ve günlük limitler ortaktır. Oyuncu skinli NPC (Citizens, FancyNpcs…) tıklamada konsol komutunu çalıştırır; NPC ve hologramlar izin gerektirmez. Ödeme, oyuncunun ticaret yaptığı haritanın para birimiyle yapılır.
+
+```text
+/ibtrader create miner ore-buyer                          # NPC (mob) at spawn
+/ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
+/ibholo set shopsign click trader:ore-buyer               # hologram
+[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+/npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
+/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
+```
+
+**1.4.8 hazır menüleri bir kez sıfırlar.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` ve `traders.yml` 1.4.8 varsayılanlarına döner, `/ibmenu` düğmeleri (`config.yml` içindeki `menu.buttons`, `menu.admin.buttons`) de. Eski dosyalar: `menus/before-1.4.8/` ve `config.yml.before-1.4.8`. Başka adlı kendi menüleriniz değişmez; güncellemeden sonra her şeyi yeniden düzenleyebilirsiniz.
+
+**Örnek: kendi eşyaları olan NPC (ortak dükkan değil).** Tüccarı **hazır tüccar olmadan** oluşturun — `villager`, `zombie`, `piglin` ya da başka bir mob. Eşyaları `traders.yml` içinde durur ve yalnızca bu NPC'ye aittir. Eşyayı elinize alıp ekleyin; ekonominin adil kalması için alış fiyatını `/sell` × 1.3'ün üstüne çıkarmayın. Günlük limit, stok yenileme ve kayan fiyatlar `traders.yml` içinde eşya başına ayarlanır.
+
+```text
+/ibtrader create gems villager                 # stand where the NPC should be: a villager WITHOUT a preset = its own shop
+/ibtrader set gems name &d&l▸ GEMS ◂
+/ibtrader set gems profession CLERIC
+/ibtrader set gems look off
+# hold a diamond:
+/ibtrader additem gems 120 0 1                 # sells 1 diamond for 120, buys nothing (0)
+# hold iron ingots:
+/ibtrader additem gems 200 83 16 64            # sells 16 for 200, buys 16 back for 83, stock 64
+# hold any icon (a paper, a name tag…):
+/ibtrader addcommand gems 5000 lp user %player% parent add vip   # sells a VIP rank for 5000
+/ibtrader info gems                            # numbered list of its goods
+/ibtrader removeitem gems 2                    # remove good #2
+```
 
 <a id="trader-merchant"></a>
 ### Köylü penceresi — eşyaya eşya
@@ -1391,7 +1436,7 @@ Yerleştirilen kasalar `cases.yml`, içerik ve fiyatlar `cases-templates.yml` i�
 <a id="casino"></a>
 ## 17. Kumarhane
 
-Tek menüde dokuz oyun: `/casino` her oyun için güzel bir simgeyle bir pencere açar — tıklamak oyunu açar. Kumarhane **varsayılan olarak kapalıdır** (`casino.enabled: false`): bu bir şans oyunudur, yalnızca kurallarınızın izin verdiği yerde açın. Her oyun ayrı kapatılabilir; her birinin kendi komutu, takma adları, para birimi, bahis sınırları ve hızlı bahis düğmeleri vardır.
+Tek menüde dokuz oyun: `/casino` her oyun için güzel bir simgeyle bir pencere açar — tıklamak oyunu açar. Kumarhane **varsayılan olarak açıktır** (`casino.enabled: true`): bu bir şans oyunudur, kurallarınız izin vermiyorsa kapatın (`false`). Her oyun ayrı kapatılabilir; her birinin kendi komutu, takma adları, para birimi, bahis sınırları ve hızlı bahis düğmeleri vardır.
 
 <a id="casino-games"></a>
 ### Oyunlar
@@ -2077,7 +2122,7 @@ items:
 ```
 - NPC'nin yerine dur ve spawn merkezine bak — NPC de oraya bakar. `look off` — başını çevirmez.
 - Taşımak: `/ibtrader move <id>`. Fazla ipucu — `/ibtrader set <id> hint off`.
-- Oyuncu skinli NPC — Citizens ya da FancyNpcs, tıklama komutu `ibmenus open shop %player%`.
+- Oyuncu skinli NPC — Citizens ya da FancyNpcs, tıklama komutu `ibmenus open shop <p>` (Citizens; FancyNpcs: `{player}`).
 - NPC yerine hologram: `/ibholo set <ad> click open:shop`; tıklamayla kit: `action kit:daily`.
 
 **Bedrock.** Bedrock oyuncuları (Geyser) aynı menüleri düğmeli form olarak görür.

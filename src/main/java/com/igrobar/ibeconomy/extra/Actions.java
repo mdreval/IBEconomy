@@ -30,6 +30,12 @@ public final class Actions {
             for (String id : plugin.extras().traders().ids()) {
                 names.add("trader:" + id);
             }
+            // 1.4.8: заготовки работают и без NPC (trader:builder) / presets work without an NPC too
+            for (String id : plugin.extras().traders().presetIds()) {
+                if (!names.contains("trader:" + id)) {
+                    names.add("trader:" + id);
+                }
+            }
             for (String id : plugin.extras().cases().templateIds()) {
                 names.add("case:" + id);
             }

@@ -247,7 +247,7 @@ Tops antigos: `/halloffame anarchy`, `/halloffame anarchy 2`, `/baltop anarchy s
 - `/pay` **sem argumentos** abre as cabeças dos jogadores online → botões de valor ou "Outro valor" → confirmação. Um botão troca a moeda.
 - `/payrequest <jogador> <valor>` — pedir dinheiro com botões **Pagar / Recusar**. `/paytoggle` — bloquear pagamentos recebidos.
 - Ao entrar, o jogador vê quanto dinheiro chegou enquanto esteve fora.
-- Limite diário de `/pay` por moeda: `pay-limit` (desligado por padrão).
+- Limite diário de `/pay` por moeda: `pay-limit` (ligado por padrão).
 
 <p align="center">
 <a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="380"></a>
@@ -410,7 +410,7 @@ daily:
 <a id="mobs-and-ore"></a>
 ### Dinheiro por mobs e minério
 
-Desligado por padrão. Dinheiro por mob e por minério, pago uma vez por minuto como uma linha do histórico; a barra de ação mostra `+valor`.
+Ligado por padrão. Dinheiro por mob e por minério, pago uma vez por minuto como uma linha do histórico; a barra de ação mostra `+valor`.
 
 - **Nunca paga:** modo criativo, mobs de spawners/ovos/reprodução, golems, slimes divididos, minério colocado por jogador, toque suave.
 - `chunk-kill-limit: 30` a cada 10 minutos — fazendas de mobs e farm AFK param de pagar.
@@ -468,9 +468,11 @@ Uma caixa que se enche sozinha de minério, por exemplo no hub da anarquia. Só 
 <a id="sell"></a>
 ### /sell e /worth
 
-`/sell hand|all|<item>`, `/worth [item]` — vender itens ao servidor. Desligado por padrão.
+`/sell hand|all|<item>`, `/worth [item]` — vender itens ao servidor. Ligado por padrão.
 
 - Preços em `prices.yml`: preços gerais e preços próprios de cada mapa (`0` — não é comprado nesse mapa).
+- **1.4.8: preços para todos os itens do Minecraft.** `prices.yml` tem cerca de 1200 itens: tábuas, blocos, comida, ferramentas, móveis. Os preços partem das matérias-primas (tronco 0.5, ferro 4, ouro 5, diamante 50): um item fabricado vale 90% dos ingredientes, então fabricar e vender mais caro não dá. O que as fazendas produzem fácil (pedra, bambu, linha, ossos, pérolas) paga pouco. Blocos de comando, ovos de geração, poções, livros encantados e shulkers não são comprados. Na atualização, o `prices.yml` antigo é trocado por esta lista automaticamente (uma vez); o arquivo antigo fica como `prices.yml.before-1.4.8`.
+- **Itens gastos** (1.4.8, `sell.damaged-items`): `scaled` — preço × durabilidade restante, `full` — como novo, `none` — não comprados. Shulker ou saco com itens dentro não é comprado.
 - Itens com nome ou encantados não são comprados; `daily-limit` limita o dinheiro por dia.
 - **Preços flutuantes** (desligados por padrão): cada `step` itens vendidos baixa o preço em `drop-percent`, nunca abaixo de `min-percent`; os preços se recuperam a cada hora.
 - **Cada mapa tem seu próprio preço flutuante** (1.4.0, `floating.per-map: true`): trigo vendido na Anarquia fica mais barato só na Anarquia. Um [evento econômico](#economy-events) pode subir os preços do `/sell` (`sell-multiplier`).
@@ -479,7 +481,7 @@ Uma caixa que se enche sozinha de minério, por exemplo no hub da anarquia. Só 
 ### Indicações e códigos promocionais
 
 - **Indicações:** um jogador novo digita `/referral <quem_convidou>` na primeira hora. Depois de 2 horas de jogo, os dois recebem uma recompensa e seus comandos rodam. Contas do mesmo IP não podem se convidar.
-- **Códigos promocionais** (desligados por padrão): `/promo START2027` — valor, usos, por jogador, validade, permissão, comandos. → [Configurações](CONFIG.pt.md#more-features)
+- **Códigos promocionais** (ligados por padrão, sem códigos até você adicionar): `/promo START2027` — valor, usos, por jogador, validade, permissão, comandos. → [Configurações](CONFIG.pt.md#more-features)
 
 <a id="top-rewards"></a>
 ### Prêmios do top da semana e do mês
@@ -1151,11 +1153,20 @@ Modelos (`/ibtrader presets`):
 |---|---|---|
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | compra minério, colheitas, peixes, drops de mobs (com limites diários) | shop |
 | `lumberjack` · `blacksmith` | compra e vende madeira · vende ferramentas e armaduras | shop |
+| `builder` · `home-goods` (1.4.8) | vende blocos de construção · tudo para a casa (móveis, luz, bancadas); recompra pelos preços do `/sell` | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | abre o banco, o câmbio, `/realty`, blocos de proteção, a loteria | action |
 | `croupier` | abre o menu do [cassino](#casino) (ou um jogo: `action casino:<jogo>`) | action |
 | `coin-merchant` | itens por [moedas](#banknotes) na janela de aldeão | merchant |
 | `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | abre o [leilão](#auction), o [correio](#mail), as [missões](#quests), o [passe de temporada](#season-pass), a [lista de eventos](#economy-events); com mapa: `/ibtrader set <id> action auction:anarchy` | action |
 | `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | abre a loja de doações, uma caixa (`case:common` — troque pela sua), `/sell`, recompensas, o seguro, a recompensa diária | action |
+
+**Um modelo sem NPC** — por botão de menu, holograma ou seu próprio NPC (1.4.8: construtor e casa):
+
+```text
+[action] trader:builder                        # botão de um menu próprio
+/ibholo set shopsign click trader:home-goods   # holograma
+/ibtrader create build builder                 # NPC construtor
+```
 
 Com um mapa no final, o atendente abre logo o menu desse mapa: `/ibtrader create auk auctioneer anarchy` (também quest-giver, pass-keeper, shop-clerk, case-keeper, croupier).
 
@@ -1169,6 +1180,40 @@ Segure um item: `/ibtrader additem <id> <preço de venda> <preço de compra> [qu
 - Dinheiro do mapa onde o comerciante está. As compras vão para o tesouro (`buy-to-treasury`); o que ele compra é dinheiro novo ou pago pelo tesouro (`sell-from-treasury`).
 - Por item em `traders.yml`: `stock` e `restock-minutes`, `daily-limit` por jogador, `permission`, preço de compra variável (`price-drop-percent` a cada `price-drop-step` vendidos, nunca abaixo de `price-min-percent`, recupera a cada hora).
 - **1.4.5:** o preço de venda sobe quando compram muito: `price-rise-percent` a cada `price-rise-step` comprados, até `price-max-percent` (200 % por padrão), voltando a cada hora. `traders.floating-prices: false` — todos os preços dos comerciantes fixos.
+- **1.4.8: uma só economia.** Os compradores pagam 1.3 × o preço do `/sell` em `prices.yml`; a venda a jogadores nunca fica abaixo de `/sell` × 2. Na atualização para 1.4.8 todos os modelos e todos os comerciantes colocados são recalculados uma vez (arquivos antigos: `*.before-1.4.8`).
+- **1.4.8: uma loja, várias entradas.** Um NPC criado a partir de um modelo não copia as ofertas: ele aponta para o modelo. Todos os NPCs, botões de menu e hologramas desse modelo abrem a mesma loja: as mesmas ofertas e preços, um limite diário comum, um estoque comum. A loja funciona mesmo sem NPC colocado; editar as ofertas de qualquer NPC dela muda para todos (salvo em `traders-templates.yml`). NPCs colocados antes com as mesmas ofertas são ligados sozinhos na atualização (arquivo antigo: `traders.yml.before-shops`).
+- **1.4.8: pelo menu — com permissão.** Abrir um comerciante por botão de menu (`trader:ore-buyer`) sem ir ao NPC exige `ibeconomy.trader.remote` (uma loja: `ibeconomy.trader.remote.ore-buyer`); ajuste `traders.remote-permission`, `""` — qualquer um. No NPC e no holograma todos negociam. Exemplo para VIP: `/lp group vip permission set ibeconomy.trader.remote true`.
+- **1.4.8: o menu Comerciantes** — `menus/traders.yml` (`/ibmenus open traders`, um botão em `/menu`): todos os comerciantes do servidor num menu. Um comerciante aberto de um menu tem o botão **Voltar**; no `/ibmenu` o botão Comerciantes substituiu Prêmios do top (continuam em `/top`).
+
+**Exemplo: um comprador de minérios em todo lugar.** Cada linha abre a mesma loja — ofertas, preços e limites diários compartilhados. Um NPC com skin de jogador (Citizens, FancyNpcs…) executa o comando do console ao clicar; NPCs e hologramas não precisam de permissão. O pagamento é na moeda do mapa onde o jogador negocia.
+
+```text
+/ibtrader create miner ore-buyer                          # NPC (mob) at spawn
+/ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
+/ibholo set shopsign click trader:ore-buyer               # hologram
+[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+/npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
+/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
+```
+
+**1.4.8 restaura uma vez os menus padrão.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` e `traders.yml` voltam ao padrão da 1.4.8, assim como os botões do `/ibmenu` (`menu.buttons`, `menu.admin.buttons` no `config.yml`). Arquivos antigos: `menus/before-1.4.8/` e `config.yml.before-1.4.8`. Seus menus com outros nomes não são tocados; depois da atualização tudo pode ser editado de novo.
+
+**Exemplo: um NPC com ofertas próprias (não uma loja compartilhada).** Crie o comerciante **sem modelo** — `villager`, `zombie`, `piglin` ou qualquer outro mob. As ofertas ficam em `traders.yml` e são só desse NPC. Segure o item na mão e adicione; mantenha o preço de recompra no máximo `/sell` × 1.3 para a economia continuar justa. Limites diários, reposição e preços flutuantes são definidos por oferta em `traders.yml`.
+
+```text
+/ibtrader create gems villager                 # stand where the NPC should be: a villager WITHOUT a preset = its own shop
+/ibtrader set gems name &d&l▸ GEMS ◂
+/ibtrader set gems profession CLERIC
+/ibtrader set gems look off
+# hold a diamond:
+/ibtrader additem gems 120 0 1                 # sells 1 diamond for 120, buys nothing (0)
+# hold iron ingots:
+/ibtrader additem gems 200 83 16 64            # sells 16 for 200, buys 16 back for 83, stock 64
+# hold any icon (a paper, a name tag…):
+/ibtrader addcommand gems 5000 lp user %player% parent add vip   # sells a VIP rank for 5000
+/ibtrader info gems                            # numbered list of its goods
+/ibtrader removeitem gems 2                    # remove good #2
+```
 
 <a id="trader-merchant"></a>
 ### Janela de aldeão — item por item
@@ -1391,7 +1436,7 @@ Caixas colocadas são salvas em `cases.yml`; conteúdo e preços, em `cases-temp
 <a id="casino"></a>
 ## 17. Cassino
 
-Nove jogos em um menu: `/casino` abre uma janela com um ícone bonito para cada jogo — um clique abre o jogo. O cassino vem **desligado** (`casino.enabled: false`): são jogos de azar, ligue só onde suas regras permitem. Cada jogo pode ser desligado sozinho e tem seu comando, aliases, moeda, limites de aposta e botões de aposta rápida.
+Nove jogos em um menu: `/casino` abre uma janela com um ícone bonito para cada jogo — um clique abre o jogo. O cassino vem **ligado** (`casino.enabled: true`): são jogos de azar, desligue (`false`) onde suas regras não permitem. Cada jogo pode ser desligado sozinho e tem seu comando, aliases, moeda, limites de aposta e botões de aposta rápida.
 
 <a id="casino-games"></a>
 ### Os jogos
@@ -2077,7 +2122,7 @@ items:
 ```
 - Fique no lugar e olhe para o centro do spawn — o NPC olha igual. `look off` — não vira a cabeça.
 - Mover: `/ibtrader move <id>`. Dica sobrando — `/ibtrader set <id> hint off`.
-- NPC com skin de jogador — Citizens ou FancyNpcs com o comando de clique `ibmenus open shop %player%`.
+- NPC com skin de jogador — Citizens ou FancyNpcs com o comando de clique `ibmenus open shop <p>` (Citizens; FancyNpcs: `{player}`).
 - Holograma no lugar do NPC: `/ibholo set <nome> click open:shop`; kit por clique: `action kit:daily`.
 
 **Bedrock.** Jogadores Bedrock (Geyser) recebem os mesmos menus como formulário com botões.

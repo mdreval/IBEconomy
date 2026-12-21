@@ -9,4 +9,5 @@
 # Edit by hand and run /ibe reload. Presets and every key are described in traders-templates.yml.
 # name / subtitle: "{t:trader-preset-farmer}" — a text in the server language; your own text ("&eBob") stays as it is.
 
+prices-version: 2
 traders: {}

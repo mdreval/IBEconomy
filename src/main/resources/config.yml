@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 20
+config-version: 23
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -550,7 +550,7 @@ inactive-tax:
 # max-by-bank-level — limit by bank level (/bank upgrade); a level not in the list uses max-amount.
 # from-treasury: true — loans are paid from the treasury (no money in the treasury — no loans).
 loans:
-  enabled: false
+  enabled: true
   command: loan
   aliases: [credit]
   currency: ""
@@ -580,7 +580,7 @@ loans:
 # Close early: /termdeposit close <id> — only the amount comes back, no interest.
 # Unlike /bank (interest every hour), this pays more but the money is locked.
 term-deposits:
-  enabled: false
+  enabled: true
   command: termdeposit
   aliases: [term]
   currency: ""
@@ -657,7 +657,7 @@ death-loss:
 # Kill the target — get the reward. Bounties stack. After expire-days days without a kill they go back to the setters.
 # fee-percent — fee when placing (to the treasury). Cannot be targeted: the ibeconomy.bounty.exempt permission.
 bounty:
-  enabled: false
+  enabled: true
   command: bounty
   aliases: [hunt]
   currency: ""
@@ -742,7 +742,7 @@ daily:
 # treasury-percent percent of the pot goes to the treasury. Fewer than min-players players — the pot carries over.
 # Each map has its own pot (for currencies with per-map balances).
 lottery:
-  enabled: false
+  enabled: true
   command: lottery
   aliases: [lotto]
   currency: ""
@@ -757,7 +757,7 @@ lottery:
 # ----------------------------------------------------------------------------
 #  Казино / Casino
 # ----------------------------------------------------------------------------
-# Девять игр и общее меню /casino (красивые значки, клик — в игру). Выключено по умолчанию: это азартные игры.
+# Девять игр и общее меню /casino (красивые значки, клик — в игру). Включено по умолчанию; если азартные игры на сервере нельзя — enabled: false.
 # Между игроками: coinflip (монетка: доска ставок /cf и вызов /cf <игрок> <сумма>), jackpot (общий банк, шанс — доля вклада),
 #   rps (камень-ножницы-бумага). С банка игроков берётся fee-percent в казну.
 # Против сервера: crash (множитель растёт, забери до обвала), roulette (красное ×2, чёрное ×2, зелёное ×14), mines (мины 5×5),
@@ -774,7 +774,7 @@ lottery:
 # Кнопки и NPC: click casino или casino:<игра> — /ibholo create <имя> button casino:crash, /ibtrader set <id> action casino:mines.
 # Свои значения меняются в любой момент: /ibe reload.
 #
-# Nine games and the /casino menu (nice icons, a click opens the game). Off by default: it is gambling.
+# Nine games and the /casino menu (nice icons, a click opens the game). On by default; turn it off (enabled: false) if gambling is not allowed on your server.
 # Between players: coinflip (the board of bets /cf and challenges /cf <player> <amount>), jackpot (a shared pot, the chance
 #   is the share), rps (rock-paper-scissors). fee-percent of the players' pot goes to the treasury.
 # Against the server: crash (the multiplier rises, cash out before it crashes), roulette (red ×2, black ×2, green ×14),
@@ -790,7 +790,7 @@ lottery:
 # Every game: enabled, command, aliases, currency ("" — the primary one), min, max, quick-bets (bet buttons in menus).
 # Buttons and NPCs: click casino or casino:<game> — /ibholo create <name> button casino:crash, /ibtrader set <id> action casino:mines.
 casino:
-  enabled: false
+  enabled: true
   command: casino
   aliases: []
   allow-extra-currencies: false
@@ -924,13 +924,20 @@ casino:
 # Prices are in prices.yml (each map can have its own). Named or enchanted items are not bought
 # (plain-items-only). daily-limit — how much a player can earn by selling per day (0 — no limit).
 sell:
-  enabled: false
+  enabled: true
   command: sell
   aliases: []
   worth-command: worth
   currency: ""
   daily-limit: 50000
   plain-items-only: true
+  # 1.4.8: поношенные инструменты, оружие и броня:
+  #   scaled — цена × оставшаяся прочность (кирка с половиной прочности — половина цены)
+  #   full   — полная цена, как за новую;  none — поношенные вещи не скупаются
+  # 1.4.8: worn tools, weapons and armour:
+  #   scaled — price × durability left (a pickaxe at half durability pays half)
+  #   full   — the full price, like a new one;  none — worn items are not bought
+  damaged-items: scaled
   disabled-maps: []
   # Плавающие цены: каждые step проданных предметов цена падает на drop-percent (не ниже min-percent),
   # а за час восстанавливается на recover-percent-per-hour. /worth показывает текущую цену.
@@ -953,7 +960,7 @@ sell:
 #
 # /donateshop — a menu from shop.yml. A purchase runs console commands (give a prefix, a crate key, a kit).
 donation-shop:
-  enabled: false
+  enabled: true
   command: donateshop
   aliases: [dshop]
   currency: rubies
@@ -1027,15 +1034,15 @@ subscriptions:
 # ----------------------------------------------------------------------------
 # /coins withdraw <сумма> — снять деньги монетами, /coins deposit [hand|all] — сдать (или ПКМ монетой).
 # Защита от дюпа: сервер считает выпущенные монеты на каждой карте и не примет больше, чем выпустил
-# (о попытке пишется в admin-actions.log). Выключено по умолчанию.
+# (о попытке пишется в admin-actions.log). Включено по умолчанию.
 # denominations: номинал → предмет.
 #
 # /coins withdraw <amount> — take money out as coins, /coins deposit [hand|all] — put coins back (or right-click a coin).
 # Dupe protection: the server counts issued coins per map and never accepts more than it issued
-# (attempts are written to admin-actions.log). Off by default.
+# (attempts are written to admin-actions.log). On by default.
 # denominations: value → item.
 coins:
-  enabled: false
+  enabled: true
   command: coins
   aliases: [coin]
   currency: ""
@@ -1061,7 +1068,7 @@ coins:
 # The clan comes from a placeholder (PlaceholderAPI is required): SimpleClans, Towny, UltimateClans — any plugin.
 # tax — every member pays into the clan bank every every-days days.
 clans:
-  enabled: false
+  enabled: true
   command: clanbank
   aliases: [cbank]
   currency: ""
@@ -1126,7 +1133,7 @@ notifications:
 # How much a player can send with /pay per day (against selling game money for real money).
 # Currencies without a line have no limit. No limit: the ibeconomy.bypass.paylimit permission.
 pay-limit:
-  enabled: false
+  enabled: true
   limits:
     dollars: 100000
     rubies: 500
@@ -1352,6 +1359,13 @@ traders:
   # 1.4.1: the label template above traders from holograms-templates.yml (explained there: lines, width, background, hint).
   # A trader's own: /ibtrader set <id> label <template>. "" — the simple label (name-animation and label-background above).
   label-template: trader
+  # 1.4.8: открыть торговца кнопкой меню (trader:ore-buyer), не подходя к NPC, — только с этим правом.
+  #   Можно на один магазин: ibeconomy.trader.remote.ore-buyer. "" — из меню может любой.
+  #   У NPC и голограмм право не нужно. Торговец из заготовки — один магазин на все NPC, кнопки и голограммы.
+  # 1.4.8: opening a trader with a menu button (trader:ore-buyer) without walking to the NPC — only with this permission.
+  #   Per shop works too: ibeconomy.trader.remote.ore-buyer. "" — anyone may open it from a menu.
+  #   NPCs and holograms need no permission. A preset trader is one shop for all its NPCs, buttons and holograms.
+  remote-permission: "ibeconomy.trader.remote"
   # 1.4.5: плавающие цены у торговцев: price-drop-* (скупка дешевеет, когда много сдают) и price-rise-* (продажа
   # дорожает, когда много раскупают) — задаются у товара в traders.yml / traders-templates.yml. false — все цены постоянные.
   # 1.4.5: floating trader prices: price-drop-* (buy-back gets cheaper when a lot is sold) and price-rise-* (the price
@@ -1761,7 +1775,7 @@ realty:
 # soon stops paying, while normal hunting around the world pays.
 # vip-bonus-percent — extra for the ibeconomy.earn.vip permission. Creative mode never pays.
 earnings:
-  enabled: false
+  enabled: true
   currency: ""
   maps: []
   disabled-maps: [survival]
@@ -2004,7 +2018,7 @@ alt-protection:
   checks: [pay, trade, lend, referral]
 
 # ----------------------------------------------------------------------------
-#  Промокоды / Promo codes (заготовка / ready to use, off)
+#  Промокоды / Promo codes
 # ----------------------------------------------------------------------------
 # /promo <код> — получить награду. У кода: amount, currency, uses (всего, 0 — без лимита), per-player,
 # expires (дата ГГГГ-ММ-ДД, пусто — без срока), permission (пусто — всем), commands (%player%).
@@ -2012,7 +2026,7 @@ alt-protection:
 # /promo <code> — get the reward. A code has: amount, currency, uses (total, 0 — no limit), per-player,
 # expires (YYYY-MM-DD, empty — never), permission (empty — everyone), commands (%player%).
 promo-codes:
-  enabled: false
+  enabled: true
   command: promo
   aliases: [promocode]
   codes: {}
@@ -2847,11 +2861,12 @@ menu:
       icon: CAKE
       color: "&a"
       symbol: "☘"
-    toprewards:
-      action: toprewards
-      icon: NETHER_STAR
-      color: "&6"
-      symbol: "♕"
+    # 1.4.8: торговцы сервера (menus/traders.yml) вместо «Призов топа» (они есть в /top) / server traders instead of "Top prizes"
+    traders:
+      action: "open:traders"
+      icon: VILLAGER_SPAWN_EGG
+      color: "&a"
+      symbol: "☻"
     halloffame:
       action: halloffame
       icon: TOTEM_OF_UNDYING
@@ -2927,7 +2942,7 @@ menu:
       holograms:
         command: "ibholo list"
         permission: ibeconomy.holo
-        icon: ARMOR_STAND
+        icon: NAME_TAG
         color: "&d"
         symbol: "✧"
       traders:

@@ -101,8 +101,8 @@ public final class MainMenu extends Feature {
         List<Button> list = new ArrayList<>();
         for (String key : List.of("bank", "deposits", "pay", "history", "shop", "auction", "quests", "pass", "casino", "top", "daily", "mail",
                 "realty", "exchange", "bounty", "lottery", "insurance", "account", "goals", "sell", "events", "mapmoney", "referral",
-                "toprewards", "halloffame")) {
-            list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key, key.equals("pay") ? "pay {player} {amount}" : "",
+                "traders", "halloffame")) {
+            list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key.equals("traders") ? "open:traders" : key, key.equals("pay") ? "pay {player} {amount}" : "",
                     key.equals("pay") ? List.of("player", "amount") : List.of(), "", "", "", "", SYMBOLS.getOrDefault(key, "")));
         }
         return list;

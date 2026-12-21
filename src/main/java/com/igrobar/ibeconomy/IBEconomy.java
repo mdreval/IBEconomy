@@ -350,7 +350,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 20;
+    private static final int CONFIG_VERSION = 23;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -951,6 +951,77 @@ public final class IBEconomy extends JavaPlugin {
                     }
                 }
             }
+            if (version < 21) {
+                // 1.4.8: sell.damaged-items (поношенные вещи в /sell), если нет. Значения админа не трогаются.
+                // 1.4.8: sell.damaged-items (worn items in /sell) if missing. Admin values are untouched.
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    java.util.List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile,
+                            "sell", null, java.util.Set.of(), java.util.Set.of("damaged-items"));
+                    // 1.4.7 добавил join-kits.to-treasury, но у тех, кто ставил 1.4.6, строка не появилась — дописываем.
+                    // 1.4.7 added join-kits.to-treasury, but servers that had 1.4.6 never got the line — add it now.
+                    try (java.io.InputStream again = this.getResource("config.yml")) {
+                        added = new java.util.ArrayList<>(added);
+                        added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(again, configFile,
+                                "join-kits", null, java.util.Set.of(), java.util.Set.of("enabled", "on-world-change", "delay-ticks", "to-treasury")));
+                    }
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("New settings were added to config.yml: " + String.join(", ", added));
+                    }
+                }
+            }
+            if (version < 22) {
+                // 1.4.8: traders.remote-permission; в /ibmenu «Призы топа» → «Торговцы» (только если кнопку не меняли)
+                // 1.4.8: traders.remote-permission; in /ibmenu "Top prizes" → "Traders" (only if the button is unedited)
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    java.util.List<String> added = new java.util.ArrayList<>(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults,
+                            configFile, "traders", null, java.util.Set.of(), java.util.Set.of("remote-permission")));
+                    // 1.4.8, один раз: кнопки меню экономики /ibmenu (menu.buttons) — снова стандартные (там «Торговцы»).
+                    // Старый config.yml сохраняется как config.yml.before-1.4.8.
+                    // 1.4.8, once: the economy menu /ibmenu buttons (menu.buttons) are reset to the defaults (with "Traders").
+                    // The old config.yml is kept as config.yml.before-1.4.8.
+                    String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                    String unix = text.replace("\r\n", "\n");
+                    String stock;
+                    try (java.io.InputStream again = this.getResource("config.yml")) {
+                        stock = again == null ? "" : new String(again.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+                    }
+                    String mine = menuButtons(unix);
+                    String fresh = menuButtons(stock);
+                    if (mine != null && fresh != null && !mine.equals(fresh)) {
+                        java.nio.file.Files.copy(configFile.toPath(), new File(configFile.getParentFile(), "config.yml.before-1.4.8").toPath(),
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        unix = unix.replace(mine, fresh);
+                        java.nio.file.Files.writeString(configFile.toPath(), text.contains("\r\n") ? unix.replace("\n", "\r\n") : unix,
+                                java.nio.charset.StandardCharsets.UTF_8);
+                        added.add("menu.buttons (reset to the 1.4.8 defaults, old file: config.yml.before-1.4.8)");
+                    }
+                    if (!added.isEmpty()) {
+                        this.getLogger().info("config.yml was updated for 1.4.8: " + String.join(", ", added));
+                    }
+                }
+            }
+            if (version < 23) {
+                // 1.4.8, один раз: кнопки админ-меню (menu.admin.buttons) — снова стандартные (у «Голограмм» своя иконка).
+                // 1.4.8, once: the admin menu buttons (menu.admin.buttons) are reset to the defaults (Holograms get their own icon).
+                String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                String unix = text.replace("\r\n", "\n");
+                String stock;
+                try (java.io.InputStream again = this.getResource("config.yml")) {
+                    stock = again == null ? "" : new String(again.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+                }
+                String mine = adminButtons(unix);
+                String fresh = adminButtons(stock);
+                if (mine != null && fresh != null && !mine.equals(fresh)) {
+                    File backup = new File(configFile.getParentFile(), "config.yml.before-1.4.8");
+                    if (!backup.isFile()) {
+                        java.nio.file.Files.copy(configFile.toPath(), backup.toPath());
+                    }
+                    unix = unix.replace(mine, fresh);
+                    java.nio.file.Files.writeString(configFile.toPath(), text.contains("\r\n") ? unix.replace("\n", "\r\n") : unix,
+                            java.nio.charset.StandardCharsets.UTF_8);
+                    this.getLogger().info("config.yml was updated for 1.4.8: menu.admin.buttons (reset to the 1.4.8 defaults)");
+                }
+            }
             if (version < CONFIG_VERSION) {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
                     com.igrobar.ibeconomy.config.ConfigUpgrade.setVersion(defaults, configFile, CONFIG_VERSION);
@@ -1483,4 +1554,55 @@ public final class IBEconomy extends JavaPlugin {
     private static void unregisterListeners(JavaPlugin plugin) {
         HandlerList.unregisterAll(plugin);
     }
+
+    /** 1.4.8: блок menu.buttons из текста config.yml (от «  buttons:» до «  admin:»). / The menu.buttons block of config.yml text. */
+    static String menuButtons(String text) {
+        int menu = text.startsWith("menu:\n") ? 0 : text.indexOf("\nmenu:\n");
+        if (menu < 0) {
+            return null;
+        }
+        int start = text.indexOf("\n  buttons:\n", menu);
+        int next = text.indexOf("\n", menu + 1);
+        java.util.regex.Matcher top = java.util.regex.Pattern.compile("\n[A-Za-z]").matcher(text);
+        int end = top.find(next) ? top.start() : text.length();
+        if (start < 0 || start > end) {
+            return null;
+        }
+        int admin = text.indexOf("\n  admin:\n", start);
+        int stop = admin >= 0 && admin < end ? admin : end;
+        return text.substring(start, stop);
+    }
+
+
+    /** 1.4.8: блок menu.admin.buttons из текста config.yml (до конца раздела menu). / The menu.admin.buttons block. */
+    static String adminButtons(String text) {
+        int menu = text.startsWith("menu:\n") ? 0 : text.indexOf("\nmenu:\n");
+        if (menu < 0) {
+            return null;
+        }
+        java.util.regex.Matcher top = java.util.regex.Pattern.compile("\n[A-Za-z]").matcher(text);
+        int end = top.find(text.indexOf("\n", menu + 1)) ? top.start() : text.length();
+        int admin = text.indexOf("\n  admin:\n", menu);
+        if (admin < 0 || admin > end) {
+            return null;
+        }
+        int start = text.indexOf("\n    buttons:\n", admin);
+        if (start < 0 || start > end) {
+            return null;
+        }
+        // до первой непустой строки с отступом меньше 6 (следующий ключ) / up to the first non-empty line indented less than 6
+        int stop = end;
+        int at = text.indexOf("\n", start + 1);
+        while (at >= 0 && at < end) {
+            int lineEnd = text.indexOf("\n", at + 1);
+            String line = text.substring(at + 1, lineEnd < 0 ? text.length() : lineEnd);
+            if (!line.isBlank() && !line.startsWith("      ")) {
+                stop = at;
+                break;
+            }
+            at = lineEnd;
+        }
+        return text.substring(start, stop);
+    }
+
 }

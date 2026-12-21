@@ -239,7 +239,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `loans.enabled` | `false` | Вкл/выкл. |
+| `loans.enabled` | `true` | Вкл/выкл. |
 | `loans.command` / `aliases` | `loan` / `[credit]` | Команда. |
 | `loans.currency` | `""` | Валюта. |
 | `loans.min-amount` / `max-amount` | `100` / `5000` | Размер кредита. |
@@ -256,7 +256,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `term-deposits.enabled` | `false` | Вкл/выкл. |
+| `term-deposits.enabled` | `true` | Вкл/выкл. |
 | `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Команда. |
 | `term-deposits.currency` | `""` | Валюта. |
 | `term-deposits.max-active` | `3` | Вкладов одновременно у игрока. |
@@ -288,7 +288,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `bounty.enabled` | `false` | Вкл/выкл. |
+| `bounty.enabled` | `true` | Вкл/выкл. |
 | `bounty.command` / `aliases` | `bounty` / `[hunt]` | Команда. |
 | `bounty.currency` | `""` | Валюта. |
 | `bounty.min` / `max` | `100` / `0` | Пределы (`0` — без максимума). |
@@ -322,7 +322,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `lottery.enabled` | `false` | Вкл/выкл. |
+| `lottery.enabled` | `true` | Вкл/выкл. |
 | `lottery.command` / `aliases` | `lottery` / `[lotto]` | Команда. |
 | `lottery.currency` | `""` | Валюта. |
 | `lottery.ticket-price` | `100` | Цена билета. |
@@ -341,12 +341,13 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `sell.enabled` | `false` | Вкл/выкл (цены всё равно работают для табличек `[SellAll]`). |
+| `sell.enabled` | `true` | Вкл/выкл (цены всё равно работают для табличек `[SellAll]`). |
 | `sell.command` / `aliases` | `sell` / `[]` | Команда. |
 | `sell.worth-command` | `worth` | Имя команды цен (пусто — нет). |
 | `sell.currency` | `""` | Валюта. |
 | `sell.daily-limit` | `50000` | Сколько денег игрок может заработать продажей за день (`0` — без лимита). |
 | `sell.plain-items-only` | `true` | Предметы с названием или чарами не покупаются. |
+| `sell.damaged-items` | `scaled` | 1.4.8: поношенные инструменты и броня: `scaled` — цена × оставшаяся прочность, `full` — полная цена, `none` — не покупаются. |
 | `sell.disabled-maps` | `[]` | Там продажа выключена. |
 | `sell.floating.enabled` | `false` | Плавающие цены: много продаж снижают цену. |
 | `sell.floating.step` | `640` | Каждые столько проданных предметов... |
@@ -358,7 +359,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `donation-shop.enabled` | `false` | Вкл/выкл. |
+| `donation-shop.enabled` | `true` | Вкл/выкл. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Команда. |
 | `donation-shop.currency` | `rubies` | Валюта товаров по умолчанию. |
 | `donation-shop.disabled-maps` | `[hub]` | Карты, где `shops.default` не открывается (свой раздел карты, `shops.hub`, работает). |
@@ -386,7 +387,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `coins.enabled` | `false` | Вкл/выкл. |
+| `coins.enabled` | `true` | Вкл/выкл. |
 | `coins.command` / `aliases` | `coins` / `[coin]` | Команда. |
 | `coins.currency` | `""` | Валюта. |
 | `coins.name` | `"&6Монета %value%"` | Название предмета. |
@@ -398,7 +399,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `clans.enabled` | `false` | Вкл/выкл. |
+| `clans.enabled` | `true` | Вкл/выкл. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Команда. |
 | `clans.currency` | `""` | Валюта. |
 | `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Даёт название клана (Towny: `%townyadvanced_town%`). |
@@ -425,7 +426,7 @@
 | `notifications.income-only` | `true` | Только входящие деньги. |
 | `notifications.min-amount` | `0` | Меньшие суммы без уведомления. |
 | `notifications.types` | `[]` | Только эти типы операций (пусто — все). |
-| `pay-limit.enabled` | `false` | Дневной лимит `/pay` (против продажи игровых денег). |
+| `pay-limit.enabled` | `true` | Дневной лимит `/pay` (против продажи игровых денег). |
 | `pay-limit.limits.<валюта>` | `dollars: 100000`, `rubies: 500` | Лимит в день. Без лимита: `ibeconomy.bypass.paylimit`. |
 | `donations.enabled` | `true` | `ibtopup <игрок> <сумма> <id-платежа>` для донат-магазинов (Tebex, EasyDonate). Один id платежа не выдаётся дважды. |
 | `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Команда. |
@@ -580,7 +581,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `earnings.enabled` | `false` | Вкл/выкл. |
+| `earnings.enabled` | `true` | Вкл/выкл. |
 | `earnings.currency` | `""` | Валюта. |
 | `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Где платит / где никогда. |
 | `earnings.ores-only-in-mines` | `false` | Руда платит только в шахтах. |
@@ -649,7 +650,7 @@
 | `alt-protection.mode` | `notify` | `notify` — пропустить и сообщить админам; `block` — запретить. |
 | `alt-protection.remember-ips` | `5` | Сколько последних IP помнить. |
 | `alt-protection.checks` | `[pay, trade, lend, referral]` | Что проверять. Без проверки: `ibeconomy.alts.bypass`. |
-| `promo-codes.enabled` | `false` | `/promo <код>`. |
+| `promo-codes.enabled` | `true` | `/promo <код>`. |
 | `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Команда. |
 | `promo-codes.codes.<КОД>` | `{}` | `amount`, `currency`, `uses` (`0` — без лимита), `per-player`, `expires` (`ГГГГ-ММ-ДД`), `permission`, `commands`. |
 | `bedrock-menus.enabled` | `true` | Игроки Bedrock (Geyser + Floodgate) видят формы вместо меню-сундуков. |
@@ -774,6 +775,7 @@
 | `traders.enabled` | `true` | Вкл/выкл. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Команда админа. |
 | `traders.look-at-players` | `true` | Новые торговцы поворачиваются к ближайшему игроку. |
+| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: открыть торговца кнопкой меню (`trader:ore-buyer`), не подходя к NPC, — только с этим правом (или `…remote.<магазин>`). `""` — любой. У NPC и голограмм право не нужно. |
 | `traders.animations` | `true` | Анимированное имя над головой. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анимация имени (`none` — неподвижное). |
 | `traders.label-background` | `"#90101018"` | Фон имени (`#AARRGGBB`, `none`). |
@@ -848,7 +850,7 @@
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
-| `casino.enabled` | `false` | Вкл/выкл всего казино (азартные игры — по умолчанию выключено). |
+| `casino.enabled` | `true` | Вкл/выкл всего казино (азартные игры). |
 | `casino.command` / `aliases` | `casino` / `[]` | Команда меню. |
 | `casino.allow-extra-currencies` | `false` | Можно ставить рубины и другие доп. валюты (`false` — только основная, что бы ни было в `currency`). |
 | `casino.daily-loss-limit` | `0` | Сколько игрок может проиграть за день во всех играх вместе; `0` — без лимита. |

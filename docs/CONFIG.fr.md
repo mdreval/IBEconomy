@@ -239,7 +239,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `loans.enabled` | `false` | Activé/désactivé. |
+| `loans.enabled` | `true` | Activé/désactivé. |
 | `loans.command` / `aliases` | `loan` / `[credit]` | Commande. |
 | `loans.currency` | `""` | Monnaie. |
 | `loans.min-amount` / `max-amount` | `100` / `5000` | Taille du prêt. |
@@ -256,7 +256,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `term-deposits.enabled` | `false` | Activé/désactivé. |
+| `term-deposits.enabled` | `true` | Activé/désactivé. |
 | `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Commande. |
 | `term-deposits.currency` | `""` | Monnaie. |
 | `term-deposits.max-active` | `3` | Dépôts simultanés par joueur. |
@@ -288,7 +288,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `bounty.enabled` | `false` | Activé/désactivé. |
+| `bounty.enabled` | `true` | Activé/désactivé. |
 | `bounty.command` / `aliases` | `bounty` / `[hunt]` | Commande. |
 | `bounty.currency` | `""` | Monnaie. |
 | `bounty.min` / `max` | `100` / `0` | Limites (`0` — pas de maximum). |
@@ -322,7 +322,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `lottery.enabled` | `false` | Activé/désactivé. |
+| `lottery.enabled` | `true` | Activé/désactivé. |
 | `lottery.command` / `aliases` | `lottery` / `[lotto]` | Commande. |
 | `lottery.currency` | `""` | Monnaie. |
 | `lottery.ticket-price` | `100` | Prix d'un ticket. |
@@ -341,12 +341,13 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `sell.enabled` | `false` | Activé/désactivé (les prix marchent quand même pour les panneaux `[SellAll]`). |
+| `sell.enabled` | `true` | Activé/désactivé (les prix marchent quand même pour les panneaux `[SellAll]`). |
 | `sell.command` / `aliases` | `sell` / `[]` | Commande. |
 | `sell.worth-command` | `worth` | Nom de la commande de prix (vide — aucune). |
 | `sell.currency` | `""` | Monnaie. |
 | `sell.daily-limit` | `50000` | Argent qu'un joueur peut gagner en vendant par jour (`0` — sans limite). |
 | `sell.plain-items-only` | `true` | Les objets nommés ou enchantés ne sont pas achetés. |
+| `sell.damaged-items` | `scaled` | 1.4.8 : outils et armures usés : `scaled` — prix × durabilité restante, `full` — prix plein, `none` — non rachetés. |
 | `sell.disabled-maps` | `[]` | Pas de vente là. |
 | `sell.floating.enabled` | `false` | Prix flottants : beaucoup de ventes font baisser le prix. |
 | `sell.floating.step` | `640` | Tous les tant d'objets vendus... |
@@ -358,7 +359,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `donation-shop.enabled` | `false` | Activé/désactivé. |
+| `donation-shop.enabled` | `true` | Activé/désactivé. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Commande. |
 | `donation-shop.currency` | `rubies` | Monnaie par défaut des articles. |
 | `donation-shop.disabled-maps` | `[hub]` | Cartes où `shops.default` ne s'ouvre pas (une section propre, `shops.hub`, fonctionne). |
@@ -386,7 +387,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `coins.enabled` | `false` | Activé/désactivé. |
+| `coins.enabled` | `true` | Activé/désactivé. |
 | `coins.command` / `aliases` | `coins` / `[coin]` | Commande. |
 | `coins.currency` | `""` | Monnaie. |
 | `coins.name` | `"&6Coin %value%"` | Nom de l'objet. |
@@ -398,7 +399,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `clans.enabled` | `false` | Activé/désactivé. |
+| `clans.enabled` | `true` | Activé/désactivé. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Commande. |
 | `clans.currency` | `""` | Monnaie. |
 | `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Donne le nom du clan (Towny : `%townyadvanced_town%`). |
@@ -425,7 +426,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `notifications.income-only` | `true` | Seulement l'argent entrant. |
 | `notifications.min-amount` | `0` | Montants plus petits silencieux. |
 | `notifications.types` | `[]` | Seulement ces types d'opérations (vide — tous). |
-| `pay-limit.enabled` | `false` | Limite quotidienne de `/pay` (contre la vente d'argent du jeu). |
+| `pay-limit.enabled` | `true` | Limite quotidienne de `/pay` (contre la vente d'argent du jeu). |
 | `pay-limit.limits.<monnaie>` | `dollars: 100000`, `rubies: 500` | Limite par jour. Sans limite : `ibeconomy.bypass.paylimit`. |
 | `donations.enabled` | `true` | `ibtopup <joueur> <montant> <id-paiement>` pour les boutiques de dons (Tebex, EasyDonate). Un id de paiement n'est jamais livré deux fois. |
 | `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Commande. |
@@ -580,7 +581,7 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
-| `earnings.enabled` | `false` | Activé/désactivé. |
+| `earnings.enabled` | `true` | Activé/désactivé. |
 | `earnings.currency` | `""` | Monnaie. |
 | `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Où ça paie / où jamais. |
 | `earnings.ores-only-in-mines` | `false` | Les minerais paient seulement dans les mines. |
@@ -649,7 +650,7 @@ Chaque mine dans `mines.yml` : `world`, `min`, `max`, `blocks`, `interval-minute
 | `alt-protection.mode` | `notify` | `notify` — autoriser et prévenir les admins ; `block` — refuser. |
 | `alt-protection.remember-ips` | `5` | Dernières IP mémorisées par joueur. |
 | `alt-protection.checks` | `[pay, trade, lend, referral]` | Ce qui est vérifié. Non vérifié : `ibeconomy.alts.bypass`. |
-| `promo-codes.enabled` | `false` | `/promo <code>`. |
+| `promo-codes.enabled` | `true` | `/promo <code>`. |
 | `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Commande. |
 | `promo-codes.codes.<CODE>` | `{}` | `amount`, `currency`, `uses` (`0` — illimité), `per-player`, `expires` (`AAAA-MM-JJ`), `permission`, `commands`. |
 | `bedrock-menus.enabled` | `true` | Les joueurs Bedrock (Geyser + Floodgate) ont des formulaires au lieu des menus en coffre. |
@@ -774,6 +775,7 @@ Des marchands à vous sans autre plugin : `/ibtrader create <id> [modèle|mob]`.
 | `traders.enabled` | `true` | Activé/désactivé. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Commande admin. |
 | `traders.look-at-players` | `true` | Les nouveaux marchands se tournent vers le joueur le plus proche. |
+| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8 : ouvrir un marchand par un bouton de menu (`trader:ore-buyer`) sans aller au PNJ demande cette permission (ou `…remote.<boutique>`). `""` — tout le monde. PNJ et hologrammes n'en ont pas besoin. |
 | `traders.animations` | `true` | Nom animé au-dessus de la tête. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation du nom (`none` — fixe). |
 | `traders.label-background` | `"#90101018"` | Fond du nom (`#AARRGGBB`, `none`). |
@@ -848,7 +850,7 @@ Neuf jeux et le menu `/casino` — [comment ils marchent](GUIDE.fr.md#casino). D
 
 | Réglage | Défaut | Ce qu'il fait |
 |---|---|---|
-| `casino.enabled` | `false` | Activer/désactiver tout le casino (jeux d'argent — désactivé par défaut). |
+| `casino.enabled` | `true` | Activer/désactiver tout le casino (jeux d'argent). |
 | `casino.command` / `aliases` | `casino` / `[]` | La commande du menu. |
 | `casino.allow-extra-currencies` | `false` | On peut miser des rubis et autres monnaies (`false` — seulement la principale, quoi que dise `currency`). |
 | `casino.daily-loss-limit` | `0` | Combien un joueur peut perdre par jour dans tous les jeux réunis ; `0` — sans limite. |

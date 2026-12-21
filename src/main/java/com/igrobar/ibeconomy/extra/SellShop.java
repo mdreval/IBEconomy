@@ -56,6 +56,21 @@ public final class SellShop extends Feature {
             this.plugin.saveResource("prices.yml", false);
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        // 1.4.8: полный список цен на все предметы заменяет старый prices.yml у всех (один раз, по prices-version).
+        // Старый файл сохраняется рядом: prices.yml.before-1.4.8.
+        // 1.4.8: the full price list for every item replaces the old prices.yml everywhere (once, by prices-version).
+        // The old file is kept next to it: prices.yml.before-1.4.8.
+        if (yaml.getInt("prices-version", 1) < 2 && this.plugin.getResource("prices.yml") != null) {
+            try (java.io.InputStream stream = this.plugin.getResource("prices.yml")) {
+                java.nio.file.Files.copy(file.toPath(), new File(this.plugin.getDataFolder(), "prices.yml.before-1.4.8").toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                java.nio.file.Files.copy(stream, file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                yaml = YamlConfiguration.loadConfiguration(file);
+                this.plugin.getLogger().info("prices.yml was replaced with the 1.4.8 price list for every vanilla item (the old file: prices.yml.before-1.4.8).");
+            } catch (java.io.IOException exception) {
+                this.plugin.getLogger().warning("prices.yml: " + exception.getMessage());
+            }
+        }
         this.prices.put("", this.read(yaml.getConfigurationSection("default")));
         ConfigurationSection maps = yaml.getConfigurationSection("maps");
         if (maps != null) {
@@ -212,11 +227,43 @@ public final class SellShop extends Feature {
         if (item == null || item.getType() == Material.AIR || this.price(item.getType(), group) == null) {
             return false;
         }
-        if (this.config.getBoolean("plain-items-only", true) && item.hasItemMeta()) {
-            ItemMeta meta = item.getItemMeta();
-            return meta == null || !meta.hasDisplayName() && !meta.hasLore() && !meta.hasEnchants();
+        ItemMeta meta = item.hasItemMeta() ? item.getItemMeta() : null;
+        if (meta == null) {
+            return true;
+        }
+        // 1.4.8: ящик с вещами внутри (шалкер и т. п.) не скупается — вещи пропали бы
+        // 1.4.8: a box with items inside (a shulker etc.) is not bought — the items would be lost
+        if (meta instanceof org.bukkit.inventory.meta.BlockStateMeta state && state.hasBlockState()
+                && state.getBlockState() instanceof org.bukkit.block.Container container && !container.getInventory().isEmpty()) {
+            return false;
+        }
+        if (meta instanceof org.bukkit.inventory.meta.BundleMeta bundle && bundle.hasItems()) {
+            return false;
+        }
+        if (this.durability(item) < 1.0 && "none".equalsIgnoreCase(this.config.getString("damaged-items", "scaled"))) {
+            return false;
+        }
+        if (this.config.getBoolean("plain-items-only", true)) {
+            return !meta.hasDisplayName() && !meta.hasLore() && !meta.hasEnchants();
         }
         return true;
+    }
+
+    /**
+     * 1.4.8: доля оставшейся прочности (1.0 — новая или без прочности). / The share of durability left (1.0 — new or none).
+     */
+    private double durability(ItemStack item) {
+        int max = item.getType().getMaxDurability();
+        if (max <= 0 || !item.hasItemMeta() || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable damageable)
+                || !damageable.hasDamage()) {
+            return 1.0;
+        }
+        return Math.max(0.0, Math.min(1.0, (max - damageable.getDamage()) / (double) max));
+    }
+
+    /** Множитель цены за износ (damaged-items). / The wear price multiplier (damaged-items). */
+    private double wear(ItemStack item) {
+        return "scaled".equalsIgnoreCase(this.config.getString("damaged-items", "scaled")) ? this.durability(item) : 1.0;
     }
 
     private BigDecimal soldToday(UUID uuid) {
@@ -349,7 +396,8 @@ public final class SellShop extends Feature {
                 continue;
             }
             int amount = item.getAmount();
-            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), group, amount / 2.0)));
+            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), group, amount / 2.0)))
+                    .multiply(BigDecimal.valueOf(this.wear(item)));
             if (price.signum() <= 0) {
                 continue;
             }

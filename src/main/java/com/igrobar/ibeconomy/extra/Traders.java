@@ -111,6 +111,8 @@ public final class Traders extends Feature implements Listener {
         List<String> subtitle = new ArrayList<>();
         List<Offer> offers = new ArrayList<>();
         List<Recipe> recipes = new ArrayList<>();
+        /** 1.4.8: заготовка-магазин, на которую ссылается торговец ('' — свои товары). / The linked preset shop ('' — own offers). */
+        String shop = "";
     }
 
     /** Состояние на сервере: сущности, запас, проданное. / Runtime state. */
@@ -136,6 +138,12 @@ public final class Traders extends Feature implements Listener {
     private volatile long frame;
     private File file;
     private File templatesFile;
+    /** 1.4.8: общие товары заготовок — один магазин на все NPC, кнопки и голограммы. / Shared preset offers — one shop for all. */
+    private final Map<String, List<Offer>> shared = new ConcurrentHashMap<>();
+    private final Map<String, String> sharedHash = new ConcurrentHashMap<>();
+    /** 1.4.8: из какого своего меню открыли торговца — кнопка «Назад». / Which custom menu opened the trader — the "Back" button. */
+    private final Map<UUID, String> returnTo = new ConcurrentHashMap<>();
+    private final Map<UUID, String> pendingReturn = new ConcurrentHashMap<>();
     private File stateFile;
     private long lastHour;
 
@@ -181,6 +189,7 @@ public final class Traders extends Feature implements Listener {
         if (!this.file.isFile() && this.plugin.getResource("traders.yml") != null) {
             this.plugin.saveResource("traders.yml", false);
         }
+        this.reprice148();
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
         YamlConfiguration builtIn = this.resource("traders-templates.yml");
         YamlConfiguration own = YamlConfiguration.loadConfiguration(this.templatesFile);
@@ -193,6 +202,9 @@ public final class Traders extends Feature implements Listener {
                 }
             }
         }
+        this.shared.clear();
+        this.sharedHash.clear();
+        this.link148(yaml);
         synchronized (this.traders) {
             this.traders.clear();
             ConfigurationSection section = yaml.getConfigurationSection("traders");
@@ -226,6 +238,163 @@ public final class Traders extends Feature implements Listener {
     }
 
     /** Файл из jar (пустой, если его нет). / A file from the jar (empty if missing). */
+    /** 1.4.8: скупщики платят ×1.3 от цены /sell. / 1.4.8: buyers pay ×1.3 of the /sell price. */
+    private static final double BUYBACK = 1.3;
+
+    /**
+     * 1.4.8, один раз (prices-version: 2): единая экономика — цены у всех заготовок и всех поставленных торговцев
+     * пересчитываются от prices.yml: скупка = цена /sell × 1.3, продажа игроку — не дешевле цены /sell × 2.
+     * Заготовки из плагина получают его новые товары целиком. Старые файлы сохраняются как *.before-1.4.8.
+     * 1.4.8, once (prices-version: 2): one economy — prices of every preset and every placed trader are recalculated
+     * from prices.yml: buy-back = /sell price × 1.3, sale to players — never below /sell price × 2.
+     * Presets from the plugin get its new offers as a whole. The old files are kept as *.before-1.4.8.
+     */
+    private void reprice148() {
+        YamlConfiguration bundledPrices = this.resource("prices.yml");
+        ConfigurationSection defaults = bundledPrices.getConfigurationSection("default");
+        if (defaults == null) {
+            return;
+        }
+        Map<Material, Double> prices = new HashMap<>();
+        for (String key : defaults.getKeys(false)) {
+            Material material = Material.matchMaterial(key);
+            if (material != null && defaults.getDouble(key) > 0) {
+                prices.put(material, defaults.getDouble(key));
+            }
+        }
+        YamlConfiguration bundled = this.resource("traders-templates.yml");
+        int changed = 0;
+        for (File target : List.of(this.templatesFile, this.file)) {
+            if (!target.isFile()) {
+                continue;
+            }
+            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(target);
+            if (yaml.getInt("prices-version", 1) >= 2) {
+                continue;
+            }
+            boolean templates = target.equals(this.templatesFile);
+            ConfigurationSection section = yaml.getConfigurationSection(templates ? "presets" : "traders");
+            if (section != null) {
+                for (String id : section.getKeys(false)) {
+                    ConfigurationSection entry = section.getConfigurationSection(id);
+                    if (entry == null || entry.getMapList("offers").isEmpty()) {
+                        continue;
+                    }
+                    List<Map<?, ?>> own = bundled.getMapList("presets." + id + ".offers");
+                    List<Map<?, ?>> offers = templates && !own.isEmpty() ? own : entry.getMapList("offers");
+                    entry.set("offers", reprice(offers, prices));
+                    changed++;
+                }
+            }
+            yaml.set("prices-version", 2);
+            try {
+                java.nio.file.Files.copy(target.toPath(), new File(target.getParentFile(), target.getName() + ".before-1.4.8").toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                yaml.save(target);
+            } catch (IOException exception) {
+                this.plugin.getLogger().warning(target.getName() + ": " + exception.getMessage());
+            }
+        }
+        if (changed > 0) {
+            this.plugin.getLogger().info("Trader prices were recalculated from prices.yml for " + changed
+                    + " presets and traders (buy-back = /sell price x 1.3). Old files: *.before-1.4.8");
+        }
+    }
+
+    /**
+     * 1.4.8, один раз (shops-version: 1): поставленные раньше NPC с теми же товарами, что у заготовки, привязываются к ней —
+     * один общий магазин вместо копии. NPC со своими товарами остаются как есть.
+     * 1.4.8, once (shops-version: 1): NPCs placed earlier with the same offers as a preset are linked to it — one shared shop
+     * instead of a copy. NPCs with their own offers stay as they are.
+     */
+    private void link148(YamlConfiguration yaml) {
+        if (yaml.getInt("shops-version", 0) >= 1) {
+            return;
+        }
+        ConfigurationSection section = yaml.getConfigurationSection("traders");
+        int linked = 0;
+        if (section != null) {
+            for (String id : section.getKeys(false)) {
+                ConfigurationSection entry = section.getConfigurationSection(id);
+                if (entry == null || !entry.getString("shop", "").isEmpty() || entry.getMapList("offers").isEmpty()) {
+                    continue;
+                }
+                String mine = signature(entry.getMapList("offers"));
+                String match = null;
+                for (String preset : this.presets.getKeys(false)) {
+                    ConfigurationSection candidate = this.presets.getConfigurationSection(preset);
+                    if (candidate != null && "shop".equalsIgnoreCase(candidate.getString("mode", "shop"))
+                            && !candidate.getMapList("offers").isEmpty() && mine.equals(signature(candidate.getMapList("offers")))) {
+                        match = match == null ? preset : "";
+                    }
+                }
+                if (match != null && !match.isEmpty()) {
+                    entry.set("shop", match);
+                    entry.set("offers", null);
+                    linked++;
+                }
+            }
+        }
+        yaml.set("shops-version", 1);
+        try {
+            if (linked > 0) {
+                java.nio.file.Files.copy(this.file.toPath(), new File(this.file.getParentFile(), "traders.yml.before-shops").toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                this.plugin.getLogger().info(linked + " traders were linked to their presets: an NPC, a menu button and a hologram"
+                        + " now open one shared shop (old file: traders.yml.before-shops)");
+            }
+            yaml.save(this.file);
+        } catch (IOException exception) {
+            this.plugin.getLogger().warning("traders.yml: " + exception.getMessage());
+        }
+    }
+
+    /** Состав товаров: предмет и количество по порядку. / The offers' items and amounts in order. */
+    private static String signature(List<Map<?, ?>> offers) {
+        StringBuilder text = new StringBuilder();
+        for (Map<?, ?> offer : offers) {
+            Object item = offer.get("item");
+            Object amount = offer.get("amount");
+            text.append(item instanceof String name ? name.toUpperCase(Locale.ROOT) : String.valueOf(item))
+                    .append('x').append(amount == null ? "1" : String.valueOf(amount)).append(';');
+        }
+        return text.toString();
+    }
+
+    private static List<Map<String, Object>> reprice(List<Map<?, ?>> offers, Map<Material, Double> prices) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map<?, ?> map : offers) {
+            Map<String, Object> offer = new LinkedHashMap<>();
+            map.forEach((k, v) -> offer.put(String.valueOf(k), v));
+            Material material = offer.get("item") instanceof String name ? Material.matchMaterial(name) : null;
+            Double price = material == null ? null : prices.get(material);
+            if (price != null && offer.get("commands") == null) {
+                int amount = Math.max(1, offer.get("amount") instanceof Number number ? number.intValue() : 1);
+                double value = price * amount;
+                if (number(offer.get("sell")) > 0) {
+                    offer.put("sell", Math.max(0.01, Math.round(value * BUYBACK * 100) / 100.0));
+                }
+                double buy = number(offer.get("buy"));
+                if (buy > 0 && buy < value * 2) {
+                    offer.put("buy", Math.ceil(value * 2 * 100) / 100.0);
+                }
+            }
+            result.add(offer);
+        }
+        return result;
+    }
+
+    private static double number(Object value) {
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        try {
+            return value == null ? 0 : Double.parseDouble(String.valueOf(value));
+        } catch (NumberFormatException exception) {
+            return 0;
+        }
+    }
+
     private YamlConfiguration resource(String name) {
         YamlConfiguration yaml = new YamlConfiguration();
         try (var stream = this.plugin.getResource(name)) {
@@ -516,6 +685,16 @@ public final class Traders extends Feature implements Listener {
             }
             trader.offers.add(offer);
         }
+        // 1.4.8: торговец из заготовки — товары общие с ней (без копий) / a preset trader — offers shared with the preset
+        trader.shop = entry.getString("shop", "").toLowerCase(Locale.ROOT).trim();
+        if (!trader.shop.isEmpty()) {
+            List<Offer> base = this.sharedOffers(trader.shop);
+            if (base != null) {
+                trader.offers = base;
+            } else {
+                trader.shop = "";
+            }
+        }
         for (Map<?, ?> map : entry.getMapList("trades")) {
             YamlConfiguration one = new YamlConfiguration();
             map.forEach((k, v) -> one.set(String.valueOf(k), v));
@@ -589,8 +768,29 @@ public final class Traders extends Feature implements Listener {
         section.set("subtitle", trader.subtitle.isEmpty() ? null : trader.subtitle);
         section.set("label", trader.label.isEmpty() ? null : trader.label);
         section.set("hint", trader.hint.isEmpty() ? null : trader.hint);
+        section.set("shop", trader.shop.isEmpty() ? null : trader.shop);
+        List<Map<String, Object>> offers = trader.shop.isEmpty() ? offerMaps(trader.offers) : List.of();
+        section.set("offers", offers.isEmpty() ? null : offers);
+        List<Map<String, Object>> trades = new ArrayList<>();
+        for (Recipe recipe : trader.recipes) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("result", plain(recipe.result) ? recipe.result.getType().name() + ":" + recipe.result.getAmount() : recipe.result);
+            map.put("cost", recipe.cost1);
+            if (!recipe.cost2.isEmpty()) {
+                map.put("cost2", recipe.cost2);
+            }
+            if (recipe.maxUses > 0) {
+                map.put("max-uses", recipe.maxUses);
+            }
+            trades.add(map);
+        }
+        section.set("trades", trades.isEmpty() ? null : trades);
+    }
+
+    /** Товары в виде для файла. / Offers as written to a file. */
+    private static List<Map<String, Object>> offerMaps(List<Offer> list) {
         List<Map<String, Object>> offers = new ArrayList<>();
-        for (Offer offer : trader.offers) {
+        for (Offer offer : list) {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("item", plain(offer.item) ? offer.item.getType().name() : offer.item);
             map.put("amount", offer.amount);
@@ -624,21 +824,7 @@ public final class Traders extends Feature implements Listener {
             }
             offers.add(map);
         }
-        section.set("offers", offers.isEmpty() ? null : offers);
-        List<Map<String, Object>> trades = new ArrayList<>();
-        for (Recipe recipe : trader.recipes) {
-            Map<String, Object> map = new LinkedHashMap<>();
-            map.put("result", plain(recipe.result) ? recipe.result.getType().name() + ":" + recipe.result.getAmount() : recipe.result);
-            map.put("cost", recipe.cost1);
-            if (!recipe.cost2.isEmpty()) {
-                map.put("cost2", recipe.cost2);
-            }
-            if (recipe.maxUses > 0) {
-                map.put("max-uses", recipe.maxUses);
-            }
-            trades.add(map);
-        }
-        section.set("trades", trades.isEmpty() ? null : trades);
+        return offers;
     }
 
     /** Простой предмет без названия и чар. / A plain item without a name or enchantments. */
@@ -675,6 +861,32 @@ public final class Traders extends Feature implements Listener {
             yaml.save(this.file);
         } catch (IOException exception) {
             this.plugin.getLogger().warning("Could not save traders.yml: " + exception.getMessage());
+        }
+        // 1.4.8: правки товаров у NPC из заготовки — это правки общего магазина (traders-templates.yml)
+        // 1.4.8: editing the offers of a preset NPC edits the shared shop (traders-templates.yml)
+        YamlConfiguration templates = null;
+        for (Map.Entry<String, List<Offer>> entry : this.shared.entrySet()) {
+            List<Map<String, Object>> maps;
+            synchronized (entry.getValue()) {
+                maps = offerMaps(entry.getValue());
+            }
+            String hash = String.valueOf(maps);
+            if (hash.equals(this.sharedHash.get(entry.getKey()))) {
+                continue;
+            }
+            if (templates == null) {
+                templates = YamlConfiguration.loadConfiguration(this.templatesFile);
+            }
+            templates.set("presets." + entry.getKey() + ".offers", maps);
+            this.presets.set(entry.getKey() + ".offers", maps);
+            this.sharedHash.put(entry.getKey(), hash);
+        }
+        if (templates != null) {
+            try {
+                templates.save(this.templatesFile);
+            } catch (IOException exception) {
+                this.plugin.getLogger().warning("Could not save traders-templates.yml: " + exception.getMessage());
+            }
         }
     }
 
@@ -740,6 +952,11 @@ public final class Traders extends Feature implements Listener {
     /** Имя торговца для кнопок-голограмм. / Trader name for hologram buttons. */
     public String displayName(String id) {
         Trader trader = this.get(id);
+        if (trader == null && id != null && this.presets != null) {
+            // 1.4.8: заготовка без NPC (trader:builder) — её название / a preset without an NPC — its name
+            String name = this.presets.getString(id.toLowerCase(Locale.ROOT).replaceFirst("^preset:", "") + ".name");
+            return name == null ? null : this.text(name);
+        }
         return trader == null ? null : this.text(trader.name);
     }
 
@@ -765,10 +982,17 @@ public final class Traders extends Feature implements Listener {
             this.lastHour = now / 3_600_000L;
         }
         boolean changed = false;
+        // 1.4.8: общий магазин пополняется один раз, даже без NPC / a shared shop restocks once, even without an NPC
+        Map<String, List<Offer>> shops = new LinkedHashMap<>();
         for (Trader trader : list) {
-            State state = this.state(trader.id);
-            for (int i = 0; i < trader.offers.size(); i++) {
-                Offer offer = trader.offers.get(i);
+            shops.putIfAbsent(this.key(trader), trader.offers);
+        }
+        this.shared.forEach((preset, offers) -> shops.putIfAbsent("preset-" + preset, offers));
+        for (Map.Entry<String, List<Offer>> shop : shops.entrySet()) {
+            State state = this.state(shop.getKey());
+            List<Offer> offersList = new ArrayList<>(shop.getValue());
+            for (int i = 0; i < offersList.size(); i++) {
+                Offer offer = offersList.get(i);
                 if (offer.stock >= 0) {
                     long last = state.restocked.getOrDefault(i, 0L);
                     if (now - last >= offer.restockMinutes * 60_000L) {
@@ -787,6 +1011,9 @@ public final class Traders extends Feature implements Listener {
                     changed = true;
                 }
             }
+        }
+        for (Trader trader : list) {
+            State state = this.state(trader.id);
             boolean watched = false;
             for (Player player : Bukkit.getOnlinePlayers()) {
                 Location at = player.getLocation();
@@ -1264,7 +1491,22 @@ public final class Traders extends Feature implements Listener {
     // ------------------------------------------------------------------ opening
 
     /** Открыть торговца игроку (клик, голограмма, /ibe open). / Open a trader for a player. */
+    /** 1.4.8: следующий торговец открывается из меню menu — в нём будет «Назад». / The next trader opens from this menu. */
+    public void openedFrom(Player player, String menu) {
+        if (menu == null || menu.isBlank()) {
+            this.pendingReturn.remove(player.getUniqueId());
+        } else {
+            this.pendingReturn.put(player.getUniqueId(), menu);
+        }
+    }
+
     public boolean open(Player player, String id) {
+        String back = this.pendingReturn.remove(player.getUniqueId());
+        if (back == null) {
+            this.returnTo.remove(player.getUniqueId());
+        } else {
+            this.returnTo.put(player.getUniqueId(), back);
+        }
         Trader trader = this.get(id);
         if (trader == null && this.enabled && id != null) {
             trader = this.virtual(player, id);
@@ -1304,8 +1546,54 @@ public final class Traders extends Feature implements Listener {
             return null;
         }
         Trader trader = this.read("preset-" + key, preset);
+        List<Offer> base = this.sharedOffers(key);
+        if (base != null) {
+            trader.shop = key;
+            trader.offers = base;
+        }
         trader.location = player.getLocation().clone();
         return trader;
+    }
+
+    /** 1.4.8: ключ магазина — общий у заготовки и всех её NPC. / The shop key — shared by a preset and all its NPCs. */
+    private String key(Trader trader) {
+        return trader.shop == null || trader.shop.isEmpty() ? trader.id : "preset-" + trader.shop;
+    }
+
+    /** 1.4.8: общие товары заготовки (null — нет такой заготовки-магазина). / A preset's shared offers (null — no such shop preset). */
+    private List<Offer> sharedOffers(String preset) {
+        String id = preset.toLowerCase(Locale.ROOT).trim();
+        List<Offer> list = this.shared.get(id);
+        if (list != null) {
+            return list;
+        }
+        ConfigurationSection section = this.presets == null ? null : this.presets.getConfigurationSection(id);
+        if (section == null || section.getMapList("offers").isEmpty()
+                || !"shop".equalsIgnoreCase(section.getString("mode", "shop"))) {
+            return null;
+        }
+        list = java.util.Collections.synchronizedList(this.read("preset-" + id, section).offers);
+        this.shared.put(id, list);
+        this.sharedHash.put(id, String.valueOf(offerMaps(list)));
+        return list;
+    }
+
+    /**
+     * 1.4.8: открыть торговца из меню (не у NPC и не у голограммы) — только с правом traders.remote-permission
+     * или его вариантом для одного магазина (.ore-buyer). Пусто — всем.
+     * 1.4.8: opening a trader from a menu (not at an NPC or hologram) needs traders.remote-permission
+     * or its per-shop form (.ore-buyer). Empty — everyone.
+     */
+    public boolean remoteAllowed(Player player, String id) {
+        String permission = this.config.getString("remote-permission", "ibeconomy.trader.remote");
+        if (permission == null || permission.isBlank()) {
+            return true;
+        }
+        String key = id == null ? "" : id.toLowerCase(Locale.ROOT).trim().replaceFirst("^preset:", "");
+        Trader placed = this.get(key);
+        String shop = placed != null && !placed.shop.isEmpty() ? placed.shop : key;
+        return player.hasPermission(permission) || player.hasPermission(permission + "." + shop)
+                || !key.equals(shop) && player.hasPermission(permission + "." + key);
     }
 
     private Currency currencyOf(Trader trader) {
@@ -1323,7 +1611,7 @@ public final class Traders extends Feature implements Listener {
         if (offer.dropPercent <= 0 || offer.sell.signum() <= 0 || !this.config.getBoolean("floating-prices", true)) {
             return offer.sell;
         }
-        int sold = this.state(trader.id).sold.getOrDefault(index, 0);
+        int sold = this.state(this.key(trader)).sold.getOrDefault(index, 0);
         double factor = Math.max(offer.minPercent / 100.0, 1 - (sold / offer.dropStep) * offer.dropPercent / 100.0);
         return offer.sell.multiply(BigDecimal.valueOf(factor)).setScale(2, RoundingMode.DOWN);
     }
@@ -1334,7 +1622,7 @@ public final class Traders extends Feature implements Listener {
         if (offer.risePercent <= 0 || offer.buy.signum() <= 0 || !this.config.getBoolean("floating-prices", true)) {
             return offer.buy;
         }
-        int bought = this.state(trader.id).bought.getOrDefault(index, 0);
+        int bought = this.state(this.key(trader)).bought.getOrDefault(index, 0);
         double factor = Math.min(offer.maxPercent / 100.0, 1 + (bought / offer.riseStep) * offer.risePercent / 100.0);
         return offer.buy.multiply(BigDecimal.valueOf(factor)).setScale(2, RoundingMode.UP);
     }
@@ -1346,7 +1634,7 @@ public final class Traders extends Feature implements Listener {
         int pages = Math.max(1, (trader.offers.size() + perPage - 1) / perPage);
         int current = Math.max(0, Math.min(page, pages - 1));
         Menu menu = new Menu(6, Text.color(this.text(trader.name, player)));
-        State state = this.state(trader.id);
+        State state = this.state(this.key(trader));
         for (int slot = 0; slot < perPage; slot++) {
             int index = current * perPage + slot;
             if (index >= trader.offers.size()) {
@@ -1413,6 +1701,11 @@ public final class Traders extends Feature implements Listener {
                     this.sellMode.put(click.player().getUniqueId(), !this.sellMode.getOrDefault(click.player().getUniqueId(), false));
                     this.openShop(click.player(), trader, current);
                 });
+        String back = this.returnTo.get(player.getUniqueId());
+        if (back != null && this.plugin.extras().customMenus().exists(back)) {
+            menu.set(49, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()),
+                    click -> this.plugin.extras().customMenus().open(click.player(), back, false, true));
+        }
         String group = this.groupOf(trader, currency);
         menu.set(50, Menu.item(Material.GOLD_NUGGET, this.plugin.lang().get(player, "trader-balance",
                 "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group))), List.of()), null);
@@ -1420,7 +1713,7 @@ public final class Traders extends Feature implements Listener {
     }
 
     private String limitKey(Trader trader, int index) {
-        return "trader:" + trader.id + ":" + index;
+        return "trader:" + this.key(trader) + ":" + index;
     }
 
     private int limitUsed(Player player, Trader trader, int index) {
@@ -1474,7 +1767,7 @@ public final class Traders extends Feature implements Listener {
         if (this.blocked(player)) {
             return;
         }
-        State state = this.state(trader.id);
+        State state = this.state(this.key(trader));
         int lots = Math.max(1, wanted);
         if (offer.stock >= 0) {
             lots = Math.min(lots, state.stock.getOrDefault(index, offer.stock));
@@ -1644,7 +1937,7 @@ public final class Traders extends Feature implements Listener {
             return;
         }
         if (offer.dropPercent > 0) {
-            this.state(trader.id).sold.merge(index, lots * offer.amount, Integer::sum);
+            this.state(this.key(trader)).sold.merge(index, lots * offer.amount, Integer::sum);
         }
         this.countLimit(player, trader, index, lots);
         this.send(player, "trader-sold", "%amount%", String.valueOf(lots * offer.amount), "%item%", this.itemName(offer),
@@ -1886,6 +2179,13 @@ public final class Traders extends Feature implements Listener {
                     // название и подпись остаются ключами {t:...} — говорят на языке сервера
                     // name and subtitle stay {t:...} keys — they speak the server language
                     trader = this.read(id, preset);
+                    // 1.4.8: NPC-магазин не копирует товары, а ссылается на заготовку — один магазин на всех
+                    // 1.4.8: a shop NPC does not copy the offers, it links to the preset — one shop for all
+                    List<Offer> base = this.sharedOffers(kind);
+                    if (base != null) {
+                        trader.shop = kind;
+                        trader.offers = base;
+                    }
                 } else {
                     trader = new Trader();
                     trader.id = id;

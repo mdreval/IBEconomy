@@ -239,7 +239,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `loans.enabled` | `false` | 开/关。 |
+| `loans.enabled` | `true` | 开/关。 |
 | `loans.command` / `aliases` | `loan` / `[credit]` | 命令。 |
 | `loans.currency` | `""` | 货币。 |
 | `loans.min-amount` / `max-amount` | `100` / `5000` | 贷款大小。 |
@@ -256,7 +256,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `term-deposits.enabled` | `false` | 开/关。 |
+| `term-deposits.enabled` | `true` | 开/关。 |
 | `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | 命令。 |
 | `term-deposits.currency` | `""` | 货币。 |
 | `term-deposits.max-active` | `3` | 每名玩家同时存款数。 |
@@ -288,7 +288,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `bounty.enabled` | `false` | 开/关。 |
+| `bounty.enabled` | `true` | 开/关。 |
 | `bounty.command` / `aliases` | `bounty` / `[hunt]` | 命令。 |
 | `bounty.currency` | `""` | 货币。 |
 | `bounty.min` / `max` | `100` / `0` | 限额（`0` —— 无上限）。 |
@@ -322,7 +322,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `lottery.enabled` | `false` | 开/关。 |
+| `lottery.enabled` | `true` | 开/关。 |
 | `lottery.command` / `aliases` | `lottery` / `[lotto]` | 命令。 |
 | `lottery.currency` | `""` | 货币。 |
 | `lottery.ticket-price` | `100` | 彩票价格。 |
@@ -341,12 +341,13 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `sell.enabled` | `false` | 开/关（`[SellAll]` 告示牌仍使用价格）。 |
+| `sell.enabled` | `true` | 开/关（`[SellAll]` 告示牌仍使用价格）。 |
 | `sell.command` / `aliases` | `sell` / `[]` | 命令。 |
 | `sell.worth-command` | `worth` | 查价命令的名称（空 —— 无）。 |
 | `sell.currency` | `""` | 货币。 |
 | `sell.daily-limit` | `50000` | 玩家每天通过出售能赚的钱（`0` —— 不限）。 |
 | `sell.plain-items-only` | `true` | 不收购改过名或附魔的物品。 |
+| `sell.damaged-items` | `scaled` | 1.4.8：磨损的工具和盔甲：`scaled` —— 价格 × 剩余耐久，`full` —— 全价，`none` —— 不收购。 |
 | `sell.disabled-maps` | `[]` | 那里不能出售。 |
 | `sell.floating.enabled` | `false` | 浮动价格：卖得越多价格越低。 |
 | `sell.floating.step` | `640` | 每卖出这么多件…… |
@@ -358,7 +359,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `donation-shop.enabled` | `false` | 开/关。 |
+| `donation-shop.enabled` | `true` | 开/关。 |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | 命令。 |
 | `donation-shop.currency` | `rubies` | 商品默认货币。 |
 | `donation-shop.disabled-maps` | `[hub]` | 不打开 `shops.default` 的地图（地图自己的分区，如 `shops.hub`，仍然可用）。 |
@@ -386,7 +387,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `coins.enabled` | `false` | 开/关。 |
+| `coins.enabled` | `true` | 开/关。 |
 | `coins.command` / `aliases` | `coins` / `[coin]` | 命令。 |
 | `coins.currency` | `""` | 货币。 |
 | `coins.name` | `"&6Coin %value%"` | 物品名称。 |
@@ -398,7 +399,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `clans.enabled` | `false` | 开/关。 |
+| `clans.enabled` | `true` | 开/关。 |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | 命令。 |
 | `clans.currency` | `""` | 货币。 |
 | `clans.clan-placeholder` | `%simpleclans_clan_tag%` | 给出公会名称（Towny：`%townyadvanced_town%`）。 |
@@ -425,7 +426,7 @@
 | `notifications.income-only` | `true` | 只提示收入。 |
 | `notifications.min-amount` | `0` | 更小的金额不提示。 |
 | `notifications.types` | `[]` | 只提示这些操作类型（空 —— 全部）。 |
-| `pay-limit.enabled` | `false` | 每日 `/pay` 限额（防止出售游戏币）。 |
+| `pay-limit.enabled` | `true` | 每日 `/pay` 限额（防止出售游戏币）。 |
 | `pay-limit.limits.<货币>` | `dollars: 100000`、`rubies: 500` | 每日限额。不限：`ibeconomy.bypass.paylimit`。 |
 | `donations.enabled` | `true` | 供捐赠商店（Tebex、EasyDonate）使用的 `ibtopup <玩家> <金额> <支付id>`。同一支付 id 绝不发放两次。 |
 | `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | 命令。 |
@@ -580,7 +581,7 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `earnings.enabled` | `false` | 开/关。 |
+| `earnings.enabled` | `true` | 开/关。 |
 | `earnings.currency` | `""` | 货币。 |
 | `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | 在哪里给钱 / 哪里永远不给。 |
 | `earnings.ores-only-in-mines` | `false` | 矿石只在矿场内给钱。 |
@@ -649,7 +650,7 @@
 | `alt-protection.mode` | `notify` | `notify` —— 放行并通知管理员；`block` —— 拒绝。 |
 | `alt-protection.remember-ips` | `5` | 每名玩家记住的最近 IP 数。 |
 | `alt-protection.checks` | `[pay, trade, lend, referral]` | 检查哪些操作。不检查：`ibeconomy.alts.bypass`。 |
-| `promo-codes.enabled` | `false` | `/promo <代码>`。 |
+| `promo-codes.enabled` | `true` | `/promo <代码>`。 |
 | `promo-codes.command` / `aliases` | `promo` / `[promocode]` | 命令。 |
 | `promo-codes.codes.<代码>` | `{}` | `amount`、`currency`、`uses`（`0` —— 不限）、`per-player`、`expires`（`YYYY-MM-DD`）、`permission`、`commands`。 |
 | `bedrock-menus.enabled` | `true` | Bedrock 玩家（Geyser + Floodgate）看到表单而不是箱子菜单。 |
@@ -774,6 +775,7 @@
 | `traders.enabled` | `true` | 开/关。 |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | 管理员命令。 |
 | `traders.look-at-players` | `true` | 新商人会转向最近的玩家。 |
+| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8：不走到 NPC 而用菜单按钮（`trader:ore-buyer`）打开商人需要此权限（或 `…remote.<商店>`）。`""` —— 所有人。NPC 和全息图无需权限。 |
 | `traders.animations` | `true` | 头顶动画名字。 |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | 名字动画（`none` — 静止）。 |
 | `traders.label-background` | `"#90101018"` | 名字背景（`#AARRGGBB`、`none`）。 |
@@ -848,7 +850,7 @@
 
 | 设置 | 默认 | 作用 |
 |---|---|---|
-| `casino.enabled` | `false` | 整个赌场的开关（博彩游戏 —— 默认关闭）。 |
+| `casino.enabled` | `true` | 整个赌场的开关（博彩游戏）。 |
 | `casino.command` / `aliases` | `casino` / `[]` | 菜单命令。 |
 | `casino.allow-extra-currencies` | `false` | 允许用红宝石等额外货币下注（`false` —— 无论 `currency` 写什么都只用主货币）。 |
 | `casino.daily-loss-limit` | `0` | 一位玩家每天在所有游戏中合计最多能输多少；`0` —— 不限。 |

@@ -247,7 +247,7 @@ map-transfer:
 - **不带参数**的 `/pay` 打开在线玩家头像 → 数额按钮或“其他数额” → 确认。有一个按钮可切换货币。
 - `/payrequest <玩家> <数额>` —— 带 **付款 / 拒绝** 按钮的收款请求。`/paytoggle` —— 拒收转账。
 - 登录时，玩家会看到离线期间收到了多少钱。
-- 每种货币的每日 `/pay` 上限：`pay-limit`（默认关闭）。
+- 每种货币的每日 `/pay` 上限：`pay-limit`（默认开启）。
 
 <p align="center">
 <a href="images/screenshots/15-pay-confirm.png"><img src="images/screenshots/15-pay-confirm.png" width="380"></a>
@@ -410,7 +410,7 @@ daily:
 <a id="mobs-and-ore"></a>
 ### 怪物与矿石收入
 
-默认关闭。击杀每种怪物、挖每种矿石都有钱，每分钟以一条历史记录结算；动作栏显示 `+数额`。
+默认开启。击杀每种怪物、挖每种矿石都有钱，每分钟以一条历史记录结算；动作栏显示 `+数额`。
 
 - **永不支付：**创造模式、刷怪笼/刷怪蛋/繁殖的怪物、傀儡、分裂的史莱姆、玩家放置的矿石、精准采集。
 - 每 10 分钟 `chunk-kill-limit: 30` —— 刷怪塔和挂机刷取不再有收入。
@@ -468,9 +468,11 @@ daily:
 <a id="sell"></a>
 ### /sell 与 /worth
 
-`/sell hand|all|<物品>`、`/worth [物品]` —— 把物品卖给服务器。默认关闭。
+`/sell hand|all|<物品>`、`/worth [物品]` —— 把物品卖给服务器。默认开启。
 
 - 价格在 `prices.yml` 中：通用价格，以及每张地图自己的价格（`0` —— 该地图不收购）。
+- **1.4.8：所有 Minecraft 物品的价格。** `prices.yml` 包含约 1200 种物品：木板、方块、食物、工具、家具。价格由原材料推算（原木 0.5、铁 4、金 5、钻石 50）：合成物品价值为原料的 90%，因此无法合成后高价卖出。农场容易产出的东西（石头、竹子、线、骨头、珍珠）只值很少的钱。命令方块、刷怪蛋、药水、附魔书和潜影盒不收购。更新时旧的 `prices.yml` 会自动（仅一次）替换为这份列表；旧文件保存为 `prices.yml.before-1.4.8`。
+- **磨损物品**（1.4.8，`sell.damaged-items`）：`scaled` —— 价格 × 剩余耐久，`full` —— 按新品价格，`none` —— 不收购。装有物品的潜影盒或收纳袋不收购。
 - 有名称或附魔的物品不收购；`daily-limit` 限制每日收入。
 - **浮动价格**（默认关闭）：每卖出 `step` 个物品，价格下降 `drop-percent`，不低于 `min-percent`；价格每小时回升。
 - **每张地图有自己的浮动价格**（1.4.0，`floating.per-map: true`）：在无政府地图卖出的小麦只在无政府地图降价。[经济活动](#economy-events)可以提高 `/sell` 价格（`sell-multiplier`）。
@@ -479,7 +481,7 @@ daily:
 ### 推荐与兑换码
 
 - **推荐：**新玩家在第一小时内输入 `/referral <邀请人>`。游玩 2 小时后，双方都获得奖励，并执行你的命令。同一 IP 的账号不能互相邀请。
-- **兑换码**（默认关闭）：`/promo START2027` —— 数额、使用次数、每人次数、有效期、权限、命令。→ [设置](CONFIG.zh.md#more-features)
+- **兑换码**（默认开启，添加前没有兑换码）：`/promo START2027` —— 数额、使用次数、每人次数、有效期、权限、命令。→ [设置](CONFIG.zh.md#more-features)
 
 <a id="top-rewards"></a>
 ### 周榜与月榜奖励
@@ -1151,11 +1153,20 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 |---|---|---|
 | `ore-buyer` · `farmer` · `fisher` · `hunter` | 收购矿石、作物、鱼、怪物掉落（有每日上限） | shop |
 | `lumberjack` · `blacksmith` | 收购和出售木材 · 出售工具和盔甲 | shop |
+| `builder` · `home-goods`（1.4.8） | 出售建筑方块 · 家居用品（家具、照明、工作台）；按 `/sell` 价格回收 | shop |
 | `banker` · `exchanger` · `realtor` · `privat-seller` · `lottery` | 打开银行、兑换、`/realty`、领地方块、彩票 | action |
 | `croupier` | 打开[赌场](#casino)菜单（或单个游戏：`action casino:<游戏>`） | action |
 | `coin-merchant` | 在村民交易窗口用[硬币](#banknotes)换物品 | merchant |
 | `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | 打开[拍卖行](#auction)、[邮箱](#mail)、[任务](#quests)、[赛季通行证](#season-pass)、[活动列表](#economy-events)；带地图：`/ibtrader set <id> action auction:anarchy` | action |
 | `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | 打开捐赠商店、箱子（`case:common` — 改成你的）、`/sell`、悬赏、保险、每日奖励 | action |
+
+**无需 NPC 的预设** —— 通过菜单按钮、全息图或你自己的 NPC（1.4.8：建筑商和家居用品）：
+
+```text
+[action] trader:builder                        # 自定义菜单按钮
+/ibholo set shopsign click trader:home-goods   # 全息图
+/ibtrader create build builder                 # 建筑商 NPC
+```
 
 在末尾加地图，职员会直接打开该地图的菜单：`/ibtrader create auk auctioneer anarchy`（quest-giver、pass-keeper、shop-clerk、case-keeper、croupier 同样适用）。
 
@@ -1169,6 +1180,40 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - 使用商人所在地图的货币。购买的钱进入国库（`buy-to-treasury`）；收购付出的是新货币或由国库支付（`sell-from-treasury`）。
 - `traders.yml` 中每件商品可设：`stock` 和 `restock-minutes`、每位玩家的 `daily-limit`、`permission`、浮动收购价（每卖出 `price-drop-step` 件降 `price-drop-percent`，不低于 `price-min-percent`，每小时回升）。
 - **1.4.5：** 大量购买时售价上涨：每买入 `price-rise-step` 个上涨 `price-rise-percent`，最高 `price-max-percent`（默认 200%），每小时恢复。`traders.floating-prices: false`——所有商人价格固定。
+- **1.4.8：统一经济。** 收购商按 `prices.yml` 中 `/sell` 价格的 1.3 倍付款；卖给玩家的价格不低于 `/sell` × 2。更新到 1.4.8 时，所有预设和已放置的商人会重新计算一次（旧文件：`*.before-1.4.8`）。
+- **1.4.8：一家商店，多个入口。** 从预设放置的 NPC 不再复制商品，而是链接到预设。该预设的所有 NPC、菜单按钮和全息图打开同一家商店：相同的商品和价格、共享的每日限额、共享的库存。即使还没有放置 NPC，商店也能使用；修改其任一 NPC 的商品会对所有入口生效（保存到 `traders-templates.yml`）。之前放置且商品相同的 NPC 会在更新时自动链接（旧文件：`traders.yml.before-shops`）。
+- **1.4.8：从菜单打开——需要权限。** 不走到 NPC、用菜单按钮（`trader:ore-buyer`）打开商人需要 `ibeconomy.trader.remote`（单个商店：`ibeconomy.trader.remote.ore-buyer`）；设置 `traders.remote-permission`，`""` —— 所有人。在 NPC 和全息图处所有人都能交易。VIP 示例：`/lp group vip permission set ibeconomy.trader.remote true`。
+- **1.4.8：商人菜单** —— `menus/traders.yml`（`/ibmenus open traders`，`/menu` 中有按钮）：服务器所有商人都在一个菜单里。 从菜单打开的商人带有**返回**按钮；在 `/ibmenu` 中，“商人”按钮替换了“排行奖励”（它们仍在 `/top` 中）。
+
+**示例：到处都是同一个矿石收购商。** 下面每一行都打开同一家商店——商品、价格和每日限额共享。带玩家皮肤的 NPC（Citizens、FancyNpcs…）点击时执行控制台命令；NPC 和全息图不需要权限。付款使用玩家所在地图的货币。
+
+```text
+/ibtrader create miner ore-buyer                          # NPC (mob) at spawn
+/ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
+/ibholo set shopsign click trader:ore-buyer               # hologram
+[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+/npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
+/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
+```
+
+**1.4.8 会一次性重置自带菜单。** `main.yml`、`hub.yml`、`example.yml`、`shop-example.yml` 和 `traders.yml` 恢复为 1.4.8 默认，`/ibmenu` 按钮（`config.yml` 中的 `menu.buttons`, `menu.admin.buttons`）也一样。旧文件：`menus/before-1.4.8/` 和 `config.yml.before-1.4.8`。其他名称的自定义菜单不受影响；更新后可以再次随意修改。
+
+**示例：拥有自己商品的 NPC（不是共享商店）。** 创建商人时**不使用预设**——`villager`、`zombie`、`piglin` 或任何其他生物。它的商品保存在 `traders.yml` 中，只属于这个 NPC。手持物品后添加；回收价不要高于 `/sell` × 1.3，以保持经济公平。每日限额、补货和浮动价格在 `traders.yml` 中按商品设置。
+
+```text
+/ibtrader create gems villager                 # stand where the NPC should be: a villager WITHOUT a preset = its own shop
+/ibtrader set gems name &d&l▸ GEMS ◂
+/ibtrader set gems profession CLERIC
+/ibtrader set gems look off
+# hold a diamond:
+/ibtrader additem gems 120 0 1                 # sells 1 diamond for 120, buys nothing (0)
+# hold iron ingots:
+/ibtrader additem gems 200 83 16 64            # sells 16 for 200, buys 16 back for 83, stock 64
+# hold any icon (a paper, a name tag…):
+/ibtrader addcommand gems 5000 lp user %player% parent add vip   # sells a VIP rank for 5000
+/ibtrader info gems                            # numbered list of its goods
+/ibtrader removeitem gems 2                    # remove good #2
+```
 
 <a id="trader-merchant"></a>
 ### 村民交易窗口 —— 以物换物
@@ -1391,7 +1436,7 @@ rewards:
 <a id="casino"></a>
 ## 17. 赌场
 
-一个菜单里有九种游戏：`/casino` 打开一个窗口，每种游戏都有漂亮的图标——点击即可进入游戏。赌场**默认关闭**（`casino.enabled: false`）：这是博彩游戏，只在规则允许的地方开启。每种游戏都可以单独关闭，各有自己的命令、别名、货币、下注上下限和快速下注按钮。
+一个菜单里有九种游戏：`/casino` 打开一个窗口，每种游戏都有漂亮的图标——点击即可进入游戏。赌场**默认开启**（`casino.enabled: true`）：这是博彩游戏，规则不允许时请关闭（`false`）。每种游戏都可以单独关闭，各有自己的命令、别名、货币、下注上下限和快速下注按钮。
 
 <a id="casino-games"></a>
 ### 游戏
@@ -2077,7 +2122,7 @@ items:
 ```
 - 站在 NPC 的位置并面向出生点中心——NPC 会朝同一方向。`look off`——不随玩家转头。
 - 移动：`/ibtrader move <id>`。多余提示——`/ibtrader set <id> hint off`。
-- 玩家皮肤 NPC——用 Citizens 或 FancyNpcs，点击命令 `ibmenus open shop %player%`。
+- 玩家皮肤 NPC——用 Citizens 或 FancyNpcs，点击命令 `ibmenus open shop <p>` (Citizens; FancyNpcs: `{player}`)。
 - 用全息图代替 NPC：`/ibholo set <名称> click open:shop`；点击领礼包：`action kit:daily`。
 
 **Bedrock。** Bedrock 玩家（Geyser）会以带按钮的表单形式看到同样的菜单。

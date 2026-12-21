@@ -54,6 +54,7 @@
 <summary><b>Показати 69 знімків</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Меню «Торговці» (1.4.8): усі кнопки, NPC і голограми торговця відкривають один спільний магазин</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Свої меню (1.4.5): меню хабу з режимами, головне меню сервера, меню карти й магазин зі сторінками</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуї топу зі скінами гравців на п'єдесталі, професії з оплатою за дії, бустери</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Меню IB Economy вікном (1.21.6+) і скринею, з розділом адміна</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Головне меню /ibmenu: усі функції в одному вікні (1.21.6+), розділ для адмінів, форми переказу та видачі</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмін, щоденна нагорода, вклади і форма суми — вікна з полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Вікна: нагороди за голову, страховка, спільні рахунки, топ, цілі сервера, лотерея</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Аукціон карти: категорії, сортування, мої лоти, пошта</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Завдання і сезонний пропуск карти · список івентів у меню й у чаті</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Голограми: аукціон двох карт, сезонний пропуск, завдання, економічний івент, найкращі за завданнями й продавці місяця</sub></td></tr>
@@ -269,6 +270,7 @@
 | `ibeconomy.sign.admin` | op | Відкривати й ламати чужі скрині й таблички магазинів |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.remote` | false | 1.4.8: відкривати торговців кнопками меню, не підходячи до NPC (`…remote.<магазин>` — один магазин) |
 | `ibeconomy.trader.use` | усім | Торгувати з NPC-торговцями |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | усім | Відкривати кейси |

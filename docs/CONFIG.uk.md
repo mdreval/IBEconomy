@@ -239,7 +239,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `loans.enabled` | `false` | Увімк/вимк. |
+| `loans.enabled` | `true` | Увімк/вимк. |
 | `loans.command` / `aliases` | `loan` / `[credit]` | Команда. |
 | `loans.currency` | `""` | Валюта. |
 | `loans.min-amount` / `max-amount` | `100` / `5000` | Розмір кредиту. |
@@ -256,7 +256,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `term-deposits.enabled` | `false` | Увімк/вимк. |
+| `term-deposits.enabled` | `true` | Увімк/вимк. |
 | `term-deposits.command` / `aliases` | `termdeposit` / `[term]` | Команда. |
 | `term-deposits.currency` | `""` | Валюта. |
 | `term-deposits.max-active` | `3` | Вкладів одночасно в гравця. |
@@ -288,7 +288,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `bounty.enabled` | `false` | Увімк/вимк. |
+| `bounty.enabled` | `true` | Увімк/вимк. |
 | `bounty.command` / `aliases` | `bounty` / `[hunt]` | Команда. |
 | `bounty.currency` | `""` | Валюта. |
 | `bounty.min` / `max` | `100` / `0` | Межі (`0` — без максимуму). |
@@ -322,7 +322,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `lottery.enabled` | `false` | Увімк/вимк. |
+| `lottery.enabled` | `true` | Увімк/вимк. |
 | `lottery.command` / `aliases` | `lottery` / `[lotto]` | Команда. |
 | `lottery.currency` | `""` | Валюта. |
 | `lottery.ticket-price` | `100` | Ціна квитка. |
@@ -341,12 +341,13 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `sell.enabled` | `false` | Увімк/вимк (ціни все одно працюють для табличок `[SellAll]`). |
+| `sell.enabled` | `true` | Увімк/вимк (ціни все одно працюють для табличок `[SellAll]`). |
 | `sell.command` / `aliases` | `sell` / `[]` | Команда. |
 | `sell.worth-command` | `worth` | Ім'я команди цін (порожньо — немає). |
 | `sell.currency` | `""` | Валюта. |
 | `sell.daily-limit` | `50000` | Скільки грошей гравець може заробити продажем за день (`0` — без ліміту). |
 | `sell.plain-items-only` | `true` | Предмети з назвою або чарами не купуються. |
+| `sell.damaged-items` | `scaled` | 1.4.8: зношені інструменти й броня: `scaled` — ціна × залишок міцності, `full` — повна ціна, `none` — не купуються. |
 | `sell.disabled-maps` | `[]` | Там продаж вимкнено. |
 | `sell.floating.enabled` | `false` | Плаваючі ціни: багато продажів знижують ціну. |
 | `sell.floating.step` | `640` | Кожні стільки проданих предметів... |
@@ -358,7 +359,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `donation-shop.enabled` | `false` | Увімк/вимк. |
+| `donation-shop.enabled` | `true` | Увімк/вимк. |
 | `donation-shop.command` / `aliases` | `donateshop` / `[dshop]` | Команда. |
 | `donation-shop.currency` | `rubies` | Валюта товарів за замовчуванням. |
 | `donation-shop.disabled-maps` | `[hub]` | Карти, де `shops.default` не відкривається (власний розділ карти, `shops.hub`, працює). |
@@ -386,7 +387,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `coins.enabled` | `false` | Увімк/вимк. |
+| `coins.enabled` | `true` | Увімк/вимк. |
 | `coins.command` / `aliases` | `coins` / `[coin]` | Команда. |
 | `coins.currency` | `""` | Валюта. |
 | `coins.name` | `"&6Coin %value%"` | Назва предмета. |
@@ -398,7 +399,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `clans.enabled` | `false` | Увімк/вимк. |
+| `clans.enabled` | `true` | Увімк/вимк. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Команда. |
 | `clans.currency` | `""` | Валюта. |
 | `clans.clan-placeholder` | `%simpleclans_clan_tag%` | Дає назву клану (Towny: `%townyadvanced_town%`). |
@@ -425,7 +426,7 @@
 | `notifications.income-only` | `true` | Лише вхідні гроші. |
 | `notifications.min-amount` | `0` | Менші суми без сповіщення. |
 | `notifications.types` | `[]` | Лише ці типи операцій (порожньо — усі). |
-| `pay-limit.enabled` | `false` | Денний ліміт `/pay` (проти продажу ігрових грошей). |
+| `pay-limit.enabled` | `true` | Денний ліміт `/pay` (проти продажу ігрових грошей). |
 | `pay-limit.limits.<валюта>` | `dollars: 100000`, `rubies: 500` | Ліміт на день. Без ліміту: `ibeconomy.bypass.paylimit`. |
 | `donations.enabled` | `true` | `ibtopup <гравець> <сума> <id-платежу>` для донат-магазинів (Tebex, EasyDonate). Один id платежу не видається двічі. |
 | `donations.command` / `aliases` | `ibtopup` / `[ibdonate]` | Команда. |
@@ -580,7 +581,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `earnings.enabled` | `false` | Увімк/вимк. |
+| `earnings.enabled` | `true` | Увімк/вимк. |
 | `earnings.currency` | `""` | Валюта. |
 | `earnings.maps` / `disabled-maps` | `[]` / `[survival]` | Де платить / де ніколи. |
 | `earnings.ores-only-in-mines` | `false` | Руда платить лише в шахтах. |
@@ -649,7 +650,7 @@
 | `alt-protection.mode` | `notify` | `notify` — пропустити й повідомити адмінам; `block` — заборонити. |
 | `alt-protection.remember-ips` | `5` | Скільки останніх IP пам'ятати. |
 | `alt-protection.checks` | `[pay, trade, lend, referral]` | Що перевіряти. Без перевірки: `ibeconomy.alts.bypass`. |
-| `promo-codes.enabled` | `false` | `/promo <код>`. |
+| `promo-codes.enabled` | `true` | `/promo <код>`. |
 | `promo-codes.command` / `aliases` | `promo` / `[promocode]` | Команда. |
 | `promo-codes.codes.<КОД>` | `{}` | `amount`, `currency`, `uses` (`0` — без ліміту), `per-player`, `expires` (`РРРР-ММ-ДД`), `permission`, `commands`. |
 | `bedrock-menus.enabled` | `true` | Гравці Bedrock (Geyser + Floodgate) бачать форми замість меню-скринь. |
@@ -774,6 +775,7 @@
 | `traders.enabled` | `true` | Увімк/вимк. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Команда адміна. |
 | `traders.look-at-players` | `true` | Нові торговці повертаються до найближчого гравця. |
+| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: відкрити торговця кнопкою меню (`trader:ore-buyer`), не підходячи до NPC, — лише з цим правом (або `…remote.<магазин>`). `""` — будь-хто. Біля NPC і голограм право не потрібне. |
 | `traders.animations` | `true` | Анімоване ім'я над головою. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анімація імені (`none` — нерухоме). |
 | `traders.label-background` | `"#90101018"` | Фон імені (`#AARRGGBB`, `none`). |
@@ -848,7 +850,7 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `casino.enabled` | `false` | Увімк/вимк усього казино (азартні ігри — за замовчуванням вимкнено). |
+| `casino.enabled` | `true` | Увімк/вимк усього казино (азартні ігри). |
 | `casino.command` / `aliases` | `casino` / `[]` | Команда меню. |
 | `casino.allow-extra-currencies` | `false` | Можна ставити рубіни й інші дод. валюти (`false` — лише основна, що б не було в `currency`). |
 | `casino.daily-loss-limit` | `0` | Скільки гравець може програти за день в усіх іграх разом; `0` — без ліміту. |
