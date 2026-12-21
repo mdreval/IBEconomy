@@ -135,7 +135,8 @@
 | `/jobs [join\|quit <job>]` | `job` | 职业：菜单、入职、辞职 | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | 收益加成：菜单、购买；管理员 give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | 排行雕像：podium、set、move、remove、list | `ibeconomy.statues.admin` |
-| `/ibkits list\|give\|reset` | `joinkits` | 进入礼包：give、reset、list | `ibeconomy.kits.admin` |
+| `/ibkit [kit]` | — | 领取礼包；不写名称——你的礼包与冷却 | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | 礼包：list、give、reset、reload、import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
 | `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |

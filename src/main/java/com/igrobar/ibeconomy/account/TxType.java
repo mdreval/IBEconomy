@@ -23,7 +23,9 @@ public enum TxType {
     // 1.4.0: аукцион, задания, пропуск / auction, quests, season pass
     AUCTION_BUY, AUCTION_SELL, AUCTION_BID, AUCTION_REFUND, AUCTION_FEE, QUEST, PASS,
     // 1.4.5: свои меню, бустеры, профессии / custom menus, boosters, jobs
-    MENU, BOOSTER, JOB;
+    MENU, BOOSTER, JOB,
+    // 1.4.7: платные наборы / paid kits
+    KIT;
 
     /**
      * +1 — деньги пришли, -1 — ушли, 0 — нельзя однозначно сказать (установка, импорт, банк).
@@ -37,7 +39,7 @@ public enum TxType {
                  CASINO_WIN, CASINO_REFUND, HOUSE_WIN, AUCTION_SELL, AUCTION_REFUND, QUEST, PASS, JOB -> 1;
             case WITHDRAW, PAY_OUT, PAY_TAX, ADMIN_TAKE, EXCHANGE_OUT, NOTE_OUT, BANK_UPGRADE, PAY_ALL, LOAN_REPAY, TERM_OPEN, TAX, TREASURY_OUT,
                  DEATH_LOSS, BOUNTY_SET, LOTTERY_BUY, COINFLIP_BET, SHOP_BUY, SUBSCRIPTION, CLAN_IN, RENT, SIGN_BUY,
-                 MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY, PRIVAT, TRADER_BUY, CASE_OPEN, BOOSTER,
+                 MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY, PRIVAT, TRADER_BUY, CASE_OPEN, BOOSTER, KIT,
                  CASINO_BET, HOUSE_BET, AUCTION_BUY, AUCTION_BID, AUCTION_FEE -> -1;
             default -> 0;
         };
@@ -56,7 +58,7 @@ public enum TxType {
 
     public boolean isSink() {
         return switch (this) {
-            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT, TRADER_BUY, CASE_OPEN, HOUSE_BET, AUCTION_FEE, BOOSTER -> true;
+            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT, TRADER_BUY, CASE_OPEN, HOUSE_BET, AUCTION_FEE, BOOSTER, KIT -> true;
             default -> false;
         };
     }

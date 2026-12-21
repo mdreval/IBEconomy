@@ -135,7 +135,8 @@
 | `/jobs [join\|quit <job>]` | `job` | Професії: меню, влаштуватися, звільнитися | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Бустери заробітку: меню, купити; адмін give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Статуї топу: podium, set, move, remove, list | `ibeconomy.statues.admin` |
-| `/ibkits list\|give\|reset` | `joinkits` | Набори при вході: give, reset, list | `ibeconomy.kits.admin` |
+| `/ibkit [kit]` | — | Взяти набір; без імені — ваші набори | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Набори: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Щоденна нагорода | `ibeconomy.daily` |
 | `/lottery [buy [кількість]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <гравець> <сума>\|<гравець>]` | `hunt` | Нагороди за голову | `ibeconomy.bounty` |

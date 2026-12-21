@@ -787,6 +787,17 @@ public final class CustomMenus extends Feature implements Listener {
                 meta.addEnchant(enchantment, level, true);
             }
         }
+        // 1.4.7: цвет кожаной брони: 10511680, "#A06540" или "160,101,64" / leather armour colour
+        String color = str(item, "color", "");
+        if (!color.isBlank() && meta instanceof org.bukkit.inventory.meta.LeatherArmorMeta leather) {
+            org.bukkit.Color parsed = color(color);
+            if (parsed != null) {
+                leather.setColor(parsed);
+            }
+        }
+        if (bool(item, "unbreakable", false)) {
+            meta.setUnbreakable(true);
+        }
         if (bool(item, "glow", false)) {
             Enchantment glow = enchantment("unbreaking");
             if (glow != null) {
@@ -811,6 +822,23 @@ public final class CustomMenus extends Feature implements Listener {
         }
         stack.setItemMeta(meta);
         return stack;
+    }
+
+    /** Цвет: число RGB, #RRGGBB или r,g,b. / A colour: an RGB number, #RRGGBB or r,g,b. */
+    static org.bukkit.Color color(String value) {
+        try {
+            String text = value.trim();
+            if (text.startsWith("#")) {
+                return org.bukkit.Color.fromRGB(Integer.parseInt(text.substring(1), 16));
+            }
+            if (text.contains(",")) {
+                String[] parts = text.split(",");
+                return org.bukkit.Color.fromRGB(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()), Integer.parseInt(parts[2].trim()));
+            }
+            return org.bukkit.Color.fromRGB(Integer.parseInt(text) & 0xFFFFFF);
+        } catch (Exception exception) {
+            return null;
+        }
     }
 
     @SuppressWarnings("deprecation")

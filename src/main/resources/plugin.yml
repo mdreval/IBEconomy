@@ -367,6 +367,9 @@ permissions:
   ibeconomy.booster:
     description: /booster (1.4.5)
     default: true
+  ibeconomy.kit:
+    description: /ibkit — claim kits (1.4.7)
+    default: true
   ibeconomy.booster.admin:
     description: /booster give|clear (1.4.5)
     default: op

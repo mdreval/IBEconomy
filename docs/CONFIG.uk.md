@@ -1069,18 +1069,15 @@
 | `menu-items.items.<id>` | `hub, main` | worlds ("*" — інші), except-worlds, slot, material, name, lore, glow, model-data, open (меню) або action, permission. |
 
 <a id="join-kits"></a>
-## Набори при вході (друга половина ItemJoin) (1.4.6)
+## Набори (кіти): при вході, командою і кліком (1.4.6–1.4.7)
 
-[Як це виглядає](GUIDE.uk.md#join-kits).
+[Як це виглядає](GUIDE.uk.md#join-kits). Самі набори — у `plugins/IBEconomy/kits.yml`, кожне налаштування описано на початку файлу.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
 | `join-kits.enabled` | `true` | Увімк./вимк. |
 | `join-kits.on-world-change / delay-ticks` | `true / 20` | Перевіряти й при зміні світу; затримка після входу. |
-| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | Де видавати ("*" — усі). |
-| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0 — один раз назавжди, 24 — раз на добу; per-map — окремо на кожній карті. |
-| `join-kits.kits.<id>.permission / message` | `""` | Кому (порожньо — усім); повідомлення гравцю. |
-| `join-kits.kits.<id>.items / actions` | `—` | Предмети (material, amount, name, lore, enchantments, glow, model-data, slot) і дії як у своїх меню. |
+| `join-kits.to-treasury` | `true` | Гроші за платні набори — у скарбницю. |
 
 <a id="promotions"></a>
 ## Акції магазину й ціни /sell

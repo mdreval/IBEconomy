@@ -135,7 +135,8 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/jobs [join\|quit <job>]` | `job` | Prace: menu, zatrudnij, odejdź | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Boostery zarobku: menu, kup; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Posągi topki: podium, set, move, remove, list | `ibeconomy.statues.admin` |
-| `/ibkits list\|give\|reset` | `joinkits` | Zestawy przy wejściu: give, reset, list | `ibeconomy.kits.admin` |
+| `/ibkit [kit]` | — | Odbierz zestaw; bez nazwy — twoje zestawy | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Zestawy: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Codzienna nagroda | `ibeconomy.daily` |
 | `/lottery [buy [ilość]]` | `lotto` | Loteria | `ibeconomy.lottery` |
 | `/bounty [list\|set <gracz> <kwota>\|<gracz>]` | `hunt` | Nagrody za głowy | `ibeconomy.bounty` |

@@ -32,7 +32,7 @@
 | [在线奖励](#playtime-reward) · [每日奖励](#daily-reward) · [怪物与矿石](#mobs-and-ore) | | [钥匙](#case-keys) · [奖品](#case-prizes) · [图腾](#totems) |
 | [矿场](#mines) · [/sell](#sell) · [排行奖励](#top-rewards) | | **17. [赌场](#casino)** · [游戏](#casino-games) · [限制](#casino-limits) · [老虎机](#casino-slots) |
 | **18. [拍卖行和邮箱](#auction)** · [邮箱和包裹](#mail) | **19. [任务](#quests)** · **20. [赛季通行证](#season-pass)** | **21. [经济活动](#economy-events)** |
-| **22. [主菜单](#main-menu)** · **23. [自定义菜单（替代 DeluxeMenus）](#custom-menus)** | **24. [职业](#jobs)** · **25. [加成](#boosters)** | **26. [排行雕像](#top-statues)** · **27. [菜单物品](#menu-items)** · **28. [进入礼包（ItemJoin 的另一半）](#join-kits)** |
+| **22. [主菜单](#main-menu)** · **23. [自定义菜单（替代 DeluxeMenus）](#custom-menus)** | **24. [职业](#jobs)** · **25. [加成](#boosters)** | **26. [排行雕像](#top-statues)** · **27. [菜单物品](#menu-items)** · **28. [礼包：进入时、命令和点击领取](#join-kits)** |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -2053,6 +2053,33 @@ items:
 
 **前往网络中的其他服务器（1.4.6）。** 菜单中的 `[connect] lobby`（或全息图、NPC、菜单物品上的 `connect:lobby` 动作）会把玩家送到 BungeeCord 或 Velocity 网络中的 `lobby` 服务器。无需任何设置。
 
+**示例：出生点打开菜单的 NPC。** 出生点周围三个 NPC：僵尸打开传送点菜单（`menus/warps.yml`），苦力怕打开主菜单（`main`），村民打开商店（`menus/shop.yml`）。
+```
+# stand on the spot and face the centre of the spawn (an exact angle: /tp @s ~ ~ ~ 45 0), then:
+/ibtrader create warps zombie
+/ibtrader set warps name &c&l▸ SERVER WARPS ◂
+/ibtrader set warps subtitle &f&lCLICK
+/ibtrader set warps action open:warps
+/ibtrader set warps look off
+
+/ibtrader create servermenu creeper
+/ibtrader set servermenu name &c&l▸ SERVER MENU ◂
+/ibtrader set servermenu subtitle &f&lCLICK
+/ibtrader set servermenu action open:main
+/ibtrader set servermenu look off
+
+/ibtrader create servershop villager
+/ibtrader set servershop name &c&l▸ SERVER SHOP ◂
+/ibtrader set servershop subtitle &f&lCLICK
+/ibtrader set servershop action open:shop
+/ibtrader set servershop look off
+/ibtrader set servershop profession NONE
+```
+- 站在 NPC 的位置并面向出生点中心——NPC 会朝同一方向。`look off`——不随玩家转头。
+- 移动：`/ibtrader move <id>`。多余提示——`/ibtrader set <id> hint off`。
+- 玩家皮肤 NPC——用 Citizens 或 FancyNpcs，点击命令 `ibmenus open shop %player%`。
+- 用全息图代替 NPC：`/ibholo set <名称> click open:shop`；点击领礼包：`action kit:daily`。
+
 **Bedrock。** Bedrock 玩家（Geyser）会以带按钮的表单形式看到同样的菜单。
 
 **主菜单与 IB Economy——如何切换。** 两个不同的菜单：**「主菜单」**（`/ibm`，文件 `menus/main.yml`）——玩家日常使用的功能；**「IB Economy」**（`/ibmenu`）——所有经济功能。主菜单里有「IB Economy」按钮，`/ibmenu` 里有「主菜单」按钮（`menu.buttons.main-menu`）。银行、加成、职业、历史等菜单左下角的「≡ 主菜单」按钮通往 `menu.home-menu` 指定的菜单（默认 `main`）；`""`——通往 `/ibmenu`。`main` 中的「菜单示例」「商店示例」「管理」按钮**仅管理员可见**。
@@ -2371,62 +2398,81 @@ menu-items:
 ---
 
 <a id="join-kits"></a>
-## 28. 进入礼包（ItemJoin 的另一半）
+## 28. 礼包：进入时、命令和点击领取
 
-**留在玩家身上**的普通物品——新手礼包、食物、工具、每日 VIP 礼物。与菜单物品（第 27 节）不同，它们可以丢弃、使用、放进箱子。玩家进入或切换世界时，若在合适的世界且礼包到期，即发放。
+**留在玩家身上**的普通物品：新手、每日、VIP、付费礼包。礼包放在单独的文件 `plugins/IBEconomy/kits.yml` 中（每项设置都有说明，附 4 个关闭的示例）。`config.yml`（`join-kits`）只保留通用开关。修改后——`/ibkits reload`。
 
-**如何开启。** `config.yml` 中已有 `join-kits` 段，含两个示例（`starter`、`vip-daily`），默认关闭。设为 `enabled: true`，修改世界和物品，`/ibe reload`。
+**领取礼包的三种方式**
+- **进入时自动发放**——`on-join: true`。
+- **命令** `/ibkit <礼包>`；`/ibkit`——列表和等待时间。权限 `ibeconomy.kit`。
+- **点击**全息图、NPC 或菜单按钮——动作 `kit:<礼包>`（`/ibholo set welcome click kit:daily`）。
 
-**工作方式**
-- `worlds` / `except-worlds`——在哪些世界发放（`"*"`——全部）。
-- `permission`——发给谁（空——所有人；`group.vip`——LuckPerms 的 VIP 组）。
-- `repeat-hours: 0`——永久一次；`24`——每天一次；`168`——每周一次。
-- `per-map: true`——每张地图分别一次；`false`——全服一次。
-- 「已发放」标记存于插件数据库，重启不丢，支持 MySQL 多服。
-- 背包满时多余物品掉在脚下。
+**礼包设置**
+- `repeat-hours`——冷却：`0`——一次，`24`——每天，`-1`——不限。
+- `per-map`——每张地图分别计。
+- `price` + `currency`——价格（玩家所在地图的钱，进入国库）。
+- `permission`、`worlds`、`except-worlds`、`on-join`、`claim`。
+- `items`——写法同菜单按钮，另有皮革盔甲的 `color` 和 `unbreakable`。
+- `actions`、`message`。标记存于插件数据库。
 
-**物品与动作.** `items`——任意物品，写法同菜单按钮：`material`、`amount`、`name`、`lore`、`enchantments`、`glow`、`model-data`、头颅。`slot`——若该格为空则放入。`actions`——与菜单相同的动作。`message`——给玩家的消息。
-
-**示例**
+**`kits.yml` 示例**
 ```yaml
-join-kits:
-  enabled: true
-  on-world-change: true      # also check when the player changes world
-  delay-ticks: 20            # wait after join (20 = 1 s)
-  kits:
-    starter:                 # a starter kit on every map except the hub
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub, lobby, spawn]
-      per-map: true          # once on survival, once on anarchy...
-      repeat-hours: 0        # 0 — once forever
-      message: "&aYou got the starter kit!"
-      items:
-        sword:
-          material: STONE_SWORD
-          name: "&7Starter sword"
-          enchantments: ["sharpness;1"]
-        pickaxe:
-          material: STONE_PICKAXE
-          slot: 1            # into hotbar slot 2 if it's free
-        food:
-          material: BREAD
-          amount: 16
-    vip-daily:               # a daily gift for VIPs
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub]
-      repeat-hours: 24       # once a day
-      permission: group.vip
-      items:
-        apples: {material: GOLDEN_APPLE, amount: 3}
-      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+# plugins/IBEconomy/kits.yml
+daily:                       # /ibkit daily, kit:daily — once every 24 hours
+  name: "&eDaily kit"
+  on-join: false
+  claim: true
+  repeat-hours: 24
+  permission: ""             # group.vip — VIPs only
+  worlds: ["*"]
+  except-worlds: [hub]
+  items:
+    pickaxe: {material: STONE_PICKAXE}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    sword:
+      material: DIAMOND_SWORD
+      enchantments: ["sharpness;5"]
+    beef: {material: COOKED_BEEF, amount: 64}
+  actions: ["[message] &aEnjoy!"]
+daily-pay:                   # the same for 1000$, no waiting
+  claim: true
+  repeat-hours: -1           # -1 — no limit
+  price: 1000
+  items:
+    beef: {material: COOKED_BEEF, amount: 64}
+starter:                     # given by itself once on every map
+  on-join: true
+  claim: false
+  per-map: true
+  repeat-hours: 0
+  except-worlds: [hub]
+  items:
+    food: {material: BREAD, amount: 16}
 ```
 
-**管理员命令（权限 `ibeconomy.kits.admin`）**
-- `/ibkits list`——所有礼包。
-- `/ibkits give <玩家> <礼包>`——立即发放。
-- `/ibkits reset <玩家> <礼包>`——清除标记：下次进入时再次发放。
+**倒计时占位符.** `%ibeco_kit_<礼包>%`——剩余时间、「可领取」或「已领取」；`%ibeco_kit_<礼包>_ready%`——true/false。全息图示例：
+```yaml
+# a hologram: click — the kit, the last line — the countdown
+click: kit:daily
+text:
+- '&b{t:hs-kit-click}'
+- '%ibeco_kit_daily%'
+- '&#F0B318{t:hs-kit-buy} - /ibkit daily-pay'
+```
+
+**从 CMI 礼包迁移**
+1. `/ibkits import cmi`——自动找到 `plugins/CMI/Kits`（或 `/ibkits import cmi <路径>`）。
+2. 每个 CMI 礼包都会成为礼包：物品、附魔、颜色、`Delay` → `repeat-hours`、`MoneyCost` → `price`、权限、命令 → 动作。
+3. 已存在的不会被覆盖；替换——`overwrite`。
+4. 全息图中：`command:kit startib` → `kit:startib`，`%cmi_user_kitcd_startib%` → `%ibeco_kit_startib%`，`/kit startpay` → `/ibkit startpay`。
+
+**管理员命令（`ibeconomy.kits.admin`）**
+- `/ibkits list`、`/ibkits reload`。
+- `/ibkits give <玩家> <礼包>`。
+- `/ibkits reset <玩家> <礼包>`。
+- `/ibkits import cmi [文件] [overwrite]`。
+
+**从 1.4.6 升级。** `config.yml` 中的礼包（`join-kits.kits`）会在 1.4.7 首次启动时自动移到 `kits.yml`。
 
 → [设置](CONFIG.zh.md#join-kits)
 

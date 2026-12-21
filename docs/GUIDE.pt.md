@@ -32,7 +32,7 @@ Cada configuração com seu valor padrão: <a href="CONFIG.pt.md"><b>guia de con
 | [Tempo de jogo](#playtime-reward) · [Diária](#daily-reward) · [Mobs e minério](#mobs-and-ore) | | [Chaves](#case-keys) · [Prêmios](#case-prizes) · [Totens](#totems) |
 | [Minas](#mines) · [/sell](#sell) · [Prêmios do top](#top-rewards) | | **17. [Cassino](#casino)** · [Jogos](#casino-games) · [Limites](#casino-limits) · [Caça-níqueis](#casino-slots) |
 | **18. [Leilão e correio](#auction)** · [Correio e pacotes](#mail) | **19. [Missões](#quests)** · **20. [Passe de temporada](#season-pass)** | **21. [Eventos econômicos](#economy-events)** |
-| **22. [Menu principal](#main-menu)** · **23. [Menus próprios (substitui o DeluxeMenus)](#custom-menus)** | **24. [Profissões](#jobs)** · **25. [Boosters](#boosters)** | **26. [Estátuas do top](#top-statues)** · **27. [Itens de menu](#menu-items)** · **28. [Kits de entrada (a outra metade do ItemJoin)](#join-kits)** |
+| **22. [Menu principal](#main-menu)** · **23. [Menus próprios (substitui o DeluxeMenus)](#custom-menus)** | **24. [Profissões](#jobs)** · **25. [Boosters](#boosters)** | **26. [Estátuas do top](#top-statues)** · **27. [Itens de menu](#menu-items)** · **28. [Kits: ao entrar, por comando e por clique](#join-kits)** |
 
 > [!TIP]
 > Cada função tem sua seção em `config.yml` com `enabled: true/false`. Mude um valor e depois `/ibe reload`. Uma função desativada não registra seus comandos.
@@ -2053,6 +2053,33 @@ items:
 
 **Para outro servidor da rede (1.4.6).** `[connect] lobby` num menu (ou a ação `connect:lobby` num holograma, NPC, item de menu) manda o jogador para o servidor `lobby` da sua rede BungeeCord ou Velocity. Nada a configurar.
 
+**Exemplo: NPCs no spawn que abrem menus.** Três NPCs em volta do spawn: um zumbi abre o menu de warps (`menus/warps.yml`), um creeper o menu principal (`main`), um aldeão a loja (`menus/shop.yml`).
+```
+# stand on the spot and face the centre of the spawn (an exact angle: /tp @s ~ ~ ~ 45 0), then:
+/ibtrader create warps zombie
+/ibtrader set warps name &c&l▸ SERVER WARPS ◂
+/ibtrader set warps subtitle &f&lCLICK
+/ibtrader set warps action open:warps
+/ibtrader set warps look off
+
+/ibtrader create servermenu creeper
+/ibtrader set servermenu name &c&l▸ SERVER MENU ◂
+/ibtrader set servermenu subtitle &f&lCLICK
+/ibtrader set servermenu action open:main
+/ibtrader set servermenu look off
+
+/ibtrader create servershop villager
+/ibtrader set servershop name &c&l▸ SERVER SHOP ◂
+/ibtrader set servershop subtitle &f&lCLICK
+/ibtrader set servershop action open:shop
+/ibtrader set servershop look off
+/ibtrader set servershop profession NONE
+```
+- Fique no lugar e olhe para o centro do spawn — o NPC olha igual. `look off` — não vira a cabeça.
+- Mover: `/ibtrader move <id>`. Dica sobrando — `/ibtrader set <id> hint off`.
+- NPC com skin de jogador — Citizens ou FancyNpcs com o comando de clique `ibmenus open shop %player%`.
+- Holograma no lugar do NPC: `/ibholo set <nome> click open:shop`; kit por clique: `action kit:daily`.
+
 **Bedrock.** Jogadores Bedrock (Geyser) recebem os mesmos menus como formulário com botões.
 
 **Menu principal e IB Economy — como alternar.** Dois menus diferentes: **«Menu principal»** (`/ibm`, arquivo `menus/main.yml`) — o dia a dia dos jogadores, e **«IB Economy»** (`/ibmenu`) — toda a economia. O menu principal tem um botão «IB Economy», e o `/ibmenu` um botão «Menu principal» (`menu.buttons.main-menu`). O botão «≡ Menu principal» embaixo à esquerda no banco, boosters, profissões, histórico etc. leva ao menu de `menu.home-menu` (`main` por padrão); `""` — ao `/ibmenu`. Os botões «Exemplo de menu», «Exemplo de loja» e «Admin» do `main` são vistos **só por admins**.
@@ -2371,62 +2398,81 @@ menu-items:
 ---
 
 <a id="join-kits"></a>
-## 28. Kits de entrada (a outra metade do ItemJoin)
+## 28. Kits: ao entrar, por comando e por clique
 
-Itens comuns que **ficam com o jogador**: kit inicial, comida, ferramentas, presente VIP diário. Diferente dos itens de menu (seção 27), podem ser jogados fora, usados e guardados. Dados ao entrar e ao mudar de mundo, se o jogador está num mundo adequado e o kit é devido.
+Itens comuns que **ficam com o jogador**: kit inicial, diário, VIP, pago. Os kits ficam num arquivo próprio `plugins/IBEconomy/kits.yml` (cada opção descrita, 4 exemplos desligados). No `config.yml` (`join-kits`) só o geral. Depois de editar — `/ibkits reload`.
 
-**Como ativar.** O `config.yml` já tem a seção `join-kits` com dois exemplos (`starter`, `vip-daily`), desligados. Ponha `enabled: true`, mude mundos e itens, `/ibe reload`.
+**Três formas de pegar um kit**
+- **Sozinho ao entrar** — `on-join: true`.
+- **Por comando** `/ibkit <kit>`; `/ibkit` — lista e espera. Permissão `ibeconomy.kit`.
+- **Por clique** num holograma, NPC ou botão de menu — ação `kit:<kit>` (`/ibholo set welcome click kit:daily`).
 
-**Como funciona**
-- `worlds` / `except-worlds` — em quais mundos (`"*"` — todos).
-- `permission` — para quem (vazio — todos; `group.vip` — o grupo VIP do LuckPerms).
-- `repeat-hours: 0` — uma vez para sempre; `24` — uma vez por dia; `168` — uma vez por semana.
-- `per-map: true` — separado em cada mapa; `false` — uma vez no servidor todo.
-- A marca «entregue» fica no banco do plugin, sobrevive a reinícios e funciona com MySQL.
-- Inventário cheio — o resto cai aos pés.
+**Ajustes do kit**
+- `repeat-hours` — recarga: `0` — uma vez, `24` — diário, `-1` — sem limite.
+- `per-map` — separado em cada mapa.
+- `price` + `currency` — preço (dinheiro do mapa, para o tesouro).
+- `permission`, `worlds`, `except-worlds`, `on-join`, `claim`.
+- `items` — como botões de menu, mais `color` para armadura de couro e `unbreakable`.
+- `actions`, `message`. A marca fica no banco do plugin.
 
-**Itens e ações.** `items` — quaisquer itens, como botões dos menus: `material`, `amount`, `name`, `lore`, `enchantments`, `glow`, `model-data`, cabeças. `slot` — nesse espaço se estiver livre. `actions` — ações como nos menus. `message` — mensagem ao jogador.
-
-**Exemplo**
+**Exemplo `kits.yml`**
 ```yaml
-join-kits:
-  enabled: true
-  on-world-change: true      # also check when the player changes world
-  delay-ticks: 20            # wait after join (20 = 1 s)
-  kits:
-    starter:                 # a starter kit on every map except the hub
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub, lobby, spawn]
-      per-map: true          # once on survival, once on anarchy...
-      repeat-hours: 0        # 0 — once forever
-      message: "&aYou got the starter kit!"
-      items:
-        sword:
-          material: STONE_SWORD
-          name: "&7Starter sword"
-          enchantments: ["sharpness;1"]
-        pickaxe:
-          material: STONE_PICKAXE
-          slot: 1            # into hotbar slot 2 if it's free
-        food:
-          material: BREAD
-          amount: 16
-    vip-daily:               # a daily gift for VIPs
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub]
-      repeat-hours: 24       # once a day
-      permission: group.vip
-      items:
-        apples: {material: GOLDEN_APPLE, amount: 3}
-      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+# plugins/IBEconomy/kits.yml
+daily:                       # /ibkit daily, kit:daily — once every 24 hours
+  name: "&eDaily kit"
+  on-join: false
+  claim: true
+  repeat-hours: 24
+  permission: ""             # group.vip — VIPs only
+  worlds: ["*"]
+  except-worlds: [hub]
+  items:
+    pickaxe: {material: STONE_PICKAXE}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    sword:
+      material: DIAMOND_SWORD
+      enchantments: ["sharpness;5"]
+    beef: {material: COOKED_BEEF, amount: 64}
+  actions: ["[message] &aEnjoy!"]
+daily-pay:                   # the same for 1000$, no waiting
+  claim: true
+  repeat-hours: -1           # -1 — no limit
+  price: 1000
+  items:
+    beef: {material: COOKED_BEEF, amount: 64}
+starter:                     # given by itself once on every map
+  on-join: true
+  claim: false
+  per-map: true
+  repeat-hours: 0
+  except-worlds: [hub]
+  items:
+    food: {material: BREAD, amount: 16}
 ```
 
-**Comandos de admin (permissão `ibeconomy.kits.admin`)**
-- `/ibkits list` — todos os kits.
-- `/ibkits give <jogador> <kit>` — dar agora.
-- `/ibkits reset <jogador> <kit>` — limpar a marca: será dado de novo na próxima entrada.
+**Placeholder de contagem.** `%ibeco_kit_<kit>%` — tempo restante, «Pronto» ou «Recebido»; `%ibeco_kit_<kit>_ready%` — true/false. Exemplo de holograma:
+```yaml
+# a hologram: click — the kit, the last line — the countdown
+click: kit:daily
+text:
+- '&b{t:hs-kit-click}'
+- '%ibeco_kit_daily%'
+- '&#F0B318{t:hs-kit-buy} - /ibkit daily-pay'
+```
+
+**Migrar dos kits do CMI**
+1. `/ibkits import cmi` — encontra `plugins/CMI/Kits` sozinho (ou `/ibkits import cmi <caminho>`).
+2. Cada kit do CMI vira um kit: itens, encantamentos, cores, `Delay` → `repeat-hours`, `MoneyCost` → `price`, permissão, comandos → ações.
+3. Os existentes não são sobrescritos; substituir — `overwrite`.
+4. Nos hologramas: `command:kit startib` → `kit:startib`, `%cmi_user_kitcd_startib%` → `%ibeco_kit_startib%`, `/kit startpay` → `/ibkit startpay`.
+
+**Comandos de admin (`ibeconomy.kits.admin`)**
+- `/ibkits list`, `/ibkits reload`.
+- `/ibkits give <jogador> <kit>`.
+- `/ibkits reset <jogador> <kit>`.
+- `/ibkits import cmi [arquivo] [overwrite]`.
+
+**Atualizar da 1.4.6.** Os kits do `config.yml` (`join-kits.kits`) passam sozinhos para `kits.yml` no primeiro início da 1.4.7.
 
 → [Configurações](CONFIG.pt.md#join-kits)
 

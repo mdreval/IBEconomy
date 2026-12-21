@@ -32,7 +32,7 @@
 | [За онлайн](#playtime-reward) · [Ежедневная](#daily-reward) · [Мобы и руда](#mobs-and-ore) | | [Ключи](#case-keys) · [Призы](#case-prizes) · [Тотемы](#totems) |
 | [Шахты](#mines) · [/sell](#sell) · [Награды за топ](#top-rewards) | | **17. [Казино](#casino)** · [Игры](#casino-games) · [Лимиты](#casino-limits) · [Слоты](#casino-slots) |
 | **18. [Аукцион и почта](#auction)** · [Почта и посылки](#mail) | **19. [Задания](#quests)** · **20. [Сезонный пропуск](#season-pass)** | **21. [Экономические ивенты](#economy-events)** |
-| **22. [Главное меню](#main-menu)** · **23. [Свои меню (замена DeluxeMenus)](#custom-menus)** | **24. [Профессии](#jobs)** · **25. [Бустеры](#boosters)** | **26. [Статуи топа](#top-statues)** · **27. [Предметы-меню](#menu-items)** · **28. [Наборы при входе (вторая половина ItemJoin)](#join-kits)** |
+| **22. [Главное меню](#main-menu)** · **23. [Свои меню (замена DeluxeMenus)](#custom-menus)** | **24. [Профессии](#jobs)** · **25. [Бустеры](#boosters)** | **26. [Статуи топа](#top-statues)** · **27. [Предметы-меню](#menu-items)** · **28. [Наборы (киты): при входе, по команде и кликом](#join-kits)** |
 
 > [!TIP]
 > У каждой функции свой раздел в `config.yml` с `enabled: true/false`. Поменяли значение — введите `/ibe reload`. Выключенная функция не регистрирует команды.
@@ -2060,6 +2060,33 @@ items:
 
 **На другой сервер сети (1.4.6).** `[connect] lobby` в меню (или действие `connect:lobby` на голограмме, NPC, предмете-меню) отправляет игрока на сервер `lobby` вашей сети BungeeCord или Velocity. Имя — как в конфиге прокси. Настраивать ничего не нужно.
 
+**Пример: NPC у спауна, которые открывают меню.** Три NPC вокруг спауна: зомби открывает меню варпов (`menus/warps.yml`), крипер — главное меню (`main`), житель — магазин (`menus/shop.yml`). Над каждым — надпись и подпись «НАЖМИ».
+```
+# stand on the spot and face the centre of the spawn (an exact angle: /tp @s ~ ~ ~ 45 0), then:
+/ibtrader create warps zombie
+/ibtrader set warps name &c&l▸ SERVER WARPS ◂
+/ibtrader set warps subtitle &f&lCLICK
+/ibtrader set warps action open:warps
+/ibtrader set warps look off
+
+/ibtrader create servermenu creeper
+/ibtrader set servermenu name &c&l▸ SERVER MENU ◂
+/ibtrader set servermenu subtitle &f&lCLICK
+/ibtrader set servermenu action open:main
+/ibtrader set servermenu look off
+
+/ibtrader create servershop villager
+/ibtrader set servershop name &c&l▸ SERVER SHOP ◂
+/ibtrader set servershop subtitle &f&lCLICK
+/ibtrader set servershop action open:shop
+/ibtrader set servershop look off
+/ibtrader set servershop profession NONE
+```
+- Встаньте на место NPC и повернитесь к центру спауна — NPC смотрит туда же, куда смотрели вы. `look off` — не крутит головой за игроками.
+- Переставить или повернуть: встаньте заново и `/ibtrader move <id>`. Лишняя подсказка над NPC — `/ibtrader set <id> hint off`.
+- Моб — любой (`zombie`, `creeper`, `villager`, `skeleton`…). NPC со скином игрока наш плагин не делает — для этого Citizens или FancyNpcs с командой на клик `ibmenus open shop %player%`.
+- Голограмма вместо NPC: `/ibholo set <имя> click open:shop`. Набор по клику: `action kit:daily`.
+
 **Bedrock.** Игроки с Bedrock (Geyser) получают те же меню формой с кнопками (если в `bedrock-menus` включено).
 
 **Главное меню и Меню IB Economy — как переходить.** Два разных меню: **«Главное меню»** (`/ibm`, файл `menus/main.yml`) — то, чем игроки пользуются каждый день, и **«Меню IB Economy»** (`/ibmenu`) — все функции экономики. В «Главном меню» есть кнопка «Меню IB Economy», в `/ibmenu` — кнопка «Главное меню» (`menu.buttons.main-menu`). Кнопка «≡ Главное меню» внизу слева в меню банка, бустеров, профессий, истории и т. д. ведёт в меню из `menu.home-menu` (по умолчанию `main`); `""` — в `/ibmenu`. Кнопки «Пример меню», «Пример магазина» и «Админ» в `main` видят **только админы** (`ibeconomy.menus.admin`, `ibeconomy.menu.admin`) — у игроков их нет.
@@ -2378,62 +2405,83 @@ menu-items:
 ---
 
 <a id="join-kits"></a>
-## 28. Наборы при входе (вторая половина ItemJoin)
+## 28. Наборы (киты): при входе, по команде и кликом
 
-Обычные предметы, которые **остаются у игрока** — набор новичка, еда, инструменты, ежедневный подарок VIP. В отличие от предметов-меню (раздел 27), их можно выбросить, использовать, положить в сундук. Выдаются при входе и при переходе в другой мир, если игрок в подходящем мире и набор ему положен.
+Обычные предметы, которые **остаются у игрока**: набор новичка, ежедневный набор, набор VIP, платный набор. Наборы лежат в отдельном файле `plugins/IBEconomy/kits.yml` — там описана каждая настройка и есть 4 готовых примера (выключены). В `config.yml` (раздел `join-kits`) — только общее: вкл/выкл, задержка, деньги в казну. После правки `kits.yml` — `/ibkits reload`.
 
-**Как включить.** В `config.yml` уже есть раздел `join-kits` с двумя примерами — `starter` и `vip-daily`, они выключены (`enabled: false`). Поставьте `enabled: true`, поменяйте миры и предметы, `/ibe reload`.
+**Три способа получить набор**
+- **Сам при входе** на сервер или в мир — `on-join: true` (набор новичка).
+- **Командой** `/ibkit <набор>`; просто `/ibkit` — список наборов игрока и сколько ждать. Право `ibeconomy.kit` (у всех).
+- **Кликом** по голограмме, NPC или кнопке меню — действие `kit:<набор>`: `/ibholo set welcome click kit:daily`, `/ibtrader set kits action kit:daily`, `[action] kit:daily` в меню.
 
-**Как это работает**
-- `worlds` / `except-worlds` — в каких мирах выдавать (имена миров, `"*"` — все).
-- `permission` — кому (пусто — всем; `group.vip` — группа VIP в LuckPerms).
-- `repeat-hours: 0` — один раз навсегда; `24` — раз в сутки; `168` — раз в неделю.
-- `per-map: true` — отдельно на каждой карте (набор новичка и на выживании, и на анархии); `false` — один раз на весь сервер.
-- Отметка «выдано» хранится в базе плагина, переживает перезапуск и работает в MySQL на нескольких серверах.
-- Полный инвентарь — лишнее падает под ноги, ничего не пропадает.
+**Настройки набора**
+- `repeat-hours` — перезарядка: `0` — один раз навсегда, `24` — раз в сутки, `0.5` — раз в 30 минут, `-1` — без ограничения (обычно платный).
+- `per-map: true` — отдельно на каждой карте; `false` — один раз на весь сервер.
+- `price` + `currency` — цена (деньги карты, где стоит игрок; уходят в казну). Платный набор при входе не выдаётся.
+- `permission` — кому (`group.vip` — группа VIP в LuckPerms). `worlds` / `except-worlds` — где можно взять.
+- `on-join` / `claim` — выдавать при входе / можно взять командой и кликом.
+- `items` — как кнопки меню: `material`, `amount`, `name`, `lore`, `enchantments`, **`color`** (кожаная броня: `10511680`, `"#A06540"`, `"160,101,64"`), `glow`, `unbreakable`, `model-data`, `slot`, головы. Полный инвентарь — лишнее под ноги.
+- `actions` — действия как в меню (`[console] …`, `[givemoney] 500`); `message` — своё сообщение (`{kit}` — название).
+- Отметка «получен» хранится в базе плагина: переживает перезапуск, работает в MySQL на нескольких серверах.
 
-**Предметы и действия.** `items` — любые предметы, как кнопки в своих меню: `material`, `amount`, `name`, `lore`, `enchantments`, `glow`, `model-data`, головы (`head-self`, `basehead-…`). `slot` — положить в эту ячейку, если она свободна. `actions` — действия как в меню: `[console] …`, `[givemoney] 500`, `[message] …`, `[sound] …`. `message` — сообщение игроку.
-
-**Пример**
+**Пример `kits.yml`**
 ```yaml
-join-kits:
-  enabled: true
-  on-world-change: true      # also check when the player changes world
-  delay-ticks: 20            # wait after join (20 = 1 s)
-  kits:
-    starter:                 # a starter kit on every map except the hub
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub, lobby, spawn]
-      per-map: true          # once on survival, once on anarchy...
-      repeat-hours: 0        # 0 — once forever
-      message: "&aYou got the starter kit!"
-      items:
-        sword:
-          material: STONE_SWORD
-          name: "&7Starter sword"
-          enchantments: ["sharpness;1"]
-        pickaxe:
-          material: STONE_PICKAXE
-          slot: 1            # into hotbar slot 2 if it's free
-        food:
-          material: BREAD
-          amount: 16
-    vip-daily:               # a daily gift for VIPs
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub]
-      repeat-hours: 24       # once a day
-      permission: group.vip
-      items:
-        apples: {material: GOLDEN_APPLE, amount: 3}
-      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+# plugins/IBEconomy/kits.yml
+daily:                       # /ibkit daily, kit:daily — once every 24 hours
+  name: "&eDaily kit"
+  on-join: false
+  claim: true
+  repeat-hours: 24
+  permission: ""             # group.vip — VIPs only
+  worlds: ["*"]
+  except-worlds: [hub]
+  items:
+    pickaxe: {material: STONE_PICKAXE}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    sword:
+      material: DIAMOND_SWORD
+      enchantments: ["sharpness;5"]
+    beef: {material: COOKED_BEEF, amount: 64}
+  actions: ["[message] &aEnjoy!"]
+daily-pay:                   # the same for 1000$, no waiting
+  claim: true
+  repeat-hours: -1           # -1 — no limit
+  price: 1000
+  items:
+    beef: {material: COOKED_BEEF, amount: 64}
+starter:                     # given by itself once on every map
+  on-join: true
+  claim: false
+  per-map: true
+  repeat-hours: 0
+  except-worlds: [hub]
+  items:
+    food: {material: BREAD, amount: 16}
 ```
 
+**Плейсхолдер отсчёта.** `%ibeco_kit_<набор>%` — сколько ждать (`23h 14m`), «Готово», когда можно взять, или «Уже получен» для одноразового. `%ibeco_kit_<набор>_ready%` — `true` / `false` (для условий меню). Работают в голограммах IB Economy и через PlaceholderAPI. Пример голограммы-табло:
+```yaml
+# a hologram: click — the kit, the last line — the countdown
+click: kit:daily
+text:
+- '&b{t:hs-kit-click}'
+- '%ibeco_kit_daily%'
+- '&#F0B318{t:hs-kit-buy} - /ibkit daily-pay'
+```
+
+**Переезд с китов CMI**
+1. Напишите `/ibkits import cmi` — плагин сам найдёт `plugins/CMI/Kits` (или укажите файл: `/ibkits import cmi <путь>`).
+2. Каждый кит CMI станет набором в `kits.yml`: предметы, чары, цвет кожаной брони, `Delay` → `repeat-hours`, `MoneyCost` → `price`, `Conditions` (право) → `permission`, `Commands` → `actions` (`asConsole!` → `[console]`, `msg!` → `[message]`). Получение — командой и кликом, как в CMI.
+3. Наборы с тем же именем не перезаписываются; заменить — `/ibkits import cmi overwrite`.
+4. В голограммах замените `command:kit startib` → `kit:startib`, `%cmi_user_kitcd_startib%` → `%ibeco_kit_startib%`, `/kit startpay` → `/ibkit startpay`. Киты CMI после этого можно отключить.
+
 **Команды админа (право `ibeconomy.kits.admin`)**
-- `/ibkits list` — все наборы.
-- `/ibkits give <игрок> <набор>` — выдать сейчас, без проверки времени.
-- `/ibkits reset <игрок> <набор>` — снять отметку (на всех картах): набор выдастся снова при следующем входе.
+- `/ibkits list` — все наборы; `/ibkits reload` — перечитать `kits.yml`.
+- `/ibkits give <игрок> <набор>` — выдать сейчас, без проверок.
+- `/ibkits reset <игрок> <набор>` — снять отметку (на всех картах): набор снова доступен.
+- `/ibkits import cmi [файл] [overwrite]` — перенести киты CMI.
+
+**Обновление с 1.4.6.** Если вы прописали наборы в `config.yml` (`join-kits.kits`), при первом запуске 1.4.7 они сами переедут в `kits.yml`. Раздел в `config.yml` остаётся (ваши значения мы не трогаем), но больше не читается.
 
 → [Настройки](CONFIG.ru.md#join-kits)
 

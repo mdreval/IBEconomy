@@ -1069,18 +1069,15 @@
 | `menu-items.items.<id>` | `hub, main` | worlds ("*" — остальные), except-worlds, slot, material, name, lore, glow, model-data, open (меню) или action, permission. |
 
 <a id="join-kits"></a>
-## Наборы при входе (вторая половина ItemJoin) (1.4.6)
+## Наборы (киты): при входе, по команде и кликом (1.4.6–1.4.7)
 
-[Как это выглядит](GUIDE.ru.md#join-kits).
+[Как это выглядит](GUIDE.ru.md#join-kits). Сами наборы — в `plugins/IBEconomy/kits.yml`, каждая настройка описана в начале этого файла.
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `join-kits.enabled` | `true` | Вкл/выкл. |
 | `join-kits.on-world-change / delay-ticks` | `true / 20` | Проверять и при смене мира; задержка после входа (20 = 1 с). |
-| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | Где выдавать (имена миров, "*" — все). |
-| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0 — один раз навсегда, 24 — раз в сутки; per-map — отдельно на каждой карте. |
-| `join-kits.kits.<id>.permission / message` | `""` | Кому (пусто — всем); сообщение игроку. |
-| `join-kits.kits.<id>.items / actions` | `—` | Предметы (material, amount, name, lore, enchantments, glow, model-data, slot) и действия как в своих меню. |
+| `join-kits.to-treasury` | `true` | Деньги за платные наборы — в казну. |
 
 <a id="promotions"></a>
 ## Акции магазина и цены /sell

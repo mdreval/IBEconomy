@@ -3273,65 +3273,26 @@ menu-items:
       open: main
 
 # ============================================================================
-# 1.4.6: Наборы при входе (вторая половина ItemJoin) / Join kits (the other half of ItemJoin)
+# Наборы (киты) / Kits — 1.4.6–1.4.7
 # ============================================================================
-# Обычные предметы, которые остаются у игрока (в отличие от предметов-меню выше): набор новичка, еда, инструменты.
-# Выдаются при входе и при переходе в другой мир (on-world-change), если игрок в подходящем мире и набор ему положен:
-#   repeat-hours: 0 — один раз навсегда; 24 — раз в сутки; 168 — раз в неделю.
-#   per-map: true — отдельно на каждой карте (набор новичка и на выживании, и на анархии); false — один раз на весь сервер.
-# kits.<имя>:
-#   enabled — вкл/выкл набора; worlds — миры (имена миров, "*" — все); except-worlds — где не выдавать;
-#   permission — кому (пусто — всем; group.vip — только VIP); message — сообщение игроку;
-#   items — предметы: material, amount, name, lore, enchantments ["sharpness;2"], glow, model-data, slot (пусто — первая
-#   свободная ячейка); полный инвентарь — лишнее падает под ноги;
-#   actions — действия как в своих меню: "[console] lp user %player% parent add novice", "[message] ...", "[givemoney] 100".
-# Админ: /ibkits list | give <игрок> <набор> | reset <игрок> <набор> (выдать ещё раз при следующем входе). Право ibeconomy.kits.admin.
+# Сами наборы — в отдельном файле plugins/IBEconomy/kits.yml (там описана каждая настройка и есть примеры).
+# Здесь — только общие настройки. Наборы выдаются при входе (on-join), командой /ibkit <набор> и кликом по голограмме,
+# NPC или кнопке меню (действие kit:<набор>). Перезарядка, цена, право, миры, отдельно на каждой карте.
+# Плейсхолдеры: %ibeco_kit_<набор>% — сколько ждать («Готово»), %ibeco_kit_<набор>_ready% — true/false.
+# Админ: /ibkits list | give | reset | reload | import cmi (перенести киты CMI). Право ibeconomy.kits.admin.
+# Если в 1.4.6 вы прописали наборы здесь (join-kits.kits), при запуске 1.4.7 они сами переедут в kits.yml.
 #
-# Ordinary items the player keeps (unlike the menu items above): a starter kit, food, tools.
-# Given on join and on world change (on-world-change) when the player is in a fitting world and the kit is due:
-#   repeat-hours: 0 — once forever; 24 — once a day; 168 — once a week.
-#   per-map: true — separately on every map (a starter kit on survival and on anarchy); false — once for the whole server.
-# kits.<name>:
-#   enabled — kit on/off; worlds — world names, "*" — all; except-worlds — where not to give;
-#   permission — who gets it (empty — everyone; group.vip — VIPs only); message — a message to the player;
-#   items — material, amount, name, lore, enchantments ["sharpness;2"], glow, model-data, slot (empty — the first free slot);
-#   a full inventory — the rest drops at the feet;
-#   actions — actions as in custom menus: "[console] lp user %player% parent add novice", "[message] ...", "[givemoney] 100".
-# Admin: /ibkits list | give <player> <kit> | reset <player> <kit> (given again on the next join). Permission ibeconomy.kits.admin.
+# The kits themselves live in plugins/IBEconomy/kits.yml (every option is described there, with examples).
+# Here — only the general settings. Kits are given on join (on-join), with /ibkit <kit> and by clicking a hologram,
+# NPC or menu button (the action kit:<kit>). Cooldown, price, permission, worlds, separately on every map.
+# Placeholders: %ibeco_kit_<kit>% — time left ("Ready"), %ibeco_kit_<kit>_ready% — true/false.
+# Admin: /ibkits list | give | reset | reload | import cmi (move CMI kits over). Permission ibeconomy.kits.admin.
+# If you wrote kits here in 1.4.6 (join-kits.kits), 1.4.7 moves them to kits.yml by itself on start.
 join-kits:
   enabled: true
+  # проверять наборы «при входе» и при смене мира / check "on join" kits on world change too
   on-world-change: true
+  # задержка после входа (20 = 1 с) / delay after join (20 = 1 s)
   delay-ticks: 20
-  kits:
-    # пример: набор новичка на каждой карте, кроме хаба (включите enabled: true) / example: a starter kit on every map except the hub
-    starter:
-      enabled: false
-      worlds: ["*"]
-      except-worlds: [hub, lobby, spawn]
-      per-map: true
-      repeat-hours: 0
-      permission: ""
-      message: "{t:kits-starter-message}"
-      items:
-        sword:
-          material: STONE_SWORD
-          name: "&7{t:kits-starter-sword}"
-        pickaxe:
-          material: STONE_PICKAXE
-        food:
-          material: BREAD
-          amount: 16
-    # пример: ежедневный подарок VIP / example: a daily VIP gift
-    vip-daily:
-      enabled: false
-      worlds: ["*"]
-      except-worlds: [hub, lobby, spawn]
-      per-map: false
-      repeat-hours: 24
-      permission: group.vip
-      message: "{t:kits-vip-message}"
-      items:
-        apples:
-          material: GOLDEN_APPLE
-          amount: 3
-      actions: ["[givemoney] 500"]
+  # деньги за платные наборы — в казну / money for paid kits goes to the treasury
+  to-treasury: true

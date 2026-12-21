@@ -129,6 +129,7 @@ public final class Actions {
             case "spawn" -> Material.END_CRYSTAL;
             case "hub", "world" -> Material.ENDER_EYE;
             case "connect", "server" -> Material.ENDER_PEARL;
+            case "kit" -> Material.CHEST;
             case "boosters" -> Material.EXPERIENCE_BOTTLE;
             case "jobs", "job" -> Material.IRON_PICKAXE;
             default -> Material.PAPER;
@@ -167,7 +168,8 @@ public final class Actions {
     /** Известно ли такое действие. / Whether the action is known. */
     public static boolean valid(String action) {
         String name = base(action);
-        return NAMES.contains(name) || name.equals("open") || name.equals("job") || name.equals("trader") || name.equals("case") || name.equals("casino") || name.equals("command") || name.equals("console");
+        return NAMES.contains(name) || name.equals("open") || name.equals("job") || name.equals("trader") || name.equals("case") || name.equals("casino") || name.equals("command") || name.equals("console")
+                || List.of("spawn", "hub", "world", "connect", "server", "kit").contains(name);
     }
 
     static String core(IBEconomy plugin, String key, String fallback) {
@@ -393,6 +395,7 @@ public final class Actions {
             }
             case "world" -> goWorld(plugin, player, rest);
             case "connect", "server" -> connect(plugin, player, rest);
+            case "kit" -> plugin.extras().joinKits().claim(player, rest);
             case "bank" -> player.performCommand(core(plugin, "bank", "bank"));
             case "exchange" -> {
                 String label = core(plugin, "exchange", "exchange");

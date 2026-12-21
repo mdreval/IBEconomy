@@ -135,7 +135,8 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/jobs [join\|quit <job>]` | `job` | Jobs: menu, join, quit | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Earning boosters: menu, buy; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Top statues: podium, set, move, remove, list | `ibeconomy.statues.admin` |
-| `/ibkits list\|give\|reset` | `joinkits` | Join kits: give, reset, list | `ibeconomy.kits.admin` |
+| `/ibkit [kit]` | — | Claim a kit; without a name — your kits and cooldowns | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Kits: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Daily reward | `ibeconomy.daily` |
 | `/lottery [buy [count]]` | `lotto` | Lottery | `ibeconomy.lottery` |
 | `/bounty [list\|set <player> <amount>\|<player>]` | `hunt` | Bounties | `ibeconomy.bounty` |

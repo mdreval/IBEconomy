@@ -135,7 +135,8 @@
 | `/jobs [join\|quit <job>]` | `job` | Профессии: меню, устроиться, уволиться | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Бустеры заработка: меню, купить; админ give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
 | `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Статуи топа: podium, set, move, remove, list | `ibeconomy.statues.admin` |
-| `/ibkits list\|give\|reset` | `joinkits` | Наборы при входе: give, reset, list | `ibeconomy.kits.admin` |
+| `/ibkit [kit]` | — | Взять набор; без имени — ваши наборы и перезарядка | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Наборы: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Ежедневная награда | `ibeconomy.daily` |
 | `/lottery [buy [кол-во]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <игрок> <сумма>\|<игрок>]` | `hunt` | Награды за голову | `ibeconomy.bounty` |

@@ -1,99 +1,93 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.4.6" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.4.7" alt="IB Economy"></p>
 
-## IB Economy 1.4.6
+## IB Economy 1.4.7
 
 **English**
 
-Menu arguments, `[connect]` to other servers and join kits — the rest of DeluxeMenus and ItemJoin. Replace the jar and restart: the new `join-kits` section is added to `config.yml` by itself (`config-version` 20, its examples are off), your values stay as they are. Unedited stock menus update themselves.
+Kits grow up: their own file, claiming by command and click, cooldowns, prices, a countdown placeholder and import from CMI — IB Economy can now replace CMI kits. Replace the jar and restart: kits you wrote in `config.yml` in 1.4.6 move to `kits.yml` by themselves.
 
-**Menu arguments — one menu instead of ten**
-- `args: [category]` in a menu file: the words after the menu command go inside the menu as `{category}` — in the title, names, lore, actions and requirements. `/shop ores`, `/shop food` — one file.
-- Several arguments: `args: [target, amount]` → `/gift Steve 100`; the last one takes the rest of the line. Not enough words — a message with the right usage (`args-usage-message` for your own).
-- Open with arguments from anywhere: `[open] shop ores` in another menu, `open:shop ores` on a hologram, NPC or `/ibmenu` button, `open: shop ores` on a menu item, `/ibmenus open shop <player|-> ores` from the console.
-- Pages and `[back]` keep the arguments. DeluxeMenus files with `args` work as they are.
+**Kits in their own file — `kits.yml`**
+- Every kit lives in `plugins/IBEconomy/kits.yml`, with every option described at the top and 4 ready examples (off): a starter kit, a daily kit, the same kit for money, a VIP kit. `/ibkits reload` after editing.
+- `config.yml` (`join-kits`) keeps only the general switches. Kits from 1.4.6 (`join-kits.kits`) move to `kits.yml` on the first start; the old section stays untouched but is no longer read.
 
-```yaml
-# menus/shop.yml — /shop ore-buyer, /shop farmer, /shop fisher
-command: shop
-args: [category]
-args-usage-message: "&c/shop <ore-buyer|farmer|fisher|hunter>"
-title: "&a&lShop: {category}"
-rows: 3
-items:
-  buyer:
-    slot: 13
-    material: CHEST
-    name: "&eOpen: {category}"
-    actions:
-      any: ["[action] trader:{category}"]
-```
+**Three ways to get a kit**
+- By itself on join — `on-join: true` (as in 1.4.6).
+- By command — `/ibkit <kit>`; `/ibkit` alone lists your kits and how long to wait (permission `ibeconomy.kit`, everyone).
+- By click on a hologram, NPC or menu button — the new action `kit:<kit>`: `/ibholo set welcome click kit:daily`, `/ibtrader set kits action kit:daily`, `[action] kit:daily`.
 
-**`[connect]` — to another server of the network**
-- `[connect] lobby` in a menu (or the action `connect:lobby` on a hologram, NPC, menu item) sends the player to another server of a BungeeCord or Velocity network. Nothing to set up.
+**Cooldowns, prices, colours**
+- `repeat-hours`: `0` — once forever, `24` — once a day, `-1` — no limit. `per-map` — separately on every map.
+- `price` + `currency` — a paid kit (the player's map money, goes to the treasury).
+- Items: `color` for leather armour (`10511680`, `"#A06540"`, `"160,101,64"`) and `unbreakable` — in kits and in custom menus.
 
-**Join kits — ordinary items the player keeps**
-- New `join-kits` section: a starter kit, food, tools — items that stay with the player (unlike the menu items of 1.4.5). Given on join and on world change in the worlds you choose (`worlds`, `except-worlds`), by permission (`group.vip`).
-- `repeat-hours: 0` — once forever, `24` — once a day; `per-map: true` — separately on every map. Items with names, lore, enchantments, models and a slot; a full inventory — the rest drops at the feet; plus actions (`[console] …`, `[givemoney] 500`, `[message] …`).
-- `/ibkits list | give <player> <kit> | reset <player> <kit>` (permission `ibeconomy.kits.admin`). Two examples ready (off): a starter kit on every map and a daily VIP gift.
+**Countdown placeholder**
+- `%ibeco_kit_<kit>%` — time left (`23h 14m`), "Ready" or "Taken"; `%ibeco_kit_<kit>_ready%` — true/false. Works in IB Economy holograms and through PlaceholderAPI.
 
 ```yaml
-join-kits:
-  kits:
-    starter:
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub]
-      per-map: true          # on every map once
-      repeat-hours: 0
-      items:
-        sword: {material: STONE_SWORD, name: "&7Starter sword"}
-        food: {material: BREAD, amount: 16}
+# kits.yml
+daily:
+  claim: true
+  repeat-hours: 24
+  items:
+    pickaxe: {material: STONE_PICKAXE}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    beef: {material: COOKED_BEEF, amount: 64}
+daily-pay:
+  claim: true
+  repeat-hours: -1
+  price: 1000
+  items:
+    beef: {material: COOKED_BEEF, amount: 64}
 ```
+
+**Import from CMI**
+- `/ibkits import cmi` reads `plugins/CMI/Kits` (or `/ibkits import cmi <file>`): items, enchantments, leather colours, `Delay` → `repeat-hours`, `MoneyCost` → `price`, the permission from `Conditions`, `Commands` → actions. Existing kits are kept; `overwrite` replaces them.
+- In holograms: `command:kit startib` → `kit:startib`, `%cmi_user_kitcd_startib%` → `%ibeco_kit_startib%`, `/kit startpay` → `/ibkit startpay`.
+
+**Fixes**
+- Holograms and NPCs now accept the actions `spawn`, `hub`, `world:<name>`, `connect:<server>` (they worked in menus, but `/ibholo set … click` and `/ibtrader set … action` refused them).
 
 **Русский**
 
-Аргументы меню, `[connect]` на другие серверы и наборы при входе — оставшаяся часть DeluxeMenus и ItemJoin. Замените jar и перезапустите: новый раздел `join-kits` допишется в `config.yml` сам (`config-version` 20, примеры выключены), ваши значения не меняются. Готовые меню, которые вы не правили, обновятся сами.
+Наборы выросли: свой файл, получение командой и кликом, перезарядка, цена, плейсхолдер отсчёта и импорт из CMI — IB Economy теперь может заменить киты CMI. Замените jar и перезапустите: наборы, прописанные в `config.yml` в 1.4.6, сами переедут в `kits.yml`.
 
-**Аргументы меню — одно меню вместо десяти**
-- `args: [category]` в файле меню: слова после команды меню попадают внутрь как `{category}` — в название, кнопки, описание, действия и условия. `/shop ores`, `/shop food` — один файл.
-- Несколько аргументов: `args: [target, amount]` → `/gift Steve 100`; последний берёт остаток строки. Слов не хватает — сообщение с правильной командой (`args-usage-message` — своё).
-- Открыть с аргументами откуда угодно: `[open] shop ores` в другом меню, `open:shop ores` на голограмме, NPC или кнопке `/ibmenu`, `open: shop ores` у предмета-меню, `/ibmenus open shop <игрок|-> ores` из консоли.
-- Страницы и `[back]` сохраняют аргументы. Файлы DeluxeMenus с `args` работают как есть.
+**Наборы в своём файле — `kits.yml`**
+- Все наборы — в `plugins/IBEconomy/kits.yml`: каждая настройка описана в начале, 4 готовых примера (выключены): набор новичка, ежедневный, тот же за деньги, VIP. После правки — `/ibkits reload`.
+- В `config.yml` (`join-kits`) — только общие настройки. Наборы из 1.4.6 (`join-kits.kits`) переезжают в `kits.yml` при первом запуске; старый раздел не трогается, но больше не читается.
 
-```yaml
-# menus/shop.yml — /shop ore-buyer, /shop farmer, /shop fisher
-command: shop
-args: [category]
-args-usage-message: "&c/shop <ore-buyer|farmer|fisher|hunter>"
-title: "&a&lМагазин: {category}"
-rows: 3
-items:
-  buyer:
-    slot: 13
-    material: CHEST
-    name: "&eОткрыть: {category}"
-    actions:
-      any: ["[action] trader:{category}"]
-```
+**Три способа получить набор**
+- Сам при входе — `on-join: true` (как в 1.4.6).
+- Командой — `/ibkit <набор>`; просто `/ibkit` — ваши наборы и сколько ждать (право `ibeconomy.kit`, у всех).
+- Кликом по голограмме, NPC или кнопке меню — новое действие `kit:<набор>`: `/ibholo set welcome click kit:daily`, `/ibtrader set kits action kit:daily`, `[action] kit:daily`.
 
-**`[connect]` — на другой сервер сети**
-- `[connect] lobby` в меню (или действие `connect:lobby` на голограмме, NPC, предмете-меню) отправляет игрока на другой сервер сети BungeeCord или Velocity. Настраивать ничего не нужно.
+**Перезарядка, цена, цвета**
+- `repeat-hours`: `0` — один раз навсегда, `24` — раз в сутки, `-1` — без ограничения. `per-map` — отдельно на каждой карте.
+- `price` + `currency` — платный набор (деньги карты игрока, уходят в казну).
+- Предметы: `color` для кожаной брони (`10511680`, `"#A06540"`, `"160,101,64"`) и `unbreakable` — в наборах и в своих меню.
 
-**Наборы при входе — обычные предметы, которые остаются у игрока**
-- Новый раздел `join-kits`: набор новичка, еда, инструменты — предметы, которые остаются у игрока (в отличие от предметов-меню 1.4.5). Выдаются при входе и переходе в другой мир в нужных мирах (`worlds`, `except-worlds`), по праву (`group.vip`).
-- `repeat-hours: 0` — один раз навсегда, `24` — раз в сутки; `per-map: true` — отдельно на каждой карте. Предметы с названием, описанием, чарами, моделью и ячейкой; полный инвентарь — лишнее падает под ноги; плюс действия (`[console] …`, `[givemoney] 500`, `[message] …`).
-- `/ibkits list | give <игрок> <набор> | reset <игрок> <набор>` (право `ibeconomy.kits.admin`). Два готовых примера (выключены): набор новичка на каждой карте и ежедневный подарок VIP.
+**Плейсхолдер отсчёта**
+- `%ibeco_kit_<набор>%` — сколько ждать (`23h 14m`), «Готово» или «Уже получен»; `%ibeco_kit_<набор>_ready%` — true/false. Работают в голограммах IB Economy и через PlaceholderAPI.
 
 ```yaml
-join-kits:
-  kits:
-    starter:
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub]
-      per-map: true          # на каждой карте один раз
-      repeat-hours: 0
-      items:
-        sword: {material: STONE_SWORD, name: "&7Меч новичка"}
-        food: {material: BREAD, amount: 16}
+# kits.yml
+daily:
+  claim: true
+  repeat-hours: 24
+  items:
+    pickaxe: {material: STONE_PICKAXE}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    beef: {material: COOKED_BEEF, amount: 64}
+daily-pay:
+  claim: true
+  repeat-hours: -1
+  price: 1000
+  items:
+    beef: {material: COOKED_BEEF, amount: 64}
 ```
+
+**Импорт из CMI**
+- `/ibkits import cmi` читает `plugins/CMI/Kits` (или `/ibkits import cmi <файл>`): предметы, чары, цвет кожаной брони, `Delay` → `repeat-hours`, `MoneyCost` → `price`, право из `Conditions`, `Commands` → действия. Уже существующие наборы сохраняются; `overwrite` — заменить.
+- В голограммах: `command:kit startib` → `kit:startib`, `%cmi_user_kitcd_startib%` → `%ibeco_kit_startib%`, `/kit startpay` → `/ibkit startpay`.
+
+**Исправления**
+- Голограммы и NPC теперь принимают действия `spawn`, `hub`, `world:<мир>`, `connect:<сервер>` (в меню они работали, а `/ibholo set … click` и `/ibtrader set … action` их отклоняли).

@@ -1069,18 +1069,15 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu-items.items.<id>` | `hub, main` | worlds ("*" — andere), except-worlds, slot, material, name, lore, glow, model-data, open (Menü) oder action, permission. |
 
 <a id="join-kits"></a>
-## Kits beim Betreten (die andere Hälfte von ItemJoin) (1.4.6)
+## Kits: beim Betreten, per Befehl und per Klick (1.4.6–1.4.7)
 
-[So sieht es aus](GUIDE.de.md#join-kits).
+[So sieht es aus](GUIDE.de.md#join-kits). Die Kits selbst stehen in `plugins/IBEconomy/kits.yml` — jede Option ist oben in der Datei beschrieben.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
 | `join-kits.enabled` | `true` | An/aus. |
 | `join-kits.on-world-change / delay-ticks` | `true / 20` | Auch beim Weltwechsel prüfen; Verzögerung nach dem Betreten. |
-| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | Wo das Kit gegeben wird ("*" — alle). |
-| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0 — einmal für immer, 24 — täglich; per-map — pro Karte. |
-| `join-kits.kits.<id>.permission / message` | `""` | Wer (leer — alle); Nachricht an den Spieler. |
-| `join-kits.kits.<id>.items / actions` | `—` | Gegenstände (material, amount, name, lore, enchantments, glow, model-data, slot) und Aktionen wie in Menüs. |
+| `join-kits.to-treasury` | `true` | Geld für bezahlte Kits geht in die Staatskasse. |
 
 <a id="promotions"></a>
 ## Shop-Aktionen und /sell-Preise

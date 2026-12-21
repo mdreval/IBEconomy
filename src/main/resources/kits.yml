@@ -1,0 +1,118 @@
+# ============================================================================
+#  IB Economy — наборы (киты) / kits   (1.4.6–1.4.7)
+# ============================================================================
+#  Обычные предметы, которые остаются у игрока: набор новичка, ежедневный подарок, набор VIP, платный набор.
+#  Как получить: при входе на сервер или в мир (on-join), командой /ibkit <набор>, кликом по голограмме / NPC /
+#  кнопке меню — действие kit:<набор> (/ibholo set <голограмма> click kit:start).
+#  После правки файла: /ibkits reload.   Перенести киты CMI: /ibkits import cmi.
+#
+#  Ordinary items the player keeps: a starter kit, a daily gift, a VIP kit, a paid kit.
+#  How to get one: on joining the server or a world (on-join), with /ibkit <kit>, by clicking a hologram / NPC /
+#  menu button — the action kit:<kit> (/ibholo set <hologram> click kit:start).
+#  After editing the file: /ibkits reload.   Move CMI kits over: /ibkits import cmi.
+#
+#  Настройки набора / kit settings:
+#   enabled        — вкл/выкл / on/off
+#   name           — название в сообщениях ({t:ключ} — перевод) / the name in messages
+#   on-join        — выдавать сам при входе и смене мира / give it by itself on join and world change
+#   claim          — можно взять командой /ibkit и кликом kit:<набор> / can be claimed with /ibkit and kit:<kit>
+#   repeat-hours   — перезарядка в часах: 0 — один раз навсегда, 24 — раз в сутки, 0.5 — раз в 30 минут,
+#                    -1 — без ограничения (сколько угодно раз, обычно платный набор)
+#                    cooldown in hours: 0 — once forever, 24 — once a day, 0.5 — every 30 minutes, -1 — no limit
+#   per-map        — отдельно на каждой карте (true) или один раз на весь сервер (false)
+#                    separately on every map (true) or once for the whole server (false)
+#   price, currency — цена (пусто — бесплатно) и валюта (пусто — основная); платный набор при входе не выдаётся
+#                    a price (empty — free) and the currency (empty — the main one); a paid kit is never given on join
+#   permission     — право (group.vip — группа VIP в LuckPerms; пусто — всем) / a permission (empty — everyone)
+#   worlds, except-worlds — где можно получить (имена миров, "*" — все) / where it can be got ("*" — all)
+#   message        — сообщение после получения ({kit} — название) / a message after getting it
+#   items          — предметы: material, amount, name, lore, enchantments ["sharpness;5"], color (кожаная броня:
+#                    10511680, "#A06540", "160,101,64"), glow, unbreakable, model-data, slot, головы head-self / basehead-...
+#                    items: material, amount, name, lore, enchantments, color (leather armour), glow, unbreakable,
+#                    model-data, slot, heads head-self / basehead-...
+#   actions        — действия как в своих меню: "[console] lp user %player% parent add novice", "[givemoney] 500",
+#                    "[message] ...", "[sound] ENTITY_PLAYER_LEVELUP"
+#
+#  Плейсхолдеры / placeholders:
+#   %ibeco_kit_<набор>%        — сколько ждать: «23ч 14м», «Готово» или «Уже получен» / time left, "Ready" or "Taken"
+#   %ibeco_kit_<набор>_ready%  — true / false
+# ============================================================================
+
+# Набор новичка: сам при первом входе на каждую карту (кроме хаба). Включите enabled: true.
+# A starter kit: given by itself on the first visit to every map (except the hub). Set enabled: true.
+starter:
+  enabled: false
+  name: "{t:kits-name-starter}"
+  on-join: true
+  claim: false
+  per-map: true
+  repeat-hours: 0
+  worlds: ["*"]
+  except-worlds: [hub, lobby, spawn]
+  message: "{t:kits-starter-message}"
+  items:
+    sword:
+      material: STONE_SWORD
+      name: "&7{t:kits-starter-sword}"
+    pickaxe:
+      material: STONE_PICKAXE
+    food:
+      material: BREAD
+      amount: 16
+
+# Ежедневный набор: /ibkit daily или клик по голограмме (kit:daily), раз в 24 часа.
+# A daily kit: /ibkit daily or a hologram click (kit:daily), once every 24 hours.
+daily:
+  enabled: false
+  name: "{t:kits-name-daily}"
+  on-join: false
+  claim: true
+  repeat-hours: 24
+  worlds: ["*"]
+  except-worlds: [hub, lobby, spawn]
+  items:
+    shovel: {material: STONE_SHOVEL}
+    pickaxe: {material: STONE_PICKAXE}
+    axe: {material: STONE_AXE}
+    helmet: {material: LEATHER_HELMET, color: 10511680}
+    chestplate: {material: LEATHER_CHESTPLATE, color: 10511680}
+    leggings: {material: LEATHER_LEGGINGS, color: 10511680}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    beef: {material: COOKED_BEEF, amount: 64}
+
+# Тот же набор за деньги — без ожидания. / The same kit for money — no waiting.
+daily-pay:
+  enabled: false
+  name: "{t:kits-name-daily-pay}"
+  on-join: false
+  claim: true
+  repeat-hours: -1
+  price: 1000
+  currency: ""
+  worlds: ["*"]
+  except-worlds: [hub, lobby, spawn]
+  items:
+    shovel: {material: STONE_SHOVEL}
+    pickaxe: {material: STONE_PICKAXE}
+    axe: {material: STONE_AXE}
+    beef: {material: COOKED_BEEF, amount: 64}
+
+# Набор VIP раз в сутки + 500$. / A VIP kit once a day + 500$.
+vip:
+  enabled: false
+  name: "&b&lVIP"
+  on-join: false
+  claim: true
+  repeat-hours: 24
+  permission: group.vip
+  worlds: ["*"]
+  except-worlds: [hub, lobby, spawn]
+  items:
+    helmet:
+      material: DIAMOND_HELMET
+      enchantments: ["blast_protection;4"]
+    sword:
+      material: DIAMOND_SWORD
+      enchantments: ["sharpness;5"]
+    apples: {material: GOLDEN_APPLE, amount: 3}
+  actions: ["[givemoney] 500", "[sound] ENTITY_PLAYER_LEVELUP"]

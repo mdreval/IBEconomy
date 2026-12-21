@@ -1069,18 +1069,15 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 | `menu-items.items.<id>` | `hub, main` | worlds ("*" — pozostałe), except-worlds, slot, material, name, lore, glow, model-data, open (menu) lub action, permission. |
 
 <a id="join-kits"></a>
-## Zestawy przy wejściu (druga połowa ItemJoin) (1.4.6)
+## Zestawy (kity): przy wejściu, komendą i kliknięciem (1.4.6–1.4.7)
 
-[Jak to wygląda](GUIDE.pl.md#join-kits).
+[Jak to wygląda](GUIDE.pl.md#join-kits). Same zestawy są w `plugins/IBEconomy/kits.yml` — każda opcja jest opisana na początku pliku.
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `join-kits.enabled` | `true` | Wł./wył. |
 | `join-kits.on-world-change / delay-ticks` | `true / 20` | Sprawdzaj też przy zmianie świata; opóźnienie po wejściu. |
-| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | Gdzie wydawać ("*" — wszystkie). |
-| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0 — raz na zawsze, 24 — codziennie; per-map — osobno na mapie. |
-| `join-kits.kits.<id>.permission / message` | `""` | Komu (puste — wszystkim); wiadomość. |
-| `join-kits.kits.<id>.items / actions` | `—` | Przedmioty (material, amount, name, lore, enchantments, glow, model-data, slot) i akcje jak w menu. |
+| `join-kits.to-treasury` | `true` | Pieniądze za płatne zestawy idą do skarbca. |
 
 <a id="promotions"></a>
 ## Promocje sklepu i ceny /sell

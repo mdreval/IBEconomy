@@ -32,7 +32,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Oyun süresi](#playtime-reward) · [Günlük](#daily-reward) · [Moblar ve maden](#mobs-and-ore) | | [Anahtarlar](#case-keys) · [Ödüller](#case-prizes) · [Totemler](#totems) |
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
 | **18. [Açık artırma ve posta](#auction)** · [Posta ve paketler](#mail) | **19. [Görevler](#quests)** · **20. [Sezon kartı](#season-pass)** | **21. [Ekonomi etkinlikleri](#economy-events)** |
-| **22. [Ana menü](#main-menu)** · **23. [Özel menüler (DeluxeMenus yerine)](#custom-menus)** | **24. [Meslekler](#jobs)** · **25. [Güçlendiriciler](#boosters)** | **26. [Sıralama heykelleri](#top-statues)** · **27. [Menü eşyaları](#menu-items)** · **28. [Giriş kitleri (ItemJoin'in diğer yarısı)](#join-kits)** |
+| **22. [Ana menü](#main-menu)** · **23. [Özel menüler (DeluxeMenus yerine)](#custom-menus)** | **24. [Meslekler](#jobs)** · **25. [Güçlendiriciler](#boosters)** | **26. [Sıralama heykelleri](#top-statues)** · **27. [Menü eşyaları](#menu-items)** · **28. [Kitler: girişte, komutla ve tıklayarak](#join-kits)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -2053,6 +2053,33 @@ items:
 
 **Ağdaki başka bir sunucuya (1.4.6).** Menüde `[connect] lobby` (ya da hologram, NPC, menü eşyasında `connect:lobby` eylemi) oyuncuyu BungeeCord veya Velocity ağındaki `lobby` sunucusuna gönderir. Ayar gerekmez.
 
+**Örnek: spawn'da menü açan NPC'ler.** Spawn çevresinde üç NPC: zombi warp menüsünü (`menus/warps.yml`), creeper ana menüyü (`main`), köylü mağazayı (`menus/shop.yml`) açar.
+```
+# stand on the spot and face the centre of the spawn (an exact angle: /tp @s ~ ~ ~ 45 0), then:
+/ibtrader create warps zombie
+/ibtrader set warps name &c&l▸ SERVER WARPS ◂
+/ibtrader set warps subtitle &f&lCLICK
+/ibtrader set warps action open:warps
+/ibtrader set warps look off
+
+/ibtrader create servermenu creeper
+/ibtrader set servermenu name &c&l▸ SERVER MENU ◂
+/ibtrader set servermenu subtitle &f&lCLICK
+/ibtrader set servermenu action open:main
+/ibtrader set servermenu look off
+
+/ibtrader create servershop villager
+/ibtrader set servershop name &c&l▸ SERVER SHOP ◂
+/ibtrader set servershop subtitle &f&lCLICK
+/ibtrader set servershop action open:shop
+/ibtrader set servershop look off
+/ibtrader set servershop profession NONE
+```
+- NPC'nin yerine dur ve spawn merkezine bak — NPC de oraya bakar. `look off` — başını çevirmez.
+- Taşımak: `/ibtrader move <id>`. Fazla ipucu — `/ibtrader set <id> hint off`.
+- Oyuncu skinli NPC — Citizens ya da FancyNpcs, tıklama komutu `ibmenus open shop %player%`.
+- NPC yerine hologram: `/ibholo set <ad> click open:shop`; tıklamayla kit: `action kit:daily`.
+
 **Bedrock.** Bedrock oyuncuları (Geyser) aynı menüleri düğmeli form olarak görür.
 
 **Ana menü ve IB Economy — arasında geçiş.** İki ayrı menü: **«Ana menü»** (`/ibm`, `menus/main.yml` dosyası) — oyuncuların günlük kullandıkları, ve **«IB Economy»** (`/ibmenu`) — tüm ekonomi. Ana menüde «IB Economy» düğmesi, `/ibmenu`de «Ana menü» düğmesi (`menu.buttons.main-menu`) var. Banka, güçlendirici, meslek, geçmiş vb. menülerde sol alttaki «≡ Ana menü» düğmesi `menu.home-menu` menüsüne gider (varsayılan `main`); `""` — `/ibmenu`. `main` içindeki «Menü örneği», «Mağaza örneği» ve «Yönetici» düğmelerini **yalnız yöneticiler** görür.
@@ -2371,62 +2398,81 @@ menu-items:
 ---
 
 <a id="join-kits"></a>
-## 28. Giriş kitleri (ItemJoin'in diğer yarısı)
+## 28. Kitler: girişte, komutla ve tıklayarak
 
-**Oyuncuda kalan** normal eşyalar — başlangıç kiti, yiyecek, aletler, günlük VIP hediyesi. Menü eşyalarından (bölüm 27) farklı olarak atılabilir, kullanılabilir, sandığa konabilir. Girişte ve dünya değişiminde, oyuncu uygun dünyadaysa ve kit zamanı geldiyse verilir.
+**Oyuncuda kalan** normal eşyalar: başlangıç, günlük, VIP, ücretli kit. Kitler ayrı bir dosyadadır: `plugins/IBEconomy/kits.yml` (her ayar açıklanmış, 4 kapalı örnek). `config.yml` (`join-kits`) içinde yalnızca genel ayarlar. Düzenledikten sonra — `/ibkits reload`.
 
-**Nasıl açılır.** `config.yml` içinde iki örnekli (`starter`, `vip-daily`) `join-kits` bölümü zaten var, kapalı. `enabled: true` yap, dünyaları ve eşyaları değiştir, `/ibe reload`.
+**Kit almanın üç yolu**
+- **Girişte kendiliğinden** — `on-join: true`.
+- **Komutla** `/ibkit <kit>`; `/ibkit` — liste ve bekleme. İzin `ibeconomy.kit`.
+- **Tıklayarak** hologram, NPC ya da menü düğmesine — `kit:<kit>` eylemi (`/ibholo set welcome click kit:daily`).
 
-**Nasıl çalışır**
-- `worlds` / `except-worlds` — hangi dünyalar (`"*"` — tümü).
-- `permission` — kime (boş — herkese; `group.vip` — LuckPerms VIP grubu).
-- `repeat-hours: 0` — bir kez, sonsuza dek; `24` — günde bir; `168` — haftada bir.
-- `per-map: true` — her haritada ayrı; `false` — tüm sunucuda bir kez.
-- «Verildi» işareti eklenti veritabanında tutulur, yeniden başlatmadan etkilenmez ve MySQL ile çalışır.
-- Envanter doluysa kalanı ayağa düşer.
+**Kit ayarları**
+- `repeat-hours` — bekleme: `0` — bir kez, `24` — günlük, `-1` — sınırsız.
+- `per-map` — her haritada ayrı.
+- `price` + `currency` — fiyat (haritanın parası, hazineye).
+- `permission`, `worlds`, `except-worlds`, `on-join`, `claim`.
+- `items` — menü düğmeleri gibi, ayrıca deri zırh için `color` ve `unbreakable`.
+- `actions`, `message`. İşaret eklenti veritabanında.
 
-**Eşyalar ve eylemler.** `items` — menü düğmeleri gibi her eşya: `material`, `amount`, `name`, `lore`, `enchantments`, `glow`, `model-data`, kafalar. `slot` — boşsa bu yuvaya. `actions` — menülerdeki gibi eylemler. `message` — oyuncuya mesaj.
-
-**Örnek**
+**Örnek `kits.yml`**
 ```yaml
-join-kits:
-  enabled: true
-  on-world-change: true      # also check when the player changes world
-  delay-ticks: 20            # wait after join (20 = 1 s)
-  kits:
-    starter:                 # a starter kit on every map except the hub
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub, lobby, spawn]
-      per-map: true          # once on survival, once on anarchy...
-      repeat-hours: 0        # 0 — once forever
-      message: "&aYou got the starter kit!"
-      items:
-        sword:
-          material: STONE_SWORD
-          name: "&7Starter sword"
-          enchantments: ["sharpness;1"]
-        pickaxe:
-          material: STONE_PICKAXE
-          slot: 1            # into hotbar slot 2 if it's free
-        food:
-          material: BREAD
-          amount: 16
-    vip-daily:               # a daily gift for VIPs
-      enabled: true
-      worlds: ["*"]
-      except-worlds: [hub]
-      repeat-hours: 24       # once a day
-      permission: group.vip
-      items:
-        apples: {material: GOLDEN_APPLE, amount: 3}
-      actions: ["[givemoney] 500", "[message] &dVIP gift: +500$"]
+# plugins/IBEconomy/kits.yml
+daily:                       # /ibkit daily, kit:daily — once every 24 hours
+  name: "&eDaily kit"
+  on-join: false
+  claim: true
+  repeat-hours: 24
+  permission: ""             # group.vip — VIPs only
+  worlds: ["*"]
+  except-worlds: [hub]
+  items:
+    pickaxe: {material: STONE_PICKAXE}
+    boots: {material: LEATHER_BOOTS, color: 10511680}
+    sword:
+      material: DIAMOND_SWORD
+      enchantments: ["sharpness;5"]
+    beef: {material: COOKED_BEEF, amount: 64}
+  actions: ["[message] &aEnjoy!"]
+daily-pay:                   # the same for 1000$, no waiting
+  claim: true
+  repeat-hours: -1           # -1 — no limit
+  price: 1000
+  items:
+    beef: {material: COOKED_BEEF, amount: 64}
+starter:                     # given by itself once on every map
+  on-join: true
+  claim: false
+  per-map: true
+  repeat-hours: 0
+  except-worlds: [hub]
+  items:
+    food: {material: BREAD, amount: 16}
 ```
 
-**Admin komutları (izin `ibeconomy.kits.admin`)**
-- `/ibkits list` — tüm kitler.
-- `/ibkits give <oyuncu> <kit>` — hemen ver.
-- `/ibkits reset <oyuncu> <kit>` — işareti sil: bir sonraki girişte yeniden verilir.
+**Geri sayım placeholder'ı.** `%ibeco_kit_<kit>%` — kalan süre, «Hazır» ya da «Alındı»; `%ibeco_kit_<kit>_ready%` — true/false. Hologram örneği:
+```yaml
+# a hologram: click — the kit, the last line — the countdown
+click: kit:daily
+text:
+- '&b{t:hs-kit-click}'
+- '%ibeco_kit_daily%'
+- '&#F0B318{t:hs-kit-buy} - /ibkit daily-pay'
+```
+
+**CMI kitlerinden geçiş**
+1. `/ibkits import cmi` — `plugins/CMI/Kits` dosyasını kendisi bulur (ya da `/ibkits import cmi <yol>`).
+2. Her CMI kiti bir kit olur: eşyalar, büyüler, renkler, `Delay` → `repeat-hours`, `MoneyCost` → `price`, izin, komutlar → eylemler.
+3. Var olanların üzerine yazılmaz; değiştirmek için — `overwrite`.
+4. Hologramlarda: `command:kit startib` → `kit:startib`, `%cmi_user_kitcd_startib%` → `%ibeco_kit_startib%`, `/kit startpay` → `/ibkit startpay`.
+
+**Admin komutları (`ibeconomy.kits.admin`)**
+- `/ibkits list`, `/ibkits reload`.
+- `/ibkits give <oyuncu> <kit>`.
+- `/ibkits reset <oyuncu> <kit>`.
+- `/ibkits import cmi [dosya] [overwrite]`.
+
+**1.4.6'dan güncelleme.** `config.yml` içindeki kitler (`join-kits.kits`) 1.4.7'nin ilk açılışında kendiliğinden `kits.yml`ye taşınır.
 
 → [Ayarlar](CONFIG.tr.md#join-kits)
 

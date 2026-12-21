@@ -1069,18 +1069,15 @@
 | `menu-items.items.<id>` | `hub, main` | worlds（"*" 其他）、except-worlds、slot、material、name、lore、glow、model-data、open（菜单）或 action、permission。 |
 
 <a id="join-kits"></a>
-## 进入礼包（ItemJoin 的另一半） (1.4.6)
+## 礼包：进入时、命令和点击领取 (1.4.6–1.4.7)
 
-[效果](GUIDE.zh.md#join-kits).
+[效果](GUIDE.zh.md#join-kits). 礼包本身在 `plugins/IBEconomy/kits.yml` 中——每项设置都在该文件开头说明。
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `join-kits.enabled` | `true` | 开/关。 |
 | `join-kits.on-world-change / delay-ticks` | `true / 20` | 切换世界时也检查；进入后的延迟。 |
-| `join-kits.kits.<id>.worlds / except-worlds` | `["*"] / [hub, lobby, spawn]` | 在哪些世界发放（"*"——全部）。 |
-| `join-kits.kits.<id>.repeat-hours / per-map` | `0 / true` | 0——永久一次，24——每天；per-map——每张地图分别计。 |
-| `join-kits.kits.<id>.permission / message` | `""` | 发给谁（空——所有人）；给玩家的消息。 |
-| `join-kits.kits.<id>.items / actions` | `—` | 物品（material、amount、name、lore、enchantments、glow、model-data、slot）及与菜单相同的动作。 |
+| `join-kits.to-treasury` | `true` | 付费礼包的钱进入国库。 |
 
 <a id="promotions"></a>
 ## 商店促销和 /sell 价格
