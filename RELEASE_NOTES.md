@@ -9,6 +9,7 @@ Achievements, collections, server contracts, a live auction, personal stats, gif
 **The plugin's files are now sorted into folders — by the plugin itself.** Replace the jar and start the server: on the first start it makes `shops/`, `cases/`, `holograms/`, `game/`, `data/` and moves every file to its place.
 - Nothing to do by hand, nothing gets lost: edited prices, traders, cases, kits and holograms stay exactly as you wrote them, only the place changes.
 - Balances (`data.db`), `config.yml`, `currencies/`, `lang/` and `menus/` don't move at all.
+- Texts in `lang/` you never changed are refreshed to the new wording, your own texts stay.
 - `FILES.txt` in the plugin folder tells what is where. Going back to 1.5.0 needs a copy of `plugins/IBEconomy` made before the update: the old version doesn't know the new places.
 
 **Achievements — `/achievements`**
@@ -61,6 +62,7 @@ Guide with examples: [achievements](https://github.com/mdreval/IBEconomy/blob/ma
 **Файлы плагина теперь разложены по папкам, и плагин делает это сам.** Замените jar и запустите сервер: при первом запуске он создаст `shops/`, `cases/`, `holograms/`, `game/`, `data/` и перенесёт каждый файл на место.
 - Руками ничего делать не нужно, ничего не сломается: изменённые цены, торговцы, кейсы, наборы и голограммы остаются такими, как вы их написали, меняется только место.
 - Балансы (`data.db`), `config.yml`, `currencies/`, `lang/` и `menus/` никуда не переезжают.
+- Тексты в `lang/`, которые вы не меняли, обновятся до новых; свои тексты останутся вашими.
 - `FILES.txt` в папке плагина подскажет, что где лежит. Чтобы вернуться на 1.5.0, нужна копия `plugins/IBEconomy`, сделанная до обновления: старая версия не знает новых мест.
 
 **Достижения — `/achievements`**

@@ -43,6 +43,7 @@ public final class Lang {
             code = FALLBACK;
         }
         this.serverLanguage = code;
+        YamlConfiguration previous = previous();
         for (String language : LANGUAGES) {
             File file = new File(plugin.getDataFolder(), "lang/" + language + ".yml");
             if (!file.exists() && plugin.getResource("lang/" + language + ".yml") != null) {
@@ -60,7 +61,8 @@ public final class Lang {
                         continue;
                     }
                     String own = custom.getString(key);
-                    if (lacksPlaceholder(own, entry.getValue()) || (REVISED.containsKey(key) && REVISED.get(key).test(own))) {
+                    if (lacksPlaceholder(own, entry.getValue()) || (REVISED.containsKey(key) && REVISED.get(key).test(own))
+                            || former(previous, language, key, own, entry.getValue())) {
                         // в новой версии в текст добавили плейсхолдер (например, %id%) — берём новый текст
                         // a placeholder was added to this text in a new version (for example %id%) — use the new text
                         outdated.put(key, entry.getValue());
@@ -106,6 +108,22 @@ public final class Lang {
             Map.entry("case-reward-key", own -> java.util.Set.of("&f%amount% × key to %case%", "&f%amount% × ключ от %case%", "&f%amount% × ключ від %case%", "&f%amount% × Schlüssel für %case%", "&f%amount% × llave de %case%", "&f%amount% × clé de %case%", "&f%amount% × klucz do %case%", "&f%amount% × chave de %case%", "&f%amount% × %case% anahtarı", "&f%amount% × %case% 钥匙").contains(own)),
             // 1.3.3: монетка с доской ставок и /slots, /casino / coinflip board and /slots, /casino
             Map.entry("usage-coinflip", own -> !own.contains("toggle")));
+
+    /**
+     * 1.5.1: хеши прежних текстов плагина (lang-previous.yml): текст в файле не меняли — берём новый; свой текст не трогаем.
+     * 1.5.1: hashes of the plugin's former texts (lang-previous.yml): an untouched text gets the new one; an own text stays.
+     */
+    static YamlConfiguration previous() {
+        try (InputStream stream = Lang.class.getResourceAsStream("/lang-previous.yml")) {
+            return stream == null ? new YamlConfiguration() : YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        } catch (IOException exception) {
+            return new YamlConfiguration();
+        }
+    }
+
+    static boolean former(YamlConfiguration previous, String language, String key, String own, String fresh) {
+        return !own.equals(fresh) && previous.getIntegerList(language + "." + key).contains(own.hashCode());
+    }
 
     /** В своём тексте нет плейсхолдера, который есть в новом тексте. / The own text misses a placeholder of the new text. */
     static boolean lacksPlaceholder(String own, String fresh) {
