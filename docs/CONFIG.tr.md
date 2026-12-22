@@ -32,6 +32,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Sezon kartı](#season-pass)
 - [Ekonomi etkinlikleri](#economy-events)
 - [Ana menü](#main-menu)
+- [1.5.0 yenilikleri: siparişler, borsa, dükkânlar, satış sandığı, ücretli komutlar, oylar](#v150)
 - [Mağaza kampanyaları ve /sell fiyatları](#promotions)
 - [Para birimi dosyaları](#currency-files)
 - [prices.yml ve shop.yml](#prices-and-shop)
@@ -440,7 +441,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `pay-menu.hide-vanished` | `true` | Görünmez yöneticileri gizle. |
 | `trade.enabled` | `true` | `/trade <oyuncu>` — eşya ve para için güvenli pencere; iki taraf da onaylar. |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | Komut. |
-| `trade.max-distance` | `32` | Oyuncuların ne kadar yakın olması gerektiği (`0` — her yerde; para için aynı harita gerekir). |
+| `trade.max-distance` | `32` | Oyuncuların ne kadar yakın olması gerektiği (`0` — aynı haritanın her yerinde). |
+| `trade.same-map` | `true` | Yalnızca aynı haritada takas: `max-distance: 0` olsa bile eşya ve para haritalar arasında geçmez. |
 | `trade.currency` | `""` | Para birimi. |
 | `trade.money-buttons` | `[100, 1000, 10000]` | "+tutar" düğmeleri. |
 
@@ -813,6 +815,8 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 
 `animation`, `menu-animation` varsayılanlardır; `animation`, `effect`, `effect-color`, `above` ve `hologram` her kasa için `cases-templates.yml` içinde verilebilir — kasadaki satır geçerlidir.
 
+**Haritaya özel ödüller (1.5.0):** `cases-templates.yml` içinde kasanın `maps` bölümü. `maps: {}` — her yerde ortak ödüller. Harita adı `world-groups` içindeki grup, kısa adı ya da dünya adıdır; bilinmeyen ad için konsolda uyarı çıkar. Komutla: `/ibcase template map donate here copy|empty|reset` ve `/ibcase addprize`. → [Tek kasa, her haritada kendi ödülleri (1.5.0)](GUIDE.tr.md#case-maps)
+
 İzinler: `ibeconomy.case.admin` (OP) — kasa oluşturma, anahtar ve totemler; `ibeconomy.case.use` (herkes) — açma. Geçmişteki para işlemleri: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Yer tutucular: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<şablon>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
@@ -1094,6 +1098,47 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 İndirimler toplanmaz: kampanya, günün ürünü, rütbe indirimi ve [etkinlik](#economy-events) indiriminden en büyüğü geçerlidir. [Nasıl görünür](GUIDE.tr.md#donation-shop).
 
 **1.3.x'ten güncelleme.** `config-version` artık `12` (1.4.0). İlk açılışta `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` ve `treasury.collect.auction` bölümleri yorumlarıyla `config.yml`'ye eklenir; değerleriniz değişmez. Yeni hologram şablonları (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) ve tüccar şablonları açılışta ve `/ibe reload` ile `holograms-templates.yml` ve `traders-templates.yml` dosyalarına eklenir. Zaten olan bir şablonun yeni sürümü için onu dosyadan silip `/ibe reload` yapın. **1.4.1'den beri** (`config-version: 13`) ilk açılış dosyaları ayrıca bir kez onarır: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` ve `cases-templates.yml` yeni kurulumun sırasını ve yorumlarını alır, eksik her ayar eklenir (kendi listeleriniz — haritalar, görevler, seviyeler, etkinlikler, rütbe merdivenleri, mağazalar — değiştirilmez), `false` olması gereken boş değerler yeniden `false` olur, eski `coinflip:` bölümü kaldırılır. Değerleriniz korunur; değişen her dosyanın kopyası `*.before-1.4.1` olarak saklanır.
+
+<a id="v150"></a>
+## 1.5.0 yenilikleri: siparişler, borsa, dükkânlar, satış sandığı, ücretli komutlar, oylar
+
+[Kurulum sihirbazı](GUIDE.tr.md#setup-wizard) · [Oyun içi düzenleyici](GUIDE.tr.md#editor) · [Alım siparişleri](GUIDE.tr.md#orders) · [Borsa ve fiyat geçmişi](GUIDE.tr.md#market) · [Oyuncu dükkânları: vitrin ve arama](GUIDE.tr.md#player-shops) · [Satış sandığı ve asası](GUIDE.tr.md#sell-chests) · [Ücretli komutlar](GUIDE.tr.md#command-costs) · [Oy ödülleri](GUIDE.tr.md#votes) · [Otomatik denge](GUIDE.tr.md#auto-balance) · [Dupe takibi](GUIDE.tr.md#dupe-watch)
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Açık/kapalı, komut ve takma adları. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Sipariş para birimleri; siparişsiz haritalar. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Siparişin kapanıp paranın döneceği saat; bir siparişte en çok eşya. |
+| `orders.tax / limits` | `5 / 5` | Satıcı vergisi, % ve aynı anda kaç sipariş — yetki merdivenleri. |
+| `orders.announce / blacklist` | `false / []` | Yeni siparişleri haritada duyur; sipariş edilemeyen eşyalar. |
+| `auction.price-history.enabled / days` | `true / 30` | `/ah` içindeki fiyat geçmişi; kaç gün saklanır. |
+| `market.sell-price-multiplier` | `1.65` | `auto` ürünlerin taban fiyatı = `/sell` fiyatı × bu sayı. 1.5'in altında oyuncular kârla satabilir. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Fiyat tabandan ne kadar uzaklaşabilir; alış ile satış farkı. |
+| `market.step / move-percent` | `256 / 5` | Kaç adet fiyatı oynatır ve yüzde kaç. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Fiyatın tabana dönüş hızı; saatlik rastgele hareket. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Oyuncunun borsadaki günlük kazancı (yetki merdiveni, 0 — sınırsız); işlem başına en çok adet. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Her haritada ayrı fiyat; borsasız haritalar. |
+| `exchange-market.yml`: `goods` | `auto` | Ürünler: `auto`, sayı veya `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Sandık üstü vitrin: açık/kapalı, fiyat yazısı, boşları gizle, yükseklik, boyut, görüş mesafesi. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | `/findshop` ile ışınlanma (yetki de gerekir); bekleme. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | `/findshop` içinde koordinat; kendi dükkânlarının komutu. |
+| `player-shops.server-signs` | `true` | `/findshop` içinde sunucunun `[Buy]` / `[Sell]` tabelalarını «Sunucu dükkânı» işaretiyle göster. |
+| `sell-chests.daily-limit` | `10000` | Oyuncunun tüm sandık ve asası için ortak, katı günlük sınır. «Sınırsız» yoktur. |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | Sandık ne sıklıkta satar, `/sell` fiyatının %'si, oyuncu başına sandık, `/sellchest buy` fiyatı (0 — satılmaz). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Asa eşyası, kullanım (0 — sınırsız), `/sell` fiyatının %'si, `/sellwand buy` fiyatı. |
+| `sell-chests.wand.claims` | `owner` | Asanın korumalı bölgelerde nerede çalıştığı: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Güçlendirici ve etkinlikler bu geliri artırır mı (sınır kalır). |
+| `command-costs.commands.<command>` | `0` | Komut fiyatı: `0` — ücretsiz, `50`, `"5 rubies"`; `"kit vip"` — yalnızca bu argümanla. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | Hangi tutardan sonra tekrar istenir (0 — asla); alınan tutarı yaz; para hazineye. |
+| `votes.money / currency / commands` | `250 / "" / []` | Her oy için para ve konsol komutları. |
+| `votes.streak / party` | `3, 7 / 50` | Art arda günler için hediyeler; çevrimiçi herkes için ortak hedef. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | `/vote` siteleri; hub'daki dolarların haritası; çevrimdışı oyuncuyu bekleyen oy sayısı. |
+| `auto-balance.enabled / report-only` | `false / false` | Varsayılan kapalı; `report-only: true` — yalnızca rapor, değişiklik yok. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Büyüme hedefi, günde %; tolerans; günlük en büyük adım; gelir değişim sınırları. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | Neyi değiştirir; büyüme kaç günde ölçülür; denetim saati. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | «Yoktan gelen» kaç adet uyarı verir; ne sıklıkta denetlenir. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Uyarıda oyuncunun parasını dondur; istiflenmeyen değerli eşyalara gizli numara. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Artık meslek maaşı ve satış sandığı da vergilenir (listene kendiliğinden eklenir). |
 
 <a id="prices-and-shop"></a>
 ## prices.yml ve shop.yml

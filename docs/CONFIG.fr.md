@@ -32,6 +32,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 - [Pass de saison](#season-pass)
 - [Événements économiques](#economy-events)
 - [Menu principal](#main-menu)
+- [Nouveau en 1.5.0 : commandes d'achat, bourse, boutiques, coffre vendeur, commandes payantes, votes](#v150)
 - [Promotions de la boutique et prix de /sell](#promotions)
 - [Fichiers de monnaies](#currency-files)
 - [prices.yml et shop.yml](#prices-and-shop)
@@ -440,7 +441,8 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 | `pay-menu.hide-vanished` | `true` | Cacher les admins invisibles. |
 | `trade.enabled` | `true` | `/trade <joueur>` — une fenêtre sûre pour objets et argent ; les deux confirment. |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | Commande. |
-| `trade.max-distance` | `32` | Proximité nécessaire (`0` — n'importe où ; l'argent exige la même carte). |
+| `trade.max-distance` | `32` | Proximité nécessaire (`0` — partout sur la même carte). |
+| `trade.same-map` | `true` | Échange sur la même carte uniquement : objets et argent ne changent pas de carte, même avec `max-distance: 0`. |
 | `trade.currency` | `""` | Monnaie. |
 | `trade.money-buttons` | `[100, 1000, 10000]` | Boutons « +montant ». |
 
@@ -813,6 +815,8 @@ Vos coffres sans autre plugin : `/ibcase create <id> <modèle>` transforme en co
 
 `animation`, `menu-animation` sont des valeurs par défaut ; `animation`, `effect`, `effect-color`, `above` et `hologram` se règlent pour chaque caisse dans `cases-templates.yml` — la ligne de la caisse l'emporte.
 
+**Lots propres à une carte (1.5.0) :** `maps` dans une caisse de `cases-templates.yml`. `maps: {}` — lots communs partout. Le nom de la carte est un groupe de `world-groups`, son nom court ou un nom de monde ; un nom inconnu est signalé dans la console. Par commande : `/ibcase template map donate here copy|empty|reset` et `/ibcase addprize`. → [Une caisse, ses propres lots sur chaque carte (1.5.0)](GUIDE.fr.md#case-maps)
+
 Permissions : `ibeconomy.case.admin` (OP) — créer des coffres, clés et totems ; `ibeconomy.case.use` (tous) — ouvrir. Opérations d'argent dans l'historique : `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders : `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<modèle>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
@@ -1094,6 +1098,47 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 Les remises ne s'additionnent pas : la plus grande compte, entre la promotion, l'article du jour, la remise de rang et celle de l'[événement](#economy-events). [À quoi ça ressemble](GUIDE.fr.md#donation-shop).
 
 **Mise à jour depuis 1.3.x.** `config-version` vaut maintenant `12` (1.4.0). Au premier démarrage, les sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` et `treasury.collect.auction` sont ajoutées à `config.yml` avec leurs commentaires ; vos valeurs ne sont pas touchées. Les nouveaux modèles d'hologrammes (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) et de marchands sont ajoutés à `holograms-templates.yml` et `traders-templates.yml` au démarrage et à `/ibe reload`. Pour la nouvelle version d'un modèle que vous avez déjà, supprimez-le du fichier puis faites `/ibe reload`. **Depuis 1.4.1** (`config-version: 13`) le premier démarrage répare aussi les fichiers une fois : `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` et `cases-templates.yml` reçoivent l'ordre et les commentaires d'une installation neuve, chaque réglage manquant est ajouté (vos propres listes — cartes, quêtes, niveaux, événements, échelles de rangs, boutiques — ne sont pas touchées), les valeurs vides là où `false` devrait être redeviennent `false`, l'ancienne section `coinflip:` est retirée. Vos valeurs sont gardées ; une copie de chaque fichier modifié est enregistrée en `*.before-1.4.1`.
+
+<a id="v150"></a>
+## Nouveau en 1.5.0 : commandes d'achat, bourse, boutiques, coffre vendeur, commandes payantes, votes
+
+[Assistant de configuration](GUIDE.fr.md#setup-wizard) · [Éditeur en jeu](GUIDE.fr.md#editor) · [Commandes d'achat](GUIDE.fr.md#orders) · [Bourse et historique des prix](GUIDE.fr.md#market) · [Boutiques : vitrine et recherche](GUIDE.fr.md#player-shops) · [Coffre vendeur et bâton](GUIDE.fr.md#sell-chests) · [Commandes payantes](GUIDE.fr.md#command-costs) · [Récompenses de vote](GUIDE.fr.md#votes) · [Auto-équilibrage](GUIDE.fr.md#auto-balance) · [Détection de dupes](GUIDE.fr.md#dupe-watch)
+
+| Réglage | Par défaut | Ce qu'il fait |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Actif ou non, la commande et ses alias. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Monnaies des commandes d'achat ; cartes sans commandes. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Heures avant fermeture et retour de l'argent ; maximum d'objets par commande. |
+| `orders.tax / limits` | `5 / 5` | Taxe du vendeur en % et nombre de commandes à la fois : échelles de permissions. |
+| `orders.announce / blacklist` | `false / []` | Annoncer les nouvelles commandes sur la carte ; objets interdits. |
+| `auction.price-history.enabled / days` | `true / 30` | Historique des prix dans `/ah` ; nombre de jours conservés. |
+| `market.sell-price-multiplier` | `1.65` | Prix de base des articles `auto` = prix `/sell` × ce nombre. Sous 1.5, des joueurs pourraient revendre avec profit. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Écart possible par rapport à la base ; différence entre achat et vente. |
+| `market.step / move-percent` | `256 / 5` | Combien de pièces déplacent le prix, et de combien de %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Vitesse de retour à la base ; mouvement aléatoire par heure. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Gains par jour et par joueur à la bourse (échelle de permissions, 0 — sans limite) ; maximum de pièces par échange. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Prix propres à chaque carte ; cartes sans bourse. |
+| `exchange-market.yml`: `goods` | `auto` | Articles : `auto`, un nombre ou `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Vitrine au-dessus du coffre : active, étiquette de prix, cacher les vides, hauteur, taille, distance. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Téléportation depuis `/findshop` (permission aussi requise) ; délai. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Coordonnées dans `/findshop` ; la commande de vos boutiques. |
+| `player-shops.server-signs` | `true` | Afficher dans `/findshop` les panneaux `[Buy]` / `[Sell]` du serveur, marqués « Boutique du serveur ». |
+| `sell-chests.daily-limit` | `10000` | Limite stricte par jour, commune à tous les coffres et au bâton d'un joueur. « Illimité » n'existe pas. |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | Fréquence de vente du coffre, % du prix `/sell`, coffres par joueur, prix de `/sellchest buy` (0 — pas en vente). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Objet du bâton, utilisations (0 — illimité), % du prix `/sell`, prix de `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Où le bâton marche dans les zones protégées : `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Si les boosters et événements augmentent ce revenu (la limite reste). |
+| `command-costs.commands.<command>` | `0` | Prix d'une commande : `0` — gratuit, `50`, `"5 rubies"` ; `"kit vip"` — seulement avec cet argument. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | À partir de quel prix demander de répéter (0 — jamais) ; annoncer le débit ; argent au trésor. |
+| `votes.money / currency / commands` | `250 / "" / []` | Argent et commandes console pour chaque vote. |
+| `votes.streak / party` | `3, 7 / 50` | Cadeaux pour les jours d'affilée ; objectif commun pour tous les connectés. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Sites de `/vote` ; carte pour les dollars du hub ; votes gardés pour un joueur hors ligne. |
+| `auto-balance.enabled / report-only` | `false / false` | Coupé par défaut ; `report-only: true` — seulement un rapport, rien ne change. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Objectif de croissance en % par jour ; tolérance ; plus grand pas par jour ; bornes du changement. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | Ce qui change ; sur combien de jours mesurer ; heure du contrôle. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | Combien de pièces « de nulle part » déclenchent une alerte ; fréquence du contrôle. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Geler l'argent du joueur en cas d'alerte ; numéros cachés sur les objets de valeur non empilables. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Le salaire des métiers et le coffre vendeur sont désormais taxés (ajoutés seuls à votre liste). |
 
 <a id="prices-and-shop"></a>
 ## prices.yml et shop.yml

@@ -32,6 +32,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 - [Season pass](#season-pass)
 - [Economy events](#economy-events)
 - [Main menu](#main-menu)
+- [New in 1.5.0: orders, market, shops, seller chest, paid commands, votes](#v150)
 - [Shop promotions and /sell prices](#promotions)
 - [Currency files](#currency-files)
 - [prices.yml and shop.yml](#prices-and-shop)
@@ -438,7 +439,8 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `pay-menu.hide-vanished` | `true` | Hide vanished admins. |
 | `trade.enabled` | `true` | `/trade <player>` — a safe window for items and money; both confirm. |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | Command. |
-| `trade.max-distance` | `32` | How close the players must be (`0` — anywhere; money needs the same map). |
+| `trade.max-distance` | `32` | How close the players must be (`0` — anywhere on the same map). |
+| `trade.same-map` | `true` | Trade on one map only: items and money can't move between maps, even with `max-distance: 0`. |
 | `trade.currency` | `""` | Currency. |
 | `trade.money-buttons` | `[100, 1000, 10000]` | "+amount" buttons. |
 
@@ -835,6 +837,8 @@ Own cases without other plugins: `/ibcase create <id> <template>` turns the bloc
 
 `animation`, `menu-animation` are defaults; `animation`, `effect`, `effect-color`, `above` and `hologram` can be set for each case in `cases-templates.yml` — a line in the case wins.
 
+**Own prizes for a map (1.5.0):** `maps` inside a case in `cases-templates.yml`. `maps: {}` — the common prizes everywhere. The name of a map is a group from `world-groups`, its short name or a world name; an unknown name gives a warning in the console. By command: `/ibcase template map donate here copy|empty|reset` and `/ibcase addprize`. → [One case, its own prizes on every map (1.5.0)](GUIDE.md#case-maps)
+
 Permissions: `ibeconomy.case.admin` (OP) — creating cases, keys and totems; `ibeconomy.case.use` (everyone) — opening. Money operations are `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND` in the history. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<template>`), `%ibeco_cases_opened%`.
 
 <a id="casino"></a>
@@ -1088,6 +1092,47 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 Discounts don't add up: the biggest of the sale, the item of the day, the rank discount and the [event](#economy-events) discount counts. [How it looks](GUIDE.md#donation-shop).
 
 **Upgrading from 1.3.x.** `config-version` is now `12` (1.4.0). On the first start the sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` and `treasury.collect.auction` are added to `config.yml` with comments; your values are not touched. New hologram templates (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) and trader presets are added to `holograms-templates.yml` and `traders-templates.yml` on start and on `/ibe reload`. To get the new version of a template you already have, delete it from the file and run `/ibe reload`. **Since 1.4.1** (`config-version: 13`) the first start also repairs the files once: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` and `cases-templates.yml` get the order and comments of a fresh install, every missing setting is added (your own lists — maps, quests, levels, events, rank ladders, shops — are not touched), empty values where `false` should be get `false` again, the old `coinflip:` section is removed. Your values are kept; a copy of every changed file is saved as `*.before-1.4.1`.
+
+<a id="v150"></a>
+## New in 1.5.0: orders, market, shops, seller chest, paid commands, votes
+
+[Setup wizard](GUIDE.md#setup-wizard) · [In-game editor](GUIDE.md#editor) · [Buy orders](GUIDE.md#orders) · [Market and price history](GUIDE.md#market) · [Player shops: showcase and search](GUIDE.md#player-shops) · [Seller chest and wand](GUIDE.md#sell-chests) · [Paid commands](GUIDE.md#command-costs) · [Vote rewards](GUIDE.md#votes) · [Auto-balance](GUIDE.md#auto-balance) · [Dupe watch](GUIDE.md#dupe-watch)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | On/off, the command and its aliases. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Currencies an order may use; maps without orders. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Hours until an order closes and the money returns; the most items in one order. |
+| `orders.tax / limits` | `5 / 5` | Seller's tax, % and how many orders at once — permission ladders. |
+| `orders.announce / blacklist` | `false / []` | Announce new orders to the map; items that can't be ordered. |
+| `auction.price-history.enabled / days` | `true / 30` | Price history in `/ah`; how many days are kept. |
+| `market.sell-price-multiplier` | `1.65` | Base price of `auto` goods = `/sell` price × this number. Lower than 1.5 may let players resell at a profit. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | How far the price may move from the base; the gap between the buy and sell price. |
+| `market.step / move-percent` | `256 / 5` | How many items move the price and by how many %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | How fast the price returns to the base; random movement per hour. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Daily market earnings per player (permission ladder, 0 — no limit); the most items per trade. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Own prices on every map; maps without the market. |
+| `exchange-market.yml`: `goods` | `auto` | Goods: `auto`, a number or `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Showcase above the chest: on/off, price label, hide empty shops, height, size, view distance. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleport from `/findshop` (also needs the permission); cooldown. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Coordinates in `/findshop`; the command with your own shops. |
+| `player-shops.server-signs` | `true` | Show server `[Buy]` / `[Sell]` signs in `/findshop`, marked "Server shop". |
+| `sell-chests.daily-limit` | `10000` | Hard daily money limit shared by all chests and the wand of a player. There is no "unlimited". |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | How often the chest sells, % of the `/sell` price, chests per player, price of `/sellchest buy` (0 — not sold). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Wand item, uses (0 — unlimited), % of the `/sell` price, price of `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Where the wand works inside claims: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Whether boosters and events raise this income (the limit stays). |
+| `command-costs.commands.<command>` | `0` | Price of a command: `0` — free, `50`, `"5 rubies"`; `"kit vip"` — only with this argument. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | From which price to ask for a repeat (0 — never); tell what was charged; put the money into the treasury. |
+| `votes.money / currency / commands` | `250 / "" / []` | Money and console commands for every vote. |
+| `votes.streak / party` | `3, 7 / 50` | Gifts for days in a row; a shared goal for everyone online. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Sites in `/vote`; the map for dollars from the hub; how many votes wait for an offline player. |
+| `auto-balance.enabled / report-only` | `false / false` | Off by default; `report-only: true` — only a report, nothing changes. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Growth goal, % a day; allowed deviation; the biggest step a day; limits of the income change. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | What it changes; over how many days growth is measured; the hour of the check. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | How many items "from nowhere" cause an alert; how often to check. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Freeze the player's money on an alert; hidden numbers on unstackable valuables. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Taxed income now includes job pay and the seller chest (added to your list automatically). |
 
 <a id="prices-and-shop"></a>
 ## prices.yml and shop.yml

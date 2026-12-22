@@ -47,13 +47,27 @@
 | **[Аукцион и почта](GUIDE.ru.md#auction)** | `/ah` на каждой карте за доллары или рубины, ставки с антиснайпом, лимит лотов и налог по рангу, `/mail` и посылки |
 | **[Задания, пропуск, ивенты](GUIDE.ru.md#quests)** | [Ежедневные и еженедельные задания](GUIDE.ru.md#quests) · [Сезонный пропуск (бесплатная и VIP-ветка)](GUIDE.ru.md#season-pass) · [Экономические ивенты по расписанию](GUIDE.ru.md#economy-events) |
 | **[Меню, профессии, бустеры, статуи (1.4.5)](GUIDE.ru.md#custom-menus)** | [Свои меню — файлы DeluxeMenus работают как есть](GUIDE.ru.md#custom-menus) · [Профессии с наймом у NPC](GUIDE.ru.md#jobs) · [Бустеры ×2](GUIDE.ru.md#boosters) · [Статуи топа](GUIDE.ru.md#top-statues) · [Предметы-меню](GUIDE.ru.md#menu-items) · [Аргументы меню · [connect]](GUIDE.ru.md#custom-menus) · [Наборы при входе](GUIDE.ru.md#join-kits) |
+| **[Мастер настройки (1.5.0)](GUIDE.ru.md#setup-wizard)** | Семь вопросов мышкой для нового сервера; до «Готово» ничего не меняется |
+| **[Редактор в игре (1.5.0)](GUIDE.ru.md#editor)** | Цены, товары торговцев, наборы, платные команды и функции мышкой, без yml |
+| **[Заявки на покупку (1.5.0)](GUIDE.ru.md#orders)** | Игроки пишут, что и почём им нужно; деньги заморожены, сдавать можно частями, вещи в `/mail` |
+| **[Биржа и история цен (1.5.0)](GUIDE.ru.md#market)** | Живые цены с графиками и лимитами; за сколько предметы продавались на аукционе |
+| **[Магазины игроков: витрина и поиск (1.5.0)](GUIDE.ru.md#player-shops)** | Товар парит над сундуком магазина; `/findshop` ищет, где дешевле |
+| **[Сундук-скупщик и жезл (1.5.0)](GUIDE.ru.md#sell-chests)** | Продают по ценам `/sell` с жёстким дневным лимитом |
+| **[Платные команды (1.5.0)](GUIDE.ru.md#command-costs)** | Цена любой команды любого плагина в любой валюте |
+| **[Награды за голоса (1.5.0)](GUIDE.ru.md#votes)** | Деньги, ключи, серия и общая цель через Votifier |
+| **[Автобаланс (1.5.0)](GUIDE.ru.md#auto-balance)** | Чуть меняет доходы, когда денег прибавляется слишком быстро; по умолчанию выключен |
+| **[Поиск дюпа (1.5.0)](GUIDE.ru.md#dupe-watch)** | Предупреждает админов о ценностях, взявшихся из ниоткуда |
 
 ## Скриншоты
 
 <details>
-<summary><b>Показать 69 скриншотов</b></summary>
+<summary><b>Показать 72 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Мастер настройки, редактор в игре, выключатели функций, наборы, платные команды (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Биржа, заявки, поиск магазинов игроков, история цен и витрина магазина (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Голограммы: цены биржи и заявки карты, открываются и из хаба (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Меню с новыми кнопками и окно сундука-скупщика (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Меню «Торговцы» (1.4.8): все кнопки, NPC и голограммы торговца открывают один общий магазин</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Свои меню (1.4.5): меню хаба с режимами, главное меню сервера, меню карты и магазин со страницами</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуи топа со скинами игроков на пьедестале, профессии с оплатой за действия, бустеры</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Меню IB Economy окном (1.21.6+) и сундуком, с разделом админа</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Главное меню /ibmenu: все функции в одном окне (1.21.6+), раздел для админов, формы перевода и выдачи</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмен, награда дня, вклады и форма суммы — окна с полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Окна: награды за голову, страховка, общие счета, топ, цели сервера, лотерея</sub></td></tr>
@@ -166,6 +180,13 @@
 | `/ah sell <цена> [кол-во] [валюта]` · `/ah bid <старт> [валюта]` | | Выставить предмет из руки · торги со ставками | `ibeconomy.auction` |
 | `/ah player <ник>` · `/ah search <текст>` · `/ah my` · `/ah help` | | Лоты игрока · поиск · ваши лоты · справка | `ibeconomy.auction` |
 | `/mail` · `/mail send <игрок> [записка]` | `parcels` | Почта · отправить предмет из руки | `ibeconomy.auction` |
+| `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Заявки на покупку: меню · создать · свои · поиск | `ibeconomy.orders` |
+| `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Биржа с графиками · купить · продать | `ibeconomy.market` |
+| `/ah prices [item]` |  | История цен аукциона | `ibeconomy.auction` |
+| `/findshop [item\|hand]` · `/myshops` | `shops` | Найти магазин на карте · свои магазины | `ibeconomy.findshop` |
+| `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Ваш лимит и сундуки · купить сундук или жезл | `ibeconomy.sellchest` |
+| `/cmdprices` |  | Платные команды и цены | `ibeconomy.commandcost.list` |
+| `/vote` · `/vote top` |  | Сайты для голосования, ваши голоса · лучшие | `ibeconomy.vote` |
 | `/quests` | `tasks` | Ежедневные и еженедельные задания | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Сезонный пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Экономические ивенты: какой идёт, расписание, бонусы | `ibeconomy.events` |
@@ -208,7 +229,7 @@
 | `/ibeconomy open <игрок> <действие>` | Открыть меню игроку: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<игра>`, `command:...` и другие (NPC других плагинов, кнопки) |
 | `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 25 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб] [карта]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговцы: магазин за деньги, окно жителя, служащие, открывающие меню |
-| `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
+| `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
 | `/slots create <id>` · `delete <id>` · `list` | Игровые автоматы: блок, на который вы смотрите, становится автоматом |
 | `ibtopup <игрок> <сумма> [номер-платежа]` | Пополнение доната из консоли или с сайта; один номер платежа не выдаётся дважды |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервная копия всех балансов и топ карты сохраняется как сезон |
@@ -217,6 +238,11 @@
 | `/goal create <id> <сумма> [название]` · `addcmd <id> <команда>` · `clearcmd` · `delete` · `reset <цель>` | Запустить цель сервера из игры (goals.yml), добавить команды, удалить, начать заново |
 | `/ah admin list [игрок]` · `/ah admin remove <id>` · `/ah admin clear <игрок>` | Лоты аукциона: список · снять один · снять все лоты игрока |
 | `/pass addxp <игрок> <опыт>` | Выдать опыт сезонного пропуска |
+| `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Мастер настройки · редактор |
+| `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Выдать сундук-скупщик · жезл (0 — бесконечный) |
+| `/vote test <player>` | Пробный голос |
+| `/autobalance` · `run` · `reset` | Автобаланс: отчёт · посчитать сейчас · вернуть 100% |
+| `/dupecheck` · `/dupecheck <player>` | Тревоги о дюпе · ценности игрока |
 
 Вместо `/ibeconomy` можно писать `/ibe` или `/ibeco`. Каждое действие админа записывается в `admin-actions.log`.
 
@@ -293,6 +319,13 @@
 | `ibeconomy.referral.late` | никому | `/referral` после `claim-within-minutes` |
 | `ibeconomy.auction` | всем | `/ah` и `/mail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.orders.admin` | op | Закрывать чужие заявки |
+| `ibeconomy.findshop.teleport` | op | Телепорт к магазину из `/findshop` |
+| `ibeconomy.sellchest` | всем | Покупать и использовать сундук-скупщик и жезл |
+| `ibeconomy.sellwand.use` | операторам | Покупать и использовать жезл продажи |
+| `ibeconomy.sellchest.admin` | op | Выдавать, открывать и ломать любой сундук-скупщик |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | Все платные команды бесплатно · одна команда бесплатно |
+| `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Пробные голоса · автобаланс · поиск дюпа |
 | `ibeconomy.quests` | всем | `/quests` |
 | `ibeconomy.pass` | всем | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -366,6 +399,12 @@
 | `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Сезонный пропуск: уровень · последний уровень · опыт · сезон |
 | `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Экономический ивент: идущий · `true`/`false` · до конца · следующий · до него |
 | `%ibeco_auction_total_<карта>%` · `%ibeco_auction_map_<карта>%` · `%ibeco_quests_daily_done_<карта>%` · `%ibeco_pass_level_<карта>%` (и `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | То же для указанной карты; название карты |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Ваши заявки · заявки на карте · все заявки |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Цена предмета, изменение за сутки, покупка и продажа |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Ваши магазины · пустые · все магазины |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Сундук-скупщик: осталось сегодня, лимит, продано (и `_formatted`, `_short`), число сундуков |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Голоса · дней подряд · общая цель: сейчас, цель, осталось |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Цена команды · доход после автобаланса, % |
 
 К денежным плейсхолдерам можно добавить `_formatted` и `_short` в конце.
 

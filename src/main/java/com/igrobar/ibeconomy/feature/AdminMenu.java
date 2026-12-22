@@ -174,7 +174,7 @@ public final class AdminMenu implements MenuHolder {
                 menu.inventory.setItem(BACK_SLOT, back);
                 // 1.4.4: выбор карты — доллары выдаются на выбранную карту, не в хаб / map choice — dollars go to the chosen map, not the hub
                 if (!menu.maps.isEmpty() && !(menu.maps.size() == 1 && com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP.equals(menu.maps.get(0)))) {
-                    ItemStack mapItem = new ItemStack(Material.FILLED_MAP);
+                    ItemStack mapItem = new ItemStack(Material.MAP);
                     ItemMeta mapMeta = mapItem.getItemMeta();
                     if (mapMeta != null) {
                         mapMeta.setDisplayName(plugin.lang().get(admin, "menu-admin-map", "%map%", mapName));

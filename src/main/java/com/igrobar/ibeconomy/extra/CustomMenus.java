@@ -141,6 +141,33 @@ public final class CustomMenus extends Feature implements Listener {
                 this.plugin.getLogger().info("Stock menus were reset to the 1.4.8 defaults (main, hub, examples, traders); old files: menus/before-1.4.8/");
             }
         }
+        // 1.5.0, один раз: главное меню main.yml — снова стандартное, с кнопками биржи, заявок, поиска магазинов и голосов.
+        // Прежний файл — в menus/before-1.5.0/. Остальные меню не трогаются; удалённое вами меню не возвращается.
+        // 1.5.0, once: the main menu main.yml is reset to the default with the market, orders, shop search and vote buttons.
+        // The old file is in menus/before-1.5.0/. Other menus are not touched; a menu you deleted doesn't come back.
+        if (!done.contains("reset 1.5.0")) {
+            String name = "main.yml";
+            File current = new File(folder, name);
+            String hash = hashResource(name);
+            boolean replaced = true;
+            if (current.isFile() && hash != null && !hash.equals(hashFile(current))) {
+                try {
+                    File backup = new File(folder, "before-1.5.0");
+                    backup.mkdirs();
+                    java.nio.file.Files.copy(current.toPath(), new File(backup, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    java.nio.file.Files.delete(current.toPath());
+                    done.removeIf(line -> line.equals(name) || line.startsWith(name + " "));
+                    this.plugin.getLogger().info("menus/main.yml was reset to the 1.5.0 default; the old file: menus/before-1.5.0/main.yml");
+                } catch (Exception exception) {
+                    replaced = false; // попробуем при следующем запуске / try again on the next start
+                    this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
+                }
+            }
+            if (replaced) {
+                done.add("reset 1.5.0");
+                changed = true;
+            }
+        }
         for (String name : DEFAULTS) {
             String hash = hashResource(name);
             String mark = name + " " + hash;
@@ -1533,6 +1560,7 @@ public final class CustomMenus extends Feature implements Listener {
                             playSound(player, "ENTITY_VILLAGER_NO");
                             return;
                         }
+                        this.plugin.extras().dupeWatch().explain(player.getUniqueId(), new ItemStack(material), amount);
                         Map<Integer, ItemStack> left = player.getInventory().addItem(split(material, amount));
                         for (ItemStack rest : left.values()) {
                             player.getWorld().dropItemNaturally(player.getLocation(), rest);

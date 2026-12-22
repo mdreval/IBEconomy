@@ -130,6 +130,20 @@ public final class TopMenu implements InventoryHolder {
             }
         }
 
+        /**
+         * 1.5.0: меню открыто на одной карте — на другой оно закрывается, чтобы не купить и не продать «по старой карте».
+         * 1.5.0: a menu opened on one map closes on another, so nothing is bought or sold "on the old map".
+         */
+        @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+        public void onWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+            Player player = event.getPlayer();
+            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
+            if ((holder instanceof TopMenu || holder instanceof MenuHolder) && !this.plugin.service().groupOfWorld(event.getFrom().getName())
+                    .equalsIgnoreCase(this.plugin.service().groupOf(player))) {
+                player.closeInventory();
+            }
+        }
+
         @EventHandler
         public void onClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
             if (event.getInventory().getHolder() instanceof com.igrobar.ibeconomy.extra.Menu menu && event.getPlayer() instanceof Player player) {

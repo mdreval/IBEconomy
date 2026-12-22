@@ -47,13 +47,27 @@
 | **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah`，美元或红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
 | **[任务、通行证、活动](GUIDE.zh.md#quests)** | [每日和每周任务](GUIDE.zh.md#quests) · [赛季通行证（免费和 VIP 路线）](GUIDE.zh.md#season-pass) · [按计划的经济活动](GUIDE.zh.md#economy-events) |
 | **[菜单、职业、加成、雕像（1.4.5）](GUIDE.zh.md#custom-menus)** | [自定义菜单——DeluxeMenus 文件直接可用](GUIDE.zh.md#custom-menus) · [在 NPC 处入职的职业](GUIDE.zh.md#jobs) · [加成 ×2](GUIDE.zh.md#boosters) · [排行雕像](GUIDE.zh.md#top-statues) · [菜单物品](GUIDE.zh.md#menu-items) · [菜单参数 · [connect]](GUIDE.zh.md#custom-menus) · [进入礼包](GUIDE.zh.md#join-kits) |
+| **[设置向导 (1.5.0)](GUIDE.zh.md#setup-wizard)** | 为新服务器准备的七个鼠标问题；按「完成」前不做任何改变 |
+| **[游戏内编辑器 (1.5.0)](GUIDE.zh.md#editor)** | 用鼠标修改价格、商人商品、礼包、付费命令和功能，无需 yml |
+| **[求购单 (1.5.0)](GUIDE.zh.md#orders)** | 玩家写下需要什么、出价多少；资金冻结，可分批交付，物品进入 `/mail` |
+| **[交易所与价格历史 (1.5.0)](GUIDE.zh.md#market)** | 带图表和上限的浮动价格；物品在拍卖行的真实成交价 |
+| **[玩家商店：橱窗与搜索 (1.5.0)](GUIDE.zh.md#player-shops)** | 商品悬浮在商店箱子上方；`/findshop` 找到更便宜的地方 |
+| **[自动出售箱与魔杖 (1.5.0)](GUIDE.zh.md#sell-chests)** | 按 `/sell` 价格出售，有硬性每日上限 |
+| **[付费命令 (1.5.0)](GUIDE.zh.md#command-costs)** | 为任意插件的任意命令定价，可用任意货币 |
+| **[投票奖励 (1.5.0)](GUIDE.zh.md#votes)** | 通过 Votifier 发放钱、钥匙、连续奖励和共同目标 |
+| **[自动平衡 (1.5.0)](GUIDE.zh.md#auto-balance)** | 货币增长过快时略微调整收入；默认关闭 |
+| **[刷物品检测 (1.5.0)](GUIDE.zh.md#dupe-watch)** | 提醒管理人员注意凭空出现的贵重物品 |
 
 ## 截图
 
 <details>
-<summary><b>显示 69 张截图</b></summary>
+<summary><b>显示 72 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>设置向导、游戏内编辑器、功能开关、礼包、付费命令（1.5.0）</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>交易所、求购、玩家商店搜索、价格历史和商店展示（1.5.0）</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>全息图：地图的市场价格和求购单，也可从大厅打开（1.5.0）</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>带新按钮的菜单与自动出售箱窗口（1.5.0）</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>商人菜单（1.4.8）：商人的所有按钮、NPC 和全息图都打开同一家共享商店</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>自定义菜单（1.4.5）：大厅模式选择、服务器主菜单、地图菜单与分页商店</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>领奖台上带玩家皮肤的排行雕像、按动作付费的职业、加成器</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>IB Economy 菜单的窗口版（1.21.6+）与箱子版，含管理员部分</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>主菜单 /ibmenu：所有功能在一个窗口中（1.21.6+），管理员部分，转账与管理表单</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>银行、兑换、每日奖励、定期存款和金额表单 —— 带输入框的窗口</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>窗口：悬赏、保险、共享账户、排行、服务器目标、彩票</sub></td></tr>
@@ -166,6 +180,13 @@
 | `/ah sell <价格> [数量] [货币]` · `/ah bid <起拍价> [货币]` | | 上架手中物品 · 竞拍 | `ibeconomy.auction` |
 | `/ah player <玩家>` · `/ah search <文字>` · `/ah my` · `/ah help` | | 某玩家的拍品 · 搜索 · 你的拍品 · 帮助 | `ibeconomy.auction` |
 | `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
+| `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
+| `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
+| `/ah prices [item]` |  | 拍卖行价格历史 | `ibeconomy.auction` |
+| `/findshop [item\|hand]` · `/myshops` | `shops` | 在本地图找商店 · 我的商店 | `ibeconomy.findshop` |
+| `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | 你的上限和箱子 · 购买箱子或魔杖 | `ibeconomy.sellchest` |
+| `/cmdprices` |  | 付费命令及价格 | `ibeconomy.commandcost.list` |
+| `/vote` · `/vote top` |  | 投票网站、你的票数 · 排行 | `ibeconomy.vote` |
 | `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
 | `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
 | `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
@@ -208,7 +229,7 @@
 | `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`casino:<游戏>`、`command:...` 等（其他插件的 NPC、按钮） |
 | `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 25 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
 | `/ibtrader create <id> [模板\|生物] [地图]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
-| `/ibcase create <id> <template> [地图]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
+| `/ibcase create <id> <template> [地图]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
 | `/slots create <id>` · `delete <id>` · `list` | 老虎机：你看着的方块变成老虎机 |
 | `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
 | `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
@@ -217,6 +238,11 @@
 | `/goal create <id> <金额> [名称]` · `addcmd <id> <命令>` · `clearcmd` · `delete` · `reset <目标>` | 在游戏中开启服务器目标（goals.yml）、添加命令、删除、重新开始 |
 | `/ah admin list [玩家]` · `/ah admin remove <id>` · `/ah admin clear <玩家>` | 拍卖行拍品：列表 · 下架一个 · 下架某玩家的全部 |
 | `/pass addxp <玩家> <经验>` | 给予赛季通行证经验 |
+| `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | 设置向导 · 编辑器 |
+| `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | 给予自动出售箱 · 魔杖（0 — 无限） |
+| `/vote test <player>` | 测试投票 |
+| `/autobalance` · `run` · `reset` | 自动平衡：报告 · 立即计算 · 恢复 100% |
+| `/dupecheck` · `/dupecheck <player>` | 刷物品警报 · 玩家的贵重物品 |
 
 `/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
 
@@ -293,6 +319,13 @@
 | `ibeconomy.referral.late` | 无人 | 超过 `claim-within-minutes` 后仍可 `/referral` |
 | `ibeconomy.auction` | 所有人 | `/ah` 和 `/mail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.orders.admin` | op | 关闭他人的求购单 |
+| `ibeconomy.findshop.teleport` | op | 从 `/findshop` 传送到商店 |
+| `ibeconomy.sellchest` | 所有人 | 购买和使用自动出售箱与魔杖 |
+| `ibeconomy.sellwand.use` | OP | 购买和使用出售魔杖 |
+| `ibeconomy.sellchest.admin` | op | 给予、打开和破坏任意自动出售箱 |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | 所有命令免费 · 单个命令免费 |
+| `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | 测试投票 · 自动平衡 · 刷物品检测 |
 | `ibeconomy.quests` | 所有人 | `/quests` |
 | `ibeconomy.pass` | 所有人 | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -366,6 +399,12 @@
 | `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | 通行证：等级 · 最高等级 · 经验 · 赛季 |
 | `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | 经济活动：进行中 · `true`/`false` · 剩余时间 · 下一个 · 距它的时间 |
 | `%ibeco_auction_total_<地图>%` · `%ibeco_auction_map_<地图>%` · `%ibeco_quests_daily_done_<地图>%` · `%ibeco_pass_level_<地图>%`（以及 `_xp_`、`_max_`）· `%ibeco_quests_map%` · `%ibeco_pass_map%` | 指定地图的同类数据；地图名称 |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | 你的求购单 · 本地图的 · 全部 |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | 物品价格、一天内变化、买入价和卖出价 |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | 你的商店 · 空的 · 全部 |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | 自动出售箱：今天剩余、上限、已售（也有 `_formatted`、`_short`）、箱子数量 |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | 票数 · 连续天数 · 共同目标：当前、目标、还差 |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | 命令价格 · 自动平衡后的收入，% |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 

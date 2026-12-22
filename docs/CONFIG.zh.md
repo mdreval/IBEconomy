@@ -32,6 +32,7 @@
 - [赛季通行证](#season-pass)
 - [经济活动](#economy-events)
 - [主菜单](#main-menu)
+- [1.5.0 新增：求购单、交易所、商店、自动出售箱、付费命令、投票](#v150)
 - [商店促销和 /sell 价格](#promotions)
 - [货币文件](#currency-files)
 - [prices.yml 与 shop.yml](#prices-and-shop)
@@ -440,7 +441,8 @@
 | `pay-menu.hide-vanished` | `true` | 隐藏隐身的管理员。 |
 | `trade.enabled` | `true` | `/trade <玩家>` —— 安全的物品和金钱交易窗口；双方都要确认。 |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | 命令。 |
-| `trade.max-distance` | `32` | 双方必须多近（`0` —— 任意位置；交易金钱需在同一地图）。 |
+| `trade.max-distance` | `32` | 双方必须多近（`0` —— 同一地图任意位置）。 |
+| `trade.same-map` | `true` | 仅限同一地图交易：即使 `max-distance: 0`，物品和金钱也不会跨地图。 |
 | `trade.currency` | `""` | 货币。 |
 | `trade.money-buttons` | `[100, 1000, 10000]` | "+金额"按钮。 |
 
@@ -813,6 +815,8 @@
 
 `animation`、`menu-animation` 为默认值；`animation`、`effect`、`effect-color`、`above` 和 `hologram` 可在 `cases-templates.yml` 中为每个箱子单独设置——箱子里的设置优先。
 
+**地图自己的奖品（1.5.0）：** `cases-templates.yml` 中箱子里的 `maps`。`maps: {}` — 所有地图使用通用奖品。地图名称是 `world-groups` 中的组、其简称或世界名；未知名称会在控制台提示。命令：`/ibcase template map donate here copy|empty|reset` 和 `/ibcase addprize`。→ [同一个箱子，每张地图有自己的奖品（1.5.0）](GUIDE.zh.md#case-maps)
+
 权限：`ibeconomy.case.admin`（OP）—— 创建箱子、钥匙和图腾；`ibeconomy.case.use`（所有人）—— 开启。历史中的资金操作：`CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`。占位符：`%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<模板>`)、`%ibeco_cases_opened%`。
 
 <a id="currency-files"></a>
@@ -1094,6 +1098,47 @@
 折扣不叠加：取促销、今日特惠、等级折扣和[活动](#economy-events)折扣中最大的一个。[效果展示](GUIDE.zh.md#donation-shop)。
 
 **从 1.3.x 升级。** `config-version` 现在是 `12` (1.4.0)。首次启动时会把 `auction`、`quests`、`pass`、`economy-events`、`sell.floating.per-map` 和 `treasury.collect.auction` 连同注释加入 `config.yml`；你的值不会被改动。新的全息图模板（`auction`、`quests`、`pass`、`eco-event`、`auction-top`、`quests-top`）和商人预设会在启动和 `/ibe reload` 时加入 `holograms-templates.yml` 和 `traders-templates.yml`。想要已有模板的新版本，把它从文件中删掉再 `/ibe reload`。 **自 1.4.1 起**（`config-version: 13`）首次启动还会一次性修复文件：`config.yml`、`shop.yml`、`holograms-templates.yml`、`traders-templates.yml` 和 `cases-templates.yml` 按全新安装的顺序和注释排列，补上所有缺失的设置（你自己的列表 —— 地图、任务、等级、活动、等级阶梯、商店 —— 不会改动），本应为 `false` 的空值重新设为 `false`，旧的 `coinflip:` 部分被删除。你的值保持不变；每个被修改的文件都会保存一份 `*.before-1.4.1` 副本。
+
+<a id="v150"></a>
+## 1.5.0 新增：求购单、交易所、商店、自动出售箱、付费命令、投票
+
+[设置向导](GUIDE.zh.md#setup-wizard) · [游戏内编辑器](GUIDE.zh.md#editor) · [求购单](GUIDE.zh.md#orders) · [交易所与价格历史](GUIDE.zh.md#market) · [玩家商店：橱窗与搜索](GUIDE.zh.md#player-shops) · [自动出售箱与魔杖](GUIDE.zh.md#sell-chests) · [付费命令](GUIDE.zh.md#command-costs) · [投票奖励](GUIDE.zh.md#votes) · [自动平衡](GUIDE.zh.md#auto-balance) · [刷物品检测](GUIDE.zh.md#dupe-watch)
+
+| 设置 | 默认值 | 作用 |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | 开关、命令及其别名。 |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | 求购单可用的货币；没有求购单的地图。 |
+| `orders.duration-hours / max-amount` | `168 / 2304` | 多少小时后关闭并退款；单个求购单的最大数量。 |
+| `orders.tax / limits` | `5 / 5` | 卖家的税率 % 和同时存在的求购单数量 — 权限阶梯。 |
+| `orders.announce / blacklist` | `false / []` | 在地图上公告新求购单；不能求购的物品。 |
+| `auction.price-history.enabled / days` | `true / 30` | `/ah` 中的价格历史；保留多少天。 |
+| `market.sell-price-multiplier` | `1.65` | `auto` 商品的基础价 = `/sell` 价格 × 此数字。低于 1.5 时玩家可能倒卖获利。 |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | 价格可偏离基础价多远；买入价与卖出价之差。 |
+| `market.step / move-percent` | `256 / 5` | 多少个物品会推动价格，以及推动多少 %。 |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | 价格回到基础价的速度；每小时的随机波动。 |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | 每位玩家每日在交易所的收入（权限阶梯，0 — 不限）；单次交易最大数量。 |
+| `market.per-map / disabled-maps` | `true / [hub]` | 每个地图有自己的价格；没有交易所的地图。 |
+| `exchange-market.yml`: `goods` | `auto` | 商品：`auto`、数字或 `{price, min-percent, max-percent, step}`。 |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | 箱子上方的橱窗：开关、价格文字、隐藏空商店、高度、大小、可见距离。 |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | 从 `/findshop` 传送（还需要权限）；冷却。 |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | `/findshop` 中的坐标；查看自己商店的命令。 |
+| `player-shops.server-signs` | `true` | 在 `/findshop` 中显示服务器的 `[Buy]` / `[Sell]` 告示牌，标注「服务器商店」。 |
+| `sell-chests.daily-limit` | `10000` | 硬性每日上限，玩家的所有箱子和魔杖共用。没有「无限」选项。 |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | 箱子出售间隔、`/sell` 价格的 %、每位玩家的箱子数、`/sellchest buy` 的价格（0 — 不出售）。 |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | 魔杖物品、次数（0 — 无限）、`/sell` 价格的 %、`/sellwand buy` 的价格。 |
+| `sell-chests.wand.claims` | `owner` | 魔杖在领地内的适用范围：`owner`、`members`、`never`、`any`。 |
+| `sell-chests.use-boosters` | `false` | 加成和活动是否提高此收入（上限仍然有效）。 |
+| `command-costs.commands.<command>` | `0` | 命令价格：`0` — 免费，`50`，`"5 rubies"`；`"kit vip"` — 仅限此参数。 |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | 从多少金额起要求再次输入（0 — 从不）；提示扣费；钱进入国库。 |
+| `votes.money / currency / commands` | `250 / "" / []` | 每次投票的钱和控制台命令。 |
+| `votes.streak / party` | `3, 7 / 50` | 连续多天的礼物；所有在线玩家的共同目标。 |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | `/vote` 中的网站；大厅中美元归属的地图；为离线玩家保留多少票。 |
+| `auto-balance.enabled / report-only` | `false / false` | 默认关闭；`report-only: true` — 只有报告，不做改变。 |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | 每日增长目标 %；容差；每日最大步长；收入变化的范围。 |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | 改变什么；按多少天计算增长；检查的小时。 |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | 「凭空出现」多少个会触发警报；检查频率。 |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | 警报时冻结玩家的钱；给不可堆叠的贵重物品加隐藏编号。 |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | 应税收入现在包括职业工资和自动出售箱（会自动加入你的列表）。 |
 
 <a id="prices-and-shop"></a>
 ## prices.yml 与 shop.yml

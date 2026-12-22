@@ -54,7 +54,9 @@ public final class MainMenu extends Feature {
             java.util.Map.entry("update", "⟳"), java.util.Map.entry("reload", "↻"), java.util.Map.entry("insurance", "☂"),
             java.util.Map.entry("account", "⚿"), java.util.Map.entry("goals", "⚑"), java.util.Map.entry("sell", "♻"),
             java.util.Map.entry("events", "✷"), java.util.Map.entry("mapmoney", "⇆"), java.util.Map.entry("referral", "☘"),
-            java.util.Map.entry("toprewards", "♕"), java.util.Map.entry("halloffame", "✪"));
+            java.util.Map.entry("toprewards", "♕"), java.util.Map.entry("halloffame", "✪"),
+            java.util.Map.entry("orders", "✍"), java.util.Map.entry("market", "↗"), java.util.Map.entry("findshop", "⌕"),
+            java.util.Map.entry("vote", "✔"), java.util.Map.entry("sellchest", "▣"), java.util.Map.entry("editor", "✎"));
 
     public MainMenu(IBEconomy plugin) {
         super(plugin);
@@ -101,7 +103,7 @@ public final class MainMenu extends Feature {
         List<Button> list = new ArrayList<>();
         for (String key : List.of("bank", "deposits", "pay", "history", "shop", "auction", "quests", "pass", "casino", "top", "daily", "mail",
                 "realty", "exchange", "bounty", "lottery", "insurance", "account", "goals", "sell", "events", "mapmoney", "referral",
-                "traders", "halloffame")) {
+                "traders", "halloffame", "orders", "market", "findshop", "sellchest", "vote")) {
             list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key.equals("traders") ? "open:traders" : key, key.equals("pay") ? "pay {player} {amount}" : "",
                     key.equals("pay") ? List.of("player", "amount") : List.of(), "", "", "", "", SYMBOLS.getOrDefault(key, "")));
         }
@@ -127,6 +129,11 @@ public final class MainMenu extends Feature {
         }
         return switch (Actions.base(action)) {
             case "shop" -> extras.shop().enabled();
+            case "orders" -> extras.orders().enabled();
+            case "market" -> extras.market().enabled();
+            case "findshop", "myshops" -> extras.playerShops().enabled();
+            case "vote" -> extras.votes().enabled() && extras.votes().ready();
+            case "sellchest" -> extras.sellChests().enabled();
             case "auction", "mail" -> extras.auction().enabled();
             case "quests" -> extras.quests().enabled();
             case "pass" -> extras.pass().enabled();

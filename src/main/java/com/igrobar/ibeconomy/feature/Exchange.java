@@ -147,11 +147,20 @@ public final class Exchange {
                     if (this.plugin.noIncome(player, to, to.storageGroup(target))) {
                         return;
                     }
+                    // 1.5.0: обе валюты «по картам» — деньги одной карты на другую не уходят / both currencies are per map — money stays on its map
+                    if (from.perWorldGroup() && to.perWorldGroup() && !target.equalsIgnoreCase(here)) {
+                        this.send(sender, "exchange-same-map", "%map%", this.plugin.groupDisplayName(here, sender));
+                        return;
+                    }
                     if (to.perWorldGroup() && !target.equalsIgnoreCase(here) && !exchange.creditMaps(to).contains(target)) {
                         this.send(sender, "unknown-map", "%input%", args[3], "%maps%", String.join(", ", exchange.shortNames(exchange.creditMaps(to))));
                         return;
                     }
                 } else if (this.plugin.noIncome(to, to.storageGroup(here))) {
+                    if (from.perWorldGroup()) {
+                        this.plugin.noIncome(player, to, to.storageGroup(here));
+                        return;
+                    }
                     exchange.offerMaps(player, label, args, to);
                     return;
                 }

@@ -1,0 +1,660 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.config.ConfigEdit;
+import com.igrobar.ibeconomy.util.Money;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.File;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+/**
+ * 1.5.0: редактор в игре (/ibe editor): цены /sell, товары торговцев, наборы, биржа, платные команды и включение функций —
+ * мышкой, без yml. Файлы правятся построчно: комментарии и остальные значения остаются.
+ * 1.5.0: the in-game editor (/ibe editor): /sell prices, trader goods, kits, the market, paid commands and switching features —
+ * with the mouse, no yml. Files are edited line by line: comments and every other value stay.
+ */
+public final class Editor {
+    private final IBEconomy plugin;
+
+    Editor(IBEconomy plugin) {
+        this.plugin = plugin;
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private String text(Player player, String key, Object... placeholders) {
+        return this.plugin.lang().get(player, key, placeholders);
+    }
+
+    private List<String> lines(Player player, String key, Object... placeholders) {
+        return List.of(this.text(player, key, placeholders).split("\n"));
+    }
+
+    private void ask(Player player, String key, Consumer<String> action, Object... placeholders) {
+        player.closeInventory();
+        this.plugin.extras().chatInput().ask(player, key, action, placeholders);
+    }
+
+    private File file(String name) {
+        return new File(this.plugin.getDataFolder(), name);
+    }
+
+    /** Записать настройку и сказать об этом. / Write a setting and report it. */
+    private boolean write(Player player, String name, String rendered, String... path) {
+        try {
+            ConfigEdit.set(this.file(name), rendered, path);
+            this.plugin.getLogger().info("Editor: " + player.getName() + " set " + name + " " + String.join(".", path) + " = " + rendered);
+            return true;
+        } catch (IOException exception) {
+            this.plugin.lang().send(player, "error", "%error%", name + ": " + exception.getMessage());
+            return false;
+        }
+    }
+
+    /** Меню-список с рамкой, страницами и кнопкой «Назад». / A framed list menu with pages and a "Back" button. */
+    private Menu list(Player player, String title, int page, int pages, IntConsumer open, Consumer<Player> back) {
+        Menu menu = new Menu(6, title);
+        this.plugin.extras().auction().frame(menu, Material.PURPLE_STAINED_GLASS_PANE);
+        Paging.buttons(this.plugin, player, menu, page, pages, open);
+        menu.set(45, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> back.accept(click.player()));
+        menu.set(8, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        return menu;
+    }
+
+    private static int pages(int size) {
+        return Math.max(1, (size + Auction.INNER.length - 1) / Auction.INNER.length);
+    }
+
+    private static int page(int page, int size) {
+        return Math.max(0, Math.min(page, pages(size) - 1));
+    }
+
+    // ------------------------------------------------------------------ main
+
+    public void open(Player player) {
+        Menu menu = new Menu(4, this.text(player, "ed-title"));
+        menu.set(10, Menu.item(Material.HOPPER, this.text(player, "ed-prices"), this.lines(player, "ed-prices-lore")), click -> this.prices(click.player(), 0, "", null));
+        menu.set(11, Menu.item(Material.VILLAGER_SPAWN_EGG, this.text(player, "ed-traders"), this.lines(player, "ed-traders-lore")), click -> this.traders(click.player(), 0));
+        menu.set(12, Menu.item(Material.CHEST, this.text(player, "ed-kits"), this.lines(player, "ed-kits-lore")), click -> this.kits(click.player(), 0));
+        menu.set(13, Menu.item(Material.GOLD_INGOT, this.text(player, "ed-market"), this.lines(player, "ed-market-lore")), click -> this.market(click.player(), 0));
+        menu.set(14, Menu.item(Material.COMMAND_BLOCK, this.text(player, "ed-commands"), this.lines(player, "ed-commands-lore")), click -> this.commands(click.player(), 0));
+        menu.set(15, Menu.item(Material.LEVER, this.text(player, "ed-features"), this.lines(player, "ed-features-lore")), click -> this.features(click.player(), 0));
+        menu.set(16, Menu.item(Material.NETHER_STAR, this.text(player, "ed-setup"), this.lines(player, "ed-setup-lore")), click -> this.plugin.extras().setup().open(click.player()));
+        menu.set(22, Menu.item(Material.WRITABLE_BOOK, this.text(player, "ed-language", "%now%", this.plugin.extras().setup().language(player, this.language())),
+                this.lines(player, "setup-language-lore")), click -> this.languages(click.player()));
+        menu.set(31, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ language
+
+    /** auto — у каждого свой, иначе один язык для всех. / auto — everyone their own, otherwise one language for all. */
+    private String language() {
+        return this.plugin.settings().perPlayerLanguage ? "auto" : com.igrobar.ibeconomy.config.Lang.normalize(this.plugin.settings().language);
+    }
+
+    /** Список языков: клик меняет язык плагина сразу. / The language list: a click changes the plugin's language at once. */
+    public static List<String> languageIds() {
+        return SetupWizard.LANGUAGES;
+    }
+
+    public void openLanguages(Player player) {
+        this.languages(player);
+    }
+
+    private void languages(Player player) {
+        Menu menu = new Menu(4, this.text(player, "ed-language", "%now%", this.plugin.extras().setup().language(player, this.language())));
+        int[] slots = {4, 10, 11, 12, 13, 14, 15, 16, 21, 22, 23};
+        String now = this.language();
+        for (int i = 0; i < SetupWizard.LANGUAGES.size() && i < slots.length; i++) {
+            String id = SetupWizard.LANGUAGES.get(i);
+            boolean chosen = id.equals(now);
+            menu.set(slots[i], Menu.item(chosen ? Material.LIME_DYE : id.equals("auto") ? Material.PLAYER_HEAD : Material.BOOK,
+                    Text.color(chosen ? "&a▶ " : "&e") + this.plugin.extras().setup().language(player, id),
+                    id.equals("auto") ? this.lines(player, "setup-language-lore") : List.of()), click -> {
+                this.setLanguage(click.player(), id);
+                this.languages(click.player());
+            });
+        }
+        menu.set(27, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.open(click.player()));
+        menu.set(31, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        menu.open(player);
+    }
+
+    /** /ibe language ru | auto; false — такого языка нет. / false — no such language. */
+    public boolean setLanguage(org.bukkit.command.CommandSender sender, String input) {
+        String id = input.trim().toLowerCase(Locale.ROOT);
+        if (!SetupWizard.LANGUAGES.contains(id)) {
+            return false;
+        }
+        try {
+            ConfigEdit.set(this.file("config.yml"), String.valueOf(id.equals("auto")), "use-player-language");
+            if (!id.equals("auto")) {
+                ConfigEdit.set(this.file("config.yml"), id, "language");
+            }
+        } catch (IOException exception) {
+            this.plugin.lang().send(sender, "error", "%error%", "config.yml: " + exception.getMessage());
+            return true;
+        }
+        this.plugin.audit(sender.getName() + " set the plugin language: " + id);
+        this.plugin.reload();
+        this.plugin.lang().send(sender, "language-set", "%language%", sender instanceof Player player ? this.plugin.extras().setup().language(player, id) : id);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ prices.yml
+
+    /** map = null — раздел default (все карты). / map = null — the default section (every map). */
+    private void prices(Player player, int page, String search, String map) {
+        SellShop sell = this.plugin.extras().sell();
+        List<Material> all = new ArrayList<>();
+        String wanted = search.toLowerCase(Locale.ROOT).replace(' ', '_');
+        for (String name : Materials.names()) {
+            if (name.contains(wanted)) {
+                all.add(Material.matchMaterial(name));
+            }
+        }
+        int at = page(page, all.size());
+        String mapName = map == null ? this.text(player, "ed-all-maps") : this.plugin.groupDisplayName(map, player);
+        Menu menu = this.list(player, this.text(player, "ed-prices-title", "%map%", mapName), at, pages(all.size()),
+                next -> this.prices(player, next, search, map), this::open);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
+            Material material = all.get(at * Auction.INNER.length + i);
+            BigDecimal own = sell.own(material, map);
+            BigDecimal price = own != null ? own : sell.own(material, null);
+            String shown = price == null || price.signum() <= 0 ? this.text(player, "ed-not-bought") : sell.currency().format(price);
+            menu.set(Auction.INNER[i], Menu.item(material, Text.color("&e") + Auction.itemName(new ItemStack(material)),
+                    this.lines(player, "ed-price-lore", "%price%", shown)), click -> {
+                String[] path = map == null ? new String[] {"default", material.name()} : new String[] {"maps", sell.mapKey(map), material.name()};
+                if (click.right()) {
+                    if (this.write(player, "prices.yml", click.shift() ? null : "0", path)) {
+                        this.reload(sell);
+                    }
+                    this.prices(click.player(), at, search, map);
+                    return;
+                }
+                this.ask(click.player(), "ed-ask-price", input -> {
+                    BigDecimal value = input.equals("0") ? BigDecimal.ZERO : Money.parse(input);
+                    if (value == null || value.signum() < 0) {
+                        this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+                    } else if (this.write(player, "prices.yml", value.toPlainString(), path)) {
+                        this.reload(sell);
+                    }
+                    this.prices(player, at, search, map);
+                }, "%item%", Auction.itemName(new ItemStack(material)));
+            });
+        }
+        menu.set(4, Menu.item(Material.SPYGLASS, this.text(player, "ah-search"), this.lines(player, "ah-search-lore", "%search%", search.isEmpty() ? "-" : search)), click -> {
+            if (click.right()) {
+                this.prices(click.player(), 0, "", map);
+            } else {
+                this.ask(click.player(), "ah-search-ask", input -> this.prices(player, 0, input, map));
+            }
+        });
+        List<String> maps = this.plugin.extras().auction().realMaps();
+        menu.set(5, Menu.item(Material.MAP, this.text(player, "ed-map", "%map%", mapName), this.lines(player, "ed-map-lore")), click -> {
+            int index = map == null ? 0 : maps.indexOf(map) + 1;
+            this.prices(click.player(), at, search, index >= maps.size() ? null : maps.get(index));
+        });
+        menu.open(player);
+    }
+
+    private void reload(Feature feature) {
+        feature.load(this.plugin.getConfig());
+    }
+
+    // ------------------------------------------------------------------ traders
+
+    private void traders(Player player, int page) {
+        Traders traders = this.plugin.extras().traders();
+        List<String[]> keys = new ArrayList<>();
+        for (String id : traders.presetIds()) {
+            if (traders.offersOf(id, true) != null) {
+                keys.add(new String[] {id, "p"});
+            }
+        }
+        for (String id : traders.ids()) {
+            // торговцы на заготовке правятся вместе с ней / traders linked to a preset are edited with it
+            Traders.Trader trader = traders.get(id);
+            if (trader != null && trader.mode.equals("shop") && trader.shop.isEmpty()) {
+                keys.add(new String[] {id, ""});
+            }
+        }
+        int at = page(page, keys.size());
+        Menu menu = this.list(player, this.text(player, "ed-traders"), at, pages(keys.size()), next -> this.traders(player, next), this::open);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < keys.size(); i++) {
+            String[] key = keys.get(at * Auction.INNER.length + i);
+            boolean preset = !key[1].isEmpty();
+            List<Traders.Offer> offers = traders.offersOf(key[0], preset);
+            menu.set(Auction.INNER[i], Menu.item(preset ? Material.EMERALD : Material.VILLAGER_SPAWN_EGG, Text.color("&e") + key[0],
+                    this.lines(player, preset ? "ed-preset-lore" : "ed-trader-lore", "%count%", String.valueOf(offers.size()))),
+                    click -> this.offers(click.player(), key[0], preset, 0));
+        }
+        menu.open(player);
+    }
+
+    private void offers(Player player, String id, boolean preset, int page) {
+        Traders traders = this.plugin.extras().traders();
+        List<Traders.Offer> offers = traders.offersOf(id, preset);
+        if (offers == null) {
+            this.traders(player, 0);
+            return;
+        }
+        int at = page(page, offers.size());
+        Menu menu = this.list(player, this.text(player, "ed-offers-title", "%name%", id), at, pages(offers.size()),
+                next -> this.offers(player, id, preset, next), who -> this.traders(who, 0));
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < offers.size(); i++) {
+            Traders.Offer offer = offers.get(at * Auction.INNER.length + i);
+            menu.set(Auction.INNER[i], this.offerIcon(player, offer, "ed-offer-lore"), click -> {
+                if (click.right() && click.shift()) {
+                    offers.remove(offer);
+                    traders.edited(id, preset, true);
+                    this.offers(click.player(), id, preset, at);
+                } else {
+                    this.offer(click.player(), id, preset, offer, at);
+                }
+            });
+        }
+        menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-add-hand-lore")), click -> {
+            ItemStack hand = click.player().getInventory().getItemInMainHand();
+            if (hand.getType().isAir()) {
+                this.plugin.lang().send(click.player(), "ah-empty-hand");
+                return;
+            }
+            Traders.Offer offer = new Traders.Offer();
+            offer.item = DupeWatch.clean(hand.clone());
+            offer.item.setAmount(1);
+            offer.amount = hand.getAmount();
+            BigDecimal worth = this.plugin.extras().sell().price(hand.getType(), this.plugin.service().groupOf(player.getUniqueId()));
+            // цена сразу разумная: вдвое дороже /sell / a sane price at once: twice the /sell price
+            offer.buy = worth == null ? BigDecimal.TEN : worth.multiply(BigDecimal.valueOf(2L * offer.amount)).setScale(2, java.math.RoundingMode.UP);
+            offers.add(offer);
+            traders.edited(id, preset, false);
+            this.offer(click.player(), id, preset, offer, Integer.MAX_VALUE);
+        });
+        menu.open(player);
+    }
+
+    private ItemStack offerIcon(Player player, Traders.Offer offer, String key) {
+        ItemStack icon = offer.item.clone();
+        icon.setAmount(Math.max(1, Math.min(icon.getMaxStackSize(), offer.amount)));
+        ItemMeta meta = icon.getItemMeta();
+        if (meta != null) {
+            meta.setLore(this.lines(player, key, "%amount%", String.valueOf(offer.amount), "%buy%", this.amount(player, offer.buy), "%sell%", this.amount(player, offer.sell),
+                    "%stock%", offer.stock < 0 ? "∞" : String.valueOf(offer.stock), "%limit%", offer.dailyLimit <= 0 ? "∞" : String.valueOf(offer.dailyLimit)));
+            icon.setItemMeta(meta);
+        }
+        return icon;
+    }
+
+    private String amount(Player player, BigDecimal price) {
+        return price.signum() <= 0 ? this.text(player, "ed-off") : price.stripTrailingZeros().toPlainString();
+    }
+
+    private void offer(Player player, String id, boolean preset, Traders.Offer offer, int back) {
+        Traders traders = this.plugin.extras().traders();
+        Menu menu = new Menu(4, this.text(player, "ed-offers-title", "%name%", id));
+        menu.set(4, this.offerIcon(player, offer, "ed-offer-info"), null);
+        Runnable again = () -> {
+            traders.edited(id, preset, false);
+            this.offer(player, id, preset, offer, back);
+        };
+        menu.set(10, Menu.item(Material.LIME_DYE, this.text(player, "ed-offer-buy", "%value%", this.amount(player, offer.buy)), this.lines(player, "ed-click-number")),
+                click -> this.number(player, offer.buy, value -> offer.buy = value, again));
+        menu.set(11, Menu.item(Material.GOLD_NUGGET, this.text(player, "ed-offer-sell", "%value%", this.amount(player, offer.sell)), this.lines(player, "ed-click-number")),
+                click -> this.number(player, offer.sell, value -> offer.sell = value, again));
+        menu.set(12, Menu.item(Material.CHEST, this.text(player, "ed-offer-amount", "%value%", String.valueOf(offer.amount)), this.lines(player, "ed-click-number")),
+                click -> this.number(player, BigDecimal.valueOf(offer.amount), value -> offer.amount = Math.max(1, Math.min(2304, value.intValue())), again));
+        menu.set(13, Menu.item(Material.BARREL, this.text(player, "ed-offer-stock", "%value%", offer.stock < 0 ? "∞" : String.valueOf(offer.stock)),
+                this.lines(player, "ed-click-zero")), click -> this.number(player, BigDecimal.valueOf(offer.stock), value -> offer.stock = value.signum() == 0 ? -1 : value.intValue(), again));
+        menu.set(14, Menu.item(Material.CLOCK, this.text(player, "ed-offer-restock", "%value%", String.valueOf(offer.restockMinutes)), this.lines(player, "ed-click-number")),
+                click -> this.number(player, BigDecimal.valueOf(offer.restockMinutes), value -> offer.restockMinutes = Math.max(1, value.intValue()), again));
+        menu.set(15, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-offer-limit", "%value%", offer.dailyLimit <= 0 ? "∞" : String.valueOf(offer.dailyLimit)),
+                this.lines(player, "ed-click-zero")), click -> this.number(player, BigDecimal.valueOf(offer.dailyLimit), value -> offer.dailyLimit = value.intValue(), again));
+        menu.set(16, Menu.item(Material.NAME_TAG, this.text(player, "ed-permission", "%value%", offer.permission.isEmpty() ? "-" : offer.permission),
+                this.lines(player, "ed-permission-lore")), click -> {
+            if (click.right()) {
+                offer.permission = "";
+                again.run();
+            } else {
+                this.ask(player, "ed-ask-text", input -> {
+                    offer.permission = input;
+                    again.run();
+                });
+            }
+        });
+        menu.set(27, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.offers(click.player(), id, preset, back));
+        menu.set(35, Menu.item(Material.LAVA_BUCKET, this.text(player, "ed-delete"), this.lines(player, "ed-delete-lore")), click -> {
+            if (click.shift()) {
+                List<Traders.Offer> offers = traders.offersOf(id, preset);
+                if (offers != null) {
+                    offers.remove(offer);
+                }
+                traders.edited(id, preset, true);
+                this.offers(click.player(), id, preset, back);
+            }
+        });
+        menu.open(player);
+    }
+
+    private void number(Player player, BigDecimal now, Consumer<BigDecimal> action, Runnable after) {
+        this.ask(player, "ed-ask-number", input -> {
+            BigDecimal value = input.equals("0") ? BigDecimal.ZERO : Money.parse(input);
+            if (value == null || value.signum() < 0) {
+                this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+            } else {
+                action.accept(value);
+            }
+            after.run();
+        }, "%now%", now.stripTrailingZeros().toPlainString());
+    }
+
+    // ------------------------------------------------------------------ kits
+
+    private void kits(Player player, int page) {
+        JoinKits kits = this.plugin.extras().joinKits();
+        List<String> ids = kits.ids();
+        int at = page(page, ids.size());
+        Menu menu = this.list(player, this.text(player, "ed-kits"), at, pages(ids.size()), next -> this.kits(player, next), this::open);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < ids.size(); i++) {
+            String id = ids.get(at * Auction.INNER.length + i);
+            ConfigurationSection kit = kits.kit(id);
+            ConfigurationSection items = kit.getConfigurationSection("items");
+            menu.set(Auction.INNER[i], Menu.item(kit.getBoolean("enabled", true) ? Material.CHEST : Material.GRAY_DYE, Text.color("&e") + id,
+                    this.lines(player, "ed-kit-lore", "%count%", String.valueOf(items == null ? 0 : items.getKeys(false).size()),
+                            "%price%", kit.getString("price", "0"), "%hours%", kit.getString("repeat-hours", "0"))), click -> this.kit(click.player(), id));
+        }
+        menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-kit-new"), this.lines(player, "ed-kit-new-lore")), click -> this.ask(click.player(), "ed-ask-text", input -> {
+            String id = input.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_");
+            if (kits.kit(id) == null) {
+                ConfigurationSection kit = kits.create(id);
+                kit.set("enabled", true);
+                kit.set("name", "&e" + input);
+                kit.set("on-join", false);
+                kit.set("claim", true);
+                kit.set("repeat-hours", 24);
+                kit.set("worlds", List.of("*"));
+                kits.store();
+            }
+            this.kit(player, id);
+        }));
+        menu.open(player);
+    }
+
+    private void toggle(Player player, Menu menu, int slot, ConfigurationSection kit, String key, boolean fallback, String title) {
+        boolean on = kit.getBoolean(key, fallback);
+        menu.set(slot, Menu.item(on ? Material.LIME_DYE : Material.GRAY_DYE, this.text(player, title, "%value%", this.text(player, on ? "ed-on" : "ed-off")),
+                this.lines(player, "ed-click-toggle")), click -> {
+            kit.set(key, !on);
+            this.plugin.extras().joinKits().store();
+            this.kit(click.player(), kit.getName());
+        });
+    }
+
+    private void kit(Player player, String id) {
+        JoinKits kits = this.plugin.extras().joinKits();
+        ConfigurationSection kit = kits.kit(id);
+        if (kit == null) {
+            this.kits(player, 0);
+            return;
+        }
+        Menu menu = new Menu(6, this.text(player, "ed-offers-title", "%name%", id));
+        ConfigurationSection items = kit.getConfigurationSection("items");
+        int slot = 0;
+        if (items != null) {
+            for (String key : items.getKeys(false)) {
+                ConfigurationSection item = items.getConfigurationSection(key);
+                ItemStack icon = item == null || slot >= 36 ? null : kits.item(player, item);
+                if (icon == null) {
+                    continue;
+                }
+                ItemMeta meta = icon.getItemMeta();
+                if (meta != null) {
+                    List<String> lore = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
+                    lore.add(this.text(player, "ed-remove-hint"));
+                    meta.setLore(lore);
+                    icon.setItemMeta(meta);
+                }
+                menu.set(slot++, icon, click -> {
+                    if (click.right() && click.shift()) {
+                        items.set(key, null);
+                        kits.store();
+                        this.kit(click.player(), id);
+                    }
+                });
+            }
+        }
+        this.toggle(player, menu, 36, kit, "enabled", true, "ed-kit-enabled");
+        this.toggle(player, menu, 37, kit, "on-join", true, "ed-kit-join");
+        this.toggle(player, menu, 38, kit, "claim", true, "ed-kit-claim");
+        this.toggle(player, menu, 39, kit, "per-map", false, "ed-kit-map");
+        Runnable again = () -> {
+            kits.store();
+            this.kit(player, id);
+        };
+        menu.set(41, Menu.item(Material.GOLD_INGOT, this.text(player, "ed-kit-price", "%value%", kit.getString("price", "0") + " " + kit.getString("currency", "")),
+                this.lines(player, "ed-kit-price-lore")), click -> this.ask(player, "ed-ask-cost", input -> {
+            CommandCosts.Cost cost = this.plugin.extras().commandCosts().parse(input);
+            if (cost == null) {
+                this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+            } else {
+                kit.set("price", cost.amount().doubleValue());
+                kit.set("currency", input.contains(" ") ? cost.currency().id() : null);
+            }
+            again.run();
+        }));
+        menu.set(42, Menu.item(Material.CLOCK, this.text(player, "ed-kit-hours", "%value%", kit.getString("repeat-hours", "0")), this.lines(player, "ed-kit-hours-lore")),
+                click -> this.ask(player, "ed-ask-number", input -> {
+                    try {
+                        kit.set("repeat-hours", Double.parseDouble(input.replace(',', '.')));
+                    } catch (NumberFormatException exception) {
+                        this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+                    }
+                    again.run();
+                }, "%now%", kit.getString("repeat-hours", "0")));
+        String permission = kit.getString("permission", "");
+        menu.set(43, Menu.item(Material.NAME_TAG, this.text(player, "ed-permission", "%value%", permission == null || permission.isEmpty() ? "-" : permission),
+                this.lines(player, "ed-permission-lore")), click -> {
+            if (click.right()) {
+                kit.set("permission", "");
+                again.run();
+            } else {
+                this.ask(player, "ed-ask-text", input -> {
+                    kit.set("permission", input);
+                    again.run();
+                });
+            }
+        });
+        menu.set(45, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.kits(click.player(), 0));
+        menu.set(48, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-kit-hand-lore")), click -> {
+            ItemStack hand = player.getInventory().getItemInMainHand();
+            if (hand.getType().isAir()) {
+                this.plugin.lang().send(player, "ah-empty-hand");
+                return;
+            }
+            kits.addItem(kit, hand, -1);
+            again.run();
+        });
+        menu.set(49, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-kit-inventory"), this.lines(player, "ed-kit-inventory-lore")), click -> {
+            if (!click.shift()) {
+                return;
+            }
+            kit.set("items", null);
+            ItemStack[] contents = player.getInventory().getContents();
+            for (int i = 0; i < contents.length; i++) {
+                if (contents[i] != null && !contents[i].getType().isAir()) {
+                    kits.addItem(kit, contents[i], i);
+                }
+            }
+            again.run();
+        });
+        menu.set(53, Menu.item(Material.LAVA_BUCKET, this.text(player, "ed-delete"), this.lines(player, "ed-delete-lore")), click -> {
+            if (click.shift()) {
+                kits.delete(id);
+                this.kits(click.player(), 0);
+            }
+        });
+        menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ exchange-market.yml
+
+    private void market(Player player, int page) {
+        Market market = this.plugin.extras().market();
+        List<Market.Good> goods = new ArrayList<>(market.goods().values());
+        goods.sort(java.util.Comparator.comparing(good -> good.material().name()));
+        int at = page(page, goods.size());
+        String group = this.plugin.service().groupOf(player.getUniqueId());
+        Menu menu = this.list(player, this.text(player, "ed-market"), at, pages(goods.size()), next -> this.market(player, next), this::open);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < goods.size(); i++) {
+            Market.Good good = goods.get(at * Auction.INNER.length + i);
+            BigDecimal base = market.base(good, group);
+            menu.set(Auction.INNER[i], Menu.item(good.material(), Text.color("&e") + Auction.itemName(new ItemStack(good.material())),
+                    this.lines(player, "ed-good-lore", "%price%", (base == null ? "-" : market.currency().format(base)) + (good.base() == null ? " (auto)" : ""))), click -> {
+                if (click.right()) {
+                    if (click.shift() && this.write(player, "exchange-market.yml", null, "goods", good.material().name())) {
+                        this.reload(market);
+                        this.market(player, at);
+                    }
+                    return;
+                }
+                this.ask(player, "ed-ask-good", input -> {
+                    BigDecimal value = Money.parse(input);
+                    if (!input.equalsIgnoreCase("auto") && (value == null || value.signum() <= 0)) {
+                        this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+                    } else {
+                        String rendered = value == null ? "auto" : value.toPlainString();
+                        boolean section = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(market.goodsFile())
+                                .isConfigurationSection("goods." + good.material().name());
+                        if (section ? this.write(player, "exchange-market.yml", rendered, "goods", good.material().name(), "price")
+                                : this.write(player, "exchange-market.yml", rendered, "goods", good.material().name())) {
+                            this.reload(market);
+                        }
+                    }
+                    this.market(player, at);
+                });
+            });
+        }
+        menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-good-hand-lore")), click -> {
+            Material material = player.getInventory().getItemInMainHand().getType();
+            if (material.isAir()) {
+                this.plugin.lang().send(player, "ah-empty-hand");
+            } else if (!market.goods().containsKey(material) && this.write(player, "exchange-market.yml", "auto", "goods", material.name())) {
+                this.reload(market);
+                this.market(player, at);
+            }
+        });
+        menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ command-costs
+
+    private void commands(Player player, int page) {
+        ConfigurationSection section = this.plugin.getConfig().getConfigurationSection("command-costs.commands");
+        List<String> names = section == null ? List.of() : new ArrayList<>(section.getKeys(false));
+        CommandCosts costs = this.plugin.extras().commandCosts();
+        int at = page(page, names.size());
+        Menu menu = this.list(player, this.text(player, "ed-commands"), at, pages(names.size()), next -> this.commands(player, next), this::open);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < names.size(); i++) {
+            String name = names.get(at * Auction.INNER.length + i);
+            CommandCosts.Cost cost = costs.parse(section.getString(name));
+            boolean paid = cost != null && cost.amount().signum() > 0;
+            menu.set(Auction.INNER[i], Menu.item(paid ? Material.GOLD_NUGGET : Material.MAP, Text.color("&e/") + name,
+                    this.lines(player, "ed-command-lore", "%price%", paid ? cost.currency().format(cost.amount()) : this.text(player, "ed-free"))), click -> {
+                if (click.right()) {
+                    this.cost(player, name, "0");
+                    this.commands(player, at);
+                    return;
+                }
+                this.ask(player, "ed-ask-cost", input -> {
+                    if (costs.parse(input) == null) {
+                        this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+                    } else {
+                        this.cost(player, name, input);
+                    }
+                    this.commands(player, at);
+                });
+            });
+        }
+        menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-command-new"), this.lines(player, "ed-command-new-lore")), click -> this.ask(player, "ed-ask-command", input -> {
+            // «kit vip 5 rubies»: цена — с первого числа / the price starts at the first number
+            java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^/?([^0-9][^=]*?)\\s+([0-9][^\\s]*(?:\\s+\\S+)?)$").matcher(input.trim());
+            if (!matcher.matches() || costs.parse(matcher.group(2)) == null) {
+                this.plugin.lang().send(player, "invalid-amount", "%input%", input);
+            } else {
+                this.cost(player, matcher.group(1).toLowerCase(Locale.ROOT), matcher.group(2));
+            }
+            this.commands(player, at);
+        }));
+        menu.open(player);
+    }
+
+    private void cost(Player player, String name, String price) {
+        if (this.write(player, "config.yml", price.matches("[0-9.]+") ? price : ConfigEdit.quote(price), "command-costs", "commands", name)) {
+            this.plugin.reloadConfig();
+            this.reload(this.plugin.extras().commandCosts());
+        }
+    }
+
+    // ------------------------------------------------------------------ features
+
+    /** Функции с выключателем enabled в config.yml. / Features with an enabled switch in config.yml. */
+    List<Feature> switches() {
+        List<Feature> all = new ArrayList<>();
+        for (Feature feature : this.plugin.extras().all()) {
+            if (this.plugin.getConfig().isConfigurationSection(feature.path()) && this.plugin.getConfig().isBoolean(feature.path() + ".enabled")) {
+                all.add(feature);
+            }
+        }
+        return all;
+    }
+
+    /** Список функций: название, что делает, раздел конфига, команды. / The feature list: name, what it does, config section, commands. */
+    Menu switchList(Player player, int page, IntConsumer open, Consumer<Player> back, java.util.function.Predicate<Feature> value,
+            java.util.function.Predicate<Feature> pending, Consumer<Feature> toggle) {
+        List<Feature> all = this.switches();
+        int at = page(page, all.size());
+        Menu menu = this.list(player, this.text(player, "ed-features"), at, pages(all.size()), open, back);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
+            Feature feature = all.get(at * Auction.INNER.length + i);
+            boolean on = value.test(feature);
+            String about = this.text(player, "feat-" + feature.path());
+            String[] parts = about.equals("feat-" + feature.path()) ? new String[] {feature.path()} : about.split("\n");
+            List<String> lore = new ArrayList<>(List.of(parts).subList(1, parts.length));
+            lore.add(Text.color("&8" + feature.path()));
+            lore.add("");
+            List<String> names = feature.registered.stream().map(command -> "/" + command.getName()).toList();
+            lore.addAll(this.lines(player, "ed-feature-lore", "%value%", this.text(player, on ? "ed-on" : "ed-off"), "%commands%", names.isEmpty() ? "-" : String.join(" ", names)));
+            if (pending.test(feature)) {
+                lore.addAll(this.lines(player, "setup-feature-pending"));
+            }
+            menu.set(Auction.INNER[i], Menu.item(on ? Material.LIME_DYE : Material.GRAY_DYE, Text.color((on ? "&a" : "&c") + parts[0]), lore), click -> toggle.accept(feature));
+        }
+        return menu;
+    }
+
+    private void features(Player player, int page) {
+        this.switchList(player, page, next -> this.features(player, next), this::open, Feature::enabled, feature -> false, feature -> {
+            boolean on = feature.enabled();
+            List<String> path = new ArrayList<>(List.of(feature.path().split("\\.")));
+            path.add("enabled");
+            if (this.write(player, "config.yml", String.valueOf(!on), path.toArray(new String[0]))) {
+                this.plugin.audit(player.getName() + " turned " + feature.path() + (on ? " off" : " on"));
+                this.plugin.reload();
+            }
+            this.features(player, page);
+        }).open(player);
+    }
+
+}

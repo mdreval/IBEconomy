@@ -130,6 +130,28 @@ public final class MainCommand extends BaseCommand {
             }
             case "holo", "hologram", "holograms" -> this.plugin.extras().holograms().handle(sender, label + " holo",
                     java.util.Arrays.copyOfRange(args, 1, args.length));
+            case "language", "lang" -> {
+                // 1.5.0: язык плагина одной командой / the plugin's language with one command
+                if (args.length > 1) {
+                    if (!this.plugin.extras().editor().setLanguage(sender, args[1])) {
+                        this.send(sender, "language-usage", "%label%", label);
+                    }
+                } else if (sender instanceof Player player) {
+                    this.plugin.extras().editor().openLanguages(player);
+                } else {
+                    this.send(sender, "language-usage", "%label%", label);
+                }
+            }
+            case "editor", "edit", "setup", "wizard" -> {
+                // 1.5.0: правка цен, наборов и функций мышкой; мастер первой настройки / the in-game editor; the setup wizard
+                if (!(sender instanceof Player player)) {
+                    this.send(sender, "players-only");
+                } else if (action.startsWith("edit")) {
+                    this.plugin.extras().editor().open(player);
+                } else {
+                    this.plugin.extras().setup().open(player);
+                }
+            }
             case "menu" -> {
                 if (sender instanceof Player player) {
                     com.igrobar.ibeconomy.feature.AdminMenu.openPlayers(this.plugin, player);
@@ -569,10 +591,13 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome");
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "setup", "language");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));
+        }
+        if (args[0].equalsIgnoreCase("language") || args[0].equalsIgnoreCase("lang")) {
+            return args.length == 2 ? com.igrobar.ibeconomy.extra.Editor.languageIds() : List.of();
         }
         if (args[0].equalsIgnoreCase("open")) {
             if (args.length == 2) {

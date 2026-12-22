@@ -33,6 +33,8 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | [Madenler](#mines) · [/sell](#sell) · [Sıralama ödülleri](#top-rewards) | | **17. [Kumarhane](#casino)** · [Oyunlar](#casino-games) · [Sınırlar](#casino-limits) · [Slotlar](#casino-slots) |
 | **18. [Açık artırma ve posta](#auction)** · [Posta ve paketler](#mail) | **19. [Görevler](#quests)** · **20. [Sezon kartı](#season-pass)** | **21. [Ekonomi etkinlikleri](#economy-events)** |
 | **22. [Ana menü](#main-menu)** · **23. [Özel menüler (DeluxeMenus yerine)](#custom-menus)** | **24. [Meslekler](#jobs)** · **25. [Güçlendiriciler](#boosters)** | **26. [Sıralama heykelleri](#top-statues)** · **27. [Menü eşyaları](#menu-items)** · **28. [Kitler: girişte, komutla ve tıklayarak](#join-kits)** |
+| **29. [Kurulum sihirbazı](#setup-wizard)** · **30. [Oyun içi düzenleyici](#editor)** | **31. [Alım siparişleri](#orders)** · **32. [Borsa ve fiyat geçmişi](#market)** | **33. [Oyuncu dükkânları: vitrin ve arama](#player-shops)** · **34. [Satış sandığı ve asası](#sell-chests)** |
+| **35. [Ücretli komutlar](#command-costs)** · **36. [Oy ödülleri](#votes)** | **37. [Otomatik denge](#auto-balance)** | **38. [Dupe takibi](#dupe-watch)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -263,7 +265,9 @@ Eski sıralamalar: `/halloffame anarchy`, `/halloffame anarchy 2`, `/baltop anar
 3. Kırmızı/yeşil yün sizin onayınızdır; her değişiklik ikisini de sıfırlar.
 4. Takas yalnızca **ikisi de** onaylayınca olur. Pencereyi kapatmak, çıkmak veya sunucunun durması herkese kendi eşyasını geri verir.
 
-Para takas anında yeniden kontrol edilir; `/pay` ile aynı korumalar geçerlidir. `trade.max-distance: 32` (0 — her yerden, para için aynı harita gerekir).
+Para takas anında yeniden kontrol edilir; `/pay` ile aynı korumalar geçerlidir. `trade.max-distance: 32` (`0` — aynı haritanın her yerinde).
+
+`trade.same-map: true` — iki oyuncu da aynı haritada olmalıdır. Biri başka haritaya giderse takas iptal olur ve eşyalar kendi haritasında geri verilir.
 
 <p align="center"><a href="images/gallery/1.1.2-trade.png"><img src="images/gallery/1.1.2-trade.png" width="620"></a><br><sub>Düğmeli istek, pencerenin iki yarısı, ikisi de onaylar</sub></p>
 
@@ -898,6 +902,8 @@ Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritad
 | `custom` | kendi hologramın: yalnızca başlığın ve satırların, her renk, animasyon ve arka plan | `/ibholo create old custom` |
 | `world-survival` · `world-anarchy` | portalların üstüne hazır tabelalar: yeşil Hayatta Kalma · kırmızı Anarşi, metinler her dilde | `/ibholo create surv world-survival` |
 | `world-hub` | **kişisel** hub tabelası: karşılama, toplam ve her haritada çevrimiçi oyuncu | `/ibholo create hubinfo world-hub` |
+| `market` | 5 ürünün borsa fiyatı: alış, satış, günlük değişim; haritayla — hub'da bile o haritanın fiyatları; tık — borsa | `/ibholo create prices market anarchy` |
+| `orders` | haritanın en değerli 5 siparişi ve toplam sayı; tık — o haritanın siparişleri, hub'dan da | `/ibholo create wanted orders anarchy` |
 | `balance` · `daily` · `welcome` | **kişisel**: herkes kendi parasını, serisini, adını görür | `/ibholo create balance` |
 | `button` | menü açan bir düğme | `/ibholo create button shop` |
 
@@ -1342,7 +1348,7 @@ Düğme ve NPC kendi kasasının adını ("Sıradan kasa", "Bağış kasası") s
 1. `cases-templates.yml` içinde (`cases` bölümü) herhangi bir şablonu yeni bir id ile kopyalayın, örneğin `vip-case:`. Id komutlarda ve yer tutucularda yazdığınızdır; `name` oyuncuların gördüğüdür.
 2. `name`, `icon`, nasıl açılacağını (`key`, `price` + `currency`, `free-every-hours`) ve isterseniz kendi `animation`, `effect`, `above` ayarlarını verin. Sonra `/ibe reload`.
 3. 6 blok içindeki **herhangi bir bloğa** — sandık, shulker, varil, fener, süs bloğu — bakın ve `/ibcase create vipspawn vip-case` yazın.
-4. Elinize **herhangi bir eşya** alın — büyülü, yeniden adlandırılmış, açıklamalı, geliştirilmiş — ve `/ibcase additem vip-case epic 5` yazın. Eşya olduğu gibi kaydedilir; her ödül için tekrarlayın. Para, rütbe, anahtar, totem ve komutlar `rewards` içine elle yazılır.
+4. Elinize **herhangi bir eşya** alın — büyülü, yeniden adlandırılmış, açıklamalı, geliştirilmiş — ve `/ibcase additem vip-case epic 5` yazın. Eşya olduğu gibi kaydedilir; her ödül için tekrarlayın. Para, rütbe, anahtar, totem ve komutlar `rewards` içine elle yazılır. Ya da `/ibcase addprize` komutuyla, [örneğe](#case-maps) bak.
 5. Anahtarlar: `/ibcase givekey <oyuncu> vip-case 1 item`, mağazada — `ibcase givekey %player% vip-case 1 item`. Yer tutucular aynı id'yi kullanır: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
 
 Ya da dosyayı açmadan kasayı tamamen oyunda kurun — her şey hemen `cases-templates.yml` dosyasına kaydedilir, yeniden yükleme gerekmez:
@@ -1373,6 +1379,72 @@ cases:
 ```
 
 `items` ve `total` adları yer tutuculara ayrılmıştır: komut bunları kabul etmez, dosyaya elle bu adla yazılan kasa ise açılışta `items1` / `total1` olarak yeniden adlandırılır (konmuş kasalar da onu izler). Bir kasa birden çok blokta durabilir: `/ibcase create vipspawn2 vip-case`. Boş bir kasa, ödül eklenene kadar açılamaz.
+
+<a id="case-maps"></a>
+### Tek kasa, her haritada kendi ödülleri (1.5.0)
+
+Kasa ve anahtarı her yerde aynıdır, ama her haritanın kendi ödülleri olabilir. Oyuncu tek bir bağış anahtarı alır ve nerede açacağına kendisi karar verir: Survival'da başka, Anarchy'de başka ödül çıkar. İkinci bir şablon gerekmez. Bunu yalnızca `ibeconomy.case.admin` yetkili adminler yapabilir (varsayılan olarak operatörler).
+
+**Kopyala ve dene.** Önce Survival'da:
+
+```text
+/ibcase template map donate here empty               # Survival'a git ve ona kendi listesini ver, şimdilik boş
+/ibcase addprize donate common 40 money 5000         # haritanın parası
+/ibcase addprize donate common 25 item DIAMOND:16    # bir eşya
+/ibcase addprize donate rare 15 money 50 rubies      # yakut
+/ibcase addprize donate rare 10 rank vip 7d          # 7 günlük rütbe
+/ibcase addprize donate epic 6 totem keeper 7        # 7 günlük büyülü totem
+/ibcase addprize donate epic 3 key legendary 1       # başka bir kasanın anahtarı
+/ibcase create survival1 donate                      # bir sandığa bak: kasa olur (zaten varsa atla)
+```
+
+Sonra Anarchy'de:
+
+```text
+/ibcase template map donate here empty               # Anarchy'ye git: aynı kasa, başka ödüller
+/ibcase addprize donate common 40 money 2000
+/ibcase addprize donate common 25 item GOLDEN_APPLE:8
+/ibcase addprize donate rare 15 xp 30                # XP seviyeleri
+/ibcase addprize donate rare 10 item TOTEM_OF_UNDYING
+/ibcase addprize donate epic 6 item NETHERITE_INGOT:2
+/ibcase addprize donate epic 3 money 100 rubies
+/ibcase addprize donate legendary 1 command give %player% elytra 1 | &dElytra # konsol komutu, | sonrası menüdeki ad
+/ibcase create anarchy1 donate
+```
+
+Kontrol et:
+
+```text
+/ibcase givekey Steve donate 2                       # kendine iki anahtar ver ve iki sandığı da aç
+```
+
+- Bir haritanın kendi listesi olunca komutlar **bulunduğun haritanın** listesini değiştirir. Haritayı açıkça yazmak için sona `@anarchy`, `@here` (bu harita) ya da `@all` (ortak ödüller) ekle. Böylece her şeyi hub'dan da ayarlayabilirsin.
+- `/ibcase template map donate here copy` — boş liste yerine ortak ödüllerin kopyasıyla başla; `reset` — haritanın listesini kaldır, yine ortak ödüller.
+- `/ibcase template info donate` — bu haritanın numaralı ödülleri; `/ibcase template removeitem donate 3` — 3. ödülü kaldır; `/ibcase additem donate epic 5` — elindeki eşyayı adı ve büyüleriyle ekle.
+- Kendi listesi olmayan (ya da listesi boş olan) haritalar `rewards` içindeki ortak ödülleri kullanır.
+- Fiyat, anahtar, görünüm, garanti ve günlük sınır tüm haritalarda ortaktır. Hub'da bir harita için konmuş kasa (`/ibcase create hub1 donate anarchy`) o haritanın ödüllerini verir; eşyalar oyuncu o haritaya girince gelir.
+- Değişiklikler hemen çalışır, yeniden yükleme gerekmez.
+
+**Aynısı dosyada:** `cases-templates.yml`. Komutlar tam olarak bunu yazar; elle de düzenleyebilirsin, sonra `/ibe reload`:
+
+```yaml
+cases:
+  donate:
+    maps:
+      survival:
+        rewards:
+          - {rarity: common, weight: 40, money: 5000, currency: dollars}
+          - {rarity: rare, weight: 15, money: 50, currency: rubies}
+          - {rarity: rare, weight: 10, rank: vip, time: 7d}
+      anarchy:
+        rewards:
+          - {rarity: common, weight: 25, item: "GOLDEN_APPLE:8"}
+          - {rarity: epic, weight: 6, item: "NETHERITE_INGOT:2"}
+    rewards:             # maps içinde olmayan haritalar için
+      - {rarity: common, weight: 25, money: 25, currency: rubies}
+```
+
+Güncellemede her kasaya bir kez `maps: {}` satırı eklenir. Boş olması, eskisi gibi her yerde ortak ödüller demektir; ödüllerin ve fiyatların değişmez, eski dosya `cases-templates.yml.before-1.5.0` olarak kalır.
 
 <a id="case-prize-types"></a>
 ### Kasaya neler konabilir
@@ -2520,6 +2592,329 @@ text:
 **1.4.6'dan güncelleme.** `config.yml` içindeki kitler (`join-kits.kits`) 1.4.7'nin ilk açılışında kendiliğinden `kits.yml`ye taşınır.
 
 → [Ayarlar](CONFIG.tr.md#join-kits)
+
+<a id="setup-wizard"></a>
+## 29. Kurulum sihirbazı: `/ibe setup`
+
+<p align="center"><img src="images/gallery/1.5.0-setup-editor.png" alt="Kurulum sihirbazı, oyun içi düzenleyici, özellik anahtarları, kitler, ücretli komutlar (1.5.0)" width="800"></p>
+
+Eklentide çok ayar var ama başlamak için hepsini okumak gerekmez. **Sihirbaz tek pencerede yedi soru sorar**, sen fareyle cevaplarsın.
+
+| No | Soru | Cevaplar | Ne yazılır |
+|---|---|---|---|
+| 1 | Para birimi | $ dolar, € euro, ₽, ₴, sikke veya kendin (sağ tık) | `currencies/dollars.yml` içinde ad ve simge |
+| 2 | Yeni oyuncuya para | 0, 100, 500, 1000, 5000 veya kendi sayın | `starting-balance` |
+| 3 | Bakiye | sunucuda tek / her haritada ayrı | `per-world-group`; dünyalar kendiliğinden haritalara gruplanır |
+| 4 | Vergiler | yok / hafif (transferden %2) / sıkı (%5 + gelir ve servet) | `pay.tax-percent`, `income-tax`, `wealth-tax` |
+| 5 | Hub | hangi dünya hub, ya da hub yok | `no-income-maps`: orada para kazanılmaz |
+| 6 | Dil | herkesinki kendi (Minecraft'ındaki gibi) / 10 dilden biri herkese | `use-player-language`, `language` |
+| 7 | Özellikler | her biri açıklamalı 60'tan fazla özellik: tıkla — aç veya kapat. Kumarhane, müzayede, meslekler, ölünce para… | seçilen özelliklerin `enabled` değeri; `death-loss.maps` haritalarının hiçbiri yoksa kayıp her haritada geçerlidir |
+
+**Güvenlidir:**
+- **«Tamam»** demeden hiçbir şey değişmez; **«İptal»** hiçbir şeyi değiştirmez;
+- özellik listesi kendi penceresinde açılır: seçim hatırlanır, **«Geri»** sorulara döner, ancak **«Tamam»** sonrası yazılır (`/ibe editor` içinde anahtar hemen etki eder);
+- her soru **«Olduğu gibi bırak»** ile başlar — atladığın soru ayarını korur;
+- yazmadan önce `config.yml` ve para birimi dosyası `backups/setup-<tarih>/` içine kopyalanır;
+- oyuncuların parası varsa 3. soru kilitlidir: değişince bakiyeler kaybolmuş görünürdü.
+
+**Örnek.** Dünyaları `hub`, `survival`, `survival_nether`, `survival_the_end` olan yeni sunucu. Cevaplar: 3 — her haritada ayrı, 5 — `hub`. «Tamam» sonrası config:
+
+```yaml
+world-groups:
+  hub_group: ["hub"]
+  survival_group: ["survival", "survival_nether", "survival_the_end"]
+no-income-maps: ["hub"]
+```
+
+**Her haritada ayrı para nasıl çalışır.** Sunucuda Survival ve Anarchy var, her birinin kendi nether'ı ve end'i. «Her haritada ayrı» seçip «Tamam» dersin — eklenti dünyalara bakar ve yazar:
+
+```yaml
+world-groups:
+  survival_group: ["survival", "survival_nether", "survival_the_end"]
+  anarchy_group: ["anarchy", "anarchy_nether", "anarchy_the_end"]
+```
+
+Artık Anarchy'nin normal dünyası, nether'ı ve end'i tek cüzdan kullanır, Survival'ın ayrı cüzdanı vardır. Survival'da 5000'i olan oyuncu Anarchy'ye 5000 ile değil, başlangıç parasıyla gelir.
+
+- Eklenti **dünya oluşturmaz**, yalnızca var olan ve yüklü dünyaları gruplar. `anarchy_nether` yoksa listede de olmaz.
+- Nether ve end **adından** tanınır: `_nether`, `_the_end`, `_end`. Anarchy nether'ının adı `hell` ise ayrı bir harita, `hell_group` olur; onu elle `anarchy_group` içine yaz ve `/ibe reload` yap.
+- Hub kendi haritası olur: `hub_group`. Orada para kazanılmaması için 5. soruda onu seç.
+- Tam olarak **«her haritada ayrı»** seç. «Olduğu gibi bırak» seçilirse grup yazılmaz ve tüm dünyalar tek harita sayılır.
+- `world-groups` zaten doluysa sihirbaz ona dokunmaz.
+
+İlk kurulumdan sonra yöneticiler girişte sihirbaz ipucunu görür. İstediğin zaman tekrar açabilirsin. Yetki: `ibeconomy.admin`.
+
+<a id="editor"></a>
+## 30. Oyun içi düzenleyici: `/ibe editor`
+
+Fiyatlar, ürünler ve kitler **fareyle, yml dosyası açmadan**. Değişiklikler hemen çalışır, dosyalardaki yorumlar kalır. Düğme `/ibmenu admin` içinde de var. Yetki: `ibeconomy.admin`.
+
+| Bölüm | Neler yapılır |
+|---|---|
+| Satış fiyatları | Oyunun tüm eşyaları, aramalı. Tık — yeni fiyat, sağ tık — alma, Shift+sağ tık — satırı sil. Harita düğmesi «tüm haritalar» ile tek haritanın fiyatları arasında geçer |
+| Tüccar ürünleri | Şablon dükkânlar ve kendi ürünü olan tüccarlar: fiyat, adet, stok, yenilenme, sınır, yetki. «Elindeki eşyayı ekle» hemen `/sell` fiyatının iki katını koyar |
+| Kitler | Kit oluştur, elindeki eşyayı ya da zırhla tüm envanteri ekle; fiyat, bekleme, yetki, «girişte», «her haritada ayrı» |
+| Borsa ürünleri | Ekle, kaldır, taban fiyat ver |
+| Ücretli komutlar | Herhangi bir komutun fiyatı: `50` veya `5 rubies` |
+| Özellikler: açık / kapalı | Eklentinin tüm özellikleri, anahtarlı |
+| Eklenti dili | Herkesinki kendi (Minecraft'ındaki gibi) ya da 10 dilden biri herkese, tek tıkla. Komutla: `/ibe language tr`, geri — `/ibe language auto` |
+
+**Örnek: bir dakikada VIP kiti.** Zırhı giy, eşyaları al → `/ibe editor` → Kitler → Yeni kit → `vip` yaz → «Tüm envanterimi al» üzerine Shift+tık → yetki `group.vip` → bekleme `24`. Oyuncular `/ibkit vip` ile alır. Büyüler ve adlar korunur.
+
+Eklenti sayı isterse sohbete yaz; `cancel` her şeyi olduğu gibi bırakır.
+
+<a id="orders"></a>
+## 31. Alım siparişleri: `/orders`
+
+Tersine açık artırma: oyuncu **neye ihtiyacı olduğunu ve fiyatını** yazar, başkaları getirir. İnşaatçılar («2000 taş tuğla lazım») ve nereden kazanacağını gören yeni oyuncular için kullanışlı.
+
+```text
+/orders create diamond 64 60
+/orders create hand 1 2500
+/orders create netherite_scrap 16 3 rubies
+```
+
+1. İlk satır: «tanesi 60'tan 64 elmas alıyorum». Eklenti onay ister ve **3840'ı dondurur** — böylece satıcı her zaman parasını alır.
+2. Biri `/orders` açar, siparişe tıklar ve 10 elmas verir. Alıcı çevrimdışı olsa bile hemen 600 eksi vergi alır.
+3. 10 elmas alıcının `/mail` kutusuna gelir. Siparişe 54 daha gerekir.
+4. Kendi siparişine Shift+tık onu kapatır: gelmeyenin parası iade edilir. Aynısı `duration-hours` (7 gün) sonra kendiliğinden olur.
+
+- `hand` tam olarak elindeki eşyayı ister, büyüleri ve adıyla.
+- Her haritanın kendi siparişleri var. Hub'dan `/orders anarchy` ile açılır: bakabilir ve sipariş oluşturabilirsin, eşya teslimi yalnızca haritanın kendisinde olur. Menüde sıralama, arama ve «Siparişlerim» var; `/ah` içinde de düğme bulunur.
+- `orders.tax` ve `orders.limits` açık artırmadaki gibi [yetki merdivenleridir](#auction-ranks). Vergi hazineye gider.
+- Yönetici (`ibeconomy.orders.admin`) Shift+tık ile her siparişi kapatır, para alıcıya döner.
+
+**Sipariş hologramı (1.5.0):** haritada `/ibholo create siparis orders`, hub'da `/ibholo create siparis orders anarchy`. En büyük tutarlı beş sipariş, örneğin «Steve alıyor: 64 × Elmas, tanesi 60$», ve toplam sayı. Tıklama listeyi açar. Kendi şablonlarında: `{orders:5}`, `{orders:total}`, `{orders:map}`.
+
+<p align="center"><img src="images/gallery/1.5.0-holograms.png" alt="Hologramlar: bir haritanın borsa fiyatları ve siparişleri, hub'dan da açılır (1.5.0)" width="800"></p>
+
+<a id="market"></a>
+## 32. Borsa ve fiyat geçmişi: `/market`
+
+<p align="center"><img src="images/gallery/1.5.0-market-orders-shops.png" alt="Borsa, alım talepleri, oyuncu dükkânı arama, fiyat geçmişi ve dükkân vitrini (1.5.0)" width="800"></p>
+
+**Borsa** — sunucu eşyaları canlı fiyattan alır ve satar: çok alınırsa artar, çok satılırsa düşer, sonra yavaşça normale döner. Menüde fiyat, günlük değişim ve grafik var; ürüne tıklayıp 1, 16, 64 ya da hepsini al veya sat.
+
+```yaml
+# exchange-market.yml
+goods:
+  IRON_INGOT: auto
+  DIAMOND: 90
+  NETHERITE_INGOT: {price: 900, min-percent: 70, max-percent: 130, step: 32}
+```
+
+- `auto` — taban fiyat, `/sell` fiyatı × `market.sell-price-multiplier` (1.65). Sayı — kendi taban fiyatın.
+- `step` — kaç adedin fiyatı `market.move-percent` (%5) oynattığı. `min-percent` / `max-percent` — tabandan ne kadar uzaklaşabileceği.
+
+**Neden para basmaz:** alış ve satış fiyatı `spread-percent` kadar farklıdır, yani alıp hemen satmak hep zarardır. Güçlendirici olsa bile oyuncunun kendi `/sell` fiyatının altına satmaz. `daily-sell-limit` günlük kazancı sınırlar. Varsayılan ayarlarla tüccarların aldığından pahalıya satar, onların sattığından ucuza alır. Kendi fiyatını koyarsan tüccarlarınla karşılaştır.
+
+**Örnek.** Demir `/sell` içinde 4, yani taban 6.60. Oyuncular büyük bir yapı için 512 külçe alır — fiyat yaklaşık 7.28 olur, demir saklayanlar daha pahalıya satar. Birkaç gün sonra yine 6.60 civarındadır.
+
+**Fiyat geçmişi** açık artırmadadır: `/ah` içindeki saat düğmesi veya `/ah prices diamond`. Eşyaların 1, 7 ve 30 günde gerçekten kaça satıldığını gösterir; ilan açıklamasında alışılmış tane fiyatı yazar. Yalnızca adsız ve büyüsüz sade eşyalar sayılır.
+
+**Borsa hologramı (1.5.0):** haritada `/ibholo create prices market`, hub'da `/ibholo create prices market anarchy`. Alış ve satış fiyatını ve günün okunu gösterir. Kendi ürünlerin `market` şablonunda: `{market:DIAMOND,EMERALD,COAL}` veya `{market:5}` — en çok değişen beş ürün. Tıklama o haritanın borsasını **hub'dan bile** açar: o haritanın parasıyla ödersin, eşyalar onun `/mail` kutusuna gelir. Satış yalnızca haritanın kendisinde yapılır; böylece bir haritanın eşyası başka haritanın parasına dönüşmez. Hologramsız: `/market anarchy`, eylem `market:anarchy`.
+
+<a id="player-shops"></a>
+## 33. Oyuncu dükkânları: vitrin ve arama
+
+Dükkân hâlâ sandıktaki `[Trade]` tabelasıdır ([dükkân tabelaları](#signs)):
+
+```text
+[Trade]
+64
+diamond
+B 500 : S 400
+```
+
+`B` — sahibi 64 elması 500'e satar, `S` — 64 elması 400'e alır. 1.5.0 yenilikleri:
+
+- **Vitrin** — ürün fiyatıyla birlikte sandığın üstünde süzülür. Boş dükkân gösterilmez. Bir sandıktaki birkaç tabela sırayla görünür.
+- `/findshop diamond` — bu haritada elmas nerede satılıyor: önce ucuz ve stoklu olanlar; stok, koordinat ve uzaklıkla. `/findshop hand` — elindeki eşya için.
+- `/myshops` — dükkânların ve kalan mal; boşlar önce.
+- **Sunucu tabelaları** — yöneticilerin `[Buy]` ve `[Sell]` tabelaları da `/findshop` içinde, **Sunucu dükkânı** işaretiyle, harita ve koordinatla görünür. Kapatmak: `player-shops.server-signs: false`. Eski tabela bir tıklamadan sonra listeye girer.
+
+Güncellemeden önce kurulan dükkânlar, tabelalarına ilk kez tıklanınca listeye girer. Işınlanma varsayılan olarak kapalı: PvP haritalarında kaçış yolu olurdu.
+
+```yaml
+player-shops:
+  teleport:
+    enabled: true
+    cooldown-seconds: 60
+```
+
+Oyunculara `ibeconomy.findshop.teleport` da ver. Eklenti dükkânın yanında güvenli yer arar.
+
+<a id="sell-chests"></a>
+## 34. Satış sandığı ve satış asası
+
+<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="Yeni düğmeli menüler ve satış sandığı penceresi (1.5.0)" width="800"></p>
+
+**Satış sandığı** dakikada bir içindekileri `/sell` fiyatlarıyla satar. Eşyaları elle koy ya da hunilerle getir. **Satış asası** açabildiğin her sandığın içindekileri sağ tıkla satar. İkisi de yalnızca sahibi çevrimiçiyken çalışır.
+
+`/sellchest` (veya `/ibmenu` içindeki düğme) bir pencere açar: nasıl çalıştığı, bugün daha ne kadar kazanabileceğin, tek tıkla alınan sandık ve asa. `/sellchest info` limiti sohbete yazar.
+
+```text
+/sellchest
+/sellchest buy
+/sellwand buy
+/sellchest give Steve 2
+/sellwand give Steve 100
+/sellwand give Steve 0
+```
+
+`give` yöneticiler içindir (`ibeconomy.sellchest.admin`); sayı sandık adedi ya da asa kullanımıdır, `0` — sınırsız asa.
+
+**Günlük sınır katıdır.** Oyuncunun tüm sandıkları ve asası onu paylaşır; «sınırsız» bilerek yoktur, yoksa bir demir çiftliği bir gecede parayı değersizleştirirdi. Sınırı aşan eşyalar yarına kadar sandıkta kalır.
+
+```yaml
+sell-chests:
+  daily-limit:
+    default: 10000
+    "group.vip": 15000
+  chest:
+    interval-seconds: 60
+    price-percent: 100
+    max-per-player: {default: 3, "group.vip": 5}
+    price: 25000
+```
+
+**Örnek.** Bir çiftlik günde 3000 külçe verir, tanesi 4 — 12000 eder. 10000 sınırla sandık 2500 külçe satar, 500'ü ertesi günü bekler. VIP hepsini satar.
+
+- Sandığı yalnızca sahibi açıp kırabilir, patlamalar zarar vermez. Kırılınca yine satış sandığı olarak düşer.
+- **Asayla başkasının sandığı soyulamaz.** Korumalı bölgelerde (özel bloklar ve WorldGuard bölgeleri) yalnızca bölge sahibinde çalışır — `wand.claims: owner`. Diğer değerler: `members` — üyelerde de, `never` — hiçbir bölgede, `any` — yalnızca koruma eklentisi karar verir. Açamadığın sandıkta, başkasının dükkânında ve satış sandığında da çalışmaz; çift sandığın iki yarısı da denetlenir. Kural yöneticiler için de geçerlidir.
+- **Asa yetki ister**: satın almak ve kullanmak için `ibeconomy.sellwand.use`; varsayılan olarak yalnızca operatörlerde vardır. Bağışçılar için örnek: `/lp group vip permission set ibeconomy.sellwand.use true`.
+- Güçlendiriciler bu geliri artırmaz (`use-boosters: false`); izin versen de sınır kalır.
+- Satış fiyatları [düzenleyicide](#editor) ya da `prices.yml` içinde değişir.
+
+<a id="command-costs"></a>
+## 35. Ücretli komutlar
+
+**Herhangi bir eklentinin** komutları için para al: `/home`, `/rtp`, `/fly`, `/repair`... Yaklaşık 60 popüler komut 0 fiyatla, yani ücretsiz listede. Bir tutar yaz, komut ücretli olsun.
+
+```yaml
+command-costs:
+  confirm-from: 1000
+  commands:
+    home: 0
+    rtp: 100
+    fly: "5 rubies"
+    "kit vip": 1000
+```
+
+- `100` — ana para birimi, `"5 rubies"` — başka biri, `currencies/` içindeki dosya adıyla.
+- `"kit vip"` yalnızca `/kit vip` için alır; diğer kitler ücretsiz kalır.
+- Aynı komutun diğer adları tanınır: `tpa` fiyatı takma adlarında da geçerlidir.
+- Para yetmezse komut çalışmaz. Komuta yetki yoksa hiçbir şey alınmaz.
+- `confirm-from: 1000` — pahalı komutta önce fiyatı gösterir ve tekrarlamanı ister.
+- Komutun kendi eklentisi ödemeden sonra reddedebilir (örneğin bekleme süresi); o para geri gelmez, bu yüzden uzun beklemeli komutlara yüksek fiyat koyma.
+- Komutu oyuncu adına çalıştıran menü düğmelerinden ücret alınmaz: fiyatı menünün kendisine koy.
+- Bazılarına ücretsiz: `ibeconomy.commandcost.bypass` — hepsi, `ibeconomy.commandcost.free.home` — tek komut.
+
+Oyuncular listeyi `/cmdprices` ile görür. Fiyatları değiştirmenin en kolay yolu [düzenleyici](#editor).
+
+<a id="votes"></a>
+## 36. Oy ödülleri
+
+Oyuncular sunucu listelerinde oy verir ve hediye alır. Sitelerden oyları alan **Votifier** veya **NuVotifier** gerekir. Kur, anahtarını ve portunu siteye yaz; IB Economy kendisi bağlanır.
+
+```yaml
+votes:
+  money: 250
+  commands: ["ibcase givekey %player% common 1"]
+  streak:
+    "7": {money: 1500}
+    "30": {money: 5, currency: rubies, commands: ["ibcase givekey %player% donate 1"]}
+  party: {enabled: true, votes: 50, money: 1000}
+  sites:
+    - {name: "TopServers", url: "https://example.com/vote/my-server"}
+```
+
+- `money` ve `commands` — her oy için. `streak` — art arda günler için ek hediye. `party` — ortak hedef: birlikte 50 oy, çevrimiçi herkese hediye.
+- Oyuncu çevrimdışıysa ödül onu bekler.
+- `/vote` — tıklanabilir siteler, oyların ve serin; `/vote top` — en iyiler.
+- **Site olmadan deneme:** `/vote test <ad>` (yetki `ibeconomy.vote.admin`).
+- VotingPlugin kuruluysa `/vote` onda kalır.
+
+<a id="auto-balance"></a>
+## 37. Otomatik denge (varsayılan kapalı)
+
+Eski sunucuda para birikir, fiyatlar artar. Otomatik denge günde bir kez paranın ne hızla arttığına bakar ve **geliri** biraz değiştirir: `/sell` fiyatları, meslekler, yaratık ve maden parası. Oyuncu bakiyelerine asla dokunmaz.
+
+```yaml
+auto-balance:
+  enabled: true
+  report-only: true
+  target-growth-percent: 1
+  max-step-percent: 5
+  min-percent: 60
+  max-percent: 130
+```
+
+**Örnek.** Hedef günde %1 artış, ama para %4 arttı. Yarın gelir %95, ertesi gün %90.3 ve böyle devam eder; artış normale dönene kadar, ama %60'ın altına inmez. Para azalırsa gelir %130'a kadar çıkar.
+
+`report-only: true` ile başla: birkaç gün yalnızca rapor gelir (`/autobalance`), hiçbir şey değişmez. Sayılar doğru görünüyorsa `false` yap. `/autobalance run` — şimdi hesapla, `/autobalance reset` — %100'e dön.
+
+<a id="dupe-watch"></a>
+## 38. Dupe takibi
+
+Çoğaltılmış elmaslar ekonomiyi bir günde öldürür. Eklenti iki dakikada bir değerli eşyaları sayar: envanter, ender sandığı, içindeki shulkerlar ve keseler. Oyuncuya yerden, sandıklardan, açık artırmadan, tüccarlardan ve dükkânlardan gelebilecekten fazlası eklendiyse ekip koordinatlı uyarı görür.
+
+```yaml
+dupe-watch:
+  interval-minutes: 2
+  items:
+    DIAMOND: 192
+    NETHERITE_INGOT: 16
+    ELYTRA: 3
+```
+
+Sayı, «yoktan gelen» kaç adedin şüpheli olduğunu söyler. Elmas bloğu 9 elmas sayılır.
+
+- `/dupecheck` — son uyarılar, `/dupecheck <ad>` — oyuncunun değerli eşyaları.
+- **Uyarı bakma nedenidir, kanıt değil.** Başka eklentilerin dükkân ve kitlerinden gelen eşyalar da uyarı verebilir. Eklenti kendisi hiçbir şey almaz.
+- Uyarıları `ibeconomy.protection.alerts` yetkisi olanlar görür. `freeze: true` ayrıca `/ibe unfreeze` yapılana dek parayı dondurur.
+- Her şeyi görmez: yerde çoğaltılıp sonra toplanan eşyalar sıradan toplama gibi görünür.
+- `mark-items` elitra, üç dişli mızrak ve netherit eşyalara gizli numara koyar; aynı numaralı iki eşya kesin dupe'tur. Varsayılan kapalı: eşyaları bütünüyle karşılaştıran başka bir eklenti işaretli olanı tanımayabilir.
+
+<a id="v150-actions"></a>
+### Yeni özellikler için düğme, hologram ve NPC
+
+```text
+[action] orders
+[action] orders:anarchy
+[action] market
+[action] market:anarchy
+[action] findshop:diamond
+[action] myshops
+[action] sellchest
+[action] vote
+/ibholo set market1 click market
+/npc command add ibeconomy open <p> orders
+```
+
+İlk sekiz satır [kendi menülerin](#custom-menus) için, ardından hologram ve Citizens NPC'si. Standart `/ibm` ve `/ibmenu` yeni düğmeleri kendiliğinden alır; eski sürümlerin `menus/before-1.5.0/` ve `config.yml.before-1.5.0` içinde kalır.
+
+<a id="v150-placeholders"></a>
+### Yeni özelliklerin yer tutucuları
+
+| Placeholder | Ne gösterir |
+|---|---|
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Siparişlerin · haritadakiler · tümü |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Eşya fiyatı, günlük değişim, alış ve satış |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Dükkânların · boş olanlar · tümü |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Satış sandığı: bugün kalan, sınır, satılan (`_formatted`, `_short` da var), sandık sayısı |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Oylar · art arda gün · ortak hedef: şimdi, hedef, kalan |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Komut fiyatı · otomatik denge sonrası gelir, % |
+
+TAB, skor tablosu, hologramlar ve menüler için. Örnek:
+
+```text
+&f%ibeco_market_diamond% %ibeco_market_diamond_change%
+&f%ibeco_orders_mine% / %ibeco_orders_total%
+&f%ibeco_sellchest_left_formatted% / %ibeco_sellchest_limit_formatted%
+&f%ibeco_votes_party% / %ibeco_votes_party_goal%
+&f/home: %ibeco_command_price_home%
+```
 
 ---
 

@@ -32,6 +32,7 @@
 - [Сезонный пропуск](#season-pass)
 - [Экономические ивенты](#economy-events)
 - [Главное меню](#main-menu)
+- [Новое в 1.5.0: заявки, биржа, магазины, сундук-скупщик, платные команды, голоса](#v150)
 - [Акции магазина и цены /sell](#promotions)
 - [Файлы валют](#currency-files)
 - [prices.yml и shop.yml](#prices-and-shop)
@@ -440,7 +441,8 @@
 | `pay-menu.hide-vanished` | `true` | Не показывать админов в ванише. |
 | `trade.enabled` | `true` | `/trade <игрок>` — безопасное окно для вещей и денег; подтверждают оба. |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | Команда. |
-| `trade.max-distance` | `32` | Как близко должны стоять игроки (`0` — где угодно; для денег нужна одна карта). |
+| `trade.max-distance` | `32` | Как близко должны стоять игроки (`0` — где угодно на той же карте). |
+| `trade.same-map` | `true` | Обмен только на одной карте: вещи и деньги не уйдут с одной карты на другую, даже при `max-distance: 0`. |
 | `trade.currency` | `""` | Валюта. |
 | `trade.money-buttons` | `[100, 1000, 10000]` | Кнопки «+сумма». |
 
@@ -813,6 +815,8 @@
 
 `animation`, `menu-animation` — значения по умолчанию; `animation`, `effect`, `effect-color`, `above` и `hologram` можно задать каждому кейсу в `cases-templates.yml` — строка у кейса важнее.
 
+**Свои призы карты (1.5.0):** раздел `maps` внутри кейса в `cases-templates.yml`. `maps: {}` — везде общие призы. Имя карты — группа из `world-groups`, её короткое имя или имя мира; о неизвестном имени плагин предупредит в консоли. Командами: `/ibcase template map donate here copy|empty|reset` и `/ibcase addprize`. → [Один кейс, свои призы на каждой карте (1.5.0)](GUIDE.ru.md#case-maps)
+
 Права: `ibeconomy.case.admin` (OP) — создание кейсов, ключи и тотемы; `ibeconomy.case.use` (всем) — открытие. Денежные операции в истории — `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Плейсхолдеры: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<шаблон>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
@@ -1094,6 +1098,47 @@
 Скидки не складываются: действует самая большая из акции, товара дня, скидки ранга и скидки [ивента](#economy-events). [Как это выглядит](GUIDE.ru.md#donation-shop).
 
 **Обновление с 1.3.x.** `config-version` теперь `12` (1.4.0). При первом запуске в `config.yml` с комментариями добавляются разделы `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` и `treasury.collect.auction`; ваши значения не трогаются. Новые шаблоны голограмм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) и заготовки торговцев добавляются в `holograms-templates.yml` и `traders-templates.yml` при запуске и `/ibe reload`. Чтобы получить новую версию шаблона, который у вас уже есть, удалите его из файла и сделайте `/ibe reload`. **С 1.4.1** (`config-version: 13`) первый запуск ещё и один раз чинит файлы: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` и `cases-templates.yml` получают порядок и комментарии новой установки, дописываются все недостающие настройки (ваши списки — карты, задания, уровни, ивенты, лестницы рангов, магазины — не трогаются), пустые значения там, где должно быть `false`, снова получают `false`, старый раздел `coinflip:` удаляется. Ваши значения сохраняются; копия каждого изменённого файла — `*.before-1.4.1`.
+
+<a id="v150"></a>
+## Новое в 1.5.0: заявки, биржа, магазины, сундук-скупщик, платные команды, голоса
+
+[Мастер настройки](GUIDE.ru.md#setup-wizard) · [Редактор в игре](GUIDE.ru.md#editor) · [Заявки на покупку](GUIDE.ru.md#orders) · [Биржа и история цен](GUIDE.ru.md#market) · [Магазины игроков: витрина и поиск](GUIDE.ru.md#player-shops) · [Сундук-скупщик и жезл](GUIDE.ru.md#sell-chests) · [Платные команды](GUIDE.ru.md#command-costs) · [Награды за голоса](GUIDE.ru.md#votes) · [Автобаланс](GUIDE.ru.md#auto-balance) · [Поиск дюпа](GUIDE.ru.md#dupe-watch)
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Вкл/выкл, команда и её алиасы. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Валюты заявок; карты без заявок. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Через сколько часов заявка закроется и вернёт деньги; максимум предметов в одной заявке. |
+| `orders.tax / limits` | `5 / 5` | Налог с продавца, % и сколько заявок одновременно — лестницы прав. |
+| `orders.announce / blacklist` | `false / []` | Объявлять новые заявки на карте; предметы, которые нельзя заказать. |
+| `auction.price-history.enabled / days` | `true / 30` | История цен в `/ah`; сколько дней хранить. |
+| `market.sell-price-multiplier` | `1.65` | Базовая цена товаров `auto` = цена `/sell` × это число. Ниже 1.5 игроки могут начать перепродавать с прибылью. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Как далеко цена уходит от базовой; разница между покупкой и продажей. |
+| `market.step / move-percent` | `256 / 5` | Сколько штук сдвигают цену и на сколько %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Как быстро цена возвращается к базовой; случайные колебания за час. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Выручка игрока на бирже за день (лестница прав, 0 — без лимита); максимум штук за сделку. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Своя цена на каждой карте; карты без биржи. |
+| `exchange-market.yml`: `goods` | `auto` | Товары: `auto`, число или `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Витрина над сундуком: вкл/выкл, надпись с ценой, прятать пустые, высота, размер, дальность. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Телепорт из `/findshop` (нужно ещё право); перезарядка. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Координаты в `/findshop`; команда со своими магазинами. |
+| `player-shops.server-signs` | `true` | Показывать в `/findshop` серверные таблички `[Buy]` / `[Sell]` с пометкой «Магазин сервера». |
+| `sell-chests.daily-limit` | `10000` | Жёсткий дневной лимит денег, общий на все сундуки и жезл игрока. «Без лимита» не бывает. |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | Как часто сундук продаёт, % от цены `/sell`, сундуков на игрока, цена `/sellchest buy` (0 — не продаётся). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Предмет-жезл, использований (0 — бесконечно), % от цены `/sell`, цена `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Где жезл работает в приватах: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Увеличивают ли этот доход бустеры и ивенты (лимит остаётся). |
+| `command-costs.commands.<command>` | `0` | Цена команды: `0` — бесплатно, `50`, `"5 rubies"`; `"kit vip"` — только с этим аргументом. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | С какой суммы просить повторить (0 — никогда); писать, сколько списано; деньги в казну. |
+| `votes.money / currency / commands` | `250 / "" / []` | Деньги и команды консоли за каждый голос. |
+| `votes.streak / party` | `3, 7 / 50` | Подарки за дни подряд; общая цель для всех, кто в сети. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Сайты в `/vote`; карта для долларов из хаба; сколько голосов ждут игрока не в сети. |
+| `auto-balance.enabled / report-only` | `false / false` | По умолчанию выключен; `report-only: true` — только отчёт, ничего не меняется. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Цель роста, % в день; допуск; самый большой шаг за день; пределы изменения дохода. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | Что меняет; за сколько дней считать рост; час проверки. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | Сколько штук «из ниоткуда» — уже тревога; как часто проверять. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Заморозить деньги игрока при тревоге; скрытые номера на нестакающихся ценностях. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | В облагаемые доходы добавлены зарплата профессий и сундук-скупщик (в ваш список — автоматически). |
 
 <a id="prices-and-shop"></a>
 ## prices.yml и shop.yml

@@ -620,6 +620,66 @@ public final class ConfigUpgrade {
     // ------------------------------------------------------------------ 1.4.1: разовая починка / one-time repair
 
     /**
+     * 1.5.0: дописать значения в конец списка section.key (в одну строку или столбиком), если их там нет. Пустой список не трогаем.
+     * 1.5.0: append values to the list section.key (inline or one per line) unless present. An empty list is left alone.
+     */
+    public static List<String> addToList(File file, String section, String key, List<String> values) throws IOException {
+        List<String> added = new ArrayList<>();
+        if (!file.isFile()) {
+            return added;
+        }
+        List<String> lines = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        int top = topKey(lines, section);
+        int at = top < 0 ? -1 : child(lines, top, key);
+        if (at < 0) {
+            return added;
+        }
+        int end = blockEnd(lines, at, lines.size());
+        String line = lines.get(at);
+        int open = line.indexOf('[');
+        int close = line.indexOf(']');
+        Set<String> present = new HashSet<>();
+        if (open >= 0 && close > open) {
+            for (String part : line.substring(open + 1, close).split(",")) {
+                if (!part.isBlank()) {
+                    present.add(part.replaceAll("[\"'\\s]", "").toUpperCase(java.util.Locale.ROOT));
+                }
+            }
+        } else {
+            for (int i = at + 1; i < lines.size() && (i < end || lines.get(i).strip().startsWith("- ")); i++) {
+                if (lines.get(i).strip().startsWith("- ")) {
+                    present.add(lines.get(i).strip().substring(2).replaceAll("#.*$", "").replaceAll("[\"'\\s]", "").toUpperCase(java.util.Locale.ROOT));
+                    end = Math.max(end, i + 1);
+                    open = -2 - i; // последняя строка списка / the last list line
+                }
+            }
+        }
+        if (present.isEmpty()) {
+            return added;
+        }
+        for (String value : values) {
+            if (!present.contains(value)) {
+                added.add(section + "." + key + ": " + value);
+            }
+        }
+        if (added.isEmpty()) {
+            return added;
+        }
+        List<String> fresh = values.stream().filter(value -> !present.contains(value)).toList();
+        if (open >= 0) {
+            lines.set(at, line.substring(0, close).stripTrailing() + ", " + String.join(", ", fresh) + line.substring(close));
+        } else {
+            int last = -2 - open;
+            String indent = lines.get(last).substring(0, lines.get(last).indexOf('-'));
+            for (int i = 0; i < fresh.size(); i++) {
+                lines.add(last + 1 + i, indent + "- " + fresh.get(i));
+            }
+        }
+        write(file.toPath(), String.join(System.lineSeparator(), lines));
+        return added;
+    }
+
+    /**
      * Свободные списки админа: сюда ничего не дописывается (удалённое админом не возвращается).
      * The admin's free lists: nothing is added inside them (what the admin removed doesn't come back).
      */
@@ -636,7 +696,9 @@ public final class ConfigUpgrade {
             Map.entry("auction", Set.of("tax", "limits", "price-limits")), Map.entry("quests", Set.of("pool")),
             Map.entry("pass", Set.of("levels", "map-levels")), Map.entry("economy-events", Set.of("list")),
             Map.entry("mines", Set.of("default-blocks")), Map.entry("subscriptions.list", Set.of("*")),
-            Map.entry("menu", Set.of("buttons")), Map.entry("menu.admin", Set.of("buttons")));
+            Map.entry("menu", Set.of("buttons")), Map.entry("command-costs", Set.of("commands")),
+            Map.entry("dupe-watch", Set.of("items")), Map.entry("orders", Set.of("limits", "tax")), Map.entry("market", Set.of("daily-sell-limit")),
+            Map.entry("votes", Set.of("streak", "sites")), Map.entry("sell-chests", Set.of("daily-limit")), Map.entry("menu.admin", Set.of("buttons")));
 
     /**
      * 1.4.1: разовая починка config.yml. Разделы встают в порядке нового файла (с его комментариями), недостающие
@@ -1250,5 +1312,61 @@ public final class ConfigUpgrade {
         } catch (NumberFormatException exception) {
             return "3600";
         }
+    }
+
+    /** Начало пояснения про призы карт в cases-templates.yml. / The start of the note about per-map prizes. */
+    static final String CASE_MAPS_NOTE = "# Свои призы на каждой карте (maps).";
+
+    /**
+     * 1.5.0: в каждый кейс дописывается пустая строка maps (свои призы карт), над cases: — пояснение с примером.
+     * Остальное в файле не меняется. Кейс, где maps уже есть, не трогается.
+     * 1.5.0: every case gets an empty maps line (a map's own prizes) and a note with an example goes above cases:.
+     * Nothing else changes; a case that already has maps is left alone.
+     */
+    public static String addCaseMaps(String text, String stock) {
+        String nl = text.contains("\r\n") ? "\r\n" : "\n";
+        List<String> own = new ArrayList<>(List.of(text.split("\\R", -1)));
+        int section = topKey(own, "cases");
+        if (section < 0 || !blank(value(own.get(section)))) {
+            return text;
+        }
+        boolean changed = false;
+        Map<String, Integer> cases = keys(own, section + 1, blockEnd(own, section, own.size()));
+        for (String name : cases.keySet()) {
+            Integer at = keys(own, section + 1, blockEnd(own, section, own.size())).get(name);
+            if (at == null || !blank(value(own.get(at)))) {
+                continue; // кейс в одну строку {…} / an inline case
+            }
+            Map<String, Integer> inside = keys(own, at + 1, blockEnd(own, at, own.size()));
+            if (inside.isEmpty() || inside.containsKey("maps")) {
+                continue;
+            }
+            int before = inside.getOrDefault("rewards", inside.values().iterator().next());
+            String line = own.get(before);
+            String indent = line.substring(0, line.length() - line.stripLeading().length());
+            own.add(before, indent + "maps: {}   # свои призы карт / a map's own prizes: /ibcase template map " + name + " here copy");
+            changed = true;
+        }
+        if (!changed) {
+            return text;
+        }
+        if (stock != null && !text.contains(CASE_MAPS_NOTE)) {
+            List<String> template = List.of(stock.split("\\R", -1));
+            int from = template.indexOf(CASE_MAPS_NOTE);
+            int to = from;
+            while (from >= 0 && to < template.size() && template.get(to).startsWith("#")) {
+                to++;
+            }
+            if (from >= 0) {
+                List<String> note = new ArrayList<>(template.subList(from, to));
+                note.add("");
+                int place = topKey(own, "cases");
+                while (place > 0 && own.get(place - 1).startsWith("#")) {
+                    place--; // над комментарием раздела / above the section's comment
+                }
+                own.addAll(place, note);
+            }
+        }
+        return String.join(nl, own);
     }
 }

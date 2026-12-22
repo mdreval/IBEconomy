@@ -18,7 +18,8 @@ import org.bukkit.entity.Player;
 public final class Actions {
     public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
             "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
-            "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs");
+            "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs",
+            "orders", "market", "findshop", "myshops", "vote", "sellchest");
 
     private Actions() {
     }
@@ -103,6 +104,12 @@ public final class Actions {
         String name = base(action);
         return switch (name) {
             case "bank" -> Material.GOLD_BLOCK;
+            case "orders" -> Material.LECTERN;
+            case "market" -> Material.DIAMOND;
+            case "findshop" -> Material.SPYGLASS;
+            case "myshops" -> Material.OAK_SIGN;
+            case "vote" -> Material.BELL;
+            case "sellchest" -> Material.BARREL;
             case "top" -> Material.GOLDEN_HELMET;
             case "history" -> Material.WRITABLE_BOOK;
             case "shop" -> Material.EMERALD;
@@ -122,12 +129,12 @@ public final class Actions {
             case "bounty" -> Material.SKELETON_SKULL;
             case "sell" -> Material.HOPPER;
             case "halloffame" -> Material.TOTEM_OF_UNDYING;
-            case "mapmoney" -> Material.COMPASS;
+            case "mapmoney" -> Material.MAP;
             case "account" -> Material.ENDER_CHEST;
             case "insurance" -> Material.SHIELD;
             case "referral" -> Material.CAKE;
             case "menu" -> Material.COMPASS;
-            case "deposits" -> Material.EXPERIENCE_BOTTLE;
+            case "deposits" -> Material.CLOCK;
             case "trader" -> Material.EMERALD;
             case "case" -> Material.CHEST;
             case "casino" -> Material.GOLD_NUGGET;
@@ -157,7 +164,7 @@ public final class Actions {
         String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).trim() : "";
         String first = rest.contains(":") ? rest.substring(0, rest.indexOf(':')) : rest;
         return switch (base) {
-            case "auction", "quests", "pass" -> base + ":" + map;
+            case "auction", "quests", "pass", "market", "orders" -> base + ":" + map;
             case "shop" -> first.isEmpty() ? "shop:" + map : "shop:" + first + ":" + map;
             case "casino" -> "casino:" + (first.isEmpty() ? "menu" : first) + ":" + map;
             case "case" -> first.isEmpty() ? null : "case:" + first + ":" + map;
@@ -539,6 +546,42 @@ public final class Actions {
                 }
             }
             case "deposits" -> feature(plugin, player, extras.terms());
+            case "orders" -> {
+                if (rest != null && !rest.isBlank()) {
+                    extras.orders().openMap(player, rest); // orders:anarchy — заявки этой карты / that map's orders
+                } else {
+                    feature(plugin, player, extras.orders());
+                }
+            }
+            case "market" -> {
+                if (rest != null && !rest.isBlank()) {
+                    extras.market().openMap(player, rest); // market:anarchy — биржа этой карты / that map's market
+                } else {
+                    feature(plugin, player, extras.market());
+                }
+            }
+            case "findshop" -> {
+                if (extras.playerShops().enabled()) {
+                    extras.playerShops().find(player, rest, 0); // findshop:diamond — сразу поиск / a search at once
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "myshops" -> {
+                if (extras.playerShops().enabled()) {
+                    extras.playerShops().mine(player, 0);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "vote" -> {
+                if (extras.votes().enabled()) {
+                    extras.votes().show(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
+            case "sellchest" -> feature(plugin, player, extras.sellChests());
             default -> {
                 return false;
             }

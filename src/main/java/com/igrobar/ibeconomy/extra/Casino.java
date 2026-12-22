@@ -536,7 +536,7 @@ public final class Casino extends Feature implements org.bukkit.event.Listener {
         }
         Currency primary = this.plugin.service().currencyManager().primary();
         String playing = this.effectiveGroup(player.getUniqueId());
-        menu.set(4, Menu.item(Material.FILLED_MAP, this.text(player, "casino-menu-map", "%map%", this.plugin.groupDisplayName(playing, player)),
+        menu.set(4, Menu.item(Material.MAP, this.text(player, "casino-menu-map", "%map%", this.plugin.groupDisplayName(playing, player)),
                 List.of(this.text(player, "casino-menu-map-hint"))), null);
         menu.set(40, Menu.head(player.getUniqueId(), this.text(player, "casino-menu-you"),
                 List.of(this.text(player, "casino-menu-stats", "%played%", String.valueOf(total.played()), "%won%", String.valueOf(total.won()),

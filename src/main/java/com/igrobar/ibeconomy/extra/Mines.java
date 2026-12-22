@@ -515,6 +515,7 @@ public final class Mines extends Feature implements Listener {
         java.util.Iterator<org.bukkit.entity.Item> items = event.getItems().iterator();
         while (items.hasNext()) {
             org.bukkit.entity.Item item = items.next();
+            this.plugin.extras().dupeWatch().explain(player.getUniqueId(), item.getItemStack());
             Map<Integer, ItemStack> left = player.getInventory().addItem(item.getItemStack().clone());
             if (left.isEmpty()) {
                 items.remove();

@@ -1,0 +1,55 @@
+# ============================================================================
+#  IB Economy — товары биржи / market goods (/market) — 1.5.0
+# ============================================================================
+# Общие настройки (разница цен, пределы, лимиты) — в config.yml, раздел market. После правки: /ibeconomy reload.
+# В игре: /ibe editor → Биржа (клик — цена, Shift+ПКМ — убрать, кнопка — добавить предмет из руки).
+#
+# Строка: ПРЕДМЕТ: цена
+#   auto   — базовая цена считается сама: цена /sell из prices.yml × market.sell-price-multiplier (безопасно)
+#   число  — своя базовая цена за штуку. Не ставьте выше, чем предмет продают торговцы, — иначе его станут скупать у них
+#            и сдавать сюда с прибылью.
+# Подробно, со своими пределами и скоростью:
+#   DIAMOND: {price: 90, min-percent: 70, max-percent: 130, step: 128}
+#     min/max-percent — в каких пределах от базовой ходит цена; step — сколько штук сдвигают её на market.move-percent.
+#
+# General settings (spread, bounds, limits) are in config.yml, the market section. After editing: /ibeconomy reload.
+# In game: /ibe editor → Market (click — price, Shift+right-click — remove, a button adds the item in your hand).
+#
+# A line: ITEM: price
+#   auto     — the base price is worked out: the /sell price from prices.yml × market.sell-price-multiplier (safe)
+#   a number — your own base price per item. Don't set it above what the traders sell the item for, or players will buy
+#              it there and sell it here at a profit.
+# In detail, with own bounds and speed:
+#   DIAMOND: {price: 90, min-percent: 70, max-percent: 130, step: 128}
+#     min/max-percent — how far from the base the price may move; step — how many items move it by market.move-percent.
+goods:
+  COAL: auto
+  IRON_INGOT: auto
+  GOLD_INGOT: auto
+  COPPER_INGOT: auto
+  REDSTONE: auto
+  LAPIS_LAZULI: auto
+  DIAMOND: auto
+  NETHERITE_SCRAP: auto
+  NETHERITE_INGOT: auto
+  QUARTZ: auto
+  OBSIDIAN: auto
+  OAK_LOG: auto
+  SPRUCE_LOG: auto
+  BIRCH_LOG: auto
+  COBBLESTONE: auto
+  STONE: auto
+  SAND: auto
+  GRAVEL: auto
+  GLASS: auto
+  CLAY_BALL: auto
+  WHITE_WOOL: auto
+  LEATHER: auto
+  STRING: auto
+  SLIME_BALL: auto
+  BLAZE_ROD: auto
+  ENDER_PEARL: auto
+  GUNPOWDER: auto
+  BONE: auto
+  GLOWSTONE_DUST: auto
+  AMETHYST_SHARD: auto

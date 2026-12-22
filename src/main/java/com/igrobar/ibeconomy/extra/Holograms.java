@@ -65,7 +65,7 @@ public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
-    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats):([^}]*)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders):([^}]*)}");
     private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
     private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
     private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
@@ -1060,6 +1060,8 @@ public final class Holograms extends Feature implements Listener {
                 case "bounties" -> this.bountiesText((int) number(tokens.group(2).trim(), 5), currency, group, language);
                 case "prizes" -> this.prizes(tokens.group(2).trim(), currency);
                 case "stats" -> this.statsText(holo, tokens.group(2).trim(), language);
+                case "market" -> this.marketText(holo, tokens.group(2).trim(), language);
+                case "orders" -> this.ordersText(holo, tokens.group(2).trim(), language);
                 default -> "";
             };
             tokens.appendReplacement(buffer, Matcher.quoteReplacement(value));
@@ -1250,6 +1252,53 @@ public final class Holograms extends Feature implements Listener {
         return out.toString();
     }
 
+    /**
+     * 1.5.0: {market:map} — название карты, {market:DIAMOND,COAL} или {market:5} — цены биржи этой карты (купить / продать, за сутки).
+     * 1.5.0: {market:map} — the map's name, {market:DIAMOND,COAL} or {market:5} — that map's market prices (buy / sell, over a day).
+     */
+    private String marketText(Holo holo, String arg, String language) {
+        Market market = this.plugin.extras().market();
+        String group = this.shownMap(holo, true);
+        if (arg.equalsIgnoreCase("map")) {
+            return group == null ? "" : this.plugin.groupDisplayName(group);
+        }
+        List<String> rows = group == null ? List.of() : market.holoRows(arg, group, material -> this.itemName(new ItemStack(material), language));
+        return rows.isEmpty() ? "&7" + this.plugin.lang().raw(language, "holo-empty") : String.join("\n", rows);
+    }
+
+    /** Карта, которую показывает голограмма биржи или заявок: своя, мира или (хаб) первая открытая. / The map a market or orders hologram shows. */
+    private String shownMap(Holo holo, boolean market) {
+        String asked = holo.map == null || holo.map.isBlank() ? null : this.resolveMap(holo.map);
+        if (asked == null) {
+            asked = holo.location.getWorld() == null ? "default" : this.plugin.service().groups().groupOf(holo.location.getWorld().getName());
+        }
+        return market ? this.plugin.extras().market().showMap(asked) : this.plugin.extras().orders().showMap(asked);
+    }
+
+    private String itemName(ItemStack item, String language) {
+        String key = "ht-item-" + item.getType().name().toLowerCase(Locale.ROOT);
+        String text = item.hasItemMeta() ? key : this.plugin.lang().raw(language, key);
+        return text.equals(key) ? Text.strip(Auction.itemName(item)) : text;
+    }
+
+    /**
+     * 1.5.0: {orders:5} — пять самых дорогих заявок карты, {orders:total} — сколько их всего, {orders:map} — название карты.
+     * 1.5.0: {orders:5} — the map's five most valuable orders, {orders:total} — how many there are, {orders:map} — the map's name.
+     */
+    private String ordersText(Holo holo, String arg, String language) {
+        String group = this.shownMap(holo, false);
+        Orders orders = this.plugin.extras().orders();
+        if (arg.equalsIgnoreCase("map")) {
+            return group == null ? "" : this.plugin.groupDisplayName(group);
+        }
+        if (arg.equalsIgnoreCase("total")) {
+            return group == null ? "0" : String.valueOf(orders.total(group));
+        }
+        List<String> rows = group == null ? List.of() : orders.holoRows(group, (int) number(arg, 5), this.plugin.lang().raw(language, "ht-orders-row"),
+                item -> this.itemName(item, language));
+        return rows.isEmpty() ? "&7" + this.plugin.lang().raw(language, "ht-orders-none") : String.join("\n", rows);
+    }
+
     private String bountiesText(int size, Currency currency, String group, String language) {
         Map<UUID, BigDecimal> totals = new HashMap<>();
         for (Rows.Record record : this.plugin.extras().bounties().all()) {
@@ -1395,7 +1444,7 @@ public final class Holograms extends Feature implements Listener {
             // кнопка магазина с именем показывает его название (и карту, если указана) / a named shop button shows its name (and map)
             return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1).split(":")[0], language) + this.mapSuffix(action);
         }
-        if (action != null && java.util.Set.of("auction", "quests", "pass").contains(Actions.base(action)) && action.contains(":")) {
+        if (action != null && java.util.Set.of("auction", "quests", "pass", "market", "orders").contains(Actions.base(action)) && action.contains(":")) {
             // auction:anarchy → «Аукцион · Анархия» / "Auction · Anarchy"
             String group = this.plugin.service().groups().resolve(action.substring(action.indexOf(':') + 1).trim());
             if (group != null) {
@@ -1978,6 +2027,11 @@ public final class Holograms extends Feature implements Listener {
             click = "shop:" + holo.map;
         }
         // аукцион, задания, пропуск с картой: меню этой карты, даже в хабе / with a map: that map's menu, even in the hub
+        // 1.5.0: биржа и заявки на хабе без карты — та карта, чьи цены видны / the market and orders in the hub without a map — the map shown
+        if (clickable && (click.equalsIgnoreCase("market") || click.equalsIgnoreCase("orders"))) {
+            String shown = this.shownMap(holo, click.equalsIgnoreCase("market"));
+            click = shown == null ? click : click + ":" + shown;
+        }
         if (clickable && java.util.Set.of("auction", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")
                 && holo.map != null && !holo.map.isBlank()) {
             click = Actions.base(click) + ":" + holo.map;

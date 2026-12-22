@@ -86,9 +86,12 @@ public final class Auction extends Feature implements Listener {
     private final Map<UUID, View> views = new ConcurrentHashMap<>();
     private long nextId = 1;
     private boolean loaded;
+    /** 1.5.0: история цен. / Price history. */
+    private final PriceHistory history;
 
     public Auction(IBEconomy plugin) {
         super(plugin);
+        this.history = new PriceHistory(plugin, this);
     }
 
     @Override
@@ -104,6 +107,7 @@ public final class Auction extends Feature implements Listener {
     protected void reloaded() {
         if (!this.loaded) {
             this.load();
+            this.history.load();
             this.loaded = true;
         }
     }
@@ -233,12 +237,12 @@ public final class Auction extends Feature implements Listener {
 
     /** Аукцион открыт на этой карте. / The auction is open on this map. */
     boolean mapAllowed(String group) {
-        return group != null && !"default".equalsIgnoreCase(group) && !this.onMap(this.list("disabled-maps"), group);
+        return this.realMap(group) && !this.onMap(this.list("disabled-maps"), group);
     }
 
     List<String> allowedMaps() {
         List<String> out = new ArrayList<>();
-        for (String group : this.plugin.service().groups().asMap().keySet()) {
+        for (String group : this.realMaps()) {
             if (this.mapAllowed(group)) {
                 out.add(group);
             }
@@ -279,7 +283,7 @@ public final class Auction extends Feature implements Listener {
     /** Названия карт, где аукцион работает. / The names of maps with an auction. */
     String openMaps(CommandSender viewer) {
         List<String> names = new ArrayList<>();
-        for (String group : this.plugin.service().groups().asMap().keySet()) {
+        for (String group : this.realMaps()) {
             if (this.mapAllowed(group)) {
                 names.add(this.plugin.groupDisplayName(group, viewer));
             }
@@ -458,7 +462,7 @@ public final class Auction extends Feature implements Listener {
 
     List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            List<String> out = new ArrayList<>(List.of("sell", "bid", "player", "search", "my", "mail"));
+            List<String> out = new ArrayList<>(List.of("sell", "bid", "player", "search", "my", "mail", "prices"));
             if (sender.hasPermission("ibeconomy.auction.admin")) {
                 out.add("admin");
             }
@@ -504,7 +508,7 @@ public final class Auction extends Feature implements Listener {
         String group = this.plugin.service().groupOf(player.getUniqueId());
         // /ah anarchy — аукцион карты Анархия (из хаба тоже): смотреть, покупать, ставить
         // /ah anarchy — the Anarchy auction (from the hub too): browse, buy, bid
-        String asMap = args.length == 1 && !List.of("sell", "bid", "auction", "player", "search", "my", "mail", "help", "?").contains(sub)
+        String asMap = args.length == 1 && !List.of("sell", "bid", "auction", "player", "search", "my", "mail", "prices", "history", "help", "?").contains(sub)
                 ? MapPick.resolve(this.plugin, args[0]) : null;
         if (asMap != null) {
             this.openMap(player, asMap);
@@ -520,6 +524,8 @@ public final class Auction extends Feature implements Listener {
         switch (sub) {
             case "sell" -> this.sell(player, label, args, false);
             case "bid", "auction" -> this.sell(player, label, args, true);
+            case "prices", "history" -> this.history.open(player, group, args.length > 1
+                    ? String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)).toLowerCase(Locale.ROOT) : "", 0);
             case "player" -> {
                 if (args.length < 2) {
                     this.send(player, "ah-usage", "%label%", label);
@@ -725,6 +731,10 @@ public final class Auction extends Feature implements Listener {
         } else {
             lore.add(this.plugin.lang().get(player, "ah-lore-price", "%price%", currency.format(lot.price)));
         }
+        String average = this.history.lotLine(player, lot.group, currency, item);
+        if (average != null) {
+            lore.add(average);
+        }
         lore.add(this.plugin.lang().get(player, "ah-lore-left", "%time%", duration(lot.until - System.currentTimeMillis())));
         lore.add("");
         if (own) {
@@ -824,6 +834,19 @@ public final class Auction extends Feature implements Listener {
                 List.of(this.plugin.lang().get(player, "ah-help-lore", "%tax%", trim(this.tax(player)), "%limit%", String.valueOf(this.limit(player))).split("\n"))),
                 click -> {
                 });
+        // 1.5.0: заявки, биржа, история цен / buy orders, the market, price history
+        if (this.plugin.extras().orders().enabled()) {
+            menu.set(1, Menu.item(Material.LECTERN, this.plugin.lang().get(player, "ah-orders"),
+                    List.of(this.plugin.lang().get(player, "ah-orders-lore").split("\n"))), click -> this.plugin.extras().orders().openMap(click.player(), this.viewGroup(click.player())));
+        }
+        if (this.plugin.extras().market().enabled()) {
+            menu.set(2, Menu.item(Material.DIAMOND, this.plugin.lang().get(player, "ah-market"),
+                    List.of(this.plugin.lang().get(player, "ah-market-lore").split("\n"))), click -> this.plugin.extras().market().openMap(click.player(), this.viewGroup(click.player())));
+        }
+        if (this.history.enabled()) {
+            menu.set(6, Menu.item(Material.CLOCK, this.plugin.lang().get(player, "ah-hist-button"),
+                    List.of(this.plugin.lang().get(player, "ah-hist-button-lore").split("\n"))), click -> this.history.open(click.player(), group, "", 0));
+        }
         if (view.page < pages - 1) {
             menu.set(53, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-next"), List.of()), click -> {
                 view.page = click.shift() ? Integer.MAX_VALUE : view.page + 1;
@@ -993,6 +1016,7 @@ public final class Auction extends Feature implements Listener {
         } else {
             this.addMail(lot.seller, lot.group, null, buyer, "sold:" + name + ":" + currency.format(net));
         }
+        this.history.add(lot.group, currency.id(), item, amount);
         this.progress(lot.seller, "auction-sell", 1);
         String statGroup = lot.group;
         this.plugin.tasks().async(() -> PlayerStats.add(this.plugin, "auction", lot.seller, statGroup)); // топ продавцов карты / the map's seller top
@@ -1148,7 +1172,7 @@ public final class Auction extends Feature implements Listener {
         return this.mail.getOrDefault(uuid, List.of());
     }
 
-    private synchronized void addMail(UUID owner, String group, String item, String from, String reason) {
+    synchronized void addMail(UUID owner, String group, String item, String from, String reason) {
         Mail entry = new Mail();
         entry.id = this.nextId++;
         entry.group = group;
@@ -1175,6 +1199,13 @@ public final class Auction extends Feature implements Listener {
             return;
         }
         this.plugin.tasks().player(player, () -> {
+            if (!player.isOnline() || !group.equalsIgnoreCase(this.plugin.service().groupOf(player))) {
+                // успел уйти на другую карту — вещь ждёт на своей / already left for another map — the item waits on its own
+                this.addMail(uuid, group, Signs.encode(item), "auction", reason);
+                this.tell(uuid, "ah-to-mail", "%map%", this.plugin.groupDisplayName(group, player));
+                return;
+            }
+            this.plugin.extras().dupeWatch().explain(uuid, item);
             Map<Integer, ItemStack> left = player.getInventory().addItem(item.clone());
             if (!left.isEmpty()) {
                 for (ItemStack rest : left.values()) {
@@ -1235,7 +1266,7 @@ public final class Auction extends Feature implements Listener {
                 List.of(this.plugin.lang().get(player, "ah-mailbox-lore", "%count%", String.valueOf(list.size())))), click -> this.mailbox(click.player()));
         menu.set(8, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "ah-close"), List.of()), click -> click.player().closeInventory());
         menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-back"), List.of()), click -> {
-            if (this.mapAllowed(this.viewGroup(click.player()))) {
+            if (this.enabled && this.mapAllowed(this.viewGroup(click.player()))) {
                 this.browse(click.player());
             } else {
                 click.player().closeInventory();
@@ -1284,6 +1315,7 @@ public final class Auction extends Feature implements Listener {
         if (entry.item != null) {
             ItemStack item = Signs.decode(entry.item);
             if (item != null) {
+                this.plugin.extras().dupeWatch().explain(uuid, item);
                 Map<Integer, ItemStack> left = player.getInventory().addItem(item);
                 for (ItemStack rest : left.values()) {
                     this.addMail(uuid, entry.group, Signs.encode(rest), entry.from, entry.reason);
@@ -1305,6 +1337,7 @@ public final class Auction extends Feature implements Listener {
                 if (removed && entry.item != null) {
                     ItemStack item = Signs.decode(entry.item);
                     if (item != null) {
+                        this.plugin.extras().dupeWatch().explain(player.getUniqueId(), item);
                         for (ItemStack rest : player.getInventory().addItem(item).values()) {
                             this.addMail(player.getUniqueId(), entry.group, Signs.encode(rest), entry.from, entry.reason);
                         }

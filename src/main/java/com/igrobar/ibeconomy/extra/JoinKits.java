@@ -95,7 +95,52 @@ public final class JoinKits extends Feature implements Listener {
 
     // ------------------------------------------------------------------ kits
 
-    private ConfigurationSection kit(String id) {
+    /** 1.5.0, редактор / the editor. */
+    ConfigurationSection create(String id) {
+        return this.kits.createSection(id);
+    }
+
+    void delete(String id) {
+        this.kits.set(id, null);
+        this.store();
+    }
+
+    void store() {
+        DataFile.save(this.plugin, this.file, this.kits.saveToString());
+    }
+
+    /** Предмет набора; data — предмет целиком (чары, название), записанный редактором. / A kit item; data — a whole item saved by the editor. */
+    ItemStack item(Player player, ConfigurationSection item) {
+        String data = item.getString("data");
+        if (data == null) {
+            return this.plugin.extras().customMenus().build(player, item);
+        }
+        return Signs.decode(data);
+    }
+
+    /** Добавить предмет в набор; slot -1 — в любое место. / Add an item to a kit; slot -1 — anywhere. */
+    void addItem(ConfigurationSection kit, ItemStack stack, int slot) {
+        ConfigurationSection items = kit.getConfigurationSection("items");
+        if (items == null) {
+            items = kit.createSection("items");
+        }
+        int index = 1;
+        while (items.contains("i" + index)) {
+            index++;
+        }
+        ConfigurationSection item = items.createSection("i" + index);
+        ItemStack clean = DupeWatch.clean(stack.clone());
+        item.set("material", clean.getType().name());
+        item.set("amount", clean.getAmount());
+        if (clean.hasItemMeta()) {
+            item.set("data", Signs.encode(clean));
+        }
+        if (slot >= 0) {
+            item.set("slot", slot);
+        }
+    }
+
+    ConfigurationSection kit(String id) {
         if (id == null) {
             return null;
         }
@@ -110,7 +155,7 @@ public final class JoinKits extends Feature implements Listener {
         return kit;
     }
 
-    private List<String> ids() {
+    List<String> ids() {
         List<String> result = new ArrayList<>();
         for (String id : this.kits.getKeys(false)) {
             if (this.kits.isConfigurationSection(id)) {
@@ -355,7 +400,7 @@ public final class JoinKits extends Feature implements Listener {
                 if (item == null) {
                     continue;
                 }
-                ItemStack stack = menus.build(player, item);
+                ItemStack stack = this.item(player, item);
                 if (stack == null) {
                     continue;
                 }
@@ -367,6 +412,7 @@ public final class JoinKits extends Feature implements Listener {
                         continue;
                     }
                 }
+                this.plugin.extras().dupeWatch().explain(player.getUniqueId(), stack);
                 for (ItemStack left : player.getInventory().addItem(stack).values()) {
                     player.getWorld().dropItemNaturally(player.getLocation(), left);
                 }

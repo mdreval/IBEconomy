@@ -960,6 +960,29 @@ public final class Traders extends Feature implements Listener {
         return trader == null ? null : this.text(trader.name);
     }
 
+    /** 1.5.0, редактор: товары торговца или заготовки (null — не магазин). / The editor: a trader's or preset's offers. */
+    List<Offer> offersOf(String id, boolean preset) {
+        if (preset) {
+            return this.sharedOffers(id);
+        }
+        Trader trader = this.get(id);
+        return trader == null || !trader.mode.equals("shop") ? null : trader.offers;
+    }
+
+    /** Товары изменены в редакторе: сохранить; removed — номера сдвинулись. / Offers were edited: save; removed — numbers shifted. */
+    void edited(String id, boolean preset, boolean removed) {
+        if (removed) {
+            this.states.computeIfPresent(preset ? "preset-" + id.toLowerCase(Locale.ROOT) : id.toLowerCase(Locale.ROOT), (key, state) -> {
+                state.stock.clear();
+                state.restocked.clear();
+                state.sold.clear();
+                state.bought.clear();
+                return state;
+            });
+        }
+        this.save();
+    }
+
     List<String> presetIds() {
         return new ArrayList<>(this.presets.getKeys(false));
     }
@@ -1819,6 +1842,7 @@ public final class Traders extends Feature implements Listener {
                 ItemStack give = offer.item.clone();
                 int stack = Math.min(total, give.getMaxStackSize());
                 give.setAmount(stack);
+                this.plugin.extras().dupeWatch().explain(player.getUniqueId(), give);
                 for (ItemStack rest : player.getInventory().addItem(give).values()) {
                     player.getWorld().dropItemNaturally(player.getLocation(), rest);
                 }

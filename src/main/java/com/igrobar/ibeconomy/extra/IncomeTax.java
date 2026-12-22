@@ -33,7 +33,7 @@ public final class IncomeTax extends Feature {
     boolean taxed(TxType type) {
         List<String> types = this.list("types");
         if (types.isEmpty()) {
-            return type == TxType.EARN || type == TxType.SELL || type == TxType.SIGN_SELL;
+            return type == TxType.EARN || type == TxType.SELL || type == TxType.SIGN_SELL || type == TxType.JOB || type == TxType.CHEST_SELL;
         }
         for (String entry : types) {
             if (entry.toUpperCase(Locale.ROOT).replace('-', '_').equals(type.name())) {

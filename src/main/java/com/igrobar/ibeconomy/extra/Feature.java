@@ -219,6 +219,19 @@ public abstract class Feature {
         return this.plugin.groupDisplayName(currency.storageGroup(group), viewer);
     }
 
+    /**
+     * 1.5.0: игровая карта. Миры вне групп — «default»; если групп в world-groups нет вовсе, карта на сервере одна и это она.
+     * 1.5.0: a game map. Worlds outside groups are "default"; with no groups in world-groups at all it is the server's only map.
+     */
+    protected boolean realMap(String group) {
+        return group != null && (!"default".equalsIgnoreCase(group) || this.plugin.service().groups().asMap().isEmpty());
+    }
+
+    protected List<String> realMaps() {
+        java.util.Map<String, List<String>> groups = this.plugin.service().groups().asMap();
+        return groups.isEmpty() ? List.of("default") : new ArrayList<>(groups.keySet());
+    }
+
     /** Есть ли карта игрока в списке (группа, коротко или мир). / Whether the map is in the list. */
     protected boolean onMap(List<String> maps, String group) {
         if (maps == null || maps.isEmpty()) {

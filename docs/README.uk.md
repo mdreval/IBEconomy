@@ -47,13 +47,27 @@
 | **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за долари або рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
 | **[Завдання, пропуск, івенти](GUIDE.uk.md#quests)** | [Щоденні та щотижневі завдання](GUIDE.uk.md#quests) · [Сезонний пропуск (безкоштовна і VIP-гілка)](GUIDE.uk.md#season-pass) · [Економічні івенти за розкладом](GUIDE.uk.md#economy-events) |
 | **[Меню, професії, бустери, статуї (1.4.5)](GUIDE.uk.md#custom-menus)** | [Власні меню — файли DeluxeMenus працюють як є](GUIDE.uk.md#custom-menus) · [Професії з наймом у NPC](GUIDE.uk.md#jobs) · [Бустери ×2](GUIDE.uk.md#boosters) · [Статуї топу](GUIDE.uk.md#top-statues) · [Предмети-меню](GUIDE.uk.md#menu-items) · [Аргументи меню · [connect]](GUIDE.uk.md#custom-menus) · [Набори при вході](GUIDE.uk.md#join-kits) |
+| **[Майстер налаштування (1.5.0)](GUIDE.uk.md#setup-wizard)** | Сім запитань мишкою для нового сервера; до «Готово» нічого не змінюється |
+| **[Редактор у грі (1.5.0)](GUIDE.uk.md#editor)** | Ціни, товари торговців, набори, платні команди й функції мишкою, без yml |
+| **[Заявки на купівлю (1.5.0)](GUIDE.uk.md#orders)** | Гравці пишуть, що й почому їм треба; гроші заморожені, здавати можна частинами, речі в `/mail` |
+| **[Біржа та історія цін (1.5.0)](GUIDE.uk.md#market)** | Живі ціни з графіками й лімітами; за скільки предмети продавалися на аукціоні |
+| **[Магазини гравців: вітрина й пошук (1.5.0)](GUIDE.uk.md#player-shops)** | Товар ширяє над скринею магазину; `/findshop` шукає, де дешевше |
+| **[Скриня-скупник і жезл (1.5.0)](GUIDE.uk.md#sell-chests)** | Продають за цінами `/sell` із жорстким денним лімітом |
+| **[Платні команди (1.5.0)](GUIDE.uk.md#command-costs)** | Ціна будь-якої команди будь-якого плагіна в будь-якій валюті |
+| **[Нагороди за голоси (1.5.0)](GUIDE.uk.md#votes)** | Гроші, ключі, серія й спільна мета через Votifier |
+| **[Автобаланс (1.5.0)](GUIDE.uk.md#auto-balance)** | Трохи змінює доходи, коли грошей додається надто швидко; типово вимкнено |
+| **[Пошук дюпа (1.5.0)](GUIDE.uk.md#dupe-watch)** | Попереджає адмінів про цінності, що взялися нізвідки |
 
 ## Знімки екрана
 
 <details>
-<summary><b>Показати 69 знімків</b></summary>
+<summary><b>Показати 72 знімків</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Майстер налаштування, редактор у грі, вимикачі функцій, набори, платні команди (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Біржа, заявки, пошук магазинів гравців, історія цін і вітрина магазину (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Голограми: ціни біржі та заявки карти, відкриваються й з хабу (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Меню з новими кнопками й вікно скрині-скупника (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Меню «Торговці» (1.4.8): усі кнопки, NPC і голограми торговця відкривають один спільний магазин</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Свої меню (1.4.5): меню хабу з режимами, головне меню сервера, меню карти й магазин зі сторінками</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуї топу зі скінами гравців на п'єдесталі, професії з оплатою за дії, бустери</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Меню IB Economy вікном (1.21.6+) і скринею, з розділом адміна</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Головне меню /ibmenu: усі функції в одному вікні (1.21.6+), розділ для адмінів, форми переказу та видачі</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмін, щоденна нагорода, вклади і форма суми — вікна з полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Вікна: нагороди за голову, страховка, спільні рахунки, топ, цілі сервера, лотерея</sub></td></tr>
@@ -166,6 +180,13 @@
 | `/ah sell <ціна> [кількість] [валюта]` · `/ah bid <старт> [валюта]` | | Виставити предмет із руки · торги зі ставками | `ibeconomy.auction` |
 | `/ah player <нік>` · `/ah search <текст>` · `/ah my` · `/ah help` | | Лоти гравця · пошук · ваші лоти · довідка | `ibeconomy.auction` |
 | `/mail` · `/mail send <гравець> [записка]` | `parcels` | Пошта · надіслати предмет із руки | `ibeconomy.auction` |
+| `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Заявки на купівлю: меню · створити · свої · пошук | `ibeconomy.orders` |
+| `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Біржа з графіками · купити · продати | `ibeconomy.market` |
+| `/ah prices [item]` |  | Історія цін аукціону | `ibeconomy.auction` |
+| `/findshop [item\|hand]` · `/myshops` | `shops` | Знайти магазин на карті · свої магазини | `ibeconomy.findshop` |
+| `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Ваш ліміт і скрині · купити скриню або жезл | `ibeconomy.sellchest` |
+| `/cmdprices` |  | Платні команди й ціни | `ibeconomy.commandcost.list` |
+| `/vote` · `/vote top` |  | Сайти для голосування, ваші голоси · найкращі | `ibeconomy.vote` |
 | `/quests` | `tasks` | Щоденні та щотижневі завдання | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Сезонний пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Економічні івенти: який триває, розклад, бонуси | `ibeconomy.events` |
@@ -208,7 +229,7 @@
 | `/ibeconomy open <гравець> <дія>` | Відкрити меню гравцю: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<гра>`, `command:...` та інші (NPC інших плагінів, кнопки) |
 | `/ibholo create [ім'я] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограми з 25 шаблонів: топи, шахта, ціль, лотерея, скарбниця, подія, інфодошка, особистий баланс, кнопки; анімації, розмір, фон, дія за кліком (також `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб] [карта]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговці: магазин за гроші, вікно жителя, службовці, що відкривають меню |
-| `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `template create\|set\|removeitem\|delete\|info` | Кейси: поставити на блок, видати ключі й тотеми, додати призи |
+| `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Кейси: поставити на блок, видати ключі й тотеми, додати призи |
 | `/slots create <id>` · `delete <id>` · `list` | Ігрові автомати: блок, на який ви дивитеся, стає автоматом |
 | `ibtopup <гравець> <сума> [номер-платежу]` | Поповнення донату з консолі або з сайту; один номер платежу не видається двічі |
 | `/ibeconomy reset ...` (1.2.0) | Перед вайпом: резервна копія всіх балансів і топ карти зберігається як сезон |
@@ -217,6 +238,11 @@
 | `/goal create <id> <сума> [назва]` · `addcmd <id> <команда>` · `clearcmd` · `delete` · `reset <ціль>` | Запустити ціль сервера з гри (goals.yml), додати команди, видалити, почати заново |
 | `/ah admin list [гравець]` · `/ah admin remove <id>` · `/ah admin clear <гравець>` | Лоти аукціону: список · зняти один · зняти всі лоти гравця |
 | `/pass addxp <гравець> <досвід>` | Видати досвід сезонного пропуску |
+| `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Майстер налаштування · редактор |
+| `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Видати скриню-скупника · жезл (0 — нескінченний) |
+| `/vote test <player>` | Пробний голос |
+| `/autobalance` · `run` · `reset` | Автобаланс: звіт · порахувати зараз · повернути 100% |
+| `/dupecheck` · `/dupecheck <player>` | Тривоги про дюп · цінності гравця |
 
 Замість `/ibeconomy` можна писати `/ibe` або `/ibeco`. Кожна дія адміна записується в `admin-actions.log`.
 
@@ -293,6 +319,13 @@
 | `ibeconomy.referral.late` | нікому | `/referral` після `claim-within-minutes` |
 | `ibeconomy.auction` | усім | `/ah` і `/mail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.orders.admin` | op | Закривати чужі заявки |
+| `ibeconomy.findshop.teleport` | op | Телепорт до магазину з `/findshop` |
+| `ibeconomy.sellchest` | усім | Купувати й використовувати скриню-скупника й жезл |
+| `ibeconomy.sellwand.use` | операторам | Купувати й використовувати жезл продажу |
+| `ibeconomy.sellchest.admin` | op | Видавати, відкривати й ламати будь-яку скриню-скупника |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | Усі платні команди безкоштовно · одна команда безкоштовно |
+| `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Пробні голоси · автобаланс · пошук дюпа |
 | `ibeconomy.quests` | усім | `/quests` |
 | `ibeconomy.pass` | усім | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -366,6 +399,12 @@
 | `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Сезонний пропуск: рівень · останній рівень · досвід · сезон |
 | `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Економічний івент: поточний · `true`/`false` · до кінця · наступний · до нього |
 | `%ibeco_auction_total_<карта>%` · `%ibeco_auction_map_<карта>%` · `%ibeco_quests_daily_done_<карта>%` · `%ibeco_pass_level_<карта>%` (і `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Те саме для вказаної карти; назва карти |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Ваші заявки · заявки на карті · усі заявки |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Ціна предмета, зміна за добу, купівля й продаж |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Ваші магазини · порожні · усі магазини |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Скриня-скупник: лишилось сьогодні, ліміт, продано (і `_formatted`, `_short`), кількість скринь |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Голоси · днів поспіль · спільна мета: зараз, мета, лишилось |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Ціна команди · дохід після автобалансу, % |
 
 До грошових плейсхолдерів можна додати `_formatted` і `_short` у кінці.
 

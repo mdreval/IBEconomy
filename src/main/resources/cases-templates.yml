@@ -156,6 +156,34 @@ totems:
     days: 7
     keep-inventory: true
 
+# Свои призы на каждой карте (maps).
+# Кейс и ключ одни на все карты, а призы у карты могут быть свои. maps: {} — везде общие призы (rewards).
+# Командами: встаньте на карту и введите
+#   /ibcase template map donate here copy            — у этой карты свой список, пока копия общего (empty — начать с пустого)
+#   /ibcase addprize donate epic 10 money 5000       — дальше призы добавляются в список карты, на которой вы стоите
+#   /ibcase addprize donate rare 15 money 50 rubies @anarchy   — или укажите карту: @anarchy, @here, @all (общие)
+#   /ibcase template removeitem donate 3             — убрать приз №3;   /ibcase template info donate — посмотреть
+#   /ibcase template map donate here reset           — убрать свой список, снова общие призы
+# В файле (имя карты — группа из world-groups, коротко или имя мира):
+#   donate:
+#     maps:
+#       anarchy:
+#         rewards:
+#           - {rarity: epic, weight: 10, item: "NETHERITE_INGOT:2"}
+#           - {rarity: common, weight: 40, money: 5000, currency: dollars}
+#     rewards:            # общие призы — для карт, которых нет в maps
+#       - {rarity: common, weight: 25, money: 25, currency: rubies}
+#
+# Own prizes on every map (maps).
+# The case and its key are the same everywhere, but a map may have its own prizes. maps: {} — the common prizes (rewards) everywhere.
+# With commands: stand on the map and type
+#   /ibcase template map donate here copy            — this map gets its own list, a copy of the common one (empty — start from scratch)
+#   /ibcase addprize donate epic 10 money 5000       — from now on prizes go to the list of the map you stand on
+#   /ibcase addprize donate rare 15 money 50 rubies @anarchy   — or name the map: @anarchy, @here, @all (common)
+#   /ibcase template removeitem donate 3             — remove prize 3;   /ibcase template info donate — have a look
+#   /ibcase template map donate here reset           — drop the own list, back to the common prizes
+# In the file: the example above (a map is a group from world-groups, its short name or a world name).
+
 # Кейсы. / Cases.
 cases:
   daily:
@@ -166,6 +194,7 @@ cases:
     key: false
     price: 0
     free-every-hours: 24
+    maps: {}   # свои призы карт / a map's own prizes: /ibcase template map daily here copy
     rewards:
       - {rarity: common, weight: 40, item: "BREAD:16"}
       - {rarity: common, weight: 30, money: 150, currency: dollars}
@@ -183,6 +212,7 @@ cases:
     price: 500
     currency: dollars
     pity: {every: 25, rarity: epic}
+    maps: {}   # свои призы карт / a map's own prizes: /ibcase template map common here copy
     rewards:
       - {rarity: common, weight: 30, item: "COAL:32"}
       - {rarity: common, weight: 25, money: 300, currency: dollars}
@@ -202,6 +232,7 @@ cases:
     price: 2500
     currency: dollars
     pity: {every: 15, rarity: epic}
+    maps: {}   # свои призы карт / a map's own prizes: /ibcase template map rare here copy
     rewards:
       - {rarity: common, weight: 25, money: 1500, currency: dollars}
       - {rarity: common, weight: 20, item: "GOLD_INGOT:32"}
@@ -222,6 +253,7 @@ cases:
     price: 50
     currency: rubies
     pity: {every: 10, rarity: epic}
+    maps: {}   # свои призы карт / a map's own prizes: /ibcase template map donate here copy
     rewards:
       - {rarity: common, weight: 25, money: 25, currency: rubies}
       - {rarity: common, weight: 20, rank: vip, time: 7d}
@@ -242,6 +274,7 @@ cases:
     price: 200
     currency: rubies
     pity: {every: 6, rarity: legendary}
+    maps: {}   # свои призы карт / a map's own prizes: /ibcase template map legendary here copy
     rewards:
       - {rarity: rare, weight: 30, rank: premium, time: 7d}
       - {rarity: rare, weight: 20, money: 100, currency: rubies}

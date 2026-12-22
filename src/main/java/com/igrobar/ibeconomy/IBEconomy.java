@@ -78,11 +78,14 @@ public final class IBEconomy extends JavaPlugin {
     private com.igrobar.ibeconomy.network.NetworkSync network;
     private final List<Tasks.Handle> timers = new ArrayList<>();
     private volatile boolean ready;
+    /** 1.5.0: config.yml только что создан — подсказать про /ibe setup. / config.yml was just created — hint at /ibe setup. */
+    private boolean firstRun;
 
     // ------------------------------------------------------------------ lifecycle
 
     @Override
     public void onLoad() {
+        this.firstRun = !new File(this.getDataFolder(), "config.yml").isFile();
         this.saveDefaultConfig();
         this.settings.load(this.getConfig());
         // Регистрируемся в Vault как можно раньше, чтобы магазины и работы нашли нас при своём запуске.
@@ -140,6 +143,9 @@ public final class IBEconomy extends JavaPlugin {
         this.extras = new com.igrobar.ibeconomy.extra.Extras(this);
         this.extras.load(this.getConfig());
         this.extras.prepare();
+        if (this.firstRun) {
+            this.extras.setup().firstRun();
+        }
         this.extras.registerListeners();
         // DiscordSRV подключается к Discord позже нас / DiscordSRV connects after us
         this.tasks.globalLater(this.extras::startLate, 200L);
@@ -350,7 +356,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 23;
+    private static final int CONFIG_VERSION = 30;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1022,6 +1028,97 @@ public final class IBEconomy extends JavaPlugin {
                     this.getLogger().info("config.yml was updated for 1.4.8: menu.admin.buttons (reset to the 1.4.8 defaults)");
                 }
             }
+            if (version < 24) {
+                // 1.5.0: зарплата профессий и сундук-скупщик в подоходном налоге; сборы новых функций в казну; кнопки новых функций.
+                // Новые разделы (orders, market...) уже дописаны выше: любой недостающий раздел дописывается сам.
+                // 1.5.0: job pay and the seller chest in the income tax; treasury fees of the new features; buttons of the new features.
+                List<String> added = new ArrayList<>(com.igrobar.ibeconomy.config.ConfigUpgrade.addToList(configFile, "income-tax", "types",
+                        List.of("JOB", "CHEST_SELL")));
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "treasury", null,
+                            java.util.Set.of(), java.util.Set.of("collect.orders", "collect.commands", "collect.sell-chests")));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "auction", null,
+                            java.util.Set.of("tax", "limits", "price-limits"), java.util.Set.of("price-history")));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    added.addAll(com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "menu", null,
+                            java.util.Set.of(), java.util.Set.of("buttons.orders", "buttons.market", "buttons.findshop", "buttons.sellchest",
+                                    "buttons.vote", "admin.buttons.editor")));
+                }
+                if (!added.isEmpty()) {
+                    this.getLogger().info("config.yml was updated for 1.5.0: " + String.join(", ", added));
+                }
+            }
+            if (version < 27) {
+                // 1.5.0: серверные таблички в /findshop / server signs in /findshop
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "player-shops", null,
+                            java.util.Set.of(), java.util.Set.of("server-signs"));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "sell-chests", null,
+                            java.util.Set.of("daily-limit", "chest.max-per-player"), java.util.Set.of("wand.claims"));
+                }
+                // 1.5.0: у каждой кнопки меню своя иконка. Меняется только прежняя стандартная иконка, выбранная вами остаётся.
+                // 1.5.0: every menu button has its own icon. Only the old stock icon changes, one you picked stays.
+                org.bukkit.configuration.file.YamlConfiguration current = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile);
+                for (String[] icon : new String[][] {{"menu.buttons.orders", "WRITABLE_BOOK", "LECTERN"}, {"menu.buttons.market", "GOLD_INGOT", "DIAMOND"},
+                        {"menu.buttons.vote", "EMERALD", "BELL"}, {"menu.buttons.sellchest", "CHEST", "BARREL"},
+                        {"menu.buttons.mapmoney", "COMPASS", "MAP"}, {"menu.buttons.mapmoney", "FILLED_MAP", "MAP"}, {"menu.buttons.deposits", "EXPERIENCE_BOTTLE", "CLOCK"},
+                        {"menu.admin.buttons.editor", "WRITABLE_BOOK", "CRAFTING_TABLE"}}) {
+                    if (icon[1].equalsIgnoreCase(current.getString(icon[0] + ".icon"))) {
+                        try {
+                            com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, icon[2], (icon[0] + ".icon").split("\\."));
+                        } catch (java.io.IOException exception) {
+                            this.getLogger().fine(exception.getMessage()); // раздел в одну строку — оставить / an inline section — leave it
+                        }
+                    }
+                }
+            }
+            File caseFile = new File(this.getDataFolder(), "cases-templates.yml");
+            if (version < 30 && caseFile.isFile()) {
+                // 1.5.0, один раз: строка maps в каждом кейсе — свои призы карт. Призы, цены и комментарии не меняются.
+                // 1.5.0, once: a maps line in every case — a map's own prizes. Prizes, prices and comments stay.
+                String stockCases;
+                try (java.io.InputStream in = this.getResource("cases-templates.yml")) {
+                    stockCases = in == null ? null : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+                String old = java.nio.file.Files.readString(caseFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                String fresh = com.igrobar.ibeconomy.config.ConfigUpgrade.addCaseMaps(old, stockCases);
+                if (!fresh.equals(old)) {
+                    java.nio.file.Files.writeString(new File(this.getDataFolder(), "cases-templates.yml.before-1.5.0").toPath(), old,
+                            java.nio.charset.StandardCharsets.UTF_8);
+                    java.nio.file.Files.writeString(caseFile.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
+                    this.getLogger().info("cases-templates.yml: every case got a maps line (own prizes for a map), old file: cases-templates.yml.before-1.5.0");
+                }
+            }
+            if (version < 29) {
+                // 1.5.0: обмен только на одной карте / trading on one map only
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "trade", null,
+                            java.util.Set.of(), java.util.Set.of("same-map"));
+                }
+            }
+            if (version < 28) {
+                // 1.5.0, один раз: кнопки /ibmenu (menu.buttons) и админ-меню (menu.admin.buttons) — снова стандартные: новые функции и
+                // своя иконка у каждой. Старый файл сохраняется как config.yml.before-1.5.0.
+                // 1.5.0, once: the /ibmenu buttons (menu.buttons) and the admin menu buttons (menu.admin.buttons) are reset to the
+                // defaults: new features and an icon of its own for each. The old file is kept as config.yml.before-1.5.0.
+                String stock;
+                try (java.io.InputStream again = this.getResource("config.yml")) {
+                    stock = again == null ? "" : new String(again.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+                String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                String fresh = resetButtons(text, stock);
+                if (!fresh.equals(text)) {
+                    java.nio.file.Files.copy(configFile.toPath(), new File(configFile.getParentFile(), "config.yml.before-1.5.0").toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    java.nio.file.Files.writeString(configFile.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
+                    this.getLogger().info("The buttons of /ibmenu and the admin menu were reset to the 1.5.0 defaults, old file: config.yml.before-1.5.0");
+                }
+            }
             if (version < CONFIG_VERSION) {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
                     com.igrobar.ibeconomy.config.ConfigUpgrade.setVersion(defaults, configFile, CONFIG_VERSION);
@@ -1553,6 +1650,23 @@ public final class IBEconomy extends JavaPlugin {
     @SuppressWarnings("unused")
     private static void unregisterListeners(JavaPlugin plugin) {
         HandlerList.unregisterAll(plugin);
+    }
+
+    /** 1.5.0: кнопки обоих меню — как в стандартном файле, остальной текст не меняется. / Buttons of both menus as in the stock file. */
+    static String resetButtons(String text, String stock) {
+        String unix = text.replace("\r\n", "\n");
+        String source = stock.replace("\r\n", "\n");
+        String mine = menuButtons(unix);
+        String fresh = menuButtons(source);
+        if (mine != null && fresh != null) {
+            unix = unix.replace(mine, fresh);
+        }
+        mine = adminButtons(unix);
+        fresh = adminButtons(source);
+        if (mine != null && fresh != null) {
+            unix = unix.replace(mine, fresh);
+        }
+        return text.contains("\r\n") ? unix.replace("\n", "\r\n") : unix;
     }
 
     /** 1.4.8: блок menu.buttons из текста config.yml (от «  buttons:» до «  admin:»). / The menu.buttons block of config.yml text. */

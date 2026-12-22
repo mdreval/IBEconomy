@@ -249,6 +249,7 @@ public final class Signs extends Feature implements Listener {
                 // старое ядро / old server core
             }
             sign.update(true, false);
+            this.plugin.extras().playerShops().register(block); // 1.5.0: витрина и /findshop / showcase and /findshop
         }, 1L);
         this.send(player, "sign-created");
     }
@@ -460,11 +461,15 @@ public final class Signs extends Feature implements Listener {
             }
             return;
         }
+        if (shop.type().equals("buy") || shop.type().equals("sell")) {
+            this.plugin.extras().playerShops().register(block); // старые таблички попадают в /findshop с первого клика / old signs join /findshop on the first click
+        }
         switch (shop.type()) {
             case "buy" -> this.serverBuy(player, shop);
             case "sell" -> this.serverSell(player, shop);
             case "sellall" -> this.plugin.extras().sell().sell(player, shop.amount() == 0 ? "all" : shop.item().getType().name().toLowerCase(Locale.ROOT), "sign");
             default -> {
+                this.plugin.extras().playerShops().register(block);
                 if (owner) {
                     Container container = this.container(block);
                     int stock = container == null ? 0 : count(container.getInventory(), shop.item());
@@ -480,10 +485,15 @@ public final class Signs extends Feature implements Listener {
         }
     }
 
-    private static int count(Inventory inventory, ItemStack item) {
+    /** Одинаковые предметы; метка поиска дюпа не мешает. / The same items; the dupe-watch mark doesn't matter. */
+    private static boolean same(ItemStack stack, ItemStack item) {
+        return stack.isSimilar(item) || stack.getType() == item.getType() && DupeWatch.clean(stack.clone()).isSimilar(DupeWatch.clean(item.clone()));
+    }
+
+    static int count(Inventory inventory, ItemStack item) {
         int total = 0;
         for (ItemStack stack : inventory.getStorageContents()) {
-            if (stack != null && stack.isSimilar(item)) {
+            if (stack != null && same(stack, item)) {
                 total += stack.getAmount();
             }
         }
@@ -495,7 +505,7 @@ public final class Signs extends Feature implements Listener {
         ItemStack[] contents = inventory.getStorageContents();
         for (int i = 0; i < contents.length && left > 0; i++) {
             ItemStack stack = contents[i];
-            if (stack != null && stack.isSimilar(item)) {
+            if (stack != null && same(stack, item)) {
                 int take = Math.min(left, stack.getAmount());
                 stack.setAmount(stack.getAmount() - take);
                 contents[i] = stack.getAmount() <= 0 ? null : stack;
@@ -534,6 +544,7 @@ public final class Signs extends Feature implements Listener {
     }
 
     private void giveItems(Player player, ItemStack item, int amount) {
+        this.plugin.extras().dupeWatch().explain(player.getUniqueId(), item, amount);
         for (ItemStack rest : player.getInventory().addItem(stacks(item, amount)).values()) {
             player.getWorld().dropItemNaturally(player.getLocation(), rest);
         }
@@ -713,6 +724,8 @@ public final class Signs extends Feature implements Listener {
             if (shop.owner() == null) {
                 if (!player.hasPermission("ibeconomy.sign.create." + shop.type()) && !player.hasPermission("ibeconomy.sign.admin")) {
                     event.setCancelled(true);
+                } else {
+                    this.plugin.extras().playerShops().unregister(block);
                 }
                 return;
             }
@@ -723,6 +736,10 @@ public final class Signs extends Feature implements Listener {
         if (owner != null && !owner.equals(player.getUniqueId()) && !player.hasPermission("ibeconomy.sign.admin")) {
             event.setCancelled(true);
             this.send(player, "sign-not-yours");
+            return;
+        }
+        if (Tag.ALL_SIGNS.isTagged(block.getType())) {
+            this.plugin.extras().playerShops().unregister(block);
         }
     }
 

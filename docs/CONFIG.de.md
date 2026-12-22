@@ -32,6 +32,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 - [Saisonpass](#season-pass)
 - [Wirtschafts-Events](#economy-events)
 - [Hauptmenü](#main-menu)
+- [Neu in 1.5.0: Kaufgesuche, Börse, Läden, Verkaufstruhe, kostenpflichtige Befehle, Stimmen](#v150)
 - [Shop-Aktionen und /sell-Preise](#promotions)
 - [Währungsdateien](#currency-files)
 - [prices.yml und shop.yml](#prices-and-shop)
@@ -440,7 +441,8 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `pay-menu.hide-vanished` | `true` | Unsichtbare Admins ausblenden. |
 | `trade.enabled` | `true` | `/trade <Spieler>` — ein sicheres Fenster für Items und Geld; beide bestätigen. |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | Befehl. |
-| `trade.max-distance` | `32` | Wie nah die Spieler sein müssen (`0` — überall; Geld braucht dieselbe Karte). |
+| `trade.max-distance` | `32` | Wie nah die Spieler sein müssen (`0` — überall auf derselben Karte). |
+| `trade.same-map` | `true` | Handel nur auf derselben Karte: Gegenstände und Geld wechseln nicht die Karte, auch nicht mit `max-distance: 0`. |
 | `trade.currency` | `""` | Währung. |
 | `trade.money-buttons` | `[100, 1000, 10000]` | „+Betrag"-Buttons. |
 
@@ -813,6 +815,8 @@ Eigene Kisten ohne andere Plugins: `/ibcase create <id> <Vorlage>` macht den Blo
 
 `animation`, `menu-animation` sind Standardwerte; `animation`, `effect`, `effect-color`, `above` und `hologram` lassen sich für jede Kiste in `cases-templates.yml` setzen — eine Zeile in der Kiste gewinnt.
 
+**Eigene Preise einer Karte (1.5.0):** `maps` in einer Kiste in `cases-templates.yml`. `maps: {}` — überall gemeinsame Preise. Der Kartenname ist eine Gruppe aus `world-groups`, ihr Kurzname oder ein Weltname; bei unbekanntem Namen warnt die Konsole. Per Befehl: `/ibcase template map donate here copy|empty|reset` und `/ibcase addprize`. → [Eine Kiste, eigene Preise auf jeder Karte (1.5.0)](GUIDE.de.md#case-maps)
+
 Rechte: `ibeconomy.case.admin` (OP) — Kisten erstellen, Schlüssel und Totems; `ibeconomy.case.use` (alle) — Öffnen. Geldvorgänge im Verlauf: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Platzhalter: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<Vorlage>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
@@ -1094,6 +1098,47 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 Rabatte addieren sich nicht: es gilt der größte aus Aktion, Artikel des Tages, Rangrabatt und [Event](#economy-events)-Rabatt. [So sieht es aus](GUIDE.de.md#donation-shop).
 
 **Update von 1.3.x.** `config-version` ist jetzt `12` (1.4.0). Beim ersten Start werden die Abschnitte `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` und `treasury.collect.auction` mit Kommentaren zu `config.yml` hinzugefügt; Ihre Werte bleiben unberührt. Neue Hologramm-Vorlagen (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) und Händler-Vorlagen kommen beim Start und bei `/ibe reload` in `holograms-templates.yml` und `traders-templates.yml`. Für die neue Version einer vorhandenen Vorlage löschen Sie sie aus der Datei und führen `/ibe reload` aus. **Seit 1.4.1** (`config-version: 13`) repariert der erste Start die Dateien außerdem einmal: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` und `cases-templates.yml` bekommen Reihenfolge und Kommentare einer Neuinstallation, jede fehlende Einstellung wird ergänzt (Ihre eigenen Listen — Karten, Quests, Stufen, Events, Rangleitern, Shops — bleiben unberührt), leere Werte, wo `false` stehen sollte, bekommen wieder `false`, der alte Abschnitt `coinflip:` wird entfernt. Ihre Werte bleiben; eine Kopie jeder geänderten Datei liegt als `*.before-1.4.1` daneben.
+
+<a id="v150"></a>
+## Neu in 1.5.0: Kaufgesuche, Börse, Läden, Verkaufstruhe, kostenpflichtige Befehle, Stimmen
+
+[Einrichtungsassistent](GUIDE.de.md#setup-wizard) · [Editor im Spiel](GUIDE.de.md#editor) · [Kaufgesuche](GUIDE.de.md#orders) · [Börse und Preisverlauf](GUIDE.de.md#market) · [Spielerläden: Schaufenster und Suche](GUIDE.de.md#player-shops) · [Verkaufstruhe und Stab](GUIDE.de.md#sell-chests) · [Kostenpflichtige Befehle](GUIDE.de.md#command-costs) · [Belohnungen für Stimmen](GUIDE.de.md#votes) · [Auto-Balance](GUIDE.de.md#auto-balance) · [Dupe-Suche](GUIDE.de.md#dupe-watch)
+
+| Einstellung | Standard | Was sie macht |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | An/aus, der Befehl und seine Aliase. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Währungen für Gesuche; Karten ohne Gesuche. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Stunden bis ein Gesuch schließt und das Geld zurückkommt; Höchstmenge pro Gesuch. |
+| `orders.tax / limits` | `5 / 5` | Steuer des Verkäufers in % und Zahl gleichzeitiger Gesuche – Rechte-Leitern. |
+| `orders.announce / blacklist` | `false / []` | Neue Gesuche auf der Karte ankündigen; Gegenstände, die man nicht suchen darf. |
+| `auction.price-history.enabled / days` | `true / 30` | Preisverlauf in `/ah`; wie viele Tage gespeichert werden. |
+| `market.sell-price-multiplier` | `1.65` | Grundpreis von `auto`-Waren = `/sell`-Preis × diese Zahl. Unter 1.5 könnten Spieler mit Gewinn weiterverkaufen. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Wie weit der Preis vom Grundpreis abweicht; Abstand zwischen Kauf- und Verkaufspreis. |
+| `market.step / move-percent` | `256 / 5` | Wie viele Stück den Preis bewegen und um wie viel %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Wie schnell der Preis zum Grundpreis zurückkehrt; zufällige Bewegung pro Stunde. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Tageseinnahmen an der Börse pro Spieler (Rechte-Leiter, 0 – kein Limit); Höchstmenge pro Handel. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Eigene Preise auf jeder Karte; Karten ohne Börse. |
+| `exchange-market.yml`: `goods` | `auto` | Waren: `auto`, eine Zahl oder `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Schaufenster über der Truhe: an/aus, Preisschild, leere verbergen, Höhe, Größe, Sichtweite. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleport aus `/findshop` (braucht auch das Recht); Abklingzeit. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Koordinaten in `/findshop`; der Befehl für eigene Läden. |
+| `player-shops.server-signs` | `true` | Server-Schilder `[Buy]` / `[Sell]` in `/findshop` zeigen, markiert als „Server-Shop“. |
+| `sell-chests.daily-limit` | `10000` | Hartes Tageslimit, gemeinsam für alle Truhen und den Stab eines Spielers. „Unbegrenzt“ gibt es nicht. |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | Wie oft die Truhe verkauft, % des `/sell`-Preises, Truhen pro Spieler, Preis von `/sellchest buy` (0 – nicht käuflich). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Stab-Gegenstand, Anwendungen (0 – unbegrenzt), % des `/sell`-Preises, Preis von `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Wo der Stab in geschützten Gebieten wirkt: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Ob Booster und Ereignisse dieses Einkommen erhöhen (das Limit bleibt). |
+| `command-costs.commands.<command>` | `0` | Preis eines Befehls: `0` – kostenlos, `50`, `"5 rubies"`; `"kit vip"` – nur mit diesem Argument. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | Ab welchem Preis um Wiederholung gebeten wird (0 – nie); Abbuchung melden; Geld in die Staatskasse. |
+| `votes.money / currency / commands` | `250 / "" / []` | Geld und Konsolenbefehle für jede Stimme. |
+| `votes.streak / party` | `3, 7 / 50` | Geschenke für Tage in Folge; ein gemeinsames Ziel für alle online. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Seiten in `/vote`; Karte für Dollar aus dem Hub; wie viele Stimmen auf einen Offline-Spieler warten. |
+| `auto-balance.enabled / report-only` | `false / false` | Standardmäßig aus; `report-only: true` – nur ein Bericht, nichts ändert sich. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Wachstumsziel in % pro Tag; Toleranz; größter Schritt pro Tag; Grenzen der Einkommensänderung. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | Was geändert wird; über wie viele Tage gemessen wird; Stunde der Prüfung. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | Wie viele Stück „aus dem Nichts“ warnen; wie oft geprüft wird. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Geld des Spielers bei Warnung einfrieren; versteckte Nummern auf nicht stapelbaren Wertsachen. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Besteuert werden nun auch Berufslohn und Verkaufstruhe (in deine Liste automatisch eingetragen). |
 
 <a id="prices-and-shop"></a>
 ## prices.yml und shop.yml

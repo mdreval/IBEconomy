@@ -5,7 +5,7 @@ api-version: '1.21'
 folia-supported: true
 author: Igrobar
 description: Multi-currency economy with per-map balances, donate currency, Vault/VaultUnlocked and PlaceholderAPI.
-softdepend: [Vault, PlaceholderAPI, DiscordSRV, WorldGuard, floodgate]
+softdepend: [Vault, PlaceholderAPI, DiscordSRV, WorldGuard, floodgate, Votifier, NuVotifier]
 # Запускаться раньше плагинов, которые при старте ищут экономику в Vault / Start before plugins that look for a Vault economy at startup
 loadbefore: [DeluxeCombat, GlobalMarketPlus, BetterRTP, DeluxeMenus, MyCommand, DonateCase, ChestShop, QuickShop, QuickShop-Hikari, Jobs, ShopGUIPlus, EconomyShopGUI, EconomyShopGUI-Premium, zAuctionHouseV3, AuctionHouse, CrazyAuctions, AxAuctions, PlayerAuctions, ExcellentShop, ExcellentCrates, BossShopPro, Shopkeepers, UltimateShop, Towny, Lands, GriefPrevention, GriefDefender, Residence, SimpleClans, Factions, VotingPlugin, PlayerWarps, BountyHunters, MarriageMaster, TradeSystem]
 permissions:
@@ -50,6 +50,13 @@ permissions:
       ibeconomy.update.notify: true
       ibeconomy.realty.admin: true
       ibeconomy.auction.admin: true
+      ibeconomy.orders.admin: true
+      ibeconomy.sellchest.admin: true
+      ibeconomy.sellwand.use: true
+      ibeconomy.vote.admin: true
+      ibeconomy.autobalance: true
+      ibeconomy.dupewatch: true
+      ibeconomy.findshop.teleport: true
       ibeconomy.pass.admin: true
       ibeconomy.mine.admin: true
       ibeconomy.trader.admin: true
@@ -389,3 +396,49 @@ permissions:
   ibeconomy.kits.admin:
     description: /ibkits — join kits (1.4.6)
     default: op
+  # 1.5.0
+  ibeconomy.orders:
+    description: /orders — buy orders
+    default: true
+  ibeconomy.orders.admin:
+    description: Close other players' orders (Shift+click), the money returns to the buyer
+    default: op
+  ibeconomy.market:
+    description: /market — buy and sell items at a living price
+    default: true
+  ibeconomy.findshop:
+    description: /findshop and /myshops — search player shops and see your own
+    default: true
+  ibeconomy.findshop.teleport:
+    description: Teleport to a shop from /findshop (with player-shops.teleport.enabled)
+    default: op
+  ibeconomy.sellchest:
+    description: /sellchest and /sellwand — your limit, buy a seller chest or a wand
+    default: true
+  ibeconomy.sellwand.use:
+    description: Buy and use a sell wand (give it to donor ranks)
+    default: op
+  ibeconomy.sellchest.admin:
+    description: /sellchest give, /sellwand give, open and break other players' seller chests
+    default: op
+  ibeconomy.commandcost.list:
+    description: /cmdprices — the list of paid commands
+    default: true
+  ibeconomy.commandcost.bypass:
+    description: Paid commands are free for this player
+    default: false
+  ibeconomy.vote:
+    description: /vote and /vote top
+    default: true
+  ibeconomy.vote.admin:
+    description: /vote test <player>
+    default: op
+  ibeconomy.autobalance:
+    description: /autobalance status, run, reset
+    default: op
+  ibeconomy.dupewatch:
+    description: /dupecheck — dupe alerts and a player's valuables
+    default: op
+  ibeconomy.dupewatch.bypass:
+    description: Not checked by the dupe watch
+    default: false

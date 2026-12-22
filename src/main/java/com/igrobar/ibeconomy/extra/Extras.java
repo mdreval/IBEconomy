@@ -75,6 +75,17 @@ public final class Extras {
     private final Quests quests;
     private final SeasonPass pass;
     private final EconomyEvents events;
+    // 1.5.0
+    private final Orders orders;
+    private final Market market;
+    private final PlayerShops playerShops;
+    private final SellChests sellChests;
+    private final CommandCosts commandCosts;
+    private final Votes votes;
+    private final AutoBalance autoBalance;
+    private final DupeWatch dupeWatch;
+    private final Editor editor;
+    private final SetupWizard setup;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -138,11 +149,22 @@ public final class Extras {
         this.statues = new TopStatues(plugin);
         this.menuItems = new MenuItems(plugin);
         this.joinKits = new JoinKits(plugin);
+        this.orders = new Orders(plugin);
+        this.market = new Market(plugin);
+        this.playerShops = new PlayerShops(plugin);
+        this.sellChests = new SellChests(plugin);
+        this.commandCosts = new CommandCosts(plugin);
+        this.votes = new Votes(plugin);
+        this.autoBalance = new AutoBalance(plugin);
+        this.dupeWatch = new DupeWatch(plugin);
+        this.editor = new Editor(plugin);
+        this.setup = new SetupWizard(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
                 this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases,
-                this.auction, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits);
+                this.auction, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits,
+                this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -206,6 +228,7 @@ public final class Extras {
     }
 
     public void join(Player player) {
+        this.setup.join(player);
         for (Feature feature : this.all) {
             if (feature.enabled()) {
                 try {
@@ -240,6 +263,7 @@ public final class Extras {
     }
 
     public void startLate() {
+        this.votes.hook();
         this.discordBot.start();
     }
 
@@ -255,8 +279,22 @@ public final class Extras {
         this.cases.shutdown();
         this.jobs.shutdown();
         this.statues.shutdown();
+        this.playerShops.shutdown();
+        this.market.shutdown();
+        DataFile.flush(this.plugin);
     }
 
+    public Orders orders() { return this.orders; }
+    public Market market() { return this.market; }
+    public PlayerShops playerShops() { return this.playerShops; }
+    public SellChests sellChests() { return this.sellChests; }
+    public CommandCosts commandCosts() { return this.commandCosts; }
+    public Votes votes() { return this.votes; }
+    public AutoBalance autoBalance() { return this.autoBalance; }
+    public DupeWatch dupeWatch() { return this.dupeWatch; }
+    public Signs signs() { return this.signs; }
+    public Editor editor() { return this.editor; }
+    public SetupWizard setup() { return this.setup; }
     public Treasury treasury() { return this.treasury; }
     public WealthTax wealthTax() { return this.wealthTax; }
     public InactiveTax inactiveTax() { return this.inactiveTax; }

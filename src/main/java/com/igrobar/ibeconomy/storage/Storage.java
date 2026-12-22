@@ -756,6 +756,28 @@ public final class Storage implements AutoCloseable {
         });
     }
 
+    /**
+     * 1.5.0: есть ли у других игроков заработанные деньги (не ноль и не нетронутый стартовый баланс) — для /ibe setup.
+     * 1.5.0: whether other players have earned money (not zero and not an untouched starting balance) — for /ibe setup.
+     */
+    public boolean othersHaveMoney(String currency, UUID except, BigDecimal starting) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT balance FROM " + this.p + "balances WHERE currency = ? AND uuid <> ?")) {
+                statement.setString(1, currency);
+                statement.setString(2, except.toString());
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        BigDecimal value = result.getBigDecimal(1);
+                        if (value != null && value.signum() != 0 && value.compareTo(starting) != 0) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ banknotes
 
     public void createNote(UUID id, String currency, BigDecimal amount, UUID createdBy) throws SQLException {

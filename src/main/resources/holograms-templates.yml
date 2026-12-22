@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy — шаблоны голограмм / hologram templates (описание 1.4.3 / guide 1.4.3)
+#  IB Economy — шаблоны голограмм / hologram templates (описание 1.5.0 / guide 1.5.0)
 # ============================================================================
 # Голограмма ставится командой /ibholo create <имя> <шаблон> [аргумент]. Этот файл можно править: тексты, цвета, значки,
 # анимации, свои шаблоны. Удалённый отсюда шаблон берётся из плагина как есть. После правки — /ibe reload.
@@ -12,6 +12,7 @@
 #                     toprewards, bounty, sell, halloffame, mapmoney, account, insurance, referral, trader:<id>, case:<шаблон>,
 #                     casino (меню казино), casino:<игра> (coinflip, jackpot, rps, crash, roulette, mines, tower, slots, blackjack),
 #                     auction, quests, pass, mail, events (с картой: auction:anarchy), shop:<магазин>,
+#                     market, orders, findshop, myshops, sellchest, vote (1.5.0),
 #                     command:<команда игрока>, console:<команда консоли с %player%>. Пусто — не кликается.
 #   icon            — предмет над текстом (DIAMOND, GOLD_BLOCK...), auto — по действию кнопки, none — без значка
 #   icon-motion     — spin (крутится), bob (качается вверх-вниз), swing (поворачивается туда-сюда), none
@@ -45,6 +46,8 @@
 #   {treasury}       — деньги в казне карты; {action-title} — название действия кнопки
 #   {shop-title:имя} {shop-map:имя} — название и карта магазина из shop.yml (шаблоны shop-<имя> делаются сами)
 #   {stats:quests-month:5} {stats:auction-all:10} — лучшие в заданиях / продавцы аукциона карты
+#   {market:DIAMOND,COAL} {market:5} {market:map} — цены биржи: эти товары, пять самых изменившихся, название карты
+#   {orders:5} {orders:total} {orders:map} — заявки: самые дорогие, сколько всего, название карты
 #   {total} {richest} {earned-today} — экономика карты
 #   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<карта>% — игроков в сети: всего, по картам, на одной карте
 #   {anim:вид[,опции]:текст} — анимация: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (опции: #цвет1,#цвет2,bold)
@@ -103,6 +106,7 @@
 #                     toprewards, bounty, sell, halloffame, mapmoney, account, insurance, referral, trader:<id>, case:<template>,
 #                     casino (the casino menu), casino:<game> (coinflip, jackpot, rps, crash, roulette, mines, tower, slots, blackjack),
 #                     auction, quests, pass, mail, events (with a map: auction:anarchy), shop:<shop>,
+#                     market, orders, findshop, myshops, sellchest, vote (1.5.0),
 #                     command:<player command>, console:<console command with %player%>. Empty — not clickable.
 #   icon            — item above the text (DIAMOND, GOLD_BLOCK...), auto — by the button's action, none — no icon
 #   icon-motion     — spin, bob (up and down), swing (turns back and forth), none
@@ -136,6 +140,8 @@
 #   {treasury}       — money in the map's treasury; {action-title} — the button action's name
 #   {shop-title:name} {shop-map:name} — the name and map of a shop from shop.yml (shop-<name> templates are made by themselves)
 #   {stats:quests-month:5} {stats:auction-all:10} — the map's best at quests / auction sellers
+#   {market:DIAMOND,COAL} {market:5} {market:map} — market prices: these goods, the five that changed most, the map's name
+#   {orders:5} {orders:total} {orders:map} — buy orders: the most valuable, how many in all, the map's name
 #   {total} {richest} {earned-today} — the map's economy
 #   %ibeco_online%, %ibeco_online_maps%, %ibeco_online_<map>% — players online: total, per map, on one map
 #   {anim:kind[,options]:text} — animation: shimmer, gradient, wave, rainbow, pulse, blink, type, scroll (options: #colour1,#colour2,bold)
@@ -933,6 +939,62 @@ templates:
       - "{line}"
       - "{if:%ibeco_event_on%?&a%ibeco_event_active%|&7{t:ht-ecoevent-none}}"
       - "{if:%ibeco_event_on%?&7{t:ht-ecoevent-left}: &f%ibeco_event_left%|&7{t:ht-ecoevent-next}: &f%ibeco_event_next% &8(%ibeco_event_next_in%)}"
+  # 1.5.0: биржа — купить / продать и изменение за сутки. {market:DIAMOND,COAL} — свои товары, {market:5} — пять самых
+  # изменившихся, {market:map} — название карты. На хабе укажите карту: /ibholo create birzha market anarchy
+  # 1.5.0: the market — buy / sell and the change over a day. {market:DIAMOND,COAL} — your goods, {market:5} — the five that
+  # changed most, {market:map} — the map's name. In the hub give a map: /ibholo create prices market anarchy
+  market:
+    facing: player
+    needs: none
+    personal: true
+    icon: DIAMOND
+    icon-motion: spin
+    background: "#B0081A28"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 10
+    click: market
+    lines:
+      - "{anim:shimmer,#38BDF8,#FFFFFF,bold:↗ {t:ht-market-title} ↗}"
+      - "&8{market:map}"
+      - "{line}"
+      - "&a{t:ht-market-buy} &8/ &6{t:ht-market-sell} &8· &7{t:ht-market-day}"
+      - "{market:DIAMOND,NETHERITE_INGOT,GOLD_INGOT,IRON_INGOT,COAL}"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  # 1.5.0: заявки — кто что покупает, самые дорогие сверху; клик — заявки этой карты, и из хаба. {orders:5} — сколько строк,
+  # {orders:total} — сколько заявок всего, {orders:map} — название карты. На хабе: /ibholo create zayavki orders anarchy
+  # 1.5.0: buy orders — who buys what, the most valuable first; a click opens this map's orders, from the hub too. {orders:5} —
+  # how many lines, {orders:total} — how many orders in all, {orders:map} — the map's name. In the hub: /ibholo create wanted orders anarchy
+  orders:
+    facing: player
+    needs: none
+    personal: true
+    icon: LECTERN
+    icon-motion: bob
+    background: "#B01A1408"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 10
+    click: orders
+    lines:
+      - "{anim:shimmer,#FBBF24,#FFFFFF,bold:✍ {t:ht-orders-title} ✍}"
+      - "&8{orders:map}"
+      - "{line}"
+      - "{orders:5}"
+      - "{line}"
+      - "&7{t:ht-orders-total}: &e{orders:total}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   # ---------------------------------------------------------------- кнопки / buttons
   button:
     facing: player

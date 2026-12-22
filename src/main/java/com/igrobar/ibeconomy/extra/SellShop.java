@@ -108,6 +108,31 @@ public final class SellShop extends Feature {
     }
 
     BigDecimal price(Material material, String group) {
+        BigDecimal price = this.rawPrice(material, group);
+        // 1.5.0: автобаланс двигает все цены /sell разом / auto-balance moves every /sell price at once
+        double factor = price == null ? 1 : this.plugin.extras().autoBalance().factor("sell");
+        return factor == 1 ? price : price.multiply(BigDecimal.valueOf(factor));
+    }
+
+    /** Цена, записанная в самом разделе (map = null — default); null — нет. / The price written in the section itself. */
+    BigDecimal own(Material material, String map) {
+        return this.prices.getOrDefault(map == null ? "" : map.toLowerCase(Locale.ROOT), Map.of()).get(material);
+    }
+
+    /** Под каким именем карта записана в prices.yml. / The name the map has in prices.yml. */
+    String mapKey(String group) {
+        ConfigurationSection maps = YamlConfiguration.loadConfiguration(new File(this.plugin.getDataFolder(), "prices.yml")).getConfigurationSection("maps");
+        if (maps != null) {
+            for (String key : maps.getKeys(false)) {
+                if (group.equalsIgnoreCase(this.plugin.groups().resolve(key))) {
+                    return key;
+                }
+            }
+        }
+        return MapPick.shortName(group);
+    }
+
+    BigDecimal rawPrice(Material material, String group) {
         Map<Material, BigDecimal> map = this.prices.get(group.toLowerCase(Locale.ROOT));
         if (map != null && map.containsKey(material)) {
             BigDecimal price = map.get(material);
@@ -349,6 +374,62 @@ public final class SellShop extends Feature {
             });
         }
         return commands;
+    }
+
+    /** Множитель выручки игрока: ивент и бустер. / The player's payout multiplier: event and booster. */
+    double bonus(UUID uuid, String group) {
+        return this.plugin.extras().events().sellMultiplier(group) * this.plugin.extras().boosters().multiplier(uuid, "sell");
+    }
+
+    /** Итог продажи содержимого сундука. / The result of selling a container's contents. */
+    record Sale(int count, BigDecimal money, boolean limited) {
+    }
+
+    /**
+     * 1.5.0: продать содержимое сундука по ценам /sell — не больше room денег (null — без лимита). Вызывать в потоке блока.
+     * Предметы забираются сразу, деньги начисляет вызывающий.
+     * 1.5.0: sells a container's contents at /sell prices, for at most room money (null — no limit). Call on the block's thread.
+     * Items are taken at once, the caller pays the money.
+     */
+    Sale sellContents(org.bukkit.inventory.Inventory inventory, String group, double multiplier, BigDecimal room) {
+        BigDecimal total = BigDecimal.ZERO;
+        int count = 0;
+        boolean limited = false;
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (!this.sellable(item, group)) {
+                continue;
+            }
+            int amount = item.getAmount();
+            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), group, amount / 2.0)))
+                    .multiply(BigDecimal.valueOf(this.wear(item) * multiplier));
+            if (price.signum() <= 0) {
+                continue;
+            }
+            if (room != null) {
+                int fits = room.subtract(total).max(BigDecimal.ZERO).divide(price, 0, java.math.RoundingMode.DOWN).min(BigDecimal.valueOf(amount)).intValue();
+                if (fits < amount) {
+                    limited = true;
+                    amount = fits;
+                }
+                if (amount <= 0) {
+                    continue;
+                }
+            }
+            total = total.add(price.multiply(BigDecimal.valueOf(amount)));
+            count += amount;
+            if (this.floating()) {
+                this.volume.merge(this.volumeKey(item.getType(), group), (double) amount, Double::sum);
+                this.volumeChanged = true;
+            }
+            if (amount >= item.getAmount()) {
+                inventory.setItem(slot, null);
+            } else {
+                item.setAmount(item.getAmount() - amount);
+                inventory.setItem(slot, item);
+            }
+        }
+        return new Sale(count, total, limited);
     }
 
     /** Продажа — в потоке игрока (инвентарь). / Selling runs on the player's thread (inventory). */

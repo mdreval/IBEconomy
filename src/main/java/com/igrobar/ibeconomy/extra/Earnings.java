@@ -247,7 +247,7 @@ public final class Earnings extends Feature implements Listener {
             amount = amount.multiply(BigDecimal.valueOf(event));
         }
         // 1.4.5: бустер / booster
-        double boost = this.plugin.extras().boosters().multiplier(uuid, "earnings");
+        double boost = this.plugin.extras().boosters().multiplier(uuid, "earnings") * this.plugin.extras().autoBalance().factor("earnings");
         if (boost != 1.0) {
             amount = amount.multiply(BigDecimal.valueOf(boost));
         }

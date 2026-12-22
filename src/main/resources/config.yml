@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 23
+config-version: 30
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -493,6 +493,10 @@ treasury:
     private-blocks: true
     # 1.4.0: налог и сбор аукциона / auction tax and fees
     auction: true
+    # 1.5.0: налог заявок, платные команды, купленные сундуки и жезлы / order tax, paid commands, bought chests and wands
+    orders: true
+    commands: true
+    sell-chests: true
 
 # ----------------------------------------------------------------------------
 #  Налог на богатство / Wealth tax
@@ -1208,6 +1212,9 @@ trade:
   command: trade
   aliases: [ibtrade]
   max-distance: 32
+  # Обмен только на одной карте: вещи и деньги не уйдут с одной карты на другую, даже при max-distance: 0.
+  # Trade on one map only: items and money can't move between maps, even with max-distance: 0.
+  same-map: true
   currency: ""
   money-buttons: [100, 1000, 10000]
 
@@ -1880,12 +1887,12 @@ mines:
 #  Подоходный налог / Income tax
 # ----------------------------------------------------------------------------
 # Процент с дохода уходит в казну. types — какие доходы облагать (по умолчанию заработок, продажа, таблички):
-# EARN, SELL, SIGN_SELL, PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST...
+# EARN, SELL, SIGN_SELL, TRADER_SELL, JOB (профессии / jobs), CHEST_SELL (сундук-скупщик / seller chest), PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST...
 # min-income — доход меньше этой суммы не облагается. disabled-maps — где налога нет.
 # Без налога: право ibeconomy.tax.exempt.
 #
 # A percent of income goes to the treasury. types — which income is taxed (by default earnings, selling, signs):
-# EARN, SELL, SIGN_SELL, PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST...
+# EARN, SELL, SIGN_SELL, TRADER_SELL, JOB (профессии / jobs), CHEST_SELL (сундук-скупщик / seller chest), PAY_IN, DAILY, REWARD, BOUNTY_WIN, LOTTERY_WIN, COINFLIP_WIN, INTEREST...
 # min-income — smaller income is not taxed. disabled-maps — where there is no tax.
 # No tax: the ibeconomy.tax.exempt permission.
 income-tax:
@@ -1893,7 +1900,7 @@ income-tax:
   currency: ""
   percent: 5
   min-income: 0
-  types: [EARN, SELL, SIGN_SELL, TRADER_SELL]
+  types: [EARN, SELL, SIGN_SELL, TRADER_SELL, JOB, CHEST_SELL]
   disabled-maps: []
 
 # ----------------------------------------------------------------------------
@@ -2399,6 +2406,13 @@ auction:
   anti-snipe-seconds: 60
   # Сбор за выставление, % от цены (0 — бесплатно) / Listing fee, % of the price (0 — free)
   listing-fee-percent: 0
+  # 1.5.0: история цен — за сколько предметы продавались на самом деле. Кнопка с часами в /ah и команда /ah prices [предмет];
+  # в описании лота — средняя цена за штуку. days — за сколько дней хранить. Считаются обычные предметы (без чар и названия).
+  # 1.5.0: price history — what items really sold for. The clock button in /ah and /ah prices [item];
+  # a lot shows the average price per item. days — how many days to keep. Plain items only (no enchantments or name).
+  price-history:
+    enabled: true
+    days: 30
   # Налог с продажи, % (в казну карты) / Sale tax, % (to the map's treasury)
   tax:
     default: 5
@@ -2751,7 +2765,7 @@ menu:
       symbol: "⛃"
     deposits:
       action: deposits
-      icon: EXPERIENCE_BOTTLE
+      icon: CLOCK
       color: "&d"
       symbol: "⌛"
     pay:
@@ -2853,7 +2867,7 @@ menu:
       symbol: "✷"
     mapmoney:
       action: mapmoney
-      icon: COMPASS
+      icon: MAP
       color: "&b"
       symbol: "⇆"
     referral:
@@ -2873,6 +2887,32 @@ menu:
       color: "&e"
       symbol: "✪"
     # 1.4.5
+    # 1.5.0: заявки, биржа, поиск магазинов, сундук-скупщик, голоса / orders, market, shop search, seller chest, votes
+    orders:
+      action: orders
+      icon: LECTERN
+      color: "&e"
+      symbol: "✍"
+    market:
+      action: market
+      icon: DIAMOND
+      color: "&6"
+      symbol: "↗"
+    findshop:
+      action: findshop
+      icon: SPYGLASS
+      color: "&a"
+      symbol: "⌕"
+    sellchest:
+      action: sellchest
+      icon: BARREL
+      color: "&6"
+      symbol: "▣"
+    vote:
+      action: vote
+      icon: BELL
+      color: "&b"
+      symbol: "✔"
     jobs:
       action: jobs
       icon: IRON_PICKAXE
@@ -2887,6 +2927,13 @@ menu:
     enabled: true
     permission: ibeconomy.menu.admin
     buttons:
+      # 1.5.0: редактор цен, торговцев, наборов и функций / the editor of prices, traders, kits and features
+      editor:
+        command: "ibeconomy editor"
+        permission: ibeconomy.admin
+        icon: CRAFTING_TABLE
+        color: "&e"
+        symbol: "✎"
       statues:
         command: "ibstatue list"
         permission: ibeconomy.statues.admin
@@ -3311,3 +3358,424 @@ join-kits:
   delay-ticks: 20
   # деньги за платные наборы — в казну / money for paid kits goes to the treasury
   to-treasury: true
+
+# ============================================================================
+#  Заявки на покупку / Buy orders — 1.5.0
+# ============================================================================
+# Аукцион наоборот: игрок пишет, ЧТО и ПОЧЁМ ему нужно, а другие приносят. Деньги замораживаются сразу, поэтому продавец
+# всегда получает оплату. Принести можно часть; вещи приходят заказчику в почту (/mail). У каждой карты свои заявки.
+#   /orders — меню;  /orders create <предмет|hand> <кол-во> <цена за штуку> [валюта];  /orders my — свои;  /orders search <текст>
+# Пример: /orders create diamond 64 60 — «куплю 64 алмаза по 60». Заморозится 3840. Принесли 10 — продавец получил 600
+#   минус налог, вам в /mail упали 10 алмазов, осталось 54. Shift+клик по своей заявке — закрыть и вернуть остаток денег.
+# tax — налог с продавца, %; limits — сколько заявок одновременно (лестница прав, как в аукционе).
+#
+# An auction the other way round: a player states WHAT they need and FOR HOW MUCH, others bring it. The money is frozen at
+# once, so the seller is always paid. Partial deliveries are fine; goods arrive in the buyer's /mail. Every map has its own orders.
+#   /orders — the menu;  /orders create <item|hand> <amount> <price each> [currency];  /orders my — yours;  /orders search <text>
+# Example: /orders create diamond 64 60 — "buying 64 diamonds at 60". 3840 is frozen. Someone brings 10 — they get 600 minus
+#   the tax, you get 10 diamonds in /mail, 54 are left. Shift+click your own order — close it and get the rest of the money back.
+# tax — the seller's tax, %; limits — how many orders at once (a permission ladder like in the auction).
+orders:
+  enabled: true
+  command: orders
+  aliases: [order]
+  disabled-maps: [hub]
+  currencies: [dollars, rubies]
+  # через сколько часов заявка закроется, а деньги вернутся / after how many hours an order closes and the money returns
+  duration-hours: 168
+  # сколько предметов можно заказать одной заявкой / how many items one order may ask for
+  max-amount: 2304
+  # объявлять новую заявку игрокам карты / announce a new order to the map's players
+  announce: false
+  # эти предметы заказать нельзя (список аукциона действует тоже) / can't be ordered (the auction's list applies too)
+  blacklist: []
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.vipplus": 3.5
+    "group.premium": 3
+    "group.deluxe": 2.5
+    "group.legend": 2
+    "group.ultra": 1
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+
+# ============================================================================
+#  Биржа / Market — 1.5.0
+# ============================================================================
+# Сервер покупает и продаёт предметы по живой цене: покупают — цена растёт, продают — падает, потом сама возвращается к базовой.
+#   /market — меню с графиками (кнопка есть и в /ah);  /market buy <предмет> <кол-во>;  /market sell <предмет> <кол-во|all>
+# Товары и их цены — в файле exchange-market.yml (или в игре: /ibe editor → Биржа).
+# Как устроена защита от «печати денег»:
+#   • купить и сразу продать всегда в минус: между ценами покупки и продажи разница spread-percent;
+#   • цена ходит только между min-percent и max-percent от базовой. Базовая (auto) = цена /sell × sell-price-multiplier.
+#     С настройками по умолчанию биржа продаёт дороже, чем покупают /sell и торговцы, и покупает дешевле, чем они продают;
+#   • дешевле цены /sell игрока (с его бустером) биржа не продаст никогда; daily-sell-limit — предел выручки за день.
+#   Меняете множитель, min или max — проверьте, что нельзя купить у торговца и продать сюда дороже.
+#
+# The server buys and sells items at a living price: buying raises it, selling lowers it, then it drifts back to the base.
+#   /market — a menu with charts (there is a button in /ah too);  /market buy <item> <amount>;  /market sell <item> <amount|all>
+# Goods and their prices are in exchange-market.yml (or in game: /ibe editor → Market).
+# How it is protected from "printing money":
+#   • buying and selling right back always loses: the buy and sell prices differ by spread-percent;
+#   • the price only moves between min-percent and max-percent of the base. The base (auto) = the /sell price × sell-price-multiplier.
+#     With the defaults the market sells dearer than /sell and the traders buy, and buys cheaper than they sell;
+#   • it never sells below the player's own /sell price (with their booster); daily-sell-limit caps the daily payout.
+#   If you change the multiplier, min or max, check that nobody can buy from a trader and sell here for more.
+market:
+  enabled: true
+  command: market
+  aliases: []
+  # валюта ("" — основная) / the currency ("" — the primary one)
+  currency: ""
+  disabled-maps: [hub]
+  # своя цена на каждой карте / own prices on every map
+  per-map: true
+  sell-price-multiplier: 1.65
+  min-percent: 80
+  max-percent: 120
+  spread-percent: 6
+  # куплено step штук — цена выросла на move-percent (продано — упала) / buying step items raises the price by move-percent
+  step: 256
+  move-percent: 5
+  # за час цена возвращается к базовой на столько % / how much of the way back to the base the price goes per hour
+  recover-percent-per-hour: 5
+  # случайные колебания за час, % (0 — без них) / random movement per hour, % (0 — none)
+  noise-percent: 1
+  max-per-trade: 2304
+  # сколько денег в день игрок может выручить (лестница прав; 0 — без лимита) / daily payout per player (permission ladder; 0 — no limit)
+  daily-sell-limit:
+    default: 20000
+    "group.vip": 30000
+
+# ============================================================================
+#  Магазины игроков: витрина и поиск / Player shops: showcase and search — 1.5.0
+# ============================================================================
+# Магазин — это по-прежнему табличка [Trade] на сундуке (раздел signs). Новое: товар парит над сундуком с ценой,
+#   /findshop [предмет] — где на этой карте купить или продать (сначала дешёвые и с товаром), /myshops — свои магазины и остатки.
+# Старые магазины и серверные таблички попадут в список, когда по их табличке кликнут первый раз.
+# teleport — телепорт к магазину кликом; нужно ещё право ibeconomy.findshop.teleport. На PvP-картах лучше не включать.
+#
+# A shop is still a [Trade] sign on a chest (the signs section). New: the item floats above the chest with its price,
+#   /findshop [item] — where to buy or sell on this map (cheap and stocked first), /myshops — your shops and stock.
+# Old shops and server signs join the list the first time someone clicks their sign.
+# teleport — click to teleport to a shop; also needs the permission ibeconomy.findshop.teleport. Better off on PvP maps.
+player-shops:
+  enabled: true
+  command: findshop
+  aliases: [shops]
+  my-command: myshops
+  # показывать в /findshop и серверные таблички [Buy] и [Sell] (пометка «Магазин сервера»)
+  # also list server [Buy] and [Sell] signs in /findshop (marked "Server shop")
+  server-signs: true
+  # показывать координаты в /findshop / show coordinates in /findshop
+  show-coordinates: true
+  teleport:
+    enabled: false
+    cooldown-seconds: 60
+  showcase:
+    enabled: true
+    # надпись «64 × Diamond, цена» / the "64 × Diamond, price" label
+    text: true
+    # не показывать пустые магазины / hide shops without stock
+    hide-empty: true
+    # высота над сундуком; табличка стоит на крышке — товар сам поднимается на блок выше
+    # height above the chest; with a sign standing on the lid the item rises one block higher by itself
+    height: 1.35
+    scale: 0.5
+    # дальность видимости: 0.4 ≈ 25 блоков / view distance: 0.4 ≈ 25 blocks
+    view-range: 0.4
+    update-seconds: 4
+    disabled-maps: []
+
+# ============================================================================
+#  Сундук-скупщик и жезл продажи / Seller chest and sell wand — 1.5.0
+# ============================================================================
+# Сундук-скупщик раз в interval-seconds сам продаёт то, что в него положили (или принесли воронки), по ценам prices.yml (/sell).
+# Жезл: ПКМ по любому своему сундуку — продать содержимое. Работают, только пока хозяин в сети.
+# daily-limit — ЖЁСТКИЙ предел денег в день, общий на все сундуки и жезл игрока: «без лимита» тут нет специально — иначе
+#   ферма железа за ночь обесценит экономику. Предметы сверх лимита остаются в сундуке до завтра.
+#   /sellchest — мой лимит и сундуки;  /sellchest buy, /sellwand buy — купить;  /sellchest give <ник> [кол-во],
+#   /sellwand give <ник> [использований, 0 — бесконечно] — выдать (право ibeconomy.sellchest.admin).
+# Цены продажи меняются в prices.yml или в игре: /ibe editor → Цены.
+#
+# The seller chest sells whatever is put into it (or brought by hoppers) every interval-seconds at prices.yml (/sell) prices.
+# The wand: right-click any chest you may open — its contents are sold. Both work only while the owner is online.
+# daily-limit is a HARD daily cap shared by all chests and the wand of a player: there is no "unlimited" on purpose —
+#   otherwise an iron farm would ruin the economy overnight. Items above the limit stay in the chest until tomorrow.
+#   /sellchest — my limit and chests;  /sellchest buy, /sellwand buy — buy one;  /sellchest give <player> [amount],
+#   /sellwand give <player> [uses, 0 — unlimited] — hand out (permission ibeconomy.sellchest.admin).
+# Sale prices are changed in prices.yml or in game: /ibe editor → Prices.
+sell-chests:
+  enabled: true
+  command: sellchest
+  aliases: []
+  disabled-maps: [hub]
+  # денег в день на игрока (лестница прав) / money per day per player (permission ladder)
+  daily-limit:
+    default: 10000
+    "group.vip": 15000
+    "group.premium": 20000
+    "group.legend": 30000
+  # учитывать бустер и ивент «продажа ×N» (лимит всё равно действует) / apply boosters and "sell ×N" events (the limit still holds)
+  use-boosters: false
+  chest:
+    enabled: true
+    interval-seconds: 60
+    # цена продажи, % от /sell / the sale price, % of /sell
+    price-percent: 100
+    max-per-player:
+      default: 3
+      "group.vip": 5
+    # цена покупки /sellchest buy (0 — не продаётся) / the price of /sellchest buy (0 — not for sale)
+    price: 25000
+    price-currency: ""
+    # раз в сколько минут писать хозяину, сколько продано / how often to tell the owner how much was sold, minutes
+    report-minutes: 10
+  wand:
+    enabled: true
+    command: sellwand
+    # Купить жезл и пользоваться им можно только с правом ibeconomy.sellwand.use (по умолчанию — операторы). Для доната:
+    #   /lp group vip permission set ibeconomy.sellwand.use true
+    # claims — в приватах (блоками и регионы WorldGuard): owner — только владелец привата, members — и участники,
+    #   never — жезл не работает ни в одном привате, any — решает только плагин защиты.
+    # Buying and using a wand needs the permission ibeconomy.sellwand.use (operators by default). For donors: the command above.
+    # claims — inside claims (private blocks and WorldGuard regions): owner — only the claim's owner, members — members too,
+    #   never — the wand works in no claim, any — only the protection plugin decides.
+    claims: owner
+    material: BLAZE_ROD
+    # использований у купленного жезла (0 — бесконечно) / uses of a bought wand (0 — unlimited)
+    uses: 50
+    price-percent: 100
+    price: 15000
+    price-currency: ""
+
+# ============================================================================
+#  Платные команды / Paid commands — 1.5.0
+# ============================================================================
+# Команды любых плагинов за деньги. Цена стоит рядом с командой:
+#   home: 0            — бесплатно (ничего не списывается)
+#   home: 50           — 50 в основной валюте (доллары)
+#   fly: "5 rubies"    — 5 рубинов; валюта — имя файла из currencies/
+#   "kit vip": 1000    — только /kit vip, а не весь /kit (берётся самая длинная подходящая запись)
+# Другие имена команды (/tpask вместо /tpa) узнаются сами. Денег не хватает — команда не выполнится. Нет права на команду —
+# ничего не спишется. Плагин команды может отказать сам (перезарядка, занято) — деньги за это не возвращаются.
+# В игре: /ibe editor → Платные команды. Игрокам: /cmdprices. Плейсхолдер: %ibeco_command_price_home%.
+# Бесплатно: право ibeconomy.commandcost.bypass (всё) или ibeconomy.commandcost.free.<команда>.
+#
+# Commands of any plugin for money. The price stands next to the command:
+#   home: 0            — free (nothing is charged)
+#   home: 50           — 50 of the primary currency (dollars)
+#   fly: "5 rubies"    — 5 rubies; the currency is a file name from currencies/
+#   "kit vip": 1000    — only /kit vip, not the whole /kit (the longest matching entry wins)
+# Other names of a command (/tpask for /tpa) are recognised. Not enough money — the command doesn't run. No permission for the
+# command — nothing is charged. The command's own plugin may refuse (cooldown, busy) — that money is not returned.
+# In game: /ibe editor → Paid commands. For players: /cmdprices. Placeholder: %ibeco_command_price_home%.
+# Free: the permission ibeconomy.commandcost.bypass (everything) or ibeconomy.commandcost.free.<command>.
+command-costs:
+  enabled: true
+  command: cmdprices
+  aliases: []
+  currency: ""
+  disabled-maps: []
+  # писать «списано 50$ за /home» / tell "50$ charged for /home"
+  notify: true
+  # дороже этой суммы — попросить повторить команду (0 — не спрашивать) / above this ask to repeat the command (0 — never)
+  confirm-from: 0
+  to-treasury: true
+  commands:
+    # телепорт / teleport
+    spawn: 0
+    hub: 0
+    home: 0
+    sethome: 0
+    delhome: 0
+    warp: 0
+    setwarp: 0
+    back: 0
+    tpa: 0
+    tpahere: 0
+    tpaccept: 0
+    rtp: 0
+    wild: 0
+    top: 0
+    jump: 0
+    # лечение и режимы / healing and modes
+    heal: 0
+    feed: 0
+    fly: 0
+    god: 0
+    speed: 0
+    nightvision: 0
+    # предметы / items
+    repair: 0
+    "repair all": 0
+    enchant: 0
+    hat: 0
+    skull: 0
+    head: 0
+    more: 0
+    itemname: 0
+    itemlore: 0
+    condense: 0
+    # переносные верстаки / portable workstations
+    workbench: 0
+    craft: 0
+    anvil: 0
+    enderchest: 0
+    ec: 0
+    grindstone: 0
+    smithingtable: 0
+    stonecutter: 0
+    cartographytable: 0
+    loom: 0
+    trash: 0
+    disposal: 0
+    # наборы и вид / kits and looks
+    kit: 0
+    nick: 0
+    prefix: 0
+    glow: 0
+    particles: 0
+    pet: 0
+    disguise: 0
+    # общение и прочее / chat and other
+    broadcast: 0
+    me: 0
+    near: 0
+    seen: 0
+    ptime: 0
+    pweather: 0
+    clearinventory: 0
+    sit: 0
+    marry: 0
+    "clan create": 0
+    "is create": 0
+    "plot claim": 0
+
+# ============================================================================
+#  Награды за голоса / Vote rewards — 1.5.0
+# ============================================================================
+# Нужен плагин Votifier или NuVotifier: сайт мониторинга сообщает ему о голосе, а IB Economy выдаёт награду.
+# Без него раздел просто молчит. Проверка без сайта: /vote test <ник> (право ibeconomy.vote.admin).
+#   /vote — сайты (кликабельные), ваши голоса и серия;  /vote top — лучшие. Стоит VotingPlugin — команда /vote остаётся за ним.
+# money + currency — деньги за голос; commands — команды консоли (%player%), например ключ кейса.
+# streak — подарок за дни подряд: "7" — на седьмой день. party — общая цель: набрали votes — награда всем в сети.
+# Игрок не в сети — награда ждёт (не больше max-pending голосов). В хабе доллары идут на hub-reward-map ("" — первая карта).
+#
+# Needs the Votifier or NuVotifier plugin: a server list tells it about a vote and IB Economy gives the reward.
+# Without it this section is silent. Test without a site: /vote test <player> (permission ibeconomy.vote.admin).
+#   /vote — the sites (clickable), your votes and streak;  /vote top — the best. With VotingPlugin installed /vote stays with it.
+# money + currency — money per vote; commands — console commands (%player%), e.g. a case key.
+# streak — a gift for days in a row: "7" — on the seventh day. party — a shared goal: votes reached — a reward for everyone online.
+# An offline player's reward waits (at most max-pending votes). In the hub dollars go to hub-reward-map ("" — the first map).
+votes:
+  enabled: true
+  command: vote
+  aliases: []
+  announce: true
+  money: 250
+  currency: ""
+  commands: []
+  #  - "ibcase givekey %player% common 1"
+  streak:
+    "3": {money: 500}
+    "7": {money: 1500}
+    #  "30": {money: 5, currency: rubies, commands: ["ibcase givekey %player% donate 1"]}
+  party:
+    enabled: true
+    votes: 50
+    money: 1000
+    commands: []
+  sites: []
+  #  - {name: "TopServers", url: "https://example.com/vote/my-server"}
+  hub-reward-map: ""
+  max-pending: 30
+  # второй голос с того же сайта раньше этого времени — повтор, не считается / a repeat from the same site sooner is ignored
+  same-site-seconds: 60
+
+# ============================================================================
+#  Автобаланс / Auto-balance — 1.5.0 (по умолчанию ВЫКЛЮЧЕН / OFF by default)
+# ============================================================================
+# Раз в день (в hour часов) смотрит, на сколько % в день растёт денежная масса, и чуть меняет доходы:
+#   растёт быстрее target + tolerance — цены /sell, профессии и заработок ниже; медленнее — выше.
+# За день не больше max-step-percent, всегда в пределах min-percent … max-percent. Балансы игроков не трогает никогда.
+# Пример: денег стало больше на 4% в день при цели 1% — завтра доходы 95%, послезавтра 90.3%... пока рост не вернётся к норме.
+# Не уверены — включите с report-only: true: только отчёт, ничего не меняет. /autobalance status | run | reset.
+#
+# Once a day (at hour o'clock) it checks how many % a day the money supply grows and nudges income:
+#   faster than target + tolerance — /sell prices, jobs and earnings go down; slower — up.
+# At most max-step-percent a day, always within min-percent … max-percent. It never touches players' balances.
+# Example: money grew 4% a day with a 1% target — tomorrow income is 95%, then 90.3%... until growth is back to normal.
+# Not sure? Turn it on with report-only: true: a report only, nothing changes. /autobalance status | run | reset.
+auto-balance:
+  enabled: false
+  command: autobalance
+  aliases: []
+  report-only: false
+  currency: ""
+  hour: 5
+  # за сколько дней считать рост / over how many days growth is measured
+  days: 3
+  target-growth-percent: 1
+  tolerance-percent: 0.5
+  max-step-percent: 5
+  min-percent: 60
+  max-percent: 130
+  # что менять: sell (/sell, сундук-скупщик, биржа), jobs, earnings / what to change: sell (/sell, seller chest, market), jobs, earnings
+  apply-to: [sell, jobs, earnings]
+  # меньше денег на сервере — рано что-то менять / with less money on the server it is too early to change anything
+  min-money: 10000
+  notify-admins: true
+
+# ============================================================================
+#  Поиск дюпа / Dupe watch — 1.5.0
+# ============================================================================
+# Раз в interval-minutes считает ценности у игроков: инвентарь, эндер-сундук, шалкеры, мешки. Прибавку, которую не объясняют
+# подбор с земли, сундуки и покупки в этом плагине, показывает админам (право ibeconomy.protection.alerts). САМ НИЧЕГО НЕ ОТБИРАЕТ.
+# items — предмет: сколько штук «из ниоткуда» за проверку — уже тревога. Блок алмазов считается как 9 алмазов.
+# Тревога — повод проверить, а не доказательство: предметы от чужих плагинов (их магазины, наборы) тоже могут её вызвать.
+# mark-items — скрытый номер на вещах, которые не складываются в стопку; два одинаковых номера — точно дюп. Метка меняет предмет,
+#   и чужой плагин, который сравнивает вещи целиком, может перестать его узнавать — поэтому по умолчанию выключено.
+#   /dupecheck — последние тревоги;  /dupecheck <ник> — сколько ценностей у игрока.
+#
+# Every interval-minutes it counts players' valuables: inventory, ender chest, shulkers, bundles. An increase not explained by
+# pickups, chests and purchases in this plugin is shown to the staff (permission ibeconomy.protection.alerts). IT TAKES NOTHING AWAY.
+# items — item: how many "from nowhere" in one check is an alert. A diamond block counts as 9 diamonds.
+# An alert is a reason to look, not proof: items from other plugins (their shops, kits) can cause one too.
+# mark-items — a hidden number on items that don't stack; two equal numbers are certainly a dupe. The mark changes the item, and
+#   another plugin that compares whole items may stop recognising it — so it is off by default.
+#   /dupecheck — recent alerts;  /dupecheck <player> — how many valuables a player has.
+dupe-watch:
+  enabled: true
+  command: dupecheck
+  aliases: []
+  interval-minutes: 2
+  disabled-maps: []
+  # заморозить деньги игрока при тревоге (снять: /ibe unfreeze) / freeze the player's money on an alert (undo: /ibe unfreeze)
+  freeze: false
+  items:
+    DIAMOND: 192
+    EMERALD: 640
+    NETHERITE_INGOT: 16
+    NETHERITE_SCRAP: 64
+    ANCIENT_DEBRIS: 64
+    GOLD_INGOT: 1280
+    IRON_INGOT: 2560
+    ENCHANTED_GOLDEN_APPLE: 8
+    TOTEM_OF_UNDYING: 8
+    ELYTRA: 3
+    BEACON: 4
+    NETHER_STAR: 4
+    SHULKER_SHELL: 64
+    TRIDENT: 3
+    HEAVY_CORE: 2
+  mark-items:
+    enabled: false
+    items: [ELYTRA, TRIDENT, MACE, NETHERITE_SWORD, NETHERITE_PICKAXE, NETHERITE_AXE, NETHERITE_HELMET, NETHERITE_CHESTPLATE, NETHERITE_LEGGINGS, NETHERITE_BOOTS]

@@ -32,6 +32,7 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 - [Passe de temporada](#season-pass)
 - [Eventos econômicos](#economy-events)
 - [Menu principal](#main-menu)
+- [Novo na 1.5.0: pedidos, bolsa, lojas, baú vendedor, comandos pagos, votos](#v150)
 - [Promoções da loja e preços do /sell](#promotions)
 - [Arquivos de moedas](#currency-files)
 - [prices.yml e shop.yml](#prices-and-shop)
@@ -440,7 +441,8 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `pay-menu.hide-vanished` | `true` | Esconder admins invisíveis. |
 | `trade.enabled` | `true` | `/trade <jogador>` — janela segura para itens e dinheiro; os dois confirmam. |
 | `trade.command` / `aliases` | `trade` / `[ibtrade]` | Comando. |
-| `trade.max-distance` | `32` | Quão perto os jogadores devem estar (`0` — qualquer lugar; dinheiro precisa do mesmo mapa). |
+| `trade.max-distance` | `32` | Quão perto os jogadores devem estar (`0` — em qualquer lugar do mesmo mapa). |
+| `trade.same-map` | `true` | Troca só no mesmo mapa: itens e dinheiro não passam de um mapa para outro, nem com `max-distance: 0`. |
 | `trade.currency` | `""` | Moeda. |
 | `trade.money-buttons` | `[100, 1000, 10000]` | Botões "+valor". |
 
@@ -813,6 +815,8 @@ Caixas próprias sem outros plugins: `/ibcase create <id> <modelo>` transforma e
 
 `animation`, `menu-animation` são padrões; `animation`, `effect`, `effect-color`, `above` e `hologram` podem ser definidos para cada caixa em `cases-templates.yml` — a linha da caixa vale.
 
+**Prêmios próprios de um mapa (1.5.0):** `maps` dentro de uma caixa em `cases-templates.yml`. `maps: {}` — prêmios comuns em todo lugar. O nome do mapa é um grupo de `world-groups`, seu nome curto ou o nome de um mundo; um nome desconhecido gera aviso no console. Por comando: `/ibcase template map donate here copy|empty|reset` e `/ibcase addprize`. → [Uma caixa, prêmios próprios em cada mapa (1.5.0)](GUIDE.pt.md#case-maps)
+
 Permissões: `ibeconomy.case.admin` (OP) — criar caixas, chaves e totens; `ibeconomy.case.use` (todos) — abrir. Operações de dinheiro no histórico: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<modelo>`), `%ibeco_cases_opened%`.
 
 <a id="currency-files"></a>
@@ -1094,6 +1098,47 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 Os descontos não se somam: vale o maior entre a promoção, o item do dia, o desconto de rank e o do [evento](#economy-events). [Como fica](GUIDE.pt.md#donation-shop).
 
 **Atualizar da 1.3.x.** `config-version` agora é `12` (1.4.0). No primeiro início, as seções `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` e `treasury.collect.auction` são adicionadas ao `config.yml` com comentários; seus valores não são tocados. Os novos modelos de hologramas (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) e de comerciantes entram em `holograms-templates.yml` e `traders-templates.yml` no início e no `/ibe reload`. Para a versão nova de um modelo que você já tem, apague-o do arquivo e use `/ibe reload`. **Desde a 1.4.1** (`config-version: 13`) o primeiro início também repara os arquivos uma vez: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` e `cases-templates.yml` recebem a ordem e os comentários de uma instalação nova, cada ajuste que falta é adicionado (suas listas — mapas, missões, níveis, eventos, escadas de ranks, lojas — não são tocadas), valores vazios onde deveria haver `false` voltam a `false` e a velha seção `coinflip:` é removida. Seus valores ficam; uma cópia de cada arquivo alterado é salva como `*.before-1.4.1`.
+
+<a id="v150"></a>
+## Novo na 1.5.0: pedidos, bolsa, lojas, baú vendedor, comandos pagos, votos
+
+[Assistente de configuração](GUIDE.pt.md#setup-wizard) · [Editor no jogo](GUIDE.pt.md#editor) · [Pedidos de compra](GUIDE.pt.md#orders) · [Bolsa e histórico de preços](GUIDE.pt.md#market) · [Lojas: vitrine e busca](GUIDE.pt.md#player-shops) · [Baú vendedor e varinha](GUIDE.pt.md#sell-chests) · [Comandos pagos](GUIDE.pt.md#command-costs) · [Recompensas por votos](GUIDE.pt.md#votes) · [Autobalanceamento](GUIDE.pt.md#auto-balance) · [Detecção de dupe](GUIDE.pt.md#dupe-watch)
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Liga/desliga, o comando e seus aliases. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Moedas dos pedidos; mapas sem pedidos. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Horas até o pedido fechar e o dinheiro voltar; máximo de itens por pedido. |
+| `orders.tax / limits` | `5 / 5` | Imposto do vendedor, % e quantos pedidos ao mesmo tempo — escadas de permissões. |
+| `orders.announce / blacklist` | `false / []` | Anunciar pedidos novos no mapa; itens que não podem ser pedidos. |
+| `auction.price-history.enabled / days` | `true / 30` | Histórico de preços em `/ah`; quantos dias guardar. |
+| `market.sell-price-multiplier` | `1.65` | Preço base dos produtos `auto` = preço do `/sell` × este número. Abaixo de 1.5 jogadores podem revender com lucro. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Quanto o preço pode se afastar do base; diferença entre compra e venda. |
+| `market.step / move-percent` | `256 / 5` | Quantas unidades movem o preço e em quantos %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Rapidez com que volta ao base; movimento aleatório por hora. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Ganho diário por jogador na bolsa (escada de permissões, 0 — sem limite); máximo de unidades por negócio. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Preços próprios em cada mapa; mapas sem bolsa. |
+| `exchange-market.yml`: `goods` | `auto` | Produtos: `auto`, um número ou `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Vitrine sobre o baú: liga/desliga, etiqueta de preço, esconder vazias, altura, tamanho, distância. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleporte pelo `/findshop` (também exige a permissão); recarga. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Coordenadas no `/findshop`; o comando das suas lojas. |
+| `player-shops.server-signs` | `true` | Mostrar no `/findshop` as placas `[Buy]` / `[Sell]` do servidor, marcadas «Loja do servidor». |
+| `sell-chests.daily-limit` | `10000` | Limite diário rígido, comum a todos os baús e à varinha do jogador. Não existe «sem limite». |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | De quanto em quanto tempo o baú vende, % do preço do `/sell`, baús por jogador, preço de `/sellchest buy` (0 — não vendido). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Item da varinha, usos (0 — infinitos), % do preço do `/sell`, preço de `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Onde a varinha funciona em áreas protegidas: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Se boosters e eventos aumentam essa renda (o limite continua). |
+| `command-costs.commands.<command>` | `0` | Preço de um comando: `0` — grátis, `50`, `"5 rubies"`; `"kit vip"` — só com esse argumento. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | A partir de que preço pedir para repetir (0 — nunca); avisar a cobrança; dinheiro para o tesouro. |
+| `votes.money / currency / commands` | `250 / "" / []` | Dinheiro e comandos do console por voto. |
+| `votes.streak / party` | `3, 7 / 50` | Presentes por dias seguidos; meta comum para todos online. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Sites em `/vote`; mapa para os dólares do hub; quantos votos esperam um jogador offline. |
+| `auto-balance.enabled / report-only` | `false / false` | Desligado por padrão; `report-only: true` — só relatório, nada muda. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Meta de crescimento, % ao dia; tolerância; maior passo por dia; limites da mudança de renda. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | O que muda; em quantos dias medir; hora da verificação. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | Quantas unidades «do nada» geram alerta; de quanto em quanto tempo verificar. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Congelar o dinheiro do jogador no alerta; números ocultos em itens valiosos não empilháveis. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Agora o salário das profissões e o baú vendedor também são tributados (entram sozinhos na sua lista). |
 
 <a id="prices-and-shop"></a>
 ## prices.yml e shop.yml

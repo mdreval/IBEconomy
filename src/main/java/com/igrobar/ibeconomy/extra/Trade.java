@@ -25,7 +25,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -90,11 +93,16 @@ public final class Trade extends Feature implements Listener {
         boolean rightOk;
         boolean finished;
         UUID reopening;
+        /** 1.5.0: карты игроков при открытии: вещи возвращаются только туда. / The players' maps at opening: items only go back there. */
+        final String leftMap;
+        final String rightMap;
 
         Session(Player left, Player right, Currency currency) {
             this.left = left;
             this.right = right;
             this.currency = currency;
+            this.leftMap = Trade.this.mapOf(left);
+            this.rightMap = Trade.this.mapOf(right);
             String title = Trade.this.plugin.lang().get(left, "trade-title", "%left%", left.getName(), "%right%", right.getName());
             this.inventory = Bukkit.createInventory(this, 54, title.length() > 64 ? title.substring(0, 64) : title);
             this.redraw();
@@ -215,6 +223,11 @@ public final class Trade extends Feature implements Listener {
         });
     }
 
+    /** Карта, где игрок стоит прямо сейчас. / The map the player stands on right now. */
+    String mapOf(Player player) {
+        return this.plugin.service().groupOf(player);
+    }
+
     private String problem(Player a, Player b) {
         if (this.sessions.containsKey(a.getUniqueId()) || this.sessions.containsKey(b.getUniqueId())) {
             return "trade-busy";
@@ -222,6 +235,10 @@ public final class Trade extends Feature implements Listener {
         double distance = this.config.getDouble("max-distance", 32);
         if (distance > 0 && (!a.getWorld().equals(b.getWorld()) || a.getLocation().distanceSquared(b.getLocation()) > distance * distance)) {
             return "trade-too-far";
+        }
+        // 1.5.0: разные карты — обмена нет, даже при max-distance: 0 / different maps — no trade, even with max-distance: 0
+        if (this.config.getBoolean("same-map", true) && !this.mapOf(a).equalsIgnoreCase(this.mapOf(b))) {
+            return "trade-other-map";
         }
         return null;
     }
@@ -313,6 +330,7 @@ public final class Trade extends Feature implements Listener {
             if (mine == slot) {
                 ItemStack item = session.inventory.getItem(slot);
                 if (item != null && !item.getType().isAir()) {
+                    this.plugin.extras().dupeWatch().explain(player.getUniqueId(), item);
                     Map<Integer, ItemStack> rest = player.getInventory().addItem(item.clone());
                     if (rest.isEmpty()) {
                         session.inventory.setItem(slot, null);
@@ -354,6 +372,12 @@ public final class Trade extends Feature implements Listener {
             }, "%currency%", session.currency.namePlural());
             session.reopening = player.getUniqueId();
             this.plugin.tasks().playerLater(player, player::closeInventory, 1L);
+            // сумму так и не ввели — вернуть окно, чтобы вещи не зависли / no amount typed — reopen the window so items don't get stuck
+            this.plugin.tasks().playerLater(player, () -> {
+                if (!session.finished && player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() != session) {
+                    player.openInventory(session.inventory);
+                }
+            }, 61 * 20L);
         } else if (slot == (left ? LEFT_OK : RIGHT_OK)) {
             if (left) {
                 session.leftOk = !session.leftOk;
@@ -417,6 +441,38 @@ public final class Trade extends Feature implements Listener {
         }
     }
 
+    /**
+     * 1.5.0: игрок уходит на другую карту — обмен отменяется, пока он ещё здесь: вещи возвращаются на своей карте. Раньше можно было
+     * положить вещи, нажать «своя сумма», уйти на другую карту и забрать их там.
+     * 1.5.0: a player leaves for another map — the trade is cancelled while they are still here, items go back on their own map.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        this.leaving(event.getPlayer(), event.getTo());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPortal(PlayerPortalEvent event) {
+        this.leaving(event.getPlayer(), event.getTo());
+    }
+
+    /** Переход без телепорта (порталы модов). / A change without a teleport event (mod portals). */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onWorld(PlayerChangedWorldEvent event) {
+        this.leaving(event.getPlayer(), event.getPlayer().getLocation());
+    }
+
+    private void leaving(Player player, org.bukkit.Location to) {
+        Session session = this.sessions.get(player.getUniqueId());
+        if (session == null || session.finished || to == null || to.getWorld() == null) {
+            return;
+        }
+        String map = this.plugin.service().groupOfWorld(to.getWorld().getName());
+        if (!map.equalsIgnoreCase(session.isLeft(player) ? session.leftMap : session.rightMap)) {
+            this.cancel(session, player);
+        }
+    }
+
     /** Выключение сервера: вернуть вещи сразу, без планировщика. / Server stop: return items at once, without the scheduler. */
     public void shutdown() {
         for (Session session : new java.util.HashSet<>(this.sessions.values())) {
@@ -428,6 +484,7 @@ public final class Trade extends Feature implements Listener {
                 Player owner = leftSide ? session.left : session.right;
                 List<ItemStack> items = this.take(session, leftSide ? LEFT : RIGHT);
                 try {
+                    items.forEach(item -> this.plugin.extras().dupeWatch().explain(owner.getUniqueId(), item));
                     for (ItemStack rest : owner.getInventory().addItem(items.toArray(new ItemStack[0])).values()) {
                         owner.getWorld().dropItem(owner.getLocation(), rest);
                     }
@@ -454,11 +511,21 @@ public final class Trade extends Feature implements Listener {
         return items;
     }
 
-    private void give(Player player, List<ItemStack> items) {
+    /** map — карта, которой принадлежат вещи; игрок уже на другой или вышел — вещи ждут в /mail. / Items belong to map; elsewhere or offline — /mail. */
+    private void give(Player player, List<ItemStack> items, String map) {
         if (items.isEmpty()) {
             return;
         }
+        Auction auction = this.plugin.extras().auction();
+        if (auction != null && auction.enabled() && (!player.isOnline() || !map.equalsIgnoreCase(this.mapOf(player)))) {
+            for (ItemStack item : items) {
+                auction.addMail(player.getUniqueId(), map, Signs.encode(item), player.getName(), "ah-reason-returned");
+            }
+            this.send(player, "ah-to-mail", "%map%", this.plugin.groupDisplayName(map, player));
+            return;
+        }
         this.plugin.tasks().player(player, () -> {
+            items.forEach(item -> this.plugin.extras().dupeWatch().explain(player.getUniqueId(), item));
             for (ItemStack rest : player.getInventory().addItem(items.toArray(new ItemStack[0])).values()) {
                 player.getWorld().dropItemNaturally(player.getLocation(), rest);
             }
@@ -486,8 +553,8 @@ public final class Trade extends Feature implements Listener {
         List<ItemStack> leftItems = this.take(session, LEFT);
         List<ItemStack> rightItems = this.take(session, RIGHT);
         this.end(session);
-        this.give(session.left, leftItems);
-        this.give(session.right, rightItems);
+        this.give(session.left, leftItems, session.leftMap);
+        this.give(session.right, rightItems, session.rightMap);
         this.send(session.other(by), "trade-cancelled-by", "%player%", by.getName());
         this.send(by, "trade-cancelled");
     }
@@ -540,6 +607,13 @@ public final class Trade extends Feature implements Listener {
                     session.changed();
                     this.send(left, problem);
                     this.send(right, problem);
+                    // кто-то закрыл окно, пока проверялись деньги, — вернуть вещи / someone closed the window meanwhile — return the items
+                    for (Player player : List.of(left, right)) {
+                        if (!player.isOnline() || player.getOpenInventory().getTopInventory().getHolder() != session) {
+                            this.cancel(session, player);
+                            break;
+                        }
+                    }
                     return;
                 }
                 List<ItemStack> leftItems = this.take(session, LEFT);
@@ -552,8 +626,8 @@ public final class Trade extends Feature implements Listener {
                 }
                 session.finished = false;
                 this.end(session);
-                this.give(right, leftItems);
-                this.give(left, rightItems);
+                this.give(right, leftItems, session.rightMap);
+                this.give(left, rightItems, session.leftMap);
                 this.send(left, "trade-done", "%player%", right.getName());
                 this.send(right, "trade-done", "%player%", left.getName());
                 this.plugin.getLogger().info("Trade " + left.getName() + " <-> " + right.getName() + ": " + leftItems.size() + " stacks + "

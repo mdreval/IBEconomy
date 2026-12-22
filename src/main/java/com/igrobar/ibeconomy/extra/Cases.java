@@ -133,7 +133,41 @@ public final class Cases extends Feature implements Listener {
         /** Голограмма над кейсом (null — из config.yml). / The hologram above the case (null — config.yml). */
         Boolean hologram;
         final List<Reward> rewards = new ArrayList<>();
+        /** 1.5.0: свои призы карт: имя карты из файла → призы. / A map's own prizes: the map name from the file → prizes. */
+        final Map<String, List<Reward>> maps = new LinkedHashMap<>();
+        /** Шаблон, от которого сделан этот вид для карты (null — сам шаблон). / The template this per-map view comes from. */
+        Template root;
+
+        /** Тот же кейс с другими призами: ключ, цена и вид общие. / The same case with other prizes: key, price and look are shared. */
+        Template with(List<Reward> prizes) {
+            Template copy = new Template();
+            copy.id = this.id;
+            copy.name = this.name;
+            copy.icon = this.icon;
+            copy.key = this.key;
+            copy.price = this.price;
+            copy.currency = this.currency;
+            copy.freeHours = this.freeHours;
+            copy.dailyLimit = this.dailyLimit;
+            copy.pityEvery = this.pityEvery;
+            copy.pityRarity = this.pityRarity;
+            copy.effect = this.effect;
+            copy.effectColor = this.effectColor;
+            copy.animation = this.animation;
+            copy.above = this.above;
+            copy.hologram = this.hologram;
+            copy.rewards.addAll(prizes);
+            copy.maps.putAll(this.maps);
+            copy.root = this;
+            return copy;
+        }
     }
+
+    /**
+     * Номера призов карты начинаются отсюда, чтобы ждущий приз из общего списка не спутался с призом карты.
+     * Indexes of a map's prizes start here, so a waiting prize of the common list is never mixed up with a map's prize.
+     */
+    static final int MAP_INDEX = 10_000;
 
     /** Эффекты частиц. / Particle effects. */
     static final List<String> EFFECTS = List.of("helix", "ring", "vortex", "beacon", "sparkle", "flame", "none");
@@ -290,6 +324,14 @@ public final class Cases extends Feature implements Listener {
                 }
             }
         }
+        for (Template template : this.templates.values()) {
+            for (String map : template.maps.keySet()) {
+                if (this.plugin.service() != null && this.plugin.service().groups().resolve(map.trim()) == null) {
+                    this.plugin.getLogger().warning("cases-templates.yml: " + template.id + " -> maps: no map '" + map
+                            + "' in world-groups, its prizes are not used. Maps: " + String.join(", ", this.plugin.service().groups().names()));
+                }
+            }
+        }
         synchronized (this.placed) {
             this.placed.clear();
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
@@ -358,9 +400,24 @@ public final class Cases extends Feature implements Listener {
         }
         for (String key : section.getKeys(false)) {
             Object value = section.get(key);
-            out.put(key, value instanceof ConfigurationSection inner ? deepCopy(inner) : value);
+            out.put(key, value instanceof ConfigurationSection inner ? deepCopy(inner) : copyValue(value));
         }
         return out;
+    }
+
+    /** Копия списков и Map, иначе в yml появятся ссылки &id001. / A copy of lists and maps, or yml would get &id001 links. */
+    static Object copyValue(Object value) {
+        if (value instanceof List<?> list) {
+            List<Object> out = new ArrayList<>();
+            list.forEach(each -> out.add(copyValue(each)));
+            return out;
+        }
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> out = new LinkedHashMap<>();
+            map.forEach((key, each) -> out.put(key, copyValue(each)));
+            return out;
+        }
+        return value instanceof ItemStack stack ? stack.clone() : value;
     }
 
     /** Имена, занятые плейсхолдерами (%ibeco_case_keys_items%, _total%). / Names taken by the placeholders. */
@@ -434,8 +491,22 @@ public final class Cases extends Feature implements Listener {
             template.pityEvery = Math.max(0, pity.getInt("every", 0));
             template.pityRarity = lower(pity.getString("rarity", "epic"));
         }
-        int index = 0;
-        for (Map<?, ?> map : c.getMapList("rewards")) {
+        template.rewards.addAll(readRewards(c.getMapList("rewards"), 0));
+        ConfigurationSection maps = c.getConfigurationSection("maps");
+        if (maps != null) {
+            for (String map : maps.getKeys(false)) {
+                // maps: {anarchy: {rewards: [...]}} или сразу список / or a list right away
+                List<Map<?, ?>> list = maps.isList(map) ? maps.getMapList(map) : maps.getMapList(map + ".rewards");
+                template.maps.put(map, readRewards(list, MAP_INDEX));
+            }
+        }
+        return template;
+    }
+
+    private static List<Reward> readRewards(List<Map<?, ?>> list, int first) {
+        List<Reward> rewards = new ArrayList<>();
+        int index = first;
+        for (Map<?, ?> map : list) {
             YamlConfiguration one = new YamlConfiguration();
             map.forEach((k, v) -> one.set(String.valueOf(k), v));
             Reward reward = new Reward();
@@ -461,9 +532,9 @@ public final class Cases extends Feature implements Listener {
             }
             reward.name = one.getString("name", "");
             reward.icon = one.getString("icon", "");
-            template.rewards.add(reward);
+            rewards.add(reward);
         }
-        return template;
+        return rewards;
     }
 
     /** Предмет или null, если реестр предметов недоступен (тесты без сервера). / An item or null without a registry. */
@@ -735,6 +806,52 @@ public final class Cases extends Feature implements Listener {
         return new ItemStack(Material.PAPER);
     }
 
+    // ------------------------------------------------------------------ 1.5.0: a map's own prizes
+
+    /** Имя карты в разделе maps шаблона (null — у карты нет своего списка). / The map's key in maps (null — no own list). */
+    String mapKey(Template template, String group) {
+        if (template == null || group == null) {
+            return null;
+        }
+        for (String key : template.maps.keySet()) {
+            String resolved = this.plugin.service().groups().resolve(key.trim());
+            if (group.equalsIgnoreCase(resolved == null ? key.trim() : resolved)) {
+                return key;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Кейс для карты: со своими призами, если они заданы (maps), иначе общий. Пустой список карты не считается.
+     * The case for a map: with its own prizes when set (maps), otherwise the common ones. An empty map list doesn't count.
+     */
+    Template forMap(Template template, String group) {
+        if (template == null) {
+            return null;
+        }
+        Template root = template.root == null ? template : template.root;
+        String key = this.mapKey(root, group);
+        List<Reward> own = key == null ? null : root.maps.get(key);
+        return own == null || own.stream().noneMatch(reward -> reward.weight > 0) ? root : root.with(own);
+    }
+
+    /** Приз по записи из ожидания. / The prize of a pending entry. */
+    private Reward pendingReward(Template template, int index, String map) {
+        if (template == null || index < 0) {
+            return null;
+        }
+        String key = index >= MAP_INDEX ? this.mapKey(template, map) : null;
+        List<Reward> list = index >= MAP_INDEX ? key == null ? List.of() : template.maps.get(key) : template.rewards;
+        int at = index >= MAP_INDEX ? index - MAP_INDEX : index;
+        return at < list.size() ? list.get(at) : null;
+    }
+
+    /** Номер приза для людей, с 1. / The prize number for people, from 1. */
+    static int number(Reward reward) {
+        return reward.index % MAP_INDEX + 1;
+    }
+
     /** Шанс приза в процентах. / The reward chance in percent. */
     static double chance(Template template, Reward reward) {
         long total = 0;
@@ -908,6 +1025,7 @@ public final class Cases extends Feature implements Listener {
     }
 
     private void giveItem(Player player, ItemStack item) {
+        this.plugin.extras().dupeWatch().explain(player.getUniqueId(), item);
         for (ItemStack left : player.getInventory().addItem(item).values()) {
             player.getWorld().dropItemNaturally(player.getLocation(), left);
         }
@@ -1137,7 +1255,7 @@ public final class Cases extends Feature implements Listener {
         if (!view.busy && template != null && this.frame % 20 == 0 && this.aboveMode(template).equals("preview")
                 && view.icon != null && view.icon.isValid()) {
             view.preview++;
-            ItemStack next = this.aboveItem(template, view);
+            ItemStack next = this.aboveItem(this.forMap(template, this.mapOf(one, null)), view);
             if (next != null) {
                 view.icon.setItemStack(next);
             }
@@ -1202,7 +1320,7 @@ public final class Cases extends Feature implements Listener {
         }
         if (!view.busy) {
             // над кейсом: ничего, ключ или призы по очереди / above the case: nothing, the key or prizes in turn
-            ItemStack above = template == null ? null : this.aboveItem(template, view);
+            ItemStack above = template == null ? null : this.aboveItem(this.forMap(template, this.mapOf(one, null)), view);
             if (above == null) {
                 if (view.icon == null) {
                     view.icon = this.find(one.block, one.id + "#icon", ItemDisplay.class);
@@ -1270,7 +1388,7 @@ public final class Cases extends Feature implements Listener {
     /** После анимации вернуть то, что было над кейсом. / After an animation put back what floats above. */
     private void restoreAbove(Placed one, View view) {
         Template template = this.template(one.template);
-        ItemStack above = template == null ? null : this.aboveItem(template, view);
+        ItemStack above = template == null ? null : this.aboveItem(this.forMap(template, this.mapOf(one, null)), view);
         if (view.icon != null && view.icon.isValid()) {
             if (above == null) {
                 view.icon.remove();
@@ -1649,7 +1767,8 @@ public final class Cases extends Feature implements Listener {
         this.openMaps.remove(event.getPlayer().getUniqueId());
     }
 
-    private void openMenu(Player player, Template template, Placed one) {
+    private void openMenu(Player player, Template raw, Placed one) {
+        Template template = this.forMap(raw, this.mapOf(one, player));
         String title = Text.color(this.text(template.name, player));
         Menu menu = new Menu(6, title);
         List<Reward> sorted = new ArrayList<>(template.rewards);
@@ -1681,7 +1800,8 @@ public final class Cases extends Feature implements Listener {
                 }
                 if (player.hasPermission("ibeconomy.case.admin")) {
                     // номер приза для /ibcase template removeitem / the prize number for /ibcase template removeitem
-                    lore.add(this.plugin.lang().get(player, "case-menu-number", "%number%", String.valueOf(reward.index + 1), "%template%", template.id));
+                    lore.add(this.plugin.lang().get(player, "case-menu-number", "%number%", String.valueOf(number(reward)), "%template%", template.id)
+                            + (reward.index >= MAP_INDEX ? Text.color("&8 @" + MapPick.shortName(this.mapOf(one, player))) : ""));
                 }
                 meta.setLore(lore);
                 icon.setItemMeta(meta);
@@ -1742,7 +1862,8 @@ public final class Cases extends Feature implements Listener {
      * Открыть кейс: проверки и оплата, выбор приза, анимация, выдача. Вызывается в потоке игрока.
      * Open a case: checks and payment, the pick, the animation, the reward. Called on the player's thread.
      */
-    void open(Player player, Template template, Placed one, Paid paid) {
+    void open(Player player, Template raw, Placed one, Paid paid) {
+        Template template = this.forMap(raw, this.mapOf(one, player));
         UUID uuid = player.getUniqueId();
         if (!this.checkMap(player, one)) {
             return;
@@ -1809,8 +1930,10 @@ public final class Cases extends Feature implements Listener {
     }
 
     /** Оплата и выбор приза (в фоне). / Payment and the pick (background). */
-    private void payAndPick(Player player, Template template, Placed one, Paid paid, Progress progress, boolean blockAnimation,
+    private void payAndPick(Player player, Template raw, Placed one, Paid paid, Progress progress, boolean blockAnimation,
             String animation) {
+        String map = this.mapOf(one, player);
+        Template template = this.forMap(raw, map); // призы той же карты, куда пойдут деньги / prizes of the same map the money goes to
         UUID uuid = player.getUniqueId();
         String today = today();
         String dayValue = this.data(uuid, "case_day:" + template.id);
@@ -1822,7 +1945,6 @@ public final class Cases extends Feature implements Listener {
             return;
         }
         Currency currency = this.currencyOf(template.currency);
-        String map = this.mapOf(one, player);
         String group = currency.storageGroup(map);
         this.data(uuid, "case_map", map); // деньги-призы этого открытия идут сюда / money prizes of this opening go here
         this.openMaps.put(uuid, map);
@@ -2044,13 +2166,15 @@ public final class Cases extends Feature implements Listener {
                 for (String[] parts : list) {
                     Template template = this.template(parts[0]);
                     int index = (int) number(parts[1], -1);
-                    // приз для другой карты молча ждёт её / a prize for another map waits for it quietly
-                    if (template != null && index >= 0 && index < template.rewards.size() && parts.length > 2 && !parts[2].isBlank()
-                            && !parts[2].equalsIgnoreCase(here) && physical(template.rewards.get(index))) {
+                    Reward prize = this.pendingReward(template, index, parts.length > 2 ? parts[2] : null);
+                    if (prize == null) {
                         continue;
                     }
-                    if (template != null && index >= 0 && index < template.rewards.size()
-                            && this.grant(player, template, template.rewards.get(index), true, parts.length > 2 ? parts[2] : null,
+                    // приз для другой карты молча ждёт её / a prize for another map waits for it quietly
+                    if (parts.length > 2 && !parts[2].isBlank() && !parts[2].equalsIgnoreCase(here) && physical(prize)) {
+                        continue;
+                    }
+                    if (this.grant(player, template, prize, true, parts.length > 2 ? parts[2] : null,
                             parts.length > 3 && parts[3].contains("r"))) {
                         if (parts.length > 3 && parts[3].contains("w")) {
                             waited++; // ждал карту / waited for the map
@@ -2835,6 +2959,19 @@ public final class Cases extends Feature implements Listener {
         });
     }
 
+    private List<String> mapWords(String prefix, boolean all) {
+        List<String> words = new ArrayList<>(List.of(prefix + "here"));
+        if (all) {
+            words.add(prefix + "all");
+        }
+        for (String group : this.plugin.service().groups().asMap().keySet()) {
+            if (this.mapAllowed(group)) {
+                words.add(prefix + MapPick.shortName(group));
+            }
+        }
+        return words;
+    }
+
     List<String> complete(CommandSender sender, String[] args) {
         boolean admin = sender.hasPermission("ibeconomy.case.admin");
         if (args.length == 1) {
@@ -2843,15 +2980,45 @@ public final class Cases extends Feature implements Listener {
                 list.add("open");
             }
             if (admin) {
-                list.addAll(List.of("create", "delete", "list", "templates", "template", "givekey", "takekey", "givetotem", "additem"));
+                list.addAll(List.of("create", "delete", "list", "templates", "template", "givekey", "takekey", "givetotem", "additem", "addprize"));
             }
             return list;
         }
         String action = lower(args[0]);
+        boolean prizes = action.equals("addprize") || action.equals("additem")
+                || action.equals("template") && args.length > 3 && List.of("removeitem", "info").contains(lower(args[1]));
+        if (admin && prizes && args.length > 3 && args[args.length - 1].startsWith("@")) {
+            return this.mapWords("@", true);
+        }
+        if (action.equals("addprize") && admin && args.length > 4) {
+            if (args.length == 5) {
+                return PRIZES;
+            }
+            boolean value = args.length == 6;
+            return switch (lower(args[4])) {
+                case "money" -> value ? List.of("500", "1000", "5000") : args.length == 7
+                        ? new ArrayList<>(this.plugin.service().currencyManager().ids()) : this.mapWords("@", true);
+                case "item" -> value ? List.of("DIAMOND:3", "NETHERITE_INGOT:1", "GOLDEN_APPLE:4") : this.mapWords("@", true);
+                case "rank" -> value ? new ArrayList<>(this.ranks.keySet()) : args.length == 7 ? List.of("1d", "7d", "30d") : this.mapWords("@", true);
+                case "key" -> value ? this.templateIds() : args.length == 7 ? List.of("1", "3") : this.mapWords("@", true);
+                case "totem" -> value ? new ArrayList<>(this.totems.keySet()) : args.length == 7 ? List.of("3", "7") : this.mapWords("@", true);
+                case "xp" -> value ? List.of("5", "15", "30") : this.mapWords("@", true);
+                default -> List.of();
+            };
+        }
+        if (action.equals("additem") && admin && args.length == 5) {
+            return this.mapWords("@", true);
+        }
+        if (action.equals("template") && admin && args.length == 5 && lower(args[1]).equals("map")) {
+            return List.of("copy", "empty", "reset");
+        }
+        if (action.equals("template") && admin && (args.length == 5 && lower(args[1]).equals("removeitem") || args.length == 4 && lower(args[1]).equals("info"))) {
+            return this.mapWords("@", true);
+        }
         if (action.equals("template") && admin) {
             String sub = args.length > 1 ? lower(args[1]) : "";
             if (args.length == 2) {
-                return List.of("create", "set", "removeitem", "delete", "info");
+                return List.of("create", "set", "map", "removeitem", "delete", "info");
             }
             if (args.length == 3) {
                 return sub.equals("create") ? List.of("<id>") : this.templateIds();
@@ -2860,6 +3027,7 @@ public final class Cases extends Feature implements Listener {
                 return switch (sub) {
                     case "create" -> this.templateIds();
                     case "set" -> TEMPLATE_FIELDS;
+                    case "map" -> this.mapWords("", false);
                     case "removeitem" -> {
                         Template t = this.template(args[2]);
                         List<String> numbers = new ArrayList<>();
@@ -2888,7 +3056,7 @@ public final class Cases extends Feature implements Listener {
         }
         if (args.length == 2) {
             return switch (action) {
-                case "open", "additem" -> this.templateIds();
+                case "open", "additem", "addprize" -> this.templateIds();
                 case "delete" -> this.placedIds();
                 case "givekey", "takekey", "givetotem" -> {
                     List<String> names = new ArrayList<>();
@@ -2904,7 +3072,7 @@ public final class Cases extends Feature implements Listener {
             return switch (action) {
                 case "create", "givekey", "takekey" -> this.templateIds();
                 case "givetotem" -> new ArrayList<>(this.totems.keySet());
-                case "additem" -> new ArrayList<>(this.rarities.keySet());
+                case "additem", "addprize" -> new ArrayList<>(this.rarities.keySet());
                 default -> List.of();
             };
         }
@@ -2913,7 +3081,7 @@ public final class Cases extends Feature implements Listener {
                 case "create" -> new ArrayList<>(this.plugin.service().groups().names());
                 case "givekey", "takekey" -> List.of("1", "5", "10");
                 case "givetotem" -> List.of("1", "3", "7");
-                case "additem" -> List.of("1", "5", "10", "25");
+                case "additem", "addprize" -> List.of("1", "5", "10", "25");
                 default -> List.of();
             };
         }
@@ -3013,8 +3181,23 @@ public final class Cases extends Feature implements Listener {
         });
     }
 
-    private void admin(CommandSender sender, String label, String action, String[] args) {
+    /** Команда скопирована из гайда вместе с пояснением «# …» — оно отбрасывается. / A command copied with its "# …" comment. */
+    static String[] withoutComment(String[] args) {
+        for (int i = 1; i < args.length; i++) {
+            if (args[i].equals("#") && !(args.length > 3 && args[0].equalsIgnoreCase("template") && args[1].equalsIgnoreCase("set"))) {
+                return java.util.Arrays.copyOf(args, i);
+            }
+        }
+        return args;
+    }
+
+    private void admin(CommandSender sender, String label, String action, String[] raw) {
+        String[] args = withoutComment(raw);
         String id = args.length > 1 ? lower(args[1]) : "";
+        if (action.equals("additem") || action.equals("addprize")) {
+            this.addCommand(sender, label, action, args);
+            return;
+        }
         switch (action) {
             case "create" -> {
                 if (!(sender instanceof Player player)) {
@@ -3165,29 +3348,254 @@ public final class Cases extends Feature implements Listener {
                 this.plugin.tasks().player(online, () -> this.giveItem(online, totem));
                 this.send(sender, "case-totem-given", "%player%", online.getName(), "%totem%", String.valueOf(totem.getItemMeta().getDisplayName()));
             }
-            case "additem" -> {
-                if (!(sender instanceof Player player)) {
-                    this.send(sender, "players-only");
-                    return;
-                }
-                Template template = this.template(id);
-                if (template == null || args.length < 4) {
-                    this.send(sender, template == null ? "case-template-unknown" : "case-help", "%name%", id, "%label%", label,
-                            "%templates%", String.join(", ", this.templateIds()));
-                    return;
-                }
-                ItemStack hand = player.getInventory().getItemInMainHand();
-                if (hand == null || hand.getType().isAir()) {
-                    this.send(sender, "case-hand-empty");
-                    return;
-                }
-                String rarity = lower(args[2]);
-                int weight = (int) Math.max(1, number(args[3], 1));
-                this.addReward(template.id, rarity, weight, hand.clone());
-                this.send(sender, "case-item-added", "%case%", Text.color(this.text(template.name, sender)), "%rarity%", rarity,
-                        "%weight%", String.valueOf(weight));
-            }
             default -> this.send(sender, "case-help", "%label%", label);
+        }
+    }
+
+    // ------------------------------------------------------------------ prizes by commands (1.5.0)
+
+    /** Какие призы меняет команда: common — общие, иначе карта. / Which prizes a command changes: common or a map's. */
+    private record Target(boolean ok, String group, String[] args) {
+    }
+
+    /**
+     * Слово @карта в команде: @anarchy, @here — карта, где стоит админ, @all — общие призы. Без него: если у карты админа
+     * уже есть свой список призов, меняется он, иначе общий.
+     * The word @map in a command: @anarchy, @here — the admin's map, @all — the common prizes. Without it: the admin's map
+     * list when that map already has its own, otherwise the common one.
+     */
+    private Target target(CommandSender sender, Template template, String[] args) {
+        List<String> rest = new ArrayList<>();
+        String word = null;
+        for (int i = 0; i < args.length; i++) {
+            // @ внутри команды-приза (/say @a) не трогаем: карта — третье слово с конца разбора ниже / see addCommand for commands
+            if (word == null && args[i].length() > 1 && args[i].startsWith("@") && !args[i].matches("@[aeprsn](\\[.*)?")) {
+                word = args[i].substring(1);
+            } else {
+                rest.add(args[i]);
+            }
+        }
+        String[] left = rest.toArray(new String[0]);
+        Player player = sender instanceof Player p ? p : null;
+        if (word == null) {
+            String here = player == null ? null : this.plugin.service().groupOf(player);
+            return new Target(true, this.mapKey(template, here) == null ? null : here, left);
+        }
+        if (word.equalsIgnoreCase("all")) {
+            return new Target(true, null, left);
+        }
+        return this.mapTarget(sender, word, left);
+    }
+
+    private Target mapTarget(CommandSender sender, String word, String[] left) {
+        String group;
+        if (word.equalsIgnoreCase("here")) {
+            if (!(sender instanceof Player player)) {
+                this.send(sender, "players-only");
+                return new Target(false, null, left);
+            }
+            group = this.plugin.service().groupOf(player);
+        } else {
+            group = this.plugin.service().groups().resolve(word);
+        }
+        if (group == null) {
+            this.send(sender, "unknown-map", "%input%", word, "%maps%", String.join(", ", this.plugin.service().groups().names()));
+            return new Target(false, null, left);
+        }
+        if (!this.mapAllowed(group)) {
+            this.send(sender, "case-map-off", "%map%", this.plugin.groupDisplayName(group, sender));
+            return new Target(false, null, left);
+        }
+        return new Target(true, group, left);
+    }
+
+    private String targetName(String group, CommandSender viewer) {
+        return group == null ? this.plugin.lang().get(viewer, "case-maps-common") : this.plugin.groupDisplayName(group, viewer);
+    }
+
+    /** Путь списка призов в файле. / The path of the prize list in the file. */
+    private String rewardsPath(Template template, String group) {
+        String base = "cases." + template.id;
+        if (group == null) {
+            return base + ".rewards";
+        }
+        String key = this.mapKey(template, group);
+        return base + ".maps." + (key == null ? MapPick.shortName(group) : key) + ".rewards";
+    }
+
+    /** Список из файла; форма «maps: {карта: [призы]}» тоже понимается. / The list from the file; "maps: {map: [prizes]}" works too. */
+    private static List<Map<?, ?>> prizes(YamlConfiguration yaml, String path) {
+        String parent = path.substring(0, path.length() - ".rewards".length());
+        return new ArrayList<>(path.contains(".maps.") && yaml.isList(parent) ? yaml.getMapList(parent) : yaml.getMapList(path));
+    }
+
+    /** /ibcase additem — из руки; /ibcase addprize — деньги, рубины, привилегия, ключ, тотем, опыт, предмет, команда. */
+    private void addCommand(CommandSender sender, String label, String action, String[] raw) {
+        String id = raw.length > 1 ? lower(raw[1]) : "";
+        Template template = this.template(id);
+        if (template == null) {
+            this.send(sender, "case-template-unknown", "%name%", id, "%templates%", String.join(", ", this.templateIds()));
+            return;
+        }
+        Target target = this.target(sender, template, raw);
+        if (!target.ok()) {
+            return;
+        }
+        String[] args = target.args();
+        boolean hand = action.equals("additem");
+        if (args.length < (hand ? 4 : 6)) {
+            this.send(sender, hand ? "case-help" : "case-addprize-help", "%label%", label);
+            return;
+        }
+        String rarity = lower(args[2]);
+        if (!this.rarities.containsKey(rarity)) {
+            this.send(sender, "case-rarity-unknown", "%name%", args[2], "%rarities%", String.join(", ", this.rarities.keySet()));
+            return;
+        }
+        int weight = (int) Math.max(1, number(args[3], 1));
+        Map<String, Object> reward = new LinkedHashMap<>();
+        reward.put("rarity", rarity);
+        reward.put("weight", weight);
+        if (hand) {
+            if (!(sender instanceof Player player)) {
+                this.send(sender, "players-only");
+                return;
+            }
+            ItemStack item = player.getInventory().getItemInMainHand();
+            if (item == null || item.getType().isAir()) {
+                this.send(sender, "case-hand-empty");
+                return;
+            }
+            item = item.clone();
+            reward.put("item", Traders.plain(item) ? item.getType().name() + ":" + item.getAmount() : item);
+        } else {
+            String problem = this.prize(reward, lower(args[4]), java.util.Arrays.copyOfRange(args, 5, args.length));
+            if (problem != null) {
+                this.send(sender, "case-template-bad-value", "%field%", lower(args[4]), "%value%", args[5], "%hint%", problem);
+                return;
+            }
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
+        this.copyBuiltIn(yaml, id);
+        String path = this.rewardsPath(template, target.group());
+        boolean first = target.group() != null && this.mapKey(template, target.group()) == null;
+        List<Map<?, ?>> rewards = prizes(yaml, path);
+        rewards.add(reward);
+        yaml.set(path, rewards);
+        if (!this.saveTemplates(yaml, id)) {
+            return;
+        }
+        Reward added = readRewards(List.of(reward), 0).get(0);
+        String language = this.plugin.lang().languageOf(sender);
+        this.send(sender, "case-prize-added", "%reward%", Text.color(this.rarity(rarity).color() + this.rewardName(added, language)),
+                "%case%", Text.color(this.text(template.name, sender)), "%map%", this.targetName(target.group(), sender),
+                "%rarity%", rarity, "%weight%", String.valueOf(weight));
+        if (first) {
+            this.send(sender, "case-maps-started", "%map%", this.targetName(target.group(), sender), "%label%", label, "%name%", id,
+                    "%short%", MapPick.shortName(target.group()));
+        }
+    }
+
+    static final List<String> PRIZES = List.of("money", "item", "rank", "key", "totem", "xp", "command");
+
+    /** Записать приз; null — всё верно, иначе подсказка. / Fill in the prize; null — fine, otherwise a hint. */
+    private String prize(Map<String, Object> reward, String type, String[] v) {
+        switch (type) {
+            case "money" -> {
+                BigDecimal amount = Money.parse(v[0]);
+                Currency currency = v.length > 1 ? this.plugin.service().currencyManager().get(v[1]) : this.currencyOf("");
+                if (amount == null || amount.signum() <= 0 || currency == null) {
+                    return "500 " + String.join(" | 500 ", this.plugin.service().currencyManager().ids());
+                }
+                reward.put("money", amount.stripTrailingZeros().toPlainString());
+                reward.put("currency", currency.id());
+            }
+            case "item" -> {
+                ItemStack item = safeItem(v[0]);
+                if (item == null) {
+                    return "DIAMOND:3, NETHERITE_INGOT";
+                }
+                reward.put("item", item.getType().name() + ":" + item.getAmount());
+            }
+            case "rank" -> {
+                if (!this.ranks.containsKey(lower(v[0]))) {
+                    return String.join(", ", this.ranks.keySet());
+                }
+                if (v.length > 1 && !v[1].matches("\\d+(s|m|h|d|w|mo|y)")) {
+                    return lower(v[0]) + " 7d";
+                }
+                reward.put("rank", lower(v[0]));
+                if (v.length > 1) {
+                    reward.put("time", v[1]);
+                }
+            }
+            case "key" -> {
+                if (this.template(v[0]) == null) {
+                    return String.join(", ", this.templateIds());
+                }
+                reward.put("key", lower(v[0]));
+                reward.put("amount", (int) Math.max(1, v.length > 1 ? number(v[1], 1) : 1));
+            }
+            case "totem" -> {
+                if (!this.totems.containsKey(lower(v[0]))) {
+                    return String.join(", ", this.totems.keySet());
+                }
+                reward.put("totem", lower(v[0]));
+                if (v.length > 1 && number(v[1], 0) > 0) {
+                    reward.put("days", (int) number(v[1], 0));
+                }
+            }
+            case "xp" -> {
+                if (!v[0].matches("[1-9]\\d{0,3}")) {
+                    return "15";
+                }
+                reward.put("xp", Integer.parseInt(v[0]));
+            }
+            case "command" -> {
+                // после | — название приза в меню / after | — the prize name in the menu
+                String[] parts = String.join(" ", v).split("\\|", 2);
+                String line = parts[0].trim();
+                if (line.isEmpty()) {
+                    return "give %player% diamond 1 | &bDiamond";
+                }
+                reward.put("commands", List.of(line.startsWith("/") ? line.substring(1) : line));
+                reward.put("name", parts.length > 1 && !parts[1].isBlank() ? parts[1].trim() : "/" + line.split(" ")[0]);
+            }
+            default -> {
+                return String.join(", ", PRIZES);
+            }
+        }
+        return null;
+    }
+
+    /** /ibcase template map <кейс> <here|карта> <copy|empty|reset>. / A map's own prize list: copy the common one, start empty, drop. */
+    private void mapCommand(CommandSender sender, String label, Template template, String[] args) {
+        String how = args.length > 4 ? lower(args[4]) : "copy";
+        if (args.length < 4 || !List.of("copy", "empty", "reset").contains(how)) {
+            this.send(sender, "case-maps-help", "%label%", label, "%name%", template.id);
+            return;
+        }
+        Target target = this.mapTarget(sender, args[3].startsWith("@") ? args[3].substring(1) : args[3], args);
+        if (!target.ok()) {
+            return;
+        }
+        String group = target.group();
+        String key = this.mapKey(template, group);
+        String map = this.targetName(group, sender);
+        if (how.equals("copy") && key != null && !template.maps.get(key).isEmpty()) {
+            this.send(sender, "case-maps-exists", "%map%", map, "%label%", label, "%name%", template.id, "%short%", MapPick.shortName(group));
+            return;
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
+        this.copyBuiltIn(yaml, template.id);
+        String path = this.rewardsPath(template, group);
+        if (how.equals("reset")) {
+            yaml.set(path.substring(0, path.length() - ".rewards".length()), null);
+        } else {
+            yaml.set(path, how.equals("copy") ? copyValue(yaml.getMapList("cases." + template.id + ".rewards")) : new ArrayList<>());
+        }
+        if (this.saveTemplates(yaml, template.id)) {
+            this.send(sender, "case-maps-" + how, "%map%", map, "%label%", label, "%name%", template.id, "%short%", MapPick.shortName(group));
         }
     }
 
@@ -3215,7 +3623,21 @@ public final class Cases extends Feature implements Listener {
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
         String path = "cases." + id;
+        if (List.of("map", "removeitem", "info").contains(sub) && this.template(id) == null) {
+            this.send(sender, "case-template-unknown", "%name%", id, "%templates%", String.join(", ", this.templateIds()));
+            return;
+        }
+        String group = null; // карта, чьи призы показать или изменить (null — общие) / the map whose prizes are meant (null — common)
+        if (sub.equals("removeitem") || sub.equals("info")) {
+            Target target = this.target(sender, this.template(id), args);
+            if (!target.ok()) {
+                return;
+            }
+            group = target.group();
+            args = target.args();
+        }
         switch (sub) {
+            case "map" -> this.mapCommand(sender, label, this.template(id), args);
             case "create" -> {
                 if (!validTemplateId(id)) {
                     this.send(sender, RESERVED.contains(id) ? "case-template-reserved" : "case-template-bad-name", "%name%", id);
@@ -3279,16 +3701,18 @@ public final class Cases extends Feature implements Listener {
                     return;
                 }
                 this.copyBuiltIn(yaml, id);
-                List<Map<?, ?>> rewards = new ArrayList<>(yaml.getMapList(path + ".rewards"));
+                String rewardsPath = this.rewardsPath(template, group);
+                List<Map<?, ?>> rewards = prizes(yaml, rewardsPath);
                 int number = args.length > 3 ? (int) number(args[3], 0) : 0;
                 if (number < 1 || number > rewards.size()) {
                     this.send(sender, "case-template-bad-number", "%max%", String.valueOf(rewards.size()), "%name%", id, "%label%", label);
                     return;
                 }
                 rewards.remove(number - 1);
-                yaml.set(path + ".rewards", rewards);
+                yaml.set(rewardsPath, rewards);
                 if (this.saveTemplates(yaml, id)) {
-                    this.send(sender, "case-template-item-removed", "%number%", String.valueOf(number), "%name%", id);
+                    this.send(sender, "case-template-item-removed", "%number%", String.valueOf(number),
+                            "%name%", id + " · " + this.targetName(group, sender));
                 }
             }
             case "delete" -> {
@@ -3330,12 +3754,21 @@ public final class Cases extends Feature implements Listener {
                         "%key%", String.valueOf(template.key),
                         "%animation%", template.animation.isEmpty() ? "config.yml" : template.animation,
                         "%effect%", template.effect.isEmpty() ? "config.yml" : template.effect);
-                for (Reward reward : template.rewards) {
-                    this.raw(sender, "case-template-info-line", "%number%", String.valueOf(reward.index + 1),
+                String key = this.mapKey(template, group);
+                List<Reward> shown = key == null ? template.rewards : template.maps.get(key);
+                List<String> own = new ArrayList<>();
+                for (String map : template.maps.keySet()) {
+                    String resolved = this.plugin.service().groups().resolve(map);
+                    own.add(resolved == null ? map : this.plugin.groupDisplayName(resolved, sender));
+                }
+                this.raw(sender, "case-maps-info", "%map%", this.targetName(key == null ? null : group, sender),
+                        "%maps%", own.isEmpty() ? "-" : String.join(", ", own));
+                for (Reward reward : shown) {
+                    this.raw(sender, "case-template-info-line", "%number%", String.valueOf(number(reward)),
                             "%reward%", Text.color(this.rarity(reward.rarity).color() + this.rewardName(reward, language)),
                             "%rarity%", reward.rarity, "%weight%", String.valueOf(reward.weight));
                 }
-                if (template.rewards.isEmpty()) {
+                if (shown.isEmpty()) {
                     this.raw(sender, "case-template-info-empty", "%name%", id, "%label%", label);
                 }
             }
@@ -3464,31 +3897,6 @@ public final class Cases extends Feature implements Listener {
             }
         }
         return true;
-    }
-
-    /** Дописать приз-предмет в шаблон (cases-templates.yml) и перечитать. / Add an item reward to a template and reload. */
-    private void addReward(String templateId, String rarity, int weight, ItemStack item) {
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
-        String path = "cases." + templateId;
-        if (!yaml.isConfigurationSection(path)) {
-            // шаблон есть только в jar — копируем его в файл сервера / the template is only in the jar — copy it
-            YamlConfiguration builtIn = this.resource("cases-templates.yml");
-            yaml.set(path, builtIn.getConfigurationSection(path));
-        }
-        List<Map<?, ?>> rewards = new ArrayList<>(yaml.getMapList(path + ".rewards"));
-        Map<String, Object> reward = new LinkedHashMap<>();
-        reward.put("rarity", rarity);
-        reward.put("weight", weight);
-        reward.put("item", Traders.plain(item) ? item.getType().name() + ":" + item.getAmount() : item);
-        rewards.add(reward);
-        yaml.set(path + ".rewards", rewards);
-        try {
-            yaml.save(this.templatesFile);
-        } catch (IOException exception) {
-            this.plugin.getLogger().warning("Could not save cases-templates.yml: " + exception.getMessage());
-        }
-        Template template = readTemplate(templateId, yaml.getConfigurationSection(path));
-        this.templates.put(templateId, template);
     }
 
     // ------------------------------------------------------------------ tests

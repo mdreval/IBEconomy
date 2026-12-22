@@ -433,6 +433,7 @@ public final class Jobs extends Feature implements Listener {
             double amount = base * (1 + (work.level - 1) * bonus / 100.0);
             amount *= this.plugin.extras().events().earningsMultiplier(group);
             amount *= this.plugin.extras().boosters().multiplier(player.getUniqueId(), "jobs");
+            amount *= this.plugin.extras().autoBalance().factor("jobs");
             Currency currency = this.currency();
             BigDecimal money = currency.scale(BigDecimal.valueOf(amount));
             if (money.signum() > 0) {
