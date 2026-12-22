@@ -356,7 +356,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 30;
+    private static final int CONFIG_VERSION = 31;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -366,13 +366,13 @@ public final class IBEconomy extends JavaPlugin {
                 new Target("holograms-templates.yml", "templates", true), new Target("traders-templates.yml", "presets", true),
                 new Target("cases-templates.yml", null, false));
         for (Target target : targets) {
-            File file = new File(this.getDataFolder(), target.name());
+            File file = this.file(target.name());
             if (!file.isFile()) {
                 continue;
             }
             try {
                 byte[] before = java.nio.file.Files.readAllBytes(file.toPath());
-                File copy = new File(this.getDataFolder(), target.name() + ".before-1.4.1");
+                File copy = this.file(target.name() + ".before-1.4.1");
                 java.nio.file.Files.write(copy.toPath(), before); // копия до правки / a copy before any change
                 List<String> notes;
                 try (java.io.InputStream defaults = this.getResource(target.name())) {
@@ -645,7 +645,34 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
+    /** 1.5.1: файл плагина на своём месте (папки shops, cases, holograms, game, data). / A plugin file in its folder. */
+    public File file(String name) {
+        return com.igrobar.ibeconomy.config.PluginFiles.file(this.getDataFolder(), name);
+    }
+
+    /** Файл из jar на своё место. / A bundled file to its place. */
+    public void saveFile(String name) {
+        try {
+            com.igrobar.ibeconomy.config.PluginFiles.saveDefault(this.getDataFolder(), name, this::getResource);
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("Could not create " + name + ": " + exception.getMessage());
+        }
+    }
+
+    /** 1.5.1: старые файлы из корня — по папкам. Раньше всего остального. / Old root files go to folders, before anything else. */
+    private void sortFiles() {
+        this.getDataFolder().mkdirs();
+        List<String> warnings = new java.util.ArrayList<>();
+        List<String> moved = com.igrobar.ibeconomy.config.PluginFiles.migrate(this.getDataFolder(), warnings);
+        if (!moved.isEmpty()) {
+            this.getLogger().info("Files are sorted into folders now (what is where: FILES.txt): " + String.join(", ", moved));
+        }
+        warnings.forEach(warning -> this.getLogger().warning("Files: " + warning));
+        com.igrobar.ibeconomy.config.PluginFiles.readme(this.getDataFolder());
+    }
+
     private void loadFiles() {
+        this.sortFiles();
         this.guardConfig();
         this.saveDefaultConfig();
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
@@ -737,7 +764,7 @@ public final class IBEconomy extends JavaPlugin {
                 // по умолчанию (один раз); свои команды и товары админа не трогаются.
                 // 1.3.1: the case key in shop.yml uses the built-in cases instead of CrateReloaded. Only the old default
                 // line changes (once); the admin's own commands and goods stay.
-                File shopFile = new File(this.getDataFolder(), "shop.yml");
+                File shopFile = this.file("shop.yml");
                 if (shopFile.isFile()) {
                     String shop = java.nio.file.Files.readString(shopFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
                     String updated = shop.replace("\"crate give %player% donate 1\"", "\"ibcase givekey %player% donate 1\"")
@@ -752,7 +779,7 @@ public final class IBEconomy extends JavaPlugin {
             if (version < 4) {
                 // 1.3.1: магазин выдаёт ключи-предметы, тексты на языке игрока, ключи от всех кейсов.
                 // 1.3.1: the shop gives key items, texts in the player's language, keys to every case.
-                File shopFile = new File(this.getDataFolder(), "shop.yml");
+                File shopFile = this.file("shop.yml");
                 if (shopFile.isFile()) {
                     List<String> changes = upgradeShop(shopFile);
                     if (!changes.isEmpty()) {
@@ -780,9 +807,9 @@ public final class IBEconomy extends JavaPlugin {
                 // cases-templates.yml из тестовых сборок 1.3.1 (ещё без animation и effect) меняется на новый один раз,
                 // старый остаётся рядом копией. / cases-templates.yml from 1.3.1 test builds (without animation and effect)
                 // is replaced with the new one once; the old one stays next to it as a copy.
-                File templates = new File(this.getDataFolder(), "cases-templates.yml");
+                File templates = this.file("cases-templates.yml");
                 if (outdatedCaseTemplates(templates)) {
-                    File copy = new File(this.getDataFolder(), "cases-templates.yml.old-" + System.currentTimeMillis());
+                    File copy = this.file("cases-templates.yml.old-" + System.currentTimeMillis());
                     java.nio.file.Files.copy(templates.toPath(), copy.toPath());
                     try (java.io.InputStream fresh = this.getResource("cases-templates.yml")) {
                         if (fresh != null) {
@@ -994,7 +1021,7 @@ public final class IBEconomy extends JavaPlugin {
                     String mine = menuButtons(unix);
                     String fresh = menuButtons(stock);
                     if (mine != null && fresh != null && !mine.equals(fresh)) {
-                        java.nio.file.Files.copy(configFile.toPath(), new File(configFile.getParentFile(), "config.yml.before-1.4.8").toPath(),
+                        java.nio.file.Files.copy(configFile.toPath(), this.file("config.yml.before-1.4.8").toPath(),
                                 java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                         unix = unix.replace(mine, fresh);
                         java.nio.file.Files.writeString(configFile.toPath(), text.contains("\r\n") ? unix.replace("\n", "\r\n") : unix,
@@ -1018,7 +1045,7 @@ public final class IBEconomy extends JavaPlugin {
                 String mine = adminButtons(unix);
                 String fresh = adminButtons(stock);
                 if (mine != null && fresh != null && !mine.equals(fresh)) {
-                    File backup = new File(configFile.getParentFile(), "config.yml.before-1.4.8");
+                    File backup = this.file("config.yml.before-1.4.8");
                     if (!backup.isFile()) {
                         java.nio.file.Files.copy(configFile.toPath(), backup.toPath());
                     }
@@ -1077,7 +1104,7 @@ public final class IBEconomy extends JavaPlugin {
                     }
                 }
             }
-            File caseFile = new File(this.getDataFolder(), "cases-templates.yml");
+            File caseFile = this.file("cases-templates.yml");
             if (version < 30 && caseFile.isFile()) {
                 // 1.5.0, один раз: строка maps в каждом кейсе — свои призы карт. Призы, цены и комментарии не меняются.
                 // 1.5.0, once: a maps line in every case — a map's own prizes. Prizes, prices and comments stay.
@@ -1088,7 +1115,7 @@ public final class IBEconomy extends JavaPlugin {
                 String old = java.nio.file.Files.readString(caseFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
                 String fresh = com.igrobar.ibeconomy.config.ConfigUpgrade.addCaseMaps(old, stockCases);
                 if (!fresh.equals(old)) {
-                    java.nio.file.Files.writeString(new File(this.getDataFolder(), "cases-templates.yml.before-1.5.0").toPath(), old,
+                    java.nio.file.Files.writeString(this.file("cases-templates.yml.before-1.5.0").toPath(), old,
                             java.nio.charset.StandardCharsets.UTF_8);
                     java.nio.file.Files.writeString(caseFile.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
                     this.getLogger().info("cases-templates.yml: every case got a maps line (own prizes for a map), old file: cases-templates.yml.before-1.5.0");
@@ -1113,10 +1140,24 @@ public final class IBEconomy extends JavaPlugin {
                 String text = java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
                 String fresh = resetButtons(text, stock);
                 if (!fresh.equals(text)) {
-                    java.nio.file.Files.copy(configFile.toPath(), new File(configFile.getParentFile(), "config.yml.before-1.5.0").toPath(),
+                    java.nio.file.Files.copy(configFile.toPath(), this.file("config.yml.before-1.5.0").toPath(),
                             java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                     java.nio.file.Files.writeString(configFile.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
                     this.getLogger().info("The buttons of /ibmenu and the admin menu were reset to the 1.5.0 defaults, old file: config.yml.before-1.5.0");
+                }
+            }
+            if (version < 31) {
+                // 1.5.1: живой аукцион, подарки, управление с сайта, защита вайпа, новые кнопки /ibmenu. Значения админа не меняются.
+                // 1.5.1: the live auction, gifts, managing from the site, wipe safety, new /ibmenu buttons. Admin values are untouched.
+                for (String[] add : new String[][] {{"auction", "live"}, {"donation-shop", "gifts"}, {"web-panel", "manage"}, {"seasons", "clear-frozen"},
+                        {"menu", "buttons.achievements", "buttons.collections", "buttons.contracts", "buttons.liveauction", "buttons.mystats"}}) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, add[0], null, java.util.Set.of(),
+                                java.util.Set.copyOf(List.of(add).subList(1, add.length)));
+                        if (!added.isEmpty()) {
+                            this.getLogger().info("config.yml updated: " + String.join(", ", added));
+                        }
+                    }
                 }
             }
             if (version < CONFIG_VERSION) {
@@ -1638,6 +1679,7 @@ public final class IBEconomy extends JavaPlugin {
             if (IBEconomy.this.extras != null) {
                 IBEconomy.this.extras.notifications().changed(player, currency, type, oldBalance, newBalance);
                 IBEconomy.this.extras.incomeTax().changed(player, currency, group, type, oldBalance, newBalance);
+                IBEconomy.this.extras.achievements().earned(player, currency, group, type, newBalance.subtract(oldBalance));
             }
             if (IBBalanceChangeEvent.getHandlerList().getRegisteredListeners().length == 0) {
                 return;

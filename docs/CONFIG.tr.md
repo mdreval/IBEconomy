@@ -35,7 +35,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [1.5.0 yenilikleri: siparişler, borsa, dükkânlar, satış sandığı, ücretli komutlar, oylar](#v150)
 - [Mağaza kampanyaları ve /sell fiyatları](#promotions)
 - [Para birimi dosyaları](#currency-files)
-- [prices.yml ve shop.yml](#prices-and-shop)
+- [shops/prices.yml ve shops/shop.yml](#prices-and-shop)
 
 <a id="before-you-start"></a>
 ## Başlamadan önce
@@ -59,11 +59,11 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `config.yml` | Tüm ayarlar (bu rehber). |
 | `currencies/*.yml` | Para birimi başına bir dosya: `dollars.yml`, `rubies.yml`. Bkz. [Para birimi dosyaları](#currency-files). |
 | `lang/*.yml` | 10 dilde tüm mesajlar. Her metin değiştirilebilir; eksik satırlar açılışta eklenir. |
-| `prices.yml` | `/sell` ve `[SellAll]` tabelaları için fiyatlar. |
-| `shop.yml` | Bağış mağazası `/donateshop` ürünleri. |
-| `mines.yml`, `holograms.yml`, `goals.yml` | Oyunda oluşturulan madenler, hologramlar ve sunucu hedefleri. Elle düzenleyip `/ibe reload` yapabilirsiniz. |
-| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Hologram şablonları (metinler, renkler, animasyonlar) · tüccarlar, eşyaları ve şablonları. `traders-state.yml` stoku tutar. Şablonlar: `traders-templates.yml`, yerleştirilen tüccarlar: `traders.yml`. |
-| `cases-templates.yml`, `cases.yml` | Kasa şablonları (ödüller, fiyatlar, rütbeler, büyülü totemler) · yerleştirilen kasalar. |
+| `shops/prices.yml` | `/sell` ve `[SellAll]` tabelaları için fiyatlar. |
+| `shops/shop.yml` | Bağış mağazası `/donateshop` ürünleri. |
+| `game/mines.yml`, `holograms/holograms.yml`, `game/goals.yml` | Oyunda oluşturulan madenler, hologramlar ve sunucu hedefleri. Elle düzenleyip `/ibe reload` yapabilirsiniz. |
+| `holograms/holograms-templates.yml`, `shops/traders-templates.yml`, `shops/traders.yml` | Hologram şablonları (metinler, renkler, animasyonlar) · tüccarlar, eşyaları ve şablonları. `traders-state.yml` stoku tutar. Şablonlar: `shops/traders-templates.yml`, yerleştirilen tüccarlar: `shops/traders.yml`. |
+| `cases/cases-templates.yml`, `cases/cases.yml` | Kasa şablonları (ödüller, fiyatlar, rütbeler, büyülü totemler) · yerleştirilen kasalar. |
 | `data.db` | SQLite veritabanı (bakiyeler, geçmiş, korumalar...). Düzenlemeyin. |
 | `backups/` | Bakiye yedekleri `balances-<tarih>.csv`. |
 | `web-token.txt` | Web paneli giriş anahtarı. |
@@ -338,7 +338,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 <a id="selling-and-shops"></a>
 ## Satış, bağış mağazası, abonelikler, madeni paralar, klanlar
 
-**Sunucuya satış** — `/sell hand|all|<eşya>`, `/worth [eşya]`. Fiyatlar `prices.yml` içinde.
+**Sunucuya satış** — `/sell hand|all|<eşya>`, `/worth [eşya]`. Fiyatlar `shops/prices.yml` içinde.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -356,7 +356,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `sell.floating.min-percent` | `30` | ...ama temel fiyatın bu yüzdesinin altına inmez. |
 | `sell.floating.recover-percent-per-hour` | `10` | Fiyatlar her saat toparlanır. |
 
-**Bağış mağazası** — `/donateshop`, `shop.yml` dosyasından konsol komutları çalıştıran bir menü.
+**Bağış mağazası** — `/donateshop`, `shops/shop.yml` dosyasından konsol komutları çalıştıran bir menü.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -449,7 +449,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 <a id="signs-holograms-greeting"></a>
 ## Tabelalar, hologramlar, herkese açık sıralama, karşılama, güncellemeler
 
-**Tabelalar.** 1. satır etikettir. `[Buy]` — sunucudan al, `[Sell]` — sunucuya sat (yöneticiler oluşturur). Sandık üzerinde `[Trade]` — oyuncu dükkânı. `[SellAll]` — tüm envanteri `prices.yml` fiyatlarından satar. 2. satır — miktar, 3. satır — eşya (`hand` — elinizdeki), 4. satır — fiyat (`100`, `100 rubies`, `[Trade]` için `B 100 : S 60`).
+**Tabelalar.** 1. satır etikettir. `[Buy]` — sunucudan al, `[Sell]` — sunucuya sat (yöneticiler oluşturur). Sandık üzerinde `[Trade]` — oyuncu dükkânı. `[SellAll]` — tüm envanteri `shops/prices.yml` fiyatlarından satar. 2. satır — miktar, 3. satır — eşya (`hand` — elinizdeki), 4. satır — fiyat (`100`, `100 rubies`, `[Trade]` için `B 100 : S 60`).
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -458,7 +458,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | 1. satıra yazılan etiketler. |
 | `signs.colors.*` | `&1` | Etiketin rengi. |
 
-**Hologramlar** — dahili (TextDisplay, 1.19.4+). `/ibholo create [ad] <şablon> [argüman]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Şablonlar, metinler, renkler ve animasyonlar `holograms-templates.yml` içinde (dosya her seçeneği açıklar); yerleştirilen hologramlar `holograms.yml` içinde.
+**Hologramlar** — dahili (TextDisplay, 1.19.4+). `/ibholo create [ad] <şablon> [argüman]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Şablonlar, metinler, renkler ve animasyonlar `holograms/holograms-templates.yml` içinde (dosya her seçeneği açıklar); yerleştirilen hologramlar `holograms/holograms.yml` içinde.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -473,7 +473,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `holograms.height` | `1.2` | Yeni hologramın ayaklarının kaç blok üstüne konacağı. |
 | `holograms.separator` | `"&8&m       …"` | Şablonlardaki `{line}` çizgisi. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | `week` ve `day` için hangi işlemler kazanç sayılır. Transferleri de saymak için `PAY_IN` ekle. |
-| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — metnin altında tek arka plan, `lines` — her satıra şerit, `none` — yok; şeritler arası boşluk satırın kesri olarak. `padding-top`/`padding-bottom` kesirli olabilir (0.5). Tek hologramda: `/ibholo set <ad> background-mode|line-spacing|padding-top <değer>`. [Kendi hologramların](GUIDE.tr.md#holograms). |
+| `holograms/holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — metnin altında tek arka plan, `lines` — her satıra şerit, `none` — yok; şeritler arası boşluk satırın kesri olarak. `padding-top`/`padding-bottom` kesirli olabilir (0.5). Tek hologramda: `/ibholo set <ad> background-mode|line-spacing|padding-top <değer>`. [Kendi hologramların](GUIDE.tr.md#holograms). |
 
 **Herkese açık sıralama** — oyuncular için bir web sayfası: tüm zamanlar, haftalık ve günlük sıralama. Giriş yok.
 
@@ -609,7 +609,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `mines.auto-pickup` | `true` | Düşenler doğrudan kıranın envanterine gider; sığmayan yalnızca onun için yerde kalır. |
 | `mines.auto-pickup-exp` | `true` | Cevher deneyimi de doğrudan ona gider. |
 
-`mines.yml` içinde her maden: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — zamanlayıcı yok), `reset-percent` (bu kadarı kazılınca doldur).
+`game/mines.yml` içinde her maden: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — zamanlayıcı yok), `reset-percent` (bu kadarı kazılınca doldur).
 
 <a id="more-features"></a>
 ## Gelir vergisi, hedefler, davetler, sigorta, oyuncu kredileri, yan hesap koruması, promosyon kodları, Bedrock
@@ -770,7 +770,7 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 <a id="traders"></a>
 ## Tüccarlar (NPC)
 
-Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]`. Tüccarlar ve eşyalar `traders.yml` içinde saklanır — her eşya ayarı orada açıklanır (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Şablonlar `traders-templates.yml` içindedir: oradaki ad ve alt yazılar `{t:trader-preset-farmer}` gibi anahtarlardır ve sunucu dilinde (`language`) gösterilir, yani dil değişince tüccarlar kendiliğinden çevrilir. 1.3.1 ile eski `traders.yml` açılışta kendiliğinden bölünür: yerleştirilen tüccarlar kalır, kendi ve değiştirilmiş şablonlar `traders-templates.yml` dosyasına taşınır, eski dosyanın kopyası `traders.yml.1.3.0.bak` olarak saklanır.
+Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]`. Tüccarlar ve eşyalar `shops/traders.yml` içinde saklanır — her eşya ayarı orada açıklanır (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Şablonlar `shops/traders-templates.yml` içindedir: oradaki ad ve alt yazılar `{t:trader-preset-farmer}` gibi anahtarlardır ve sunucu dilinde (`language`) gösterilir, yani dil değişince tüccarlar kendiliğinden çevrilir. 1.3.1 ile eski `shops/traders.yml` açılışta kendiliğinden bölünür: yerleştirilen tüccarlar kalır, kendi ve değiştirilmiş şablonlar `shops/traders-templates.yml` dosyasına taşınır, eski dosyanın kopyası `shops/traders.yml.1.3.0.bak` olarak saklanır.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -781,7 +781,7 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 | `traders.animations` | `true` | Baş üstünde animasyonlu ad. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Ad animasyonu (`none` — sabit). |
 | `traders.label-background` | `"#90101018"` | Ad arka planı (`#AARRGGBB`, `none`). |
-| `traders.label-template` | `trader` | 1.4.1: tüccarların üstündeki yazının hologram şablonu (`holograms-templates.yml`): satırlar, genişlik, arka plan, boyut, çerçeve, kişisel satırlar. Bir tüccara özel: `/ibtrader set <id> label <şablon>`. `""` — basit yazı (yukarıdaki iki ayar). |
+| `traders.label-template` | `trader` | 1.4.1: tüccarların üstündeki yazının hologram şablonu (`holograms/holograms-templates.yml`): satırlar, genişlik, arka plan, boyut, çerçeve, kişisel satırlar. Bir tüccara özel: `/ibtrader set <id> label <şablon>`. `""` — basit yazı (yukarıdaki iki ayar). |
 | `traders.buy-to-treasury` | `true` | Alımlardan gelen para hazineye gider. |
 | `traders.sell-from-treasury` | `false` | `true` — tüccarın aldıklarını hazine öder (para yoksa işlem yok); `false` — `/sell` gibi yeni para. |
 
@@ -790,7 +790,7 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 <a id="cases"></a>
 ## Kasalar
 
-Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktığın bloğu kasaya çevirir. Yerleştirilen kasalar `cases.yml` içinde; şablonlar `cases-templates.yml` içinde saklanır: içerik (`weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands` ile `rewards`), fiyat (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` ve `rarities`, `ranks` (`weight` içeren LuckPerms grupları) ile büyülü `totems` bölümleri. `{t:key}` adları sunucu dilinde (`language`) gösterilir. Anahtarlar: `/ibcase givekey <oyuncu> <şablon> [adet] [virtual|item]`.
+Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktığın bloğu kasaya çevirir. Yerleştirilen kasalar `cases/cases.yml` içinde; şablonlar `cases/cases-templates.yml` içinde saklanır: içerik (`weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands` ile `rewards`), fiyat (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` ve `rarities`, `ranks` (`weight` içeren LuckPerms grupları) ile büyülü `totems` bölümleri. `{t:key}` adları sunucu dilinde (`language`) gösterilir. Anahtarlar: `/ibcase givekey <oyuncu> <şablon> [adet] [virtual|item]`.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -813,9 +813,9 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 | `cases.above` | `none` | Kasanın üstü: `none` (sadece yazı) · `key` · `preview` (ödüller sırayla). |
 | `cases.effect` / `effect-color` | `ring` / `""` | Kasanın çevresinde parçacıklar: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; renk `#RRGGBB`. |
 
-`animation`, `menu-animation` varsayılanlardır; `animation`, `effect`, `effect-color`, `above` ve `hologram` her kasa için `cases-templates.yml` içinde verilebilir — kasadaki satır geçerlidir.
+`animation`, `menu-animation` varsayılanlardır; `animation`, `effect`, `effect-color`, `above` ve `hologram` her kasa için `cases/cases-templates.yml` içinde verilebilir — kasadaki satır geçerlidir.
 
-**Haritaya özel ödüller (1.5.0):** `cases-templates.yml` içinde kasanın `maps` bölümü. `maps: {}` — her yerde ortak ödüller. Harita adı `world-groups` içindeki grup, kısa adı ya da dünya adıdır; bilinmeyen ad için konsolda uyarı çıkar. Komutla: `/ibcase template map donate here copy|empty|reset` ve `/ibcase addprize`. → [Tek kasa, her haritada kendi ödülleri (1.5.0)](GUIDE.tr.md#case-maps)
+**Haritaya özel ödüller (1.5.0):** `cases/cases-templates.yml` içinde kasanın `maps` bölümü. `maps: {}` — her yerde ortak ödüller. Harita adı `world-groups` içindeki grup, kısa adı ya da dünya adıdır; bilinmeyen ad için konsolda uyarı çıkar. Komutla: `/ibcase template map donate here copy|empty|reset` ve `/ibcase addprize`. → [Tek kasa, her haritada kendi ödülleri (1.5.0)](GUIDE.tr.md#case-maps)
 
 İzinler: `ibeconomy.case.admin` (OP) — kasa oluşturma, anahtar ve totemler; `ibeconomy.case.use` (herkes) — açma. Geçmişteki para işlemleri: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Yer tutucular: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<şablon>`), `%ibeco_cases_opened%`.
 
@@ -982,7 +982,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.columns` | `2` | Penceredeki satır başına düğme (1-4). |
 | `menu.button-width` | `150` | Penceredeki düğme genişliği. |
 | `menu.hide-unavailable` | `true` | Kapalı özelliklerin düğmelerini gizle. |
-| `menu.home-button` | `true` | Sandık menülerinde sol altta «≡ Ana menü» düğmesi (pusula); oyuncunun geldiği bölüme döner. 1.4.4. |
+| `menu.home-button` | `true` | Menülerin altında: oyuncunun geldiği yere **geri** (ekonomi menüsü, özel menü, **Admin** bölümü) ve **≡ Ana menü**. Komutla ya da hologramla açıldıysa geri, ekonomi menüsüne gider. |
 | `menu.home-menu` | `main` | «≡ Ana menü» nereye gider: `menus/` içinden özel menü (`main` — `/ibm`); `""` veya menü yoksa — `/ibmenu`. `menu.buttons` içindeki `main-menu` düğmesi onu `/ibmenu`den açar. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
@@ -1077,7 +1077,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 <a id="join-kits"></a>
 ## Kitler: girişte, komutla ve tıklayarak (1.4.6–1.4.7)
 
-[Nasıl görünür](GUIDE.tr.md#join-kits). Kitlerin kendisi `plugins/IBEconomy/kits.yml` içinde — her ayar dosyanın başında açıklanır.
+[Nasıl görünür](GUIDE.tr.md#join-kits). Kitlerin kendisi `plugins/IBEconomy/game/kits.yml` içinde — her ayar dosyanın başında açıklanır.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1091,13 +1091,13 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `sell.floating.per-map` | `true` | Her haritanın kendi değişken `/sell` fiyatı vardır: Anarşi'de satılan buğday yalnızca Anarşi'de ucuzlar. `false` — tüm haritalar için tek fiyat. |
-| `shop.yml`: `sale: {percent, until}` | — | Bir ürüne bir tarihe kadar indirim (`"2026-12-31 23:59"`, boş — sonsuz); eski fiyat üstü çizili görünür. |
-| `shop.yml`: `stock` | — | Tüm sunucunun kaç adet alabileceği; açıklamada kalan miktar, sonra "Tükendi" görünür. |
-| `shop.yml`: `daily-deal: {percent}` | — | Mağazanın her gün bir ürünü (herkes için aynı) bu indirimle günün ürünüdür. |
+| `shops/shop.yml`: `sale: {percent, until}` | — | Bir ürüne bir tarihe kadar indirim (`"2026-12-31 23:59"`, boş — sonsuz); eski fiyat üstü çizili görünür. |
+| `shops/shop.yml`: `stock` | — | Tüm sunucunun kaç adet alabileceği; açıklamada kalan miktar, sonra "Tükendi" görünür. |
+| `shops/shop.yml`: `daily-deal: {percent}` | — | Mağazanın her gün bir ürünü (herkes için aynı) bu indirimle günün ürünüdür. |
 
 İndirimler toplanmaz: kampanya, günün ürünü, rütbe indirimi ve [etkinlik](#economy-events) indiriminden en büyüğü geçerlidir. [Nasıl görünür](GUIDE.tr.md#donation-shop).
 
-**1.3.x'ten güncelleme.** `config-version` artık `12` (1.4.0). İlk açılışta `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` ve `treasury.collect.auction` bölümleri yorumlarıyla `config.yml`'ye eklenir; değerleriniz değişmez. Yeni hologram şablonları (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) ve tüccar şablonları açılışta ve `/ibe reload` ile `holograms-templates.yml` ve `traders-templates.yml` dosyalarına eklenir. Zaten olan bir şablonun yeni sürümü için onu dosyadan silip `/ibe reload` yapın. **1.4.1'den beri** (`config-version: 13`) ilk açılış dosyaları ayrıca bir kez onarır: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` ve `cases-templates.yml` yeni kurulumun sırasını ve yorumlarını alır, eksik her ayar eklenir (kendi listeleriniz — haritalar, görevler, seviyeler, etkinlikler, rütbe merdivenleri, mağazalar — değiştirilmez), `false` olması gereken boş değerler yeniden `false` olur, eski `coinflip:` bölümü kaldırılır. Değerleriniz korunur; değişen her dosyanın kopyası `*.before-1.4.1` olarak saklanır.
+**1.3.x'ten güncelleme.** `config-version` artık `12` (1.4.0). İlk açılışta `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` ve `treasury.collect.auction` bölümleri yorumlarıyla `config.yml`'ye eklenir; değerleriniz değişmez. Yeni hologram şablonları (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) ve tüccar şablonları açılışta ve `/ibe reload` ile `holograms/holograms-templates.yml` ve `shops/traders-templates.yml` dosyalarına eklenir. Zaten olan bir şablonun yeni sürümü için onu dosyadan silip `/ibe reload` yapın. **1.4.1'den beri** (`config-version: 13`) ilk açılış dosyaları ayrıca bir kez onarır: `config.yml`, `shops/shop.yml`, `holograms/holograms-templates.yml`, `shops/traders-templates.yml` ve `cases/cases-templates.yml` yeni kurulumun sırasını ve yorumlarını alır, eksik her ayar eklenir (kendi listeleriniz — haritalar, görevler, seviyeler, etkinlikler, rütbe merdivenleri, mağazalar — değiştirilmez), `false` olması gereken boş değerler yeniden `false` olur, eski `coinflip:` bölümü kaldırılır. Değerleriniz korunur; değişen her dosyanın kopyası `*.before-1.4.1` olarak saklanır.
 
 <a id="v150"></a>
 ## 1.5.0 yenilikleri: siparişler, borsa, dükkânlar, satış sandığı, ücretli komutlar, oylar
@@ -1118,7 +1118,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Fiyatın tabana dönüş hızı; saatlik rastgele hareket. |
 | `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Oyuncunun borsadaki günlük kazancı (yetki merdiveni, 0 — sınırsız); işlem başına en çok adet. |
 | `market.per-map / disabled-maps` | `true / [hub]` | Her haritada ayrı fiyat; borsasız haritalar. |
-| `exchange-market.yml`: `goods` | `auto` | Ürünler: `auto`, sayı veya `{price, min-percent, max-percent, step}`. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Ürünler: `auto`, sayı veya `{price, min-percent, max-percent, step}`. |
 | `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Sandık üstü vitrin: açık/kapalı, fiyat yazısı, boşları gizle, yükseklik, boyut, görüş mesafesi. |
 | `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | `/findshop` ile ışınlanma (yetki de gerekir); bekleme. |
 | `player-shops.show-coordinates / my-command` | `true / myshops` | `/findshop` içinde koordinat; kendi dükkânlarının komutu. |
@@ -1140,9 +1140,72 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `dupe-watch.freeze / mark-items.enabled` | `false / false` | Uyarıda oyuncunun parasını dondur; istiflenmeyen değerli eşyalara gizli numara. |
 | `income-tax.types` | `[…, JOB, CHEST_SELL]` | Artık meslek maaşı ve satış sandığı da vergilenir (listene kendiliğinden eklenir). |
 
+<a id="v151"></a>
+## 1.5.1 yenilikleri: başarımlar, koleksiyonlar, kontratlar, canlı müzayede, hediyeler, sıfırlama
+
+[Başarımlar](GUIDE.tr.md#achievements) · [Koleksiyonlar](GUIDE.tr.md#collections) · [Sunucu kontratları](GUIDE.tr.md#contracts) · [Canlı müzayede](GUIDE.tr.md#live-auction) · [İstatistiklerim](GUIDE.tr.md#my-stats) · [Bağış mağazasından hediye](GUIDE.tr.md#gifts) · [Kasalar fareyle](GUIDE.tr.md#case-editor) · [Ayar denetimi](GUIDE.tr.md#doctor) · [ShopGUI+ ve EconomyShopGUI mağazaları](GUIDE.tr.md#shop-import) · [Siteden yönetim ve Discord raporu](GUIDE.tr.md#web-manage) · [Planlı para sıfırlama](GUIDE.tr.md#wipe-schedule) · [Klasörlü dosyalar, hologramlar, placeholder'lar](GUIDE.tr.md#v151-files)
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Açık/kapalı, komut ve takma adları. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Sipariş para birimleri; siparişsiz haritalar. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Siparişin kapanıp paranın döneceği saat; bir siparişte en çok eşya. |
+| `orders.tax / limits` | `5 / 5` | Satıcı vergisi, % ve aynı anda kaç sipariş — yetki merdivenleri. |
+| `orders.announce / blacklist` | `false / []` | Yeni siparişleri haritada duyur; sipariş edilemeyen eşyalar. |
+| `auction.price-history.enabled / days` | `true / 30` | `/ah` içindeki fiyat geçmişi; kaç gün saklanır. |
+| `market.sell-price-multiplier` | `1.65` | `auto` ürünlerin taban fiyatı = `/sell` fiyatı × bu sayı. 1.5'in altında oyuncular kârla satabilir. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Fiyat tabandan ne kadar uzaklaşabilir; alış ile satış farkı. |
+| `market.step / move-percent` | `256 / 5` | Kaç adet fiyatı oynatır ve yüzde kaç. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Fiyatın tabana dönüş hızı; saatlik rastgele hareket. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Oyuncunun borsadaki günlük kazancı (yetki merdiveni, 0 — sınırsız); işlem başına en çok adet. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Her haritada ayrı fiyat; borsasız haritalar. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Ürünler: `auto`, sayı veya `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Sandık üstü vitrin: açık/kapalı, fiyat yazısı, boşları gizle, yükseklik, boyut, görüş mesafesi. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | `/findshop` ile ışınlanma (yetki de gerekir); bekleme. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | `/findshop` içinde koordinat; kendi dükkânlarının komutu. |
+| `player-shops.server-signs` | `true` | `/findshop` içinde sunucunun `[Buy]` / `[Sell]` tabelalarını «Sunucu dükkânı» işaretiyle göster. |
+| `sell-chests.daily-limit` | `10000` | Oyuncunun tüm sandık ve asası için ortak, katı günlük sınır. «Sınırsız» yoktur. |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | Sandık ne sıklıkta satar, `/sell` fiyatının %'si, oyuncu başına sandık, `/sellchest buy` fiyatı (0 — satılmaz). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Asa eşyası, kullanım (0 — sınırsız), `/sell` fiyatının %'si, `/sellwand buy` fiyatı. |
+| `sell-chests.wand.claims` | `owner` | Asanın korumalı bölgelerde nerede çalıştığı: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Güçlendirici ve etkinlikler bu geliri artırır mı (sınır kalır). |
+| `command-costs.commands.<command>` | `0` | Komut fiyatı: `0` — ücretsiz, `50`, `"5 rubies"`; `"kit vip"` — yalnızca bu argümanla. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | Hangi tutardan sonra tekrar istenir (0 — asla); alınan tutarı yaz; para hazineye. |
+| `votes.money / currency / commands` | `250 / "" / []` | Her oy için para ve konsol komutları. |
+| `votes.streak / party` | `3, 7 / 50` | Art arda günler için hediyeler; çevrimiçi herkes için ortak hedef. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | `/vote` siteleri; hub'daki dolarların haritası; çevrimdışı oyuncuyu bekleyen oy sayısı. |
+| `auto-balance.enabled / report-only` | `false / false` | Varsayılan kapalı; `report-only: true` — yalnızca rapor, değişiklik yok. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Büyüme hedefi, günde %; tolerans; günlük en büyük adım; gelir değişim sınırları. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | Neyi değiştirir; büyüme kaç günde ölçülür; denetim saati. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | «Yoktan gelen» kaç adet uyarı verir; ne sıklıkta denetlenir. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Uyarıda oyuncunun parasını dondur; istiflenmeyen değerli eşyalara gizli numara. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Artık meslek maaşı ve satış sandığı da vergilenir (listene kendiliğinden eklenir). |
+| `achievements.enabled / command / aliases / disabled-maps` | `true / achievements / [ach] / [hub]` | Açık/kapalı, komut, takma adlar, sayılmayan haritalar. Liste: `game/achievements.yml`. |
+| `achievements.broadcast / reset-on-wipe` | `true / false` | Harita oyuncularına bildir; haritanın para sıfırlamasından sonra baştan başla. |
+| `collections.*` | `[hub]` | Koleksiyonlar için aynısı. Liste: `game/collections.yml`. |
+| `contracts.enabled / command / disabled-maps / max-active` | `true / contracts / [hub] / 3` | Açık/kapalı, komut, kontratsız haritalar, haritada aynı anda kaç kontrat. |
+| `contracts.auto.enabled / pause-minutes / min-players` | `true / 60 / 1` | Rastgele şablonları kendi başlatır; kontratlar arası ara; haritada gereken oyuncu. |
+| `contracts.auto-reward-multiplier` | `1.5` | `auto` ödül = `/sell` fiyatı × miktar × bu sayı. |
+| `contracts.pay-partial / bonus-min-percent` | `true / 5` | Süre dolunca teslim edilen kısmı öde; eşya ve komutlar hangi %'den itibaren verilir. |
+| `contracts.max-share-percent / announce / warn-minutes` | `100 / true / 60` | Bir oyuncunun en fazla %'si; sohbet mesajları; bitmeden önce hatırlatma. |
+| `auction.live.enabled / command / aliases` | `true / bid / [liveauction]` | Açık/kapalı, teklif komutu, takma adlar. |
+| `auction.live.maps / disabled-maps / currency` | `[] / [hub] / ""` | Canlı müzayedenin olabileceği yerler; para birimi (boş — ana). |
+| `auction.live.every-minutes / min-players / duration-seconds` | `60 / 2 / 120` | Ne sıklıkta; kaç oyuncu gerekir; ne kadar sürer. |
+| `auction.live.step-percent / extend-seconds / announce-everywhere` | `5 / 10 / true` | Teklif adımı; geç teklif ne kadar uzatır; diğer haritalara bildir. |
+| `auction.live.bids-from-hub` | `true` | Pencere `/bid` ile ya da holograma tıklayınca açılır: teklif düğmeleri (en düşük, +10%, +25%, +50%) ve kendi tutarın. Hub'dan da olur (`auction.live.bids-from-hub`): para müzayede haritasından alınır, ödül, kazanan o haritaya girince hemen verilir. |
+| `my-stats.enabled / command / aliases` | `true / mystats / [moneystats]` | Açık/kapalı, komut, takma adlar. |
+| `donation-shop.gifts.enabled / not-for-gift` | `true / []` | Mağazada hediyeler; hediye edilemeyen ürün id'leri. |
+| `web-panel.manage.enabled` | `false` | Web panelinden değişiklik. Varsayılan olarak kapalı. |
+| `web-panel.manage.money / prices / features / max-amount` | `true / true / true / 1000000` | Siteden neler değişebilir; tek işlemde en çok (0 — sınırsız). |
+| `daily-report.enabled / at / currencies / top` | `false / 21:00 / [] / 3` | Discord raporu: varsayılan kapalı, saat, para birimleri (boş — hepsi), kaç zengin. |
+| `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | Varsayılan kapalı; tarih: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; haritalar. |
+| `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Para birimi (boş — ana); herkeste ne kadar kalır; uyarılar, kaç dakika önce. |
+| `wipe-schedule.rewards` | `1, 2, 3` | Sıraya göre ödüller: `money`, `currency`, `items`, `commands`, `text`. |
+| `seasons.clear-frozen` | `true` | Her sıfırlamadan önce sipariş, teklif, vadeli ve kelle ödülü paralarını iade et, eski çekleri iptal et. |
+
 <a id="prices-and-shop"></a>
-## prices.yml ve shop.yml
+## shops/prices.yml ve shops/shop.yml
 
-**prices.yml** — `default:` tüm haritalardaki fiyatlar (`WHEAT: 2`); `maps: <harita>:` bir haritanın kendi fiyatları, `0` — orada alınmaz. Listede olmayan eşyalar alınmaz. Adlar: Minecraft malzemeleri.
+**shops/prices.yml** — `default:` tüm haritalardaki fiyatlar (`WHEAT: 2`); `maps: <harita>:` bir haritanın kendi fiyatları, `0` — orada alınmaz. Listede olmayan eşyalar alınmaz. Adlar: Minecraft malzemeleri.
 
-**shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`). 1.3.4'ten beri aynısı `shops.<harita>` altında haritalara göre gruplanır (`hub`, `default`, kendi haritaların), her mağazada `title`, `rows` ve `delivery` (`map` / `now`); bir ürün `delivery` değerini değiştirebilir. 1.3.5'ten beri: her isimde mağazalar (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) ve ürün alanları `permission-name`, `owned-permission`, `discounts` — rehbere bakın.
+**shops/shop.yml** — menünün `rows` değeri, sonra `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (konsol, `%player%`), `permission` (kim alabilir), `once` (`true` — oyuncu başına bir satın alma). Oyuncunun dilinde yazılar: `{t:anahtar}` — `lang/*.yml` içinden bir satır, `{key:<şablon>}` — o kasanın anahtarının adı. Mağazadaki kasa anahtarları eşyadır (`... 1 item`). 1.3.4'ten beri aynısı `shops.<harita>` altında haritalara göre gruplanır (`hub`, `default`, kendi haritaların), her mağazada `title`, `rows` ve `delivery` (`map` / `now`); bir ürün `delivery` değerini değiştirebilir. 1.3.5'ten beri: her isimde mağazalar (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) ve ürün alanları `permission-name`, `owned-permission`, `discounts` — rehbere bakın.

@@ -5,7 +5,7 @@
 # В игре: /ibe editor → Биржа (клик — цена, Shift+ПКМ — убрать, кнопка — добавить предмет из руки).
 #
 # Строка: ПРЕДМЕТ: цена
-#   auto   — базовая цена считается сама: цена /sell из prices.yml × market.sell-price-multiplier (безопасно)
+#   auto   — базовая цена считается сама: цена /sell из shops/prices.yml × market.sell-price-multiplier (безопасно)
 #   число  — своя базовая цена за штуку. Не ставьте выше, чем предмет продают торговцы, — иначе его станут скупать у них
 #            и сдавать сюда с прибылью.
 # Подробно, со своими пределами и скоростью:
@@ -16,7 +16,7 @@
 # In game: /ibe editor → Market (click — price, Shift+right-click — remove, a button adds the item in your hand).
 #
 # A line: ITEM: price
-#   auto     — the base price is worked out: the /sell price from prices.yml × market.sell-price-multiplier (safe)
+#   auto     — the base price is worked out: the /sell price from shops/prices.yml × market.sell-price-multiplier (safe)
 #   a number — your own base price per item. Don't set it above what the traders sell the item for, or players will buy
 #              it there and sell it here at a profit.
 # In detail, with own bounds and speed:

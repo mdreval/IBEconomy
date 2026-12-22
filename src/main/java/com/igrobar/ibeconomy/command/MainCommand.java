@@ -159,6 +159,17 @@ public final class MainCommand extends BaseCommand {
                     this.send(sender, "players-only");
                 }
             }
+            // 1.5.1
+            case "doctor", "check" -> this.plugin.tasks().global(() -> com.igrobar.ibeconomy.extra.Doctor.run(this.plugin, sender, label));
+            case "report" -> this.async(() -> {
+                String text = this.plugin.extras().dailyReport().text();
+                for (String line : text.split("\n")) {
+                    sender.sendMessage(line);
+                }
+                if (args.length > 1 && args[1].equalsIgnoreCase("discord")) {
+                    this.plugin.discord().send(text);
+                }
+            });
             case "backup" -> this.async(() -> {
                 try {
                     java.io.File file = this.plugin.backups().export();
@@ -318,37 +329,7 @@ public final class MainCommand extends BaseCommand {
     }
 
     private void doReset(CommandSender sender, Currency currency, Set<String> groups, BigDecimal amount) {
-        int total = 0;
-        // 1.2.0: резервная копия и зал славы перед вайпом. / Backup and hall of fame before the wipe.
-        com.igrobar.ibeconomy.extra.Seasons seasons = this.plugin.extras().seasons();
-        if (seasons.enabled()) {
-            this.plugin.service().accounts().flush();
-            String backup = seasons.backupBeforeWipe();
-            if (backup != null) {
-                this.send(sender, "reset-backup", "%file%", backup);
-            }
-            for (String group : groups) {
-                int season = seasons.archive(currency, group);
-                if (season > 0) {
-                    this.send(sender, "reset-season", "%map%", this.plugin.groupDisplayName(group, sender), "%season%", String.valueOf(season));
-                }
-            }
-        }
-        try {
-            for (String group : groups) {
-                total += this.plugin.service().accounts().resetGroup(currency, group, amount, sender.getName());
-                this.plugin.top().refresh(currency, group);
-                // Вклады в банке этой валюты тоже обнуляются. / Bank savings of this currency are wiped too.
-                if (this.plugin.settings().bankEnabled && this.plugin.bank() != null && this.plugin.bank().walletCurrency().id().equals(currency.id())) {
-                    this.plugin.service().accounts().resetGroup(com.igrobar.ibeconomy.feature.Bank.savings(currency), group, BigDecimal.ZERO, sender.getName());
-                }
-            }
-        } catch (SQLException exception) {
-            this.send(sender, "error", "%error%", exception.getMessage());
-            return;
-        }
-        this.send(sender, "reset-done", "%currency%", currency.namePlural(), "%amount%", currency.format(amount), "%count%", String.valueOf(total));
-        this.plugin.audit(sender.getName() + " reset " + currency.id() + " " + groups + " to " + amount.toPlainString() + " (" + total + " players)");
+        com.igrobar.ibeconomy.extra.Wipe.run(this.plugin, sender, sender.getName(), currency, groups, amount); // 1.5.1: тот же вайп и у расписания / shared with the schedule
     }
 
     // ------------------------------------------------------------------ start balance
@@ -498,6 +479,7 @@ public final class MainCommand extends BaseCommand {
                     this.preview(sender, label, folderName + " (" + found.where() + ")", target, found.entries(), group, null);
                 });
             }
+            case "shopgui", "shopguiplus", "shopgui+", "economyshopgui", "eshopgui" -> this.importShops(sender, label, source.startsWith("shopgui"), plugins);
             case "vault" -> {
                 // /ibe import vault <плагин> [наша валюта] [карта]
                 if (args.length < 3) {
@@ -515,6 +497,52 @@ public final class MainCommand extends BaseCommand {
             }
             default -> this.send(sender, "usage-import", "%label%", label);
         }
+    }
+
+    /** 1.5.1: магазины ShopGUI+ / EconomyShopGUI → menus/. / 1.5.1: ShopGUI+ / EconomyShopGUI shops → menus/. */
+    private void importShops(CommandSender sender, String label, boolean shopGui, File plugins) {
+        File folder = null;
+        for (String name : shopGui ? List.of("ShopGUIPlus", "ShopGUI+") : List.of("EconomyShopGUI-Premium", "EconomyShopGUI")) {
+            if (new File(plugins, name + "/shops").isDirectory()) {
+                folder = new File(plugins, name);
+                break;
+            }
+        }
+        if (folder == null) {
+            this.send(sender, "import-not-found", "%path%", (shopGui ? "plugins/ShopGUIPlus" : "plugins/EconomyShopGUI") + "/shops");
+            return;
+        }
+        File found = folder;
+        this.async(() -> {
+            var result = shopGui ? com.igrobar.ibeconomy.extra.ShopImport.shopGui(found) : com.igrobar.ibeconomy.extra.ShopImport.economyShopGui(found);
+            if (result.categories.isEmpty()) {
+                this.send(sender, "import-shops-none", "%path%", found.getName() + "/shops");
+                return;
+            }
+            for (var category : result.categories) {
+                this.raw(sender, "import-shops-line", "%name%", category.title(), "%count%", String.valueOf(category.goods().size()));
+            }
+            if (!result.skipped.isEmpty()) {
+                this.raw(sender, "import-shops-skipped", "%count%", String.valueOf(result.skipped.size()),
+                        "%list%", String.join(", ", result.skipped.subList(0, Math.min(8, result.skipped.size()))) + (result.skipped.size() > 8 ? "…" : ""));
+            }
+            for (String loop : result.loops.subList(0, Math.min(10, result.loops.size()))) {
+                this.raw(sender, "import-shops-loop", "%item%", loop);
+            }
+            String prefix = shopGui ? "shopgui" : "eshop";
+            this.ask(sender, label, "import-shops-preview", () -> this.async(() -> {
+                try {
+                    com.igrobar.ibeconomy.extra.ShopImport.write(new File(this.plugin.getDataFolder(), "menus"), com.igrobar.ibeconomy.extra.ShopImport.menus(prefix, result));
+                    this.plugin.audit(sender.getName() + " imported shops from " + found.getName() + ": " + result.goods());
+                    this.plugin.tasks().global(() -> {
+                        this.plugin.reload();
+                        this.send(sender, "import-shops-done", "%menu%", prefix, "%count%", String.valueOf(result.categories.size()));
+                    });
+                } catch (java.io.IOException exception) {
+                    this.send(sender, "error", "%error%", exception.getMessage());
+                }
+            }), "%shops%", String.valueOf(result.categories.size()), "%count%", String.valueOf(result.goods()));
+        });
     }
 
     /** Читает балансы через чужой Vault понемногу в основном потоке. */
@@ -591,7 +619,7 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "setup", "language");
+            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "setup", "language", "doctor", "report");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));
@@ -626,7 +654,7 @@ public final class MainCommand extends BaseCommand {
             }
             case "import" -> {
                 if (args.length == 2) {
-                    return List.of("easyeco", "essentials", "playerpoints", "cmi", "xconomy", "tne", "vault");
+                    return List.of("easyeco", "essentials", "playerpoints", "cmi", "xconomy", "tne", "vault", "shopgui", "economyshopgui");
                 }
                 if (args[1].equalsIgnoreCase("vault") && args.length == 3) {
                     return this.plugin.vaultProviderNames();
@@ -635,6 +663,9 @@ public final class MainCommand extends BaseCommand {
             }
             case "history", "hide", "unhide", "freeze", "unfreeze", "welcome" -> {
                 return args.length == 2 ? players() : List.of();
+            }
+            case "report" -> {
+                return args.length == 2 ? List.of("discord") : List.of();
             }
             case "restore" -> {
                 return args.length == 2 ? this.plugin.backups().names() : List.of();

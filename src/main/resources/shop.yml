@@ -22,11 +22,11 @@
 #   delivery   — map | now: своя выдача у товара / map | now: the item's own delivery
 #
 # Команды должны существовать на сервере (LuckPerms, CMI и т. д.) — замените примеры своими.
-# Ключ от кейса — встроенные кейсы IB Economy: ibcase givekey %player% <шаблон> 1 item (шаблоны — cases-templates.yml).
+# Ключ от кейса — встроенные кейсы IB Economy: ibcase givekey %player% <шаблон> 1 item (шаблоны — cases/cases-templates.yml).
 #   item — ключ-предметом (его видно в инвентаре, можно передать); без item — виртуальный ключ (в базе, не теряется).
 # Тексты на языке игрока: {t:ключ} — строка из lang/*.yml, {key:шаблон} — название ключа от этого кейса.
 # The commands must exist on your server (LuckPerms, CMI, ...) — replace the examples with yours.
-# A case key — the built-in IB Economy cases: ibcase givekey %player% <template> 1 item (templates — cases-templates.yml).
+# A case key — the built-in IB Economy cases: ibcase givekey %player% <template> 1 item (templates — cases/cases-templates.yml).
 #   item — as a key item (seen in the inventory, can be passed on); without item — a virtual key (in the database, never lost).
 # Texts in the player's language: {t:key} — a line from lang/*.yml, {key:template} — the name of that case's key.
 

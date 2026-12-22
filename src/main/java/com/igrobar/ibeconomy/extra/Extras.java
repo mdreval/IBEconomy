@@ -86,6 +86,16 @@ public final class Extras {
     private final DupeWatch dupeWatch;
     private final Editor editor;
     private final SetupWizard setup;
+    // 1.5.1
+    private final Achievements achievements;
+    private final Collections collections;
+    private final Contracts contracts;
+    private final LiveAuction liveAuction;
+    private final MyStats myStats;
+    private final Gifts gifts;
+    private final DailyReport dailyReport;
+    private final WipeSchedule wipeSchedule;
+    private final WebManage webManage;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -159,12 +169,22 @@ public final class Extras {
         this.dupeWatch = new DupeWatch(plugin);
         this.editor = new Editor(plugin);
         this.setup = new SetupWizard(plugin);
+        this.achievements = new Achievements(plugin);
+        this.collections = new Collections(plugin);
+        this.contracts = new Contracts(plugin);
+        this.liveAuction = new LiveAuction(plugin);
+        this.myStats = new MyStats(plugin);
+        this.gifts = new Gifts(plugin);
+        this.dailyReport = new DailyReport(plugin);
+        this.wipeSchedule = new WipeSchedule(plugin);
+        this.webManage = new WebManage(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
                 this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases,
                 this.auction, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits,
-                this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch);
+                this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch,
+                this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -229,6 +249,7 @@ public final class Extras {
 
     public void join(Player player) {
         this.setup.join(player);
+        Prize.arrived(this.plugin, player);
         for (Feature feature : this.all) {
             if (feature.enabled()) {
                 try {
@@ -281,9 +302,20 @@ public final class Extras {
         this.statues.shutdown();
         this.playerShops.shutdown();
         this.market.shutdown();
+        this.achievements.flush();
+        this.liveAuction.shutdown();
         DataFile.flush(this.plugin);
     }
 
+    public Achievements achievements() { return this.achievements; }
+    public Collections collections() { return this.collections; }
+    public Contracts contracts() { return this.contracts; }
+    public LiveAuction liveAuction() { return this.liveAuction; }
+    public MyStats myStats() { return this.myStats; }
+    public Gifts gifts() { return this.gifts; }
+    public DailyReport dailyReport() { return this.dailyReport; }
+    public WipeSchedule wipeSchedule() { return this.wipeSchedule; }
+    public WebManage webManage() { return this.webManage; }
     public Orders orders() { return this.orders; }
     public Market market() { return this.market; }
     public PlayerShops playerShops() { return this.playerShops; }

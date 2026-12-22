@@ -100,7 +100,7 @@ public final class PlayerShops extends Feature {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "shops.yml");
+        return this.plugin.file("shops.yml");
     }
 
     @Override

@@ -1,141 +1,105 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.5.0" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.5.1" alt="IB Economy"></p>
 
-## IB Economy 1.5.0
+## IB Economy 1.5.1
 
 **English**
 
-Setup in seven questions, prices edited with the mouse, buy orders, a market with living prices, a seller chest, paid commands and vote rewards. Replace the jar and restart: your settings, prices and traders stay as they are, new sections are added to `config.yml` with comments.
+Achievements, collections, server contracts, a live auction, personal stats, gifts to friends and cases edited with the mouse. Replace the jar and restart: your settings, prices and cases stay as they are, new sections are added to `config.yml` with comments.
 
-**Once, on the first start:** the main menu `menus/main.yml` and the buttons of `/ibmenu` and the admin menu are reset to the 1.5.0 defaults, so everyone gets the new buttons. Changed them yourself? Your old versions are in `menus/before-1.5.0/` and `config.yml.before-1.5.0`. Other menus are not touched.
+**The plugin's files are now sorted into folders — by the plugin itself.** Replace the jar and start the server: on the first start it makes `shops/`, `cases/`, `holograms/`, `game/`, `data/` and moves every file to its place.
+- Nothing to do by hand, nothing gets lost: edited prices, traders, cases, kits and holograms stay exactly as you wrote them, only the place changes.
+- Balances (`data.db`), `config.yml`, `currencies/`, `lang/` and `menus/` don't move at all.
+- `FILES.txt` in the plugin folder tells what is where. Going back to 1.5.0 needs a copy of `plugins/IBEconomy` made before the update: the old version doesn't know the new places.
 
-**Setup wizard — `/ibe setup`**
-- Seven questions in one window: currency, money for newcomers, one balance or one per map, taxes, hub, language, and a list of 60+ features with an explanation and a switch for each.
-- Nothing changes until **Done**; a skipped question keeps its setting; files are copied to `backups/` first.
+**Achievements — `/achievements`**
+- Ten ready goals, separate on every map, nothing counts in the hub: earn 1 000 / 50 000 / 1 000 000, sell 500 items, mine 1 000 ore, kill 500 mobs, 20 quests, 10 auction deals, 25 cases, 30 days of `/daily` in a row. Rewards: money, case keys and the title "Tycoon" (`%ibeco_title%`). Your own goals: `game/achievements.yml`.
 
-**In-game editor — `/ibe editor`**
-- `/sell` prices, trader goods, kits, market goods, paid commands, feature switches and the plugin language with the mouse, no yml. Language by command: `/ibe language en`. Example: Kits → New kit → `vip` → Shift+click "Take my whole inventory" — the kit is ready.
+**Collections — `/collections`**
+- Hand in a set of items, in parts if needed, and get money and a key. Ten ready collections: five for Anarchy, five for Survival. Your own with the mouse: `/ibe editor` → Collections. File: `game/collections.yml`.
 
-**Buy orders — `/orders`**
-- A player writes what they need and for how much; the money is frozen, others deliver in parts, goods arrive in `/mail`.
+**Server contracts — `/contracts`**
+- "5000 iron in 24 hours": the whole map works together, the reward is split by contribution, time ran out — the handed-in part is paid. The plugin starts random contracts itself, or you create one with the mouse: `/ibe editor` → Contracts.
 ```text
-/orders create diamond 64 60                # 64 diamonds at 60 each, 3840 is frozen
-/orders create netherite_scrap 16 3 rubies  # for rubies
+/contracts start iron anarchy
+/contracts stop 3
 ```
 
-**Market — `/market`, and price history — `/ah prices`**
-- Prices rise when players buy and fall when they sell, with charts and own prices per map. Buying and selling right back always loses; daily earnings are limited. Goods: `exchange-market.yml`.
-- The auction shows what items really sold for in 1, 7 and 30 days.
-- Two new holograms: `/ibholo create prices market anarchy` (prices with arrows) and `/ibholo create wanted orders anarchy` (the 5 most valuable buy orders). The templates are added to your `holograms-templates.yml` by themselves.
-- They work from the hub: a click opens the Anarchy market or orders, you pay with Anarchy money and the goods arrive in its `/mail`. Selling and handing items over — only on the map itself.
+**Live auction — `/bid`**
+- Once an hour the server sells a rare lot on a random map with players. Bids with buttons in chat and in the window, from the hub too, outbid money returns at once, the winner's money goes to the treasury. Lots: `shops/live-auction.yml`. The ordinary `/ah` is not changed.
 
-**Player shops**
-- The item of a `[Trade]` shop floats above its chest; `/findshop diamond` finds where it is cheaper; `/myshops` lists your shops and stock. Server `[Buy]` / `[Sell]` signs are in the search too, marked "Server shop".
+**My stats — `/mystats`** — where the money came from and went today, in 7 or 30 days, with bars. `/history` stays.
 
-**Seller chest and sell wand**
-- `/sellchest` opens a window (how it works, today's limit, buy a chest or a wand). They sell a chest's contents at `/sell` prices. One hard daily limit per player (10000 by default), only while the owner is online.
-- The wand needs `ibeconomy.sellwand.use` (operators by default, give it to donor ranks) and in claims works only for the claim's owner.
+**Gifts** — right-click an item in `/donateshop` or press "Give to a friend". An offline friend gets it on join; already owned — the money returns.
 
-**Paid commands**
-- About 60 popular commands are listed with a price of 0 (free). Set a sum — it is charged, in any currency:
-```yaml
-command-costs:
-  commands:
-    rtp: 100
-    fly: "5 rubies"
-    "kit vip": 1000
-```
+**Cases with the mouse — `/ibe editor` → Cases** — click an item in your inventory to add it, clicks change the chance and rarity, money, ranks, keys and totems are buttons, the map is chosen on top. Your existing cases open at once. Kits are filled the same way.
 
-**Vote rewards** — money, keys, a daily streak and a shared goal through Votifier / NuVotifier. Test: `/vote test <player>`.
+**`/ibe doctor`** — finds money loops (buy cheap, sell dear, through crafting too), worlds without a map, broken prizes and yml files. Changes nothing.
 
-**Cases: own prizes on every map**
-- One case and one key, but every map can have its own prizes. All with commands, admins only:
-```text
-/ibcase template map donate here empty              # the map you stand on gets its own list
-/ibcase addprize donate common 40 money 5000
-/ibcase addprize donate rare 15 money 50 rubies
-/ibcase addprize donate epic 6 item NETHERITE_INGOT:2 @anarchy   # or name the map
-```
-- Every case in `cases-templates.yml` gets the line `maps: {}` once: empty — common prizes everywhere, as before. The old file: `cases-templates.yml.before-1.5.0`. [Example](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#case-maps)
+**Shops from ShopGUI+ and EconomyShopGUI** — `/ibe import shopgui` or `/ibe import economyshopgui`, a preview, then `/ibe confirm`: every section becomes a menu.
 
-**Dupe watch** — alerts the staff when valuables come from nowhere; takes nothing away. `/dupecheck`.
+**Off until you turn them on**
+- `web-panel.manage` — money, `/sell` prices and features from the web panel, every action is logged.
+- `daily-report` — a daily economy summary in Discord; `/ibe report` shows it now.
+- `wipe-schedule` — a money wipe by date with warnings, a backup, the season saved to the hall of fame and prizes for the best.
 
-**Auto-balance** — off by default; nudges income when money grows too fast, never touches balances.
+**Safer wipes** — before any wipe money from orders, bids, term deposits and bounties is returned and reset with the rest, and old banknotes of that map stop working (`seasons.clear-frozen`), so money can't be carried through.
 
-**Fixes**
-- Job pay is counted in the statistics and the web panel.
-- The income tax covers job pay: `JOB` and `CHEST_SELL` are added to your `income-tax.types` automatically.
-- The auction opens on servers without `world-groups` (one map).
-- **Maps are now sealed against each other.** Items put into `/trade` could be carried to another map — a trade is now cancelled when a player leaves the map, and the items stay on their own map (`trade.same-map`). `/exchange` no longer moves money of one map to another, and menus close when the map changes.
-- Every button in `/ibmenu` and the admin menu has its own icon.
+**In the hub** the new holograms show and open the chosen map: `/ibholo create ct contracts anarchy`, `/ibholo create ac achievements survival`, `/ibholo create la liveauction`. The feature list in `/ibe setup` and `/ibe editor` has every new feature, each with its own icon.
 
-Guide with examples: [setup](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#setup-wizard) · [orders](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#orders) · [market](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#market) · [paid commands](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#command-costs) · [all settings](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.md#v150)
+**Back buttons** in the new menus and in the auction, market, orders and top: back where you came from and to the main menu. The Nether and the End of the main world (`DIM-1`, `DIM1` on Forge/NeoForge servers) belong to its map by themselves.
+
+All commands, permissions and placeholders: [full lists](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#all-lists)
+
+Guide with examples: [achievements](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#achievements) · [contracts](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#contracts) · [live auction](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#live-auction) · [cases with the mouse](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#case-editor) · [scheduled wipe](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#wipe-schedule) · [all settings](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.md#v151)
 
 ---
 
 **Русский**
 
-Настройка за семь вопросов, цены мышкой, заявки на покупку, биржа с живыми ценами, сундук-скупщик, платные команды и награды за голоса. Замените jar и перезапустите сервер: ваши настройки, цены и торговцы остаются как были, новые разделы допишутся в `config.yml` с комментариями.
+Достижения, коллекции, контракты сервера, живой аукцион, личная статистика, подарки друзьям и кейсы мышкой. Замените jar и перезапустите сервер: настройки, цены и кейсы останутся прежними, новые разделы сами допишутся в `config.yml` с пояснениями.
 
-**Один раз, при первом запуске:** главное меню `menus/main.yml` и кнопки `/ibmenu` и админ-меню станут стандартными из 1.5.0, чтобы новые кнопки появились у всех. Меняли их сами? Ваши прежние версии лежат в `menus/before-1.5.0/` и `config.yml.before-1.5.0`. Остальные меню не трогаются.
+**Файлы плагина теперь разложены по папкам, и плагин делает это сам.** Замените jar и запустите сервер: при первом запуске он создаст `shops/`, `cases/`, `holograms/`, `game/`, `data/` и перенесёт каждый файл на место.
+- Руками ничего делать не нужно, ничего не сломается: изменённые цены, торговцы, кейсы, наборы и голограммы остаются такими, как вы их написали, меняется только место.
+- Балансы (`data.db`), `config.yml`, `currencies/`, `lang/` и `menus/` никуда не переезжают.
+- `FILES.txt` в папке плагина подскажет, что где лежит. Чтобы вернуться на 1.5.0, нужна копия `plugins/IBEconomy`, сделанная до обновления: старая версия не знает новых мест.
 
-**Мастер настройки — `/ibe setup`**
-- Семь вопросов в одном окне: валюта, деньги новичку, один баланс или свой на каждой карте, налоги, хаб, язык и список из 60+ функций, каждая с пояснением и выключателем.
-- До кнопки **«Готово»** ничего не меняется; пропущенный вопрос не трогает настройку; файлы сначала копируются в `backups/`.
+**Достижения — `/achievements`**
+- Десять готовых целей, отдельно на каждой карте, в хабе ничего не засчитывается: заработать 1 000 / 50 000 / 1 000 000, продать 500 предметов, добыть 1 000 руды, убить 500 мобов, 20 заданий, 10 сделок на аукционе, 25 кейсов, 30 дней `/daily` подряд. Награды: деньги, ключи и титул «Магнат» (`%ibeco_title%`). Свои цели — `game/achievements.yml`.
 
-**Редактор в игре — `/ibe editor`**
-- Цены `/sell`, товары торговцев, наборы, товары биржи, платные команды, выключатели функций и язык плагина мышкой, без yml. Язык командой: `/ibe language ru`. Пример: Наборы → Новый набор → `vip` → Shift+клик «Взять весь мой инвентарь» — набор готов.
+**Коллекции — `/collections`**
+- Сдайте набор предметов, можно по частям, и получите деньги и ключ. Десять готовых: пять для Анархии, пять для Выживания. Свои — мышкой: `/ibe editor` → Коллекции. Файл `game/collections.yml`.
 
-**Заявки на покупку — `/orders`**
-- Игрок пишет, что ему нужно и почём; деньги замораживаются, другие приносят частями, вещи приходят в `/mail`.
+**Контракты сервера — `/contracts`**
+- «5000 железа за 24 часа»: вся карта сдаёт вместе, награда делится по вкладу, не успели — сданное оплачивается. Плагин сам начинает случайные контракты, или создайте мышкой: `/ibe editor` → Контракты.
 ```text
-/orders create diamond 64 60                # 64 алмаза по 60, заморозится 3840
-/orders create netherite_scrap 16 3 rubies  # за рубины
+/contracts start iron anarchy
+/contracts stop 3
 ```
 
-**Биржа — `/market` и история цен — `/ah prices`**
-- Цены растут, когда покупают, и падают, когда продают; графики, свои цены на каждой карте. Купить и сразу продать — всегда в минус, выручка за день ограничена. Товары: `exchange-market.yml`.
-- Аукцион показывает, за сколько предметы продавались на самом деле за 1, 7 и 30 дней.
-- Две новые голограммы: `/ibholo create prices market anarchy` (цены со стрелками) и `/ibholo create zayavki orders anarchy` (5 самых дорогих заявок). Шаблоны сами допишутся в ваш `holograms-templates.yml`.
-- Они работают и из хаба: клик открывает биржу или заявки Анархии, платите деньгами Анархии, вещи приходят в её `/mail`. Продать и сдать вещи можно только на самой карте.
+**Живой аукцион — `/bid`**
+- Раз в час сервер продаёт редкий лот на случайной карте с игроками. Ставки кнопками в чате и в окне, даже из хаба, перебитая сразу возвращается, деньги победителя уходят в казну. Лоты — `shops/live-auction.yml`. Обычный `/ah` не меняется.
 
-**Магазины игроков**
-- Товар магазина `[Trade]` парит над сундуком; `/findshop diamond` ищет, где дешевле; `/myshops` — свои магазины и остатки. Серверные таблички `[Buy]` / `[Sell]` тоже в поиске, с пометкой «Магазин сервера».
+**Моя статистика — `/mystats`** — откуда пришли и куда ушли деньги за сегодня, 7 или 30 дней, со столбиками. `/history` остаётся.
 
-**Сундук-скупщик и жезл продажи**
-- `/sellchest` открывает окно (как работает, остаток на сегодня, купить сундук или жезл). Продают содержимое сундука по ценам `/sell`. Один жёсткий дневной лимит на игрока (по умолчанию 10000), работают, только пока хозяин в сети.
-- Жезлу нужно право `ibeconomy.sellwand.use` (по умолчанию у операторов, выдайте донат-группам), в приватах он работает только у владельца привата.
+**Подарки** — правый клик по товару в `/donateshop` или кнопка «Подарить другу». Друг не в сети — получит при входе; уже есть — деньги вернутся.
 
-**Платные команды**
-- Около 60 популярных команд уже вписаны с ценой 0 (бесплатно). Поставили сумму — она списывается, в любой валюте:
-```yaml
-command-costs:
-  commands:
-    rtp: 100
-    fly: "5 rubies"
-    "kit vip": 1000
-```
+**Кейсы мышкой — `/ibe editor` → Кейсы** — клик по вещи в своём инвентаре добавляет её, клики меняют шанс и редкость, деньги, привилегии, ключи и тотемы — кнопками, карта выбирается сверху. Ваши кейсы открываются сразу. Наборы (киты) собираются так же.
 
-**Награды за голоса** — деньги, ключи, серия дней и общая цель через Votifier / NuVotifier. Проверка: `/vote test <ник>`.
+**`/ibe doctor`** — находит печать денег (купил дёшево, продал дороже, в том числе через крафт), миры без карты, нерабочие призы и сломанные yml. Ничего не меняет.
 
-**Кейсы: свои призы на каждой карте**
-- Кейс и ключ одни, а призы у каждой карты могут быть свои. Всё командами, только для админов:
-```text
-/ibcase template map donate here empty              # у карты, где вы стоите, появится свой список
-/ibcase addprize donate common 40 money 5000
-/ibcase addprize donate rare 15 money 50 rubies
-/ibcase addprize donate epic 6 item NETHERITE_INGOT:2 @anarchy   # или укажите карту
-```
-- В каждый кейс в `cases-templates.yml` один раз допишется строка `maps: {}`: пусто — призы везде общие, как раньше. Старый файл: `cases-templates.yml.before-1.5.0`. [Пример](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#case-maps)
+**Магазины из ShopGUI+ и EconomyShopGUI** — `/ibe import shopgui` или `/ibe import economyshopgui`, предпросмотр, затем `/ibe confirm`: каждый раздел станет меню.
 
-**Поиск дюпа** — предупреждает админов о ценностях, взявшихся из ниоткуда; сам ничего не отбирает. `/dupecheck`.
+**Выключено, пока не включите сами**
+- `web-panel.manage` — деньги, цены `/sell` и функции с веб-панели, каждое действие записывается.
+- `daily-report` — ежедневная сводка экономики в Discord; `/ibe report` покажет сейчас.
+- `wipe-schedule` — вайп денег по дате с предупреждениями, копией, сезоном в зале славы и призами лучшим.
 
-**Автобаланс** — по умолчанию выключен; чуть меняет доходы, когда денег прибавляется слишком быстро, балансы не трогает.
+**Вайп надёжнее** — перед любым вайпом деньги из заявок, ставок, вкладов и наград за голову возвращаются и обнуляются вместе с остальными, а старые чеки этой карты перестают действовать (`seasons.clear-frozen`): пронести деньги не получится.
 
-**Исправления**
-- Зарплата профессий учитывается в статистике и веб-панели.
-- Подоходный налог берётся и с профессий: `JOB` и `CHEST_SELL` сами допишутся в ваш `income-tax.types`.
-- Аукцион открывается на серверах без `world-groups` (одна карта).
-- **Карты теперь закрыты друг от друга.** Вещи из окна `/trade` можно было унести на другую карту — теперь при уходе с карты обмен отменяется, вещи остаются на своей (`trade.same-map`). `/exchange` больше не переносит деньги одной карты на другую, а меню закрываются при смене карты.
-- У каждой кнопки `/ibmenu` и админ-меню своя иконка.
+**В хабе** новые голограммы показывают и открывают выбранную карту: `/ibholo create ct contracts anarchy`, `/ibholo create ac achievements survival`, `/ibholo create la liveauction`. В списке функций в `/ibe setup` и `/ibe editor` есть все новые функции, у каждой свой значок.
 
-Гайд с примерами: [настройка](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#setup-wizard) · [заявки](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#orders) · [биржа](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#market) · [платные команды](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#command-costs) · [все настройки](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.ru.md#v150)
+**Кнопки «Назад»** в новых меню, на аукционе, бирже, в заявках и топе: туда, откуда пришли, и в главное меню. Ад и край главного мира (`DIM-1`, `DIM1` на серверах Forge/NeoForge) сами относятся к его карте.
+
+Все команды, права и плейсхолдеры: [полные списки](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#all-lists)
+
+Гайд с примерами: [достижения](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#achievements) · [контракты](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#contracts) · [живой аукцион](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#live-auction) · [кейсы мышкой](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#case-editor) · [вайп по расписанию](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#wipe-schedule) · [все настройки](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.ru.md#v151)

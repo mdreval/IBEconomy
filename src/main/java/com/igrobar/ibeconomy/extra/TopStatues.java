@@ -75,7 +75,7 @@ public final class TopStatues extends Feature {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "statues.yml");
+        return this.plugin.file("statues.yml");
     }
 
     @Override

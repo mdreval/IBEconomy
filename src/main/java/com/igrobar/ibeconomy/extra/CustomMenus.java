@@ -1327,6 +1327,9 @@ public final class CustomMenus extends Feature implements Listener {
                 if (act.toLowerCase(Locale.ROOT).startsWith("trader:") && view != null) {
                     this.plugin.extras().traders().openedFrom(player, view.name);
                 }
+                if (view != null) {
+                    this.plugin.extras().mainMenu().cameFrom(player, "custom:" + (view.args.isEmpty() ? view.name : view.name + " " + view.args)); // 1.5.1
+                }
                 if (!Actions.run(this.plugin, player, act)) {
                     this.plugin.getLogger().warning("menus/" + (view == null ? "?" : view.name) + ": unknown action " + act);
                 }
@@ -1476,6 +1479,26 @@ public final class CustomMenus extends Feature implements Listener {
     }
 
     // ------------------------------------------------------------------ shop goods
+
+    /** 1.5.1: каждый товар меню (для /ibe doctor). / Every good of the menus (for /ibe doctor). */
+    interface GoodVisitor {
+        void good(String menu, ConfigurationSection shop, Material material);
+    }
+
+    void goods(GoodVisitor visitor) {
+        this.menus.forEach((name, yaml) -> {
+            ConfigurationSection items = yaml.getConfigurationSection("items");
+            if (items == null || name.startsWith("shop-example")) {
+                return;
+            }
+            for (String key : items.getKeys(false)) {
+                ConfigurationSection shop = items.getConfigurationSection(key + ".shop");
+                if (shop != null) {
+                    visitor.good(name, shop, Menu.material(shop.getString("item", items.getString(key + ".material")), null));
+                }
+            }
+        });
+    }
 
     private Material shopMaterial(Player player, ConfigurationSection item, ConfigurationSection shop) {
         Material material = Menu.material(str(shop, "item", ""), null);
@@ -1682,7 +1705,7 @@ public final class CustomMenus extends Feature implements Listener {
     }
 
     private File volumeFile() {
-        return new File(this.plugin.getDataFolder(), "menus-prices.yml");
+        return this.plugin.file("menus-prices.yml");
     }
 
     private void loadVolume() {

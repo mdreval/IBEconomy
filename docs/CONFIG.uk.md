@@ -35,7 +35,7 @@
 - [Нове в 1.5.0: заявки, біржа, магазини, скриня-скупник, платні команди, голоси](#v150)
 - [Акції магазину й ціни /sell](#promotions)
 - [Файли валют](#currency-files)
-- [prices.yml і shop.yml](#prices-and-shop)
+- [shops/prices.yml і shops/shop.yml](#prices-and-shop)
 
 <a id="before-you-start"></a>
 ## Перед початком
@@ -59,11 +59,11 @@
 | `config.yml` | Усі налаштування (цей довідник). |
 | `currencies/*.yml` | По файлу на валюту: `dollars.yml`, `rubies.yml`. Див. [Файли валют](#currency-files). |
 | `lang/*.yml` | Усі повідомлення 10 мовами. Будь-який текст можна змінити; відсутні рядки дописуються під час запуску. |
-| `prices.yml` | Ціни для `/sell` і табличок `[SellAll]`. |
-| `shop.yml` | Товари донат-магазину `/donateshop`. |
-| `mines.yml`, `holograms.yml`, `goals.yml` | Шахти, голограми й цілі сервера, створені в грі. Можна правити вручну і робити `/ibe reload`. |
-| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Шаблони голограм (тексти, кольори, анімації) · торговці, їхні товари і заготовки. `traders-state.yml` зберігає запас. Заготовки — `traders-templates.yml`, поставлені торговці — `traders.yml`. |
-| `cases-templates.yml`, `cases.yml` | Шаблони кейсів (призи, ціни, привілеї, магічні тотеми) · поставлені кейси. |
+| `shops/prices.yml` | Ціни для `/sell` і табличок `[SellAll]`. |
+| `shops/shop.yml` | Товари донат-магазину `/donateshop`. |
+| `game/mines.yml`, `holograms/holograms.yml`, `game/goals.yml` | Шахти, голограми й цілі сервера, створені в грі. Можна правити вручну і робити `/ibe reload`. |
+| `holograms/holograms-templates.yml`, `shops/traders-templates.yml`, `shops/traders.yml` | Шаблони голограм (тексти, кольори, анімації) · торговці, їхні товари і заготовки. `traders-state.yml` зберігає запас. Заготовки — `shops/traders-templates.yml`, поставлені торговці — `shops/traders.yml`. |
+| `cases/cases-templates.yml`, `cases/cases.yml` | Шаблони кейсів (призи, ціни, привілеї, магічні тотеми) · поставлені кейси. |
 | `data.db` | База SQLite (баланси, історія, привати...). Не редагувати. |
 | `backups/` | Резервні копії балансів `balances-<дата>.csv`. |
 | `web-token.txt` | Токен входу у веб-панель. |
@@ -338,7 +338,7 @@
 <a id="selling-and-shops"></a>
 ## Продаж, донат-магазин, підписки, монети, клани
 
-**Продаж серверу** — `/sell hand|all|<предмет>`, `/worth [предмет]`. Ціни — у `prices.yml`.
+**Продаж серверу** — `/sell hand|all|<предмет>`, `/worth [предмет]`. Ціни — у `shops/prices.yml`.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -356,7 +356,7 @@
 | `sell.floating.min-percent` | `30` | ...але не нижче цього відсотка від базової. |
 | `sell.floating.recover-percent-per-hour` | `10` | Ціни відновлюються щогодини. |
 
-**Донат-магазин** — `/donateshop`, меню з `shop.yml`, запускає команди консолі.
+**Донат-магазин** — `/donateshop`, меню з `shops/shop.yml`, запускає команди консолі.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -449,7 +449,7 @@
 <a id="signs-holograms-greeting"></a>
 ## Таблички, голограми, публічний топ, привітання, оновлення
 
-**Таблички.** Рядок 1 — тег. `[Buy]` — купити в сервера, `[Sell]` — продати серверу (створюють адміни). `[Trade]` на скрині — магазин гравця. `[SellAll]` — продає весь інвентар за цінами `prices.yml`. Рядок 2 — кількість, рядок 3 — предмет (`hand` — предмет у руці), рядок 4 — ціна (`100`, `100 rubies`, для `[Trade]` `B 100 : S 60`).
+**Таблички.** Рядок 1 — тег. `[Buy]` — купити в сервера, `[Sell]` — продати серверу (створюють адміни). `[Trade]` на скрині — магазин гравця. `[SellAll]` — продає весь інвентар за цінами `shops/prices.yml`. Рядок 2 — кількість, рядок 3 — предмет (`hand` — предмет у руці), рядок 4 — ціна (`100`, `100 rubies`, для `[Trade]` `B 100 : S 60`).
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -458,7 +458,7 @@
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | Теги в першому рядку. |
 | `signs.colors.*` | `&1` | Колір тегу. |
 
-**Голограми** — вбудовані (TextDisplay, 1.19.4+). `/ibholo create [ім'я] <шаблон> [аргумент]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Шаблони, тексти, кольори та анімації — у `holograms-templates.yml` (у файлі розписано кожен параметр); поставлені голограми — у `holograms.yml`.
+**Голограми** — вбудовані (TextDisplay, 1.19.4+). `/ibholo create [ім'я] <шаблон> [аргумент]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Шаблони, тексти, кольори та анімації — у `holograms/holograms-templates.yml` (у файлі розписано кожен параметр); поставлені голограми — у `holograms/holograms.yml`.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -473,7 +473,7 @@
 | `holograms.height` | `1.2` | На скільки блоків вище ніг ставиться нова голограма. |
 | `holograms.separator` | `"&8&m       …"` | Лінія `{line}` у шаблонах. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Які операції вважаються заробітком для `week` і `day`. Додайте `PAY_IN`, щоб рахувати й перекази. |
-| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — один фон під текстом, `lines` — смуга на кожен рядок, `none` — без фону; відстань між смугами в частках рядка. `padding-top`/`padding-bottom` можна дробово (0.5). В однієї голограми: `/ibholo set <ім'я> background-mode|line-spacing|padding-top <значення>`. [Свої голограми](GUIDE.uk.md#holograms). |
+| `holograms/holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — один фон під текстом, `lines` — смуга на кожен рядок, `none` — без фону; відстань між смугами в частках рядка. `padding-top`/`padding-bottom` можна дробово (0.5). В однієї голограми: `/ibholo set <ім'я> background-mode|line-spacing|padding-top <значення>`. [Свої голограми](GUIDE.uk.md#holograms). |
 
 **Публічний топ** — веб-сторінка для гравців: топ за весь час, тиждень і день. Без входу.
 
@@ -609,7 +609,7 @@
 | `mines.auto-pickup` | `true` | Видобуток одразу в інвентар тому, хто зламав; не влізло — лежить на землі лише для нього. |
 | `mines.auto-pickup-exp` | `true` | Досвід із руди теж одразу йому. |
 
-Кожна шахта в `mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — без таймера), `reset-percent` (оновити, коли викопано стільки відсотків).
+Кожна шахта в `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — без таймера), `reset-percent` (оновити, коли викопано стільки відсотків).
 
 <a id="more-features"></a>
 ## Податок на дохід, цілі, реферали, страховка, позики гравцям, захист від твінків, промокоди, Bedrock
@@ -770,7 +770,7 @@
 <a id="traders"></a>
 ## Торговці (NPC)
 
-Свої торговці без інших плагінів: `/ibtrader create <id> [заготовка|моб]`. Торговці й товари зберігаються в `traders.yml` — там розписано кожен параметр товару (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Заготовки лежать у `traders-templates.yml`: назви й підписи там — ключі на кшталт `{t:trader-preset-farmer}` і показуються мовою сервера (`language`), тож після зміни мови торговці перекладаються самі. З 1.3.1 старий `traders.yml` під час запуску ділиться сам: поставлені торговці лишаються, свої та змінені заготовки переїжджають у `traders-templates.yml`, копія старого файлу — `traders.yml.1.3.0.bak`.
+Свої торговці без інших плагінів: `/ibtrader create <id> [заготовка|моб]`. Торговці й товари зберігаються в `shops/traders.yml` — там розписано кожен параметр товару (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Заготовки лежать у `shops/traders-templates.yml`: назви й підписи там — ключі на кшталт `{t:trader-preset-farmer}` і показуються мовою сервера (`language`), тож після зміни мови торговці перекладаються самі. З 1.3.1 старий `shops/traders.yml` під час запуску ділиться сам: поставлені торговці лишаються, свої та змінені заготовки переїжджають у `shops/traders-templates.yml`, копія старого файлу — `shops/traders.yml.1.3.0.bak`.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -781,7 +781,7 @@
 | `traders.animations` | `true` | Анімоване ім'я над головою. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анімація імені (`none` — нерухоме). |
 | `traders.label-background` | `"#90101018"` | Фон імені (`#AARRGGBB`, `none`). |
-| `traders.label-template` | `trader` | 1.4.1: шаблон голограми для напису над торговцями (`holograms-templates.yml`): рядки, ширина, фон, розмір, рамка, особисті рядки. Свій у торговця: `/ibtrader set <id> label <шаблон>`. `""` — простий напис (два налаштування вище). |
+| `traders.label-template` | `trader` | 1.4.1: шаблон голограми для напису над торговцями (`holograms/holograms-templates.yml`): рядки, ширина, фон, розмір, рамка, особисті рядки. Свій у торговця: `/ibtrader set <id> label <шаблон>`. `""` — простий напис (два налаштування вище). |
 | `traders.buy-to-treasury` | `true` | Гроші за покупки йдуть до скарбниці. |
 | `traders.sell-from-treasury` | `false` | `true` — за скупку платить скарбниця (немає грошей — немає угоди); `false` — нові гроші, як `/sell`. |
 
@@ -790,7 +790,7 @@
 <a id="cases"></a>
 ## Кейси
 
-Свої кейси без інших плагінів: `/ibcase create <id> <шаблон>` перетворює блок, на який ви дивитеся, на кейс. Поставлені кейси зберігаються в `cases.yml`; шаблони — у `cases-templates.yml`: що всередині (`rewards` з `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), ціна (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, а також розділи `rarities`, `ranks` (групи LuckPerms з `weight`) і магічні `totems`. Назви `{t:ключ}` показуються мовою сервера (`language`). Ключі: `/ibcase givekey <гравець> <шаблон> [к-сть] [virtual|item]`.
+Свої кейси без інших плагінів: `/ibcase create <id> <шаблон>` перетворює блок, на який ви дивитеся, на кейс. Поставлені кейси зберігаються в `cases/cases.yml`; шаблони — у `cases/cases-templates.yml`: що всередині (`rewards` з `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), ціна (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, а також розділи `rarities`, `ranks` (групи LuckPerms з `weight`) і магічні `totems`. Назви `{t:ключ}` показуються мовою сервера (`language`). Ключі: `/ibcase givekey <гравець> <шаблон> [к-сть] [virtual|item]`.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -813,9 +813,9 @@
 | `cases.above` | `none` | Над кейсом: `none` (лише напис) · `key` · `preview` (призи по черзі). |
 | `cases.effect` / `effect-color` | `ring` / `""` | Частинки довкола кейса: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; колір `#RRGGBB`. |
 
-`animation`, `menu-animation` — значення за замовчуванням; `animation`, `effect`, `effect-color`, `above` і `hologram` можна задати кожному кейсу в `cases-templates.yml` — рядок у кейса важливіший.
+`animation`, `menu-animation` — значення за замовчуванням; `animation`, `effect`, `effect-color`, `above` і `hologram` можна задати кожному кейсу в `cases/cases-templates.yml` — рядок у кейса важливіший.
 
-**Свої призи карти (1.5.0):** розділ `maps` усередині кейса в `cases-templates.yml`. `maps: {}` — усюди спільні призи. Ім'я карти — група з `world-groups`, її коротке ім'я або ім'я світу; про невідоме ім'я плагін попередить у консолі. Командами: `/ibcase template map donate here copy|empty|reset` і `/ibcase addprize`. → [Один кейс, свої призи на кожній карті (1.5.0)](GUIDE.uk.md#case-maps)
+**Свої призи карти (1.5.0):** розділ `maps` усередині кейса в `cases/cases-templates.yml`. `maps: {}` — усюди спільні призи. Ім'я карти — група з `world-groups`, її коротке ім'я або ім'я світу; про невідоме ім'я плагін попередить у консолі. Командами: `/ibcase template map donate here copy|empty|reset` і `/ibcase addprize`. → [Один кейс, свої призи на кожній карті (1.5.0)](GUIDE.uk.md#case-maps)
 
 Права: `ibeconomy.case.admin` (OP) — створення кейсів, ключі й тотеми; `ibeconomy.case.use` (усім) — відкриття. Грошові операції в історії — `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Плейсхолдери: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<шаблон>`), `%ibeco_cases_opened%`.
 
@@ -982,7 +982,7 @@
 | `menu.columns` | `2` | Кнопок у ряду вікна (1-4). |
 | `menu.button-width` | `150` | Ширина кнопки у вікні. |
 | `menu.hide-unavailable` | `true` | Ховати кнопки вимкнених функцій. |
-| `menu.home-button` | `true` | Кнопка «≡ Головне меню» (компас) унизу ліворуч у меню-скринях функцій; веде в розділ, звідки прийшли. 1.4.4. |
+| `menu.home-button` | `true` | Внизу меню функцій: **назад** туди, звідки гравець прийшов (меню економіки, своє меню, розділ **Адмін**), і **≡ Головне меню**. Відкрили командою чи голограмою — назад веде в меню економіки. |
 | `menu.home-menu` | `main` | Куди веде «≡ Головне меню»: власне меню з `menus/` (`main` — `/ibm`); `""` або меню немає — `/ibmenu`. Кнопка `main-menu` у `menu.buttons` відкриває його з `/ibmenu`. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Світ для `[action] hub`, якщо немає команди `/hub` (регістр неважливий). `hub-use-command: false` — завжди телепорт у цей світ. 1.4.5. |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
@@ -1077,7 +1077,7 @@
 <a id="join-kits"></a>
 ## Набори (кіти): при вході, командою і кліком (1.4.6–1.4.7)
 
-[Як це виглядає](GUIDE.uk.md#join-kits). Самі набори — у `plugins/IBEconomy/kits.yml`, кожне налаштування описано на початку файлу.
+[Як це виглядає](GUIDE.uk.md#join-kits). Самі набори — у `plugins/IBEconomy/game/kits.yml`, кожне налаштування описано на початку файлу.
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -1091,13 +1091,13 @@
 | Налаштування | Типово | Що робить |
 |---|---|---|
 | `sell.floating.per-map` | `true` | У кожної карти своя плаваюча ціна `/sell`: пшениця, продана на Анархії, дешевшає лише на Анархії. `false` — одна ціна на всі карти. |
-| `shop.yml`: `sale: {percent, until}` | — | Знижка на один товар до дати (`"2026-12-31 23:59"`, порожньо — без кінця); стара ціна закреслена. |
-| `shop.yml`: `stock` | — | Скільки штук може купити весь сервер; в описі видно залишок, потім «Розпродано». |
-| `shop.yml`: `daily-deal: {percent}` | — | Один товар магазину на день (у всіх однаковий) — товар дня з цією знижкою. |
+| `shops/shop.yml`: `sale: {percent, until}` | — | Знижка на один товар до дати (`"2026-12-31 23:59"`, порожньо — без кінця); стара ціна закреслена. |
+| `shops/shop.yml`: `stock` | — | Скільки штук може купити весь сервер; в описі видно залишок, потім «Розпродано». |
+| `shops/shop.yml`: `daily-deal: {percent}` | — | Один товар магазину на день (у всіх однаковий) — товар дня з цією знижкою. |
 
 Знижки не додаються: діє найбільша з акції, товару дня, знижки рангу та знижки [івенту](#economy-events). [Як це виглядає](GUIDE.uk.md#donation-shop).
 
-**Оновлення з 1.3.x.** `config-version` тепер `12` (1.4.0). Під час першого запуску в `config.yml` з коментарями додаються розділи `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` і `treasury.collect.auction`; ваші значення не чіпаються. Нові шаблони голограм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) і заготовки торговців додаються в `holograms-templates.yml` і `traders-templates.yml` під час запуску та `/ibe reload`. Щоб отримати нову версію шаблону, який у вас уже є, видаліть його з файлу й зробіть `/ibe reload`. **З 1.4.1** (`config-version: 13`) перший запуск ще й один раз лагодить файли: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` і `cases-templates.yml` отримують порядок і коментарі нового встановлення, дописуються всі відсутні налаштування (ваші списки — карти, завдання, рівні, івенти, драбини рангів, магазини — не чіпаються), порожні значення там, де має бути `false`, знову отримують `false`, старий розділ `coinflip:` видаляється. Ваші значення зберігаються; копія кожного зміненого файлу — `*.before-1.4.1`.
+**Оновлення з 1.3.x.** `config-version` тепер `12` (1.4.0). Під час першого запуску в `config.yml` з коментарями додаються розділи `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` і `treasury.collect.auction`; ваші значення не чіпаються. Нові шаблони голограм (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) і заготовки торговців додаються в `holograms/holograms-templates.yml` і `shops/traders-templates.yml` під час запуску та `/ibe reload`. Щоб отримати нову версію шаблону, який у вас уже є, видаліть його з файлу й зробіть `/ibe reload`. **З 1.4.1** (`config-version: 13`) перший запуск ще й один раз лагодить файли: `config.yml`, `shops/shop.yml`, `holograms/holograms-templates.yml`, `shops/traders-templates.yml` і `cases/cases-templates.yml` отримують порядок і коментарі нового встановлення, дописуються всі відсутні налаштування (ваші списки — карти, завдання, рівні, івенти, драбини рангів, магазини — не чіпаються), порожні значення там, де має бути `false`, знову отримують `false`, старий розділ `coinflip:` видаляється. Ваші значення зберігаються; копія кожного зміненого файлу — `*.before-1.4.1`.
 
 <a id="v150"></a>
 ## Нове в 1.5.0: заявки, біржа, магазини, скриня-скупник, платні команди, голоси
@@ -1118,7 +1118,7 @@
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Як швидко ціна повертається до базової; випадкові коливання за годину. |
 | `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Виторг гравця на біржі за день (сходинки прав, 0 — без ліміту); максимум штук за угоду. |
 | `market.per-map / disabled-maps` | `true / [hub]` | Своя ціна на кожній карті; карти без біржі. |
-| `exchange-market.yml`: `goods` | `auto` | Товари: `auto`, число або `{price, min-percent, max-percent, step}`. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Товари: `auto`, число або `{price, min-percent, max-percent, step}`. |
 | `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Вітрина над скринею: увімк/вимк, напис із ціною, ховати порожні, висота, розмір, дальність. |
 | `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Телепорт із `/findshop` (потрібне ще право); перезарядка. |
 | `player-shops.show-coordinates / my-command` | `true / myshops` | Координати в `/findshop`; команда зі своїми магазинами. |
@@ -1140,9 +1140,72 @@
 | `dupe-watch.freeze / mark-items.enabled` | `false / false` | Заморозити гроші гравця при тривозі; приховані номери на цінностях, що не складаються. |
 | `income-tax.types` | `[…, JOB, CHEST_SELL]` | До оподатковуваних доходів додано зарплату професій і скриню-скупника (у ваш список — автоматично). |
 
+<a id="v151"></a>
+## Нове в 1.5.1: досягнення, колекції, контракти, живий аукціон, подарунки, вайп
+
+[Досягнення](GUIDE.uk.md#achievements) · [Колекції](GUIDE.uk.md#collections) · [Контракти сервера](GUIDE.uk.md#contracts) · [Живий аукціон](GUIDE.uk.md#live-auction) · [Моя статистика](GUIDE.uk.md#my-stats) · [Подарунки з донат-магазину](GUIDE.uk.md#gifts) · [Кейси мишкою](GUIDE.uk.md#case-editor) · [Перевірка налаштувань](GUIDE.uk.md#doctor) · [Магазини з ShopGUI+ та EconomyShopGUI](GUIDE.uk.md#shop-import) · [Керування з сайту та звіт у Discord](GUIDE.uk.md#web-manage) · [Вайп грошей за розкладом](GUIDE.uk.md#wipe-schedule) · [Файли по папках, голограми, плейсхолдери](GUIDE.uk.md#v151-files)
+
+| Налаштування | Типово | Що робить |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Увімк/вимк, команда та її аліаси. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Валюти заявок; карти без заявок. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Через скільки годин заявка закриється й поверне гроші; максимум предметів в одній заявці. |
+| `orders.tax / limits` | `5 / 5` | Податок із продавця, % і скільки заявок одночасно — сходинки прав. |
+| `orders.announce / blacklist` | `false / []` | Оголошувати нові заявки на карті; предмети, які не можна замовити. |
+| `auction.price-history.enabled / days` | `true / 30` | Історія цін у `/ah`; скільки днів зберігати. |
+| `market.sell-price-multiplier` | `1.65` | Базова ціна товарів `auto` = ціна `/sell` × це число. Нижче 1.5 гравці можуть почати перепродавати з прибутком. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Як далеко ціна відходить від базової; різниця між купівлею та продажем. |
+| `market.step / move-percent` | `256 / 5` | Скільки штук зсувають ціну й на скільки %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Як швидко ціна повертається до базової; випадкові коливання за годину. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Виторг гравця на біржі за день (сходинки прав, 0 — без ліміту); максимум штук за угоду. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Своя ціна на кожній карті; карти без біржі. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Товари: `auto`, число або `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Вітрина над скринею: увімк/вимк, напис із ціною, ховати порожні, висота, розмір, дальність. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Телепорт із `/findshop` (потрібне ще право); перезарядка. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Координати в `/findshop`; команда зі своїми магазинами. |
+| `player-shops.server-signs` | `true` | Показувати в `/findshop` серверні таблички `[Buy]` / `[Sell]` із позначкою «Магазин сервера». |
+| `sell-chests.daily-limit` | `10000` | Жорсткий денний ліміт грошей, спільний на всі скрині й жезл гравця. «Без ліміту» не буває. |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | Як часто скриня продає, % від ціни `/sell`, скринь на гравця, ціна `/sellchest buy` (0 — не продається). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Предмет-жезл, використань (0 — нескінченно), % від ціни `/sell`, ціна `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Де жезл працює в приватах: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Чи збільшують цей дохід бустери й івенти (ліміт лишається). |
+| `command-costs.commands.<command>` | `0` | Ціна команди: `0` — безкоштовно, `50`, `"5 rubies"`; `"kit vip"` — лише з цим аргументом. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | Від якої суми просити повторити (0 — ніколи); писати, скільки списано; гроші в казну. |
+| `votes.money / currency / commands` | `250 / "" / []` | Гроші й команди консолі за кожен голос. |
+| `votes.streak / party` | `3, 7 / 50` | Подарунки за дні поспіль; спільна мета для всіх у мережі. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Сайти в `/vote`; карта для доларів із хаба; скільки голосів чекають гравця не в мережі. |
+| `auto-balance.enabled / report-only` | `false / false` | Типово вимкнено; `report-only: true` — лише звіт, нічого не змінюється. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Мета зростання, % на день; допуск; найбільший крок за день; межі зміни доходу. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | Що змінює; за скільки днів рахувати зростання; година перевірки. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | Скільки штук «нізвідки» — вже тривога; як часто перевіряти. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Заморозити гроші гравця при тривозі; приховані номери на цінностях, що не складаються. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | До оподатковуваних доходів додано зарплату професій і скриню-скупника (у ваш список — автоматично). |
+| `achievements.enabled / command / aliases / disabled-maps` | `true / achievements / [ach] / [hub]` | Увімк/вимк, команда, синоніми, карти, де нічого не зараховується. Список — у `game/achievements.yml`. |
+| `achievements.broadcast / reset-on-wipe` | `true / false` | Сказати гравцям карти про досягнення; починати заново після вайпу грошей карти. |
+| `collections.*` | `[hub]` | Те саме для колекцій. Список — у `game/collections.yml`. |
+| `contracts.enabled / command / disabled-maps / max-active` | `true / contracts / [hub] / 3` | Увімк/вимк, команда, карти без контрактів, скільки контрактів на карті одночасно. |
+| `contracts.auto.enabled / pause-minutes / min-players` | `true / 60 / 1` | Самому починати випадкові заготовки; перерва між контрактами; скільки гравців має бути на карті. |
+| `contracts.auto-reward-multiplier` | `1.5` | Нагорода `auto` = ціна `/sell` × кількість × це число. |
+| `contracts.pay-partial / bonus-min-percent` | `true / 5` | Платити за здану частину, якщо не встигли; з якого внеску, %, дають речі й команди нагороди. |
+| `contracts.max-share-percent / announce / warn-minutes` | `100 / true / 60` | Скільки % може здати один гравець; повідомлення в чаті; нагадування перед кінцем. |
+| `auction.live.enabled / command / aliases` | `true / bid / [liveauction]` | Увімк/вимк, команда для ставок, синоніми. |
+| `auction.live.maps / disabled-maps / currency` | `[] / [hub] / ""` | Де може пройти живий аукціон; валюта ставок (порожньо — основна). |
+| `auction.live.every-minutes / min-players / duration-seconds` | `60 / 2 / 120` | Як часто; скільки гравців треба на карті; скільки триває. |
+| `auction.live.step-percent / extend-seconds / announce-everywhere` | `5 / 10 / true` | Крок ставки; на скільки пізня ставка подовжує торги; сказати гравцям інших карт. |
+| `auction.live.bids-from-hub` | `true` | Вікно відкривається через `/bid` або кліком по голограмі: кнопки ставок (найменша, +10%, +25%, +50%) і своя сума. Ставити можна й з хабу (`auction.live.bids-from-hub`): гроші беруться з карти торгів, приз видається сам, щойно переможець зайде на цю карту. |
+| `my-stats.enabled / command / aliases` | `true / mystats / [moneystats]` | Увімк/вимк, команда, синоніми. |
+| `donation-shop.gifts.enabled / not-for-gift` | `true / []` | Подарунки в донат-магазині; id товарів, які дарувати не можна. |
+| `web-panel.manage.enabled` | `false` | Зміни через веб-панель. За замовчуванням вимкнено. |
+| `web-panel.manage.money / prices / features / max-amount` | `true / true / true / 1000000` | Що можна змінювати з сайту; більше за одну операцію не видати (0 — без межі). |
+| `daily-report.enabled / at / currencies / top` | `false / 21:00 / [] / 3` | Звіт у Discord: за замовчуванням вимкнено, час, валюти (порожньо — усі), скільки найбагатших. |
+| `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | За замовчуванням вимкнено; дата: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; карти. |
+| `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Валюта (порожньо — основна); скільки лишиться в кожного; попередження, хвилин до вайпу. |
+| `wipe-schedule.rewards` | `1, 2, 3` | Призи за місцями: `money`, `currency`, `items`, `commands`, `text`. |
+| `seasons.clear-frozen` | `true` | Перед будь-яким вайпом повернути гроші із заявок, ставок, вкладів і нагород за голову, скасувати старі чеки. |
+
 <a id="prices-and-shop"></a>
-## prices.yml і shop.yml
+## shops/prices.yml і shops/shop.yml
 
-**prices.yml** — `default:` ціни на всіх картах (`WHEAT: 2`); `maps: <карта>:` свої ціни для карти, `0` — там не купується. Предмети не зі списку не купуються. Назви — матеріали Minecraft.
+**shops/prices.yml** — `default:` ціни на всіх картах (`WHEAT: 2`); `maps: <карта>:` свої ціни для карти, `0` — там не купується. Предмети не зі списку не купуються. Назви — матеріали Minecraft.
 
-**shop.yml** — `rows` меню, далі `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (хто може купити), `once` (`true` — одна покупка на гравця). Тексти мовою гравця: `{t:ключ}` — рядок із `lang/*.yml`, `{key:<шаблон>}` — назва ключа від цього кейса. Ключі від кейсів у магазині — предметом (`... 1 item`). З 1.3.4 те самі товари розкладено за картами в `shops.<карта>` (`hub`, `default`, свої), у кожного магазину `title`, `rows` і `delivery` (`map` / `now`); товар може мати свій `delivery`. З 1.3.5: магазини з будь-якою назвою (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) і поля товару `permission-name`, `owned-permission`, `discounts` — див. гайд.
+**shops/shop.yml** — `rows` меню, далі `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (консоль, `%player%`), `permission` (хто може купити), `once` (`true` — одна покупка на гравця). Тексти мовою гравця: `{t:ключ}` — рядок із `lang/*.yml`, `{key:<шаблон>}` — назва ключа від цього кейса. Ключі від кейсів у магазині — предметом (`... 1 item`). З 1.3.4 те самі товари розкладено за картами в `shops.<карта>` (`hub`, `default`, свої), у кожного магазину `title`, `rows` і `delivery` (`map` / `now`); товар може мати свій `delivery`. З 1.3.5: магазини з будь-якою назвою (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) і поля товару `permission-name`, `owned-permission`, `discounts` — див. гайд.

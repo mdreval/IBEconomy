@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 30
+config-version: 31
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -62,10 +62,12 @@ external-mode:
 #  Карты (группы миров) / Maps (world groups)
 # ----------------------------------------------------------------------------
 # У миров одной группы общий баланс. Миры, которых нет ни в одной группе, относятся к группе "default".
+# DIM-1 и DIM1 (ад и край главного мира на Forge/NeoForge-серверах) сами относятся к карте главного мира.
 # Валюта с per-world-group: true имеет свой баланс на каждой карте, с false — один на весь сервер.
 # Не переименовывайте группы, в которых уже есть деньги: деньги хранятся по имени группы.
 #
 # Worlds of one group share a balance. Worlds not listed anywhere belong to the "default" group.
+# DIM-1 and DIM1 (the Nether and the End of the main world on Forge/NeoForge servers) follow the main world's map by themselves.
 # A currency with per-world-group: true has its own balance on every map, with false — one for the whole server.
 # Do not rename groups that already hold money: money is stored by group name.
 world-groups: {}
@@ -439,6 +441,16 @@ web-panel:
   bind: 0.0.0.0
   port: 8765
   token: ""
+  # 1.5.1: управление с сайта (страница «Управление»): выдать или забрать деньги, цены /sell, включение функций. Выключено: кто узнает
+  # токен, сможет менять экономику. Каждое действие пишется в admin-actions.log. max-amount — больше за раз не выдать (0 — без предела).
+  # 1.5.1: managing from the site (the "Manage" page): give or take money, /sell prices, switch features. Off: whoever learns the token
+  # could change the economy. Every action is written to admin-actions.log. max-amount — the most one action may give (0 — no limit).
+  manage:
+    enabled: false
+    money: true
+    prices: true
+    features: true
+    max-amount: 1000000
 
 # ============================================================================
 #  Функции версии 1.1 / Version 1.1 features
@@ -921,11 +933,11 @@ casino:
 #  Продажа предметов / Selling items
 # ----------------------------------------------------------------------------
 # /sell hand | /sell all | /sell <предмет> — продать серверу, /worth [предмет] — цена.
-# Цены — в файле prices.yml (у каждой карты могут быть свои). Предметы с названием или чарами не скупаются
+# Цены — в файле shops/prices.yml (у каждой карты могут быть свои). Предметы с названием или чарами не скупаются
 # (plain-items-only). daily-limit — сколько игрок может заработать продажей за сутки (0 — без предела).
 #
 # /sell hand | /sell all | /sell <item> — sell to the server, /worth [item] — the price.
-# Prices are in prices.yml (each map can have its own). Named or enchanted items are not bought
+# Prices are in shops/prices.yml (each map can have its own). Named or enchanted items are not bought
 # (plain-items-only). daily-limit — how much a player can earn by selling per day (0 — no limit).
 sell:
   enabled: true
@@ -960,18 +972,25 @@ sell:
 # ----------------------------------------------------------------------------
 #  Магазин за донат-валюту / Donation shop
 # ----------------------------------------------------------------------------
-# /donateshop — меню из файла shop.yml. Покупка выполняет команды от консоли (выдать префикс, кейс, набор).
+# /donateshop — меню из файла shops/shop.yml. Покупка выполняет команды от консоли (выдать префикс, кейс, набор).
 #
-# /donateshop — a menu from shop.yml. A purchase runs console commands (give a prefix, a crate key, a kit).
+# /donateshop — a menu from shops/shop.yml. A purchase runs console commands (give a prefix, a crate key, a kit).
 donation-shop:
   enabled: true
   command: donateshop
   aliases: [dshop]
   currency: rubies
-  # Карты без своего раздела в shop.yml, где магазин не открывается (раздел shops.default тут не работает).
-  # Свой раздел (shops.hub) работает и здесь. / Maps without their own shop.yml section where the shop doesn't open
+  # Карты без своего раздела в shops/shop.yml, где магазин не открывается (раздел shops.default тут не работает).
+  # Свой раздел (shops.hub) работает и здесь. / Maps without their own shops/shop.yml section where the shop doesn't open
   # (shops.default doesn't work here). An own section (shops.hub) works here too.
   disabled-maps: [hub]
+  # 1.5.1: подарок другу — правый клик по товару или кнопка «Подарить» в окне покупки. Платит даритель. Друг не в сети — получит при входе;
+  # такая привилегия у него уже есть — деньги вернутся дарителю. not-for-gift — id товаров, которые дарить нельзя.
+  # 1.5.1: a gift to a friend — right-click an item or the "Give" button in the purchase window. The giver pays. An offline friend gets it
+  # on join; if they already own it, the money returns to the giver. not-for-gift — ids of items that can't be gifts.
+  gifts:
+    enabled: true
+    not-for-gift: []
 
 # ----------------------------------------------------------------------------
 #  Регулярные платежи (налог на приват, взносы, VIP) / Recurring payments (private tax, fees, VIP)
@@ -1239,11 +1258,11 @@ trade:
 # hand — the item in your hand (with enchantments and name). A currency may follow the price: 100 rubies.
 # Someone else's shop chest can't be opened, broken, blown up or emptied by a hopper.
 #
-# [SellAll] (1.2.2) — клик продаёт серверу всё из инвентаря по ценам prices.yml, как /sell all (например, у шахты).
-#   Строка 2: пусто или all — всё, что есть в prices.yml; имя предмета (iron_ingot) — только он. Создают админы
+# [SellAll] (1.2.2) — клик продаёт серверу всё из инвентаря по ценам shops/prices.yml, как /sell all (например, у шахты).
+#   Строка 2: пусто или all — всё, что есть в shops/prices.yml; имя предмета (iron_ingot) — только он. Создают админы
 #   (ibeconomy.sign.create.sellall). Работает и при выключенной команде /sell; disabled-maps и daily-limit из sell действуют.
-# [SellAll] (1.2.2) — a click sells everything in the inventory at prices.yml prices, like /sell all (e.g. next to a mine).
-#   Line 2: empty or all — everything listed in prices.yml; an item name (iron_ingot) — only that item. Admins create them
+# [SellAll] (1.2.2) — a click sells everything in the inventory at shops/prices.yml prices, like /sell all (e.g. next to a mine).
+#   Line 2: empty or all — everything listed in shops/prices.yml; an item name (iron_ingot) — only that item. Admins create them
 #   (ibeconomy.sign.create.sellall). Works even with the /sell command off; sell's disabled-maps and daily-limit apply.
 signs:
   enabled: true
@@ -1266,7 +1285,7 @@ signs:
 #   /ibholo create <шаблон> [аргумент]        — имя даётся само (mine-1, top-2...)
 #   /ibholo create <имя> <шаблон> [аргумент]  — своё имя
 #   /ibholo templates                         — все шаблоны
-# Шаблоны (holograms-templates.yml — тексты, цвета, значки, анимации, свои шаблоны):
+# Шаблоны (holograms/holograms-templates.yml — тексты, цвета, значки, анимации, свои шаблоны):
 #   top, week, day, tops (листает топы), mine <шахта>, goal <цель>, lottery, toprewards, halloffame <карта>, bounties,
 #   treasury, economy, exchange, realty, event <время> [название], info [заголовок], balance, daily, welcome (личные:
 #   каждый видит свои цифры), button <действие> (кнопка: bank, shop, daily, top, pay, realty, privat-shop, lottery...).
@@ -1282,13 +1301,13 @@ signs:
 # height — на сколько блоков выше ваших ног ставится голограмма. separator — линия {line} в шаблонах.
 # size — строк в топе по умолчанию. earn-types — какие операции считаются заработком (топы недели и дня).
 # Переводы между игроками (/pay, /trade, таблички [Trade]) — не заработок; чтобы считать и их, добавьте PAY_IN.
-# Сохраняются в holograms.yml (можно править руками и сделать /ibe reload).
+# Сохраняются в holograms/holograms.yml (можно править руками и сделать /ibe reload).
 #
 # Built in, no other plugin (TextDisplay, 1.19.4+). Any number, on any map. Stand where you want it:
 #   /ibholo create <template> [argument]        — the name is given automatically (mine-1, top-2...)
 #   /ibholo create <name> <template> [argument] — own name
 #   /ibholo templates                           — all templates
-# Templates (holograms-templates.yml — texts, colours, icons, animations, your own templates):
+# Templates (holograms/holograms-templates.yml — texts, colours, icons, animations, your own templates):
 #   top, week, day, tops (flips through tops), mine <mine>, goal <goal>, lottery, toprewards, halloffame <map>, bounties,
 #   treasury, economy, exchange, realty, event <time> [title], info [title], balance, daily, welcome (personal: each
 #   player sees own numbers), button <action> (bank, shop, daily, top, pay, realty, privat-shop, lottery...).
@@ -1304,7 +1323,7 @@ signs:
 # height — how many blocks above your feet a hologram is placed. separator — the {line} line in templates.
 # size — top lines by default. earn-types — which operations count as earnings (week and day tops).
 # Transfers between players (/pay, /trade, [Trade] signs) are not earnings; add PAY_IN to count them too.
-# Saved in holograms.yml (edit by hand, then /ibe reload).
+# Saved in holograms/holograms.yml (edit by hand, then /ibe reload).
 holograms:
   enabled: true
   command: ibholo
@@ -1335,7 +1354,7 @@ holograms:
 # Деньги — карты, где стоит торговец. buy-to-treasury — деньги за покупки идут в казну.
 # sell-from-treasury — за скупку платит казна (если в казне не хватает — скупка не проходит); false — новые деньги, как /sell.
 # look-at-players — поворачивается к ближайшему игроку. name-animation — анимация имени над головой (none — без неё).
-# Поставленные торговцы — в traders.yml, заготовки и описание всех настроек — в traders-templates.yml.
+# Поставленные торговцы — в shops/traders.yml, заготовки и описание всех настроек — в shops/traders-templates.yml.
 # Названия {t:ключ} показываются на языке сервера (language): сменили язык — торговцы переведены.
 #
 # Own traders, no other plugin: a mob (a villager of any profession, wandering trader, piglin...) with a hologram.
@@ -1351,7 +1370,7 @@ holograms:
 # Money is the money of the map the trader stands on. buy-to-treasury — money from purchases goes to the treasury.
 # sell-from-treasury — the treasury pays for buy-backs (not enough in it — the sale fails); false — new money, like /sell.
 # look-at-players — turns to the nearest player. name-animation — animation of the name above the head (none — off).
-# Placed traders are in traders.yml, presets and every setting explained — in traders-templates.yml.
+# Placed traders are in shops/traders.yml, presets and every setting explained — in shops/traders-templates.yml.
 # {t:key} names are shown in the server language (language): change it and the traders are translated.
 traders:
   enabled: true
@@ -1361,9 +1380,9 @@ traders:
   animations: true
   name-animation: "shimmer,#FFD36E,#FFFFFF,bold"
   label-background: "#90101018"
-  # 1.4.1: шаблон надписи над торговцами из holograms-templates.yml (там подробно: строки, ширина, фон, подсказка).
+  # 1.4.1: шаблон надписи над торговцами из holograms/holograms-templates.yml (там подробно: строки, ширина, фон, подсказка).
   # Свой у торговца: /ibtrader set <id> label <шаблон>. "" — простая надпись (name-animation и label-background выше).
-  # 1.4.1: the label template above traders from holograms-templates.yml (explained there: lines, width, background, hint).
+  # 1.4.1: the label template above traders from holograms/holograms-templates.yml (explained there: lines, width, background, hint).
   # A trader's own: /ibtrader set <id> label <template>. "" — the simple label (name-animation and label-background above).
   label-template: trader
   # 1.4.8: открыть торговца кнопкой меню (trader:ore-buyer), не подходя к NPC, — только с этим правом.
@@ -1374,9 +1393,9 @@ traders:
   #   NPCs and holograms need no permission. A preset trader is one shop for all its NPCs, buttons and holograms.
   remote-permission: "ibeconomy.trader.remote"
   # 1.4.5: плавающие цены у торговцев: price-drop-* (скупка дешевеет, когда много сдают) и price-rise-* (продажа
-  # дорожает, когда много раскупают) — задаются у товара в traders.yml / traders-templates.yml. false — все цены постоянные.
+  # дорожает, когда много раскупают) — задаются у товара в shops/traders.yml / shops/traders-templates.yml. false — все цены постоянные.
   # 1.4.5: floating trader prices: price-drop-* (buy-back gets cheaper when a lot is sold) and price-rise-* (the price
-  # rises when a lot is bought) — set per offer in traders.yml / traders-templates.yml. false — all prices are fixed.
+  # rises when a lot is bought) — set per offer in shops/traders.yml / shops/traders-templates.yml. false — all prices are fixed.
   floating-prices: true
   buy-to-treasury: true
   sell-from-treasury: false
@@ -1390,9 +1409,9 @@ traders:
 # Ключи: /ibcase givekey <игрок> <шаблон> [кол-во] [virtual|item] — виртуальные (в базе) или предметом. Для магазина
 # и наград за донат используйте эту же команду. Игрок: /ibcase keys, /ibcase history.
 # Голограмма, кнопка или NPC открывают меню кейса: click case:<шаблон>, /ibe open <игрок> case:<шаблон>.
-# Что внутри, цены, привилегии (ranks) и магические тотемы — в cases-templates.yml; поставленные кейсы — в cases.yml.
+# Что внутри, цены, привилегии (ranks) и магические тотемы — в cases/cases-templates.yml; поставленные кейсы — в cases/cases.yml.
 # Здесь — настройки ПО УМОЛЧАНИЮ для всех кейсов. animation, menu-animation, effect, effect-color, above и hologram
-# можно задать и у каждого кейса в cases-templates.yml: если у кейса строка есть — берётся она, если нет — отсюда.
+# можно задать и у каждого кейса в cases/cases-templates.yml: если у кейса строка есть — берётся она, если нет — отсюда.
 # animation — анимация кейса на блоке:
 #   circle   — призы кружат над блоком и по одному исчезают, выпавший поднимается в центр (по умолчанию)
 #   spin     — предмет над блоком быстро сменяется, замедляется и останавливается на призе
@@ -1417,9 +1436,9 @@ traders:
 # Keys: /ibcase givekey <player> <template> [amount] [virtual|item] — virtual (database) or an item. Use the same command
 # for the shop and donation rewards. Players: /ibcase keys, /ibcase history.
 # A hologram, button or NPC opens a case menu: click case:<template>, /ibe open <player> case:<template>.
-# What is inside, prices, ranks and magic totems — in cases-templates.yml; placed cases — in cases.yml.
+# What is inside, prices, ranks and magic totems — in cases/cases-templates.yml; placed cases — in cases/cases.yml.
 # These are the DEFAULT settings for all cases. animation, menu-animation, effect, effect-color, above and hologram
-# can also be set for each case in cases-templates.yml: if the case has the line, it is used; if not — the one here.
+# can also be set for each case in cases/cases-templates.yml: if the case has the line, it is used; if not — the one here.
 # animation — the animation of a case on a block:
 #   circle   — prizes orbit above the block and vanish one by one, the dropped one rises to the middle (default)
 #   spin     — the item above the block changes fast, slows down and stops on the prize
@@ -1672,6 +1691,11 @@ seasons:
   aliases: [hof, seasons]
   keep-top: 10
   backup-before-wipe: true
+  # 1.5.1: перед вайпом вернуть деньги из заявок, ставок, срочных вкладов и наград за голову (и обнулить вместе с остальными), а чеки,
+  # выписанные на этой карте до вайпа, сделать недействительными. Иначе деньги можно «пронести» через вайп.
+  # 1.5.1: before a wipe return money from orders, bids, term deposits and bounties (to be reset with the rest) and void banknotes
+  # written on that map before the wipe. Otherwise money could be carried through the wipe.
+  clear-frozen: true
 
 # ----------------------------------------------------------------------------
 #  Перевод денег между картами / Moving money between maps
@@ -1823,7 +1847,7 @@ earnings:
 #  Шахты с обновлением руды / Refilling mines (только админы / admins only: ibeconomy.mine.admin)
 # ----------------------------------------------------------------------------
 # Зона, которая сама заново заполняется рудой: по таймеру (interval) или когда выкопано percent %.
-# Игроков внутри при обновлении поднимает наверх. Шахты хранятся в mines.yml.
+# Игроков внутри при обновлении поднимает наверх. Шахты хранятся в game/mines.yml.
 #
 # 1) Выделить место — любым способом:
 #    /ibmine wand — получить топорик: ЛКМ по блоку — угол 1, ПКМ — угол 2;
@@ -1843,7 +1867,7 @@ earnings:
 # Плейсхолдеры: %ibeco_mine_<имя>_reset% — до обновления, %ibeco_mine_<имя>_left% — сколько % осталось.
 #
 # A zone that refills with ore by itself: on a timer (interval) or when percent % is dug out.
-# Players inside are lifted to the top. Mines live in mines.yml.
+# Players inside are lifted to the top. Mines live in game/mines.yml.
 # 1) Select the area any way you like:
 #    /ibmine wand — get the axe: left click a block — corner 1, right click — corner 2;
 #    or the WorldEdit axe (//wand) when WorldEdit is installed — its selection is used automatically;
@@ -1861,8 +1885,8 @@ earnings:
 #    In copy mode percent counts the real blocks of the shape: air and empty spots inside the box don't count.
 # Placeholders: %ibeco_mine_<name>_reset% — time to refill, %ibeco_mine_<name>_left% — % left.
 #
-# Так выглядит шахта в mines.yml (можно править руками и сделать /ibe reload):
-# A mine in mines.yml looks like this (you can edit it by hand and run /ibe reload):
+# Так выглядит шахта в game/mines.yml (можно править руками и сделать /ibe reload):
+# A mine in game/mines.yml looks like this (you can edit it by hand and run /ibe reload):
 #   mines:
 #     hub:
 #       world: anarchy_hub
@@ -1912,8 +1936,8 @@ income-tax:
 # Плейсхолдеры: %ibeco_goal_<цель>_name|collected|target|left|percent|mine[_formatted|_short]%.
 #
 # Players chip in together: /goal — progress, /goal give <goal> <amount> — contribute.
-# Goals can also be made in game (saved to goals.yml): /goal create <id> <amount> [name], /goal addcmd <id> <command>,
-# /goal clearcmd <id>, /goal delete <id>. / Цели можно создавать и в игре (goals.yml): те же команды.
+# Goals can also be made in game (saved to game/goals.yml): /goal create <id> <amount> [name], /goal addcmd <id> <command>,
+# /goal clearcmd <id>, /goal delete <id>. / Цели можно создавать и в игре (game/goals.yml): те же команды.
 # When target is reached everyone gets a message and commands run (from the console). /goal reset <goal> — start again.
 # announce-from — announce contributions from this amount (0 — never).
 # Placeholders: %ibeco_goal_<goal>_name|collected|target|left|percent|mine[_formatted|_short]%.
@@ -2446,6 +2470,33 @@ auction:
   # Объявлять в чате карты новые лоты дороже announce-from / Announce new lots above announce-from in the map's chat
   announce: false
   announce-from: 1000
+  # 1.5.1: живой аукцион — раз в every-minutes сервер сам выставляет редкий лот на случайной карте, где есть min-players игроков.
+  # Ставки видны в чате: кнопки или /bid <сумма>. Деньги снимаются при ставке; перебили — сразу возвращаются. Деньги победителя
+  # уходят в казну. Лоты — в файле shops/live-auction.yml. Обычного аукциона это не касается.
+  # 1.5.1: the live auction — every every-minutes the server itself puts up a rare lot on a random map with min-players players.
+  # Bids are seen in chat: buttons or /bid <amount>. Money is taken with the bid; outbid — returned at once. The winner's money goes
+  # to the treasury. Lots are in shops/live-auction.yml. The ordinary auction is not affected.
+  live:
+    enabled: true
+    command: bid
+    aliases: [liveauction]
+    # maps — только на этих картах (пусто — на всех, кроме disabled-maps) / only on these maps (empty — all but disabled-maps)
+    maps: []
+    disabled-maps: [hub]
+    # валюта ставок (пусто — основная) / the bid currency (empty — primary)
+    currency: ""
+    every-minutes: 60
+    min-players: 2
+    duration-seconds: 120
+    # каждая ставка — не меньше чем на столько % выше / every bid is at least this % higher
+    step-percent: 5
+    # ставка в последние секунды продлевает торги / a bid in the last seconds extends the auction
+    extend-seconds: 10
+    # ставить прямо из хаба: деньги берутся с карты торгов, приз выдаётся при входе на неё; false — только на самой карте
+    # bid right from the hub: the money is that map's, the prize is handed over when the winner enters that map; false — only on the map itself
+    bids-from-hub: true
+    # сказать и игрокам других карт, что торги начались / also tell players of other maps that the auction started
+    announce-everywhere: true
 
 # ----------------------------------------------------------------------------
 #  Задания / Quests (1.4.0)
@@ -2727,10 +2778,10 @@ menu:
   columns: 2
   button-width: 150
   hide-unavailable: true
-  # 1.4.4: кнопка «≡ Главное меню» (компас) внизу слева в меню-сундуках функций: банк, история, админ-меню, магазины...
-  # Ведёт в тот раздел, откуда пришли (обычный или админский). false — без кнопки.
-  # 1.4.4: the "≡ Main menu" button (a compass) bottom-left in feature chest menus: bank, history, admin menu, shops...
-  # It leads to the section the player came from (normal or admin). false — no button.
+  # Кнопки возврата внизу меню функций: назад туда, откуда пришли (меню экономики, своё меню, раздел админа), и «≡ Главное меню».
+  # Открыли командой — ведёт в меню экономики. false — без кнопок.
+  # The way-back buttons at the bottom of feature menus: back where the player came from (the economy menu, a custom menu,
+  # the admin section) and "≡ Main menu". Opened by a command — to the economy menu. false — no buttons.
   home-button: true
   # 1.4.5: куда ведёт кнопка «≡ Главное меню» (и в /booster, /jobs, банке...): своё меню из menus/ (main — /ibm).
   # Нет такого меню или "" — в /ibmenu. Из раздела админа кнопка всегда ведёт в раздел админа.
@@ -2913,6 +2964,32 @@ menu:
       icon: BELL
       color: "&b"
       symbol: "✔"
+    # 1.5.1: достижения, коллекции, контракты, живой аукцион, моя статистика / achievements, collections, contracts, live auction, my stats
+    achievements:
+      action: achievements
+      icon: DIAMOND_HELMET
+      color: "&b"
+      symbol: "☆"
+    collections:
+      action: collections
+      icon: ITEM_FRAME
+      color: "&d"
+      symbol: "❖"
+    contracts:
+      action: contracts
+      icon: FLETCHING_TABLE
+      color: "&a"
+      symbol: "⚖"
+    liveauction:
+      action: liveauction
+      icon: GOLDEN_AXE
+      color: "&6"
+      symbol: "♪"
+    mystats:
+      action: mystats
+      icon: PAINTING
+      color: "&f"
+      symbol: "Σ"
     jobs:
       action: jobs
       icon: IRON_PICKAXE
@@ -3251,7 +3328,7 @@ jobs:
 #   /ibstatue move <имя>, /ibstatue remove <имя> (podium — сразу все три), /ibstatue list, /ibstatue update
 # Валюта по умолчанию — основная; карта — пусто или "-" — карта, где стоит статуя. style: stand — стойка, head — большая голова.
 # lines — надпись: {color} цвет места (colors), {place}, {name}, {amount}, {currency}, {map}, {t:ключ}. Скин берётся из heads.yml
-# (запоминается, когда игрок заходит), поэтому работает и в оффлайн-режиме. Статуи — в statues.yml.
+# (запоминается, когда игрок заходит), поэтому работает и в оффлайн-режиме. Статуи — в holograms/statues.yml.
 #
 # A statue is an armour stand (1st place gold, 2nd iron, 3rd bronze) with the skin of the player in that top place and a label.
 # Stand on the spot and look towards where players come from:
@@ -3261,7 +3338,7 @@ jobs:
 #   /ibstatue move <name>, /ibstatue remove <name> (a podium — all three), /ibstatue list, /ibstatue update
 # The currency defaults to primary; map — empty or "-" — the statue's map. style: stand — an armour stand, head — a big head.
 # lines — the label: {color} the place colour (colors), {place}, {name}, {amount}, {currency}, {map}, {t:key}. The skin comes from
-# heads.yml (remembered when the player joins), so it works in offline mode too. Statues are kept in statues.yml.
+# heads.yml (remembered when the player joins), so it works in offline mode too. Statues are kept in holograms/statues.yml.
 top-statues:
   enabled: true
   command: ibstatue
@@ -3337,19 +3414,19 @@ menu-items:
 # ============================================================================
 # Наборы (киты) / Kits — 1.4.6–1.4.7
 # ============================================================================
-# Сами наборы — в отдельном файле plugins/IBEconomy/kits.yml (там описана каждая настройка и есть примеры).
+# Сами наборы — в отдельном файле plugins/IBEconomy/game/kits.yml (там описана каждая настройка и есть примеры).
 # Здесь — только общие настройки. Наборы выдаются при входе (on-join), командой /ibkit <набор> и кликом по голограмме,
 # NPC или кнопке меню (действие kit:<набор>). Перезарядка, цена, право, миры, отдельно на каждой карте.
 # Плейсхолдеры: %ibeco_kit_<набор>% — сколько ждать («Готово»), %ibeco_kit_<набор>_ready% — true/false.
 # Админ: /ibkits list | give | reset | reload | import cmi (перенести киты CMI). Право ibeconomy.kits.admin.
-# Если в 1.4.6 вы прописали наборы здесь (join-kits.kits), при запуске 1.4.7 они сами переедут в kits.yml.
+# Если в 1.4.6 вы прописали наборы здесь (join-kits.kits), при запуске 1.4.7 они сами переедут в game/kits.yml.
 #
-# The kits themselves live in plugins/IBEconomy/kits.yml (every option is described there, with examples).
+# The kits themselves live in plugins/IBEconomy/game/kits.yml (every option is described there, with examples).
 # Here — only the general settings. Kits are given on join (on-join), with /ibkit <kit> and by clicking a hologram,
 # NPC or menu button (the action kit:<kit>). Cooldown, price, permission, worlds, separately on every map.
 # Placeholders: %ibeco_kit_<kit>% — time left ("Ready"), %ibeco_kit_<kit>_ready% — true/false.
 # Admin: /ibkits list | give | reset | reload | import cmi (move CMI kits over). Permission ibeconomy.kits.admin.
-# If you wrote kits here in 1.4.6 (join-kits.kits), 1.4.7 moves them to kits.yml by itself on start.
+# If you wrote kits here in 1.4.6 (join-kits.kits), 1.4.7 moves them to game/kits.yml by itself on start.
 join-kits:
   enabled: true
   # проверять наборы «при входе» и при смене мира / check "on join" kits on world change too
@@ -3411,7 +3488,7 @@ orders:
 # ============================================================================
 # Сервер покупает и продаёт предметы по живой цене: покупают — цена растёт, продают — падает, потом сама возвращается к базовой.
 #   /market — меню с графиками (кнопка есть и в /ah);  /market buy <предмет> <кол-во>;  /market sell <предмет> <кол-во|all>
-# Товары и их цены — в файле exchange-market.yml (или в игре: /ibe editor → Биржа).
+# Товары и их цены — в файле shops/exchange-market.yml (или в игре: /ibe editor → Биржа).
 # Как устроена защита от «печати денег»:
 #   • купить и сразу продать всегда в минус: между ценами покупки и продажи разница spread-percent;
 #   • цена ходит только между min-percent и max-percent от базовой. Базовая (auto) = цена /sell × sell-price-multiplier.
@@ -3421,7 +3498,7 @@ orders:
 #
 # The server buys and sells items at a living price: buying raises it, selling lowers it, then it drifts back to the base.
 #   /market — a menu with charts (there is a button in /ah too);  /market buy <item> <amount>;  /market sell <item> <amount|all>
-# Goods and their prices are in exchange-market.yml (or in game: /ibe editor → Market).
+# Goods and their prices are in shops/exchange-market.yml (or in game: /ibe editor → Market).
 # How it is protected from "printing money":
 #   • buying and selling right back always loses: the buy and sell prices differ by spread-percent;
 #   • the price only moves between min-percent and max-percent of the base. The base (auto) = the /sell price × sell-price-multiplier.
@@ -3497,21 +3574,21 @@ player-shops:
 # ============================================================================
 #  Сундук-скупщик и жезл продажи / Seller chest and sell wand — 1.5.0
 # ============================================================================
-# Сундук-скупщик раз в interval-seconds сам продаёт то, что в него положили (или принесли воронки), по ценам prices.yml (/sell).
+# Сундук-скупщик раз в interval-seconds сам продаёт то, что в него положили (или принесли воронки), по ценам shops/prices.yml (/sell).
 # Жезл: ПКМ по любому своему сундуку — продать содержимое. Работают, только пока хозяин в сети.
 # daily-limit — ЖЁСТКИЙ предел денег в день, общий на все сундуки и жезл игрока: «без лимита» тут нет специально — иначе
 #   ферма железа за ночь обесценит экономику. Предметы сверх лимита остаются в сундуке до завтра.
 #   /sellchest — мой лимит и сундуки;  /sellchest buy, /sellwand buy — купить;  /sellchest give <ник> [кол-во],
 #   /sellwand give <ник> [использований, 0 — бесконечно] — выдать (право ibeconomy.sellchest.admin).
-# Цены продажи меняются в prices.yml или в игре: /ibe editor → Цены.
+# Цены продажи меняются в shops/prices.yml или в игре: /ibe editor → Цены.
 #
-# The seller chest sells whatever is put into it (or brought by hoppers) every interval-seconds at prices.yml (/sell) prices.
+# The seller chest sells whatever is put into it (or brought by hoppers) every interval-seconds at shops/prices.yml (/sell) prices.
 # The wand: right-click any chest you may open — its contents are sold. Both work only while the owner is online.
 # daily-limit is a HARD daily cap shared by all chests and the wand of a player: there is no "unlimited" on purpose —
 #   otherwise an iron farm would ruin the economy overnight. Items above the limit stay in the chest until tomorrow.
 #   /sellchest — my limit and chests;  /sellchest buy, /sellwand buy — buy one;  /sellchest give <player> [amount],
 #   /sellwand give <player> [uses, 0 — unlimited] — hand out (permission ibeconomy.sellchest.admin).
-# Sale prices are changed in prices.yml or in game: /ibe editor → Prices.
+# Sale prices are changed in shops/prices.yml or in game: /ibe editor → Prices.
 sell-chests:
   enabled: true
   command: sellchest
@@ -3779,3 +3856,134 @@ dupe-watch:
   mark-items:
     enabled: false
     items: [ELYTRA, TRIDENT, MACE, NETHERITE_SWORD, NETHERITE_PICKAXE, NETHERITE_AXE, NETHERITE_HELMET, NETHERITE_CHESTPLATE, NETHERITE_LEGGINGS, NETHERITE_BOOTS]
+
+# ============================================================================
+#  Достижения / Achievements — 1.5.1
+# ============================================================================
+# Одноразовые цели с наградой, отдельно на каждой карте; на картах из disabled-maps (хаб) не засчитываются.
+#   /achievements — меню;  /achievements <карта> — достижения другой карты;  /achievements reset <ник> [карта] — начать заново (админ)
+# Сам список — в файле game/achievements.yml. Засчитываются ТОЛЬКО события после обновления.
+# One-time goals with a reward, separate on every map; nothing counts on disabled-maps (the hub).
+#   /achievements — the menu;  /achievements <map> — another map's;  /achievements reset <player> [map] — start over (admin)
+# The list itself is in game/achievements.yml. Only what happens after the update counts.
+achievements:
+  enabled: true
+  command: achievements
+  aliases: [ach]
+  disabled-maps: [hub]
+  # сказать игрокам карты, что кто-то получил достижение / tell the map's players when someone gets an achievement
+  broadcast: true
+  # начинать заново после вайпа денег этой карты / start over after that map's money wipe
+  reset-on-wipe: false
+
+# ============================================================================
+#  Коллекции / Collections — 1.5.1
+# ============================================================================
+# Собери набор предметов (рыба, руды, цветы...) и сдай его — получишь деньги и ключ. У каждой карты свои коллекции и свой прогресс.
+#   /collections — меню: клик по предмету или «Сдать всё» забирает нужное из инвентаря;  /collections <карта> — посмотреть другую карту
+# Сами коллекции — в файле game/collections.yml (готовые — для Анархии и Выживания).
+# Gather a set of items (fish, ores, flowers...) and hand it in for money and a key. Every map has its own collections and progress.
+#   /collections — the menu: a click on an item or "Hand in all" takes what is needed;  /collections <map> — view another map
+# The collections are in game/collections.yml (ready ones — for Anarchy and Survival).
+collections:
+  enabled: true
+  command: collections
+  aliases: [collection]
+  disabled-maps: [hub]
+  broadcast: true
+  reset-on-wipe: false
+
+# ============================================================================
+#  Контракты сервера / Server contracts — 1.5.1
+# ============================================================================
+# «Сдать 5000 железа за 24 часа»: сдаёт вся карта вместе, награда делится по вкладу каждого.
+#   /contracts — меню: клик — сдать 64, Shift+клик — всё;  /contracts <карта> — посмотреть другую карту
+#   админу: /ibe editor → Контракты (создать мышкой);  /contracts start <заготовка|random> [карта];  /contracts stop <номер>
+# Заготовки — в файле game/contracts.yml. auto — плагин сам берёт случайную заготовку, когда прошлый контракт закончился.
+# "Hand in 5000 iron in 24 hours": the whole map works together, the reward is split by contribution.
+#   /contracts — the menu: click — hand in 64, Shift+click — everything;  /contracts <map> — view another map
+#   for admins: /ibe editor → Contracts (create with the mouse);  /contracts start <preset|random> [map];  /contracts stop <id>
+# Presets are in game/contracts.yml. auto — the plugin picks a random preset itself when the last contract ends.
+contracts:
+  enabled: true
+  command: contracts
+  aliases: [contract]
+  disabled-maps: [hub]
+  auto:
+    enabled: true
+    # перерыв между контрактами карты / the break between a map's contracts
+    pause-minutes: 60
+    # начинать, когда на карте есть хотя бы столько игроков / start only with at least this many players on the map
+    min-players: 1
+  # сколько контрактов на карте одновременно / how many contracts a map may have at once
+  max-active: 3
+  # награда «auto» = цена /sell × количество × это число / an "auto" reward = the /sell price × amount × this number
+  auto-reward-multiplier: 1.5
+  # не успели — заплатить за сданную часть / out of time — pay for the part that was handed in
+  pay-partial: true
+  # вещи и команды награды (ключ) — тем, кто сдал не меньше этого % / items and commands (a key) — to those with at least this %
+  bonus-min-percent: 5
+  # один игрок может сдать не больше этого % контракта (100 — без ограничения) / one player's most, % of a contract (100 — no limit)
+  max-share-percent: 100
+  announce: true
+  # напомнить за столько минут до конца (0 — не напоминать) / remind this many minutes before the end (0 — no reminder)
+  warn-minutes: 60
+
+# ============================================================================
+#  Моя статистика / My stats — 1.5.1
+# ============================================================================
+# /mystats [day|week|month] [карта] — откуда пришли и куда ушли деньги, со столбиками. Админу: /mystats <ник>. Каждая операция — в /history.
+# /mystats [day|week|month] [map] — where the money came from and went, with bars. For admins: /mystats <player>. Every entry — /history.
+my-stats:
+  enabled: true
+  command: mystats
+  aliases: [moneystats]
+
+# ============================================================================
+#  Ежедневный отчёт в Discord / Daily Discord report — 1.5.1
+# ============================================================================
+# Раз в день: сколько денег на сервере, сколько появилось и исчезло, откуда, кто богаче всех. Нужен вебхук (раздел discord).
+# /ibe report — показать сейчас;  /ibe report discord — и отправить.
+# Once a day: how much money there is, how much was created and destroyed, from where, who is the richest. Needs the webhook (discord).
+# /ibe report — show it now;  /ibe report discord — and send it.
+daily-report:
+  enabled: false
+  at: "21:00"
+  # какие валюты (пусто — все) / which currencies (empty — all)
+  currencies: []
+  # сколько богатейших на каждой карте / how many of the richest on every map
+  top: 3
+
+# ============================================================================
+#  Вайп денег по расписанию / Scheduled money wipe — 1.5.1
+# ============================================================================
+# ВНИМАНИЕ: обнуляет балансы на картах из maps. Миры и вещи не трогаются. То же, что /ibe reset: сначала копия и сезон в зал славы
+# (голограмма прошлых сезонов работает), потом обнуление, потом награды лучшим.
+#   when: "monthly 1 18:00" — 1-го числа;  "weekly friday 18:00" — по пятницам;  "once 2027-01-15 18:00" — один раз. Время сервера.
+# rewards — место: награда (money, currency, items, commands). Не на этой карте — вещи и команды выдадутся, когда игрок на неё зайдёт.
+# WARNING: resets balances on the maps in "maps". Worlds and items are not touched. The same as /ibe reset: first a backup and the
+# season for the hall of fame (the hologram of past seasons works), then the reset, then prizes for the best.
+#   when: "monthly 1 18:00" — on the 1st;  "weekly friday 18:00" — on Fridays;  "once 2027-01-15 18:00" — once. Server time.
+# rewards — place: prize (money, currency, items, commands). Not on that map — items and commands are given when the player enters it.
+wipe-schedule:
+  enabled: false
+  when: "monthly 1 18:00"
+  maps: [anarchy]
+  currency: ""
+  # сколько денег останется у каждого / how much money everyone keeps
+  amount: 0
+  # предупредить всех за столько минут / warn everyone this many minutes before
+  warn-minutes: [1440, 60, 10, 1]
+  rewards:
+    1:
+      money: 5000
+      commands: ["ibcase givekey %player% donate 1"]
+      text: "{key:donate}"
+    2:
+      money: 3000
+      commands: ["ibcase givekey %player% rare 2"]
+      text: "2 × {key:rare}"
+    3:
+      money: 1500
+      commands: ["ibcase givekey %player% rare 1"]
+      text: "{key:rare}"

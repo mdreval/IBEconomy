@@ -35,7 +35,7 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 - [Novo na 1.5.0: pedidos, bolsa, lojas, baú vendedor, comandos pagos, votos](#v150)
 - [Promoções da loja e preços do /sell](#promotions)
 - [Arquivos de moedas](#currency-files)
-- [prices.yml e shop.yml](#prices-and-shop)
+- [shops/prices.yml e shops/shop.yml](#prices-and-shop)
 
 <a id="before-you-start"></a>
 ## Antes de começar
@@ -59,11 +59,11 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 | `config.yml` | Todas as configurações (este guia). |
 | `currencies/*.yml` | Um arquivo por moeda: `dollars.yml`, `rubies.yml`. Veja [Arquivos de moedas](#currency-files). |
 | `lang/*.yml` | Todas as mensagens em 10 idiomas. Qualquer texto pode ser editado; linhas que faltam são adicionadas ao iniciar. |
-| `prices.yml` | Preços para `/sell` e placas `[SellAll]`. |
-| `shop.yml` | Itens da loja de doações `/donateshop`. |
-| `mines.yml`, `holograms.yml`, `goals.yml` | Minas, hologramas e metas do servidor criados no jogo. Pode editar à mão e fazer `/ibe reload`. |
-| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Modelos de hologramas (textos, cores, animações) · comerciantes, seus itens e modelos. `traders-state.yml` guarda o estoque. Modelos: `traders-templates.yml`, comerciantes colocados: `traders.yml`. |
-| `cases-templates.yml`, `cases.yml` | Modelos de caixas (prêmios, preços, ranks, totens mágicos) · caixas colocadas. |
+| `shops/prices.yml` | Preços para `/sell` e placas `[SellAll]`. |
+| `shops/shop.yml` | Itens da loja de doações `/donateshop`. |
+| `game/mines.yml`, `holograms/holograms.yml`, `game/goals.yml` | Minas, hologramas e metas do servidor criados no jogo. Pode editar à mão e fazer `/ibe reload`. |
+| `holograms/holograms-templates.yml`, `shops/traders-templates.yml`, `shops/traders.yml` | Modelos de hologramas (textos, cores, animações) · comerciantes, seus itens e modelos. `traders-state.yml` guarda o estoque. Modelos: `shops/traders-templates.yml`, comerciantes colocados: `shops/traders.yml`. |
+| `cases/cases-templates.yml`, `cases/cases.yml` | Modelos de caixas (prêmios, preços, ranks, totens mágicos) · caixas colocadas. |
 | `data.db` | O banco SQLite (saldos, histórico, proteções...). Não editar. |
 | `backups/` | Backups de saldos `balances-<data>.csv`. |
 | `web-token.txt` | Token de acesso ao painel web. |
@@ -338,7 +338,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 <a id="selling-and-shops"></a>
 ## Venda, loja de doações, assinaturas, moedas, clãs
 
-**Venda ao servidor** — `/sell hand|all|<item>`, `/worth [item]`. Os preços ficam em `prices.yml`.
+**Venda ao servidor** — `/sell hand|all|<item>`, `/worth [item]`. Os preços ficam em `shops/prices.yml`.
 
 | Configuração | Padrão | O que faz |
 |---|---|---|
@@ -356,7 +356,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `sell.floating.min-percent` | `30` | ...mas não abaixo desta porcentagem do base. |
 | `sell.floating.recover-percent-per-hour` | `10` | Os preços se recuperam a cada hora. |
 
-**Loja de doações** — `/donateshop`, um menu de `shop.yml` que executa comandos do console.
+**Loja de doações** — `/donateshop`, um menu de `shops/shop.yml` que executa comandos do console.
 
 | Configuração | Padrão | O que faz |
 |---|---|---|
@@ -449,7 +449,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 <a id="signs-holograms-greeting"></a>
 ## Placas, hologramas, top público, boas-vindas, atualizações
 
-**Placas.** A linha 1 é a etiqueta. `[Buy]` — comprar do servidor, `[Sell]` — vender ao servidor (admins criam). `[Trade]` num baú — loja de jogador. `[SellAll]` — vende todo o inventário pelos preços de `prices.yml`. Linha 2 — quantidade, linha 3 — item (`hand` — o da mão), linha 4 — preço (`100`, `100 rubies`, para `[Trade]` `B 100 : S 60`).
+**Placas.** A linha 1 é a etiqueta. `[Buy]` — comprar do servidor, `[Sell]` — vender ao servidor (admins criam). `[Trade]` num baú — loja de jogador. `[SellAll]` — vende todo o inventário pelos preços de `shops/prices.yml`. Linha 2 — quantidade, linha 3 — item (`hand` — o da mão), linha 4 — preço (`100`, `100 rubies`, para `[Trade]` `B 100 : S 60`).
 
 | Configuração | Padrão | O que faz |
 |---|---|---|
@@ -458,7 +458,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | Etiquetas da linha 1. |
 | `signs.colors.*` | `&1` | Cor da etiqueta. |
 
-**Hologramas** — integrados (TextDisplay, 1.19.4+). `/ibholo create [nome] <modelo> [argumento]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Modelos, textos, cores e animações estão em `holograms-templates.yml` (o arquivo explica cada opção); os hologramas colocados, em `holograms.yml`.
+**Hologramas** — integrados (TextDisplay, 1.19.4+). `/ibholo create [nome] <modelo> [argumento]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Modelos, textos, cores e animações estão em `holograms/holograms-templates.yml` (o arquivo explica cada opção); os hologramas colocados, em `holograms/holograms.yml`.
 
 | Configuração | Padrão | O que faz |
 |---|---|---|
@@ -473,7 +473,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `holograms.height` | `1.2` | Quantos blocos acima dos seus pés um holograma novo é colocado. |
 | `holograms.separator` | `"&8&m       …"` | A linha `{line}` nos modelos. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Quais operações contam como ganhos para `week` e `day`. Adicione `PAY_IN` para contar também transferências. |
-| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — um fundo sob o texto, `lines` — uma faixa por linha, `none` — sem fundo; o espaço entre faixas em partes de linha. `padding-top`/`padding-bottom` aceitam frações (0.5). Por holograma: `/ibholo set <nome> background-mode|line-spacing|padding-top <valor>`. [Hologramas próprios](GUIDE.pt.md#holograms). |
+| `holograms/holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — um fundo sob o texto, `lines` — uma faixa por linha, `none` — sem fundo; o espaço entre faixas em partes de linha. `padding-top`/`padding-bottom` aceitam frações (0.5). Por holograma: `/ibholo set <nome> background-mode|line-spacing|padding-top <valor>`. [Hologramas próprios](GUIDE.pt.md#holograms). |
 
 **Top público** — uma página web para jogadores: top geral, semanal e diário. Sem login.
 
@@ -609,7 +609,7 @@ Não afeta: `ibeconomy.deathloss.exempt`; o seguro pode cobrir.
 | `mines.auto-pickup` | `true` | O que cai vai direto para o inventário de quem quebrou; o que não cabe fica no chão só para ele. |
 | `mines.auto-pickup-exp` | `true` | A experiência do minério também vai direto para ele. |
 
-Cada mina em `mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — sem temporizador), `reset-percent` (encher quando tanto foi minerado).
+Cada mina em `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — sem temporizador), `reset-percent` (encher quando tanto foi minerado).
 
 <a id="more-features"></a>
 ## Imposto de renda, metas, indicações, seguro, empréstimos entre jogadores, proteção contra contas alternativas, códigos promo, Bedrock
@@ -770,7 +770,7 @@ Configurações dentro de cada mapa (valor da anarquia / valor da sobrevivência
 <a id="traders"></a>
 ## Comerciantes (NPC)
 
-Comerciantes próprios sem outros plugins: `/ibtrader create <id> [modelo|mob]`. Comerciantes e itens são salvos em `traders.yml` — lá cada configuração de item é explicada (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Os modelos ficam em `traders-templates.yml`: lá nomes e subtítulos são chaves como `{t:trader-preset-farmer}` e aparecem no idioma do servidor (`language`), então ao trocar o idioma os comerciantes se traduzem sozinhos. Desde 1.3.1 um `traders.yml` antigo é dividido sozinho ao iniciar: os comerciantes colocados ficam, modelos próprios e alterados vão para `traders-templates.yml` e uma cópia fica como `traders.yml.1.3.0.bak`.
+Comerciantes próprios sem outros plugins: `/ibtrader create <id> [modelo|mob]`. Comerciantes e itens são salvos em `shops/traders.yml` — lá cada configuração de item é explicada (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Os modelos ficam em `shops/traders-templates.yml`: lá nomes e subtítulos são chaves como `{t:trader-preset-farmer}` e aparecem no idioma do servidor (`language`), então ao trocar o idioma os comerciantes se traduzem sozinhos. Desde 1.3.1 um `shops/traders.yml` antigo é dividido sozinho ao iniciar: os comerciantes colocados ficam, modelos próprios e alterados vão para `shops/traders-templates.yml` e uma cópia fica como `shops/traders.yml.1.3.0.bak`.
 
 | Configuração | Padrão | O que faz |
 |---|---|---|
@@ -781,7 +781,7 @@ Comerciantes próprios sem outros plugins: `/ibtrader create <id> [modelo|mob]`.
 | `traders.animations` | `true` | Nome animado acima da cabeça. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animação do nome (`none` — fixo). |
 | `traders.label-background` | `"#90101018"` | Fundo do nome (`#AARRGGBB`, `none`). |
-| `traders.label-template` | `trader` | 1.4.1: o modelo de holograma do rótulo sobre os comerciantes (`holograms-templates.yml`): linhas, largura, fundo, tamanho, moldura, linhas pessoais. Próprio de um comerciante: `/ibtrader set <id> label <modelo>`. `""` — o rótulo simples (os dois ajustes acima). |
+| `traders.label-template` | `trader` | 1.4.1: o modelo de holograma do rótulo sobre os comerciantes (`holograms/holograms-templates.yml`): linhas, largura, fundo, tamanho, moldura, linhas pessoais. Próprio de um comerciante: `/ibtrader set <id> label <modelo>`. `""` — o rótulo simples (os dois ajustes acima). |
 | `traders.buy-to-treasury` | `true` | O dinheiro das compras vai para o tesouro. |
 | `traders.sell-from-treasury` | `false` | `true` — o tesouro paga o que o comerciante compra (sem dinheiro — sem negócio); `false` — dinheiro novo, como `/sell`. |
 
@@ -790,7 +790,7 @@ Permissões: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.us
 <a id="cases"></a>
 ## Caixas
 
-Caixas próprias sem outros plugins: `/ibcase create <id> <modelo>` transforma em caixa o bloco para o qual você olha. Caixas colocadas são salvas em `cases.yml`; modelos em `cases-templates.yml`: o conteúdo (`rewards` com `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), o preço (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` e as seções `rarities`, `ranks` (grupos do LuckPerms com `weight`) e `totems` mágicos. Nomes `{t:key}` seguem o `language` do servidor. Chaves: `/ibcase givekey <jogador> <modelo> [quantidade] [virtual|item]`.
+Caixas próprias sem outros plugins: `/ibcase create <id> <modelo>` transforma em caixa o bloco para o qual você olha. Caixas colocadas são salvas em `cases/cases.yml`; modelos em `cases/cases-templates.yml`: o conteúdo (`rewards` com `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), o preço (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` e as seções `rarities`, `ranks` (grupos do LuckPerms com `weight`) e `totems` mágicos. Nomes `{t:key}` seguem o `language` do servidor. Chaves: `/ibcase givekey <jogador> <modelo> [quantidade] [virtual|item]`.
 
 | Configuração | Padrão | O que faz |
 |---|---|---|
@@ -813,9 +813,9 @@ Caixas próprias sem outros plugins: `/ibcase create <id> <modelo>` transforma e
 | `cases.above` | `none` | Sobre a caixa: `none` (só texto) · `key` · `preview` (prêmios em sequência). |
 | `cases.effect` / `effect-color` | `ring` / `""` | Partículas ao redor de uma caixa: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; cor `#RRGGBB`. |
 
-`animation`, `menu-animation` são padrões; `animation`, `effect`, `effect-color`, `above` e `hologram` podem ser definidos para cada caixa em `cases-templates.yml` — a linha da caixa vale.
+`animation`, `menu-animation` são padrões; `animation`, `effect`, `effect-color`, `above` e `hologram` podem ser definidos para cada caixa em `cases/cases-templates.yml` — a linha da caixa vale.
 
-**Prêmios próprios de um mapa (1.5.0):** `maps` dentro de uma caixa em `cases-templates.yml`. `maps: {}` — prêmios comuns em todo lugar. O nome do mapa é um grupo de `world-groups`, seu nome curto ou o nome de um mundo; um nome desconhecido gera aviso no console. Por comando: `/ibcase template map donate here copy|empty|reset` e `/ibcase addprize`. → [Uma caixa, prêmios próprios em cada mapa (1.5.0)](GUIDE.pt.md#case-maps)
+**Prêmios próprios de um mapa (1.5.0):** `maps` dentro de uma caixa em `cases/cases-templates.yml`. `maps: {}` — prêmios comuns em todo lugar. O nome do mapa é um grupo de `world-groups`, seu nome curto ou o nome de um mundo; um nome desconhecido gera aviso no console. Por comando: `/ibcase template map donate here copy|empty|reset` e `/ibcase addprize`. → [Uma caixa, prêmios próprios em cada mapa (1.5.0)](GUIDE.pt.md#case-maps)
 
 Permissões: `ibeconomy.case.admin` (OP) — criar caixas, chaves e totens; `ibeconomy.case.use` (todos) — abrir. Operações de dinheiro no histórico: `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND`. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<modelo>`), `%ibeco_cases_opened%`.
 
@@ -982,7 +982,7 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 | `menu.columns` | `2` | Botões por linha na janela (1-4). |
 | `menu.button-width` | `150` | Largura do botão na janela. |
 | `menu.hide-unavailable` | `true` | Esconder botões de funções desligadas. |
-| `menu.home-button` | `true` | Botão «≡ Menu principal» (bússola) no canto inferior esquerdo dos menus baú; volta à seção de origem. 1.4.4. |
+| `menu.home-button` | `true` | Em baixo nos menus: **voltar** para onde o jogador estava (menu de economia, menu próprio, secção **Admin**) e **≡ Menu principal**. Aberto por comando ou holograma — voltar leva ao menu de economia. |
 | `menu.home-menu` | `main` | Para onde leva «≡ Menu principal»: um menu de `menus/` (`main` — `/ibm`); `""` ou sem esse menu — `/ibmenu`. O botão `main-menu` em `menu.buttons` abre-o a partir do `/ibmenu`. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Mundo para `[action] hub` quando não há comando `/hub` (sem diferenciar maiúsculas). `hub-use-command: false` — sempre para este mundo. 1.4.5. |
 | `menu.dialog-screens` | `true` | Janelas também para funções (1.21.6+): banco, depósitos, câmbio, loteria, seguro, recompensas, contas compartilhadas, metas, recompensa diária, top. `false` — baús e chat antigos. |
@@ -1077,7 +1077,7 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 <a id="join-kits"></a>
 ## Kits: ao entrar, por comando e por clique (1.4.6–1.4.7)
 
-[Como fica](GUIDE.pt.md#join-kits). Os kits ficam em `plugins/IBEconomy/kits.yml`; cada opção é descrita no início do arquivo.
+[Como fica](GUIDE.pt.md#join-kits). Os kits ficam em `plugins/IBEconomy/game/kits.yml`; cada opção é descrita no início do arquivo.
 
 | Opção | Padrão | O que faz |
 |---|---|---|
@@ -1091,13 +1091,13 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 | Ajuste | Padrão | O que faz |
 |---|---|---|
 | `sell.floating.per-map` | `true` | Cada mapa tem seu próprio preço flutuante do `/sell`: o trigo vendido na Anarquia fica mais barato só na Anarquia. `false` — um preço para todos os mapas. |
-| `shop.yml`: `sale: {percent, until}` | — | Um desconto num item até uma data (`"2026-12-31 23:59"`, vazio — sem fim); o preço antigo aparece riscado. |
-| `shop.yml`: `stock` | — | Quantas unidades o servidor inteiro pode comprar; a descrição mostra o que resta e depois «Esgotado». |
-| `shop.yml`: `daily-deal: {percent}` | — | Um item da loja por dia (o mesmo para todos) é o item do dia com esse desconto. |
+| `shops/shop.yml`: `sale: {percent, until}` | — | Um desconto num item até uma data (`"2026-12-31 23:59"`, vazio — sem fim); o preço antigo aparece riscado. |
+| `shops/shop.yml`: `stock` | — | Quantas unidades o servidor inteiro pode comprar; a descrição mostra o que resta e depois «Esgotado». |
+| `shops/shop.yml`: `daily-deal: {percent}` | — | Um item da loja por dia (o mesmo para todos) é o item do dia com esse desconto. |
 
 Os descontos não se somam: vale o maior entre a promoção, o item do dia, o desconto de rank e o do [evento](#economy-events). [Como fica](GUIDE.pt.md#donation-shop).
 
-**Atualizar da 1.3.x.** `config-version` agora é `12` (1.4.0). No primeiro início, as seções `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` e `treasury.collect.auction` são adicionadas ao `config.yml` com comentários; seus valores não são tocados. Os novos modelos de hologramas (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) e de comerciantes entram em `holograms-templates.yml` e `traders-templates.yml` no início e no `/ibe reload`. Para a versão nova de um modelo que você já tem, apague-o do arquivo e use `/ibe reload`. **Desde a 1.4.1** (`config-version: 13`) o primeiro início também repara os arquivos uma vez: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` e `cases-templates.yml` recebem a ordem e os comentários de uma instalação nova, cada ajuste que falta é adicionado (suas listas — mapas, missões, níveis, eventos, escadas de ranks, lojas — não são tocadas), valores vazios onde deveria haver `false` voltam a `false` e a velha seção `coinflip:` é removida. Seus valores ficam; uma cópia de cada arquivo alterado é salva como `*.before-1.4.1`.
+**Atualizar da 1.3.x.** `config-version` agora é `12` (1.4.0). No primeiro início, as seções `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` e `treasury.collect.auction` são adicionadas ao `config.yml` com comentários; seus valores não são tocados. Os novos modelos de hologramas (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) e de comerciantes entram em `holograms/holograms-templates.yml` e `shops/traders-templates.yml` no início e no `/ibe reload`. Para a versão nova de um modelo que você já tem, apague-o do arquivo e use `/ibe reload`. **Desde a 1.4.1** (`config-version: 13`) o primeiro início também repara os arquivos uma vez: `config.yml`, `shops/shop.yml`, `holograms/holograms-templates.yml`, `shops/traders-templates.yml` e `cases/cases-templates.yml` recebem a ordem e os comentários de uma instalação nova, cada ajuste que falta é adicionado (suas listas — mapas, missões, níveis, eventos, escadas de ranks, lojas — não são tocadas), valores vazios onde deveria haver `false` voltam a `false` e a velha seção `coinflip:` é removida. Seus valores ficam; uma cópia de cada arquivo alterado é salva como `*.before-1.4.1`.
 
 <a id="v150"></a>
 ## Novo na 1.5.0: pedidos, bolsa, lojas, baú vendedor, comandos pagos, votos
@@ -1118,7 +1118,7 @@ Os descontos não se somam: vale o maior entre a promoção, o item do dia, o de
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Rapidez com que volta ao base; movimento aleatório por hora. |
 | `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Ganho diário por jogador na bolsa (escada de permissões, 0 — sem limite); máximo de unidades por negócio. |
 | `market.per-map / disabled-maps` | `true / [hub]` | Preços próprios em cada mapa; mapas sem bolsa. |
-| `exchange-market.yml`: `goods` | `auto` | Produtos: `auto`, um número ou `{price, min-percent, max-percent, step}`. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Produtos: `auto`, um número ou `{price, min-percent, max-percent, step}`. |
 | `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Vitrine sobre o baú: liga/desliga, etiqueta de preço, esconder vazias, altura, tamanho, distância. |
 | `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleporte pelo `/findshop` (também exige a permissão); recarga. |
 | `player-shops.show-coordinates / my-command` | `true / myshops` | Coordenadas no `/findshop`; o comando das suas lojas. |
@@ -1140,9 +1140,72 @@ Os descontos não se somam: vale o maior entre a promoção, o item do dia, o de
 | `dupe-watch.freeze / mark-items.enabled` | `false / false` | Congelar o dinheiro do jogador no alerta; números ocultos em itens valiosos não empilháveis. |
 | `income-tax.types` | `[…, JOB, CHEST_SELL]` | Agora o salário das profissões e o baú vendedor também são tributados (entram sozinhos na sua lista). |
 
+<a id="v151"></a>
+## Novo na 1.5.1: conquistas, coleções, contratos, leilão ao vivo, presentes, wipe
+
+[Conquistas](GUIDE.pt.md#achievements) · [Coleções](GUIDE.pt.md#collections) · [Contratos do servidor](GUIDE.pt.md#contracts) · [Leilão ao vivo](GUIDE.pt.md#live-auction) · [Minhas estatísticas](GUIDE.pt.md#my-stats) · [Presentes da loja de doações](GUIDE.pt.md#gifts) · [Caixas com o mouse](GUIDE.pt.md#case-editor) · [Verificar as configurações](GUIDE.pt.md#doctor) · [Lojas do ShopGUI+ e EconomyShopGUI](GUIDE.pt.md#shop-import) · [Gerência pelo site e relatório no Discord](GUIDE.pt.md#web-manage) · [Wipe de dinheiro agendado](GUIDE.pt.md#wipe-schedule) · [Arquivos em pastas, hologramas, placeholders](GUIDE.pt.md#v151-files)
+
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | Liga/desliga, o comando e seus aliases. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Moedas dos pedidos; mapas sem pedidos. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Horas até o pedido fechar e o dinheiro voltar; máximo de itens por pedido. |
+| `orders.tax / limits` | `5 / 5` | Imposto do vendedor, % e quantos pedidos ao mesmo tempo — escadas de permissões. |
+| `orders.announce / blacklist` | `false / []` | Anunciar pedidos novos no mapa; itens que não podem ser pedidos. |
+| `auction.price-history.enabled / days` | `true / 30` | Histórico de preços em `/ah`; quantos dias guardar. |
+| `market.sell-price-multiplier` | `1.65` | Preço base dos produtos `auto` = preço do `/sell` × este número. Abaixo de 1.5 jogadores podem revender com lucro. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Quanto o preço pode se afastar do base; diferença entre compra e venda. |
+| `market.step / move-percent` | `256 / 5` | Quantas unidades movem o preço e em quantos %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Rapidez com que volta ao base; movimento aleatório por hora. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Ganho diário por jogador na bolsa (escada de permissões, 0 — sem limite); máximo de unidades por negócio. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Preços próprios em cada mapa; mapas sem bolsa. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Produtos: `auto`, um número ou `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Vitrine sobre o baú: liga/desliga, etiqueta de preço, esconder vazias, altura, tamanho, distância. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleporte pelo `/findshop` (também exige a permissão); recarga. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Coordenadas no `/findshop`; o comando das suas lojas. |
+| `player-shops.server-signs` | `true` | Mostrar no `/findshop` as placas `[Buy]` / `[Sell]` do servidor, marcadas «Loja do servidor». |
+| `sell-chests.daily-limit` | `10000` | Limite diário rígido, comum a todos os baús e à varinha do jogador. Não existe «sem limite». |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | De quanto em quanto tempo o baú vende, % do preço do `/sell`, baús por jogador, preço de `/sellchest buy` (0 — não vendido). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Item da varinha, usos (0 — infinitos), % do preço do `/sell`, preço de `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Onde a varinha funciona em áreas protegidas: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Se boosters e eventos aumentam essa renda (o limite continua). |
+| `command-costs.commands.<command>` | `0` | Preço de um comando: `0` — grátis, `50`, `"5 rubies"`; `"kit vip"` — só com esse argumento. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | A partir de que preço pedir para repetir (0 — nunca); avisar a cobrança; dinheiro para o tesouro. |
+| `votes.money / currency / commands` | `250 / "" / []` | Dinheiro e comandos do console por voto. |
+| `votes.streak / party` | `3, 7 / 50` | Presentes por dias seguidos; meta comum para todos online. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Sites em `/vote`; mapa para os dólares do hub; quantos votos esperam um jogador offline. |
+| `auto-balance.enabled / report-only` | `false / false` | Desligado por padrão; `report-only: true` — só relatório, nada muda. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Meta de crescimento, % ao dia; tolerância; maior passo por dia; limites da mudança de renda. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | O que muda; em quantos dias medir; hora da verificação. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | Quantas unidades «do nada» geram alerta; de quanto em quanto tempo verificar. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Congelar o dinheiro do jogador no alerta; números ocultos em itens valiosos não empilháveis. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Agora o salário das profissões e o baú vendedor também são tributados (entram sozinhos na sua lista). |
+| `achievements.enabled / command / aliases / disabled-maps` | `true / achievements / [ach] / [hub]` | Sim/não, comando, aliases, mapas onde nada conta. Lista: `game/achievements.yml`. |
+| `achievements.broadcast / reset-on-wipe` | `true / false` | Avisar os jogadores do mapa; recomeçar após o wipe de dinheiro do mapa. |
+| `collections.*` | `[hub]` | O mesmo para coleções. Lista: `game/collections.yml`. |
+| `contracts.enabled / command / disabled-maps / max-active` | `true / contracts / [hub] / 3` | Sim/não, comando, mapas sem contratos, quantos por mapa ao mesmo tempo. |
+| `contracts.auto.enabled / pause-minutes / min-players` | `true / 60 / 1` | Iniciar modelos aleatórios; pausa entre contratos; jogadores necessários no mapa. |
+| `contracts.auto-reward-multiplier` | `1.5` | Recompensa `auto` = preço `/sell` × quantidade × este número. |
+| `contracts.pay-partial / bonus-min-percent` | `true / 5` | Pagar a parte entregue se o tempo acabar; a partir de que % há itens e comandos. |
+| `contracts.max-share-percent / announce / warn-minutes` | `100 / true / 60` | Máximo % por jogador; mensagens no chat; lembrete antes do fim. |
+| `auction.live.enabled / command / aliases` | `true / bid / [liveauction]` | Sim/não, comando de lances, aliases. |
+| `auction.live.maps / disabled-maps / currency` | `[] / [hub] / ""` | Onde pode haver leilão ao vivo; moeda (vazio — principal). |
+| `auction.live.every-minutes / min-players / duration-seconds` | `60 / 2 / 120` | Com que frequência; jogadores necessários; duração. |
+| `auction.live.step-percent / extend-seconds / announce-everywhere` | `5 / 10 / true` | Passo do lance; quanto um lance tardio prolonga; avisar outros mapas. |
+| `auction.live.bids-from-hub` | `true` | A janela abre com `/bid` ou um clique no holograma: botões de lance (mínimo, +10%, +25%, +50%) e valor próprio. Também do hub (`auction.live.bids-from-hub`): o dinheiro é do mapa do leilão, o prémio é entregue assim que o vencedor entra nesse mapa. |
+| `my-stats.enabled / command / aliases` | `true / mystats / [moneystats]` | Sim/não, comando, aliases. |
+| `donation-shop.gifts.enabled / not-for-gift` | `true / []` | Presentes na loja; ids que não podem ser presente. |
+| `web-panel.manage.enabled` | `false` | Mudanças pelo painel web. Desligado por padrão. |
+| `web-panel.manage.money / prices / features / max-amount` | `true / true / true / 1000000` | O que pode ser mudado pelo site; máximo por operação (0 — sem limite). |
+| `daily-report.enabled / at / currencies / top` | `false / 21:00 / [] / 3` | Relatório no Discord: desligado, hora, moedas (vazio — todas), quantos mais ricos. |
+| `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | Desligado; data: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; mapas. |
+| `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Moeda (vazio — principal); quanto cada um mantém; avisos, minutos antes. |
+| `wipe-schedule.rewards` | `1, 2, 3` | Prêmios por lugar: `money`, `currency`, `items`, `commands`, `text`. |
+| `seasons.clear-frozen` | `true` | Antes de qualquer wipe devolver dinheiro de pedidos, lances, depósitos e recompensas, anular cheques antigos. |
+
 <a id="prices-and-shop"></a>
-## prices.yml e shop.yml
+## shops/prices.yml e shops/shop.yml
 
-**prices.yml** — `default:` preços em todos os mapas (`WHEAT: 2`); `maps: <mapa>:` preços próprios de um mapa, `0` — não comprado ali. Itens fora da lista não são comprados. Nomes: materiais do Minecraft.
+**shops/prices.yml** — `default:` preços em todos os mapas (`WHEAT: 2`); `maps: <mapa>:` preços próprios de um mapa, `0` — não comprado ali. Itens fora da lista não são comprados. Nomes: materiais do Minecraft.
 
-**shop.yml** — `rows` do menu e depois `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (quem pode comprar), `once` (`true` — uma compra por jogador). Textos no idioma do jogador: `{t:chave}` — uma linha de `lang/*.yml`, `{key:<modelo>}` — o nome da chave dessa caixa. As chaves de caixas na loja são físicas (`... 1 item`). Desde 1.3.4 o mesmo é agrupado por mapa em `shops.<mapa>` (`hub`, `default`, os seus), com `title`, `rows` e `delivery` (`map` / `now`) por loja; um item pode mudar `delivery`. Desde 1.3.5: lojas com qualquer nome (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) e os campos de item `permission-name`, `owned-permission`, `discounts` — veja o guia.
+**shops/shop.yml** — `rows` do menu e depois `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (quem pode comprar), `once` (`true` — uma compra por jogador). Textos no idioma do jogador: `{t:chave}` — uma linha de `lang/*.yml`, `{key:<modelo>}` — o nome da chave dessa caixa. As chaves de caixas na loja são físicas (`... 1 item`). Desde 1.3.4 o mesmo é agrupado por mapa em `shops.<mapa>` (`hub`, `default`, os seus), com `title`, `rows` e `delivery` (`map` / `now`) por loja; um item pode mudar `delivery`. Desde 1.3.5: lojas com qualquer nome (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) e os campos de item `permission-name`, `owned-permission`, `discounts` — veja o guia.

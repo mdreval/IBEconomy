@@ -697,7 +697,7 @@ public final class ConfigUpgrade {
             Map.entry("pass", Set.of("levels", "map-levels")), Map.entry("economy-events", Set.of("list")),
             Map.entry("mines", Set.of("default-blocks")), Map.entry("subscriptions.list", Set.of("*")),
             Map.entry("menu", Set.of("buttons")), Map.entry("command-costs", Set.of("commands")),
-            Map.entry("dupe-watch", Set.of("items")), Map.entry("orders", Set.of("limits", "tax")), Map.entry("market", Set.of("daily-sell-limit")),
+            Map.entry("dupe-watch", Set.of("items")), Map.entry("orders", Set.of("limits", "tax")), Map.entry("market", Set.of("daily-sell-limit")), Map.entry("wipe-schedule", Set.of("rewards")),
             Map.entry("votes", Set.of("streak", "sites")), Map.entry("sell-chests", Set.of("daily-limit")), Map.entry("menu.admin", Set.of("buttons")));
 
     /**

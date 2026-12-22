@@ -1,0 +1,82 @@
+# ============================================================================
+#  IB Economy — коллекции / collections  (/collections)
+#
+#  Коллекция — набор предметов: игрок сдаёт их (можно по частям) и получает награду один раз. После правки: /ibe reload.
+#  Проще всего — мышкой: /ibe editor → Коллекции.
+#    items — "ПРЕДМЕТ:количество" (не больше 28 видов); принимаются только обычные предметы, без чар и своих названий
+#    maps — на каких картах (пусто — на всех, кроме хаба);  icon, name — значок и название ({t:ключ} — из lang/)
+#    reward: money, currency, items: [DIAMOND:5], commands (%player%, %map%), text — как в game/achievements.yml
+#    enabled: false — выключить одну коллекцию
+#  Готовые: для Анархии — боевые и рискованные, для Выживания — мирные. Своя карта: скопируйте блок, дайте другое имя и карту.
+#
+#  A collection is a set of items: a player hands them in (in parts if needed) and gets the reward once. After editing: /ibe reload.
+#  The easiest way is the mouse: /ibe editor → Collections.
+#    items — "ITEM:amount" (up to 28 kinds); plain items only, without enchantments or custom names
+#    maps — on which maps (empty — all but the hub);  icon, name ({t:key} comes from lang/)
+#    reward: money, currency, items: [DIAMOND:5], commands (%player%, %map%), text — as in game/achievements.yml
+#    enabled: false — switch one collection off
+#  Ready ones: fighting and risk for Anarchy, peaceful ones for Survival. Your own map: copy a block, give it another name and map.
+# ============================================================================
+collections:
+  # ---------------------------------------------------------------- Анархия / Anarchy
+  anarchy-raider:
+    maps: [anarchy]
+    icon: TNT
+    name: "{t:col-raider}"
+    items: ["GUNPOWDER:64", "SAND:128", "TNT:16", "ARROW:64", "FLINT_AND_STEEL:1", "ENDER_PEARL:16"]
+    reward: {money: 1500, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+  anarchy-ores:
+    maps: [anarchy]
+    icon: DIAMOND
+    name: "{t:col-ores}"
+    items: ["COAL:128", "RAW_COPPER:128", "RAW_IRON:128", "RAW_GOLD:64", "REDSTONE:128", "LAPIS_LAZULI:64", "DIAMOND:16", "EMERALD:16"]
+    reward: {money: 2500, commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}"}
+  anarchy-nether:
+    maps: [anarchy]
+    icon: BLAZE_ROD
+    name: "{t:col-nether}"
+    items: ["NETHERRACK:128", "QUARTZ:64", "GLOWSTONE_DUST:64", "MAGMA_CREAM:16", "BLAZE_ROD:16", "NETHER_WART:32", "GHAST_TEAR:2", "ANCIENT_DEBRIS:1"]
+    reward: {money: 3000, commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}"}
+  anarchy-monsters:
+    maps: [anarchy]
+    icon: ZOMBIE_HEAD
+    name: "{t:col-monsters}"
+    items: ["ROTTEN_FLESH:64", "BONE:64", "STRING:64", "SPIDER_EYE:32", "GUNPOWDER:32", "ENDER_PEARL:8", "SLIME_BALL:16", "PHANTOM_MEMBRANE:4"]
+    reward: {money: 1500, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+  anarchy-end:
+    maps: [anarchy]
+    icon: SHULKER_SHELL
+    name: "{t:col-end}"
+    items: ["END_STONE:128", "CHORUS_FRUIT:32", "PURPUR_BLOCK:64", "ENDER_EYE:12", "SHULKER_SHELL:4", "DRAGON_BREATH:3"]
+    reward: {money: 5000, commands: ["ibcase givekey %player% rare 2"], text: "2 × {key:rare}"}
+  # ---------------------------------------------------------------- Выживание / Survival
+  survival-fish:
+    maps: [survival]
+    icon: FISHING_ROD
+    name: "{t:col-fish}"
+    items: ["COD:32", "SALMON:32", "TROPICAL_FISH:8", "PUFFERFISH:8", "INK_SAC:16", "NAUTILUS_SHELL:1"]
+    reward: {money: 1000, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+  survival-crops:
+    maps: [survival]
+    icon: WHEAT
+    name: "{t:col-crops}"
+    items: ["WHEAT:128", "CARROT:128", "POTATO:128", "BEETROOT:64", "PUMPKIN:32", "MELON_SLICE:128", "SUGAR_CANE:128", "SWEET_BERRIES:64", "COCOA_BEANS:64"]
+    reward: {money: 1200, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+  survival-flowers:
+    maps: [survival]
+    icon: POPPY
+    name: "{t:col-flowers}"
+    items: ["DANDELION:16", "POPPY:16", "BLUE_ORCHID:8", "ALLIUM:8", "AZURE_BLUET:8", "RED_TULIP:4", "ORANGE_TULIP:4", "WHITE_TULIP:4", "PINK_TULIP:4", "OXEYE_DAISY:8", "CORNFLOWER:8", "LILY_OF_THE_VALLEY:4", "SUNFLOWER:8", "LILAC:8", "ROSE_BUSH:8", "PEONY:8"]
+    reward: {money: 1500, commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}"}
+  survival-ores:
+    maps: [survival]
+    icon: DIAMOND_PICKAXE
+    name: "{t:col-ores}"
+    items: ["COAL:128", "RAW_COPPER:128", "RAW_IRON:128", "RAW_GOLD:64", "REDSTONE:128", "LAPIS_LAZULI:64", "DIAMOND:16", "EMERALD:8", "AMETHYST_SHARD:32"]
+    reward: {money: 2500, commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}"}
+  survival-woods:
+    maps: [survival]
+    icon: OAK_SAPLING
+    name: "{t:col-woods}"
+    items: ["OAK_LOG:64", "SPRUCE_LOG:64", "BIRCH_LOG:64", "JUNGLE_LOG:64", "ACACIA_LOG:64", "DARK_OAK_LOG:64", "MANGROVE_LOG:64", "CHERRY_LOG:64"]
+    reward: {money: 1000, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}

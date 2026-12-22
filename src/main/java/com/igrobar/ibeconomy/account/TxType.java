@@ -27,7 +27,9 @@ public enum TxType {
     // 1.4.7: платные наборы / paid kits
     KIT,
     // 1.5.0: заявки, биржа, сундук-скупщик, платные команды, голоса / buy orders, market, seller chest, paid commands, votes
-    ORDER_LOCK, ORDER_REFUND, ORDER_SELL, MARKET_BUY, MARKET_SELL, CHEST_SELL, COMMAND, VOTE;
+    ORDER_LOCK, ORDER_REFUND, ORDER_SELL, MARKET_BUY, MARKET_SELL, CHEST_SELL, COMMAND, VOTE,
+    // 1.5.1: достижения, коллекции, контракты, награды за сезон / achievements, collections, contracts, season prizes
+    ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE;
 
     /**
      * +1 — деньги пришли, -1 — ушли, 0 — нельзя однозначно сказать (установка, импорт, банк).
@@ -39,7 +41,8 @@ public enum TxType {
                  BOUNTY_WIN, DAILY, LOTTERY_WIN, COINFLIP_WIN, SELL, CLAN_OUT, SIGN_SELL,
                  EARN, MAP_IN, REFERRAL, P2P_GET, P2P_RECEIVE, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, CASE_REFUND,
                  CASINO_WIN, CASINO_REFUND, HOUSE_WIN, AUCTION_SELL, AUCTION_REFUND, QUEST, PASS, JOB,
-                 ORDER_REFUND, ORDER_SELL, MARKET_SELL, CHEST_SELL, VOTE -> 1;
+                 ORDER_REFUND, ORDER_SELL, MARKET_SELL, CHEST_SELL, VOTE,
+                 ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE -> 1;
             case WITHDRAW, PAY_OUT, PAY_TAX, ADMIN_TAKE, EXCHANGE_OUT, NOTE_OUT, BANK_UPGRADE, PAY_ALL, LOAN_REPAY, TERM_OPEN, TAX, TREASURY_OUT,
                  DEATH_LOSS, BOUNTY_SET, LOTTERY_BUY, COINFLIP_BET, SHOP_BUY, SUBSCRIPTION, CLAN_IN, RENT, SIGN_BUY,
                  MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY, PRIVAT, TRADER_BUY, CASE_OPEN, BOOSTER, KIT,
@@ -55,7 +58,7 @@ public enum TxType {
     public boolean isSource() {
         return switch (this) {
             case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL, SIGN_SELL, EARN, REFERRAL, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, HOUSE_WIN, QUEST, PASS, JOB,
-                 MARKET_SELL, CHEST_SELL, VOTE -> true;
+                 MARKET_SELL, CHEST_SELL, VOTE, ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE -> true;
             default -> false;
         };
     }

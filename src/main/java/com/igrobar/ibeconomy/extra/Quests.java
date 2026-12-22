@@ -157,6 +157,8 @@ public final class Quests extends Feature {
      * моб) и количество. Вызывать в фоне. / Progress: type, detail (material, mob) and amount. Call in the background.
      */
     public void progress(UUID uuid, String type, String detail, long amount) {
+        // 1.5.1: те же события считают достижения (и когда задания выключены) / achievements count the same events (even with quests off)
+        this.plugin.extras().achievements().progress(uuid, type, detail, amount);
         if (!this.enabled || amount <= 0) {
             return;
         }
@@ -196,6 +198,7 @@ public final class Quests extends Feature {
     }
 
     private void complete(UUID uuid, Quest quest, String group) {
+        this.plugin.tasks().async(() -> this.plugin.extras().achievements().progress(uuid, "quest", quest.id(), 1));
         PlayerStats.add(this.plugin, "quests", uuid, group); // для топа заданий карты / for the map's quest top
         Player player = Bukkit.getPlayer(uuid);
         String name = player == null ? "?" : this.localize(quest.name(), player);

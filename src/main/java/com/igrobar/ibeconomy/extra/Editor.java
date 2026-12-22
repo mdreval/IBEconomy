@@ -26,9 +26,15 @@ import org.bukkit.inventory.meta.ItemMeta;
  */
 public final class Editor {
     private final IBEconomy plugin;
+    private final CaseEditor cases;
+    private final ContractEditor contracts;
+    private final CollectionEditor collections;
 
     Editor(IBEconomy plugin) {
         this.plugin = plugin;
+        this.cases = new CaseEditor(plugin);
+        this.contracts = new ContractEditor(plugin);
+        this.collections = new CollectionEditor(plugin);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -47,7 +53,7 @@ public final class Editor {
     }
 
     private File file(String name) {
-        return new File(this.plugin.getDataFolder(), name);
+        return this.plugin.file(name);
     }
 
     /** Записать настройку и сказать об этом. / Write a setting and report it. */
@@ -83,7 +89,7 @@ public final class Editor {
     // ------------------------------------------------------------------ main
 
     public void open(Player player) {
-        Menu menu = new Menu(4, this.text(player, "ed-title"));
+        Menu menu = new Menu(4, this.text(player, "ed-title")).admin().framed();
         menu.set(10, Menu.item(Material.HOPPER, this.text(player, "ed-prices"), this.lines(player, "ed-prices-lore")), click -> this.prices(click.player(), 0, "", null));
         menu.set(11, Menu.item(Material.VILLAGER_SPAWN_EGG, this.text(player, "ed-traders"), this.lines(player, "ed-traders-lore")), click -> this.traders(click.player(), 0));
         menu.set(12, Menu.item(Material.CHEST, this.text(player, "ed-kits"), this.lines(player, "ed-kits-lore")), click -> this.kits(click.player(), 0));
@@ -91,6 +97,14 @@ public final class Editor {
         menu.set(14, Menu.item(Material.COMMAND_BLOCK, this.text(player, "ed-commands"), this.lines(player, "ed-commands-lore")), click -> this.commands(click.player(), 0));
         menu.set(15, Menu.item(Material.LEVER, this.text(player, "ed-features"), this.lines(player, "ed-features-lore")), click -> this.features(click.player(), 0));
         menu.set(16, Menu.item(Material.NETHER_STAR, this.text(player, "ed-setup"), this.lines(player, "ed-setup-lore")), click -> this.plugin.extras().setup().open(click.player()));
+        // 1.5.1
+        menu.set(19, Menu.item(Material.ENDER_CHEST, this.text(player, "ed-cases"), this.lines(player, "ed-cases-lore")), click -> this.cases.open(click.player(), 0));
+        menu.set(20, Menu.item(Material.LECTERN, this.text(player, "ed-contracts"), this.lines(player, "ed-contracts-lore")), click -> this.contracts.open(click.player(), 0));
+        menu.set(21, Menu.item(Material.ITEM_FRAME, this.text(player, "ed-collections"), this.lines(player, "ed-collections-lore")), click -> this.collections.open(click.player(), 0));
+        menu.set(24, Menu.item(Material.BREWING_STAND, this.text(player, "ed-doctor"), this.lines(player, "ed-doctor-lore")), click -> {
+            click.player().closeInventory();
+            this.plugin.tasks().global(() -> Doctor.run(this.plugin, player, "ibe"));
+        });
         menu.set(22, Menu.item(Material.WRITABLE_BOOK, this.text(player, "ed-language", "%now%", this.plugin.extras().setup().language(player, this.language())),
                 this.lines(player, "setup-language-lore")), click -> this.languages(click.player()));
         menu.set(31, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
@@ -422,16 +436,26 @@ public final class Editor {
                 ItemMeta meta = icon.getItemMeta();
                 if (meta != null) {
                     List<String> lore = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
-                    lore.add(this.text(player, "ed-remove-hint"));
+                    lore.addAll(this.lines(player, "cle-piece-lore"));
                     meta.setLore(lore);
                     icon.setItemMeta(meta);
                 }
+                int amount = icon.getAmount();
                 menu.set(slot++, icon, click -> {
                     if (click.right() && click.shift()) {
                         items.set(key, null);
-                        kits.store();
-                        this.kit(click.player(), id);
+                    } else if (click.shift()) {
+                        this.ask(player, "ed-ask-number", input -> {
+                            kits.amount(item, (int) Math.max(1, Math.min(64, Feature.number(input, amount))));
+                            kits.store();
+                            this.kit(player, id);
+                        }, "%now%", String.valueOf(amount));
+                        return;
+                    } else {
+                        kits.amount(item, amount + (click.right() ? -1 : 1));
                     }
+                    kits.store();
+                    this.kit(click.player(), id);
                 });
             }
         }
@@ -477,13 +501,15 @@ public final class Editor {
             }
         });
         menu.set(45, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.kits(click.player(), 0));
-        menu.set(48, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-kit-hand-lore")), click -> {
-            ItemStack hand = player.getInventory().getItemInMainHand();
-            if (hand.getType().isAir()) {
-                this.plugin.lang().send(player, "ah-empty-hand");
+        // 1.5.1: клик по вещи в своём инвентаре добавляет её в набор / a click on an item in the own inventory adds it to the kit
+        menu.set(48, Menu.item(Material.KNOWLEDGE_BOOK, this.text(player, "ah-help-title"), this.lines(player, "ed-kit-hand-lore")), null);
+        menu.onInventory(item -> {
+            ConfigurationSection now = kit.getConfigurationSection("items");
+            if (now != null && now.getKeys(false).size() >= 36) {
+                this.plugin.lang().send(player, "ed-kit-full");
                 return;
             }
-            kits.addItem(kit, hand, -1);
+            kits.addItem(kit, item, -1);
             again.run();
         });
         menu.set(49, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-kit-inventory"), this.lines(player, "ed-kit-inventory-lore")), click -> {
@@ -620,6 +646,91 @@ public final class Editor {
         return all;
     }
 
+    /** {раздел, включена, ключ названия} — для веб-панели. / {section, on, name key} — for the web panel. */
+    public List<String[]> switchable() {
+        return this.switches().stream().map(feature -> new String[] {feature.path(), String.valueOf(feature.enabled()), "feat-" + feature.path().replace('.', '-')}).toList();
+    }
+
+    /** Свой значок у каждой функции, без повторов. / Every feature has its own icon, no repeats. */
+    static String featureIcon(String path) {
+        return switch (path) {
+            case "achievements" -> "GOLDEN_HELMET";
+            case "alt-protection" -> "SPYGLASS";
+            case "auction" -> "ANVIL";
+            case "auto-balance" -> "COMPARATOR";
+            case "bedrock-menus" -> "BEDROCK";
+            case "boosters" -> "EXPERIENCE_BOTTLE";
+            case "bounty" -> "SKELETON_SKULL";
+            case "cases" -> "ENDER_CHEST";
+            case "casino" -> "GOLD_NUGGET";
+            case "clans" -> "SHIELD";
+            case "coins" -> "SUNFLOWER";
+            case "collections" -> "ITEM_FRAME";
+            case "command-costs" -> "COMMAND_BLOCK";
+            case "contracts" -> "LECTERN";
+            case "custom-menus" -> "BOOK";
+            case "daily" -> "CHEST";
+            case "daily-report" -> "PAPER";
+            case "death-loss" -> "WITHER_ROSE";
+            case "discord-bot" -> "NOTE_BLOCK";
+            case "donation-shop" -> "PURPLE_SHULKER_BOX";
+            case "donations" -> "AMETHYST_SHARD";
+            case "dupe-watch" -> "OBSERVER";
+            case "earnings" -> "IRON_SWORD";
+            case "economy-events" -> "FIREWORK_ROCKET";
+            case "donation-shop.gifts" -> "CAKE";
+            case "holograms" -> "END_CRYSTAL";
+            case "inactive-tax" -> "COBWEB";
+            case "income-tax" -> "SHEARS";
+            case "insurance" -> "TOTEM_OF_UNDYING";
+            case "jobs" -> "IRON_PICKAXE";
+            case "join-kits" -> "BUNDLE";
+            case "auction.live" -> "BELL";
+            case "loans" -> "GOLD_INGOT";
+            case "lottery" -> "RABBIT_FOOT";
+            case "menu" -> "COMPASS";
+            case "map-transfer" -> "FILLED_MAP";
+            case "market" -> "DIAMOND";
+            case "menu-items" -> "NETHER_STAR";
+            case "mines" -> "TNT";
+            case "my-stats" -> "CLOCK";
+            case "notifications" -> "JUKEBOX";
+            case "orders" -> "WRITABLE_BOOK";
+            case "pay-limit" -> "IRON_BARS";
+            case "pay-menu" -> "PLAYER_HEAD";
+            case "player-loans" -> "LEAD";
+            case "player-shops" -> "GLASS";
+            case "private-blocks" -> "DIAMOND_BLOCK";
+            case "promo-codes" -> "NAME_TAG";
+            case "public-top" -> "MAP";
+            case "quests" -> "KNOWLEDGE_BOOK";
+            case "realty" -> "OAK_DOOR";
+            case "referrals" -> "PINK_TULIP";
+            case "pass" -> "DRAGON_BREATH";
+            case "seasons" -> "GOLD_BLOCK";
+            case "sell-chests" -> "BARREL";
+            case "sell" -> "HOPPER";
+            case "server-goals" -> "BEACON";
+            case "signs" -> "OAK_SIGN";
+            case "stats" -> "REDSTONE_TORCH";
+            case "subscriptions" -> "REPEATER";
+            case "term-deposits" -> "IRON_DOOR";
+            case "top-rewards" -> "DIAMOND_HELMET";
+            case "top-statues" -> "ARMOR_STAND";
+            case "trade" -> "EMERALD";
+            case "traders" -> "VILLAGER_SPAWN_EGG";
+            case "treasury" -> "RAW_GOLD_BLOCK";
+            case "undo" -> "ENDER_PEARL";
+            case "update-check" -> "RECOVERY_COMPASS";
+            case "votes" -> "TARGET";
+            case "wealth-tax" -> "GOLDEN_APPLE";
+            case "web-panel.manage" -> "REDSTONE_LAMP";
+            case "join-message" -> "OAK_HANGING_SIGN";
+            case "wipe-schedule" -> "LAVA_BUCKET";
+            default -> "PAPER";
+        };
+    }
+
     /** Список функций: название, что делает, раздел конфига, команды. / The feature list: name, what it does, config section, commands. */
     Menu switchList(Player player, int page, IntConsumer open, Consumer<Player> back, java.util.function.Predicate<Feature> value,
             java.util.function.Predicate<Feature> pending, Consumer<Feature> toggle) {
@@ -629,8 +740,8 @@ public final class Editor {
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
             Feature feature = all.get(at * Auction.INNER.length + i);
             boolean on = value.test(feature);
-            String about = this.text(player, "feat-" + feature.path());
-            String[] parts = about.equals("feat-" + feature.path()) ? new String[] {feature.path()} : about.split("\n");
+            String about = this.text(player, "feat-" + feature.path().replace('.', '-'));
+            String[] parts = about.equals("feat-" + feature.path().replace('.', '-')) ? new String[] {feature.path()} : about.split("\n");
             List<String> lore = new ArrayList<>(List.of(parts).subList(1, parts.length));
             lore.add(Text.color("&8" + feature.path()));
             lore.add("");
@@ -639,7 +750,9 @@ public final class Editor {
             if (pending.test(feature)) {
                 lore.addAll(this.lines(player, "setup-feature-pending"));
             }
-            menu.set(Auction.INNER[i], Menu.item(on ? Material.LIME_DYE : Material.GRAY_DYE, Text.color((on ? "&a" : "&c") + parts[0]), lore), click -> toggle.accept(feature));
+            // 1.5.1: у каждой функции свой значок; включена — зелёное название и свечение / its own icon; on — a green name and a glow
+            ItemStack icon = Menu.item(Menu.material(featureIcon(feature.path()), Material.PAPER), Text.color((on ? "&a✔ " : "&c✖ ") + parts[0]), lore);
+            menu.set(Auction.INNER[i], on ? Menu.glow(icon) : icon, click -> toggle.accept(feature));
         }
         return menu;
     }

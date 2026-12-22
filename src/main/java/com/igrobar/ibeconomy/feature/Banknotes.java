@@ -262,6 +262,11 @@ public final class Banknotes implements Listener {
         item.setAmount(item.getAmount() - 1);
         this.plugin.tasks().async(() -> {
             try {
+                // 1.5.1: чек выписан до вайпа его карты — эти деньги обнулены вместе с остальными / written before its map's wipe
+                if (com.igrobar.ibeconomy.extra.Wipe.noteWiped(this.plugin, id, currency, noteMap)) {
+                    this.plugin.lang().send(player, "banknote-wiped");
+                    return;
+                }
                 if (!this.plugin.service().accounts().storage().redeemNote(id, currency.id(), amount, player.getUniqueId())) {
                     this.plugin.lang().send(player, "banknote-invalid");
                     this.plugin.audit("Banknote " + id + " (" + amount.toPlainString() + " " + currency.id() + ") was used again by " + player.getName() + " — removed");

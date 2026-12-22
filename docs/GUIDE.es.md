@@ -35,6 +35,9 @@ Cada ajuste con su valor por defecto: <a href="CONFIG.es.md"><b>guía de configu
 | **22. [Menú principal](#main-menu)** · **23. [Menús propios (reemplazo de DeluxeMenus)](#custom-menus)** | **24. [Trabajos](#jobs)** · **25. [Potenciadores](#boosters)** | **26. [Estatuas del top](#top-statues)** · **27. [Objetos de menú](#menu-items)** · **28. [Kits: al entrar, por comando y por clic](#join-kits)** |
 | **29. [Asistente de configuración](#setup-wizard)** · **30. [Editor en el juego](#editor)** | **31. [Pedidos de compra](#orders)** · **32. [Bolsa e historial de precios](#market)** | **33. [Tiendas: escaparate y búsqueda](#player-shops)** · **34. [Cofre vendedor y vara](#sell-chests)** |
 | **35. [Comandos de pago](#command-costs)** · **36. [Recompensas por votos](#votes)** | **37. [Autobalance](#auto-balance)** | **38. [Detección de dupes](#dupe-watch)** |
+| **39. [Logros](#achievements)** · **40. [Colecciones](#collections)** | **41. [Contratos del servidor](#contracts)** · **42. [Subasta en vivo](#live-auction)** | **43. [Mis estadísticas](#my-stats)** · **44. [Regalos de la tienda de donaciones](#gifts)** |
+| **45. [Cajas con el ratón](#case-editor)** · **46. [Revisar los ajustes](#doctor)** | **47. [Tiendas de ShopGUI+ y EconomyShopGUI](#shop-import)** · **48. [Gestión desde la web e informe de Discord](#web-manage)** | **49. [Wipe de dinero programado](#wipe-schedule)** · **50. [Archivos en carpetas, hologramas, placeholders](#v151-files)** |
+| **51. [Todos los comandos, permisos y placeholders](#all-lists)** | | |
 
 > [!TIP]
 > Cada función tiene su sección en `config.yml` con `enabled: true/false`. Cambia un valor y luego `/ibe reload`. Una función desactivada no registra sus comandos.
@@ -167,7 +170,7 @@ Lo que funciona en un mapa lo deciden dos tipos de ajustes. En ambos un mapa pue
 | Pase de temporada | `pass.disabled-maps` | `[hub]` | no hay pase propio; botones de mapas (con `mode: server` el jugador elige adónde va el dinero) |
 | Casino | `casino.disabled-maps` | `[hub]` | nadie puede jugar por el dinero de este mapa |
 | Cajas | `cases.disabled-maps` | `[hub]` | las cajas no funcionan para este mapa; una caja puesta con mapa (`/ibcase create <id> <caja> <mapa>`) paga a ese mapa |
-| Tienda de donaciones | `donation-shop.disabled-maps` | `[hub]` | la tienda no se abre, salvo que el mapa tenga su sección en `shop.yml` (`shops.hub`) |
+| Tienda de donaciones | `donation-shop.disabled-maps` | `[hub]` | la tienda no se abre, salvo que el mapa tenga su sección en `shops/shop.yml` (`shops.hub`) |
 | Recompensa por tiempo | `playtime-rewards.disabled-maps` | `[hub]` | el tiempo de juego no cuenta |
 | Recompensas | `bounty.disabled-maps` | `[hub]` | no se pueden poner recompensas |
 | Recompensa diaria | `daily.disabled-maps` | `[]` | funciona: en el hub el jugador elige el mapa con botones en el chat; los mapas de la lista nunca salen en los botones |
@@ -287,7 +290,7 @@ diamond    wheat      hand                       <- id del objeto o hand = objet
 |---|---|---|
 | `[Buy]` / `[Sell]` | admins (`ibeconomy.sign.create.buy` / `.sell`) | comprar al servidor / vender al servidor, sin cofre |
 | `[Trade]` | jugadores | una tienda sobre un cofre o barril: clic derecho compra, clic izquierdo vende; el dueño recibe o paga el dinero |
-| `[SellAll]` | admins (`ibeconomy.sign.create.sellall`) | vende todo el inventario a precios de `prices.yml`; línea 2 vacía = todo, o un objeto. Funciona incluso con `/sell` desactivado |
+| `[SellAll]` | admins (`ibeconomy.sign.create.sellall`) | vende todo el inventario a precios de `shops/prices.yml`; línea 2 vacía = todo, o un objeto. Funciona incluso con `/sell` desactivado |
 
 - Tras el precio puede ir una moneda: `100 rubies`.
 - El dueño ve el stock con un clic y quita el cartel con **Shift + clic izquierdo**.
@@ -474,8 +477,8 @@ Una caja que se rellena sola de mineral, p. ej. en el hub de anarquía. Solo par
 
 `/sell hand|all|<objeto>`, `/worth [objeto]` — vender objetos al servidor. Activado por defecto.
 
-- Precios en `prices.yml`: precios generales y propios de cada mapa (`0` — no se compra en ese mapa).
-- **1.4.8: precios para todos los objetos de Minecraft.** `prices.yml` tiene unos 1200 objetos: tablones, bloques, comida, herramientas, muebles. Los precios salen de las materias primas (tronco 0.5, hierro 4, oro 5, diamante 50): un objeto fabricado vale el 90 % de sus ingredientes, así que fabricar y vender más caro no es posible. Lo que las granjas dan fácilmente (piedra, bambú, hilo, huesos, perlas) paga muy poco. No se compran bloques de comandos, huevos de generación, pociones, libros encantados ni shulkers. Al actualizar, el `prices.yml` antiguo se reemplaza por esta lista automáticamente (una vez); el archivo antiguo queda como `prices.yml.before-1.4.8`.
+- Precios en `shops/prices.yml`: precios generales y propios de cada mapa (`0` — no se compra en ese mapa).
+- **1.4.8: precios para todos los objetos de Minecraft.** `shops/prices.yml` tiene unos 1200 objetos: tablones, bloques, comida, herramientas, muebles. Los precios salen de las materias primas (tronco 0.5, hierro 4, oro 5, diamante 50): un objeto fabricado vale el 90 % de sus ingredientes, así que fabricar y vender más caro no es posible. Lo que las granjas dan fácilmente (piedra, bambú, hilo, huesos, perlas) paga muy poco. No se compran bloques de comandos, huevos de generación, pociones, libros encantados ni shulkers. Al actualizar, el `shops/prices.yml` antiguo se reemplaza por esta lista automáticamente (una vez); el archivo antiguo queda como `prices.yml.before-1.4.8`.
 - **Objetos gastados** (1.4.8, `sell.damaged-items`): `scaled` — precio × durabilidad restante, `full` — como nuevo, `none` — no se compran. Una shulker o bolsa con objetos dentro no se compra.
 - Los objetos con nombre o encantados no se compran; `daily-limit` limita el dinero por día.
 - **Precios variables** (desactivados por defecto): cada `step` objetos vendidos bajan el precio un `drop-percent`, nunca por debajo de `min-percent`; los precios se recuperan cada hora.
@@ -746,9 +749,9 @@ Los jugadores aportan juntos: `/goal` muestra barras de progreso, `/goal give fo
 <a id="donation-shop"></a>
 ### Tienda de donación
 
-`/donateshop` — un menú de `shop.yml`. Cada artículo: hueco, icono, nombre, descripción (`%price%`), precio, moneda, comandos de consola (`%player%`, `%uuid%`), permiso y `once` (una compra por jugador). Textos en el idioma del jugador: `{t:clave}` — una línea de `lang/*.yml`, `{key:<plantilla>}` — el nombre de la llave de esa caja. Las llaves de cajas en la tienda son físicas (`... 1 item`).
+`/donateshop` — un menú de `shops/shop.yml`. Cada artículo: hueco, icono, nombre, descripción (`%price%`), precio, moneda, comandos de consola (`%player%`, `%uuid%`), permiso y `once` (una compra por jugador). Textos en el idioma del jugador: `{t:clave}` — una línea de `lang/*.yml`, `{key:<plantilla>}` — el nombre de la llave de esa caja. Las llaves de cajas en la tienda son físicas (`... 1 item`).
 
-**Una tienda por mapa (1.3.4).** `shops:` en `shop.yml` guarda una tienda por mapa: `shops.hub` — solo rangos (VIP, VIP+, Premium, Deluxe, Legend, Ultra por rubíes, se dan al instante), `shops.default` — llaves y kits para cada mapa sin sección propia, con el nombre del mapa en el título; añade `shops.virus:` etc. para un mapa propio. El dinero se cobra en el mapa de la tienda. `/donateshop virus`, un botón `shop:virus` o `/ibholo create shop virus` abren la tienda de Virus desde cualquier lugar; lo comprado en el hub para otro mapa espera a que el jugador entre en él (`delivery: map`, rangos — `delivery: now`). `donation-shop.disabled-maps: [hub]` — ahí `shops.default` no se abre. Un `shop.yml` antiguo (solo `items`) se convierte solo al iniciar: tus artículos pasan a `shops.default`, se añade la tienda del hub y el archivo viejo se guarda como `shop-old.yml`.
+**Una tienda por mapa (1.3.4).** `shops:` en `shops/shop.yml` guarda una tienda por mapa: `shops.hub` — solo rangos (VIP, VIP+, Premium, Deluxe, Legend, Ultra por rubíes, se dan al instante), `shops.default` — llaves y kits para cada mapa sin sección propia, con el nombre del mapa en el título; añade `shops.virus:` etc. para un mapa propio. El dinero se cobra en el mapa de la tienda. `/donateshop virus`, un botón `shop:virus` o `/ibholo create shop virus` abren la tienda de Virus desde cualquier lugar; lo comprado en el hub para otro mapa espera a que el jugador entre en él (`delivery: map`, rangos — `delivery: now`). `donation-shop.disabled-maps: [hub]` — ahí `shops.default` no se abre. Un `shops/shop.yml` antiguo (solo `items`) se convierte solo al iniciar: tus artículos pasan a `shops.default`, se añade la tienda del hub y el archivo viejo se guarda como `shop-old.yml`.
 
 **Tiendas propias, artículos por rango y descuentos (1.3.5).** Además de las tiendas de mapa, `shops:` admite tiendas con cualquier nombre: `shops.vip:` con `map: anarchy` es una segunda tienda en Anarchy (sin `map:` — el mapa donde está el jugador). Se abre con `/donateshop vip`, un botón o NPC `shop:vip` (`/ibtrader set <id> action shop:vip`, desde Citizens `ibe open %player% shop:vip`) o un holograma `/ibholo create shop vip`. Tab sugiere solo las tiendas que el jugador puede abrir.
 - `permission` / `permission-name` en la tienda — quién puede abrirla; los demás ven «Esta tienda es solo para VIP».
@@ -756,23 +759,23 @@ Los jugadores aportan juntos: `/goal` muestra barras de progreso, `/goal give fo
 - `owned-permission: "group.vip"` — quien ya lo tiene ve «✔ Ya lo tienes» y no paga dos veces (los rangos del hub lo usan).
 - `once: true` — tras la compra el artículo muestra «✔ Comprado».
 - `discounts: {"group.vip": 5, "group.legend": 15}` en tienda o artículo — cuenta el mayor descuento del jugador; el precio viejo aparece tachado. En el hub es un descuento al siguiente rango.
-El nuevo `shop.yml` trae ejemplos: `vip` (solo VIP, con un artículo solo para Legend), `legend` (artículos de una vez), `mixed` (para todos, mezcla de artículos para VIP, Premium, Legend y descuentos por rango). Los ejemplos se añaden solos una vez también a un `shop.yml` existente (`vip` y `mixed` en `anarchy`, `legend` en `survival`; cambia `map:` a tus mapas o quítalo); tus tiendas no se tocan y los ejemplos borrados no vuelven. La tienda del hub recibe también una vez el descuento al siguiente rango y «Ya lo tienes», si vende los rangos estándar; tus precios no cambian.
+El nuevo `shops/shop.yml` trae ejemplos: `vip` (solo VIP, con un artículo solo para Legend), `legend` (artículos de una vez), `mixed` (para todos, mezcla de artículos para VIP, Premium, Legend y descuentos por rango). Los ejemplos se añaden solos una vez también a un `shops/shop.yml` existente (`vip` y `mixed` en `anarchy`, `legend` en `survival`; cambia `map:` a tus mapas o quítalo); tus tiendas no se tocan y los ejemplos borrados no vuelven. La tienda del hub recibe también una vez el descuento al siguiente rango y «Ya lo tienes», si vende los rangos estándar; tus precios no cambian.
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>Tienda de rangos: un artículo para cada rango</sub></p>
 
 <p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>Plantillas de holograma shop-vip, shop-legend y shop-mixed</sub></p>
 
 **Tu propia tienda en 4 pasos (1.3.6).**
-1. En `shop.yml` copia cualquier tienda con nombre (por ejemplo `mixed`) dentro de `shops:` y ponle tu nombre, por ejemplo `prizes:`; define `map:`, `title: "&aPremios · %map%"` y tus artículos.
-2. `/ibe reload` — el plugin crea solo la plantilla de holograma `shop-prizes` en `holograms-templates.yml` (el título sale de la tienda, el clic la abre). Cambia allí colores, icono y líneas como en cualquier plantilla.
+1. En `shops/shop.yml` copia cualquier tienda con nombre (por ejemplo `mixed`) dentro de `shops:` y ponle tu nombre, por ejemplo `prizes:`; define `map:`, `title: "&aPremios · %map%"` y tus artículos.
+2. `/ibe reload` — el plugin crea solo la plantilla de holograma `shop-prizes` en `holograms/holograms-templates.yml` (el título sale de la tienda, el clic la abre). Cambia allí colores, icono y líneas como en cualquier plantilla.
 3. Colócala: `/ibholo create shop-prizes`.
 4. Una tienda sin su propio `map:` se abre en el mapa donde está el jugador. Para venderla desde el hub para un mapa elegido, añade el mapa: `/ibholo create shop-prizes anarchy` — el holograma muestra Anarquía y abre la tienda con dinero de Anarquía (lo comprado se entrega en Anarquía). Igual con `/donateshop prizes anarchy` o un botón `shop:prizes:anarchy`.
 4. O conéctala de otra forma: botón `/ibholo create button shop:prizes` (muestra «Premios»), NPC `/ibtrader set <id> action shop:prizes`, Citizens y otros plugins de NPC — comando de consola `ibe open %player% shop:prizes`, o `/donateshop prizes`.
-La plantilla se crea una vez: si la borras no vuelve (lista `shop-templates-made` al final de `holograms-templates.yml`; quita el nombre para crearla de nuevo).
+La plantilla se crea una vez: si la borras no vuelve (lista `shop-templates-made` al final de `holograms/holograms-templates.yml`; quita el nombre para crearla de nuevo).
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>Tienda de donación · préstamos</sub></p>
 
-**Promociones (1.4.0).** En un artículo de `shop.yml`:
+**Promociones (1.4.0).** En un artículo de `shops/shop.yml`:
 
 - `sale: {percent: 30, until: "2026-12-31 23:59"}` — una rebaja hasta esa hora (sin `until` — siempre); la descripción muestra «Rebaja -30% (termina en …)».
 - `stock: 100` — solo 100 unidades para todo el servidor; la descripción muestra «Quedan: 37/100», luego «Agotado».
@@ -891,7 +894,7 @@ Integrados (TextDisplay, sin plugin de hologramas), los que quieras, en cualquie
 | `casino` | top 3 de ganadores: sin mapa — todos los mapas, con mapa — ese mapa (`/ibholo create casino virus`); clic — menú del casino | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | juegos del casino: apuestas, bote, multiplicador, temporizador ([más](#casino-holograms)) | `/ibholo create jackpot anarchy` |
 | `shop` | la tienda de donaciones; con mapa — la tienda de ese mapa desde cualquier sitio (también el hub), clic — abrir | `/ibholo create shop virus` |
-| `shop-vip` · `shop-legend` · `shop-mixed` | las tiendas de ejemplo de `shop.yml` en sus colores: VIP dorada, Legend morada, para todos azul; clic — esa tienda (`shop:vip` …) | `/ibholo create shop-vip` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | las tiendas de ejemplo de `shops/shop.yml` en sus colores: VIP dorada, Legend morada, para todos azul; clic — esa tienda (`shop:vip` …) | `/ibholo create shop-vip` |
 | `toprewards` | premios de la semana y del mes, tiempo hasta el pago | `/ibholo create toprewards` |
 | `halloffame` | top 3 de la última temporada | `/ibholo create halloffame anarchy` |
 | `bounties` | las 5 recompensas más altas | `/ibholo create bounties` |
@@ -907,9 +910,9 @@ Integrados (TextDisplay, sin plugin de hologramas), los que quieras, en cualquie
 | `balance` · `daily` · `welcome` | **personales**: cada uno ve su dinero, su racha, su nombre | `/ibholo create balance` |
 | `button` | un botón que abre un menú | `/ibholo create button shop` |
 
-Todos los botones usan esta plantilla; el texto sale de la acción (`casino:jackpot` → «Jackpot», `shop:prizes` → el nombre de la tienda), el icono se elige solo (`icon: auto`). Cambia `button` en `holograms-templates.yml` y cambian todos; para un botón con otro estilo copia `button` con otro nombre (`button-gold`, `needs: action`) y colócalo con `/ibholo create button-gold casino:jackpot`.
+Todos los botones usan esta plantilla; el texto sale de la acción (`casino:jackpot` → «Jackpot», `shop:prizes` → el nombre de la tienda), el icono se elige solo (`icon: auto`). Cambia `button` en `holograms/holograms-templates.yml` y cambian todos; para un botón con otro estilo copia `button` con otro nombre (`button-gold`, `needs: action`) y colócalo con `/ibholo create button-gold casino:jackpot`.
 
-Ejemplo — un botón dorado: añade esto a `templates:` en `holograms-templates.yml`, `/ibe reload`, luego `/ibholo create button-gold casino:jackpot` (o cualquier otra acción).
+Ejemplo — un botón dorado: añade esto a `templates:` en `holograms/holograms-templates.yml`, `/ibe reload`, luego `/ibholo create button-gold casino:jackpot` (o cualquier otra acción).
 
 ```yaml
   button-gold:
@@ -967,7 +970,7 @@ Cada plantilla tiene un título con degradado, un separador, un objeto que gira 
 /ibholo set old padding-top 0.5                          # admite fracciones: 0.3, 0.5, 1.5 (también padding-bottom)
 ```
 
-`world-survival`, `world-anarchy` y `world-hub` son carteles listos sobre portales: título animado, fondo de color, textos en el idioma del servidor. `world-hub` es personal: saluda a cada jugador por su nombre y muestra quién está en línea en total y en cada mapa (`%ibeco_online_maps%`). Copie cualquiera en `holograms-templates.yml` con su propio nombre para su propio mundo. En el modo `lines` cada línea es una franja aparte; los hologramas personales siempre usan un fondo.
+`world-survival`, `world-anarchy` y `world-hub` son carteles listos sobre portales: título animado, fondo de color, textos en el idioma del servidor. `world-hub` es personal: saluda a cada jugador por su nombre y muestra quién está en línea en total y en cada mapa (`%ibeco_online_maps%`). Copie cualquiera en `holograms/holograms-templates.yml` con su propio nombre para su propio mundo. En el modo `lines` cada línea es una franja aparte; los hologramas personales siempre usan un fondo.
 
 **Muchas líneas a la vez y un holograma fijo (1.4.2).** `/ibholo text virus add &f¡Explora un mundo nuevo!\n&eTrenes • Barcos • Transporte\n&a¡Tus aventuras empiezan aquí!` añade tres líneas con un comando (`\n` entre ellas). Varios ajustes en un comando: `/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`. Un mensaje de chat admite 256 caracteres — divida una lista larga en dos comandos. Por defecto un holograma gira hacia cada jugador; `/ibholo set <nombre> facing fixed` lo congela mirando al lugar donde está usted (póngase delante y escriba el comando), `facing north|south|east|west` o grados — por los puntos cardinales, `facing vertical` — gira solo a izquierda y derecha, `facing player` — vuelve a seguir.
 
@@ -982,7 +985,7 @@ Cada plantilla tiene un título con degradado, un separador, un objeto que gira 
 ```
 `facing fixed` — queda quieto mirando hacia donde estás al escribir el comando. Textos listos en `lang/<idioma>.yml`: `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc` — cámbialos o añade tus claves.
 
-Todas las animaciones fuera: `holograms.animations: false`. Textos, colores, iconos y tus propias plantillas están en `holograms-templates.yml` — cada línea puede usar `{anim:…}`, `{bar:…}`, `{if:…}` y `%placeholders%`; el archivo lo explica todo.
+Todas las animaciones fuera: `holograms.animations: false`. Textos, colores, iconos y tus propias plantillas están en `holograms/holograms-templates.yml` — cada línea puede usar `{anim:…}`, `{bar:…}`, `{if:…}` y `%placeholders%`; el archivo lo explica todo.
 
 <a id="personal-holograms"></a>
 **Hologramas personales**
@@ -1128,9 +1131,9 @@ Las plantillas de hologramas, comerciantes y cajas muestran textos mediante clav
 
 | Claves | Dónde |
 |---|---|
-| `ht-*` | hologramas (`holograms-templates.yml`) |
-| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | nombres de comerciantes, subtítulos y la línea «haz clic» (`traders-templates.yml`) |
-| `case-name-*` · `case-rarity-*` · `totem-name-*` | nombres de cajas, rarezas, tótems mágicos (`cases-templates.yml`) |
+| `ht-*` | hologramas (`holograms/holograms-templates.yml`) |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | nombres de comerciantes, subtítulos y la línea «haz clic» (`shops/traders-templates.yml`) |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | nombres de cajas, rarezas, tótems mágicos (`cases/cases-templates.yml`) |
 
 - **Cambiar en todas partes:** busca la clave en `plugins/IBEconomy/lang/<idioma>.yml`, edita el texto, `/ibe reload`. Cambian todos los hologramas, comerciantes y cajas con esa clave.
 - **Cambiar en un solo lugar:** escribe tu propio texto en la plantilla en lugar de la clave, por ejemplo `name: "&e&lMinero Juan"`. Un texto propio es igual en cualquier idioma.
@@ -1145,7 +1148,7 @@ Comerciantes propios, sin Citizens ni otros plugins: un mob — un aldeano de cu
 
 Los comerciantes aparecen incluso donde WorldGuard u otra protección prohíbe mobs (`mob-spawning deny` en el hub). No se pueden mover, empujar ni herir; si algo desplaza a uno, vuelve a su sitio. Cualquier mob puede ser comerciante (`/ibtrader create <id> <mob>`, Tab muestra la lista completa: zombie, witch, pig, panda...), salvo jefes y soportes de armadura. Un comerciante no arde al sol (zombis, esqueletos), no se convierte en otro mob (zombi en ahogado, piglin en zombi, aldeano en bruja) y no se teletransporta (endermans).
 
-**El rótulo sobre un comerciante** (1.4.1) es una plantilla de holograma — `trader` en `holograms-templates.yml`, allí se explica cada ajuste. Cámbiela y cambian todos los comerciantes: líneas, colores, animaciones, ancho, fondo, tamaño, marco, incluso líneas personales con placeholders. Un aspecto propio para algunos: copie el bloque `trader`, renómbrelo (`trader-vip`), `/ibe reload` y `/ibtrader set <id> label trader-vip` (`label default` — volver, `label off` — el rótulo simple). En las líneas: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. La pista de abajo: `/ibtrader set <id> hint off` — ninguna, `hint <texto>` — propia, `hint on` — según el modo. La plantilla de todos — `traders.label-template` en `config.yml`.
+**El rótulo sobre un comerciante** (1.4.1) es una plantilla de holograma — `trader` en `holograms/holograms-templates.yml`, allí se explica cada ajuste. Cámbiela y cambian todos los comerciantes: líneas, colores, animaciones, ancho, fondo, tamaño, marco, incluso líneas personales con placeholders. Un aspecto propio para algunos: copie el bloque `trader`, renómbrelo (`trader-vip`), `/ibe reload` y `/ibtrader set <id> label trader-vip` (`label default` — volver, `label off` — el rótulo simple). En las líneas: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. La pista de abajo: `/ibtrader set <id> hint off` — ninguna, `hint <texto>` — propia, `hint on` — según el modo. La plantilla de todos — `traders.label-template` en `config.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # un comprador de mineral, ya con artículos
@@ -1184,10 +1187,10 @@ Sostén un objeto: `/ibtrader additem <id> <precio de venta> <precio de compra> 
 - Clic izquierdo compra un lote, Shift — 8 de una vez; clic derecho vende, Shift — todo. El botón de abajo cambia entre comprar / vender (útil en Bedrock).
 - Un comprador (`ore-buyer`, `hunter`...) solo compra: el jugador vende su mineral o botín con clic derecho; un clic izquierdo en ese artículo lo avisa.
 - Dinero del mapa donde está el comerciante. Las compras van al tesoro (`buy-to-treasury`); lo que compra es dinero nuevo o lo paga el tesoro (`sell-from-treasury`).
-- Por artículo en `traders.yml`: `stock` y `restock-minutes`, `daily-limit` por jugador, `permission`, precio de compra variable (`price-drop-percent` por cada `price-drop-step` vendidos, nunca bajo `price-min-percent`, se recupera cada hora).
+- Por artículo en `shops/traders.yml`: `stock` y `restock-minutes`, `daily-limit` por jugador, `permission`, precio de compra variable (`price-drop-percent` por cada `price-drop-step` vendidos, nunca bajo `price-min-percent`, se recupera cada hora).
 - **1.4.5:** el precio de venta sube cuando se compra mucho: `price-rise-percent` por cada `price-rise-step` comprados, hasta `price-max-percent` (200 % por defecto), con recuperación cada hora. `traders.floating-prices: false` — todos los precios fijos.
-- **1.4.8: una sola economía.** Los compradores pagan 1.3 × el precio de `/sell` de `prices.yml`; la venta a jugadores nunca baja de `/sell` × 2. Al actualizar a 1.4.8 todas las plantillas y todos los comerciantes colocados se recalculan una vez (archivos antiguos: `*.before-1.4.8`).
-- **1.4.8: una tienda, muchas puertas.** Un NPC creado desde una plantilla no copia los productos: enlaza con la plantilla. Todos los NPC, botones de menú y hologramas de esa plantilla abren la misma tienda: los mismos productos y precios, un límite diario común, un stock común. La tienda funciona aunque no haya ningún NPC; editar los productos de cualquiera de sus NPC la cambia para todos (se guarda en `traders-templates.yml`). Los NPC colocados antes con los mismos productos se enlazan solos al actualizar (archivo antiguo: `traders.yml.before-shops`).
+- **1.4.8: una sola economía.** Los compradores pagan 1.3 × el precio de `/sell` de `shops/prices.yml`; la venta a jugadores nunca baja de `/sell` × 2. Al actualizar a 1.4.8 todas las plantillas y todos los comerciantes colocados se recalculan una vez (archivos antiguos: `*.before-1.4.8`).
+- **1.4.8: una tienda, muchas puertas.** Un NPC creado desde una plantilla no copia los productos: enlaza con la plantilla. Todos los NPC, botones de menú y hologramas de esa plantilla abren la misma tienda: los mismos productos y precios, un límite diario común, un stock común. La tienda funciona aunque no haya ningún NPC; editar los productos de cualquiera de sus NPC la cambia para todos (se guarda en `shops/traders-templates.yml`). Los NPC colocados antes con los mismos productos se enlazan solos al actualizar (archivo antiguo: `traders.yml.before-shops`).
 - **1.4.8: desde un menú — con permiso.** Abrir un comerciante con un botón de menú (`trader:ore-buyer`) sin ir al NPC requiere `ibeconomy.trader.remote` (una tienda: `ibeconomy.trader.remote.ore-buyer`); ajuste `traders.remote-permission`, `""` — cualquiera. En NPC y hologramas comercian todos. Ejemplo para VIP: `/lp group vip permission set ibeconomy.trader.remote true`.
 - **1.4.8: el menú Comerciantes** — `menus/traders.yml` (`/ibmenus open traders`, un botón en `/menu`): todos los comerciantes del servidor en un menú. Un comerciante abierto desde un menú tiene el botón **Atrás**; en `/ibmenu` el botón Comerciantes reemplazó a Premios del top (siguen en `/top`).
 
@@ -1202,9 +1205,9 @@ Sostén un objeto: `/ibtrader additem <id> <precio de venta> <precio de compra> 
 /lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
 ```
 
-**1.4.8 restablece una vez los menús de serie.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` y `traders.yml` pasan a los valores de 1.4.8, igual que los botones de `/ibmenu` (`menu.buttons`, `menu.admin.buttons` en `config.yml`). Archivos antiguos: `menus/before-1.4.8/` y `config.yml.before-1.4.8`. Tus menús con otros nombres no se tocan; tras actualizar puedes editarlo todo de nuevo.
+**1.4.8 restablece una vez los menús de serie.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` y `shops/traders.yml` pasan a los valores de 1.4.8, igual que los botones de `/ibmenu` (`menu.buttons`, `menu.admin.buttons` en `config.yml`). Archivos antiguos: `menus/before-1.4.8/` y `config.yml.before-1.4.8`. Tus menús con otros nombres no se tocan; tras actualizar puedes editarlo todo de nuevo.
 
-**Ejemplo: un NPC con productos propios (no una tienda compartida).** Crea el comerciante **sin plantilla**: `villager`, `zombie`, `piglin` o cualquier otro mob. Sus productos se guardan en `traders.yml` y son solo de este NPC. Sujeta el objeto en la mano y añádelo; mantén el precio de recompra no más alto que `/sell` × 1.3 para que la economía siga justa. Límites diarios, reposición y precios flotantes se ajustan por producto en `traders.yml`.
+**Ejemplo: un NPC con productos propios (no una tienda compartida).** Crea el comerciante **sin plantilla**: `villager`, `zombie`, `piglin` o cualquier otro mob. Sus productos se guardan en `shops/traders.yml` y son solo de este NPC. Sujeta el objeto en la mano y añádelo; mantén el precio de recompra no más alto que `/sell` × 1.3 para que la economía siga justa. Límites diarios, reposición y precios flotantes se ajustan por producto en `shops/traders.yml`.
 
 ```text
 /ibtrader create gems villager                 # stand where the NPC should be: a villager WITHOUT a preset = its own shop
@@ -1246,7 +1249,7 @@ Sostén lo que recibirá el jugador: `/ibtrader addtrade <id> <precio> [precio2]
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-Un holograma o botón puede abrir un comerciante: `/ibholo set <nombre> click trader:<id>`. Los comerciantes colocados se guardan en `traders.yml`, las plantillas en `traders-templates.yml`, las existencias en `traders-state.yml`. → [Ajustes](CONFIG.es.md#traders) · [Textos de plantillas](#template-texts)
+Un holograma o botón puede abrir un comerciante: `/ibholo set <nombre> click trader:<id>`. Los comerciantes colocados se guardan en `shops/traders.yml`, las plantillas en `shops/traders-templates.yml`, las existencias en `traders-state.yml`. → [Ajustes](CONFIG.es.md#traders) · [Textos de plantillas](#template-texts)
 
 <p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>Comerciantes de las plantillas: tiendas, empleados, comerciante de monedas — nombres en el idioma del jugador</sub></p>
 
@@ -1278,7 +1281,7 @@ Cajas propias, sin CrateReloaded ni otros plugins. Mira cualquier bloque — un 
 <a id="case-animations"></a>
 ### Animaciones
 
-`config.yml` guarda el valor **por defecto** para todas las cajas: `cases.animation` sobre un bloque, `cases.menu-animation` sin bloque (holograma, NPC, `/ibe open`). Cada caja puede tener **su propia** `animation:` en `cases-templates.yml`: entonces se usa esa y las demás cajas mantienen el valor por defecto. Las cajas incluidas: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Sin bloque, `roulette`, `wheel`, `blind` y `quad` también funcionan; `circle`, `spin` y `beam` pasan a `menu-animation`. Los premios épicos y legendarios tienen fuegos artificiales y anuncio en el chat y en Discord.
+`config.yml` guarda el valor **por defecto** para todas las cajas: `cases.animation` sobre un bloque, `cases.menu-animation` sin bloque (holograma, NPC, `/ibe open`). Cada caja puede tener **su propia** `animation:` en `cases/cases-templates.yml`: entonces se usa esa y las demás cajas mantienen el valor por defecto. Las cajas incluidas: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Sin bloque, `roulette`, `wheel`, `blind` y `quad` también funcionan; `circle`, `spin` y `beam` pasan a `menu-animation`. Los premios épicos y legendarios tienen fuegos artificiales y anuncio en el chat y en Discord.
 
 | Animación | Qué ven los jugadores |
 |---|---|
@@ -1297,7 +1300,7 @@ Durante una animación sobre el bloque, la tapa del cofre, cofre de ender, shulk
 <a id="case-look"></a>
 ### Aspecto de una caja
 
-Cada ajuste de abajo está en la sección `cases` de `config.yml` (por defecto para todas las cajas) y se puede fijar para una caja en `cases-templates.yml`. La línea de la caja manda; sin línea — el valor de `config.yml`. Los dos archivos no se pisan de ninguna otra forma.
+Cada ajuste de abajo está en la sección `cases` de `config.yml` (por defecto para todas las cajas) y se puede fijar para una caja en `cases/cases-templates.yml`. La línea de la caja manda; sin línea — el valor de `config.yml`. Los dos archivos no se pisan de ninguna otra forma.
 
 | Ajuste | Valores |
 |---|---|
@@ -1337,21 +1340,21 @@ El botón y el NPC muestran el nombre de su caja («Caja común», «Caja de don
 <a id="case-editing"></a>
 ### Editar cajas
 
-- Todo el contenido está en `cases-templates.yml`, sección `cases`: `price` y `currency` (`dollars` o `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` y la lista `rewards`. Después — `/ibe reload`.
+- Todo el contenido está en `cases/cases-templates.yml`, sección `cases`: `price` y `currency` (`dollars` o `rubies`), `key`, `free-every-hours`, `daily-limit`, `pity` y la lista `rewards`. Después — `/ibe reload`.
 - Una caja nueva — copia una plantilla con otro nombre (`vip-case:`), cámbiala y colócala: `/ibcase create spawn3 vip-case`.
 - Añadir un objeto de la mano con nombre y encantamientos: `/ibcase additem <plantilla> <rareza> <peso>`; cuanto mayor el peso, más a menudo sale — los jugadores ven los porcentajes en el menú.
-- Las cajas colocadas están en `cases.yml` (mundo, bloque, plantilla); `/ibcase delete <id>` quita una caja, el bloque queda normal.
+- Las cajas colocadas están en `cases/cases.yml` (mundo, bloque, plantilla); `/ibcase delete <id>` quita una caja, el bloque queda normal.
 
 <a id="case-own"></a>
 ### Tu propia caja
 
-1. Copia cualquier plantilla en `cases-templates.yml` (sección `cases`) con un id nuevo, por ejemplo `vip-case:`. El id es lo que escribes en comandos y placeholders; `name` es lo que ven los jugadores.
+1. Copia cualquier plantilla en `cases/cases-templates.yml` (sección `cases`) con un id nuevo, por ejemplo `vip-case:`. El id es lo que escribes en comandos y placeholders; `name` es lo que ven los jugadores.
 2. Pon `name`, `icon`, cómo se abre (`key`, `price` + `currency`, `free-every-hours`) y, si quieres, su propia `animation`, `effect`, `above`. Luego `/ibe reload`.
 3. Mira **cualquier bloque** a 6 bloques como máximo — un cofre, un shulker, un barril, un faro, un bloque decorativo — y escribe `/ibcase create vipspawn vip-case`.
 4. Toma **cualquier objeto** en la mano — encantado, renombrado, con descripción, mejorado — y escribe `/ibcase additem vip-case epic 5`. El objeto se guarda entero; repite para cada premio. Dinero, rangos, llaves, tótems y comandos se escriben en `rewards` a mano. O con el comando `/ibcase addprize`, mira [el ejemplo](#case-maps).
 5. Llaves: `/ibcase givekey <jugador> vip-case 1 item`, en la tienda — `ibcase givekey %player% vip-case 1 item`. Los placeholders usan el mismo id: `%ibeco_case_keys_vip-case%`, `%ibeco_case_keys_items_vip-case%`, `%ibeco_case_keys_total_vip-case%`.
 
-O crea la caja entera en el juego, sin abrir el archivo — todo se guarda al momento en `cases-templates.yml`, sin recargar:
+O crea la caja entera en el juego, sin abrir el archivo — todo se guarda al momento en `cases/cases-templates.yml`, sin recargar:
 
 ```text
 /ibcase template create vip-case                                                               # una caja vacía
@@ -1425,7 +1428,7 @@ Comprueba:
 - El precio, la llave, el aspecto, la garantía y el límite diario son comunes a todos los mapas. Una caja en el hub puesta para un mapa (`/ibcase create hub1 donate anarchy`) da los premios de ese mapa; los objetos llegan cuando el jugador entra en él.
 - Los cambios funcionan al instante, sin recargar.
 
-**Lo mismo en el archivo** `cases-templates.yml`. Los comandos escriben justo esto y puedes editarlo a mano, luego `/ibe reload`:
+**Lo mismo en el archivo** `cases/cases-templates.yml`. Los comandos escriben justo esto y puedes editarlo a mano, luego `/ibe reload`:
 
 ```yaml
 cases:
@@ -1472,7 +1475,7 @@ Tus tótems mágicos van en la sección `totems` (`effects`, `sell-bonus`, `keep
 
 - Las llaves **virtuales** están en la base de datos: no se pierden ni se roban. Las llaves **objeto** se pueden dar, vender y guardar en un cofre; no se pueden colocar ni falsificar.
 - `/ibcase keys` — tus llaves, `/ibcase history` — tus últimos premios. Un clic derecho en la caja con su llave en la mano la abre al instante.
-- **La tienda de donaciones vende llaves físicas** de todas las cajas con llave: `ibcase givekey %player% <plantilla> 1 item` en `shop.yml`. El nombre de la llave y los textos de la tienda siguen el idioma del jugador (`{key:donate}`, `{t:shop-price}`). Sin `item` el comando da una llave virtual — útil para admins, premios del top, códigos promocionales y recargas en la web.
+- **La tienda de donaciones vende llaves físicas** de todas las cajas con llave: `ibcase givekey %player% <plantilla> 1 item` en `shops/shop.yml`. El nombre de la llave y los textos de la tienda siguen el idioma del jugador (`{key:donate}`, `{t:shop-price}`). Sin `item` el comando da una llave virtual — útil para admins, premios del top, códigos promocionales y recargas en la web.
 - Una llave ganada en una caja es **virtual**: el chat dice «llave virtual» e indica dónde está (`/ibcase keys`, el menú de la caja).
 - Un botón, holograma o NPC abre el menú de una caja: `/ibholo set <nombre> click case:donate`, `/ibe open <jugador> case:donate`.
 
@@ -1480,7 +1483,7 @@ Tus tótems mágicos van en la sección `totems` (`effects`, `sell-bonus`, `keep
 ### Premios, rangos y juego limpio
 
 - Un premio es un objeto (guardado desde la mano con nombre y encantamientos), dinero de cualquier moneda, un rango por un tiempo (`{rank: vip, time: 7d}`), una llave de otra caja, un tótem mágico, niveles de XP o cualquier comando.
-- Los rangos son grupos de LuckPerms en `cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra con pesos 30–55. Renómbralos y añade los tuyos; un rango temporal usa `parent addtemp ... accumulate`, así alarga el que el jugador ya tiene.
+- Los rangos son grupos de LuckPerms en `cases/cases-templates.yml` (`ranks`): Vip, Vip+, Premium, Deluxe, Legend, Ultra con pesos 30–55. Renómbralos y añade los tuyos; un rango temporal usa `parent addtemp ... accumulate`, así alarga el que el jugador ya tiene.
 - Si sale un rango **menor** que el del jugador, el premio se vuelve a sortear (`lower-rank: reroll`, por defecto). Con `lower-rank: compensate` el jugador recupera lo gastado — la llave o el dinero — y puede abrir otra vez.
 - Desde 1.3.6 pasa lo mismo con un rango que el jugador **ya tiene**: nunca sale dos veces. En el menú de la caja ese rango muestra «✔ Ya lo tienes» (o «✔ Tienes un rango mayor») y «En su lugar sale otro premio» (con `compensate` — se devuelve la llave o el dinero).
 - Garantía (`pity`): tras N aperturas seguidas sin premio épico, la siguiente es épica o mejor. `daily-limit` — aperturas por día, `free-every-hours` — una apertura gratis.
@@ -1489,7 +1492,7 @@ Tus tótems mágicos van en la sección `totems` (`effects`, `sell-bonus`, `keep
 <a id="totems"></a>
 ### Tótems
 
-El **tótem de la inmortalidad** normal es un premio corriente. Los **tótems mágicos** funcionan en la mano secundaria y desaparecen cuando se acaban sus días (`totems` en `cases-templates.yml`):
+El **tótem de la inmortalidad** normal es un premio corriente. Los **tótems mágicos** funcionan en la mano secundaria y desaparecen cuando se acaban sus días (`totems` en `cases/cases-templates.yml`):
 
 | Tótem | Efecto |
 |---|---|
@@ -1501,7 +1504,7 @@ El **tótem de la inmortalidad** normal es un premio corriente. Los **tótems m�
 
 Los tótems no se pueden lanzar ni colocar. Darlo a mano: `/ibcase givetotem <jugador> luck 3`.
 
-Las cajas colocadas se guardan en `cases.yml`; el contenido y los precios, en `cases-templates.yml`. → [Ajustes](CONFIG.es.md#cases) · [Textos de plantillas](#template-texts)
+Las cajas colocadas se guardan en `cases/cases.yml`; el contenido y los precios, en `cases/cases-templates.yml`. → [Ajustes](CONFIG.es.md#cases) · [Textos de plantillas](#template-texts)
 
 ---
 
@@ -1881,7 +1884,7 @@ Holograma `/ibholo create eco-event` — el evento en curso y su tiempo, o el si
 
 **Sección de administración** — `/ibmenu admin` o el botón **Administrar** abajo (permiso `ibeconomy.menu.admin`, los OP lo tienen): jugadores, dar / quitar / fijar dinero (formulario), historial del jugador, tesorería, hologramas, comerciantes, copia de seguridad, actualizaciones, recarga. Cada botón necesita además su propio permiso.
 
-**Botón «≡ Menú principal» (1.4.4).** Los menús cofre abiertos desde el menú principal — banco, historial, la lista de jugadores del menú de admin, tiendas, listas — tienen una brújula abajo a la izquierda: un clic y vuelves al menú principal, a la misma sección (normal o **Administración**) de la que viniste. Ejemplo: **Administración** → **Jugadores** → cabezas → brújula → de nuevo en la sección de admin. En la ventana de saldos del jugador la flecha sigue llevando a la lista de jugadores. El botón solo ocupa una casilla libre; se desactiva con `menu.home-button: false`.
+**Botón «≡ Menú principal» (1.4.4).** Los menús cofre abiertos desde el menú principal — banco, historial, la lista de jugadores del menú de admin, tiendas, listas — tienen una brújula abajo a la izquierda: un clic y vuelves al menú principal, a la misma sección (normal o **Administración**) de la que viniste. Ejemplo: **Administración** → **Jugadores** → cabezas → brújula → de nuevo en la sección de admin. En la ventana de saldos del jugador la flecha sigue llevando a la lista de jugadores. El botón solo ocupa una casilla libre; se desactiva con `menu.home-button: false`. Abajo en los menús: **atrás** al sitio de donde vino el jugador (menú de economía, menú propio, sección **Admin**) y **≡ Menú principal**. Abierto con un comando o un holograma: atrás lleva al menú de economía.
 
 **Orden de botones y páginas (1.4.5).** No hay números de casilla: los botones siguen el orden de `menu.buttons` (y `menu.admin.buttons`), los ocultos no ocupan sitio. ¿Quieres tu botón el tercero? Ponlo tercero en la lista. La ventana de diálogo muestra todos los botones y se desplaza. El cofre muestra 28 botones por página (4 filas de 7); si hay más, aparecen páginas: «← Página anterior» abajo a la izquierda, «Página siguiente →» abajo a la derecha, el número de página en el título. Con 28 o menos no hay flechas. Ejemplo: 25 botones estándar + 5 propios = 30 → la página 1 tiene 28, la 2 tiene 2.
 
@@ -2108,7 +2111,7 @@ Clic izquierdo — comprar 1, Shift+izq. — comprar un stack (`stack`, 64 por d
 2. Quita DeluxeMenus (si no, ambos quieren los mismos comandos) y reinicia (o `/ibmenus reload`).
 3. Abre los menús con sus comandos de siempre (`open_command`). Soportado: `menu_title`, `open_command`, `size`, `items`, `material` (y `basehead-`), `slot`/`slots`, `display_name`, `lore`, `left_click_commands`, `right_click_commands`, `shift_*`, `middle_click_commands`, `*_requirement`, `view_requirement`, `open_requirement`, `priority`, `[player]`, `[console]`, `[message]`, `[openguimenu]`, `[close]`, `[refresh]`, `[sound]`, `[takemoney]`, `[givemoney]`, `<delay=>`. Desde 1.4.6 también funcionan `args` y `[connect]`. No soportado: solo los requisitos `javascript` — cámbialos por requisitos normales. Consejo: cambia los «compradores» hechos con `[takemoney]`/`[console] give`/`checkitem` por `shop: {buy, sell}` — 1 línea en vez de 60.
 
-**Compradores sin NPC.** La acción `trader:<plantilla>` abre la tienda de una plantilla de comerciante desde un menú, sin NPC, en el mapa del jugador: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Precios y artículos de `traders-templates.yml`.
+**Compradores sin NPC.** La acción `trader:<plantilla>` abre la tienda de una plantilla de comerciante desde un menú, sin NPC, en el mapa del jugador: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Precios y artículos de `shops/traders-templates.yml`.
 
 **Atrás, comprobación de comandos y actualización de los menús listos.** `[back]` vuelve al menú de donde viniste, también tras pasar páginas; si se abrió con un comando — al Menú principal (`menu.home-menu`). El requisito `type: has command` + `command: hub` muestra un botón solo si el servidor tiene ese comando — por ejemplo, mostrar un botón de warps solo si existe `/warp`.
 
@@ -2517,7 +2520,7 @@ menu-items:
 <a id="join-kits"></a>
 ## 28. Kits: al entrar, por comando y por clic
 
-Objetos normales que **el jugador conserva**: kit de inicio, diario, VIP, de pago. Los kits están en un archivo aparte `plugins/IBEconomy/kits.yml` (cada opción descrita, 4 ejemplos apagados). En `config.yml` (`join-kits`) solo lo general. Tras editar — `/ibkits reload`.
+Objetos normales que **el jugador conserva**: kit de inicio, diario, VIP, de pago. Los kits están en un archivo aparte `plugins/IBEconomy/game/kits.yml` (cada opción descrita, 4 ejemplos apagados). En `config.yml` (`join-kits`) solo lo general. Tras editar — `/ibkits reload`.
 
 **Tres formas de obtener un kit**
 - **Solo al entrar** — `on-join: true`.
@@ -2532,9 +2535,9 @@ Objetos normales que **el jugador conserva**: kit de inicio, diario, VIP, de pag
 - `items` — como botones de menú, más `color` para armadura de cuero y `unbreakable`.
 - `actions`, `message`. La marca se guarda en la base del plugin.
 
-**Ejemplo `kits.yml`**
+**Ejemplo `game/kits.yml`**
 ```yaml
-# plugins/IBEconomy/kits.yml
+# plugins/IBEconomy/game/kits.yml
 daily:                       # /ibkit daily, kit:daily — once every 24 hours
   name: "&eDaily kit"
   on-join: false
@@ -2589,7 +2592,7 @@ text:
 - `/ibkits reset <jugador> <kit>`.
 - `/ibkits import cmi [archivo] [overwrite]`.
 
-**Actualizar desde 1.4.6.** Los kits de `config.yml` (`join-kits.kits`) pasan solos a `kits.yml` al primer inicio de 1.4.7.
+**Actualizar desde 1.4.6.** Los kits de `config.yml` (`join-kits.kits`) pasan solos a `game/kits.yml` al primer inicio de 1.4.7.
 
 → [Ajustes](CONFIG.es.md#join-kits)
 
@@ -2653,11 +2656,15 @@ Precios, artículos y kits **con el ratón, sin archivos yml**. Los cambios func
 |---|---|
 | Precios de venta | Todos los objetos del juego con búsqueda. Clic — nuevo precio, clic derecho — no comprar, Shift+clic derecho — quitar la línea. El botón del mapa alterna entre «todos los mapas» y los precios de uno |
 | Artículos de los comerciantes | Tiendas plantilla y comerciantes con artículos propios: precios, unidades, stock, reposición, límite, permiso. «Añadir el objeto de tu mano» pone ya el doble del precio de `/sell` |
-| Kits | Crear un kit, añadir el objeto de la mano o copiar todo el inventario con armadura; precio, recarga, permiso, «al entrar», «por separado en cada mapa» |
+| Kits | Haz clic en un objeto de tu inventario: se añade al kit con encantamientos y nombre, y te lo quedas. Sobre un objeto del kit: clic +1, clic derecho −1, Shift+clic — número, Shift+clic derecho — quitar. O copia todo el inventario con armadura. Precio, recarga, permiso, «al entrar», «por separado en cada mapa» |
+| Cajas | Premios, probabilidades y rareza, premios propios por mapa, precio y llave — [botón por botón](#case-editor) |
+| Contratos | Crear, empezar ya, guardar como plantilla, parar — [detalles](#contracts) |
+| Colecciones | Conjuntos propios y los ya hechos — [detalles](#collections) |
 | Artículos de la bolsa | Añadir, quitar, poner el precio base |
 | Comandos de pago | Precio de cualquier comando: `50` o `5 rubies` |
 | Funciones: sí / no | Todas las funciones del plugin con interruptor |
 | Idioma del plugin | Cada uno el suyo (como en su Minecraft) o uno de 10 para todos, con un clic. Por comando: `/ibe language es`, volver: `/ibe language auto` |
+| Revisar ajustes | `/ibe doctor`: encuentra errores, no cambia nada |
 
 **Ejemplo: un kit VIP en un minuto.** Ponte la armadura y coge los objetos → `/ibe editor` → Kits → Nuevo kit → escribe `vip` → Shift+clic en «Copiar todo mi inventario» → permiso `group.vip` → recarga `24`. Los jugadores lo piden con `/ibkit vip`. Se conservan encantamientos y nombres.
 
@@ -2696,7 +2703,7 @@ Una subasta al revés: un jugador escribe **qué necesita y a qué precio**, y o
 **La bolsa**: el servidor compra y vende objetos a un precio vivo. Si muchos compran, sube; si muchos venden, baja; luego vuelve poco a poco a lo normal. El menú muestra el precio, el cambio en un día y un gráfico; haz clic en un artículo para comprar o vender 1, 16, 64 o todo.
 
 ```yaml
-# exchange-market.yml
+# shops/exchange-market.yml
 goods:
   IRON_INGOT: auto
   DIAMOND: 90
@@ -2784,7 +2791,7 @@ sell-chests:
 - **Con la vara no se puede robar un cofre ajeno.** En zonas protegidas (bloques privados y regiones de WorldGuard) solo funciona para su dueño: `wand.claims: owner`. Otros valores: `members`, también miembros; `never`, en ninguna zona; `any`, decide solo el plugin de protección. Tampoco funciona en cofres que no puedes abrir, tiendas o cofres vendedores ajenos; en un cofre doble se revisan ambas mitades. Vale también para admins.
 - **La vara necesita el permiso** `ibeconomy.sellwand.use`, para comprarla y usarla; por defecto solo operadores. Ejemplo para donantes: `/lp group vip permission set ibeconomy.sellwand.use true`.
 - Los potenciadores no aumentan estos ingresos (`use-boosters: false`); aunque los permitas, el límite sigue.
-- Los precios se cambian en [el editor](#editor) o en `prices.yml`.
+- Los precios se cambian en [el editor](#editor) o en `shops/prices.yml`.
 
 <a id="command-costs"></a>
 ## 35. Comandos de pago
@@ -2915,6 +2922,593 @@ Para TAB, el marcador, hologramas y menús. Ejemplo:
 &f%ibeco_votes_party% / %ibeco_votes_party_goal%
 &f/home: %ibeco_command_price_home%
 ```
+
+<!-- 1.5.1 -->
+<a id="achievements"></a>
+## 39. Logros: `/achievements` (1.5.1)
+
+Metas de una sola vez con recompensa, **separadas en cada mapa**: lo hecho en Anarquía no cuenta en Supervivencia y en el hub no cuenta nada. Diez vienen listas y activadas; el premio llega al instante. La lista está en `game/achievements.yml`:
+
+```yaml
+achievements:
+  diamonds:
+    type: mine
+    filter: DIAMOND
+    target: 100
+    icon: DIAMOND
+    name: "&bDiamond hunter &7— %target%"
+    maps: [survival]
+    title: "&b[Miner]"
+    reward:
+      money: 1500
+      items: ["GOLDEN_APPLE:3"]
+      commands: ["ibcase givekey %player% rare 1"]
+      text: "{key:rare}"
+```
+
+- `type` — qué cuenta: `earn-money`, `sell-items`, `sell-money`, `mine`, `kill`, `quest`, `case-open`, `auction-sell`, `auction-buy`, `daily-streak`, `collection`, `contract`. Transferencias, comercio entre jugadores y casino no son ganancias. `filter: DIAMOND` cuenta solo esa mena, mob o caja.
+- `reward` — dinero de este mapa, `currency`, `items: ["DIAMOND:5"]` y comandos de consola `commands` (`%player%`, `%map%`); `text` es su nombre en el menú. Si el jugador no está o está en otro mapa, el dinero llega al instante, y los objetos y comandos cuando entra en este mapa.
+- `title` — un título: el jugador lo activa en el menú y `%ibeco_title%` lo muestra en el chat, el tab o sobre la cabeza con tu plugin de chat.
+- Solo cuenta lo hecho tras la actualización. `/achievements reset Steve anarchy` reinicia a un jugador; `reset-on-wipe: true` reinicia a todos tras el wipe de dinero del mapa.
+
+<a id="collections"></a>
+## 40. Colecciones: `/collections` (1.5.1)
+
+Reúne un conjunto de objetos, entrégalo (también por partes) y recibe dinero y una llave de caja. Hay cinco listas para Anarquía (saqueador, menas, Nether, monstruos, End) y cinco para Supervivencia (peces, cosecha, flores, menas, madera). La tuya, en `game/collections.yml`:
+
+```yaml
+collections:
+  virus-food:
+    maps: [virus]
+    icon: BREAD
+    name: "&6Baker"
+    items: ["BREAD:64", "CAKE:4", "PUMPKIN_PIE:16", "COOKIE:64"]
+    reward: {money: 800, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+```
+
+- **Cómo se cuenta:** no lo hace sola. El jugador abre la colección y pulsa «Entregar todo» (o un objeto): los objetos salen del inventario y cuentan, los sobrantes se quedan. El progreso se guarda: hoy 20, mañana 44. Al completarla llegan el dinero y la llave. Una recompensa por mapa. (Los logros son al revés: cuentan solos y no quitan nada.)
+- **Con el ratón:** `/ibe editor` → Colecciones → Nueva colección. Haz clic en objetos de tu inventario: se añaden con su cantidad (te los quedas); sobre un objeto: clic +1, clic derecho −1, Shift+clic — número, Shift+clic derecho — quitar. Arriba: nombre, mapa, icono, dinero y llave. Guardar — visible al instante. Allí también se cambian, apagan y borran las listas.
+- Un clic en un objeto entrega solo ese; «Entregar todo» toma todo lo que falta. Solo se aceptan objetos normales: nada encantado o renombrado se va por error.
+- Desde el hub `/collections survival` muestra las colecciones de ese mapa, pero se entrega en el propio mapa.
+- ¿No tienes mapas `anarchy` y `survival`? En el primer inicio las colecciones de Supervivencia se activan en todos los mapas.
+
+<p align="center"><img src="images/gallery/1.5.1-achievements-collections.png" alt="Logros y colecciones (1.5.1)" width="800"></p>
+
+<a id="contracts"></a>
+## 41. Contratos del servidor: `/contracts` (1.5.1)
+
+«Entregar 5000 de hierro en 24 horas»: todo el mapa colabora y la recompensa se reparte por aporte. Ejemplo: recompensa 30000, Alex trae 3000 de hierro y Steve 2000: Alex recibe 18000 y Steve 12000. Desde el 5 % se recibe además el bono, una llave.
+
+```yaml
+contracts:
+  iron:
+    item: IRON_INGOT
+    amount: 5000
+    hours: 24
+    maps: []
+    auto: true
+    reward: {money: auto, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+```
+
+```text
+/contracts
+/contracts start iron anarchy
+/contracts start random
+/contracts stop 3
+```
+
+- **Con el ratón:** `/ibe editor` → Contratos → Nuevo contrato. Haz clic en un objeto de tu inventario, pon cantidad, horas, recompensa y mapa, y luego «Iniciar ahora» o «Guardar como plantilla».
+- **Solos:** una hora después de acabar un contrato, el plugin toma una plantilla al azar de `game/contracts.yml` para ese mapa. Desactivar: `contracts.auto.enabled: false`.
+- `money: auto` — precio `/sell` × cantidad × 1,5: entregar aquí siempre conviene más que vender.
+- ¿Se acabó el tiempo? Se paga lo entregado (`pay-partial`). Un contrato detenido por un admin se paga igual.
+- Jugadores: clic — entregar 64, Shift+clic — todo. `max-share-percent: 40` impide que uno haga todo el contrato solo.
+
+<a id="live-auction"></a>
+## 42. Subasta en vivo: `/bid` (1.5.1)
+
+Una vez por hora el propio servidor pone un lote raro en un mapa al azar con al menos dos jugadores. Las pujas se ven en el chat; el `/ah` normal no cambia. Los lotes están en `shops/live-auction.yml`:
+
+```yaml
+lots:
+  netherite:
+    items: ["NETHERITE_INGOT:2"]
+    start: 800
+    weight: 8
+  rare-key:
+    commands: ["ibcase givekey %player% rare 1"]
+    name: "{key:rare}"
+    icon: TRIPWIRE_HOOK
+    start: 1500
+    maps: [survival, anarchy]
+```
+
+```text
+/bid
+/bid 1200
+/bid start random
+/bid start netherite anarchy
+/bid stop
+```
+
+- La ventana se abre con `/bid` o con un clic en el holograma: botones de puja (mínima, +10%, +25%, +50%) y suma propia. También desde el hub (`auction.live.bids-from-hub`): el dinero sale del mapa de la subasta y el premio se entrega en cuanto el ganador entra en ese mapa.
+- La puja descuenta el dinero al momento; en cuanto alguien puja más, vuelve. El dinero del ganador va al tesoro, así que la subasta retira dinero de la circulación.
+- Una puja en los últimos 10 segundos alarga la subasta: nadie gana con un clic de última hora.
+- `weight` — frecuencia del lote (`0` — solo a mano), `maps` — dónde. Un lote pueden ser objetos o comandos: llave, rango, mascota.
+- ¿El servidor cayó a mitad? La puja se devuelve en el siguiente inicio.
+
+<p align="center"><img src="images/gallery/1.5.1-contracts-auction.png" alt="Contratos, subasta en vivo, regalos (1.5.1)" width="800"></p>
+
+<a id="my-stats"></a>
+## 43. Mis estadísticas: `/mystats` (1.5.1)
+
+De dónde vino y a dónde fue el dinero: hoy, 7 o 30 días, con barras y las mayores fuentes y gastos. Los botones cambian moneda y mapa. Cada operación sigue en `/history`.
+
+- Las devoluciones no son ingresos: una puja superada o un pedido cerrado solo reduce el gasto.
+- Los admins ven a cualquiera: `/mystats Steve month anarchy` (`ibeconomy.mystats.others`).
+
+<p align="center"><img src="images/gallery/1.5.1-stats.png" alt="Mis estadísticas: día, semana y mes (1.5.1)" width="800"></p>
+
+<a id="gifts"></a>
+## 44. Regalos de la tienda de donaciones (1.5.1)
+
+Clic derecho en un artículo de `/donateshop` o «Regalar a un amigo» en la ventana de compra; luego elige una cabeza o escribe el nombre. Pagas tú, lo recibe tu amigo.
+
+- Amigo desconectado: el regalo llega al entrar. Artículo ligado a un mapa: espera allí.
+- Si ya tiene el rango o no es para su rango, el dinero vuelve a quien regala.
+- Lo que no se puede regalar: `donation-shop.gifts.not-for-gift: [vip-30]`.
+
+<a id="case-editor"></a>
+## 45. Cajas con el ratón: `/ibe editor` → Cajas (1.5.1)
+
+Todas tus cajas se abren al momento; escribe en el mismo `cases/cases-templates.yml` que los comandos. **Ejemplo:** abre la caja → botón del mapa arriba → Anarquía → «Premios propios: empezar vacío» → clic en un lingote de netherita de tu inventario → botón «+ Dinero» → `5000`. Anarquía ya tiene sus dos premios; la llave y el precio son comunes.
+
+- Un clic en un objeto de tu inventario lo añade con encantamientos y nombre; tú lo conservas.
+- En un premio: clic +1, clic derecho −1 al peso, Shift+clic — otra rareza, Shift+clic derecho — número exacto o borrar. La probabilidad real en % se ve al momento.
+- Botones de arriba: dinero, rango, llave, tótem, niveles, comando. Abajo: precio sin llave y si hace falta llave.
+- Las cajas nuevas se crean ahí; para ponerla en un bloque: `/ibcase create spawn1 event`.
+
+**El botón del mapa, en palabras sencillas.** Imagina que la caja tiene una hoja con sus premios. Normalmente hay una sola para todo el servidor: en la ventana se llama **«todos los mapas»**. Si la cambias, cambian los premios en todas partes. Si no necesitas premios distintos por mapa, no toques este botón.
+
+Pero un mapa puede tener su propia hoja. **Ejemplo:** la caja tiene un diamante y unos élitros, y en Anarquía quieres TNT.
+
+1. Abre la caja y pulsa el botón del mapa hasta ver «Anarquía». El marco se vuelve gris: aún no tiene hoja, sale lo mismo que en todas partes.
+2. Pulsa abajo «Premios propios para Anarquía: empezar vacío». El marco se vuelve morado: esta hoja es solo para Anarquía.
+3. Haz clic en la TNT de tu inventario. Listo.
+
+| Dónde se abre la caja | Qué sale |
+|---|---|
+| Anarquía | TNT |
+| Supervivencia, Virus y los demás | el diamante o los élitros |
+
+La llave y el precio son iguales en todos los mapas.
+
+**Quitar un premio solo en un mapa.** Por ejemplo, que la manzana dorada no salga en Virus pero siga en los demás mapas:
+
+1. Abre la caja y pulsa el botón del mapa hasta ver «Virus».
+2. Pulsa abajo el botón verde «Premios propios para Virus: tomar una copia». Virus tiene ahora los mismos premios, pero se cambian aparte; el marco se vuelve morado.
+3. Shift+clic derecho en la manzana → «Borrar» (Shift+clic).
+4. Ya está, cierra la ventana. **No hay que guardar: cada clic se escribe al instante.** Comprueba: en Virus no hay manzana, en «todos los mapas» sigue.
+
+Qué botón elegir: el **verde «tomar una copia»** — para cambiar o quitar unos pocos premios; **«empezar vacío»** — cuando el mapa necesita premios totalmente distintos.
+
+**Todos los botones de la ventana de la caja**
+
+| Botón | Qué hace |
+|---|---|
+| **Mapa** | De quién es la hoja abierta. **Todos los mapas** — los mismos premios en todas partes; un mapa por su nombre — solo allí. Clic — el siguiente; tras el último, otra vez «todos los mapas» |
+| **Premios propios: tomar una copia / empezar vacío** (marco gris) | Da al mapa su propia hoja: con los mismos premios, para cambiar algunos, o vacía. Mientras esté vacía sale lo mismo que en todas partes |
+| **Otra vez los mismos premios que en todas partes** | Shift+clic borra la hoja propia del mapa |
+| **+ Dinero, + Rango, + Llave, + Tótem, + Niveles, + Comando** | Añade un premio que no es objeto; el valor se escribe en el chat: `500`, `25 rubies`, `7d`. Un comando puede llevar nombre tras la barra: `give %player% diamond 5 \| &b5 diamantes` |
+| **Un premio** | El peso y la probabilidad real: 60 + 30 + 10 dan 60%, 30% y 10% |
+| **Precio sin llave** | Lo que cuesta abrir sin llave. `0` — no se abre con dinero |
+| **Se abre con llave: sí** | Una llave abre la caja, y también dinero si hay precio |
+| **Se abre con llave: no** | Las llaves no sirven: solo dinero o gratis por temporizador (`free-every-hours`) |
+
+<p align="center"><img src="images/gallery/1.5.1-case-editor.png" alt="El editor y las cajas con el ratón (1.5.1)" width="800"></p>
+
+<a id="doctor"></a>
+## 46. Revisar los ajustes: `/ibe doctor` (1.5.1)
+
+Lee tus ajustes y dice qué está mal y cómo arreglarlo. **No cambia nada.** También es un botón del editor.
+
+- Bucles de dinero: un objeto cuesta menos de lo que se vende, en cada mapa, entre comerciantes, menús y `/sell`, también mediante crafteo.
+- Mundos sin mapa, nombres de mapa erróneos en listas, archivos yml rotos con número de línea.
+- Premios y recompensas que no funcionan: falta la llave, rango, moneda, objeto o comando.
+
+<a id="shop-import"></a>
+## 47. Tiendas de ShopGUI+ y EconomyShopGUI (1.5.1)
+
+Pon su carpeta en `plugins/` (el plugin puede quitarse) y ejecuta el comando: primero una vista previa, nada se escribe sin confirmar. Cada sección será un menú con páginas en `menus/`, más un menú con todas.
+
+```text
+/ibe import shopgui
+/ibe import economyshopgui
+/ibe confirm
+/ibmenus open shopgui
+```
+
+- Los precios se calculan por unidad y se redondean en contra del jugador. Lo que se vende más caro de lo que cuesta sale en rojo: corrígelo antes de abrir.
+- Objetos encantados o con nombre, pociones, generadores y comandos se omiten y se listan.
+- Tu `prices.yml`, comerciantes y menús no cambian. Para abrirla con `/shop`, añade `command: shop` en `menus/shopgui.yml`.
+
+<a id="web-manage"></a>
+## 48. Gestión desde la web e informe de Discord (1.5.1)
+
+**Ambos vienen desactivados.** `web-panel.manage.enabled: true` añade al panel la página «Gestionar»: dar o quitar dinero, cambiar precios `/sell`, activar funciones.
+
+- Quien conozca el token podría cambiar la economía: usa HTTPS o cortafuegos. `max-amount` limita cada operación.
+- Cada acción queda en `admin-actions.log` con la IP y en el `/history` del jugador.
+
+**Informe diario** (`daily-report.enabled: true`, requiere el webhook de Discord): una vez al día — cuánto dinero hay, cuánto se creó y destruyó, fuentes principales y los más ricos. `/ibe report` lo muestra ya, `/ibe report discord` lo envía.
+
+<a id="wipe-schedule"></a>
+## 49. Wipe de dinero programado (1.5.1)
+
+**Desactivado por defecto. Reinicia saldos, no mundos ni objetos.** Es el mismo wipe que `/ibe reset`: copia, temporada guardada en el salón de la fama (el holograma de temporadas pasadas sigue), reinicio y después los premios.
+
+```yaml
+wipe-schedule:
+  enabled: true
+  when: "monthly 1 18:00"
+  maps: [anarchy]
+  warn-minutes: [1440, 60, 10, 1]
+  rewards:
+    1: {money: 5000, commands: ["ibcase givekey %player% donate 1"], text: "{key:donate}"}
+    2: {money: 3000}
+    3: {money: 1500}
+```
+
+- Se avisa un día, una hora, 10 minutos y un minuto antes (`warn-minutes`).
+- No se puede pasar dinero: pedidos, pujas, depósitos y recompensas por cabeza se devuelven primero y se reinician con el resto, y los cheques antiguos del mapa dejan de valer (`seasons.clear-frozen`). También vale para `/ibe reset` manual.
+- Si el servidor estaba apagado a esa hora, el wipe se hace si pasaron menos de 6 horas; si no, espera a la próxima fecha.
+- Pruébalo antes en una copia del servidor. La fecha sale en `%ibeco_wipe_date%` y `%ibeco_wipe_time%`.
+
+<a id="v151-files"></a>
+## 50. Archivos en carpetas, hologramas, placeholders
+
+Desde 1.5.1 los archivos están en carpetas. **Se mueven solos** en el primer inicio y su contenido no cambia; `FILES.txt` indica qué hay en cada sitio.
+
+**No hay que hacer nada a mano y no se pierde nada.** Cambias el jar y arrancas el servidor; el plugin crea las carpetas y coloca cada archivo. Tus precios, comerciantes, cajas, kits, hologramas y las líneas que editaste quedan tal cual: solo cambia el lugar. Los saldos (`data.db`), `config.yml`, `currencies/`, `lang/` y `menus/` no se mueven. Desde ahora edita los archivos en su nuevo sitio.
+
+```text
+plugins/IBEconomy/
+  config.yml  currencies/  lang/  menus/
+  shops/      prices.yml  shop.yml  traders.yml  traders-templates.yml  exchange-market.yml  live-auction.yml
+  cases/      cases.yml  cases-templates.yml
+  holograms/  holograms.yml  holograms-templates.yml  statues.yml
+  game/       kits.yml  achievements.yml  collections.yml  contracts.yml  goals.yml  mines.yml
+  data/
+  backups/
+```
+
+Un archivo puesto en el sitio antiguo también se mueve. Si está en los dos, vale el nuevo y la consola lo avisa. Para volver a 1.5.0, restaura una copia de la carpeta.
+
+Nuevos hologramas y botones. En el hub añade un mapa: el holograma muestra y abre ese mapa:
+
+```text
+/ibholo create ct contracts anarchy
+/ibholo create ac achievements survival
+/ibholo create la liveauction
+/ibholo create b1 button collections:survival
+/npc command add ibeconomy open <p> contracts:anarchy
+[action] achievements   [action] collections:survival   [action] contracts   [action] liveauction   [action] mystats
+```
+
+<p align="center"><img src="images/gallery/1.5.1-holograms.png" alt="Hologramas: contratos, logros, subasta en vivo (1.5.1)" width="800"></p>
+
+| Placeholder | Qué muestra |
+|---|---|
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Logros conseguidos y total; con un mapa al final, los de ese mapa |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | El título elegido |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | El primer contrato en curso: objeto, entregado, cantidad, porcentaje, tiempo, recompensa, tu parte (`mine`) |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Subasta en vivo: lote, puja, líder, tiempo, mapa, tiempo hasta la próxima |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Dinero del día, semana o mes: `in`, `out`, `net` (también `_formatted`, `_short`) |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Fecha del próximo wipe programado y tiempo restante |
+
+<a id="all-lists"></a>
+## 51. Todos los comandos, permisos y placeholders
+
+Las listas completas del plugin en un solo lugar.
+
+<details>
+<summary><b>Comandos de jugadores</b></summary>
+
+| Comando | Alias | Qué hace | Permiso |
+|---|---|---|---|
+| `/balance [jugador] [moneda]` | `bal`, `money` | Saldo en el mapa actual; con moneda, en todos los mapas | `ibeconomy.balance`, `ibeconomy.balance.others` |
+| `/pay <jugador> <cantidad> [moneda]` | | Transferencia. Las cantidades grandes piden confirmación | `ibeconomy.pay` |
+| `/pay * <cantidad>` | | Pagar a todos los jugadores en línea | `ibeconomy.pay.all` |
+| `/baltop [moneda] [mapa] [página] [text]` | `balancetop`, `moneytop` | Jugadores más ricos (menú o chat). En cualquier orden: `/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`; `text` — en el chat en vez del menú | `ibeconomy.baltop` |
+| `/paytoggle` | `togglepay` | Aceptar o rechazar transferencias | `ibeconomy.paytoggle` |
+| `/withdraw <cantidad> [moneda]` | `banknote` | Emitir un cheque | `ibeconomy.banknote` |
+| `/bank [deposit\|withdraw <cantidad\|all>\|upgrade\|info]` | | Banco; sin argumentos abre el menú | `ibeconomy.bank` |
+| `/exchange <de> <a> <cantidad> [mapa]` | `convert` | Cambiar monedas | `ibeconomy.exchange` |
+| `/payrequest <jugador> <cantidad> [moneda]` | `requestmoney` | Pedir un pago (botones Pagar / Rechazar) | `ibeconomy.payrequest` |
+| `/history [moneda] [página]` | `transactions` | Tu historial en un menú | `ibeconomy.history` |
+| `/account ...` | `sharedaccount` | Cuentas compartidas: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
+| `/rubies [pay\|top]` | `ruby` | Comando de una moneda extra (definido en su archivo) | `ibeconomy.balance` |
+| `/withdraw <cantidad> [moneda] <jugador>` | | Cheque nominativo: solo ese jugador puede cobrarlo | `ibeconomy.banknote.personal` |
+| `/loan [take <cantidad>\|repay [cantidad\|all]]` | `credit` | Préstamo | `ibeconomy.loan` |
+| `/termdeposit [open <plan> <cantidad>\|close <n.º>]` | `term` | Depósitos a plazo | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | Menú principal con todas las funciones (ventana en 1.21.6+, si no cofre) · Sección de admin del menú principal | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | Menús propios de `menus/`: open, list, reload | `ibeconomy.menus.admin` |
+| `/jobs [join\|quit <job>]` | `job` | Trabajos: menú, empezar, dejar | `ibeconomy.jobs` |
+| `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Potenciadores: menú, comprar; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
+| `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | Estatuas del top: podium, set, move, remove, list | `ibeconomy.statues.admin` |
+| `/ibkit [kit]` | — | Tomar un kit; sin nombre — tus kits | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Kits: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
+| `/daily` | `reward` | Recompensa diaria | `ibeconomy.daily` |
+| `/lottery [buy [cantidad]]` | `lotto` | Lotería | `ibeconomy.lottery` |
+| `/bounty [list\|set <jugador> <cantidad>\|<jugador>]` | `hunt` | Recompensas por cabezas | `ibeconomy.bounty` |
+| `/casino [<juego>\|stats [jugador]]` | | El menú del casino: nueve juegos, un clic abre uno; `stats` — tus resultados | `ibeconomy.casino` |
+| `/coinflip [<cantidad> [heads\|tails]]` · `<jugador> <cantidad>` · `accept\|deny <jugador>` · `cancel` · `toggle` · `stats` | `cf` | Cara o cruz: tablero de apuestas y desafíos | `ibeconomy.casino.coinflip` |
+| `/jackpot [cantidad]` · `/rps <jugador> <cantidad>` · `accept\|deny <jugador>` | `jp` | Jackpot (bote común), piedra-papel-tijera | `ibeconomy.casino.jackpot`, `.rps` |
+| `/crash [cantidad [auto]]` · `cashout` · `/roulette [<red\|black\|green> <cantidad>]` | | Crash, ruleta | `ibeconomy.casino.crash`, `.roulette` |
+| `/mines [cantidad [minas]]` · `/tower [cantidad [easy\|medium\|hard]]` · `/blackjack [cantidad]` | `bj` | Minas, torre, blackjack contra el servidor | `ibeconomy.casino.mines`, `.tower`, `.blackjack` |
+| `/sell [hand\|all\|<objeto>]` · `/worth [objeto]` | | Vender objetos al servidor, ver precios | `ibeconomy.sell`, `ibeconomy.worth` |
+| `/donateshop [mapa|tienda [mapa]]` | `dshop` | Tienda de donación | `ibeconomy.shop` |
+| `/subscriptions` | `subs` | Tus pagos periódicos | `ibeconomy.subscriptions` |
+| `/coins withdraw <cantidad>` · `deposit [hand\|all]` | `coin` | Monedas físicas | `ibeconomy.coins` |
+| `/clanbank [deposit\|withdraw <cantidad>]` | `cbank` | Banco del clan (retirar: solo el líder) | `ibeconomy.clanbank` |
+| `/pay` |  | Sin argumentos: menú con las cabezas de los jugadores en línea → cantidad → confirmación | `ibeconomy.pay` |
+| `/trade <jugador>` · `accept` · `deny` | `ibtrade` | Intercambio seguro de objetos y dinero | `ibeconomy.trade` |
+| `/halloffame <mapa> [temporada]` · `/baltop <mapa> season [n]` | `hof`, `seasons` | Tops de temporadas pasadas | `ibeconomy.halloffame` |
+| `/mapmoney [<origen>] <destino> <cantidad>` | `movemoney` | Mover tu dinero a otro mapa (comisión, un sentido) | `ibeconomy.mapmoney` |
+| `/realty [list\|buy\|rent\|extend\|my\|info\|sell\|tp] <región>` | `estate`, `houses` | Comprar o alquilar regiones de WorldGuard | `ibeconomy.realty` |
+| `/goal` · `give <meta> <cantidad>` | `goals`, `crowdfund` | Metas del servidor | `ibeconomy.goal` |
+| `/referral <jugador>` | `ref`, `invitedby` | Indicar quién te invitó | `ibeconomy.referral` |
+| `/insurance [buy <días>]` | `insure` | Seguro contra la pérdida al morir | `ibeconomy.insurance` |
+| `/lend <jugador> <cantidad> <porcentaje> <días>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | Préstamos entre jugadores | `ibeconomy.lend` |
+| `/promo <código>` | `promocode` | Canjear un código promocional | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | Tus llaves de cajas y últimos premios | `ibeconomy.case.use` |
+| `/ah` | `auction` | La subasta de tu mapa (menú) | `ibeconomy.auction` |
+| `/ah sell <precio> [cantidad] [moneda]` · `/ah bid <inicio> [moneda]` | | Publicar el objeto de tu mano · subasta con pujas | `ibeconomy.auction` |
+| `/ah player <nombre>` · `/ah search <texto>` · `/ah my` · `/ah help` | | Lotes de un jugador · búsqueda · tus lotes · ayuda | `ibeconomy.auction` |
+| `/mail` · `/mail send <jugador> [nota]` | `parcels` | Buzón · enviar el objeto de tu mano | `ibeconomy.auction` |
+| `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Pedidos de compra: menú · crear · tuyos · buscar | `ibeconomy.orders` |
+| `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Bolsa con gráficos · comprar · vender | `ibeconomy.market` |
+| `/ah prices [item]` |  | Historial de precios de la subasta | `ibeconomy.auction` |
+| `/findshop [item\|hand]` · `/myshops` | `shops` | Buscar tienda en tu mapa · tus tiendas | `ibeconomy.findshop` |
+| `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Tu límite y cofres · comprar cofre o vara | `ibeconomy.sellchest` |
+| `/cmdprices` |  | Comandos de pago y sus precios | `ibeconomy.commandcost.list` |
+| `/vote` · `/vote top` |  | Sitios de voto, tus votos · los mejores | `ibeconomy.vote` |
+| `/achievements [map]` | `ach` | Metas con recompensa en tu mapa | `ibeconomy.achievements` |
+| `/collections [map]` | `collection` | Colecciones de tu mapa: entregar objetos | `ibeconomy.collections` |
+| `/contracts [map]` | `contract` | Contratos del servidor en tu mapa | `ibeconomy.contracts` |
+| `/bid` · `/bid <amount>` | `liveauction` | Subasta en vivo: abrir, pujar | `ibeconomy.auction.live` |
+| `/mystats [day\|week\|month] [map]` | `moneystats` | Tus ingresos y gastos con barras | `ibeconomy.mystats` |
+| `/quests` | `tasks` | Misiones diarias y semanales | `ibeconomy.quests` |
+| `/pass` | `battlepass` | Pase de temporada | `ibeconomy.pass` |
+| `/events` | `ecoevents` | Eventos económicos: en curso, horario, bonos | `ibeconomy.events` |
+| `/ah <mapa>` · `/quests <mapa>` · `/pass <mapa>` | | Abrir la subasta, misiones, pase de ese mapa (también desde el hub) | |
+
+</details>
+
+<details>
+<summary><b>Comandos de admins</b></summary>
+
+| Comando | Qué hace |
+|---|---|
+| `/eco give\|take\|set <jugador> <cantidad> [moneda] [mapa]` | Cambiar un saldo. Añade `order:<id>` para tiendas de donaciones: el mismo pedido nunca se entrega dos veces |
+| `/eco reset <jugador> [moneda] [mapa]` | Volver al saldo inicial |
+| `/eco history <jugador> [página] [moneda]` | Historial |
+| `/rubies give\|take\|set <jugador> <cantidad>` | Lo mismo para una moneda extra |
+| `/ibeconomy reload` | Recargar configuración, monedas y textos |
+| `/ibeconomy info` · `currencies` · `groups` | Estado, lista de monedas, lista de mapas |
+| `/ibeconomy reset <moneda> <mapa\|all> <cantidad> [--force]` | Wipe de una moneda en un mapa. Las monedas protegidas necesitan `--force` |
+| `/ibeconomy startbalance <moneda> <mapa> <cantidad\|default>` | Saldo inicial de los jugadores nuevos en un mapa |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importar saldos (CMI, XConomy y TNE desde su base SQLite) |
+| `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Iniciar o detener un contrato o subasta; reiniciar logros |
+| `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Revisar ajustes; informe de economía; importar tiendas |
+| `/ibeconomy hide\|unhide <jugador>` | Ocultar a un jugador del top |
+| `/ibeconomy menu` | Menú de admin: jugadores → saldos, clic para dar o quitar; «← Atrás» vuelve a la lista de jugadores; el botón de mapa elige dónde van los dólares (nunca al hub) |
+| `/ibeconomy update` | Buscar una nueva versión ahora mismo |
+| `/ibeconomy welcome [jugador]` | Mostrar el saludo al entrar |
+| `/ibeconomy backup` · `backups` · `restore <archivo>` | Copias de seguridad |
+| `/ibeconomy freeze\|unfreeze <jugador>` · `frozen` | Protección: congelar el dinero de un jugador |
+| `/ibeconomy confirm` · `cancel` | Confirmar o cancelar un wipe, importación o restauración |
+| `/eco undo <n.º>` | Deshacer una operación (`#n.º` de `/eco history`); una transferencia vuelve al remitente. `/eco undo <jugador>` muestra sus últimas operaciones; las líneas de `/eco history` son clicables |
+| `/eco stats [días]` | Estadísticas de la economía: totales, dinero creado y retirado por tipo |
+| `/treasury` · `give <jugador> <cantidad> [moneda] [mapa]` · `take <cantidad> [moneda] [mapa]` · `add <cantidad> [moneda] [mapa]` | Tesoro del servidor |
+| `/toprewards` | Premios del top: periodos, premios, tiempo restante |
+| `/toprewards payout <periodo>` | Pagar los premios del top ahora y empezar un periodo nuevo |
+| `/privat` · `info` · `add\|remove <jugador>` · `list` · `view` · `menu` · `toggle` | Protecciones con bloques |
+| `/privat repair` · `upgrade` · `shield <horas>` · `hide` · `effects` · `shop` · `sethome` | Protección: reparar, escudo, oculta, efectos, tienda |
+| `/phome [n]` · `/privat home [n]` | Teletransporte a tu protección |
+| `/privat give <jugador> <tipo> [cantidad]` · `delete` · `list <jugador>` · `cleanup [180] [map] [confirm]` | Admin: protecciones |
+| `/lottery draw` | Sortear la lotería ahora |
+| `/loan info <jugador>` · `forgive <jugador>` | Ver o perdonar el préstamo de un jugador |
+| `/ibeconomy open <jugador> <acción>` | Abrir un menú a un jugador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<juego>`, `command:...` y más (NPC de otros plugins, botones) |
+| `/ibholo create [nombre] <plantilla> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 45 plantillas: tops, mina, meta, lotería, tesoro, evento, tablón, saldo personal, botones; animaciones, tamaño, fondo, acción al clic (también `/ibe holo`) |
+| `/ibtrader create <id> [plantilla\|mob] [mapa]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Comerciantes NPC: tienda por dinero, ventana de aldeano, empleados que abren menús |
+| `/ibcase create <id> <template> [mapa]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Cajas: colocar en un bloque, dar llaves y tótems, añadir premios |
+| `/slots create <id>` · `delete <id>` · `list` | Tragaperras: el bloque que miras se vuelve una máquina |
+| `ibtopup <jugador> <cantidad> [id-pago]` | Recarga de donación desde la consola o la web; el mismo id de pago nunca se entrega dos veces |
+| `/ibeconomy reset ...` (1.2.0) | Antes del reinicio: copia de todos los saldos y el top del mapa guardado como temporada |
+| `/realty add <región> sale <precio> [moneda] [mundo]` · `add <región> rent <precio> <días> ...` · `remove\|free <región>` · `cleanup [180] [map] [confirm]` | Poner regiones de WorldGuard en el mercado, retirarlas, desalojar |
+| `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Minas que se rellenan |
+| `/goal create <id> <cantidad> [nombre]` · `addcmd <id> <comando>` · `clearcmd` · `delete` · `reset <meta>` | Iniciar una meta desde el juego (game/goals.yml), añadir comandos, borrar, reiniciar |
+| `/ah admin list [jugador]` · `/ah admin remove <id>` · `/ah admin clear <jugador>` | Lotes de la subasta: lista · retirar uno · retirar todos de un jugador |
+| `/pass addxp <jugador> <xp>` | Dar XP del pase de temporada |
+| `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Asistente de configuración · editor |
+| `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Dar un cofre vendedor · una vara (0 — infinita) |
+| `/vote test <player>` | Voto de prueba |
+| `/autobalance` · `run` · `reset` | Autobalance: informe · calcular ya · volver al 100% |
+| `/dupecheck` · `/dupecheck <player>` | Alertas de dupe · objetos valiosos de un jugador |
+
+`/ibeconomy` también se puede escribir `/ibe` o `/ibeco`. Cada acción de admin se guarda en `admin-actions.log`.
+
+</details>
+
+<details>
+<summary><b>Todos los permisos</b></summary>
+
+| Permiso | Por defecto | Significado |
+|---|---|---|
+| `ibeconomy.balance` | todos | `/balance` |
+| `ibeconomy.balance.others` | todos | Ver saldos ajenos |
+| `ibeconomy.pay` | todos | `/pay` |
+| `ibeconomy.baltop` | todos | `/baltop` |
+| `ibeconomy.paytoggle` | todos | `/paytoggle` |
+| `ibeconomy.banknote` | todos | `/withdraw` |
+| `ibeconomy.bank` | todos | `/bank` |
+| `ibeconomy.exchange` | todos | `/exchange` |
+| `ibeconomy.payrequest` | todos | `/payrequest` |
+| `ibeconomy.history` | todos | `/history` |
+| `ibeconomy.account` | todos | `/account` |
+| `ibeconomy.pay.all` | op | `/pay *` |
+| `ibeconomy.eco` | op | `/eco` y subcomandos de admin de los comandos de moneda |
+| `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.admin` | op | `/ibeconomy` y todo lo anterior |
+| `ibeconomy.protection.alerts` | op | Recibir avisos de protección |
+| `ibeconomy.protection.bypass` | nadie | Nunca se congela automáticamente |
+| `ibeconomy.bypass.tax` | nadie | Sin impuesto de transferencia |
+| `ibeconomy.bypass.cooldown` | nadie | Sin espera entre transferencias |
+| `ibeconomy.bypass.playtime` | op | Puede enviar dinero antes de `pay.min-playtime-minutes` |
+| `ibeconomy.top.exempt` | nadie | Nunca aparece en el top |
+| `ibeconomy.banknote.personal` | todos | Cheques nominativos |
+| `ibeconomy.loan` · `termdeposit` · `daily` · `lottery` · `bounty` · `coinflip` | todos | Comandos de jugador 1.1 |
+| `ibeconomy.sell` · `worth` · `shop` · `subscriptions` · `coins` · `clanbank` | todos | Comandos de jugador 1.1 |
+| `ibeconomy.eco.undo` · `eco.stats` | op | `/eco undo`, `/eco stats` |
+| `ibeconomy.treasury` · `treasury.manage` | op | Ver y gestionar el tesoro |
+| `ibeconomy.loan.admin` · `lottery.admin` | op | `/loan info\|forgive`, `/lottery draw` |
+| `ibeconomy.open` | op | `/ibeconomy open` |
+| `ibeconomy.tax.exempt` | nadie | Sin impuesto a la riqueza |
+| `ibeconomy.deathloss.exempt` | nadie | Sin pérdida de dinero al morir |
+| `ibeconomy.bounty.exempt` | nadie | No se le puede poner recompensa |
+| `ibeconomy.bypass.paylimit` | nadie | Sin límite diario de transferencias |
+| `ibeconomy.daily.vip` · `daily.premium` | nadie | Multiplicadores de la recompensa diaria (`daily.multipliers`, se puede añadir cualquier permiso) |
+| `ibeconomy.trade` | todos | `/trade` |
+| `ibeconomy.sign.use` | todos | Usar carteles de tienda |
+| `ibeconomy.sign.create.trade` | todos | Crear tu propio cartel `[Trade]` |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | Crear carteles de servidor `[Buy]` y `[Sell]` |
+| `ibeconomy.sign.create.sellall` | op | Crear carteles `[SellAll]` (vender todo con un clic) |
+| `ibeconomy.sign.admin` | op | Abrir y romper cofres y carteles de tienda ajenos |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.remote` | false | 1.4.8: abrir comerciantes con botones de menú sin ir al NPC (`…remote.<tienda>` — una tienda) |
+| `ibeconomy.trader.use` | todos | Comerciar con comerciantes NPC |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | todos | Abrir cajas |
+| `ibeconomy.casino` · `casino.<juego>` | todos | El menú del casino y cada juego (`coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`); el antiguo `ibeconomy.coinflip` sigue valiendo |
+| `ibeconomy.casino.admin` | op | `/slots create\|delete` |
+| `ibeconomy.casino.unlimited` | nadie | Sin límite diario en el casino |
+| `ibeconomy.jobs.vip` | nadie | Más trabajos a la vez |
+| `ibeconomy.dupewatch.bypass` | nadie | La vigilancia de duplicados no lo revisa |
+| `ibeconomy.update.notify` | op | Aviso al entrar de una nueva versión de IB Economy |
+| `ibeconomy.topup` | nadie | `ibtopup` desde un jugador (solo con `donations.console-only: false`); la consola nunca lo necesita |
+| `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | todos | Comandos de jugador de 1.2.0 y ganancias |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
+| `ibeconomy.toprewards` | todos | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | todos | protecciones, `/phome` |
+| `ibeconomy.privat.admin` | op | dar, borrar, abrir y romper cualquier protección |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nadie | más protecciones: `privat.limit.5` — 5 por mapa |
+| Cualquier permiso de `playtime-rewards.rewards.<nombre>.permission` (ejemplo `ibeconomy.reward.vip`) | nadie | Esa recompensa por tiempo de juego (con `mode: best` gana la mayor) |
+| `ibeconomy.earn.vip` | nadie | Bonus al dinero por mobs y minerales (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | nadie | La protección contra multicuentas no lo comprueba |
+| `ibeconomy.realty.unlimited` | nadie | Sin límite de regiones |
+| `ibeconomy.referral.late` | nadie | `/referral` después de `claim-within-minutes` |
+| `ibeconomy.auction` | todos | `/ah` y `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.orders.admin` | op | Cerrar pedidos de otros |
+| `ibeconomy.findshop.teleport` | op | Teletransporte a una tienda desde `/findshop` |
+| `ibeconomy.sellchest` | todos | Comprar y usar el cofre vendedor y la vara |
+| `ibeconomy.sellwand.use` | operadores | Comprar y usar la vara de venta |
+| `ibeconomy.sellchest.admin` | op | Dar, abrir y romper cualquier cofre vendedor |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | Todos los comandos gratis · un comando gratis |
+| `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Votos de prueba · autobalance · detección de dupes |
+| `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | todos | Comandos de 1.5.1 para jugadores |
+| `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Contratos, reiniciar logros, estadísticas ajenas |
+| `ibeconomy.quests` | todos | `/quests` |
+| `ibeconomy.pass` | todos | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | todos | `/events` |
+
+`ibeconomy.protection.alerts` (op) también recibe avisos de multicuentas; `ibeconomy.tax.exempt` también libra del impuesto sobre la renta.
+
+Todos los permisos de administración de 1.1 están incluidos en `ibeconomy.admin`. Ejemplos para LuckPerms: `/lp group default permission set ibeconomy.coinflip false` (desactivar un comando para jugadores), `/lp group vip permission set ibeconomy.daily.vip true`, `/lp group admin permission set ibeconomy.tax.exempt true`.
+
+Los jugadores normales no pueden cambiar saldos ajenos: todo comando que lo hace necesita `ibeconomy.eco` o `ibeconomy.admin`.
+
+**Ocultar a los admins del top.** Da a un jugador o grupo `ibeconomy.top.exempt` y desaparecerá de todos los tops: `/baltop`, el menú del top, los placeholders del top y el panel web. Su dinero no se toca y sus propios comandos de saldo funcionan igual. Ejemplo para LuckPerms: `/lp group admin permission set ibeconomy.top.exempt true`. Si quitas el permiso (o lo pones en `false`), el jugador vuelve al top en cuanto entra o abre `/baltop`. Ojo: `*` también incluye este permiso, así que un owner con `*` queda oculto; para seguir en el top, ponlo de forma explícita: `/lp group owner permission set ibeconomy.top.exempt false`.
+
+</details>
+
+<details>
+<summary><b>Todos los placeholders</b></summary>
+
+| Placeholder | Valor |
+|---|---|
+| `%ibeco_balance%` | Moneda principal en el mapa actual |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
+| `%ibeco_balance_<moneda>%` | Otra moneda, p. ej. `%ibeco_balance_rubies%` |
+| `%ibeco_balance_<moneda>_<mapa>%` | Saldo en un mapa concreto |
+| `%ibeco_top_<moneda>_<n>_name%` · `_value` · `_value_formatted` | Puesto `n` del top |
+| `%ibeco_top_<moneda>_position%` | Puesto del jugador |
+| `%ibeco_currency_<moneda>_symbol%` · `_name` · `_plural` | Nombres de la moneda |
+| `%ibeco_group%` | Mapa actual |
+| `%ibeco_server_total_<moneda>%` | Todo el dinero de una moneda en el servidor |
+| `%ibeco_paytoggle%` | Si acepta transferencias |
+| `%ibeco_treasury%` · `%ibeco_treasury_<moneda>[_<mapa>]%` | Dinero del tesoro |
+| `%ibeco_toprewards_<periodo>_left%` | Tiempo hasta el pago de los premios del top (`week`, `month`) |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Protecciones: cantidad, límite, raid ahora |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | La protección donde está el jugador |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Préstamo: deuda, tiempo restante, `true/false` |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Depósitos a plazo: cantidad y total |
+| `%ibeco_bounty%` | Recompensa por el jugador |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Recompensa diaria |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Lotería |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Banco del clan |
+| `%ibeco_pay_left[_<moneda>]%` | Cuánto se puede enviar todavía hoy |
+| `%ibeco_balances%` · `%ibeco_balances_<moneda>%` | Dinero en cada mapa en una línea (sin `join-message.hide-maps`) |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Jugadores en línea: total · cada mapa en una línea (sin `no-income-maps`) · en un mapa |
+| `%ibeco_bank%` · `%ibeco_bank_<mapa>%` | Ahorro en el banco |
+| `%ibeco_season_<mapa>%` · `%ibeco_hof_<mapa>_<puesto>_name%` · `_value` | Temporadas: último número; top de la última temporada |
+| `%ibeco_mine_<mina>_reset%` · `%ibeco_mine_<mina>_left%` | Mina: tiempo hasta rellenar, % que queda |
+| `%ibeco_earned_hour%` | Ganado con mobs y minerales esta hora |
+| `%ibeco_goal_<meta>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Meta del servidor |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Invitados, contados |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Todas las llaves virtuales / llaves físicas en el inventario / ambas; `_<plantilla>` al final — una caja: `%ibeco_case_keys_legendary%`. Cajas abiertas |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Seguro: tiempo restante, `true/false` |
+| `%ibeco_debt%` · `%ibeco_lent%` | Lo que debes a jugadores, lo que te deben |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Regiones propias, ofertas libres |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Casino, todos los juegos: rondas, victorias, derrotas, % de victorias, apostado, beneficio |
+| `%ibeco_casino_<juego>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Lo mismo para un juego |
+| `%ibeco_casino_<juego>_plays_left%` · `%ibeco_casino_loss_left%` | Partidas restantes hoy · cuánto más se puede perder hoy (`∞` — sin límite) |
+| `%ibeco_casino_top_<juego\|all>_<n>_name%` · `_value` | Top del casino por beneficio |
+| `%ibeco_casino_top_map_<mapa\|all>_<n>_name%` · `_value` | Top de un mapa por beneficio (todos los juegos); `all` — todos los mapas |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Apuestas abiertas de cara o cruz, la mayor |
+| `%ibeco_jackpot_pot[_<mapa>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: bote, jugadores, segundos al sorteo, tu probabilidad %; último ganador y bote |
+| `%ibeco_crash_multiplier[_<mapa>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: multiplicador, estado, jugadores, segundos al inicio; últimos resultados |
+| `%ibeco_roulette_left[_<mapa>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Ruleta: segundos al giro, jugadores; últimos números, último número y color |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Tus lotes · tu límite |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Objetos en tu correo · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lotes en tu mapa · en todos los mapas |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Misiones hechas · dadas (día, semana) |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Pase de temporada: nivel · último nivel · XP · temporada |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Evento económico: en curso · `true`/`false` · tiempo restante · siguiente · tiempo hasta él |
+| `%ibeco_auction_total_<mapa>%` · `%ibeco_auction_map_<mapa>%` · `%ibeco_quests_daily_done_<mapa>%` · `%ibeco_pass_level_<mapa>%` (también `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Lo mismo para un mapa dado; el nombre del mapa |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Tus pedidos · pedidos del mapa · todos |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Precio de un objeto, cambio en un día, compra y venta |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Tus tiendas · vacías · todas |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Cofre vendedor: queda hoy, límite, vendido (también `_formatted`, `_short`), número de cofres |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Votos · días seguidos · meta común: ahora, meta, faltan |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Precio de un comando · ingresos tras el autobalance, % |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Tus trabajos · nivel en un trabajo · `true` si lo tienes |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Tu potenciador, tiempo restante · el del servidor · multiplicador total |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Tiempo hasta poder tomar el kit · `true`/`false` |
+| `%ibeco_daily_next_milestone%` | El próximo día con premio por racha |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Logros conseguidos y total; con un mapa al final, los de ese mapa |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | El título elegido |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | El primer contrato en curso: objeto, entregado, cantidad, porcentaje, tiempo, recompensa, tu parte (`mine`) |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Subasta en vivo: lote, puja, líder, tiempo, mapa, tiempo hasta la próxima |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Dinero del día, semana o mes: `in`, `out`, `net` (también `_formatted`, `_short`) |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Fecha del próximo wipe programado y tiempo restante |
+
+Los placeholders de dinero aceptan también `_formatted` y `_short` al final.
+
+</details>
 
 ---
 

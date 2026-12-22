@@ -47,6 +47,17 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Açık artırma ve posta](GUIDE.tr.md#auction)** | Her haritada dolar veya yakut için `/ah`, anti-snipe ile teklifler, rütbeye göre limit ve vergi, `/mail` ve paketler |
 | **[Görevler, sezon kartı, etkinlikler](GUIDE.tr.md#quests)** | [Günlük ve haftalık görevler](GUIDE.tr.md#quests) · [Sezon kartı (ücretsiz ve VIP dal)](GUIDE.tr.md#season-pass) · [Takvime göre ekonomi etkinlikleri](GUIDE.tr.md#economy-events) |
 | **[Menüler, meslekler, güçlendiriciler, heykeller (1.4.5)](GUIDE.tr.md#custom-menus)** | [Özel menüler — DeluxeMenus dosyaları olduğu gibi çalışır](GUIDE.tr.md#custom-menus) · [NPC'de işe alımlı meslekler](GUIDE.tr.md#jobs) · [Güçlendiriciler ×2](GUIDE.tr.md#boosters) · [Sıralama heykelleri](GUIDE.tr.md#top-statues) · [Menü eşyaları](GUIDE.tr.md#menu-items) · [Menü argümanları · [connect]](GUIDE.tr.md#custom-menus) · [Giriş kitleri](GUIDE.tr.md#join-kits) |
+| **[Başarımlar (1.5.1)](GUIDE.tr.md#achievements)** | Para, anahtar ve unvanlı on hazır hedef, her haritada ayrı ilerleme |
+| **[Koleksiyonlar (1.5.1)](GUIDE.tr.md#collections)** | Balık, cevher veya çiçek teslim et, para ve anahtar al; Anarşi ve Survival için hazır |
+| **[Sunucu kontratları (1.5.1)](GUIDE.tr.md#contracts)** | "24 saatte 5000 demir": tüm harita birlikte, ödül katkıya göre |
+| **[Canlı müzayede (1.5.1)](GUIDE.tr.md#live-auction)** | Sunucu saatte bir nadir ürün satar, teklifler sohbette, geçilen teklif hemen iade |
+| **[İstatistiklerim (1.5.1)](GUIDE.tr.md#my-stats)** | Oyuncunun parası nereden geldi, nereye gitti, çubuklarla |
+| **[Bağış mağazasından hediye (1.5.1)](GUIDE.tr.md#gifts)** | Çevrimdışı bile olsa arkadaşına ürün al |
+| **[Kasalar fareyle (1.5.1)](GUIDE.tr.md#case-editor)** | Ödül, şans ve nadirlik tıklayarak, her harita için ayrı |
+| **[Ayar denetimi (1.5.1)](GUIDE.tr.md#doctor)** | Para döngülerini, haritasız dünyaları ve bozuk ödülleri bulur; hiçbir şeyi değiştirmez |
+| **[ShopGUI+ ve EconomyShopGUI mağazaları (1.5.1)](GUIDE.tr.md#shop-import)** | Tek komut mağazalarını önizlemeyle menüye çevirir |
+| **[Siteden yönetim ve Discord raporu (1.5.1)](GUIDE.tr.md#web-manage)** | Siteden para, fiyat ve özellikler; Discord'da günlük özet. Varsayılan kapalı |
+| **[Planlı para sıfırlama (1.5.1)](GUIDE.tr.md#wipe-schedule)** | Uyarılı, sezon kayıtlı ve ödüllü tarihli sıfırlama. Varsayılan kapalı |
 | **[Kurulum sihirbazı (1.5.0)](GUIDE.tr.md#setup-wizard)** | Yeni sunucu için fareyle yedi soru; «Tamam» demeden hiçbir şey değişmez |
 | **[Oyun içi düzenleyici (1.5.0)](GUIDE.tr.md#editor)** | Fiyatlar, tüccar ürünleri, kitler, ücretli komutlar ve özellikler fareyle, yml'siz |
 | **[Alım siparişleri (1.5.0)](GUIDE.tr.md#orders)** | Oyuncular ne istediklerini ve fiyatını yazar; para dondurulur, parça parça teslim, eşyalar `/mail` içinde |
@@ -61,9 +72,14 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 ## Ekran görüntüleri
 
 <details>
-<summary><b>72 ekran görüntüsünü göster</b></summary>
+<summary><b>77 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-achievements-collections.png"><img src="images/gallery/1.5.1-achievements-collections.png" width="560"></a><br><sub>Başarımlar ve koleksiyonlar (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-contracts-auction.png"><img src="images/gallery/1.5.1-contracts-auction.png" width="560"></a><br><sub>Sözleşmeler, canlı müzayede, hediyeler (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-holograms.png"><img src="images/gallery/1.5.1-holograms.png" width="560"></a><br><sub>Hologramlar: sözleşmeler, başarımlar, canlı müzayede (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-case-editor.png"><img src="images/gallery/1.5.1-case-editor.png" width="560"></a><br><sub>Düzenleyici ve fareyle kasalar (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-stats.png"><img src="images/gallery/1.5.1-stats.png" width="560"></a><br><sub>İstatistiklerim: gün, hafta, ay (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Kurulum sihirbazı, oyun içi düzenleyici, özellik anahtarları, kitler, ücretli komutlar (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Borsa, alım talepleri, oyuncu dükkânı arama, fiyat geçmişi ve dükkân vitrini (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Hologramlar: bir haritanın borsa fiyatları ve siparişleri, hub'dan da açılır (1.5.0)</sub></td></tr>
@@ -187,6 +203,11 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Sınırın ve sandıkların · sandık veya asa al | `ibeconomy.sellchest` |
 | `/cmdprices` |  | Ücretli komutlar ve fiyatları | `ibeconomy.commandcost.list` |
 | `/vote` · `/vote top` |  | Oy siteleri, oyların · en iyiler | `ibeconomy.vote` |
+| `/achievements [map]` | `ach` | Haritandaki ödüllü hedefler | `ibeconomy.achievements` |
+| `/collections [map]` | `collection` | Haritanın koleksiyonları: eşya teslimi | `ibeconomy.collections` |
+| `/contracts [map]` | `contract` | Haritanın sunucu kontratları | `ibeconomy.contracts` |
+| `/bid` · `/bid <amount>` | `liveauction` | Canlı müzayede: aç, teklif ver | `ibeconomy.auction.live` |
+| `/mystats [day\|week\|month] [map]` | `moneystats` | Gelir ve giderlerin çubuklarla | `ibeconomy.mystats` |
 | `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
@@ -208,6 +229,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ibeconomy reset <para birimi> <harita\|all> <miktar> [--force]` | Bir haritada para birimini wipe et. Korumalı para birimleri `--force` ister |
 | `/ibeconomy startbalance <para birimi> <harita> <miktar\|default>` | Bir haritadaki yeni oyuncuların başlangıç bakiyesi |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Bakiyeleri içe aktar (CMI, XConomy ve TNE SQLite veritabanlarından) |
+| `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Kontrat veya canlı müzayede başlat/durdur; başarımları sıfırla |
+| `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Ayarları denetle; ekonomi raporu; mağaza aktar |
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
 | `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner; harita düğmesi dolarların nereye gideceğini seçer (asla hub değil) |
 | `/ibeconomy update` | Yeni sürümü hemen kontrol et |
@@ -227,7 +250,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
 | `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<oyun>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
-| `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 25 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
+| `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 45 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
 | `/ibtrader create <id> [şablon\|mob] [harita]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
 | `/ibcase create <id> <template> [harita]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Kasalar: bloğa yerleştir, anahtar ve totem ver, ödül ekle |
 | `/slots create <id>` · `delete <id>` · `list` | Slot makineleri: baktığın blok makine olur |
@@ -235,7 +258,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ibeconomy reset ...` (1.2.0) | Sıfırlamadan önce: tüm bakiyelerin yedeği ve haritanın sıralaması sezon olarak kaydedilir |
 | `/realty add <bölge> sale <fiyat> [para] [dünya]` · `add <bölge> rent <fiyat> <gün> ...` · `remove\|free <bölge>` · `cleanup [180] [map] [confirm]` | WorldGuard bölgelerini pazara koy, kaldır, tahliye et |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Kendiliğinden dolan madenler |
-| `/goal create <id> <miktar> [ad]` · `addcmd <id> <komut>` · `clearcmd` · `delete` · `reset <hedef>` | Sunucu hedefini oyundan başlat (goals.yml), komut ekle, sil, yeniden başlat |
+| `/goal create <id> <miktar> [ad]` · `addcmd <id> <komut>` · `clearcmd` · `delete` · `reset <hedef>` | Sunucu hedefini oyundan başlat (game/goals.yml), komut ekle, sil, yeniden başlat |
 | `/ah admin list [oyuncu]` · `/ah admin remove <id>` · `/ah admin clear <oyuncu>` | Açık artırma ilanları: liste · birini kaldır · oyuncunun hepsini kaldır |
 | `/pass addxp <oyuncu> <xp>` | Sezon kartı XP'si ver |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Kurulum sihirbazı · düzenleyici |
@@ -303,6 +326,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.casino` · `casino.<oyun>` | herkes | Kumarhane menüsü ve her oyun (`coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`); eski `ibeconomy.coinflip` hâlâ çalışır |
 | `ibeconomy.casino.admin` | op | `/slots create\|delete` |
 | `ibeconomy.casino.unlimited` | kimse | Kumarhanede günlük oyun sınırı yok |
+| `ibeconomy.jobs.vip` | kimse | Aynı anda daha çok meslek |
+| `ibeconomy.dupewatch.bypass` | kimse | Kopya denetimi kontrol etmez |
 | `ibeconomy.update.notify` | op | Girişte yeni IB Economy sürümü bildirimi |
 | `ibeconomy.topup` | kimse | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | herkes | 1.2.0 oyuncu komutları ve kazanç |
@@ -326,6 +351,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.sellchest.admin` | op | Her satış sandığını ver, aç ve kır |
 | `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | Tüm komutlar ücretsiz · tek komut ücretsiz |
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Deneme oyları · otomatik denge · dupe takibi |
+| `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | herkes | Oyuncular için 1.5.1 komutları |
+| `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Kontratlar, başarım sıfırlama, başkalarının istatistikleri |
 | `ibeconomy.quests` | herkes | `/quests` |
 | `ibeconomy.pass` | herkes | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -405,6 +432,16 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Satış sandığı: bugün kalan, sınır, satılan (`_formatted`, `_short` da var), sandık sayısı |
 | `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Oylar · art arda gün · ortak hedef: şimdi, hedef, kalan |
 | `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Komut fiyatı · otomatik denge sonrası gelir, % |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Mesleklerin · meslekteki seviye · sende varsa `true` |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Güçlendiricin, kalan süre · sunucununki · toplam çarpan |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Kitin alınmasına kalan süre · `true`/`false` |
+| `%ibeco_daily_next_milestone%` | Seri ödüllü bir sonraki gün |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Kazanılan başarımlar ve toplam; sonda harita varsa o harita |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | Seçili unvan |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Süren ilk kontrat: eşya, teslim, miktar, yüzde, süre, ödül, katkın (`mine`) |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Canlı müzayede: ürün, teklif, önde olan, süre, harita, sonrakine kalan süre |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Gün, hafta veya ayın parası: `in`, `out`, `net` (`_formatted`, `_short` da olur) |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Sonraki planlı sıfırlamanın tarihi ve kalan süre |
 
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 

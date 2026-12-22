@@ -67,7 +67,7 @@ public final class Boosters extends Feature {
                         Menu.material(one.getString("icon", ""), Material.EXPERIENCE_BOTTLE), one.getString("permission", "")));
             }
         }
-        File file = new File(this.plugin.getDataFolder(), "boosters.yml");
+        File file = this.plugin.file("boosters.yml");
         if (file.isFile()) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
             this.global = new double[] {yaml.getDouble("global.multiplier", 1), yaml.getDouble("global.until", 0)};
@@ -81,7 +81,7 @@ public final class Boosters extends Feature {
         yaml.set("global.until", this.global[1]);
         yaml.set("global.by", this.globalBy);
         try {
-            yaml.save(new File(this.plugin.getDataFolder(), "boosters.yml"));
+            yaml.save(this.plugin.file("boosters.yml"));
         } catch (Exception exception) {
             this.plugin.getLogger().warning("boosters.yml: " + exception.getMessage());
         }

@@ -36,7 +36,7 @@ public final class ServerGoals extends Feature {
     }
 
     private java.io.File file() {
-        return new java.io.File(this.plugin.getDataFolder(), "goals.yml");
+        return this.plugin.file("goals.yml");
     }
 
     @Override

@@ -2,11 +2,11 @@
 #  IB Economy — поставленные торговцы / placed traders
 # ============================================================================
 # Здесь хранятся торговцы, которых вы поставили командой /ibtrader create: место, моб, название, товары.
-# Можно править руками и сделать /ibe reload. Заготовки и описание всех ключей — в traders-templates.yml.
+# Можно править руками и сделать /ibe reload. Заготовки и описание всех ключей — в shops/traders-templates.yml.
 # name / subtitle: "{t:trader-preset-farmer}" — текст на языке сервера; свой текст ("&eБоб") остаётся как есть.
 #
 # Traders you placed with /ibtrader create live here: position, mob, name, goods.
-# Edit by hand and run /ibe reload. Presets and every key are described in traders-templates.yml.
+# Edit by hand and run /ibe reload. Presets and every key are described in shops/traders-templates.yml.
 # name / subtitle: "{t:trader-preset-farmer}" — a text in the server language; your own text ("&eBob") stays as it is.
 
 prices-version: 2

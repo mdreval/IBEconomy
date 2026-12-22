@@ -73,13 +73,13 @@ public final class Market extends Feature {
     }
 
     File goodsFile() {
-        return new File(this.plugin.getDataFolder(), "exchange-market.yml");
+        return this.plugin.file("exchange-market.yml");
     }
 
     @Override
     protected void reloaded() {
         if (!this.goodsFile().isFile() && this.plugin.getResource("exchange-market.yml") != null) {
-            this.plugin.saveResource("exchange-market.yml", false);
+            this.plugin.saveFile("exchange-market.yml");
         }
         Map<Material, Good> read = new LinkedHashMap<>();
         ConfigurationSection list = YamlConfiguration.loadConfiguration(this.goodsFile()).getConfigurationSection("goods");
@@ -113,7 +113,7 @@ public final class Market extends Feature {
     }
 
     private File stateFile() {
-        return new File(this.plugin.getDataFolder(), "market-data.yml");
+        return this.plugin.file("market-data.yml");
     }
 
     private void loadState() {

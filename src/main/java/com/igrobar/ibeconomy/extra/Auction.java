@@ -100,7 +100,7 @@ public final class Auction extends Feature implements Listener {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "auction-data.yml");
+        return this.plugin.file("auction-data.yml");
     }
 
     @Override
@@ -872,6 +872,7 @@ public final class Auction extends Feature implements Listener {
 
     /** Рамка из стекла по краю меню (кнопки ставятся поверх). / A glass frame around the menu (buttons go on top). */
     void frame(Menu menu, Material glass) {
+        menu.framed();
         ItemStack pane = Menu.item(glass, " ", List.of());
         for (int slot = 0; slot < 54; slot++) {
             int row = slot / 9;
@@ -1349,6 +1350,39 @@ public final class Auction extends Feature implements Listener {
         this.mailbox(player);
     }
 
+    /** 1.5.1: призы сервера этой карты — сразу в инвентарь, без /mail. / Server prizes of this map — right into the inventory, no /mail. */
+    void claimPrizes(Player player, String here) {
+        UUID uuid = player.getUniqueId();
+        boolean changed = false;
+        for (Mail entry : new ArrayList<>(this.mailOf(uuid))) {
+            if (entry.item == null || !Prize.REASON.equals(entry.reason) || !entry.group.equalsIgnoreCase(here)) {
+                continue;
+            }
+            if (player.getInventory().firstEmpty() < 0) {
+                this.send(player, "ah-to-mail", "%map%", this.plugin.groupDisplayName(here, player));
+                break;
+            }
+            List<Mail> list = this.mail.get(uuid);
+            boolean removed;
+            synchronized (this) {
+                removed = list != null && list.remove(entry);
+            }
+            ItemStack item = removed ? Signs.decode(entry.item) : null;
+            if (item != null) {
+                changed = true;
+                this.plugin.extras().dupeWatch().explain(uuid, item);
+                String name = itemName(item) + (item.getAmount() > 1 ? " x" + item.getAmount() : "");
+                for (ItemStack rest : player.getInventory().addItem(item).values()) {
+                    this.addMail(uuid, entry.group, Signs.encode(rest), entry.from, entry.reason);
+                }
+                this.send(player, "prize-item", "%item%", name);
+            }
+        }
+        if (changed) {
+            this.save();
+        }
+    }
+
     void mailCommand(CommandSender sender, String label, String[] args) {
         if (!(sender instanceof Player player)) {
             this.send(sender, "players-only");
@@ -1392,6 +1426,25 @@ public final class Auction extends Feature implements Listener {
                 "%map%", this.plugin.groupDisplayName(group, player));
         this.tell(target.getUniqueId(), "ah-parcel-got", "%player%", player.getName(), "%map%", this.plugin.groupDisplayName(group, player));
         this.plugin.audit(player.getName() + " sent a parcel " + parcel.getType() + "x" + parcel.getAmount() + " to " + target.getName() + " on " + group);
+    }
+
+    /** 1.5.1: перед вайпом: ставки карты возвращаются, лоты остаются. / Before a wipe: the map's bids are returned, the lots stay. */
+    void releaseBids(Currency currency, String storageGroup) {
+        List<Object[]> back = new ArrayList<>();
+        synchronized (this) {
+            for (Lot lot : this.lots.values()) {
+                if (lot.bid && lot.bidder != null && this.currency(lot.currency) == currency && currency.storageGroup(lot.group).equalsIgnoreCase(storageGroup)) {
+                    back.add(new Object[] {lot.bidder, lot.price, lot.id});
+                    lot.bidder = null;
+                    lot.bidderName = "";
+                }
+            }
+        }
+        if (back.isEmpty()) {
+            return;
+        }
+        this.save();
+        back.forEach(b -> this.accounts().deposit((UUID) b[0], currency, storageGroup, (BigDecimal) b[1], TxType.AUCTION_REFUND, "wipe", null, "auction #" + b[2]));
     }
 
     // ------------------------------------------------------------------ time

@@ -1,0 +1,96 @@
+# ============================================================================
+#  IB Economy — заготовки контрактов / contract presets  (/contracts)
+#
+#  Проще всего — мышкой: /ibe editor → Контракты. Здесь то же самое текстом. После правки: /ibe reload.
+#    item — что сдавать;  amount — сколько всего на всю карту;  hours — за сколько часов
+#    maps — на каких картах (пусто — на любой, кроме хаба);  auto: false — сам не начнётся, только вручную
+#    reward: money — деньги на всех, делятся по вкладу (auto — цена /sell × количество × auto-reward-multiplier),
+#            currency, items: [DIAMOND:5], commands (%player%, %map%), text — каждому, кто сдал не меньше bonus-min-percent %
+#
+#  The easiest way is the mouse: /ibe editor → Contracts. Here is the same as text. After editing: /ibe reload.
+#    item — what to hand in;  amount — the total for the whole map;  hours — in how many hours
+#    maps — on which maps (empty — any but the hub);  auto: false — never starts by itself, only by hand
+#    reward: money — for everyone together, split by contribution (auto — the /sell price × amount × auto-reward-multiplier),
+#            currency, items: [DIAMOND:5], commands (%player%, %map%), text — for everyone with at least bonus-min-percent %
+# ============================================================================
+contracts:
+  iron:
+    item: IRON_INGOT
+    amount: 5000
+    hours: 24
+    maps: []
+    auto: true
+    reward:
+      money: auto
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"
+  coal:
+    item: COAL
+    amount: 4000
+    hours: 24
+    maps: []
+    auto: true
+    reward:
+      money: auto
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"
+  diamonds:
+    item: DIAMOND
+    amount: 200
+    hours: 48
+    maps: []
+    auto: true
+    reward:
+      money: auto
+      commands: ["ibcase givekey %player% rare 1"]
+      text: "{key:rare}"
+  wheat:
+    item: WHEAT
+    amount: 10000
+    hours: 24
+    maps: [survival]
+    auto: true
+    reward:
+      money: 6000
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"
+  logs:
+    item: OAK_LOG
+    amount: 5000
+    hours: 24
+    maps: [survival]
+    auto: true
+    reward:
+      money: 5000
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"
+  gunpowder:
+    item: GUNPOWDER
+    amount: 500
+    hours: 24
+    maps: [anarchy]
+    auto: true
+    reward:
+      money: 3000
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"
+  cobblestone:
+    item: COBBLESTONE
+    amount: 10000
+    hours: 24
+    maps: [anarchy]
+    auto: true
+    reward:
+      money: 4000
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"
+  rotten-flesh:
+    item: ROTTEN_FLESH
+    amount: 2000
+    hours: 24
+    maps: [anarchy]
+    auto: true
+    reward:
+      money: 3000
+      commands: ["ibcase givekey %player% common 1"]
+      text: "{key:common}"

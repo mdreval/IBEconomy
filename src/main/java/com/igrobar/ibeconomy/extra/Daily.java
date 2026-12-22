@@ -239,6 +239,7 @@ public final class Daily extends Feature {
         state[1] = streak;
         this.data(uuid, "daily", now + ";" + streak);
         this.plugin.extras().quests().progress(uuid, "daily", null, 1);
+        this.plugin.extras().achievements().reach(uuid, group, "daily-streak", streak); // 1.5.1
         this.send(player, "daily-claimed", "%amount%", currency.format(amount), "%streak%", String.valueOf(streak));
         if (currency.perWorldGroup()) {
             this.send(player, "daily-claimed-map", "%map%", this.plugin.groupDisplayName(currency.storageGroup(group), player));

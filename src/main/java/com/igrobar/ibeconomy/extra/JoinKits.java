@@ -49,7 +49,7 @@ public final class JoinKits extends Feature implements Listener {
 
     @Override
     protected void reloaded() {
-        this.file = new File(this.plugin.getDataFolder(), "kits.yml");
+        this.file = this.plugin.file("kits.yml");
         if (!this.file.exists()) {
             ConfigurationSection old = this.config.getConfigurationSection("kits");
             if (old != null && !old.getKeys(false).isEmpty()) {
@@ -73,7 +73,7 @@ public final class JoinKits extends Feature implements Listener {
                     this.plugin.getLogger().warning("kits.yml: " + exception.getMessage());
                 }
             } else if (this.plugin.getResource("kits.yml") != null) {
-                this.plugin.saveResource("kits.yml", false);
+                this.plugin.saveFile("kits.yml");
             }
         }
         this.kits = YamlConfiguration.loadConfiguration(this.file);
@@ -137,6 +137,18 @@ public final class JoinKits extends Feature implements Listener {
         }
         if (slot >= 0) {
             item.set("slot", slot);
+        }
+    }
+
+    /** Другое количество предмета набора (1..стак). / Another amount of a kit item (1..a stack). */
+    void amount(ConfigurationSection item, int amount) {
+        ItemStack stack = item.getString("data") == null ? null : Signs.decode(item.getString("data"));
+        org.bukkit.Material material = stack != null ? stack.getType() : Menu.material(item.getString("material"), null);
+        int value = Math.max(1, Math.min(material == null ? 64 : material.getMaxStackSize(), amount));
+        item.set("amount", value);
+        if (stack != null) {
+            stack.setAmount(value);
+            item.set("data", Signs.encode(stack));
         }
     }
 

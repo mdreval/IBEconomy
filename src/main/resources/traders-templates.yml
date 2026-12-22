@@ -28,9 +28,9 @@
 #
 # {t:ключ} в name и subtitle — текст из lang/<язык>.yml на языке сервера (language в config.yml): поменяли язык — торговцы
 # заговорили на нём. Можно написать и свой текст: name: "&e&lМой торговец".
-# 1.4.8: скупщики платят ×1.3 от цены /sell (prices.yml) — единая экономика сервера. При обновлении на 1.4.8
+# 1.4.8: скупщики платят ×1.3 от цены /sell (shops/prices.yml) — единая экономика сервера. При обновлении на 1.4.8
 #   цены скупки у всех заготовок и всех поставленных торговцев пересчитываются один раз (prices-version).
-# Здесь только заготовки. Поставленные торговцы хранятся в traders.yml.
+# Здесь только заготовки. Поставленные торговцы хранятся в shops/traders.yml.
 #
 # Stand where the trader should be and type /ibtrader create <id> [preset|mob].
 #   /ibtrader create miner ore-buyer     — an ore buyer (preset)
@@ -59,9 +59,9 @@
 #
 # {t:key} in name and subtitle — a text from lang/<language>.yml in the server language (language in config.yml): change
 # the language and the traders speak it. Your own text works too: name: "&e&lMy trader".
-# 1.4.8: buyers pay ×1.3 of the /sell price (prices.yml) — one economy for the whole server. On update to 1.4.8
+# 1.4.8: buyers pay ×1.3 of the /sell price (shops/prices.yml) — one economy for the whole server. On update to 1.4.8
 #   the buy-back prices of every preset and every placed trader are recalculated once (prices-version).
-# Only presets live here. Placed traders are kept in traders.yml.
+# Only presets live here. Placed traders are kept in shops/traders.yml.
 prices-version: 2
 
 presets:
@@ -284,7 +284,7 @@ presets:
     name: "{t:trader-preset-case-keeper}"   # trader-preset-case-keeper: «Хранитель кейсов» / "Case keeper"
     entity: PIGLIN
     mode: action
-    action: case:common   # case:<кейс> — свой кейс из cases.yml / your case from cases.yml
+    action: case:common   # case:<кейс> — свой кейс из cases/cases.yml / your case from cases/cases.yml
     subtitle: ["{t:trader-sub-case-keeper}"]   # trader-sub-case-keeper: «Открыть кейс» / "Open a case"
   # buyer
   buyer:

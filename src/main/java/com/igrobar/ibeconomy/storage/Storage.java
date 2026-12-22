@@ -706,6 +706,40 @@ public final class Storage implements AutoCloseable {
         });
     }
 
+    /** 1.5.1: движения одного игрока по типам. / 1.5.1: one player's flows by type. */
+    public Map<String, BigDecimal> playerFlows(UUID uuid, String currency, String group, long from, long to) throws SQLException {
+        return this.database.with(connection -> {
+            Map<String, BigDecimal> rows = new java.util.HashMap<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT type, SUM(amount) FROM " + this.p
+                    + "transactions WHERE uuid = ? AND time >= ? AND time < ? AND currency = ? AND wgroup = ? GROUP BY type")) {
+                statement.setString(1, uuid.toString());
+                statement.setLong(2, from);
+                statement.setLong(3, to);
+                statement.setString(4, currency);
+                statement.setString(5, group);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        BigDecimal sum = result.getBigDecimal(2);
+                        rows.put(result.getString(1), sum == null ? BigDecimal.ZERO : sum);
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** 1.5.1: когда выписан чек (0 — не найден). / 1.5.1: when a banknote was written (0 — not found). */
+    public long noteCreated(UUID id) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT created_at FROM " + this.p + "notes WHERE note_id = ?")) {
+                statement.setString(1, id.toString());
+                try (ResultSet result = statement.executeQuery()) {
+                    return result.next() ? result.getLong(1) : 0L;
+                }
+            }
+        });
+    }
+
     public List<Rows.Flow> flows(long since) throws SQLException {
         return this.database.with(connection -> {
             List<Rows.Flow> rows = new ArrayList<>();

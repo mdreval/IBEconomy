@@ -84,6 +84,10 @@ public final class TopMenu implements InventoryHolder {
                 "%amount%", currency.format(plugin.service().accounts().balance(player.getUniqueId(), currency, group)),
                 "%position%", position == 0 ? "-" : String.valueOf(position)));
         inventory.setItem(49, info);
+        ItemStack home = com.igrobar.ibeconomy.extra.MainMenu.homeItem(plugin, player);
+        if (home != null) {
+            inventory.setItem(46, home); // 1.5.1: назад / back
+        }
         player.openInventory(inventory);
     }
 
@@ -112,6 +116,9 @@ public final class TopMenu implements InventoryHolder {
                 event.setCancelled(true);
                 if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() == event.getInventory()) {
                     ((MenuHolder) holder).click(this.plugin, player, event.getRawSlot(), event.getClick());
+                } else if (event.getClickedInventory() != null && event.getClick() != org.bukkit.event.inventory.ClickType.DOUBLE_CLICK
+                        && holder instanceof com.igrobar.ibeconomy.extra.Menu menu) {
+                    menu.inventoryClick(event.getCurrentItem()); // 1.5.1: вещь из своего инвентаря / an item of the own inventory
                 }
                 return;
             }
@@ -125,6 +132,8 @@ public final class TopMenu implements InventoryHolder {
             int slot = event.getRawSlot();
             if (slot == 45 && menu.page > 0) {
                 this.plugin.tasks().player(player, () -> open(this.plugin, player, menu.currency, menu.group, menu.page - 1));
+            } else if (slot == 46 && event.getInventory().getItem(46) != null) {
+                com.igrobar.ibeconomy.extra.MainMenu.goHome(this.plugin, player);
             } else if (slot == 53) {
                 this.plugin.tasks().player(player, () -> open(this.plugin, player, menu.currency, menu.group, menu.page + 1));
             }
@@ -142,6 +151,7 @@ public final class TopMenu implements InventoryHolder {
                     .equalsIgnoreCase(this.plugin.service().groupOf(player))) {
                 player.closeInventory();
             }
+            com.igrobar.ibeconomy.extra.Prize.arrived(this.plugin, player); // 1.5.1: призы этой карты / this map's prizes
         }
 
         @EventHandler

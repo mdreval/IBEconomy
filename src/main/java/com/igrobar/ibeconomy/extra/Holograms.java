@@ -65,7 +65,7 @@ public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
-    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders):([^}]*)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live):([^}]*)}");
     private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
     private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
     private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
@@ -190,7 +190,7 @@ public final class Holograms extends Feature implements Listener {
     @Override
     protected void reloaded() {
         this.loadTemplates();
-        this.file = new File(this.plugin.getDataFolder(), "holograms.yml");
+        this.file = this.plugin.file("holograms.yml");
         this.removeAll();
         synchronized (this.holos) {
             this.holos.clear();
@@ -568,9 +568,9 @@ public final class Holograms extends Feature implements Listener {
         } catch (IOException ignored) {
             // нет в jar — только свои / not in the jar — own templates only
         }
-        File own = new File(this.plugin.getDataFolder(), "holograms-templates.yml");
+        File own = this.plugin.file("holograms-templates.yml");
         if (!own.isFile() && this.plugin.getResource("holograms-templates.yml") != null) {
-            this.plugin.saveResource("holograms-templates.yml", false);
+            this.plugin.saveFile("holograms-templates.yml");
         }
         if (own.isFile()) {
             this.addBoxKeys(own);
@@ -594,7 +594,7 @@ public final class Holograms extends Feature implements Listener {
             }
             ConfigurationSection shipped = builtIn.getConfigurationSection("templates");
             try {
-                List<String> made = addShopTemplates(own, new File(this.plugin.getDataFolder(), "shop.yml"),
+                List<String> made = addShopTemplates(own, this.plugin.file("shop.yml"),
                         shipped == null ? java.util.Set.of() : shipped.getKeys(false), key -> this.plugin.service().groups().resolve(key));
                 if (!made.isEmpty()) {
                     this.plugin.getLogger().info("New hologram templates for shops in shop.yml: " + String.join(", ", made)
@@ -1062,6 +1062,9 @@ public final class Holograms extends Feature implements Listener {
                 case "stats" -> this.statsText(holo, tokens.group(2).trim(), language);
                 case "market" -> this.marketText(holo, tokens.group(2).trim(), language);
                 case "orders" -> this.ordersText(holo, tokens.group(2).trim(), language);
+                case "contracts" -> this.contractsText(holo, tokens.group(2).trim(), language);
+                case "achievements" -> this.achievementsText(holo, tokens.group(2).trim(), language);
+                case "live" -> this.liveText(tokens.group(2).trim(), viewer, language);
                 default -> "";
             };
             tokens.appendReplacement(buffer, Matcher.quoteReplacement(value));
@@ -1275,6 +1278,64 @@ public final class Holograms extends Feature implements Listener {
         return market ? this.plugin.extras().market().showMap(asked) : this.plugin.extras().orders().showMap(asked);
     }
 
+    /** 1.5.1: то же для достижений, коллекций и контрактов. / The same for achievements, collections and contracts. */
+    private String shownMap(Holo holo, MapFeature feature) {
+        String asked = holo.map == null || holo.map.isBlank() ? null : this.resolveMap(holo.map);
+        if (asked == null) {
+            asked = holo.location.getWorld() == null ? "default" : this.plugin.service().groups().groupOf(holo.location.getWorld().getName());
+        }
+        return feature.showMap(asked);
+    }
+
+    private MapFeature mapFeature(String action) {
+        return switch (Actions.base(action)) {
+            case "achievements" -> this.plugin.extras().achievements();
+            case "collections" -> this.plugin.extras().collections();
+            case "contracts" -> this.plugin.extras().contracts();
+            default -> null;
+        };
+    }
+
+    /** {contracts:3} — идущие контракты карты, {contracts:map} — её название. / {contracts:3} — running contracts, {contracts:map} — the map. */
+    private String contractsText(Holo holo, String arg, String language) {
+        Contracts contracts = this.plugin.extras().contracts();
+        String group = this.shownMap(holo, contracts);
+        if (arg.equalsIgnoreCase("map")) {
+            return group == null ? "" : this.plugin.groupDisplayName(group);
+        }
+        List<String> rows = group == null ? List.of() : contracts.holoRows(group, (int) number(arg, 3), this.plugin.lang().raw(language, "ht-contracts-row"),
+                item -> this.itemName(item, language));
+        return rows.isEmpty() ? "&7" + this.plugin.lang().raw(language, "ht-contracts-none") : String.join("\n", rows);
+    }
+
+    /** {achievements:5} — у кого больше достижений на карте, {achievements:map}. / Who has the most achievements on the map. */
+    private String achievementsText(Holo holo, String arg, String language) {
+        Achievements achievements = this.plugin.extras().achievements();
+        String group = this.shownMap(holo, achievements);
+        if (arg.equalsIgnoreCase("map")) {
+            return group == null ? "" : this.plugin.groupDisplayName(group);
+        }
+        List<String> rows = group == null ? List.of() : achievements.holoRows(group, (int) number(arg, 5));
+        return rows.isEmpty() ? "&7" + this.plugin.lang().raw(language, "holo-empty") : String.join("\n", rows);
+    }
+
+    /** {live:info} — лот, цена, лидер и время или когда следующий; {live:item|price|player|time|map|next}. / The live auction. */
+    private String liveText(String arg, Player viewer, String language) {
+        LiveAuction live = this.plugin.extras().liveAuction();
+        if (!live.enabled()) {
+            return "-";
+        }
+        if (!arg.equalsIgnoreCase("info")) {
+            String value = live.field(arg.toLowerCase(Locale.ROOT), viewer);
+            return value == null ? "" : value;
+        }
+        String text = this.plugin.lang().raw(language, live.field("active", viewer).equals("yes") ? "ht-live-now" : "ht-live-next");
+        for (String field : List.of("item", "price", "player", "time", "map", "next")) {
+            text = text.replace("%" + field + "%", live.field(field, viewer));
+        }
+        return text;
+    }
+
     private String itemName(ItemStack item, String language) {
         String key = "ht-item-" + item.getType().name().toLowerCase(Locale.ROOT);
         String text = item.hasItemMeta() ? key : this.plugin.lang().raw(language, key);
@@ -1444,7 +1505,7 @@ public final class Holograms extends Feature implements Listener {
             // кнопка магазина с именем показывает его название (и карту, если указана) / a named shop button shows its name (and map)
             return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1).split(":")[0], language) + this.mapSuffix(action);
         }
-        if (action != null && java.util.Set.of("auction", "quests", "pass", "market", "orders").contains(Actions.base(action)) && action.contains(":")) {
+        if (action != null && java.util.Set.of("auction", "quests", "pass", "market", "orders", "achievements", "collections", "contracts").contains(Actions.base(action)) && action.contains(":")) {
             // auction:anarchy → «Аукцион · Анархия» / "Auction · Anarchy"
             String group = this.plugin.service().groups().resolve(action.substring(action.indexOf(':') + 1).trim());
             if (group != null) {
@@ -2030,6 +2091,11 @@ public final class Holograms extends Feature implements Listener {
         // 1.5.0: биржа и заявки на хабе без карты — та карта, чьи цены видны / the market and orders in the hub without a map — the map shown
         if (clickable && (click.equalsIgnoreCase("market") || click.equalsIgnoreCase("orders"))) {
             String shown = this.shownMap(holo, click.equalsIgnoreCase("market"));
+            click = shown == null ? click : click + ":" + shown;
+        }
+        MapFeature own = clickable && !click.contains(":") ? this.mapFeature(click) : null;
+        if (own != null) {
+            String shown = this.shownMap(holo, own); // 1.5.1: в хабе — меню той карты, что на голограмме / in the hub — the shown map's menu
             click = shown == null ? click : click + ":" + shown;
         }
         if (clickable && java.util.Set.of("auction", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")

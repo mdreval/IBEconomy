@@ -66,7 +66,7 @@ final class CasinoSlots extends CasinoGame {
             loaded.add(new Symbol(item, intOf(row.get("weight"), 10), doubleOf(row.get("pay3"), 0), doubleOf(row.get("pay2"), 0)));
         }
         this.symbols = loaded.isEmpty() ? defaults() : loaded;
-        this.file = new File(this.plugin.getDataFolder(), "casino-slots.yml");
+        this.file = this.plugin.file("casino-slots.yml");
         this.machines.clear();
         this.maps.clear();
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);

@@ -61,7 +61,7 @@ final class PriceHistory {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "auction-prices.yml");
+        return this.plugin.file("auction-prices.yml");
     }
 
     synchronized void load() {

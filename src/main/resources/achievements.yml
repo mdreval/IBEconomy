@@ -1,0 +1,89 @@
+# ============================================================================
+#  IB Economy — достижения / achievements  (/achievements)
+#
+#  Одноразовые цели, отдельно на каждой карте. После правки: /ibe reload.
+#    type — что считать:
+#      earn-money   заработать денег (продажи, руда и мобы, профессии, задания, /daily; переводы и казино не считаются)
+#      sell-items, sell-money   продать серверу штук / на сумму (/sell)     mine, kill   добыть руду / убить мобов
+#      quest   выполнить задания     case-open   открыть кейсы     auction-sell, auction-buy   продать / купить на аукционе
+#      daily-streak   дней /daily подряд     collection   собрать коллекции     contract   участвовать в контрактах
+#    target — сколько нужно;  filter — только эта руда, моб или кейс (необязательно), например filter: DIAMOND
+#    maps — только на этих картах (пусто — на всех, кроме хаба);  icon — значок;  name — название ({t:ключ} — из lang/)
+#    reward: money — деньги этой карты, currency — другая валюта, items: [DIAMOND:5], commands — от консоли (%player%, %map%),
+#            text — как назвать команды в меню ({key:rare} — «Редкий ключ»)
+#    title — титул: игрок выбирает его в меню, показывает %ibeco_title% (в чате, над головой, в табе — через ваш плагин)
+#
+#  One-time goals, separate on every map. After editing: /ibe reload.
+#    type — what counts:
+#      earn-money   earn money (sales, ore and mobs, jobs, quests, /daily; transfers and the casino don't count)
+#      sell-items, sell-money   sell to the server, pieces / money (/sell)     mine, kill   mine ore / kill mobs
+#      quest   finish quests     case-open   open cases     auction-sell, auction-buy   sell / buy on the auction
+#      daily-streak   days of /daily in a row     collection   finish collections     contract   take part in contracts
+#    target — how much;  filter — only this ore, mob or case (optional), e.g. filter: DIAMOND
+#    maps — only on these maps (empty — all but the hub);  icon;  name ({t:key} comes from lang/)
+#    reward: money — this map's money, currency — another one, items: [DIAMOND:5], commands — from the console (%player%, %map%),
+#            text — how the commands are called in the menu ({key:rare} — "Rare key")
+#    title — a title: chosen in the menu, shown by %ibeco_title% (in chat, above the head, in tab — through your plugin)
+# ============================================================================
+achievements:
+  first-money:
+    type: earn-money
+    target: 1000
+    icon: GOLD_NUGGET
+    name: "{t:ach-first-money}"
+    reward: {money: 100}
+  seller:
+    type: sell-items
+    target: 500
+    icon: HOPPER
+    name: "{t:ach-seller}"
+    reward: {money: 250}
+  miner:
+    type: mine
+    target: 1000
+    icon: IRON_PICKAXE
+    name: "{t:ach-miner}"
+    reward: {money: 500}
+  hunter:
+    type: kill
+    target: 500
+    icon: IRON_SWORD
+    name: "{t:ach-hunter}"
+    reward: {money: 750}
+  helper:
+    type: quest
+    target: 20
+    icon: BOOK
+    name: "{t:ach-helper}"
+    reward: {commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+  businessman:
+    type: earn-money
+    target: 50000
+    icon: GOLD_INGOT
+    name: "{t:ach-businessman}"
+    reward: {money: 2000}
+  trader:
+    type: auction-sell
+    target: 10
+    icon: ANVIL
+    name: "{t:ach-trader}"
+    reward: {money: 2500}
+  lucky:
+    type: case-open
+    target: 25
+    icon: ENDER_CHEST
+    name: "{t:ach-lucky}"
+    reward: {commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}"}
+  loyal:
+    type: daily-streak
+    target: 30
+    icon: CLOCK
+    name: "{t:ach-loyal}"
+    reward: {money: 5000, commands: ["ibcase givekey %player% rare 1"], text: "{key:rare}"}
+  tycoon:
+    type: earn-money
+    target: 1000000
+    icon: NETHER_STAR
+    name: "{t:ach-tycoon}"
+    title: "{t:ach-tycoon-title}"
+    reward: {commands: ["ibcase givekey %player% donate 1"], text: "{key:donate}"}

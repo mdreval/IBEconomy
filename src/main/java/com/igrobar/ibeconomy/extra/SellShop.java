@@ -51,9 +51,9 @@ public final class SellShop extends Feature {
     protected void reloaded() {
         this.prices.clear();
         // Цены читаются и при выключенной /sell: ими пользуются таблички [SellAll]. / Prices load even with /sell off: [SellAll] signs use them.
-        File file = new File(this.plugin.getDataFolder(), "prices.yml");
+        File file = this.plugin.file("prices.yml");
         if (!file.exists() && this.plugin.getResource("prices.yml") != null) {
-            this.plugin.saveResource("prices.yml", false);
+            this.plugin.saveFile("prices.yml");
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         // 1.4.8: полный список цен на все предметы заменяет старый prices.yml у всех (один раз, по prices-version).
@@ -62,7 +62,7 @@ public final class SellShop extends Feature {
         // The old file is kept next to it: prices.yml.before-1.4.8.
         if (yaml.getInt("prices-version", 1) < 2 && this.plugin.getResource("prices.yml") != null) {
             try (java.io.InputStream stream = this.plugin.getResource("prices.yml")) {
-                java.nio.file.Files.copy(file.toPath(), new File(this.plugin.getDataFolder(), "prices.yml.before-1.4.8").toPath(),
+                java.nio.file.Files.copy(file.toPath(), this.plugin.file("prices.yml.before-1.4.8").toPath(),
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 java.nio.file.Files.copy(stream, file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 yaml = YamlConfiguration.loadConfiguration(file);
@@ -120,8 +120,17 @@ public final class SellShop extends Feature {
     }
 
     /** Под каким именем карта записана в prices.yml. / The name the map has in prices.yml. */
+    public String priceMap(String group) {
+        return this.mapKey(group);
+    }
+
+    /** Цена для всех карт (для веб-панели). / The price for every map (for the web panel). */
+    public BigDecimal shownPrice(Material material) {
+        return this.own(material, null);
+    }
+
     String mapKey(String group) {
-        ConfigurationSection maps = YamlConfiguration.loadConfiguration(new File(this.plugin.getDataFolder(), "prices.yml")).getConfigurationSection("maps");
+        ConfigurationSection maps = YamlConfiguration.loadConfiguration(this.plugin.file("prices.yml")).getConfigurationSection("maps");
         if (maps != null) {
             for (String key : maps.getKeys(false)) {
                 if (group.equalsIgnoreCase(this.plugin.groups().resolve(key))) {
@@ -184,7 +193,7 @@ public final class SellShop extends Feature {
         try {
             String saved = this.storage().getMeta("sell.volume");
             if ("@file".equals(saved)) {
-                File file = new File(this.plugin.getDataFolder(), "sell-volume.txt");
+                File file = this.plugin.file("sell-volume.txt");
                 saved = file.isFile() ? java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8) : null;
             }
             if (saved != null) {
@@ -241,7 +250,7 @@ public final class SellShop extends Feature {
     /** meta хранит до 255 символов — длинный список пишем в файл. / meta keeps up to 255 chars — a long list goes to a file. */
     private void saveLongVolume(String value) {
         try {
-            java.nio.file.Files.writeString(new File(this.plugin.getDataFolder(), "sell-volume.txt").toPath(), value, java.nio.charset.StandardCharsets.UTF_8);
+            java.nio.file.Files.writeString(this.plugin.file("sell-volume.txt").toPath(), value, java.nio.charset.StandardCharsets.UTF_8);
             this.storage().setMeta("sell.volume", "@file");
         } catch (Exception exception) {
             this.plugin.getLogger().warning("sell: " + exception.getMessage());

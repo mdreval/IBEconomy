@@ -15,8 +15,11 @@ public final class ConfirmMenu implements MenuHolder {
     private final Runnable onConfirm;
     private Inventory inventory;
 
-    private ConfirmMenu(Runnable onConfirm) {
+    private final Runnable onGift;
+
+    private ConfirmMenu(Runnable onConfirm, Runnable onGift) {
         this.onConfirm = onConfirm;
+        this.onGift = onGift;
     }
 
     @Override
@@ -26,12 +29,20 @@ public final class ConfirmMenu implements MenuHolder {
 
     /** Открыть в потоке игрока. / Open on the player's thread. */
     public static void open(IBEconomy plugin, Player player, String description, Runnable onConfirm) {
+        open(plugin, player, description, onConfirm, null);
+    }
+
+    /** onGift — кнопка «Подарить другу» (null — нет). / onGift — the "Give to a friend" button (null — none). */
+    public static void open(IBEconomy plugin, Player player, String description, Runnable onConfirm, Runnable onGift) {
         plugin.tasks().player(player, () -> {
-            ConfirmMenu menu = new ConfirmMenu(onConfirm);
+            ConfirmMenu menu = new ConfirmMenu(onConfirm, onGift);
             menu.inventory = Bukkit.createInventory(menu, 27, plugin.lang().get(player, "menu-confirm-title"));
             menu.inventory.setItem(11, item(Material.LIME_WOOL, plugin.lang().get(player, "menu-confirm-yes"), List.of(description)));
             menu.inventory.setItem(13, item(Material.PAPER, description, List.of()));
             menu.inventory.setItem(15, item(Material.RED_WOOL, plugin.lang().get(player, "menu-confirm-no"), List.of()));
+            if (onGift != null) {
+                menu.inventory.setItem(22, item(Material.CAKE, plugin.lang().get(player, "gift-button"), List.of(plugin.lang().get(player, "gift-button-lore").split("\n"))));
+            }
             player.openInventory(menu.inventory);
         });
     }
@@ -52,6 +63,8 @@ public final class ConfirmMenu implements MenuHolder {
         if (slot == 11) {
             player.closeInventory();
             plugin.tasks().async(this.onConfirm);
+        } else if (slot == 22 && this.onGift != null) {
+            this.onGift.run();
         } else if (slot == 15) {
             player.closeInventory();
             plugin.lang().send(player, "confirm-cancelled");

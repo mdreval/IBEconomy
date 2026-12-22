@@ -1,0 +1,62 @@
+# ============================================================================
+#  IB Economy — лоты живого аукциона / live auction lots  (/bid)
+#
+#  Сервер сам выбирает карту и лот. Настройки (как часто, шаг ставки) — auction.live в config.yml. После правки: /ibe reload.
+#    items: ["DIAMOND:16"] — вещи победителю;  commands — команды консоли (%player%, %map%): ключ, привилегия…
+#    name — название в чате (пусто — из предметов);  icon — значок в меню;  start — первая ставка
+#    weight — как часто выпадает (больше — чаще, 0 — только вручную);  maps — на каких картах (пусто — на любой, кроме хаба)
+#  Вручную: /bid start <лот|random> [карта], остановить: /bid stop (ставка вернётся).
+#
+#  The server picks the map and the lot itself. Settings (how often, the step) — auction.live in config.yml. After editing: /ibe reload.
+#    items: ["DIAMOND:16"] — items for the winner;  commands — console commands (%player%, %map%): a key, a rank…
+#    name — the name in chat (empty — from the items);  icon — the menu icon;  start — the first bid
+#    weight — how often it comes up (more — more often, 0 — by hand only);  maps — on which maps (empty — any but the hub)
+#  By hand: /bid start <lot|random> [map], stop: /bid stop (the bid is returned).
+# ============================================================================
+lots:
+  diamonds:
+    items: ["DIAMOND:16"]
+    start: 400
+    weight: 20
+  netherite:
+    items: ["NETHERITE_INGOT:2"]
+    start: 800
+    weight: 8
+  golden-apples:
+    items: ["ENCHANTED_GOLDEN_APPLE:3"]
+    start: 500
+    weight: 12
+  totems:
+    items: ["TOTEM_OF_UNDYING:3"]
+    start: 400
+    weight: 14
+  elytra:
+    items: ["ELYTRA:1"]
+    start: 2000
+    weight: 4
+  beacon:
+    items: ["BEACON:1"]
+    start: 1500
+    weight: 5
+  shulkers:
+    items: ["SHULKER_SHELL:8"]
+    start: 500
+    weight: 10
+    maps: [survival]
+  tnt:
+    items: ["TNT:128", "OBSIDIAN:64"]
+    start: 400
+    weight: 12
+    maps: [anarchy]
+  rare-key:
+    commands: ["ibcase givekey %player% rare 1"]
+    name: "{key:rare}"
+    icon: TRIPWIRE_HOOK
+    start: 1500
+    weight: 10
+  donate-key:
+    commands: ["ibcase givekey %player% donate 1"]
+    name: "{key:donate}"
+    icon: ENDER_EYE
+    start: 5000
+    weight: 2

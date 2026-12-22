@@ -19,7 +19,8 @@ public final class Actions {
     public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
             "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
             "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs",
-            "orders", "market", "findshop", "myshops", "vote", "sellchest");
+            "orders", "market", "findshop", "myshops", "vote", "sellchest",
+            "achievements", "collections", "contracts", "liveauction", "mystats");
 
     private Actions() {
     }
@@ -105,6 +106,11 @@ public final class Actions {
         return switch (name) {
             case "bank" -> Material.GOLD_BLOCK;
             case "orders" -> Material.LECTERN;
+            case "achievements" -> Material.DIAMOND_HELMET;
+            case "collections" -> Material.ITEM_FRAME;
+            case "contracts" -> Material.FLETCHING_TABLE;
+            case "liveauction" -> Material.GOLDEN_AXE;
+            case "mystats" -> Material.PAINTING;
             case "market" -> Material.DIAMOND;
             case "findshop" -> Material.SPYGLASS;
             case "myshops" -> Material.OAK_SIGN;
@@ -164,7 +170,7 @@ public final class Actions {
         String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).trim() : "";
         String first = rest.contains(":") ? rest.substring(0, rest.indexOf(':')) : rest;
         return switch (base) {
-            case "auction", "quests", "pass", "market", "orders" -> base + ":" + map;
+            case "auction", "quests", "pass", "market", "orders", "achievements", "collections", "contracts" -> base + ":" + map;
             case "shop" -> first.isEmpty() ? "shop:" + map : "shop:" + first + ":" + map;
             case "casino" -> "casino:" + (first.isEmpty() ? "menu" : first) + ":" + map;
             case "case" -> first.isEmpty() ? null : "case:" + first + ":" + map;
@@ -546,6 +552,18 @@ public final class Actions {
                 }
             }
             case "deposits" -> feature(plugin, player, extras.terms());
+            // 1.5.1: achievements:anarchy, collections:survival, contracts:anarchy — меню этой карты, даже из хаба / that map's menu, even from the hub
+            case "achievements" -> extras.achievements().open(player, rest);
+            case "collections" -> extras.collections().open(player, rest);
+            case "contracts" -> extras.contracts().open(player, rest);
+            case "liveauction" -> extras.liveAuction().open(player);
+            case "mystats" -> {
+                if (extras.myStats().enabled()) {
+                    extras.myStats().open(player);
+                } else {
+                    plugin.lang().send(player, "feature-disabled");
+                }
+            }
             case "orders" -> {
                 if (rest != null && !rest.isBlank()) {
                     extras.orders().openMap(player, rest); // orders:anarchy — заявки этой карты / that map's orders

@@ -35,6 +35,9 @@
 | **22. [主菜单](#main-menu)** · **23. [自定义菜单（替代 DeluxeMenus）](#custom-menus)** | **24. [职业](#jobs)** · **25. [加成](#boosters)** | **26. [排行雕像](#top-statues)** · **27. [菜单物品](#menu-items)** · **28. [礼包：进入时、命令和点击领取](#join-kits)** |
 | **29. [设置向导](#setup-wizard)** · **30. [游戏内编辑器](#editor)** | **31. [求购单](#orders)** · **32. [交易所与价格历史](#market)** | **33. [玩家商店：橱窗与搜索](#player-shops)** · **34. [自动出售箱与魔杖](#sell-chests)** |
 | **35. [付费命令](#command-costs)** · **36. [投票奖励](#votes)** | **37. [自动平衡](#auto-balance)** | **38. [刷物品检测](#dupe-watch)** |
+| **39. [成就](#achievements)** · **40. [收藏](#collections)** | **41. [服务器合同](#contracts)** · **42. [现场拍卖](#live-auction)** | **43. [我的统计](#my-stats)** · **44. [赞助商店送礼](#gifts)** |
+| **45. [用鼠标编辑箱子](#case-editor)** · **46. [检查设置](#doctor)** | **47. [来自 ShopGUI+ 和 EconomyShopGUI 的商店](#shop-import)** · **48. [网站管理与 Discord 报告](#web-manage)** | **49. [定时重置金钱](#wipe-schedule)** · **50. [文件夹、全息图、占位符](#v151-files)** |
+| **51. [所有命令、权限和占位符](#all-lists)** | | |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -167,7 +170,7 @@ group-names:
 | 赛季通行证 | `pass.disabled-maps` | `[hub]` | 没有自己的通行证；显示地图按钮（`mode: server` 时玩家选择钱发到哪张地图） |
 | 赌场 | `casino.disabled-maps` | `[hub]` | 任何人都不能用这张地图的钱玩 |
 | 箱子 | `cases.disabled-maps` | `[hub]` | 箱子对这张地图无效；带地图放置的箱子（`/ibcase create <id> <箱子> <地图>`）付到那张地图 |
-| 捐赠商店 | `donation-shop.disabled-maps` | `[hub]` | 商店不打开，除非该地图在 `shop.yml` 中有自己的部分（`shops.hub`） |
+| 捐赠商店 | `donation-shop.disabled-maps` | `[hub]` | 商店不打开，除非该地图在 `shops/shop.yml` 中有自己的部分（`shops.hub`） |
 | 在线时长奖励 | `playtime-rewards.disabled-maps` | `[hub]` | 游戏时间不计 |
 | 悬赏 | `bounty.disabled-maps` | `[hub]` | 不能发布悬赏 |
 | 每日奖励 | `daily.disabled-maps` | `[]` | 可用：在大厅玩家用聊天按钮选择地图；列表中的地图不会出现在按钮里 |
@@ -287,7 +290,7 @@ diamond    wheat      hand                       <- 物品 id，或 hand = 手�
 |---|---|---|
 | `[Buy]` / `[Sell]` | 管理员（`ibeconomy.sign.create.buy` / `.sell`） | 向服务器购买 / 卖给服务器，无需箱子 |
 | `[Trade]` | 玩家 | 箱子或木桶上的商店：右键买，左键卖；店主收钱或付钱 |
-| `[SellAll]` | 管理员（`ibeconomy.sign.create.sellall`） | 按 `prices.yml` 价格卖掉整个背包；第 2 行为空 = 全部，或指定一种物品。即使 `/sell` 关闭也能用 |
+| `[SellAll]` | 管理员（`ibeconomy.sign.create.sellall`） | 按 `shops/prices.yml` 价格卖掉整个背包；第 2 行为空 = 全部，或指定一种物品。即使 `/sell` 关闭也能用 |
 
 - 价格后可以跟货币：`100 rubies`。
 - 店主点击即可查看库存，**Shift + 左键** 拆除告示牌。
@@ -474,8 +477,8 @@ daily:
 
 `/sell hand|all|<物品>`、`/worth [物品]` —— 把物品卖给服务器。默认开启。
 
-- 价格在 `prices.yml` 中：通用价格，以及每张地图自己的价格（`0` —— 该地图不收购）。
-- **1.4.8：所有 Minecraft 物品的价格。** `prices.yml` 包含约 1200 种物品：木板、方块、食物、工具、家具。价格由原材料推算（原木 0.5、铁 4、金 5、钻石 50）：合成物品价值为原料的 90%，因此无法合成后高价卖出。农场容易产出的东西（石头、竹子、线、骨头、珍珠）只值很少的钱。命令方块、刷怪蛋、药水、附魔书和潜影盒不收购。更新时旧的 `prices.yml` 会自动（仅一次）替换为这份列表；旧文件保存为 `prices.yml.before-1.4.8`。
+- 价格在 `shops/prices.yml` 中：通用价格，以及每张地图自己的价格（`0` —— 该地图不收购）。
+- **1.4.8：所有 Minecraft 物品的价格。** `shops/prices.yml` 包含约 1200 种物品：木板、方块、食物、工具、家具。价格由原材料推算（原木 0.5、铁 4、金 5、钻石 50）：合成物品价值为原料的 90%，因此无法合成后高价卖出。农场容易产出的东西（石头、竹子、线、骨头、珍珠）只值很少的钱。命令方块、刷怪蛋、药水、附魔书和潜影盒不收购。更新时旧的 `shops/prices.yml` 会自动（仅一次）替换为这份列表；旧文件保存为 `prices.yml.before-1.4.8`。
 - **磨损物品**（1.4.8，`sell.damaged-items`）：`scaled` —— 价格 × 剩余耐久，`full` —— 按新品价格，`none` —— 不收购。装有物品的潜影盒或收纳袋不收购。
 - 有名称或附魔的物品不收购；`daily-limit` 限制每日收入。
 - **浮动价格**（默认关闭）：每卖出 `step` 个物品，价格下降 `drop-percent`，不低于 `min-percent`；价格每小时回升。
@@ -746,9 +749,9 @@ realty:
 <a id="donation-shop"></a>
 ### 捐赠商店
 
-`/donateshop` —— 来自 `shop.yml` 的菜单。每件商品：槽位、图标、名称、描述（`%price%`）、价格、货币、控制台命令（`%player%`、`%uuid%`）、权限和 `once`（每位玩家限购一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。
+`/donateshop` —— 来自 `shops/shop.yml` 的菜单。每件商品：槽位、图标、名称、描述（`%price%`）、价格、货币、控制台命令（`%player%`、`%uuid%`）、权限和 `once`（每位玩家限购一次）。 跟随玩家语言的文字：`{t:键}`——来自 `lang/*.yml` 的一行，`{key:<模板>}`——该箱子钥匙的名称。商店里的箱子钥匙是实体钥匙（`... 1 item`）。
 
-**每张地图各有商店（1.3.4）。** `shop.yml` 中的 `shops:` 为每张地图保存一个商店：`shops.hub` —— 只卖特权（用红宝石购买 VIP、VIP+、Premium、Deluxe、Legend、Ultra，立即发放），`shops.default` —— 没有自己分区的所有地图的钥匙和礼包，标题显示地图名；需要单独的地图商店就添加 `shops.virus:` 等。扣款在商店所属地图。`/donateshop virus`、按钮 `shop:virus` 或 `/ibholo create shop virus` 可在任何地方打开 Virus 的商店；在大厅为其他地图购买的商品会等玩家进入该地图后发放（`delivery: map`，特权为 `delivery: now`）。`donation-shop.disabled-maps: [hub]` —— 那里不打开 `shops.default`。旧的 `shop.yml`（只有 `items`）会在启动时自动转换：你的商品放入 `shops.default`，添加大厅商店，旧文件保存为 `shop-old.yml`。
+**每张地图各有商店（1.3.4）。** `shops/shop.yml` 中的 `shops:` 为每张地图保存一个商店：`shops.hub` —— 只卖特权（用红宝石购买 VIP、VIP+、Premium、Deluxe、Legend、Ultra，立即发放），`shops.default` —— 没有自己分区的所有地图的钥匙和礼包，标题显示地图名；需要单独的地图商店就添加 `shops.virus:` 等。扣款在商店所属地图。`/donateshop virus`、按钮 `shop:virus` 或 `/ibholo create shop virus` 可在任何地方打开 Virus 的商店；在大厅为其他地图购买的商品会等玩家进入该地图后发放（`delivery: map`，特权为 `delivery: now`）。`donation-shop.disabled-maps: [hub]` —— 那里不打开 `shops.default`。旧的 `shops/shop.yml`（只有 `items`）会在启动时自动转换：你的商品放入 `shops.default`，添加大厅商店，旧文件保存为 `shop-old.yml`。
 
 **自定义商店、特权专属商品和折扣（1.3.5）。** 除地图商店外，`shops:` 还可以有任意名称的商店：带 `map: anarchy` 的 `shops.vip:` 是 Anarchy 上的第二个商店（没有 `map:` —— 玩家所在的地图）。用 `/donateshop vip`、按钮或 NPC `shop:vip`（`/ibtrader set <id> action shop:vip`，Citizens 中 `ibe open %player% shop:vip`）或全息图 `/ibholo create shop vip` 打开。Tab 只提示玩家能打开的商店。
 - 商店的 `permission` / `permission-name` —— 谁能打开；其他人看到“此商店仅限 VIP”。
@@ -756,23 +759,23 @@ realty:
 - `owned-permission: "group.vip"` —— 已拥有该权限的玩家看到“✔ 你已拥有”，不会重复付款（大厅的特权已设置）。
 - `once: true` —— 购买后商品显示“✔ 已购买”。
 - 商店或商品上的 `discounts: {"group.vip": 5, "group.legend": 15}` —— 按玩家最大的折扣计算，原价划线。在大厅中这是升级到下一级特权的折扣。
-新的 `shop.yml` 附带示例：`vip`（仅限 VIP，内含仅限 Legend 的商品）、`legend`（一次性商品）、`mixed`（所有人可开，混合 VIP、Premium、Legend 商品，按特权折扣）。示例也会自动一次性加入已有的 `shop.yml`（`vip` 和 `mixed` 在 `anarchy`，`legend` 在 `survival` —— 把 `map:` 改成你的地图或删除）；你自己的商店保持不变，删除的示例不会再出现。如果大厅商店出售标准特权，也会一次性加入下一级特权折扣和“你已拥有”；你的价格不变。
+新的 `shops/shop.yml` 附带示例：`vip`（仅限 VIP，内含仅限 Legend 的商品）、`legend`（一次性商品）、`mixed`（所有人可开，混合 VIP、Premium、Legend 商品，按特权折扣）。示例也会自动一次性加入已有的 `shops/shop.yml`（`vip` 和 `mixed` 在 `anarchy`，`legend` 在 `survival` —— 把 `map:` 改成你的地图或删除）；你自己的商店保持不变，删除的示例不会再出现。如果大厅商店出售标准特权，也会一次性加入下一级特权折扣和“你已拥有”；你的价格不变。
 
 <p align="center"><a href="images/gallery/1.3.5-rank-shop.png"><img src="images/gallery/1.3.5-rank-shop.png" width="420"></a><br><sub>特权商店：每个特权都有自己的商品</sub></p>
 
 <p align="center"><a href="images/gallery/1.3.6-shop-holograms.png"><img src="images/gallery/1.3.6-shop-holograms.png" width="720"></a><br><sub>全息图模板 shop-vip、shop-legend 和 shop-mixed</sub></p>
 
 **4 步创建自己的商店（1.3.6）。**
-1. 在 `shop.yml` 的 `shops:` 下复制任意一个有名称的商店（例如 `mixed`），改成你的名字，例如 `prizes:`；设置 `map:`、`title: "&a奖品 · %map%"` 和你的商品。
-2. `/ibe reload` —— 插件会自动在 `holograms-templates.yml` 中生成全息图模板 `shop-prizes`（标题取自商店，点击打开它）。颜色、图标和行像其他模板一样在那里修改。
+1. 在 `shops/shop.yml` 的 `shops:` 下复制任意一个有名称的商店（例如 `mixed`），改成你的名字，例如 `prizes:`；设置 `map:`、`title: "&a奖品 · %map%"` 和你的商品。
+2. `/ibe reload` —— 插件会自动在 `holograms/holograms-templates.yml` 中生成全息图模板 `shop-prizes`（标题取自商店，点击打开它）。颜色、图标和行像其他模板一样在那里修改。
 3. 放置：`/ibholo create shop-prizes`。
 4. 没有自己 `map:` 的商店会在玩家所在的地图打开。要在大厅为指定地图出售，请加上地图：`/ibholo create shop-prizes anarchy` — 全息图显示无政府地图，并以无政府地图的钱打开商店（购买的物品在无政府地图发放）。也可以用命令 `/donateshop prizes anarchy` 或按钮 `shop:prizes:anarchy`。
 4. 或者用其他方式连接商店：按钮 `/ibholo create button shop:prizes`（显示“奖品”）、NPC `/ibtrader set <id> action shop:prizes`、Citizens 等 NPC 插件 —— 控制台命令 `ibe open %player% shop:prizes`，或命令 `/donateshop prizes`。
-模板只生成一次：删除后不会再出现（列表在 `holograms-templates.yml` 末尾的 `shop-templates-made`；从中删除名字即可重新生成）。
+模板只生成一次：删除后不会再出现（列表在 `holograms/holograms-templates.yml` 末尾的 `shop-templates-made`；从中删除名字即可重新生成）。
 
 <p align="center"><a href="images/gallery/1.1-shop-loan.png"><img src="images/gallery/1.1-shop-loan.png" width="620"></a><br><sub>捐赠商店 · 贷款</sub></p>
 
-**促销（1.4.0）。** 在 `shop.yml` 的商品上：
+**促销（1.4.0）。** 在 `shops/shop.yml` 的商品上：
 
 - `sale: {percent: 30, until: "2026-12-31 23:59"}` — 到该时间为止的促销（没有 `until` — 一直有效）；描述中显示“促销 -30%（剩余 …）”。
 - `stock: 100` — 全服只有 100 件；描述中显示“剩余：37/100”，之后显示“已售罄”。
@@ -891,7 +894,7 @@ subscriptions:
 | `casino` | 赌场前三名：不带地图 —— 所有地图，带地图 —— 该地图（`/ibholo create casino virus`）；点击 —— 赌场菜单 | `/ibholo create casino` |
 | `coinflip` · `jackpot` · `crash` · `roulette` | 赌场游戏：下注、奖池、倍数、转动倒计时（[详情](#casino-holograms)） | `/ibholo create jackpot anarchy` |
 | `shop` | 捐赠商店；带地图 —— 在任何地方（包括大厅）打开该地图的商店，点击 —— 打开 | `/ibholo create shop virus` |
-| `shop-vip` · `shop-legend` · `shop-mixed` | `shop.yml` 中的示例商店，各有颜色：金色 VIP、紫色 Legend、蓝色所有人的商店；点击 —— 打开该商店（`shop:vip` …） | `/ibholo create shop-vip` |
+| `shop-vip` · `shop-legend` · `shop-mixed` | `shops/shop.yml` 中的示例商店，各有颜色：金色 VIP、紫色 Legend、蓝色所有人的商店；点击 —— 打开该商店（`shop:vip` …） | `/ibholo create shop-vip` |
 | `toprewards` | 周榜和月榜奖励、距发放时间 | `/ibholo create toprewards` |
 | `halloffame` | 上赛季前 3 名 | `/ibholo create halloffame anarchy` |
 | `bounties` | 最高的 5 个悬赏 | `/ibholo create bounties` |
@@ -907,9 +910,9 @@ subscriptions:
 | `balance` · `daily` · `welcome` | **个人**：每人看到自己的余额、连签、名字 | `/ibholo create balance` |
 | `button` | 打开菜单的按钮 | `/ibholo create button shop` |
 
-所有按钮都使用这一个模板；文字来自动作（`casino:jackpot` → “Jackpot”，`shop:prizes` → 商店名称），图标自动选择（`icon: auto`）。修改 `holograms-templates.yml` 中的 `button` 会改变所有按钮；如果只想让某个按钮换风格，把 `button` 复制成新名字（`button-gold`，`needs: action`），然后用 `/ibholo create button-gold casino:jackpot` 放置。
+所有按钮都使用这一个模板；文字来自动作（`casino:jackpot` → “Jackpot”，`shop:prizes` → 商店名称），图标自动选择（`icon: auto`）。修改 `holograms/holograms-templates.yml` 中的 `button` 会改变所有按钮；如果只想让某个按钮换风格，把 `button` 复制成新名字（`button-gold`，`needs: action`），然后用 `/ibholo create button-gold casino:jackpot` 放置。
 
-示例 —— 金色按钮：把下面内容加到 `holograms-templates.yml` 的 `templates:` 中，`/ibe reload`，然后 `/ibholo create button-gold casino:jackpot`（或任何其他动作）。
+示例 —— 金色按钮：把下面内容加到 `holograms/holograms-templates.yml` 的 `templates:` 中，`/ibe reload`，然后 `/ibholo create button-gold casino:jackpot`（或任何其他动作）。
 
 ```yaml
   button-gold:
@@ -967,7 +970,7 @@ subscriptions:
 /ibholo set old padding-top 0.5                          # 可用小数：0.3、0.5、1.5（padding-bottom 同理）
 ```
 
-`world-survival`、`world-anarchy` 和 `world-hub` 是传送门上方的现成标牌：动画标题、彩色背景、服务器语言的文字。`world-hub` 是个人的：按名字问候每个玩家，并显示总在线和各地图在线人数（`%ibeco_online_maps%`）。在 `holograms-templates.yml` 里用你自己的名字复制任何一个，就能为你的世界做一个。在 `lines` 模式下每行是一条独立的背景条；个人全息图始终只有一个背景。
+`world-survival`、`world-anarchy` 和 `world-hub` 是传送门上方的现成标牌：动画标题、彩色背景、服务器语言的文字。`world-hub` 是个人的：按名字问候每个玩家，并显示总在线和各地图在线人数（`%ibeco_online_maps%`）。在 `holograms/holograms-templates.yml` 里用你自己的名字复制任何一个，就能为你的世界做一个。在 `lines` 模式下每行是一条独立的背景条；个人全息图始终只有一个背景。
 
 **一次多行与固定全息图（1.4.2）。** `/ibholo text virus add &f探索一个新世界！\n&e火车 • 船 • 交通\n&a你的冒险从这里开始！` 一条命令添加三行（行之间用 `\n`）。一条命令设置多项：`/ibholo set virus width 340 padding 6 padding-top 0.3 padding-bottom 0.3`。聊天消息最多 256 个字符 —— 长列表请分成两条命令。默认全息图会转向每个玩家；`/ibholo set <名称> facing fixed` 将其固定为面向你所站的位置（站到它前面再输入命令），`facing north|south|east|west` 或角度数 —— 按方位，`facing vertical` —— 只左右转，`facing player` —— 恢复跟随。
 
@@ -982,7 +985,7 @@ subscriptions:
 ```
 `facing fixed` — 全息图固定不动，朝向你输入命令时所站的位置。现成文本在 `lang/<语言>.yml`： `hs-welcome`, `hs-deaths`, `hs-kit-click`, `hs-kit-buy`, `hs-click`, `hs-play-friends`, `hs-back-spawn`, `hs-scoreboard`, `hs-auction`, `hs-auction-desc` — 可修改或添加自己的键。
 
-关闭全部动画：`holograms.animations: false`。文字、颜色、图标和自定义模板都在 `holograms-templates.yml` 中 —— 每行可使用 `{anim:…}`、`{bar:…}`、`{if:…}` 和 `%占位符%`；文件内有完整说明。
+关闭全部动画：`holograms.animations: false`。文字、颜色、图标和自定义模板都在 `holograms/holograms-templates.yml` 中 —— 每行可使用 `{anim:…}`、`{bar:…}`、`{if:…}` 和 `%占位符%`；文件内有完整说明。
 
 <a id="personal-holograms"></a>
 **个人全息图**
@@ -1128,9 +1131,9 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 | 键 | 位置 |
 |---|---|
-| `ht-*` | 全息图（`holograms-templates.yml`） |
-| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | 商人名称、副标题和"点击"行（`traders-templates.yml`） |
-| `case-name-*` · `case-rarity-*` · `totem-name-*` | 箱子名称、稀有度、魔法图腾（`cases-templates.yml`） |
+| `ht-*` | 全息图（`holograms/holograms-templates.yml`） |
+| `trader-preset-*` · `trader-sub-*` · `trader-hint-*` | 商人名称、副标题和"点击"行（`shops/traders-templates.yml`） |
+| `case-name-*` · `case-rarity-*` · `totem-name-*` | 箱子名称、稀有度、魔法图腾（`cases/cases-templates.yml`） |
 
 - **全部修改：** 在 `plugins/IBEconomy/lang/<语言>.yml` 中找到该键，修改文本，`/ibe reload`。所有使用此键的全息图、商人和箱子都会改变。
 - **只改一处：** 在模板中用自己的文本代替键，例如 `name: "&e&l矿工老王"`。自己的文本在任何语言下都一样。
@@ -1145,7 +1148,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 即使 WorldGuard 或其他保护禁止生物（大厅的 `mob-spawning deny`），商人也会出现。它们无法被移动、推动或伤害；若被挪开会自动回到原位。 任何生物都可以当商人（`/ibtrader create <id> <生物>`，按 Tab 显示完整列表：zombie、witch、pig、panda……），首领和盔甲架除外。商人不会在阳光下燃烧（僵尸、骷髅），不会变成别的生物（僵尸变溺尸、猪灵变僵尸、村民变女巫），也不会传送（末影人）。
 
-**商人头顶的标签**（1.4.1）是一个全息图模板 —— `holograms-templates.yml` 中的 `trader`，每项设置都在那里说明。改了它，所有商人都会跟着变：行、颜色、动画、宽度、背景、大小、边框，甚至带占位符的个人行。给部分商人自己的外观：复制 `trader` 块，改名（`trader-vip`），`/ibe reload` 后 `/ibtrader set <id> label trader-vip`（`label default` —— 改回，`label off` —— 简单标签）。行中可用：`{trader-name}`、`{trader-name-plain}`、`{trader-subtitle}`、`{trader-hint}`。底部提示：`/ibtrader set <id> hint off` —— 不显示，`hint <文本>` —— 自定义，`hint on` —— 按模式。所有商人的模板 —— `config.yml` 中的 `traders.label-template`。
+**商人头顶的标签**（1.4.1）是一个全息图模板 —— `holograms/holograms-templates.yml` 中的 `trader`，每项设置都在那里说明。改了它，所有商人都会跟着变：行、颜色、动画、宽度、背景、大小、边框，甚至带占位符的个人行。给部分商人自己的外观：复制 `trader` 块，改名（`trader-vip`），`/ibe reload` 后 `/ibtrader set <id> label trader-vip`（`label default` —— 改回，`label off` —— 简单标签）。行中可用：`{trader-name}`、`{trader-name-plain}`、`{trader-subtitle}`、`{trader-hint}`。底部提示：`/ibtrader set <id> hint off` —— 不显示，`hint <文本>` —— 自定义，`hint on` —— 按模式。所有商人的模板 —— `config.yml` 中的 `traders.label-template`。
 
 ```text
 /ibtrader create miner ore-buyer       # 矿石收购商，自带商品
@@ -1184,10 +1187,10 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - 左键买一份，Shift — 一次 8 份；右键卖出，Shift — 全部。底部按钮切换购买 / 出售（基岩版方便）。
 - 收购商（`ore-buyer`、`hunter`……）只收购：玩家右键出售自己的矿石或掉落物；左键点击此类商品会提示。
 - 使用商人所在地图的货币。购买的钱进入国库（`buy-to-treasury`）；收购付出的是新货币或由国库支付（`sell-from-treasury`）。
-- `traders.yml` 中每件商品可设：`stock` 和 `restock-minutes`、每位玩家的 `daily-limit`、`permission`、浮动收购价（每卖出 `price-drop-step` 件降 `price-drop-percent`，不低于 `price-min-percent`，每小时回升）。
+- `shops/traders.yml` 中每件商品可设：`stock` 和 `restock-minutes`、每位玩家的 `daily-limit`、`permission`、浮动收购价（每卖出 `price-drop-step` 件降 `price-drop-percent`，不低于 `price-min-percent`，每小时回升）。
 - **1.4.5：** 大量购买时售价上涨：每买入 `price-rise-step` 个上涨 `price-rise-percent`，最高 `price-max-percent`（默认 200%），每小时恢复。`traders.floating-prices: false`——所有商人价格固定。
-- **1.4.8：统一经济。** 收购商按 `prices.yml` 中 `/sell` 价格的 1.3 倍付款；卖给玩家的价格不低于 `/sell` × 2。更新到 1.4.8 时，所有预设和已放置的商人会重新计算一次（旧文件：`*.before-1.4.8`）。
-- **1.4.8：一家商店，多个入口。** 从预设放置的 NPC 不再复制商品，而是链接到预设。该预设的所有 NPC、菜单按钮和全息图打开同一家商店：相同的商品和价格、共享的每日限额、共享的库存。即使还没有放置 NPC，商店也能使用；修改其任一 NPC 的商品会对所有入口生效（保存到 `traders-templates.yml`）。之前放置且商品相同的 NPC 会在更新时自动链接（旧文件：`traders.yml.before-shops`）。
+- **1.4.8：统一经济。** 收购商按 `shops/prices.yml` 中 `/sell` 价格的 1.3 倍付款；卖给玩家的价格不低于 `/sell` × 2。更新到 1.4.8 时，所有预设和已放置的商人会重新计算一次（旧文件：`*.before-1.4.8`）。
+- **1.4.8：一家商店，多个入口。** 从预设放置的 NPC 不再复制商品，而是链接到预设。该预设的所有 NPC、菜单按钮和全息图打开同一家商店：相同的商品和价格、共享的每日限额、共享的库存。即使还没有放置 NPC，商店也能使用；修改其任一 NPC 的商品会对所有入口生效（保存到 `shops/traders-templates.yml`）。之前放置且商品相同的 NPC 会在更新时自动链接（旧文件：`traders.yml.before-shops`）。
 - **1.4.8：从菜单打开——需要权限。** 不走到 NPC、用菜单按钮（`trader:ore-buyer`）打开商人需要 `ibeconomy.trader.remote`（单个商店：`ibeconomy.trader.remote.ore-buyer`）；设置 `traders.remote-permission`，`""` —— 所有人。在 NPC 和全息图处所有人都能交易。VIP 示例：`/lp group vip permission set ibeconomy.trader.remote true`。
 - **1.4.8：商人菜单** —— `menus/traders.yml`（`/ibmenus open traders`，`/menu` 中有按钮）：服务器所有商人都在一个菜单里。 从菜单打开的商人带有**返回**按钮；在 `/ibmenu` 中，“商人”按钮替换了“排行奖励”（它们仍在 `/top` 中）。
 
@@ -1202,9 +1205,9 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 /lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
 ```
 
-**1.4.8 会一次性重置自带菜单。** `main.yml`、`hub.yml`、`example.yml`、`shop-example.yml` 和 `traders.yml` 恢复为 1.4.8 默认，`/ibmenu` 按钮（`config.yml` 中的 `menu.buttons`, `menu.admin.buttons`）也一样。旧文件：`menus/before-1.4.8/` 和 `config.yml.before-1.4.8`。其他名称的自定义菜单不受影响；更新后可以再次随意修改。
+**1.4.8 会一次性重置自带菜单。** `main.yml`、`hub.yml`、`example.yml`、`shop-example.yml` 和 `shops/traders.yml` 恢复为 1.4.8 默认，`/ibmenu` 按钮（`config.yml` 中的 `menu.buttons`, `menu.admin.buttons`）也一样。旧文件：`menus/before-1.4.8/` 和 `config.yml.before-1.4.8`。其他名称的自定义菜单不受影响；更新后可以再次随意修改。
 
-**示例：拥有自己商品的 NPC（不是共享商店）。** 创建商人时**不使用预设**——`villager`、`zombie`、`piglin` 或任何其他生物。它的商品保存在 `traders.yml` 中，只属于这个 NPC。手持物品后添加；回收价不要高于 `/sell` × 1.3，以保持经济公平。每日限额、补货和浮动价格在 `traders.yml` 中按商品设置。
+**示例：拥有自己商品的 NPC（不是共享商店）。** 创建商人时**不使用预设**——`villager`、`zombie`、`piglin` 或任何其他生物。它的商品保存在 `shops/traders.yml` 中，只属于这个 NPC。手持物品后添加；回收价不要高于 `/sell` × 1.3，以保持经济公平。每日限额、补货和浮动价格在 `shops/traders.yml` 中按商品设置。
 
 ```text
 /ibtrader create gems villager                 # stand where the NPC should be: a villager WITHOUT a preset = its own shop
@@ -1246,7 +1249,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 /ibtrader set <id> mode shop|merchant|action   ·   currency <id>   ·   removetrade <id> <n>
 ```
 
-全息图或按钮可以打开商人：`/ibholo set <名称> click trader:<id>`。已放置的商人保存在 `traders.yml`，模板保存在 `traders-templates.yml`，库存保存在 `traders-state.yml`。→ [设置](CONFIG.zh.md#traders) · [模板文本](#template-texts)
+全息图或按钮可以打开商人：`/ibholo set <名称> click trader:<id>`。已放置的商人保存在 `shops/traders.yml`，模板保存在 `shops/traders-templates.yml`，库存保存在 `traders-state.yml`。→ [设置](CONFIG.zh.md#traders) · [模板文本](#template-texts)
 
 <p align="center"><a href="images/gallery/1.3.1-traders.png"><img src="images/gallery/1.3.1-traders.png" width="620"></a><br><sub>模板商人：商店、职员、硬币商人——名称跟随玩家语言</sub></p>
 
@@ -1278,7 +1281,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 <a id="case-animations"></a>
 ### 动画
 
-`config.yml` 保存所有箱子的**默认值**：方块上为 `cases.animation`，无方块时（全息图、NPC、`/ibe open`）为 `cases.menu-animation`。每个箱子都可以在 `cases-templates.yml` 中设置**自己的** `animation:`——此时使用它，其他箱子保持默认。内置箱子：`daily` — `spin`、`common` — `roulette`、`rare` — `beam`、`donate` — `wheel`、`legendary` — `quad`。无方块打开时，`roulette`、`wheel`、`blind` 和 `quad` 同样可用；`circle`、`spin` 和 `beam` 改用 `menu-animation`。史诗和传说奖品会放烟花，并在聊天和 Discord 中公告。
+`config.yml` 保存所有箱子的**默认值**：方块上为 `cases.animation`，无方块时（全息图、NPC、`/ibe open`）为 `cases.menu-animation`。每个箱子都可以在 `cases/cases-templates.yml` 中设置**自己的** `animation:`——此时使用它，其他箱子保持默认。内置箱子：`daily` — `spin`、`common` — `roulette`、`rare` — `beam`、`donate` — `wheel`、`legendary` — `quad`。无方块打开时，`roulette`、`wheel`、`blind` 和 `quad` 同样可用；`circle`、`spin` 和 `beam` 改用 `menu-animation`。史诗和传说奖品会放烟花，并在聊天和 Discord 中公告。
 
 | 动画 | 玩家看到什么 |
 |---|---|
@@ -1297,7 +1300,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 <a id="case-look"></a>
 ### 箱子的外观
 
-下面每项设置都位于 `config.yml` 的 `cases` 部分（所有箱子的默认值），也可以在 `cases-templates.yml` 中为单个箱子设置。箱子里的设置优先；没有该行则使用 `config.yml` 的默认值。两个文件不会以其他方式互相覆盖。
+下面每项设置都位于 `config.yml` 的 `cases` 部分（所有箱子的默认值），也可以在 `cases/cases-templates.yml` 中为单个箱子设置。箱子里的设置优先；没有该行则使用 `config.yml` 的默认值。两个文件不会以其他方式互相覆盖。
 
 | 设置 | 取值 |
 |---|---|
@@ -1337,21 +1340,21 @@ cases:
 <a id="case-editing"></a>
 ### 编辑箱子
 
-- 所有内容都在 `cases-templates.yml` 的 `cases` 部分：`price` 和 `currency`（`dollars` 或 `rubies`）、`key`、`free-every-hours`、`daily-limit`、`pity` 和 `rewards` 列表。修改后 —— `/ibe reload`。
+- 所有内容都在 `cases/cases-templates.yml` 的 `cases` 部分：`price` 和 `currency`（`dollars` 或 `rubies`）、`key`、`free-every-hours`、`daily-limit`、`pity` 和 `rewards` 列表。修改后 —— `/ibe reload`。
 - 新箱子——把模板复制成新名称（`vip-case:`），修改后放置：`/ibcase create spawn3 vip-case`。
 - 添加手中的物品（含名称和附魔）：`/ibcase additem <模板> <稀有度> <权重>`；权重越大掉落越频繁——玩家在菜单中能看到百分比。
-- 已放置的箱子在 `cases.yml`（世界、方块、模板）；`/ibcase delete <id>` 移除箱子，方块保持为普通方块。
+- 已放置的箱子在 `cases/cases.yml`（世界、方块、模板）；`/ibcase delete <id>` 移除箱子，方块保持为普通方块。
 
 <a id="case-own"></a>
 ### 自建箱子
 
-1. 在 `cases-templates.yml`（`cases` 部分）中把任意模板复制为新 id，例如 `vip-case:`。id 用于命令和占位符；`name` 是玩家看到的名称。
+1. 在 `cases/cases-templates.yml`（`cases` 部分）中把任意模板复制为新 id，例如 `vip-case:`。id 用于命令和占位符；`name` 是玩家看到的名称。
 2. 设置 `name`、`icon`、开启方式（`key`、`price` + `currency`、`free-every-hours`），也可以设置自己的 `animation`、`effect`、`above`。然后执行 `/ibe reload`。
 3. 看向 6 格内的**任意方块**——箱子、潜影盒、木桶、信标、装饰方块——输入 `/ibcase create vipspawn vip-case`。
 4. 手持**任意物品**——附魔、改名、带描述、强化过的都行——输入 `/ibcase additem vip-case epic 5`。物品会被完整保存；每个奖品重复一次。金钱、权限组、钥匙、图腾和命令需手动写入 `rewards`。 也可以用命令 `/ibcase addprize`，见[示例](#case-maps)。
 5. 钥匙：`/ibcase givekey <玩家> vip-case 1 item`，商店中为 `ibcase givekey %player% vip-case 1 item`。占位符使用同一个 id：`%ibeco_case_keys_vip-case%`、`%ibeco_case_keys_items_vip-case%`、`%ibeco_case_keys_total_vip-case%`。
 
-也可以完全在游戏里创建箱子，无需打开文件——所有内容会立即保存到 `cases-templates.yml`，无需重载：
+也可以完全在游戏里创建箱子，无需打开文件——所有内容会立即保存到 `cases/cases-templates.yml`，无需重载：
 
 ```text
 /ibcase template create vip-case                                                               # 空箱子
@@ -1425,7 +1428,7 @@ cases:
 - 价格、钥匙、外观、保底和每日上限在所有地图通用。大厅中为某张地图放置的箱子（`/ibcase create hub1 donate anarchy`）给出该地图的奖品，物品在玩家进入该地图时送达。
 - 修改立即生效，无需重载。
 
-**在文件中也一样：** `cases-templates.yml`。命令写入的正是这些内容，你也可以手动编辑，然后 `/ibe reload`：
+**在文件中也一样：** `cases/cases-templates.yml`。命令写入的正是这些内容，你也可以手动编辑，然后 `/ibe reload`：
 
 ```yaml
 cases:
@@ -1472,7 +1475,7 @@ rewards:
 
 - **虚拟**钥匙存在数据库中：不会丢失，也不会被偷。**物品**钥匙可以赠送、出售、放进箱子；不能放置，也无法伪造。
 - `/ibcase keys` —— 你的钥匙，`/ibcase history` —— 最近的奖品。手持该箱子的钥匙右键箱子会立即开启。
-- **赞助商店出售实体钥匙**，覆盖所有需要钥匙的箱子：`shop.yml` 中的 `ibcase givekey %player% <模板> 1 item`。钥匙名称和商店文字跟随玩家语言（`{key:donate}`、`{t:shop-price}`）。不加 `item` 时命令发放虚拟钥匙——适合管理员、排行奖励、兑换码和网站充值。
+- **赞助商店出售实体钥匙**，覆盖所有需要钥匙的箱子：`shops/shop.yml` 中的 `ibcase givekey %player% <模板> 1 item`。钥匙名称和商店文字跟随玩家语言（`{key:donate}`、`{t:shop-price}`）。不加 `item` 时命令发放虚拟钥匙——适合管理员、排行奖励、兑换码和网站充值。
 - 从箱子里开出的钥匙是**虚拟**的：聊天会写明「虚拟钥匙」并提示位置（`/ibcase keys`、箱子菜单）。
 - 按钮、全息图或 NPC 可以打开箱子菜单：`/ibholo set <名称> click case:donate`、`/ibe open <玩家> case:donate`。
 
@@ -1480,7 +1483,7 @@ rewards:
 ### 奖品、等级与公平
 
 - 奖品可以是物品（从手中保存，含名称和附魔）、任意货币、限时等级（`{rank: vip, time: 7d}`）、其他箱子的钥匙、魔法图腾、经验等级或任意命令。
-- 等级是 `cases-templates.yml` 中（`ranks`）的 LuckPerms 组：Vip、Vip+、Premium、Deluxe、Legend、Ultra，权重 30–55。可以改名或添加自己的；限时等级用 `parent addtemp ... accumulate`，会延长玩家已有的等级。
+- 等级是 `cases/cases-templates.yml` 中（`ranks`）的 LuckPerms 组：Vip、Vip+、Premium、Deluxe、Legend、Ultra，权重 30–55。可以改名或添加自己的；限时等级用 `parent addtemp ... accumulate`，会延长玩家已有的等级。
 - 如果开出的等级**低于**玩家已有的，会重新抽取（`lower-rank: reroll`，默认）。设为 `lower-rank: compensate` 时，退还玩家所花的钥匙或钱，可以再开一次。
 - 自 1.3.6 起，玩家**已拥有**的等级也一样：不会重复掉落。箱子菜单中这类等级显示“✔ 你已拥有”（或“✔ 你有更高的特权”）以及“会改为掉落其他奖品”（使用 `compensate` 时 —— 退还钥匙或金钱）。
 - 保底（`pity`）：连续 N 次没有史诗奖品后，下一次必定是史诗或更好。`daily-limit` —— 每日开启次数，`free-every-hours` —— 免费开启。
@@ -1489,7 +1492,7 @@ rewards:
 <a id="totems"></a>
 ### 图腾
 
-普通的**不死图腾**是普通奖品。**魔法图腾**放在副手时生效，期限到后消失（`cases-templates.yml` 中的 `totems`）：
+普通的**不死图腾**是普通奖品。**魔法图腾**放在副手时生效，期限到后消失（`cases/cases-templates.yml` 中的 `totems`）：
 
 | 图腾 | 效果 |
 |---|---|
@@ -1501,7 +1504,7 @@ rewards:
 
 图腾不能投掷或放置。手动发放：`/ibcase givetotem <玩家> luck 3`。
 
-已放置的箱子保存在 `cases.yml`，内容和价格保存在 `cases-templates.yml`。→ [设置](CONFIG.zh.md#cases) · [模板文本](#template-texts)
+已放置的箱子保存在 `cases/cases.yml`，内容和价格保存在 `cases/cases-templates.yml`。→ [设置](CONFIG.zh.md#cases) · [模板文本](#template-texts)
 
 ---
 
@@ -1881,7 +1884,7 @@ economy-events:
 
 **管理员部分** —— `/ibmenu admin` 或底部的 **管理** 按钮（权限 `ibeconomy.menu.admin`，OP 默认拥有）：玩家、发放 / 扣除 / 设置金钱（表单）、玩家记录、国库、全息图、商人、备份、检查更新、重载。每个按钮还需要各自的权限。
 
-**「≡ 主菜单」按钮（1.4.4）。** 从主菜单打开的箱子菜单——银行、历史、管理菜单的玩家列表、商店、各种列表——左下角都有一个指南针：点一下回到主菜单，并回到你来时的分区（普通或 **管理**）。例子：**管理** → **玩家** → 头颅列表 → 指南针 → 回到管理分区。在玩家余额窗口中，箭头仍然返回玩家列表。按钮只放在空格子里；用 `menu.home-button: false` 关闭。
+**「≡ 主菜单」按钮（1.4.4）。** 从主菜单打开的箱子菜单——银行、历史、管理菜单的玩家列表、商店、各种列表——左下角都有一个指南针：点一下回到主菜单，并回到你来时的分区（普通或 **管理**）。例子：**管理** → **玩家** → 头颅列表 → 指南针 → 回到管理分区。在玩家余额窗口中，箭头仍然返回玩家列表。按钮只放在空格子里；用 `menu.home-button: false` 关闭。 功能菜单底部：**返回**玩家来的地方（经济菜单、自定义菜单、**管理**区）和 **≡ 主菜单**。用命令或全息打开时，返回会到经济菜单。
 
 **按钮顺序与分页（1.4.5）。** 没有格子编号：按钮按 `menu.buttons`（以及 `menu.admin.buttons`）中的顺序排列，隐藏的按钮不占位置。想让你的按钮排第三？就把它写在列表第三位。对话窗口显示所有按钮并可滚动。箱子每页显示 28 个按钮（4 行 × 7）；更多时会出现分页：左下角「← 上一页」，右下角「下一页 →」，标题中显示页码。28 个及以下没有箭头。例子：25 个标准按钮 + 5 个自定义 = 30 → 第 1 页 28 个，第 2 页 2 个。
 
@@ -2108,7 +2111,7 @@ items:
 2. 删除 DeluxeMenus（否则两者会争夺相同命令），重启（或 `/ibmenus reload`）。
 3. 用原来的命令（`open_command`）打开菜单。支持：`menu_title`、`open_command`、`size`、`items`、`material`（及 `basehead-`）、`slot`/`slots`、`display_name`、`lore`、`left_click_commands`、`right_click_commands`、`shift_*`、`middle_click_commands`、`*_requirement`、`view_requirement`、`open_requirement`、`priority`、`[player]`、`[console]`、`[message]`、`[openguimenu]`、`[close]`、`[refresh]`、`[sound]`、`[takemoney]`、`[givemoney]`、`<delay=>`。自 1.4.6 起 `args` 和 `[connect]` 也可用。不支持：只有 `javascript` 条件——请改用普通条件。建议：用 `[takemoney]`/`[console] give`/`checkitem` 做的「收购」商品改成 `shop: {buy, sell}`——1 行代替 60 行。
 
-**无需 NPC 的收购商。** 动作 `trader:<模板>` 可直接从菜单打开商人模板的商店，无需 NPC，按玩家所在地图结算：`[action] trader:ore-buyer`、`trader:farmer`、`trader:fisher`、`trader:hunter`、`trader:lumberjack`、`trader:blacksmith`。价格和商品来自 `traders-templates.yml`。
+**无需 NPC 的收购商。** 动作 `trader:<模板>` 可直接从菜单打开商人模板的商店，无需 NPC，按玩家所在地图结算：`[action] trader:ore-buyer`、`trader:farmer`、`trader:fisher`、`trader:hunter`、`trader:lumberjack`、`trader:blacksmith`。价格和商品来自 `shops/traders-templates.yml`。
 
 **返回、命令检查与现成菜单更新。** `[back]` 返回来源菜单，翻页后也一样；用命令打开的菜单则返回主菜单（`menu.home-menu`）。条件 `type: has command` + `command: hub` 仅在服务器有该命令时显示按钮——例如仅在存在 `/warp` 时显示传送点按钮。
 
@@ -2517,7 +2520,7 @@ menu-items:
 <a id="join-kits"></a>
 ## 28. 礼包：进入时、命令和点击领取
 
-**留在玩家身上**的普通物品：新手、每日、VIP、付费礼包。礼包放在单独的文件 `plugins/IBEconomy/kits.yml` 中（每项设置都有说明，附 4 个关闭的示例）。`config.yml`（`join-kits`）只保留通用开关。修改后——`/ibkits reload`。
+**留在玩家身上**的普通物品：新手、每日、VIP、付费礼包。礼包放在单独的文件 `plugins/IBEconomy/game/kits.yml` 中（每项设置都有说明，附 4 个关闭的示例）。`config.yml`（`join-kits`）只保留通用开关。修改后——`/ibkits reload`。
 
 **领取礼包的三种方式**
 - **进入时自动发放**——`on-join: true`。
@@ -2532,9 +2535,9 @@ menu-items:
 - `items`——写法同菜单按钮，另有皮革盔甲的 `color` 和 `unbreakable`。
 - `actions`、`message`。标记存于插件数据库。
 
-**`kits.yml` 示例**
+**`game/kits.yml` 示例**
 ```yaml
-# plugins/IBEconomy/kits.yml
+# plugins/IBEconomy/game/kits.yml
 daily:                       # /ibkit daily, kit:daily — once every 24 hours
   name: "&eDaily kit"
   on-join: false
@@ -2589,7 +2592,7 @@ text:
 - `/ibkits reset <玩家> <礼包>`。
 - `/ibkits import cmi [文件] [overwrite]`。
 
-**从 1.4.6 升级。** `config.yml` 中的礼包（`join-kits.kits`）会在 1.4.7 首次启动时自动移到 `kits.yml`。
+**从 1.4.6 升级。** `config.yml` 中的礼包（`join-kits.kits`）会在 1.4.7 首次启动时自动移到 `game/kits.yml`。
 
 → [设置](CONFIG.zh.md#join-kits)
 
@@ -2653,11 +2656,15 @@ world-groups:
 |---|---|
 | 出售价格 | 游戏中的所有物品，可搜索。点击 — 新价格，右键 — 不收购，Shift+右键 — 删除此行。地图按钮在「所有地图」和单个地图的价格之间切换 |
 | 商人商品 | 模板商店和有自己商品的商人：价格、数量、库存、补货、限制、权限。「添加手中的物品」会直接设为 `/sell` 价格的两倍 |
-| 礼包 | 创建礼包，添加手中物品或整个背包（含盔甲），设置价格、冷却、权限、「加入时发放」、「每个地图单独计算」 |
+| 礼包 | 点击背包中的物品，会连同附魔和名称加入礼包，物品仍归你。在礼包物品上：点击 +1，右键 −1，Shift+点击 输入数字，Shift+右键 移除。也可复制整个背包（含盔甲）。设置价格、冷却、权限、「加入时发放」、「每个地图单独计算」 |
+| 箱子 | 奖品、概率和稀有度、每张地图的独立奖品、价格和钥匙 — [逐个按钮说明](#case-editor) |
+| 合同 | 创建、立即开始、保存为模板、停止 — [详情](#contracts) |
+| 收藏 | 自己的和现成的物品组 — [详情](#collections) |
 | 交易所商品 | 添加、移除、设置基础价 |
 | 付费命令 | 任意命令的价格：`50` 或 `5 rubies` |
 | 功能开关 | 插件的所有功能，一键开关 |
 | 插件语言 | 各用各的（跟随玩家的 Minecraft）或 10 种之一全服统一，一键切换。命令：`/ibe language zh`，恢复 — `/ibe language auto` |
+| 检查设置 | `/ibe doctor`：找出错误，不做任何修改 |
 
 **示例：一分钟做好 VIP 礼包。** 穿上盔甲、拿好物品 → `/ibe editor` → 礼包 → 新建礼包 → 输入 `vip` → Shift+点击「使用我的整个背包」→ 权限 `group.vip` → 冷却 `24`。玩家用 `/ibkit vip` 领取。附魔和名称都会保留。
 
@@ -2696,7 +2703,7 @@ world-groups:
 **交易所** — 服务器按浮动价格买卖物品：买的人多就涨，卖的人多就跌，之后慢慢恢复正常。菜单显示价格、一天内的变化和图表；点击商品可买卖 1、16、64 个或全部。
 
 ```yaml
-# exchange-market.yml
+# shops/exchange-market.yml
 goods:
   IRON_INGOT: auto
   DIAMOND: 90
@@ -2784,7 +2791,7 @@ sell-chests:
 - **魔杖无法用来偷别人的箱子。** 在领地内（私有方块和 WorldGuard 区域），只有领地主人能使用 — `wand.claims: owner`。其他值：`members` — 成员也可以，`never` — 任何领地都不行，`any` — 仅由保护插件决定。对你无法打开的箱子、他人的商店和自动出售箱也无效；大箱子会检查两半。该规则对管理员同样有效。
 - **魔杖需要权限** `ibeconomy.sellwand.use`，购买和使用都需要；默认只有管理员（OP）拥有。赞助者示例：`/lp group vip permission set ibeconomy.sellwand.use true`。
 - 加成不会提高这项收入（`use-boosters: false`）；即使允许，上限仍然有效。
-- 出售价格在[编辑器](#editor)或 `prices.yml` 中修改。
+- 出售价格在[编辑器](#editor)或 `shops/prices.yml` 中修改。
 
 <a id="command-costs"></a>
 ## 35. 付费命令
@@ -2915,6 +2922,593 @@ dupe-watch:
 &f%ibeco_votes_party% / %ibeco_votes_party_goal%
 &f/home: %ibeco_command_price_home%
 ```
+
+<!-- 1.5.1 -->
+<a id="achievements"></a>
+## 39. 成就：`/achievements` (1.5.1)
+
+带奖励的一次性目标，**每张地图独立**：在无政府地图完成的不计入生存地图，大厅中什么都不计。已内置并启用十个；达成后立即发奖。列表在 `game/achievements.yml`：
+
+```yaml
+achievements:
+  diamonds:
+    type: mine
+    filter: DIAMOND
+    target: 100
+    icon: DIAMOND
+    name: "&bDiamond hunter &7— %target%"
+    maps: [survival]
+    title: "&b[Miner]"
+    reward:
+      money: 1500
+      items: ["GOLDEN_APPLE:3"]
+      commands: ["ibcase givekey %player% rare 1"]
+      text: "{key:rare}"
+```
+
+- `type` — 统计内容：`earn-money`、`sell-items`、`sell-money`、`mine`、`kill`、`quest`、`case-open`、`auction-sell`、`auction-buy`、`daily-streak`、`collection`、`contract`。转账、玩家交易和赌场不算收入。`filter: DIAMOND` 只统计该矿石、怪物或箱子。
+- `reward` — 本地图金钱、`currency`、`items: ["DIAMOND:5"]` 以及控制台命令 `commands`（`%player%`、`%map%`）；`text` 是它们在菜单中的名称。玩家离线或在其他地图时，金钱立即到账，物品和命令在其进入本地图时发放。
+- `title` — 称号：玩家在菜单中佩戴，`%ibeco_title%` 通过你的聊天插件显示在聊天、Tab 或头顶。
+- 只统计更新之后的行为。`/achievements reset Steve anarchy` 重置一名玩家；`reset-on-wipe: true` 在该地图金钱重置后让所有人重新开始。
+
+<a id="collections"></a>
+## 40. 收藏：`/collections` (1.5.1)
+
+集齐一套物品并上交（可分批），获得金钱和箱子钥匙。无政府地图有五套（掠夺者、矿石、下界、怪物、末地），生存地图有五套（鱼、作物、花、矿石、木材）。自定义在 `game/collections.yml`：
+
+```yaml
+collections:
+  virus-food:
+    maps: [virus]
+    icon: BREAD
+    name: "&6Baker"
+    items: ["BREAD:64", "CAKE:4", "PUMPKIN_PIE:16", "COOKIE:64"]
+    reward: {money: 800, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+```
+
+- **如何计数：** 不会自动计数。玩家打开收藏并点击「全部上交」（或单个物品）：物品从背包中扣除并计入，多余的保留。进度会保存：今天 20，明天 44。全部上交后立即获得金钱和钥匙。每张地图一次奖励。（成就相反：自动计数，不收取任何物品。）
+- **用鼠标：** `/ibe editor` → 收藏 → 新建收藏。点击背包中的物品即可连同数量添加（物品仍归你）；在物品上：点击 +1，右键 −1，Shift+点击 输入数字，Shift+右键 移除。上方：名称、地图、图标、金钱和箱子钥匙。保存后玩家立即可见。现成的收藏也可在此修改、关闭和删除。
+- 点击某个物品只上交它，「全部上交」取走所有还缺的物品。只接受普通物品，附魔或改名的不会被误收。
+- 在大厅 `/collections survival` 可查看该地图的收藏，但必须在该地图上交。
+- 没有名为 `anarchy` 和 `survival` 的地图？首次启动时，生存收藏会对所有地图生效。
+
+<p align="center"><img src="images/gallery/1.5.1-achievements-collections.png" alt="成就和收藏 (1.5.1)" width="800"></p>
+
+<a id="contracts"></a>
+## 41. 服务器合同：`/contracts` (1.5.1)
+
+「24 小时内上交 5000 铁」：整张地图一起完成，奖励按贡献分配。例如奖励 30000，Alex 交 3000 铁，Steve 交 2000 —— Alex 得 18000，Steve 得 12000。贡献达 5% 者还可获得额外奖励：箱子钥匙。
+
+```yaml
+contracts:
+  iron:
+    item: IRON_INGOT
+    amount: 5000
+    hours: 24
+    maps: []
+    auto: true
+    reward: {money: auto, commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+```
+
+```text
+/contracts
+/contracts start iron anarchy
+/contracts start random
+/contracts stop 3
+```
+
+- **用鼠标：** `/ibe editor` → 合同 → 新合同。点击背包中的物品，设置数量、小时、奖励和地图，然后「立即开始」或「保存为模板」。
+- **自动：** 合同结束一小时后，插件会为该地图从 `game/contracts.yml` 随机选取模板。关闭：`contracts.auto.enabled: false`。
+- `money: auto` — `/sell` 价格 × 数量 × 1.5，因此上交总比直接出售划算。
+- 时间到了？已上交部分会付款（`pay-partial`）。管理员停止的合同同样付款。
+- 玩家：点击 — 上交 64，Shift+点击 — 全部。`max-share-percent: 40` 防止一人包揽整个合同。
+
+<a id="live-auction"></a>
+## 42. 现场拍卖：`/bid` (1.5.1)
+
+服务器每小时在至少有两名玩家的随机地图上拍卖一件稀有物品。出价显示在聊天中；普通 `/ah` 不受影响。拍品在 `shops/live-auction.yml`：
+
+```yaml
+lots:
+  netherite:
+    items: ["NETHERITE_INGOT:2"]
+    start: 800
+    weight: 8
+  rare-key:
+    commands: ["ibcase givekey %player% rare 1"]
+    name: "{key:rare}"
+    icon: TRIPWIRE_HOOK
+    start: 1500
+    maps: [survival, anarchy]
+```
+
+```text
+/bid
+/bid 1200
+/bid start random
+/bid start netherite anarchy
+/bid stop
+```
+
+- 用 `/bid` 或点击全息打开窗口：出价按钮（最低、+10%、+25%、+50%）和自定义金额。也可在大厅出价（`auction.live.bids-from-hub`）：钱从拍卖所在地图扣除，获胜者进入该地图后立即获得奖品。
+- 出价立即扣款；一旦有人出价更高，钱立刻退还。获胜者的钱进入国库，因此拍卖会回收流通中的货币。
+- 最后 10 秒内的出价会延长拍卖，无法靠最后一秒点击获胜。
+- `weight` — 拍品出现频率（`0` — 仅手动），`maps` — 地点。拍品可以是物品或命令：钥匙、头衔、宠物。
+- 服务器中途崩溃？出价会在下次启动时退还。
+
+<p align="center"><img src="images/gallery/1.5.1-contracts-auction.png" alt="合同、现场拍卖、礼物 (1.5.1)" width="800"></p>
+
+<a id="my-stats"></a>
+## 43. 我的统计：`/mystats` (1.5.1)
+
+钱从哪来、到哪去：今天、7 天或 30 天，带柱状图和主要来源与支出。按钮可切换货币和地图。每笔操作仍在 `/history` 中。
+
+- 退款不算收入：被超过的出价或关闭的求购单只会减少支出。
+- 管理员可查看任何人：`/mystats Steve month anarchy`（`ibeconomy.mystats.others`）。
+
+<p align="center"><img src="images/gallery/1.5.1-stats.png" alt="我的统计：日、周、月 (1.5.1)" width="800"></p>
+
+<a id="gifts"></a>
+## 44. 赞助商店送礼 (1.5.1)
+
+在 `/donateshop` 中右键商品，或在购买窗口点击「送给朋友」，然后选择头像或输入名字。你付款，朋友收到。
+
+- 朋友离线 — 上线时收到。商品绑定地图 — 在那里等待。
+- 朋友已拥有该头衔，或商品不适合其头衔 — 钱退还给赠送者。
+- 不可赠送的商品：`donation-shop.gifts.not-for-gift: [vip-30]`。
+
+<a id="case-editor"></a>
+## 45. 用鼠标编辑箱子：`/ibe editor` → 箱子 (1.5.1)
+
+你的所有箱子都能立即打开；编辑器写入与命令相同的 `cases/cases-templates.yml`。**示例：** 打开箱子 → 上方地图按钮 → 无政府 → 「独立奖品：从空列表开始」→ 点击背包中的下界合金锭 → 「+ 金钱」→ `5000`。现在该地图有两个独立奖品，钥匙和价格仍共用。
+
+- 点击背包中的物品会连同附魔和名称一起加入；物品仍归你。
+- 对奖品：点击 +1、右键 −1 权重，Shift+点击 — 更换稀有度，Shift+右键 — 输入准确数字或删除。真实概率（%）立即显示。
+- 上方按钮：金钱、头衔、钥匙、图腾、等级、命令。下方：无钥匙价格以及是否需要钥匙。
+- 新箱子也在此创建；放到方块上：`/ibcase create spawn1 event`。
+
+**用简单的话解释地图按钮。** 想象箱子有一张奖品清单。通常整个服务器只有一张：窗口中叫 **「所有地图」**。改了它，各处的奖品都会改变。如果不需要每张地图奖品不同，就不用碰这个按钮。
+
+但一张地图也可以有自己的清单。**示例：** 箱子里有钻石和鞘翅，而在无政府地图想掉落 TNT。
+
+1. 打开箱子，点击地图按钮直到显示「无政府」。边框变灰：它还没有自己的清单，掉落与其他地方相同。
+2. 点击下方「无政府 的独立奖品：从空列表开始」。边框变紫：这张清单只用于无政府地图。
+3. 点击背包中的 TNT。完成。
+
+| 在哪里打开箱子 | 掉落什么 |
+|---|---|
+| 无政府 | TNT |
+| 生存、Virus 和其他所有地图 | 钻石或鞘翅 |
+
+钥匙和价格在所有地图上相同。
+
+**只在一张地图移除一个奖品。** 例如金苹果不应在 Virus 掉落，但在其他地图保留：
+
+1. 打开箱子，点击地图按钮直到显示「Virus」。
+2. 点击下方绿色按钮「Virus 的独立奖品：复制一份」。Virus 现在有相同的奖品，但可以单独修改；边框变紫。
+3. Shift+右键 点击苹果 → 「删除」（Shift+点击）。
+4. 完成，关闭窗口即可。**无需保存：每次点击都会立即写入。** 检查：Virus 没有苹果，「所有地图」中仍然有。
+
+选择哪个按钮：**绿色「复制一份」** — 修改或移除少量奖品；**「从空列表开始」** — 该地图需要完全不同的奖品时。
+
+**箱子窗口的所有按钮**
+
+| 按钮 | 作用 |
+|---|---|
+| **地图** | 打开的是谁的奖品清单。**所有地图** — 各处奖品相同；具体地图 — 只用于该地图。点击切换下一张，最后一张之后回到「所有地图」 |
+| **独立奖品：复制一份 / 从空列表开始**（灰色边框） | 给地图建立自己的清单：带相同奖品以便修改几个，或空清单。为空时掉落与其他地方相同 |
+| **恢复为与其他地方相同的奖品** | Shift+点击 删除该地图自己的清单 |
+| **+ 金钱、+ 头衔、+ 钥匙、+ 图腾、+ 等级、+ 命令** | 添加非物品奖品；在聊天中输入数值：`500`、`25 rubies`、`7d`。命令可在竖线后加名称：`give %player% diamond 5 \| &b5 颗钻石` |
+| **奖品** | 权重和真实概率：权重 60 + 30 + 10 即 60%、30% 和 10% |
+| **无钥匙价格** | 没有钥匙时打开的费用。`0` — 不能用钱打开 |
+| **用钥匙打开：开** | 钥匙可打开箱子，有价格时也可用钱 |
+| **用钥匙打开：关** | 钥匙完全无效：只能用钱或按时间免费打开（`free-every-hours`） |
+
+<p align="center"><img src="images/gallery/1.5.1-case-editor.png" alt="编辑器和鼠标编辑箱子 (1.5.1)" width="800"></p>
+
+<a id="doctor"></a>
+## 46. 检查设置：`/ibe doctor` (1.5.1)
+
+读取你的设置，指出问题及修复方法。**不做任何修改。** 编辑器中也有按钮。
+
+- 刷钱漏洞：物品买价低于卖价 — 检查每张地图上的商人、菜单和 `/sell`，也包括合成。
+- 不属于任何地图的世界、列表中错误的地图名、损坏的 yml 及行号。
+- 无效的箱子奖品和奖励：缺少钥匙、头衔、货币、物品或命令。
+
+<a id="shop-import"></a>
+## 47. 来自 ShopGUI+ 和 EconomyShopGUI 的商店 (1.5.1)
+
+把它们的文件夹放入 `plugins/`（插件本身可移除）并运行命令：先预览，确认前不写入任何内容。每个分类成为 `menus/` 中的分页菜单，另有一个包含所有分类的菜单。
+
+```text
+/ibe import shopgui
+/ibe import economyshopgui
+/ibe confirm
+/ibmenus open shopgui
+```
+
+- 价格换算为单件，并按不利于玩家的方向取整。卖价高于买价的商品以红色列出 — 请在开店前修正。
+- 附魔和命名物品、药水、刷怪笼和命令会被跳过并列出。
+- 你的 `prices.yml`、商人和菜单不变。若要用 `/shop` 打开，在 `menus/shopgui.yml` 中加入 `command: shop`。
+
+<a id="web-manage"></a>
+## 48. 网站管理与 Discord 报告 (1.5.1)
+
+**两者默认关闭。** `web-panel.manage.enabled: true` 会在网页面板加入「管理」页：给予或扣除金钱、修改 `/sell` 价格、开关功能。
+
+- 知道令牌的人可以修改经济：请将面板置于 HTTPS 或防火墙之后。`max-amount` 限制单次金额。
+- 每个操作都会连同 IP 写入 `admin-actions.log`，并出现在玩家的 `/history` 中。
+
+**每日报告**（`daily-report.enabled: true`，需要 Discord webhook）：每天一次 — 金钱总量、产生与消失的数量、主要来源和最富有的玩家。`/ibe report` 立即显示，`/ibe report discord` 发送。
+
+<a id="wipe-schedule"></a>
+## 49. 定时重置金钱 (1.5.1)
+
+**默认关闭。清零余额，不影响世界和物品。** 与 `/ibe reset` 相同：备份、赛季存入名人堂（往季全息图照常工作）、清零，最后才给优胜者发奖。
+
+```yaml
+wipe-schedule:
+  enabled: true
+  when: "monthly 1 18:00"
+  maps: [anarchy]
+  warn-minutes: [1440, 60, 10, 1]
+  rewards:
+    1: {money: 5000, commands: ["ibcase givekey %player% donate 1"], text: "{key:donate}"}
+    2: {money: 3000}
+    3: {money: 1500}
+```
+
+- 提前一天、一小时、10 分钟和一分钟提醒玩家（`warn-minutes`）。
+- 无法把钱带过重置：求购单、出价、定期存款和悬赏会先退还并一起清零，该地图的旧支票失效（`seasons.clear-frozen`）。手动 `/ibe reset` 也同样适用。
+- 若当时服务器关闭，未超过 6 小时则执行，否则等待下一个日期。
+- 请先在服务器副本上测试。日期由 `%ibeco_wipe_date%` 和 `%ibeco_wipe_time%` 显示。
+
+<a id="v151-files"></a>
+## 50. 文件夹、全息图、占位符
+
+从 1.5.1 起，插件文件按文件夹整理。首次启动时**自动迁移**，内容不变；插件目录中的 `FILES.txt` 说明各文件位置。
+
+**无需手动操作，也不会丢失任何内容。** 你只需更换 jar 并启动服务器，插件会自动创建文件夹并把每个文件放到位。你的价格、商人、箱子、礼包、全息以及修改过的所有内容都保持原样，只是位置改变。余额（`data.db`）、`config.yml`、`currencies/`、`lang/` 和 `menus/` 完全不会移动。以后请在新位置编辑文件。
+
+```text
+plugins/IBEconomy/
+  config.yml  currencies/  lang/  menus/
+  shops/      prices.yml  shop.yml  traders.yml  traders-templates.yml  exchange-market.yml  live-auction.yml
+  cases/      cases.yml  cases-templates.yml
+  holograms/  holograms.yml  holograms-templates.yml  statues.yml
+  game/       kits.yml  achievements.yml  collections.yml  contracts.yml  goals.yml  mines.yml
+  data/
+  backups/
+```
+
+按旧教程放在旧位置的文件也会被迁移。若两处都有，使用新的，控制台会提示。要回到 1.5.0，请恢复文件夹备份。
+
+新的全息图和按钮。在大厅加上地图名，全息图就显示并打开该地图：
+
+```text
+/ibholo create ct contracts anarchy
+/ibholo create ac achievements survival
+/ibholo create la liveauction
+/ibholo create b1 button collections:survival
+/npc command add ibeconomy open <p> contracts:anarchy
+[action] achievements   [action] collections:survival   [action] contracts   [action] liveauction   [action] mystats
+```
+
+<p align="center"><img src="images/gallery/1.5.1-holograms.png" alt="全息：合同、成就、现场拍卖 (1.5.1)" width="800"></p>
+
+| Placeholder | 显示内容 |
+|---|---|
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | 已获得成就数与总数；末尾加地图则为该地图 |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | 所选称号 |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | 第一个进行中的合同：物品、已上交、数量、百分比、时间、奖励、你的贡献（`mine`） |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | 现场拍卖：拍品、出价、领先者、时间、地图、距下一场时间 |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | 一天、一周或一月的金钱：`in`、`out`、`net`（也支持 `_formatted`、`_short`） |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | 下次定时重置的日期与剩余时间 |
+
+<a id="all-lists"></a>
+## 51. 所有命令、权限和占位符
+
+插件的完整列表集中在一处。
+
+<details>
+<summary><b>玩家命令</b></summary>
+
+| 命令 | 别名 | 作用 | 权限 |
+|---|---|---|---|
+| `/balance [玩家] [货币]` | `bal`, `money` | 当前地图的余额；指定货币时显示所有地图 | `ibeconomy.balance`, `ibeconomy.balance.others` |
+| `/pay <玩家> <金额> [货币]` | | 转账。大额需要确认 | `ibeconomy.pay` |
+| `/pay * <金额>` | | 给所有在线玩家转账 | `ibeconomy.pay.all` |
+| `/baltop [货币] [地图] [页码] [text]` | `balancetop`, `moneytop` | 富豪榜（菜单或聊天）。参数顺序任意：`/baltop anarchy`, `/baltop rubies`, `/baltop anarchy 2`, `/baltop anarchy text`；`text` — 在聊天中显示而不是菜单 | `ibeconomy.baltop` |
+| `/paytoggle` | `togglepay` | 接受或拒绝转账 | `ibeconomy.paytoggle` |
+| `/withdraw <金额> [货币]` | `banknote` | 开支票 | `ibeconomy.banknote` |
+| `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
+| `/exchange <从> <到> <金额> [地图]` | `convert` | 兑换货币 | `ibeconomy.exchange` |
+| `/payrequest <玩家> <金额> [货币]` | `requestmoney` | 请求付款（可点击的 支付 / 拒绝） | `ibeconomy.payrequest` |
+| `/history [货币] [页]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
+| `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
+| `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
+| `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |
+| `/loan [take <金额>\|repay [金额\|all]]` | `credit` | 贷款 | `ibeconomy.loan` |
+| `/termdeposit [open <方案> <金额>\|close <编号>]` | `term` | 定期存款 | `ibeconomy.termdeposit` |
+| `/ibmenu` · `/ibmenu admin` | — | 包含所有功能的主菜单（1.21.6+ 为窗口，否则为箱子） · 主菜单的管理员部分 | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | `menus/` 中的自定义菜单：open、list、reload | `ibeconomy.menus.admin` |
+| `/jobs [join\|quit <job>]` | `job` | 职业：菜单、入职、辞职 | `ibeconomy.jobs` |
+| `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | 收益加成：菜单、购买；管理员 give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |
+| `/ibstatue podium\|set\|move\|remove\|list` | `ibstatues` | 排行雕像：podium、set、move、remove、list | `ibeconomy.statues.admin` |
+| `/ibkit [kit]` | — | 领取礼包；不写名称——你的礼包与冷却 | `ibeconomy.kit` |
+| `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | 礼包：list、give、reset、reload、import cmi | `ibeconomy.kits.admin` |
+| `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
+| `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
+| `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |
+| `/casino [<游戏>\|stats [玩家]]` | | 赌场菜单：九种游戏，点击打开；`stats` —— 你的战绩 | `ibeconomy.casino` |
+| `/coinflip [<金额> [heads\|tails]]` · `<玩家> <金额>` · `accept\|deny <玩家>` · `cancel` · `toggle` · `stats` | `cf` | 抛硬币：下注面板和挑战 | `ibeconomy.casino.coinflip` |
+| `/jackpot [金额]` · `/rps <玩家> <金额>` · `accept\|deny <玩家>` | `jp` | 奖池（共同奖池）、石头剪刀布 | `ibeconomy.casino.jackpot`、`.rps` |
+| `/crash [金额 [自动]]` · `cashout` · `/roulette [<red\|black\|green> <金额>]` | | 崩盘、轮盘 | `ibeconomy.casino.crash`、`.roulette` |
+| `/mines [金额 [雷数]]` · `/tower [金额 [easy\|medium\|hard]]` · `/blackjack [金额]` | `bj` | 对服务器的扫雷、高塔、二十一点 | `ibeconomy.casino.mines`、`.tower`、`.blackjack` |
+| `/sell [hand\|all\|<物品>]` · `/worth [物品]` | | 向服务器出售物品、查看价格 | `ibeconomy.sell`、`ibeconomy.worth` |
+| `/donateshop [地图|商店 [地图]]` | `dshop` | 捐赠商店 | `ibeconomy.shop` |
+| `/subscriptions` | `subs` | 自己的定期付款 | `ibeconomy.subscriptions` |
+| `/coins withdraw <金额>` · `deposit [hand\|all]` | `coin` | 实体硬币 | `ibeconomy.coins` |
+| `/clanbank [deposit\|withdraw <金额>]` | `cbank` | 公会金库（取款：仅首领） | `ibeconomy.clanbank` |
+| `/pay` |  | 不带参数：在线玩家头颅菜单 → 金额 → 确认 | `ibeconomy.pay` |
+| `/trade <玩家>` · `accept` · `deny` | `ibtrade` | 安全交易物品和金钱 | `ibeconomy.trade` |
+| `/halloffame <地图> [赛季]` · `/baltop <地图> season [n]` | `hof`, `seasons` | 往届赛季排行榜 | `ibeconomy.halloffame` |
+| `/mapmoney [<来源>] <目标> <金额>` | `movemoney` | 把自己的钱转到另一张地图（手续费，单向） | `ibeconomy.mapmoney` |
+| `/realty [list\|buy\|rent\|extend\|my\|info\|sell\|tp] <区域>` | `estate`, `houses` | 购买或租用 WorldGuard 区域 | `ibeconomy.realty` |
+| `/goal` · `give <目标> <金额>` | `goals`, `crowdfund` | 服务器目标 | `ibeconomy.goal` |
+| `/referral <玩家>` | `ref`, `invitedby` | 填写邀请人 | `ibeconomy.referral` |
+| `/insurance [buy <天数>]` | `insure` | 死亡损失保险 | `ibeconomy.insurance` |
+| `/lend <玩家> <金额> <利率> <天数>` · `accept` · `deny` · `repay` · `list` | `p2ploan` | 玩家间借款 | `ibeconomy.lend` |
+| `/promo <兑换码>` | `promocode` | 使用兑换码 | `ibeconomy.promo` |
+| `/ibcase [keys\|history]` | `cases`, `crates` | 你的箱子钥匙和最近的奖品 | `ibeconomy.case.use` |
+| `/ah` | `auction` | 你所在地图的拍卖行（菜单） | `ibeconomy.auction` |
+| `/ah sell <价格> [数量] [货币]` · `/ah bid <起拍价> [货币]` | | 上架手中物品 · 竞拍 | `ibeconomy.auction` |
+| `/ah player <玩家>` · `/ah search <文字>` · `/ah my` · `/ah help` | | 某玩家的拍品 · 搜索 · 你的拍品 · 帮助 | `ibeconomy.auction` |
+| `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
+| `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
+| `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
+| `/ah prices [item]` |  | 拍卖行价格历史 | `ibeconomy.auction` |
+| `/findshop [item\|hand]` · `/myshops` | `shops` | 在本地图找商店 · 我的商店 | `ibeconomy.findshop` |
+| `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | 你的上限和箱子 · 购买箱子或魔杖 | `ibeconomy.sellchest` |
+| `/cmdprices` |  | 付费命令及价格 | `ibeconomy.commandcost.list` |
+| `/vote` · `/vote top` |  | 投票网站、你的票数 · 排行 | `ibeconomy.vote` |
+| `/achievements [map]` | `ach` | 你所在地图的奖励目标 | `ibeconomy.achievements` |
+| `/collections [map]` | `collection` | 你所在地图的收藏：上交物品 | `ibeconomy.collections` |
+| `/contracts [map]` | `contract` | 你所在地图的服务器合同 | `ibeconomy.contracts` |
+| `/bid` · `/bid <amount>` | `liveauction` | 现场拍卖：打开、出价 | `ibeconomy.auction.live` |
+| `/mystats [day\|week\|month] [map]` | `moneystats` | 你的收支，带柱状图 | `ibeconomy.mystats` |
+| `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
+| `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
+| `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
+| `/ah <地图>` · `/quests <地图>` · `/pass <地图>` | | 打开该地图的拍卖行、任务、通行证（大厅也可） | |
+
+</details>
+
+<details>
+<summary><b>管理员命令</b></summary>
+
+| 命令 | 作用 |
+|---|---|
+| `/eco give\|take\|set <玩家> <金额> [货币] [地图]` | 修改余额。赞助商店可加 `order:<id>`：同一订单永远不会发放两次 |
+| `/eco reset <玩家> [货币] [地图]` | 恢复为初始余额 |
+| `/eco history <玩家> [页] [货币]` | 操作记录 |
+| `/rubies give\|take\|set <玩家> <金额>` | 附加货币的同类操作 |
+| `/ibeconomy reload` | 重新加载配置、货币和文本 |
+| `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
+| `/ibeconomy reset <货币> <地图\|all> <金额> [--force]` | 清空某地图的货币。受保护的货币需要 `--force` |
+| `/ibeconomy startbalance <货币> <地图> <金额\|default>` | 某地图新玩家的初始余额 |
+| `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | 导入余额（CMI、XConomy 和 TNE 读取其 SQLite 数据库） |
+| `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | 开始或停止合同、现场拍卖；重置成就 |
+| `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | 检查设置；经济报告；导入商店 |
+| `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
+| `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表；地图按钮选择美元发放到哪张地图（不会是大厅） |
+| `/ibeconomy update` | 立即检查新版本 |
+| `/ibeconomy welcome [玩家]` | 显示进入欢迎信息 |
+| `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
+| `/ibeconomy freeze\|unfreeze <玩家>` · `frozen` | 保护：冻结玩家的资金 |
+| `/ibeconomy confirm` · `cancel` | 确认或取消清档、导入或恢复 |
+| `/eco undo <编号>` | 撤销操作（`/eco history` 中的 `#编号`）；转账会退还给付款人. `/eco undo <玩家>` 显示该玩家最近的操作；`/eco history` 中的行可点击 |
+| `/eco stats [天数]` | 经济统计：总额、按类型产生和回收的资金 |
+| `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` · `add <金额> [货币] [地图]` | 服务器国库 |
+| `/toprewards` | 排行奖励：周期、奖金、剩余时间 |
+| `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
+| `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
+| `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
+| `/phome [n]` · `/privat home [n]` | 传送到你的领地 |
+| `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` · `cleanup [180] [map] [confirm]` | 管理员：领地 |
+| `/lottery draw` | 立即开奖 |
+| `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
+| `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`casino:<游戏>`、`command:...` 等（其他插件的 NPC、按钮） |
+| `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 45 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
+| `/ibtrader create <id> [模板\|生物] [地图]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
+| `/ibcase create <id> <template> [地图]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
+| `/slots create <id>` · `delete <id>` · `list` | 老虎机：你看着的方块变成老虎机 |
+| `ibtopup <玩家> <数量> [支付编号]` | 从控制台或网站充值捐赠货币；同一支付编号绝不会发放两次 |
+| `/ibeconomy reset ...`（1.2.0） | 清档前：备份所有余额，并把地图排行保存为赛季 |
+| `/realty add <区域> sale <价格> [货币] [世界]` · `add <区域> rent <价格> <天数> ...` · `remove\|free <区域>` · `cleanup [180] [map] [confirm]` | 上架 WorldGuard 区域、下架、收回 |
+| `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | 自动刷新的矿场 |
+| `/goal create <id> <金额> [名称]` · `addcmd <id> <命令>` · `clearcmd` · `delete` · `reset <目标>` | 在游戏中开启服务器目标（game/goals.yml）、添加命令、删除、重新开始 |
+| `/ah admin list [玩家]` · `/ah admin remove <id>` · `/ah admin clear <玩家>` | 拍卖行拍品：列表 · 下架一个 · 下架某玩家的全部 |
+| `/pass addxp <玩家> <经验>` | 给予赛季通行证经验 |
+| `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | 设置向导 · 编辑器 |
+| `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | 给予自动出售箱 · 魔杖（0 — 无限） |
+| `/vote test <player>` | 测试投票 |
+| `/autobalance` · `run` · `reset` | 自动平衡：报告 · 立即计算 · 恢复 100% |
+| `/dupecheck` · `/dupecheck <player>` | 刷物品警报 · 玩家的贵重物品 |
+
+`/ibeconomy` 也可以写成 `/ibe` 或 `/ibeco`。每个管理员操作都会写入 `admin-actions.log`。
+
+</details>
+
+<details>
+<summary><b>全部权限</b></summary>
+
+| 权限 | 默认 | 含义 |
+|---|---|---|
+| `ibeconomy.balance` | 所有人 | `/balance` |
+| `ibeconomy.balance.others` | 所有人 | 查看他人余额 |
+| `ibeconomy.pay` | 所有人 | `/pay` |
+| `ibeconomy.baltop` | 所有人 | `/baltop` |
+| `ibeconomy.paytoggle` | 所有人 | `/paytoggle` |
+| `ibeconomy.banknote` | 所有人 | `/withdraw` |
+| `ibeconomy.bank` | 所有人 | `/bank` |
+| `ibeconomy.exchange` | 所有人 | `/exchange` |
+| `ibeconomy.payrequest` | 所有人 | `/payrequest` |
+| `ibeconomy.history` | 所有人 | `/history` |
+| `ibeconomy.account` | 所有人 | `/account` |
+| `ibeconomy.pay.all` | op | `/pay *` |
+| `ibeconomy.eco` | op | `/eco` 及货币命令的管理子命令 |
+| `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.admin` | op | `/ibeconomy` 及以上全部 |
+| `ibeconomy.protection.alerts` | op | 接收保护提醒 |
+| `ibeconomy.protection.bypass` | 无人 | 永不被自动冻结 |
+| `ibeconomy.bypass.tax` | 无人 | 免转账税 |
+| `ibeconomy.bypass.cooldown` | 无人 | 无转账冷却 |
+| `ibeconomy.bypass.playtime` | op | 可在满足 `pay.min-playtime-minutes` 之前转账 |
+| `ibeconomy.top.exempt` | 无人 | 永不显示在排行榜 |
+| `ibeconomy.banknote.personal` | 所有人 | 记名支票 |
+| `ibeconomy.loan` · `termdeposit` · `daily` · `lottery` · `bounty` · `coinflip` | 所有人 | 1.1 玩家命令 |
+| `ibeconomy.sell` · `worth` · `shop` · `subscriptions` · `coins` · `clanbank` | 所有人 | 1.1 玩家命令 |
+| `ibeconomy.eco.undo` · `eco.stats` | op | `/eco undo`、`/eco stats` |
+| `ibeconomy.treasury` · `treasury.manage` | op | 查看和管理国库 |
+| `ibeconomy.loan.admin` · `lottery.admin` | op | `/loan info\|forgive`、`/lottery draw` |
+| `ibeconomy.open` | op | `/ibeconomy open` |
+| `ibeconomy.tax.exempt` | 无人 | 免财富税 |
+| `ibeconomy.deathloss.exempt` | 无人 | 死亡不掉钱 |
+| `ibeconomy.bounty.exempt` | 无人 | 不能被悬赏 |
+| `ibeconomy.bypass.paylimit` | 无人 | 无每日转账上限 |
+| `ibeconomy.daily.vip` · `daily.premium` | 无人 | 每日奖励倍率（`daily.multipliers`，可添加任意权限） |
+| `ibeconomy.trade` | 所有人 | `/trade` |
+| `ibeconomy.sign.use` | 所有人 | 使用商店告示牌 |
+| `ibeconomy.sign.create.trade` | 所有人 | 创建自己的 `[Trade]` 告示牌 |
+| `ibeconomy.sign.create.buy` · `sign.create.sell` | op | 创建服务器 `[Buy]` 和 `[Sell]` 告示牌 |
+| `ibeconomy.sign.create.sellall` | op | 创建 `[SellAll]` 告示牌（一键卖出全部） |
+| `ibeconomy.sign.admin` | op | 打开和破坏他人的商店箱子与告示牌 |
+| `ibeconomy.holo` | op | `/ibholo` |
+| `ibeconomy.trader.admin` | op | `/ibtrader` |
+| `ibeconomy.trader.remote` | false | 1.4.8：不走到 NPC 而用菜单按钮打开商人（`…remote.<商店>` —— 单个商店） |
+| `ibeconomy.trader.use` | 所有人 | 与 NPC 商人交易 |
+| `ibeconomy.case.admin` | op | `/ibcase` |
+| `ibeconomy.case.use` | 所有人 | 开启箱子 |
+| `ibeconomy.casino` · `casino.<游戏>` | 所有人 | 赌场菜单和每个游戏（`coinflip`、`jackpot`、`rps`、`crash`、`roulette`、`mines`、`tower`、`slots`、`blackjack`）；旧的 `ibeconomy.coinflip` 依然有效 |
+| `ibeconomy.casino.admin` | op | `/slots create\|delete` |
+| `ibeconomy.casino.unlimited` | 无人 | 赌场无每日次数限制 |
+| `ibeconomy.jobs.vip` | 无人 | 可同时拥有更多职业 |
+| `ibeconomy.dupewatch.bypass` | 无人 | 不受防复制监控检查 |
+| `ibeconomy.update.notify` | op | 进入时提示 IB Economy 新版本 |
+| `ibeconomy.topup` | 无人 | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
+| `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
+| `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`、`/ibmine`、`/goal reset` |
+| `ibeconomy.toprewards` | 所有人 | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.privat` · `privat.home` | 所有人 | 领地、`/phome` |
+| `ibeconomy.privat.admin` | op | 给予、删除、打开和破坏任何领地 |
+| `ibeconomy.privat.unlimited` · `privat.limit.<n>` | 无人 | 更多领地：`privat.limit.5` —— 每张地图 5 个 |
+| `playtime-rewards.rewards.<名称>.permission` 中的任意权限（示例 `ibeconomy.reward.vip`） | 无人 | 对应的在线奖励（`mode: best` 时取最大者） |
+| `ibeconomy.earn.vip` | 无人 | 怪物和矿石收入加成（`earnings.vip-bonus-percent`） |
+| `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
+| `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
+| `ibeconomy.referral.late` | 无人 | 超过 `claim-within-minutes` 后仍可 `/referral` |
+| `ibeconomy.auction` | 所有人 | `/ah` 和 `/mail` |
+| `ibeconomy.auction.admin` | op | `/ah admin` |
+| `ibeconomy.orders.admin` | op | 关闭他人的求购单 |
+| `ibeconomy.findshop.teleport` | op | 从 `/findshop` 传送到商店 |
+| `ibeconomy.sellchest` | 所有人 | 购买和使用自动出售箱与魔杖 |
+| `ibeconomy.sellwand.use` | OP | 购买和使用出售魔杖 |
+| `ibeconomy.sellchest.admin` | op | 给予、打开和破坏任意自动出售箱 |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | 所有命令免费 · 单个命令免费 |
+| `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | 测试投票 · 自动平衡 · 刷物品检测 |
+| `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | 所有人 | 面向玩家的 1.5.1 命令 |
+| `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | 合同、重置成就、查看他人统计 |
+| `ibeconomy.quests` | 所有人 | `/quests` |
+| `ibeconomy.pass` | 所有人 | `/pass` |
+| `ibeconomy.pass.admin` | op | `/pass addxp` |
+| `ibeconomy.events` | 所有人 | `/events` |
+
+`ibeconomy.protection.alerts`（op）也会收到小号提醒；`ibeconomy.tax.exempt` 同时免除所得税。
+
+1.1 的所有管理员权限都包含在 `ibeconomy.admin` 中。LuckPerms 示例：`/lp group default permission set ibeconomy.coinflip false`（对玩家关闭某个命令）、`/lp group vip permission set ibeconomy.daily.vip true`、`/lp group admin permission set ibeconomy.tax.exempt true`。
+
+普通玩家无法修改他人余额：所有此类命令都需要 `ibeconomy.eco` 或 `ibeconomy.admin`。
+
+**让管理员不出现在排行榜。** 给玩家或权限组 `ibeconomy.top.exempt`，他就会从所有排行榜中消失：`/baltop`、排行榜菜单、排行榜占位符和网页面板。他的钱不受影响，自己的余额命令照常可用。LuckPerms 示例：`/lp group admin permission set ibeconomy.top.exempt true`。收回该权限（或设为 `false`）后，玩家下次进服或打开 `/baltop` 时就会重新出现在排行榜。注意：`*` 也包含此权限，所以拥有 `*` 的服主会被隐藏；想留在排行榜中，请显式设置：`/lp group owner permission set ibeconomy.top.exempt false`。
+
+</details>
+
+<details>
+<summary><b>全部占位符</b></summary>
+
+| 变量 | 值 |
+|---|---|
+| `%ibeco_balance%` | 当前地图的主货币 |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
+| `%ibeco_balance_<货币>%` | 其他货币，例如 `%ibeco_balance_rubies%` |
+| `%ibeco_balance_<货币>_<地图>%` | 指定地图的余额 |
+| `%ibeco_top_<货币>_<n>_name%` · `_value` · `_value_formatted` | 排行榜第 `n` 名 |
+| `%ibeco_top_<货币>_position%` | 玩家的排名 |
+| `%ibeco_currency_<货币>_symbol%` · `_name` · `_plural` | 货币名称 |
+| `%ibeco_group%` | 当前地图 |
+| `%ibeco_server_total_<货币>%` | 服务器上该货币的总额 |
+| `%ibeco_paytoggle%` | 是否接受转账 |
+| `%ibeco_treasury%` · `%ibeco_treasury_<货币>[_<地图>]%` | 国库余额 |
+| `%ibeco_toprewards_<周期>_left%` | 距离排行奖励发放的时间（`week`、`month`） |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | 领地：数量、上限、是否正在被突袭 |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | 玩家所在的领地 |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | 贷款：欠款、剩余时间、`true/false` |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | 定期存款：数量和总额 |
+| `%ibeco_bounty%` | 玩家的悬赏 |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | 每日奖励 |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | 彩票 |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | 公会金库 |
+| `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 |
+| `%ibeco_balances%` · `%ibeco_balances_<货币>%` | 一行显示所有地图的资金（不含 `join-message.hide-maps`） |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | 在线玩家：总数 · 各地图一行显示（不含 `no-income-maps`）· 某一地图 |
+| `%ibeco_bank%` · `%ibeco_bank_<地图>%` | 银行存款 |
+| `%ibeco_season_<地图>%` · `%ibeco_hof_<地图>_<名次>_name%` · `_value` | 赛季：最新编号；最新赛季的排行 |
+| `%ibeco_mine_<矿场>_reset%` · `%ibeco_mine_<矿场>_left%` | 矿场：距刷新时间、剩余百分比 |
+| `%ibeco_earned_hour%` | 本小时从怪物和矿石赚到的钱 |
+| `%ibeco_goal_<目标>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | 服务器目标 |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | 已邀请、已计入 |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | 全部虚拟钥匙 / 背包里的实体钥匙 / 两者合计；末尾加 `_<模板>` 只算一个箱子：`%ibeco_case_keys_legendary%`。已开启箱子数 |
+| `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` |
+| `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 赌场全部游戏：局数、胜、负、胜率 %、下注额、盈利 |
+| `%ibeco_casino_<游戏>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 单个游戏的同类数据 |
+| `%ibeco_casino_<游戏>_plays_left%` · `%ibeco_casino_loss_left%` | 今天剩余次数 · 今天还能输多少（`∞` —— 不限） |
+| `%ibeco_casino_top_<游戏\|all>_<n>_name%` · `_value` | 按盈利的赌场排行 |
+| `%ibeco_casino_top_map_<地图\|all>_<n>_name%` · `_value` | 单张地图按盈利排名（全部游戏合计）；`all` —— 所有地图 |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | 抛硬币公开下注、最大一注 |
+| `%ibeco_jackpot_pot[_<地图>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | 奖池：金额、玩家、开奖秒数、你的胜率 %；上一位赢家和奖池 |
+| `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 |
+| `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 任务完成数 · 总数（每日、每周） |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | 通行证：等级 · 最高等级 · 经验 · 赛季 |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | 经济活动：进行中 · `true`/`false` · 剩余时间 · 下一个 · 距它的时间 |
+| `%ibeco_auction_total_<地图>%` · `%ibeco_auction_map_<地图>%` · `%ibeco_quests_daily_done_<地图>%` · `%ibeco_pass_level_<地图>%`（以及 `_xp_`、`_max_`）· `%ibeco_quests_map%` · `%ibeco_pass_map%` | 指定地图的同类数据；地图名称 |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | 你的求购单 · 本地图的 · 全部 |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | 物品价格、一天内变化、买入价和卖出价 |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | 你的商店 · 空的 · 全部 |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | 自动出售箱：今天剩余、上限、已售（也有 `_formatted`、`_short`）、箱子数量 |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | 票数 · 连续天数 · 共同目标：当前、目标、还差 |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | 命令价格 · 自动平衡后的收入，% |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | 你的职业 · 职业等级 · 拥有该职业时为 `true` |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | 你的加成、剩余时间 · 全服加成 · 总倍率 |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | 距离可领取礼包的时间 · `true`/`false` |
+| `%ibeco_daily_next_milestone%` | 下一个连续签到奖励日 |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | 已获得成就数与总数；末尾加地图则为该地图 |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | 所选称号 |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | 第一个进行中的合同：物品、已上交、数量、百分比、时间、奖励、你的贡献（`mine`） |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | 现场拍卖：拍品、出价、领先者、时间、地图、距下一场时间 |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | 一天、一周或一月的金钱：`in`、`out`、`net`（也支持 `_formatted`、`_short`） |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | 下次定时重置的日期与剩余时间 |
+
+金额类变量末尾也可以加 `_formatted` 和 `_short`。
+
+</details>
 
 ---
 

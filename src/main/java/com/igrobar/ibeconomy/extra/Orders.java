@@ -74,7 +74,7 @@ public final class Orders extends Feature {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "orders-data.yml");
+        return this.plugin.file("orders-data.yml");
     }
 
     @Override
@@ -480,6 +480,16 @@ public final class Orders extends Feature {
             this.tell(order.owner, "order-refund", "%item%", Auction.itemName(order.item), "%price%", currency.format(back));
         }
         return true;
+    }
+
+    /** 1.5.1: перед вайпом: все заявки карты закрываются, деньги возвращаются (и обнуляются вместе с остальными). / Before a wipe. */
+    void closeAll(Currency currency, String storageGroup) {
+        for (Order order : new ArrayList<>(this.orders.values())) {
+            Currency own = this.currencyOf(order);
+            if (own == currency && own.storageGroup(order.group).equalsIgnoreCase(storageGroup)) {
+                this.close(order.id, "wipe");
+            }
+        }
     }
 
     @Override

@@ -51,6 +51,9 @@ permissions:
       ibeconomy.realty.admin: true
       ibeconomy.auction.admin: true
       ibeconomy.orders.admin: true
+      ibeconomy.achievements.admin: true
+      ibeconomy.contracts.admin: true
+      ibeconomy.mystats.others: true
       ibeconomy.sellchest.admin: true
       ibeconomy.sellwand.use: true
       ibeconomy.vote.admin: true
@@ -442,3 +445,28 @@ permissions:
   ibeconomy.dupewatch.bypass:
     description: Not checked by the dupe watch
     default: false
+  # 1.5.1
+  ibeconomy.achievements:
+    description: /achievements — one-time goals with rewards
+    default: true
+  ibeconomy.achievements.admin:
+    description: /achievements reset <player> [map]
+    default: op
+  ibeconomy.collections:
+    description: /collections — hand in item sets
+    default: true
+  ibeconomy.contracts:
+    description: /contracts — server contracts
+    default: true
+  ibeconomy.contracts.admin:
+    description: /contracts start|stop
+    default: op
+  ibeconomy.auction.live:
+    description: /bid — bids in the live auction (start and stop need ibeconomy.auction.admin)
+    default: true
+  ibeconomy.mystats:
+    description: /mystats — where the money came from and went
+    default: true
+  ibeconomy.mystats.others:
+    description: /mystats <player>
+    default: op

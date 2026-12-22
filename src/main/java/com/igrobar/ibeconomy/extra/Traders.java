@@ -166,13 +166,13 @@ public final class Traders extends Feature implements Listener {
 
     @Override
     protected void reloaded() {
-        this.file = new File(this.plugin.getDataFolder(), "traders.yml");
-        this.templatesFile = new File(this.plugin.getDataFolder(), "traders-templates.yml");
-        this.stateFile = new File(this.plugin.getDataFolder(), "traders-state.yml");
+        this.file = this.plugin.file("traders.yml");
+        this.templatesFile = this.plugin.file("traders-templates.yml");
+        this.stateFile = this.plugin.file("traders-state.yml");
         this.despawnAll();
         this.migrate();
         if (!this.templatesFile.isFile() && this.plugin.getResource("traders-templates.yml") != null) {
-            this.plugin.saveResource("traders-templates.yml", false);
+            this.plugin.saveFile("traders-templates.yml");
         }
         // новые заготовки из плагина (1.4.0: аукционист, почтальон…) дописываются в файл админа, его правки не трогаются
         // new presets from the plugin (1.4.0: auctioneer, postman…) are added to the admin's file, edits stay
@@ -187,7 +187,7 @@ public final class Traders extends Feature implements Listener {
             }
         }
         if (!this.file.isFile() && this.plugin.getResource("traders.yml") != null) {
-            this.plugin.saveResource("traders.yml", false);
+            this.plugin.saveFile("traders.yml");
         }
         this.reprice148();
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file);
@@ -288,7 +288,7 @@ public final class Traders extends Feature implements Listener {
             }
             yaml.set("prices-version", 2);
             try {
-                java.nio.file.Files.copy(target.toPath(), new File(target.getParentFile(), target.getName() + ".before-1.4.8").toPath(),
+                java.nio.file.Files.copy(target.toPath(), this.plugin.file(target.getName() + ".before-1.4.8").toPath(),
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 yaml.save(target);
             } catch (IOException exception) {
@@ -338,7 +338,7 @@ public final class Traders extends Feature implements Listener {
         yaml.set("shops-version", 1);
         try {
             if (linked > 0) {
-                java.nio.file.Files.copy(this.file.toPath(), new File(this.file.getParentFile(), "traders.yml.before-shops").toPath(),
+                java.nio.file.Files.copy(this.file.toPath(), this.plugin.file("traders.yml.before-shops").toPath(),
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 this.plugin.getLogger().info(linked + " traders were linked to their presets: an NPC, a menu button and a hologram"
                         + " now open one shared shop (old file: traders.yml.before-shops)");
@@ -454,7 +454,7 @@ public final class Traders extends Feature implements Listener {
             return;
         }
         try {
-            java.nio.file.Files.copy(this.file.toPath(), new File(this.file.getParentFile(), "traders.yml.1.3.0.bak").toPath(),
+            java.nio.file.Files.copy(this.file.toPath(), this.plugin.file("traders.yml.1.3.0.bak").toPath(),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             YamlConfiguration defaults = this.resource("traders-templates.yml");
             YamlConfiguration templates = this.templatesFile.isFile() ? YamlConfiguration.loadConfiguration(this.templatesFile)

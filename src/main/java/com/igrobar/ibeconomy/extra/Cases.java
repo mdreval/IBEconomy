@@ -247,14 +247,14 @@ public final class Cases extends Feature implements Listener {
 
     @Override
     protected void reloaded() {
-        this.file = new File(this.plugin.getDataFolder(), "cases.yml");
-        this.templatesFile = new File(this.plugin.getDataFolder(), "cases-templates.yml");
+        this.file = this.plugin.file("cases.yml");
+        this.templatesFile = this.plugin.file("cases-templates.yml");
         this.despawnAll();
         if (!this.templatesFile.isFile() && this.plugin.getResource("cases-templates.yml") != null) {
-            this.plugin.saveResource("cases-templates.yml", false);
+            this.plugin.saveFile("cases-templates.yml");
         }
         if (!this.file.isFile() && this.plugin.getResource("cases.yml") != null) {
-            this.plugin.saveResource("cases.yml", false);
+            this.plugin.saveFile("cases.yml");
         }
         YamlConfiguration builtIn = this.resource("cases-templates.yml");
         YamlConfiguration own = YamlConfiguration.loadConfiguration(this.templatesFile);
@@ -538,7 +538,7 @@ public final class Cases extends Feature implements Listener {
     }
 
     /** Предмет или null, если реестр предметов недоступен (тесты без сервера). / An item or null without a registry. */
-    private static ItemStack safeItem(Object value) {
+    static ItemStack safeItem(Object value) {
         try {
             return item(value);
         } catch (Throwable exception) {
@@ -644,6 +644,61 @@ public final class Cases extends Feature implements Listener {
             }
         }
         return null;
+    }
+
+    // ------------------------------------------------------------------ 1.5.1: для редактора мышкой / for the mouse editor
+
+    List<String> rarityIds() {
+        return new ArrayList<>(this.rarities.keySet());
+    }
+
+    List<String> rankIds() {
+        return new ArrayList<>(this.ranks.keySet());
+    }
+
+    List<String> totemIds() {
+        return new ArrayList<>(this.totems.keySet());
+    }
+
+    Material totemIcon(String id) {
+        Totem totem = this.totems.get(lower(id));
+        return totem == null ? Material.SUNFLOWER : totem.item;
+    }
+
+    String rarityName(String id, CommandSender viewer) {
+        Rarity rarity = this.rarity(id);
+        return Text.color(rarity.color() + this.text(rarity.name(), viewer));
+    }
+
+    String prizeName(Reward reward, CommandSender viewer) {
+        return Text.color(this.rarity(reward.rarity).color() + this.rewardName(reward, this.plugin.lang().languageOf(viewer)));
+    }
+
+    /** Изменить шаблон в файле и перечитать его. / Change a template in the file and re-read it. */
+    boolean edit(String id, java.util.function.Consumer<YamlConfiguration> change) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.templatesFile);
+        this.copyBuiltIn(yaml, id);
+        change.accept(yaml);
+        return this.saveTemplates(yaml, id);
+    }
+
+    /** Изменить список призов: group — карта, null — общие. / Change a prize list: group — the map, null — the common ones. */
+    boolean editPrizes(String id, String group, java.util.function.Consumer<List<Map<?, ?>>> change) {
+        Template template = this.template(id);
+        return template != null && this.edit(id, yaml -> {
+            String path = this.rewardsPath(template, group);
+            List<Map<?, ?>> list = prizes(yaml, path);
+            change.accept(list);
+            yaml.set(path, list);
+        });
+    }
+
+    boolean hasRank(String id) {
+        return this.ranks.containsKey(lower(id));
+    }
+
+    boolean hasTotem(String id) {
+        return this.totems.containsKey(lower(id));
     }
 
     Template template(String id) {
@@ -3467,7 +3522,7 @@ public final class Cases extends Feature implements Listener {
                 return;
             }
             item = item.clone();
-            reward.put("item", Traders.plain(item) ? item.getType().name() + ":" + item.getAmount() : item);
+            reward.put("item", item.isSimilar(new ItemStack(item.getType())) ? item.getType().name() + ":" + item.getAmount() : item);
         } else {
             String problem = this.prize(reward, lower(args[4]), java.util.Arrays.copyOfRange(args, 5, args.length));
             if (problem != null) {
@@ -3499,7 +3554,7 @@ public final class Cases extends Feature implements Listener {
     static final List<String> PRIZES = List.of("money", "item", "rank", "key", "totem", "xp", "command");
 
     /** Записать приз; null — всё верно, иначе подсказка. / Fill in the prize; null — fine, otherwise a hint. */
-    private String prize(Map<String, Object> reward, String type, String[] v) {
+    String prize(Map<String, Object> reward, String type, String[] v) {
         switch (type) {
             case "money" -> {
                 BigDecimal amount = Money.parse(v[0]);

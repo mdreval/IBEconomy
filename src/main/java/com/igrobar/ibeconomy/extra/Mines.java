@@ -374,7 +374,7 @@ public final class Mines extends Feature implements Listener {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "mines.yml");
+        return this.plugin.file("mines.yml");
     }
 
     @Override
@@ -641,7 +641,7 @@ public final class Mines extends Feature implements Listener {
     // ------------------------------------------------------------------ копия / copy
 
     private File copyFile(Mine mine) {
-        return new File(new File(this.plugin.getDataFolder(), "mines"), mine.name + ".copy");
+        return new File(new File(this.file().getParentFile(), "mines"), mine.name + ".copy");
     }
 
     static org.bukkit.block.data.BlockData[] parsePalette(String[] names) {

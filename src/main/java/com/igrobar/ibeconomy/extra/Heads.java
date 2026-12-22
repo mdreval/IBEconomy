@@ -37,7 +37,7 @@ public final class Heads implements Listener {
 
     public Heads(IBEconomy plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "heads.yml");
+        this.file = plugin.file("heads.yml");
         instance = this;
         plugin.tasks().async(this::load);
         for (Player player : plugin.getServer().getOnlinePlayers()) {

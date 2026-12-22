@@ -38,7 +38,22 @@ public final class WorldGroups {
         if (world == null) {
             return DEFAULT_GROUP;
         }
-        return this.worldToGroup.getOrDefault(world.toLowerCase(Locale.ROOT), DEFAULT_GROUP);
+        String group = this.worldToGroup.get(world.toLowerCase(Locale.ROOT));
+        if (group == null && (world.equalsIgnoreCase("DIM-1") || world.equalsIgnoreCase("DIM1"))) {
+            // 1.5.1: на Forge/NeoForge-серверах так называются ад и край главного мира / the Nether and the End of the main world there
+            String main = mainWorld();
+            group = main == null ? null : this.worldToGroup.get(main.toLowerCase(Locale.ROOT));
+        }
+        return group == null ? DEFAULT_GROUP : group;
+    }
+
+    private static String mainWorld() {
+        try {
+            List<org.bukkit.World> worlds = org.bukkit.Bukkit.getWorlds();
+            return worlds.isEmpty() ? null : worlds.get(0).getName();
+        } catch (RuntimeException exception) {
+            return null; // сервер ещё запускается / the server is still starting
+        }
     }
 
     /** Все группы, включая default. / All groups, including default. */

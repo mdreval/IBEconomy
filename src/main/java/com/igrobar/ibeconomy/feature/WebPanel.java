@@ -28,10 +28,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
 
 /**
- * Веб-панель только для чтения: сводка по валютам и картам, топ, поиск игрока с балансами и историей.
+ * Веб-панель; управление (1.5.1) выключено, пока его не включит админ: сводка по валютам и картам, топ, поиск игрока с балансами и историей.
  * Вход по токену (файл plugins/IBEconomy/web-token.txt или web-panel.token в config.yml).
  *
- * Read-only web panel: totals per currency and map, the top, player lookup with balances and history.
+ * Web panel; managing (1.5.1) is off until the admin turns it on: totals per currency and map, the top, player lookup with balances and history.
  * Login with a token (plugins/IBEconomy/web-token.txt or web-panel.token in config.yml).
  */
 public final class WebPanel {
@@ -120,6 +120,7 @@ public final class WebPanel {
                 case "/top" -> this.html(exchange, 200, this.page(this.t("web-top"), this.top(query.get("c"), query.get("g"))));
                 case "/player" -> this.html(exchange, 200, this.page(this.t("web-player"), this.player(query.get("name"))));
                 case "/stats" -> this.html(exchange, 200, this.page(this.t("web-stats"), this.stats(query.get("r"))));
+                case "/manage" -> this.manage(exchange, query, ip);
                 case "/logout" -> {
                     String session = this.cookie(exchange);
                     if (session != null) {
@@ -266,7 +267,7 @@ public final class WebPanel {
             + "header a{color:#f2c14e;text-decoration:none}header b{color:#fff;margin-right:auto}"
             + "main{max-width:1000px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%;background:#fff;margin:12px 0}"
             + "th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e6e2da}th{background:#efece6}td.n{text-align:right;font-variant-numeric:tabular-nums}"
-            + "form{margin:12px 0}input{padding:6px 10px;font:inherit}button{padding:6px 14px;font:inherit;background:#1f1d1a;color:#fff;border:0;cursor:pointer}"
+            + "form{margin:12px 0}td form{margin:0}select{padding:6px 10px;font:inherit}input{padding:6px 10px;font:inherit}button{padding:6px 14px;font:inherit;background:#1f1d1a;color:#fff;border:0;cursor:pointer}"
             + ".err{color:#b3261e}.muted{color:#77716a}.tab{display:inline-block;padding:4px 12px;margin-right:4px;background:#efece6;color:#1f1d1a;text-decoration:none}"
             + "b.tab{background:#1f1d1a;color:#fff}h4{margin:18px 0 0;font-weight:600}.legend{font-weight:400;font-size:13px;color:#77716a;margin-left:12px}"
             + ".legend i{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px}";
@@ -274,8 +275,201 @@ public final class WebPanel {
     private String page(String title, String body) {
         return "<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>IB Economy — "
                 + title + "</title><style>" + STYLE + "</style></head><body><header><b>IB Economy</b><a href='/'>" + this.t("web-summary")
-                + "</a><a href='/player'>" + this.t("web-player") + "</a><a href='/stats'>" + this.t("web-stats") + "</a><a href='/logout'>" + this.t("web-logout") + "</a></header><main><h2>"
-                + title + "</h2>" + body + "<p class=muted>" + this.t("web-read-only") + "</p></main></body></html>";
+                + "</a><a href='/player'>" + this.t("web-player") + "</a><a href='/stats'>" + this.t("web-stats") + "</a>" + (this.managing() ? "<a href='/manage'>" + this.t("web-manage") + "</a>" : "") + "<a href='/logout'>" + this.t("web-logout") + "</a></header><main><h2>"
+                + title + "</h2>" + body + "<p class=muted>" + this.t(this.managing() ? "web-manage-on" : "web-read-only") + "</p></main></body></html>";
+    }
+
+    // ------------------------------------------------------------------ 1.5.1: managing
+
+    private com.igrobar.ibeconomy.extra.WebManage rights() {
+        return this.plugin.extras() == null ? null : this.plugin.extras().webManage();
+    }
+
+    private boolean managing() {
+        return this.rights() != null && this.rights().enabled();
+    }
+
+    /** Метка формы: чужой сайт не сможет отправить её за админа. / A form mark: another site can't submit it for the admin. */
+    private String mark(HttpExchange exchange) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest((this.token + "|" + this.cookie(exchange)).getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+        } catch (java.security.NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private void manage(HttpExchange exchange, Map<String, String> query, String ip) throws Exception {
+        if (!this.managing()) {
+            this.html(exchange, 403, this.page(this.t("web-manage"), "<p class=err>" + this.t("web-manage-off") + "</p>"));
+            return;
+        }
+        String mark = this.mark(exchange);
+        String note = "";
+        if ("POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+            String body;
+            try (InputStream in = exchange.getRequestBody()) {
+                body = new String(in.readNBytes(8192), StandardCharsets.UTF_8);
+            }
+            Map<String, String> form = parse(body);
+            if (!MessageDigest.isEqual(mark.getBytes(StandardCharsets.UTF_8), form.getOrDefault("mark", "").getBytes(StandardCharsets.UTF_8))) {
+                this.html(exchange, 403, this.page(this.t("web-manage"), "<p class=err>403</p>"));
+                return;
+            }
+            String problem = switch (form.getOrDefault("do", "")) {
+                case "money" -> this.changeMoney(form, ip);
+                case "price" -> this.changePrice(form, ip);
+                case "feature" -> this.changeFeature(form, ip);
+                default -> "?";
+            };
+            if (problem == null) {
+                this.redirect(exchange, "/manage?ok=1", null); // обновление страницы не повторит действие / a refresh won't repeat it
+                return;
+            }
+            note = "<p class=err>" + problem + "</p>";
+        } else if (query.containsKey("ok")) {
+            note = "<p><b>" + this.t("web-manage-done") + "</b></p>";
+        }
+        this.html(exchange, 200, this.page(this.t("web-manage"), note + this.manageForms(mark, query.getOrDefault("q", ""))));
+    }
+
+    private String changeMoney(Map<String, String> form, String ip) throws Exception {
+        if (!this.rights().allows("money")) {
+            return this.t("web-manage-off");
+        }
+        var target = this.plugin.service().find(form.getOrDefault("player", "").trim());
+        if (target == null) {
+            return this.t("web-not-found");
+        }
+        Currency currency = this.plugin.service().currencyManager().get(form.getOrDefault("currency", ""));
+        BigDecimal amount = com.igrobar.ibeconomy.util.Money.parse(form.getOrDefault("amount", ""));
+        String map = form.getOrDefault("map", "");
+        BigDecimal most = this.rights().maxAmount();
+        if (currency == null || amount == null || amount.signum() <= 0 || currency.perWorldGroup() && !this.maps().contains(map)
+                || most.signum() > 0 && amount.compareTo(most) > 0) {
+            return this.t("web-manage-bad");
+        }
+        boolean give = !"take".equals(form.get("way"));
+        String group = currency.storageGroup(map);
+        String why = "web panel: " + form.getOrDefault("why", "").replaceAll("[\\r\\n§]", " ").trim();
+        why = why.length() > 200 ? why.substring(0, 200) : why;
+        var accounts = this.plugin.service().accounts();
+        var result = give ? accounts.deposit(target.uuid(), currency, group, currency.scale(amount), com.igrobar.ibeconomy.account.TxType.ADMIN_GIVE, "web", null, why)
+                : accounts.withdraw(target.uuid(), currency, group, currency.scale(amount), com.igrobar.ibeconomy.account.TxType.ADMIN_TAKE, "web", null, why);
+        if (!result.success()) {
+            return this.t("web-manage-failed");
+        }
+        this.plugin.audit("Web panel (" + ip + "): " + (give ? "gave " : "took ") + amount.toPlainString() + " " + currency.id() + " " + group
+                + (give ? " to " : " from ") + target.name() + " (" + why + ")");
+        return null;
+    }
+
+    private String changePrice(Map<String, String> form, String ip) throws Exception {
+        if (!this.rights().allows("prices")) {
+            return this.t("web-manage-off");
+        }
+        org.bukkit.Material material = org.bukkit.Material.matchMaterial(form.getOrDefault("item", "").trim());
+        BigDecimal price = "0".equals(form.getOrDefault("price", "").trim()) ? BigDecimal.ZERO : com.igrobar.ibeconomy.util.Money.parse(form.getOrDefault("price", ""));
+        String map = form.getOrDefault("map", "");
+        if (material == null || !material.isItem() || price == null || price.signum() < 0 || !map.isEmpty() && !this.maps().contains(map)) {
+            return this.t("web-manage-bad");
+        }
+        var sell = this.plugin.extras().sell();
+        String[] path = map.isEmpty() ? new String[] {"default", material.name()} : new String[] {"maps", sell.priceMap(map), material.name()};
+        synchronized (this) {
+            com.igrobar.ibeconomy.config.ConfigEdit.set(this.plugin.file("prices.yml"), price.toPlainString(), path);
+        }
+        this.plugin.tasks().global(() -> sell.load(this.plugin.getConfig()));
+        this.plugin.audit("Web panel (" + ip + "): /sell price " + material.name() + " = " + price.toPlainString() + (map.isEmpty() ? "" : " on " + map));
+        return null;
+    }
+
+    private String changeFeature(Map<String, String> form, String ip) throws Exception {
+        String path = form.getOrDefault("feature", "");
+        var feature = this.plugin.extras().editor().switchable().stream().filter(one -> one[0].equals(path)).findFirst().orElse(null);
+        // само управление с сайта сайтом не включается и не выключается / managing itself is never switched from the site
+        if (!this.rights().allows("features") || feature == null || path.equals("web-panel.manage")) {
+            return this.t("web-manage-bad");
+        }
+        boolean on = "1".equals(form.get("on"));
+        List<String> keys = new java.util.ArrayList<>(List.of(path.split("\\.")));
+        keys.add("enabled");
+        synchronized (this) {
+            com.igrobar.ibeconomy.config.ConfigEdit.set(new File(this.plugin.getDataFolder(), "config.yml"), String.valueOf(on), keys.toArray(new String[0]));
+        }
+        this.plugin.audit("Web panel (" + ip + "): " + path + (on ? " on" : " off"));
+        this.plugin.tasks().globalLater(() -> this.plugin.reload(), 10L);
+        return null;
+    }
+
+    private List<String> maps() {
+        return List.copyOf(this.plugin.service().groups().asMap().keySet());
+    }
+
+    private String mapSelect(boolean common) {
+        StringBuilder out = new StringBuilder("<select name=map>");
+        if (common) {
+            out.append("<option value=''>").append(this.t("web-manage-all-maps")).append("</option>");
+        }
+        for (String map : this.maps()) {
+            out.append("<option value='").append(esc(map)).append("'>").append(esc(this.plugin.groupDisplayName(map))).append("</option>");
+        }
+        return out.append("</select> ").toString();
+    }
+
+    private static String form(String what, String mark) {
+        return "<form method=post action='/manage'><input type=hidden name=mark value='" + mark + "'><input type=hidden name=do value='" + what + "'>";
+    }
+
+    private String manageForms(String mark, String search) {
+        StringBuilder html = new StringBuilder();
+        if (this.rights().allows("money")) {
+            html.append("<h3>").append(this.t("web-manage-money")).append("</h3>").append(form("money", mark))
+                    .append("<select name=way><option value=give>+ ").append(this.t("web-manage-give")).append("</option><option value=take>− ").append(this.t("web-manage-take"))
+                    .append("</option></select> <input name=player required placeholder='").append(this.t("web-player")).append("'> <input name=amount required size=10 placeholder='")
+                    .append(this.t("web-amount")).append("'> <select name=currency>");
+            for (Currency currency : this.plugin.service().currencyManager().all()) {
+                html.append("<option value='").append(esc(currency.id())).append("'>").append(esc(currency.namePlural())).append("</option>");
+            }
+            html.append("</select> ").append(this.mapSelect(false)).append("<input name=why placeholder='").append(this.t("web-note")).append("'> <button>OK</button></form>");
+        }
+        if (this.rights().allows("prices")) {
+            html.append("<h3>").append(this.t("web-manage-prices")).append("</h3>").append(form("price", mark)).append("<input name=item required list=items placeholder='DIAMOND'> ")
+                    .append("<input name=price required size=10 placeholder='").append(this.t("web-amount")).append("'> ").append(this.mapSelect(true))
+                    .append("<button>OK</button></form><form method=get action='/manage'><input name=q value='").append(esc(search)).append("' placeholder='diamond'> <button>")
+                    .append(this.t("web-search")).append("</button></form>");
+            if (!search.isBlank()) {
+                var sell = this.plugin.extras().sell();
+                String wanted = search.trim().toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
+                html.append("<table>");
+                int rows = 0;
+                for (org.bukkit.Material material : org.bukkit.Material.values()) {
+                    if (material.isLegacy() || !material.name().contains(wanted) || rows >= 40) {
+                        continue;
+                    }
+                    BigDecimal price = sell.shownPrice(material);
+                    if (price != null) {
+                        rows++;
+                        html.append("<tr><td>").append(material.name()).append("</td><td class=n>").append(price.toPlainString()).append("</td></tr>");
+                    }
+                }
+                html.append("</table>");
+            }
+        }
+        if (this.rights().allows("features")) {
+            html.append("<h3>").append(this.t("web-manage-features")).append("</h3><table>");
+            for (String[] feature : this.plugin.extras().editor().switchable()) {
+                if (feature[0].equals("web-panel.manage")) {
+                    continue;
+                }
+                boolean on = feature[1].equals("true");
+                html.append("<tr><td>").append(on ? "● " : "○ ").append((this.t(feature[2]).split("\n")[0])).append("</td><td class=muted>").append(esc(feature[0])).append("</td><td>")
+                        .append(form("feature", mark)).append("<input type=hidden name=feature value='").append(esc(feature[0])).append("'><input type=hidden name=on value=")
+                        .append(on ? "0" : "1").append("><button>").append(this.t(on ? "web-manage-turn-off" : "web-manage-turn-on")).append("</button></form></td></tr>");
+            }
+            html.append("</table>");
+        }
+        return html.toString();
     }
 
     private String loginPage(String error) {

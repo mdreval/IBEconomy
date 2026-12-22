@@ -88,7 +88,7 @@ public final class SellChests extends Feature implements Listener {
     }
 
     private File file() {
-        return new File(this.plugin.getDataFolder(), "sell-chests.yml");
+        return this.plugin.file("sell-chests.yml");
     }
 
     @Override

@@ -25,7 +25,7 @@ import org.bukkit.entity.Player;
  * 1.4.3: the main menu /ibmenu — every plugin feature in one window plus an admin section.
  * Server and client 1.21.6+ — a Minecraft dialog window (no resource pack), otherwise a chest menu with the same buttons.
  */
-public final class MainMenu extends Feature {
+public final class MainMenu extends Feature implements org.bukkit.event.Listener {
     /** Протокол клиента 1.21.6 (ViaVersion). / The 1.21.6 client protocol (ViaVersion). */
     static final int DIALOG_PROTOCOL = 771;
     private static final Pattern SAFE = Pattern.compile("[\\p{L}\\p{N}_.,:+-]{1,48}");
@@ -56,6 +56,8 @@ public final class MainMenu extends Feature {
             java.util.Map.entry("events", "✷"), java.util.Map.entry("mapmoney", "⇆"), java.util.Map.entry("referral", "☘"),
             java.util.Map.entry("toprewards", "♕"), java.util.Map.entry("halloffame", "✪"),
             java.util.Map.entry("orders", "✍"), java.util.Map.entry("market", "↗"), java.util.Map.entry("findshop", "⌕"),
+            java.util.Map.entry("achievements", "☆"), java.util.Map.entry("collections", "❖"), java.util.Map.entry("contracts", "⚖"),
+            java.util.Map.entry("liveauction", "♪"), java.util.Map.entry("mystats", "Σ"),
             java.util.Map.entry("vote", "✔"), java.util.Map.entry("sellchest", "▣"), java.util.Map.entry("editor", "✎"));
 
     public MainMenu(IBEconomy plugin) {
@@ -103,7 +105,8 @@ public final class MainMenu extends Feature {
         List<Button> list = new ArrayList<>();
         for (String key : List.of("bank", "deposits", "pay", "history", "shop", "auction", "quests", "pass", "casino", "top", "daily", "mail",
                 "realty", "exchange", "bounty", "lottery", "insurance", "account", "goals", "sell", "events", "mapmoney", "referral",
-                "traders", "halloffame", "orders", "market", "findshop", "sellchest", "vote")) {
+                "traders", "halloffame", "orders", "market", "findshop", "sellchest", "vote",
+                "achievements", "collections", "contracts", "liveauction", "mystats")) {
             list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key.equals("traders") ? "open:traders" : key, key.equals("pay") ? "pay {player} {amount}" : "",
                     key.equals("pay") ? List.of("player", "amount") : List.of(), "", "", "", "", SYMBOLS.getOrDefault(key, "")));
         }
@@ -130,6 +133,11 @@ public final class MainMenu extends Feature {
         return switch (Actions.base(action)) {
             case "shop" -> extras.shop().enabled();
             case "orders" -> extras.orders().enabled();
+            case "achievements" -> extras.achievements().enabled();
+            case "collections" -> extras.collections().enabled();
+            case "contracts" -> extras.contracts().enabled();
+            case "liveauction" -> extras.liveAuction().enabled();
+            case "mystats" -> extras.myStats().enabled();
             case "market" -> extras.market().enabled();
             case "findshop", "myshops" -> extras.playerShops().enabled();
             case "vote" -> extras.votes().enabled() && extras.votes().ready();
@@ -204,37 +212,93 @@ public final class MainMenu extends Feature {
 
     // ------------------------------------------------------------------ home (1.4.4)
 
-    /** Из какого раздела игрок пришёл: true — админ. / Which section the player came from: true — admin. */
-    private final java.util.Map<java.util.UUID, Boolean> from = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * Откуда игрок открыл меню функции: "menu" (/ibmenu), "admin", "custom:<меню> [аргументы]"; нет записи — командой.
+     * Where the player opened a feature menu from: "menu" (/ibmenu), "admin", "custom:<menu> [args]"; no entry — a command.
+     */
+    private final java.util.Map<java.util.UUID, String> from = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Кнопка «Главное меню» в меню-сундуках функций; null — выключена. / The Main menu button in feature chests; null — off. */
-    public static org.bukkit.inventory.ItemStack homeItem(IBEconomy plugin, Player player) {
-        MainMenu menu = plugin.extras() == null ? null : plugin.extras().mainMenu();
-        if (menu == null || !menu.enabled() || !menu.config.getBoolean("home-button", true)) {
-            return null;
+    /** Кнопка возврата: куда ведёт. / A way back: where it leads. */
+    record Way(Material icon, String name, java.util.function.Consumer<Player> go) {
+        org.bukkit.inventory.ItemStack item() {
+            return Menu.item(this.icon, this.name, List.of());
         }
-        boolean admin = menu.from.getOrDefault(player.getUniqueId(), false) && menu.adminAllowed(player);
-        return Menu.item(Material.COMPASS, plugin.lang().get(player, admin ? "menu-home-admin" : "menu-home"), List.of());
     }
 
-    /** Назад в главное меню (в тот раздел, откуда пришёл). / Back to the main menu (the section the player came from). */
-    public static void goHome(IBEconomy plugin, Player player) {
+    /** Запомнить, из какого меню открыли функцию. / Remember which menu a feature was opened from. */
+    void cameFrom(Player player, String where) {
+        this.from.put(player.getUniqueId(), where);
+    }
+
+    /** Команда, набранная игроком, — уже не «из меню». / A command typed by the player isn't "from a menu" any more. */
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onCommand(org.bukkit.event.player.PlayerCommandPreprocessEvent event) {
+        this.from.remove(event.getPlayer().getUniqueId());
+    }
+
+    @org.bukkit.event.EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        this.from.remove(event.getPlayer().getUniqueId());
+    }
+
+    /**
+     * 1.5.1: кнопки возврата — сначала меню, откуда пришли, затем главное. admin — меню админа: только в раздел админа.
+     * 1.5.1: the ways back — first the menu the player came from, then the main one. admin — an admin menu: the admin section only.
+     */
+    static List<Way> ways(IBEconomy plugin, Player player, boolean admin) {
         MainMenu menu = plugin.extras() == null ? null : plugin.extras().mainMenu();
-        if (menu == null || !menu.enabled()) {
-            player.closeInventory();
-            return;
+        if (menu == null || !menu.enabled() || !menu.config.getBoolean("home-button", true)) {
+            return List.of();
         }
-        boolean admin = menu.from.getOrDefault(player.getUniqueId(), false) && menu.adminAllowed(player);
-        player.closeInventory();
-        // 1.4.5: «Главное меню» — своё меню из menus/ (menu.home-menu, по умолчанию main), если оно есть; админ — в раздел админа.
-        // 1.4.5: "Main menu" is the custom menu from menus/ (menu.home-menu, main by default) when it exists; admins go to their section.
-        String home = menu.config.getString("home-menu", "main");
+        String where = menu.from.getOrDefault(player.getUniqueId(), "");
+        if ((admin || where.equals("admin")) && menu.adminAllowed(player)) {
+            return List.of(new Way(Material.COMPASS, plugin.lang().get(player, "menu-home-admin"), p -> menu.open(p, true)));
+        }
+        // 1.4.5: «Главное меню» — своё меню из menus/ (menu.home-menu, по умолчанию main), если оно есть.
+        // 1.4.5: "Main menu" is the custom menu from menus/ (menu.home-menu, main by default) when it exists.
         CustomMenus custom = plugin.extras().customMenus();
-        if (!admin && home != null && !home.isBlank() && custom != null && custom.enabled() && custom.exists(home)) {
-            plugin.tasks().player(player, () -> custom.open(player, home, false, false));
-            return;
+        boolean menus = custom != null && custom.enabled();
+        String main = menu.config.getString("home-menu", "main");
+        Way home = !menus || main == null || main.isBlank() || !custom.exists(main) ? null
+                : new Way(Material.COMPASS, plugin.lang().get(player, "menu-home"), p -> custom.open(p, main, false, false));
+        List<Way> ways = new ArrayList<>();
+        if (where.startsWith("custom:")) {
+            String back = where.substring(7);
+            String name = back.split(" ", 2)[0];
+            if (menus && custom.exists(name) && !(home != null && name.equalsIgnoreCase(main))) {
+                ways.add(new Way(Material.ARROW, plugin.lang().get(player, "menu-back"), p -> custom.open(p, back, false, false)));
+            }
+        } else {
+            ways.add(new Way(home == null ? Material.COMPASS : Material.ARROW, plugin.lang().get(player, home == null ? "menu-home" : "menu-home-economy"),
+                    p -> menu.open(p, false)));
         }
-        plugin.tasks().player(player, () -> menu.open(player, admin));
+        if (home != null) {
+            ways.add(home);
+        } else if (ways.isEmpty()) {
+            ways.add(new Way(Material.COMPASS, plugin.lang().get(player, "menu-home"), p -> menu.open(p, false)));
+        }
+        return ways;
+    }
+
+    static void go(IBEconomy plugin, Player player, Way way) {
+        player.closeInventory();
+        plugin.tasks().player(player, () -> way.go().accept(player));
+    }
+
+    /** Кнопка возврата в меню-сундуках без класса Menu; null — выключена. / The way-back button for other chest menus; null — off. */
+    public static org.bukkit.inventory.ItemStack homeItem(IBEconomy plugin, Player player) {
+        List<Way> ways = ways(plugin, player, false);
+        return ways.isEmpty() ? null : ways.get(0).item();
+    }
+
+    /** Назад туда, откуда пришёл. / Back to where the player came from. */
+    public static void goHome(IBEconomy plugin, Player player) {
+        List<Way> ways = ways(plugin, player, false);
+        if (ways.isEmpty()) {
+            player.closeInventory();
+        } else {
+            go(plugin, player, ways.get(0));
+        }
     }
 
     // ------------------------------------------------------------------ open
@@ -249,7 +313,7 @@ public final class MainMenu extends Feature {
             this.send(player, "no-permission");
             return;
         }
-        this.from.put(player.getUniqueId(), admin);
+        this.cameFrom(player, admin ? "admin" : "menu");
         this.plugin.tasks().async(() -> {
             String header = this.header(player);
             this.plugin.tasks().player(player, () -> {
@@ -697,6 +761,14 @@ public final class MainMenu extends Feature {
             menu.set(last + 5, Menu.item(Material.COMMAND_BLOCK, this.plugin.lang().get(player, "menu-admin"), List.of()),
                     click -> this.open(player, true));
         }
+        if (!admin) {
+            // 1.5.1: из меню экономики — в главное меню сервера / from the economy menu to the server main menu
+            for (Way way : ways(this.plugin, player, false)) {
+                if (way.icon() == Material.COMPASS && this.plugin.extras().customMenus().exists(this.config.getString("home-menu", "main"))) {
+                    menu.set(last + 3, way.item(), click -> go(this.plugin, click.player(), way));
+                }
+            }
+        }
         if (pages > 1) {
             // стрелки страниц по краям нижнего ряда / page arrows at the edges of the bottom row
             List<String> pageLore = List.of(this.plugin.lang().get(player, "menu-page", "%page%", String.valueOf(current + 1),
@@ -724,7 +796,7 @@ public final class MainMenu extends Feature {
             this.send(player, "no-permission");
             return;
         }
-        this.from.put(player.getUniqueId(), button.admin());
+        this.cameFrom(player, button.admin() ? "admin" : "menu");
         if (dialog && !button.inputs().isEmpty() && !button.command().isBlank()) {
             this.show(player, this.form(player, button), () -> this.press(player, button, false));
             return;

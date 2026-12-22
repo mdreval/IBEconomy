@@ -44,7 +44,7 @@
 #   {prizes:week}    — призы периода наград топа; {rates} — курсы обмена; {balances} — деньги игрока на каждой карте
 #   {countdown}      — сколько осталось до времени голограммы; {title} и {text} — заголовок и строки (/ibholo text)
 #   {treasury}       — деньги в казне карты; {action-title} — название действия кнопки
-#   {shop-title:имя} {shop-map:имя} — название и карта магазина из shop.yml (шаблоны shop-<имя> делаются сами)
+#   {shop-title:имя} {shop-map:имя} — название и карта магазина из shops/shop.yml (шаблоны shop-<имя> делаются сами)
 #   {stats:quests-month:5} {stats:auction-all:10} — лучшие в заданиях / продавцы аукциона карты
 #   {market:DIAMOND,COAL} {market:5} {market:map} — цены биржи: эти товары, пять самых изменившихся, название карты
 #   {orders:5} {orders:total} {orders:map} — заявки: самые дорогие, сколько всего, название карты
@@ -138,7 +138,7 @@
 #   {prizes:week}    — prizes of a top-rewards period; {rates} — exchange rates; {balances} — the player's money on every map
 #   {countdown}      — time left to the hologram's time; {title} and {text} — the title and lines (/ibholo text)
 #   {treasury}       — money in the map's treasury; {action-title} — the button action's name
-#   {shop-title:name} {shop-map:name} — the name and map of a shop from shop.yml (shop-<name> templates are made by themselves)
+#   {shop-title:name} {shop-map:name} — the name and map of a shop from shops/shop.yml (shop-<name> templates are made by themselves)
 #   {stats:quests-month:5} {stats:auction-all:10} — the map's best at quests / auction sellers
 #   {market:DIAMOND,COAL} {market:5} {market:map} — market prices: these goods, the five that changed most, the map's name
 #   {orders:5} {orders:total} {orders:map} — buy orders: the most valuable, how many in all, the map's name
@@ -728,9 +728,9 @@ templates:
       - "&7{t:ht-shop-line}"   # ht-shop-line: «Ключи, наборы и привилегии» / "Keys, kits and privileges"
       - "{line}"
       - "{anim:blink,&a:{t:ht-shop-hint}}"   # ht-shop-hint: «Нажми, чтобы открыть магазин!» / "Click to open the shop!"
-  # Голограммы магазинов-примеров из shop.yml (1.3.5): клик открывает свой магазин. Переименовали магазин в shop.yml —
-  # поменяйте click: shop:<имя>. / Holograms of the shop.yml example shops (1.3.5): a click opens that shop. Renamed the
-  # shop in shop.yml — change click: shop:<name>.
+  # Голограммы магазинов-примеров из shops/shop.yml (1.3.5): клик открывает свой магазин. Переименовали магазин в shops/shop.yml —
+  # поменяйте click: shop:<имя>. / Holograms of the shops/shop.yml example shops (1.3.5): a click opens that shop. Renamed the
+  # shop in shops/shop.yml — change click: shop:<name>.
   shop-vip:
     facing: player
     needs: none
@@ -994,6 +994,77 @@ templates:
       - "{orders:5}"
       - "{line}"
       - "&7{t:ht-orders-total}: &e{orders:total}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  # ---------------------------------------------------------------- 1.5.1: контракты карты / a map's contracts
+  contracts:
+    facing: player
+    needs: none
+    personal: true
+    icon: FLETCHING_TABLE
+    icon-motion: bob
+    background: "#B014200F"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 10
+    click: contracts
+    lines:
+      - "{anim:shimmer,#4ADE80,#FFFFFF,bold:⚖ {t:ht-contracts-title} ⚖}"
+      - "&8{contracts:map}"
+      - "{line}"
+      - "{contracts:3}"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  # ---------------------------------------------------------------- 1.5.1: у кого больше достижений / who has the most achievements
+  achievements:
+    facing: player
+    needs: none
+    personal: true
+    icon: DIAMOND_HELMET
+    icon-motion: bob
+    background: "#B00F1A24"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 30
+    click: achievements
+    lines:
+      - "{anim:shimmer,#38BDF8,#FFFFFF,bold:☆ {t:ht-achievements-title} ☆}"
+      - "&8{achievements:map}"
+      - "{line}"
+      - "{achievements:5}"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
+  # ---------------------------------------------------------------- 1.5.1: живой аукцион / the live auction
+  liveauction:
+    facing: player
+    needs: none
+    personal: true
+    icon: GOLDEN_AXE
+    icon-motion: bob
+    background: "#B0241408"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 1
+    click: liveauction
+    lines:
+      - "{anim:shimmer,#FB923C,#FFFFFF,bold:♪ {t:ht-live-title} ♪}"
+      - "{line}"
+      - "{live:info}"
+      - "{line}"
       - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   # ---------------------------------------------------------------- кнопки / buttons
   button:

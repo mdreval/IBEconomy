@@ -35,7 +35,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 - [New in 1.5.0: orders, market, shops, seller chest, paid commands, votes](#v150)
 - [Shop promotions and /sell prices](#promotions)
 - [Currency files](#currency-files)
-- [prices.yml and shop.yml](#prices-and-shop)
+- [shops/prices.yml and shops/shop.yml](#prices-and-shop)
 
 ## Before you start
 
@@ -57,11 +57,11 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `config.yml` | All settings (this guide). |
 | `currencies/*.yml` | One file per currency: `dollars.yml`, `rubies.yml`. See [Currency files](#currency-files). |
 | `lang/*.yml` | Every message in 10 languages. Edit any text; missing lines are added on start. |
-| `prices.yml` | Prices for `/sell` and `[SellAll]` signs. |
-| `shop.yml` | Items of the donation shop `/donateshop`. |
-| `mines.yml`, `holograms.yml`, `goals.yml` | Mines, holograms and server goals made in game. You can edit them and `/ibe reload`. |
-| `holograms-templates.yml`, `traders-templates.yml`, `traders.yml` | Hologram templates (texts, colours, animations) · traders, their goods and presets. `traders-state.yml` keeps the stock. Presets: `traders-templates.yml`, placed traders: `traders.yml`. |
-| `cases-templates.yml`, `cases.yml` | Case templates (prizes, prices, ranks, magic totems) · placed cases. |
+| `shops/prices.yml` | Prices for `/sell` and `[SellAll]` signs. |
+| `shops/shop.yml` | Items of the donation shop `/donateshop`. |
+| `game/mines.yml`, `holograms/holograms.yml`, `game/goals.yml` | Mines, holograms and server goals made in game. You can edit them and `/ibe reload`. |
+| `holograms/holograms-templates.yml`, `shops/traders-templates.yml`, `shops/traders.yml` | Hologram templates (texts, colours, animations) · traders, their goods and presets. `traders-state.yml` keeps the stock. Presets: `shops/traders-templates.yml`, placed traders: `shops/traders.yml`. |
+| `cases/cases-templates.yml`, `cases/cases.yml` | Case templates (prizes, prices, ranks, magic totems) · placed cases. |
 | `data.db` | The SQLite database (balances, history, privates...). Do not edit. |
 | `backups/` | Balance backups `balances-<date>.csv`. |
 | `web-token.txt` | Login token of the web panel. |
@@ -336,7 +336,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 <a id="selling-and-shops"></a>
 ## Selling, donation shop, subscriptions, coins, clans
 
-**Selling to the server** — `/sell hand|all|<item>`, `/worth [item]`. Prices are in `prices.yml`.
+**Selling to the server** — `/sell hand|all|<item>`, `/worth [item]`. Prices are in `shops/prices.yml`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -354,7 +354,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `sell.floating.min-percent` | `30` | ...but not below this percent of the base. |
 | `sell.floating.recover-percent-per-hour` | `10` | Prices recover every hour. |
 
-**Donation shop** — `/donateshop`, a menu from `shop.yml` that runs console commands.
+**Donation shop** — `/donateshop`, a menu from `shops/shop.yml` that runs console commands.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -447,7 +447,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 <a id="signs-holograms-greeting"></a>
 ## Signs, holograms, public top, join greeting, updates
 
-**Signs.** Line 1 is the tag. `[Buy]` — buy from the server, `[Sell]` — sell to the server (admins create them). `[Trade]` on a chest — a player shop. `[SellAll]` — sells the whole inventory at `prices.yml` prices. Line 2 — amount, line 3 — item (`hand` — the item in your hand), line 4 — price (`100`, `100 rubies`, for `[Trade]` `B 100 : S 60`).
+**Signs.** Line 1 is the tag. `[Buy]` — buy from the server, `[Sell]` — sell to the server (admins create them). `[Trade]` on a chest — a player shop. `[SellAll]` — sells the whole inventory at `shops/prices.yml` prices. Line 2 — amount, line 3 — item (`hand` — the item in your hand), line 4 — price (`100`, `100 rubies`, for `[Trade]` `B 100 : S 60`).
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -456,7 +456,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `signs.tags.buy / sell / trade / sellall` | `[Buy] / [Sell] / [Trade] / [SellAll]` | Tags written on line 1. |
 | `signs.colors.*` | `&1` | Color of the tag. |
 
-**Holograms** — built in (TextDisplay, 1.19.4+). `/ibholo create [name] <template> [argument]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Templates, texts, colours and animations are in `holograms-templates.yml` (the file explains every option); placed holograms are in `holograms.yml`.
+**Holograms** — built in (TextDisplay, 1.19.4+). `/ibholo create [name] <template> [argument]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Templates, texts, colours and animations are in `holograms/holograms-templates.yml` (the file explains every option); placed holograms are in `holograms/holograms.yml`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -471,7 +471,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `holograms.height` | `1.2` | How many blocks above your feet a new hologram is placed. |
 | `holograms.separator` | `"&8&m       …"` | The `{line}` separator in templates. |
 | `holograms.earn-types` | `[DEPOSIT, REWARD, SELL, ...]` | Which operations count as earnings for `week` and `day`. Add `PAY_IN` to count transfers too. |
-| `holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — one background under the text, `lines` — a strip per line, `none` — no background; the gap between strips in parts of a line. `padding-top`/`padding-bottom` take fractions (0.5). Per hologram: `/ibholo set <name> background-mode|line-spacing|padding-top <value>`. [Own holograms](GUIDE.md#holograms). |
+| `holograms/holograms-templates.yml`: `background-mode` · `line-spacing` | `block` · `0.1` | 1.4.1: `block` — one background under the text, `lines` — a strip per line, `none` — no background; the gap between strips in parts of a line. `padding-top`/`padding-bottom` take fractions (0.5). Per hologram: `/ibholo set <name> background-mode|line-spacing|padding-top <value>`. [Own holograms](GUIDE.md#holograms). |
 
 **Public top** — a web page for players: all-time, weekly and daily top. No login.
 
@@ -606,7 +606,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `mines.auto-pickup` | `true` | Drops go straight into the breaker's inventory; what doesn't fit stays on the ground for them only. |
 | `mines.auto-pickup-exp` | `true` | Ore experience goes straight to them too. |
 
-Each mine in `mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — no timer), `reset-percent` (refill when this much is dug out).
+Each mine in `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — no timer), `reset-percent` (refill when this much is dug out).
 
 <a id="more-features"></a>
 ## Income tax, goals, referrals, insurance, player loans, alt protection, promo codes, Bedrock
@@ -765,7 +765,7 @@ Settings inside each map (anarchy value / survival value):
 <a id="traders"></a>
 ## Traders (NPC)
 
-Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The traders and their goods are saved in `traders.yml` — the file explains every offer setting (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Presets live in `traders-templates.yml`: names and subtitles there are keys like `{t:trader-preset-farmer}` and follow the server `language`, so switching the language translates the traders. Since 1.3.1 an old `traders.yml` is split by itself on start: placed traders stay, your own and changed presets move to `traders-templates.yml`, a copy is kept as `traders.yml.1.3.0.bak`.
+Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The traders and their goods are saved in `shops/traders.yml` — the file explains every offer setting (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Presets live in `shops/traders-templates.yml`: names and subtitles there are keys like `{t:trader-preset-farmer}` and follow the server `language`, so switching the language translates the traders. Since 1.3.1 an old `shops/traders.yml` is split by itself on start: placed traders stay, your own and changed presets move to `shops/traders-templates.yml`, a copy is kept as `shops/traders.yml.1.3.0.bak`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -776,7 +776,7 @@ Own traders without other plugins: `/ibtrader create <id> [preset|mob]`. The tra
 | `traders.animations` | `true` | Animated name above the head. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation of the name (`none` — a still name). |
 | `traders.label-background` | `"#90101018"` | Background of the name (`#AARRGGBB`, `none`). |
-| `traders.label-template` | `trader` | 1.4.1: the hologram template for the label above traders (`holograms-templates.yml`): lines, width, background, scale, box, personal lines. A trader's own: `/ibtrader set <id> label <template>`. `""` — the simple label (the two settings above). |
+| `traders.label-template` | `trader` | 1.4.1: the hologram template for the label above traders (`holograms/holograms-templates.yml`): lines, width, background, scale, box, personal lines. A trader's own: `/ibtrader set <id> label <template>`. `""` — the simple label (the two settings above). |
 | `traders.buy-to-treasury` | `true` | Money from purchases goes to the treasury. |
 | `traders.sell-from-treasury` | `false` | `true` — the treasury pays for buy-backs (no money — no sale); `false` — new money, like `/sell`. |
 
@@ -812,7 +812,7 @@ Each file in `currencies/` is one currency; the file name is its id (`dollars`, 
 <a id="cases"></a>
 ## Cases
 
-Own cases without other plugins: `/ibcase create <id> <template>` turns the block you look at into a case. Placed cases are saved in `cases.yml`; templates in `cases-templates.yml` — what is inside (`rewards` with `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), the price (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, and the `rarities`, `ranks` (LuckPerms groups with `weight`) and magic `totems` sections. Names `{t:key}` follow the server `language`. Keys: `/ibcase givekey <player> <template> [amount] [virtual|item]`.
+Own cases without other plugins: `/ibcase create <id> <template>` turns the block you look at into a case. Placed cases are saved in `cases/cases.yml`; templates in `cases/cases-templates.yml` — what is inside (`rewards` with `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), the price (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, and the `rarities`, `ranks` (LuckPerms groups with `weight`) and magic `totems` sections. Names `{t:key}` follow the server `language`. Keys: `/ibcase givekey <player> <template> [amount] [virtual|item]`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -835,9 +835,9 @@ Own cases without other plugins: `/ibcase create <id> <template>` turns the bloc
 | `cases.above` | `none` | Above the case: `none` (only the text) · `key` · `preview` (prizes in turn). |
 | `cases.effect` / `effect-color` | `ring` / `""` | Particles around a case: `helix` · `ring` · `vortex` · `beacon` · `sparkle` · `flame` · `none`; colour `#RRGGBB`. |
 
-`animation`, `menu-animation` are defaults; `animation`, `effect`, `effect-color`, `above` and `hologram` can be set for each case in `cases-templates.yml` — a line in the case wins.
+`animation`, `menu-animation` are defaults; `animation`, `effect`, `effect-color`, `above` and `hologram` can be set for each case in `cases/cases-templates.yml` — a line in the case wins.
 
-**Own prizes for a map (1.5.0):** `maps` inside a case in `cases-templates.yml`. `maps: {}` — the common prizes everywhere. The name of a map is a group from `world-groups`, its short name or a world name; an unknown name gives a warning in the console. By command: `/ibcase template map donate here copy|empty|reset` and `/ibcase addprize`. → [One case, its own prizes on every map (1.5.0)](GUIDE.md#case-maps)
+**Own prizes for a map (1.5.0):** `maps` inside a case in `cases/cases-templates.yml`. `maps: {}` — the common prizes everywhere. The name of a map is a group from `world-groups`, its short name or a world name; an unknown name gives a warning in the console. By command: `/ibcase template map donate here copy|empty|reset` and `/ibcase addprize`. → [One case, its own prizes on every map (1.5.0)](GUIDE.md#case-maps)
 
 Permissions: `ibeconomy.case.admin` (OP) — creating cases, keys and totems; `ibeconomy.case.use` (everyone) — opening. Money operations are `CASE_OPEN` / `CASE_WIN` / `CASE_REFUND` in the history. Placeholders: `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` (+ `_<template>`), `%ibeco_cases_opened%`.
 
@@ -976,7 +976,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu.columns` | `2` | Buttons per row in the window (1-4). |
 | `menu.button-width` | `150` | Button width in the window. |
 | `menu.hide-unavailable` | `true` | Hide buttons of disabled features. |
-| `menu.home-button` | `true` | "≡ Main menu" button (compass) bottom-left in feature chest menus; leads to the section the player came from. 1.4.4. |
+| `menu.home-button` | `true` | At the bottom of feature menus: **back** to where the player came from (the economy menu, a custom menu, the **Admin** section) and **≡ Main menu**. Opened by a command or a hologram — back leads to the economy menu. |
 | `menu.home-menu` | `main` | Where "≡ Main menu" leads: a custom menu from `menus/` (`main` — `/ibm`); `""` or no such menu — `/ibmenu`. The `main-menu` button in `menu.buttons` opens it from `/ibmenu`. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | World for `[action] hub` when there is no `/hub` command (any case). `hub-use-command: false` — always teleport to this world. 1.4.5. |
 | `menu.dialog-screens` | `true` | Windows for features too (1.21.6+): bank, term deposits, exchange, lottery, insurance, bounties, shared accounts, goals, daily reward, top. `false` — their old chest menus and chat. |
@@ -1071,7 +1071,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 <a id="join-kits"></a>
 ## Kits: on join, by command and by click (1.4.6–1.4.7)
 
-[How it looks](GUIDE.md#join-kits). The kits themselves are in `plugins/IBEconomy/kits.yml` — every option is described at the top of that file.
+[How it looks](GUIDE.md#join-kits). The kits themselves are in `plugins/IBEconomy/game/kits.yml` — every option is described at the top of that file.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -1085,13 +1085,13 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | Setting | Default | What it does |
 |---|---|---|
 | `sell.floating.per-map` | `true` | Every map has its own floating `/sell` price: wheat sold on Anarchy gets cheaper only on Anarchy. `false` — one price for all maps. |
-| `shop.yml`: `sale: {percent, until}` | — | A sale on one item until a date (`"2026-12-31 23:59"`, empty — no end); the old price is crossed out. |
-| `shop.yml`: `stock` | — | How many pieces the whole server can buy; the lore shows what is left, then "Sold out". |
-| `shop.yml`: `daily-deal: {percent}` | — | One item of the shop a day (the same for everyone) is the item of the day with this discount. |
+| `shops/shop.yml`: `sale: {percent, until}` | — | A sale on one item until a date (`"2026-12-31 23:59"`, empty — no end); the old price is crossed out. |
+| `shops/shop.yml`: `stock` | — | How many pieces the whole server can buy; the lore shows what is left, then "Sold out". |
+| `shops/shop.yml`: `daily-deal: {percent}` | — | One item of the shop a day (the same for everyone) is the item of the day with this discount. |
 
 Discounts don't add up: the biggest of the sale, the item of the day, the rank discount and the [event](#economy-events) discount counts. [How it looks](GUIDE.md#donation-shop).
 
-**Upgrading from 1.3.x.** `config-version` is now `12` (1.4.0). On the first start the sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` and `treasury.collect.auction` are added to `config.yml` with comments; your values are not touched. New hologram templates (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) and trader presets are added to `holograms-templates.yml` and `traders-templates.yml` on start and on `/ibe reload`. To get the new version of a template you already have, delete it from the file and run `/ibe reload`. **Since 1.4.1** (`config-version: 13`) the first start also repairs the files once: `config.yml`, `shop.yml`, `holograms-templates.yml`, `traders-templates.yml` and `cases-templates.yml` get the order and comments of a fresh install, every missing setting is added (your own lists — maps, quests, levels, events, rank ladders, shops — are not touched), empty values where `false` should be get `false` again, the old `coinflip:` section is removed. Your values are kept; a copy of every changed file is saved as `*.before-1.4.1`.
+**Upgrading from 1.3.x.** `config-version` is now `12` (1.4.0). On the first start the sections `auction`, `quests`, `pass`, `economy-events`, `sell.floating.per-map` and `treasury.collect.auction` are added to `config.yml` with comments; your values are not touched. New hologram templates (`auction`, `quests`, `pass`, `eco-event`, `auction-top`, `quests-top`) and trader presets are added to `holograms/holograms-templates.yml` and `shops/traders-templates.yml` on start and on `/ibe reload`. To get the new version of a template you already have, delete it from the file and run `/ibe reload`. **Since 1.4.1** (`config-version: 13`) the first start also repairs the files once: `config.yml`, `shops/shop.yml`, `holograms/holograms-templates.yml`, `shops/traders-templates.yml` and `cases/cases-templates.yml` get the order and comments of a fresh install, every missing setting is added (your own lists — maps, quests, levels, events, rank ladders, shops — are not touched), empty values where `false` should be get `false` again, the old `coinflip:` section is removed. Your values are kept; a copy of every changed file is saved as `*.before-1.4.1`.
 
 <a id="v150"></a>
 ## New in 1.5.0: orders, market, shops, seller chest, paid commands, votes
@@ -1112,7 +1112,7 @@ Discounts don't add up: the biggest of the sale, the item of the day, the rank d
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | How fast the price returns to the base; random movement per hour. |
 | `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Daily market earnings per player (permission ladder, 0 — no limit); the most items per trade. |
 | `market.per-map / disabled-maps` | `true / [hub]` | Own prices on every map; maps without the market. |
-| `exchange-market.yml`: `goods` | `auto` | Goods: `auto`, a number or `{price, min-percent, max-percent, step}`. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Goods: `auto`, a number or `{price, min-percent, max-percent, step}`. |
 | `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Showcase above the chest: on/off, price label, hide empty shops, height, size, view distance. |
 | `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleport from `/findshop` (also needs the permission); cooldown. |
 | `player-shops.show-coordinates / my-command` | `true / myshops` | Coordinates in `/findshop`; the command with your own shops. |
@@ -1134,9 +1134,72 @@ Discounts don't add up: the biggest of the sale, the item of the day, the rank d
 | `dupe-watch.freeze / mark-items.enabled` | `false / false` | Freeze the player's money on an alert; hidden numbers on unstackable valuables. |
 | `income-tax.types` | `[…, JOB, CHEST_SELL]` | Taxed income now includes job pay and the seller chest (added to your list automatically). |
 
+<a id="v151"></a>
+## New in 1.5.1: achievements, collections, contracts, live auction, gifts, wipe
+
+[Achievements](GUIDE.md#achievements) · [Collections](GUIDE.md#collections) · [Server contracts](GUIDE.md#contracts) · [Live auction](GUIDE.md#live-auction) · [My stats](GUIDE.md#my-stats) · [Gifts from the donation shop](GUIDE.md#gifts) · [Cases with the mouse](GUIDE.md#case-editor) · [Checking the settings](GUIDE.md#doctor) · [Shops from ShopGUI+ and EconomyShopGUI](GUIDE.md#shop-import) · [Managing from the site and the Discord report](GUIDE.md#web-manage) · [Scheduled money wipe](GUIDE.md#wipe-schedule) · [Files in folders, holograms, placeholders](GUIDE.md#v151-files)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `orders.enabled / command / aliases` | `true / orders / [order]` | On/off, the command and its aliases. |
+| `orders.currencies / disabled-maps` | `[dollars, rubies] / [hub]` | Currencies an order may use; maps without orders. |
+| `orders.duration-hours / max-amount` | `168 / 2304` | Hours until an order closes and the money returns; the most items in one order. |
+| `orders.tax / limits` | `5 / 5` | Seller's tax, % and how many orders at once — permission ladders. |
+| `orders.announce / blacklist` | `false / []` | Announce new orders to the map; items that can't be ordered. |
+| `auction.price-history.enabled / days` | `true / 30` | Price history in `/ah`; how many days are kept. |
+| `market.sell-price-multiplier` | `1.65` | Base price of `auto` goods = `/sell` price × this number. Lower than 1.5 may let players resell at a profit. |
+| `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | How far the price may move from the base; the gap between the buy and sell price. |
+| `market.step / move-percent` | `256 / 5` | How many items move the price and by how many %. |
+| `market.recover-percent-per-hour / noise-percent` | `5 / 1` | How fast the price returns to the base; random movement per hour. |
+| `market.daily-sell-limit / max-per-trade` | `20000 / 2304` | Daily market earnings per player (permission ladder, 0 — no limit); the most items per trade. |
+| `market.per-map / disabled-maps` | `true / [hub]` | Own prices on every map; maps without the market. |
+| `shops/exchange-market.yml`: `goods` | `auto` | Goods: `auto`, a number or `{price, min-percent, max-percent, step}`. |
+| `player-shops.showcase.enabled / text / hide-empty / height / scale / view-range` | `true / true / true / 1.35 / 0.5 / 0.4` | Showcase above the chest: on/off, price label, hide empty shops, height, size, view distance. |
+| `player-shops.teleport.enabled / cooldown-seconds` | `false / 60` | Teleport from `/findshop` (also needs the permission); cooldown. |
+| `player-shops.show-coordinates / my-command` | `true / myshops` | Coordinates in `/findshop`; the command with your own shops. |
+| `player-shops.server-signs` | `true` | Show server `[Buy]` / `[Sell]` signs in `/findshop`, marked "Server shop". |
+| `sell-chests.daily-limit` | `10000` | Hard daily money limit shared by all chests and the wand of a player. There is no "unlimited". |
+| `sell-chests.chest.interval-seconds / price-percent / max-per-player / price` | `60 / 100 / 3 / 25000` | How often the chest sells, % of the `/sell` price, chests per player, price of `/sellchest buy` (0 — not sold). |
+| `sell-chests.wand.material / uses / price-percent / price` | `BLAZE_ROD / 50 / 100 / 15000` | Wand item, uses (0 — unlimited), % of the `/sell` price, price of `/sellwand buy`. |
+| `sell-chests.wand.claims` | `owner` | Where the wand works inside claims: `owner`, `members`, `never`, `any`. |
+| `sell-chests.use-boosters` | `false` | Whether boosters and events raise this income (the limit stays). |
+| `command-costs.commands.<command>` | `0` | Price of a command: `0` — free, `50`, `"5 rubies"`; `"kit vip"` — only with this argument. |
+| `command-costs.confirm-from / notify / to-treasury` | `0 / true / true` | From which price to ask for a repeat (0 — never); tell what was charged; put the money into the treasury. |
+| `votes.money / currency / commands` | `250 / "" / []` | Money and console commands for every vote. |
+| `votes.streak / party` | `3, 7 / 50` | Gifts for days in a row; a shared goal for everyone online. |
+| `votes.sites / hub-reward-map / max-pending` | `[] / "" / 30` | Sites in `/vote`; the map for dollars from the hub; how many votes wait for an offline player. |
+| `auto-balance.enabled / report-only` | `false / false` | Off by default; `report-only: true` — only a report, nothing changes. |
+| `auto-balance.target-growth-percent / tolerance-percent / max-step-percent / min-percent / max-percent` | `1 / 0.5 / 5 / 60 / 130` | Growth goal, % a day; allowed deviation; the biggest step a day; limits of the income change. |
+| `auto-balance.apply-to / days / hour` | `[sell, jobs, earnings] / 3 / 5` | What it changes; over how many days growth is measured; the hour of the check. |
+| `dupe-watch.items / interval-minutes` | `DIAMOND: 192… / 2` | How many items "from nowhere" cause an alert; how often to check. |
+| `dupe-watch.freeze / mark-items.enabled` | `false / false` | Freeze the player's money on an alert; hidden numbers on unstackable valuables. |
+| `income-tax.types` | `[…, JOB, CHEST_SELL]` | Taxed income now includes job pay and the seller chest (added to your list automatically). |
+| `achievements.enabled / command / aliases / disabled-maps` | `true / achievements / [ach] / [hub]` | On/off, the command, aliases, maps where nothing counts. The list is in `game/achievements.yml`. |
+| `achievements.broadcast / reset-on-wipe` | `true / false` | Tell the map's players about an achievement; start over after that map's money wipe. |
+| `collections.*` | `[hub]` | The same for collections. The list is in `game/collections.yml`. |
+| `contracts.enabled / command / disabled-maps / max-active` | `true / contracts / [hub] / 3` | On/off, the command, maps without contracts, how many contracts a map may have at once. |
+| `contracts.auto.enabled / pause-minutes / min-players` | `true / 60 / 1` | Start random presets by themselves; the break between contracts; how many players must be on the map. |
+| `contracts.auto-reward-multiplier` | `1.5` | An `auto` reward = the `/sell` price × amount × this number. |
+| `contracts.pay-partial / bonus-min-percent` | `true / 5` | Pay for the handed-in part when time is up; the least part, %, for items and commands of the reward. |
+| `contracts.max-share-percent / announce / warn-minutes` | `100 / true / 60` | The most one player may hand in, %; messages in chat; the reminder before the end. |
+| `auction.live.enabled / command / aliases` | `true / bid / [liveauction]` | On/off, the command for bids, aliases. |
+| `auction.live.maps / disabled-maps / currency` | `[] / [hub] / ""` | Where the live auction may be held; the bid currency (empty — primary). |
+| `auction.live.every-minutes / min-players / duration-seconds` | `60 / 2 / 120` | How often; how many players a map needs; how long it lasts. |
+| `auction.live.step-percent / extend-seconds / announce-everywhere` | `5 / 10 / true` | The bid step; how much a late bid extends the auction; tell players of other maps. |
+| `auction.live.bids-from-hub` | `true` | The window opens with `/bid` or a click on the hologram: bid buttons (the smallest, +10%, +25%, +50%) and your own sum. You can bid from the hub too (`auction.live.bids-from-hub`): the money is taken from the auction's map, the prize is handed over as soon as the winner enters that map. |
+| `my-stats.enabled / command / aliases` | `true / mystats / [moneystats]` | On/off, the command, aliases. |
+| `donation-shop.gifts.enabled / not-for-gift` | `true / []` | Gifts in the donation shop; ids of items that can't be gifts. |
+| `web-panel.manage.enabled` | `false` | Changes through the web panel. Off by default. |
+| `web-panel.manage.money / prices / features / max-amount` | `true / true / true / 1000000` | What may be changed from the site; the most one operation may give (0 — no limit). |
+| `daily-report.enabled / at / currencies / top` | `false / 21:00 / [] / 3` | The Discord report: off by default, the time, currencies (empty — all), how many of the richest. |
+| `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | Off by default; the date: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; the maps. |
+| `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | The currency (empty — primary); how much everyone keeps; warnings, minutes before. |
+| `wipe-schedule.rewards` | `1, 2, 3` | Prizes by place: `money`, `currency`, `items`, `commands`, `text`. |
+| `seasons.clear-frozen` | `true` | Before any wipe return money from orders, bids, deposits and bounties, void old banknotes. |
+
 <a id="prices-and-shop"></a>
-## prices.yml and shop.yml
+## shops/prices.yml and shops/shop.yml
 
-**prices.yml** — `default:` prices on every map (`WHEAT: 2`); `maps: <map>:` own prices for a map, `0` — not bought there. Items not listed are not bought. Names: Minecraft materials.
+**shops/prices.yml** — `default:` prices on every map (`WHEAT: 2`); `maps: <map>:` own prices for a map, `0` — not bought there. Items not listed are not bought. Names: Minecraft materials.
 
-**shop.yml** — `rows` of the menu, then `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (who may buy), `once` (`true` — one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`). Since 1.3.4 the same is grouped by map under `shops.<map>` (`hub`, `default`, your own), with `title`, `rows` and `delivery` (`map` / `now`) per shop; an item can override `delivery`. Since 1.3.5: shops with any name (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) and item fields `permission-name`, `owned-permission`, `discounts` — see the guide.
+**shops/shop.yml** — `rows` of the menu, then `items.<id>`: `slot`, `icon`, `name`, `lore`, `price`, `currency` (`""` — `donation-shop.currency`), `commands` (console, `%player%`), `permission` (who may buy), `once` (`true` — one purchase per player). Texts in the player's language: `{t:key}` — a line from `lang/*.yml`, `{key:<template>}` — the name of that case's key. The case keys in the shop are item keys (`... 1 item`). Since 1.3.4 the same is grouped by map under `shops.<map>` (`hub`, `default`, your own), with `title`, `rows` and `delivery` (`map` / `now`) per shop; an item can override `delivery`. Since 1.3.5: shops with any name (`map:`, `permission`, `permission-name`, `hide-locked`, `discounts`) and item fields `permission-name`, `owned-permission`, `discounts` — see the guide.

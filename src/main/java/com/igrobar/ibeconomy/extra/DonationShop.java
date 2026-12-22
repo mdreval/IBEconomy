@@ -99,7 +99,7 @@ public final class DonationShop extends Feature implements Listener {
 
     @Override
     protected void reloaded() {
-        File file = new File(this.plugin.getDataFolder(), "shop.yml");
+        File file = this.plugin.file("shop.yml");
         // старый shop.yml (до 1.3.4) переводится в магазины по картам один раз / an old shop.yml becomes per-map shops once
         if (file.isFile()) {
             try (java.io.InputStream defaults = this.plugin.getResource("shop.yml")) {
@@ -121,7 +121,7 @@ public final class DonationShop extends Feature implements Listener {
             return;
         }
         if (!file.exists() && this.plugin.getResource("shop.yml") != null) {
-            this.plugin.saveResource("shop.yml", false);
+            this.plugin.saveFile("shop.yml");
         }
         this.shop = YamlConfiguration.loadConfiguration(file);
     }
@@ -168,7 +168,7 @@ public final class DonationShop extends Feature implements Listener {
         String head = "  default:\n    title: \"" + title.replace("\\", "\\\\").replace("\"", "\\\"") + "\"\n    rows: "
                 + Math.max(1, Math.min(6, old.getInt("rows", 3))) + "\n    delivery: map\n    items:\n";
         String updated = template.substring(0, start + 1) + head + body + (end < 0 ? "" : template.substring(end + 1));
-        java.nio.file.Files.copy(file.toPath(), new File(file.getParentFile(), "shop-old.yml").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        java.nio.file.Files.copy(file.toPath(), com.igrobar.ibeconomy.config.PluginFiles.file(file.getParentFile().getParentFile(), "shop-old.yml").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         java.nio.file.Files.writeString(file.toPath(), updated, java.nio.charset.StandardCharsets.UTF_8);
         return true;
     }
@@ -604,7 +604,7 @@ public final class DonationShop extends Feature implements Listener {
      * Текст на языке игрока: {t:ключ} — строка из lang, {key:шаблон} — название ключа от кейса.
      * Text in the player's language: {t:key} — a lang line, {key:template} — the case key name.
      */
-    String localize(String text, Player player) {
+    String localize(String text, CommandSender player) {
         if (text == null) {
             return "";
         }
@@ -808,7 +808,16 @@ public final class DonationShop extends Feature implements Listener {
             } else if (done) {
                 lore.add(this.plugin.lang().get(player, "shop-bought-lore"));
             }
+            Gifts gifts = this.plugin.extras().gifts();
+            boolean gift = !soldOut && !locked && gifts.allowed(offer.id());
+            if (gift) {
+                lore.add(this.plugin.lang().get(player, "gift-lore"));
+            }
             menu.set(offer.slot(), Menu.item(offer.icon(), this.localize(offer.name(), player), lore), click -> {
+                if (gift && click.right()) {
+                    gifts.choose(click.player(), shop, offer, price, 0);
+                    return;
+                }
                 if (soldOut) {
                     this.send(click.player(), "shop-sold-out-msg");
                 } else if (locked) {
@@ -836,7 +845,10 @@ public final class DonationShop extends Feature implements Listener {
         Currency currency = this.currency(offer.currency().isBlank() ? null : offer.currency());
         String description = this.plugin.lang().get(player, "shop-confirm", "%item%", this.localize(offer.name(), player), "%price%", currency.format(price));
         player.closeInventory();
-        ConfirmMenu.open(this.plugin, player, description, () -> this.plugin.tasks().async(() -> this.pay(player, shop, offer, currency, price)));
+        // 1.5.1: рядом с «да» — кнопка «Подарить другу» / next to "yes" — the "Give to a friend" button
+        Gifts gifts = this.plugin.extras().gifts();
+        ConfirmMenu.open(this.plugin, player, description, () -> this.plugin.tasks().async(() -> this.pay(player, shop, offer, currency, price)),
+                gifts.allowed(offer.id()) ? () -> this.plugin.tasks().player(player, () -> gifts.choose(player, shop, offer, price, 0)) : null);
     }
 
     /**
@@ -904,7 +916,7 @@ public final class DonationShop extends Feature implements Listener {
         this.run(name, player.getUniqueId(), offer.commands());
     }
 
-    private void run(String name, java.util.UUID uuid, List<String> commands) {
+    void run(String name, java.util.UUID uuid, List<String> commands) {
         this.plugin.tasks().global(() -> {
             for (String command : commands) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", name).replace("%uuid%", uuid.toString()));

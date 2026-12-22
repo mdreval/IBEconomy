@@ -25,7 +25,7 @@ public final class Menu implements MenuHolder {
     private final Inventory inventory;
     private final Map<Integer, Consumer<Click>> actions = new HashMap<>();
     private Consumer<Player> onClose;
-    /** 1.4.4: кнопка «Главное меню» внизу слева, если ячейка свободна. / The Main menu button bottom-left if the slot is free. */
+    /** 1.4.4: кнопки возврата внизу слева, если есть место. / The way-back buttons bottom-left if there is room. */
     private boolean home = true;
 
     public Menu(int rows, String title) {
@@ -61,17 +61,95 @@ public final class Menu implements MenuHolder {
         return this;
     }
 
+    private boolean framed;
+    private boolean admin;
+    private int[] backSlots;
+
+    /** 1.5.1: рамка из стекла — кнопки возврата встают на её место внизу. / A glass frame — the way-back buttons replace its bottom row. */
+    public Menu framed() {
+        this.framed = true;
+        return this;
+    }
+
+    /** 1.5.1: меню админа — назад в раздел админа. / An admin menu — back to the admin section. */
+    public Menu admin() {
+        this.admin = true;
+        return this;
+    }
+
+    /** 1.5.1: свои места для кнопок возврата. / Own slots for the way-back buttons. */
+    public Menu backAt(int... slots) {
+        this.backSlots = slots;
+        return this;
+    }
+
+    private boolean free(int slot) {
+        ItemStack current = this.inventory.getItem(slot);
+        return current == null || current.getType() == Material.AIR ? !this.actions.containsKey(slot)
+                : this.framed && current.getType().name().endsWith("_STAINED_GLASS_PANE");
+    }
+
+    /** Есть своя «Назад» — это подменю. / It has its own Back — a submenu. */
+    private boolean submenu(IBEconomy plugin, Player player) {
+        List<String> names = List.of(plugin.lang().get(player, "ah-back"), plugin.lang().get(player, "menu-back"));
+        for (ItemStack item : this.inventory.getContents()) {
+            if (item != null && item.hasItemMeta() && item.getItemMeta().hasDisplayName() && names.contains(item.getItemMeta().getDisplayName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void ways(Player player) {
+        IBEconomy plugin = org.bukkit.plugin.java.JavaPlugin.getPlugin(IBEconomy.class);
+        if (this.submenu(plugin, player)) {
+            return;
+        }
+        int first = this.inventory.getSize() - 9;
+        int[] slots = this.backSlots != null ? this.backSlots : this.framed ? java.util.stream.IntStream.range(first, first + 9).toArray() : new int[] {first};
+        int next = 0;
+        for (MainMenu.Way way : MainMenu.ways(plugin, player, this.admin)) {
+            while (next < slots.length && !this.free(slots[next])) {
+                next++;
+            }
+            if (next >= slots.length) {
+                return;
+            }
+            this.set(slots[next++], way.item(), click -> MainMenu.go(plugin, click.player(), way));
+        }
+    }
+
+    private Consumer<ItemStack> onInventory;
+
+    /** 1.5.1: клик по вещи в своём инвентаре (сама вещь остаётся). / A click on an item in the player's own inventory (it stays). */
+    public Menu onInventory(Consumer<ItemStack> action) {
+        this.onInventory = action;
+        return this;
+    }
+
+    public void inventoryClick(ItemStack item) {
+        if (this.onInventory != null && item != null && !item.getType().isAir()) {
+            this.onInventory.accept(item);
+        }
+    }
+
+    /** Свечение, как у зачарованного. / A glow, like an enchanted item. */
+    public static ItemStack glow(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            org.bukkit.enchantments.Enchantment any = org.bukkit.enchantments.Enchantment.getByKey(org.bukkit.NamespacedKey.minecraft("unbreaking"));
+            if (any != null) {
+                meta.addEnchant(any, 1, true);
+            }
+            meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS, org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     public void open(Player player) {
         if (this.home && this.inventory.getSize() >= 18) {
-            int slot = this.inventory.getSize() - 9;
-            ItemStack current = this.inventory.getItem(slot);
-            if ((current == null || current.getType() == Material.AIR) && !this.actions.containsKey(slot)) {
-                IBEconomy plugin = org.bukkit.plugin.java.JavaPlugin.getPlugin(IBEconomy.class);
-                ItemStack item = MainMenu.homeItem(plugin, player);
-                if (item != null) {
-                    this.set(slot, item, click -> MainMenu.goHome(plugin, click.player()));
-                }
-            }
+            this.ways(player);
         }
         player.openInventory(this.inventory);
     }

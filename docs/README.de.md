@@ -47,6 +47,17 @@ Jede Funktion hat ihr eigenes `enabled: true/false` in `config.yml`. Klicke auf 
 | **[Auktion und Post](GUIDE.de.md#auction)** | `/ah` pro Karte für Dollar oder Rubine, Gebote mit Anti-Snipe, Limit und Steuer nach Rang, `/mail` und Pakete |
 | **[Aufgaben, Saisonpass, Events](GUIDE.de.md#quests)** | [Tägliche und wöchentliche Aufgaben](GUIDE.de.md#quests) · [Saisonpass (Gratis- und VIP-Zweig)](GUIDE.de.md#season-pass) · [Wirtschafts-Events nach Zeitplan](GUIDE.de.md#economy-events) |
 | **[Menüs, Berufe, Booster, Statuen (1.4.5)](GUIDE.de.md#custom-menus)** | [Eigene Menüs — DeluxeMenus-Dateien funktionieren unverändert](GUIDE.de.md#custom-menus) · [Berufe mit NPC-Einstellung](GUIDE.de.md#jobs) · [Booster ×2](GUIDE.de.md#boosters) · [Top-Statuen](GUIDE.de.md#top-statues) · [Menü-Gegenstände](GUIDE.de.md#menu-items) · [Menü-Argumente · [connect]](GUIDE.de.md#custom-menus) · [Kits beim Betreten](GUIDE.de.md#join-kits) |
+| **[Erfolge (1.5.1)](GUIDE.de.md#achievements)** | Zehn fertige Ziele mit Geld, Schlüsseln und Titel, eigener Fortschritt je Karte |
+| **[Sammlungen (1.5.1)](GUIDE.de.md#collections)** | Fisch, Erze oder Blumen abgeben — Geld und Schlüssel; fertig für Anarchy und Survival |
+| **[Server-Aufträge (1.5.1)](GUIDE.de.md#contracts)** | „5000 Eisen in 24 Stunden“: die ganze Karte zusammen, Belohnung nach Anteil |
+| **[Live-Auktion (1.5.1)](GUIDE.de.md#live-auction)** | Stündlich ein seltenes Los vom Server, Gebote im Chat, überbotenes Geld kommt sofort zurück |
+| **[Meine Statistik (1.5.1)](GUIDE.de.md#my-stats)** | Woher das Geld eines Spielers kam und wohin es ging, mit Balken |
+| **[Geschenke aus dem Donation-Shop (1.5.1)](GUIDE.de.md#gifts)** | Eine Ware für einen Freund kaufen, auch wenn er offline ist |
+| **[Kisten per Maus (1.5.1)](GUIDE.de.md#case-editor)** | Preise, Chancen und Seltenheit per Klick, eigene Preise je Karte |
+| **[Einstellungen prüfen (1.5.1)](GUIDE.de.md#doctor)** | Findet Geldschleifen, Welten ohne Karte und kaputte Preise; ändert nichts |
+| **[Shops aus ShopGUI+ und EconomyShopGUI (1.5.1)](GUIDE.de.md#shop-import)** | Ein Befehl macht aus deren Shops Menüs, mit Vorschau |
+| **[Verwaltung über die Website und Discord-Bericht (1.5.1)](GUIDE.de.md#web-manage)** | Geld, Preise und Funktionen über die Website; Tagesübersicht in Discord. Standardmäßig aus |
+| **[Geplanter Geld-Wipe (1.5.1)](GUIDE.de.md#wipe-schedule)** | Wipe nach Datum mit Warnungen, gespeicherter Saison und Preisen. Standardmäßig aus |
 | **[Einrichtungsassistent (1.5.0)](GUIDE.de.md#setup-wizard)** | Sieben Fragen per Maus für einen neuen Server; bis „Fertig“ ändert sich nichts |
 | **[Editor im Spiel (1.5.0)](GUIDE.de.md#editor)** | Preise, Händlerwaren, Kits, kostenpflichtige Befehle und Funktionen per Maus, ohne yml |
 | **[Kaufgesuche (1.5.0)](GUIDE.de.md#orders)** | Spieler schreiben, was sie zu welchem Preis brauchen; Geld eingefroren, Teillieferung, Ware in `/mail` |
@@ -61,9 +72,14 @@ Jede Funktion hat ihr eigenes `enabled: true/false` in `config.yml`. Klicke auf 
 ## Screenshots
 
 <details>
-<summary><b>72 Screenshots anzeigen</b></summary>
+<summary><b>77 Screenshots anzeigen</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-achievements-collections.png"><img src="images/gallery/1.5.1-achievements-collections.png" width="560"></a><br><sub>Erfolge und Sammlungen (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-contracts-auction.png"><img src="images/gallery/1.5.1-contracts-auction.png" width="560"></a><br><sub>Verträge, Live-Auktion, Geschenke (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-holograms.png"><img src="images/gallery/1.5.1-holograms.png" width="560"></a><br><sub>Hologramme: Verträge, Erfolge, Live-Auktion (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-case-editor.png"><img src="images/gallery/1.5.1-case-editor.png" width="560"></a><br><sub>Editor und Kisten mit der Maus (1.5.1)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-stats.png"><img src="images/gallery/1.5.1-stats.png" width="560"></a><br><sub>Meine Statistik: Tag, Woche, Monat (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Einrichtungsassistent, Editor im Spiel, Funktionsschalter, Kits, kostenpflichtige Befehle (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Börse, Kaufgesuche, Spielershop-Suche, Preisverlauf und Shop-Vitrine (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Hologramme: Marktpreise und Kaufgesuche einer Karte, auch vom Hub aus (1.5.0)</sub></td></tr>
@@ -187,6 +203,11 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Dein Limit und deine Truhen · Truhe oder Stab kaufen | `ibeconomy.sellchest` |
 | `/cmdprices` |  | Kostenpflichtige Befehle und Preise | `ibeconomy.commandcost.list` |
 | `/vote` · `/vote top` |  | Abstimmungsseiten, deine Stimmen · die Besten | `ibeconomy.vote` |
+| `/achievements [map]` | `ach` | Ziele mit Belohnung auf deiner Karte | `ibeconomy.achievements` |
+| `/collections [map]` | `collection` | Sammlungen deiner Karte: Items abgeben | `ibeconomy.collections` |
+| `/contracts [map]` | `contract` | Server-Aufträge deiner Karte | `ibeconomy.contracts` |
+| `/bid` · `/bid <amount>` | `liveauction` | Live-Auktion: öffnen, bieten | `ibeconomy.auction.live` |
+| `/mystats [day\|week\|month] [map]` | `moneystats` | Deine Einnahmen und Ausgaben mit Balken | `ibeconomy.mystats` |
 | `/quests` | `tasks` | Tägliche und wöchentliche Aufgaben | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Saisonpass | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Wirtschafts-Events: laufend, Zeitplan, Boni | `ibeconomy.events` |
@@ -208,6 +229,8 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 | `/ibeconomy reset <Währung> <Karte\|all> <Betrag> [--force]` | Wipe einer Währung auf einer Karte. Geschützte Währungen brauchen `--force` |
 | `/ibeconomy startbalance <Währung> <Karte> <Betrag\|default>` | Startguthaben für neue Spieler auf einer Karte |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Kontostände importieren (CMI, XConomy und TNE aus ihrer SQLite-Datenbank) |
+| `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Auftrag oder Live-Auktion starten/stoppen; Erfolge zurücksetzen |
+| `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Einstellungen prüfen; Wirtschaftsbericht; Shops importieren |
 | `/ibeconomy hide\|unhide <Spieler>` | Spieler in der Bestenliste ausblenden |
 | `/ibeconomy menu` | Admin-Menü: Spieler → Kontostände, Klick zum Geben oder Nehmen; „← Zurück“ führt zur Spielerliste; die Karten-Taste wählt, wohin Dollar gehen (nie in den Hub) |
 | `/ibeconomy update` | Sofort nach einer neuen Version suchen |
@@ -227,7 +250,7 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 | `/lottery draw` | Lotterie jetzt ziehen |
 | `/loan info <Spieler>` · `forgive <Spieler>` | Kredit eines Spielers ansehen oder erlassen |
 | `/ibeconomy open <Spieler> <Aktion>` | Menü für einen Spieler öffnen: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<Spiel>`, `command:...` und mehr (NPCs anderer Plugins, Knöpfe) |
-| `/ibholo create [Name] <Vorlage> [Argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramme aus 25 Vorlagen: Tops, Mine, Ziel, Lotterie, Staatskasse, Event, Infotafel, persönlicher Kontostand, Knöpfe; Animationen, Größe, Hintergrund, Klick-Aktion (auch `/ibe holo`) |
+| `/ibholo create [Name] <Vorlage> [Argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramme aus 45 Vorlagen: Tops, Mine, Ziel, Lotterie, Staatskasse, Event, Infotafel, persönlicher Kontostand, Knöpfe; Animationen, Größe, Hintergrund, Klick-Aktion (auch `/ibe holo`) |
 | `/ibtrader create <id> [Vorlage\|Mob] [Karte]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-Händler: Laden für Geld, Dorfbewohner-Fenster, Angestellte, die Menüs öffnen |
 | `/ibcase create <id> <template> [Karte]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Kisten: auf einen Block setzen, Schlüssel und Totems geben, Preise hinzufügen |
 | `/slots create <id>` · `delete <id>` · `list` | Spielautomaten: der angesehene Block wird zum Automaten |
@@ -235,7 +258,7 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 | `/ibeconomy reset ...` (1.2.0) | Vor dem Wipe: Backup aller Kontostände und die Rangliste der Karte als Saison |
 | `/realty add <Region> sale <Preis> [Währung] [Welt]` · `add <Region> rent <Preis> <Tage> ...` · `remove\|free <Region>` · `cleanup [180] [map] [confirm]` | WorldGuard-Regionen anbieten, entfernen, räumen |
 | `/ibmine wand\|pos1\|pos2\|create\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Minen, die sich auffüllen |
-| `/goal create <id> <Betrag> [Name]` · `addcmd <id> <Befehl>` · `clearcmd` · `delete` · `reset <Ziel>` | Serverziel im Spiel starten (goals.yml), Befehle hinzufügen, löschen, neu starten |
+| `/goal create <id> <Betrag> [Name]` · `addcmd <id> <Befehl>` · `clearcmd` · `delete` · `reset <Ziel>` | Serverziel im Spiel starten (game/goals.yml), Befehle hinzufügen, löschen, neu starten |
 | `/ah admin list [Spieler]` · `/ah admin remove <id>` · `/ah admin clear <Spieler>` | Auktionsangebote: Liste · eins entfernen · alle eines Spielers entfernen |
 | `/pass addxp <Spieler> <EP>` | Saisonpass-EP geben |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Einrichtungsassistent · Editor |
@@ -303,6 +326,8 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.casino` · `casino.<Spiel>` | alle | Das Casino-Menü und jedes Spiel (`coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`); das alte `ibeconomy.coinflip` gilt weiter |
 | `ibeconomy.casino.admin` | op | `/slots create\|delete` |
 | `ibeconomy.casino.unlimited` | niemand | Kein Tageslimit im Casino |
+| `ibeconomy.jobs.vip` | niemand | Mehr Berufe gleichzeitig |
+| `ibeconomy.dupewatch.bypass` | niemand | Wird von der Dupe-Überwachung nicht geprüft |
 | `ibeconomy.update.notify` | op | Beim Betreten über eine neue IB-Economy-Version informiert |
 | `ibeconomy.topup` | niemand | `ibtopup` von einem Spieler (nur mit `donations.console-only: false`); die Konsole braucht es nie |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | alle | Spielerbefehle von 1.2.0 und Verdienst |
@@ -326,6 +351,8 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.sellchest.admin` | op | Jede Verkaufstruhe geben, öffnen und abbauen |
 | `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | false | Alle Befehle kostenlos · ein Befehl kostenlos |
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Teststimmen · Auto-Balance · Dupe-Suche |
+| `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | alle | Befehle von 1.5.1 für Spieler |
+| `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Aufträge, Erfolge zurücksetzen, Statistik anderer |
 | `ibeconomy.quests` | alle | `/quests` |
 | `ibeconomy.pass` | alle | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -405,6 +432,16 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 | `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Verkaufstruhe: heute übrig, Limit, verkauft (auch `_formatted`, `_short`), Zahl der Truhen |
 | `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Stimmen · Tage in Folge · gemeinsames Ziel: jetzt, Ziel, übrig |
 | `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Preis eines Befehls · Einkommen nach Auto-Balance, % |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Deine Berufe · Stufe im Beruf · `true`, wenn du ihn hast |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Dein Booster, Restzeit · der serverweite · Gesamtmultiplikator |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Wartezeit für das Kit · `true`/`false` |
+| `%ibeco_daily_next_milestone%` | Der nächste Tag mit Serienbonus |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Erreichte Erfolge und Gesamtzahl; Karte am Ende — diese Karte |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | Der gewählte Titel |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Der erste laufende Auftrag: Item, abgegeben, Menge, Prozent, Zeit, Belohnung, dein Anteil (`mine`) |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Live-Auktion: Los, Gebot, Führender, Zeit, Karte, Zeit bis zur nächsten |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Geld für Tag, Woche oder Monat: `in`, `out`, `net` (auch `_formatted`, `_short`) |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Datum des nächsten geplanten Wipes und die Zeit bis dahin |
 
 Geld-Platzhalter akzeptieren auch `_formatted` und `_short` am Ende.
 
