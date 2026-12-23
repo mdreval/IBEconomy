@@ -43,6 +43,11 @@ public final class SellShop extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.sold.remove(uuid);
+    }
+
+    @Override
     protected String path() {
         return "sell";
     }
@@ -175,7 +180,7 @@ public final class SellShop extends Feature {
         double step = Math.max(1, this.config.getDouble("floating.step", 640));
         double drop = Math.max(0, this.config.getDouble("floating.drop-percent", 5)) / 100.0;
         double min = Math.max(0, Math.min(100, this.config.getDouble("floating.min-percent", 30))) / 100.0;
-        double sold = this.volume.getOrDefault(this.volumeKey(material, group), 0.0) + extra;
+        double sold = this.volumeOf(this.volumeKey(material, group)) + extra;
         return Math.max(min, 1.0 - sold / step * drop);
     }
 
@@ -185,11 +190,33 @@ public final class SellShop extends Feature {
         return base == null ? null : base.multiply(BigDecimal.valueOf(this.multiplier(material, group, 0)));
     }
 
+    /** 1.5.2: в сети — один объём на все серверы. / In a network — one volume for all servers. */
+    private NetVolume net;
+
+    private double volumeOf(String key) {
+        return this.net != null ? this.net.get(key) : this.volume.getOrDefault(key, 0.0);
+    }
+
+    private void sold(String key, double amount) {
+        if (this.net != null) {
+            this.net.add(key, amount);
+            return;
+        }
+        this.volume.merge(key, amount, Double::sum);
+        this.volumeChanged = true;
+    }
+
     private void loadVolume() {
         if (this.volumeLoaded) {
             return;
         }
         this.volumeLoaded = true;
+        if (this.network() != null) {
+            this.net = new NetVolume(this.plugin, this.shared("sell", NetVolume::write, NetVolume::read, () -> {
+            }));
+            this.joinNetwork(null, null, this.net.shared());
+            return;
+        }
         try {
             String saved = this.storage().getMeta("sell.volume");
             if ("@file".equals(saved)) {
@@ -225,6 +252,12 @@ public final class SellShop extends Feature {
         this.loadVolume();
         double recover = Math.max(0, Math.min(100, this.config.getDouble("floating.recover-percent-per-hour", 10))) / 100.0;
         double factor = Math.pow(1.0 - recover, 1.0 / 60.0);
+        if (this.net != null) {
+            if (recover > 0 && this.network() != null && this.network().lease("sell", 90_000L)) {
+                this.net.decay(sold -> sold * factor, 0.5);
+            }
+            return;
+        }
         this.volume.replaceAll((material, sold) -> sold * factor);
         this.volume.values().removeIf(sold -> sold < 0.5);
         if (this.volumeChanged || recover > 0) {
@@ -428,8 +461,7 @@ public final class SellShop extends Feature {
             total = total.add(price.multiply(BigDecimal.valueOf(amount)));
             count += amount;
             if (this.floating()) {
-                this.volume.merge(this.volumeKey(item.getType(), group), (double) amount, Double::sum);
-                this.volumeChanged = true;
+                this.sold(this.volumeKey(item.getType(), group), amount);
             }
             if (amount >= item.getAmount()) {
                 inventory.setItem(slot, null);
@@ -505,8 +537,7 @@ public final class SellShop extends Feature {
             total = total.add(price.multiply(BigDecimal.valueOf(amount)));
             count += amount;
             if (this.floating()) {
-                this.volume.merge(this.volumeKey(item.getType(), group), (double) amount, Double::sum);
-                this.volumeChanged = true;
+                this.sold(this.volumeKey(item.getType(), group), amount);
             }
             if (amount >= item.getAmount()) {
                 inventory.setItem(slot, null);
@@ -536,6 +567,7 @@ public final class SellShop extends Feature {
         BigDecimal money = currency.scale(total);
         String storage = currency.storageGroup(group);
         this.accounts().deposit(player.getUniqueId(), currency, storage, money, TxType.SELL, "sell", null, "sold " + count + " items");
+        this.soldToday(player.getUniqueId());
         Object[] state = this.sold.get(player.getUniqueId());
         if (state != null) {
             state[1] = ((BigDecimal) state[1]).add(money);

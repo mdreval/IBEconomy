@@ -29,7 +29,8 @@ public final class PluginFiles {
         put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml");
         put("data", "auction-data.yml", "auction-prices.yml", "market-data.yml", "orders-data.yml", "shops.yml", "traders-state.yml",
                 "menus-prices.yml", "sell-chests.yml", "sell-volume.txt", "boosters.yml", "casino-slots.yml", "heads.yml",
-                "contracts-data.yml", "live-auction-data.yml", "gifts.yml");
+                "contracts-data.yml", "live-auction-data.yml", "gifts.yml", "clans-data.yml", "clans-vaults.yml", "clans-log.yml");
+        put("clans", "clans.yml");
     }
 
     private PluginFiles() {
@@ -148,6 +149,7 @@ public final class PluginFiles {
                 shops/           prices.yml (/sell), shop.yml (донат-магазин / donation shop), traders.yml, traders-templates.yml (NPC),
                                  exchange-market.yml (/market), live-auction.yml (живые торги / live auction)
                 cases/           cases-templates.yml (призы кейсов / case prizes), cases.yml (где стоят / where they stand)
+                clans/           clans.yml (кланы: цены, роли, уровни, теги / clans: prices, roles, levels, tags)
                 holograms/       holograms-templates.yml (вид / look), holograms.yml, statues.yml (где стоят / where they stand)
                 game/            kits.yml, achievements.yml, collections.yml, contracts.yml, goals.yml, mines.yml
 

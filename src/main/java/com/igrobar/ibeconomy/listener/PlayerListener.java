@@ -36,6 +36,9 @@ public final class PlayerListener implements Listener {
             if (this.plugin.network() != null) {
                 // Игрок мог тратить деньги на другом сервере сети. / The player may have spent money on another server.
                 this.plugin.service().accounts().refresh(event.getUniqueId());
+                if (this.plugin.extras() != null) {
+                    this.plugin.extras().forget(event.getUniqueId());
+                }
                 if (this.plugin.bank() != null) {
                     this.plugin.bank().forget(event.getUniqueId());
                 }
@@ -52,6 +55,9 @@ public final class PlayerListener implements Listener {
         Account account = accounts.account(player.getUniqueId());
         long lastSeen = account.lastSeen();
         accounts.setOnline(player.getUniqueId(), player.getName(), true, this.plugin.service().groupOf(player));
+        if (this.plugin.network() != null) {
+            this.plugin.network().moved(player.getUniqueId(), this.plugin.service().groupOf(player));
+        }
         this.plugin.syncTopExempt(player);
         if (this.plugin.extras() != null) {
             this.plugin.extras().join(player);
@@ -79,6 +85,9 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorldChange(PlayerChangedWorldEvent event) {
         this.plugin.service().accounts().setGroup(event.getPlayer().getUniqueId(), this.plugin.service().groupOf(event.getPlayer()));
+        if (this.plugin.network() != null) {
+            this.plugin.network().moved(event.getPlayer().getUniqueId(), this.plugin.service().groupOf(event.getPlayer()));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -86,5 +95,14 @@ public final class PlayerListener implements Listener {
         Player player = event.getPlayer();
         this.plugin.service().accounts().setOnline(player.getUniqueId(), player.getName(), false, this.plugin.service().groupOf(player));
         this.plugin.tasks().async(() -> this.plugin.service().accounts().flush());
+        if (this.plugin.network() != null) {
+            // через секунду, когда всё об игроке записано: новый сервер перечитает его данные
+            // in a second, when everything about the player is saved: the new server re-reads their data
+            this.plugin.tasks().globalLater(() -> {
+                if (this.plugin.network() != null) {
+                    this.plugin.network().left(player.getUniqueId());
+                }
+            }, 20L);
+        }
     }
 }

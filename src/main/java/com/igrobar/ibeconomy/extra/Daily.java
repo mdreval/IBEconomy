@@ -28,6 +28,11 @@ public final class Daily extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.cache.remove(uuid);
+    }
+
+    @Override
     protected String path() {
         return "daily";
     }

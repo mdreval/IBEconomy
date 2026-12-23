@@ -120,6 +120,11 @@ public final class Guard {
         if (total.compareTo(limit) < 0) {
             return;
         }
+        // 1.5.2: взносы в клан — не доход игрока: счёт клана не проверяется и не замораживается
+        // 1.5.2: clan deposits are not a player's income: a clan account is neither reported nor frozen
+        if (this.plugin.extras() != null && this.plugin.extras().clanSystem() != null && this.plugin.extras().clanSystem().clanAccount(uuid)) {
+            return;
+        }
         Long last = this.lastAlert.get(key);
         if (last != null && last > now - window) {
             return;

@@ -35,6 +35,11 @@ public final class Subscriptions extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.next.keySet().removeIf(key -> key.startsWith(uuid + ":"));
+    }
+
+    @Override
     protected String path() {
         return "subscriptions";
     }

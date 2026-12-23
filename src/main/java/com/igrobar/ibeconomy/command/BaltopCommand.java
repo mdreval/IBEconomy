@@ -52,6 +52,10 @@ public final class BaltopCommand extends BaseCommand {
             } catch (NumberFormatException ignored) {
                 // не число
             }
+            if (plugin.service().groups().server(arg)) {
+                group = com.igrobar.ibeconomy.config.WorldGroups.SERVER; // 1.5.2: /baltop all — весь сервер / the whole server
+                continue;
+            }
             String resolved = plugin.service().groups().resolve(arg);
             if (resolved != null) {
                 group = resolved;
@@ -112,6 +116,7 @@ public final class BaltopCommand extends BaseCommand {
             options.addAll(this.currencyIds(sender));
         }
         options.addAll(this.plugin.service().groups().names());
+        options.add("all");
         options.add("-text");
         options.add("season");
         return options;

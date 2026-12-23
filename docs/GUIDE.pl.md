@@ -37,7 +37,8 @@ Każde ustawienie z wartością domyślną: <a href="CONFIG.pl.md"><b>poradnik k
 | **35. [Płatne komendy](#command-costs)** · **36. [Nagrody za głosy](#votes)** | **37. [Autobalans](#auto-balance)** | **38. [Wykrywanie dupe](#dupe-watch)** |
 | **39. [Osiągnięcia](#achievements)** · **40. [Kolekcje](#collections)** | **41. [Kontrakty serwera](#contracts)** · **42. [Aukcja na żywo](#live-auction)** | **43. [Moje statystyki](#my-stats)** · **44. [Prezenty ze sklepu dla wspierających](#gifts)** |
 | **45. [Skrzynki myszką](#case-editor)** · **46. [Sprawdzanie ustawień](#doctor)** | **47. [Sklepy z ShopGUI+ i EconomyShopGUI](#shop-import)** · **48. [Zarządzanie ze strony i raport na Discord](#web-manage)** | **49. [Zaplanowany wipe pieniędzy](#wipe-schedule)** · **50. [Pliki w folderach, hologramy, placeholdery](#v151-files)** |
-| **51. [Wszystkie komendy, uprawnienia i placeholdery](#all-lists)** | | |
+| **51. [Wszystkie komendy, uprawnienia i placeholdery](#all-lists)** | **52. [Rynek donatów, top zabójstw i czasu gry, napisy](#v152)** | **53. [Klany](#clan-system)** |
+| **54. [Wszystkie hologramy i ich komendy](#all-holograms)** | | |
 
 > [!TIP]
 > Każda funkcja ma swoją sekcję w `config.yml` z `enabled: true/false`. Zmień wartość, potem `/ibe reload`. Wyłączona funkcja nie rejestruje swoich komend.
@@ -89,15 +90,11 @@ Jedno ustawienie, `economy-provider`, decyduje, kto trzyma **główną** walutę
 <a id="network"></a>
 ### Sieć serwerów (BungeeCord, Velocity)
 
-Jeden serwer nic tu nie potrzebuje. Dla kilku serwerów ze wspólnymi pieniędzmi:
+Jeden serwer niczego tu nie potrzebuje. Jeśli mapy są na różnych serwerach (hub na jednym, Anarchia na drugim), pieniądze, aukcja, `/mail`, zamówienia, kontrakty, aukcja na żywo, ceny giełdy, prezenty i nagrody mogą być wspólne przez jedną bazę MySQL. Z hubu gracze oglądają aukcję i kontrakty każdej mapy, kupują i licytują; przedmiot czeka na swojej mapie.
 
-1. Utwórz bazę MySQL lub MariaDB.
-2. Na każdym serwerze: `storage.type: mysql` z tym samym połączeniem, `network.enabled: true` i własna `network.server-name`.
-3. Wszędzie te same pliki `currencies/` i `world-groups`.
-4. `network.run-global-tasks: true` na **dokładnie jednym** serwerze — on prowadzi podatki, loterię, lokaty i sprawdzanie pożyczek.
-5. Zrestartuj. `/ibe info` pokaże „Network: on".
+**[Szczegółowy poradnik sieci, krok po kroku](NETWORK.pl.md)**: skąd wziąć MySQL, co wpisać na każdym serwerze (gotowe przykłady dla hubu, Anarchii i Survivalu), jak przenieść stare dane, jak sprawdzić i co znaczą błędy.
 
-Każda zmiana salda to jedno atomowe polecenie w bazie, więc pieniądze nie giną i nie są wydawane dwa razy, nawet na dwóch serwerach jednocześnie. `sync: database` niczego nie wymaga, `sync: redis` — natychmiast. Na proxy nic się nie instaluje. → [Ustawienia](CONFIG.pl.md#basics)
+Sprawdzenie w grze: `/ibe network` pokazuje wszystkie serwery, `/ibe doctor` znajduje błędy. → [CONFIG](CONFIG.pl.md#basics)
 
 ---
 
@@ -527,13 +524,13 @@ top-rewards:
 
 Gracz stawia blok działki — wokół powstaje region WorldGuard z graczem jako właścicielem (priorytet 10). Każda mapa w `private-blocks.maps` ma własne ustawienia i światy; gdzie indziej blok jest zwykłym blokiem.
 
-<p align="center"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="640"></a><br><sub>Działki wszystkich rodzajów: właściciel, rozmiar, wytrzymałość w serduszkach, antyrajd, numer</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="640"></a><br><sub>Działki wszystkich rodzajów: właściciel, rozmiar, wytrzymałość w serduszkach, antyrajd, numer</sub></p>
 
 ### Anarchia i survival
 
 | | Anarchia | Survival |
 |---|---|---|
-| Rozmiar | sześcian: 5×5×5 ... 31×31×31 | cała wysokość świata |
+| Rozmiar | sześcian: 5×5×5 ... 71×71×71 | cała wysokość świata |
 | Wybuchy | TNT niszczy bloki w środku (rajdy) | w środku nic się nie niszczy |
 | Wytrzymałość | serduszka, każdy wybuch obok zabiera 1 | brak — działki są wieczne |
 | Alarm rajdu, tarcza, ukryta działka | włączone | wyłączone |
@@ -551,7 +548,9 @@ Blok jest środkiem. `size` to szerokość i długość: sam blok plus `(size �
 | złoty | 7 | 3 | 3 + 1 + 3 | 7×7×7 |
 | diamentowy | 11 | 5 | 5 + 1 + 5 | 11×11×11 |
 | szmaragdowy | 15 | 7 | 7 + 1 + 7 | 15×15×15 |
-| netherytowy | 31 | 15 | 15 + 1 + 15 | 31×31×31 |
+| netherytowy | 71 | 35 | 35 + 1 + 35 | 71×71×71 |
+
+**Standard od 1.5.2.** Bloki żelaza, złota, diamentu i szmaragdu nie są sprzedawane: wytwarza się je, wydobywa lub kupuje od graczy. Netheryt (71×71) można tylko kupić za 20 rubinów w `/privat shop`; wytworzony to zwykły blok. Mapy włączasz w `/ibe editor` → Funkcje → Prywaty: Anarchy / Survival. Nazwy światów są w `worlds`.
 
 `height: 0` — od bedrocka do nieba (survival). Możesz dodać własne rodzaje bloków z własnymi rozmiarami i cenami. Nowy rozmiar dotyczy nowych działek.
 
@@ -575,13 +574,14 @@ Blok jest środkiem. `size` to szerokość i długość: sam blok plus `(size �
 |---|---|
 | `/privat shield 6` | tarcza antyrajdowa: przez 6 godzin wybuchy nic nie robią (płatna, przerwa między tarczami) |
 | `/privat hide` | ukryta działka: hologram i informacje widzą tylko członkowie (za rubiny) |
+| `/privat holo off` · `on` | Usuń lub przywróć napis nad swoim blokiem. `/privat holo` — okno wyboru linii (właściciel, rozmiar, serca...) |
 | `/privat effects` | niewidzialność, odporność (rubiny), pośpiech, szybkość, regeneracja, widzenie w ciemności (pieniądze) — na 1 godzinę w działce |
 | `/privat add\|remove <gracz>` | członkowie |
 | `/phome [n]` · `/privat sethome` | teleport do własnej działki (5 s bez ruchu) |
-| `/privat shop` | kup bloki działek, np. w hubie anarchii |
+| `/privat shop` | kup bloki działek, np. w hubie anarchii. Z huba: wybierz mapę, blok czeka tam w `/mail` |
 | `/privat give <gracz> <rodzaj>` | admin: daj bloki działek |
 
-<p align="center"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="640"></a><br><sub>/privat shop · menu działki · tarcza antyrajdowa · komunikat wejścia i wyjścia</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>Sklep prywatów · menu prywatu · linie napisu · dostęp klanu · antyrajd</sub></p>
 
 ### Linie hologramu
 
@@ -882,6 +882,8 @@ Co 7 dni pobierze się 100$ z salda Survival i 50$ z salda Anarchy, niezależnie
 Wbudowane (TextDisplay, bez pluginu hologramów), dowolnie wiele, na każdej mapie. Stań w wybranym miejscu i wybierz szablon.
 
 <a id="hologram-templates"></a>
+
+➡ [Wszystkie hologramy i ich komendy](#all-holograms)
 **Szablony** — `/ibholo templates` pokaże wszystkie:
 
 | Szablon | Co pokazuje | Przykład |
@@ -1622,8 +1624,8 @@ Weź przedmiot do ręki i napisz:
 |---|---|
 | `/ah sell 500` | Przedmiot wystawiony za 500 pierwszej waluty z `currencies` (dolary) na `duration-hours` (48 h). |
 | `/ah sell 500 32` | Tylko 32 sztuki ze stosu w ręce. |
-| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | Za rubiny (dowolna waluta z `auction.currencies`). |
-| `/ah bid 1000` · `/ah bid 10 rubies` | Licytacja: cena startowa 1000, trwa `bid-duration-hours` (24 h). |
+| `/dmarket sell 40` · `/dmarket sell 40 16` | [Wystaw przedmiot z ręki za rubiny](#donation-market) |
+| `/ah bid 1000` | Licytacja: cena startowa 1000, trwa `bid-duration-hours` (24 h). |
 
 - **Cena** — od `price-limits.<waluta>.min` do `max` (`0` — bez limitu).
 - **Opłata za wystawienie** `listing-fee-percent` (domyślnie 0) płacona przy wystawieniu i zmianie ceny; idzie do skarbca.
@@ -1874,6 +1876,8 @@ Hologram `/ibholo create eco-event` — trwające wydarzenie i jego czas albo na
 ## 22. Menu główne
 
 `/ibmenu` otwiera wszystkie funkcje w jednym oknie: bank, lokaty, przelew, historia, sklep, aukcja, zadania, przepustka sezonowa, kasyno, top, nagroda dzienna, poczta, nieruchomości, wymiana, nagrody za głowę, loteria. Na górze saldo i mapa; przyciski wyłączonych funkcji są ukryte. Też w menu: ubezpieczenie, wspólne konta, cele, /sell, wydarzenia, pieniądze między mapami, polecenia, nagrody topu, galeria sław.
+
+<p align="center"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" alt="Menu /ibmenu, obie strony" width="800"></a><br><sub>Menu <code>/ibmenu</code>, obie strony</sub></p>
 
 **Co widzą gracze**
 - **Serwer i klient 1.21.6 lub nowsze** — prawdziwe okno Minecrafta (dialog) z przyciskami w kolumnach. **Przelej pieniądze** otwiera formularz z polami „Nick gracza” i „Kwota” oraz przyciskiem **Potwierdź**. Paczka zasobów nie jest potrzebna.
@@ -3003,6 +3007,17 @@ contracts:
 - Czas minął? Oddana część jest opłacana (`pay-partial`). Kontrakt zatrzymany przez admina opłaca się tak samo.
 - Gracze: klik — oddaj 64, Shift+klik — wszystko. `max-share-percent: 40` nie pozwoli jednemu graczowi zrobić całości.
 
+**Przykład: kto pierwszy, ten bierze nagrodę.** Admin chce zaklętą księgę Ostrość V i daje za nią 50 000:
+
+1. Włóż do ekwipunku dokładnie taką księgę — to wzór, zostaje u ciebie.
+2. `/ibe editor` → Kontrakty → Nowy kontrakt → klik na księgę w swoim ekwipunku.
+3. Ilość — Shift+klik → `1`. Podaj godziny, mapę i nagrodę `50000`.
+4. „Uruchom teraz”. Kto pierwszy odda księgę w `/contracts`, dostaje całą nagrodę.
+
+Rzecz musi się zgadzać dokładnie: księga z Ostrością V i jeszcze jednym zaklęciem nie pasuje. Oddana rzecz znika. Takiej rzeczy nie da się zapisać jako szablonu, można tylko zacząć od razu.
+
+**Chcesz dostać rzecz dla siebie albo zapłacić rubinami?** To [zamówienie](#orders): weź wzór do ręki i wpisz `/orders create hand 1 100 rubies`. 100 rubinów zostanie pobranych i poczeka; pierwszy, kto przyniesie taką samą rzecz, dostanie je, a rzecz trafi do twojego `/mail`. Zamówienia mogą składać też zwykli gracze.
+
 <a id="live-auction"></a>
 ## 42. Aukcja na żywo: `/bid` (1.5.1)
 
@@ -3267,6 +3282,11 @@ Pełne listy pluginu w jednym miejscu.
 | `/mail` · `/mail send <gracz> [notka]` | `parcels` | Skrzynka · wyślij przedmiot z ręki | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Zlecenia kupna: menu · utwórz · twoje · szukaj | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Giełda z wykresami · kup · sprzedaj | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Klany: menu, zakładanie, dołączanie, role, bank, magazyn, dom, tag, topy | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | Czat klanu | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Rynek donatów: przedmioty za rubiny | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | Wystaw przedmiot z ręki za rubiny | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Top zabójstw · top czasu gry | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | Historia cen aukcji | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | Znajdź sklep na mapie · twoje sklepy | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Twój limit i skrzynie · kup skrzynię lub różdżkę | `ibeconomy.sellchest` |
@@ -3295,9 +3315,11 @@ Pełne listy pluginu w jednym miejscu.
 | `/rubies give\|take\|set <gracz> <kwota>` | To samo dla dodatkowej waluty |
 | `/ibeconomy reload` | Przeładuj konfigurację, waluty i teksty |
 | `/ibeconomy info` · `currencies` · `groups` | Stan, lista walut, lista map |
+| `/ibeconomy network` | Sieć: które serwery działają |
 | `/ibeconomy reset <waluta> <mapa\|all> <kwota> [--force]` | Wipe waluty na mapie. Chronione waluty wymagają `--force` |
 | `/ibeconomy startbalance <waluta> <mapa> <kwota\|default>` | Saldo startowe nowych graczy na mapie |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Import sald (CMI, XConomy i TNE z ich bazy SQLite) |
+| `/ibeconomy import sqlite` | Przenieść wszystko z `data.db` do MySQL |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Uruchom lub zatrzymaj kontrakt, aukcję na żywo; wyzeruj osiągnięcia |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Sprawdź ustawienia; raport ekonomii; import sklepów |
 | `/ibeconomy hide\|unhide <gracz>` | Ukryj gracza w rankingu |
@@ -3312,8 +3334,10 @@ Pełne listy pluginu w jednym miejscu.
 | `/treasury` · `give <gracz> <kwota> [waluta] [mapa]` · `take <kwota> [waluta] [mapa]` · `add <kwota> [waluta] [mapa]` | Skarbiec serwera |
 | `/toprewards` | Nagrody za top: okresy, nagrody, pozostały czas |
 | `/toprewards payout <okres>` | Wypłać nagrody za top teraz i zacznij nowy okres |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Napis nad postawionym NPC, skrzynią, posągiem |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Zarządzanie dowolnym klanem |
 | `/privat` · `info` · `add\|remove <gracz>` · `list` · `view` · `menu` · `toggle` | Działki z bloków |
-| `/privat repair` · `upgrade` · `shield <godziny>` · `hide` · `effects` · `shop` · `sethome` | Działka: naprawa, tarcza, ukryta, efekty, sklep |
+| `/privat repair` · `upgrade` · `shield <godziny>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Działka: naprawa, tarcza, ukryta, efekty, sklep |
 | `/phome [n]` · `/privat home [n]` | Teleport na własną działkę |
 | `/privat give <gracz> <rodzaj> [ilość]` · `delete` · `list <gracz>` · `cleanup [180] [map] [confirm]` | Admin: działki |
 | `/lottery draw` | Rozlosuj loterię teraz |
@@ -3400,6 +3424,10 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | wszyscy | Komendy graczy 1.2.0 i zarobki |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | wszyscy | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | wszyscy | `/clan`, `/cc` — klany i czat klanu |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — zarządzanie dowolnym klanem, czytanie czatów |
+| `ibeconomy.dmarket` | wszyscy | `/dmarket` — rynek donatów |
+| `ibeconomy.playertops` | wszyscy | `/topkills`, `/toponline` — top zabójstw i top czasu gry |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | wszyscy | działki, `/phome` |
 | `ibeconomy.privat.admin` | op | dawać, usuwać, otwierać i niszczyć każdą działkę |
@@ -3483,6 +3511,12 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_crash_multiplier[_<mapa>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: mnożnik, stan, gracze, sekundy do startu; ostatnie wyniki |
 | `%ibeco_roulette_left[_<mapa>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Ruletka: sekundy do obrotu, gracze; ostatnie liczby, ostatnia liczba i kolor |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Twoje oferty · twój limit |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Tag w wybranym stylu; ze spacją po nim; bez kolorów |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Nazwa, rola, poziom, członkowie, online, XP, miejsce, zabójstwa, rubiny klanu |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | miejsce 1 w topie: `level`, `money`, `kills`; na końcu mapa lub `all` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Twoje oferty na rynku donatów · twój limit · ofert na mapie (z mapą na końcu — tam, `all` — wszędzie) |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Twoje zabójstwa i czas: `day`, `week`, `wipe`, `all` (na końcu może być mapa) |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Miejsce w topie: nick lub wartość (na końcu może być mapa) |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Przedmioty w poczcie · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | Oferty na twojej mapie · na wszystkich mapach |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Zadania wykonane · dane (dzień, tydzień) |
@@ -3509,6 +3543,548 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 Placeholdery pieniędzy przyjmują też `_formatted` i `_short` na końcu.
 
 </details>
+
+---
+
+---
+
+---
+
+---
+
+---
+
+<a id="v152"></a>
+## 52. Rynek donatów, top zabójstw i czasu gry, napisy (1.5.2)
+
+<a id="donation-market"></a>
+### Rynek donatów: `/dmarket`
+
+Gracze sprzedają sobie przedmioty za walutę donacyjną (rubiny). Aukcja `/ah` zostaje za pieniądze z gry, ceny się nie mieszają.
+
+```
+/dmarket
+/dmarket sell 50
+/dmarket sell 50 16
+/dmarket my
+/ibholo create dmarket
+/ibholo create button dmarket
+```
+
+Tylko stała cena, bez licytacji. Każda mapa ma własny rynek: przedmioty nie przechodzą między mapami. Kupione i niesprzedane czeka w `/mail`. Rubinowe oferty z aukcji przenoszą się tu same. Aby znów sprzedawać za rubiny na aukcji: `donation-market.enabled: false` i `rubies` w `auction.currencies`.
+
+**Takie same przedmioty się nie mieszają.** Każdy przedmiot widać raz: liczba ofert i ceny za sztukę. Klik otwiera okno ze wszystkimi ofertami tego przedmiotu od różnych graczy; Wstecz wraca na tę samą stronę. `group-items: false` w `auction` lub `donation-market` pokazuje wszystkie oferty wymieszane, a klik w powtarzający się przedmiot otwiera takie samo okno. Gracz może przełączyć widok u siebie przyciskiem w menu.
+
+<p align="center"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" alt="Rynek donacyjny: menu, hologram i przycisk" width="800"></a><br><sub>Rynek donacyjny: menu, hologram i przycisk</sub></p>
+
+<a id="player-tops"></a>
+### Top zabójstw i top czasu gry
+
+Każda mapa liczy swoje: dziś, w tym tygodniu, od ostatniego wipe'u i cały czas. Liczenie zaczyna się od instalacji 1.5.2.
+
+```
+/topkills
+/topkills week
+/toponline day anarchy
+/ibholo create kills-top
+/ibholo create online-top anarchy
+```
+
+Nie liczą się: ta sama ofiara przez 30 minut, gracze z jednego IP, ponad 5 minut AFK, hub. Wszystko ustawisz w `player-tops`.
+
+**Cały serwer.** Wpisz `all` zamiast mapy, a hologram połączy wszystkie mapy: zabójstw i czasu gry z całego okresu wipe'y nie zerują; pieniądze to obecna suma ze wszystkich map, wyzerowana mapa z niej wypada. Galeria sław całego serwera liczy, ile razy gracz był 1., 2. i 3. we wszystkich sezonach na wszystkich mapach. Nagrody zostają osobne dla każdej mapy. Placeholdery: `server` zamiast mapy (`%ibeco_kills_all_server%`), `%ibeco_hof_all_1_name%`, `%ibeco_hof_all_1_value%`, `%ibeco_season_all%`.
+
+```
+/ibholo create kills-top all
+/ibholo create online-top all
+/ibholo create top all
+/ibholo create halloffame all
+/baltop all
+/topkills all server
+/halloffame all
+```
+
+<a id="activity-rewards"></a>
+### Nagrody za te topy
+
+Za dzień (o północy), za tydzień (w nocy na poniedziałek) i na koniec wipe'u mapy: z harmonogramu i przez `/ibe reset`. Wygrywają trzy pierwsze miejsca; tablica-hologram pokazuje pierwszą nagrodę i zmienia się z konfiguracją.
+
+```yaml
+top-rewards:
+  activity:
+    enabled: true
+    day:
+      currency: ""
+      kills: [10000, 5000, 2500]
+      online: [15000, 7500, 3500]
+    week:
+      currency: rubies
+      kills: [40, 20, 10]
+      online: [45, 25, 15]
+    wipe:
+      currency: rubies
+      kills: [1000, 500, 250]
+      online: [1500, 750, 350]
+```
+
+```
+/ibholo create awards
+/toprewards
+/toprewards payout activity-day
+```
+
+**Aktualizacja ze starszej wersji?** Te nagrody są najpierw wyłączone, by plugin nie rozdawał rubinów bez ciebie. Sprawdź kwoty, ustaw `top-rewards.activity.enabled: true` i wpisz `/ibe reload` (albo `/ibe editor` → Funkcje).
+
+<p align="center"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" alt="Tablica nagród, top czasu gry, sala sław, topy klanów" width="800"></a><br><sub>Tablica nagród, top czasu gry, sala sław, topy klanów</sub></p>
+
+<a id="labels"></a>
+### Napisy nad NPC, skrzyniami i posągami
+
+Każdy napis można zmienić lub ukryć, nawet nad dawno postawionym NPC. Wszystko działa bez niego. Nazwy: `/ibtrader list`, `/ibcase list`, `/ibstatue list`.
+
+```
+/ibtrader holo miner off                      # nic nad NPC
+/ibtrader holo miner name                     # tylko nazwa
+/ibtrader holo miner height 0.5               # wyżej (z minusem niżej)
+/ibtrader holo miner scale 1.3                # większy
+/ibtrader holo miner background #A0103010     # własne tło; none — bez tła
+/ibtrader holo miner text &6&lORE\n&7SELL ME  # własny tekst, \n — nowa linia
+/ibtrader holo miner default                  # znów zwykły wygląd
+/ibcase holo spawn off
+/ibstatue holo anarchy height 0.3
+```
+
+Wszystkie naraz: `all` zamiast nazwy. Skrzynie i posągi mają te same ustawienia (oprócz `name`): `on`, `off`, `height`, `x`, `z`, `scale`, `background`, `width`, `text`, `default`. W edytorze skrzyń jest przycisk z tabliczką. Handlarzom pasuje też wszystko z `/ibholo set`: `icon`, `padding`, `facing`, `line-spacing`...
+
+<a id="progress-bar"></a>
+### Pasek postępu
+
+`▰▰▰▰▰▰▱▱▱▱ 60%` — Jeden wszędzie: zadania, osiągnięcia, kontrakty, kolekcje, karnet, cele i hologramy. Znaki, kolory i długość są w `progress-bar`.
+
+<a id="clan-system"></a>
+## 53. Klany (1.5.2)
+
+Gracze łączą się w klany. Klan jest jeden na cały serwer: członkowie, role, poziom i rubiny są wspólne. Bank, magazyn i domy każda mapa ma osobne, więc pieniądze i rzeczy nigdy nie przechodzą między mapami.
+
+Klany włącza się i wyłącza w całości: `clan-system.enabled` w `config.yml` albo `/ibe editor` → Funkcje → Klany. Cała reszta (ceny, role, poziomy, tagi, wipe) jest w `clans/clans.yml`; potem `/ibe reload`.
+
+> [!NOTE]
+> **Inny plugin klanów na serwerze?** Przy SimpleClans, UltimateClans, Towny, Factions, Lands i innych własne klany same pozostają wyłączone, a `/clanbank` działa z tamtym pluginem jak dawniej. Aby mimo to użyć własnych: `clan-system.provider: own`.
+
+### Od czego zacząć
+
+```
+/clan create Wolves WOLF                # załóż klan: nazwa, potem krótki tag
+/clan list                              # znajdź klan i dołącz
+/clan invite Steve                      # zaproś gracza
+/clan accept                            # kto chce dołączyć
+/clan                                   # menu: tu jest wszystko
+/cc Hello!                              # jedna wiadomość do klanu; samo `/cc` — idą tam wszystkie
+/clan home · /clan sethome              # teleport do domu klanu / ustaw go
+/clan transfer · leave · disband        # przekaż klan / opuść / rozwiąż
+```
+
+<p align="center"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" alt="Menu klanu, magazyn i bank" width="800"></a><br><sub>Menu klanu, magazyn i bank</sub></p>
+
+<a id="clan-first-steps"></a>
+### Pierwszy klan krok po kroku
+
+1. Wejdź na mapę gry (nie do huba) i wpisz `/clan create Wolves WOLF`. Najpierw nazwa, potem krótki tag. Kosztuje 10 000 $ tej mapy.
+2. Zaproś znajomego: `/clan invite Steve`. On wpisuje `/clan join Wolves`. Inni znajdą was w `/clan list` i wyślą prośbę, widać ją w `/clan` → Prośby.
+3. Wpłać pieniądze do banku: `/clan bank deposit 1000`. Zostają na tej mapie.
+4. Stań tam, gdzie ma być dom klanu, i wpisz `/clan sethome`. Teraz każdy może użyć `/clan home`.
+5. Otwórz magazyn przez `/clan chest` i wkładaj rzeczy jak do zwykłej skrzyni.
+6. Wpłać rubiny: `/clan bank rubies 100`, a potem wybierz kolor w `/clan tag`. Gotowe, tag można pokazać w TAB i na czacie.
+
+<a id="clan-menu"></a>
+### Wszystkie przyciski menu `/clan`
+
+| | |
+|---|---|
+| **Klan (ikona u góry)** | Lider, twoja rola, poziom, XP i miejsce w topie |
+| **Członkowie** | Kto jest w klanie i online. Lider klika gracza: zmiana roli, przekazanie lidera, wyrzucenie |
+| **Bank klanu** | Wpłata, wypłata, składka tygodniowa, procent od zarobku, dziennik |
+| **Magazyn klanu** | Wspólna skrzynia tej mapy |
+| **Dom klanu** | Lewy klik: teleport. Prawy: ustaw tutaj. Z Shift: drugi dom |
+| **Poziomy klanu** | Co daje każdy poziom i za co jest XP |
+| **Tag i ozdoby** | Styl tagu, ikona klanu, nowa nazwa, drugi dom, wszystko za rubiny |
+| **Topy klanów** | Według poziomu, pieniędzy i zabójstw |
+| **Czat klanu** | Przełącza twój czat na klan i z powrotem, jak `/cc` |
+| **Prośby** | Lewy klik: kto chce dołączyć. Prawy: zaproś gracza |
+| **Ustawienia klanu** | Sposób dołączania, opis, obrażenia między swoimi, role i uprawnienia, dziennik |
+
+### Role
+
+| | Zastępca | Oficer | Członek | Nowicjusz |
+|---|:---:|:---:|:---:|:---:|
+| Ruszanie rzeczy w magazynie | ✔ | ✔ | ✔ | — |
+| Zapraszanie i przyjmowanie | ✔ | ✔ | — | — |
+| Wyrzucanie niższych ról | ✔ | ✔ | — | — |
+| Wypłacanie z banku | ✔ | ✔ | — | — |
+| Ustawianie domu klanu | ✔ | — | — | — |
+| Ustawienia klanu | ✔ | — | — | — |
+| Zmiana niższych ról | ✔ | — | — | — |
+| `withdraw-per-day` | 50 000 $ | 5 000 $ | 0 $ | 0 $ |
+
+Lider może zmienić nazwy ról, uprawnienia i limity dzienne swojego klanu: `/clan settings` → Role. Nowicjusz staje się członkiem po 3 dniach.
+
+```
+/clan role Steve officer
+/clan kick Steve
+```
+
+### Poziomy
+
+| Poziom | Potrzeba XP | Członkowie | Magazyn | Limit banku na mapę |
+|---|---|---|---|---|
+| 1 | 0 | 5 | 9 | 250 000 $ |
+| 2 | 1 000 | 7 | 18 | 500 000 $ |
+| 3 | 3 000 | 10 | 27 | 1 000 000 $ |
+| 4 | 7 000 | 12 | 36 | 2 000 000 $ |
+| 5 | 15 000 | 15 | 45 | 4 000 000 $ |
+| 6 | 30 000 | 20 | 54 | 10 000 000 $ |
+
+XP dają zadania, zabójstwa, sprzedaż, rudy, moby i czas gry, najwyżej 100 dziennie od gracza. Kilku graczy z jednego IP liczy się jako jeden. Wipe nigdy nie zeruje poziomu.
+
+<a id="clan-bank"></a>
+### Bank
+
+Pieniądze wpłaca się i wypłaca na mapie, na której stoisz. Każda rola ma limit dzienny, a wszystko trafia do dziennika. Wypłaty liczą się do limitu `/pay`.
+
+```
+/clan bank
+/clan bank deposit 1000
+/clan bank withdraw 1000
+/clan bank pay Steve 500
+/clan bank fee 200
+/clan bank percent 5
+/clan bank log
+```
+
+Lider może ustalić tygodniową składkę na mapie i procent z zarobku (0–10%). Procent widać przed dołączeniem.
+
+### Rubiny klanu
+
+Rubiny może wpłacić każdy członek, ale **nikt nie może ich wypłacić**, nawet lider. Kupuje się za nie style tagu, ikonę, nową nazwę i drugi dom. Po rozwiązaniu klanu reszta wraca do wpłacających.
+
+```
+/clan bank rubies 100
+/clan tag
+/clan rename Wolves WOLF
+```
+
+### Magazyn
+
+Wspólna skrzynia, osobna na każdej mapie. Gdy jedna osoba przekłada rzeczy, inni mogą tylko patrzeć, więc nic się nie duplikuje. Dziennik pokazuje, kto co włożył i wyjął. Banknotów i kluczy do skrzynek nie można wkładać.
+
+```
+/clan chest
+```
+
+<a id="clan-privat"></a>
+### Otwórz swój prywat dla klanu
+
+Stań w swoim prywacie, otwórz jego menu i kliknij przycisk klanu. Otworzy się tabela: u góry role klanu z nickami graczy, po lewej czynności — drzwi, skrzynie, budowanie. Zielone oznacza dozwolone, czerwone zabronione; kliknięcie przełącza. Kliknięcie roli zmienia całą jej kolumnę, kliknięcie czynności cały wiersz. Jeśli skrzynie są zabronione, ta rola nie może ich też zniszczyć. Kto opuści klan, od razu traci dostęp. Prywat zostaje twój. Działa tam, gdzie stoi twój blok prywatu, a nie przy domu klanu.
+
+<p align="center"><a href="images/gallery/1.5.2-clan-privat.png"><img src="images/gallery/1.5.2-clan-privat.png" alt="Zielone: dozwolone, czerwone: zabronione, osobno dla każdej roli" width="480"></a><br><sub>Zielone: dozwolone, czerwone: zabronione, osobno dla każdej roli</sub></p>
+
+```
+/privat clan
+/privat clan doors
+/privat clan chests officer
+/privat clan build
+/privat clan off
+```
+
+`doors` / `chests` / `build` / `off` — tylko drzwi / także skrzynie / wszystko / zamknij
+
+<a id="clan-tags"></a>
+### Tagi klanu
+
+<p align="center"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" alt="Style tagu, ikona klanu i top na czacie" width="800"></a><br><sub>Style tagu, ikona klanu i top na czacie</sub></p>
+
+Lider wybiera styl w `/clan tag`. Kupiony styl zostaje na zawsze.
+
+| id | | `format` | `price` |
+|---|---|---|---|
+| `plain` | Zwykły | `&8[&f%tag%&8]` | 0 |
+| `green` | Zielony | `&8[&a%tag%&8]` | 0 |
+| `blue` | Niebieski | `&8[&b%tag%&8]` | 0 |
+| `red` | Czerwony | `&8[&#FF0000%tag%&8]` | 0 |
+| `yellow` | Żółty | `&8[&e%tag%&8]` | 0 |
+| `orange` | Pomarańczowy | `&8[&#FF8800%tag%&8]` | 50 |
+| `pink` | Różowy | `&8[&#FF6EC7%tag%&8]` | 50 |
+| `purple` | Fioletowy | `&8[&#A020F0%tag%&8]` | 50 |
+| `lime` | Limonkowy | `&8[&#7CFF00%tag%&8]` | 50 |
+| `navy` | Granatowy | `&8[&#3B5BFF%tag%&8]` | 50 |
+| `gold` | Złoto | `&8[{gradient:#FFE29A,#FFB300}%tag%&8]` | 100 |
+| `fire` | Ogień | `&8[{gradient:#FFD166,#FF3D00}%tag%&8]` | 100 |
+| `ocean` | Ocean | `&8[{gradient:#67E8F9,#2563EB}%tag%&8]` | 100 |
+| `emerald` | Szmaragd | `&8[{gradient:#BBF7D0,#16A34A}%tag%&8]` | 100 |
+| `amethyst` | Ametyst | `&8[{gradient:#F0ABFC,#7C3AED}%tag%&8]` | 100 |
+| `ruby` | Rubin | `&8[{gradient:#FF8A8A,#C00000}%tag%&8]` | 100 |
+| `sunset` | Zachód słońca | `&8[{gradient:#FFB347,#FF3E8A}%tag%&8]` | 100 |
+| `candy` | Cukierek | `&8[{gradient:#FF9AD5,#9AD5FF}%tag%&8]` | 100 |
+| `ice` | Lód | `&8[{gradient:#FFFFFF,#38BDF8}%tag%&8]` | 100 |
+| `toxic` | Toksyczny | `&8[{gradient:#EAFF00,#2ECC40}%tag%&8]` | 100 |
+| `silver` | Srebro | `&8[{gradient:#FFFFFF,#8A8A8A}%tag%&8]` | 100 |
+| `rainbow` | Tęcza (ruchoma) | `&8[{wave:#FF5A5A,#FFD93D,#4ADE80,#38BDF8,#C084FC}%tag%&8]` | 200 |
+| `shine` | Blask (ruchomy) | `&8[{wave:#FFC93C,#FFF7D1}%tag%&8]` | 200 |
+| `redrun` | Czerwony (w ruchu) | `&8[{wave:#FF0000,#FF9A9A}%tag%&8]` | 200 |
+| `lava` | Lawa (w ruchu) | `&8[{wave:#FF0000,#FF8800,#FFD93D}%tag%&8]` | 200 |
+| `wave` | Morska fala (w ruchu) | `&8[{wave:#67E8F9,#2563EB}%tag%&8]` | 200 |
+| `poison` | Trucizna (w ruchu) | `&8[{wave:#EAFF00,#2ECC40}%tag%&8]` | 200 |
+| `neon` | Neon (w ruchu) | `&8[{wave:#FF00C8,#00E5FF}%tag%&8]` | 200 |
+| `galaxy` | Galaktyka (w ruchu) | `&8[{wave:#7C3AED,#F0ABFC,#38BDF8}%tag%&8]` | 200 |
+
+**Własny styl.** Otwórz `clans/clans.yml`, sekcja `tag-styles`, skopiuj linię, zmień id, `name`, `format` i `price`, potem `/ibe reload`. `%tag%` to sam tag.
+
+`&a` i `&#FF8800` — kolor, `{gradient:#FFE29A,#FFB300}` — przejście kolorów, `{wave:#FF5A5A,#38BDF8}` — kolor płynie (w TAB i hologramach). Na czacie wysłana linia się nie rusza, ale każda nowa wiadomość ma inne kolory.
+
+```yaml
+tag-styles:
+  mint: {name: "&aMint", format: "&8[{gradient:#D9FFF0,#34D399}%tag%&8]", price: 50}
+```
+
+<a id="clan-placeholders"></a>
+**Placeholdery do TAB, czatu i hologramów**
+
+| | |
+|---|---|
+| `%ibeco_clan_tag%` | tag w wybranym stylu, bez klanu pusto |
+| `%ibeco_clan_tag_%` | tag ze spacją po nim — wstaw tuż przed nickiem |
+| `%ibeco_clan_tag_plain%` | tag bez kolorów |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` | nazwa klanu i rola gracza |
+| `%ibeco_clan_level%` · `%ibeco_clan_xp%` · `%ibeco_clan_place%` | poziom, XP, miejsce wśród klanów |
+| `%ibeco_clan_members%` · `%ibeco_clan_online%` · `%ibeco_clan_kills%` | członkowie, online, zabici gracze |
+| `%ibeco_clan_balance_formatted%` · `%ibeco_clan_rubies%` | bank mapy, na której jest gracz; rubiny klanu |
+| `%ibeco_clantop_money_1_name%` · `_tag%` · `_value%` · `%ibeco_clantop_kills_1_name_anarchy%` | miejsce 1 w topie: `level`, `money`, `kills`; na końcu mapa lub `all` |
+
+<a id="clan-tab-chat"></a>
+### Tag w TAB i na czacie krok po kroku
+
+1. Zainstaluj PlaceholderAPI. Nic więcej nie trzeba pobierać: IB Economy sam dodaje swoje placeholdery.
+2. **TAB:** otwórz `plugins/TAB/groups.yml`, wpisz poniższe linie i wykonaj `/tab reload`. Jeśli rangi mają prefiksy LuckPerms, zostaw oba: najpierw ranga, potem klan.
+
+   ```yaml
+   _DEFAULT_:
+     tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+     tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+   ```
+
+3. **CMI:** otwórz `plugins/CMI/Settings/Chat.yml`. Wstaw `%ibeco_clan_tag_%` tuż przed `{displayName}` w `GeneralFormat` i w każdej linii `GroupFormat`, potem `/cmi reload`. Dodaj tylko tag, resztę swojej linii zostaw:
+
+   ```yaml
+   GeneralFormat: '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   GroupFormat:
+     '1': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+     '2': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   ```
+
+   Jeśli tag jest tylko w `GeneralFormat`, gracze z grup w `GroupFormat` go nie będą mieć. To najczęstszy błąd.
+4. **Bez pluginu czatu:** ustaw `tag.in-chat: true` w `clans/clans.yml` i wykonaj `/ibe reload`. Z CMI lub innym pluginem czatu zostaw `false`, inaczej tag może pojawić się dwa razy.
+5. **Sprawdzenie:** `/papi parse me %ibeco_clan_tag_%` ma pokazać twój tag. Gracz bez klanu ma tam pusto, bez zbędnej spacji.
+
+### Topy klanów
+
+Według poziomu, banku i zabójstw. `all` zamiast mapy — cały serwer.
+
+```
+/clan top level
+/clan top money anarchy
+/clan top kills all
+/ibholo create clans-top
+/ibholo create clans-money anarchy
+/ibholo create clans-kills all
+/ibholo create button clan
+```
+
+### Co robi wipe
+
+Wipe mapy (`/ibe reset` lub według planu) zeruje bank, magazyn i domy klanu na tej mapie. Kopia magazynu zostaje w `backups/clans`. Klan, poziom, rubiny i zakupy zostają, inne mapy bez zmian. Wszystko ustawisz w `wipe`.
+
+<a id="clan-config"></a>
+### Co można zmienić w `clans/clans.yml`
+
+| | | |
+|---|---|---|
+| `create.price` | `10000` | cena nowego klanu (0 — za darmo) |
+| `rejoin-hours` | `24` | po ilu godzinach gracz, który wyszedł, może dołączyć do innego klanu |
+| `novice-days` | `3` | po ilu dniach nowicjusz zostaje członkiem |
+| `roles.<role>.withdraw-per-day` | `50000 / 5000 / 0 / 0` | ile rola może wypłacić z banku dziennie |
+| `levels` | `6` | XP, miejsca, sloty magazynu i limit banku każdego poziomu |
+| `xp.daily-limit-per-player` | `100` | ile XP dziennie najwyżej przynosi jeden gracz |
+| `bank.fee.max`, `bank.percent.max` | `100000, 10` | najwyższa składka i najwyższy procent, jakie może ustawić lider |
+| `friendly-fire.protect` | `true` | `true` — członkowie klanu nie ranią się nawzajem |
+| `rubies.rename-price`, `icon-price`, `second-home-price` | `100, 50, 150` | ceny w rubinach: nowa nazwa, ikona, drugi dom |
+
+`/ibe reload`
+
+<a id="clan-help"></a>
+### Jeśli coś nie działa
+
+| | |
+|---|---|
+| Magazyn jest „Tylko podgląd” | Jesteś w kreatywnym, twoja rola może tylko patrzeć albo inny członek ma go teraz otwarty |
+| Tag jest w TAB, ale nie na czacie | Wpisz go w każdej linii `GroupFormat`, patrz wyżej |
+| Na czacie widać tekst `%ibeco_clan_tag_%` | PlaceholderAPI nie jest zainstalowane |
+| Biegnący tag nie rusza się na czacie | Tak działa Minecraft: wysłana linia się nie zmienia. Tag biegnie w TAB, menu i hologramach |
+| „Stań w swoim prywacie” | Stań tam, gdzie stoi twój blok prywatu. Dom klanu to tylko punkt teleportu |
+
+### Dla adminów
+
+`/clanadmin` działa na każdym klanie: podgląd banku, magazynu i dziennika, zmiana nazwy i lidera, zamrożenie (nic nie można wyjąć), usunięcie.
+
+```
+/clanadmin list
+/clanadmin info WOLF
+/clanadmin vault WOLF anarchy
+/clanadmin bank WOLF add 1000 anarchy
+/clanadmin rename WOLF Wolves WLF
+/clanadmin leader WOLF Steve
+/clanadmin xp WOLF 500
+/clanadmin freeze WOLF
+/clanadmin delete WOLF
+/clanadmin spy
+```
+
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — dane klanów; edytuj tylko `clans.yml`.
+
+---
+
+<a id="all-holograms"></a>
+## 54. Wszystkie hologramy i ich komendy
+
+Skopiuj komendę, stań tam, gdzie ma być hologram, i wyślij. Potrzebne jest `ibeconomy.holo`. W grze: `/ibholo templates`.
+
+**Jak wybrać mapę.** Jeden przykład dla wszystkich, top zabójstw:
+
+```
+/ibholo create kills-top                # jesteś na samej mapie: pokaże tę mapę
+/ibholo create kills-top anarchy        # jesteś w hubie: dopisz na końcu nazwę mapy
+/ibholo create kills-top all            # od razu cały serwer (topy pieniędzy, zabójstw, czasu gry i klanów, galeria sław)
+```
+
+Słowa w `<...>` zastąp swoimi.
+
+| Komenda | Co pokazuje |
+|---|---|
+| `/ibholo create top` | najbogatsi (klik — menu topu) |
+| `/ibholo create week` | najwięcej zarobili w tym tygodniu |
+| `/ibholo create day` | najwięcej zarobili dziś |
+| `/ibholo create tops` | przewija top wszech czasów, tygodnia i dnia |
+| `/ibholo create mine <nazwa kopalni>` | kopalnia: pozostała ruda, licznik odnowienia |
+| `/ibholo create goal <id celu>` | cel serwera: pasek, zebrano i pozostało |
+| `/ibholo create lottery` | pula loterii i licznik losowania (klik — kup los) |
+| `/ibholo create casino` | najlepsi zwycięzcy kasyna (klik — menu kasyna) |
+| `/ibholo create coinflip` | otwarte zakłady rzutu monetą i największy (klik — tablica) |
+| `/ibholo create jackpot` | pula jackpota, gracze i licznik na mapie (klik — dołącz) |
+| `/ibholo create crash` | bieżący mnożnik crash i ostatnie wyniki (klik — graj) |
+| `/ibholo create roulette` | licznik ruletki i ostatnie kolory (klik — obstaw) |
+| `/ibholo create toprewards` | nagrody topu tygodnia i miesiąca, czas do wypłaty |
+| `/ibholo create halloffame` | top 3 ostatniego sezonu mapy |
+| `/ibholo create clans-top` | klany według poziomu, cały serwer (klik — top klanów) |
+| `/ibholo create clans-money` | najbogatsze klany mapy lub całego serwera (all) |
+| `/ibholo create clans-kills` | klany według zabójstw na mapie lub serwerze (all) |
+| `/ibholo create halloffame-server` | galeria sław całego serwera: najwięcej miejsc 1., 2., 3. |
+| `/ibholo create bounties` | najwyższe nagrody za głowę |
+| `/ibholo create treasury` | pieniądze w skarbcu serwera |
+| `/ibholo create economy` | ekonomia mapy: wszystkie pieniądze, najbogatszy, zarobione dziś |
+| `/ibholo create exchange` | kursy wymiany |
+| `/ibholo create realty` | domy na sprzedaż (klik — wybierz dom) |
+| `/ibholo create event <data i czas> <tytuł>` | odliczanie do eventu |
+| `/ibholo create info <tytuł>` | tablica informacyjna z własnymi liniami |
+| `/ibholo create balance` | twoje pieniądze na każdej mapie i w banku — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create daily` | twoja seria nagrody dziennej (klik — odbierz) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create welcome` | powitanie z nickiem i pieniędzmi gracza — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create shop` | sklep za donate (z mapą — sklep tej mapy) |
+| `/ibholo create shop-vip` | sklep VIP z shops/shop.yml (klik — shop:vip) |
+| `/ibholo create shop-legend` | sklep Legend z shops/shop.yml (klik — shop:legend) |
+| `/ibholo create shop-mixed` | sklep dla wszystkich z shops/shop.yml, część towarów dla rang (klik — shop:mixed) |
+| `/ibholo create auction` | aukcja (z mapą — aukcja tej mapy, nawet w hubie; klik — /ah) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create quests` | zadania mapy gracza lub podanej mapy (klik — /quests) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create pass` | przepustka mapy gracza lub podanej mapy (klik — /pass) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create quests-top` | najlepsi gracze mapy w zadaniach w tym miesiącu (z mapą — tej mapy; klik — jej zadania) |
+| `/ibholo create auction-top` | najlepsi sprzedawcy aukcji mapy w tym miesiącu (z mapą — tej mapy; klik — jej aukcja) |
+| `/ibholo create eco-event` | trwające lub następne wydarzenie ekonomiczne (klik — lista wydarzeń) |
+| `/ibholo create kills-top` | top zabójstw mapy: cały czas, tydzień, dzień (na hubie podaj mapę) |
+| `/ibholo create online-top` | top czasu gry mapy: cały czas, tydzień, dzień (na hubie podaj mapę) |
+| `/ibholo create awards` | tablica nagród: dzień, tydzień, koniec wipe'u (bez klikania) |
+| `/ibholo create dmarket` | rynek donatów: ile ofert (klik — /dmarket) |
+| `/ibholo create market` | ceny giełdy ze strzałkami; na hubie podaj mapę (klik — /market) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create orders` | najcenniejsze zlecenia mapy; na hubie podaj mapę (klik — /orders) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create contracts` | kontrakty serwera na mapie: co oddać i ile już jest (klik — /contracts) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create achievements` | kto ma najwięcej osiągnięć na mapie (klik — /achievements) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create liveauction` | aukcja na żywo: przedmiot, oferta i pozostały czas (klik — licytuj) — *osobisty: każdy widzi swoje liczby* |
+| `/ibholo create custom` | własny hologram: /ibholo text <nazwa> title\|add, dowolne kolory i animacje |
+| `/ibholo create world-survival` | tablica nad portalem Przetrwania (zielona) |
+| `/ibholo create world-anarchy` | tablica nad portalem Anarchii (czerwona) |
+| `/ibholo create world-hub` | tablica huba: powitanie, online na mapach (osobista) |
+
+Szablony `shop-<nazwa>` pojawiają się same dla każdego nazwanego sklepu z `shops/shop.yml`.
+
+### Przyciski
+
+Przycisk otwiera menu. Na końcu może być mapa, np. `/ibholo create button auction:anarchy`.
+
+| Komenda | Co otwiera |
+|---|---|
+| `/ibholo create button bank` | Bank |
+| `/ibholo create button top` | Top graczy |
+| `/ibholo create button history` | Historia |
+| `/ibholo create button shop` | Sklep dotacji |
+| `/ibholo create button pay` | Wyślij pieniądze |
+| `/ibholo create button daily` | Nagroda dzienna |
+| `/ibholo create button lottery` | Loteria |
+| `/ibholo create button goals` | Cele serwera |
+| `/ibholo create button realty` | Nieruchomości |
+| `/ibholo create button privat-shop` | Bloki działek |
+| `/ibholo create button exchange` | Wymiana |
+| `/ibholo create button toprewards` | Nagrody topu |
+| `/ibholo create button bounty` | Nagrody za głowę |
+| `/ibholo create button sell` | Sprzedaj wszystko |
+| `/ibholo create button halloffame` | Galeria sław |
+| `/ibholo create button mapmoney` | Pieniądze między mapami |
+| `/ibholo create button account` | Wspólne konta |
+| `/ibholo create button insurance` | Ubezpieczenie |
+| `/ibholo create button referral` | Zaproś znajomego |
+| `/ibholo create button auction` | Aukcja |
+| `/ibholo create button mail` | Poczta |
+| `/ibholo create button quests` | Zadania |
+| `/ibholo create button pass` | Przepustka sezonowa |
+| `/ibholo create button events` | Wydarzenia ekonomiczne |
+| `/ibholo create button menu` | Menu główne |
+| `/ibholo create button deposits` | Lokaty |
+| `/ibholo create button boosters` | Boostery |
+| `/ibholo create button jobs` | Prace |
+| `/ibholo create button orders` | Zlecenia |
+| `/ibholo create button market` | Giełda |
+| `/ibholo create button dmarket` | Rynek donatów |
+| `/ibholo create button findshop` | Szukaj sklepów |
+| `/ibholo create button myshops` | Moje sklepy |
+| `/ibholo create button vote` | Głosy |
+| `/ibholo create button sellchest` | Skrzynia sprzedająca |
+| `/ibholo create button achievements` | Osiągnięcia |
+| `/ibholo create button collections` | Kolekcje |
+| `/ibholo create button contracts` | Kontrakty |
+| `/ibholo create button liveauction` | Aukcja na żywo |
+| `/ibholo create button mystats` | Moje statystyki |
+| `/ibholo create button topkills` | Top zabójstw |
+| `/ibholo create button toponline` | Top czasu gry |
+| `/ibholo create button clan` | Klan |
+| `/ibholo create button clantop` | Top klanów |
+| `/ibholo create button case:<id>` · `casino:crash` · `trader:<id>` · `open:<menu>` · `command:<...>` | skrzynka, gra kasyna, sklep NPC, własne menu, dowolna komenda |
+
+### Przenieś, zmień, usuń
+
+```
+/ibholo list                            # nazwy wszystkich hologramów
+/ibholo move kills-top-1                # przenieś tam, gdzie stoisz
+/ibholo delete kills-top-1              # usuń
+/ibholo text kills-top-1 title &6TOP    # własny tytuł
+/ibholo set kills-top-1 map anarchy     # zmień mapę
+/ibholo text kills-top-1 clear          # przywróć wygląd szablonu
+```
 
 ---
 

@@ -52,6 +52,7 @@ public final class MainCommand extends BaseCommand {
                 this.send(sender, "reloaded");
             }
             case "info" -> this.info(sender);
+            case "network", "servers", "net" -> this.network(sender);
             case "currencies" -> {
                 this.send(sender, "currencies-header");
                 for (Currency currency : this.plugin.service().currencyManager().all()) {
@@ -269,6 +270,66 @@ public final class MainCommand extends BaseCommand {
         }
     }
 
+    /** 1.5.2: какие серверы сети видит этот. / Which network servers this one sees. */
+    private void network(CommandSender sender) {
+        var network = this.plugin.network();
+        if (network == null) {
+            this.raw(sender, this.plugin.settings().networkEnabled ? "info-network-failed" : "info-network-off");
+            return;
+        }
+        var peers = network.known();
+        this.send(sender, "net-title", "%count%", String.valueOf(1 + peers.stream().filter(network::alive).count()), "%sync%", network.syncName());
+        this.raw(sender, "net-self", "%server%", network.serverName(), "%version%", this.plugin.getDescription().getVersion(),
+                "%players%", String.valueOf(org.bukkit.Bukkit.getOnlinePlayers().size()), "%maps%", this.mapNames(network.ownMaps(), sender));
+        for (var peer : peers) {
+            if (network.alive(peer)) {
+                this.raw(sender, "net-peer", "%server%", peer.name(), "%version%", peer.version(), "%players%", String.valueOf(peer.total()),
+                        "%maps%", this.mapNames(peer.maps(), sender));
+            } else {
+                this.raw(sender, "net-dead", "%server%", peer.name(), "%time%", String.valueOf(Math.max(1, (network.now() - peer.seen()) / 60_000L)));
+            }
+        }
+        if (peers.isEmpty()) {
+            this.raw(sender, "net-alone");
+        }
+        if (network.sameName()) {
+            this.raw(sender, "doc-net-name", "%server%", network.serverName());
+        }
+        this.raw(sender, network.leader() ? "net-leader" : "net-not-leader");
+    }
+
+    private String mapNames(List<String> maps, CommandSender viewer) {
+        return maps.isEmpty() ? "-" : String.join(", ", maps.stream().map(map -> this.plugin.groupDisplayName(map, viewer)).toList());
+    }
+
+    /** /ibe import sqlite: data.db → MySQL, одной транзакцией. / data.db → MySQL, in one transaction. */
+    private void importSqlite(CommandSender sender, String label) {
+        File file = new File(this.plugin.getDataFolder(), "data.db");
+        if (this.plugin.settings().storageType.equals("sqlite")) {
+            this.send(sender, "import-sqlite-need");
+            return;
+        }
+        if (!file.isFile()) {
+            this.send(sender, "import-not-found", "%path%", file.getPath());
+            return;
+        }
+        this.ask(sender, label, "import-sqlite-ask", () -> this.async(() -> {
+            try {
+                var moved = com.igrobar.ibeconomy.storage.SqliteMove.run(file, this.plugin.settings().tablePrefix, this.plugin.service().accounts().storage());
+                // второй раз те же данные не перенести: файл переименован / the same data can't be moved twice: the file is renamed
+                if (!file.renameTo(new File(file.getParentFile(), "data.db.moved-to-mysql"))) {
+                    this.plugin.getLogger().warning("data.db could not be renamed: delete it or move it away, do not import it twice");
+                }
+                this.plugin.service().accounts().reloadAll();
+                this.send(sender, "import-sqlite-done", "%players%", String.valueOf(moved.get("players")), "%balances%", String.valueOf(moved.get("balances")),
+                        "%records%", String.valueOf(moved.get("records")));
+                this.plugin.audit(sender.getName() + " moved data.db to MySQL: " + moved);
+            } catch (SQLException exception) {
+                this.send(sender, "error", "%error%", exception.getMessage());
+            }
+        }));
+    }
+
     // ------------------------------------------------------------------ reset
 
     private void reset(CommandSender sender, String label, String[] args) {
@@ -375,6 +436,7 @@ public final class MainCommand extends BaseCommand {
         File plugins = this.plugin.getDataFolder().getParentFile();
         var currencies = this.plugin.service().currencyManager();
         switch (source) {
+            case "sqlite", "data.db" -> this.importSqlite(sender, label);
             case "easyeco" -> {
                 // /ibe import easyeco [наша валюта] [валюта EasyEco]
                 Currency target = args.length > 2 ? currencies.get(args[2]) : currencies.primary();
@@ -619,7 +681,7 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "setup", "language", "doctor", "report");
+            return List.of("help", "reload", "info", "network", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "setup", "language", "doctor", "report");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));
@@ -654,7 +716,7 @@ public final class MainCommand extends BaseCommand {
             }
             case "import" -> {
                 if (args.length == 2) {
-                    return List.of("easyeco", "essentials", "playerpoints", "cmi", "xconomy", "tne", "vault", "shopgui", "economyshopgui");
+                    return List.of("sqlite", "easyeco", "essentials", "playerpoints", "cmi", "xconomy", "tne", "vault", "shopgui", "economyshopgui");
                 }
                 if (args[1].equalsIgnoreCase("vault") && args.length == 3) {
                     return this.plugin.vaultProviderNames();

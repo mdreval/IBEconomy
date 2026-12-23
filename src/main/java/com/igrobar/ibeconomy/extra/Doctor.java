@@ -51,7 +51,7 @@ public final class Doctor {
     public static void run(IBEconomy plugin, CommandSender sender, String label) {
         Doctor doctor = new Doctor(plugin);
         plugin.lang().send(sender, "doc-start");
-        for (Runnable check : List.<Runnable>of(doctor::worlds, doctor::mapNames, doctor::prices, doctor::cases, doctor::rewards, doctor::discord, doctor::files)) {
+        for (Runnable check : List.<Runnable>of(doctor::network, doctor::worlds, doctor::mapNames, doctor::prices, doctor::cases, doctor::rewards, doctor::discord, doctor::files)) {
             try {
                 check.run();
             } catch (RuntimeException | LinkageError exception) {
@@ -70,6 +70,52 @@ public final class Doctor {
 
     // ------------------------------------------------------------------ worlds and map names
 
+    /** 1.5.2: сеть серверов: имена, версии, валюты, карты, часы. / The server network: names, versions, currencies, maps, clocks. */
+    private void network() {
+        if (!this.plugin.settings().networkEnabled) {
+            return;
+        }
+        var network = this.plugin.network();
+        if (network == null) {
+            this.add("info-network-failed");
+            return;
+        }
+        String name = this.plugin.settings().networkServerName;
+        if (name == null || name.isBlank()) {
+            this.add("doc-net-noname");
+        }
+        if (network.sameName()) {
+            this.add("doc-net-name", "%server%", network.serverName());
+        }
+        if (Math.abs(network.clockOffset()) > 30_000L) {
+            this.add("doc-net-clock", "%seconds%", String.valueOf(Math.abs(network.clockOffset()) / 1000));
+        }
+        if (network.peers().isEmpty()) {
+            this.add("doc-net-alone");
+        }
+        Set<String> hosted = new LinkedHashSet<>(network.ownMaps());
+        String version = this.plugin.getDescription().getVersion();
+        for (var peer : network.peers()) {
+            hosted.addAll(peer.maps());
+            if (!peer.version().equals(version)) {
+                this.add("doc-net-version", "%server%", peer.name(), "%version%", peer.version(), "%own%", version);
+            }
+            if (!peer.currencies().equals(network.currencies())) {
+                this.add("doc-net-currencies", "%server%", peer.name(), "%list%", peer.currencies(), "%own%", network.currencies());
+            }
+            for (String map : peer.maps()) {
+                if (!this.plugin.service().groups().asMap().containsKey(map)) {
+                    this.add("doc-net-map", "%server%", peer.name(), "%map%", map);
+                }
+            }
+        }
+        for (String map : this.plugin.service().groups().asMap().keySet()) {
+            if (!network.peers().isEmpty() && !hosted.contains(map)) {
+                this.add("doc-net-nobody", "%map%", map);
+            }
+        }
+    }
+
     private void worlds() {
         Map<String, List<String>> groups = this.plugin.service().groups().asMap();
         if (groups.isEmpty()) {
@@ -83,6 +129,9 @@ public final class Doctor {
             }
         }
         groups.forEach((group, worlds) -> {
+            if (this.plugin.network() != null && !this.plugin.network().hosts(group)) {
+                return; // карта на другом сервере сети / the map is on another server of the network
+            }
             for (String world : worlds) {
                 if (!world.contains("*") && !loaded.contains(world.toLowerCase(Locale.ROOT))) {
                     this.add("doc-world-missing", "%world%", world, "%map%", group);

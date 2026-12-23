@@ -400,6 +400,14 @@ public final class AccountManager {
                     }
                 }
             }
+            case "G" -> {
+                // игрок теперь на другом сервере, его карта — та / the player is on another server now and their map is that one
+                Account account = parts.length < 3 ? null : this.accounts.get(UUID.fromString(parts[1]));
+                if (account != null && !account.online) {
+                    account.currentGroup = parts[2];
+                    account.playerDirty = false;
+                }
+            }
             case "R" -> this.reloadAll();
             default -> {
                 // неизвестное сообщение / unknown message

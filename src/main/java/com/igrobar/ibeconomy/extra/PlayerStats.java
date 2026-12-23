@@ -69,7 +69,7 @@ public final class PlayerStats {
             for (Map.Entry<UUID, String> e : plugin.service().accounts().storage().allData(key(kind, group)).entrySet()) {
                 long count = parse(e.getValue(), month)[monthly ? 0 : 1];
                 if (count > 0) {
-                    String name = Bukkit.getOfflinePlayer(e.getKey()).getName();
+                    String name = plugin.service().nameOf(e.getKey());
                     out.add(new Entry(e.getKey(), name == null ? e.getKey().toString().substring(0, 8) : name, count));
                 }
             }

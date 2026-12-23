@@ -862,9 +862,23 @@ public final class DonationShop extends Feature implements Listener {
         return "shop:" + (shop.named() ? "@" + shop.key() : shop.group()).toLowerCase(Locale.ROOT) + ":" + offer.id();
     }
 
-    void setSold(Shop shop, Offer offer, int sold) {
+    /** Занять одну штуку; false — раскупили. Верно и для сети серверов. / Take one unit; false — sold out. Correct for a network too. */
+    boolean takeStock(Shop shop, Offer offer) {
         try {
-            this.storage().setMeta(stockKey(shop, offer), String.valueOf(sold));
+            if (this.storage().addMeta(stockKey(shop, offer), BigDecimal.ONE).longValue() <= offer.stock()) {
+                return true;
+            }
+        } catch (java.sql.SQLException exception) {
+            this.plugin.getLogger().warning("shop stock: " + exception.getMessage());
+            return false;
+        }
+        this.returnStock(shop, offer);
+        return false;
+    }
+
+    void returnStock(Shop shop, Offer offer) {
+        try {
+            this.storage().addMeta(stockKey(shop, offer), BigDecimal.ONE.negate());
         } catch (java.sql.SQLException exception) {
             this.plugin.getLogger().warning("shop stock: " + exception.getMessage());
         }
@@ -878,22 +892,16 @@ public final class DonationShop extends Feature implements Listener {
         }
         // лимит штук на весь сервер: занять одну до оплаты / a server-wide stock: take one before paying
         if (offer.stock() > 0) {
-            synchronized (DonationShop.class) {
-                int sold = this.soldCount(shop, offer);
-                if (sold >= offer.stock()) {
-                    this.send(player, "shop-sold-out-msg");
-                    return;
-                }
-                this.setSold(shop, offer, sold + 1);
+            if (!this.takeStock(shop, offer)) {
+                this.send(player, "shop-sold-out-msg");
+                return;
             }
         }
         // деньги — на карте магазина (для общей валюты это всё равно один баланс) / money on the shop's map
         String group = currency.storageGroup(shop.group());
         if (!this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.SHOP_BUY, player.getName(), null, "shop " + offer.id()).success()) {
             if (offer.stock() > 0) {
-                synchronized (DonationShop.class) {
-                    this.setSold(shop, offer, Math.max(0, this.soldCount(shop, offer) - 1)); // вернуть штуку / give the unit back
-                }
+                this.returnStock(shop, offer); // вернуть штуку / give the unit back
             }
             this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
             return;

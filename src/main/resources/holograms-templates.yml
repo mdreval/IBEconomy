@@ -14,7 +14,7 @@
 #                     auction, quests, pass, mail, events (с картой: auction:anarchy), shop:<магазин>,
 #                     market, orders, findshop, myshops, sellchest, vote (1.5.0),
 #                     command:<команда игрока>, console:<команда консоли с %player%>. Пусто — не кликается.
-#   icon            — предмет над текстом (DIAMOND, GOLD_BLOCK...), auto — по действию кнопки, none — без значка
+#   icon            — предмет над текстом (DIAMOND, GOLD_BLOCK...), auto — по действию кнопки (у топа кланов — значок первого клана), none — без значка
 #   icon-motion     — spin (крутится), bob (качается вверх-вниз), swing (поворачивается туда-сюда), none
 #   icon-offset     — значок выше (+0.3) или ниже (-0.3), в блоках
 #   scale           — размер (1.0 — обычный, 1.5 — крупнее, 0.8 — мельче)
@@ -45,6 +45,7 @@
 #   {countdown}      — сколько осталось до времени голограммы; {title} и {text} — заголовок и строки (/ibholo text)
 #   {treasury}       — деньги в казне карты; {action-title} — название действия кнопки
 #   {shop-title:имя} {shop-map:имя} — название и карта магазина из shops/shop.yml (шаблоны shop-<имя> делаются сами)
+#   {clans:level:10} {clans:money:10} {clans:kills:10} — топ кланов (1.5.2); {awards:1} — призы за топы убийств и онлайна
 #   {stats:quests-month:5} {stats:auction-all:10} — лучшие в заданиях / продавцы аукциона карты
 #   {market:DIAMOND,COAL} {market:5} {market:map} — цены биржи: эти товары, пять самых изменившихся, название карты
 #   {orders:5} {orders:total} {orders:map} — заявки: самые дорогие, сколько всего, название карты
@@ -108,7 +109,7 @@
 #                     auction, quests, pass, mail, events (with a map: auction:anarchy), shop:<shop>,
 #                     market, orders, findshop, myshops, sellchest, vote (1.5.0),
 #                     command:<player command>, console:<console command with %player%>. Empty — not clickable.
-#   icon            — item above the text (DIAMOND, GOLD_BLOCK...), auto — by the button's action, none — no icon
+#   icon            — item above the text (DIAMOND, GOLD_BLOCK...), auto — by the button's action (in a clan top — the icon of the first clan), none — no icon
 #   icon-motion     — spin, bob (up and down), swing (turns back and forth), none
 #   icon-offset     — the icon higher (+0.3) or lower (-0.3), in blocks
 #   scale           — size (1.0 — normal, 1.5 — bigger, 0.8 — smaller)
@@ -139,6 +140,7 @@
 #   {countdown}      — time left to the hologram's time; {title} and {text} — the title and lines (/ibholo text)
 #   {treasury}       — money in the map's treasury; {action-title} — the button action's name
 #   {shop-title:name} {shop-map:name} — the name and map of a shop from shops/shop.yml (shop-<name> templates are made by themselves)
+#   {clans:level:10} {clans:money:10} {clans:kills:10} — clan tops (1.5.2); {awards:1} — prizes for the kills and playtime tops
 #   {stats:quests-month:5} {stats:auction-all:10} — the map's best at quests / auction sellers
 #   {market:DIAMOND,COAL} {market:5} {market:map} — market prices: these goods, the five that changed most, the map's name
 #   {orders:5} {orders:total} {orders:map} — buy orders: the most valuable, how many in all, the map's name
@@ -490,6 +492,103 @@ templates:
       - "&#FFD700&l❶ &f%ibeco_hof_{arg}_1_name% &8» &#FFE066%ibeco_hof_{arg}_1_value_formatted%"
       - "&#D9D9D9&l❷ &f%ibeco_hof_{arg}_2_name% &8» &#E6E6E6%ibeco_hof_{arg}_2_value_formatted%"
       - "&#CD7F32&l❸ &f%ibeco_hof_{arg}_3_name% &8» &#E8A46A%ibeco_hof_{arg}_3_value_formatted%"
+  # 1.5.2: зал славы всего сервера: кто больше раз был 1-м, 2-м и 3-м за все сезоны на всех картах. Вайпы его не сбрасывают.
+  # Поставить: /ibholo create halloffame all. Топы всего сервера: /ibholo create top all, kills-top all, online-top all.
+  # 1.5.2: the whole server's hall of fame: most 1st, 2nd and 3rd places in all seasons on every map. Wipes don't reset it.
+  # Place it: /ibholo create halloffame all. The whole server's tops: /ibholo create top all, kills-top all, online-top all.
+  clans-top:
+    facing: player
+    needs: none
+    personal: false
+    icon: auto
+    icon-motion: bob
+    background: "#B0081A2A"
+    width: 320
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "clantop"
+    lines:
+      - "{anim:shimmer,#38BDF8,#FFFFFF,bold:⚑ {t:cl-top-level} ⚑}"
+      - "&7{t:holo-server}"
+      - "{line}"
+      - "{clans:level:10}"
+      - "{line}"
+      - "{t:ht-click-clan}"
+  clans-money:
+    facing: player
+    needs: none
+    personal: false
+    icon: auto
+    icon-motion: bob
+    background: "#A01A1408"
+    width: 320
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "clantop:money"
+    lines:
+      - "{anim:shimmer,#FFC93C,#FFFFFF,bold:⚑ {t:cl-top-money} ⚑}"
+      - "&7{map}"
+      - "{line}"
+      - "{clans:money:10}"
+      - "{line}"
+      - "{t:ht-click-clan}"
+  clans-kills:
+    facing: player
+    needs: none
+    personal: false
+    icon: auto
+    icon-motion: spin
+    background: "#B0200808"
+    width: 320
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "clantop:kills"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚑ {t:cl-top-kills} ⚑}"
+      - "&7{map}"
+      - "{line}"
+      - "{clans:kills:10}"
+      - "{line}"
+      - "{t:ht-click-clan}"
+  halloffame-server:
+    facing: player
+    needs: none
+    icon: TOTEM_OF_UNDYING
+    icon-motion: bob
+    background: "#A01A1408"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "halloffame:all"
+    lines:
+      - "{anim:shimmer,#E6C200,#FFFBE0,bold:♛ {t:ht-hof-title} ♛}"
+      - "&7{t:holo-server} &8• &7{t:hof-seasons}: &f%ibeco_season_all%"
+      - "{line}"
+      - "&#FFD700&l❶ &f%ibeco_hof_all_1_name% &8» %ibeco_hof_all_1_value%"
+      - "&#D9D9D9&l❷ &f%ibeco_hof_all_2_name% &8» %ibeco_hof_all_2_value%"
+      - "&#CD7F32&l❸ &f%ibeco_hof_all_3_name% &8» %ibeco_hof_all_3_value%"
+      - "&8&l#4 &f%ibeco_hof_all_4_name% &8» %ibeco_hof_all_4_value%"
+      - "&8&l#5 &f%ibeco_hof_all_5_name% &8» %ibeco_hof_all_5_value%"
   bounties:
     facing: player
     needs: none
@@ -939,6 +1038,119 @@ templates:
       - "{line}"
       - "{if:%ibeco_event_on%?&a%ibeco_event_active%|&7{t:ht-ecoevent-none}}"
       - "{if:%ibeco_event_on%?&7{t:ht-ecoevent-left}: &f%ibeco_event_left%|&7{t:ht-ecoevent-next}: &f%ibeco_event_next% &8(%ibeco_event_next_in%)}"
+  # 1.5.2: топ убийств и топ онлайна карты: за всё время, неделю и день по очереди. Нужна одна страница — оставьте одну в pages.
+  # {stats:kills-day:10}, kills-week, kills-wipe (с последнего вайпа), kills-all; так же online-… Число — сколько мест.
+  # В хабе укажите карту: /ibholo create kills-top anarchy
+  # 1.5.2: a map's top kills and top playtime: all time, week and day in turn. Need just one page — leave one in pages.
+  # {stats:kills-day:10}, kills-week, kills-wipe (since the last wipe), kills-all; the same for online-… The number is how many places.
+  # In the hub give a map: /ibholo create kills-top anarchy
+  kills-top:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    page-seconds: 8
+    click: topkills
+    pages:
+      - - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:☠ {t:act-top-kills} ☠}"
+        - "&7{map} &8· &f{t:pt-all} &81/3"
+        - "{line}"
+        - "{stats:kills-all:10}"
+      - - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:☠ {t:act-top-kills} ☠}"
+        - "&7{map} &8· &f{t:pt-week} &82/3"
+        - "{line}"
+        - "{stats:kills-week:10}"
+      - - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:☠ {t:act-top-kills} ☠}"
+        - "&7{map} &8· &f{t:pt-day} &83/3"
+        - "{line}"
+        - "{stats:kills-day:10}"
+  online-top:
+    facing: player
+    needs: none
+    personal: false
+    icon: RECOVERY_COMPASS
+    icon-motion: spin
+    background: "#B0081A20"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    page-seconds: 8
+    click: toponline
+    pages:
+      - - "{anim:shimmer,#67E8F9,#FFFFFF,bold:⌚ {t:act-top-online} ⌚}"
+        - "&7{map} &8· &f{t:pt-all} &81/3"
+        - "{line}"
+        - "{stats:online-all:10}"
+      - - "{anim:shimmer,#67E8F9,#FFFFFF,bold:⌚ {t:act-top-online} ⌚}"
+        - "&7{map} &8· &f{t:pt-week} &82/3"
+        - "{line}"
+        - "{stats:online-week:10}"
+      - - "{anim:shimmer,#67E8F9,#FFFFFF,bold:⌚ {t:act-top-online} ⌚}"
+        - "&7{map} &8· &f{t:pt-day} &83/3"
+        - "{line}"
+        - "{stats:online-day:10}"
+  # 1.5.2: табло наград за топы: за день, за неделю, в конце вайпа. Числа берутся из top-rewards.activity в config.yml.
+  # {awards:1} — приз за первое место, {awards:3} — за три. По табло нельзя кликнуть.
+  # 1.5.2: the board of top prizes: for the day, the week, at the end of the wipe. Numbers come from top-rewards.activity in config.yml.
+  # {awards:1} — the first-place prize, {awards:3} — three places. The board isn't clickable.
+  awards:
+    facing: player
+    needs: none
+    personal: false
+    icon: none
+    icon-motion: spin
+    background: "#B01A1405"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 30
+    lines:
+      - "{anim:shimmer,#FFC93C,#FFF7D1,bold:★ {t:act-board-title} ★}"
+      - "&r "
+      - "{awards:1}"
+  # 1.5.2: донатный маркет / the donation market
+  dmarket:
+    facing: player
+    needs: none
+    personal: false
+    icon: AMETHYST_CLUSTER
+    icon-motion: spin
+    background: "#B01A0820"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 15
+    click: dmarket
+    lines:
+      - "{anim:shimmer,#E879F9,#FFFFFF,bold:◆ {t:dm-name} ◆}"
+      - "&7{t:dm-holo-about}"
+      - "{line}"
+      - "&7{t:dm-holo-lots}: &d%ibeco_dmarket_total_{mapkey}%"
+      - "{line}"
+      - "{anim:pulse,#9CA3AF,#FFFFFF:{t:ht-click}}"
   # 1.5.0: биржа — купить / продать и изменение за сутки. {market:DIAMOND,COAL} — свои товары, {market:5} — пять самых
   # изменившихся, {market:map} — название карты. На хабе укажите карту: /ibholo create birzha market anarchy
   # 1.5.0: the market — buy / sell and the change over a day. {market:DIAMOND,COAL} — your goods, {market:5} — the five that

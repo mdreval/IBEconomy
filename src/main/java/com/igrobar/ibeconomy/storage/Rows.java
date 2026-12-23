@@ -42,4 +42,8 @@ public final class Rows {
     /** Сообщение синхронизации сети. / A network sync message. */
     public record SyncMessage(long id, String origin, String payload) {
     }
+
+    /** Строка общих данных сети: версия и содержимое. / A shared network row: the version and the content. */
+    public record Shared(long version, String data) {
+    }
 }

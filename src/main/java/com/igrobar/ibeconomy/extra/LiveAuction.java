@@ -46,12 +46,27 @@ public final class LiveAuction extends Feature {
         UUID bidder;
         String bidderName = "";
         long until;
-        final java.util.Set<Integer> called = new java.util.HashSet<>();
+        /** Начало торгов: отличает один раунд от другого на всех серверах. / The start: tells one round from another on all servers. */
+        long started;
+
+        boolean same(Round other) {
+            return other != null && other.started == this.started;
+        }
     }
 
     private final Map<String, Lot> lots = new LinkedHashMap<>();
+    /** 1.5.2: идущий раунд; в сети — один на все серверы, ставки из хаба на другом сервере тоже. / The round; one for the whole network. */
+    private final com.igrobar.ibeconomy.network.SharedMap<Round> rounds = this.shared("live", LiveAuction::write, LiveAuction::read, () -> this.save(this.round))
+            .listen(this::changed);
+    private final com.igrobar.ibeconomy.network.SharedMap<long[]> plan = this.shared("live-next", v -> String.valueOf(v[0]), (id, text) -> new long[] {number(text, 0)}, () -> {
+    }).listen((id, old, now, remote) -> {
+        if (now != null) {
+            this.next = now[0];
+        }
+    });
     private volatile Round round;
     private volatile long next;
+    private final java.util.Set<Integer> called = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private boolean loaded;
     private com.igrobar.ibeconomy.platform.Tasks.Handle timer;
 
@@ -89,8 +104,13 @@ public final class LiveAuction extends Feature {
             this.lots.clear();
             this.lots.putAll(read);
         }
+        if (this.network() != null && !this.loaded) {
+            this.loaded = true;
+            this.network().onAction("live-won", v -> this.announceWon(UUID.fromString(v[0]), v[1], v[2], null, v[3], v[4]));
+            this.joinNetwork(this.data(), () -> this.giveBack(YamlConfiguration.loadConfiguration(this.moved)), this.rounds, this.plan);
+        }
         if (this.next == 0) {
-            this.next = System.currentTimeMillis() + this.pause();
+            this.planNext();
         }
         if (this.timer != null) {
             this.timer.cancel();
@@ -98,7 +118,7 @@ public final class LiveAuction extends Feature {
         }
         if (this.enabled) {
             this.timer = this.plugin.tasks().asyncTimer(this::second, 20L, 20L);
-        } else {
+        } else if (this.network() == null || this.round != null && this.network().hosts(this.round.group)) {
             this.cancel("off");
         }
     }
@@ -134,6 +154,59 @@ public final class LiveAuction extends Feature {
         return this.currency(id == null || id.isBlank() ? null : id);
     }
 
+    private void planNext() {
+        long time = this.plugin.now() + this.pause();
+        this.next = time;
+        if (this.network() != null) {
+            this.plan.change("next", () -> new long[1], value -> {
+                value[0] = time;
+                return true;
+            });
+        }
+    }
+
+    static String write(Round r) {
+        Lot lot = r.lot;
+        return Fields.write("lot", lot.id(), "name", lot.name(), "icon", lot.icon() == null ? null : lot.icon().name(), "start", lot.start().toPlainString(),
+                "items", String.join("\n", lot.prize().items()), "commands", String.join("\n", lot.prize().commands()), "text", lot.prize().text(),
+                "map", r.group, "currency", r.currency, "price", r.price.toPlainString(), "bidder", r.bidder, "bidder-name", r.bidderName, "until", r.until, "started", r.started);
+    }
+
+    static Round read(String id, String text) {
+        try {
+            Fields f = Fields.read(text);
+            Round r = new Round();
+            Prize prize = new Prize(BigDecimal.ZERO, "", Contracts.lines(f.get("items", "")), Contracts.lines(f.get("commands", "")), f.get("text", ""));
+            r.lot = new Lot(f.get("lot", "?"), f.get("name", ""), Menu.material(f.get("icon"), null), List.of(), 0, f.decimal("start"), prize);
+            r.group = f.get("map");
+            r.currency = f.get("currency", "");
+            r.price = f.decimal("price");
+            r.bidder = f.uuid("bidder");
+            r.bidderName = f.get("bidder-name", "");
+            r.until = f.number("until");
+            r.started = f.number("started");
+            return r.group == null ? null : r;
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    /** Раунд изменился; remote — на другом сервере сети: рассказать своим игрокам. / The round changed; remote — on another server: tell our players. */
+    private void changed(String id, Round old, Round now, boolean remote) {
+        this.round = now;
+        if (now != null && !now.same(old)) {
+            this.called.clear();
+        }
+        if (!remote || now == null || !this.enabled) {
+            return;
+        }
+        if (!now.same(old)) {
+            this.announceStart(now);
+        } else if (now.bidder != null && !now.bidder.equals(old.bidder)) {
+            this.announceBid(now, null);
+        }
+    }
+
     // ------------------------------------------------------------------ state on disk
 
     private void save(Round r) {
@@ -153,11 +226,14 @@ public final class LiveAuction extends Feature {
         if (!this.data().isFile()) {
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.data());
+        this.giveBack(YamlConfiguration.loadConfiguration(this.data()));
+        this.save(null);
+    }
+
+    private void giveBack(YamlConfiguration yaml) {
         if (yaml.contains("bidder")) {
             this.refund(UUID.fromString(yaml.getString("bidder")), this.money(yaml.getString("currency")), yaml.getString("map"),
                     new BigDecimal(yaml.getString("price", "0")));
-            this.save(null);
         }
     }
 
@@ -167,21 +243,16 @@ public final class LiveAuction extends Feature {
 
     /** Прервать торги и вернуть ставку. / Cancel the auction and return the bid. */
     void cancel(String reason) {
-        Round r;
-        synchronized (this) {
-            r = this.round;
-            this.round = null;
-        }
+        Round r = this.rounds.take("now");
         if (r == null) {
             return;
         }
         if (r.bidder != null) {
             this.refund(r.bidder, this.money(r.currency), r.group, r.price);
         }
-        this.save(null);
-        this.next = System.currentTimeMillis() + this.pause();
+        this.planNext();
         if (!reason.equals("shutdown")) {
-            this.say(r.group, "la-cancelled");
+            this.sayMap(r.group, "la-cancelled");
         }
     }
 
@@ -204,10 +275,16 @@ public final class LiveAuction extends Feature {
             if (!this.loaded) {
                 this.recover();
             }
-            long now = System.currentTimeMillis();
+            long now = this.plugin.now();
             Round r = this.round;
             if (r == null) {
-                if (now >= this.next) {
+                if (this.network() != null) {
+                    // торги начинает сервер, где есть подходящая карта; случайная пауза — чтобы не всегда один и тот же
+                    // a server with a suitable map starts the auction; the random pause keeps it from always being the same one
+                    if (now >= this.next + ThreadLocalRandom.current().nextInt(4000) && !this.startRandom(null, null)) {
+                        this.next = now + 30_000L;
+                    }
+                } else if (now >= this.next) {
                     this.next = now + this.pause();
                     this.startRandom(null, null);
                 }
@@ -215,11 +292,14 @@ public final class LiveAuction extends Feature {
             }
             long left = (r.until - now + 999) / 1000;
             if (left <= 0) {
-                this.finish(r);
+                // заканчивает сервер этой карты; если он выключился — любой другой через 5 секунд / the map's server ends it; if it is down, any other in 5 s
+                if (this.network() == null || this.network().hosts(r.group) || left <= -5) {
+                    this.finish(r);
+                }
                 return;
             }
             for (int mark : new int[] {60, 30, 10, 5}) {
-                if (left == mark && r.called.add(mark)) {
+                if (left == mark && this.called.add(mark)) {
                     this.say(r.group, "la-left", "%time%", String.valueOf(mark), "%price%", this.money(r.currency).format(r.price),
                             "%player%", r.bidder == null ? "-" : r.bidderName);
                 }
@@ -237,7 +317,7 @@ public final class LiveAuction extends Feature {
             maps.add(group);
         } else {
             for (String map : this.realMaps()) {
-                if (this.mapAllowed(map) && Bukkit.getOnlinePlayers().stream().filter(p -> map.equalsIgnoreCase(this.group(p.getUniqueId()))).count() >= need
+                if (this.mapAllowed(map) && (this.network() == null || this.network().hosts(map)) && this.onlineOn(map) >= need
                         && !this.fit(map, null).isEmpty()) {
                     maps.add(map);
                 }
@@ -266,26 +346,48 @@ public final class LiveAuction extends Feature {
         r.group = map;
         r.currency = this.money(this.config.getString("currency", "")).id();
         r.price = this.money(r.currency).scale(chosen.start());
-        r.until = System.currentTimeMillis() + Math.max(15, this.config.getInt("duration-seconds", 120)) * 1000L;
-        synchronized (this) {
-            if (this.round != null) {
-                return false;
-            }
-            this.round = r;
+        r.started = this.plugin.now();
+        r.until = r.started + Math.max(15, this.config.getInt("duration-seconds", 120)) * 1000L;
+        if (!this.rounds.add("now", r)) {
+            return false; // торги уже идут (в сети — и на другом сервере) / an auction is already running (in a network — on another server too)
         }
+        this.planNext();
+        this.announceStart(r);
+        this.plugin.getLogger().info("Live auction: " + chosen.id() + " on " + map);
+        return true;
+    }
+
+    private void announceStart(Round r) {
         for (Player online : Bukkit.getOnlinePlayers()) {
-            boolean here = map.equalsIgnoreCase(this.group(online.getUniqueId()));
-            if (here) {
+            if (r.group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
                 this.send(online, "la-start", "%item%", this.name(r.lot, online), "%price%", this.money(r.currency).format(r.price),
-                        "%time%", String.valueOf(this.config.getInt("duration-seconds", 120)), "%label%", this.label());
+                        "%time%", String.valueOf(Math.max(0, (r.until - this.plugin.now() + 500) / 1000)), "%label%", this.label());
                 this.buttons(online, r);
                 this.plugin.tasks().player(online, () -> online.playSound(online.getLocation(), "minecraft:block.note_block.bell", 1f, 1f));
             } else if (this.config.getBoolean("announce-everywhere", true)) {
-                this.send(online, "la-start-there", "%item%", this.name(r.lot, online), "%map%", this.plugin.groupDisplayName(map, online));
+                this.send(online, "la-start-there", "%item%", this.name(r.lot, online), "%map%", this.plugin.groupDisplayName(r.group, online));
             }
         }
-        this.plugin.getLogger().info("Live auction: " + chosen.id() + " on " + map);
-        return true;
+    }
+
+    private void announceWon(UUID bidder, String group, String name, Lot lot, String title, String price) {
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online.getUniqueId().equals(bidder) || group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
+                this.send(online, "la-won", "%player%", name, "%item%", lot == null ? title : this.name(lot, online), "%price%", price);
+            }
+        }
+    }
+
+    private void announceBid(Round r, Player bidder) {
+        Currency currency = this.money(r.currency);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online == bidder || r.group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
+                this.send(online, "la-bid", "%player%", r.bidderName, "%price%", currency.format(r.price), "%item%", this.name(r.lot, online));
+                if (online != bidder) {
+                    this.buttons(online, r);
+                }
+            }
+        }
     }
 
     private List<Lot> fit(String map, String id) {
@@ -294,27 +396,29 @@ public final class LiveAuction extends Feature {
     }
 
     private void finish(Round r) {
-        synchronized (this) {
-            if (this.round != r || r.until > System.currentTimeMillis()) {
-                return; // последняя ставка продлила торги / the last bid extended the auction
-            }
-            this.round = null;
+        // последняя ставка могла продлить торги; в сети закончить может только один сервер
+        // the last bid may have extended the auction; in a network only one server can end it
+        r = this.rounds.take("now", now -> now.until <= this.plugin.now());
+        if (r == null) {
+            return;
         }
-        this.save(null);
-        this.next = System.currentTimeMillis() + this.pause();
+        this.planNext();
         if (r.bidder == null) {
-            this.say(r.group, "la-nobody");
+            this.sayMap(r.group, "la-nobody");
             return;
         }
         Currency currency = this.money(r.currency);
         this.treasury().collect("auction", currency, currency.storageGroup(r.group), r.price, "live auction");
         r.lot.prize().give(this.plugin, r.bidder, r.bidderName, r.group, TxType.REWARD, "live auction " + r.lot.id());
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (online.getUniqueId().equals(r.bidder) || r.group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
-                this.send(online, "la-won", "%player%", r.bidderName, "%item%", this.name(r.lot, online), "%price%", currency.format(r.price));
-            }
+        if (this.network() != null) {
+            this.network().action("live-won", r.bidder, r.group, r.bidderName, this.name(r.lot, null), currency.format(r.price));
         }
-        this.plugin.extras().quests().progress(r.bidder, "auction-buy", null, 1);
+        this.announceWon(r.bidder, r.group, r.bidderName, r.lot, null, currency.format(r.price));
+        if (this.network() != null && this.network().elsewhere(r.bidder)) {
+            this.network().action("progress", r.bidder, "auction-buy", 1);
+        } else {
+            this.plugin.extras().quests().progress(r.bidder, "auction-buy", null, 1);
+        }
         this.plugin.getLogger().info("Live auction: " + r.bidderName + " won " + r.lot.id() + " for " + r.price.toPlainString() + " " + currency.id());
     }
 
@@ -346,57 +450,66 @@ public final class LiveAuction extends Feature {
         if (this.blocked(player)) {
             return;
         }
-        Round r;
-        Currency currency;
-        BigDecimal price;
-        UUID before;
-        BigDecimal back;
-        synchronized (this) {
-            r = this.round;
-            if (r == null || r.until <= System.currentTimeMillis()) {
-                this.send(player, "la-none", "%time%", duration(Math.max(0, this.next - System.currentTimeMillis())));
-                return;
-            }
-            if (!this.canBid(uuid, r)) {
-                this.send(player, "map-only-there", "%map%", this.plugin.groupDisplayName(r.group, player));
-                return;
-            }
-            if (uuid.equals(r.bidder)) {
-                this.send(player, "la-already");
-                return;
-            }
-            currency = this.money(r.currency);
-            BigDecimal least = this.minimum(r);
-            price = wanted == null ? least : currency.scale(wanted);
-            if (price.compareTo(least) < 0) {
-                this.send(player, "la-too-low", "%price%", currency.format(least));
-                return;
-            }
-            if (!this.accounts().withdraw(uuid, currency, currency.storageGroup(r.group), price, TxType.AUCTION_BID, "auction", null, "live auction " + r.lot.id()).success()) {
-                this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(uuid, currency, currency.storageGroup(r.group))));
-                return;
-            }
-            before = r.bidder;
-            back = r.price;
-            r.bidder = uuid;
-            r.bidderName = player.getName();
-            r.price = price;
-            long extend = Math.max(0, this.config.getLong("extend-seconds", 10)) * 1000L;
-            r.until = Math.max(r.until, System.currentTimeMillis() + extend);
-            this.save(r);
+        if (this.network() != null) {
+            this.rounds.refresh("now");
         }
-        if (before != null) {
-            this.refund(before, currency, r.group, back);
-            this.tell(before, "la-outbid", "%player%", player.getName(), "%price%", currency.format(price));
+        Round r = this.round;
+        if (r == null || r.until <= this.plugin.now()) {
+            this.send(player, "la-none", "%time%", duration(Math.max(0, this.next - this.plugin.now())));
+            return;
         }
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (online == player || r.group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
-                this.send(online, "la-bid", "%player%", player.getName(), "%price%", currency.format(price), "%item%", this.name(r.lot, online));
-                if (online != player) {
-                    this.buttons(online, r);
-                }
+        if (!this.canBid(uuid, r)) {
+            this.send(player, "map-only-there", "%map%", this.plugin.groupDisplayName(r.group, player));
+            return;
+        }
+        if (uuid.equals(r.bidder)) {
+            this.send(player, "la-already");
+            return;
+        }
+        Currency currency = this.money(r.currency);
+        BigDecimal least = this.minimum(r);
+        BigDecimal price = wanted == null ? least : currency.scale(wanted);
+        if (price.compareTo(least) < 0) {
+            this.send(player, "la-too-low", "%price%", currency.format(least));
+            return;
+        }
+        String storage = currency.storageGroup(r.group);
+        if (!this.accounts().withdraw(uuid, currency, storage, price, TxType.AUCTION_BID, "auction", null, "live auction " + r.lot.id()).success()) {
+            this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(uuid, currency, storage)));
+            return;
+        }
+        UUID[] before = new UUID[1];
+        BigDecimal[] back = new BigDecimal[1];
+        long extend = Math.max(0, this.config.getLong("extend-seconds", 10)) * 1000L;
+        // две ставки в одну секунду (даже с разных серверов): засчитывается первая, вторая возвращается
+        // two bids in the same second (even from different servers): the first counts, the second is returned
+        Round now = this.rounds.change("now", fresh -> {
+            if (!fresh.same(r) || fresh.until <= this.plugin.now() || uuid.equals(fresh.bidder) || price.compareTo(this.minimum(fresh)) < 0) {
+                return false;
             }
+            before[0] = fresh.bidder;
+            back[0] = fresh.price;
+            fresh.bidder = uuid;
+            fresh.bidderName = player.getName();
+            fresh.price = price;
+            fresh.until = Math.max(fresh.until, this.plugin.now() + extend);
+            return true;
+        });
+        if (now == null) {
+            this.refund(uuid, currency, r.group, price);
+            Round current = this.round;
+            if (current == null || !current.same(r)) {
+                this.send(player, "la-none", "%time%", duration(Math.max(0, this.next - this.plugin.now())));
+            } else {
+                this.send(player, "la-too-low", "%price%", currency.format(this.minimum(current)));
+            }
+            return;
         }
+        if (before[0] != null) {
+            this.refund(before[0], currency, r.group, back[0]);
+            this.tell(before[0], "la-outbid", "%player%", player.getName(), "%price%", currency.format(price));
+        }
+        this.announceBid(now, player);
     }
 
     /** Кнопки ставок в чате. / Bid buttons in chat. */
@@ -468,7 +581,7 @@ public final class LiveAuction extends Feature {
         Round r = this.round;
         if (r == null) {
             menu.set(13, Menu.item(Material.CLOCK, this.plugin.lang().get(player, "la-title"), List.of(this.plugin.lang().get(player, "la-none", "%time%",
-                    duration(Math.max(0, this.next - System.currentTimeMillis()))).split("\n"))), null);
+                    duration(Math.max(0, this.next - this.plugin.now()))).split("\n"))), null);
             return;
         }
         Currency currency = this.money(r.currency);
@@ -477,7 +590,7 @@ public final class LiveAuction extends Feature {
         if (meta != null) {
             meta.setDisplayName(this.name(r.lot, player));
             meta.setLore(List.of(this.plugin.lang().get(player, "la-lore", "%price%", currency.format(r.price), "%player%", r.bidder == null ? "-" : r.bidderName,
-                    "%time%", String.valueOf(Math.max(0, (r.until - System.currentTimeMillis()) / 1000)), "%map%", this.plugin.groupDisplayName(r.group, player)).split("\n")));
+                    "%time%", String.valueOf(Math.max(0, (r.until - this.plugin.now()) / 1000)), "%map%", this.plugin.groupDisplayName(r.group, player)).split("\n")));
             icon.setItemMeta(meta);
         }
         menu.set(13, icon, null);
@@ -507,8 +620,8 @@ public final class LiveAuction extends Feature {
                 BigDecimal amount = Money.parse(text);
                 if (amount == null || amount.signum() <= 0) {
                     this.send(click.player(), "invalid-amount", "%input%", text);
-                } else if (this.round != r) {
-                    this.send(click.player(), "la-none", "%time%", duration(Math.max(0, this.next - System.currentTimeMillis())));
+                } else if (!r.same(this.round)) {
+                    this.send(click.player(), "la-none", "%time%", duration(Math.max(0, this.next - this.plugin.now())));
                 } else {
                     this.plugin.tasks().async(() -> this.bid(click.player(), amount));
                 }
@@ -518,7 +631,7 @@ public final class LiveAuction extends Feature {
 
     private void press(Menu menu, Player player, Round r, BigDecimal price) {
         this.plugin.tasks().async(() -> {
-            if (this.round == r) { // не на следующий лот / not on the next lot
+            if (r.same(this.round)) { // не на следующий лот / not on the next lot
                 this.bid(player, price);
             }
             this.plugin.tasks().player(player, () -> {
@@ -612,12 +725,12 @@ public final class LiveAuction extends Feature {
     String field(String what, CommandSender viewer) {
         Round r = this.round;
         return switch (what) {
-            case "next" -> r != null ? "0m" : duration(Math.max(0, this.next - System.currentTimeMillis()));
+            case "next" -> r != null ? "0m" : duration(Math.max(0, this.next - this.plugin.now()));
             case "active" -> r == null ? "no" : "yes";
             case "item" -> r == null ? "-" : this.name(r.lot, viewer);
             case "price" -> r == null ? "-" : this.money(r.currency).format(r.price);
             case "player" -> r == null || r.bidder == null ? "-" : r.bidderName;
-            case "time" -> r == null ? "-" : Math.max(0, (r.until - System.currentTimeMillis()) / 1000) + "s";
+            case "time" -> r == null ? "-" : Math.max(0, (r.until - this.plugin.now()) / 1000) + "s";
             case "map" -> r == null ? "-" : this.plugin.groupDisplayName(r.group);
             default -> null;
         };

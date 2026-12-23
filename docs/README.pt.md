@@ -27,7 +27,7 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 
 | Capítulo | O que tem |
 |---|---|
-| **[Primeiros passos](GUIDE.pt.md#getting-started)** | [Instalação](GUIDE.pt.md#installation) · [Migrar de outro plugin](GUIDE.pt.md#moving-in) · [Quem guarda o dinheiro](GUIDE.pt.md#economy-provider) · [Rede de servidores (BungeeCord, Velocity)](GUIDE.pt.md#network) |
+| **[Primeiros passos](GUIDE.pt.md#getting-started)** | [Instalação](GUIDE.pt.md#installation) · [Migrar de outro plugin](GUIDE.pt.md#moving-in) · [Quem guarda o dinheiro](GUIDE.pt.md#economy-provider) · [Rede de servidores (BungeeCord, Velocity)](NETWORK.pt.md) |
 | **[Moedas e mapas](GUIDE.pt.md#currencies-and-maps)** | [Moedas](GUIDE.pt.md#currencies) · [Mapas](GUIDE.pt.md#maps) · [Câmbio de moedas](GUIDE.pt.md#exchange) · [Dinheiro entre mapas](GUIDE.pt.md#map-transfer) · [Temporadas e hall da fama](GUIDE.pt.md#seasons) |
 | **[Pagar e negociar](GUIDE.pt.md#paying-and-trading)** | [/pay, pedidos e menu de cabeças](GUIDE.pt.md#pay) · [/trade seguro](GUIDE.pt.md#trade) · [Placas de loja](GUIDE.pt.md#signs) · [Contas compartilhadas e bancos de clã](GUIDE.pt.md#shared-accounts) |
 | **[Banco e ferramentas de dinheiro](GUIDE.pt.md#bank-and-money-tools)** | [Banco com juros](GUIDE.pt.md#bank) · [Cédulas e moedas](GUIDE.pt.md#banknotes) · [Empréstimos e depósitos](GUIDE.pt.md#loans) · [Seguro](GUIDE.pt.md#insurance) |
@@ -44,7 +44,7 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 | **[Comerciantes (NPC)](GUIDE.pt.md#traders)** | [Loja](GUIDE.pt.md#trader-shop) · [Janela de aldeão](GUIDE.pt.md#trader-merchant) · [Atendentes](GUIDE.pt.md#trader-clerks) |
 | **[Caixas e totens](GUIDE.pt.md#cases)** | [Chaves](GUIDE.pt.md#case-keys) · [Caixa própria](GUIDE.pt.md#case-own) · [Prêmios](GUIDE.pt.md#case-prizes) · [Totens](GUIDE.pt.md#totems) |
 | **[Cassino](GUIDE.pt.md#casino)** | [Jogos](GUIDE.pt.md#casino-games) · [Limites e taxa](GUIDE.pt.md#casino-limits) · [Caça-níqueis](GUIDE.pt.md#casino-slots) · [Hologramas e NPCs](GUIDE.pt.md#casino-holograms) |
-| **[Leilão e correio](GUIDE.pt.md#auction)** | `/ah` por mapa por dólares ou rubis, lances com anti-snipe, limite e taxa por cargo, `/mail` e pacotes |
+| **[Leilão e correio](GUIDE.pt.md#auction)** | `/ah` por mapa por dinheiro do jogo, `/dmarket` por rubis, lances com anti-snipe, limite e taxa por cargo, `/mail` e pacotes |
 | **[Missões, passe, eventos](GUIDE.pt.md#quests)** | [Missões diárias e semanais](GUIDE.pt.md#quests) · [Passe de temporada (ramo grátis e VIP)](GUIDE.pt.md#season-pass) · [Eventos econômicos agendados](GUIDE.pt.md#economy-events) |
 | **[Menus, profissões, boosters, estátuas (1.4.5)](GUIDE.pt.md#custom-menus)** | [Menus próprios — arquivos do DeluxeMenus funcionam como estão](GUIDE.pt.md#custom-menus) · [Profissões com contratação no NPC](GUIDE.pt.md#jobs) · [Boosters ×2](GUIDE.pt.md#boosters) · [Estátuas do top](GUIDE.pt.md#top-statues) · [Itens de menu](GUIDE.pt.md#menu-items) · [Argumentos de menu · [connect]](GUIDE.pt.md#custom-menus) · [Kits de entrada](GUIDE.pt.md#join-kits) |
 | **[Conquistas (1.5.1)](GUIDE.pt.md#achievements)** | Dez metas prontas com dinheiro, chaves e título, progresso próprio em cada mapa |
@@ -58,6 +58,9 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 | **[Lojas do ShopGUI+ e EconomyShopGUI (1.5.1)](GUIDE.pt.md#shop-import)** | Um comando transforma as lojas deles em menus, com prévia |
 | **[Gerência pelo site e relatório no Discord (1.5.1)](GUIDE.pt.md#web-manage)** | Dinheiro, preços e funções pelo site; resumo diário no Discord. Desligado |
 | **[Wipe de dinheiro agendado (1.5.1)](GUIDE.pt.md#wipe-schedule)** | Wipe por data com avisos, temporada salva e prêmios. Desligado |
+| **[Clãs (1.5.2)](GUIDE.pt.md#clan-system)** | [Seu primeiro clã, passo a passo](GUIDE.pt.md#clan-first-steps) · [Todos os botões do menu /clan](GUIDE.pt.md#clan-menu) · [Banco](GUIDE.pt.md#clan-bank) · [Abrir seu privado ao clã](GUIDE.pt.md#clan-privat) · [Tags do clã](GUIDE.pt.md#clan-tags) · [Tag no TAB e no chat, passo a passo](GUIDE.pt.md#clan-tab-chat) · [O que você pode mudar em clans/clans.yml](GUIDE.pt.md#clan-config) · [Se algo não funciona](GUIDE.pt.md#clan-help) |
+| **[Mercado de doações, top de abates e tempo, etiquetas (1.5.2)](GUIDE.pt.md#v152)** | [Mercado de doações: /dmarket](GUIDE.pt.md#donation-market) · [Top de abates e top de tempo online](GUIDE.pt.md#player-tops) · [Prêmios desses tops](GUIDE.pt.md#activity-rewards) · [Etiquetas sobre NPCs, caixas e estátuas](GUIDE.pt.md#labels) |
+| **[Todos os hologramas e seus comandos](GUIDE.pt.md#all-holograms)** | `/ibholo create ...` |
 | **[Assistente de configuração (1.5.0)](GUIDE.pt.md#setup-wizard)** | Sete perguntas com o mouse para um servidor novo; nada muda até «Pronto» |
 | **[Editor no jogo (1.5.0)](GUIDE.pt.md#editor)** | Preços, produtos dos comerciantes, kits, comandos pagos e funções com o mouse, sem yml |
 | **[Pedidos de compra (1.5.0)](GUIDE.pt.md#orders)** | Os jogadores escrevem o que precisam e por quanto; dinheiro congelado, entrega parcial, itens no `/mail` |
@@ -75,6 +78,10 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 <summary><b>Mostrar 77 capturas</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" width="560"></a><br><sub>Menu do clã, depósito e banco (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" width="560"></a><br><sub>Estilos da tag, ícone do clã e o top no chat (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" width="560"></a><br><sub>Quadro de prêmios, top de tempo, salão da fama, tops de clãs (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" width="560"></a><br><sub>O mercado de doação: menu, holograma e botão (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-achievements-collections.png"><img src="images/gallery/1.5.1-achievements-collections.png" width="560"></a><br><sub>Conquistas e coleções (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-contracts-auction.png"><img src="images/gallery/1.5.1-contracts-auction.png" width="560"></a><br><sub>Contratos, leilão ao vivo, presentes (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-holograms.png"><img src="images/gallery/1.5.1-holograms.png" width="560"></a><br><sub>Hologramas: contratos, conquistas, leilão ao vivo (1.5.1)</sub></td></tr>
@@ -103,7 +110,7 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 <tr><td align="center" width="33%"><a href="images/screenshots/28-hologram-top.png"><img src="images/screenshots/28-hologram-top.png" width="260"></a><br><sub>Holograma: jogadores mais ricos</sub></td><td align="center" width="33%"><a href="images/screenshots/29-hologram-week.png"><img src="images/screenshots/29-hologram-week.png" width="260"></a><br><sub>Holograma: quem mais ganhou na semana</sub></td><td align="center" width="33%"><a href="images/screenshots/30-hologram-day.png"><img src="images/screenshots/30-hologram-day.png" width="260"></a><br><sub>Holograma: quem mais ganhou hoje</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/31-sign-buy.png"><img src="images/screenshots/31-sign-buy.png" width="260"></a><br><sub>Placa [Buy]</sub></td><td align="center" width="33%"><a href="images/screenshots/32-sign-trade.png"><img src="images/screenshots/32-sign-trade.png" width="260"></a><br><sub>Placa [Trade] num baú</sub></td><td align="center" width="33%"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="260"></a><br><sub>/insurance buy · /lend entre jogadores</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="260"></a><br><sub>No hub, /daily pergunta o mapa</sub></td><td align="center" width="33%"><a href="images/screenshots/43-mine-mixed.png"><img src="images/screenshots/43-mine-mixed.png" width="260"></a><br><sub>Mina mista</sub></td><td align="center" width="33%"><a href="images/screenshots/44-mine-diamond-blocks.png"><img src="images/screenshots/44-mine-diamond-blocks.png" width="260"></a><br><sub>Mina de um único bloco</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="260"></a><br><sub>Proteções de todos os tipos: dono, tamanho, durabilidade em corações, estado anti-raid, número</sub></td><td align="center" width="33%"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="260"></a><br><sub>/privat shop · menu da proteção · escudo anti-raid · mensagem de entrada e saída</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>Menu /realty</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="260"></a><br><sub>Proteções de todos os tipos: dono, tamanho, durabilidade em corações, estado anti-raid, número</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="260"></a><br><sub>Loja de privados · menu do privado · linhas do letreiro · abrir ao clã · anti-raid</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>Menu /realty</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="260"></a><br><sub>/realty list e info</sub></td><td align="center" width="33%"><a href="images/screenshots/38-baltop-text.png"><img src="images/screenshots/38-baltop-text.png" width="260"></a><br><sub>/baltop anarchy text</sub></td><td align="center" width="33%"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="260"></a><br><sub>Boas-vindas ao entrar</sub></td></tr>
 </table>
 
@@ -198,6 +205,11 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/mail` · `/mail send <jogador> [bilhete]` | `parcels` | Correio · enviar o item da mão | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Pedidos de compra: menu · criar · seus · buscar | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Bolsa com gráficos · comprar · vender | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Clãs: menu, criar, entrar, cargos, banco, depósito, casa, tag, tops | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | Chat do clã | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Mercado de doações: itens por rubis | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | Vender por rubis o item na mão | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Top de abates · top de tempo | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | Histórico de preços do leilão | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | Achar loja no seu mapa · suas lojas | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Seu limite e baús · comprar baú ou varinha | `ibeconomy.sellchest` |
@@ -226,9 +238,11 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/rubies give\|take\|set <jogador> <valor>` | O mesmo para uma moeda extra |
 | `/ibeconomy reload` | Recarregar configuração, moedas e textos |
 | `/ibeconomy info` · `currencies` · `groups` | Estado, lista de moedas, lista de mapas |
+| `/ibeconomy network` | A rede: quais servidores estão ligados |
 | `/ibeconomy reset <moeda> <mapa\|all> <valor> [--force]` | Wipe de uma moeda num mapa. Moedas protegidas exigem `--force` |
 | `/ibeconomy startbalance <moeda> <mapa> <valor\|default>` | Saldo inicial de novos jogadores num mapa |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importar saldos (CMI, XConomy e TNE do banco SQLite deles) |
+| `/ibeconomy import sqlite` | Mover tudo de `data.db` para o MySQL |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Iniciar ou parar contrato ou leilão ao vivo; reiniciar conquistas |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Verificar configurações; relatório da economia; importar lojas |
 | `/ibeconomy hide\|unhide <jogador>` | Ocultar um jogador do top |
@@ -243,8 +257,10 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/treasury` · `give <jogador> <valor> [moeda] [mapa]` · `take <valor> [moeda] [mapa]` · `add <valor> [moeda] [mapa]` | Tesouro do servidor |
 | `/toprewards` | Prêmios do top: períodos, prêmios, tempo restante |
 | `/toprewards payout <período>` | Pagar os prêmios do top agora e começar um novo período |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Etiqueta sobre NPC, caixa ou estátua já colocados |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Gerenciar qualquer clã |
 | `/privat` · `info` · `add\|remove <jogador>` · `list` · `view` · `menu` · `toggle` | Proteções por bloco |
-| `/privat repair` · `upgrade` · `shield <horas>` · `hide` · `effects` · `shop` · `sethome` | Proteção: reparar, escudo, oculta, efeitos, loja |
+| `/privat repair` · `upgrade` · `shield <horas>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Proteção: reparar, escudo, oculta, efeitos, loja |
 | `/phome [n]` · `/privat home [n]` | Teleporte para sua proteção |
 | `/privat give <jogador> <tipo> [quantidade]` · `delete` · `list <jogador>` · `cleanup [180] [map] [confirm]` | Admin: proteções |
 | `/lottery draw` | Sortear a loteria agora |
@@ -333,6 +349,10 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | todos | Comandos de jogador da 1.2.0 e ganhos |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | todos | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | todos | `/clan`, `/cc` — clãs e chat do clã |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — gerenciar qualquer clã, ler os chats |
+| `ibeconomy.dmarket` | todos | `/dmarket` — mercado de doações |
+| `ibeconomy.playertops` | todos | `/topkills`, `/toponline` — top de abates e de tempo online |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | todos | proteções, `/phome` |
 | `ibeconomy.privat.admin` | op | dar, apagar, abrir e quebrar qualquer proteção |
@@ -420,6 +440,12 @@ Jogadores comuns não podem alterar saldos de outros: todo comando que faz isso 
 | `%ibeco_crash_multiplier[_<mapa>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: multiplicador, estado, jogadores, segundos até o início; últimos resultados |
 | `%ibeco_roulette_left[_<mapa>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roleta: segundos até o giro, jogadores; últimos números, último número e cor |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Seus lotes · seu limite |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Tag no estilo escolhido; com um espaço depois; sem cores |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Nome, cargo, nível, membros, online, XP, posição, abates e rubis do clã |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | posição 1 de um top: `level`, `money`, `kills`; no fim um mapa ou `all` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Seus lotes no mercado de doações · seu limite · lotes no mapa (com um mapa no fim, o dele; `all`, todos) |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Seus abates e tempo: `day`, `week`, `wipe`, `all` (no fim pode ir um mapa) |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Um lugar no top: nome ou valor (no fim pode ir um mapa) |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Itens no correio · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lotes no seu mapa · em todos os mapas |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Missões feitas · dadas (dia, semana) |

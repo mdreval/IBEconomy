@@ -133,9 +133,8 @@ public final class ServerGoals extends Feature {
         return collected.multiply(BigDecimal.valueOf(100)).divide(target, 0, RoundingMode.DOWN).min(BigDecimal.valueOf(100)).intValue();
     }
 
-    static String bar(int percent, int width) {
-        int filled = Math.max(0, Math.min(width, percent * width / 100));
-        return "&a" + "|".repeat(filled) + "&7" + "|".repeat(width - filled);
+    static String bar(int percent) {
+        return ProgressBar.of(percent / 100.0, null, false);
     }
 
     @Override
@@ -298,7 +297,7 @@ public final class ServerGoals extends Feature {
             int percent = percentOf(collected, target);
             this.raw(sender, this.done(id) ? "goal-line-done" : "goal-line", "%goal%", this.title(goal), "%id%", id,
                     "%collected%", currency.format(collected), "%target%", currency.format(target), "%percent%", String.valueOf(percent),
-                    "%bar%", Text.color(bar(percent, 20)), "%label%", label);
+                    "%bar%", Text.color(bar(percent)), "%label%", label);
         }
         this.raw(sender, "goal-hint", "%label%", label);
     }
@@ -343,7 +342,9 @@ public final class ServerGoals extends Feature {
     private void complete(ConfigurationSection goal, Currency currency, BigDecimal target) {
         String id = goal.getName();
         try {
-            this.storage().setMeta("goal-done:" + id.toLowerCase(java.util.Locale.ROOT), String.valueOf(System.currentTimeMillis()));
+            if (!this.storage().swapMeta("goal-done:" + id.toLowerCase(java.util.Locale.ROOT), null, String.valueOf(System.currentTimeMillis()))) {
+                return; // цель только что закрыл другой сервер сети / another network server has just completed it
+            }
         } catch (SQLException exception) {
             this.plugin.getLogger().warning("server-goals: " + exception.getMessage());
         }
@@ -371,11 +372,7 @@ public final class ServerGoals extends Feature {
     }
 
     private void broadcast(String key, Object... placeholders) {
-        this.plugin.tasks().global(() -> {
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                this.send(online, key, placeholders);
-            }
-        });
+        this.plugin.tasks().global(() -> this.sayMap(null, key, placeholders));
     }
 
     /** %ibeco_goal_<id>_collected|target|percent|left[_formatted|_short]%, %ibeco_goal_<id>_name%. */

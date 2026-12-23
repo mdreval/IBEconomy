@@ -19,8 +19,8 @@ public final class Actions {
     public static final List<String> NAMES = List.of("bank", "top", "history", "shop", "pay", "daily", "lottery", "goals", "realty",
             "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
             "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs",
-            "orders", "market", "findshop", "myshops", "vote", "sellchest",
-            "achievements", "collections", "contracts", "liveauction", "mystats");
+            "orders", "market", "dmarket", "findshop", "myshops", "vote", "sellchest",
+            "achievements", "collections", "contracts", "liveauction", "mystats", "topkills", "toponline", "clan", "clantop");
 
     private Actions() {
     }
@@ -112,6 +112,11 @@ public final class Actions {
             case "liveauction" -> Material.GOLDEN_AXE;
             case "mystats" -> Material.PAINTING;
             case "market" -> Material.DIAMOND;
+            case "dmarket" -> Material.AMETHYST_CLUSTER;
+            case "clan" -> Material.SHIELD;
+            case "clantop" -> Material.GOLDEN_HELMET;
+            case "topkills" -> Material.NETHERITE_SWORD;
+            case "toponline" -> Material.RECOVERY_COMPASS;
             case "findshop" -> Material.SPYGLASS;
             case "myshops" -> Material.OAK_SIGN;
             case "vote" -> Material.BELL;
@@ -170,7 +175,7 @@ public final class Actions {
         String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).trim() : "";
         String first = rest.contains(":") ? rest.substring(0, rest.indexOf(':')) : rest;
         return switch (base) {
-            case "auction", "quests", "pass", "market", "orders", "achievements", "collections", "contracts" -> base + ":" + map;
+            case "auction", "dmarket", "topkills", "toponline", "quests", "pass", "market", "orders", "achievements", "collections", "contracts", "privat-shop" -> base + ":" + map;
             case "shop" -> first.isEmpty() ? "shop:" + map : "shop:" + first + ":" + map;
             case "casino" -> "casino:" + (first.isEmpty() ? "menu" : first) + ":" + map;
             case "case" -> first.isEmpty() ? null : "case:" + first + ":" + map;
@@ -328,12 +333,25 @@ public final class Actions {
                     if (rest != null && !rest.isBlank()) {
                         extras.auction().openMap(player, rest); // auction:anarchy — аукцион этой карты / that map's auction
                     } else {
-                        extras.auction().command(player, extras.auction().commandName("ah"), new String[0]);
+                        extras.auction().command(player, extras.auction().commandName("ah"), new String[0], false);
                     }
                 } else {
                     plugin.lang().send(player, "feature-disabled");
                 }
             }
+            case "dmarket" -> {
+                if (!extras.donationMarket().open()) {
+                    plugin.lang().send(player, "feature-disabled");
+                } else if (rest != null && !rest.isBlank()) {
+                    extras.auction().openMap(player, rest, true); // dmarket:anarchy — маркет этой карты / that map's market
+                } else {
+                    extras.auction().command(player, extras.donationMarket().commandName("dmarket"), new String[0], true);
+                }
+            }
+            case "clan" -> extras.clanSystem().open(player);
+            case "clantop" -> extras.clanSystem().openTop(player, rest);
+            case "topkills" -> feature(plugin, player, extras.activityTops(), rest.isBlank() ? new String[0] : new String[] {rest});
+            case "toponline" -> extras.activityTops().show(player, "online", rest);
             case "mail" -> {
                 if (extras.auction().enabled()) {
                     extras.auction().mailbox(player);
@@ -496,7 +514,7 @@ public final class Actions {
                 }
             }
             case "realty" -> feature(plugin, player, extras.realty());
-            case "privat-shop" -> feature(plugin, player, extras.privateBlocks(), "shop");
+            case "privat-shop" -> feature(plugin, player, extras.privateBlocks(), rest.isEmpty() ? new String[] {"shop"} : new String[] {"shop", rest});
             case "toprewards" -> feature(plugin, player, extras.topRewards());
             case "bounty" -> {
                 if (feature(plugin, player, extras.bounties(), "list")) {

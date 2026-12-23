@@ -147,7 +147,7 @@ public final class DiscordBridge extends Feature {
                 Object linked = manager.getClass().getMethod("getUuid", String.class).invoke(manager, discordId);
                 if (linked instanceof UUID id) {
                     uuid = id;
-                    player = Bukkit.getOfflinePlayer(id).getName();
+                    player = this.plugin.service().nameOf(id);
                 }
             } catch (Throwable ignored) {
                 // не связан / not linked

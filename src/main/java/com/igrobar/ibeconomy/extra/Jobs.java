@@ -74,6 +74,12 @@ public final class Jobs extends Feature implements Listener {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.players.remove(uuid);
+        this.quitAt.remove(uuid);
+    }
+
+    @Override
     protected String path() {
         return "jobs";
     }

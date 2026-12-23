@@ -548,6 +548,212 @@ public final class ConfigUpgrade {
         return changed;
     }
 
+    /**
+     * 1.5.2: дописывает каждому виду привата пустые source и currency (пусто — как у карты, поведение не меняется)
+     * и одну строку пояснения над types. Значения сервера не трогаются. Возвращает число дополненных видов.
+     * 1.5.2: adds empty source and currency to every private type (empty — as the map, nothing changes)
+     * and one explaining line above types. The server's values are left alone. Returns the number of completed types.
+     */
+    public static int typeSources(File file, String section, String mapsKey, List<String> hint) throws IOException {
+        if (!file.isFile()) {
+            return 0;
+        }
+        String before = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        List<String> lines = new ArrayList<>(List.of(before.split("\\R", -1)));
+        int maps = child(lines, topKey(lines, section), mapsKey);
+        if (maps < 0) {
+            return 0;
+        }
+        List<Integer> typeLines = new ArrayList<>();
+        for (int map : keys(lines, maps + 1, blockEnd(lines, maps, lines.size())).values()) {
+            Integer types = keys(lines, map + 1, blockEnd(lines, map, lines.size())).get("types");
+            if (types != null) {
+                typeLines.add(types);
+            }
+        }
+        // снизу вверх: добавленные строки не сдвигают то, что ещё не обработано / bottom-up, so added lines shift nothing ahead
+        typeLines.sort(java.util.Comparator.reverseOrder());
+        int changed = 0;
+        for (int types : typeLines) {
+            int typesEnd = blockEnd(lines, types, lines.size());
+            List<Integer> list = new ArrayList<>(keys(lines, types + 1, typesEnd).values());
+            list.sort(java.util.Comparator.reverseOrder());
+            int here = 0;
+            for (int type : list) {
+                String line = lines.get(type);
+                if (value(line).contains("{")) {
+                    String add = (inline(line, "source") >= 0 ? "" : "source: \"\", ") + (inline(line, "currency") >= 0 ? "" : "currency: \"\", ");
+                    int at = inline(line, "price");
+                    if (at < 0) {
+                        at = line.indexOf('{') + 1;
+                    }
+                    if (!add.isEmpty() && line.indexOf('}') > at) {
+                        lines.set(type, line.substring(0, at) + add + line.substring(at));
+                        here++;
+                    }
+                    continue;
+                }
+                Map<String, Integer> fields = keys(lines, type + 1, blockEnd(lines, type, typesEnd));
+                if (fields.isEmpty()) {
+                    continue;
+                }
+                int first = java.util.Collections.min(fields.values());
+                String pad = " ".repeat(indent(lines.get(first)));
+                List<String> add = new ArrayList<>();
+                for (String key : List.of("source", "currency")) {
+                    if (!fields.containsKey(key)) {
+                        add.add(pad + key + ": \"\"");
+                    }
+                }
+                if (!add.isEmpty()) {
+                    lines.addAll(first, add);
+                    here++;
+                }
+            }
+            if (here > 0) {
+                String pad = " ".repeat(indent(lines.get(types)));
+                lines.addAll(types, hint.stream().map(text -> pad + text).toList());
+                changed += here;
+            }
+        }
+        if (changed == 0) {
+            return 0;
+        }
+        String after = String.join(System.lineSeparator(), lines);
+        try {
+            new org.bukkit.configuration.file.YamlConfiguration().loadFromString(after);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return 0; // необычная запись — файл остаётся как был / an unusual layout: the file stays as it was
+        }
+        write(file.toPath(), after);
+        return changed;
+    }
+
+    private static final Set<String> FREE_BLOCKS = Set.of("IRON_BLOCK", "GOLD_BLOCK", "DIAMOND_BLOCK", "EMERALD_BLOCK");
+
+    /**
+     * 1.5.2: новый стандарт приватов: незерит 71x71 только за донат-валюту, остальные блоки не продаются (их крафтят).
+     * У всех, какие бы цены ни стояли; карта с source: item становится any, иначе эти блоки было бы негде взять.
+     * Незерит, которому уже дали свою валюту, и свои виды из других блоков не трогаются.
+     * 1.5.2: the new standard: netherite 71x71 only for the donation currency, other blocks are not sold (they are crafted).
+     * For everyone, whatever the prices were; a map with source: item becomes any, or there would be nowhere to get the blocks.
+     * Netherite that already has its own currency and own types of other blocks are left alone.
+     */
+    public static int privateStandard(File file, String donation) throws IOException {
+        if (!file.isFile()) {
+            return 0;
+        }
+        String before = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        org.bukkit.configuration.file.YamlConfiguration yml = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            yml.loadFromString(before);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return 0;
+        }
+        org.bukkit.configuration.ConfigurationSection maps = yml.getConfigurationSection("private-blocks.maps");
+        List<String> lines = new ArrayList<>(List.of(before.split("\\R", -1)));
+        int changed = 0;
+        for (String map : maps == null ? Set.<String>of() : maps.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection types = maps.getConfigurationSection(map + ".types");
+            if (types == null) {
+                continue;
+            }
+            boolean free = false;
+            for (String id : types.getKeys(false)) {
+                org.bukkit.configuration.ConfigurationSection type = types.getConfigurationSection(id);
+                if (type == null) {
+                    continue;
+                }
+                String block = type.getString("block", "").trim().toUpperCase(java.util.Locale.ROOT).replace("MINECRAFT:", "");
+                Map<String, String> values = new java.util.LinkedHashMap<>();
+                if (FREE_BLOCKS.contains(block)) {
+                    free = true;
+                    if (type.getDouble("price") > 0 || type.isString("price")) {
+                        values.put("price", "0");
+                    }
+                } else if (block.equals("NETHERITE_BLOCK") && donation != null && type.getString("currency", "").isBlank()) {
+                    values.put("size", "71");
+                    if (type.getInt("height") > 0) {
+                        values.put("height", "35");
+                    }
+                    values.put("source", "item");
+                    values.put("currency", donation);
+                    values.put("price", "20");
+                }
+                if (!values.isEmpty() && typeValues(lines, map, id, values)) {
+                    changed++;
+                }
+            }
+            if (free && !"any".equalsIgnoreCase(maps.getString(map + ".source", "any"))) {
+                int at = child(lines, topKey(lines, "private-blocks"), "maps");
+                Integer mapLine = keys(lines, at + 1, blockEnd(lines, at, lines.size())).get(map);
+                Integer source = mapLine == null ? null : keys(lines, mapLine + 1, blockEnd(lines, mapLine, lines.size())).get("source");
+                if (source != null) {
+                    lines.set(source, " ".repeat(indent(lines.get(source))) + "source: any");
+                    changed++;
+                }
+            }
+        }
+        if (changed == 0) {
+            return 0;
+        }
+        String after = String.join(System.lineSeparator(), lines);
+        try {
+            new org.bukkit.configuration.file.YamlConfiguration().loadFromString(after);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return 0;
+        }
+        write(file.toPath(), after);
+        return changed;
+    }
+
+    private static boolean typeValues(List<String> lines, String map, String id, Map<String, String> values) {
+        int maps = child(lines, topKey(lines, "private-blocks"), "maps");
+        Integer mapLine = maps < 0 ? null : keys(lines, maps + 1, blockEnd(lines, maps, lines.size())).get(map);
+        Integer types = mapLine == null ? null : keys(lines, mapLine + 1, blockEnd(lines, mapLine, lines.size())).get("types");
+        Integer line = types == null ? null : keys(lines, types + 1, blockEnd(lines, types, lines.size())).get(id);
+        if (line == null) {
+            return false;
+        }
+        boolean flow = value(lines.get(line)).contains("{");
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            if (flow) {
+                String text = lines.get(line);
+                int at = inline(text, entry.getKey());
+                if (at < 0) {
+                    int open = text.indexOf('{') + 1;
+                    lines.set(line, text.substring(0, open) + entry.getKey() + ": " + entry.getValue() + ", " + text.substring(open).stripLeading());
+                    continue;
+                }
+                int from = at + entry.getKey().length() + 1;
+                int to = from;
+                while (to < text.length() && text.charAt(to) != ',' && text.charAt(to) != '}') {
+                    to++;
+                }
+                lines.set(line, text.substring(0, from) + " " + entry.getValue() + text.substring(to));
+            } else {
+                Integer field = keys(lines, line + 1, blockEnd(lines, line, lines.size())).get(entry.getKey());
+                if (field == null) {
+                    Map<String, Integer> fields = keys(lines, line + 1, blockEnd(lines, line, lines.size()));
+                    if (fields.isEmpty()) {
+                        return false;
+                    }
+                    int first = java.util.Collections.min(fields.values());
+                    lines.add(first, " ".repeat(indent(lines.get(first))) + entry.getKey() + ": " + entry.getValue());
+                    continue;
+                }
+                lines.set(field, " ".repeat(indent(lines.get(field))) + entry.getKey() + ": " + entry.getValue());
+            }
+        }
+        return true;
+    }
+
+    /** Где в строке {a: 1, b: 2} начинается ключ; -1 — нет. / Where a key starts in {a: 1, b: 2}; -1 — absent. */
+    private static int inline(String line, String key) {
+        Matcher matcher = Pattern.compile("[{,]\\s*(" + Pattern.quote(key) + "):").matcher(line);
+        return matcher.find() ? matcher.start(1) : -1;
+    }
+
     private static int half(String size) {
         return Math.max(0, (Integer.parseInt(size) - 1) / 2);
     }
@@ -698,6 +904,7 @@ public final class ConfigUpgrade {
             Map.entry("mines", Set.of("default-blocks")), Map.entry("subscriptions.list", Set.of("*")),
             Map.entry("menu", Set.of("buttons")), Map.entry("command-costs", Set.of("commands")),
             Map.entry("dupe-watch", Set.of("items")), Map.entry("orders", Set.of("limits", "tax")), Map.entry("market", Set.of("daily-sell-limit")), Map.entry("wipe-schedule", Set.of("rewards")),
+            Map.entry("donation-market", Set.of("tax", "limits", "price-limits")),
             Map.entry("votes", Set.of("streak", "sites")), Map.entry("sell-chests", Set.of("daily-limit")), Map.entry("menu.admin", Set.of("buttons")));
 
     /**

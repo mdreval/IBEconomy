@@ -53,6 +53,8 @@ public final class TopStatues extends Feature {
         String currency = "";
         String map = "";
         String style = "stand";
+        /** 1.5.2: своя надпись. / Own label look. */
+        final Map<String, String> holo = new LinkedHashMap<>();
         ArmorStand stand;
         ItemDisplay head;
         TextDisplay label;
@@ -101,6 +103,7 @@ public final class TopStatues extends Feature {
                 statue.currency = one.getString("currency", "");
                 statue.map = one.getString("map", "");
                 statue.style = one.getString("style", "stand");
+                statue.holo.putAll(LabelLook.read(one.getConfigurationSection("holo")));
                 this.statues.put(id.toLowerCase(Locale.ROOT), statue);
             }
         }
@@ -123,6 +126,7 @@ public final class TopStatues extends Feature {
             yaml.set(path + ".currency", statue.currency);
             yaml.set(path + ".map", statue.map);
             yaml.set(path + ".style", statue.style);
+            yaml.set(path + ".holo", LabelLook.forFile(statue.holo));
         }
         try {
             yaml.save(this.file());
@@ -166,6 +170,9 @@ public final class TopStatues extends Feature {
 
     private String groupOf(Statue statue, World world) {
         if (!statue.map.isBlank()) {
+            if (this.plugin.service().groups().server(statue.map)) {
+                return com.igrobar.ibeconomy.config.WorldGroups.SERVER; // 1.5.2: статуи богачей всего сервера / the whole server's richest
+            }
             String resolved = this.plugin.service().groups().resolve(statue.map);
             return resolved == null ? statue.map : resolved;
         }
@@ -239,8 +246,15 @@ public final class TopStatues extends Feature {
         }
         String text = this.label(statue, row, currency, group);
         double height = head ? 1.9 : this.config.getDouble("label-height", 2.35);
+        if (Boolean.FALSE.equals(LabelLook.shown(statue.holo))) {
+            if (alive(statue.label)) {
+                statue.label.remove();
+            }
+            statue.label = null;
+            return;
+        }
         if (!alive(statue.label)) {
-            statue.label = world.spawn(location.clone().add(0, height, 0), TextDisplay.class, display -> {
+            statue.label = world.spawn(LabelLook.shift(location.clone().add(0, height, 0), statue.holo), TextDisplay.class, display -> {
                 display.setPersistent(false);
                 display.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, statue.id);
                 display.setBillboard(Display.Billboard.CENTER);
@@ -251,6 +265,7 @@ public final class TopStatues extends Feature {
                 } catch (Throwable ignored) {
                     // нет фона / no background
                 }
+                LabelLook.apply(display, statue.holo);
             });
             statue.text = null;
         }
@@ -312,7 +327,7 @@ public final class TopStatues extends Feature {
             case 3 -> this.config.getString("colors.3", "&#CD7F32");
             default -> this.config.getString("colors.other", "&7");
         };
-        List<String> lines = this.config.getStringList("lines");
+        List<String> lines = LabelLook.lines(statue.holo).isEmpty() ? this.config.getStringList("lines") : LabelLook.lines(statue.holo);
         if (lines.isEmpty()) {
             lines = List.of("{color}&l#{place} &r{color}{name}", "&e{amount}");
         }
@@ -383,6 +398,9 @@ public final class TopStatues extends Feature {
             this.remove(old);
         }
         Statue statue = new Statue();
+        if (old != null) {
+            statue.holo.putAll(old.holo); // переезд не сбрасывает вид надписи / moving keeps the label's look
+        }
         statue.id = id;
         statue.world = location.getWorld().getName();
         statue.x = location.getBlockX() + 0.5;
@@ -397,6 +415,47 @@ public final class TopStatues extends Feature {
         Location at = this.location(statue);
         this.plugin.tasks().location(at, () -> this.sync(statue, at));
         return statue;
+    }
+
+    /** 1.5.2: /ibstatue holo <имя|пьедестал|all> <настройка> <значение>. / The label of one statue, a podium or all. */
+    private void holo(CommandSender sender, String label, String[] args) {
+        String id = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        List<Statue> targets = new ArrayList<>();
+        for (Statue statue : this.statues.values()) {
+            String own = statue.id.toLowerCase(Locale.ROOT);
+            if (id.equals("all") || own.equals(id) || own.matches(java.util.regex.Pattern.quote(id) + "-\\d+")) {
+                targets.add(statue);
+            }
+        }
+        if (targets.isEmpty()) {
+            this.send(sender, "statue-not-found", "%name%", id.isEmpty() ? "-" : id);
+            return;
+        }
+        String key = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+        String value = args.length > 3 ? String.join(" ", java.util.Arrays.asList(args).subList(3, args.length)) : "";
+        String wrong = key.isEmpty() ? "" : LabelLook.change(new LinkedHashMap<>(), key, value);
+        if (wrong != null) {
+            if (key.isEmpty()) {
+                targets.forEach(one -> this.send(sender, "label-now", "%name%", one.id, "%value%", LabelLook.describe(one.holo)));
+            }
+            this.send(sender, "label-usage", "%label%", label + " holo", "%keys%", wrong.isEmpty() ? String.join(", ", LabelLook.KEYS) : key + ": " + wrong);
+            return;
+        }
+        for (Statue statue : targets) {
+            LabelLook.change(statue.holo, key, value);
+            Location location = this.location(statue);
+            if (location != null) {
+                this.plugin.tasks().location(location, () -> {
+                    if (alive(statue.label)) {
+                        statue.label.remove();
+                    }
+                    statue.label = null;
+                });
+            }
+        }
+        this.save();
+        this.send(sender, "label-changed", "%name%", id, "%value%", (key + " " + value).trim());
+        this.tick();
     }
 
     // ------------------------------------------------------------------ commands
@@ -438,6 +497,7 @@ public final class TopStatues extends Feature {
                         self.save();
                         this.send(sender, "statue-removed", "%name%", args[1], "%count%", String.valueOf(found.size()));
                     }
+                    case "holo", "hologram" -> self.holo(sender, label, args);
                     case "update" -> {
                         for (Statue statue : self.statues.values()) {
                             statue.shown = null;
@@ -551,9 +611,14 @@ public final class TopStatues extends Feature {
             @Override
             protected List<String> complete(CommandSender sender, String[] args) {
                 if (args.length == 1) {
-                    return List.of("podium", "set", "move", "remove", "list", "update");
+                    return List.of("podium", "set", "move", "remove", "list", "update", "holo");
                 }
                 String sub = args[0].toLowerCase(Locale.ROOT);
+                if (sub.equals("holo")) {
+                    List<String> ids = new ArrayList<>(self.statues.keySet());
+                    ids.add("all");
+                    return args.length == 2 ? ids : args.length == 3 ? LabelLook.KEYS : args.length == 4 ? LabelLook.complete(args[2].toLowerCase(Locale.ROOT)) : List.of();
+                }
                 if (args.length == 2 && (sub.equals("remove") || sub.equals("move"))) {
                     return new ArrayList<>(self.statues.keySet());
                 }

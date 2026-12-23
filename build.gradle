@@ -12,6 +12,9 @@ java {
 }
 
 repositories {
+    // зеркало Maven Central от Google — первым: сам Central иногда отвечает GitHub «429 слишком много запросов»
+    // Google's mirror of Maven Central goes first: Central itself sometimes answers GitHub with "429 too many requests"
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
     maven { url = 'https://repo.codemc.io/repository/creatorfromhell/' }

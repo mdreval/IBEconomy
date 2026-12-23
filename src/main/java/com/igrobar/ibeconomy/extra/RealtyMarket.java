@@ -85,12 +85,35 @@ public final class RealtyMarket extends Feature {
     }
 
     Listing find(String region) {
+        Listing far = null;
         for (Listing listing : this.listings()) {
             if (listing.region().equalsIgnoreCase(region)) {
-                return listing;
+                if (this.hosted(listing)) {
+                    return listing;
+                }
+                far = listing;
             }
         }
-        return null;
+        return far;
+    }
+
+    /** 1.5.2: мир региона на этом сервере или null — регион на другом сервере сети. / The region's world here or null — it is on another server. */
+    private String world(Listing listing) {
+        String local = this.plugin.localWorld(listing.world());
+        return local == null || this.network() != null && Bukkit.getWorld(local) == null ? null : local;
+    }
+
+    private boolean hosted(Listing listing) {
+        return this.world(listing) != null;
+    }
+
+    /** Регион на другом сервере: купить и телепортироваться можно только там; сообщение и true. / The region is on another server: a message and true. */
+    private boolean far(CommandSender sender, Listing listing) {
+        if (this.hosted(listing)) {
+            return false;
+        }
+        this.send(sender, "map-only-there", "%map%", this.plugin.groupDisplayName(listing.record().group(), sender));
+        return true;
     }
 
     int owned(UUID uuid) {
@@ -233,7 +256,7 @@ public final class RealtyMarket extends Feature {
         }
         List<String> ids = WorldGuardBridge.at(player.getLocation());
         for (Listing listing : this.listings()) {
-            if (listing.world().equals(player.getWorld().getName()) && ids.contains(listing.region().toLowerCase(Locale.ROOT))) {
+            if (player.getWorld().getName().equals(this.world(listing)) && ids.contains(listing.region().toLowerCase(Locale.ROOT))) {
                 return listing.region();
             }
         }
@@ -279,11 +302,12 @@ public final class RealtyMarket extends Feature {
         BigDecimal scaled = currency.scale(price);
         String group = this.plugin.service().groupOfWorld(region.world());
         this.plugin.tasks().async(() -> {
-            if (this.find(region.id()) != null) {
+            Listing same = this.find(region.id());
+            if (same != null && this.hosted(same)) {
                 this.send(sender, "realty-exists", "%region%", region.id());
                 return;
             }
-            Listing draft = new Listing(null, region.world(), region.id(), rent, days, null, false);
+            Listing draft = new Listing(null, this.plugin.worldKey(region.world()), region.id(), rent, days, null, false);
             try {
                 this.storage().addRecord(KIND, SERVER, chosen.storageGroup(group), chosen.id(), scaled, draft.extra(null, false), 0L);
             } catch (SQLException exception) {
@@ -302,6 +326,9 @@ public final class RealtyMarket extends Feature {
             this.send(sender, "realty-unknown", "%region%", region);
             return;
         }
+        if (this.far(sender, listing)) {
+            return;
+        }
         try {
             if (delete) {
                 this.storage().deleteRecord(listing.record().id());
@@ -312,7 +339,7 @@ public final class RealtyMarket extends Feature {
             return;
         }
         if (listing.owner() != null) {
-            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(listing.world(), listing.region(), null));
+            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), null));
         }
         this.send(sender, delete ? "realty-removed" : "realty-freed", "%region%", listing.region());
         this.plugin.audit("realty " + (delete ? "remove " : "free ") + listing.region() + " by " + sender.getName());
@@ -343,7 +370,7 @@ public final class RealtyMarket extends Feature {
             } else {
                 key = "realty-line-owned";
             }
-            String owner = listing.owner() == null ? "" : String.valueOf(Bukkit.getOfflinePlayer(listing.owner()).getName());
+            String owner = listing.owner() == null ? "" : String.valueOf(this.plugin.service().nameOf(listing.owner()));
             String text = this.plugin.lang().get(sender, key, "%region%", listing.region(), "%price%", currency.format(listing.record().amount()),
                     "%days%", String.valueOf(listing.days()), "%map%", map, "%owner%", owner,
                     "%left%", listing.record().until() > now ? duration(listing.record().until() - now) : "-");
@@ -399,7 +426,7 @@ public final class RealtyMarket extends Feature {
             lore.add(this.plugin.lang().get(player, listing.rent() ? "realty-lore-rent" : "realty-lore-sale",
                     "%price%", currency.format(listing.record().amount()), "%days%", String.valueOf(listing.days())));
             if (!free) {
-                lore.add(this.plugin.lang().get(player, "realty-lore-owner", "%owner%", String.valueOf(Bukkit.getOfflinePlayer(listing.owner()).getName()),
+                lore.add(this.plugin.lang().get(player, "realty-lore-owner", "%owner%", String.valueOf(this.plugin.service().nameOf(listing.owner())),
                         "%left%", listing.record().until() > now ? duration(listing.record().until() - now) : "-"));
             }
             lore.add(this.plugin.lang().get(player, mine && listing.rent() ? "realty-lore-click-extend" : free ? "realty-lore-click" : "realty-lore-taken"));
@@ -449,7 +476,7 @@ public final class RealtyMarket extends Feature {
         this.send(sender, "realty-info", "%region%", listing.region(), "%map%", this.plugin.groupDisplayName(listing.record().group(), sender),
                 "%mode%", this.plugin.lang().get(sender, listing.rent() ? "realty-mode-rent" : "realty-mode-sale"),
                 "%price%", currency.format(listing.record().amount()), "%days%", String.valueOf(listing.days()),
-                "%owner%", listing.owner() == null ? "-" : String.valueOf(Bukkit.getOfflinePlayer(listing.owner()).getName()),
+                "%owner%", listing.owner() == null ? "-" : String.valueOf(this.plugin.service().nameOf(listing.owner())),
                 "%left%", listing.record().until() > now ? duration(listing.record().until() - now) : "-");
     }
 
@@ -461,6 +488,9 @@ public final class RealtyMarket extends Feature {
             return;
         }
         Currency currency = this.currencyOf(listing);
+        if (this.far(player, listing)) {
+            return;
+        }
         UUID uuid = player.getUniqueId();
         boolean extend = uuid.equals(listing.owner()) && listing.rent();
         if (listing.owner() != null && !extend) {
@@ -489,13 +519,16 @@ public final class RealtyMarket extends Feature {
             this.send(player, "realty-unknown", "%region%", region);
             return;
         }
+        if (this.far(player, listing)) {
+            return;
+        }
         UUID uuid = player.getUniqueId();
         boolean extend = uuid.equals(listing.owner()) && listing.rent();
         if (listing.owner() != null && !extend) {
             this.send(player, "realty-taken", "%region%", listing.region());
             return;
         }
-        if (!WorldGuardBridge.available() || WorldGuardBridge.find(listing.world(), listing.region()) == null) {
+        if (!WorldGuardBridge.available() || WorldGuardBridge.find(this.world(listing), listing.region()) == null) {
             this.send(player, "realty-no-region", "%region%", listing.region(), "%world%", listing.world());
             return;
         }
@@ -525,7 +558,7 @@ public final class RealtyMarket extends Feature {
             this.treasury().collect("realty", currency, group, price, "region " + listing.region());
         }
         if (!extend) {
-            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(listing.world(), listing.region(), uuid));
+            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), uuid));
         }
         this.send(player, extend ? "realty-extended" : listing.rent() ? "realty-rented" : "realty-bought", "%region%", listing.region(),
                 "%price%", currency.format(price), "%left%", until > 0 ? duration(until - now) : "-");
@@ -540,6 +573,9 @@ public final class RealtyMarket extends Feature {
             this.send(player, "realty-not-yours", "%region%", region);
             return;
         }
+        if (this.far(player, listing)) {
+            return;
+        }
         Currency currency = this.currencyOf(listing);
         BigDecimal back = currency.scale(percent(listing.record().amount(), percent));
         try {
@@ -549,7 +585,7 @@ public final class RealtyMarket extends Feature {
         } catch (SQLException exception) {
             return;
         }
-        this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(listing.world(), listing.region(), null));
+        this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), null));
         if (back.signum() > 0) {
             this.accounts().deposit(player.getUniqueId(), currency, listing.record().group(), back, TxType.DEPOSIT, "realty", null, "region sold back " + listing.region());
         }
@@ -558,7 +594,10 @@ public final class RealtyMarket extends Feature {
 
     void teleport(Player player, String region) {
         Listing listing = this.find(region);
-        WorldGuardBridge.Region found = listing == null ? null : WorldGuardBridge.find(listing.world(), listing.region());
+        if (listing != null && this.far(player, listing)) {
+            return;
+        }
+        WorldGuardBridge.Region found = listing == null ? null : WorldGuardBridge.find(this.world(listing), listing.region());
         World world = found == null ? null : Bukkit.getWorld(found.world());
         if (world == null) {
             this.send(player, "realty-unknown", "%region%", region);
@@ -582,10 +621,10 @@ public final class RealtyMarket extends Feature {
         String group = map == null ? null : this.plugin.service().groups().resolve(map);
         List<Listing> found = new ArrayList<>();
         for (Listing listing : this.listings()) {
-            if (listing.rent() || listing.owner() == null) {
+            if (listing.rent() || listing.owner() == null || !this.hosted(listing)) {
                 continue;
             }
-            if (map != null && !listing.world().equalsIgnoreCase(map) && !(group != null && group.equalsIgnoreCase(listing.record().group()))) {
+            if (map != null && !map.equalsIgnoreCase(this.world(listing)) && !(group != null && group.equalsIgnoreCase(listing.record().group()))) {
                 continue;
             }
             if (Inactivity.away(listing.owner(), days)) {
@@ -649,7 +688,7 @@ public final class RealtyMarket extends Feature {
     }
 
     private String ownerName(UUID uuid) {
-        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        String name = this.plugin.service().nameOf(uuid);
         return name == null ? uuid.toString().substring(0, 8) : name;
     }
 
@@ -676,7 +715,7 @@ public final class RealtyMarket extends Feature {
                 this.plugin.getLogger().warning("realty: " + exception.getMessage());
                 continue;
             }
-            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(listing.world(), listing.region(), null));
+            this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), null));
             Currency currency = this.currencyOf(listing);
             BigDecimal back = currency.scale(percent(listing.record().amount(), percent));
             if (back.signum() > 0) {
@@ -703,7 +742,7 @@ public final class RealtyMarket extends Feature {
         long now = System.currentTimeMillis();
         String value;
         try {
-            value = this.storage().getMeta("realty-cleanup-last");
+            value = this.storage().getMeta(this.plugin.worldKey("realty-cleanup-last"));
         } catch (SQLException exception) {
             return;
         }
@@ -711,7 +750,7 @@ public final class RealtyMarket extends Feature {
             return;
         }
         try {
-            this.storage().setMeta("realty-cleanup-last", String.valueOf(now));
+            this.storage().setMeta(this.plugin.worldKey("realty-cleanup-last"), String.valueOf(now));
         } catch (SQLException exception) {
             return;
         }
@@ -722,21 +761,19 @@ public final class RealtyMarket extends Feature {
     /** Раз в минуту: конец аренды и предупреждение за сутки. / Once a minute: rent ends and a one-day warning. */
     @Override
     public void minute() {
-        if (!this.primary()) {
-            return;
-        }
+        // аренду считает сервер, где стоит регион / rents are handled by the server the region is on
         this.autoCleanup();
         long now = System.currentTimeMillis();
         long warn = this.config.getLong("warn-hours", 24) * 3_600_000L;
         for (Listing listing : this.listings()) {
-            if (!listing.rent() || listing.owner() == null || listing.record().until() <= 0) {
+            if (!listing.rent() || listing.owner() == null || listing.record().until() <= 0 || !this.hosted(listing)) {
                 continue;
             }
             long left = listing.record().until() - now;
             try {
                 if (left <= 0) {
                     if (this.storage().updateRecord(listing.record().id(), listing.record().amount(), listing.record().amount(), listing.extra(null, false), 0L)) {
-                        this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(listing.world(), listing.region(), null));
+                        this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), null));
                         this.tell(listing.owner(), "realty-expired", "%region%", listing.region());
                         this.plugin.audit("realty expired " + listing.region());
                     }

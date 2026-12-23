@@ -11,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -43,7 +42,7 @@ public final class Gifts extends Feature implements Listener {
         List<String> commands = List.of();
     }
 
-    private final List<Gift> waiting = new CopyOnWriteArrayList<>();
+    private final com.igrobar.ibeconomy.network.SharedMap<Gift> waiting = this.shared("gift", Gifts::write, Gifts::read, this::save);
     private boolean loaded;
 
     public Gifts(IBEconomy plugin) {
@@ -67,33 +66,80 @@ public final class Gifts extends Feature implements Listener {
         }
         this.loaded = true;
         java.io.File file = this.plugin.file("gifts.yml");
-        if (!file.isFile()) {
+        if (this.joinNetwork(file, () -> this.readFile(this.moved).forEach(gift -> this.waiting.keep(UUID.randomUUID().toString(), gift)), this.waiting)) {
             return;
+        }
+        this.readFile(file).forEach(gift -> this.waiting.fill(UUID.randomUUID().toString(), gift));
+    }
+
+    private List<Gift> readFile(java.io.File file) {
+        List<Gift> out = new ArrayList<>();
+        if (!file.isFile()) {
+            return out;
         }
         for (Map<?, ?> row : YamlConfiguration.loadConfiguration(file).getMapList("gifts")) {
             try {
-                Gift gift = new Gift();
-                gift.to = UUID.fromString(text(row, "to"));
-                gift.from = UUID.fromString(text(row, "from"));
-                gift.fromName = text(row, "from-name");
-                gift.offer = text(row, "offer");
-                gift.name = text(row, "name");
-                gift.map = text(row, "map");
-                gift.onMap = Boolean.parseBoolean(text(row, "on-map"));
-                gift.needs = text(row, "needs");
-                gift.owned = text(row, "owned");
-                gift.currency = text(row, "currency");
-                gift.price = new BigDecimal(text(row, "price"));
-                gift.once = text(row, "once");
-                List<String> commands = new ArrayList<>();
-                if (row.get("commands") instanceof List<?> list) {
-                    list.forEach(line -> commands.add(String.valueOf(line)));
-                }
-                gift.commands = commands;
-                this.waiting.add(gift);
+                out.add(from(row));
             } catch (RuntimeException exception) {
                 this.plugin.getLogger().warning("gifts.yml: bad gift " + row.get("offer"));
             }
+        }
+        return out;
+    }
+
+    private static Gift from(Map<?, ?> row) {
+        Gift gift = new Gift();
+        gift.to = UUID.fromString(text(row, "to"));
+        gift.from = UUID.fromString(text(row, "from"));
+        gift.fromName = text(row, "from-name");
+        gift.offer = text(row, "offer");
+        gift.name = text(row, "name");
+        gift.map = text(row, "map");
+        gift.onMap = Boolean.parseBoolean(text(row, "on-map"));
+        gift.needs = text(row, "needs");
+        gift.owned = text(row, "owned");
+        gift.currency = text(row, "currency");
+        gift.price = new BigDecimal(text(row, "price"));
+        gift.once = text(row, "once");
+        List<String> commands = new ArrayList<>();
+        if (row.get("commands") instanceof List<?> list) {
+            list.forEach(line -> commands.add(String.valueOf(line)));
+        }
+        gift.commands = commands;
+        return gift;
+    }
+
+    private static Map<String, Object> row(Gift gift) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("to", gift.to.toString());
+        row.put("from", gift.from.toString());
+        row.put("from-name", gift.fromName);
+        row.put("offer", gift.offer);
+        row.put("name", gift.name);
+        row.put("map", gift.map);
+        row.put("on-map", gift.onMap);
+        row.put("needs", gift.needs);
+        row.put("owned", gift.owned);
+        row.put("currency", gift.currency);
+        row.put("price", gift.price.toPlainString());
+        row.put("once", gift.once);
+        row.put("commands", gift.commands);
+        return row;
+    }
+
+    static String write(Gift gift) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("gifts", List.of(row(gift)));
+        return yaml.saveToString();
+    }
+
+    static Gift read(String id, String text) {
+        try {
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.loadFromString(text);
+            return from(yaml.getMapList("gifts").get(0));
+        } catch (org.bukkit.configuration.InvalidConfigurationException | RuntimeException exception) {
+            return null;
         }
     }
 
@@ -103,26 +149,8 @@ public final class Gifts extends Feature implements Listener {
     }
 
     private void save() {
-        List<Map<String, Object>> list = new ArrayList<>();
-        for (Gift gift : this.waiting) {
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("to", gift.to.toString());
-            row.put("from", gift.from.toString());
-            row.put("from-name", gift.fromName);
-            row.put("offer", gift.offer);
-            row.put("name", gift.name);
-            row.put("map", gift.map);
-            row.put("on-map", gift.onMap);
-            row.put("needs", gift.needs);
-            row.put("owned", gift.owned);
-            row.put("currency", gift.currency);
-            row.put("price", gift.price.toPlainString());
-            row.put("once", gift.once);
-            row.put("commands", gift.commands);
-            list.add(row);
-        }
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("gifts", list);
+        yaml.set("gifts", this.waiting.values().stream().map(Gifts::row).toList());
         DataFile.save(this.plugin, this.plugin.file("gifts.yml"), yaml.saveToString());
     }
 
@@ -199,21 +227,15 @@ public final class Gifts extends Feature implements Listener {
             return;
         }
         if (offer.stock() > 0) {
-            synchronized (DonationShop.class) {
-                int sold = donation.soldCount(shop, offer);
-                if (sold >= offer.stock()) {
-                    this.send(player, "shop-sold-out-msg");
-                    return;
-                }
-                donation.setSold(shop, offer, sold + 1);
+            if (!donation.takeStock(shop, offer)) {
+                this.send(player, "shop-sold-out-msg");
+                return;
             }
         }
         String group = currency.storageGroup(shop.group());
         if (!this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.SHOP_BUY, player.getName(), to, "gift " + offer.id() + " to " + name).success()) {
             if (offer.stock() > 0) {
-                synchronized (DonationShop.class) {
-                    donation.setSold(shop, offer, Math.max(0, donation.soldCount(shop, offer) - 1));
-                }
+                donation.returnStock(shop, offer);
             }
             this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
             return;
@@ -235,28 +257,30 @@ public final class Gifts extends Feature implements Listener {
         gift.price = price;
         gift.once = once;
         gift.commands = offer.commands();
-        this.waiting.add(gift);
-        this.save();
+        this.waiting.keep(UUID.randomUUID().toString(), gift);
         this.plugin.audit(player.getName() + " bought " + offer.id() + " as a gift for " + name + ": " + price.toPlainString() + " " + currency.id());
         Player friend = Bukkit.getPlayer(to);
         this.send(player, friend == null ? "gift-sent-offline" : "gift-sent", "%player%", name, "%item%", donation.localize(offer.name(), player), "%price%", currency.format(price));
         if (friend != null) {
             this.deliver(friend);
+        } else if (this.network() != null) {
+            this.network().wake(to); // друг может быть на другом сервере / the friend may be on another server
         }
     }
 
     // ------------------------------------------------------------------ delivery
 
-    private void deliver(Player player) {
+    void deliver(Player player) {
         UUID uuid = player.getUniqueId();
-        if (this.waiting.stream().noneMatch(gift -> gift.to.equals(uuid))) {
+        if (this.waiting.values().stream().noneMatch(gift -> gift.to.equals(uuid))) {
             return;
         }
         String here = this.plugin.service().groupOf(uuid);
         DonationShop shop = this.plugin.extras().shop();
         this.plugin.tasks().player(player, () -> {
-            for (Gift gift : this.waiting) {
-                if (!gift.to.equals(uuid)) {
+            for (String id : this.waiting.ids()) {
+                Gift gift = this.waiting.get(id);
+                if (gift == null || !gift.to.equals(uuid)) {
                     continue;
                 }
                 String item = shop.localize(gift.name, player);
@@ -265,10 +289,9 @@ public final class Gifts extends Feature implements Listener {
                     this.send(player, "gift-waits", "%player%", gift.fromName, "%item%", item, "%map%", this.plugin.groupDisplayName(gift.map, player));
                     continue;
                 }
-                if (!this.waiting.remove(gift)) {
-                    continue; // уже выдан / already given
+                if (this.waiting.take(id) == null) {
+                    continue; // уже выдан (в сети — и на другом сервере) / already given (in a network — on another server too)
                 }
-                this.save();
                 Currency currency = this.currencyOf(gift.currency);
                 if (cannot) {
                     this.plugin.tasks().async(() -> {

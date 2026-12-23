@@ -24,6 +24,10 @@ public final class Storage implements AutoCloseable {
         this.p = tablePrefix == null ? "ibeco_" : tablePrefix.replaceAll("[^A-Za-z0-9_]", "");
     }
 
+    public String prefix() {
+        return this.p;
+    }
+
     public Database database() {
         return this.database;
     }
@@ -57,6 +61,14 @@ public final class Storage implements AutoCloseable {
                 statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + this.p + "records (id " + autoId + ", kind VARCHAR(24) NOT NULL, "
                         + "uuid VARCHAR(36) NOT NULL, wgroup VARCHAR(64) NOT NULL, currency VARCHAR(32) NOT NULL, amount " + money + " NOT NULL, "
                         + "extra VARCHAR(255), created BIGINT NOT NULL, until_time BIGINT NOT NULL DEFAULT 0)");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + this.p + "shared (kind VARCHAR(24) NOT NULL, id VARCHAR(120) NOT NULL, "
+                        + "version BIGINT NOT NULL, data " + (this.mysql() ? "MEDIUMTEXT" : "TEXT") + " NOT NULL, PRIMARY KEY (kind, id))"
+                        + (this.mysql() ? " ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin" : ""));
+                // 1.5.2: убийства и онлайн: slot — начало часа (мс), 0 — за всё время, 1 — с последнего вайпа карты
+                // 1.5.2: kills and playtime: slot — the start of an hour (ms), 0 — all time, 1 — since the map's last wipe
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + this.p + "activity (kind VARCHAR(16) NOT NULL, wgroup VARCHAR(64) NOT NULL, "
+                        + "slot BIGINT NOT NULL, uuid VARCHAR(36) NOT NULL, amount BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (kind, wgroup, slot, uuid))");
+                this.unicode(statement);
                 this.index(statement, "idx_" + this.p + "records_kind", this.p + "records", "kind, uuid");
                 this.index(statement, "idx_" + this.p + "tx_uuid", this.p + "transactions", "uuid, time");
                 this.index(statement, "idx_" + this.p + "bal_top", this.p + "balances", "currency, wgroup, balance");
@@ -66,6 +78,44 @@ public final class Storage implements AutoCloseable {
             return null;
         });
     }
+
+    /**
+     * 1.5.2: MariaDB и старый MySQL создают таблицы в latin1 — кириллица и смайлы в них не помещаются. Переводим в utf8mb4 (один раз).
+     * 1.5.2: MariaDB and old MySQL create tables in latin1 — Cyrillic and emoji don't fit there. Converted to utf8mb4 (once).
+     */
+    private void unicode(Statement statement) throws SQLException {
+        if (!this.mysql()) {
+            return;
+        }
+        List<String> old = new ArrayList<>();
+        try (ResultSet rows = statement.executeQuery("SELECT TABLE_NAME, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()")) {
+            while (rows.next()) {
+                String collation = rows.getString(2);
+                if (rows.getString(1) != null && collation != null && !collation.startsWith("utf8")
+                        && TABLES.stream().anyMatch(name -> (this.p + name).equalsIgnoreCase(name(rows)))) {
+                    old.add(rows.getString(1));
+                }
+            }
+        }
+        for (String table : old) {
+            try {
+                statement.executeUpdate("ALTER TABLE " + table + " CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+            } catch (SQLException exception) {
+                // другой сервер сети уже переводит таблицу / another network server is converting it already
+            }
+        }
+    }
+
+    private static String name(ResultSet rows) {
+        try {
+            return rows.getString(1);
+        } catch (SQLException exception) {
+            return "";
+        }
+    }
+
+    /** Все таблицы плагина. / All tables of the plugin. */
+    public static final List<String> TABLES = List.of("players", "balances", "transactions", "orders", "meta", "player_data", "notes", "sync", "records", "shared", "activity");
 
     private void index(Statement statement, String name, String table, String columns) throws SQLException {
         if (this.mysql()) {
@@ -232,7 +282,41 @@ public final class Storage implements AutoCloseable {
         });
     }
 
+    /**
+     * 1.5.2: топ всего сервера: деньги игрока на всех картах вместе. Служебная «default» не считается, если есть обычные карты.
+     * 1.5.2: the whole server's top: a player's money on all maps together. The service "default" is left out when there are real maps.
+     */
+    private List<Rows.Top> serverTop(String currency, int limit) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.Top> top = new ArrayList<>();
+            for (boolean service : new boolean[] {false, true}) {
+                try (PreparedStatement statement = connection.prepareStatement("SELECT b.uuid, MAX(p.name), SUM(b.balance) AS total FROM " + this.p + "balances b LEFT JOIN "
+                        + this.p + "players p ON p.uuid = b.uuid WHERE b.currency = ? " + (service ? "" : "AND b.wgroup <> 'default' ")
+                        + "AND (p.hidden_top IS NULL OR p.hidden_top = 0) GROUP BY b.uuid ORDER BY total DESC LIMIT ?")) {
+                    statement.setString(1, currency);
+                    statement.setInt(2, limit);
+                    try (ResultSet result = statement.executeQuery()) {
+                        while (result.next()) {
+                            top.add(new Rows.Top(UUID.fromString(result.getString(1)), result.getString(2), result.getBigDecimal(3)));
+                        }
+                    }
+                }
+                if (!top.isEmpty()) {
+                    break;
+                }
+            }
+            return top;
+        });
+    }
+
+    private static boolean server(String group) {
+        return com.igrobar.ibeconomy.config.WorldGroups.SERVER.equals(group);
+    }
+
     public List<Rows.Top> top(String currency, String group, int limit) throws SQLException {
+        if (server(group)) {
+            return this.serverTop(currency, limit);
+        }
         return this.database.with(connection -> {
             List<Rows.Top> top = new ArrayList<>();
             try (PreparedStatement statement = connection.prepareStatement("SELECT b.uuid, p.name, b.balance FROM " + this.p + "balances b LEFT JOIN "
@@ -253,9 +337,12 @@ public final class Storage implements AutoCloseable {
 
     public BigDecimal total(String currency, String group) throws SQLException {
         return this.database.with(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("SELECT SUM(balance) FROM " + this.p + "balances WHERE currency = ? AND wgroup = ?")) {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT SUM(balance) FROM " + this.p + "balances WHERE currency = ?"
+                    + (server(group) ? "" : " AND wgroup = ?"))) {
                 statement.setString(1, currency);
-                statement.setString(2, group);
+                if (!server(group)) {
+                    statement.setString(2, group);
+                }
                 try (ResultSet result = statement.executeQuery()) {
                     BigDecimal value = result.next() ? result.getBigDecimal(1) : null;
                     return value == null ? BigDecimal.ZERO : value;
@@ -347,9 +434,7 @@ public final class Storage implements AutoCloseable {
                 statement.executeUpdate();
                 return true;
             } catch (SQLException exception) {
-                String state = exception.getSQLState();
-                String message = String.valueOf(exception.getMessage()).toLowerCase(Locale.ROOT);
-                if ((state != null && state.startsWith("23")) || message.contains("unique") || message.contains("duplicate") || message.contains("constraint")) {
+                if (duplicate(exception)) {
                     return false;
                 }
                 throw exception;
@@ -491,14 +576,204 @@ public final class Storage implements AutoCloseable {
         });
     }
 
+    /** Последняя строка остаётся: иначе старый MySQL после перезапуска начал бы номера заново. / The last row stays: an old MySQL would restart ids. */
     public void syncPurge(long olderThan) throws SQLException {
+        long last = this.syncMaxId();
         this.database.with(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "sync WHERE created < ?")) {
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "sync WHERE created < ? AND id < ?")) {
                 statement.setLong(1, olderThan);
+                statement.setLong(2, last);
                 statement.executeUpdate();
             }
             return null;
         });
+    }
+
+    /** Сообщения с этими номерами (появились позже соседей). / Messages with these ids (they appeared after their neighbours). */
+    public List<Rows.SyncMessage> syncByIds(Collection<Long> ids) throws SQLException {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        String in = String.join(",", ids.stream().map(String::valueOf).toList());
+        return this.database.with(connection -> {
+            List<Rows.SyncMessage> messages = new ArrayList<>();
+            try (Statement statement = connection.createStatement();
+                 ResultSet result = statement.executeQuery("SELECT id, origin, payload FROM " + this.p + "sync WHERE id IN (" + in + ") ORDER BY id")) {
+                while (result.next()) {
+                    messages.add(new Rows.SyncMessage(result.getLong(1), result.getString(2), result.getString(3)));
+                }
+            }
+            return messages;
+        });
+    }
+
+    // ------------------------------------------------------------------ shared data of a network (1.5.2)
+
+    /** Часы базы (мс) — одни на всю сеть. / The database clock (ms) — one for the whole network. */
+    public long clock() throws SQLException {
+        if (!this.mysql()) {
+            return System.currentTimeMillis();
+        }
+        return this.database.with(connection -> {
+            try (Statement statement = connection.createStatement(); ResultSet result = statement.executeQuery("SELECT UNIX_TIMESTAMP(NOW(3)) * 1000")) {
+                return result.next() ? result.getBigDecimal(1).longValue() : System.currentTimeMillis();
+            }
+        });
+    }
+
+    /** Все строки вида: id → [версия, данные]. / All rows of a kind: id → [version, data]. */
+    public Map<String, Rows.Shared> sharedAll(String kind) throws SQLException {
+        return this.database.with(connection -> {
+            Map<String, Rows.Shared> result = new java.util.LinkedHashMap<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT id, version, data FROM " + this.p + "shared WHERE kind = ?")) {
+                statement.setString(1, kind);
+                try (ResultSet rows = statement.executeQuery()) {
+                    while (rows.next()) {
+                        result.put(rows.getString(1), new Rows.Shared(rows.getLong(2), rows.getString(3)));
+                    }
+                }
+            }
+            return result;
+        });
+    }
+
+    /** Только версии — дёшево сверить память с базой. / Versions only — a cheap way to compare memory with the database. */
+    public Map<String, Long> sharedVersions(String kind) throws SQLException {
+        return this.database.with(connection -> {
+            Map<String, Long> result = new HashMap<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT id, version FROM " + this.p + "shared WHERE kind = ?")) {
+                statement.setString(1, kind);
+                try (ResultSet rows = statement.executeQuery()) {
+                    while (rows.next()) {
+                        result.put(rows.getString(1), rows.getLong(2));
+                    }
+                }
+            }
+            return result;
+        });
+    }
+
+    public Rows.Shared sharedGet(String kind, String id) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT version, data FROM " + this.p + "shared WHERE kind = ? AND id = ?")) {
+                statement.setString(1, kind);
+                statement.setString(2, id);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next() ? new Rows.Shared(rows.getLong(1), rows.getString(2)) : null;
+                }
+            }
+        });
+    }
+
+    /** Добавить; false — такая строка уже есть. / Insert; false — the row already exists. */
+    public boolean sharedInsert(String kind, String id, long version, String data) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("INSERT INTO " + this.p + "shared (kind, id, version, data) VALUES (?, ?, ?, ?)")) {
+                statement.setString(1, kind);
+                statement.setString(2, id);
+                statement.setLong(3, version);
+                statement.setString(4, data);
+                return statement.executeUpdate() > 0;
+            } catch (SQLException exception) {
+                if (duplicate(exception)) {
+                    return false;
+                }
+                throw exception;
+            }
+        });
+    }
+
+    /** Заменить, только если версия всё ещё та же; false — кто-то успел раньше. / Replace only while the version is the same. */
+    public boolean sharedUpdate(String kind, String id, long version, long next, String data) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("UPDATE " + this.p + "shared SET version = ?, data = ? WHERE kind = ? AND id = ? AND version = ?")) {
+                statement.setLong(1, next);
+                statement.setString(2, data);
+                statement.setString(3, kind);
+                statement.setString(4, id);
+                statement.setLong(5, version);
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
+    /** Забрать (удалить) строку этой версии; true — только у одного сервера. / Take (delete) a row of this version; true on one server only. */
+    public boolean sharedDelete(String kind, String id, long version) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "shared WHERE kind = ? AND id = ? AND version = ?")) {
+                statement.setString(1, kind);
+                statement.setString(2, id);
+                statement.setLong(3, version);
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
+    private static boolean duplicate(SQLException exception) {
+        String state = exception.getSQLState();
+        String message = String.valueOf(exception.getMessage()).toLowerCase(Locale.ROOT);
+        return state != null && state.startsWith("23") || message.contains("unique") || message.contains("duplicate") || message.contains("constraint");
+    }
+
+    /**
+     * Заменить значение meta, только если оно всё ещё expected (null — ещё нет); false — его уже изменил другой сервер.
+     * Replace a meta value only while it is still expected (null — absent); false — another server has changed it.
+     */
+    public boolean swapMeta(String key, String expected, String value) throws SQLException {
+        if (expected != null && expected.equals(value)) {
+            return true;
+        }
+        return this.database.with(connection -> {
+            String sql = expected == null ? "INSERT INTO " + this.p + "meta (meta_value, meta_key) VALUES (?, ?)"
+                    : value == null ? "DELETE FROM " + this.p + "meta WHERE meta_key = ? AND meta_value = ?"
+                    : "UPDATE " + this.p + "meta SET meta_value = ? WHERE meta_key = ? AND meta_value = ?";
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                int at = 1;
+                if (value != null) {
+                    statement.setString(at++, cut(value, 255));
+                } else if (expected == null) {
+                    return true; // нет и не нужно / absent and not wanted
+                }
+                statement.setString(at++, cut(key, 64));
+                if (expected != null) {
+                    statement.setString(at, expected);
+                }
+                return statement.executeUpdate() > 0;
+            } catch (SQLException exception) {
+                if (expected == null && duplicate(exception)) {
+                    return false;
+                }
+                throw exception;
+            }
+        });
+    }
+
+    /** Прибавить к числу в meta, не теряя изменений других серверов; возвращает итог. / Add to a meta number without losing other servers' changes. */
+    public BigDecimal addMeta(String key, BigDecimal delta) throws SQLException {
+        for (int i = 0; i < 200; i++) {
+            String now = this.getMeta(key);
+            BigDecimal next;
+            try {
+                next = (now == null ? BigDecimal.ZERO : new BigDecimal(now)).add(delta);
+            } catch (NumberFormatException exception) {
+                next = delta;
+            }
+            if (this.swapMeta(key, now, next.toPlainString())) {
+                return next;
+            }
+        }
+        throw new SQLException("meta " + key + " is too busy");
+    }
+
+    /** Забрать значение meta: достаётся только одному серверу. / Take a meta value: only one server gets it. */
+    public String takeMeta(String key) throws SQLException {
+        for (int i = 0; i < 200; i++) {
+            String now = this.getMeta(key);
+            if (now == null || this.swapMeta(key, now, null)) {
+                return now;
+            }
+        }
+        throw new SQLException("meta " + key + " is too busy");
     }
 
     /** Все игроки, у которых есть значение ключа. / Every player that has a value for the key. */
@@ -656,12 +931,14 @@ public final class Storage implements AutoCloseable {
             List<Rows.Top> top = new ArrayList<>();
             String marks = String.join(", ", java.util.Collections.nCopies(types.size(), "?"));
             try (PreparedStatement statement = connection.prepareStatement("SELECT t.uuid, MAX(p.name), SUM(t.amount) AS earned FROM " + this.p
-                    + "transactions t LEFT JOIN " + this.p + "players p ON p.uuid = t.uuid WHERE t.time >= ? AND t.currency = ? AND t.wgroup = ? "
+                    + "transactions t LEFT JOIN " + this.p + "players p ON p.uuid = t.uuid WHERE t.time >= ? AND t.currency = ? " + (server(group) ? "" : "AND t.wgroup = ? ")
                     + "AND t.type IN (" + marks + ") AND (p.hidden_top IS NULL OR p.hidden_top = 0) GROUP BY t.uuid ORDER BY earned DESC LIMIT ?")) {
                 int index = 1;
                 statement.setLong(index++, since);
                 statement.setString(index++, currency);
-                statement.setString(index++, group);
+                if (!server(group)) {
+                    statement.setString(index++, group);
+                }
                 for (String type : types) {
                     statement.setString(index++, type);
                 }
@@ -676,6 +953,95 @@ public final class Storage implements AutoCloseable {
                 }
             }
             return top;
+        });
+    }
+
+    /** 1.5.2: прибавить убийства или минуты онлайна. / Add kills or minutes online. */
+    public void addActivity(String kind, String group, long slot, UUID uuid, long amount) throws SQLException {
+        String insert = "INSERT INTO " + this.p + "activity (kind, wgroup, slot, uuid, amount) VALUES (?, ?, ?, ?, ?) ";
+        String sql = insert + (this.mysql() ? "ON DUPLICATE KEY UPDATE amount = amount + VALUES(amount)"
+                : "ON CONFLICT(kind, wgroup, slot, uuid) DO UPDATE SET amount = amount + excluded.amount");
+        this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                for (long one : new long[] {slot, 0L, 1L}) {
+                    statement.setString(1, kind);
+                    statement.setString(2, group);
+                    statement.setLong(3, one);
+                    statement.setString(4, uuid.toString());
+                    statement.setLong(5, amount);
+                    statement.executeUpdate();
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Лучшие по сумме слотов [from, to); скрытые из топа не попадают. / The best over slots [from, to); hidden players are left out. */
+    public List<Rows.Top> activityTop(String kind, String group, long from, long to, int limit) throws SQLException {
+        return this.database.with(connection -> {
+            List<Rows.Top> top = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT a.uuid, MAX(p.name), SUM(a.amount) AS total FROM " + this.p
+                    + "activity a LEFT JOIN " + this.p + "players p ON p.uuid = a.uuid WHERE a.kind = ? " + (server(group) ? "" : "AND a.wgroup = ? ") + "AND a.slot >= ? AND a.slot < ? "
+                    + "AND (p.hidden_top IS NULL OR p.hidden_top = 0) GROUP BY a.uuid ORDER BY total DESC, a.uuid LIMIT ?")) {
+                int index = 1;
+                statement.setString(index++, kind);
+                if (!server(group)) {
+                    statement.setString(index++, group);
+                }
+                statement.setLong(index++, from);
+                statement.setLong(index++, to);
+                statement.setInt(index, limit);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        long sum = result.getLong(3);
+                        if (sum > 0) {
+                            top.add(new Rows.Top(UUID.fromString(result.getString(1)), result.getString(2), BigDecimal.valueOf(sum)));
+                        }
+                    }
+                }
+            }
+            return top;
+        });
+    }
+
+    public long activityOf(String kind, String group, long from, long to, UUID uuid) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT SUM(amount) FROM " + this.p
+                    + "activity WHERE kind = ? " + (server(group) ? "" : "AND wgroup = ? ") + "AND slot >= ? AND slot < ? AND uuid = ?")) {
+                int index = 1;
+                statement.setString(index++, kind);
+                if (!server(group)) {
+                    statement.setString(index++, group);
+                }
+                statement.setLong(index++, from);
+                statement.setLong(index++, to);
+                statement.setString(index, uuid.toString());
+                try (ResultSet result = statement.executeQuery()) {
+                    return result.next() ? result.getLong(1) : 0L;
+                }
+            }
+        });
+    }
+
+    /** Новый вайп карты: счёт «с вайпа» с нуля. / A map's wipe: the "since the wipe" count starts over. */
+    public void activityWiped(String group) throws SQLException {
+        this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "activity WHERE wgroup = ? AND slot = 1")) {
+                statement.setString(1, group);
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    /** Старые часы не нужны: «за всё время» хранится отдельно. / Old hours are not needed: the all-time count is kept separately. */
+    public void activityPrune(long before) throws SQLException {
+        this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "activity WHERE slot > 1 AND slot < ?")) {
+                statement.setLong(1, before);
+                statement.executeUpdate();
+            }
+            return null;
         });
     }
 
@@ -984,6 +1350,18 @@ public final class Storage implements AutoCloseable {
      * Удалить запись. true — удалили именно мы (защита от двойной выплаты, в том числе в сети серверов).
      * Delete a record. true — this call deleted it (protects from double payouts, also in server networks).
      */
+    /** Сменить карту записи (для приватов — мир), если она всё ещё old. / Change a record's map (for privates — the world) while it is still old. */
+    public boolean moveRecord(long id, String old, String now) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("UPDATE " + this.p + "records SET wgroup = ? WHERE id = ? AND wgroup = ?")) {
+                statement.setString(1, cut(now, 64));
+                statement.setLong(2, id);
+                statement.setString(3, old);
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
     public boolean deleteRecord(long id) throws SQLException {
         return this.database.with(connection -> {
             try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + this.p + "records WHERE id = ?")) {

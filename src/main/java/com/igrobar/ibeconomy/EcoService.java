@@ -42,7 +42,18 @@ public final class EcoService implements IBEconomyAPI {
     }
 
     /** Текущая карта игрока (для игрока не в сети — последняя). / The player's current (or last) map. */
+    private java.util.function.Function<UUID, String> elsewhere = uuid -> null;
+
+    /** 1.5.2: где игрок, если он на другом сервере сети. / Where the player is when they are on another server of the network. */
+    public void setElsewhere(java.util.function.Function<UUID, String> elsewhere) {
+        this.elsewhere = elsewhere;
+    }
+
     public String groupOf(UUID uuid) {
+        String there = this.elsewhere.apply(uuid);
+        if (there != null) {
+            return there;
+        }
         Account cached = this.accounts.cached(uuid);
         if (cached != null && cached.currentGroup() != null) {
             return cached.currentGroup();
@@ -91,6 +102,34 @@ public final class EcoService implements IBEconomyAPI {
             return new OfflineTarget(offline.getUniqueId(), offline.getName() == null ? name : offline.getName());
         }
         return null;
+    }
+
+    private final java.util.Map<UUID, String> names = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Ник игрока, даже если он заходил только на другой сервер сети; null — неизвестен. / A player's name, even if they only played on another network server. */
+    public String nameOf(UUID uuid) {
+        if (uuid == null) {
+            return null;
+        }
+        String local = Bukkit.getOfflinePlayer(uuid).getName();
+        if (local != null) {
+            return local;
+        }
+        String known = this.names.computeIfAbsent(uuid, key -> {
+            try {
+                Rows.Player row = this.accounts.storage().loadPlayer(key);
+                return row == null || row.name() == null ? "" : row.name();
+            } catch (SQLException exception) {
+                return "";
+            }
+        });
+        return known.isEmpty() ? null : known;
+    }
+
+    /** Игрок по нику: из базы, иначе как ответит сервер. Никогда не null. / A player by name: from the database, else as the server says. Never null. */
+    public OfflineTarget named(String name) {
+        OfflineTarget found = this.find(name);
+        return found != null ? found : new OfflineTarget(Bukkit.getOfflinePlayer(name).getUniqueId(), name);
     }
 
     /** Найденный игрок. / A found player. */

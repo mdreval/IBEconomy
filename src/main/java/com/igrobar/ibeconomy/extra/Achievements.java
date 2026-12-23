@@ -54,6 +54,11 @@ public final class Achievements extends MapFeature implements Listener {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.cache.keySet().removeIf(key -> key.startsWith(uuid + ":"));
+    }
+
+    @Override
     protected String path() {
         return "achievements";
     }
@@ -258,8 +263,8 @@ public final class Achievements extends MapFeature implements Listener {
     private void complete(UUID uuid, String group, Goal goal) {
         PlayerStats.add(this.plugin, "ach", uuid, group);
         Player player = Bukkit.getPlayer(uuid);
-        OfflinePlayer offline = player == null ? Bukkit.getOfflinePlayer(uuid) : player;
-        String name = offline.getName() == null ? "?" : offline.getName();
+        String known = player == null ? this.plugin.service().nameOf(uuid) : player.getName();
+        String name = known == null ? "?" : known;
         goal.prize().give(this.plugin, uuid, name, group, TxType.ACHIEVEMENT, "achievement " + goal.id());
         if (!goal.title().isBlank()) {
             this.data(uuid, "title_" + group.toLowerCase(Locale.ROOT), goal.id());

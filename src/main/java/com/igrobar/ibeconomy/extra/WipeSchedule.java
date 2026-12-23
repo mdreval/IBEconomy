@@ -169,6 +169,9 @@ public final class WipeSchedule extends Feature {
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.send(player, "ws-warn", "%time%", duration(minutes * 60_000L), "%maps%", this.maps(groups, player), "%currency%", currency.namePlural());
         }
+        if (this.network() != null) {
+            this.network().announce(null, "ws-warn", "%time%", duration(minutes * 60_000L), "%maps%", this.maps(groups, null), "%currency%", currency.namePlural());
+        }
     }
 
     private void wipe(Currency currency, List<String> groups) {
@@ -186,7 +189,7 @@ public final class WipeSchedule extends Feature {
                     continue;
                 }
                 OfflinePlayer winner = Bukkit.getOfflinePlayer(row.uuid());
-                String name = row.name() == null ? String.valueOf(winner.getName()) : row.name();
+                String name = row.name() == null ? String.valueOf(this.plugin.service().nameOf(row.uuid())) : row.name();
                 prize.give(this.plugin, row.uuid(), name, top.getKey(), TxType.WIPE_PRIZE, "season prize, place " + place);
                 this.tell(row.uuid(), "ws-prize", "%place%", String.valueOf(place), "%map%", this.plugin.groupDisplayName(top.getKey()),
                         "%reward%", prize.describe(this.plugin, winner.getPlayer()));
@@ -194,6 +197,9 @@ public final class WipeSchedule extends Feature {
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.send(player, "ws-done", "%maps%", this.maps(groups, player), "%currency%", currency.namePlural());
+        }
+        if (this.network() != null) {
+            this.network().announce(null, "ws-done", "%maps%", this.maps(groups, null), "%currency%", currency.namePlural());
         }
     }
 

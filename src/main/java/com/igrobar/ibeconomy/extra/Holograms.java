@@ -65,7 +65,7 @@ public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
-    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live):([^}]*)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live|awards|clans):([^}]*)}");
     private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
     private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
     private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
@@ -120,6 +120,9 @@ public final class Holograms extends Feature implements Listener {
         /** 1.4.1: надпись торговца — не сохраняется и не видна в /ibholo. / A trader label — not saved, not in /ibholo. */
         boolean managed;
         Map<String, String> vars = Map.of();
+        /** 1.5.2: свой вид надписи этого торговца. / This trader's own label look. */
+        Map<String, String> look = Map.of();
+        String source = "";
 
         String id() {
             return this.name.toLowerCase(Locale.ROOT);
@@ -886,6 +889,19 @@ public final class Holograms extends Feature implements Listener {
         return names;
     }
 
+    /**
+     * 1.5.2: можно ли показать этот шаблон по всему серверу (all): топ денег, убийств, онлайна.
+     * 1.5.2: whether the template can show the whole server (all): top money, kills, playtime.
+     */
+    static boolean serverWide(Tpl tpl) {
+        String all = tpl.pages().toString();
+        if (all.contains("{clans:")) {
+            return true;
+        }
+        return (all.contains("{rows:") || all.contains("{stats:kills") || all.contains("{stats:online"))
+                && !all.replace("{stats:kills", "").replace("{stats:online", "").contains("{stats:") && !all.contains("{treasury}") && !all.contains("{earned-today}");
+    }
+
     String sourceName(Holo holo) {
         Currency currency = this.currencyOf(holo);
         if (!currency.perWorldGroup()) {
@@ -974,6 +990,8 @@ public final class Holograms extends Feature implements Listener {
         return out.toString();
     }
 
+    private static final Pattern HOF_PLACE = Pattern.compile("%ibeco_(hof_all_(?:[2-9]|\\d\\d)_name)%");
+
     private String line(Holo holo, String raw, Player viewer, String language, Currency currency, String group) {
         String line = raw;
         if (!holo.vars.isEmpty()) {
@@ -992,12 +1010,20 @@ public final class Holograms extends Feature implements Listener {
                         ? this.plugin.lang().raw(language, holo.template.equals("event") ? "ht-event-title" : "ht-info-title") : ""
                 : holo.title;
         String scope = holo.map == null || holo.map.isBlank() ? this.plugin.lang().raw(language, "holo-all-maps") : this.plugin.groupDisplayName(holo.map);
+        // зал славы сервера: пустые места после первого не показываем / the server's hall of fame: empty places after the first aren't shown
+        Matcher place = HOF_PLACE.matcher(raw);
+        if (place.find()) {
+            String name = com.igrobar.ibeconomy.hook.Placeholders.resolve(this.plugin, viewer, place.group(1));
+            if (name == null || name.isBlank() || name.equals("-")) {
+                return null;
+            }
+        }
         if (raw.trim().equals("{title}") && title.isBlank()) {
             return null; // своя голограмма без заголовка / an own hologram without a title
         }
         line = line.replace("{arg}", holo.arg)
                 .replace("{scope}", scope)
-                .replace("{mapkey}", holo.map == null || holo.map.isBlank() ? "all" : holo.map)
+                .replace("{mapkey}", holo.map == null || holo.map.isBlank() || holo.map.equals(WorldGroups.SERVER) ? "all" : holo.map)
                 .replace("{map}", mapName)
                 .replace("{currency}", currency.namePlural())
                 .replace("{player}", viewer == null ? "" : viewer.getName())
@@ -1064,6 +1090,8 @@ public final class Holograms extends Feature implements Listener {
                 case "orders" -> this.ordersText(holo, tokens.group(2).trim(), language);
                 case "contracts" -> this.contractsText(holo, tokens.group(2).trim(), language);
                 case "achievements" -> this.achievementsText(holo, tokens.group(2).trim(), language);
+                case "awards" -> String.join("\n", this.plugin.extras().activityRewards().board(language, (int) number(tokens.group(2).trim(), 1)));
+                case "clans" -> this.clansText(holo, tokens.group(2).trim(), language);
                 case "live" -> this.liveText(tokens.group(2).trim(), viewer, language);
                 default -> "";
             };
@@ -1178,9 +1206,8 @@ public final class Holograms extends Feature implements Listener {
             percent = 0;
         }
         percent = Math.max(0, Math.min(100, percent));
-        int filled = (int) Math.round(percent / 5);
         String color = percent >= 66 ? "&#4ADE80" : percent >= 33 ? "&#FACC15" : "&#F87171";
-        return "&8[" + color + "▌".repeat(filled) + "&#3F3F46" + "▌".repeat(20 - filled) + "&8] &f" + Math.round(percent) + "%";
+        return ProgressBar.of(percent / 100, color, false) + " &f" + Math.round(percent) + "%";
     }
 
     @SuppressWarnings("unchecked")
@@ -1225,7 +1252,8 @@ public final class Holograms extends Feature implements Listener {
      */
     private String statsText(Holo holo, String arg, String language) {
         String[] parts = arg.split(":");
-        String kind = parts[0].startsWith("auction") ? "auction" : "quests";
+        String base = parts[0].contains("-") ? parts[0].substring(0, parts[0].indexOf('-')) : parts[0];
+        String kind = base.equals("auction") || base.equals("dmarket") ? base : "quests";
         boolean monthly = !parts[0].endsWith("-all");
         int size = parts.length > 1 ? (int) number(parts[1], 5) : holo.size;
         String group;
@@ -1235,13 +1263,19 @@ public final class Holograms extends Feature implements Listener {
         } else {
             group = this.plugin.service().groups().groupOf(holo.location.getWorld().getName());
         }
+        if (ActivityTops.KINDS.contains(base)) {
+            return this.activityText(base, parts[0].contains("-") ? parts[0].substring(parts[0].indexOf('-') + 1) : "all", group, Math.max(1, size), language);
+        }
+        if (WorldGroups.SERVER.equals(group)) {
+            return ""; // задания и продажи считаются только по картам / quests and sales are per map only
+        }
         String cacheKey = "stats|" + kind + "|" + monthly + "|" + group + "|" + size;
         @SuppressWarnings("unchecked")
         List<PlayerStats.Entry> rows = (List<PlayerStats.Entry>) this.cycle.computeIfAbsent(cacheKey, k -> PlayerStats.top(this.plugin, kind, group, monthly, Math.max(1, size)));
         if (rows.isEmpty()) {
             return "&7" + this.plugin.lang().raw(language, "holo-empty");
         }
-        String unit = this.plugin.lang().raw(language, kind.equals("auction") ? "ht-unit-sold" : "ht-unit-quests");
+        String unit = this.plugin.lang().raw(language, !kind.equals("quests") ? "ht-unit-sold" : "ht-unit-quests");
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < rows.size(); i++) {
             PlayerStats.Entry row = rows.get(i);
@@ -1251,6 +1285,49 @@ public final class Holograms extends Feature implements Listener {
             }
             out.append(format.replace("%place%", String.valueOf(i + 1)).replace("%player%", row.name())
                     .replace("%amount%", row.count() + " " + unit));
+        }
+        return out.toString();
+    }
+
+    /** Карта топа кланов этой голограммы или весь сервер. / The map of this hologram's clan top or the whole server. */
+    private String clanGroup(Holo holo, String kind) {
+        String asked = holo.map.isBlank() ? this.plugin.service().groups().groupOf(holo.location.getWorld().getName()) : this.resolveMap(holo.map);
+        return asked == null || kind.equals("level") || !asked.equals(WorldGroups.SERVER) && !this.plugin.extras().clanSystem().mapOk(asked) ? WorldGroups.SERVER : asked;
+    }
+
+    /** 1.5.2: {clans:level:10}, {clans:money:10}, {clans:kills:10} — топ кланов карты или всего сервера. / Clan tops of a map or the server. */
+    @SuppressWarnings("unchecked")
+    private String clansText(Holo holo, String arg, String language) {
+        String[] parts = arg.split(":");
+        int size = Math.max(1, parts.length > 1 ? (int) number(parts[1], 10) : holo.size);
+        ClanSystem clans = this.plugin.extras().clanSystem();
+        String group = this.clanGroup(holo, parts[0]);
+        List<String[]> rows = (List<String[]>) this.cycle.computeIfAbsent("clans|" + parts[0] + "|" + group + "|" + size + "|" + language, k -> clans.holoRows(parts[0], group, size, language));
+        if (rows.isEmpty()) {
+            return "&7" + this.plugin.lang().raw(language, "holo-empty");
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < rows.size(); i++) {
+            String format = this.rowFormat.get(Math.min(i, this.rowFormat.size() - 1));
+            out.append(i == 0 ? "" : "\n").append(format.replace("%place%", String.valueOf(i + 1)).replace("%player%", rows.get(i)[0]).replace("%amount%", rows.get(i)[1]));
+        }
+        return out.toString();
+    }
+
+    /** 1.5.2: {stats:kills-week:10}, {stats:online-day:10} — день, неделя, wipe (с вайпа), all. / Day, week, wipe (since the wipe), all. */
+    @SuppressWarnings("unchecked")
+    private String activityText(String kind, String period, String group, int size, String language) {
+        ActivityTops tops = this.plugin.extras().activityTops();
+        String wanted = ActivityTops.PERIODS.contains(period) ? period : "all";
+        List<Rows.Top> rows = (List<Rows.Top>) this.cycle.computeIfAbsent("activity|" + kind + "|" + wanted + "|" + group + "|" + size, k -> tops.top(kind, group, wanted, size));
+        if (rows.isEmpty()) {
+            return "&7" + this.plugin.lang().raw(language, "holo-empty");
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < rows.size(); i++) {
+            String format = this.rowFormat.get(Math.min(i, this.rowFormat.size() - 1));
+            out.append(i == 0 ? "" : "\n").append(format.replace("%place%", String.valueOf(i + 1)).replace("%player%", rows.get(i).name())
+                    .replace("%amount%", tops.amount(kind, rows.get(i).balance().longValue(), language)));
         }
         return out.toString();
     }
@@ -1374,7 +1451,7 @@ public final class Holograms extends Feature implements Listener {
         sorted.sort((a, b) -> b.getValue().compareTo(a.getValue()));
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < Math.min(size, sorted.size()); i++) {
-            String name = Bukkit.getOfflinePlayer(sorted.get(i).getKey()).getName();
+            String name = this.plugin.service().nameOf(sorted.get(i).getKey());
             if (out.length() > 0) {
                 out.append('\n');
             }
@@ -1505,7 +1582,7 @@ public final class Holograms extends Feature implements Listener {
             // кнопка магазина с именем показывает его название (и карту, если указана) / a named shop button shows its name (and map)
             return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1).split(":")[0], language) + this.mapSuffix(action);
         }
-        if (action != null && java.util.Set.of("auction", "quests", "pass", "market", "orders", "achievements", "collections", "contracts").contains(Actions.base(action)) && action.contains(":")) {
+        if (action != null && java.util.Set.of("auction", "dmarket", "quests", "pass", "market", "orders", "achievements", "collections", "contracts").contains(Actions.base(action)) && action.contains(":")) {
             // auction:anarchy → «Аукцион · Анархия» / "Auction · Anarchy"
             String group = this.plugin.service().groups().resolve(action.substring(action.indexOf(':') + 1).trim());
             if (group != null) {
@@ -1913,6 +1990,11 @@ public final class Holograms extends Feature implements Listener {
             return null;
         }
         if (icon.equalsIgnoreCase("auto")) {
+            if (tpl.id().startsWith("clans-")) {
+                // 1.5.2: значок клана, который сейчас первый / the icon of the clan in first place
+                String kind = tpl.id().substring("clans-".length()).equals("top") ? "level" : tpl.id().substring("clans-".length());
+                return this.plugin.extras().clanSystem().topIcon(kind, this.clanGroup(holo, kind));
+            }
             return Actions.icon(holo.arg);
         }
         Material material = Material.matchMaterial(icon.trim());
@@ -2098,7 +2180,7 @@ public final class Holograms extends Feature implements Listener {
             String shown = this.shownMap(holo, own); // 1.5.1: в хабе — меню той карты, что на голограмме / in the hub — the shown map's menu
             click = shown == null ? click : click + ":" + shown;
         }
-        if (clickable && java.util.Set.of("auction", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")
+        if (clickable && java.util.Set.of("auction", "dmarket", "topkills", "toponline", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")
                 && holo.map != null && !holo.map.isBlank()) {
             click = Actions.base(click) + ":" + holo.map;
         }
@@ -2468,7 +2550,12 @@ public final class Holograms extends Feature implements Listener {
                 options.addAll(this.plugin.extras().shop().namedShops(null)); // магазины с именем / named shops
                 return options;
             }
-            return tpl == null ? List.of() : this.argOptions(tpl.needs(), args[args.length - 1]);
+            List<String> hints = tpl == null ? List.of() : this.argOptions(tpl.needs(), args[args.length - 1]);
+            if (tpl != null && (serverWide(tpl) || tpl.id().equals("halloffame"))) {
+                hints = new ArrayList<>(hints);
+                hints.add("all"); // весь сервер / the whole server
+            }
+            return hints;
         }
         if (args.length == 2) {
             return this.names();
@@ -2681,6 +2768,14 @@ public final class Holograms extends Feature implements Listener {
         return location;
     }
 
+    /** «button dmarket» — кнопка, а не голограмма dmarket с именем button. / "button dmarket" is a button, not a dmarket hologram named button. */
+    private boolean buttonOf(String template, String value) {
+        synchronized (this.templates) {
+            Tpl tpl = this.templates.get(template);
+            return tpl != null && tpl.needs().equals("action") && Actions.valid(value);
+        }
+    }
+
     private void create(CommandSender sender, String label, String[] args) {
         if (!(sender instanceof Player player)) {
             this.send(sender, "players-only");
@@ -2697,7 +2792,7 @@ public final class Holograms extends Feature implements Listener {
         String name;
         String template;
         int next;
-        if (ids.contains(first) && (args.length == 2 || !ids.contains(args[2].toLowerCase(Locale.ROOT)))) {
+        if (ids.contains(first) && (args.length == 2 || !ids.contains(args[2].toLowerCase(Locale.ROOT)) || this.buttonOf(first, args[2]))) {
             template = first;
             name = this.freeName(template);
             next = 2;
@@ -2714,6 +2809,14 @@ public final class Holograms extends Feature implements Listener {
             // 1.4.3: надпись торговца ставится сама над NPC / a trader label is placed above the NPC by itself
             this.send(sender, "holo-template-trader-only", "%template%", template);
             return;
+        }
+        // /ibholo create halloffame all — зал славы всего сервера: у него свой шаблон / the whole server's hall of fame has its own template
+        if (template.equals("halloffame") && args.length > next && this.plugin.service().groups().server(args[next]) && this.hasTemplate("halloffame-server")) {
+            template = "halloffame-server";
+            next++;
+            synchronized (this.templates) {
+                tpl = this.templates.get(template);
+            }
         }
         if (tpl == null) {
             this.send(sender, "holo-unknown-template", "%input%", template.isEmpty() ? name : template, "%templates%", String.join(", ", ids),
@@ -2806,6 +2909,8 @@ public final class Holograms extends Feature implements Listener {
                 holo.arg = this.plugin.extras().shop().namedSection(option).getName(); // магазин с именем / a named shop
             } else if (holo.currency.isEmpty() && this.plugin.service().currencyManager().get(option) != null) {
                 holo.currency = this.plugin.service().currencyManager().get(option).id();
+            } else if (holo.map.isEmpty() && this.plugin.service().groups().server(option) && serverWide(tpl)) {
+                holo.map = WorldGroups.SERVER;
             } else if (holo.map.isEmpty() && this.resolveMap(option) != null) {
                 holo.map = this.resolveMap(option);
             } else {
@@ -2932,6 +3037,23 @@ public final class Holograms extends Feature implements Listener {
         }
         String what = args[2].toLowerCase(Locale.ROOT);
         String value = String.join(" ", Arrays.asList(args).subList(3, args.length));
+        if (!this.edit(sender, label, holo, what, value)) {
+            return;
+        }
+        this.changed(holo);
+        if (!this.batch) {
+            this.send(sender, "holo-changed", "%name%", holo.name, "%map%", this.sourceName(holo));
+        }
+    }
+
+    private void say(CommandSender sender, String key, Object... placeholders) {
+        if (sender != null) {
+            this.send(sender, key, placeholders);
+        }
+    }
+
+    /** Одна настройка голограммы; false — значение не подошло (sender узнаёт почему). / One setting; false — a bad value. */
+    private boolean edit(CommandSender sender, String label, Holo holo, String what, String value) {
         boolean reset = value.equalsIgnoreCase("default");
         switch (what) {
             case "facing", "face" -> {
@@ -2952,15 +3074,16 @@ public final class Holograms extends Feature implements Listener {
                     holo.facing = "fixed";
                     holo.yaw = ((yaw % 360f) + 540f) % 360f - 180f;
                 } else {
-                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", "player, vertical, fixed, north, south, east, west, 0-360");
-                    return;
+                    this.say(sender, "holo-unknown-arg", "%input%", value, "%options%", "player, vertical, fixed, north, south, east, west, 0-360");
+                    return false;
                 }
             }
             case "map" -> {
-                String map = value.equalsIgnoreCase("here") || value.equalsIgnoreCase("auto") ? "" : this.resolveMap(value);
+                String map = value.equalsIgnoreCase("here") || value.equalsIgnoreCase("auto") ? ""
+                        : this.plugin.service().groups().server(value) && serverWide(this.tpl(holo)) ? WorldGroups.SERVER : this.resolveMap(value);
                 if (map == null) {
-                    this.send(sender, "unknown-map", "%input%", value, "%maps%", this.mapList());
-                    return;
+                    this.say(sender, "unknown-map", "%input%", value, "%maps%", this.mapList());
+                    return false;
                 }
                 holo.map = map;
             }
@@ -2970,17 +3093,17 @@ public final class Holograms extends Feature implements Listener {
                 } else {
                     var found = this.plugin.service().currencyManager().get(value);
                     if (found == null) {
-                        this.send(sender, "unknown-currency", "%input%", value, "%currencies%",
+                        this.say(sender, "unknown-currency", "%input%", value, "%currencies%",
                                 String.join(", ", this.plugin.service().currencyManager().ids()));
-                        return;
+                        return false;
                     }
                     holo.currency = found.id();
                 }
             }
             case "template", "type" -> {
                 if (!this.templateIds().contains(value.toLowerCase(Locale.ROOT))) {
-                    this.send(sender, "holo-unknown-template", "%input%", value, "%templates%", String.join(", ", this.templateIds()), "%label%", label);
-                    return;
+                    this.say(sender, "holo-unknown-template", "%input%", value, "%templates%", String.join(", ", this.templateIds()), "%label%", label);
+                    return false;
                 }
                 holo.template = value.toLowerCase(Locale.ROOT);
             }
@@ -2991,23 +3114,23 @@ public final class Holograms extends Feature implements Listener {
                 try {
                     holo.scale = reset ? null : Math.max(0.3, Math.min(5.0, Double.parseDouble(value.replace(',', '.'))));
                 } catch (NumberFormatException exception) {
-                    this.send(sender, "holo-set-usage", "%label%", label);
-                    return;
+                    this.say(sender, "holo-set-usage", "%label%", label);
+                    return false;
                 }
             }
             case "background", "bg" -> holo.background = reset ? null : value;
             case "icon" -> {
                 if (!reset && !value.equalsIgnoreCase("none") && !value.equalsIgnoreCase("auto") && Material.matchMaterial(value) == null) {
-                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", "none, auto, DIAMOND, GOLD_BLOCK...");
-                    return;
+                    this.say(sender, "holo-unknown-arg", "%input%", value, "%options%", "none, auto, DIAMOND, GOLD_BLOCK...");
+                    return false;
                 }
                 holo.icon = reset ? null : value;
             }
             case "motion", "icon-motion" -> holo.motion = reset ? null : value.toLowerCase(Locale.ROOT);
             case "click" -> {
                 if (!reset && !value.equalsIgnoreCase("none") && !Actions.valid(value)) {
-                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", Actions.NAMES));
-                    return;
+                    this.say(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", Actions.NAMES));
+                    return false;
                 }
                 holo.click = reset ? null : value.equalsIgnoreCase("none") ? "" : value;
             }
@@ -3019,8 +3142,8 @@ public final class Holograms extends Feature implements Listener {
             case "padding-bottom" -> holo.paddingBottom = reset ? null : Math.max(0, Math.min(10, decimal(value, 0)));
             case "background-mode", "bg-mode" -> {
                 if (!reset && !BACKGROUND_MODES.contains(value.toLowerCase(Locale.ROOT))) {
-                    this.send(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", BACKGROUND_MODES));
-                    return;
+                    this.say(sender, "holo-unknown-arg", "%input%", value, "%options%", String.join(", ", BACKGROUND_MODES));
+                    return false;
                 }
                 holo.backgroundMode = reset ? null : value.toLowerCase(Locale.ROOT);
             }
@@ -3038,20 +3161,17 @@ public final class Holograms extends Feature implements Listener {
             case "time" -> {
                 long time = parseTime(value);
                 if (time < 0) {
-                    this.send(sender, "holo-needs-time", "%label%", label, "%template%", holo.template);
-                    return;
+                    this.say(sender, "holo-needs-time", "%label%", label, "%template%", holo.template);
+                    return false;
                 }
                 holo.time = time;
             }
             default -> {
-                this.send(sender, "holo-set-usage", "%label%", label);
-                return;
+                this.say(sender, "holo-set-usage", "%label%", label);
+                return false;
             }
         }
-        this.changed(holo);
-        if (!this.batch) {
-            this.send(sender, "holo-changed", "%name%", holo.name, "%map%", this.sourceName(holo));
-        }
+        return true;
     }
 
     /** Есть ли голограммы (для тестов и /ibe info). / Hologram count. */
@@ -3077,6 +3197,25 @@ public final class Holograms extends Feature implements Listener {
      * template (the trader shows its simple label). A click on the label opens the trader.
      */
     public boolean traderLabel(String traderId, Location at, String template, Map<String, String> vars) {
+        return this.traderLabel(traderId, at, template, vars, Map.of());
+    }
+
+    /** 1.5.2: настройки одной надписи, как в /ibholo set. / 1.5.2: one label's settings, as in /ibholo set. */
+    static final List<String> LOOK = List.of("scale", "background", "background-mode", "width", "box-width", "box-rows", "padding", "padding-top",
+            "padding-bottom", "line-spacing", "facing", "icon", "motion", "icon-offset", "animation", "click", "personal");
+
+    /** Подходит ли значение (sender узнаёт, если нет); «fixed» становится числом. / Checks a value; "fixed" becomes a number. null — bad. */
+    String checkLook(CommandSender sender, String key, String value) {
+        Holo probe = new Holo();
+        probe.name = "probe";
+        probe.template = "trader";
+        if (!this.edit(sender, "ibholo", probe, key, value)) {
+            return null;
+        }
+        return key.equals("facing") && probe.yaw != null ? String.valueOf(Math.round(((probe.yaw % 360f) + 360f) % 360f)) : value;
+    }
+
+    public boolean traderLabel(String traderId, Location at, String template, Map<String, String> vars, Map<String, String> look) {
         if (!this.enabled || !this.hasTemplate(template)) {
             return false;
         }
@@ -3086,7 +3225,8 @@ public final class Holograms extends Feature implements Listener {
         synchronized (this.holos) {
             old = this.holos.get(id);
         }
-        if (old != null && old.template.equals(tpl) && old.location.getWorld() == at.getWorld() && old.location.distanceSquared(at) <= 0.04) {
+        if (old != null && old.source.equals(tpl) && old.location.getWorld() == at.getWorld() && old.location.distanceSquared(at) <= 0.0004
+                && old.look.equals(look)) {
             if (!old.vars.equals(vars)) {
                 // поменялся только текст — пересобрать / only the text changed — rebuild
                 old.vars = Map.copyOf(vars);
@@ -3108,6 +3248,25 @@ public final class Holograms extends Feature implements Listener {
         holo.click = "trader:" + traderId;
         holo.managed = true;
         holo.vars = Map.copyOf(vars);
+        holo.look = Map.copyOf(look);
+        look.forEach((key, value) -> {
+            if (LOOK.contains(key)) {
+                this.edit(null, "", holo, key, value);
+            }
+        });
+        // свой текст вместо строк шаблона; {trader-name}, {trader-subtitle}, {trader-hint} работают и здесь
+        // own text instead of the template's lines; {trader-name}, {trader-subtitle}, {trader-hint} work here too
+        List<String> own = LabelLook.lines(look);
+        if (!own.isEmpty() && this.hasTemplate("custom")) {
+            holo.template = "custom";
+            for (String line : own) {
+                for (Map.Entry<String, String> var : vars.entrySet()) {
+                    line = line.replace("{" + var.getKey() + "}", var.getValue());
+                }
+                holo.text.add(line);
+            }
+        }
+        holo.source = tpl;
         synchronized (this.holos) {
             this.holos.put(holo.id(), holo);
         }

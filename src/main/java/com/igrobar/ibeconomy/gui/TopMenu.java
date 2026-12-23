@@ -81,7 +81,10 @@ public final class TopMenu implements InventoryHolder {
         int position = plugin.top().position(currency, group, player.getUniqueId());
         Material icon = Material.matchMaterial(currency.icon());
         ItemStack info = button(icon == null ? Material.GOLD_INGOT : icon, plugin.lang().get(player, "menu-top-you",
-                "%amount%", currency.format(plugin.service().accounts().balance(player.getUniqueId(), currency, group)),
+                "%amount%", com.igrobar.ibeconomy.config.WorldGroups.SERVER.equals(group) && currency.perWorldGroup()
+                        // весь сервер: сумма из топа, отдельного счёта «*» нет / the whole server: the sum from the top, there is no "*" account
+                        ? position == 0 ? "-" : currency.format(top.get(position - 1).balance())
+                        : currency.format(plugin.service().accounts().balance(player.getUniqueId(), currency, group)),
                 "%position%", position == 0 ? "-" : String.valueOf(position)));
         inventory.setItem(49, info);
         ItemStack home = com.igrobar.ibeconomy.extra.MainMenu.homeItem(plugin, player);

@@ -27,7 +27,7 @@
 
 | 章节 | 包含内容 |
 |---|---|
-| **[入门](GUIDE.zh.md#getting-started)** | [安装](GUIDE.zh.md#installation) · [从其他插件迁移](GUIDE.zh.md#moving-in) · [谁来保管金钱](GUIDE.zh.md#economy-provider) · [群组服（BungeeCord、Velocity）](GUIDE.zh.md#network) |
+| **[入门](GUIDE.zh.md#getting-started)** | [安装](GUIDE.zh.md#installation) · [从其他插件迁移](GUIDE.zh.md#moving-in) · [谁来保管金钱](GUIDE.zh.md#economy-provider) · [群组服（BungeeCord、Velocity）](NETWORK.zh.md) |
 | **[货币与地图](GUIDE.zh.md#currencies-and-maps)** | [货币](GUIDE.zh.md#currencies) · [地图](GUIDE.zh.md#maps) · [货币兑换](GUIDE.zh.md#exchange) · [跨地图转账](GUIDE.zh.md#map-transfer) · [赛季与名人堂](GUIDE.zh.md#seasons) |
 | **[付款与交易](GUIDE.zh.md#paying-and-trading)** | [/pay、付款请求与头像菜单](GUIDE.zh.md#pay) · [安全的 /trade](GUIDE.zh.md#trade) · [商店告示牌](GUIDE.zh.md#signs) · [共享账户与公会银行](GUIDE.zh.md#shared-accounts) |
 | **[银行与金钱工具](GUIDE.zh.md#bank-and-money-tools)** | [带利息的银行](GUIDE.zh.md#bank) · [纸币与硬币](GUIDE.zh.md#banknotes) · [贷款与存款](GUIDE.zh.md#loans) · [保险](GUIDE.zh.md#insurance) |
@@ -44,7 +44,7 @@
 | **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
 | **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [自建箱子](GUIDE.zh.md#case-own) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
 | **[赌场](GUIDE.zh.md#casino)** | [游戏](GUIDE.zh.md#casino-games) · [限制和税费](GUIDE.zh.md#casino-limits) · [老虎机](GUIDE.zh.md#casino-slots) · [全息图和 NPC](GUIDE.zh.md#casino-holograms) |
-| **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah`，美元或红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
+| **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah` 用游戏币，`/dmarket` 用红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
 | **[任务、通行证、活动](GUIDE.zh.md#quests)** | [每日和每周任务](GUIDE.zh.md#quests) · [赛季通行证（免费和 VIP 路线）](GUIDE.zh.md#season-pass) · [按计划的经济活动](GUIDE.zh.md#economy-events) |
 | **[菜单、职业、加成、雕像（1.4.5）](GUIDE.zh.md#custom-menus)** | [自定义菜单——DeluxeMenus 文件直接可用](GUIDE.zh.md#custom-menus) · [在 NPC 处入职的职业](GUIDE.zh.md#jobs) · [加成 ×2](GUIDE.zh.md#boosters) · [排行雕像](GUIDE.zh.md#top-statues) · [菜单物品](GUIDE.zh.md#menu-items) · [菜单参数 · [connect]](GUIDE.zh.md#custom-menus) · [进入礼包](GUIDE.zh.md#join-kits) |
 | **[成就 (1.5.1)](GUIDE.zh.md#achievements)** | 十个现成目标，含金钱、钥匙和称号，每张地图独立进度 |
@@ -58,6 +58,9 @@
 | **[来自 ShopGUI+ 和 EconomyShopGUI 的商店 (1.5.1)](GUIDE.zh.md#shop-import)** | 一条命令把它们的商店变成菜单，带预览 |
 | **[网站管理与 Discord 报告 (1.5.1)](GUIDE.zh.md#web-manage)** | 网站上的金钱、价格和功能；Discord 每日摘要。默认关闭 |
 | **[定时重置金钱 (1.5.1)](GUIDE.zh.md#wipe-schedule)** | 按日期重置，含提醒、赛季存档和奖品。默认关闭 |
+| **[公会（1.5.2）](GUIDE.zh.md#clan-system)** | [第一个公会，一步一步来](GUIDE.zh.md#clan-first-steps) · [/clan 菜单的所有按钮](GUIDE.zh.md#clan-menu) · [金库](GUIDE.zh.md#clan-bank) · [向公会开放你的领地](GUIDE.zh.md#clan-privat) · [公会标签](GUIDE.zh.md#clan-tags) · [TAB 和聊天中的标签，一步一步来](GUIDE.zh.md#clan-tab-chat) · [clans/clans.yml 中可以修改什么](GUIDE.zh.md#clan-config) · [如果有问题](GUIDE.zh.md#clan-help) |
+| **[赞助市场、击杀与时长榜、头顶文字（1.5.2）](GUIDE.zh.md#v152)** | [赞助市场：/dmarket](GUIDE.zh.md#donation-market) · [击杀榜和在线时长榜](GUIDE.zh.md#player-tops) · [这些排行榜的奖励](GUIDE.zh.md#activity-rewards) · [NPC、箱子和雕像头顶的文字](GUIDE.zh.md#labels) |
+| **[所有全息图及其命令](GUIDE.zh.md#all-holograms)** | `/ibholo create ...` |
 | **[设置向导 (1.5.0)](GUIDE.zh.md#setup-wizard)** | 为新服务器准备的七个鼠标问题；按「完成」前不做任何改变 |
 | **[游戏内编辑器 (1.5.0)](GUIDE.zh.md#editor)** | 用鼠标修改价格、商人商品、礼包、付费命令和功能，无需 yml |
 | **[求购单 (1.5.0)](GUIDE.zh.md#orders)** | 玩家写下需要什么、出价多少；资金冻结，可分批交付，物品进入 `/mail` |
@@ -75,6 +78,10 @@
 <summary><b>显示 77 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" width="560"></a><br><sub>公会菜单、仓库和金库 (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" width="560"></a><br><sub>标签样式、公会图标和聊天中的排行 (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" width="560"></a><br><sub>奖励板、在线排行、名人堂、公会排行 (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" width="560"></a><br><sub>捐赠市场：菜单、全息和按钮 (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-achievements-collections.png"><img src="images/gallery/1.5.1-achievements-collections.png" width="560"></a><br><sub>成就和收藏 (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-contracts-auction.png"><img src="images/gallery/1.5.1-contracts-auction.png" width="560"></a><br><sub>合同、现场拍卖、礼物 (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-holograms.png"><img src="images/gallery/1.5.1-holograms.png" width="560"></a><br><sub>全息：合同、成就、现场拍卖 (1.5.1)</sub></td></tr>
@@ -103,7 +110,7 @@
 <tr><td align="center" width="33%"><a href="images/screenshots/28-hologram-top.png"><img src="images/screenshots/28-hologram-top.png" width="260"></a><br><sub>全息图：富豪榜</sub></td><td align="center" width="33%"><a href="images/screenshots/29-hologram-week.png"><img src="images/screenshots/29-hologram-week.png" width="260"></a><br><sub>全息图：本周收入榜</sub></td><td align="center" width="33%"><a href="images/screenshots/30-hologram-day.png"><img src="images/screenshots/30-hologram-day.png" width="260"></a><br><sub>全息图：今日收入榜</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/31-sign-buy.png"><img src="images/screenshots/31-sign-buy.png" width="260"></a><br><sub>[Buy] 告示牌</sub></td><td align="center" width="33%"><a href="images/screenshots/32-sign-trade.png"><img src="images/screenshots/32-sign-trade.png" width="260"></a><br><sub>箱子上的 [Trade] 告示牌</sub></td><td align="center" width="33%"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="260"></a><br><sub>/insurance buy · 玩家间 /lend</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="260"></a><br><sub>在大厅 /daily 询问地图</sub></td><td align="center" width="33%"><a href="images/screenshots/43-mine-mixed.png"><img src="images/screenshots/43-mine-mixed.png" width="260"></a><br><sub>混合矿场</sub></td><td align="center" width="33%"><a href="images/screenshots/44-mine-diamond-blocks.png"><img src="images/screenshots/44-mine-diamond-blocks.png" width="260"></a><br><sub>单一方块矿场</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="260"></a><br><sub>各种领地：所有者、大小、心形耐久、防突袭状态、编号</sub></td><td align="center" width="33%"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="260"></a><br><sub>/privat shop · 领地菜单 · 防突袭护盾 · 进入与离开提示</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>/realty 菜单</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="260"></a><br><sub>各种领地：所有者、大小、心形耐久、防突袭状态、编号</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="260"></a><br><sub>领地商店 · 领地菜单 · 标签行 · 对公会开放 · 防突袭</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>/realty 菜单</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="260"></a><br><sub>/realty list 与 info</sub></td><td align="center" width="33%"><a href="images/screenshots/38-baltop-text.png"><img src="images/screenshots/38-baltop-text.png" width="260"></a><br><sub>/baltop anarchy text</sub></td><td align="center" width="33%"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="260"></a><br><sub>登录欢迎</sub></td></tr>
 </table>
 
@@ -198,6 +205,11 @@
 | `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | 公会聊天 | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | 赞助市场：用红宝石买物品 | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | 用红宝石出售手中物品 | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | 击杀榜 · 时长榜 | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | 拍卖行价格历史 | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | 在本地图找商店 · 我的商店 | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | 你的上限和箱子 · 购买箱子或魔杖 | `ibeconomy.sellchest` |
@@ -226,9 +238,11 @@
 | `/rubies give\|take\|set <玩家> <金额>` | 附加货币的同类操作 |
 | `/ibeconomy reload` | 重新加载配置、货币和文本 |
 | `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
+| `/ibeconomy network` | 网络：哪些服务器正在运行 |
 | `/ibeconomy reset <货币> <地图\|all> <金额> [--force]` | 清空某地图的货币。受保护的货币需要 `--force` |
 | `/ibeconomy startbalance <货币> <地图> <金额\|default>` | 某地图新玩家的初始余额 |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | 导入余额（CMI、XConomy 和 TNE 读取其 SQLite 数据库） |
+| `/ibeconomy import sqlite` | 把 `data.db` 的全部内容移到 MySQL |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | 开始或停止合同、现场拍卖；重置成就 |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | 检查设置；经济报告；导入商店 |
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
@@ -243,8 +257,10 @@
 | `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` · `add <金额> [货币] [地图]` | 服务器国库 |
 | `/toprewards` | 排行奖励：周期、奖金、剩余时间 |
 | `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | 已放置的 NPC、箱子、雕像的文字 |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | 管理任何公会 |
 | `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
-| `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
+| `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
 | `/phome [n]` · `/privat home [n]` | 传送到你的领地 |
 | `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` · `cleanup [180] [map] [confirm]` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
@@ -333,6 +349,10 @@
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`、`/ibmine`、`/goal reset` |
 | `ibeconomy.toprewards` | 所有人 | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | 所有人 | `/clan`, `/cc` — 公会与公会聊天 |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — 管理任何公会，查看公会聊天 |
+| `ibeconomy.dmarket` | 所有人 | `/dmarket` — 赞助市场 |
+| `ibeconomy.playertops` | 所有人 | `/topkills`, `/toponline` — 击杀榜和时长榜 |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | 所有人 | 领地、`/phome` |
 | `ibeconomy.privat.admin` | op | 给予、删除、打开和破坏任何领地 |
@@ -420,6 +440,12 @@
 | `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 |
 | `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | 所选样式的公会标签；后带空格；无颜色 |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | 公会名称、职位、等级、成员、在线、经验、排名、击杀、红宝石 |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`；末尾可加地图或 `all` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | 你在赞助市场的拍品 · 你的上限 · 地图上的拍品数（末尾加地图则为该地图，`all` 为全部） |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | 你的击杀和时长：`day`、`week`、`wipe`、`all`（末尾可加地图） |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | 榜上名次：名字或数值（末尾可加地图） |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 任务完成数 · 总数（每日、每周） |

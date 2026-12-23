@@ -78,6 +78,11 @@ public final class SellChests extends Feature implements Listener {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.sold.remove(uuid);
+    }
+
+    @Override
     protected String path() {
         return "sell-chests";
     }
@@ -166,7 +171,10 @@ public final class SellChests extends Feature implements Listener {
             BigDecimal money = sale.money().setScale(currency.decimals(), RoundingMode.DOWN);
             if (money.signum() > 0) {
                 BigDecimal sum = this.soldToday(uuid).add(money);
-                this.sold.get(uuid)[1] = sum;
+                Object[] state = this.sold.get(uuid);
+                if (state != null) {
+                    state[1] = sum;
+                }
                 String value = today() + ";" + sum.toPlainString();
                 this.plugin.tasks().async(() -> {
                     this.accounts().deposit(uuid, currency, storage, money, TxType.CHEST_SELL, "sell-chest", null, "sold " + sale.count() + " items");

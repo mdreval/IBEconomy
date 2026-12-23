@@ -48,12 +48,20 @@ public final class Wipe {
                 plugin.lang().send(sender, "reset-season", "%map%", plugin.groupDisplayName(group, sender), "%season%", String.valueOf(season));
             }
         }
+        // 1.5.2: лучшие по убийствам и онлайну с прошлого вайпа — запомнить до обнуления / the best by kills and playtime — before the reset
+        boolean season = currency == plugin.service().currencyManager().primary();
+        Map<String, Map<String, List<Rows.Top>>> best = season ? extras.activityRewards().beforeWipe(groups) : Map.of();
+        Map<String, Map<String, BigDecimal>> banks = new LinkedHashMap<>(); // 1.5.2: казны кланов / clan banks
+        for (String group : groups) {
+            banks.put(group, extras.clanSystem().beforeWipe(currency, group));
+        }
         try {
             for (String group : groups) {
                 total += plugin.service().accounts().resetGroup(currency, group, amount, actor);
                 if (release) {
                     plugin.service().accounts().storage().setMeta(noteKey(currency, group), String.valueOf(System.currentTimeMillis()));
                 }
+                extras.clanSystem().afterWipe(currency, group, banks.get(group));
                 plugin.top().refresh(currency, group);
                 // Вклады в банке этой валюты тоже обнуляются. / Bank savings of this currency are wiped too.
                 if (plugin.settings().bankEnabled && plugin.bank() != null && plugin.bank().walletCurrency().id().equals(currency.id())) {
@@ -67,6 +75,9 @@ public final class Wipe {
         } catch (SQLException exception) {
             plugin.lang().send(sender, "error", "%error%", exception.getMessage());
             return null;
+        }
+        if (season) {
+            extras.activityRewards().afterWipe(groups, best); // призы — после обнуления, чтобы не сгорели / prizes after the reset, so they stay
         }
         plugin.lang().send(sender, "reset-done", "%currency%", currency.namePlural(), "%amount%", currency.format(amount), "%count%", String.valueOf(total));
         plugin.audit(actor + " reset " + currency.id() + " " + groups + " to " + amount.toPlainString() + " (" + total + " players)");

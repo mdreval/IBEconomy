@@ -134,23 +134,23 @@ public final class Lottery extends Feature {
                 }
             }
             Currency currency = this.currency(winner.currency());
-            BigDecimal pot = this.pot(group);
             for (Rows.Record record : tickets) {
                 this.storage().deleteRecord(record.id());
             }
-            this.storage().setMeta("lottery.pot:" + group, null);
+            // банк забирается одним действием: билет, купленный в эту секунду на другом сервере, не пропадёт
+            // the pot is taken in one step: a ticket bought this second on another server isn't lost
+            String taken = this.storage().takeMeta("lottery.pot:" + group);
+            BigDecimal pot = taken == null ? BigDecimal.ZERO : new BigDecimal(taken);
             if (pot.signum() <= 0) {
                 continue;
             }
             this.accounts().deposit(winner.uuid(), currency, group, pot, TxType.LOTTERY_WIN, "lottery", null, "lottery");
-            OfflinePlayer player = Bukkit.getOfflinePlayer(winner.uuid());
-            String name = player.getName() == null ? "?" : player.getName();
+            String known = this.plugin.service().nameOf(winner.uuid());
+            String name = known == null ? "?" : known;
             String amount = currency.format(pot);
             if (this.config.getBoolean("broadcast", true)) {
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    this.send(online, "lottery-won", "%player%", name, "%amount%", amount, "%map%", this.mapName(currency, group, online),
-                            "%tickets%", String.valueOf(total));
-                }
+                this.sayMap(null, "lottery-won", "%player%", name, "%amount%", amount, "%map%",
+                        com.igrobar.ibeconomy.network.NetworkSync.map(currency.storageGroup(group)), "%tickets%", String.valueOf(total));
             }
             this.plugin.notify(IBEconomy.Notice.LOTTERY, "\uD83C\uDF9F " + name + " — " + com.igrobar.ibeconomy.util.Text.strip(amount));
         }
@@ -239,9 +239,12 @@ public final class Lottery extends Feature {
             if (ticket == null) {
                 this.storage().addRecord(KIND, uuid, group, currency.id(), BigDecimal.valueOf(count), null, 0);
             } else {
-                this.storage().updateRecord(ticket.id(), ticket.amount(), BigDecimal.valueOf(have + count), null, 0);
+                if (!this.storage().updateRecord(ticket.id(), ticket.amount(), BigDecimal.valueOf(have + count), null, 0)) {
+                    // розыгрыш на другом сервере только что забрал старые билеты / a draw on another server has just taken the old tickets
+                    this.storage().addRecord(KIND, uuid, group, currency.id(), BigDecimal.valueOf(count), null, 0);
+                }
             }
-            this.storage().setMeta("lottery.pot:" + group, this.pot(group).add(cost.subtract(fee)).toPlainString());
+            this.storage().addMeta("lottery.pot:" + group, cost.subtract(fee));
         } catch (SQLException exception) {
             this.accounts().deposit(uuid, currency, group, cost, TxType.DEPOSIT, "refund", null, "lottery failed");
             this.send(player, "error", "%error%", exception.getMessage());

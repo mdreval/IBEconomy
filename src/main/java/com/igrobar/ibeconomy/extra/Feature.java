@@ -81,6 +81,81 @@ public abstract class Feature {
     public void join(Player player) {
     }
 
+    /** 1.5.2: данные игрока менял другой сервер сети: забыть копию в памяти. / Another network server changed the player's data: drop the copy. */
+    protected void forget(UUID uuid) {
+    }
+
+    /** 1.5.2: сеть серверов или null. / The server network or null. */
+    protected com.igrobar.ibeconomy.network.NetworkSync network() {
+        return this.plugin.network();
+    }
+
+    /** 1.5.2: общие данные; один сервер — после изменений вызывается saver. / Shared data; on a single server saver runs after changes. */
+    protected <T> com.igrobar.ibeconomy.network.SharedMap<T> shared(String kind, java.util.function.Function<T, String> write,
+                                                                    java.util.function.BiFunction<String, String, T> read, Runnable saver) {
+        return new com.igrobar.ibeconomy.network.SharedMap<>(kind, this.plugin::network, write, read, saver);
+    }
+
+    /**
+     * 1.5.2: загрузить общие данные сети; false — сервер один, читайте файл. Старый файл переносится в базу один раз.
+     * Load the network's shared data; false — a single server, read the file. An old file moves into the database once.
+     */
+    protected boolean joinNetwork(java.io.File file, Runnable importer, com.igrobar.ibeconomy.network.SharedMap<?>... maps) {
+        if (this.network() == null) {
+            return false;
+        }
+        try {
+            for (com.igrobar.ibeconomy.network.SharedMap<?> map : maps) {
+                this.network().register(map);
+            }
+        } catch (java.sql.SQLException exception) {
+            this.plugin.getLogger().log(java.util.logging.Level.SEVERE, this.path() + ": could not load network data", exception);
+            return true;
+        }
+        if (file != null && file.isFile() && importer != null) {
+            // сначала переименовать: повторный запуск не перенесёт те же вещи второй раз / rename first: a second start won't import the same items twice
+            java.io.File done = new java.io.File(file.getParentFile(), file.getName() + ".moved-to-mysql");
+            if (done.exists()) {
+                done = new java.io.File(file.getParentFile(), file.getName() + "." + System.currentTimeMillis() + ".moved-to-mysql");
+            }
+            if (file.renameTo(done)) {
+                this.moved = done;
+                importer.run();
+                this.plugin.getLogger().info(this.plugin.lang().server("log-network-moved", "%file%", file.getName(), "%kept%", done.getName()));
+            }
+        }
+        return true;
+    }
+
+    /** Файл, который переносится в базу. / The file being moved into the database. */
+    protected java.io.File moved;
+
+    /** 1.5.2: объявление игрокам карты на всех серверах сети; group = null — всем. / An announcement on every server; group = null — everyone. */
+    protected void sayMap(String group, String key, Object... placeholders) {
+        for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+            if (group == null || group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
+                this.send(online, key, com.igrobar.ibeconomy.network.NetworkSync.localize(this.plugin, online, placeholders));
+            }
+        }
+        if (this.network() != null) {
+            this.network().announce(group, key, placeholders);
+        }
+    }
+
+    /** 1.5.2: игроков на карте на всех серверах. / Players on a map on every server. */
+    protected int onlineOn(String group) {
+        int here = (int) org.bukkit.Bukkit.getOnlinePlayers().stream().filter(p -> group.equalsIgnoreCase(this.group(p.getUniqueId()))).count();
+        return this.network() == null ? here : here + this.network().online(group);
+    }
+
+    /**
+     * 1.5.2: вести карту (начинать контракты, торги) должен этот сервер: её миры здесь, и только один такой сервер сети.
+     * This server runs the map (starts contracts, auctions): its worlds are here, and only one such server of the network.
+     */
+    protected boolean runsMap(String group) {
+        return this.network() == null || this.network().hosts(group) && this.network().lease(this.path() + ":" + group.toLowerCase(Locale.ROOT), 90_000L);
+    }
+
     /** Имя команды и алиасы из раздела (command / aliases). / Command name and aliases from the section. */
     /** Зарегистрированные команды функции (для кнопок и голограмм). / The feature's registered commands (buttons, holograms). */
     java.util.List<com.igrobar.ibeconomy.command.BaseCommand> registered = java.util.List.of();
@@ -154,6 +229,8 @@ public abstract class Feature {
         Player player = org.bukkit.Bukkit.getPlayer(uuid);
         if (player != null) {
             this.send(player, key, placeholders);
+        } else if (this.network() != null) {
+            this.network().notify(uuid, key, placeholders); // игрок может быть на другом сервере / the player may be on another server
         }
     }
 

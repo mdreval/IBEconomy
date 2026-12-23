@@ -177,7 +177,7 @@ public final class SeasonPass extends Feature {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
                 if (args.length >= 3 && args[0].equalsIgnoreCase("addxp") && sender.hasPermission("ibeconomy.pass.admin")) {
-                    OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                    OfflinePlayer target = Bukkit.getOfflinePlayer(pass.plugin.service().named(args[1]).uuid());
                     long amount = number(args[2], 0);
                     // /pass addxp <игрок> <опыт> [карта]: per-map без карты — карта, где игрок сейчас / without a map — the player's map
                     String map = args.length >= 4 ? MapPick.resolve(pass.plugin, args[3]) : null;

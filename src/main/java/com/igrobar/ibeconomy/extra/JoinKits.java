@@ -43,6 +43,13 @@ public final class JoinKits extends Feature implements Listener {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        if (org.bukkit.Bukkit.getPlayer(uuid) != null) {
+            this.load(uuid);
+        }
+    }
+
+    @Override
     protected String path() {
         return "join-kits";
     }
@@ -756,7 +763,7 @@ public final class JoinKits extends Feature implements Listener {
                         }
                         // reset: снять отметки (и на всех картах) — набор снова доступен / clear the marks (all maps) — the kit is available again
                         @SuppressWarnings("deprecation")
-                        OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                        OfflinePlayer target = Bukkit.getOfflinePlayer(self.plugin.service().named(args[1]).uuid());
                         UUID uuid = target.getUniqueId();
                         String base = "kit:" + kit.getName().toLowerCase(Locale.ROOT);
                         List<String> keys = new ArrayList<>();

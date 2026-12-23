@@ -23,6 +23,8 @@ public final class DatabaseMessenger implements Messenger {
     private volatile boolean running;
     private Thread thread;
     private long lastId;
+    /** Пропущенные номера → до какого времени ждать. / Skipped ids → wait until. */
+    private final java.util.Map<Long, Long> missing = new java.util.TreeMap<>();
 
     public DatabaseMessenger(Storage storage, String origin, long pollMillis, Logger logger) {
         this.storage = storage;
@@ -40,18 +42,41 @@ public final class DatabaseMessenger implements Messenger {
         this.thread.start();
     }
 
+    private List<Rows.SyncMessage> late() throws SQLException {
+        long now = System.currentTimeMillis();
+        this.missing.values().removeIf(until -> until < now);
+        if (this.missing.isEmpty()) {
+            return List.of();
+        }
+        List<Rows.SyncMessage> found = this.storage.syncByIds(this.missing.keySet());
+        found.forEach(message -> this.missing.remove(message.id()));
+        return found;
+    }
+
     private void loop(Consumer<String> handler, Runnable resync) {
         long nextPurge = 0;
         boolean failed = false;
         while (this.running) {
             try {
-                List<Rows.SyncMessage> messages = this.storage.syncPoll(this.lastId, 1000);
                 if (failed) {
+                    // база перезапускалась: старый MySQL мог начать номера заново / the database restarted: old MySQL may restart ids
+                    this.lastId = Math.min(this.lastId, this.storage.syncMaxId());
+                    this.missing.clear();
                     failed = false;
                     resync.run();
                 }
-                for (Rows.SyncMessage message : messages) {
+                List<Rows.SyncMessage> messages = new java.util.ArrayList<>(this.late());
+                List<Rows.SyncMessage> fresh = this.storage.syncPoll(this.lastId, 1000);
+                for (Rows.SyncMessage message : fresh) {
+                    // номер пропущен — соседняя запись ещё не дошла до базы, проверим её чуть позже
+                    // a skipped number — its neighbour hasn't reached the database yet, look again a bit later
+                    for (long id = Math.max(this.lastId + 1, message.id() - 200); this.lastId > 0 && id < message.id(); id++) {
+                        this.missing.put(id, System.currentTimeMillis() + 10_000L);
+                    }
                     this.lastId = message.id();
+                }
+                messages.addAll(fresh);
+                for (Rows.SyncMessage message : messages) {
                     if (!this.origin.equals(message.origin())) {
                         try {
                             handler.accept(message.payload());
@@ -65,7 +90,7 @@ public final class DatabaseMessenger implements Messenger {
                     nextPurge = now + 60_000L;
                     this.storage.syncPurge(now - KEEP_MILLIS);
                 }
-                if (messages.size() < 1000) {
+                if (fresh.size() < 1000) {
                     Thread.sleep(this.pollMillis);
                 }
             } catch (InterruptedException interrupted) {

@@ -55,6 +55,37 @@ public final class Menu implements MenuHolder {
         return this;
     }
 
+    private final Map<Integer, Consumer<ItemMeta>> live = new HashMap<>();
+
+    /** 1.5.2: предмет меняется, пока меню открыто (бегущий тег). / An item that keeps changing while the menu is open (a running tag). */
+    public Menu live(int slot, Consumer<ItemMeta> change) {
+        this.live.put(slot, change);
+        return this;
+    }
+
+    /** Следующий кадр живых предметов (поток игрока). / The next frame of the live items (the player's thread). */
+    void animate(IBEconomy plugin, Player player) {
+        if (this.live.isEmpty()) {
+            return;
+        }
+        plugin.tasks().playerLater(player, () -> {
+            org.bukkit.inventory.InventoryView view = player.isOnline() ? player.getOpenInventory() : null;
+            if (view == null || view.getTopInventory().getHolder() != this) {
+                return;
+            }
+            this.live.forEach((slot, change) -> {
+                ItemStack item = this.inventory.getItem(slot);
+                ItemMeta meta = item == null ? null : item.getItemMeta();
+                if (meta != null) {
+                    change.accept(meta);
+                    item.setItemMeta(meta);
+                    this.inventory.setItem(slot, item);
+                }
+            });
+            this.animate(plugin, player);
+        }, 4L);
+    }
+
     /** Без кнопки «Главное меню» (само главное меню). / Without the Main menu button (the main menu itself). */
     public Menu noHome() {
         this.home = false;
@@ -131,6 +162,23 @@ public final class Menu implements MenuHolder {
         if (this.onInventory != null && item != null && !item.getType().isAir()) {
             this.onInventory.accept(item);
         }
+    }
+
+    /** 1.5.2: заголовок не вылезает за окно: лишнее — «…». / A title never sticks out of the window: the rest becomes "…". */
+    static String fit(String title) {
+        int width = 0;
+        for (int i = 0; i < title.length(); i++) {
+            char c = title.charAt(i);
+            if (c == '§') {
+                i++;
+                continue;
+            }
+            width += "i!.,:;|'·".indexOf(c) >= 0 ? 2 : c == 'l' ? 3 : " It[]".indexOf(c) >= 0 ? 4 : "fk()".indexOf(c) >= 0 ? 5 : "ЖШЩЮЫФМДжшщюыфмд".indexOf(c) >= 0 ? 7 : c > 0x2E80 ? 9 : 6;
+            if (width > 160) {
+                return title.substring(0, Math.max(0, i - 1)).stripTrailing() + "…";
+            }
+        }
+        return title;
     }
 
     /** Свечение, как у зачарованного. / A glow, like an enchanted item. */

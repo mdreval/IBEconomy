@@ -97,9 +97,7 @@ public final class Bounties extends Feature implements Listener {
             }
             if (won.signum() > 0) {
                 String amount = currency.format(won);
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    this.send(online, "bounty-claimed", "%killer%", killerName, "%player%", victimName, "%amount%", amount);
-                }
+                this.sayMap(null, "bounty-claimed", "%killer%", killerName, "%player%", victimName, "%amount%", amount);
                 this.plugin.notify(IBEconomy.Notice.BOUNTY, "\uD83C\uDFAF " + killerName + " \u2192 " + victimName + ": " + com.igrobar.ibeconomy.util.Text.strip(amount));
             }
         });
@@ -211,9 +209,7 @@ public final class Bounties extends Feature implements Listener {
                         return;
                     }
                     String total = currency.format(bounties.total(target.uuid(), storage));
-                    for (Player viewer : Bukkit.getOnlinePlayers()) {
-                        this.send(viewer, "bounty-set", "%setter%", player.getName(), "%player%", target.name(), "%amount%", currency.format(amount), "%total%", total);
-                    }
+                    bounties.sayMap(null, "bounty-set", "%setter%", player.getName(), "%player%", target.name(), "%amount%", currency.format(amount), "%total%", total);
                 });
             }
 

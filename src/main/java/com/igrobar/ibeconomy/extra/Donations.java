@@ -190,6 +190,9 @@ public final class Donations extends Feature {
                         this.send(online, "topup-broadcast", "%player%", target.name(), "%amount%", formatted);
                     }
                 }
+                if (this.network() != null) {
+                    this.network().announce(null, "topup-broadcast", "%player%", target.name(), "%amount%", formatted);
+                }
             }
             this.plugin.notify(IBEconomy.Notice.DONATION, "💎 " + this.plugin.lang().server("topup-notice", "%player%", target.name(),
                     "%amount%", com.igrobar.ibeconomy.util.Text.strip(formatted)) + (order == null ? "" : " #" + order));

@@ -61,7 +61,12 @@ public final class Contracts extends MapFeature {
     }
 
     private final Map<String, Preset> presets = new LinkedHashMap<>();
-    private final Map<Long, Contract> active = new ConcurrentHashMap<>();
+    /** 1.5.2: в сети контракты общие: их видно в хабе и на любом сервере. / In a network contracts are shared: seen in the hub and on any server. */
+    private final com.igrobar.ibeconomy.network.SharedMap<Contract> active = this.shared("contract", Contracts::write, Contracts::read, this::save);
+    /** Когда начинать следующий контракт карты сам (сеть). / When to start a map's next contract automatically (network). */
+    private final com.igrobar.ibeconomy.network.SharedMap<long[]> plan = this.shared("contract-next", v -> String.valueOf(v[0]),
+            (id, text) -> new long[] {number(text, 0)}, () -> {
+            });
     private final Map<String, Long> nextAuto = new ConcurrentHashMap<>();
     private long nextId = 1;
     private boolean loaded;
@@ -102,7 +107,12 @@ public final class Contracts extends MapFeature {
             this.presets.putAll(read);
             if (!this.loaded) {
                 this.loaded = true;
-                this.loadActive();
+                if (!this.joinNetwork(this.data(), () -> this.loadActive(this.moved, c -> {
+                    c.id = this.newNumber();
+                    this.active.keep(String.valueOf(c.id), c);
+                }), this.active, this.plan)) {
+                    this.loadActive(this.data(), c -> this.active.fill(String.valueOf(c.id), c));
+                }
             }
         }
     }
@@ -134,11 +144,63 @@ public final class Contracts extends MapFeature {
         return this.plugin.file("contracts-data.yml");
     }
 
-    private void loadActive() {
-        if (!this.data().isFile()) {
+    private long newNumber() {
+        if (this.network() == null) {
+            return this.nextId++;
+        }
+        try {
+            return com.igrobar.ibeconomy.network.SharedMap.nextNumber(this.network(), "contract");
+        } catch (java.sql.SQLException exception) {
+            return (System.currentTimeMillis() << 20) | ThreadLocalRandom.current().nextInt(1 << 20);
+        }
+    }
+
+    static String write(Contract c) {
+        List<String> parts = new ArrayList<>();
+        c.parts.forEach((uuid, count) -> parts.add(uuid + " " + count + " " + c.names.getOrDefault(uuid, "?")));
+        return Fields.write("preset", c.preset, "map", c.group, "item", Signs.encode(c.item), "amount", c.amount, "done", c.done, "until", c.until,
+                "money", c.money.toPlainString(), "currency", c.currency, "items", String.join("\n", c.items), "commands", String.join("\n", c.commands),
+                "text", c.text, "auto", c.auto, "warned", c.warned, "parts", String.join("\n", parts));
+    }
+
+    static Contract read(String id, String text) {
+        try {
+            Fields f = Fields.read(text);
+            Contract c = new Contract();
+            c.id = Long.parseLong(id);
+            c.preset = f.get("preset", "");
+            c.group = f.get("map");
+            c.item = Signs.decode(f.get("item"));
+            c.amount = (int) f.number("amount");
+            c.done = (int) f.number("done");
+            c.until = f.number("until");
+            c.money = f.decimal("money");
+            c.currency = f.get("currency", "");
+            c.items = lines(f.get("items", ""));
+            c.commands = lines(f.get("commands", ""));
+            c.text = f.get("text", "");
+            c.auto = f.flag("auto");
+            c.warned = f.flag("warned");
+            for (String part : lines(f.get("parts", ""))) {
+                String[] bits = part.split(" ", 3);
+                c.parts.put(UUID.fromString(bits[0]), Integer.parseInt(bits[1]));
+                c.names.put(UUID.fromString(bits[0]), bits.length > 2 ? bits[2] : "?");
+            }
+            return c.item == null || c.group == null ? null : c;
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    static List<String> lines(String text) {
+        return text.isEmpty() ? List.of() : List.of(text.split("\n"));
+    }
+
+    private void loadActive(File file, java.util.function.Consumer<Contract> to) {
+        if (!file.isFile()) {
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.data());
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         this.nextId = yaml.getLong("next-id", 1);
         ConfigurationSection next = yaml.getConfigurationSection("next-auto");
         if (next != null) {
@@ -174,7 +236,7 @@ public final class Contracts extends MapFeature {
                     }
                 }
                 if (c.item != null && c.group != null) {
-                    this.active.put(c.id, c);
+                    to.accept(c);
                 }
             } catch (RuntimeException exception) {
                 this.plugin.getLogger().warning("contracts-data.yml: bad contract " + key);
@@ -232,10 +294,13 @@ public final class Contracts extends MapFeature {
     Contract start(Preset preset, String group, boolean auto) {
         Contract c = new Contract();
         synchronized (this) {
+            if (this.network() != null && !this.network().lease("contract-start:" + group.toLowerCase(Locale.ROOT), 3_000L)) {
+                return null; // в эту секунду контракт начинает другой сервер / another server is starting one this second
+            }
             if (this.on(group).size() >= Math.max(1, this.config.getInt("max-active", 3))) {
                 return null;
             }
-            c.id = this.nextId++;
+            c.id = this.newNumber();
             c.preset = preset.id();
             c.group = group;
             c.item = preset.item().clone();
@@ -247,9 +312,10 @@ public final class Contracts extends MapFeature {
             c.commands = preset.prize().commands();
             c.text = preset.prize().text();
             c.auto = auto;
-            this.active.put(c.id, c);
+            if (!this.active.add(String.valueOf(c.id), c)) {
+                return null;
+            }
         }
-        this.save();
         this.plugin.getLogger().info("contract #" + c.id + " started on " + group + ": " + c.amount + " " + c.item.getType() + " for " + c.money.toPlainString());
         this.announce(group, "ct-started", "%item%", Auction.itemName(c.item), "%amount%", String.valueOf(c.amount),
                 "%time%", duration(c.until - System.currentTimeMillis()), "%reward%", this.currencyOf(c).format(c.money), "%label%", this.label());
@@ -258,11 +324,7 @@ public final class Contracts extends MapFeature {
 
     private void announce(String group, String key, Object... placeholders) {
         if (this.config.getBoolean("announce", true)) {
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
-                    this.send(online, key, placeholders);
-                }
-            }
+            this.sayMap(group, key, placeholders);
         }
     }
 
@@ -270,10 +332,19 @@ public final class Contracts extends MapFeature {
     public void minute() {
         long now = System.currentTimeMillis();
         long warn = this.config.getLong("warn-minutes", 60) * 60_000L;
-        for (Contract c : List.copyOf(this.active.values())) {
+        for (Contract c : this.active.values()) {
             if (c.until <= now) {
                 this.finish(c, false);
             } else if (!c.warned && warn > 0 && c.until - now <= warn && c.amount > 0) {
+                if (this.network() != null && this.active.change(String.valueOf(c.id), fresh -> {
+                    if (fresh.warned) {
+                        return false;
+                    }
+                    fresh.warned = true;
+                    return true;
+                }) == null) {
+                    continue; // уже предупредил другой сервер / another server has warned already
+                }
                 c.warned = true;
                 this.announce(c.group, "ct-soon", "%item%", Auction.itemName(c.item), "%done%", String.valueOf(c.done), "%amount%", String.valueOf(c.amount),
                         "%time%", duration(c.until - now), "%label%", this.label());
@@ -285,17 +356,30 @@ public final class Contracts extends MapFeature {
         long pause = Math.max(0, this.config.getLong("auto.pause-minutes", 60)) * 60_000L;
         int need = Math.max(0, this.config.getInt("auto.min-players", 1));
         for (String group : this.openMaps()) {
+            if (!this.runsMap(group)) {
+                continue; // контракты карты начинает сервер, где она находится / a map's contracts are started by the server it is on
+            }
+            if (this.network() != null) {
+                this.nextAuto.put(group, this.plan.get(group) == null ? now : this.plan.get(group)[0]);
+            }
             if (this.on(group).stream().anyMatch(c -> c.auto)) {
+                if (this.network() != null && this.nextAuto.getOrDefault(group, 1L) != 0L) {
+                    this.plan(group, 0L);
+                }
                 this.nextAuto.put(group, 0L); // отсчёт паузы начнётся с его конца / the pause starts when it ends
                 continue;
             }
             long next = this.nextAuto.getOrDefault(group, now);
             if (next == 0L) {
                 this.nextAuto.put(group, now + pause);
-                this.save();
+                if (this.network() != null) {
+                    this.plan(group, now + pause);
+                } else {
+                    this.save();
+                }
                 continue;
             }
-            if (next > now || Bukkit.getOnlinePlayers().stream().filter(p -> group.equalsIgnoreCase(this.group(p.getUniqueId()))).count() < need) {
+            if (next > now || this.onlineOn(group) < need) {
                 continue;
             }
             List<Preset> fit = this.presets().stream().filter(p -> p.auto() && (p.maps().isEmpty() || this.onMap(p.maps(), group))).toList();
@@ -305,44 +389,59 @@ public final class Contracts extends MapFeature {
         }
     }
 
+    private void plan(String group, long time) {
+        this.plan.change(group, () -> new long[1], value -> {
+            value[0] = time;
+            return true;
+        });
+    }
+
     // ------------------------------------------------------------------ hand in and finish
 
     void hand(Player player, long id, int wanted) {
-        Contract c = this.active.get(id);
-        if (c == null) {
+        Contract seen = this.active.get(String.valueOf(id));
+        if (seen == null) {
             this.send(player, "ct-gone");
             return;
         }
-        if (!this.canHandIn(player, c.group)) {
+        if (!this.canHandIn(player, seen.group)) {
             return;
         }
-        int taken;
-        boolean full;
-        synchronized (c) {
-            if (this.active.get(id) != c || c.left() == 0 || c.until <= System.currentTimeMillis()) {
-                this.send(player, "ct-gone");
-                return;
+        int limit = this.config.getInt("max-share-percent", 100);
+        int have = Math.min(wanted, have(player, seen.item));
+        if (have <= 0) {
+            this.send(player, "order-no-items", "%item%", Auction.itemName(seen.item));
+            return;
+        }
+        // сначала место в контракте (на всех серверах сразу), потом вещи из инвентаря: лишнего не возьмём
+        // first the room in the contract (on all servers at once), then the items: nothing extra is taken
+        int[] claimed = {-1};
+        Contract c = this.active.change(String.valueOf(id), fresh -> {
+            claimed[0] = -1;
+            if (fresh.left() == 0 || fresh.until <= System.currentTimeMillis()) {
+                return false;
             }
-            int limit = this.config.getInt("max-share-percent", 100);
-            int mine = c.parts.getOrDefault(player.getUniqueId(), 0);
-            int room = limit >= 100 || limit <= 0 ? c.left() : Math.min(c.left(), Math.max(0, (int) ((long) c.amount * limit / 100) - mine));
-            if (room == 0) {
+            int mine = fresh.parts.getOrDefault(player.getUniqueId(), 0);
+            int room = limit >= 100 || limit <= 0 ? fresh.left() : Math.min(fresh.left(), Math.max(0, (int) ((long) fresh.amount * limit / 100) - mine));
+            claimed[0] = Math.min(have, room);
+            if (claimed[0] <= 0) {
+                return false;
+            }
+            fresh.done += claimed[0];
+            fresh.parts.merge(player.getUniqueId(), claimed[0], Integer::sum);
+            fresh.names.put(player.getUniqueId(), player.getName());
+            return true;
+        });
+        if (c == null) {
+            if (claimed[0] == 0) {
                 this.send(player, "ct-share-limit", "%percent%", String.valueOf(limit));
-                return;
+            } else {
+                this.send(player, "ct-gone");
             }
-            taken = take(player, c.item, Math.min(wanted, room));
-            if (taken > 0) {
-                c.done += taken;
-                c.parts.merge(player.getUniqueId(), taken, Integer::sum);
-                c.names.put(player.getUniqueId(), player.getName());
-            }
-            full = c.left() == 0;
-        }
-        if (taken == 0) {
-            this.send(player, "order-no-items", "%item%", Auction.itemName(c.item));
             return;
         }
-        this.save();
+        int taken = take(player, c.item, claimed[0]);
+        boolean full = c.left() == 0;
         this.send(player, "ct-handed", "%count%", String.valueOf(taken), "%item%", Auction.itemName(c.item), "%done%", String.valueOf(c.done),
                 "%amount%", String.valueOf(c.amount));
         if (full) {
@@ -363,17 +462,14 @@ public final class Contracts extends MapFeature {
     }
 
     /** Закончить контракт и раздать награду (в фоне). / Finish a contract and hand out the reward (in the background). */
-    private void finish(Contract c, boolean full) {
-        Map<UUID, Integer> parts;
-        int done;
-        synchronized (c) {
-            if (!this.active.remove(c.id, c)) {
-                return; // уже закончен / already finished
-            }
-            done = c.done;
-            parts = new LinkedHashMap<>(c.parts);
+    private void finish(Contract seen, boolean full) {
+        // закончить может только один сервер сети / only one server of the network can finish it
+        Contract c = this.active.take(String.valueOf(seen.id), fresh -> !full || fresh.left() == 0);
+        if (c == null) {
+            return; // уже закончен / already finished
         }
-        this.save();
+        int done = c.done;
+        Map<UUID, Integer> parts = new LinkedHashMap<>(c.parts);
         Currency currency = this.currencyOf(c);
         BigDecimal pool = pool(c.money, done, c.amount, this.config.getBoolean("pay-partial", true));
         double minimum = this.config.getDouble("bonus-min-percent", 5);
@@ -390,11 +486,18 @@ public final class Contracts extends MapFeature {
                 bonus.give(this.plugin, uuid, name, c.group, TxType.CONTRACT, "contract #" + c.id);
             }
             PlayerStats.add(this.plugin, "contract", uuid, c.group);
-            this.plugin.extras().achievements().contract(uuid, c.group);
+            if (this.network() != null && this.network().elsewhere(uuid)) {
+                this.network().action("contract-done", uuid, c.group);
+            } else {
+                this.plugin.extras().achievements().contract(uuid, c.group);
+            }
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 this.send(player, "ct-paid", "%count%", String.valueOf(part.getValue()), "%item%", Auction.itemName(c.item),
                         "%reward%", currency.format(money) + (extra ? "§7, §f" + bonus.describe(this.plugin, player) : ""));
+            } else if (this.network() != null) {
+                this.network().notify(uuid, "ct-paid", "%count%", String.valueOf(part.getValue()), "%item%", Auction.itemName(c.item),
+                        "%reward%", currency.format(money) + (extra ? "§7, §f" + bonus.describe(this.plugin, null) : ""));
             }
         }
         this.announce(c.group, full ? "ct-done" : parts.isEmpty() ? "ct-failed-none" : "ct-failed", "%item%", Auction.itemName(c.item), "%done%", String.valueOf(done),
@@ -404,7 +507,7 @@ public final class Contracts extends MapFeature {
 
     /** Остановить (админ): награда за уже сданное. / Stop (admin): the reward for what was handed in. */
     void stop(long id) {
-        Contract c = this.active.get(id);
+        Contract c = this.active.get(String.valueOf(id));
         if (c != null) {
             this.plugin.tasks().async(() -> this.finish(c, false));
         }
@@ -498,7 +601,7 @@ public final class Contracts extends MapFeature {
                     out.add("random");
                     self.presets().forEach(preset -> out.add(preset.id()));
                 } else if (admin && args.length == 2 && args[0].equalsIgnoreCase("stop")) {
-                    self.active.keySet().forEach(id -> out.add(String.valueOf(id)));
+                    out.addAll(self.active.ids());
                 } else if (admin && args.length == 3 && args[0].equalsIgnoreCase("start")) {
                     self.openMaps().forEach(map -> out.add(MapPick.shortName(map)));
                 }
@@ -509,7 +612,7 @@ public final class Contracts extends MapFeature {
 
     private void admin(CommandSender sender, String label, String[] args) {
         if (args[0].equalsIgnoreCase("stop")) {
-            Contract c = args.length < 2 ? null : this.active.get(number(args[1], -1));
+            Contract c = args.length < 2 ? null : this.active.get(args[1]);
             if (c == null) {
                 this.send(sender, "ct-gone");
                 return;

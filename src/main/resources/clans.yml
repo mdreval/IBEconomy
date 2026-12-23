@@ -1,0 +1,212 @@
+# ============================================================================
+#  IB Economy — кланы / clans (1.5.2)
+# ============================================================================
+# Включить или выключить кланы целиком: config.yml → clan-system.enabled или /ibe editor → Функции → Кланы.
+# Здесь — все подробные настройки. После правок: /ibe reload.
+# Клан один на весь сервер: состав, роли, уровень и рубины общие. Казна, склад и дома у каждой карты свои.
+#
+# Turn clans on or off as a whole: config.yml → clan-system.enabled or /ibe editor → Features → Clans.
+# All detailed settings are here. After editing: /ibe reload.
+# A clan is one for the whole server: members, roles, level and rubies are shared. The bank, storage and homes are per map.
+
+# ---------------------------------------------------------------- создание / creating
+create:
+  # цена на карте, где стоит игрок (0 — бесплатно) / the price on the map the player is on (0 — free)
+  price: 10000
+  name-min: 3
+  name-max: 16
+  tag-min: 2
+  tag-max: 5
+  # какие знаки можно (регулярное выражение) / allowed characters (a regular expression)
+  name-pattern: "[\\p{L}\\p{N} _-]+"
+  tag-pattern: "[\\p{L}\\p{N}]+"
+  # Слова, которых не должно быть в названии и теге. Похожие буквы (русская «а» и латинская «a») считаются одинаковыми.
+  # Words not allowed in the name and tag. Look-alike letters (Cyrillic and Latin "a") count as the same.
+  banned-words: [admin, moder, owner, console, staff]
+  # сообщить всем о новом клане / tell everyone about a new clan
+  announce: true
+
+# Карты, где у клана нет казны, склада и дома (хаб) / maps without a bank, storage and home (the hub)
+disabled-maps: [hub]
+
+# Сколько часов нельзя вступать в другой клан после выхода / hours before joining another clan after leaving
+rejoin-hours: 24
+# Через сколько дней новичок сам становится участником (0 — только вручную) / days until a novice becomes a member (0 — by hand only)
+novice-days: 3
+# Приглашение действует, часов / an invitation is valid for, hours
+invite-hours: 48
+
+# ---------------------------------------------------------------- роли / roles
+# Права: vault — менять вещи на складе, invite — приглашать и принимать, kick — выгонять младших, withdraw — снимать деньги,
+#   sethome — ставить дом, settings — настройки клана, roles — менять роли младших. Лидер может всё.
+# withdraw-per-day — сколько снять за день на каждой карте (-1 — без лимита).
+# Лидер может поменять названия, права и лимиты для своего клана в меню.
+# Permissions: vault — move items in the storage, invite — invite and accept, kick — kick lower roles, withdraw — take money,
+#   sethome — set the home, settings — clan settings, roles — change lower roles. The leader can do everything.
+# withdraw-per-day — how much can be taken per day on every map (-1 — no limit).
+# A leader can change names, permissions and limits for their own clan in the menu.
+roles:
+  deputy:
+    perms: [vault, invite, kick, withdraw, sethome, settings, roles]
+    withdraw-per-day: 50000
+  officer:
+    perms: [vault, invite, kick, withdraw]
+    withdraw-per-day: 5000
+  member:
+    perms: [vault]
+    withdraw-per-day: 0
+  novice:
+    perms: []
+    withdraw-per-day: 0
+
+# ---------------------------------------------------------------- уровни / levels
+# xp — сколько опыта нужно всего; members — мест в клане; vault — ячеек склада (по 9 в ряд, до 54);
+# bank — потолок казны на каждой карте (-1 — без потолка); homes — домов на карте.
+# xp — total XP needed; members — places in the clan; vault — storage slots (9 per row, up to 54);
+# bank — the bank's ceiling on every map (-1 — no ceiling); homes — homes per map.
+levels:
+  - {xp: 0, members: 5, vault: 9, bank: 250000, homes: 1}
+  - {xp: 1000, members: 7, vault: 18, bank: 500000, homes: 1}
+  - {xp: 3000, members: 10, vault: 27, bank: 1000000, homes: 1}
+  - {xp: 7000, members: 12, vault: 36, bank: 2000000, homes: 1}
+  - {xp: 15000, members: 15, vault: 45, bank: 4000000, homes: 1}
+  - {xp: 30000, members: 20, vault: 54, bank: 10000000, homes: 1}
+
+# За что клан получает опыт. each — за сколько, xp — сколько опыта. В хабе опыт не идёт.
+#   sell-money — продано на сумму, mine — добыто руды, kill — убито мобов, player-kill — убито игроков,
+#   quest — выполнено заданий, online — минут в игре без AFK.
+# What gives the clan XP. each — per how many, xp — how much. No XP in the hub.
+#   sell-money — sold for, mine — ores mined, kill — mobs killed, player-kill — players killed,
+#   quest — quests done, online — minutes played without being AFK.
+xp:
+  daily-limit-per-player: 100
+  # считать нескольких игроков с одного IP (твинки) / count several players on one IP (alts)
+  count-same-ip: false
+  sources:
+    sell-money: {each: 1000, xp: 1}
+    mine: {each: 20, xp: 1}
+    kill: {each: 20, xp: 1}
+    player-kill: {each: 1, xp: 5}
+    quest: {each: 1, xp: 15}
+    online: {each: 15, xp: 1}
+
+# ---------------------------------------------------------------- казна / bank
+bank:
+  enabled: true
+  # Взнос: лидер ставит сумму на карте, раз в every-days дней она снимается с участников, пока они на этой карте.
+  # The fee: the leader sets an amount on a map; every every-days days it is taken from members while they are on that map.
+  fee:
+    enabled: true
+    every-days: 7
+    max: 100000
+  # Процент с заработка: лидер ставит от 0 до max. Виден игроку до вступления.
+  # A percent of earnings: the leader sets 0 to max. Players see it before joining.
+  percent:
+    enabled: true
+    max: 10
+    types: [EARN, SELL, SIGN_SELL, JOB, CHEST_SELL, TRADER_SELL, MARKET_SELL]
+  # Снятие из казны считается в лимит /pay (pay-limit в config.yml) / taking from the bank counts towards the /pay limit
+  count-pay-limit: true
+
+# ---------------------------------------------------------------- склад / storage
+vault:
+  enabled: true
+  # Эти вещи на склад не кладутся. Чеки и ключи кейсов нельзя класть никогда.
+  # Items that can't be stored. Banknotes and case keys are never allowed.
+  blocked: []
+
+# ---------------------------------------------------------------- дом / home
+home:
+  enabled: true
+  warmup-seconds: 5
+  cooldown-seconds: 60
+
+# ---------------------------------------------------------------- чат / chat
+chat:
+  enabled: true
+  # {t:...} не нужен: это формат строки / the line format
+  format: "&8[%tag%&8] &7%role% &f%player%&8: &a%message%"
+
+friendly-fire:
+  # Свои не бьют своих. allow-toggle — лидер может включить урон (для тренировок).
+  # Clanmates don't hurt each other. allow-toggle — the leader may turn damage on (for training).
+  protect: true
+  allow-toggle: true
+
+# ---------------------------------------------------------------- теги / tags
+# Плейсхолдеры для TAB, чата и голограмм / placeholders for TAB, chat and holograms:
+#   %ibeco_clan_tag%    тег в выбранном стиле / the tag in the chosen style
+#   %ibeco_clan_tag_%   то же с пробелом после, без клана — пусто / the same with a space after, empty without a clan
+#   %ibeco_clan_tag_plain%  тег без цвета / the tag without colour
+#   %ibeco_clan_name%, %ibeco_clan_role%, %ibeco_clan_level%, %ibeco_clan_members%, %ibeco_clan_online%
+#   %ibeco_clan_balance_formatted%, %ibeco_clan_rubies%, %ibeco_clan_xp%, %ibeco_clan_kills%, %ibeco_clan_place%
+tag:
+  # true — плагин сам ставит тег перед строкой чата (если нет CMI, EssentialsChat и т. п.)
+  # true — the plugin puts the tag before chat lines itself (when there is no CMI, EssentialsChat, etc.)
+  in-chat: false
+  # что показывать, если клана нет / what to show without a clan
+  none: ""
+
+# Стили тега. %tag% — сам тег. Цвета: &a, &#FF8800, {gradient:#цвет,#цвет} — переход цвета, {wave:#цвет,#цвет} — цвет бежит
+# (в TAB и голограммах; в чате строка застывает такой, какой её отправили, — так устроен Minecraft). price — цена в currency из раздела rubies, 0 — бесплатно. permission — только с этим правом.
+# Добавляйте свои: скопируйте строку и поменяйте id. Названия стилей — name.
+# Tag styles. %tag% — the tag itself. Colours: &a, &#FF8800, {gradient:#c,#c} — a colour transition, {wave:#c,#c} — a running colour
+# (in TAB and holograms; a chat line freezes as it was sent, that is how Minecraft works). price — in the currency from the rubies section, 0 — free. permission — only with this permission.
+# Add your own: copy a line and change the id. Style names — name.
+tag-styles:
+  plain: {name: "{t:cl-style-plain}", format: "&8[&f%tag%&8]", price: 0}
+  green: {name: "{t:cl-style-green}", format: "&8[&a%tag%&8]", price: 0}
+  blue: {name: "{t:cl-style-blue}", format: "&8[&b%tag%&8]", price: 0}
+  red: {name: "{t:cl-style-red}", format: "&8[&#FF0000%tag%&8]", price: 0}
+  yellow: {name: "{t:cl-style-yellow}", format: "&8[&e%tag%&8]", price: 0}
+  orange: {name: "{t:cl-style-orange}", format: "&8[&#FF8800%tag%&8]", price: 50}
+  pink: {name: "{t:cl-style-pink}", format: "&8[&#FF6EC7%tag%&8]", price: 50}
+  purple: {name: "{t:cl-style-purple}", format: "&8[&#A020F0%tag%&8]", price: 50}
+  lime: {name: "{t:cl-style-lime}", format: "&8[&#7CFF00%tag%&8]", price: 50}
+  navy: {name: "{t:cl-style-navy}", format: "&8[&#3B5BFF%tag%&8]", price: 50}
+  gold: {name: "{t:cl-style-gold}", format: "&8[{gradient:#FFE29A,#FFB300}%tag%&8]", price: 100}
+  fire: {name: "{t:cl-style-fire}", format: "&8[{gradient:#FFD166,#FF3D00}%tag%&8]", price: 100}
+  ocean: {name: "{t:cl-style-ocean}", format: "&8[{gradient:#67E8F9,#2563EB}%tag%&8]", price: 100}
+  emerald: {name: "{t:cl-style-emerald}", format: "&8[{gradient:#BBF7D0,#16A34A}%tag%&8]", price: 100}
+  amethyst: {name: "{t:cl-style-amethyst}", format: "&8[{gradient:#F0ABFC,#7C3AED}%tag%&8]", price: 100}
+  ruby: {name: "{t:cl-style-ruby}", format: "&8[{gradient:#FF8A8A,#C00000}%tag%&8]", price: 100}
+  sunset: {name: "{t:cl-style-sunset}", format: "&8[{gradient:#FFB347,#FF3E8A}%tag%&8]", price: 100}
+  candy: {name: "{t:cl-style-candy}", format: "&8[{gradient:#FF9AD5,#9AD5FF}%tag%&8]", price: 100}
+  ice: {name: "{t:cl-style-ice}", format: "&8[{gradient:#FFFFFF,#38BDF8}%tag%&8]", price: 100}
+  toxic: {name: "{t:cl-style-toxic}", format: "&8[{gradient:#EAFF00,#2ECC40}%tag%&8]", price: 100}
+  silver: {name: "{t:cl-style-silver}", format: "&8[{gradient:#FFFFFF,#8A8A8A}%tag%&8]", price: 100}
+  rainbow: {name: "{t:cl-style-rainbow}", format: "&8[{wave:#FF5A5A,#FFD93D,#4ADE80,#38BDF8,#C084FC}%tag%&8]", price: 200}
+  shine: {name: "{t:cl-style-shine}", format: "&8[{wave:#FFC93C,#FFF7D1}%tag%&8]", price: 200}
+  redrun: {name: "{t:cl-style-redrun}", format: "&8[{wave:#FF0000,#FF9A9A}%tag%&8]", price: 200}
+  lava: {name: "{t:cl-style-lava}", format: "&8[{wave:#FF0000,#FF8800,#FFD93D}%tag%&8]", price: 200}
+  wave: {name: "{t:cl-style-wave}", format: "&8[{wave:#67E8F9,#2563EB}%tag%&8]", price: 200}
+  poison: {name: "{t:cl-style-poison}", format: "&8[{wave:#EAFF00,#2ECC40}%tag%&8]", price: 200}
+  neon: {name: "{t:cl-style-neon}", format: "&8[{wave:#FF00C8,#00E5FF}%tag%&8]", price: 200}
+  galaxy: {name: "{t:cl-style-galaxy}", format: "&8[{wave:#7C3AED,#F0ABFC,#38BDF8}%tag%&8]", price: 200}
+
+# ---------------------------------------------------------------- рубины клана / clan rubies
+# Рубины в клан можно только положить: снять их не может никто, даже лидер. Тратятся на покупки клана.
+# Rubies can only be put into the clan: nobody can take them out, not even the leader. They are spent on clan purchases.
+rubies:
+  enabled: true
+  currency: rubies
+  rename-price: 100
+  icon-price: 50
+  second-home-price: 150
+  # клан распущен: return — остаток вернётся тем, кто клал; burn — пропадёт / disbanded: return — the rest goes back to givers; burn — lost
+  on-disband: return
+
+# ---------------------------------------------------------------- вайп карты / a map's wipe
+wipe:
+  # сколько процентов казны карты оставить после вайпа / percent of the map's bank kept after a wipe
+  keep-bank-percent: 0
+  # очистить склад и дома этой карты (копия склада — в backups/clans) / clear the map's storage and homes (a storage copy goes to backups/clans)
+  clear-vault: true
+  clear-homes: true
+
+# ---------------------------------------------------------------- неактивные / inactive
+inactive:
+  # лидера нет столько дней — клан получает старший по роли (0 — никогда) / the leader is away — the highest role gets the clan (0 — never)
+  leader-days: 30
+  # никто не заходит столько дней — клан распускается (0 — никогда) / nobody plays — the clan is disbanded (0 — never)
+  disband-days: 0

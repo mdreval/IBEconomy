@@ -98,14 +98,17 @@ public final class Coins extends Feature implements Listener {
 
     private synchronized boolean ledger(Currency currency, String group, BigDecimal delta) throws SQLException {
         String key = this.ledgerKey(currency, group);
-        String value = this.storage().getMeta(key);
-        BigDecimal now = value == null ? BigDecimal.ZERO : new BigDecimal(value);
-        BigDecimal next = now.add(delta);
-        if (next.signum() < 0) {
-            return false;
+        for (int i = 0; i < 100; i++) {
+            String value = this.storage().getMeta(key);
+            BigDecimal next = (value == null ? BigDecimal.ZERO : new BigDecimal(value)).add(delta);
+            if (next.signum() < 0) {
+                return false;
+            }
+            if (this.storage().swapMeta(key, value, next.toPlainString())) {
+                return true; // иначе счёт только что изменил другой сервер сети / else another network server has just changed it
+            }
         }
-        this.storage().setMeta(key, next.toPlainString());
-        return true;
+        return false;
     }
 
     @Override
@@ -325,10 +328,13 @@ public final class Coins extends Feature implements Listener {
     /** Убрать из счёта выпущенных (не ниже нуля). / Take off the issued count (not below zero). */
     synchronized void retire(Currency currency, String group, BigDecimal amount) throws SQLException {
         String key = this.ledgerKey(currency, group);
-        String value = this.storage().getMeta(key);
-        BigDecimal now = value == null ? BigDecimal.ZERO : new BigDecimal(value);
-        BigDecimal next = now.subtract(amount);
-        this.storage().setMeta(key, (next.signum() < 0 ? BigDecimal.ZERO : next).toPlainString());
+        for (int i = 0; i < 100; i++) {
+            String value = this.storage().getMeta(key);
+            BigDecimal next = (value == null ? BigDecimal.ZERO : new BigDecimal(value)).subtract(amount);
+            if (this.storage().swapMeta(key, value, (next.signum() < 0 ? BigDecimal.ZERO : next).toPlainString())) {
+                return;
+            }
+        }
     }
 
     private String[] read(ItemStack item) {

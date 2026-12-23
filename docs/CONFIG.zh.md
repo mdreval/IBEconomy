@@ -95,7 +95,7 @@
 | `format.thousands-separator` | `" "` | 千位分隔符：`1 500`。 |
 | `format.decimal-separator` | `"."` | 小数分隔符：`1 500.50`。 |
 
-**服务器网络**（`network`）。只有一个服务器 —— 保持 `enabled: false`，不要改动。多个服务器在 BungeeCord/Velocity 后共享钱：每个服务器都用同一个数据库的 `storage.type: mysql`、`network.enabled: true`、唯一的 `server-name`，以及相同的 `currencies/` 和 `world-groups`。需要重启。
+**服务器网络**（`network`）。只有一个服务器 —— 保持 `enabled: false`，不要改动。多个服务器在 BungeeCord/Velocity 后共享钱：每个服务器都用同一个数据库的 `storage.type: mysql`、`network.enabled: true`、唯一的 `server-name`，以及相同的 `currencies/` 和 `world-groups`。需要重启。 一步一步，附三台服务器的现成示例：[网络指南](NETWORK.zh.md)。
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -103,7 +103,7 @@
 | `network.server-name` | `""` | 本服务器的唯一名称（`survival`、`skyblock`）。 |
 | `network.sync` | `database` | 服务器如何得知变化：`database`（`ibeco_sync` 表，无需安装，约 `poll-millis` 延迟）或 `redis`（即时，需要 Redis）。 |
 | `network.poll-millis` | `500` | `database` 模式下检查数据库的频率。 |
-| `network.run-global-tasks` | `true` | 税收、彩票、存款等全局任务在这里运行。网络中必须恰好有一个服务器为 `true`。 |
+| `network.run-global-tasks` | `true` | 税收、彩票、存款等公共任务。所有服务器都保留 `true`：会自动选出一台服务器，如果它关机，由另一台接手。`false` — 本服务器永远不做这些。 |
 | `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Redis 连接；`username` 仅用于带 ACL 的 Redis 6+。 |
 
 | 设置 | 默认值 | 作用 |
@@ -400,6 +400,8 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | 自带公会：开关，自带或其他插件（`auto`、`own`、`other`），其他公会插件列表，命令。其余公会设置在 `clans/clans.yml`。 [→](GUIDE.zh.md#clan-system) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | 每项设置都在文件内有说明. [→](GUIDE.zh.md#clan-system) |
 | `clans.enabled` | `true` | 开/关。 |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | 命令。 |
 | `clans.currency` | `""` | 货币。 |
@@ -707,7 +709,7 @@
 | 金块 | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
 | 钻石块 | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
 | 绿宝石块 | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
-| 下界合金块 | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+| 下界合金块 | 71 | 35 | 35 + 1 + 35 = 71 | 71×71×71 |
 
 - **`height: 0`** —— 整个世界高度，从基岩到天空（生存的默认值）。领地永远不会高于世界。
 - 任何形状都可以：`size: 11, height: 10` 是 11×11、高 21 格。
@@ -730,12 +732,14 @@
 | `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | 每个新领地的 WorldGuard 标志。任何标志都可以（`use: deny`、`greeting: "文本"`）。 |
 | `types.<种类>.block` | `IRON_BLOCK`…… | 成为领地的方块。可以添加自己的种类。 |
 | `types.<种类>.name` | `""` | 给玩家看的名称（空 —— 使用 `lang/` 中的 `privat-type-<种类>`）。 |
-| `types.<种类>.size` | `5 / 7 / 11 / 15 / 31` | 宽和长。 |
-| `types.<种类>.height` | 无政府 `2 / 3 / 5 / 7 / 15`，生存 `0` | `0` —— 整个世界高度。`N` —— 向上 N 格、向下 N 格，见上文。新高度只对新领地生效。 |
+| `types.<种类>.size` | `5 / 7 / 11 / 15 / 71` | 宽和长。 |
+| `types.<种类>.height` | 无政府 `2 / 3 / 5 / 7 / 35`，生存 `0` | `0` —— 整个世界高度。`N` —— 向上 N 格、向下 N 格，见上文。新高度只对新领地生效。 |
 | `types.<种类>.durability` / `max-durability` | `1 / 3` …… `5 / 8` | 初始生命 / 升级后的上限。 |
-| `types.<种类>.price` | `5000` …… `150000` | `/privat shop` 中的价格。 |
+| `types.<种类>.price` | `0`, netherite `20` | `/privat shop` 中的价格。 `0` — 不出售。 |
 | `types.<种类>.repair-price` / `upgrade-price` | `500 / 5000` …… | 每点修复价 / 每级升级价。 |
 | `types.<种类>.hidden` | — | `true` —— 该种类一开始就是隐藏的。 |
+| `types.<种类>.source` | `""`, netherite `item` | 方块来源：`any` — 合成的也可以，`item` — 仅限购买或发放的；留空 — 与地图的 `source` 相同。 |
+| `types.<种类>.currency` | `""`, netherite `rubies` | `/privat shop` 价格的货币（`rubies` — 红宝石）；留空 — 与地图的 `currency` 相同。 |
 | `damaged-by` | 无政府 `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`，生存 `[]` | 什么会扣耐久。`[]` —— 领地永久：没有爱心，菜单中没有修复和升级。 |
 | `damage-radius` | `4.0` | 比此距离更近的爆炸扣 1。耐久为 0 时方块消失，领地被删除。 |
 | `damage-when-cancelled` | `true` | 即使 WorldGuard 标志取消了爆炸，也照样扣耐久。 |
@@ -755,6 +759,7 @@
 | `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | 行：`type, owner, size, durability`（爱心）、`shield`、`id`。只有地图启用了耐久和护盾时才显示这两行。没有 `lines` —— 自动。 |
 | `hologram.height` | `1.3` | 距方块的高度。 |
 | `hologram.view-range` | `0.5` | 可见距离（`1.0` ≈ 64 格）。 |
+| `hologram.owner-toggle` | `true` | `/privat holo off` — 隐藏或恢复方块上方的文字. |
 | `border-seconds` | `5` | 放下后显示粒子边界。 |
 | `lightning-on-place` | `false` | 放下时的无害闪电。 |
 | `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | 声音。 |
@@ -895,7 +900,7 @@
 | `auction.command` / `aliases` | `ah` / `[auction]` | 拍卖行命令。 |
 | `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | 邮箱命令。 |
 | `auction.disabled-maps` | `[hub]` | 这些地图上拍卖行不打开；玩家会看到它在哪可用。邮箱在任何地方都可用。 |
-| `auction.currencies` | `[dollars, rubies]` | 可出售的货币；未指定时用第一个。 |
+| `auction.currencies` | `[dollars]` | 可出售的货币；未指定时用第一个。 |
 | `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | 一口价拍品 · 竞拍的持续时间。 |
 | `auction.bid-step-percent` | `5` | 下一次出价至少高出这么多 %。 |
 | `auction.anti-snipe-seconds` | `60` | 最后几秒的出价延长这么长时间。 |
@@ -987,7 +992,7 @@
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | 没有 `/hub` 命令时 `[action] hub` 前往的世界（不区分大小写）。`hub-use-command: false`——总是传送到该世界。1.4.5。 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
 | `menu.extra-lines` | `[]` | 余额下方的自定义行（`&` 颜色、PlaceholderAPI）。 |
-| `menu.buttons.<id>.action` | 按钮 id | 点击动作，与全息图的 `click` 相同：`bank`、`deposits`、`pay`、`history`、`shop`、`auction`、`quests`、`pass`、`casino:menu`、`top`、`daily`、`mail`、`realty`、`exchange`、`bounty`、`lottery`、`trader:<id>`、`case:<模板>`…… |
+| `menu.buttons.<id>.action` | 按钮 id | 点击动作，与全息图的 `click` 相同：`bank`、`deposits`、`pay`、`history`、`shop`、`auction`、`quests`、`pass`、`casino:menu`、`top`、`daily`、`mail`、`realty`、`privat-shop`、`exchange`、`bounty`、`lottery`、`trader:<id>`、`case:<模板>`…… |
 | `menu.buttons.<id>.command` | — | 用玩家命令代替动作；`{player}`、`{amount}`、`{text}` 来自 `inputs`。 |
 | `menu.buttons.<id>.inputs` | `[]` | 窗口输入框（`player`、`amount`、`text`）。在箱子菜单中命令会放进聊天栏。 |
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | 箱子中的物品、名称颜色、自定义名称（留空 —— 来自 lang）、权限（没有权限 —— 看不到按钮）。 `symbol` —— 名称前的符号（`""` —— 无）。 |
@@ -1201,6 +1206,12 @@
 | `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | 默认关闭；日期：`monthly 1 18:00`、`weekly friday 18:00`、`once 2027-01-15 18:00`；地图。 |
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | 货币（空 — 主货币）；每人保留多少；提前多少分钟提醒。 |
 | `wipe-schedule.rewards` | `1, 2, 3` | 按名次的奖品：`money`、`currency`、`items`、`commands`、`text`。 |
+| `auction.group-items` · `donation-market.group-items` | `true` | 每种物品显示一次并可打开全部报价窗口（`true`），或混合显示全部拍品（`false`）。 [→](GUIDE.zh.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | 赞助市场：开关、命令、货币、关闭的地图、上架时长、手续费、按权限的税率和上限、价格范围、公告。 [→](GUIDE.zh.md#donation-market) |
+| `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | 击杀与时长榜：开关、命令、不计入的地图、聊天显示名次数、同一受害者间隔分钟、是否计入同一 IP、挂机分钟。 [→](GUIDE.zh.md#player-tops) |
+| `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | 这些榜的奖励：开关、最低击杀和分钟数，以及每个周期的货币、是否来自国库、第 1、2、3 名奖励。 [→](GUIDE.zh.md#activity-rewards) |
+| `traders.hologram` | `true` | 所有商人的文字：`true` — 各自设置，`name` — 只有名字，`none` — 全部不显示。 [→](GUIDE.zh.md#labels) |
+| `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | 进度条：符号、颜色、长度、百分比。 [→](GUIDE.zh.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | 任何重置前退还求购单、出价、存款和悬赏的钱，并作废旧支票。 |
 
 <a id="prices-and-shop"></a>

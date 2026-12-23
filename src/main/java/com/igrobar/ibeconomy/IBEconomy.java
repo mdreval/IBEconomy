@@ -118,7 +118,7 @@ public final class IBEconomy extends JavaPlugin {
         this.accounts.setEvents(new BukkitEvents());
         this.service = new EcoService(this.accounts, this.currencies, this.groups);
         this.top = new TopManager(this.accounts, this.getLogger());
-        this.top.setNameResolver(uuid -> Bukkit.getOfflinePlayer(uuid).getName());
+        this.top.setNameResolver(uuid -> this.service.nameOf(uuid));
         this.top.setSize(this.settings.topSize);
         this.startNetwork();
 
@@ -237,10 +237,6 @@ public final class IBEconomy extends JavaPlugin {
             this.metrics.shutdown();
             this.metrics = null;
         }
-        if (this.network != null) {
-            this.network.stop();
-            this.network = null;
-        }
         if (this.web != null) {
             this.web.stop();
             this.web = null;
@@ -257,6 +253,11 @@ public final class IBEconomy extends JavaPlugin {
         }
         if (this.accounts != null) {
             this.accounts.flush();
+        }
+        // сеть — после функций: они ещё дописывают общие данные / the network goes after the features: they still write shared data
+        if (this.network != null) {
+            this.network.stop();
+            this.network = null;
         }
         if (this.vaultHook != null) {
             ((com.igrobar.ibeconomy.hook.VaultHook) this.vaultHook).unregister();
@@ -356,7 +357,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 31;
+    private static final int CONFIG_VERSION = 38;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1160,6 +1161,67 @@ public final class IBEconomy extends JavaPlugin {
                     }
                 }
             }
+            if (version < 32) {
+                // 1.5.2: награды за убийства и онлайн, надписи торговцев, кнопка маркета. На работающем сервере награды сначала выключены:
+                // плагин не начинает сам раздавать донатную валюту — включите top-rewards.activity.enabled (или /ibe editor).
+                // 1.5.2: kills and playtime rewards, trader labels, the market button. On a running server the rewards start switched off:
+                // the plugin never starts giving away donation currency by itself — turn on top-rewards.activity.enabled (or /ibe editor).
+                for (String[] add : new String[][] {{"top-rewards", "activity"}, {"auction", "group-items"}, {"traders", "hologram"}, {"menu", "buttons.dmarket"}}) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, add[0], null, java.util.Set.of(),
+                                java.util.Set.of(add[1]));
+                        if (!added.isEmpty()) {
+                            this.getLogger().info("config.yml updated: " + String.join(", ", added));
+                            if (add[1].equals("activity")) {
+                                com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "false", "top-rewards", "activity", "enabled");
+                            }
+                        }
+                    }
+                }
+                // прежнее стандартное [dollars, rubies]: рубины теперь на донатном маркете / the old default: rubies have their own market now
+                if (List.of("dollars", "rubies").equals(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getStringList("auction.currencies"))) {
+                    com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "[dollars]", "auction", "currencies");
+                }
+            }
+            if (version < 33) {
+                // 1.5.2: кнопка кланов в /ibmenu (сам раздел clan-system дописывается как недостающий) / the clans button in /ibmenu
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "menu", null, java.util.Set.of(), java.util.Set.of("buttons.clan"));
+                }
+            }
+            if (version < 34) {
+                // 1.5.2: у каждого вида привата свои source и currency / every private type has its own source and currency
+                int types = com.igrobar.ibeconomy.config.ConfigUpgrade.typeSources(configFile, "private-blocks", "maps", List.of(
+                        "# source: item — только купленный блок, any — и скрафченный; currency: rubies — цена в рубинах; пусто — как у карты",
+                        "# source: item — only a bought block, any — crafted too; currency: rubies — the price in rubies; empty — as the map"));
+                if (types > 0) {
+                    this.getLogger().info("config.yml: source and currency were added to " + types + " private block types.");
+                }
+            }
+            if (version < 36) {
+                // 1.5.2: незерит — за донат-валюту, остальные блоки приватов крафтятся / netherite for the donation currency, the rest is crafted
+                String donation = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("donation-shop.currency", "rubies");
+                boolean known = donation != null && donation.matches("[A-Za-z0-9_-]+") && (new java.io.File(this.getDataFolder(), "currencies/" + donation + ".yml").isFile()
+                        || donation.equals("rubies") && !new java.io.File(this.getDataFolder(), "currencies").isDirectory());
+                int types = com.igrobar.ibeconomy.config.ConfigUpgrade.privateStandard(configFile, known ? donation : null);
+                if (types > 0) {
+                    this.getLogger().info("config.yml: private blocks have the new standard now (netherite 71x71 for " + (known ? donation : "money, as before")
+                            + ", iron, gold, diamond and emerald are free: crafted, not sold): " + types + " changes.");
+                }
+            }
+            if (version < 37) {
+                // 1.5.2: хозяин привата может убрать надпись над своим блоком / a private's owner may remove the label above the block
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "private-blocks", "maps",
+                            java.util.Set.of("types", "flags", "effects.list"), java.util.Set.of("hologram.owner-toggle"));
+                }
+            }
+            if (version < 38) {
+                // 1.5.2: кнопка «Блоки приватов» в /ibmenu / the "Private blocks" button in /ibmenu
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "menu", null, java.util.Set.of(), java.util.Set.of("buttons.privat-shop"));
+                }
+            }
             if (version < CONFIG_VERSION) {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
                     com.igrobar.ibeconomy.config.ConfigUpgrade.setVersion(defaults, configFile, CONFIG_VERSION);
@@ -1442,6 +1504,9 @@ public final class IBEconomy extends JavaPlugin {
         if (group == null) {
             return "-";
         }
+        if (WorldGroups.SERVER.equals(group)) {
+            return this.lang.server("holo-server");
+        }
         return this.groupNames.getOrDefault(group.toLowerCase(Locale.ROOT), group);
     }
 
@@ -1481,6 +1546,9 @@ public final class IBEconomy extends JavaPlugin {
         if (group == null) {
             return "-";
         }
+        if (WorldGroups.SERVER.equals(group) && viewer != null) {
+            return this.lang.get(viewer, "holo-server");
+        }
         Map<String, String> translations = this.groupNamesByLanguage.get(group.toLowerCase(Locale.ROOT));
         if (translations != null && viewer != null) {
             String name = translations.get(this.lang.languageOf(viewer));
@@ -1498,7 +1566,34 @@ public final class IBEconomy extends JavaPlugin {
 
     /** Общие задачи (налоги, лотерея, вклады) — только на одном сервере сети. / Global jobs run on one network server only. */
     public boolean runsGlobalTasks() {
-        return !this.settings.networkEnabled || this.settings.networkRunGlobalTasks;
+        if (!this.settings.networkEnabled) {
+            return true;
+        }
+        if (this.network == null) {
+            return false; // сеть не запустилась (причина в консоли): общие задачи не трогаем / the network failed to start: leave shared jobs alone
+        }
+        return this.settings.networkRunGlobalTasks && this.network.leader();
+    }
+
+    /** 1.5.2: имя мира для базы: в сети миры разных серверов могут называться одинаково. / A world's name for the database: worlds of different servers may share a name. */
+    public String worldKey(String world) {
+        return this.network == null ? world : this.network.serverName() + "/" + world;
+    }
+
+    /** Мир этого сервера из worldKey или null — мир другого сервера. / This server's world from a worldKey or null — another server's world. */
+    public String localWorld(String key) {
+        int slash = key.indexOf('/');
+        if (slash < 0) {
+            return key;
+        }
+        String world = key.substring(slash + 1);
+        return this.network == null || key.substring(0, slash).equalsIgnoreCase(this.network.serverName()) ? world : null;
+    }
+
+    /** Общее время: в сети — часы базы. / Shared time: the database clock in a network. */
+    public long now() {
+        com.igrobar.ibeconomy.network.NetworkSync current = this.network;
+        return current == null ? System.currentTimeMillis() : current.now();
     }
 
     public String platformName() {
@@ -1566,6 +1661,7 @@ public final class IBEconomy extends JavaPlugin {
         com.igrobar.ibeconomy.network.NetworkSync sync = new com.igrobar.ibeconomy.network.NetworkSync(this);
         if (sync.start()) {
             this.network = sync;
+            this.service.setElsewhere(uuid -> this.network == null ? null : this.network.mapOf(uuid));
         }
     }
 
@@ -1679,6 +1775,7 @@ public final class IBEconomy extends JavaPlugin {
             if (IBEconomy.this.extras != null) {
                 IBEconomy.this.extras.notifications().changed(player, currency, type, oldBalance, newBalance);
                 IBEconomy.this.extras.incomeTax().changed(player, currency, group, type, oldBalance, newBalance);
+                IBEconomy.this.extras.clanSystem().earned(player, currency, group, type, oldBalance, newBalance);
                 IBEconomy.this.extras.achievements().earned(player, currency, group, type, newBalance.subtract(oldBalance));
             }
             if (IBBalanceChangeEvent.getHandlerList().getRegisteredListeners().length == 0) {

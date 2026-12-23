@@ -37,7 +37,8 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | **35. [Commandes payantes](#command-costs)** · **36. [Récompenses de vote](#votes)** | **37. [Auto-équilibrage](#auto-balance)** | **38. [Détection de dupes](#dupe-watch)** |
 | **39. [Succès](#achievements)** · **40. [Collections](#collections)** | **41. [Contrats du serveur](#contracts)** · **42. [Enchères en direct](#live-auction)** | **43. [Mes stats](#my-stats)** · **44. [Cadeaux de la boutique de dons](#gifts)** |
 | **45. [Caisses à la souris](#case-editor)** · **46. [Vérifier les réglages](#doctor)** | **47. [Boutiques de ShopGUI+ et EconomyShopGUI](#shop-import)** · **48. [Gestion depuis le site et rapport Discord](#web-manage)** | **49. [Wipe d'argent planifié](#wipe-schedule)** · **50. [Fichiers en dossiers, hologrammes, placeholders](#v151-files)** |
-| **51. [Toutes les commandes, permissions et placeholders](#all-lists)** | | |
+| **51. [Toutes les commandes, permissions et placeholders](#all-lists)** | **52. [Marché de dons, top kills et temps de jeu, étiquettes](#v152)** | **53. [Clans](#clan-system)** |
+| **54. [Tous les hologrammes et leurs commandes](#all-holograms)** | | |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -89,15 +90,11 @@ Un seul réglage, `economy-provider`, décide qui gère la monnaie **principale*
 <a id="network"></a>
 ### Réseau de serveurs (BungeeCord, Velocity)
 
-Un serveur seul n'a besoin de rien ici. Pour plusieurs serveurs avec un argent commun :
+Un seul serveur n'a besoin de rien ici. Si vos cartes sont sur des serveurs différents (le hub sur l'un, Anarchie sur l'autre), l'argent, les enchères, `/mail`, les commandes, les contrats, l'enchère en direct, les prix du marché, les cadeaux et les prix peuvent être communs grâce à une base MySQL. Depuis le hub, les joueurs voient les enchères et contrats de toute carte, achètent et enchérissent ; l'objet attend sur sa carte.
 
-1. Créez une base MySQL ou MariaDB.
-2. Sur chaque serveur : `storage.type: mysql` avec la même connexion, `network.enabled: true` et son propre `network.server-name`.
-3. Les mêmes fichiers `currencies/` et `world-groups` partout.
-4. `network.run-global-tasks: true` sur **un seul** serveur : il gère impôts, loterie, dépôts et contrôle des prêts.
-5. Redémarrez. `/ibe info` affiche « Network: on ».
+**[Le guide détaillé du réseau, pas à pas](NETWORK.fr.md)** : où trouver MySQL, quoi écrire sur chaque serveur (exemples prêts pour hub, Anarchie et Survie), comment déplacer les anciennes données, comment vérifier et ce que veulent dire les erreurs.
 
-Chaque changement de solde est une instruction atomique en base : l'argent ne peut ni disparaître ni être dépensé deux fois, même sur deux serveurs en même temps. `sync: database` ne demande rien, `sync: redis` est instantané. Rien à installer sur le proxy. → [Réglages](CONFIG.fr.md#basics)
+À vérifier en jeu : `/ibe network` montre tous les serveurs, `/ibe doctor` trouve les erreurs. → [CONFIG](CONFIG.fr.md#basics)
 
 ---
 
@@ -527,13 +524,13 @@ top-rewards:
 
 Un joueur pose un bloc de protection : une région WorldGuard apparaît autour, avec le joueur comme propriétaire (priorité 10). Chaque carte dans `private-blocks.maps` a ses propres réglages et mondes ; ailleurs, le bloc est un bloc normal.
 
-<p align="center"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="640"></a><br><sub>Protections de tous types : propriétaire, taille, durabilité en cœurs, état anti-raid, numéro</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="640"></a><br><sub>Protections de tous types : propriétaire, taille, durabilité en cœurs, état anti-raid, numéro</sub></p>
 
 ### Anarchie et survie
 
 | | Anarchie | Survie |
 |---|---|---|
-| Taille | un cube : 5×5×5 ... 31×31×31 | toute la hauteur du monde |
+| Taille | un cube : 5×5×5 ... 71×71×71 | toute la hauteur du monde |
 | Explosions | la TNT casse les blocs à l'intérieur (raids) | rien ne casse à l'intérieur |
 | Durabilité | des cœurs, chaque explosion proche en retire 1 | aucune — les protections sont permanentes |
 | Alerte raid, bouclier, protection cachée | activés | désactivés |
@@ -551,7 +548,9 @@ Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(siz
 | or | 7 | 3 | 3 + 1 + 3 | 7×7×7 |
 | diamant | 11 | 5 | 5 + 1 + 5 | 11×11×11 |
 | émeraude | 15 | 7 | 7 + 1 + 7 | 15×15×15 |
-| netherite | 31 | 15 | 15 + 1 + 15 | 31×31×31 |
+| netherite | 71 | 35 | 35 + 1 + 35 | 71×71×71 |
+
+**Le standard depuis 1.5.2.** Les blocs de fer, d'or, de diamant et d'émeraude ne sont pas vendus : on les fabrique, les mine ou les achète aux joueurs. La netherite (71×71) s'achète seulement pour 20 rubis dans `/privat shop` ; un bloc fabriqué reste normal. Les cartes s'activent dans `/ibe editor` → Fonctions → Zones : Anarchy / Survival. Les noms des mondes sont dans `worlds`.
 
 `height: 0` — de la bedrock au ciel (survie). Ajoutez vos propres types de bloc avec leurs tailles et prix. Une nouvelle taille s'applique aux nouvelles protections.
 
@@ -575,13 +574,14 @@ Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(siz
 |---|---|
 | `/privat shield 6` | bouclier anti-raid : pendant 6 heures les explosions ne font rien (payant, délai entre boucliers) |
 | `/privat hide` | protection cachée : seuls les membres voient l'hologramme et les infos (contre des rubis) |
+| `/privat holo off` · `on` | Retirer ou remettre le texte au-dessus de votre bloc. `/privat holo` — fenêtre pour choisir les lignes (propriétaire, taille, cœurs...) |
 | `/privat effects` | invisibilité, résistance (rubis), célérité, vitesse, régénération, vision nocturne (argent) — 1 heure dans la protection |
 | `/privat add\|remove <joueur>` | membres |
 | `/phome [n]` · `/privat sethome` | téléportation vers votre protection (5 s sans bouger) |
-| `/privat shop` | acheter des blocs de protection, par ex. au hub d'anarchie |
+| `/privat shop` | acheter des blocs de protection, par ex. au hub d'anarchie. Depuis le hub : choisissez une carte, le bloc attend dans son `/mail` |
 | `/privat give <joueur> <type>` | admin : donner des blocs de protection |
 
-<p align="center"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="640"></a><br><sub>/privat shop · menu de la protection · bouclier anti-raid · message d'entrée et de sortie</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>Boutique de zones · menu de la zone · lignes de l'étiquette · ouvrir au clan · anti-raid</sub></p>
 
 ### Lignes de l'hologramme
 
@@ -882,6 +882,8 @@ Tous les 7 jours, 100$ sont prélevés sur le solde de Survie et 50$ sur celui d
 Intégrés (TextDisplay, sans plugin d'hologrammes), autant que vous voulez, sur n'importe quelle carte. Placez-vous à l'endroit voulu et choisissez un modèle.
 
 <a id="hologram-templates"></a>
+
+➡ [Tous les hologrammes et leurs commandes](#all-holograms)
 **Modèles** — `/ibholo templates` les liste tous :
 
 | Modèle | Affiche | Exemple |
@@ -1622,8 +1624,8 @@ Prenez l'objet en main et écrivez :
 |---|---|
 | `/ah sell 500` | L'objet est mis en vente pour 500 de la première monnaie de `currencies` (dollars) pendant `duration-hours` (48). |
 | `/ah sell 500 32` | Seulement 32 de la pile en main. |
-| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | Contre des rubis (toute monnaie de `auction.currencies`). |
-| `/ah bid 1000` · `/ah bid 10 rubies` | Une enchère : prix de départ 1000, dure `bid-duration-hours` (24). |
+| `/dmarket sell 40` · `/dmarket sell 40 16` | [Vendre en rubis l'objet en main](#donation-market) |
+| `/ah bid 1000` | Une enchère : prix de départ 1000, dure `bid-duration-hours` (24). |
 
 - **Le prix** va de `price-limits.<monnaie>.min` à `max` (`0` — sans limite).
 - **Les frais de mise en vente** `listing-fee-percent` (0 par défaut) se paient à la mise en vente et au changement de prix ; ils vont au trésor.
@@ -1874,6 +1876,8 @@ Hologramme `/ibholo create eco-event` — l'événement en cours et son temps, o
 ## 22. Menu principal
 
 `/ibmenu` ouvre toutes les fonctions dans une seule fenêtre : banque, dépôts à terme, virement, historique, boutique, enchères, quêtes, passe de saison, casino, top, récompense quotidienne, courrier, immobilier, change, primes, loterie. En haut, le solde et la carte ; les boutons des fonctions désactivées sont masqués. Aussi dans le menu : assurance, comptes partagés, objectifs, /sell, événements, argent entre cartes, parrainages, prix du top, panthéon.
+
+<p align="center"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" alt="Le menu /ibmenu, les deux pages" width="800"></a><br><sub>Le menu <code>/ibmenu</code>, les deux pages</sub></p>
 
 **Ce que voient les joueurs**
 - **Serveur et client 1.21.6 ou plus récents** — une vraie fenêtre Minecraft (dialogue) avec des boutons en colonnes. **Envoyer de l'argent** ouvre un formulaire avec les champs « Pseudo du joueur » et « Montant » et le bouton **Confirmer**. Aucun pack de ressources n'est nécessaire.
@@ -3003,6 +3007,17 @@ contracts:
 - Temps écoulé ? La part remise est payée (`pay-partial`). Un contrat arrêté par un admin est payé de même.
 - Joueurs : clic — remettre 64, Shift+clic — tout. `max-share-percent: 40` empêche un joueur de tout faire seul.
 
+**Exemple : le premier arrivé prend la récompense.** Un admin veut un livre enchanté Tranchant V et offre 50 000 :
+
+1. Mets exactement ce livre dans ton inventaire : c'est l'échantillon, tu le gardes.
+2. `/ibe editor` → Contrats → Nouveau contrat → clic sur le livre de ton inventaire.
+3. Quantité — Maj+clic → `1`. Indique les heures, la carte et la récompense `50000`.
+4. « Lancer maintenant ». Le premier qui remet le livre dans `/contracts` reçoit toute la récompense.
+
+L'objet doit correspondre exactement : un livre Tranchant V avec un autre enchantement ne convient pas. L'objet remis disparaît. Il ne peut pas être enregistré comme modèle, seulement lancé tout de suite.
+
+**Tu veux recevoir l'objet ou payer en rubis ?** C'est un [ordre d'achat](#orders) : prends l'échantillon en main et tape `/orders create hand 1 100 rubies`. 100 rubis te sont retirés et attendent ; le premier qui apporte le même objet les reçoit, et l'objet arrive dans ton `/mail`. Les joueurs ordinaires peuvent aussi créer des ordres.
+
 <a id="live-auction"></a>
 ## 42. Enchères en direct : `/bid` (1.5.1)
 
@@ -3267,6 +3282,11 @@ Les listes complètes du plugin au même endroit.
 | `/mail` · `/mail send <joueur> [note]` | `parcels` | Boîte aux lettres · envoyer l'objet en main | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Commandes d'achat : menu · créer · les vôtres · chercher | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Bourse avec graphiques · acheter · vendre | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Clans : menu, création, adhésion, rôles, banque, stock, base, tag, tops | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | Chat du clan | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Marché de dons : objets contre rubis | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | Vendre en rubis l'objet en main | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Top kills · top temps de jeu | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | Historique des prix des enchères | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | Trouver une boutique sur la carte · vos boutiques | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Votre limite et vos coffres · acheter coffre ou bâton | `ibeconomy.sellchest` |
@@ -3295,9 +3315,11 @@ Les listes complètes du plugin au même endroit.
 | `/rubies give\|take\|set <joueur> <montant>` | Pareil pour une monnaie supplémentaire |
 | `/ibeconomy reload` | Recharger la config, les monnaies et les textes |
 | `/ibeconomy info` · `currencies` · `groups` | État, liste des monnaies, liste des cartes |
+| `/ibeconomy network` | Le réseau : quels serveurs tournent |
 | `/ibeconomy reset <monnaie> <carte\|all> <montant> [--force]` | Wipe d'une monnaie sur une carte. Les monnaies protégées demandent `--force` |
 | `/ibeconomy startbalance <monnaie> <carte> <montant\|default>` | Solde de départ des nouveaux joueurs sur une carte |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Importer les soldes (CMI, XConomy et TNE depuis leur base SQLite) |
+| `/ibeconomy import sqlite` | Déplacer tout de `data.db` vers MySQL |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Lancer ou arrêter un contrat ou des enchères ; réinitialiser les succès |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Vérifier les réglages ; rapport d'économie ; importer des boutiques |
 | `/ibeconomy hide\|unhide <joueur>` | Cacher un joueur du classement |
@@ -3312,8 +3334,10 @@ Les listes complètes du plugin au même endroit.
 | `/treasury` · `give <joueur> <montant> [monnaie] [carte]` · `take <montant> [monnaie] [carte]` · `add <montant> [monnaie] [carte]` | Trésor du serveur |
 | `/toprewards` | Récompenses du top : périodes, prix, temps restant |
 | `/toprewards payout <période>` | Verser les récompenses du top maintenant et lancer une nouvelle période |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Étiquette d'un PNJ, d'une caisse ou d'une statue déjà posés |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Gérer n'importe quel clan |
 | `/privat` · `info` · `add\|remove <joueur>` · `list` · `view` · `menu` · `toggle` | Protections par bloc |
-| `/privat repair` · `upgrade` · `shield <heures>` · `hide` · `effects` · `shop` · `sethome` | Protection : réparer, bouclier, cachée, effets, boutique |
+| `/privat repair` · `upgrade` · `shield <heures>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Protection : réparer, bouclier, cachée, effets, boutique |
 | `/phome [n]` · `/privat home [n]` | Téléportation vers votre protection |
 | `/privat give <joueur> <type> [nombre]` · `delete` · `list <joueur>` · `cleanup [180] [map] [confirm]` | Admin : protections |
 | `/lottery draw` | Tirer la loterie maintenant |
@@ -3400,6 +3424,10 @@ Les listes complètes du plugin au même endroit.
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | tous | Commandes joueur de la 1.2.0 et gains |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | tous | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | tous | `/clan`, `/cc` — clans et chat du clan |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — gérer n'importe quel clan, lire les chats |
+| `ibeconomy.dmarket` | tous | `/dmarket` — marché de dons |
+| `ibeconomy.playertops` | tous | `/topkills`, `/toponline` — top kills et top temps de jeu |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | tous | protections, `/phome` |
 | `ibeconomy.privat.admin` | op | donner, supprimer, ouvrir et casser toute protection |
@@ -3483,6 +3511,12 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 | `%ibeco_crash_multiplier[_<carte>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash : multiplicateur, état, joueurs, secondes avant le départ ; derniers résultats |
 | `%ibeco_roulette_left[_<carte>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roulette : secondes avant le tour, joueurs ; derniers numéros, dernier numéro et couleur |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Vos lots · votre limite |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Tag dans le style choisi ; avec une espace après ; sans couleurs |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Nom, rôle, niveau, membres, en ligne, XP, place, kills, rubis du clan |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | place 1 d'un top : `level`, `money`, `kills` ; une carte ou `all` à la fin |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Vos lots au marché de dons · votre limite · lots de la carte (avec une carte à la fin, la sienne ; `all`, toutes) |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Vos kills et votre temps : `day`, `week`, `wipe`, `all` (une carte peut suivre) |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Une place du classement : nom ou valeur (une carte peut suivre) |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Objets au courrier · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | Lots sur votre carte · sur toutes les cartes |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Quêtes faites · données (jour, semaine) |
@@ -3509,6 +3543,548 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 Les placeholders d'argent acceptent aussi `_formatted` et `_short` à la fin.
 
 </details>
+
+---
+
+---
+
+---
+
+---
+
+---
+
+<a id="v152"></a>
+## 52. Marché de dons, top kills et temps de jeu, étiquettes (1.5.2)
+
+<a id="donation-market"></a>
+### Marché de dons : `/dmarket`
+
+Les joueurs se vendent des objets contre la monnaie de don (rubis). Les enchères `/ah` restent en argent du jeu, les prix ne se mélangent pas.
+
+```
+/dmarket
+/dmarket sell 50
+/dmarket sell 50 16
+/dmarket my
+/ibholo create dmarket
+/ibholo create button dmarket
+```
+
+Prix fixe seulement, sans enchère. Chaque carte a son marché : les objets ne changent pas de carte. Achats et invendus attendent dans `/mail`. Les lots en rubis des enchères arrivent ici tout seuls. Pour vendre à nouveau en rubis aux enchères : `donation-market.enabled: false` et `rubies` dans `auction.currencies`.
+
+**Les objets identiques ne s'entassent plus.** Chaque objet apparaît une fois avec le nombre de lots et les prix à l'unité. Un clic ouvre une fenêtre avec toutes les offres de cet objet de différents joueurs ; Retour ramène à la même page. `group-items: false` dans `auction` ou `donation-market` montre tous les lots mélangés, et un clic sur un objet répété ouvre la même fenêtre. Le joueur peut changer sa vue avec un bouton du menu.
+
+<p align="center"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" alt="Le marché de don : menu, hologramme et bouton" width="800"></a><br><sub>Le marché de don : menu, hologramme et bouton</sub></p>
+
+<a id="player-tops"></a>
+### Top kills et top temps de jeu
+
+Chaque carte compte le sien : aujourd'hui, cette semaine, depuis le dernier wipe et depuis toujours. Le compte démarre à l'installation de la 1.5.2.
+
+```
+/topkills
+/topkills week
+/toponline day anarchy
+/ibholo create kills-top
+/ibholo create online-top anarchy
+```
+
+Non comptés : la même victime pendant 30 minutes, les joueurs sur la même IP, plus de 5 minutes AFK, le hub. Tout se règle dans `player-tops`.
+
+**Tout le serveur.** Écrivez `all` à la place d'une carte et l'hologramme réunit toutes les cartes : kills et temps de jeu depuis toujours ne sont jamais effacés par les wipes ; l'argent est la somme actuelle de toutes les cartes, une carte remise à zéro en sort. Le panthéon de tout le serveur compte combien de fois un joueur a été 1er, 2e et 3e, toutes saisons et cartes confondues. Les prix restent par carte. Placeholders : `server` à la place de la carte (`%ibeco_kills_all_server%`), `%ibeco_hof_all_1_name%`, `%ibeco_hof_all_1_value%`, `%ibeco_season_all%`.
+
+```
+/ibholo create kills-top all
+/ibholo create online-top all
+/ibholo create top all
+/ibholo create halloffame all
+/baltop all
+/topkills all server
+/halloffame all
+```
+
+<a id="activity-rewards"></a>
+### Prix de ces classements
+
+Pour la journée (à minuit), la semaine (nuit de dimanche à lundi) et à la fin du wipe d'une carte : planifié ou par `/ibe reset`. Les trois premiers gagnent ; le tableau en hologramme montre le premier prix et suit la configuration.
+
+```yaml
+top-rewards:
+  activity:
+    enabled: true
+    day:
+      currency: ""
+      kills: [10000, 5000, 2500]
+      online: [15000, 7500, 3500]
+    week:
+      currency: rubies
+      kills: [40, 20, 10]
+      online: [45, 25, 15]
+    wipe:
+      currency: rubies
+      kills: [1000, 500, 250]
+      online: [1500, 750, 350]
+```
+
+```
+/ibholo create awards
+/toprewards
+/toprewards payout activity-day
+```
+
+**Mise à jour depuis une ancienne version ?** Ces prix sont d'abord désactivés, pour que le plugin ne distribue pas de rubis sans vous. Vérifiez les montants, mettez `top-rewards.activity.enabled: true` et tapez `/ibe reload` (ou `/ibe editor` → Fonctions).
+
+<p align="center"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" alt="Tableau des prix, top temps de jeu, panthéon, tops des clans" width="800"></a><br><sub>Tableau des prix, top temps de jeu, panthéon, tops des clans</sub></p>
+
+<a id="labels"></a>
+### Étiquettes au-dessus des PNJ, caisses et statues
+
+Toute étiquette peut être changée ou masquée, même sur un PNJ posé depuis longtemps. Tout marche sans elle. Noms : `/ibtrader list`, `/ibcase list`, `/ibstatue list`.
+
+```
+/ibtrader holo miner off                      # rien au-dessus du PNJ
+/ibtrader holo miner name                     # le nom seulement
+/ibtrader holo miner height 0.5               # plus haut (avec un moins, plus bas)
+/ibtrader holo miner scale 1.3                # plus grand
+/ibtrader holo miner background #A0103010     # fond personnel ; none — sans fond
+/ibtrader holo miner text &6&lORE\n&7SELL ME  # texte personnel, \n — nouvelle ligne
+/ibtrader holo miner default                  # de nouveau l'aspect normal
+/ibcase holo spawn off
+/ibstatue holo anarchy height 0.3
+```
+
+Tous à la fois : `all` à la place du nom. Caisses et statues ont les mêmes réglages (sauf `name`) : `on`, `off`, `height`, `x`, `z`, `scale`, `background`, `width`, `text`, `default`. L'éditeur de caisses a un bouton avec un panneau. Pour les marchands, tout `/ibholo set` marche aussi : `icon`, `padding`, `facing`, `line-spacing`...
+
+<a id="progress-bar"></a>
+### Barre de progression
+
+`▰▰▰▰▰▰▱▱▱▱ 60%` — La même partout : quêtes, succès, contrats, collections, pass, objectifs et hologrammes. Symboles, couleurs et longueur sont dans `progress-bar`.
+
+<a id="clan-system"></a>
+## 53. Clans (1.5.2)
+
+Les joueurs se regroupent en clans. Un clan est unique pour tout le serveur : membres, rôles, niveau et rubis sont communs. La banque, le stock et les bases sont propres à chaque carte, donc l'argent et les objets ne changent jamais de carte.
+
+Les clans s'activent ou se désactivent en bloc : `clan-system.enabled` dans `config.yml`, ou `/ibe editor` → Fonctions → Clans. Tout le reste (prix, rôles, niveaux, tags, wipe) est dans `clans/clans.yml` ; ensuite `/ibe reload`.
+
+> [!NOTE]
+> **Un autre plugin de clans sur le serveur ?** Avec SimpleClans, UltimateClans, Towny, Factions, Lands et d'autres, les clans intégrés restent éteints d'eux-mêmes et `/clanbank` marche avec ce plugin comme avant. Pour utiliser quand même les clans intégrés : `clan-system.provider: own`.
+
+### Pour commencer
+
+```
+/clan create Wolves WOLF                # créer un clan : le nom, puis un tag court
+/clan list                              # trouver un clan et le rejoindre
+/clan invite Steve                      # inviter un joueur
+/clan accept                            # qui veut entrer
+/clan                                   # le menu : tout est ici
+/cc Hello!                              # un message au clan ; `/cc` seul — tous les messages y vont
+/clan home · /clan sethome              # aller à la base du clan / la définir
+/clan transfer · leave · disband        # transmettre le clan / partir / dissoudre
+```
+
+<p align="center"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" alt="Menu du clan, stockage et banque" width="800"></a><br><sub>Menu du clan, stockage et banque</sub></p>
+
+<a id="clan-first-steps"></a>
+### Votre premier clan, pas à pas
+
+1. Allez sur une carte de jeu (pas au hub) et tapez `/clan create Wolves WOLF`. D'abord le nom, puis le tag court. Cela coûte 10 000 $ de cette carte.
+2. Invitez un ami : `/clan invite Steve`. Il tape `/clan join Wolves`. Les autres vous trouvent dans `/clan list` et envoient une demande, visible dans `/clan` → Demandes.
+3. Déposez de l'argent à la banque : `/clan bank deposit 1000`. Il reste sur cette carte.
+4. Placez-vous là où sera la base du clan et tapez `/clan sethome`. Tout le monde peut alors utiliser `/clan home`.
+5. Ouvrez le stockage avec `/clan chest` et mettez-y des objets comme dans un coffre normal.
+6. Déposez des rubis avec `/clan bank rubies 100`, puis choisissez une couleur dans `/clan tag`. C'est prêt pour TAB et le chat.
+
+<a id="clan-menu"></a>
+### Tous les boutons du menu `/clan`
+
+| | |
+|---|---|
+| **Clan (icône du haut)** | Chef, votre rôle, niveau, XP et place dans le top |
+| **Membres** | Qui est dans le clan et en ligne. Le chef clique sur un joueur : changer le rôle, nommer chef, exclure |
+| **Banque du clan** | Déposer, retirer, cotisation hebdomadaire, pourcentage des gains, journal |
+| **Stockage du clan** | Le coffre commun de cette carte |
+| **Base du clan** | Clic gauche : téléportation. Clic droit : la placer ici. Avec Shift : la deuxième base |
+| **Niveaux du clan** | Ce que donne chaque niveau et ce qui rapporte de l'XP |
+| **Tag et décorations** | Style du tag, icône, nouveau nom, deuxième base, le tout en rubis |
+| **Tops des clans** | Par niveau, argent et victimes |
+| **Chat du clan** | Bascule votre chat vers le clan et inversement, comme `/cc` |
+| **Demandes** | Clic gauche : qui veut entrer. Clic droit : inviter un joueur |
+| **Réglages du clan** | Adhésion, description, dégâts entre membres, rôles et droits, journal |
+
+### Rôles
+
+| | Adjoint | Officier | Membre | Novice |
+|---|:---:|:---:|:---:|:---:|
+| Déplacer les objets du stock | ✔ | ✔ | ✔ | — |
+| Inviter et accepter | ✔ | ✔ | — | — |
+| Exclure les rôles inférieurs | ✔ | ✔ | — | — |
+| Retirer de l'argent de la banque | ✔ | ✔ | — | — |
+| Définir la base du clan | ✔ | — | — | — |
+| Réglages du clan | ✔ | — | — | — |
+| Changer les rôles inférieurs | ✔ | — | — | — |
+| `withdraw-per-day` | 50 000 $ | 5 000 $ | 0 $ | 0 $ |
+
+Le chef peut renommer les rôles et changer droits et limites par jour de son clan : `/clan settings` → Rôles. Un novice devient membre en 3 jours.
+
+```
+/clan role Steve officer
+/clan kick Steve
+```
+
+### Niveaux
+
+| Niveau | XP requise | Membres | Stock | Plafond de banque par carte |
+|---|---|---|---|---|
+| 1 | 0 | 5 | 9 | 250 000 $ |
+| 2 | 1 000 | 7 | 18 | 500 000 $ |
+| 3 | 3 000 | 10 | 27 | 1 000 000 $ |
+| 4 | 7 000 | 12 | 36 | 2 000 000 $ |
+| 5 | 15 000 | 15 | 45 | 4 000 000 $ |
+| 6 | 30 000 | 20 | 54 | 10 000 000 $ |
+
+L'XP vient des quêtes, kills, ventes, minerais, monstres et temps de jeu, au plus 100 par jour et par joueur. Plusieurs joueurs sur une IP comptent pour un. Un wipe ne remet jamais le niveau à zéro.
+
+<a id="clan-bank"></a>
+### Banque
+
+On dépose et retire sur la carte où l'on se trouve. Chaque rôle a une limite par jour et tout est noté au journal. Les retraits comptent dans la limite de `/pay`.
+
+```
+/clan bank
+/clan bank deposit 1000
+/clan bank withdraw 1000
+/clan bank pay Steve 500
+/clan bank fee 200
+/clan bank percent 5
+/clan bank log
+```
+
+Le chef peut fixer une cotisation hebdomadaire sur une carte et un pourcentage des gains (0–10%). Le pourcentage est visible avant d'entrer.
+
+### Rubis du clan
+
+Tout membre peut déposer des rubis, mais **personne ne peut les retirer**, pas même le chef. Ils paient les styles de tag, l'icône, un nouveau nom et une seconde base. Si le clan est dissous, le reste revient aux donateurs.
+
+```
+/clan bank rubies 100
+/clan tag
+/clan rename Wolves WOLF
+```
+
+### Stock
+
+Un coffre commun par carte. Pendant qu'une personne déplace des objets, les autres peuvent seulement regarder : rien ne se duplique. Le journal montre qui a mis et pris quoi. Billets et clés de caisses interdits.
+
+```
+/clan chest
+```
+
+<a id="clan-privat"></a>
+### Ouvrir votre zone au clan
+
+Placez-vous dans votre zone, ouvrez son menu et cliquez sur le bouton du clan. Un tableau s'ouvre : en haut les rôles du clan avec les noms des joueurs, à gauche les actions — portes, coffres, construction. Vert : autorisé, rouge : interdit ; un clic change l'état. Un clic sur un rôle change toute sa colonne, un clic sur une action toute la ligne. Si les coffres sont interdits, ce rôle ne peut pas non plus les casser. Qui quitte le clan perd l'accès aussitôt. La zone reste à vous. Cela marche là où se trouve votre bloc, pas à la base du clan.
+
+<p align="center"><a href="images/gallery/1.5.2-clan-privat.png"><img src="images/gallery/1.5.2-clan-privat.png" alt="Vert : autorisé, rouge : interdit, séparément pour chaque rôle" width="480"></a><br><sub>Vert : autorisé, rouge : interdit, séparément pour chaque rôle</sub></p>
+
+```
+/privat clan
+/privat clan doors
+/privat clan chests officer
+/privat clan build
+/privat clan off
+```
+
+`doors` / `chests` / `build` / `off` — portes seulement / coffres aussi / tout / fermer
+
+<a id="clan-tags"></a>
+### Tags de clan
+
+<p align="center"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" alt="Styles du tag, icône du clan et top dans le chat" width="800"></a><br><sub>Styles du tag, icône du clan et top dans le chat</sub></p>
+
+Le chef choisit un style dans `/clan tag`. Un style acheté reste au clan pour toujours.
+
+| id | | `format` | `price` |
+|---|---|---|---|
+| `plain` | Simple | `&8[&f%tag%&8]` | 0 |
+| `green` | Vert | `&8[&a%tag%&8]` | 0 |
+| `blue` | Bleu | `&8[&b%tag%&8]` | 0 |
+| `red` | Rouge | `&8[&#FF0000%tag%&8]` | 0 |
+| `yellow` | Jaune | `&8[&e%tag%&8]` | 0 |
+| `orange` | Orange | `&8[&#FF8800%tag%&8]` | 50 |
+| `pink` | Rose | `&8[&#FF6EC7%tag%&8]` | 50 |
+| `purple` | Violet | `&8[&#A020F0%tag%&8]` | 50 |
+| `lime` | Citron vert | `&8[&#7CFF00%tag%&8]` | 50 |
+| `navy` | Bleu foncé | `&8[&#3B5BFF%tag%&8]` | 50 |
+| `gold` | Or | `&8[{gradient:#FFE29A,#FFB300}%tag%&8]` | 100 |
+| `fire` | Feu | `&8[{gradient:#FFD166,#FF3D00}%tag%&8]` | 100 |
+| `ocean` | Océan | `&8[{gradient:#67E8F9,#2563EB}%tag%&8]` | 100 |
+| `emerald` | Émeraude | `&8[{gradient:#BBF7D0,#16A34A}%tag%&8]` | 100 |
+| `amethyst` | Améthyste | `&8[{gradient:#F0ABFC,#7C3AED}%tag%&8]` | 100 |
+| `ruby` | Rubis | `&8[{gradient:#FF8A8A,#C00000}%tag%&8]` | 100 |
+| `sunset` | Coucher de soleil | `&8[{gradient:#FFB347,#FF3E8A}%tag%&8]` | 100 |
+| `candy` | Bonbon | `&8[{gradient:#FF9AD5,#9AD5FF}%tag%&8]` | 100 |
+| `ice` | Glace | `&8[{gradient:#FFFFFF,#38BDF8}%tag%&8]` | 100 |
+| `toxic` | Toxique | `&8[{gradient:#EAFF00,#2ECC40}%tag%&8]` | 100 |
+| `silver` | Argent | `&8[{gradient:#FFFFFF,#8A8A8A}%tag%&8]` | 100 |
+| `rainbow` | Arc-en-ciel (animé) | `&8[{wave:#FF5A5A,#FFD93D,#4ADE80,#38BDF8,#C084FC}%tag%&8]` | 200 |
+| `shine` | Éclat (animé) | `&8[{wave:#FFC93C,#FFF7D1}%tag%&8]` | 200 |
+| `redrun` | Rouge (animé) | `&8[{wave:#FF0000,#FF9A9A}%tag%&8]` | 200 |
+| `lava` | Lave (animé) | `&8[{wave:#FF0000,#FF8800,#FFD93D}%tag%&8]` | 200 |
+| `wave` | Vague (animé) | `&8[{wave:#67E8F9,#2563EB}%tag%&8]` | 200 |
+| `poison` | Poison (animé) | `&8[{wave:#EAFF00,#2ECC40}%tag%&8]` | 200 |
+| `neon` | Néon (animé) | `&8[{wave:#FF00C8,#00E5FF}%tag%&8]` | 200 |
+| `galaxy` | Galaxie (animé) | `&8[{wave:#7C3AED,#F0ABFC,#38BDF8}%tag%&8]` | 200 |
+
+**Votre propre style.** Ouvrez `clans/clans.yml`, section `tag-styles`, copiez une ligne, changez l'id, `name`, `format` et `price`, puis `/ibe reload`. `%tag%` est le tag lui-même.
+
+`&a` et `&#FF8800` — une couleur, `{gradient:#FFE29A,#FFB300}` — d'une couleur à l'autre, `{wave:#FF5A5A,#38BDF8}` — couleur animée (TAB et hologrammes). Dans le chat, une ligne envoyée ne bouge pas, mais chaque nouveau message a d'autres couleurs.
+
+```yaml
+tag-styles:
+  mint: {name: "&aMint", format: "&8[{gradient:#D9FFF0,#34D399}%tag%&8]", price: 50}
+```
+
+<a id="clan-placeholders"></a>
+**Placeholders pour TAB, chat et hologrammes**
+
+| | |
+|---|---|
+| `%ibeco_clan_tag%` | le tag dans le style choisi, vide sans clan |
+| `%ibeco_clan_tag_%` | le tag suivi d'une espace — à mettre juste avant le pseudo |
+| `%ibeco_clan_tag_plain%` | le tag sans couleurs |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` | nom du clan et rôle du joueur |
+| `%ibeco_clan_level%` · `%ibeco_clan_xp%` · `%ibeco_clan_place%` | niveau, XP, place parmi les clans |
+| `%ibeco_clan_members%` · `%ibeco_clan_online%` · `%ibeco_clan_kills%` | membres, en ligne, joueurs tués |
+| `%ibeco_clan_balance_formatted%` · `%ibeco_clan_rubies%` | banque de la carte où se trouve le joueur ; rubis du clan |
+| `%ibeco_clantop_money_1_name%` · `_tag%` · `_value%` · `%ibeco_clantop_kills_1_name_anarchy%` | place 1 d'un top : `level`, `money`, `kills` ; une carte ou `all` à la fin |
+
+<a id="clan-tab-chat"></a>
+### Tag dans TAB et le chat, pas à pas
+
+1. Installez PlaceholderAPI. Rien d'autre à télécharger : IB Economy ajoute lui-même ses placeholders.
+2. **TAB :** ouvrez `plugins/TAB/groups.yml`, écrivez les lignes ci-dessous et lancez `/tab reload`. Si vos grades ont des préfixes LuckPerms, gardez les deux : d'abord le grade, puis le clan.
+
+   ```yaml
+   _DEFAULT_:
+     tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+     tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+   ```
+
+3. **CMI :** ouvrez `plugins/CMI/Settings/Chat.yml`. Mettez `%ibeco_clan_tag_%` juste avant `{displayName}` dans `GeneralFormat` et dans chaque ligne de `GroupFormat`, puis `/cmi reload`. Ajoutez seulement le tag, le reste de votre ligne ne change pas :
+
+   ```yaml
+   GeneralFormat: '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   GroupFormat:
+     '1': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+     '2': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   ```
+
+   Si le tag est seulement dans `GeneralFormat`, les joueurs des groupes de `GroupFormat` ne l'auront pas. C'est l'erreur la plus fréquente.
+4. **Pas de plugin de chat :** mettez `tag.in-chat: true` dans `clans/clans.yml` et lancez `/ibe reload`. Avec CMI ou un autre plugin de chat, laissez `false`, sinon le tag peut apparaître deux fois.
+5. **Vérifier :** `/papi parse me %ibeco_clan_tag_%` doit afficher votre tag. Sans clan, c'est vide, sans espace en trop.
+
+### Classements des clans
+
+Par niveau, banque et kills. `all` à la place d'une carte — tout le serveur.
+
+```
+/clan top level
+/clan top money anarchy
+/clan top kills all
+/ibholo create clans-top
+/ibholo create clans-money anarchy
+/ibholo create clans-kills all
+/ibholo create button clan
+```
+
+### Ce que fait un wipe
+
+Le wipe d'une carte (`/ibe reset` ou programmé) vide la banque, le stock et les bases du clan sur cette carte. Une copie du stock reste dans `backups/clans`. Le clan, le niveau, les rubis et les achats restent, les autres cartes ne changent pas. Tout se règle dans `wipe`.
+
+<a id="clan-config"></a>
+### Ce que vous pouvez changer dans `clans/clans.yml`
+
+| | | |
+|---|---|---|
+| `create.price` | `10000` | prix d'un nouveau clan (0 : gratuit) |
+| `rejoin-hours` | `24` | heures avant qu'un joueur parti puisse rejoindre un autre clan |
+| `novice-days` | `3` | jours avant qu'un novice devienne membre |
+| `roles.<role>.withdraw-per-day` | `50000 / 5000 / 0 / 0` | ce qu'un rôle peut retirer de la banque par jour |
+| `levels` | `6` | XP, places, cases du stockage et plafond de la banque de chaque niveau |
+| `xp.daily-limit-per-player` | `100` | XP maximale apportée par un joueur en un jour |
+| `bank.fee.max`, `bank.percent.max` | `100000, 10` | la cotisation et le pourcentage maximaux qu'un chef peut fixer |
+| `friendly-fire.protect` | `true` | `true` : les membres ne se blessent pas entre eux |
+| `rubies.rename-price`, `icon-price`, `second-home-price` | `100, 50, 150` | prix en rubis : nouveau nom, icône, deuxième base |
+
+`/ibe reload`
+
+<a id="clan-help"></a>
+### Si quelque chose ne marche pas
+
+| | |
+|---|---|
+| Le stockage est en « Lecture seule » | Vous êtes en créatif, votre rôle peut seulement regarder ou un autre membre l'a ouvert |
+| Le tag est dans TAB mais pas dans le chat | Ajoutez-le à chaque ligne de `GroupFormat`, voir plus haut |
+| Le chat affiche le texte `%ibeco_clan_tag_%` | PlaceholderAPI n'est pas installé |
+| Le tag animé ne bouge pas dans le chat | C'est Minecraft : une ligne envoyée ne change pas. Il bouge dans TAB, les menus et les hologrammes |
+| « Placez-vous dans votre zone » | Placez-vous là où est votre bloc. La base du clan n'est qu'un point de téléportation |
+
+### Pour les admins
+
+`/clanadmin` agit sur n'importe quel clan : voir banque, stock et journal, renommer, changer de chef, geler (rien ne sort), supprimer.
+
+```
+/clanadmin list
+/clanadmin info WOLF
+/clanadmin vault WOLF anarchy
+/clanadmin bank WOLF add 1000 anarchy
+/clanadmin rename WOLF Wolves WLF
+/clanadmin leader WOLF Steve
+/clanadmin xp WOLF 500
+/clanadmin freeze WOLF
+/clanadmin delete WOLF
+/clanadmin spy
+```
+
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — données des clans ; ne modifiez que `clans.yml`.
+
+---
+
+<a id="all-holograms"></a>
+## 54. Tous les hologrammes et leurs commandes
+
+Copiez la commande, placez-vous à l'endroit voulu et envoyez-la. Il faut `ibeconomy.holo`. En jeu : `/ibholo templates`.
+
+**Choisir la carte.** Un exemple pour tous, le top des kills :
+
+```
+/ibholo create kills-top                # vous êtes sur la carte : elle s'affiche
+/ibholo create kills-top anarchy        # vous êtes au hub : ajoutez le nom de la carte à la fin
+/ibholo create kills-top all            # tout le serveur d'un coup (tops argent, kills, temps de jeu et clans, panthéon)
+```
+
+Remplacez les mots entre `<...>` par les vôtres.
+
+| Commande | Ce qu'il montre |
+|---|---|
+| `/ibholo create top` | les plus riches (clic — menu du top) |
+| `/ibholo create week` | les meilleurs gains de la semaine |
+| `/ibholo create day` | les meilleurs gains du jour |
+| `/ibholo create tops` | fait défiler le top de tous les temps, de la semaine et du jour |
+| `/ibholo create mine <nom de la mine>` | une mine : minerai restant, minuterie de remplissage |
+| `/ibholo create goal <id de l'objectif>` | un objectif du serveur : barre, collecté et restant |
+| `/ibholo create lottery` | cagnotte de la loterie et minuterie du tirage (clic — acheter un ticket) |
+| `/ibholo create casino` | meilleurs gagnants du casino (clic — menu du casino) |
+| `/ibholo create coinflip` | paris pile ou face ouverts et le plus gros (clic — tableau) |
+| `/ibholo create jackpot` | cagnotte du jackpot, joueurs et minuterie d'une carte (clic — rejoindre) |
+| `/ibholo create crash` | multiplicateur actuel du crash et derniers résultats (clic — jouer) |
+| `/ibholo create roulette` | minuterie de la roulette et dernières couleurs (clic — parier) |
+| `/ibholo create toprewards` | prix du top de la semaine et du mois, temps avant le versement |
+| `/ibholo create halloffame` | top 3 de la dernière saison d'une carte |
+| `/ibholo create clans-top` | clans par niveau, tout le serveur (clic — top des clans) |
+| `/ibholo create clans-money` | les clans les plus riches d'une carte ou du serveur (all) |
+| `/ibholo create clans-kills` | clans par kills sur une carte ou le serveur (all) |
+| `/ibholo create halloffame-server` | panthéon de tout le serveur : le plus de 1re, 2e, 3e places |
+| `/ibholo create bounties` | les plus grosses primes |
+| `/ibholo create treasury` | l'argent du trésor du serveur |
+| `/ibholo create economy` | économie de la carte : tout l'argent, le plus riche, gagné aujourd'hui |
+| `/ibholo create exchange` | taux de change |
+| `/ibholo create realty` | maisons à vendre (clic — choisir une maison) |
+| `/ibholo create event <date et heure> <titre>` | compte à rebours d'un événement |
+| `/ibholo create info <titre>` | un panneau d'infos avec vos propres lignes |
+| `/ibholo create balance` | ton argent sur chaque carte et à la banque — *personnel : chacun voit ses chiffres* |
+| `/ibholo create daily` | ta série de récompense quotidienne (clic — récupérer) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create welcome` | un accueil avec le pseudo et l'argent du joueur — *personnel : chacun voit ses chiffres* |
+| `/ibholo create shop` | la boutique de dons (avec une carte — la boutique de cette carte) |
+| `/ibholo create shop-vip` | la boutique VIP de shops/shop.yml (clic — shop:vip) |
+| `/ibholo create shop-legend` | la boutique Legend de shops/shop.yml (clic — shop:legend) |
+| `/ibholo create shop-mixed` | la boutique pour tous de shops/shop.yml, certains articles réservés aux grades (clic — shop:mixed) |
+| `/ibholo create auction` | les enchères (avec une carte — celles de cette carte, même dans le hub ; clic — /ah) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create quests` | quêtes de la carte du joueur ou de la carte donnée (clic — /quests) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create pass` | pass de saison de la carte du joueur ou de la carte donnée (clic — /pass) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create quests-top` | les meilleurs joueurs de la carte en quêtes ce mois-ci (avec une carte — celle-ci ; clic — ses quêtes) |
+| `/ibholo create auction-top` | les meilleurs vendeurs aux enchères de la carte ce mois-ci (avec une carte — celle-ci ; clic — ses enchères) |
+| `/ibholo create eco-event` | l'événement économique en cours ou le prochain (clic — liste des événements) |
+| `/ibholo create kills-top` | top des kills d'une carte : toujours, semaine, jour (au hub, indiquez une carte) |
+| `/ibholo create online-top` | top temps de jeu d'une carte : toujours, semaine, jour (au hub, indiquez une carte) |
+| `/ibholo create awards` | tableau des prix : jour, semaine, fin du wipe (sans clic) |
+| `/ibholo create dmarket` | marché de dons : nombre de lots (clic — /dmarket) |
+| `/ibholo create market` | prix de la bourse avec flèches ; au hub, indiquez une carte (clic — /market) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create orders` | les commandes les plus chères de la carte ; au hub, indiquez une carte (clic — /orders) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create contracts` | contrats du serveur d'une carte : quoi rendre et où on en est (clic — /contracts) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create achievements` | qui a le plus de succès sur une carte (clic — /achievements) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create liveauction` | l'enchère en direct : lot, offre et temps restant (clic — enchérir) — *personnel : chacun voit ses chiffres* |
+| `/ibholo create custom` | ton propre hologramme : /ibholo text <nom> title\|add, couleurs et animations libres |
+| `/ibholo create world-survival` | panneau au-dessus du portail Survie (vert) |
+| `/ibholo create world-anarchy` | panneau au-dessus du portail Anarchie (rouge) |
+| `/ibholo create world-hub` | panneau du hub : accueil, joueurs par carte (personnel) |
+
+Les modèles `shop-<nom>` apparaissent seuls pour chaque boutique nommée de `shops/shop.yml`.
+
+### Boutons
+
+Un bouton ouvre un menu. Une carte peut suivre, par exemple `/ibholo create button auction:anarchy`.
+
+| Commande | Ouvre |
+|---|---|
+| `/ibholo create button bank` | Banque |
+| `/ibholo create button top` | Top des joueurs |
+| `/ibholo create button history` | Historique |
+| `/ibholo create button shop` | Boutique de dons |
+| `/ibholo create button pay` | Envoyer de l'argent |
+| `/ibholo create button daily` | Récompense quotidienne |
+| `/ibholo create button lottery` | Loterie |
+| `/ibholo create button goals` | Objectifs du serveur |
+| `/ibholo create button realty` | Immobilier |
+| `/ibholo create button privat-shop` | Blocs de protection |
+| `/ibholo create button exchange` | Change |
+| `/ibholo create button toprewards` | Prix du top |
+| `/ibholo create button bounty` | Primes |
+| `/ibholo create button sell` | Tout vendre |
+| `/ibholo create button halloffame` | Panthéon |
+| `/ibholo create button mapmoney` | Argent entre cartes |
+| `/ibholo create button account` | Comptes partagés |
+| `/ibholo create button insurance` | Assurance |
+| `/ibholo create button referral` | Inviter un ami |
+| `/ibholo create button auction` | Enchères |
+| `/ibholo create button mail` | Courrier |
+| `/ibholo create button quests` | Quêtes |
+| `/ibholo create button pass` | Pass de saison |
+| `/ibholo create button events` | Événements économiques |
+| `/ibholo create button menu` | Menu principal |
+| `/ibholo create button deposits` | Dépôts à terme |
+| `/ibholo create button boosters` | Boosters |
+| `/ibholo create button jobs` | Métiers |
+| `/ibholo create button orders` | Commandes d'achat |
+| `/ibholo create button market` | Bourse |
+| `/ibholo create button dmarket` | Marché de dons |
+| `/ibholo create button findshop` | Recherche de boutiques |
+| `/ibholo create button myshops` | Mes boutiques |
+| `/ibholo create button vote` | Votes |
+| `/ibholo create button sellchest` | Coffre vendeur |
+| `/ibholo create button achievements` | Succès |
+| `/ibholo create button collections` | Collections |
+| `/ibholo create button contracts` | Contrats |
+| `/ibholo create button liveauction` | Enchères en direct |
+| `/ibholo create button mystats` | Mes stats |
+| `/ibholo create button topkills` | Top des kills |
+| `/ibholo create button toponline` | Top temps de jeu |
+| `/ibholo create button clan` | Clan |
+| `/ibholo create button clantop` | Top des clans |
+| `/ibholo create button case:<id>` · `casino:crash` · `trader:<id>` · `open:<menu>` · `command:<...>` | caisse, jeu de casino, boutique PNJ, menu perso, toute commande |
+
+### Déplacer, modifier, supprimer
+
+```
+/ibholo list                            # les noms de tous les hologrammes
+/ibholo move kills-top-1                # le déplacer là où vous êtes
+/ibholo delete kills-top-1              # supprimer
+/ibholo text kills-top-1 title &6TOP    # votre titre
+/ibholo set kills-top-1 map anarchy     # changer la carte
+/ibholo text kills-top-1 clear          # revenir à l'aspect du modèle
+```
 
 ---
 

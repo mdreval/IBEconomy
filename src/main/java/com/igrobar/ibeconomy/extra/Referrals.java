@@ -97,8 +97,9 @@ public final class Referrals extends Feature {
             return;
         }
         @SuppressWarnings("deprecation")
-        OfflinePlayer inviter = Bukkit.getOfflinePlayer(inviterName);
-        if (inviter.getUniqueId().equals(uuid) || !inviter.hasPlayedBefore() && !inviter.isOnline()) {
+        var known = this.plugin.service().find(inviterName);
+        OfflinePlayer inviter = known == null ? null : Bukkit.getOfflinePlayer(known.uuid());
+        if (inviter == null || inviter.getUniqueId().equals(uuid)) {
             this.send(player, "ref-unknown", "%player%", inviterName);
             return;
         }
@@ -185,7 +186,7 @@ public final class Referrals extends Feature {
         this.send(player, "ref-paid-newbie", "%amount%", currency.format(toNewbie));
         this.tell(inviter, "ref-paid", "%player%", player.getName(), "%amount%", currency.format(toInviter));
         for (String command : this.config.getStringList("commands")) {
-            String line = command.replace("%player%", player.getName()).replace("%inviter%", String.valueOf(Bukkit.getOfflinePlayer(inviter).getName()));
+            String line = command.replace("%player%", player.getName()).replace("%inviter%", String.valueOf(this.plugin.service().nameOf(inviter)));
             this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
         }
     }

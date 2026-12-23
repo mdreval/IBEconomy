@@ -75,7 +75,7 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     /** Вид блока привата. / A private block type. */
     record Type(String id, Material material, String name, int size, int height, int durability, int maxDurability,
-                BigDecimal price, BigDecimal repairPrice, BigDecimal upgradePrice, boolean hidden) {
+                BigDecimal price, BigDecimal repairPrice, BigDecimal upgradePrice, boolean hidden, String source, String currency) {
         int half() {
             return Math.max(0, (this.size - 1) / 2);
         }
@@ -98,12 +98,26 @@ public final class PrivateBlocks extends Feature implements Listener {
         long shield;
         long shieldNext;
         boolean hidden;
+        /** 1.5.2: хозяин убрал надпись над блоком. / The owner removed the label above the block. */
+        volatile boolean quiet;
+        /** Строки, которые хозяин убрал: type, owner, size, durability, shield, id. / Lines the owner removed. */
+        final Set<String> skip = ConcurrentHashMap.newKeySet();
         long raid;
         long lastHit;
         BigDecimal savedHp;
         volatile Set<UUID> members = Set.of();
         final Map<String, Long> effects = new ConcurrentHashMap<>();
         String home;
+        /** 1.5.2: клан, которому открыт приват (null — никому), и что какой роли можно. / The clan let in (null — none) and what each role may do. */
+        volatile String clan;
+        /** Бит = роль * 3 + (0 двери, 1 сундуки, 2 стройка). / Bit = role * 3 + (0 doors, 1 chests, 2 building). */
+        volatile int clanMask;
+
+        boolean clanMay(int role, int what) {
+            return role >= 0 && (this.clanMask >> role * 3 + what & 1) == 1;
+        }
+        /** Кого в регион добавил клан, а не владелец. / Who is in the region because of the clan, not the owner. */
+        final Set<UUID> clanAdded = ConcurrentHashMap.newKeySet();
 
         Privat(long id, UUID owner, String world, int x, int y, int z, String type, int half, int minY, int maxY, int hp, int max) {
             this.id = id;
@@ -136,6 +150,11 @@ public final class PrivateBlocks extends Feature implements Listener {
 
         boolean member(UUID uuid) {
             return this.owner.equals(uuid) || this.members.contains(uuid);
+        }
+
+        /** Свой: владелец, участник или соклановец с доступом. / Belongs here: the owner, a member or a clanmate with access. */
+        boolean insider(UUID uuid) {
+            return this.member(uuid) || this.clanAdded.contains(uuid);
         }
 
         boolean raiding(long now) {
@@ -317,7 +336,8 @@ public final class PrivateBlocks extends Feature implements Listener {
                         types.put(id.toLowerCase(Locale.ROOT), new Type(id.toLowerCase(Locale.ROOT), material, type.getString("name", ""),
                                 Math.max(1, type.getInt("size", 5)), type.getInt("height", 0), durability,
                                 Math.max(durability, type.getInt("max-durability", durability)), this.money(type, "price", "0"),
-                                this.money(type, "repair-price", "0"), this.money(type, "upgrade-price", "0"), type.getBoolean("hidden", false)));
+                                this.money(type, "repair-price", "0"), this.money(type, "upgrade-price", "0"), type.getBoolean("hidden", false),
+                                type.getString("source", ""), type.getString("currency", "")));
                     }
                 }
                 loaded.add(new Profile(name, map, worlds, types));
@@ -345,6 +365,27 @@ public final class PrivateBlocks extends Feature implements Listener {
         }
     }
 
+    /** 1.5.2: мир привата на этом сервере или null, если приват стоит на другом сервере сети. / The private's world here or null when it is on another server. */
+    private String worldOf(Rows.Record record) throws SQLException {
+        String local = this.plugin.localWorld(record.group());
+        if (this.network() == null) {
+            return local;
+        }
+        if (record.group().indexOf('/') >= 0 && local != null) {
+            return local;
+        }
+        // запись без имени сервера (до сети) или с прежним именем: приват наш, если его регион есть в нашем мире
+        // a record without a server name (before the network) or with a former name: it is ours when its region is in our world
+        String name = record.group().substring(record.group().indexOf('/') + 1);
+        String[] parts = record.extra().split("\\|");
+        World world = Bukkit.getWorld(name);
+        if (world == null || !WorldGuardBridge.available()
+                || !WorldGuardBridge.exists(world, regionId((int) number(parts[0], 0), (int) number(parts[1], 0), (int) number(parts[2], 0)))) {
+            return null;
+        }
+        return this.storage().moveRecord(record.id(), record.group(), this.plugin.worldKey(name)) ? name : null;
+    }
+
     private void loadAll() {
         try {
             for (Rows.Record record : this.storage().records(KIND, null)) {
@@ -352,7 +393,11 @@ public final class PrivateBlocks extends Feature implements Listener {
                 if (parts.length < 9) {
                     continue;
                 }
-                Privat privat = new Privat(record.id(), record.uuid(), record.group(), (int) number(parts[0], 0), (int) number(parts[1], 0),
+                String world = this.worldOf(record);
+                if (world == null) {
+                    continue; // приват другого сервера сети / a private of another network server
+                }
+                Privat privat = new Privat(record.id(), record.uuid(), world, (int) number(parts[0], 0), (int) number(parts[1], 0),
                         (int) number(parts[2], 0), record.currency(), (int) number(parts[6], 2), (int) number(parts[7], -64), (int) number(parts[8], 320),
                         record.amount().intValue(), (int) number(parts[3], 1));
                 privat.savedHp = record.amount();
@@ -361,6 +406,15 @@ public final class PrivateBlocks extends Feature implements Listener {
                 privat.shield = record.until();
                 privat.effects.putAll(parseEffects(this.meta("privat-eff:" + record.id())));
                 privat.home = this.meta("privat-home:" + record.id());
+                String quiet = this.meta("privat-quiet:" + record.id()); // 1 — убрана вся; owner,id — убраны строки / 1 — all removed; owner,id — lines removed
+                for (String part : quiet == null ? new String[0] : quiet.split(",")) {
+                    if (part.equals("1")) {
+                        privat.quiet = true;
+                    } else if (LINE_PARTS.containsValue(part)) {
+                        privat.skip.add(part);
+                    }
+                }
+                this.loadClan(privat);
                 this.privats.put(privat.key(), privat);
             }
         } catch (SQLException exception) {
@@ -375,7 +429,8 @@ public final class PrivateBlocks extends Feature implements Listener {
             for (Privat privat : this.privats.values()) {
                 World world = Bukkit.getWorld(privat.world);
                 if (world != null) {
-                    privat.members = WorldGuardBridge.members(world, privat.region());
+                    privat.members = own(world, privat);
+                    this.syncClan(privat);
                     this.refreshHologram(privat);
                 }
             }
@@ -488,15 +543,15 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     /** Автоочистка: выключена по умолчанию, раз в сутки, срок auto-days (365). / Auto cleanup: off by default, daily. */
     private void autoCleanup() {
-        if (!this.config.getBoolean("cleanup.auto", false) || !this.primary()) {
+        if (!this.config.getBoolean("cleanup.auto", false)) {
             return;
         }
         long now = System.currentTimeMillis();
-        long last = number(this.meta("privat-cleanup-last"), 0);
+        long last = number(this.meta(this.plugin.worldKey("privat-cleanup-last")), 0);
         if (now - last < Inactivity.DAY) {
             return;
         }
-        this.meta("privat-cleanup-last", String.valueOf(now));
+        this.meta(this.plugin.worldKey("privat-cleanup-last"), String.valueOf(now));
         long days = Math.max(1, this.config.getLong("cleanup.auto-days", 365));
         this.removeInactive(this.inactive(days, null), "auto-cleanup", days);
     }
@@ -623,7 +678,7 @@ public final class PrivateBlocks extends Feature implements Listener {
     private Type type(Privat privat) {
         Type type = this.types(privat.world).get(privat.type);
         return type != null ? type : new Type(privat.type, Material.STONE, privat.type, privat.half * 2 + 1, 0, privat.max, privat.max,
-                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, false);
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, false, "", "");
     }
 
     private int owned(UUID uuid, Profile profile) {
@@ -647,7 +702,7 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     private String name(UUID uuid) {
-        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        String name = this.plugin.service().nameOf(uuid);
         return name == null ? uuid.toString().substring(0, 8) : name;
     }
 
@@ -696,16 +751,31 @@ public final class PrivateBlocks extends Feature implements Listener {
         if (tagged != null) {
             return profile == null ? null : profile.types().get(tagged);
         }
-        if (profile == null || !"any".equalsIgnoreCase(profile.cfg().getString("source", "any"))) {
-            return null;
-        }
-        for (Type type : profile.types().values()) {
-            if (type.material() == placed) {
+        for (Type type : profile == null ? List.<Type>of() : profile.types().values()) {
+            if (type.material() == placed && !this.boughtOnly(type, profile)) {
                 return type;
             }
         }
         return null;
     }
+
+    /** 1.5.2: вид работает только купленным или выданным (source: item у вида или у карты). / Works only when bought or given. */
+    private boolean boughtOnly(Type type, Profile profile) {
+        String source = type.source() == null || type.source().isBlank() ? profile.cfg().getString("source", "any") : type.source();
+        return !"any".equalsIgnoreCase(source);
+    }
+
+    /** Почему блок встал как обычный: не чаще раза в минуту. / Why the block is a normal one: once a minute at most. */
+    private void why(Player player, String key, Object... placeholders) {
+        long now = System.currentTimeMillis();
+        String id = player.getUniqueId() + key;
+        this.told.values().removeIf(until -> until < now);
+        if (this.told.putIfAbsent(id, now + 60_000L) == null) {
+            this.send(player, key, placeholders);
+        }
+    }
+
+    private final Map<String, Long> told = new ConcurrentHashMap<>();
 
     private boolean tagged(ItemStack item) {
         return item != null && item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer().has(this.itemKey, PersistentDataType.STRING);
@@ -745,6 +815,14 @@ public final class PrivateBlocks extends Feature implements Listener {
             if (tagged) {
                 event.setCancelled(true);
                 this.send(player, "privat-wrong-world", "%worlds%", String.join(", ", this.allWorlds()));
+            } else if (!player.isSneaking() && !this.toggledOff(player.getUniqueId()) && player.hasPermission("ibeconomy.privat")
+                    && this.privatAt(block.getLocation()) == null) {
+                for (Type bought : profile.types().values()) {
+                    if (bought.material() == block.getType()) {
+                        this.why(player, "privat-bought-only", "%type%", this.displayName(bought), "%command%", "/" + this.commandName("privat") + " shop");
+                        break;
+                    }
+                }
             }
             return;
         }
@@ -757,6 +835,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         Privat around = this.privatAt(block.getLocation());
         if (around != null) {
             // Внутри привата блок ставится как обычный (стройка из блоков привата). / Inside a private it is a normal block.
+            this.why(player, "privat-inside", "%owner%", this.name(around.owner));
             return;
         }
         int limit = this.limitOf(player, profile);
@@ -794,7 +873,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         this.privats.put(privat.key(), privat);
         this.plugin.tasks().async(() -> {
             try {
-                privat.id = this.storage().addRecord(KIND, privat.owner, privat.world, privat.type, BigDecimal.valueOf(privat.hp), privat.extra(), 0L);
+                privat.id = this.storage().addRecord(KIND, privat.owner, this.plugin.worldKey(privat.world), privat.type, BigDecimal.valueOf(privat.hp), privat.extra(), 0L);
                 this.refreshHologram(privat);
             } catch (SQLException exception) {
                 this.plugin.getLogger().warning("private-blocks: " + exception.getMessage());
@@ -872,6 +951,9 @@ public final class PrivateBlocks extends Feature implements Listener {
                     this.storage().deleteRecord(id);
                     this.storage().setMeta("privat-eff:" + id, null);
                     this.storage().setMeta("privat-home:" + id, null);
+                    this.storage().setMeta("privat-quiet:" + id, null);
+                    privat.clan = null;
+                    this.saveClan(privat);
                 }
             } catch (SQLException exception) {
                 this.plugin.getLogger().warning("private-blocks: " + exception.getMessage());
@@ -1026,6 +1108,7 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     private Set<UUID> audience(Privat privat) {
         Set<UUID> all = new HashSet<>(privat.members);
+        all.addAll(privat.clanAdded);
         all.add(privat.owner);
         return all;
     }
@@ -1097,7 +1180,7 @@ public final class PrivateBlocks extends Feature implements Listener {
     private void check(Player player, long now) {
         UUID uuid = player.getUniqueId();
         Privat privat = this.inWorld(player.getWorld()) ? this.privatAt(player.getLocation()) : null;
-        if (privat != null && !privat.member(uuid)) {
+        if (privat != null && !privat.insider(uuid)) {
             privat = null;
         }
         String before = this.inside.get(uuid);
@@ -1180,7 +1263,7 @@ public final class PrivateBlocks extends Feature implements Listener {
             for (Privat privat : this.privats.values()) {
                 World world = Bukkit.getWorld(privat.world);
                 if (world != null) {
-                    privat.members = WorldGuardBridge.members(world, privat.region());
+                    privat.members = own(world, privat);
                 }
             }
         });
@@ -1200,7 +1283,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         this.loadToggle(player.getUniqueId());
         for (Privat privat : this.privats.values()) {
             TextDisplay display = this.holograms.get(privat.key());
-            if (privat.hidden && display != null && privat.member(player.getUniqueId())) {
+            if (privat.hidden && display != null && privat.insider(player.getUniqueId())) {
                 this.plugin.tasks().player(player, () -> player.showEntity(this.plugin, display));
             }
         }
@@ -1269,21 +1352,43 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     /** Текст из lang/ с нужными строками и подставленными значениями. / A lang/ text with the wanted lines, filled in. */
     String privatText(CommandSender viewer, String key, Privat privat, Object... placeholders) {
+        return this.privatText(viewer, key, this.parts(privat), placeholders);
+    }
+
+    private String privatText(CommandSender viewer, String key, java.util.Collection<String> parts, Object... placeholders) {
         String template = viewer == null ? this.plugin.lang().server(key) : this.plugin.lang().get(viewer, key);
-        String text = keepLines(template, this.parts(privat));
+        String text = keepLines(template, parts);
         for (int i = 0; i + 1 < placeholders.length; i += 2) {
             text = text.replace(String.valueOf(placeholders[i]), String.valueOf(placeholders[i + 1]));
         }
         return Text.color(text);
     }
 
-    String hologramText(Privat privat) {
+    /** Может ли хозяин менять надпись над своим блоком. / Whether an owner may change the label above their block. */
+    private boolean ownLabel(Privat privat) {
+        return this.cfg(privat).getBoolean("hologram.enabled", true) && this.cfg(privat).getBoolean("hologram.owner-toggle", true);
+    }
+
+    /** Строки надписи: что разрешено на карте, без убранных хозяином. / The label's lines: allowed on the map minus those the owner removed. */
+    private List<String> shownParts(Privat privat) {
+        return this.ownLabel(privat) ? this.parts(privat).stream().filter(part -> !privat.skip.contains(part)).toList() : this.parts(privat);
+    }
+
+    private String labelText(CommandSender viewer, Privat privat, java.util.Collection<String> parts) {
         long now = System.currentTimeMillis();
-        String shield = privat.shielded(now) ? this.plugin.lang().server("privat-shield-on", "%time%", duration(privat.shield - now))
-                : this.plugin.lang().server("privat-shield-off");
-        String text = this.privatText(null, "privat-hologram", privat, "%type%", this.typeName(privat), "%owner%", this.name(privat.owner),
+        String on = "privat-shield-on";
+        String time = duration(privat.shield - now);
+        String shield = !privat.shielded(now) ? viewer == null ? this.plugin.lang().server("privat-shield-off") : this.plugin.lang().get(viewer, "privat-shield-off")
+                : viewer == null ? this.plugin.lang().server(on, "%time%", time) : this.plugin.lang().get(viewer, on, "%time%", time);
+        return this.privatText(viewer, "privat-hologram", parts, "%type%", this.typeName(privat), "%owner%", this.name(privat.owner),
                 "%size%", this.size(privat), "%hearts%", hearts(privat.hp, privat.max), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max),
                 "%shield%", shield, "%id%", String.valueOf(privat.id));
+    }
+
+    String hologramText(Privat privat) {
+        long now = System.currentTimeMillis();
+        List<String> parts = this.shownParts(privat);
+        String text = parts.isEmpty() && !privat.skip.isEmpty() ? "" : this.labelText(null, privat, parts);
         if (privat.raiding(now)) {
             text = this.plugin.lang().server("privat-hologram-raid", "%time%", clock(privat.raid - now)) + "\n" + text;
         }
@@ -1294,7 +1399,8 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     void refreshHologram(Privat privat) {
-        if (!this.cfg(privat).getBoolean("hologram.enabled", true)) {
+        if (!this.cfg(privat).getBoolean("hologram.enabled", true) || this.ownLabel(privat) && (privat.quiet || Text.strip(this.hologramText(privat)).isBlank())) {
+            this.removeHologram(privat); // выключили и сделали /ibe reload — стоящие тоже исчезают / switched off and reloaded — the shown ones go too
             return;
         }
         World world = Bukkit.getWorld(privat.world);
@@ -1346,6 +1452,76 @@ public final class PrivateBlocks extends Feature implements Listener {
                 }
             }
         }
+    }
+
+    /** 1.5.2: хозяин меняет надпись над своим блоком (бесплатно). / The owner changes the label above their block (free). */
+    private void saveLabel(Privat privat) {
+        this.refreshHologram(privat);
+        List<String> off = new ArrayList<>(privat.skip.stream().sorted().toList());
+        if (privat.quiet) {
+            off.add(0, "1");
+        }
+        this.plugin.tasks().async(() -> {
+            try {
+                if (privat.id > 0) {
+                    this.storage().setMeta("privat-quiet:" + privat.id, off.isEmpty() ? null : String.join(",", off));
+                }
+            } catch (SQLException exception) {
+                this.plugin.getLogger().warning("private-blocks: " + exception.getMessage());
+            }
+        });
+    }
+
+    private void quiet(Player player, Privat privat, boolean quiet) {
+        if (!this.ownLabel(privat)) {
+            this.send(player, "privat-off-feature");
+            return;
+        }
+        privat.quiet = quiet;
+        this.saveLabel(privat);
+        this.send(player, quiet ? "privat-holo-off" : "privat-holo-on", "%command%", "/" + this.commandName("privat") + " holo on");
+    }
+
+    /** Окно надписи: вся целиком и каждая строка отдельно. / The label window: the whole one and every line. */
+    void labelMenu(Player player, Privat privat) {
+        if (!this.ownLabel(privat)) {
+            this.send(player, "privat-off-feature");
+            return;
+        }
+        Menu menu = new Menu(3, this.plugin.lang().get(player, "privat-menu-holo"));
+        menu.set(4, Menu.item(privat.quiet ? Material.RED_DYE : Material.LIME_DYE, this.plugin.lang().get(player, privat.quiet ? "privat-menu-holo-off" : "privat-menu-holo-on"),
+                this.lines(player, "privat-menu-holo-lore")), click -> {
+                    privat.quiet = !privat.quiet;
+                    this.saveLabel(privat);
+                    this.labelMenu(click.player(), privat);
+                });
+        int slot = 10;
+        for (String part : this.parts(privat)) {
+            Material icon = switch (part) {
+                case "type" -> this.type(privat).material();
+                case "owner" -> Material.PLAYER_HEAD;
+                case "size" -> Material.SPYGLASS;
+                case "durability" -> Material.REDSTONE;
+                case "shield" -> Material.SHIELD;
+                case "id" -> Material.PAPER;
+                default -> null;
+            };
+            if (icon == null || slot > 16) {
+                continue;
+            }
+            boolean shown = !privat.skip.contains(part);
+            String line = Text.strip(this.labelText(player, privat, List.of(part))).trim();
+            ItemStack item = Menu.item(icon, Text.color((shown ? "&a✔ " : "&c✖ ") + line), this.lines(player, "privat-menu-holo-line"));
+            menu.set(slot++, shown ? Menu.glow(item) : item, click -> {
+                if (!privat.skip.remove(part)) {
+                    privat.skip.add(part);
+                }
+                this.saveLabel(privat);
+                this.labelMenu(click.player(), privat);
+            });
+        }
+        menu.set(22, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.menu(click.player(), privat));
+        menu.open(player);
     }
 
     private void removeHologram(Privat privat) {
@@ -1591,8 +1767,9 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     void members(Player player, Privat privat, String targetName, boolean add) {
-        OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
-        if (target.getName() == null && !target.hasPlayedBefore()) {
+        var found = this.plugin.service().find(targetName);
+        OfflinePlayer target = found == null ? null : Bukkit.getOfflinePlayer(found.uuid());
+        if (target == null) {
             this.send(player, "player-not-found", "%player%", targetName);
             return;
         }
@@ -1606,10 +1783,12 @@ public final class PrivateBlocks extends Feature implements Listener {
             if (target.getUniqueId().equals(privat.owner)) {
                 return;
             }
+            privat.clanAdded.remove(target.getUniqueId()); // теперь добавлен самим владельцем / now added by the owner
         }
         WorldGuardBridge.member(world, privat.region(), target.getUniqueId(), add);
-        privat.members = WorldGuardBridge.members(world, privat.region());
-        this.send(player, add ? "privat-member-added" : "privat-member-removed", "%player%", String.valueOf(target.getName()));
+        privat.members = own(world, privat);
+        this.syncClan(privat);
+        this.send(player, add ? "privat-member-added" : "privat-member-removed", "%player%", targetName);
         if (privat.hidden) {
             this.removeHologram(privat);
             this.refreshHologram(privat);
@@ -1768,6 +1947,16 @@ public final class PrivateBlocks extends Feature implements Listener {
             click.player().closeInventory();
             this.border(click.player(), privat, 10);
         });
+        ClanSystem clans = this.plugin.extras().clanSystem();
+        if (player.getUniqueId().equals(privat.owner) && clans.active() && (privat.clan != null || clans.clanOf(player.getUniqueId()) != null)) {
+            Clan clan = clans.byId(privat.clan);
+            menu.set(20, Menu.item(Material.LIGHT_BLUE_BANNER, this.plugin.lang().get(player, "cl-privat-button"), this.lines(player, "cl-privat-button-lore",
+                    "%clan%", clan == null ? "-" : clan.name)), click -> this.clanMenu(click.player(), privat));
+        }
+        if ((player.getUniqueId().equals(privat.owner) || this.admin(player)) && this.ownLabel(privat)) {
+            menu.set(24, Menu.item(Material.NAME_TAG, this.plugin.lang().get(player, "privat-menu-holo"), this.lines(player, "privat-menu-holo-about")),
+                    click -> this.labelMenu(click.player(), privat));
+        }
         if (this.cfg(privat).getBoolean("home.enabled", true)) {
             menu.set(22, Menu.item(Material.RED_BED, this.plugin.lang().get(player, "privat-menu-sethome"), this.lines(player, "privat-menu-sethome-lore")),
                     click -> {
@@ -1781,6 +1970,346 @@ public final class PrivateBlocks extends Feature implements Listener {
                     });
         }
         menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ 1.5.2: a private open to the clan
+
+    static final List<String> CLAN_ACCESS = List.of("doors", "chests", "build");
+
+    /** Участники, которых добавил сам владелец. / Members added by the owner. */
+    private static Set<UUID> own(World world, Privat privat) {
+        Set<UUID> all = new HashSet<>(WorldGuardBridge.members(world, privat.region()));
+        all.removeAll(privat.clanAdded);
+        return Set.copyOf(all);
+    }
+
+    private void loadClan(Privat privat) {
+        String text = this.meta("privat-clan:" + privat.id);
+        for (int i = 0; ; i++) {
+            String part = this.meta("privat-clanm:" + privat.id + ":" + i);
+            if (part == null || part.isEmpty()) {
+                break;
+            }
+            for (String uuid : part.split(",")) {
+                java.nio.ByteBuffer bytes = java.nio.ByteBuffer.wrap(java.util.Base64.getUrlDecoder().decode(uuid));
+                privat.clanAdded.add(new UUID(bytes.getLong(), bytes.getLong()));
+            }
+        }
+        String[] parts = text == null ? new String[0] : text.split(";");
+        if (parts.length == 3) {
+            privat.clan = parts[0];
+            privat.clanMask = parts[1].matches("\\d+") ? Integer.parseInt(parts[1]) : clanMask(parts[1], parts[2]);
+        }
+    }
+
+    /** Записать доступ клана (в фоне). / Save the clan's access (background). */
+    private void saveClan(Privat privat) {
+        if (privat.id <= 0) {
+            return;
+        }
+        boolean gone = !this.privats.containsKey(privat.key());
+        List<String> ids = new ArrayList<>();
+        for (UUID uuid : gone ? Set.<UUID>of() : privat.clanAdded) {
+            ids.add(java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(java.nio.ByteBuffer.allocate(16).putLong(uuid.getMostSignificantBits())
+                    .putLong(uuid.getLeastSignificantBits()).array()));
+        }
+        try {
+            this.storage().setMeta("privat-clan:" + privat.id, privat.clan == null ? null : privat.clan + ";" + privat.clanMask + ";2");
+            int part = 0;
+            for (; part * 10 < ids.size(); part++) {
+                this.storage().setMeta("privat-clanm:" + privat.id + ":" + part, String.join(",", ids.subList(part * 10, Math.min(ids.size(), part * 10 + 10))));
+            }
+            for (; part < 12 && this.storage().getMeta("privat-clanm:" + privat.id + ":" + part) != null; part++) {
+                this.storage().setMeta("privat-clanm:" + privat.id + ":" + part, null);
+            }
+        } catch (SQLException exception) {
+            this.plugin.getLogger().warning("private-blocks: " + exception.getMessage());
+        }
+    }
+
+    /** Состав или роли клана поменялись. / The clan's members or roles changed. */
+    void clanChanged(String clan) {
+        if (!this.loaded) {
+            return;
+        }
+        for (Privat privat : this.privats.values()) {
+            if (clan.equals(privat.clan)) {
+                this.plugin.tasks().global(() -> this.syncClan(privat));
+            }
+        }
+    }
+
+    /** Привести регион в порядок: кто из клана имеет доступ, тот в регионе. / Bring the region in line with the clan. */
+    private void syncClan(Privat privat) {
+        ClanSystem clans = this.plugin.extras().clanSystem();
+        World world = Bukkit.getWorld(privat.world);
+        if (world == null || privat.clan == null && privat.clanAdded.isEmpty()) {
+            return;
+        }
+        boolean changed = false;
+        Set<UUID> wanted = new HashSet<>();
+        if (privat.clan != null && clans.active()) {
+            Clan clan = clans.byId(privat.clan);
+            if (clan == null || clan.member(privat.owner) == null) {
+                privat.clan = null; // владелец ушёл из клана или клана больше нет / the owner left or the clan is gone
+                changed = true;
+            } else {
+                for (UUID uuid : clan.members.keySet()) {
+                    if ((privat.clanMask >> Math.max(0, clan.rank(uuid)) * 3 & 7) != 0 && !uuid.equals(privat.owner) && !privat.members.contains(uuid)) {
+                        wanted.add(uuid);
+                    }
+                }
+            }
+        }
+        for (UUID uuid : List.copyOf(privat.clanAdded)) {
+            if (!wanted.contains(uuid)) {
+                privat.clanAdded.remove(uuid);
+                if (!privat.members.contains(uuid)) {
+                    WorldGuardBridge.member(world, privat.region(), uuid, false);
+                }
+                changed = true;
+            }
+        }
+        for (UUID uuid : wanted) {
+            if (privat.clanAdded.add(uuid)) {
+                WorldGuardBridge.member(world, privat.region(), uuid, true);
+                changed = true;
+            }
+        }
+        if (changed) {
+            this.plugin.tasks().async(() -> this.saveClan(privat));
+            if (privat.hidden) {
+                this.removeHologram(privat);
+                this.refreshHologram(privat);
+            }
+        }
+    }
+
+    /** /privat clan [off|doors|chests|build] [роль] и меню. / /privat clan [off|doors|chests|build] [role] and the menu. */
+    /** «doors/chests/build с роли …» → что какой роли можно. / "doors/chests/build from role …" → what each role may do. */
+    static int clanMask(String access, String role) {
+        int mask = 0;
+        for (int i = Math.max(0, Clan.ROLES.indexOf(role)); i < Clan.ROLES.size(); i++) {
+            mask |= (2 << Math.max(0, CLAN_ACCESS.indexOf(access))) - 1 << i * 3;
+        }
+        return mask;
+    }
+
+    private String accessText(Player player, Privat privat, Clan clan) {
+        List<String> open = new ArrayList<>();
+        for (int what = 0; what < 3; what++) {
+            for (int role = 0; role < Clan.ROLES.size(); role++) {
+                if (privat.clanMay(role, what)) {
+                    open.add(this.plugin.lang().get(player, "cl-may-" + CLAN_ACCESS.get(what)));
+                    break;
+                }
+            }
+        }
+        return this.plugin.lang().get(player, privat.clan == null ? "cl-privat-closed" : "cl-privat-open", "%clan%", clan == null ? "-" : clan.name,
+                "%access%", String.join("§7, ", open));
+    }
+
+    /** Команда: /privat clan doors|chests|build [с роли] | off. / The command. */
+    void clanAccess(Player player, Privat privat, String access, String role) {
+        if (this.clanSet(player, privat, access.equals("off") ? 0 : clanMask(access, Clan.ROLES.contains(role) ? role : "novice"))) {
+            player.sendMessage(this.plugin.lang().get(player, "prefix") + this.accessText(player, privat, this.plugin.extras().clanSystem().clanOf(player.getUniqueId())));
+        }
+    }
+
+    private boolean clanSet(Player player, Privat privat, int mask) {
+        Clan clan = this.plugin.extras().clanSystem().clanOf(player.getUniqueId());
+        if (!privat.owner.equals(player.getUniqueId())) {
+            this.send(player, "privat-not-owner");
+            return false;
+        }
+        if (mask != 0 && clan == null) {
+            this.send(player, "clan-none");
+            return false;
+        }
+        privat.clanMask = mask;
+        privat.clan = mask == 0 ? null : clan.id;
+        this.syncClan(privat);
+        this.plugin.tasks().async(() -> this.saveClan(privat));
+        return true;
+    }
+
+    /** Таблица: сверху роли, слева что можно, на пересечении ✔ или ✖. / A table: roles on top, actions on the left, ✔ or ✖ in the cells. */
+    void clanMenu(Player player, Privat privat) {
+        ClanSystem clans = this.plugin.extras().clanSystem();
+        Clan clan = clans.clanOf(player.getUniqueId());
+        if (clan == null) {
+            this.send(player, "clan-none");
+            return;
+        }
+        int now = privat.clan == null ? 0 : privat.clanMask;
+        Menu menu = new Menu(6, this.plugin.lang().get(player, "cl-privat-button"));
+        menu.set(0, Menu.item(Material.BOOK, this.accessText(player, privat, clan), this.lines(player, "cl-privat-help")), null);
+        Material[] icons = {Material.OAK_DOOR, Material.CHEST, Material.BRICKS};
+        Material[] heads = {Material.LEATHER_HELMET, Material.CHAINMAIL_HELMET, Material.IRON_HELMET, Material.DIAMOND_HELMET, Material.GOLDEN_HELMET};
+        for (int role = 0; role < 5; role++) {
+            int column = 7 << role * 3;
+            boolean full = (now & column) == column;
+            menu.set(3 + role, Menu.item(heads[role], "§e§l" + clans.roleName(clan, Clan.ROLES.get(role), player),
+                    this.lines(player, "cl-privat-role-lore", "%players%", this.roleNames(clan, role))), click -> this.clanClick(click.player(), privat, full ? now & ~column : now | column));
+        }
+        for (int what = 0; what < 3; what++) {
+            int row = 9 + what * 9;
+            String name = this.plugin.lang().get(player, "cl-may-" + CLAN_ACCESS.get(what));
+            int line = 0b1001001001001 << what;
+            boolean full = (now & line) == line;
+            menu.set(row + 1, Menu.item(icons[what], name, this.lines(player, "cl-may-" + CLAN_ACCESS.get(what) + "-lore")),
+                    click -> this.clanClick(click.player(), privat, full ? now & ~line : now | line));
+            for (int role = 0; role < 5; role++) {
+                int bit = 1 << role * 3 + what;
+                boolean on = (now & bit) != 0;
+                menu.set(row + 3 + role, Menu.item(on ? Material.LIME_CONCRETE : Material.RED_CONCRETE, this.plugin.lang().get(player, on ? "cl-access-on" : "cl-access-off"),
+                        this.lines(player, "cl-access-cell", "%access%", name, "%role%", clans.roleName(clan, Clan.ROLES.get(role), player), "%players%", this.roleNames(clan, role))),
+                        click -> this.clanClick(click.player(), privat, now ^ bit));
+            }
+        }
+        menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.menu(click.player(), privat));
+        menu.set(48, Menu.item(Material.EMERALD_BLOCK, this.plugin.lang().get(player, "cl-privat-all"), List.of()), click -> this.clanClick(click.player(), privat, (1 << 15) - 1));
+        menu.set(50, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "cl-privat-off"), List.of()), click -> this.clanClick(click.player(), privat, 0));
+        menu.open(player);
+    }
+
+    private void clanClick(Player player, Privat privat, int mask) {
+        if (this.clanSet(player, privat, mask)) {
+            this.clanMenu(player, privat);
+        }
+    }
+
+    private String roleNames(Clan clan, int role) {
+        List<String> names = new ArrayList<>();
+        for (Clan.Member member : clan.members.values()) {
+            if (Clan.rank(member.role) == role) {
+                names.add(member.name);
+            }
+        }
+        return names.isEmpty() ? "-" : names.size() > 5 ? String.join(", ", names.subList(0, 5)) + " +" + (names.size() - 5) : String.join(", ", names);
+    }
+
+    /** Приват, где игрок только через клан; null — не через клан. / The private where the player is only via the clan; null — not via the clan. */
+    private Privat clanPrivat(Player player, Location location) {
+        if (!this.enabled || !this.loaded || location == null || location.getWorld() == null) {
+            return null;
+        }
+        Privat privat = this.privatAt(location);
+        return privat == null || !privat.clanAdded.contains(player.getUniqueId()) || this.admin(player) ? null : privat;
+    }
+
+    private boolean clanDenied(Player player, Location location, int need) {
+        Privat privat = this.clanPrivat(player, location);
+        if (privat == null) {
+            return false;
+        }
+        Clan clan = privat.clan == null ? null : this.plugin.extras().clanSystem().byId(privat.clan);
+        if (clan != null && privat.clanMay(clan.rank(player.getUniqueId()), need)) {
+            return false;
+        }
+        this.actionBar(player, this.plugin.lang().get(player, "cl-privat-no"));
+        return true;
+    }
+
+    static boolean doorLike(Material material) {
+        String name = material.name();
+        return name.endsWith("DOOR") || name.endsWith("FENCE_GATE") || name.endsWith("BUTTON") || name.equals("LEVER") || name.endsWith("PRESSURE_PLATE")
+                || name.equals("BELL") || name.equals("CRAFTING_TABLE") || name.equals("ENDER_CHEST") || name.equals("TRIPWIRE");
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanPlace(BlockPlaceEvent event) {
+        if (this.clanDenied(event.getPlayer(), event.getBlockPlaced().getLocation(), 2)
+                || event.getBlockPlaced().getType() == Material.HOPPER && this.clanDenied(event.getPlayer(), event.getBlockPlaced().getLocation(), 1)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanBreak(BlockBreakEvent event) {
+        // сундуки запрещены — сломать их ради вещей тоже нельзя / chests denied — no breaking them for the items either
+        if (this.clanDenied(event.getPlayer(), event.getBlock().getLocation(), 2)
+                || event.getBlock().getState() instanceof org.bukkit.inventory.InventoryHolder && this.clanDenied(event.getPlayer(), event.getBlock().getLocation(), 1)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanBucket(org.bukkit.event.player.PlayerBucketEmptyEvent event) {
+        if (this.clanDenied(event.getPlayer(), event.getBlockClicked().getRelative(event.getBlockFace()).getLocation(), 2)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanBucket(org.bukkit.event.player.PlayerBucketFillEvent event) {
+        if (this.clanDenied(event.getPlayer(), event.getBlockClicked().getLocation(), 2)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
+    public void onClanUse(PlayerInteractEvent event) {
+        Block block = event.getClickedBlock();
+        if (block == null || event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            return;
+        }
+        if (this.clanPrivat(event.getPlayer(), block.getLocation()) == null) {
+            return;
+        }
+        int need = doorLike(block.getType()) ? 0 : block.getState() instanceof org.bukkit.inventory.InventoryHolder && event.getAction() == Action.RIGHT_CLICK_BLOCK ? 1 : 2;
+        if (!this.clanDenied(event.getPlayer(), block.getLocation(), need)) {
+            return;
+        }
+        event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        if (event.getItem() == null || !event.getItem().getType().isEdible()) {
+            event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        }
+    }
+
+    private void clanEntity(Player player, org.bukkit.entity.Entity entity, org.bukkit.event.Cancellable event) {
+        if (entity instanceof org.bukkit.entity.AbstractVillager || entity instanceof Player) {
+            return;
+        }
+        if (this.clanDenied(player, entity.getLocation(), entity instanceof org.bukkit.inventory.InventoryHolder ? 1 : 2)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanEntity(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        this.clanEntity(event.getPlayer(), event.getRightClicked(), event);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanStand(org.bukkit.event.player.PlayerArmorStandManipulateEvent event) {
+        if (this.clanDenied(event.getPlayer(), event.getRightClicked().getLocation(), 2)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanHit(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        Player player = event.getDamager() instanceof Player one ? one
+                : event.getDamager() instanceof org.bukkit.entity.Projectile shot && shot.getShooter() instanceof Player shooter ? shooter : null;
+        if (player != null && !(event.getEntity() instanceof Player) && !(event.getEntity() instanceof org.bukkit.entity.Enemy)
+                && this.clanDenied(player, event.getEntity().getLocation(), 2)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanHanging(org.bukkit.event.hanging.HangingBreakByEntityEvent event) {
+        if (event.getRemover() instanceof Player player && this.clanDenied(player, event.getEntity().getLocation(), 2)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onClanHanging(org.bukkit.event.hanging.HangingPlaceEvent event) {
+        if (event.getPlayer() != null && this.clanDenied(event.getPlayer(), event.getEntity().getLocation(), 2)) {
+            event.setCancelled(true);
+        }
     }
 
     void shieldMenu(Player player, Privat privat) {
@@ -1833,8 +2362,69 @@ public final class PrivateBlocks extends Feature implements Listener {
         menu.open(player);
     }
 
+    /** 1.5.2: карта, для которой покупают блок. / The map a block is bought for. */
+    private record Place(Profile profile, String group) {
+    }
+
+    /** Карты с приватами, для которых можно купить блок издалека (из хаба). / Maps with privates a block can be bought for from afar. */
+    private List<Place> places(Player player) {
+        List<Place> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (Profile profile : this.profiles) {
+            List<String> from = cfgList(profile.cfg(), "shop.worlds");
+            if (!profile.cfg().getBoolean("shop.enabled", true)
+                    || !from.isEmpty() && from.stream().noneMatch(world -> world.equalsIgnoreCase(player.getWorld().getName()))) {
+                continue;
+            }
+            for (String world : profile.cfg().getStringList("worlds")) {
+                if (Bukkit.getWorlds().stream().anyMatch(one -> one.getName().equalsIgnoreCase(world)) || this.network() != null) {
+                    String group = this.plugin.service().groupOfWorld(world);
+                    if (seen.add(group.toLowerCase(Locale.ROOT))) {
+                        out.add(new Place(profile, group));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     void shop(Player player) {
-        Profile profile = this.profileFor(player);
+        this.shop(player, null);
+    }
+
+    /**
+     * Магазин блоков. На карте с приватами блок сразу в инвентарь; из хаба — выбор карты, блок ждёт в /mail на ней.
+     * The block shop. On a map with privates the block goes to the inventory; from the hub — pick a map, the block waits in its /mail.
+     */
+    void shop(Player player, String map) {
+        if (this.profile(player.getWorld().getName()) != null) {
+            this.shop(player, this.profileFor(player), null);
+            return;
+        }
+        List<Place> places = this.places(player);
+        String wanted = MapPick.resolve(this.plugin, map);
+        List<Place> chosen = wanted == null ? places : places.stream().filter(place -> place.group().equalsIgnoreCase(wanted)).toList();
+        if (chosen.isEmpty()) {
+            List<String> open = new ArrayList<>(this.allWorlds());
+            this.send(player, open.isEmpty() ? "privat-off-feature" : "privat-shop-world", "%worlds%", String.join(", ", open));
+            return;
+        }
+        if (chosen.size() == 1) {
+            this.shop(player, chosen.get(0).profile(), chosen.get(0).group());
+            return;
+        }
+        Menu menu = new Menu(Math.max(1, (chosen.size() + 8) / 9), this.plugin.lang().get(player, "privat-shop-title"));
+        int slot = 0;
+        for (Place place : chosen) {
+            String name = this.plugin.groupDisplayName(place.group(), player);
+            menu.set(slot++, Menu.item(place.profile().types().values().stream().findFirst().map(Type::material).orElse(Material.GRASS_BLOCK), "§e" + name,
+                    this.lines(player, "map-open-hover", "%map%", name)), click -> this.shop(click.player(), place.profile(), place.group()));
+        }
+        menu.open(player);
+    }
+
+    /** remote — карта, на которой блок будет ждать; null — игрок уже на ней. / remote — the map where the block waits; null — the player is on it. */
+    private void shop(Player player, Profile profile, String remote) {
         ConfigurationSection cfg = profile == null ? EMPTY : profile.cfg();
         if (profile == null || !cfg.getBoolean("shop.enabled", true)) {
             this.send(player, "privat-off-feature");
@@ -1846,10 +2436,15 @@ public final class PrivateBlocks extends Feature implements Listener {
             this.send(player, "privat-shop-world", "%worlds%", String.join(", ", maps));
             return;
         }
-        Currency currency = this.moneyCurrency(cfg.getString("currency", ""));
         String payMap = cfg.getString("shop.pay-map", "");
-        String group = payMap == null || payMap.isBlank() ? this.plugin.service().groupOf(player.getUniqueId())
+        String group = payMap == null || payMap.isBlank() ? remote != null ? remote : this.plugin.service().groupOf(player.getUniqueId())
                 : this.plugin.service().groups().resolve(payMap) == null ? payMap : this.plugin.service().groups().resolve(payMap);
+        // та же карта денег (сервер без world-groups) — сразу в руки / the same money map (no world-groups) — straight to the hands
+        boolean mail = remote != null && !remote.equalsIgnoreCase(this.plugin.service().groupOf(player.getUniqueId()));
+        if (mail && !this.plugin.extras().auction().enabled()) {
+            this.send(player, "privat-shop-world", "%worlds%", String.join(", ", profile.cfg().getStringList("worlds"))); // почта выключена / no mailbox
+            return;
+        }
         Map<String, Type> types = profile.types();
         int rows = Math.max(1, (types.size() + 8) / 9);
         Menu menu = new Menu(rows, this.plugin.lang().get(player, "privat-shop-title"));
@@ -1858,12 +2453,25 @@ public final class PrivateBlocks extends Feature implements Listener {
             if (type.price().signum() <= 0) {
                 continue;
             }
+            // 1.5.2: у вида может быть своя валюта (рубины) / a type may have its own currency (rubies)
+            String own = type.currency() == null ? "" : type.currency();
+            if (!own.isBlank() && this.plugin.service().currencyManager().get(own) == null) {
+                this.plugin.getLogger().warning("private-blocks: there is no currency " + own + ", type " + type.id() + " is not sold.");
+                continue; // не продавать за другую валюту по той же цене / never sell for another currency at the same price
+            }
+            Currency currency = this.moneyCurrency(own.isBlank() ? cfg.getString("currency", "") : own);
             menu.set(slot++, Menu.item(type.material(), this.displayName(type), this.lines(player, "privat-shop-lore", "%size%", type.size() + "x" + type.size(),
                     "%hp%", String.valueOf(type.durability()), "%max%", String.valueOf(type.maxDurability()), "%price%", currency.format(type.price()))), click -> {
                 int amount = click.shift() ? 4 : 1;
                 BigDecimal price = currency.scale(type.price().multiply(BigDecimal.valueOf(amount)));
                 this.plugin.tasks().async(() -> {
                     if (!this.charge(click.player(), currency, group, price, "privat shop " + type.id())) {
+                        return;
+                    }
+                    if (mail) {
+                        this.plugin.extras().auction().addMail(click.player().getUniqueId(), remote, Signs.encode(this.item(type, amount)), "privat", "ah-reason-bought");
+                        this.send(click.player(), "privat-bought-mail", "%type%", this.displayName(type), "%amount%", String.valueOf(amount), "%price%", currency.format(price),
+                                "%map%", this.plugin.groupDisplayName(remote, click.player()));
                         return;
                     }
                     this.plugin.tasks().player(click.player(), () -> {
@@ -1939,8 +2547,8 @@ public final class PrivateBlocks extends Feature implements Listener {
                 this.send(sender, "no-permission");
                 return;
             }
-            OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-            this.list(sender, target.getUniqueId(), String.valueOf(target.getName()));
+            var target = this.plugin.service().named(args[1]);
+            this.list(sender, target.uuid(), target.name());
             return;
         }
         if (!(sender instanceof Player player)) {
@@ -1965,6 +2573,20 @@ public final class PrivateBlocks extends Feature implements Listener {
                     this.members(player, privat, args[1], action.equals("add"));
                 }
             }
+            case "clan" -> {
+                privat = this.own(player, true);
+                if (privat == null) {
+                    return;
+                }
+                String access = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+                if (!this.plugin.extras().clanSystem().active()) {
+                    this.send(player, "feature-disabled");
+                } else if (access.equals("off") || CLAN_ACCESS.contains(access)) {
+                    this.clanAccess(player, privat, access, args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "");
+                } else {
+                    this.clanMenu(player, privat);
+                }
+            }
             case "view" -> {
                 privat = this.privatAt(player.getLocation());
                 if (privat == null || privat.hidden && !privat.member(player.getUniqueId()) && !this.admin(player)) {
@@ -1983,7 +2605,7 @@ public final class PrivateBlocks extends Feature implements Listener {
                 this.plugin.tasks().async(() -> this.data(player.getUniqueId(), "privat-off", turnOff ? "1" : null));
                 this.send(player, turnOff ? "privat-toggle-off" : "privat-toggle-on");
             }
-            case "shop", "buy" -> this.shop(player);
+            case "shop", "buy" -> this.shop(player, args.length > 1 ? args[1] : null);
             case "home", "tp" -> this.home(player, args.length > 1 ? (int) number(args[1], 1) : 1);
             case "sethome" -> {
                 privat = this.own(player, false);
@@ -2017,6 +2639,17 @@ public final class PrivateBlocks extends Feature implements Listener {
                 privat = this.own(player, true);
                 if (privat != null) {
                     this.hide(player, privat);
+                }
+            }
+            case "holo", "hologram" -> {
+                privat = this.own(player, true);
+                if (privat != null) {
+                    String wanted = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+                    if (wanted.equals("on") || wanted.equals("off")) {
+                        this.quiet(player, privat, wanted.equals("off"));
+                    } else {
+                        this.labelMenu(player, privat);
+                    }
                 }
             }
             case "effects", "effect" -> {
@@ -2139,7 +2772,7 @@ public final class PrivateBlocks extends Feature implements Listener {
     List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
             List<String> options = new ArrayList<>(List.of("info", "list", "add", "remove", "view", "toggle", "shop", "home", "sethome", "repair",
-                    "upgrade", "shield", "hide", "effects", "menu"));
+                    "upgrade", "shield", "hide", "holo", "effects", "menu", "clan"));
             if (this.admin(sender)) {
                 options.addAll(List.of("give", "delete", "cleanup"));
             }
@@ -2154,10 +2787,16 @@ public final class PrivateBlocks extends Feature implements Listener {
         }
         if (args.length == 2) {
             switch (action) {
+                case "clan" -> {
+                    return filter(List.of("doors", "chests", "build", "off"), args[1]);
+                }
                 case "add", "remove", "give", "list" -> {
                     List<String> names = new ArrayList<>();
                     Bukkit.getOnlinePlayers().forEach(player -> names.add(player.getName()));
                     return filter(names, args[1]);
+                }
+                case "holo", "hologram" -> {
+                    return filter(List.of("on", "off"), args[1]);
                 }
                 case "shield" -> {
                     List<String> hours = new ArrayList<>();

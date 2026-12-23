@@ -93,7 +93,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `format.thousands-separator` | `" "` | Separator of thousands: `1 500`. |
 | `format.decimal-separator` | `"."` | Decimal separator: `1 500.50`. |
 
-**Server network** (`network`). One server — keep `enabled: false` and don't touch it. Several servers behind BungeeCord/Velocity with shared money: on every server `storage.type: mysql` with the same database, `network.enabled: true`, a unique `server-name`, the same `currencies/` and `world-groups`. Needs a restart.
+**Server network** (`network`). One server — keep `enabled: false` and don't touch it. Several servers behind BungeeCord/Velocity with shared money: on every server `storage.type: mysql` with the same database, `network.enabled: true`, a unique `server-name`, the same `currencies/` and `world-groups`. Needs a restart. Step by step, with ready examples for three servers: [the network guide](NETWORK.md).
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -101,7 +101,7 @@ Every setting of the plugin, section by section, in plain words. Back to the [RE
 | `network.server-name` | `""` | Unique name of this server (`survival`, `skyblock`). |
 | `network.sync` | `database` | How servers learn about changes: `database` (the `ibeco_sync` table, nothing to install, about `poll-millis` delay) or `redis` (instant, needs Redis). |
 | `network.poll-millis` | `500` | How often the database is checked in `database` mode. |
-| `network.run-global-tasks` | `true` | Taxes, lottery, deposits and other global jobs run here. Exactly one server in the network must have `true`. |
+| `network.run-global-tasks` | `true` | Taxes, lottery, deposits and other shared jobs. Leave `true` everywhere: one server is chosen by itself, and if it stops, another takes over. `false` — this server never does them. |
 | `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Redis connection; `username` only for Redis 6+ ACL. |
 
 | Setting | Default | What it does |
@@ -398,6 +398,8 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 
 | Setting | Default | What it does |
 |---|---|---|
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Own clans: on/off, own or another plugin's (`auto`, `own`, `other`), the list of other clan plugins, commands. All other clan settings are in `clans/clans.yml`. [→](GUIDE.md#clan-system) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Every setting is explained inside the file. [→](GUIDE.md#clan-system) |
 | `clans.enabled` | `true` | On/off. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Command. |
 | `clans.currency` | `""` | Currency. |
@@ -702,7 +704,7 @@ The private block is the center. The region goes the same number of blocks to ev
 | gold | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
 | diamond | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
 | emerald | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
-| netherite | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+| netherite | 71 | 35 | 35 + 1 + 35 = 71 | 71×71×71 |
 
 - **`height: 0`** — the full world height, from bedrock to the sky (the survival default). A private is never taller than the world.
 - You can make any shape: `size: 11, height: 10` is 11×11 and 21 blocks tall.
@@ -725,12 +727,14 @@ Settings inside each map (anarchy value / survival value):
 | `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | WorldGuard flags of every new private. Any flag works (`use: deny`, `greeting: "text"`). |
 | `types.<type>.block` | `IRON_BLOCK`... | Block that becomes a private. Add your own types. |
 | `types.<type>.name` | `""` | Name for players (empty — `privat-type-<type>` from `lang/`). |
-| `types.<type>.size` | `5 / 7 / 11 / 15 / 31` | Width and length. |
-| `types.<type>.height` | anarchy `2 / 3 / 5 / 7 / 15`, survival `0` | `0` — full world height. `N` — N blocks up and N down from the block, so `size: 5, height: 2` is a 5×5×5 cube. New height — for new privates only. |
+| `types.<type>.size` | `5 / 7 / 11 / 15 / 71` | Width and length. |
+| `types.<type>.height` | anarchy `2 / 3 / 5 / 7 / 35`, survival `0` | `0` — full world height. `N` — N blocks up and N down from the block, so `size: 5, height: 2` is a 5×5×5 cube. New height — for new privates only. |
 | `types.<type>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Lives at the start / after upgrades. |
-| `types.<type>.price` | `5000` ... `150000` | Price in `/privat shop`. |
+| `types.<type>.price` | `0`, netherite `20` | Price in `/privat shop`. `0` — the type is not sold. |
 | `types.<type>.repair-price` / `upgrade-price` | `500 / 5000` ... | Repair per point / upgrade per level. |
 | `types.<type>.hidden` | — | `true` — the type is hidden from the start. |
+| `types.<type>.source` | `""`, netherite `item` | Where this type comes from: `any` — crafted works too, `item` — only bought or given; empty — as in `source` of the map. |
+| `types.<type>.currency` | `""`, netherite `rubies` | Currency of the price in `/privat shop` (`rubies` — for donation currency); empty — as in `currency` of the map. |
 | `damaged-by` | anarchy `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`, survival `[]` | What takes durability. `[]` — privates are permanent: no hearts, no repair and upgrade in the menu. |
 | `damage-radius` | `4.0` | Explosions closer than this to the block take 1. At 0 the block vanishes and the private is removed. |
 | `damage-when-cancelled` | `true` | Take durability even when a WorldGuard flag cancelled the explosion. |
@@ -750,6 +754,7 @@ Settings inside each map (anarchy value / survival value):
 | `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | Lines: `type, owner, size, durability` (hearts), `shield`, `id`. Durability and shield show only where the map has them. Without `lines` — automatic. |
 | `hologram.height` | `1.3` | Height above the block. |
 | `hologram.view-range` | `0.5` | Visible distance (`1.0` ≈ 64 blocks). |
+| `hologram.owner-toggle` | `true` | `/privat holo off` — remove or return the label above your block. |
 | `border-seconds` | `5` | Particle border after placing. |
 | `lightning-on-place` | `false` | Harmless lightning when a private is placed. |
 | `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | Sounds. |
@@ -889,7 +894,7 @@ Also: `treasury.collect.casino` (`true`) — the jackpot and RPS fee goes to the
 | `auction.command` / `aliases` | `ah` / `[auction]` | The auction command. |
 | `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | The mail command. |
 | `auction.disabled-maps` | `[hub]` | The auction doesn't open on these maps; the player sees where it works. Mail works everywhere. |
-| `auction.currencies` | `[dollars, rubies]` | Currencies to sell for; the first one is used when none is typed. |
+| `auction.currencies` | `[dollars]` | Currencies to sell for; the first one is used when none is typed. |
 | `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | How long a fixed-price lot · an auction with bids lasts. |
 | `auction.bid-step-percent` | `5` | The next bid is at least this much % higher. |
 | `auction.anti-snipe-seconds` | `60` | A bid in the last seconds extends the auction by this time. |
@@ -981,7 +986,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | World for `[action] hub` when there is no `/hub` command (any case). `hub-use-command: false` — always teleport to this world. 1.4.5. |
 | `menu.dialog-screens` | `true` | Windows for features too (1.21.6+): bank, term deposits, exchange, lottery, insurance, bounties, shared accounts, goals, daily reward, top. `false` — their old chest menus and chat. |
 | `menu.extra-lines` | `[]` | Your own lines under the balance (`&` colours, PlaceholderAPI). |
-| `menu.buttons.<id>.action` | the id | A click action like holograms' `click`: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<template>`... |
+| `menu.buttons.<id>.action` | the id | A click action like holograms' `click`: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<template>`... |
 | `menu.buttons.<id>.command` | — | A player command instead of an action; `{player}`, `{amount}`, `{text}` are filled from `inputs`. |
 | `menu.buttons.<id>.inputs` | `[]` | Window fields (`player`, `amount`, `text`). In a chest the command goes into the chat line. |
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Chest item, name colour, own name (empty — from lang), permission (no permission — no button). `symbol` — a symbol before the name (`""` — none). |
@@ -1195,6 +1200,12 @@ Discounts don't add up: the biggest of the sale, the item of the day, the rank d
 | `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | Off by default; the date: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; the maps. |
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | The currency (empty — primary); how much everyone keeps; warnings, minutes before. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Prizes by place: `money`, `currency`, `items`, `commands`, `text`. |
+| `auction.group-items` · `donation-market.group-items` | `true` | Each item once with a window of all its offers (`true`) or all lots mixed (`false`). [→](GUIDE.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Donation market: on/off, command, currencies, closed maps, lot time, fee, tax and limits by permission, price limits, announcements. [→](GUIDE.md#donation-market) |
+| `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top kills and playtime: on/off, commands, maps that don't count, places in chat, minutes for the same victim, count one IP, AFK minutes. [→](GUIDE.md#player-tops) |
+| `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Rewards for these tops: on/off, least kills and minutes, and for each period the currency, from the treasury or not, prizes for 1st, 2nd, 3rd place. [→](GUIDE.md#activity-rewards) |
+| `traders.hologram` | `true` | Labels above all traders at once: `true` — each one's own, `name` — names only, `none` — nothing. [→](GUIDE.md#labels) |
+| `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Progress bar: full and empty symbol, colours, length, percent. [→](GUIDE.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Before any wipe return money from orders, bids, deposits and bounties, void old banknotes. |
 
 <a id="prices-and-shop"></a>

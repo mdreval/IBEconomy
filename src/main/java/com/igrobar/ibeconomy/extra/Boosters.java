@@ -46,6 +46,14 @@ public final class Boosters extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.personal.remove(uuid);
+        if (Bukkit.getPlayer(uuid) != null) {
+            this.personal(uuid);
+        }
+    }
+
+    @Override
     protected String path() {
         return "boosters";
     }
@@ -68,6 +76,18 @@ public final class Boosters extends Feature {
             }
         }
         File file = this.plugin.file("boosters.yml");
+        if (this.network() != null) {
+            if (this.net == null) {
+                this.net = this.<String[]>shared("booster", row -> row[0], (id, text) -> new String[] {text}, () -> {
+                }).listen((id, old, now, remote) -> {
+                    String[] parts = (now == null ? "1;0;" : now[0]).split(";", 3);
+                    this.global = new double[] {Double.parseDouble(parts[0]), Double.parseDouble(parts[1])};
+                    this.globalBy = parts[2];
+                });
+                this.joinNetwork(null, null, this.net);
+            }
+            return;
+        }
         if (file.isFile()) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
             this.global = new double[] {yaml.getDouble("global.multiplier", 1), yaml.getDouble("global.until", 0)};
@@ -75,7 +95,18 @@ public final class Boosters extends Feature {
         }
     }
 
+    /** 1.5.2: общий бустер действует на всех серверах сети. / The global booster works on every server of the network. */
+    private com.igrobar.ibeconomy.network.SharedMap<String[]> net;
+
     private void saveGlobal() {
+        if (this.net != null) {
+            String value = this.global[0] + ";" + this.global[1] + ";" + this.globalBy;
+            this.plugin.tasks().async(() -> this.net.change("global", () -> new String[1], row -> {
+                row[0] = value;
+                return true;
+            }));
+            return;
+        }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("global.multiplier", this.global[0]);
         yaml.set("global.until", this.global[1]);
@@ -190,14 +221,24 @@ public final class Boosters extends Feature {
                 long until = active && current[0] == kind.multiplier() ? (long) current[1] + add : now + add;
                 double[] state = {kind.multiplier(), until};
                 if (kind.global()) {
-                    this.global = state;
-                    this.globalBy = player.getName();
-                    this.saveGlobal();
-                    String name = Text.color(this.name(kind, null));
-                    for (Player online : Bukkit.getOnlinePlayers()) {
-                        this.send(online, "booster-global-started", "%player%", player.getName(), "%booster%", name,
-                                "%multiplier%", format(kind.multiplier()), "%time%", duration(until - now));
+                    if (this.net != null) {
+                        // в эту же секунду такой же бустер могли купить на другом сервере — время сложится
+                        // the same booster could be bought on another server this very second — the time adds up
+                        this.net.change("global", () -> new String[] {"1;0;"}, row -> {
+                            String[] parts = row[0].split(";", 3);
+                            double have = Double.parseDouble(parts[0]);
+                            double end = Double.parseDouble(parts[1]);
+                            row[0] = kind.multiplier() + ";" + (end > now && have == kind.multiplier() ? end + add : (double) (now + add)) + ";" + player.getName();
+                            return true;
+                        });
+                    } else {
+                        this.global = state;
+                        this.globalBy = player.getName();
+                        this.saveGlobal();
                     }
+                    String name = Text.color(this.name(kind, null));
+                    this.sayMap(null, "booster-global-started", "%player%", player.getName(), "%booster%", name,
+                            "%multiplier%", format(kind.multiplier()), "%time%", duration((long) this.global[1] - now));
                 } else {
                     this.personal.put(uuid, state);
                     this.data(uuid, "booster", state[0] + ";" + until);
@@ -276,7 +317,7 @@ public final class Boosters extends Feature {
                         this.send(sender, "booster-usage-admin", "%label%", label);
                         return;
                     }
-                    OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+                    OfflinePlayer target = Bukkit.getOfflinePlayer(self.plugin.service().named(args[1]).uuid());
                     UUID uuid = target.getUniqueId();
                     if (sub.equals("clear")) {
                         self.personal.put(uuid, new double[] {1, 0});

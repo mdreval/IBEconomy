@@ -1687,7 +1687,7 @@ public final class CustomMenus extends Feature implements Listener {
         if (!this.dynamic()) {
             return 1;
         }
-        double net = this.volume.getOrDefault(key, 0.0);
+        double net = this.netVolume != null ? this.netVolume.get(key) : this.volume.getOrDefault(key, 0.0);
         double step = Math.max(1, this.config.getDouble("dynamic-prices.step", 64));
         double change = Math.max(0, this.config.getDouble("dynamic-prices.change-percent", 5)) / 100.0;
         double min = Math.max(1, this.config.getDouble("dynamic-prices.min-percent", 50)) / 100.0;
@@ -1700,6 +1700,10 @@ public final class CustomMenus extends Feature implements Listener {
         if (!this.dynamic()) {
             return;
         }
+        if (this.netVolume != null) {
+            this.netVolume.add(this.volumeKey(player, material), amount);
+            return;
+        }
         this.volume.merge(this.volumeKey(player, material), (double) amount, Double::sum);
         this.volumeChanged = true;
     }
@@ -1708,7 +1712,18 @@ public final class CustomMenus extends Feature implements Listener {
         return this.plugin.file("menus-prices.yml");
     }
 
+    /** 1.5.2: в сети — одни цены на все серверы. / In a network — the same prices on all servers. */
+    private NetVolume netVolume;
+
     private void loadVolume() {
+        if (this.network() != null) {
+            if (this.netVolume == null) {
+                this.netVolume = new NetVolume(this.plugin, this.shared("menu-prices", NetVolume::write, NetVolume::read, () -> {
+                }));
+                this.joinNetwork(null, null, this.netVolume.shared());
+            }
+            return;
+        }
         this.volume.clear();
         File file = this.volumeFile();
         if (!file.isFile()) {
@@ -1726,6 +1741,12 @@ public final class CustomMenus extends Feature implements Listener {
         if (now - this.lastRecover >= 3_600_000L) {
             this.lastRecover = now;
             double recover = Math.max(0, this.config.getDouble("dynamic-prices.recover-percent-per-hour", 10)) / 100.0;
+            if (this.netVolume != null) {
+                if (this.network() != null && this.network().lease("menu-prices", 3_500_000L)) {
+                    this.netVolume.decay(value -> value * (1 - recover), 1);
+                }
+                return;
+            }
             for (Map.Entry<String, Double> entry : this.volume.entrySet()) {
                 double value = entry.getValue() * (1 - recover);
                 entry.setValue(Math.abs(value) < 1 ? 0 : value);

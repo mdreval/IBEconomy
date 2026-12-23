@@ -95,12 +95,21 @@ public record Prize(BigDecimal money, String currency, List<String> items, List<
                 this.queue(plugin, uuid, name, group, ready, reason);
             }
         }
+        if (player == null && plugin.network() != null && !(this.items.isEmpty() && this.commands.isEmpty())) {
+            plugin.network().wake(uuid); // игрок может быть на другом сервере сети — тот выдаст сразу / may be on another server — it will give it at once
+        }
         if (player != null && !here && !(this.items.isEmpty() && this.commands.isEmpty())) {
             plugin.lang().send(player, "prize-waits", "%map%", plugin.groupDisplayName(group, player));
         }
     }
 
     private void queue(IBEconomy plugin, UUID uuid, String name, String group, List<String> commands, String reason) {
+        var shared = plugin.extras().prizes();
+        if (shared != null) {
+            // в сети у каждого приза своя строка: выдаст её ровно один сервер / in a network every prize has its own row: exactly one server gives it
+            shared.keep(uuid + ":" + UUID.randomUUID(), new String[] {String.join("\n", commands.stream().map(command -> MARK + group + MARK + command).toList())});
+            return;
+        }
         synchronized (Prize.class) {
             try {
                 MapFeature data = plugin.extras().achievements(); // длинные данные по частям / long data in parts
@@ -146,6 +155,29 @@ public record Prize(BigDecimal money, String currency, List<String> items, List<
     private static void commands(IBEconomy plugin, Player player, String here) {
         List<String> now = new ArrayList<>();
         List<String> later = new ArrayList<>();
+        var shared = plugin.extras().prizes();
+        if (shared != null && player.isOnline()) {
+            for (String id : shared.ids()) {
+                String[] waiting = id.startsWith(player.getUniqueId() + ":") ? shared.get(id) : null;
+                if (waiting == null) {
+                    continue;
+                }
+                String map = mapOf(waiting[0]);
+                if (map.isEmpty() || map.equalsIgnoreCase(here)) {
+                    String[] mine = shared.take(id);
+                    if (mine != null) {
+                        for (String line : mine[0].split("\n")) {
+                            now.add(commandOf(line));
+                        }
+                    }
+                }
+            }
+            if (!now.isEmpty()) {
+                run(plugin, player, List.copyOf(now));
+                plugin.lang().send(player, "prize-given");
+                now.clear();
+            }
+        }
         synchronized (Prize.class) {
             MapFeature data = plugin.extras().achievements();
             String queued = data.longData(player.getUniqueId(), QUEUE);

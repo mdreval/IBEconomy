@@ -95,7 +95,7 @@
 | `format.thousands-separator` | `" "` | Роздільник тисяч: `1 500`. |
 | `format.decimal-separator` | `"."` | Десятковий роздільник: `1 500.50`. |
 
-**Мережа серверів** (`network`). Один сервер — залиште `enabled: false` і нічого не чіпайте. Кілька серверів за BungeeCord/Velocity зі спільними грошима: на кожному `storage.type: mysql` з однією базою, `network.enabled: true`, своє `server-name`, однакові `currencies/` і `world-groups`. Потрібен перезапуск.
+**Мережа серверів** (`network`). Один сервер — залиште `enabled: false` і нічого не чіпайте. Кілька серверів за BungeeCord/Velocity зі спільними грошима: на кожному `storage.type: mysql` з однією базою, `network.enabled: true`, своє `server-name`, однакові `currencies/` і `world-groups`. Потрібен перезапуск. По кроках, з готовими прикладами на три сервери: [гайд по мережі](NETWORK.uk.md).
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
@@ -103,7 +103,7 @@
 | `network.server-name` | `""` | Унікальне ім'я цього сервера (`survival`, `skyblock`). |
 | `network.sync` | `database` | Як сервери дізнаються про зміни: `database` (таблиця `ibeco_sync`, нічого ставити не треба, затримка близько `poll-millis`) або `redis` (миттєво, потрібен Redis). |
 | `network.poll-millis` | `500` | Як часто перевіряти базу в режимі `database`. |
-| `network.run-global-tasks` | `true` | Податки, лотерея, вклади та інші спільні задачі йдуть на цьому сервері. У мережі `true` має бути рівно в одного. |
+| `network.run-global-tasks` | `true` | Податки, лотерея, вклади та інші спільні завдання. Залиште `true` всюди: один сервер обирається сам, а якщо він вимкнеться, його замінить інший. `false` — цей сервер ніколи їх не виконує. |
 | `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Підключення до Redis; `username` — лише для Redis 6+ з ACL. |
 
 | Налаштування | За замовчуванням | Що робить |
@@ -400,6 +400,8 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Свої клани: увімк/вимк, свої чи з іншого плагіна (`auto`, `own`, `other`), список чужих плагінів кланів, команди. Усі інші налаштування кланів — у `clans/clans.yml`. [→](GUIDE.uk.md#clan-system) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Кожне налаштування пояснене в самому файлі. [→](GUIDE.uk.md#clan-system) |
 | `clans.enabled` | `true` | Увімк/вимк. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Команда. |
 | `clans.currency` | `""` | Валюта. |
@@ -707,7 +709,7 @@
 | золотий | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
 | алмазний | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
 | смарагдовий | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
-| незеритовий | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+| незеритовий | 71 | 35 | 35 + 1 + 35 = 71 | 71×71×71 |
 
 - **`height: 0`** — на всю висоту світу, від бедроку до неба (за замовчуванням на виживанні). Вищим за світ приват не буває.
 - Можна зробити будь-яку форму: `size: 11, height: 10` — це 11×11 і 21 блок у висоту.
@@ -730,12 +732,14 @@
 | `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | Прапорці WorldGuard кожного нового привату. Можна будь-який прапорець (`use: deny`, `greeting: "текст"`). |
 | `types.<вид>.block` | `IRON_BLOCK`... | Блок, який стає приватом. Можна додати свої види. |
 | `types.<вид>.name` | `""` | Назва для гравців (порожньо — `privat-type-<вид>` з `lang/`). |
-| `types.<вид>.size` | `5 / 7 / 11 / 15 / 31` | Ширина й довжина. |
-| `types.<вид>.height` | анархія `2 / 3 / 5 / 7 / 15`, виживання `0` | `0` — на всю висоту світу. `N` — на N блоків угору й N вниз від блока, тому `size: 5, height: 2` — куб 5×5×5. Нова висота — лише для нових приватів. |
+| `types.<вид>.size` | `5 / 7 / 11 / 15 / 71` | Ширина й довжина. |
+| `types.<вид>.height` | анархія `2 / 3 / 5 / 7 / 35`, виживання `0` | `0` — на всю висоту світу. `N` — на N блоків угору й N вниз від блока, тому `size: 5, height: 2` — куб 5×5×5. Нова висота — лише для нових приватів. |
 | `types.<вид>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Життя під час встановлення / після покращень. |
-| `types.<вид>.price` | `5000` ... `150000` | Ціна в `/privat shop`. |
+| `types.<вид>.price` | `0`, netherite `20` | Ціна в `/privat shop`. `0` — вид не продається. |
 | `types.<вид>.repair-price` / `upgrade-price` | `500 / 5000` ... | Ремонт за одиницю / покращення за рівень. |
 | `types.<вид>.hidden` | — | `true` — вид одразу прихований. |
+| `types.<вид>.source` | `""`, netherite `item` | Звідки блок цього виду: `any` — підходить і скрафчений, `item` — лише куплений або виданий; порожньо — як у `source` карти. |
+| `types.<вид>.currency` | `""`, netherite `rubies` | Валюта ціни в `/privat shop` (`rubies` — за рубіни); порожньо — як у `currency` карти. |
 | `damaged-by` | анархія `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`, виживання `[]` | Що знімає міцність. `[]` — привати вічні: без сердечок, без ремонту й покращення в меню. |
 | `damage-radius` | `4.0` | Вибух ближче цього до блока знімає 1. На нулі блок зникає, приват видаляється. |
 | `damage-when-cancelled` | `true` | Знімати міцність, навіть якщо вибух скасовано прапорцем WorldGuard. |
@@ -755,6 +759,7 @@
 | `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | Рядки: `type, owner, size, durability` (сердечка), `shield`, `id`. Міцність і щит видно, лише якщо вони є на карті. Без `lines` — автоматично. |
 | `hologram.height` | `1.3` | Висота над блоком. |
 | `hologram.view-range` | `0.5` | Дальність видимості (`1.0` ≈ 64 блоки). |
+| `hologram.owner-toggle` | `true` | `/privat holo off` — прибрати або повернути напис над своїм блоком. |
 | `border-seconds` | `5` | Межа частинками після встановлення. |
 | `lightning-on-place` | `false` | Нешкідлива блискавка під час встановлення. |
 | `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | Звуки. |
@@ -895,7 +900,7 @@
 | `auction.command` / `aliases` | `ah` / `[auction]` | Команда аукціону. |
 | `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | Команда пошти. |
 | `auction.disabled-maps` | `[hub]` | На цих картах аукціон не відкривається; гравець бачить, де він працює. Пошта працює всюди. |
-| `auction.currencies` | `[dollars, rubies]` | Валюти для продажу; перша — якщо валюту не вказано. |
+| `auction.currencies` | `[dollars]` | Валюти для продажу; перша — якщо валюту не вказано. |
 | `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Скільки висить лот із ціною · тривають торги зі ставками. |
 | `auction.bid-step-percent` | `5` | Наступна ставка щонайменше на стільки % вища. |
 | `auction.anti-snipe-seconds` | `60` | Ставка в останні секунди продовжує торги на цей час. |
@@ -987,7 +992,7 @@
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Світ для `[action] hub`, якщо немає команди `/hub` (регістр неважливий). `hub-use-command: false` — завжди телепорт у цей світ. 1.4.5. |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
 | `menu.extra-lines` | `[]` | Свої рядки під балансом (`&` кольори, PlaceholderAPI). |
-| `menu.buttons.<id>.action` | id кнопки | Дія як `click` у голограм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |
+| `menu.buttons.<id>.action` | id кнопки | Дія як `click` у голограм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |
 | `menu.buttons.<id>.command` | — | Команда гравця замість дії; `{player}`, `{amount}`, `{text}` беруться з `inputs`. |
 | `menu.buttons.<id>.inputs` | `[]` | Поля вікна (`player`, `amount`, `text`). У скрині команда вставляється в рядок чату. |
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Предмет у скрині, колір назви, своя назва (порожньо — з lang), право (немає права — немає кнопки). `symbol` — значок перед назвою (`""` — без значка). |
@@ -1201,6 +1206,12 @@
 | `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | За замовчуванням вимкнено; дата: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; карти. |
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Валюта (порожньо — основна); скільки лишиться в кожного; попередження, хвилин до вайпу. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Призи за місцями: `money`, `currency`, `items`, `commands`, `text`. |
+| `auction.group-items` · `donation-market.group-items` | `true` | Кожен предмет один раз з вікном усіх його пропозицій (`true`) або всі лоти впереміш (`false`). [→](GUIDE.uk.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Донатний маркет: увімк/вимк, команда, валюти, де закритий, строк лота, збір, податок і ліміти за правами, межі ціни, оголошення. [→](GUIDE.uk.md#donation-market) |
+| `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Топ вбивств та онлайну: увімк/вимк, команди, де не рахувати, місць у чаті, хвилин до тієї ж жертви, чи рахувати один IP, хвилин AFK. [→](GUIDE.uk.md#player-tops) |
+| `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Нагороди за ці топи: увімк/вимк, найменше вбивств і хвилин, а для кожного строку — валюта, зі скарбниці чи ні, призи за 1, 2, 3 місце. [→](GUIDE.uk.md#activity-rewards) |
+| `traders.hologram` | `true` | Написи над усіма торговцями одразу: `true` — у кожного свій, `name` — лише імена, `none` — нічого. [→](GUIDE.uk.md#labels) |
+| `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Шкала прогресу: символи, кольори, довжина, відсотки. [→](GUIDE.uk.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Перед будь-яким вайпом повернути гроші із заявок, ставок, вкладів і нагород за голову, скасувати старі чеки. |
 
 <a id="prices-and-shop"></a>

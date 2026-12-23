@@ -42,6 +42,11 @@ public final class Collections extends MapFeature implements Listener {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.cache.keySet().removeIf(key -> key.startsWith(uuid + ":"));
+    }
+
+    @Override
     protected String path() {
         return "collections";
     }

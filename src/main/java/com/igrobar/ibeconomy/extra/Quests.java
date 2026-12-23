@@ -52,6 +52,11 @@ public final class Quests extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.cache.keySet().removeIf(key -> key.startsWith(uuid + ":"));
+    }
+
+    @Override
     protected String path() {
         return "quests";
     }
@@ -159,6 +164,7 @@ public final class Quests extends Feature {
     public void progress(UUID uuid, String type, String detail, long amount) {
         // 1.5.1: те же события считают достижения (и когда задания выключены) / achievements count the same events (even with quests off)
         this.plugin.extras().achievements().progress(uuid, type, detail, amount);
+        this.plugin.extras().clanSystem().event(uuid, this.plugin.service().groupOf(uuid), type, amount); // 1.5.2: опыт клана / clan XP
         if (!this.enabled || amount <= 0) {
             return;
         }
@@ -199,6 +205,7 @@ public final class Quests extends Feature {
 
     private void complete(UUID uuid, Quest quest, String group) {
         this.plugin.tasks().async(() -> this.plugin.extras().achievements().progress(uuid, "quest", quest.id(), 1));
+        this.plugin.extras().clanSystem().event(uuid, group, "quest", 1);
         PlayerStats.add(this.plugin, "quests", uuid, group); // для топа заданий карты / for the map's quest top
         Player player = Bukkit.getPlayer(uuid);
         String name = player == null ? "?" : this.localize(quest.name(), player);
@@ -346,8 +353,7 @@ public final class Quests extends Feature {
     }
 
     static String bar(long value, long target) {
-        int full = (int) Math.round(20.0 * Math.min(value, target) / Math.max(1, target));
-        return "&a" + "|".repeat(full) + "&8" + "|".repeat(20 - full) + " &7" + (100 * Math.min(value, target) / Math.max(1, target)) + "%";
+        return ProgressBar.of(value, target);
     }
 
     // ------------------------------------------------------------------ placeholders

@@ -159,6 +159,13 @@ final class CaseEditor {
             this.cases().edit(id, yaml -> yaml.set("cases." + id + ".key", !template.key));
             this.edit(click.player(), id, group, at);
         });
+        // 1.5.2: надпись над кейсом: включить или выключить / the label above the case: on or off
+        boolean label = this.cases().labelOn(template);
+        menu.set(53, Menu.item(Material.OAK_SIGN, this.text(player, "ce-label", "%value%", this.text(player, label ? "ed-on" : "ed-off")),
+                this.lines(player, "ce-label-lore")), click -> {
+            this.cases().edit(id, yaml -> yaml.set("cases." + id + ".hologram", !label));
+            this.edit(click.player(), id, group, at);
+        });
         Paging.buttons(this.plugin, player, menu, at, pages, next -> this.edit(player, id, group, next));
         menu.set(45, Menu.item(Material.OAK_DOOR, this.text(player, "ah-back"), List.of()), click -> this.open(click.player(), 0));
         menu.set(8, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());

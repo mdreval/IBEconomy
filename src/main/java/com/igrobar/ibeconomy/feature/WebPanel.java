@@ -463,7 +463,7 @@ public final class WebPanel {
                     continue;
                 }
                 boolean on = feature[1].equals("true");
-                html.append("<tr><td>").append(on ? "● " : "○ ").append((this.t(feature[2]).split("\n")[0])).append("</td><td class=muted>").append(esc(feature[0])).append("</td><td>")
+                html.append("<tr><td>").append(on ? "● " : "○ ").append((this.t(feature[2]).split("\n")[0].replace("%map%", esc(feature[0].substring(feature[0].lastIndexOf('.') + 1))))).append("</td><td class=muted>").append(esc(feature[0])).append("</td><td>")
                         .append(form("feature", mark)).append("<input type=hidden name=feature value='").append(esc(feature[0])).append("'><input type=hidden name=on value=")
                         .append(on ? "0" : "1").append("><button>").append(this.t(on ? "web-manage-turn-off" : "web-manage-turn-on")).append("</button></form></td></tr>");
             }

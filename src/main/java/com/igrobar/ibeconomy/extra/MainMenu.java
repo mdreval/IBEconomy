@@ -55,7 +55,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             java.util.Map.entry("account", "⚿"), java.util.Map.entry("goals", "⚑"), java.util.Map.entry("sell", "♻"),
             java.util.Map.entry("events", "✷"), java.util.Map.entry("mapmoney", "⇆"), java.util.Map.entry("referral", "☘"),
             java.util.Map.entry("toprewards", "♕"), java.util.Map.entry("halloffame", "✪"),
-            java.util.Map.entry("orders", "✍"), java.util.Map.entry("market", "↗"), java.util.Map.entry("findshop", "⌕"),
+            java.util.Map.entry("orders", "✍"), java.util.Map.entry("market", "↗"), java.util.Map.entry("dmarket", "◆"), java.util.Map.entry("clan", "⚑"), java.util.Map.entry("privat-shop", "⛨"), java.util.Map.entry("findshop", "⌕"),
             java.util.Map.entry("achievements", "☆"), java.util.Map.entry("collections", "❖"), java.util.Map.entry("contracts", "⚖"),
             java.util.Map.entry("liveauction", "♪"), java.util.Map.entry("mystats", "Σ"),
             java.util.Map.entry("vote", "✔"), java.util.Map.entry("sellchest", "▣"), java.util.Map.entry("editor", "✎"));
@@ -105,8 +105,8 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         List<Button> list = new ArrayList<>();
         for (String key : List.of("bank", "deposits", "pay", "history", "shop", "auction", "quests", "pass", "casino", "top", "daily", "mail",
                 "realty", "exchange", "bounty", "lottery", "insurance", "account", "goals", "sell", "events", "mapmoney", "referral",
-                "traders", "halloffame", "orders", "market", "findshop", "sellchest", "vote",
-                "achievements", "collections", "contracts", "liveauction", "mystats")) {
+                "traders", "halloffame", "orders", "market", "dmarket", "findshop", "sellchest", "vote",
+                "achievements", "collections", "contracts", "liveauction", "mystats", "clan", "privat-shop")) {
             list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key.equals("traders") ? "open:traders" : key, key.equals("pay") ? "pay {player} {amount}" : "",
                     key.equals("pay") ? List.of("player", "amount") : List.of(), "", "", "", "", SYMBOLS.getOrDefault(key, "")));
         }
@@ -139,6 +139,9 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             case "liveauction" -> extras.liveAuction().enabled();
             case "mystats" -> extras.myStats().enabled();
             case "market" -> extras.market().enabled();
+            case "dmarket" -> extras.donationMarket().open();
+            case "clan", "clantop" -> extras.clanSystem().active();
+            case "topkills", "toponline" -> extras.activityTops().enabled();
             case "findshop", "myshops" -> extras.playerShops().enabled();
             case "vote" -> extras.votes().enabled() && extras.votes().ready();
             case "sellchest" -> extras.sellChests().enabled();

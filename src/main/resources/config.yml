@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 31
+config-version: 38
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -100,10 +100,12 @@ no-income-maps: [hub]
 # ----------------------------------------------------------------------------
 storage:
   # sqlite — файл data.db в папке плагина, ничего настраивать не нужно.
-  # mysql  — MySQL или MariaDB (нужно для сети серверов в будущем).
+  # mysql  — MySQL или MariaDB: нужно, если карты стоят на разных серверах (раздел network ниже).
+  #          Перенести деньги из data.db: /ibe import sqlite
   #
   # sqlite — data.db file in the plugin folder, nothing to set up.
-  # mysql  — MySQL or MariaDB (needed for a server network in the future).
+  # mysql  — MySQL or MariaDB: needed when the maps are on different servers (the network section below).
+  #          Move the money from data.db: /ibe import sqlite
   type: sqlite
   mysql:
     host: localhost
@@ -137,43 +139,45 @@ format:
 # ----------------------------------------------------------------------------
 #  Сеть серверов (BungeeCord, Velocity, Waterfall) / Server network
 # ----------------------------------------------------------------------------
-# Один сервер — оставьте enabled: false и ничего здесь не трогайте. MySQL не нужен.
+# Один сервер (даже с несколькими картами) — оставьте enabled: false и ничего здесь не трогайте. MySQL не нужен.
 #
-# Несколько серверов за прокси с общими деньгами:
+# Карты на разных серверах за прокси (хаб — один сервер, Анархия — другой):
 #   1. На ВСЕХ серверах: storage.type: mysql и одна и та же база (host, database, user, password).
-#   2. На всех серверах: network.enabled: true и своё уникальное server-name (survival, skyblock, ...).
-#   3. Одинаковые currencies/*.yml и world-groups на всех серверах.
-# Каждое изменение баланса сразу пишется в базу одной атомарной командой, поэтому деньги не теряются
-# и не дублируются, даже если игрок тратит их на двух серверах одновременно. Остальные серверы узнают
-# об изменении через sync:
-#   database — через таблицу ibeco_sync в той же базе (ничего ставить не нужно, задержка ~poll-millis);
-#   redis    — через Redis Pub/Sub (мгновенно, нужен сервер Redis).
-# Перевод игроку на другом сервере работает, сообщение «вам пришли деньги» дойдёт туда, где он сейчас.
-# После изменения этого раздела нужен перезапуск сервера.
+#   2. На всех серверах: network.enabled: true и своё уникальное server-name (hub, anarchy, survival).
+#   3. Одинаковая папка currencies/. В world-groups на каждом сервере перечислены все карты сети, а миры — только свои:
+#        на сервере хаба:     hub: [world]    anarchy: []
+#        на сервере Анархии:  hub: []         anarchy: [world, world_nether, world_the_end]
+#   4. Перезапустите серверы и введите /ibe network — должны быть видны все.
+# Общие: деньги, аукцион и почта, заявки, контракты, живой аукцион, цены биржи, подарки, призы, бустеры, лотерея.
+# Лот, письмо или приз забирает из базы ровно один сервер, поэтому ничего не удваивается и не теряется.
+# Подробный гайд с примерами: https://github.com/mdreval/IBEconomy/blob/main/docs/NETWORK.ru.md
 #
-# Single server — keep enabled: false and do not touch anything here. MySQL is not needed.
+# One server (even with several maps) — keep enabled: false and do not touch anything here. MySQL is not needed.
 #
-# Several servers behind a proxy with shared money:
+# Maps on different servers behind a proxy (the hub on one server, Anarchy on another):
 #   1. On ALL servers: storage.type: mysql and the same database (host, database, user, password).
-#   2. On all servers: network.enabled: true and a unique server-name (survival, skyblock, ...).
-#   3. The same currencies/*.yml and world-groups on all servers.
-# Every balance change goes straight to the database as one atomic statement, so money is never lost
-# or duplicated, even when a player spends it on two servers at once. The other servers learn about
-# the change through sync:
-#   database — through the ibeco_sync table in the same database (nothing to install, ~poll-millis delay);
-#   redis    — through Redis Pub/Sub (instant, needs a Redis server).
-# Paying a player on another server works, and the "you received money" message reaches them there.
-# Changes to this section need a server restart.
+#   2. On all servers: network.enabled: true and a unique server-name (hub, anarchy, survival).
+#   3. The same currencies/ folder. world-groups lists all maps of the network on every server, but only its own worlds:
+#        on the hub server:      hub: [world]    anarchy: []
+#        on the Anarchy server:  hub: []         anarchy: [world, world_nether, world_the_end]
+#   4. Restart the servers and type /ibe network — all of them must be listed.
+# Shared: money, the auction and mail, orders, contracts, the live auction, market prices, gifts, prizes, boosters, the lottery.
+# Exactly one server takes a lot, a letter or a prize from the database, so nothing is doubled or lost.
+# The detailed guide with examples: https://github.com/mdreval/IBEconomy/blob/main/docs/NETWORK.md
 network:
   enabled: false
   # Уникальное имя этого сервера в сети / Unique name of this server in the network
   server-name: ""
   # database или redis / database or redis
   sync: database
+  # database — новости идут через ту же базу; redis — мгновенно, нужен сервер Redis (MySQL всё равно нужен).
+  # database — news goes through the same database; redis — instantly, needs a Redis server (MySQL is still needed).
   # Как часто проверять новые сообщения при sync: database (мс) / How often to check for messages with sync: database (ms)
   poll-millis: 500
-  # Налоги, лотерея, вклады и прочие общие задачи выполняет только сервер с true (ровно один в сети!).
-  # Taxes, lottery, deposits and other global jobs run only on the server with true (exactly one per network!).
+  # Налоги, лотерея, вклады, вайп и другие общие задачи делает один сервер сети. Он выбирается сам, а если выключится, его
+  # заменит другой, поэтому оставьте true везде. false — этот сервер никогда их не делает.
+  # Taxes, the lottery, deposits, wipes and other shared jobs are done by one server of the network. It is chosen by itself, and
+  # if it stops, another takes over, so leave true everywhere. false — this server never does them.
   run-global-tasks: true
   redis:
     host: localhost
@@ -1077,9 +1081,30 @@ coins:
     "10": GOLD_INGOT
     "100": GOLD_BLOCK
 
+# ============================================================================
+#  Кланы / Clans — 1.5.2
+# ============================================================================
+# Свои кланы плагина: /clan, /cc (чат клана), /clanadmin. Один клан на весь сервер, казна, склад и дома у каждой карты свои.
+# Здесь только включение и команды. Все настройки кланов (цены, роли, уровни, теги, склад, вайп) — в файле clans/clans.yml.
+# provider: auto — если на сервере стоит другой плагин кланов из other-plugins, свои кланы не включаются, а его казна работает
+#   через раздел clans (/clanbank); own — всегда свои; other — всегда чужие.
+# The plugin's own clans: /clan, /cc (clan chat), /clanadmin. One clan for the whole server; the bank, storage and homes are per map.
+# Only switching and commands are here. All clan settings (prices, roles, levels, tags, storage, wipe) are in clans/clans.yml.
+# provider: auto — if another clan plugin from other-plugins is installed, own clans stay off and its bank works through the
+#   clans section (/clanbank); own — always own clans; other — always another plugin's.
+clan-system:
+  enabled: true
+  provider: auto
+  other-plugins: [SimpleClans, UltimateClans, Factions, FactionsX, SaberFactions, Towny, Lands, ClansFree, ClansPro]
+  command: clan
+  aliases: [clans]
+  chat-command: cc
+  admin-command: clanadmin
+
 # ----------------------------------------------------------------------------
-#  Казна клана или города / Clan or town bank
+#  Казна чужих кланов / Bank for other clan plugins
 # ----------------------------------------------------------------------------
+# Работает, когда кланы из другого плагина; со своими кланами /clanbank открывает казну клана (/clan bank).
 # /clanbank — баланс, /clanbank deposit <сумма>, /clanbank withdraw <сумма> (только лидер).
 # Клан определяется плейсхолдером (нужен PlaceholderAPI): SimpleClans, Towny, UltimateClans — любой плагин.
 # Примеры / examples:
@@ -1087,6 +1112,7 @@ coins:
 #   Towny:       clan-placeholder "%townyadvanced_town%",   leader-placeholder "%townyadvanced_is_mayor%"
 # tax — взнос каждого участника в казну клана раз в every-days дней.
 #
+# Works when clans come from another plugin; with own clans /clanbank opens the clan bank (/clan bank).
 # /clanbank — balance, /clanbank deposit <amount>, /clanbank withdraw <amount> (leader only).
 # The clan comes from a placeholder (PlaceholderAPI is required): SimpleClans, Towny, UltimateClans — any plugin.
 # tax — every member pays into the clan bank every every-days days.
@@ -1380,6 +1406,11 @@ traders:
   animations: true
   name-animation: "shimmer,#FFD36E,#FFFFFF,bold"
   label-background: "#90101018"
+  # 1.5.2: надписи над всеми торговцами сразу: true — у каждого своя настройка, name — у всех только имя, none — ни у кого ничего.
+  #   У одного: /ibtrader holo <id> on|name|off; поднять, увеличить, свой текст: /ibtrader holo <id> height 0.5, scale 1.2, text <текст>.
+  # 1.5.2: labels above all traders at once: true — each trader's own setting, name — only the name for all, none — nothing for all.
+  #   One trader: /ibtrader holo <id> on|name|off; lift, scale, own text: /ibtrader holo <id> height 0.5, scale 1.2, text <text>.
+  hologram: true
   # 1.4.1: шаблон надписи над торговцами из holograms/holograms-templates.yml (там подробно: строки, ширина, фон, подсказка).
   # Свой у торговца: /ibtrader set <id> label <шаблон>. "" — простая надпись (name-animation и label-background выше).
   # 1.4.1: the label template above traders from holograms/holograms-templates.yml (explained there: lines, width, background, hint).
@@ -2136,6 +2167,47 @@ top-rewards:
 #        - ["lp user %player% parent addtemp top1 30d"]
 #        - []
 #        - []
+  # 1.5.2: награды за топ убийств (kills) и топ онлайна (online) — считает раздел player-tops, у каждой карты свои.
+  #   day — в полночь, week — в ночь на понедельник, wipe — в конце вайпа карты: и по расписанию (wipe-schedule), и когда вы сами
+  #   делаете /ibe reset основной валюты. kills и online — призы за 1, 2, 3... место; [] — без призов.
+  #   currency — валюта призов ("" — основная). from-treasury: true — из казны (не хватает — приз меньше), false — новыми деньгами.
+  #   commands — команды за место: commands: {kills: [["give %player% diamond 5"]], online: []}
+  #   Голограмма-табло: /ibholo create awards — призы за первое место, меняется вместе с этими числами.
+  #   Выдать сейчас: /toprewards payout activity-day (или activity-week).
+  # 1.5.2: rewards for top kills (kills) and top playtime (online) — counted by the player-tops section, every map has its own.
+  #   day — at midnight, week — Sunday to Monday night, wipe — at the end of a map's wipe: both scheduled (wipe-schedule) and when
+  #   you run /ibe reset of the primary currency yourself. kills and online — prizes for 1st, 2nd, 3rd... place; [] — none.
+  #   currency — the prize currency ("" — primary). from-treasury: true — from the treasury (short — a smaller prize), false — new money.
+  #   commands — commands per place: commands: {kills: [["give %player% diamond 5"]], online: []}
+  #   The board hologram: /ibholo create awards — the first-place prizes, it follows these numbers.
+  #   Pay now: /toprewards payout activity-day (or activity-week).
+  activity:
+    enabled: true
+    # на каких картах наград нет / maps without these rewards
+    skip-maps: []
+    # меньше этого в топ за призом не попасть / less than this wins nothing
+    min-kills: 1
+    min-minutes: 30
+    broadcast: true
+    discord: true
+    day:
+      enabled: true
+      currency: ""
+      from-treasury: false
+      kills: [10000, 5000, 2500]
+      online: [15000, 7500, 3500]
+    week:
+      enabled: true
+      currency: rubies
+      from-treasury: false
+      kills: [40, 20, 10]
+      online: [45, 25, 15]
+    wipe:
+      enabled: true
+      currency: rubies
+      from-treasury: false
+      kills: [1000, 500, 250]
+      online: [1500, 750, 350]
 
 # ----------------------------------------------------------------------------
 #  Приваты блоками / Private blocks (WorldGuard 7)
@@ -2145,7 +2217,7 @@ top-rewards:
 # Высота — height у каждого вида в types: 0 — на всю высоту мира (от бедрока до неба), N — на N блоков вниз от блока,
 #   слой самого блока и N блоков вверх: всего N + 1 + N. Ширина так же: size 5 — это 2 + блок + 2.
 #   Анархия: куб, height = (size − 1) / 2 (iron 5 → 2: 2+1+2 = 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
-#   netherite 31 → 15: 31x31x31) — блок прячут под землёй, рейдеры докапываются до него. Выживание: height: 0.
+#   netherite 71 → 35: 71x71x71) — блок прячут под землёй, рейдеры докапываются до него. Выживание: height: 0.
 #   Новая высота действует на новые приваты; поставленные остаются прежнего размера.
 # maps — у каждой карты свои настройки: подпись (anarchy, survival — любое имя), worlds — миры этой карты (имена, как в папке
 # сервера; ад и энд — отдельные миры), и все настройки ниже. Нужна ещё карта — скопируйте блок и поменяйте имя и worlds.
@@ -2153,6 +2225,8 @@ top-rewards:
 # source: any — приватом становится любой такой блок (скрафченный, выкопанный); item — только выданный
 #   /privat give или купленный в /privat shop. С зажатым Shift блок ставится как обычный (sneak-places-normal-block),
 #   внутри своего привата — тоже как обычный (можно строить). /privat toggle — выключить создание приватов для себя.
+#   source и currency можно указать и у одного вида в types (1.5.2). Стандарт: незерит (71x71) только покупают за 20 рубинов,
+#   остальные блоки крафтят; price: 0 — вид не продаётся в /privat shop.
 # limit — сколько приватов на карте у игрока (права ibeconomy.privat.limit.<n>, ibeconomy.privat.unlimited — больше).
 # priority — приоритет региона (10): приват можно ставить внутри больших зон с приоритетом ниже (allow-inside-lower-priority),
 #   его правила главнее. На чужие приваты и регионы с приоритетом 10 и выше (спавн, хаб — ставьте им 10+) приват не залезет.
@@ -2174,10 +2248,12 @@ top-rewards:
 # hologram.lines — какие строки показывать над блоком: type, owner, size, durability (сердечки), shield (анти-рейд), id.
 #   На выживании хватит [type, owner, size, id]. Без durability нет починки и улучшения в меню; сами эффекты,
 #   щит и скрытый приват выключаются в effects/shield/hide (enabled: false).
+# hologram.owner-toggle: true — хозяин сам убирает надпись над своим блоком: /privat holo off или кнопка в меню привата (1.5.2).
 # home — /phome [номер]: телепорт в свой приват; from-worlds — откуда можно (пусто — отовсюду, например [anarchy_hub]),
 #   warmup-seconds — сколько стоять не двигаясь. home-command — имя команды (общее для всех карт).
 # shop — /privat shop: блоки привата за деньги; worlds — где ещё открывается (кроме миров карты; например хаб анархии),
 #   pay-map — деньги какой карты (пусто — карты, где стоит игрок; anarchy — деньгами анархии, даже стоя на хабе).
+#   Из хаба игрок выбирает карту (/privat shop anarchy — сразу её), купленный блок ждёт в /mail на этой карте (1.5.2).
 # currency — валюта для магазина, починки, щита ("" — основная). Деньги за всё идут в казну (treasury.collect.private-blocks).
 # Название вида: name или, если пусто, текст privat-type-<вид> из lang/ (на языке сервера).
 # Команды: /privat info | add <игрок> | remove <игрок> | list | view | toggle | shop | home [n] | sethome | repair | upgrade |
@@ -2189,7 +2265,7 @@ top-rewards:
 # Height is height of each type in types: 0 — the full world height (bedrock to sky), N — N blocks down from the block,
 #   the block's own layer and N blocks up: N + 1 + N in total. Width works the same: size 5 is 2 + block + 2.
 #   Anarchy: a cube, height = (size − 1) / 2 (iron 5 → 2: 2+1+2 = 5x5x5, gold 7x7x7, diamond 11x11x11, emerald 15x15x15,
-#   netherite 31 → 15: 31x31x31) — the block is hidden underground and raiders dig to it. Survival: height: 0.
+#   netherite 71 → 35: 71x71x71) — the block is hidden underground and raiders dig to it. Survival: height: 0.
 #   A new height applies to new privates; placed ones keep their size.
 # maps — every map has its own settings: a label (anarchy, survival — any name), worlds — the worlds of that map (names as in
 # the server folder; the nether and the end are separate worlds), and all the settings below. Need another map — copy a
@@ -2197,6 +2273,8 @@ top-rewards:
 # source: any — any such block becomes a private (crafted, mined); item — only blocks from /privat give or /privat shop.
 #   Sneaking places it as a normal block (sneak-places-normal-block); inside your own private it is a normal block too
 #   (you can build with it). /privat toggle — turn private creation off for yourself.
+#   source and currency can also be set for one type in types (1.5.2). The standard: netherite (71x71) is only bought for 20 rubies,
+#   other blocks are crafted; price: 0 — the type is not sold in /privat shop.
 # limit — privates per player on the map (permissions ibeconomy.privat.limit.<n>, ibeconomy.privat.unlimited — more).
 # priority — region priority (10): a private may be placed inside big zones with a lower priority (allow-inside-lower-priority)
 #   and its rules win there. It never overlaps other privates or regions with priority 10+ (give spawn and hub 10+).
@@ -2218,10 +2296,12 @@ top-rewards:
 # hologram.lines — which lines to show above the block: type, owner, size, durability (hearts), shield (anti-raid), id.
 #   [type, owner, size, id] is enough on survival. Repair and upgrade leave the menu when privates have no durability;
 #   effects, the shield and hidden privates are turned off in effects/shield/hide (enabled: false).
+# hologram.owner-toggle: true — an owner may remove the label above their block: /privat holo off or the button in the menu (1.5.2).
 # home — /phome [number]: teleport to your private; from-worlds — from where (empty — anywhere, e.g. [anarchy_hub]),
 #   warmup-seconds — how long to stand still. home-command — the command name (shared by all maps).
 # shop — /privat shop: private blocks for money; worlds — where else it opens (besides the map's worlds; e.g. the anarchy hub),
 #   pay-map — whose money (empty — the map the player is on; anarchy — anarchy money even while standing in the hub).
+#   From the hub a player picks a map (/privat shop anarchy — that map at once), the block waits in /mail on that map (1.5.2).
 # currency — currency for the shop, repairs and the shield ("" — primary). All the money goes to the treasury.
 # Type name: name, or if empty the privat-type-<type> text from lang/ (in the server language).
 # Commands: /privat info | add <player> | remove <player> | list | view | toggle | shop | home [n] | sethome | repair | upgrade |
@@ -2263,12 +2343,14 @@ private-blocks:
       currency: ""
       flags:
         pvp: allow
+      # source: item — только купленный блок, any — и скрафченный; currency: rubies — цена в рубинах; пусто — как у карты
+      # source: item — only a bought block, any — crafted too; currency: rubies — the price in rubies; empty — as the map
       types:
-        iron: {block: IRON_BLOCK, name: "", size: 5, height: 2, durability: 1, max-durability: 3, price: 5000, repair-price: 500, upgrade-price: 5000}
-        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 3, durability: 1, max-durability: 3, price: 10000, repair-price: 1000, upgrade-price: 10000}
-        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 5, durability: 2, max-durability: 4, price: 25000, repair-price: 2500, upgrade-price: 20000}
-        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 7, durability: 3, max-durability: 5, price: 50000, repair-price: 5000, upgrade-price: 40000}
-        netherite: {block: NETHERITE_BLOCK, name: "", size: 31, height: 15, durability: 5, max-durability: 8, price: 150000, repair-price: 10000, upgrade-price: 80000}
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 2, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 3, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 5, durability: 2, max-durability: 4, source: "", currency: "", price: 0, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 7, durability: 3, max-durability: 5, source: "", currency: "", price: 0, repair-price: 5000, upgrade-price: 40000}
+        netherite: {block: NETHERITE_BLOCK, name: "", size: 71, height: 35, durability: 5, max-durability: 8, source: item, currency: rubies, price: 20, repair-price: 10000, upgrade-price: 80000}
       damaged-by: [TNT, PRIMED_TNT, TNT_MINECART, MINECART_TNT, CREEPER, END_CRYSTAL, ENDER_CRYSTAL, WITHER, WITHER_SKULL, FIREBALL, BLOCK]
       damage-radius: 4.0
       damage-when-cancelled: true
@@ -2304,6 +2386,7 @@ private-blocks:
         lines: [type, owner, size, durability, shield, id]
         height: 1.3
         view-range: 0.5
+        owner-toggle: true
       border-seconds: 5
       lightning-on-place: false
       sounds:
@@ -2319,10 +2402,10 @@ private-blocks:
         enabled: true
         worlds: []
         pay-map: ""
-    # Выживание (заготовка, включите enabled: true): честные вечные приваты — без взрывов, прочности и рейдов.
-    # Survival (a template, set enabled: true): fair permanent privates — no explosions, durability or raids.
+    # Выживание: честные вечные приваты — без взрывов, прочности и рейдов. Не нужно — enabled: false (или /ibe editor).
+    # Survival: fair permanent privates — no explosions, durability or raids. Not needed — enabled: false (or /ibe editor).
     survival:
-      enabled: false
+      enabled: true
       worlds: [survival]
       source: any
       sneak-places-normal-block: true
@@ -2338,12 +2421,14 @@ private-blocks:
         other-explosion: deny
         ghast-fireball: deny
         wither-damage: deny
+      # source: item — только купленный блок, any — и скрафченный; currency: rubies — цена в рубинах; пусто — как у карты
+      # source: item — only a bought block, any — crafted too; currency: rubies — the price in rubies; empty — as the map
       types:
-        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, price: 5000, repair-price: 500, upgrade-price: 5000}
-        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, price: 10000, repair-price: 1000, upgrade-price: 10000}
-        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, price: 25000, repair-price: 2500, upgrade-price: 20000}
-        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, price: 50000, repair-price: 5000, upgrade-price: 40000}
-        netherite: {block: NETHERITE_BLOCK, name: "", size: 31, height: 0, durability: 5, max-durability: 8, price: 150000, repair-price: 10000, upgrade-price: 80000}
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, source: "", currency: "", price: 0, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, source: "", currency: "", price: 0, repair-price: 5000, upgrade-price: 40000}
+        netherite: {block: NETHERITE_BLOCK, name: "", size: 71, height: 0, durability: 5, max-durability: 8, source: item, currency: rubies, price: 20, repair-price: 10000, upgrade-price: 80000}
       damaged-by: []
       damage-radius: 4.0
       damage-when-cancelled: true
@@ -2379,6 +2464,7 @@ private-blocks:
         lines: [type, owner, size, id]
         height: 1.3
         view-range: 0.5
+        owner-toggle: true
       border-seconds: 5
       lightning-on-place: false
       sounds:
@@ -2420,9 +2506,17 @@ auction:
   mail-command: mail
   mail-aliases: [parcels]
   disabled-maps: [hub]
-  # Валюты для продажи (первая — по умолчанию) / Currencies to sell for (the first is the default)
-  currencies: [dollars, rubies]
+  # Валюты для продажи (первая — по умолчанию). Донатная продаётся на своём маркете — раздел donation-market (1.5.2).
+  # Currencies to sell for (the first is the default). The donation one has its own market — the donation-market section (1.5.2).
+  currencies: [dollars]
   duration-hours: 48
+  # 1.5.2: одинаковые предметы — одной иконкой: сколько лотов и цены за штуку; клик открывает окно со всеми лотами этого предмета.
+  #   false — все лоты вперемешку, предметы повторяются; клик по повторяющемуся предмету открывает такое же окно.
+  #   Игрок может переключить вид для себя кнопкой в меню.
+  # 1.5.2: same items as one icon: how many lots and the prices per item; a click opens a window with all lots of that item.
+  #   false — all lots mixed, items repeat; a click on a repeated item opens the same window.
+  #   A player can switch the view for themselves with a button in the menu.
+  group-items: true
   bid-duration-hours: 24
   # Шаг ставки, % от текущей; ставка в последние anti-snipe-seconds продлевает торги
   # The bid step, % of the current bid; a bid in the last anti-snipe-seconds extends the auction
@@ -2458,9 +2552,6 @@ auction:
   # Цена от и до (0 — без ограничения) / Price from and to (0 — no limit)
   price-limits:
     dollars:
-      min: 1
-      max: 0
-    rubies:
       min: 1
       max: 0
   # Что нельзя продать и отправить посылкой / What can't be sold or sent as a parcel
@@ -2949,6 +3040,21 @@ menu:
       icon: DIAMOND
       color: "&6"
       symbol: "↗"
+    clan:
+      action: clan
+      icon: SHIELD
+      color: "&b"
+      symbol: "⚑"
+    privat-shop:
+      action: privat-shop
+      icon: NETHERITE_BLOCK
+      color: "&5"
+      symbol: "⛨"
+    dmarket:
+      action: dmarket
+      icon: AMETHYST_CLUSTER
+      color: "&d"
+      symbol: "◆"
     findshop:
       action: findshop
       icon: SPYGLASS
@@ -3532,6 +3638,62 @@ market:
     "group.vip": 30000
 
 # ============================================================================
+#  Донатный маркет / Donation market — 1.5.2
+# ============================================================================
+# Игроки продают вещи друг другу за донатную валюту: /dmarket — меню, /dmarket sell <цена> [кол-во] — выставить вещь из руки.
+# Аукцион /ah — за игровые деньги, маркет — за рубины. Рубиновые лоты, которые уже стояли на аукционе, сами оказались здесь.
+# У каждой карты свой маркет (вещи между картами не переходят). Почта общая с аукционом: /mail. Запрещённые вещи — auction.blacklist.
+# enabled: false — маркета нет; чтобы снова продавать за рубины на аукционе, допишите rubies в auction.currencies.
+# Кнопка: действие dmarket (dmarket:anarchy — маркет карты), голограмма: /ibholo create dmarket.
+# Players sell items to each other for the donation currency: /dmarket — a menu, /dmarket sell <price> [amount] — list the item in hand.
+# The auction /ah is for game money, the market is for rubies. Ruby lots that were on the auction are here now by themselves.
+# Every map has its own market (items don't cross maps). Mail is shared with the auction: /mail. Forbidden items — auction.blacklist.
+# enabled: false — no market; to sell for rubies on the auction again, add rubies to auction.currencies.
+# A button: the action dmarket (dmarket:anarchy — a map's market), a hologram: /ibholo create dmarket.
+donation-market:
+  enabled: true
+  command: dmarket
+  aliases: [rubymarket]
+  disabled-maps: [hub]
+  # валюты маркета / the market's currencies
+  currencies: [rubies]
+  duration-hours: 72
+  # 1.5.2: одинаковые предметы — одной иконкой: сколько лотов и цены за штуку; клик открывает окно со всеми лотами этого предмета.
+  #   false — все лоты вперемешку, предметы повторяются; клик по повторяющемуся предмету открывает такое же окно.
+  #   Игрок может переключить вид для себя кнопкой в меню.
+  # 1.5.2: same items as one icon: how many lots and the prices per item; a click opens a window with all lots of that item.
+  #   false — all lots mixed, items repeat; a click on a repeated item opens the same window.
+  #   A player can switch the view for themselves with a button in the menu.
+  group-items: true
+  listing-fee-percent: 0
+  # Налог с продажи, % (в казну) / Sale tax, % (to the treasury)
+  tax:
+    default: 5
+    "group.vip": 4
+    "group.vipplus": 3.5
+    "group.premium": 3
+    "group.deluxe": 2.5
+    "group.legend": 2
+    "group.ultra": 1
+  # Сколько лотов одновременно / How many lots at once
+  limits:
+    default: 5
+    "group.vip": 7
+    "group.vipplus": 9
+    "group.premium": 11
+    "group.deluxe": 13
+    "group.legend": 16
+    "group.ultra": 20
+  # Цена от и до (0 — без ограничения) / Price from and to (0 — no limit)
+  price-limits:
+    rubies:
+      min: 1
+      max: 0
+  # Объявлять в чате карты новые лоты дороже announce-from / Announce new lots above announce-from in the map's chat
+  announce: false
+  announce-from: 100
+
+# ============================================================================
 #  Магазины игроков: витрина и поиск / Player shops: showcase and search — 1.5.0
 # ============================================================================
 # Магазин — это по-прежнему табличка [Trade] на сундуке (раздел signs). Новое: товар парит над сундуком с ценой,
@@ -3987,3 +4149,51 @@ wipe-schedule:
       money: 1500
       commands: ["ibcase givekey %player% rare 1"]
       text: "{key:rare}"
+
+# ============================================================================
+#  Топ убийств и топ онлайна / Top kills and top playtime — 1.5.2
+# ============================================================================
+# У каждой карты свои: за день, неделю, с последнего вайпа и за всё время. Счёт идёт с установки 1.5.2.
+# /topkills [day|week|wipe|all] [карта] и /toponline — в чате. Голограммы: /ibholo create kills-top, /ibholo create online-top.
+# Весь сервер (все карты вместе): /ibholo create kills-top all, /topkills all server, %ibeco_kills_all_server%.
+# Награды — раздел top-rewards.activity. Скрыть себя из топов — право ibeconomy.top.exempt.
+# Плейсхолдеры: %ibeco_kills_day%, %ibeco_playtime_week% (day, week, wipe, all) — свои; %ibeco_topkills_week_1_name%,
+#   %ibeco_toponline_day_1_value% — место в топе. В конце можно добавить карту: %ibeco_kills_all_anarchy%.
+# Every map has its own: for the day, the week, since the last wipe and all time. Counting starts when 1.5.2 is installed.
+# /topkills [day|week|wipe|all] [map] and /toponline — in chat. Holograms: /ibholo create kills-top, /ibholo create online-top.
+# The whole server (every map together): /ibholo create kills-top all, /topkills all server, %ibeco_kills_all_server%.
+# Rewards — the top-rewards.activity section. To hide from the tops — the permission ibeconomy.top.exempt.
+# Placeholders: %ibeco_kills_day%, %ibeco_playtime_week% (day, week, wipe, all) — your own; %ibeco_topkills_week_1_name%,
+#   %ibeco_toponline_day_1_value% — a place in the top. A map may go at the end: %ibeco_kills_all_anarchy%.
+player-tops:
+  enabled: true
+  command: topkills
+  aliases: [killtop]
+  online-command: toponline
+  online-aliases: [playtop]
+  # где убийства и время не считаются / where kills and time don't count
+  disabled-maps: [hub]
+  # сколько мест показывать в чате / how many places to show in chat
+  size: 10
+  # тот же игрок снова засчитается не раньше чем через столько минут / the same victim counts again after this many minutes
+  same-victim-minutes: 30
+  # считать убийства игроков с того же IP (твинки) / count kills of players on the same IP (alts)
+  count-same-ip: false
+  # стоит без движения дольше стольких минут — время не идёт (0 — считать всегда) / AFK longer than this — time stops (0 — always count)
+  afk-minutes: 5
+
+# ============================================================================
+#  Шкала прогресса / Progress bar — 1.5.2
+# ============================================================================
+# Одна на весь плагин: задания, достижения, контракты, коллекции, сезонный пропуск, цели и голограммы.
+# Другие символы: ■ и □, █ и ░, ● и ○, | и |. Старый вид: full: "|", empty: "|", length: 20.
+# One for the whole plugin: quests, achievements, contracts, collections, the season pass, goals and holograms.
+# Other symbols: ■ and □, █ and ░, ● and ○, | and |. The old look: full: "|", empty: "|", length: 20.
+progress-bar:
+  full: "▰"
+  empty: "▱"
+  full-color: "&a"
+  empty-color: "&8"
+  length: 10
+  # показывать проценты рядом / show the percentage next to it
+  percent: true

@@ -190,6 +190,56 @@ items:
     hide-attributes: true
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] market"]
+  # 1.5.2: донатный маркет, топ убийств / the donation market, top kills
+  dmarket:
+    slot: 37
+    feature: dmarket
+    material: AMETHYST_CLUSTER
+    name: "&d&l{t:action-dmarket}"
+    lore:
+      - "{t:cmx-lore-dmarket}"
+      - ""
+      - "{t:cmx-click}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] dmarket"]
+  topkills:
+    slot: 43
+    feature: topkills
+    material: NETHERITE_SWORD
+    name: "&c&l{t:action-topkills}"
+    lore:
+      - "{t:cmx-lore-topkills}"
+      - ""
+      - "{t:cmx-click}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] topkills"]
+  # 1.5.2: клан и топ кланов / the clan and the clan top
+  clan:
+    slot: 47
+    feature: clan
+    material: SHIELD
+    name: "&b&l{t:action-clan}"
+    lore:
+      - "{t:cmx-lore-clan}"
+      - ""
+      - "{t:cmx-click}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] clan"]
+  clantop:
+    slot: 51
+    feature: clantop
+    material: GOLDEN_HELMET
+    name: "&6&l{t:action-clantop}"
+    lore:
+      - "{t:cmx-lore-clantop}"
+      - ""
+      - "{t:cmx-click}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] clantop"]
   findshop:
     slot: 33
     feature: findshop

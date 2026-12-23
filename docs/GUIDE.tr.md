@@ -37,7 +37,8 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **35. [Ücretli komutlar](#command-costs)** · **36. [Oy ödülleri](#votes)** | **37. [Otomatik denge](#auto-balance)** | **38. [Dupe takibi](#dupe-watch)** |
 | **39. [Başarımlar](#achievements)** · **40. [Koleksiyonlar](#collections)** | **41. [Sunucu kontratları](#contracts)** · **42. [Canlı müzayede](#live-auction)** | **43. [İstatistiklerim](#my-stats)** · **44. [Bağış mağazasından hediye](#gifts)** |
 | **45. [Kasalar fareyle](#case-editor)** · **46. [Ayar denetimi](#doctor)** | **47. [ShopGUI+ ve EconomyShopGUI mağazaları](#shop-import)** · **48. [Siteden yönetim ve Discord raporu](#web-manage)** | **49. [Planlı para sıfırlama](#wipe-schedule)** · **50. [Klasörlü dosyalar, hologramlar, placeholder'lar](#v151-files)** |
-| **51. [Tüm komutlar, yetkiler ve placeholder'lar](#all-lists)** | | |
+| **51. [Tüm komutlar, yetkiler ve placeholder'lar](#all-lists)** | **52. [Bağış pazarı, öldürme ve süre sıralaması, yazılar](#v152)** | **53. [Klanlar](#clan-system)** |
+| **54. [Tüm hologramlar ve komutları](#all-holograms)** | | |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -89,15 +90,11 @@ Tek bir ayar, `economy-provider`, **ana** para birimini kimin tuttuğuna karar v
 <a id="network"></a>
 ### Sunucu ağı (BungeeCord, Velocity)
 
-Tek bir sunucunun burada hiçbir şeye ihtiyacı yok. Ortak parası olan birden çok sunucu için:
+Tek sunucuya burada bir şey gerekmez. Haritalarınız farklı sunuculardaysa (hub birinde, Anarşi diğerinde) para, açık artırma, `/mail`, siparişler, sözleşmeler, canlı açık artırma, borsa fiyatları, hediyeler ve ödüller tek bir MySQL veritabanıyla ortak olabilir. Oyuncular hub'dan her haritanın açık artırmasına ve sözleşmelerine bakar, satın alır, teklif verir; eşya kendi haritasında bekler.
 
-1. Bir MySQL veya MariaDB veritabanı oluşturun.
-2. Her sunucuda: aynı bağlantıyla `storage.type: mysql`, `network.enabled: true` ve kendi `network.server-name` değeri.
-3. Her yerde aynı `currencies/` dosyaları ve `world-groups`.
-4. `network.run-global-tasks: true` **tam olarak bir** sunucuda — vergileri, piyangoyu, mevduatları ve kredi kontrollerini o yürütür.
-5. Yeniden başlatın. `/ibe info` "Network: on" gösterir.
+**[Adım adım ayrıntılı ağ kılavuzu](NETWORK.tr.md)**: MySQL nereden alınır, her sunucuya ne yazılır (hub, Anarşi ve Survival için hazır örnekler), eski veriler nasıl taşınır, nasıl kontrol edilir ve hatalar ne demektir.
 
-Her bakiye değişikliği veritabanında tek bir atomik komuttur; bu yüzden para kaybolmaz ve iki kez harcanmaz, iki sunucuda aynı anda bile. `sync: database` hiçbir şey gerektirmez, `sync: redis` anlıktır. Proxy'ye hiçbir şey kurulmaz. → [Ayarlar](CONFIG.tr.md#basics)
+Oyunda kontrol: `/ibe network` tüm sunucuları gösterir, `/ibe doctor` hataları bulur. → [CONFIG](CONFIG.tr.md#basics)
 
 ---
 
@@ -527,13 +524,13 @@ top-rewards:
 
 Oyuncu bir koruma bloğu koyar — etrafında sahibi oyuncu olan bir WorldGuard bölgesi oluşur (öncelik 10). `private-blocks.maps` içindeki her haritanın kendi ayarları ve dünyaları vardır; başka yerde blok sıradan bir bloktur.
 
-<p align="center"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="640"></a><br><sub>Her türden korumalar: sahip, boyut, kalplerle dayanıklılık, baskın karşıtı durum, numara</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="640"></a><br><sub>Her türden korumalar: sahip, boyut, kalplerle dayanıklılık, baskın karşıtı durum, numara</sub></p>
 
 ### Anarşi ve hayatta kalma
 
 | | Anarşi | Hayatta Kalma |
 |---|---|---|
-| Boyut | küp: 5×5×5 ... 31×31×31 | dünyanın tüm yüksekliği |
+| Boyut | küp: 5×5×5 ... 71×71×71 | dünyanın tüm yüksekliği |
 | Patlamalar | TNT içerideki blokları kırar (baskınlar) | içeride hiçbir şey kırılmaz |
 | Dayanıklılık | kalpler, yakındaki her patlama 1 götürür | yok — korumalar kalıcıdır |
 | Baskın uyarısı, kalkan, gizli koruma | açık | kapalı |
@@ -551,7 +548,9 @@ Blok merkezdir. `size` genişlik ve uzunluktur: blok artı her yöne `(size − 
 | altın | 7 | 3 | 3 + 1 + 3 | 7×7×7 |
 | elmas | 11 | 5 | 5 + 1 + 5 | 11×11×11 |
 | zümrüt | 15 | 7 | 7 + 1 + 7 | 15×15×15 |
-| netherit | 31 | 15 | 15 + 1 + 15 | 31×31×31 |
+| netherit | 71 | 35 | 35 + 1 + 35 | 71×71×71 |
+
+**1.5.2'den beri standart.** Demir, altın, elmas ve zümrüt bloklar satılmaz: üretilir, kazılır veya oyunculardan alınır. Netherit (71×71) yalnızca `/privat shop` içinde 20 yakuta alınır; üretilen blok normaldir. Haritalar `/ibe editor` → Özellikler → Özel alanlar: Anarchy / Survival ile açılıp kapanır. Dünya adları `worlds` içindedir.
 
 `height: 0` — ana kayadan gökyüzüne (hayatta kalma). Kendi boyut ve fiyatlarıyla kendi blok türlerinizi ekleyin. Yeni bir boyut yeni korumalara uygulanır.
 
@@ -575,13 +574,14 @@ Blok merkezdir. `size` genişlik ve uzunluktur: blok artı her yöne `(size − 
 |---|---|
 | `/privat shield 6` | baskın kalkanı: 6 saat boyunca patlamalar etkisiz (ücretli, kalkanlar arası bekleme) |
 | `/privat hide` | gizli koruma: hologramı ve bilgileri yalnızca üyeler görür (yakut karşılığı) |
+| `/privat holo off` · `on` | Bloğunuzun üstündeki yazıyı kaldır veya geri getir. `/privat holo` — satırları seçme penceresi (sahip, boyut, kalpler...) |
 | `/privat effects` | görünmezlik, direnç (yakut), acele, hız, yenilenme, gece görüşü (para) — korumanın içinde 1 saat |
 | `/privat add\|remove <oyuncu>` | üyeler |
 | `/phome [n]` · `/privat sethome` | kendi korumanıza ışınlanma (5 sn kıpırdamadan) |
-| `/privat shop` | koruma blokları satın al, örn. anarşi hub'ında |
+| `/privat shop` | koruma blokları satın al, örn. anarşi hub'ında. Hub'dan: harita seçin, blok o haritadaki `/mail` içinde bekler |
 | `/privat give <oyuncu> <tür>` | yönetici: koruma blokları ver |
 
-<p align="center"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="640"></a><br><sub>/privat shop · koruma menüsü · baskın kalkanı · giriş ve çıkış mesajı</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>Koruma mağazası · koruma menüsü · yazı satırları · klana aç · baskın kalkanı</sub></p>
 
 ### Hologram satırları
 
@@ -882,6 +882,8 @@ Her 7 günde Survival bakiyesinden 100$, Anarchy bakiyesinden 50$ ayrı ayrı ke
 Dahili (TextDisplay, hologram eklentisi gerekmez), istediğin kadar, her haritada. İstediğin yerde dur ve bir şablon seç.
 
 <a id="hologram-templates"></a>
+
+➡ [Tüm hologramlar ve komutları](#all-holograms)
 **Şablonlar** — `/ibholo templates` hepsini gösterir:
 
 | Şablon | Gösterir | Örnek |
@@ -1622,8 +1624,8 @@ Eşyayı eline al ve yaz:
 |---|---|
 | `/ah sell 500` | Eşya `currencies` içindeki ilk para birimiyle (dolar) 500'e `duration-hours` (48 saat) boyunca ilana konur. |
 | `/ah sell 500 32` | Elindeki yığından sadece 32 adet. |
-| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | Yakut karşılığı (`auction.currencies` içindeki herhangi bir para). |
-| `/ah bid 1000` · `/ah bid 10 rubies` | Teklifli açık artırma: başlangıç 1000, `bid-duration-hours` (24 saat) sürer. |
+| `/dmarket sell 40` · `/dmarket sell 40 16` | [Eldeki eşyayı yakutla sat](#donation-market) |
+| `/ah bid 1000` | Teklifli açık artırma: başlangıç 1000, `bid-duration-hours` (24 saat) sürer. |
 
 - **Fiyat** `price-limits.<para>.min` ile `max` arasında olmalı (`0` — sınırsız).
 - **İlan ücreti** `listing-fee-percent` (varsayılan 0) ilan verirken ve fiyat değişirken ödenir; hazineye gider.
@@ -1874,6 +1876,8 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 ## 22. Ana menü
 
 `/ibmenu` tüm özellikleri tek pencerede açar: banka, vadeli mevduat, para gönderme, geçmiş, mağaza, açık artırma, görevler, sezon kartı, kumarhane, top, günlük ödül, posta, emlak, döviz, kelle ödülleri, piyango. Üstte bakiye ve harita görünür; kapalı özelliklerin düğmeleri gizlenir. Menüde ayrıca: sigorta, ortak hesaplar, hedefler, /sell, etkinlikler, haritalar arası para, davetler, top ödülleri, şöhret salonu.
+
+<p align="center"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" alt="/ibmenu menüsü, iki sayfa" width="800"></a><br><sub><code>/ibmenu</code> menüsü, iki sayfa</sub></p>
 
 **Oyuncular ne görür**
 - **Sunucu ve istemci 1.21.6 veya daha yeni** — düğmeleri sütunlarda olan gerçek bir Minecraft penceresi (diyalog). **Para gönder** «Oyuncu adı» ve «Miktar» alanları ve **Onayla** düğmesi olan bir form açar. Kaynak paketi gerekmez.
@@ -3003,6 +3007,17 @@ contracts:
 - Süre doldu mu? Teslim edilen kısım ödenir (`pay-partial`). Yöneticinin durdurduğu kontrat da aynı şekilde ödenir.
 - Oyuncular: tıkla — 64 teslim et, Shift+tıkla — hepsi. `max-share-percent: 40` tek kişinin her şeyi yapmasını engeller.
 
+**Örnek: ilk getiren ödülü alır.** Bir yönetici Keskinlik V büyülü kitabı istiyor ve 50.000 veriyor:
+
+1. Envanterine tam olarak böyle bir kitap koy: bu yalnızca örnek, sende kalır.
+2. `/ibe editor` → Kontratlar → Yeni kontrat → envanterindeki kitaba tıkla.
+3. Miktar — Shift+tık → `1`. Saatleri, haritayı ve `50000` ödülünü gir.
+4. “Şimdi başlat”. Kitabı `/contracts` içinde ilk teslim eden tüm ödülü alır.
+
+Eşya birebir aynı olmalı: Keskinlik V yanında başka bir büyüsü olan kitap olmaz. Teslim edilen eşya kaybolur. Böyle bir eşya şablon olarak kaydedilemez, yalnızca hemen başlatılır.
+
+**Eşya sana mı gelsin ya da yakutla mı ödemek istiyorsun?** Bu bir [alım emri](#orders): örneği eline al ve `/orders create hand 1 100 rubies` yaz. 100 yakut senden alınır ve bekler; aynı eşyayı ilk getiren onları alır, eşya senin `/mail` kutuna gelir. Sıradan oyuncular da emir oluşturabilir.
+
 <a id="live-auction"></a>
 ## 42. Canlı müzayede: `/bid` (1.5.1)
 
@@ -3267,6 +3282,11 @@ Eklentinin tam listeleri tek yerde.
 | `/mail` · `/mail send <oyuncu> [not]` | `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Alım siparişleri: menü · oluştur · seninkiler · ara | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Grafikli borsa · al · sat | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | Klan sohbeti | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Bağış pazarı: yakutla eşya | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | Eldeki eşyayı yakutla sat | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | En çok öldürenler · en çok oynayanlar | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | Açık artırma fiyat geçmişi | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | Haritanda dükkân bul · dükkânların | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Sınırın ve sandıkların · sandık veya asa al | `ibeconomy.sellchest` |
@@ -3295,9 +3315,11 @@ Eklentinin tam listeleri tek yerde.
 | `/rubies give\|take\|set <oyuncu> <miktar>` | Ek para birimi için aynısı |
 | `/ibeconomy reload` | Yapılandırmayı, para birimlerini ve metinleri yeniden yükle |
 | `/ibeconomy info` · `currencies` · `groups` | Durum, para birimi listesi, harita listesi |
+| `/ibeconomy network` | Ağ: hangi sunucular çalışıyor |
 | `/ibeconomy reset <para birimi> <harita\|all> <miktar> [--force]` | Bir haritada para birimini wipe et. Korumalı para birimleri `--force` ister |
 | `/ibeconomy startbalance <para birimi> <harita> <miktar\|default>` | Bir haritadaki yeni oyuncuların başlangıç bakiyesi |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Bakiyeleri içe aktar (CMI, XConomy ve TNE SQLite veritabanlarından) |
+| `/ibeconomy import sqlite` | `data.db` içindeki her şeyi MySQL'e taşı |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Kontrat veya canlı müzayede başlat/durdur; başarımları sıfırla |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Ayarları denetle; ekonomi raporu; mağaza aktar |
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
@@ -3312,8 +3334,10 @@ Eklentinin tam listeleri tek yerde.
 | `/treasury` · `give <oyuncu> <miktar> [para birimi] [harita]` · `take <miktar> [para birimi] [harita]` · `add <miktar> [para birimi] [harita]` | Sunucu hazinesi |
 | `/toprewards` | Sıralama ödülleri: dönemler, ödüller, kalan süre |
 | `/toprewards payout <dönem>` | Sıralama ödüllerini şimdi ver ve yeni dönem başlat |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Konmuş NPC, kasa ya da heykelin yazısı |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Her klanı yönetme |
 | `/privat` · `info` · `add\|remove <oyuncu>` · `list` · `view` · `menu` · `toggle` | Blokla koruma |
-| `/privat repair` · `upgrade` · `shield <saat>` · `hide` · `effects` · `shop` · `sethome` | Koruma: onarım, kalkan, gizli, efektler, mağaza |
+| `/privat repair` · `upgrade` · `shield <saat>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Koruma: onarım, kalkan, gizli, efektler, mağaza |
 | `/phome [n]` · `/privat home [n]` | Korumana ışınlan |
 | `/privat give <oyuncu> <tür> [miktar]` · `delete` · `list <oyuncu>` · `cleanup [180] [map] [confirm]` | Yönetici: korumalar |
 | `/lottery draw` | Piyangoyu şimdi çek |
@@ -3400,6 +3424,10 @@ Eklentinin tam listeleri tek yerde.
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | herkes | 1.2.0 oyuncu komutları ve kazanç |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | herkes | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | herkes | `/clan`, `/cc` — klanlar ve klan sohbeti |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — her klanı yönetme, klan sohbetlerini okuma |
+| `ibeconomy.dmarket` | herkes | `/dmarket` — bağış pazarı |
+| `ibeconomy.playertops` | herkes | `/topkills`, `/toponline` — öldürme ve süre sıralaması |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | herkes | korumalar, `/phome` |
 | `ibeconomy.privat.admin` | op | ver, sil, her korumayı aç ve kır |
@@ -3483,6 +3511,12 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_crash_multiplier[_<harita>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: çarpan, durum, oyuncu, başlangıca saniye; son sonuçlar |
 | `%ibeco_roulette_left[_<harita>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Rulet: dönüşe saniye, oyuncu; son sayılar, son sayı ve renk |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | İlanların · limitin |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Seçilen stilde klan etiketi; sonrasında boşlukla; renksiz |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Klanın adı, rolü, seviyesi, üyeleri, çevrimiçi, XP, yeri, öldürmeleri, yakutları |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`; sonda harita veya `all` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Bağış pazarındaki ilanlarınız · sınırınız · haritadaki ilanlar (sonda harita varsa onunki, `all` — hepsi) |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Öldürmeleriniz ve süreniz: `day`, `week`, `wipe`, `all` (sona harita eklenebilir) |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Sıralamadaki yer: ad ya da değer (sona harita eklenebilir) |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Postadaki eşyalar · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | Haritandaki ilanlar · tüm haritalarda |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Görevler yapılan · verilen (gün, hafta) |
@@ -3509,6 +3543,548 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 
 </details>
+
+---
+
+---
+
+---
+
+---
+
+---
+
+<a id="v152"></a>
+## 52. Bağış pazarı, öldürme ve süre sıralaması, yazılar (1.5.2)
+
+<a id="donation-market"></a>
+### Bağış pazarı: `/dmarket`
+
+Oyuncular eşyalarını birbirine bağış parasıyla (yakut) satar. Müzayede `/ah` oyun parasıyla kalır, fiyatlar karışmaz.
+
+```
+/dmarket
+/dmarket sell 50
+/dmarket sell 50 16
+/dmarket my
+/ibholo create dmarket
+/ibholo create button dmarket
+```
+
+Yalnızca sabit fiyat, teklif yok. Her haritanın kendi pazarı var: eşyalar haritalar arasında geçmez. Alınan ve satılmayan eşyalar `/mail` içinde bekler. Müzayededeki yakutlu ilanlar buraya kendiliğinden taşınır. Müzayedede yeniden yakutla satmak için: `donation-market.enabled: false` ve `auction.currencies` içine `rubies`.
+
+**Aynı eşyalar yığılmaz.** Her eşya bir kez, ilan sayısı ve tane fiyatıyla görünür. Tıklayınca o eşyanın farklı oyunculardan tüm ilanları açılır; Geri aynı sayfaya döndürür. `auction` ya da `donation-market` içinde `group-items: false` tüm ilanları karışık gösterir, tekrarlanan eşyaya tıklamak aynı pencereyi açar. Oyuncu görünümü kendisi için menüdeki düğmeyle değiştirebilir.
+
+<p align="center"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" alt="Bağış pazarı: menü, hologram ve düğme" width="800"></a><br><sub>Bağış pazarı: menü, hologram ve düğme</sub></p>
+
+<a id="player-tops"></a>
+### En çok öldürenler ve en çok oynayanlar
+
+Her harita kendini sayar: bugün, bu hafta, son wipe'tan beri ve tüm zamanlar. Sayım 1.5.2 kurulunca başlar.
+
+```
+/topkills
+/topkills week
+/toponline day anarchy
+/ibholo create kills-top
+/ibholo create online-top anarchy
+```
+
+Sayılmaz: 30 dakika içinde aynı kurban, aynı IP'deki oyuncular, 5 dakikadan uzun AFK, hub. Hepsi `player-tops` içinde ayarlanır.
+
+**Tüm sunucu.** Harita yerine `all` yazın, hologram tüm haritaları birleştirir: tüm zamanların öldürme ve süresini wipe sıfırlamaz; para, tüm haritalardaki şu anki toplamdır, sıfırlanan harita ondan çıkar. Tüm sunucunun şöhret salonu, bir oyuncunun tüm haritalardaki tüm sezonlarda kaç kez 1., 2. ve 3. olduğunu sayar. Ödüller harita başına kalır. Yer tutucular: harita yerine `server` (`%ibeco_kills_all_server%`), `%ibeco_hof_all_1_name%`, `%ibeco_hof_all_1_value%`, `%ibeco_season_all%`.
+
+```
+/ibholo create kills-top all
+/ibholo create online-top all
+/ibholo create top all
+/ibholo create halloffame all
+/baltop all
+/topkills all server
+/halloffame all
+```
+
+<a id="activity-rewards"></a>
+### Bu sıralamaların ödülleri
+
+Gün (gece yarısı), hafta (pazarı pazartesiye bağlayan gece) ve haritanın wipe sonu için: zamanlanmış ya da `/ibe reset` ile. İlk üç kazanır; hologram pano birincilik ödülünü gösterir ve ayarlarla değişir.
+
+```yaml
+top-rewards:
+  activity:
+    enabled: true
+    day:
+      currency: ""
+      kills: [10000, 5000, 2500]
+      online: [15000, 7500, 3500]
+    week:
+      currency: rubies
+      kills: [40, 20, 10]
+      online: [45, 25, 15]
+    wipe:
+      currency: rubies
+      kills: [1000, 500, 250]
+      online: [1500, 750, 350]
+```
+
+```
+/ibholo create awards
+/toprewards
+/toprewards payout activity-day
+```
+
+**Eski sürümden mi güncellediniz?** Bu ödüller önce kapalıdır, eklenti siz olmadan yakut dağıtmasın diye. Tutarları kontrol edin, `top-rewards.activity.enabled: true` yapın ve `/ibe reload` yazın (ya da `/ibe editor` → Özellikler).
+
+<p align="center"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" alt="Ödül panosu, oynama süresi, şöhret salonu, klan sıralamaları" width="800"></a><br><sub>Ödül panosu, oynama süresi, şöhret salonu, klan sıralamaları</sub></p>
+
+<a id="labels"></a>
+### NPC, kasa ve heykel üstü yazılar
+
+Her yazı değiştirilebilir ya da gizlenebilir, çoktan konmuş NPC'de bile. Yazısız da her şey çalışır. Adlar: `/ibtrader list`, `/ibcase list`, `/ibstatue list`.
+
+```
+/ibtrader holo miner off                      # NPC üstünde hiçbir şey yok
+/ibtrader holo miner name                     # yalnızca ad
+/ibtrader holo miner height 0.5               # daha yukarı (eksiyle aşağı)
+/ibtrader holo miner scale 1.3                # daha büyük
+/ibtrader holo miner background #A0103010     # kendi arka planı; none — yok
+/ibtrader holo miner text &6&lORE\n&7SELL ME  # kendi metni, \n — yeni satır
+/ibtrader holo miner default                  # yeniden normal görünüm
+/ibcase holo spawn off
+/ibstatue holo anarchy height 0.3
+```
+
+Hepsi birden: ad yerine `all`. Kasa ve heykellerde aynı ayarlar var (`name` hariç): `on`, `off`, `height`, `x`, `z`, `scale`, `background`, `width`, `text`, `default`. Kasa düzenleyicide tabelalı bir düğme var. Satıcılarda `/ibholo set` ayarlarının hepsi de çalışır: `icon`, `padding`, `facing`, `line-spacing`...
+
+<a id="progress-bar"></a>
+### İlerleme çubuğu
+
+`▰▰▰▰▰▰▱▱▱▱ 60%` — Her yerde aynı: görevler, başarımlar, sözleşmeler, koleksiyonlar, sezon bileti, hedefler ve hologramlar. Simgeler, renkler ve uzunluk `progress-bar` içinde.
+
+<a id="clan-system"></a>
+## 53. Klanlar (1.5.2)
+
+Oyuncular klanlarda birleşir. Klan tüm sunucu için tektir: üyeler, roller, seviye ve yakutlar ortaktır. Kasa, depo ve evler her haritada ayrıdır, bu yüzden para ve eşya haritalar arasında geçmez.
+
+Klanlar bütün olarak açılır veya kapatılır: `config.yml` içinde `clan-system.enabled` ya da `/ibe editor` → Özellikler → Klanlar. Geri kalan her şey (fiyatlar, roller, seviyeler, etiketler, wipe) `clans/clans.yml` dosyasındadır; sonra `/ibe reload`.
+
+> [!NOTE]
+> **Sunucuda başka bir klan eklentisi mi var?** SimpleClans, UltimateClans, Towny, Factions, Lands ve benzerleriyle kendi klanlarımız kendiliğinden kapalı kalır, `/clanbank` eskisi gibi o eklentiyle çalışır. Yine de kendi klanları kullanmak için: `clan-system.provider: own`.
+
+### Nasıl başlanır
+
+```
+/clan create Wolves WOLF                # klan kur: ad, sonra kısa etiket
+/clan list                              # bir klan bul ve katıl
+/clan invite Steve                      # oyuncu davet et
+/clan accept                            # kim katılmak istiyor
+/clan                                   # menü: her şey burada
+/cc Hello!                              # klana tek mesaj; yalnızca `/cc` — tüm mesajlar oraya gider
+/clan home · /clan sethome              # klan evine ışınlan / evi ayarla
+/clan transfer · leave · disband        # klanı devret / ayrıl / dağıt
+```
+
+<p align="center"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" alt="Klan menüsü, depo ve banka" width="800"></a><br><sub>Klan menüsü, depo ve banka</sub></p>
+
+<a id="clan-first-steps"></a>
+### İlk klanınız, adım adım
+
+1. Bir oyun haritasına gidin (hub değil) ve `/clan create Wolves WOLF` yazın. Önce ad, sonra kısa etiket. Bu haritanın 10 000 $ parasına mal olur.
+2. Arkadaşınızı davet edin: `/clan invite Steve`. O da `/clan join Wolves` yazar. Diğerleri sizi `/clan list` içinde bulup istek gönderir; `/clan` → İstekler bölümünde görünür.
+3. Bankaya para yatırın: `/clan bank deposit 1000`. Para bu haritada kalır.
+4. Klan evinin olacağı yerde durun ve `/clan sethome` yazın. Artık herkes `/clan home` kullanabilir.
+5. Depoyu `/clan chest` ile açın ve eşyaları normal sandık gibi koyun.
+6. `/clan bank rubies 100` ile yakut yatırın, sonra `/clan tag` içinde renk seçin. Etiket TAB ve sohbet için hazır.
+
+<a id="clan-menu"></a>
+### `/clan` menüsünün tüm düğmeleri
+
+| | |
+|---|---|
+| **Klan (üstteki simge)** | Lider, rolünüz, seviye, XP ve sıralamadaki yer |
+| **Üyeler** | Klanda ve çevrimiçi olanlar. Lider oyuncuya tıklar: rol değiştir, lider yap, at |
+| **Klan bankası** | Yatır, çek, haftalık aidat, kazanç yüzdesi, günlük |
+| **Klan deposu** | Bu haritanın ortak sandığı |
+| **Klan evi** | Sol tık: ışınlan. Sağ tık: buraya kur. Shift ile: ikinci ev |
+| **Klan seviyeleri** | Her seviyenin verdiği şeyler ve XP kaynakları |
+| **Etiket ve süsler** | Etiket stili, klan simgesi, yeni ad, ikinci ev, hepsi yakutla |
+| **Klan sıralamaları** | Seviye, para ve öldürmeye göre |
+| **Klan sohbeti** | Sohbetinizi klana ve geri çevirir, `/cc` ile aynı |
+| **İstekler** | Sol tık: katılmak isteyenler. Sağ tık: oyuncu davet et |
+| **Klan ayarları** | Katılma şekli, açıklama, üyeler arası hasar, roller ve izinler, günlük |
+
+### Roller
+
+| | Yardımcı | Subay | Üye | Çaylak |
+|---|:---:|:---:|:---:|:---:|
+| Depodaki eşyaları taşıma | ✔ | ✔ | ✔ | — |
+| Davet ve kabul | ✔ | ✔ | — | — |
+| Alt rolleri atma | ✔ | ✔ | — | — |
+| Kasadan para çekme | ✔ | ✔ | — | — |
+| Klan evini ayarlama | ✔ | — | — | — |
+| Klan ayarları | ✔ | — | — | — |
+| Alt rolleri değiştirme | ✔ | — | — | — |
+| `withdraw-per-day` | 50 000 $ | 5 000 $ | 0 $ | 0 $ |
+
+Lider kendi klanı için rol adlarını, yetkileri ve günlük sınırları değiştirebilir: `/clan settings` → Roller. Çaylak 3 günde üye olur.
+
+```
+/clan role Steve officer
+/clan kick Steve
+```
+
+### Seviyeler
+
+| Seviye | Gereken XP | Üye | Depo | Harita başına kasa sınırı |
+|---|---|---|---|---|
+| 1 | 0 | 5 | 9 | 250 000 $ |
+| 2 | 1 000 | 7 | 18 | 500 000 $ |
+| 3 | 3 000 | 10 | 27 | 1 000 000 $ |
+| 4 | 7 000 | 12 | 36 | 2 000 000 $ |
+| 5 | 15 000 | 15 | 45 | 4 000 000 $ |
+| 6 | 30 000 | 20 | 54 | 10 000 000 $ |
+
+XP görevlerden, öldürmelerden, satışlardan, cevherden, yaratıklardan ve oyun süresinden gelir; oyuncu başına günde en çok 100. Aynı IP'deki birkaç oyuncu bir sayılır. Wipe seviyeyi sıfırlamaz.
+
+<a id="clan-bank"></a>
+### Kasa
+
+Para, bulunduğunuz haritada konur ve çekilir. Her rolün günlük sınırı vardır, tüm hareketler günlükte görünür. Çekilen para `/pay` sınırına sayılır.
+
+```
+/clan bank
+/clan bank deposit 1000
+/clan bank withdraw 1000
+/clan bank pay Steve 500
+/clan bank fee 200
+/clan bank percent 5
+/clan bank log
+```
+
+Lider bir haritada haftalık aidat ve kazançtan yüzde (0–10%) belirleyebilir. Yüzde, katılmadan önce görünür.
+
+### Klan yakutları
+
+Her üye yakut koyabilir ama **kimse geri alamaz**, lider bile. Etiket stilleri, klan simgesi, yeni ad ve ikinci ev bunlarla alınır. Klan dağıtılırsa kalan, verenlere döner.
+
+```
+/clan bank rubies 100
+/clan tag
+/clan rename Wolves WOLF
+```
+
+### Depo
+
+Her haritada ayrı, ortak bir sandık. Biri eşya taşırken diğerleri yalnızca bakabilir, böylece eşya çoğalmaz. Günlük, kimin ne koyup aldığını gösterir. Banknot ve kasa anahtarı konulamaz.
+
+```
+/clan chest
+```
+
+<a id="clan-privat"></a>
+### Özel alanınızı klana açın
+
+Özel alanınızda durun, menüsünü açın ve klan düğmesine tıklayın. Bir tablo açılır: üstte oyuncu adlarıyla klan rolleri, solda eylemler — kapılar, sandıklar, inşa. Yeşil izinli, kırmızı yasaktır; tıklama değiştirir. Role tıklamak tüm sütunu, eyleme tıklamak tüm satırı değiştirir. Sandıklar yasaksa o rol onları kıramaz da. Klandan çıkan erişimini hemen kaybeder. Alan sizin kalır. Bloğunuzun durduğu yerde çalışır, klan evinde değil.
+
+<p align="center"><a href="images/gallery/1.5.2-clan-privat.png"><img src="images/gallery/1.5.2-clan-privat.png" alt="Yeşil: izinli, kırmızı: yasak, her rol için ayrı" width="480"></a><br><sub>Yeşil: izinli, kırmızı: yasak, her rol için ayrı</sub></p>
+
+```
+/privat clan
+/privat clan doors
+/privat clan chests officer
+/privat clan build
+/privat clan off
+```
+
+`doors` / `chests` / `build` / `off` — yalnızca kapılar / sandıklar da / her şey / kapat
+
+<a id="clan-tags"></a>
+### Klan etiketleri
+
+<p align="center"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" alt="Etiket stilleri, klan simgesi ve sohbetteki sıralama" width="800"></a><br><sub>Etiket stilleri, klan simgesi ve sohbetteki sıralama</sub></p>
+
+Lider stili `/clan tag` ile seçer. Satın alınan stil sonsuza dek kalır.
+
+| id | | `format` | `price` |
+|---|---|---|---|
+| `plain` | Sade | `&8[&f%tag%&8]` | 0 |
+| `green` | Yeşil | `&8[&a%tag%&8]` | 0 |
+| `blue` | Mavi | `&8[&b%tag%&8]` | 0 |
+| `red` | Kırmızı | `&8[&#FF0000%tag%&8]` | 0 |
+| `yellow` | Sarı | `&8[&e%tag%&8]` | 0 |
+| `orange` | Turuncu | `&8[&#FF8800%tag%&8]` | 50 |
+| `pink` | Pembe | `&8[&#FF6EC7%tag%&8]` | 50 |
+| `purple` | Mor | `&8[&#A020F0%tag%&8]` | 50 |
+| `lime` | Misket limonu | `&8[&#7CFF00%tag%&8]` | 50 |
+| `navy` | Koyu mavi | `&8[&#3B5BFF%tag%&8]` | 50 |
+| `gold` | Altın | `&8[{gradient:#FFE29A,#FFB300}%tag%&8]` | 100 |
+| `fire` | Ateş | `&8[{gradient:#FFD166,#FF3D00}%tag%&8]` | 100 |
+| `ocean` | Okyanus | `&8[{gradient:#67E8F9,#2563EB}%tag%&8]` | 100 |
+| `emerald` | Zümrüt | `&8[{gradient:#BBF7D0,#16A34A}%tag%&8]` | 100 |
+| `amethyst` | Ametist | `&8[{gradient:#F0ABFC,#7C3AED}%tag%&8]` | 100 |
+| `ruby` | Yakut | `&8[{gradient:#FF8A8A,#C00000}%tag%&8]` | 100 |
+| `sunset` | Gün batımı | `&8[{gradient:#FFB347,#FF3E8A}%tag%&8]` | 100 |
+| `candy` | Şeker | `&8[{gradient:#FF9AD5,#9AD5FF}%tag%&8]` | 100 |
+| `ice` | Buz | `&8[{gradient:#FFFFFF,#38BDF8}%tag%&8]` | 100 |
+| `toxic` | Zehirli | `&8[{gradient:#EAFF00,#2ECC40}%tag%&8]` | 100 |
+| `silver` | Gümüş | `&8[{gradient:#FFFFFF,#8A8A8A}%tag%&8]` | 100 |
+| `rainbow` | Gökkuşağı (hareketli) | `&8[{wave:#FF5A5A,#FFD93D,#4ADE80,#38BDF8,#C084FC}%tag%&8]` | 200 |
+| `shine` | Parıltı (hareketli) | `&8[{wave:#FFC93C,#FFF7D1}%tag%&8]` | 200 |
+| `redrun` | Kırmızı (hareketli) | `&8[{wave:#FF0000,#FF9A9A}%tag%&8]` | 200 |
+| `lava` | Lav (hareketli) | `&8[{wave:#FF0000,#FF8800,#FFD93D}%tag%&8]` | 200 |
+| `wave` | Deniz dalgası (hareketli) | `&8[{wave:#67E8F9,#2563EB}%tag%&8]` | 200 |
+| `poison` | Zehir (hareketli) | `&8[{wave:#EAFF00,#2ECC40}%tag%&8]` | 200 |
+| `neon` | Neon (hareketli) | `&8[{wave:#FF00C8,#00E5FF}%tag%&8]` | 200 |
+| `galaxy` | Galaksi (hareketli) | `&8[{wave:#7C3AED,#F0ABFC,#38BDF8}%tag%&8]` | 200 |
+
+**Kendi stiliniz.** `clans/clans.yml` içindeki `tag-styles` bölümünde bir satırı kopyalayın, id, `name`, `format` ve `price` değerlerini değiştirin, sonra `/ibe reload`. `%tag%` etiketin kendisidir.
+
+`&a` ve `&#FF8800` — renk, `{gradient:#FFE29A,#FFB300}` — renk geçişi, `{wave:#FF5A5A,#38BDF8}` — akan renk (TAB ve hologramlarda). Sohbette gönderilen satır hareket etmez, ama her yeni mesajda renkler farklıdır.
+
+```yaml
+tag-styles:
+  mint: {name: "&aMint", format: "&8[{gradient:#D9FFF0,#34D399}%tag%&8]", price: 50}
+```
+
+<a id="clan-placeholders"></a>
+**TAB, sohbet ve hologramlar için yer tutucular**
+
+| | |
+|---|---|
+| `%ibeco_clan_tag%` | seçilen stilde etiket, klan yoksa boş |
+| `%ibeco_clan_tag_%` | sonrasında boşluk olan etiket — takma adın hemen önüne koyun |
+| `%ibeco_clan_tag_plain%` | renksiz etiket |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` | klan adı ve oyuncunun rolü |
+| `%ibeco_clan_level%` · `%ibeco_clan_xp%` · `%ibeco_clan_place%` | seviye, XP, klanlar arasındaki yer |
+| `%ibeco_clan_members%` · `%ibeco_clan_online%` · `%ibeco_clan_kills%` | üyeler, çevrimiçi, öldürülen oyuncular |
+| `%ibeco_clan_balance_formatted%` · `%ibeco_clan_rubies%` | oyuncunun bulunduğu haritanın kasası; klan yakutları |
+| `%ibeco_clantop_money_1_name%` · `_tag%` · `_value%` · `%ibeco_clantop_kills_1_name_anarchy%` | sıralamada 1. yer: `level`, `money`, `kills`; sonda harita veya `all` |
+
+<a id="clan-tab-chat"></a>
+### TAB ve sohbette etiket, adım adım
+
+1. PlaceholderAPI kurun. Başka bir şey indirmek gerekmez: IB Economy yer tutucularını kendisi ekler.
+2. **TAB:** `plugins/TAB/groups.yml` dosyasını açın, aşağıdaki satırları yazın ve `/tab reload` çalıştırın. Rütbelerin LuckPerms öneki varsa ikisini de bırakın: önce rütbe, sonra klan.
+
+   ```yaml
+   _DEFAULT_:
+     tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+     tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+   ```
+
+3. **CMI:** `plugins/CMI/Settings/Chat.yml` dosyasını açın. `%ibeco_clan_tag_%` ifadesini `GeneralFormat` içinde ve `GroupFormat` altındaki her satırda `{displayName}` öncesine koyun, sonra `/cmi reload`. Yalnızca etiketi ekleyin, satırınızın geri kalanı aynı kalsın:
+
+   ```yaml
+   GeneralFormat: '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   GroupFormat:
+     '1': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+     '2': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   ```
+
+   Etiket yalnızca `GeneralFormat` içindeyse `GroupFormat` gruplarındaki oyuncularda görünmez. En sık yapılan hata budur.
+4. **Sohbet eklentisi yoksa:** `clans/clans.yml` içinde `tag.in-chat: true` yapın ve `/ibe reload` çalıştırın. CMI veya başka bir sohbet eklentisi varsa `false` kalsın, yoksa etiket iki kez çıkabilir.
+5. **Kontrol:** `/papi parse me %ibeco_clan_tag_%` etiketinizi göstermelidir. Klansız oyuncuda boştur, fazladan boşluk olmaz.
+
+### Klan sıralamaları
+
+Seviye, kasa ve öldürmeye göre. Harita yerine `all` — tüm sunucu.
+
+```
+/clan top level
+/clan top money anarchy
+/clan top kills all
+/ibholo create clans-top
+/ibholo create clans-money anarchy
+/ibholo create clans-kills all
+/ibholo create button clan
+```
+
+### Wipe ne yapar
+
+Bir haritanın wipe'ı (`/ibe reset` veya zamanlanmış) klanın o haritadaki kasasını, deposunu ve evlerini sıfırlar. Deponun kopyası `backups/clans` içinde kalır. Klan, seviye, yakutlar ve alışverişler kalır, diğer haritalar etkilenmez. Hepsi `wipe` bölümünde ayarlanır.
+
+<a id="clan-config"></a>
+### `clans/clans.yml` içinde neler değiştirilebilir
+
+| | | |
+|---|---|---|
+| `create.price` | `10000` | yeni klanın fiyatı (0 ücretsiz) |
+| `rejoin-hours` | `24` | ayrılan oyuncunun başka klana girebilmesi için geçecek saat |
+| `novice-days` | `3` | çaylağın üye olması için geçecek gün |
+| `roles.<role>.withdraw-per-day` | `50000 / 5000 / 0 / 0` | bir rolün bankadan günlük çekebileceği tutar |
+| `levels` | `6` | her seviyenin XP, üye yeri, depo gözü ve banka tavanı |
+| `xp.daily-limit-per-player` | `100` | bir oyuncunun günde en fazla getirdiği XP |
+| `bank.fee.max`, `bank.percent.max` | `100000, 10` | liderin koyabileceği en yüksek aidat ve yüzde |
+| `friendly-fire.protect` | `true` | `true`: üyeler birbirine zarar veremez |
+| `rubies.rename-price`, `icon-price`, `second-home-price` | `100, 50, 150` | yakut fiyatları: yeni ad, simge, ikinci ev |
+
+`/ibe reload`
+
+<a id="clan-help"></a>
+### Bir şey çalışmıyorsa
+
+| | |
+|---|---|
+| Depo "Yalnızca görüntüleme" | Yaratıcı moddasınız, rolünüz yalnızca bakabilir veya depo şu an başka üyede açık |
+| Etiket TAB'da var, sohbette yok | `GroupFormat` altındaki her satıra ekleyin, yukarıya bakın |
+| Sohbette `%ibeco_clan_tag_%` yazısı görünüyor | PlaceholderAPI kurulu değil |
+| Akan etiket sohbette hareket etmiyor | Minecraft böyledir: gönderilen satır değişmez. TAB, menü ve hologramlarda akar |
+| "Kendi özel alanınızda durun" | Bloğunuzun durduğu yerde durun. Klan evi yalnızca ışınlanma noktasıdır |
+
+### Yöneticiler için
+
+`/clanadmin` her klanla çalışır: kasa, depo ve günlüğe bakma, yeniden adlandırma, lider değiştirme, dondurma (hiçbir şey alınamaz), silme.
+
+```
+/clanadmin list
+/clanadmin info WOLF
+/clanadmin vault WOLF anarchy
+/clanadmin bank WOLF add 1000 anarchy
+/clanadmin rename WOLF Wolves WLF
+/clanadmin leader WOLF Steve
+/clanadmin xp WOLF 500
+/clanadmin freeze WOLF
+/clanadmin delete WOLF
+/clanadmin spy
+```
+
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — klan verileri; yalnızca `clans.yml` düzenlenir.
+
+---
+
+<a id="all-holograms"></a>
+## 54. Tüm hologramlar ve komutları
+
+Komutu kopyalayın, hologramın duracağı yere geçin ve gönderin. `ibeconomy.holo` gerekir. Oyunda: `/ibholo templates`.
+
+**Harita nasıl seçilir.** Hepsi için tek örnek, öldürme sıralaması:
+
+```
+/ibholo create kills-top                # haritanın kendisindesiniz: o haritayı gösterir
+/ibholo create kills-top anarchy        # hub'dasınız: sona harita adını ekleyin
+/ibholo create kills-top all            # tüm sunucu birden (para, öldürme, süre ve klan sıralamaları, şöhret salonu)
+```
+
+`<...>` içindeki kelimeleri kendinizinkilerle değiştirin.
+
+| Komut | Ne gösterir |
+|---|---|
+| `/ibholo create top` | en zenginler (tıkla — sıralama menüsü) |
+| `/ibholo create week` | haftanın en çok kazananları |
+| `/ibholo create day` | günün en çok kazananları |
+| `/ibholo create tops` | tüm zamanlar, hafta ve gün sıralamaları arasında geçer |
+| `/ibholo create mine <maden adı>` | bir maden: kalan maden, yenilenme sayacı |
+| `/ibholo create goal <hedef kimliği>` | bir sunucu hedefi: ilerleme çubuğu, toplanan ve kalan |
+| `/ibholo create lottery` | piyango ikramiyesi ve çekiliş sayacı (tıkla — bilet al) |
+| `/ibholo create casino` | kumarhanenin en çok kazananları (tıkla — kumarhane menüsü) |
+| `/ibholo create coinflip` | açık yazı tura bahisleri ve en büyüğü (tıkla — pano) |
+| `/ibholo create jackpot` | bir haritanın jackpot kasası, oyuncuları ve sayacı (tıkla — katıl) |
+| `/ibholo create crash` | güncel crash çarpanı ve son sonuçlar (tıkla — oyna) |
+| `/ibholo create roulette` | rulet sayacı ve son renkler (tıkla — bahis) |
+| `/ibholo create toprewards` | haftalık ve aylık sıralama ödülleri, ödemeye kalan süre |
+| `/ibholo create halloffame` | bir haritanın son sezonunun ilk 3'ü |
+| `/ibholo create clans-top` | seviyeye göre klanlar, tüm sunucu (tık — klan sıralaması) |
+| `/ibholo create clans-money` | haritanın veya sunucunun (all) en zengin klanları |
+| `/ibholo create clans-kills` | haritada veya sunucuda (all) öldürmeye göre klanlar |
+| `/ibholo create halloffame-server` | tüm sunucunun şöhret salonu: en çok 1., 2., 3. |
+| `/ibholo create bounties` | en yüksek kafa ödülleri |
+| `/ibholo create treasury` | sunucu hazinesindeki para |
+| `/ibholo create economy` | harita ekonomisi: tüm para, en zengin, bugün kazanılan |
+| `/ibholo create exchange` | döviz kurları |
+| `/ibholo create realty` | satılık evler (tıkla — ev seç) |
+| `/ibholo create event <tarih ve saat> <başlık>` | bir etkinliğe geri sayım |
+| `/ibholo create info <başlık>` | kendi satırlarınızla bir bilgi panosu |
+| `/ibholo create balance` | her haritadaki ve bankadaki paran — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create daily` | günlük ödül serin (tıkla — al) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create welcome` | oyuncunun adı ve parasıyla bir karşılama — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create shop` | bağış mağazası (haritayla — o haritanın mağazası) |
+| `/ibholo create shop-vip` | shops/shop.yml VIP mağazası (tıkla — shop:vip) |
+| `/ibholo create shop-legend` | shops/shop.yml Legend mağazası (tıkla — shop:legend) |
+| `/ibholo create shop-mixed` | shops/shop.yml herkes için mağaza, bazı ürünler rütbelere özel (tıkla — shop:mixed) |
+| `/ibholo create auction` | açık artırma (haritayla — o haritanınki, hub'da bile; tık — /ah) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create quests` | oyuncunun haritasının veya verilen haritanın görevleri (tık — /quests) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create pass` | oyuncunun haritasının veya verilen haritanın sezon kartı (tık — /pass) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create quests-top` | haritanın bu ay görevlerde en iyi oyuncuları (haritayla — o harita; tık — görevleri) |
+| `/ibholo create auction-top` | haritanın bu ay açık artırmadaki en iyi satıcıları (haritayla — o harita; tık — açık artırması) |
+| `/ibholo create eco-event` | süren ya da sıradaki ekonomi etkinliği (tık — etkinlik listesi) |
+| `/ibholo create kills-top` | haritanın öldürme sıralaması: tümü, hafta, gün (hub'da harita yazın) |
+| `/ibholo create online-top` | haritanın süre sıralaması: tümü, hafta, gün (hub'da harita yazın) |
+| `/ibholo create awards` | ödül panosu: gün, hafta, wipe sonu (tıklanmaz) |
+| `/ibholo create dmarket` | bağış pazarı: ilan sayısı (tık — /dmarket) |
+| `/ibholo create market` | oklarla borsa fiyatları; hub'da harita belirt (tıkla — /market) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create orders` | haritanın en değerli alım siparişleri; hub'da harita belirt (tıkla — /orders) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create contracts` | haritanın sunucu sözleşmeleri: ne teslim edilecek, ne kadarı bitti (tık — /contracts) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create achievements` | haritada en çok başarımı olanlar (tık — /achievements) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create liveauction` | canlı müzayede: eşya, teklif ve kalan süre (tık — teklif ver) — *kişisel: herkes kendi sayılarını görür* |
+| `/ibholo create custom` | kendi hologramın: /ibholo text <ad> title\|add, istediğin renkler ve animasyonlar |
+| `/ibholo create world-survival` | Hayatta Kalma portalının üstündeki tabela (yeşil) |
+| `/ibholo create world-anarchy` | Anarşi portalının üstündeki tabela (kırmızı) |
+| `/ibholo create world-hub` | hub tabelası: karşılama, haritalara göre çevrimiçi (kişisel) |
+
+`shop-<ad>` şablonları `shops/shop.yml` içindeki her adlı mağaza için kendiliğinden oluşur.
+
+### Düğmeler
+
+Düğme bir menü açar. Sona harita eklenebilir, örneğin `/ibholo create button auction:anarchy`.
+
+| Komut | Ne açar |
+|---|---|
+| `/ibholo create button bank` | Banka |
+| `/ibholo create button top` | En iyi oyuncular |
+| `/ibholo create button history` | Geçmiş |
+| `/ibholo create button shop` | Bağış mağazası |
+| `/ibholo create button pay` | Para gönder |
+| `/ibholo create button daily` | Günlük ödül |
+| `/ibholo create button lottery` | Piyango |
+| `/ibholo create button goals` | Sunucu hedefleri |
+| `/ibholo create button realty` | Emlak |
+| `/ibholo create button privat-shop` | Koruma blokları |
+| `/ibholo create button exchange` | Döviz |
+| `/ibholo create button toprewards` | Sıralama ödülleri |
+| `/ibholo create button bounty` | Kafa ödülleri |
+| `/ibholo create button sell` | Hepsini sat |
+| `/ibholo create button halloffame` | Şöhret salonu |
+| `/ibholo create button mapmoney` | Haritalar arası para |
+| `/ibholo create button account` | Ortak hesaplar |
+| `/ibholo create button insurance` | Sigorta |
+| `/ibholo create button referral` | Arkadaş davet et |
+| `/ibholo create button auction` | Açık artırma |
+| `/ibholo create button mail` | Posta |
+| `/ibholo create button quests` | Görevler |
+| `/ibholo create button pass` | Sezon kartı |
+| `/ibholo create button events` | Ekonomi etkinlikleri |
+| `/ibholo create button menu` | Ana menü |
+| `/ibholo create button deposits` | Vadeli mevduat |
+| `/ibholo create button boosters` | Güçlendiriciler |
+| `/ibholo create button jobs` | Meslekler |
+| `/ibholo create button orders` | Siparişler |
+| `/ibholo create button market` | Borsa |
+| `/ibholo create button dmarket` | Bağış pazarı |
+| `/ibholo create button findshop` | Dükkân arama |
+| `/ibholo create button myshops` | Dükkânlarım |
+| `/ibholo create button vote` | Oylar |
+| `/ibholo create button sellchest` | Satış sandığı |
+| `/ibholo create button achievements` | Başarımlar |
+| `/ibholo create button collections` | Koleksiyonlar |
+| `/ibholo create button contracts` | Kontratlar |
+| `/ibholo create button liveauction` | Canlı müzayede |
+| `/ibholo create button mystats` | İstatistiklerim |
+| `/ibholo create button topkills` | En çok öldürenler |
+| `/ibholo create button toponline` | En çok oynayanlar |
+| `/ibholo create button clan` | Klan |
+| `/ibholo create button clantop` | Klan sıralaması |
+| `/ibholo create button case:<id>` · `casino:crash` · `trader:<id>` · `open:<menu>` · `command:<...>` | kasa, kumarhane oyunu, NPC mağazası, kendi menünüz, herhangi bir komut |
+
+### Taşı, değiştir, sil
+
+```
+/ibholo list                            # tüm hologramların adları
+/ibholo move kills-top-1                # bulunduğunuz yere taşı
+/ibholo delete kills-top-1              # sil
+/ibholo text kills-top-1 title &6TOP    # kendi başlığınız
+/ibholo set kills-top-1 map anarchy     # haritayı değiştir
+/ibholo text kills-top-1 clear          # şablon görünümüne dön
+```
 
 ---
 

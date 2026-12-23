@@ -1,107 +1,99 @@
-<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.5.1" alt="IB Economy"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/banner.png?v=1.5.2" alt="IB Economy"></p>
 
-## IB Economy 1.5.1
+## IB Economy 1.5.2
 
 **English**
 
-Achievements, collections, server contracts, a live auction, personal stats, gifts to friends and cases edited with the mouse. Replace the jar and restart: your settings, prices and cases stay as they are, new sections are added to `config.yml` with comments.
+**Clans.** Players unite in clans, no extra plugin needed. `/clan` opens everything in one menu.
 
-**The plugin's files are now sorted into folders — by the plugin itself.** Replace the jar and start the server: on the first start it makes `shops/`, `cases/`, `holograms/`, `game/`, `data/` and moves every file to its place.
-- Nothing to do by hand, nothing gets lost: edited prices, traders, cases, kits and holograms stay exactly as you wrote them, only the place changes.
-- Balances (`data.db`), `config.yml`, `currencies/`, `lang/` and `menus/` don't move at all.
-- Texts in `lang/` you never changed are refreshed to the new wording, your own texts stay.
-- `FILES.txt` in the plugin folder tells what is where. Going back to 1.5.0 needs a copy of `plugins/IBEconomy` made before the update: the old version doesn't know the new places.
+- One clan for the whole server; the bank, storage and homes are separate on every map, so money and items never cross maps.
+- Roles with rights and daily limits, invites and requests, clan chat `/cc`, homes, 6 levels, tops and holograms `clans-top`, `clans-money`, `clans-kills`.
+- Bank with a weekly fee, a percent of earnings and a journal. Storage: one person moves items, the others look, so nothing is duplicated.
+- Clan rubies: anyone puts them in, nobody takes them out. They buy tag styles, an icon, a new name, a second home.
+- `/privat clan`: open your private to the clan: a table of roles and actions (doors, chests, building), green is allowed, red is denied. Who leaves the clan loses access at once.
+- Tags in TAB and chat: `%ibeco_clan_tag_%`, 29 styles, add your own in `clans/clans.yml`.
+- `/clanadmin` for admins. One switch turns clans on or off: `/ibe editor` → Features → Clans, or `clan-system.enabled`.
+- With SimpleClans, Towny, Factions, Lands and others own clans stay off by themselves and `/clanbank` works as before.
 
-**Achievements — `/achievements`**
-- Ten ready goals, separate on every map, nothing counts in the hub: earn 1 000 / 50 000 / 1 000 000, sell 500 items, mine 1 000 ore, kill 500 mobs, 20 quests, 10 auction deals, 25 cases, 30 days of `/daily` in a row. Rewards: money, case keys and the title "Tycoon" (`%ibeco_title%`). Your own goals: `game/achievements.yml`.
+![Clans](https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/gallery/1.5.2-clans.png)
 
-**Collections — `/collections`**
-- Hand in a set of items, in parts if needed, and get money and a key. Ten ready collections: five for Anarchy, five for Survival. Your own with the mouse: `/ibe editor` → Collections. File: `game/collections.yml`.
+**[Tags in TAB and CMI chat](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#clan-tab-chat)** · **[Clans step by step](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#clan-system)** · **[All holograms with commands](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#all-holograms)**
 
-**Server contracts — `/contracts`**
-- "5000 iron in 24 hours": the whole map works together, the reward is split by contribution, time ran out — the handed-in part is paid. The plugin starts random contracts itself, or you create one with the mouse: `/ibe editor` → Contracts.
-```text
-/contracts start iron anarchy
-/contracts stop 3
-```
+**Your maps on different servers, one economy.** The hub on one server, Anarchy on another, Survival on a third: now they share more than money.
 
-**Live auction — `/bid`**
-- Once an hour the server sells a rare lot on a random map with players. Bids with buttons in chat and in the window, from the hub too, outbid money returns at once, the winner's money goes to the treasury. Lots: `shops/live-auction.yml`. The ordinary `/ah` is not changed.
+- Shared by all servers: the auction and `/mail`, parcels, buy orders, contracts, the live auction, market prices and price history, floating `/sell` prices, gifts, prizes, global boosters.
+- From the hub players look at any map's auction, orders, market and contracts, buy and bid. The money is that map's, the item waits on that map.
+- Nothing is doubled or lost: exactly one server takes a lot, a letter or a prize from the database. If the database is down, deals stop and money and items stay with the player.
+- Taxes, the lottery and wipes are done by one server, chosen by itself; if it stops, another takes over. Leave `network.run-global-tasks: true` everywhere.
+- `/ibe network` shows all servers, `/ibe doctor` checks names, versions, currencies and maps of the whole network, `/ibe import sqlite` moves everything from `data.db` to MySQL.
 
-**My stats — `/mystats`** — where the money came from and went today, in 7 or 30 days, with bars. `/history` stays.
+One server? Nothing changes: no MySQL, files as before. Already on a network? Update all servers together: lots, mail, orders and contracts move into the database on the first start.
 
-**Gifts** — right-click an item in `/donateshop` or press "Give to a friend". An offline friend gets it on join; already owned — the money returns.
+**[Step-by-step network guide](https://github.com/mdreval/IBEconomy/blob/main/docs/NETWORK.md)** with ready examples for three servers.
 
-**Cases with the mouse — `/ibe editor` → Cases** — click an item in your inventory to add it, clicks change the chance and rarity, money, ranks, keys and totems are buttons, the map is chosen on top. Your existing cases open at once. Kits are filled the same way.
+**Donation market, top kills and playtime.**
 
-**`/ibe doctor`** — finds money loops (buy cheap, sell dear, through crafting too), worlds without a map, broken prizes and yml files. Changes nothing.
+- `/dmarket`: players sell items to each other for rubies. The auction `/ah` is for game money now; ruby lots that were there move to the market by themselves.
+- The auction and the market show every item once; a click opens all offers of that item from different players. `group-items: false` — all lots mixed.
+- Top kills and top playtime for every map: day, week, since the wipe, all time. `/topkills`, `/toponline`, holograms `kills-top` and `online-top`. The same victim again, one IP and AFK time don't count.
+- Tops of the whole server: kills, playtime and money of all maps together, and a hall of fame of all seasons. `/ibholo create kills-top all`, `online-top all`, `top all`, `halloffame all`.
+- Rewards for these tops: day, week and the end of the wipe, each with its own currency. The board: `/ibholo create awards`. **After an update they are off:** check the numbers and set `top-rewards.activity.enabled: true`.
+- Labels above NPCs, cases and statues can be hidden, moved, scaled or rewritten, even above old ones: `/ibtrader holo`, `/ibcase holo`, `/ibstatue holo`. In the case editor there is a button.
+- One new progress bar `▰▰▰▱▱▱` everywhere, set in `progress-bar`. Buyers no longer have the useless Buy/Sell switch: any click sells.
+- **Private blocks, the new standard for everyone.** The strongest one, netherite, is 71×71 now and is only bought for 20 rubies in `/privat shop`; a crafted one is a normal block. Iron, gold, diamond and emerald are no longer sold: they are crafted or bought from players. This happens once on every server, whatever the prices were. Placed privates keep their size.
+- From the hub `/privat shop` asks for a map and the block waits in `/mail` there. `/ibmenu` has a Private blocks button. Anarchy and Survival have their own switches in `/ibe editor` → Features. If a block did not make a private, the player is told why.
+- `/privat holo off` or the button in the private's menu: an owner removes the label above their block or picks its lines (owner, size, hearts...), free of charge.
+- Fixed: `/ibholo create button shop` (auction, quests, market...) placed the full hologram instead of a button.
 
-**Shops from ShopGUI+ and EconomyShopGUI** — `/ibe import shopgui` or `/ibe import economyshopgui`, a preview, then `/ibe confirm`: every section becomes a menu.
+**Coming in 1.5.3: a big clan update** (planned, details may change). Heart of the Clan, a base with upgrades and upkeep; raids on Anarchy; clan quests, boosters and salaries; clan wars with stakes, alliances, capture points, a clan hall of fame.
 
-**Off until you turn them on**
-- `web-panel.manage` — money, `/sell` prices and features from the web panel, every action is logged.
-- `daily-report` — a daily economy summary in Discord; `/ibe report` shows it now.
-- `wipe-schedule` — a money wipe by date with warnings, a backup, the season saved to the hall of fame and prizes for the best.
-
-**Safer wipes** — before any wipe money from orders, bids, term deposits and bounties is returned and reset with the rest, and old banknotes of that map stop working (`seasons.clear-frozen`), so money can't be carried through.
-
-**In the hub** the new holograms show and open the chosen map: `/ibholo create ct contracts anarchy`, `/ibholo create ac achievements survival`, `/ibholo create la liveauction`. The feature list in `/ibe setup` and `/ibe editor` has every new feature, each with its own icon.
-
-**Back buttons** in the new menus and in the auction, market, orders and top: back where you came from and to the main menu. The Nether and the End of the main world (`DIM-1`, `DIM1` on Forge/NeoForge servers) belong to its map by themselves.
-
-All commands, permissions and placeholders: [full lists](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#all-lists)
-
-Guide with examples: [achievements](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#achievements) · [contracts](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#contracts) · [live auction](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#live-auction) · [cases with the mouse](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#case-editor) · [scheduled wipe](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#wipe-schedule) · [all settings](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.md#v151)
+**[Details](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#v152)**
 
 ---
 
 **Русский**
 
-Достижения, коллекции, контракты сервера, живой аукцион, личная статистика, подарки друзьям и кейсы мышкой. Замените jar и перезапустите сервер: настройки, цены и кейсы останутся прежними, новые разделы сами допишутся в `config.yml` с пояснениями.
+**Кланы.** Игроки объединяются в кланы, отдельный плагин не нужен. `/clan` открывает всё в одном меню.
 
-**Файлы плагина теперь разложены по папкам, и плагин делает это сам.** Замените jar и запустите сервер: при первом запуске он создаст `shops/`, `cases/`, `holograms/`, `game/`, `data/` и перенесёт каждый файл на место.
-- Руками ничего делать не нужно, ничего не сломается: изменённые цены, торговцы, кейсы, наборы и голограммы остаются такими, как вы их написали, меняется только место.
-- Балансы (`data.db`), `config.yml`, `currencies/`, `lang/` и `menus/` никуда не переезжают.
-- Тексты в `lang/`, которые вы не меняли, обновятся до новых; свои тексты останутся вашими.
-- `FILES.txt` в папке плагина подскажет, что где лежит. Чтобы вернуться на 1.5.0, нужна копия `plugins/IBEconomy`, сделанная до обновления: старая версия не знает новых мест.
+- Клан один на весь сервер; казна, склад и дома у каждой карты свои, поэтому деньги и вещи между картами не переходят.
+- Роли с правами и дневными лимитами, приглашения и заявки, чат клана `/cc`, дома, 6 уровней, топы и голограммы `clans-top`, `clans-money`, `clans-kills`.
+- Казна со взносом раз в неделю, процентом с заработка и журналом. Склад: вещи перекладывает один, остальные смотрят, поэтому ничего не двоится.
+- Рубины клана: кладёт любой, снять не может никто. На них покупают стили тега, значок, новое название, второй дом.
+- `/privat clan`: откройте свой приват клану: таблица ролей и действий (двери, сундуки, стройка), зелёное — разрешено, красное — запрещено. Кто вышел из клана, сразу теряет доступ.
+- Теги в TAB и чате: `%ibeco_clan_tag_%`, 29 стилей, свои добавляются в `clans/clans.yml`.
+- `/clanadmin` для админов. Кланы включаются и выключаются одним переключателем: `/ibe editor` → Функции → Кланы или `clan-system.enabled`.
+- Если стоит SimpleClans, Towny, Factions, Lands и другие, свои кланы сами не включаются, а `/clanbank` работает как раньше.
 
-**Достижения — `/achievements`**
-- Десять готовых целей, отдельно на каждой карте, в хабе ничего не засчитывается: заработать 1 000 / 50 000 / 1 000 000, продать 500 предметов, добыть 1 000 руды, убить 500 мобов, 20 заданий, 10 сделок на аукционе, 25 кейсов, 30 дней `/daily` подряд. Награды: деньги, ключи и титул «Магнат» (`%ibeco_title%`). Свои цели — `game/achievements.yml`.
+![Кланы](https://raw.githubusercontent.com/mdreval/IBEconomy/main/docs/images/gallery/1.5.2-clans.png)
 
-**Коллекции — `/collections`**
-- Сдайте набор предметов, можно по частям, и получите деньги и ключ. Десять готовых: пять для Анархии, пять для Выживания. Свои — мышкой: `/ibe editor` → Коллекции. Файл `game/collections.yml`.
+**[Теги в табе и чате CMI](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#clan-tab-chat)** · **[Кланы шаг за шагом](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#clan-system)** · **[Все голограммы с командами](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#all-holograms)**
 
-**Контракты сервера — `/contracts`**
-- «5000 железа за 24 часа»: вся карта сдаёт вместе, награда делится по вкладу, не успели — сданное оплачивается. Плагин сам начинает случайные контракты, или создайте мышкой: `/ibe editor` → Контракты.
-```text
-/contracts start iron anarchy
-/contracts stop 3
-```
+**Карты на разных серверах, экономика одна.** Хаб на одном сервере, Анархия на другом, Выживание на третьем: теперь у них общие не только деньги.
 
-**Живой аукцион — `/bid`**
-- Раз в час сервер продаёт редкий лот на случайной карте с игроками. Ставки кнопками в чате и в окне, даже из хаба, перебитая сразу возвращается, деньги победителя уходят в казну. Лоты — `shops/live-auction.yml`. Обычный `/ah` не меняется.
+- Общие для всех серверов: аукцион и `/mail`, посылки, заявки, контракты, живой аукцион, цены биржи и история цен, плавающие цены `/sell`, подарки, призы, общие бустеры.
+- Из хаба игроки смотрят аукцион, заявки, биржу и контракты любой карты, покупают и делают ставки. Деньги — той карты, вещь ждёт на той карте.
+- Ничего не удваивается и не теряется: лот, письмо или приз забирает из базы ровно один сервер. База недоступна — сделки останавливаются, деньги и вещи остаются у игрока.
+- Налоги, лотерею и вайп делает один сервер, он выбирается сам; если он выключится, его заменит другой. Оставьте `network.run-global-tasks: true` везде.
+- `/ibe network` показывает все серверы, `/ibe doctor` проверяет имена, версии, валюты и карты всей сети, `/ibe import sqlite` переносит всё из `data.db` в MySQL.
 
-**Моя статистика — `/mystats`** — откуда пришли и куда ушли деньги за сегодня, 7 или 30 дней, со столбиками. `/history` остаётся.
+Один сервер? Ничего не меняется: MySQL не нужен, файлы как раньше. Уже есть сеть? Обновите все серверы вместе: лоты, почта, заявки и контракты переедут в базу при первом запуске.
 
-**Подарки** — правый клик по товару в `/donateshop` или кнопка «Подарить другу». Друг не в сети — получит при входе; уже есть — деньги вернутся.
+**[Гайд по сети шаг за шагом](https://github.com/mdreval/IBEconomy/blob/main/docs/NETWORK.ru.md)** с готовыми примерами на три сервера.
 
-**Кейсы мышкой — `/ibe editor` → Кейсы** — клик по вещи в своём инвентаре добавляет её, клики меняют шанс и редкость, деньги, привилегии, ключи и тотемы — кнопками, карта выбирается сверху. Ваши кейсы открываются сразу. Наборы (киты) собираются так же.
+**Донатный маркет, топ убийств и онлайна.**
 
-**`/ibe doctor`** — находит печать денег (купил дёшево, продал дороже, в том числе через крафт), миры без карты, нерабочие призы и сломанные yml. Ничего не меняет.
+- `/dmarket`: игроки продают вещи друг другу за рубины. Аукцион `/ah` теперь за игровые деньги; рубиновые лоты, которые там стояли, сами переезжают на маркет.
+- На аукционе и маркете каждый предмет показан один раз; клик открывает все предложения этого предмета от разных игроков. `group-items: false` — все лоты вперемешку.
+- Топ убийств и топ онлайна у каждой карты: день, неделя, с вайпа, всё время. `/topkills`, `/toponline`, голограммы `kills-top` и `online-top`. Та же жертва подряд, один IP и время AFK не считаются.
+- Топы всего сервера: убийства, онлайн и деньги всех карт вместе и зал славы за все сезоны. `/ibholo create kills-top all`, `online-top all`, `top all`, `halloffame all`.
+- Награды за эти топы: за день, неделю и в конце вайпа, у каждого срока своя валюта. Табло: `/ibholo create awards`. **После обновления они выключены:** проверьте суммы и поставьте `top-rewards.activity.enabled: true`.
+- Надписи над NPC, кейсами и статуями можно убрать, сдвинуть, увеличить или переписать, даже над давно стоящими: `/ibtrader holo`, `/ibcase holo`, `/ibstatue holo`. В редакторе кейсов есть кнопка.
+- Новая шкала прогресса `▰▰▰▱▱▱` везде, настраивается в `progress-bar`. У скупщиков больше нет ненужного переключателя «покупка / продажа»: любой клик продаёт.
+- **Блоки приватов: новый стандарт у всех.** Самый сильный, незеритовый, теперь 71×71 и только покупается за 20 рубинов в `/privat shop`; скрафченный — обычный блок. Железо, золото, алмаз и изумруд больше не продаются: их крафтят или покупают у игроков. Это происходит один раз на каждом сервере, какие бы цены там ни стояли. Уже стоящие приваты остаются прежнего размера.
+- Из хаба `/privat shop` спрашивает карту, блок ждёт в `/mail` на ней. В `/ibmenu` есть кнопка «Блоки приватов». У Анархии и Выживания свои выключатели в `/ibe editor` → Функции. Если блок не создал приват, игрок видит почему.
+- `/privat holo off` или кнопка в меню привата: хозяин бесплатно убирает надпись над своим блоком или выбирает строки (хозяин, размер, сердечки...).
+- Исправлено: `/ibholo create button shop` (auction, quests, market...) ставила полную голограмму вместо кнопки.
 
-**Магазины из ShopGUI+ и EconomyShopGUI** — `/ibe import shopgui` или `/ibe import economyshopgui`, предпросмотр, затем `/ibe confirm`: каждый раздел станет меню.
+**В 1.5.3 ждите большое обновление кланов** (планы, детали могут измениться). «Сердце клана» — база с улучшениями и содержанием; рейды на Анархии; задания клана, усилители и зарплаты; войны кланов со ставками, союзы, точки захвата, зал славы кланов.
 
-**Выключено, пока не включите сами**
-- `web-panel.manage` — деньги, цены `/sell` и функции с веб-панели, каждое действие записывается.
-- `daily-report` — ежедневная сводка экономики в Discord; `/ibe report` покажет сейчас.
-- `wipe-schedule` — вайп денег по дате с предупреждениями, копией, сезоном в зале славы и призами лучшим.
-
-**Вайп надёжнее** — перед любым вайпом деньги из заявок, ставок, вкладов и наград за голову возвращаются и обнуляются вместе с остальными, а старые чеки этой карты перестают действовать (`seasons.clear-frozen`): пронести деньги не получится.
-
-**В хабе** новые голограммы показывают и открывают выбранную карту: `/ibholo create ct contracts anarchy`, `/ibholo create ac achievements survival`, `/ibholo create la liveauction`. В списке функций в `/ibe setup` и `/ibe editor` есть все новые функции, у каждой свой значок.
-
-**Кнопки «Назад»** в новых меню, на аукционе, бирже, в заявках и топе: туда, откуда пришли, и в главное меню. Ад и край главного мира (`DIM-1`, `DIM1` на серверах Forge/NeoForge) сами относятся к его карте.
-
-Все команды, права и плейсхолдеры: [полные списки](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#all-lists)
-
-Гайд с примерами: [достижения](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#achievements) · [контракты](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#contracts) · [живой аукцион](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#live-auction) · [кейсы мышкой](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#case-editor) · [вайп по расписанию](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#wipe-schedule) · [все настройки](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.ru.md#v151)
+**[Подробнее](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.ru.md#v152)**

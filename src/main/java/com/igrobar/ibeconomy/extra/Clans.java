@@ -32,6 +32,11 @@ public final class Clans extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.taxNext.remove(uuid);
+    }
+
+    @Override
     protected String path() {
         return "clans";
     }
@@ -42,6 +47,10 @@ public final class Clans extends Feature {
 
     /** Название клана или null (поток игрока). / Clan name or null (player's thread). */
     String clan(Player player) {
+        if (this.plugin.extras().clanSystem().active()) {
+            Clan own = this.plugin.extras().clanSystem().clanOf(player.getUniqueId());
+            return own == null ? null : own.name;
+        }
         String raw = Papi.apply(player, this.config.getString("clan-placeholder", "%simpleclans_clan_tag%"));
         String clan = raw == null ? "" : com.igrobar.ibeconomy.util.Text.strip(raw).trim();
         if (clan.isEmpty() || clan.startsWith("%") || clan.equalsIgnoreCase("none") || clan.equals("-")) {
@@ -85,7 +94,7 @@ public final class Clans extends Feature {
 
     @Override
     public void minute() {
-        if (!this.config.getBoolean("tax.enabled", false)) {
+        if (!this.config.getBoolean("tax.enabled", false) || this.plugin.extras().clanSystem().active()) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -130,6 +139,14 @@ public final class Clans extends Feature {
             protected void run(CommandSender sender, String label, String[] args) {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
+                    return;
+                }
+                ClanSystem own = this.plugin.extras().clanSystem();
+                if (own.active()) { // 1.5.2: свои кланы — их казна / the plugin's own clans — their bank
+                    String[] full = new String[args.length + 1];
+                    full[0] = "bank";
+                    System.arraycopy(args, 0, full, 1, args.length);
+                    own.command(player, own.commandName("clan"), full.length > 1 && full[1].equalsIgnoreCase("info") ? new String[] {"bank"} : full);
                     return;
                 }
                 if (!Papi.present()) {

@@ -63,6 +63,11 @@ public final class Market extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.sold.remove(uuid);
+    }
+
+    @Override
     protected String path() {
         return "market";
     }
@@ -116,8 +121,110 @@ public final class Market extends Feature {
         return this.plugin.file("market-data.yml");
     }
 
+    // 1.5.2: в сети спрос и история цен — в общей базе, по строке на карту / in a network demand and price history are shared, a row per map
+    private com.igrobar.ibeconomy.network.SharedMap<Map<String, Double>> netDemand;
+    private com.igrobar.ibeconomy.network.SharedMap<Map<String, String>> netHours;
+
+    private static String join(Deque<BigDecimal> hours) {
+        return String.join(",", hours.stream().map(BigDecimal::toPlainString).toList());
+    }
+
+    private void loadNetwork() {
+        this.netDemand = this.<Map<String, Double>>shared("market", NetVolume::write, NetVolume::read, () -> {
+        }).listen((map, old, now, remote) -> {
+            if (now != null) {
+                synchronized (this) {
+                    now.forEach((material, demand) -> this.states.computeIfAbsent(map + "|" + material, key -> new State()).demand = demand);
+                }
+            }
+        });
+        this.netHours = this.<Map<String, String>>shared("market-hours", values -> {
+            StringBuilder out = new StringBuilder();
+            values.forEach((key, value) -> out.append(key).append('=').append(value).append('\n'));
+            return out.toString();
+        }, (id, text) -> {
+            Map<String, String> out = new java.util.TreeMap<>();
+            for (String line : text.split("\n")) {
+                int eq = line.indexOf('=');
+                if (eq > 0) {
+                    out.put(line.substring(0, eq), line.substring(eq + 1));
+                }
+            }
+            return out;
+        }, () -> {
+        }).listen((map, old, now, remote) -> {
+            if (now != null && remote) {
+                synchronized (this) {
+                    now.forEach((material, prices) -> {
+                        if (!material.startsWith("#")) {
+                            State state = this.states.computeIfAbsent(map + "|" + material, key -> new State());
+                            state.hours.clear();
+                            for (String price : prices.split(",")) {
+                                if (!price.isBlank()) {
+                                    state.hours.addLast(new BigDecimal(price));
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        });
+        this.joinNetwork(this.stateFile(), () -> {
+            this.readFile(this.moved);
+            Map<String, Map<String, Double>> demand = new java.util.HashMap<>();
+            Map<String, Map<String, String>> hours = new java.util.HashMap<>();
+            this.states.forEach((key, state) -> {
+                String map = key.substring(0, key.indexOf('|'));
+                String material = key.substring(key.indexOf('|') + 1);
+                demand.computeIfAbsent(map, k -> new java.util.HashMap<>()).put(material, state.demand);
+                hours.computeIfAbsent(map, k -> new java.util.TreeMap<>()).put(material, join(state.hours));
+            });
+            demand.forEach(this.netDemand::add); // уже есть в базе — остаётся общее / already in the database — the shared one stays
+            hours.forEach(this.netHours::add);
+            for (String map : demand.keySet()) {
+                this.netDemand.refresh(map);
+            }
+        }, this.netDemand, this.netHours);
+    }
+
+    /** Сделка: body меняет спрос; в сети — по самым свежим данным и ровно один раз. / A trade: body changes the demand; once and on fresh data. */
+    private boolean trade(String group, Material material, java.util.function.BooleanSupplier body) {
+        if (this.network() == null || this.netDemand == null) {
+            synchronized (this) {
+                return body.getAsBoolean();
+            }
+        }
+        State state = this.state(group, material);
+        double before = state.demand;
+        boolean done = this.netDemand.change(this.mapKey(group), java.util.HashMap::new, all -> {
+            synchronized (this) {
+                if (!body.getAsBoolean()) {
+                    return false;
+                }
+                all.put(material.name(), state.demand);
+                return true;
+            }
+        }) != null;
+        if (!done && state.demand != before) {
+            state.demand = before;
+        }
+        return done;
+    }
+
+    private String mapKey(String group) {
+        return this.config.getBoolean("per-map", true) ? group.toLowerCase(Locale.ROOT) : "*";
+    }
+
     private void loadState() {
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.stateFile());
+        if (this.network() != null) {
+            this.loadNetwork();
+            return;
+        }
+        this.readFile(this.stateFile());
+    }
+
+    private void readFile(File file) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         this.hour = yaml.getLong("hour", 0);
         for (String line : yaml.getStringList("prices")) {
             // карта|МАТЕРИАЛ=спрос;цена,цена...
@@ -139,6 +246,9 @@ public final class Market extends Feature {
     }
 
     private synchronized void saveState() {
+        if (this.netDemand != null) {
+            return; // в сети всё уже в базе / in a network everything is in the database already
+        }
         List<String> lines = new ArrayList<>();
         for (Map.Entry<String, State> entry : this.states.entrySet()) {
             lines.add(entry.getKey() + "=" + String.format(Locale.ROOT, "%.3f", entry.getValue().demand) + ";"
@@ -163,7 +273,7 @@ public final class Market extends Feature {
     }
 
     private State state(String group, Material material) {
-        String map = this.config.getBoolean("per-map", true) ? group.toLowerCase(Locale.ROOT) : "*";
+        String map = this.mapKey(group);
         return this.states.computeIfAbsent(map + "|" + material.name(), key -> new State());
     }
 
@@ -312,27 +422,32 @@ public final class Market extends Feature {
             return;
         }
         Currency currency = this.currency();
-        BigDecimal cost;
         State state = this.state(group, material);
-        double moved;
-        synchronized (this) {
-            BigDecimal exact = this.buyCost(player, good, group, n);
-            if (exact == null) {
-                this.send(player, "market-off");
-                return;
+        BigDecimal[] sum = new BigDecimal[1];
+        double[] step = new double[1];
+        if (!this.trade(group, material, () -> {
+            sum[0] = this.buyCost(player, good, group, n);
+            if (sum[0] == null) {
+                return false;
             }
-            cost = exact.setScale(currency.decimals(), RoundingMode.UP);
             double before = state.demand;
             state.demand = clamp(before + n, this.growth(good), good.min(), good.max());
-            moved = state.demand - before;
+            step[0] = state.demand - before;
+            return true;
+        })) {
+            this.send(player, "market-off");
+            return;
         }
+        BigDecimal cost = sum[0].setScale(currency.decimals(), RoundingMode.UP);
+        double moved = step[0];
         this.plugin.tasks().async(() -> {
             EconomyResult result = this.accounts().withdraw(player.getUniqueId(), currency, currency.storageGroup(group), cost, TxType.MARKET_BUY, "market", null,
                     "market " + n + "x " + material);
             if (!result.success()) {
-                synchronized (this) {
+                this.trade(group, material, () -> {
                     state.demand -= moved;
-                }
+                    return true;
+                });
                 com.igrobar.ibeconomy.command.Messages.result(this.plugin, player, result, currency);
                 return;
             }
@@ -375,28 +490,44 @@ public final class Market extends Feature {
         }
         UUID uuid = player.getUniqueId();
         BigDecimal limit = this.limit(player);
-        BigDecimal income;
-        synchronized (this) {
-            income = this.sellIncome(good, group, n);
+        int wanted = n;
+        int[] count = new int[1];
+        BigDecimal[] paid = new BigDecimal[1];
+        boolean traded = this.trade(group, material, () -> {
+            int part = wanted;
+            BigDecimal income = this.sellIncome(good, group, part);
+            paid[0] = income;
+            count[0] = 0;
             if (income == null) {
-                this.send(player, "market-off");
-                return;
+                return false;
             }
             if (limit.signum() > 0) {
                 // дневной лимит жёсткий: продаётся только то, что в него влезает / the daily limit is hard: only what fits is sold
                 BigDecimal room = limit.subtract(this.soldToday(uuid));
-                while (n > 0 && income.compareTo(room) > 0) {
-                    n = income.signum() <= 0 ? 0 : Math.min(n - 1, room.max(BigDecimal.ZERO).multiply(BigDecimal.valueOf(n)).divide(income, 0, RoundingMode.DOWN).intValue());
-                    income = n <= 0 ? BigDecimal.ZERO : this.sellIncome(good, group, n);
+                while (part > 0 && income.compareTo(room) > 0) {
+                    part = income.signum() <= 0 ? 0 : Math.min(part - 1, room.max(BigDecimal.ZERO).multiply(BigDecimal.valueOf(part)).divide(income, 0, RoundingMode.DOWN).intValue());
+                    income = part <= 0 ? BigDecimal.ZERO : this.sellIncome(good, group, part);
                 }
             }
-            if (n <= 0) {
-                this.send(player, "market-limit", "%limit%", currency.format(limit));
-                return;
+            count[0] = part;
+            paid[0] = income;
+            if (part <= 0) {
+                return false;
             }
             State state = this.state(group, material);
-            state.demand = clamp(state.demand - n, this.growth(good), good.min(), good.max());
+            state.demand = clamp(state.demand - part, this.growth(good), good.min(), good.max());
+            return true;
+        });
+        if (!traded) {
+            if (paid[0] != null && count[0] <= 0) {
+                this.send(player, "market-limit", "%limit%", currency.format(limit));
+            } else {
+                this.send(player, "market-off");
+            }
+            return;
         }
+        n = count[0];
+        BigDecimal income = paid[0];
         BigDecimal money = income.setScale(currency.decimals(), RoundingMode.DOWN);
         int left = n;
         ItemStack[] contents = player.getInventory().getStorageContents();
@@ -443,7 +574,10 @@ public final class Market extends Feature {
 
     private void addSold(UUID uuid, BigDecimal money) {
         BigDecimal sum = this.soldToday(uuid).add(money);
-        this.sold.get(uuid)[1] = sum;
+        Object[] state = this.sold.get(uuid);
+        if (state != null) {
+            state[1] = sum;
+        }
         String value = today() + ";" + sum.toPlainString();
         this.plugin.tasks().async(() -> this.data(uuid, "marketsold", value));
     }
@@ -464,6 +598,12 @@ public final class Market extends Feature {
         double keep = Math.pow(1 - recover, 1 / 60.0);
         double noise = Math.max(0, this.config.getDouble("noise-percent", 1)) / 100 / Math.sqrt(60);
         long now = System.currentTimeMillis() / 3_600_000L;
+        if (this.netDemand != null) {
+            if (this.network() != null && this.network().lease("market", 90_000L)) {
+                this.networkMinute(now, keep, noise); // цены сети ведёт один сервер / one server runs the network's prices
+            }
+            return;
+        }
         boolean tick = now != this.hour;
         synchronized (this) {
             List<String> maps = this.config.getBoolean("per-map", true) ? this.realMaps() : List.of("*");
@@ -494,6 +634,52 @@ public final class Market extends Feature {
         }
         if (tick || ++this.minutes % 5 == 0) {
             this.saveState();
+        }
+    }
+
+    private void networkMinute(long now, double keep, double noise) {
+        List<String> maps = this.config.getBoolean("per-map", true) ? this.realMaps() : List.of("*");
+        List<Good> list;
+        synchronized (this) {
+            list = new ArrayList<>(this.goods.values());
+        }
+        for (String map : maps) {
+            if (!map.equals("*") && !this.mapAllowed(map)) {
+                continue;
+            }
+            String id = this.mapKey(map);
+            this.netDemand.change(id, java.util.HashMap::new, all -> {
+                for (Good good : list) {
+                    double growth = this.growth(good);
+                    double demand = all.getOrDefault(good.material().name(), 0.0) * keep;
+                    if (noise > 0 && growth > 0) {
+                        demand += ThreadLocalRandom.current().nextGaussian() * noise / growth;
+                    }
+                    all.put(good.material().name(), clamp(demand, growth, good.min(), good.max()));
+                }
+                return true;
+            });
+            String hourNow = String.valueOf(now);
+            this.netHours.change(id, java.util.TreeMap::new, all -> {
+                if (hourNow.equals(all.get("#hour"))) {
+                    return false;
+                }
+                all.put("#hour", hourNow);
+                synchronized (this) {
+                    for (Good good : list) {
+                        BigDecimal price = this.price(good.material(), map);
+                        if (price != null) {
+                            State state = this.state(map, good.material());
+                            state.hours.addLast(price.setScale(4, RoundingMode.HALF_UP));
+                            while (state.hours.size() > HOURS) {
+                                state.hours.removeFirst();
+                            }
+                            all.put(good.material().name(), join(state.hours));
+                        }
+                    }
+                }
+                return true;
+            });
         }
     }
 

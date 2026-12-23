@@ -364,8 +364,8 @@ public final class Casino extends Feature implements org.bukkit.event.Listener {
         }
     }
 
-    private static String nameOf(UUID uuid) {
-        String name = Bukkit.getOfflinePlayer(uuid).getName();
+    private String nameOf(UUID uuid) {
+        String name = this.plugin.service().nameOf(uuid);
         return name == null ? uuid.toString().substring(0, 8) : name;
     }
 
@@ -605,7 +605,7 @@ public final class Casino extends Feature implements org.bukkit.event.Listener {
     }
 
     void showStats(Player viewer, String targetName) {
-        OfflinePlayer target = targetName == null ? viewer : Bukkit.getOfflinePlayer(targetName);
+        OfflinePlayer target = targetName == null ? viewer : Bukkit.getOfflinePlayer(this.plugin.service().named(targetName).uuid());
         String name = target.getName() == null ? String.valueOf(targetName) : target.getName();
         UUID uuid = target.getUniqueId();
         this.plugin.tasks().async(() -> {

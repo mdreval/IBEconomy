@@ -69,10 +69,59 @@ final class PriceHistory {
             return;
         }
         this.loaded = true;
-        if (!this.file().isFile()) {
+        if (this.auction.network() != null) {
+            this.net = this.auction.<TreeMap<LocalDate, Day>>shared("price", PriceHistory::write, (id, text) -> read(text), () -> {
+            }).listen((id, old, now, remote) -> {
+                if (now == null) {
+                    this.data.remove(id);
+                } else {
+                    this.data.put(id, now);
+                }
+            });
+            this.auction.joinNetwork(this.file(), () -> {
+                Map<String, TreeMap<LocalDate, Day>> shared = new java.util.HashMap<>(this.data);
+                this.data.clear();
+                this.readFile(this.auction.moved);
+                Map<String, TreeMap<LocalDate, Day>> own = new java.util.HashMap<>(this.data);
+                this.data.clear();
+                this.data.putAll(shared);
+                own.forEach(this.net::add);
+            }, this.net);
             return;
         }
-        for (String line : YamlConfiguration.loadConfiguration(this.file()).getStringList("sales")) {
+        if (this.file().isFile()) {
+            this.readFile(this.file());
+        }
+    }
+
+    /** 1.5.2: в сети история цен общая: строка на предмет карты. / In a network the history is shared: a row per item of a map. */
+    private com.igrobar.ibeconomy.network.SharedMap<TreeMap<LocalDate, Day>> net;
+
+    static String write(TreeMap<LocalDate, Day> days) {
+        StringBuilder out = new StringBuilder();
+        days.forEach((day, d) -> out.append(day).append('|').append(d.count).append('|').append(d.sum.toPlainString()).append('|')
+                .append(d.min.toPlainString()).append('|').append(d.max.toPlainString()).append('\n'));
+        return out.toString();
+    }
+
+    static TreeMap<LocalDate, Day> read(String text) {
+        TreeMap<LocalDate, Day> out = new TreeMap<>();
+        for (String line : text.split("\n")) {
+            String[] p = line.split("\\|");
+            if (p.length == 5) {
+                Day day = new Day();
+                day.count = Long.parseLong(p[1]);
+                day.sum = new BigDecimal(p[2]);
+                day.min = new BigDecimal(p[3]);
+                day.max = new BigDecimal(p[4]);
+                out.put(LocalDate.parse(p[0]), day);
+            }
+        }
+        return out;
+    }
+
+    private void readFile(File file) {
+        for (String line : YamlConfiguration.loadConfiguration(file).getStringList("sales")) {
             // карта|валюта|МАТЕРИАЛ|день|штук|сумма|мин|макс
             String[] p = line.split("\\|");
             try {
@@ -108,18 +157,33 @@ final class PriceHistory {
         return group.toLowerCase(Locale.ROOT) + "|" + currency.toLowerCase(Locale.ROOT) + "|" + material.name();
     }
 
-    synchronized void add(String group, String currency, ItemStack item, BigDecimal total) {
+    private static void count(TreeMap<LocalDate, Day> days, int amount, BigDecimal total, BigDecimal each) {
+        Day day = days.computeIfAbsent(LocalDate.now(), k -> new Day());
+        day.count += amount;
+        day.sum = day.sum.add(total);
+        day.min = day.min == null ? each : day.min.min(each);
+        day.max = day.max == null ? each : day.max.max(each);
+    }
+
+    void add(String group, String currency, ItemStack item, BigDecimal total) {
         if (!this.enabled() || item == null || item.hasItemMeta() || item.getAmount() <= 0) {
             return;
         }
         BigDecimal each = total.divide(BigDecimal.valueOf(item.getAmount()), 4, RoundingMode.HALF_UP);
-        Day day = this.data.computeIfAbsent(key(group, currency, item.getType()), k -> new TreeMap<>())
-                .computeIfAbsent(LocalDate.now(), k -> new Day());
-        day.count += item.getAmount();
-        day.sum = day.sum.add(total);
-        day.min = day.min == null ? each : day.min.min(each);
-        day.max = day.max == null ? each : day.max.max(each);
-        this.save();
+        String key = key(group, currency, item.getType());
+        if (this.net != null) {
+            LocalDate border = LocalDate.now().minusDays(this.days());
+            this.net.change(key, TreeMap::new, days -> {
+                days.headMap(border).clear();
+                count(days, item.getAmount(), total, each);
+                return true;
+            });
+            return;
+        }
+        synchronized (this) {
+            count(this.data.computeIfAbsent(key, k -> new TreeMap<>()), item.getAmount(), total, each);
+            this.save();
+        }
     }
 
     /** Итог за последние дни; null — продаж не было. / Totals for the last days; null — no sales. */

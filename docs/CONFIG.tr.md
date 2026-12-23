@@ -95,7 +95,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `format.thousands-separator` | `" "` | Binlik ayırıcı: `1 500`. |
 | `format.decimal-separator` | `"."` | Ondalık ayırıcı: `1 500.50`. |
 
-**Sunucu ağı** (`network`). Tek sunucu — `enabled: false` bırakın ve dokunmayın. BungeeCord/Velocity arkasında ortak paralı birkaç sunucu: her birinde aynı veritabanıyla `storage.type: mysql`, `network.enabled: true`, benzersiz bir `server-name`, aynı `currencies/` ve `world-groups`. Yeniden başlatma gerekir.
+**Sunucu ağı** (`network`). Tek sunucu — `enabled: false` bırakın ve dokunmayın. BungeeCord/Velocity arkasında ortak paralı birkaç sunucu: her birinde aynı veritabanıyla `storage.type: mysql`, `network.enabled: true`, benzersiz bir `server-name`, aynı `currencies/` ve `world-groups`. Yeniden başlatma gerekir. Adım adım, üç sunucu için hazır örneklerle: [ağ kılavuzu](NETWORK.tr.md).
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -103,7 +103,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `network.server-name` | `""` | Bu sunucunun benzersiz adı (`survival`, `skyblock`). |
 | `network.sync` | `database` | Sunucular değişiklikleri nasıl öğrenir: `database` (`ibeco_sync` tablosu, kurulum yok, yaklaşık `poll-millis` gecikme) ya da `redis` (anında, Redis gerekir). |
 | `network.poll-millis` | `500` | `database` modunda veritabanının ne sıklıkla kontrol edildiği. |
-| `network.run-global-tasks` | `true` | Vergiler, piyango, mevduatlar ve diğer genel işler burada çalışır. Ağda tam olarak bir sunucuda `true` olmalı. |
+| `network.run-global-tasks` | `true` | Vergiler, piyango, mevduatlar ve diğer ortak işler. Her yerde `true` kalsın: bir sunucu kendiliğinden seçilir, kapanırsa başkası devralır. `false` — bu sunucu bunları hiç yapmaz. |
 | `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Redis bağlantısı; `username` yalnızca ACL'li Redis 6+ için. |
 
 | Ayar | Varsayılan | Ne yapar |
@@ -400,6 +400,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Kendi klanlar: açık/kapalı, kendi mi başka eklentinin mi (`auto`, `own`, `other`), diğer klan eklentilerinin listesi, komutlar. Diğer tüm klan ayarları `clans/clans.yml` dosyasındadır. [→](GUIDE.tr.md#clan-system) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Her ayar dosyanın içinde açıklanmıştır. [→](GUIDE.tr.md#clan-system) |
 | `clans.enabled` | `true` | Açık/kapalı. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Komut. |
 | `clans.currency` | `""` | Para birimi. |
@@ -707,7 +709,7 @@ Koruma bloğu merkezdir. Bölge her yöne aynı sayıda blok uzanır:
 | altın | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
 | elmas | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
 | zümrüt | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
-| netherit | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+| netherit | 71 | 35 | 35 + 1 + 35 = 71 | 71×71×71 |
 
 - **`height: 0`** — ana kayadan gökyüzüne dünyanın tüm yüksekliği (hayatta kalmada varsayılan). Bir koruma asla dünyadan yüksek olmaz.
 - Her şekil mümkün: `size: 11, height: 10` 11×11 ve 21 blok yüksekliktedir.
@@ -730,12 +732,14 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 | `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | Her yeni korumanın WorldGuard bayrakları. Her bayrak çalışır (`use: deny`, `greeting: "metin"`). |
 | `types.<tür>.block` | `IRON_BLOCK`... | Korumaya dönüşen blok. Kendi türlerinizi ekleyin. |
 | `types.<tür>.name` | `""` | Oyunculara ad (boş — `lang/` içinden `privat-type-<tür>`). |
-| `types.<tür>.size` | `5 / 7 / 11 / 15 / 31` | Genişlik ve uzunluk. |
-| `types.<tür>.height` | anarşi `2 / 3 / 5 / 7 / 15`, hayatta kalma `0` | `0` — dünyanın tüm yüksekliği. `N` — N blok yukarı ve N aşağı, yukarıya bakın. Yeni yükseklik — yalnızca yeni korumalar için. |
+| `types.<tür>.size` | `5 / 7 / 11 / 15 / 71` | Genişlik ve uzunluk. |
+| `types.<tür>.height` | anarşi `2 / 3 / 5 / 7 / 35`, hayatta kalma `0` | `0` — dünyanın tüm yüksekliği. `N` — N blok yukarı ve N aşağı, yukarıya bakın. Yeni yükseklik — yalnızca yeni korumalar için. |
 | `types.<tür>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Başlangıçta / yükseltmelerden sonra can. |
-| `types.<tür>.price` | `5000` ... `150000` | `/privat shop` fiyatı. |
+| `types.<tür>.price` | `0`, netherite `20` | `/privat shop` fiyatı. `0` — satılmaz. |
 | `types.<tür>.repair-price` / `upgrade-price` | `500 / 5000` ... | Puan başına onarım / seviye başına yükseltme. |
 | `types.<tür>.hidden` | — | `true` — tür baştan gizlidir. |
+| `types.<tür>.source` | `""`, netherite `item` | Bloğun kaynağı: `any` — üretilen de olur, `item` — yalnızca satın alınan veya verilen; boş — haritanın `source` değeri. |
+| `types.<tür>.currency` | `""`, netherite `rubies` | `/privat shop` fiyatının para birimi (`rubies` — yakut); boş — haritanın `currency` değeri. |
 | `damaged-by` | anarşi `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`, hayatta kalma `[]` | Dayanıklılığı ne düşürür. `[]` — kalıcı korumalar: kalp yok, menüde onarım ve yükseltme yok. |
 | `damage-radius` | `4.0` | Bundan yakın patlamalar 1 düşürür. 0'da blok kaybolur ve koruma silinir. |
 | `damage-when-cancelled` | `true` | Bir WorldGuard bayrağı patlamayı iptal etse bile dayanıklılık düşür. |
@@ -755,6 +759,7 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 | `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | Satırlar: `type, owner, size, durability` (kalpler), `shield`, `id`. Dayanıklılık ve kalkan yalnızca haritada varsa görünür. `lines` yoksa — otomatik. |
 | `hologram.height` | `1.3` | Bloğun üstündeki yükseklik. |
 | `hologram.view-range` | `0.5` | Görüş mesafesi (`1.0` ≈ 64 blok). |
+| `hologram.owner-toggle` | `true` | `/privat holo off` — bloğunuzun üstündeki yazıyı kaldır veya geri getir. |
 | `border-seconds` | `5` | Koyduktan sonra parçacık sınırı. |
 | `lightning-on-place` | `false` | Koyarken zararsız şimşek. |
 | `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | Sesler. |
@@ -895,7 +900,7 @@ Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye 
 | `auction.command` / `aliases` | `ah` / `[auction]` | Açık artırma komutu. |
 | `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | Posta komutu. |
 | `auction.disabled-maps` | `[hub]` | Burada açık artırma açılmaz; oyuncu nerede çalıştığını görür. Posta her yerde çalışır. |
-| `auction.currencies` | `[dollars, rubies]` | Satış para birimleri; yazılmazsa ilki. |
+| `auction.currencies` | `[dollars]` | Satış para birimleri; yazılmazsa ilki. |
 | `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Sabit fiyatlı ilanın · teklifli açık artırmanın süresi. |
 | `auction.bid-step-percent` | `5` | Sonraki teklif en az bu kadar % yüksek. |
 | `auction.anti-snipe-seconds` | `60` | Son saniyelerdeki teklif bu kadar uzatır. |
@@ -987,7 +992,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
 | `menu.extra-lines` | `[]` | Bakiyenin altına kendi satırların (`&` renkler, PlaceholderAPI). |
-| `menu.buttons.<id>.action` | düğme id'si | Hologramların `click`'i gibi bir tıklama eylemi: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<şablon>`... |
+| `menu.buttons.<id>.action` | düğme id'si | Hologramların `click`'i gibi bir tıklama eylemi: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<şablon>`... |
 | `menu.buttons.<id>.command` | — | Eylem yerine oyuncu komutu; `{player}`, `{amount}`, `{text}` `inputs`'tan gelir. |
 | `menu.buttons.<id>.inputs` | `[]` | Pencere alanları (`player`, `amount`, `text`). Sandıkta komut sohbet satırına gelir. |
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Sandık eşyası, ad rengi, kendi adı (boş — lang'den), yetki (yetki yoksa düğme yok). `symbol` — adın önündeki simge (`""` — yok). |
@@ -1201,6 +1206,12 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | Varsayılan kapalı; tarih: `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00`; haritalar. |
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Para birimi (boş — ana); herkeste ne kadar kalır; uyarılar, kaç dakika önce. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Sıraya göre ödüller: `money`, `currency`, `items`, `commands`, `text`. |
+| `auction.group-items` · `donation-market.group-items` | `true` | Her eşya bir kez ve tüm ilanlarının penceresi (`true`) ya da tüm ilanlar karışık (`false`). [→](GUIDE.tr.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Bağış pazarı: aç/kapat, komut, paralar, kapalı haritalar, ilan süresi, ücret, yetkiye göre vergi ve sınırlar, fiyat sınırları, duyurular. [→](GUIDE.tr.md#donation-market) |
+| `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Öldürme ve süre: aç/kapat, komutlar, sayılmayan haritalar, sohbette kaç kişi, aynı kurban için dakika, aynı IP sayılsın mı, AFK dakikası. [→](GUIDE.tr.md#player-tops) |
+| `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Bu ödüller: aç/kapat, en az öldürme ve dakika, her dönem için para, hazineden mi, 1., 2., 3. ödülleri. [→](GUIDE.tr.md#activity-rewards) |
+| `traders.hologram` | `true` | Tüm satıcıların yazıları: `true` — her birinin kendi, `name` — yalnızca adlar, `none` — hiçbiri. [→](GUIDE.tr.md#labels) |
+| `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | İlerleme çubuğu: simgeler, renkler, uzunluk, yüzde. [→](GUIDE.tr.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Her sıfırlamadan önce sipariş, teklif, vadeli ve kelle ödülü paralarını iade et, eski çekleri iptal et. |
 
 <a id="prices-and-shop"></a>

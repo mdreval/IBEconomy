@@ -5,7 +5,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -103,10 +102,10 @@ public final class Database implements AutoCloseable {
                         connection.rollback();
                         connection.setAutoCommit(true);
                     }
-                    if (this.closed || !this.pool.offer(connection, 1, TimeUnit.SECONDS)) {
+                    if (this.closed || !this.pool.offer(connection)) {
                         connection.close();
                     }
-                } catch (SQLException | InterruptedException ignored) {
+                } catch (SQLException ignored) {
                     // соединение будет пересоздано
                 }
             }

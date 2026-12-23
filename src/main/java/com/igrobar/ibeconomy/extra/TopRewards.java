@@ -203,6 +203,11 @@ public final class TopRewards extends Feature {
         }
         String title = this.plugin.lang().server("toprewards-title", "%period%", this.periodName(period, null), "%map%", map);
         if (this.config.getBoolean("broadcast", true)) {
+            if (this.network() != null) {
+                List<String> text = new ArrayList<>(lines);
+                text.add(0, title);
+                this.network().action("say", text.toArray());
+            }
             this.plugin.tasks().global(() -> {
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     online.sendMessage(Text.color(this.plugin.lang().get(online, "toprewards-title", "%period%", this.periodName(period, online), "%map%", map)));
@@ -254,6 +259,7 @@ public final class TopRewards extends Feature {
                 if (args.length == 2) {
                     List<String> ids = new ArrayList<>();
                     feature.periods().forEach(period -> ids.add(period.id()));
+                    ids.addAll(this.plugin.extras().activityRewards().ids());
                     return filter(ids, args[1]);
                 }
                 return List.of();
@@ -264,7 +270,8 @@ public final class TopRewards extends Feature {
     void info(CommandSender sender) {
         Currency currency = this.currency();
         List<Period> periods = this.periods();
-        if (periods.isEmpty()) {
+        boolean activity = this.plugin.extras().activityRewards().enabled();
+        if (periods.isEmpty() && !activity) {
             this.send(sender, "toprewards-none");
             return;
         }
@@ -282,9 +289,17 @@ public final class TopRewards extends Feature {
             this.raw(sender, "toprewards-info-line", "%period%", this.periodName(period, sender), "%days%", String.valueOf(period.days()),
                     "%prizes%", String.join(" / ", prizes), "%left%", left);
         }
+        if (activity) {
+            for (String line : this.plugin.extras().activityRewards().board(this.plugin.lang().languageOf(sender), 3)) {
+                sender.sendMessage(Text.color(line));
+            }
+        }
     }
 
     void payNow(CommandSender sender, String id) {
+        if (this.plugin.extras().activityRewards().payNow(sender, id)) {
+            return; // 1.5.2: activity-day, activity-week, activity-wipe — убийства и онлайн / kills and playtime
+        }
         Currency currency = this.currency();
         for (Period period : this.periods()) {
             if (!period.id().equals(id)) {

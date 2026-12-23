@@ -1,5 +1,6 @@
 package com.igrobar.ibeconomy.extra;
 
+import com.igrobar.ibeconomy.IBEconomy;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,6 +31,20 @@ final class Inactivity {
         if (Bukkit.getPlayer(uuid) != null) {
             return System.currentTimeMillis();
         }
+        long elsewhere = 0L;
+        IBEconomy plugin = org.bukkit.plugin.java.JavaPlugin.getPlugin(IBEconomy.class);
+        if (plugin.network() != null) {
+            // 1.5.2: игрок мог играть на другом сервере сети — тогда он не «пропал» / the player may play on another server — then they aren't away
+            if (plugin.network().elsewhere(uuid)) {
+                return System.currentTimeMillis();
+            }
+            try {
+                var row = plugin.service().accounts().storage().loadPlayer(uuid);
+                elsewhere = row == null ? 0L : row.lastSeen();
+            } catch (java.sql.SQLException exception) {
+                return System.currentTimeMillis(); // не знаем — не трогаем / unknown — never touched
+            }
+        }
         OfflinePlayer player = Bukkit.getOfflinePlayer(uuid);
         long seen = 0L;
         try {
@@ -41,7 +56,7 @@ final class Inactivity {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // не Paper / not Paper
         }
-        return Math.max(seen, player.getLastPlayed());
+        return Math.max(elsewhere, Math.max(seen, player.getLastPlayed()));
     }
 
     /** Не заходил не меньше days дней (неизвестно — false). / Away for at least days days (unknown — false). */

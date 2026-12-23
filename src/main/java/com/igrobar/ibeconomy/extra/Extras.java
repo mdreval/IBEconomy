@@ -42,6 +42,7 @@ public final class Extras {
     private final Subscriptions subscriptions;
     private final Coins coins;
     private final Clans clans;
+    private final ClanSystem clanSystem;
     private final DiscordBridge discordBot;
     private final Notifications notifications;
     private final PayLimit payLimit;
@@ -72,6 +73,9 @@ public final class Extras {
     private final Cases cases;
     private final ChatInput chatInput;
     private final Auction auction;
+    private final DonationMarket donationMarket;
+    private final ActivityTops activityTops;
+    private final ActivityRewards activityRewards;
     private final Quests quests;
     private final SeasonPass pass;
     private final EconomyEvents events;
@@ -119,6 +123,7 @@ public final class Extras {
         this.subscriptions = new Subscriptions(plugin);
         this.coins = new Coins(plugin);
         this.clans = new Clans(plugin);
+        this.clanSystem = new ClanSystem(plugin);
         this.discordBot = new DiscordBridge(plugin);
         this.notifications = new Notifications(plugin);
         this.payLimit = new PayLimit(plugin);
@@ -149,6 +154,9 @@ public final class Extras {
         this.cases = new Cases(plugin);
         this.chatInput = new ChatInput(plugin);
         this.auction = new Auction(plugin);
+        this.donationMarket = new DonationMarket(plugin);
+        this.activityTops = new ActivityTops(plugin);
+        this.activityRewards = new ActivityRewards(plugin);
         this.quests = new Quests(plugin);
         this.pass = new SeasonPass(plugin);
         this.events = new EconomyEvents(plugin);
@@ -179,16 +187,17 @@ public final class Extras {
         this.wipeSchedule = new WipeSchedule(plugin);
         this.webManage = new WebManage(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
-                this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clans,
+                this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clanSystem, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
                 this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases,
-                this.auction, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits,
+                this.auction, this.donationMarket, this.activityTops, this.activityRewards, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits,
                 this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch,
                 this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
     public void load(FileConfiguration config) {
+        ProgressBar.load(config.getConfigurationSection("progress-bar"));
         for (Feature feature : this.all) {
             try {
                 feature.load(config);
@@ -202,11 +211,13 @@ public final class Extras {
     /** Подготовка после открытия базы. / Preparation after the database is open. */
     public void prepare() {
         this.treasury.prepare();
+        this.networkActions();
     }
 
     /** Слушатели регистрируются один раз; выключенная функция сама ничего не делает. / Listeners are registered once. */
     public void registerListeners() {
         this.plugin.getServer().getPluginManager().registerEvents(this.chatInput, this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.vaults, this.plugin);
         for (Feature feature : this.all) {
             if (feature instanceof Listener listener) {
                 this.plugin.getServer().getPluginManager().registerEvents(listener, this.plugin);
@@ -247,6 +258,54 @@ public final class Extras {
         this.placeholderCache.values().removeIf(entry -> (long) entry[1] < border);
     }
 
+    /** 1.5.2: команды призов, которые ждут игрока (сеть): «uuid:номер» → строка очереди. / Prize commands waiting for a player (network). */
+    private com.igrobar.ibeconomy.network.SharedMap<String[]> prizes;
+
+    com.igrobar.ibeconomy.network.SharedMap<String[]> prizes() {
+        return this.prizes;
+    }
+
+    /** 1.5.2: готовые строки от другого сервера сети — всем игрокам. / Ready lines from another network server — to every player. */
+    private void networkActions() {
+        if (this.plugin.network() != null) {
+            this.prizes = this.quests.shared("prize", line -> line[0], (id, text) -> new String[] {text}, () -> {
+            });
+            this.quests.joinNetwork(null, null, this.prizes);
+            this.plugin.network().onAction("contract-done", v -> {
+                java.util.UUID uuid = java.util.UUID.fromString(v[0]);
+                if (org.bukkit.Bukkit.getPlayer(uuid) != null) {
+                    this.plugin.tasks().async(() -> this.achievements.contract(uuid, v[1]));
+                }
+            });
+            this.plugin.network().onAction("progress", v -> {
+                java.util.UUID uuid = java.util.UUID.fromString(v[0]);
+                if (org.bukkit.Bukkit.getPlayer(uuid) != null) {
+                    this.plugin.tasks().async(() -> this.quests.progress(uuid, v[1], null, Long.parseLong(v[2])));
+                }
+            });
+            this.plugin.network().onAction("say", lines -> {
+                for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+                    for (String line : lines) {
+                        online.sendMessage(com.igrobar.ibeconomy.util.Text.color(line));
+                    }
+                }
+            });
+        }
+    }
+
+    /** 1.5.2: другой сервер сети менял данные игрока. / Another network server changed the player's data. */
+    public void forget(java.util.UUID uuid) {
+        for (Feature feature : this.all) {
+            feature.forget(uuid);
+        }
+    }
+
+    /** 1.5.2: другой сервер положил игроку приз или подарок. / Another server left a prize or a gift for the player. */
+    public void parcels(Player player) {
+        Prize.arrived(this.plugin, player);
+        this.plugin.tasks().playerLater(player, () -> this.gifts.deliver(player), 100L);
+    }
+
     public void join(Player player) {
         this.setup.join(player);
         Prize.arrived(this.plugin, player);
@@ -266,7 +325,8 @@ public final class Extras {
         String key = (player == null ? "-" : player.getUniqueId().toString()) + "|" + params;
         Object[] cached = this.placeholderCache.get(key);
         long now = System.currentTimeMillis();
-        if (cached != null && now - (long) cached[1] < 5_000L) {
+        // цвет тега клана может бежать — из памяти его не брать / a clan tag's colour may be running — never from memory
+        if (cached != null && now - (long) cached[1] < 5_000L && !params.startsWith("clan_tag")) {
             return (String) cached[0];
         }
         for (Feature feature : this.all) {
@@ -304,9 +364,11 @@ public final class Extras {
         this.market.shutdown();
         this.achievements.flush();
         this.liveAuction.shutdown();
+        this.clanSystem.shutdown();
         DataFile.flush(this.plugin);
     }
 
+    public ClanSystem clanSystem() { return this.clanSystem; }
     public Achievements achievements() { return this.achievements; }
     public Collections collections() { return this.collections; }
     public Contracts contracts() { return this.contracts; }
@@ -347,6 +409,9 @@ public final class Extras {
     public DonationShop shop() { return this.shop; }
 
     public Auction auction() { return this.auction; }
+    public DonationMarket donationMarket() { return this.donationMarket; }
+    public ActivityTops activityTops() { return this.activityTops; }
+    public ActivityRewards activityRewards() { return this.activityRewards; }
 
     public Quests quests() { return this.quests; }
 

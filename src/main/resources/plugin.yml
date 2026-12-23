@@ -196,6 +196,12 @@ permissions:
   ibeconomy.coins:
     description: /coins — physical coins
     default: true
+  ibeconomy.clan:
+    description: /clan and /cc — clans, their bank, storage, home and chat
+    default: true
+  ibeconomy.clan.admin:
+    description: /clanadmin — manage any clan, read clan chat, no home cooldown
+    default: op
   ibeconomy.clanbank:
     description: /clanbank — clan or town bank
     default: true
@@ -359,6 +365,12 @@ permissions:
     default: false
   ibeconomy.auction:
     description: /ah (/auction) — the players' auction and /mail parcels
+    default: true
+  ibeconomy.dmarket:
+    description: /dmarket — the donation market, items for rubies
+    default: true
+  ibeconomy.playertops:
+    description: /topkills and /toponline — top kills and top playtime
     default: true
   ibeconomy.auction.admin:
     description: /ah admin remove|list|clear — manage auction lots

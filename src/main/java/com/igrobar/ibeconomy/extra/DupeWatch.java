@@ -226,16 +226,16 @@ public final class DupeWatch extends Feature implements Listener {
 
     @EventHandler
     public void onWorld(PlayerChangedWorldEvent event) {
-        this.forget(event.getPlayer().getUniqueId()); // у карты может быть свой инвентарь / a map may have its own inventory
+        this.forgetPlayer(event.getPlayer().getUniqueId()); // у карты может быть свой инвентарь / a map may have its own inventory
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.forget(event.getPlayer().getUniqueId());
+        this.forgetPlayer(event.getPlayer().getUniqueId());
         this.opened.remove(event.getPlayer().getUniqueId());
     }
 
-    private void forget(UUID uuid) {
+    private void forgetPlayer(UUID uuid) {
         this.snapshots.remove(uuid);
         this.explained.remove(uuid);
     }
@@ -256,7 +256,7 @@ public final class DupeWatch extends Feature implements Listener {
     private void check(Player player, Map<String, String> seen) {
         if (!player.isOnline() || player.getGameMode() == GameMode.CREATIVE || player.hasPermission("ibeconomy.dupewatch.bypass")
                 || this.onMap(this.list("disabled-maps"), this.group(player.getUniqueId()))) {
-            this.forget(player.getUniqueId());
+            this.forgetPlayer(player.getUniqueId());
             return;
         }
         UUID uuid = player.getUniqueId();

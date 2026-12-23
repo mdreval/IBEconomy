@@ -125,15 +125,16 @@ public final class Votes extends Feature {
                 if (online == null) {
                     long waiting = number(this.data(target.uuid(), "vote_pending"), 0) + 1;
                     this.data(target.uuid(), "vote_pending", String.valueOf(Math.min(waiting, Math.max(1, this.config.getInt("max-pending", 30)))));
+                    if (this.network() != null) {
+                        this.network().action("vote", target.uuid()); // игрок может быть на другом сервере / the player may be on another server
+                    }
                 } else {
                     this.reward(online, 1);
                 }
                 this.addParty();
             }
             if (this.config.getBoolean("announce", true)) {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    this.send(player, "vote-announce", "%player%", target.name(), "%label%", this.commandName("vote"));
-                }
+                this.sayMap(null, "vote-announce", "%player%", target.name(), "%label%", this.commandName("vote"));
             }
         });
     }
@@ -211,7 +212,7 @@ public final class Votes extends Feature {
     }
 
     private int party() {
-        if (this.party < 0) {
+        if (this.party < 0 || this.network() != null) {
             try {
                 this.party = (int) number(this.storage().getMeta("votes.party"), 0);
             } catch (SQLException exception) {
@@ -225,15 +226,41 @@ public final class Votes extends Feature {
         if (!this.config.getBoolean("party.enabled", true) || this.partyGoal() <= 0) {
             return;
         }
-        int count = this.party() + 1;
-        boolean reached = count >= this.partyGoal();
-        this.party = reached ? 0 : count;
+        boolean reached;
         try {
-            this.storage().setMeta("votes.party", String.valueOf(this.party));
+            // счётчик общий для сети: каждый голос прибавляется, вечеринку начинает ровно один сервер
+            // the counter is shared by the network: every vote adds up and exactly one server starts the party
+            int count = this.storage().addMeta("votes.party", BigDecimal.ONE).intValue();
+            reached = count >= this.partyGoal() && this.storage().swapMeta("votes.party", String.valueOf(count), "0");
+            this.party = reached ? 0 : count;
         } catch (SQLException exception) {
             this.plugin.getLogger().warning("votes: " + exception.getMessage());
+            return;
         }
         if (reached) {
+            if (this.network() != null) {
+                this.network().action("vote-party");
+            }
+            this.party0();
+        }
+    }
+
+    @Override
+    protected void reloaded() {
+        if (this.network() != null) {
+            this.network().onAction("vote-party", values -> this.party0());
+            this.network().onAction("vote", values -> {
+                Player player = values.length == 0 ? null : Bukkit.getPlayer(UUID.fromString(values[0]));
+                if (player != null && this.enabled) {
+                    this.join(player);
+                }
+            });
+        }
+    }
+
+    /** Награда вечеринки игрокам этого сервера. / The party reward for this server's players. */
+    private void party0() {
+        if (this.enabled && this.config.getBoolean("party.enabled", true)) {
             ConfigurationSection section = this.config.getConfigurationSection("party");
             for (Player player : Bukkit.getOnlinePlayers()) {
                 this.send(player, "vote-party", "%votes%", String.valueOf(this.partyGoal()));

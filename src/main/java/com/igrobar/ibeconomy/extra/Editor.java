@@ -641,14 +641,71 @@ public final class Editor {
         for (Feature feature : this.plugin.extras().all()) {
             if (this.plugin.getConfig().isConfigurationSection(feature.path()) && this.plugin.getConfig().isBoolean(feature.path() + ".enabled")) {
                 all.add(feature);
+                if (feature.path().equals("private-blocks")) {
+                    all.addAll(this.privateMaps());
+                }
             }
         }
         return all;
     }
 
+    /** 1.5.2: выключатель приватов одной карты (private-blocks.maps.<карта>.enabled). / The privates switch of one map. */
+    private static final class PrivateMap extends Feature {
+        private final String map;
+
+        PrivateMap(IBEconomy plugin, String map) {
+            super(plugin);
+            this.map = map;
+            this.load(plugin.getConfig());
+        }
+
+        @Override
+        protected String path() {
+            return "private-blocks.maps." + this.map;
+        }
+
+        @Override
+        protected boolean enabledByDefault() {
+            return true;
+        }
+
+        /** Миры карты; которых нет на сервере — красным. / The map's worlds; missing ones in red. */
+        String worlds() {
+            return String.join("&7, ", this.config.getStringList("worlds").stream().map(world -> (this.known(world) ? "&f" : "&c") + world).toList());
+        }
+
+        boolean missing() {
+            return this.network() == null && this.config.getStringList("worlds").stream().noneMatch(this::known);
+        }
+
+        private boolean known(String world) {
+            return this.network() != null || org.bukkit.Bukkit.getWorlds().stream().anyMatch(one -> one.getName().equalsIgnoreCase(world));
+        }
+
+        String title() {
+            return this.map.substring(0, 1).toUpperCase(Locale.ROOT) + this.map.substring(1);
+        }
+    }
+
+    private List<Feature> privateMaps() {
+        List<Feature> all = new ArrayList<>();
+        org.bukkit.configuration.ConfigurationSection maps = this.plugin.getConfig().getConfigurationSection("private-blocks.maps");
+        for (String map : maps == null ? java.util.Set.<String>of() : maps.getKeys(false)) {
+            if (!map.isEmpty() && maps.isConfigurationSection(map)) {
+                all.add(new PrivateMap(this.plugin, map));
+            }
+        }
+        return all;
+    }
+
+    /** Ключ названия функции. / The name key of a feature. */
+    private static String nameKey(Feature feature) {
+        return feature instanceof PrivateMap ? "feat-private-map" : "feat-" + feature.path().replace('.', '-');
+    }
+
     /** {раздел, включена, ключ названия} — для веб-панели. / {section, on, name key} — for the web panel. */
     public List<String[]> switchable() {
-        return this.switches().stream().map(feature -> new String[] {feature.path(), String.valueOf(feature.enabled()), "feat-" + feature.path().replace('.', '-')}).toList();
+        return this.switches().stream().map(feature -> new String[] {feature.path(), String.valueOf(feature.enabled()), nameKey(feature)}).toList();
     }
 
     /** Свой значок у каждой функции, без повторов. / Every feature has its own icon, no repeats. */
@@ -663,7 +720,8 @@ public final class Editor {
             case "bounty" -> "SKELETON_SKULL";
             case "cases" -> "ENDER_CHEST";
             case "casino" -> "GOLD_NUGGET";
-            case "clans" -> "SHIELD";
+            case "clan-system" -> "SHIELD";
+            case "clans" -> "CHAIN";
             case "coins" -> "SUNFLOWER";
             case "collections" -> "ITEM_FRAME";
             case "command-costs" -> "COMMAND_BLOCK";
@@ -691,6 +749,9 @@ public final class Editor {
             case "menu" -> "COMPASS";
             case "map-transfer" -> "FILLED_MAP";
             case "market" -> "DIAMOND";
+            case "donation-market" -> "AMETHYST_CLUSTER";
+            case "player-tops" -> "NETHERITE_SWORD";
+            case "top-rewards.activity" -> "GOLDEN_CARROT";
             case "menu-items" -> "NETHER_STAR";
             case "mines" -> "TNT";
             case "my-stats" -> "CLOCK";
@@ -701,6 +762,8 @@ public final class Editor {
             case "player-loans" -> "LEAD";
             case "player-shops" -> "GLASS";
             case "private-blocks" -> "DIAMOND_BLOCK";
+            case "private-blocks.maps.anarchy" -> "NETHERITE_BLOCK";
+            case "private-blocks.maps.survival" -> "GRASS_BLOCK";
             case "promo-codes" -> "NAME_TAG";
             case "public-top" -> "MAP";
             case "quests" -> "KNOWLEDGE_BOOK";
@@ -727,7 +790,7 @@ public final class Editor {
             case "web-panel.manage" -> "REDSTONE_LAMP";
             case "join-message" -> "OAK_HANGING_SIGN";
             case "wipe-schedule" -> "LAVA_BUCKET";
-            default -> "PAPER";
+            default -> path.startsWith("private-blocks.maps.") ? "MOSS_BLOCK" : "PAPER";
         };
     }
 
@@ -740,8 +803,10 @@ public final class Editor {
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
             Feature feature = all.get(at * Auction.INNER.length + i);
             boolean on = value.test(feature);
-            String about = this.text(player, "feat-" + feature.path().replace('.', '-'));
-            String[] parts = about.equals("feat-" + feature.path().replace('.', '-')) ? new String[] {feature.path()} : about.split("\n");
+            String about = feature instanceof PrivateMap map
+                    ? this.text(player, "feat-private-map", "%map%", map.title(), "%worlds%", map.worlds()) + (map.missing() ? "\n" + this.text(player, "feat-private-map-missing") : "")
+                    : this.text(player, nameKey(feature));
+            String[] parts = about.equals(nameKey(feature)) ? new String[] {feature.path()} : about.split("\n");
             List<String> lore = new ArrayList<>(List.of(parts).subList(1, parts.length));
             lore.add(Text.color("&8" + feature.path()));
             lore.add("");

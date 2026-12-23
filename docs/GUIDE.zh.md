@@ -37,7 +37,8 @@
 | **35. [付费命令](#command-costs)** · **36. [投票奖励](#votes)** | **37. [自动平衡](#auto-balance)** | **38. [刷物品检测](#dupe-watch)** |
 | **39. [成就](#achievements)** · **40. [收藏](#collections)** | **41. [服务器合同](#contracts)** · **42. [现场拍卖](#live-auction)** | **43. [我的统计](#my-stats)** · **44. [赞助商店送礼](#gifts)** |
 | **45. [用鼠标编辑箱子](#case-editor)** · **46. [检查设置](#doctor)** | **47. [来自 ShopGUI+ 和 EconomyShopGUI 的商店](#shop-import)** · **48. [网站管理与 Discord 报告](#web-manage)** | **49. [定时重置金钱](#wipe-schedule)** · **50. [文件夹、全息图、占位符](#v151-files)** |
-| **51. [所有命令、权限和占位符](#all-lists)** | | |
+| **51. [所有命令、权限和占位符](#all-lists)** | **52. [赞助市场、击杀与时长榜、头顶文字](#v152)** | **53. [公会](#clan-system)** |
+| **54. [所有全息图及其命令](#all-holograms)** | | |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -89,15 +90,11 @@
 <a id="network"></a>
 ### 群组服（BungeeCord、Velocity）
 
-单个服务器无需任何设置。多个服务器共用金钱时：
+单台服务器在这里什么都不需要。如果地图位于不同的服务器（大厅一台、无政府另一台），金钱、拍卖行、`/mail`、求购单、合同、实时拍卖、市场价格、礼物和奖品都可以通过一个 MySQL 数据库共享。玩家可在大厅查看任意地图的拍卖行和合同、购买和出价；物品会在它自己的地图上等待。
 
-1. 创建一个 MySQL 或 MariaDB 数据库。
-2. 每个服务器上：使用相同连接的 `storage.type: mysql`、`network.enabled: true`，以及各自的 `network.server-name`。
-3. 所有服务器使用相同的 `currencies/` 文件和 `world-groups`。
-4. **只在一个**服务器上设置 `network.run-global-tasks: true` —— 由它负责税收、彩票、定期存款和贷款检查。
-5. 重启。`/ibe info` 显示 “Network: on”。
+**[一步一步的详细网络指南](NETWORK.zh.md)**：从哪里获得 MySQL、每台服务器写什么（大厅、无政府和生存的现成示例）、如何迁移旧数据、如何检查以及各种错误的含义。
 
-每次余额变动都是数据库中的一条原子语句，因此金钱不会丢失，也不会被花两次，即使两个服务器同时操作。`sync: database` 无需任何东西，`sync: redis` 即时同步。代理端不需要安装任何东西。→ [设置](CONFIG.zh.md#basics)
+在游戏中检查：`/ibe network` 显示所有服务器，`/ibe doctor` 找出错误。 → [CONFIG](CONFIG.zh.md#basics)
 
 ---
 
@@ -527,13 +524,13 @@ top-rewards:
 
 玩家放置领地方块 —— 周围就会生成一个 WorldGuard 区域，玩家为所有者（优先级 10）。`private-blocks.maps` 中的每张地图有自己的设置和世界；在其他地方，这个方块就是普通方块。
 
-<p align="center"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="640"></a><br><sub>各种领地：所有者、大小、心形耐久、防突袭状态、编号</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="640"></a><br><sub>各种领地：所有者、大小、心形耐久、防突袭状态、编号</sub></p>
 
 ### 无政府与生存
 
 | | 无政府 | 生存 |
 |---|---|---|
-| 大小 | 立方体：5×5×5 ... 31×31×31 | 整个世界高度 |
+| 大小 | 立方体：5×5×5 ... 71×71×71 | 整个世界高度 |
 | 爆炸 | TNT 会炸毁内部方块（突袭） | 内部任何东西都不会损坏 |
 | 耐久 | 心形，附近每次爆炸扣 1 | 无 —— 领地永久存在 |
 | 突袭警报、护盾、隐藏领地 | 开启 | 关闭 |
@@ -551,7 +548,9 @@ top-rewards:
 | 金 | 7 | 3 | 3 + 1 + 3 | 7×7×7 |
 | 钻石 | 11 | 5 | 5 + 1 + 5 | 11×11×11 |
 | 绿宝石 | 15 | 7 | 7 + 1 + 7 | 15×15×15 |
-| 下界合金 | 31 | 15 | 15 + 1 + 15 | 31×31×31 |
+| 下界合金 | 71 | 35 | 35 + 1 + 35 | 71×71×71 |
+
+**自 1.5.2 起的标准。** 铁、金、钻石和绿宝石方块不出售：可合成、挖掘或向玩家购买。下界合金（71×71）只能在 `/privat shop` 用 20 红宝石购买；合成的只是普通方块。地图开关：`/ibe editor` → 功能 → 领地：Anarchy / Survival。世界名称在 `worlds` 中。
 
 `height: 0` —— 从基岩到天空（生存）。可以添加你自己的方块类型及其大小和价格。新的大小只对新领地生效。
 
@@ -575,13 +574,14 @@ top-rewards:
 |---|---|
 | `/privat shield 6` | 防突袭护盾：6 小时内爆炸无效（付费，护盾之间有冷却） |
 | `/privat hide` | 隐藏领地：只有成员能看到全息图和信息（花费红宝石） |
+| `/privat holo off` · `on` | 隐藏或恢复方块上方的文字。`/privat holo` — 选择显示行的窗口（领主、大小、心数…） |
 | `/privat effects` | 隐身、抗性（红宝石）、急迫、速度、再生、夜视（金钱）—— 在领地内持续 1 小时 |
 | `/privat add\|remove <玩家>` | 成员 |
 | `/phome [n]` · `/privat sethome` | 传送到自己的领地（原地不动 5 秒） |
-| `/privat shop` | 购买领地方块，例如在无政府大厅 |
+| `/privat shop` | 购买领地方块，例如在无政府大厅；从大厅购买：先选择地图，方块在该地图的 `/mail` 中等待 |
 | `/privat give <玩家> <类型>` | 管理员：发放领地方块 |
 
-<p align="center"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="640"></a><br><sub>/privat shop · 领地菜单 · 防突袭护盾 · 进入与离开提示</sub></p>
+<p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>领地商店 · 领地菜单 · 标签行 · 对公会开放 · 防突袭</sub></p>
 
 ### 全息图行
 
@@ -882,6 +882,8 @@ subscriptions:
 内置（TextDisplay，无需全息图插件），数量不限，任何地图均可。站到想放的位置，选一个模板即可。
 
 <a id="hologram-templates"></a>
+
+➡ [所有全息图及其命令](#all-holograms)
 **模板** — `/ibholo templates` 列出全部：
 
 | 模板 | 显示内容 | 示例 |
@@ -1622,8 +1624,8 @@ rewards:
 |---|---|
 | `/ah sell 500` | 以 `currencies` 中第一种货币（美元）500 上架，持续 `duration-hours`（48 小时）。 |
 | `/ah sell 500 32` | 只上架手中堆叠的 32 个。 |
-| `/ah sell 40 rubies` · `/ah sell 40 16 rubies` | 以红宝石出售（`auction.currencies` 中的任意货币）。 |
-| `/ah bid 1000` · `/ah bid 10 rubies` | 竞拍：起拍价 1000，持续 `bid-duration-hours`（24 小时）。 |
+| `/dmarket sell 40` · `/dmarket sell 40 16` | [用红宝石出售手中物品](#donation-market) |
+| `/ah bid 1000` | 竞拍：起拍价 1000，持续 `bid-duration-hours`（24 小时）。 |
 
 - **价格** 在 `price-limits.<货币>.min` 到 `max` 之间（`0` — 不限）。
 - **上架费** `listing-fee-percent`（默认 0）在上架和改价时支付，进入金库。
@@ -1874,6 +1876,8 @@ economy-events:
 ## 22. 主菜单
 
 `/ibmenu`在一个窗口中打开所有功能：银行、定期存款、转账、记录、商店、拍卖、任务、赛季通行证、赌场、排行、每日奖励、邮件、房产、兑换、悬赏、彩票。顶部显示玩家余额和地图；已关闭功能的按钮会被隐藏。 菜单中还有：保险、共享账户、服务器目标、/sell、活动、地图间转账、邀请、排行奖励、名人堂。
+
+<p align="center"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" alt="/ibmenu 菜单的两页" width="800"></a><br><sub><code>/ibmenu</code> 菜单的两页</sub></p>
 
 **玩家看到什么**
 - **服务器和客户端都是 1.21.6 或更新** —— 真正的 Minecraft 窗口（对话框），按钮分列排列。**转账** 会打开一个带“玩家名”和“金额”输入框以及 **确认** 按钮的表单。不需要资源包。
@@ -3003,6 +3007,17 @@ contracts:
 - 时间到了？已上交部分会付款（`pay-partial`）。管理员停止的合同同样付款。
 - 玩家：点击 — 上交 64，Shift+点击 — 全部。`max-share-percent: 40` 防止一人包揽整个合同。
 
+**示例：先到先得。** 管理员想要一本锋利 V 附魔书，出价 50,000：
+
+1. 把一本完全相同的书放进背包 — 这只是样品，仍归你所有。
+2. `/ibe editor` → 合同 → 新合同 → 点击背包中的书。
+3. 数量 — Shift+点击 → `1`。设置小时数、地图和奖励 `50000`。
+4. 「立即开始」。第一个在 `/contracts` 上交这本书的玩家获得全部奖励。
+
+物品必须完全一致：锋利 V 加上另一个附魔的书不算。上交的物品会消失。这样的物品不能保存为模板，只能立即开始。
+
+**想自己得到物品，或用红宝石付款？** 请用[求购单](#orders)：手持样品输入 `/orders create hand 1 100 rubies`。100 红宝石会先从你这里扣除并保留；第一个带来相同物品的人得到它们，物品会送到你的 `/mail`。普通玩家也可以创建求购单。
+
 <a id="live-auction"></a>
 ## 42. 现场拍卖：`/bid` (1.5.1)
 
@@ -3267,6 +3282,11 @@ plugins/IBEconomy/
 | `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | 公会聊天 | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | 赞助市场：用红宝石买物品 | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | 用红宝石出售手中物品 | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | 击杀榜 · 时长榜 | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | 拍卖行价格历史 | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | 在本地图找商店 · 我的商店 | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | 你的上限和箱子 · 购买箱子或魔杖 | `ibeconomy.sellchest` |
@@ -3295,9 +3315,11 @@ plugins/IBEconomy/
 | `/rubies give\|take\|set <玩家> <金额>` | 附加货币的同类操作 |
 | `/ibeconomy reload` | 重新加载配置、货币和文本 |
 | `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
+| `/ibeconomy network` | 网络：哪些服务器正在运行 |
 | `/ibeconomy reset <货币> <地图\|all> <金额> [--force]` | 清空某地图的货币。受保护的货币需要 `--force` |
 | `/ibeconomy startbalance <货币> <地图> <金额\|default>` | 某地图新玩家的初始余额 |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | 导入余额（CMI、XConomy 和 TNE 读取其 SQLite 数据库） |
+| `/ibeconomy import sqlite` | 把 `data.db` 的全部内容移到 MySQL |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | 开始或停止合同、现场拍卖；重置成就 |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | 检查设置；经济报告；导入商店 |
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
@@ -3312,8 +3334,10 @@ plugins/IBEconomy/
 | `/treasury` · `give <玩家> <金额> [货币] [地图]` · `take <金额> [货币] [地图]` · `add <金额> [货币] [地图]` | 服务器国库 |
 | `/toprewards` | 排行奖励：周期、奖金、剩余时间 |
 | `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | 已放置的 NPC、箱子、雕像的文字 |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | 管理任何公会 |
 | `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
-| `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
+| `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
 | `/phome [n]` · `/privat home [n]` | 传送到你的领地 |
 | `/privat give <玩家> <种类> [数量]` · `delete` · `list <玩家>` · `cleanup [180] [map] [confirm]` | 管理员：领地 |
 | `/lottery draw` | 立即开奖 |
@@ -3400,6 +3424,10 @@ plugins/IBEconomy/
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | 所有人 | 1.2.0 玩家命令和收入 |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`、`/ibmine`、`/goal reset` |
 | `ibeconomy.toprewards` | 所有人 | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | 所有人 | `/clan`, `/cc` — 公会与公会聊天 |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — 管理任何公会，查看公会聊天 |
+| `ibeconomy.dmarket` | 所有人 | `/dmarket` — 赞助市场 |
+| `ibeconomy.playertops` | 所有人 | `/topkills`, `/toponline` — 击杀榜和时长榜 |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | 所有人 | 领地、`/phome` |
 | `ibeconomy.privat.admin` | op | 给予、删除、打开和破坏任何领地 |
@@ -3483,6 +3511,12 @@ plugins/IBEconomy/
 | `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 |
 | `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | 所选样式的公会标签；后带空格；无颜色 |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | 公会名称、职位、等级、成员、在线、经验、排名、击杀、红宝石 |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`；末尾可加地图或 `all` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | 你在赞助市场的拍品 · 你的上限 · 地图上的拍品数（末尾加地图则为该地图，`all` 为全部） |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | 你的击杀和时长：`day`、`week`、`wipe`、`all`（末尾可加地图） |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | 榜上名次：名字或数值（末尾可加地图） |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 任务完成数 · 总数（每日、每周） |
@@ -3509,6 +3543,548 @@ plugins/IBEconomy/
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 
 </details>
+
+---
+
+---
+
+---
+
+---
+
+---
+
+<a id="v152"></a>
+## 52. 赞助市场、击杀与时长榜、头顶文字（1.5.2）
+
+<a id="donation-market"></a>
+### 赞助市场：`/dmarket`
+
+玩家之间用赞助货币（红宝石）买卖物品。拍卖行 `/ah` 仍用游戏币，价格不会混在一起。
+
+```
+/dmarket
+/dmarket sell 50
+/dmarket sell 50 16
+/dmarket my
+/ibholo create dmarket
+/ibholo create button dmarket
+```
+
+只有固定价格，没有竞拍。每张地图有自己的市场：物品不会跨地图。买到的和未售出的物品在 `/mail` 等候。拍卖行里原有的红宝石拍品会自动移到这里。想重新在拍卖行用红宝石：`donation-market.enabled: false`，并在 `auction.currencies` 中加入 `rubies`。
+
+**相同物品不再堆在一起.** 每种物品只显示一次，并列出拍品数和单价。点击会打开窗口，显示不同玩家对该物品的所有报价；“返回”会回到同一页。在 `auction` 或 `donation-market` 中设置 `group-items: false` 则混合显示全部拍品，点击重复的物品也会打开同样的窗口。玩家可以用菜单按钮为自己切换视图。
+
+<p align="center"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" alt="捐赠市场：菜单、全息和按钮" width="800"></a><br><sub>捐赠市场：菜单、全息和按钮</sub></p>
+
+<a id="player-tops"></a>
+### 击杀榜和在线时长榜
+
+每张地图单独统计：今天、本周、上次清档以来和总计。从安装 1.5.2 开始计数。
+
+```
+/topkills
+/topkills week
+/toponline day anarchy
+/ibholo create kills-top
+/ibholo create online-top anarchy
+```
+
+不计入：30 分钟内的同一受害者、同一 IP 的玩家、超过 5 分钟的挂机、大厅。都可在 `player-tops` 中设置。
+
+**全服.** 用 `all` 代替地图，全息图会合并所有地图：总击杀和总时长不会被清档重置；金钱是当前所有地图的总和，被清档的地图会从中去掉。全服名人堂统计玩家在所有地图的所有赛季中获得第 1、2、3 名的次数。奖励仍按地图发放。占位符：用 `server` 代替地图（`%ibeco_kills_all_server%`）、`%ibeco_hof_all_1_name%`、`%ibeco_hof_all_1_value%`、`%ibeco_season_all%`。
+
+```
+/ibholo create kills-top all
+/ibholo create online-top all
+/ibholo create top all
+/ibholo create halloffame all
+/baltop all
+/topkills all server
+/halloffame all
+```
+
+<a id="activity-rewards"></a>
+### 这些排行榜的奖励
+
+每日（午夜）、每周（周日到周一的夜里）以及地图清档时发放：定时清档和 `/ibe reset` 都可以。前三名获奖；全息看板显示第一名的奖励，并随设置变化。
+
+```yaml
+top-rewards:
+  activity:
+    enabled: true
+    day:
+      currency: ""
+      kills: [10000, 5000, 2500]
+      online: [15000, 7500, 3500]
+    week:
+      currency: rubies
+      kills: [40, 20, 10]
+      online: [45, 25, 15]
+    wipe:
+      currency: rubies
+      kills: [1000, 500, 250]
+      online: [1500, 750, 350]
+```
+
+```
+/ibholo create awards
+/toprewards
+/toprewards payout activity-day
+```
+
+**从旧版本升级？** 这些奖励起初是关闭的，以免插件在你不知情时发放红宝石。检查数额，设置 `top-rewards.activity.enabled: true`，然后输入 `/ibe reload`（或 `/ibe editor` → 功能）。
+
+<p align="center"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" alt="奖励板、在线排行、名人堂、公会排行" width="800"></a><br><sub>奖励板、在线排行、名人堂、公会排行</sub></p>
+
+<a id="labels"></a>
+### NPC、箱子和雕像头顶的文字
+
+任何文字都可以更改或隐藏，早已放置的 NPC 也行。没有文字一切照常工作。名称：`/ibtrader list`、`/ibcase list`、`/ibstatue list`。
+
+```
+/ibtrader holo miner off                      # NPC 头顶什么都没有
+/ibtrader holo miner name                     # 只显示名字
+/ibtrader holo miner height 0.5               # 更高（负数则更低）
+/ibtrader holo miner scale 1.3                # 更大
+/ibtrader holo miner background #A0103010     # 自定义背景；none — 无背景
+/ibtrader holo miner text &6&lORE\n&7SELL ME  # 自定义文字，\n — 换行
+/ibtrader holo miner default                  # 恢复默认外观
+/ibcase holo spawn off
+/ibstatue holo anarchy height 0.3
+```
+
+一次改全部：用 `all` 代替名称。箱子和雕像有相同的设置（除 `name` 外）：`on`、`off`、`height`、`x`、`z`、`scale`、`background`、`width`、`text`、`default`。箱子编辑器里有一个告示牌按钮。商人还可使用 `/ibholo set` 的全部设置：`icon`、`padding`、`facing`、`line-spacing`……
+
+<a id="progress-bar"></a>
+### 进度条
+
+`▰▰▰▰▰▰▱▱▱▱ 60%` — 全插件统一：任务、成就、合同、收藏、通行证、目标和全息图。符号、颜色和长度在 `progress-bar` 中。
+
+<a id="clan-system"></a>
+## 53. 公会（1.5.2）
+
+玩家可以组成公会。公会全服唯一：成员、职位、等级和红宝石共用。金库、仓库和家按地图独立，因此金钱和物品不会跨地图。
+
+公会整体开关：`config.yml` 中的 `clan-system.enabled`，或 `/ibe editor` → 功能 → 公会。其余设置（价格、职位、等级、标签、清档）都在 `clans/clans.yml`；修改后执行 `/ibe reload`。
+
+> [!NOTE]
+> **服务器已有其他公会插件？** 如果安装了 SimpleClans、UltimateClans、Towny、Factions、Lands 等，自带公会会自动保持关闭，`/clanbank` 仍与该插件配合。若仍想使用自带公会：`clan-system.provider: own`。
+
+### 如何开始
+
+```
+/clan create Wolves WOLF                # 创建公会：名称，然后是短标签
+/clan list                              # 查找并加入公会
+/clan invite Steve                      # 邀请玩家
+/clan accept                            # 谁想加入
+/clan                                   # 菜单：所有功能都在这里
+/cc Hello!                              # 向公会发一条消息；只输入 `/cc` — 之后的消息都发到公会
+/clan home · /clan sethome              # 传送到公会的家 / 设置家
+/clan transfer · leave · disband        # 转让 / 退出 / 解散公会
+```
+
+<p align="center"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" alt="公会菜单、仓库和金库" width="800"></a><br><sub>公会菜单、仓库和金库</sub></p>
+
+<a id="clan-first-steps"></a>
+### 第一个公会，一步一步来
+
+1. 前往游戏地图（不是大厅），输入 `/clan create Wolves WOLF`。先写名称，再写短标签。花费该地图的 10 000 $。
+2. 邀请朋友：`/clan invite Steve`。对方输入 `/clan join Wolves`。其他玩家可在 `/clan list` 找到你们并发送申请，在 `/clan` → 申请 中查看。
+3. 把钱存入金库：`/clan bank deposit 1000`。钱留在这张地图。
+4. 站在公会之家的位置，输入 `/clan sethome`。之后所有人都能使用 `/clan home`。
+5. 用 `/clan chest` 打开仓库，像普通箱子一样放入物品。
+6. 用 `/clan bank rubies 100` 存入红宝石，再在 `/clan tag` 选择颜色。完成，标签可用于 TAB 和聊天。
+
+<a id="clan-menu"></a>
+### `/clan` 菜单的所有按钮
+
+| | |
+|---|---|
+| **公会（顶部图标）** | 会长、你的职位、等级、经验和排名 |
+| **成员** | 公会里有谁、谁在线。会长点击玩家：更改职位、转让会长、踢出 |
+| **公会金库** | 存入、取出、每周会费、收入百分比、记录 |
+| **公会仓库** | 这张地图的共用箱子 |
+| **公会之家** | 左键：传送。右键：设在这里。按住 Shift：第二个家 |
+| **公会等级** | 每级的好处以及经验来源 |
+| **标签与装饰** | 标签样式、公会图标、新名称、第二个家，均用红宝石 |
+| **公会排行** | 按等级、金钱和击杀 |
+| **公会聊天** | 把聊天切换到公会或切回，与 `/cc` 相同 |
+| **申请** | 左键：谁想加入。右键：邀请玩家 |
+| **公会设置** | 加入方式、简介、成员间伤害、职位与权限、记录 |
+
+### 职位
+
+| | 副会长 | 官员 | 成员 | 新人 |
+|---|:---:|:---:|:---:|:---:|
+| 存取仓库物品 | ✔ | ✔ | ✔ | — |
+| 邀请与接受 | ✔ | ✔ | — | — |
+| 踢出低职位成员 | ✔ | ✔ | — | — |
+| 从金库取钱 | ✔ | ✔ | — | — |
+| 设置公会的家 | ✔ | — | — | — |
+| 公会设置 | ✔ | — | — | — |
+| 更改低职位 | ✔ | — | — | — |
+| `withdraw-per-day` | 50 000 $ | 5 000 $ | 0 $ | 0 $ |
+
+会长可以为自己的公会修改职位名称、权限和每日上限：`/clan settings` → 职位。新人 3 天后自动成为成员。
+
+```
+/clan role Steve officer
+/clan kick Steve
+```
+
+### 等级
+
+| 等级 | 所需经验 | 成员 | 仓库 | 每张地图金库上限 |
+|---|---|---|---|---|
+| 1 | 0 | 5 | 9 | 250 000 $ |
+| 2 | 1 000 | 7 | 18 | 500 000 $ |
+| 3 | 3 000 | 10 | 27 | 1 000 000 $ |
+| 4 | 7 000 | 12 | 36 | 2 000 000 $ |
+| 5 | 15 000 | 15 | 45 | 4 000 000 $ |
+| 6 | 30 000 | 20 | 54 | 10 000 000 $ |
+
+经验来自任务、击杀、出售、矿石、怪物和在线时间，每名玩家每天最多 100。同一 IP 的多名玩家只算一人。清档不会重置等级。
+
+<a id="clan-bank"></a>
+### 金库
+
+在所处地图存取金钱。每个职位有每日上限，所有变动都有日志。取出的金额计入 `/pay` 上限。
+
+```
+/clan bank
+/clan bank deposit 1000
+/clan bank withdraw 1000
+/clan bank pay Steve 500
+/clan bank fee 200
+/clan bank percent 5
+/clan bank log
+```
+
+会长可以为地图设置每周会费以及收入分成（0–10%）。玩家加入前就能看到分成比例。
+
+### 公会红宝石
+
+任何成员都可以存入红宝石，但**没有人能取出**，会长也不行。可用于购买标签样式、公会图标、改名和第二个家。公会解散时，余额退还给存入者。
+
+```
+/clan bank rubies 100
+/clan tag
+/clan rename Wolves WOLF
+```
+
+### 仓库
+
+每张地图一个共享箱子。有人移动物品时其他人只能查看，因此物品不会被复制。日志显示谁存取了什么。支票和箱子钥匙不能存放。
+
+```
+/clan chest
+```
+
+<a id="clan-privat"></a>
+### 向公会开放你的领地
+
+站在您的领地内，打开领地菜单并点击公会按钮。会出现一张表：上方是公会职位和玩家名字，左侧是操作——门、箱子、建造。绿色为允许，红色为禁止，点击即可切换。点击职位会改变整列，点击操作会改变整行。若禁止箱子，该职位也不能破坏箱子。退出公会者立即失去权限。领地仍归您所有。此功能在领地方块所在处有效，而不是公会的家。
+
+<p align="center"><a href="images/gallery/1.5.2-clan-privat.png"><img src="images/gallery/1.5.2-clan-privat.png" alt="绿色：允许，红色：禁止，每个职位单独设置" width="480"></a><br><sub>绿色：允许，红色：禁止，每个职位单独设置</sub></p>
+
+```
+/privat clan
+/privat clan doors
+/privat clan chests officer
+/privat clan build
+/privat clan off
+```
+
+`doors` / `chests` / `build` / `off` — 只能开门 / 还可开箱子 / 全部 / 关闭
+
+<a id="clan-tags"></a>
+### 公会标签
+
+<p align="center"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" alt="标签样式、公会图标和聊天中的排行" width="800"></a><br><sub>标签样式、公会图标和聊天中的排行</sub></p>
+
+会长在 `/clan tag` 中选择样式。买过的样式永久归公会。
+
+| id | | `format` | `price` |
+|---|---|---|---|
+| `plain` | 普通 | `&8[&f%tag%&8]` | 0 |
+| `green` | 绿色 | `&8[&a%tag%&8]` | 0 |
+| `blue` | 蓝色 | `&8[&b%tag%&8]` | 0 |
+| `red` | 红色 | `&8[&#FF0000%tag%&8]` | 0 |
+| `yellow` | 黄色 | `&8[&e%tag%&8]` | 0 |
+| `orange` | 橙色 | `&8[&#FF8800%tag%&8]` | 50 |
+| `pink` | 粉色 | `&8[&#FF6EC7%tag%&8]` | 50 |
+| `purple` | 紫色 | `&8[&#A020F0%tag%&8]` | 50 |
+| `lime` | 黄绿色 | `&8[&#7CFF00%tag%&8]` | 50 |
+| `navy` | 深蓝色 | `&8[&#3B5BFF%tag%&8]` | 50 |
+| `gold` | 黄金 | `&8[{gradient:#FFE29A,#FFB300}%tag%&8]` | 100 |
+| `fire` | 火焰 | `&8[{gradient:#FFD166,#FF3D00}%tag%&8]` | 100 |
+| `ocean` | 海洋 | `&8[{gradient:#67E8F9,#2563EB}%tag%&8]` | 100 |
+| `emerald` | 绿宝石 | `&8[{gradient:#BBF7D0,#16A34A}%tag%&8]` | 100 |
+| `amethyst` | 紫水晶 | `&8[{gradient:#F0ABFC,#7C3AED}%tag%&8]` | 100 |
+| `ruby` | 红宝石 | `&8[{gradient:#FF8A8A,#C00000}%tag%&8]` | 100 |
+| `sunset` | 日落 | `&8[{gradient:#FFB347,#FF3E8A}%tag%&8]` | 100 |
+| `candy` | 糖果 | `&8[{gradient:#FF9AD5,#9AD5FF}%tag%&8]` | 100 |
+| `ice` | 冰霜 | `&8[{gradient:#FFFFFF,#38BDF8}%tag%&8]` | 100 |
+| `toxic` | 剧毒 | `&8[{gradient:#EAFF00,#2ECC40}%tag%&8]` | 100 |
+| `silver` | 白银 | `&8[{gradient:#FFFFFF,#8A8A8A}%tag%&8]` | 100 |
+| `rainbow` | 彩虹（流动） | `&8[{wave:#FF5A5A,#FFD93D,#4ADE80,#38BDF8,#C084FC}%tag%&8]` | 200 |
+| `shine` | 闪光（流动） | `&8[{wave:#FFC93C,#FFF7D1}%tag%&8]` | 200 |
+| `redrun` | 红色（流动） | `&8[{wave:#FF0000,#FF9A9A}%tag%&8]` | 200 |
+| `lava` | 熔岩（流动） | `&8[{wave:#FF0000,#FF8800,#FFD93D}%tag%&8]` | 200 |
+| `wave` | 海浪（流动） | `&8[{wave:#67E8F9,#2563EB}%tag%&8]` | 200 |
+| `poison` | 毒药（流动） | `&8[{wave:#EAFF00,#2ECC40}%tag%&8]` | 200 |
+| `neon` | 霓虹（流动） | `&8[{wave:#FF00C8,#00E5FF}%tag%&8]` | 200 |
+| `galaxy` | 银河（流动） | `&8[{wave:#7C3AED,#F0ABFC,#38BDF8}%tag%&8]` | 200 |
+
+**自定义样式。** 打开 `clans/clans.yml` 的 `tag-styles` 部分，复制一行，修改 id、`name`、`format` 和 `price`，然后 `/ibe reload`。`%tag%` 就是标签本身。
+
+`&a` 和 `&#FF8800` — 颜色，`{gradient:#FFE29A,#FFB300}` — 渐变，`{wave:#FF5A5A,#38BDF8}` — 流动颜色（TAB 和全息图中）。聊天中已发送的消息不会动，但每条新消息的颜色都不同。
+
+```yaml
+tag-styles:
+  mint: {name: "&aMint", format: "&8[{gradient:#D9FFF0,#34D399}%tag%&8]", price: 50}
+```
+
+<a id="clan-placeholders"></a>
+**用于 TAB、聊天和全息图的占位符**
+
+| | |
+|---|---|
+| `%ibeco_clan_tag%` | 所选样式的标签，没有公会则为空 |
+| `%ibeco_clan_tag_%` | 后面带空格的标签 — 放在昵称前面 |
+| `%ibeco_clan_tag_plain%` | 无颜色的标签 |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` | 公会名称和玩家职位 |
+| `%ibeco_clan_level%` · `%ibeco_clan_xp%` · `%ibeco_clan_place%` | 等级、经验、公会排名 |
+| `%ibeco_clan_members%` · `%ibeco_clan_online%` · `%ibeco_clan_kills%` | 成员、在线、击杀玩家数 |
+| `%ibeco_clan_balance_formatted%` · `%ibeco_clan_rubies%` | 玩家所在地图的金库；公会红宝石 |
+| `%ibeco_clantop_money_1_name%` · `_tag%` · `_value%` · `%ibeco_clantop_kills_1_name_anarchy%` | 排行榜第 1 名：`level`、`money`、`kills`；末尾可加地图或 `all` |
+
+<a id="clan-tab-chat"></a>
+### TAB 和聊天中的标签，一步一步来
+
+1. 安装 PlaceholderAPI。无需另外下载扩展：IB Economy 会自动添加自己的占位符。
+2. **TAB：** 打开 `plugins/TAB/groups.yml`，写入下面的内容并执行 `/tab reload`。如果权限组有 LuckPerms 前缀，两个都保留：先权限组，后公会。
+
+   ```yaml
+   _DEFAULT_:
+     tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+     tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+   ```
+
+3. **CMI：** 打开 `plugins/CMI/Settings/Chat.yml`。在 `GeneralFormat` 以及 `GroupFormat` 的每一行中，把 `%ibeco_clan_tag_%` 放在 `{displayName}` 之前，然后执行 `/cmi reload`。只加标签，其余内容保持不变：
+
+   ```yaml
+   GeneralFormat: '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   GroupFormat:
+     '1': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+     '2': '{prefix}%ibeco_clan_tag_%{displayName}&7: &f{message}'
+   ```
+
+   如果只写在 `GeneralFormat`，`GroupFormat` 各组的玩家就看不到标签。这是最常见的错误。
+4. **没有聊天插件：** 在 `clans/clans.yml` 设置 `tag.in-chat: true` 并执行 `/ibe reload`。若有 CMI 或其他聊天插件，请保持 `false`，否则标签可能出现两次。
+5. **检查：** `/papi parse me %ibeco_clan_tag_%` 应显示你的标签。没有公会的玩家显示为空，也没有多余空格。
+
+### 公会排行榜
+
+按等级、金库和击杀。用 `all` 代替地图 — 全服。
+
+```
+/clan top level
+/clan top money anarchy
+/clan top kills all
+/ibholo create clans-top
+/ibholo create clans-money anarchy
+/ibholo create clans-kills all
+/ibholo create button clan
+```
+
+### 清档的影响
+
+地图清档（`/ibe reset` 或定时）会清空公会在该地图的金库、仓库和家。仓库副本保存在 `backups/clans`。公会、等级、红宝石和已购内容保留，其他地图不受影响。均可在 `wipe` 中设置。
+
+<a id="clan-config"></a>
+### `clans/clans.yml` 中可以修改什么
+
+| | | |
+|---|---|---|
+| `create.price` | `10000` | 创建公会的价格（0 为免费） |
+| `rejoin-hours` | `24` | 退出者多少小时后可加入其他公会 |
+| `novice-days` | `3` | 新人多少天后成为成员 |
+| `roles.<role>.withdraw-per-day` | `50000 / 5000 / 0 / 0` | 某职位每天可从金库取出的金额 |
+| `levels` | `6` | 每级的经验、人数、仓库格数和金库上限 |
+| `xp.daily-limit-per-player` | `100` | 一名玩家每天最多带来的经验 |
+| `bank.fee.max`, `bank.percent.max` | `100000, 10` | 会长可设置的最高会费和最高百分比 |
+| `friendly-fire.protect` | `true` | `true`：成员之间不能互相伤害 |
+| `rubies.rename-price`, `icon-price`, `second-home-price` | `100, 50, 150` | 红宝石价格：新名称、图标、第二个家 |
+
+`/ibe reload`
+
+<a id="clan-help"></a>
+### 如果有问题
+
+| | |
+|---|---|
+| 仓库“仅可查看” | 你处于创造模式、你的职位只能查看，或其他成员正打开着仓库 |
+| TAB 有标签但聊天没有 | 把它加到 `GroupFormat` 的每一行，见上文 |
+| 聊天显示文字 `%ibeco_clan_tag_%` | 没有安装 PlaceholderAPI |
+| 流动标签在聊天中不动 | Minecraft 就是这样：已发送的行不会变化。在 TAB、菜单和全息中会流动 |
+| “请站在您的领地内” | 站到您的领地方块所在处。公会之家只是传送点 |
+
+### 管理员
+
+`/clanadmin` 可管理任何公会：查看金库、仓库和日志，改名，更换会长，冻结（无法取出任何东西），删除。
+
+```
+/clanadmin list
+/clanadmin info WOLF
+/clanadmin vault WOLF anarchy
+/clanadmin bank WOLF add 1000 anarchy
+/clanadmin rename WOLF Wolves WLF
+/clanadmin leader WOLF Steve
+/clanadmin xp WOLF 500
+/clanadmin freeze WOLF
+/clanadmin delete WOLF
+/clanadmin spy
+```
+
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — 公会数据；只需编辑 `clans.yml`.
+
+---
+
+<a id="all-holograms"></a>
+## 54. 所有全息图及其命令
+
+复制命令，站到想放置全息图的位置并发送。需要权限 `ibeconomy.holo`。游戏内：`/ibholo templates`。
+
+**如何选择地图。** 以击杀榜为例，其他相同：
+
+```
+/ibholo create kills-top                # 您就在该地图上：显示此地图
+/ibholo create kills-top anarchy        # 您在大厅：在末尾加上地图名
+/ibholo create kills-top all            # 一次显示全服（金钱、击杀、时长和公会排行榜，名人堂）
+```
+
+请将 `<...>` 中的词替换为您自己的。
+
+| 命令 | 显示内容 |
+|---|---|
+| `/ibholo create top` | 最富有的玩家（点击 —— 排行榜菜单） |
+| `/ibholo create week` | 本周收入最高 |
+| `/ibholo create day` | 今日收入最高 |
+| `/ibholo create tops` | 轮流显示总榜、周榜和日榜 |
+| `/ibholo create mine <矿场名称>` | 矿场：剩余矿石，重置倒计时 |
+| `/ibholo create goal <目标 id>` | 服务器目标：进度条，已筹集和剩余 |
+| `/ibholo create lottery` | 彩票奖池和开奖倒计时（点击 —— 买彩票） |
+| `/ibholo create casino` | 赌场赢家排行（点击 —— 赌场菜单） |
+| `/ibholo create coinflip` | 公开的抛硬币下注和最大一注（点击 —— 面板） |
+| `/ibholo create jackpot` | 某地图的奖池、玩家和开奖倒计时（点击 —— 参与） |
+| `/ibholo create crash` | 当前崩盘倍数和最近结果（点击 —— 游戏） |
+| `/ibholo create roulette` | 轮盘倒计时和最近颜色（点击 —— 下注） |
+| `/ibholo create toprewards` | 周榜和月榜奖金，距发放时间 |
+| `/ibholo create halloffame` | 某地图上一赛季前三名 |
+| `/ibholo create clans-top` | 公会等级榜，全服（点击 — 公会排行榜） |
+| `/ibholo create clans-money` | 某地图或全服（all）最富有的公会 |
+| `/ibholo create clans-kills` | 某地图或全服（all）公会击杀榜 |
+| `/ibholo create halloffame-server` | 全服名人堂：获得第1、2、3名最多的玩家 |
+| `/ibholo create bounties` | 最高的悬赏 |
+| `/ibholo create treasury` | 服务器国库中的金钱 |
+| `/ibholo create economy` | 地图经济：全部金钱、最富有者、今日收入 |
+| `/ibholo create exchange` | 汇率 |
+| `/ibholo create realty` | 出售中的房屋（点击 —— 选择房屋） |
+| `/ibholo create event <日期和时间> <标题>` | 活动倒计时 |
+| `/ibholo create info <标题>` | 自定义行的信息板 |
+| `/ibholo create balance` | 你在每张地图和银行中的金钱 — *个人：每位玩家看到自己的数据* |
+| `/ibholo create daily` | 你的每日奖励连签（点击 —— 领取） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create welcome` | 带玩家名字和金钱的欢迎 — *个人：每位玩家看到自己的数据* |
+| `/ibholo create shop` | 捐赠商店（带地图 — 该地图的商店） |
+| `/ibholo create shop-vip` | shops/shop.yml 中的 VIP 商店（点击 —— shop:vip） |
+| `/ibholo create shop-legend` | shops/shop.yml 中的 Legend 商店（点击 —— shop:legend） |
+| `/ibholo create shop-mixed` | shops/shop.yml 中所有人可用的商店，部分商品仅限特权（点击 —— shop:mixed） |
+| `/ibholo create auction` | 拍卖行（带地图 — 该地图的拍卖行，大厅也可；点击 — /ah） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create quests` | 玩家所在地图或指定地图的任务（点击 — /quests） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create pass` | 玩家所在地图或指定地图的赛季通行证（点击 — /pass） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create quests-top` | 地图本月任务最佳玩家（带地图 — 该地图；点击 — 其任务） |
+| `/ibholo create auction-top` | 地图本月拍卖行最佳卖家（带地图 — 该地图；点击 — 其拍卖行） |
+| `/ibholo create eco-event` | 进行中或下一个经济活动（点击 — 活动列表） |
+| `/ibholo create kills-top` | 地图击杀榜：总榜、本周、今天（在大厅请指定地图） |
+| `/ibholo create online-top` | 地图时长榜：总榜、本周、今天（在大厅请指定地图） |
+| `/ibholo create awards` | 排行榜奖励看板：每日、每周、清档时（不可点击） |
+| `/ibholo create dmarket` | 赞助市场：在售数量（点击 — /dmarket） |
+| `/ibholo create market` | 带箭头的交易所价格；在大厅请指定地图（点击 — /market） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create orders` | 该地图最有价值的求购单；在大厅请指定地图（点击 — /orders） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create contracts` | 地图的服务器合约：需要提交什么及进度（点击 — /contracts） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create achievements` | 地图上成就最多的玩家（点击 — /achievements） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create liveauction` | 实时拍卖：拍品、出价和剩余时间（点击 — 出价） — *个人：每位玩家看到自己的数据* |
+| `/ibholo create custom` | 自定义全息图：/ibholo text <名称> title\|add，可用任意颜色和动画 |
+| `/ibholo create world-survival` | 生存传送门上方的标牌（绿色） |
+| `/ibholo create world-anarchy` | 无政府传送门上方的标牌（红色） |
+| `/ibholo create world-hub` | 大厅标牌：问候、各地图在线人数（个人） |
+
+`shops/shop.yml` 中每个有名称的商店会自动生成 `shop-<名称>` 模板。
+
+### 按钮
+
+按钮会打开菜单。末尾可加地图，例如 `/ibholo create button auction:anarchy`。
+
+| 命令 | 打开 |
+|---|---|
+| `/ibholo create button bank` | 银行 |
+| `/ibholo create button top` | 玩家排行 |
+| `/ibholo create button history` | 历史 |
+| `/ibholo create button shop` | 捐赠商店 |
+| `/ibholo create button pay` | 转账 |
+| `/ibholo create button daily` | 每日奖励 |
+| `/ibholo create button lottery` | 彩票 |
+| `/ibholo create button goals` | 服务器目标 |
+| `/ibholo create button realty` | 房地产 |
+| `/ibholo create button privat-shop` | 领地方块 |
+| `/ibholo create button exchange` | 兑换 |
+| `/ibholo create button toprewards` | 排行奖励 |
+| `/ibholo create button bounty` | 悬赏 |
+| `/ibholo create button sell` | 全部出售 |
+| `/ibholo create button halloffame` | 名人堂 |
+| `/ibholo create button mapmoney` | 跨地图转账 |
+| `/ibholo create button account` | 共享账户 |
+| `/ibholo create button insurance` | 保险 |
+| `/ibholo create button referral` | 邀请好友 |
+| `/ibholo create button auction` | 拍卖行 |
+| `/ibholo create button mail` | 邮箱 |
+| `/ibholo create button quests` | 任务 |
+| `/ibholo create button pass` | 赛季通行证 |
+| `/ibholo create button events` | 经济活动 |
+| `/ibholo create button menu` | 主菜单 |
+| `/ibholo create button deposits` | 定期存款 |
+| `/ibholo create button boosters` | 加成 |
+| `/ibholo create button jobs` | 职业 |
+| `/ibholo create button orders` | 求购单 |
+| `/ibholo create button market` | 交易所 |
+| `/ibholo create button dmarket` | 赞助市场 |
+| `/ibholo create button findshop` | 搜索商店 |
+| `/ibholo create button myshops` | 我的商店 |
+| `/ibholo create button vote` | 投票 |
+| `/ibholo create button sellchest` | 自动出售箱 |
+| `/ibholo create button achievements` | 成就 |
+| `/ibholo create button collections` | 收藏 |
+| `/ibholo create button contracts` | 合同 |
+| `/ibholo create button liveauction` | 现场拍卖 |
+| `/ibholo create button mystats` | 我的统计 |
+| `/ibholo create button topkills` | 击杀榜 |
+| `/ibholo create button toponline` | 在线时长榜 |
+| `/ibholo create button clan` | 公会 |
+| `/ibholo create button clantop` | 公会排行榜 |
+| `/ibholo create button case:<id>` · `casino:crash` · `trader:<id>` · `open:<menu>` · `command:<...>` | 箱子、赌场游戏、NPC 商店、自定义菜单、任意命令 |
+
+### 移动、修改、删除
+
+```
+/ibholo list                            # 所有全息图的名称
+/ibholo move kills-top-1                # 移动到您所在位置
+/ibholo delete kills-top-1              # 删除
+/ibholo text kills-top-1 title &6TOP    # 自定义标题
+/ibholo set kills-top-1 map anarchy     # 更换地图
+/ibholo text kills-top-1 clear          # 恢复模板外观
+```
 
 ---
 

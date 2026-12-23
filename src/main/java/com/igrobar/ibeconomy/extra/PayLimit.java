@@ -23,6 +23,12 @@ public final class PayLimit extends Feature {
     }
 
     @Override
+    protected void forget(UUID uuid) {
+        this.sent.keySet().removeIf(key -> key.startsWith(uuid.toString()));
+        this.days.keySet().removeIf(key -> key.startsWith(uuid.toString()));
+    }
+
+    @Override
     protected String path() {
         return "pay-limit";
     }

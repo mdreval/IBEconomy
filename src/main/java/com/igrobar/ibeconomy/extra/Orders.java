@@ -52,7 +52,8 @@ public final class Orders extends Feature {
 
     private static final List<String> SORTS = List.of("new", "expensive", "cheap", "ending");
 
-    private final Map<Long, Order> orders = new ConcurrentHashMap<>();
+    /** 1.5.2: в сети заявки общие для всех серверов. / In a network orders are shared by all servers. */
+    private final com.igrobar.ibeconomy.network.SharedMap<Order> orders = this.shared("order", Orders::write, Orders::read, this::save);
     private final MapView views = new MapView(this.plugin, this::mapAllowed);
     private final AtomicLong nextId = new AtomicLong(1);
     private final Map<UUID, String> sorts = new ConcurrentHashMap<>();
@@ -83,7 +84,53 @@ public final class Orders extends Feature {
             return;
         }
         this.loaded = true;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(this.file());
+        if (!this.joinNetwork(this.file(), () -> this.readFile(this.moved, order -> {
+            order.id = this.newNumber();
+            this.orders.keep(String.valueOf(order.id), order);
+        }), this.orders)) {
+            this.readFile(this.file(), order -> this.orders.fill(String.valueOf(order.id), order));
+        }
+    }
+
+    private long newNumber() {
+        if (this.network() == null) {
+            return this.nextId.getAndIncrement();
+        }
+        try {
+            return com.igrobar.ibeconomy.network.SharedMap.nextNumber(this.network(), "order");
+        } catch (java.sql.SQLException exception) {
+            return (System.currentTimeMillis() << 20) | java.util.concurrent.ThreadLocalRandom.current().nextInt(1 << 20);
+        }
+    }
+
+    static String write(Order order) {
+        return Fields.write("owner", order.owner, "owner-name", order.ownerName, "map", order.group, "currency", order.currency, "item", Signs.encode(order.item),
+                "price", order.price.toPlainString(), "amount", order.amount, "left", order.left, "created", order.created, "until", order.until);
+    }
+
+    static Order read(String id, String text) {
+        try {
+            Fields f = Fields.read(text);
+            Order order = new Order();
+            order.id = Long.parseLong(id);
+            order.owner = f.uuid("owner");
+            order.ownerName = f.get("owner-name", "?");
+            order.group = f.get("map", "");
+            order.currency = f.get("currency", "");
+            order.item = Signs.decode(f.get("item"));
+            order.price = f.decimal("price");
+            order.amount = (int) f.number("amount");
+            order.left = (int) f.number("left");
+            order.created = f.number("created");
+            order.until = f.number("until");
+            return order.item == null || order.owner == null ? null : order;
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    private void readFile(File file, java.util.function.Consumer<Order> to) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         this.nextId.set(Math.max(1, yaml.getLong("next-id", 1)));
         ConfigurationSection list = yaml.getConfigurationSection("orders");
         if (list == null) {
@@ -105,7 +152,7 @@ public final class Orders extends Feature {
                 order.created = s.getLong("created");
                 order.until = s.getLong("until");
                 if (order.item != null && order.left > 0) {
-                    this.orders.put(order.id, order);
+                    to.accept(order);
                 }
             } catch (RuntimeException exception) {
                 this.plugin.getLogger().warning("orders-data.yml: bad order " + key);
@@ -309,7 +356,7 @@ public final class Orders extends Feature {
             return;
         }
         Order order = new Order();
-        order.id = this.nextId.getAndIncrement();
+        order.id = this.newNumber();
         order.owner = uuid;
         order.ownerName = player.getName();
         order.group = group;
@@ -320,18 +367,18 @@ public final class Orders extends Feature {
         order.left = amount;
         order.created = System.currentTimeMillis();
         order.until = order.created + Math.max(1, this.config.getLong("duration-hours", 168)) * 3_600_000L;
-        this.orders.put(order.id, order);
-        this.save();
+        if (!this.orders.add(String.valueOf(order.id), order)) {
+            // база сети недоступна: деньги возвращаются / the network database is unavailable: the money comes back
+            this.accounts().deposit(uuid, currency, currency.storageGroup(group), total, TxType.ORDER_REFUND, "network", null, "order back");
+            this.send(player, "network-busy");
+            return;
+        }
         this.send(player, "order-created", "%item%", Auction.itemName(item), "%amount%", String.valueOf(amount), "%price%", currency.format(price),
                 "%total%", currency.format(total), "%time%", duration(order.until - order.created));
         this.plugin.audit(player.getName() + " ordered #" + order.id + " " + item.getType() + "x" + amount + " at " + price.toPlainString() + " " + currency.id() + " on " + group);
         if (this.config.getBoolean("announce", false)) {
-            for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
-                if (online != player && group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
-                    this.send(online, "order-announce", "%player%", player.getName(), "%item%", Auction.itemName(item), "%amount%", String.valueOf(amount),
-                            "%price%", currency.format(price));
-                }
-            }
+            this.sayMap(group, "order-announce", "%player%", player.getName(), "%item%", Auction.itemName(item), "%amount%", String.valueOf(amount),
+                    "%price%", currency.format(price));
         }
     }
 
@@ -357,7 +404,7 @@ public final class Orders extends Feature {
 
     /** Сдать предметы по заявке (в потоке игрока). / Deliver items for an order (on the player's thread). */
     void deliver(Player player, long id) {
-        Order order = this.orders.get(id);
+        Order order = this.orders.get(String.valueOf(id));
         if (order == null) {
             this.send(player, "order-gone");
             return;
@@ -382,15 +429,21 @@ public final class Orders extends Feature {
             this.send(player, "order-no-items", "%item%", Auction.itemName(order.item));
             return;
         }
-        int taken;
-        synchronized (this) {
-            if (this.orders.get(id) != order || order.left <= 0) {
-                this.send(player, "order-gone");
-                return;
+        int[] claimed = new int[1];
+        // эти штуки заняты этим продавцом — на всех серверах сразу / these items are claimed by this seller — on all servers at once
+        Order now = this.orders.change(String.valueOf(id), current -> {
+            if (current.left <= 0) {
+                return false;
             }
-            taken = Math.min(have, order.left);
-            order.left -= taken; // эти штуки заняты этим продавцом / these items are claimed by this seller
+            claimed[0] = Math.min(have, current.left);
+            current.left -= claimed[0];
+            return true;
+        });
+        if (now == null) {
+            this.send(player, "order-gone");
+            return;
         }
+        int taken = claimed[0];
         int rest = taken;
         ItemStack[] contents = player.getInventory().getStorageContents();
         for (int i = 0; i < contents.length && rest > 0; i++) {
@@ -407,7 +460,7 @@ public final class Orders extends Feature {
         player.getInventory().setStorageContents(contents);
         int count = taken;
         double tax = this.ladder(player, "tax", false, 5);
-        this.plugin.tasks().async(() -> this.pay(player, order, count, tax));
+        this.plugin.tasks().async(() -> this.pay(player, now, count, tax));
     }
 
     private void pay(Player player, Order order, int count, double taxPercent) {
@@ -418,28 +471,23 @@ public final class Orders extends Feature {
         BigDecimal net = gross.subtract(tax);
         if (net.signum() > 0 && !this.accounts().deposit(player.getUniqueId(), currency, group, net, TxType.ORDER_SELL, order.ownerName, order.owner,
                 "order #" + order.id).success()) {
-            synchronized (this) {
-                order.left += count;
-                this.orders.put(order.id, order);
+            if (this.orders.change(String.valueOf(order.id), current -> {
+                current.left += count;
+                return true;
+            }) == null) {
+                order.left = count;
+                this.orders.keep(String.valueOf(order.id), order);
             }
             for (ItemStack stack : stacks(order.item, count)) {
                 this.plugin.extras().auction().giveBack(player, order.group, stack, "ah-reason-returned");
             }
-            this.save();
             return;
         }
         this.treasury().collect("orders", currency, group, tax, "order tax #" + order.id);
         for (ItemStack stack : stacks(order.item, count)) {
             this.plugin.extras().auction().addMail(order.owner, order.group, Signs.encode(stack), player.getName(), "ah-reason-order");
         }
-        boolean done;
-        synchronized (this) {
-            done = order.left <= 0;
-            if (done) {
-                this.orders.remove(order.id);
-            }
-        }
-        this.save();
+        boolean done = this.orders.take(String.valueOf(order.id), current -> current.left <= 0) != null;
         this.send(player, "order-delivered", "%item%", Auction.itemName(order.item), "%amount%", String.valueOf(count), "%price%", currency.format(net),
                 "%tax%", currency.format(tax));
         this.tell(order.owner, done ? "order-done" : "order-part", "%player%", player.getName(), "%item%", Auction.itemName(order.item),
@@ -462,17 +510,11 @@ public final class Orders extends Feature {
 
     /** Закрыть заявку: деньги за непривезённое возвращаются. / Close an order: money for what wasn't delivered comes back. */
     private boolean close(long id, String reason) {
-        Order order;
-        int left;
-        synchronized (this) {
-            order = this.orders.remove(id);
-            if (order == null) {
-                return false;
-            }
-            left = order.left;
-            order.left = 0;
+        Order order = this.orders.take(String.valueOf(id));
+        if (order == null) {
+            return false;
         }
-        this.save();
+        int left = order.left;
         if (left > 0) {
             Currency currency = this.currencyOf(order);
             BigDecimal back = order.price.multiply(BigDecimal.valueOf(left));
@@ -484,7 +526,7 @@ public final class Orders extends Feature {
 
     /** 1.5.1: перед вайпом: все заявки карты закрываются, деньги возвращаются (и обнуляются вместе с остальными). / Before a wipe. */
     void closeAll(Currency currency, String storageGroup) {
-        for (Order order : new ArrayList<>(this.orders.values())) {
+        for (Order order : this.orders.values()) {
             Currency own = this.currencyOf(order);
             if (own == currency && own.storageGroup(order.group).equalsIgnoreCase(storageGroup)) {
                 this.close(order.id, "wipe");
@@ -495,7 +537,7 @@ public final class Orders extends Feature {
     @Override
     public void minute() {
         long now = System.currentTimeMillis();
-        for (Order order : new ArrayList<>(this.orders.values())) {
+        for (Order order : this.orders.values()) {
             if (order.until <= now) {
                 this.close(order.id, "expired");
             }

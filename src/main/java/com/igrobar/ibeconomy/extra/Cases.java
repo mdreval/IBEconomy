@@ -181,6 +181,8 @@ public final class Cases extends Feature implements Listener {
         Location block;
         /** Карта, на которую идут цена и деньги-призы (null — карта, где стоит кейс). / The map the price and money prizes go to. */
         String map;
+        /** 1.5.2: своя надпись этого блока. / This block's own label look. */
+        final Map<String, String> holo = new LinkedHashMap<>();
     }
 
     /** Сущности над блоком. / Entities above the block. */
@@ -350,6 +352,7 @@ public final class Cases extends Feature implements Listener {
                     one.block = new Location(world, entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
                     String map = entry.getString("map", "");
                     one.map = map.isBlank() ? null : map;
+                    one.holo.putAll(LabelLook.read(entry.getConfigurationSection("holo")));
                     this.placed.put(one.id, one);
                 }
             }
@@ -614,6 +617,7 @@ public final class Cases extends Feature implements Listener {
                 yaml.set(base + ".z", one.block.getBlockZ());
                 yaml.set(base + ".template", one.template);
                 yaml.set(base + ".map", one.map);
+                yaml.set(base + ".holo", LabelLook.forFile(one.holo));
             }
         }
         if (yaml.getConfigurationSection("cases") == null) {
@@ -1328,7 +1332,7 @@ public final class Cases extends Feature implements Listener {
     }
 
     private Location labelAt(Placed one) {
-        return one.block.clone().add(0.5, 1.0 + this.config.getDouble("hologram-height", 1.15), 0.5);
+        return LabelLook.shift(one.block.clone().add(0.5, 1.0 + this.config.getDouble("hologram-height", 1.15), 0.5), one.holo);
     }
 
     private Location iconAt(Placed one) {
@@ -1345,7 +1349,7 @@ public final class Cases extends Feature implements Listener {
             }
         }
         Template template = this.template(one.template);
-        if (this.hologramOn(template)) {
+        if (LabelLook.shown(one.holo) == null ? this.hologramOn(template) : LabelLook.shown(one.holo)) {
             Location at = this.labelAt(one);
             if (view.label == null || !view.label.isValid()) {
                 view.label = this.find(one.block, one.id + "#label", TextDisplay.class);
@@ -1360,6 +1364,7 @@ public final class Cases extends Feature implements Listener {
                     spawned.setBackgroundColor(Holograms.argb(this.config.getString("label-background", "#90101018")));
                     spawned.setLineWidth(220);
                     spawned.setText(" ");
+                    LabelLook.apply(spawned, one.holo);
                     spawned.getPersistentDataContainer().set(this.tag, PersistentDataType.STRING, one.id + "#label");
                 });
                 view.applied = null;
@@ -1394,6 +1399,10 @@ public final class Cases extends Feature implements Listener {
     }
 
     /** Голограмма над кейсом: настройка шаблона или config.yml. / The hologram: the template setting or config.yml. */
+    boolean labelOn(Template template) {
+        return this.hologramOn(template);
+    }
+
     private boolean hologramOn(Template template) {
         return template != null && template.hologram != null ? template.hologram : this.config.getBoolean("hologram", true);
     }
@@ -1576,6 +1585,10 @@ public final class Cases extends Feature implements Listener {
         if (view.prize != null) {
             out.append('\n').append(view.prize);
             return out.toString();
+        }
+        List<String> own = LabelLook.lines(one.holo);
+        if (!own.isEmpty()) {
+            return this.text(String.join("\n", own), language).replace("{name}", this.text(template.name, language)); // 1.5.2: свой текст / own text
         }
         if (template.price.signum() > 0) {
             out.append('\n').append(this.plugin.lang().raw(language, "case-label-price", "%price%",
@@ -3035,11 +3048,16 @@ public final class Cases extends Feature implements Listener {
                 list.add("open");
             }
             if (admin) {
-                list.addAll(List.of("create", "delete", "list", "templates", "template", "givekey", "takekey", "givetotem", "additem", "addprize"));
+                list.addAll(List.of("create", "delete", "list", "templates", "template", "holo", "givekey", "takekey", "givetotem", "additem", "addprize"));
             }
             return list;
         }
         String action = lower(args[0]);
+        if (action.equals("holo") && admin) {
+            List<String> ids = new ArrayList<>(this.placedIds());
+            ids.add("all");
+            return args.length == 2 ? ids : args.length == 3 ? LabelLook.KEYS : args.length == 4 ? LabelLook.complete(lower(args[2])) : List.of();
+        }
         boolean prizes = action.equals("addprize") || action.equals("additem")
                 || action.equals("template") && args.length > 3 && List.of("removeitem", "info").contains(lower(args[1]));
         if (admin && prizes && args.length > 3 && args[args.length - 1].startsWith("@")) {
@@ -3333,6 +3351,7 @@ public final class Cases extends Feature implements Listener {
                 }
             }
             case "template" -> this.templateCommand(sender, label, args);
+            case "holo", "hologram" -> this.holoCommand(sender, label, raw);
             case "templates" -> {
                 List<String> names = new ArrayList<>();
                 for (Template template : this.templates.values()) {
@@ -3352,8 +3371,9 @@ public final class Cases extends Feature implements Listener {
                 }
                 int amount = (int) Math.max(1, Math.min(10_000, args.length > 3 ? number(args[3], 1) : 1));
                 boolean asItem = args.length > 4 && lower(args[4]).equals("item");
-                org.bukkit.OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
-                if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
+                var known = this.plugin.service().find(args[1]);
+                org.bukkit.OfflinePlayer target = known == null ? null : Bukkit.getOfflinePlayer(known.uuid());
+                if (target == null) {
                     this.send(sender, "player-not-found", "%player%", args[1]);
                     return;
                 }
@@ -3362,7 +3382,7 @@ public final class Cases extends Feature implements Listener {
                 if (action.equals("takekey")) {
                     this.plugin.tasks().async(() -> {
                         this.addVirtualKeys(uuid, template.id, -amount);
-                        this.send(sender, "case-key-taken", "%player%", String.valueOf(target.getName()), "%amount%", String.valueOf(amount), "%case%", caseName);
+                        this.send(sender, "case-key-taken", "%player%", args[1], "%amount%", String.valueOf(amount), "%case%", caseName);
                     });
                     return;
                 }
@@ -3379,7 +3399,7 @@ public final class Cases extends Feature implements Listener {
                 } else {
                     this.plugin.tasks().async(() -> this.addVirtualKeys(uuid, template.id, amount));
                 }
-                this.send(sender, "case-key-given", "%player%", String.valueOf(target.getName()), "%amount%", String.valueOf(amount), "%case%", caseName);
+                this.send(sender, "case-key-given", "%player%", args[1], "%amount%", String.valueOf(amount), "%case%", caseName);
                 if (online != null) {
                     this.send(online, "case-key-received", "%amount%", String.valueOf(amount), "%case%", Text.color(this.text(template.name, online)));
                 }
@@ -3652,6 +3672,44 @@ public final class Cases extends Feature implements Listener {
         if (this.saveTemplates(yaml, template.id)) {
             this.send(sender, "case-maps-" + how, "%map%", map, "%label%", label, "%name%", template.id, "%short%", MapPick.shortName(group));
         }
+    }
+
+    /** 1.5.2: /ibcase holo <кейс|all> <настройка> <значение> — надпись одного поставленного блока. / The label of one placed block. */
+    private void holoCommand(CommandSender sender, String label, String[] args) {
+        List<Placed> targets = new ArrayList<>();
+        if (args.length > 1 && args[1].equalsIgnoreCase("all")) {
+            synchronized (this.placed) {
+                targets.addAll(this.placed.values());
+            }
+        } else {
+            Placed one = this.placedCase(args.length > 1 ? args[1] : "");
+            if (one == null) {
+                this.send(sender, "case-not-found", "%name%", args.length > 1 ? args[1] : "-");
+                return;
+            }
+            targets.add(one);
+        }
+        String key = args.length > 2 ? lower(args[2]) : "";
+        String value = args.length > 3 ? String.join(" ", java.util.Arrays.asList(args).subList(3, args.length)) : "";
+        String wrong = key.isEmpty() ? "" : LabelLook.change(new LinkedHashMap<>(), key, value);
+        if (wrong != null) {
+            if (key.isEmpty()) {
+                targets.forEach(one -> this.send(sender, "label-now", "%name%", one.id, "%value%", LabelLook.describe(one.holo)));
+            }
+            this.send(sender, "label-usage", "%label%", label + " holo", "%keys%", wrong.isEmpty() ? String.join(", ", LabelLook.KEYS) : key + ": " + wrong);
+            return;
+        }
+        for (Placed one : targets) {
+            LabelLook.change(one.holo, key, value);
+            View view = this.views.get(one.id);
+            this.plugin.tasks().location(one.block, () -> {
+                if (view != null && view.label != null && view.label.isValid()) {
+                    view.label.remove(); // появится заново в новом виде / comes back with the new look
+                }
+            });
+        }
+        this.savePlaced();
+        this.send(sender, "label-changed", "%name%", targets.size() == 1 ? targets.get(0).id : "all (" + targets.size() + ")", "%value%", (key + " " + value).trim());
     }
 
     // ------------------------------------------------------------------ /ibcase template

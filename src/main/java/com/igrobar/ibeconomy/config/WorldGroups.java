@@ -14,6 +14,13 @@ import org.bukkit.configuration.ConfigurationSection;
  */
 public final class WorldGroups {
     public static final String DEFAULT_GROUP = "default";
+    /** 1.5.2: «весь сервер» — все карты вместе, только для топов. / The whole server — every map together, for tops only. */
+    public static final String SERVER = "*";
+
+    /** all, server, * — весь сервер (если такой карты нет). / The whole server (when there is no such map). */
+    public boolean server(String input) {
+        return input != null && (input.equals(SERVER) || (input.equalsIgnoreCase("all") || input.equalsIgnoreCase("server")) && this.resolve(input) == null);
+    }
 
     private final Map<String, String> worldToGroup = new LinkedHashMap<>();
     private final Map<String, List<String>> groups = new LinkedHashMap<>();

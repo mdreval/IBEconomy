@@ -95,7 +95,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 | `format.thousands-separator` | `" "` | Séparateur des milliers : `1 500`. |
 | `format.decimal-separator` | `"."` | Séparateur décimal : `1 500.50`. |
 
-**Réseau de serveurs** (`network`). Un seul serveur — laissez `enabled: false` et n'y touchez pas. Plusieurs serveurs derrière BungeeCord/Velocity avec un argent commun : sur chacun `storage.type: mysql` avec la même base, `network.enabled: true`, un `server-name` unique, les mêmes `currencies/` et `world-groups`. Redémarrage nécessaire.
+**Réseau de serveurs** (`network`). Un seul serveur — laissez `enabled: false` et n'y touchez pas. Plusieurs serveurs derrière BungeeCord/Velocity avec un argent commun : sur chacun `storage.type: mysql` avec la même base, `network.enabled: true`, un `server-name` unique, les mêmes `currencies/` et `world-groups`. Redémarrage nécessaire. Pas à pas, avec des exemples prêts pour trois serveurs : [guide du réseau](NETWORK.fr.md).
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
@@ -103,7 +103,7 @@ Chaque réglage du plugin, section par section, en mots simples. Retour au [READ
 | `network.server-name` | `""` | Nom unique de ce serveur (`survival`, `skyblock`). |
 | `network.sync` | `database` | Comment les serveurs apprennent les changements : `database` (table `ibeco_sync`, rien à installer, environ `poll-millis` de délai) ou `redis` (instantané, nécessite Redis). |
 | `network.poll-millis` | `500` | Fréquence de vérification de la base en mode `database`. |
-| `network.run-global-tasks` | `true` | Taxes, loterie, dépôts et autres tâches globales tournent ici. Exactement un serveur du réseau doit avoir `true`. |
+| `network.run-global-tasks` | `true` | Taxes, loterie, dépôts et autres tâches communes. Laissez `true` partout : un serveur est choisi tout seul, et s'il s'arrête, un autre prend le relais. `false` — ce serveur ne les fait jamais. |
 | `network.redis.host / port / username / password / channel` | `localhost / 6379 / "" / "" / ibeconomy` | Connexion Redis ; `username` seulement pour Redis 6+ avec ACL. |
 
 | Réglage | Par défaut | Ce qu'il fait |
@@ -400,6 +400,8 @@ Non concernés : `ibeconomy.deathloss.exempt` ; une assurance peut couvrir la pe
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Clans intégrés : oui/non, intégrés ou d'un autre plugin (`auto`, `own`, `other`), liste des autres plugins de clans, commandes. Tous les autres réglages sont dans `clans/clans.yml`. [→](GUIDE.fr.md#clan-system) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Chaque réglage est expliqué dans le fichier. [→](GUIDE.fr.md#clan-system) |
 | `clans.enabled` | `true` | Activé/désactivé. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Commande. |
 | `clans.currency` | `""` | Monnaie. |
@@ -707,7 +709,7 @@ Le bloc de protection est le centre. La région s'étend du même nombre de bloc
 | or | 7 | 3 | 3 + 1 + 3 = 7 | 7×7×7 |
 | diamant | 11 | 5 | 5 + 1 + 5 = 11 | 11×11×11 |
 | émeraude | 15 | 7 | 7 + 1 + 7 = 15 | 15×15×15 |
-| netherite | 31 | 15 | 15 + 1 + 15 = 31 | 31×31×31 |
+| netherite | 71 | 35 | 35 + 1 + 35 = 71 | 71×71×71 |
 
 - **`height: 0`** — toute la hauteur du monde, de la bedrock au ciel (par défaut en survie). Une protection n'est jamais plus haute que le monde.
 - Toute forme est possible : `size: 11, height: 10` fait 11×11 et 21 blocs de haut.
@@ -730,12 +732,14 @@ Réglages dans chaque carte (valeur anarchie / valeur survie) :
 | `flags` | `pvp: allow` / `pvp, tnt, creeper-explosion, other-explosion, ghast-fireball, wither-damage: deny` | Flags WorldGuard de chaque nouvelle protection. N'importe quel flag (`use: deny`, `greeting: "texte"`). |
 | `types.<type>.block` | `IRON_BLOCK`... | Bloc qui devient une protection. Ajoutez vos propres types. |
 | `types.<type>.name` | `""` | Nom pour les joueurs (vide — `privat-type-<type>` de `lang/`). |
-| `types.<type>.size` | `5 / 7 / 11 / 15 / 31` | Largeur et longueur. |
-| `types.<type>.height` | anarchie `2 / 3 / 5 / 7 / 15`, survie `0` | `0` — toute la hauteur du monde. `N` — N blocs en haut et N en bas, voir plus haut. Nouvelle hauteur — seulement pour les nouvelles protections. |
+| `types.<type>.size` | `5 / 7 / 11 / 15 / 71` | Largeur et longueur. |
+| `types.<type>.height` | anarchie `2 / 3 / 5 / 7 / 35`, survie `0` | `0` — toute la hauteur du monde. `N` — N blocs en haut et N en bas, voir plus haut. Nouvelle hauteur — seulement pour les nouvelles protections. |
 | `types.<type>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Vies au départ / après améliorations. |
-| `types.<type>.price` | `5000` ... `150000` | Prix dans `/privat shop`. |
+| `types.<type>.price` | `0`, netherite `20` | Prix dans `/privat shop`. `0` — non vendu. |
 | `types.<type>.repair-price` / `upgrade-price` | `500 / 5000` ... | Réparation par point / amélioration par niveau. |
 | `types.<type>.hidden` | — | `true` — le type est caché dès le départ. |
+| `types.<type>.source` | `""`, netherite `item` | D'où vient le bloc : `any` — fabriqué aussi, `item` — seulement acheté ou donné ; vide — comme `source` de la carte. |
+| `types.<type>.currency` | `""`, netherite `rubies` | Monnaie du prix dans `/privat shop` (`rubies` — rubis) ; vide — comme `currency` de la carte. |
 | `damaged-by` | anarchie `[TNT, CREEPER, END_CRYSTAL, WITHER, ...]`, survie `[]` | Ce qui retire de la solidité. `[]` — protections permanentes : pas de cœurs, ni réparation ni amélioration dans le menu. |
 | `damage-radius` | `4.0` | Les explosions plus proches retirent 1. À 0 le bloc disparaît et la protection est supprimée. |
 | `damage-when-cancelled` | `true` | Retirer de la solidité même si un flag WorldGuard a annulé l'explosion. |
@@ -755,6 +759,7 @@ Réglages dans chaque carte (valeur anarchie / valeur survie) :
 | `hologram.lines` | `[type, owner, size, durability, shield, id]` / `[type, owner, size, id]` | Lignes : `type, owner, size, durability` (cœurs), `shield`, `id`. Solidité et bouclier n'apparaissent que là où la carte les a. Sans `lines` — automatique. |
 | `hologram.height` | `1.3` | Hauteur au-dessus du bloc. |
 | `hologram.view-range` | `0.5` | Distance de vue (`1.0` ≈ 64 blocs). |
+| `hologram.owner-toggle` | `true` | `/privat holo off` — retirer ou remettre le texte au-dessus de votre bloc. |
 | `border-seconds` | `5` | Bordure de particules après la pose. |
 | `lightning-on-place` | `false` | Éclair inoffensif à la pose. |
 | `sounds.create` / `raid` | `block.beacon.activate` / `entity.wither.spawn` | Sons. |
@@ -895,7 +900,7 @@ Aussi : `treasury.collect.casino` (`true`) — la taxe du jackpot et de PFC va a
 | `auction.command` / `aliases` | `ah` / `[auction]` | La commande des enchères. |
 | `auction.mail-command` / `mail-aliases` | `mail` / `[parcels]` | La commande du courrier. |
 | `auction.disabled-maps` | `[hub]` | Ici les enchères ne s'ouvrent pas ; le joueur voit où elles marchent. Le courrier marche partout. |
-| `auction.currencies` | `[dollars, rubies]` | Monnaies de vente ; la première si aucune n'est donnée. |
+| `auction.currencies` | `[dollars]` | Monnaies de vente ; la première si aucune n'est donnée. |
 | `auction.duration-hours` / `bid-duration-hours` | `48` / `24` | Durée d'un lot à prix fixe · d'une enchère. |
 | `auction.bid-step-percent` | `5` | L'offre suivante est au moins de tant de % plus haute. |
 | `auction.anti-snipe-seconds` | `60` | Une offre dans les dernières secondes prolonge de ce temps. |
@@ -987,7 +992,7 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Monde pour `[action] hub` s'il n'y a pas de commande `/hub` (casse ignorée). `hub-use-command: false` — toujours vers ce monde. 1.4.5. |
 | `menu.dialog-screens` | `true` | Fenêtres aussi pour les fonctions (1.21.6+) : banque, dépôts, change, loterie, assurance, primes, comptes partagés, objectifs, récompense quotidienne, top. `false` — anciens coffres et chat. |
 | `menu.extra-lines` | `[]` | Vos lignes sous le solde (couleurs `&`, PlaceholderAPI). |
-| `menu.buttons.<id>.action` | l'id | Une action de clic comme le `click` des hologrammes : `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<modèle>`... |
+| `menu.buttons.<id>.action` | l'id | Une action de clic comme le `click` des hologrammes : `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<modèle>`... |
 | `menu.buttons.<id>.command` | — | Une commande joueur au lieu d'une action ; `{player}`, `{amount}`, `{text}` viennent de `inputs`. |
 | `menu.buttons.<id>.inputs` | `[]` | Champs de la fenêtre (`player`, `amount`, `text`). Dans le coffre la commande va dans la ligne de chat. |
 | `menu.buttons.<id>.icon` / `color` / `title` / `symbol` / `permission` | — | Objet du coffre, couleur du nom, nom personnalisé (vide — depuis lang), permission (sans permission — pas de bouton). `symbol` — un symbole avant le nom (`""` — aucun). |
@@ -1201,6 +1206,12 @@ Les remises ne s'additionnent pas : la plus grande compte, entre la promotion, l
 | `wipe-schedule.enabled / when / maps` | `false / monthly 1 18:00 / [anarchy]` | Désactivé ; date : `monthly 1 18:00`, `weekly friday 18:00`, `once 2027-01-15 18:00` ; cartes. |
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Monnaie (vide — principale) ; ce que chacun garde ; avertissements, minutes avant. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Prix par place : `money`, `currency`, `items`, `commands`, `text`. |
+| `auction.group-items` · `donation-market.group-items` | `true` | Chaque objet une fois avec la fenêtre de ses offres (`true`) ou tous les lots mélangés (`false`). [→](GUIDE.fr.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Marché de dons : oui/non, commande, monnaies, cartes fermées, durée, frais, taxe et limites par permission, bornes de prix, annonces. [→](GUIDE.fr.md#donation-market) |
+| `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top kills et temps de jeu : oui/non, commandes, cartes non comptées, places dans le chat, minutes pour la même victime, compter la même IP, minutes AFK. [→](GUIDE.fr.md#player-tops) |
+| `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Prix de ces classements : oui/non, minimum de kills et de minutes, et par période la monnaie, trésor ou non, prix des places 1, 2, 3. [→](GUIDE.fr.md#activity-rewards) |
+| `traders.hologram` | `true` | Étiquettes de tous les marchands : `true` — celle de chacun, `name` — noms seulement, `none` — rien. [→](GUIDE.fr.md#labels) |
+| `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Barre de progression : symboles, couleurs, longueur, pourcentage. [→](GUIDE.fr.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Avant tout wipe, rendre l'argent des commandes, offres, dépôts et primes, annuler les anciens chèques. |
 
 <a id="prices-and-shop"></a>

@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
  * <li>gradient,#c1,#c2 — переливающийся градиент / a flowing gradient</li>
  * <li>wave,#c1,#c2 — цветная волна / a colour wave</li>
  * <li>rainbow — радуга / rainbow</li>
+ * <li>cycle,#c1,#c2,#c3… — любые цвета бегут по кругу / any colours running in a circle</li>
  * <li>pulse,#c1,#c2 — весь текст плавно меняет цвет / the whole text fades between two colours</li>
  * <li>blink[,&amp;c] — мигает / blinks</li>
  * <li>type[,&amp;e] — печатная машинка / typewriter</li>
@@ -76,6 +77,10 @@ public final class HoloAnim {
             }
         }
         String plain = Text.strip(Text.color(inner));
+        if (kind.equals("cycle")) { // бегущий тег клана / a running clan tag
+            String[] colors = java.util.Arrays.stream(options).map(String::trim).filter(option -> option.matches("#[0-9A-Fa-f]{6}")).toArray(String[]::new);
+            return colors.length == 0 ? plain : ClanSystem.paint(plain, colors, still ? 0 : frame % 40 / 40.0);
+        }
         String fmt = bold ? "&l" : "";
         return switch (kind) {
             case "shimmer" -> shimmer(plain, color(c1, "#FFD36E"), color(c2, "#FFFFFF"), frame, still, fmt);

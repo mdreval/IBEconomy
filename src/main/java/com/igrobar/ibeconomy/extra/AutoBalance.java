@@ -87,6 +87,11 @@ public final class AutoBalance extends Feature {
 
     @Override
     public void minute() {
+        if (this.network() != null) {
+            // множитель считает один сервер сети, остальные берут готовый / one network server counts the factor, the others take it
+            this.loaded = false;
+            this.reloaded();
+        }
         if (!this.primary() || LocalTime.now().getHour() < Math.max(0, Math.min(23, this.config.getInt("hour", 5)))) {
             return;
         }

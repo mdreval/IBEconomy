@@ -27,7 +27,7 @@
 
 | Розділ | Що всередині |
 |---|---|
-| **[Початок роботи](GUIDE.uk.md#getting-started)** | [Встановлення](GUIDE.uk.md#installation) · [Переїзд з іншого плагіна](GUIDE.uk.md#moving-in) · [Хто зберігає гроші](GUIDE.uk.md#economy-provider) · [Мережа серверів (BungeeCord, Velocity)](GUIDE.uk.md#network) |
+| **[Початок роботи](GUIDE.uk.md#getting-started)** | [Встановлення](GUIDE.uk.md#installation) · [Переїзд з іншого плагіна](GUIDE.uk.md#moving-in) · [Хто зберігає гроші](GUIDE.uk.md#economy-provider) · [Мережа серверів (BungeeCord, Velocity)](NETWORK.uk.md) |
 | **[Валюти і карти](GUIDE.uk.md#currencies-and-maps)** | [Валюти](GUIDE.uk.md#currencies) · [Карти](GUIDE.uk.md#maps) · [Обмін валют](GUIDE.uk.md#exchange) · [Гроші між картами](GUIDE.uk.md#map-transfer) · [Сезони і зала слави](GUIDE.uk.md#seasons) |
 | **[Перекази і торгівля](GUIDE.uk.md#paying-and-trading)** | [/pay, запити і меню з головами](GUIDE.uk.md#pay) · [Безпечний /trade](GUIDE.uk.md#trade) · [Таблички-магазини](GUIDE.uk.md#signs) · [Спільні рахунки і банки кланів](GUIDE.uk.md#shared-accounts) |
 | **[Банк і грошові інструменти](GUIDE.uk.md#bank-and-money-tools)** | [Банк з відсотками](GUIDE.uk.md#bank) · [Банкноти і монети](GUIDE.uk.md#banknotes) · [Кредити і вклади](GUIDE.uk.md#loans) · [Страховка](GUIDE.uk.md#insurance) |
@@ -44,7 +44,7 @@
 | **[Торговці (NPC)](GUIDE.uk.md#traders)** | [Магазин](GUIDE.uk.md#trader-shop) · [Вікно жителя](GUIDE.uk.md#trader-merchant) · [Службовці](GUIDE.uk.md#trader-clerks) |
 | **[Кейси й тотеми](GUIDE.uk.md#cases)** | [Ключі](GUIDE.uk.md#case-keys) · [Свій кейс](GUIDE.uk.md#case-own) · [Призи](GUIDE.uk.md#case-prizes) · [Тотеми](GUIDE.uk.md#totems) |
 | **[Казино](GUIDE.uk.md#casino)** | [Ігри](GUIDE.uk.md#casino-games) · [Ліміти й податок](GUIDE.uk.md#casino-limits) · [Ігрові автомати](GUIDE.uk.md#casino-slots) · [Голограми й NPC](GUIDE.uk.md#casino-holograms) |
-| **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за долари або рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
+| **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за ігрові гроші, `/dmarket` за рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
 | **[Завдання, пропуск, івенти](GUIDE.uk.md#quests)** | [Щоденні та щотижневі завдання](GUIDE.uk.md#quests) · [Сезонний пропуск (безкоштовна і VIP-гілка)](GUIDE.uk.md#season-pass) · [Економічні івенти за розкладом](GUIDE.uk.md#economy-events) |
 | **[Меню, професії, бустери, статуї (1.4.5)](GUIDE.uk.md#custom-menus)** | [Власні меню — файли DeluxeMenus працюють як є](GUIDE.uk.md#custom-menus) · [Професії з наймом у NPC](GUIDE.uk.md#jobs) · [Бустери ×2](GUIDE.uk.md#boosters) · [Статуї топу](GUIDE.uk.md#top-statues) · [Предмети-меню](GUIDE.uk.md#menu-items) · [Аргументи меню · [connect]](GUIDE.uk.md#custom-menus) · [Набори при вході](GUIDE.uk.md#join-kits) |
 | **[Досягнення (1.5.1)](GUIDE.uk.md#achievements)** | Десять готових цілей з грошима, ключами й титулом, свій прогрес на кожній карті |
@@ -58,6 +58,9 @@
 | **[Магазини з ShopGUI+ та EconomyShopGUI (1.5.1)](GUIDE.uk.md#shop-import)** | Одна команда перетворює їхні магазини на меню, з переглядом |
 | **[Керування з сайту та звіт у Discord (1.5.1)](GUIDE.uk.md#web-manage)** | Гроші, ціни й функції з сайту; підсумок дня в Discord. За замовчуванням вимкнено |
 | **[Вайп грошей за розкладом (1.5.1)](GUIDE.uk.md#wipe-schedule)** | Вайп за датою з попередженнями, збереженим сезоном і призами. За замовчуванням вимкнено |
+| **[Клани (1.5.2)](GUIDE.uk.md#clan-system)** | [Перший клан по кроках](GUIDE.uk.md#clan-first-steps) · [Усі кнопки меню /clan](GUIDE.uk.md#clan-menu) · [Казна](GUIDE.uk.md#clan-bank) · [Відкрити свій приват клану](GUIDE.uk.md#clan-privat) · [Теги клану](GUIDE.uk.md#clan-tags) · [Тег у табі й чаті по кроках](GUIDE.uk.md#clan-tab-chat) · [Що можна змінити в clans/clans.yml](GUIDE.uk.md#clan-config) · [Якщо щось не працює](GUIDE.uk.md#clan-help) |
+| **[Донатний маркет, топ вбивств та онлайну, написи (1.5.2)](GUIDE.uk.md#v152)** | [Донатний маркет: /dmarket](GUIDE.uk.md#donation-market) · [Топ вбивств і топ онлайну](GUIDE.uk.md#player-tops) · [Нагороди за ці топи](GUIDE.uk.md#activity-rewards) · [Написи над NPC, кейсами та статуями](GUIDE.uk.md#labels) |
+| **[Усі голограми та команди до них](GUIDE.uk.md#all-holograms)** | `/ibholo create ...` |
 | **[Майстер налаштування (1.5.0)](GUIDE.uk.md#setup-wizard)** | Сім запитань мишкою для нового сервера; до «Готово» нічого не змінюється |
 | **[Редактор у грі (1.5.0)](GUIDE.uk.md#editor)** | Ціни, товари торговців, набори, платні команди й функції мишкою, без yml |
 | **[Заявки на купівлю (1.5.0)](GUIDE.uk.md#orders)** | Гравці пишуть, що й почому їм треба; гроші заморожені, здавати можна частинами, речі в `/mail` |
@@ -75,6 +78,10 @@
 <summary><b>Показати 77 знімків</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" width="560"></a><br><sub>Меню клану, склад і скарбниця (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" width="560"></a><br><sub>Стилі тега, значок клану й топ у чаті (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" width="560"></a><br><sub>Табло нагород, топ онлайну, зала слави, топи кланів (1.5.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-dmarket.png"><img src="images/gallery/1.5.2-dmarket.png" width="560"></a><br><sub>Донатний маркет: меню, голограма й кнопка (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-achievements-collections.png"><img src="images/gallery/1.5.1-achievements-collections.png" width="560"></a><br><sub>Досягнення й колекції (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-contracts-auction.png"><img src="images/gallery/1.5.1-contracts-auction.png" width="560"></a><br><sub>Контракти, живий аукціон, подарунки (1.5.1)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.1-holograms.png"><img src="images/gallery/1.5.1-holograms.png" width="560"></a><br><sub>Голограми: контракти, досягнення, живий аукціон (1.5.1)</sub></td></tr>
@@ -103,7 +110,7 @@
 <tr><td align="center" width="33%"><a href="images/screenshots/28-hologram-top.png"><img src="images/screenshots/28-hologram-top.png" width="260"></a><br><sub>Голограма: найбагатші</sub></td><td align="center" width="33%"><a href="images/screenshots/29-hologram-week.png"><img src="images/screenshots/29-hologram-week.png" width="260"></a><br><sub>Голограма: заробили найбільше за тиждень</sub></td><td align="center" width="33%"><a href="images/screenshots/30-hologram-day.png"><img src="images/screenshots/30-hologram-day.png" width="260"></a><br><sub>Голограма: заробили найбільше сьогодні</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/31-sign-buy.png"><img src="images/screenshots/31-sign-buy.png" width="260"></a><br><sub>Табличка [Buy]</sub></td><td align="center" width="33%"><a href="images/screenshots/32-sign-trade.png"><img src="images/screenshots/32-sign-trade.png" width="260"></a><br><sub>Табличка [Trade] на скрині</sub></td><td align="center" width="33%"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="260"></a><br><sub>/insurance buy · /lend між гравцями</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/37-daily-map-choice.png"><img src="images/screenshots/37-daily-map-choice.png" width="260"></a><br><sub>У хабі /daily питає карту</sub></td><td align="center" width="33%"><a href="images/screenshots/43-mine-mixed.png"><img src="images/screenshots/43-mine-mixed.png" width="260"></a><br><sub>Змішана шахта</sub></td><td align="center" width="33%"><a href="images/screenshots/44-mine-diamond-blocks.png"><img src="images/screenshots/44-mine-diamond-blocks.png" width="260"></a><br><sub>Шахта з одного блока</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.2.1-privates.png"><img src="images/gallery/1.2.1-privates.png" width="260"></a><br><sub>Привати всіх видів: власник, розмір, міцність у сердечках, антирейд, номер</sub></td><td align="center" width="33%"><a href="images/gallery/1.2.1-privat-menus.png"><img src="images/gallery/1.2.1-privat-menus.png" width="260"></a><br><sub>/privat shop · меню привату · антирейд-щит · повідомлення про вхід і вихід</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>Меню /realty</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-privates.png"><img src="images/gallery/1.5.2-privates.png" width="260"></a><br><sub>Привати всіх видів: власник, розмір, міцність у сердечках, антирейд, номер</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="260"></a><br><sub>Магазин приватів · меню привату · рядки напису · доступ клану · антирейд</sub></td><td align="center" width="33%"><a href="images/screenshots/41-realty-menu.png"><img src="images/screenshots/41-realty-menu.png" width="260"></a><br><sub>Меню /realty</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/screenshots/40-realty-list-info.png"><img src="images/screenshots/40-realty-list-info.png" width="260"></a><br><sub>/realty list та info</sub></td><td align="center" width="33%"><a href="images/screenshots/38-baltop-text.png"><img src="images/screenshots/38-baltop-text.png" width="260"></a><br><sub>/baltop anarchy text</sub></td><td align="center" width="33%"><a href="images/screenshots/36-join-greeting.png?v=2"><img src="images/screenshots/36-join-greeting.png?v=2" width="260"></a><br><sub>Привітання під час входу</sub></td></tr>
 </table>
 
@@ -198,6 +205,11 @@
 | `/mail` · `/mail send <гравець> [записка]` | `parcels` | Пошта · надіслати предмет із руки | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Заявки на купівлю: меню · створити · свої · пошук | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Біржа з графіками · купити · продати | `ibeconomy.market` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Клани: меню, створення, вступ, ролі, казна, склад, дім, тег, топи | `ibeconomy.clan` |
+| `/cc [text]` | `clanchat` | Чат клану | `ibeconomy.clan` |
+| `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Донатний маркет: речі за рубіни | `ibeconomy.dmarket` |
+| `/dmarket sell <price> [amount]` |  | Виставити річ із руки за рубіни | `ibeconomy.dmarket` |
+| `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Топ вбивств · топ онлайну | `ibeconomy.playertops` |
 | `/ah prices [item]` |  | Історія цін аукціону | `ibeconomy.auction` |
 | `/findshop [item\|hand]` · `/myshops` | `shops` | Знайти магазин на карті · свої магазини | `ibeconomy.findshop` |
 | `/sellchest` · `/sellchest buy` · `/sellwand buy` |  | Ваш ліміт і скрині · купити скриню або жезл | `ibeconomy.sellchest` |
@@ -226,9 +238,11 @@
 | `/rubies give\|take\|set <гравець> <сума>` | Те саме для додаткової валюти |
 | `/ibeconomy reload` | Перезавантажити налаштування, валюти й тексти |
 | `/ibeconomy info` · `currencies` · `groups` | Стан, список валют, список карт |
+| `/ibeconomy network` | Мережа: які сервери працюють |
 | `/ibeconomy reset <валюта> <карта\|all> <сума> [--force]` | Вайп валюти на карті. Захищеним валютам потрібен `--force` |
 | `/ibeconomy startbalance <валюта> <карта> <сума\|default>` | Стартовий баланс нових гравців на карті |
 | `/ibeconomy import easyeco\|essentials\|playerpoints\|cmi\|xconomy\|tne\|vault ...` | Імпорт балансів (CMI, XConomy і TNE — з їхньої бази SQLite) |
+| `/ibeconomy import sqlite` | Перенести все з `data.db` до MySQL |
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Почати чи зупинити контракт, живий аукціон; скинути досягнення |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Перевірити налаштування; звіт про економіку; перенести магазини |
 | `/ibeconomy hide\|unhide <гравець>` | Приховати гравця з топу |
@@ -243,8 +257,10 @@
 | `/treasury` · `give <гравець> <сума> [валюта] [карта]` · `take <сума> [валюта] [карта]` · `add <сума> [валюта] [карта]` | Скарбниця сервера |
 | `/toprewards` | Нагороди за топ: періоди, призи, скільки лишилося |
 | `/toprewards payout <період>` | Видати нагороди за топ зараз і почати новий період |
+| `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Напис над поставленим NPC, кейсом, статуєю |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Керування будь-яким кланом |
 | `/privat` · `info` · `add\|remove <гравець>` · `list` · `view` · `menu` · `toggle` | Привати блоками |
-| `/privat repair` · `upgrade` · `shield <години>` · `hide` · `effects` · `shop` · `sethome` | Приват: ремонт, щит, прихований приват, ефекти, магазин |
+| `/privat repair` · `upgrade` · `shield <години>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Приват: ремонт, щит, прихований приват, ефекти, магазин |
 | `/phome [n]` · `/privat home [n]` | Телепорт у свій приват |
 | `/privat give <гравець> <вид> [к-сть]` · `delete` · `list <гравець>` · `cleanup [180] [map] [confirm]` | Адмін: привати |
 | `/lottery draw` | Розіграти лотерею зараз |
@@ -333,6 +349,10 @@
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | усім | Команди гравців 1.2.0 і заробіток |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
 | `ibeconomy.toprewards` | усім | `/toprewards` (1.2.1) |
+| `ibeconomy.clan` | усім | `/clan`, `/cc` — клани й чат клану |
+| `ibeconomy.clan.admin` | OP | `/clanadmin` — керування будь-яким кланом, читання чатів кланів |
+| `ibeconomy.dmarket` | усім | `/dmarket` — донатний маркет |
+| `ibeconomy.playertops` | усім | `/topkills`, `/toponline` — топ вбивств і топ онлайну |
 | `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
 | `ibeconomy.privat` · `privat.home` | усім | привати, `/phome` |
 | `ibeconomy.privat.admin` | op | видати, видалити, відкрити й зламати будь-який приват |
@@ -420,6 +440,12 @@
 | `%ibeco_crash_multiplier[_<карта>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Краш: множник, стан, гравці, секунди до старту; останні результати |
 | `%ibeco_roulette_left[_<карта>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Рулетка: секунди до обертання, гравці; останні числа, останнє число й колір |
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Ваші лоти · ваш ліміт лотів |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Тег клану у вибраному стилі; з пробілом після; без кольору |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Назва, роль, рівень, учасники, у мережі, досвід, місце, вбивства, рубіни клану |
+| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | місце 1 у топі кланів: `level`, `money`, `kills`; у кінці карта або `all` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Ваші лоти на донатному маркеті · ваш ліміт · лотів на карті (з картою в кінці — на ній, `all` — на всіх) |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Ваші вбивства й онлайн: `day`, `week`, `wipe`, `all` (у кінці можна додати карту) |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Місце в топі: нік або значення (у кінці можна додати карту) |
 | `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Предметів у пошті · `true`/`false` |
 | `%ibeco_auction_total%` · `%ibeco_auction_all%` | Лотів на вашій карті · на всіх картах |
 | `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Завдань виконано · видано (день, тиждень) |
