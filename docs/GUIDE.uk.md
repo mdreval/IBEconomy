@@ -38,7 +38,7 @@
 | **39. [Досягнення](#achievements)** · **40. [Колекції](#collections)** | **41. [Контракти сервера](#contracts)** · **42. [Живий аукціон](#live-auction)** | **43. [Моя статистика](#my-stats)** · **44. [Подарунки з донат-магазину](#gifts)** |
 | **45. [Кейси мишкою](#case-editor)** · **46. [Перевірка налаштувань](#doctor)** | **47. [Магазини з ShopGUI+ та EconomyShopGUI](#shop-import)** · **48. [Керування з сайту та звіт у Discord](#web-manage)** | **49. [Вайп грошей за розкладом](#wipe-schedule)** · **50. [Файли по папках, голограми, плейсхолдери](#v151-files)** |
 | **51. [Усі команди, права й плейсхолдери](#all-lists)** | **52. [Донатний маркет, топ вбивств та онлайну, написи](#v152)** | **53. [Клани](#clan-system)** |
-| **54. [Усі голограми та команди до них](#all-holograms)** | | |
+| **54. [Усі голограми та команди до них](#all-holograms)** | **55. [Усі команди з прикладами](#command-examples)** · **56. [Усі права: у кого що є](#all-permissions)** | **57. [Плейсхолдери й теги: куди їх вписувати](#where-placeholders)** |
 
 > [!TIP]
 > Кожна функція має свій розділ у `config.yml` з `enabled: true/false`. Змінили значення — введіть `/ibe reload`. Вимкнена функція не реєструє команди.
@@ -3506,83 +3506,85 @@ plugins/IBEconomy/
 
 </details>
 
+<a id="all-placeholders"></a>
+
 <details>
 <summary><b>Усі плейсхолдери</b></summary>
 
-| Плейсхолдер | Значення |
-|---|---|
-| `%ibeco_balance%` | Основна валюта на поточній карті |
-| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
-| `%ibeco_balance_<валюта>%` | Інша валюта, наприклад `%ibeco_balance_rubies%` |
-| `%ibeco_balance_<валюта>_<карта>%` | Баланс на вказаній карті |
-| `%ibeco_top_<валюта>_<n>_name%` · `_value` · `_value_formatted` | Місце `n` у топі |
-| `%ibeco_top_<валюта>_position%` | Місце гравця |
-| `%ibeco_currency_<валюта>_symbol%` · `_name` · `_plural` | Назви валюти |
-| `%ibeco_group%` | Поточна карта |
-| `%ibeco_server_total_<валюта>%` | Усі гроші валюти на сервері |
-| `%ibeco_paytoggle%` | Чи приймає гравець перекази |
-| `%ibeco_treasury%` · `%ibeco_treasury_<валюта>[_<карта>]%` | Гроші у скарбниці |
-| `%ibeco_toprewards_<період>_left%` | Скільки лишилося до видачі нагород за топ (`week`, `month`) |
-| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Привати: скільки, ліміт, чи йде рейд |
-| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Приват, де стоїть гравець |
-| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Кредит: борг, скільки залишилось, `true/false` |
-| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Строкові вклади: кількість і сума |
-| `%ibeco_bounty%` | Нагорода за голову гравця |
-| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Щоденна нагорода |
-| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Лотерея |
-| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Скарбниця клану |
-| `%ibeco_pay_left[_<валюта>]%` | Скільки ще можна переказати сьогодні |
-| `%ibeco_balances%` · `%ibeco_balances_<валюта>%` | Гроші на всіх картах одним рядком (без `join-message.hide-maps`) |
-| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Гравців онлайн: загалом · усі карти одним рядком (без `no-income-maps`) · на одній карті |
-| `%ibeco_bank%` · `%ibeco_bank_<карта>%` | Вклад у банку |
-| `%ibeco_season_<карта>%` · `%ibeco_hof_<карта>_<місце>_name%` · `_value` | Сезони: номер останнього; топ останнього сезону |
-| `%ibeco_mine_<шахта>_reset%` · `%ibeco_mine_<шахта>_left%` | Шахта: до оновлення, скільки % залишилось |
-| `%ibeco_earned_hour%` | Зароблено на мобах і руді за цю годину |
-| `%ibeco_goal_<ціль>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Ціль сервера |
-| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Запрошено, зараховано |
-| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Усі віртуальні ключі від кейсів / ключі-предмети в інвентарі / все разом; `_<шаблон>` у кінці — один кейс: `%ibeco_case_keys_legendary%`. Відкрито кейсів |
-| `%ibeco_insurance%` · `%ibeco_insured%` | Страховка: скільки залишилось, `true/false` |
-| `%ibeco_debt%` · `%ibeco_lent%` | Винен гравцям, винні вам |
-| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Власні регіони, вільні оголошення |
-| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Казино, усі ігри: раунди, перемоги, поразки, % перемог, поставлено, прибуток |
-| `%ibeco_casino_<гра>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Те саме для однієї гри |
-| `%ibeco_casino_<гра>_plays_left%` · `%ibeco_casino_loss_left%` | Ігор лишилося сьогодні · скільки ще можна програти сьогодні (`∞` — без ліміту) |
-| `%ibeco_casino_top_<гра\|all>_<n>_name%` · `_value` | Топ казино за прибутком |
-| `%ibeco_casino_top_map_<карта\|all>_<n>_name%` · `_value` | Топ однієї карти за прибутком (усі ігри разом); `all` — усі карти |
-| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Відкриті ставки монетки, найбільша |
-| `%ibeco_jackpot_pot[_<карта>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Джекпот: банк, гравці, секунди до розіграшу, ваш шанс %; останній переможець і банк |
-| `%ibeco_crash_multiplier[_<карта>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Краш: множник, стан, гравці, секунди до старту; останні результати |
-| `%ibeco_roulette_left[_<карта>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Рулетка: секунди до обертання, гравці; останні числа, останнє число й колір |
-| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Ваші лоти · ваш ліміт лотів |
-| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Тег клану у вибраному стилі; з пробілом після; без кольору |
-| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Назва, роль, рівень, учасники, у мережі, досвід, місце, вбивства, рубіни клану |
-| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Перемоги й поразки у війнах, союзники, ворог у поточній війні, рахунок війни, підсилювач, рівень і міцність бази, точки захоплення |
-| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | місце 1 у топі кланів: `level`, `money`, `kills`, `wins`; у кінці карта або `all` |
-| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Ваші лоти на донатному маркеті · ваш ліміт · лотів на карті (з картою в кінці — на ній, `all` — на всіх) |
-| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Ваші вбивства й онлайн: `day`, `week`, `wipe`, `all` (у кінці можна додати карту) |
-| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Місце в топі: нік або значення (у кінці можна додати карту) |
-| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Предметів у пошті · `true`/`false` |
-| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Лотів на вашій карті · на всіх картах |
-| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Завдань виконано · видано (день, тиждень) |
-| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Сезонний пропуск: рівень · останній рівень · досвід · сезон |
-| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Економічний івент: поточний · `true`/`false` · до кінця · наступний · до нього |
-| `%ibeco_auction_total_<карта>%` · `%ibeco_auction_map_<карта>%` · `%ibeco_quests_daily_done_<карта>%` · `%ibeco_pass_level_<карта>%` (і `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Те саме для вказаної карти; назва карти |
-| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Ваші заявки · заявки на карті · усі заявки |
-| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Ціна предмета, зміна за добу, купівля й продаж |
-| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Ваші магазини · порожні · усі магазини |
-| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Скриня-скупник: лишилось сьогодні, ліміт, продано (і `_formatted`, `_short`), кількість скринь |
-| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Голоси · днів поспіль · спільна мета: зараз, мета, лишилось |
-| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Ціна команди · дохід після автобалансу, % |
-| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Ваші професії · рівень у професії · `true`, якщо вона у вас є |
-| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Ваш бустер, скільки лишилося · загальний бустер сервера · підсумковий множник |
-| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Скільки чекати набір · `true`/`false` |
-| `%ibeco_daily_next_milestone%` | Наступний день із нагородою за серію |
-| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Скільки досягнень отримано й скільки всього; карта в кінці — по цій карті |
-| `%ibeco_title%` · `%ibeco_title_<map>%` | Вибраний титул |
-| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Перший активний контракт: предмет, здано, скільки треба, відсотки, час, нагорода, ваш внесок (`mine`) |
-| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Живий аукціон: лот, ставка, лідер, час, карта, час до наступного |
-| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Гроші за день, тиждень або місяць: `in` — прийшло, `out` — пішло, `net` — різниця (і `_formatted`, `_short`) |
-| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Дата наступного вайпу за розкладом і час до нього |
+| Плейсхолдер | Значення | Приклад |
+|---|---|---|
+| `%ibeco_balance%` | Основна валюта на поточній карті | `%ibeco_balance%` → 1500.5 |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` | `%ibeco_balance_formatted%` → 1 500.50$<br>`%ibeco_balance_short%` → 1.5k$ |
+| `%ibeco_balance_<валюта>%` | Інша валюта, наприклад `%ibeco_balance_rubies%` | `%ibeco_balance_rubies%` → 25<br>`%ibeco_balance_rubies_formatted%` → 25♦ |
+| `%ibeco_balance_<валюта>_<карта>%` | Баланс на вказаній карті | `%ibeco_balance_dollars_anarchy_formatted%` → 3 120.00$ |
+| `%ibeco_top_<валюта>_<n>_name%` · `_value` · `_value_formatted` | Місце `n` у топі | `%ibeco_top_dollars_1_name%` → Steve<br>`%ibeco_top_dollars_1_value%` → 98000<br>`%ibeco_top_dollars_1_value_formatted%` → 98 000.00$ |
+| `%ibeco_top_<валюта>_position%` | Місце гравця | `%ibeco_top_dollars_position%` → 4 |
+| `%ibeco_currency_<валюта>_symbol%` · `_name` · `_plural` | Назви валюти | `%ibeco_currency_dollars_symbol%` → $<br>`%ibeco_currency_dollars_name%`<br>`%ibeco_currency_dollars_plural%` |
+| `%ibeco_group%` | Поточна карта | `%ibeco_group%` → Survival |
+| `%ibeco_server_total_<валюта>%` | Усі гроші валюти на сервері | `%ibeco_server_total_dollars_short%` → 2.4M$ |
+| `%ibeco_paytoggle%` | Чи приймає гравець перекази | `%ibeco_paytoggle%` → true |
+| `%ibeco_treasury%` · `%ibeco_treasury_<валюта>[_<карта>]%` | Гроші у скарбниці | `%ibeco_treasury_formatted%` → 54 000.00$<br>`%ibeco_treasury_dollars%`<br>`%ibeco_treasury_dollars_anarchy%` |
+| `%ibeco_toprewards_<період>_left%` | Скільки лишилося до видачі нагород за топ (`week`, `month`) | `%ibeco_toprewards_week_left%` → 2d 5h<br>`%ibeco_toprewards_month_left%` |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Привати: скільки, ліміт, чи йде рейд | `%ibeco_privat_count%` → 2<br>`%ibeco_privat_limit%` → 3<br>`%ibeco_privat_raid%` → false |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Приват, де стоїть гравець | `%ibeco_privat_here_owner%` → Steve<br>`%ibeco_privat_here_type%`<br>`%ibeco_privat_here_hp%` → 8<br>`%ibeco_privat_here_max%` → 10<br>`%ibeco_privat_here_shield%` → 1h 20m |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Кредит: борг, скільки залишилось, `true/false` | `%ibeco_loan_debt%` → 550<br>`%ibeco_loan_due%` → 2d 5h<br>`%ibeco_loan_overdue%` → false |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Строкові вклади: кількість і сума | `%ibeco_terms_count%` → 1<br>`%ibeco_terms_total%` → 5000 |
+| `%ibeco_bounty%` | Нагорода за голову гравця | `%ibeco_bounty_formatted%` → 1 000.00$ |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Щоденна нагорода | `%ibeco_daily_streak%` → 5<br>`%ibeco_daily_ready%` → true<br>`%ibeco_daily_next%` → 3h 10m |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Лотерея | `%ibeco_lottery_pot_formatted%` → 12 000.00$<br>`%ibeco_lottery_tickets%` → 5<br>`%ibeco_lottery_next%` → 6h 15m |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Скарбниця клану | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_balance_formatted%` → 250 000.00$ |
+| `%ibeco_pay_left[_<валюта>]%` | Скільки ще можна переказати сьогодні | `%ibeco_pay_left%` → 40000<br>`%ibeco_pay_left_rubies%` → ∞ |
+| `%ibeco_balances%` · `%ibeco_balances_<валюта>%` | Гроші на всіх картах одним рядком (без `join-message.hide-maps`) | `%ibeco_balances%` → Survival: 12 450$ · Anarchy: 3 120$<br>`%ibeco_balances_dollars%`<br>`%ibeco_balances_short%` → Survival: 12.4k$ · Anarchy: 3.1k$ |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Гравців онлайн: загалом · усі карти одним рядком (без `no-income-maps`) · на одній карті | `%ibeco_online%` → 17<br>`%ibeco_online_maps%` → Anarchy 5 • Survival 12<br>`%ibeco_online_anarchy%` → 5 |
+| `%ibeco_bank%` · `%ibeco_bank_<карта>%` | Вклад у банку | `%ibeco_bank_formatted%` → 5 000.00$<br>`%ibeco_bank_survival_formatted%` |
+| `%ibeco_season_<карта>%` · `%ibeco_hof_<карта>_<місце>_name%` · `_value` | Сезони: номер останнього; топ останнього сезону | `%ibeco_season_anarchy%` → 3<br>`%ibeco_hof_anarchy_1_name%` → Steve<br>`%ibeco_hof_anarchy_1_value_formatted%` → 98 000.00$<br>`%ibeco_season_all%`<br>`%ibeco_hof_all_1_name%`<br>`%ibeco_hof_all_1_value%` |
+| `%ibeco_mine_<шахта>_reset%` · `%ibeco_mine_<шахта>_left%` | Шахта: до оновлення, скільки % залишилось | `%ibeco_mine_iron_reset%` → 12m<br>`%ibeco_mine_iron_left%` → 64 |
+| `%ibeco_earned_hour%` | Зароблено на мобах і руді за цю годину | `%ibeco_earned_hour%` → 350 |
+| `%ibeco_goal_<ціль>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Ціль сервера | `%ibeco_goal_fountain_percent%` → 40<br>`%ibeco_goal_fountain_collected%` → 40000<br>`%ibeco_goal_fountain_target%` → 100000<br>`%ibeco_goal_fountain_left%` → 60000<br>`%ibeco_goal_fountain_name%`<br>`%ibeco_goal_fountain_mine%` → 500 |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Запрошено, зараховано | `%ibeco_referrals%` → 3<br>`%ibeco_referrals_paid%` → 2 |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Усі віртуальні ключі від кейсів / ключі-предмети в інвентарі / все разом; `_<шаблон>` у кінці — один кейс: `%ibeco_case_keys_legendary%`. Відкрито кейсів | `%ibeco_case_keys%` → 4<br>`%ibeco_case_keys_items%` → 1<br>`%ibeco_case_keys_total%` → 5<br>`%ibeco_case_keys_legendary%` → 2<br>`%ibeco_case_keys_items_legendary%`<br>`%ibeco_case_keys_total_legendary%`<br>`%ibeco_cases_opened%` → 31 |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Страховка: скільки залишилось, `true/false` | `%ibeco_insurance%` → 3d 4h<br>`%ibeco_insured%` → true |
+| `%ibeco_debt%` · `%ibeco_lent%` | Винен гравцям, винні вам | `%ibeco_debt%` → 0<br>`%ibeco_lent%` → 1000 |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Власні регіони, вільні оголошення | `%ibeco_realty_owned%` → 1<br>`%ibeco_realty_free%` → 6 |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Казино, усі ігри: раунди, перемоги, поразки, % перемог, поставлено, прибуток | `%ibeco_casino_played%` → 120<br>`%ibeco_casino_won%` → 55<br>`%ibeco_casino_lost%` → 65<br>`%ibeco_casino_winrate%` → 45<br>`%ibeco_casino_wagered%` → 24000<br>`%ibeco_casino_profit%` → -1500 |
+| `%ibeco_casino_<гра>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Те саме для однієї гри | `%ibeco_casino_crash_played%`<br>`%ibeco_casino_crash_won%`<br>`%ibeco_casino_crash_lost%`<br>`%ibeco_casino_crash_winrate%`<br>`%ibeco_casino_crash_wagered%`<br>`%ibeco_casino_crash_profit%` |
+| `%ibeco_casino_<гра>_plays_left%` · `%ibeco_casino_loss_left%` | Ігор лишилося сьогодні · скільки ще можна програти сьогодні (`∞` — без ліміту) | `%ibeco_casino_crash_plays_left%` → 12<br>`%ibeco_casino_loss_left%` → ∞ |
+| `%ibeco_casino_top_<гра\|all>_<n>_name%` · `_value` | Топ казино за прибутком | `%ibeco_casino_top_crash_1_name%` → Steve<br>`%ibeco_casino_top_crash_1_value%`<br>`%ibeco_casino_top_all_1_name%`<br>`%ibeco_casino_top_all_1_value%` |
+| `%ibeco_casino_top_map_<карта\|all>_<n>_name%` · `_value` | Топ однієї карти за прибутком (усі ігри разом); `all` — усі карти | `%ibeco_casino_top_map_anarchy_1_name%`<br>`%ibeco_casino_top_map_anarchy_1_value%`<br>`%ibeco_casino_top_map_all_1_name%` |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Відкриті ставки монетки, найбільша | `%ibeco_coinflip_open%` → 3<br>`%ibeco_coinflip_biggest%` → 5000 |
+| `%ibeco_jackpot_pot[_<карта>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Джекпот: банк, гравці, секунди до розіграшу, ваш шанс %; останній переможець і банк | `%ibeco_jackpot_pot%` → 4500<br>`%ibeco_jackpot_pot_anarchy%`<br>`%ibeco_jackpot_players%` → 3<br>`%ibeco_jackpot_left%` → 25<br>`%ibeco_jackpot_chance%` → 33<br>`%ibeco_jackpot_last_winner%` → Steve<br>`%ibeco_jackpot_last_pot%` |
+| `%ibeco_crash_multiplier[_<карта>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Краш: множник, стан, гравці, секунди до старту; останні результати | `%ibeco_crash_multiplier%` → 1.84<br>`%ibeco_crash_multiplier_anarchy%`<br>`%ibeco_crash_state%`<br>`%ibeco_crash_players%` → 2<br>`%ibeco_crash_left%` → 8<br>`%ibeco_crash_history%`<br>`%ibeco_crash_last%` → 2.31 |
+| `%ibeco_roulette_left[_<карта>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Рулетка: секунди до обертання, гравці; останні числа, останнє число й колір | `%ibeco_roulette_left%` → 20<br>`%ibeco_roulette_left_anarchy%`<br>`%ibeco_roulette_players%` → 4<br>`%ibeco_roulette_history%`<br>`%ibeco_roulette_last%` → 17<br>`%ibeco_roulette_last_color%` |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Ваші лоти · ваш ліміт лотів | `%ibeco_auction_lots%` → 2<br>`%ibeco_auction_limit%` → 5 |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Тег клану у вибраному стилі; з пробілом після; без кольору | `%ibeco_clan_tag%` → [WOLF]<br>`%ibeco_clan_tag_%` → [WOLF]<br>`%ibeco_clan_tag_plain%` → WOLF |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Назва, роль, рівень, учасники, у мережі, досвід, місце, вбивства, рубіни клану | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_role%`<br>`%ibeco_clan_level%` → 3<br>`%ibeco_clan_members%` → 8<br>`%ibeco_clan_online%` → 2<br>`%ibeco_clan_xp%` → 3400<br>`%ibeco_clan_place%` → 1<br>`%ibeco_clan_kills%` → 57<br>`%ibeco_clan_rubies%` → 120 |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Перемоги й поразки у війнах, союзники, ворог у поточній війні, рахунок війни, підсилювач, рівень і міцність бази, точки захоплення | `%ibeco_clan_wins%` → 4<br>`%ibeco_clan_losses%` → 1<br>`%ibeco_clan_allies%` → 2<br>`%ibeco_clan_war%` → FOX<br>`%ibeco_clan_war_score%`<br>`%ibeco_clan_booster%`<br>`%ibeco_clan_base_level%` → 2<br>`%ibeco_clan_base_hp%`<br>`%ibeco_clan_points%` → 1 |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | місце 1 у топі кланів: `level`, `money`, `kills`, `wins`; у кінці карта або `all` | `%ibeco_clantop_level_1_name%` → Wolves<br>`%ibeco_clantop_level_1_tag%`<br>`%ibeco_clantop_level_1_value%`<br>`%ibeco_clantop_money_1_name_anarchy%`<br>`%ibeco_clantop_kills_2_name_all%`<br>`%ibeco_clantop_wins_1_value%` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Ваші лоти на донатному маркеті · ваш ліміт · лотів на карті (з картою в кінці — на ній, `all` — на всіх) | `%ibeco_dmarket_lots%` → 1<br>`%ibeco_dmarket_limit%` → 5<br>`%ibeco_dmarket_total%` → 14<br>`%ibeco_dmarket_total_anarchy%`<br>`%ibeco_dmarket_total_all%` |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Ваші вбивства й онлайн: `day`, `week`, `wipe`, `all` (у кінці можна додати карту) | `%ibeco_kills_day%`<br>`%ibeco_kills_week%`<br>`%ibeco_kills_wipe%`<br>`%ibeco_kills_all%`<br>`%ibeco_kills_week_anarchy%`<br>`%ibeco_kills_all_server%`<br>`%ibeco_playtime_day%`<br>`%ibeco_playtime_week%`<br>`%ibeco_playtime_wipe%`<br>`%ibeco_playtime_all%`<br>`%ibeco_playtime_all_server%` |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Місце в топі: нік або значення (у кінці можна додати карту) | `%ibeco_topkills_week_1_name%` → Steve<br>`%ibeco_topkills_week_1_value%` → 34<br>`%ibeco_topkills_week_1_name_anarchy%`<br>`%ibeco_toponline_week_1_name%` → Alex<br>`%ibeco_toponline_week_1_value%`<br>`%ibeco_toponline_all_1_name_server%` |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Предметів у пошті · `true`/`false` | `%ibeco_auction_mail%` → 3<br>`%ibeco_auction_has_mail%` → true |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Лотів на вашій карті · на всіх картах | `%ibeco_auction_total%` → 42<br>`%ibeco_auction_all%` → 80 |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Завдань виконано · видано (день, тиждень) | `%ibeco_quests_daily_done%` → 2<br>`%ibeco_quests_daily_total%` → 3<br>`%ibeco_quests_weekly_done%` → 1<br>`%ibeco_quests_weekly_total%` → 3 |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Сезонний пропуск: рівень · останній рівень · досвід · сезон | `%ibeco_pass_level%` → 12<br>`%ibeco_pass_max%` → 30<br>`%ibeco_pass_xp%`<br>`%ibeco_pass_season%` → 1 |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Економічний івент: поточний · `true`/`false` · до кінця · наступний · до нього | `%ibeco_event_active%`<br>`%ibeco_event_on%` → true<br>`%ibeco_event_left%` → 45m<br>`%ibeco_event_next%`<br>`%ibeco_event_next_in%` → 3h |
+| `%ibeco_auction_total_<карта>%` · `%ibeco_auction_map_<карта>%` · `%ibeco_quests_daily_done_<карта>%` · `%ibeco_pass_level_<карта>%` (і `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Те саме для вказаної карти; назва карти | `%ibeco_auction_total_anarchy%`<br>`%ibeco_auction_map_anarchy%` → Anarchy<br>`%ibeco_quests_daily_done_anarchy%`<br>`%ibeco_pass_level_anarchy%`<br>`%ibeco_pass_xp_anarchy%`<br>`%ibeco_pass_max_anarchy%`<br>`%ibeco_quests_map%`<br>`%ibeco_pass_map%` |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Ваші заявки · заявки на карті · усі заявки | `%ibeco_orders_mine%` → 2<br>`%ibeco_orders_total%` → 15<br>`%ibeco_orders_all%` → 30 |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Ціна предмета, зміна за добу, купівля й продаж | `%ibeco_market_diamond%` → 100<br>`%ibeco_market_diamond_change%` → +4.2%<br>`%ibeco_market_diamond_buy%`<br>`%ibeco_market_diamond_sell%` |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Ваші магазини · порожні · усі магазини | `%ibeco_shops_mine%` → 3<br>`%ibeco_shops_empty%` → 1<br>`%ibeco_shops_total%` → 25 |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Скриня-скупник: лишилось сьогодні, ліміт, продано (і `_formatted`, `_short`), кількість скринь | `%ibeco_sellchest_left_formatted%`<br>`%ibeco_sellchest_limit_formatted%`<br>`%ibeco_sellchest_sold_formatted%`<br>`%ibeco_sellchest_count%` → 1 |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Голоси · днів поспіль · спільна мета: зараз, мета, лишилось | `%ibeco_votes_total%` → 12<br>`%ibeco_votes_streak%` → 3<br>`%ibeco_votes_party%` → 20<br>`%ibeco_votes_party_goal%` → 50<br>`%ibeco_votes_party_left%` → 30 |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Ціна команди · дохід після автобалансу, % | `%ibeco_command_price_home%` → 50<br>`%ibeco_autobalance%` → 90 |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Ваші професії · рівень у професії · `true`, якщо вона у вас є | `%ibeco_jobs%`<br>`%ibeco_job_miner_level%` → 4<br>`%ibeco_job_miner%` → true |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Ваш бустер, скільки лишилося · загальний бустер сервера · підсумковий множник | `%ibeco_booster%` → x2<br>`%ibeco_booster_left%` → 40m<br>`%ibeco_booster_global%`<br>`%ibeco_booster_global_left%`<br>`%ibeco_booster_total%` → x2 |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Скільки чекати набір · `true`/`false` | `%ibeco_kit_starter%` → 5h 20m<br>`%ibeco_kit_starter_ready%` → false |
+| `%ibeco_daily_next_milestone%` | Наступний день із нагородою за серію | `%ibeco_daily_next_milestone%` → 7 |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Скільки досягнень отримано й скільки всього; карта в кінці — по цій карті | `%ibeco_achievements_done%` → 4<br>`%ibeco_achievements_total%` → 10<br>`%ibeco_achievements_done_anarchy%`<br>`%ibeco_collections_done%` → 1<br>`%ibeco_collections_total%`<br>`%ibeco_collections_done_anarchy%` |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | Вибраний титул | `%ibeco_title%`<br>`%ibeco_title_anarchy%` |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Перший активний контракт: предмет, здано, скільки треба, відсотки, час, нагорода, ваш внесок (`mine`) | `%ibeco_contract_item%`<br>`%ibeco_contract_done%`<br>`%ibeco_contract_amount%`<br>`%ibeco_contract_percent%`<br>`%ibeco_contract_time%`<br>`%ibeco_contract_reward%`<br>`%ibeco_contract_mine%`<br>`%ibeco_contract_percent_anarchy%` |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Живий аукціон: лот, ставка, лідер, час, карта, час до наступного | `%ibeco_live_auction_item%`<br>`%ibeco_live_auction_price%`<br>`%ibeco_live_auction_player%`<br>`%ibeco_live_auction_time%`<br>`%ibeco_live_auction_map%`<br>`%ibeco_live_auction_next%`<br>`%ibeco_live_auction_active%` |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Гроші за день, тиждень або місяць: `in` — прийшло, `out` — пішло, `net` — різниця (і `_formatted`, `_short`) | `%ibeco_mystats_day_in%`<br>`%ibeco_mystats_day_out%`<br>`%ibeco_mystats_day_net%`<br>`%ibeco_mystats_week_in%`<br>`%ibeco_mystats_week_out%`<br>`%ibeco_mystats_week_net%`<br>`%ibeco_mystats_month_in%`<br>`%ibeco_mystats_month_out%`<br>`%ibeco_mystats_month_net%`<br>`%ibeco_mystats_week_net_formatted%` |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Дата наступного вайпу за розкладом і час до нього | `%ibeco_wipe_date%`<br>`%ibeco_wipe_time%` → 5d 3h |
 
 До грошових плейсхолдерів можна додати `_formatted` і `_short` у кінці.
 
@@ -3647,6 +3649,8 @@ plugins/IBEconomy/
 /topkills all server
 /halloffame all
 ```
+
+**[→ Голограми всього сервера (all)](#holo-all)**
 
 <a id="activity-rewards"></a>
 ### Нагороди за ці топи
@@ -4233,8 +4237,10 @@ tasks:
 ```
 /ibholo create kills-top                # ви на самій карті: покаже цю карту
 /ibholo create kills-top anarchy        # ви в хабі: допишіть у кінці ім'я карти
-/ibholo create kills-top all            # одразу весь сервер (топи грошей, убивств, онлайну й кланів, зала слави)
+/ibholo create kills-top all            # одразу весь сервер, усі такі голограми нижче
 ```
+
+**[→ Голограми всього сервера (all)](#holo-all)**
 
 Слова в `<...>` замініть своїми.
 
@@ -4297,6 +4303,47 @@ tasks:
 
 Шаблони `shop-<ім'я>` самі з'являються для кожного магазину з ім'ям із `shops/shop.yml`.
 
+<a id="holo-all"></a>
+### Голограми всього сервера (all)
+
+Допишіть `all` замість імені карти, і голограма об'єднає всі карти. Ось усі голограми, які це вміють:
+
+**Гроші**
+
+```
+/ibholo create top all                  # найбагатші: сума грошей на всіх картах
+/ibholo create week all                 # хто більше заробив за тиждень
+/ibholo create day all                  # хто більше заробив за сьогодні
+/ibholo create tops all                 # гортає: весь час, тиждень, день
+/ibholo create top rubies               # рубіни й так спільні на весь сервер, all не потрібен
+```
+
+**Убивства й онлайн**
+
+```
+/ibholo create kills-top all            # убивства: весь час, тиждень, день
+/ibholo create online-top all           # онлайн: весь час, тиждень, день
+```
+
+**Зала слави**
+
+```
+/ibholo create halloffame all           # хто частіше був 1-м, 2-м і 3-м за всі сезони
+```
+
+**Клани**
+
+```
+/ibholo create clans-top                # клани за рівнем, завжди весь сервер, all не потрібен
+/ibholo create clans-money all          # найбагатші клани
+/ibholo create clans-kills all          # клани за вбивствами
+/ibholo create clans-wins all           # клани за перемогами у війнах
+/ibholo create clans-fame all           # найкращі клани останнього завершеного сезону, на якій би карті він не був
+/ibholo create clan-wars all            # поточні війни на всіх картах
+```
+
+Решта голограм (скарбниця, лотерея, шахта, завдання, аукціон, біржа) належать до однієї карти: їм пишіть ім'я карти, а не `all`.
+
 ### Кнопки
 
 Кнопка відкриває меню. У кінці можна дописати карту, наприклад `/ibholo create button auction:anarchy`.
@@ -4358,6 +4405,515 @@ tasks:
 /ibholo text kills-top-1 title &6TOP    # свій заголовок
 /ibholo set kills-top-1 map anarchy     # змінити карту
 /ibholo text kills-top-1 clear          # повернути вигляд із шаблону
+```
+
+---
+
+<a id="command-examples"></a>
+## 55. Усі команди з прикладами
+
+Скопіюйте команду та змініть нік і числа. Для адмінських команд потрібен OP або право з наступного розділу.
+
+<a id="player-commands"></a>
+### Команди для гравців
+
+**Нікому нічого видавати не треба:** усі ці команди одразу працюють у кожного гравця. Якщо функцію вимкнено в `config.yml`, її команди теж немає.
+
+**Гроші**
+
+```
+/balance                      # скільки у вас грошей
+/balance Steve                # скільки в іншого гравця
+/pay Steve 100                # надіслати 100
+/pay Steve 10 rubies          # надіслати іншу валюту
+/pay                          # вибрати гравця в меню
+/payrequest Steve 500         # попросити в гравця гроші
+/paytoggle                    # заборонити чи дозволити перекази вам
+/history                      # звідки прийшли й куди пішли гроші
+/mystats week                 # доходи й витрати за тиждень
+/baltop anarchy               # найбагатші на карті
+/withdraw 1000                # перетворити гроші на паперову банкноту
+/coins withdraw 100           # перетворити гроші на монети
+/exchange rubies dollars 10   # обміняти валюту
+/mapmoney anarchy 500         # переказати гроші на іншу карту
+```
+
+**Банк і кредити**
+
+```
+/bank                         # відкрити банк
+/bank deposit 5000            # покласти гроші, нараховуються відсотки
+/bank withdraw all            # забрати все
+/bank upgrade                 # наступний рівень банку
+/loan take 1000               # взяти кредит
+/loan repay all               # повернути кредит
+/termdeposit open week 5000   # вклад на 7 днів під більший відсоток
+/insurance buy 7              # застрахувати гроші на 7 днів
+/lend Steve 1000 10 7         # дати в борг 1000 під 10 % на 7 днів
+/account create home          # спільний рахунок з назвою home
+/account deposit home 500     # покласти на нього 500
+```
+
+**Торгівля й магазини**
+
+```
+/trade Steve                   # безпечний обмін речами та грошима
+/sell hand                     # продати те, що в руці
+/sell all                      # продати все, що можна
+/worth diamond                 # скільки коштує предмет
+/ah                            # відкрити аукціон
+/ah sell 500                   # виставити предмет із руки за 500
+/ah bid 100                    # торги з початковою ціною 100
+/ah search diamond             # знайти лоти
+/mail                          # забрати речі й покупки
+/mail send Steve Hi!           # надіслати предмет із руки
+/orders create diamond 64 60   # куплю 64 алмази по 60 за штуку
+/market buy diamond 10         # купити на біржі
+/dmarket sell 50               # виставити предмет із руки за 50 рубінів
+/findshop diamond              # де гравці продають алмази
+/myshops                       # ваші магазини та залишки
+/donateshop                    # донат-магазин
+/sellchest buy                 # скриня, що сама продає речі
+/sellwand buy                  # жезл, що продає вміст скрині
+```
+
+**Нагороди й завдання**
+
+```
+/daily                    # щоденна нагорода
+/quests                   # завдання на день і тиждень
+/pass                     # сезонний пропуск
+/achievements             # досягнення й титули
+/collections              # здавати набори речей
+/contracts                # спільні завдання всього сервера
+/jobs join miner          # стати шахтарем
+/booster                  # бустери заробітку
+/ibkit starter            # взяти набір
+/ibcase keys              # ваші ключі від кейсів
+/vote                     # проголосувати за сервер
+/referral Steve           # сказати, хто вас запросив
+/promo CODE               # ввести промокод
+/goal give fountain 100   # вкластися в ціль сервера
+/events                   # які івенти тривають
+/toprewards               # призи найкращим за заробітком
+```
+
+**Ігри**
+
+```
+/casino                  # усі ігри в одному меню
+/coinflip 100 heads      # ставка 100 на орла
+/coinflip Steve 100      # викликати гравця
+/jackpot 500             # увійти в спільний банк
+/rps Steve 100           # камінь, ножиці, папір
+/crash 100 2             # ставка 100, забрати на x2
+/roulette red 100        # 100 на червоне
+/mines 100 5             # поле з 5 мінами
+/tower 100 easy          # піднятися вежею
+/blackjack 100           # карти проти дилера
+/lottery buy 5           # 5 квитків лотереї
+/bid 1000                # ставка в живому аукціоні
+/bounty set Steve 1000   # нагорода за голову гравця
+```
+
+**Своя ділянка**
+
+```
+/privat               # ваш приват у меню
+/privat add Steve     # впустити друга
+/privat shield 2      # щит від вибухів на 2 години
+/privat clan chests   # відкрити скрині своєму клану
+/phome 1              # телепорт у приват номер 1
+/realty               # будинки на продаж і в оренду
+```
+
+**Топи й меню**
+
+```
+/ibmenu                  # усі функції в одному меню
+/topkills week           # хто більше вбив за тиждень
+/toponline day anarchy   # хто сьогодні довше грав на Анархії
+/halloffame all          # найкращі за всі сезони
+/cmdprices               # які команди платні
+/subscriptions           # ваші регулярні платежі
+```
+
+**Клан**
+
+```
+/clan create Wolves WOLF    # створити клан: назва й тег
+/clan invite Steve          # запросити гравця
+/clan join Wolves           # вступити в клан
+/clan role Steve officer    # змінити роль
+/clan bank deposit 1000     # покласти гроші в скарбницю клану
+/clan chest                 # спільний склад
+/clan sethome               # поставити дім клану тут
+/clan home                  # вирушити в дім клану
+/clan tag                   # вигляд тегу
+/clan base                  # база клану
+/clan tasks                 # завдання тижня
+/clan boost                 # більше грошей усім на годину
+/clan salary officer 5000   # зарплата офіцерам раз на тиждень
+/clan bonus 500             # по 500 кожному учаснику зараз
+/clan ally FOX              # запропонувати союз
+/clan war FOX 20000         # війна зі ставкою
+/clan top wins all          # клани за перемогами у війнах
+/clan fame                  # зала слави кланів
+/cc Hi!                     # повідомлення клану
+/ac Hi!                     # повідомлення клану й союзникам
+/clan leave                 # вийти з клану
+```
+
+<a id="admin-commands"></a>
+### Команди для адмінів
+
+**Перше налаштування**
+
+```
+/ibe setup               # налаштування мишкою, сім запитань
+/ibe editor              # ціни, магазини й вимикачі в меню
+/ibe language en         # мова плагіна; auto — у кожного гравця своя
+/ibe reload              # застосувати зміни у файлах
+/ibe doctor              # знайти помилки в налаштуваннях
+/ibe info                # версія, база даних, стан
+/ibe backup              # зробити копію балансів
+/ibe backups             # список копій
+/ibe update              # перевірити нову версію
+/ibe network             # які сервери мережі працюють
+/ibe import essentials   # перенести баланси з іншого плагіна
+/ibe confirm             # підтвердити вайп, перенесення чи відновлення
+```
+
+**Гроші гравців**
+
+```
+/ibe menu                               # гравці й баланси мишкою
+/eco give Steve 1000                    # видати гроші
+/eco give Steve 50 rubies               # видати іншу валюту
+/eco give Steve 1000 dollars anarchy    # видати гроші на потрібній карті
+/eco take Steve 500                     # забрати гроші
+/eco set Steve 0                        # поставити точний баланс
+/eco reset Steve                        # повернути стартовий баланс
+/eco history Steve                      # усі операції гравця
+/eco undo 125                           # скасувати операцію номер 125
+/eco stats 7                            # економіка за 7 днів
+/ibe freeze Steve                       # заморозити гроші підозрюваного
+/ibe unfreeze Steve                     # розморозити
+/ibe hide Steve                         # прибрати гравця з топів
+/ibe startbalance dollars anarchy 500   # стартові гроші новачків на карті
+/ibe reset dollars anarchy 0            # обнулити гроші карти
+/treasury                               # скарбниця сервера
+/treasury give Steve 1000               # виплатити зі скарбниці
+/dupecheck Steve                        # порахувати цінності гравця
+ibtopup Steve 100 order-1               # поповнення з сайту або з консолі
+```
+
+**Поставити у світі**
+
+```
+/ibholo create top                 # голограма з найбагатшими
+/ibholo templates                  # усі види голограм
+/ibholo delete top-1               # прибрати голограму
+/ibtrader presets                  # готові торговці
+/ibtrader create ore ore-buyer     # торговець, який скуповує руду
+/ibtrader holo all height 0.5      # підняти написи всіх торговців
+/ibcase create box1 common         # кейс на блоці, на який ви дивитеся
+/ibcase givekey Steve common 3     # видати 3 ключі
+/ibstatue podium                   # статуї трьох найбагатших
+/slots create slot1                # ігровий автомат на блоці, на який ви дивитеся
+/ibmine wand                       # паличка, щоб позначити шахту
+/ibmine create iron                # шахта в позначеному місці
+/ibmine interval iron 30           # оновлювати її кожні 30 хвилин
+/realty add house1 sale 50000      # виставити регіон на продаж
+/clanadmin point create Center 6   # точка захоплення, радіус 6
+```
+
+**Івенти й подарунки**
+
+```
+/ibe open Steve bank           # відкрити меню гравцеві
+/ibkits give Steve starter     # видати набір
+/booster give Steve x2 60      # бустер x2 на 60 хвилин
+/goal create fountain 100000   # почати збір грошей
+/contracts start random        # запустити випадковий контракт
+/bid start random              # запустити живий аукціон
+/lottery draw                  # розіграти лотерею зараз
+/toprewards payout week        # виплатити призи тижня зараз
+/pass addxp Steve 100          # досвід сезонного пропуску
+/achievements reset Steve      # почати досягнення гравця заново
+/sellchest give Steve          # видати скриню-скупника
+/sellwand give Steve 0         # жезл без обмежень
+/vote test Steve               # перевірити нагороду за голос
+/autobalance                   # звіт автобалансу
+```
+
+**Порядок на сервері**
+
+```
+/privat list Steve            # привати гравця
+/privat delete                # видалити приват, у якому ви стоїте
+/privat cleanup 180           # привати тих, кого немає 180 днів
+/realty free house1           # виселити власника
+/ah admin list Steve          # лоти гравця
+/ah admin remove 15           # зняти лот номер 15
+/loan forgive Steve           # пробачити кредит
+/clanadmin info WOLF          # усе про клан
+/clanadmin freeze WOLF        # заморозити скарбницю клану
+/clanadmin base WOLF remove   # прибрати базу клану
+/clanadmin spy                # читати чати кланів
+/ibmenus list                 # ваші власні меню
+```
+
+---
+
+<a id="all-permissions"></a>
+## 56. Усі права: у кого що є
+
+Звичайні гравці вже мають усе потрібне. Права видають, коли хочуть дати більше або забрати команду. З LuckPerms:
+
+```
+/lp group vip permission set ibeconomy.daily.vip true             # дати право рангу
+/lp group default permission set ibeconomy.casino false           # забрати команду в усіх
+/lp user Steve permission set ibeconomy.holo true                 # дати право одному гравцеві
+```
+
+**Є одразу в усіх, видавати не треба**
+
+| Право | Команда |
+|---|---|
+| `ibeconomy.balance` | `/balance` |
+| `ibeconomy.balance.others` | `/balance <player>` |
+| `ibeconomy.pay` | `/pay` |
+| `ibeconomy.baltop` | `/baltop` |
+| `ibeconomy.paytoggle` | `/paytoggle` |
+| `ibeconomy.banknote` | `/withdraw` |
+| `ibeconomy.bank` | `/bank` |
+| `ibeconomy.exchange` | `/exchange` |
+| `ibeconomy.payrequest` | `/payrequest` |
+| `ibeconomy.history` | `/history` |
+| `ibeconomy.account` | `/account` |
+| `ibeconomy.banknote.personal` | `/withdraw <amount> [currency] <player>` |
+| `ibeconomy.loan` | `/loan` |
+| `ibeconomy.termdeposit` | `/termdeposit` |
+| `ibeconomy.menu` | `/ibmenu` |
+| `ibeconomy.daily` | `/daily` |
+| `ibeconomy.lottery` | `/lottery` |
+| `ibeconomy.bounty` | `/bounty` |
+| `ibeconomy.casino` | `/casino` |
+| `ibeconomy.casino.coinflip` | `/coinflip` |
+| `ibeconomy.casino.jackpot` | `/jackpot` |
+| `ibeconomy.casino.rps` | `/rps` |
+| `ibeconomy.casino.crash` | `/crash` |
+| `ibeconomy.casino.roulette` | `/roulette` |
+| `ibeconomy.casino.mines` | `/mines` |
+| `ibeconomy.casino.tower` | `/tower` |
+| `ibeconomy.casino.blackjack` | `/blackjack` |
+| `ibeconomy.casino.slots` | `/slots` |
+| `ibeconomy.coinflip` | `/coinflip` |
+| `ibeconomy.sell` | `/sell` |
+| `ibeconomy.worth` | `/worth` |
+| `ibeconomy.shop` | `/donateshop` |
+| `ibeconomy.subscriptions` | `/subscriptions` |
+| `ibeconomy.coins` | `/coins` |
+| `ibeconomy.clanbank` | `/clanbank` |
+| `ibeconomy.trade` | `/trade` |
+| `ibeconomy.trader.use` | Торгувати з NPC-торговцями |
+| `ibeconomy.case.use` | Відкривати кейси |
+| `ibeconomy.sign.use` | Користуватися табличками магазину |
+| `ibeconomy.sign.create.trade` | Створити свою табличку `[Trade]` |
+| `ibeconomy.halloffame` | `/halloffame` |
+| `ibeconomy.mapmoney` | `/mapmoney` |
+| `ibeconomy.realty` | `/realty` |
+| `ibeconomy.realty.tp` | `/realty tp <region>` |
+| `ibeconomy.earn` | `earnings` |
+| `ibeconomy.goal` | `/goal` |
+| `ibeconomy.referral` | `/referral` |
+| `ibeconomy.insurance` | `/insurance` |
+| `ibeconomy.lend` | `/lend` |
+| `ibeconomy.promo` | `/promo` |
+| `ibeconomy.toprewards` | `/toprewards` |
+| `ibeconomy.privat` | `/privat` |
+| `ibeconomy.privat.home` | `/phome` |
+| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
+| `ibeconomy.dmarket` | `/dmarket` |
+| `ibeconomy.playertops` | `/topkills` · `/toponline` |
+| `ibeconomy.orders` | `/orders` |
+| `ibeconomy.market` | `/market` |
+| `ibeconomy.findshop` | `/findshop` · `/myshops` |
+| `ibeconomy.sellchest` | `/sellchest` · `/sellwand` |
+| `ibeconomy.commandcost.list` | `/cmdprices` |
+| `ibeconomy.vote` | `/vote` |
+| `ibeconomy.achievements` | `/achievements` |
+| `ibeconomy.collections` | `/collections` |
+| `ibeconomy.contracts` | `/contracts` |
+| `ibeconomy.auction.live` | `/bid` |
+| `ibeconomy.mystats` | `/mystats` |
+| `ibeconomy.quests` | `/quests` |
+| `ibeconomy.pass` | `/pass` |
+| `ibeconomy.jobs` | `/jobs` |
+| `ibeconomy.kit` | `/ibkit` |
+| `ibeconomy.booster` | `/booster` |
+| `ibeconomy.events` | `/events` |
+
+**Є в OP. Щоб дати модератору, використайте команди вище**
+
+| Право | Команда |
+|---|---|
+| `ibeconomy.bypass.playtime` | Переказує гроші раніше `pay.min-playtime-minutes` |
+| `ibeconomy.pay.all` | `/pay * <amount>` |
+| `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
+| `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.protection.alerts` | Отримувати попередження захисту |
+| `ibeconomy.eco.undo` | `/eco undo <id>` |
+| `ibeconomy.eco.stats` | `/eco stats [days]` |
+| `ibeconomy.treasury` | `/treasury` |
+| `ibeconomy.treasury.manage` | `/treasury give\|take\|add` |
+| `ibeconomy.loan.admin` | `/loan info\|forgive <player>` |
+| `ibeconomy.lottery.admin` | `/lottery draw` |
+| `ibeconomy.open` | `/ibeconomy open <player> <menu>` |
+| `ibeconomy.holo` | `/ibholo` |
+| `ibeconomy.trader.admin` | `/ibtrader` |
+| `ibeconomy.case.admin` | `/ibcase` |
+| `ibeconomy.casino.admin` | `/slots create\|delete` |
+| `ibeconomy.update.notify` | Повідомлення про нову версію IB Economy при вході |
+| `ibeconomy.sign.create.buy` | `[Buy]` |
+| `ibeconomy.sign.create.sell` | `[Sell]` |
+| `ibeconomy.sign.create.sellall` | Створювати таблички `[SellAll]` (продати все одним кліком) |
+| `ibeconomy.sign.admin` | Відкривати й ламати чужі скрині й таблички магазинів |
+| `ibeconomy.realty.admin` | `/realty add\|remove\|free\|cleanup` |
+| `ibeconomy.mine.admin` | `/ibmine` |
+| `ibeconomy.goal.admin` | `/goal reset <goal>` |
+| `ibeconomy.toprewards.admin` | `/toprewards payout` |
+| `ibeconomy.privat.admin` | `/privat give\|delete\|list <player>\|cleanup` |
+| `ibeconomy.auction.admin` | `/ah admin list\|remove\|clear` · `/bid start\|stop` |
+| `ibeconomy.clan.admin` | `/clanadmin` |
+| `ibeconomy.contracts.admin` | `/contracts start\|stop` |
+| `ibeconomy.achievements.admin` | `/achievements reset` |
+| `ibeconomy.mystats.others` | `/mystats <player>` |
+| `ibeconomy.orders.admin` | Закривати чужі заявки |
+| `ibeconomy.findshop.teleport` | Телепорт до магазину з `/findshop` |
+| `ibeconomy.sellchest.admin` | Видавати, відкривати й ламати будь-яку скриню-скупника |
+| `ibeconomy.vote.admin` | `/vote test` |
+| `ibeconomy.autobalance` | `/autobalance` |
+| `ibeconomy.dupewatch` | `/dupecheck` |
+| `ibeconomy.pass.admin` | `/pass addxp` |
+| `ibeconomy.menus.admin` | `/ibmenus` |
+| `ibeconomy.statues.admin` | `/ibstatue` |
+| `ibeconomy.kits.admin` | `/ibkits` |
+| `ibeconomy.booster.admin` | `/booster give\|clear` |
+| `ibeconomy.admin` | `/ibeconomy` |
+| `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.sellwand.use` | `/sellwand` |
+
+**Немає ні в кого. Видайте рангам самі**
+
+| Право | Що дає |
+|---|---|
+| `ibeconomy.protection.bypass` | Ніколи не заморожується автоматично |
+| `ibeconomy.bypass.tax` | Без податку на переказ |
+| `ibeconomy.bypass.cooldown` | Без затримки між переказами |
+| `ibeconomy.top.exempt` | Не показується в топі |
+| `ibeconomy.tax.exempt` | Без податку на багатство |
+| `ibeconomy.deathloss.exempt` | Без втрати грошей під час смерті |
+| `ibeconomy.bounty.exempt` | За голову не можна призначити нагороду |
+| `ibeconomy.bypass.paylimit` | Без ліміту переказів на добу |
+| `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | Множники щоденної нагороди (`daily.multipliers`, можна додати будь-яке право) |
+| `ibeconomy.trader.remote` | 1.4.8: відкривати торговців кнопками меню, не підходячи до NPC (`…remote.<магазин>` — один магазин) |
+| `ibeconomy.casino.unlimited` | Без денного ліміту ігор у казино |
+| `ibeconomy.jobs.vip` | Більше професій одночасно |
+| `ibeconomy.dupewatch.bypass` | Не перевіряється захистом від дюпу |
+| `ibeconomy.topup` | `ibtopup` від гравця (лише при `donations.console-only: false`); консолі право не потрібне |
+| `ibeconomy.privat.unlimited` · `ibeconomy.privat.limit.<n>` | більше приватів: `privat.limit.5` — 5 на карті |
+| Будь-яке право з `playtime-rewards.rewards.<ім'я>.permission` (приклад `ibeconomy.reward.vip`) | Ця нагорода за онлайн (при `mode: best` — найбільша) |
+| `ibeconomy.earn.vip` | Надбавка до грошей за мобів і руду (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | Захист від твінків не перевіряє |
+| `ibeconomy.realty.unlimited` | Без ліміту регіонів |
+| `ibeconomy.referral.late` | `/referral` після `claim-within-minutes` |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | Усі платні команди безкоштовно · одна команда безкоштовно |
+
+---
+
+<a id="where-placeholders"></a>
+## 57. Плейсхолдери й теги: куди їх вписувати
+
+Плейсхолдер — це слово на кшталт `%ibeco_balance_short%`. Замість нього гра показує число або текст. Потрібен встановлений PlaceholderAPI; свої плейсхолдери плагін додає сам.
+
+| Де з'явиться | Куди вписати | Потім |
+|---|---|---|
+| нік у TAB і над головою | `plugins/TAB/groups.yml`: `tabprefix`, `tagprefix`, `tabsuffix`, `tagsuffix` | `/tab reload` |
+| таблиця праворуч | `plugins/TAB/config.yml`: `scoreboard` | `/tab reload` |
+| текст над і під списком гравців | `plugins/TAB/config.yml`: `header-footer` | `/tab reload` |
+| чат із CMI | `plugins/CMI/Settings/Chat.yml`: `GeneralFormat`, `GroupFormat` | `/cmi reload` |
+| своя голограма | `/ibholo create info1 custom`<br>`/ibholo text info1 add &7Online: &a%ibeco_online%` | — |
+| своє меню | `plugins/IBEconomy/menus/*.yml`: `title`, `name`, `lore` | `/ibmenus reload` |
+
+**Перевірка в грі:** команда показує, що побачить гравець. Якщо видно сам плейсхолдер, у ньому помилка, немає PlaceholderAPI або функцію вимкнено в `config.yml`.
+
+```
+/papi parse me %ibeco_balance_short%
+```
+
+Усі плейсхолдери повністю й з прикладами — [у списку](#all-placeholders).
+
+<a id="name-tags"></a>
+### Для ніка
+
+| | | |
+|---|---|---|
+| `%ibeco_clan_tag_%` | [WOLF] | тег клану в його кольорах, з пробілом після нього |
+| `%ibeco_clan_tag%` | [WOLF] | те саме без пробілу |
+| `%ibeco_clan_tag_plain%` | WOLF | тег без кольорів |
+| `%ibeco_title%` |  | титул за досягнення, який вибрав гравець |
+
+Усі 29 видів тегів клану з кодами — [тут](#clan-tags), покроково для TAB і чату — [тут](#clan-tab-chat).
+
+**Приклад.** Ранг, клан, нік і титул у TAB:
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tabsuffix: " %ibeco_title%"
+```
+
+<a id="hologram-tags"></a>
+### Теги для голограм
+
+Працюють лише всередині голограм: у `/ibholo text` та в `holograms/holograms-templates.yml`.
+
+| | |
+|---|---|
+| `{line}` | лінія-розділювач |
+| `{map}` | карта голограми |
+| `{player}` | нік гравця, для особистих голограм |
+| `{online}` | скільки гравців у мережі |
+| `{balances}` | гроші гравця на кожній карті, для особистих голограм |
+| `{rows:top}` · `{rows:week}` · `{rows:day}` | найбагатші; хто більше заробив за тиждень, за день |
+| `{clans:level:10}` · `{clans:money:10}` · `{clans:kills:10}` · `{clans:wins:10}` | десять найкращих кланів |
+| `{clans:fame:3}` · `{clanwars:5}` | зала слави кланів; поточні війни |
+| `{stats:kills-week:10}` · `{stats:online-day:10}` | топ убивств та онлайну |
+| `{bounties:5}` · `{orders:5}` · `{market:5}` | найдорожчі голови, найкращі заявки, ціни біржі |
+| `{treasury}` · `{total}` · `{richest}` · `{earned-today}` | скарбниця, усі гроші, найбагатший, зароблено сьогодні |
+| `{prizes:week}` · `{rates}` | призи тижня; курси обміну |
+| `{countdown}` | скільки залишилося до івенту |
+| `{bar:40}` · `{bar:3/10}` | смуга заповнення |
+| `{if:%ibeco_daily_ready%?Yes\|No}` | один текст або інший |
+| `{t:ht-top-title}` | текст із мовного файлу |
+| `{anim:shimmer,#FFD36E,#FFFFFF,bold:TEXT}` | відблиск біжить текстом |
+| `{anim:gradient,#34D399,#60A5FA:TEXT}` | два кольори, що переливаються |
+| `{anim:wave,#C084FC,#F0ABFC:TEXT}` | хвиля |
+| `{anim:rainbow:TEXT}` | веселка |
+| `{anim:pulse,#8B0000,#FF3B3B:TEXT}` | пульсація |
+| `{anim:blink,&a:TEXT}` | блимання |
+| `{anim:type:TEXT}` | друкарська машинка |
+| `{anim:scroll:TEXT}` | рухомий рядок |
+| `&a` · `&l` · `&#FF8800` | колір, жирний, будь-який колір за кодом |
+
+```
+/ibholo create sign1 custom
+/ibholo text sign1 title {anim:shimmer,#FFD36E,#FFFFFF,bold:SURVIVAL}
+/ibholo text sign1 add {line}\n&7Online: &a%ibeco_online_survival%
 ```
 
 ---

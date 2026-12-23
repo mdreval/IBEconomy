@@ -38,7 +38,7 @@
 | **39. [成就](#achievements)** · **40. [收藏](#collections)** | **41. [服务器合同](#contracts)** · **42. [现场拍卖](#live-auction)** | **43. [我的统计](#my-stats)** · **44. [赞助商店送礼](#gifts)** |
 | **45. [用鼠标编辑箱子](#case-editor)** · **46. [检查设置](#doctor)** | **47. [来自 ShopGUI+ 和 EconomyShopGUI 的商店](#shop-import)** · **48. [网站管理与 Discord 报告](#web-manage)** | **49. [定时重置金钱](#wipe-schedule)** · **50. [文件夹、全息图、占位符](#v151-files)** |
 | **51. [所有命令、权限和占位符](#all-lists)** | **52. [赞助市场、击杀与时长榜、头顶文字](#v152)** | **53. [公会](#clan-system)** |
-| **54. [所有全息图及其命令](#all-holograms)** | | |
+| **54. [所有全息图及其命令](#all-holograms)** | **55. [所有命令及示例](#command-examples)** · **56. [所有权限：谁拥有什么](#all-permissions)** | **57. [占位符和标签：写在哪里](#where-placeholders)** |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -3506,83 +3506,85 @@ plugins/IBEconomy/
 
 </details>
 
+<a id="all-placeholders"></a>
+
 <details>
 <summary><b>全部占位符</b></summary>
 
-| 变量 | 值 |
-|---|---|
-| `%ibeco_balance%` | 当前地图的主货币 |
-| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
-| `%ibeco_balance_<货币>%` | 其他货币，例如 `%ibeco_balance_rubies%` |
-| `%ibeco_balance_<货币>_<地图>%` | 指定地图的余额 |
-| `%ibeco_top_<货币>_<n>_name%` · `_value` · `_value_formatted` | 排行榜第 `n` 名 |
-| `%ibeco_top_<货币>_position%` | 玩家的排名 |
-| `%ibeco_currency_<货币>_symbol%` · `_name` · `_plural` | 货币名称 |
-| `%ibeco_group%` | 当前地图 |
-| `%ibeco_server_total_<货币>%` | 服务器上该货币的总额 |
-| `%ibeco_paytoggle%` | 是否接受转账 |
-| `%ibeco_treasury%` · `%ibeco_treasury_<货币>[_<地图>]%` | 国库余额 |
-| `%ibeco_toprewards_<周期>_left%` | 距离排行奖励发放的时间（`week`、`month`） |
-| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | 领地：数量、上限、是否正在被突袭 |
-| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | 玩家所在的领地 |
-| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | 贷款：欠款、剩余时间、`true/false` |
-| `%ibeco_terms_count%` · `%ibeco_terms_total%` | 定期存款：数量和总额 |
-| `%ibeco_bounty%` | 玩家的悬赏 |
-| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | 每日奖励 |
-| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | 彩票 |
-| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | 公会金库 |
-| `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 |
-| `%ibeco_balances%` · `%ibeco_balances_<货币>%` | 一行显示所有地图的资金（不含 `join-message.hide-maps`） |
-| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | 在线玩家：总数 · 各地图一行显示（不含 `no-income-maps`）· 某一地图 |
-| `%ibeco_bank%` · `%ibeco_bank_<地图>%` | 银行存款 |
-| `%ibeco_season_<地图>%` · `%ibeco_hof_<地图>_<名次>_name%` · `_value` | 赛季：最新编号；最新赛季的排行 |
-| `%ibeco_mine_<矿场>_reset%` · `%ibeco_mine_<矿场>_left%` | 矿场：距刷新时间、剩余百分比 |
-| `%ibeco_earned_hour%` | 本小时从怪物和矿石赚到的钱 |
-| `%ibeco_goal_<目标>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | 服务器目标 |
-| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | 已邀请、已计入 |
-| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | 全部虚拟钥匙 / 背包里的实体钥匙 / 两者合计；末尾加 `_<模板>` 只算一个箱子：`%ibeco_case_keys_legendary%`。已开启箱子数 |
-| `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` |
-| `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 |
-| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 |
-| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 赌场全部游戏：局数、胜、负、胜率 %、下注额、盈利 |
-| `%ibeco_casino_<游戏>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 单个游戏的同类数据 |
-| `%ibeco_casino_<游戏>_plays_left%` · `%ibeco_casino_loss_left%` | 今天剩余次数 · 今天还能输多少（`∞` —— 不限） |
-| `%ibeco_casino_top_<游戏\|all>_<n>_name%` · `_value` | 按盈利的赌场排行 |
-| `%ibeco_casino_top_map_<地图\|all>_<n>_name%` · `_value` | 单张地图按盈利排名（全部游戏合计）；`all` —— 所有地图 |
-| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | 抛硬币公开下注、最大一注 |
-| `%ibeco_jackpot_pot[_<地图>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | 奖池：金额、玩家、开奖秒数、你的胜率 %；上一位赢家和奖池 |
-| `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 |
-| `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 |
-| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
-| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | 所选样式的公会标签；后带空格；无颜色 |
-| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | 公会名称、职位、等级、成员、在线、经验、排名、击杀、红宝石 |
-| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | 战争胜负、盟友数、当前敌人、战争比分、增益、基地等级与耐久、据点 |
-| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`, `wins`；末尾可加地图或 `all` |
-| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | 你在赞助市场的拍品 · 你的上限 · 地图上的拍品数（末尾加地图则为该地图，`all` 为全部） |
-| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | 你的击杀和时长：`day`、`week`、`wipe`、`all`（末尾可加地图） |
-| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | 榜上名次：名字或数值（末尾可加地图） |
-| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` |
-| `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 |
-| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 任务完成数 · 总数（每日、每周） |
-| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | 通行证：等级 · 最高等级 · 经验 · 赛季 |
-| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | 经济活动：进行中 · `true`/`false` · 剩余时间 · 下一个 · 距它的时间 |
-| `%ibeco_auction_total_<地图>%` · `%ibeco_auction_map_<地图>%` · `%ibeco_quests_daily_done_<地图>%` · `%ibeco_pass_level_<地图>%`（以及 `_xp_`、`_max_`）· `%ibeco_quests_map%` · `%ibeco_pass_map%` | 指定地图的同类数据；地图名称 |
-| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | 你的求购单 · 本地图的 · 全部 |
-| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | 物品价格、一天内变化、买入价和卖出价 |
-| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | 你的商店 · 空的 · 全部 |
-| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | 自动出售箱：今天剩余、上限、已售（也有 `_formatted`、`_short`）、箱子数量 |
-| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | 票数 · 连续天数 · 共同目标：当前、目标、还差 |
-| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | 命令价格 · 自动平衡后的收入，% |
-| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | 你的职业 · 职业等级 · 拥有该职业时为 `true` |
-| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | 你的加成、剩余时间 · 全服加成 · 总倍率 |
-| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | 距离可领取礼包的时间 · `true`/`false` |
-| `%ibeco_daily_next_milestone%` | 下一个连续签到奖励日 |
-| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | 已获得成就数与总数；末尾加地图则为该地图 |
-| `%ibeco_title%` · `%ibeco_title_<map>%` | 所选称号 |
-| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | 第一个进行中的合同：物品、已上交、数量、百分比、时间、奖励、你的贡献（`mine`） |
-| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | 现场拍卖：拍品、出价、领先者、时间、地图、距下一场时间 |
-| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | 一天、一周或一月的金钱：`in`、`out`、`net`（也支持 `_formatted`、`_short`） |
-| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | 下次定时重置的日期与剩余时间 |
+| 变量 | 值 | 示例 |
+|---|---|---|
+| `%ibeco_balance%` | 当前地图的主货币 | `%ibeco_balance%` → 1500.5 |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` | `%ibeco_balance_formatted%` → 1 500.50$<br>`%ibeco_balance_short%` → 1.5k$ |
+| `%ibeco_balance_<货币>%` | 其他货币，例如 `%ibeco_balance_rubies%` | `%ibeco_balance_rubies%` → 25<br>`%ibeco_balance_rubies_formatted%` → 25♦ |
+| `%ibeco_balance_<货币>_<地图>%` | 指定地图的余额 | `%ibeco_balance_dollars_anarchy_formatted%` → 3 120.00$ |
+| `%ibeco_top_<货币>_<n>_name%` · `_value` · `_value_formatted` | 排行榜第 `n` 名 | `%ibeco_top_dollars_1_name%` → Steve<br>`%ibeco_top_dollars_1_value%` → 98000<br>`%ibeco_top_dollars_1_value_formatted%` → 98 000.00$ |
+| `%ibeco_top_<货币>_position%` | 玩家的排名 | `%ibeco_top_dollars_position%` → 4 |
+| `%ibeco_currency_<货币>_symbol%` · `_name` · `_plural` | 货币名称 | `%ibeco_currency_dollars_symbol%` → $<br>`%ibeco_currency_dollars_name%`<br>`%ibeco_currency_dollars_plural%` |
+| `%ibeco_group%` | 当前地图 | `%ibeco_group%` → Survival |
+| `%ibeco_server_total_<货币>%` | 服务器上该货币的总额 | `%ibeco_server_total_dollars_short%` → 2.4M$ |
+| `%ibeco_paytoggle%` | 是否接受转账 | `%ibeco_paytoggle%` → true |
+| `%ibeco_treasury%` · `%ibeco_treasury_<货币>[_<地图>]%` | 国库余额 | `%ibeco_treasury_formatted%` → 54 000.00$<br>`%ibeco_treasury_dollars%`<br>`%ibeco_treasury_dollars_anarchy%` |
+| `%ibeco_toprewards_<周期>_left%` | 距离排行奖励发放的时间（`week`、`month`） | `%ibeco_toprewards_week_left%` → 2d 5h<br>`%ibeco_toprewards_month_left%` |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | 领地：数量、上限、是否正在被突袭 | `%ibeco_privat_count%` → 2<br>`%ibeco_privat_limit%` → 3<br>`%ibeco_privat_raid%` → false |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | 玩家所在的领地 | `%ibeco_privat_here_owner%` → Steve<br>`%ibeco_privat_here_type%`<br>`%ibeco_privat_here_hp%` → 8<br>`%ibeco_privat_here_max%` → 10<br>`%ibeco_privat_here_shield%` → 1h 20m |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | 贷款：欠款、剩余时间、`true/false` | `%ibeco_loan_debt%` → 550<br>`%ibeco_loan_due%` → 2d 5h<br>`%ibeco_loan_overdue%` → false |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | 定期存款：数量和总额 | `%ibeco_terms_count%` → 1<br>`%ibeco_terms_total%` → 5000 |
+| `%ibeco_bounty%` | 玩家的悬赏 | `%ibeco_bounty_formatted%` → 1 000.00$ |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | 每日奖励 | `%ibeco_daily_streak%` → 5<br>`%ibeco_daily_ready%` → true<br>`%ibeco_daily_next%` → 3h 10m |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | 彩票 | `%ibeco_lottery_pot_formatted%` → 12 000.00$<br>`%ibeco_lottery_tickets%` → 5<br>`%ibeco_lottery_next%` → 6h 15m |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | 公会金库 | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_balance_formatted%` → 250 000.00$ |
+| `%ibeco_pay_left[_<货币>]%` | 今天还能转出多少 | `%ibeco_pay_left%` → 40000<br>`%ibeco_pay_left_rubies%` → ∞ |
+| `%ibeco_balances%` · `%ibeco_balances_<货币>%` | 一行显示所有地图的资金（不含 `join-message.hide-maps`） | `%ibeco_balances%` → Survival: 12 450$ · Anarchy: 3 120$<br>`%ibeco_balances_dollars%`<br>`%ibeco_balances_short%` → Survival: 12.4k$ · Anarchy: 3.1k$ |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | 在线玩家：总数 · 各地图一行显示（不含 `no-income-maps`）· 某一地图 | `%ibeco_online%` → 17<br>`%ibeco_online_maps%` → Anarchy 5 • Survival 12<br>`%ibeco_online_anarchy%` → 5 |
+| `%ibeco_bank%` · `%ibeco_bank_<地图>%` | 银行存款 | `%ibeco_bank_formatted%` → 5 000.00$<br>`%ibeco_bank_survival_formatted%` |
+| `%ibeco_season_<地图>%` · `%ibeco_hof_<地图>_<名次>_name%` · `_value` | 赛季：最新编号；最新赛季的排行 | `%ibeco_season_anarchy%` → 3<br>`%ibeco_hof_anarchy_1_name%` → Steve<br>`%ibeco_hof_anarchy_1_value_formatted%` → 98 000.00$<br>`%ibeco_season_all%`<br>`%ibeco_hof_all_1_name%`<br>`%ibeco_hof_all_1_value%` |
+| `%ibeco_mine_<矿场>_reset%` · `%ibeco_mine_<矿场>_left%` | 矿场：距刷新时间、剩余百分比 | `%ibeco_mine_iron_reset%` → 12m<br>`%ibeco_mine_iron_left%` → 64 |
+| `%ibeco_earned_hour%` | 本小时从怪物和矿石赚到的钱 | `%ibeco_earned_hour%` → 350 |
+| `%ibeco_goal_<目标>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | 服务器目标 | `%ibeco_goal_fountain_percent%` → 40<br>`%ibeco_goal_fountain_collected%` → 40000<br>`%ibeco_goal_fountain_target%` → 100000<br>`%ibeco_goal_fountain_left%` → 60000<br>`%ibeco_goal_fountain_name%`<br>`%ibeco_goal_fountain_mine%` → 500 |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | 已邀请、已计入 | `%ibeco_referrals%` → 3<br>`%ibeco_referrals_paid%` → 2 |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | 全部虚拟钥匙 / 背包里的实体钥匙 / 两者合计；末尾加 `_<模板>` 只算一个箱子：`%ibeco_case_keys_legendary%`。已开启箱子数 | `%ibeco_case_keys%` → 4<br>`%ibeco_case_keys_items%` → 1<br>`%ibeco_case_keys_total%` → 5<br>`%ibeco_case_keys_legendary%` → 2<br>`%ibeco_case_keys_items_legendary%`<br>`%ibeco_case_keys_total_legendary%`<br>`%ibeco_cases_opened%` → 31 |
+| `%ibeco_insurance%` · `%ibeco_insured%` | 保险：剩余时间、`true/false` | `%ibeco_insurance%` → 3d 4h<br>`%ibeco_insured%` → true |
+| `%ibeco_debt%` · `%ibeco_lent%` | 欠玩家的钱、别人欠你的钱 | `%ibeco_debt%` → 0<br>`%ibeco_lent%` → 1000 |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | 自己的区域、空闲的出售/出租 | `%ibeco_realty_owned%` → 1<br>`%ibeco_realty_free%` → 6 |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 赌场全部游戏：局数、胜、负、胜率 %、下注额、盈利 | `%ibeco_casino_played%` → 120<br>`%ibeco_casino_won%` → 55<br>`%ibeco_casino_lost%` → 65<br>`%ibeco_casino_winrate%` → 45<br>`%ibeco_casino_wagered%` → 24000<br>`%ibeco_casino_profit%` → -1500 |
+| `%ibeco_casino_<游戏>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | 单个游戏的同类数据 | `%ibeco_casino_crash_played%`<br>`%ibeco_casino_crash_won%`<br>`%ibeco_casino_crash_lost%`<br>`%ibeco_casino_crash_winrate%`<br>`%ibeco_casino_crash_wagered%`<br>`%ibeco_casino_crash_profit%` |
+| `%ibeco_casino_<游戏>_plays_left%` · `%ibeco_casino_loss_left%` | 今天剩余次数 · 今天还能输多少（`∞` —— 不限） | `%ibeco_casino_crash_plays_left%` → 12<br>`%ibeco_casino_loss_left%` → ∞ |
+| `%ibeco_casino_top_<游戏\|all>_<n>_name%` · `_value` | 按盈利的赌场排行 | `%ibeco_casino_top_crash_1_name%` → Steve<br>`%ibeco_casino_top_crash_1_value%`<br>`%ibeco_casino_top_all_1_name%`<br>`%ibeco_casino_top_all_1_value%` |
+| `%ibeco_casino_top_map_<地图\|all>_<n>_name%` · `_value` | 单张地图按盈利排名（全部游戏合计）；`all` —— 所有地图 | `%ibeco_casino_top_map_anarchy_1_name%`<br>`%ibeco_casino_top_map_anarchy_1_value%`<br>`%ibeco_casino_top_map_all_1_name%` |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | 抛硬币公开下注、最大一注 | `%ibeco_coinflip_open%` → 3<br>`%ibeco_coinflip_biggest%` → 5000 |
+| `%ibeco_jackpot_pot[_<地图>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | 奖池：金额、玩家、开奖秒数、你的胜率 %；上一位赢家和奖池 | `%ibeco_jackpot_pot%` → 4500<br>`%ibeco_jackpot_pot_anarchy%`<br>`%ibeco_jackpot_players%` → 3<br>`%ibeco_jackpot_left%` → 25<br>`%ibeco_jackpot_chance%` → 33<br>`%ibeco_jackpot_last_winner%` → Steve<br>`%ibeco_jackpot_last_pot%` |
+| `%ibeco_crash_multiplier[_<地图>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | 崩盘：倍数、状态、玩家、开始倒计时；最近结果 | `%ibeco_crash_multiplier%` → 1.84<br>`%ibeco_crash_multiplier_anarchy%`<br>`%ibeco_crash_state%`<br>`%ibeco_crash_players%` → 2<br>`%ibeco_crash_left%` → 8<br>`%ibeco_crash_history%`<br>`%ibeco_crash_last%` → 2.31 |
+| `%ibeco_roulette_left[_<地图>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | 轮盘：转动倒计时、玩家；最近数字、上一个数字和颜色 | `%ibeco_roulette_left%` → 20<br>`%ibeco_roulette_left_anarchy%`<br>`%ibeco_roulette_players%` → 4<br>`%ibeco_roulette_history%`<br>`%ibeco_roulette_last%` → 17<br>`%ibeco_roulette_last_color%` |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 | `%ibeco_auction_lots%` → 2<br>`%ibeco_auction_limit%` → 5 |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | 所选样式的公会标签；后带空格；无颜色 | `%ibeco_clan_tag%` → [WOLF]<br>`%ibeco_clan_tag_%` → [WOLF]<br>`%ibeco_clan_tag_plain%` → WOLF |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | 公会名称、职位、等级、成员、在线、经验、排名、击杀、红宝石 | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_role%`<br>`%ibeco_clan_level%` → 3<br>`%ibeco_clan_members%` → 8<br>`%ibeco_clan_online%` → 2<br>`%ibeco_clan_xp%` → 3400<br>`%ibeco_clan_place%` → 1<br>`%ibeco_clan_kills%` → 57<br>`%ibeco_clan_rubies%` → 120 |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | 战争胜负、盟友数、当前敌人、战争比分、增益、基地等级与耐久、据点 | `%ibeco_clan_wins%` → 4<br>`%ibeco_clan_losses%` → 1<br>`%ibeco_clan_allies%` → 2<br>`%ibeco_clan_war%` → FOX<br>`%ibeco_clan_war_score%`<br>`%ibeco_clan_booster%`<br>`%ibeco_clan_base_level%` → 2<br>`%ibeco_clan_base_hp%`<br>`%ibeco_clan_points%` → 1 |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`, `wins`；末尾可加地图或 `all` | `%ibeco_clantop_level_1_name%` → Wolves<br>`%ibeco_clantop_level_1_tag%`<br>`%ibeco_clantop_level_1_value%`<br>`%ibeco_clantop_money_1_name_anarchy%`<br>`%ibeco_clantop_kills_2_name_all%`<br>`%ibeco_clantop_wins_1_value%` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | 你在赞助市场的拍品 · 你的上限 · 地图上的拍品数（末尾加地图则为该地图，`all` 为全部） | `%ibeco_dmarket_lots%` → 1<br>`%ibeco_dmarket_limit%` → 5<br>`%ibeco_dmarket_total%` → 14<br>`%ibeco_dmarket_total_anarchy%`<br>`%ibeco_dmarket_total_all%` |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | 你的击杀和时长：`day`、`week`、`wipe`、`all`（末尾可加地图） | `%ibeco_kills_day%`<br>`%ibeco_kills_week%`<br>`%ibeco_kills_wipe%`<br>`%ibeco_kills_all%`<br>`%ibeco_kills_week_anarchy%`<br>`%ibeco_kills_all_server%`<br>`%ibeco_playtime_day%`<br>`%ibeco_playtime_week%`<br>`%ibeco_playtime_wipe%`<br>`%ibeco_playtime_all%`<br>`%ibeco_playtime_all_server%` |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | 榜上名次：名字或数值（末尾可加地图） | `%ibeco_topkills_week_1_name%` → Steve<br>`%ibeco_topkills_week_1_value%` → 34<br>`%ibeco_topkills_week_1_name_anarchy%`<br>`%ibeco_toponline_week_1_name%` → Alex<br>`%ibeco_toponline_week_1_value%`<br>`%ibeco_toponline_all_1_name_server%` |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | 邮箱中的物品 · `true`/`false` | `%ibeco_auction_mail%` → 3<br>`%ibeco_auction_has_mail%` → true |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | 你所在地图的拍品 · 所有地图 | `%ibeco_auction_total%` → 42<br>`%ibeco_auction_all%` → 80 |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | 任务完成数 · 总数（每日、每周） | `%ibeco_quests_daily_done%` → 2<br>`%ibeco_quests_daily_total%` → 3<br>`%ibeco_quests_weekly_done%` → 1<br>`%ibeco_quests_weekly_total%` → 3 |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | 通行证：等级 · 最高等级 · 经验 · 赛季 | `%ibeco_pass_level%` → 12<br>`%ibeco_pass_max%` → 30<br>`%ibeco_pass_xp%`<br>`%ibeco_pass_season%` → 1 |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | 经济活动：进行中 · `true`/`false` · 剩余时间 · 下一个 · 距它的时间 | `%ibeco_event_active%`<br>`%ibeco_event_on%` → true<br>`%ibeco_event_left%` → 45m<br>`%ibeco_event_next%`<br>`%ibeco_event_next_in%` → 3h |
+| `%ibeco_auction_total_<地图>%` · `%ibeco_auction_map_<地图>%` · `%ibeco_quests_daily_done_<地图>%` · `%ibeco_pass_level_<地图>%`（以及 `_xp_`、`_max_`）· `%ibeco_quests_map%` · `%ibeco_pass_map%` | 指定地图的同类数据；地图名称 | `%ibeco_auction_total_anarchy%`<br>`%ibeco_auction_map_anarchy%` → Anarchy<br>`%ibeco_quests_daily_done_anarchy%`<br>`%ibeco_pass_level_anarchy%`<br>`%ibeco_pass_xp_anarchy%`<br>`%ibeco_pass_max_anarchy%`<br>`%ibeco_quests_map%`<br>`%ibeco_pass_map%` |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | 你的求购单 · 本地图的 · 全部 | `%ibeco_orders_mine%` → 2<br>`%ibeco_orders_total%` → 15<br>`%ibeco_orders_all%` → 30 |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | 物品价格、一天内变化、买入价和卖出价 | `%ibeco_market_diamond%` → 100<br>`%ibeco_market_diamond_change%` → +4.2%<br>`%ibeco_market_diamond_buy%`<br>`%ibeco_market_diamond_sell%` |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | 你的商店 · 空的 · 全部 | `%ibeco_shops_mine%` → 3<br>`%ibeco_shops_empty%` → 1<br>`%ibeco_shops_total%` → 25 |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | 自动出售箱：今天剩余、上限、已售（也有 `_formatted`、`_short`）、箱子数量 | `%ibeco_sellchest_left_formatted%`<br>`%ibeco_sellchest_limit_formatted%`<br>`%ibeco_sellchest_sold_formatted%`<br>`%ibeco_sellchest_count%` → 1 |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | 票数 · 连续天数 · 共同目标：当前、目标、还差 | `%ibeco_votes_total%` → 12<br>`%ibeco_votes_streak%` → 3<br>`%ibeco_votes_party%` → 20<br>`%ibeco_votes_party_goal%` → 50<br>`%ibeco_votes_party_left%` → 30 |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | 命令价格 · 自动平衡后的收入，% | `%ibeco_command_price_home%` → 50<br>`%ibeco_autobalance%` → 90 |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | 你的职业 · 职业等级 · 拥有该职业时为 `true` | `%ibeco_jobs%`<br>`%ibeco_job_miner_level%` → 4<br>`%ibeco_job_miner%` → true |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | 你的加成、剩余时间 · 全服加成 · 总倍率 | `%ibeco_booster%` → x2<br>`%ibeco_booster_left%` → 40m<br>`%ibeco_booster_global%`<br>`%ibeco_booster_global_left%`<br>`%ibeco_booster_total%` → x2 |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | 距离可领取礼包的时间 · `true`/`false` | `%ibeco_kit_starter%` → 5h 20m<br>`%ibeco_kit_starter_ready%` → false |
+| `%ibeco_daily_next_milestone%` | 下一个连续签到奖励日 | `%ibeco_daily_next_milestone%` → 7 |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | 已获得成就数与总数；末尾加地图则为该地图 | `%ibeco_achievements_done%` → 4<br>`%ibeco_achievements_total%` → 10<br>`%ibeco_achievements_done_anarchy%`<br>`%ibeco_collections_done%` → 1<br>`%ibeco_collections_total%`<br>`%ibeco_collections_done_anarchy%` |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | 所选称号 | `%ibeco_title%`<br>`%ibeco_title_anarchy%` |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | 第一个进行中的合同：物品、已上交、数量、百分比、时间、奖励、你的贡献（`mine`） | `%ibeco_contract_item%`<br>`%ibeco_contract_done%`<br>`%ibeco_contract_amount%`<br>`%ibeco_contract_percent%`<br>`%ibeco_contract_time%`<br>`%ibeco_contract_reward%`<br>`%ibeco_contract_mine%`<br>`%ibeco_contract_percent_anarchy%` |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | 现场拍卖：拍品、出价、领先者、时间、地图、距下一场时间 | `%ibeco_live_auction_item%`<br>`%ibeco_live_auction_price%`<br>`%ibeco_live_auction_player%`<br>`%ibeco_live_auction_time%`<br>`%ibeco_live_auction_map%`<br>`%ibeco_live_auction_next%`<br>`%ibeco_live_auction_active%` |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | 一天、一周或一月的金钱：`in`、`out`、`net`（也支持 `_formatted`、`_short`） | `%ibeco_mystats_day_in%`<br>`%ibeco_mystats_day_out%`<br>`%ibeco_mystats_day_net%`<br>`%ibeco_mystats_week_in%`<br>`%ibeco_mystats_week_out%`<br>`%ibeco_mystats_week_net%`<br>`%ibeco_mystats_month_in%`<br>`%ibeco_mystats_month_out%`<br>`%ibeco_mystats_month_net%`<br>`%ibeco_mystats_week_net_formatted%` |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | 下次定时重置的日期与剩余时间 | `%ibeco_wipe_date%`<br>`%ibeco_wipe_time%` → 5d 3h |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 
@@ -3647,6 +3649,8 @@ plugins/IBEconomy/
 /topkills all server
 /halloffame all
 ```
+
+**[→ 全服全息图（all）](#holo-all)**
 
 <a id="activity-rewards"></a>
 ### 这些排行榜的奖励
@@ -4233,8 +4237,10 @@ tasks:
 ```
 /ibholo create kills-top                # 您就在该地图上：显示此地图
 /ibholo create kills-top anarchy        # 您在大厅：在末尾加上地图名
-/ibholo create kills-top all            # 一次显示全服（金钱、击杀、时长和公会排行榜，名人堂）
+/ibholo create kills-top all            # 一次显示全服，所有此类全息图见下方
 ```
+
+**[→ 全服全息图（all）](#holo-all)**
 
 请将 `<...>` 中的词替换为您自己的。
 
@@ -4297,6 +4303,47 @@ tasks:
 
 `shops/shop.yml` 中每个有名称的商店会自动生成 `shop-<名称>` 模板。
 
+<a id="holo-all"></a>
+### 全服全息图（all）
+
+用 `all` 代替地图名，全息图会合并所有地图。支持此功能的全部全息图：
+
+**金钱**
+
+```
+/ibholo create top all                  # 最富有的玩家：所有地图金钱之和
+/ibholo create week all                 # 本周赚得最多的玩家
+/ibholo create day all                  # 今天赚得最多的玩家
+/ibholo create tops all                 # 自动翻页：总计、本周、今天
+/ibholo create top rubies               # 红宝石本来就是全服通用，不需要 all
+```
+
+**击杀和在线时长**
+
+```
+/ibholo create kills-top all            # 击杀：总计、本周、今天
+/ibholo create online-top all           # 在线时长：总计、本周、今天
+```
+
+**名人堂**
+
+```
+/ibholo create halloffame all           # 所有赛季中获得第 1、2、3 名次数最多的玩家
+```
+
+**公会**
+
+```
+/ibholo create clans-top                # 按等级排列的公会，始终为全服，不需要 all
+/ibholo create clans-money all          # 最富有的公会
+/ibholo create clans-kills all          # 按击杀排列的公会
+/ibholo create clans-wins all           # 按战争胜场排列的公会
+/ibholo create clans-fame all           # 最近一个已结束赛季的最佳公会，不论在哪张地图
+/ibholo create clan-wars all            # 所有地图上正在进行的战争
+```
+
+其他全息图（国库、彩票、矿场、任务、拍卖行、市场）只属于一张地图：请写地图名，而不是 `all`。
+
 ### 按钮
 
 按钮会打开菜单。末尾可加地图，例如 `/ibholo create button auction:anarchy`。
@@ -4358,6 +4405,515 @@ tasks:
 /ibholo text kills-top-1 title &6TOP    # 自定义标题
 /ibholo set kills-top-1 map anarchy     # 更换地图
 /ibholo text kills-top-1 clear          # 恢复模板外观
+```
+
+---
+
+<a id="command-examples"></a>
+## 55. 所有命令及示例
+
+复制命令并修改名称和数字。管理员命令需要 OP 或下一节中的权限。
+
+<a id="player-commands"></a>
+### 玩家命令
+
+**无需给任何人授权：** 这些命令对每位玩家立即可用。如果某功能在 `config.yml` 中关闭，对应命令也不存在。
+
+**金钱**
+
+```
+/balance                      # 您有多少钱
+/balance Steve                # 其他玩家有多少钱
+/pay Steve 100                # 转账 100
+/pay Steve 10 rubies          # 转另一种货币
+/pay                          # 在菜单中选择玩家
+/payrequest Steve 500         # 向玩家索要钱款
+/paytoggle                    # 关闭或允许别人向您转账
+/history                      # 钱从哪来、到哪去
+/mystats week                 # 一周的收入和支出
+/baltop anarchy               # 某地图最富有的玩家
+/withdraw 1000                # 把钱变成纸币
+/coins withdraw 100           # 把钱变成硬币
+/exchange rubies dollars 10   # 兑换货币
+/mapmoney anarchy 500         # 把钱转到另一张地图
+```
+
+**银行和贷款**
+
+```
+/bank                         # 打开银行
+/bank deposit 5000            # 存钱，可得利息
+/bank withdraw all            # 全部取出
+/bank upgrade                 # 升级银行
+/loan take 1000               # 贷款
+/loan repay all               # 还清贷款
+/termdeposit open week 5000   # 7 天定期，利率更高
+/insurance buy 7              # 为您的钱投保 7 天
+/lend Steve 1000 10 7         # 以 10% 借出 1000，为期 7 天
+/account create home          # 名为 home 的共享账户
+/account deposit home 500     # 向其存入 500
+```
+
+**交易和商店**
+
+```
+/trade Steve                   # 安全交换物品和金钱
+/sell hand                     # 出售手中物品
+/sell all                      # 出售所有可卖物品
+/worth diamond                 # 物品的价格
+/ah                            # 打开拍卖行
+/ah sell 500                   # 以 500 上架手中物品
+/ah bid 100                    # 从 100 开始竞拍
+/ah search diamond             # 搜索拍品
+/mail                          # 领取物品和购买的东西
+/mail send Steve Hi!           # 寄出手中物品
+/orders create diamond 64 60   # 以每个 60 收购 64 颗钻石
+/market buy diamond 10         # 在市场购买
+/dmarket sell 50               # 以 50 红宝石上架手中物品
+/findshop diamond              # 哪里有玩家卖钻石
+/myshops                       # 您的商店和库存
+/donateshop                    # 捐赠商店
+/sellchest buy                 # 自动出售内容的箱子
+/sellwand buy                  # 出售箱子内容的魔杖
+```
+
+**奖励和任务**
+
+```
+/daily                    # 每日奖励
+/quests                   # 每日和每周任务
+/pass                     # 赛季通行证
+/achievements             # 成就和称号
+/collections              # 提交成套物品
+/contracts                # 全服共同任务
+/jobs join miner          # 成为矿工
+/booster                  # 收入增益
+/ibkit starter            # 领取礼包
+/ibcase keys              # 您的箱子钥匙
+/vote                     # 为服务器投票
+/referral Steve           # 说明是谁邀请了您
+/promo CODE               # 输入优惠码
+/goal give fountain 100   # 为服务器目标出资
+/events                   # 正在进行的活动
+/toprewards               # 给收入最高者的奖品
+```
+
+**游戏**
+
+```
+/casino                  # 所有游戏在一个菜单
+/coinflip 100 heads      # 押 100 在正面
+/coinflip Steve 100      # 挑战玩家
+/jackpot 500             # 加入公共奖池
+/rps Steve 100           # 石头剪刀布
+/crash 100 2             # 押 100，在 x2 时提现
+/roulette red 100        # 押 100 在红色
+/mines 100 5             # 有 5 颗地雷的场地
+/tower 100 easy          # 攀登高塔
+/blackjack 100           # 与庄家玩牌
+/lottery buy 5           # 5 张彩票
+/bid 1000                # 在实时拍卖中出价
+/bounty set Steve 1000   # 悬赏某玩家
+```
+
+**自己的领地**
+
+```
+/privat               # 在菜单中查看您的领地
+/privat add Steve     # 让朋友进入
+/privat shield 2      # 2 小时防爆护盾
+/privat clan chests   # 向公会开放箱子
+/phome 1              # 传送到 1 号领地
+/realty               # 出售和出租的房屋
+```
+
+**排行榜和菜单**
+
+```
+/ibmenu                  # 所有功能在一个菜单
+/topkills week           # 本周击杀最多的人
+/toponline day anarchy   # 今天在 Anarchy 玩得最久的人
+/halloffame all          # 所有赛季的最佳玩家
+/cmdprices               # 哪些命令收费
+/subscriptions           # 您的定期付款
+```
+
+**公会**
+
+```
+/clan create Wolves WOLF    # 创建公会：名称和标签
+/clan invite Steve          # 邀请玩家
+/clan join Wolves           # 加入公会
+/clan role Steve officer    # 更改职位
+/clan bank deposit 1000     # 向公会金库存钱
+/clan chest                 # 公共仓库
+/clan sethome               # 在此设置公会之家
+/clan home                  # 前往公会之家
+/clan tag                   # 标签外观
+/clan base                  # 公会基地
+/clan tasks                 # 本周任务
+/clan boost                 # 一小时内所有人赚更多
+/clan salary officer 5000   # 给军官的每周工资
+/clan bonus 500             # 立即给每位成员 500
+/clan ally FOX              # 提议结盟
+/clan war FOX 20000         # 有赌注的战争
+/clan top wins all          # 按战争胜场排列的公会
+/clan fame                  # 公会名人堂
+/cc Hi!                     # 给公会的消息
+/ac Hi!                     # 给公会和盟友的消息
+/clan leave                 # 离开公会
+```
+
+<a id="admin-commands"></a>
+### 管理员命令
+
+**首次设置**
+
+```
+/ibe setup               # 用鼠标设置，七个问题
+/ibe editor              # 在菜单中设置价格、商店和开关
+/ibe language en         # 插件语言；auto：每位玩家用自己的语言
+/ibe reload              # 应用文件中的更改
+/ibe doctor              # 查找设置中的错误
+/ibe info                # 版本、数据库、状态
+/ibe backup              # 备份余额
+/ibe backups             # 备份列表
+/ibe update              # 检查新版本
+/ibe network             # 网络中哪些服务器在运行
+/ibe import essentials   # 从其他插件导入余额
+/ibe confirm             # 确认清档、导入或恢复
+```
+
+**玩家的钱**
+
+```
+/ibe menu                               # 用鼠标管理玩家和余额
+/eco give Steve 1000                    # 给钱
+/eco give Steve 50 rubies               # 给另一种货币
+/eco give Steve 1000 dollars anarchy    # 在指定地图给钱
+/eco take Steve 500                     # 扣钱
+/eco set Steve 0                        # 设置准确余额
+/eco reset Steve                        # 恢复初始余额
+/eco history Steve                      # 玩家的所有操作
+/eco undo 125                           # 撤销 125 号操作
+/eco stats 7                            # 7 天的经济情况
+/ibe freeze Steve                       # 冻结可疑玩家的钱
+/ibe unfreeze Steve                     # 解冻
+/ibe hide Steve                         # 在排行榜中隐藏玩家
+/ibe startbalance dollars anarchy 500   # 某地图新玩家的初始金钱
+/ibe reset dollars anarchy 0            # 清空某地图的钱
+/treasury                               # 服务器国库
+/treasury give Steve 1000               # 从国库付款
+/dupecheck Steve                        # 清点玩家的贵重物品
+ibtopup Steve 100 order-1               # 从网站或控制台充值
+```
+
+**放置到世界中**
+
+```
+/ibholo create top                 # 最富有玩家的全息图
+/ibholo templates                  # 所有全息图类型
+/ibholo delete top-1               # 移除全息图
+/ibtrader presets                  # 现成的商人
+/ibtrader create ore ore-buyer     # 收购矿石的商人
+/ibtrader holo all height 0.5      # 抬高所有商人的标签
+/ibcase create box1 common         # 在您看向的方块上放箱子
+/ibcase givekey Steve common 3     # 给 3 把钥匙
+/ibstatue podium                   # 三位最富有者的雕像
+/slots create slot1                # 在您看向的方块上放老虎机
+/ibmine wand                       # 用来标记矿场的魔杖
+/ibmine create iron                # 在标记区域建矿场
+/ibmine interval iron 30           # 每 30 分钟补充一次
+/realty add house1 sale 50000      # 出售区域
+/clanadmin point create Center 6   # 占领点，半径 6
+```
+
+**活动和礼物**
+
+```
+/ibe open Steve bank           # 为玩家打开菜单
+/ibkits give Steve starter     # 给礼包
+/booster give Steve x2 60      # 60 分钟 x2 增益
+/goal create fountain 100000   # 开始筹款
+/contracts start random        # 启动随机合约
+/bid start random              # 启动实时拍卖
+/lottery draw                  # 立即开奖
+/toprewards payout week        # 立即发放本周奖品
+/pass addxp Steve 100          # 赛季通行证经验
+/achievements reset Steve      # 重置玩家的成就
+/sellchest give Steve          # 给出售箱
+/sellwand give Steve 0         # 无限次魔杖
+/vote test Steve               # 测试投票奖励
+/autobalance                   # 自动平衡报告
+```
+
+**服务器秩序**
+
+```
+/privat list Steve            # 玩家的领地
+/privat delete                # 删除您所在的领地
+/privat cleanup 180           # 180 天未上线者的领地
+/realty free house1           # 驱逐业主
+/ah admin list Steve          # 玩家的拍品
+/ah admin remove 15           # 移除 15 号拍品
+/loan forgive Steve           # 免除贷款
+/clanadmin info WOLF          # 公会的全部信息
+/clanadmin freeze WOLF        # 冻结公会金库
+/clanadmin base WOLF remove   # 移除公会基地
+/clanadmin spy                # 查看公会聊天
+/ibmenus list                 # 您自己的菜单
+```
+
+---
+
+<a id="all-permissions"></a>
+## 56. 所有权限：谁拥有什么
+
+普通玩家已拥有所需的一切。只有想给更多或收回某个命令时才需要设置权限。使用 LuckPerms：
+
+```
+/lp group vip permission set ibeconomy.daily.vip true             # 给某个组权限
+/lp group default permission set ibeconomy.casino false           # 收回所有人的某个命令
+/lp user Steve permission set ibeconomy.holo true                 # 给单个玩家权限
+```
+
+**所有人默认拥有，无需授权**
+
+| 权限 | 命令 |
+|---|---|
+| `ibeconomy.balance` | `/balance` |
+| `ibeconomy.balance.others` | `/balance <player>` |
+| `ibeconomy.pay` | `/pay` |
+| `ibeconomy.baltop` | `/baltop` |
+| `ibeconomy.paytoggle` | `/paytoggle` |
+| `ibeconomy.banknote` | `/withdraw` |
+| `ibeconomy.bank` | `/bank` |
+| `ibeconomy.exchange` | `/exchange` |
+| `ibeconomy.payrequest` | `/payrequest` |
+| `ibeconomy.history` | `/history` |
+| `ibeconomy.account` | `/account` |
+| `ibeconomy.banknote.personal` | `/withdraw <amount> [currency] <player>` |
+| `ibeconomy.loan` | `/loan` |
+| `ibeconomy.termdeposit` | `/termdeposit` |
+| `ibeconomy.menu` | `/ibmenu` |
+| `ibeconomy.daily` | `/daily` |
+| `ibeconomy.lottery` | `/lottery` |
+| `ibeconomy.bounty` | `/bounty` |
+| `ibeconomy.casino` | `/casino` |
+| `ibeconomy.casino.coinflip` | `/coinflip` |
+| `ibeconomy.casino.jackpot` | `/jackpot` |
+| `ibeconomy.casino.rps` | `/rps` |
+| `ibeconomy.casino.crash` | `/crash` |
+| `ibeconomy.casino.roulette` | `/roulette` |
+| `ibeconomy.casino.mines` | `/mines` |
+| `ibeconomy.casino.tower` | `/tower` |
+| `ibeconomy.casino.blackjack` | `/blackjack` |
+| `ibeconomy.casino.slots` | `/slots` |
+| `ibeconomy.coinflip` | `/coinflip` |
+| `ibeconomy.sell` | `/sell` |
+| `ibeconomy.worth` | `/worth` |
+| `ibeconomy.shop` | `/donateshop` |
+| `ibeconomy.subscriptions` | `/subscriptions` |
+| `ibeconomy.coins` | `/coins` |
+| `ibeconomy.clanbank` | `/clanbank` |
+| `ibeconomy.trade` | `/trade` |
+| `ibeconomy.trader.use` | 与 NPC 商人交易 |
+| `ibeconomy.case.use` | 开启箱子 |
+| `ibeconomy.sign.use` | 使用商店告示牌 |
+| `ibeconomy.sign.create.trade` | 创建自己的 `[Trade]` 告示牌 |
+| `ibeconomy.halloffame` | `/halloffame` |
+| `ibeconomy.mapmoney` | `/mapmoney` |
+| `ibeconomy.realty` | `/realty` |
+| `ibeconomy.realty.tp` | `/realty tp <region>` |
+| `ibeconomy.earn` | `earnings` |
+| `ibeconomy.goal` | `/goal` |
+| `ibeconomy.referral` | `/referral` |
+| `ibeconomy.insurance` | `/insurance` |
+| `ibeconomy.lend` | `/lend` |
+| `ibeconomy.promo` | `/promo` |
+| `ibeconomy.toprewards` | `/toprewards` |
+| `ibeconomy.privat` | `/privat` |
+| `ibeconomy.privat.home` | `/phome` |
+| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
+| `ibeconomy.dmarket` | `/dmarket` |
+| `ibeconomy.playertops` | `/topkills` · `/toponline` |
+| `ibeconomy.orders` | `/orders` |
+| `ibeconomy.market` | `/market` |
+| `ibeconomy.findshop` | `/findshop` · `/myshops` |
+| `ibeconomy.sellchest` | `/sellchest` · `/sellwand` |
+| `ibeconomy.commandcost.list` | `/cmdprices` |
+| `ibeconomy.vote` | `/vote` |
+| `ibeconomy.achievements` | `/achievements` |
+| `ibeconomy.collections` | `/collections` |
+| `ibeconomy.contracts` | `/contracts` |
+| `ibeconomy.auction.live` | `/bid` |
+| `ibeconomy.mystats` | `/mystats` |
+| `ibeconomy.quests` | `/quests` |
+| `ibeconomy.pass` | `/pass` |
+| `ibeconomy.jobs` | `/jobs` |
+| `ibeconomy.kit` | `/ibkit` |
+| `ibeconomy.booster` | `/booster` |
+| `ibeconomy.events` | `/events` |
+
+**OP 拥有。要给管理人员，请用上面的命令**
+
+| 权限 | 命令 |
+|---|---|
+| `ibeconomy.bypass.playtime` | 可在满足 `pay.min-playtime-minutes` 之前转账 |
+| `ibeconomy.pay.all` | `/pay * <amount>` |
+| `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
+| `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.protection.alerts` | 接收保护提醒 |
+| `ibeconomy.eco.undo` | `/eco undo <id>` |
+| `ibeconomy.eco.stats` | `/eco stats [days]` |
+| `ibeconomy.treasury` | `/treasury` |
+| `ibeconomy.treasury.manage` | `/treasury give\|take\|add` |
+| `ibeconomy.loan.admin` | `/loan info\|forgive <player>` |
+| `ibeconomy.lottery.admin` | `/lottery draw` |
+| `ibeconomy.open` | `/ibeconomy open <player> <menu>` |
+| `ibeconomy.holo` | `/ibholo` |
+| `ibeconomy.trader.admin` | `/ibtrader` |
+| `ibeconomy.case.admin` | `/ibcase` |
+| `ibeconomy.casino.admin` | `/slots create\|delete` |
+| `ibeconomy.update.notify` | 进入时提示 IB Economy 新版本 |
+| `ibeconomy.sign.create.buy` | `[Buy]` |
+| `ibeconomy.sign.create.sell` | `[Sell]` |
+| `ibeconomy.sign.create.sellall` | 创建 `[SellAll]` 告示牌（一键卖出全部） |
+| `ibeconomy.sign.admin` | 打开和破坏他人的商店箱子与告示牌 |
+| `ibeconomy.realty.admin` | `/realty add\|remove\|free\|cleanup` |
+| `ibeconomy.mine.admin` | `/ibmine` |
+| `ibeconomy.goal.admin` | `/goal reset <goal>` |
+| `ibeconomy.toprewards.admin` | `/toprewards payout` |
+| `ibeconomy.privat.admin` | `/privat give\|delete\|list <player>\|cleanup` |
+| `ibeconomy.auction.admin` | `/ah admin list\|remove\|clear` · `/bid start\|stop` |
+| `ibeconomy.clan.admin` | `/clanadmin` |
+| `ibeconomy.contracts.admin` | `/contracts start\|stop` |
+| `ibeconomy.achievements.admin` | `/achievements reset` |
+| `ibeconomy.mystats.others` | `/mystats <player>` |
+| `ibeconomy.orders.admin` | 关闭他人的求购单 |
+| `ibeconomy.findshop.teleport` | 从 `/findshop` 传送到商店 |
+| `ibeconomy.sellchest.admin` | 给予、打开和破坏任意自动出售箱 |
+| `ibeconomy.vote.admin` | `/vote test` |
+| `ibeconomy.autobalance` | `/autobalance` |
+| `ibeconomy.dupewatch` | `/dupecheck` |
+| `ibeconomy.pass.admin` | `/pass addxp` |
+| `ibeconomy.menus.admin` | `/ibmenus` |
+| `ibeconomy.statues.admin` | `/ibstatue` |
+| `ibeconomy.kits.admin` | `/ibkits` |
+| `ibeconomy.booster.admin` | `/booster give\|clear` |
+| `ibeconomy.admin` | `/ibeconomy` |
+| `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.sellwand.use` | `/sellwand` |
+
+**默认无人拥有。请自行授予各组**
+
+| 权限 | 作用 |
+|---|---|
+| `ibeconomy.protection.bypass` | 永不被自动冻结 |
+| `ibeconomy.bypass.tax` | 免转账税 |
+| `ibeconomy.bypass.cooldown` | 无转账冷却 |
+| `ibeconomy.top.exempt` | 永不显示在排行榜 |
+| `ibeconomy.tax.exempt` | 免财富税 |
+| `ibeconomy.deathloss.exempt` | 死亡不掉钱 |
+| `ibeconomy.bounty.exempt` | 不能被悬赏 |
+| `ibeconomy.bypass.paylimit` | 无每日转账上限 |
+| `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | 每日奖励倍率（`daily.multipliers`，可添加任意权限） |
+| `ibeconomy.trader.remote` | 1.4.8：不走到 NPC 而用菜单按钮打开商人（`…remote.<商店>` —— 单个商店） |
+| `ibeconomy.casino.unlimited` | 赌场无每日次数限制 |
+| `ibeconomy.jobs.vip` | 可同时拥有更多职业 |
+| `ibeconomy.dupewatch.bypass` | 不受防复制监控检查 |
+| `ibeconomy.topup` | 玩家使用 `ibtopup`（仅当 `donations.console-only: false`）；控制台从不需要 |
+| `ibeconomy.privat.unlimited` · `ibeconomy.privat.limit.<n>` | 更多领地：`privat.limit.5` —— 每张地图 5 个 |
+| `playtime-rewards.rewards.<名称>.permission` 中的任意权限（示例 `ibeconomy.reward.vip`） | 对应的在线奖励（`mode: best` 时取最大者） |
+| `ibeconomy.earn.vip` | 怪物和矿石收入加成（`earnings.vip-bonus-percent`） |
+| `ibeconomy.alts.bypass` | 不受小号保护检查 |
+| `ibeconomy.realty.unlimited` | 区域数量不限 |
+| `ibeconomy.referral.late` | 超过 `claim-within-minutes` 后仍可 `/referral` |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | 所有命令免费 · 单个命令免费 |
+
+---
+
+<a id="where-placeholders"></a>
+## 57. 占位符和标签：写在哪里
+
+占位符是像 `%ibeco_balance_short%` 这样的词，游戏会把它显示为数字或文字。需要安装 PlaceholderAPI；插件会自动添加自己的占位符。
+
+| 显示位置 | 写在哪里 | 之后 |
+|---|---|---|
+| TAB 和头顶的名称 | `plugins/TAB/groups.yml`: `tabprefix`, `tagprefix`, `tabsuffix`, `tagsuffix` | `/tab reload` |
+| 右侧计分板 | `plugins/TAB/config.yml`: `scoreboard` | `/tab reload` |
+| 玩家列表上方和下方的文字 | `plugins/TAB/config.yml`: `header-footer` | `/tab reload` |
+| CMI 聊天 | `plugins/CMI/Settings/Chat.yml`: `GeneralFormat`, `GroupFormat` | `/cmi reload` |
+| 您自己的全息图 | `/ibholo create info1 custom`<br>`/ibholo text info1 add &7Online: &a%ibeco_online%` | — |
+| 您自己的菜单 | `plugins/IBEconomy/menus/*.yml`: `title`, `name`, `lore` | `/ibmenus reload` |
+
+**游戏内检查：** 该命令显示玩家看到的内容。如果看到占位符本身，说明写错了、缺少 PlaceholderAPI，或该功能在 `config.yml` 中已关闭。
+
+```
+/papi parse me %ibeco_balance_short%
+```
+
+所有占位符的完整写法和示例见[列表](#all-placeholders)。
+
+<a id="name-tags"></a>
+### 用于名称
+
+| | | |
+|---|---|---|
+| `%ibeco_clan_tag_%` | [WOLF] | 带颜色的公会标签，后面有空格 |
+| `%ibeco_clan_tag%` | [WOLF] | 同上，但没有空格 |
+| `%ibeco_clan_tag_plain%` | WOLF | 无颜色的标签 |
+| `%ibeco_title%` |  | 玩家选择的成就称号 |
+
+全部 29 种公会标签样式及代码见[此处](#clan-tags)，TAB 和聊天的分步说明见[此处](#clan-tab-chat)。
+
+**示例。** TAB 中的组、公会、名称和称号：
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tabsuffix: " %ibeco_title%"
+```
+
+<a id="hologram-tags"></a>
+### 全息图标签
+
+仅在全息图中有效：`/ibholo text` 和 `holograms/holograms-templates.yml`。
+
+| | |
+|---|---|
+| `{line}` | 分隔线 |
+| `{map}` | 全息图所属地图 |
+| `{player}` | 玩家名称，用于个人全息图 |
+| `{online}` | 在线玩家数 |
+| `{balances}` | 玩家在每张地图的钱，用于个人全息图 |
+| `{rows:top}` · `{rows:week}` · `{rows:day}` | 最富有者；本周、今天赚得最多者 |
+| `{clans:level:10}` · `{clans:money:10}` · `{clans:kills:10}` · `{clans:wins:10}` | 十个最佳公会 |
+| `{clans:fame:3}` · `{clanwars:5}` | 公会名人堂；进行中的战争 |
+| `{stats:kills-week:10}` · `{stats:online-day:10}` | 击杀和在线时长榜 |
+| `{bounties:5}` · `{orders:5}` · `{market:5}` | 最高悬赏、最佳收购单、市场价格 |
+| `{treasury}` · `{total}` · `{richest}` · `{earned-today}` | 国库、全部金钱、最富有者、今日收入 |
+| `{prizes:week}` · `{rates}` | 本周奖品；汇率 |
+| `{countdown}` | 距活动的剩余时间 |
+| `{bar:40}` · `{bar:3/10}` | 进度条 |
+| `{if:%ibeco_daily_ready%?Yes\|No}` | 显示其中一段文字 |
+| `{t:ht-top-title}` | 语言文件中的文字 |
+| `{anim:shimmer,#FFD36E,#FFFFFF,bold:TEXT}` | 光泽掠过文字 |
+| `{anim:gradient,#34D399,#60A5FA:TEXT}` | 两种流动的颜色 |
+| `{anim:wave,#C084FC,#F0ABFC:TEXT}` | 波浪 |
+| `{anim:rainbow:TEXT}` | 彩虹 |
+| `{anim:pulse,#8B0000,#FF3B3B:TEXT}` | 脉动 |
+| `{anim:blink,&a:TEXT}` | 闪烁 |
+| `{anim:type:TEXT}` | 打字机 |
+| `{anim:scroll:TEXT}` | 滚动文字 |
+| `&a` · `&l` · `&#FF8800` | 颜色、粗体、用代码指定任意颜色 |
+
+```
+/ibholo create sign1 custom
+/ibholo text sign1 title {anim:shimmer,#FFD36E,#FFFFFF,bold:SURVIVAL}
+/ibholo text sign1 add {line}\n&7Online: &a%ibeco_online_survival%
 ```
 
 ---

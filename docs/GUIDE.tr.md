@@ -38,7 +38,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **39. [Başarımlar](#achievements)** · **40. [Koleksiyonlar](#collections)** | **41. [Sunucu kontratları](#contracts)** · **42. [Canlı müzayede](#live-auction)** | **43. [İstatistiklerim](#my-stats)** · **44. [Bağış mağazasından hediye](#gifts)** |
 | **45. [Kasalar fareyle](#case-editor)** · **46. [Ayar denetimi](#doctor)** | **47. [ShopGUI+ ve EconomyShopGUI mağazaları](#shop-import)** · **48. [Siteden yönetim ve Discord raporu](#web-manage)** | **49. [Planlı para sıfırlama](#wipe-schedule)** · **50. [Klasörlü dosyalar, hologramlar, placeholder'lar](#v151-files)** |
 | **51. [Tüm komutlar, yetkiler ve placeholder'lar](#all-lists)** | **52. [Bağış pazarı, öldürme ve süre sıralaması, yazılar](#v152)** | **53. [Klanlar](#clan-system)** |
-| **54. [Tüm hologramlar ve komutları](#all-holograms)** | | |
+| **54. [Tüm hologramlar ve komutları](#all-holograms)** | **55. [Örnekleriyle tüm komutlar](#command-examples)** · **56. [Tüm izinler: kimde ne var](#all-permissions)** | **57. [Yer tutucular ve etiketler: nereye yazılır](#where-placeholders)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -3506,83 +3506,85 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 
 </details>
 
+<a id="all-placeholders"></a>
+
 <details>
 <summary><b>Tüm placeholder'lar</b></summary>
 
-| Placeholder | Değer |
-|---|---|
-| `%ibeco_balance%` | Mevcut haritadaki ana para birimi |
-| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
-| `%ibeco_balance_<para>%` | Başka bir para birimi, örn. `%ibeco_balance_rubies%` |
-| `%ibeco_balance_<para>_<harita>%` | Belirli bir haritadaki bakiye |
-| `%ibeco_top_<para>_<n>_name%` · `_value` · `_value_formatted` | Sıralamada `n`. sıra |
-| `%ibeco_top_<para>_position%` | Oyuncunun sırası |
-| `%ibeco_currency_<para>_symbol%` · `_name` · `_plural` | Para biriminin adları |
-| `%ibeco_group%` | Mevcut harita |
-| `%ibeco_server_total_<para>%` | Sunucudaki bir para biriminin tamamı |
-| `%ibeco_paytoggle%` | Transfer kabul edip etmediği |
-| `%ibeco_treasury%` · `%ibeco_treasury_<para birimi>[_<harita>]%` | Hazinedeki para |
-| `%ibeco_toprewards_<dönem>_left%` | Sıralama ödüllerine kalan süre (`week`, `month`) |
-| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Korumalar: sayı, limit, şu an baskın var mı |
-| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Oyuncunun durduğu koruma |
-| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredi: borç, kalan süre, `true/false` |
-| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Vadeli mevduat: adet ve toplam |
-| `%ibeco_bounty%` | Oyuncunun başındaki ödül |
-| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Günlük ödül |
-| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Piyango |
-| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Klan bankası |
-| `%ibeco_pay_left[_<para birimi>]%` | Bugün daha ne kadar gönderilebilir |
-| `%ibeco_balances%` · `%ibeco_balances_<para birimi>%` | Tüm haritalardaki para tek satırda (`join-message.hide-maps` hariç) |
-| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Çevrimiçi oyuncu: toplam · her harita tek satırda (`no-income-maps` hariç) · tek haritada |
-| `%ibeco_bank%` · `%ibeco_bank_<harita>%` | Bankadaki birikim |
-| `%ibeco_season_<harita>%` · `%ibeco_hof_<harita>_<sıra>_name%` · `_value` | Sezonlar: son numara; son sezonun sıralaması |
-| `%ibeco_mine_<maden>_reset%` · `%ibeco_mine_<maden>_left%` | Maden: dolmaya kalan süre, kalan % |
-| `%ibeco_earned_hour%` | Bu saat moblar ve cevherden kazanılan |
-| `%ibeco_goal_<hedef>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Sunucu hedefi |
-| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Davet edilen, sayılan |
-| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Tüm sanal kasa anahtarları / envanterdeki eşya anahtarlar / ikisi birden; sonda `_<şablon>` — tek kasa: `%ibeco_case_keys_legendary%`. Açılan kasalar |
-| `%ibeco_insurance%` · `%ibeco_insured%` | Sigorta: kalan süre, `true/false` |
-| `%ibeco_debt%` · `%ibeco_lent%` | Oyunculara borç, size borç |
-| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Kendi bölgeleri, boş ilanlar |
-| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Kumarhane, tüm oyunlar: tur, galibiyet, mağlubiyet, % galibiyet, yatırılan, kâr |
-| `%ibeco_casino_<oyun>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Aynısı tek oyun için |
-| `%ibeco_casino_<oyun>_plays_left%` · `%ibeco_casino_loss_left%` | Bugün kalan oyun · bugün daha ne kadar kaybedilebilir (`∞` — sınırsız) |
-| `%ibeco_casino_top_<oyun\|all>_<n>_name%` · `_value` | Kâra göre kumarhane sıralaması |
-| `%ibeco_casino_top_map_<harita\|all>_<n>_name%` · `_value` | Bir haritanın kâra göre sıralaması (tüm oyunlar); `all` — tüm haritalar |
-| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Açık yazı tura bahisleri, en büyüğü |
-| `%ibeco_jackpot_pot[_<harita>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: kasa, oyuncu, çekilişe saniye, şansın %; son kazanan ve kasa |
-| `%ibeco_crash_multiplier[_<harita>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: çarpan, durum, oyuncu, başlangıca saniye; son sonuçlar |
-| `%ibeco_roulette_left[_<harita>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Rulet: dönüşe saniye, oyuncu; son sayılar, son sayı ve renk |
-| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | İlanların · limitin |
-| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Seçilen stilde klan etiketi; sonrasında boşlukla; renksiz |
-| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Klanın adı, rolü, seviyesi, üyeleri, çevrimiçi, XP, yeri, öldürmeleri, yakutları |
-| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Savaş zaferleri ve yenilgileri, müttefikler, şimdiki düşman, savaş skoru, güçlendirici, üs seviyesi ve dayanıklılığı, noktalar |
-| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`, `wins`; sonda harita veya `all` |
-| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Bağış pazarındaki ilanlarınız · sınırınız · haritadaki ilanlar (sonda harita varsa onunki, `all` — hepsi) |
-| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Öldürmeleriniz ve süreniz: `day`, `week`, `wipe`, `all` (sona harita eklenebilir) |
-| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Sıralamadaki yer: ad ya da değer (sona harita eklenebilir) |
-| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Postadaki eşyalar · `true`/`false` |
-| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Haritandaki ilanlar · tüm haritalarda |
-| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Görevler yapılan · verilen (gün, hafta) |
-| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Sezon kartı: seviye · son seviye · XP · sezon |
-| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Ekonomi etkinliği: süren · `true`/`false` · kalan süre · sıradaki · ona kalan süre |
-| `%ibeco_auction_total_<harita>%` · `%ibeco_auction_map_<harita>%` · `%ibeco_quests_daily_done_<harita>%` · `%ibeco_pass_level_<harita>%` (ayrıca `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Verilen harita için aynısı; harita adı |
-| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Siparişlerin · haritadakiler · tümü |
-| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Eşya fiyatı, günlük değişim, alış ve satış |
-| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Dükkânların · boş olanlar · tümü |
-| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Satış sandığı: bugün kalan, sınır, satılan (`_formatted`, `_short` da var), sandık sayısı |
-| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Oylar · art arda gün · ortak hedef: şimdi, hedef, kalan |
-| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Komut fiyatı · otomatik denge sonrası gelir, % |
-| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Mesleklerin · meslekteki seviye · sende varsa `true` |
-| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Güçlendiricin, kalan süre · sunucununki · toplam çarpan |
-| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Kitin alınmasına kalan süre · `true`/`false` |
-| `%ibeco_daily_next_milestone%` | Seri ödüllü bir sonraki gün |
-| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Kazanılan başarımlar ve toplam; sonda harita varsa o harita |
-| `%ibeco_title%` · `%ibeco_title_<map>%` | Seçili unvan |
-| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Süren ilk kontrat: eşya, teslim, miktar, yüzde, süre, ödül, katkın (`mine`) |
-| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Canlı müzayede: ürün, teklif, önde olan, süre, harita, sonrakine kalan süre |
-| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Gün, hafta veya ayın parası: `in`, `out`, `net` (`_formatted`, `_short` da olur) |
-| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Sonraki planlı sıfırlamanın tarihi ve kalan süre |
+| Placeholder | Değer | Örnek |
+|---|---|---|
+| `%ibeco_balance%` | Mevcut haritadaki ana para birimi | `%ibeco_balance%` → 1500.5 |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` | `%ibeco_balance_formatted%` → 1 500.50$<br>`%ibeco_balance_short%` → 1.5k$ |
+| `%ibeco_balance_<para>%` | Başka bir para birimi, örn. `%ibeco_balance_rubies%` | `%ibeco_balance_rubies%` → 25<br>`%ibeco_balance_rubies_formatted%` → 25♦ |
+| `%ibeco_balance_<para>_<harita>%` | Belirli bir haritadaki bakiye | `%ibeco_balance_dollars_anarchy_formatted%` → 3 120.00$ |
+| `%ibeco_top_<para>_<n>_name%` · `_value` · `_value_formatted` | Sıralamada `n`. sıra | `%ibeco_top_dollars_1_name%` → Steve<br>`%ibeco_top_dollars_1_value%` → 98000<br>`%ibeco_top_dollars_1_value_formatted%` → 98 000.00$ |
+| `%ibeco_top_<para>_position%` | Oyuncunun sırası | `%ibeco_top_dollars_position%` → 4 |
+| `%ibeco_currency_<para>_symbol%` · `_name` · `_plural` | Para biriminin adları | `%ibeco_currency_dollars_symbol%` → $<br>`%ibeco_currency_dollars_name%`<br>`%ibeco_currency_dollars_plural%` |
+| `%ibeco_group%` | Mevcut harita | `%ibeco_group%` → Survival |
+| `%ibeco_server_total_<para>%` | Sunucudaki bir para biriminin tamamı | `%ibeco_server_total_dollars_short%` → 2.4M$ |
+| `%ibeco_paytoggle%` | Transfer kabul edip etmediği | `%ibeco_paytoggle%` → true |
+| `%ibeco_treasury%` · `%ibeco_treasury_<para birimi>[_<harita>]%` | Hazinedeki para | `%ibeco_treasury_formatted%` → 54 000.00$<br>`%ibeco_treasury_dollars%`<br>`%ibeco_treasury_dollars_anarchy%` |
+| `%ibeco_toprewards_<dönem>_left%` | Sıralama ödüllerine kalan süre (`week`, `month`) | `%ibeco_toprewards_week_left%` → 2d 5h<br>`%ibeco_toprewards_month_left%` |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Korumalar: sayı, limit, şu an baskın var mı | `%ibeco_privat_count%` → 2<br>`%ibeco_privat_limit%` → 3<br>`%ibeco_privat_raid%` → false |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Oyuncunun durduğu koruma | `%ibeco_privat_here_owner%` → Steve<br>`%ibeco_privat_here_type%`<br>`%ibeco_privat_here_hp%` → 8<br>`%ibeco_privat_here_max%` → 10<br>`%ibeco_privat_here_shield%` → 1h 20m |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredi: borç, kalan süre, `true/false` | `%ibeco_loan_debt%` → 550<br>`%ibeco_loan_due%` → 2d 5h<br>`%ibeco_loan_overdue%` → false |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Vadeli mevduat: adet ve toplam | `%ibeco_terms_count%` → 1<br>`%ibeco_terms_total%` → 5000 |
+| `%ibeco_bounty%` | Oyuncunun başındaki ödül | `%ibeco_bounty_formatted%` → 1 000.00$ |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Günlük ödül | `%ibeco_daily_streak%` → 5<br>`%ibeco_daily_ready%` → true<br>`%ibeco_daily_next%` → 3h 10m |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Piyango | `%ibeco_lottery_pot_formatted%` → 12 000.00$<br>`%ibeco_lottery_tickets%` → 5<br>`%ibeco_lottery_next%` → 6h 15m |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Klan bankası | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_balance_formatted%` → 250 000.00$ |
+| `%ibeco_pay_left[_<para birimi>]%` | Bugün daha ne kadar gönderilebilir | `%ibeco_pay_left%` → 40000<br>`%ibeco_pay_left_rubies%` → ∞ |
+| `%ibeco_balances%` · `%ibeco_balances_<para birimi>%` | Tüm haritalardaki para tek satırda (`join-message.hide-maps` hariç) | `%ibeco_balances%` → Survival: 12 450$ · Anarchy: 3 120$<br>`%ibeco_balances_dollars%`<br>`%ibeco_balances_short%` → Survival: 12.4k$ · Anarchy: 3.1k$ |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Çevrimiçi oyuncu: toplam · her harita tek satırda (`no-income-maps` hariç) · tek haritada | `%ibeco_online%` → 17<br>`%ibeco_online_maps%` → Anarchy 5 • Survival 12<br>`%ibeco_online_anarchy%` → 5 |
+| `%ibeco_bank%` · `%ibeco_bank_<harita>%` | Bankadaki birikim | `%ibeco_bank_formatted%` → 5 000.00$<br>`%ibeco_bank_survival_formatted%` |
+| `%ibeco_season_<harita>%` · `%ibeco_hof_<harita>_<sıra>_name%` · `_value` | Sezonlar: son numara; son sezonun sıralaması | `%ibeco_season_anarchy%` → 3<br>`%ibeco_hof_anarchy_1_name%` → Steve<br>`%ibeco_hof_anarchy_1_value_formatted%` → 98 000.00$<br>`%ibeco_season_all%`<br>`%ibeco_hof_all_1_name%`<br>`%ibeco_hof_all_1_value%` |
+| `%ibeco_mine_<maden>_reset%` · `%ibeco_mine_<maden>_left%` | Maden: dolmaya kalan süre, kalan % | `%ibeco_mine_iron_reset%` → 12m<br>`%ibeco_mine_iron_left%` → 64 |
+| `%ibeco_earned_hour%` | Bu saat moblar ve cevherden kazanılan | `%ibeco_earned_hour%` → 350 |
+| `%ibeco_goal_<hedef>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Sunucu hedefi | `%ibeco_goal_fountain_percent%` → 40<br>`%ibeco_goal_fountain_collected%` → 40000<br>`%ibeco_goal_fountain_target%` → 100000<br>`%ibeco_goal_fountain_left%` → 60000<br>`%ibeco_goal_fountain_name%`<br>`%ibeco_goal_fountain_mine%` → 500 |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Davet edilen, sayılan | `%ibeco_referrals%` → 3<br>`%ibeco_referrals_paid%` → 2 |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Tüm sanal kasa anahtarları / envanterdeki eşya anahtarlar / ikisi birden; sonda `_<şablon>` — tek kasa: `%ibeco_case_keys_legendary%`. Açılan kasalar | `%ibeco_case_keys%` → 4<br>`%ibeco_case_keys_items%` → 1<br>`%ibeco_case_keys_total%` → 5<br>`%ibeco_case_keys_legendary%` → 2<br>`%ibeco_case_keys_items_legendary%`<br>`%ibeco_case_keys_total_legendary%`<br>`%ibeco_cases_opened%` → 31 |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Sigorta: kalan süre, `true/false` | `%ibeco_insurance%` → 3d 4h<br>`%ibeco_insured%` → true |
+| `%ibeco_debt%` · `%ibeco_lent%` | Oyunculara borç, size borç | `%ibeco_debt%` → 0<br>`%ibeco_lent%` → 1000 |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Kendi bölgeleri, boş ilanlar | `%ibeco_realty_owned%` → 1<br>`%ibeco_realty_free%` → 6 |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Kumarhane, tüm oyunlar: tur, galibiyet, mağlubiyet, % galibiyet, yatırılan, kâr | `%ibeco_casino_played%` → 120<br>`%ibeco_casino_won%` → 55<br>`%ibeco_casino_lost%` → 65<br>`%ibeco_casino_winrate%` → 45<br>`%ibeco_casino_wagered%` → 24000<br>`%ibeco_casino_profit%` → -1500 |
+| `%ibeco_casino_<oyun>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Aynısı tek oyun için | `%ibeco_casino_crash_played%`<br>`%ibeco_casino_crash_won%`<br>`%ibeco_casino_crash_lost%`<br>`%ibeco_casino_crash_winrate%`<br>`%ibeco_casino_crash_wagered%`<br>`%ibeco_casino_crash_profit%` |
+| `%ibeco_casino_<oyun>_plays_left%` · `%ibeco_casino_loss_left%` | Bugün kalan oyun · bugün daha ne kadar kaybedilebilir (`∞` — sınırsız) | `%ibeco_casino_crash_plays_left%` → 12<br>`%ibeco_casino_loss_left%` → ∞ |
+| `%ibeco_casino_top_<oyun\|all>_<n>_name%` · `_value` | Kâra göre kumarhane sıralaması | `%ibeco_casino_top_crash_1_name%` → Steve<br>`%ibeco_casino_top_crash_1_value%`<br>`%ibeco_casino_top_all_1_name%`<br>`%ibeco_casino_top_all_1_value%` |
+| `%ibeco_casino_top_map_<harita\|all>_<n>_name%` · `_value` | Bir haritanın kâra göre sıralaması (tüm oyunlar); `all` — tüm haritalar | `%ibeco_casino_top_map_anarchy_1_name%`<br>`%ibeco_casino_top_map_anarchy_1_value%`<br>`%ibeco_casino_top_map_all_1_name%` |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Açık yazı tura bahisleri, en büyüğü | `%ibeco_coinflip_open%` → 3<br>`%ibeco_coinflip_biggest%` → 5000 |
+| `%ibeco_jackpot_pot[_<harita>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: kasa, oyuncu, çekilişe saniye, şansın %; son kazanan ve kasa | `%ibeco_jackpot_pot%` → 4500<br>`%ibeco_jackpot_pot_anarchy%`<br>`%ibeco_jackpot_players%` → 3<br>`%ibeco_jackpot_left%` → 25<br>`%ibeco_jackpot_chance%` → 33<br>`%ibeco_jackpot_last_winner%` → Steve<br>`%ibeco_jackpot_last_pot%` |
+| `%ibeco_crash_multiplier[_<harita>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: çarpan, durum, oyuncu, başlangıca saniye; son sonuçlar | `%ibeco_crash_multiplier%` → 1.84<br>`%ibeco_crash_multiplier_anarchy%`<br>`%ibeco_crash_state%`<br>`%ibeco_crash_players%` → 2<br>`%ibeco_crash_left%` → 8<br>`%ibeco_crash_history%`<br>`%ibeco_crash_last%` → 2.31 |
+| `%ibeco_roulette_left[_<harita>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Rulet: dönüşe saniye, oyuncu; son sayılar, son sayı ve renk | `%ibeco_roulette_left%` → 20<br>`%ibeco_roulette_left_anarchy%`<br>`%ibeco_roulette_players%` → 4<br>`%ibeco_roulette_history%`<br>`%ibeco_roulette_last%` → 17<br>`%ibeco_roulette_last_color%` |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | İlanların · limitin | `%ibeco_auction_lots%` → 2<br>`%ibeco_auction_limit%` → 5 |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Seçilen stilde klan etiketi; sonrasında boşlukla; renksiz | `%ibeco_clan_tag%` → [WOLF]<br>`%ibeco_clan_tag_%` → [WOLF]<br>`%ibeco_clan_tag_plain%` → WOLF |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Klanın adı, rolü, seviyesi, üyeleri, çevrimiçi, XP, yeri, öldürmeleri, yakutları | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_role%`<br>`%ibeco_clan_level%` → 3<br>`%ibeco_clan_members%` → 8<br>`%ibeco_clan_online%` → 2<br>`%ibeco_clan_xp%` → 3400<br>`%ibeco_clan_place%` → 1<br>`%ibeco_clan_kills%` → 57<br>`%ibeco_clan_rubies%` → 120 |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Savaş zaferleri ve yenilgileri, müttefikler, şimdiki düşman, savaş skoru, güçlendirici, üs seviyesi ve dayanıklılığı, noktalar | `%ibeco_clan_wins%` → 4<br>`%ibeco_clan_losses%` → 1<br>`%ibeco_clan_allies%` → 2<br>`%ibeco_clan_war%` → FOX<br>`%ibeco_clan_war_score%`<br>`%ibeco_clan_booster%`<br>`%ibeco_clan_base_level%` → 2<br>`%ibeco_clan_base_hp%`<br>`%ibeco_clan_points%` → 1 |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`, `wins`; sonda harita veya `all` | `%ibeco_clantop_level_1_name%` → Wolves<br>`%ibeco_clantop_level_1_tag%`<br>`%ibeco_clantop_level_1_value%`<br>`%ibeco_clantop_money_1_name_anarchy%`<br>`%ibeco_clantop_kills_2_name_all%`<br>`%ibeco_clantop_wins_1_value%` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Bağış pazarındaki ilanlarınız · sınırınız · haritadaki ilanlar (sonda harita varsa onunki, `all` — hepsi) | `%ibeco_dmarket_lots%` → 1<br>`%ibeco_dmarket_limit%` → 5<br>`%ibeco_dmarket_total%` → 14<br>`%ibeco_dmarket_total_anarchy%`<br>`%ibeco_dmarket_total_all%` |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Öldürmeleriniz ve süreniz: `day`, `week`, `wipe`, `all` (sona harita eklenebilir) | `%ibeco_kills_day%`<br>`%ibeco_kills_week%`<br>`%ibeco_kills_wipe%`<br>`%ibeco_kills_all%`<br>`%ibeco_kills_week_anarchy%`<br>`%ibeco_kills_all_server%`<br>`%ibeco_playtime_day%`<br>`%ibeco_playtime_week%`<br>`%ibeco_playtime_wipe%`<br>`%ibeco_playtime_all%`<br>`%ibeco_playtime_all_server%` |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Sıralamadaki yer: ad ya da değer (sona harita eklenebilir) | `%ibeco_topkills_week_1_name%` → Steve<br>`%ibeco_topkills_week_1_value%` → 34<br>`%ibeco_topkills_week_1_name_anarchy%`<br>`%ibeco_toponline_week_1_name%` → Alex<br>`%ibeco_toponline_week_1_value%`<br>`%ibeco_toponline_all_1_name_server%` |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Postadaki eşyalar · `true`/`false` | `%ibeco_auction_mail%` → 3<br>`%ibeco_auction_has_mail%` → true |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Haritandaki ilanlar · tüm haritalarda | `%ibeco_auction_total%` → 42<br>`%ibeco_auction_all%` → 80 |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Görevler yapılan · verilen (gün, hafta) | `%ibeco_quests_daily_done%` → 2<br>`%ibeco_quests_daily_total%` → 3<br>`%ibeco_quests_weekly_done%` → 1<br>`%ibeco_quests_weekly_total%` → 3 |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Sezon kartı: seviye · son seviye · XP · sezon | `%ibeco_pass_level%` → 12<br>`%ibeco_pass_max%` → 30<br>`%ibeco_pass_xp%`<br>`%ibeco_pass_season%` → 1 |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Ekonomi etkinliği: süren · `true`/`false` · kalan süre · sıradaki · ona kalan süre | `%ibeco_event_active%`<br>`%ibeco_event_on%` → true<br>`%ibeco_event_left%` → 45m<br>`%ibeco_event_next%`<br>`%ibeco_event_next_in%` → 3h |
+| `%ibeco_auction_total_<harita>%` · `%ibeco_auction_map_<harita>%` · `%ibeco_quests_daily_done_<harita>%` · `%ibeco_pass_level_<harita>%` (ayrıca `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Verilen harita için aynısı; harita adı | `%ibeco_auction_total_anarchy%`<br>`%ibeco_auction_map_anarchy%` → Anarchy<br>`%ibeco_quests_daily_done_anarchy%`<br>`%ibeco_pass_level_anarchy%`<br>`%ibeco_pass_xp_anarchy%`<br>`%ibeco_pass_max_anarchy%`<br>`%ibeco_quests_map%`<br>`%ibeco_pass_map%` |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Siparişlerin · haritadakiler · tümü | `%ibeco_orders_mine%` → 2<br>`%ibeco_orders_total%` → 15<br>`%ibeco_orders_all%` → 30 |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Eşya fiyatı, günlük değişim, alış ve satış | `%ibeco_market_diamond%` → 100<br>`%ibeco_market_diamond_change%` → +4.2%<br>`%ibeco_market_diamond_buy%`<br>`%ibeco_market_diamond_sell%` |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Dükkânların · boş olanlar · tümü | `%ibeco_shops_mine%` → 3<br>`%ibeco_shops_empty%` → 1<br>`%ibeco_shops_total%` → 25 |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Satış sandığı: bugün kalan, sınır, satılan (`_formatted`, `_short` da var), sandık sayısı | `%ibeco_sellchest_left_formatted%`<br>`%ibeco_sellchest_limit_formatted%`<br>`%ibeco_sellchest_sold_formatted%`<br>`%ibeco_sellchest_count%` → 1 |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Oylar · art arda gün · ortak hedef: şimdi, hedef, kalan | `%ibeco_votes_total%` → 12<br>`%ibeco_votes_streak%` → 3<br>`%ibeco_votes_party%` → 20<br>`%ibeco_votes_party_goal%` → 50<br>`%ibeco_votes_party_left%` → 30 |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Komut fiyatı · otomatik denge sonrası gelir, % | `%ibeco_command_price_home%` → 50<br>`%ibeco_autobalance%` → 90 |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Mesleklerin · meslekteki seviye · sende varsa `true` | `%ibeco_jobs%`<br>`%ibeco_job_miner_level%` → 4<br>`%ibeco_job_miner%` → true |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Güçlendiricin, kalan süre · sunucununki · toplam çarpan | `%ibeco_booster%` → x2<br>`%ibeco_booster_left%` → 40m<br>`%ibeco_booster_global%`<br>`%ibeco_booster_global_left%`<br>`%ibeco_booster_total%` → x2 |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Kitin alınmasına kalan süre · `true`/`false` | `%ibeco_kit_starter%` → 5h 20m<br>`%ibeco_kit_starter_ready%` → false |
+| `%ibeco_daily_next_milestone%` | Seri ödüllü bir sonraki gün | `%ibeco_daily_next_milestone%` → 7 |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Kazanılan başarımlar ve toplam; sonda harita varsa o harita | `%ibeco_achievements_done%` → 4<br>`%ibeco_achievements_total%` → 10<br>`%ibeco_achievements_done_anarchy%`<br>`%ibeco_collections_done%` → 1<br>`%ibeco_collections_total%`<br>`%ibeco_collections_done_anarchy%` |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | Seçili unvan | `%ibeco_title%`<br>`%ibeco_title_anarchy%` |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Süren ilk kontrat: eşya, teslim, miktar, yüzde, süre, ödül, katkın (`mine`) | `%ibeco_contract_item%`<br>`%ibeco_contract_done%`<br>`%ibeco_contract_amount%`<br>`%ibeco_contract_percent%`<br>`%ibeco_contract_time%`<br>`%ibeco_contract_reward%`<br>`%ibeco_contract_mine%`<br>`%ibeco_contract_percent_anarchy%` |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Canlı müzayede: ürün, teklif, önde olan, süre, harita, sonrakine kalan süre | `%ibeco_live_auction_item%`<br>`%ibeco_live_auction_price%`<br>`%ibeco_live_auction_player%`<br>`%ibeco_live_auction_time%`<br>`%ibeco_live_auction_map%`<br>`%ibeco_live_auction_next%`<br>`%ibeco_live_auction_active%` |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Gün, hafta veya ayın parası: `in`, `out`, `net` (`_formatted`, `_short` da olur) | `%ibeco_mystats_day_in%`<br>`%ibeco_mystats_day_out%`<br>`%ibeco_mystats_day_net%`<br>`%ibeco_mystats_week_in%`<br>`%ibeco_mystats_week_out%`<br>`%ibeco_mystats_week_net%`<br>`%ibeco_mystats_month_in%`<br>`%ibeco_mystats_month_out%`<br>`%ibeco_mystats_month_net%`<br>`%ibeco_mystats_week_net_formatted%` |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Sonraki planlı sıfırlamanın tarihi ve kalan süre | `%ibeco_wipe_date%`<br>`%ibeco_wipe_time%` → 5d 3h |
 
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 
@@ -3647,6 +3649,8 @@ Sayılmaz: 30 dakika içinde aynı kurban, aynı IP'deki oyuncular, 5 dakikadan 
 /topkills all server
 /halloffame all
 ```
+
+**[→ Tüm sunucunun hologramları (all)](#holo-all)**
 
 <a id="activity-rewards"></a>
 ### Bu sıralamaların ödülleri
@@ -4233,8 +4237,10 @@ Komutu kopyalayın, hologramın duracağı yere geçin ve gönderin. `ibeconomy.
 ```
 /ibholo create kills-top                # haritanın kendisindesiniz: o haritayı gösterir
 /ibholo create kills-top anarchy        # hub'dasınız: sona harita adını ekleyin
-/ibholo create kills-top all            # tüm sunucu birden (para, öldürme, süre ve klan sıralamaları, şöhret salonu)
+/ibholo create kills-top all            # tüm sunucu birden, bu tür hologramların hepsi aşağıda
 ```
+
+**[→ Tüm sunucunun hologramları (all)](#holo-all)**
 
 `<...>` içindeki kelimeleri kendinizinkilerle değiştirin.
 
@@ -4297,6 +4303,47 @@ Komutu kopyalayın, hologramın duracağı yere geçin ve gönderin. `ibeconomy.
 
 `shop-<ad>` şablonları `shops/shop.yml` içindeki her adlı mağaza için kendiliğinden oluşur.
 
+<a id="holo-all"></a>
+### Tüm sunucunun hologramları (all)
+
+Harita adı yerine `all` yazın, hologram tüm haritaları birleştirir. Bunu yapabilen hologramların hepsi:
+
+**Para**
+
+```
+/ibholo create top all                  # en zenginler: tüm haritalardaki paranın toplamı
+/ibholo create week all                 # bu hafta en çok kazananlar
+/ibholo create day all                  # bugün en çok kazananlar
+/ibholo create tops all                 # sayfa çevirir: tüm zamanlar, hafta, gün
+/ibholo create top rubies               # yakutlar zaten tüm sunucuda ortaktır, all gerekmez
+```
+
+**Öldürme ve oyun süresi**
+
+```
+/ibholo create kills-top all            # öldürme: tüm zamanlar, hafta, gün
+/ibholo create online-top all           # oyun süresi: tüm zamanlar, hafta, gün
+```
+
+**Şöhret salonu**
+
+```
+/ibholo create halloffame all           # tüm sezonlarda en çok 1., 2. ve 3. olanlar
+```
+
+**Klanlar**
+
+```
+/ibholo create clans-top                # seviyeye göre klanlar, her zaman tüm sunucu, all gerekmez
+/ibholo create clans-money all          # en zengin klanlar
+/ibholo create clans-kills all          # öldürmeye göre klanlar
+/ibholo create clans-wins all           # savaş galibiyetine göre klanlar
+/ibholo create clans-fame all           # hangi haritada olursa olsun son biten sezonun en iyi klanları
+/ibholo create clan-wars all            # tüm haritalarda süren savaşlar
+```
+
+Diğer hologramlar (hazine, piyango, maden, görevler, açık artırma, borsa) tek bir haritaya aittir: onlara `all` değil, harita adını yazın.
+
 ### Düğmeler
 
 Düğme bir menü açar. Sona harita eklenebilir, örneğin `/ibholo create button auction:anarchy`.
@@ -4358,6 +4405,515 @@ Düğme bir menü açar. Sona harita eklenebilir, örneğin `/ibholo create butt
 /ibholo text kills-top-1 title &6TOP    # kendi başlığınız
 /ibholo set kills-top-1 map anarchy     # haritayı değiştir
 /ibholo text kills-top-1 clear          # şablon görünümüne dön
+```
+
+---
+
+<a id="command-examples"></a>
+## 55. Örnekleriyle tüm komutlar
+
+Komutu kopyalayın, adı ve sayıları değiştirin. Yönetici komutları OP veya sonraki bölümdeki izni ister.
+
+<a id="player-commands"></a>
+### Oyuncu komutları
+
+**Kimseye bir şey vermek gerekmez:** bu komutların hepsi her oyuncuda hemen çalışır. Özellik `config.yml` içinde kapalıysa komutu da yoktur.
+
+**Para**
+
+```
+/balance                      # ne kadar paranız var
+/balance Steve                # başka bir oyuncunun parası
+/pay Steve 100                # 100 gönder
+/pay Steve 10 rubies          # başka para birimi gönder
+/pay                          # menüden oyuncu seç
+/payrequest Steve 500         # bir oyuncudan para iste
+/paytoggle                    # size gelen transferleri kapat veya aç
+/history                      # paranız nereden geldi, nereye gitti
+/mystats week                 # bir haftalık gelir ve gider
+/baltop anarchy               # bir haritanın en zenginleri
+/withdraw 1000                # parayı kağıt banknota çevir
+/coins withdraw 100           # parayı madeni paraya çevir
+/exchange rubies dollars 10   # para birimi değiştir
+/mapmoney anarchy 500         # parayı başka haritaya taşı
+```
+
+**Banka ve krediler**
+
+```
+/bank                         # bankayı aç
+/bank deposit 5000            # para yatır, faiz işler
+/bank withdraw all            # hepsini çek
+/bank upgrade                 # sonraki banka seviyesi
+/loan take 1000               # kredi al
+/loan repay all               # krediyi geri öde
+/termdeposit open week 5000   # daha yüksek faizle 7 günlük mevduat
+/insurance buy 7              # paranızı 7 gün sigortala
+/lend Steve 1000 10 7         # 1000 parayı %10 ile 7 gün borç ver
+/account create home          # home adlı ortak hesap
+/account deposit home 500     # hesaba 500 yatır
+```
+
+**Ticaret ve dükkânlar**
+
+```
+/trade Steve                   # eşya ve paranın güvenli takası
+/sell hand                     # elinizdekini sat
+/sell all                      # satılabilen her şeyi sat
+/worth diamond                 # bir eşyanın fiyatı
+/ah                            # açık artırmayı aç
+/ah sell 500                   # elinizdeki eşyayı 500'e koy
+/ah bid 100                    # 100'den başlayan artırma
+/ah search diamond             # ilan ara
+/mail                          # eşyaları ve alışverişleri al
+/mail send Steve Hi!           # elinizdeki eşyayı gönder
+/orders create diamond 64 60   # tanesi 60'tan 64 elmas al
+/market buy diamond 10         # borsadan al
+/dmarket sell 50               # elinizdeki eşyayı 50 yakuta koy
+/findshop diamond              # oyuncular elması nerede satıyor
+/myshops                       # dükkânlarınız ve stokları
+/donateshop                    # bağış mağazası
+/sellchest buy                 # içindekini satan sandık
+/sellwand buy                  # sandığın içindekini satan asa
+```
+
+**Ödüller ve görevler**
+
+```
+/daily                    # günlük ödül
+/quests                   # günlük ve haftalık görevler
+/pass                     # sezon bileti
+/achievements             # başarımlar ve unvanlar
+/collections              # eşya setleri teslim et
+/contracts                # tüm sunucu için görevler
+/jobs join miner          # madenci ol
+/booster                  # kazanç güçlendiricileri
+/ibkit starter            # kit al
+/ibcase keys              # kasa anahtarlarınız
+/vote                     # sunucuya oy ver
+/referral Steve           # sizi kimin davet ettiğini söyle
+/promo CODE               # promosyon kodu gir
+/goal give fountain 100   # sunucu hedefine katkı yap
+/events                   # hangi etkinlikler sürüyor
+/toprewards               # en çok kazananlara ödüller
+```
+
+**Oyunlar**
+
+```
+/casino                  # tüm oyunlar tek menüde
+/coinflip 100 heads      # turaya 100 bahis
+/coinflip Steve 100      # bir oyuncuya meydan oku
+/jackpot 500             # ortak havuza katıl
+/rps Steve 100           # taş, kâğıt, makas
+/crash 100 2             # 100 yatır, x2'de çek
+/roulette red 100        # kırmızıya 100
+/mines 100 5             # 5 mayınlı alan
+/tower 100 easy          # kuleye tırman
+/blackjack 100           # dağıtıcıya karşı kart oyunu
+/lottery buy 5           # 5 piyango bileti
+/bid 1000                # canlı açık artırmada teklif
+/bounty set Steve 1000   # bir oyuncunun başına ödül
+```
+
+**Kendi araziniz**
+
+```
+/privat               # araziniz menüde
+/privat add Steve     # arkadaşınızı içeri al
+/privat shield 2      # 2 saatlik patlama kalkanı
+/privat clan chests   # sandıkları klanınıza aç
+/phome 1              # 1 numaralı araziye ışınlan
+/realty               # satılık ve kiralık evler
+```
+
+**Sıralamalar ve menüler**
+
+```
+/ibmenu                  # tüm özellikler tek menüde
+/topkills week           # bu hafta en çok öldüren
+/toponline day anarchy   # bugün Anarchy'de en çok oynayan
+/halloffame all          # tüm sezonların en iyileri
+/cmdprices               # hangi komutlar ücretli
+/subscriptions           # düzenli ödemeleriniz
+```
+
+**Klan**
+
+```
+/clan create Wolves WOLF    # klan kur: ad ve etiket
+/clan invite Steve          # oyuncu davet et
+/clan join Wolves           # bir klana katıl
+/clan role Steve officer    # rol değiştir
+/clan bank deposit 1000     # klan kasasına para koy
+/clan chest                 # ortak depo
+/clan sethome               # klan evini buraya kur
+/clan home                  # klan evine git
+/clan tag                   # etiketin görünümü
+/clan base                  # klan üssü
+/clan tasks                 # haftanın görevleri
+/clan boost                 # bir saat boyunca herkese daha çok para
+/clan salary officer 5000   # subaylara haftalık maaş
+/clan bonus 500             # şimdi her üyeye 500
+/clan ally FOX              # ittifak öner
+/clan war FOX 20000         # bahisli savaş
+/clan top wins all          # savaş galibiyetine göre klanlar
+/clan fame                  # klan şöhret salonu
+/cc Hi!                     # klana mesaj
+/ac Hi!                     # klana ve müttefiklere mesaj
+/clan leave                 # klandan ayrıl
+```
+
+<a id="admin-commands"></a>
+### Yönetici komutları
+
+**İlk kurulum**
+
+```
+/ibe setup               # fareyle kurulum, yedi soru
+/ibe editor              # fiyatlar, dükkânlar ve anahtarlar tek menüde
+/ibe language en         # eklenti dili; auto: her oyuncuya kendi dili
+/ibe reload              # dosyalardaki değişiklikleri uygula
+/ibe doctor              # ayarlardaki hataları bul
+/ibe info                # sürüm, veritabanı, durum
+/ibe backup              # bakiyelerin kopyasını al
+/ibe backups             # kopyaların listesi
+/ibe update              # yeni sürümü denetle
+/ibe network             # ağdaki hangi sunucular çalışıyor
+/ibe import essentials   # başka eklentiden bakiyeleri taşı
+/ibe confirm             # sıfırlama, aktarma veya geri yüklemeyi onayla
+```
+
+**Oyuncuların parası**
+
+```
+/ibe menu                               # oyuncular ve bakiyeler fareyle
+/eco give Steve 1000                    # para ver
+/eco give Steve 50 rubies               # başka para birimi ver
+/eco give Steve 1000 dollars anarchy    # belirli bir haritada para ver
+/eco take Steve 500                     # para al
+/eco set Steve 0                        # kesin bakiye belirle
+/eco reset Steve                        # başlangıç bakiyesine dön
+/eco history Steve                      # bir oyuncunun tüm işlemleri
+/eco undo 125                           # 125 numaralı işlemi geri al
+/eco stats 7                            # 7 günlük ekonomi
+/ibe freeze Steve                       # şüphelinin parasını dondur
+/ibe unfreeze Steve                     # dondurmayı kaldır
+/ibe hide Steve                         # oyuncuyu sıralamalardan gizle
+/ibe startbalance dollars anarchy 500   # haritada yeni oyuncuların başlangıç parası
+/ibe reset dollars anarchy 0            # haritanın parasını sıfırla
+/treasury                               # sunucu hazinesi
+/treasury give Steve 1000               # hazineden öde
+/dupecheck Steve                        # oyuncunun değerli eşyalarını say
+ibtopup Steve 100 order-1               # siteden veya konsoldan yükleme
+```
+
+**Dünyaya yerleştir**
+
+```
+/ibholo create top                 # en zenginlerin hologramı
+/ibholo templates                  # tüm hologram türleri
+/ibholo delete top-1               # hologramı kaldır
+/ibtrader presets                  # hazır tüccarlar
+/ibtrader create ore ore-buyer     # cevher alan tüccar
+/ibtrader holo all height 0.5      # tüm tüccarların yazılarını yükselt
+/ibcase create box1 common         # baktığınız bloğa kasa
+/ibcase givekey Steve common 3     # 3 anahtar ver
+/ibstatue podium                   # en zengin üç oyuncunun heykelleri
+/slots create slot1                # baktığınız bloğa slot makinesi
+/ibmine wand                       # madeni işaretlemek için asa
+/ibmine create iron                # işaretli alanda maden
+/ibmine interval iron 30           # her 30 dakikada yenile
+/realty add house1 sale 50000      # bölgeyi satışa çıkar
+/clanadmin point create Center 6   # ele geçirme noktası, yarıçap 6
+```
+
+**Etkinlikler ve hediyeler**
+
+```
+/ibe open Steve bank           # bir oyuncuya menü aç
+/ibkits give Steve starter     # kit ver
+/booster give Steve x2 60      # 60 dakikalık x2 güçlendirici
+/goal create fountain 100000   # bağış toplamayı başlat
+/contracts start random        # rastgele kontrat başlat
+/bid start random              # canlı açık artırmayı başlat
+/lottery draw                  # piyangoyu şimdi çek
+/toprewards payout week        # haftalık ödülleri şimdi öde
+/pass addxp Steve 100          # sezon bileti deneyimi
+/achievements reset Steve      # oyuncunun başarımlarını baştan başlat
+/sellchest give Steve          # satış sandığı ver
+/sellwand give Steve 0         # sınırsız asa
+/vote test Steve               # oy ödülünü dene
+/autobalance                   # otomatik denge raporu
+```
+
+**Sunucuda düzen**
+
+```
+/privat list Steve            # bir oyuncunun arazileri
+/privat delete                # içinde durduğunuz araziyi sil
+/privat cleanup 180           # 180 gündür gelmeyenlerin arazileri
+/realty free house1           # sahibini çıkar
+/ah admin list Steve          # bir oyuncunun ilanları
+/ah admin remove 15           # 15 numaralı ilanı kaldır
+/loan forgive Steve           # krediyi sil
+/clanadmin info WOLF          # bir klan hakkında her şey
+/clanadmin freeze WOLF        # klan kasasını dondur
+/clanadmin base WOLF remove   # klan üssünü kaldır
+/clanadmin spy                # klan sohbetlerini oku
+/ibmenus list                 # kendi menüleriniz
+```
+
+---
+
+<a id="all-permissions"></a>
+## 56. Tüm izinler: kimde ne var
+
+Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını vermek veya bir komutu almak içindir. LuckPerms ile:
+
+```
+/lp group vip permission set ibeconomy.daily.vip true             # bir rütbeye izin ver
+/lp group default permission set ibeconomy.casino false           # komutu herkesten al
+/lp user Steve permission set ibeconomy.holo true                 # tek bir oyuncuya izin ver
+```
+
+**Baştan herkeste var, vermek gerekmez**
+
+| İzin | Komut |
+|---|---|
+| `ibeconomy.balance` | `/balance` |
+| `ibeconomy.balance.others` | `/balance <player>` |
+| `ibeconomy.pay` | `/pay` |
+| `ibeconomy.baltop` | `/baltop` |
+| `ibeconomy.paytoggle` | `/paytoggle` |
+| `ibeconomy.banknote` | `/withdraw` |
+| `ibeconomy.bank` | `/bank` |
+| `ibeconomy.exchange` | `/exchange` |
+| `ibeconomy.payrequest` | `/payrequest` |
+| `ibeconomy.history` | `/history` |
+| `ibeconomy.account` | `/account` |
+| `ibeconomy.banknote.personal` | `/withdraw <amount> [currency] <player>` |
+| `ibeconomy.loan` | `/loan` |
+| `ibeconomy.termdeposit` | `/termdeposit` |
+| `ibeconomy.menu` | `/ibmenu` |
+| `ibeconomy.daily` | `/daily` |
+| `ibeconomy.lottery` | `/lottery` |
+| `ibeconomy.bounty` | `/bounty` |
+| `ibeconomy.casino` | `/casino` |
+| `ibeconomy.casino.coinflip` | `/coinflip` |
+| `ibeconomy.casino.jackpot` | `/jackpot` |
+| `ibeconomy.casino.rps` | `/rps` |
+| `ibeconomy.casino.crash` | `/crash` |
+| `ibeconomy.casino.roulette` | `/roulette` |
+| `ibeconomy.casino.mines` | `/mines` |
+| `ibeconomy.casino.tower` | `/tower` |
+| `ibeconomy.casino.blackjack` | `/blackjack` |
+| `ibeconomy.casino.slots` | `/slots` |
+| `ibeconomy.coinflip` | `/coinflip` |
+| `ibeconomy.sell` | `/sell` |
+| `ibeconomy.worth` | `/worth` |
+| `ibeconomy.shop` | `/donateshop` |
+| `ibeconomy.subscriptions` | `/subscriptions` |
+| `ibeconomy.coins` | `/coins` |
+| `ibeconomy.clanbank` | `/clanbank` |
+| `ibeconomy.trade` | `/trade` |
+| `ibeconomy.trader.use` | NPC tüccarlarla ticaret |
+| `ibeconomy.case.use` | Kasa açmak |
+| `ibeconomy.sign.use` | Mağaza tabelalarını kullanma |
+| `ibeconomy.sign.create.trade` | Kendi `[Trade]` tabelasını oluşturma |
+| `ibeconomy.halloffame` | `/halloffame` |
+| `ibeconomy.mapmoney` | `/mapmoney` |
+| `ibeconomy.realty` | `/realty` |
+| `ibeconomy.realty.tp` | `/realty tp <region>` |
+| `ibeconomy.earn` | `earnings` |
+| `ibeconomy.goal` | `/goal` |
+| `ibeconomy.referral` | `/referral` |
+| `ibeconomy.insurance` | `/insurance` |
+| `ibeconomy.lend` | `/lend` |
+| `ibeconomy.promo` | `/promo` |
+| `ibeconomy.toprewards` | `/toprewards` |
+| `ibeconomy.privat` | `/privat` |
+| `ibeconomy.privat.home` | `/phome` |
+| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
+| `ibeconomy.dmarket` | `/dmarket` |
+| `ibeconomy.playertops` | `/topkills` · `/toponline` |
+| `ibeconomy.orders` | `/orders` |
+| `ibeconomy.market` | `/market` |
+| `ibeconomy.findshop` | `/findshop` · `/myshops` |
+| `ibeconomy.sellchest` | `/sellchest` · `/sellwand` |
+| `ibeconomy.commandcost.list` | `/cmdprices` |
+| `ibeconomy.vote` | `/vote` |
+| `ibeconomy.achievements` | `/achievements` |
+| `ibeconomy.collections` | `/collections` |
+| `ibeconomy.contracts` | `/contracts` |
+| `ibeconomy.auction.live` | `/bid` |
+| `ibeconomy.mystats` | `/mystats` |
+| `ibeconomy.quests` | `/quests` |
+| `ibeconomy.pass` | `/pass` |
+| `ibeconomy.jobs` | `/jobs` |
+| `ibeconomy.kit` | `/ibkit` |
+| `ibeconomy.booster` | `/booster` |
+| `ibeconomy.events` | `/events` |
+
+**OP'de var. Moderatöre vermek için yukarıdaki komutları kullanın**
+
+| İzin | Komut |
+|---|---|
+| `ibeconomy.bypass.playtime` | `pay.min-playtime-minutes` dolmadan para gönderebilir |
+| `ibeconomy.pay.all` | `/pay * <amount>` |
+| `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
+| `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.protection.alerts` | Koruma uyarılarını al |
+| `ibeconomy.eco.undo` | `/eco undo <id>` |
+| `ibeconomy.eco.stats` | `/eco stats [days]` |
+| `ibeconomy.treasury` | `/treasury` |
+| `ibeconomy.treasury.manage` | `/treasury give\|take\|add` |
+| `ibeconomy.loan.admin` | `/loan info\|forgive <player>` |
+| `ibeconomy.lottery.admin` | `/lottery draw` |
+| `ibeconomy.open` | `/ibeconomy open <player> <menu>` |
+| `ibeconomy.holo` | `/ibholo` |
+| `ibeconomy.trader.admin` | `/ibtrader` |
+| `ibeconomy.case.admin` | `/ibcase` |
+| `ibeconomy.casino.admin` | `/slots create\|delete` |
+| `ibeconomy.update.notify` | Girişte yeni IB Economy sürümü bildirimi |
+| `ibeconomy.sign.create.buy` | `[Buy]` |
+| `ibeconomy.sign.create.sell` | `[Sell]` |
+| `ibeconomy.sign.create.sellall` | `[SellAll]` tabelaları oluştur (her şeyi tek tıkla sat) |
+| `ibeconomy.sign.admin` | Başkalarının mağaza sandıklarını ve tabelalarını açma ve kırma |
+| `ibeconomy.realty.admin` | `/realty add\|remove\|free\|cleanup` |
+| `ibeconomy.mine.admin` | `/ibmine` |
+| `ibeconomy.goal.admin` | `/goal reset <goal>` |
+| `ibeconomy.toprewards.admin` | `/toprewards payout` |
+| `ibeconomy.privat.admin` | `/privat give\|delete\|list <player>\|cleanup` |
+| `ibeconomy.auction.admin` | `/ah admin list\|remove\|clear` · `/bid start\|stop` |
+| `ibeconomy.clan.admin` | `/clanadmin` |
+| `ibeconomy.contracts.admin` | `/contracts start\|stop` |
+| `ibeconomy.achievements.admin` | `/achievements reset` |
+| `ibeconomy.mystats.others` | `/mystats <player>` |
+| `ibeconomy.orders.admin` | Başkalarının siparişlerini kapat |
+| `ibeconomy.findshop.teleport` | `/findshop` ile dükkâna ışınlan |
+| `ibeconomy.sellchest.admin` | Her satış sandığını ver, aç ve kır |
+| `ibeconomy.vote.admin` | `/vote test` |
+| `ibeconomy.autobalance` | `/autobalance` |
+| `ibeconomy.dupewatch` | `/dupecheck` |
+| `ibeconomy.pass.admin` | `/pass addxp` |
+| `ibeconomy.menus.admin` | `/ibmenus` |
+| `ibeconomy.statues.admin` | `/ibstatue` |
+| `ibeconomy.kits.admin` | `/ibkits` |
+| `ibeconomy.booster.admin` | `/booster give\|clear` |
+| `ibeconomy.admin` | `/ibeconomy` |
+| `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.sellwand.use` | `/sellwand` |
+
+**Kimsede yok. Rütbelere siz verin**
+
+| İzin | Ne sağlar |
+|---|---|
+| `ibeconomy.protection.bypass` | Asla otomatik dondurulmaz |
+| `ibeconomy.bypass.tax` | Transfer vergisi yok |
+| `ibeconomy.bypass.cooldown` | Transferler arası bekleme yok |
+| `ibeconomy.top.exempt` | Sıralamada asla görünmez |
+| `ibeconomy.tax.exempt` | Servet vergisi yok |
+| `ibeconomy.deathloss.exempt` | Ölünce para kaybı yok |
+| `ibeconomy.bounty.exempt` | Başına ödül konulamaz |
+| `ibeconomy.bypass.paylimit` | Günlük transfer sınırı yok |
+| `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | Günlük ödül çarpanları (`daily.multipliers`, istenen yetki eklenebilir) |
+| `ibeconomy.trader.remote` | 1.4.8: tüccarları NPC'ye gitmeden menü düğmeleriyle açmak (`…remote.<dükkan>` — tek dükkan) |
+| `ibeconomy.casino.unlimited` | Kumarhanede günlük oyun sınırı yok |
+| `ibeconomy.jobs.vip` | Aynı anda daha çok meslek |
+| `ibeconomy.dupewatch.bypass` | Kopya denetimi kontrol etmez |
+| `ibeconomy.topup` | Oyuncudan `ibtopup` (yalnızca `donations.console-only: false` ile); konsolun buna hiç ihtiyacı yoktur |
+| `ibeconomy.privat.unlimited` · `ibeconomy.privat.limit.<n>` | daha fazla koruma: `privat.limit.5` — harita başına 5 |
+| `playtime-rewards.rewards.<ad>.permission` içindeki herhangi bir izin (örnek `ibeconomy.reward.vip`) | O oyun süresi ödülü (`mode: best` ile en büyüğü geçerli) |
+| `ibeconomy.earn.vip` | Mob ve cevher parasına bonus (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | Yan hesap korumasıyla kontrol edilmez |
+| `ibeconomy.realty.unlimited` | Bölge sınırı yok |
+| `ibeconomy.referral.late` | `claim-within-minutes` sonrasında `/referral` |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | Tüm komutlar ücretsiz · tek komut ücretsiz |
+
+---
+
+<a id="where-placeholders"></a>
+## 57. Yer tutucular ve etiketler: nereye yazılır
+
+Yer tutucu, `%ibeco_balance_short%` gibi bir sözcüktür. Oyun onun yerine bir sayı veya metin gösterir. PlaceholderAPI kurulu olmalıdır; eklenti kendi yer tutucularını kendisi ekler.
+
+| Nerede görünür | Nereye yazılır | Sonra |
+|---|---|---|
+| TAB'da ve baş üstünde ad | `plugins/TAB/groups.yml`: `tabprefix`, `tagprefix`, `tabsuffix`, `tagsuffix` | `/tab reload` |
+| sağdaki tablo | `plugins/TAB/config.yml`: `scoreboard` | `/tab reload` |
+| oyuncu listesinin üstündeki ve altındaki metin | `plugins/TAB/config.yml`: `header-footer` | `/tab reload` |
+| CMI ile sohbet | `plugins/CMI/Settings/Chat.yml`: `GeneralFormat`, `GroupFormat` | `/cmi reload` |
+| kendi hologramınız | `/ibholo create info1 custom`<br>`/ibholo text info1 add &7Online: &a%ibeco_online%` | — |
+| kendi menünüz | `plugins/IBEconomy/menus/*.yml`: `title`, `name`, `lore` | `/ibmenus reload` |
+
+**Oyunda denetim:** komut, oyuncunun ne göreceğini gösterir. Yer tutucunun kendisi görünüyorsa içinde hata vardır, PlaceholderAPI yoktur veya özellik `config.yml` içinde kapalıdır.
+
+```
+/papi parse me %ibeco_balance_short%
+```
+
+Tam hâlleri ve örnekleriyle tüm yer tutucular [listede](#all-placeholders).
+
+<a id="name-tags"></a>
+### Ad için
+
+| | | |
+|---|---|---|
+| `%ibeco_clan_tag_%` | [WOLF] | kendi renkleriyle klan etiketi, ardından boşluk |
+| `%ibeco_clan_tag%` | [WOLF] | aynısı, boşluksuz |
+| `%ibeco_clan_tag_plain%` | WOLF | renksiz etiket |
+| `%ibeco_title%` |  | oyuncunun seçtiği başarım unvanı |
+
+Kodlarıyla 29 klan etiketi stilinin hepsi [burada](#clan-tags), TAB ve sohbet için adım adım [burada](#clan-tab-chat).
+
+**Örnek.** TAB'da rütbe, klan, ad ve unvan:
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tabsuffix: " %ibeco_title%"
+```
+
+<a id="hologram-tags"></a>
+### Hologram etiketleri
+
+Yalnızca hologramların içinde çalışır: `/ibholo text` ve `holograms/holograms-templates.yml`.
+
+| | |
+|---|---|
+| `{line}` | ayırıcı çizgi |
+| `{map}` | hologramın haritası |
+| `{player}` | oyuncunun adı, kişisel hologramlar için |
+| `{online}` | kaç oyuncu çevrimiçi |
+| `{balances}` | oyuncunun her haritadaki parası, kişisel hologramlar için |
+| `{rows:top}` · `{rows:week}` · `{rows:day}` | en zenginler; haftada ve günde en çok kazananlar |
+| `{clans:level:10}` · `{clans:money:10}` · `{clans:kills:10}` · `{clans:wins:10}` | en iyi on klan |
+| `{clans:fame:3}` · `{clanwars:5}` | klan şöhret salonu; süren savaşlar |
+| `{stats:kills-week:10}` · `{stats:online-day:10}` | öldürme ve oyun süresi sıralaması |
+| `{bounties:5}` · `{orders:5}` · `{market:5}` | en yüksek ödüller, en iyi siparişler, borsa fiyatları |
+| `{treasury}` · `{total}` · `{richest}` · `{earned-today}` | hazine, tüm para, en zengin oyuncu, bugün kazanılan |
+| `{prizes:week}` · `{rates}` | haftanın ödülleri; döviz kurları |
+| `{countdown}` | etkinliğe kalan süre |
+| `{bar:40}` · `{bar:3/10}` | ilerleme çubuğu |
+| `{if:%ibeco_daily_ready%?Yes\|No}` | bir metin veya diğeri |
+| `{t:ht-top-title}` | dil dosyasındaki metin |
+| `{anim:shimmer,#FFD36E,#FFFFFF,bold:TEXT}` | metnin üzerinden parıltı geçer |
+| `{anim:gradient,#34D399,#60A5FA:TEXT}` | akan iki renk |
+| `{anim:wave,#C084FC,#F0ABFC:TEXT}` | dalga |
+| `{anim:rainbow:TEXT}` | gökkuşağı |
+| `{anim:pulse,#8B0000,#FF3B3B:TEXT}` | nabız |
+| `{anim:blink,&a:TEXT}` | yanıp sönme |
+| `{anim:type:TEXT}` | daktilo |
+| `{anim:scroll:TEXT}` | kayan yazı |
+| `&a` · `&l` · `&#FF8800` | renk, kalın, koduyla herhangi bir renk |
+
+```
+/ibholo create sign1 custom
+/ibholo text sign1 title {anim:shimmer,#FFD36E,#FFFFFF,bold:SURVIVAL}
+/ibholo text sign1 add {line}\n&7Online: &a%ibeco_online_survival%
 ```
 
 ---

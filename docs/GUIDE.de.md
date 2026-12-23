@@ -38,7 +38,7 @@ Jede Einstellung mit Standardwert: <a href="CONFIG.de.md"><b>Konfigurationshandb
 | **39. [Erfolge](#achievements)** · **40. [Sammlungen](#collections)** | **41. [Server-Aufträge](#contracts)** · **42. [Live-Auktion](#live-auction)** | **43. [Meine Statistik](#my-stats)** · **44. [Geschenke aus dem Donation-Shop](#gifts)** |
 | **45. [Kisten per Maus](#case-editor)** · **46. [Einstellungen prüfen](#doctor)** | **47. [Shops aus ShopGUI+ und EconomyShopGUI](#shop-import)** · **48. [Verwaltung über die Website und Discord-Bericht](#web-manage)** | **49. [Geplanter Geld-Wipe](#wipe-schedule)** · **50. [Dateien in Ordnern, Hologramme, Platzhalter](#v151-files)** |
 | **51. [Alle Befehle, Rechte und Platzhalter](#all-lists)** | **52. [Spendenmarkt, Top-Kills und Spielzeit, Beschriftungen](#v152)** | **53. [Clans](#clan-system)** |
-| **54. [Alle Hologramme und ihre Befehle](#all-holograms)** | | |
+| **54. [Alle Hologramme und ihre Befehle](#all-holograms)** | **55. [Alle Befehle mit Beispielen](#command-examples)** · **56. [Alle Rechte: wer hat was](#all-permissions)** | **57. [Platzhalter und Tags: wohin damit](#where-placeholders)** |
 
 > [!TIP]
 > Jede Funktion hat ihren eigenen Abschnitt in `config.yml` mit `enabled: true/false`. Wert ändern, dann `/ibe reload`. Eine ausgeschaltete Funktion registriert keine Befehle.
@@ -3506,83 +3506,85 @@ Normale Spieler können keine fremden Kontostände ändern: Jeder Befehl dafür 
 
 </details>
 
+<a id="all-placeholders"></a>
+
 <details>
 <summary><b>Alle Platzhalter</b></summary>
 
-| Platzhalter | Wert |
-|---|---|
-| `%ibeco_balance%` | Hauptwährung auf der aktuellen Karte |
-| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` |
-| `%ibeco_balance_<Währung>%` | Andere Währung, z. B. `%ibeco_balance_rubies%` |
-| `%ibeco_balance_<Währung>_<Karte>%` | Stand auf einer bestimmten Karte |
-| `%ibeco_top_<Währung>_<n>_name%` · `_value` · `_value_formatted` | Platz `n` der Bestenliste |
-| `%ibeco_top_<Währung>_position%` | Platz des Spielers |
-| `%ibeco_currency_<Währung>_symbol%` · `_name` · `_plural` | Namen der Währung |
-| `%ibeco_group%` | Aktuelle Karte |
-| `%ibeco_server_total_<Währung>%` | Gesamtes Geld einer Währung auf dem Server |
-| `%ibeco_paytoggle%` | Ob Überweisungen angenommen werden |
-| `%ibeco_treasury%` · `%ibeco_treasury_<Währung>[_<Karte>]%` | Geld in der Kasse |
-| `%ibeco_toprewards_<Zeitraum>_left%` | Zeit bis zur Auszahlung der Top-Belohnungen (`week`, `month`) |
-| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Grundstücke: Anzahl, Limit, Raid gerade |
-| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Das Grundstück, in dem der Spieler steht |
-| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredit: Schulden, Restzeit, `true/false` |
-| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Festgeld: Anzahl und Summe |
-| `%ibeco_bounty%` | Kopfgeld auf den Spieler |
-| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Tägliche Belohnung |
-| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Lotterie |
-| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clankasse |
-| `%ibeco_pay_left[_<Währung>]%` | Wie viel heute noch überwiesen werden kann |
-| `%ibeco_balances%` · `%ibeco_balances_<Währung>%` | Geld auf jeder Map in einer Zeile (ohne `join-message.hide-maps`) |
-| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Spieler online: gesamt · jede Karte in einer Zeile (ohne `no-income-maps`) · auf einer Karte |
-| `%ibeco_bank%` · `%ibeco_bank_<Map>%` | Bankguthaben |
-| `%ibeco_season_<Karte>%` · `%ibeco_hof_<Karte>_<Platz>_name%` · `_value` | Saisons: letzte Nummer; Rangliste der letzten Saison |
-| `%ibeco_mine_<Mine>_reset%` · `%ibeco_mine_<Mine>_left%` | Mine: Zeit bis zum Auffüllen, % übrig |
-| `%ibeco_earned_hour%` | In dieser Stunde mit Mobs und Erz verdient |
-| `%ibeco_goal_<Ziel>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Serverziel |
-| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Eingeladen, gezählt |
-| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Alle virtuellen Kistenschlüssel / Schlüssel-Items im Inventar / beides; `_<Vorlage>` am Ende — eine Kiste: `%ibeco_case_keys_legendary%`. Geöffnete Kisten |
-| `%ibeco_insurance%` · `%ibeco_insured%` | Versicherung: Restzeit, `true/false` |
-| `%ibeco_debt%` · `%ibeco_lent%` | Schulden bei Spielern, was dir geschuldet wird |
-| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Eigene Regionen, freie Angebote |
-| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Casino, alle Spiele: Runden, Siege, Niederlagen, % Siege, Einsatz, Gewinn |
-| `%ibeco_casino_<Spiel>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Dasselbe für ein Spiel |
-| `%ibeco_casino_<Spiel>_plays_left%` · `%ibeco_casino_loss_left%` | Übrige Spiele heute · was heute noch verloren werden darf (`∞` — kein Limit) |
-| `%ibeco_casino_top_<Spiel\|all>_<n>_name%` · `_value` | Casino-Top nach Gewinn |
-| `%ibeco_casino_top_map_<Karte\|all>_<n>_name%` · `_value` | Top einer Karte nach Gewinn (alle Spiele zusammen); `all` — alle Karten |
-| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Offene Münzwurf-Wetten, die größte |
-| `%ibeco_jackpot_pot[_<Karte>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: Topf, Spieler, Sekunden bis zur Ziehung, deine Chance %; letzter Gewinner und Topf |
-| `%ibeco_crash_multiplier[_<Karte>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: Multiplikator, Zustand, Spieler, Sekunden bis Start; letzte Ergebnisse |
-| `%ibeco_roulette_left[_<Karte>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roulette: Sekunden bis zur Drehung, Spieler; letzte Zahlen, letzte Zahl und Farbe |
-| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Deine Angebote · dein Limit |
-| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Clan-Tag im gewählten Stil; mit Leerzeichen danach; ohne Farben |
-| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Name, Rolle, Level, Mitglieder, online, XP, Platz, Kills, Rubine des Clans |
-| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Kriegssiege und Niederlagen, Verbündete, aktueller Feind, Kriegsstand, Booster, Level und Stärke der Basis, Punkte |
-| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | Platz 1 im Clan-Top: `level`, `money`, `kills`, `wins`; am Ende eine Karte oder `all` |
-| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Deine Angebote auf dem Spendenmarkt · dein Limit · Angebote der Karte (mit Karte am Ende — dort, `all` — überall) |
-| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Deine Kills und Spielzeit: `day`, `week`, `wipe`, `all` (am Ende ist eine Karte möglich) |
-| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Platz im Top: Name oder Wert (am Ende ist eine Karte möglich) |
-| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Gegenstände in der Post · `true`/`false` |
-| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Angebote auf deiner Karte · auf allen Karten |
-| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Aufgaben erledigt · vergeben (Tag, Woche) |
-| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Saisonpass: Stufe · letzte Stufe · EP · Saison |
-| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Wirtschafts-Event: laufend · `true`/`false` · Restzeit · nächstes · Zeit bis dahin |
-| `%ibeco_auction_total_<Karte>%` · `%ibeco_auction_map_<Karte>%` · `%ibeco_quests_daily_done_<Karte>%` · `%ibeco_pass_level_<Karte>%` (auch `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Dasselbe für eine Karte; der Kartenname |
-| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Deine Gesuche · Gesuche der Karte · alle Gesuche |
-| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Preis eines Gegenstands, Änderung in 24 Std., Kauf- und Verkaufspreis |
-| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Deine Läden · leere · alle Läden |
-| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Verkaufstruhe: heute übrig, Limit, verkauft (auch `_formatted`, `_short`), Zahl der Truhen |
-| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Stimmen · Tage in Folge · gemeinsames Ziel: jetzt, Ziel, übrig |
-| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Preis eines Befehls · Einkommen nach Auto-Balance, % |
-| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Deine Berufe · Stufe im Beruf · `true`, wenn du ihn hast |
-| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Dein Booster, Restzeit · der serverweite · Gesamtmultiplikator |
-| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Wartezeit für das Kit · `true`/`false` |
-| `%ibeco_daily_next_milestone%` | Der nächste Tag mit Serienbonus |
-| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Erreichte Erfolge und Gesamtzahl; Karte am Ende — diese Karte |
-| `%ibeco_title%` · `%ibeco_title_<map>%` | Der gewählte Titel |
-| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Der erste laufende Auftrag: Item, abgegeben, Menge, Prozent, Zeit, Belohnung, dein Anteil (`mine`) |
-| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Live-Auktion: Los, Gebot, Führender, Zeit, Karte, Zeit bis zur nächsten |
-| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Geld für Tag, Woche oder Monat: `in`, `out`, `net` (auch `_formatted`, `_short`) |
-| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Datum des nächsten geplanten Wipes und die Zeit bis dahin |
+| Platzhalter | Wert | Beispiel |
+|---|---|---|
+| `%ibeco_balance%` | Hauptwährung auf der aktuellen Karte | `%ibeco_balance%` → 1500.5 |
+| `%ibeco_balance_formatted%` · `%ibeco_balance_short%` | `12 500.00$` · `12.5k` | `%ibeco_balance_formatted%` → 1 500.50$<br>`%ibeco_balance_short%` → 1.5k$ |
+| `%ibeco_balance_<Währung>%` | Andere Währung, z. B. `%ibeco_balance_rubies%` | `%ibeco_balance_rubies%` → 25<br>`%ibeco_balance_rubies_formatted%` → 25♦ |
+| `%ibeco_balance_<Währung>_<Karte>%` | Stand auf einer bestimmten Karte | `%ibeco_balance_dollars_anarchy_formatted%` → 3 120.00$ |
+| `%ibeco_top_<Währung>_<n>_name%` · `_value` · `_value_formatted` | Platz `n` der Bestenliste | `%ibeco_top_dollars_1_name%` → Steve<br>`%ibeco_top_dollars_1_value%` → 98000<br>`%ibeco_top_dollars_1_value_formatted%` → 98 000.00$ |
+| `%ibeco_top_<Währung>_position%` | Platz des Spielers | `%ibeco_top_dollars_position%` → 4 |
+| `%ibeco_currency_<Währung>_symbol%` · `_name` · `_plural` | Namen der Währung | `%ibeco_currency_dollars_symbol%` → $<br>`%ibeco_currency_dollars_name%`<br>`%ibeco_currency_dollars_plural%` |
+| `%ibeco_group%` | Aktuelle Karte | `%ibeco_group%` → Survival |
+| `%ibeco_server_total_<Währung>%` | Gesamtes Geld einer Währung auf dem Server | `%ibeco_server_total_dollars_short%` → 2.4M$ |
+| `%ibeco_paytoggle%` | Ob Überweisungen angenommen werden | `%ibeco_paytoggle%` → true |
+| `%ibeco_treasury%` · `%ibeco_treasury_<Währung>[_<Karte>]%` | Geld in der Kasse | `%ibeco_treasury_formatted%` → 54 000.00$<br>`%ibeco_treasury_dollars%`<br>`%ibeco_treasury_dollars_anarchy%` |
+| `%ibeco_toprewards_<Zeitraum>_left%` | Zeit bis zur Auszahlung der Top-Belohnungen (`week`, `month`) | `%ibeco_toprewards_week_left%` → 2d 5h<br>`%ibeco_toprewards_month_left%` |
+| `%ibeco_privat_count%` · `%ibeco_privat_limit%` · `%ibeco_privat_raid%` | Grundstücke: Anzahl, Limit, Raid gerade | `%ibeco_privat_count%` → 2<br>`%ibeco_privat_limit%` → 3<br>`%ibeco_privat_raid%` → false |
+| `%ibeco_privat_here_owner\|type\|hp\|max\|shield%` | Das Grundstück, in dem der Spieler steht | `%ibeco_privat_here_owner%` → Steve<br>`%ibeco_privat_here_type%`<br>`%ibeco_privat_here_hp%` → 8<br>`%ibeco_privat_here_max%` → 10<br>`%ibeco_privat_here_shield%` → 1h 20m |
+| `%ibeco_loan_debt%` · `%ibeco_loan_due%` · `%ibeco_loan_overdue%` | Kredit: Schulden, Restzeit, `true/false` | `%ibeco_loan_debt%` → 550<br>`%ibeco_loan_due%` → 2d 5h<br>`%ibeco_loan_overdue%` → false |
+| `%ibeco_terms_count%` · `%ibeco_terms_total%` | Festgeld: Anzahl und Summe | `%ibeco_terms_count%` → 1<br>`%ibeco_terms_total%` → 5000 |
+| `%ibeco_bounty%` | Kopfgeld auf den Spieler | `%ibeco_bounty_formatted%` → 1 000.00$ |
+| `%ibeco_daily_streak%` · `%ibeco_daily_ready%` · `%ibeco_daily_next%` | Tägliche Belohnung | `%ibeco_daily_streak%` → 5<br>`%ibeco_daily_ready%` → true<br>`%ibeco_daily_next%` → 3h 10m |
+| `%ibeco_lottery_pot%` · `%ibeco_lottery_tickets%` · `%ibeco_lottery_next%` | Lotterie | `%ibeco_lottery_pot_formatted%` → 12 000.00$<br>`%ibeco_lottery_tickets%` → 5<br>`%ibeco_lottery_next%` → 6h 15m |
+| `%ibeco_clan_name%` · `%ibeco_clan_balance%` | Clankasse | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_balance_formatted%` → 250 000.00$ |
+| `%ibeco_pay_left[_<Währung>]%` | Wie viel heute noch überwiesen werden kann | `%ibeco_pay_left%` → 40000<br>`%ibeco_pay_left_rubies%` → ∞ |
+| `%ibeco_balances%` · `%ibeco_balances_<Währung>%` | Geld auf jeder Map in einer Zeile (ohne `join-message.hide-maps`) | `%ibeco_balances%` → Survival: 12 450$ · Anarchy: 3 120$<br>`%ibeco_balances_dollars%`<br>`%ibeco_balances_short%` → Survival: 12.4k$ · Anarchy: 3.1k$ |
+| `%ibeco_online%` · `%ibeco_online_maps%` · `%ibeco_online_<map>%` | Spieler online: gesamt · jede Karte in einer Zeile (ohne `no-income-maps`) · auf einer Karte | `%ibeco_online%` → 17<br>`%ibeco_online_maps%` → Anarchy 5 • Survival 12<br>`%ibeco_online_anarchy%` → 5 |
+| `%ibeco_bank%` · `%ibeco_bank_<Map>%` | Bankguthaben | `%ibeco_bank_formatted%` → 5 000.00$<br>`%ibeco_bank_survival_formatted%` |
+| `%ibeco_season_<Karte>%` · `%ibeco_hof_<Karte>_<Platz>_name%` · `_value` | Saisons: letzte Nummer; Rangliste der letzten Saison | `%ibeco_season_anarchy%` → 3<br>`%ibeco_hof_anarchy_1_name%` → Steve<br>`%ibeco_hof_anarchy_1_value_formatted%` → 98 000.00$<br>`%ibeco_season_all%`<br>`%ibeco_hof_all_1_name%`<br>`%ibeco_hof_all_1_value%` |
+| `%ibeco_mine_<Mine>_reset%` · `%ibeco_mine_<Mine>_left%` | Mine: Zeit bis zum Auffüllen, % übrig | `%ibeco_mine_iron_reset%` → 12m<br>`%ibeco_mine_iron_left%` → 64 |
+| `%ibeco_earned_hour%` | In dieser Stunde mit Mobs und Erz verdient | `%ibeco_earned_hour%` → 350 |
+| `%ibeco_goal_<Ziel>_percent%` · `_collected` · `_target` · `_left` · `_name` · `_mine` | Serverziel | `%ibeco_goal_fountain_percent%` → 40<br>`%ibeco_goal_fountain_collected%` → 40000<br>`%ibeco_goal_fountain_target%` → 100000<br>`%ibeco_goal_fountain_left%` → 60000<br>`%ibeco_goal_fountain_name%`<br>`%ibeco_goal_fountain_mine%` → 500 |
+| `%ibeco_referrals%` · `%ibeco_referrals_paid%` | Eingeladen, gezählt | `%ibeco_referrals%` → 3<br>`%ibeco_referrals_paid%` → 2 |
+| `%ibeco_case_keys%` · `%ibeco_case_keys_items%` · `%ibeco_case_keys_total%` · `%ibeco_cases_opened%` | Alle virtuellen Kistenschlüssel / Schlüssel-Items im Inventar / beides; `_<Vorlage>` am Ende — eine Kiste: `%ibeco_case_keys_legendary%`. Geöffnete Kisten | `%ibeco_case_keys%` → 4<br>`%ibeco_case_keys_items%` → 1<br>`%ibeco_case_keys_total%` → 5<br>`%ibeco_case_keys_legendary%` → 2<br>`%ibeco_case_keys_items_legendary%`<br>`%ibeco_case_keys_total_legendary%`<br>`%ibeco_cases_opened%` → 31 |
+| `%ibeco_insurance%` · `%ibeco_insured%` | Versicherung: Restzeit, `true/false` | `%ibeco_insurance%` → 3d 4h<br>`%ibeco_insured%` → true |
+| `%ibeco_debt%` · `%ibeco_lent%` | Schulden bei Spielern, was dir geschuldet wird | `%ibeco_debt%` → 0<br>`%ibeco_lent%` → 1000 |
+| `%ibeco_realty_owned%` · `%ibeco_realty_free%` | Eigene Regionen, freie Angebote | `%ibeco_realty_owned%` → 1<br>`%ibeco_realty_free%` → 6 |
+| `%ibeco_casino_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Casino, alle Spiele: Runden, Siege, Niederlagen, % Siege, Einsatz, Gewinn | `%ibeco_casino_played%` → 120<br>`%ibeco_casino_won%` → 55<br>`%ibeco_casino_lost%` → 65<br>`%ibeco_casino_winrate%` → 45<br>`%ibeco_casino_wagered%` → 24000<br>`%ibeco_casino_profit%` → -1500 |
+| `%ibeco_casino_<Spiel>_played%` · `_won` · `_lost` · `_winrate` · `_wagered` · `_profit` | Dasselbe für ein Spiel | `%ibeco_casino_crash_played%`<br>`%ibeco_casino_crash_won%`<br>`%ibeco_casino_crash_lost%`<br>`%ibeco_casino_crash_winrate%`<br>`%ibeco_casino_crash_wagered%`<br>`%ibeco_casino_crash_profit%` |
+| `%ibeco_casino_<Spiel>_plays_left%` · `%ibeco_casino_loss_left%` | Übrige Spiele heute · was heute noch verloren werden darf (`∞` — kein Limit) | `%ibeco_casino_crash_plays_left%` → 12<br>`%ibeco_casino_loss_left%` → ∞ |
+| `%ibeco_casino_top_<Spiel\|all>_<n>_name%` · `_value` | Casino-Top nach Gewinn | `%ibeco_casino_top_crash_1_name%` → Steve<br>`%ibeco_casino_top_crash_1_value%`<br>`%ibeco_casino_top_all_1_name%`<br>`%ibeco_casino_top_all_1_value%` |
+| `%ibeco_casino_top_map_<Karte\|all>_<n>_name%` · `_value` | Top einer Karte nach Gewinn (alle Spiele zusammen); `all` — alle Karten | `%ibeco_casino_top_map_anarchy_1_name%`<br>`%ibeco_casino_top_map_anarchy_1_value%`<br>`%ibeco_casino_top_map_all_1_name%` |
+| `%ibeco_coinflip_open%` · `%ibeco_coinflip_biggest%` | Offene Münzwurf-Wetten, die größte | `%ibeco_coinflip_open%` → 3<br>`%ibeco_coinflip_biggest%` → 5000 |
+| `%ibeco_jackpot_pot[_<Karte>]%` · `_players` · `_left` · `_chance` · `%ibeco_jackpot_last_winner%` · `%ibeco_jackpot_last_pot%` | Jackpot: Topf, Spieler, Sekunden bis zur Ziehung, deine Chance %; letzter Gewinner und Topf | `%ibeco_jackpot_pot%` → 4500<br>`%ibeco_jackpot_pot_anarchy%`<br>`%ibeco_jackpot_players%` → 3<br>`%ibeco_jackpot_left%` → 25<br>`%ibeco_jackpot_chance%` → 33<br>`%ibeco_jackpot_last_winner%` → Steve<br>`%ibeco_jackpot_last_pot%` |
+| `%ibeco_crash_multiplier[_<Karte>]%` · `_state` · `_players` · `_left` · `%ibeco_crash_history%` · `%ibeco_crash_last%` | Crash: Multiplikator, Zustand, Spieler, Sekunden bis Start; letzte Ergebnisse | `%ibeco_crash_multiplier%` → 1.84<br>`%ibeco_crash_multiplier_anarchy%`<br>`%ibeco_crash_state%`<br>`%ibeco_crash_players%` → 2<br>`%ibeco_crash_left%` → 8<br>`%ibeco_crash_history%`<br>`%ibeco_crash_last%` → 2.31 |
+| `%ibeco_roulette_left[_<Karte>]%` · `_players` · `%ibeco_roulette_history%` · `%ibeco_roulette_last%` · `%ibeco_roulette_last_color%` | Roulette: Sekunden bis zur Drehung, Spieler; letzte Zahlen, letzte Zahl und Farbe | `%ibeco_roulette_left%` → 20<br>`%ibeco_roulette_left_anarchy%`<br>`%ibeco_roulette_players%` → 4<br>`%ibeco_roulette_history%`<br>`%ibeco_roulette_last%` → 17<br>`%ibeco_roulette_last_color%` |
+| `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Deine Angebote · dein Limit | `%ibeco_auction_lots%` → 2<br>`%ibeco_auction_limit%` → 5 |
+| `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Clan-Tag im gewählten Stil; mit Leerzeichen danach; ohne Farben | `%ibeco_clan_tag%` → [WOLF]<br>`%ibeco_clan_tag_%` → [WOLF]<br>`%ibeco_clan_tag_plain%` → WOLF |
+| `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Name, Rolle, Level, Mitglieder, online, XP, Platz, Kills, Rubine des Clans | `%ibeco_clan_name%` → Wolves<br>`%ibeco_clan_role%`<br>`%ibeco_clan_level%` → 3<br>`%ibeco_clan_members%` → 8<br>`%ibeco_clan_online%` → 2<br>`%ibeco_clan_xp%` → 3400<br>`%ibeco_clan_place%` → 1<br>`%ibeco_clan_kills%` → 57<br>`%ibeco_clan_rubies%` → 120 |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Kriegssiege und Niederlagen, Verbündete, aktueller Feind, Kriegsstand, Booster, Level und Stärke der Basis, Punkte | `%ibeco_clan_wins%` → 4<br>`%ibeco_clan_losses%` → 1<br>`%ibeco_clan_allies%` → 2<br>`%ibeco_clan_war%` → FOX<br>`%ibeco_clan_war_score%`<br>`%ibeco_clan_booster%`<br>`%ibeco_clan_base_level%` → 2<br>`%ibeco_clan_base_hp%`<br>`%ibeco_clan_points%` → 1 |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | Platz 1 im Clan-Top: `level`, `money`, `kills`, `wins`; am Ende eine Karte oder `all` | `%ibeco_clantop_level_1_name%` → Wolves<br>`%ibeco_clantop_level_1_tag%`<br>`%ibeco_clantop_level_1_value%`<br>`%ibeco_clantop_money_1_name_anarchy%`<br>`%ibeco_clantop_kills_2_name_all%`<br>`%ibeco_clantop_wins_1_value%` |
+| `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Deine Angebote auf dem Spendenmarkt · dein Limit · Angebote der Karte (mit Karte am Ende — dort, `all` — überall) | `%ibeco_dmarket_lots%` → 1<br>`%ibeco_dmarket_limit%` → 5<br>`%ibeco_dmarket_total%` → 14<br>`%ibeco_dmarket_total_anarchy%`<br>`%ibeco_dmarket_total_all%` |
+| `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Deine Kills und Spielzeit: `day`, `week`, `wipe`, `all` (am Ende ist eine Karte möglich) | `%ibeco_kills_day%`<br>`%ibeco_kills_week%`<br>`%ibeco_kills_wipe%`<br>`%ibeco_kills_all%`<br>`%ibeco_kills_week_anarchy%`<br>`%ibeco_kills_all_server%`<br>`%ibeco_playtime_day%`<br>`%ibeco_playtime_week%`<br>`%ibeco_playtime_wipe%`<br>`%ibeco_playtime_all%`<br>`%ibeco_playtime_all_server%` |
+| `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Platz im Top: Name oder Wert (am Ende ist eine Karte möglich) | `%ibeco_topkills_week_1_name%` → Steve<br>`%ibeco_topkills_week_1_value%` → 34<br>`%ibeco_topkills_week_1_name_anarchy%`<br>`%ibeco_toponline_week_1_name%` → Alex<br>`%ibeco_toponline_week_1_value%`<br>`%ibeco_toponline_all_1_name_server%` |
+| `%ibeco_auction_mail%` · `%ibeco_auction_has_mail%` | Gegenstände in der Post · `true`/`false` | `%ibeco_auction_mail%` → 3<br>`%ibeco_auction_has_mail%` → true |
+| `%ibeco_auction_total%` · `%ibeco_auction_all%` | Angebote auf deiner Karte · auf allen Karten | `%ibeco_auction_total%` → 42<br>`%ibeco_auction_all%` → 80 |
+| `%ibeco_quests_daily_done%` · `%ibeco_quests_daily_total%` · `%ibeco_quests_weekly_done%` · `%ibeco_quests_weekly_total%` | Aufgaben erledigt · vergeben (Tag, Woche) | `%ibeco_quests_daily_done%` → 2<br>`%ibeco_quests_daily_total%` → 3<br>`%ibeco_quests_weekly_done%` → 1<br>`%ibeco_quests_weekly_total%` → 3 |
+| `%ibeco_pass_level%` · `%ibeco_pass_max%` · `%ibeco_pass_xp%` · `%ibeco_pass_season%` | Saisonpass: Stufe · letzte Stufe · EP · Saison | `%ibeco_pass_level%` → 12<br>`%ibeco_pass_max%` → 30<br>`%ibeco_pass_xp%`<br>`%ibeco_pass_season%` → 1 |
+| `%ibeco_event_active%` · `%ibeco_event_on%` · `%ibeco_event_left%` · `%ibeco_event_next%` · `%ibeco_event_next_in%` | Wirtschafts-Event: laufend · `true`/`false` · Restzeit · nächstes · Zeit bis dahin | `%ibeco_event_active%`<br>`%ibeco_event_on%` → true<br>`%ibeco_event_left%` → 45m<br>`%ibeco_event_next%`<br>`%ibeco_event_next_in%` → 3h |
+| `%ibeco_auction_total_<Karte>%` · `%ibeco_auction_map_<Karte>%` · `%ibeco_quests_daily_done_<Karte>%` · `%ibeco_pass_level_<Karte>%` (auch `_xp_`, `_max_`) · `%ibeco_quests_map%` · `%ibeco_pass_map%` | Dasselbe für eine Karte; der Kartenname | `%ibeco_auction_total_anarchy%`<br>`%ibeco_auction_map_anarchy%` → Anarchy<br>`%ibeco_quests_daily_done_anarchy%`<br>`%ibeco_pass_level_anarchy%`<br>`%ibeco_pass_xp_anarchy%`<br>`%ibeco_pass_max_anarchy%`<br>`%ibeco_quests_map%`<br>`%ibeco_pass_map%` |
+| `%ibeco_orders_mine%` · `%ibeco_orders_total%` · `%ibeco_orders_all%` | Deine Gesuche · Gesuche der Karte · alle Gesuche | `%ibeco_orders_mine%` → 2<br>`%ibeco_orders_total%` → 15<br>`%ibeco_orders_all%` → 30 |
+| `%ibeco_market_<item>%` · `%ibeco_market_<item>_change%` · `%ibeco_market_<item>_buy%` · `%ibeco_market_<item>_sell%` | Preis eines Gegenstands, Änderung in 24 Std., Kauf- und Verkaufspreis | `%ibeco_market_diamond%` → 100<br>`%ibeco_market_diamond_change%` → +4.2%<br>`%ibeco_market_diamond_buy%`<br>`%ibeco_market_diamond_sell%` |
+| `%ibeco_shops_mine%` · `%ibeco_shops_empty%` · `%ibeco_shops_total%` | Deine Läden · leere · alle Läden | `%ibeco_shops_mine%` → 3<br>`%ibeco_shops_empty%` → 1<br>`%ibeco_shops_total%` → 25 |
+| `%ibeco_sellchest_left%` · `%ibeco_sellchest_limit%` · `%ibeco_sellchest_sold%` · `%ibeco_sellchest_count%` | Verkaufstruhe: heute übrig, Limit, verkauft (auch `_formatted`, `_short`), Zahl der Truhen | `%ibeco_sellchest_left_formatted%`<br>`%ibeco_sellchest_limit_formatted%`<br>`%ibeco_sellchest_sold_formatted%`<br>`%ibeco_sellchest_count%` → 1 |
+| `%ibeco_votes_total%` · `%ibeco_votes_streak%` · `%ibeco_votes_party%` · `%ibeco_votes_party_goal%` · `%ibeco_votes_party_left%` | Stimmen · Tage in Folge · gemeinsames Ziel: jetzt, Ziel, übrig | `%ibeco_votes_total%` → 12<br>`%ibeco_votes_streak%` → 3<br>`%ibeco_votes_party%` → 20<br>`%ibeco_votes_party_goal%` → 50<br>`%ibeco_votes_party_left%` → 30 |
+| `%ibeco_command_price_<command>%` · `%ibeco_autobalance%` | Preis eines Befehls · Einkommen nach Auto-Balance, % | `%ibeco_command_price_home%` → 50<br>`%ibeco_autobalance%` → 90 |
+| `%ibeco_jobs%` · `%ibeco_job_<job>_level%` · `%ibeco_job_<job>%` | Deine Berufe · Stufe im Beruf · `true`, wenn du ihn hast | `%ibeco_jobs%`<br>`%ibeco_job_miner_level%` → 4<br>`%ibeco_job_miner%` → true |
+| `%ibeco_booster%` · `%ibeco_booster_left%` · `%ibeco_booster_global%` · `%ibeco_booster_global_left%` · `%ibeco_booster_total%` | Dein Booster, Restzeit · der serverweite · Gesamtmultiplikator | `%ibeco_booster%` → x2<br>`%ibeco_booster_left%` → 40m<br>`%ibeco_booster_global%`<br>`%ibeco_booster_global_left%`<br>`%ibeco_booster_total%` → x2 |
+| `%ibeco_kit_<kit>%` · `%ibeco_kit_<kit>_ready%` | Wartezeit für das Kit · `true`/`false` | `%ibeco_kit_starter%` → 5h 20m<br>`%ibeco_kit_starter_ready%` → false |
+| `%ibeco_daily_next_milestone%` | Der nächste Tag mit Serienbonus | `%ibeco_daily_next_milestone%` → 7 |
+| `%ibeco_achievements_done%` · `%ibeco_achievements_total%` · `%ibeco_collections_done%` · `%ibeco_collections_total%` (`_<map>`) | Erreichte Erfolge und Gesamtzahl; Karte am Ende — diese Karte | `%ibeco_achievements_done%` → 4<br>`%ibeco_achievements_total%` → 10<br>`%ibeco_achievements_done_anarchy%`<br>`%ibeco_collections_done%` → 1<br>`%ibeco_collections_total%`<br>`%ibeco_collections_done_anarchy%` |
+| `%ibeco_title%` · `%ibeco_title_<map>%` | Der gewählte Titel | `%ibeco_title%`<br>`%ibeco_title_anarchy%` |
+| `%ibeco_contract_item%` · `_done` · `_amount` · `_percent` · `_time` · `_reward` · `_mine` (`_<map>`) | Der erste laufende Auftrag: Item, abgegeben, Menge, Prozent, Zeit, Belohnung, dein Anteil (`mine`) | `%ibeco_contract_item%`<br>`%ibeco_contract_done%`<br>`%ibeco_contract_amount%`<br>`%ibeco_contract_percent%`<br>`%ibeco_contract_time%`<br>`%ibeco_contract_reward%`<br>`%ibeco_contract_mine%`<br>`%ibeco_contract_percent_anarchy%` |
+| `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Live-Auktion: Los, Gebot, Führender, Zeit, Karte, Zeit bis zur nächsten | `%ibeco_live_auction_item%`<br>`%ibeco_live_auction_price%`<br>`%ibeco_live_auction_player%`<br>`%ibeco_live_auction_time%`<br>`%ibeco_live_auction_map%`<br>`%ibeco_live_auction_next%`<br>`%ibeco_live_auction_active%` |
+| `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Geld für Tag, Woche oder Monat: `in`, `out`, `net` (auch `_formatted`, `_short`) | `%ibeco_mystats_day_in%`<br>`%ibeco_mystats_day_out%`<br>`%ibeco_mystats_day_net%`<br>`%ibeco_mystats_week_in%`<br>`%ibeco_mystats_week_out%`<br>`%ibeco_mystats_week_net%`<br>`%ibeco_mystats_month_in%`<br>`%ibeco_mystats_month_out%`<br>`%ibeco_mystats_month_net%`<br>`%ibeco_mystats_week_net_formatted%` |
+| `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Datum des nächsten geplanten Wipes und die Zeit bis dahin | `%ibeco_wipe_date%`<br>`%ibeco_wipe_time%` → 5d 3h |
 
 Geld-Platzhalter akzeptieren auch `_formatted` und `_short` am Ende.
 
@@ -3647,6 +3649,8 @@ Nicht gezählt: dasselbe Opfer innerhalb von 30 Minuten, Spieler mit gleicher IP
 /topkills all server
 /halloffame all
 ```
+
+**[→ Hologramme für den ganzen Server (all)](#holo-all)**
 
 <a id="activity-rewards"></a>
 ### Preise für diese Tops
@@ -4233,8 +4237,10 @@ Kopiere den Befehl, stelle dich an die gewünschte Stelle und sende ihn. Nötig 
 ```
 /ibholo create kills-top                # du bist auf der Karte selbst: zeigt diese Karte
 /ibholo create kills-top anarchy        # du bist im Hub: Kartennamen am Ende anhängen
-/ibholo create kills-top all            # der ganze Server auf einmal (Tops für Geld, Kills, Spielzeit und Clans, Ruhmeshalle)
+/ibholo create kills-top all            # der ganze Server auf einmal, alle solchen Hologramme stehen unten
 ```
+
+**[→ Hologramme für den ganzen Server (all)](#holo-all)**
 
 Ersetze die Wörter in `<...>` durch eigene.
 
@@ -4297,6 +4303,47 @@ Ersetze die Wörter in `<...>` durch eigene.
 
 Vorlagen `shop-<Name>` entstehen von selbst für jeden benannten Shop in `shops/shop.yml`.
 
+<a id="holo-all"></a>
+### Hologramme für den ganzen Server (all)
+
+Schreibe `all` statt eines Kartennamens, und das Hologramm fasst alle Karten zusammen. Das sind alle Hologramme, die das können:
+
+**Geld**
+
+```
+/ibholo create top all                  # die Reichsten: Summe des Geldes auf allen Karten
+/ibholo create week all                 # wer diese Woche am meisten verdient hat
+/ibholo create day all                  # wer heute am meisten verdient hat
+/ibholo create tops all                 # blättert: gesamt, Woche, Tag
+/ibholo create top rubies               # Rubine gelten ohnehin für den ganzen Server, all ist nicht nötig
+```
+
+**Kills und Spielzeit**
+
+```
+/ibholo create kills-top all            # Kills: gesamt, Woche, Tag
+/ibholo create online-top all           # Spielzeit: gesamt, Woche, Tag
+```
+
+**Ruhmeshalle**
+
+```
+/ibholo create halloffame all           # wer in allen Saisons am häufigsten 1., 2. und 3. war
+```
+
+**Clans**
+
+```
+/ibholo create clans-top                # Clans nach Stufe, immer der ganze Server, all ist nicht nötig
+/ibholo create clans-money all          # die reichsten Clans
+/ibholo create clans-kills all          # Clans nach Kills
+/ibholo create clans-wins all           # Clans nach Kriegssiegen
+/ibholo create clans-fame all           # die besten Clans der letzten beendeten Saison, egal auf welcher Karte
+/ibholo create clan-wars all            # laufende Kriege auf allen Karten
+```
+
+Die übrigen Hologramme (Staatskasse, Lotterie, Mine, Quests, Auktion, Börse) gehören zu einer Karte: gib ihnen einen Kartennamen, nicht `all`.
+
 ### Knöpfe
 
 Ein Knopf öffnet ein Menü. Am Ende kann eine Karte stehen, z. B. `/ibholo create button auction:anarchy`.
@@ -4358,6 +4405,515 @@ Ein Knopf öffnet ein Menü. Am Ende kann eine Karte stehen, z. B. `/ibholo crea
 /ibholo text kills-top-1 title &6TOP    # eigener Titel
 /ibholo set kills-top-1 map anarchy     # Karte ändern
 /ibholo text kills-top-1 clear          # zurück zum Aussehen der Vorlage
+```
+
+---
+
+<a id="command-examples"></a>
+## 55. Alle Befehle mit Beispielen
+
+Kopiere einen Befehl und ändere Namen und Zahlen. Admin-Befehle brauchen OP oder das Recht aus dem nächsten Abschnitt.
+
+<a id="player-commands"></a>
+### Befehle für Spieler
+
+**Niemandem muss etwas gegeben werden:** All diese Befehle funktionieren sofort für jeden Spieler. Ist eine Funktion in `config.yml` aus, gibt es auch ihren Befehl nicht.
+
+**Geld**
+
+```
+/balance                      # wie viel Geld du hast
+/balance Steve                # wie viel ein anderer Spieler hat
+/pay Steve 100                # 100 senden
+/pay Steve 10 rubies          # eine andere Währung senden
+/pay                          # Spieler im Menü auswählen
+/payrequest Steve 500         # einen Spieler um Geld bitten
+/paytoggle                    # Überweisungen an dich sperren oder erlauben
+/history                      # woher das Geld kam und wohin es ging
+/mystats week                 # Einnahmen und Ausgaben einer Woche
+/baltop anarchy               # die Reichsten einer Karte
+/withdraw 1000                # Geld in eine Banknote umwandeln
+/coins withdraw 100           # Geld in Münzen umwandeln
+/exchange rubies dollars 10   # Währung umtauschen
+/mapmoney anarchy 500         # Geld auf eine andere Karte verschieben
+```
+
+**Bank und Kredite**
+
+```
+/bank                         # Bank öffnen
+/bank deposit 5000            # Geld einzahlen, Zinsen wachsen
+/bank withdraw all            # alles abheben
+/bank upgrade                 # nächste Bankstufe
+/loan take 1000               # Kredit aufnehmen
+/loan repay all               # Kredit zurückzahlen
+/termdeposit open week 5000   # Festgeld für 7 Tage mit höherem Zins
+/insurance buy 7              # Geld für 7 Tage versichern
+/lend Steve 1000 10 7         # 1000 zu 10 % für 7 Tage verleihen
+/account create home          # Gemeinschaftskonto namens home
+/account deposit home 500     # 500 darauf einzahlen
+```
+
+**Handel und Läden**
+
+```
+/trade Steve                   # sicherer Tausch von Items und Geld
+/sell hand                     # verkaufen, was du in der Hand hast
+/sell all                      # alles Verkäufliche verkaufen
+/worth diamond                 # was ein Item kostet
+/ah                            # Auktion öffnen
+/ah sell 500                   # Item in der Hand für 500 anbieten
+/ah bid 100                    # Versteigerung ab 100
+/ah search diamond             # Angebote suchen
+/mail                          # Items und Käufe abholen
+/mail send Steve Hi!           # Item in der Hand verschicken
+/orders create diamond 64 60   # 64 Diamanten zu je 60 kaufen
+/market buy diamond 10         # an der Börse kaufen
+/dmarket sell 50               # Item in der Hand für 50 Rubine anbieten
+/findshop diamond              # wo Spieler Diamanten verkaufen
+/myshops                       # deine Läden und ihr Bestand
+/donateshop                    # Spendenshop
+/sellchest buy                 # eine Truhe, die ihren Inhalt verkauft
+/sellwand buy                  # ein Stab, der den Inhalt einer Truhe verkauft
+```
+
+**Belohnungen und Aufgaben**
+
+```
+/daily                    # tägliche Belohnung
+/quests                   # Tages- und Wochenquests
+/pass                     # Saisonpass
+/achievements             # Erfolge und Titel
+/collections              # Item-Sets abgeben
+/contracts                # Aufgaben für den ganzen Server
+/jobs join miner          # Bergarbeiter werden
+/booster                  # Verdienst-Booster
+/ibkit starter            # Kit holen
+/ibcase keys              # deine Kistenschlüssel
+/vote                     # für den Server abstimmen
+/referral Steve           # sagen, wer dich eingeladen hat
+/promo CODE               # Promo-Code eingeben
+/goal give fountain 100   # für ein Serverziel spenden
+/events                   # welche Events laufen
+/toprewards               # Preise für die besten Verdiener
+```
+
+**Spiele**
+
+```
+/casino                  # alle Spiele in einem Menü
+/coinflip 100 heads      # 100 auf Kopf setzen
+/coinflip Steve 100      # einen Spieler herausfordern
+/jackpot 500             # in den gemeinsamen Topf einsteigen
+/rps Steve 100           # Schere, Stein, Papier
+/crash 100 2             # 100 setzen, bei x2 auszahlen
+/roulette red 100        # 100 auf Rot
+/mines 100 5             # ein Feld mit 5 Minen
+/tower 100 easy          # den Turm hinaufsteigen
+/blackjack 100           # Karten gegen den Dealer
+/lottery buy 5           # 5 Lotterielose
+/bid 1000                # Gebot in der Live-Auktion
+/bounty set Steve 1000   # Belohnung für den Kopf eines Spielers
+```
+
+**Eigenes Land**
+
+```
+/privat               # dein Privatgebiet im Menü
+/privat add Steve     # einen Freund hineinlassen
+/privat shield 2      # 2 Stunden Schild gegen Explosionen
+/privat clan chests   # Truhen für deinen Clan öffnen
+/phome 1              # Teleport zu Privatgebiet Nummer 1
+/realty               # Häuser zum Kauf und zur Miete
+```
+
+**Toplisten und Menüs**
+
+```
+/ibmenu                  # alle Funktionen in einem Menü
+/topkills week           # wer diese Woche am meisten getötet hat
+/toponline day anarchy   # wer heute am längsten auf Anarchy gespielt hat
+/halloffame all          # die Besten aller Saisons
+/cmdprices               # welche Befehle Geld kosten
+/subscriptions           # deine regelmäßigen Zahlungen
+```
+
+**Clan**
+
+```
+/clan create Wolves WOLF    # Clan gründen: Name und Tag
+/clan invite Steve          # Spieler einladen
+/clan join Wolves           # einem Clan beitreten
+/clan role Steve officer    # Rolle ändern
+/clan bank deposit 1000     # Geld in die Clan-Kasse legen
+/clan chest                 # das gemeinsame Lager
+/clan sethome               # Clan-Heim hier setzen
+/clan home                  # zum Clan-Heim gehen
+/clan tag                   # Aussehen des Tags
+/clan base                  # Clan-Basis
+/clan tasks                 # Aufgaben der Woche
+/clan boost                 # eine Stunde mehr Geld für alle
+/clan salary officer 5000   # Wochengehalt für Offiziere
+/clan bonus 500             # jedem Mitglied sofort 500
+/clan ally FOX              # Bündnis anbieten
+/clan war FOX 20000         # Krieg mit Einsatz
+/clan top wins all          # Clans nach Kriegssiegen
+/clan fame                  # Ruhmeshalle der Clans
+/cc Hi!                     # Nachricht an den Clan
+/ac Hi!                     # Nachricht an Clan und Verbündete
+/clan leave                 # Clan verlassen
+```
+
+<a id="admin-commands"></a>
+### Befehle für Admins
+
+**Erste Einrichtung**
+
+```
+/ibe setup               # Einrichtung per Maus, sieben Fragen
+/ibe editor              # Preise, Läden und Schalter in einem Menü
+/ibe language en         # Sprache des Plugins; auto: jeder Spieler seine eigene
+/ibe reload              # Änderungen in den Dateien übernehmen
+/ibe doctor              # Fehler in den Einstellungen finden
+/ibe info                # Version, Datenbank, Status
+/ibe backup              # Kopie der Kontostände anlegen
+/ibe backups             # Liste der Kopien
+/ibe update              # nach neuer Version suchen
+/ibe network             # welche Server des Netzwerks laufen
+/ibe import essentials   # Kontostände aus einem anderen Plugin übernehmen
+/ibe confirm             # Wipe, Import oder Wiederherstellung bestätigen
+```
+
+**Geld der Spieler**
+
+```
+/ibe menu                               # Spieler und Kontostände per Maus
+/eco give Steve 1000                    # Geld geben
+/eco give Steve 50 rubies               # andere Währung geben
+/eco give Steve 1000 dollars anarchy    # Geld auf einer bestimmten Karte geben
+/eco take Steve 500                     # Geld nehmen
+/eco set Steve 0                        # genauen Kontostand setzen
+/eco reset Steve                        # zurück auf den Startbetrag
+/eco history Steve                      # alle Vorgänge eines Spielers
+/eco undo 125                           # Vorgang Nummer 125 rückgängig machen
+/eco stats 7                            # Wirtschaft der letzten 7 Tage
+/ibe freeze Steve                       # Geld eines Verdächtigen einfrieren
+/ibe unfreeze Steve                     # wieder freigeben
+/ibe hide Steve                         # Spieler aus den Toplisten ausblenden
+/ibe startbalance dollars anarchy 500   # Startgeld neuer Spieler auf einer Karte
+/ibe reset dollars anarchy 0            # Geld einer Karte zurücksetzen
+/treasury                               # Staatskasse des Servers
+/treasury give Steve 1000               # aus der Staatskasse zahlen
+/dupecheck Steve                        # Wertsachen eines Spielers zählen
+ibtopup Steve 100 order-1               # Aufladung über Website oder Konsole
+```
+
+**In die Welt stellen**
+
+```
+/ibholo create top                 # Hologramm mit den Reichsten
+/ibholo templates                  # alle Arten von Hologrammen
+/ibholo delete top-1               # Hologramm entfernen
+/ibtrader presets                  # fertige Händler
+/ibtrader create ore ore-buyer     # Händler, der Erz ankauft
+/ibtrader holo all height 0.5      # Beschriftung aller Händler anheben
+/ibcase create box1 common         # Kiste auf dem Block, den du ansiehst
+/ibcase givekey Steve common 3     # 3 Schlüssel geben
+/ibstatue podium                   # Statuen der drei Reichsten
+/slots create slot1                # Spielautomat auf dem Block, den du ansiehst
+/ibmine wand                       # Stab zum Markieren einer Mine
+/ibmine create iron                # Mine im markierten Bereich
+/ibmine interval iron 30           # alle 30 Minuten auffüllen
+/realty add house1 sale 50000      # Region zum Verkauf stellen
+/clanadmin point create Center 6   # Eroberungspunkt, Radius 6
+```
+
+**Events und Geschenke**
+
+```
+/ibe open Steve bank           # einem Spieler ein Menü öffnen
+/ibkits give Steve starter     # Kit geben
+/booster give Steve x2 60      # x2-Booster für 60 Minuten
+/goal create fountain 100000   # Spendenaktion starten
+/contracts start random        # zufälligen Auftrag starten
+/bid start random              # Live-Auktion starten
+/lottery draw                  # Lotterie jetzt ziehen
+/toprewards payout week        # Wochenpreise jetzt auszahlen
+/pass addxp Steve 100          # Erfahrung für den Saisonpass
+/achievements reset Steve      # Erfolge eines Spielers neu beginnen
+/sellchest give Steve          # Verkaufstruhe geben
+/sellwand give Steve 0         # Stab ohne Begrenzung
+/vote test Steve               # Abstimmungsbelohnung testen
+/autobalance                   # Bericht des Autobalance
+```
+
+**Ordnung auf dem Server**
+
+```
+/privat list Steve            # Privatgebiete eines Spielers
+/privat delete                # Privatgebiet löschen, in dem du stehst
+/privat cleanup 180           # Gebiete von seit 180 Tagen Abwesenden
+/realty free house1           # Besitzer ausweisen
+/ah admin list Steve          # Angebote eines Spielers
+/ah admin remove 15           # Angebot Nummer 15 entfernen
+/loan forgive Steve           # Kredit erlassen
+/clanadmin info WOLF          # alles über einen Clan
+/clanadmin freeze WOLF        # Clan-Kasse einfrieren
+/clanadmin base WOLF remove   # Clan-Basis entfernen
+/clanadmin spy                # Clan-Chats mitlesen
+/ibmenus list                 # deine eigenen Menüs
+```
+
+---
+
+<a id="all-permissions"></a>
+## 56. Alle Rechte: wer hat was
+
+Normale Spieler haben bereits alles Nötige. Rechte vergibst du, wenn du mehr erlauben oder einen Befehl wegnehmen willst. Mit LuckPerms:
+
+```
+/lp group vip permission set ibeconomy.daily.vip true             # einem Rang ein Recht geben
+/lp group default permission set ibeconomy.casino false           # allen einen Befehl wegnehmen
+/lp user Steve permission set ibeconomy.holo true                 # einem einzelnen Spieler ein Recht geben
+```
+
+**Haben alle sofort, nichts zu vergeben**
+
+| Recht | Befehl |
+|---|---|
+| `ibeconomy.balance` | `/balance` |
+| `ibeconomy.balance.others` | `/balance <player>` |
+| `ibeconomy.pay` | `/pay` |
+| `ibeconomy.baltop` | `/baltop` |
+| `ibeconomy.paytoggle` | `/paytoggle` |
+| `ibeconomy.banknote` | `/withdraw` |
+| `ibeconomy.bank` | `/bank` |
+| `ibeconomy.exchange` | `/exchange` |
+| `ibeconomy.payrequest` | `/payrequest` |
+| `ibeconomy.history` | `/history` |
+| `ibeconomy.account` | `/account` |
+| `ibeconomy.banknote.personal` | `/withdraw <amount> [currency] <player>` |
+| `ibeconomy.loan` | `/loan` |
+| `ibeconomy.termdeposit` | `/termdeposit` |
+| `ibeconomy.menu` | `/ibmenu` |
+| `ibeconomy.daily` | `/daily` |
+| `ibeconomy.lottery` | `/lottery` |
+| `ibeconomy.bounty` | `/bounty` |
+| `ibeconomy.casino` | `/casino` |
+| `ibeconomy.casino.coinflip` | `/coinflip` |
+| `ibeconomy.casino.jackpot` | `/jackpot` |
+| `ibeconomy.casino.rps` | `/rps` |
+| `ibeconomy.casino.crash` | `/crash` |
+| `ibeconomy.casino.roulette` | `/roulette` |
+| `ibeconomy.casino.mines` | `/mines` |
+| `ibeconomy.casino.tower` | `/tower` |
+| `ibeconomy.casino.blackjack` | `/blackjack` |
+| `ibeconomy.casino.slots` | `/slots` |
+| `ibeconomy.coinflip` | `/coinflip` |
+| `ibeconomy.sell` | `/sell` |
+| `ibeconomy.worth` | `/worth` |
+| `ibeconomy.shop` | `/donateshop` |
+| `ibeconomy.subscriptions` | `/subscriptions` |
+| `ibeconomy.coins` | `/coins` |
+| `ibeconomy.clanbank` | `/clanbank` |
+| `ibeconomy.trade` | `/trade` |
+| `ibeconomy.trader.use` | Mit NPC-Händlern handeln |
+| `ibeconomy.case.use` | Kisten öffnen |
+| `ibeconomy.sign.use` | Shop-Schilder benutzen |
+| `ibeconomy.sign.create.trade` | Eigenes `[Trade]`-Schild erstellen |
+| `ibeconomy.halloffame` | `/halloffame` |
+| `ibeconomy.mapmoney` | `/mapmoney` |
+| `ibeconomy.realty` | `/realty` |
+| `ibeconomy.realty.tp` | `/realty tp <region>` |
+| `ibeconomy.earn` | `earnings` |
+| `ibeconomy.goal` | `/goal` |
+| `ibeconomy.referral` | `/referral` |
+| `ibeconomy.insurance` | `/insurance` |
+| `ibeconomy.lend` | `/lend` |
+| `ibeconomy.promo` | `/promo` |
+| `ibeconomy.toprewards` | `/toprewards` |
+| `ibeconomy.privat` | `/privat` |
+| `ibeconomy.privat.home` | `/phome` |
+| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
+| `ibeconomy.dmarket` | `/dmarket` |
+| `ibeconomy.playertops` | `/topkills` · `/toponline` |
+| `ibeconomy.orders` | `/orders` |
+| `ibeconomy.market` | `/market` |
+| `ibeconomy.findshop` | `/findshop` · `/myshops` |
+| `ibeconomy.sellchest` | `/sellchest` · `/sellwand` |
+| `ibeconomy.commandcost.list` | `/cmdprices` |
+| `ibeconomy.vote` | `/vote` |
+| `ibeconomy.achievements` | `/achievements` |
+| `ibeconomy.collections` | `/collections` |
+| `ibeconomy.contracts` | `/contracts` |
+| `ibeconomy.auction.live` | `/bid` |
+| `ibeconomy.mystats` | `/mystats` |
+| `ibeconomy.quests` | `/quests` |
+| `ibeconomy.pass` | `/pass` |
+| `ibeconomy.jobs` | `/jobs` |
+| `ibeconomy.kit` | `/ibkit` |
+| `ibeconomy.booster` | `/booster` |
+| `ibeconomy.events` | `/events` |
+
+**Hat OP. Für einen Moderator nutze die Befehle oben**
+
+| Recht | Befehl |
+|---|---|
+| `ibeconomy.bypass.playtime` | Darf Geld vor `pay.min-playtime-minutes` senden |
+| `ibeconomy.pay.all` | `/pay * <amount>` |
+| `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
+| `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.protection.alerts` | Schutz-Warnungen erhalten |
+| `ibeconomy.eco.undo` | `/eco undo <id>` |
+| `ibeconomy.eco.stats` | `/eco stats [days]` |
+| `ibeconomy.treasury` | `/treasury` |
+| `ibeconomy.treasury.manage` | `/treasury give\|take\|add` |
+| `ibeconomy.loan.admin` | `/loan info\|forgive <player>` |
+| `ibeconomy.lottery.admin` | `/lottery draw` |
+| `ibeconomy.open` | `/ibeconomy open <player> <menu>` |
+| `ibeconomy.holo` | `/ibholo` |
+| `ibeconomy.trader.admin` | `/ibtrader` |
+| `ibeconomy.case.admin` | `/ibcase` |
+| `ibeconomy.casino.admin` | `/slots create\|delete` |
+| `ibeconomy.update.notify` | Beim Betreten über eine neue IB-Economy-Version informiert |
+| `ibeconomy.sign.create.buy` | `[Buy]` |
+| `ibeconomy.sign.create.sell` | `[Sell]` |
+| `ibeconomy.sign.create.sellall` | `[SellAll]`-Schilder erstellen (alles mit einem Klick verkaufen) |
+| `ibeconomy.sign.admin` | Fremde Shop-Kisten und -Schilder öffnen und abbauen |
+| `ibeconomy.realty.admin` | `/realty add\|remove\|free\|cleanup` |
+| `ibeconomy.mine.admin` | `/ibmine` |
+| `ibeconomy.goal.admin` | `/goal reset <goal>` |
+| `ibeconomy.toprewards.admin` | `/toprewards payout` |
+| `ibeconomy.privat.admin` | `/privat give\|delete\|list <player>\|cleanup` |
+| `ibeconomy.auction.admin` | `/ah admin list\|remove\|clear` · `/bid start\|stop` |
+| `ibeconomy.clan.admin` | `/clanadmin` |
+| `ibeconomy.contracts.admin` | `/contracts start\|stop` |
+| `ibeconomy.achievements.admin` | `/achievements reset` |
+| `ibeconomy.mystats.others` | `/mystats <player>` |
+| `ibeconomy.orders.admin` | Fremde Gesuche schließen |
+| `ibeconomy.findshop.teleport` | Teleport zu einem Laden aus `/findshop` |
+| `ibeconomy.sellchest.admin` | Jede Verkaufstruhe geben, öffnen und abbauen |
+| `ibeconomy.vote.admin` | `/vote test` |
+| `ibeconomy.autobalance` | `/autobalance` |
+| `ibeconomy.dupewatch` | `/dupecheck` |
+| `ibeconomy.pass.admin` | `/pass addxp` |
+| `ibeconomy.menus.admin` | `/ibmenus` |
+| `ibeconomy.statues.admin` | `/ibstatue` |
+| `ibeconomy.kits.admin` | `/ibkits` |
+| `ibeconomy.booster.admin` | `/booster give\|clear` |
+| `ibeconomy.admin` | `/ibeconomy` |
+| `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.sellwand.use` | `/sellwand` |
+
+**Hat niemand. Gib sie den Rängen selbst**
+
+| Recht | Was es bringt |
+|---|---|
+| `ibeconomy.protection.bypass` | Wird nie automatisch eingefroren |
+| `ibeconomy.bypass.tax` | Keine Überweisungsgebühr |
+| `ibeconomy.bypass.cooldown` | Keine Wartezeit zwischen Überweisungen |
+| `ibeconomy.top.exempt` | Nie in der Bestenliste |
+| `ibeconomy.tax.exempt` | Keine Vermögenssteuer |
+| `ibeconomy.deathloss.exempt` | Kein Geldverlust beim Tod |
+| `ibeconomy.bounty.exempt` | Kein Kopfgeld möglich |
+| `ibeconomy.bypass.paylimit` | Kein tägliches Überweisungslimit |
+| `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | Multiplikatoren der täglichen Belohnung (`daily.multipliers`, beliebige Rechte möglich) |
+| `ibeconomy.trader.remote` | 1.4.8: Händler per Menü-Button öffnen, ohne zum NPC zu gehen (`…remote.<Laden>` — ein Laden) |
+| `ibeconomy.casino.unlimited` | Kein Tageslimit im Casino |
+| `ibeconomy.jobs.vip` | Mehr Berufe gleichzeitig |
+| `ibeconomy.dupewatch.bypass` | Wird von der Dupe-Überwachung nicht geprüft |
+| `ibeconomy.topup` | `ibtopup` von einem Spieler (nur mit `donations.console-only: false`); die Konsole braucht es nie |
+| `ibeconomy.privat.unlimited` · `ibeconomy.privat.limit.<n>` | mehr Grundstücke: `privat.limit.5` — 5 pro Karte |
+| Jedes Recht aus `playtime-rewards.rewards.<name>.permission` (Beispiel `ibeconomy.reward.vip`) | Diese Spielzeit-Belohnung (bei `mode: best` gewinnt die größte) |
+| `ibeconomy.earn.vip` | Bonus auf Geld für Mobs und Erz (`earnings.vip-bonus-percent`) |
+| `ibeconomy.alts.bypass` | Wird vom Zweitkonten-Schutz nicht geprüft |
+| `ibeconomy.realty.unlimited` | Kein Limit für Regionen |
+| `ibeconomy.referral.late` | `/referral` nach `claim-within-minutes` |
+| `ibeconomy.commandcost.bypass` · `ibeconomy.commandcost.free.<command>` | Alle Befehle kostenlos · ein Befehl kostenlos |
+
+---
+
+<a id="where-placeholders"></a>
+## 57. Platzhalter und Tags: wohin damit
+
+Ein Platzhalter ist ein Wort wie `%ibeco_balance_short%`. Das Spiel zeigt stattdessen eine Zahl oder einen Text. PlaceholderAPI muss installiert sein; seine Platzhalter fügt das Plugin selbst hinzu.
+
+| Wo es erscheint | Wohin schreiben | Danach |
+|---|---|---|
+| Name im TAB und über dem Kopf | `plugins/TAB/groups.yml`: `tabprefix`, `tagprefix`, `tabsuffix`, `tagsuffix` | `/tab reload` |
+| Anzeigetafel rechts | `plugins/TAB/config.yml`: `scoreboard` | `/tab reload` |
+| Text über und unter der Spielerliste | `plugins/TAB/config.yml`: `header-footer` | `/tab reload` |
+| Chat mit CMI | `plugins/CMI/Settings/Chat.yml`: `GeneralFormat`, `GroupFormat` | `/cmi reload` |
+| eigenes Hologramm | `/ibholo create info1 custom`<br>`/ibholo text info1 add &7Online: &a%ibeco_online%` | — |
+| eigenes Menü | `plugins/IBEconomy/menus/*.yml`: `title`, `name`, `lore` | `/ibmenus reload` |
+
+**Prüfung im Spiel:** Der Befehl zeigt, was der Spieler sieht. Siehst du den Platzhalter selbst, steckt ein Fehler darin, PlaceholderAPI fehlt oder die Funktion ist in `config.yml` aus.
+
+```
+/papi parse me %ibeco_balance_short%
+```
+
+Alle Platzhalter ausgeschrieben und mit Beispielen stehen [in der Liste](#all-placeholders).
+
+<a id="name-tags"></a>
+### Für den Namen
+
+| | | |
+|---|---|---|
+| `%ibeco_clan_tag_%` | [WOLF] | Clan-Tag in seinen Farben, mit Leerzeichen dahinter |
+| `%ibeco_clan_tag%` | [WOLF] | dasselbe ohne Leerzeichen |
+| `%ibeco_clan_tag_plain%` | WOLF | Tag ohne Farben |
+| `%ibeco_title%` |  | Erfolgstitel, den der Spieler gewählt hat |
+
+Alle 29 Clan-Tag-Stile mit Codes stehen [hier](#clan-tags), Schritt für Schritt für TAB und Chat [hier](#clan-tab-chat).
+
+**Beispiel.** Rang, Clan, Name und Titel im TAB:
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tagprefix: "%luckperms-prefix%%ibeco_clan_tag_%"
+  tabsuffix: " %ibeco_title%"
+```
+
+<a id="hologram-tags"></a>
+### Tags für Hologramme
+
+Sie wirken nur in Hologrammen: in `/ibholo text` und in `holograms/holograms-templates.yml`.
+
+| | |
+|---|---|
+| `{line}` | Trennlinie |
+| `{map}` | Karte des Hologramms |
+| `{player}` | Spielername, für persönliche Hologramme |
+| `{online}` | wie viele Spieler online sind |
+| `{balances}` | Geld des Spielers auf jeder Karte, für persönliche Hologramme |
+| `{rows:top}` · `{rows:week}` · `{rows:day}` | die Reichsten; wer in Woche oder Tag am meisten verdient hat |
+| `{clans:level:10}` · `{clans:money:10}` · `{clans:kills:10}` · `{clans:wins:10}` | die zehn besten Clans |
+| `{clans:fame:3}` · `{clanwars:5}` | Ruhmeshalle der Clans; laufende Kriege |
+| `{stats:kills-week:10}` · `{stats:online-day:10}` | Top der Kills und der Spielzeit |
+| `{bounties:5}` · `{orders:5}` · `{market:5}` | höchste Kopfgelder, beste Kaufaufträge, Börsenpreise |
+| `{treasury}` · `{total}` · `{richest}` · `{earned-today}` | Staatskasse, alles Geld, der Reichste, heute verdient |
+| `{prizes:week}` · `{rates}` | Preise der Woche; Wechselkurse |
+| `{countdown}` | Zeit bis zum Event |
+| `{bar:40}` · `{bar:3/10}` | Fortschrittsbalken |
+| `{if:%ibeco_daily_ready%?Yes\|No}` | der eine oder der andere Text |
+| `{t:ht-top-title}` | Text aus der Sprachdatei |
+| `{anim:shimmer,#FFD36E,#FFFFFF,bold:TEXT}` | ein Glanz läuft über den Text |
+| `{anim:gradient,#34D399,#60A5FA:TEXT}` | zwei fließende Farben |
+| `{anim:wave,#C084FC,#F0ABFC:TEXT}` | Welle |
+| `{anim:rainbow:TEXT}` | Regenbogen |
+| `{anim:pulse,#8B0000,#FF3B3B:TEXT}` | pulsieren |
+| `{anim:blink,&a:TEXT}` | blinken |
+| `{anim:type:TEXT}` | Schreibmaschine |
+| `{anim:scroll:TEXT}` | Laufschrift |
+| `&a` · `&l` · `&#FF8800` | Farbe, fett, beliebige Farbe per Code |
+
+```
+/ibholo create sign1 custom
+/ibholo text sign1 title {anim:shimmer,#FFD36E,#FFFFFF,bold:SURVIVAL}
+/ibholo text sign1 add {line}\n&7Online: &a%ibeco_online_survival%
 ```
 
 ---
