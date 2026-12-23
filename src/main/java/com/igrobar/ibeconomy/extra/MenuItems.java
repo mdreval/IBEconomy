@@ -278,8 +278,13 @@ public final class MenuItems extends Feature implements Listener {
             // клик по предмету в инвентаре тоже открывает меню / clicking the item in the inventory opens the menu too
             String id = this.idOf(event.getCurrentItem());
             if (id != null && event.getWhoClicked() instanceof Player player && this.config.getBoolean("open-from-inventory", true)) {
-                player.closeInventory();
-                this.use(player, id);
+                // не внутри клика, иначе при Shift предмет может раздвоиться / not inside the click, or the item may double on Shift
+                this.plugin.tasks().playerLater(player, () -> {
+                    if (player.isOnline()) {
+                        player.closeInventory();
+                        this.use(player, id);
+                    }
+                }, 1L);
             }
         }
     }

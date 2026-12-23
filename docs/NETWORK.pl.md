@@ -229,6 +229,7 @@ Hologramy w hubie dla map z innych serwerów stawia się jak zwykle:
 | Lokaty, kredyty, loteria, cele, zadania, osiągnięcia | Kopalnie |
 | Zamrożeni gracze, wiadomości do gracza na innym serwerze | Ekwipunki (plugin ich nie rusza) |
 | Klany, ich bank, magazyn i tagi | |
+| Bazy klanów, zadania, wzmacniacze, wojny, sojusze, punkty (płacone i liczone raz) | |
 
 <a id="safety"></a>
 ## 10. Bezpieczeństwo

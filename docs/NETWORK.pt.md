@@ -229,6 +229,7 @@ Hologramas no hub para mapas de outros servidores são criados como sempre:
 | Depósitos, empréstimos, loteria, metas, missões, conquistas | Minas |
 | Jogadores congelados, mensagens a jogador em outro servidor | Inventários (o plugin não mexe neles) |
 | Clãs, seu banco, depósito e tags | |
+| Bases, tarefas, reforços, guerras, alianças e pontos dos clãs (pagos e contados uma vez) | |
 
 <a id="safety"></a>
 ## 10. Segurança

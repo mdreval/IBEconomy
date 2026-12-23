@@ -229,6 +229,7 @@ Başka sunuculardaki haritalar için hub hologramları her zamanki gibi kurulur:
 | Mevduat, kredi, piyango, hedefler, görevler, başarımlar | Madenler |
 | Dondurulan oyuncular, başka sunucudaki oyuncuya mesaj | Envanterler (eklenti dokunmaz) |
 | Klanlar, kasaları, depoları ve etiketleri | |
+| Klan üsleri, görevler, güçlendiriciler, savaşlar, ittifaklar, noktalar (bir kez ödenir ve sayılır) | |
 
 <a id="safety"></a>
 ## 10. Güvenlik

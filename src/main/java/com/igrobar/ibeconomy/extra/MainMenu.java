@@ -242,6 +242,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
     @org.bukkit.event.EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
         this.from.remove(event.getPlayer().getUniqueId());
+        this.asked.remove(event.getPlayer().getUniqueId());
     }
 
     /**
@@ -435,6 +436,60 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         return this.enabled() && this.config.getBoolean("dialog-screens", true) && this.useDialog(player);
     }
 
+    // ------------------------------------------------------------------ 1.5.3: a question in a window
+
+    /** Заданный в окне вопрос: ответ годится один раз и только этому игроку. / A question asked in a window: one answer, this player only. */
+    private record Asked(String token, int fields, java.util.function.Consumer<String[]> action, Runnable back, long until) {
+    }
+
+    /** Знак между полями в команде ответа. / The sign between fields in the answer command. */
+    private static final String SPLIT = "\u241E";
+    private final java.util.Map<UUID, Asked> asked = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Окна ввода для кланов: menu.clan-dialogs. / Input windows for clans. */
+    boolean clanDialogs(Player player) {
+        // style: dialog на старом сервере окон не даёт — тогда сразу чат / style: dialog can't make windows on an old server — chat at once
+        return this.config.getBoolean("clan-dialogs", true) && this.dialogs(player) && serverDialogs(minecraftVersion());
+    }
+
+    /**
+     * Спросить в окне: поля inputs с ключами f0, f1…; ответ получает action (в потоке игрока), «Назад» — back.
+     * Окно не показалось — fallback (вопрос в чате).
+     * Ask in a window: fields f0, f1…; action gets the answer (on the player's thread), Back runs back. No window — fallback (chat).
+     */
+    void ask(Player player, String title, String body, List<JsonObject> inputs, Runnable back, java.util.function.Consumer<String[]> action, Runnable fallback) {
+        String token = Long.toString(java.util.concurrent.ThreadLocalRandom.current().nextLong(Long.MAX_VALUE), 36);
+        UUID uuid = player.getUniqueId();
+        this.asked.put(uuid, new Asked(token, inputs.size(), action, back, System.currentTimeMillis() + 600_000L));
+        StringBuilder template = new StringBuilder(this.label()).append(" answer ").append(token).append(' ');
+        for (int i = 0; i < inputs.size(); i++) {
+            template.append(i == 0 ? "" : SPLIT).append("$(f").append(i).append(')');
+        }
+        this.formWindow(player, title, body, inputs, template.toString(), this.label() + " back " + token, () -> {
+            this.asked.remove(uuid);
+            fallback.run();
+        });
+    }
+
+    private void answered(Player player, String[] args, boolean back) {
+        Asked question = args.length < 2 ? null : this.asked.get(player.getUniqueId());
+        if (question == null || !question.token().equals(args[1]) || !this.asked.remove(player.getUniqueId(), question)
+                || question.until() < System.currentTimeMillis()) {
+            return;
+        }
+        if (back) {
+            question.back().run();
+            return;
+        }
+        // игра экранирует кавычки и \ в полях / the game escapes quotes and \ in the fields
+        String text = String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length)).replaceAll("\\\\(.)", "$1");
+        String[] values = java.util.Arrays.copyOf(text.split(SPLIT, -1), question.fields());
+        for (int i = 0; i < values.length; i++) {
+            values[i] = values[i] == null ? "" : values[i].trim();
+        }
+        question.action().accept(values);
+    }
+
     /** Команда меню (для кнопки «Назад»). / The menu command (for the Back button). */
     String menuCommand() {
         return this.label();
@@ -454,14 +509,18 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
     }
 
     static JsonObject textInput(String key, String label, String initial) {
+        return textInput(key, label, initial, 48);
+    }
+
+    static JsonObject textInput(String key, String label, String initial, int length) {
         JsonObject input = new JsonObject();
         input.addProperty("type", "minecraft:text");
         input.addProperty("key", key);
         input.add("label", component(label));
         input.addProperty("width", 200);
-        input.addProperty("max_length", 48);
+        input.addProperty("max_length", length);
         if (initial != null && !initial.isEmpty()) {
-            input.addProperty("initial", initial);
+            input.addProperty("initial", initial.length() > length ? initial.substring(0, length) : initial);
         }
         return input;
     }
@@ -514,6 +573,10 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
 
     /** Окно с полями и кнопкой «Подтвердить» (template — команда с $(ключ)). / A form window. */
     void formWindow(Player player, String title, String body, List<JsonObject> inputs, String template, String back) {
+        this.formWindow(player, title, body, inputs, template, back, () -> { });
+    }
+
+    private void formWindow(Player player, String title, String body, List<JsonObject> inputs, String template, String back, Runnable fallback) {
         JsonObject dialog = new JsonObject();
         dialog.addProperty("type", "minecraft:confirmation");
         dialog.add("title", component(title));
@@ -527,7 +590,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         dialog.add("inputs", list);
         dialog.add("yes", this.templateButton(this.plugin.lang().get(player, "menu-confirm"), template));
         dialog.add("no", this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(back), 150));
-        this.show(player, new GsonBuilder().disableHtmlEscaping().create().toJson(dialog), () -> { });
+        this.show(player, new GsonBuilder().disableHtmlEscaping().create().toJson(dialog), fallback);
     }
 
     /**
@@ -880,6 +943,8 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
                             this.send(sender, "menu-unknown-button", "%button%", args.length < 2 ? "" : args[1]);
                         }
                     }
+                    case "answer" -> menu.answered(player, args, false);
+                    case "back" -> menu.answered(player, args, true);
                     case "open" -> {
                         // окно функции, если есть, иначе обычное действие / the feature's window, otherwise the normal action
                         if (args.length >= 2 && !DialogScreens.open(this.plugin, player, args[1]) && !Actions.run(this.plugin, player, args[1])) {

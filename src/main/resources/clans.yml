@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy — кланы / clans (1.5.2)
+#  IB Economy — кланы / clans (1.5.2, 1.5.3)
 # ============================================================================
 # Включить или выключить кланы целиком: config.yml → clan-system.enabled или /ibe editor → Функции → Кланы.
 # Здесь — все подробные настройки. После правок: /ibe reload.
@@ -38,16 +38,18 @@ invite-hours: 48
 
 # ---------------------------------------------------------------- роли / roles
 # Права: vault — менять вещи на складе, invite — приглашать и принимать, kick — выгонять младших, withdraw — снимать деньги,
-#   sethome — ставить дом, settings — настройки клана, roles — менять роли младших. Лидер может всё.
+#   sethome — ставить дом, settings — настройки клана, roles — менять роли младших,
+#   upgrade — база, усилители, зарплаты, союзы и войны (1.5.3). Лидер может всё.
 # withdraw-per-day — сколько снять за день на каждой карте (-1 — без лимита).
 # Лидер может поменять названия, права и лимиты для своего клана в меню.
 # Permissions: vault — move items in the storage, invite — invite and accept, kick — kick lower roles, withdraw — take money,
-#   sethome — set the home, settings — clan settings, roles — change lower roles. The leader can do everything.
+#   sethome — set the home, settings — clan settings, roles — change lower roles,
+#   upgrade — the base, boosters, salaries, alliances and wars (1.5.3). The leader can do everything.
 # withdraw-per-day — how much can be taken per day on every map (-1 — no limit).
 # A leader can change names, permissions and limits for their own clan in the menu.
 roles:
   deputy:
-    perms: [vault, invite, kick, withdraw, sethome, settings, roles]
+    perms: [vault, invite, kick, withdraw, sethome, settings, roles, upgrade]
     withdraw-per-day: 50000
   officer:
     perms: [vault, invite, kick, withdraw]
@@ -210,3 +212,151 @@ inactive:
   leader-days: 30
   # никто не заходит столько дней — клан распускается (0 — никогда) / nobody plays — the clan is disbanded (0 — never)
   disband-days: 0
+
+# ============================================================================
+#  1.5.3: база, задания, усилители, зарплаты, союзы, войны, точки
+#  1.5.3: base, tasks, boosters, salaries, alliances, wars, points
+# ============================================================================
+# Каждую часть можно выключить: config.yml → clan-system.<часть>.enabled или /ibe editor → Функции.
+# Each part has its own switch: config.yml → clan-system.<part>.enabled or /ibe editor → Features.
+
+# ---------------------------------------------------------------- база: «Сердце клана» / the base: the Heart of the Clan
+# /clan base. Один блок на карту, покупается за деньги казны этой карты. Нужен WorldGuard 7. На disabled-maps базы нет.
+# raid-maps — карты, где базу можно взорвать. На остальных картах сломать её нельзя, щита и ремонта в меню там нет.
+# Если карты anarchy нет, а есть anarchy1 и anarchy2, плагин узнает их по слову. То же в wars.maps и points.maps.
+# levels: size — сторона, hp — прочность (только raid-maps), price — цена уровня, upkeep — содержание в день.
+# grace-days — сколько дней база защищена, если в казне нет денег. Потом защита выключается, постройки остаются.
+# /clan base. One block per map, bought with that map's bank money. Needs WorldGuard 7. No base on disabled-maps.
+# raid-maps — maps where a base can be blown up. On other maps it can't be destroyed, the menu has no shield and repair there.
+# No map called anarchy but anarchy1 and anarchy2? The plugin finds them by the word. The same in wars.maps and points.maps.
+# levels: size — side length, hp — durability (raid-maps only), price — price of the level, upkeep — cost per day.
+# grace-days — days the base stays protected with an empty bank. After that protection is off, buildings stay.
+base:
+  block: LODESTONE
+  raid-maps: [anarchy]
+  # true — «вход только клану» и на raid-maps (тогда врагам не дойти до Сердца) / true — "clan only" entry on raid-maps too (enemies can't reach the Heart then)
+  closed-on-raid-maps: false
+  # true — на raid-maps PvP на базе включён всегда, чтобы отвечать рейдерам; кнопки PvP там нет
+  # true — on raid-maps PvP on a base is always on, so raiders can be fought; there is no PvP button there
+  pvp-on-raid-maps: true
+  levels:
+    - {size: 31, hp: 10, price: 250000, upkeep: 5000}
+    - {size: 41, hp: 15, price: 500000, upkeep: 8000}
+    - {size: 51, hp: 20, price: 1000000, upkeep: 12000}
+    - {size: 61, hp: 25, price: 2000000, upkeep: 20000}
+  grace-days: 7
+  # регион WorldGuard: приоритет (спавну и хабу дайте такой же или выше) / the WorldGuard region's priority
+  priority: 10
+  # после разрушения новую базу на карте нельзя ставить, часов / hours before a new base after destruction
+  destroyed-hours: 24
+  # чем ранят Сердце и с какого расстояния / what damages the Heart and from what distance
+  damaged-by: [TNT, PRIMED_TNT, TNT_MINECART, MINECART_TNT, CREEPER, END_CRYSTAL, ENDER_CRYSTAL, WITHER, WITHER_SKULL, FIREBALL, BLOCK]
+  damage-radius: 4.0
+  # урон, когда никого из клана нет в сети (0.5 — вдвое меньше) / damage while nobody of the clan is online (0.5 — half)
+  offline-damage: 0.5
+  raid-seconds: 120
+  repair-price: 10000
+  # Щит от взрывов за деньги казны. Два режима:
+  #   parts  — частями: max-hours часов щита на каждые refill-hours часов, берите хоть по часу, включённый щит можно продлить.
+  #            Отсчёт refill-hours идёт с первой покупки.
+  #   strict — строго: одна покупка (до max-hours часов), потом пауза cooldown-hours после конца щита.
+  # В обоих режимах щит не может идти подряд дольше max-hours: нужен перерыв min-pause-hours.
+  # Пример «12 часов щит, 8 часов пауза, снова 12»: mode: strict, max-hours: 12, cooldown-hours: 8.
+  # A shield against explosions for bank money. Two modes:
+  #   parts  — in parts: max-hours of shield per refill-hours, even one hour at a time, a working shield can be prolonged.
+  #            refill-hours are counted from the first purchase.
+  #   strict — one purchase (up to max-hours), then a pause of cooldown-hours after the shield ends.
+  # In both modes a shield can't last longer than max-hours in a row: a break of min-pause-hours is needed.
+  # Example "12 hours of shield, 8 hours of pause, 12 again": mode: strict, max-hours: 12, cooldown-hours: 8.
+  shield:
+    mode: parts
+    price-per-hour: 5000
+    max-hours: 12
+    # только parts: через сколько часов после первой покупки запас снова полный / parts only: hours after the first purchase until the budget is full again
+    refill-hours: 24
+    # только strict: пауза после конца щита / strict only: the pause after the shield ends
+    cooldown-hours: 24
+    # оба режима: самый короткий перерыв после max-hours подряд (в strict — после любого щита) / both modes: the shortest break after max-hours in a row (strict: after any shield)
+    min-pause-hours: 3
+    # true — пока щит включён, чужих на базу не пускает стена (рядом видны частицы) / true — while the shield is on, a wall keeps strangers out (particles show it)
+    closes-entry: true
+  # бегущая надпись над базой, цена в рубинах клана / a running label above the base, price in clan rubies
+  animated-label-price: 150
+
+# ---------------------------------------------------------------- задания клана / clan tasks
+# Каждую неделю на каждой карте свои задания, прогресс общий на весь клан. Награда — деньги в казну карты и опыт клану.
+# type: sell-money, sell-items, mine, kill, player-kill, quest, online (минуты), case-open, auction-sell, auction-buy, casino-play, daily.
+# Every week every map gets its own tasks, the progress is shared by the clan. Rewards: money to the map's bank and clan XP.
+tasks:
+  per-week: 3
+  list:
+    - {type: sell-money, amount: 100000, money: 20000, xp: 150}
+    - {type: kill, amount: 300, money: 10000, xp: 100}
+    - {type: mine, amount: 500, money: 10000, xp: 100}
+    - {type: quest, amount: 20, money: 15000, xp: 150}
+    - {type: online, amount: 1800, money: 10000, xp: 100}
+    - {type: player-kill, amount: 15, money: 15000, xp: 150, maps: [anarchy]}
+    - {type: auction-sell, amount: 20, money: 10000, xp: 100}
+    - {type: daily, amount: 15, money: 8000, xp: 80}
+
+# ---------------------------------------------------------------- усилители клана / clan boosters
+# Больше денег всему клану на этой карте: мобы, руда, /sell, работы. currency: "" — из казны карты, rubies — рубины клана.
+# More money for the whole clan on this map: mobs, ores, /sell, jobs. currency: "" — the map's bank, rubies — clan rubies.
+boosters:
+  max-hours: 24
+  list:
+    small: {multiplier: 1.25, minutes: 60, price: 20000, currency: "", icon: GLASS_BOTTLE}
+    big: {multiplier: 1.5, minutes: 60, price: 50000, currency: "", icon: HONEY_BOTTLE}
+    rubies: {multiplier: 1.5, minutes: 60, price: 60, currency: rubies, icon: DRAGON_BREATH}
+
+# ---------------------------------------------------------------- зарплаты / salaries
+# Лидер ставит зарплату роли, платится из казны карты раз в every-days дней. Не получает тот, кого не было away-days дней.
+# The leader sets a salary for a role, paid from the map's bank every every-days days. Members away for away-days get nothing.
+salaries:
+  every-days: 7
+  max: 50000
+  away-days: 7
+
+# ---------------------------------------------------------------- союзы / alliances
+# Союзники не ранят друг друга, у них общий чат /ac, им можно открыть базу. / Allies can't hurt each other, share /ac, may enter the base.
+alliances:
+  max: 3
+  ask-hours: 48
+  chat-format: "&8[&dAlly&8] [%tag%&8] &f%player%&8: &d%message%"
+
+# ---------------------------------------------------------------- войны / wars
+# /clan war <клан> <ставка>. Ставки обоих кланов замораживаются, победитель получает обе минус налог. Ничья — деньги назад.
+# same-victim-minutes — за одного и того же игрока очко не чаще. Убийства с одного IP не считаются.
+# /clan war <clan> <stake>. Both stakes are frozen, the winner takes both minus the tax. A draw gives the money back.
+# same-victim-minutes — a point for the same victim not more often. Kills on one IP don't count.
+wars:
+  maps: [anarchy]
+  min-stake: 10000
+  max-stake: 1000000
+  tax-percent: 5
+  ask-hours: 24
+  prepare-hours: 24
+  fight-hours: 72
+  points-to-win: 50
+  same-victim-minutes: 10
+  # новый клан защищён, часов; пауза между войнами тех же кланов, часов / a new clan is protected, hours; a pause between the same clans
+  new-clan-hours: 72
+  again-hours: 72
+
+# ---------------------------------------------------------------- точки захвата / capture points
+# Точку ставит админ: /clanadmin point create <имя> [радиус]. Клан держит её capture-seconds и получает income-per-hour в казну,
+# пока кто-то из клана в сети. / An admin places a point: /clanadmin point create <name> [radius]. A clan holds it for
+# capture-seconds and gets income-per-hour to the bank while somebody of the clan is online.
+points:
+  maps: [anarchy]
+  capture-seconds: 300
+  income-per-hour: 1000
+  per-clan: 1
+  radius: 6
+
+# ---------------------------------------------------------------- зал славы / hall of fame
+# При вайпе карты три самых богатых клана попадают в зал славы (/clan fame), призы — в казну уже нового сезона.
+# On a map's wipe the three richest clans enter the hall of fame (/clan fame), prizes go to the new season's bank.
+fame:
+  enabled: true
+  prizes: [50000, 25000, 10000]

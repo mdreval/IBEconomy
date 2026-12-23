@@ -565,6 +565,76 @@ templates:
       - "{clans:kills:10}"
       - "{line}"
       - "{t:ht-click-clan}"
+  # 1.5.3: победы в войнах, зал славы кланов, идущие войны / war wins, the clans hall of fame, current wars
+  clans-wins:
+    facing: player
+    needs: none
+    personal: false
+    icon: auto
+    icon-motion: spin
+    background: "#B0160A24"
+    width: 320
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "clantop:wins"
+    lines:
+      - "{anim:shimmer,#C084FC,#FFFFFF,bold:⚑ {t:cl-top-wins} ⚑}"
+      - "&7{map}"
+      - "{line}"
+      - "{clans:wins:10}"
+      - "{line}"
+      - "{t:ht-click-clan}"
+  clans-fame:
+    facing: player
+    needs: none
+    personal: false
+    icon: TOTEM_OF_UNDYING
+    icon-motion: bob
+    background: "#A01A1408"
+    width: 320
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "clan:fame"
+    lines:
+      - "{anim:shimmer,#E6C200,#FFFFFF,bold:⚑ {t:cl-fame-title} ⚑}"
+      - "&7{map}"
+      - "{line}"
+      - "{clans:fame:3}"
+      - "{line}"
+      - "{t:ht-click-fame}"
+  clan-wars:
+    facing: player
+    needs: none
+    personal: false
+    icon: CROSSBOW
+    icon-motion: spin
+    background: "#B0200808"
+    width: 420
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 10
+    click: "clan:wars"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚑ {t:cl-war-title} ⚑}"
+      - "&7{map}"
+      - "{line}"
+      - "{clanwars:5}"
+      - "{line}"
+      - "{t:ht-click-wars}"
   halloffame-server:
     facing: player
     needs: none

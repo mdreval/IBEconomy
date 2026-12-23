@@ -28,7 +28,7 @@
 | 章节 | 包含内容 |
 |---|---|
 | **[入门](GUIDE.zh.md#getting-started)** | [安装](GUIDE.zh.md#installation) · [从其他插件迁移](GUIDE.zh.md#moving-in) · [谁来保管金钱](GUIDE.zh.md#economy-provider) · [群组服（BungeeCord、Velocity）](NETWORK.zh.md) |
-| **[货币与地图](GUIDE.zh.md#currencies-and-maps)** | [货币](GUIDE.zh.md#currencies) · [地图](GUIDE.zh.md#maps) · [货币兑换](GUIDE.zh.md#exchange) · [跨地图转账](GUIDE.zh.md#map-transfer) · [赛季与名人堂](GUIDE.zh.md#seasons) |
+| **[货币与地图](GUIDE.zh.md#currencies-and-maps)** | [货币](GUIDE.zh.md#currencies) · [地图](GUIDE.zh.md#maps) · [多个无政府地图](GUIDE.zh.md#several-anarchies) · [货币兑换](GUIDE.zh.md#exchange) · [跨地图转账](GUIDE.zh.md#map-transfer) · [赛季与名人堂](GUIDE.zh.md#seasons) |
 | **[付款与交易](GUIDE.zh.md#paying-and-trading)** | [/pay、付款请求与头像菜单](GUIDE.zh.md#pay) · [安全的 /trade](GUIDE.zh.md#trade) · [商店告示牌](GUIDE.zh.md#signs) · [共享账户与公会银行](GUIDE.zh.md#shared-accounts) |
 | **[银行与金钱工具](GUIDE.zh.md#bank-and-money-tools)** | [带利息的银行](GUIDE.zh.md#bank) · [纸币与硬币](GUIDE.zh.md#banknotes) · [贷款与存款](GUIDE.zh.md#loans) · [保险](GUIDE.zh.md#insurance) |
 | **[赚钱](GUIDE.zh.md#earning-money)** | [在线奖励](GUIDE.zh.md#playtime-reward) · [每日奖励](GUIDE.zh.md#daily-reward) · [怪物与矿石收入](GUIDE.zh.md#mobs-and-ore) · [自动重置的矿场](GUIDE.zh.md#mines) · [/sell 与 /worth](GUIDE.zh.md#sell) · [推荐与兑换码](GUIDE.zh.md#referrals) · [周榜与月榜奖励](GUIDE.zh.md#top-rewards) |
@@ -58,7 +58,7 @@
 | **[来自 ShopGUI+ 和 EconomyShopGUI 的商店 (1.5.1)](GUIDE.zh.md#shop-import)** | 一条命令把它们的商店变成菜单，带预览 |
 | **[网站管理与 Discord 报告 (1.5.1)](GUIDE.zh.md#web-manage)** | 网站上的金钱、价格和功能；Discord 每日摘要。默认关闭 |
 | **[定时重置金钱 (1.5.1)](GUIDE.zh.md#wipe-schedule)** | 按日期重置，含提醒、赛季存档和奖品。默认关闭 |
-| **[公会（1.5.2）](GUIDE.zh.md#clan-system)** | [第一个公会，一步一步来](GUIDE.zh.md#clan-first-steps) · [/clan 菜单的所有按钮](GUIDE.zh.md#clan-menu) · [金库](GUIDE.zh.md#clan-bank) · [向公会开放你的领地](GUIDE.zh.md#clan-privat) · [公会标签](GUIDE.zh.md#clan-tags) · [TAB 和聊天中的标签，一步一步来](GUIDE.zh.md#clan-tab-chat) · [clans/clans.yml 中可以修改什么](GUIDE.zh.md#clan-config) · [如果有问题](GUIDE.zh.md#clan-help) |
+| **[公会（1.5.2 → 1.5.3）](GUIDE.zh.md#clan-system)** | [基地：公会之心](GUIDE.zh.md#clan-base) · [任务](GUIDE.zh.md#clan-tasks) · [工资与奖金](GUIDE.zh.md#clan-salary) · [联盟](GUIDE.zh.md#clan-allies) · [战争](GUIDE.zh.md#clan-war) · [据点](GUIDE.zh.md#clan-points) · [第一个公会，一步一步来](GUIDE.zh.md#clan-first-steps) · [/clan 菜单的所有按钮](GUIDE.zh.md#clan-menu) · [金库](GUIDE.zh.md#clan-bank) · [向公会开放你的领地](GUIDE.zh.md#clan-privat) · [公会标签](GUIDE.zh.md#clan-tags) · [TAB 和聊天中的标签，一步一步来](GUIDE.zh.md#clan-tab-chat) · [clans/clans.yml 中可以修改什么](GUIDE.zh.md#clan-config) · [如果有问题](GUIDE.zh.md#clan-help) |
 | **[赞助市场、击杀与时长榜、头顶文字（1.5.2）](GUIDE.zh.md#v152)** | [赞助市场：/dmarket](GUIDE.zh.md#donation-market) · [击杀榜和在线时长榜](GUIDE.zh.md#player-tops) · [这些排行榜的奖励](GUIDE.zh.md#activity-rewards) · [NPC、箱子和雕像头顶的文字](GUIDE.zh.md#labels) |
 | **[所有全息图及其命令](GUIDE.zh.md#all-holograms)** | `/ibholo create ...` |
 | **[设置向导 (1.5.0)](GUIDE.zh.md#setup-wizard)** | 为新服务器准备的七个鼠标问题；按「完成」前不做任何改变 |
@@ -78,6 +78,10 @@
 <summary><b>显示 77 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>公会之心与文字、购买基地和护盾 (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>公会菜单、职位、每周任务和增益 (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>战争、联盟、公会排行和名人堂 (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" width="560"></a><br><sub>全息图 <code>clan-wars</code>、<code>clans-wins</code>、<code>clans-fame</code> (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" width="560"></a><br><sub>公会菜单、仓库和金库 (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" width="560"></a><br><sub>标签样式、公会图标和聊天中的排行 (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" width="560"></a><br><sub>奖励板、在线排行、名人堂、公会排行 (1.5.2)</sub></td></tr>
@@ -176,7 +180,7 @@
 | `/ibkit [kit]` | — | 领取礼包；不写名称——你的礼包与冷却 | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | 礼包：list、give、reset、reload、import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
-| `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
+| `/lottery [buy [数量] [地图]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |
 | `/casino [<游戏>\|stats [玩家]]` | | 赌场菜单：九种游戏，点击打开；`stats` —— 你的战绩 | `ibeconomy.casino` |
 | `/coinflip [<金额> [heads\|tails]]` · `<玩家> <金额>` · `accept\|deny <玩家>` · `cancel` · `toggle` · `stats` | `cf` | 抛硬币：下注面板和挑战 | `ibeconomy.casino.coinflip` |
@@ -205,8 +209,9 @@
 | `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | 公会聊天 | `ibeconomy.clan` |
+| `/ac <text>` | — | 发送给公会和盟友 | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | 赞助市场：用红宝石买物品 | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | 用红宝石出售手中物品 | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | 击杀榜 · 时长榜 | `ibeconomy.playertops` |
@@ -258,7 +263,7 @@
 | `/toprewards` | 排行奖励：周期、奖金、剩余时间 |
 | `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | 已放置的 NPC、箱子、雕像的文字 |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | 管理任何公会 |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | 管理任何公会 |
 | `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
 | `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
 | `/phome [n]` · `/privat home [n]` | 传送到你的领地 |
@@ -442,7 +447,8 @@
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | 所选样式的公会标签；后带空格；无颜色 |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | 公会名称、职位、等级、成员、在线、经验、排名、击杀、红宝石 |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`；末尾可加地图或 `all` |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | 战争胜负、盟友数、当前敌人、战争比分、增益、基地等级与耐久、据点 |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`, `wins`；末尾可加地图或 `all` |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | 你在赞助市场的拍品 · 你的上限 · 地图上的拍品数（末尾加地图则为该地图，`all` 为全部） |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | 你的击杀和时长：`day`、`week`、`wipe`、`all`（末尾可加地图） |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | 榜上名次：名字或数值（末尾可加地图） |

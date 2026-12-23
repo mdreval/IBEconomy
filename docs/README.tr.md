@@ -28,7 +28,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | Bölüm | İçindekiler |
 |---|---|
 | **[Başlangıç](GUIDE.tr.md#getting-started)** | [Kurulum](GUIDE.tr.md#installation) · [Başka bir eklentiden taşınma](GUIDE.tr.md#moving-in) · [Parayı kim tutar](GUIDE.tr.md#economy-provider) · [Sunucu ağı (BungeeCord, Velocity)](NETWORK.tr.md) |
-| **[Para birimleri ve haritalar](GUIDE.tr.md#currencies-and-maps)** | [Para birimleri](GUIDE.tr.md#currencies) · [Haritalar](GUIDE.tr.md#maps) · [Döviz](GUIDE.tr.md#exchange) · [Haritalar arası para](GUIDE.tr.md#map-transfer) · [Sezonlar ve şöhret salonu](GUIDE.tr.md#seasons) |
+| **[Para birimleri ve haritalar](GUIDE.tr.md#currencies-and-maps)** | [Para birimleri](GUIDE.tr.md#currencies) · [Haritalar](GUIDE.tr.md#maps) · [Birden çok Anarşi](GUIDE.tr.md#several-anarchies) · [Döviz](GUIDE.tr.md#exchange) · [Haritalar arası para](GUIDE.tr.md#map-transfer) · [Sezonlar ve şöhret salonu](GUIDE.tr.md#seasons) |
 | **[Ödeme ve takas](GUIDE.tr.md#paying-and-trading)** | [/pay, istekler ve kafa menüsü](GUIDE.tr.md#pay) · [Güvenli /trade](GUIDE.tr.md#trade) · [Mağaza tabelaları](GUIDE.tr.md#signs) · [Ortak hesaplar ve klan bankaları](GUIDE.tr.md#shared-accounts) |
 | **[Banka ve para araçları](GUIDE.tr.md#bank-and-money-tools)** | [Faizli banka](GUIDE.tr.md#bank) · [Banknotlar ve madeni paralar](GUIDE.tr.md#banknotes) · [Krediler ve mevduatlar](GUIDE.tr.md#loans) · [Sigorta](GUIDE.tr.md#insurance) |
 | **[Para kazanmak](GUIDE.tr.md#earning-money)** | [Oyun süresi ödülü](GUIDE.tr.md#playtime-reward) · [Günlük ödül](GUIDE.tr.md#daily-reward) · [Moblar ve maden için para](GUIDE.tr.md#mobs-and-ore) · [Yenilenen madenler](GUIDE.tr.md#mines) · [/sell ve /worth](GUIDE.tr.md#sell) · [Davetler ve promosyon kodları](GUIDE.tr.md#referrals) · [Haftalık ve aylık sıralama ödülleri](GUIDE.tr.md#top-rewards) |
@@ -58,7 +58,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[ShopGUI+ ve EconomyShopGUI mağazaları (1.5.1)](GUIDE.tr.md#shop-import)** | Tek komut mağazalarını önizlemeyle menüye çevirir |
 | **[Siteden yönetim ve Discord raporu (1.5.1)](GUIDE.tr.md#web-manage)** | Siteden para, fiyat ve özellikler; Discord'da günlük özet. Varsayılan kapalı |
 | **[Planlı para sıfırlama (1.5.1)](GUIDE.tr.md#wipe-schedule)** | Uyarılı, sezon kayıtlı ve ödüllü tarihli sıfırlama. Varsayılan kapalı |
-| **[Klanlar (1.5.2)](GUIDE.tr.md#clan-system)** | [İlk klanınız, adım adım](GUIDE.tr.md#clan-first-steps) · [/clan menüsünün tüm düğmeleri](GUIDE.tr.md#clan-menu) · [Kasa](GUIDE.tr.md#clan-bank) · [Özel alanınızı klana açın](GUIDE.tr.md#clan-privat) · [Klan etiketleri](GUIDE.tr.md#clan-tags) · [TAB ve sohbette etiket, adım adım](GUIDE.tr.md#clan-tab-chat) · [clans/clans.yml içinde neler değiştirilebilir](GUIDE.tr.md#clan-config) · [Bir şey çalışmıyorsa](GUIDE.tr.md#clan-help) |
+| **[Klanlar (1.5.2 → 1.5.3)](GUIDE.tr.md#clan-system)** | [Üs: Klanın Kalbi](GUIDE.tr.md#clan-base) · [Görevler](GUIDE.tr.md#clan-tasks) · [Maaş ve ikramiye](GUIDE.tr.md#clan-salary) · [İttifaklar](GUIDE.tr.md#clan-allies) · [Savaşlar](GUIDE.tr.md#clan-war) · [Ele geçirme noktaları](GUIDE.tr.md#clan-points) · [İlk klanınız, adım adım](GUIDE.tr.md#clan-first-steps) · [/clan menüsünün tüm düğmeleri](GUIDE.tr.md#clan-menu) · [Kasa](GUIDE.tr.md#clan-bank) · [Özel alanınızı klana açın](GUIDE.tr.md#clan-privat) · [Klan etiketleri](GUIDE.tr.md#clan-tags) · [TAB ve sohbette etiket, adım adım](GUIDE.tr.md#clan-tab-chat) · [clans/clans.yml içinde neler değiştirilebilir](GUIDE.tr.md#clan-config) · [Bir şey çalışmıyorsa](GUIDE.tr.md#clan-help) |
 | **[Bağış pazarı, öldürme ve süre sıralaması, yazılar (1.5.2)](GUIDE.tr.md#v152)** | [Bağış pazarı: /dmarket](GUIDE.tr.md#donation-market) · [En çok öldürenler ve en çok oynayanlar](GUIDE.tr.md#player-tops) · [Bu sıralamaların ödülleri](GUIDE.tr.md#activity-rewards) · [NPC, kasa ve heykel üstü yazılar](GUIDE.tr.md#labels) |
 | **[Tüm hologramlar ve komutları](GUIDE.tr.md#all-holograms)** | `/ibholo create ...` |
 | **[Kurulum sihirbazı (1.5.0)](GUIDE.tr.md#setup-wizard)** | Yeni sunucu için fareyle yedi soru; «Tamam» demeden hiçbir şey değişmez |
@@ -78,6 +78,10 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 <summary><b>77 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>Kalp ve yazısı, üs satın alma ve kalkan (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>Klan menüsü, roller, haftalık görevler ve güçlendiriciler (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>Savaşlar, ittifaklar, klan sıralaması ve şöhret salonu (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" width="560"></a><br><sub>Hologramlar <code>clan-wars</code>, <code>clans-wins</code>, <code>clans-fame</code> (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" width="560"></a><br><sub>Klan menüsü, depo ve banka (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" width="560"></a><br><sub>Etiket stilleri, klan simgesi ve sohbetteki sıralama (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" width="560"></a><br><sub>Ödül panosu, oynama süresi, şöhret salonu, klan sıralamaları (1.5.2)</sub></td></tr>
@@ -176,7 +180,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ibkit [kit]` | — | Kit al; adsız — kitlerin | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Kitler: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Günlük ödül | `ibeconomy.daily` |
-| `/lottery [buy [adet]]` | `lotto` | Piyango | `ibeconomy.lottery` |
+| `/lottery [buy [adet] [harita]]` | `lotto` | Piyango | `ibeconomy.lottery` |
 | `/bounty [list\|set <oyuncu> <miktar>\|<oyuncu>]` | `hunt` | Kelle ödülleri | `ibeconomy.bounty` |
 | `/casino [<oyun>\|stats [oyuncu]]` | | Kumarhane menüsü: dokuz oyun, tıklamak birini açar; `stats` — sonuçların | `ibeconomy.casino` |
 | `/coinflip [<miktar> [heads\|tails]]` · `<oyuncu> <miktar>` · `accept\|deny <oyuncu>` · `cancel` · `toggle` · `stats` | `cf` | Yazı tura: bahis panosu ve meydan okumalar | `ibeconomy.casino.coinflip` |
@@ -205,8 +209,9 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/mail` · `/mail send <oyuncu> [not]` | `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Alım siparişleri: menü · oluştur · seninkiler · ara | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Grafikli borsa · al · sat | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | Klan sohbeti | `ibeconomy.clan` |
+| `/ac <text>` | — | Klana ve müttefiklere mesaj | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Bağış pazarı: yakutla eşya | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | Eldeki eşyayı yakutla sat | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | En çok öldürenler · en çok oynayanlar | `ibeconomy.playertops` |
@@ -258,7 +263,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/toprewards` | Sıralama ödülleri: dönemler, ödüller, kalan süre |
 | `/toprewards payout <dönem>` | Sıralama ödüllerini şimdi ver ve yeni dönem başlat |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Konmuş NPC, kasa ya da heykelin yazısı |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Her klanı yönetme |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | Her klanı yönetme |
 | `/privat` · `info` · `add\|remove <oyuncu>` · `list` · `view` · `menu` · `toggle` | Blokla koruma |
 | `/privat repair` · `upgrade` · `shield <saat>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Koruma: onarım, kalkan, gizli, efektler, mağaza |
 | `/phome [n]` · `/privat home [n]` | Korumana ışınlan |
@@ -442,7 +447,8 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | İlanların · limitin |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Seçilen stilde klan etiketi; sonrasında boşlukla; renksiz |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Klanın adı, rolü, seviyesi, üyeleri, çevrimiçi, XP, yeri, öldürmeleri, yakutları |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`; sonda harita veya `all` |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Savaş zaferleri ve yenilgileri, müttefikler, şimdiki düşman, savaş skoru, güçlendirici, üs seviyesi ve dayanıklılığı, noktalar |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`, `wins`; sonda harita veya `all` |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Bağış pazarındaki ilanlarınız · sınırınız · haritadaki ilanlar (sonda harita varsa onunki, `all` — hepsi) |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Öldürmeleriniz ve süreniz: `day`, `week`, `wipe`, `all` (sona harita eklenebilir) |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Sıralamadaki yer: ad ya da değer (sona harita eklenebilir) |

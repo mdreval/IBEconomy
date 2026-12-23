@@ -28,20 +28,20 @@ final class ClanMenus {
         this.clans = clans;
     }
 
-    private String text(Player player, String key, Object... placeholders) {
+    String text(Player player, String key, Object... placeholders) {
         return this.plugin.lang().get(player, key, placeholders);
     }
 
-    private List<String> lines(Player player, String key, Object... placeholders) {
+    List<String> lines(Player player, String key, Object... placeholders) {
         return new ArrayList<>(List.of(this.text(player, key, placeholders).split("\n")));
     }
 
-    private ItemStack item(Player player, Material material, String key, Object... placeholders) {
+    ItemStack item(Player player, Material material, String key, Object... placeholders) {
         List<String> all = this.lines(player, key, placeholders);
         return Menu.item(material, all.get(0), all.subList(1, all.size()));
     }
 
-    private Menu frame(int rows, String title, Material glass) {
+    Menu frame(int rows, String title, Material glass) {
         Menu menu = new Menu(rows, Menu.fit(title)).framed();
         ItemStack pane = Menu.item(glass, " ", List.of());
         for (int i = 0; i < rows * 9; i++) {
@@ -52,7 +52,7 @@ final class ClanMenus {
         return menu;
     }
 
-    private void show(Player player, Menu menu) {
+    void show(Player player, Menu menu) {
         this.plugin.tasks().player(player, () -> {
             if (player.isOnline()) {
                 menu.open(player);
@@ -73,7 +73,7 @@ final class ClanMenus {
         this.plugin.tasks().async(task);
     }
 
-    private void back(Menu menu, Player player, int slot, Consumer<Player> to) {
+    void back(Menu menu, Player player, int slot, Consumer<Player> to) {
         menu.set(slot, Menu.item(Material.ARROW, this.text(player, "menu-back"), List.of()), click -> to.accept(click.player()));
     }
 
@@ -143,6 +143,7 @@ final class ClanMenus {
                 "%role%", this.clans.roleName(clan, role, player), "%level%", String.valueOf(level.number()), "%bar%", bar,
                 "%place%", String.valueOf(1 + this.clans.clans.values().stream().filter(c -> c.xp > clan.xp).count()),
                 "%desc%", clan.desc.isEmpty() ? "-" : clan.desc), null);
+        this.clans.more.buttons(player, clan, group, here, menu);
         menu.set(20, this.item(player, Material.PLAYER_HEAD, "cl-menu-members", "%members%", String.valueOf(clan.members.size()), "%max%", String.valueOf(level.members()),
                 "%online%", String.valueOf(this.clans.online(clan))), click -> this.members(click.player(), 0));
         menu.set(21, this.item(player, Material.GOLD_BLOCK, here ? "cl-menu-bank" : "cl-menu-bank-hub", "%map%", map,
@@ -190,14 +191,39 @@ final class ClanMenus {
 
     // ------------------------------------------------------------------ typing in chat
 
+    /** Первая строка надписи — заголовок окна. / The first line of a text — the window title. */
+    String title(Player player, String key, Object... placeholders) {
+        return this.text(player, key, placeholders).split("\n")[0];
+    }
+
+    private String limits(Player player, String key, String what) {
+        return this.text(player, key, "%min%", this.clans.yml().getString("create." + what + "-min"), "%max%", this.clans.yml().getString("create." + what + "-max"));
+    }
+
+    /** Название и тег: одно окно с двумя полями (1.21.6+) или два вопроса в чате. / The name and tag: one window or two chat questions. */
+    private void askNames(Player player, String title, String body, String oldName, String oldTag, java.util.function.BiConsumer<String, String> action) {
+        player.closeInventory();
+        Runnable chat = () -> this.plugin.extras().chatInput().ask(player, "cl-ask-name", name -> this.plugin.extras().chatInput().ask(player, "cl-ask-tag",
+                tag -> action.accept(name, tag),
+                "%min%", this.clans.yml().getString("create.tag-min"), "%max%", this.clans.yml().getString("create.tag-max")),
+                "%min%", this.clans.yml().getString("create.name-min"), "%max%", this.clans.yml().getString("create.name-max"));
+        MainMenu menu = this.plugin.extras().mainMenu();
+        if (!menu.clanDialogs(player)) {
+            chat.run();
+            return;
+        }
+        menu.ask(player, title, body, List.of(MainMenu.textInput("f0", this.limits(player, "cl-form-name", "name"), oldName),
+                MainMenu.textInput("f1", this.limits(player, "cl-form-tag", "tag"), oldTag)), () -> this.main(player), values -> action.accept(values[0], values[1]), chat);
+    }
+
     void askCreate(Player player) {
-        this.plugin.extras().chatInput().ask(player, "cl-ask-name", name -> this.plugin.extras().chatInput().ask(player, "cl-ask-tag",
-                tag -> this.async(() -> {
+        BigDecimal price = Money.parse(this.clans.yml().getString("create.price", "10000"));
+        this.askNames(player, this.title(player, "cl-form-create"), this.text(player, "cl-form-price", "%price%",
+                this.clans.primary0().format(price == null ? BigDecimal.ZERO : price)), "", "", (name, tag) -> this.async(() -> {
                     if (this.clans.create(player, name, tag)) {
                         this.main(player);
                     }
-                }), "%min%", this.clans.yml().getString("create.tag-min"), "%max%", this.clans.yml().getString("create.tag-max")),
-                "%min%", this.clans.yml().getString("create.name-min"), "%max%", this.clans.yml().getString("create.name-max"));
+                }));
     }
 
     void askRename(Player player) {
@@ -206,22 +232,42 @@ final class ClanMenus {
             this.clans.send(player, "cl-leader-only");
             return;
         }
-        this.plugin.extras().chatInput().ask(player, "cl-ask-name", name -> this.plugin.extras().chatInput().ask(player, "cl-ask-tag",
-                tag -> this.async(() -> this.clans.rename(player, clan, name, tag, false)),
-                "%min%", this.clans.yml().getString("create.tag-min"), "%max%", this.clans.yml().getString("create.tag-max")),
-                "%min%", this.clans.yml().getString("create.name-min"), "%max%", this.clans.yml().getString("create.name-max"));
+        this.askNames(player, this.title(player, "cl-form-rename"), null, clan.name, clan.tag, (name, tag) -> this.async(() -> this.clans.rename(player, clan, name, tag, false)));
     }
 
-    private void askMoney(Player player, Consumer<BigDecimal> action) {
+    /** Одно поле: окно (1.21.6+) или вопрос в чате. / One field: a window (1.21.6+) or a question in chat. */
+    void askText(Player player, String title, java.util.function.Supplier<String> body, String label, String initial, int length, String chatKey,
+            Consumer<Player> back, Consumer<String> action) {
         player.closeInventory();
-        this.plugin.extras().chatInput().ask(player, "cl-ask-amount", input -> {
-            BigDecimal amount = Money.parse(input);
-            if (amount == null || amount.signum() < 0) {
-                this.clans.send(player, "invalid-amount", "%input%", input);
-            } else {
-                action.accept(amount);
-            }
-        });
+        Runnable chat = () -> this.plugin.extras().chatInput().ask(player, chatKey, action);
+        MainMenu menu = this.plugin.extras().mainMenu();
+        if (!menu.clanDialogs(player)) {
+            chat.run();
+            return;
+        }
+        // текст окна читает балансы, поэтому не в потоке игры / the window text reads balances, so off the game thread
+        this.async(() -> menu.ask(player, title, body == null ? null : body.get(), List.of(MainMenu.textInput("f0", label, initial, length)),
+                () -> back.accept(player), values -> action.accept(values[0]), chat));
+    }
+
+    /** Сумма: что уже стоит — сразу в поле. / An amount: the current value is already in the field. */
+    void askMoney(Player player, String title, java.util.function.Supplier<String> body, String label, BigDecimal now, Consumer<Player> back, Consumer<BigDecimal> action) {
+        this.askText(player, title, body, label == null ? this.text(player, "menu-input-amount") : label,
+                now == null || now.signum() < 0 ? "" : now.stripTrailingZeros().toPlainString(), 48, "cl-ask-amount", back, input -> {
+                    BigDecimal amount = Money.parse(input);
+                    if (amount == null || amount.signum() < 0) {
+                        this.clans.send(player, "invalid-amount", "%input%", input);
+                    } else {
+                        action.accept(amount);
+                    }
+                });
+    }
+
+    /** «В казне … · у вас …» на карте игрока. / "In the bank … · you have …" on the player's map. */
+    String moneyNow(Player player, Clan clan) {
+        Currency currency = this.clans.primary0();
+        return this.text(player, "cl-form-money", "%bank%", currency.format(this.clans.bank(clan, this.plugin.service().groupOf(player.getUniqueId()))),
+                "%wallet%", currency.format(this.plugin.service().balance(player.getUniqueId(), currency)));
     }
 
     // ------------------------------------------------------------------ other clans
@@ -283,11 +329,15 @@ final class ClanMenus {
                 lore.addAll(this.about(player, clan));
                 this.clanIcon(menu, INNER[i], clan, "§6#" + (i + 1) + " ", " §f", lore, click -> this.view(click.player(), clan));
             }
+            if (rows.isEmpty()) {
+                menu.set(22, Menu.item(Material.PAPER, this.text(player, "holo-empty"), List.of()), null);
+            }
             int slot = 47;
             for (String other : ClanSystem.TOPS) {
                 ItemStack icon = Menu.item(switch (other) {
                     case "money" -> Material.GOLD_INGOT;
                     case "kills" -> Material.IRON_SWORD;
+                    case "wins" -> Material.CROSSBOW;
                     default -> Material.EXPERIENCE_BOTTLE;
                 }, this.text(player, "cl-top-" + other), List.of());
                 menu.set(slot++, other.equals(kind) ? Menu.glow(icon) : icon, click -> this.top(click.player(), other, other.equals("level") ? "*" : group));
@@ -299,6 +349,7 @@ final class ClanMenus {
                 menu.set(51, this.item(player, Material.MAP, "cl-top-map", "%map%", group.equals("*") ? this.text(player, "holo-server") : this.plugin.groupDisplayName(group, player)),
                         click -> this.top(click.player(), kind, next));
             }
+            menu.set(53, this.item(player, Material.TOTEM_OF_UNDYING, "cl-fame-button"), click -> this.clans.more.fame(click.player(), "*"));
             this.back(menu, player, 45, this::main);
             this.show(player, menu);
         });
@@ -477,26 +528,30 @@ final class ClanMenus {
             menu.set(4, Menu.item(Material.GOLD_BLOCK, about.get(0), about.subList(1, about.size())), null);
             if (here) {
                 BigDecimal limit = this.clans.limit(clan, leader ? "leader" : clan.member(uuid).role);
-                menu.set(11, this.item(player, Material.LIME_DYE, "cl-bank-put"), click -> this.askMoney(click.player(), amount -> this.async(() -> this.clans.deposit(click.player(), currency.scale(amount)))));
+                menu.set(11, this.item(player, Material.LIME_DYE, "cl-bank-put"), click -> this.askMoney(click.player(), this.title(player, "cl-bank-put"), () -> this.moneyNow(click.player(), clan), null, null, this::bank, amount -> this.async(() -> this.clans.deposit(click.player(), currency.scale(amount)))));
                 menu.set(12, this.item(player, Material.RED_DYE, "cl-bank-take", "%limit%", limit.signum() < 0 ? "∞" : currency.format(limit)),
-                        click -> this.askMoney(click.player(), amount -> {
+                        click -> this.askMoney(click.player(), this.title(player, "cl-bank-take"), () -> this.moneyNow(click.player(), clan), null, null, this::bank, amount -> {
                             if (currency.scale(amount).signum() > 0) {
                                 this.async(() -> this.clans.withdraw(click.player(), currency.scale(amount), null));
                             }
                         }));
                 BigDecimal fee = clan.fees.getOrDefault(group, BigDecimal.ZERO);
                 menu.set(14, this.item(player, Material.CLOCK, leader ? "cl-bank-fee-leader" : "cl-bank-fee", "%amount%", currency.format(fee), "%days%", this.clans.yml().getString("bank.fee.every-days", "7")),
-                        leader ? click -> this.askMoney(click.player(), amount -> this.clans.setFee(click.player(), amount)) : null);
+                        leader ? click -> this.askMoney(click.player(), this.title(player, "cl-form-fee"), () -> this.text(player, "cl-form-zero"), null, fee, this::bank, amount -> this.clans.setFee(click.player(), amount)) : null);
             }
             menu.set(15, this.item(player, Material.SHEARS, leader ? "cl-bank-percent-leader" : "cl-bank-percent", "%percent%", String.valueOf(clan.percent),
-                    "%max%", this.clans.yml().getString("bank.percent.max", "10")), leader ? click -> this.askMoney(click.player(), amount -> this.clans.setPercent(click.player(), amount.intValue())) : null);
+                    "%max%", this.clans.yml().getString("bank.percent.max", "10")), leader ? click -> this.askMoney(click.player(), this.title(player, "cl-form-percent"), () -> this.text(player, "cl-form-zero"),
+                            this.text(player, "cl-form-percent-field", "%max%", this.clans.yml().getString("bank.percent.max", "10")), BigDecimal.valueOf(clan.percent), this::bank, amount -> this.clans.setPercent(click.player(), amount.intValue())) : null);
             List<String> log = this.lines(player, "cl-bank-log");
-            this.clans.journal(clan.id, kind -> kind.startsWith("bank") || kind.equals("fee") || kind.equals("percent") || kind.equals("admin")).stream().limit(12)
+            this.clans.journal(clan.id, kind -> kind.startsWith("bank") || kind.equals("fee") || kind.equals("percent") || kind.equals("admin") || ClanMore.MONEY.contains(kind)).stream().limit(12)
                     .forEach(line -> log.add(this.clans.logLine(player, line)));
             menu.set(22, Menu.item(Material.WRITABLE_BOOK, log.get(0), log.subList(1, log.size())), click -> {
                 click.player().closeInventory();
                 this.clans.command(click.player(), this.clans.commandName("clan"), new String[] {"bank", "log"});
             });
+            if (here && this.clans.part("salaries")) {
+                menu.set(13, this.item(player, Material.RAW_GOLD, "cl-salary-button"), click -> this.clans.more.salaries(click.player()));
+            }
             this.back(menu, player, 27, this::main);
             this.show(player, menu);
         });
@@ -522,7 +577,8 @@ final class ClanMenus {
             Menu menu = this.frame(6, this.text(player, "cl-shop-title"), Material.PURPLE_STAINED_GLASS_PANE);
             if (rubies != null) {
                 menu.set(4, this.item(player, Material.AMETHYST_SHARD, "cl-shop-balance", "%balance%", rubies.format(this.clans.rubies(clan))),
-                        click -> this.askMoney(click.player(), amount -> {
+                        click -> this.askMoney(click.player(), this.title(player, "cl-form-rubies"), () -> this.text(player, "cl-form-rubies-have", "%amount%",
+                                rubies.format(this.plugin.service().balance(player.getUniqueId(), rubies))), null, null, this::shop, amount -> {
                             if (rubies.scale(amount).signum() > 0) {
                                 this.confirm(click.player(), "cl-rubies-confirm", () -> this.async(() -> this.clans.giveRubies(click.player(), rubies.scale(amount))), "%amount%", rubies.format(amount));
                             }
@@ -557,6 +613,15 @@ final class ClanMenus {
                         this.confirm(click.player(), "cl-buy-confirm", go, "%item%", name, "%price%", rubies.format(style.price()));
                     }
                 });
+            }
+            if (rubies != null && this.clans.part("base")) {
+                boolean owned = clan.owned.contains("holo");
+                BigDecimal price = this.price("base.animated-label-price", "150");
+                menu.set(42, this.item(player, Material.GLOW_ITEM_FRAME, owned ? "cl-shop-holo-owned" : "cl-shop-holo", "%price%", rubies.format(price)), !leader || owned ? null
+                        : click -> this.confirm(click.player(), "cl-buy-confirm", () -> this.async(() -> {
+                            this.clans.buy(click.player(), price, "holo", c -> c.owned.add("holo"));
+                            this.shop(click.player());
+                        }), "%item%", this.lines(player, "cl-shop-holo", "%price%", "").get(0), "%price%", rubies.format(price)));
             }
             if (rubies != null) {
                 BigDecimal rename = this.price("rubies.rename-price", "100");
@@ -643,10 +708,9 @@ final class ClanMenus {
             c.join = modes.get((modes.indexOf(c.join) + 1) % 3);
             return true;
         }, () -> this.settings(click.player())));
-        menu.set(11, this.item(player, Material.OAK_SIGN, "cl-set-desc", "%desc%", clan.desc.isEmpty() ? "-" : clan.desc), !may ? null : click -> {
-            click.player().closeInventory();
-            this.plugin.extras().chatInput().ask(click.player(), "cl-ask-desc", input -> this.clans.command(click.player(), this.clans.commandName("clan"), ("desc " + input).split(" ")));
-        });
+        menu.set(11, this.item(player, Material.OAK_SIGN, "cl-set-desc", "%desc%", clan.desc.isEmpty() ? "-" : clan.desc), !may ? null
+                : click -> this.askText(click.player(), this.title(player, "cl-form-desc"), null, this.text(player, "cl-form-desc-field"), clan.desc, 100, "cl-ask-desc", this::settings,
+                        input -> this.clans.command(click.player(), this.clans.commandName("clan"), ("desc " + input).split(" "))));
         if (this.clans.yml().getBoolean("friendly-fire.protect", true) && this.clans.yml().getBoolean("friendly-fire.allow-toggle", true)) {
             menu.set(12, this.item(player, Material.IRON_SWORD, "cl-set-ff", "%value%", this.text(player, clan.friendlyFire ? "ed-on" : "ed-off")), !may ? null
                     : click -> this.change(click.player(), "settings", c -> {
@@ -680,12 +744,12 @@ final class ClanMenus {
             menu.set(start, this.item(player, icons[row], "cl-role-item", "%role%", this.clans.roleName(clan, role, player), "%limit%", limit.signum() < 0 ? "∞" : currency.format(limit)), click -> {
                 click.player().closeInventory();
                 if (click.right()) {
-                    this.askMoney(click.player(), amount -> this.change(click.player(), "roles", c -> {
+                    this.askMoney(click.player(), this.title(player, "cl-form-limit", "%role%", this.clans.roleName(clan, role, player)), null, null, limit, this::roles, amount -> this.change(click.player(), "roles", c -> {
                         c.limits.put(role, amount);
                         return true;
                     }, () -> this.roles(click.player())));
                 } else {
-                    this.plugin.extras().chatInput().ask(click.player(), "cl-ask-role", input -> {
+                    this.askText(click.player(), this.title(player, "cl-form-role"), null, this.text(player, "cl-form-role-field"), Text.strip(this.clans.roleName(clan, role, player)), 16, "cl-ask-role", this::roles, input -> {
                         String name = Text.strip(input);
                         this.change(click.player(), "roles", c -> {
                             c.roleNames.put(role, name.length() > 16 ? name.substring(0, 16) : name);

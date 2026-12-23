@@ -65,7 +65,7 @@ public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
-    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live|awards|clans):([^}]*)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live|awards|clans|clanwars):([^}]*)}");
     private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
     private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
     private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
@@ -607,6 +607,7 @@ public final class Holograms extends Feature implements Listener {
                 this.plugin.getLogger().warning("holograms-templates.yml: " + exception.getMessage());
             }
         }
+        fixClanClicks(own, this.plugin);
         YamlConfiguration custom = own.isFile() ? YamlConfiguration.loadConfiguration(own) : new YamlConfiguration();
         synchronized (this.templates) {
             this.templates.clear();
@@ -895,7 +896,7 @@ public final class Holograms extends Feature implements Listener {
      */
     static boolean serverWide(Tpl tpl) {
         String all = tpl.pages().toString();
-        if (all.contains("{clans:")) {
+        if (all.contains("{clans:") || all.contains("{clanwars:")) {
             return true;
         }
         return (all.contains("{rows:") || all.contains("{stats:kills") || all.contains("{stats:online"))
@@ -1081,7 +1082,11 @@ public final class Holograms extends Feature implements Listener {
         StringBuilder buffer = new StringBuilder();
         while (tokens.find()) {
             String value = switch (tokens.group(1)) {
-                case "t" -> this.plugin.lang().raw(language, tokens.group(2).trim());
+                case "t" -> {
+                    // заголовок окна тёмно-серый — на табло его не видно / a window title is dark grey — invisible on a board
+                    String shown = this.plugin.lang().raw(language, tokens.group(2).trim());
+                    yield shown.startsWith("&8") ? shown.substring(2) : shown;
+                }
                 case "rows" -> this.rowsText(holo, tokens.group(2).trim(), currency, group, language);
                 case "bounties" -> this.bountiesText((int) number(tokens.group(2).trim(), 5), currency, group, language);
                 case "prizes" -> this.prizes(tokens.group(2).trim(), currency);
@@ -1091,6 +1096,7 @@ public final class Holograms extends Feature implements Listener {
                 case "contracts" -> this.contractsText(holo, tokens.group(2).trim(), language);
                 case "achievements" -> this.achievementsText(holo, tokens.group(2).trim(), language);
                 case "awards" -> String.join("\n", this.plugin.extras().activityRewards().board(language, (int) number(tokens.group(2).trim(), 1)));
+                case "clanwars" -> this.warsText(holo, tokens.group(2).trim(), language);
                 case "clans" -> this.clansText(holo, tokens.group(2).trim(), language);
                 case "live" -> this.liveText(tokens.group(2).trim(), viewer, language);
                 default -> "";
@@ -1293,6 +1299,12 @@ public final class Holograms extends Feature implements Listener {
     private String clanGroup(Holo holo, String kind) {
         String asked = holo.map.isBlank() ? this.plugin.service().groups().groupOf(holo.location.getWorld().getName()) : this.resolveMap(holo.map);
         return asked == null || kind.equals("level") || !asked.equals(WorldGroups.SERVER) && !this.plugin.extras().clanSystem().mapOk(asked) ? WorldGroups.SERVER : asked;
+    }
+
+    /** 1.5.3: {clanwars:5} — идущие войны кланов. / Current clan wars. */
+    private String warsText(Holo holo, String arg, String language) {
+        List<String> rows = this.plugin.extras().clanSystem().wars.lines(this.clanGroup(holo, "wars"), Math.max(1, (int) number(arg, 5)), language);
+        return rows.isEmpty() ? "&7" + this.plugin.lang().raw(language, "cl-war-quiet") : String.join("\n", rows);
     }
 
     /** 1.5.2: {clans:level:10}, {clans:money:10}, {clans:kills:10} — топ кланов карты или всего сервера. / Clan tops of a map or the server. */
@@ -2144,7 +2156,34 @@ public final class Holograms extends Feature implements Listener {
         }
     }
 
-    private void syncHitbox(Holo holo, Tpl tpl, View view, float scale, float height) {
+    /**
+     * 1.5.3: в первых сборках clan-wars открывала меню клана, а clans-fame — топ. Меняются только нетронутые строки.
+     * 1.5.3: early builds opened the clan menu from clan-wars and the top from clans-fame. Only untouched lines change.
+     */
+    private static void fixClanClicks(File file, IBEconomy plugin) {
+        if (!file.isFile()) {
+            return;
+        }
+        try {
+            String before = java.nio.file.Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            String text = before;
+            for (String[] one : new String[][] {{"clan-wars", "clan", "clan:wars", "ht-click-wars"}, {"clans-fame", "clantop:level", "clan:fame", "ht-click-fame"}}) {
+                java.util.regex.Matcher block = java.util.regex.Pattern.compile("(?m)^  " + one[0] + ":[ \\t]*\\R(?:(?:    .*|[ \\t]*)(?:\\R|\\z))+").matcher(text);
+                if (block.find() && block.group().contains("    click: \"" + one[1] + "\"")) {
+                    text = text.substring(0, block.start()) + block.group().replace("    click: \"" + one[1] + "\"", "    click: \"" + one[2] + "\"")
+                            .replace("{t:ht-click-clan}", "{t:" + one[3] + "}") + text.substring(block.end());
+                }
+            }
+            if (!text.equals(before)) {
+                java.nio.file.Files.writeString(file.toPath(), text, StandardCharsets.UTF_8);
+            }
+        } catch (IOException exception) {
+            plugin.getLogger().warning("holograms-templates.yml: " + exception.getMessage());
+        }
+    }
+
+    /** Что сделает клик по голограмме; null — не кликается. / What a click on the hologram does; null — not clickable. */
+    String clickOf(Holo holo, Tpl tpl) {
         String click = holo.click != null ? holo.click : tpl.click();
         if (tpl.needs().equals("action") && (click == null || click.isBlank())) {
             click = holo.arg;
@@ -2180,7 +2219,7 @@ public final class Holograms extends Feature implements Listener {
             String shown = this.shownMap(holo, own); // 1.5.1: в хабе — меню той карты, что на голограмме / in the hub — the shown map's menu
             click = shown == null ? click : click + ":" + shown;
         }
-        if (clickable && java.util.Set.of("auction", "dmarket", "topkills", "toponline", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")
+        if (clickable && java.util.Set.of("lottery", "auction", "dmarket", "topkills", "toponline", "quests", "pass").contains(Actions.base(click)) && !click.contains(":")
                 && holo.map != null && !holo.map.isBlank()) {
             click = Actions.base(click) + ":" + holo.map;
         }
@@ -2201,7 +2240,18 @@ public final class Holograms extends Feature implements Listener {
                 click = "casino:" + (rest.isEmpty() ? "menu" : rest) + ":" + holo.map;
             }
         }
-        if (!clickable) {
+        // 1.5.3: топ и зал славы кланов — той карты, что на голограмме / the clan top and hall of fame of the shown map
+        if (clickable && click.matches("(?i)clantop:(money|kills|wins)")) {
+            click += ":" + this.clanGroup(holo, click.substring(click.indexOf(':') + 1).toLowerCase(Locale.ROOT));
+        } else if (clickable && click.equalsIgnoreCase("clan:fame") && holo.map != null && !holo.map.isBlank()) {
+            click += ":" + holo.map;
+        }
+        return clickable ? click : null;
+    }
+
+    private void syncHitbox(Holo holo, Tpl tpl, View view, float scale, float height) {
+        String click = this.clickOf(holo, tpl);
+        if (click == null) {
             if (view.hitbox != null && view.hitbox.isValid()) {
                 view.hitbox.remove();
             }

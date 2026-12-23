@@ -400,8 +400,9 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Kendi klanlar: açık/kapalı, kendi mi başka eklentinin mi (`auto`, `own`, `other`), diğer klan eklentilerinin listesi, komutlar. Diğer tüm klan ayarları `clans/clans.yml` dosyasındadır. [→](GUIDE.tr.md#clan-system) |
-| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Her ayar dosyanın içinde açıklanmıştır. [→](GUIDE.tr.md#clan-system) |
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | Kendi klanlar: açık/kapalı, kendi mi başka eklentinin mi (`auto`, `own`, `other`), diğer klan eklentilerinin listesi, komutlar. Diğer tüm klan ayarları `clans/clans.yml` dosyasındadır. [→](GUIDE.tr.md#clan-system) |
+| `clan-system.base / tasks / boosters / salaries / alliances / wars / points: enabled` | `true` | Klan parçalarının anahtarları: üs, görevler, güçlendirici, maaş, ittifak, savaş, noktalar. [→](GUIDE.tr.md#clan-153) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive`, `base`, `tasks`, `boosters`, `salaries`, `alliances`, `wars`, `points`, `fame` | | Her ayar dosyanın içinde açıklanmıştır. [→](GUIDE.tr.md#clan-system) |
 | `clans.enabled` | `true` | Açık/kapalı. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Komut. |
 | `clans.currency` | `""` | Para birimi. |
@@ -991,6 +992,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.home-menu` | `main` | «≡ Ana menü» nereye gider: `menus/` içinden özel menü (`main` — `/ibm`); `""` veya menü yoksa — `/ibmenu`. `menu.buttons` içindeki `main-menu` düğmesi onu `/ibmenu`den açar. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
+| `menu.clan-dialogs` | `true` | Klanlar: miktar, ad, etiket ve açıklama bir pencereye yazılır (1.21.6+). `false` — sohbete. Klan menüleri her zaman sandıktır. |
 | `menu.extra-lines` | `[]` | Bakiyenin altına kendi satırların (`&` renkler, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | düğme id'si | Hologramların `click`'i gibi bir tıklama eylemi: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<şablon>`... |
 | `menu.buttons.<id>.command` | — | Eylem yerine oyuncu komutu; `{player}`, `{amount}`, `{text}` `inputs`'tan gelir. |

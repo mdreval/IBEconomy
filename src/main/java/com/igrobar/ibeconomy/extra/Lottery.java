@@ -187,7 +187,14 @@ public final class Lottery extends Feature {
                     return;
                 }
                 Currency currency = lottery.currency();
-                String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
+                // 1.5.3: /lottery info anarchy, /lottery buy 5 anarchy — лотерея этой карты, даже из хаба / that map's lottery, even from the hub
+                String asked = action.equals("buy") ? args.length > 2 ? args[2] : null : args.length > 1 ? args[1] : null;
+                String map = asked == null ? this.plugin.service().groupOf(player.getUniqueId()) : MapPick.resolve(this.plugin, asked);
+                if (map == null) {
+                    this.send(sender, "unknown-map", "%input%", asked, "%maps%", String.join(", ", this.plugin.service().groups().names().stream().map(MapPick::shortName).toList()));
+                    return;
+                }
+                String group = currency.storageGroup(map);
                 if (action.equals("buy")) {
                     long count = args.length > 1 ? number(args[1], -1) : 1;
                     if (count <= 0) {
@@ -214,7 +221,9 @@ public final class Lottery extends Feature {
                 if (args.length == 1) {
                     return sender.hasPermission("ibeconomy.lottery.admin") ? List.of("info", "buy", "draw") : List.of("info", "buy");
                 }
-                return args.length == 2 ? List.of("1", "5", "10") : List.of();
+                List<String> maps = this.plugin.service().groups().names().stream().map(MapPick::shortName).toList();
+                boolean buy = args[0].equalsIgnoreCase("buy");
+                return args.length == 2 ? buy ? List.of("1", "5", "10") : maps : args.length == 3 && buy ? maps : List.of();
             }
         });
     }

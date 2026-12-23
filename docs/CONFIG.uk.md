@@ -400,8 +400,9 @@
 
 | Налаштування | За замовчуванням | Що робить |
 |---|---|---|
-| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Свої клани: увімк/вимк, свої чи з іншого плагіна (`auto`, `own`, `other`), список чужих плагінів кланів, команди. Усі інші налаштування кланів — у `clans/clans.yml`. [→](GUIDE.uk.md#clan-system) |
-| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Кожне налаштування пояснене в самому файлі. [→](GUIDE.uk.md#clan-system) |
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | Свої клани: увімк/вимк, свої чи з іншого плагіна (`auto`, `own`, `other`), список чужих плагінів кланів, команди. Усі інші налаштування кланів — у `clans/clans.yml`. [→](GUIDE.uk.md#clan-system) |
+| `clan-system.base / tasks / boosters / salaries / alliances / wars / points: enabled` | `true` | Вимикачі частин кланів: база, завдання, підсилювачі, зарплати, союзи, війни, точки захоплення. [→](GUIDE.uk.md#clan-153) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive`, `base`, `tasks`, `boosters`, `salaries`, `alliances`, `wars`, `points`, `fame` | | Кожне налаштування пояснене в самому файлі. [→](GUIDE.uk.md#clan-system) |
 | `clans.enabled` | `true` | Увімк/вимк. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Команда. |
 | `clans.currency` | `""` | Валюта. |
@@ -991,6 +992,7 @@
 | `menu.home-menu` | `main` | Куди веде «≡ Головне меню»: власне меню з `menus/` (`main` — `/ibm`); `""` або меню немає — `/ibmenu`. Кнопка `main-menu` у `menu.buttons` відкриває його з `/ibmenu`. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Світ для `[action] hub`, якщо немає команди `/hub` (регістр неважливий). `hub-use-command: false` — завжди телепорт у цей світ. 1.4.5. |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
+| `menu.clan-dialogs` | `true` | Клани: суми, назва, тег і опис вводяться у вікні (1.21.6+). `false` — у чаті. Самі меню кланів завжди скрині. |
 | `menu.extra-lines` | `[]` | Свої рядки під балансом (`&` кольори, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | id кнопки | Дія як `click` у голограм: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<шаблон>`... |
 | `menu.buttons.<id>.command` | — | Команда гравця замість дії; `{player}`, `{amount}`, `{text}` беруться з `inputs`. |

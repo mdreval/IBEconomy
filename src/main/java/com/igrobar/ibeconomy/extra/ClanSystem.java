@@ -60,7 +60,9 @@ public final class ClanSystem extends Feature implements Listener {
     record Row(Clan clan, BigDecimal value) {
     }
 
-    static final List<String> TOPS = List.of("level", "money", "kills");
+    static final List<String> TOPS = List.of("level", "money", "kills", "wins");
+    /** 1.5.3: части со своими выключателями: clan-system.<часть>.enabled. / Parts with their own switches. */
+    static final List<String> PARTS = List.of("base", "tasks", "boosters", "salaries", "alliances", "wars", "points");
     private static final long DAY = 86_400_000L;
     private static final int LOG = 300;
 
@@ -70,6 +72,14 @@ public final class ClanSystem extends Feature implements Listener {
     private final SharedMap<List<String>> logs = this.shared("clanlog", list -> String.join("\n", list), (id, text) -> new ArrayList<>(List.of(text.split("\n"))), this::saveLogs);
     final ClanVaults vaults = new ClanVaults(this.plugin, this, this.vaultData);
     final ClanMenus menus = new ClanMenus(this.plugin, this);
+    // 1.5.3
+    final ClanBases bases = new ClanBases(this.plugin, this, this::saveBases);
+    final ClanTasks tasks = new ClanTasks(this.plugin, this, this::saveTasks);
+    final ClanWars wars = new ClanWars(this.plugin, this, this::saveWars);
+    final ClanPoints capture = new ClanPoints(this.plugin, this, this::savePoints);
+    /** Зал славы: «карта:время» → {карта, время, название, тег, сумма, …}. / Hall of fame: "map:time" → {map, time, name, tag, amount, …}. */
+    final SharedMap<String[]> fame = this.shared("clanfame", row -> String.join("\n", row), (id, text) -> text.split("\n", -1), this::saveFame);
+    final ClanMore more = new ClanMore(this.plugin, this);
 
     private YamlConfiguration yml = new YamlConfiguration();
     private List<Level> levels = List.of(new Level(1, 0, 5, 9, BigDecimal.valueOf(-1), 1));
@@ -147,6 +157,7 @@ public final class ClanSystem extends Feature implements Listener {
         } catch (java.io.IOException ignored) {
             // без умолчаний / without defaults
         }
+        this.upgradeFile(file);
         this.readLevels();
         this.styles.clear();
         ConfigurationSection list = this.yml.getConfigurationSection("tag-styles");
@@ -160,10 +171,53 @@ public final class ClanSystem extends Feature implements Listener {
         if (this.styles.isEmpty()) {
             this.styles.put("plain", new Style("plain", "&fTag", "&8[&f%tag%&8]", BigDecimal.ZERO, ""));
         }
+        this.tasks.reloaded();
         if (!this.loaded) {
             this.loaded = true;
             this.loadData();
         }
+        this.bases.reloaded();
+        this.capture.reloaded();
+    }
+
+    /** 1.5.3: новые разделы — в файл админа, его значения не трогаем. / New sections go into the admin's file, own values stay. */
+    private void upgradeFile(File file) {
+        try (java.io.InputStream in = this.plugin.getResource("clans.yml")) {
+            // новые строки базы в уже готовом разделе / new base settings in an existing section
+            List<String> base = in == null ? List.of() : com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(in, file, "base", null, Set.of(),
+                    Set.of("closed-on-raid-maps", "pvp-on-raid-maps", "shield.mode", "shield.refill-hours", "shield.min-pause-hours", "shield.closes-entry"));
+            if (!base.isEmpty()) {
+                YamlConfiguration read = YamlConfiguration.loadConfiguration(file);
+                read.setDefaults(this.yml.getDefaults() == null ? new YamlConfiguration() : this.yml.getDefaults());
+                this.yml = read;
+                this.plugin.getLogger().info("clans/clans.yml: added " + String.join(", ", base));
+            }
+        } catch (java.io.IOException exception) {
+            this.plugin.getLogger().warning("clans/clans.yml: " + exception.getMessage());
+        }
+        try (java.io.InputStream in = this.plugin.getResource("clans.yml")) {
+            List<String> added = in == null ? List.of() : com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(in, file, null);
+            if (added.isEmpty()) {
+                return;
+            }
+            YamlConfiguration read = YamlConfiguration.loadConfiguration(file);
+            List<String> perms = new ArrayList<>(read.getStringList("roles.deputy.perms"));
+            if (added.contains("base") && read.isList("roles.deputy.perms") && !perms.contains("upgrade")) {
+                perms.add("upgrade"); // зам управляет базой и войнами / a deputy manages the base and wars
+                com.igrobar.ibeconomy.config.ConfigEdit.set(file, "[" + String.join(", ", perms) + "]", "roles", "deputy", "perms");
+                read = YamlConfiguration.loadConfiguration(file);
+            }
+            read.setDefaults(this.yml.getDefaults() == null ? new YamlConfiguration() : this.yml.getDefaults());
+            this.yml = read;
+            this.plugin.getLogger().info("clans/clans.yml: added " + String.join(", ", added));
+        } catch (java.io.IOException exception) {
+            this.plugin.getLogger().warning("clans.yml: " + exception.getMessage());
+        }
+    }
+
+    /** Включена ли часть кланов. / Whether a part of clans is on. */
+    boolean part(String part) {
+        return this.active() && this.config.getBoolean(part + ".enabled", true);
     }
 
     private void readLevels() {
@@ -223,8 +277,14 @@ public final class ClanSystem extends Feature implements Listener {
             });
             this.moveFile("clans-vaults.yml", "vaults", (id, text) -> this.vaultData.keep(id, ClanVaults.read(id, text)));
             this.moveFile("clans-log.yml", "logs", (id, text) -> this.logs.keep(id, new ArrayList<>(List.of(text.split("\n")))));
-        }, this.clans, this.vaultData, this.logs)) {
+            this.moveFile("clans-bases.yml", "bases", (id, text) -> this.bases.bases.keep(id, ClanBases.read(id, text)));
+            this.moveFile("clans-tasks.yml", "tasks", (id, text) -> this.tasks.states.keep(id, ClanTasks.read(id, text)));
+            this.moveFile("clans-wars.yml", "wars", (id, text) -> this.wars.wars.keep(id, ClanWars.read(id, text)));
+            this.moveFile("clans-points.yml", "points", (id, text) -> this.capture.points.keep(id, ClanPoints.read(id, text)));
+            this.moveFile("clans-fame.yml", "fame", (id, text) -> this.fame.keep(id, text.split("\n", -1)));
+        }, this.clans, this.vaultData, this.logs, this.bases.bases, this.tasks.states, this.wars.wars, this.capture.points, this.fame)) {
             this.network().onAction("clan-chat", v -> this.chatHere(v[0], v[1], v[2], v[3]));
+            this.network().onAction("ally-chat", v -> this.allyHere(v[0], v[1], v[2]));
             return;
         }
         this.read(this.plugin.file("clans-data.yml"), "clans", (id, text) -> {
@@ -243,6 +303,37 @@ public final class ClanSystem extends Feature implements Listener {
             }
         });
         this.read(this.plugin.file("clans-log.yml"), "logs", (id, text) -> this.logs.fill(id, new ArrayList<>(List.of(text.split("\n")))));
+        this.read(this.plugin.file("clans-bases.yml"), "bases", (id, text) -> fill(this.bases.bases, id, ClanBases.read(id, text)));
+        this.read(this.plugin.file("clans-tasks.yml"), "tasks", (id, text) -> fill(this.tasks.states, id, ClanTasks.read(id, text)));
+        this.read(this.plugin.file("clans-wars.yml"), "wars", (id, text) -> fill(this.wars.wars, id, ClanWars.read(id, text)));
+        this.read(this.plugin.file("clans-points.yml"), "points", (id, text) -> fill(this.capture.points, id, ClanPoints.read(id, text)));
+        this.read(this.plugin.file("clans-fame.yml"), "fame", (id, text) -> this.fame.fill(id, text.split("\n", -1)));
+    }
+
+    private static <T> void fill(SharedMap<T> map, String id, T value) {
+        if (value != null) {
+            map.fill(id, value);
+        }
+    }
+
+    private void saveBases() {
+        this.save("clans-bases.yml", "bases", this.bases.bases, ClanBases::write);
+    }
+
+    private void saveTasks() {
+        this.save("clans-tasks.yml", "tasks", this.tasks.states, ClanTasks::write);
+    }
+
+    private void saveWars() {
+        this.save("clans-wars.yml", "wars", this.wars.wars, ClanWars::write);
+    }
+
+    private void savePoints() {
+        this.save("clans-points.yml", "points", this.capture.points, ClanPoints::write);
+    }
+
+    private void saveFame() {
+        this.save("clans-fame.yml", "fame", this.fame, row -> String.join("\n", row));
     }
 
     private void moveFile(String name, String section, java.util.function.BiConsumer<String, String> each) {
@@ -413,6 +504,33 @@ public final class ClanSystem extends Feature implements Listener {
 
     String text(CommandSender viewer, String key, Object... placeholders) {
         return this.plugin.lang().get(viewer, key, placeholders);
+    }
+
+    /**
+     * Карты по слову: если карты с точным именем нет, "anarchy" подходит и к anarchy1, anarchy_2, my-anarchy (но не к anarchy_hub).
+     * Maps by a word: without a map of that exact name "anarchy" also fits anarchy1, anarchy_2, my-anarchy (but not anarchy_hub).
+     */
+    @Override
+    protected boolean onMap(List<String> maps, String group) {
+        if (super.onMap(maps, group)) {
+            return true;
+        }
+        if (maps == null || group == null) {
+            return false;
+        }
+        String name = group.toLowerCase(Locale.ROOT);
+        for (String entry : maps) {
+            String word = entry == null ? "" : entry.trim().toLowerCase(Locale.ROOT);
+            if (word.isEmpty() || this.plugin.service().groups().names().stream().anyMatch(n -> n.equalsIgnoreCase(word) || n.equalsIgnoreCase(word + "_group"))
+                    || !name.matches(".*(?<![a-zа-яё])" + java.util.regex.Pattern.quote(word) + "(?![a-zа-яё]).*")) {
+                continue;
+            }
+            boolean lobby = name.matches(".*(hub|lobby|spawn).*") && !word.matches("hub|lobby|spawn");
+            if (!lobby) {
+                return true;
+            }
+        }
+        return false;
     }
 
     boolean mapOk(String group) {
@@ -818,6 +936,10 @@ public final class ClanSystem extends Feature implements Listener {
 
     /** Распустить: казна — по вкладам, вещи — лидеру на почту. / Disband: the bank by contributions, items to the leader's mail. */
     void disband(String id, String by) {
+        this.wars.clanGone(id); // война проиграна, пока казна ещё есть / the war is lost while the bank still exists
+        this.bases.clanGone(id);
+        this.capture.clanGone(id);
+        this.tasks.clanGone(id);
         Clan clan = this.clans.take(id);
         if (clan == null) {
             return;
@@ -914,7 +1036,335 @@ public final class ClanSystem extends Feature implements Listener {
         }
     }
 
-    private Currency primary0() {
+    /** 1.5.3: клан платит из казны карты; false — денег нет. Деньги идут в казну сервера, кроме ставок. / The clan pays from the map's bank. */
+    boolean spend(Clan clan, String group, BigDecimal price, String who, String kind, String extra) {
+        Currency currency = this.primary0();
+        BigDecimal amount = currency.scale(price);
+        if (amount.signum() <= 0) {
+            return true;
+        }
+        String storage = currency.storageGroup(group);
+        this.prepare(clan);
+        if (clan.frozen || !this.accounts().withdraw(clan.account(), currency, storage, amount, TxType.WITHDRAW, who.isEmpty() ? "clans" : who, null, "clan " + kind).success()) {
+            return false;
+        }
+        if (!kind.equals("war-stake")) {
+            this.treasury().collect("clans", currency, storage, amount, kind + " " + clan.name);
+        }
+        this.log(clan.id, kind, who, "-" + Text.strip(currency.format(amount)) + (extra.isEmpty() ? "" : " " + extra), group, "");
+        this.dropTops();
+        return true;
+    }
+
+    /** Деньги в казну карты: награды, ставки, доход (потолок не мешает). / Money into the map's bank: rewards, stakes, income (no ceiling). */
+    void income(Clan clan, String group, BigDecimal value, String kind, String extra) {
+        Currency currency = this.primary0();
+        BigDecimal amount = currency.scale(value);
+        if (amount.signum() <= 0) {
+            return;
+        }
+        this.prepare(clan);
+        this.accounts().deposit(clan.account(), currency, currency.storageGroup(group), amount, TxType.DEPOSIT, "clans", null, "clan " + kind);
+        this.log(clan.id, kind, "", "+" + Text.strip(currency.format(amount)) + (extra.isEmpty() ? "" : " " + extra), group, "");
+        this.dropTops();
+    }
+
+    void dropTops() {
+        this.tops.clear();
+    }
+
+    /** Опыт клану за задания: дневной лимит игроков его не касается. / Clan XP for tasks: players' daily limits don't matter. */
+    void addXp(Clan clan, int xp) {
+        if (xp <= 0) {
+            return;
+        }
+        int before = this.level(clan).number();
+        Clan done = this.clans.change(clan.id, c -> (c.xp += xp) > 0);
+        this.levelUp(done, before);
+    }
+
+    private void levelUp(Clan done, int before) {
+        if (done != null && this.level(done).number() > before) {
+            this.log(done.id, "level", "", String.valueOf(this.level(done).number()), "", "");
+            this.sayMap(null, "cl-level-up", "%clan%", done.name, "%level%", String.valueOf(this.level(done).number()));
+        }
+    }
+
+    /** Из участников с одного IP считается один — кто принёс больше опыта. / Of members on one IP only the one with more XP counts. */
+    boolean counts(Clan clan, UUID uuid) {
+        if (this.yml.getBoolean("xp.count-same-ip", false)) {
+            return true;
+        }
+        long own = clan.member(uuid) == null ? 0 : clan.member(uuid).xp;
+        for (Map.Entry<UUID, Clan.Member> other : clan.members.entrySet()) {
+            boolean older = other.getValue().xp > own || other.getValue().xp == own && other.getKey().compareTo(uuid) < 0;
+            if (!other.getKey().equals(uuid) && older && this.plugin.extras().altGuard().sameIp(uuid, other.getKey())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ 1.5.3: boosters and salaries
+
+    /** Множитель усилителя клана на карте игрока. / The clan booster's multiplier on the player's map. */
+    public double boost(UUID uuid) {
+        Clan clan = uuid == null || !this.part("boosters") ? null : this.clanOf(uuid);
+        return clan == null || clan.boosts.isEmpty() ? 1 : boost(clan, this.group(uuid));
+    }
+
+    static double boost(Clan clan, String group) {
+        String text = clan.boosts.get(group);
+        int cut = text == null ? -1 : text.indexOf(';');
+        return cut > 0 && Long.parseLong(text.substring(cut + 1)) > System.currentTimeMillis() ? Double.parseDouble(text.substring(0, cut)) : 1;
+    }
+
+    static long boostEnds(Clan clan, String group) {
+        String text = clan.boosts.get(group);
+        return text == null ? 0 : Long.parseLong(text.substring(text.indexOf(';') + 1));
+    }
+
+    /** Купить усилитель клану (в фоне). / Buy a booster for the clan (background). */
+    void buyBoost(Player player, String id) {
+        UUID uuid = player.getUniqueId();
+        Clan clan = this.clanOf(uuid);
+        ConfigurationSection one = this.yml.getConfigurationSection("boosters.list." + id);
+        String group = this.group(uuid);
+        if (clan == null || one == null || !this.part("boosters")) {
+            this.send(player, clan == null ? "clan-none" : "feature-disabled");
+            return;
+        }
+        if (!this.mapOk(group)) {
+            this.notHere(player);
+            return;
+        }
+        boolean donate = !one.getString("currency", "").isBlank();
+        if (!donate && !this.allowed(clan, uuid, "upgrade")) {
+            this.send(player, "cl-no-right");
+            return;
+        }
+        double times = Math.max(1, one.getDouble("multiplier", 1.25));
+        long length = Math.max(1, one.getLong("minutes", 60)) * 60_000L;
+        long most = Math.max(1, this.yml.getLong("boosters.max-hours", 24)) * 3_600_000L;
+        Predicate<Clan> apply = c -> {
+            long now = System.currentTimeMillis();
+            long ends = boostEnds(c, group);
+            double have = boost(c, group);
+            if (ends > now && have != times || Math.max(now, ends) + length > now + most) {
+                return false;
+            }
+            c.boosts.put(group, times + ";" + (Math.max(now, ends) + length));
+            return true;
+        };
+        if (boostEnds(clan, group) > System.currentTimeMillis() && boost(clan, group) != times) {
+            this.send(player, "cl-boost-other", "%multiplier%", Boosters.format(boost(clan, group)), "%time%", duration(boostEnds(clan, group) - System.currentTimeMillis()));
+            return;
+        }
+        BigDecimal price = this.money(one, "price", "0");
+        if (donate) {
+            if (!this.buy(player, price, "boost", apply)) {
+                return;
+            }
+        } else {
+            if (!this.spend(clan, group, price, player.getName(), "boost", "x" + Boosters.format(times))) {
+                this.send(player, "clan-not-enough", "%balance%", this.primary0().format(this.bank(clan, group)));
+                return;
+            }
+            if (this.clans.change(clan.id, apply) == null) {
+                this.income(clan, group, price, "refund", "");
+                this.send(player, "cl-boost-long", "%hours%", String.valueOf(most / 3_600_000L));
+                return;
+            }
+        }
+        this.tellClan(clan, "cl-boost-on", "%player%", player.getName(), "%multiplier%", Boosters.format(times), "%time%", (length / 60_000L) + "m",
+                "%map%", com.igrobar.ibeconomy.network.NetworkSync.map(group));
+    }
+
+    /** Зарплата роли на этой карте; 0 — убрать. / A role's salary on this map; 0 — none. */
+    void setSalary(Player player, String role, BigDecimal value) {
+        UUID uuid = player.getUniqueId();
+        Clan clan = this.clanOf(uuid);
+        String group = this.group(uuid);
+        BigDecimal max = this.money(this.yml, "salaries.max", "50000");
+        if (clan == null || !this.part("salaries") || !uuid.equals(clan.leader)) {
+            this.send(player, clan == null ? "clan-none" : !uuid.equals(clan.leader) ? "cl-leader-only" : "feature-disabled");
+            return;
+        }
+        if (!this.mapOk(group)) {
+            this.notHere(player);
+            return;
+        }
+        Currency currency = this.primary0();
+        BigDecimal amount = currency.scale(value.max(BigDecimal.ZERO));
+        if (amount.compareTo(max) > 0) {
+            this.send(player, "cl-salary-max", "%max%", currency.format(max));
+            return;
+        }
+        long next = System.currentTimeMillis() + Math.max(1, this.yml.getLong("salaries.every-days", 7)) * DAY;
+        this.plugin.tasks().async(() -> {
+            this.clans.change(clan.id, c -> {
+                if (amount.signum() == 0) {
+                    c.salaries.remove(group + "#" + role);
+                } else {
+                    c.salaries.put(group + "#" + role, amount);
+                    c.payday.putIfAbsent(group, next);
+                }
+                return true;
+            });
+            this.tellClan(clan, "cl-salary-set", "%role%", Text.strip(this.roleName(clan, role, player)), "%amount%", currency.format(amount), "%map%",
+                    com.igrobar.ibeconomy.network.NetworkSync.map(group));
+        });
+    }
+
+    private void paySalaries() {
+        if (!this.part("salaries") || !this.primary()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long every = Math.max(1, this.yml.getLong("salaries.every-days", 7)) * DAY;
+        long away = Math.max(1, this.yml.getLong("salaries.away-days", 7)) * DAY;
+        Currency currency = this.primary0();
+        for (Clan clan : this.clans.values()) {
+            for (Map.Entry<String, Long> day : clan.payday.entrySet()) {
+                String group = day.getKey();
+                if (day.getValue() > now) {
+                    continue;
+                }
+                Map<UUID, BigDecimal> list = new LinkedHashMap<>();
+                BigDecimal sum = BigDecimal.ZERO;
+                for (Map.Entry<UUID, Clan.Member> member : clan.members.entrySet()) {
+                    BigDecimal amount = clan.salaries.get(group + "#" + (member.getKey().equals(clan.leader) ? "leader" : member.getValue().role));
+                    if (amount != null && (now - member.getValue().seen < away || Bukkit.getPlayer(member.getKey()) != null)) {
+                        list.put(member.getKey(), amount);
+                        sum = sum.add(amount);
+                    }
+                }
+                boolean rich = this.bank(clan, group).compareTo(sum) >= 0;
+                long was = day.getValue();
+                // сначала срок, потом деньги: сбой не заплатит дважды / the date first: a crash won't pay twice
+                if (this.clans.change(clan.id, c -> {
+                    if (c.payday.getOrDefault(group, 0L) != was) {
+                        return false;
+                    }
+                    if (list.isEmpty() && c.salaries.keySet().stream().noneMatch(key -> key.startsWith(group + "#"))) {
+                        c.payday.remove(group);
+                    } else {
+                        c.payday.put(group, rich ? now + every : now + DAY);
+                    }
+                    return true;
+                }) == null) {
+                    continue;
+                }
+                if (!rich) {
+                    this.tell(clan.leader, "cl-salary-poor", "%amount%", currency.format(sum), "%map%", com.igrobar.ibeconomy.network.NetworkSync.map(group));
+                    continue;
+                }
+                String storage = currency.storageGroup(group);
+                list.forEach((uuid, amount) -> {
+                    if (!clan.frozen && this.accounts().withdraw(clan.account(), currency, storage, amount, TxType.WITHDRAW, "clans", uuid, "clan salary").success()) {
+                        this.accounts().deposit(uuid, currency, storage, amount, TxType.CLAN_OUT, "clans", clan.account(), "clan salary " + clan.name);
+                        this.log(clan.id, "salary", clan.member(uuid) == null ? "" : clan.member(uuid).name, Text.strip(currency.format(amount)), group, "");
+                        this.tell(uuid, "cl-salary-got", "%amount%", currency.format(amount), "%map%", com.igrobar.ibeconomy.network.NetworkSync.map(group));
+                    }
+                });
+                this.dropTops();
+            }
+        }
+    }
+
+    /** Премия каждому, кроме себя: из дневного лимита снятия (в фоне). / A bonus to everyone else: counts towards the daily limit (background). */
+    void bonus(Player player, BigDecimal amount) {
+        Clan clan = this.clanOf(player.getUniqueId());
+        if (clan != null) {
+            for (UUID uuid : List.copyOf(clan.members.keySet())) {
+                if (!uuid.equals(player.getUniqueId())) {
+                    this.withdraw(player, amount, uuid);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ 1.5.3: the alliance chat and the hall of fame
+
+    void allyChat(Player player, String message) {
+        Clan clan = this.clanOf(player.getUniqueId());
+        if (clan == null || !this.part("alliances")) {
+            this.send(player, clan == null ? "clan-none" : "feature-disabled");
+            return;
+        }
+        if (this.wars.circle(clan).size() < 2) {
+            this.send(player, "cl-ally-none");
+            return;
+        }
+        String clean = Text.strip(message).replace("§", "");
+        this.allyHere(clan.id, player.getName(), clean);
+        if (this.network() != null) {
+            this.network().action("ally-chat", clan.id, player.getName(), clean);
+        }
+    }
+
+    private void allyHere(String id, String name, String message) {
+        Clan clan = this.clans.get(id);
+        if (clan == null) {
+            return;
+        }
+        String line = Text.color(this.yml.getString("alliances.chat-format", "&8[&dAlly&8] [%tag%&8] &f%player%&8: &d%message%").replace("%tag%", "&f" + clan.tag)
+                .replace("%player%", name)).replace("%message%", message);
+        Set<UUID> hear = new HashSet<>();
+        this.wars.circle(clan).forEach(one -> hear.addAll(one.members.keySet()));
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            boolean own = hear.contains(online.getUniqueId());
+            if (own || this.spies.contains(online.getUniqueId())) {
+                online.sendMessage((own ? "" : "§8[spy] ") + line);
+            }
+        }
+    }
+
+    /** Прошлые сезоны, новые сверху; group "*" — все карты. / Past seasons, newest first; group "*" — every map. */
+    List<String[]> fame(String group) {
+        return this.fame.values().stream().filter(row -> row.length >= 5 && ("*".equals(group) || row[0].equalsIgnoreCase(group)))
+                .sorted(Comparator.comparingLong((String[] row) -> Long.parseLong(row[1])).reversed()).toList();
+    }
+
+    private void crownSeason(String map, String storage, Map<String, BigDecimal> before) {
+        if (!this.yml.getBoolean("fame.enabled", true)) {
+            return;
+        }
+        List<Map.Entry<String, BigDecimal>> best = before.entrySet().stream().filter(e -> e.getValue().signum() > 0 && this.clans.get(e.getKey()) != null)
+                .sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed()).limit(3).toList();
+        if (best.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        List<String> row = new ArrayList<>(List.of(map, String.valueOf(now)));
+        List<?> prizes = this.yml.getList("fame.prizes", List.of());
+        Currency currency = this.primary0();
+        for (int i = 0; i < best.size(); i++) {
+            Clan clan = this.clans.get(best.get(i).getKey());
+            row.addAll(List.of(clan.name, clan.tag, best.get(i).getValue().toPlainString()));
+            BigDecimal prize = i < prizes.size() ? com.igrobar.ibeconomy.util.Money.parse(String.valueOf(prizes.get(i))) : null;
+            if (prize != null && prize.signum() > 0) {
+                this.income(clan, map, prize, "fame", "#" + (i + 1));
+            }
+            this.tellClan(clan, "cl-fame-place", "%place%", String.valueOf(i + 1), "%map%", com.igrobar.ibeconomy.network.NetworkSync.map(map),
+                    "%prize%", currency.format(prize == null ? BigDecimal.ZERO : prize));
+        }
+        this.fame.keep(map + ":" + now, row.toArray(new String[0]));
+    }
+
+    /** Строки голограммы {clans:fame:5}. / Rows of the hologram {clans:fame:5}. */
+    private List<String[]> fameRows(String group, int size) {
+        List<String[]> out = new ArrayList<>();
+        for (String[] row : this.fame(group)) {
+            for (int i = 2; i + 2 < row.length && out.size() < size; i += 3) {
+                out.add(new String[] {"&8[&f" + row[i + 1] + "&8] &f" + row[i], this.primary0().format(new BigDecimal(row[i + 2]))});
+            }
+            break; // последний сезон / the last season
+        }
+        return out;
+    }
+
+    Currency primary0() {
         return this.plugin.service().currencyManager().primary();
     }
 
@@ -1172,6 +1622,7 @@ public final class ClanSystem extends Feature implements Listener {
             double xp = amount / Math.max(0.001, source.getDouble("each", 1)) * source.getDouble("xp", 1);
             this.points.merge(uuid.toString(), xp, Double::sum);
         }
+        this.tasks.event(uuid, this.clanOf.get(uuid), group, type, amount);
         if (type.equals("player-kill")) {
             this.kills.merge(this.clanOf.get(uuid) + "|" + group, (long) amount, Long::sum);
         }
@@ -1207,6 +1658,7 @@ public final class ClanSystem extends Feature implements Listener {
                 this.put(clan, uuid, clan.member(uuid).name, currency, group, room == null ? amount : amount.min(room), "percent", group);
             }
         }
+        this.tasks.flush();
         Map<String, Map<UUID, Integer>> gained = new HashMap<>();
         for (String key : List.copyOf(this.points.keySet())) {
             double have = this.points.getOrDefault(key, 0.0);
@@ -1231,26 +1683,13 @@ public final class ClanSystem extends Feature implements Listener {
         Set<String> touched = new HashSet<>(gained.keySet());
         touched.addAll(killed.keySet());
         int cap = this.yml.getInt("xp.daily-limit-per-player", 100);
-        boolean alts = this.yml.getBoolean("xp.count-same-ip", false);
         for (String id : touched) {
             Clan known = this.clans.get(id);
             if (known == null) {
                 continue;
             }
             Map<UUID, Integer> xp = new HashMap<>(gained.getOrDefault(id, Map.of()));
-            if (!alts) {
-                // из игроков с одного IP опыт приносит только один — кто принёс больше / of players on one IP only one counts — the one with more XP
-                for (UUID uuid : List.copyOf(xp.keySet())) {
-                    long own = known.member(uuid) == null ? 0 : known.member(uuid).xp;
-                    for (Map.Entry<UUID, Clan.Member> other : known.members.entrySet()) {
-                        boolean older = other.getValue().xp > own || other.getValue().xp == own && other.getKey().compareTo(uuid) < 0;
-                        if (!other.getKey().equals(uuid) && older && this.plugin.extras().altGuard().sameIp(uuid, other.getKey())) {
-                            xp.remove(uuid);
-                            break;
-                        }
-                    }
-                }
-            }
+            xp.keySet().removeIf(uuid -> !this.counts(known, uuid)); // с одного IP опыт приносит один / of players on one IP only one counts
             int before = this.level(known).number();
             Clan done = this.clans.change(id, clan -> {
                 boolean changed = false;
@@ -1277,10 +1716,7 @@ public final class ClanSystem extends Feature implements Listener {
                 }
                 return changed;
             });
-            if (done != null && this.level(done).number() > before) {
-                this.log(id, "level", "", String.valueOf(this.level(done).number()), "", "");
-                this.sayMap(null, "cl-level-up", "%clan%", done.name, "%level%", String.valueOf(this.level(done).number()));
-            }
+            this.levelUp(done, before);
         }
     }
 
@@ -1292,6 +1728,10 @@ public final class ClanSystem extends Feature implements Listener {
         this.flush();
         this.vaults.minute();
         this.fees();
+        this.bases.minute();
+        this.wars.minute();
+        this.capture.minute();
+        this.paySalaries();
         long now = System.currentTimeMillis();
         long novice = (long) (this.yml.getDouble("novice-days", 3) * DAY);
         if (now - this.lastInactive < 3_600_000L || !this.primary()) {
@@ -1502,6 +1942,10 @@ public final class ClanSystem extends Feature implements Listener {
             return;
         }
         Clan clan = this.clanOf(attacker.getUniqueId());
+        if (clan != null && this.wars.allied(clan, this.clanOf(victim.getUniqueId()))) {
+            event.setCancelled(true); // союзники не ранят друг друга / allies don't hurt each other
+            return;
+        }
         if (clan != null && clan.members.containsKey(victim.getUniqueId()) && !(clan.friendlyFire && this.yml.getBoolean("friendly-fire.allow-toggle", true))) {
             event.setCancelled(true);
         }
@@ -1523,6 +1967,25 @@ public final class ClanSystem extends Feature implements Listener {
         } else if (this.yml.getBoolean("tag.in-chat", false)) {
             event.setFormat(this.tag(clan).replace("%", "%%") + " §r" + event.getFormat());
         }
+    }
+
+    /** 1.5.3: табличка с [Clan] в первой строке показывает тег, название и уровень клана. / A sign with [Clan] on the first line shows the clan. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onSign(org.bukkit.event.block.SignChangeEvent event) {
+        String first = event.getLine(0);
+        if (first == null || !Text.strip(first).trim().equalsIgnoreCase("[clan]") || !this.active()) {
+            return;
+        }
+        Clan clan = this.clanOf(event.getPlayer().getUniqueId());
+        if (clan == null) {
+            this.send(event.getPlayer(), "clan-none");
+            event.setCancelled(true);
+            return;
+        }
+        event.setLine(0, this.tag(clan));
+        event.setLine(1, Text.color("&l" + clan.name));
+        event.setLine(2, this.text(event.getPlayer(), "cl-level-short", "%level%", String.valueOf(this.level(clan).number()), "%xp%", String.valueOf(clan.xp)));
+        event.setLine(3, clan.leaderName());
     }
 
     void chat(Player player, String message) {
@@ -1627,11 +2090,16 @@ public final class ClanSystem extends Feature implements Listener {
         Map<String, BigDecimal> out = new HashMap<>();
         if (this.active() && currency == this.primary0()) {
             this.flush();
+            this.wars.wiped(this.mapsOf(currency, group)); // ставки — обратно в казну / stakes go back to the banks
             for (Clan clan : this.clans.values()) {
                 out.put(clan.id, this.accounts().balance(clan.account(), currency, group));
             }
         }
         return out;
+    }
+
+    private List<String> mapsOf(Currency currency, String group) {
+        return this.realMaps().stream().filter(map -> currency.storageGroup(map).equalsIgnoreCase(group)).toList();
     }
 
     void afterWipe(Currency currency, String group, Map<String, BigDecimal> before) {
@@ -1647,7 +2115,11 @@ public final class ClanSystem extends Feature implements Listener {
         });
         boolean vault = this.yml.getBoolean("wipe.clear-vault", true);
         boolean homes = this.yml.getBoolean("wipe.clear-homes", true);
-        List<String> maps = this.realMaps().stream().filter(map -> currency.storageGroup(map).equalsIgnoreCase(group)).toList();
+        List<String> maps = this.mapsOf(currency, group);
+        if (this.yml.getBoolean("wipe.clear-base", true)) {
+            this.bases.wiped(maps);
+        }
+        this.capture.wiped(maps);
         YamlConfiguration copy = new YamlConfiguration();
         for (Clan clan : this.clans.values()) {
             for (String map : maps) {
@@ -1669,6 +2141,9 @@ public final class ClanSystem extends Feature implements Listener {
             });
             this.log(clan.id, "wipe", "", "", maps.isEmpty() ? "" : maps.get(0), "");
         }
+        if (!maps.isEmpty()) {
+            this.crownSeason(maps.get(0), group, before);
+        }
         if (!copy.getKeys(false).isEmpty()) {
             File dir = new File(this.plugin.getDataFolder(), "backups" + File.separator + "clans");
             dir.mkdirs();
@@ -1685,6 +2160,8 @@ public final class ClanSystem extends Feature implements Listener {
         if (this.active()) {
             this.vaults.shutdown();
             this.flush();
+            this.capture.shutdown();
+            this.bases.shutdown();
         }
     }
 
@@ -1704,6 +2181,7 @@ public final class ClanSystem extends Feature implements Listener {
         return own != null ? own : switch (kind) {
             case "money" -> org.bukkit.Material.GOLD_BLOCK;
             case "kills" -> org.bukkit.Material.NETHERITE_SWORD;
+            case "wins" -> org.bukkit.Material.CROSSBOW;
             default -> org.bukkit.Material.GOLDEN_HELMET;
         };
     }
@@ -1732,7 +2210,7 @@ public final class ClanSystem extends Feature implements Listener {
                     value = value.add(this.accounts().balance(clan.account(), currency, storage));
                 }
             } else {
-                value = BigDecimal.valueOf(kind.equals("kills") ? clan.kills(group) : clan.xp);
+                value = BigDecimal.valueOf(kind.equals("kills") ? clan.kills(group) : kind.equals("wins") ? clan.wins(group) : clan.xp);
             }
             if (value.signum() > 0 || kind.equals("level")) {
                 rows.add(new Row(clan, value));
@@ -1746,6 +2224,7 @@ public final class ClanSystem extends Feature implements Listener {
     String topValue(String kind, Row row, String language) {
         return switch (kind) {
             case "money" -> this.primary0().format(row.value());
+            case "wins" -> this.plugin.lang().raw(language, "cl-wins-short", "%count%", row.value().toPlainString());
             case "kills" -> this.plugin.lang().raw(language, "pt-kills", "%count%", row.value().toPlainString());
             default -> this.plugin.lang().raw(language, "cl-level-short", "%level%", String.valueOf(this.level(row.clan()).number()), "%xp%", row.value().toPlainString());
         };
@@ -1754,6 +2233,9 @@ public final class ClanSystem extends Feature implements Listener {
     /** Строки для голограммы {clans:money:10}. / Rows for a hologram {clans:money:10}. */
     List<String[]> holoRows(String kind, String group, int size, String language) {
         List<String[]> out = new ArrayList<>();
+        if (this.active() && kind.equals("fame")) {
+            return this.fameRows(group, size);
+        }
         if (this.active()) {
             for (Row row : this.top(TOPS.contains(kind) ? kind : "level", group)) {
                 if (out.size() >= size) {
@@ -1808,7 +2290,8 @@ public final class ClanSystem extends Feature implements Listener {
         if (clan == null) {
             return switch (unstyled(what)) {
                 case "balance" -> style(currency, BigDecimal.ZERO, params);
-                case "level", "members", "online", "xp", "rubies", "kills", "place" -> "0";
+                case "level", "members", "online", "xp", "rubies", "kills", "place", "wins", "losses", "allies", "base_level", "points" -> "0";
+                case "war", "war_score", "booster", "base_hp" -> "";
                 case "tag" -> Text.color(this.yml.getString("tag.none", ""));
                 case "tag_", "tag_plain", "name", "role" -> "";
                 default -> null;
@@ -1826,6 +2309,23 @@ public final class ClanSystem extends Feature implements Listener {
             case "xp" -> String.valueOf(clan.xp);
             case "rubies" -> this.rubies() == null ? "0" : this.rubies().scale(this.rubies(clan)).toPlainString();
             case "kills" -> String.valueOf(clan.kills("*"));
+            case "wins" -> String.valueOf(clan.wins("*"));
+            case "losses" -> String.valueOf(clan.losses.values().stream().mapToLong(Long::longValue).sum());
+            case "allies" -> String.valueOf(clan.allies.size());
+            case "war", "war_score" -> {
+                ClanWars.War war = this.wars.current(clan.id, null);
+                yield war == null ? "" : unstyled(what).equals("war") ? war.enemyName(clan.id) : war.score(clan.id) + ":" + war.against(clan.id);
+            }
+            case "booster" -> {
+                double boost = boost(clan, this.group(player.getUniqueId()));
+                yield boost > 1 ? "x" + Boosters.format(boost) : "";
+            }
+            case "base_level", "base_hp" -> {
+                ClanBases.Base base = this.bases.of(clan, this.group(player.getUniqueId()));
+                yield base == null ? unstyled(what).equals("base_hp") ? "" : "0" : unstyled(what).equals("base_hp")
+                        ? ClanBases.points(base.hp) + "/" + this.bases.level(base).hp() : String.valueOf(base.level);
+            }
+            case "points" -> String.valueOf(this.capture.points.values().stream().filter(p -> p.owner.equals(clan.id)).count());
             case "place" -> String.valueOf(1 + (int) this.clans.values().stream().filter(other -> other.xp > clan.xp).count());
             case "balance" -> style(currency, this.bank(clan, this.group(player.getUniqueId())), params);
             default -> null;
@@ -1873,6 +2373,21 @@ public final class ClanSystem extends Feature implements Listener {
                 }
             });
         }
+        String ally = this.config.getString("ally-command", "ac");
+        if (ally != null && !ally.isBlank() && this.part("alliances")) {
+            out.add(new BaseCommand(this.plugin, ally.trim().toLowerCase(Locale.ROOT), List.of("allychat"), "ibeconomy.clan") {
+                @Override
+                protected void run(CommandSender sender, String label, String[] args) {
+                    if (!(sender instanceof Player player)) {
+                        this.send(sender, "players-only");
+                    } else if (args.length == 0) {
+                        this.send(sender, "cl-ally-usage", "%label%", label);
+                    } else {
+                        self.allyChat(player, String.join(" ", args));
+                    }
+                }
+            });
+        }
         String admin = this.config.getString("admin-command", "clanadmin");
         if (admin != null && !admin.isBlank()) {
             out.add(new BaseCommand(this.plugin, admin.trim().toLowerCase(Locale.ROOT), List.of(), "ibeconomy.clan.admin") {
@@ -1883,7 +2398,9 @@ public final class ClanSystem extends Feature implements Listener {
 
                 @Override
                 protected List<String> complete(CommandSender sender, String[] args) {
-                    return args.length == 1 ? ADMIN : args.length == 2 && !args[0].equals("spy") ? self.clans.values().stream().map(clan -> clan.tag).toList()
+                    return args.length == 1 ? ADMIN : args[0].equals("point") ? args.length == 2 ? List.of("create", "delete", "list")
+                            : args.length == 3 && args[1].equals("delete") ? List.copyOf(self.capture.points.ids()) : args.length == 4 ? List.of("5", "6", "10") : List.of()
+                            : args.length == 3 && args[0].equals("base") ? List.of("remove") : args.length == 4 && args[0].equals("base") ? self.maps().stream().map(MapPick::shortName).toList() : args.length == 2 && !args[0].equals("spy") ? self.clans.values().stream().map(clan -> clan.tag).toList()
                             : args.length == 3 && args[0].equals("vault") ? self.maps().stream().map(MapPick::shortName).toList()
                             : args.length == 3 && args[0].equals("bank") ? List.of("add", "take", "set")
                             : args.length == 5 && args[0].equals("bank") ? self.maps().stream().map(MapPick::shortName).toList()
@@ -1894,9 +2411,10 @@ public final class ClanSystem extends Feature implements Listener {
         return out;
     }
 
-    private static final List<String> ADMIN = List.of("list", "info", "rename", "leader", "kick", "xp", "bank", "vault", "log", "freeze", "delete", "spy");
+    private static final List<String> ADMIN = List.of("list", "info", "rename", "leader", "kick", "xp", "bank", "vault", "log", "freeze", "delete", "spy", "base", "point");
     private static final List<String> ACTIONS = List.of("create", "info", "list", "top", "join", "leave", "invite", "accept", "deny", "kick", "role", "transfer",
-            "bank", "chest", "home", "sethome", "delhome", "chat", "tag", "shop", "levels", "settings", "rename", "desc", "log", "disband", "help");
+            "bank", "chest", "home", "sethome", "delhome", "chat", "tag", "shop", "levels", "settings", "rename", "desc", "log", "disband", "help",
+            "base", "tasks", "boost", "salary", "bonus", "ally", "unally", "war", "fame");
 
     private List<String> complete(CommandSender sender, String[] args) {
         Clan clan = sender instanceof Player player ? this.clanOf(player.getUniqueId()) : null;
@@ -1907,6 +2425,11 @@ public final class ClanSystem extends Feature implements Listener {
         String action = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 2) {
             return switch (action) {
+                case "ally", "unally" -> this.clans.values().stream().filter(c -> c != clan).map(c -> c.tag).toList();
+                case "war" -> java.util.stream.Stream.concat(java.util.stream.Stream.of("surrender"), this.clans.values().stream().filter(c -> c != clan).map(c -> c.tag)).toList();
+                case "salary" -> List.of("novice", "member", "officer", "deputy", "leader");
+                case "bonus" -> List.of("100", "1000", "5000");
+                case "fame" -> this.maps().stream().map(MapPick::shortName).toList();
                 case "info", "join" -> this.clans.values().stream().map(c -> c.tag).toList();
                 case "invite" -> Bukkit.getOnlinePlayers().stream().map(Player::getName).filter(name -> !members.contains(name)).toList();
                 case "accept", "deny" -> clan == null ? List.of() : List.copyOf(clan.requests.values());
@@ -1916,6 +2439,12 @@ public final class ClanSystem extends Feature implements Listener {
                 case "top" -> TOPS;
                 default -> List.of();
             };
+        }
+        if (args.length == 3 && action.equals("war")) {
+            return List.of(this.wars.money("min-stake", "10000").toPlainString(), "50000", "100000");
+        }
+        if (args.length == 3 && action.equals("salary")) {
+            return List.of("0", "1000", "5000", "10000");
         }
         if (args.length == 3 && action.equals("role")) {
             return Clan.ROLES.subList(0, 4);
@@ -1948,6 +2477,23 @@ public final class ClanSystem extends Feature implements Listener {
             return;
         }
         this.menus.main(player);
+    }
+
+    /** clan:wars, clan:fame:anarchy, clan:base, clan:tasks, clan:boost, clan:salary, clan:ally; false — нет такого окна / no such window. */
+    boolean openPart(Player player, String part, String rest) {
+        if (!this.active()) {
+            this.send(player, "feature-disabled");
+            return true;
+        }
+        switch (part) {
+            case "wars", "war" -> this.more.wars(player);
+            case "fame" -> this.more.fame(player, rest.isEmpty() ? "*" : java.util.Objects.requireNonNullElse(MapPick.resolve(this.plugin, rest), "*"));
+            case "base", "tasks", "boost", "salary", "ally" -> this.command(player, "clan", new String[] {part});
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** clantop, clantop:money, clantop:kills:anarchy. */
@@ -1984,7 +2530,7 @@ public final class ClanSystem extends Feature implements Listener {
         Clan clan = this.clanOf(uuid);
         String rest = args.length < 2 ? "" : String.join(" ", List.of(args).subList(1, args.length)).trim();
         if (clan == null && List.of("leave", "invite", "accept", "deny", "kick", "role", "transfer", "bank", "chest", "vault", "home", "sethome", "delhome", "chat",
-                "tag", "shop", "settings", "rename", "desc", "log", "disband").contains(action)) {
+                "tag", "shop", "settings", "rename", "desc", "log", "disband", "base", "tasks", "boost", "salary", "bonus", "ally", "unally", "war").contains(action)) {
             this.send(player, "clan-none");
             return;
         }
@@ -2056,6 +2602,54 @@ public final class ClanSystem extends Feature implements Listener {
             case "tag", "shop" -> this.menus.shop(player);
             case "settings" -> this.menus.settings(player);
             case "log" -> this.showLog(player, clan, kind -> true);
+            case "base" -> this.more.base(player);
+            case "tasks" -> this.more.tasks(player);
+            case "boost" -> this.more.boosters(player);
+            case "fame" -> this.more.fame(player, rest.isEmpty() ? "*" : java.util.Objects.requireNonNullElse(MapPick.resolve(this.plugin, rest), "*"));
+            case "salary" -> {
+                BigDecimal amount = args.length < 3 ? null : com.igrobar.ibeconomy.util.Money.parse(args[2]);
+                if (amount == null || !Clan.ROLES.contains(args[1].toLowerCase(Locale.ROOT))) {
+                    this.more.salaries(player);
+                } else {
+                    this.setSalary(player, args[1].toLowerCase(Locale.ROOT), amount);
+                }
+            }
+            case "bonus" -> {
+                BigDecimal amount = com.igrobar.ibeconomy.util.Money.parse(rest);
+                if (amount == null || amount.signum() <= 0) {
+                    this.send(player, "cl-bonus-usage", "%label%", label);
+                } else {
+                    this.plugin.tasks().async(() -> this.bonus(player, this.primary0().scale(amount)));
+                }
+            }
+            case "ally", "unally" -> {
+                Clan other = rest.isEmpty() ? null : this.find(rest);
+                if (rest.isEmpty()) {
+                    this.more.allies(player);
+                } else if (other == null) {
+                    this.send(player, "cl-not-found", "%clan%", rest);
+                } else if (action.equals("ally")) {
+                    this.plugin.tasks().async(() -> this.wars.ally(player, other));
+                } else {
+                    this.plugin.tasks().async(() -> this.wars.unally(player, other));
+                }
+            }
+            case "war" -> {
+                BigDecimal stake = args.length < 3 ? null : com.igrobar.ibeconomy.util.Money.parse(args[args.length - 1]);
+                if (rest.equalsIgnoreCase("surrender")) {
+                    this.wars.surrender(player);
+                } else if (stake == null) {
+                    this.more.wars(player);
+                } else {
+                    String name = String.join(" ", List.of(args).subList(1, args.length - 1));
+                    Clan other = this.find(name);
+                    if (other == null) {
+                        this.send(player, "cl-not-found", "%clan%", name);
+                    } else {
+                        this.plugin.tasks().async(() -> this.wars.challenge(player, other, stake));
+                    }
+                }
+            }
             case "rename" -> {
                 if (args.length < 3) {
                     this.menus.askRename(player);
@@ -2407,6 +3001,10 @@ public final class ClanSystem extends Feature implements Listener {
             this.send(sender, on ? "cl-spy-on" : "cl-spy-off");
             return;
         }
+        if (action.equals("point")) {
+            this.adminPoint(sender, label, args);
+            return;
+        }
         Clan clan = args.length < 2 ? null : this.find(args[1]);
         if (!ADMIN.contains(action) || args.length < 2) {
             this.raw(sender, "cl-admin-help", "%label%", label);
@@ -2420,6 +3018,22 @@ public final class ClanSystem extends Feature implements Listener {
         UUID member = clan.members.entrySet().stream().filter(e -> e.getValue().name.equalsIgnoreCase(third)).map(Map.Entry::getKey).findFirst().orElse(null);
         Currency currency = this.primary0();
         switch (action) {
+            case "base" -> {
+                String map = args.length > 3 ? MapPick.resolve(this.plugin, args[3]) : sender instanceof Player player ? this.group(player.getUniqueId()) : null;
+                ClanBases.Base base = this.bases.of(clan, map);
+                if (base == null) {
+                    this.send(sender, "cl-base-none");
+                } else if (third.equalsIgnoreCase("remove")) {
+                    this.plugin.tasks().async(() -> {
+                        this.bases.bases.take(base.key());
+                        this.plugin.audit(sender.getName() + " removed the base of clan " + clan.name + " on " + map);
+                        this.send(sender, "cl-base-removed", "%player%", sender.getName());
+                    });
+                } else {
+                    this.raw(sender, "cl-base-admin", "%clan%", clan.name, "%coords%", this.plugin.localWorld(base.world) + " " + base.x + " " + base.y + " " + base.z,
+                            "%level%", String.valueOf(base.level), "%hp%", ClanBases.points(base.hp));
+                }
+            }
             case "info" -> {
                 this.info(sender, clan, args[1]);
                 for (String map : this.maps()) {
@@ -2507,6 +3121,34 @@ public final class ClanSystem extends Feature implements Listener {
     }
 
     /** Поменять клан в фоне и ответить. / Change the clan in background and answer. */
+    private void adminPoint(CommandSender sender, String label, String[] args) {
+        String what = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
+        if (!this.part("points")) {
+            this.send(sender, "feature-disabled");
+        } else if (what.equals("create") && args.length > 2 && args[2].matches("[\\p{L}\\p{N}_-]{1,24}") && sender instanceof Player player) {
+            double radius = this.yml.getDouble("points.radius", 6);
+            try {
+                radius = args.length > 3 ? Double.parseDouble(args[3]) : radius;
+            } catch (NumberFormatException ignored) {
+                // не число — радиус из настроек / not a number — the radius from the settings
+            }
+            this.capture.create(player, args[2], radius);
+        } else if (what.equals("delete") && args.length > 2) {
+            this.plugin.tasks().async(() -> this.capture.delete(sender, args[2]));
+        } else if (what.equals("list")) {
+            for (ClanPoints.Point point : this.capture.points.values()) {
+                Clan owner = this.byId(point.owner);
+                this.raw(sender, "cl-point-line", "%point%", point.id, "%map%", this.plugin.groupDisplayName(point.group, sender), "%coords%", (int) point.x + " " + (int) point.y + " " + (int) point.z,
+                        "%clan%", owner == null ? "-" : owner.name);
+            }
+            if (this.capture.points.size() == 0) {
+                this.raw(sender, "cl-point-usage", "%label%", label);
+            }
+        } else {
+            this.raw(sender, "cl-point-usage", "%label%", label);
+        }
+    }
+
     void edit(CommandSender sender, Clan clan, Predicate<Clan> change, java.util.function.Function<Clan, String> answer) {
         this.plugin.tasks().async(() -> {
             Clan done = this.clans.change(clan.id, change);

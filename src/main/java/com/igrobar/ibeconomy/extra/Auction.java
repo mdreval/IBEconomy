@@ -1516,14 +1516,14 @@ public final class Auction extends Feature implements Listener {
         UUID uuid = player.getUniqueId();
         if (!player.isOnline() || !group.equalsIgnoreCase(this.plugin.service().groupOf(uuid))) {
             this.addMail(uuid, group, Signs.encode(item), "auction", reason);
-            this.tell(uuid, "ah-to-mail", "%map%", this.plugin.groupDisplayName(group, player));
+            this.tell(uuid, "ah-in-mail", "%map%", this.plugin.groupDisplayName(group, player));
             return;
         }
         this.plugin.tasks().player(player, () -> {
             if (!player.isOnline() || !group.equalsIgnoreCase(this.plugin.service().groupOf(player))) {
                 // успел уйти на другую карту — вещь ждёт на своей / already left for another map — the item waits on its own
                 this.addMail(uuid, group, Signs.encode(item), "auction", reason);
-                this.tell(uuid, "ah-to-mail", "%map%", this.plugin.groupDisplayName(group, player));
+                this.tell(uuid, "ah-in-mail", "%map%", this.plugin.groupDisplayName(group, player));
                 return;
             }
             this.plugin.extras().dupeWatch().explain(uuid, item);

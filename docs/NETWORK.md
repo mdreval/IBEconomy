@@ -229,6 +229,7 @@ Holograms in the hub for maps on other servers are made as usual:
 | Deposits, loans, lottery, goals, quests, achievements | Mines |
 | Frozen players, messages to a player on another server | Inventories (the plugin doesn't touch them) |
 | Clans, their bank, storage and tags | |
+| Clan bases, tasks, boosters, wars, alliances, capture points (paid and counted once) | |
 
 <a id="safety"></a>
 ## 10. Safety

@@ -43,6 +43,7 @@ public final class NetworkSync implements Link {
     private static final char FIELD = '\t';
     /** Значение, которое каждый игрок увидит на своём языке: название карты. / A value each player sees in their language: a map name. */
     private static final String MAP = "\u0001map:";
+    private static final String TASK = "\u0001clantask:";
     private static final String SERVERS = "server";
     private static final long BEAT = 5_000L;
     private static final long ALIVE = 20_000L;
@@ -258,6 +259,10 @@ public final class NetworkSync implements Link {
         for (int i = 0; i < out.length; i++) {
             if (out[i] instanceof String value && value.startsWith(MAP)) {
                 out[i] = plugin.groupDisplayName(value.substring(MAP.length()), viewer);
+            } else if (out[i] instanceof String value && value.startsWith(TASK)) {
+                String[] task = value.substring(TASK.length()).split(" ", 2);
+                String name = plugin.lang().get(viewer, "cl-task-" + task[0], "%amount%", task[1]);
+                out[i] = name.equals("cl-task-" + task[0]) ? task[0] + " " + task[1] : name;
             }
         }
         return out;
@@ -274,6 +279,11 @@ public final class NetworkSync implements Link {
     /** Название карты, которое каждый увидит на своём языке. / A map name everyone sees in their own language. */
     public static String map(String group) {
         return MAP + group;
+    }
+
+    /** Задание клана, которое каждый увидит на своём языке. / A clan task everyone sees in their own language. */
+    public static String task(String type, long amount) {
+        return TASK + type + " " + amount;
     }
 
     private static String join(String first, Object... values) {

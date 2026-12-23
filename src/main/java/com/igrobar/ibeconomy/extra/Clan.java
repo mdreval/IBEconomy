@@ -16,7 +16,7 @@ final class Clan {
     /** Роли по старшинству. / Roles, lowest first. */
     static final List<String> ROLES = List.of("novice", "member", "officer", "deputy", "leader");
     /** Что можно разрешить роли. / What a role may be allowed. */
-    static final List<String> PERMS = List.of("vault", "invite", "kick", "withdraw", "sethome", "settings", "roles");
+    static final List<String> PERMS = List.of("vault", "invite", "kick", "withdraw", "sethome", "settings", "roles", "upgrade");
 
     static final class Member {
         String name = "?";
@@ -66,6 +66,22 @@ final class Clan {
     final Map<String, Boolean> perms = new ConcurrentHashMap<>();
     /** Дневной лимит снятия по ролям; нет — из clans.yml. / Daily withdraw limits by role; absent — from clans.yml. */
     final Map<String, BigDecimal> limits = new ConcurrentHashMap<>();
+    // 1.5.3
+    /** Победы и поражения в войнах по картам. / Wars won and lost per map. */
+    final Map<String, Long> wins = new ConcurrentHashMap<>();
+    final Map<String, Long> losses = new ConcurrentHashMap<>();
+    /** Усилитель карты: «множитель;до». / The map's booster: "multiplier;until". */
+    final Map<String, String> boosts = new ConcurrentHashMap<>();
+    /** Союзники: клан → с какого времени. / Allies: clan → since when. */
+    final Map<String, Long> allies = new ConcurrentHashMap<>();
+    /** Кто предложил союз: клан → до какого времени ждём. / Who offered an alliance: clan → valid until. */
+    final Map<String, Long> allyAsks = new ConcurrentHashMap<>();
+    /** Карта → когда снова можно ставить базу. / Map → when a base may be placed again. */
+    final Map<String, Long> baseAgain = new ConcurrentHashMap<>();
+    /** «карта#роль» → зарплата. / "map#role" → salary. */
+    final Map<String, BigDecimal> salaries = new ConcurrentHashMap<>();
+    /** Карта → следующая выплата. / Map → the next payday. */
+    final Map<String, Long> payday = new ConcurrentHashMap<>();
     final Map<UUID, Member> members = new ConcurrentHashMap<>();
     /** Заявки: игрок → ник. / Requests: player → name. */
     final Map<UUID, String> requests = new ConcurrentHashMap<>();
@@ -92,6 +108,10 @@ final class Clan {
 
     long kills(String group) {
         return "*".equals(group) ? this.kills.values().stream().mapToLong(Long::longValue).sum() : this.kills.getOrDefault(group, 0L);
+    }
+
+    long wins(String group) {
+        return "*".equals(group) ? this.wins.values().stream().mapToLong(Long::longValue).sum() : this.wins.getOrDefault(group, 0L);
     }
 
     /** Счёт клана (казна по картам и донат-валюта). / The clan's account (bank per map and donation currency). */
@@ -122,6 +142,14 @@ final class Clan {
                 "percent", clan.percent));
         out.addAll(List.of("owned", String.join(",", clan.owned), "fees", amounts(clan.fees), "limits", amounts(clan.limits)));
         clan.kills.forEach((group, count) -> out.addAll(List.of("k." + group, count)));
+        clan.wins.forEach((group, count) -> out.addAll(List.of("w." + group, count)));
+        clan.losses.forEach((group, count) -> out.addAll(List.of("l." + group, count)));
+        clan.boosts.forEach((group, text) -> out.addAll(List.of("b." + group, text)));
+        clan.allies.forEach((id, since) -> out.addAll(List.of("a." + id, since)));
+        clan.allyAsks.forEach((id, until) -> out.addAll(List.of("q." + id, until)));
+        clan.baseAgain.forEach((group, at) -> out.addAll(List.of("z." + group, at)));
+        clan.salaries.forEach((key, amount) -> out.addAll(List.of("s." + key, amount.toPlainString())));
+        clan.payday.forEach((group, at) -> out.addAll(List.of("t." + group, at)));
         clan.homes.forEach((key, point) -> out.addAll(List.of("h." + key, point)));
         clan.roleNames.forEach((role, name) -> out.addAll(List.of("n." + role, name)));
         clan.perms.forEach((key, on) -> out.addAll(List.of("p." + key, on)));
@@ -167,6 +195,14 @@ final class Clan {
                 String rest = key.substring(2);
                 switch (key.charAt(0)) {
                     case 'k' -> clan.kills.put(rest, f.number(key));
+                    case 'w' -> clan.wins.put(rest, f.number(key));
+                    case 'l' -> clan.losses.put(rest, f.number(key));
+                    case 'b' -> clan.boosts.put(rest, f.get(key));
+                    case 'a' -> clan.allies.put(rest, f.number(key));
+                    case 'q' -> clan.allyAsks.put(rest, f.number(key));
+                    case 'z' -> clan.baseAgain.put(rest, f.number(key));
+                    case 's' -> clan.salaries.put(rest, new BigDecimal(f.get(key)));
+                    case 't' -> clan.payday.put(rest, f.number(key));
                     case 'h' -> clan.homes.put(rest, f.get(key));
                     case 'n' -> clan.roleNames.put(rest, f.get(key));
                     case 'p' -> clan.perms.put(rest, f.flag(key));

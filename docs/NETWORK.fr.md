@@ -229,6 +229,7 @@ Les hologrammes du hub pour des cartes d'autres serveurs se posent comme d'habit
 | Dépôts, prêts, loterie, objectifs, quêtes, succès | Mines |
 | Joueurs gelés, messages à un joueur d'un autre serveur | Inventaires (le plugin n'y touche pas) |
 | Clans, leur banque, stock et tags | |
+| Bases, tâches, boosters, guerres, alliances et points des clans (payés et comptés une seule fois) | |
 
 <a id="safety"></a>
 ## 10. Sécurité

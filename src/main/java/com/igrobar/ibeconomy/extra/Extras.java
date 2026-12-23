@@ -218,6 +218,9 @@ public final class Extras {
     public void registerListeners() {
         this.plugin.getServer().getPluginManager().registerEvents(this.chatInput, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.vaults, this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.bases, this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.wars, this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.capture, this.plugin);
         for (Feature feature : this.all) {
             if (feature instanceof Listener listener) {
                 this.plugin.getServer().getPluginManager().registerEvents(listener, this.plugin);

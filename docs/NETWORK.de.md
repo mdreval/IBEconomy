@@ -229,6 +229,7 @@ Hologramme im Hub für Karten auf anderen Servern stellst du wie gewohnt auf:
 | Einlagen, Kredite, Lotterie, Ziele, Aufgaben, Erfolge | Minen |
 | Eingefrorene Spieler, Nachrichten an Spieler auf anderen Servern | Inventare (das Plugin fasst sie nicht an) |
 | Clans samt Bank, Lager und Tags | |
+| Clan-Basen, Aufgaben, Booster, Kriege, Allianzen, Punkte (werden nur einmal gezahlt und gezählt) | |
 
 <a id="safety"></a>
 ## 10. Sicherheit

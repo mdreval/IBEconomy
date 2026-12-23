@@ -28,7 +28,7 @@
 | Глава | Что внутри |
 |---|---|
 | **[Начало работы](GUIDE.ru.md#getting-started)** | [Установка](GUIDE.ru.md#installation) · [Переезд с другого плагина](GUIDE.ru.md#moving-in) · [Кто хранит деньги](GUIDE.ru.md#economy-provider) · [Сеть серверов (BungeeCord, Velocity)](NETWORK.ru.md) |
-| **[Валюты и карты](GUIDE.ru.md#currencies-and-maps)** | [Валюты](GUIDE.ru.md#currencies) · [Карты](GUIDE.ru.md#maps) · [Обмен валют](GUIDE.ru.md#exchange) · [Деньги между картами](GUIDE.ru.md#map-transfer) · [Сезоны и зал славы](GUIDE.ru.md#seasons) |
+| **[Валюты и карты](GUIDE.ru.md#currencies-and-maps)** | [Валюты](GUIDE.ru.md#currencies) · [Карты](GUIDE.ru.md#maps) · [Несколько анархий](GUIDE.ru.md#several-anarchies) · [Обмен валют](GUIDE.ru.md#exchange) · [Деньги между картами](GUIDE.ru.md#map-transfer) · [Сезоны и зал славы](GUIDE.ru.md#seasons) |
 | **[Переводы и торговля](GUIDE.ru.md#paying-and-trading)** | [/pay, запросы и меню с головами](GUIDE.ru.md#pay) · [Безопасный /trade](GUIDE.ru.md#trade) · [Таблички-магазины](GUIDE.ru.md#signs) · [Общие счета и банки кланов](GUIDE.ru.md#shared-accounts) |
 | **[Банк и денежные инструменты](GUIDE.ru.md#bank-and-money-tools)** | [Банк с процентами](GUIDE.ru.md#bank) · [Банкноты и монеты](GUIDE.ru.md#banknotes) · [Кредиты и вклады](GUIDE.ru.md#loans) · [Страховка](GUIDE.ru.md#insurance) |
 | **[Заработок](GUIDE.ru.md#earning-money)** | [Награда за онлайн](GUIDE.ru.md#playtime-reward) · [Ежедневная награда](GUIDE.ru.md#daily-reward) · [Деньги за мобов и руду](GUIDE.ru.md#mobs-and-ore) · [Шахты с обновлением руды](GUIDE.ru.md#mines) · [/sell и /worth](GUIDE.ru.md#sell) · [Рефералы и промокоды](GUIDE.ru.md#referrals) · [Награды за топ недели и месяца](GUIDE.ru.md#top-rewards) |
@@ -58,7 +58,7 @@
 | **[Магазины из ShopGUI+ и EconomyShopGUI (1.5.1)](GUIDE.ru.md#shop-import)** | Одна команда превращает их магазины в меню, с предпросмотром |
 | **[Управление с сайта и отчёт в Discord (1.5.1)](GUIDE.ru.md#web-manage)** | Деньги, цены и функции с сайта; сводка за день в Discord. По умолчанию выключено |
 | **[Вайп денег по расписанию (1.5.1)](GUIDE.ru.md#wipe-schedule)** | Вайп по дате с предупреждениями, сохранённым сезоном и призами. По умолчанию выключен |
-| **[Кланы (1.5.2)](GUIDE.ru.md#clan-system)** | [Первый клан по шагам](GUIDE.ru.md#clan-first-steps) · [Все кнопки меню /clan](GUIDE.ru.md#clan-menu) · [Казна](GUIDE.ru.md#clan-bank) · [Открыть свой приват клану](GUIDE.ru.md#clan-privat) · [Теги клана](GUIDE.ru.md#clan-tags) · [Тег в табе и чате по шагам](GUIDE.ru.md#clan-tab-chat) · [Что можно изменить в clans/clans.yml](GUIDE.ru.md#clan-config) · [Если что-то не работает](GUIDE.ru.md#clan-help) |
+| **[Кланы (1.5.2 → 1.5.3)](GUIDE.ru.md#clan-system)** | [База: «Сердце клана»](GUIDE.ru.md#clan-base) · [Задания](GUIDE.ru.md#clan-tasks) · [Зарплаты и премии](GUIDE.ru.md#clan-salary) · [Союзы](GUIDE.ru.md#clan-allies) · [Войны](GUIDE.ru.md#clan-war) · [Точки захвата](GUIDE.ru.md#clan-points) · [Первый клан по шагам](GUIDE.ru.md#clan-first-steps) · [Все кнопки меню /clan](GUIDE.ru.md#clan-menu) · [Казна](GUIDE.ru.md#clan-bank) · [Открыть свой приват клану](GUIDE.ru.md#clan-privat) · [Теги клана](GUIDE.ru.md#clan-tags) · [Тег в табе и чате по шагам](GUIDE.ru.md#clan-tab-chat) · [Что можно изменить в clans/clans.yml](GUIDE.ru.md#clan-config) · [Если что-то не работает](GUIDE.ru.md#clan-help) |
 | **[Донатный маркет, топ убийств и онлайна, надписи (1.5.2)](GUIDE.ru.md#v152)** | [Донатный маркет: /dmarket](GUIDE.ru.md#donation-market) · [Топ убийств и топ онлайна](GUIDE.ru.md#player-tops) · [Награды за эти топы](GUIDE.ru.md#activity-rewards) · [Надписи над NPC, кейсами и статуями](GUIDE.ru.md#labels) |
 | **[Все голограммы и команды к ним](GUIDE.ru.md#all-holograms)** | `/ibholo create ...` |
 | **[Мастер настройки (1.5.0)](GUIDE.ru.md#setup-wizard)** | Семь вопросов мышкой для нового сервера; до «Готово» ничего не меняется |
@@ -78,6 +78,10 @@
 <summary><b>Показать 77 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>Сердце с надписью, покупка базы и щит (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>Меню клана, роли, задания недели и усилители (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>Войны, союзы, топ и зал славы кланов (1.5.3)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" width="560"></a><br><sub>Голограммы <code>clan-wars</code>, <code>clans-wins</code>, <code>clans-fame</code> (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clans.png"><img src="images/gallery/1.5.2-clans.png" width="560"></a><br><sub>Меню клана, склад и казна (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-clan-tags.png"><img src="images/gallery/1.5.2-clan-tags.png" width="560"></a><br><sub>Стили тега, значок клана и топ в чате (1.5.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.2-tops.png"><img src="images/gallery/1.5.2-tops.png" width="560"></a><br><sub>Табло наград, топ онлайна, зал славы, топы кланов (1.5.2)</sub></td></tr>
@@ -176,7 +180,7 @@
 | `/ibkit [kit]` | — | Взять набор; без имени — ваши наборы и перезарядка | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Наборы: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Ежедневная награда | `ibeconomy.daily` |
-| `/lottery [buy [кол-во]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
+| `/lottery [buy [кол-во] [карта]]` | `lotto` | Лотерея | `ibeconomy.lottery` |
 | `/bounty [list\|set <игрок> <сумма>\|<игрок>]` | `hunt` | Награды за голову | `ibeconomy.bounty` |
 | `/casino [<игра>\|stats [игрок]]` | | Меню казино: девять игр, клик открывает игру; `stats` — ваши результаты | `ibeconomy.casino` |
 | `/coinflip [<сумма> [heads\|tails]]` · `<игрок> <сумма>` · `accept\|deny <игрок>` · `cancel` · `toggle` · `stats` | `cf` | Монетка: доска ставок и вызовы | `ibeconomy.casino.coinflip` |
@@ -205,8 +209,9 @@
 | `/mail` · `/mail send <игрок> [записка]` | `parcels` | Почта · отправить предмет из руки | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Заявки на покупку: меню · создать · свои · поиск | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Биржа с графиками · купить · продать | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Кланы: меню, создание, вступление, роли, казна, склад, дом, тег, топы | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Кланы: меню, создание, вступление, роли, казна, склад, дом, тег, топы | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | Чат клана | `ibeconomy.clan` |
+| `/ac <text>` | — | Сообщение клану и союзникам | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Донатный маркет: вещи за рубины | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | Выставить вещь из руки за рубины | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Топ убийств · топ онлайна | `ibeconomy.playertops` |
@@ -258,7 +263,7 @@
 | `/toprewards` | Награды за топ: периоды, призы, сколько осталось |
 | `/toprewards payout <период>` | Выдать награды за топ сейчас и начать новый период |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Надпись над поставленным NPC, кейсом, статуей |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Управление любым кланом |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | Управление любым кланом |
 | `/privat` · `info` · `add\|remove <игрок>` · `list` · `view` · `menu` · `toggle` | Приваты блоками |
 | `/privat repair` · `upgrade` · `shield <часы>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Приват: починка, щит, скрытый приват, эффекты, магазин |
 | `/phome [n]` · `/privat home [n]` | Телепорт в свой приват |
@@ -442,7 +447,8 @@
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Ваши лоты · ваш лимит лотов |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Тег клана в выбранном стиле; с пробелом после; без цвета |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Название, роль, уровень, участники, в сети, опыт, место, убийства, рубины клана |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | место 1 в топе кланов: `level`, `money`, `kills`; в конце карта или `all` |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Победы и поражения в войнах, союзники, враг в идущей войне, счёт войны, усилитель, уровень и прочность базы, точки захвата |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | место 1 в топе кланов: `level`, `money`, `kills`, `wins`; в конце карта или `all` |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Ваши лоты на донатном маркете · ваш лимит · лотов на карте (с картой в конце — на ней, `all` — на всех) |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Ваши убийства и онлайн: `day`, `week`, `wipe`, `all` (в конце можно добавить карту) |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Место в топе: ник или значение (в конце можно добавить карту) |

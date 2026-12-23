@@ -112,30 +112,104 @@ public final class TopMenu implements InventoryHolder {
             this.plugin = plugin;
         }
 
+        /** Запретить клик целиком, со всеми переносами. / Deny the click with every kind of move. */
+        private static void deny(InventoryClickEvent event) {
+            event.setCancelled(true);
+            event.setResult(org.bukkit.event.Event.Result.DENY);
+        }
+
+        /**
+         * 1.5.3: действие кнопки — на следующем тике, а не внутри клика: если меню закрыть прямо в клике, при Shift значок
+         * мог остаться в инвентаре. Если предмет меню всё же попал к игроку, он убирается до действия.
+         * 1.5.3: the button acts on the next tick, not inside the click: closing the menu right in the click could leave the
+         * icon in the inventory on Shift. If a menu item still got to the player, it is removed before the action.
+         */
+        private void later(Player player, InventoryHolder holder, ItemStack icon, Runnable action) {
+            ItemStack look = icon == null || icon.getType().isAir() || !icon.hasItemMeta() ? null : icon.clone();
+            int had = look == null ? 0 : count(player, look);
+            this.plugin.tasks().playerLater(player, () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+                if (look != null) {
+                    int extra = count(player, look) - had;
+                    if (extra > 0) {
+                        take(player, look, extra);
+                        this.plugin.getLogger().info("Menu item taken back from " + player.getName() + ": " + look.getType() + " x" + extra);
+                    }
+                }
+                if (player.getOpenInventory().getTopInventory().getHolder() == holder) {
+                    action.run();
+                }
+                player.updateInventory(); // убрать «призрак» предмета на экране / clear a ghost item on the screen
+            }, 1L);
+        }
+
+        private static int count(Player player, ItemStack look) {
+            int sum = 0;
+            for (ItemStack item : player.getInventory().getContents()) {
+                sum += item != null && item.isSimilar(look) ? item.getAmount() : 0;
+            }
+            ItemStack cursor = player.getItemOnCursor();
+            return sum + (cursor != null && cursor.isSimilar(look) ? cursor.getAmount() : 0);
+        }
+
+        private static void take(Player player, ItemStack look, int extra) {
+            int left = extra;
+            ItemStack cursor = player.getItemOnCursor();
+            if (cursor != null && cursor.isSimilar(look)) {
+                int part = Math.min(left, cursor.getAmount());
+                ItemStack rest = cursor.clone();
+                rest.setAmount(cursor.getAmount() - part);
+                player.setItemOnCursor(rest.getAmount() > 0 ? rest : null);
+                left -= part;
+            }
+            ItemStack[] own = player.getInventory().getContents();
+            for (int i = own.length - 1; i >= 0 && left > 0; i--) {
+                if (own[i] == null || !own[i].isSimilar(look)) {
+                    continue;
+                }
+                int part = Math.min(left, own[i].getAmount());
+                ItemStack rest = own[i].clone();
+                rest.setAmount(own[i].getAmount() - part);
+                player.getInventory().setItem(i, rest.getAmount() > 0 ? rest : null);
+                left -= part;
+            }
+        }
+
         @EventHandler(ignoreCancelled = true)
         public void onClick(InventoryClickEvent event) {
             InventoryHolder holder = event.getInventory().getHolder();
             if (holder instanceof MenuHolder) {
-                event.setCancelled(true);
+                deny(event);
                 if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() == event.getInventory()) {
-                    ((MenuHolder) holder).click(this.plugin, player, event.getRawSlot(), event.getClick());
-                } else if (event.getClickedInventory() != null && event.getClick() != org.bukkit.event.inventory.ClickType.DOUBLE_CLICK
+                    int slot = event.getRawSlot();
+                    org.bukkit.event.inventory.ClickType type = event.getClick();
+                    this.later(player, holder, event.getCurrentItem(), () -> ((MenuHolder) holder).click(this.plugin, player, slot, type));
+                } else if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() != null
+                        && event.getClick() != org.bukkit.event.inventory.ClickType.DOUBLE_CLICK
                         && holder instanceof com.igrobar.ibeconomy.extra.Menu menu) {
-                    menu.inventoryClick(event.getCurrentItem()); // 1.5.1: вещь из своего инвентаря / an item of the own inventory
+                    ItemStack item = event.getCurrentItem() == null ? null : event.getCurrentItem().clone();
+                    this.later(player, holder, null, () -> menu.inventoryClick(item)); // 1.5.1: вещь из своего инвентаря / an item of the own inventory
                 }
                 return;
             }
             if (!(holder instanceof TopMenu menu)) {
                 return;
             }
-            event.setCancelled(true);
+            deny(event);
             if (!(event.getWhoClicked() instanceof Player player)) {
                 return;
             }
             int slot = event.getRawSlot();
+            boolean home = slot == 46 && event.getInventory().getItem(46) != null;
+            this.later(player, holder, event.getClickedInventory() == event.getInventory() ? event.getCurrentItem() : null, () -> this.topClick(player, menu, slot, home));
+        }
+
+        private void topClick(Player player, TopMenu menu, int slot, boolean home) {
             if (slot == 45 && menu.page > 0) {
                 this.plugin.tasks().player(player, () -> open(this.plugin, player, menu.currency, menu.group, menu.page - 1));
-            } else if (slot == 46 && event.getInventory().getItem(46) != null) {
+            } else if (home) {
                 com.igrobar.ibeconomy.extra.MainMenu.goHome(this.plugin, player);
             } else if (slot == 53) {
                 this.plugin.tasks().player(player, () -> open(this.plugin, player, menu.currency, menu.group, menu.page + 1));

@@ -644,6 +644,11 @@ public final class Editor {
                 if (feature.path().equals("private-blocks")) {
                     all.addAll(this.privateMaps());
                 }
+                if (feature.path().equals("clan-system")) {
+                    for (String part : ClanSystem.PARTS) {
+                        all.add(new ClanPart(this.plugin, part));
+                    }
+                }
             }
         }
         return all;
@@ -687,6 +692,32 @@ public final class Editor {
         }
     }
 
+    /** 1.5.3: выключатель части кланов (clan-system.<часть>.enabled). / The switch of a clan part. */
+    private static final class ClanPart extends Feature {
+        private final String part;
+
+        ClanPart(IBEconomy plugin, String part) {
+            super(plugin);
+            this.part = part;
+            this.load(plugin.getConfig());
+        }
+
+        @Override
+        protected String path() {
+            return "clan-system." + this.part;
+        }
+
+        @Override
+        protected boolean enabledByDefault() {
+            return true;
+        }
+
+        @Override
+        protected boolean enabledWithoutSection() {
+            return true;
+        }
+    }
+
     private List<Feature> privateMaps() {
         List<Feature> all = new ArrayList<>();
         org.bukkit.configuration.ConfigurationSection maps = this.plugin.getConfig().getConfigurationSection("private-blocks.maps");
@@ -722,6 +753,13 @@ public final class Editor {
             case "casino" -> "GOLD_NUGGET";
             case "clan-system" -> "SHIELD";
             case "clans" -> "CHAIN";
+            case "clan-system.base" -> "LODESTONE";
+            case "clan-system.tasks" -> "SCAFFOLDING";
+            case "clan-system.boosters" -> "BLAZE_POWDER";
+            case "clan-system.salaries" -> "RAW_GOLD";
+            case "clan-system.alliances" -> "PINK_BANNER";
+            case "clan-system.wars" -> "CROSSBOW";
+            case "clan-system.points" -> "LIGHTNING_ROD";
             case "coins" -> "SUNFLOWER";
             case "collections" -> "ITEM_FRAME";
             case "command-costs" -> "COMMAND_BLOCK";

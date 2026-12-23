@@ -400,8 +400,9 @@
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
-| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | 自带公会：开关，自带或其他插件（`auto`、`own`、`other`），其他公会插件列表，命令。其余公会设置在 `clans/clans.yml`。 [→](GUIDE.zh.md#clan-system) |
-| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | 每项设置都在文件内有说明. [→](GUIDE.zh.md#clan-system) |
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | 自带公会：开关，自带或其他插件（`auto`、`own`、`other`），其他公会插件列表，命令。其余公会设置在 `clans/clans.yml`。 [→](GUIDE.zh.md#clan-system) |
+| `clan-system.base / tasks / boosters / salaries / alliances / wars / points: enabled` | `true` | 公会各部分的开关：基地、任务、增益、工资、联盟、战争、据点。 [→](GUIDE.zh.md#clan-153) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive`, `base`, `tasks`, `boosters`, `salaries`, `alliances`, `wars`, `points`, `fame` | | 每项设置都在文件内有说明. [→](GUIDE.zh.md#clan-system) |
 | `clans.enabled` | `true` | 开/关。 |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | 命令。 |
 | `clans.currency` | `""` | 货币。 |
@@ -991,6 +992,7 @@
 | `menu.home-menu` | `main` | 「≡ 主菜单」通往哪里：`menus/` 中的自定义菜单（`main`——`/ibm`）；`""` 或该菜单不存在——`/ibmenu`。`menu.buttons` 中的 `main-menu` 按钮可从 `/ibmenu` 打开它。1.4.5。 |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | 没有 `/hub` 命令时 `[action] hub` 前往的世界（不区分大小写）。`hub-use-command: false`——总是传送到该世界。1.4.5。 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
+| `menu.clan-dialogs` | `true` | 公会：金额、名称、标签和简介在窗口中输入（1.21.6+）。`false` —— 在聊天栏输入。公会菜单本身始终是箱子。 |
 | `menu.extra-lines` | `[]` | 余额下方的自定义行（`&` 颜色、PlaceholderAPI）。 |
 | `menu.buttons.<id>.action` | 按钮 id | 点击动作，与全息图的 `click` 相同：`bank`、`deposits`、`pay`、`history`、`shop`、`auction`、`quests`、`pass`、`casino:menu`、`top`、`daily`、`mail`、`realty`、`privat-shop`、`exchange`、`bounty`、`lottery`、`trader:<id>`、`case:<模板>`…… |
 | `menu.buttons.<id>.command` | — | 用玩家命令代替动作；`{player}`、`{amount}`、`{text}` 来自 `inputs`。 |

@@ -179,6 +179,51 @@ public final class TopStatues extends Feature {
         return this.plugin.service().groupOfWorld(world.getName());
     }
 
+    /** 1.5.3: clans, clans:money, clans:kills, clans:wins — статуи лидеров кланов; null — обычный топ. / Clan leaders' statues; null — a normal top. */
+    private static String clanKind(String currency) {
+        if (!currency.toLowerCase(Locale.ROOT).startsWith("clans")) {
+            return null;
+        }
+        String kind = currency.length() > 6 ? currency.substring(6).toLowerCase(Locale.ROOT) : "level";
+        return ClanSystem.TOPS.contains(kind) ? kind : "level";
+    }
+
+    private final Map<String, String> clanAmounts = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Топ кланов считается в фоне, статуя берёт готовый. / The clan top is counted in the background, a statue takes the ready one. */
+    private List<Rows.Top> clanTop(Statue statue, String group) {
+        ClanSystem clans = this.plugin.extras().clanSystem();
+        String kind = clanKind(statue.currency);
+        String map = kind.equals("level") || statue.map.isBlank() || group.equals(com.igrobar.ibeconomy.config.WorldGroups.SERVER) ? "*" : group;
+        String key = kind + "|" + map;
+        List<Rows.Top> ready = this.clanRows.getOrDefault(key, List.of());
+        if (clans.active()) {
+            this.plugin.tasks().async(() -> {
+                List<Rows.Top> rows = new ArrayList<>();
+                for (ClanSystem.Row row : clans.top(kind, map)) {
+                    if (rows.size() < 10) {
+                        rows.add(new Rows.Top(row.clan().leader, clans.tag(row.clan()) + " §f" + row.clan().name, row.value()));
+                        this.clanAmounts.put(key + "|" + rows.size(), clans.topValue(kind, row, this.plugin.lang().serverLanguage()));
+                    }
+                }
+                this.clanRows.put(key, rows);
+            });
+        }
+        return ready;
+    }
+
+    private final Map<String, List<Rows.Top>> clanRows = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Подпись под статуей: деньги игрока или место клана. / The amount under a statue: a player's money or the clan's value. */
+    private String amount(Statue statue, Rows.Top row, Currency currency, String group) {
+        String kind = clanKind(statue.currency);
+        if (kind == null) {
+            return currency.format(row.balance());
+        }
+        String map = kind.equals("level") || statue.map.isBlank() || group.equals(com.igrobar.ibeconomy.config.WorldGroups.SERVER) ? "*" : group;
+        return this.clanAmounts.getOrDefault(kind + "|" + map + "|" + statue.place, "-");
+    }
+
     private static boolean alive(Entity entity) {
         return entity != null && entity.isValid() && !entity.isDead();
     }
@@ -191,7 +236,7 @@ public final class TopStatues extends Feature {
         }
         Currency currency = this.currencyOf(statue);
         String group = this.groupOf(statue, world);
-        List<Rows.Top> top = this.plugin.top().top(currency, group);
+        List<Rows.Top> top = clanKind(statue.currency) != null ? this.clanTop(statue, group) : this.plugin.top().top(currency, group);
         Rows.Top row = statue.place <= top.size() ? top.get(statue.place - 1) : null;
         boolean head = statue.style.equalsIgnoreCase("head");
         if (head) {
@@ -339,7 +384,7 @@ public final class TopStatues extends Feature {
                     .replace("{color}", color)
                     .replace("{place}", String.valueOf(statue.place))
                     .replace("{name}", row == null ? empty : row.name() == null ? row.uuid().toString().substring(0, 8) : row.name())
-                    .replace("{amount}", row == null ? "-" : currency.format(row.balance()))
+                    .replace("{amount}", row == null ? "-" : this.amount(statue, row, currency, group))
                     .replace("{currency}", currency.namePlural())
                     .replace("{map}", this.plugin.groupDisplayName(currency.storageGroup(group))));
         }
@@ -547,7 +592,7 @@ public final class TopStatues extends Feature {
                         int index = sub.equals("set") ? 3 : 2;
                         String currencyId = args.length > index ? args[index] : "";
                         Currency currency = currencyId.isBlank() ? null : this.plugin.service().currencyManager().get(currencyId);
-                        if (!currencyId.isBlank() && currency == null) {
+                        if (!currencyId.isBlank() && currency == null && clanKind(currencyId) == null) {
                             this.send(sender, "unknown-currency", "%input%", currencyId, "%currencies%", String.join(", ", this.currencyIds(sender)));
                             return;
                         }
@@ -562,7 +607,7 @@ public final class TopStatues extends Feature {
                         // на карте без заработка (хаб) нужно указать, чей топ показывать / on a no-income map (hub) the map is required
                         Currency shown = currency == null ? self.currency() : currency;
                         String here2 = this.plugin.service().groupOfWorld(here.getWorld().getName());
-                        if (map.isBlank() && this.plugin.noIncome(shown, shown.storageGroup(here2))) {
+                        if (clanKind(currencyId) == null && map.isBlank() && this.plugin.noIncome(shown, shown.storageGroup(here2))) {
                             List<String> maps = new ArrayList<>();
                             for (String name : this.plugin.service().groups().names()) {
                                 String resolved = this.plugin.service().groups().resolve(name);
@@ -627,7 +672,9 @@ public final class TopStatues extends Feature {
                 }
                 int index = sub.equals("set") ? 4 : 3;
                 if (args.length == index) {
-                    return this.currencyIds(sender);
+                    List<String> ids = new ArrayList<>(this.currencyIds(sender));
+                    ids.addAll(List.of("clans", "clans:money", "clans:kills", "clans:wins"));
+                    return ids;
                 }
                 if (args.length == index + 1) {
                     List<String> maps = new ArrayList<>(this.plugin.service().groups().names());

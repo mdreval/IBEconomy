@@ -132,11 +132,14 @@ public final class Boosters extends Feature {
 
     /** Личный × общий множитель. / Personal × global multiplier. */
     public double multiplier(UUID uuid, String target) {
-        if (!this.enabled || !this.appliesTo(target)) {
+        if (!this.appliesTo(target)) {
             return 1;
         }
+        double result = this.plugin.extras().clanSystem().boost(uuid); // 1.5.3: усилитель клана работает и без /booster / works without /booster too
+        if (!this.enabled) {
+            return result;
+        }
         long now = System.currentTimeMillis();
-        double result = 1;
         double[] own = uuid == null ? null : this.personal.get(uuid);
         if (own != null && own[1] > now) {
             result *= own[0];

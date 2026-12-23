@@ -832,6 +832,9 @@ public final class PrivateBlocks extends Feature implements Listener {
         if (this.toggledOff(player.getUniqueId()) || !player.hasPermission("ibeconomy.privat")) {
             return;
         }
+        if (this.plugin.extras().clanSystem().bases.at(block.getLocation()) != null) {
+            return; // 1.5.3: на базе клана блоки приватов — обычные / on a clan base private blocks are normal ones
+        }
         Privat around = this.privatAt(block.getLocation());
         if (around != null) {
             // Внутри привата блок ставится как обычный (стройка из блоков привата). / Inside a private it is a normal block.
@@ -2199,6 +2202,10 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     private boolean clanDenied(Player player, Location location, int need) {
+        if (this.plugin.extras().clanSystem().bases.denied(player, location, need)) { // 1.5.3: база клана / the clan base
+            this.actionBar(player, this.plugin.lang().get(player, "cl-privat-no"));
+            return true;
+        }
         Privat privat = this.clanPrivat(player, location);
         if (privat == null) {
             return false;
@@ -2254,7 +2261,8 @@ public final class PrivateBlocks extends Feature implements Listener {
         if (block == null || event.getAction() == Action.LEFT_CLICK_BLOCK) {
             return;
         }
-        if (this.clanPrivat(event.getPlayer(), block.getLocation()) == null) {
+        if (this.clanPrivat(event.getPlayer(), block.getLocation()) == null
+                && !this.plugin.extras().clanSystem().bases.guest(event.getPlayer(), block.getLocation())) {
             return;
         }
         int need = doorLike(block.getType()) ? 0 : block.getState() instanceof org.bukkit.inventory.InventoryHolder && event.getAction() == Action.RIGHT_CLICK_BLOCK ? 1 : 2;

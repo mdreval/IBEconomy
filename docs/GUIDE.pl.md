@@ -151,6 +151,48 @@ group-names:
 > [!IMPORTANT]
 > **Pieniądze zostają na swojej mapie.** `/pay`, prośby o zapłatę, bank i wspólne konta działają na tej samej mapie, a banknot da się zrealizować tylko tam, gdzie go wystawiono. Zarobionego na anarchii nie wydasz na survivalu.
 
+<a id="several-anarchies"></a>
+### Kilka Anarchii: osobne pieniądze na każdej albo wspólne
+
+Duże serwery otwierają Anarchię 1, 2 i 3, żeby rozdzielić graczy. Zasada jest prosta: **jedna linia w `world-groups` to jedna mapa z własnymi pieniędzmi.** Po lewej nazwa mapy, w nawiasach jej światy.
+
+**Osobne pieniądze na każdej Anarchii: każda w osobnej linii**
+
+```yaml
+world-groups:
+  anarchy1: [anarchy1, anarchy1_nether, anarchy1_the_end]
+  anarchy2: [anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+**Wspólne pieniądze na wszystkich Anarchiach: wszystkie światy w jednej linii**
+
+```yaml
+world-groups:
+  anarchy: [anarchy1, anarchy1_nether, anarchy1_the_end, anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+| | Osobne linie | Jedna linia |
+|---|---|---|
+| Pieniądze gracza | osobne na każdej | wspólne |
+| Bank, magazyn i dom klanu | osobne na każdej | wspólne |
+| Baza klanu | po jednej na każdej | jedna na wszystkie |
+| Rajdy, wojny i punkty w `clans/clans.yml` | `anarchy1`, `anarchy2` są rozpoznawane po słowie `anarchy` | wystarczy `anarchy` |
+
+Jeśli mapy nazywają się `anarchy`, `anarchy2`, `anarchy3` (pierwsza bez numeru), wpisz je sam do `clans/clans.yml`, bo dokładna nazwa ma pierwszeństwo:
+
+```yaml
+base:
+  raid-maps: [anarchy, anarchy2, anarchy3]
+wars:
+  maps: [anarchy, anarchy2, anarchy3]
+points:
+  maps: [anarchy, anarchy2, anarchy3]
+```
+
+Potem `/ibe reload`. Zdecyduj, zanim przyjdą gracze: pieniądze zebrane na osobnych mapach nie zsumują się po połączeniu, a przemianowana mapa zaczyna z pustymi kontami. Klany nie mają osobnego ustawienia: idą za `world-groups`. Waluty z `per-world-group: false` (rubiny) i tak są wspólne dla całego serwera.
+
 <a id="map-limits"></a>
 ### Hub i zamknięte mapy: co gdzie działa
 
@@ -3253,7 +3295,7 @@ Pełne listy pluginu w jednym miejscu.
 | `/ibkit [kit]` | — | Odbierz zestaw; bez nazwy — twoje zestawy | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Zestawy: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Codzienna nagroda | `ibeconomy.daily` |
-| `/lottery [buy [ilość]]` | `lotto` | Loteria | `ibeconomy.lottery` |
+| `/lottery [buy [ilość] [mapa]]` | `lotto` | Loteria | `ibeconomy.lottery` |
 | `/bounty [list\|set <gracz> <kwota>\|<gracz>]` | `hunt` | Nagrody za głowy | `ibeconomy.bounty` |
 | `/casino [<gra>\|stats [gracz]]` | | Menu kasyna: dziewięć gier, kliknięcie otwiera grę; `stats` — twoje wyniki | `ibeconomy.casino` |
 | `/coinflip [<kwota> [heads\|tails]]` · `<gracz> <kwota>` · `accept\|deny <gracz>` · `cancel` · `toggle` · `stats` | `cf` | Rzut monetą: tablica zakładów i wyzwania | `ibeconomy.casino.coinflip` |
@@ -3282,8 +3324,9 @@ Pełne listy pluginu w jednym miejscu.
 | `/mail` · `/mail send <gracz> [notka]` | `parcels` | Skrzynka · wyślij przedmiot z ręki | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Zlecenia kupna: menu · utwórz · twoje · szukaj | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Giełda z wykresami · kup · sprzedaj | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Klany: menu, zakładanie, dołączanie, role, bank, magazyn, dom, tag, topy | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Klany: menu, zakładanie, dołączanie, role, bank, magazyn, dom, tag, topy | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | Czat klanu | `ibeconomy.clan` |
+| `/ac <text>` | — | Wiadomość do klanu i sojuszników | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Rynek donatów: przedmioty za rubiny | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | Wystaw przedmiot z ręki za rubiny | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Top zabójstw · top czasu gry | `ibeconomy.playertops` |
@@ -3335,7 +3378,7 @@ Pełne listy pluginu w jednym miejscu.
 | `/toprewards` | Nagrody za top: okresy, nagrody, pozostały czas |
 | `/toprewards payout <okres>` | Wypłać nagrody za top teraz i zacznij nowy okres |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Napis nad postawionym NPC, skrzynią, posągiem |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Zarządzanie dowolnym klanem |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | Zarządzanie dowolnym klanem |
 | `/privat` · `info` · `add\|remove <gracz>` · `list` · `view` · `menu` · `toggle` | Działki z bloków |
 | `/privat repair` · `upgrade` · `shield <godziny>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Działka: naprawa, tarcza, ukryta, efekty, sklep |
 | `/phome [n]` · `/privat home [n]` | Teleport na własną działkę |
@@ -3513,7 +3556,8 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Twoje oferty · twój limit |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Tag w wybranym stylu; ze spacją po nim; bez kolorów |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Nazwa, rola, poziom, członkowie, online, XP, miejsce, zabójstwa, rubiny klanu |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | miejsce 1 w topie: `level`, `money`, `kills`; na końcu mapa lub `all` |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Wygrane i przegrane wojny, sojusznicy, obecny wróg, wynik wojny, wzmacniacz, poziom i wytrzymałość bazy, punkty |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | miejsce 1 w topie: `level`, `money`, `kills`, `wins`; na końcu mapa lub `all` |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Twoje oferty na rynku donatów · twój limit · ofert na mapie (z mapą na końcu — tam, `all` — wszędzie) |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Twoje zabójstwa i czas: `day`, `week`, `wipe`, `all` (na końcu może być mapa) |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Miejsce w topie: nick lub wartość (na końcu może być mapa) |
@@ -3662,7 +3706,7 @@ Wszystkie naraz: `all` zamiast nazwy. Skrzynie i posągi mają te same ustawieni
 `▰▰▰▰▰▰▱▱▱▱ 60%` — Jeden wszędzie: zadania, osiągnięcia, kontrakty, kolekcje, karnet, cele i hologramy. Znaki, kolory i długość są w `progress-bar`.
 
 <a id="clan-system"></a>
-## 53. Klany (1.5.2)
+## 53. Klany (1.5.2 → 1.5.3)
 
 Gracze łączą się w klany. Klan jest jeden na cały serwer: członkowie, role, poziom i rubiny są wspólne. Bank, magazyn i domy każda mapa ma osobne, więc pieniądze i rzeczy nigdy nie przechodzą między mapami.
 
@@ -3712,6 +3756,11 @@ Klany włącza się i wyłącza w całości: `clan-system.enabled` w `config.yml
 | **Czat klanu** | Przełącza twój czat na klan i z powrotem, jak `/cc` |
 | **Prośby** | Lewy klik: kto chce dołączyć. Prawy: zaproś gracza |
 | **Ustawienia klanu** | Sposób dołączania, opis, obrażenia między swoimi, role i uprawnienia, dziennik |
+| **Baza** | własna chroniona ziemia klanu na mapie. [→](#clan-base) |
+| **Zadania** | 3 zadania na tydzień dla całego klanu. [→](#clan-tasks) |
+| **Wzmacniacze** | więcej pieniędzy dla wszystkich przez godzinę. [→](#clan-boost) |
+| **Sojusze** | do 3 zaprzyjaźnionych klanów i wspólny czat. [→](#clan-allies) |
+| **Wojny** | wojna o pieniądze. [→](#clan-war) |
 
 ### Role
 
@@ -3893,6 +3942,7 @@ Według poziomu, banku i zabójstw. `all` zamiast mapy — cały serwer.
 /clan top level
 /clan top money anarchy
 /clan top kills all
+/clan top wins all
 /ibholo create clans-top
 /ibholo create clans-money anarchy
 /ibholo create clans-kills all
@@ -3902,6 +3952,225 @@ Według poziomu, banku i zabójstw. `all` zamiast mapy — cały serwer.
 ### Co robi wipe
 
 Wipe mapy (`/ibe reset` lub według planu) zeruje bank, magazyn i domy klanu na tej mapie. Kopia magazynu zostaje w `backups/clans`. Klan, poziom, rubiny i zakupy zostają, inne mapy bez zmian. Wszystko ustawisz w `wipe`.
+
+<a id="clan-153"></a>
+### Baza, zadania, wojny i sojusze (1.5.3)
+
+Wszystko otwiera się z `/clan`, drugi rząd przycisków. Każda część ma swój przełącznik: `/ibe editor` → Funkcje → „Klany: …” albo `clan-system.<część>.enabled` w `config.yml`. Ceny i czasy są w `clans/clans.yml`.
+
+<p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="Menu klanu, role, zadania tygodnia i wzmacniacze" width="800"></a><br><sub>Menu klanu, role, zadania tygodnia i wzmacniacze</sub></p>
+
+| | | |
+|---|---|---|
+| **Baza** | `/clan base` | własna chroniona ziemia klanu na mapie |
+| **Zadania** | `/clan tasks` | 3 zadania na tydzień dla całego klanu |
+| **Wzmacniacze** | `/clan boost` | więcej pieniędzy dla wszystkich przez godzinę |
+| **Pensje i premie** | `/clan salary` · `/clan bonus 500` | wypłaty z banku klanu |
+| **Sojusze** | `/clan ally FOX` · `/ac Hi!` | do 3 zaprzyjaźnionych klanów i wspólny czat |
+| **Wojny** | `/clan war FOX 20000` | wojna o pieniądze |
+| **Punkty do zajęcia** | `/clanadmin point create` | trzymaj miejsce i zarabiaj dla klanu |
+| **Sala sław klanów** | `/clan fame` | najlepsze klany minionych sezonów |
+
+<a id="clan-windows"></a>
+### Okna wpisywania w Minecraft 1.21.6+
+
+Na 1.21.6+ (serwer i klient) kwoty i nazwy wpisuje się w oknie Minecrafta, a nie na czacie. Obecna wartość jest już w polu, **Wstecz** wraca do menu klanu.
+
+| | |
+|---|---|
+| **Okno otwiera się dla** | założenie klanu i zmiana nazwy (nazwa i tag razem), opis, nazwa roli i jej limit dzienny, wpłata, wypłata, składka, procent, rubiny, pensja, premia, stawka wojny |
+| **Zawsze skrzynia, przy każdym ustawieniu** | menu klanu, magazyn, tagi, uprawnienia ról, baza, zadania, wzmocnienia, topki, wybór gracza lub klanu |
+
+Na starszych wersjach, na Bedrocku i ze starym klientem wszystko jak dawniej: skrzynia i czat. Aby wszędzie wpisywać na czacie, ustaw w `config.yml` i wykonaj `/ibe reload`:
+
+```yaml
+menu:
+  clan-dialogs: false
+```
+
+<a id="clan-base"></a>
+### Baza: Serce klanu
+
+Serce to blok magnetytu, wokół którego jest chroniona ziemia od bedrocka po niebo. Na każdej mapie klan może mieć jedną bazę. Potrzebny jest WorldGuard 7.
+
+<p align="center"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" alt="Serce z napisem, zakup bazy i tarcza" width="800"></a><br><sub>Serce z napisem, zakup bazy i tarcza</sub></p>
+
+1. Zbierzcie 250 000 $ w banku tej mapy: `/clan bank deposit 250000`. Pieniądze z innej mapy się nie liczą.
+2. Stań na równym miejscu, gdzie ma być Serce. W promieniu 15 bloków nie może być obcych regionów.
+3. Wpisz `/clan base`, kliknij „Postaw Serce tutaj” i potwierdź. Mogą to tylko lider i zastępcy.
+4. Gotowe: obcy tu nie budują i nie otwierają skrzyń. Jeśli klan nie miał domu, pojawi się tutaj.
+
+| Poziom | Ziemia | Cena | Utrzymanie dziennie | Wytrzymałość |
+|---|---|---|---|---|
+| 1 | 31×31 | 250 000 $ | 5 000 $ | 10 |
+| 2 | 41×41 | 500 000 $ | 8 000 $ | 15 |
+| 3 | 51×51 | 1 000 000 $ | 12 000 $ | 20 |
+| 4 | 61×61 | 2 000 000 $ | 20 000 $ | 25 |
+
+- **Utrzymanie** jest pobierane z banku raz dziennie. Gdy bank jest pusty, ochrona trwa jeszcze 7 dni, a klan dostaje ostrzeżenia. Potem ziemia jest otwarta, aż znów będą pieniądze.
+- **Rajdy** są tylko na mapach z `raid-maps` (domyślnie Anarchia). TNT, creepery, kryształy i withery bliżej niż 4 bloki zabierają Sercu 1 punkt. Gdy nikogo z klanu nie ma online — pół punktu. Na innych mapach bazy nie da się zniszczyć. Przycisków tarczy i naprawy tam nie ma. Mapy `anarchy1`, `anarchy2` są rozpoznawane po słowie. [→](#several-anarchies)
+- **Naprawa** kosztuje 10 000 $ i przywraca całą wytrzymałość. W czasie rajdu nie można naprawiać.
+- **Tarcza**: 5 000 $ za godzinę. Wybuchy wtedy nic nie robią, a ściana nie wpuszcza obcych; z bliska widać jej cząsteczki. Domyślnie klan ma 12 godzin tarczy na dobę i może brać je w częściach. [Dwa tryby i przykłady](#clan-shield)
+- **Serce zniszczone**: ziemia nie jest już chroniona, nową bazę na tej mapie można postawić po 24 godzinach. Budowle zostają.
+- **Kto co może**: przycisk otwiera tabelę „role × drzwi, skrzynie, budowa”. Zielone — wolno, czerwone — nie. Obok są przyciski PvP, wejście tylko dla klanu i prawa sojuszników. Wejście tylko dla klanu działa na spokojnych mapach; na mapach z rajdami może wejść każdy. PvP jest tam zawsze włączone, by klan mógł się bronić.
+- **Animowany napis** nad bazą: 150 rubinów klanu, jednorazowo w `/clan tag`.
+
+<a id="clan-shield"></a>
+### Tarcza: w częściach albo ściśle
+
+Tarczę kupuje się w `/clan base` za pieniądze banku: lewy klik 1 godzina, prawy 6, Shift+klik wszystko, co zostało. W czasie rajdu nie można. Tryb wybiera admin w `clans/clans.yml`:
+
+| | `mode: parts` — W częściach | `mode: strict` — Ściśle |
+|---|---|---|
+| Ile można | 12 godzin na dobę w dowolnych częściach: teraz 1 godzina, potem 6 | jeden zakup, do 12 godzin |
+| Przedłużenie działającej tarczy | tak, póki zostały godziny | nie |
+| Kiedy znów można kupić | 24 godziny po pierwszym zakupie znów jest 12 godzin | po przerwie 24 godzin od końca tarczy |
+| Najdłuższa tarcza bez przerwy | 12 godzin, potem co najmniej 3 godziny przerwy | 12 godzin, potem co najmniej 3 godziny przerwy |
+
+Przerwa 3 godzin jest po to, by na styku dób nie wyszła tarcza na 24 godziny: 12 godzin przed północą i 12 zaraz po niej.
+
+**Gotowe ustawienia.** Domyślnie, 12 godzin na dobę w częściach:
+
+```yaml
+base:
+  shield:
+    mode: parts
+    price-per-hour: 5000
+    max-hours: 12
+    refill-hours: 24
+    min-pause-hours: 3
+```
+
+12 godzin tarczy, 8 godzin przerwy i znów 12 godzin:
+
+```yaml
+base:
+  shield:
+    mode: strict
+    price-per-hour: 5000
+    max-hours: 12
+    cooldown-hours: 8
+    min-pause-hours: 3
+```
+
+Potem `/ibe reload`. `refill-hours` działa tylko w `parts`, `cooldown-hours` tylko w `strict`, `min-pause-hours` w obu.
+
+<a id="clan-tasks"></a>
+### Zadania
+
+W każdy poniedziałek na każdej mapie są 3 nowe zadania: sprzedać, wydobyć, zabić moby, zrobić questy, grać razem i inne. Postęp jest wspólny: liczy się wszystko, co członkowie robią na tej mapie. Nagroda trafia do banku tej mapy, a klan dostaje XP. Lista i nagrody: `tasks.list`.
+
+<a id="clan-own-tasks"></a>
+**Własne zadania.** Otwórz `clans/clans.yml`, sekcja `tasks`. Osiem zadań jest gotowych: zmień je, usuń albo dopisz własną linię, potem `/ibe reload`. W każdy poniedziałek plugin wybiera z listy `per-week` zadań dla każdej mapy.
+
+```yaml
+tasks:
+  per-week: 3
+  list:
+    - {type: mine, amount: 1000, money: 20000, xp: 150}
+    - {type: player-kill, amount: 15, money: 15000, xp: 150, maps: [anarchy]}
+```
+
+`amount` to ile robi cały klan razem, `money` trafia do banku tej mapy, `xp` do klanu. `maps` jest opcjonalne: bez niego zadanie może być na każdej mapie.
+
+| `type` | Co klan ma zrobić (`amount: 100`) |
+|---|---|
+| `sell-money` | Sprzedaj za 100 |
+| `sell-items` | Sprzedaj przedmiotów: 100 |
+| `mine` | Wydobądź rudy: 100 |
+| `kill` | Zabij moby: 100 |
+| `player-kill` | Zabij graczy: 100 |
+| `quest` | Ukończ zadania: 100 |
+| `online` | Minut w grze łącznie: 100 |
+| `case-open` | Otwórz skrzynki: 100 |
+| `auction-sell` | Sprzedaj na aukcji: 100 |
+| `auction-buy` | Kup na aukcji: 100 |
+| `casino-play` | Zagraj w kasynie: 100 |
+| `daily` | Odbierz nagrody dzienne: 100 |
+
+<a id="clan-boost"></a>
+### Wzmacniacze
+
+Wszyscy członkowie zarabiają na tej mapie więcej: moby, rudy, `/sell` i prace. Sumuje się ze zwykłym `/booster`. Za pieniądze banku kupują lider i zastępcy, za rubiny — tylko lider.
+
+| | | |
+|---|---|---|
+| ×1.25 | 60 min | 20 000 $ |
+| ×1.5 | 60 min | 50 000 $ |
+| ×1.5 | 60 min | 60 rubinów |
+
+<a id="clan-salary"></a>
+### Pensje i premie
+
+Lider ustala pensję dla każdej roli: `/clan bank` → Pensje. Co 7 dni jest wypłacana z banku tej mapy. Kto nie grał 7 dni, nic nie dostaje. Gdy brakuje pieniędzy, plugin spróbuje następnego dnia.
+
+```
+/clan salary                            # menu pensji
+/clan salary officer 5000               # oficerowie dostają po 5 000 $, 0 — usuń
+/clan bonus 500                         # 500 $ dla każdego członka od razu
+```
+
+<a id="clan-allies"></a>
+### Sojusze
+
+Sojusznicy się nie ranią i piszą na `/ac`. Lider może wpuścić ich do bazy: drzwi, skrzynie albo wszystko. Do 3 sojuszników, zgodzić się muszą oba klany.
+
+```
+/clan ally FOX                          # zaproponuj sojusz; drugi klan wpisuje to samo z waszym tagiem
+/clan unally FOX                        # zerwij sojusz
+/ac Hi!                                 # wiadomość do swojego klanu i wszystkich sojuszników
+```
+
+<a id="clan-war"></a>
+### Wojny
+
+<p align="center"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" alt="Wojny, sojusze, top i sala sław klanów" width="800"></a><br><sub>Wojny, sojusze, top i sala sław klanów</sub></p>
+
+1. Wejdź na Anarchię i rzuć wyzwanie: `/clan war FOX 20000`. 20 000 $ to stawka, musi być w banku tej mapy.
+2. Drugi klan ma 24 godziny, by przyjąć lub odmówić w `/clan war`. Potem obie stawki są zamrożone i nikt ich nie wyjmie.
+3. 24 godziny przygotowań, potem 3 dni walk. Zabity wróg to 1 punkt, ale ta sama ofiara liczy się raz na 10 minut. Liczą się tylko ci, którzy byli w klanach przy przyjęciu wojny.
+4. Kto pierwszy zdobędzie 50 punktów albo ma więcej na końcu, bierze obie stawki minus 5% podatku. Przy remisie pieniądze wracają.
+
+```
+/clan war                               # trwające wojny i wyzwania
+/clan war FOX 20000                     # wyzwij klan FOX, stawka 20 000 $
+/clan war surrender                     # poddaj się, obie stawki bierze wróg
+```
+
+Klanu młodszego niż 3 dni nie można wyzwać. Następna wojna z tym samym klanem — po 3 dniach. Przy wipie mapy stawki wracają.
+
+<a id="clan-points"></a>
+### Punkty do zajęcia
+
+Punkt na Anarchii stawia admin. Klan stoi w kręgu 5 minut i go zajmuje. Dopóki punkt jest wasz i ktoś z klanu jest online, do banku wpływa 1 000 $ na godzinę. Gdy w kręgu są dwa klany, zajmowanie staje.
+
+```
+/clanadmin point create Center 6        # stań na środku; 6 to promień w blokach
+/clanadmin point list
+/clanadmin point delete Center
+```
+
+Uprawnienie: `ibeconomy.clan.admin`. Jeden klan trzyma 1 punkt (`points.per-clan`).
+
+<a id="clan-fame"></a>
+### Sala sław klanów
+
+Gdy kończy się sezon mapy (wipe), trzy najbogatsze klany trafiają tu na zawsze i dostają pieniądze do nowego banku: 50 000, 25 000 i 10 000 $.
+
+```
+/clan fame
+/ibholo create clans-fame anarchy
+/ibholo create clans-wins all
+/ibholo create clan-wars anarchy
+```
+
+<p align="center"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" alt="Hologramy clan-wars, clans-wins, clans-fame" width="800"></a><br><sub>Hologramy <code>clan-wars</code>, <code>clans-wins</code>, <code>clans-fame</code></sub></p>
+
+### Tabliczki i posągi liderów
+
+**Tabliczka:** wpisz `[Clan]` w pierwszej linii. Pokaże tag, nazwę, poziom i lidera twojego klanu.
+
+**Posągi:** `/ibstatue podium clans clans` stawia trzy: liderów trzech najlepszych klanów. Zamiast ostatniego `clans`: `clans:money`, `clans:kills`, `clans:wins`.
 
 <a id="clan-config"></a>
 ### Co można zmienić w `clans/clans.yml`
@@ -3946,9 +4215,11 @@ Wipe mapy (`/ibe reset` lub według planu) zeruje bank, magazyn i domy klanu na 
 /clanadmin freeze WOLF
 /clanadmin delete WOLF
 /clanadmin spy
+/clanadmin base WOLF
+/clanadmin base WOLF remove anarchy
 ```
 
-`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — dane klanów; edytuj tylko `clans.yml`.
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml`, `clans-bases.yml`, `clans-tasks.yml`, `clans-wars.yml`, `clans-points.yml`, `clans-fame.yml` — dane klanów; edytuj tylko `clans.yml`.
 
 ---
 
@@ -3986,6 +4257,9 @@ Słowa w `<...>` zastąp swoimi.
 | `/ibholo create clans-top` | klany według poziomu, cały serwer (klik — top klanów) |
 | `/ibholo create clans-money` | najbogatsze klany mapy lub całego serwera (all) |
 | `/ibholo create clans-kills` | klany według zabójstw na mapie lub serwerze (all) |
+| `/ibholo create clans-wins` | klany według wygranych wojen, mapa lub serwer (all) |
+| `/ibholo create clans-fame` | trzy najlepsze klany ostatniego sezonu |
+| `/ibholo create clan-wars` | trwające wojny klanów z wynikiem i czasem |
 | `/ibholo create halloffame-server` | galeria sław całego serwera: najwięcej miejsc 1., 2., 3. |
 | `/ibholo create bounties` | najwyższe nagrody za głowę |
 | `/ibholo create treasury` | pieniądze w skarbcu serwera |

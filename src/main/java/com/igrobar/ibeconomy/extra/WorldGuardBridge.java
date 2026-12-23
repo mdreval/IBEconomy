@@ -266,6 +266,12 @@ public final class WorldGuardBridge {
      * Create a cuboid region with an owner, priority and flags (flag name → value: allow, deny, text, number).
      */
     public static boolean create(World world, String id, int[] min, int[] max, UUID owner, int priority, java.util.Map<String, String> flags) {
+        return create(world, id, min, max, owner, Set.of(), priority, flags);
+    }
+
+    /** 1.5.3: то же, сразу с участниками. / 1.5.3: the same, with members at once. */
+    public static boolean create(World world, String id, int[] min, int[] max, UUID owner, Collection<UUID> others, int priority,
+                                 java.util.Map<String, String> flags) {
         if (world == null || !available()) {
             return false;
         }
@@ -277,6 +283,10 @@ public final class WorldGuardBridge {
             Object region = cuboid(id, min, max);
             Object owners = region.getClass().getMethod("getOwners").invoke(region);
             owners.getClass().getMethod("addPlayer", UUID.class).invoke(owners, owner);
+            Object members = region.getClass().getMethod("getMembers").invoke(region);
+            for (UUID other : others) {
+                members.getClass().getMethod("addPlayer", UUID.class).invoke(members, other);
+            }
             region.getClass().getMethod("setPriority", int.class).invoke(region, priority);
             setFlags(region, flags);
             Class<?> protectedRegion = type("com.sk89q.worldguard.protection.regions.ProtectedRegion");

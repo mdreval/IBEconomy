@@ -151,6 +151,48 @@ group-names:
 > [!IMPORTANT]
 > **Para kendi haritasında kalır.** `/pay`, ödeme istekleri, banka ve ortak hesaplar aynı harita içinde çalışır; bir banknot yalnızca yazıldığı haritada bozdurulabilir. Anarşide kazanılan para hayatta kalmada harcanamaz.
 
+<a id="several-anarchies"></a>
+### Birden çok Anarşi: her birinde ayrı para veya ortak para
+
+Büyük sunucular oyuncuları dağıtmak için Anarşi 1, 2 ve 3 açar. Kural basit: **`world-groups` içindeki bir satır, kendi parası olan bir haritadır.** Solda haritanın adı, köşeli parantezde dünyaları.
+
+**Her Anarşide ayrı para: her biri kendi satırında**
+
+```yaml
+world-groups:
+  anarchy1: [anarchy1, anarchy1_nether, anarchy1_the_end]
+  anarchy2: [anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+**Tüm Anarşilerde ortak para: tüm dünyalar tek satırda**
+
+```yaml
+world-groups:
+  anarchy: [anarchy1, anarchy1_nether, anarchy1_the_end, anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+| | Ayrı satırlar | Tek satır |
+|---|---|---|
+| Oyuncunun parası | her birinde ayrı | ortak |
+| Klan bankası, deposu ve evi | her birinde ayrı | ortak |
+| Klan üssü | her birinde bir tane | hepsine bir tane |
+| `clans/clans.yml` içinde baskın, savaş ve noktalar | `anarchy1`, `anarchy2`, `anarchy` kelimesinden tanınır | `anarchy` yeter |
+
+Haritalar `anarchy`, `anarchy2`, `anarchy3` ise (ilki numarasız), bunları `clans/clans.yml` içine kendiniz yazın, çünkü tam ad önceliklidir:
+
+```yaml
+base:
+  raid-maps: [anarchy, anarchy2, anarchy3]
+wars:
+  maps: [anarchy, anarchy2, anarchy3]
+points:
+  maps: [anarchy, anarchy2, anarchy3]
+```
+
+Sonra `/ibe reload`. Buna oyuncular gelmeden karar verin: ayrı haritalarda kazanılan para birleştirince toplanmaz, adı değişen harita boş bakiyeyle başlar. Klanlar için ayrı ayar yoktur: `world-groups` neyse o geçerlidir. `per-world-group: false` olan para birimleri (yakut) zaten tüm sunucuda ortaktır.
+
 <a id="map-limits"></a>
 ### Hub ve kapalı haritalar: ne nerede çalışır
 
@@ -3253,7 +3295,7 @@ Eklentinin tam listeleri tek yerde.
 | `/ibkit [kit]` | — | Kit al; adsız — kitlerin | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Kitler: list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Günlük ödül | `ibeconomy.daily` |
-| `/lottery [buy [adet]]` | `lotto` | Piyango | `ibeconomy.lottery` |
+| `/lottery [buy [adet] [harita]]` | `lotto` | Piyango | `ibeconomy.lottery` |
 | `/bounty [list\|set <oyuncu> <miktar>\|<oyuncu>]` | `hunt` | Kelle ödülleri | `ibeconomy.bounty` |
 | `/casino [<oyun>\|stats [oyuncu]]` | | Kumarhane menüsü: dokuz oyun, tıklamak birini açar; `stats` — sonuçların | `ibeconomy.casino` |
 | `/coinflip [<miktar> [heads\|tails]]` · `<oyuncu> <miktar>` · `accept\|deny <oyuncu>` · `cancel` · `toggle` · `stats` | `cf` | Yazı tura: bahis panosu ve meydan okumalar | `ibeconomy.casino.coinflip` |
@@ -3282,8 +3324,9 @@ Eklentinin tam listeleri tek yerde.
 | `/mail` · `/mail send <oyuncu> [not]` | `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Alım siparişleri: menü · oluştur · seninkiler · ara | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Grafikli borsa · al · sat | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | Klan sohbeti | `ibeconomy.clan` |
+| `/ac <text>` | — | Klana ve müttefiklere mesaj | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Bağış pazarı: yakutla eşya | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | Eldeki eşyayı yakutla sat | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | En çok öldürenler · en çok oynayanlar | `ibeconomy.playertops` |
@@ -3335,7 +3378,7 @@ Eklentinin tam listeleri tek yerde.
 | `/toprewards` | Sıralama ödülleri: dönemler, ödüller, kalan süre |
 | `/toprewards payout <dönem>` | Sıralama ödüllerini şimdi ver ve yeni dönem başlat |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Konmuş NPC, kasa ya da heykelin yazısı |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Her klanı yönetme |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | Her klanı yönetme |
 | `/privat` · `info` · `add\|remove <oyuncu>` · `list` · `view` · `menu` · `toggle` | Blokla koruma |
 | `/privat repair` · `upgrade` · `shield <saat>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Koruma: onarım, kalkan, gizli, efektler, mağaza |
 | `/phome [n]` · `/privat home [n]` | Korumana ışınlan |
@@ -3513,7 +3556,8 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | İlanların · limitin |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Seçilen stilde klan etiketi; sonrasında boşlukla; renksiz |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Klanın adı, rolü, seviyesi, üyeleri, çevrimiçi, XP, yeri, öldürmeleri, yakutları |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`; sonda harita veya `all` |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Savaş zaferleri ve yenilgileri, müttefikler, şimdiki düşman, savaş skoru, güçlendirici, üs seviyesi ve dayanıklılığı, noktalar |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | sıralamada 1. yer: `level`, `money`, `kills`, `wins`; sonda harita veya `all` |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Bağış pazarındaki ilanlarınız · sınırınız · haritadaki ilanlar (sonda harita varsa onunki, `all` — hepsi) |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Öldürmeleriniz ve süreniz: `day`, `week`, `wipe`, `all` (sona harita eklenebilir) |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Sıralamadaki yer: ad ya da değer (sona harita eklenebilir) |
@@ -3662,7 +3706,7 @@ Hepsi birden: ad yerine `all`. Kasa ve heykellerde aynı ayarlar var (`name` har
 `▰▰▰▰▰▰▱▱▱▱ 60%` — Her yerde aynı: görevler, başarımlar, sözleşmeler, koleksiyonlar, sezon bileti, hedefler ve hologramlar. Simgeler, renkler ve uzunluk `progress-bar` içinde.
 
 <a id="clan-system"></a>
-## 53. Klanlar (1.5.2)
+## 53. Klanlar (1.5.2 → 1.5.3)
 
 Oyuncular klanlarda birleşir. Klan tüm sunucu için tektir: üyeler, roller, seviye ve yakutlar ortaktır. Kasa, depo ve evler her haritada ayrıdır, bu yüzden para ve eşya haritalar arasında geçmez.
 
@@ -3712,6 +3756,11 @@ Klanlar bütün olarak açılır veya kapatılır: `config.yml` içinde `clan-sy
 | **Klan sohbeti** | Sohbetinizi klana ve geri çevirir, `/cc` ile aynı |
 | **İstekler** | Sol tık: katılmak isteyenler. Sağ tık: oyuncu davet et |
 | **Klan ayarları** | Katılma şekli, açıklama, üyeler arası hasar, roller ve izinler, günlük |
+| **Üs** | klanın haritadaki korumalı arazisi. [→](#clan-base) |
+| **Görevler** | tüm klana haftada 3 görev. [→](#clan-tasks) |
+| **Güçlendiriciler** | bir saat herkese daha çok para. [→](#clan-boost) |
+| **İttifaklar** | en çok 3 dost klan ve ortak sohbet. [→](#clan-allies) |
+| **Savaşlar** | ortada para olan savaş. [→](#clan-war) |
 
 ### Roller
 
@@ -3893,6 +3942,7 @@ Seviye, kasa ve öldürmeye göre. Harita yerine `all` — tüm sunucu.
 /clan top level
 /clan top money anarchy
 /clan top kills all
+/clan top wins all
 /ibholo create clans-top
 /ibholo create clans-money anarchy
 /ibholo create clans-kills all
@@ -3902,6 +3952,225 @@ Seviye, kasa ve öldürmeye göre. Harita yerine `all` — tüm sunucu.
 ### Wipe ne yapar
 
 Bir haritanın wipe'ı (`/ibe reset` veya zamanlanmış) klanın o haritadaki kasasını, deposunu ve evlerini sıfırlar. Deponun kopyası `backups/clans` içinde kalır. Klan, seviye, yakutlar ve alışverişler kalır, diğer haritalar etkilenmez. Hepsi `wipe` bölümünde ayarlanır.
+
+<a id="clan-153"></a>
+### Üs, görevler, savaşlar ve ittifaklar (1.5.3)
+
+Hepsi `/clan` menüsünün ikinci sırasından açılır. Her parçanın kendi anahtarı var: `/ibe editor` → Özellikler → "Klanlar: …" veya `config.yml` içinde `clan-system.<parça>.enabled`. Fiyatlar ve süreler `clans/clans.yml` içinde.
+
+<p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="Klan menüsü, roller, haftalık görevler ve güçlendiriciler" width="800"></a><br><sub>Klan menüsü, roller, haftalık görevler ve güçlendiriciler</sub></p>
+
+| | | |
+|---|---|---|
+| **Üs** | `/clan base` | klanın haritadaki korumalı arazisi |
+| **Görevler** | `/clan tasks` | tüm klana haftada 3 görev |
+| **Güçlendiriciler** | `/clan boost` | bir saat herkese daha çok para |
+| **Maaş ve ikramiye** | `/clan salary` · `/clan bonus 500` | klan bankasından ödemeler |
+| **İttifaklar** | `/clan ally FOX` · `/ac Hi!` | en çok 3 dost klan ve ortak sohbet |
+| **Savaşlar** | `/clan war FOX 20000` | ortada para olan savaş |
+| **Ele geçirme noktaları** | `/clanadmin point create` | bir yeri tut, klana kazandır |
+| **Klan şöhret salonu** | `/clan fame` | geçmiş sezonların en iyi klanları |
+
+<a id="clan-windows"></a>
+### Minecraft 1.21.6+ sürümünde giriş pencereleri
+
+1.21.6+ sürümde (sunucu ve istemci) miktarlar ve adlar sohbete değil, bir Minecraft penceresine yazılır. Şimdiki değer alanda hazırdır, **Geri** klan menüsüne döner.
+
+| | |
+|---|---|
+| **Pencere açılır** | klan kurma ve yeniden adlandırma (ad ve etiket birlikte), açıklama, rolün adı ve günlük sınırı, yatırma, çekme, aidat, yüzde, yakut, maaş, prim, savaş bahsi |
+| **Ayar ne olursa olsun hep sandık** | klan menüsü, depo, etiketler, rol izinleri, üs, görevler, güçlendiriciler, sıralamalar, oyuncu veya klan seçimi |
+
+Eski sürümlerde, Bedrock’ta ve eski istemcide her şey eskisi gibi: sandık ve sohbet. Her yerde sohbete yazmak için `config.yml` içine şunu koyup `/ibe reload` yazın:
+
+```yaml
+menu:
+  clan-dialogs: false
+```
+
+<a id="clan-base"></a>
+### Üs: Klanın Kalbi
+
+Kalp bir mıknatıs taşı bloğudur; çevresinde tabandan göğe korumalı arazi vardır. Bir klanın her haritada bir üssü olabilir. WorldGuard 7 gerekir.
+
+<p align="center"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" alt="Kalp ve yazısı, üs satın alma ve kalkan" width="800"></a><br><sub>Kalp ve yazısı, üs satın alma ve kalkan</sub></p>
+
+1. Bu haritanın bankasında 250 000 $ toplayın: `/clan bank deposit 250000`. Başka haritanın parası sayılmaz.
+2. Kalbin duracağı düz bir yerde durun. 15 blok içinde yabancı bölge olmamalı.
+3. `/clan base` yazın, "Kalbi buraya koy" düğmesine basıp onaylayın. Bunu yalnızca lider ve yardımcılar yapabilir.
+4. Hazır: yabancılar burada inşa edemez, sandık açamaz. Klanın evi yoksa o da buraya kurulur.
+
+| Seviye | Arazi | Fiyat | Günlük bakım | Dayanıklılık |
+|---|---|---|---|---|
+| 1 | 31×31 | 250 000 $ | 5 000 $ | 10 |
+| 2 | 41×41 | 500 000 $ | 8 000 $ | 15 |
+| 3 | 51×51 | 1 000 000 $ | 12 000 $ | 20 |
+| 4 | 61×61 | 2 000 000 $ | 20 000 $ | 25 |
+
+- **Bakım** günde bir kez bankadan alınır. Banka boşsa koruma 7 gün daha sürer ve klan uyarılır. Sonra para gelene kadar arazi açık kalır.
+- **Baskınlar** yalnızca `raid-maps` haritalarında olur (varsayılan Anarşi). 4 bloktan yakın TNT, creeper, kristal ve wither Kalpten 1 puan götürür. Klandan kimse çevrimiçi değilse yarım puan. Diğer haritalarda üs yıkılamaz. Orada kalkan ve onarım düğmeleri yoktur. `anarchy1`, `anarchy2` haritaları kelimeden tanınır. [→](#several-anarchies)
+- **Onarım** 10 000 $ tutar ve tüm dayanıklılığı geri getirir. Baskın sırasında yapılamaz.
+- **Kalkan**: saati 5 000 $. Patlamalar işlemez ve bir duvar yabancıları içeri almaz; yanında parçacıklar görünür. Varsayılan olarak klanın günde 12 saat kalkanı vardır ve parça parça alınabilir. [İki mod ve örnekler](#clan-shield)
+- **Kalp yıkıldı**: arazi artık korunmaz, bu haritada yeni üs 24 saat sonra kurulabilir. Yapılar kalır.
+- **Kim ne yapabilir**: düğme "roller × kapı, sandık, inşaat" tablosunu açar. Yeşil izinli, kırmızı yasak. Yanında PvP, yalnız klana giriş ve müttefik hakları düğmeleri var. "Yalnız klan" girişi barışçıl haritalarda çalışır; baskın haritalarında herkes girebilir. Orada PvP her zaman açıktır, böylece klan karşılık verebilir.
+- **Hareketli yazı** üssün üstünde: 150 klan yakutu, `/clan tag` içinde bir kez alınır.
+
+<a id="clan-shield"></a>
+### Kalkan: parça parça veya katı
+
+Kalkan `/clan base` içinde banka parasıyla alınır: sol tık 1 saat, sağ tık 6, Shift+tık kalan her şey. Baskın sırasında alınamaz. Modu yönetici `clans/clans.yml` içinde seçer:
+
+| | `mode: parts` — Parça parça | `mode: strict` — Katı |
+|---|---|---|
+| Ne kadar | günde 12 saat, istenen parçalarla: şimdi 1 saat, sonra 6 | tek alım, en çok 12 saat |
+| Açık kalkanı uzatma | saat kaldıkça olur | olmaz |
+| Ne zaman yeniden alınır | ilk alımdan 24 saat sonra yine 12 saat olur | kalkan bitince 24 saat aradan sonra |
+| Arasız en uzun kalkan | 12 saat, sonra en az 3 saat ara | 12 saat, sonra en az 3 saat ara |
+
+3 saatlik ara, gün dönümünde 24 saatlik kalkan olmasın diyedir: gece yarısından önce 12 saat, hemen sonra 12 saat daha.
+
+**Hazır ayarlar.** Varsayılan, günde 12 saat parça parça:
+
+```yaml
+base:
+  shield:
+    mode: parts
+    price-per-hour: 5000
+    max-hours: 12
+    refill-hours: 24
+    min-pause-hours: 3
+```
+
+12 saat kalkan, 8 saat ara, yine 12 saat:
+
+```yaml
+base:
+  shield:
+    mode: strict
+    price-per-hour: 5000
+    max-hours: 12
+    cooldown-hours: 8
+    min-pause-hours: 3
+```
+
+Sonra `/ibe reload`. `refill-hours` yalnız `parts`, `cooldown-hours` yalnız `strict`, `min-pause-hours` ikisinde de geçerlidir.
+
+<a id="clan-tasks"></a>
+### Görevler
+
+Her pazartesi her haritada 3 yeni görev: satmak, kazmak, yaratık öldürmek, görev bitirmek, birlikte oynamak ve diğerleri. İlerleme ortaktır: üyelerin bu haritada yaptığı her şey sayılır. Ödül bu haritanın bankasına gider, klan XP alır. Liste ve ödüller: `tasks.list`.
+
+<a id="clan-own-tasks"></a>
+**Kendi görevleriniz.** `clans/clans.yml` dosyasında `tasks` bölümünü açın. Sekiz görev hazırdır: değiştirin, silin veya kendi satırınızı ekleyin, sonra `/ibe reload`. Her pazartesi eklenti her harita için listeden `per-week` görev seçer.
+
+```yaml
+tasks:
+  per-week: 3
+  list:
+    - {type: mine, amount: 1000, money: 20000, xp: 150}
+    - {type: player-kill, amount: 15, money: 15000, xp: 150, maps: [anarchy]}
+```
+
+`amount` tüm klanın birlikte yaptığı miktardır, `money` o haritanın bankasına, `xp` klana gider. `maps` isteğe bağlıdır: yoksa görev her haritada çıkabilir.
+
+| `type` | Klanın ne yapması gerekir (`amount: 100`) |
+|---|---|
+| `sell-money` | 100 tutarında sat |
+| `sell-items` | Eşya sat: 100 |
+| `mine` | Cevher kaz: 100 |
+| `kill` | Yaratık öldür: 100 |
+| `player-kill` | Oyuncu öldür: 100 |
+| `quest` | Görev bitir: 100 |
+| `online` | Toplam oyun dakikası: 100 |
+| `case-open` | Kasa aç: 100 |
+| `auction-sell` | Açık artırmada sat: 100 |
+| `auction-buy` | Açık artırmadan al: 100 |
+| `casino-play` | Kumarhanede oyna: 100 |
+| `daily` | Günlük ödül al: 100 |
+
+<a id="clan-boost"></a>
+### Güçlendiriciler
+
+Tüm üyeler bu haritada daha çok kazanır: yaratık, cevher, `/sell` ve meslekler. Normal `/booster` ile toplanır. Banka parasıyla lider ve yardımcılar, yakutla yalnızca lider alır.
+
+| | | |
+|---|---|---|
+| ×1.25 | 60 min | 20 000 $ |
+| ×1.5 | 60 min | 50 000 $ |
+| ×1.5 | 60 min | 60 yakut |
+
+<a id="clan-salary"></a>
+### Maaş ve ikramiye
+
+Lider her role maaş belirler: `/clan bank` → Maaşlar. 7 günde bir bu haritanın bankasından ödenir. 7 gündür oynamayan almaz. Para yetmezse eklenti ertesi gün yeniden dener.
+
+```
+/clan salary                            # maaş menüsü
+/clan salary officer 5000               # subaylar 5 000 $ alır, 0 kaldırır
+/clan bonus 500                         # her üyeye hemen 500 $
+```
+
+<a id="clan-allies"></a>
+### İttifaklar
+
+Müttefikler birbirine zarar veremez ve `/ac` ile konuşur. Lider onlara üssü açabilir: kapılar, sandıklar veya her şey. En çok 3 müttefik, iki klan da kabul etmeli.
+
+```
+/clan ally FOX                          # ittifak öner; diğer klan sizin etiketinizle aynısını yazar
+/clan unally FOX                        # ittifakı boz
+/ac Hi!                                 # klanına ve tüm müttefiklere mesaj
+```
+
+<a id="clan-war"></a>
+### Savaşlar
+
+<p align="center"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" alt="Savaşlar, ittifaklar, klan sıralaması ve şöhret salonu" width="800"></a><br><sub>Savaşlar, ittifaklar, klan sıralaması ve şöhret salonu</sub></p>
+
+1. Anarşi haritasına gidip meydan okuyun: `/clan war FOX 20000`. 20 000 $ bahistir ve bu haritanın bankasında olmalıdır.
+2. Diğer klanın `/clan war` içinde kabul veya ret için 24 saati var. Kabulden sonra iki bahis de dondurulur, kimse alamaz.
+3. 24 saat hazırlık, sonra 3 gün savaş. Öldürülen düşman 1 puan, ama aynı kurban 10 dakikada bir sayılır. Yalnızca savaş kabul edildiğinde klanda olanlar sayılır.
+4. Önce 50 puana ulaşan veya sonda önde olan, %5 vergi düşülerek iki bahsi alır. Beraberlikte para geri döner.
+
+```
+/clan war                               # süren savaşlar ve meydan okumalar
+/clan war FOX 20000                     # FOX klanına meydan oku, bahis 20 000 $
+/clan war surrender                     # teslim ol, iki bahsi de düşman alır
+```
+
+3 günden genç klana savaş açılamaz. Aynı klanla yeni savaş 3 gün sonra mümkün. Harita sıfırlanırsa bahisler geri döner.
+
+<a id="clan-points"></a>
+### Ele geçirme noktaları
+
+Noktayı Anarşi'ye yönetici koyar. Bir klan 5 dakika çemberde durup onu alır. Nokta sizinken ve klandan biri çevrimiçiyken bankaya saatte 1 000 $ gelir. Çemberde iki klan varsa ele geçirme durur.
+
+```
+/clanadmin point create Center 6        # ortada durun; 6 blok olarak yarıçaptır
+/clanadmin point list
+/clanadmin point delete Center
+```
+
+İzin: `ibeconomy.clan.admin`. Bir klan 1 nokta tutar (`points.per-clan`).
+
+<a id="clan-fame"></a>
+### Klan şöhret salonu
+
+Haritanın sezonu bitince (wipe) en zengin üç klan sonsuza dek buraya girer ve yeni bankasına para alır: 50 000, 25 000 ve 10 000 $.
+
+```
+/clan fame
+/ibholo create clans-fame anarchy
+/ibholo create clans-wins all
+/ibholo create clan-wars anarchy
+```
+
+<p align="center"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" alt="Hologramlar clan-wars, clans-wins, clans-fame" width="800"></a><br><sub>Hologramlar <code>clan-wars</code>, <code>clans-wins</code>, <code>clans-fame</code></sub></p>
+
+### Klan liderlerinin tabela ve heykelleri
+
+**Tabela:** ilk satıra `[Clan]` yazın. Klanınızın etiketini, adını, seviyesini ve liderini gösterir.
+
+**Heykeller:** `/ibstatue podium clans clans` üç heykel koyar: en iyi 3 klanın liderleri. Son `clans` yerine: `clans:money`, `clans:kills`, `clans:wins`.
 
 <a id="clan-config"></a>
 ### `clans/clans.yml` içinde neler değiştirilebilir
@@ -3946,9 +4215,11 @@ Bir haritanın wipe'ı (`/ibe reset` veya zamanlanmış) klanın o haritadaki ka
 /clanadmin freeze WOLF
 /clanadmin delete WOLF
 /clanadmin spy
+/clanadmin base WOLF
+/clanadmin base WOLF remove anarchy
 ```
 
-`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — klan verileri; yalnızca `clans.yml` düzenlenir.
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml`, `clans-bases.yml`, `clans-tasks.yml`, `clans-wars.yml`, `clans-points.yml`, `clans-fame.yml` — klan verileri; yalnızca `clans.yml` düzenlenir.
 
 ---
 
@@ -3986,6 +4257,9 @@ Komutu kopyalayın, hologramın duracağı yere geçin ve gönderin. `ibeconomy.
 | `/ibholo create clans-top` | seviyeye göre klanlar, tüm sunucu (tık — klan sıralaması) |
 | `/ibholo create clans-money` | haritanın veya sunucunun (all) en zengin klanları |
 | `/ibholo create clans-kills` | haritada veya sunucuda (all) öldürmeye göre klanlar |
+| `/ibholo create clans-wins` | savaş zaferine göre klanlar, harita veya sunucu (all) |
+| `/ibholo create clans-fame` | geçen sezonun en iyi üç klanı |
+| `/ibholo create clan-wars` | süren klan savaşları, skor ve kalan süre |
 | `/ibholo create halloffame-server` | tüm sunucunun şöhret salonu: en çok 1., 2., 3. |
 | `/ibholo create bounties` | en yüksek kafa ödülleri |
 | `/ibholo create treasury` | sunucu hazinesindeki para |

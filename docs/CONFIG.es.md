@@ -400,8 +400,9 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
-| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin` | Clanes propios: sí/no, propios o de otro plugin (`auto`, `own`, `other`), lista de otros plugins de clanes, comandos. Los demás ajustes están en `clans/clans.yml`. [→](GUIDE.es.md#clan-system) |
-| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive` | | Cada ajuste está explicado en el archivo. [→](GUIDE.es.md#clan-system) |
+| `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | Clanes propios: sí/no, propios o de otro plugin (`auto`, `own`, `other`), lista de otros plugins de clanes, comandos. Los demás ajustes están en `clans/clans.yml`. [→](GUIDE.es.md#clan-system) |
+| `clan-system.base / tasks / boosters / salaries / alliances / wars / points: enabled` | `true` | Interruptores de las partes: base, tareas, potenciadores, salarios, alianzas, guerras, puntos. [→](GUIDE.es.md#clan-153) |
+| `clans/clans.yml`: `create`, `disabled-maps`, `rejoin-hours`, `novice-days`, `invite-hours`, `roles`, `levels`, `xp`, `bank`, `vault`, `home`, `chat`, `friendly-fire`, `tag`, `tag-styles`, `rubies`, `wipe`, `inactive`, `base`, `tasks`, `boosters`, `salaries`, `alliances`, `wars`, `points`, `fame` | | Cada ajuste está explicado en el archivo. [→](GUIDE.es.md#clan-system) |
 | `clans.enabled` | `true` | Encendido/apagado. |
 | `clans.command` / `aliases` | `clanbank` / `[cbank]` | Comando. |
 | `clans.currency` | `""` | Moneda. |
@@ -991,6 +992,7 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 | `menu.home-menu` | `main` | A dónde lleva «≡ Menú principal»: un menú propio de `menus/` (`main` — `/ibm`); `""` o si no existe — `/ibmenu`. El botón `main-menu` de `menu.buttons` lo abre desde `/ibmenu`. 1.4.5. |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Mundo para `[action] hub` si no hay comando `/hub` (sin importar mayúsculas). `hub-use-command: false` — siempre a este mundo. 1.4.5. |
 | `menu.dialog-screens` | `true` | Ventanas también para funciones (1.21.6+): banco, depósitos, cambio, lotería, seguro, recompensas, cuentas compartidas, metas, recompensa diaria, top. `false` — sus cofres y chat de antes. |
+| `menu.clan-dialogs` | `true` | Clanes: cantidades, nombre, etiqueta y descripción se escriben en una ventana (1.21.6+). `false` — en el chat. Los menús del clan son siempre cofres. |
 | `menu.extra-lines` | `[]` | Líneas propias bajo el saldo (colores `&`, PlaceholderAPI). |
 | `menu.buttons.<id>.action` | el id | Una acción de clic como `click` de los hologramas: `bank`, `deposits`, `pay`, `history`, `shop`, `auction`, `quests`, `pass`, `casino:menu`, `top`, `daily`, `mail`, `realty`, `privat-shop`, `clan`, `exchange`, `bounty`, `lottery`, `trader:<id>`, `case:<plantilla>`... |
 | `menu.buttons.<id>.command` | — | Un comando del jugador en vez de una acción; `{player}`, `{amount}`, `{text}` salen de `inputs`. |

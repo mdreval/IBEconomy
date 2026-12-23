@@ -229,6 +229,7 @@ Los hologramas en el hub para mapas de otros servidores se ponen como siempre:
 | Depósitos, préstamos, lotería, metas, misiones, logros | Minas |
 | Jugadores congelados, mensajes a un jugador en otro servidor | Inventarios (el plugin no los toca) |
 | Clanes, su banco, almacén y etiquetas | |
+| Bases, tareas, potenciadores, guerras, alianzas y puntos de clanes (se pagan y cuentan una vez) | |
 
 <a id="safety"></a>
 ## 10. Seguridad

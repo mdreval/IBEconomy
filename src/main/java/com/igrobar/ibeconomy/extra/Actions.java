@@ -348,7 +348,13 @@ public final class Actions {
                     extras.auction().command(player, extras.donationMarket().commandName("dmarket"), new String[0], true);
                 }
             }
-            case "clan" -> extras.clanSystem().open(player);
+            case "clan" -> {
+                // 1.5.3: clan:wars, clan:fame, clan:base, clan:tasks... — сразу это окно / that window at once
+                String[] parts = rest.split(":", 2);
+                if (rest.isEmpty() || !extras.clanSystem().openPart(player, parts[0].toLowerCase(java.util.Locale.ROOT), parts.length > 1 ? parts[1] : "")) {
+                    extras.clanSystem().open(player);
+                }
+            }
             case "clantop" -> extras.clanSystem().openTop(player, rest);
             case "topkills" -> feature(plugin, player, extras.activityTops(), rest.isBlank() ? new String[0] : new String[] {rest});
             case "toponline" -> extras.activityTops().show(player, "online", rest);
@@ -489,12 +495,12 @@ public final class Actions {
             }
             case "daily" -> feature(plugin, player, extras.daily());
             case "lottery" -> {
-                if (feature(plugin, player, extras.lottery())) {
+                if (feature(plugin, player, extras.lottery(), rest.isEmpty() ? new String[0] : new String[] {"info", rest})) {
                     String label = label(extras.lottery(), "lottery");
                     List<String[]> buttons = new ArrayList<>();
                     for (int count : new int[] {1, 5, 10}) {
                         buttons.add(new String[] {plugin.lang().get(player, "suggest-lottery", "%count%", String.valueOf(count)),
-                                "/" + label + " buy " + count});
+                                "/" + label + " buy " + count + (rest.isEmpty() ? "" : " " + rest)});
                     }
                     suggest(plugin, player, buttons);
                 }

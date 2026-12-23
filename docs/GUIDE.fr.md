@@ -151,6 +151,48 @@ group-names:
 > [!IMPORTANT]
 > **L'argent reste sur sa carte.** `/pay`, les demandes de paiement, la banque et les comptes partagés fonctionnent sur la même carte, et un billet ne s'encaisse que sur la carte où il a été émis. L'argent gagné en anarchie ne se dépense pas en survie.
 
+<a id="several-anarchies"></a>
+### Plusieurs Anarchies : argent propre à chacune ou commun
+
+Les grands serveurs ouvrent Anarchie 1, 2 et 3 pour répartir les joueurs. La règle est simple : **une ligne dans `world-groups` est une carte avec son propre argent.** À gauche le nom de la carte, entre crochets ses mondes.
+
+**Argent propre à chaque Anarchie : chacune sur sa ligne**
+
+```yaml
+world-groups:
+  anarchy1: [anarchy1, anarchy1_nether, anarchy1_the_end]
+  anarchy2: [anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+**Argent commun à toutes les Anarchies : tous les mondes sur une ligne**
+
+```yaml
+world-groups:
+  anarchy: [anarchy1, anarchy1_nether, anarchy1_the_end, anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+| | Lignes séparées | Une ligne |
+|---|---|---|
+| Argent du joueur | propre à chacune | commun |
+| Banque, stock et maison du clan | propres à chacune | communs |
+| Base du clan | une sur chacune | une pour toutes |
+| Raids, guerres et points dans `clans/clans.yml` | `anarchy1`, `anarchy2` sont reconnues par le mot `anarchy` | `anarchy` suffit |
+
+Si les cartes s'appellent `anarchy`, `anarchy2`, `anarchy3` (la première sans numéro), ajoutez-les vous-même dans `clans/clans.yml`, car le nom exact passe avant :
+
+```yaml
+base:
+  raid-maps: [anarchy, anarchy2, anarchy3]
+wars:
+  maps: [anarchy, anarchy2, anarchy3]
+points:
+  maps: [anarchy, anarchy2, anarchy3]
+```
+
+Puis `/ibe reload`. Décidez-le avant l'arrivée des joueurs : l'argent gagné sur des cartes séparées ne s'additionne pas quand on les réunit, et une carte renommée repart avec des soldes vides. Il n'y a pas de réglage à part pour les clans : ils suivent `world-groups`. Les monnaies avec `per-world-group: false` (rubis) sont déjà communes à tout le serveur.
+
 <a id="map-limits"></a>
 ### Hub et cartes fermées : ce qui marche où
 
@@ -3253,7 +3295,7 @@ Les listes complètes du plugin au même endroit.
 | `/ibkit [kit]` | — | Prendre un kit ; sans nom — vos kits | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | Kits : list, give, reset, reload, import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | Récompense quotidienne | `ibeconomy.daily` |
-| `/lottery [buy [nombre]]` | `lotto` | Loterie | `ibeconomy.lottery` |
+| `/lottery [buy [nombre] [carte]]` | `lotto` | Loterie | `ibeconomy.lottery` |
 | `/bounty [list\|set <joueur> <montant>\|<joueur>]` | `hunt` | Primes | `ibeconomy.bounty` |
 | `/casino [<jeu>\|stats [joueur]]` | | Le menu du casino : neuf jeux, un clic en ouvre un ; `stats` — vos résultats | `ibeconomy.casino` |
 | `/coinflip [<montant> [heads\|tails]]` · `<joueur> <montant>` · `accept\|deny <joueur>` · `cancel` · `toggle` · `stats` | `cf` | Pile ou face : tableau de paris et défis | `ibeconomy.casino.coinflip` |
@@ -3282,8 +3324,9 @@ Les listes complètes du plugin au même endroit.
 | `/mail` · `/mail send <joueur> [note]` | `parcels` | Boîte aux lettres · envoyer l'objet en main | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Commandes d'achat : menu · créer · les vôtres · chercher | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Bourse avec graphiques · acheter · vendre | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | Clans : menu, création, adhésion, rôles, banque, stock, base, tag, tops | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Clans : menu, création, adhésion, rôles, banque, stock, base, tag, tops | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | Chat du clan | `ibeconomy.clan` |
+| `/ac <text>` | — | Message au clan et à ses alliés | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | Marché de dons : objets contre rubis | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | Vendre en rubis l'objet en main | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | Top kills · top temps de jeu | `ibeconomy.playertops` |
@@ -3335,7 +3378,7 @@ Les listes complètes du plugin au même endroit.
 | `/toprewards` | Récompenses du top : périodes, prix, temps restant |
 | `/toprewards payout <période>` | Verser les récompenses du top maintenant et lancer une nouvelle période |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | Étiquette d'un PNJ, d'une caisse ou d'une statue déjà posés |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | Gérer n'importe quel clan |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | Gérer n'importe quel clan |
 | `/privat` · `info` · `add\|remove <joueur>` · `list` · `view` · `menu` · `toggle` | Protections par bloc |
 | `/privat repair` · `upgrade` · `shield <heures>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | Protection : réparer, bouclier, cachée, effets, boutique |
 | `/phome [n]` · `/privat home [n]` | Téléportation vers votre protection |
@@ -3513,7 +3556,8 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | Vos lots · votre limite |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | Tag dans le style choisi ; avec une espace après ; sans couleurs |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | Nom, rôle, niveau, membres, en ligne, XP, place, kills, rubis du clan |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | place 1 d'un top : `level`, `money`, `kills` ; une carte ou `all` à la fin |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | Guerres gagnées et perdues, alliés, ennemi actuel, score, booster, niveau et solidité de la base, points |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | place 1 d'un top : `level`, `money`, `kills`, `wins` ; une carte ou `all` à la fin |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | Vos lots au marché de dons · votre limite · lots de la carte (avec une carte à la fin, la sienne ; `all`, toutes) |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | Vos kills et votre temps : `day`, `week`, `wipe`, `all` (une carte peut suivre) |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | Une place du classement : nom ou valeur (une carte peut suivre) |
@@ -3662,7 +3706,7 @@ Tous à la fois : `all` à la place du nom. Caisses et statues ont les mêmes r�
 `▰▰▰▰▰▰▱▱▱▱ 60%` — La même partout : quêtes, succès, contrats, collections, pass, objectifs et hologrammes. Symboles, couleurs et longueur sont dans `progress-bar`.
 
 <a id="clan-system"></a>
-## 53. Clans (1.5.2)
+## 53. Clans (1.5.2 → 1.5.3)
 
 Les joueurs se regroupent en clans. Un clan est unique pour tout le serveur : membres, rôles, niveau et rubis sont communs. La banque, le stock et les bases sont propres à chaque carte, donc l'argent et les objets ne changent jamais de carte.
 
@@ -3712,6 +3756,11 @@ Les clans s'activent ou se désactivent en bloc : `clan-system.enabled` dans `co
 | **Chat du clan** | Bascule votre chat vers le clan et inversement, comme `/cc` |
 | **Demandes** | Clic gauche : qui veut entrer. Clic droit : inviter un joueur |
 | **Réglages du clan** | Adhésion, description, dégâts entre membres, rôles et droits, journal |
+| **Base** | la terre protégée du clan sur une carte. [→](#clan-base) |
+| **Tâches** | 3 tâches par semaine pour tout le clan. [→](#clan-tasks) |
+| **Boosters** | plus d'argent pour tous pendant une heure. [→](#clan-boost) |
+| **Alliances** | jusqu'à 3 clans amis et un chat commun. [→](#clan-allies) |
+| **Guerres** | une guerre avec de l'argent en jeu. [→](#clan-war) |
 
 ### Rôles
 
@@ -3893,6 +3942,7 @@ Par niveau, banque et kills. `all` à la place d'une carte — tout le serveur.
 /clan top level
 /clan top money anarchy
 /clan top kills all
+/clan top wins all
 /ibholo create clans-top
 /ibholo create clans-money anarchy
 /ibholo create clans-kills all
@@ -3902,6 +3952,225 @@ Par niveau, banque et kills. `all` à la place d'une carte — tout le serveur.
 ### Ce que fait un wipe
 
 Le wipe d'une carte (`/ibe reset` ou programmé) vide la banque, le stock et les bases du clan sur cette carte. Une copie du stock reste dans `backups/clans`. Le clan, le niveau, les rubis et les achats restent, les autres cartes ne changent pas. Tout se règle dans `wipe`.
+
+<a id="clan-153"></a>
+### Base, tâches, guerres et alliances (1.5.3)
+
+Tout s'ouvre depuis `/clan`, deuxième rangée. Chaque partie a son interrupteur : `/ibe editor` → Fonctions → « Clans : … » ou `clan-system.<partie>.enabled` dans `config.yml`. Prix et durées sont dans `clans/clans.yml`.
+
+<p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="Menu du clan, rôles, tâches de la semaine et boosters" width="800"></a><br><sub>Menu du clan, rôles, tâches de la semaine et boosters</sub></p>
+
+| | | |
+|---|---|---|
+| **Base** | `/clan base` | la terre protégée du clan sur une carte |
+| **Tâches** | `/clan tasks` | 3 tâches par semaine pour tout le clan |
+| **Boosters** | `/clan boost` | plus d'argent pour tous pendant une heure |
+| **Salaires et primes** | `/clan salary` · `/clan bonus 500` | paiements depuis la banque du clan |
+| **Alliances** | `/clan ally FOX` · `/ac Hi!` | jusqu'à 3 clans amis et un chat commun |
+| **Guerres** | `/clan war FOX 20000` | une guerre avec de l'argent en jeu |
+| **Points de capture** | `/clanadmin point create` | tenez un lieu et gagnez pour le clan |
+| **Panthéon des clans** | `/clan fame` | les meilleurs clans des saisons passées |
+
+<a id="clan-windows"></a>
+### Fenêtres de saisie sur Minecraft 1.21.6+
+
+En 1.21.6+ (serveur et client), les montants et les noms se saisissent dans une fenêtre Minecraft et non dans le chat. La valeur actuelle est déjà dans le champ, **Retour** ramène au menu du clan.
+
+| | |
+|---|---|
+| **Une fenêtre s’ouvre pour** | créer et renommer le clan (nom et tag ensemble), description, nom et limite par jour d’un rôle, déposer, retirer, cotisation, pourcentage, rubis, salaire, prime, mise de guerre |
+| **Toujours un coffre, quel que soit le réglage** | menu du clan, stockage, tags, droits des rôles, base, tâches, boosters, tops, choix d’un joueur ou d’un clan |
+
+Sur les anciennes versions, sur Bedrock et avec un ancien client, rien ne change : coffre et chat. Pour saisir partout dans le chat, mettez ceci dans `config.yml`, puis `/ibe reload` :
+
+```yaml
+menu:
+  clan-dialogs: false
+```
+
+<a id="clan-base"></a>
+### La base : le Cœur du clan
+
+Le Cœur est un bloc de magnétite entouré d'une terre protégée, de la bedrock au ciel. Un clan peut avoir une base par carte. WorldGuard 7 est nécessaire.
+
+<p align="center"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" alt="Le Cœur et son texte, achat de la base et bouclier" width="800"></a><br><sub>Le Cœur et son texte, achat de la base et bouclier</sub></p>
+
+1. Réunissez 250 000 $ dans la banque de cette carte : `/clan bank deposit 250000`. L'argent d'une autre carte ne compte pas.
+2. Placez-vous sur un sol plat, là où sera le Cœur. Aucune région étrangère à moins de 15 blocs.
+3. Tapez `/clan base`, cliquez sur « Placer le Cœur ici » et confirmez. Seuls le chef et ses adjoints peuvent le faire.
+4. C'est fait : les étrangers ne construisent pas et n'ouvrent pas les coffres. Si le clan n'avait pas de maison, elle est aussi placée ici.
+
+| Niveau | Terre | Prix | Entretien par jour | Solidité |
+|---|---|---|---|---|
+| 1 | 31×31 | 250 000 $ | 5 000 $ | 10 |
+| 2 | 41×41 | 500 000 $ | 8 000 $ | 15 |
+| 3 | 51×51 | 1 000 000 $ | 12 000 $ | 20 |
+| 4 | 61×61 | 2 000 000 $ | 20 000 $ | 25 |
+
+- **Entretien** : pris dans la banque une fois par jour. Si elle est vide, la protection tient encore 7 jours et le clan est prévenu. Ensuite la terre est ouverte jusqu'au retour de l'argent.
+- **Raids** : seulement sur les cartes de `raid-maps` (Anarchie par défaut). TNT, creepers, cristaux et withers à moins de 4 blocs enlèvent 1 point au Cœur. Si personne du clan n'est en ligne, un demi-point. Ailleurs, la base est indestructible. Les boutons bouclier et réparation y sont masqués. Les cartes `anarchy1`, `anarchy2` sont reconnues par le mot. [→](#several-anarchies)
+- **Réparation** : 10 000 $, toute la solidité revient. Impossible pendant un raid.
+- **Bouclier** : 5 000 $ par heure. Les explosions ne font rien et un mur empêche les étrangers d'entrer ; des particules le montrent de près. Par défaut, le clan a 12 heures de bouclier par jour, à prendre en plusieurs fois. [Deux modes et exemples](#clan-shield)
+- **Cœur détruit** : la terre n'est plus protégée et une nouvelle base sur cette carte n'est possible qu'après 24 heures. Les constructions restent.
+- **Qui peut quoi** : le bouton ouvre un tableau rôles × portes, coffres, construction. Vert autorisé, rouge interdit. À côté : PvP, entrée réservée au clan et droits des alliés. L'entrée réservée au clan marche sur les cartes paisibles ; sur les cartes à raids, tout le monde peut entrer. Le PvP y est toujours actif, pour que le clan puisse se défendre.
+- **Texte animé** au-dessus de la base : 150 rubis du clan, une seule fois dans `/clan tag`.
+
+<a id="clan-shield"></a>
+### Bouclier : par parties ou strict
+
+Le bouclier s'achète dans `/clan base` avec l'argent de la banque : clic gauche 1 heure, droit 6, Maj+clic tout ce qui reste. Impossible pendant un raid. L'admin choisit le mode dans `clans/clans.yml` :
+
+| | `mode: parts` — Par parties | `mode: strict` — Strict |
+|---|---|---|
+| Combien | 12 heures par jour en plusieurs fois : 1 heure maintenant, 6 plus tard | un achat, jusqu'à 12 heures |
+| Prolonger un bouclier actif | oui, tant qu'il reste des heures | non |
+| Quand racheter | 24 heures après le premier achat, il y a de nouveau 12 heures | après une pause de 24 heures dès la fin du bouclier |
+| Plus long bouclier sans pause | 12 heures, puis au moins 3 heures de pause | 12 heures, puis au moins 3 heures de pause |
+
+La pause de 3 heures évite un bouclier de 24 heures entre deux jours : 12 heures avant minuit et 12 juste après.
+
+**Réglages prêts.** Par défaut, 12 heures par jour par parties :
+
+```yaml
+base:
+  shield:
+    mode: parts
+    price-per-hour: 5000
+    max-hours: 12
+    refill-hours: 24
+    min-pause-hours: 3
+```
+
+12 heures de bouclier, 8 heures de pause, puis encore 12 :
+
+```yaml
+base:
+  shield:
+    mode: strict
+    price-per-hour: 5000
+    max-hours: 12
+    cooldown-hours: 8
+    min-pause-hours: 3
+```
+
+Puis `/ibe reload`. `refill-hours` ne sert qu'en `parts`, `cooldown-hours` qu'en `strict`, `min-pause-hours` dans les deux.
+
+<a id="clan-tasks"></a>
+### Tâches
+
+Chaque lundi, 3 nouvelles tâches par carte : vendre, miner, tuer des monstres, finir des quêtes, jouer ensemble, etc. La progression est commune : tout ce que font les membres sur cette carte compte. La récompense va à la banque de cette carte et le clan gagne de l'XP. Liste et récompenses : `tasks.list`.
+
+<a id="clan-own-tasks"></a>
+**Vos propres tâches.** Ouvrez `clans/clans.yml`, section `tasks`. Huit tâches sont prêtes : modifiez-les, supprimez-les ou ajoutez votre ligne, puis `/ibe reload`. Chaque lundi, le plugin choisit `per-week` tâches de la liste pour chaque carte.
+
+```yaml
+tasks:
+  per-week: 3
+  list:
+    - {type: mine, amount: 1000, money: 20000, xp: 150}
+    - {type: player-kill, amount: 15, money: 15000, xp: 150, maps: [anarchy]}
+```
+
+`amount` est la quantité pour tout le clan, `money` va à la banque de cette carte, `xp` au clan. `maps` est facultatif : sans lui, la tâche peut venir sur toute carte.
+
+| `type` | Ce que le clan doit faire (`amount: 100`) |
+|---|---|
+| `sell-money` | Vendre pour 100 |
+| `sell-items` | Vendre des objets : 100 |
+| `mine` | Miner des minerais : 100 |
+| `kill` | Tuer des monstres : 100 |
+| `player-kill` | Tuer des joueurs : 100 |
+| `quest` | Finir des quêtes : 100 |
+| `online` | Minutes de jeu au total : 100 |
+| `case-open` | Ouvrir des caisses : 100 |
+| `auction-sell` | Vendre aux enchères : 100 |
+| `auction-buy` | Acheter aux enchères : 100 |
+| `casino-play` | Jouer au casino : 100 |
+| `daily` | Prendre des récompenses du jour : 100 |
+
+<a id="clan-boost"></a>
+### Boosters
+
+Tous les membres gagnent plus sur cette carte : monstres, minerais, `/sell` et métiers. Cela s'ajoute au `/booster` normal. Avec l'argent de la banque, le chef et ses adjoints achètent ; avec les rubis, seulement le chef.
+
+| | | |
+|---|---|---|
+| ×1.25 | 60 min | 20 000 $ |
+| ×1.5 | 60 min | 50 000 $ |
+| ×1.5 | 60 min | 60 rubis |
+
+<a id="clan-salary"></a>
+### Salaires et primes
+
+Le chef fixe un salaire par rôle : `/clan bank` → Salaires. Il est payé tous les 7 jours par la banque de cette carte. Un joueur absent depuis 7 jours ne reçoit rien. S'il manque de l'argent, le plugin réessaie le lendemain.
+
+```
+/clan salary                            # menu des salaires
+/clan salary officer 5000               # les officiers reçoivent 5 000 $ chacun, 0 supprime
+/clan bonus 500                         # 500 $ à chaque membre tout de suite
+```
+
+<a id="clan-allies"></a>
+### Alliances
+
+Les alliés ne se blessent pas et parlent dans `/ac`. Le chef peut leur ouvrir la base : portes, coffres ou tout. Jusqu'à 3 alliés, les deux clans doivent accepter.
+
+```
+/clan ally FOX                          # proposer une alliance ; l'autre clan tape la même chose avec votre tag
+/clan unally FOX                        # rompre l'alliance
+/ac Hi!                                 # message à votre clan et à tous les alliés
+```
+
+<a id="clan-war"></a>
+### Guerres
+
+<p align="center"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" alt="Guerres, alliances, top et panthéon des clans" width="800"></a><br><sub>Guerres, alliances, top et panthéon des clans</sub></p>
+
+1. Allez sur Anarchie et défiez un clan : `/clan war FOX 20000`. 20 000 $ est la mise, elle doit être dans la banque de cette carte.
+2. L'autre clan a 24 heures pour accepter ou refuser dans `/clan war`. Ensuite les deux mises sont gelées, personne ne peut les reprendre.
+3. 24 heures de préparation, puis 3 jours de combat. Un ennemi tué vaut 1 point, mais la même victime ne compte qu'une fois en 10 minutes. Seuls comptent ceux qui étaient dans les clans à l'acceptation.
+4. Le premier à 50 points, ou le meilleur à la fin, prend les deux mises moins 5% de taxe. En cas d'égalité, l'argent revient.
+
+```
+/clan war                               # guerres et défis en cours
+/clan war FOX 20000                     # défier le clan FOX, mise 20 000 $
+/clan war surrender                     # se rendre, l'ennemi prend les deux mises
+```
+
+Un clan de moins de 3 jours ne peut pas être défié. La guerre suivante avec le même clan est possible après 3 jours. Si la carte est remise à zéro, les mises reviennent.
+
+<a id="clan-points"></a>
+### Points de capture
+
+Un admin place un point sur Anarchie. Un clan reste 5 minutes dans le cercle et le prend. Tant qu'il est à vous et que quelqu'un du clan est en ligne, la banque reçoit 1 000 $ par heure. Avec deux clans dans le cercle, la capture s'arrête.
+
+```
+/clanadmin point create Center 6        # placez-vous au centre ; 6 est le rayon en blocs
+/clanadmin point list
+/clanadmin point delete Center
+```
+
+Permission : `ibeconomy.clan.admin`. Un clan tient 1 point (`points.per-clan`).
+
+<a id="clan-fame"></a>
+### Panthéon des clans
+
+À la fin de la saison d'une carte (wipe), les trois clans les plus riches entrent ici pour toujours et reçoivent de l'argent dans leur nouvelle banque : 50 000, 25 000 et 10 000 $.
+
+```
+/clan fame
+/ibholo create clans-fame anarchy
+/ibholo create clans-wins all
+/ibholo create clan-wars anarchy
+```
+
+<p align="center"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" alt="Hologrammes clan-wars, clans-wins, clans-fame" width="800"></a><br><sub>Hologrammes <code>clan-wars</code>, <code>clans-wins</code>, <code>clans-fame</code></sub></p>
+
+### Panneaux et statues des chefs
+
+**Panneau :** écrivez `[Clan]` sur la première ligne. Il montre le tag, le nom, le niveau et le chef de votre clan.
+
+**Statues :** `/ibstatue podium clans clans` en place trois : les chefs des 3 meilleurs clans. À la place du dernier `clans` : `clans:money`, `clans:kills`, `clans:wins`.
 
 <a id="clan-config"></a>
 ### Ce que vous pouvez changer dans `clans/clans.yml`
@@ -3946,9 +4215,11 @@ Le wipe d'une carte (`/ibe reset` ou programmé) vide la banque, le stock et les
 /clanadmin freeze WOLF
 /clanadmin delete WOLF
 /clanadmin spy
+/clanadmin base WOLF
+/clanadmin base WOLF remove anarchy
 ```
 
-`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — données des clans ; ne modifiez que `clans.yml`.
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml`, `clans-bases.yml`, `clans-tasks.yml`, `clans-wars.yml`, `clans-points.yml`, `clans-fame.yml` — données des clans ; ne modifiez que `clans.yml`.
 
 ---
 
@@ -3986,6 +4257,9 @@ Remplacez les mots entre `<...>` par les vôtres.
 | `/ibholo create clans-top` | clans par niveau, tout le serveur (clic — top des clans) |
 | `/ibholo create clans-money` | les clans les plus riches d'une carte ou du serveur (all) |
 | `/ibholo create clans-kills` | clans par kills sur une carte ou le serveur (all) |
+| `/ibholo create clans-wins` | clans par guerres gagnées, carte ou serveur (all) |
+| `/ibholo create clans-fame` | les trois meilleurs clans de la dernière saison |
+| `/ibholo create clan-wars` | guerres en cours avec score et temps restant |
 | `/ibholo create halloffame-server` | panthéon de tout le serveur : le plus de 1re, 2e, 3e places |
 | `/ibholo create bounties` | les plus grosses primes |
 | `/ibholo create treasury` | l'argent du trésor du serveur |

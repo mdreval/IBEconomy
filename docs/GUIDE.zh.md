@@ -151,6 +151,48 @@ group-names:
 > [!IMPORTANT]
 > **金钱留在自己的地图上。** `/pay`、付款请求、银行和共享账户都在同一地图内工作，纸币只能在开出它的地图兑现。在无政府地图赚的钱不能在生存地图花。
 
+<a id="several-anarchies"></a>
+### 多个无政府地图：各自的钱或共用的钱
+
+大型服务器会开无政府 1、2、3 来分散玩家。规则很简单：**`world-groups` 中的一行就是一张拥有自己金钱的地图。**左边是地图名称，括号里是它的世界。
+
+**每个无政府各自的钱：每个单独一行**
+
+```yaml
+world-groups:
+  anarchy1: [anarchy1, anarchy1_nether, anarchy1_the_end]
+  anarchy2: [anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+**所有无政府共用的钱：所有世界写在一行**
+
+```yaml
+world-groups:
+  anarchy: [anarchy1, anarchy1_nether, anarchy1_the_end, anarchy2, anarchy2_nether, anarchy2_the_end]
+  survival: [survival, survival_nether, survival_the_end]
+```
+
+| | 分开的行 | 一行 |
+|---|---|---|
+| 玩家的钱 | 各自独立 | 共用 |
+| 公会金库、仓库和家 | 各自独立 | 共用 |
+| 公会基地 | 每张一个 | 共用一个 |
+| `clans/clans.yml` 中的突袭、战争和据点 | 按单词 `anarchy` 识别 `anarchy1`、`anarchy2` | 写 `anarchy` 即可 |
+
+如果地图叫 `anarchy`、`anarchy2`、`anarchy3`（第一个没有数字），请自己写入 `clans/clans.yml`，因为完全相同的名称优先：
+
+```yaml
+base:
+  raid-maps: [anarchy, anarchy2, anarchy3]
+wars:
+  maps: [anarchy, anarchy2, anarchy3]
+points:
+  maps: [anarchy, anarchy2, anarchy3]
+```
+
+然后 `/ibe reload`。请在玩家到来前决定：分开的地图上已赚的钱合并后不会相加，改名的地图会从空余额开始。公会没有单独的设置，它跟随 `world-groups`。`per-world-group: false` 的货币（红宝石）本来就是全服共用。
+
 <a id="map-limits"></a>
 ### 大厅和关闭的地图：什么在哪里生效
 
@@ -3253,7 +3295,7 @@ plugins/IBEconomy/
 | `/ibkit [kit]` | — | 领取礼包；不写名称——你的礼包与冷却 | `ibeconomy.kit` |
 | `/ibkits list\|give\|reset\|reload\|import` | `joinkits` | 礼包：list、give、reset、reload、import cmi | `ibeconomy.kits.admin` |
 | `/daily` | `reward` | 每日奖励 | `ibeconomy.daily` |
-| `/lottery [buy [数量]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
+| `/lottery [buy [数量] [地图]]` | `lotto` | 彩票 | `ibeconomy.lottery` |
 | `/bounty [list\|set <玩家> <金额>\|<玩家>]` | `hunt` | 悬赏 | `ibeconomy.bounty` |
 | `/casino [<游戏>\|stats [玩家]]` | | 赌场菜单：九种游戏，点击打开；`stats` —— 你的战绩 | `ibeconomy.casino` |
 | `/coinflip [<金额> [heads\|tails]]` · `<玩家> <金额>` · `accept\|deny <玩家>` · `cancel` · `toggle` · `stats` | `cf` | 抛硬币：下注面板和挑战 | `ibeconomy.casino.coinflip` |
@@ -3282,8 +3324,9 @@ plugins/IBEconomy/
 | `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
-| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
+| `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
 | `/cc [text]` | `clanchat` | 公会聊天 | `ibeconomy.clan` |
+| `/ac <text>` | — | 发送给公会和盟友 | `ibeconomy.clan` |
 | `/dmarket [map]` · `player` · `search` · `my` | `rubymarket` | 赞助市场：用红宝石买物品 | `ibeconomy.dmarket` |
 | `/dmarket sell <price> [amount]` |  | 用红宝石出售手中物品 | `ibeconomy.dmarket` |
 | `/topkills [day\|week\|wipe\|all] [map\|server]` · `/toponline` | `killtop`, `playtop` | 击杀榜 · 时长榜 | `ibeconomy.playertops` |
@@ -3335,7 +3378,7 @@ plugins/IBEconomy/
 | `/toprewards` | 排行奖励：周期、奖金、剩余时间 |
 | `/toprewards payout <周期>` | 立即发放排行奖励并开始新周期 |
 | `/ibtrader holo <id\|all> <setting> <value>` · `/ibcase holo` · `/ibstatue holo` | 已放置的 NPC、箱子、雕像的文字 |
-| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy` | 管理任何公会 |
+| `/clanadmin list \| info \| rename \| leader \| kick \| xp \| bank \| vault \| log \| freeze \| delete \| spy \| base <tag> [remove] [map] \| point create\|delete\|list` | 管理任何公会 |
 | `/privat` · `info` · `add\|remove <玩家>` · `list` · `view` · `menu` · `toggle` | 方块领地 |
 | `/privat repair` · `upgrade` · `shield <小时>` · `hide` · `holo [on\|off]` · `effects` · `shop` · `sethome` | 领地：修复、护盾、隐藏、效果、商店 |
 | `/phome [n]` · `/privat home [n]` | 传送到你的领地 |
@@ -3513,7 +3556,8 @@ plugins/IBEconomy/
 | `%ibeco_auction_lots%` · `%ibeco_auction_limit%` | 你的拍品 · 你的上限 |
 | `%ibeco_clan_tag%` · `%ibeco_clan_tag_%` · `%ibeco_clan_tag_plain%` | 所选样式的公会标签；后带空格；无颜色 |
 | `%ibeco_clan_name%` · `%ibeco_clan_role%` · `_level%` · `_members%` · `_online%` · `_xp%` · `_place%` · `_kills%` · `_rubies%` | 公会名称、职位、等级、成员、在线、经验、排名、击杀、红宝石 |
-| `%ibeco_clantop_<level\|money\|kills>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`；末尾可加地图或 `all` |
+| `%ibeco_clan_wins%` · `_losses%` · `_allies%` · `_war%` · `_war_score%` · `_booster%` · `_base_level%` · `_base_hp%` · `_points%` | 战争胜负、盟友数、当前敌人、战争比分、增益、基地等级与耐久、据点 |
+| `%ibeco_clantop_<level\|money\|kills\|wins>_<n>_<name\|tag\|value>[_<map>\|_all]%` | 排行榜第 1 名：`level`、`money`、`kills`, `wins`；末尾可加地图或 `all` |
 | `%ibeco_dmarket_lots%` · `%ibeco_dmarket_limit%` · `%ibeco_dmarket_total%` (`_<map>`, `_all`) | 你在赞助市场的拍品 · 你的上限 · 地图上的拍品数（末尾加地图则为该地图，`all` 为全部） |
 | `%ibeco_kills_day%` · `%ibeco_playtime_day%` | 你的击杀和时长：`day`、`week`、`wipe`、`all`（末尾可加地图） |
 | `%ibeco_topkills_week_1_name%` · `%ibeco_topkills_week_1_value%` · `%ibeco_toponline_week_1_name%` · `_value%` | 榜上名次：名字或数值（末尾可加地图） |
@@ -3662,7 +3706,7 @@ top-rewards:
 `▰▰▰▰▰▰▱▱▱▱ 60%` — 全插件统一：任务、成就、合同、收藏、通行证、目标和全息图。符号、颜色和长度在 `progress-bar` 中。
 
 <a id="clan-system"></a>
-## 53. 公会（1.5.2）
+## 53. 公会（1.5.2 → 1.5.3）
 
 玩家可以组成公会。公会全服唯一：成员、职位、等级和红宝石共用。金库、仓库和家按地图独立，因此金钱和物品不会跨地图。
 
@@ -3712,6 +3756,11 @@ top-rewards:
 | **公会聊天** | 把聊天切换到公会或切回，与 `/cc` 相同 |
 | **申请** | 左键：谁想加入。右键：邀请玩家 |
 | **公会设置** | 加入方式、简介、成员间伤害、职位与权限、记录 |
+| **基地** | 公会在地图上的受保护土地 [→](#clan-base) |
+| **任务** | 每周 3 个全公会任务 [→](#clan-tasks) |
+| **增益** | 全体成员一小时内赚更多钱 [→](#clan-boost) |
+| **联盟** | 最多 3 个友好公会和共用聊天 [→](#clan-allies) |
+| **战争** | 以金钱为赌注的战争 [→](#clan-war) |
 
 ### 职位
 
@@ -3893,6 +3942,7 @@ tag-styles:
 /clan top level
 /clan top money anarchy
 /clan top kills all
+/clan top wins all
 /ibholo create clans-top
 /ibholo create clans-money anarchy
 /ibholo create clans-kills all
@@ -3902,6 +3952,225 @@ tag-styles:
 ### 清档的影响
 
 地图清档（`/ibe reset` 或定时）会清空公会在该地图的金库、仓库和家。仓库副本保存在 `backups/clans`。公会、等级、红宝石和已购内容保留，其他地图不受影响。均可在 `wipe` 中设置。
+
+<a id="clan-153"></a>
+### 基地、任务、战争与联盟（1.5.3）
+
+全部从 `/clan` 第二排按钮打开。每部分都有独立开关：`/ibe editor` → 功能 →“公会：…”，或 `config.yml` 中的 `clan-system.<部分>.enabled`。价格和时间在 `clans/clans.yml`。
+
+<p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="公会菜单、职位、每周任务和增益" width="800"></a><br><sub>公会菜单、职位、每周任务和增益</sub></p>
+
+| | | |
+|---|---|---|
+| **基地** | `/clan base` | 公会在地图上的受保护土地 |
+| **任务** | `/clan tasks` | 每周 3 个全公会任务 |
+| **增益** | `/clan boost` | 全体成员一小时内赚更多钱 |
+| **工资与奖金** | `/clan salary` · `/clan bonus 500` | 从公会金库发放 |
+| **联盟** | `/clan ally FOX` · `/ac Hi!` | 最多 3 个友好公会和共用聊天 |
+| **战争** | `/clan war FOX 20000` | 以金钱为赌注的战争 |
+| **据点** | `/clanadmin point create` | 占住一处，为公会赚钱 |
+| **公会名人堂** | `/clan fame` | 往届赛季最佳公会 |
+
+<a id="clan-windows"></a>
+### Minecraft 1.21.6+ 的输入窗口
+
+在 1.21.6+（服务器和客户端）上，金额和名称在 Minecraft 窗口中输入，而不是聊天栏。当前值已填在输入框里，**返回**会回到公会菜单。
+
+| | |
+|---|---|
+| **打开窗口的操作** | 创建和重命名公会（名称和标签一起填）、简介、职位名称和每日限额、存入、取出、会费、百分比、红宝石、工资、奖金、战争赌注 |
+| **无论如何设置都用箱子** | 公会菜单、仓库、标签、职位权限、基地、任务、增益、排行榜、选择玩家或公会 |
+
+在旧版本、Bedrock 或旧客户端上一切照旧：箱子和聊天。若想始终在聊天栏输入，请在 `config.yml` 中设置，然后执行 `/ibe reload`：
+
+```yaml
+menu:
+  clan-dialogs: false
+```
+
+<a id="clan-base"></a>
+### 基地：公会之心
+
+公会之心是一块磁石，周围从基岩到天空都是受保护的土地。每个公会在每张地图可有一个基地。需要 WorldGuard 7。
+
+<p align="center"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" alt="公会之心与文字、购买基地和护盾" width="800"></a><br><sub>公会之心与文字、购买基地和护盾</sub></p>
+
+1. 在本地图金库中凑齐 250 000 $：`/clan bank deposit 250000`。其他地图的钱不算。
+2. 站在要放置公会之心的平地上。15 格内不能有他人的区域。
+3. 输入 `/clan base`，点击“在此放置公会之心”并确认。只有会长和副会长可以操作。
+4. 完成：外人不能在此建造或开箱。如果公会没有家，也会设在这里。
+
+| 等级 | 土地 | 价格 | 每日维护费 | 耐久 |
+|---|---|---|---|---|
+| 1 | 31×31 | 250 000 $ | 5 000 $ | 10 |
+| 2 | 41×41 | 500 000 $ | 8 000 $ | 15 |
+| 3 | 51×51 | 1 000 000 $ | 12 000 $ | 20 |
+| 4 | 61×61 | 2 000 000 $ | 20 000 $ | 25 |
+
+- **维护费**每天从金库扣一次。金库为空时保护再维持 7 天，公会会收到提醒。之后土地开放，直到金库有钱。
+- **突袭**只在 `raid-maps` 中的地图发生（默认无政府）。4 格内的 TNT、苦力怕、水晶和凋灵会扣 1 点耐久。公会无人在线时只扣半点。其他地图的基地无法摧毁。那里没有护盾和修复按钮。名为 `anarchy1`、`anarchy2` 的地图会按单词识别。 [→](#several-anarchies)
+- **修复**花费 10 000 $，恢复全部耐久。突袭期间不能修复。
+- **护盾**：每小时 5 000 $。期间爆炸无效，并有一道墙阻止外人进入，靠近时可看到粒子。默认公会每天有 12 小时护盾，可分次使用。[两种模式与示例](#clan-shield)
+- **公会之心被毁**：土地不再受保护，24 小时后才能在此地图放新基地。建筑保留。
+- **权限**：按钮打开“职位 × 门、箱子、建造”表格。绿色允许，红色禁止。旁边还有 PvP、仅公会可进入和盟友权限按钮。“仅公会可进入”只在和平地图有效；突袭地图上任何人都能进入。那里 PvP 始终开启，公会可以反击。
+- **流动文字**显示在基地上方：150 公会红宝石，在 `/clan tag` 中一次购买。
+
+<a id="clan-shield"></a>
+### 护盾：分次或严格
+
+护盾在 `/clan base` 用金库的钱购买：左键 1 小时，右键 6 小时，Shift+点击购买全部剩余。突袭期间不能购买。管理员在 `clans/clans.yml` 中选择模式：
+
+| | `mode: parts` — 分次 | `mode: strict` — 严格 |
+|---|---|---|
+| 可用多少 | 每天 12 小时，可任意拆分：现在 1 小时，之后 6 小时 | 一次购买，最多 12 小时 |
+| 延长已开启的护盾 | 可以，只要还有剩余小时 | 不可以 |
+| 何时能再买 | 首次购买 24 小时后恢复为 12 小时 | 护盾结束后等待 24 小时 |
+| 不间断的最长护盾 | 12 小时，之后至少间隔 3 小时 | 12 小时，之后至少间隔 3 小时 |
+
+间隔 3 小时是为了避免跨日时出现 24 小时护盾：午夜前 12 小时，紧接着再 12 小时。
+
+**现成设置。**默认，每天 12 小时分次使用：
+
+```yaml
+base:
+  shield:
+    mode: parts
+    price-per-hour: 5000
+    max-hours: 12
+    refill-hours: 24
+    min-pause-hours: 3
+```
+
+护盾 12 小时，间隔 8 小时，再 12 小时：
+
+```yaml
+base:
+  shield:
+    mode: strict
+    price-per-hour: 5000
+    max-hours: 12
+    cooldown-hours: 8
+    min-pause-hours: 3
+```
+
+然后 `/ibe reload`。`refill-hours` 只在 `parts` 有效，`cooldown-hours` 只在 `strict` 有效，`min-pause-hours` 两者都有效。
+
+<a id="clan-tasks"></a>
+### 任务
+
+每周一每张地图有 3 个新任务：出售、采矿、击杀生物、完成任务、一起游玩等。进度共享：成员在本地图所做的都算。奖励进入本地图金库，公会获得经验。列表和奖励在 `tasks.list`。
+
+<a id="clan-own-tasks"></a>
+**自定义任务.** 打开 `clans/clans.yml` 的 `tasks` 部分。已有八个任务：可以修改、删除或添加自己的一行，然后 `/ibe reload`。每周一插件会为每张地图从列表中选出 `per-week` 个任务。
+
+```yaml
+tasks:
+  per-week: 3
+  list:
+    - {type: mine, amount: 1000, money: 20000, xp: 150}
+    - {type: player-kill, amount: 15, money: 15000, xp: 150, maps: [anarchy]}
+```
+
+`amount` 是全公会共同完成的数量，`money` 进入该地图金库，`xp` 归公会。`maps` 可省略：省略时任务可出现在任何地图。
+
+| `type` | 公会需要做什么 (`amount: 100`) |
+|---|---|
+| `sell-money` | 出售总额 100 |
+| `sell-items` | 出售物品：100 |
+| `mine` | 开采矿石：100 |
+| `kill` | 击杀生物：100 |
+| `player-kill` | 击杀玩家：100 |
+| `quest` | 完成任务：100 |
+| `online` | 全公会在线分钟：100 |
+| `case-open` | 开启箱子：100 |
+| `auction-sell` | 拍卖售出：100 |
+| `auction-buy` | 拍卖购入：100 |
+| `casino-play` | 玩赌场：100 |
+| `daily` | 领取每日奖励：100 |
+
+<a id="clan-boost"></a>
+### 增益
+
+全体成员在本地图赚得更多：生物、矿石、`/sell` 和职业。可与普通 `/booster` 叠加。会长和副会长可用金库的钱购买，红宝石仅会长可用。
+
+| | | |
+|---|---|---|
+| ×1.25 | 60 min | 20 000 $ |
+| ×1.5 | 60 min | 50 000 $ |
+| ×1.5 | 60 min | 60 红宝石 |
+
+<a id="clan-salary"></a>
+### 工资与奖金
+
+会长为每个职位设置工资：`/clan bank` → 工资。每 7 天从本地图金库发放。7 天未上线者不发。钱不够时插件会在第二天重试。
+
+```
+/clan salary                            # 工资菜单
+/clan salary officer 5000               # 每位官员 5 000 $，0 为取消
+/clan bonus 500                         # 立即给每位成员 500 $
+```
+
+<a id="clan-allies"></a>
+### 联盟
+
+盟友不能互相伤害，可用 `/ac` 聊天。会长可对盟友开放基地：门、箱子或全部。最多 3 个盟友，双方都需同意。
+
+```
+/clan ally FOX                          # 提议结盟；对方输入同样命令并写上您的标签
+/clan unally FOX                        # 解除联盟
+/ac Hi!                                 # 发消息给自己公会和所有盟友
+```
+
+<a id="clan-war"></a>
+### 战争
+
+<p align="center"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" alt="战争、联盟、公会排行和名人堂" width="800"></a><br><sub>战争、联盟、公会排行和名人堂</sub></p>
+
+1. 前往无政府地图发起挑战：`/clan war FOX 20000`。20 000 $ 是押注，必须在本地图金库中。
+2. 对方有 24 小时在 `/clan war` 中接受或拒绝。接受后双方押注被冻结，无人能取。
+3. 准备 24 小时，然后战斗 3 天。击杀敌人得 1 分，同一受害者 10 分钟内只算一次。只有接受战争时在公会中的成员才算。
+4. 先到 50 分或结束时领先者获得双方押注，扣除 5% 税。平局则退还。
+
+```
+/clan war                               # 当前战争与挑战
+/clan war FOX 20000                     # 挑战公会 FOX，押注 20 000 $
+/clan war surrender                     # 投降，双方押注归敌方
+```
+
+成立不足 3 天的公会不能被挑战。与同一公会再战需等 3 天。地图重置时押注退还。
+
+<a id="clan-points"></a>
+### 据点
+
+管理员在无政府地图放置据点。公会在圈内站 5 分钟即可占领。占领期间只要有成员在线，金库每小时得到 1 000 $。圈内有两个公会时占领停止。
+
+```
+/clanadmin point create Center 6        # 站在中心；6 是半径（格）
+/clanadmin point list
+/clanadmin point delete Center
+```
+
+权限：`ibeconomy.clan.admin`。一个公会可占 1 个据点（`points.per-clan`）。
+
+<a id="clan-fame"></a>
+### 公会名人堂
+
+地图赛季结束（重置）时，最富有的三个公会永久进入此处，并在新金库中获得 50 000、25 000 和 10 000 $。
+
+```
+/clan fame
+/ibholo create clans-fame anarchy
+/ibholo create clans-wins all
+/ibholo create clan-wars anarchy
+```
+
+<p align="center"><a href="images/gallery/1.5.3-clan-holograms.png"><img src="images/gallery/1.5.3-clan-holograms.png" alt="全息图 clan-wars、clans-wins、clans-fame" width="800"></a><br><sub>全息图 <code>clan-wars</code>、<code>clans-wins</code>、<code>clans-fame</code></sub></p>
+
+### 告示牌与会长雕像
+
+**告示牌：**第一行写 `[Clan]`，会显示您公会的标签、名称、等级和会长。
+
+**雕像：**`/ibstatue podium clans clans` 放置三座：前三公会的会长。最后的 `clans` 可换成 `clans:money`、`clans:kills`、`clans:wins`。
 
 <a id="clan-config"></a>
 ### `clans/clans.yml` 中可以修改什么
@@ -3946,9 +4215,11 @@ tag-styles:
 /clanadmin freeze WOLF
 /clanadmin delete WOLF
 /clanadmin spy
+/clanadmin base WOLF
+/clanadmin base WOLF remove anarchy
 ```
 
-`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml` — 公会数据；只需编辑 `clans.yml`.
+`clans/clans.yml` · `data/clans-data.yml`, `clans-vaults.yml`, `clans-log.yml`, `clans-bases.yml`, `clans-tasks.yml`, `clans-wars.yml`, `clans-points.yml`, `clans-fame.yml` — 公会数据；只需编辑 `clans.yml`.
 
 ---
 
@@ -3986,6 +4257,9 @@ tag-styles:
 | `/ibholo create clans-top` | 公会等级榜，全服（点击 — 公会排行榜） |
 | `/ibholo create clans-money` | 某地图或全服（all）最富有的公会 |
 | `/ibholo create clans-kills` | 某地图或全服（all）公会击杀榜 |
+| `/ibholo create clans-wins` | 公会战争胜场，地图或全服（all） |
+| `/ibholo create clans-fame` | 上赛季最佳三个公会 |
+| `/ibholo create clan-wars` | 进行中的公会战争：比分与剩余时间 |
 | `/ibholo create halloffame-server` | 全服名人堂：获得第1、2、3名最多的玩家 |
 | `/ibholo create bounties` | 最高的悬赏 |
 | `/ibholo create treasury` | 服务器国库中的金钱 |

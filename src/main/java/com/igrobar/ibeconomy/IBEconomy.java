@@ -357,7 +357,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 38;
+    private static final int CONFIG_VERSION = 40;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1220,6 +1220,13 @@ public final class IBEconomy extends JavaPlugin {
                 // 1.5.2: кнопка «Блоки приватов» в /ibmenu / the "Private blocks" button in /ibmenu
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
                     com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "menu", null, java.util.Set.of(), java.util.Set.of("buttons.privat-shop"));
+                }
+            }
+            if (version < 39) {
+                // 1.5.3: база, задания, усилители, зарплаты, союзы, войны и точки кланов / clan base, tasks, boosters, salaries, alliances, wars, points
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "clan-system", null, java.util.Set.of(),
+                            java.util.Set.of("ally-command", "base", "tasks", "boosters", "salaries", "alliances", "wars", "points"));
                 }
             }
             if (version < CONFIG_VERSION) {
