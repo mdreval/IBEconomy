@@ -240,6 +240,7 @@ public final class Gifts extends Feature implements Listener {
             this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
             return;
         }
+        UsageStats.touch("Donation shop");
         if (!once.isEmpty()) {
             this.data(to, once, String.valueOf(System.currentTimeMillis()));
         }

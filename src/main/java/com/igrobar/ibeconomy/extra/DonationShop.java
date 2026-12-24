@@ -906,6 +906,7 @@ public final class DonationShop extends Feature implements Listener {
             this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(player.getUniqueId(), currency, group)));
             return;
         }
+        UsageStats.touch("Donation shop");
         if (offer.once()) {
             this.data(player.getUniqueId(), once, String.valueOf(System.currentTimeMillis()));
         }

@@ -1650,6 +1650,9 @@ public final class CustomMenus extends Feature implements Listener {
                 this.plugin.tasks().async(() -> {
                     boolean paid = this.accounts().withdraw(player.getUniqueId(), currency, group, total, TxType.SHOP_BUY, "menu", null,
                             "menu " + view.name + " " + material.name() + " x" + amount).success();
+                    if (paid) {
+                        UsageStats.touch("Menu shops");
+                    }
                     this.plugin.tasks().player(player, () -> {
                         if (!paid) {
                             this.send(player, "cm-not-enough", "%price%", currency.format(total));

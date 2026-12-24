@@ -367,6 +367,7 @@ public final class Buyer extends Feature implements Listener {
 
     private void done(Player player, SellShop.Batch batch) {
         if (batch.count() > 0) {
+            UsageStats.touch("Buyer");
             if (!this.plugin.extras().winScreen().money(player.getUniqueId(), "buyer", this.currency(), batch.money())) {
                 this.send(player, "sell-done", "%count%", String.valueOf(batch.count()), "%amount%", this.currency().format(batch.money()));
             }
@@ -757,6 +758,8 @@ public final class Buyer extends Feature implements Listener {
         }
         SellShop.Batch batch = sell.sell(player, player.getInventory(), slots, item -> true, Integer.MAX_VALUE);
         if (batch.count() > 0) {
+            UsageStats.touch("Buyer");
+            UsageStats.touch("Auto-sell");
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(this.plugin.lang().get(player, "by-auto-sold",
                     "%count%", String.valueOf(batch.count()), "%amount%", this.currency().format(batch.money()))));
         }

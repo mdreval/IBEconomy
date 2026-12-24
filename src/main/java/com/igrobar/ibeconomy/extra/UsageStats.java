@@ -37,16 +37,35 @@ public final class UsageStats {
             Map.entry("Transfers", Set.of("PAY_OUT", "PAY_ALL")), Map.entry("Bank", Set.of("BANK_IN", "BANK_OUT")), Map.entry("Banknotes", Set.of("NOTE_OUT")),
             Map.entry("Loans and deposits", Set.of("LOAN_TAKE", "TERM_OPEN", "P2P_LEND")), Map.entry("Exchange", Set.of("EXCHANGE_OUT")),
             Map.entry("Money between maps", Set.of("MAP_OUT")), Map.entry("Playtime reward", Set.of("REWARD")), Map.entry("Daily reward", Set.of("DAILY")),
-            Map.entry("Mobs and ore", Set.of("EARN")), Map.entry("Sell to server", Set.of("SELL", "SIGN_SELL")), Map.entry("Jobs", Set.of("JOB")),
-            Map.entry("Quests and pass", Set.of("QUEST", "PASS")), Map.entry("Casino", Set.of("CASINO_BET", "HOUSE_BET", "COINFLIP_BET")),
+            Map.entry("Mobs and ore", Set.of("EARN")), Map.entry("Sell to server", Set.of("SELL", "SIGN_SELL")), Map.entry("Blacksmith", Set.of("SMITH")),
+            Map.entry("Drinks", Set.of("DRINK")), Map.entry("Paid announcements", Set.of("ANNOUNCE")), Map.entry("Privileges", Set.of("SALARY")),
+            Map.entry("Quests and pass", Set.of("PASS")), Map.entry("Casino", Set.of("CASINO_BET", "HOUSE_BET", "COINFLIP_BET")),
             Map.entry("Lottery", Set.of("LOTTERY_BUY")), Map.entry("Bounties", Set.of("BOUNTY_SET")), Map.entry("Cases", Set.of("CASE_OPEN", "CASE_WIN")),
             Map.entry("Auction", Set.of("AUCTION_BUY", "AUCTION_BID", "AUCTION_SELL")), Map.entry("Buy orders", Set.of("ORDER_LOCK")),
             Map.entry("Market", Set.of("MARKET_BUY", "MARKET_SELL")), Map.entry("NPC traders", Set.of("TRADER_BUY", "TRADER_SELL")),
-            Map.entry("Donation shop", Set.of("SHOP_BUY")), Map.entry("Menu shops", Set.of("MENU")), Map.entry("Seller chest", Set.of("CHEST_SELL")),
+            Map.entry("Menu shops", Set.of("MENU")), Map.entry("Seller chest", Set.of("CHEST_SELL")),
             Map.entry("Regions", Set.of("REGION_BUY", "REGION_RENT")), Map.entry("Privates", Set.of("PRIVAT")), Map.entry("Clans", Set.of("CLAN_IN", "CLAN_OUT")),
             Map.entry("Paid commands", Set.of("COMMAND")), Map.entry("Votes", Set.of("VOTE")), Map.entry("Donations", Set.of("DONATE")),
             Map.entry("Achievements and collections", Set.of("ACHIEVEMENT", "COLLECTION")), Map.entry("Contracts", Set.of("CONTRACT")),
             Map.entry("Boosters and kits", Set.of("BOOSTER", "KIT")));
+
+    /** Новые функции живут в своих файлах: файл → название на графике «выключено». / New features have their own files: a file → the name on the "off" chart. */
+    private static final Map<String, String> FILES = Map.ofEntries(Map.entry("server-shops.yml", "category-shop"), Map.entry("buyer.yml", "buyer"),
+            Map.entry("storage.yml", "personal-storage"), Map.entry("smith.yml", "blacksmith"), Map.entry("drinks.yml", "drinks"), Map.entry("announce.yml", "paid-announcements"),
+            Map.entry("ranks.yml", "privileges"), Map.entry("stickers.yml", "stickers"), Map.entry("quest-npcs.yml", "quest-villagers"), Map.entry("zones.yml", "sawmill-and-mine-levels"),
+            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"));
+
+    /**
+     * Чем пользовались (название → когда): то, чего не видно по типу операции. Хранится только название функции и время.
+     * What was used (a name → when): things the operation type doesn't show. Only the feature's name and the time are kept.
+     */
+    private static final Map<String, Long> TOUCHED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final String META = "usage:";
+
+    /** Функцией воспользовались. / The feature was used. */
+    static void touch(String feature) {
+        TOUCHED.put(feature, System.currentTimeMillis());
+    }
 
     /** Готовые числа. / Ready numbers. */
     record Snapshot(Map<String, Integer> used, Map<String, Integer> off, Map<String, Integer> extra, Map<String, Integer> plugins,
@@ -126,6 +145,7 @@ public final class UsageStats {
                 }
             });
         }
+        this.touched().forEach(name -> used.put(name, 1));
         int clans = extras.clanSystem().enabled() ? extras.clanSystem().clans.size() : 0;
         int holograms = extras.holograms().enabled() ? extras.holograms().count() : 0;
         int traders = extras.traders().enabled() ? extras.traders().count() : 0;
@@ -144,6 +164,29 @@ public final class UsageStats {
                 holograms, traders, main ? (int) Math.min(operations, 1_000_000_000L) : 0);
     }
 
+    /** Чем пользовались за неделю; список переживает перезапуск. / What was used this week; the list survives a restart. */
+    private Set<String> touched() throws Exception {
+        long since = System.currentTimeMillis() - WEEK;
+        Set<String> names = new java.util.TreeSet<>();
+        var storage = this.plugin.service().accounts().storage();
+        for (Map.Entry<String, Long> entry : TOUCHED.entrySet()) {
+            if (entry.getValue() >= since) {
+                names.add(entry.getKey());
+                storage.setMeta(META + entry.getKey(), String.valueOf(entry.getValue()));
+            }
+        }
+        for (Map.Entry<String, String> saved : storage.metaStartingWith(META).entrySet()) {
+            try {
+                if (Long.parseLong(saved.getValue()) >= since) {
+                    names.add(saved.getKey().substring(META.length()));
+                }
+            } catch (NumberFormatException ignored) {
+                // повреждённая запись / a broken entry
+            }
+        }
+        return names;
+    }
+
     private static void add(Map<String, Integer> used, String name, int count) {
         if (count > 0) {
             used.put(name, 1);
@@ -159,6 +202,12 @@ public final class UsageStats {
         for (String section : defaults.getKeys(false)) {
             this.compare(defaults, section, off, extra);
         }
+        FILES.forEach((file, name) -> {
+            java.io.File own = this.plugin.file(file);
+            if (own.isFile() && !YamlConfiguration.loadConfiguration(own).getBoolean("enabled", true)) {
+                off.put(name, 1);
+            }
+        });
         ConfigurationSection clans = defaults.getConfigurationSection("clan-system");
         Collection<String> parts = clans == null || !this.plugin.getConfig().getBoolean("clan-system.enabled", true) ? List.of() : clans.getKeys(false);
         for (String part : parts) {

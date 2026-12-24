@@ -611,6 +611,7 @@ public final class Zones extends Feature implements Listener {
         double factor = (1 + (progress.level - 1) * Math.max(0, this.config.getDouble(kind + ".level.pay-percent", 4)) / 100.0)
                 * this.plugin.extras().events().earningsMultiplier(group) * this.plugin.extras().boosters().multiplier(uuid, "jobs") * this.plugin.extras().autoBalance().factor("jobs");
         progress.count++;
+        UsageStats.touch(kind.equals("forest") ? "Sawmill" : "Mine levels");
         int every = this.bonusEvery(kind);
         boolean bonus = every > 0 && progress.count % every == 0;
         Currency currency = this.currencyOf();

@@ -360,6 +360,7 @@ public final class Helpers extends Feature {
             save = state.trust + ";" + state.day + ";" + String.join(",", state.done);
         }
         Currency currency = this.currency();
+        UsageStats.touch("Quest villagers");
         this.accounts().deposit(uuid, currency, currency.storageGroup(group), pay, TxType.QUEST, "quest-npc", null, "helper " + npc.id());
         String name = npc.color() + Look.text(this.plugin, player, npc.name());
         this.plugin.tasks().async(() -> {

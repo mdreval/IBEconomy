@@ -146,6 +146,7 @@ final class BigTools extends Feature implements Listener {
         if (!player.isOnline() || !this.busy.add(player.getUniqueId())) {
             return;
         }
+        UsageStats.touch("3x3 tools");
         try {
             for (Block block : blocks) {
                 // инструмент сломался или его убрали из руки — дальше не копаем / the tool broke or left the hand — stop

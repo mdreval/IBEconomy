@@ -211,6 +211,7 @@ public final class Quests extends Feature {
         String name = player == null ? "?" : this.localize(quest.name(), player);
         if (quest.money().signum() > 0) {
             Currency currency = this.currency(quest.currency().isBlank() ? null : quest.currency());
+            UsageStats.touch("Quests and pass");
             this.accounts().deposit(uuid, currency, currency.storageGroup(group), quest.money(), TxType.QUEST, "quests", null, "quest " + quest.id());
         }
         if (!quest.commands().isEmpty() && player != null) {

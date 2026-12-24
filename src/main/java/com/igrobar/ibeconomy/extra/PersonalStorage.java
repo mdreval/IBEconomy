@@ -390,6 +390,7 @@ public final class PersonalStorage extends Feature implements Listener {
         if (this.unsaved.get(window.id) != pending) {
             return; // уже записано / already written
         }
+        UsageStats.touch("Personal storage");
         try {
             for (int i = 0; i < 5; i++) {
                 Rows.Shared row = this.storage().sharedGet(KIND, window.id);

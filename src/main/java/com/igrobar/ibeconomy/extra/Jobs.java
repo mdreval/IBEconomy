@@ -597,6 +597,7 @@ public final class Jobs extends Feature implements Listener {
             }
             BigDecimal amount = this.pending.remove(key);
             if (amount != null && amount.signum() > 0) {
+                UsageStats.touch("Jobs");
                 this.accounts().deposit(uuid, currency, key.substring(cut + 1), amount, TxType.JOB, "jobs", null, "jobs");
             }
         }

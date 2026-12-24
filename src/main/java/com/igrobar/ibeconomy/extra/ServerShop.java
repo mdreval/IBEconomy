@@ -603,6 +603,7 @@ public final class ServerShop extends Feature {
             CustomMenus.playSound(player, "ENTITY_VILLAGER_NO");
             return;
         }
+        UsageStats.touch("Shop by categories");
         this.plugin.tasks().async(() -> this.treasury().collect("shop", currency, storage, total, "shop " + what));
         if (sample != null) {
             Goods.give(this.plugin, player, sample, amount);

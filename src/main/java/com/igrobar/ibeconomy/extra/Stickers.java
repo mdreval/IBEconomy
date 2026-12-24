@@ -137,6 +137,7 @@ public final class Stickers extends Feature implements Listener {
             this.worn.remove(uuid);
         } else {
             this.worn.put(uuid, ref);
+            UsageStats.touch("Stickers");
         }
         this.plugin.tasks().async(() -> this.data(uuid, "sticker", ref == null ? "" : ref));
         if (ref == null) {
