@@ -5288,6 +5288,15 @@ Nunca apague a linha de uma página comprada: os jogadores não verão os itens 
 
 **Onde não funciona.** `disabled-maps: [hub, lobby, spawn, anarchy]`: por padrão não há depósito no hub nem na Anarquia — lá o loot é arriscado nas raides, não escondido em segurança. Quer na Anarquia? Tire `anarchy` e use `/ibe reload`.
 
+> [!TIP]
+> **Recomendamos proibir shulkers.** Por padrão dá para guardar tudo, inclusive shulkers com o conteúdo. Uma página tem 45 espaços, mas com shulkers cabem 45 × 27 = 1215 pilhas, e quase ninguém precisa comprar mais páginas. Abra `plugins/IBEconomy/shops/storage.yml`, ache perto do fim a linha `blocked: []` e **substitua-a** (não adicione outra):
+>
+> ```yaml
+> blocked: ["*SHULKER_BOX"]
+> ```
+>
+> Depois `/ibe reload`. Os shulkers que já estão dentro não somem: dá para tirar, mas não recolocar. `*` significa quaisquer letras, então vale para todas as cores; outros itens entram na mesma lista com vírgulas, por exemplo `"SPAWNER"`. Se o servidor tem wipes, coloque também `clear-on-wipe: true` no mesmo arquivo, senão os itens passam para a nova temporada.
+
 <a id="smith"></a>
 ### Ferreiro
 

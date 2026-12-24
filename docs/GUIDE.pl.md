@@ -5288,6 +5288,15 @@ Nie usuwaj wiersza kupionej strony: gracze nie zobaczą rzeczy, póki nie wróci
 
 **Gdzie nie działa.** `disabled-maps: [hub, lobby, spawn, anarchy]`: domyślnie magazynu nie ma w hubie ani na Anarchii — tam łupem ryzykuje się w rajdach, a nie chowa w bezpiecznym miejscu. Chcesz na Anarchii — usuń `anarchy` i wpisz `/ibe reload`.
 
+> [!TIP]
+> **Zalecamy zakazać shulkerów.** Domyślnie można schować wszystko, także shulkery z zawartością. Strona ma 45 pól, ale z shulkerami mieści 45 × 27 = 1215 stacków, więc gracze prawie nie potrzebują kolejnych stron. Otwórz `plugins/IBEconomy/shops/storage.yml`, znajdź pod koniec linię `blocked: []` i **zamień** ją (nie dodawaj drugiej):
+>
+> ```yaml
+> blocked: ["*SHULKER_BOX"]
+> ```
+>
+> Potem `/ibe reload`. Shulkery, które już leżą w środku, nie znikną: można je wyjąć, ale nie odłożyć. `*` to dowolne litery, więc obejmuje wszystkie kolory; inne przedmioty dopisz do tej samej listy po przecinku, np. `"SPAWNER"`. Jeśli serwer ma wipe'y, ustaw w tym samym pliku `clear-on-wipe: true`, inaczej rzeczy z magazynu przejdą do nowego sezonu.
+
 <a id="smith"></a>
 ### Kowal
 

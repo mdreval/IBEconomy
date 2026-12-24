@@ -5288,6 +5288,15 @@ Oyuncuların aldığı sayfanın satırını silme: satır dönene kadar eşyala
 
 **Nerede çalışmaz.** `disabled-maps: [hub, lobby, spawn, anarchy]`: varsayılan olarak hub'da ve Anarşi'de depo yoktur — orada ganimet baskınlarda riske atılır, güvenli yere saklanmaz. Anarşi'de de istersen `anarchy` sözcüğünü sil ve `/ibe reload` yaz.
 
+> [!TIP]
+> **Shulker kutularını yasaklamanızı öneririz.** Varsayılan olarak her şey konabilir, dolu shulker kutuları da. Bir sayfada 45 göz vardır, ama shulker ile 45 × 27 = 1215 yığın sığar; oyuncuların yeni sayfa almasına pek gerek kalmaz. `plugins/IBEconomy/shops/storage.yml` dosyasını açın, sona doğru `blocked: []` satırını bulun ve **değiştirin** (ikinci satır eklemeyin):
+>
+> ```yaml
+> blocked: ["*SHULKER_BOX"]
+> ```
+>
+> Sonra `/ibe reload`. İçeride duran shulker kutuları kaybolmaz: alınabilir ama geri konamaz. `*` herhangi harfler demektir, yani tüm renkler; diğer eşyalar aynı listeye virgülle eklenir, örneğin `"SPAWNER"`. Sunucunuzda wipe oluyorsa aynı dosyada `clear-on-wipe: true` yapın, yoksa depodaki eşyalar yeni sezona geçer.
+
 <a id="smith"></a>
 ### Demirci
 

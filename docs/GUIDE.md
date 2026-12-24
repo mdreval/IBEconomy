@@ -5297,6 +5297,15 @@ Never delete the line of a page players have bought: they won't see their items 
 
 **Where it doesn't work.** `disabled-maps: [hub, lobby, spawn, anarchy]`: by default there is no storage in the hub or on Anarchy — there loot should be risked in raids, not hidden in a safe place. Want it on Anarchy — remove `anarchy` and type `/ibe reload`.
 
+> [!TIP]
+> **We recommend forbidding shulkers.** By default anything can be stored, shulkers with their contents too. One page is 45 cells, but with shulkers it holds 45 × 27 = 1215 stacks, so players hardly need to buy more pages. Open `plugins/IBEconomy/shops/storage.yml`, find the line `blocked: []` near the end and **replace** it (don't add a second one):
+>
+> ```yaml
+> blocked: ["*SHULKER_BOX"]
+> ```
+>
+> Then `/ibe reload`. Shulkers that are already inside don't disappear: they can be taken out, but not put back. `*` means any letters, so all colours are covered; more items go into the same list with commas, for example `"SPAWNER"`. If your server has wipes, also set `clear-on-wipe: true` in the same file, otherwise items from the storage move into the new season.
+
 <a id="smith"></a>
 ### Smith
 

@@ -5288,6 +5288,15 @@ Lösche nie die Zeile einer gekauften Seite: Die Spieler sehen ihre Sachen erst 
 
 **Wo es nicht geht.** `disabled-maps: [hub, lobby, spawn, anarchy]`: Standardmäßig gibt es im Hub und auf Anarchy kein Lager — dort soll Beute in Raids riskiert und nicht sicher versteckt werden. Doch auf Anarchy? `anarchy` entfernen und `/ibe reload`.
 
+> [!TIP]
+> **Wir empfehlen, Shulker zu verbieten.** Standardmäßig lässt sich alles lagern, auch Shulker samt Inhalt. Eine Seite hat 45 Felder, mit Shulkern passen aber 45 × 27 = 1215 Stapel hinein, sodass kaum jemand weitere Seiten kauft. Öffne `plugins/IBEconomy/shops/storage.yml`, suche gegen Ende die Zeile `blocked: []` und **ersetze** sie (keine zweite hinzufügen):
+>
+> ```yaml
+> blocked: ["*SHULKER_BOX"]
+> ```
+>
+> Danach `/ibe reload`. Bereits gelagerte Shulker verschwinden nicht: Man kann sie herausnehmen, aber nicht zurücklegen. `*` steht für beliebige Buchstaben, also alle Farben; weitere Gegenstände kommen mit Komma in dieselbe Liste, z. B. `"SPAWNER"`. Gibt es bei dir Wipes, setze in derselben Datei `clear-on-wipe: true`, sonst wandern gelagerte Dinge in die neue Saison.
+
 <a id="smith"></a>
 ### Schmied
 

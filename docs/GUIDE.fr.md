@@ -5288,6 +5288,15 @@ Ne supprimez jamais la ligne d'une page achetée : les joueurs ne verront plus l
 
 **Où il ne marche pas.** `disabled-maps: [hub, lobby, spawn, anarchy]` : par défaut, pas de réserve dans le hub ni en Anarchie — là-bas le butin se risque dans les raids. Pour l'avoir en Anarchie, retirez `anarchy` puis `/ibe reload`.
 
+> [!TIP]
+> **Nous conseillons d'interdire les shulkers.** Par défaut tout peut être rangé, y compris les shulkers pleins. Une page compte 45 cases, mais avec des shulkers elle contient 45 × 27 = 1215 piles : presque plus besoin d'acheter des pages. Ouvrez `plugins/IBEconomy/shops/storage.yml`, trouvez vers la fin la ligne `blocked: []` et **remplacez-la** (n'en ajoutez pas une seconde) :
+>
+> ```yaml
+> blocked: ["*SHULKER_BOX"]
+> ```
+>
+> Puis `/ibe reload`. Les shulkers déjà rangés ne disparaissent pas : on peut les reprendre, pas les remettre. `*` signifie n'importe quelles lettres, donc toutes les couleurs ; d'autres objets s'ajoutent à la même liste avec des virgules, par exemple `"SPAWNER"`. Si votre serveur fait des wipes, mettez aussi `clear-on-wipe: true` dans ce fichier, sinon les objets passent dans la nouvelle saison.
+
 <a id="smith"></a>
 ### Forgeron
 
