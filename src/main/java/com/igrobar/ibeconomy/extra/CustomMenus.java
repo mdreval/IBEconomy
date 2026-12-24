@@ -54,7 +54,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class CustomMenus extends Feature implements Listener {
 
     /** Готовые меню, которые кладутся в menus/ при первом запуске. / Stock menus copied into menus/ on first start. */
-    static final List<String> DEFAULTS = List.of("main.yml", "hub.yml", "shop-example.yml", "example.yml", "traders.yml");
+    static final List<String> DEFAULTS = List.of("hub.yml", "shop-example.yml", "example.yml", "traders.yml", "anarchy.yml", "survival.yml", "anarchy-servers.yml", "survival-servers.yml");
 
     private static final Pattern DELAY = Pattern.compile("<delay=(\\d+)>");
     private static final Pattern CHANCE = Pattern.compile("<chance=(\\d+(?:\\.\\d+)?)>");
@@ -63,7 +63,6 @@ public final class CustomMenus extends Feature implements Listener {
     private static final Pattern COMPARE = Pattern.compile("^(.+?)\\s*(>=|<=|==|!=|>|<)\\s*(.+)$");
 
     private final Map<String, YamlConfiguration> menus = new LinkedHashMap<>();
-    private final Map<UUID, Deque<String>> history = new ConcurrentHashMap<>();
     /** 1.4.6: аргументы открытого меню игрока ({имя} → значение). / 1.4.6: the player's open menu arguments ({name} → value). */
     private final Map<UUID, Map<String, String>> arguments = new ConcurrentHashMap<>();
     /** Плавающие цены: «карта|МАТЕРИАЛ» → чистый объём (купили +, продали −). / Floating prices: net volume. */
@@ -115,58 +114,61 @@ public final class CustomMenus extends Feature implements Listener {
             // нет списка / no list
         }
         boolean changed = false;
-        // 1.4.8, один раз: готовые меню (main, hub, примеры, traders) снова стандартные — в них новые кнопки (Торговцы).
-        // Ваши прежние файлы сохраняются в menus/before-1.4.8/. Свои меню с другими именами не трогаются.
-        // 1.4.8, once: the stock menus (main, hub, examples, traders) are reset to the defaults — they have new buttons.
-        // Your old files are kept in menus/before-1.4.8/. Your own menus with other names are not touched.
-        if (!done.contains("reset 1.4.8")) {
-            File backup = new File(folder, "before-1.4.8");
+        // 1.5.4, один раз: все готовые меню плагина (список DEFAULTS) — новые, стандартные, и правленые, и удалённые.
+        // Прежние файлы — в menus/before-1.5.4/. Свои меню с другими именами не трогаются.
+        // 1.5.4, once: every stock menu of the plugin becomes the new default, edited and deleted ones too.
+        // The old files are in menus/before-1.5.4/. Your own menus with other names are not touched.
+        if (!done.contains("reset 1.5.4")) {
+            File backup = new File(folder, "before-1.5.4");
+            boolean replaced = true;
             for (String name : DEFAULTS) {
                 File current = new File(folder, name);
-                if (current.isFile() && this.plugin.getResource("menus/" + name) != null) {
+                String hash = hashResource(name);
+                if (hash == null) {
+                    continue;
+                }
+                if (current.isFile() && !hash.equals(hashFile(current))) {
                     try {
                         backup.mkdirs();
                         java.nio.file.Files.copy(current.toPath(), new File(backup, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                        current.delete();
+                        java.nio.file.Files.delete(current.toPath());
                     } catch (Exception exception) {
+                        replaced = false; // попробуем при следующем запуске / try again on the next start
                         this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
                         continue;
                     }
                 }
-                done.removeIf(line -> line.equals(name) || line.startsWith(name + " "));
-            }
-            done.add("reset 1.4.8");
-            changed = true;
-            if (backup.isDirectory()) {
-                this.plugin.getLogger().info("Stock menus were reset to the 1.4.8 defaults (main, hub, examples, traders); old files: menus/before-1.4.8/");
-            }
-        }
-        // 1.5.0, один раз: главное меню main.yml — снова стандартное, с кнопками биржи, заявок, поиска магазинов и голосов.
-        // Прежний файл — в menus/before-1.5.0/. Остальные меню не трогаются; удалённое вами меню не возвращается.
-        // 1.5.0, once: the main menu main.yml is reset to the default with the market, orders, shop search and vote buttons.
-        // The old file is in menus/before-1.5.0/. Other menus are not touched; a menu you deleted doesn't come back.
-        if (!done.contains("reset 1.5.0")) {
-            String name = "main.yml";
-            File current = new File(folder, name);
-            String hash = hashResource(name);
-            boolean replaced = true;
-            if (current.isFile() && hash != null && !hash.equals(hashFile(current))) {
-                try {
-                    File backup = new File(folder, "before-1.5.0");
-                    backup.mkdirs();
-                    java.nio.file.Files.copy(current.toPath(), new File(backup, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                    java.nio.file.Files.delete(current.toPath());
+                if (!current.isFile()) {
                     done.removeIf(line -> line.equals(name) || line.startsWith(name + " "));
-                    this.plugin.getLogger().info("menus/main.yml was reset to the 1.5.0 default; the old file: menus/before-1.5.0/main.yml");
-                } catch (Exception exception) {
-                    replaced = false; // попробуем при следующем запуске / try again on the next start
-                    this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
                 }
             }
             if (replaced) {
-                done.add("reset 1.5.0");
-                changed = true;
+                done.addAll(List.of("reset 1.4.8", "reset 1.5.0", "reset 1.5.4"));
             }
+            changed = true;
+            if (backup.isDirectory()) {
+                this.plugin.getLogger().info("The stock menus were reset to the 1.5.4 defaults; the old files: menus/before-1.5.4/");
+            }
+        }
+        if (!done.contains("no main 1.5.4")) {
+            File backup = new File(folder, "before-1.5.4");
+            boolean moved = true;
+            // общего «Главного меню» (main.yml) больше нет: у карт свои меню, остальное — в /ibmenu / no common main menu any more: maps have their own
+            File main = new File(folder, "main.yml");
+            if (main.isFile()) {
+                try {
+                    backup.mkdirs();
+                    java.nio.file.Files.move(main.toPath(), new File(backup, "main.yml").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (Exception exception) {
+                    moved = false;
+                    this.plugin.getLogger().warning("menus/main.yml: " + exception.getMessage());
+                }
+            }
+            done.removeIf(line -> line.equals("main.yml") || line.startsWith("main.yml "));
+            if (moved) {
+                done.add("no main 1.5.4");
+            }
+            changed = true;
         }
         for (String name : DEFAULTS) {
             String hash = hashResource(name);
@@ -254,6 +256,36 @@ public final class CustomMenus extends Feature implements Listener {
 
     public Collection<String> names() {
         return this.menus.keySet();
+    }
+
+    /**
+     * 1.5.4: меню этой карты, которое открывает предмет в руке (hand-item: true и своя карта в maps); null — нет такого.
+     * 1.5.4: this map's menu opened by the hand item (hand-item: true and the map listed in maps); null — none.
+     */
+    String handMenu(Player player) {
+        for (Map.Entry<String, YamlConfiguration> entry : this.menus.entrySet()) {
+            List<String> maps = strings(entry.getValue(), "maps");
+            if (!maps.isEmpty() && bool(entry.getValue(), "hand-item", false) && this.here(player, maps)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 1.5.4: главное меню для игрока: на карте со своим меню (hand-item: true) — оно, на остальных — menu.home-menu; null — нет.
+     * 1.5.4: the player's main menu: on a map with its own menu (hand-item: true) — that one, elsewhere menu.home-menu; null — none.
+     */
+    String homeFor(Player player) {
+        String map = this.enabled ? this.handMenu(player) : null;
+        String home = this.plugin.getConfig().getString("menu.home-menu", "");
+        return map != null ? map : home != null && !home.isBlank() && this.exists(home) ? home : null;
+    }
+
+    /** Сменил карту — «Назад» не ведёт в меню прежней. / Another map — Back never leads to the previous map's menu. */
+    @EventHandler
+    public void onWorld(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        this.plugin.extras().mainMenu().forget(event.getPlayer());
     }
 
     public boolean exists(String name) {
@@ -454,10 +486,27 @@ public final class CustomMenus extends Feature implements Listener {
         int space = trimmed.indexOf(' ');
         String key = (space < 0 ? trimmed : trimmed.substring(0, space)).toLowerCase(Locale.ROOT);
         String given = space < 0 ? "" : trimmed.substring(space + 1).trim();
+        if (!force && (key.equals("main") || key.equalsIgnoreCase(this.plugin.getConfig().getString("menu.home-menu", "")))) {
+            // 1.5.4: главное меню — это меню карты, на которой стоит игрок (/ibm, старые кнопки, NPC) / the main menu is the menu of the player's map
+            String map = this.handMenu(player);
+            if (map != null) {
+                key = map;
+            }
+        }
+        if (key.equals("main") && !this.menus.containsKey(key)) {
+            this.plugin.extras().mainMenu().open(player, false); // main.yml больше нет — меню экономики / main.yml is gone — the economy menu
+            return true;
+        }
         YamlConfiguration menu = this.menus.get(key);
         if (menu == null) {
             this.send(player, "cm-not-found", "%menu%", key, "%menus%", String.join(", ", this.menus.keySet()));
             return false;
+        }
+        // 1.5.4: maps: [anarchy] — меню только этих карт, даже если его открывает админ или кнопка / a menu of these maps only, whoever opens it
+        List<String> maps = strings(menu, "maps");
+        if (!this.here(player, maps)) {
+            this.onlyHere(player, maps, "menus/" + key + ".yml");
+            return true;
         }
         // аргументы: args: [category] — /shop ores → {category} = ores; последний берёт остаток строки
         // arguments: args: [category] — /shop ores → {category} = ores; the last one takes the rest of the line
@@ -502,15 +551,11 @@ public final class CustomMenus extends Feature implements Listener {
             }
         }
         View current = player.getOpenInventory().getTopInventory().getHolder() instanceof View view ? view : null;
-        Deque<String> stack = this.history.computeIfAbsent(player.getUniqueId(), uuid -> new ArrayDeque<>());
+        MainMenu trail = this.plugin.extras().mainMenu();
         if (fromMenu && current != null && !(current.name.equals(key) && current.args.equals(given))) {
-            stack.push(current.args.isEmpty() ? current.name : current.name + " " + current.args);
-            while (stack.size() > 20) {
-                stack.removeLast();
-            }
-        } else if (!fromMenu) {
-            stack.clear();
+            trail.cameFrom(player, current.token());
         }
+        trail.arrived(player, "custom:" + (given.isEmpty() ? key : key + " " + given));
         View view = new View(this, key, given, menu, player, Math.max(0, page));
         view.render();
         view.switching = current != null;
@@ -541,7 +586,6 @@ public final class CustomMenus extends Feature implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.history.remove(event.getPlayer().getUniqueId());
         this.arguments.remove(event.getPlayer().getUniqueId());
     }
 
@@ -551,6 +595,11 @@ public final class CustomMenus extends Feature implements Listener {
     static final class View implements MenuHolder {
         final CustomMenus owner;
         final String name;
+        /** Это меню в следе окон. / This menu in the trail of windows. */
+        String token() {
+            return "custom:" + (this.args.isEmpty() ? this.name : this.name + " " + this.args);
+        }
+
         /** Аргументы, с которыми открыто (для страниц и «назад»). / The arguments it was opened with (for pages and back). */
         final String args;
         final YamlConfiguration menu;
@@ -637,7 +686,8 @@ public final class CustomMenus extends Feature implements Listener {
                         }
                         ItemStack stack = this.owner.build(this.player, item);
                         if (stack != null) {
-                            this.inventory.setItem(entry.getKey(), stack);
+                            // 1.5.4: сайт — первой строкой, если он задан; site: false в файле меню — без него / the site goes first when set; site: false — without it
+                            this.inventory.setItem(entry.getKey(), bool(this.menu, "site", true) ? Look.signed(stack) : stack);
                             this.shown.put(entry.getKey(), item);
                         }
                         break;
@@ -777,6 +827,15 @@ public final class CustomMenus extends Feature implements Listener {
 
     boolean visible(Player player, ConfigurationSection item) {
         // feature: bank — кнопка видна, только если функция включена / shown only when the feature is on
+        // 1.5.4: worlds — кнопка только в этих мирах, if-world — только если такой мир есть / only in these worlds; only if such a world exists
+        List<String> worlds = strings(item, "worlds");
+        if (!worlds.isEmpty() && worlds.stream().noneMatch(world -> world.trim().equalsIgnoreCase(player.getWorld().getName()))) {
+            return false;
+        }
+        String must = str(item, "if-world", "");
+        if (!must.isBlank() && Bukkit.getWorlds().stream().noneMatch(world -> world.getName().equalsIgnoreCase(must.trim()))) {
+            return false;
+        }
         String feature = str(item, "feature", "");
         if (!feature.isBlank() && !MainMenu.available(this.plugin, feature)) {
             return false;
@@ -807,6 +866,9 @@ public final class CustomMenus extends Feature implements Listener {
         }
         List<String> lore = new ArrayList<>();
         for (String line : strings(item, "lore")) {
+            if (line.contains("%ibeco_site%") && Look.site(this.plugin, "menus").isEmpty()) {
+                continue; // 1.5.4: сайт не задан — строки нет / no site — no line
+            }
             for (String part : this.text(player, line).split("\\n")) {
                 lore.add(part);
             }
@@ -1252,10 +1314,28 @@ public final class CustomMenus extends Feature implements Listener {
         String filled = this.apply(player, value);
         switch (type) {
             case "player", "command" -> {
+                if (view != null) {
+                    this.plugin.extras().mainMenu().cameFrom(player, view.token()); // /ibmenu admin, /clan... — «Назад» сюда / Back leads here
+                }
                 String command = filled.startsWith("/") ? filled.substring(1) : filled;
-                if (!commandExists(command) && player.hasPermission("ibeconomy.menus.admin")) {
-                    // подсказка админу: такой команды нет / a hint for admins: no such command
-                    this.send(player, "cm-no-command", "%command%", command.split(" ")[0], "%menu%", view == null ? "?" : view.name);
+                if (!commandExists(command)) {
+                    // 1.5.4: псевдонимы CMI и похожих плагинов ловят саму строку, а не команду — даём им шанс
+                    // 1.5.4: aliases of CMI and the like catch the typed line, not a command — give them a chance
+                    org.bukkit.event.player.PlayerCommandPreprocessEvent typed = new org.bukkit.event.player.PlayerCommandPreprocessEvent(player, "/" + command,
+                            new java.util.HashSet<>(Bukkit.getOnlinePlayers()));
+                    Bukkit.getPluginManager().callEvent(typed);
+                    if (typed.isCancelled()) {
+                        return; // другой плагин выполнил сам / another plugin did it
+                    }
+                    if (!commandExists(typed.getMessage())) {
+                        this.send(player, "cm-command-missing", "%command%", command.split(" ")[0]);
+                        if (player.hasPermission("ibeconomy.menus.admin")) {
+                            // подсказка админу: такой команды нет / a hint for admins: no such command
+                            this.send(player, "cm-no-command", "%command%", command.split(" ")[0], "%menu%", view == null ? "?" : view.name);
+                        }
+                        return;
+                    }
+                    command = typed.getMessage().substring(1);
                 }
                 player.performCommand(command);
             }
@@ -1287,22 +1367,15 @@ public final class CustomMenus extends Feature implements Listener {
             case "open", "openguimenu", "openmenu", "menu" -> this.open(player, filled.trim(), false, true);
             case "connect", "server" -> Actions.connect(this.plugin, player, filled.trim());
             case "back" -> {
-                Deque<String> stack = this.history.get(player.getUniqueId());
-                String previous = stack == null ? null : stack.poll();
-                String home = this.plugin.getConfig().getString("menu.home-menu", "main");
-                if (previous == null && home != null && !home.isBlank() && view != null
-                        && !view.name.equalsIgnoreCase(home) && this.menus.containsKey(home.toLowerCase(Locale.ROOT))) {
-                    previous = home; // открыли меню командой — «назад» ведёт в главное / opened by command — back leads to the main menu
-                }
-                if (previous == null) {
-                    player.closeInventory();
-                } else {
-                    this.open(player, previous, false, false);
-                    Deque<String> again = this.history.computeIfAbsent(player.getUniqueId(), u -> new ArrayDeque<>());
-                    again.clear();
-                    if (stack != null) {
-                        again.addAll(stack);
+                // [back] hub — куда вернуться, если меню открыли командой / where to go when the menu was opened by a command
+                if (!this.plugin.extras().mainMenu().hasBack(player) && (this.exists(filled.trim()) || view != null && view.name.equalsIgnoreCase(this.homeFor(player)))) {
+                    if (this.exists(filled.trim())) {
+                        this.open(player, filled.trim(), false, false);
+                    } else {
+                        player.closeInventory(); // это и есть главное меню / this is the main menu itself
                     }
+                } else {
+                    this.plugin.extras().mainMenu().back(player);
                 }
             }
             case "next-page", "nextpage" -> {
@@ -1328,7 +1401,7 @@ public final class CustomMenus extends Feature implements Listener {
                     this.plugin.extras().traders().openedFrom(player, view.name);
                 }
                 if (view != null) {
-                    this.plugin.extras().mainMenu().cameFrom(player, "custom:" + (view.args.isEmpty() ? view.name : view.name + " " + view.args)); // 1.5.1
+                    this.plugin.extras().mainMenu().cameFrom(player, view.token()); // 1.5.1
                 }
                 if (!Actions.run(this.plugin, player, act)) {
                     this.plugin.getLogger().warning("menus/" + (view == null ? "?" : view.name) + ": unknown action " + act);

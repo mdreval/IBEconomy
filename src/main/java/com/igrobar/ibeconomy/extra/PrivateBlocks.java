@@ -671,7 +671,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         return null;
     }
 
-    private Privat core(Block block) {
+    Privat core(Block block) {
         return this.privats.get(key(block.getWorld().getName(), block.getX(), block.getY(), block.getZ()));
     }
 
@@ -698,7 +698,8 @@ public final class PrivateBlocks extends Feature implements Listener {
                 permissions.add(info.getPermission());
             }
         });
-        return limit(permissions, profile == null ? 3 : profile.cfg().getInt("limit", 3));
+        // 1.5.4: предел привилегии (game/ranks.yml), если он больше / the privilege's limit when it is bigger
+        return this.plugin.extras().ranks().most(player, limit(permissions, profile == null ? 3 : profile.cfg().getInt("limit", 3)), Ranks.Rank::privates);
     }
 
     private String name(UUID uuid) {
@@ -1699,7 +1700,8 @@ public final class PrivateBlocks extends Feature implements Listener {
             return;
         }
         Currency currency = this.moneyCurrency(this.cfg(privat).getString("shield.currency", ""));
-        BigDecimal price = currency.scale(this.money(this.cfg(privat), "shield.price-per-hour", "2000").multiply(BigDecimal.valueOf(hours)));
+        BigDecimal price = currency.scale(this.plugin.extras().ranks().discount(player, this.money(this.cfg(privat), "shield.price-per-hour", "2000"), Ranks.Rank::shieldDiscount)
+                .multiply(BigDecimal.valueOf(hours)));
         this.plugin.tasks().async(() -> {
             if (!this.charge(player, currency, this.groupOf(privat), price, "privat shield " + hours + "h")) {
                 return;
@@ -1837,7 +1839,7 @@ public final class PrivateBlocks extends Feature implements Listener {
             return;
         }
         Privat privat = chosen;
-        int warmup = this.admin(player) ? 0 : Math.max(0, cfg.getInt("home.warmup-seconds", 5));
+        int warmup = this.admin(player) || this.plugin.extras().ranks().instantHome(player) ? 0 : Math.max(0, cfg.getInt("home.warmup-seconds", 5));
         Location start = player.getLocation();
         if (warmup > 0) {
             this.send(player, "privat-home-wait", "%seconds%", String.valueOf(warmup));
@@ -2322,7 +2324,7 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     void shieldMenu(Player player, Privat privat) {
         Currency currency = this.moneyCurrency(this.cfg(privat).getString("shield.currency", ""));
-        BigDecimal perHour = this.money(this.cfg(privat), "shield.price-per-hour", "2000");
+        BigDecimal perHour = this.plugin.extras().ranks().discount(player, this.money(this.cfg(privat), "shield.price-per-hour", "2000"), Ranks.Rank::shieldDiscount);
         List<Integer> options = this.cfg(privat).getIntegerList("shield.options");
         if (options.isEmpty()) {
             options = List.of(1, 3, 6, 12);

@@ -380,7 +380,12 @@ public final class SetupWizard {
             for (Map.Entry<String, Boolean> feature : draft.features.entrySet()) {
                 List<String> path = new ArrayList<>(List.of(feature.getKey().split("\\.")));
                 path.add("enabled");
-                ConfigEdit.set(config, feature.getValue().toString(), path.toArray(new String[0]));
+                String own = this.plugin.extras().all().stream().filter(f -> f.ownFile() != null && f.path().equals(feature.getKey())).map(Feature::ownFile).findFirst().orElse(null);
+                if (own != null) {
+                    ConfigEdit.set(this.plugin.file(own), feature.getValue().toString(), "enabled");
+                } else {
+                    ConfigEdit.set(config, feature.getValue().toString(), path.toArray(new String[0]));
+                }
                 done.add((feature.getValue() ? "+" : "-") + feature.getKey());
             }
             if (Boolean.TRUE.equals(draft.features.get("death-loss"))) {

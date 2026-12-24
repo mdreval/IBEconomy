@@ -30,6 +30,14 @@ permission-message: ""
 # A frame around the edges and a fill for empty slots (any item). "" — none.
 frame: GRAY_STAINED_GLASS_PANE
 fill: ""
+# 1.5.4: сайт из config.yml (server-site) встаёт первой строкой в описании каждой иконки. site: false — в этом меню без сайта.
+#        Своё место для него — строка %ibeco_site% в lore: тогда сверху он не добавляется.
+# 1.5.4: the site of config.yml (server-site) becomes the first line of every icon's description. site: false — not in this menu.
+#        Your own place for it — a %ibeco_site% line in lore: then nothing is added at the top.
+site: true
+# 1.5.4: карты, где меню открывается: группа из world-groups (все её миры) или имя мира. ВПИШИТЕ СВОИ. [] — везде.
+# 1.5.4: the maps where the menu opens: a group from world-groups (all its worlds) or a world name. PUT YOURS. [] — everywhere.
+maps: []
 # Раз в N секунд перерисовывать (балансы, время). 0 — не обновлять. / Redraw every N seconds (balances, time). 0 — never.
 update-interval: 10
 # Страниц (если больше, чем самый большой page у иконок). / Pages (if more than the biggest icon page).
@@ -252,6 +260,6 @@ items:
   main:
     slot: 50
     material: NETHER_STAR
-    name: "&6&lГлавное меню / Main menu"
+    name: "&6&lМеню экономики / Economy menu"
     actions:
-      any: ["[open] main"]
+      any: ["[action] menu"]

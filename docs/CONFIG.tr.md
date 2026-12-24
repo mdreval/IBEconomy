@@ -33,6 +33,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - [Ekonomi etkinlikleri](#economy-events)
 - [Ana menü](#main-menu)
 - [1.5.0 yenilikleri: siparişler, borsa, dükkânlar, satış sandığı, ücretli komutlar, oylar](#v150)
+- [1.5.4 yenilikleri: ayarlar ayrı dosyalarda](#v154)
 - [Mağaza kampanyaları ve /sell fiyatları](#promotions)
 - [Para birimi dosyaları](#currency-files)
 - [shops/prices.yml ve shops/shop.yml](#prices-and-shop)
@@ -505,6 +506,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `join-message.head.wait-seconds` | `5` | Karşılamadan önce skin için kaç saniye beklenir (skin eklentileri girişten 1–3 sn sonra uygular). 1.4.5. |
 | `join-message.maps` | `[]` | Gösterilecek haritalar (boş — hepsi). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Hiç gösterilmez. |
+| `join-message.chat-width` | `320` | Sohbet genişliği (piksel): karşılamanın uzun satırı alta geçer ve başın yanında kalır. |
 | `join-message.hide-empty-maps` | `false` | Boş haritaları atla. |
 | `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | Hangi satırların gösterileceği. |
 | `join-message.buttons.bank / daily / history` | `/bank`, `/daily`, `/history` | Düğme komutları (boş — düğme yok). |
@@ -520,7 +522,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `update-check.source` | `auto` | `auto` — önce Spigot, sonra GitHub; `spigot`; `github`. |
 | `update-check.github-fallback` | `true` | Spigot cevap vermezse GitHub kullan. |
 | `update-check.spigot-resource-id` | `141083` | Spigot'taki eklenti sayfası. |
-| `metrics` | `true` | Anonim [bStats](https://bstats.org) istatistiği: sunucu sayısı, çevrimiçi oyuncu, sürümler, ülke, depolama türü, para birimi sayısı, hologram, tüccar ve ağın açık olup olmadığı. IP, sunucu adı, oyuncu ve para yok. `plugins/bStats/config.yml` içinde `enabled: false` ile de kapanır. |
+| `metrics` | `true` | Anonim [bStats](https://bstats.org) istatistiği: sunucu sayısı, çevrimiçi oyuncu, sürümler, ülke. 1.5.4'ten beri ayrıca: hafta içinde kullanılan özellikler, nelerin kapalı veya açık olduğu, dil, harita ve para birimi sayısı, depolama türü, komşu eklentiler, toplam oyuncu, klan, hologram, tüccar ve işlem sayısı. Yalnızca sayılar ve özellik adları: IP, oyuncu adı, sunucu, harita veya para birimi adı ve para miktarı yok. Kapatmak: burada `false` veya `plugins/bStats/config.yml` içinde `enabled: false`. |
 
 <a id="command-names"></a>
 ## Komut adları
@@ -783,7 +785,7 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 | `traders.enabled` | `true` | Aç/kapat. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Yönetici komutu. |
 | `traders.look-at-players` | `true` | Yeni tüccarlar en yakın oyuncuya döner. |
-| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açmak bu izni (veya `…remote.<dükkan>`) gerektirir. `""` — herkes. NPC ve hologramlar için gerekmez. |
+| `traders.remote-permission` | `""` | **Menüden — herkes için (1.5.4).** Her oyuncu tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açar. Yalnız ayrıcalıklılar için mi? `config.yml` içine `traders.remote-permission: "ibeconomy.trader.remote"` yaz (tek mağaza: `ibeconomy.trader.remote.ore-buyer`) ve gruba ver. Sol tık alır, sağ tık satar. |
 | `traders.animations` | `true` | Baş üstünde animasyonlu ad. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Ad animasyonu (`none` — sabit). |
 | `traders.label-background` | `"#90101018"` | Ad arka planı (`#AARRGGBB`, `none`). |
@@ -988,8 +990,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.columns` | `2` | Penceredeki satır başına düğme (1-4). |
 | `menu.button-width` | `150` | Penceredeki düğme genişliği. |
 | `menu.hide-unavailable` | `true` | Kapalı özelliklerin düğmelerini gizle. |
-| `menu.home-button` | `true` | Menülerin altında: oyuncunun geldiği yere **geri** (ekonomi menüsü, özel menü, **Admin** bölümü) ve **≡ Ana menü**. Komutla ya da hologramla açıldıysa geri, ekonomi menüsüne gider. |
-| `menu.home-menu` | `main` | «≡ Ana menü» nereye gider: `menus/` içinden özel menü (`main` — `/ibm`); `""` veya menü yoksa — `/ibmenu`. `menu.buttons` içindeki `main-menu` düğmesi onu `/ibmenu`den açar. 1.4.5. |
+| `menu.home-button` | `true` | Pencerelerin altında "Geri": önceki pencereye; `false` düğme yok |
+| `menu.home-menu` | `""` | Kendi menüsü (`hand-item: true`) olmayan haritalar için `menus/` içindeki "ana" menün (`.yml` olmadan). `""` — ekonomi menüsü |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
 | `menu.clan-dialogs` | `true` | Klanlar: miktar, ad, etiket ve açıklama bir pencereye yazılır (1.21.6+). `false` — sohbete. Klan menüleri her zaman sandıktır. |
@@ -1033,7 +1035,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | Seviye XP = xp-base × seviye^xp-power; 1 ödeme başına XP. |
 | `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Hotbar üstünde ödeme; ödenmeyen haritalar. |
 | `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Konulan blok ve spawner yaratığı ödenmez. |
-| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place: {ANAHTAR: ödeme}, level-commands: {N: [...]}. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher, builder, terraformer, weaponsmith, enchanter` | name, description, icon, permission, break / harvest / kill / fish / place: {ANAHTAR: ödeme}, level-commands: {N: [...]}. |
 
 <a id="boosters"></a>
 ## Güçlendiriciler (1.4.5)
@@ -1079,7 +1081,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Seçilecek yuva (-1 — dokunma); gecikme. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Atılamaz/taşınamaz; sol tık da açar; envanterde tık açar. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Eski ItemJoin eşyalarını değiştir; eşya verilmeyen modlar. |
-| `menu-items.items.<id>` | `hub, main` | worlds ("*" — diğerleri), except-worlds, slot, material, name, lore, glow, model-data, open (menü) veya action, permission. |
+| `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — diğerleri), except-worlds, slot, material, name, lore, glow, model-data, open (menü) veya action, permission. |
 
 <a id="join-kits"></a>
 ## Kitler: girişte, komutla ve tıklayarak (1.4.6–1.4.7)
@@ -1209,13 +1211,50 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Para birimi (boş — ana); herkeste ne kadar kalır; uyarılar, kaç dakika önce. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Sıraya göre ödüller: `money`, `currency`, `items`, `commands`, `text`. |
 | `auction.group-items` · `donation-market.group-items` | `true` | Her eşya bir kez ve tüm ilanlarının penceresi (`true`) ya da tüm ilanlar karışık (`false`). [→](GUIDE.tr.md#donation-market) |
-| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Bağış pazarı: aç/kapat, komut, paralar, kapalı haritalar, ilan süresi, ücret, yetkiye göre vergi ve sınırlar, fiyat sınırları, duyurular. [→](GUIDE.tr.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub, survival] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Bağış pazarı: aç/kapat, komut, paralar, kapalı haritalar, ilan süresi, ücret, yetkiye göre vergi ve sınırlar, fiyat sınırları, duyurular. [→](GUIDE.tr.md#donation-market) |
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Öldürme ve süre: aç/kapat, komutlar, sayılmayan haritalar, sohbette kaç kişi, aynı kurban için dakika, aynı IP sayılsın mı, AFK dakikası. [→](GUIDE.tr.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Bu ödüller: aç/kapat, en az öldürme ve dakika, her dönem için para, hazineden mi, 1., 2., 3. ödülleri. [→](GUIDE.tr.md#activity-rewards) |
 | `traders.hologram` | `true` | Tüm satıcıların yazıları: `true` — her birinin kendi, `name` — yalnızca adlar, `none` — hiçbiri. [→](GUIDE.tr.md#labels) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | İlerleme çubuğu: simgeler, renkler, uzunluk, yüzde. [→](GUIDE.tr.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Her sıfırlamadan önce sipariş, teklif, vadeli ve kelle ödülü paralarını iade et, eski çekleri iptal et. |
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## 1.5.4 yenilikleri: ayarlar ayrı dosyalarda
+
+Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `enabled` aç ya da kapat, `command` ve `aliases` komut adları, `maps` [nerede çalıştığı](GUIDE.tr.md#v154-maps).
+
+| | Ayar | Varsayılan | Ne yapar |
+|---|---|---|---|
+| `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | site adresi; nerede gösterilir |
+| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | inşaatçı: bir yer bir kez öder; kırılan kendi bloğun sonrakini ödemez |
+| `config.yml` | `join-kits.window` | `true` | `/ibkit` pencereyi açar |
+| `shops/server-shops.yml` | `guard` | `1.4` | alış fiyatı satış × bu sayının altına inmez |
+| `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | almak satmaktan kaç kat pahalı |
+| `game/big-tools.yml` | `work-in-mines / sneak-breaks-one / harder-by` | `false / true / 1.5` | madenlerde 3×3; Shift tek blok kırar; komşu ne kadar sert olabilir |
+| `game/ranks.yml` | `salary.enabled / every-minutes` | `true / 30` | maaş: açık mı, kaç dakikada bir |
+| `game/ranks.yml` | `prefix.min-length / max-length / format` | `2 / 12` | ön ekin uzunluğu ve görünümü |
+| `game/ranks.yml` | `words.bad / allowed / reserved` |  | küfürler, istisnalar, ayrılmış sözcükler |
+| `game/zones.yml` | `daily-limit` | `30000` | maden ve kerestenin günlük ödemesi |
+| `game/zones.yml` | `forest.hits / hit-delay-ms / tree-rest-seconds` | `5 / 250 / 0` | ağaç başına darbe, en kısa ara, ağacın dinlenmesi (sn) |
+| `game/zones.yml` | `forest.pay` | `3 … 5` | ağaç türüne göre ücret |
+| `game/zones.yml` | `forest.bonus · mine.bonus` | `12, 25 · 250, 40` | ödül: kaç ağaçta (blokta) bir, ne kadar |
+| `game/zones.yml` | `board.mode` | `own` | panoyu kim çizer: `own`, `placeholders`, `off` |
+| `shops/buyer.yml` | `upgrades.owner / max-level / percent-per-level / price / price-factor` | `player / 10 / 3 / 2500 / 1.7` | geliştirme: kimin, kaç seviye, seviye başı %, ilk fiyat, artış |
+| `shops/buyer.yml` | `auto-sell.maps / every-seconds / hotbar` | `[survival, survival1] / 15 / false` | otomatik satış: haritalar, sıklık, hızlı çubuk da |
+| `shops/storage.yml` | `pages / gift-pages / clear-on-wipe` | `6 / … / false` | her sayfanın fiyatı; hediye sayfalar; sıfırlamada boşalt |
+| `shops/storage.yml` | `disabled-maps` | `[hub, lobby, spawn, anarchy]` | çalışmadığı haritalar |
+| `game/quest-npcs.yml · shops/smith.yml · shops/drinks.yml · shops/announce.yml` | `disabled-maps` | `[hub, lobby, spawn]` | çalışmadığı haritalar |
+| `shops/smith.yml` | `repair.prices / percent-per-enchant-level` | `40 … 5000 / 5` | malzemeye göre tam onarım fiyatı; büyü seviyesi başına ek, % |
+| `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | 1. seviye fiyatı; kendi sınırın; satılmayanlar |
+| `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | içecekler ve vape; vape kapalı |
+| `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | fiyat, oyuncu başına dakika, iki duyuru arası saniye, bağlantılar |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | sekmeler; gizli haritalar |
+| `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: her biri ayrı |
+| `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | günlük istek, ücret = `/sell` fiyatı × bu, seviye başı ek, %, seviyeler için güven |
+| `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | klan kiti: ne sıklıkta, önce klanda kaç saat, seviyeye göre eşyalar |
+
+<!-- /1.5.4 -->
 <a id="prices-and-shop"></a>
 ## shops/prices.yml ve shops/shop.yml
 

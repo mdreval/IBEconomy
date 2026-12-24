@@ -1,0 +1,293 @@
+# ============================================================================
+#  IB Economy 1.5.4 — привилегии / privileges            (game/ranks.yml)
+# ============================================================================
+#  /ranks — меню привилегий (кнопка и голограмма: действие ranks). /ranks my — «Мои фишки»: префикс, след, вход (действие rankperks).
+#
+#  КАК ЭТО РАБОТАЕТ
+#  1. Привилегия — это ГРУППА LuckPerms (строка group). Кому выдали группу, у того и привилегия:
+#         /lp creategroup vip                              один раз создать группу
+#         /lp user Ник parent addtemp vip 30d              выдать на 30 дней
+#         /lp user Ник parent add vip                      выдать навсегда
+#  2. Приваты, лоты, налог, зарплату, число работ и скидки плагин берёт ОТСЮДА сам, права для них выдавать не нужно.
+#  3. Дома и команды (/hat, /fly, /feed ...) даёт CMI или Essentials. Здесь они только написаны в меню (homes, perks), а права на них
+#     выдаются группе в LuckPerms. Готовый список команд — в гайде «Привилегии» (docs/).
+#  4. Каждая следующая привилегия включает прошлую (inherit: true): фишки (flags), лоты и остальное не ниже, чем у предыдущей.
+#
+#  НИКОГДА не давайте игрокам: /give, /eco give, креатив, /more, /enchant, /fix, бан, WorldEdit и право "*" — это ломает экономику.
+#
+#  Строки привилегии
+#   group — группа LuckPerms; name — название ({t:ключ} — на 10 языках); color — цвет; icon — предмет в меню; slot — место (-1 — само)
+#   perks — строки описания (свой текст или {t:ключ}); privates, lots, homes — приваты, лоты аукциона, дома
+#   auction-tax — налог аукциона в %; salary — зарплата; jobs — сколько работ сразу
+#   smith-discount, shield-discount — скидка у кузнеца и на щит привата, %
+#   flags — фишки нашего плагина: own-prefix (свой префикс), trail (след из частиц), lightning (молния при входе), join-text (своё сообщение
+#     при входе), instant-home (домой в приват без ожидания), free-stickers (любой стикер бесплатно), kits-no-wait (киты каждый час вместо двух дней),
+#     auto-sell (автопродажа). Одну фишку можно выдать и отдельно: право ibeconomy.rank.<фишка>, например ibeconomy.rank.trail
+#   price, currency, days, commands — покупка прямо в меню; price: 0 — не продаётся (только сайт или вручную)
+#
+#  HOW IT WORKS: a privilege is a LuckPerms GROUP (the group line). Claims, lots, the tax, the salary, jobs and discounts are read from here,
+#  no permissions needed. Homes and commands (/hat, /fly ...) come from CMI or Essentials: here they are only shown, the permissions are given
+#  to the group in LuckPerms (a ready list is in the "Privileges" guide). Every privilege includes the previous one (inherit: true).
+#  flags — our own perks: own-prefix, trail, lightning, join-text, instant-home, free-stickers, kits-no-wait, auto-sell; a single perk can be
+#  given with the permission ibeconomy.rank.<perk>. price, currency, days, commands — buying right in the menu; price: 0 — not for sale.
+#  NEVER give players /give, /eco give, creative, /more, /enchant, /fix, bans, WorldEdit or "*": that breaks the economy.
+#
+#  Плейсхолдеры / placeholders:
+#   %ibeco_rank% — название на языке сервера (чат) / the name in the server language (chat)
+#   %rel_ibeco_rank% — на языке того, кто смотрит (TAB, над головой) / in the viewer's language (TAB, above the head)
+#   %ibeco_rank_own% — на языке самого игрока / in the player's own language;  %ibeco_rank_id%, %ibeco_rank_stars%
+#   %ibeco_prefix% — свой префикс или пусто / the own prefix or empty;  %ibeco_rank_prefix%, %rel_ibeco_rank_prefix% — свой префикс, а если его
+#   нет — название привилегии / the own prefix, otherwise the privilege's name
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: ranks
+aliases: [privileges]
+
+# Зарплата: раз в every-minutes минут игры (без AFK), в валюте карты, где стоит игрок. / The salary: once per every-minutes of play (no AFK).
+salary:
+  enabled: true
+  every-minutes: 30
+  afk-minutes: 5
+  # "" — основная валюта / the primary currency
+  currency: ""
+  disabled-maps: [hub, lobby, spawn]
+
+# Скидка на следующую привилегию тем, у кого уже есть эта. / A discount on the next privilege for those who have this one.
+discounts:
+  "group.vip": 5
+  "group.vipplus": 10
+  "group.premium": 15
+  "group.deluxe": 20
+  "group.legend": 25
+  "group.ultra": 30
+  "group.warden": 30
+  "group.dragon": 30
+  "group.thunder": 30
+
+# Свой префикс. format — как он выглядит в %ibeco_prefix%. Длина — без знаков цвета. Игрок может писать цвета: &a, &#ff8800.
+# The own prefix. format — how %ibeco_prefix% looks. The length is counted without colour codes. Players may use colours: &a, &#ff8800.
+prefix:
+  min-length: 2
+  max-length: 12
+  format: "&8[&r%prefix%&8]&r "
+
+join-text:
+  max-length: 50
+
+# Домой в приват без ожидания — но не раньше, чем через столько секунд после боя с игроком. / Home at once — but not within so many seconds of a fight.
+instant-home-fight-seconds: 15
+
+# kits-no-wait: перерыв между китами для этой фишки, минут. Совсем без перерыва нельзя: киты можно было бы брать и сдавать без конца.
+# kits-no-wait: the pause between kits with this perk, in minutes. It can't be zero: kits could be taken and sold endlessly.
+kits-no-wait-minutes: 60
+
+# След из частиц. Не виден, когда игрок стоит, крадётся или невидим. / The particle trail. Hidden while standing, sneaking or invisible.
+trail:
+  enabled: true
+  period-ticks: 5
+  disabled-maps: []
+  list:
+    flame: {particle: FLAME, icon: BLAZE_POWDER, name: "&6{t:rk-trail-flame}"}
+    soul: {particle: SOUL_FIRE_FLAME, icon: SOUL_TORCH, name: "&b{t:rk-trail-soul}"}
+    hearts: {particle: HEART, icon: POPPY, count: 1, name: "&c{t:rk-trail-hearts}"}
+    notes: {particle: NOTE, icon: NOTE_BLOCK, count: 1, name: "&a{t:rk-trail-notes}"}
+    snow: {particle: SNOWFLAKE, icon: SNOWBALL, name: "&f{t:rk-trail-snow}"}
+    stars: {particle: END_ROD, icon: END_ROD, count: 2, name: "&e{t:rk-trail-stars}"}
+    magic: {particle: WITCH, icon: DRAGON_BREATH, name: "&5{t:rk-trail-magic}"}
+    sparks: {particle: ELECTRIC_SPARK, icon: LIGHTNING_ROD, name: "&b{t:rk-trail-sparks}"}
+    petals: {particle: CHERRY_LEAVES, icon: PINK_PETALS, name: "&d{t:rk-trail-petals}"}
+    smoke: {particle: CAMPFIRE_COSY_SMOKE, icon: CAMPFIRE, count: 1, name: "&7{t:rk-trail-smoke}"}
+    drops: {particle: DRIPPING_WATER, icon: WATER_BUCKET, name: "&9{t:rk-trail-drops}"}
+    totem: {particle: TOTEM_OF_UNDYING, icon: TOTEM_OF_UNDYING, count: 2, name: "&a{t:rk-trail-totem}"}
+
+# Плохие слова для своего префикса и сообщения входа. Ищется и внутри слова; видны похожие буквы (a и а), цифры вместо букв, точки и пробелы
+# между буквами, русские слова латиницей. "=слово" — запретить, только если это весь текст. allowed — слова, в которых плохое нашлось случайно.
+# reserved — нельзя в префиксе: чтобы игрок не выдал себя за админа.
+# Bad words for the own prefix and the join message. Searched inside words too; look-alike letters, digits instead of letters, dots and spaces
+# between letters and Russian words in Latin are seen. "=word" — forbidden only as the whole text. allowed — words with a chance match inside.
+# reserved — not allowed in a prefix: so nobody can pretend to be an admin.
+words:
+  bad: [хуй, хуе, хуя, хуи, хую, пизд, пезд, ебал, ебан, ебат, ебуч, ебну, ебля, ебло, ебись, ебет, ебу, выеб, заеб, наеб, отъеб, поеб, уеб, долбоеб, бляд, блят, "=бля", блять, сука, суки, сучк, сучар, мудак, мудил, мудозвон, пидор, пидар, пидр, педик, гандон, гондон, шлюх, залуп, дроч, мраз, ублюд, чмо, "=жопа", жопу, говно, говен, насра, обосра, срать, ссать, манда, минет, шалав, целка, трахат, трахн, дебил, даун, нацист, гитлер, фашист, свастик, хач, чурк, хохол, хохл, кацап, москал, жид, нигер,
+    fuck, fuk, shit, bitch, cunt, "=dick", dickhead, cock, pussy, asshole, "=ass", arse, whore, slut, nigg, fagg, "=fag", retard, bastard, wank, twat, porn, "=sex", penis, vagina, dildo, blowjob, hitler, nazi, rapist, jerkoff, motherf, kys]
+  allowed: [оскорбл, рубля, рубль, корабля, ансамбля, дубля, хулиган, подстрахуй, застрахуй, страхуй, требу, потреб, употреб, жидк, ожида, сожид, психу, команда, команду, мандарин, небул, тебя, себя, хлеб, неба, учеб, лечеб, хачапури, peacock, cockpit, cocktail, hancock, class, grass, glass, pass, bass, assassin, sussex, essex, shiitake]
+  reserved: [админ, владелец, владелиц, модер, модератор, консоль, хелпер, создатель, основатель, куратор, разработчик, сервер, система, админка, owner, admin, moder, "=mod", console, helper, staff, developer, founder, creator, server, system]
+
+ranks:
+  vip:
+    group: vip
+    name: "VIP"
+    color: "&a"
+    icon: LIME_STAINED_GLASS
+    perks: ["{t:rk-p-kit-guard}", "{t:rk-p-hat}", "{t:rk-p-workbench}", "{t:rk-p-ender}"]
+    privates: 4
+    lots: 7
+    homes: 2
+    auction-tax: 4
+    salary: 100
+    jobs: 1
+    price: 300
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp vip 30d"]
+  vipplus:
+    group: vipplus
+    name: "VIP+"
+    color: "&b"
+    icon: LIGHT_BLUE_STAINED_GLASS
+    perks: ["{t:rk-p-kit-pathfinder}", "{t:rk-p-feed}", "{t:rk-p-back}"]
+    privates: 5
+    lots: 9
+    homes: 3
+    auction-tax: 3.5
+    salary: 150
+    jobs: 2
+    price: 500
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp vipplus 30d"]
+  premium:
+    group: premium
+    name: "{t:rank-premium}"
+    color: "&9"
+    icon: BLUE_STAINED_GLASS
+    perks: ["{t:rk-p-kit-knight}", "{t:rk-p-fly}", "{t:rk-p-chatcolor}"]
+    privates: 6
+    lots: 11
+    homes: 4
+    auction-tax: 3
+    salary: 250
+    jobs: 2
+    price: 800
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp premium 30d"]
+  deluxe:
+    group: deluxe
+    name: "{t:rank-deluxe}"
+    color: "&d"
+    icon: MAGENTA_STAINED_GLASS
+    perks: ["{t:rk-p-kit-hero}", "{t:rk-p-weather}", "{t:rk-p-time}"]
+    privates: 7
+    lots: 13
+    homes: 5
+    auction-tax: 2.5
+    salary: 350
+    jobs: 2
+    smith-discount: 10
+    price: 1200
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp deluxe 30d"]
+  legend:
+    group: legend
+    name: "{t:rank-legend}"
+    color: "&6"
+    icon: ORANGE_STAINED_GLASS
+    perks: ["{t:rk-p-kit-champion}", "{t:rk-p-glow}", "{t:rk-p-autosell}"]
+    privates: 8
+    lots: 16
+    homes: 6
+    auction-tax: 2
+    salary: 500
+    jobs: 2
+    smith-discount: 10
+    flags: [auto-sell]
+    price: 2000
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp legend 30d"]
+  ultra:
+    group: ultra
+    name: "{t:rank-ultra}"
+    color: "&c"
+    icon: RED_STAINED_GLASS
+    perks: ["{t:rk-p-kit-overlord}", "{t:rk-p-nick}", "{t:rk-p-fulljoin}"]
+    privates: 10
+    lots: 20
+    homes: 8
+    auction-tax: 1.5
+    salary: 700
+    jobs: 3
+    smith-discount: 15
+    price: 3000
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp ultra 30d"]
+  warden:
+    group: warden
+    name: "{t:rank-warden}"
+    color: "&2"
+    icon: GREEN_STAINED_GLASS
+    perks: ["{t:rk-p-home}", "{t:rk-p-shield}"]
+    privates: 12
+    lots: 24
+    homes: 10
+    auction-tax: 1
+    salary: 900
+    jobs: 3
+    smith-discount: 20
+    shield-discount: 20
+    flags: [instant-home]
+    price: 4500
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp warden 30d"]
+  dragon:
+    group: dragon
+    name: "{t:rank-dragon}"
+    color: "&5"
+    icon: PURPLE_STAINED_GLASS
+    perks: ["{t:rk-p-trail}", "{t:rk-p-rainbow}"]
+    privates: 14
+    lots: 28
+    homes: 12
+    auction-tax: 0.75
+    salary: 1200
+    jobs: 5
+    smith-discount: 25
+    shield-discount: 25
+    flags: [trail]
+    price: 6500
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp dragon 30d"]
+  thunder:
+    group: thunder
+    name: "{t:rank-thunder}"
+    color: "&e"
+    icon: YELLOW_STAINED_GLASS
+    perks: ["{t:rk-p-lightning}", "{t:rk-p-jointext}", "{t:rk-p-stickers}"]
+    privates: 16
+    lots: 34
+    homes: 15
+    auction-tax: 0.5
+    salary: 1600
+    jobs: 5
+    smith-discount: 30
+    shield-discount: 30
+    flags: [lightning, join-text, free-stickers]
+    price: 9000
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp thunder 30d"]
+  absolute:
+    group: absolute
+    name: "{t:rank-absolute}"
+    color: "&#ff2d55"
+    icon: BLACK_STAINED_GLASS
+    perks: ["{t:rk-p-prefix}", "{t:rk-p-gradient}", "{t:rk-p-kitsnow}"]
+    privates: 20
+    lots: 40
+    homes: 20
+    auction-tax: 0
+    salary: 2200
+    jobs: 5
+    smith-discount: 40
+    shield-discount: 40
+    flags: [own-prefix, kits-no-wait]
+    price: 12000
+    currency: rubies
+    days: 30
+    commands: ["lp user %player% parent addtemp absolute 30d"]

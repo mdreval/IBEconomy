@@ -1,0 +1,138 @@
+# ============================================================================
+#  IB Economy 1.5.4 — шахта, лесопилка и их табло / the mine, the sawmill and their sidebar      (game/zones.yml)
+# ============================================================================
+#  КАК СДЕЛАТЬ ЛЕСОПИЛКУ
+#   1. Поставьте деревья (обычные, большие, свои). Листья нужны только для красоты.
+#   2. /ibmine wand — топорик. ЛКМ по блоку — один угол, ПКМ — другой. Возьмите место с запасом сверху, выше самых высоких листьев.
+#   3. /ibmine create лес forest — плагин сам найдёт деревья и напишет, сколько их.
+#   Поменяли деревья — /ibmine trees лес. Удалить — /ibmine delete лес (деревья останутся). Менять лес можно в креативе с правом
+#   ibeconomy.mine.admin.
+#   Дерево рубится за hits ударов топором, падает только на экране того, кто рубил, и сразу вырастает. Мир не меняется, поэтому ничего не
+#   пропадёт даже при падении сервера. Брёвна не выпадают — игрок получает деньги. Всё остальное внутри сломать нельзя.
+#
+#  КАК СДЕЛАТЬ ШАХТУ ИЗ ГОТОВОЙ СМЕСИ
+#   Выделите место тем же топориком и напишите /ibmine create шахта rich. Смеси — в mine-presets, свою можно дописать.
+#
+#  ТАБЛО СПРАВА
+#   board.mode: own — табло рисует наш плагин. TAB сам прячет своё, пока игрок в зоне, и возвращает потом. Настраивать в TAB ничего не надо.
+#   board.mode: placeholders — рисует TAB. В TAB/config.yml, раздел scoreboard → scoreboards, поставьте ВЫШЕ обычного табло:
+#       forest:
+#         display-condition: "%ibeco_zone%=forest"
+#         title: "&a&lЛесорубка"
+#         lines:
+#           - "&e%ibeco_zone_level% уровень"
+#           - "%ibeco_zone_bar% &7%ibeco_zone_percent%%"
+#           - "&fДоход: &a%ibeco_zone_income%"
+#           - "&fДо премии &e%ibeco_zone_bonus%"
+#     Для шахты то же с display-condition: "%ibeco_zone%=mine". TAB показывает первое подходящее табло сверху вниз.
+#   board.mode: off — без табло.
+#   На Folia табло нет: остаётся строка над панелью и плейсхолдеры.
+#
+#  Плейсхолдеры / placeholders:
+#   %ibeco_zone% — mine, forest или пусто;  %ibeco_zone_name%, _level%, _bar%, _percent%, _xp%, _need%, _income% (за это посещение),
+#   _today% (за сегодня), _bonus% (2/12), _reset% и _left% (шахта: до обновления и сколько % осталось);
+#   %ibeco_zone_forest_level%, %ibeco_zone_mine_level% — уровни в любом месте / the levels anywhere
+#
+#  A SAWMILL: put up trees, select the place with the /ibmine wand axe (left click — one corner, right click — the other, with room above the
+#  leaves) and type /ibmine create forest1 forest. Changed the trees — /ibmine trees forest1. Remove — /ibmine delete forest1.
+#  A tree is cut with `hits` axe hits, falls only on the cutter's screen and grows back at once. The world never changes, logs don't drop, the
+#  player gets money. Nothing else inside can be broken. A READY MINE: select a place and type /ibmine create mine1 rich (see mine-presets).
+#  THE SIDEBAR: board.mode: own — our plugin draws it; TAB hides its own while the player is inside and brings it back. placeholders — TAB draws
+#  it: put a scoreboard with display-condition: "%ibeco_zone%=forest" (or =mine) ABOVE the ordinary one in TAB's config.yml. off — none.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+
+# "" — основная валюта карты / the map's primary currency
+currency: ""
+# Сколько можно заработать в шахте и в лесу за день (0 — без предела). / How much the mine and the forest pay a day (0 — no limit).
+daily-limit: 30000
+
+forest:
+  # Ударов на одно дерево и самая маленькая пауза между ними (от автокликера). / Hits per tree and the shortest pause between them.
+  hits: 5
+  hit-delay-ms: 250
+  needs-axe: true
+  # Через сколько тиков дерево снова видно (20 = 1 с). / After how many ticks the tree is seen again (20 = 1 s).
+  regrow-ticks: 30
+  # Откат дерева в секундах: сколько ждать, чтобы тот же игрок срубил ТО ЖЕ дерево ещё раз. 0 — без отката: дерево выросло — рубите снова.
+  # Хотите, чтобы игроки ходили по лесу, а не стояли у одного дерева, — поставьте, например, 20.
+  # A tree's cooldown in seconds: how long the same player waits to cut THE SAME tree again. 0 — none: it has grown back — cut it again.
+  # Want players to walk around instead of standing at one tree — set 20, for example.
+  tree-rest-seconds: 0
+  # Меньше брёвен — не дерево (столб, балка). / Fewer logs is not a tree (a post, a beam).
+  min-logs: 3
+  hit-sound: BLOCK_WOOD_BREAK
+  fall-sound: ENTITY_ZOMBIE_BREAK_WOODEN_DOOR
+  # Оплата за дерево по породе. / The pay per tree by its kind.
+  pay:
+    default: 3
+    OAK: 3
+    BIRCH: 3
+    SPRUCE: 3.5
+    JUNGLE: 4
+    ACACIA: 4
+    DARK_OAK: 5
+    PALE_OAK: 5
+    MANGROVE: 4.5
+    CHERRY: 4.5
+    CRIMSON: 5
+    WARPED: 5
+  # Премия за каждое every-е дерево. / The bonus for every `every`th tree.
+  bonus: {every: 12, money: 25}
+  # Уровень: first — деревьев до второго, дальше first × уровень^power. pay-percent — прибавка к оплате за уровень, %.
+  # The level: first — trees to the second one, then first × level^power. pay-percent — more pay per level, %.
+  level: {first: 20, power: 1.4, max: 30, pay-percent: 4}
+  board:
+    enabled: true
+    title: "&a&l{t:zn-forest}"
+    lines:
+      - ""
+      - "&e%level% {t:zn-level}"
+      - "%bar% &7%percent%%"
+      - ""
+      - "&f{t:zn-income}: &a%income%"
+      - ""
+      - "&f{t:zn-to-bonus} &e%bonus%"
+      - ""
+      - "&6%site%"
+
+mine:
+  enabled: true
+  # Деньги за каждый блок (руду игрок и так продаёт, поэтому 0). / Money per block (the ore is sold anyway, so 0).
+  pay-per-block: 0
+  bonus: {every: 250, money: 40}
+  level: {first: 300, power: 1.4, max: 30, pay-percent: 4}
+  board:
+    enabled: true
+    title: "&6&l{t:zn-mine}"
+    lines:
+      - ""
+      - "&e%level% {t:zn-level}"
+      - "%bar% &7%percent%%"
+      - ""
+      - "&f{t:zn-left}: &e%left%%"
+      - "&f{t:zn-reset}: &e%reset%"
+      - ""
+      - "&f{t:zn-to-bonus} &e%bonus%"
+      - ""
+      - "&6%site%"
+
+board:
+  mode: own
+  update-ticks: 10
+  bar-width: 10
+  bar-on: "&e"
+  bar-off: "&8"
+
+# Готовые смеси для /ibmine create <имя> <смесь>: блок: вес. / Ready mixes for /ibmine create <name> <mix>: block: weight.
+mine-presets:
+  # Начальная: камень, уголь, медь, железо. / For beginners: stone, coal, copper, iron.
+  starter: {STONE: 55, ANDESITE: 8, COAL_ORE: 16, COPPER_ORE: 10, IRON_ORE: 9, LAPIS_ORE: 2}
+  # Богатая: глубинный сланец, руды, светлые вставки и блоки драгоценностей. / Rich: deepslate, ores, light inserts and gem blocks.
+  rich: {DEEPSLATE: 40, COBBLED_DEEPSLATE: 8, DEEPSLATE_COAL_ORE: 14, DEEPSLATE_REDSTONE_ORE: 12, DEEPSLATE_IRON_ORE: 9, DEEPSLATE_GOLD_ORE: 6, DEEPSLATE_LAPIS_ORE: 4, DEEPSLATE_DIAMOND_ORE: 2, SHROOMLIGHT: 2, GOLD_BLOCK: 1, EMERALD_BLOCK: 1, DIAMOND_BLOCK: 1}
+  # Адская. / Nether.
+  nether: {NETHERRACK: 50, BLACKSTONE: 14, NETHER_QUARTZ_ORE: 16, NETHER_GOLD_ORE: 10, GLOWSTONE: 4, MAGMA_BLOCK: 3, GILDED_BLACKSTONE: 2, ANCIENT_DEBRIS: 1}
+  # Самоцветы, для привилегий. / Gems, for privileges.
+  gems: {CALCITE: 25, SMOOTH_BASALT: 25, AMETHYST_BLOCK: 14, DEEPSLATE_LAPIS_ORE: 10, DEEPSLATE_REDSTONE_ORE: 10, DEEPSLATE_DIAMOND_ORE: 7, DEEPSLATE_EMERALD_ORE: 6, SEA_LANTERN: 3}

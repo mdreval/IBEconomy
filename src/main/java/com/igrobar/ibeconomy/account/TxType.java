@@ -29,7 +29,9 @@ public enum TxType {
     // 1.5.0: заявки, биржа, сундук-скупщик, платные команды, голоса / buy orders, market, seller chest, paid commands, votes
     ORDER_LOCK, ORDER_REFUND, ORDER_SELL, MARKET_BUY, MARKET_SELL, CHEST_SELL, COMMAND, VOTE,
     // 1.5.1: достижения, коллекции, контракты, награды за сезон / achievements, collections, contracts, season prizes
-    ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE;
+    ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE,
+    // 1.5.4: зарплата привилегии, стикер, кузнец, склад, объявление, напиток, прокачка скупщика / privilege salary, sticker, smith, storage, announcement, drink, buyer upgrade
+    SALARY, STICKER, SMITH, STORAGE, ANNOUNCE, DRINK, BUYER_UPGRADE;
 
     /**
      * +1 — деньги пришли, -1 — ушли, 0 — нельзя однозначно сказать (установка, импорт, банк).
@@ -42,11 +44,12 @@ public enum TxType {
                  EARN, MAP_IN, REFERRAL, P2P_GET, P2P_RECEIVE, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, CASE_REFUND,
                  CASINO_WIN, CASINO_REFUND, HOUSE_WIN, AUCTION_SELL, AUCTION_REFUND, QUEST, PASS, JOB,
                  ORDER_REFUND, ORDER_SELL, MARKET_SELL, CHEST_SELL, VOTE,
-                 ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE -> 1;
+                 ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE, SALARY -> 1;
             case WITHDRAW, PAY_OUT, PAY_TAX, ADMIN_TAKE, EXCHANGE_OUT, NOTE_OUT, BANK_UPGRADE, PAY_ALL, LOAN_REPAY, TERM_OPEN, TAX, TREASURY_OUT,
                  DEATH_LOSS, BOUNTY_SET, LOTTERY_BUY, COINFLIP_BET, SHOP_BUY, SUBSCRIPTION, CLAN_IN, RENT, SIGN_BUY,
                  MAP_OUT, REGION_BUY, REGION_RENT, GOAL, INSURANCE, P2P_LEND, P2P_REPAY, PRIVAT, TRADER_BUY, CASE_OPEN, BOOSTER, KIT,
-                 CASINO_BET, HOUSE_BET, AUCTION_BUY, AUCTION_BID, AUCTION_FEE, ORDER_LOCK, MARKET_BUY, COMMAND -> -1;
+                 CASINO_BET, HOUSE_BET, AUCTION_BUY, AUCTION_BID, AUCTION_FEE, ORDER_LOCK, MARKET_BUY, COMMAND,
+                 STICKER, SMITH, STORAGE, ANNOUNCE, DRINK, BUYER_UPGRADE -> -1;
             default -> 0;
         };
     }
@@ -58,14 +61,15 @@ public enum TxType {
     public boolean isSource() {
         return switch (this) {
             case ADMIN_GIVE, REWARD, INTEREST, DONATE, LOAN_TAKE, DAILY, SELL, SIGN_SELL, EARN, REFERRAL, PROMO, TOP_PRIZE, TRADER_SELL, CASE_WIN, HOUSE_WIN, QUEST, PASS, JOB,
-                 MARKET_SELL, CHEST_SELL, VOTE, ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE -> true;
+                 MARKET_SELL, CHEST_SELL, VOTE, ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE, SALARY -> true;
             default -> false;
         };
     }
 
     public boolean isSink() {
         return switch (this) {
-            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT, TRADER_BUY, CASE_OPEN, HOUSE_BET, AUCTION_FEE, BOOSTER, KIT, MARKET_BUY, COMMAND -> true;
+            case PAY_TAX, ADMIN_TAKE, BANK_UPGRADE, TAX, SHOP_BUY, RENT, SIGN_BUY, REGION_BUY, REGION_RENT, INSURANCE, GOAL, PRIVAT, TRADER_BUY, CASE_OPEN, HOUSE_BET, AUCTION_FEE, BOOSTER, KIT, MARKET_BUY, COMMAND,
+                 STICKER, SMITH, STORAGE, ANNOUNCE, DRINK, BUYER_UPGRADE -> true;
             default -> false;
         };
     }

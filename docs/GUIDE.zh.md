@@ -39,6 +39,7 @@
 | **45. [用鼠标编辑箱子](#case-editor)** · **46. [检查设置](#doctor)** | **47. [来自 ShopGUI+ 和 EconomyShopGUI 的商店](#shop-import)** · **48. [网站管理与 Discord 报告](#web-manage)** | **49. [定时重置金钱](#wipe-schedule)** · **50. [文件夹、全息图、占位符](#v151-files)** |
 | **51. [所有命令、权限和占位符](#all-lists)** | **52. [赞助市场、击杀与时长榜、头顶文字](#v152)** | **53. [公会](#clan-system)** |
 | **54. [所有全息图及其命令](#all-holograms)** | **55. [所有命令及示例](#command-examples)** · **56. [所有权限：谁拥有什么](#all-permissions)** | **57. [占位符和标签：写在哪里](#where-placeholders)** |
+| **58. [1.5.4 新内容：商店、特权、伐木场、收购商、仓库](#v154)** | **59. [TAB、CMI 和 LuckPerms：该写在哪里](#tab-cmi-lp)** | **60. [1.5.4：全部命令、权限、占位符、动作和村民](#v154-lists)** |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -1235,7 +1236,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - **1.4.5：** 大量购买时售价上涨：每买入 `price-rise-step` 个上涨 `price-rise-percent`，最高 `price-max-percent`（默认 200%），每小时恢复。`traders.floating-prices: false`——所有商人价格固定。
 - **1.4.8：统一经济。** 收购商按 `shops/prices.yml` 中 `/sell` 价格的 1.3 倍付款；卖给玩家的价格不低于 `/sell` × 2。更新到 1.4.8 时，所有预设和已放置的商人会重新计算一次（旧文件：`*.before-1.4.8`）。
 - **1.4.8：一家商店，多个入口。** 从预设放置的 NPC 不再复制商品，而是链接到预设。该预设的所有 NPC、菜单按钮和全息图打开同一家商店：相同的商品和价格、共享的每日限额、共享的库存。即使还没有放置 NPC，商店也能使用；修改其任一 NPC 的商品会对所有入口生效（保存到 `shops/traders-templates.yml`）。之前放置且商品相同的 NPC 会在更新时自动链接（旧文件：`traders.yml.before-shops`）。
-- **1.4.8：从菜单打开——需要权限。** 不走到 NPC、用菜单按钮（`trader:ore-buyer`）打开商人需要 `ibeconomy.trader.remote`（单个商店：`ibeconomy.trader.remote.ore-buyer`）；设置 `traders.remote-permission`，`""` —— 所有人。在 NPC 和全息图处所有人都能交易。VIP 示例：`/lp group vip permission set ibeconomy.trader.remote true`。
+- **从菜单打开——所有人可用（1.5.4）。** 任何玩家都可用菜单按钮（`trader:ore-buyer`）打开商人，无需走到 NPC。只给特权？在 `config.yml` 写 `traders.remote-permission: "ibeconomy.trader.remote"`（单个商店：`ibeconomy.trader.remote.ore-buyer`）并授予该组。左键购买，右键出售。
 - **1.4.8：商人菜单** —— `menus/traders.yml`（`/ibmenus open traders`，`/menu` 中有按钮）：服务器所有商人都在一个菜单里。 从菜单打开的商人带有**返回**按钮；在 `/ibmenu` 中，“商人”按钮替换了“排行奖励”（它们仍在 `/top` 中）。
 
 **示例：到处都是同一个矿石收购商。** 下面每一行都打开同一家商店——商品、价格和每日限额共享。带玩家皮肤的 NPC（Citizens、FancyNpcs…）点击时执行控制台命令；NPC 和全息图不需要权限。付款使用玩家所在地图的货币。
@@ -1244,9 +1245,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 /ibtrader create miner ore-buyer                          # NPC (mob) at spawn
 /ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
 /ibholo set shopsign click trader:ore-buyer               # hologram
-[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+[action] trader:ore-buyer                                 # custom menu button
 /npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
-/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
 ```
 
 **1.4.8 会一次性重置自带菜单。** `main.yml`、`hub.yml`、`example.yml`、`shop-example.yml` 和 `shops/traders.yml` 恢复为 1.4.8 默认，`/ibmenu` 按钮（`config.yml` 中的 `menu.buttons`, `menu.admin.buttons`）也一样。旧文件：`menus/before-1.4.8/` 和 `config.yml.before-1.4.8`。其他名称的自定义菜单不受影响；更新后可以再次随意修改。
@@ -1332,7 +1332,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 | `circle`（默认） | 奖品在方块上方环绕并逐个消失，开出的奖品升到中间 |
 | `spin` | 方块上方的物品快速切换，逐渐变慢并停在奖品上 |
 | `beam` | 箱子升起一道光柱，奖品伴随闪光飞上天 |
-| `quad` | 玩家周围出现 4 个箱子并依次打开，奖品在最后一个里 |
+| `quad` | 箱子周围出现 4 个宝箱并依次打开，奖品在离玩家最近的一个里。无方块打开时出现在玩家周围 |
 | `roulette` | 像 CS:GO 那样的轮盘菜单（`menu-animation` 的默认值） |
 | `wheel` | 奖品在菜单中排成一圈，光点绕圈跑动并停在奖品上 |
 | `blind` | 7 张盖着的卡——玩家自己选一张（20 秒后会自动翻开） |
@@ -1930,7 +1930,7 @@ economy-events:
 
 **管理员部分** —— `/ibmenu admin` 或底部的 **管理** 按钮（权限 `ibeconomy.menu.admin`，OP 默认拥有）：玩家、发放 / 扣除 / 设置金钱（表单）、玩家记录、国库、全息图、商人、备份、检查更新、重载。每个按钮还需要各自的权限。
 
-**「≡ 主菜单」按钮（1.4.4）。** 从主菜单打开的箱子菜单——银行、历史、管理菜单的玩家列表、商店、各种列表——左下角都有一个指南针：点一下回到主菜单，并回到你来时的分区（普通或 **管理**）。例子：**管理** → **玩家** → 头颅列表 → 指南针 → 回到管理分区。在玩家余额窗口中，箭头仍然返回玩家列表。按钮只放在空格子里；用 `menu.home-button: false` 关闭。 功能菜单底部：**返回**玩家来的地方（经济菜单、自定义菜单、**管理**区）和 **≡ 主菜单**。用命令或全息打开时，返回会到经济菜单。
+**“返回”按钮（1.5.4）。** 每个箱子窗口底部只有一个按钮：逐步回到之前的窗口。用命令或 NPC 打开时，返回本地图主菜单，没有则返回经济菜单。管理窗口返回管理区。关闭：`menu.home-button: false`。
 
 **按钮顺序与分页（1.4.5）。** 没有格子编号：按钮按 `menu.buttons`（以及 `menu.admin.buttons`）中的顺序排列，隐藏的按钮不占位置。想让你的按钮排第三？就把它写在列表第三位。对话窗口显示所有按钮并可滚动。箱子每页显示 28 个按钮（4 行 × 7）；更多时会出现分页：左下角「← 上一页」，右下角「下一页 →」，标题中显示页码。28 个及以下没有箭头。例子：25 个标准按钮 + 5 个自定义 = 30 → 第 1 页 28 个，第 2 页 2 个。
 
@@ -1986,8 +1986,7 @@ menu:
 
 | 文件 | 内容 | 打开方式 |
 |---|---|---|
-| `main.yml` | 服务器主菜单：职业、加成、任务、通行证、每日奖励、邀请、彩票、商店、拍卖、/sell、邮件、赌场、出生点和大厅按钮。其余经济功能（银行、转账、兑换、存款……）——「IB Economy」按钮（`/ibmenu`）。示例按钮仅管理员可见。关闭的功能会自动隐藏。 | `/ibm` |
-| `hub.yml` | 大厅菜单：选择游戏模式（Survival、Anarchy、SkyBlock、Creative、Mini-games 世界按钮——请改成你的地图命令）、每日奖励、「主菜单」和「IB Economy 菜单」。大厅里的星星打开它（菜单物品）。 | `/hubmenu` |
+| `hub.yml` | 大厅菜单：VIRUS、OLD、PARTY GAMES 是示例，请改为你的名称和世界或删除；ANARCHY 和 SURVIVAL 打开[服务器选择](#map-menus)。大厅的星星可打开。 | `/hubmenu` |
 | `shop-example.yml` | 2 页商店示例：矿物、食物、用红宝石购买的物品。 | `/ibmenus open shop-example` |
 | `example.yml` | **教程**：每个选项都有英文和俄文注释。从这里开始。 | `/ibexample` |
 
@@ -1997,7 +1996,7 @@ menu:
 - **改文字**——用自己的文字替换 `{t:键}`，或在 `lang/<语言>.yml` 中改键的内容。
 - **改图标**——`material: DIAMOND` 或 `basehead-...` 头颅。
 - **添加按钮**——复制任意按钮，起新名并给空的 `slot`。
-- **自己的菜单**——在 `menus/` 新建文件（见下方步骤）或复制 `main.yml`。
+- **自己的菜单**——在 `menus/` 新建文件（见下方步骤）或复制 `example.yml`。
 
 **插件如何跟踪现成菜单（`menus/.installed` 文件）。** 这是服务列表，不用动。**未修改**的菜单会随插件更新自动替换；**修改过**的不再被动；**删除**的不会再出现。恢复出厂版本：删除菜单文件及其在 `.installed` 中的那一行，然后 `/ibmenus reload`。
 
@@ -2039,7 +2038,7 @@ items:
 | `/ibmenus list` | 菜单及其命令列表 | `ibeconomy.menus.admin` |
 | `/ibmenus reload` | 编辑后重新加载文件（并注册新命令） | `ibeconomy.menus.admin` |
 
-全息图、商人 NPC、`/ibmenu` 按钮：动作 `open:<菜单>`——例如 `/ibholo set welcome click open:main`、`/ibtrader set bob action open:donate`。Citizens NPC：控制台命令 `ibmenus open donate %player%`。
+全息图、商人 NPC、`/ibmenu` 按钮：动作 `open:<菜单>`——例如 `/ibholo set welcome click open:hub`、`/ibtrader set bob action open:donate`。Citizens NPC：控制台命令 `ibmenus open donate %player%`。
 
 **第 1 步：空菜单。** 创建 `menus/donate.yml`：
 ```yaml
@@ -2159,7 +2158,7 @@ items:
 
 **无需 NPC 的收购商。** 动作 `trader:<模板>` 可直接从菜单打开商人模板的商店，无需 NPC，按玩家所在地图结算：`[action] trader:ore-buyer`、`trader:farmer`、`trader:fisher`、`trader:hunter`、`trader:lumberjack`、`trader:blacksmith`。价格和商品来自 `shops/traders-templates.yml`。
 
-**返回、命令检查与现成菜单更新。** `[back]` 返回来源菜单，翻页后也一样；用命令打开的菜单则返回主菜单（`menu.home-menu`）。条件 `type: has command` + `command: hub` 仅在服务器有该命令时显示按钮——例如仅在存在 `/warp` 时显示传送点按钮。
+**返回、命令检查与现成菜单更新。** `[back]` 返回来源菜单，翻页后也一样；用命令打开的菜单则返回主菜单 (地图菜单或经济菜单)。条件 `type: has command` + `command: hub` 仅在服务器有该命令时显示按钮——例如仅在存在 `/warp` 时显示传送点按钮。
 
 **无需其他插件的出生点、大厅和世界。** `[action] spawn`——有 `/spawn` 命令（CMI、EssentialsX）就用它，否则传送到当前世界出生点（用 `/setworldspawn` 设置）。`[action] hub`——有 `/hub` 就用它，否则传送到 `menu.hub-world` 中的世界（默认 `hub`，不区分大小写）。`[action] world:survival`——前往任意世界；`hub.yml` 的世界按钮即如此。按钮命令不存在时，管理员会在聊天中看到提示。未修改的现成菜单会随插件更新；修改或删除的不会被动。`example` 与 `shop-example` 仅对管理员开放（`ibeconomy.menus.admin`）。
 
@@ -2231,7 +2230,7 @@ items:
 /ibtrader create servermenu creeper
 /ibtrader set servermenu name &c&l▸ SERVER MENU ◂
 /ibtrader set servermenu subtitle &f&lCLICK
-/ibtrader set servermenu action open:main
+/ibtrader set servermenu action open:hub
 /ibtrader set servermenu look off
 
 /ibtrader create servershop villager
@@ -2248,7 +2247,9 @@ items:
 
 **Bedrock。** Bedrock 玩家（Geyser）会以带按钮的表单形式看到同样的菜单。
 
-**主菜单与 IB Economy——如何切换。** 两个不同的菜单：**「主菜单」**（`/ibm`，文件 `menus/main.yml`）——玩家日常使用的功能；**「IB Economy」**（`/ibmenu`）——所有经济功能。主菜单里有「IB Economy」按钮，`/ibmenu` 里有「主菜单」按钮（`menu.buttons.main-menu`）。银行、加成、职业、历史等菜单左下角的「≡ 主菜单」按钮通往 `menu.home-menu` 指定的菜单（默认 `main`）；`""`——通往 `/ibmenu`。`main` 中的「菜单示例」「商店示例」「管理」按钮**仅管理员可见**。
+**经济一个菜单，每张地图一个菜单。** 从 1.5.4 起不再有公共“主菜单”（`menus/main.yml`）。`/ibmenu` — 全部经济功能。`/ibm` — 你所在地图的菜单（无政府、生存或带 `hand-item: true` 的自定义菜单）；没有则打开经济菜单。旧的 `main.yml` 在 `menus/before-1.5.4/`：想恢复就换个名字（如 `my.yml`）移回 `menus/`，并在 `config.yml` 写 `home-menu: my`。带 `[open] main` 的按钮仍然有效：打开地图菜单或经济菜单。
+
+**只在某些世界显示的按钮。** 按钮写 `worlds: [anarchy, anarchy_nether]` — 只在那里可见；`if-world: anarchy_hub` — 仅当存在该世界时可见。两个按钮可以共用一格：`priority` 小的优先。`[action] world:anarchy_hub 5` — 站立 5 秒后传送；移动或受伤则取消。
 
 **大厅与金钱。** 在无收入地图（`no-income-maps`，通常是大厅）菜单不会发放该地图的货币：未指定地图的 `[givemoney]` 和出售 `shop:` 商品会提示「此处无法赚钱」。指定地图发放：`[givemoney] 100 dollars virus`。
 
@@ -2270,11 +2271,15 @@ items:
 | 农夫（`farmer`） | 收割**成熟**作物：小麦、胡萝卜、马铃薯、甜菜、下界疣、可可、南瓜、西瓜、甘蔗 | 南瓜 1.5$ |
 | 猎人（`hunter`） | 击杀敌对生物 | 末影人 8$，唤魔者 25$，其他 1$ |
 | 渔夫（`fisher`） | 用钓竿钓鱼 | 热带鱼 12$ |
+| 建筑工（`builder`）(1.5.4) | 用木板、砖、玻璃和混凝土建造。 同一位置只付一次。 | `BRICKS` 0.3$ |
+| 挖土工（`terraformer`）(1.5.4) | 挖掘泥土、沙子、沙砾和黏土。 | `CLAY` 0.6$ |
+| 武器匠（`weaponsmith`）(1.5.4) | 制作剑、弓、工具和盔甲。 | `DIAMOND_SWORD` 12$ |
+| 附魔师（`enchanter`）(1.5.4) | 在附魔台上附魔物品。 所需等级越高，报酬越多。 | 1 级 0.4$ |
 
 **玩家如何入职**
 - `/jobs`——职业菜单：报酬和你的等级。**左键**——入职，对自己的职业**右键**——辞职。
 - `/jobs join miner`、`/jobs quit miner`。
-- **通过 NPC。** 管理员站在原地放置雇主：`/ibtrader create forester job-woodcutter`（还有 `job-miner`、`job-farmer`、`job-hunter`、`job-fisher`）。玩家点击 NPC——入职。再次点击——显示等级和「6 秒内再次点击即可辞职」。`/ibtrader create jobs job-center`——「职业介绍所」，打开所有职业的菜单。自己的 NPC：`/ibtrader set <id> action job:farmer`。
+- **通过 NPC。** 管理员站在原地放置雇主：`/ibtrader create forester job-woodcutter`（还有 `job-miner`、`job-farmer`、`job-hunter`、`job-fisher`、`job-builder`、`job-terraformer`、`job-weaponsmith`、`job-enchanter`）。玩家点击 NPC——入职。再次点击——显示等级和「6 秒内再次点击即可辞职」。`/ibtrader create jobs job-center`——「职业介绍所」，打开所有职业的菜单。自己的 NPC：`/ibtrader set <id> action job:farmer`。
 
 **金钱与等级**
 - 金钱为 `jobs.currency` 货币（留空为主货币），发放到玩家工作所在地图。每分钟以一条历史记录结算一次（退出时也结算），快捷栏上方显示 `矿工 +20$ | 经验 120/300`。
@@ -2390,7 +2395,8 @@ IB Economy 会自己给玩家一个快捷栏物品，用来打开菜单——就
 
 **开箱即用，无需设置**
 - 在 `hub`、`lobby`、`spawn` 世界，玩家快捷栏最后一格（第 9 格）有 **「大厅菜单」** 之星——打开 `menus/hub.yml`（`/hubmenu`）。
-- 其他所有世界——**「主菜单」** 指南针——打开 `menus/main.yml`（`/ibm`）。
+- 无政府地图上是 **“无政府”** 之星，生存地图上是 **“生存”** 之星（1.5.4）：打开 `menus/anarchy.yml` 和 `menus/survival.yml`。更新时会自动添加或切换；你其他地图的物品不受影响。
+- 其他所有世界 — 指南针，打开经济菜单（`/ibmenu`）。
 - 进入、切换世界和重生后发放。无法丢弃、移动、放置或放进箱子；死亡不掉落，重生后归还。
 - 名称和描述使用玩家的语言（`{t:键}`）。
 
@@ -2406,18 +2412,32 @@ menu-items:
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
+    anarchy:
+      worlds: [anarchy]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-anarchy}"
+      lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
+      open: anarchy
+    survival:
+      worlds: [survival, survival1]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-survival}"
+      lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
+      open: survival
     main:
       worlds: ["*"]
       slot: 8
       material: COMPASS
       name: "&e&l{t:cmx-main}"
       lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
-      open: main
+      action: menu
 ```
 
-**第 1 步：查出世界名.** 物品绑定的是 **世界**，不是 IB Economy 的地图。世界名就是它的文件夹名（`hub`、`world`、`survival_nether`……）。查看方式：`/mv list`（Multiverse）、服务器文件夹，或点一个不存在的世界按钮——插件会列出全部世界。一张地图通常有 3 个世界：普通、`_nether`、`_the_end`——三个都写上。
+**第 1 步：查出世界名.** 物品绑定的是 **世界**，不是 IB Economy 的地图。世界名就是它的文件夹名（`hub`、`world`、`survival_nether`……）。查看方式：`/mv list`（Multiverse）、服务器文件夹，或点一个不存在的世界按钮——插件会列出全部世界。一张地图通常有 3 个世界：普通、`_nether`、`_the_end`——三个都写上。自 1.5.4 起写地图名即可：`worlds: [anarchy]` 也包含它的下界、末地和大厅。
 
-**第 2 步：每张地图一个物品.** 下面是有大厅、生存和无政府的服务器示例。每个物品是 `items:` 下的一个块，块名随意。`survival-menu` 和 `anarchy-menu` 是你在 `menus/` 中的文件（按「自定义菜单」创建，或复制 `main.yml` 修改）。
+**第 2 步：每张地图一个物品.** 下面是有大厅、生存和无政府的服务器示例。每个物品是 `items:` 下的一个块，块名随意。`survival` 和 `anarchy` 菜单是 `menus/` 中的现成文件。
 ```yaml
 menu-items:
   enabled: true
@@ -2434,19 +2454,19 @@ menu-items:
       material: NETHER_STAR
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
-      open: survival-menu        # menus/survival-menu.yml
+      open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
       material: NETHER_STAR
       name: "&c&lAnarchy"
-      open: anarchy-menu         # menus/anarchy-menu.yml
+      open: anarchy         # menus/anarchy.yml
     main:
       worlds: ["*"]              # every other world
       slot: 8
       material: COMPASS
       name: "&e&lMain menu"
-      open: main
+      action: menu
 ```
 保存后输入 `/ibe reload`（或重启）——玩家立刻获得新物品。
 
@@ -2800,7 +2820,7 @@ player-shops:
 <a id="sell-chests"></a>
 ## 34. 自动出售箱与出售魔杖
 
-<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="带新按钮的菜单与自动出售箱窗口（1.5.0）" width="800"></p>
+<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="管理区与自动出售箱窗口（1.5.0）" width="800"></p>
 
 **自动出售箱**每分钟按 `/sell` 价格出售一次箱内物品。可手动放入，也可用漏斗运入。**出售魔杖**右键点击即可出售任意你能打开的箱子中的物品。两者都只在主人在线时工作。
 
@@ -3453,7 +3473,7 @@ plugins/IBEconomy/
 | `ibeconomy.sign.admin` | op | 打开和破坏他人的商店箱子与告示牌 |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
-| `ibeconomy.trader.remote` | false | 1.4.8：不走到 NPC 而用菜单按钮打开商人（`…remote.<商店>` —— 单个商店） |
+| `ibeconomy.trader.remote` | false | 1.4.8：不走到 NPC 而用菜单按钮打开商人（`…remote.<商店>` —— 单个商店） · 1.5.4: `traders.remote-permission: ""` |
 | `ibeconomy.trader.use` | 所有人 | 与 NPC 商人交易 |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | 所有人 | 开启箱子 |
@@ -4819,7 +4839,7 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `ibeconomy.bounty.exempt` | 不能被悬赏 |
 | `ibeconomy.bypass.paylimit` | 无每日转账上限 |
 | `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | 每日奖励倍率（`daily.multipliers`，可添加任意权限） |
-| `ibeconomy.trader.remote` | 1.4.8：不走到 NPC 而用菜单按钮打开商人（`…remote.<商店>` —— 单个商店） |
+| `ibeconomy.trader.remote` | 1.4.8：不走到 NPC 而用菜单按钮打开商人（`…remote.<商店>` —— 单个商店） · 1.5.4: `traders.remote-permission: ""` |
 | `ibeconomy.casino.unlimited` | 赌场无每日次数限制 |
 | `ibeconomy.jobs.vip` | 可同时拥有更多职业 |
 | `ibeconomy.dupewatch.bypass` | 不受防复制监控检查 |
@@ -4918,4 +4938,629 @@ _DEFAULT_:
 
 ---
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## 58. 1.5.4 新内容：商店、特权、伐木场、收购商、仓库
+
+这里每个功能都有独立文件，`config.yml` 保持简短。每个文件中 `enabled: false` 可关闭功能。修改后输入 `/ibe reload`。文件在 1.5.4 首次启动时生成，你以前的修改不会被改动。
+
+| 功能 | 打开方式 | `plugins/IBEconomy/` 中的文件 |
+|---|---|---|
+| [分类商店](#server-shop) | `/shop` | `shops/server-shops.yml` |
+| [3×3 工具](#big-tools) | `/ibtool give` | `game/big-tools.yml` |
+| [地图菜单](#map-menus) | `/anarchymenu` · `/survivalmenu` | `menus/anarchy.yml` · `menus/survival.yml` |
+| [特权](#ranks) | `/ranks` | `game/ranks.yml` |
+| [礼包窗口](#kits-window) | `/ibkit` | `game/kits.yml` |
+| [贴纸](#stickers) | `/stickers` | `game/stickers.yml` |
+| [矿场与伐木场](#sawmill) | `/ibmine` | `game/zones.yml` |
+| [收购商](#buyer) | `/buyer` | `shops/buyer.yml` |
+| [个人仓库](#personal-storage) | `/storage` | `shops/storage.yml` |
+| [铁匠](#smith) | `/smith` | `shops/smith.yml` |
+| [饮品](#drinks) | `/drinks` | `shops/drinks.yml` |
+| [付费公告](#announce) | `/announce` | `shops/announce.yml` |
+| [排行榜窗口](#tops-window) | `/tops` | `game/tops.yml` |
+| [获奖屏幕](#win-screen) | — | `game/win-screen.yml` |
+| [任务村民](#quest-npcs) | `/helpers` | `game/quest-npcs.yml` |
+| [公会：礼包、规则、禁言](#clan-extras) | `/clan kit` | `clans/clans.yml` |
+| [整包出售与交易记录](#sale-history) | `/ah sellinv` · `/ah sales` | — |
+| [编辑器：商人、礼包、箱子](#editor-154) | `/ibe editor` | `game/kits.yml`, `cases/cases-templates.yml` |
+| [提示中的网站](#server-site) | — | `config.yml` |
+
+<a id="v154-maps"></a>
+### 首先：填写你自己的地图
+
+许多文件里有 `maps:` 一行。功能只在写明的地图上生效，其他地图的玩家会看到“仅在这些地图可用……”。插件不知道你的世界叫什么，请自己填写。`config.yml` 中 `world-groups` 的组代表其所有世界，包括下界和末地；世界名只代表该世界。
+
+```yaml
+maps: [anarchy]                                # 组：主世界、下界和末地
+maps: [anarchy, anarchy2]                      # 两个组
+maps: [anarchy2, anarchy2_nether, anarchy2_the_end]   # 不属于任何组的单独世界
+maps: []                                       # 所有地图
+```
+
+世界名就是服务器上的文件夹名。管理员在错误地图打开此类菜单时，还会看到应编辑哪个文件。
+
+<a id="server-shop"></a>
+### 分类商店
+
+`/shop` 打开玩家所在地图的商店。插件会自动把所有 Minecraft 物品分类，无需手动列出。新版本物品只在存在的版本中出现。
+
+1. 打开 `shops/server-shops.yml`，找到商店，在 `maps:` 中填写你的地图。
+2. 购买价自动计算：`shops/prices.yml` 的价格 × `markup`。`markup: 5` 表示买入价是卖出价的五倍。
+3. 想单独定价？写在该分类的 `prices` 中，可用金币或红宝石。`0` 表示不出售。
+4. 输入 `/ibe reload` 和 `/shop`。
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+shops:
+  survival:
+    maps: [survival]        # 你的地图
+    markup: 5               # 买入价为卖出价 5 倍
+    categories:
+      ores:
+        slot: 5
+        icon: DIAMOND
+        name: "&bOres"
+        auto: ores          # 插件自动收集矿石和锭
+        prices:
+          DIAMOND: 400                             # 单独定价
+          ELYTRA: {buy: 500, currency: rubies}     # 用红宝石
+          TNT: 0                                   # 不出售
+```
+
+窗口中左键购买，右键出售一个，Shift + 右键全部出售。附魔武器和盔甲、书、药水、刷怪笼和 3×3 工具写在 `items` 中，文件里各有现成示例。买来的刷怪笼会记住生物，可用精准采集镐取回。
+
+**价格 `0` 与 `remove`。** 价格为 `0` 时不能购买该物品，但仍可在此出售；红字提示“此处不出售，仅向您收购”。若要将其完全移出类别，请写 `remove: [ELYTRA]`。因此生存地图的鞘翅只在装备页：普通的用金币，附魔的用红宝石。
+
+`guard: 1.4` 防止“低买高卖”：购买价永远不会低于服务器此刻（含加成和活动）的收购价。
+
+<p align="center"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" alt="分类商店：生存、无政府、方块、价格、刷怪笼" width="800"></a><br><sub>分类商店：生存、无政府、方块、价格、刷怪笼</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" alt="装备：护甲、武器、工具、战斗、药水、附魔书" width="800"></a><br><sub>装备：护甲、武器、工具、战斗、药水、附魔书</sub></p>
+
+<a id="big-tools"></a>
+### 3×3 工具
+
+一次破坏 3×3 的镐或铲。在无政府商店出售，也可自己发放：
+
+```
+/ibtool give Steve drill
+```
+
+领地是安全的：九个方块都以玩家名义正常破坏，因此 WorldGuard、保护方块和其他插件会逐个判定。箱子、刷怪笼、告示牌和公会之心永不破坏。在矿场和伐木场只破坏一个方块，按 Shift 也是。职业只按一个方块付钱。生效地图见 `game/big-tools.yml` 的 `maps` 和 `disabled-maps`。
+
+<p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="3×3 工具" width="800"></a><br><sub>3×3 工具</sub></p>
+
+<a id="map-menus"></a>
+### 地图菜单
+
+两个现成菜单：无政府和生存。各自只在自己的地图打开，其他地图用命令、手中物品、按钮或全息图都无法打开。
+
+你的地图名称不同（例如 `anarchy2` 及其末地）？写进菜单文件的 `maps:`。没有专属菜单的地图上，手中物品仍打开主菜单。
+
+```yaml
+# plugins/IBEconomy/menus/anarchy.yml
+maps: [anarchy]
+hand-item: true
+command: [anarchymenu, amenu]
+```
+
+**玩家如何进入地图。** 大厅菜单 → ANARCHY → 选择服务器 → “无政府 1” → 无政府大厅，那里已可使用无政府菜单。SURVIVAL 相同，但直接进入地图。选择窗口中的“返回”回到大厅菜单。窗口文件为 `menus/anarchy-servers.yml` 和 `menus/survival-servers.yml`：按钮默认前往第一个存在的世界：`anarchy_hub`、`anarchy`、`anarchy1`；生存为 `survival`、`survival1`。
+
+```yaml
+# plugins/IBEconomy/menus/anarchy-servers.yml
+  anarchy1:
+    slot: 13
+    name: "&c&l{t:srv-anarchy} 1"
+    actions:
+      any: ["[close]", "[action] world:anarchy_hub|anarchy|anarchy1"]
+```
+
+**第二个服务器。** 同一文件中有被 `#` 隐藏的现成按钮 `anarchy2`。去掉 `#`，填写世界和格子：两个按钮用 12 和 14，三个用 11、13、15。别忘了把新地图加入 `menus/anarchy.yml` 的 `maps:`。
+
+**RTP 按钮**在大厅也可用：`[action] rtp:anarchy_hub>anarchy` 把玩家从 `anarchy_hub` 送到 `anarchy` 的随机位置；在地图本身则是普通 `/rtp`。其他名称同理：`大厅>地图`，多对用逗号分隔。需要带 `/rtp` 的插件：BetterRTP 和 CMI 直接到达，其他插件先到地图再执行 `/rtp`。若 BetterRTP 对该世界有自己的 `Overrides`，则使用它。
+
+**返回。** 任何窗口的“返回”都回到上一个窗口：无政府菜单 → 商店 → 贴纸 → 商店 → 菜单。手持物品和 `/ibm` 打开你所在地图的菜单。不需要就写 `hand-item: false`。管理按钮只有拥有 `ibeconomy.menu.admin` 权限才可见。
+
+有些按钮执行其他插件的命令：`/rtp`、`/warp pvp`、`/warp mine`、`/warp forest`。没有这些命令？在 `[player] …` 行写上你的命令，或删除该按钮。
+
+**大厅与出生点是两个按钮。** “大厅”始终前往服务器大厅。“出生点”执行 `/spawn`（CMI、EssentialsX）：命令从该地图去哪里，按钮就去哪里，例如从无政府地图到无政府大厅。没有 `/spawn` 时前往世界出生点。想去别处？把 `[action] spawn` 换成：
+
+```yaml
+# plugins/IBEconomy/menus/anarchy.yml → spawn
+    actions:
+      any: ["[close]", "[action] world:anarchy_hub 5"]   # 5 s
+```
+
+**拍卖行与充值市场。** 两个按钮都在无政府菜单中。生存地图的充值市场（玩家间用红宝石交易）默认关闭：那里一切靠自己。更新时若列表是默认的 `[hub]` 也会自动关闭；自定义列表不变，建议自行加入 `survival`。关闭的地图在拍卖行里也没有市场按钮。开关方法：在 `config.yml` 中写地图名：
+
+```yaml
+# plugins/IBEconomy/config.yml
+donation-market:
+  disabled-maps: [hub, survival]
+```
+
+**按你的服务器重命名大厅按钮。** `menus/hub.yml` 中的 VIRUS、OLD、PARTY GAMES、ANARCHY、SURVIVAL 是我们的示例。修改 `name` 和 `world:` 中的世界，删除不需要的区块，然后 `/ibmenus reload`。例如把 VIRUS 改成你的创造地图：
+
+```yaml
+# plugins/IBEconomy/menus/hub.yml
+  virus:
+    slot: 20
+    material: GRASS_BLOCK
+    name: "&a&lCREATIVE"
+    actions:
+      any: ["[close]", "[action] world:creative"]
+```
+
+**更新后**，插件自带的所有菜单会重置一次为新版，修改过的也一样。旧文件在 `menus/before-1.5.4/`；你自己命名的菜单保留。
+
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="大厅、无政府与生存菜单，选择服务器" width="800"></a><br><sub>大厅、无政府与生存菜单，选择服务器</sub></p>
+
+<a id="ranks"></a>
+### 特权
+
+`/ranks` 显示十种现成特权：VIP、VIP+、Premium、Deluxe、Legend、Ultra、Warden、Dragon、Thunder、ABSOLUTE。玩家可看到内容与价格并直接购买，已拥有的显示为绿色。
+
+特权就是 LuckPerms 的一个组，在组内即拥有特权。请先创建组（[可直接粘贴的全部命令](#tab-cmi-lp)）。之后在菜单购买会自动把玩家加入该组 30 天。手动方式：
+
+```
+/lp creategroup vip
+/lp user Steve parent addtemp vip 30d
+/lp user Steve parent add vip
+/lp user Steve parent remove vip
+```
+
+更多领地与拍品、更低拍卖税、在线工资、多份职业和铁匠折扣都读取自 `game/ranks.yml`，无需权限。每个特权包含前一个。插件自带特性由 `flags` 行开启：
+
+| `flags` | 作用 |
+|---|---|
+| `own-prefix` | 昵称前的自定义前缀：`/ranks prefix &6King`。俄语和英语脏话无法通过，用相似字符也不行 |
+| `trail` | 粒子尾迹，在 `/ranks my` 选择 |
+| `lightning` | 进服时的无害闪电 |
+| `join-text` | 自定义进服消息 |
+| `instant-home` | `/phome` 立即传送；战斗后需等 15 秒 |
+| `free-stickers` | 所有贴纸免费 |
+| `kits-no-wait` | 礼包每小时一次，而非两天一次 |
+| `auto-sell` | 战利品[自动出售](#buyer) |
+
+**各特权拥有的特效。** legend — `auto-sell`，warden — `instant-home`，dragon — `trail`，thunder — `lightning`、`join-text`、`free-stickers`，absolute — `own-prefix`、`kits-no-wait`。高级特权包含低级的全部特效。没有特权的玩家在 `/ranks my` 中看到灰色按钮及所需特权。30 天到期后特效停止，但文字、前缀和轨迹会保留。闪电默认开启，可在 `/ranks my` 关闭。
+
+**玩家在哪里使用：**
+
+- `/buyer auto` — `auto-sell`. 购买后默认关闭：玩家打开并选择类别
+- `/phome` — `instant-home`
+- `/ranks my` — `trail`, `lightning`, `join-text`, `own-prefix`
+- `/stickers` — `free-stickers`
+
+这些命令也写在 `/ranks` 中每个特权的说明里。
+
+**把特效移到其他特权。** 写入目标特权的 `flags` 行，并从原特权删除。例如粒子轨迹从 Premium 开始：
+
+```yaml
+# plugins/IBEconomy/game/ranks.yml → ranks
+  premium:
+    flags: [trail]                         # +
+    perks: ["{t:rk-p-kit-knight}", "{t:rk-p-fly}", "{t:rk-p-chatcolor}", "{t:rk-p-trail}"]   # /ranks: text
+  dragon:
+    flags: []                              # - trail
+    perks: ["{t:rk-p-rainbow}"]
+```
+
+`/ibe reload`
+
+可单独给予某个特性：`/lp user Steve permission set ibeconomy.rank.trail true`。只想在网站出售特权，请设 `price: 0`。
+
+> [!WARNING]
+> 即使最贵的特权也绝不要给玩家 `/give`、`/eco give`、创造模式、`/more`、`/enchant`、`/fix`、WorldEdit 或 `*` 权限：这等于印钱，会毁掉经济。
+
+<p align="center"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" alt="特权：各自的内容与价格" width="800"></a><br><sub>特权：各自的内容与价格</sub></p>
+
+<a id="kits-window"></a>
+### 礼包窗口
+
+`/ibkit` 打开所有礼包窗口：绿色可领取，时钟需等待，红色需要特权。“探索者”人人可领，两天一次；其余由特权提供（`game/kits.yml` 的 `rank:`）。`instant-price` 可免等待购买。礼包的 `maps:` 决定在哪里领取：填写你的地图。
+
+<p align="center"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" alt="礼包窗口" width="800"></a><br><sub>礼包窗口</sub></p>
+
+<a id="stickers"></a>
+### 贴纸
+
+贴纸是昵称后的一个词：“Steve 巨龙”。购买一次贴纸包后可随意佩戴其中任意贴纸，颜色代表稀有度。要在聊天和 TAB 中显示，请[插入占位符](#tab-cmi-lp)。赠送贴纸包：
+
+```
+/stickers give Steve heroes
+/stickers give Steve all
+```
+
+<p align="center"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" alt="我的特效、贴纸及其聊天效果" width="800"></a><br><sub>我的特效、贴纸及其聊天效果</sub></p>
+
+<a id="sawmill"></a>
+### 矿场与伐木场
+
+**用现成配方建矿场**
+
+1. `/ibmine wand` 给你斧头。左键第一个角，右键第二个角。
+2. `/ibmine create mine1 rich` 用配方填充。每 15 分钟自动刷新，并把里面的玩家传到顶部。
+3. 每 250 个方块有奖金，等级越高越多。自定义配方写在 `game/zones.yml` 的 `mine-presets`。
+
+```
+/ibmine wand
+/ibmine create mine1 rich
+```
+
+| 配方 | 内容 |
+|---|---|
+| `starter` | 新手：石头、煤、铜、铁、少量青金石 |
+| `rich` | 深板岩、矿石及稀有金块、绿宝石块、钻石块 |
+| `nether` | 下界岩、石英、金、稀有远古残骸 |
+| `gems` | 紫水晶、青金石、红石、钻石、绿宝石：适合特权玩家 |
+
+**伐木场**
+
+1. 种下树木：普通、大型或自建。树叶只是装饰。
+2. 用同一把斧头选区，在最高树叶上方留出空间。
+3. `/ibmine create forest1 forest`：插件会自动找到树并告知数量。改动树木后用 `/ibmine trees forest1`。
+
+```
+/ibmine create forest1 forest
+/ibmine trees forest1
+/ibmine delete forest1
+/ibtrader create buyer1 resource-buyer
+```
+
+五下斧头砍倒一棵树，立刻重新长出。只有玩家自己看到倒下，世界不变，即使崩服也不会丢失。不掉原木，直接给钱；每 12 棵有奖金。没有冷却；需要的话在 `game/zones.yml` 设置 `forest.tree-rest-seconds`（例如 20）。里面其他方块无法破坏，管理员在创造模式修改。
+
+**区域内侧边栏**
+
+`board.mode: own`（默认）由本插件绘制。玩家在区域内时 TAB 会隐藏自己的侧边栏，离开后恢复，无需设置。
+
+`board.mode: placeholders` 由 TAB 绘制。把此侧边栏放在普通侧边栏之上，TAB 显示第一个符合条件的；矿场同理用 `=mine`：
+
+```yaml
+# plugins/TAB/config.yml  →  scoreboard: scoreboards:
+    forest:
+      display-condition: "%ibeco_zone%=forest"
+      title: "&a&lSawmill"
+      lines:
+        - "&eLevel %ibeco_zone_level%"
+        - "%ibeco_zone_bar% &7%ibeco_zone_percent%%"
+        - "&fIncome: &a%ibeco_zone_income%"
+        - "&fBonus: &e%ibeco_zone_bonus%"
+```
+
+<p align="center"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" alt="矿场与伐木场：计分板、砍树、报酬" width="800"></a><br><sub>矿场与伐木场：计分板、砍树、报酬</sub></p>
+
+<a id="buyer"></a>
+### 收购商
+
+`/buyer` 打开收购商。“放入物品”像箱子一样：把物品放到任意格，绿色按钮显示总额和不收数量，点击即得钱。未售物品会退回：关闭窗口、死亡、离开或关服时。
+
+价格和每日上限与 `/sell` 相同：`shops/prices.yml` 和 `config.yml` 的 `sell.daily-limit`。左键分类看价格表，右键提高价格：每级 +3 %，最多 10 级，每张地图独立。
+
+`upgrades.owner: clan` 让升级由全公会共享。不要把百分比设太高：商店售价是收购价的五倍，加成还会叠加。
+
+自动出售每 15 秒卖掉背包中所选分类的战利品，不动快捷栏、有名称或附魔的物品。需要 `auto-sell` 特性，且仅在 `auto-sell.maps` 的地图生效（默认生存）。
+
+**玩家如何开启自动出售。** `/buyer` → “自动出售”（或直接 `/buyer auto`）→ 点击类别。每个类别单独开关：开启矿石后矿石会自动出售，木材和渔获留在背包。已开启的会发光，再次点击关闭。每位玩家的选择独立并会保存。
+
+建筑方块和“其他”不会自动出售，以免误卖建材。达到每日上限后，自动出售会等到第二天。**在 `shops/buyer.yml` 中设置：**
+
+```yaml
+# plugins/IBEconomy/shops/buyer.yml
+auto-sell:
+  enabled: true
+  maps: [survival, survival1]   # [] = all
+  every-seconds: 15
+  hotbar: false
+categories:
+  blocks:
+    auto-sell: false
+```
+
+**矿场或伐木场旁的村民。** 站到位置并输入第一条命令。点击村民会立即打开出售窗口：拖入物品，价格实时重算。绿色按钮出售窗口内的物品，绿宝石按钮“出售背包全部物品”会出售所有有价格的物品，即使什么都没放。附魔或自定义名称的物品不会动。
+
+想让村民像 `/buyer` 一样打开带分类和等级的完整菜单？用第二条命令。恢复窗口用第三条。
+
+```
+/ibtrader create buyer1 resource-buyer
+/ibtrader set buyer1 action buyer
+/ibtrader set buyer1 action buyer:put
+```
+
+<p align="center"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" alt="收购商：类别、升级、出售窗口" width="800"></a><br><sub>收购商：类别、升级、出售窗口</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" alt="现成村民：收购商、酒保、工头、仓库管理员" width="800"></a><br><sub>现成村民：收购商、酒保、工头、仓库管理员</sub></p>
+
+<a id="personal-storage"></a>
+### 个人仓库
+
+`/storage` 是随身个人箱：每页 45 格，每张地图独立。更多页可在窗口中购买。物品存于插件数据库，死亡不丢。价格在 `pages`：
+
+```yaml
+# plugins/IBEconomy/shops/storage.yml
+pages:
+  - {price: 0}                        # 第一页免费
+  - {price: 5000}                     # 第二页用金币
+  - {price: 120, currency: rubies}    # 第三页用红宝石
+```
+
+切勿删除玩家已购买页的那一行：恢复前他们看不到物品（物品仍在）。`gift-pages` 给特权赠送页数。`clear-on-wipe: true` 会在地图重置时清空该图仓库。
+
+**哪里不可用。** `disabled-maps: [hub, lobby, spawn, anarchy]`：默认大厅和无政府地图没有仓库——那里的战利品应在突袭中冒险，而不是藏到安全处。想在无政府启用，请删除 `anarchy` 并执行 `/ibe reload`。
+
+<a id="smith"></a>
+### 铁匠
+
+`/smith` 修理手中物品或全部并附魔：点击升一级，Shift + 点击升满。修理价取决于材料与磨损，附魔价取决于等级。价格在 `shops/smith.yml`；`0` 表示不出售。特权折扣为 `game/ranks.yml` 的 `smith-discount`。
+
+<a id="drinks"></a>
+### 饮品
+
+`/drinks`：付款立即获得效果，不给物品，因此无法复制或转卖。重复饮用会叠加时间，最多三份。自定义饮品：在 `shops/drinks.yml` 复制一块，格式 `"效果;等级;秒数"`。电子烟也在文件里但默认关闭（`vapes: enabled: false`），服务器有儿童时请保持关闭。
+
+<a id="announce"></a>
+### 付费公告
+
+玩家输入文本、预览效果后点击“发送”，此时才扣费。脏话、链接和服务器地址无法通过。每人 10 分钟一次，任意两条至少相隔一分钟。价格、样式和限制在 `shops/announce.yml`。
+
+```
+/announce Selling diamonds, /ah
+```
+
+<a id="tops-window"></a>
+### 排行榜窗口
+
+财富、收入、击杀、游戏时长和公会集中在一个窗口。时钟切换时段（今日、本周、重置以来、全部），地图按钮切换地图，底部是自己的名次和与上一名的差距。直接打开：`/tops kills week`。`skip-maps` 隐藏大厅。
+
+<a id="win-screen"></a>
+### 获奖屏幕
+
+屏幕中央以玩家语言显示大字：箱子奖品、赌场、彩票、大额出售、每日奖励、成就、榜单名次。每处可单独设置：起始金额、文本、颜色、声音、秒数以及是否也发到聊天。
+
+```yaml
+# plugins/IBEconomy/game/win-screen.yml
+places:
+  casino:
+    enabled: true
+    min-amount: 1000          # 仅 1000 起
+    title: "&a&lYOU WON"      # 自定义文字和颜色
+    subtitle: "&e+%prize%"
+    chat: false               # 不再发聊天消息
+```
+
+<a id="quest-npcs"></a>
+### 任务村民
+
+矿工、护林员、农妇、渔夫和猎人每天索要物品、付钱并逐渐信任玩家。信任共五级：报酬增加、开放更贵的委托、每级送礼物。站到位置上放置他们：
+
+```
+/ibtrader create ivan quest-miner
+/ibtrader create efim quest-forester
+/ibtrader create marfa quest-farmer
+/ibtrader create nazar quest-fisher
+/ibtrader create zahar quest-hunter
+```
+
+没有村民也可用：`/helpers`、`/helpers miner`、动作 `helper:miner`。报酬 = `/sell` 价 × `pay-factor`（1.6）；不要超过 3，否则从商店买来交付会获利。不收有名称或附魔的物品。自定义：在 `npcs` 复制一块，`/ibtrader create petr villager`，再 `/ibtrader set petr action helper:你的块`。
+
+村民在生存与无政府地图工作，每张地图的信任独立。大厅中关闭（`disabled-maps: [hub, lobby, spawn]`），避免报酬进入大厅余额。合适位置：地图出生点或矿场旁，与收购商放在一起。
+
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="任务村民与带效果的饮品" width="800"></a><br><sub>任务村民与带效果的饮品</sub></p>
+
+<a id="clan-extras"></a>
+### 公会：礼包、规则、禁言
+
+- `/clan kit` — 每名成员每张地图每天一份礼包，内容由公会等级决定（`clans/clans.yml` 的 `kit`）。新成员需等 24 小时。每个等级的奖励见 `/clan` → “公会等级”；2 级前礼包按钮为灰色。
+- `/clan rules <text>` — 公会规则，用 `;` 分行。新成员立即看到，`/clan rules` 再次显示，`/clan rules -` 删除。
+- `/clan mute <player> [minutes]` · `/clan unmute <player>` — 该玩家无法在公会频道发言。有踢人权限者可用，成员窗口也有按钮。
+
+<a id="sale-history"></a>
+### 整包出售与交易记录
+
+- `/ah sellinv <price>` — 背包每组物品按此价格成为独立拍品。快捷栏保留，末尾加 `all` 则一并出售。红宝石市场同样可用：`/dmarket sellinv 5`。
+- `/ah sales` — 最近 45 笔交易：物品、价格、对象、地图和时间。“我的拍品”中也有按钮。
+
+<a id="editor-154"></a>
+### 编辑器：商人、礼包、箱子
+
+`/ibe editor` → **商人商品**：你放置的商人与内置商店在同一列表，并显示位置。打开自己的商人，按住 Shift 点击“删除商人”，它会连同商品消失。内置商店不可删除。
+
+**礼包**名称与 `/ibkit` 相同；灰字是 `game/kits.yml` 中的名称。内置礼包可关闭，不可删除。“价格：免费”指每次冷却免费一次；“免等待价格”是提前领取的费用。
+
+**谁能领取礼包。** “特权”按钮对应 LuckPerms 组：该组及更高组的玩家可领取，无需单独权限。“权限：-”是正常的：那是给你自建礼包的额外权限。全部礼包 — `ibeconomy.kit.all`。
+
+**礼包作为箱子奖品。** 整个礼包，无需特权和冷却。默认箱子已加入礼包和新特权；更新会应用到所有服务器，旧文件为 `backups/old-files/cases-templates.yml.before-1.5.4`；自定义名称的箱子不变。自己添加：
+
+```
+/ibcase addprize legendary epic 10 kit hero
+```
+
+<a id="server-site"></a>
+### 提示中的网站
+
+只需填写一次网址，它就会成为所有说明的第一行灰字、矿场与伐木场侧边栏的一行，以及红宝石不足时的“充值”链接。留空则不显示。要在某个菜单隐藏：在其文件写 `site: false`。
+
+```yaml
+# plugins/IBEconomy/config.yml
+server-site: "shop.example.com"
+site-show:
+  menus: true
+  zone-board: true
+```
+
+---
+
+<a id="tab-cmi-lp"></a>
+## 59. TAB、CMI 和 LuckPerms：该写在哪里
+
+需要安装 PlaceholderAPI。编辑前请备份文件。
+
+**TAB：昵称前显示特权，后面显示贴纸。** `plugins/TAB/groups.yml`
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%rel_ibeco_rank_prefix% "
+  tagprefix: "%rel_ibeco_rank_prefix% "
+  tabsuffix: "%rel_ibeco_sticker%"
+  tagsuffix: "%rel_ibeco_sticker%"
+```
+
+然后 `/tab reload`。`%rel_…%` 以观看者语言显示，仅在 TAB 有效。公会标签照旧，在旁边写 `%ibeco_clan_tag_%` 即可。聊天中使用不带 `rel_` 的版本。
+
+**CMI 聊天。** `plugins/CMI/Settings/Chat.yml`
+
+```yaml
+  GeneralFormat: '%ibeco_rank_prefix% {displayName}%ibeco_sticker%&7: &r{message}'
+```
+
+然后 `/cmi reload`。如果聊天由其他插件（如 LPC）绘制，请写入该插件的格式，而不是 CMI。
+
+**LuckPerms：十个特权，可直接粘贴到控制台。**
+
+在控制台输入时不带斜杠。命令（`/hat`、`/fly`、家）来自 CMI；EssentialsX 的权限名不同（`essentials.hat`、`essentials.fly`），组相同。
+
+```
+/lp creategroup vip
+/lp group vip permission set cmi.command.hat true
+/lp group vip permission set cmi.command.workbench true
+/lp group vip permission set cmi.command.ender true
+/lp group vip permission set cmi.command.sethome.2 true
+
+/lp creategroup vipplus
+/lp group vipplus parent add vip
+/lp group vipplus permission set cmi.command.feed true
+/lp group vipplus permission set cmi.command.dback true
+/lp group vipplus permission set cmi.command.sethome.3 true
+
+/lp creategroup premium
+/lp group premium parent add vipplus
+/lp group premium permission set cmi.command.fly true world=survival
+/lp group premium permission set cmi.colors.publicmessage.* true
+/lp group premium permission set cmi.command.sethome.4 true
+
+/lp creategroup deluxe
+/lp group deluxe parent add premium
+/lp group deluxe permission set cmi.command.pweather true
+/lp group deluxe permission set cmi.command.ptime true
+/lp group deluxe permission set cmi.command.sethome.5 true
+
+/lp creategroup legend
+/lp group legend parent add deluxe
+/lp group legend permission set cmi.command.glow true
+/lp group legend permission set cmi.command.sethome.6 true
+
+/lp creategroup ultra
+/lp group ultra parent add legend
+/lp group ultra permission set cmi.command.nick true
+/lp group ultra permission set cmi.fullserver.bypass true
+/lp group ultra permission set cmi.command.sethome.8 true
+
+/lp creategroup warden
+/lp group warden parent add ultra
+/lp group warden permission set cmi.command.sethome.10 true
+
+/lp creategroup dragon
+/lp group dragon parent add warden
+/lp group dragon permission set cmi.colors.nickname.* true
+/lp group dragon permission set cmi.command.sethome.12 true
+
+/lp creategroup thunder
+/lp group thunder parent add dragon
+/lp group thunder permission set cmi.command.sethome.15 true
+
+/lp creategroup absolute
+/lp group absolute parent add thunder
+/lp group absolute permission set cmi.command.sethome.20 true
+```
+
+不确定你的 CMI 版本权限名？游戏内输入 `/cmi checkperm hat`。领地、拍品、工资、职业和折扣无需命令：插件按组从 `game/ranks.yml` 读取。
+
+> [!WARNING]
+> 只在生存允许 `/fly`，否则无政府失去意义。LuckPerms 可只对一个世界授权：`/lp group premium permission set cmi.command.fly true world=survival`。`survival` 是你的世界文件夹名，请改成自己的。
+
+---
+
+<a id="v154-lists"></a>
+## 60. 1.5.4：全部命令、权限、占位符、动作和村民
+
+**命令**
+
+| | | |
+|---|---|---|
+| `/shop [category]` | 本地图商店 | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | 特权；自己的特性；自定义前缀 | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | 移除玩家前缀或进服消息 | `ibeconomy.ranks.admin` |
+| `/ibkit` | 礼包窗口 | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | 贴纸；取下 | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | 赠送贴纸包 | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | 收购商、出售窗口、自动出售 | `ibeconomy.buyer` |
+| `/storage [page]` | 个人仓库 | `ibeconomy.storage` |
+| `/smith` | 修理与附魔 | `ibeconomy.smith` |
+| `/drinks` | 带效果的饮品 | `ibeconomy.drinks` |
+| `/announce <text>` | 付费公告 | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | 排行榜窗口 | `ibeconomy.tops` |
+| `/helpers [name]` | 任务村民 | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | 整包出售；交易记录 | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | 礼包、规则、禁言 | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | 发放 3×3 工具 | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | 现成矿场或伐木场；重新查找树木 | `ibeconomy.mine.admin` |
+
+**其他权限**
+
+| | |
+|---|---|
+| `ibeconomy.kit.all` | 无需特权即可领取全部特权礼包 |
+| `ibeconomy.announce.color` | 公告中使用颜色 |
+| `ibeconomy.announce.bypass` | 公告无需等待 |
+| `ibeconomy.rank.<flag>` | 无特权单独给予一个特性，如 `ibeconomy.rank.trail` |
+
+**占位符（PlaceholderAPI）**
+
+| | |
+|---|---|
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | 特权：服务器语言（聊天）、玩家语言、观看者语言（TAB） |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | ID；星标 |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | 自定义前缀或空；有前缀显示前缀，否则显示特权 |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | 贴纸；没有则为空 |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`、`forest` 或空；地点名称 |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | 等级、进度条、百分比、经验和所需 |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | 本次收入、今日收入、距奖金（2/12） |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | 矿场：何时刷新、剩余百分比 |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | 玩家等级，任何地方可用 |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
+| `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | 信任等级、点数、今日剩余委托：miner、forester、farmer、fisher、hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | 玩家职业数、允许数、等级总和、服务器从业人数 |
+| `%ibeco_site%` | `server-site` 中的网址 |
+
+**按钮、全息图和村民的动作**
+
+菜单文件中：`[action] buyer`。全息按钮和任意全息图点击：
+
+```
+store · store:<category> · ranks · rankperks · kits · stickers · buyer · buyer:put · buyer:auto
+storage · smith · drinks · tops · tops:kills:week · helper · helper:miner
+rtp:anarchy_hub>anarchy · world:anarchy_hub|anarchy
+```
+
+```
+/ibholo create shop1 button store
+/ibholo set mytop click tops:kills:week
+```
+
+**现成村民**
+
+```
+/ibtrader create a1 resource-buyer
+/ibtrader create a2 storekeeper
+/ibtrader create a3 enchanter-smith
+/ibtrader create a4 bartender
+/ibtrader create a5 job-builder        (job-terraformer, job-weaponsmith, job-enchanter)
+/ibtrader create a6 quest-miner        (quest-forester, quest-farmer, quest-fisher, quest-hunter)
+```
+
+---
+
+<!-- /1.5.4 -->
 <p align="center"><a href="#contents">↑ 返回目录</a> · <a href="CONFIG.zh.md">配置指南</a> · <a href="README.zh.md">README</a></p>

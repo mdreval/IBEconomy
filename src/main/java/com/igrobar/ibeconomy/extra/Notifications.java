@@ -44,6 +44,9 @@ public final class Notifications extends Feature {
         if (!types.isEmpty() && !types.contains(type.name())) {
             return;
         }
+        if (type == TxType.JOB && this.plugin.extras().zones().quiet(uuid)) {
+            return; // шахта и лес пишут сами / the mine and the forest write themselves
+        }
         Player player = Bukkit.getPlayer(uuid);
         if (player == null) {
             return;

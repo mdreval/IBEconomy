@@ -1521,6 +1521,106 @@ public final class ConfigUpgrade {
         }
     }
 
+    /** К какой карте относится предмет: все его миры — одного вида; иначе null. / The map an item belongs to: all its worlds are of one kind, else null. */
+    private static String itemMap(List<String> worlds) {
+        String kind = null;
+        for (String world : worlds) {
+            String name = world.trim().toLowerCase(java.util.Locale.ROOT);
+            String one = name.contains("anarchy") ? "anarchy" : name.contains("survival") ? "survival" : Set.of("hub", "lobby", "spawn").contains(name) ? "hub" : null;
+            if (one == null || kind != null && !kind.equals(one)) {
+                return null;
+            }
+            kind = one;
+        }
+        return kind;
+    }
+
+    /**
+     * 1.5.4: предметы в руке. Предмет хаба открывает hub, Анархии — anarchy, Выживания — survival; вид и миры предмета не меняются.
+     * Нет предмета для хаба, Анархии или Выживания — добавляется. Предметы других карт не трогаются. Возвращает число правок.
+     * 1.5.4: the hand items. The hub's item opens hub, Anarchy's — anarchy, Survival's — survival; its look and worlds stay. No item for
+     * the hub, Anarchy or Survival — it is added. Items of other maps are not touched. Returns the number of changes.
+     */
+    public static int menuItems(File file) throws IOException {
+        List<String> lines = new ArrayList<>(Files.readAllLines(file.toPath(), StandardCharsets.UTF_8));
+        int[] body = body(lines, "menu-items");
+        if (body == null) {
+            return 0;
+        }
+        org.bukkit.configuration.ConfigurationSection items = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getConfigurationSection("menu-items.items");
+        Integer top = keys(lines, body[0], body[1]).get("items");
+        if (items == null || top == null || !blank(value(lines.get(top)))) {
+            return 0;
+        }
+        // на каждом наборе миров — один предмет меню: тот, что в 9-й ячейке, иначе первый / one menu item per set of worlds: slot 9, else the first
+        Map<String, String> chosen = new java.util.LinkedHashMap<>();
+        Map<String, String> kinds = new java.util.HashMap<>();
+        for (String id : items.getKeys(false)) {
+            String kind = items.isString(id + ".open") && !items.getString(id + ".open", "").isBlank() ? itemMap(items.getStringList(id + ".worlds")) : null;
+            if (kind == null) {
+                continue;
+            }
+            kinds.put(id, kind);
+            String worlds = new java.util.TreeSet<>(items.getStringList(id + ".worlds").stream().map(w -> w.toLowerCase(java.util.Locale.ROOT)).toList()).toString();
+            if (!chosen.containsKey(worlds) || items.getInt(id + ".slot", 8) == 8 && items.getInt(chosen.get(worlds) + ".slot", 8) != 8) {
+                chosen.put(worlds, id);
+            }
+        }
+        int changes = 0;
+        for (String id : chosen.values()) {
+            String kind = kinds.get(id);
+            if (kind.equalsIgnoreCase(items.getString(id + ".open"))) {
+                continue;
+            }
+            Integer line = keys(lines, top + 1, blockEnd(lines, top, body[1])).get(id);
+            if (line == null) {
+                continue;
+            }
+            for (int i = line; i < blockEnd(lines, line, body[1]); i++) {
+                String text = lines.get(i);
+                String next = i > line ? text.replaceFirst("^(\\s+open:\\s*)[^#]*?(\\s+#.*)?$", "$1" + kind + "$2") : text.replaceFirst("([{,]\\s*open:\\s*)[^,}]+", "$1" + kind);
+                if (!next.equals(text)) {
+                    lines.set(i, next);
+                    changes++;
+                    break;
+                }
+            }
+        }
+        // предмет главного меню открывает меню экономики / the main-menu item opens the economy menu
+        for (String id : items.getKeys(false)) {
+            Integer line = "main".equalsIgnoreCase(items.getString(id + ".open")) ? keys(lines, top + 1, blockEnd(lines, top, body[1])).get(id) : null;
+            for (int i = line == null ? 0 : line; line != null && i < blockEnd(lines, line, body[1]); i++) {
+                String next = lines.get(i).replaceFirst("(^\\s+|[{,]\\s*)open:(\\s*)[\"']?main[\"']?(?=\\s|,|}|$)", "$1action:$2menu")
+                        .replace("{t:cmx-main}", "{t:cmx-classic}").replace("{t:mi-lore-main}", "{t:cmx-lore-classic}");
+                if (!next.equals(lines.get(i))) {
+                    lines.set(i, next);
+                    changes++;
+                }
+            }
+        }
+        int level = childIndent(lines, top + 1, blockEnd(lines, top, body[1]));
+        String pad = " ".repeat(level < 0 ? 4 : level);
+        List<String> fresh = new ArrayList<>();
+        for (String kind : List.of("hub", "anarchy", "survival")) {
+            if (kinds.containsValue(kind) || items.contains(kind)) {
+                continue;
+            }
+            fresh.add(pad + kind + ":");
+            fresh.add(pad + "  worlds: [" + (kind.equals("hub") ? "hub, lobby, spawn" : kind.equals("anarchy") ? "anarchy" : "survival, survival1") + "]");
+            fresh.add(pad + "  slot: 8");
+            fresh.add(pad + "  material: NETHER_STAR");
+            fresh.add(pad + "  name: \"{t:cmx-title-" + kind + "}\"");
+            fresh.add(pad + "  lore: [\"{t:mi-lore-" + kind + "}\", \"\", \"{t:mi-click}\"]");
+            fresh.add(pad + "  open: " + kind);
+            changes++;
+        }
+        lines.addAll(top + 1, fresh);
+        if (changes > 0) {
+            write(file.toPath(), String.join("\n", lines) + "\n");
+        }
+        return changes;
+    }
+
     /** Начало пояснения про призы карт в cases-templates.yml. / The start of the note about per-map prizes. */
     static final String CASE_MAPS_NOTE = "# Свои призы на каждой карте (maps).";
 
@@ -1575,5 +1675,101 @@ public final class ConfigUpgrade {
             }
         }
         return String.join(nl, own);
+    }
+
+    /**
+     * 1.5.4: новые призы у стандартных кейсов — у всех, и если список правили (прежний файл остаётся копией); новые привилегии — в конец ranks.
+     * Кейсы со своими названиями, цены и вид не меняются. / New prizes of the stock cases for everyone, edited lists too (the old file is kept);
+     * new privileges after ranks. Cases with your own names, prices and looks stay.
+     */
+    public static String casePrizes(String text, String stock) {
+        String eol = text.contains("\r\n") ? "\r\n" : "\n";
+        java.util.List<String> lines = new java.util.ArrayList<>(java.util.List.of(text.replace("\r\n", "\n").split("\n", -1)));
+        java.util.List<String> fresh = java.util.List.of(stock.replace("\r\n", "\n").split("\n", -1));
+        boolean changed = false;
+        for (String id : java.util.List.of("daily", "common", "rare", "donate", "legendary")) {
+            int[] next = block(fresh, id, "rewards");
+            if (next == null) {
+                continue;
+            }
+            java.util.List<String> prizes = new java.util.ArrayList<>(fresh.subList(next[0], next[1]));
+            int[] own = block(lines, id, "rewards");
+            if (own != null) {
+                changed |= !lines.subList(own[0], own[1]).equals(prizes);
+                lines.subList(own[0], own[1]).clear();
+                lines.addAll(own[0], prizes);
+            }
+            // свои призы карт заслонили бы новые / a map's own prizes would hide the new ones
+            int[] maps = block(lines, id, "maps");
+            if (maps != null && maps[1] - maps[0] > 1) {
+                lines.subList(maps[0], maps[1]).clear();
+                lines.add(maps[0], "    maps: {}");
+                changed = true;
+            }
+        }
+        int ranks = lines.indexOf("ranks:");
+        int from = fresh.indexOf("  warden:");
+        if (ranks >= 0 && from > 0) {
+            int end = ranks + 1;
+            while (end < lines.size() && (lines.get(end).startsWith("  ") || lines.get(end).isBlank())) {
+                end++;
+            }
+            while (end > ranks + 1 && lines.get(end - 1).isBlank()) {
+                end--;
+            }
+            java.util.List<String> add = new java.util.ArrayList<>();
+            for (int i = from; i < fresh.size() && fresh.get(i).startsWith("  "); i += 5) {
+                if (!lines.subList(ranks, end).contains(fresh.get(i))) {
+                    add.addAll(fresh.subList(i, i + 5));
+                }
+            }
+            changed |= !add.isEmpty();
+            lines.addAll(end, add);
+        }
+        return changed ? String.join(eol, lines) : text;
+    }
+
+    /** Строки настройки кейса вместе с вложенными: [с, до). / The lines of a case's setting with the nested ones. */
+    private static int[] block(java.util.List<String> lines, String id, String key) {
+        int at = lines.indexOf("cases:");
+        if (at < 0) {
+            return null;
+        }
+        do {
+            at++;
+        } while (at < lines.size() && !lines.get(at).stripTrailing().matches("  [\"']?" + id + "[\"']?:"));
+        for (at++; at < lines.size(); at++) {
+            String line = lines.get(at);
+            if (line.matches("( {0,2})[^\\s#].*")) {
+                return null;
+            }
+            if (line.startsWith("    " + key + ":")) {
+                int to = at + 1;
+                while (to < lines.size() && (lines.get(to).matches("    ( |-).*"))) {
+                    to++;
+                }
+                return new int[] {at, to};
+            }
+        }
+        return null;
+    }
+
+    /** 1.5.4: NPC-скупщик сразу открывает окно для вещей (заготовка из ранних сборок 1.5.4). / The buyer NPC opens the window at once. */
+    public static String buyerWindow(String text) {
+        return text.replaceAll("(?m)^(\\s+action: )[\"']?buyer[\"']?([ \\t]*(?:#.*)?\\r?)$", "$1buyer:put$2");
+    }
+
+    /** 1.5.4: обычная элитра в магазине Выживания: только «Снаряжение», за монеты. / The plain elytra of the Survival shop: only Gear, for coins. */
+    public static String survivalElytra(String text) {
+        int from = text.indexOf("\n  survival:");
+        if (from < 0) {
+            return text;
+        }
+        java.util.regex.Matcher next = java.util.regex.Pattern.compile("\\n  [A-Za-z0-9_-]+:").matcher(text);
+        int to = next.find(from + 5) ? next.start() : text.length();
+        String shop = text.substring(from, to)
+                .replace("elytra-plain: {slot: 23, item: ELYTRA, color: yellow, price: 300, currency: rubies}", "elytra-plain: {slot: 23, item: ELYTRA, color: yellow, price: 10000}")
+                .replace("\n        prices: {ELYTRA: 0, MACE: 0,", "\n        remove: [ELYTRA]\n        prices: {MACE: 0,");
+        return text.substring(0, from) + shop + text.substring(to);
     }
 }

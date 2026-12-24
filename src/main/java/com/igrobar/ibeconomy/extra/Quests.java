@@ -347,7 +347,10 @@ public final class Quests extends Feature {
         }
         if (this.plugin.extras().pass() != null && this.plugin.extras().pass().enabled()) {
             menu.set(35, Menu.item(Material.NETHER_STAR, this.plugin.lang().get(player, "q-open-pass"), List.of()),
-                    click -> this.plugin.extras().pass().open(click.player(), group, 0));
+                    click -> {
+                        this.plugin.extras().mainMenu().cameFrom(click.player(), "act:quests:" + group);
+                        this.plugin.extras().pass().open(click.player(), group, 0);
+                    });
         }
         menu.open(player);
     }

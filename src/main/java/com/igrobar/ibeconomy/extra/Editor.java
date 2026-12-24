@@ -241,20 +241,73 @@ public final class Editor {
         for (String id : traders.ids()) {
             // торговцы на заготовке правятся вместе с ней / traders linked to a preset are edited with it
             Traders.Trader trader = traders.get(id);
-            if (trader != null && trader.mode.equals("shop") && trader.shop.isEmpty()) {
-                keys.add(new String[] {id, ""});
+            // 1.5.4: видны все поставленные — их можно удалить / every placed one is shown — it can be deleted here
+            if (trader != null) {
+                keys.add(new String[] {id, trader.mode.equals("shop") && trader.shop.isEmpty() ? "" : "n"});
             }
         }
         int at = page(page, keys.size());
         Menu menu = this.list(player, this.text(player, "ed-traders"), at, pages(keys.size()), next -> this.traders(player, next), this::open);
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < keys.size(); i++) {
             String[] key = keys.get(at * Auction.INNER.length + i);
-            boolean preset = !key[1].isEmpty();
+            boolean preset = key[1].equals("p");
+            if (key[1].equals("n")) {
+                Traders.Trader npc = traders.get(key[0]);
+                if (npc != null) {
+                    menu.set(Auction.INNER[i], Menu.item(Material.PLAYER_HEAD, traders.nameIn(key[0], false, player), this.npcLore(player, npc)), click -> this.npc(click.player(), key[0], page));
+                }
+                continue;
+            }
             List<Traders.Offer> offers = traders.offersOf(key[0], preset);
-            menu.set(Auction.INNER[i], Menu.item(preset ? Material.EMERALD : Material.VILLAGER_SPAWN_EGG, Text.color("&e") + key[0],
-                    this.lines(player, preset ? "ed-preset-lore" : "ed-trader-lore", "%count%", String.valueOf(offers.size()))),
+            List<String> about = new ArrayList<>(this.lines(player, preset ? "ed-preset-lore" : "ed-trader-lore", "%count%", String.valueOf(offers.size())));
+            about.addAll(1, this.lines(player, "ed-id", "%id%", key[0]));
+            menu.set(Auction.INNER[i], Menu.item(preset ? Material.EMERALD : Material.VILLAGER_SPAWN_EGG, traders.nameIn(key[0], preset, player), about),
                     click -> this.offers(click.player(), key[0], preset, 0));
         }
+        menu.open(player);
+    }
+
+    private List<String> npcLore(Player player, Traders.Trader npc) {
+        List<String> lore = new ArrayList<>(this.lines(player, "ed-npc-lore", "%what%", npc.shop.isEmpty() ? npc.action.isEmpty() ? npc.mode : npc.action
+                : Text.strip(this.plugin.extras().traders().nameIn(npc.shop, true, player)), "%where%", where(npc)));
+        lore.addAll(Math.min(2, lore.size()), this.lines(player, "ed-id", "%id%", npc.id));
+        return lore;
+    }
+
+    private static String where(Traders.Trader trader) {
+        org.bukkit.Location at = trader.location;
+        return at == null || at.getWorld() == null ? "-" : at.getWorld().getName() + " " + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ();
+    }
+
+    /** 1.5.4: удалить поставленного торговца — Shift+клик. / Delete a placed trader with Shift+click. */
+    private void deleteButton(Player player, Menu menu, int slot, String id) {
+        Traders.Trader trader = this.plugin.extras().traders().get(id);
+        if (trader == null) {
+            return;
+        }
+        menu.set(slot, Menu.item(Material.LAVA_BUCKET, this.text(player, "ed-trader-delete"), this.lines(player, "ed-trader-delete-lore", "%where%", where(trader))), click -> {
+            if (click.shift() && this.plugin.extras().traders().delete(id)) {
+                this.plugin.lang().send(click.player(), "trader-deleted", "%name%", id);
+                this.traders(click.player(), 0);
+            }
+        });
+    }
+
+    /** 1.5.4: житель с общим магазином или действием. / A villager with a shared shop or an action. */
+    private void npc(Player player, String id, int page) {
+        Traders traders = this.plugin.extras().traders();
+        Traders.Trader trader = traders.get(id);
+        if (trader == null) {
+            this.traders(player, 0);
+            return;
+        }
+        Menu menu = new Menu(3, Menu.fit(this.text(player, "ed-offers-title", "%name%", Text.strip(traders.nameIn(id, false, player))))).framed();
+        if (!trader.shop.isEmpty() && traders.offersOf(trader.shop, true) != null) {
+            menu.set(11, Menu.item(Material.EMERALD, this.text(player, "ed-npc-shop", "%name%", Text.strip(traders.nameIn(trader.shop, true, player))), this.lines(player, "ed-npc-shop-lore")),
+                    click -> this.offers(click.player(), trader.shop, true, 0));
+        }
+        this.deleteButton(player, menu, 15, id);
+        menu.set(18, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.traders(click.player(), page));
         menu.open(player);
     }
 
@@ -266,7 +319,7 @@ public final class Editor {
             return;
         }
         int at = page(page, offers.size());
-        Menu menu = this.list(player, this.text(player, "ed-offers-title", "%name%", id), at, pages(offers.size()),
+        Menu menu = this.list(player, Menu.fit(this.text(player, "ed-offers-title", "%name%", Text.strip(traders.nameIn(id, preset, player)))), at, pages(offers.size()),
                 next -> this.offers(player, id, preset, next), who -> this.traders(who, 0));
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < offers.size(); i++) {
             Traders.Offer offer = offers.get(at * Auction.INNER.length + i);
@@ -279,6 +332,11 @@ public final class Editor {
                     this.offer(click.player(), id, preset, offer, at);
                 }
             });
+        }
+        if (preset) {
+            menu.set(6, Menu.item(Material.SHIELD, this.text(player, "ed-trader-stock"), this.lines(player, "ed-trader-stock-lore")), null);
+        } else {
+            this.deleteButton(player, menu, 6, id);
         }
         menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-add-hand-lore")), click -> {
             ItemStack hand = click.player().getInventory().getItemInMainHand();
@@ -385,9 +443,8 @@ public final class Editor {
             String id = ids.get(at * Auction.INNER.length + i);
             ConfigurationSection kit = kits.kit(id);
             ConfigurationSection items = kit.getConfigurationSection("items");
-            menu.set(Auction.INNER[i], Menu.item(kit.getBoolean("enabled", true) ? Material.CHEST : Material.GRAY_DYE, Text.color("&e") + id,
-                    this.lines(player, "ed-kit-lore", "%count%", String.valueOf(items == null ? 0 : items.getKeys(false).size()),
-                            "%price%", kit.getString("price", "0"), "%hours%", kit.getString("repeat-hours", "0"))), click -> this.kit(click.player(), id));
+            menu.set(Auction.INNER[i], Menu.item(kit.getBoolean("enabled", true) ? kits.iconOf(id) : Material.GRAY_DYE, kits.nameIn(id, this.plugin.lang().languageOf(player)),
+                    this.kitLore(player, kit, items == null ? 0 : items.getKeys(false).size())), click -> this.kit(click.player(), id));
         }
         menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-kit-new"), this.lines(player, "ed-kit-new-lore")), click -> this.ask(click.player(), "ed-ask-text", input -> {
             String id = input.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_");
@@ -404,6 +461,38 @@ public final class Editor {
             this.kit(player, id);
         }));
         menu.open(player);
+    }
+
+    /** 1.5.4: цена словами: «бесплатно» или «90 ♦». / The price in words. */
+    private String money(Player player, ConfigurationSection kit, String price, String currency) {
+        double value = kit.getDouble(price, 0);
+        if (value <= 0) {
+            return this.text(player, "ed-kit-price-free");
+        }
+        String id = kit.getString(currency, "");
+        com.igrobar.ibeconomy.currency.Currency money = id == null || id.isBlank() ? null : this.plugin.service().currencyManager().get(id);
+        money = money == null ? this.plugin.service().currencyManager().primary() : money;
+        return Text.color("&f") + money.format(BigDecimal.valueOf(value));
+    }
+
+    private List<String> kitLore(Player player, ConfigurationSection kit, int count) {
+        List<String> lore = new ArrayList<>(this.lines(player, "ed-kit-lore", "%count%", String.valueOf(count),
+                "%price%", this.money(player, kit, "price", "currency"), "%hours%", kit.getString("repeat-hours", "0")));
+        List<String> more = new ArrayList<>();
+        if (kit.getDouble("instant-price", 0) > 0) {
+            more.addAll(this.lines(player, "ed-kit-line-instant", "%price%", this.money(player, kit, "instant-price", "instant-currency")));
+        }
+        String rank = kit.getString("rank", "");
+        if (rank != null && !rank.isBlank()) {
+            String name = this.text(player, "rank-" + rank);
+            more.addAll(this.lines(player, "ed-kit-line-rank", "%rank%", this.text(player, "ed-kit-rank-up", "%rank%", name.startsWith("rank-") ? rank : name)));
+        }
+        if (this.plugin.extras().joinKits().stock(kit.getName())) {
+            more.addAll(this.lines(player, "ed-kit-line-stock"));
+        }
+        more.addAll(this.lines(player, "ed-id", "%id%", kit.getName()));
+        lore.addAll(Math.min(3, lore.size()), more);
+        return lore;
     }
 
     private void toggle(Player player, Menu menu, int slot, ConfigurationSection kit, String key, boolean fallback, String title) {
@@ -423,7 +512,7 @@ public final class Editor {
             this.kits(player, 0);
             return;
         }
-        Menu menu = new Menu(6, this.text(player, "ed-offers-title", "%name%", id));
+        Menu menu = new Menu(6, Menu.fit(this.text(player, "ed-offers-title", "%name%", Text.strip(kits.nameIn(id, this.plugin.lang().languageOf(player))))));
         ConfigurationSection items = kit.getConfigurationSection("items");
         int slot = 0;
         if (items != null) {
@@ -467,7 +556,7 @@ public final class Editor {
             kits.store();
             this.kit(player, id);
         };
-        menu.set(41, Menu.item(Material.GOLD_INGOT, this.text(player, "ed-kit-price", "%value%", kit.getString("price", "0") + " " + kit.getString("currency", "")),
+        menu.set(41, Menu.item(Material.GOLD_INGOT, this.text(player, "ed-kit-price", "%value%", this.money(player, kit, "price", "currency")),
                 this.lines(player, "ed-kit-price-lore")), click -> this.ask(player, "ed-ask-cost", input -> {
             CommandCosts.Cost cost = this.plugin.extras().commandCosts().parse(input);
             if (cost == null) {
@@ -475,6 +564,20 @@ public final class Editor {
             } else {
                 kit.set("price", cost.amount().doubleValue());
                 kit.set("currency", input.contains(" ") ? cost.currency().id() : null);
+            }
+            again.run();
+        }));
+        menu.set(40, Menu.item(Material.EMERALD, this.text(player, "ed-kit-instant", "%value%", kit.getDouble("instant-price", 0) > 0 ? this.money(player, kit, "instant-price", "instant-currency") : "-"),
+                this.lines(player, "ed-kit-instant-lore")), click -> this.ask(player, "ed-ask-cost", input -> {
+            CommandCosts.Cost cost = this.plugin.extras().commandCosts().parse(input);
+            if (cost != null) {
+                kit.set("instant-price", cost.amount().doubleValue());
+                kit.set("instant-currency", cost.currency().id());
+            } else if (input.trim().equals("0")) {
+                kit.set("instant-price", null);
+                kit.set("instant-currency", null);
+            } else {
+                this.plugin.lang().send(player, "invalid-amount", "%input%", input);
             }
             again.run();
         }));
@@ -487,9 +590,22 @@ public final class Editor {
                     }
                     again.run();
                 }, "%now%", kit.getString("repeat-hours", "0")));
+        // 1.5.4: привилегия (группа LuckPerms), с которой кит доступен / the privilege (LuckPerms group) the kit comes with
+        Ranks ranks = this.plugin.extras().ranks();
+        String wanted = kit.getString("rank", "") == null ? "" : kit.getString("rank", "");
+        Ranks.Rank rank = ranks.all().stream().filter(one -> one.id().equalsIgnoreCase(wanted) || one.group().equalsIgnoreCase(wanted)).findFirst().orElse(null);
+        String rankName = wanted.isBlank() ? this.text(player, "ed-kit-rank-all") : this.text(player, "ed-kit-rank-up", "%rank%",
+                rank == null ? wanted : Text.strip(ranks.nameOf(rank, this.plugin.lang().languageOf(player))) + " (" + rank.group() + ")");
+        menu.set(44, Menu.item(rank == null ? Material.GOLDEN_HELMET : rank.icon(), this.text(player, "ed-kit-rank", "%value%", rankName),
+                this.lines(player, "ed-kit-rank-lore")), click -> {
+            List<Ranks.Rank> all = new ArrayList<>(ranks.all());
+            int next = rank == null ? 0 : all.indexOf(rank) + 1;
+            kit.set("rank", click.right() || next >= all.size() ? null : all.get(next).id());
+            again.run();
+        });
         String permission = kit.getString("permission", "");
         menu.set(43, Menu.item(Material.NAME_TAG, this.text(player, "ed-permission", "%value%", permission == null || permission.isEmpty() ? "-" : permission),
-                this.lines(player, "ed-permission-lore")), click -> {
+                this.lines(player, "ed-kit-permission-lore")), click -> {
             if (click.right()) {
                 kit.set("permission", "");
                 again.run();
@@ -525,6 +641,11 @@ public final class Editor {
             }
             again.run();
         });
+        if (kits.stock(id)) {
+            menu.set(53, Menu.item(Material.SHIELD, this.text(player, "ed-kit-stock"), this.lines(player, "ed-kit-stock-lore")), null);
+            menu.open(player);
+            return;
+        }
         menu.set(53, Menu.item(Material.LAVA_BUCKET, this.text(player, "ed-delete"), this.lines(player, "ed-delete-lore")), click -> {
             if (click.shift()) {
                 kits.delete(id);
@@ -639,6 +760,10 @@ public final class Editor {
     List<Feature> switches() {
         List<Feature> all = new ArrayList<>();
         for (Feature feature : this.plugin.extras().all()) {
+            if (feature.ownFile() != null) {
+                all.add(feature); // 1.5.4: выключатель в своём файле / the switch is in its own file
+                continue;
+            }
             if (this.plugin.getConfig().isConfigurationSection(feature.path()) && this.plugin.getConfig().isBoolean(feature.path() + ".enabled")) {
                 all.add(feature);
                 if (feature.path().equals("private-blocks")) {
@@ -779,6 +904,19 @@ public final class Editor {
             case "inactive-tax" -> "COBWEB";
             case "income-tax" -> "SHEARS";
             case "insurance" -> "TOTEM_OF_UNDYING";
+            case "server-shop" -> "BARREL";
+            case "ranks" -> "DIAMOND";
+            case "stickers" -> "NAME_TAG";
+            case "zones" -> "OAK_LOG";
+            case "buyer" -> "HOPPER";
+            case "win-screen" -> "FIREWORK_ROCKET";
+            case "tops-menu" -> "FEATHER";
+            case "quest-npcs" -> "WRITABLE_BOOK";
+            case "personal-storage" -> "ENDER_CHEST";
+            case "smith" -> "ANVIL";
+            case "announce" -> "BELL";
+            case "drinks" -> "HONEY_BOTTLE";
+            case "big-tools" -> "NETHERITE_PICKAXE";
             case "jobs" -> "IRON_PICKAXE";
             case "join-kits" -> "BUNDLE";
             case "auction.live" -> "BELL";
@@ -865,7 +1003,8 @@ public final class Editor {
             boolean on = feature.enabled();
             List<String> path = new ArrayList<>(List.of(feature.path().split("\\.")));
             path.add("enabled");
-            if (this.write(player, "config.yml", String.valueOf(!on), path.toArray(new String[0]))) {
+            boolean own = feature.ownFile() != null;
+            if (this.write(player, own ? feature.ownFile() : "config.yml", String.valueOf(!on), own ? new String[] {"enabled"} : path.toArray(new String[0]))) {
                 this.plugin.audit(player.getName() + " turned " + feature.path() + (on ? " off" : " on"));
                 this.plugin.reload();
             }

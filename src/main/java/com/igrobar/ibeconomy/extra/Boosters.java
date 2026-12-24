@@ -286,9 +286,9 @@ public final class Boosters extends Feature {
             Currency currency = this.currency(kind.currency().isBlank() ? null : kind.currency());
             List<String> lore = new ArrayList<>();
             lore.add(this.plugin.lang().get(player, "booster-lore-multiplier", "%multiplier%", format(kind.multiplier())));
-            lore.add(this.plugin.lang().get(player, "booster-lore-time", "%time%", duration(kind.minutes() * 60_000L)));
+            lore.add(this.plugin.lang().get(player, "booster-lore-time", "%time%", Look.time(this.plugin, player, kind.minutes() * 60_000L)));
             lore.add(this.plugin.lang().get(player, kind.global() ? "booster-lore-global" : "booster-lore-personal"));
-            lore.add(this.plugin.lang().get(player, "booster-lore-applies", "%list%", String.join(", ", this.config.getStringList("applies-to"))));
+            lore.add(this.plugin.lang().get(player, "booster-lore-applies", "%list%", String.join(", ", this.config.getStringList("applies-to").stream().map(type -> { String text = this.plugin.lang().get(player, "booster-type-" + type.toLowerCase(java.util.Locale.ROOT)); return text.startsWith("booster-type-") ? type : text; }).toList())));
             lore.add("");
             lore.add(this.plugin.lang().get(player, "booster-lore-price", "%price%", currency.format(currency.scale(kind.price()))));
             lore.add(this.plugin.lang().get(player, "booster-lore-click"));

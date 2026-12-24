@@ -1,0 +1,20 @@
+# ============================================================================
+#  IB Economy 1.5.4 — окно топов /tops / the tops window /tops                                  (game/tops.yml)
+# ============================================================================
+#  Деньги, заработок, убийства, время в игре и кланы в одном окне. Кнопками переключаются период и карта, внизу — своё место.
+#  Открыть: /tops, сразу нужный: /tops kills week. Кнопка меню или голограмма: действие tops, tops:kills, tops:kills:week
+#  Money, earnings, kills, play time and clans in one window. Buttons switch the period and the map, the player's own place is at the bottom.
+#  Open: /tops, a certain one: /tops kills week. A menu button or a hologram: the action tops, tops:kills, tops:kills:week
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: tops
+aliases: [stats]
+
+# Какие топы показывать (порядок в списке не важен): money, earned, kills, online, clans. Уберите лишний — вкладки не будет.
+# Which tops: money, earned, kills, online, clans. Remove one — no such tab.
+kinds: [money, earned, kills, online, clans]
+
+# Карты, которых нет в списке (группы из world-groups). Впишите свои хабы. / Maps not in the list (groups from world-groups). Put your hubs here.
+skip-maps: [hub, lobby, spawn]

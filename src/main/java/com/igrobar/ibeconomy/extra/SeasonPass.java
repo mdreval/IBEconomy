@@ -292,6 +292,7 @@ public final class SeasonPass extends Feature {
         lore.addAll(List.of(this.plugin.lang().get(player, "pass-how").split("\n")));
         menu.set(31, Menu.item(Material.EXPERIENCE_BOTTLE, this.plugin.lang().get(player, "pass-xp", "%xp%", String.valueOf(xp)), lore), click -> {
             if (this.plugin.extras().quests().enabled()) {
+                this.plugin.extras().mainMenu().cameFrom(click.player(), scope.isEmpty() ? "act:pass" : "act:pass:" + scope);
                 this.plugin.extras().quests().open(click.player(), scope.isEmpty() ? null : scope);
             }
         });

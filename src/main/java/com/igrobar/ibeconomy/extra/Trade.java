@@ -148,23 +148,27 @@ public final class Trade extends Feature implements Listener {
                 }
                 BigDecimal value = Money.parse(step);
                 String name = "§a+" + (value == null ? step : this.currency.format(this.currency.scale(value)));
-                this.inventory.setItem(LEFT_ADD[i], Menu.item(Material.GOLD_NUGGET, name, List.of(lang.get(this.left, "trade-add-lore"))));
-                this.inventory.setItem(RIGHT_ADD[i], Menu.item(Material.GOLD_NUGGET, name, List.of(lang.get(this.right, "trade-add-lore"))));
+                this.inventory.setItem(LEFT_ADD[i], button(Material.GOLD_NUGGET, name, List.of(lang.get(this.left, "trade-add-lore"))));
+                this.inventory.setItem(RIGHT_ADD[i], button(Material.GOLD_NUGGET, name, List.of(lang.get(this.right, "trade-add-lore"))));
             }
-            this.inventory.setItem(LEFT_CUSTOM, Menu.item(Material.NAME_TAG, lang.get(this.left, "trade-custom"), List.of(lang.get(this.left, "paymenu-custom-lore"))));
-            this.inventory.setItem(RIGHT_CUSTOM, Menu.item(Material.NAME_TAG, lang.get(this.right, "trade-custom"), List.of(lang.get(this.right, "paymenu-custom-lore"))));
-            this.inventory.setItem(LEFT_MONEY, Menu.item(Material.GOLD_INGOT, lang.get(this.left, "trade-money", "%player%", this.left.getName(),
+            this.inventory.setItem(LEFT_CUSTOM, button(Material.NAME_TAG, lang.get(this.left, "trade-custom"), List.of(lang.get(this.left, "paymenu-custom-lore"))));
+            this.inventory.setItem(RIGHT_CUSTOM, button(Material.NAME_TAG, lang.get(this.right, "trade-custom"), List.of(lang.get(this.right, "paymenu-custom-lore"))));
+            this.inventory.setItem(LEFT_MONEY, button(Material.GOLD_INGOT, lang.get(this.left, "trade-money", "%player%", this.left.getName(),
                     "%amount%", this.currency.format(this.leftMoney)), List.of(lang.get(this.left, "trade-money-lore"))));
-            this.inventory.setItem(RIGHT_MONEY, Menu.item(Material.GOLD_INGOT, lang.get(this.right, "trade-money", "%player%", this.right.getName(),
+            this.inventory.setItem(RIGHT_MONEY, button(Material.GOLD_INGOT, lang.get(this.right, "trade-money", "%player%", this.right.getName(),
                     "%amount%", this.currency.format(this.rightMoney)), List.of(lang.get(this.right, "trade-money-lore"))));
             this.inventory.setItem(LEFT_OK, okItem(this.left, this.leftOk));
             this.inventory.setItem(RIGHT_OK, okItem(this.right, this.rightOk));
-            this.inventory.setItem(CANCEL, Menu.item(Material.BARRIER, lang.get(this.left, "trade-cancel"), List.of()));
+            this.inventory.setItem(CANCEL, button(Material.BARRIER, lang.get(this.left, "trade-cancel"), List.of()));
+        }
+
+        private static ItemStack button(Material material, String name, List<String> lore) {
+            return Look.signed(Menu.item(material, name, lore));
         }
 
         private ItemStack okItem(Player owner, boolean ok) {
             var lang = Trade.this.plugin.lang();
-            return Menu.item(ok ? Material.LIME_WOOL : Material.RED_WOOL,
+            return button(ok ? Material.LIME_WOOL : Material.RED_WOOL,
                     lang.get(owner, ok ? "trade-ready" : "trade-not-ready", "%player%", owner.getName()),
                     List.of(lang.get(owner, "trade-ready-lore")));
         }

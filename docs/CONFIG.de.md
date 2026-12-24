@@ -33,6 +33,7 @@ Jede Einstellung des Plugins, Abschnitt für Abschnitt, in einfachen Worten. Zur
 - [Wirtschafts-Events](#economy-events)
 - [Hauptmenü](#main-menu)
 - [Neu in 1.5.0: Kaufgesuche, Börse, Läden, Verkaufstruhe, kostenpflichtige Befehle, Stimmen](#v150)
+- [Neu in 1.5.4: Einstellungen in eigenen Dateien](#v154)
 - [Shop-Aktionen und /sell-Preise](#promotions)
 - [Währungsdateien](#currency-files)
 - [shops/prices.yml und shops/shop.yml](#prices-and-shop)
@@ -505,6 +506,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `join-message.head.wait-seconds` | `5` | Wie viele Sekunden vor der Begrüßung auf den Skin gewartet wird (Skin-Plugins setzen ihn 1–3 s nach dem Betreten). 1.4.5. |
 | `join-message.maps` | `[]` | Gezeigte Karten (leer — alle). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Nie gezeigt. |
+| `join-message.chat-width` | `320` | Chatbreite in Pixeln: eine längere Zeile der Begrüßung bricht um und bleibt neben dem Kopf. |
 | `join-message.hide-empty-maps` | `false` | Karten ohne Guthaben überspringen. |
 | `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | Welche Zeilen gezeigt werden. |
 | `join-message.buttons.bank / daily / history` | `/bank`, `/daily`, `/history` | Button-Befehle (leer — kein Button). |
@@ -520,7 +522,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `update-check.source` | `auto` | `auto` — Spigot, dann GitHub; `spigot`; `github`. |
 | `update-check.github-fallback` | `true` | GitHub nutzen, wenn Spigot nicht antwortet. |
 | `update-check.spigot-resource-id` | `141083` | Plugin-Seite auf Spigot. |
-| `metrics` | `true` | Anonyme [bStats](https://bstats.org)-Statistik: Anzahl der Server, Spieler online, Versionen, Land, Speicherart, Anzahl der Währungen, ob Hologramme, Händler und Netzwerk an sind. Keine IPs, Servernamen, Spieler oder Geld. Auch aus mit `enabled: false` in `plugins/bStats/config.yml`. |
+| `metrics` | `true` | Anonyme [bStats](https://bstats.org)-Statistik: Anzahl der Server, Spieler online, Versionen, Land. Seit 1.5.4 auch: in dieser Woche genutzte Funktionen, was aus- oder eingeschaltet ist, Sprache, Anzahl der Karten und Währungen, Speicherart, Nachbar-Plugins, Gesamtzahl der Spieler, Clans, Hologramme, Händler und Vorgänge. Nur Zahlen und Funktionsnamen: keine IPs, Spielernamen, Namen von Server, Karten oder Währungen, keine Geldbeträge. Aus: `false` hier oder `enabled: false` in `plugins/bStats/config.yml`. |
 
 <a id="command-names"></a>
 ## Befehlsnamen
@@ -783,7 +785,7 @@ Eigene Händler ohne andere Plugins: `/ibtrader create <id> [Vorlage|Mob]`. Hän
 | `traders.enabled` | `true` | An/aus. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Admin-Befehl. |
 | `traders.look-at-players` | `true` | Neue Händler drehen sich zum nächsten Spieler. |
-| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: einen Händler per Menü-Button (`trader:ore-buyer`) öffnen, ohne zum NPC zu gehen — nur mit dieser Berechtigung (oder `…remote.<Laden>`). `""` — jeder. NPCs und Hologramme brauchen keine. |
+| `traders.remote-permission` | `""` | **Aus dem Menü — für alle (1.5.4).** Jeder öffnet einen Händler per Menü-Button (`trader:ore-buyer`), ohne zum NPC zu gehen. Nur für Ränge? Trage in `config.yml` ein: `traders.remote-permission: "ibeconomy.trader.remote"` (ein Laden: `ibeconomy.trader.remote.ore-buyer`) und gib es der Gruppe. Linksklick kauft, Rechtsklick verkauft. |
 | `traders.animations` | `true` | Animierter Name über dem Kopf. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animation des Namens (`none` — unbewegt). |
 | `traders.label-background` | `"#90101018"` | Hintergrund des Namens (`#AARRGGBB`, `none`). |
@@ -988,8 +990,8 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu.columns` | `2` | Tasten pro Reihe im Fenster (1-4). |
 | `menu.button-width` | `150` | Tastenbreite im Fenster. |
 | `menu.hide-unavailable` | `true` | Tasten ausgeschalteter Funktionen ausblenden. |
-| `menu.home-button` | `true` | Unten in den Funktionsmenüs: **zurück** dorthin, woher der Spieler kam (Wirtschaftsmenü, eigenes Menü, **Admin**-Bereich), und **≡ Hauptmenü**. Per Befehl oder Hologramm geöffnet — zurück führt ins Wirtschaftsmenü. |
-| `menu.home-menu` | `main` | Wohin „≡ Hauptmenü“ führt: ein eigenes Menü aus `menus/` (`main` — `/ibm`); `""` oder kein solches Menü — `/ibmenu`. Der Knopf `main-menu` in `menu.buttons` öffnet es aus `/ibmenu`. 1.4.5. |
+| `menu.home-button` | `true` | „Zurück“ unten im Fenster: ins vorige Fenster; `false` — kein Knopf |
+| `menu.home-menu` | `""` | Eigenes „Hauptmenü" aus `menus/` (Dateiname ohne `.yml`) für Karten ohne eigenes Menü (`hand-item: true`). `""` — Wirtschaftsmenü |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Welt für `[action] hub`, wenn es keinen `/hub`-Befehl gibt (Groß-/Kleinschreibung egal). `hub-use-command: false` — immer in diese Welt. 1.4.5. |
 | `menu.dialog-screens` | `true` | Fenster auch für Funktionen (1.21.6+): Bank, Festgeld, Umtausch, Lotterie, Versicherung, Kopfgelder, Gemeinschaftskonten, Ziele, tägliche Belohnung, Top. `false` — alte Truhenmenüs und Chat. |
 | `menu.clan-dialogs` | `true` | Clans: Beträge, Name, Tag und Beschreibung werden in einem Fenster eingegeben (1.21.6+). `false` — im Chat. Die Clan-Menüs selbst sind immer Truhen. |
@@ -1033,7 +1035,7 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | EP bis zur Stufe = xp-base × Stufe^xp-power; EP je 1 Lohn. |
 | `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Lohn über der Hotbar; Karten ohne Lohn. |
 | `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Kein Lohn für gesetzte Blöcke und Spawner-Mobs. |
-| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place: {KEY: Lohn}, level-commands: {N: [...]}. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher, builder, terraformer, weaponsmith, enchanter` | name, description, icon, permission, break / harvest / kill / fish / place: {KEY: Lohn}, level-commands: {N: [...]}. |
 
 <a id="boosters"></a>
 ## Booster (1.4.5)
@@ -1079,7 +1081,7 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Slot danach wählen (-1 — nicht); Verzögerung. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nicht wegwerfbar; Linksklick öffnet auch; Klick im Inventar öffnet. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Alte ItemJoin-Gegenstände ersetzen; Modi ohne Gegenstände. |
-| `menu-items.items.<id>` | `hub, main` | worlds ("*" — andere), except-worlds, slot, material, name, lore, glow, model-data, open (Menü) oder action, permission. |
+| `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — andere), except-worlds, slot, material, name, lore, glow, model-data, open (Menü) oder action, permission. |
 
 <a id="join-kits"></a>
 ## Kits: beim Betreten, per Befehl und per Klick (1.4.6–1.4.7)
@@ -1209,13 +1211,50 @@ Rabatte addieren sich nicht: es gilt der größte aus Aktion, Artikel des Tages,
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Währung (leer — Hauptwährung); wie viel jeder behält; Warnungen, Minuten vorher. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Preise nach Platz: `money`, `currency`, `items`, `commands`, `text`. |
 | `auction.group-items` · `donation-market.group-items` | `true` | Jedes Item einmal mit Fenster aller Angebote (`true`) oder alle Angebote gemischt (`false`). [→](GUIDE.de.md#donation-market) |
-| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Spendenmarkt: an/aus, Befehl, Währungen, gesperrte Karten, Laufzeit, Gebühr, Steuer und Limits nach Rechten, Preisgrenzen, Ansagen. [→](GUIDE.de.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub, survival] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Spendenmarkt: an/aus, Befehl, Währungen, gesperrte Karten, Laufzeit, Gebühr, Steuer und Limits nach Rechten, Preisgrenzen, Ansagen. [→](GUIDE.de.md#donation-market) |
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top-Kills und Spielzeit: an/aus, Befehle, Karten ohne Zählung, Plätze im Chat, Minuten bis zum selben Opfer, gleiche IP zählen, AFK-Minuten. [→](GUIDE.de.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Preise für diese Tops: an/aus, Mindestzahl an Kills und Minuten, je Zeitraum Währung, aus der Staatskasse oder nicht, Preise für Platz 1, 2, 3. [→](GUIDE.de.md#activity-rewards) |
 | `traders.hologram` | `true` | Schrift über allen Händlern: `true` — je nach Händler, `name` — nur Namen, `none` — nichts. [→](GUIDE.de.md#labels) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Fortschrittsbalken: Zeichen, Farben, Länge, Prozent. [→](GUIDE.de.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Vor jedem Wipe Geld aus Gesuchen, Geboten, Einlagen und Kopfgeldern zurückgeben, alte Schecks ungültig machen. |
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## Neu in 1.5.4: Einstellungen in eigenen Dateien
+
+Jede Datei beginnt mit Erklärung und Beispielen auf Englisch und Russisch. In jeder: `enabled` — an oder aus, `command` und `aliases` — Befehlsnamen, `maps` — [wo es wirkt](GUIDE.de.md#v154-maps).
+
+| | Einstellung | Standard | Wirkung |
+|---|---|---|---|
+| `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | Website; wo sie erscheint |
+| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | Baumeister: jeder Platz zahlt einmal; ein abgebauter eigener Block kostet ebenso viele nächste |
+| `config.yml` | `join-kits.window` | `true` | `/ibkit` öffnet das Fenster |
+| `shops/server-shops.yml` | `guard` | `1.4` | Kaufpreis nie unter Verkaufspreis × diese Zahl |
+| `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | wievielmal Kaufen teurer ist |
+| `game/big-tools.yml` | `work-in-mines / sneak-breaks-one / harder-by` | `false / true / 1.5` | 3×3 in Minen; Shift bricht einen Block; wie viel härter der Nachbar sein darf |
+| `game/ranks.yml` | `salary.enabled / every-minutes` | `true / 30` | Gehalt: an oder aus, alle wie viele Spielminuten |
+| `game/ranks.yml` | `prefix.min-length / max-length / format` | `2 / 12` | Länge und Aussehen des Präfixes |
+| `game/ranks.yml` | `words.bad / allowed / reserved` |  | Schimpfwörter, Ausnahmen, reservierte Wörter |
+| `game/zones.yml` | `daily-limit` | `30000` | Tageslohn von Mine und Sägewerk |
+| `game/zones.yml` | `forest.hits / hit-delay-ms / tree-rest-seconds` | `5 / 250 / 0` | Hiebe je Baum, kürzeste Pause, Ruhe des Baums in Sekunden |
+| `game/zones.yml` | `forest.pay` | `3 … 5` | Lohn je Baumart |
+| `game/zones.yml` | `forest.bonus · mine.bonus` | `12, 25 · 250, 40` | Bonus: alle wie viele Bäume (Blöcke), wie viel |
+| `game/zones.yml` | `board.mode` | `own` | wer die Leiste zeichnet: `own`, `placeholders`, `off` |
+| `shops/buyer.yml` | `upgrades.owner / max-level / percent-per-level / price / price-factor` | `player / 10 / 3 / 2500 / 1.7` | Upgrades: wessen, Level, % je Level, erster Preis, Anstieg |
+| `shops/buyer.yml` | `auto-sell.maps / every-seconds / hotbar` | `[survival, survival1] / 15 / false` | Auto-Verkauf: Karten, wie oft, auch Schnellleiste |
+| `shops/storage.yml` | `pages / gift-pages / clear-on-wipe` | `6 / … / false` | Preis je Seite; Geschenkseiten; beim Wipe leeren |
+| `shops/storage.yml` | `disabled-maps` | `[hub, lobby, spawn, anarchy]` | Karten, auf denen es aus ist |
+| `game/quest-npcs.yml · shops/smith.yml · shops/drinks.yml · shops/announce.yml` | `disabled-maps` | `[hub, lobby, spawn]` | Karten, auf denen es aus ist |
+| `shops/smith.yml` | `repair.prices / percent-per-enchant-level` | `40 … 5000 / 5` | Preis einer Vollreparatur je Material; Aufschlag je Zauberlevel, % |
+| `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | Preis von Level 1; eigene Obergrenze; nicht verkauft |
+| `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | Getränke und Vapes; Vapes sind aus |
+| `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | Preis, Minuten je Spieler, Sekunden zwischen zwei, Links |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | Reiter; Karten, die nicht erscheinen |
+| `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: jede Stelle einzeln |
+| `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | Aufträge am Tag, Lohn = `/sell`-Preis × diese Zahl, Aufschlag je Stufe, %, Vertrauen je Stufe |
+| `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | Clan-Kit: wie oft, Stunden im Clan vorher, Inhalt je Level |
+
+<!-- /1.5.4 -->
 <a id="prices-and-shop"></a>
 ## shops/prices.yml und shops/shop.yml
 

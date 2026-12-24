@@ -145,6 +145,7 @@ public final class Lottery extends Feature {
                 continue;
             }
             this.accounts().deposit(winner.uuid(), currency, group, pot, TxType.LOTTERY_WIN, "lottery", null, "lottery");
+            this.plugin.extras().winScreen().money(winner.uuid(), "lottery", currency, pot);
             String known = this.plugin.service().nameOf(winner.uuid());
             String name = known == null ? "?" : known;
             String amount = currency.format(pot);

@@ -63,6 +63,11 @@ public final class TopStatues extends Feature {
     }
 
     private final Map<String, Statue> statues = new LinkedHashMap<>();
+
+    /** 1.5.4: сколько статуй. / Statue count. */
+    int count() {
+        return this.statues.size();
+    }
     private final NamespacedKey key;
     private Tasks.Handle timer;
 

@@ -191,7 +191,11 @@ public final class Welcome extends Feature implements Listener {
             if (!separator.isBlank()) {
                 out.add(separator);
             }
-            out.addAll(compose(head, text, this.plugin.lang().get(viewer, "join-indent")));
+            // 1.5.4: длинная строка переносится сама и остаётся справа от головы / a long line wraps by itself and stays next to the head
+            int room = Math.max(160, this.config.getInt("chat-width", CHAT)) - (head == null ? 0 : SIZE * HoloBox.advance(BLOCK.charAt(0)) + 8);
+            List<String> wrapped = new ArrayList<>();
+            text.forEach(line -> wrapped.addAll(wrap(line, room)));
+            out.addAll(compose(head, wrapped, this.plugin.lang().get(viewer, "join-indent")));
             List<BaseComponent> buttons = this.buttons(viewer, target);
             Runnable send = () -> {
                 for (String line : out) {
@@ -498,6 +502,59 @@ public final class Welcome extends Feature implements Listener {
             builder.append(ChatColor.of(String.format("#%06x", color & 0xFFFFFF))).append(BLOCK);
         }
         return builder.toString();
+    }
+
+    /** Ширина чата Minecraft по умолчанию, в пикселях. / The default Minecraft chat width in pixels. */
+    static final int CHAT = 320;
+
+    /** Ширина текста с кодами цвета в пикселях чата. / The width of a text with colour codes in chat pixels. */
+    static int width(String text) {
+        int width = 0;
+        boolean bold = false;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == ChatColor.COLOR_CHAR && i + 1 < text.length()) {
+                char code = Character.toLowerCase(text.charAt(++i));
+                bold = code == 'l' || bold && "kmno".indexOf(code) >= 0;
+            } else {
+                width += HoloBox.advance(c) + (bold ? 1 : 0);
+            }
+        }
+        return width;
+    }
+
+    /**
+     * Перенести длинную строку: сначала по частям (« · банк», « · топ», « | »), и только потом по пробелам. Цвет сохраняется.
+     * Wrap a long line: by its parts first (" · bank", " · top", " | "), then by spaces. The colour is kept.
+     */
+    static List<String> wrap(String line, int room) {
+        List<String> out = new ArrayList<>();
+        String rest = line;
+        while (width(rest) > room) {
+            int part = -1;
+            int space = -1;
+            for (int i = 1; i < rest.length() - 1 && width(rest.substring(0, i)) <= room; i++) {
+                if (rest.charAt(i) == ' ' && !org.bukkit.ChatColor.stripColor(rest.substring(0, i)).isBlank()) {
+                    space = i;
+                    String after = org.bukkit.ChatColor.stripColor(rest.substring(i + 1));
+                    if (after.startsWith("·") || after.startsWith("|")) {
+                        part = i;
+                    }
+                }
+            }
+            int at = part > 0 ? part : space;
+            if (at <= 0) {
+                break; // одно длинное слово — как есть / a single long word stays as it is
+            }
+            String next = "  " + org.bukkit.ChatColor.getLastColors(rest.substring(0, at)) + rest.substring(at + 1);
+            if (width(next) >= width(rest)) {
+                break;
+            }
+            out.add(rest.substring(0, at));
+            rest = next;
+        }
+        out.add(rest);
+        return out;
     }
 
     /**

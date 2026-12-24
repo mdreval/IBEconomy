@@ -33,6 +33,14 @@
 #   actions        — действия как в своих меню: "[console] lp user %player% parent add novice", "[givemoney] 500",
 #                    "[message] ...", "[sound] ENTITY_PLAYER_LEVELUP"
 #
+#  1.5.4 — окно китов (/ibkit, действие kits) / the kits window (/ibkit, the action kits):
+#   icon, color    — значок и цвет в окне / the icon and colour in the window;   menu: false — не показывать / don't show
+#   maps           — карты, где кит работает: группа из world-groups (все её миры) или мир; ВПИШИТЕ СВОИ; [] — везде
+#                    the maps where the kit works: a group from world-groups (all its worlds) or a world; PUT YOURS; [] — everywhere
+#   rank           — привилегия, которая даёт кит (из game/ranks.yml): право group.<группа> / the privilege that gives the kit
+#   instant-price, instant-currency — «Купить без ожидания»: сразу и без перезарядки / "Buy without waiting": at once, no cooldown
+#   instant-for-all — true: купить может любой, false: только у кого есть привилегия / true: anyone may buy, false: only with the privilege
+#
 #  Плейсхолдеры / placeholders:
 #   %ibeco_kit_<набор>%        — сколько ждать: «23ч 14м», «Готово» или «Уже получен» / time left, "Ready" or "Taken"
 #   %ibeco_kit_<набор>_ready%  — true / false
@@ -97,22 +105,270 @@ daily-pay:
     axe: {material: STONE_AXE}
     beef: {material: COOKED_BEEF, amount: 64}
 
-# Набор VIP раз в сутки + 500$. / A VIP kit once a day + 500$.
-vip:
-  enabled: false
-  name: "&b&lVIP"
+# Не меняйте: чтобы новые киты добавились один раз. / Do not change: so new kits are added only once.
+kits-version: 2
+
+# >>> 1.5.4 — киты привилегий / privilege kits  (окно: /ibkit)
+# «Искатель» — всем, раз в два дня; остальные даёт привилегия (rank). Любой кит можно купить без ожидания за рубины.
+# "Seeker" is for everyone, once in two days; the others come with a privilege (rank). Any kit can be bought without waiting for rubies.
+# maps — ВПИШИТЕ СВОИ КАРТЫ, на остальных этих китов нет. / PUT YOUR MAPS THERE, elsewhere these kits don't exist.
+seeker:
+  enabled: true
+  name: "&b&l{t:kit-name-seeker}"
+  icon: LIGHT_BLUE_SHULKER_BOX
   on-join: false
   claim: true
-  repeat-hours: 24
-  permission: group.vip
-  worlds: ["*"]
-  except-worlds: [hub, lobby, spawn]
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  instant-price: 90
+  instant-currency: rubies
+  instant-for-all: true
   items:
-    helmet:
-      material: DIAMOND_HELMET
-      enchantments: ["blast_protection;4"]
-    sword:
-      material: DIAMOND_SWORD
-      enchantments: ["sharpness;5"]
-    apples: {material: GOLDEN_APPLE, amount: 3}
-  actions: ["[givemoney] 500", "[sound] ENTITY_PLAYER_LEVELUP"]
+    chainmail_helmet: {material: CHAINMAIL_HELMET, enchantments: ["unbreaking;1"]}
+    chainmail_chestplate: {material: CHAINMAIL_CHESTPLATE, enchantments: ["unbreaking;1"]}
+    chainmail_leggings: {material: CHAINMAIL_LEGGINGS, enchantments: ["unbreaking;1"]}
+    chainmail_boots: {material: CHAINMAIL_BOOTS, enchantments: ["unbreaking;1"]}
+    stone_sword: {material: STONE_SWORD, enchantments: ["sharpness;1", "unbreaking;1"]}
+    stone_pickaxe: {material: STONE_PICKAXE, enchantments: ["efficiency;1", "unbreaking;1"]}
+    stone_axe: {material: STONE_AXE, enchantments: ["efficiency;1", "unbreaking;1"]}
+    stone_shovel: {material: STONE_SHOVEL, enchantments: ["efficiency;1", "unbreaking;1"]}
+    bread: {material: BREAD, amount: 24}
+    torch: {material: TORCH, amount: 32}
+    oak_log: {material: OAK_LOG, amount: 16}
+    crafting_table: {material: CRAFTING_TABLE}
+    leather: {material: LEATHER, amount: 4}
+    white_bed: {material: WHITE_BED}
+    oak_boat: {material: OAK_BOAT}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+
+guard:
+  enabled: true
+  name: "&5&l{t:kit-name-guard}"
+  icon: PURPLE_SHULKER_BOX
+  on-join: false
+  claim: true
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  rank: vip
+  instant-price: 130
+  instant-currency: rubies
+  instant-for-all: true
+  items:
+    iron_helmet: {material: IRON_HELMET, enchantments: ["protection;1", "unbreaking;1"]}
+    iron_chestplate: {material: IRON_CHESTPLATE, enchantments: ["protection;1", "unbreaking;1"]}
+    iron_leggings: {material: IRON_LEGGINGS, enchantments: ["protection;1", "unbreaking;1"]}
+    iron_boots: {material: IRON_BOOTS, enchantments: ["protection;1", "unbreaking;1"]}
+    iron_sword: {material: IRON_SWORD, enchantments: ["sharpness;1", "unbreaking;1"]}
+    iron_pickaxe: {material: IRON_PICKAXE, enchantments: ["efficiency;2", "unbreaking;1"]}
+    iron_axe: {material: IRON_AXE, enchantments: ["efficiency;2", "unbreaking;1"]}
+    iron_shovel: {material: IRON_SHOVEL, enchantments: ["efficiency;2", "unbreaking;1"]}
+    bow: {material: BOW, enchantments: ["power;1"]}
+    arrow: {material: ARROW, amount: 32}
+    cooked_beef: {material: COOKED_BEEF, amount: 24}
+    golden_apple: {material: GOLDEN_APPLE}
+    iron_ore: {material: IRON_ORE, amount: 10}
+    coal_ore: {material: COAL_ORE, amount: 12}
+    experience_bottle: {material: EXPERIENCE_BOTTLE, amount: 16}
+    spruce_log: {material: SPRUCE_LOG, amount: 32}
+    stone_bricks: {material: STONE_BRICKS, amount: 48}
+    purple_bed: {material: PURPLE_BED}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+
+pathfinder:
+  enabled: true
+  name: "&e&l{t:kit-name-pathfinder}"
+  icon: YELLOW_SHULKER_BOX
+  on-join: false
+  claim: true
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  rank: vipplus
+  instant-price: 160
+  instant-currency: rubies
+  instant-for-all: true
+  items:
+    iron_helmet: {material: IRON_HELMET, enchantments: ["protection;2", "unbreaking;2"]}
+    iron_chestplate: {material: IRON_CHESTPLATE, enchantments: ["protection;2", "unbreaking;2"]}
+    iron_leggings: {material: IRON_LEGGINGS, enchantments: ["protection;2", "unbreaking;2"]}
+    iron_boots: {material: IRON_BOOTS, enchantments: ["protection;2", "unbreaking;2"]}
+    iron_sword: {material: IRON_SWORD, enchantments: ["sharpness;2", "unbreaking;2"]}
+    iron_pickaxe: {material: IRON_PICKAXE, enchantments: ["efficiency;3", "unbreaking;2"]}
+    iron_axe: {material: IRON_AXE, enchantments: ["efficiency;3", "unbreaking;2"]}
+    iron_shovel: {material: IRON_SHOVEL, enchantments: ["efficiency;3", "unbreaking;2"]}
+    crossbow: {material: CROSSBOW, enchantments: ["quick_charge;1"]}
+    arrow: {material: ARROW, amount: 48}
+    cooked_porkchop: {material: COOKED_PORKCHOP, amount: 32}
+    golden_apple: {material: GOLDEN_APPLE, amount: 2}
+    gold_ore: {material: GOLD_ORE, amount: 12}
+    iron_ore: {material: IRON_ORE, amount: 14}
+    experience_bottle: {material: EXPERIENCE_BOTTLE, amount: 24}
+    ender_pearl: {material: ENDER_PEARL, amount: 4}
+    map: {material: MAP}
+    lead: {material: LEAD, amount: 2}
+    birch_log: {material: BIRCH_LOG, amount: 48}
+    yellow_concrete: {material: YELLOW_CONCRETE, amount: 48}
+    yellow_bed: {material: YELLOW_BED}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+
+knight:
+  enabled: true
+  name: "&c&l{t:kit-name-knight}"
+  icon: RED_SHULKER_BOX
+  on-join: false
+  claim: true
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  rank: premium
+  instant-price: 200
+  instant-currency: rubies
+  instant-for-all: true
+  items:
+    iron_helmet: {material: IRON_HELMET, enchantments: ["protection;3", "unbreaking;3"]}
+    iron_chestplate: {material: IRON_CHESTPLATE, enchantments: ["protection;3", "unbreaking;3"]}
+    iron_leggings: {material: IRON_LEGGINGS, enchantments: ["protection;3", "unbreaking;3"]}
+    iron_boots: {material: IRON_BOOTS, enchantments: ["protection;3", "unbreaking;3"]}
+    diamond_sword: {material: DIAMOND_SWORD, enchantments: ["sharpness;2", "unbreaking;2"]}
+    diamond_pickaxe: {material: DIAMOND_PICKAXE, enchantments: ["efficiency;3", "unbreaking;2"]}
+    diamond_axe: {material: DIAMOND_AXE, enchantments: ["efficiency;3", "unbreaking;2"]}
+    diamond_shovel: {material: DIAMOND_SHOVEL, enchantments: ["efficiency;3", "unbreaking;2"]}
+    bow: {material: BOW, enchantments: ["power;3", "unbreaking;2"]}
+    arrow: {material: ARROW, amount: 64}
+    cooked_beef: {material: COOKED_BEEF, amount: 48}
+    golden_apple: {material: GOLDEN_APPLE, amount: 3}
+    shield: {material: SHIELD, enchantments: ["unbreaking;2"]}
+    redstone_ore: {material: REDSTONE_ORE, amount: 16}
+    lapis_ore: {material: LAPIS_ORE, amount: 16}
+    iron_ore: {material: IRON_ORE, amount: 20}
+    experience_bottle: {material: EXPERIENCE_BOTTLE, amount: 32}
+    ender_pearl: {material: ENDER_PEARL, amount: 6}
+    bookshelf: {material: BOOKSHELF, amount: 6}
+    dark_oak_log: {material: DARK_OAK_LOG, amount: 56}
+    red_concrete: {material: RED_CONCRETE, amount: 56}
+    red_bed: {material: RED_BED}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+
+hero:
+  enabled: true
+  name: "&a&l{t:kit-name-hero}"
+  icon: LIME_SHULKER_BOX
+  on-join: false
+  claim: true
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  rank: deluxe
+  instant-price: 230
+  instant-currency: rubies
+  instant-for-all: true
+  items:
+    diamond_helmet: {material: DIAMOND_HELMET, enchantments: ["protection;2", "unbreaking;2"]}
+    diamond_chestplate: {material: DIAMOND_CHESTPLATE, enchantments: ["protection;2", "unbreaking;2"]}
+    diamond_leggings: {material: DIAMOND_LEGGINGS, enchantments: ["protection;2", "unbreaking;2"]}
+    diamond_boots: {material: DIAMOND_BOOTS, enchantments: ["protection;2", "unbreaking;2"]}
+    diamond_sword: {material: DIAMOND_SWORD, enchantments: ["sharpness;3", "unbreaking;2"]}
+    diamond_pickaxe: {material: DIAMOND_PICKAXE, enchantments: ["efficiency;4", "unbreaking;2"]}
+    diamond_axe: {material: DIAMOND_AXE, enchantments: ["efficiency;4", "unbreaking;2"]}
+    diamond_shovel: {material: DIAMOND_SHOVEL, enchantments: ["efficiency;4", "unbreaking;2"]}
+    bow: {material: BOW, enchantments: ["power;4", "unbreaking;2"]}
+    spectral_arrow: {material: SPECTRAL_ARROW, amount: 48}
+    totem_of_undying: {material: TOTEM_OF_UNDYING}
+    golden_carrot: {material: GOLDEN_CARROT, amount: 32}
+    golden_apple: {material: GOLDEN_APPLE, amount: 4}
+    cake: {material: CAKE, amount: 2}
+    diamond_ore: {material: DIAMOND_ORE, amount: 3}
+    gold_ore: {material: GOLD_ORE, amount: 18}
+    iron_ore: {material: IRON_ORE, amount: 26}
+    experience_bottle: {material: EXPERIENCE_BOTTLE, amount: 40}
+    book: {material: BOOK, amount: 12}
+    sea_lantern: {material: SEA_LANTERN, amount: 12}
+    acacia_log: {material: ACACIA_LOG, amount: 64}
+    lime_concrete: {material: LIME_CONCRETE, amount: 64}
+    lime_bed: {material: LIME_BED}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+
+champion:
+  enabled: true
+  name: "&9&l{t:kit-name-champion}"
+  icon: BLUE_SHULKER_BOX
+  on-join: false
+  claim: true
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  rank: legend
+  instant-price: 260
+  instant-currency: rubies
+  instant-for-all: true
+  items:
+    diamond_helmet: {material: DIAMOND_HELMET, enchantments: ["protection;3", "unbreaking;3"]}
+    diamond_chestplate: {material: DIAMOND_CHESTPLATE, enchantments: ["protection;3", "unbreaking;3"]}
+    diamond_leggings: {material: DIAMOND_LEGGINGS, enchantments: ["protection;3", "unbreaking;3"]}
+    diamond_boots: {material: DIAMOND_BOOTS, enchantments: ["protection;3", "unbreaking;3"]}
+    diamond_sword: {material: DIAMOND_SWORD, enchantments: ["sharpness;4", "unbreaking;3"]}
+    diamond_pickaxe: {material: DIAMOND_PICKAXE, enchantments: ["efficiency;5", "unbreaking;3", "fortune;2"]}
+    diamond_axe: {material: DIAMOND_AXE, enchantments: ["efficiency;5", "unbreaking;3"]}
+    diamond_shovel: {material: DIAMOND_SHOVEL, enchantments: ["efficiency;5", "unbreaking;3"]}
+    bow: {material: BOW, enchantments: ["power;5", "flame;1", "unbreaking;3"]}
+    spectral_arrow: {material: SPECTRAL_ARROW, amount: 64}
+    totem_of_undying: {material: TOTEM_OF_UNDYING}
+    golden_carrot: {material: GOLDEN_CARROT, amount: 48}
+    golden_apple: {material: GOLDEN_APPLE, amount: 6}
+    firework_rocket: {material: FIREWORK_ROCKET, amount: 32}
+    diamond_ore: {material: DIAMOND_ORE, amount: 5}
+    gold_ore: {material: GOLD_ORE, amount: 24}
+    lapis_ore: {material: LAPIS_ORE, amount: 24}
+    experience_bottle: {material: EXPERIENCE_BOTTLE, amount: 52}
+    ender_pearl: {material: ENDER_PEARL, amount: 10}
+    obsidian: {material: OBSIDIAN, amount: 12}
+    cherry_log: {material: CHERRY_LOG, amount: 64}
+    blue_concrete: {material: BLUE_CONCRETE, amount: 64}
+    glass: {material: GLASS, amount: 64}
+    blue_bed: {material: BLUE_BED}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+
+overlord:
+  enabled: true
+  name: "&4&l{t:kit-name-overlord}"
+  icon: BLACK_SHULKER_BOX
+  on-join: false
+  claim: true
+  repeat-hours: 48
+  per-map: true
+  maps: [anarchy, survival, survival1]
+  rank: ultra
+  instant-price: 300
+  instant-currency: rubies
+  instant-for-all: true
+  items:
+    diamond_helmet: {material: DIAMOND_HELMET, enchantments: ["protection;4", "unbreaking;3", "mending;1"]}
+    diamond_chestplate: {material: DIAMOND_CHESTPLATE, enchantments: ["protection;4", "unbreaking;3", "mending;1"]}
+    diamond_leggings: {material: DIAMOND_LEGGINGS, enchantments: ["protection;4", "unbreaking;3", "mending;1"]}
+    diamond_boots: {material: DIAMOND_BOOTS, enchantments: ["protection;4", "unbreaking;3", "mending;1"]}
+    diamond_sword: {material: DIAMOND_SWORD, enchantments: ["sharpness;5", "unbreaking;3", "looting;2"]}
+    diamond_pickaxe: {material: DIAMOND_PICKAXE, enchantments: ["efficiency;5", "unbreaking;3", "fortune;2"]}
+    diamond_axe: {material: DIAMOND_AXE, enchantments: ["efficiency;5", "unbreaking;3"]}
+    diamond_shovel: {material: DIAMOND_SHOVEL, enchantments: ["efficiency;5", "unbreaking;3"]}
+    bow: {material: BOW, enchantments: ["power;5", "flame;1", "punch;1", "unbreaking;3"]}
+    spectral_arrow: {material: SPECTRAL_ARROW, amount: 64}
+    totem_of_undying: {material: TOTEM_OF_UNDYING, amount: 2}
+    golden_carrot: {material: GOLDEN_CARROT, amount: 64}
+    golden_apple: {material: GOLDEN_APPLE, amount: 8}
+    shield: {material: SHIELD, enchantments: ["unbreaking;3", "mending;1"]}
+    firework_rocket: {material: FIREWORK_ROCKET, amount: 48}
+    emerald_ore: {material: EMERALD_ORE, amount: 16}
+    diamond_ore: {material: DIAMOND_ORE, amount: 7}
+    gold_ore: {material: GOLD_ORE, amount: 30}
+    experience_bottle: {material: EXPERIENCE_BOTTLE, amount: 64}
+    ender_pearl: {material: ENDER_PEARL, amount: 14}
+    obsidian: {material: OBSIDIAN, amount: 20}
+    crimson_stem: {material: CRIMSON_STEM, amount: 64}
+    black_concrete: {material: BLACK_CONCRETE, amount: 64}
+    tinted_glass: {material: TINTED_GLASS, amount: 32}
+    netherite_scrap: {material: NETHERITE_SCRAP}
+    black_bed: {material: BLACK_BED}
+  actions: ["[sound] ENTITY_PLAYER_LEVELUP"]
+

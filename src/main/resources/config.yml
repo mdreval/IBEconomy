@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 40
+config-version: 46
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -29,6 +29,18 @@ use-player-language: true
 # true — on startup the console shows the IB Economy logo in a frame: version, server, storage, currencies,
 # how many features are on and how many milliseconds the start took. false — one short line.
 startup-banner: true
+
+# Адрес сайта с донатом, например "shop.example.com". Он виден серой строкой в подсказках меню и в табло шахты и лесопилки,
+# а если игроку не хватает рубинов — в чате появится ссылка «Пополнить». Плейсхолдер: %ibeco_site%. "" — сайта нет, нигде не показывается.
+# site-show: где показывать (menus — подсказки меню, zone-board — табло).
+#
+# The address of your donation site, e.g. "shop.example.com". It is a grey line in menu tooltips and in the mine and forest sidebar;
+# when a player is short of rubies the chat shows a "Top up" link. Placeholder: %ibeco_site%. "" — no site, shown nowhere.
+# site-show: where to show it (menus — menu tooltips, zone-board — the sidebar).
+server-site: ""
+site-show:
+  menus: true
+  zone-board: true
 
 # ----------------------------------------------------------------------------
 #  Кто хранит основные деньги / Who keeps the primary money
@@ -1441,13 +1453,15 @@ traders:
   # 1.4.1: the label template above traders from holograms/holograms-templates.yml (explained there: lines, width, background, hint).
   # A trader's own: /ibtrader set <id> label <template>. "" — the simple label (name-animation and label-background above).
   label-template: trader
-  # 1.4.8: открыть торговца кнопкой меню (trader:ore-buyer), не подходя к NPC, — только с этим правом.
-  #   Можно на один магазин: ibeconomy.trader.remote.ore-buyer. "" — из меню может любой.
+  # Право, чтобы открыть торговца кнопкой меню (trader:ore-buyer), не подходя к NPC. С 1.5.4 пусто — может любой игрок.
+  #   Хотите только для привилегий — впишите право, например "ibeconomy.trader.remote", и выдайте его группе в LuckPerms.
+  #   Можно на один магазин: ibeconomy.trader.remote.ore-buyer.
   #   У NPC и голограмм право не нужно. Торговец из заготовки — один магазин на все NPC, кнопки и голограммы.
-  # 1.4.8: opening a trader with a menu button (trader:ore-buyer) without walking to the NPC — only with this permission.
-  #   Per shop works too: ibeconomy.trader.remote.ore-buyer. "" — anyone may open it from a menu.
+  # The permission to open a trader with a menu button (trader:ore-buyer) without walking to the NPC. Since 1.5.4 empty — any player may.
+  #   Only for privileges — write a permission, for example "ibeconomy.trader.remote", and give it to the group in LuckPerms.
+  #   Per shop works too: ibeconomy.trader.remote.ore-buyer.
   #   NPCs and holograms need no permission. A preset trader is one shop for all its NPCs, buttons and holograms.
-  remote-permission: "ibeconomy.trader.remote"
+  remote-permission: ""
   # 1.4.5: плавающие цены у торговцев: price-drop-* (скупка дешевеет, когда много сдают) и price-rise-* (продажа
   # дорожает, когда много раскупают) — задаются у товара в shops/traders.yml / shops/traders-templates.yml. false — все цены постоянные.
   # 1.4.5: floating trader prices: price-drop-* (buy-back gets cheaper when a lot is sold) and price-rise-* (the price
@@ -1472,7 +1486,7 @@ traders:
 #   circle   — призы кружат над блоком и по одному исчезают, выпавший поднимается в центр (по умолчанию)
 #   spin     — предмет над блоком быстро сменяется, замедляется и останавливается на призе
 #   beam     — из кейса поднимается столб света, приз вылетает вверх со вспышкой
-#   quad     — вокруг игрока появляются 4 сундука и открываются по очереди, в последнем приз
+#   quad     — вокруг кейса появляются 4 сундука и открываются по очереди, в ближнем к игроку приз (без блока — вокруг игрока)
 #   roulette — рулетка в меню (как в CS:GO), wheel — колесо в меню, blind — игрок сам выбирает одну из 7 закрытых карт
 # menu-animation — когда кейс открыт без блока (голограмма, NPC, /ibe open): roulette (по умолчанию), wheel, blind или quad.
 # lower-rank: если выпала привилегия, которая у игрока уже есть, или ниже его: reroll — перекрутить приз (по умолчанию),
@@ -1499,7 +1513,7 @@ traders:
 #   circle   — prizes orbit above the block and vanish one by one, the dropped one rises to the middle (default)
 #   spin     — the item above the block changes fast, slows down and stops on the prize
 #   beam     — a column of light rises from the case, the prize flies up with a burst
-#   quad     — 4 chests appear around the player and open one after another, the prize is in the last one
+#   quad     — 4 chests appear around the case and open one after another, the prize is in the nearest one (no block — around the player)
 #   roulette — a roulette menu (like CS:GO), wheel — a wheel menu, blind — the player picks one of 7 closed cards
 # menu-animation — when a case is opened without a block (hologram, NPC, /ibe open): roulette (default), wheel, blind or quad.
 # lower-rank: when a rank the player already has, or a lower one, drops: reroll — pick another prize (default),
@@ -1583,6 +1597,7 @@ public-top:
 # maps — какие карты показывать (группа, коротко или мир); пусто — все карты из world-groups. hide-maps — никогда не показывать.
 # hide-empty-maps: true — не показывать карты, где у игрока ничего нет.
 # show — какие строки показывать. buttons — кнопки и их команды (пустая команда — без кнопки).
+# chat-width — ширина чата в пикселях: длиннее — строка переносится и остаётся справа от головы (320 — обычный чат Minecraft).
 # extra-lines — свои строки в конце, можно с цветами (&) и плейсхолдерами PlaceholderAPI.
 # Проверить: /ibe welcome [игрок].
 # CMI тоже здоровается (config.yml CMI → Motd: welcomeMessage). Оставьте одно приветствие:
@@ -1598,6 +1613,7 @@ public-top:
 # maps — which maps to show (group, short name or world); empty — every map from world-groups. hide-maps — never shown.
 # hide-empty-maps: true — skip maps where the player has nothing.
 # show — which lines to show. buttons — buttons and their commands (empty command — no button).
+# chat-width — the chat width in pixels: a longer line wraps and stays next to the head (320 is the usual Minecraft chat).
 # extra-lines — your own lines at the end, with colors (&) and PlaceholderAPI placeholders.
 # Check it: /ibe welcome [player].
 # CMI greets players too (CMI config.yml → Motd: welcomeMessage). Keep one greeting:
@@ -1612,6 +1628,7 @@ join-message:
     enabled: true
     url: "https://mc-heads.net/avatar/{name}/8"
     wait-seconds: 5
+  chat-width: 320
   maps: []
   hide-maps: [hub, lobby, spawn]
   hide-empty-maps: false
@@ -1656,14 +1673,17 @@ update-check:
   github-fallback: true
   spigot-resource-id: 141083
 
-# Анонимная статистика bStats (bstats.org): сколько серверов используют плагин, онлайн, версии Minecraft, ядра и Java,
-# страна, тип хранилища, сколько валют, включены ли голограммы, торговцы и сеть. Без IP, названий серверов, игроков и денег.
+# Анонимная статистика bStats (bstats.org): сколько серверов используют плагин, онлайн, версии Minecraft, ядра и Java, страна.
+# С 1.5.4 ещё: какими функциями пользовались за неделю, что выключено и включено в config.yml, язык, сколько карт и валют,
+# тип хранилища, какие соседние плагины стоят, сколько всего игроков, кланов, голограмм, торговцев и операций.
+# Только числа и названия функций: без IP, ников, названий сервера, карт и валют, без сумм денег.
 # Выключить: metrics: false здесь или enabled: false в plugins/bStats/config.yml (выключает для всех плагинов).
 #
-# Anonymous bStats statistics (bstats.org): how many servers use the plugin, players online, Minecraft, server software
-# and Java versions, country, storage type, number of currencies, whether holograms, traders and the network are on.
-# No IPs, server names, players or money. Turn it off: metrics: false here or enabled: false in plugins/bStats/config.yml
-# (turns it off for every plugin).
+# Anonymous bStats statistics (bstats.org): how many servers use the plugin, players online, Minecraft, server software and Java
+# versions, country. Since 1.5.4 also: which features were used this week, what is turned off and on in config.yml, the language,
+# how many maps and currencies, the storage type, which neighbour plugins are installed, how many players, clans, holograms,
+# traders and operations there are. Only numbers and feature names: no IPs, nicknames, names of the server, maps or currencies,
+# no amounts of money. Turn it off: metrics: false here or enabled: false in plugins/bStats/config.yml (turns it off for every plugin).
 metrics: true
 
 # ----------------------------------------------------------------------------
@@ -2894,16 +2914,14 @@ menu:
   columns: 2
   button-width: 150
   hide-unavailable: true
-  # Кнопки возврата внизу меню функций: назад туда, откуда пришли (меню экономики, своё меню, раздел админа), и «≡ Главное меню».
-  # Открыли командой — ведёт в меню экономики. false — без кнопок.
-  # The way-back buttons at the bottom of feature menus: back where the player came from (the economy menu, a custom menu,
-  # the admin section) and "≡ Main menu". Opened by a command — to the economy menu. false — no buttons.
+  # 1.5.4: кнопка «Назад» внизу каждого окна: в окно, откуда пришёл игрок. Открыли командой или через NPC — в меню этой карты
+  # (menus/anarchy.yml...), нет его — в home-menu. false — без кнопки.
+  # 1.5.4: the Back button at the bottom of every window: to the window the player came from. Opened by a command or an NPC — to this
+  # map's menu (menus/anarchy.yml...), if there is none — to home-menu. false — no button.
   home-button: true
-  # 1.4.5: куда ведёт кнопка «≡ Главное меню» (и в /booster, /jobs, банке...): своё меню из menus/ (main — /ibm).
-  # Нет такого меню или "" — в /ibmenu. Из раздела админа кнопка всегда ведёт в раздел админа.
-  # 1.4.5: where the "≡ Main menu" button leads (also in /booster, /jobs, the bank...): a custom menu from menus/ (main — /ibm).
-  # No such menu or "" — /ibmenu. From the admin section the button always leads to the admin section.
-  home-menu: main
+  # Своё «главное» меню из menus/ для карт, у которых нет своего меню (hand-item: true): имя файла без .yml. Пусто — меню экономики.
+  # Your own "main" menu from menus/ for maps without a menu of their own (hand-item: true): the file name without .yml. Empty — the economy menu.
+  home-menu: ""
   # 1.4.5: кнопка «Хаб» в меню ([action] hub): есть команда /hub и hub-use-command: true — она;
   # иначе телепорт на точку появления мира hub-world (имя без учёта регистра). [action] spawn: /spawn, если есть,
   # иначе точка появления текущего мира (поставьте её: /setworldspawn). [action] world:<имя> — в любой мир.
@@ -2924,13 +2942,6 @@ menu:
   clan-dialogs: true
   extra-lines: []
   buttons:
-    # 1.4.5: назад в главное меню сервера (menus/main.yml, /ibm); нет такого меню — кнопка скрыта
-    # 1.4.5: back to the server main menu (menus/main.yml, /ibm); no such menu — the button is hidden
-    main-menu:
-      action: "open:main"
-      icon: COMPASS
-      color: "&e"
-      symbol: "⌂"
     bank:
       action: bank
       icon: GOLD_BLOCK
@@ -3137,6 +3148,12 @@ menu:
       icon: EXPERIENCE_BOTTLE
       color: "&a"
       symbol: "⚡"
+    # 1.5.4: магазин по категориям (shops/server-shops.yml) / the shop by category
+    store:
+      action: store
+      icon: BARREL
+      color: "&e"
+      symbol: "⛏"
   admin:
     enabled: true
     permission: ibeconomy.menu.admin
@@ -3239,7 +3256,7 @@ menu:
 #  Свои меню (как DeluxeMenus) / Custom menus (like DeluxeMenus)  (1.4.5)
 # ----------------------------------------------------------------------------
 # Каждый файл в папке plugins/IBEconomy/menus/ — одно меню (имя файла = имя меню). При первом запуске там появятся
-# готовые: main (главное меню сервера, /ibm: профессии, задания, награды, магазин, казино, спавн), shop-example (магазин), example (все возможности
+# готовые: hub (меню хаба), anarchy и survival (меню карт), shop-example (магазин), example (все возможности
 # с подробными комментариями — начните с него). Файлы DeluxeMenus можно просто скопировать в menus/ — они работают как есть.
 # /ibmenus open <меню> [игрок] — открыть, /ibmenus list — список, /ibmenus reload — перечитать.
 # Голограмма, NPC, кнопка /ibmenu: click open:<меню>.
@@ -3247,7 +3264,7 @@ menu:
 #   дешевле (до min-percent); каждые step штук цена меняется на change-percent, за час возвращается на recover-percent-per-hour.
 #
 # Every file in plugins/IBEconomy/menus/ is one menu (file name = menu name). On first start you get ready ones:
-# main (the server main menu, /ibm: jobs, quests, rewards, shop, casino, spawn), shop-example (a shop), example (every option with
+# hub (the hub menu), anarchy and survival (menus of maps), shop-example (a shop), example (every option with
 # detailed comments — start there). DeluxeMenus files can simply be copied into menus/ — they work as they are.
 # /ibmenus open <menu> [player] — open, /ibmenus list — the list, /ibmenus reload — reload.
 # A hologram, NPC, /ibmenu button: click open:<menu>.
@@ -3327,27 +3344,31 @@ boosters:
 # ----------------------------------------------------------------------------
 # /jobs — меню: ЛКМ — устроиться, ПКМ по своей — уволиться. /jobs join|quit <профессия>.
 # NPC: /ibtrader create <id> job-center — «биржа труда» (открывает меню); job-woodcutter, job-miner, job-farmer, job-hunter,
-#   job-fisher — наниматель одной профессии: клик — устроиться, ещё раз (в течение 6 с) — уволиться. Своё: click job:<профессия>.
+#   job-fisher, job-builder, job-terraformer, job-weaponsmith, job-enchanter — наниматель одной профессии: клик — устроиться, ещё раз (в течение 6 с) — уволиться. Своё: click job:<профессия>.
 # За работу — деньги (currency, деньги карты, где работаете) и опыт. С каждым уровнем оплата +level-bonus-percent %.
 # Опыт до следующего уровня: xp-base × уровень^xp-power. xp-per-money — опыта за каждую 1 оплаты.
 # max-jobs — сколько профессий сразу (max-jobs-permissions — больше по праву). rejoin-cooldown-minutes — пауза после увольнения.
 # keep-level — уволился и вернулся — уровень сохранился. disabled-maps — где профессии не платят (хаб).
-# Профессия: break (сломать блок), harvest (собрать спелый урожай), kill (убить моба), fish (поймать), place (поставить блок).
+# Профессия: break (сломать блок), harvest (собрать спелый урожай), kill (убить моба), fish (поймать), place (поставить блок),
+#   craft (сделать на верстаке или столе кузнеца, 1.5.4), enchant (зачаровать, за каждый уровень стола, 1.5.4).
 #   Значение — оплата за 1 штуку. "*_LOG" — все брёвна, "*" — всё остальное. level-commands: {10: ["..."]} — команды за уровень.
 # Защита: поставленные игроком блоки и мобы из спавнеров не оплачиваются (anti-abuse).
-# Плейсхолдеры: %ibeco_jobs%, %ibeco_job_<профессия>_level%. Бустеры (applies-to: jobs) и ивенты «деньги ×N» действуют.
+# Плейсхолдеры: %ibeco_jobs%, %ibeco_jobs_count%, %ibeco_jobs_max%, %ibeco_jobs_level% (общий уровень), %ibeco_jobs_workers%,
+#   %ibeco_job_<профессия>_level%, %ibeco_job_<профессия>_workers%. Бустеры (applies-to: jobs) и ивенты «деньги ×N» действуют.
 #
 # /jobs — the menu: left click — join, right click on yours — quit. /jobs join|quit <job>.
 # NPCs: /ibtrader create <id> job-center — a "job centre" (opens the menu); job-woodcutter, job-miner, job-farmer, job-hunter,
-#   job-fisher — hires for one job: click — join, click again (within 6 s) — quit. Your own: click job:<job>.
+#   job-fisher, job-builder, job-terraformer, job-weaponsmith, job-enchanter — hires for one job: click — join, click again (within 6 s) — quit. Your own: click job:<job>.
 # Work pays money (currency, the money of the map you work on) and XP. Every level adds level-bonus-percent % to the pay.
 # XP to the next level: xp-base × level^xp-power. xp-per-money — XP for each 1 of pay.
 # max-jobs — jobs at once (max-jobs-permissions — more by permission). rejoin-cooldown-minutes — a pause after quitting.
 # keep-level — quit and come back — the level is kept. disabled-maps — where jobs don't pay (hub).
-# A job: break (break a block), harvest (pick ripe crops), kill (kill a mob), fish (catch), place (place a block).
+# A job: break (break a block), harvest (pick ripe crops), kill (kill a mob), fish (catch), place (place a block),
+#   craft (make at a crafting or smithing table, 1.5.4), enchant (enchant, per level the table asks for, 1.5.4).
 #   The value is the pay for 1. "*_LOG" — every log, "*" — everything else. level-commands: {10: ["..."]} — commands for a level.
 # Protection: blocks placed by players and spawner mobs don't pay (anti-abuse).
-# Placeholders: %ibeco_jobs%, %ibeco_job_<job>_level%. Boosters (applies-to: jobs) and "money ×N" events work.
+# Placeholders: %ibeco_jobs%, %ibeco_jobs_count%, %ibeco_jobs_max%, %ibeco_jobs_level% (total level), %ibeco_jobs_workers%,
+#   %ibeco_job_<job>_level%, %ibeco_job_<job>_workers%. Boosters (applies-to: jobs) and "money ×N" events work.
 jobs:
   enabled: true
   command: jobs
@@ -3368,6 +3389,9 @@ jobs:
   anti-abuse:
     no-placed-blocks: true
     no-spawner-mobs: true
+    # 1.5.4: строитель: одно место оплачивается один раз; сломал построенное — столько же следующих блоков без оплаты.
+    # 1.5.4: the builder: one place pays once; broke what was built — as many next blocks don't pay.
+    no-rebuild: true
   list:
     woodcutter:
       name: "{t:job-name-woodcutter}"
@@ -3453,6 +3477,112 @@ jobs:
         PUFFERFISH: 8
         TROPICAL_FISH: 12
         "*": 3
+    # 1.5.4: строитель, землекоп, оружейник, чародей / builder, terraformer, weaponsmith, enchanter
+    builder:
+      name: "{t:job-name-builder}"
+      description: "{t:job-desc-builder}"
+      icon: BRICKS
+      place:
+        "*_PLANKS": 0.15
+        "*_BRICKS": 0.25
+        BRICKS: 0.3
+        "*_STAIRS": 0.2
+        "*_SLAB": 0.1
+        "*_WALL": 0.15
+        "*_FENCE": 0.15
+        "*_CONCRETE": 0.3
+        "*_TERRACOTTA": 0.25
+        "*_WOOL": 0.2
+        "*_STAINED_GLASS": 0.2
+        "GLASS": 0.15
+        "*QUARTZ*": 0.4
+        "*PRISMARINE*": 0.4
+        "*_SANDSTONE": 0.2
+        "POLISHED_*": 0.2
+        "SMOOTH_*": 0.2
+        "*COPPER*": 0.4
+    terraformer:
+      name: "{t:job-name-terraformer}"
+      description: "{t:job-desc-terraformer}"
+      icon: IRON_SHOVEL
+      break:
+        DIRT: 0.15
+        GRASS_BLOCK: 0.2
+        COARSE_DIRT: 0.2
+        PODZOL: 0.3
+        MYCELIUM: 0.4
+        ROOTED_DIRT: 0.2
+        MUD: 0.2
+        SAND: 0.2
+        RED_SAND: 0.25
+        GRAVEL: 0.25
+        CLAY: 0.6
+        SOUL_SAND: 0.3
+        SOUL_SOIL: 0.3
+        SNOW_BLOCK: 0.2
+    weaponsmith:
+      name: "{t:job-name-weaponsmith}"
+      description: "{t:job-desc-weaponsmith}"
+      icon: ANVIL
+      # Чем больше слитков и алмазов уходит, тем больше платят. Блоки и слитки сюда не вписывайте: их можно разбирать и собирать без конца.
+      # The more ingots and diamonds it takes, the higher the pay. Never list blocks or ingots here: they can be taken apart and remade endlessly.
+      craft:
+        IRON_SWORD: 2
+        IRON_AXE: 3
+        IRON_PICKAXE: 3
+        IRON_SHOVEL: 1
+        IRON_HOE: 2
+        IRON_HELMET: 5
+        IRON_CHESTPLATE: 8
+        IRON_LEGGINGS: 7
+        IRON_BOOTS: 4
+        GOLDEN_SWORD: 2.4
+        GOLDEN_AXE: 3.6
+        GOLDEN_PICKAXE: 3.6
+        GOLDEN_SHOVEL: 1.2
+        GOLDEN_HOE: 2.4
+        GOLDEN_HELMET: 6
+        GOLDEN_CHESTPLATE: 9.6
+        GOLDEN_LEGGINGS: 8.4
+        GOLDEN_BOOTS: 4.8
+        DIAMOND_SWORD: 12
+        DIAMOND_AXE: 18
+        DIAMOND_PICKAXE: 18
+        DIAMOND_SHOVEL: 6
+        DIAMOND_HOE: 12
+        DIAMOND_HELMET: 30
+        DIAMOND_CHESTPLATE: 48
+        DIAMOND_LEGGINGS: 42
+        DIAMOND_BOOTS: 24
+        NETHERITE_SWORD: 60
+        NETHERITE_AXE: 60
+        NETHERITE_PICKAXE: 60
+        NETHERITE_SHOVEL: 60
+        NETHERITE_HOE: 60
+        NETHERITE_HELMET: 60
+        NETHERITE_CHESTPLATE: 60
+        NETHERITE_LEGGINGS: 60
+        NETHERITE_BOOTS: 60
+        COPPER_SWORD: 0.6
+        COPPER_AXE: 0.9
+        COPPER_PICKAXE: 0.9
+        COPPER_SHOVEL: 0.3
+        COPPER_HOE: 0.6
+        COPPER_HELMET: 1.5
+        COPPER_CHESTPLATE: 2.4
+        COPPER_LEGGINGS: 2.1
+        COPPER_BOOTS: 1.2
+        BOW: 0.5
+        CROSSBOW: 1.5
+        SHIELD: 1
+        ARROW: 0.05
+    enchanter:
+      name: "{t:job-name-enchanter}"
+      description: "{t:job-desc-enchanter}"
+      icon: ENCHANTING_TABLE
+      # Платят за каждый уровень, который требует стол: 30 уровней × 0.4 = 12. / Paid per level the table asks for: 30 levels × 0.4 = 12.
+      enchant:
+        "*": 0.4
 
 # ----------------------------------------------------------------------------
 #  Статуи топа / Top statues  (1.4.5)
@@ -3504,20 +3634,20 @@ top-statues:
 # Как ItemJoin: на каждой карте свой предмет в хотбаре (9-я ячейка: звезда в хабе, компас — главное меню), клик (ПКМ, ЛКМ или в инвентаре) открывает
 # меню. Предмет выдаётся при входе, смене мира и возрождении (give-on), не выпадает, не перекладывается, не теряется при смерти.
 # items.<id>:
-#   worlds — миры (имена миров, не карт): [hub, lobby]; "*" — все остальные (если в этой ячейке нет предмета с точным миром)
+#   worlds — миры или карты: [anarchy] — вся карта: Ад, Энд и её хаб; [hub, lobby]; "*" — все остальные. Точный мир важнее карты, карта важнее "*"
 #   except-worlds — где не выдавать; slot — ячейка 0-8 (хотбар) или 9-35; material, name, lore, glow, model-data — вид
-#   open — какое меню из menus/ открыть (hub, main, своё); или action — любое действие (menu, bank, jobs, "command: spawn")
+#   open — какое меню из menus/ открыть (hub, anarchy, своё); или action — любое действие (menu, bank, jobs, "command: spawn")
 #   permission — кому выдавать (пусто — всем)
 # held-slot — какую ячейку выбрать после выдачи (-1 — не трогать). replace-old-items — заменить в ячейке предмет того же
 # материала с названием (остатки ItemJoin). disabled-gamemodes — кому не выдавать (CREATIVE, SPECTATOR).
 # Тексты {t:ключ} — на языке игрока. Удалили ItemJoin — эти настройки делают то же самое.
 #
-# Like ItemJoin: every map gets its own hotbar item (slot 9: a star in the hub, a compass for the main menu), a click (right, left or in the inventory) opens a menu.
+# Like ItemJoin: every map gets its own hotbar item (slot 9: a star in the hub, a compass for the economy menu), a click (right, left or in the inventory) opens a menu.
 # Given on join, world change and respawn (give-on); it can't be dropped or moved and is kept on death.
 # items.<id>:
-#   worlds — worlds (world names, not maps): [hub, lobby]; "*" — every other world (when this slot has no exact-world item)
+#   worlds — worlds or maps: [anarchy] — the whole map: its nether, end and hub; [hub, lobby]; "*" — every other. An exact world beats a map, a map beats "*"
 #   except-worlds — where not to give; slot — slot 0-8 (hotbar) or 9-35; material, name, lore, glow, model-data — the look
-#   open — which menu from menus/ to open (hub, main, your own); or action — any action (menu, bank, jobs, "command: spawn")
+#   open — which menu from menus/ to open (hub, anarchy, your own); or action — any action (menu, bank, jobs, "command: spawn")
 #   permission — who gets it (empty — everyone)
 # held-slot — which slot to select after giving (-1 — leave it). replace-old-items — replace an item of the same material
 # with a name in that slot (ItemJoin leftovers). disabled-gamemodes — who doesn't get it (CREATIVE, SPECTATOR).
@@ -3540,13 +3670,27 @@ menu-items:
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
+    anarchy:
+      worlds: [anarchy]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-anarchy}"
+      lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
+      open: anarchy
+    survival:
+      worlds: [survival, survival1]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-survival}"
+      lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
+      open: survival
     main:
       worlds: ["*"]
       slot: 8
       material: COMPASS
-      name: "&e&l{t:cmx-main}"
-      lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
-      open: main
+      name: "&e&l{t:cmx-classic}"
+      lore: ["{t:cmx-lore-classic}", "", "{t:mi-click}"]
+      action: menu
 
 # ============================================================================
 # Наборы (киты) / Kits — 1.4.6–1.4.7
@@ -3566,6 +3710,8 @@ menu-items:
 # If you wrote kits here in 1.4.6 (join-kits.kits), 1.4.7 moves them to game/kits.yml by itself on start.
 join-kits:
   enabled: true
+  # 1.5.4: /ibkit открывает окно с китами; false — список в чате / /ibkit opens the kits window; false — a list in the chat
+  window: true
   # проверять наборы «при входе» и при смене мира / check "on join" kits on world change too
   on-world-change: true
   # задержка после входа (20 = 1 с) / delay after join (20 = 1 s)
@@ -3685,7 +3831,8 @@ donation-market:
   enabled: true
   command: dmarket
   aliases: [rubymarket]
-  disabled-maps: [hub]
+  # На Выживании по умолчанию выключен: там добывают сами. Нужен и там — уберите survival. / Off on Survival by default; remove survival to turn it on there.
+  disabled-maps: [hub, survival]
   # валюты маркета / the market's currencies
   currencies: [rubies]
   duration-hours: 72

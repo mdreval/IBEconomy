@@ -24,12 +24,13 @@
 #   rank + time      — привилегия из раздела ranks на время: {rank: vip, time: 7d}; без time — навсегда
 #   key + amount     — ключ от другого кейса: {key: donate, amount: 1}
 #   totem + days     — магический тотем из раздела totems: {totem: luck, days: 3}
+#   kit              — кит из game/kits.yml целиком, без привилегии и перезарядки: {kit: hero}
 #   xp               — уровни опыта;   commands — команды консоли (%player%);   name / icon — своё название и значок в меню
 #
 # Вид и анимация кейса — свои у каждого кейса. Нет строки — берётся из раздела cases в config.yml (там значения
 # по умолчанию для всех кейсов). Строка здесь важнее config.yml и меняет только этот кейс.
 #   animation    — анимация открытия на блоке: circle (призы кружат), spin (предмет крутится и останавливается),
-#                  beam (столб света), quad (4 сундука вокруг игрока), roulette (рулетка в меню), wheel (колесо в меню),
+#                  beam (столб света), quad (4 сундука вокруг кейса), roulette (рулетка в меню), wheel (колесо в меню),
 #                  blind (игрок выбирает одну из 7 закрытых карт). Если кейс открыт без блока (NPC, голограмма) —
 #                  roulette, wheel, blind и quad работают и там, а circle, spin, beam заменяются на menu-animation из config.yml
 #   effect       — частицы вокруг кейса: helix (спираль), ring (кольцо), vortex (вихрь), beacon (столб), sparkle (искры),
@@ -62,12 +63,13 @@
 #   rank + time      — a rank from the ranks section for a while: {rank: vip, time: 7d}; no time — forever
 #   key + amount     — a key to another case: {key: donate, amount: 1}
 #   totem + days     — a magic totem from the totems section: {totem: luck, days: 3}
+#   kit              — a whole kit from game/kits.yml, no privilege or cooldown needed: {kit: hero}
 #   xp               — experience levels;   commands — console commands (%player%);   name / icon — own name and menu icon
 #
 # Look and animation — each case has its own. No line — taken from the cases section of config.yml (the defaults
 # for all cases). A line here wins over config.yml and changes only this case.
 #   animation    — the opening animation on a block: circle (prizes orbit), spin (an item spins and stops),
-#                  beam (a column of light), quad (4 chests around the player), roulette (a roulette menu), wheel (a wheel menu),
+#                  beam (a column of light), quad (4 chests around the case), roulette (a roulette menu), wheel (a wheel menu),
 #                  blind (the player picks one of 7 closed cards). When a case is opened without a block (NPC, hologram),
 #                  roulette, wheel, blind and quad work there too, and circle, spin, beam become menu-animation from config.yml
 #   effect       — particles around the case: helix, ring, vortex, beacon (column), sparkle, flame, none (no particles).
@@ -121,6 +123,26 @@ ranks:
     weight: 55
     give: "lp user %player% parent addtemp ultra %time% accumulate"
     give-forever: "lp user %player% parent add ultra"
+  warden:
+    name: "&2{t:rank-warden}"
+    weight: 60
+    give: "lp user %player% parent addtemp warden %time% accumulate"
+    give-forever: "lp user %player% parent add warden"
+  dragon:
+    name: "&5{t:rank-dragon}"
+    weight: 65
+    give: "lp user %player% parent addtemp dragon %time% accumulate"
+    give-forever: "lp user %player% parent add dragon"
+  thunder:
+    name: "&e{t:rank-thunder}"
+    weight: 70
+    give: "lp user %player% parent addtemp thunder %time% accumulate"
+    give-forever: "lp user %player% parent add thunder"
+  absolute:
+    name: "&#ff2d55{t:rank-absolute}"
+    weight: 75
+    give: "lp user %player% parent addtemp absolute %time% accumulate"
+    give-forever: "lp user %player% parent add absolute"
 
 # Магические тотемы: работают, пока лежат во второй руке (keep-inventory — где угодно в инвентаре), и исчезают
 # через days дней. effects — эффекты (ИМЯ:уровень); sell-bonus — % к деньгам за /sell; keep-inventory — при смерти
@@ -202,6 +224,7 @@ cases:
       - {rarity: rare, weight: 10, item: "DIAMOND:1"}
       - {rarity: epic, weight: 4, key: common, amount: 1}
       - {rarity: legendary, weight: 1, key: donate, amount: 1}
+      - {rarity: epic, weight: 3, kit: seeker}
   common:
     name: "{t:case-name-common}"   # case-name-common: «Обычный кейс» / "Common case"
     icon: CHEST
@@ -222,6 +245,8 @@ cases:
       - {rarity: epic, weight: 4, item: TOTEM_OF_UNDYING}
       - {rarity: epic, weight: 3, rank: vip, time: 1d}
       - {rarity: legendary, weight: 1, key: donate, amount: 1}
+      - {rarity: rare, weight: 5, kit: seeker}
+      - {rarity: legendary, weight: 1, kit: guard}
   rare:
     name: "{t:case-name-rare}"   # case-name-rare: «Редкий кейс» / "Rare case"
     icon: ENDER_CHEST
@@ -243,6 +268,8 @@ cases:
       - {rarity: epic, weight: 6, totem: miner, days: 3}
       - {rarity: legendary, weight: 3, item: "NETHERITE_INGOT:1"}
       - {rarity: legendary, weight: 1, key: donate, amount: 1}
+      - {rarity: epic, weight: 5, kit: guard}
+      - {rarity: legendary, weight: 2, kit: pathfinder}
   donate:
     name: "{t:case-name-donate}"   # case-name-donate: «Донатный кейс» / "Donation case"
     icon: PURPLE_SHULKER_BOX
@@ -264,6 +291,9 @@ cases:
       - {rarity: epic, weight: 5, totem: keeper, days: 7}
       - {rarity: legendary, weight: 3, rank: deluxe, time: 3d}
       - {rarity: legendary, weight: 2, key: legendary, amount: 1}
+      - {rarity: rare, weight: 9, kit: pathfinder}
+      - {rarity: epic, weight: 6, kit: knight}
+      - {rarity: legendary, weight: 2, kit: hero}
   legendary:
     name: "{t:case-name-legendary}"   # case-name-legendary: «Легендарный кейс» / "Legendary case"
     icon: YELLOW_SHULKER_BOX
@@ -283,3 +313,10 @@ cases:
       - {rarity: legendary, weight: 10, rank: legend, time: 7d}
       - {rarity: legendary, weight: 6, rank: ultra, time: 3d}
       - {rarity: legendary, weight: 2, rank: legend}
+      - {rarity: rare, weight: 16, kit: knight}
+      - {rarity: epic, weight: 12, kit: hero}
+      - {rarity: legendary, weight: 6, kit: champion}
+      - {rarity: legendary, weight: 4, kit: overlord}
+      - {rarity: legendary, weight: 3, rank: warden, time: 3d}
+      - {rarity: legendary, weight: 2, rank: dragon, time: 3d}
+      - {rarity: legendary, weight: 1, rank: absolute, time: 1d}

@@ -211,6 +211,9 @@ public final class ActivityRewards extends Feature {
                     }
                 }
             }
+            if (prize.signum() > 0) {
+                this.plugin.extras().winScreen().money(winner.uuid(), "top", currency, prize);
+            }
             lines.add(this.plugin.lang().server("act-line", "%place%", String.valueOf(place + 1), "%player%", String.valueOf(winner.name()),
                     "%amount%", currency.format(prize), "%result%", this.plugin.extras().activityTops().amount(kind, winner.balance().longValue(), server)));
             this.tell(winner.uuid(), "act-won", "%place%", String.valueOf(place + 1), "%top%", this.plugin.lang().server("act-top-" + kind),

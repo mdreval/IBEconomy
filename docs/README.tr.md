@@ -27,6 +27,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 
 | Bölüm | İçindekiler |
 |---|---|
+| **[1.5.4 yenilikleri: mağazalar, ayrıcalıklar, kereste, alıcı, depo](GUIDE.tr.md#v154)** | [Kategorili mağaza](GUIDE.tr.md#server-shop) · [3×3 aletler](GUIDE.tr.md#big-tools) · [Harita menüleri](GUIDE.tr.md#map-menus) · [Ayrıcalıklar](GUIDE.tr.md#ranks) · [Kit penceresi](GUIDE.tr.md#kits-window) · [Çıkartmalar](GUIDE.tr.md#stickers) · [Maden ve kereste](GUIDE.tr.md#sawmill) · [Alıcı](GUIDE.tr.md#buyer) · [Kişisel depo](GUIDE.tr.md#personal-storage) · [Demirci](GUIDE.tr.md#smith) · [İçecekler](GUIDE.tr.md#drinks) · [Ücretli duyurular](GUIDE.tr.md#announce) · [Sıralama penceresi](GUIDE.tr.md#tops-window) · [Kazanç ekranı](GUIDE.tr.md#win-screen) · [Görev köylüleri](GUIDE.tr.md#quest-npcs) · [Klan: kit, kurallar, susturma](GUIDE.tr.md#clan-extras) · [Tüm envanter ve satış geçmişi](GUIDE.tr.md#sale-history) · [Açıklamalarda site](GUIDE.tr.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.tr.md#tab-cmi-lp)** |
 | **[Başlangıç](GUIDE.tr.md#getting-started)** | [Kurulum](GUIDE.tr.md#installation) · [Başka bir eklentiden taşınma](GUIDE.tr.md#moving-in) · [Parayı kim tutar](GUIDE.tr.md#economy-provider) · [Sunucu ağı (BungeeCord, Velocity)](NETWORK.tr.md) |
 | **[Para birimleri ve haritalar](GUIDE.tr.md#currencies-and-maps)** | [Para birimleri](GUIDE.tr.md#currencies) · [Haritalar](GUIDE.tr.md#maps) · [Birden çok Anarşi](GUIDE.tr.md#several-anarchies) · [Döviz](GUIDE.tr.md#exchange) · [Haritalar arası para](GUIDE.tr.md#map-transfer) · [Sezonlar ve şöhret salonu](GUIDE.tr.md#seasons) |
 | **[Ödeme ve takas](GUIDE.tr.md#paying-and-trading)** | [/pay, istekler ve kafa menüsü](GUIDE.tr.md#pay) · [Güvenli /trade](GUIDE.tr.md#trade) · [Mağaza tabelaları](GUIDE.tr.md#signs) · [Ortak hesaplar ve klan bankaları](GUIDE.tr.md#shared-accounts) |
@@ -75,9 +76,20 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 ## Ekran görüntüleri
 
 <details>
-<summary><b>77 ekran görüntüsünü göster</b></summary>
+<summary><b>86 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Hub, Anarşi ve Hayatta Kalma menüleri, sunucu seçimi (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Kategorili mağaza: Hayatta Kalma, Anarşi, bloklar, fiyatlar, spawnerlar (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Ekipman: zırh, silah, alet, savaş, iksir, kitap (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>3×3 aletler (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" width="560"></a><br><sub>Ayrıcalıklar: her biri ne verir, fiyatı ne (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" width="560"></a><br><sub>Pencerede kitler (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" width="560"></a><br><sub>Özelliklerim, çıkartmalar ve sohbetteki görünümü (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" width="560"></a><br><sub>Alıcı: kategoriler, yükseltmeler, satış penceresi (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" width="560"></a><br><sub>Hazır köylüler: alıcı, barmen, ustabaşı ve depocu (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" width="560"></a><br><sub>Görev köylüsü ve etkili içecekler (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" width="560"></a><br><sub>Maden ve kereste: tablo, ağaca vuruş, ödeme (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>Kalp ve yazısı, üs satın alma ve kalkan (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>Klan menüsü, roller, haftalık görevler ve güçlendiriciler (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>Savaşlar, ittifaklar, klan sıralaması ve şöhret salonu (1.5.3)</sub></td></tr>
@@ -94,9 +106,9 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Kurulum sihirbazı, oyun içi düzenleyici, özellik anahtarları, kitler, ücretli komutlar (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Borsa, alım talepleri, oyuncu dükkânı arama, fiyat geçmişi ve dükkân vitrini (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Hologramlar: bir haritanın borsa fiyatları ve siparişleri, hub'dan da açılır (1.5.0)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Yeni düğmeli menüler ve satış sandığı penceresi (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Yönetici bölümü ve satış sandığı penceresi (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Tüccarlar menüsü (1.4.8): bir tüccarın tüm düğmeleri, NPC'leri ve hologramları tek ortak dükkanı açar</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Kendi menüler (1.4.5): hub mod seçimi, sunucu ana menüsü, bir harita menüsü ve sayfalı mağaza</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Kürsüde oyuncu skinli top heykelleri, eylem başına ödemeli meslekler, boosterlar</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>IB Economy menüsü pencere (1.21.6+) ve sandık olarak, admin bölümüyle</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" width="260"></a><br><sub>/ibmenu menüsü, iki sayfa</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Kürsüde oyuncu skinli top heykelleri, eylem başına ödemeli meslekler, boosterlar</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Ana menü /ibmenu: tüm özellikler tek pencerede (1.21.6+), yönetici bölümü, para gönderme ve yönetici formları</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Banka, döviz, günlük ödül, mevduat ve miktar formu — alanlı pencereler</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Pencereler: kelle ödülleri, sigorta, ortak hesaplar, top, hedefler, piyango</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Bir haritanın açık artırması: kategoriler, sıralama, ilanlarım, posta</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Bir haritanın görevleri ve sezon kartı · etkinlik listesi menüde ve sohbette</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramlar: iki haritanın açık artırması, sezon kartı, görevler, ekonomi etkinliği, ayın en iyi görevcileri ve satıcıları</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Kumarhane: dokuz oyunun menüsü, slot, kule, mayınlar, rulet, jackpot, yazı tura panosu</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Her harita için kumarhane hologramları: sıralama, rulet, crash, yazı tura, jackpot</sub></td></tr>
@@ -225,6 +237,23 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/contracts [map]` | `contract` | Haritanın sunucu kontratları | `ibeconomy.contracts` |
 | `/bid` · `/bid <amount>` | `liveauction` | Canlı müzayede: aç, teklif ver | `ibeconomy.auction.live` |
 | `/mystats [day\|week\|month] [map]` | `moneystats` | Gelir ve giderlerin çubuklarla | `ibeconomy.mystats` |
+| `/shop [category]` | | bu haritanın mağazası | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | | ayrıcalıklar; özelliklerin; kendi ön ek | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | | oyuncunun ön ekini ya da giriş mesajını kaldır | `ibeconomy.ranks.admin` |
+| `/ibkit` | | kit penceresi | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | | çıkartmalar; çıkar | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | | paket ver | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | | alıcı, satış penceresi, otomatik satış | `ibeconomy.buyer` |
+| `/storage [page]` | | kişisel depo | `ibeconomy.storage` |
+| `/smith` | | onarım ve büyü | `ibeconomy.smith` |
+| `/drinks` | | etkili içecekler | `ibeconomy.drinks` |
+| `/announce <text>` | | ücretli duyuru | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | | sıralama penceresi | `ibeconomy.tops` |
+| `/helpers [name]` | | görev köylüleri | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | | tüm envanter; satış geçmişi | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | | kit, kurallar, susturma | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | | 3×3 alet ver | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | hazır maden ya da kereste; ağaçları yeniden bul | `ibeconomy.mine.admin` |
 | `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
@@ -474,6 +503,21 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Canlı müzayede: ürün, teklif, önde olan, süre, harita, sonrakine kalan süre |
 | `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Gün, hafta veya ayın parası: `in`, `out`, `net` (`_formatted`, `_short` da olur) |
 | `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Sonraki planlı sıfırlamanın tarihi ve kalan süre |
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | ayrıcalık: sunucu dilinde (sohbet), oyuncunun, bakanın dilinde (TAB) |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | kimliği; yıldızlar |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | kendi ön ek ya da boş; ön ek, yoksa ayrıcalık |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | çıkartma; yoksa boş |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`, `forest` ya da boş; yerin adı |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | seviye, çubuk, yüzde, XP ve gereken |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | bu ziyaretin, bugünün kazancı, ödüle kalan (2/12) |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | maden: ne zaman yenilenir, yüzde kaç kaldı |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | oyuncunun seviyeleri, her yerde |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
+| `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | güven seviyesi, puan, bugün kalan istek: miner, forester, farmer, fisher, hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | oyuncunun iş sayısı, izin verilen, seviye toplamı, sunucudaki çalışan |
+| `%ibeco_site%` | `server-site` adresi |
 
 Para placeholder'ları sonda `_formatted` ve `_short` da kabul eder.
 

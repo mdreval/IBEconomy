@@ -1,0 +1,175 @@
+# ============================================================================
+#  IB Economy 1.5.4 — квестовые жители и доверие /helpers / quest villagers and trust           (game/quest-npcs.yml)
+# ============================================================================
+#  Шахтёр, лесник, фермер, рыбак и охотник каждый день просят принести вещи. Принёс — получил деньги и доверие. Уровень доверия поднимает
+#  плату, открывает более дорогие просьбы и даёт подарок. На каждой карте доверие своё.
+#
+#  КАК ПОСТАВИТЬ ЖИТЕЛЯ: встаньте на место и напишите /ibtrader create ivan quest-miner
+#    заготовки: quest-miner, quest-forester, quest-farmer, quest-fisher, quest-hunter
+#  Без жителей: /helpers — список, /helpers miner — один; кнопка меню или голограмма: действие helper или helper:miner
+#  СВОЙ ЖИТЕЛЬ: скопируйте любой блок в npcs, поменяйте имя и просьбы; поставить: /ibtrader create имя villager, затем
+#    /ibtrader set имя action helper:ваш_блок
+#  Плейсхолдеры: %ibeco_npc_<id>_level%, _trust%, _left% (просьб осталось сегодня)
+#
+#  Every day the miner, forester, farmer, fisher and hunter ask for items. Bring them — get money and trust. A trust level raises the pay,
+#  opens dearer tasks and gives a gift. Trust is separate on every map.
+#  TO PLACE A VILLAGER: stand on the spot and type /ibtrader create ivan quest-miner
+#  Without villagers: /helpers — the list, /helpers miner — one; a menu button or a hologram: the action helper or helper:miner
+#  YOUR OWN: copy any block in npcs, change the name and the tasks. Placeholders: %ibeco_npc_<id>_level%, _trust%, _left%
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: helpers
+aliases: [helper]
+
+# Карты: группа из world-groups или имя мира. ВПИШИТЕ СВОИ. [] — везде, кроме карт без цен. / Maps: a group from world-groups or a world. PUT YOURS.
+maps: []
+# Карты, где жители не работают. В хабе их нет, чтобы деньги не уходили на счёт хаба. / Maps where villagers don't work. Not in the hub, so the
+# money never goes to the hub's balance.
+disabled-maps: [hub, lobby, spawn]
+
+# Просьб в день у каждого жителя (до 7). / Tasks a day for every villager (up to 7).
+tasks-per-day: 4
+# Плата, если в просьбе нет money: цена вещи из /sell (shops/prices.yml) × pay-factor, но не меньше min-pay.
+# НЕ СТАВЬТЕ больше 3: магазин продаёт в 5 раз дороже скупки, и покупать вещи для жителей не должно быть выгодно.
+# The pay when a task has no money: the item's /sell price × pay-factor, at least min-pay. DON'T set more than 3: the shop sells 5 times dearer,
+# buying items for villagers must not pay off.
+pay-factor: 1.6
+min-pay: 40
+# Прибавка к плате за каждый уровень доверия, %. / More pay per trust level, %.
+percent-per-level: 10
+# Сколько доверия нужно на уровни 1, 2, 3, 4, 5. / Trust needed for levels 1, 2, 3, 4, 5.
+levels: [0, 10, 30, 70, 140]
+
+# tasks: item — вещь, amount — сколько, level — с какого доверия просят, trust — сколько доверия даёт, money — своя цена (необязательно)
+# gifts: уровень → money, items (как в kits.yml), commands (%player%)
+# tasks: item, amount, level — from which trust level it appears, trust — how much it gives, money — own pay (optional)
+# gifts: level → money, items (as in kits.yml), commands (%player%)
+npcs:
+  miner:
+    name: "{t:hp-miner}"
+    color: "&b"
+    icon: IRON_PICKAXE
+    hello: "{t:hp-hello-miner}"
+    tasks:
+      - {item: COBBLESTONE, amount: 192, level: 1, trust: 1}
+      - {item: COAL, amount: 64, level: 1, trust: 1}
+      - {item: RAW_COPPER, amount: 64, level: 1, trust: 1}
+      - {item: RAW_IRON, amount: 48, level: 1, trust: 2}
+      - {item: DEEPSLATE, amount: 128, level: 2, trust: 2}
+      - {item: REDSTONE, amount: 96, level: 2, trust: 2}
+      - {item: LAPIS_LAZULI, amount: 64, level: 2, trust: 2}
+      - {item: RAW_GOLD, amount: 32, level: 3, trust: 3}
+      - {item: QUARTZ, amount: 96, level: 3, trust: 3}
+      - {item: AMETHYST_SHARD, amount: 48, level: 3, trust: 3}
+      - {item: DIAMOND, amount: 12, level: 4, trust: 4}
+      - {item: OBSIDIAN, amount: 32, level: 4, trust: 4}
+      - {item: ANCIENT_DEBRIS, amount: 2, level: 5, trust: 6}
+    gifts:
+      "2": {money: 400}
+      "3": {money: 800, items: [{item: IRON_PICKAXE, amount: 1, enchants: ["efficiency:3", "unbreaking:2"]}]}
+      "4": {money: 2000, items: [{item: GOLDEN_APPLE, amount: 4}]}
+      "5": {money: 5000, items: [{item: DIAMOND_PICKAXE, amount: 1, enchants: ["efficiency:4", "unbreaking:3", "fortune:2"]}]}
+  forester:
+    name: "{t:hp-forester}"
+    color: "&2"
+    icon: OAK_SAPLING
+    hello: "{t:hp-hello-forester}"
+    tasks:
+      - {item: OAK_LOG, amount: 64, level: 1, trust: 1}
+      - {item: BIRCH_LOG, amount: 64, level: 1, trust: 1}
+      - {item: SPRUCE_LOG, amount: 64, level: 1, trust: 1}
+      - {item: APPLE, amount: 16, level: 1, trust: 2}
+      - {item: OAK_SAPLING, amount: 32, level: 1, trust: 1}
+      - {item: JUNGLE_LOG, amount: 64, level: 2, trust: 2}
+      - {item: ACACIA_LOG, amount: 64, level: 2, trust: 2}
+      - {item: DARK_OAK_LOG, amount: 96, level: 2, trust: 2}
+      - {item: BAMBOO, amount: 192, level: 2, trust: 2}
+      - {item: MANGROVE_LOG, amount: 64, level: 3, trust: 3}
+      - {item: CHERRY_LOG, amount: 64, level: 3, trust: 3}
+      - {item: HONEYCOMB, amount: 32, level: 3, trust: 3}
+      - {item: CRIMSON_STEM, amount: 64, level: 4, trust: 4}
+      - {item: WARPED_STEM, amount: 64, level: 4, trust: 4}
+      - {item: PALE_OAK_LOG, amount: 64, level: 5, trust: 5}
+    gifts:
+      "2": {money: 300}
+      "3": {money: 700, items: [{item: IRON_AXE, amount: 1, enchants: ["efficiency:3", "unbreaking:2"]}]}
+      "4": {money: 1800, items: [{item: EXPERIENCE_BOTTLE, amount: 32}]}
+      "5": {money: 4500, items: [{item: DIAMOND_AXE, amount: 1, enchants: ["efficiency:4", "unbreaking:3"]}]}
+  farmer:
+    name: "{t:hp-farmer}"
+    color: "&a"
+    icon: WHEAT
+    hello: "{t:hp-hello-farmer}"
+    tasks:
+      - {item: WHEAT, amount: 128, level: 1, trust: 1}
+      - {item: CARROT, amount: 96, level: 1, trust: 1}
+      - {item: POTATO, amount: 96, level: 1, trust: 1}
+      - {item: BEETROOT, amount: 64, level: 1, trust: 1}
+      - {item: SUGAR_CANE, amount: 128, level: 1, trust: 1}
+      - {item: PUMPKIN, amount: 64, level: 2, trust: 2}
+      - {item: MELON_SLICE, amount: 192, level: 2, trust: 2}
+      - {item: EGG, amount: 32, level: 2, trust: 2}
+      - {item: COCOA_BEANS, amount: 64, level: 2, trust: 2}
+      - {item: SWEET_BERRIES, amount: 64, level: 3, trust: 3}
+      - {item: HAY_BLOCK, amount: 32, level: 3, trust: 3}
+      - {item: NETHER_WART, amount: 96, level: 3, trust: 3}
+      - {item: GLOW_BERRIES, amount: 64, level: 4, trust: 4}
+      - {item: HONEY_BOTTLE, amount: 16, level: 4, trust: 4}
+      - {item: CHORUS_FRUIT, amount: 64, level: 5, trust: 5}
+    gifts:
+      "2": {money: 300}
+      "3": {money: 700, items: [{item: IRON_HOE, amount: 1, enchants: ["efficiency:3", "unbreaking:2"]}]}
+      "4": {money: 1800, items: [{item: BONE_BLOCK, amount: 64}]}
+      "5": {money: 4500, items: [{item: DIAMOND_HOE, amount: 1, enchants: ["efficiency:4", "unbreaking:3", "fortune:3"]}]}
+  fisher:
+    name: "{t:hp-fisher}"
+    color: "&9"
+    icon: FISHING_ROD
+    hello: "{t:hp-hello-fisher}"
+    tasks:
+      - {item: COD, amount: 24, level: 1, trust: 1}
+      - {item: SALMON, amount: 16, level: 1, trust: 1}
+      - {item: KELP, amount: 96, level: 1, trust: 1}
+      - {item: INK_SAC, amount: 16, level: 1, trust: 1}
+      - {item: LILY_PAD, amount: 16, level: 2, trust: 2}
+      - {item: PUFFERFISH, amount: 6, level: 2, trust: 2}
+      - {item: TROPICAL_FISH, amount: 4, level: 2, trust: 2}
+      - {item: GLOW_INK_SAC, amount: 16, level: 3, trust: 3}
+      - {item: PRISMARINE_SHARD, amount: 48, level: 3, trust: 3}
+      - {item: PRISMARINE_CRYSTALS, amount: 32, level: 4, trust: 4}
+      - {item: NAUTILUS_SHELL, amount: 4, level: 4, trust: 4}
+      - {item: SPONGE, amount: 2, level: 5, trust: 5}
+      - {item: HEART_OF_THE_SEA, amount: 1, level: 5, trust: 8}
+    gifts:
+      "2": {money: 300}
+      "3": {money: 700, items: [{item: FISHING_ROD, amount: 1, enchants: ["lure:2", "unbreaking:2"]}]}
+      "4": {money: 1800, items: [{item: EXPERIENCE_BOTTLE, amount: 32}]}
+      "5": {money: 4500, items: [{item: FISHING_ROD, amount: 1, enchants: ["luck_of_the_sea:3", "lure:3", "unbreaking:3"]}]}
+  hunter:
+    name: "{t:hp-hunter}"
+    color: "&c"
+    icon: BOW
+    hello: "{t:hp-hello-hunter}"
+    tasks:
+      - {item: ROTTEN_FLESH, amount: 64, level: 1, trust: 1}
+      - {item: BONE, amount: 48, level: 1, trust: 1}
+      - {item: STRING, amount: 48, level: 1, trust: 1}
+      - {item: SPIDER_EYE, amount: 16, level: 1, trust: 1}
+      - {item: LEATHER, amount: 32, level: 1, trust: 2}
+      - {item: GUNPOWDER, amount: 32, level: 2, trust: 2}
+      - {item: FEATHER, amount: 48, level: 2, trust: 2}
+      - {item: SLIME_BALL, amount: 24, level: 2, trust: 2}
+      - {item: ENDER_PEARL, amount: 16, level: 3, trust: 3}
+      - {item: PHANTOM_MEMBRANE, amount: 8, level: 3, trust: 3}
+      - {item: BLAZE_ROD, amount: 24, level: 3, trust: 3}
+      - {item: MAGMA_CREAM, amount: 24, level: 4, trust: 4}
+      - {item: GHAST_TEAR, amount: 6, level: 4, trust: 4}
+      - {item: SHULKER_SHELL, amount: 4, level: 5, trust: 5}
+      - {item: WITHER_SKELETON_SKULL, amount: 1, level: 5, trust: 6}
+    gifts:
+      "2": {money: 300}
+      "3": {money: 700, items: [{item: BOW, amount: 1, enchants: ["power:3", "unbreaking:2"]}]}
+      "4": {money: 1800, items: [{item: GOLDEN_APPLE, amount: 4}]}
+      "5": {money: 4500, items: [{item: DIAMOND_SWORD, amount: 1, enchants: ["sharpness:4", "looting:2", "unbreaking:3"]}]}

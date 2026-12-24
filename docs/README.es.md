@@ -27,6 +27,7 @@ Cada función tiene su propio `enabled: true/false` en `config.yml`. Haz clic en
 
 | Capítulo | Qué incluye |
 |---|---|
+| **[Novedades de 1.5.4: tiendas, rangos, aserradero, comprador, almacén](GUIDE.es.md#v154)** | [Tienda por categorías](GUIDE.es.md#server-shop) · [Herramientas 3×3](GUIDE.es.md#big-tools) · [Menús de un mapa](GUIDE.es.md#map-menus) · [Rangos](GUIDE.es.md#ranks) · [Ventana de kits](GUIDE.es.md#kits-window) · [Stickers](GUIDE.es.md#stickers) · [Mina y aserradero](GUIDE.es.md#sawmill) · [Comprador](GUIDE.es.md#buyer) · [Almacén personal](GUIDE.es.md#personal-storage) · [Herrero](GUIDE.es.md#smith) · [Bebidas](GUIDE.es.md#drinks) · [Anuncios de pago](GUIDE.es.md#announce) · [Ventana de clasificación](GUIDE.es.md#tops-window) · [Pantalla de premio](GUIDE.es.md#win-screen) · [Aldeanos con encargos](GUIDE.es.md#quest-npcs) · [Clan: kit, reglas y silencio](GUIDE.es.md#clan-extras) · [Inventario entero e historial de ventas](GUIDE.es.md#sale-history) · [La web en las descripciones](GUIDE.es.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.es.md#tab-cmi-lp)** |
 | **[Primeros pasos](GUIDE.es.md#getting-started)** | [Instalación](GUIDE.es.md#installation) · [Migrar desde otro plugin](GUIDE.es.md#moving-in) · [Quién guarda el dinero](GUIDE.es.md#economy-provider) · [Red de servidores (BungeeCord, Velocity)](NETWORK.es.md) |
 | **[Monedas y mapas](GUIDE.es.md#currencies-and-maps)** | [Monedas](GUIDE.es.md#currencies) · [Mapas](GUIDE.es.md#maps) · [Varias Anarquías](GUIDE.es.md#several-anarchies) · [Cambio de moneda](GUIDE.es.md#exchange) · [Dinero entre mapas](GUIDE.es.md#map-transfer) · [Temporadas y salón de la fama](GUIDE.es.md#seasons) |
 | **[Pagar y comerciar](GUIDE.es.md#paying-and-trading)** | [/pay, solicitudes y menú de cabezas](GUIDE.es.md#pay) · [/trade seguro](GUIDE.es.md#trade) · [Carteles de tienda](GUIDE.es.md#signs) · [Cuentas compartidas y bancos de clan](GUIDE.es.md#shared-accounts) |
@@ -75,9 +76,20 @@ Cada función tiene su propio `enabled: true/false` en `config.yml`. Haz clic en
 ## Capturas de pantalla
 
 <details>
-<summary><b>Mostrar 77 capturas</b></summary>
+<summary><b>Mostrar 86 capturas</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Menús del hub, Anarquía y Supervivencia, elección de servidor (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Tienda por categorías: Supervivencia, Anarquía, bloques, precios, spawners (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Equipo: armaduras, armas, herramientas, combate, pociones, libros (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>Herramientas 3×3 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" width="560"></a><br><sub>Rangos: qué da cada uno y cuánto cuesta (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" width="560"></a><br><sub>Kits en una ventana (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" width="560"></a><br><sub>Mis ventajas, stickers y cómo se ven en el chat (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" width="560"></a><br><sub>El comprador: categorías, mejoras, ventana de venta (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" width="560"></a><br><sub>Aldeanos listos: comprador, camarero, capataz y almacenero (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" width="560"></a><br><sub>Un aldeano de misiones y bebidas con efectos (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" width="560"></a><br><sub>La mina y el aserradero: panel, golpes al árbol, pago (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>El Corazón con su texto, compra de la base y el escudo (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>Menú del clan, roles, tareas de la semana y potenciadores (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>Guerras, alianzas, top y salón de la fama (1.5.3)</sub></td></tr>
@@ -94,9 +106,9 @@ Cada función tiene su propio `enabled: true/false` en `config.yml`. Haz clic en
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Asistente de configuración, editor en el juego, interruptores, kits, comandos de pago (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Bolsa, pedidos de compra, búsqueda de tiendas, historial de precios y vitrina (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Hologramas: precios de la bolsa y pedidos de un mapa, también desde el hub (1.5.0)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Menús con los botones nuevos y la ventana del cofre vendedor (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>La sección de admin y la ventana del cofre vendedor (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Menú de comerciantes (1.4.8): todos los botones, NPC y hologramas de un comerciante abren una tienda común</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Menús propios (1.4.5): menú de modos del hub, menú principal del servidor, menú de un mapa y tienda con páginas</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Estatuas del top con skins en un podio, trabajos con pago por acción, potenciadores</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Menú IB Economy como ventana (1.21.6+) y como cofre, con la sección de admin</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" width="260"></a><br><sub>El menú /ibmenu, las dos páginas</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Estatuas del top con skins en un podio, trabajos con pago por acción, potenciadores</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Menú principal /ibmenu: todas las funciones en una ventana (1.21.6+), sección de admin, formularios de pago y admin</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Banco, cambio, recompensa diaria, depósitos y un formulario de cantidad — ventanas con campos</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Ventanas: recompensas, seguro, cuentas compartidas, top, metas, lotería</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>La subasta de un mapa: categorías, orden, mis lotes, correo</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Misiones y pase de temporada de un mapa · la lista de eventos en menú y en el chat</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Hologramas: la subasta de dos mapas, el pase de temporada, misiones, un evento económico, los mejores en misiones y los vendedores del mes</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Casino: el menú de nueve juegos, tragaperras, torre, minas, ruleta, jackpot, tablero de cara o cruz</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Hologramas del casino para cualquier mapa: top, ruleta, crash, cara o cruz, jackpot</sub></td></tr>
@@ -225,6 +237,23 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/contracts [map]` | `contract` | Contratos del servidor en tu mapa | `ibeconomy.contracts` |
 | `/bid` · `/bid <amount>` | `liveauction` | Subasta en vivo: abrir, pujar | `ibeconomy.auction.live` |
 | `/mystats [day\|week\|month] [map]` | `moneystats` | Tus ingresos y gastos con barras | `ibeconomy.mystats` |
+| `/shop [category]` | | tienda de este mapa | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | | rangos; tus extras; prefijo propio | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | | quitar el prefijo o el mensaje de entrada | `ibeconomy.ranks.admin` |
+| `/ibkit` | | ventana de kits | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | | stickers; quitar | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | | regalar un paquete | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | | comprador, ventana de venta, venta automática | `ibeconomy.buyer` |
+| `/storage [page]` | | almacén personal | `ibeconomy.storage` |
+| `/smith` | | reparación y encantamientos | `ibeconomy.smith` |
+| `/drinks` | | bebidas con efectos | `ibeconomy.drinks` |
+| `/announce <text>` | | anuncio de pago | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | | clasificación | `ibeconomy.tops` |
+| `/helpers [name]` | | aldeanos con encargos | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | | todo el inventario; historial | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | | kit, reglas, silencio | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | | dar una herramienta 3×3 | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | mina o aserradero listo; volver a buscar árboles | `ibeconomy.mine.admin` |
 | `/quests` | `tasks` | Misiones diarias y semanales | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Pase de temporada | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Eventos económicos: en curso, horario, bonos | `ibeconomy.events` |
@@ -474,6 +503,21 @@ Los jugadores normales no pueden cambiar saldos ajenos: todo comando que lo hace
 | `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Subasta en vivo: lote, puja, líder, tiempo, mapa, tiempo hasta la próxima |
 | `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Dinero del día, semana o mes: `in`, `out`, `net` (también `_formatted`, `_short`) |
 | `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Fecha del próximo wipe programado y tiempo restante |
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | rango: idioma del servidor (chat), del jugador, de quien mira (TAB) |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | su id; estrellas |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | prefijo propio o vacío; prefijo propio o, si no hay, el rango |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | el sticker; vacío si no hay |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`, `forest` o vacío; nombre del sitio |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | nivel, barra, porcentaje, XP y cuánta falta |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | ingresos de esta visita, de hoy, hasta el premio (2/12) |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | mina: cuándo se rellena, qué % queda |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | niveles del jugador, en cualquier sitio |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | vendido hoy, límite, si la venta automática está activa |
+| `%ibeco_buyer_level_<category>%` | nivel de una categoría: ores, wood, farm, mobs, fish, blocks, other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | páginas del jugador en este mapa; máximo |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | nivel de confianza, puntos, encargos de hoy: miner, forester, farmer, fisher, hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | trabajos del jugador, permitidos, suma de niveles, trabajadores en el servidor |
+| `%ibeco_site%` | dirección de `server-site` |
 
 Los placeholders de dinero aceptan también `_formatted` y `_short` al final.
 

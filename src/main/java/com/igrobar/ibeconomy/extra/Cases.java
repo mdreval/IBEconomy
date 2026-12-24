@@ -103,6 +103,7 @@ public final class Cases extends Feature implements Listener {
         String key = "";
         int amount = 1;
         String totem = "";
+        String kit = "";
         int days;
         int xp;
         final List<String> commands = new ArrayList<>();
@@ -527,6 +528,7 @@ public final class Cases extends Feature implements Listener {
             reward.key = lower(one.getString("key", ""));
             reward.amount = Math.max(1, one.getInt("amount", 1));
             reward.totem = lower(one.getString("totem", ""));
+            reward.kit = lower(one.getString("kit", ""));
             reward.days = Math.max(0, one.getInt("days", 0));
             reward.xp = Math.max(0, one.getInt("xp", 0));
             reward.commands.addAll(one.getStringList("commands"));
@@ -811,7 +813,7 @@ public final class Cases extends Feature implements Listener {
         }
         if (!reward.rank.isEmpty()) {
             Rank rank = this.ranks.get(reward.rank);
-            String name = rank == null ? reward.rank : rank.name();
+            String name = rank == null ? reward.rank : this.text(rank.name(), language);
             parts.add(name + " &7(" + (reward.time.isBlank() ? this.plugin.lang().raw(language, "case-forever") : reward.time) + "&7)");
         }
         if (!reward.key.isEmpty()) {
@@ -823,6 +825,9 @@ public final class Cases extends Feature implements Listener {
             Totem totem = this.totems.get(reward.totem);
             int days = reward.days > 0 ? reward.days : totem == null ? 0 : totem.days;
             parts.add((totem == null ? reward.totem : this.text(totem.name, language)) + " &7(" + days + "d)");
+        }
+        if (!reward.kit.isEmpty()) {
+            parts.add(this.plugin.lang().raw(language, "case-reward-kit", "%kit%", this.plugin.extras().joinKits().nameIn(reward.kit, language)));
         }
         if (reward.xp > 0) {
             parts.add(this.plugin.lang().raw(language, "case-reward-xp", "%levels%", String.valueOf(reward.xp)));
@@ -852,6 +857,9 @@ public final class Cases extends Feature implements Listener {
         if (!reward.totem.isEmpty()) {
             Totem totem = this.totems.get(reward.totem);
             return new ItemStack(totem == null ? Material.TOTEM_OF_UNDYING : totem.item);
+        }
+        if (!reward.kit.isEmpty()) {
+            return new ItemStack(this.plugin.extras().joinKits().iconOf(reward.kit));
         }
         if (!reward.key.isEmpty()) {
             return new ItemStack(Material.TRIPWIRE_HOOK);
@@ -1261,7 +1269,7 @@ public final class Cases extends Feature implements Listener {
         return location.getWorld() != null && location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4);
     }
 
-    private View view(String id) {
+    View view(String id) {
         return this.views.computeIfAbsent(id, key -> new View());
     }
 
@@ -2090,7 +2098,13 @@ public final class Cases extends Feature implements Listener {
             case "spin" -> this.plugin.tasks().location(one.block, () -> this.blockAnimation(player, template, one, prize));
             case "circle" -> this.plugin.tasks().location(one.block, () -> this.circleAnimation(player, template, one, prize));
             case "beam" -> this.plugin.tasks().location(one.block, () -> this.beamAnimation(player, template, one, prize));
-            case "quad" -> this.plugin.tasks().player(player, () -> this.quadAnimation(player, template, prize));
+            case "quad" -> {
+                if (one == null) {
+                    this.plugin.tasks().player(player, () -> this.quadAnimation(player, template, null, prize));
+                } else {
+                    this.plugin.tasks().location(one.block, () -> this.quadAnimation(player, template, one, prize));
+                }
+            }
             case "wheel" -> this.plugin.tasks().player(player, () -> this.wheel(player, template, prize));
             case "blind" -> this.plugin.tasks().player(player, () -> this.blind(player, template, prize));
             default -> this.plugin.tasks().player(player, () -> this.roulette(player, template, prize));
@@ -2134,7 +2148,7 @@ public final class Cases extends Feature implements Listener {
 
     /** Анимация идёт над блоком кейса (блок занят на время). / The animation runs above the case block (the block is busy). */
     static boolean usesBlock(String animation) {
-        return animation.equals("circle") || animation.equals("spin") || animation.equals("beam");
+        return animation.equals("circle") || animation.equals("spin") || animation.equals("beam") || animation.equals("quad");
     }
 
     private void refundKey(UUID uuid, Template template, Paid paid) {
@@ -2580,35 +2594,59 @@ public final class Cases extends Feature implements Listener {
     }
 
     /**
-     * Четыре сундука: вокруг игрока появляются 4 сундука и открываются по очереди; в последнем — приз.
-     * Four chests: 4 chests appear around the player and open one after another; the last one holds the prize.
+     * Четыре сундука появляются вокруг кейса (1.5.4; открыт без блока — вокруг игрока) и открываются по очереди; в последнем,
+     * ближнем к игроку, — приз. / Four chests appear around the case (1.5.4; opened without a block — around the player) and open one after
+     * another; the last one, the nearest to the player, holds the prize.
      */
-    private void quadAnimation(Player player, Template template, Reward prize) {
-        Location feet = player.getLocation().getBlock().getLocation();
-        String owner = "anim-" + player.getUniqueId();
-        int[][] offsets = {{2, 0}, {0, 2}, {-2, 0}, {0, -2}};
+    void quadAnimation(Player player, Template template, Placed one, Reward prize) {
+        Location middle = (one == null ? player.getLocation().getBlock().getLocation() : one.block.clone()).add(0.5, 0, 0.5);
+        String owner = one == null ? "anim-" + player.getUniqueId() : one.id;
+        Location eyes = player.getLocation();
+        boolean near = one != null && eyes.getWorld() == middle.getWorld();
+        double dx = near ? eyes.getX() - middle.getX() : 0;
+        double dz = near ? eyes.getZ() - middle.getZ() : 1;
+        List<double[]> spots = quadSpots(dx, dz, one == null);
+        org.bukkit.block.BlockFace front = Math.abs(dx) > Math.abs(dz) ? dx > 0 ? org.bukkit.block.BlockFace.EAST : org.bukkit.block.BlockFace.WEST
+                : dz > 0 ? org.bukkit.block.BlockFace.SOUTH : org.bukkit.block.BlockFace.NORTH;
         List<Entity> temporary = new ArrayList<>();
         List<Location> tops = new ArrayList<>();
-        for (int[] offset : offsets) {
-            Location at = feet.clone().add(offset[0], 0, offset[1]);
+        for (double[] spot : spots) {
+            Location at = middle.clone().add(spot[0] - 0.5, 0, spot[1] - 0.5);
             org.bukkit.block.data.BlockData data = Material.CHEST.createBlockData();
             if (data instanceof org.bukkit.block.data.Directional directional) {
-                // крышкой к игроку / facing the player
-                directional.setFacing(offset[0] > 0 ? org.bukkit.block.BlockFace.WEST : offset[0] < 0 ? org.bukkit.block.BlockFace.EAST
-                        : offset[1] > 0 ? org.bukkit.block.BlockFace.NORTH : org.bukkit.block.BlockFace.SOUTH);
+                // замком к игроку / the lock towards the player
+                directional.setFacing(one != null ? front : spot[0] > 0.5 ? org.bukkit.block.BlockFace.WEST : spot[0] < -0.5 ? org.bukkit.block.BlockFace.EAST
+                        : spot[1] > 0 ? org.bukkit.block.BlockFace.NORTH : org.bukkit.block.BlockFace.SOUTH);
             }
-            org.bukkit.entity.BlockDisplay chest = this.animEntity(at, org.bukkit.entity.BlockDisplay.class, owner, spawned -> spawned.setBlock(data));
-            temporary.add(chest);
+            temporary.add(this.animEntity(at, org.bukkit.entity.BlockDisplay.class, owner, spawned -> spawned.setBlock(data)));
             tops.add(at.clone().add(0.5, 1.4, 0.5));
             this.particles(at.clone().add(0.5, 0.5, 0.5), Particle.CLOUD, 10, 0.3, 0.02);
         }
-        this.sound(feet, Sound.BLOCK_CHEST_LOCKED, 0.8f, 1.0f);
-        this.quadStep(player, template, prize, tops, temporary, 0);
+        this.sound(middle, Sound.BLOCK_CHEST_LOCKED, 0.8f, 1.0f);
+        this.quadStep(player, template, one, prize, middle, tops, temporary, 0);
     }
 
-    private void quadStep(Player player, Template template, Reward prize, List<Location> tops, List<Entity> temporary, int index) {
+    /**
+     * Где встанут сундуки: крестом или по углам — как дальше от игрока, чтобы ни один не оказался на нём; ближний — последним.
+     * Where the chests stand: a cross or the corners — whichever is farther from the player; the nearest comes last.
+     */
+    static List<double[]> quadSpots(double dx, double dz, boolean around) {
+        double[][] cross = {{2, 0}, {0, 2}, {-2, 0}, {0, -2}};
+        if (around) {
+            return List.of(cross);
+        }
+        double[][] corners = {{1.5, 1.5}, {-1.5, 1.5}, {-1.5, -1.5}, {1.5, -1.5}};
+        java.util.function.ToDoubleFunction<double[]> far = spot -> Math.hypot(spot[0] - dx, spot[1] - dz);
+        double[][] best = java.util.Arrays.stream(corners).mapToDouble(far).min().orElse(0) + 0.01 >= java.util.Arrays.stream(cross).mapToDouble(far).min().orElse(0) ? corners : cross;
+        List<double[]> spots = new ArrayList<>(List.of(best));
+        spots.sort(java.util.Comparator.comparingDouble(far).reversed());
+        return spots;
+    }
+
+    private void quadStep(Player player, Template template, Placed one, Reward prize, Location middle, List<Location> tops, List<Entity> temporary, int index) {
         if (!player.isOnline()) {
             temporary.forEach(Entity::remove);
+            this.release(player.getUniqueId(), one, one != null);
             this.finish(player, template, prize); // приз остаётся в ожидании / the prize stays pending
             return;
         }
@@ -2617,7 +2655,7 @@ public final class Cases extends Feature implements Listener {
             boolean last = index == tops.size() - 1;
             ItemStack shown = (last ? this.icon(prize) : this.strip(template, 1).get(0)).clone();
             shown.setAmount(1);
-            ItemDisplay item = this.animEntity(top, ItemDisplay.class, "anim-" + player.getUniqueId(), spawned -> {
+            ItemDisplay item = this.animEntity(top, ItemDisplay.class, one == null ? "anim-" + player.getUniqueId() : one.id, spawned -> {
                 spawned.setBillboard(Display.Billboard.CENTER);
                 spawned.setItemStack(shown);
             });
@@ -2625,16 +2663,21 @@ public final class Cases extends Feature implements Listener {
             temporary.add(item);
             this.sound(top, Sound.BLOCK_CHEST_OPEN, 0.8f, 0.9f + index * 0.1f);
             this.particles(top, last ? Particle.TOTEM_OF_UNDYING : Particle.WITCH, last ? 30 : 10, 0.3, 0.1);
-            this.plugin.tasks().playerLater(player, () -> this.quadStep(player, template, prize, tops, temporary, index + 1), last ? 6L : 16L);
+            this.plugin.tasks().locationLater(middle, () -> this.quadStep(player, template, one, prize, middle, tops, temporary, index + 1), last ? 6L : 16L);
             return;
         }
         this.effects(tops.get(tops.size() - 1), this.rarity(prize.rarity));
-        this.finish(player, template, prize);
-        this.plugin.tasks().playerLater(player, () -> temporary.forEach(entity -> {
-            if (entity.isValid()) {
-                entity.remove();
+        this.plugin.tasks().player(player, () -> this.finish(player, template, prize));
+        this.plugin.tasks().locationLater(middle, () -> {
+            temporary.forEach(entity -> {
+                if (entity.isValid()) {
+                    entity.remove();
+                }
+            });
+            if (one != null) {
+                this.view(one.id).busy = false;
             }
-        }), 60L);
+        }, 60L);
     }
 
     /** Кольцо ячеек колеса в меню на 5 рядов. / The wheel ring of slots in a 5-row menu. */
@@ -2789,7 +2832,7 @@ public final class Cases extends Feature implements Listener {
      * Whether the prize has things for the map inventory (item, totem, xp, commands). A rank is server-wide — not counted.
      */
     private static boolean physical(Reward reward) {
-        return reward.item != null || !reward.totem.isEmpty() || reward.xp > 0 || !reward.commands.isEmpty();
+        return reward.item != null || !reward.kit.isEmpty() || !reward.totem.isEmpty() || reward.xp > 0 || !reward.commands.isEmpty();
     }
 
     /** Команда выдачи ранга из приза ("" — нет ранга). / The rank command of a prize ("" — no rank). */
@@ -2853,6 +2896,9 @@ public final class Cases extends Feature implements Listener {
                 this.giveItem(player, totem);
             }
         }
+        if (!reward.kit.isEmpty()) {
+            this.plugin.extras().joinKits().prize(player, reward.kit);
+        }
         if (reward.xp > 0) {
             player.giveExpLevels(reward.xp);
         }
@@ -2892,8 +2938,10 @@ public final class Cases extends Feature implements Listener {
         });
         String language = this.plugin.lang().languageOf(player);
         Rarity rarity = this.rarity(reward.rarity);
-        this.send(player, "case-won", "%reward%", Text.color(rarity.color() + this.rewardName(reward, language)),
-                "%case%", Text.color(this.text(template.name, player)));
+        boolean cash = money != null && money.signum() > 0;
+        if (!this.plugin.extras().winScreen().show(uuid, "case", cash ? this.currencyOf(reward.currency) : null, cash ? money : null, rarity.color() + this.rewardName(reward, language), rarity.order())) {
+            this.send(player, "case-won", "%reward%", Text.color(rarity.color() + this.rewardName(reward, language)), "%case%", Text.color(this.text(template.name, player)));
+        }
         if (!key.isEmpty()) {
             // виртуальный ключ не виден в инвентаре — подсказать, где он / a virtual key is not in the inventory — say where it is
             this.raw(player, "case-key-virtual-hint", "%label%", this.config.getString("command", "ibcase"));
@@ -3075,6 +3123,7 @@ public final class Cases extends Feature implements Listener {
                 case "rank" -> value ? new ArrayList<>(this.ranks.keySet()) : args.length == 7 ? List.of("1d", "7d", "30d") : this.mapWords("@", true);
                 case "key" -> value ? this.templateIds() : args.length == 7 ? List.of("1", "3") : this.mapWords("@", true);
                 case "totem" -> value ? new ArrayList<>(this.totems.keySet()) : args.length == 7 ? List.of("3", "7") : this.mapWords("@", true);
+                case "kit" -> value ? this.plugin.extras().joinKits().ids() : this.mapWords("@", true);
                 case "xp" -> value ? List.of("5", "15", "30") : this.mapWords("@", true);
                 default -> List.of();
             };
@@ -3571,7 +3620,7 @@ public final class Cases extends Feature implements Listener {
         }
     }
 
-    static final List<String> PRIZES = List.of("money", "item", "rank", "key", "totem", "xp", "command");
+    static final List<String> PRIZES = List.of("money", "item", "rank", "key", "totem", "kit", "xp", "command");
 
     /** Записать приз; null — всё верно, иначе подсказка. / Fill in the prize; null — fine, otherwise a hint. */
     String prize(Map<String, Object> reward, String type, String[] v) {
@@ -3619,6 +3668,13 @@ public final class Cases extends Feature implements Listener {
                 if (v.length > 1 && number(v[1], 0) > 0) {
                     reward.put("days", (int) number(v[1], 0));
                 }
+            }
+            case "kit" -> {
+                JoinKits kits = this.plugin.extras().joinKits();
+                if (kits.kit(lower(v[0])) == null) {
+                    return String.join(", ", kits.ids());
+                }
+                reward.put("kit", lower(v[0]));
             }
             case "xp" -> {
                 if (!v[0].matches("[1-9]\\d{0,3}")) {

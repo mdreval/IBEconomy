@@ -395,7 +395,9 @@ public final class WebPanel {
         List<String> keys = new java.util.ArrayList<>(List.of(path.split("\\.")));
         keys.add("enabled");
         synchronized (this) {
-            com.igrobar.ibeconomy.config.ConfigEdit.set(new File(this.plugin.getDataFolder(), "config.yml"), String.valueOf(on), keys.toArray(new String[0]));
+            String own = this.plugin.extras().ownFileOf(path); // 1.5.4: функция со своим файлом / a feature with its own file
+            com.igrobar.ibeconomy.config.ConfigEdit.set(own == null ? new File(this.plugin.getDataFolder(), "config.yml") : this.plugin.file(own), String.valueOf(on),
+                    own == null ? keys.toArray(new String[0]) : new String[] {"enabled"});
         }
         this.plugin.audit("Web panel (" + ip + "): " + path + (on ? " on" : " off"));
         this.plugin.tasks().globalLater(() -> this.plugin.reload(), 10L);

@@ -360,3 +360,43 @@ points:
 fame:
   enabled: true
   prizes: [50000, 25000, 10000]
+
+# ---------------------------------------------------------------- набор клана / the clan kit
+# 1.5.4: /clan kit — каждый участник берёт набор раз в every-hours часов на каждой карте. Какой набор — решает уровень клана: берётся самый
+# большой номер из levels, до которого клан дорос. member-hours — сколько часов надо пробыть в клане (чтобы не ходили по кланам за наборами).
+# Строка предмета — как в game/kits.yml: item, amount, enchants, potion.
+# 1.5.4: /clan kit — every member takes the kit once in every-hours hours on every map. The clan level decides which one: the biggest number in
+# levels the clan has reached. member-hours — hours to be in the clan first (so nobody hops clans for kits).
+kit:
+  enabled: true
+  every-hours: 24
+  member-hours: 24
+  # Карты: [] — все карты кланов. / Maps: [] — every map of the clans.
+  maps: []
+  levels:
+    "2":
+      items:
+        - {item: COOKED_BEEF, amount: 16}
+        - {item: TORCH, amount: 32}
+        - {item: IRON_INGOT, amount: 6}
+    "3":
+      items:
+        - {item: COOKED_BEEF, amount: 32}
+        - {item: GOLDEN_APPLE, amount: 2}
+        - {item: IRON_INGOT, amount: 16}
+        - {item: EXPERIENCE_BOTTLE, amount: 16}
+    "5":
+      items:
+        - {item: GOLDEN_CARROT, amount: 32}
+        - {item: GOLDEN_APPLE, amount: 4}
+        - {item: DIAMOND, amount: 3}
+        - {item: EXPERIENCE_BOTTLE, amount: 32}
+        - {item: ENDER_PEARL, amount: 8}
+    "6":
+      items:
+        - {item: GOLDEN_CARROT, amount: 64}
+        - {item: GOLDEN_APPLE, amount: 8}
+        - {item: DIAMOND, amount: 8}
+        - {item: EXPERIENCE_BOTTLE, amount: 64}
+        - {item: ENDER_PEARL, amount: 16}
+        - {item: TOTEM_OF_UNDYING, amount: 1}

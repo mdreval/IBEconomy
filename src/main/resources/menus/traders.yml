@@ -2,17 +2,11 @@
 #  IB Economy 1.4.8 — торговцы сервера / the server traders  (/ibmenus open traders, кнопка в главном меню)
 #  Каждая кнопка открывает общий магазин заготовки (traders-templates.yml): тот же, что у NPC на спауне, —
 #  те же товары и цены, общий дневной лимит. NPC может и не стоять — магазин всё равно работает.
-#  Открыть отсюда можно только с правом ibeconomy.trader.remote (или ibeconomy.trader.remote.<магазин>),
-#  например выдайте его VIP: /lp group vip permission set ibeconomy.trader.remote true.
-#  Без права игрок видит подсказку: найти NPC на спауне (у NPC и голограмм право не нужно).
-#  Право меняется в config.yml: traders.remote-permission ("" — открыть может любой).
+#  Открыть отсюда может любой игрок. Нужно только для привилегий — впишите право в config.yml: traders.remote-permission.
 #
 #  Every button opens a preset's shared shop (traders-templates.yml): the same one as the NPC at spawn —
 #  the same offers and prices, one daily limit. The NPC doesn't even have to exist — the shop still works.
-#  Opening from here needs ibeconomy.trader.remote (or ibeconomy.trader.remote.<shop>),
-#  e.g. give it to VIPs: /lp group vip permission set ibeconomy.trader.remote true.
-#  Without it the player is told to find the NPC at spawn (NPCs and holograms need no permission).
-#  The permission is set in config.yml: traders.remote-permission ("" — anyone may open it).
+#  Any player may open it from here. Only for privileges — write a permission in config.yml: traders.remote-permission.
 # ============================================================================
 title: "{t:cmx-traders-title}"
 rows: 4

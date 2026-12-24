@@ -1,0 +1,56 @@
+# ============================================================================
+#  IB Economy 1.5.4 — выбор сервера Выживания / choosing the Survival server     (menus/survival-servers.yml)
+# ============================================================================
+#  Открывает кнопка в меню хаба (menus/hub.yml): "[open] survival-servers". «Назад» возвращает в меню хаба.
+#  Кнопка сервера: "[action] world:survival|survival1" — на первый из этих миров, который есть у вас.
+#    Ваш мир называется иначе — впишите его имя. Своя команда: "[player] warp survival", "[player] mvtp survival". Другой сервер сети: "[server] survival2".
+#  Появился второй сервер: уберите # у кнопки survival2 ниже и поменяйте слоты. Ряд из девяти ячеек: одна кнопка — 13; две — 12 и 14;
+#    три — 11, 13, 15; четыре — 10, 12, 14, 16.
+#
+#  Opened by a button of the hub menu (menus/hub.yml): "[open] survival-servers". Back returns to the hub menu.
+#  A server button: "[action] world:survival|survival1" goes to the first of these worlds that you have.
+#    Your world has another name — write it there. Your own command: "[player] warp survival". Another server of the network: "[server] survival2".
+#  Got a second server: remove the # of the survival2 button below and change the slots: one button — 13; two — 12 and 14;
+#    three — 11, 13, 15; four — 10, 12, 14, 16.
+#  После правки / after editing: /ibe reload
+# ============================================================================
+command: [survivalservers, survivals]
+title: "{t:srv-title-survival}"
+rows: 3
+items:
+  corners:
+    material: LIME_STAINED_GLASS_PANE
+    slots: [0, 1, 7, 8, 9, 17, 18, 19, 25, 26]
+    name: " "
+  survival1:
+    slot: 13
+    material: GRASS_BLOCK
+    hide-attributes: true
+    name: "&a&l{t:srv-survival} 1"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:srv-lore-survival}"
+      - ""
+      - "{t:cmx-click-go}"
+    actions:
+      any: ["[sound] BLOCK_LEVER_CLICK", "[close]", "[action] world:survival|survival1"]
+#  survival2:
+#    slot: 14
+#    material: GRASS_BLOCK
+#    hide-attributes: true
+#    name: "&a&l{t:srv-survival} 2"
+#    lore:
+#      - "&7%ibeco_site%"
+#      - ""
+#      - "{t:srv-lore-survival}"
+#      - ""
+#      - "{t:cmx-click-go}"
+#    actions:
+#      any: ["[sound] BLOCK_LEVER_CLICK", "[close]", "[action] world:survival2"]
+  back:
+    slot: 22
+    material: ARROW
+    name: "&e{t:cmx-back}"
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[back] hub"]

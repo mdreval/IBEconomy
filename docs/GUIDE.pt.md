@@ -39,6 +39,7 @@ Cada configuração com seu valor padrão: <a href="CONFIG.pt.md"><b>guia de con
 | **45. [Caixas com o mouse](#case-editor)** · **46. [Verificar as configurações](#doctor)** | **47. [Lojas do ShopGUI+ e EconomyShopGUI](#shop-import)** · **48. [Gerência pelo site e relatório no Discord](#web-manage)** | **49. [Wipe de dinheiro agendado](#wipe-schedule)** · **50. [Arquivos em pastas, hologramas, placeholders](#v151-files)** |
 | **51. [Todos os comandos, permissões e placeholders](#all-lists)** | **52. [Mercado de doações, top de abates e tempo, etiquetas](#v152)** | **53. [Clãs](#clan-system)** |
 | **54. [Todos os hologramas e seus comandos](#all-holograms)** | **55. [Todos os comandos com exemplos](#command-examples)** · **56. [Todas as permissões: quem tem o quê](#all-permissions)** | **57. [Placeholders e tags: onde escrever](#where-placeholders)** |
+| **58. [Novidades da 1.5.4: lojas, ranks, serraria, comprador, depósito](#v154)** | **59. [TAB, CMI e LuckPerms: o que escrever e onde](#tab-cmi-lp)** | **60. [1.5.4: todos os comandos, permissões, placeholders, ações e aldeões](#v154-lists)** |
 
 > [!TIP]
 > Cada função tem sua seção em `config.yml` com `enabled: true/false`. Mude um valor e depois `/ibe reload`. Uma função desativada não registra seus comandos.
@@ -1235,7 +1236,7 @@ Segure um item: `/ibtrader additem <id> <preço de venda> <preço de compra> [qu
 - **1.4.5:** o preço de venda sobe quando compram muito: `price-rise-percent` a cada `price-rise-step` comprados, até `price-max-percent` (200 % por padrão), voltando a cada hora. `traders.floating-prices: false` — todos os preços dos comerciantes fixos.
 - **1.4.8: uma só economia.** Os compradores pagam 1.3 × o preço do `/sell` em `shops/prices.yml`; a venda a jogadores nunca fica abaixo de `/sell` × 2. Na atualização para 1.4.8 todos os modelos e todos os comerciantes colocados são recalculados uma vez (arquivos antigos: `*.before-1.4.8`).
 - **1.4.8: uma loja, várias entradas.** Um NPC criado a partir de um modelo não copia as ofertas: ele aponta para o modelo. Todos os NPCs, botões de menu e hologramas desse modelo abrem a mesma loja: as mesmas ofertas e preços, um limite diário comum, um estoque comum. A loja funciona mesmo sem NPC colocado; editar as ofertas de qualquer NPC dela muda para todos (salvo em `shops/traders-templates.yml`). NPCs colocados antes com as mesmas ofertas são ligados sozinhos na atualização (arquivo antigo: `traders.yml.before-shops`).
-- **1.4.8: pelo menu — com permissão.** Abrir um comerciante por botão de menu (`trader:ore-buyer`) sem ir ao NPC exige `ibeconomy.trader.remote` (uma loja: `ibeconomy.trader.remote.ore-buyer`); ajuste `traders.remote-permission`, `""` — qualquer um. No NPC e no holograma todos negociam. Exemplo para VIP: `/lp group vip permission set ibeconomy.trader.remote true`.
+- **Pelo menu — para todos (1.5.4).** Qualquer jogador abre um comerciante por botão de menu (`trader:ore-buyer`) sem ir ao NPC. Só para ranks? Escreva no `config.yml`: `traders.remote-permission: "ibeconomy.trader.remote"` (uma loja: `ibeconomy.trader.remote.ore-buyer`) e dê ao grupo. Clique esquerdo compra, direito vende.
 - **1.4.8: o menu Comerciantes** — `menus/traders.yml` (`/ibmenus open traders`, um botão em `/menu`): todos os comerciantes do servidor num menu. Um comerciante aberto de um menu tem o botão **Voltar**; no `/ibmenu` o botão Comerciantes substituiu Prêmios do top (continuam em `/top`).
 
 **Exemplo: um comprador de minérios em todo lugar.** Cada linha abre a mesma loja — ofertas, preços e limites diários compartilhados. Um NPC com skin de jogador (Citizens, FancyNpcs…) executa o comando do console ao clicar; NPCs e hologramas não precisam de permissão. O pagamento é na moeda do mapa onde o jogador negocia.
@@ -1244,9 +1245,8 @@ Segure um item: `/ibtrader additem <id> <preço de venda> <preço de compra> [qu
 /ibtrader create miner ore-buyer                          # NPC (mob) at spawn
 /ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
 /ibholo set shopsign click trader:ore-buyer               # hologram
-[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+[action] trader:ore-buyer                                 # custom menu button
 /npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
-/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
 ```
 
 **1.4.8 restaura uma vez os menus padrão.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` e `shops/traders.yml` voltam ao padrão da 1.4.8, assim como os botões do `/ibmenu` (`menu.buttons`, `menu.admin.buttons` no `config.yml`). Arquivos antigos: `menus/before-1.4.8/` e `config.yml.before-1.4.8`. Seus menus com outros nomes não são tocados; depois da atualização tudo pode ser editado de novo.
@@ -1332,7 +1332,7 @@ O `config.yml` guarda o **padrão** para todas as caixas: `cases.animation` em u
 | `circle` (padrão) | os prêmios giram sobre o bloco e somem um a um; o sorteado sobe ao centro |
 | `spin` | o item sobre o bloco muda rápido, desacelera e para no prêmio |
 | `beam` | uma coluna de luz sobe da caixa, o prêmio voa para cima com um clarão |
-| `quad` | 4 baús aparecem em volta do jogador e abrem um após o outro; o prêmio está no último |
+| `quad` | 4 baús aparecem em volta da caixa e abrem um após o outro; o prêmio está no mais próximo do jogador. Sem bloco: em volta do jogador |
 | `roulette` | um menu de roleta como no CS:GO (padrão para `menu-animation`) |
 | `wheel` | os prêmios ficam em círculo no menu, uma luz gira e para no prêmio |
 | `blind` | 7 cartas fechadas — o jogador escolhe uma (após 20 segundos abre sozinha) |
@@ -1930,7 +1930,7 @@ Holograma `/ibholo create eco-event` — o evento em andamento e seu tempo, ou o
 
 **Seção de admin** — `/ibmenu admin` ou o botão **Gerenciar** embaixo (permissão `ibeconomy.menu.admin`, OPs têm): jogadores, dar / tirar / definir dinheiro (formulário), histórico do jogador, tesouro, hologramas, comerciantes, backup, atualizações, recarregar. Cada botão precisa ainda da própria permissão.
 
-**Botão «≡ Menu principal» (1.4.4).** Os menus baú abertos a partir do menu principal — banco, histórico, a lista de jogadores do menu de admin, lojas, listas — têm uma bússola no canto inferior esquerdo: um clique e você volta ao menu principal, na mesma seção (normal ou **Gerenciar**) de onde veio. Exemplo: **Gerenciar** → **Jogadores** → cabeças → bússola → de volta à seção de admin. Na janela de saldos do jogador a seta continua levando à lista de jogadores. O botão só ocupa um espaço livre; desligue com `menu.home-button: false`. Em baixo nos menus: **voltar** para onde o jogador estava (menu de economia, menu próprio, secção **Admin**) e **≡ Menu principal**. Aberto por comando ou holograma — voltar leva ao menu de economia.
+**O botão "Voltar" (1.5.4).** Embaixo de cada janela há um só botão: voltar à janela anterior, passo a passo. Aberta por comando ou NPC: ao menu principal do mapa ou, se não houver, ao de economia. De janelas de admin, à seção de admin. Desligar: `menu.home-button: false`.
 
 **Ordem dos botões e páginas (1.4.5).** Não há números de espaço: os botões seguem a ordem de `menu.buttons` (e `menu.admin.buttons`), os ocultos não ocupam lugar. Quer seu botão em terceiro? Coloque-o em terceiro na lista. A janela de diálogo mostra todos os botões e rola. O baú mostra 28 botões por página (4 fileiras de 7); com mais, aparecem páginas: «← Página anterior» no canto inferior esquerdo, «Próxima página →» no inferior direito, o número da página no título. Com 28 ou menos não há setas. Exemplo: 25 botões padrão + 5 seus = 30 → a página 1 tem 28, a página 2 tem 2.
 
@@ -1986,8 +1986,7 @@ Menus próprios são janelas de baú que você mesmo desenha: qual item em qual 
 
 | Arquivo | O que é | Como abrir |
 |---|---|---|
-| `main.yml` | O menu principal do servidor: profissões, boosters, missões, passe, recompensa diária, convites, loteria, loja, leilão, /sell, correio, cassino, botões Spawn e Hub. O resto da economia (banco, pagamento, câmbio, depósitos…) — botão «IB Economy» (`/ibmenu`). Só admins veem os botões de exemplo. Funções desligadas se escondem. | `/ibm` |
-| `hub.yml` | O menu do hub: escolher modo de jogo (botões de mundos Survival, Anarchy, SkyBlock, Creative, Mini-games — troque os comandos para seus mapas), recompensa diária, «Menu principal» e «Menu IB Economy». A estrela do hub o abre (itens de menu). | `/hubmenu` |
+| `hub.yml` | Menu do hub: VIRUS, OLD, PARTY GAMES são um exemplo: troque nomes e mundos ou apague os blocos; ANARCHY e SURVIVAL abrem a [escolha do servidor](#map-menus). A estrela do hub o abre. | `/hubmenu` |
 | `shop-example.yml` | Exemplo de loja em 2 páginas: minérios, comida, um item por rubis. | `/ibmenus open shop-example` |
 | `example.yml` | **Um tutorial**: cada opção comentada em inglês e russo. Comece por ele. | `/ibexample` |
 
@@ -1997,7 +1996,7 @@ Menus próprios são janelas de baú que você mesmo desenha: qual item em qual 
 - **Mudar um texto** — escreva o seu no lugar de `{t:chave}` ou mude a chave em `lang/<idioma>.yml`.
 - **Mudar o ícone** — `material: DIAMOND` ou uma cabeça `basehead-...`.
 - **Adicionar um botão** — copie um, dê nome novo e um `slot` livre.
-- **Menu próprio** — arquivo novo em `menus/` (passos abaixo) ou cópia de `main.yml`.
+- **Menu próprio** — arquivo novo em `menus/` (passos abaixo) ou cópia de `example.yml`.
 
 **Como o plugin acompanha os menus prontos (arquivo `menus/.installed`).** Lista de serviço, não mexa. Um menu **não alterado** se atualiza sozinho com o plugin; um **alterado** nunca mais é mexido; um **apagado** não volta. Voltar ao original: apague o arquivo e sua linha em `.installed`, depois `/ibmenus reload`.
 
@@ -2039,7 +2038,7 @@ items:
 | `/ibmenus list` | menus e seus comandos | `ibeconomy.menus.admin` |
 | `/ibmenus reload` | recarregar os arquivos depois de editar (e registrar comandos novos) | `ibeconomy.menus.admin` |
 
-Holograma, NPC comerciante, botão do `/ibmenu`: a ação `open:<menu>` — ex. `/ibholo set welcome click open:main`, `/ibtrader set bob action open:donate`. NPCs do Citizens: o comando de console `ibmenus open donate %player%`.
+Holograma, NPC comerciante, botão do `/ibmenu`: a ação `open:<menu>` — ex. `/ibholo set welcome click open:hub`, `/ibtrader set bob action open:donate`. NPCs do Citizens: o comando de console `ibmenus open donate %player%`.
 
 **Passo 1. Um menu vazio.** Crie `menus/donate.yml`:
 ```yaml
@@ -2231,7 +2230,7 @@ items:
 /ibtrader create servermenu creeper
 /ibtrader set servermenu name &c&l▸ SERVER MENU ◂
 /ibtrader set servermenu subtitle &f&lCLICK
-/ibtrader set servermenu action open:main
+/ibtrader set servermenu action open:hub
 /ibtrader set servermenu look off
 
 /ibtrader create servershop villager
@@ -2248,7 +2247,9 @@ items:
 
 **Bedrock.** Jogadores Bedrock (Geyser) recebem os mesmos menus como formulário com botões.
 
-**Menu principal e IB Economy — como alternar.** Dois menus diferentes: **«Menu principal»** (`/ibm`, arquivo `menus/main.yml`) — o dia a dia dos jogadores, e **«IB Economy»** (`/ibmenu`) — toda a economia. O menu principal tem um botão «IB Economy», e o `/ibmenu` um botão «Menu principal» (`menu.buttons.main-menu`). O botão «≡ Menu principal» embaixo à esquerda no banco, boosters, profissões, histórico etc. leva ao menu de `menu.home-menu` (`main` por padrão); `""` — ao `/ibmenu`. Os botões «Exemplo de menu», «Exemplo de loja» e «Admin» do `main` são vistos **só por admins**.
+**Um menu para a economia e um por mapa.** Desde a 1.5.4 não há mais "Menu principal" comum (`menus/main.yml`). `/ibmenu` — todas as funções de economia. `/ibm` — o menu do mapa onde você está (Anarquia, Sobrevivência ou o seu com `hand-item: true`); se não houver, o menu de economia. Seu `main.yml` antigo está em `menus/before-1.5.4/`: para recuperá-lo, mova-o para `menus/` com outro nome, por exemplo `my.yml`, e escreva `home-menu: my` no `config.yml`. Botões com `[open] main` continuam funcionando: abrem o menu do mapa ou o de economia.
+
+**Um botão só em alguns mundos.** `worlds: [anarchy, anarchy_nether]` no botão — aparece só ali; `if-world: anarchy_hub` — só se esse mundo existir. Dois botões podem dividir o slot: vence a menor `priority`. `[action] world:anarchy_hub 5` — teleporte após 5 segundos parado; mover-se ou sofrer dano cancela.
 
 **Hub e dinheiro.** Em mapas sem ganhos (`no-income-maps`, geralmente o hub) os menus não pagam dinheiro desse mapa: `[givemoney]` sem mapa e a venda de itens `shop:` avisam «aqui não dá para ganhar». Para um mapa específico: `[givemoney] 100 dollars virus`.
 
@@ -2270,11 +2271,15 @@ O jogador arruma uma profissão e ganha dinheiro e XP de profissão jogando norm
 | Fazendeiro (`farmer`) | colher plantações **maduras**: trigo, cenoura, batata, beterraba, fungo do Nether, cacau, abóbora, melancia, cana | abóbora 1.5$ |
 | Caçador (`hunter`) | matar mobs hostis | enderman 8$, invocador 25$, outros 1$ |
 | Pescador (`fisher`) | pescar com vara | peixe tropical 12$ |
+| Construtor (`builder`) (1.5.4) | Construa com tábuas, tijolos, vidro e concreto. O mesmo lugar paga só uma vez. | `BRICKS` 0.3$ |
+| Escavador (`terraformer`) (1.5.4) | Cave terra, areia, cascalho e argila. | `CLAY` 0.6$ |
+| Armeiro (`weaponsmith`) (1.5.4) | Fabrique espadas, arcos, ferramentas e armaduras. | `DIAMOND_SWORD` 12$ |
+| Encantador (`enchanter`) (1.5.4) | Encante itens na mesa de encantamentos. Quanto mais níveis ela pede, maior o pagamento. | 1 nível 0.4$ |
 
 **Como o jogador arruma emprego**
 - `/jobs` — o menu de profissões: quanto paga, seu nível. **Clique esquerdo** — entrar, **clique direito** na sua — sair.
 - `/jobs join miner`, `/jobs quit miner`.
-- **Num NPC.** O admin coloca um empregador (de pé no lugar): `/ibtrader create forester job-woodcutter` (também `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`). O jogador clica no NPC — contratado. Clica de novo — vê o nível e «clique de novo em 6 segundos para sair». `/ibtrader create jobs job-center` — uma «Agência de empregos» que abre o menu de todas as profissões. NPC próprio: `/ibtrader set <id> action job:farmer`.
+- **Num NPC.** O admin coloca um empregador (de pé no lugar): `/ibtrader create forester job-woodcutter` (também `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`, `job-builder`, `job-terraformer`, `job-weaponsmith`, `job-enchanter`). O jogador clica no NPC — contratado. Clica de novo — vê o nível e «clique de novo em 6 segundos para sair». `/ibtrader create jobs job-center` — uma «Agência de empregos» que abre o menu de todas as profissões. NPC próprio: `/ibtrader set <id> action job:farmer`.
 
 **Dinheiro e níveis**
 - O dinheiro é na moeda `jobs.currency` (vazio — a principal) no mapa onde se trabalha. Pago uma vez por minuto numa linha do histórico (e ao sair); acima da barra aparece `Minerador +20$ | XP 120/300`.
@@ -2390,7 +2395,8 @@ O IB Economy dá aos jogadores um item na barra que abre um menu, como o plugin 
 
 **O que funciona na hora, sem configurar**
 - Nos mundos `hub`, `lobby`, `spawn` o jogador tem no último espaço (9º) uma estrela **«Menu do hub»**, que abre `menus/hub.yml` (`/hubmenu`).
-- Nos outros mundos, uma bússola **«Menu principal»**, que abre `menus/main.yml` (`/ibm`).
+- Nos mapas de Anarquia, uma estrela **"Anarquia"**; nos de Sobrevivência, **"Sobrevivência"** (1.5.4): abrem `menus/anarchy.yml` e `menus/survival.yml`. Ao atualizar, são adicionadas ou trocadas sozinhas; os itens dos seus outros mapas não mudam.
+- Em todos os outros mundos — uma bússola que abre o menu de economia (`/ibmenu`).
 - Dado ao entrar, ao mudar de mundo e ao renascer. Não dá para jogar fora, mover, colocar ou guardar em baús; não cai na morte e volta ao renascer.
 - Nomes e descrições no idioma do jogador (`{t:chave}`).
 
@@ -2406,18 +2412,32 @@ menu-items:
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
+    anarchy:
+      worlds: [anarchy]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-anarchy}"
+      lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
+      open: anarchy
+    survival:
+      worlds: [survival, survival1]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-survival}"
+      lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
+      open: survival
     main:
       worlds: ["*"]
       slot: 8
       material: COMPASS
       name: "&e&l{t:cmx-main}"
       lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
-      open: main
+      action: menu
 ```
 
-**Passo 1. Descubra os nomes dos mundos.** Os itens ficam ligados a **mundos**, não a mapas do IB Economy. O nome do mundo é o da sua pasta (`hub`, `world`, `survival_nether`...). Para ver: `/mv list` (Multiverse), as pastas do servidor, ou clique num botão de mundo inexistente — o plugin lista todos. Um mapa costuma ter 3 mundos: normal, `_nether` e `_the_end`; escreva os três.
+**Passo 1. Descubra os nomes dos mundos.** Os itens ficam ligados a **mundos**, não a mapas do IB Economy. O nome do mundo é o da sua pasta (`hub`, `world`, `survival_nether`...). Para ver: `/mv list` (Multiverse), as pastas do servidor, ou clique num botão de mundo inexistente — o plugin lista todos. Um mapa costuma ter 3 mundos: normal, `_nether` e `_the_end`; escreva os três. Desde a 1.5.4 basta o nome do mapa: `worlds: [anarchy]` inclui o Nether, o End e o hub dele.
 
-**Passo 2. Um item próprio para cada mapa.** Exemplo para um servidor com hub, survival e anarquia. Cada item é um bloco em `items:`; o nome do bloco é livre. Os menus `survival-menu` e `anarchy-menu` são seus arquivos em `menus/` (crie-os conforme «Menus próprios» ou copie `main.yml`).
+**Passo 2. Um item próprio para cada mapa.** Exemplo para um servidor com hub, survival e anarquia. Cada item é um bloco em `items:`; o nome do bloco é livre. Os menus `survival` e `anarchy` são arquivos prontos em `menus/`.
 ```yaml
 menu-items:
   enabled: true
@@ -2434,19 +2454,19 @@ menu-items:
       material: NETHER_STAR
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
-      open: survival-menu        # menus/survival-menu.yml
+      open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
       material: NETHER_STAR
       name: "&c&lAnarchy"
-      open: anarchy-menu         # menus/anarchy-menu.yml
+      open: anarchy         # menus/anarchy.yml
     main:
       worlds: ["*"]              # every other world
       slot: 8
       material: COMPASS
       name: "&e&lMain menu"
-      open: main
+      action: menu
 ```
 Salve e digite `/ibe reload` (ou reinicie): os jogadores recebem os itens novos na hora.
 
@@ -2800,7 +2820,7 @@ Dê também `ibeconomy.findshop.teleport` aos jogadores. O plugin procura um lug
 <a id="sell-chests"></a>
 ## 34. Baú vendedor e varinha de venda
 
-<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="Menus com os botões novos e a janela do baú vendedor (1.5.0)" width="800"></p>
+<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="A seção de admin e a janela do baú vendedor (1.5.0)" width="800"></p>
 
 **O baú vendedor** vende o conteúdo uma vez por minuto pelos preços do `/sell`. Coloque os itens à mão ou com funis. **A varinha de venda** vende com clique direito o conteúdo de qualquer baú que você possa abrir. Os dois só funcionam com o dono online.
 
@@ -3453,7 +3473,7 @@ As listas completas do plugin num só lugar.
 | `ibeconomy.sign.admin` | op | Abrir e quebrar baús e placas de loja de outros |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
-| `ibeconomy.trader.remote` | false | 1.4.8: abrir comerciantes por botões de menu sem ir ao NPC (`…remote.<loja>` — uma loja) |
+| `ibeconomy.trader.remote` | false | 1.4.8: abrir comerciantes por botões de menu sem ir ao NPC (`…remote.<loja>` — uma loja) · 1.5.4: `traders.remote-permission: ""` |
 | `ibeconomy.trader.use` | todos | Negociar com comerciantes NPC |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | todos | Abrir caixas |
@@ -4819,7 +4839,7 @@ Os jogadores comuns já têm tudo o que precisam. Permissões servem para dar ma
 | `ibeconomy.bounty.exempt` | Ninguém pode pôr recompensa pela cabeça |
 | `ibeconomy.bypass.paylimit` | Sem limite diário de transferências |
 | `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | Multiplicadores da recompensa diária (`daily.multipliers`, qualquer permissão pode ser adicionada) |
-| `ibeconomy.trader.remote` | 1.4.8: abrir comerciantes por botões de menu sem ir ao NPC (`…remote.<loja>` — uma loja) |
+| `ibeconomy.trader.remote` | 1.4.8: abrir comerciantes por botões de menu sem ir ao NPC (`…remote.<loja>` — uma loja) · 1.5.4: `traders.remote-permission: ""` |
 | `ibeconomy.casino.unlimited` | Sem limite diário no cassino |
 | `ibeconomy.jobs.vip` | Mais empregos ao mesmo tempo |
 | `ibeconomy.dupewatch.bypass` | Não verificado pela proteção contra duplicação |
@@ -4918,4 +4938,629 @@ Só funcionam dentro dos hologramas: em `/ibholo text` e em `holograms/holograms
 
 ---
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## 58. Novidades da 1.5.4: lojas, ranks, serraria, comprador, depósito
+
+Cada função tem aqui o seu arquivo, então `config.yml` continua curto. Em cada arquivo `enabled: false` desliga a função. Depois de editar digite `/ibe reload`. Os arquivos surgem no primeiro início da 1.5.4; o que você já mudou não é tocado.
+
+| O que é | Como abrir | Arquivo em `plugins/IBEconomy/` |
+|---|---|---|
+| [Loja por categorias](#server-shop) | `/shop` | `shops/server-shops.yml` |
+| [Ferramentas 3×3](#big-tools) | `/ibtool give` | `game/big-tools.yml` |
+| [Menus de um mapa](#map-menus) | `/anarchymenu` · `/survivalmenu` | `menus/anarchy.yml` · `menus/survival.yml` |
+| [Ranks](#ranks) | `/ranks` | `game/ranks.yml` |
+| [Janela de kits](#kits-window) | `/ibkit` | `game/kits.yml` |
+| [Stickers](#stickers) | `/stickers` | `game/stickers.yml` |
+| [Mina e serraria](#sawmill) | `/ibmine` | `game/zones.yml` |
+| [Comprador](#buyer) | `/buyer` | `shops/buyer.yml` |
+| [Depósito pessoal](#personal-storage) | `/storage` | `shops/storage.yml` |
+| [Ferreiro](#smith) | `/smith` | `shops/smith.yml` |
+| [Bebidas](#drinks) | `/drinks` | `shops/drinks.yml` |
+| [Anúncios pagos](#announce) | `/announce` | `shops/announce.yml` |
+| [Janela de rankings](#tops-window) | `/tops` | `game/tops.yml` |
+| [Tela de vitória](#win-screen) | — | `game/win-screen.yml` |
+| [Aldeões com tarefas](#quest-npcs) | `/helpers` | `game/quest-npcs.yml` |
+| [Clã: kit, regras e silêncio](#clan-extras) | `/clan kit` | `clans/clans.yml` |
+| [Inventário inteiro e histórico de vendas](#sale-history) | `/ah sellinv` · `/ah sales` | — |
+| [O editor: comerciantes, kits, caixas](#editor-154) | `/ibe editor` | `game/kits.yml`, `cases/cases-templates.yml` |
+| [O site nas dicas](#server-site) | — | `config.yml` |
+
+<a id="v154-maps"></a>
+### Antes de tudo: coloque seus mapas
+
+Muitos arquivos têm uma linha `maps:`. A função só vale nos mapas escritos ali; nos outros o jogador vê "só funciona nos mapas …". O plugin não sabe o nome dos seus mundos, então escreva você mesmo. Um grupo de `world-groups` em `config.yml` são todos os seus mundos, Nether e End também. Um nome de mundo é só aquele mundo.
+
+```yaml
+maps: [anarchy]                                # o grupo: mundo normal, Nether e End
+maps: [anarchy, anarchy2]                      # dois grupos
+maps: [anarchy2, anarchy2_nether, anarchy2_the_end]   # mundos soltos sem grupo
+maps: []                                       # todos os mapas
+```
+
+Os nomes dos mundos são os nomes das pastas no servidor. Um admin que abrir o menu no mapa errado também verá qual arquivo editar.
+
+<a id="server-shop"></a>
+### Loja por categorias
+
+`/shop` abre a loja do mapa onde o jogador está. O plugin separa sozinho todos os itens do Minecraft em categorias, sem listar milhares. Itens de versões novas só aparecem onde existem.
+
+1. Abra `shops/server-shops.yml`, ache a loja e escreva seus mapas em `maps:`.
+2. O preço de compra é calculado: preço de `shops/prices.yml` × `markup`. Com `markup: 5` comprar custa cinco vezes mais que vender.
+3. Outro preço para um item? Escreva em `prices` da categoria, em moedas ou rubis. `0` tira o item da venda.
+4. Digite `/ibe reload` e `/shop`.
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+shops:
+  survival:
+    maps: [survival]        # SEUS mapas
+    markup: 5               # comprar custa 5 vezes mais que vender
+    categories:
+      ores:
+        slot: 5
+        icon: DIAMOND
+        name: "&bOres"
+        auto: ores          # o plugin junta minérios e lingotes
+        prices:
+          DIAMOND: 400                             # preço próprio
+          ELYTRA: {buy: 500, currency: rubies}     # por rubis
+          TNT: 0                                   # não se vende
+```
+
+Na janela o botão esquerdo compra, o direito vende um, Shift + direito vende tudo. Armas e armaduras encantadas, livros, poções, geradores e ferramentas 3×3 ficam em `items`: há um exemplo de cada. O gerador comprado lembra o mob e pode ser retirado com Toque Suave.
+
+**Preço `0` e `remove`.** Com preço `0` o item não pode ser comprado, mas ainda pode ser vendido ali; uma linha vermelha diz "Não está à venda aqui, só compramos de você". Para tirá-lo totalmente da categoria, escreva nela `remove: [ELYTRA]`. Assim, no Sobrevivência os élitros ficam só no equipamento: o comum por moedas, os encantados por rubis.
+
+`guard: 1.4` evita "comprou e vendeu mais caro": o preço de compra nunca fica abaixo do que o servidor paga agora, com boosters e eventos.
+
+<p align="center"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" alt="Loja por categorias: Sobrevivência, Anarquia, blocos, preços, spawners" width="800"></a><br><sub>Loja por categorias: Sobrevivência, Anarquia, blocos, preços, spawners</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" alt="Equipamento: armaduras, armas, ferramentas, batalha, poções, livros" width="800"></a><br><sub>Equipamento: armaduras, armas, ferramentas, batalha, poções, livros</sub></p>
+
+<a id="big-tools"></a>
+### Ferramentas 3×3
+
+Uma picareta ou pá que quebra 3×3 de uma vez. À venda na loja da Anarquia, ou entregue você mesmo:
+
+```
+/ibtool give Steve drill
+```
+
+As proteções continuam valendo: cada um dos nove blocos é quebrado normalmente em nome do jogador, então WorldGuard, blocos de proteção e outros plugins decidem bloco a bloco. Baús, geradores, placas e corações de clã nunca quebram. Na mina e na serraria quebra um bloco; com Shift também. Os trabalhos pagam um bloco, não nove. Onde funciona: `maps` e `disabled-maps` em `game/big-tools.yml`.
+
+<p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="Ferramentas 3×3" width="800"></a><br><sub>Ferramentas 3×3</sub></p>
+
+<a id="map-menus"></a>
+### Menus de um mapa
+
+Dois menus prontos: Anarquia e Sobrevivência. Cada um só abre nos seus mapas; nos outros não abre de jeito nenhum: nem por comando, nem pelo item na mão, nem por botão ou holograma.
+
+Seus mapas têm outros nomes (por exemplo `anarchy2` e o End dele)? Escreva em `maps:` do arquivo do menu. Em um mapa sem menu próprio o item na mão abre o menu principal, como antes.
+
+```yaml
+# plugins/IBEconomy/menus/anarchy.yml
+maps: [anarchy]
+hand-item: true
+command: [anarchymenu, amenu]
+```
+
+**Como o jogador chega ao mapa.** Menu do hub → ANARCHY → escolha do servidor → "Anarquia 1" → hub da Anarquia, onde o menu dela já funciona. SURVIVAL igual, mas direto no mapa. "Voltar" na escolha retorna ao menu do hub. As janelas são `menus/anarchy-servers.yml` e `menus/survival-servers.yml`: o botão leva ao primeiro mundo existente: `anarchy_hub`, `anarchy`, `anarchy1`; na Sobrevivência, `survival`, `survival1`.
+
+```yaml
+# plugins/IBEconomy/menus/anarchy-servers.yml
+  anarchy1:
+    slot: 13
+    name: "&c&l{t:srv-anarchy} 1"
+    actions:
+      any: ["[close]", "[action] world:anarchy_hub|anarchy|anarchy1"]
+```
+
+**Um segundo servidor.** No mesmo arquivo há um botão `anarchy2` escondido com `#`. Tire o `#`, escreva seu mundo e os espaços: dois botões, 12 e 14; três, 11, 13, 15. Adicione o novo mapa também ao `maps:` de `menus/anarchy.yml`.
+
+**O botão RTP** do menu da Anarquia funciona também no hub: `[action] rtp:anarchy_hub>anarchy` envia do mundo `anarchy_hub` para um lugar aleatório de `anarchy`; no próprio mapa é um `/rtp` comum. Outros nomes, igual: `hub>mapa`, vários pares com vírgula. É preciso um plugin com `/rtp`: com BetterRTP e CMI vai direto; com outro, primeiro ao mapa e depois `/rtp`. Se o BetterRTP tiver `Overrides` para esse mundo, valem eles.
+
+**Voltar.** "Voltar" em qualquer janela retorna à anterior: menu da Anarquia → loja → stickers → loja → menu. O item na mão e `/ibm` abrem o menu do seu mapa. Não quer — `hand-item: false`. Os botões de admin só aparecem com a permissão `ibeconomy.menu.admin`.
+
+Alguns botões rodam o comando de outro plugin: `/rtp`, `/warp pvp`, `/warp mine`, `/warp forest`. Não tem esse comando? Ponha o seu na linha `[player] …` ou apague o bloco do botão.
+
+**Hub e Spawn são botões diferentes.** "Hub" leva sempre ao hub do servidor. "Spawn" executa `/spawn` (CMI, EssentialsX): leva aonde o comando leva a partir desse mapa, por exemplo do mapa de Anarquia ao hub dela. Sem `/spawn`, vai ao ponto de surgimento do mundo. Outro lugar? Escreva no lugar de `[action] spawn`:
+
+```yaml
+# plugins/IBEconomy/menus/anarchy.yml → spawn
+    actions:
+      any: ["[close]", "[action] world:anarchy_hub 5"]   # 5 s
+```
+
+**Leilão e mercado de doação.** Os dois botões estão no menu da Anarquia. Na Sobrevivência, o mercado de doação (jogadores vendem entre si por rubis) fica desligado: lá cada um conquista tudo. A atualização faz isso também se a lista era a padrão `[hub]`; sua própria lista não muda, recomendamos incluir `survival`. Onde está desligado, o botão some também do leilão. Ligar ou desligar: o nome do mapa no `config.yml`:
+
+```yaml
+# plugins/IBEconomy/config.yml
+donation-market:
+  disabled-maps: [hub, survival]
+```
+
+**Renomeie os botões do hub para o seu servidor.** VIRUS, OLD, PARTY GAMES, ANARCHY e SURVIVAL em `menus/hub.yml` são nosso exemplo. Mude `name` e o mundo em `world:`, apague os blocos que não usa e `/ibmenus reload`. Por exemplo, VIRUS vira o seu mapa Creative:
+
+```yaml
+# plugins/IBEconomy/menus/hub.yml
+  virus:
+    slot: 20
+    material: GRASS_BLOCK
+    name: "&a&lCREATIVE"
+    actions:
+      any: ["[close]", "[action] world:creative"]
+```
+
+**Após atualizar**, todos os menus prontos do plugin são renovados uma vez, mesmo os editados. Os arquivos antigos ficam em `menus/before-1.5.4/`; menus com nomes seus permanecem.
+
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Menus do hub, Anarquia e Sobrevivência, escolha do servidor" width="800"></a><br><sub>Menus do hub, Anarquia e Sobrevivência, escolha do servidor</sub></p>
+
+<a id="ranks"></a>
+### Ranks
+
+`/ranks` mostra dez ranks prontos: VIP, VIP+, Premium, Deluxe, Legend, Ultra, Warden, Dragon, Thunder, ABSOLUTE. O jogador vê o que cada um dá e quanto custa, e compra no menu. Os que já tem ficam verdes.
+
+Um rank é um grupo do LuckPerms. Quem está no grupo tem o rank. Crie primeiro os grupos ([todos os comandos prontos para colar](#tab-cmi-lp)). Depois a compra no menu coloca o jogador no grupo por 30 dias. À mão é assim:
+
+```
+/lp creategroup vip
+/lp user Steve parent addtemp vip 30d
+/lp user Steve parent add vip
+/lp user Steve parent remove vip
+```
+
+Mais proteções e lotes, imposto menor no leilão, salário por jogar, vários trabalhos e o desconto do ferreiro vêm de `game/ranks.yml`: não precisa de permissão. Cada rank inclui o anterior. Nossos extras são ligados na linha `flags`:
+
+| `flags` | O que dá |
+|---|---|
+| `own-prefix` | prefixo próprio antes do nick: `/ranks prefix &6Rei`. Palavrões em russo e inglês não passam, nem disfarçados |
+| `trail` | rastro de partículas, escolhido em `/ranks my` |
+| `lightning` | raio inofensivo ao entrar |
+| `join-text` | mensagem própria ao entrar |
+| `instant-home` | `/phome` na hora; após luta, só depois de 15 segundos |
+| `free-stickers` | todos os stickers grátis |
+| `kits-no-wait` | kits a cada hora, não a cada dois dias |
+| `auto-sell` | [venda automática](#buyer) do loot |
+
+**Qual rank tem qual vantagem.** legend: `auto-sell`; warden: `instant-home`; dragon: `trail`; thunder: `lightning`, `join-text`, `free-stickers`; absolute: `own-prefix`, `kits-no-wait`. Um rank maior inclui as vantagens dos menores. Sem rank, os botões de `/ranks my` ficam cinza e mostram o rank necessário. Após 30 dias elas param, mas o texto, o prefixo e o rastro ficam salvos. O raio já vem ligado; desliga-se em `/ranks my`.
+
+**Onde o jogador as usa:**
+
+- `/buyer auto` — `auto-sell`. Desligada após a compra: o jogador abre e escolhe categorias
+- `/phome` — `instant-home`
+- `/ranks my` — `trail`, `lightning`, `join-text`, `own-prefix`
+- `/stickers` — `free-stickers`
+
+Esses comandos também aparecem na descrição de cada rank em `/ranks`.
+
+**Mover uma vantagem para outro rank.** Escreva-a na linha `flags` do rank desejado e tire do antigo. Por exemplo, o rastro já no Premium:
+
+```yaml
+# plugins/IBEconomy/game/ranks.yml → ranks
+  premium:
+    flags: [trail]                         # +
+    perks: ["{t:rk-p-kit-knight}", "{t:rk-p-fly}", "{t:rk-p-chatcolor}", "{t:rk-p-trail}"]   # /ranks: text
+  dragon:
+    flags: []                              # - trail
+    perks: ["{t:rk-p-rainbow}"]
+```
+
+`/ibe reload`
+
+Um extra pode ser dado sozinho: `/lp user Steve permission set ibeconomy.rank.trail true`. Para vender ranks só no site, use `price: 0`.
+
+> [!WARNING]
+> Nunca dê aos jogadores `/give`, `/eco give`, criativo, `/more`, `/enchant`, `/fix`, WorldEdit ou a permissão `*`, nem no rank mais caro: isso imprime dinheiro e quebra a economia.
+
+<p align="center"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" alt="Ranks: o que cada um dá e quanto custa" width="800"></a><br><sub>Ranks: o que cada um dá e quanto custa</sub></p>
+
+<a id="kits-window"></a>
+### Janela de kits
+
+`/ibkit` abre uma janela com todos os kits: verde — pegue, relógio — espere, vermelho — precisa de rank. "Buscador" é para todos, a cada dois dias; os outros vêm do rank (`rank:` em `game/kits.yml`). `instant-price` vende o kit sem espera. `maps:` do kit diz onde pegar: coloque seus mapas.
+
+<p align="center"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" alt="Kits em uma janela" width="800"></a><br><sub>Kits em uma janela</sub></p>
+
+<a id="stickers"></a>
+### Stickers
+
+Um sticker é uma palavra depois do nick: "Steve Dragão". Compra-se o pacote uma vez e usa-se qualquer sticker dele. A cor é a raridade. Para aparecer no chat e no TAB, [insira o placeholder](#tab-cmi-lp). Dar um pacote:
+
+```
+/stickers give Steve heroes
+/stickers give Steve all
+```
+
+<p align="center"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" alt="Minhas vantagens, adesivos e como ficam no chat" width="800"></a><br><sub>Minhas vantagens, adesivos e como ficam no chat</sub></p>
+
+<a id="sawmill"></a>
+### Mina e serraria
+
+**Mina de uma mistura pronta**
+
+1. `/ibmine wand` dá um machado. Botão esquerdo: primeiro canto; direito: segundo.
+2. `/ibmine create mine1 rich` enche o local. Ela se renova a cada 15 minutos e sobe quem estiver dentro.
+3. A cada 250 blocos há um bônus que cresce com o nível. Sua mistura: `mine-presets` em `game/zones.yml`.
+
+```
+/ibmine wand
+/ibmine create mine1 rich
+```
+
+| Mistura | Conteúdo |
+|---|---|
+| `starter` | para iniciantes: pedra, carvão, cobre, ferro, um pouco de lápis |
+| `rich` | ardósia profunda, minérios e raros blocos de ouro, esmeralda e diamante |
+| `nether` | netherrack, quartzo, ouro, raros detritos ancestrais |
+| `gems` | ametista, lápis, redstone, diamantes, esmeraldas: boa para um rank |
+
+**Uma serraria**
+
+1. Coloque árvores: comuns, grandes ou suas. As folhas são só enfeite.
+2. Selecione o local com o mesmo machado, com folga acima das folhas mais altas.
+3. `/ibmine create forest1 forest`: o plugin acha as árvores e diz quantas são. Mudou as árvores: `/ibmine trees forest1`.
+
+```
+/ibmine create forest1 forest
+/ibmine trees forest1
+/ibmine delete forest1
+/ibtrader create buyer1 resource-buyer
+```
+
+Uma árvore cai com cinco golpes e cresce na hora. Só o jogador vê, o mundo não muda, então nada se perde nem com queda do servidor. Não caem troncos, vem dinheiro; cada 12ª árvore paga bônus. Não há espera; se quiser: `forest.tree-rest-seconds` em `game/zones.yml` (por exemplo, 20). Nada mais lá dentro quebra; o admin edita no criativo.
+
+**O painel lateral**
+
+`board.mode: own` (padrão): nosso plugin desenha. O TAB esconde o dele enquanto o jogador está dentro e depois devolve. Nada a configurar.
+
+`board.mode: placeholders`: o TAB desenha. Ponha este painel ACIMA do normal, o TAB mostra o primeiro que serve; para a mina, o mesmo com `=mine`:
+
+```yaml
+# plugins/TAB/config.yml  →  scoreboard: scoreboards:
+    forest:
+      display-condition: "%ibeco_zone%=forest"
+      title: "&a&lSawmill"
+      lines:
+        - "&eLevel %ibeco_zone_level%"
+        - "%ibeco_zone_bar% &7%ibeco_zone_percent%%"
+        - "&fIncome: &a%ibeco_zone_income%"
+        - "&fBonus: &e%ibeco_zone_bonus%"
+```
+
+<p align="center"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" alt="A mina e a serraria: painel, golpes na árvore, pagamento" width="800"></a><br><sub>A mina e a serraria: painel, golpes na árvore, pagamento</sub></p>
+
+<a id="buyer"></a>
+### Comprador
+
+`/buyer` abre o comprador. "Colocar os itens" é uma janela como um baú: passe os itens para qualquer espaço, o botão verde mostra a soma e quantos não aceita. Aperte e o dinheiro cai. O que não vendeu volta: ao fechar, morrer, sair ou parar o servidor.
+
+Preços e limite diário são os de `/sell`: `shops/prices.yml` e `sell.daily-limit` em `config.yml`. Botão esquerdo na categoria: lista de preços; direito: aumentar preços, +3 % por nível, até 10, separado por mapa.
+
+`upgrades.owner: clan` torna a melhoria comum ao clã todo. Não aumente muito a porcentagem: a loja vende cinco vezes mais caro e os boosters somam.
+
+A venda automática pega a cada 15 segundos o loot das categorias escolhidas. A barra rápida e itens com nome ou encantados não são tocados. Precisa do extra `auto-sell` e só funciona nos mapas de `auto-sell.maps` (por padrão Sobrevivência).
+
+**Como o jogador liga a venda automática.** `/buyer` → "Venda automática" (ou direto `/buyer auto`) → clicar nas categorias. Cada uma é ligada separadamente: com minérios ligados, eles são vendidos sozinhos, e a madeira e os peixes ficam no inventário. As ligadas brilham; outro clique desliga. Cada jogador tem sua escolha, que fica salva.
+
+Blocos de construção e "outros" não são vendidos sozinhos, para ninguém perder material por engano. Atingido o limite diário, a venda espera o dia seguinte. **Ajustes em `shops/buyer.yml`:**
+
+```yaml
+# plugins/IBEconomy/shops/buyer.yml
+auto-sell:
+  enabled: true
+  maps: [survival, survival1]   # [] = all
+  every-seconds: 15
+  hotbar: false
+categories:
+  blocks:
+    auto-sell: false
+```
+
+**Um aldeão perto da mina ou da serraria.** Fique no lugar e digite o primeiro comando. Um clique abre logo a janela de venda: arraste itens e o preço é recalculado. O botão verde vende o que está na janela; o de esmeralda, "Vender tudo do inventário", tudo o que tem preço, mesmo sem colocar nada. Itens encantados ou com nome próprio não são tocados.
+
+Quer o menu completo com categorias e níveis, como `/buyer`? O segundo comando. Voltar à janela: o terceiro.
+
+```
+/ibtrader create buyer1 resource-buyer
+/ibtrader set buyer1 action buyer
+/ibtrader set buyer1 action buyer:put
+```
+
+<p align="center"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" alt="O comprador: categorias, melhorias, janela de venda" width="800"></a><br><sub>O comprador: categorias, melhorias, janela de venda</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" alt="Aldeões prontos: comprador, barman, mestre de obras e almoxarife" width="800"></a><br><sub>Aldeões prontos: comprador, barman, mestre de obras e almoxarife</sub></p>
+
+<a id="personal-storage"></a>
+### Depósito pessoal
+
+`/storage` é um baú pessoal que está sempre com o jogador: 45 espaços por página, próprio em cada mapa. Mais páginas são compradas na janela. Os itens ficam no banco do plugin e sobrevivem à morte. Preços em `pages`:
+
+```yaml
+# plugins/IBEconomy/shops/storage.yml
+pages:
+  - {price: 0}                        # a primeira página é grátis
+  - {price: 5000}                     # a segunda por moedas
+  - {price: 120, currency: rubies}    # a terceira por rubis
+```
+
+Nunca apague a linha de uma página comprada: os jogadores não verão os itens até ela voltar (os itens continuam). `gift-pages` dá páginas aos ranks. `clear-on-wipe: true` esvazia os depósitos do mapa no wipe.
+
+**Onde não funciona.** `disabled-maps: [hub, lobby, spawn, anarchy]`: por padrão não há depósito no hub nem na Anarquia — lá o loot é arriscado nas raides, não escondido em segurança. Quer na Anarquia? Tire `anarchy` e use `/ibe reload`.
+
+<a id="smith"></a>
+### Ferreiro
+
+`/smith` conserta o item na mão ou tudo e encanta: clique, um nível; Shift + clique, o máximo. O conserto depende do material e do desgaste, o encantamento do nível. Preços em `shops/smith.yml`; `0`: não se vende. Desconto do rank: `smith-discount` em `game/ranks.yml`.
+
+<a id="drinks"></a>
+### Bebidas
+
+`/drinks`: o jogador paga e recebe o efeito na hora. Nenhum item vai ao inventário, então não há o que copiar ou revender. Repetir soma tempo, no máximo três porções. Bebida própria: copie um bloco em `shops/drinks.yml`, linha `"efeito;nível;segundos"`. Os vapes estão no arquivo, mas desligados (`vapes: enabled: false`); com crianças no servidor, deixe assim.
+
+<a id="announce"></a>
+### Anúncios pagos
+
+O jogador escreve o texto, vê como ficará e aperta "Enviar"; só então paga. Palavrões, links e endereços de servidores não passam. Um jogador a cada 10 minutos; entre dois anúncios, um minuto. Tudo em `shops/announce.yml`.
+
+```
+/announce Selling diamonds, /ah
+```
+
+<a id="tops-window"></a>
+### Janela de rankings
+
+Dinheiro, ganhos, abates, tempo de jogo e clãs em uma janela. O relógio troca o período (hoje, semana, desde o wipe, total), o mapa troca o mapa; embaixo, o seu lugar e quanto falta para o próximo. Direto: `/tops kills week`. `skip-maps` esconde os hubs.
+
+<a id="win-screen"></a>
+### Tela de vitória
+
+Um texto grande no meio da tela no idioma do jogador: prêmio de caixa, cassino, loteria, grande venda, recompensa diária, conquista, lugar no top. Cada caso é ajustado à parte: a partir de que valor, texto, cor, som, segundos e se também vai ao chat.
+
+```yaml
+# plugins/IBEconomy/game/win-screen.yml
+places:
+  casino:
+    enabled: true
+    min-amount: 1000          # só a partir de 1000
+    title: "&a&lYOU WON"      # texto e cor próprios
+    subtitle: "&e+%prize%"
+    chat: false               # sem mensagem no chat
+```
+
+<a id="quest-npcs"></a>
+### Aldeões com tarefas
+
+O mineiro, o guarda-florestal, a fazendeira, o pescador e o caçador pedem itens todo dia, pagam e passam a confiar. São cinco níveis: o pagamento sobe, abrem pedidos melhores e cada nível traz um presente. Fique no lugar e coloque-os:
+
+```
+/ibtrader create ivan quest-miner
+/ibtrader create efim quest-forester
+/ibtrader create marfa quest-farmer
+/ibtrader create nazar quest-fisher
+/ibtrader create zahar quest-hunter
+```
+
+Funciona também sem aldeões: `/helpers`, `/helpers miner`, ação `helper:miner`. Pagamento = preço de `/sell` × `pay-factor` (1.6); não passe de 3, senão compensa comprar na loja. Itens com nome ou encantados não são aceitos. O seu: copie um bloco em `npcs`, `/ibtrader create petr villager` e `/ibtrader set petr action helper:seu_bloco`.
+
+Os aldeões trabalham na Sobrevivência e na Anarquia, a confiança é separada em cada mapa. No hub ficam desligados (`disabled-maps: [hub, lobby, spawn]`), para o pagamento não ir ao saldo do hub. Bons lugares: o spawn do mapa ou ao lado da mina, junto com o comprador.
+
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Um aldeão de missões e bebidas com efeitos" width="800"></a><br><sub>Um aldeão de missões e bebidas com efeitos</sub></p>
+
+<a id="clan-extras"></a>
+### Clã: kit, regras e silêncio
+
+- `/clan kit` — um kit por membro por dia em cada mapa; o nível do clã decide o conteúdo (`kit` em `clans/clans.yml`). Novato espera 24 horas. O que cada nível dá aparece em `/clan` → "Níveis do clã"; até o nível 2 o botão do kit fica cinza.
+- `/clan rules <text>` — regras do clã, linhas separadas por `;`. O novato as vê na hora, `/clan rules` mostra de novo, `/clan rules -` remove.
+- `/clan mute <player> [minutes]` · `/clan unmute <player>` — o jogador não pode escrever no chat do clã. Para quem pode expulsar; há também um botão na janela do membro.
+
+<a id="sale-history"></a>
+### Inventário inteiro e histórico de vendas
+
+- `/ah sellinv <price>` — cada pilha vira um lote por esse preço. A barra rápida fica; com `all` no fim também é vendida. Vale também no mercado de rubis: `/dmarket sellinv 5`.
+- `/ah sales` — os últimos 45 negócios: o quê, por quanto, para quem, em que mapa e quando. Também um botão em "Meus lotes".
+
+<a id="editor-154"></a>
+### O editor: comerciantes, kits, caixas
+
+`/ibe editor` → **Itens dos comerciantes**: os comerciantes que você colocou estão na mesma lista das lojas embutidas, com o lugar. Abra o seu e clique "Apagar o comerciante" com Shift: ele some com os itens. As lojas embutidas não podem ser apagadas.
+
+**Os kits** têm os mesmos nomes de `/ibkit`; a linha cinza é o nome em `game/kits.yml`. Um kit embutido pode ser desligado, não apagado. "Preço: grátis" é uma vez por recarga; "Preço sem esperar" é quanto custa pegar antes.
+
+**Quem pode pegar um kit.** O botão "Rank" é um grupo do LuckPerms: pegam os jogadores dele ou de um superior, sem outra permissão. "Permissão: -" é normal: é um extra para os seus kits. Todos os kits: `ibeconomy.kit.all`.
+
+**Um kit como prêmio de caixa.** O kit inteiro, sem rank nem recarga. As caixas padrão já têm kits e novos ranks; a atualização os coloca em todos os servidores, o arquivo antigo: `backups/old-files/cases-templates.yml.before-1.5.4`; suas próprias caixas não mudam. Para adicionar:
+
+```
+/ibcase addprize legendary epic 10 kit hero
+```
+
+<a id="server-site"></a>
+### O site nas dicas
+
+Escreva o endereço uma vez e ele vira a primeira linha cinza de todas as descrições, uma linha do painel da mina e da serraria e o link "Recarregar" quando faltam rubis. Vazio: não aparece. Para esconder em um menu seu: `site: false` no arquivo.
+
+```yaml
+# plugins/IBEconomy/config.yml
+server-site: "shop.example.com"
+site-show:
+  menus: true
+  zone-board: true
+```
+
+---
+
+<a id="tab-cmi-lp"></a>
+## 59. TAB, CMI e LuckPerms: o que escrever e onde
+
+É preciso ter o PlaceholderAPI. Faça uma cópia do arquivo antes de editar.
+
+**TAB: rank antes do nick, sticker depois.** `plugins/TAB/groups.yml`
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%rel_ibeco_rank_prefix% "
+  tagprefix: "%rel_ibeco_rank_prefix% "
+  tabsuffix: "%rel_ibeco_sticker%"
+  tagsuffix: "%rel_ibeco_sticker%"
+```
+
+Depois `/tab reload`. `%rel_…%` mostra o nome no idioma de quem olha e só funciona no TAB. A tag do clã continua: escreva `%ibeco_clan_tag_%` ao lado. No chat, sem `rel_`.
+
+**O chat do CMI.** `plugins/CMI/Settings/Chat.yml`
+
+```yaml
+  GeneralFormat: '%ibeco_rank_prefix% {displayName}%ibeco_sticker%&7: &r{message}'
+```
+
+Depois `/cmi reload`. Se outro plugin desenha o chat (o LPC, por exemplo), ponha os placeholders no formato dele, não no CMI.
+
+**LuckPerms: os dez ranks, prontos para colar no console.**
+
+No console, sem a barra. Os comandos (`/hat`, `/fly`, homes) são do CMI; no EssentialsX as permissões têm outros nomes (`essentials.hat`, `essentials.fly`), os grupos são iguais.
+
+```
+/lp creategroup vip
+/lp group vip permission set cmi.command.hat true
+/lp group vip permission set cmi.command.workbench true
+/lp group vip permission set cmi.command.ender true
+/lp group vip permission set cmi.command.sethome.2 true
+
+/lp creategroup vipplus
+/lp group vipplus parent add vip
+/lp group vipplus permission set cmi.command.feed true
+/lp group vipplus permission set cmi.command.dback true
+/lp group vipplus permission set cmi.command.sethome.3 true
+
+/lp creategroup premium
+/lp group premium parent add vipplus
+/lp group premium permission set cmi.command.fly true world=survival
+/lp group premium permission set cmi.colors.publicmessage.* true
+/lp group premium permission set cmi.command.sethome.4 true
+
+/lp creategroup deluxe
+/lp group deluxe parent add premium
+/lp group deluxe permission set cmi.command.pweather true
+/lp group deluxe permission set cmi.command.ptime true
+/lp group deluxe permission set cmi.command.sethome.5 true
+
+/lp creategroup legend
+/lp group legend parent add deluxe
+/lp group legend permission set cmi.command.glow true
+/lp group legend permission set cmi.command.sethome.6 true
+
+/lp creategroup ultra
+/lp group ultra parent add legend
+/lp group ultra permission set cmi.command.nick true
+/lp group ultra permission set cmi.fullserver.bypass true
+/lp group ultra permission set cmi.command.sethome.8 true
+
+/lp creategroup warden
+/lp group warden parent add ultra
+/lp group warden permission set cmi.command.sethome.10 true
+
+/lp creategroup dragon
+/lp group dragon parent add warden
+/lp group dragon permission set cmi.colors.nickname.* true
+/lp group dragon permission set cmi.command.sethome.12 true
+
+/lp creategroup thunder
+/lp group thunder parent add dragon
+/lp group thunder permission set cmi.command.sethome.15 true
+
+/lp creategroup absolute
+/lp group absolute parent add thunder
+/lp group absolute permission set cmi.command.sethome.20 true
+```
+
+Dúvida sobre uma permissão da sua versão do CMI? No jogo: `/cmi checkperm hat`. Proteções, lotes, salário, trabalhos e descontos não precisam de comandos: o plugin lê de `game/ranks.yml` pelo grupo.
+
+> [!WARNING]
+> Permita `/fly` só na Sobrevivência, senão a Anarquia perde o sentido. No LuckPerms dá para liberar em um mundo: `/lp group premium permission set cmi.command.fly true world=survival`. `survival` é o nome da pasta do seu mundo, coloque o seu.
+
+---
+
+<a id="v154-lists"></a>
+## 60. 1.5.4: todos os comandos, permissões, placeholders, ações e aldeões
+
+**Comandos**
+
+| | | |
+|---|---|---|
+| `/shop [category]` | loja deste mapa | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | ranks; seus extras; prefixo próprio | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | remover prefixo ou mensagem de entrada | `ibeconomy.ranks.admin` |
+| `/ibkit` | janela de kits | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | stickers; tirar | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | dar um pacote | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | comprador, janela de venda, venda automática | `ibeconomy.buyer` |
+| `/storage [page]` | depósito pessoal | `ibeconomy.storage` |
+| `/smith` | conserto e encantamentos | `ibeconomy.smith` |
+| `/drinks` | bebidas com efeitos | `ibeconomy.drinks` |
+| `/announce <text>` | anúncio pago | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | rankings | `ibeconomy.tops` |
+| `/helpers [name]` | aldeões com tarefas | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | inventário inteiro; histórico | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | kit, regras, silêncio | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | dar uma ferramenta 3×3 | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | mina ou serraria pronta; procurar árvores de novo | `ibeconomy.mine.admin` |
+
+**Outras permissões**
+
+| | |
+|---|---|
+| `ibeconomy.kit.all` | todos os kits de rank sem o rank |
+| `ibeconomy.announce.color` | cores nos anúncios |
+| `ibeconomy.announce.bypass` | anúncios sem espera |
+| `ibeconomy.rank.<flag>` | um extra sem rank, por exemplo `ibeconomy.rank.trail` |
+
+**Placeholders (PlaceholderAPI)**
+
+| | |
+|---|---|
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | rank: idioma do servidor (chat), do jogador, de quem olha (TAB) |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | id; estrelas |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | prefixo próprio ou vazio; prefixo, senão o rank |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | o sticker; vazio se não houver |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`, `forest` ou vazio; nome do local |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | nível, barra, porcentagem, XP e quanto falta |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | renda desta visita, de hoje, até o bônus (2/12) |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | mina: quando renova, quantos % restam |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | níveis do jogador, em qualquer lugar |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | vendido hoje, limite, se a venda automática está ligada |
+| `%ibeco_buyer_level_<category>%` | nível de uma categoria: ores, wood, farm, mobs, fish, blocks, other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | páginas do jogador neste mapa; máximo |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | nível de confiança, pontos, pedidos de hoje: miner, forester, farmer, fisher, hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | trabalhos do jogador, permitidos, soma dos níveis, trabalhadores no servidor |
+| `%ibeco_site%` | endereço de `server-site` |
+
+**Ações para botões, hologramas e aldeões**
+
+Em um arquivo de menu: `[action] buyer`. Holograma-botão e clique em qualquer holograma:
+
+```
+store · store:<category> · ranks · rankperks · kits · stickers · buyer · buyer:put · buyer:auto
+storage · smith · drinks · tops · tops:kills:week · helper · helper:miner
+rtp:anarchy_hub>anarchy · world:anarchy_hub|anarchy
+```
+
+```
+/ibholo create shop1 button store
+/ibholo set mytop click tops:kills:week
+```
+
+**Aldeões prontos**
+
+```
+/ibtrader create a1 resource-buyer
+/ibtrader create a2 storekeeper
+/ibtrader create a3 enchanter-smith
+/ibtrader create a4 bartender
+/ibtrader create a5 job-builder        (job-terraformer, job-weaponsmith, job-enchanter)
+/ibtrader create a6 quest-miner        (quest-forester, quest-farmer, quest-fisher, quest-hunter)
+```
+
+---
+
+<!-- /1.5.4 -->
 <p align="center"><a href="#contents">↑ Voltar ao sumário</a> · <a href="CONFIG.pt.md">Guia de configuração</a> · <a href="README.pt.md">README</a></p>

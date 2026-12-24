@@ -1,0 +1,93 @@
+# ============================================================================
+#  IB Economy 1.5.4 — кузнец /smith / the smith /smith                                          (shops/smith.yml)
+# ============================================================================
+#  Чинит вещь в руке или всё сразу, ставит и усиливает чары за деньги карты. Скидка привилегии — smith-discount в game/ranks.yml.
+#  Открыть: /smith, действие smith в кнопке меню и голограмме, житель: /ibtrader create kuznec enchanter-smith
+#  Repairs the item in hand or everything, adds and raises enchantments for the map's money. A privilege's discount is smith-discount in
+#  game/ranks.yml. Open: /smith, the action smith in a menu button or a hologram, an NPC: /ibtrader create smith1 enchanter-smith
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: smith
+aliases: []
+
+# Карты: группа из world-groups или имя мира. ВПИШИТЕ СВОИ. [] — везде. / Maps: a group from world-groups or a world. PUT YOURS. [] — everywhere.
+maps: []
+# Карты, где кузнеца нет. / Maps without the smith.
+disabled-maps: [hub, lobby, spawn]
+# "" — деньги карты. / "" — the map's money.
+currency: ""
+
+repair:
+  enabled: true
+  # Цена полной починки (0% прочности → 100%) по материалу; половина прочности — половина цены.
+  # The price of a full repair (0% → 100%) by material; half the durability — half the price.
+  prices:
+    default: 400
+    WOODEN: 40
+    STONE: 60
+    LEATHER: 80
+    GOLDEN: 150
+    CHAINMAIL: 200
+    COPPER: 200
+    IRON: 300
+    DIAMOND: 1400
+    NETHERITE: 3000
+    ELYTRA: 5000
+    TRIDENT: 2500
+    MACE: 4000
+  # Каждый уровень чар на вещи делает починку дороже на столько процентов. / Every enchantment level makes the repair dearer by this percent.
+  percent-per-enchant-level: 5
+  min-price: 10
+
+enchant:
+  enabled: true
+  # Цена 1-го уровня; 2-й стоит вдвое, 3-й втрое и так далее. 0 — не продаётся. Имена — как в Minecraft; чары датапаков — по цене default.
+  # The price of level 1; level 2 costs twice as much, level 3 three times and so on. 0 — not sold. Names as in Minecraft; datapack enchantments cost default.
+  prices:
+    default: 900
+    protection: 900
+    fire_protection: 500
+    blast_protection: 500
+    projectile_protection: 500
+    feather_falling: 600
+    respiration: 600
+    aqua_affinity: 1200
+    thorns: 1200
+    depth_strider: 1000
+    frost_walker: 2000
+    soul_speed: 3000
+    swift_sneak: 6000
+    sharpness: 900
+    smite: 500
+    bane_of_arthropods: 300
+    knockback: 500
+    fire_aspect: 1500
+    looting: 2500
+    sweeping_edge: 800
+    efficiency: 700
+    silk_touch: 6000
+    unbreaking: 900
+    fortune: 3000
+    power: 800
+    punch: 900
+    flame: 2000
+    infinity: 6000
+    luck_of_the_sea: 1000
+    lure: 800
+    loyalty: 900
+    impaling: 700
+    riptide: 2500
+    channeling: 3000
+    multishot: 2500
+    quick_charge: 1000
+    piercing: 700
+    density: 1200
+    breach: 1800
+    wind_burst: 8000
+    lunge: 1500
+    mending: 25000
+  # Предел уровня: пусто — как в игре. Например sharpness: 6 — на свой страх. / The level cap: empty — vanilla. E.g. sharpness: 6 — at your own risk.
+  max-level: {}
+  disabled: [binding_curse, vanishing_curse]

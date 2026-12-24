@@ -978,6 +978,30 @@ public final class Traders extends Feature implements Listener {
         return trader == null || !trader.mode.equals("shop") ? null : trader.offers;
     }
 
+    /** Название торговца или заготовки на языке игрока. / A trader's or preset's name in the player's language. */
+    String nameIn(String id, boolean preset, Player viewer) {
+        Trader trader = preset ? null : this.get(id);
+        String name = preset ? this.presets.getString(id.toLowerCase(Locale.ROOT) + ".name", id) : trader == null ? id : trader.name;
+        name = com.igrobar.ibeconomy.util.Text.color(this.text(name == null || name.isBlank() ? id : name, viewer));
+        return name.startsWith("\u00a7") ? name : "\u00a7e" + name;
+    }
+
+    /** 1.5.4: убрать торговца с карты и из файла. / Remove a trader from the map and the file. */
+    boolean delete(String id) {
+        Trader trader = this.get(id);
+        if (trader == null) {
+            return false;
+        }
+        this.despawn(trader);
+        synchronized (this.traders) {
+            this.traders.remove(trader.id);
+        }
+        this.states.remove(trader.id);
+        this.save();
+        this.saveState();
+        return true;
+    }
+
     /** Товары изменены в редакторе: сохранить; removed — номера сдвинулись. / Offers were edited: save; removed — numbers shifted. */
     void edited(String id, boolean preset, boolean removed) {
         if (removed) {
@@ -1639,7 +1663,7 @@ public final class Traders extends Feature implements Listener {
      * or its per-shop form (.ore-buyer). Empty — everyone.
      */
     public boolean remoteAllowed(Player player, String id) {
-        String permission = this.config.getString("remote-permission", "ibeconomy.trader.remote");
+        String permission = this.config.getString("remote-permission", "");
         if (permission == null || permission.isBlank()) {
             return true;
         }
@@ -1683,9 +1707,9 @@ public final class Traders extends Feature implements Listener {
 
     private void openShop(Player player, Trader trader, int page) {
         Currency currency = this.currencyOf(trader);
-        // 1.5.2: переключатель нужен, только если один и тот же товар можно и купить, и продать; у скупщика любой клик — продать
-        // 1.5.2: the switch makes sense only when an item can be both bought and sold; at a buyer any click sells
-        boolean both = trader.offers.stream().anyMatch(offer -> offer.buy.signum() > 0 && offer.sell.signum() > 0);
+        // 1.5.4: переключателя «покупка / продажа» нет: левый клик покупает, правый продаёт. Он остался только игрокам Bedrock — у них нет
+        // правого клика в окне. / No buy / sell switch: left click buys, right click sells. Only Bedrock players keep it: they have no right click.
+        boolean both = BedrockMenus.bedrock(player.getUniqueId()) && trader.offers.stream().anyMatch(offer -> offer.buy.signum() > 0 && offer.sell.signum() > 0);
         boolean selling = both && this.sellMode.getOrDefault(player.getUniqueId(), false);
         int perPage = 45;
         int pages = Math.max(1, (trader.offers.size() + perPage - 1) / perPage);
@@ -1725,7 +1749,8 @@ public final class Traders extends Feature implements Listener {
                 if (!offer.permission.isEmpty() && !player.hasPermission(offer.permission)) {
                     lore.add(this.plugin.lang().get(player, "trader-lore-locked"));
                 }
-                lore.add(this.plugin.lang().get(player, sells(offer, selling) ? "trader-lore-click-sell" : "trader-lore-click-buy"));
+                lore.add(this.plugin.lang().get(player, offer.buy.signum() > 0 && offer.sell.signum() > 0 && !both ? "trader-lore-click-both"
+                        : sells(offer, selling) ? "trader-lore-click-sell" : "trader-lore-click-buy"));
                 meta.setLore(lore);
                 icon.setItemMeta(meta);
             }
@@ -2355,13 +2380,7 @@ public final class Traders extends Feature implements Listener {
                 if (trader == null) {
                     return;
                 }
-                this.despawn(trader);
-                synchronized (this.traders) {
-                    this.traders.remove(trader.id);
-                }
-                this.states.remove(trader.id);
-                this.save();
-                this.saveState();
+                this.delete(trader.id);
                 this.send(sender, "trader-deleted", "%name%", trader.id);
             }
             case "move", "movehere" -> {

@@ -1,0 +1,111 @@
+# ============================================================================
+#  IB Economy 1.5.4 — напитки /drinks / drinks /drinks                                          (shops/drinks.yml)
+# ============================================================================
+#  Игрок платит — эффект действует сразу. Предмет в инвентарь не попадает: его нельзя размножить и перепродать. Выпить то же ещё раз —
+#  время сложится (не больше трёх порций).
+#  Открыть: /drinks, действие drinks в кнопке меню и голограмме, житель: /ibtrader create bar bartender
+#  effects: ["эффект;уровень;секунд"] — эффекты как в Minecraft (speed, haste, night_vision, jump_boost...).
+#  A player pays and the effect works at once. No item goes to the inventory: nothing to duplicate or resell. The same drink again adds time
+#  (three portions at most). Open: /drinks, the action drinks, an NPC: /ibtrader create bar1 bartender
+#  effects: ["effect;level;seconds"] — effects as in Minecraft.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: drinks
+aliases: [bar]
+
+# Карты: группа из world-groups или имя мира. ВПИШИТЕ СВОИ. [] — везде. / Maps: a group from world-groups or a world. PUT YOURS. [] — everywhere.
+maps: []
+# Карты, где напитков нет. / Maps without drinks.
+disabled-maps: [hub, lobby, spawn]
+
+sections:
+  drinks:
+    enabled: true
+    items:
+      lemonade:
+        name: "{t:dr-lemonade}"
+        color: "&e"
+        icon: POTION
+        price: 150
+        cooldown-seconds: 30
+        effects: ["speed;1;480"]
+      kvass:
+        name: "{t:dr-kvass}"
+        color: "&6"
+        icon: POTION
+        price: 400
+        cooldown-seconds: 30
+        effects: ["haste;1;600"]
+      compote:
+        name: "{t:dr-compote}"
+        color: "&9"
+        icon: POTION
+        price: 120
+        cooldown-seconds: 30
+        effects: ["night_vision;1;900"]
+      juice:
+        name: "{t:dr-juice}"
+        color: "&a"
+        icon: POTION
+        price: 150
+        cooldown-seconds: 30
+        effects: ["jump_boost;2;480"]
+      tea:
+        name: "{t:dr-tea}"
+        color: "&c"
+        icon: POTION
+        price: 350
+        cooldown-seconds: 30
+        effects: ["fire_resistance;1;480"]
+      tonic:
+        name: "{t:dr-tonic}"
+        color: "&b"
+        icon: POTION
+        price: 250
+        cooldown-seconds: 30
+        effects: ["water_breathing;1;600", "dolphins_grace;1;600"]
+      milkshake:
+        name: "{t:dr-milkshake}"
+        color: "&f"
+        icon: POTION
+        price: 200
+        cooldown-seconds: 30
+        effects: ["slow_falling;1;300"]
+      energy:
+        name: "{t:dr-energy}"
+        color: "&d"
+        icon: POTION
+        price: 1200
+        cooldown-seconds: 120
+        effects: ["speed;2;600", "haste;2;600"]
+      elixir:
+        name: "{t:dr-elixir}"
+        color: "&6"
+        icon: POTION
+        price: 25
+        currency: rubies
+        cooldown-seconds: 120
+        effects: ["speed;2;1800", "haste;2;1800", "night_vision;1;1800", "luck;1;1800"]
+
+  # Вейпы: по умолчанию ВЫКЛЮЧЕНЫ. true — появятся в том же меню; с дымом. На серверах с детьми лучше не включать.
+  # Vapes: OFF by default. true — they appear in the same menu, with smoke. Better not on servers with children.
+  vapes:
+    enabled: false
+    smoke: true
+    items:
+      mint:
+        name: "{t:dr-vape-mint}"
+        color: "&b"
+        icon: BREEZE_ROD
+        price: 300
+        cooldown-seconds: 60
+        effects: ["speed;1;300", "slow_falling;1;30"]
+      mango:
+        name: "{t:dr-vape-mango}"
+        color: "&6"
+        icon: BLAZE_ROD
+        price: 300
+        cooldown-seconds: 60
+        effects: ["jump_boost;1;300", "night_vision;1;300"]

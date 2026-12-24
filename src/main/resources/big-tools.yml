@@ -1,0 +1,84 @@
+# ============================================================================
+#  IB Economy 1.5.4 — инструменты 3×3 / 3×3 tools        (game/big-tools.yml)
+# ============================================================================
+#  Кирка или лопата, которая одним ударом ломает квадрат 3×3 вокруг блока, по которому бьёт игрок.
+#
+#  Как получить: магазин Анархии (shops/server-shops.yml, строка tool: drill) или команда /ibtool give <игрок> <инструмент>.
+#
+#  Защита:
+#   • приваты — каждый из девяти блоков ломается обычной поломкой от имени игрока, поэтому WorldGuard, блоки-приваты и любой другой
+#     плагин приватов сам разрешает или запрещает каждый блок; чужое не сломается, даже если центр снаружи привата;
+#   • шахты — внутри шахты (/ibmine) ломается только один блок (work-in-mines);
+#   • работы (/jobs) и деньги за руду — платят только за блок в центре, а не за девять;
+#   • сундуки, печки, таблички, спавнеры и другие блоки с содержимым, блок-приват и сердце клана не ломаются никогда;
+#   • прочность тратится за каждый сломанный блок, чары (Удача, Шёлковое касание) действуют на каждый.
+#
+#  A pickaxe or a shovel that breaks a 3×3 square around the block the player hits with one blow.
+#
+#  How to get one: the Anarchy shop (shops/server-shops.yml, the line tool: drill) or /ibtool give <player> <tool>.
+#
+#  Protection:
+#   • claims — every one of the nine blocks is broken by an ordinary break made by the player, so WorldGuard, privat blocks and any
+#     other claim plugin allow or deny every block themselves; nothing of others breaks even when the centre is outside the claim;
+#   • mines — inside a mine (/ibmine) only one block breaks (work-in-mines);
+#   • jobs (/jobs) and ore money pay for the centre block only, not for nine;
+#   • chests, furnaces, signs, spawners and other blocks with contents, a privat block and a clan heart never break;
+#   • durability is spent for every broken block, enchantments (Fortune, Silk Touch) work on every one.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+
+# Выключатель: false — инструменты остаются у игроков, но копают как обычные. / The switch: false — players keep the tools, they dig as ordinary ones.
+enabled: true
+
+command: ibtool
+aliases: []
+
+# Карты, где работает 3×3 (названия групп из world-groups в config.yml). [] — на всех.
+# Maps where 3×3 works (group names from world-groups in config.yml). [] — everywhere.
+#   maps: [anarchy]              только на Анархии / on Anarchy only
+#   maps: [anarchy, survival]    на двух картах / on two maps
+maps: []
+# Где не работает никогда. / Where it never works.
+disabled-maps: [hub, lobby, spawn]
+
+# true — 3×3 работает и внутри шахт (/ibmine): шахта будет кончаться в девять раз быстрее. / true — 3×3 works inside mines too: they run out nine times faster.
+work-in-mines: false
+
+# true — на Shift ломается один блок (удобно рядом с постройкой). / true — sneaking breaks a single block (handy next to a build).
+sneak-breaks-one: true
+
+# Соседний блок может быть твёрже центрального не больше чем на столько (камень 1.5, руда 3, глубинная руда 4.5, обсидиан 50).
+# Без этого можно было бы бить по земле и мгновенно ломать обсидиан рядом.
+# A block around may be harder than the centre one by at most this (stone 1.5, ore 3, deepslate ore 4.5, obsidian 50).
+# Without it one could hit dirt and instantly break the obsidian next to it.
+harder-by: 1.5
+
+# Что не ломать как соседний блок. "*_LOG" — всё, что кончается на _LOG. / What never breaks as a block around. "*_LOG" — everything ending with _LOG.
+never-break:
+  - SPAWNER
+  - BUDDING_AMETHYST
+  - "*_GLASS"
+  - BEACON
+
+# Инструменты. name и lore — ваш текст или {t:ключ} из lang (на языке сервера). size: 3 — квадрат 3×3, 5 — 5×5.
+# Tools. name and lore — your text or {t:key} from lang (the server language). size: 3 — a 3×3 square, 5 — 5×5.
+tools:
+  drill:
+    item: NETHERITE_PICKAXE
+    name: "{t:bt-drill}"
+    lore: ["{t:bt-lore}"]
+    size: 3
+    enchants: ["efficiency:5", "unbreaking:3", "fortune:3", "mending:1"]
+  drill-silk:
+    item: NETHERITE_PICKAXE
+    name: "{t:bt-drill-silk}"
+    lore: ["{t:bt-lore}"]
+    size: 3
+    enchants: ["efficiency:5", "unbreaking:3", "silk_touch:1", "mending:1"]
+  excavator:
+    item: NETHERITE_SHOVEL
+    name: "{t:bt-excavator}"
+    lore: ["{t:bt-lore}"]
+    size: 3
+    enchants: ["efficiency:5", "unbreaking:3", "mending:1"]

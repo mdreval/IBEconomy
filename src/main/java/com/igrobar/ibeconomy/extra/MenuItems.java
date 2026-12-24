@@ -58,7 +58,9 @@ public final class MenuItems extends Feature implements Listener {
     // ------------------------------------------------------------------ which item for which world
 
     /** Предметы для этого мира: сначала с явным списком миров, "*" — только если ячейка ещё свободна. */
-    private List<ConfigurationSection> itemsFor(String world) {
+    private List<ConfigurationSection> itemsFor(Player player) {
+        String world = player.getWorld().getName();
+        List<ConfigurationSection> group = new ArrayList<>();
         List<ConfigurationSection> exact = new ArrayList<>();
         List<ConfigurationSection> fallback = new ArrayList<>();
         ConfigurationSection items = this.config.getConfigurationSection("items");
@@ -79,8 +81,29 @@ public final class MenuItems extends Feature implements Listener {
             }
             if (listed) {
                 exact.add(item);
+            } else if (!any && this.here(player, worlds)) {
+                group.add(item); // 1.5.4: карта целиком: Ад, Энд и её хаб / the whole map: its nether, end and hub
             } else if (any) {
                 fallback.add(item);
+            }
+        }
+        // точный мир важнее карты, карта важнее "*" / an exact world beats a map, a map beats "*"
+        for (ConfigurationSection item : group) {
+            int slot = item.getInt("slot", 8);
+            if (exact.stream().noneMatch(e -> e.getInt("slot", 8) == slot)) {
+                exact.add(item);
+            }
+        }
+        // 1.5.4: у карты своё меню (maps + hand-item), а предмета с её миром нет — берём предмет, который это меню открывает
+        // the map has its own menu but no item names its world — take the item that opens that menu
+        String own = exact.isEmpty() ? this.plugin.extras().customMenus().handMenu(player) : null;
+        if (own != null) {
+            for (String key : items.getKeys(false)) {
+                ConfigurationSection item = items.getConfigurationSection(key);
+                if (item != null && own.equalsIgnoreCase(item.getString("open", ""))) {
+                    exact.add(item);
+                    break;
+                }
             }
         }
         // "*" — только для ячеек, где нет предмета с явным миром / "*" only for slots without an explicit-world item
@@ -152,7 +175,7 @@ public final class MenuItems extends Feature implements Listener {
         if (this.config.getStringList("disabled-gamemodes").stream().anyMatch(g -> g.equalsIgnoreCase(player.getGameMode().name()))) {
             return;
         }
-        for (ConfigurationSection item : this.itemsFor(player.getWorld().getName())) {
+        for (ConfigurationSection item : this.itemsFor(player)) {
             String permission = item.getString("permission", "");
             if (!permission.isBlank() && !player.hasPermission(permission)) {
                 continue;
@@ -249,7 +272,12 @@ public final class MenuItems extends Feature implements Listener {
         String action = item.getString("action", "");
         this.plugin.tasks().player(player, () -> {
             if (!open.isBlank()) {
+                // 1.5.4: главное меню на картах со своим меню само открывает меню карты / on maps with their own menu the main one opens it
+                this.plugin.extras().mainMenu().forget(player);
                 this.plugin.extras().customMenus().open(player, open, false, false);
+            } else if (action.equalsIgnoreCase("menu") && this.plugin.extras().customMenus().handMenu(player) != null) {
+                // общий предмет на карте со своим меню открывает её меню / the common item opens the map's own menu there
+                this.plugin.extras().customMenus().open(player, this.plugin.extras().customMenus().handMenu(player), false, false);
             } else if (!action.isBlank()) {
                 if (!Actions.run(this.plugin, player, action)) {
                     this.send(player, "holo-click-unknown", "%action%", action);

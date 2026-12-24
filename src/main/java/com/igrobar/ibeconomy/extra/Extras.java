@@ -100,6 +100,20 @@ public final class Extras {
     private final DailyReport dailyReport;
     private final WipeSchedule wipeSchedule;
     private final WebManage webManage;
+    // 1.5.4
+    private final BigTools bigTools;
+    private final ServerShop serverShop;
+    private final Ranks ranks;
+    private final Stickers stickers;
+    private final Zones zones;
+    private final Buyer buyer;
+    private final WinScreen winScreen;
+    private final TopsMenu topsMenu;
+    private final Helpers helpers;
+    private final PersonalStorage storages;
+    private final Smith smith;
+    private final Announce announce;
+    private final Drinks drinks;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -186,13 +200,28 @@ public final class Extras {
         this.dailyReport = new DailyReport(plugin);
         this.wipeSchedule = new WipeSchedule(plugin);
         this.webManage = new WebManage(plugin);
+        this.bigTools = new BigTools(plugin);
+        this.serverShop = new ServerShop(plugin);
+        this.ranks = new Ranks(plugin);
+        this.stickers = new Stickers(plugin);
+        this.zones = new Zones(plugin);
+        this.buyer = new Buyer(plugin);
+        this.winScreen = new WinScreen(plugin);
+        this.topsMenu = new TopsMenu(plugin);
+        this.helpers = new Helpers(plugin);
+        this.storages = new PersonalStorage(plugin);
+        this.smith = new Smith(plugin);
+        this.announce = new Announce(plugin);
+        this.drinks = new Drinks(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clanSystem, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
                 this.altGuard, this.mapTransfer, this.seasons, this.mines, this.earnings, this.incomeTax, this.insurance, this.promoCodes, this.serverGoals, this.referrals, this.playerLoans, this.realty, this.bedrock, this.topRewards, this.privateBlocks, this.traders, this.cases,
                 this.auction, this.donationMarket, this.activityTops, this.activityRewards, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits,
                 this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch,
-                this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage);
+                this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage,
+                this.bigTools, this.serverShop, this.ranks, this.stickers, this.zones, this.buyer, this.winScreen, this.topsMenu, this.helpers,
+                this.storages, this.smith, this.announce, this.drinks);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -217,6 +246,7 @@ public final class Extras {
     /** Слушатели регистрируются один раз; выключенная функция сама ничего не делает. / Listeners are registered once. */
     public void registerListeners() {
         this.plugin.getServer().getPluginManager().registerEvents(this.chatInput, this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(new Spawners(this.plugin), this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.vaults, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.bases, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.wars, this.plugin);
@@ -286,6 +316,13 @@ public final class Extras {
                     this.plugin.tasks().async(() -> this.quests.progress(uuid, v[1], null, Long.parseLong(v[2])));
                 }
             });
+            this.plugin.network().onAction("win", v -> {
+                Player winner = org.bukkit.Bukkit.getPlayer(java.util.UUID.fromString(v[0]));
+                if (winner != null) {
+                    this.winScreen.draw(winner, v[1], v[2]);
+                }
+            });
+            this.plugin.network().onAction("announce", v -> this.announce.all(v[0], v[1]));
             this.plugin.network().onAction("say", lines -> {
                 for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
                     for (String line : lines) {
@@ -325,6 +362,9 @@ public final class Extras {
 
     /** %ibeco_...% функций 1.1; null — не наш. / 1.1 placeholders; null — not ours. */
     public String placeholder(OfflinePlayer player, String params) {
+        if (params.equals("site")) {
+            return Look.site(this.plugin, null); // 1.5.4: server-site
+        }
         String key = (player == null ? "-" : player.getUniqueId().toString()) + "|" + params;
         Object[] cached = this.placeholderCache.get(key);
         long now = System.currentTimeMillis();
@@ -362,6 +402,10 @@ public final class Extras {
         this.traders.shutdown();
         this.cases.shutdown();
         this.jobs.shutdown();
+        this.ranks.shutdown();
+        this.zones.shutdown();
+        this.buyer.shutdown();
+        this.storages.shutdown();
         this.statues.shutdown();
         this.playerShops.shutdown();
         this.market.shutdown();
@@ -369,6 +413,25 @@ public final class Extras {
         this.liveAuction.shutdown();
         this.clanSystem.shutdown();
         DataFile.flush(this.plugin);
+    }
+
+    public ServerShop serverShop() { return this.serverShop; }
+    BigTools bigTools() { return this.bigTools; }
+    public Ranks ranks() { return this.ranks; }
+    public PersonalStorage storages() { return this.storages; }
+    public Smith smith() { return this.smith; }
+    public Announce announce() { return this.announce; }
+    public Drinks drinks() { return this.drinks; }
+    public WinScreen winScreen() { return this.winScreen; }
+    public Helpers helpers() { return this.helpers; }
+    public TopsMenu topsMenu() { return this.topsMenu; }
+    public Buyer buyer() { return this.buyer; }
+    public Zones zones() { return this.zones; }
+    public Stickers stickers() { return this.stickers; }
+
+    /** 1.5.4: свой файл настроек функции или null (config.yml). / A feature's own settings file or null (config.yml). */
+    public String ownFileOf(String path) {
+        return this.all.stream().filter(feature -> feature.path().equals(path) && feature.ownFile() != null).map(Feature::ownFile).findFirst().orElse(null);
     }
 
     public ClanSystem clanSystem() { return this.clanSystem; }

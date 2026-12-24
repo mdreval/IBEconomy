@@ -76,6 +76,11 @@ public final class SellShop extends Feature {
                 this.plugin.getLogger().warning("prices.yml: " + exception.getMessage());
             }
         }
+        // 1.5.4, один раз: цены на предметы новых версий (1.21.4 – 26.x) дописываются, ваши цены не меняются.
+        // 1.5.4, once: prices for items of newer versions (1.21.4 – 26.x) are added, your prices stay.
+        if (yaml.getInt("prices-version", 1) == 2 && this.plugin.getResource("prices.yml") != null) {
+            yaml = this.newItems(file, yaml);
+        }
         this.prices.put("", this.read(yaml.getConfigurationSection("default")));
         ConfigurationSection maps = yaml.getConfigurationSection("maps");
         if (maps != null) {
@@ -83,6 +88,41 @@ public final class SellShop extends Feature {
                 String resolved = this.plugin.groups().resolve(map);
                 this.prices.put((resolved == null ? map : resolved).toLowerCase(Locale.ROOT), this.read(maps.getConfigurationSection(map)));
             }
+        }
+    }
+
+    private YamlConfiguration newItems(File file, YamlConfiguration yaml) {
+        java.nio.charset.Charset utf = java.nio.charset.StandardCharsets.UTF_8;
+        try (java.io.InputStream in = this.plugin.getResource("prices.yml")) {
+            // только список 1.5.4: цену, которую вы убрали сами, назад не возвращаем / the 1.5.4 list only: a price you removed never comes back
+            String stock = new String(in.readAllBytes(), utf);
+            YamlConfiguration part = new YamlConfiguration();
+            part.loadFromString("default:\n" + stock.substring(stock.indexOf("  # 1.5.4:"), stock.indexOf("\nmaps:")));
+            ConfigurationSection fresh = part.getConfigurationSection("default");
+            ConfigurationSection own = yaml.getConfigurationSection("default");
+            String text = java.nio.file.Files.readString(file.toPath(), utf);
+            java.util.regex.Matcher top = java.util.regex.Pattern.compile("(?m)^default:[ \\t]*\\r?\\n").matcher(text);
+            if (fresh == null || own == null || !top.find()) {
+                return yaml;
+            }
+            StringBuilder add = new StringBuilder("  # 1.5.4: предметы новых версий / items of newer versions\n");
+            int count = 0;
+            for (String key : fresh.getKeys(false)) {
+                if (!own.contains(key)) {
+                    add.append("  ").append(key).append(": ").append(fresh.getString(key)).append('\n');
+                    count++;
+                }
+            }
+            String updated = count == 0 ? text : text.substring(0, top.end()) + add + text.substring(top.end());
+            updated = updated.replaceFirst("(?m)^prices-version:.*$", "prices-version: 3");
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(file.toPath(), updated);
+            if (count > 0) {
+                this.plugin.getLogger().info("prices.yml: added prices for " + count + " items of newer Minecraft versions (your prices are kept).");
+            }
+            return YamlConfiguration.loadConfiguration(file);
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning("prices.yml: " + exception.getMessage());
+            return yaml;
         }
     }
 
@@ -290,7 +330,7 @@ public final class SellShop extends Feature {
         }
     }
 
-    private boolean sellable(ItemStack item, String group) {
+    boolean sellable(ItemStack item, String group) {
         if (item == null || item.getType() == Material.AIR || this.price(item.getType(), group) == null) {
             return false;
         }
@@ -475,22 +515,15 @@ public final class SellShop extends Feature {
 
     /** Продажа — в потоке игрока (инвентарь). / Selling runs on the player's thread (inventory). */
     void sell(Player player, String mode, String label) {
-        if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) {
-            this.send(player, "sell-creative");
-            return;
-        }
-        String group = this.group(player.getUniqueId());
-        if (this.onMap(this.list("disabled-maps"), group)) {
-            this.send(player, "feature-not-here");
-            return;
-        }
-        if (this.blocked(player)) {
-            return;
+        this.sell(player, mode, Integer.MAX_VALUE);
+    }
+
+    /** 1.5.4: не больше most предметов; вернёт, сколько продано. / At most most items; returns how many were sold. */
+    int sell(Player player, String mode, int most) {
+        if (!this.allowed(player)) {
+            return 0;
         }
         Currency currency = this.currency();
-        if (this.plugin.noIncome(player, currency, currency.storageGroup(group))) {
-            return; // no-income-maps (хаб): долларов тут не заработать / no dollars to earn here
-        }
         PlayerInventory inventory = player.getInventory();
         List<Integer> slots = new ArrayList<>();
         Material only = null;
@@ -501,86 +534,145 @@ public final class SellShop extends Feature {
                 only = Material.matchMaterial(mode);
                 if (only == null) {
                     this.send(player, "sell-unknown-item", "%item%", mode);
-                    return;
+                    return 0;
                 }
             }
             for (int slot = 0; slot < 36; slot++) {
                 slots.add(slot);
             }
         }
+        Material material = only;
+        Batch batch = this.sell(player, inventory, slots, item -> material == null || item.getType() == material, most);
+        if (batch.count() > 0) {
+            this.send(player, "sell-done", "%count%", String.valueOf(batch.count()), "%amount%", currency.format(batch.money()));
+        }
+        return batch.count();
+    }
+
+    /**
+     * 1.5.4: что купят из этих ячеек: штук, денег (с бонусами), не принимается штук, упёрлись ли в дневной лимит.
+     * 1.5.4: what is bought from these slots: items, money (with bonuses), items refused, whether the daily limit was hit.
+     */
+    record Batch(int count, BigDecimal money, int refused, boolean limited) {
+    }
+
+    /** Посчитать, ничего не продавая. / Count without selling. */
+    Batch quote(Player player, org.bukkit.inventory.Inventory inventory, List<Integer> slots) {
+        return this.pass(player, inventory, slots, item -> true, Integer.MAX_VALUE, true);
+    }
+
+    /** Продать из любого окна (поток игрока): предметы забираются, деньги зачисляются. / Sell from any window: items are taken, money is paid. */
+    Batch sell(Player player, org.bukkit.inventory.Inventory inventory, List<Integer> slots, java.util.function.Predicate<ItemStack> only, int most) {
+        String group = this.group(player.getUniqueId());
+        Currency currency = this.currency();
+        Batch batch = this.pass(player, inventory, slots, only, most, false);
+        if (batch.count() == 0) {
+            this.send(player, batch.limited() ? "sell-limit" : "sell-nothing", "%limit%", currency.format(this.money("daily-limit", "0")));
+            return batch;
+        }
+        String storage = currency.storageGroup(group);
+        this.accounts().deposit(player.getUniqueId(), currency, storage, batch.money(), TxType.SELL, "sell", null, "sold " + batch.count() + " items");
+        this.soldToday(player.getUniqueId());
+        Object[] state = this.sold.get(player.getUniqueId());
+        if (state != null) {
+            state[1] = ((BigDecimal) state[1]).add(batch.money());
+            String value = today() + ";" + ((BigDecimal) state[1]).toPlainString();
+            this.plugin.tasks().async(() -> this.data(player.getUniqueId(), "sold", value));
+        }
+        UUID seller = player.getUniqueId();
+        long earned = batch.money().longValue();
+        this.plugin.tasks().async(() -> {
+            this.plugin.extras().quests().progress(seller, "sell-money", null, earned);
+            this.plugin.extras().quests().progress(seller, "sell-items", null, batch.count());
+        });
+        return batch;
+    }
+
+    /** Можно ли продавать здесь и сейчас (с сообщением). / Whether selling works here and now (with a message). */
+    boolean allowed(Player player) {
+        if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) {
+            this.send(player, "sell-creative");
+            return false;
+        }
+        String group = this.group(player.getUniqueId());
+        if (this.onMap(this.list("disabled-maps"), group)) {
+            this.send(player, "feature-not-here");
+            return false;
+        }
+        Currency currency = this.currency();
+        return !this.blocked(player) && !this.plugin.noIncome(player, currency, currency.storageGroup(group));
+    }
+
+    /** Заработано на продаже сегодня и дневной предел (0 — нет). / Earned by selling today and the daily limit (0 — none). */
+    BigDecimal[] day(UUID uuid) {
+        return new BigDecimal[] {this.soldToday(uuid), this.money("daily-limit", "0")};
+    }
+
+    private Batch pass(Player player, org.bukkit.inventory.Inventory inventory, List<Integer> slots, java.util.function.Predicate<ItemStack> only, int most, boolean dry) {
+        String group = this.group(player.getUniqueId());
         BigDecimal limit = this.money("daily-limit", "0");
         BigDecimal already = this.soldToday(player.getUniqueId());
         BigDecimal total = BigDecimal.ZERO;
         int count = 0;
+        int refused = 0;
+        boolean limited = false;
+        Map<String, Integer> before = new HashMap<>(); // при подсчёте цена тоже падает от стопки к стопке / counting lowers a floating price too
         for (int slot : slots) {
+            if (count >= most) {
+                break;
+            }
             ItemStack item = inventory.getItem(slot);
-            if (!this.sellable(item, group) || only != null && item.getType() != only) {
+            if (item == null || item.getType() == Material.AIR) {
                 continue;
             }
-            int amount = item.getAmount();
-            BigDecimal price = this.price(item.getType(), group).multiply(BigDecimal.valueOf(this.multiplier(item.getType(), group, amount / 2.0)))
-                    .multiply(BigDecimal.valueOf(this.wear(item)));
+            if (!this.sellable(item, group) || !only.test(item)) {
+                refused += item.getAmount();
+                continue;
+            }
+            int amount = Math.min(item.getAmount(), most - count);
+            String key = this.volumeKey(item.getType(), group);
+            BigDecimal price = this.price(item.getType(), group)
+                    .multiply(BigDecimal.valueOf(this.multiplier(item.getType(), group, amount / 2.0 + before.getOrDefault(key, 0))))
+                    .multiply(BigDecimal.valueOf(this.wear(item) * this.plugin.extras().buyer().factor(player.getUniqueId(), group, item.getType())));
             if (price.signum() <= 0) {
+                refused += item.getAmount();
                 continue;
             }
             if (limit.signum() > 0) {
                 BigDecimal room = limit.subtract(already).subtract(total);
-                if (room.signum() <= 0) {
-                    break;
+                int fits = room.signum() <= 0 ? 0 : room.divide(price, 0, java.math.RoundingMode.DOWN).min(BigDecimal.valueOf(amount)).intValue();
+                if (fits < amount) {
+                    limited = true;
+                    refused += amount - fits;
+                    amount = fits;
                 }
-                int fits = room.divide(price, 0, java.math.RoundingMode.DOWN).intValue();
-                amount = Math.min(amount, fits);
                 if (amount <= 0) {
-                    break;
+                    continue;
                 }
             }
             total = total.add(price.multiply(BigDecimal.valueOf(amount)));
             count += amount;
+            if (dry) {
+                before.merge(key, amount, Integer::sum);
+                continue;
+            }
             if (this.floating()) {
-                this.sold(this.volumeKey(item.getType(), group), amount);
+                this.sold(key, amount);
             }
             if (amount >= item.getAmount()) {
                 inventory.setItem(slot, null);
             } else {
                 item.setAmount(item.getAmount() - amount);
+                inventory.setItem(slot, item);
             }
         }
-        if (count == 0) {
-            this.send(player, limit.signum() > 0 && already.compareTo(limit) >= 0 ? "sell-limit" : "sell-nothing", "%limit%", currency.format(limit));
-            return;
-        }
-        // магический тотем удачи во второй руке — бонус к выручке / a luck totem in the off hand — a bonus to the payout
-        // ивент «продажа ×N» (economy-events) / a "sell ×N" event
-        double event = this.plugin.extras().events().sellMultiplier(group);
-        if (event != 1.0) {
-            total = total.multiply(BigDecimal.valueOf(event));
-        }
-        // 1.4.5: бустер / booster
-        double boost = this.plugin.extras().boosters().multiplier(player.getUniqueId(), "sell");
-        if (boost != 1.0) {
-            total = total.multiply(BigDecimal.valueOf(boost));
-        }
+        // ивент «продажа ×N», бустер и магический тотем удачи во второй руке / a "sell ×N" event, a booster and a luck totem in the off hand
+        total = total.multiply(BigDecimal.valueOf(this.plugin.extras().events().sellMultiplier(group)))
+                .multiply(BigDecimal.valueOf(this.plugin.extras().boosters().multiplier(player.getUniqueId(), "sell")));
         double bonus = this.plugin.extras().cases().sellBonus(player);
         if (bonus > 0) {
             total = total.add(total.multiply(BigDecimal.valueOf(bonus / 100.0)));
         }
-        BigDecimal money = currency.scale(total);
-        String storage = currency.storageGroup(group);
-        this.accounts().deposit(player.getUniqueId(), currency, storage, money, TxType.SELL, "sell", null, "sold " + count + " items");
-        this.soldToday(player.getUniqueId());
-        Object[] state = this.sold.get(player.getUniqueId());
-        if (state != null) {
-            state[1] = ((BigDecimal) state[1]).add(money);
-            String value = today() + ";" + ((BigDecimal) state[1]).toPlainString();
-            this.plugin.tasks().async(() -> this.data(player.getUniqueId(), "sold", value));
-        }
-        this.send(player, "sell-done", "%count%", String.valueOf(count), "%amount%", currency.format(money));
-        UUID seller = player.getUniqueId();
-        long earned = money.longValue();
-        int sold = count;
-        this.plugin.tasks().async(() -> {
-            this.plugin.extras().quests().progress(seller, "sell-money", null, earned);
-            this.plugin.extras().quests().progress(seller, "sell-items", null, sold);
-        });
+        return new Batch(count, this.currency().scale(total), refused, limited);
     }
 }

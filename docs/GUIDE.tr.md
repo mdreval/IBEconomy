@@ -39,6 +39,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **45. [Kasalar fareyle](#case-editor)** · **46. [Ayar denetimi](#doctor)** | **47. [ShopGUI+ ve EconomyShopGUI mağazaları](#shop-import)** · **48. [Siteden yönetim ve Discord raporu](#web-manage)** | **49. [Planlı para sıfırlama](#wipe-schedule)** · **50. [Klasörlü dosyalar, hologramlar, placeholder'lar](#v151-files)** |
 | **51. [Tüm komutlar, yetkiler ve placeholder'lar](#all-lists)** | **52. [Bağış pazarı, öldürme ve süre sıralaması, yazılar](#v152)** | **53. [Klanlar](#clan-system)** |
 | **54. [Tüm hologramlar ve komutları](#all-holograms)** | **55. [Örnekleriyle tüm komutlar](#command-examples)** · **56. [Tüm izinler: kimde ne var](#all-permissions)** | **57. [Yer tutucular ve etiketler: nereye yazılır](#where-placeholders)** |
+| **58. [1.5.4 yenilikleri: mağazalar, ayrıcalıklar, kereste, alıcı, depo](#v154)** | **59. [TAB, CMI ve LuckPerms: neyi nereye yazmalı](#tab-cmi-lp)** | **60. [1.5.4: tüm komutlar, izinler, yer tutucular, eylemler ve köylüler](#v154-lists)** |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -1235,7 +1236,7 @@ Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [a
 - **1.4.5:** çok alınınca satış fiyatı artar: her `price-rise-step` alımda `price-rise-percent`, en fazla `price-max-percent` (varsayılan %200), saatte bir geri döner. `traders.floating-prices: false` — tüm tüccar fiyatları sabit.
 - **1.4.8: tek ekonomi.** Alıcılar `shops/prices.yml` içindeki `/sell` fiyatının 1.3 katını öder; oyuncuya satış asla `/sell` × 2'nin altında olmaz. 1.4.8'e güncellemede tüm hazır tüccarlar ve yerleştirilen tüm tüccarlar bir kez yeniden hesaplanır (eski dosyalar: `*.before-1.4.8`).
 - **1.4.8: tek dükkan, çok kapı.** Hazır tüccardan konan NPC teklifleri kopyalamaz, hazır tüccara bağlanır. O hazır tüccarın tüm NPC'leri, menü düğmeleri ve hologramları aynı dükkanı açar: aynı teklifler ve fiyatlar, ortak günlük limit, ortak stok. Dükkan hiç NPC konmadan da çalışır; NPC'lerinden birinin eşyalarını değiştirmek hepsini değiştirir (`shops/traders-templates.yml` içine kaydedilir). Önceden konmuş, aynı eşyalara sahip NPC'ler güncellemede kendiliğinden bağlanır (eski dosya: `traders.yml.before-shops`).
-- **1.4.8: menüden — izinle.** Tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açmak `ibeconomy.trader.remote` ister (tek dükkan: `ibeconomy.trader.remote.ore-buyer`); ayar `traders.remote-permission`, `""` — herkes. NPC ve hologramda herkes ticaret yapar. VIP için örnek: `/lp group vip permission set ibeconomy.trader.remote true`.
+- **Menüden — herkes için (1.5.4).** Her oyuncu tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açar. Yalnız ayrıcalıklılar için mi? `config.yml` içine `traders.remote-permission: "ibeconomy.trader.remote"` yaz (tek mağaza: `ibeconomy.trader.remote.ore-buyer`) ve gruba ver. Sol tık alır, sağ tık satar.
 - **1.4.8: Tüccarlar menüsü** — `menus/traders.yml` (`/ibmenus open traders`, `/menu` içinde düğme): sunucunun tüm tüccarları tek menüde. Menüden açılan tüccarda **Geri** düğmesi vardır; `/ibmenu` içinde Tüccarlar düğmesi Top ödüllerinin yerini aldı (onlar `/top` içinde kalır).
 
 **Örnek: her yerde tek cevher alıcısı.** Aşağıdaki her satır aynı dükkanı açar — teklifler, fiyatlar ve günlük limitler ortaktır. Oyuncu skinli NPC (Citizens, FancyNpcs…) tıklamada konsol komutunu çalıştırır; NPC ve hologramlar izin gerektirmez. Ödeme, oyuncunun ticaret yaptığı haritanın para birimiyle yapılır.
@@ -1244,9 +1245,8 @@ Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [a
 /ibtrader create miner ore-buyer                          # NPC (mob) at spawn
 /ibtrader create miner2 ore-buyer                         # one more on another map — the same shop
 /ibholo set shopsign click trader:ore-buyer               # hologram
-[action] trader:ore-buyer                                 # custom menu button (needs ibeconomy.trader.remote)
+[action] trader:ore-buyer                                 # custom menu button
 /npc command add ibeconomy open <p> trader:ore-buyer     # Citizens NPC with a player skin
-/lp group vip permission set ibeconomy.trader.remote true # VIPs open traders from menus
 ```
 
 **1.4.8 hazır menüleri bir kez sıfırlar.** `main.yml`, `hub.yml`, `example.yml`, `shop-example.yml` ve `shops/traders.yml` 1.4.8 varsayılanlarına döner, `/ibmenu` düğmeleri (`config.yml` içindeki `menu.buttons`, `menu.admin.buttons`) de. Eski dosyalar: `menus/before-1.4.8/` ve `config.yml.before-1.4.8`. Başka adlı kendi menüleriniz değişmez; güncellemeden sonra her şeyi yeniden düzenleyebilirsiniz.
@@ -1332,7 +1332,7 @@ Kendi kasalarınız, CrateReloaded ya da başka eklenti olmadan. Herhangi bir bl
 | `circle` (varsayılan) | ödüller bloğun üstünde döner ve tek tek kaybolur; çıkan ödül ortaya yükselir |
 | `spin` | bloğun üstündeki eşya hızla değişir, yavaşlar ve ödülde durur |
 | `beam` | kasadan bir ışık sütunu yükselir, ödül parıltıyla yukarı uçar |
-| `quad` | oyuncunun çevresinde 4 sandık belirir ve sırayla açılır; ödül sonuncusundadır |
+| `quad` | kasanın çevresinde 4 sandık belirir ve sırayla açılır; ödül oyuncuya en yakınındadır. Bloksuz açılırsa oyuncunun çevresinde |
 | `roulette` | CS:GO'daki gibi rulet menüsü (`menu-animation` için varsayılan) |
 | `wheel` | ödüller menüde daire şeklinde durur, bir ışık dolaşır ve ödülde durur |
 | `blind` | 7 kapalı kart — oyuncu birini seçer (20 saniye sonra kendiliğinden açılır) |
@@ -1930,7 +1930,7 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 
 **Yönetici bölümü** — `/ibmenu admin` veya alttaki **Yönetim** düğmesi (`ibeconomy.menu.admin` yetkisi, OP'lerde var): oyuncular, para ver / al / ayarla (form), oyuncu geçmişi, hazine, hologramlar, tüccarlar, yedek, güncellemeler, yenileme. Her düğme ayrıca kendi yetkisini ister.
 
-**«≡ Ana menü» düğmesi (1.4.4).** Ana menüden açılan sandık menülerinde — banka, geçmiş, yönetici menüsünün oyuncu listesi, mağazalar, listeler — sol altta bir pusula var: tek tıkla ana menüye, geldiğiniz bölüme (normal veya **Yönetim**) dönersiniz. Örnek: **Yönetim** → **Oyuncular** → kafalar → pusula → yine yönetici bölümü. Oyuncu bakiyeleri penceresinde ok yine oyuncu listesine götürür. Düğme yalnızca boş bir yuvaya konur; kapatmak için `menu.home-button: false`. Menülerin altında: oyuncunun geldiği yere **geri** (ekonomi menüsü, özel menü, **Admin** bölümü) ve **≡ Ana menü**. Komutla ya da hologramla açıldıysa geri, ekonomi menüsüne gider.
+**"Geri" düğmesi (1.5.4).** Her sandık penceresinin altında tek düğme vardır: adım adım önceki pencereye. Komutla ya da NPC ile açıldıysa bu haritanın ana menüsüne, yoksa ekonomi menüsüne. Yönetici pencerelerinden yönetici bölümüne. Kapatmak: `menu.home-button: false`.
 
 **Düğme sırası ve sayfalar (1.4.5).** Yuva numarası yoktur: düğmeler `menu.buttons` (ve `menu.admin.buttons`) sırasını izler, gizli olanlar yer kaplamaz. Düğmeniz üçüncü olsun mu? Listede üçüncü sıraya yazın. Diyalog penceresi tüm düğmeleri gösterir ve kaydırılır. Sandık sayfa başına 28 düğme gösterir (7’li 4 sıra); daha fazlası olunca sayfalar çıkar: sol altta «← Önceki sayfa», sağ altta «Sonraki sayfa →», başlıkta sayfa numarası. 28 veya daha az düğmede ok yoktur. Örnek: 25 standart + 5 kendi düğmeniz = 30 → 1. sayfada 28, 2. sayfada 2.
 
@@ -1986,8 +1986,7 @@ Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman 
 
 | Dosya | Ne | Nasıl açılır |
 |---|---|---|
-| `main.yml` | Sunucunun ana menüsü: meslekler, güçlendiriciler, görevler, sezon kartı, günlük ödül, davetler, piyango, mağaza, mezat, /sell, posta, kumarhane, Doğma noktası ve Hub düğmeleri. Ekonominin geri kalanı (banka, ödeme, döviz, mevduat…) — «IB Economy» düğmesi (`/ibmenu`). Örnek düğmelerini yalnız yöneticiler görür. Kapalı özellikler gizlenir. | `/ibm` |
-| `hub.yml` | Hub menüsü: oyun modu seçimi (Survival, Anarchy, SkyBlock, Creative, Mini-games dünya düğmeleri — komutları kendi haritalarına göre değiştir), günlük ödül, «Ana menü» ve «IB Economy menüsü». Hub'daki yıldız açar (menü eşyaları). | `/hubmenu` |
+| `hub.yml` | Hub menüsü: VIRUS, OLD, PARTY GAMES örnektir; adları ve dünyaları değiştir ya da blokları sil; ANARCHY ve SURVIVAL [sunucu seçimini](#map-menus) açar. Hub'daki yıldız açar. | `/hubmenu` |
 | `shop-example.yml` | 2 sayfalık mağaza örneği: madenler, yiyecek, yakutla satılan bir eşya. | `/ibmenus open shop-example` |
 | `example.yml` | **Bir ders kitabı**: her seçenek İngilizce ve Rusça açıklamalı. Buradan başla. | `/ibexample` |
 
@@ -1997,7 +1996,7 @@ Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman 
 - **Metni değiştir** — `{t:anahtar}` yerine kendi metnini yaz ya da anahtarı `lang/<dil>.yml` içinde değiştir.
 - **Simgeyi değiştir** — `material: DIAMOND` ya da `basehead-...` kafa.
 - **Düğme ekle** — birini kopyala, yeni ad ve boş `slot` ver.
-- **Kendi menün** — `menus/` içinde yeni dosya (adımlar aşağıda) ya da `main.yml` kopyası.
+- **Kendi menün** — `menus/` içinde yeni dosya (adımlar aşağıda) ya da `example.yml` kopyası.
 
 **Eklenti hazır menüleri nasıl izler (`menus/.installed` dosyası).** Servis listesidir, dokunma. **Değiştirmediğin** menü eklentiyle kendiliğinden güncellenir; **değiştirdiğine** bir daha dokunulmaz; **sildiğin** geri gelmez. Fabrika haline dön: dosyayı ve `.installed` içindeki satırını sil, sonra `/ibmenus reload`.
 
@@ -2039,7 +2038,7 @@ items:
 | `/ibmenus list` | menüler ve komutları | `ibeconomy.menus.admin` |
 | `/ibmenus reload` | düzenlemeden sonra dosyaları yeniden yükle (yeni komutları da kaydeder) | `ibeconomy.menus.admin` |
 
-Hologram, tüccar NPC, `/ibmenu` düğmesi: `open:<menü>` eylemi — ör. `/ibholo set welcome click open:main`, `/ibtrader set bob action open:donate`. Citizens NPC'leri: konsol komutu `ibmenus open donate %player%`.
+Hologram, tüccar NPC, `/ibmenu` düğmesi: `open:<menü>` eylemi — ör. `/ibholo set welcome click open:hub`, `/ibtrader set bob action open:donate`. Citizens NPC'leri: konsol komutu `ibmenus open donate %player%`.
 
 **Adım 1. Boş menü.** `menus/donate.yml` oluştur:
 ```yaml
@@ -2159,7 +2158,7 @@ Sol tık — 1 al, Shift+sol — bir yığın al (`stack`, varsayılan 64), sağ
 
 **NPC'siz alıcılar.** `trader:<şablon>` eylemi bir tüccar şablonunun mağazasını NPC olmadan, oyuncunun haritasında, menüden açar: `[action] trader:ore-buyer`, `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Fiyatlar ve ürünler `shops/traders-templates.yml`den.
 
-**Geri, komut kontrolü ve hazır menü güncellemeleri.** `[back]` geldiğin menüye döner, sayfa çevirdikten sonra da; komutla açıldıysa Ana menüye (`menu.home-menu`). `type: has command` + `command: hub` koşulu düğmeyi yalnızca sunucuda o komut varsa gösterir — örneğin warp düğmesini yalnızca `/warp` varsa göstermek için.
+**Geri, komut kontrolü ve hazır menü güncellemeleri.** `[back]` geldiğin menüye döner, sayfa çevirdikten sonra da; komutla açıldıysa Ana menüye (haritanın menüsü ya da ekonomi menüsü). `type: has command` + `command: hub` koşulu düğmeyi yalnızca sunucuda o komut varsa gösterir — örneğin warp düğmesini yalnızca `/warp` varsa göstermek için.
 
 **Başka eklenti olmadan spawn, hub ve dünyalar.** `[action] spawn` — varsa `/spawn` komutu (CMI, EssentialsX), yoksa mevcut dünyanın doğma noktası (`/setworldspawn`). `[action] hub` — varsa `/hub`, yoksa `menu.hub-world` dünyasına ışınlanma (varsayılan `hub`, büyük/küçük harf fark etmez). `[action] world:survival` — herhangi bir dünyaya; `hub.yml` düğmeleri böyle çalışır. Komut yoksa adminler sohbette ipucu görür. Düzenlemediğin hazır menüler eklentiyle güncellenir; düzenlenen ve silinenlere dokunulmaz. `example` ve `shop-example` yalnızca adminlere açılır (`ibeconomy.menus.admin`).
 
@@ -2231,7 +2230,7 @@ items:
 /ibtrader create servermenu creeper
 /ibtrader set servermenu name &c&l▸ SERVER MENU ◂
 /ibtrader set servermenu subtitle &f&lCLICK
-/ibtrader set servermenu action open:main
+/ibtrader set servermenu action open:hub
 /ibtrader set servermenu look off
 
 /ibtrader create servershop villager
@@ -2248,7 +2247,9 @@ items:
 
 **Bedrock.** Bedrock oyuncuları (Geyser) aynı menüleri düğmeli form olarak görür.
 
-**Ana menü ve IB Economy — arasında geçiş.** İki ayrı menü: **«Ana menü»** (`/ibm`, `menus/main.yml` dosyası) — oyuncuların günlük kullandıkları, ve **«IB Economy»** (`/ibmenu`) — tüm ekonomi. Ana menüde «IB Economy» düğmesi, `/ibmenu`de «Ana menü» düğmesi (`menu.buttons.main-menu`) var. Banka, güçlendirici, meslek, geçmiş vb. menülerde sol alttaki «≡ Ana menü» düğmesi `menu.home-menu` menüsüne gider (varsayılan `main`); `""` — `/ibmenu`. `main` içindeki «Menü örneği», «Mağaza örneği» ve «Yönetici» düğmelerini **yalnız yöneticiler** görür.
+**Ekonomi için bir menü, her harita için bir menü.** 1.5.4'ten beri ortak "Ana menü" (`menus/main.yml`) yok. `/ibmenu` — tüm ekonomi özellikleri. `/ibm` — bulunduğun haritanın menüsü (Anarşi, Hayatta Kalma ya da `hand-item: true` olan kendi menün); yoksa ekonomi menüsü. Eski `main.yml` dosyan `menus/before-1.5.4/` içinde: geri istersen başka adla, örneğin `my.yml`, `menus/` klasörüne taşı ve `config.yml` içine `home-menu: my` yaz. `[open] main` düğmeleri çalışmaya devam eder: haritanın ya da ekonominin menüsünü açar.
+
+**Yalnız bazı dünyalarda görünen düğme.** Düğmede `worlds: [anarchy, anarchy_nether]` — yalnız orada görünür; `if-world: anarchy_hub` — yalnız böyle bir dünya varsa. İki düğme aynı yuvada olabilir: `priority` değeri küçük olan görünür. `[action] world:anarchy_hub 5` — 5 saniye durunca ışınlar; hareket ya da hasar iptal eder.
 
 **Hub ve para.** Kazanç olmayan haritalarda (`no-income-maps`, genelde hub) menüler o haritanın parasını ödemez: haritasız `[givemoney]` ve `shop:` ürünlerini satmak «burada kazanılamaz» der. Belirli bir harita için: `[givemoney] 100 dollars virus`.
 
@@ -2270,11 +2271,15 @@ Oyuncu bir işe girer ve normal oynayarak para ve meslek deneyimi kazanır: ağa
 | Çiftçi (`farmer`) | **olgun** ürün hasadı: buğday, havuç, patates, pancar, nether siğili, kakao, balkabağı, karpuz, şeker kamışı | balkabağı 1.5$ |
 | Avcı (`hunter`) | düşman yaratık öldürmek | enderman 8$, çağırıcı 25$, diğerleri 1$ |
 | Balıkçı (`fisher`) | oltayla balık tutmak | tropikal balık 12$ |
+| İnşaatçı (`builder`) (1.5.4) | Tahta, tuğla, cam ve betonla inşa et. Aynı yer yalnızca bir kez öder. | `BRICKS` 0.3$ |
+| Toprakçı (`terraformer`) (1.5.4) | Toprak, kum, çakıl ve kil kaz. | `CLAY` 0.6$ |
+| Silah ustası (`weaponsmith`) (1.5.4) | Kılıç, yay, alet ve zırh üret. | `DIAMOND_SWORD` 12$ |
+| Büyücü (`enchanter`) (1.5.4) | Büyü masasında eşya büyüle. Ne kadar çok seviye isterse o kadar çok kazanç. | 1 seviye 0.4$ |
 
 **Oyuncu nasıl işe girer**
 - `/jobs` — meslek menüsü: ne kadar ödüyor, seviyen. **Sol tık** — gir, kendi mesleğine **sağ tık** — ayrıl.
 - `/jobs join miner`, `/jobs quit miner`.
-- **Bir NPC'de.** Yönetici bir işveren koyar (yerinde durarak): `/ibtrader create forester job-woodcutter` (ayrıca `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`). Oyuncu NPC'ye tıklar — işe girdi. Yine tıklar — seviyesini ve «ayrılmak için 6 saniye içinde tekrar tıkla» ipucunu görür. `/ibtrader create jobs job-center` — tüm meslek menüsünü açan «İş bulma kurumu». Kendi NPC'n: `/ibtrader set <id> action job:farmer`.
+- **Bir NPC'de.** Yönetici bir işveren koyar (yerinde durarak): `/ibtrader create forester job-woodcutter` (ayrıca `job-miner`, `job-farmer`, `job-hunter`, `job-fisher`, `job-builder`, `job-terraformer`, `job-weaponsmith`, `job-enchanter`). Oyuncu NPC'ye tıklar — işe girdi. Yine tıklar — seviyesini ve «ayrılmak için 6 saniye içinde tekrar tıkla» ipucunu görür. `/ibtrader create jobs job-center` — tüm meslek menüsünü açan «İş bulma kurumu». Kendi NPC'n: `/ibtrader set <id> action job:farmer`.
 
 **Para ve seviyeler**
 - Para, çalışılan haritada `jobs.currency` para birimiyle (boş — ana para) ödenir. Dakikada bir tek geçmiş satırıyla (ve çıkışta) yatırılır; hotbar üstünde `Madenci +20$ | XP 120/300` görünür.
@@ -2390,7 +2395,8 @@ IB Economy oyunculara menü açan bir hotbar eşyasını kendisi verir — ItemJ
 
 **Ayarsız, hemen çalışanlar**
 - `hub`, `lobby`, `spawn` dünyalarında oyuncunun son (9.) yuvasında **«Hub menüsü»** yıldızı var — `menus/hub.yml` (`/hubmenu`) açar.
-- Diğer tüm dünyalarda **«Ana menü»** pusulası — `menus/main.yml` (`/ibm`) açar.
+- Anarşi haritalarında **"Anarşi"**, Hayatta Kalma haritalarında **"Hayatta Kalma"** yıldızı (1.5.4): `menus/anarchy.yml` ve `menus/survival.yml` dosyalarını açar. Güncellemede kendiliğinden eklenir ya da değişir; diğer haritalarının eşyalarına dokunulmaz.
+- Diğer tüm dünyalarda — ekonomi menüsünü (`/ibmenu`) açan pusula.
 - Girişte, dünya değişiminde ve yeniden doğunca verilir. Atılamaz, taşınamaz, yerleştirilemez, sandığa konamaz; ölünce düşmez ve yeniden doğunca geri gelir.
 - Ad ve açıklamalar oyuncunun dilinde (`{t:anahtar}`).
 
@@ -2406,18 +2412,32 @@ menu-items:
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
+    anarchy:
+      worlds: [anarchy]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-anarchy}"
+      lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
+      open: anarchy
+    survival:
+      worlds: [survival, survival1]
+      slot: 8
+      material: NETHER_STAR
+      name: "{t:cmx-title-survival}"
+      lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
+      open: survival
     main:
       worlds: ["*"]
       slot: 8
       material: COMPASS
       name: "&e&l{t:cmx-main}"
       lore: ["{t:mi-lore-main}", "", "{t:mi-click}"]
-      open: main
+      action: menu
 ```
 
-**Adım 1. Dünya adlarını öğren.** Eşyalar IB Economy haritalarına değil, **dünyalara** bağlıdır. Dünya adı klasörünün adıdır (`hub`, `world`, `survival_nether`...). Görmek için: `/mv list` (Multiverse), sunucu klasörleri ya da olmayan bir dünyanın düğmesine bas — eklenti tüm dünyaları listeler. Bir harita genelde 3 dünyadır: normal, `_nether`, `_the_end` — üçünü de yaz.
+**Adım 1. Dünya adlarını öğren.** Eşyalar IB Economy haritalarına değil, **dünyalara** bağlıdır. Dünya adı klasörünün adıdır (`hub`, `world`, `survival_nether`...). Görmek için: `/mv list` (Multiverse), sunucu klasörleri ya da olmayan bir dünyanın düğmesine bas — eklenti tüm dünyaları listeler. Bir harita genelde 3 dünyadır: normal, `_nether`, `_the_end` — üçünü de yaz. 1.5.4'ten beri harita adı yeterlidir: `worlds: [anarchy]` Nether, End ve hub'ını da kapsar.
 
-**Adım 2. Her harita için kendi eşyan.** Hub, survival ve anarşisi olan bir sunucu için örnek. Her eşya `items:` içinde ayrı bir bloktur; blok adı serbest. `survival-menu` ve `anarchy-menu` menüleri `menus/` içindeki dosyalarındır («Kendi menülerin» bölümüne göre oluştur ya da `main.yml`yi kopyala).
+**Adım 2. Her harita için kendi eşyan.** Hub, survival ve anarşisi olan bir sunucu için örnek. Her eşya `items:` içinde ayrı bir bloktur; blok adı serbest. `survival` ve `anarchy` menüleri `menus/` içinde hazır dosyalardır.
 ```yaml
 menu-items:
   enabled: true
@@ -2434,19 +2454,19 @@ menu-items:
       material: NETHER_STAR
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
-      open: survival-menu        # menus/survival-menu.yml
+      open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
       material: NETHER_STAR
       name: "&c&lAnarchy"
-      open: anarchy-menu         # menus/anarchy-menu.yml
+      open: anarchy         # menus/anarchy.yml
     main:
       worlds: ["*"]              # every other world
       slot: 8
       material: COMPASS
       name: "&e&lMain menu"
-      open: main
+      action: menu
 ```
 Kaydet ve `/ibe reload` yaz (ya da yeniden başlat) — oyuncular yeni eşyaları hemen alır.
 
@@ -2800,7 +2820,7 @@ Oyunculara `ibeconomy.findshop.teleport` da ver. Eklenti dükkânın yanında g�
 <a id="sell-chests"></a>
 ## 34. Satış sandığı ve satış asası
 
-<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="Yeni düğmeli menüler ve satış sandığı penceresi (1.5.0)" width="800"></p>
+<p align="center"><img src="images/gallery/1.5.0-menus.png" alt="Yönetici bölümü ve satış sandığı penceresi (1.5.0)" width="800"></p>
 
 **Satış sandığı** dakikada bir içindekileri `/sell` fiyatlarıyla satar. Eşyaları elle koy ya da hunilerle getir. **Satış asası** açabildiğin her sandığın içindekileri sağ tıkla satar. İkisi de yalnızca sahibi çevrimiçiyken çalışır.
 
@@ -3453,7 +3473,7 @@ Eklentinin tam listeleri tek yerde.
 | `ibeconomy.sign.admin` | op | Başkalarının mağaza sandıklarını ve tabelalarını açma ve kırma |
 | `ibeconomy.holo` | op | `/ibholo` |
 | `ibeconomy.trader.admin` | op | `/ibtrader` |
-| `ibeconomy.trader.remote` | false | 1.4.8: tüccarları NPC'ye gitmeden menü düğmeleriyle açmak (`…remote.<dükkan>` — tek dükkan) |
+| `ibeconomy.trader.remote` | false | 1.4.8: tüccarları NPC'ye gitmeden menü düğmeleriyle açmak (`…remote.<dükkan>` — tek dükkan) · 1.5.4: `traders.remote-permission: ""` |
 | `ibeconomy.trader.use` | herkes | NPC tüccarlarla ticaret |
 | `ibeconomy.case.admin` | op | `/ibcase` |
 | `ibeconomy.case.use` | herkes | Kasa açmak |
@@ -4819,7 +4839,7 @@ Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını verme
 | `ibeconomy.bounty.exempt` | Başına ödül konulamaz |
 | `ibeconomy.bypass.paylimit` | Günlük transfer sınırı yok |
 | `ibeconomy.daily.vip` · `ibeconomy.daily.premium` | Günlük ödül çarpanları (`daily.multipliers`, istenen yetki eklenebilir) |
-| `ibeconomy.trader.remote` | 1.4.8: tüccarları NPC'ye gitmeden menü düğmeleriyle açmak (`…remote.<dükkan>` — tek dükkan) |
+| `ibeconomy.trader.remote` | 1.4.8: tüccarları NPC'ye gitmeden menü düğmeleriyle açmak (`…remote.<dükkan>` — tek dükkan) · 1.5.4: `traders.remote-permission: ""` |
 | `ibeconomy.casino.unlimited` | Kumarhanede günlük oyun sınırı yok |
 | `ibeconomy.jobs.vip` | Aynı anda daha çok meslek |
 | `ibeconomy.dupewatch.bypass` | Kopya denetimi kontrol etmez |
@@ -4918,4 +4938,629 @@ Yalnızca hologramların içinde çalışır: `/ibholo text` ve `holograms/holog
 
 ---
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## 58. 1.5.4 yenilikleri: mağazalar, ayrıcalıklar, kereste, alıcı, depo
+
+Buradaki her özelliğin kendi dosyası var, `config.yml` kısa kalır. Her dosyada `enabled: false` özelliği kapatır. Değişiklikten sonra `/ibe reload` yaz. Dosyalar 1.5.4 ilk açıldığında oluşur; önceki değişikliklerine dokunulmaz.
+
+| Nedir | Nasıl açılır | `plugins/IBEconomy/` içindeki dosya |
+|---|---|---|
+| [Kategorili mağaza](#server-shop) | `/shop` | `shops/server-shops.yml` |
+| [3×3 aletler](#big-tools) | `/ibtool give` | `game/big-tools.yml` |
+| [Harita menüleri](#map-menus) | `/anarchymenu` · `/survivalmenu` | `menus/anarchy.yml` · `menus/survival.yml` |
+| [Ayrıcalıklar](#ranks) | `/ranks` | `game/ranks.yml` |
+| [Kit penceresi](#kits-window) | `/ibkit` | `game/kits.yml` |
+| [Çıkartmalar](#stickers) | `/stickers` | `game/stickers.yml` |
+| [Maden ve kereste](#sawmill) | `/ibmine` | `game/zones.yml` |
+| [Alıcı](#buyer) | `/buyer` | `shops/buyer.yml` |
+| [Kişisel depo](#personal-storage) | `/storage` | `shops/storage.yml` |
+| [Demirci](#smith) | `/smith` | `shops/smith.yml` |
+| [İçecekler](#drinks) | `/drinks` | `shops/drinks.yml` |
+| [Ücretli duyurular](#announce) | `/announce` | `shops/announce.yml` |
+| [Sıralama penceresi](#tops-window) | `/tops` | `game/tops.yml` |
+| [Kazanç ekranı](#win-screen) | — | `game/win-screen.yml` |
+| [Görev köylüleri](#quest-npcs) | `/helpers` | `game/quest-npcs.yml` |
+| [Klan: kit, kurallar, susturma](#clan-extras) | `/clan kit` | `clans/clans.yml` |
+| [Tüm envanter ve satış geçmişi](#sale-history) | `/ah sellinv` · `/ah sales` | — |
+| [Editör: tüccarlar, kitler, kasalar](#editor-154) | `/ibe editor` | `game/kits.yml`, `cases/cases-templates.yml` |
+| [Açıklamalarda site](#server-site) | — | `config.yml` |
+
+<a id="v154-maps"></a>
+### Önce kendi haritalarını yaz
+
+Birçok dosyada `maps:` satırı var. Özellik yalnızca orada yazan haritalarda çalışır, diğerlerinde oyuncu "yalnızca şu haritalarda çalışır …" yazısını görür. Eklenti dünyalarının adını bilmez, kendin yaz. `config.yml` içindeki `world-groups` grubu tüm dünyaları demektir, Nether ve End dahil. Dünya adı yalnızca o dünyadır.
+
+```yaml
+maps: [anarchy]                                # grup: ana dünya, Nether ve End
+maps: [anarchy, anarchy2]                      # iki grup
+maps: [anarchy2, anarchy2_nether, anarchy2_the_end]   # gruba girmeyen tek dünyalar
+maps: []                                       # tüm haritalar
+```
+
+Dünya adları sunucudaki klasör adlarıdır. Menüyü yanlış haritada açan yönetici hangi dosyayı düzenleyeceğini de görür.
+
+<a id="server-shop"></a>
+### Kategorili mağaza
+
+`/shop` oyuncunun bulunduğu haritanın mağazasını açar. Eklenti tüm Minecraft eşyalarını kendisi kategorilere ayırır, binlercesini yazmana gerek yok. Yeni sürüm eşyaları yalnızca var oldukları yerde görünür.
+
+1. `shops/server-shops.yml` dosyasını aç, mağazayı bul ve `maps:` satırına haritalarını yaz.
+2. Alış fiyatı kendisi hesaplanır: `shops/prices.yml` fiyatı × `markup`. `markup: 5` ile almak satmaktan beş kat pahalıdır.
+3. Bir eşyaya başka fiyat mı? Kategorinin `prices` bölümüne yaz, para ya da yakut olarak. `0` eşyayı satıştan kaldırır.
+4. `/ibe reload` ve `/shop` yaz.
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+shops:
+  survival:
+    maps: [survival]        # SENİN haritaların
+    markup: 5               # almak satmaktan 5 kat pahalı
+    categories:
+      ores:
+        slot: 5
+        icon: DIAMOND
+        name: "&bOres"
+        auto: ores          # cevher ve külçeleri eklenti toplar
+        prices:
+          DIAMOND: 400                             # kendi fiyatın
+          ELYTRA: {buy: 500, currency: rubies}     # yakutla
+          TNT: 0                                   # satılık değil
+```
+
+Pencerede sol tık alır, sağ tık bir adet satar, Shift + sağ hepsini satar. Büyülü silah ve zırhlar, kitaplar, iksirler, canavar kafesleri ve 3×3 aletler `items` içindedir: her birinin hazır örneği var. Alınan kafes yaratığını hatırlar ve İpeksi Dokunuş kazmasıyla geri alınır.
+
+**Fiyat `0` ve `remove`.** Fiyat `0` ise eşya satın alınamaz ama orada satılabilir; kırmızı satır "Burada satılmaz, sadece senden alınır" der. Kategoriden tamamen kaldırmak için içine `remove: [ELYTRA]` yaz. Böylece Hayatta Kalma'da elytra yalnızca ekipmandadır: sade olanı madeni para, büyülüleri yakut ile.
+
+`guard: 1.4` "aldı ve daha pahalıya sattı" durumunu önler: alış fiyatı, tüm güçlendirici ve etkinliklerle sunucunun o an ödediğinin altına inmez.
+
+<p align="center"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" alt="Kategorili mağaza: Hayatta Kalma, Anarşi, bloklar, fiyatlar, spawnerlar" width="800"></a><br><sub>Kategorili mağaza: Hayatta Kalma, Anarşi, bloklar, fiyatlar, spawnerlar</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" alt="Ekipman: zırh, silah, alet, savaş, iksir, kitap" width="800"></a><br><sub>Ekipman: zırh, silah, alet, savaş, iksir, kitap</sub></p>
+
+<a id="big-tools"></a>
+### 3×3 aletler
+
+Tek vuruşta 3×3 kıran kazma ya da kürek. Anarşi mağazasında satılır ya da kendin ver:
+
+```
+/ibtool give Steve drill
+```
+
+Korumalı alanlar güvende: dokuz bloğun her biri oyuncu adına normal şekilde kırılır, bu yüzden WorldGuard, koruma blokları ve diğer eklentiler her bloğa ayrı karar verir. Sandıklar, kafesler, tabelalar ve klan kalpleri asla kırılmaz. Madende ve kerestede tek blok kırılır, Shift ile de öyle. İşler dokuz değil bir blok için öder. Nerede çalışacağı: `game/big-tools.yml` içindeki `maps` ve `disabled-maps`.
+
+<p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="3×3 aletler" width="800"></a><br><sub>3×3 aletler</sub></p>
+
+<a id="map-menus"></a>
+### Harita menüleri
+
+İki hazır menü: Anarşi ve Hayatta Kalma. Her biri yalnızca kendi haritalarında açılır, diğerlerinde komutla, eldeki eşyayla, düğmeyle ya da hologramla açılmaz.
+
+Haritalarının adı farklı mı (örneğin `anarchy2` ve End'i)? Menü dosyasının `maps:` satırına yaz. Kendi menüsü olmayan haritada eldeki eşya eskisi gibi ana menüyü açar.
+
+```yaml
+# plugins/IBEconomy/menus/anarchy.yml
+maps: [anarchy]
+hand-item: true
+command: [anarchymenu, amenu]
+```
+
+**Oyuncu haritaya nasıl gelir.** Hub menüsü → ANARCHY → sunucu seçimi → "Anarşi 1" → Anarşi hub'ı; orada Anarşi menüsü zaten çalışır. SURVIVAL aynı, ama doğrudan haritaya. Seçimdeki "Geri" hub menüsüne döner. Pencereler `menus/anarchy-servers.yml` ve `menus/survival-servers.yml`: düğme var olan ilk dünyaya götürür: `anarchy_hub`, `anarchy`, `anarchy1`; Hayatta Kalma için `survival`, `survival1`.
+
+```yaml
+# plugins/IBEconomy/menus/anarchy-servers.yml
+  anarchy1:
+    slot: 13
+    name: "&c&l{t:srv-anarchy} 1"
+    actions:
+      any: ["[close]", "[action] world:anarchy_hub|anarchy|anarchy1"]
+```
+
+**İkinci sunucu.** Aynı dosyada hazır `anarchy2` düğmesi `#` ile gizlidir. `#` işaretini kaldır, dünyanı ve kutuları yaz: iki düğme 12 ve 14, üç düğme 11, 13, 15. Yeni haritayı `menus/anarchy.yml` içindeki `maps:` satırına da ekle.
+
+**RTP düğmesi** Anarşi menüsünde hub'dan da çalışır: `[action] rtp:anarchy_hub>anarchy` oyuncuyu `anarchy_hub` dünyasından `anarchy` içinde rastgele bir yere gönderir; haritanın kendisinde normal `/rtp`'dir. Başka adlar da böyle: `hub>harita`, birkaç çift virgülle. `/rtp` olan bir eklenti gerekir: BetterRTP ve CMI ile doğrudan, başkasıyla önce haritaya, sonra `/rtp`. BetterRTP'de bu dünya için `Overrides` varsa onlar kullanılır.
+
+**Geri.** "Geri" her pencerede geldiğin yere döner: Anarşi menüsü → mağaza → çıkartmalar → mağaza → menü. Eldeki eşya ve `/ibm` haritanın menüsünü açar. İstemiyorsan — `hand-item: false`. Yönetici düğmeleri yalnız `ibeconomy.menu.admin` izniyle görünür.
+
+Bazı düğmeler başka eklentinin komutunu çalıştırır: `/rtp`, `/warp pvp`, `/warp mine`, `/warp forest`. Sende yoksa `[player] …` satırına kendi komutunu yaz ya da düğme bloğunu sil.
+
+**Hub ve Spawn ayrı düğmelerdir.** "Hub" her zaman sunucu hub'ına götürür. "Spawn" `/spawn` komutunu (CMI, EssentialsX) çalıştırır: komut o haritadan nereye götürüyorsa oraya, örneğin Anarşi haritasından Anarşi hub'ına. `/spawn` yoksa dünyanın doğma noktasına gider. Başka yer mi? `[action] spawn` yerine yaz:
+
+```yaml
+# plugins/IBEconomy/menus/anarchy.yml → spawn
+    actions:
+      any: ["[close]", "[action] world:anarchy_hub 5"]   # 5 s
+```
+
+**Açık artırma ve bağış pazarı.** İki düğme de Anarşi menüsünde. Hayatta Kalma'da bağış pazarı (oyuncular yakutla birbirine satar) kapalıdır: orada her şey emekle kazanılır. Güncellemede listen standart `[hub]` ise sende de böyle olur; kendi listen değişmez, `survival` eklemeni öneririz. Kapalı olduğu haritada açık artırmada da düğmesi yoktur. Aç ya da kapat — haritanın adı `config.yml` içinde:
+
+```yaml
+# plugins/IBEconomy/config.yml
+donation-market:
+  disabled-maps: [hub, survival]
+```
+
+**Hub düğmelerini kendi sunucuna göre adlandır.** `menus/hub.yml` içindeki VIRUS, OLD, PARTY GAMES, ANARCHY ve SURVIVAL bizim örneğimizdir. `name` ve `world:` içindeki dünyayı değiştir, gereksiz blokları sil, sonra `/ibmenus reload`. Örneğin VIRUS, Creative haritan olur:
+
+```yaml
+# plugins/IBEconomy/menus/hub.yml
+  virus:
+    slot: 20
+    material: GRASS_BLOCK
+    name: "&a&lCREATIVE"
+    actions:
+      any: ["[close]", "[action] world:creative"]
+```
+
+**Güncellemeden sonra** eklentinin tüm hazır menüleri bir kez yenilenir, düzenlenmiş olanlar da. Eski dosyalar `menus/before-1.5.4/` içindedir; kendi adlarınla oluşturduğun menüler kalır.
+
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Hub, Anarşi ve Hayatta Kalma menüleri, sunucu seçimi" width="800"></a><br><sub>Hub, Anarşi ve Hayatta Kalma menüleri, sunucu seçimi</sub></p>
+
+<a id="ranks"></a>
+### Ayrıcalıklar
+
+`/ranks` on hazır ayrıcalık gösterir: VIP, VIP+, Premium, Deluxe, Legend, Ultra, Warden, Dragon, Thunder, ABSOLUTE. Oyuncu ne verdiğini ve fiyatını görür, menüden satın alır. Sahip oldukları yeşildir.
+
+Ayrıcalık bir LuckPerms grubudur. Gruptaki herkes o ayrıcalığa sahiptir. Önce grupları oluştur ([yapıştırmaya hazır tüm komutlar](#tab-cmi-lp)). Menüden satın alma oyuncuyu 30 günlüğüne gruba ekler. Elle böyle yapılır:
+
+```
+/lp creategroup vip
+/lp user Steve parent addtemp vip 30d
+/lp user Steve parent add vip
+/lp user Steve parent remove vip
+```
+
+Daha çok arazi ve ilan, düşük açık artırma vergisi, oynama maaşı, aynı anda birkaç iş ve demirci indirimi `game/ranks.yml` dosyasından okunur, izin gerekmez. Her ayrıcalık bir öncekini içerir. Kendi özelliklerimizi `flags` satırı açar:
+
+| `flags` | Ne verir |
+|---|---|
+| `own-prefix` | takma ad önünde kendi ön ek: `/ranks prefix &6Kral`. Rusça ve İngilizce küfürler, benzer harflerle bile geçmez |
+| `trail` | parçacık izi, `/ranks my` içinden seçilir |
+| `lightning` | girişte zararsız şimşek |
+| `join-text` | kendi giriş mesajı |
+| `instant-home` | `/phome` hemen; dövüşten sonra 15 saniye beklenir |
+| `free-stickers` | tüm çıkartmalar ücretsiz |
+| `kits-no-wait` | kitler iki günde bir yerine saatte bir |
+| `auto-sell` | ganimetin [otomatik satışı](#buyer) |
+
+**Hangi ayrıcalıkta hangi özellik var.** legend — `auto-sell`, warden — `instant-home`, dragon — `trail`, thunder — `lightning`, `join-text`, `free-stickers`, absolute — `own-prefix`, `kits-no-wait`. Üst ayrıcalık alttakilerin özelliklerini içerir. Ayrıcalığı olmayan oyuncu `/ranks my` içinde gri düğmeler ve gereken ayrıcalığı görür. 30 gün bitince özellikler durur ama metin, önek ve iz saklanır. Yıldırım baştan açıktır, `/ranks my` içinde kapatılır.
+
+**Oyuncu bunları nerede kullanır:**
+
+- `/buyer auto` — `auto-sell`. Satın alınca kapalıdır: oyuncu açıp kategorileri seçer
+- `/phome` — `instant-home`
+- `/ranks my` — `trail`, `lightning`, `join-text`, `own-prefix`
+- `/stickers` — `free-stickers`
+
+Bu komutlar `/ranks` içindeki her ayrıcalığın açıklamasında da yazar.
+
+**Bir özelliği başka ayrıcalığa taşımak.** İstediğin ayrıcalığın `flags` satırına yaz, eskisinden sil. Örneğin parçacık izi Premium'dan itibaren:
+
+```yaml
+# plugins/IBEconomy/game/ranks.yml → ranks
+  premium:
+    flags: [trail]                         # +
+    perks: ["{t:rk-p-kit-knight}", "{t:rk-p-fly}", "{t:rk-p-chatcolor}", "{t:rk-p-trail}"]   # /ranks: text
+  dragon:
+    flags: []                              # - trail
+    perks: ["{t:rk-p-rainbow}"]
+```
+
+`/ibe reload`
+
+Tek bir özellik ayrıca verilebilir: `/lp user Steve permission set ibeconomy.rank.trail true`. Yalnızca sitede satmak için `price: 0` yaz.
+
+> [!WARNING]
+> En pahalı ayrıcalıkta bile oyunculara `/give`, `/eco give`, yaratıcı mod, `/more`, `/enchant`, `/fix`, WorldEdit ya da `*` izni verme: bu para basar ve ekonomiyi bozar.
+
+<p align="center"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" alt="Ayrıcalıklar: her biri ne verir, fiyatı ne" width="800"></a><br><sub>Ayrıcalıklar: her biri ne verir, fiyatı ne</sub></p>
+
+<a id="kits-window"></a>
+### Kit penceresi
+
+`/ibkit` tüm kitlerin penceresini açar: yeşil — al, saat — bekle, kırmızı — ayrıcalık gerekli. "Arayıcı" herkese iki günde bir; diğerlerini ayrıcalık verir (`game/kits.yml` içinde `rank:`). `instant-price` kiti beklemeden satar. Kitin `maps:` satırı nerede alınacağını söyler: haritalarını yaz.
+
+<p align="center"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" alt="Pencerede kitler" width="800"></a><br><sub>Pencerede kitler</sub></p>
+
+<a id="stickers"></a>
+### Çıkartmalar
+
+Çıkartma, takma addan sonraki sözcüktür: "Steve Ejder". Paket bir kez alınır, içindeki her çıkartma takılabilir. Rengi nadirliğidir. Sohbette ve TAB'da görünmesi için [yer tutucuyu ekle](#tab-cmi-lp). Paket hediye etmek:
+
+```
+/stickers give Steve heroes
+/stickers give Steve all
+```
+
+<p align="center"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" alt="Özelliklerim, çıkartmalar ve sohbetteki görünümü" width="800"></a><br><sub>Özelliklerim, çıkartmalar ve sohbetteki görünümü</sub></p>
+
+<a id="sawmill"></a>
+### Maden ve kereste
+
+**Hazır karışımdan maden**
+
+1. `/ibmine wand` balta verir. Sol tık ilk köşe, sağ tık ikinci köşe.
+2. `/ibmine create mine1 rich` yeri doldurur. 15 dakikada bir yenilenir, içerideki oyuncular yukarı alınır.
+3. Her 250 blokta ödül, seviye bunu artırır. Kendi karışımın: `game/zones.yml` içindeki `mine-presets`.
+
+```
+/ibmine wand
+/ibmine create mine1 rich
+```
+
+| Karışım | İçindekiler |
+|---|---|
+| `starter` | yeni başlayanlar: taş, kömür, bakır, demir, biraz lapis |
+| `rich` | derin arduvaz, cevherler, nadir altın, zümrüt ve elmas blokları |
+| `nether` | netherrack, kuvars, altın, nadir antik kalıntı |
+| `gems` | ametist, lapis, kızıltaş, elmas, zümrüt: ayrıcalık için uygun |
+
+**Kereste yeri**
+
+1. Ağaç koy: sıradan, büyük ya da kendi yaptığın. Yapraklar yalnızca süs.
+2. Aynı baltayla yeri seç, en yüksek yaprakların üstünde pay bırak.
+3. `/ibmine create forest1 forest`: eklenti ağaçları bulur ve sayısını yazar. Ağaçları değiştirdiysen `/ibmine trees forest1`.
+
+```
+/ibmine create forest1 forest
+/ibmine trees forest1
+/ibmine delete forest1
+/ibtrader create buyer1 resource-buyer
+```
+
+Ağaç beş balta darbesiyle devrilir ve hemen yeniden büyür. Bunu yalnızca oyuncu görür, dünya değişmez; sunucu çökse bile kayıp olmaz. Kütük düşmez, para gelir; her 12. ağaç ödül verir. Bekleme yok; istersen `game/zones.yml` içinde `forest.tree-rest-seconds` (örneğin 20). İçeride başka bir şey kırılmaz; yönetici yaratıcı modda düzenler.
+
+**İçerideki pano**
+
+`board.mode: own` (varsayılan): panoyu eklentimiz çizer. TAB, oyuncu içerideyken kendininkini gizler, sonra geri getirir. Ayar gerekmez.
+
+`board.mode: placeholders`: panoyu TAB çizer. Bu panoyu olağan olanın ÜSTÜNE koy, TAB ilk uyanı gösterir; maden için aynısı `=mine` ile:
+
+```yaml
+# plugins/TAB/config.yml  →  scoreboard: scoreboards:
+    forest:
+      display-condition: "%ibeco_zone%=forest"
+      title: "&a&lSawmill"
+      lines:
+        - "&eLevel %ibeco_zone_level%"
+        - "%ibeco_zone_bar% &7%ibeco_zone_percent%%"
+        - "&fIncome: &a%ibeco_zone_income%"
+        - "&fBonus: &e%ibeco_zone_bonus%"
+```
+
+<p align="center"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" alt="Maden ve kereste: tablo, ağaca vuruş, ödeme" width="800"></a><br><sub>Maden ve kereste: tablo, ağaca vuruş, ödeme</sub></p>
+
+<a id="buyer"></a>
+### Alıcı
+
+`/buyer` alıcıyı açar. "Eşyaları koy" sandık gibi bir penceredir: eşyaları istediğin kutuya taşı, yeşil düğme tutarı ve kabul edilmeyenleri gösterir. Bas, para gelsin. Satılmayanlar geri döner: pencere kapanınca, ölünce, çıkınca, sunucu durunca.
+
+Fiyatlar ve günlük sınır `/sell` ile aynıdır: `shops/prices.yml` ve `config.yml` içindeki `sell.daily-limit`. Kategoriye sol tık fiyat listesi, sağ tık fiyat artırma: seviye başına +%3, 10 seviyeye kadar, her haritada ayrı.
+
+`upgrades.owner: clan` geliştirmeyi tüm klana ortak yapar. Yüzdeyi çok artırma: mağaza beş kat pahalı satar, güçlendiriciler de eklenir.
+
+Otomatik satış 15 saniyede bir seçilen kategorilerin ganimetini envanterden alır. Hızlı çubuğa, adlı ve büyülü eşyalara dokunmaz. `auto-sell` özelliği gerekir ve yalnızca `auto-sell.maps` haritalarında çalışır (varsayılan Hayatta Kalma).
+
+**Oyuncu otomatik satışı nasıl açar.** `/buyer` → "Otomatik satış" (ya da doğrudan `/buyer auto`) → kategorilere tıkla. Her biri ayrı açılır: cevherler açıksa cevherler kendiliğinden satılır, odun ve balık envanterde kalır. Açık olanlar parlar, ikinci tıklama kapatır. Herkesin seçimi kendinedir ve saklanır.
+
+Yapı blokları ve "diğer" otomatik satılmaz, böylece kimse yanlışlıkla malzeme kaybetmez. Günlük sınır dolunca satış ertesi günü bekler. **Ayarlar `shops/buyer.yml` içinde:**
+
+```yaml
+# plugins/IBEconomy/shops/buyer.yml
+auto-sell:
+  enabled: true
+  maps: [survival, survival1]   # [] = all
+  every-seconds: 15
+  hotbar: false
+categories:
+  blocks:
+    auto-sell: false
+```
+
+**Madenin ya da kereste alanının yanında köylü.** Yerine geç ve ilk komutu yaz. Tıklayınca satış penceresi hemen açılır: eşyaları sürükle, fiyat her seferinde yeniden hesaplanır. Yeşil düğme penceredekileri, zümrüt "Envanterdeki her şeyi sat" düğmesi hiçbir şey koymasan da fiyatı olan her şeyi satar. Büyülü ya da adlandırılmış eşyalara dokunulmaz.
+
+`/buyer` gibi kategorili ve seviyeli tam menü mü açılsın? İkinci komut. Pencereye dönmek için üçüncü.
+
+```
+/ibtrader create buyer1 resource-buyer
+/ibtrader set buyer1 action buyer
+/ibtrader set buyer1 action buyer:put
+```
+
+<p align="center"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" alt="Alıcı: kategoriler, yükseltmeler, satış penceresi" width="800"></a><br><sub>Alıcı: kategoriler, yükseltmeler, satış penceresi</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" alt="Hazır köylüler: alıcı, barmen, ustabaşı ve depocu" width="800"></a><br><sub>Hazır köylüler: alıcı, barmen, ustabaşı ve depocu</sub></p>
+
+<a id="personal-storage"></a>
+### Kişisel depo
+
+`/storage` hep oyuncuyla olan kişisel sandıktır: sayfa başına 45 kutu, her haritada ayrı. Yeni sayfalar pencerede satın alınır. Eşyalar eklentinin veritabanında durur, ölümde kaybolmaz. Fiyatlar `pages` içinde:
+
+```yaml
+# plugins/IBEconomy/shops/storage.yml
+pages:
+  - {price: 0}                        # ilk sayfa ücretsiz
+  - {price: 5000}                     # ikincisi parayla
+  - {price: 120, currency: rubies}    # üçüncüsü yakutla
+```
+
+Oyuncuların aldığı sayfanın satırını silme: satır dönene kadar eşyalarını göremezler (eşyalar durur). `gift-pages` ayrıcalıklara sayfa verir. `clear-on-wipe: true` harita sıfırlanınca depoları boşaltır.
+
+**Nerede çalışmaz.** `disabled-maps: [hub, lobby, spawn, anarchy]`: varsayılan olarak hub'da ve Anarşi'de depo yoktur — orada ganimet baskınlarda riske atılır, güvenli yere saklanmaz. Anarşi'de de istersen `anarchy` sözcüğünü sil ve `/ibe reload` yaz.
+
+<a id="smith"></a>
+### Demirci
+
+`/smith` eldeki eşyayı ya da hepsini onarır ve büyüler: tık bir seviye, Shift + tık en yüksek. Onarım malzemeye ve aşınmaya, büyü seviyeye bağlıdır. Fiyatlar `shops/smith.yml` içinde; `0` satılmaz. Ayrıcalık indirimi: `game/ranks.yml` içinde `smith-discount`.
+
+<a id="drinks"></a>
+### İçecekler
+
+`/drinks`: oyuncu öder, etki hemen başlar. Envantere eşya gelmez, kopyalanacak ya da satılacak bir şey yok. Aynı içecek süreyi uzatır, en çok üç porsiyon. Kendi içeceğin: `shops/drinks.yml` içinde bir bloğu kopyala, satır `"etki;seviye;saniye"`. Vape dosyada var ama kapalı (`vapes: enabled: false`); sunucuda çocuk varsa açma.
+
+<a id="announce"></a>
+### Ücretli duyurular
+
+Oyuncu metni yazar, nasıl görüneceğini görür ve "Gönder"e basar; para ancak o zaman çekilir. Küfür, bağlantı ve sunucu adresi geçmez. Bir oyuncu 10 dakikada bir, iki duyuru arası en az bir dakika. Ayarlar `shops/announce.yml` içinde.
+
+```
+/announce Selling diamonds, /ah
+```
+
+<a id="tops-window"></a>
+### Sıralama penceresi
+
+Para, kazanç, öldürme, oyun süresi ve klanlar tek pencerede. Saat dönemi (bugün, hafta, sıfırlamadan beri, tümü), harita düğmesi haritayı değiştirir; altta kendi sıran ve bir sonrakine kalan. Doğrudan: `/tops kills week`. Hub'ları `skip-maps` gizler.
+
+<a id="win-screen"></a>
+### Kazanç ekranı
+
+Ekranın ortasında oyuncunun dilinde büyük yazı: kasa ödülü, kumarhane, piyango, büyük satış, günlük ödül, başarım, sıralama yeri. Her biri ayrı ayarlanır: hangi tutardan, metin, renk, ses, saniye ve sohbete de yazılsın mı.
+
+```yaml
+# plugins/IBEconomy/game/win-screen.yml
+places:
+  casino:
+    enabled: true
+    min-amount: 1000          # yalnızca 1000'den itibaren
+    title: "&a&lYOU WON"      # kendi metnin ve rengin
+    subtitle: "&e+%prize%"
+    chat: false               # sohbete yazılmaz
+```
+
+<a id="quest-npcs"></a>
+### Görev köylüleri
+
+Madenci, ormancı, çiftçi, balıkçı ve avcı her gün eşya ister, öder ve güvenmeye başlar. Beş güven seviyesi var: ücret artar, daha değerli istekler açılır, her seviye hediye getirir. Yere geç ve yerleştir:
+
+```
+/ibtrader create ivan quest-miner
+/ibtrader create efim quest-forester
+/ibtrader create marfa quest-farmer
+/ibtrader create nazar quest-fisher
+/ibtrader create zahar quest-hunter
+```
+
+Köylüsüz de çalışır: `/helpers`, `/helpers miner`, `helper:miner` eylemi. Ücret = `/sell` fiyatı × `pay-factor` (1.6); 3'ü geçme, yoksa mağazadan almak kârlı olur. Adlı ve büyülü eşyalar alınmaz. Kendin için: `npcs` içinde bloğu kopyala, `/ibtrader create petr villager`, sonra `/ibtrader set petr action helper:blogun`.
+
+Köylüler Hayatta Kalma ve Anarşi'de çalışır, güven her haritada ayrıdır. Hub'da kapalıdırlar (`disabled-maps: [hub, lobby, spawn]`), böylece ödeme hub bakiyesine gitmez. İyi yerler: haritanın doğuş noktası veya maden yanı, alıcıyla birlikte.
+
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Görev köylüsü ve etkili içecekler" width="800"></a><br><sub>Görev köylüsü ve etkili içecekler</sub></p>
+
+<a id="clan-extras"></a>
+### Klan: kit, kurallar, susturma
+
+- `/clan kit` — her üyeye her haritada günde bir kit; içeriği klan seviyesi belirler (`clans/clans.yml` içinde `kit`). Yeni üye 24 saat bekler. Her seviyenin ne verdiği `/clan` → "Klan seviyeleri" içinde görünür; 2. seviyeye kadar kit düğmesi gridir.
+- `/clan rules <text>` — klan kuralları, satırlar `;` ile ayrılır. Yeni üye hemen görür, `/clan rules` yeniden gösterir, `/clan rules -` siler.
+- `/clan mute <player> [minutes]` · `/clan unmute <player>` — oyuncu klan sohbetine yazamaz. Atma yetkisi olanlar için; üye penceresinde düğmesi de var.
+
+<a id="sale-history"></a>
+### Tüm envanter ve satış geçmişi
+
+- `/ah sellinv <price>` — her yığın bu fiyata ayrı ilan olur. Hızlı çubuk kalır, sona `all` eklenirse o da satılır. Yakut pazarında da çalışır: `/dmarket sellinv 5`.
+- `/ah sales` — son 45 işlem: ne, kaça, kime, hangi haritada ve ne zaman. "İlanlarım" içinde düğmesi de var.
+
+<a id="editor-154"></a>
+### Editör: tüccarlar, kitler, kasalar
+
+`/ibe editor` → **Tüccar malları**: yerleştirdiğin tüccarlar yerleşik mağazalarla aynı listede, konumlarıyla durur. Kendininkini aç ve Shift ile "Tüccarı sil"e bas: mallarıyla kaybolur. Yerleşik mağazalar silinemez.
+
+**Kitler** `/ibkit` içindeki adlarla gösterilir; gri satır `game/kits.yml` içindeki addır. Yerleşik kit kapatılır, silinmez. "Fiyat: ücretsiz" bekleme başına bir kez; "Beklemeden fiyat" erken almanın bedelidir.
+
+**Kiti kim alabilir.** "Ayrıcalık" düğmesi bir LuckPerms grubudur: o gruptaki ve üstündeki oyuncular alır, ayrı izin gerekmez. "İzin: -" normaldir: kendi kitlerin için ek izindir. Tüm kitler — `ibeconomy.kit.all`.
+
+**Kasa ödülü olarak kit.** Kitin tamamı, ayrıcalık ve bekleme olmadan. Hazır kasalarda kitler ve yeni ayrıcalıklar var; güncelleme bunları her sunucuya koyar, eski dosya: `backups/old-files/cases-templates.yml.before-1.5.4`; kendi kasaların değişmez. Kendin eklemek için:
+
+```
+/ibcase addprize legendary epic 10 kit hero
+```
+
+<a id="server-site"></a>
+### Açıklamalarda site
+
+Adresi bir kez yaz: tüm açıklamaların ilk gri satırı, maden ve kereste panosunda bir satır ve yakut yetmeyince "Yükle" bağlantısı olur. Boşsa hiçbir yerde görünmez. Kendi menülerinden birinde gizlemek için dosyasına `site: false` yaz.
+
+```yaml
+# plugins/IBEconomy/config.yml
+server-site: "shop.example.com"
+site-show:
+  menus: true
+  zone-board: true
+```
+
+---
+
+<a id="tab-cmi-lp"></a>
+## 59. TAB, CMI ve LuckPerms: neyi nereye yazmalı
+
+PlaceholderAPI kurulu olmalı. Düzenlemeden önce dosyanın kopyasını al.
+
+**TAB: ayrıcalık addan önce, çıkartma sonra.** `plugins/TAB/groups.yml`
+
+```yaml
+_DEFAULT_:
+  tabprefix: "%rel_ibeco_rank_prefix% "
+  tagprefix: "%rel_ibeco_rank_prefix% "
+  tabsuffix: "%rel_ibeco_sticker%"
+  tagsuffix: "%rel_ibeco_sticker%"
+```
+
+Sonra `/tab reload`. `%rel_…%` adı bakanın dilinde gösterir ve yalnızca TAB'da çalışır. Klan etiketi kalır: yanına `%ibeco_clan_tag_%` yaz. Sohbette `rel_` olmadan kullan.
+
+**CMI sohbeti.** `plugins/CMI/Settings/Chat.yml`
+
+```yaml
+  GeneralFormat: '%ibeco_rank_prefix% {displayName}%ibeco_sticker%&7: &r{message}'
+```
+
+Sonra `/cmi reload`. Sohbeti başka eklenti çiziyorsa (örneğin LPC), aynı yer tutucuları onun biçimine yaz, CMI'ye değil.
+
+**LuckPerms: on ayrıcalık, konsola yapıştırmaya hazır.**
+
+Konsolda eğik çizgi olmadan yaz. Komutlar (`/hat`, `/fly`, evler) CMI'dendir; EssentialsX'te izin adları farklıdır (`essentials.hat`, `essentials.fly`), gruplar aynıdır.
+
+```
+/lp creategroup vip
+/lp group vip permission set cmi.command.hat true
+/lp group vip permission set cmi.command.workbench true
+/lp group vip permission set cmi.command.ender true
+/lp group vip permission set cmi.command.sethome.2 true
+
+/lp creategroup vipplus
+/lp group vipplus parent add vip
+/lp group vipplus permission set cmi.command.feed true
+/lp group vipplus permission set cmi.command.dback true
+/lp group vipplus permission set cmi.command.sethome.3 true
+
+/lp creategroup premium
+/lp group premium parent add vipplus
+/lp group premium permission set cmi.command.fly true world=survival
+/lp group premium permission set cmi.colors.publicmessage.* true
+/lp group premium permission set cmi.command.sethome.4 true
+
+/lp creategroup deluxe
+/lp group deluxe parent add premium
+/lp group deluxe permission set cmi.command.pweather true
+/lp group deluxe permission set cmi.command.ptime true
+/lp group deluxe permission set cmi.command.sethome.5 true
+
+/lp creategroup legend
+/lp group legend parent add deluxe
+/lp group legend permission set cmi.command.glow true
+/lp group legend permission set cmi.command.sethome.6 true
+
+/lp creategroup ultra
+/lp group ultra parent add legend
+/lp group ultra permission set cmi.command.nick true
+/lp group ultra permission set cmi.fullserver.bypass true
+/lp group ultra permission set cmi.command.sethome.8 true
+
+/lp creategroup warden
+/lp group warden parent add ultra
+/lp group warden permission set cmi.command.sethome.10 true
+
+/lp creategroup dragon
+/lp group dragon parent add warden
+/lp group dragon permission set cmi.colors.nickname.* true
+/lp group dragon permission set cmi.command.sethome.12 true
+
+/lp creategroup thunder
+/lp group thunder parent add dragon
+/lp group thunder permission set cmi.command.sethome.15 true
+
+/lp creategroup absolute
+/lp group absolute parent add thunder
+/lp group absolute permission set cmi.command.sethome.20 true
+```
+
+CMI sürümündeki izinden emin değil misin? Oyunda: `/cmi checkperm hat`. Araziler, ilanlar, maaş, işler ve indirimler için komut gerekmez: eklenti bunları gruba göre `game/ranks.yml` dosyasından alır.
+
+> [!WARNING]
+> `/fly` iznini yalnızca Hayatta Kalma'da ver, yoksa Anarşi anlamını yitirir. LuckPerms'te tek dünya için verilebilir: `/lp group premium permission set cmi.command.fly true world=survival`. `survival` dünya klasörünün adıdır, kendininkini yaz.
+
+---
+
+<a id="v154-lists"></a>
+## 60. 1.5.4: tüm komutlar, izinler, yer tutucular, eylemler ve köylüler
+
+**Komutlar**
+
+| | | |
+|---|---|---|
+| `/shop [category]` | bu haritanın mağazası | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | ayrıcalıklar; özelliklerin; kendi ön ek | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | oyuncunun ön ekini ya da giriş mesajını kaldır | `ibeconomy.ranks.admin` |
+| `/ibkit` | kit penceresi | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | çıkartmalar; çıkar | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | paket ver | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | alıcı, satış penceresi, otomatik satış | `ibeconomy.buyer` |
+| `/storage [page]` | kişisel depo | `ibeconomy.storage` |
+| `/smith` | onarım ve büyü | `ibeconomy.smith` |
+| `/drinks` | etkili içecekler | `ibeconomy.drinks` |
+| `/announce <text>` | ücretli duyuru | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | sıralama penceresi | `ibeconomy.tops` |
+| `/helpers [name]` | görev köylüleri | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | tüm envanter; satış geçmişi | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | kit, kurallar, susturma | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | 3×3 alet ver | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | hazır maden ya da kereste; ağaçları yeniden bul | `ibeconomy.mine.admin` |
+
+**Diğer izinler**
+
+| | |
+|---|---|
+| `ibeconomy.kit.all` | ayrıcalık olmadan tüm kitler |
+| `ibeconomy.announce.color` | duyurularda renk |
+| `ibeconomy.announce.bypass` | beklemeden duyuru |
+| `ibeconomy.rank.<flag>` | ayrıcalıksız tek özellik, örneğin `ibeconomy.rank.trail` |
+
+**Yer tutucular (PlaceholderAPI)**
+
+| | |
+|---|---|
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | ayrıcalık: sunucu dilinde (sohbet), oyuncunun, bakanın dilinde (TAB) |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | kimliği; yıldızlar |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | kendi ön ek ya da boş; ön ek, yoksa ayrıcalık |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | çıkartma; yoksa boş |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`, `forest` ya da boş; yerin adı |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | seviye, çubuk, yüzde, XP ve gereken |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | bu ziyaretin, bugünün kazancı, ödüle kalan (2/12) |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | maden: ne zaman yenilenir, yüzde kaç kaldı |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | oyuncunun seviyeleri, her yerde |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
+| `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | güven seviyesi, puan, bugün kalan istek: miner, forester, farmer, fisher, hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | oyuncunun iş sayısı, izin verilen, seviye toplamı, sunucudaki çalışan |
+| `%ibeco_site%` | `server-site` adresi |
+
+**Düğme, hologram ve köylü eylemleri**
+
+Menü dosyasında: `[action] buyer`. Hologram düğmesi ve herhangi bir holograma tıklama:
+
+```
+store · store:<category> · ranks · rankperks · kits · stickers · buyer · buyer:put · buyer:auto
+storage · smith · drinks · tops · tops:kills:week · helper · helper:miner
+rtp:anarchy_hub>anarchy · world:anarchy_hub|anarchy
+```
+
+```
+/ibholo create shop1 button store
+/ibholo set mytop click tops:kills:week
+```
+
+**Hazır köylüler**
+
+```
+/ibtrader create a1 resource-buyer
+/ibtrader create a2 storekeeper
+/ibtrader create a3 enchanter-smith
+/ibtrader create a4 bartender
+/ibtrader create a5 job-builder        (job-terraformer, job-weaponsmith, job-enchanter)
+/ibtrader create a6 quest-miner        (quest-forester, quest-farmer, quest-fisher, quest-hunter)
+```
+
+---
+
+<!-- /1.5.4 -->
 <p align="center"><a href="#contents">↑ İçindekilere dön</a> · <a href="CONFIG.tr.md">Yapılandırma kılavuzu</a> · <a href="README.tr.md">README</a></p>

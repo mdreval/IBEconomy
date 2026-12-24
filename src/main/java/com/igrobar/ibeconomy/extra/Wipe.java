@@ -62,6 +62,9 @@ public final class Wipe {
                     plugin.service().accounts().storage().setMeta(noteKey(currency, group), String.valueOf(System.currentTimeMillis()));
                 }
                 extras.clanSystem().afterWipe(currency, group, banks.get(group));
+                if (currency == plugin.service().currencyManager().primary()) {
+                    extras.storages().wiped(group);
+                }
                 plugin.top().refresh(currency, group);
                 // Вклады в банке этой валюты тоже обнуляются. / Bank savings of this currency are wiped too.
                 if (plugin.settings().bankEnabled && plugin.bank() != null && plugin.bank().walletCurrency().id().equals(currency.id())) {

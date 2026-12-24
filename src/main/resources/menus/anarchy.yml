@@ -1,0 +1,252 @@
+# ============================================================================
+#  IB Economy 1.5.4 — меню Анархии / the Anarchy menu            (menus/anarchy.yml)
+# ============================================================================
+#  НА КАКИХ КАРТАХ РАБОТАЕТ — строка maps ниже. ВПИШИТЕ ТУДА СВОИ КАРТЫ:
+#   • группа из world-groups (config.yml) — сразу все её миры, Ад и Энд тоже;
+#   • название мира — только этот мир (если он не в группе).
+#  Примеры / examples:
+#     maps: [anarchy]
+#     maps: [anarchy, anarchy2]                                  две группы карт / two map groups
+#     maps: [anarchy, anarchy2, anarchy2_nether, anarchy2_the_end]     группа и отдельные миры / a group and single worlds
+#  На всех остальных картах это меню не откроется никак: ни командой, ни предметом в руке, ни кнопкой, ни голограммой, ни NPC.
+#  Игрок увидит, на каких картах оно работает, а админ — ещё и подсказку, куда вписать карту.
+#
+#  WHERE IT WORKS — the maps line below. PUT YOUR OWN MAPS THERE: a group from world-groups (config.yml) means all its worlds, the
+#  nether and the end too; a world name — that world only. On every other map this menu never opens: not by a command, a hand item,
+#  a button, a hologram or an NPC. A player sees where it works, an admin also sees which file to edit.
+#
+#  hand-item: true — на этих картах ЭТО меню открывают предмет в руке и команда /ibm, сюда же ведёт «Назад».
+#  hand-item: true — on these maps the hand item and the command /ibm open THIS menu, Back leads here too.
+#
+#  Кнопки с командами (/rtp, /warp pvp ...) просто выполняют команду от имени игрока. Замените её на свою в строке "[player] ...".
+#  Если такой команды на сервере нет, игрок увидит это в чате, а кнопка останется. Не нужна кнопка — удалите её блок.
+#  Buttons with commands (/rtp, /warp pvp ...) just run the command as the player. Change it in the line "[player] ...".
+#  If the server has no such command, the player is told so in the chat and the button stays. Don't need a button — delete its block.
+#
+#  Кнопка RTP: "[action] rtp:anarchy_hub>anarchy" — из мира anarchy_hub (хаб карты) сразу в случайное место мира anarchy, а на самой
+#  карте — обычный /rtp. Свои имена — так же: хаб>карта, несколько пар через запятую: rtp:anarchy_hub>anarchy, anarchy2_hub>anarchy2
+#  Нужен плагин с /rtp: BetterRTP, CMI или другой.
+#  The RTP button: "[action] rtp:anarchy_hub>anarchy" — from the world anarchy_hub (the map's hub) to a random place of anarchy, and a
+#  plain /rtp on the map itself. Your names go the same way: hub>map, several pairs with a comma. A plugin with /rtp is needed.
+#
+#  %ibeco_site% — адрес сайта из config.yml (server-site); пусто — строки не будет. / the site from config.yml; empty — no line.
+#  Как устроены меню (слоты, права, условия) — в example.yml. / How menus work (slots, permissions, conditions) — see example.yml.
+#  После правки / after editing: /ibe reload
+# ============================================================================
+maps: [anarchy]
+hand-item: true
+
+command: [anarchymenu, amenu]
+title: "{t:cmx-title-anarchy}"
+rows: 5
+update-interval: 5
+items:
+  corners:
+    material: RED_STAINED_GLASS_PANE
+    slots: [0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44]
+    name: " "
+  jobs:
+    slot: 10
+    feature: jobs
+    material: IRON_AXE
+    name: "&b&l{t:action-jobs}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-jobs}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] jobs"]
+  clan:
+    slot: 11
+    feature: clan
+    material: IRON_CHESTPLATE
+    name: "&2&l{t:action-clan}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-clan}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] clan"]
+  rtp:
+    slot: 12
+    material: ENDER_EYE
+    name: "&e&l{t:mp-rtp}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-rtp}"
+      - ""
+      - "{t:look-teleport}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[action] rtp:anarchy_hub>anarchy"]
+  store:
+    slot: 13
+    feature: store
+    material: TOTEM_OF_UNDYING
+    name: "&6&l{t:ss-title}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-store-anarchy}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] store"]
+  pvp:
+    slot: 14
+    material: DIAMOND_SWORD
+    name: "&c&l{t:mp-pvp}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-pvp}"
+      - ""
+      - "{t:look-teleport}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[player] warp pvp"]
+  about:
+    slot: 15
+    material: BOOK
+    name: "&f&l{t:mp-about}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-about-anarchy}"
+    hide-attributes: true
+  stats:
+    slot: 16
+    feature: tops
+    material: FEATHER
+    name: "&d&l{t:mp-stats}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-stats}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] tops"]
+  ranks:
+    slot: 30
+    feature: ranks
+    material: DIAMOND
+    name: "&b&l{t:mp-ranks}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-ranks}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] ranks"]
+  kits:
+    slot: 32
+    feature: kits
+    material: TNT
+    name: "&c&l{t:mp-kits}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-kits}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] kits"]
+  spawn:
+    slot: 31
+    material: END_CRYSTAL
+    name: "&a&l{t:cmx-spawn}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-spawn}"
+      - ""
+      - "{t:cmx-click-go}"
+    hide-attributes: true
+    # команда /spawn (CMI, EssentialsX): куда она ведёт с этой карты, туда и кнопка, например в хаб Анархии
+    # нет такой настройки — замените "[action] spawn" на "[action] world:anarchy_hub 5" (мир и сколько секунд постоять)
+    # the command /spawn (CMI, EssentialsX): the button leads where it leads from this map, for example to the Anarchy hub
+    # not set up — replace "[action] spawn" with "[action] world:anarchy_hub 5" (the world and how many seconds to stand still)
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[action] spawn"]
+  auction:
+    slot: 21
+    feature: auction
+    material: GOLD_BLOCK
+    name: "&e&l{t:action-auction}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-auction}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] auction"]
+  dmarket:
+    slot: 23
+    feature: dmarket
+    material: EMERALD
+    name: "&a&l{t:action-dmarket}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-dmarket}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] dmarket"]
+  hub:
+    slot: 39
+    material: NETHER_STAR
+    name: "&f&l{t:cmx-hub}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:cmx-lore-hub}"
+      - ""
+      - "{t:cmx-click-go}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[action] hub"]
+  admin:
+    slot: 40
+    material: COMMAND_BLOCK
+    name: "&c&l{t:cmx-admin}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-admin}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    # видна только с этим правом / seen only with this permission
+    permission: ibeconomy.menu.admin
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[player] ibmenu admin"]
+  economy:
+    slot: 41
+    material: GOLD_INGOT
+    name: "&e&l{t:mp-economy}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-economy}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] menu"]

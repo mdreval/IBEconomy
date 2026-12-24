@@ -27,6 +27,7 @@
 
 | 章节 | 包含内容 |
 |---|---|
+| **[1.5.4 新内容：商店、特权、伐木场、收购商、仓库](GUIDE.zh.md#v154)** | [分类商店](GUIDE.zh.md#server-shop) · [3×3 工具](GUIDE.zh.md#big-tools) · [地图菜单](GUIDE.zh.md#map-menus) · [特权](GUIDE.zh.md#ranks) · [礼包窗口](GUIDE.zh.md#kits-window) · [贴纸](GUIDE.zh.md#stickers) · [矿场与伐木场](GUIDE.zh.md#sawmill) · [收购商](GUIDE.zh.md#buyer) · [个人仓库](GUIDE.zh.md#personal-storage) · [铁匠](GUIDE.zh.md#smith) · [饮品](GUIDE.zh.md#drinks) · [付费公告](GUIDE.zh.md#announce) · [排行榜窗口](GUIDE.zh.md#tops-window) · [获奖屏幕](GUIDE.zh.md#win-screen) · [任务村民](GUIDE.zh.md#quest-npcs) · [公会：礼包、规则、禁言](GUIDE.zh.md#clan-extras) · [整包出售与交易记录](GUIDE.zh.md#sale-history) · [提示中的网站](GUIDE.zh.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.zh.md#tab-cmi-lp)** |
 | **[入门](GUIDE.zh.md#getting-started)** | [安装](GUIDE.zh.md#installation) · [从其他插件迁移](GUIDE.zh.md#moving-in) · [谁来保管金钱](GUIDE.zh.md#economy-provider) · [群组服（BungeeCord、Velocity）](NETWORK.zh.md) |
 | **[货币与地图](GUIDE.zh.md#currencies-and-maps)** | [货币](GUIDE.zh.md#currencies) · [地图](GUIDE.zh.md#maps) · [多个无政府地图](GUIDE.zh.md#several-anarchies) · [货币兑换](GUIDE.zh.md#exchange) · [跨地图转账](GUIDE.zh.md#map-transfer) · [赛季与名人堂](GUIDE.zh.md#seasons) |
 | **[付款与交易](GUIDE.zh.md#paying-and-trading)** | [/pay、付款请求与头像菜单](GUIDE.zh.md#pay) · [安全的 /trade](GUIDE.zh.md#trade) · [商店告示牌](GUIDE.zh.md#signs) · [共享账户与公会银行](GUIDE.zh.md#shared-accounts) |
@@ -75,9 +76,20 @@
 ## 截图
 
 <details>
-<summary><b>显示 77 张截图</b></summary>
+<summary><b>显示 86 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>大厅、无政府与生存菜单，选择服务器 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>分类商店：生存、无政府、方块、价格、刷怪笼 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>装备：护甲、武器、工具、战斗、药水、附魔书 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>3×3 工具 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" width="560"></a><br><sub>特权：各自的内容与价格 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" width="560"></a><br><sub>礼包窗口 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" width="560"></a><br><sub>我的特效、贴纸及其聊天效果 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" width="560"></a><br><sub>收购商：类别、升级、出售窗口 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" width="560"></a><br><sub>现成村民：收购商、酒保、工头、仓库管理员 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" width="560"></a><br><sub>任务村民与带效果的饮品 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" width="560"></a><br><sub>矿场与伐木场：计分板、砍树、报酬 (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>公会之心与文字、购买基地和护盾 (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>公会菜单、职位、每周任务和增益 (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>战争、联盟、公会排行和名人堂 (1.5.3)</sub></td></tr>
@@ -94,9 +106,9 @@
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>设置向导、游戏内编辑器、功能开关、礼包、付费命令（1.5.0）</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>交易所、求购、玩家商店搜索、价格历史和商店展示（1.5.0）</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>全息图：地图的市场价格和求购单，也可从大厅打开（1.5.0）</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>带新按钮的菜单与自动出售箱窗口（1.5.0）</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>管理区与自动出售箱窗口（1.5.0）</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>商人菜单（1.4.8）：商人的所有按钮、NPC 和全息图都打开同一家共享商店</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>自定义菜单（1.4.5）：大厅模式选择、服务器主菜单、地图菜单与分页商店</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>领奖台上带玩家皮肤的排行雕像、按动作付费的职业、加成器</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>IB Economy 菜单的窗口版（1.21.6+）与箱子版，含管理员部分</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" width="260"></a><br><sub>/ibmenu 菜单的两页</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>领奖台上带玩家皮肤的排行雕像、按动作付费的职业、加成器</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>主菜单 /ibmenu：所有功能在一个窗口中（1.21.6+），管理员部分，转账与管理表单</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>银行、兑换、每日奖励、定期存款和金额表单 —— 带输入框的窗口</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>窗口：悬赏、保险、共享账户、排行、服务器目标、彩票</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>一张地图的拍卖行：分类、排序、我的拍品、邮箱</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>一张地图的任务和赛季通行证 · 菜单和聊天中的活动列表</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>全息图：两张地图的拍卖行、赛季通行证、任务、经济活动、本月任务达人和最佳卖家</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>赌场：九种游戏的菜单、老虎机、高塔、扫雷、轮盘、奖池、抛硬币面板</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>任意地图的赌场全息图：排行、轮盘、崩盘、抛硬币、奖池</sub></td></tr>
@@ -225,6 +237,23 @@
 | `/contracts [map]` | `contract` | 你所在地图的服务器合同 | `ibeconomy.contracts` |
 | `/bid` · `/bid <amount>` | `liveauction` | 现场拍卖：打开、出价 | `ibeconomy.auction.live` |
 | `/mystats [day\|week\|month] [map]` | `moneystats` | 你的收支，带柱状图 | `ibeconomy.mystats` |
+| `/shop [category]` | | 本地图商店 | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | | 特权；自己的特性；自定义前缀 | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | | 移除玩家前缀或进服消息 | `ibeconomy.ranks.admin` |
+| `/ibkit` | | 礼包窗口 | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | | 贴纸；取下 | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | | 赠送贴纸包 | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | | 收购商、出售窗口、自动出售 | `ibeconomy.buyer` |
+| `/storage [page]` | | 个人仓库 | `ibeconomy.storage` |
+| `/smith` | | 修理与附魔 | `ibeconomy.smith` |
+| `/drinks` | | 带效果的饮品 | `ibeconomy.drinks` |
+| `/announce <text>` | | 付费公告 | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | | 排行榜窗口 | `ibeconomy.tops` |
+| `/helpers [name]` | | 任务村民 | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | | 整包出售；交易记录 | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | | 礼包、规则、禁言 | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | | 发放 3×3 工具 | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | 现成矿场或伐木场；重新查找树木 | `ibeconomy.mine.admin` |
 | `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
 | `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
 | `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
@@ -474,6 +503,21 @@
 | `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | 现场拍卖：拍品、出价、领先者、时间、地图、距下一场时间 |
 | `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | 一天、一周或一月的金钱：`in`、`out`、`net`（也支持 `_formatted`、`_short`） |
 | `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | 下次定时重置的日期与剩余时间 |
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | 特权：服务器语言（聊天）、玩家语言、观看者语言（TAB） |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | ID；星标 |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | 自定义前缀或空；有前缀显示前缀，否则显示特权 |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | 贴纸；没有则为空 |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`、`forest` 或空；地点名称 |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | 等级、进度条、百分比、经验和所需 |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | 本次收入、今日收入、距奖金（2/12） |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | 矿场：何时刷新、剩余百分比 |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | 玩家等级，任何地方可用 |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
+| `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | 信任等级、点数、今日剩余委托：miner、forester、farmer、fisher、hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | 玩家职业数、允许数、等级总和、服务器从业人数 |
+| `%ibeco_site%` | `server-site` 中的网址 |
 
 金额类变量末尾也可以加 `_formatted` 和 `_short`。
 

@@ -181,6 +181,22 @@ final class ClanMenus {
                         }
                     });
         }
+        org.bukkit.configuration.ConfigurationSection kit = here ? this.clans.kitOf(clan) : null;
+        int first = here && kit == null ? this.clans.firstKit() : 0;
+        if (first > 0) {
+            // 1.5.4: набора ещё нет — серая кнопка: с какого уровня и что внутри / no kit yet — a grey button: from which level and what is inside
+            menu.set(25, this.item(player, Material.GRAY_DYE, "cl-menu-kit-locked", "%level%", String.valueOf(first),
+                    "%items%", com.igrobar.ibeconomy.util.Text.color(String.join("\n", this.inside(this.clans.kitOf(first))))), click -> this.levels(click.player()));
+        }
+        if (kit != null) {
+            List<String> inside = this.inside(kit);
+            long wait = this.clans.kitWait(uuid, group);
+            menu.set(25, this.item(player, Material.CHEST_MINECART, "cl-menu-kit", "%items%", com.igrobar.ibeconomy.util.Text.color(String.join("\n", inside)),
+                    "%when%", wait > 0 ? "§c" + Look.time(this.plugin, player, wait) : this.text(player, "cl-kit-ready")), click -> {
+                click.player().closeInventory();
+                this.clans.kit(click.player());
+            });
+        }
         menu.set(33, this.item(player, Material.COMPARATOR, "cl-menu-settings"), click -> this.settings(click.player()));
         menu.set(40, this.item(player, Material.OAK_DOOR, uuid.equals(clan.leader) ? "cl-menu-disband" : "cl-menu-leave"), click -> {
             click.player().closeInventory();
@@ -355,6 +371,29 @@ final class ClanMenus {
         });
     }
 
+    private List<String> inside(org.bukkit.configuration.ConfigurationSection kit) {
+        return this.clans.kitItems(kit).stream().map(one -> "&8• &f" + Look.mark(one)).toList();
+    }
+
+    /** 1.5.4: какой набор даёт уровень. / Which kit a level gives. */
+    private void kitLines(Player player, ItemStack icon, int level) {
+        org.bukkit.inventory.meta.ItemMeta meta = icon.getItemMeta();
+        if (meta == null || this.clans.firstKit() == 0) {
+            return;
+        }
+        org.bukkit.configuration.ConfigurationSection kit = this.clans.kitOf(level);
+        List<String> lore = new ArrayList<>(meta.getLore() == null ? List.of() : meta.getLore());
+        lore.add("");
+        if (kit == null) {
+            lore.add(this.text(player, "cl-level-kit-none"));
+        } else {
+            lore.add(this.text(player, "cl-level-kit", "%hours%", this.clans.yml().getString("kit.every-hours", "24")));
+            this.inside(kit).forEach(line -> lore.add(com.igrobar.ibeconomy.util.Text.color(line)));
+        }
+        meta.setLore(lore);
+        icon.setItemMeta(meta);
+    }
+
     void levels(Player player) {
         Clan clan = this.clans.clanOf(player.getUniqueId());
         Currency currency = this.plugin.service().currencyManager().primary();
@@ -368,6 +407,7 @@ final class ClanMenus {
             ItemStack icon = this.item(player, level.number() <= have ? Material.LIME_DYE : Material.GRAY_DYE, "cl-level-item", "%level%", String.valueOf(level.number()),
                     "%xp%", String.valueOf(level.xp()), "%members%", String.valueOf(level.members()), "%slots%", String.valueOf(level.vault()),
                     "%bank%", level.bank().signum() < 0 ? "∞" : currency.format(level.bank()), "%homes%", String.valueOf(level.homes()));
+            this.kitLines(player, icon, level.number());
             menu.set(INNER[i++], level.number() == have ? Menu.glow(icon) : icon, null);
         }
         List<String> how = this.lines(player, "cl-xp-how");
@@ -444,6 +484,13 @@ final class ClanMenus {
             menu.set(15, this.item(player, Material.GOLDEN_HELMET, "cl-make-leader"), click -> {
                 click.player().closeInventory();
                 this.clans.transfer(click.player(), target, this.clans.commandName("clan"));
+            });
+        }
+        if (this.can(player, clan, "kick") && clan.rank(target) < clan.rank(player.getUniqueId())) {
+            boolean muted = member.muted > System.currentTimeMillis();
+            menu.set(14, this.item(player, muted ? Material.LIME_DYE : Material.INK_SAC, muted ? "cl-unmute" : "cl-mute"), click -> {
+                click.player().closeInventory();
+                this.clans.mute(click.player(), target, muted ? 0 : click.right() ? 1440 : 60);
             });
         }
         if (this.can(player, clan, "kick")) {
@@ -718,6 +765,15 @@ final class ClanMenus {
                         return true;
                     }, () -> this.settings(click.player())));
         }
+        menu.set(13, this.item(player, Material.BOOK, "cl-set-rules", "%count%", String.valueOf(clan.rules.isBlank() ? 0 : clan.rules.split(";").length)), click -> {
+            if (may && click.right()) {
+                this.askText(click.player(), this.title(player, "cl-form-rules"), null, this.text(player, "cl-form-rules-field"), clan.rules, 400, "cl-ask-rules", this::settings,
+                        input -> this.clans.command(click.player(), this.clans.commandName("clan"), ("rules " + input).split(" ")));
+            } else {
+                click.player().closeInventory();
+                this.clans.showRules(click.player(), clan);
+            }
+        });
         menu.set(14, this.item(player, Material.GOLDEN_SWORD, "cl-set-roles"), !leader ? null : click -> this.roles(click.player()));
         menu.set(15, this.item(player, Material.NAME_TAG, "cl-set-tag"), click -> this.shop(click.player()));
         menu.set(16, this.item(player, Material.WRITABLE_BOOK, "cl-set-log"), click -> {

@@ -273,6 +273,7 @@ public final class Achievements extends MapFeature implements Listener {
         if (player == null) {
             return;
         }
+        this.plugin.extras().winScreen().show(uuid, "achievement", null, null, this.name(goal, player), 0);
         this.send(player, "ach-done", "%name%", this.name(goal, player), "%map%", this.plugin.groupDisplayName(group, player));
         this.send(player, "ach-done-reward", "%reward%", goal.prize().describe(this.plugin, player));
         if (this.config.getBoolean("broadcast", true)) {

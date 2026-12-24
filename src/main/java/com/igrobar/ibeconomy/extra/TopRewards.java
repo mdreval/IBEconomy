@@ -156,6 +156,11 @@ public final class TopRewards extends Feature {
             List<Rows.Top> top = this.plugin.top().top(currency, group);
             return top.size() > size ? new ArrayList<>(top.subList(0, size)) : top;
         }
+        return this.earned(currency, group, since, size);
+    }
+
+    /** Кто больше заработал с этого времени. / Who has earned the most since then. */
+    List<Rows.Top> earned(Currency currency, String group, long since, int size) throws SQLException {
         this.accounts().flush();
         List<String> types = this.config.isList("earn-types") ? this.config.getStringList("earn-types") : DEFAULT_EARN;
         return this.storage().earnedTop(currency.id(), group, since, types, size);
@@ -195,6 +200,9 @@ public final class TopRewards extends Feature {
                     String line = command.replace("%player%", String.valueOf(winner.name())).replace("%place%", String.valueOf(place + 1));
                     this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
                 }
+            }
+            if (prize.signum() > 0) {
+                this.plugin.extras().winScreen().money(winner.uuid(), "top", currency, prize);
             }
             lines.add(this.plugin.lang().server("toprewards-line", "%place%", String.valueOf(place + 1), "%player%", String.valueOf(winner.name()),
                     "%amount%", currency.format(prize), "%earned%", currency.format(winner.balance())));

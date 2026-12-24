@@ -1,0 +1,100 @@
+# ============================================================================
+#  IB Economy 1.5.4 — скупщик /buyer / the buyer /buyer                                          (shops/buyer.yml)
+# ============================================================================
+#  Окно, куда игрок складывает вещи и продаёт их одной кнопкой. Что не продалось — возвращается, когда окно закрыто.
+#  Цены — в shops/prices.yml, дневной предел — sell.daily-limit в config.yml: всё общее с командой /sell.
+#
+#  Как открыть:
+#    /buyer                         — меню скупщика;  /buyer put — сразу окно «положите вещи»;  /buyer auto — автопродажа
+#    /ibtrader create skup resource-buyer   — житель-скупщик рядом с шахтой или лесопилкой
+#    /ibholo set <голограмма> click buyer   — голограмма;   кнопка своего меню: action: buyer (или buyer:put, buyer:ores)
+#
+#  Плейсхолдеры: %ibeco_buyer_today%, %ibeco_buyer_limit% (можно _formatted, _short), %ibeco_buyer_level_<категория>%, %ibeco_buyer_auto%
+#
+#  A window to put items in and sell with one button. What was not bought goes back when the window closes. Prices are in shops/prices.yml,
+#  the daily limit is sell.daily-limit in config.yml: both are shared with /sell.
+#  How to open: /buyer, /buyer put, /buyer auto; an NPC: /ibtrader create buyer1 resource-buyer; a hologram: /ibholo set <name> click buyer;
+#  a button of your menu: action: buyer (or buyer:put, buyer:ores).
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: buyer
+aliases: [skup]
+
+# Карты, где работает скупщик: [] — везде, где работает /sell. Например / Maps where the buyer works: [] — wherever /sell does: [survival]
+maps: []
+
+# Что открывает /buyer: menu — меню с категориями, put — сразу окно для вещей. / What /buyer opens: menu — the categories, put — the window.
+opens: menu
+# Закрывать окно после продажи. / Close the window after a sale.
+close-after-sale: false
+
+# Прокачка: каждый уровень категории поднимает цену её вещей. Действует и на /sell. На каждой карте своя.
+#   owner: player — у каждого своя, clan — одна на весь клан (платит любой участник).
+#   Цена уровня: price × price-factor^уровень. / The price of a level: price × price-factor^level.
+#   НЕ СТАВЬТЕ большой процент: магазин продаёт дороже скупки в 5 раз (server-shops.yml), и запас должен остаться вместе с бустерами.
+# Upgrades: every level of a category raises the price of its items; it works for /sell too. Every map has its own.
+#   owner: player — everyone has their own, clan — one for the whole clan (any member pays).
+#   DON'T set a big percent: the shop sells 5 times dearer than it buys (server-shops.yml); keep a margin for boosters.
+upgrades:
+  enabled: true
+  owner: player
+  max-level: 10
+  percent-per-level: 3
+  price: 2500
+  price-factor: 1.7
+  currency: ""
+
+# Автопродажа: сама продаёт вещи выбранных категорий из инвентаря (не из панели быстрого доступа).
+#   Кому: привилегия с flags: [auto-sell] в game/ranks.yml или право ibeconomy.rank.auto-sell.
+#   maps — где работает; ВПИШИТЕ СВОИ карты (группа из world-groups в config.yml или имя мира). [] — везде.
+# Auto-sell: sells items of the chosen categories from the inventory by itself (not from the hotbar).
+#   Who: a privilege with flags: [auto-sell] in game/ranks.yml or the permission ibeconomy.rank.auto-sell.
+#   maps — where it works; PUT YOUR maps (a group from world-groups in config.yml or a world name). [] — everywhere.
+auto-sell:
+  enabled: true
+  maps: [survival, survival1]
+  every-seconds: 15
+  hotbar: false
+
+# Категории (до 7): предмет попадает в первую подходящую. * — любые буквы. auto-sell: false — нельзя продавать автоматически.
+# Categories (up to 7): an item goes to the first one that fits. * — any letters. auto-sell: false — can't be sold automatically.
+categories:
+  ores:
+    name: "{t:by-cat-ores}"
+    color: "&b"
+    icon: RAW_GOLD
+    items: ["*_ORE", "RAW_*", "COAL", "CHARCOAL", "*_INGOT", "*_NUGGET", "DIAMOND", "EMERALD", "LAPIS_LAZULI", "REDSTONE", "QUARTZ", "AMETHYST_SHARD", "ANCIENT_DEBRIS", "NETHERITE_SCRAP", "COAL_BLOCK", "IRON_BLOCK", "GOLD_BLOCK", "DIAMOND_BLOCK", "EMERALD_BLOCK", "LAPIS_BLOCK", "REDSTONE_BLOCK", "NETHERITE_BLOCK", "COPPER_BLOCK"]
+  wood:
+    name: "{t:by-cat-wood}"
+    color: "&6"
+    icon: OAK_LOG
+    items: ["*_LOG", "*_WOOD", "*_STEM", "*_HYPHAE", "*_PLANKS", "*_SAPLING", "*_LEAVES", "BAMBOO", "BAMBOO_BLOCK", "STICK"]
+  farm:
+    name: "{t:by-cat-farm}"
+    color: "&a"
+    icon: WHEAT
+    items: ["WHEAT", "*_SEEDS", "CARROT", "POTATO", "BAKED_POTATO", "BEETROOT", "PUMPKIN", "CARVED_PUMPKIN", "MELON", "MELON_SLICE", "SUGAR_CANE", "SUGAR", "CACTUS", "COCOA_BEANS", "NETHER_WART", "APPLE", "SWEET_BERRIES", "GLOW_BERRIES", "KELP", "DRIED_KELP*", "HAY_BLOCK", "BREAD", "*_MUSHROOM", "HONEY*", "EGG", "MILK_BUCKET", "CHORUS_FRUIT", "TORCHFLOWER", "PITCHER_PLANT"]
+  mobs:
+    name: "{t:by-cat-mobs}"
+    color: "&c"
+    icon: BONE
+    items: ["ROTTEN_FLESH", "BONE", "BONE_BLOCK", "STRING", "SPIDER_EYE", "GUNPOWDER", "ENDER_PEARL", "BLAZE_ROD", "BREEZE_ROD", "GHAST_TEAR", "MAGMA_CREAM", "SLIME_BALL", "PHANTOM_MEMBRANE", "LEATHER", "FEATHER", "RABBIT*", "MUTTON", "BEEF", "PORKCHOP", "CHICKEN", "COOKED_*", "*_WOOL", "INK_SAC", "GLOW_INK_SAC", "PRISMARINE_*", "SHULKER_SHELL", "WITHER_SKELETON_SKULL", "ARROW", "TURTLE_SCUTE", "ARMADILLO_SCUTE"]
+  fish:
+    name: "{t:by-cat-fish}"
+    color: "&9"
+    icon: COD
+    items: ["COD", "SALMON", "TROPICAL_FISH", "PUFFERFISH", "NAUTILUS_SHELL", "HEART_OF_THE_SEA", "LILY_PAD", "TRIDENT"]
+  blocks:
+    name: "{t:by-cat-blocks}"
+    color: "&7"
+    icon: BRICKS
+    items: ["*STONE*", "*DEEPSLATE*", "*GRANITE", "*DIORITE", "*ANDESITE", "DIRT", "GRASS_BLOCK", "*SAND*", "GRAVEL", "CLAY*", "*TERRACOTTA", "*CONCRETE*", "*GLASS*", "*BRICK*", "NETHERRACK", "*BASALT", "OBSIDIAN", "CRYING_OBSIDIAN", "*TUFF*", "CALCITE", "*_ICE", "ICE", "SNOW*", "END_STONE*", "PURPUR*", "MOSS*", "MUD*", "*_STAIRS", "*_SLAB", "*_WALL", "*_FENCE*", "*_DOOR", "*_TRAPDOOR"]
+    auto-sell: false
+  other:
+    name: "{t:by-cat-other}"
+    color: "&d"
+    icon: CHEST
+    items: ["*"]
+    auto-sell: false

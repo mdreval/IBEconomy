@@ -38,11 +38,12 @@ public final class ConfirmMenu implements MenuHolder {
             ConfirmMenu menu = new ConfirmMenu(onConfirm, onGift);
             menu.inventory = Bukkit.createInventory(menu, 27, plugin.lang().get(player, "menu-confirm-title"));
             menu.inventory.setItem(11, item(Material.LIME_WOOL, plugin.lang().get(player, "menu-confirm-yes"), List.of(description)));
-            menu.inventory.setItem(13, item(Material.PAPER, description, List.of()));
+            menu.inventory.setItem(13, item(Material.PAPER, description, List.of("§7" + plugin.lang().get(player, "ht-confirm"))));
             menu.inventory.setItem(15, item(Material.RED_WOOL, plugin.lang().get(player, "menu-confirm-no"), List.of()));
             if (onGift != null) {
                 menu.inventory.setItem(22, item(Material.CAKE, plugin.lang().get(player, "gift-button"), List.of(plugin.lang().get(player, "gift-button-lore").split("\n"))));
             }
+            com.igrobar.ibeconomy.extra.Look.dress(menu.inventory, 0);
             player.openInventory(menu.inventory);
         });
     }

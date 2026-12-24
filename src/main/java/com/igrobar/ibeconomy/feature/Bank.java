@@ -375,6 +375,7 @@ public final class Bank {
             if (home != null) {
                 menu.inventory.setItem(HOME_SLOT, home); // 1.4.4: назад в главное меню / back to the main menu
             }
+            com.igrobar.ibeconomy.extra.Look.dress(menu.inventory, 0);
             player.openInventory(menu.inventory);
         }
 

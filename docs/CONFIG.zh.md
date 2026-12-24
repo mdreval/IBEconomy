@@ -33,6 +33,7 @@
 - [经济活动](#economy-events)
 - [主菜单](#main-menu)
 - [1.5.0 新增：求购单、交易所、商店、自动出售箱、付费命令、投票](#v150)
+- [1.5.4 新内容：独立文件中的设置](#v154)
 - [商店促销和 /sell 价格](#promotions)
 - [货币文件](#currency-files)
 - [shops/prices.yml 与 shops/shop.yml](#prices-and-shop)
@@ -505,6 +506,7 @@
 | `join-message.head.wait-seconds` | `5` | 进入欢迎语前等待玩家皮肤的秒数（皮肤插件通常在进入后 1–3 秒应用）。1.4.5。 |
 | `join-message.maps` | `[]` | 显示的地图（空 —— 全部）。 |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | 永不显示。 |
+| `join-message.chat-width` | `320` | 聊天宽度（像素）：过长的欢迎行会换行并保持在头像右侧。 |
 | `join-message.hide-empty-maps` | `false` | 跳过没有钱的地图。 |
 | `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | 显示哪些行。 |
 | `join-message.buttons.bank / daily / history` | `/bank`、`/daily`、`/history` | 按钮命令（空 —— 无按钮）。 |
@@ -520,7 +522,7 @@
 | `update-check.source` | `auto` | `auto` —— 先 Spigot 后 GitHub；`spigot`；`github`。 |
 | `update-check.github-fallback` | `true` | Spigot 无响应时使用 GitHub。 |
 | `update-check.spigot-resource-id` | `141083` | Spigot 上的插件页面。 |
-| `metrics` | `true` | 匿名 [bStats](https://bstats.org) 统计：服务器数量、在线人数、版本、国家、存储类型、货币数量、全息图/商人/网络是否开启。不含 IP、服务器名称、玩家和金钱。也可在 `plugins/bStats/config.yml` 中设 `enabled: false` 关闭。 |
+| `metrics` | `true` | 匿名 [bStats](https://bstats.org) 统计：服务器数量、在线人数、版本、国家。1.5.4 起还包括：本周使用的功能、关闭和开启了哪些功能、语言、地图和货币数量、存储类型、相邻插件，以及玩家、公会、全息图、商人和操作的总数。只有数字和功能名称：不含 IP、昵称、服务器/地图/货币名称和金额。关闭：此处设 `false`，或在 `plugins/bStats/config.yml` 中设 `enabled: false`。 |
 
 <a id="command-names"></a>
 ## 命令名称
@@ -783,7 +785,7 @@
 | `traders.enabled` | `true` | 开/关。 |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | 管理员命令。 |
 | `traders.look-at-players` | `true` | 新商人会转向最近的玩家。 |
-| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8：不走到 NPC 而用菜单按钮（`trader:ore-buyer`）打开商人需要此权限（或 `…remote.<商店>`）。`""` —— 所有人。NPC 和全息图无需权限。 |
+| `traders.remote-permission` | `""` | **从菜单打开——所有人可用（1.5.4）。** 任何玩家都可用菜单按钮（`trader:ore-buyer`）打开商人，无需走到 NPC。只给特权？在 `config.yml` 写 `traders.remote-permission: "ibeconomy.trader.remote"`（单个商店：`ibeconomy.trader.remote.ore-buyer`）并授予该组。左键购买，右键出售。 |
 | `traders.animations` | `true` | 头顶动画名字。 |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | 名字动画（`none` — 静止）。 |
 | `traders.label-background` | `"#90101018"` | 名字背景（`#AARRGGBB`、`none`）。 |
@@ -988,8 +990,8 @@
 | `menu.columns` | `2` | 窗口中每行按钮数（1-4）。 |
 | `menu.button-width` | `150` | 窗口中按钮宽度。 |
 | `menu.hide-unavailable` | `true` | 隐藏已关闭功能的按钮。 |
-| `menu.home-button` | `true` | 功能菜单底部：**返回**玩家来的地方（经济菜单、自定义菜单、**管理**区）和 **≡ 主菜单**。用命令或全息打开时，返回会到经济菜单。 |
-| `menu.home-menu` | `main` | 「≡ 主菜单」通往哪里：`menus/` 中的自定义菜单（`main`——`/ibm`）；`""` 或该菜单不存在——`/ibmenu`。`menu.buttons` 中的 `main-menu` 按钮可从 `/ibmenu` 打开它。1.4.5。 |
+| `menu.home-button` | `true` | 窗口底部“返回”：回到上一个窗口；`false` 无按钮 |
+| `menu.home-menu` | `""` | 为没有专属菜单（`hand-item: true`）的地图指定 `menus/` 中的“主”菜单（不带 `.yml`）。`""` — 经济菜单 |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | 没有 `/hub` 命令时 `[action] hub` 前往的世界（不区分大小写）。`hub-use-command: false`——总是传送到该世界。1.4.5。 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
 | `menu.clan-dialogs` | `true` | 公会：金额、名称、标签和简介在窗口中输入（1.21.6+）。`false` —— 在聊天栏输入。公会菜单本身始终是箱子。 |
@@ -1033,7 +1035,7 @@
 | `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | 升级经验 = xp-base × 等级^xp-power；每 1 报酬的经验。 |
 | `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | 快捷栏上方提示；不付费的地图。 |
 | `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | 放置的方块和刷怪笼生物不付费。 |
-| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name、description、icon、permission、break / harvest / kill / fish / place: {键: 报酬}、level-commands: {N: [...]}。 |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher, builder, terraformer, weaponsmith, enchanter` | name、description、icon、permission、break / harvest / kill / fish / place: {键: 报酬}、level-commands: {N: [...]}。 |
 
 <a id="boosters"></a>
 ## 加成 (1.4.5)
@@ -1079,7 +1081,7 @@
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | 发放后选中的格子（-1 不动）；延迟。 |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | 不可丢弃/移动；左键也能打开；背包中点击也能打开。 |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | 替换旧的 ItemJoin 物品；不发放的游戏模式。 |
-| `menu-items.items.<id>` | `hub, main` | worlds（"*" 其他）、except-worlds、slot、material、name、lore、glow、model-data、open（菜单）或 action、permission。 |
+| `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds（"*" 其他）、except-worlds、slot、material、name、lore、glow、model-data、open（菜单）或 action、permission。 |
 
 <a id="join-kits"></a>
 ## 礼包：进入时、命令和点击领取 (1.4.6–1.4.7)
@@ -1209,13 +1211,50 @@
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | 货币（空 — 主货币）；每人保留多少；提前多少分钟提醒。 |
 | `wipe-schedule.rewards` | `1, 2, 3` | 按名次的奖品：`money`、`currency`、`items`、`commands`、`text`。 |
 | `auction.group-items` · `donation-market.group-items` | `true` | 每种物品显示一次并可打开全部报价窗口（`true`），或混合显示全部拍品（`false`）。 [→](GUIDE.zh.md#donation-market) |
-| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | 赞助市场：开关、命令、货币、关闭的地图、上架时长、手续费、按权限的税率和上限、价格范围、公告。 [→](GUIDE.zh.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub, survival] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | 赞助市场：开关、命令、货币、关闭的地图、上架时长、手续费、按权限的税率和上限、价格范围、公告。 [→](GUIDE.zh.md#donation-market) |
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | 击杀与时长榜：开关、命令、不计入的地图、聊天显示名次数、同一受害者间隔分钟、是否计入同一 IP、挂机分钟。 [→](GUIDE.zh.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | 这些榜的奖励：开关、最低击杀和分钟数，以及每个周期的货币、是否来自国库、第 1、2、3 名奖励。 [→](GUIDE.zh.md#activity-rewards) |
 | `traders.hologram` | `true` | 所有商人的文字：`true` — 各自设置，`name` — 只有名字，`none` — 全部不显示。 [→](GUIDE.zh.md#labels) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | 进度条：符号、颜色、长度、百分比。 [→](GUIDE.zh.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | 任何重置前退还求购单、出价、存款和悬赏的钱，并作废旧支票。 |
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## 1.5.4 新内容：独立文件中的设置
+
+每个文件开头都有英语和俄语的说明与示例。通用项：`enabled` 开关，`command` 和 `aliases` 命令名，`maps` [生效地图](GUIDE.zh.md#v154-maps)。
+
+| | 设置 | 默认值 | 作用 |
+|---|---|---|---|
+| `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | 网站地址；显示位置 |
+| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | 建筑师：同一位置只付一次；拆掉自己的方块会抵消之后的方块 |
+| `config.yml` | `join-kits.window` | `true` | `/ibkit` 打开窗口 |
+| `shops/server-shops.yml` | `guard` | `1.4` | 购买价不低于出售价 × 此数 |
+| `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | 买入价是卖出价的几倍 |
+| `game/big-tools.yml` | `work-in-mines / sneak-breaks-one / harder-by` | `false / true / 1.5` | 矿场内 3×3；Shift 只破坏一个；邻块可硬多少 |
+| `game/ranks.yml` | `salary.enabled / every-minutes` | `true / 30` | 工资：是否开启、每多少游戏分钟一次 |
+| `game/ranks.yml` | `prefix.min-length / max-length / format` | `2 / 12` | 前缀长度和样式 |
+| `game/ranks.yml` | `words.bad / allowed / reserved` |  | 脏话、例外、保留词 |
+| `game/zones.yml` | `daily-limit` | `30000` | 矿场与伐木场每日上限 |
+| `game/zones.yml` | `forest.hits / hit-delay-ms / tree-rest-seconds` | `5 / 250 / 0` | 每棵树斧击数、最短间隔、树木休息秒数 |
+| `game/zones.yml` | `forest.pay` | `3 … 5` | 按树种付费 |
+| `game/zones.yml` | `forest.bonus · mine.bonus` | `12, 25 · 250, 40` | 奖金：每多少棵树（方块）、金额 |
+| `game/zones.yml` | `board.mode` | `own` | 由谁绘制侧边栏：`own`、`placeholders`、`off` |
+| `shops/buyer.yml` | `upgrades.owner / max-level / percent-per-level / price / price-factor` | `player / 10 / 3 / 2500 / 1.7` | 升级：归属、等级数、每级 %、首价、涨幅 |
+| `shops/buyer.yml` | `auto-sell.maps / every-seconds / hotbar` | `[survival, survival1] / 15 / false` | 自动出售：地图、频率、是否含快捷栏 |
+| `shops/storage.yml` | `pages / gift-pages / clear-on-wipe` | `6 / … / false` | 每页价格；赠送页；重置时清空 |
+| `shops/storage.yml` | `disabled-maps` | `[hub, lobby, spawn, anarchy]` | 不可用的地图 |
+| `game/quest-npcs.yml · shops/smith.yml · shops/drinks.yml · shops/announce.yml` | `disabled-maps` | `[hub, lobby, spawn]` | 不可用的地图 |
+| `shops/smith.yml` | `repair.prices / percent-per-enchant-level` | `40 … 5000 / 5` | 按材料的完全修理价；每级附魔加价 % |
+| `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | 1 级价格；自定上限；不出售项 |
+| `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | 饮品与电子烟；电子烟默认关闭 |
+| `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | 价格、单人间隔分钟、任意两条间隔秒、链接 |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | 标签页；不显示的地图 |
+| `game/win-screen.yml` | `places` |  | `case`、`casino`、`lottery`、`buyer`、`daily`、`achievement`、`top`：分别设置 |
+| `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | 每日委托数、报酬 = `/sell` 价 × 此数、每级加成 %、各级所需信任 |
+| `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | 公会礼包：频率、入会需满小时、按等级内容 |
+
+<!-- /1.5.4 -->
 <a id="prices-and-shop"></a>
 ## shops/prices.yml 与 shops/shop.yml
 

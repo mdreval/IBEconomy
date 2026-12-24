@@ -151,6 +151,11 @@ public final class Mines extends Feature implements Listener {
     }
     private final Map<String, Mine> mines = new ConcurrentHashMap<>();
 
+    /** 1.5.4: сколько шахт. / Mine count. */
+    int count() {
+        return this.mines.size();
+    }
+
     /** Имена шахт (голограммы, Tab). / Mine names (holograms, Tab). */
     List<String> names() {
         List<String> names = new java.util.ArrayList<>(this.mines.keySet());
@@ -487,6 +492,31 @@ public final class Mines extends Feature implements Listener {
 
     private final Map<UUID, Long> fullWarned = new ConcurrentHashMap<>();
 
+    /** 1.5.4: через сколько мс шахта обновится; -1 — по времени не обновляется. / Milliseconds to the refill; -1 — not refilled by time. */
+    long untilReset(String name) {
+        Mine mine = this.mines.get(name.toLowerCase(Locale.ROOT));
+        return mine == null || mine.intervalMinutes <= 0 ? -1 : Math.max(0, mine.lastReset + mine.intervalMinutes * 60_000L - System.currentTimeMillis());
+    }
+
+    /** 1.5.4: шахта в этом месте. / The mine at this place. */
+    Mine at(Location location) {
+        return this.enabled ? this.mineAt(location) : null;
+    }
+
+    /** 1.5.4: шахта рядом: на side блоков по сторонам и up вверх (игрок стоит на краю). / A mine nearby: the player may stand on its edge. */
+    Mine near(Location at, int side, int up) {
+        if (!this.enabled || at.getWorld() == null) {
+            return null;
+        }
+        for (Mine mine : this.mines.values()) {
+            if (at.getWorld().getName().equals(mine.world) && at.getBlockX() >= mine.minX - side && at.getBlockX() <= mine.maxX + side && at.getBlockY() >= mine.minY - side
+                    && at.getBlockY() <= mine.maxY + up && at.getBlockZ() >= mine.minZ - side && at.getBlockZ() <= mine.maxZ + side) {
+                return mine;
+            }
+        }
+        return null;
+    }
+
     private Mine mineAt(Location location) {
         for (Mine mine : this.mines.values()) {
             if (mine.contains(location)) {
@@ -551,13 +581,13 @@ public final class Mines extends Feature implements Listener {
             return;
         }
         for (Mine mine : this.mines.values()) {
-            if (mine.resetPercent > 0 && mine.contains(event.getBlock().getLocation())) {
+            if (mine.contains(event.getBlock().getLocation())) {
                 Block block = event.getBlock();
                 if (!mine.solidInCopy(block.getX(), block.getY(), block.getZ())) {
                     return; // в копии здесь воздух: блок поставил игрок / air in the copy: a player placed this block
                 }
                 mine.broken++;
-                if (mine.broken * 100L >= mine.diggable() * mine.resetPercent) {
+                if (mine.resetPercent > 0 && mine.broken * 100L >= mine.diggable() * mine.resetPercent) {
                     mine.broken = 0;
                     this.plugin.tasks().global(() -> this.reset(mine, null));
                 }
@@ -815,6 +845,16 @@ public final class Mines extends Feature implements Listener {
                             this.plugin.tasks().global(() -> feature.reset(mine, sender));
                         }
                     }
+                    case "trees", "scan" -> {
+                        // 1.5.4: пересчитать деревья после правки леса / look for the trees again after editing the forest
+                        Zones.Forest forest = args.length < 2 ? null : this.plugin.extras().zones().forest(args[1]);
+                        World world = forest == null ? null : Bukkit.getWorld(forest.world);
+                        if (world == null) {
+                            this.send(sender, "mine-unknown", "%mine%", args.length < 2 ? "" : args[1]);
+                        } else {
+                            this.plugin.extras().zones().scan(sender, forest.name, world, forest.min, forest.max);
+                        }
+                    }
                     case "info" -> {
                         Mine mine = this.mine(sender, label, args);
                         if (mine != null) {
@@ -850,8 +890,27 @@ public final class Mines extends Feature implements Listener {
                     this.send(sender, "mine-no-selection", "%label%", label);
                     return;
                 }
+                if (args.length == 3 && (args[2].equalsIgnoreCase("forest") || args[2].equalsIgnoreCase("лес"))) {
+                    // 1.5.4: лесопилка: деревья на этом месте уже стоят / a sawmill: the trees are already there
+                    if (!this.plugin.extras().zones().enabled()) {
+                        this.send(sender, "feature-disabled");
+                        return;
+                    }
+                    int[] min = {Math.min(selection[0].getBlockX(), selection[1].getBlockX()), Math.min(selection[0].getBlockY(), selection[1].getBlockY()),
+                            Math.min(selection[0].getBlockZ(), selection[1].getBlockZ())};
+                    int[] max = {Math.max(selection[0].getBlockX(), selection[1].getBlockX()), Math.max(selection[0].getBlockY(), selection[1].getBlockY()),
+                            Math.max(selection[0].getBlockZ(), selection[1].getBlockZ())};
+                    if ((long) (max[0] - min[0] + 1) * (max[1] - min[1] + 1) * (max[2] - min[2] + 1) > MAX_VOLUME) {
+                        this.send(sender, "mine-too-big", "%max%", String.valueOf(MAX_VOLUME));
+                        return;
+                    }
+                    feature.selections.remove(player.getUniqueId());
+                    this.plugin.extras().zones().scan(sender, args[1], selection[0].getWorld(), min, max);
+                    return;
+                }
                 boolean copy = args.length == 3 && args[2].equalsIgnoreCase("copy");
-                Map<Material, Integer> contents = copy ? Map.of(Material.STONE, 1) : args.length > 2
+                Map<Material, Integer> ready = args.length == 3 ? this.plugin.extras().zones().preset(args[2]) : null; // 1.5.4: готовая смесь / a ready mix
+                Map<Material, Integer> contents = copy ? Map.of(Material.STONE, 1) : ready != null ? ready : args.length > 2
                         ? Mines.parseBlocks(java.util.Arrays.asList(args).subList(2, args.length)) : feature.defaultBlocks();
                 if (contents == null || contents.isEmpty()) {
                     this.send(sender, "mine-bad-block", "%label%", label);
@@ -896,6 +955,10 @@ public final class Mines extends Feature implements Listener {
             }
 
             private void delete(CommandSender sender, String label, String[] args) {
+                if (args.length >= 2 && this.plugin.extras().zones().remove(args[1])) {
+                    this.send(sender, "zn-removed", "%name%", args[1]);
+                    return;
+                }
                 Mine mine = this.mine(sender, label, args);
                 if (mine != null) {
                     feature.mines.remove(mine.name);
@@ -957,8 +1020,15 @@ public final class Mines extends Feature implements Listener {
             }
 
             private void list(CommandSender sender, String label) {
+                List<String> forests = this.plugin.extras().zones().forestNames();
+                for (String name : forests) {
+                    Zones.Forest forest = this.plugin.extras().zones().forest(name);
+                    this.raw(sender, "zn-list-line", "%name%", forest.name, "%world%", forest.world, "%trees%", String.valueOf(forest.trees.size()));
+                }
                 if (feature.mines.isEmpty()) {
-                    this.send(sender, "mine-none", "%label%", label);
+                    if (forests.isEmpty()) {
+                        this.send(sender, "mine-none", "%label%", label);
+                    }
                     return;
                 }
                 this.send(sender, "mine-list-title");
@@ -971,15 +1041,17 @@ public final class Mines extends Feature implements Listener {
             @Override
             protected List<String> complete(CommandSender sender, String[] args) {
                 if (args.length == 1) {
-                    return filter(List.of("wand", "pos1", "pos2", "create", "copy", "set", "unset", "interval", "percent", "reset", "info", "list", "delete"), args[0]);
+                    return filter(List.of("wand", "pos1", "pos2", "create", "copy", "set", "unset", "interval", "percent", "reset", "info", "list", "trees", "delete"), args[0]);
                 }
                 String action = args[0].toLowerCase(Locale.ROOT);
                 if (args.length == 2) {
-                    return action.equals("create") ? filter(List.of("hub", "ores", "iron", "diamonds"), args[1])
-                            : filter(new ArrayList<>(feature.mines.keySet()), args[1]);
+                    List<String> names = new ArrayList<>(action.equals("trees") ? List.of() : feature.mines.keySet());
+                    names.addAll(action.equals("trees") || action.equals("delete") ? this.plugin.extras().zones().forestNames() : List.of());
+                    return action.equals("create") ? filter(List.of("hub", "ores", "iron", "diamonds", "forest"), args[1]) : filter(names, args[1]);
                 }
                 if (args.length == 3 && action.equals("create")) {
-                    List<String> options = new ArrayList<>(List.of("copy"));
+                    List<String> options = new ArrayList<>(List.of("copy", "forest"));
+                    options.addAll(this.plugin.extras().zones().presets());
                     options.addAll(Mines.oreNames());
                     return filter(options, args[2]);
                 }

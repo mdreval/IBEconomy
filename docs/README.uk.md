@@ -27,6 +27,7 @@
 
 | Розділ | Що всередині |
 |---|---|
+| **[Нове в 1.5.4: магазини, привілеї, лісорубка, скупник, склад](GUIDE.uk.md#v154)** | [Магазин за категоріями](GUIDE.uk.md#server-shop) · [Інструменти 3×3](GUIDE.uk.md#big-tools) · [Меню карти](GUIDE.uk.md#map-menus) · [Привілеї](GUIDE.uk.md#ranks) · [Вікно китів](GUIDE.uk.md#kits-window) · [Стікери](GUIDE.uk.md#stickers) · [Шахта й лісорубка](GUIDE.uk.md#sawmill) · [Скупник](GUIDE.uk.md#buyer) · [Особистий склад](GUIDE.uk.md#personal-storage) · [Коваль](GUIDE.uk.md#smith) · [Напої](GUIDE.uk.md#drinks) · [Платні оголошення](GUIDE.uk.md#announce) · [Вікно топів](GUIDE.uk.md#tops-window) · [Екран виграшу](GUIDE.uk.md#win-screen) · [Квестові жителі](GUIDE.uk.md#quest-npcs) · [Клан: набір, правила, мут](GUIDE.uk.md#clan-extras) · [Увесь інвентар та історія продажів](GUIDE.uk.md#sale-history) · [Сайт у підказках](GUIDE.uk.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.uk.md#tab-cmi-lp)** |
 | **[Початок роботи](GUIDE.uk.md#getting-started)** | [Встановлення](GUIDE.uk.md#installation) · [Переїзд з іншого плагіна](GUIDE.uk.md#moving-in) · [Хто зберігає гроші](GUIDE.uk.md#economy-provider) · [Мережа серверів (BungeeCord, Velocity)](NETWORK.uk.md) |
 | **[Валюти і карти](GUIDE.uk.md#currencies-and-maps)** | [Валюти](GUIDE.uk.md#currencies) · [Карти](GUIDE.uk.md#maps) · [Кілька анархій](GUIDE.uk.md#several-anarchies) · [Обмін валют](GUIDE.uk.md#exchange) · [Гроші між картами](GUIDE.uk.md#map-transfer) · [Сезони і зала слави](GUIDE.uk.md#seasons) |
 | **[Перекази і торгівля](GUIDE.uk.md#paying-and-trading)** | [/pay, запити і меню з головами](GUIDE.uk.md#pay) · [Безпечний /trade](GUIDE.uk.md#trade) · [Таблички-магазини](GUIDE.uk.md#signs) · [Спільні рахунки і банки кланів](GUIDE.uk.md#shared-accounts) |
@@ -75,9 +76,20 @@
 ## Знімки екрана
 
 <details>
-<summary><b>Показати 77 знімків</b></summary>
+<summary><b>Показати 86 знімків</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Меню хабу, Анархії та Виживання, вибір сервера (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Магазин за категоріями: Виживання, Анархія, блоки, ціни, спавнери (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Спорядження: броня, зброя, інструменти, для бою, зілля, книги (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>Інструменти 3×3 (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-privileges.png"><img src="images/gallery/1.5.4-privileges.png" width="560"></a><br><sub>Привілеї: що дає кожна й скільки коштує (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-kits.png"><img src="images/gallery/1.5.4-kits.png" width="560"></a><br><sub>Кіти у вікні (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" width="560"></a><br><sub>Мої фішки, стікери та як стікер виглядає в чаті (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-buyer.png"><img src="images/gallery/1.5.4-buyer.png" width="560"></a><br><sub>Скупник: категорії, прокачка цін, вікно продажу (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-villagers.png"><img src="images/gallery/1.5.4-villagers.png" width="560"></a><br><sub>Готові жителі: скупник, бармен, виконроб і комірник (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" width="560"></a><br><sub>Квестовий житель і напої з ефектами (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-mine-sawmill.png"><img src="images/gallery/1.5.4-mine-sawmill.png" width="560"></a><br><sub>Шахта й лісорубка: табло, удари по дереву, оплата (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-base.png"><img src="images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>Серце з написом, купівля бази й щит (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>Меню клану, ролі, завдання тижня й підсилювачі (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.3-clan-wars.png"><img src="images/gallery/1.5.3-clan-wars.png" width="560"></a><br><sub>Війни, союзи, топ і зала слави кланів (1.5.3)</sub></td></tr>
@@ -94,9 +106,9 @@
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-setup-editor.png"><img src="images/gallery/1.5.0-setup-editor.png" width="560"></a><br><sub>Майстер налаштування, редактор у грі, вимикачі функцій, набори, платні команди (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-market-orders-shops.png"><img src="images/gallery/1.5.0-market-orders-shops.png" width="560"></a><br><sub>Біржа, заявки, пошук магазинів гравців, історія цін і вітрина магазину (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-holograms.png"><img src="images/gallery/1.5.0-holograms.png" width="560"></a><br><sub>Голограми: ціни біржі та заявки карти, відкриваються й з хабу (1.5.0)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Меню з новими кнопками й вікно скрині-скупника (1.5.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.0-menus.png"><img src="images/gallery/1.5.0-menus.png" width="560"></a><br><sub>Розділ адміна та вікно скрині-скупника (1.5.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.4.8-traders.png"><img src="images/gallery/1.4.8-traders.png" width="560"></a><br><sub>Меню «Торговці» (1.4.8): усі кнопки, NPC і голограми торговця відкривають один спільний магазин</sub></td></tr>
-<tr><td align="center" width="33%"><a href="images/gallery/1.4.5-custom-menus.png"><img src="images/gallery/1.4.5-custom-menus.png" width="260"></a><br><sub>Свої меню (1.4.5): меню хабу з режимами, головне меню сервера, меню карти й магазин зі сторінками</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуї топу зі скінами гравців на п'єдесталі, професії з оплатою за дії, бустери</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-ibmenu.png"><img src="images/gallery/1.4.5-ibmenu.png" width="260"></a><br><sub>Меню IB Economy вікном (1.21.6+) і скринею, з розділом адміна</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.2-ibmenu.png"><img src="images/gallery/1.5.2-ibmenu.png" width="260"></a><br><sub>Меню /ibmenu, обидві сторінки</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.5-jobs-boosters-statues.png"><img src="images/gallery/1.4.5-jobs-boosters-statues.png" width="260"></a><br><sub>Статуї топу зі скінами гравців на п'єдесталі, професії з оплатою за дії, бустери</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.3-main-menu.png"><img src="images/gallery/1.4.3-main-menu.png" width="260"></a><br><sub>Головне меню /ibmenu: усі функції в одному вікні (1.21.6+), розділ для адмінів, форми переказу та видачі</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-bank-deposits.png"><img src="images/gallery/1.4.3-bank-deposits.png" width="260"></a><br><sub>Банк, обмін, щоденна нагорода, вклади і форма суми — вікна з полями</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.3-windows.png"><img src="images/gallery/1.4.3-windows.png" width="260"></a><br><sub>Вікна: нагороди за голову, страховка, спільні рахунки, топ, цілі сервера, лотерея</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.4.0-auction.png"><img src="images/gallery/1.4.0-auction.png" width="260"></a><br><sub>Аукціон карти: категорії, сортування, мої лоти, пошта</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-quests-pass-events.png"><img src="images/gallery/1.4.0-quests-pass-events.png" width="260"></a><br><sub>Завдання і сезонний пропуск карти · список івентів у меню й у чаті</sub></td><td align="center" width="33%"><a href="images/gallery/1.4.0-holograms.png"><img src="images/gallery/1.4.0-holograms.png" width="260"></a><br><sub>Голограми: аукціон двох карт, сезонний пропуск, завдання, економічний івент, найкращі за завданнями й продавці місяця</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-games.png"><img src="images/gallery/1.3.3-casino-games.png" width="260"></a><br><sub>Казино: меню дев'яти ігор, слоти, вежа, міни, рулетка, джекпот, дошка монетки</sub></td><td align="center" width="33%"><a href="images/gallery/1.3.3-casino-holograms.png"><img src="images/gallery/1.3.3-casino-holograms.png" width="260"></a><br><sub>Голограми казино для будь-якої карти: топ, рулетка, краш, монетка, джекпот</sub></td></tr>
@@ -225,6 +237,23 @@
 | `/contracts [map]` | `contract` | Контракти сервера на вашій карті | `ibeconomy.contracts` |
 | `/bid` · `/bid <amount>` | `liveauction` | Живий аукціон: відкрити, поставити | `ibeconomy.auction.live` |
 | `/mystats [day\|week\|month] [map]` | `moneystats` | Ваші доходи й витрати зі стовпчиками | `ibeconomy.mystats` |
+| `/shop [category]` | | магазин цієї карти | `ibeconomy.shop.use` |
+| `/ranks` · `/ranks my` · `/ranks prefix <text>` | | привілеї; свої фішки; свій префікс | `ibeconomy.ranks` |
+| `/ranks removeprefix\|removejoin <player>` | | прибрати префікс або повідомлення входу гравця | `ibeconomy.ranks.admin` |
+| `/ibkit` | | вікно китів | `ibeconomy.kit` |
+| `/stickers` · `/stickers off` | | стікери; зняти | `ibeconomy.stickers` |
+| `/stickers give <player> <pack\|all>` | | подарувати набір | `ibeconomy.stickers.admin` |
+| `/buyer [put\|auto\|category]` | | скупник, вікно продажу, автопродаж | `ibeconomy.buyer` |
+| `/storage [page]` | | особистий склад | `ibeconomy.storage` |
+| `/smith` | | ремонт і чари | `ibeconomy.smith` |
+| `/drinks` | | напої з ефектами | `ibeconomy.drinks` |
+| `/announce <text>` | | платне оголошення | `ibeconomy.announce` |
+| `/tops [kind] [period] [map]` | | вікно топів | `ibeconomy.tops` |
+| `/helpers [name]` | | квестові жителі | `ibeconomy.helpers` |
+| `/ah sellinv <price> [all]` · `/ah sales` | | увесь інвентар; історія продажів | `ibeconomy.auction` |
+| `/clan kit\|rules\|mute\|unmute` | | набір, правила, мут | `ibeconomy.clan` |
+| `/ibtool give <player> <tool>` | | видати інструмент 3×3 | `ibeconomy.bigtools.admin` |
+| `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | готова шахта або лісорубка; знайти дерева заново | `ibeconomy.mine.admin` |
 | `/quests` | `tasks` | Щоденні та щотижневі завдання | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Сезонний пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Економічні івенти: який триває, розклад, бонуси | `ibeconomy.events` |
@@ -474,6 +503,21 @@
 | `%ibeco_live_auction_item%` · `_price` · `_player` · `_time` · `_map` · `_next` · `_active` | Живий аукціон: лот, ставка, лідер, час, карта, час до наступного |
 | `%ibeco_mystats_day_in%` · `%ibeco_mystats_week_out%` · `%ibeco_mystats_month_net%` | Гроші за день, тиждень або місяць: `in` — прийшло, `out` — пішло, `net` — різниця (і `_formatted`, `_short`) |
 | `%ibeco_wipe_date%` · `%ibeco_wipe_time%` | Дата наступного вайпу за розкладом і час до нього |
+| `%ibeco_rank%` · `%ibeco_rank_own%` · `%rel_ibeco_rank%` | привілей: мовою сервера (чат), мовою гравця, мовою того, хто дивиться (TAB) |
+| `%ibeco_rank_id%` · `%ibeco_rank_stars%` | його id; зірочки |
+| `%ibeco_prefix%` · `%ibeco_rank_prefix%` · `%rel_ibeco_rank_prefix%` | свій префікс або порожньо; свій префікс, а якщо немає — привілей |
+| `%ibeco_sticker%` · `%ibeco_sticker_own%` · `%ibeco_sticker_raw%` · `%rel_ibeco_sticker%` | стікер; немає — порожньо |
+| `%ibeco_zone%` · `%ibeco_zone_name%` | `mine`, `forest` або порожньо; назва місця |
+| `%ibeco_zone_level%` · `_bar` · `_percent` · `_xp` · `_need` | рівень, смуга, відсоток, досвід і скільки треба |
+| `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | дохід за це відвідування, за сьогодні, до премії (2/12) |
+| `%ibeco_zone_reset%` · `%ibeco_zone_left%` | шахта: коли оновиться, скільки % лишилося |
+| `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | рівні гравця, працюють будь-де |
+| `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | продано за сьогодні, ліміт, чи ввімкнено автопродаж |
+| `%ibeco_buyer_level_<category>%` | рівень категорії: ores, wood, farm, mobs, fish, blocks, other |
+| `%ibeco_storage_pages%` · `%ibeco_storage_max%` | сторінок у гравця на цій карті; скільки всього буває |
+| `%ibeco_npc_<name>_level%` · `_trust` · `_left` | рівень довіри, очки, прохань лишилося сьогодні: miner, forester, farmer, fisher, hunter |
+| `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | скільки робіт у гравця, скільки можна, сума рівнів, скільки працівників на сервері |
+| `%ibeco_site%` | адреса з `server-site` |
 
 До грошових плейсхолдерів можна додати `_formatted` і `_short` у кінці.
 

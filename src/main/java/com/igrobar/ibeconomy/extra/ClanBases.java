@@ -301,7 +301,7 @@ final class ClanBases implements Listener {
         return null;
     }
 
-    private Base heart(Block block) {
+    Base heart(Block block) {
         for (Spot spot : this.spots) {
             Base b = spot.base();
             if (b.x == block.getX() && b.y == block.getY() && b.z == block.getZ() && block.getWorld().getName().equalsIgnoreCase(spot.world())) {

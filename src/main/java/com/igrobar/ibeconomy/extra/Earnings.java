@@ -171,7 +171,7 @@ public final class Earnings extends Feature implements Listener {
         boolean marked = price != null && this.config.getBoolean("anti-abuse.no-placed-blocks", true) && this.unmark(block);
         boolean placed = marked && !inMine;
         Player player = event.getPlayer();
-        if (price == null || placed || player.getGameMode().name().equals("CREATIVE") || !player.hasPermission("ibeconomy.earn")) {
+        if (price == null || placed || this.plugin.extras().bigTools().extra(player) || player.getGameMode().name().equals("CREATIVE") || !player.hasPermission("ibeconomy.earn")) {
             return;
         }
         if (this.config.getBoolean("ores-only-in-mines", false) && !inMine) {

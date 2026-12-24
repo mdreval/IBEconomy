@@ -33,6 +33,7 @@
 - [Экономические ивенты](#economy-events)
 - [Главное меню](#main-menu)
 - [Новое в 1.5.0: заявки, биржа, магазины, сундук-скупщик, платные команды, голоса](#v150)
+- [Новое в 1.5.4: настройки в отдельных файлах](#v154)
 - [Акции магазина и цены /sell](#promotions)
 - [Файлы валют](#currency-files)
 - [shops/prices.yml и shops/shop.yml](#prices-and-shop)
@@ -505,6 +506,7 @@
 | `join-message.head.wait-seconds` | `5` | Сколько секунд ждать скин игрока перед приветствием (плагины скинов ставят его через 1–3 с после входа). 1.4.5. |
 | `join-message.maps` | `[]` | Какие карты показывать (пусто — все). |
 | `join-message.hide-maps` | `[hub, lobby, spawn]` | Никогда не показывать. |
+| `join-message.chat-width` | `320` | Ширина чата в пикселях: длинная строка приветствия переносится и остаётся справа от головы. |
 | `join-message.hide-empty-maps` | `false` | Пропускать карты, где ничего нет. |
 | `join-message.show.balances / bank / top / loan / daily / buttons` | `true` | Какие строки показывать. |
 | `join-message.buttons.bank / daily / history` | `/bank`, `/daily`, `/history` | Команды кнопок (пусто — без кнопки). |
@@ -520,7 +522,7 @@
 | `update-check.source` | `auto` | `auto` — Spigot, потом GitHub; `spigot`; `github`. |
 | `update-check.github-fallback` | `true` | Спрашивать GitHub, если Spigot не отвечает. |
 | `update-check.spigot-resource-id` | `141083` | Страница плагина на Spigot. |
-| `metrics` | `true` | Анонимная статистика [bStats](https://bstats.org): сколько серверов, онлайн, версии, страна, тип хранилища, число валют, включены ли голограммы, торговцы и сеть. Без IP, названий серверов, игроков и денег. Ещё выключается `enabled: false` в `plugins/bStats/config.yml`. |
+| `metrics` | `true` | Анонимная статистика [bStats](https://bstats.org): сколько серверов, онлайн, версии, страна. С 1.5.4 ещё: какими функциями пользовались за неделю, что выключено и включено, язык, сколько карт и валют, тип хранилища, соседние плагины, сколько всего игроков, кланов, голограмм, торговцев и операций. Только числа и названия функций: без IP, ников, названий сервера, карт и валют, без сумм денег. Выключить: `false` здесь или `enabled: false` в `plugins/bStats/config.yml`. |
 
 <a id="command-names"></a>
 ## Названия команд
@@ -783,7 +785,7 @@
 | `traders.enabled` | `true` | Вкл/выкл. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Команда админа. |
 | `traders.look-at-players` | `true` | Новые торговцы поворачиваются к ближайшему игроку. |
-| `traders.remote-permission` | `ibeconomy.trader.remote` | 1.4.8: открыть торговца кнопкой меню (`trader:ore-buyer`), не подходя к NPC, — только с этим правом (или `…remote.<магазин>`). `""` — любой. У NPC и голограмм право не нужно. |
+| `traders.remote-permission` | `""` | **Из меню — для всех (1.5.4).** Любой игрок открывает торговца кнопкой меню (`trader:ore-buyer`), не подходя к NPC. Нужно только для привилегий — впишите право в `config.yml`: `traders.remote-permission: "ibeconomy.trader.remote"` (на один магазин: `ibeconomy.trader.remote.ore-buyer`) и выдайте его группе. Левый клик покупает, правый продаёт. |
 | `traders.animations` | `true` | Анимированное имя над головой. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анимация имени (`none` — неподвижное). |
 | `traders.label-background` | `"#90101018"` | Фон имени (`#AARRGGBB`, `none`). |
@@ -988,8 +990,8 @@
 | `menu.columns` | `2` | Кнопок в ряду окна (1-4). |
 | `menu.button-width` | `150` | Ширина кнопки в окне. |
 | `menu.hide-unavailable` | `true` | Скрывать кнопки выключенных функций. |
-| `menu.home-button` | `true` | Внизу меню функций: **назад** туда, откуда игрок пришёл (меню экономики, своё меню, раздел **Админ**), и **≡ Главное меню**. Открыли командой или голограммой — назад ведёт в меню экономики. |
-| `menu.home-menu` | `main` | Куда ведёт «≡ Главное меню»: своё меню из `menus/` (`main` — `/ibm`); `""` или такого меню нет — `/ibmenu`. Кнопка `main-menu` в `menu.buttons` открывает его из `/ibmenu`. 1.4.5. |
+| `menu.home-button` | `true` | «Назад» внизу окон: в окно, откуда пришёл игрок; `false` — без кнопки |
+| `menu.home-menu` | `""` | Своё «главное» меню из `menus/` (имя файла без `.yml`) для карт, у которых нет своего меню (`hand-item: true`). `""` — меню экономики |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Мир для `[action] hub`, если нет команды `/hub` (регистр не важен). `hub-use-command: false` — всегда телепорт в этот мир. 1.4.5. |
 | `menu.dialog-screens` | `true` | Окна и у функций (1.21.6+): банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ. `false` — старые меню-сундуки и чат. |
 | `menu.clan-dialogs` | `true` | Кланы: суммы, название, тег и описание вводятся в окне (1.21.6+). `false` — в чате. Сами меню кланов всегда сундуки. |
@@ -1033,7 +1035,7 @@
 | `jobs.xp-base / xp-power / xp-per-money` | `100 / 1.5 / 1` | Опыт до уровня = xp-base × уровень^xp-power; опыта за 1 оплаты. |
 | `jobs.action-bar / disabled-maps` | `true / [hub, lobby, spawn]` | Оплата над хотбаром; карты, где не платят. |
 | `jobs.anti-abuse.no-placed-blocks / no-spawner-mobs` | `true / true` | Не платить за поставленные блоки и мобов из спавнеров. |
-| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher` | name, description, icon, permission, break / harvest / kill / fish / place: {КЛЮЧ: оплата}, level-commands: {N: [...]}. |
+| `jobs.list.<job>` | `woodcutter, miner, farmer, hunter, fisher, builder, terraformer, weaponsmith, enchanter` | name, description, icon, permission, break / harvest / kill / fish / place: {КЛЮЧ: оплата}, level-commands: {N: [...]}. |
 
 <a id="boosters"></a>
 ## Бустеры (1.4.5)
@@ -1079,7 +1081,7 @@
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Какую ячейку выбрать (-1 — не трогать); задержка после входа. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Нельзя выбросить и переложить; ЛКМ тоже открывает; клик в инвентаре открывает. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Заменять старые предметы ItemJoin; режимы без предметов. |
-| `menu-items.items.<id>` | `hub, main` | worlds ("*" — остальные), except-worlds, slot, material, name, lore, glow, model-data, open (меню) или action, permission. |
+| `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — остальные), except-worlds, slot, material, name, lore, glow, model-data, open (меню) или action, permission. |
 
 <a id="join-kits"></a>
 ## Наборы (киты): при входе, по команде и кликом (1.4.6–1.4.7)
@@ -1209,13 +1211,50 @@
 | `wipe-schedule.currency / amount / warn-minutes` | `"" / 0 / [1440, 60, 10, 1]` | Валюта (пусто — основная); сколько останется у каждого; предупреждения, минут до вайпа. |
 | `wipe-schedule.rewards` | `1, 2, 3` | Призы по местам: `money`, `currency`, `items`, `commands`, `text`. |
 | `auction.group-items` · `donation-market.group-items` | `true` | Каждый предмет один раз с окном всех его предложений (`true`) или все лоты вперемешку (`false`). [→](GUIDE.ru.md#donation-market) |
-| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Донатный маркет: вкл/выкл, команда, валюты, где закрыт, срок лота, сбор, налог и лимиты по правам, границы цены, объявления. [→](GUIDE.ru.md#donation-market) |
+| `donation-market.enabled / command / aliases / disabled-maps / currencies / duration-hours / listing-fee-percent / tax / limits / price-limits / announce / announce-from` | `true / dmarket / [rubymarket] / [hub, survival] / [rubies] / 72 / 0 / 5 / 5 / 1–∞ / false / 100` | Донатный маркет: вкл/выкл, команда, валюты, где закрыт, срок лота, сбор, налог и лимиты по правам, границы цены, объявления. [→](GUIDE.ru.md#donation-market) |
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Топ убийств и онлайна: вкл/выкл, команды, где не считать, мест в чате, минут до той же жертвы, считать ли один IP, минут AFK. [→](GUIDE.ru.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Награды за эти топы: вкл/выкл, наименьшее число убийств и минут, а для каждого срока — валюта, из казны или нет, призы за 1, 2, 3 место. [→](GUIDE.ru.md#activity-rewards) |
 | `traders.hologram` | `true` | Надписи над всеми торговцами сразу: `true` — у каждого своя, `name` — только имена, `none` — ничего. [→](GUIDE.ru.md#labels) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Шкала прогресса: символы, цвета, длина, проценты. [→](GUIDE.ru.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Перед любым вайпом вернуть деньги из заявок, ставок, вкладов и наград за голову, отменить старые чеки. |
 
+<!-- 1.5.4 -->
+<a id="v154"></a>
+## Новое в 1.5.4: настройки в отдельных файлах
+
+Каждый файл начинается с объяснения и примеров на русском и английском. В каждом: `enabled` — включить или выключить, `command` и `aliases` — названия команд, `maps` — [где работает](GUIDE.ru.md#v154-maps).
+
+| | Настройка | По умолчанию | Что делает |
+|---|---|---|---|
+| `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | адрес сайта; где его показывать |
+| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | строитель: одно место оплачивается один раз; за сломанный свой блок столько же следующих без оплаты |
+| `config.yml` | `join-kits.window` | `true` | `/ibkit` открывает окно |
+| `shops/server-shops.yml` | `guard` | `1.4` | цена покупки не ниже цены продажи × это число |
+| `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | во сколько раз купить дороже, чем сдать |
+| `game/big-tools.yml` | `work-in-mines / sneak-breaks-one / harder-by` | `false / true / 1.5` | 3×3 в шахтах; на Shift один блок; насколько твёрже может быть соседний |
+| `game/ranks.yml` | `salary.enabled / every-minutes` | `true / 30` | зарплата: включена ли, раз в сколько минут игры |
+| `game/ranks.yml` | `prefix.min-length / max-length / format` | `2 / 12` | длина и вид своего префикса |
+| `game/ranks.yml` | `words.bad / allowed / reserved` |  | плохие слова, исключения, занятые слова |
+| `game/zones.yml` | `daily-limit` | `30000` | сколько шахта и лесорубка платят за день |
+| `game/zones.yml` | `forest.hits / hit-delay-ms / tree-rest-seconds` | `5 / 250 / 0` | ударов на дерево, самая малая пауза, отдых дерева в секундах |
+| `game/zones.yml` | `forest.pay` | `3 … 5` | плата за дерево по породе |
+| `game/zones.yml` | `forest.bonus · mine.bonus` | `12, 25 · 250, 40` | премия: за каждое какое дерево (блок), сколько |
+| `game/zones.yml` | `board.mode` | `own` | кто рисует табло: `own`, `placeholders`, `off` |
+| `shops/buyer.yml` | `upgrades.owner / max-level / percent-per-level / price / price-factor` | `player / 10 / 3 / 2500 / 1.7` | прокачка: чья, сколько уровней, % за уровень, первая цена, рост |
+| `shops/buyer.yml` | `auto-sell.maps / every-seconds / hotbar` | `[survival, survival1] / 15 / false` | автопродажа: карты, как часто, трогать ли панель |
+| `shops/storage.yml` | `pages / gift-pages / clear-on-wipe` | `6 / … / false` | цена каждой страницы; страницы в подарок; очищать ли при вайпе |
+| `shops/storage.yml` | `disabled-maps` | `[hub, lobby, spawn, anarchy]` | карты, где не работает |
+| `game/quest-npcs.yml · shops/smith.yml · shops/drinks.yml · shops/announce.yml` | `disabled-maps` | `[hub, lobby, spawn]` | карты, где не работает |
+| `shops/smith.yml` | `repair.prices / percent-per-enchant-level` | `40 … 5000 / 5` | цена полной починки по материалу; надбавка за уровень чар, % |
+| `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | цена 1-го уровня; свой предел уровня; что не продаётся |
+| `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | напитки и вейпы; вейпы выключены |
+| `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | цена, минут одному игроку, секунд между любыми двумя, ссылки |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | вкладки окна; карты, которых нет в списке |
+| `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: каждое место отдельно |
+| `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | просьб в день, плата = цена `/sell` × это, прибавка за уровень, %, доверие на уровни |
+| `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | набор клана: как часто, сколько часов пробыть в клане, вещи по уровням |
+
+<!-- /1.5.4 -->
 <a id="prices-and-shop"></a>
 ## shops/prices.yml и shops/shop.yml
 

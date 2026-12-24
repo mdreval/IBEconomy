@@ -20,7 +20,8 @@ public final class Actions {
             "privat-shop", "exchange", "toprewards", "bounty", "sell", "halloffame", "mapmoney", "account", "insurance", "referral",
             "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs",
             "orders", "market", "dmarket", "findshop", "myshops", "vote", "sellchest",
-            "achievements", "collections", "contracts", "liveauction", "mystats", "topkills", "toponline", "clan", "clantop");
+            "achievements", "collections", "contracts", "liveauction", "mystats", "topkills", "toponline", "clan", "clantop",
+            "store", "ranks", "rankperks", "kits", "stickers", "buyer", "storage", "smith", "drinks", "tops", "helper", "rtp");
 
     private Actions() {
     }
@@ -53,6 +54,15 @@ public final class Actions {
             }
             for (String job : plugin.extras().jobs().ids()) {
                 names.add("job:" + job);
+            }
+            for (String target : plugin.extras().serverShop().targets()) {
+                names.add("store:" + target);
+            }
+            for (String id : plugin.extras().helpers().ids()) {
+                names.add("helper:" + id);
+            }
+            for (String target : plugin.extras().buyer().targets()) {
+                names.add("buyer:" + target);
             }
         }
         names.add("command:");
@@ -124,6 +134,15 @@ public final class Actions {
             case "top" -> Material.GOLDEN_HELMET;
             case "history" -> Material.WRITABLE_BOOK;
             case "shop" -> Material.EMERALD;
+            case "store" -> Material.BARREL;
+            case "stickers" -> Material.NAME_TAG;
+            case "buyer" -> Material.HOPPER;
+            case "storage" -> Material.ENDER_CHEST;
+            case "smith" -> Material.ANVIL;
+            case "tops" -> Material.FEATHER;
+            case "helper" -> Material.WRITABLE_BOOK;
+            case "drinks" -> Material.HONEY_BOTTLE;
+            case "ranks", "rankperks" -> Material.DIAMOND;
             case "auction" -> Material.ANVIL;
             case "mail" -> Material.CHEST_MINECART;
             case "quests" -> Material.WRITABLE_BOOK;
@@ -151,9 +170,9 @@ public final class Actions {
             case "casino" -> Material.GOLD_NUGGET;
             case "open" -> Material.BOOK;
             case "spawn" -> Material.END_CRYSTAL;
-            case "hub", "world" -> Material.ENDER_EYE;
+            case "hub", "world", "rtp" -> Material.ENDER_EYE;
             case "connect", "server" -> Material.ENDER_PEARL;
-            case "kit" -> Material.CHEST;
+            case "kit", "kits" -> Material.CHEST;
             case "boosters" -> Material.EXPERIENCE_BOTTLE;
             case "jobs", "job" -> Material.IRON_PICKAXE;
             default -> Material.PAPER;
@@ -252,14 +271,111 @@ public final class Actions {
     /** В мир по имени (без учёта регистра), на его точку появления. / To a world by name (any case), at its spawn point. */
     static void goWorld(IBEconomy plugin, Player player, String name) {
         String wanted = name == null ? "" : name.trim();
+        // 1.5.4: world:anarchy_hub 5 — постоять 5 секунд: не сбежать из боя / stand still for 5 seconds: no escape from a fight
+        java.util.regex.Matcher wait = java.util.regex.Pattern.compile("^(.+?)\\s+(\\d+)$").matcher(wanted);
+        if (wait.matches() && world(wanted) == null) {
+            int seconds = Math.min(60, Integer.parseInt(wait.group(2)));
+            org.bukkit.Location start = player.getLocation();
+            double health = player.getHealth();
+            plugin.lang().send(player, "privat-home-wait", "%seconds%", String.valueOf(seconds));
+            plugin.tasks().playerLater(player, () -> {
+                if (!player.isOnline() || player.isDead()) {
+                    return;
+                }
+                org.bukkit.Location now = player.getLocation();
+                if (now.getWorld() != start.getWorld() || now.distanceSquared(start) > 1.0 || player.getHealth() < health) {
+                    plugin.lang().send(player, "privat-home-cancelled");
+                } else {
+                    goWorld(plugin, player, wait.group(1));
+                }
+            }, Math.max(1L, seconds * 20L));
+            return;
+        }
         for (org.bukkit.World world : Bukkit.getWorlds()) {
             if (world.getName().equalsIgnoreCase(wanted)) {
                 teleport(player, world.getSpawnLocation());
                 return;
             }
         }
+        if (wanted.contains("|")) {
+            // 1.5.4: world:anarchy_hub|anarchy — первый мир, который есть на сервере / the first world this server has
+            for (String one : wanted.split("\\|")) {
+                if (world(one) != null) {
+                    goWorld(plugin, player, one);
+                    return;
+                }
+            }
+        }
         plugin.lang().send(player, "world-not-found", "%world%", wanted,
                 "%worlds%", String.join(", ", Bukkit.getWorlds().stream().map(org.bukkit.World::getName).toList()));
+    }
+
+    private static org.bukkit.World world(String name) {
+        for (org.bukkit.World world : Bukkit.getWorlds()) {
+            if (world.getName().equalsIgnoreCase(name.trim())) {
+                return world;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 1.5.4: rtp:anarchy_hub>anarchy — из хаба карты случайная точка на самой карте; на любой другой карте — обычный /rtp.
+     * Пары через запятую. BetterRTP и CMI умеют отправить сразу на другую карту; с другим плагином — сначала на карту, потом /rtp.
+     * 1.5.4: rtp:anarchy_hub>anarchy — from the map's hub to a random place of the map itself; on any other map a plain /rtp.
+     * Pairs are split by a comma. BetterRTP and CMI can send to another map at once; with any other plugin — the map first, then /rtp.
+     */
+    static void rtp(IBEconomy plugin, Player player, String rest) {
+        CustomMenus menus = plugin.extras().customMenus();
+        List<String> plain = List.of("[player] rtp");
+        String here = player.getWorld().getName();
+        org.bukkit.World to = null;
+        for (String pair : rest.split(",")) {
+            String[] ends = pair.split(">", 2);
+            if (ends.length == 2 && ends[0].trim().equalsIgnoreCase(here)) {
+                to = world(ends[1]);
+                break;
+            }
+        }
+        if (to == null || to == player.getWorld()) {
+            menus.run(player, plain, null);
+            return;
+        }
+        String target = to.getName();
+        if (plugin.getServer().getPluginManager().isPluginEnabled("BetterRTP")) {
+            if (betterOverride(plugin, here)) {
+                menus.run(player, plain, null); // BetterRTP сам знает, куда / BetterRTP already knows where
+            } else if (player.hasPermission("betterrtp.world." + target) && player.hasPermission("betterrtp.world")) {
+                menus.run(player, List.of("[player] betterrtp world " + target), null);
+            } else {
+                menus.run(player, List.of("[console] betterrtp player " + player.getName() + " " + target), null);
+            }
+        } else if (plugin.getServer().getPluginManager().isPluginEnabled("CMI")) {
+            menus.run(player, List.of("[console] cmi rt " + player.getName() + " " + target), null);
+        } else {
+            teleport(player, to.getSpawnLocation());
+            plugin.tasks().playerLater(player, () -> {
+                if (player.isOnline() && player.getWorld().getName().equals(target)) {
+                    menus.run(player, plain, null);
+                }
+            }, 20L);
+        }
+    }
+
+    /** Есть ли в BetterRTP своя строка Overrides для этого мира. / Whether BetterRTP has its own Overrides line for this world. */
+    private static boolean betterOverride(IBEconomy plugin, String from) {
+        java.io.File file = new java.io.File(plugin.getDataFolder().getParentFile(), "BetterRTP/config.yml");
+        if (!file.isFile()) {
+            return false;
+        }
+        for (java.util.Map<?, ?> line : org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getMapList("Overrides")) {
+            for (java.util.Map.Entry<?, ?> entry : line.entrySet()) {
+                if (from.equalsIgnoreCase(String.valueOf(entry.getKey())) && world(String.valueOf(entry.getValue())) != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -328,6 +444,20 @@ public final class Actions {
                     plugin.lang().send(player, "feature-disabled");
                 }
             }
+            case "stickers" -> extras.stickers().open(player);
+            case "storage" -> extras.storages().open(player, 1);
+            case "smith" -> extras.smith().open(player);
+            case "helper" -> extras.helpers().open(player, rest); // helper — все, helper:miner — один / helper — all of them, helper:miner — one
+            case "tops" -> { // tops, tops:kills, tops:kills:week
+                String[] parts = rest == null ? new String[0] : rest.toLowerCase(java.util.Locale.ROOT).split(":");
+                extras.topsMenu().open(player, parts.length > 0 ? parts[0] : null, parts.length > 1 ? parts[1] : null, null);
+            }
+            case "drinks" -> extras.drinks().open(player);
+            case "buyer" -> extras.buyer().open(player, rest); // buyer, buyer:put, buyer:auto, buyer:<категория> / <category>
+            case "kits" -> extras.joinKits().open(player);
+            case "ranks" -> extras.ranks().open(player);
+            case "rankperks" -> extras.ranks().settings(player);
+            case "store" -> extras.serverShop().open(player, rest); // 1.5.4: store, store:<категория> / store, store:<category>
             case "auction" -> {
                 if (extras.auction().enabled()) {
                     if (rest != null && !rest.isBlank()) {
@@ -436,6 +566,7 @@ public final class Actions {
                     goWorld(plugin, player, world);
                 }
             }
+            case "rtp" -> rtp(plugin, player, rest);
             case "world" -> goWorld(plugin, player, rest);
             case "connect", "server" -> connect(plugin, player, rest);
             case "kit" -> plugin.extras().joinKits().claim(player, rest);

@@ -99,12 +99,15 @@ public final class Auction extends Feature implements Listener {
     private final Map<UUID, View> views = new ConcurrentHashMap<>();
     private long nextId = 1;
     private boolean loaded;
+    /** 1.5.4: свои продажи и покупки. / Own sales and purchases. */
+    private final SaleLog sales;
     /** 1.5.0: история цен. / Price history. */
     private final PriceHistory history;
 
     public Auction(IBEconomy plugin) {
         super(plugin);
         this.history = new PriceHistory(plugin, this);
+        this.sales = new SaleLog(plugin);
     }
 
     @Override
@@ -473,11 +476,11 @@ public final class Auction extends Feature implements Listener {
     }
 
     int limit(Player player, boolean donate) {
-        return (int) ladderValue(ladder(this.conf(donate).getConfigurationSection("limits")), player::hasPermission, true, 5);
+        return this.plugin.extras().ranks().most(player, (int) ladderValue(ladder(this.conf(donate).getConfigurationSection("limits")), player::hasPermission, true, 5), Ranks.Rank::lots);
     }
 
     double tax(Player player, boolean donate) {
-        return ladderValue(ladder(this.conf(donate).getConfigurationSection("tax")), player::hasPermission, false, 5);
+        return this.plugin.extras().ranks().tax(player, ladderValue(ladder(this.conf(donate).getConfigurationSection("tax")), player::hasPermission, false, 5));
     }
 
     /** Налог продавца, когда его нет в сети (по сохранённому при выставлении). / Tax for an offline seller. */
@@ -604,7 +607,7 @@ public final class Auction extends Feature implements Listener {
 
     List<String> complete(CommandSender sender, String[] args, boolean donate) {
         if (args.length == 1) {
-            List<String> out = new ArrayList<>(donate ? List.of("sell", "player", "search", "my", "mail") : List.of("sell", "bid", "player", "search", "my", "mail", "prices"));
+            List<String> out = new ArrayList<>(donate ? List.of("sell", "sellinv", "player", "search", "my", "sales", "mail") : List.of("sell", "sellinv", "bid", "player", "search", "my", "sales", "mail", "prices"));
             if (sender.hasPermission("ibeconomy.auction.admin")) {
                 out.add("admin");
             }
@@ -650,7 +653,7 @@ public final class Auction extends Feature implements Listener {
         String group = this.plugin.service().groupOf(player.getUniqueId());
         // /ah anarchy — аукцион карты Анархия (из хаба тоже): смотреть, покупать, ставить
         // /ah anarchy — the Anarchy auction (from the hub too): browse, buy, bid
-        String asMap = args.length == 1 && !List.of("sell", "bid", "auction", "player", "search", "my", "mail", "prices", "history", "help", "?").contains(sub)
+        String asMap = args.length == 1 && !List.of("sell", "bid", "auction", "player", "search", "my", "mail", "prices", "history", "sales", "sellinv", "help", "?").contains(sub)
                 ? MapPick.resolve(this.plugin, args[0]) : null;
         if (asMap != null) {
             this.openMap(player, asMap, donate);
@@ -670,6 +673,8 @@ public final class Auction extends Feature implements Listener {
         }
         switch (sub) {
             case "sell" -> this.sell(player, label, args, false);
+            case "sellinv" -> this.sellInventory(player, label, args);
+            case "sales" -> this.sales.open(player, this::myLots);
             case "bid", "auction" -> this.sell(player, label, args, true);
             case "prices", "history" -> this.history.open(player, group, args.length > 1
                     ? String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)).toLowerCase(Locale.ROOT) : "", 0);
@@ -782,18 +787,62 @@ public final class Auction extends Feature implements Listener {
         } else {
             hand.setAmount(hand.getAmount() - amount);
         }
+        this.put(player, currency, price, bid, donate, lotItem, true);
+    }
+
+    /** Одна цена за каждую стопку инвентаря: /ah sellinv <цена> [all]. / One price for every stack of the inventory. */
+    private void sellInventory(Player player, String label, String[] args) {
+        boolean donate = this.view(player).donate;
+        BigDecimal wanted = args.length < 2 ? null : Money.parse(args[1]);
+        Currency currency = this.currencies(donate).get(0);
+        if (this.blocked(player)) {
+            return;
+        }
+        if (wanted == null || wanted.signum() <= 0) {
+            this.send(player, "ah-sellinv-usage", "%label%", label);
+            return;
+        }
+        BigDecimal price = currency.scale(wanted);
+        BigDecimal min = this.priceLimit(currency, "min");
+        BigDecimal max = this.priceLimit(currency, "max");
+        if (min.signum() > 0 && price.compareTo(min) < 0 || max.signum() > 0 && price.compareTo(max) > 0) {
+            this.send(player, "ah-price-range", "%min%", currency.format(min), "%max%", max.signum() > 0 ? currency.format(max) : "∞");
+            return;
+        }
+        long free = this.limit(player, donate) - this.activeLots(player.getUniqueId(), donate);
+        int listed = 0;
+        int left = 0;
+        // без all панель быстрого доступа остаётся у игрока / without "all" the hotbar stays with the player
+        for (int slot = args.length > 2 && args[2].equalsIgnoreCase("all") ? 0 : 9; slot < 36; slot++) {
+            ItemStack item = player.getInventory().getItem(slot);
+            if (item == null || item.getType() == Material.AIR) {
+                continue;
+            }
+            if (this.blacklisted(item) || listed >= free) {
+                left++;
+                continue;
+            }
+            player.getInventory().setItem(slot, null);
+            this.put(player, currency, price, false, donate, item.clone(), false);
+            listed++;
+        }
+        if (listed == 0) {
+            this.send(player, free <= 0 ? "ah-limit" : "sell-nothing", "%limit%", String.valueOf(this.limit(player, donate)));
+            return;
+        }
+        this.send(player, "ah-sellinv-done", "%count%", String.valueOf(listed), "%price%", currency.format(price), "%left%", String.valueOf(left));
+    }
+
+    /** Выставить вещь, которую уже забрали у игрока. / Put up an item already taken from the player. */
+    private void put(Player player, Currency currency, BigDecimal price, boolean bid, boolean donate, ItemStack lotItem, boolean tell) {
         String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
         String map = this.plugin.service().groupOf(player.getUniqueId());
         double tax = this.tax(player, donate);
-        BigDecimal fee = percent(price, BigDecimal.valueOf(this.conf(donate).getDouble("listing-fee-percent", 0)));
-        fee = currency.scale(fee);
-        BigDecimal finalPrice = price;
-        Currency finalCurrency = currency;
-        BigDecimal finalFee = fee;
+        BigDecimal fee = currency.scale(percent(price, BigDecimal.valueOf(this.conf(donate).getDouble("listing-fee-percent", 0))));
         this.plugin.tasks().async(() -> {
-            if (finalFee.signum() > 0) {
-                if (!this.accounts().withdraw(player.getUniqueId(), finalCurrency, group, finalFee, TxType.AUCTION_FEE, player.getName(), null, "auction fee").success()) {
-                    this.send(player, "ah-no-fee", "%fee%", finalCurrency.format(finalFee));
+            if (fee.signum() > 0) {
+                if (!this.accounts().withdraw(player.getUniqueId(), currency, group, fee, TxType.AUCTION_FEE, player.getName(), null, "auction fee").success()) {
+                    this.send(player, "ah-no-fee", "%fee%", currency.format(fee));
                     this.giveBack(player, map, lotItem, "ah-reason-returned");
                     return;
                 }
@@ -804,27 +853,29 @@ public final class Auction extends Feature implements Listener {
             lot.seller = player.getUniqueId();
             lot.sellerName = player.getName();
             lot.group = map;
-            lot.currency = finalCurrency.id();
-            lot.price = finalPrice;
+            lot.currency = currency.id();
+            lot.price = price;
             lot.bid = bid;
             lot.item = Signs.encode(lotItem);
             lot.created = System.currentTimeMillis();
             lot.until = lot.created + this.durationMillis(bid, donate);
             if (!this.lots.add(String.valueOf(lot.id), lot)) {
                 // база сети недоступна: вещь и сбор возвращаются / the network database is unavailable: the item and the fee come back
-                if (finalFee.signum() > 0) {
-                    this.accounts().deposit(player.getUniqueId(), finalCurrency, group, finalFee, TxType.AUCTION_REFUND, "auction", null, "auction fee back");
+                if (fee.signum() > 0) {
+                    this.accounts().deposit(player.getUniqueId(), currency, group, fee, TxType.AUCTION_REFUND, "auction", null, "auction fee back");
                 }
                 this.giveBack(player, map, lotItem, "ah-reason-returned");
                 this.send(player, "network-busy");
                 return;
             }
-            this.treasury().collect("auction", finalCurrency, group, finalFee, "listing fee");
-            this.send(player, bid ? "ah-listed-bid" : "ah-listed", "%item%", itemName(lotItem), "%amount%", String.valueOf(lotItem.getAmount()),
-                    "%price%", finalCurrency.format(finalPrice), "%time%", duration(lot.until - lot.created));
-            this.plugin.audit(player.getName() + " listed #" + lot.id + " " + lotItem.getType() + "x" + lotItem.getAmount() + " for " + finalPrice.toPlainString()
-                    + " " + finalCurrency.id() + (bid ? " (bid)" : "") + " on " + map);
-            this.announce(lot, lotItem, finalCurrency);
+            this.treasury().collect("auction", currency, group, fee, "listing fee");
+            if (tell) {
+                this.send(player, bid ? "ah-listed-bid" : "ah-listed", "%item%", itemName(lotItem), "%amount%", String.valueOf(lotItem.getAmount()),
+                    "%price%", currency.format(price), "%time%", duration(lot.until - lot.created));
+            }
+            this.plugin.audit(player.getName() + " listed #" + lot.id + " " + lotItem.getType() + "x" + lotItem.getAmount() + " for " + price.toPlainString()
+                    + " " + currency.id() + (bid ? " (bid)" : "") + " on " + map);
+            this.announce(lot, lotItem, currency);
         });
     }
 
@@ -1127,7 +1178,7 @@ public final class Auction extends Feature implements Listener {
                     List.of(this.plugin.lang().get(player, "ah-market-lore").split("\n"))), click -> this.plugin.extras().market().openMap(click.player(), this.viewGroup(click.player())));
         }
         // 1.5.2: из аукциона в донатный маркет и обратно / from the auction to the donation market and back
-        if (view.donate ? this.enabled : this.donation().open()) {
+        if ((view.donate ? this.enabled : this.donation().open()) && this.mapAllowed(group, !view.donate)) { // 1.5.4: выключен на карте — нет и кнопки / off on the map — no button
             menu.set(7, Menu.item(view.donate ? Material.ANVIL : Material.AMETHYST_CLUSTER, this.plugin.lang().get(player, view.donate ? "dm-to-auction" : "dm-button"),
                     List.of(this.plugin.lang().get(player, view.donate ? "dm-to-auction-lore" : "dm-button-lore").split("\n"))),
                     click -> this.openMap(click.player(), group, !view.donate));
@@ -1234,6 +1285,8 @@ public final class Auction extends Feature implements Listener {
                 });
         menu.set(8, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "ah-close"), List.of()), click -> click.player().closeInventory());
         menu.set(45, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-back"), List.of()), click -> this.browse(click.player()));
+        menu.set(49, new Look(this.plugin, player).gap().text("sl-lore").click("look-open").on(Material.WRITABLE_BOOK, this.plugin.lang().get(player, "sl-name")),
+                click -> this.sales.open(click.player(), this::myLots));
         menu.set(51, Menu.item(Material.CHEST_MINECART, this.plugin.lang().get(player, "ah-mailbox"),
                 List.of(this.plugin.lang().get(player, "ah-mailbox-lore", "%count%", String.valueOf(this.mailOf(player.getUniqueId()).size())))),
                 click -> this.mailbox(click.player()));
@@ -1290,6 +1343,7 @@ public final class Auction extends Feature implements Listener {
         }
         ItemStack item = Signs.decode(lot.item);
         this.paySeller(lot, currency, lot.price, player.getName(), item);
+        this.sales.add(player.getUniqueId(), false, item, lot.price, currency, lot.sellerName, lot.group);
         this.giveBack(player, lot.group, item, "ah-reason-bought");
         this.send(player, "ah-bought", "%item%", item == null ? "?" : itemName(item), "%amount%", item == null ? "1" : String.valueOf(item.getAmount()),
                 "%price%", currency.format(lot.price));
@@ -1316,6 +1370,7 @@ public final class Auction extends Feature implements Listener {
                     "%price%", currency.format(net), "%tax%", currency.format(tax));
         }
         this.history.add(lot.group, currency.id(), item, amount);
+        this.sales.add(lot.seller, true, item, net, currency, buyer, lot.group);
         this.progress(lot.seller, "auction-sell", 1);
         String statGroup = lot.group;
         this.plugin.tasks().async(() -> PlayerStats.add(this.plugin, this.donate(lot) ? "dmarket" : "auction", lot.seller, statGroup)); // топ продавцов карты / the map's seller top
@@ -1834,6 +1889,7 @@ public final class Auction extends Feature implements Listener {
             if (lot.bid && lot.bidder != null) {
                 // торги закончились: предмет — победителю, деньги (уже снятые) — продавцу / ended: item to the winner, money to the seller
                 this.paySeller(lot, currency, lot.price, lot.bidderName, item);
+                this.sales.add(lot.bidder, false, item, lot.price, currency, lot.sellerName, lot.group);
                 this.addMail(lot.bidder, lot.group, Signs.encode(item), lot.sellerName, "ah-reason-won");
                 this.tell(lot.bidder, "ah-won", "%item%", item == null ? "?" : itemName(item), "%price%", currency.format(lot.price),
                         "%map%", this.plugin.groupDisplayName(lot.group));

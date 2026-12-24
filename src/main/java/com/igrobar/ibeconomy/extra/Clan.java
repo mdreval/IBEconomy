@@ -34,6 +34,8 @@ final class Clan {
         final Map<String, BigDecimal> given = new ConcurrentHashMap<>();
         /** Когда следующий взнос на карте. / When the next fee is due on a map. */
         final Map<String, Long> fee = new ConcurrentHashMap<>();
+        /** 1.5.4: до какого времени молчит в чате клана. / Muted in the clan chat until. */
+        long muted;
     }
 
     String id;
@@ -43,6 +45,8 @@ final class Clan {
     String style = "";
     String icon = "";
     String desc = "";
+    /** 1.5.4: правила клана, строки через «;». / The clan rules, lines split by ";". */
+    String rules = "";
     /** open | request | invite. */
     String join = "request";
     UUID leader;
@@ -137,7 +141,7 @@ final class Clan {
     }
 
     static String write(Clan clan) {
-        List<Object> out = new ArrayList<>(List.of("name", clan.name, "tag", clan.tag, "style", clan.style, "icon", clan.icon, "desc", clan.desc,
+        List<Object> out = new ArrayList<>(List.of("name", clan.name, "tag", clan.tag, "style", clan.style, "icon", clan.icon, "desc", clan.desc, "rules", clan.rules,
                 "join", clan.join, "leader", clan.leader, "created", clan.created, "xp", clan.xp, "ff", clan.friendlyFire, "frozen", clan.frozen,
                 "percent", clan.percent));
         out.addAll(List.of("owned", String.join(",", clan.owned), "fees", amounts(clan.fees), "limits", amounts(clan.limits)));
@@ -159,7 +163,7 @@ final class Clan {
             List<String> fee = new ArrayList<>();
             m.fee.forEach((group, at) -> fee.add(group + ">" + at));
             out.addAll(List.of("m." + uuid, String.join(";", m.role, m.name, String.valueOf(m.joined), String.valueOf(m.seen), String.valueOf(m.xp), m.xpDay,
-                    String.valueOf(m.xpToday), m.tookDay, amounts(m.took), amounts(m.given), String.join(",", fee))));
+                    String.valueOf(m.xpToday), m.tookDay, amounts(m.took), amounts(m.given), String.join(",", fee), String.valueOf(m.muted))));
         });
         return Fields.write(out.toArray());
     }
@@ -174,6 +178,7 @@ final class Clan {
             clan.style = f.get("style", "");
             clan.icon = f.get("icon", "");
             clan.desc = f.get("desc", "");
+            clan.rules = f.get("rules", "");
             clan.join = f.get("join", "request");
             clan.leader = f.uuid("leader");
             clan.created = f.number("created");
@@ -227,6 +232,7 @@ final class Clan {
                                 m.fee.put(part.substring(0, cut), Long.parseLong(part.substring(cut + 1)));
                             }
                         }
+                        m.muted = p.length > 11 && !p[11].isBlank() ? Long.parseLong(p[11]) : 0;
                         clan.members.put(UUID.fromString(rest), m);
                     }
                     default -> {

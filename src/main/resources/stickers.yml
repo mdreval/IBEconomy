@@ -1,0 +1,184 @@
+# ============================================================================
+#  IB Economy 1.5.4 — стикеры / stickers                (game/stickers.yml)
+# ============================================================================
+#  Стикер — слово после ника: «Steve Дракон». /stickers — меню (кнопка, голограмма и NPC: действие stickers), /stickers off — снять.
+#  Игрок покупает НАБОР один раз и ставит из него любой стикер, когда угодно меняет. Редкость — это цвет слова.
+#  У кого привилегия с фишкой free-stickers (game/ranks.yml), тому открыты все наборы.
+#  /stickers give <игрок> <набор|all> — подарить набор (для кейсов, доната, наград).
+#
+#  A sticker is a word after the nick: "Steve Dragon". /stickers — the menu (a button, a hologram, an NPC: the action stickers), /stickers off.
+#  A player buys a PACK once and puts on any sticker of it, changing it at any time. The rarity is the colour of the word.
+#  /stickers give <player> <pack|all> — give a pack (for cases, donations, rewards).
+#
+#  КУДА ВСТАВИТЬ, чтобы стикер было видно / WHERE TO PUT IT to be seen
+#   Чат CMI   — CMI/Settings/Chat.yml, строка формата: после {displayName} допишите %ibeco_sticker%
+#   Чат LPC   — LPC/config.yml, chat-format: после {name} допишите %ibeco_sticker%
+#   TAB (список игроков и над головой) — TAB/groups.yml:  tabsuffix: "%rel_ibeco_sticker%"   tagsuffix: "%rel_ibeco_sticker%"
+#   %ibeco_sticker% — на языке сервера, %rel_ibeco_sticker% — на языке того, кто смотрит (только TAB). Нет стикера — пусто.
+#   Нужен PlaceholderAPI. / PlaceholderAPI is needed. %ibeco_sticker% — in the server language, %rel_ibeco_sticker% — in the viewer's (TAB only).
+#
+#  Свой набор: скопируйте любой, дайте другое название. Стикер — ваш текст ("Мой стикер") или {t:ключ} из lang (на 10 языках).
+#  Your own pack: copy any, rename it. A sticker is your text ("My sticker") or {t:key} from lang (in 10 languages).
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: stickers
+aliases: [sticker]
+disabled-maps: []
+
+# Как стикер выглядит в плейсхолдере: здесь пробел перед ним. / How the sticker looks in the placeholder: a space before it.
+format: " %sticker%"
+
+# Редкости: цвет слова. / Rarities: the colour of the word.
+rarities:
+  common: "&7"
+  uncommon: "&b"
+  rare: "&a"
+  epic: "&e"
+  legendary: "&6"
+
+packs:
+  heroes:
+    name: "{t:stp-heroes}"
+    color: "&b"
+    icon: SHIELD
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-heroes-1}", "{t:st-heroes-2}", "{t:st-heroes-3}", "{t:st-heroes-4}", "{t:st-heroes-5}", "{t:st-heroes-6}", "{t:st-heroes-7}", "{t:st-heroes-8}"]
+      uncommon: ["{t:st-heroes-9}", "{t:st-heroes-10}", "{t:st-heroes-11}", "{t:st-heroes-12}", "{t:st-heroes-13}"]
+      rare: ["{t:st-heroes-14}", "{t:st-heroes-15}", "{t:st-heroes-16}", "{t:st-heroes-17}"]
+      epic: ["{t:st-heroes-18}", "{t:st-heroes-19}"]
+      legendary: ["{t:st-heroes-20}"]
+  villains:
+    name: "{t:stp-villains}"
+    color: "&5"
+    icon: WITHER_SKELETON_SKULL
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-villains-1}", "{t:st-villains-2}", "{t:st-villains-3}", "{t:st-villains-4}", "{t:st-villains-5}", "{t:st-villains-6}", "{t:st-villains-7}", "{t:st-villains-8}"]
+      uncommon: ["{t:st-villains-9}", "{t:st-villains-10}", "{t:st-villains-11}", "{t:st-villains-12}", "{t:st-villains-13}"]
+      rare: ["{t:st-villains-14}", "{t:st-villains-15}", "{t:st-villains-16}", "{t:st-villains-17}"]
+      epic: ["{t:st-villains-18}", "{t:st-villains-19}"]
+      legendary: ["{t:st-villains-20}"]
+  magic:
+    name: "{t:stp-magic}"
+    color: "&d"
+    icon: ENCHANTING_TABLE
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-magic-1}", "{t:st-magic-2}", "{t:st-magic-3}", "{t:st-magic-4}", "{t:st-magic-5}", "{t:st-magic-6}", "{t:st-magic-7}", "{t:st-magic-8}"]
+      uncommon: ["{t:st-magic-9}", "{t:st-magic-10}", "{t:st-magic-11}", "{t:st-magic-12}", "{t:st-magic-13}"]
+      rare: ["{t:st-magic-14}", "{t:st-magic-15}", "{t:st-magic-16}", "{t:st-magic-17}"]
+      epic: ["{t:st-magic-18}", "{t:st-magic-19}"]
+      legendary: ["{t:st-magic-20}"]
+  war:
+    name: "{t:stp-war}"
+    color: "&c"
+    icon: IRON_SWORD
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-war-1}", "{t:st-war-2}", "{t:st-war-3}", "{t:st-war-4}", "{t:st-war-5}", "{t:st-war-6}", "{t:st-war-7}", "{t:st-war-8}"]
+      uncommon: ["{t:st-war-9}", "{t:st-war-10}", "{t:st-war-11}", "{t:st-war-12}", "{t:st-war-13}"]
+      rare: ["{t:st-war-14}", "{t:st-war-15}", "{t:st-war-16}", "{t:st-war-17}"]
+      epic: ["{t:st-war-18}", "{t:st-war-19}"]
+      legendary: ["{t:st-war-20}"]
+  love:
+    name: "{t:stp-love}"
+    color: "&c"
+    icon: POPPY
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-love-1}", "{t:st-love-2}", "{t:st-love-3}", "{t:st-love-4}", "{t:st-love-5}", "{t:st-love-6}", "{t:st-love-7}", "{t:st-love-8}"]
+      uncommon: ["{t:st-love-9}", "{t:st-love-10}", "{t:st-love-11}", "{t:st-love-12}", "{t:st-love-13}"]
+      rare: ["{t:st-love-14}", "{t:st-love-15}", "{t:st-love-16}", "{t:st-love-17}"]
+      epic: ["{t:st-love-18}", "{t:st-love-19}"]
+      legendary: ["{t:st-love-20}"]
+  anime:
+    name: "{t:stp-anime}"
+    color: "&d"
+    icon: PINK_PETALS
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-anime-1}", "{t:st-anime-2}", "{t:st-anime-3}", "{t:st-anime-4}", "{t:st-anime-5}", "{t:st-anime-6}", "{t:st-anime-7}", "{t:st-anime-8}"]
+      uncommon: ["{t:st-anime-9}", "{t:st-anime-10}", "{t:st-anime-11}", "{t:st-anime-12}", "{t:st-anime-13}"]
+      rare: ["{t:st-anime-14}", "{t:st-anime-15}", "{t:st-anime-16}", "{t:st-anime-17}"]
+      epic: ["{t:st-anime-18}", "{t:st-anime-19}"]
+      legendary: ["{t:st-anime-20}"]
+  myths:
+    name: "{t:stp-myths}"
+    color: "&6"
+    icon: TRIDENT
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-myths-1}", "{t:st-myths-2}", "{t:st-myths-3}", "{t:st-myths-4}", "{t:st-myths-5}", "{t:st-myths-6}", "{t:st-myths-7}", "{t:st-myths-8}"]
+      uncommon: ["{t:st-myths-9}", "{t:st-myths-10}", "{t:st-myths-11}", "{t:st-myths-12}", "{t:st-myths-13}"]
+      rare: ["{t:st-myths-14}", "{t:st-myths-15}", "{t:st-myths-16}", "{t:st-myths-17}"]
+      epic: ["{t:st-myths-18}", "{t:st-myths-19}"]
+      legendary: ["{t:st-myths-20}"]
+  halloween:
+    name: "{t:stp-halloween}"
+    color: "&6"
+    icon: JACK_O_LANTERN
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-halloween-1}", "{t:st-halloween-2}", "{t:st-halloween-3}", "{t:st-halloween-4}", "{t:st-halloween-5}", "{t:st-halloween-6}", "{t:st-halloween-7}", "{t:st-halloween-8}"]
+      uncommon: ["{t:st-halloween-9}", "{t:st-halloween-10}", "{t:st-halloween-11}", "{t:st-halloween-12}", "{t:st-halloween-13}"]
+      rare: ["{t:st-halloween-14}", "{t:st-halloween-15}", "{t:st-halloween-16}", "{t:st-halloween-17}"]
+      epic: ["{t:st-halloween-18}", "{t:st-halloween-19}"]
+      legendary: ["{t:st-halloween-20}"]
+  winter:
+    name: "{t:stp-winter}"
+    color: "&b"
+    icon: SNOWBALL
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-winter-1}", "{t:st-winter-2}", "{t:st-winter-3}", "{t:st-winter-4}", "{t:st-winter-5}", "{t:st-winter-6}", "{t:st-winter-7}", "{t:st-winter-8}"]
+      uncommon: ["{t:st-winter-9}", "{t:st-winter-10}", "{t:st-winter-11}", "{t:st-winter-12}", "{t:st-winter-13}"]
+      rare: ["{t:st-winter-14}", "{t:st-winter-15}", "{t:st-winter-16}", "{t:st-winter-17}"]
+      epic: ["{t:st-winter-18}", "{t:st-winter-19}"]
+      legendary: ["{t:st-winter-20}"]
+  food:
+    name: "{t:stp-food}"
+    color: "&e"
+    icon: COOKED_BEEF
+    price: 6000
+    currency: ""
+    stickers:
+      common: ["{t:st-food-1}", "{t:st-food-2}", "{t:st-food-3}", "{t:st-food-4}", "{t:st-food-5}", "{t:st-food-6}", "{t:st-food-7}", "{t:st-food-8}"]
+      uncommon: ["{t:st-food-9}", "{t:st-food-10}", "{t:st-food-11}", "{t:st-food-12}", "{t:st-food-13}"]
+      rare: ["{t:st-food-14}", "{t:st-food-15}", "{t:st-food-16}", "{t:st-food-17}"]
+      epic: ["{t:st-food-18}", "{t:st-food-19}"]
+      legendary: ["{t:st-food-20}"]
+  gamer:
+    name: "{t:stp-gamer}"
+    color: "&a"
+    icon: REDSTONE
+    price: 6000
+    currency: ""
+    stickers:
+      common: ["{t:st-gamer-1}", "{t:st-gamer-2}", "{t:st-gamer-3}", "{t:st-gamer-4}", "{t:st-gamer-5}", "{t:st-gamer-6}", "{t:st-gamer-7}", "{t:st-gamer-8}"]
+      uncommon: ["{t:st-gamer-9}", "{t:st-gamer-10}", "{t:st-gamer-11}", "{t:st-gamer-12}", "{t:st-gamer-13}"]
+      rare: ["{t:st-gamer-14}", "{t:st-gamer-15}", "{t:st-gamer-16}", "{t:st-gamer-17}"]
+      epic: ["{t:st-gamer-18}", "{t:st-gamer-19}"]
+      legendary: ["{t:st-gamer-20}"]
+  science:
+    name: "{t:stp-science}"
+    color: "&a"
+    icon: BREWING_STAND
+    price: 80
+    currency: rubies
+    stickers:
+      common: ["{t:st-science-1}", "{t:st-science-2}", "{t:st-science-3}", "{t:st-science-4}", "{t:st-science-5}", "{t:st-science-6}", "{t:st-science-7}", "{t:st-science-8}"]
+      uncommon: ["{t:st-science-9}", "{t:st-science-10}", "{t:st-science-11}", "{t:st-science-12}", "{t:st-science-13}"]
+      rare: ["{t:st-science-14}", "{t:st-science-15}", "{t:st-science-16}", "{t:st-science-17}"]
+      epic: ["{t:st-science-18}", "{t:st-science-19}"]
+      legendary: ["{t:st-science-20}"]

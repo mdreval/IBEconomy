@@ -57,7 +57,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             java.util.Map.entry("toprewards", "♕"), java.util.Map.entry("halloffame", "✪"),
             java.util.Map.entry("orders", "✍"), java.util.Map.entry("market", "↗"), java.util.Map.entry("dmarket", "◆"), java.util.Map.entry("clan", "⚑"), java.util.Map.entry("privat-shop", "⛨"), java.util.Map.entry("findshop", "⌕"),
             java.util.Map.entry("achievements", "☆"), java.util.Map.entry("collections", "❖"), java.util.Map.entry("contracts", "⚖"),
-            java.util.Map.entry("liveauction", "♪"), java.util.Map.entry("mystats", "Σ"),
+            java.util.Map.entry("liveauction", "♪"), java.util.Map.entry("mystats", "Σ"), java.util.Map.entry("store", "⛏"),
             java.util.Map.entry("vote", "✔"), java.util.Map.entry("sellchest", "▣"), java.util.Map.entry("editor", "✎"));
 
     public MainMenu(IBEconomy plugin) {
@@ -106,7 +106,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         for (String key : List.of("bank", "deposits", "pay", "history", "shop", "auction", "quests", "pass", "casino", "top", "daily", "mail",
                 "realty", "exchange", "bounty", "lottery", "insurance", "account", "goals", "sell", "events", "mapmoney", "referral",
                 "traders", "halloffame", "orders", "market", "dmarket", "findshop", "sellchest", "vote",
-                "achievements", "collections", "contracts", "liveauction", "mystats", "clan", "privat-shop")) {
+                "achievements", "collections", "contracts", "liveauction", "mystats", "clan", "privat-shop", "store")) {
             list.add(new Button(key, false, key.equals("casino") ? "casino:menu" : key.equals("traders") ? "open:traders" : key, key.equals("pay") ? "pay {player} {amount}" : "",
                     key.equals("pay") ? List.of("player", "amount") : List.of(), "", "", "", "", SYMBOLS.getOrDefault(key, "")));
         }
@@ -121,7 +121,19 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         if (button.action().isBlank() || !this.config.getBoolean("hide-unavailable", true)) {
             return true;
         }
+        if (button.action().equalsIgnoreCase("dmarket")) {
+            // 1.5.4: на карте, где маркет выключен, нет и кнопки (в хабе она выбирает карту) / no button on a map with the market off (in the hub it picks a map)
+            String group = this.plugin.service().groupOf(player.getUniqueId());
+            if (this.realMap(group) && !this.plugin.extras().auction().mapAllowed(group, true)) {
+                return false;
+            }
+        }
         return available(this.plugin, button.action());
+    }
+
+    /** Кнопка «Главное меню» из config.yml: вместо неё — «Назад». / The Main menu button of config.yml: Back replaces it. */
+    private boolean leadsHome(Button button) {
+        return button.action().equalsIgnoreCase("open:main") || button.action().equalsIgnoreCase("open:" + this.config.getString("home-menu", ""));
     }
 
     /** Включена ли функция действия. / Whether the action's feature is on. */
@@ -132,6 +144,16 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         }
         return switch (Actions.base(action)) {
             case "shop" -> extras.shop().enabled();
+            case "store" -> extras.serverShop().enabled();
+            case "stickers" -> extras.stickers().enabled();
+            case "buyer" -> extras.buyer().enabled();
+            case "storage" -> extras.storages().enabled();
+            case "smith" -> extras.smith().enabled();
+            case "tops" -> extras.topsMenu().enabled();
+            case "helper" -> extras.helpers().enabled();
+            case "drinks" -> extras.drinks().enabled();
+            case "kits" -> extras.joinKits().enabled();
+            case "ranks", "rankperks" -> extras.ranks().enabled();
             case "orders" -> extras.orders().enabled();
             case "achievements" -> extras.achievements().enabled();
             case "collections" -> extras.collections().enabled();
@@ -192,6 +214,31 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         return text.equals(key) ? button.key() : text;
     }
 
+    /** 1.5.4: что делает кнопка: ml-<ключ> (mla-<ключ> у админа); своя кнопка админа — null. / What the button does; a custom button — null. */
+    private String about(Player player, Button button) {
+        for (String key : button.admin() ? List.of("mla-" + button.key()) : List.of("ml-" + button.key(), "ml-" + Actions.base(button.action()), "mp-lore-" + Actions.base(button.action()),
+                "cmx-lore-" + Actions.base(button.action()))) {
+            String text = this.plugin.lang().get(player, key);
+            if (!text.equals(key)) {
+                return text;
+            }
+        }
+        return null;
+    }
+
+    /** Подсказка кнопки: сайт, что это, что будет по клику. / A button's tooltip: the site, what it is, what a click does. */
+    private Look tooltip(Player player, Button button) {
+        Look look = new Look(this.plugin, player).gap();
+        String about = this.about(player, button);
+        if (about != null) {
+            look.raw(about);
+        }
+        if (!button.inputs().isEmpty() && button.action().isBlank()) {
+            return look.click("ml-to-chat", "%inputs%", String.join(", ", button.inputs().stream().map(key -> this.inputName(player, key)).toList()));
+        }
+        return look.click(button.action().isBlank() || button.action().equals("sell") ? "ml-run" : "look-open");
+    }
+
     Material icon(Button button) {
         Material fallback = button.action().isBlank() ? Material.PAPER : Actions.icon(button.action());
         return Menu.material(button.icon().isBlank() ? null : button.icon(), fallback);
@@ -216,10 +263,12 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
     // ------------------------------------------------------------------ home (1.4.4)
 
     /**
-     * Откуда игрок открыл меню функции: "menu" (/ibmenu), "admin", "custom:<меню> [аргументы]"; нет записи — командой.
-     * Where the player opened a feature menu from: "menu" (/ibmenu), "admin", "custom:<menu> [args]"; no entry — a command.
+     * 1.5.4: след окон игрока, сверху — предыдущее: "custom:<меню> [аргументы]", "menu" (/ibmenu), "admin", "store:<магазин>", "act:<действие>".
+     * «Назад» всегда открывает верхнее. Пусто — открыли командой, NPC или предметом.
+     * 1.5.4: the trail of the player's windows, the previous one on top. Back always opens the top one. Empty — opened by a command, an
+     * NPC or an item.
      */
-    private final java.util.Map<java.util.UUID, String> from = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<java.util.UUID, java.util.Deque<String>> trail = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Кнопка возврата: куда ведёт. / A way back: where it leads. */
     record Way(Material icon, String name, java.util.function.Consumer<Player> go) {
@@ -228,60 +277,108 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         }
     }
 
-    /** Запомнить, из какого меню открыли функцию. / Remember which menu a feature was opened from. */
+    /** Из окна where открывают следующее. / The next window is being opened from the window where. */
     void cameFrom(Player player, String where) {
-        this.from.put(player.getUniqueId(), where);
+        java.util.Deque<String> stack = this.trail.computeIfAbsent(player.getUniqueId(), uuid -> new java.util.concurrent.ConcurrentLinkedDeque<>());
+        this.arrived(player, where);
+        stack.push(where);
+        while (stack.size() > 20) {
+            stack.pollLast();
+        }
     }
+
+    /** Окно открылось: если оно уже было в следе, всё после него забывается. / A window opened: if it was in the trail, everything after it is forgotten. */
+    void arrived(Player player, String where) {
+        java.util.Deque<String> stack = this.trail.get(player.getUniqueId());
+        if (stack != null && stack.contains(where)) {
+            while (!stack.isEmpty() && !where.equals(stack.poll())) {
+                continue;
+            }
+        }
+    }
+
+    /** Есть куда вернуться. / There is a window to go back to. */
+    boolean hasBack(Player player) {
+        java.util.Deque<String> stack = this.trail.get(player.getUniqueId());
+        return stack != null && !stack.isEmpty();
+    }
+
+    void forget(Player player) {
+        this.trail.remove(player.getUniqueId());
+    }
+
+    /** Открыть предыдущее окно; некуда — меню этой карты, нет его — меню экономики. / Open the previous window; none — this map's menu, else the economy one. */
+    void back(Player player) {
+        java.util.Deque<String> stack = this.trail.get(player.getUniqueId());
+        CustomMenus custom = this.plugin.extras().customMenus();
+        for (String where = stack == null ? null : stack.poll(); where != null; where = stack.poll()) {
+            String rest = where.substring(where.indexOf(':') + 1);
+            if (where.equals("menu") || where.equals("admin") && this.adminAllowed(player)) {
+                this.open(player, where.equals("admin"));
+                return;
+            } else if (where.startsWith("custom:") && custom.enabled() && custom.exists(rest.split(" ", 2)[0])) {
+                custom.open(player, rest, false, false);
+                return;
+            } else if (where.startsWith("store:")) {
+                this.plugin.extras().serverShop().open(player, rest);
+                return;
+            } else if (where.startsWith("act:") && Actions.run(this.plugin, player, rest)) {
+                return;
+            }
+        }
+        String home = custom.homeFor(player);
+        if (home != null) {
+            custom.open(player, home, false, false);
+        } else {
+            this.open(player, false);
+        }
+    }
+
+    /** Свои команды окон: след не стирают. / Our own window commands keep the trail. */
+    private static final java.util.Set<String> INNER = java.util.Set.of("click", "run", "form", "answer", "back", "open", "chest", "section", "previous");
 
     /** Команда, набранная игроком, — уже не «из меню». / A command typed by the player isn't "from a menu" any more. */
     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
     public void onCommand(org.bukkit.event.player.PlayerCommandPreprocessEvent event) {
-        this.from.remove(event.getPlayer().getUniqueId());
+        String[] words = event.getMessage().substring(1).split(" ", 3);
+        if (words.length < 2 || !words[0].equalsIgnoreCase(this.label()) || !INNER.contains(words[1].toLowerCase(Locale.ROOT))) {
+            this.forget(event.getPlayer());
+        }
+    }
+
+    /** Клик в мире (предмет, NPC, голограмма): окна уже закрыты. / A click in the world: the windows are closed already. */
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onUse(org.bukkit.event.player.PlayerInteractEvent event) {
+        if (event.getAction() != org.bukkit.event.block.Action.PHYSICAL) {
+            this.forget(event.getPlayer());
+        }
+    }
+
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onEntity(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        this.forget(event.getPlayer());
     }
 
     @org.bukkit.event.EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
-        this.from.remove(event.getPlayer().getUniqueId());
+        this.forget(event.getPlayer());
         this.asked.remove(event.getPlayer().getUniqueId());
     }
 
     /**
-     * 1.5.1: кнопки возврата — сначала меню, откуда пришли, затем главное. admin — меню админа: только в раздел админа.
-     * 1.5.1: the ways back — first the menu the player came from, then the main one. admin — an admin menu: the admin section only.
+     * 1.5.4: одна кнопка — «Назад», в предыдущее окно. admin — меню админа: в раздел админа.
+     * 1.5.4: one button — Back, to the previous window. admin — an admin menu: to the admin section.
      */
     static List<Way> ways(IBEconomy plugin, Player player, boolean admin) {
         MainMenu menu = plugin.extras() == null ? null : plugin.extras().mainMenu();
         if (menu == null || !menu.enabled() || !menu.config.getBoolean("home-button", true)) {
             return List.of();
         }
-        String where = menu.from.getOrDefault(player.getUniqueId(), "");
-        if ((admin || where.equals("admin")) && menu.adminAllowed(player)) {
+        java.util.Deque<String> stack = menu.trail.get(player.getUniqueId());
+        if (admin && menu.adminAllowed(player) && (stack == null || !"admin".equals(stack.peek()))) {
             return List.of(new Way(Material.COMPASS, plugin.lang().get(player, "menu-home-admin"), p -> menu.open(p, true)));
         }
-        // 1.4.5: «Главное меню» — своё меню из menus/ (menu.home-menu, по умолчанию main), если оно есть.
-        // 1.4.5: "Main menu" is the custom menu from menus/ (menu.home-menu, main by default) when it exists.
-        CustomMenus custom = plugin.extras().customMenus();
-        boolean menus = custom != null && custom.enabled();
-        String main = menu.config.getString("home-menu", "main");
-        Way home = !menus || main == null || main.isBlank() || !custom.exists(main) ? null
-                : new Way(Material.COMPASS, plugin.lang().get(player, "menu-home"), p -> custom.open(p, main, false, false));
-        List<Way> ways = new ArrayList<>();
-        if (where.startsWith("custom:")) {
-            String back = where.substring(7);
-            String name = back.split(" ", 2)[0];
-            if (menus && custom.exists(name) && !(home != null && name.equalsIgnoreCase(main))) {
-                ways.add(new Way(Material.ARROW, plugin.lang().get(player, "menu-back"), p -> custom.open(p, back, false, false)));
-            }
-        } else {
-            ways.add(new Way(home == null ? Material.COMPASS : Material.ARROW, plugin.lang().get(player, home == null ? "menu-home" : "menu-home-economy"),
-                    p -> menu.open(p, false)));
-        }
-        if (home != null) {
-            ways.add(home);
-        } else if (ways.isEmpty()) {
-            ways.add(new Way(Material.COMPASS, plugin.lang().get(player, "menu-home"), p -> menu.open(p, false)));
-        }
-        return ways;
+        return List.of(new Way(Material.ARROW, plugin.lang().get(player, "menu-back"), menu::back));
     }
 
     static void go(IBEconomy plugin, Player player, Way way) {
@@ -317,7 +414,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             this.send(player, "no-permission");
             return;
         }
-        this.cameFrom(player, admin ? "admin" : "menu");
+        this.arrived(player, admin ? "admin" : "menu");
         this.plugin.tasks().async(() -> {
             String header = this.header(player);
             this.plugin.tasks().player(player, () -> {
@@ -492,7 +589,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
 
     /** Команда меню (для кнопки «Назад»). / The menu command (for the Back button). */
     String menuCommand() {
-        return this.label();
+        return this.label() + " previous";
     }
 
     /** Кнопка с командой игрока. / A button running a player command. */
@@ -727,17 +824,24 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         dialog.add("body", body);
         JsonArray actions = new JsonArray();
         for (Button button : this.buttons(admin)) {
-            if (!this.visible(player, button)) {
+            if (!this.visible(player, button) || this.leadsHome(button)) {
                 continue;
             }
             String color = button.color().isBlank() ? "" : com.igrobar.ibeconomy.util.Text.color(button.color());
-            String hint = button.inputs().isEmpty() ? null : this.plugin.lang().get(player, "menu-form-hint");
+            String about = this.about(player, button);
+            String form = button.inputs().isEmpty() ? null : this.plugin.lang().get(player, "menu-form-hint");
+            String hint = about == null ? form : form == null ? about : about + "\n" + form;
             actions.add(this.button(color + this.label(player, button), hint, runCommand(label + " click " + button.id()), width));
         }
         if (admin) {
-            actions.add(this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(label), width));
-        } else if (this.adminAllowed(player)) {
-            actions.add(this.button(this.plugin.lang().get(player, "menu-admin"), null, runCommand(label + " admin"), width));
+            actions.add(this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(label + " previous"), width));
+        } else {
+            if (this.adminAllowed(player)) {
+                actions.add(this.button(this.plugin.lang().get(player, "menu-admin"), null, runCommand(label + " section"), width));
+            }
+            if (this.hasBack(player) || this.plugin.extras().customMenus().homeFor(player) != null) {
+                actions.add(this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(label + " previous"), width));
+            }
         }
         dialog.add("actions", actions);
         dialog.addProperty("columns", Math.max(1, Math.min(4, this.config.getInt("columns", 2))));
@@ -772,7 +876,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
         yesAction.addProperty("type", "minecraft:dynamic/run_command");
         yesAction.addProperty("template", template.toString());
         dialog.add("yes", this.button(this.plugin.lang().get(player, "menu-confirm"), null, yesAction, 150));
-        dialog.add("no", this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(button.admin() ? label + " admin" : label), 150));
+        dialog.add("no", this.button(this.plugin.lang().get(player, "menu-back"), null, runCommand(label + " previous"), 150));
         return new GsonBuilder().disableHtmlEscaping().create().toJson(dialog);
     }
 
@@ -792,7 +896,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
     void chest(Player player, boolean admin, String header, int page) {
         List<Button> shown = new ArrayList<>();
         for (Button button : this.buttons(admin)) {
-            if (this.visible(player, button)) {
+            if (this.visible(player, button) && !this.leadsHome(button)) {
                 shown.add(button);
             }
         }
@@ -812,28 +916,28 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             Button button = onPage.get(i);
             int slot = (1 + i / 7) * 9 + 1 + i % 7;
             String color = button.color().isBlank() ? "§e" : com.igrobar.ibeconomy.util.Text.color(button.color());
-            List<String> buttonLore = button.inputs().isEmpty() || !button.action().isBlank() ? List.of()
-                    : List.of(this.plugin.lang().get(player, "menu-chat-hint"));
-            menu.set(slot, Menu.item(this.icon(button), color + this.label(player, button), buttonLore), click -> {
+            menu.set(slot, this.tooltip(player, button).on(this.icon(button), color + this.label(player, button)), click -> {
                 player.closeInventory();
                 this.plugin.tasks().player(player, () -> this.press(player, button, false));
             });
         }
         int last = (rows - 1) * 9;
         menu.set(last + 4, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "menu-close"), List.of()), click -> player.closeInventory());
-        if (admin) {
-            menu.set(last + 3, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.open(player, false));
-        } else if (this.adminAllowed(player)) {
-            menu.set(last + 5, Menu.item(Material.COMMAND_BLOCK, this.plugin.lang().get(player, "menu-admin"), List.of()),
-                    click -> this.open(player, true));
-        }
-        if (!admin) {
-            // 1.5.1: из меню экономики — в главное меню сервера / from the economy menu to the server main menu
-            for (Way way : ways(this.plugin, player, false)) {
-                if (way.icon() == Material.COMPASS && this.plugin.extras().customMenus().exists(this.config.getString("home-menu", "main"))) {
-                    menu.set(last + 3, way.item(), click -> go(this.plugin, click.player(), way));
+        // 1.5.4: «Назад» — в окно, откуда пришли / Back — to the window the player came from
+        if (this.hasBack(player) || admin || this.plugin.extras().customMenus().homeFor(player) != null) {
+            menu.set(last + 3, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> {
+                if (admin && !this.hasBack(click.player())) {
+                    this.open(click.player(), false);
+                } else {
+                    this.back(click.player());
                 }
-            }
+            });
+        }
+        if (!admin && this.adminAllowed(player)) {
+            menu.set(last + 5, new Look(this.plugin, player).gap().text("menu-admin-lore").click("look-open").on(Material.COMMAND_BLOCK, this.plugin.lang().get(player, "menu-admin")), click -> {
+                this.cameFrom(click.player(), "menu");
+                this.open(click.player(), true);
+            });
         }
         if (pages > 1) {
             // стрелки страниц по краям нижнего ряда / page arrows at the edges of the bottom row
@@ -927,16 +1031,33 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
     @Override
     public List<BaseCommand> commands() {
         MainMenu menu = this;
-        return List.of(new BaseCommand(this.plugin, this.commandName("ibmenu"), this.commandAliases(List.of()), "ibeconomy.menu") {
+        // 1.5.4: /ibm — меню карты, где стоит игрок; нет своего — меню экономики / the menu of the player's map; none — the economy menu
+        List<String> aliases = new ArrayList<>(this.commandAliases(List.of()));
+        if (aliases.stream().noneMatch(alias -> alias.equalsIgnoreCase("ibm")) && !this.plugin.extras().customMenus().exists("main")) {
+            aliases.add("ibm");
+        }
+        return List.of(new BaseCommand(this.plugin, this.commandName("ibmenu"), aliases, "ibeconomy.menu") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && label.toLowerCase(Locale.ROOT).endsWith("ibm")) {
+                    String map = menu.plugin.extras().customMenus().homeFor(player);
+                    if (map != null) {
+                        menu.plugin.extras().customMenus().open(player, map, false, false);
+                        return;
+                    }
+                }
                 String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
                 switch (sub) {
                     case "admin" -> menu.open(player, true);
+                    case "section" -> {
+                        menu.cameFrom(player, "menu");
+                        menu.open(player, true);
+                    }
+                    case "previous" -> menu.back(player);
                     case "form" -> {
                         // окно с полями из DialogScreens / a form window from DialogScreens
                         if (args.length < 2 || !DialogScreens.form(this.plugin, player, args[1].toLowerCase(Locale.ROOT))) {

@@ -23,14 +23,14 @@ public final class PluginFiles {
     private static final Map<String, String> FOLDERS = new LinkedHashMap<>();
 
     static {
-        put("shops", "prices.yml", "shop.yml", "traders.yml", "traders-templates.yml", "exchange-market.yml", "live-auction.yml");
+        put("shops", "prices.yml", "shop.yml", "traders.yml", "traders-templates.yml", "exchange-market.yml", "live-auction.yml", "server-shops.yml", "buyer.yml", "storage.yml", "smith.yml", "drinks.yml", "announce.yml");
         put("cases", "cases.yml", "cases-templates.yml");
         put("holograms", "holograms.yml", "holograms-templates.yml", "statues.yml");
-        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml");
+        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml");
         put("data", "auction-data.yml", "auction-prices.yml", "market-data.yml", "orders-data.yml", "shops.yml", "traders-state.yml",
                 "menus-prices.yml", "sell-chests.yml", "sell-volume.txt", "boosters.yml", "casino-slots.yml", "heads.yml",
                 "contracts-data.yml", "live-auction-data.yml", "gifts.yml", "clans-data.yml", "clans-vaults.yml", "clans-log.yml",
-                "clans-bases.yml", "clans-tasks.yml", "clans-wars.yml", "clans-points.yml", "clans-fame.yml");
+                "clans-bases.yml", "clans-tasks.yml", "clans-wars.yml", "clans-points.yml", "clans-fame.yml", "forests.yml");
         put("clans", "clans.yml");
     }
 
@@ -145,14 +145,23 @@ public final class PluginFiles {
                 config.yml       общие настройки, включить и выключить функции / general settings, features on and off
                 currencies/      валюты / currencies
                 lang/            тексты на 10 языках / texts in 10 languages
-                menus/           свои меню / custom menus
+                menus/           меню: main, hub, выбор сервера, anarchy, survival и свои / menus: main, hub, the server choice, anarchy, survival and yours
 
                 shops/           prices.yml (/sell), shop.yml (донат-магазин / donation shop), traders.yml, traders-templates.yml (NPC),
-                                 exchange-market.yml (/market), live-auction.yml (живые торги / live auction)
+                                 exchange-market.yml (/market), live-auction.yml (живые торги / live auction),
+                                 server-shops.yml (магазин по категориям /shop / the shop by category),
+                                 buyer.yml (скупщик /buyer: прокачка цены, автопродажа / the buyer: price upgrades, auto-sell),
+                                 storage.yml (личный склад / personal storage), smith.yml (кузнец / the smith),
+                                 drinks.yml (напитки / drinks), announce.yml (платные объявления / paid announcements)
                 cases/           cases-templates.yml (призы кейсов / case prizes), cases.yml (где стоят / where they stand)
                 clans/           clans.yml (кланы: цены, роли, уровни, теги / clans: prices, roles, levels, tags)
                 holograms/       holograms-templates.yml (вид / look), holograms.yml, statues.yml (где стоят / where they stand)
-                game/            kits.yml, achievements.yml, collections.yml, contracts.yml, goals.yml, mines.yml
+                game/            kits.yml, achievements.yml, collections.yml, contracts.yml, goals.yml, mines.yml,
+                                 big-tools.yml (инструменты 3×3 / 3×3 tools), ranks.yml (привилегии / privileges),
+                                 stickers.yml (стикеры / stickers),
+                                 zones.yml (шахта и лесопилка / the mine and the sawmill),
+                                 win-screen.yml (выигрыш на весь экран / wins on the whole screen), tops.yml (окно топов / the tops window),
+                                 quest-npcs.yml (квестовые жители и доверие / quest villagers and trust)
 
                 data/            данные плагина, руками не менять / plugin data, do not edit
                 data.db          база: балансы и история, не удалять / the database: balances and history, do not delete

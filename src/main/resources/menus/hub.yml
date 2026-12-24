@@ -1,9 +1,9 @@
 # ============================================================================
 #  IB Economy 1.4.5 — меню хаба / the hub menu  (/hubmenu, предмет-звезда в хабе / the star item in the hub)
-#  Кнопки миров — пример: [action] world:<имя мира> переносит на точку появления мира. Поменяйте имена под свои карты
-#  или поставьте свою команду: "[player] warp survival", "[player] server survival"...
-#  World buttons are an example: [action] world:<world name> moves to the world's spawn point. Change the names for your maps
-#  or use your own command: "[player] warp survival", "[player] server survival"...
+#  1.5.4: кнопки SURVIVAL и ANARCHY открывают выбор сервера: menus/survival-servers.yml и menus/anarchy-servers.yml. Сервер один и
+#  выбор не нужен — поставьте в кнопку "[action] world:<имя мира>".
+#  1.5.4: SURVIVAL and ANARCHY open the server choice: menus/survival-servers.yml and menus/anarchy-servers.yml. Only one server and
+#  no need to choose — put "[action] world:<world name>" into the button.
 #  Тексты {t:ключ} — из lang/<язык>.yml на языке игрока; можно писать и свой текст прямо здесь.
 #  {t:key} texts come from lang/<language>.yml in the player's language; you can also write your own text right here.
 # ============================================================================
@@ -34,43 +34,48 @@ items:
     lore: ["{t:cmx-your-balance}", "%ibeco_balances%", "", "{t:cmx-profile-hint}"]
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] history"]
-  # ---- миры: замените команды на свои / worlds: replace the commands with yours
-  survival:
+  # ---- карты / maps
+  # Это пример с сервера автора. Ваши карты называются иначе — поменяйте name и имя мира после world:. Такой карты нет — удалите её
+  # блок целиком (от "virus:" до следующей кнопки) или поставьте # в начале его строк. Потом /ibe reload.
+  # An example from the author's server. Your maps have other names — change name and the world after world:. No such map — delete the
+  # whole block (from "virus:" to the next button) or put # before its lines. Then /ibe reload.
+  virus:
     slot: 20
-    material: GRASS_BLOCK
-    name: "&2&lSURVIVAL"
-    lore: ["{t:cmx-go-world} Survival", "", "{t:cmx-click-go}"]
+    material: SLIME_BALL
+    name: "&a&lVIRUS"
+    lore: ["{t:cmx-go-world} Virus", "", "{t:cmx-click-go}"]
     actions:
-      any: ["[action] world:survival", "[sound] BLOCK_LEVER_CLICK", "[close]"]
-  anarchy:
+      any: ["[action] world:virus", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  old:
     slot: 21
+    material: OAK_LOG
+    name: "&6&lOLD"
+    lore: ["{t:cmx-go-world} Old", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[action] world:old", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  partygames:
+    slot: 22
+    material: CAKE
+    name: "&d&lPARTY GAMES"
+    lore: ["{t:cmx-lore-partygames}", "", "{t:cmx-click-go}"]
+    actions:
+      any: ["[player] pg join", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+  # Анархия и Выживание открывают выбор сервера: menus/anarchy-servers.yml, menus/survival-servers.yml / these open the server choice
+  anarchy:
+    slot: 23
     material: NETHERITE_SWORD
     hide-attributes: true
     name: "&c&lANARCHY"
-    lore: ["{t:cmx-go-world} Anarchy", "", "{t:cmx-click-go}"]
+    lore: ["{t:srv-lore-anarchy}", "", "{t:srv-lore-open}"]
     actions:
-      any: ["[action] world:anarchy", "[sound] BLOCK_LEVER_CLICK", "[close]"]
-  skyblock:
-    slot: 22
-    material: OAK_SAPLING
-    name: "&b&lSKYBLOCK"
-    lore: ["{t:cmx-go-world} SkyBlock", "", "{t:cmx-click-go}"]
-    actions:
-      any: ["[action] world:skyblock", "[sound] BLOCK_LEVER_CLICK", "[close]"]
-  creative:
-    slot: 23
-    material: BRICKS
-    name: "&e&lCREATIVE"
-    lore: ["{t:cmx-go-world} Creative", "", "{t:cmx-click-go}"]
-    actions:
-      any: ["[action] world:creative", "[sound] BLOCK_LEVER_CLICK", "[close]"]
-  minigames:
+      any: ["[sound] UI_BUTTON_CLICK", "[open] anarchy-servers"]
+  survival:
     slot: 24
-    material: CAKE
-    name: "&d&lMINI-GAMES"
-    lore: ["{t:cmx-lore-partygames}", "", "{t:cmx-click-go}"]
+    material: GRASS_BLOCK
+    name: "&2&lSURVIVAL"
+    lore: ["{t:srv-lore-survival}", "", "{t:srv-lore-open}"]
     actions:
-      any: ["[action] world:minigames", "[sound] BLOCK_LEVER_CLICK", "[close]"]
+      any: ["[sound] UI_BUTTON_CLICK", "[open] survival-servers"]
   daily:
     slot: 31
     feature: daily
@@ -79,23 +84,14 @@ items:
     lore: ["{t:cmx-streak}", "{t:cmx-next-reward}", "", "{t:cmx-click}"]
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] daily", "[refresh]"]
-  # ---- два меню: главное (menus/main.yml) и IB Economy (/ibmenu) / two menus: main and IB Economy
-  main-menu:
-    slot: 39
-    material: COMPASS
-    glow: true
-    name: "&e&l{t:cmx-main}"
-    lore: ["{t:cmx-lore-main}", "", "{t:cmx-click}"]
-    actions:
-      any: ["[sound] UI_BUTTON_CLICK", "[open] main"]
   close:
-    slot: 40
+    slot: 41
     material: BARRIER
     name: "&c&l{t:cmx-close}"
     actions:
       any: ["[close]", "[sound] BLOCK_CHEST_CLOSE"]
   ib-economy:
-    slot: 41
+    slot: 39
     material: GOLD_BLOCK
     name: "&6&l{t:cmx-classic}"
     lore: ["{t:cmx-lore-classic}", "", "{t:cmx-click}"]

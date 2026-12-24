@@ -295,6 +295,78 @@ presets:
     mode: action
     action: sell
     subtitle: ["{t:trader-sub-buyer}"]   # trader-sub-buyer: «Продать всё из инвентаря» / "Sell your inventory"
+  resource-buyer:
+    name: "{t:trader-preset-resource-buyer}"   # 1.5.4: окно скупщика /buyer / the buyer window
+    entity: VILLAGER
+    profession: MASON
+    villager-type: SAVANNA
+    mode: action
+    action: buyer:put   # сразу окно для вещей; buyer — меню с категориями / the window for items at once; buyer — the menu with categories
+    subtitle: ["{t:trader-sub-resource-buyer}"]
+  storekeeper:
+    name: "{t:trader-preset-storekeeper}"
+    entity: VILLAGER
+    profession: CARTOGRAPHER
+    villager-type: SNOW
+    mode: action
+    action: storage
+    subtitle: ["{t:trader-sub-storekeeper}"]
+  enchanter-smith:
+    name: "{t:trader-preset-enchanter-smith}"
+    entity: VILLAGER
+    profession: WEAPONSMITH
+    villager-type: TAIGA
+    mode: action
+    action: smith
+    subtitle: ["{t:trader-sub-enchanter-smith}"]
+  bartender:
+    name: "{t:trader-preset-bartender}"
+    entity: VILLAGER
+    profession: BUTCHER
+    villager-type: JUNGLE
+    mode: action
+    action: drinks
+    subtitle: ["{t:trader-sub-bartender}"]
+  quest-miner:
+    name: "&b&l{t:hp-miner}"
+    entity: VILLAGER
+    profession: MASON
+    villager-type: DESERT
+    mode: action
+    action: "helper:miner"
+    subtitle: ["{t:hp-sub}"]
+  quest-forester:
+    name: "&2&l{t:hp-forester}"
+    entity: VILLAGER
+    profession: FLETCHER
+    villager-type: TAIGA
+    mode: action
+    action: "helper:forester"
+    subtitle: ["{t:hp-sub}"]
+  quest-farmer:
+    name: "&a&l{t:hp-farmer}"
+    entity: VILLAGER
+    profession: FARMER
+    villager-type: PLAINS
+    mode: action
+    action: "helper:farmer"
+    subtitle: ["{t:hp-sub}"]
+  quest-fisher:
+    name: "&9&l{t:hp-fisher}"
+    entity: VILLAGER
+    profession: FISHERMAN
+    villager-type: SWAMP
+    mode: action
+    action: "helper:fisher"
+    subtitle: ["{t:hp-sub}"]
+  quest-hunter:
+    name: "&c&l{t:hp-hunter}"
+    entity: VILLAGER
+    profession: BUTCHER
+    villager-type: SAVANNA
+    mode: action
+    action: "helper:hunter"
+    subtitle: ["{t:hp-sub}"]
   # bounty-hunter
   bounty-hunter:
     name: "{t:trader-preset-bounty-hunter}"   # trader-preset-bounty-hunter: «Охотник за головами» / "Bounty hunter"
@@ -370,6 +442,38 @@ presets:
     villager-type: SWAMP
     mode: action
     action: "job:fisher"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-builder:
+    name: "{t:trader-preset-job-builder}"
+    entity: VILLAGER
+    profession: MASON
+    villager-type: SWAMP
+    mode: action
+    action: "job:builder"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-terraformer:
+    name: "{t:trader-preset-job-terraformer}"
+    entity: VILLAGER
+    profession: SHEPHERD
+    villager-type: SWAMP
+    mode: action
+    action: "job:terraformer"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-weaponsmith:
+    name: "{t:trader-preset-job-weaponsmith}"
+    entity: VILLAGER
+    profession: WEAPONSMITH
+    villager-type: SWAMP
+    mode: action
+    action: "job:weaponsmith"
+    subtitle: ["{t:trader-sub-job-hire}"]
+  job-enchanter:
+    name: "{t:trader-preset-job-enchanter}"
+    entity: VILLAGER
+    profession: LIBRARIAN
+    villager-type: SWAMP
+    mode: action
+    action: "job:enchanter"
     subtitle: ["{t:trader-sub-job-hire}"]
   # 1.4.8: строитель и «всё для дома» — магазины блоков и товаров для дома. Цены покупки — выше, чем /sell
   # 1.4.8: builder and home goods — shops of blocks and home goods. Buy prices are higher than /sell

@@ -1,0 +1,290 @@
+# ============================================================================
+#  IB Economy 1.5.4 — меню Выживания / the Survival menu            (menus/survival.yml)
+# ============================================================================
+#  НА КАКИХ КАРТАХ РАБОТАЕТ — строка maps ниже. ВПИШИТЕ ТУДА СВОИ КАРТЫ:
+#   • группа из world-groups (config.yml) — сразу все её миры, Ад и Энд тоже;
+#   • название мира — только этот мир (если он не в группе).
+#  Примеры / examples:
+#     maps: [survival]
+#     maps: [survival, survival2]                                  две группы карт / two map groups
+#     maps: [survival, survival2, survival2_nether, survival2_the_end]     группа и отдельные миры / a group and single worlds
+#  На всех остальных картах это меню не откроется никак: ни командой, ни предметом в руке, ни кнопкой, ни голограммой, ни NPC.
+#  Игрок увидит, на каких картах оно работает, а админ — ещё и подсказку, куда вписать карту.
+#
+#  WHERE IT WORKS — the maps line below. PUT YOUR OWN MAPS THERE: a group from world-groups (config.yml) means all its worlds, the
+#  nether and the end too; a world name — that world only. On every other map this menu never opens: not by a command, a hand item,
+#  a button, a hologram or an NPC. A player sees where it works, an admin also sees which file to edit.
+#
+#  hand-item: true — на этих картах ЭТО меню открывают предмет в руке и команда /ibm, сюда же ведёт «Назад».
+#  hand-item: true — on these maps the hand item and the command /ibm open THIS menu, Back leads here too.
+#
+#  Кнопки с командами (/rtp, /warp pvp ...) просто выполняют команду от имени игрока. Замените её на свою в строке "[player] ...".
+#  Если такой команды на сервере нет, игрок увидит это в чате, а кнопка останется. Не нужна кнопка — удалите её блок.
+#  Buttons with commands (/rtp, /warp pvp ...) just run the command as the player. Change it in the line "[player] ...".
+#  If the server has no such command, the player is told so in the chat and the button stays. Don't need a button — delete its block.
+#
+#  %ibeco_site% — адрес сайта из config.yml (server-site); пусто — строки не будет. / the site from config.yml; empty — no line.
+#  Как устроены меню (слоты, права, условия) — в example.yml. / How menus work (slots, permissions, conditions) — see example.yml.
+#  После правки / after editing: /ibe reload
+# ============================================================================
+maps: [survival, survival1]
+hand-item: true
+
+command: [survivalmenu, smenu]
+title: "{t:cmx-title-survival}"
+rows: 5
+update-interval: 5
+items:
+  corners:
+    material: LIME_STAINED_GLASS_PANE
+    slots: [0, 1, 7, 8, 9, 17, 27, 35, 36, 37, 43, 44]
+    name: " "
+  store:
+    slot: 10
+    feature: store
+    material: GOLDEN_APPLE
+    name: "&6&l{t:ss-title}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-store-survival}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] store"]
+  gear:
+    slot: 11
+    feature: store
+    material: DIAMOND_CHESTPLATE
+    name: "&b&l{t:ss-cat-gear}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:ss-lore-gear}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] store:gear"]
+  auction:
+    slot: 12
+    feature: auction
+    material: GOLD_BLOCK
+    name: "&e&l{t:action-auction}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-auction}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] auction"]
+  spawn:
+    slot: 13
+    material: END_CRYSTAL
+    name: "&a&l{t:cmx-spawn}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-spawn}"
+      - ""
+      - "{t:cmx-click-go}"
+    hide-attributes: true
+    # команда /spawn (CMI, EssentialsX), а без неё — точка появления мира / the command /spawn, without it — the spawn point of the world
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[action] spawn"]
+  drinks:
+    slot: 14
+    feature: drinks
+    material: POTION
+    name: "&d&l{t:mp-drinks}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-drinks}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] drinks"]
+  kits:
+    slot: 15
+    feature: kits
+    material: CHEST
+    name: "&c&l{t:mp-kits}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-kits}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] kits"]
+  buyer:
+    slot: 16
+    feature: buyer
+    material: HOPPER
+    name: "&6&l{t:mp-buyer}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-buyer}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] buyer"]
+  jobs:
+    slot: 19
+    feature: jobs
+    material: IRON_AXE
+    name: "&b&l{t:action-jobs}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-jobs}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] jobs"]
+  stats:
+    slot: 20
+    feature: tops
+    material: FEATHER
+    name: "&d&l{t:mp-stats}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-stats}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] tops"]
+  clan:
+    slot: 21
+    feature: clan
+    material: NAME_TAG
+    name: "&2&l{t:action-clan}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-clan}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] clan"]
+  rtp:
+    slot: 22
+    material: ENDER_EYE
+    name: "&e&l{t:mp-rtp}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-rtp}"
+      - ""
+      - "{t:look-teleport}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[player] rtp"]
+  pvp:
+    slot: 23
+    material: DIAMOND_SWORD
+    name: "&c&l{t:mp-pvp}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-pvp}"
+      - ""
+      - "{t:look-teleport}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[player] warp pvp"]
+  mine:
+    slot: 24
+    material: IRON_PICKAXE
+    name: "&f&l{t:mp-mine}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-mine}"
+      - ""
+      - "{t:mp-click-mine}"
+    hide-attributes: true
+    actions:
+      left: ["[sound] UI_BUTTON_CLICK", "[close]", "[player] warp mine"]
+      right: ["[sound] UI_BUTTON_CLICK", "[close]", "[player] warp forest"]
+  storage:
+    slot: 25
+    feature: storage
+    material: ENDER_CHEST
+    name: "&5&l{t:mp-storage}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-storage}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] storage"]
+  ranks:
+    slot: 40
+    feature: ranks
+    material: DIAMOND
+    name: "&b&l{t:mp-ranks}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-ranks}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] ranks"]
+  hub:
+    slot: 39
+    material: NETHER_STAR
+    name: "&f&l{t:cmx-hub}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:cmx-lore-hub}"
+      - ""
+      - "{t:cmx-click-go}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[action] hub"]
+  economy:
+    slot: 41
+    material: GOLD_INGOT
+    name: "&e&l{t:mp-economy}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-economy}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] menu"]
+  admin:
+    slot: 42
+    material: COMMAND_BLOCK
+    name: "&c&l{t:cmx-admin}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-admin}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    # видна только с этим правом / seen only with this permission
+    permission: ibeconomy.menu.admin
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[player] ibmenu admin"]

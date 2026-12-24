@@ -117,7 +117,7 @@ final class CaseEditor {
             int next = group == null ? 0 : maps.indexOf(group) + 1;
             this.edit(click.player(), id, next >= maps.size() ? null : maps.get(next), 0);
         });
-        menu.set(4, Menu.item(Material.KNOWLEDGE_BOOK, this.text(player, "ah-help-title"), this.lines(player, own ? "ce-help" : "ce-help-common", "%map%", mapName)), null);
+        menu.set(9, Menu.item(Material.KNOWLEDGE_BOOK, this.text(player, "ah-help-title"), this.lines(player, own ? "ce-help" : "ce-help-common", "%map%", mapName)), null);
         if (own) {
             this.addButtons(player, menu, id, group);
             menu.onInventory(item -> {
@@ -301,6 +301,8 @@ final class CaseEditor {
                         key -> this.typed(player, id, group, "key", key + " 1")));
         menu.set(5, Menu.item(Material.TOTEM_OF_UNDYING, this.text(player, "ce-add-totem"), this.lines(player, "ce-add-totem-lore")),
                 click -> this.pick(player, id, group, this.cases().totemIds(), this.cases()::totemIcon, totem -> this.typed(player, id, group, "totem", totem)));
+        menu.set(4, Menu.item(Material.CHEST_MINECART, this.text(player, "ce-add-kit"), this.lines(player, "ce-add-kit-lore")),
+                click -> this.pick(player, id, group, this.plugin.extras().joinKits().ids(), this.plugin.extras().joinKits()::iconOf, kit -> this.typed(player, id, group, "kit", kit)));
         menu.set(6, Menu.item(Material.EXPERIENCE_BOTTLE, this.text(player, "ce-add-xp"), this.lines(player, "ce-add-xp-lore")),
                 click -> this.ask(player, "ce-ask-xp", input -> this.typed(player, id, group, "xp", input)));
         menu.set(7, Menu.item(Material.COMMAND_BLOCK, this.text(player, "ce-add-command"), this.lines(player, "ce-add-command-lore")),

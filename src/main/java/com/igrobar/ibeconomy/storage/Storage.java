@@ -1106,6 +1106,16 @@ public final class Storage implements AutoCloseable {
         });
     }
 
+    /** 1.5.4: сколько игроков знает плагин; счёт клана («[WOLF]») и казна — не игроки. / How many players; clan accounts and the treasury aren't players. */
+    public int playerCount() throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM " + this.p + "players WHERE last_seen > 0 AND name IS NOT NULL AND name NOT LIKE '[%'");
+                    ResultSet result = statement.executeQuery()) {
+                return result.next() ? result.getInt(1) : 0;
+            }
+        });
+    }
+
     public List<Rows.Flow> flows(long since) throws SQLException {
         return this.database.with(connection -> {
             List<Rows.Flow> rows = new ArrayList<>();

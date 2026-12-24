@@ -341,8 +341,11 @@ abstract class CasinoGame {
         });
         Player player = Bukkit.getPlayer(stake.uuid());
         if (!silent && player != null) {
-            this.plugin.tasks().player(player, () -> this.casino.say(player, "casino-win", "%game%", this.name(player),
-                    "%amount%", stake.currency().format(prize)));
+            // экран — только когда выиграл больше, чем поставил / the screen — only when more than the bet was won
+            boolean seen = prize.compareTo(stake.amount()) > 0 && this.plugin.extras().winScreen().money(stake.uuid(), "casino", stake.currency(), prize);
+            if (!seen) {
+                this.plugin.tasks().player(player, () -> this.casino.say(player, "casino-win", "%game%", this.name(player), "%amount%", stake.currency().format(prize)));
+            }
         }
         BigDecimal bigWin = this.casino.broadcastMin();
         if (bigWin.signum() > 0 && prize.subtract(stake.amount()).compareTo(bigWin) >= 0) {

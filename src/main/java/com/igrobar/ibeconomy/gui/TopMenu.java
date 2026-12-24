@@ -91,6 +91,7 @@ public final class TopMenu implements InventoryHolder {
         if (home != null) {
             inventory.setItem(46, home); // 1.5.1: назад / back
         }
+        com.igrobar.ibeconomy.extra.Look.dress(inventory, 0);
         player.openInventory(inventory);
     }
 

@@ -151,6 +151,7 @@ public final class HistoryMenu implements MenuHolder {
         if (rows.size() > PER_PAGE) {
             menu.inventory.setItem(53, button(Material.ARROW, plugin.lang().get(viewer, "menu-next")));
         }
+        com.igrobar.ibeconomy.extra.Look.dress(menu.inventory, 0);
         viewer.openInventory(menu.inventory);
     }
 

@@ -1,0 +1,75 @@
+# ============================================================================
+#  IB Economy 1.5.4 — выигрыш на весь экран / a win on the whole screen                         (game/win-screen.yml)
+# ============================================================================
+#  Большая надпись посреди экрана, когда игрок что-то выиграл. Каждое место настраивается отдельно:
+#    enabled    — показывать ли
+#    min-amount — от какой суммы в деньгах карты, min-amount-other — в других валютах (рубины)
+#    min-rarity — только для кейса: 0 — любой приз, 1 — необычный, 2 — редкий, 3 — эпический, 4 — легендарный (порядок редкостей в cases.yml)
+#    title, subtitle — свой текст: %prize% — приз, %player% — ник, {t:ключ} — текст из lang на языке игрока, цвета &a и &#FF8800
+#    chat       — false: сообщение в чат при этом не писать
+#    fade-in, stay, fade-out — секунды; sound — свой звук; delay-ticks — задержка. Не указано — берётся общее значение ниже.
+#
+#  A big caption in the middle of the screen when a player wins something. Every place is set up on its own:
+#    enabled; min-amount — from this sum in the map's money, min-amount-other — in other currencies (rubies);
+#    min-rarity — crates only: 0 — any prize, 4 — legendary (the order of rarities in cases.yml);
+#    title, subtitle — your own text: %prize%, %player%, {t:key} — a lang text in the player's language, colours;
+#    chat — false: no chat message then; fade-in, stay, fade-out — seconds; sound; delay-ticks. Not set — the common value below.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+
+# Карты: группа из world-groups или имя мира. [] — везде. / Maps: a group from world-groups or a world name. [] — everywhere.
+maps: []
+
+fade-in: 0.3
+stay: 2.5
+fade-out: 0.7
+sound: UI_TOAST_CHALLENGE_COMPLETE
+
+places:
+  # Приз из кейса. / A crate prize.
+  case:
+    enabled: true
+    min-rarity: 2
+    title: "&6&l{t:win-title}"
+    subtitle: "%prize%"
+    chat: true
+  # Казино: только когда выиграл больше ставки. / The casino: only when more than the bet was won.
+  casino:
+    enabled: true
+    min-amount: 100
+    min-amount-other: 5
+    title: "&a&l{t:win-casino}"
+    subtitle: "&e+%prize%"
+    chat: true
+  lottery:
+    enabled: true
+    title: "&d&l{t:win-lottery}"
+    subtitle: "&e+%prize%"
+    chat: true
+  # Скупщик: крупная продажа за один раз. / The buyer: a big sale at once.
+  buyer:
+    enabled: true
+    min-amount: 1000
+    title: "&a&l{t:win-sold}"
+    subtitle: "&e+%prize%"
+    sound: ENTITY_PLAYER_LEVELUP
+    chat: true
+  daily:
+    enabled: true
+    title: "&b&l{t:win-daily}"
+    subtitle: "&e+%prize%"
+    sound: ENTITY_PLAYER_LEVELUP
+    chat: true
+  achievement:
+    enabled: true
+    title: "&6&l{t:win-achievement}"
+    subtitle: "&f%prize%"
+    chat: true
+  # Приз за место в топе. / A prize for a place in a top.
+  top:
+    enabled: true
+    title: "&e&l{t:win-top}"
+    subtitle: "&e+%prize%"
+    chat: true

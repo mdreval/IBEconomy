@@ -83,10 +83,41 @@ public final class JoinKits extends Feature implements Listener {
                 this.plugin.saveFile("kits.yml");
             }
         }
+        this.addPrivilegeKits();
         this.kits = YamlConfiguration.loadConfiguration(this.file);
         this.marks.clear();
         for (Player player : Bukkit.getOnlinePlayers()) {
             this.load(player.getUniqueId());
+        }
+    }
+
+    /**
+     * 1.5.4, один раз: семь новых китов дописываются в конец kits.yml. Ваши киты и правки не меняются.
+     * 1.5.4, once: seven new kits are added to the end of kits.yml. Your kits and edits stay.
+     */
+    private void addPrivilegeKits() {
+        YamlConfiguration own = YamlConfiguration.loadConfiguration(this.file);
+        if (!this.file.isFile() || own.getInt("kits-version", 1) >= 2) {
+            return;
+        }
+        java.nio.charset.Charset utf = java.nio.charset.StandardCharsets.UTF_8;
+        try (java.io.InputStream in = this.plugin.getResource("kits.yml")) {
+            String stock = new String(in.readAllBytes(), utf);
+            String block = stock.substring(stock.indexOf("# >>> 1.5.4"));
+            YamlConfiguration fresh = new YamlConfiguration();
+            fresh.loadFromString(block);
+            // кит с таким названием уже есть — ваш остаётся, наш не добавляется / a kit of that name exists — yours stays
+            for (String id : fresh.getKeys(false)) {
+                if (own.contains(id)) {
+                    block = block.replaceFirst("(?m)^" + id + ":\\R(?:[ #].*\\R|\\R)*", "");
+                }
+            }
+            String text = java.nio.file.Files.readString(this.file.toPath(), utf);
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(this.file.toPath(), text.stripTrailing()
+                    + "\n\n# Не меняйте: чтобы новые киты добавились один раз. / Do not change: so new kits are added only once.\nkits-version: 2\n\n" + block);
+            this.plugin.getLogger().info("kits.yml: added the 1.5.4 privilege kits (your kits are kept).");
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning("kits.yml: " + exception.getMessage());
         }
     }
 
@@ -107,7 +138,44 @@ public final class JoinKits extends Feature implements Listener {
         return this.kits.createSection(id);
     }
 
+    /** 1.5.4: кит из плагина (не созданный админом): выключить можно, удалить — нет. / A kit of the plugin itself: it can be switched off, not deleted. */
+    boolean stock(String id) {
+        if (this.builtIn == null) {
+            try (java.io.InputStream in = this.plugin.getResource("kits.yml")) {
+                this.builtIn = in == null ? java.util.Set.of() : java.util.Set.copyOf(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getKeys(false));
+            } catch (java.io.IOException exception) {
+                this.builtIn = java.util.Set.of();
+            }
+        }
+        return this.builtIn.contains(id);
+    }
+
+    private java.util.Set<String> builtIn;
+
+    /** 1.5.4: кит призом из кейса: без цены, привилегии и перезарядки. / A kit as a case prize: no price, privilege or cooldown. */
+    void prize(Player player, String id) {
+        ConfigurationSection kit = this.kit(id);
+        if (kit != null) {
+            this.give(player, kit, false);
+        }
+    }
+
+    /** Название кита на языке. / A kit's name in a language. */
+    String nameIn(String id, String language) {
+        ConfigurationSection kit = this.kit(id);
+        return kit == null ? id : com.igrobar.ibeconomy.util.Text.color(Traders.translate(kit.getString("name", id), key -> this.plugin.lang().raw(language, key)));
+    }
+
+    org.bukkit.Material iconOf(String id) {
+        ConfigurationSection kit = this.kit(id);
+        return Menu.material(kit == null ? "" : kit.getString("icon", ""), org.bukkit.Material.CHEST);
+    }
+
     void delete(String id) {
+        if (this.stock(id)) {
+            return;
+        }
         this.kits.set(id, null);
         this.store();
     }
@@ -193,7 +261,22 @@ public final class JoinKits extends Feature implements Listener {
         return kit.getStringList("except-worlds").stream().noneMatch(w -> w.equalsIgnoreCase(world));
     }
 
-    private static boolean allowed(Player player, ConfigurationSection kit) {
+    /** Кит работает на карте игрока: worlds / except-worlds и maps (1.5.4). / The kit works on the player's map. */
+    private boolean works(Player player, ConfigurationSection kit) {
+        return inWorld(kit, player.getWorld().getName()) && this.here(player, kit.getStringList("maps"));
+    }
+
+    private boolean allowed(Player player, ConfigurationSection kit) {
+        // 1.5.4: rank — эта привилегия или выше / this privilege or a higher one
+        String wanted = kit.getString("rank", "");
+        if (!wanted.isBlank()) {
+            Ranks.Rank rank = this.rank(wanted);
+            Ranks.Rank mine = this.plugin.extras().ranks().of(player);
+            if (!(mine != null && rank != null && mine.index() >= rank.index()) && !(player.isPermissionSet("ibeconomy.kit.all") && player.hasPermission("ibeconomy.kit.all"))
+                    && !(player.isPermissionSet("group." + wanted) && player.hasPermission("group." + wanted))) {
+                return false;
+            }
+        }
         String permission = kit.getString("permission", "");
         return permission == null || permission.isBlank() || player.hasPermission(permission);
     }
@@ -205,6 +288,20 @@ public final class JoinKits extends Feature implements Listener {
             key += ":" + this.plugin.service().groupOfWorld(world);
         }
         return key;
+    }
+
+    private Ranks.Rank rank(String id) {
+        return this.plugin.extras().ranks().all().stream().filter(rank -> rank.id().equalsIgnoreCase(id) || rank.group().equalsIgnoreCase(id)).findFirst().orElse(null);
+    }
+
+    /** 1.5.4: перерыв для этого игрока: с фишкой kits-no-wait — короткий. / The pause for this player: a short one with the kits-no-wait perk. */
+    private long waitFor(Player player, long last, ConfigurationSection kit, long now) {
+        long wait = this.waitMillis(last, kit, now);
+        if (wait > 0 && player != null && this.plugin.extras().ranks().has(player, "kits-no-wait")) {
+            long pause = Math.max(1, this.plugin.extras().ranks().config.getLong("kits-no-wait-minutes", 60)) * 60_000L;
+            return Math.min(wait, Math.max(0, last + pause - now));
+        }
+        return wait;
     }
 
     private long cooldownMillis(ConfigurationSection kit) {
@@ -299,7 +396,7 @@ public final class JoinKits extends Feature implements Listener {
         for (String id : this.ids()) {
             ConfigurationSection kit = this.kits.getConfigurationSection(id);
             if (kit == null || !kit.getBoolean("enabled", true) || !kit.getBoolean("on-join", true)
-                    || !inWorld(kit, world) || !allowed(player, kit)) {
+                    || !this.works(player, kit) || !this.allowed(player, kit)) {
                 continue;
             }
             // платный набор при входе не выдаётся / a paid kit is never given on join
@@ -342,13 +439,22 @@ public final class JoinKits extends Feature implements Listener {
             this.send(player, "feature-disabled");
             return;
         }
-        if (!allowed(player, kit)) {
-            this.send(player, "no-permission");
+        if (!kit.getStringList("maps").isEmpty() && !this.here(player, kit.getStringList("maps"))) {
+            this.onlyHere(player, kit.getStringList("maps"), "game/kits.yml");
             return;
         }
         String world = player.getWorld().getName();
         if (!inWorld(kit, world)) {
             this.send(player, "kits-world", "%kit%", this.name(kit, player));
+            return;
+        }
+        if (!this.allowed(player, kit)) {
+            Ranks.Rank rank = this.rank(kit.getString("rank", ""));
+            if (rank == null) {
+                this.send(player, "no-permission");
+            } else {
+                this.send(player, "kits-need-rank", "%kit%", this.name(kit, player), "%rank%", this.plugin.extras().ranks().nameOf(rank, this.plugin.lang().languageOf(player)));
+            }
             return;
         }
         String key = this.key(world, kit);
@@ -360,7 +466,7 @@ public final class JoinKits extends Feature implements Listener {
             synchronized (this) {
                 long now = System.currentTimeMillis();
                 long last = number(this.data(uuid, key), 0);
-                long wait = this.waitMillis(last, kit, now);
+                long wait = this.waitFor(player, last, kit, now);
                 if (wait < 0) {
                     this.send(player, "kits-once", "%kit%", this.name(kit, player));
                     return;
@@ -393,7 +499,7 @@ public final class JoinKits extends Feature implements Listener {
         List<String> result = new ArrayList<>();
         for (String id : this.ids()) {
             ConfigurationSection kit = this.kits.getConfigurationSection(id);
-            if (kit != null && kit.getBoolean("enabled", true) && kit.getBoolean("claim", true) && allowed(player, kit)) {
+            if (kit != null && kit.getBoolean("enabled", true) && kit.getBoolean("claim", true) && this.works(player, kit) && this.allowed(player, kit)) {
                 result.add(id);
             }
         }
@@ -404,6 +510,168 @@ public final class JoinKits extends Feature implements Listener {
         String raw = kit.getString("name", kit.getName());
         String language = viewer == null ? this.plugin.lang().serverLanguage() : this.plugin.lang().languageOf(viewer);
         return com.igrobar.ibeconomy.util.Text.color(Traders.translate(raw, key -> this.plugin.lang().raw(language, key)));
+    }
+
+    // ------------------------------------------------------------------ 1.5.4: the window
+
+    /** Киты этой карты для окна. / This map's kits for the window. */
+    private List<String> shown(Player player) {
+        List<String> result = new ArrayList<>();
+        for (String id : this.ids()) {
+            ConfigurationSection kit = this.kits.getConfigurationSection(id);
+            if (kit.getBoolean("enabled", true) && kit.getBoolean("claim", true) && kit.getBoolean("menu", true) && this.works(player, kit)) {
+                result.add(id);
+            }
+        }
+        return result;
+    }
+
+    /** Окно со всеми китами. / The window with every kit. */
+    public void open(Player player) {
+        if (!this.enabled) {
+            this.send(player, "feature-disabled");
+            return;
+        }
+        List<String> ids = this.shown(player);
+        if (ids.isEmpty()) {
+            List<String> maps = new ArrayList<>();
+            for (String id : this.ids()) {
+                ConfigurationSection kit = this.kits.getConfigurationSection(id);
+                if (kit.getBoolean("enabled", true)) {
+                    maps.addAll(kit.getStringList("maps"));
+                }
+            }
+            if (maps.isEmpty()) {
+                this.send(player, "kits-none");
+            } else {
+                this.onlyHere(player, maps, "game/kits.yml");
+            }
+            return;
+        }
+        int rows = Math.min(6, (ids.size() + 6) / 7 + 3);
+        Menu menu = new Menu(rows, this.plugin.lang().get(player, "kits-title"));
+        for (int i = 0; i < ids.size() && i < (rows - 3 + 1) * 7; i++) {
+            String id = ids.get(i);
+            menu.set(9 + i / 7 * 9 + 1 + i % 7, this.icon(player, this.kits.getConfigurationSection(id), true), click -> this.preview(click.player(), id));
+        }
+        menu.open(player);
+    }
+
+    /** «Готово», «Уже получен» или сколько ждать. / "Ready", "Taken" or how long to wait. */
+    private String state(Player player, ConfigurationSection kit) {
+        long wait = this.waitFor(player, this.cached(player.getUniqueId(), this.key(player.getWorld().getName(), kit)), kit, System.currentTimeMillis());
+        return wait == 0 ? this.plugin.lang().get(player, "kits-ph-ready") : wait < 0 ? this.plugin.lang().get(player, "kits-ph-taken")
+                : com.igrobar.ibeconomy.util.Text.color("&e" + Look.time(this.plugin, player, wait));
+    }
+
+    private ItemStack icon(Player player, ConfigurationSection kit, boolean list) {
+        Look look = new Look(this.plugin, player).gap();
+        Ranks.Rank rank = this.rank(kit.getString("rank", ""));
+        boolean mine = this.allowed(player, kit);
+        if (rank != null) {
+            look.text("kits-from", "%rank%", this.plugin.extras().ranks().nameOf(rank, this.plugin.lang().languageOf(player)));
+        } else {
+            look.text(kit.getString("permission", "").isBlank() ? "kits-for-all" : mine ? "kits-for-you" : "kits-locked");
+        }
+        double hours = kit.getDouble("repeat-hours", 0);
+        if (hours > 0) {
+            look.text("kits-every", "%time%", Look.time(this.plugin, player, this.cooldownMillis(kit)));
+        } else if (hours == 0) {
+            look.text("kits-one-time");
+        }
+        if (mine) {
+            look.text("kits-now", "%state%", this.state(player, kit));
+        }
+        return (list ? look.click("kits-click-look") : look).on(Menu.material(kit.getString("icon"), org.bukkit.Material.CHEST), this.name(kit, player));
+    }
+
+    /** Содержимое кита: взять, купить без ожидания, соседние киты. / A kit's contents: take it, buy it at once, the neighbours. */
+    void preview(Player player, String id) {
+        ConfigurationSection kit = this.kit(id);
+        if (kit == null) {
+            this.open(player);
+            return;
+        }
+        List<String> ids = this.shown(player);
+        int index = ids.indexOf(kit.getName());
+        Menu menu = new Menu(6, Menu.fit("§8" + com.igrobar.ibeconomy.util.Text.strip(this.plugin.lang().get(player, "kits-title")) + " » "
+                + com.igrobar.ibeconomy.util.Text.strip(this.name(kit, player))));
+        ConfigurationSection items = kit.getConfigurationSection("items");
+        int slot = 0;
+        if (items != null) {
+            for (String key : items.getKeys(false)) {
+                ConfigurationSection item = items.getConfigurationSection(key);
+                ItemStack stack = item == null ? null : this.item(player, item);
+                if (stack != null && slot < 45) {
+                    menu.set(slot++, stack, null);
+                }
+            }
+        }
+        menu.set(45, Menu.item(org.bukkit.Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.open(click.player()));
+        if (index > 0) {
+            menu.set(48, Menu.item(org.bukkit.Material.SPECTRAL_ARROW, this.plugin.lang().get(player, "kits-prev", "%kit%", this.name(this.kit(ids.get(index - 1)), player)), List.of()),
+                    click -> this.preview(click.player(), ids.get(index - 1)));
+        }
+        if (index >= 0 && index < ids.size() - 1) {
+            menu.set(50, Menu.item(org.bukkit.Material.SPECTRAL_ARROW, this.plugin.lang().get(player, "kits-next", "%kit%", this.name(this.kit(ids.get(index + 1)), player)), List.of()),
+                    click -> this.preview(click.player(), ids.get(index + 1)));
+        }
+        Look take = new Look(this.plugin, player).gap();
+        double price = kit.getDouble("price", 0);
+        Ranks.Rank rank = this.rank(kit.getString("rank", ""));
+        boolean mine = this.allowed(player, kit);
+        if (rank != null) {
+            take.text("kits-from", "%rank%", this.plugin.extras().ranks().nameOf(rank, this.plugin.lang().languageOf(player)));
+        }
+        if (mine) {
+            take.text("kits-now", "%state%", this.state(player, kit));
+        }
+        if (price > 0) {
+            Currency currency = this.currency(kit.getString("currency", ""));
+            take.price("look-price", currency, currency.scale(BigDecimal.valueOf(price))).balance(currency, this.group(player.getUniqueId()), BigDecimal.valueOf(price));
+        }
+        take.click(mine ? "kits-click-take" : "kits-locked");
+        menu.set(49, take.on(mine ? org.bukkit.Material.SUNFLOWER : org.bukkit.Material.GRAY_DYE, this.plugin.lang().get(player, "kits-take")), click -> {
+            click.player().closeInventory();
+            this.claim(click.player(), kit.getName());
+        });
+        BigDecimal instant = Goods.money(kit.getString("instant-price"));
+        if (instant.signum() > 0 && (mine || kit.getBoolean("instant-for-all", true))) {
+            Currency currency = this.currency(kit.getString("instant-currency", "rubies"));
+            Look buy = new Look(this.plugin, player).gap().text("kits-instant-lore").gap();
+            buy.price("look-price", currency, instant).balance(currency, this.group(player.getUniqueId()), instant).click("look-buy");
+            menu.set(53, buy.on(org.bukkit.Material.DIAMOND, this.plugin.lang().get(player, "kits-instant")), click -> {
+                this.instant(click.player(), kit, currency, currency.scale(instant));
+                this.preview(click.player(), kit.getName());
+            });
+        }
+        menu.open(player);
+    }
+
+    /** Купить без ожидания (поток игрока). / Buy at once (the player's thread). */
+    private void instant(Player player, ConfigurationSection kit, Currency currency, BigDecimal price) {
+        if (!this.works(player, kit) || this.blocked(player)) {
+            return;
+        }
+        int free = 0;
+        for (ItemStack stack : player.getInventory().getStorageContents()) {
+            free += stack == null || stack.getType().isAir() ? 1 : 0;
+        }
+        ConfigurationSection items = kit.getConfigurationSection("items");
+        int need = items == null ? 0 : items.getKeys(false).size();
+        if (free < Math.min(need, 36)) {
+            this.send(player, "kits-need-room", "%count%", String.valueOf(need), "%free%", String.valueOf(free));
+            return;
+        }
+        String group = currency.storageGroup(this.group(player.getUniqueId()));
+        if (!this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.KIT, "kit", null, "kit " + kit.getName() + " at once").success()) {
+            Look.poor(this.plugin, player, currency, price, this.group(player.getUniqueId()));
+            return;
+        }
+        if (this.config.getBoolean("to-treasury", true)) {
+            this.plugin.tasks().async(() -> this.treasury().collect("kit", currency, group, price, kit.getName()));
+        }
+        this.give(player, kit, false);
     }
 
     /** Выдать набор: предметы (лишнее — под ноги) и действия. / Give a kit: items (extras drop at the feet) and actions. */
@@ -466,7 +734,7 @@ public final class JoinKits extends Feature implements Listener {
         }
         Player online = player.getPlayer();
         String world = online != null ? online.getWorld().getName() : Bukkit.getWorlds().get(0).getName();
-        long wait = this.waitMillis(this.cached(player.getUniqueId(), this.key(world, kit)), kit, System.currentTimeMillis());
+        long wait = this.waitFor(online, this.cached(player.getUniqueId(), this.key(world, kit)), kit, System.currentTimeMillis());
         if (ready) {
             return String.valueOf(wait == 0);
         }
@@ -694,6 +962,10 @@ public final class JoinKits extends Feature implements Listener {
             protected void run(CommandSender sender, String label, String[] args) {
                 if (!(sender instanceof Player p)) {
                     this.send(sender, "players-only");
+                    return;
+                }
+                if (args.length == 0 && self.config.getBoolean("window", true)) {
+                    self.open(p); // 1.5.4: окно с китами / the kits window
                     return;
                 }
                 if (args.length == 0) {

@@ -95,6 +95,11 @@ public final class AdminMenu implements MenuHolder {
                 }
                 if (meta != null) {
                     meta.setDisplayName("§f" + online.getName());
+                    List<String> lore = new ArrayList<>(List.of(""));
+                    lore.addAll(List.of(plugin.lang().get(admin, "mla-head").split("\n")));
+                    lore.add("");
+                    lore.add(plugin.lang().get(admin, "look-open"));
+                    meta.setLore(lore);
                     head.setItemMeta(meta);
                 }
                 menu.inventory.setItem(slot++, head);
@@ -105,6 +110,7 @@ public final class AdminMenu implements MenuHolder {
             if (home != null) {
                 menu.inventory.setItem(HOME_SLOT, home);
             }
+            com.igrobar.ibeconomy.extra.Look.dress(menu.inventory, 0);
             admin.openInventory(menu.inventory);
         });
     }
@@ -193,7 +199,8 @@ public final class AdminMenu implements MenuHolder {
                     }
                     menu.inventory.setItem(MAP_SLOT, mapItem);
                 }
-                admin.openInventory(menu.inventory);
+                com.igrobar.ibeconomy.extra.Look.dress(menu.inventory, 0);
+            admin.openInventory(menu.inventory);
             });
         });
     }

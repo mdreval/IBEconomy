@@ -46,12 +46,20 @@ public final class Menu implements MenuHolder {
         if (slot < 0 || slot >= this.inventory.getSize()) {
             return this;
         }
-        this.inventory.setItem(slot, item);
+        this.inventory.setItem(slot, Look.named(this.site ? Look.signed(item) : item));
         if (action == null) {
             this.actions.remove(slot);
         } else {
             this.actions.put(slot, action);
         }
+        return this;
+    }
+
+    private boolean site = true;
+
+    /** 1.5.4: без строки с сайтом: здесь лежат вещи игроков. / No site line: players' own items are shown here. */
+    public Menu noSite() {
+        this.site = false;
         return this;
     }
 
@@ -184,7 +192,8 @@ public final class Menu implements MenuHolder {
     /** Свечение, как у зачарованного. / A glow, like an enchanted item. */
     public static ItemStack glow(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
+        // 1.5.4: зачарованный предмет блестит сам — его чары не прячем и не меняем / an enchanted item glints by itself: its enchantments stay visible
+        if (meta != null && !meta.hasEnchants()) {
             org.bukkit.enchantments.Enchantment any = org.bukkit.enchantments.Enchantment.getByKey(org.bukkit.NamespacedKey.minecraft("unbreaking"));
             if (any != null) {
                 meta.addEnchant(any, 1, true);

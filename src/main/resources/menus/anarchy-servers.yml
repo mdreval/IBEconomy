@@ -1,0 +1,56 @@
+# ============================================================================
+#  IB Economy 1.5.4 — выбор сервера Анархии / choosing the Anarchy server     (menus/anarchy-servers.yml)
+# ============================================================================
+#  Открывает кнопка в меню хаба (menus/hub.yml): "[open] anarchy-servers". «Назад» возвращает в меню хаба.
+#  Кнопка сервера: "[action] world:anarchy_hub|anarchy|anarchy1" — на первый из этих миров, который есть у вас.
+#    Ваш мир называется иначе — впишите его имя. Своя команда: "[player] warp anarchy", "[player] mvtp anarchy". Другой сервер сети: "[server] anarchy2".
+#  Появился второй сервер: уберите # у кнопки anarchy2 ниже и поменяйте слоты. Ряд из девяти ячеек: одна кнопка — 13; две — 12 и 14;
+#    три — 11, 13, 15; четыре — 10, 12, 14, 16.
+#
+#  Opened by a button of the hub menu (menus/hub.yml): "[open] anarchy-servers". Back returns to the hub menu.
+#  A server button: "[action] world:anarchy_hub|anarchy|anarchy1" goes to the first of these worlds that you have.
+#    Your world has another name — write it there. Your own command: "[player] warp anarchy". Another server of the network: "[server] anarchy2".
+#  Got a second server: remove the # of the anarchy2 button below and change the slots: one button — 13; two — 12 and 14;
+#    three — 11, 13, 15; four — 10, 12, 14, 16.
+#  После правки / after editing: /ibe reload
+# ============================================================================
+command: [anarchyservers, anarchies]
+title: "{t:srv-title-anarchy}"
+rows: 3
+items:
+  corners:
+    material: RED_STAINED_GLASS_PANE
+    slots: [0, 1, 7, 8, 9, 17, 18, 19, 25, 26]
+    name: " "
+  anarchy1:
+    slot: 13
+    material: NETHERITE_SWORD
+    hide-attributes: true
+    name: "&c&l{t:srv-anarchy} 1"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:srv-lore-anarchy}"
+      - ""
+      - "{t:cmx-click-go}"
+    actions:
+      any: ["[sound] BLOCK_LEVER_CLICK", "[close]", "[action] world:anarchy_hub|anarchy|anarchy1"]
+#  anarchy2:
+#    slot: 14
+#    material: NETHERITE_SWORD
+#    hide-attributes: true
+#    name: "&c&l{t:srv-anarchy} 2"
+#    lore:
+#      - "&7%ibeco_site%"
+#      - ""
+#      - "{t:srv-lore-anarchy}"
+#      - ""
+#      - "{t:cmx-click-go}"
+#    actions:
+#      any: ["[sound] BLOCK_LEVER_CLICK", "[close]", "[action] world:anarchy2_hub|anarchy2"]
+  back:
+    slot: 22
+    material: ARROW
+    name: "&e{t:cmx-back}"
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[back] hub"]

@@ -351,13 +351,17 @@ public final class IBEconomy extends JavaPlugin {
                     () -> this.getConfig().getBoolean("traders.enabled", true) ? "on" : "off"));
             stats.addCustomChart(new com.igrobar.ibeconomy.metrics.Metrics.SimplePie("network",
                     () -> this.getConfig().getBoolean("network.enabled", false) ? "on" : "off"));
+            com.igrobar.ibeconomy.extra.UsageStats usage = new com.igrobar.ibeconomy.extra.UsageStats(this);
+            usage.charts(stats);
+            // bStats забирает данные через 3-6 минут после старта, потом раз в 30 минут / bStats takes the data 3-6 minutes after the start, then every 30 minutes
+            this.tasks.asyncTimer(usage::refresh, 1200L, 30_000L);
             this.metrics = stats;
         } catch (Throwable throwable) {
             this.getLogger().log(Level.FINE, "bStats: " + throwable.getMessage());
         }
     }
 
-    private static final int CONFIG_VERSION = 40;
+    private static final int CONFIG_VERSION = 46;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1229,6 +1233,99 @@ public final class IBEconomy extends JavaPlugin {
                             java.util.Set.of("ally-command", "base", "tasks", "boosters", "salaries", "alliances", "wars", "points"));
                 }
             }
+            if (version < 41) {
+                // 1.5.4: кнопка магазина в /ibmenu / the shop button in /ibmenu
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "menu", null, java.util.Set.of(), java.util.Set.of("buttons.store"));
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "join-kits", null, java.util.Set.of(), java.util.Set.of("window"));
+                }
+                // новые работы и защита стройки / new jobs and the building protection
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "jobs", null, java.util.Set.of(),
+                            java.util.Set.of("anti-abuse.no-rebuild", "list.builder", "list.terraformer", "list.weaponsmith", "list.enchanter"));
+                }
+            }
+            if (version < 43 && caseFile.isFile()) {
+                // 1.5.4: в стандартные кейсы добавились киты и новые привилегии — у всех, прежний файл остаётся копией
+                // 1.5.4: the stock cases got kits and the new privileges — for everyone, the old file is kept
+                String stockCases;
+                try (java.io.InputStream in = this.getResource("cases-templates.yml")) {
+                    stockCases = in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+                String old = java.nio.file.Files.readString(caseFile.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                String fresh = com.igrobar.ibeconomy.config.ConfigUpgrade.casePrizes(old, stockCases);
+                if (!fresh.equals(old)) {
+                    java.nio.file.Files.writeString(this.file("cases-templates.yml.before-1.5.4").toPath(), old, java.nio.charset.StandardCharsets.UTF_8);
+                    java.nio.file.Files.writeString(caseFile.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
+                    this.getLogger().info("cases-templates.yml: kits and new privileges were added to the stock cases, old file: cases-templates.yml.before-1.5.4");
+                }
+            }
+            if (version < 43) {
+                // 1.5.4: торговцы в меню открыты всем — право снимается у каждого сервера; нужно снова — впишите его в config.yml
+                // 1.5.4: traders in menus are open to everyone — the permission goes on every server; want it back — write it in config.yml
+                String remote = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("traders.remote-permission", "");
+                if (remote != null && !remote.isBlank()) {
+                    com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "\"\"", "traders", "remote-permission");
+                }
+                // магазин из ранних сборок 1.5.4: железо и алмаз на Анархии были в рубинах / the shop of early 1.5.4 builds: iron and diamond on Anarchy cost rubies
+                File serverShop = this.file("server-shops.yml");
+                if (serverShop.isFile()) {
+                    java.nio.file.Files.copy(serverShop.toPath(), this.file("server-shops.yml.before-1.5.4").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    java.nio.file.Files.delete(serverShop.toPath());
+                }
+                for (String name : java.util.List.of("traders-templates.yml", "traders.yml")) {
+                    File traders = this.file(name);
+                    if (traders.isFile()) {
+                        String old = java.nio.file.Files.readString(traders.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                        String fresh = com.igrobar.ibeconomy.config.ConfigUpgrade.buyerWindow(old);
+                        if (!fresh.equals(old)) {
+                            java.nio.file.Files.writeString(traders.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
+                        }
+                    }
+                }
+                // 1.5.4: предметы в руке хаба, Анархии и Выживания открывают новые меню / the hand items of the hub, Anarchy and Survival open the new menus
+                int items = com.igrobar.ibeconomy.config.ConfigUpgrade.menuItems(configFile);
+                if (items > 0) {
+                    this.getLogger().info("config.yml: menu-items: the hub, Anarchy and Survival items open the new menus now (" + items + " changes).");
+                }
+            }
+            if (version < 46) {
+                // 1.5.4: склад, жители, кузнец, напитки и объявления не работают в хабе / the storage, villagers, smith, drinks and announcements are off in the hub
+                for (String name : java.util.List.of("storage.yml", "quest-npcs.yml", "smith.yml", "drinks.yml", "announce.yml")) {
+                    File file = this.file(name);
+                    if (file.isFile()) {
+                        try (java.io.InputStream defaults = this.getResource(name)) {
+                            if (!com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, file, java.util.List.of("disabled-maps")).isEmpty()) {
+                                this.getLogger().info(name + ": disabled-maps was added, the hub is closed for it.");
+                            }
+                        }
+                    }
+                }
+            }
+            if (version < 45) {
+                // 1.5.4: обычная элитра на Выживании — только в «Снаряжении» и за монеты; изменённые вами строки не трогаются
+                // 1.5.4: the plain elytra on Survival is only in Gear and costs coins; the lines you changed are left alone
+                File serverShop = this.file("server-shops.yml");
+                if (serverShop.isFile()) {
+                    String old = java.nio.file.Files.readString(serverShop.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                    String fresh = com.igrobar.ibeconomy.config.ConfigUpgrade.survivalElytra(old);
+                    if (!fresh.equals(old)) {
+                        java.nio.file.Files.writeString(serverShop.toPath(), fresh, java.nio.charset.StandardCharsets.UTF_8);
+                        this.getLogger().info("server-shops.yml: the plain elytra on Survival is only in Gear now and costs coins.");
+                    }
+                }
+            }
+            if (version < 44) {
+                // 1.5.4: донатный маркет на Выживании выключается, если список карт прежний стандартный [hub]; свой список не трогается
+                // 1.5.4: the donation market goes off on Survival when the map list is the old stock [hub]; your own list stays
+                java.util.List<String> closed = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getStringList("donation-market.disabled-maps");
+                if (closed.size() == 1 && closed.get(0).equalsIgnoreCase("hub")) {
+                    com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "[hub, survival]", "donation-market", "disabled-maps");
+                    this.getLogger().info("config.yml: the donation market is off on Survival now (donation-market.disabled-maps: [hub, survival]). Remove survival to turn it back on.");
+                }
+            }
             if (version < CONFIG_VERSION) {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
                     com.igrobar.ibeconomy.config.ConfigUpgrade.setVersion(defaults, configFile, CONFIG_VERSION);
@@ -1241,6 +1338,7 @@ public final class IBEconomy extends JavaPlugin {
         this.settings.load(this.getConfig());
         Money.configure(this.settings.thousandsSeparator, this.settings.decimalSeparator);
         this.lang.load(this, this.settings.language, this.settings.perPlayerLanguage);
+        com.igrobar.ibeconomy.extra.Hints.reset();
         this.groups.load(this.getConfig().getConfigurationSection("world-groups"));
         this.groupNames.clear();
         ConfigurationSection names = this.getConfig().getConfigurationSection("group-names");

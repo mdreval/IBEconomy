@@ -876,6 +876,10 @@ public final class ClanSystem extends Feature implements Listener {
             this.forgetRequests(uuid, clanId);
             this.log(clanId, "join", name, "", "", "");
             this.tellClan(done, "cl-joined", "%player%", name, "%clan%", done.name);
+            Player newcomer = Bukkit.getPlayer(uuid);
+            if (newcomer != null && !done.rules.isBlank()) {
+                this.showRules(newcomer, done); // 1.5.4: новичок сразу видит правила / a newcomer sees the rules at once
+            }
             return null;
         }
     }
@@ -1994,6 +1998,11 @@ public final class ClanSystem extends Feature implements Listener {
             this.send(player, clan == null ? "clan-none" : "feature-disabled");
             return;
         }
+        long muted = clan.member(player.getUniqueId()).muted - System.currentTimeMillis();
+        if (muted > 0) {
+            this.send(player, "cl-muted", "%time%", Look.time(this.plugin, player, muted));
+            return;
+        }
         String clean = Text.strip(message).replace("§", "");
         String role = player.getUniqueId().equals(clan.leader) ? "leader" : clan.member(player.getUniqueId()).role;
         this.chatHere(clan.id, role, player.getName(), clean);
@@ -2413,7 +2422,7 @@ public final class ClanSystem extends Feature implements Listener {
 
     private static final List<String> ADMIN = List.of("list", "info", "rename", "leader", "kick", "xp", "bank", "vault", "log", "freeze", "delete", "spy", "base", "point");
     private static final List<String> ACTIONS = List.of("create", "info", "list", "top", "join", "leave", "invite", "accept", "deny", "kick", "role", "transfer",
-            "bank", "chest", "home", "sethome", "delhome", "chat", "tag", "shop", "levels", "settings", "rename", "desc", "log", "disband", "help",
+            "bank", "chest", "home", "sethome", "delhome", "chat", "tag", "shop", "levels", "settings", "rename", "desc", "rules", "mute", "unmute", "kit", "log", "disband", "help",
             "base", "tasks", "boost", "salary", "bonus", "ally", "unally", "war", "fame");
 
     private List<String> complete(CommandSender sender, String[] args) {
@@ -2433,7 +2442,7 @@ public final class ClanSystem extends Feature implements Listener {
                 case "info", "join" -> this.clans.values().stream().map(c -> c.tag).toList();
                 case "invite" -> Bukkit.getOnlinePlayers().stream().map(Player::getName).filter(name -> !members.contains(name)).toList();
                 case "accept", "deny" -> clan == null ? List.of() : List.copyOf(clan.requests.values());
-                case "kick", "role", "transfer" -> members;
+                case "kick", "role", "transfer", "mute", "unmute" -> members;
                 case "bank" -> List.of("deposit", "withdraw", "pay", "fee", "percent", "rubies", "log");
                 case "home", "sethome", "delhome" -> List.of("1", "2");
                 case "top" -> TOPS;
@@ -2530,7 +2539,7 @@ public final class ClanSystem extends Feature implements Listener {
         Clan clan = this.clanOf(uuid);
         String rest = args.length < 2 ? "" : String.join(" ", List.of(args).subList(1, args.length)).trim();
         if (clan == null && List.of("leave", "invite", "accept", "deny", "kick", "role", "transfer", "bank", "chest", "vault", "home", "sethome", "delhome", "chat",
-                "tag", "shop", "settings", "rename", "desc", "log", "disband", "base", "tasks", "boost", "salary", "bonus", "ally", "unally", "war").contains(action)) {
+                "tag", "shop", "settings", "rename", "desc", "rules", "mute", "unmute", "kit", "log", "disband", "base", "tasks", "boost", "salary", "bonus", "ally", "unally", "war").contains(action)) {
             this.send(player, "clan-none");
             return;
         }
@@ -2672,6 +2681,34 @@ public final class ClanSystem extends Feature implements Listener {
                     this.send(player, "cl-saved");
                 });
             }
+            case "rules" -> {
+                if (rest.isEmpty()) {
+                    this.showRules(player, clan);
+                } else if (!this.allowed(clan, uuid, "settings")) {
+                    this.send(player, "cl-no-right");
+                } else {
+                    String text = rest.equals("-") ? "" : Text.strip(rest);
+                    this.plugin.tasks().async(() -> {
+                        Clan done = this.clans.change(clan.id, c -> {
+                            c.rules = text.length() > 400 ? text.substring(0, 400) : text;
+                            return true;
+                        });
+                        this.send(player, "cl-saved");
+                        if (done != null && !done.rules.isBlank()) {
+                            this.tellClan(done, "cl-rules-changed", "%player%", player.getName(), "%label%", label);
+                        }
+                    });
+                }
+            }
+            case "mute", "unmute" -> {
+                long minutes = action.equals("unmute") ? 0 : args.length > 2 ? Math.max(1, Math.min(10_080, number(args[2], 60))) : 60;
+                if (args.length < 2) {
+                    this.send(player, "cl-mute-usage", "%label%", label);
+                } else {
+                    this.withMember(player, clan, args[1], target -> this.mute(player, target, minutes));
+                }
+            }
+            case "kit" -> this.kit(player);
             case "disband" -> {
                 if (!uuid.equals(clan.leader)) {
                     this.send(player, "cl-leader-only");
@@ -2780,6 +2817,112 @@ public final class ClanSystem extends Feature implements Listener {
             return;
         }
         this.plugin.tasks().async(() -> this.remove(clan, target, player.getName()));
+    }
+
+    /** 1.5.4: молчанка в чате клана; minutes = 0 — снять. / A mute in the clan chat; minutes = 0 — lift it. */
+    void mute(Player player, UUID target, long minutes) {
+        UUID uuid = player.getUniqueId();
+        Clan clan = this.clanOf(uuid);
+        if (clan == null || !this.allowed(clan, uuid, "kick") || clan.rank(target) >= clan.rank(uuid)) {
+            this.send(player, "cl-no-right");
+            return;
+        }
+        this.plugin.tasks().async(() -> {
+            Clan done = this.clans.change(clan.id, c -> {
+                Clan.Member member = c.member(target);
+                if (member == null) {
+                    return false;
+                }
+                member.muted = minutes <= 0 ? 0 : System.currentTimeMillis() + minutes * 60_000L;
+                return true;
+            });
+            if (done == null) {
+                return;
+            }
+            String name = done.member(target).name;
+            this.log(clan.id, minutes > 0 ? "mute" : "unmute", player.getName(), name, "", minutes > 0 ? String.valueOf(minutes) : "");
+            this.send(player, minutes > 0 ? "cl-mute-done" : "cl-unmute-done", "%player%", name, "%minutes%", String.valueOf(minutes));
+            this.tell(target, minutes > 0 ? "cl-mute-you" : "cl-unmute-you", "%player%", player.getName(), "%minutes%", String.valueOf(minutes));
+        });
+    }
+
+    /** 1.5.4: правила клана в чат. / The clan rules in the chat. */
+    void showRules(Player player, Clan clan) {
+        if (clan.rules.isBlank()) {
+            this.send(player, "cl-rules-none", "%label%", this.commandName("clan"));
+            return;
+        }
+        this.raw(player, "cl-rules-title", "%clan%", clan.name);
+        int number = 1;
+        for (String line : clan.rules.split(";")) {
+            if (!line.isBlank()) {
+                player.sendMessage(Text.color("&e" + number++ + ". &f") + line.trim());
+            }
+        }
+    }
+
+    /** 1.5.4: набор клана: какой уровень — такой и набор. / The clan kit: the level decides which one. */
+    ConfigurationSection kitOf(Clan clan) {
+        return this.kitOf(this.level(clan).number());
+    }
+
+    /** Самый низкий уровень с набором; 0 — наборов нет. / The lowest level with a kit; 0 — no kits. */
+    int firstKit() {
+        ConfigurationSection levels = this.yml.getBoolean("kit.enabled", true) ? this.yml.getConfigurationSection("kit.levels") : null;
+        return levels == null ? 0 : levels.getKeys(false).stream().mapToInt(key -> (int) number(key, 0)).filter(level -> level > 0).min().orElse(0);
+    }
+
+    /** Набор клана такого уровня или null. / The kit of a clan of this level, or null. */
+    ConfigurationSection kitOf(int level) {
+        ConfigurationSection levels = this.yml.getBoolean("kit.enabled", true) ? this.yml.getConfigurationSection("kit.levels") : null;
+        String best = levels == null ? null : levels.getKeys(false).stream().filter(key -> number(key, 99) <= level)
+                .max(java.util.Comparator.comparingLong(key -> number(key, 0))).orElse(null);
+        return best == null ? null : levels.getConfigurationSection(best);
+    }
+
+    List<org.bukkit.inventory.ItemStack> kitItems(ConfigurationSection kit) {
+        List<org.bukkit.inventory.ItemStack> out = new ArrayList<>();
+        for (Map<?, ?> one : kit.getMapList("items")) {
+            YamlConfiguration line = new YamlConfiguration();
+            one.forEach((key, value) -> line.set(String.valueOf(key), value));
+            org.bukkit.inventory.ItemStack item = Goods.item(this.plugin, line);
+            if (item != null) {
+                out.add(item);
+            }
+        }
+        return out;
+    }
+
+    /** Сколько мс ждать набор на этой карте; 0 — можно. / Milliseconds until the kit on this map; 0 — now. */
+    long kitWait(UUID uuid, String group) {
+        return Math.max(0, number(this.data(uuid, "clan_kit_" + group.toLowerCase(Locale.ROOT)), 0) + this.yml.getLong("kit.every-hours", 24) * 3_600_000L - System.currentTimeMillis());
+    }
+
+    void kit(Player player) {
+        UUID uuid = player.getUniqueId();
+        Clan clan = this.clanOf(uuid);
+        ConfigurationSection kit = clan == null ? null : this.kitOf(clan);
+        String group = this.group(uuid);
+        if (kit == null || !this.mapOk(group) || !this.yml.getStringList("kit.maps").isEmpty() && !this.onMap(this.yml.getStringList("kit.maps"), group)) {
+            this.send(player, clan == null ? "clan-none" : kit == null ? "cl-kit-none" : "feature-not-here");
+            return;
+        }
+        long stay = clan.member(uuid).joined + this.yml.getLong("kit.member-hours", 24) * 3_600_000L - System.currentTimeMillis();
+        if (stay > 0) {
+            this.send(player, "cl-kit-new", "%time%", Look.time(this.plugin, player, stay));
+            return;
+        }
+        long wait = this.kitWait(uuid, group);
+        if (wait > 0) {
+            this.send(player, "cl-kit-wait", "%time%", Look.time(this.plugin, player, wait));
+            return;
+        }
+        this.data(uuid, "clan_kit_" + group.toLowerCase(Locale.ROOT), String.valueOf(System.currentTimeMillis()));
+        for (org.bukkit.inventory.ItemStack item : this.kitItems(kit)) {
+            Goods.give(this.plugin, player, item, item.getAmount());
+        }
+        this.send(player, "cl-kit-done");
+        CustomMenus.playSound(player, "ENTITY_ITEM_PICKUP");
     }
 
     void role(Player player, UUID target, String role) {

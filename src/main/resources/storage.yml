@@ -1,0 +1,48 @@
+# ============================================================================
+#  IB Economy 1.5.4 — личный склад /storage / the personal storage /storage                     (shops/storage.yml)
+# ============================================================================
+#  У каждого игрока свой склад на каждой карте: страница — 45 ячеек. Следующие страницы покупаются. Вещи лежат в базе плагина (data.db
+#  или MySQL) и не пропадают при смерти. На общей карте двух серверов (MySQL) склад общий: пока он открыт на одном, на другом подождёт.
+#  Открыть: /storage [страница], кнопка меню или голограмма с действием storage, житель: /ibtrader create sklad storekeeper
+#  Плейсхолдеры: %ibeco_storage_pages% (страниц у игрока на этой карте), %ibeco_storage_max%
+#
+#  Every player has a storage on every map: a page is 45 cells, more pages are bought. Items live in the plugin's database (data.db or
+#  MySQL) and are safe on death. Open: /storage [page], a menu button or a hologram with the action storage, an NPC: /ibtrader create
+#  store1 storekeeper. Placeholders: %ibeco_storage_pages%, %ibeco_storage_max%
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: storage
+aliases: [sklad]
+
+# Карты, где склад открывается: группа из world-groups (все её миры) или имя мира. ВПИШИТЕ СВОИ. [] — везде.
+# The maps where the storage opens: a group from world-groups (all its worlds) or a world name. PUT YOURS. [] — everywhere.
+maps: []
+# Карты, где склада нет. На Анархии он выключен: иначе добычу прячут в склад, и рейдить нечего. Нужен и там — уберите anarchy.
+# Maps without the storage. Off on Anarchy: otherwise loot is hidden there and there is nothing to raid. Want it there — remove anarchy.
+disabled-maps: [hub, lobby, spawn, anarchy]
+
+# Страницы по порядку: цена 0 — бесплатная. currency: "" — деньги карты, rubies — донатная валюта. До 54 страниц.
+# Не убирайте строку страницы, которую уже купили: игрок не увидит вещи, пока строка не вернётся (сами вещи останутся).
+# Pages in order: price 0 — free. currency: "" — the map's money, rubies — the donation currency. Up to 54 pages.
+# Don't remove the line of a page players have bought: they won't see the items until the line is back (the items stay).
+pages:
+  - {price: 0}
+  - {price: 5000}
+  - {price: 15000}
+  - {price: 45000}
+  - {price: 120, currency: rubies}
+  - {price: 250, currency: rubies}
+
+# Страницы в подарок привилегиям (считаются сверх купленных). / Gift pages for privileges (on top of the bought ones).
+gift-pages:
+  default: 0
+  "group.premium": 1
+  "group.legend": 2
+
+# Что нельзя положить (* — любые буквы). / What can't be stored (* — any letters). Например / e.g. ["*SHULKER_BOX", "SPAWNER"]
+blocked: []
+
+# true — при вайпе карты (/ibe reset) склады этой карты очищаются. / true — a map wipe (/ibe reset) empties this map's storages.
+clear-on-wipe: false

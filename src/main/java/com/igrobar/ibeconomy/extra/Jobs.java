@@ -48,6 +48,8 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public final class Jobs extends Feature implements Listener {
 
+    static final List<String> TYPES = List.of("break", "harvest", "kill", "fish", "place", "craft", "enchant");
+
     record Job(String id, String name, String description, Material icon, String permission,
                Map<String, Map<String, Double>> pays) {
     }
@@ -64,12 +66,18 @@ public final class Jobs extends Feature implements Listener {
     private final Map<String, BigDecimal> pending = new ConcurrentHashMap<>();
     private final Map<UUID, long[]> confirm = new ConcurrentHashMap<>();
     private final Map<UUID, Long> quitAt = new ConcurrentHashMap<>();
+    /** 1.5.4: сколько рабочих у каждой работы на всём сервере (в базе, ключ jobs.workers.*). / Workers of each job (in the database). */
+    private final Map<String, Long> workers = new ConcurrentHashMap<>();
+    /** 1.5.4: сломал свою постройку — столько следующих блоков не оплачивается. / Broke own build — that many next blocks don't pay. */
+    private final Map<UUID, Integer> debt = new ConcurrentHashMap<>();
     private final NamespacedKey placedKey;
+    private final NamespacedKey builtKey;
     private final NamespacedKey spawnerKey;
 
     public Jobs(IBEconomy plugin) {
         super(plugin);
         this.placedKey = new NamespacedKey(plugin, "job_placed");
+        this.builtKey = new NamespacedKey(plugin, "job_built");
         this.spawnerKey = new NamespacedKey(plugin, "job_spawner");
     }
 
@@ -97,7 +105,7 @@ public final class Jobs extends Feature implements Listener {
                 continue;
             }
             Map<String, Map<String, Double>> pays = new LinkedHashMap<>();
-            for (String type : List.of("break", "harvest", "kill", "fish", "place")) {
+            for (String type : TYPES) {
                 ConfigurationSection section = one.getConfigurationSection(type);
                 if (section == null) {
                     continue;
@@ -173,8 +181,43 @@ public final class Jobs extends Feature implements Listener {
         UUID uuid = player.getUniqueId();
         this.plugin.tasks().async(() -> {
             this.players.remove(uuid);
-            this.works(uuid);
+            Map<String, Work> works = this.works(uuid);
+            // 1.5.4: кто устроился до обновления, попадает в число рабочих один раз / those hired before the update are counted once
+            if (this.data(uuid, "jobs_counted") == null) {
+                this.data(uuid, "jobs_counted", "1");
+                works.forEach((id, work) -> {
+                    if (work.active) {
+                        this.count(id, 1);
+                    }
+                });
+            }
         });
+    }
+
+    /** Число рабочих ±1 (в фоне). / Workers ±1 (background). */
+    private void count(String id, int delta) {
+        try {
+            this.workers.put(id, Math.max(0, this.storage().addMeta("jobs.workers." + id, BigDecimal.valueOf(delta)).longValue()));
+        } catch (java.sql.SQLException exception) {
+            this.plugin.getLogger().warning("jobs: " + exception.getMessage());
+        }
+    }
+
+    private void readWorkers() {
+        for (String id : this.jobs.keySet()) {
+            try {
+                String value = this.storage().getMeta("jobs.workers." + id);
+                BigDecimal count = value == null ? null : com.igrobar.ibeconomy.util.Money.parse(value);
+                this.workers.put(id, count == null ? 0 : Math.max(0, count.longValue()));
+            } catch (java.sql.SQLException exception) {
+                return;
+            }
+        }
+    }
+
+    /** Общий уровень: сумма уровней всех работ, где игрок работал. / The total level: the sum of the levels of every job the player had. */
+    private static int total(Map<String, Work> works) {
+        return works.values().stream().mapToInt(work -> work.level).sum();
     }
 
     @EventHandler
@@ -182,6 +225,7 @@ public final class Jobs extends Feature implements Listener {
         UUID uuid = event.getPlayer().getUniqueId();
         this.plugin.tasks().async(() -> {
             this.flush(uuid);
+            this.debt.remove(uuid);
             this.players.remove(uuid);
         });
     }
@@ -196,7 +240,7 @@ public final class Jobs extends Feature implements Listener {
                 }
             }
         }
-        return max;
+        return this.plugin.extras().ranks().most(player, max, Ranks.Rank::jobs); // 1.5.4: предел привилегии / the privilege's limit
     }
 
     double xpFor(int level) {
@@ -238,6 +282,7 @@ public final class Jobs extends Feature implements Listener {
             works.put(job.id(), work);
         }
         work.active = true;
+        this.plugin.tasks().async(() -> this.count(job.id(), 1));
         this.save(player.getUniqueId());
         this.send(player, "job-joined", "%job%", this.text(job.name(), player), "%level%", String.valueOf(work.level));
         CustomMenus.playSound(player, "ENTITY_VILLAGER_YES");
@@ -252,6 +297,7 @@ public final class Jobs extends Feature implements Listener {
             return;
         }
         work.active = false;
+        this.plugin.tasks().async(() -> this.count(job.id(), -1));
         if (!this.config.getBoolean("keep-level", true)) {
             works.remove(job.id());
         }
@@ -304,78 +350,121 @@ public final class Jobs extends Feature implements Listener {
         }
         this.plugin.tasks().async(() -> {
             Map<String, Work> works = this.works(player.getUniqueId());
+            this.readWorkers();
             this.plugin.tasks().player(player, () -> this.show(player, works));
         });
     }
 
     private void show(Player player, Map<String, Work> works) {
-        int rows = Math.max(3, Math.min(6, (this.jobs.size() + 6) / 7 + 2));
+        int perRow = this.jobs.size() > 10 ? 7 : 5;
+        int rows = Math.min(6, (this.jobs.size() + perRow - 1) / perRow + 3);
         Menu menu = new Menu(rows, this.plugin.lang().get(player, "job-menu-title"));
-        int slot = 10;
-        Currency currency = this.currency();
+        int index = 0;
         double bonus = Math.max(0, this.config.getDouble("level-bonus-percent", 5));
         for (Job job : this.jobs.values()) {
-            if (slot % 9 == 8) {
-                slot += 2;
-            }
+            int slot = 9 + index / perRow * 9 + (9 - perRow) / 2 + index % perRow;
+            index++;
             if (slot >= rows * 9 - 9) {
                 break;
             }
             Work work = works.get(job.id());
             boolean active = work != null && work.active;
             int level = work == null ? 1 : work.level;
-            List<String> lore = new ArrayList<>();
-            if (!job.description().isBlank()) {
-                for (String line : this.text(job.description(), player).split("\\n")) {
-                    lore.add(line);
-                }
-                lore.add("");
-            }
-            lore.add(this.plugin.lang().get(player, "job-lore-level", "%level%", String.valueOf(level),
-                    "%max%", String.valueOf(this.config.getInt("max-level", 50))));
+            Look look = new Look(this.plugin, player).gap();
+            look.text(active ? "job-status-yes" : "job-status-no").text("job-workers", "%count%", String.valueOf(this.workers.getOrDefault(job.id(), 0L)));
             if (work != null) {
-                lore.add(this.plugin.lang().get(player, "job-lore-xp", "%xp%", String.valueOf(Math.round(work.xp)),
-                        "%need%", String.valueOf(Math.round(this.xpFor(level)))));
+                look.text("job-lore-level", "%level%", String.valueOf(level), "%max%", String.valueOf(this.config.getInt("max-level", 50)));
+                look.text("job-lore-xp", "%xp%", String.valueOf(Math.round(work.xp)), "%need%", String.valueOf(Math.round(this.xpFor(level))));
+                look.text("job-lore-bonus", "%percent%", Boosters.format((level - 1) * bonus));
             }
-            lore.add(this.plugin.lang().get(player, "job-lore-bonus", "%percent%", Boosters.format((level - 1) * bonus)));
-            lore.add("");
-            lore.add(this.plugin.lang().get(player, "job-lore-pays"));
-            int shown = 0;
-            for (Map.Entry<String, Map<String, Double>> type : job.pays().entrySet()) {
-                for (Map.Entry<String, Double> entry : type.getValue().entrySet()) {
-                    if (shown++ >= 6) {
-                        break;
-                    }
-                    BigDecimal pay = currency.scale(BigDecimal.valueOf(entry.getValue() * (1 + (level - 1) * bonus / 100.0)));
-                    lore.add(this.plugin.lang().get(player, "job-lore-pay-line", "%what%", this.plugin.lang().get(player, "job-type-" + type.getKey()),
-                            "%item%", this.itemName(player, entry.getKey()), "%price%", currency.format(pay)));
+            if (!job.description().isBlank()) {
+                look.gap().raw(this.text(job.description(), player));
+            }
+            look.click(active ? "job-lore-working" : "job-lore-join").text("job-lore-details");
+            org.bukkit.inventory.ItemStack icon = look.on(job.icon(), this.text(job.name(), player));
+            menu.set(slot, active ? Menu.glow(icon) : icon, click -> {
+                if (click.shift()) {
+                    this.pays(click.player(), job, level);
+                    return;
                 }
-            }
-            lore.add("");
-            lore.add(this.plugin.lang().get(player, active ? "job-lore-working" : "job-lore-join"));
-            org.bukkit.inventory.ItemStack icon = Menu.item(job.icon(), this.text(job.name(), player), lore);
-            if (active) {
-                var meta = icon.getItemMeta();
-                if (meta != null) {
-                    org.bukkit.enchantments.Enchantment glow = CustomMenus.enchantment("unbreaking");
-                    if (glow != null) {
-                        meta.addEnchant(glow, 1, true);
-                    }
-                    meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS, org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
-                    icon.setItemMeta(meta);
-                }
-            }
-            menu.set(slot, icon, click -> {
                 if (active && click.right()) {
                     this.quit(click.player(), job);
                 } else if (!active) {
                     this.hire(click.player(), job);
+                } else {
+                    return;
                 }
                 this.open(click.player());
             });
-            slot++;
         }
+        int bottom = rows * 9 - 9;
+        long active = works.values().stream().filter(work -> work.active).count();
+        Look mine = new Look(this.plugin, player).gap();
+        mine.text("job-mine-count", "%count%", String.valueOf(active), "%max%", String.valueOf(this.maxJobs(player)));
+        mine.text("job-mine-total", "%level%", String.valueOf(total(works)));
+        works.forEach((id, work) -> {
+            if (work.active && this.jobs.containsKey(id)) {
+                mine.text("job-mine-line", "%job%", this.text(this.jobs.get(id).name(), player), "%level%", String.valueOf(work.level));
+            }
+        });
+        menu.set(bottom + 4, mine.on(Material.NETHER_STAR, this.plugin.lang().get(player, "job-mine-title")), null);
+        menu.set(bottom + 5, new Look(this.plugin, player).gap().text("job-help").on(Material.BOOK, this.plugin.lang().get(player, "job-help-title")), null);
+        menu.backAt(bottom + 2, bottom + 1).open(player);
+    }
+
+    /** 1.5.4: за что платят: предметы со своими названиями на языке игрока. / What pays: items named in the player's own language. */
+    private void pays(Player player, Job job, int level) {
+        Currency currency = this.currency();
+        double bonus = 1 + (level - 1) * Math.max(0, this.config.getDouble("level-bonus-percent", 5)) / 100.0;
+        List<org.bukkit.inventory.ItemStack> icons = new ArrayList<>();
+        job.pays().forEach((type, pays) -> pays.forEach((key, base) -> {
+            Material material = sample(type, key);
+            Look look = new Look(this.plugin, player).gap();
+            String what = this.plugin.lang().get(player, "job-type-" + type);
+            look.price("job-pay", currency, currency.scale(BigDecimal.valueOf(base * bonus)));
+            look.raw(what.isBlank() ? "" : "&7" + what);
+            boolean own = material != null && !key.contains("*") && !type.equals("kill");
+            icons.add(look.on(material == null ? Material.PAPER : material, own ? null : "&f" + (type.equals("enchant") ? this.plugin.lang().get(player, "job-enchant-level")
+                    : this.itemName(player, key))));
+        }));
+        int rows = Math.max(2, Math.min(6, (icons.size() + 8) / 9 + 1));
+        Menu menu = new Menu(rows, Menu.fit("§8" + Text.strip(this.text(job.name(), player)) + " » " + this.plugin.lang().get(player, "job-pays-title")));
+        for (int i = 0; i < icons.size() && i < rows * 9 - 9; i++) {
+            menu.set(i, icons.get(i), null);
+        }
+        menu.set(rows * 9 - 9, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.open(click.player()));
         menu.open(player);
+    }
+
+    /** Предмет-образец для строки оплаты ("*_LOG" → OAK_LOG, ZOMBIE → яйцо). / A sample item for a pay line. */
+    private static Material sample(String type, String key) {
+        if (type.equals("enchant")) {
+            return Material.ENCHANTED_BOOK;
+        }
+        if (type.equals("kill")) {
+            return Menu.material(key + "_SPAWN_EGG", Material.IRON_SWORD);
+        }
+        if (key.equals("*")) {
+            return Material.CHEST;
+        }
+        if (!key.contains("*")) {
+            Material exact = Menu.material(key, null);
+            return exact != null && exact.isItem() ? exact : switch (key) {
+                case "CARROTS" -> Material.CARROT;
+                case "POTATOES" -> Material.POTATO;
+                case "BEETROOTS" -> Material.BEETROOT;
+                case "COCOA" -> Material.COCOA_BEANS;
+                case "SWEET_BERRY_BUSH" -> Material.SWEET_BERRIES;
+                default -> null;
+            };
+        }
+        String regex = key.replace("*", ".*");
+        for (Material material : Material.values()) {
+            if (!material.name().startsWith("LEGACY_") && material.isItem() && material.name().matches(regex)) {
+                return material;
+            }
+        }
+        return null;
     }
 
     /** «*» — «всё остальное», «*_LOG» — «любое log». / "*" — "anything else", "*_LOG" — "any log". */
@@ -414,6 +503,10 @@ public final class Jobs extends Feature implements Listener {
     }
 
     private void work(Player player, String type, String what) {
+        this.work(player, type, what, 1);
+    }
+
+    private void work(Player player, String type, String what, int times) {
         if (!this.enabled || player.getGameMode().name().equals("CREATIVE") || player.getGameMode().name().equals("SPECTATOR")) {
             return;
         }
@@ -431,7 +524,8 @@ public final class Jobs extends Feature implements Listener {
             if (!work.active || job == null) {
                 continue;
             }
-            Double base = price(job.pays().get(type), what);
+            Double one = price(job.pays().get(type), what);
+            Double base = one == null ? null : one * times;
             if (base == null || base <= 0) {
                 continue;
             }
@@ -482,6 +576,7 @@ public final class Jobs extends Feature implements Listener {
     @Override
     public void minute() {
         this.flush(null);
+        this.readWorkers();
         long border = System.currentTimeMillis() - 10 * 60_000L;
         this.confirm.values().removeIf(value -> value[1] < border);
         // опыт сохраняется раз в минуту / XP is saved once a minute
@@ -541,14 +636,16 @@ public final class Jobs extends Feature implements Listener {
         Block block = event.getBlockPlaced();
         String name = block.getType().name();
         boolean wanted = false;
+        boolean builds = false;
         for (Job job : this.jobs.values()) {
             if (price(job.pays().get("break"), name) != null || price(job.pays().get("harvest"), name) != null) {
                 wanted = true;
             }
             Double place = price(job.pays().get("place"), name);
-            if (place != null && place > 0) {
-                this.work(event.getPlayer(), "place", name);
-            }
+            builds |= place != null && place > 0;
+        }
+        if (builds && this.builder(event.getPlayer()) && this.newBuild(event.getPlayer(), block)) {
+            this.work(event.getPlayer(), "place", name);
         }
         if (!wanted) {
             return;
@@ -564,6 +661,56 @@ public final class Jobs extends Feature implements Listener {
         long[] grown = Arrays.copyOf(marks, Math.min(marks.length + 1, 8192));
         grown[grown.length - 1] = mark;
         chunk.getPersistentDataContainer().set(this.placedKey, PersistentDataType.LONG_ARRAY, grown);
+    }
+
+    /** Работает ли игрок там, где платят за стройку. / Whether the player has a job that pays for building. */
+    private boolean builder(Player player) {
+        Map<String, Work> works = this.players.get(player.getUniqueId());
+        return works != null && works.entrySet().stream().anyMatch(entry -> entry.getValue().active && this.jobs.containsKey(entry.getKey())
+                && this.jobs.get(entry.getKey()).pays().containsKey("place"));
+    }
+
+    /**
+     * 1.5.4: стройка платится честно: одно и то же место — один раз, а сломал построенное — столько же следующих блоков бесплатно.
+     * 1.5.4: building pays fairly: one place pays once, and after breaking what was built as many next blocks don't pay.
+     */
+    private boolean newBuild(Player player, Block block) {
+        if (!this.config.getBoolean("anti-abuse.no-rebuild", true)) {
+            return true;
+        }
+        Chunk chunk = block.getChunk();
+        long[] marks = chunk.getPersistentDataContainer().getOrDefault(this.builtKey, PersistentDataType.LONG_ARRAY, new long[0]);
+        long mark = pack(block);
+        for (long value : marks) {
+            if (value == mark) {
+                return false;
+            }
+        }
+        // старые отметки вытесняются новыми, чанк не разрастается / old marks give way to new ones, a chunk never grows
+        long[] grown = marks.length >= 4096 ? Arrays.copyOfRange(marks, marks.length - 4095, marks.length + 1) : Arrays.copyOf(marks, marks.length + 1);
+        grown[grown.length - 1] = mark;
+        chunk.getPersistentDataContainer().set(this.builtKey, PersistentDataType.LONG_ARRAY, grown);
+        Integer owed = this.debt.get(player.getUniqueId());
+        if (owed != null && owed > 0) {
+            if (owed == 1) {
+                this.debt.remove(player.getUniqueId());
+            } else {
+                this.debt.put(player.getUniqueId(), owed - 1);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private void brokeBuild(Player player, Block block) {
+        if (!this.builder(player) || !this.config.getBoolean("anti-abuse.no-rebuild", true)) {
+            return;
+        }
+        long[] marks = block.getChunk().getPersistentDataContainer().get(this.builtKey, PersistentDataType.LONG_ARRAY);
+        long mark = pack(block);
+        if (marks != null && Arrays.stream(marks).anyMatch(value -> value == mark)) {
+            this.debt.merge(player.getUniqueId(), 1, Integer::sum);
+        }
     }
 
     private boolean unmark(Block block) {
@@ -597,6 +744,10 @@ public final class Jobs extends Feature implements Listener {
         Block block = event.getBlock();
         String name = block.getType().name();
         boolean placed = this.unmark(block);
+        this.brokeBuild(event.getPlayer(), block);
+        if (this.plugin.extras().bigTools().extra(event.getPlayer())) {
+            return; // 1.5.4: инструмент 3×3 — платят только за блок в центре / a 3×3 tool: only the centre block pays
+        }
         boolean stem = name.equals("MELON") || name.equals("PUMPKIN") || name.equals("SUGAR_CANE") || name.equals("CACTUS")
                 || name.equals("BAMBOO") || name.equals("KELP") || name.equals("KELP_PLANT");
         if (!stem && block.getBlockData() instanceof Ageable ageable) {
@@ -648,6 +799,50 @@ public final class Jobs extends Feature implements Listener {
         }
     }
 
+    /** 1.5.4: оружейник — сколько вещей появилось у игрока на самом деле. / The weaponsmith: how many items really appeared. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCraft(org.bukkit.event.inventory.CraftItemEvent event) {
+        this.crafted(event);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSmith(org.bukkit.event.inventory.SmithItemEvent event) {
+        this.crafted(event);
+    }
+
+    private void crafted(org.bukkit.event.inventory.InventoryClickEvent event) {
+        org.bukkit.inventory.ItemStack result = event.getCurrentItem();
+        if (!this.enabled || !(event.getWhoClicked() instanceof Player player) || result == null || result.getType().isAir()
+                || this.jobs.values().stream().noneMatch(job -> price(job.pays().get("craft"), result.getType().name()) != null)) {
+            return;
+        }
+        Material material = result.getType();
+        int before = held(player, material);
+        this.plugin.tasks().playerLater(player, () -> {
+            int made = Math.min(64 * 9, held(player, material) - before);
+            for (int i = 0; i < made; i++) {
+                this.work(player, "craft", material.name());
+            }
+        }, 1L);
+    }
+
+    private static int held(Player player, Material material) {
+        int count = 0;
+        for (org.bukkit.inventory.ItemStack item : player.getInventory().getContents()) {
+            count += item != null && item.getType() == material ? item.getAmount() : 0;
+        }
+        org.bukkit.inventory.ItemStack cursor = player.getItemOnCursor();
+        return count + (cursor != null && cursor.getType() == material ? cursor.getAmount() : 0);
+    }
+
+    /** 1.5.4: чародей — платят за каждый требуемый уровень. / The enchanter: pays for every required level. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent event) {
+        if (this.enabled) {
+            this.work(event.getEnchanter(), "enchant", event.getItem().getType().name(), Math.max(1, Math.min(30, event.getExpLevelCost())));
+        }
+    }
+
     // ------------------------------------------------------------------ commands
 
     @Override
@@ -695,8 +890,19 @@ public final class Jobs extends Feature implements Listener {
     /** %ibeco_jobs%, %ibeco_job_&lt;id&gt;_level%. */
     @Override
     public String placeholder(OfflinePlayer player, String params) {
-        if (player == null || !(params.equals("jobs") || params.startsWith("job_"))) {
+        if (player == null || !(params.equals("jobs") || params.startsWith("jobs_") || params.startsWith("job_"))) {
             return null;
+        }
+        if (params.startsWith("jobs_")) {
+            // 1.5.4: jobs_count, jobs_max, jobs_level (общий уровень), jobs_workers / the count, the limit, the total level, all workers
+            Map<String, Work> own = this.players.getOrDefault(player.getUniqueId(), Map.of());
+            return switch (params) {
+                case "jobs_count" -> String.valueOf(own.values().stream().filter(work -> work.active).count());
+                case "jobs_max" -> player.getPlayer() == null ? "" : String.valueOf(this.maxJobs(player.getPlayer()));
+                case "jobs_level" -> String.valueOf(total(own));
+                case "jobs_workers" -> String.valueOf(this.workers.values().stream().mapToLong(Long::longValue).sum());
+                default -> null;
+            };
         }
         Map<String, Work> works = this.players.getOrDefault(player.getUniqueId(), Map.of());
         if (params.equals("jobs")) {
@@ -714,6 +920,9 @@ public final class Jobs extends Feature implements Listener {
             if (rest.equals(id + "_level")) {
                 Work work = works.get(id);
                 return String.valueOf(work == null ? 0 : work.level);
+            }
+            if (rest.equals(id + "_workers")) {
+                return String.valueOf(this.workers.getOrDefault(id, 0L));
             }
             if (rest.equals(id)) {
                 Work work = works.get(id);

@@ -1,0 +1,38 @@
+# ============================================================================
+#  IB Economy 1.5.4 — платное объявление /announce / a paid announcement /announce              (shops/announce.yml)
+# ============================================================================
+#  Игрок пишет /announce Продаю алмазы, /ah — видит, как это будет выглядеть, и нажимает «Отправить». В сети серверов — на всех серверах.
+#  Плохие слова не проходят: список и исключения — words в game/ranks.yml.
+#  Права: ibeconomy.announce (писать), ibeconomy.announce.color (цвета &a, &#FF8800), ibeconomy.announce.bypass (без ожидания)
+#  A player types /announce Selling diamonds, /ah — sees how it will look and presses "Send". In a network it goes to every server.
+#  Bad words don't pass: the list and exceptions are words in game/ranks.yml.
+#  Permissions: ibeconomy.announce (write), ibeconomy.announce.color (colours), ibeconomy.announce.bypass (no waiting)
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: announce
+aliases: [obyava]
+
+# Карты, с которых можно писать: группа из world-groups или имя мира. [] — со всех. / Maps to write from. [] — all.
+maps: []
+# Карты, откуда писать нельзя: в хабе нет денег карты. Цена в рубинах — можно убрать hub.
+# Maps you can't write from: the hub has no map money. If the price is in rubies, hub can be removed.
+disabled-maps: [hub, lobby, spawn]
+price: 1500
+# "" — деньги карты, rubies — донатная валюта. / "" — the map's money, rubies — the donation currency.
+currency: ""
+# Один игрок — раз в cooldown-minutes; любые два объявления — не ближе pause-seconds. / One player — once in cooldown-minutes; any two — pause-seconds apart.
+cooldown-minutes: 10
+pause-seconds: 60
+min-length: 5
+max-length: 120
+# Разрешить ссылки и адреса серверов. / Allow links and server addresses.
+links: false
+sound: BLOCK_NOTE_BLOCK_PLING
+# Как выглядит: %player% — кто написал, %text% — текст, работают плейсхолдеры и {t:ключ}. / How it looks: %player%, %text%, placeholders and {t:key}.
+format:
+  - ""
+  - "&8&m          &r &6&l✉ {t:an-header} &7· &f%player% &8&m          "
+  - "&e%text%"
+  - ""

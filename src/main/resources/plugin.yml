@@ -190,6 +190,54 @@ permissions:
   ibeconomy.shop:
     description: /donateshop — donation shop
     default: true
+  ibeconomy.shop.use:
+    description: /shop — the shop by category (1.5.4)
+    default: true
+  ibeconomy.kit.all:
+    description: Every privilege kit without the privilege (1.5.4)
+    default: false
+  ibeconomy.stickers:
+    description: /stickers — stickers after the nick (1.5.4)
+    default: true
+  ibeconomy.stickers.admin:
+    description: /stickers give (1.5.4)
+    default: op
+  ibeconomy.buyer:
+    description: /buyer — the buyer window (1.5.4)
+    default: true
+  ibeconomy.storage:
+    description: /storage — the personal storage (1.5.4)
+    default: true
+  ibeconomy.smith:
+    description: /smith — repair and enchant (1.5.4)
+    default: true
+  ibeconomy.drinks:
+    description: /drinks — drinks with effects (1.5.4)
+    default: true
+  ibeconomy.announce:
+    description: /announce — a paid chat announcement (1.5.4)
+    default: true
+  ibeconomy.announce.color:
+    description: colours in announcements (1.5.4)
+    default: op
+  ibeconomy.announce.bypass:
+    description: announcements without waiting (1.5.4)
+    default: op
+  ibeconomy.tops:
+    description: /tops — the tops window (1.5.4)
+    default: true
+  ibeconomy.helpers:
+    description: /helpers — quest villagers (1.5.4)
+    default: true
+  ibeconomy.ranks:
+    description: /ranks — the privileges menu (1.5.4)
+    default: true
+  ibeconomy.ranks.admin:
+    description: /ranks removeprefix|removejoin <player> (1.5.4)
+    default: op
+  ibeconomy.bigtools.admin:
+    description: /ibtool give — hand out 3×3 tools (1.5.4)
+    default: op
   ibeconomy.subscriptions:
     description: /subscriptions — own recurring payments
     default: true

@@ -43,7 +43,30 @@ public abstract class Feature {
         return false;
     }
 
+    /**
+     * 1.5.4: свой файл настроек вместо раздела в config.yml ("big-tools.yml"); папку знает PluginFiles. null — раздел config.yml.
+     * 1.5.4: an own settings file instead of a config.yml section ("big-tools.yml"); PluginFiles knows its folder. null — config.yml.
+     */
+    protected String ownFile() {
+        return null;
+    }
+
     public void load(FileConfiguration root) {
+        if (this.ownFile() != null) {
+            this.plugin.saveFile(this.ownFile());
+            YamlConfiguration yaml = new YamlConfiguration();
+            try {
+                yaml.load(this.plugin.file(this.ownFile()));
+            } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+                // ошибка в файле: функция выключена, файл не тронут / a broken file: the feature is off, the file is untouched
+                this.plugin.getLogger().warning(com.igrobar.ibeconomy.config.PluginFiles.folder(this.ownFile()) + "/" + this.ownFile() + ": " + exception.getMessage());
+                yaml.set("enabled", false);
+            }
+            this.config = yaml;
+            this.enabled = yaml.getBoolean("enabled", true);
+            this.reloaded();
+            return;
+        }
         ConfigurationSection section = root.getConfigurationSection(this.path());
         this.config = section == null ? new YamlConfiguration() : section;
         this.enabled = this.config.getBoolean("enabled", section == null ? this.enabledWithoutSection() : this.enabledByDefault());
@@ -323,6 +346,76 @@ public abstract class Feature {
         return false;
     }
 
+    /**
+     * 1.5.4: игрок на одной из этих карт. Группа из world-groups — все её миры (Ад и Энд тоже), название мира — только этот мир; [] — везде.
+     * 1.5.4: the player is on one of these maps. A group from world-groups means all its worlds (nether and end too), a world name — that
+     * world only; [] — everywhere.
+     */
+    boolean here(Player player, List<String> maps) {
+        if (maps == null || maps.isEmpty()) {
+            return true;
+        }
+        String group = this.group(player.getUniqueId());
+        String world = player.getWorld().getName();
+        for (String entry : maps) {
+            String own = this.groupNamed(entry);
+            if (own != null ? own.equalsIgnoreCase(group) : world.equalsIgnoreCase(entry.trim())) {
+                return true;
+            }
+            // карты не собраны в группы: Ад, Энд и хаб карты — вместе с ней / no map groups: the nether, the end and the hub go with their map
+            if (own == null && group.equals("default") && java.util.stream.Stream.of("_nether", "_the_end", "_hub").anyMatch(end -> world.equalsIgnoreCase(entry.trim() + end))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Группа с таким названием; null — это не группа (мир или опечатка). / The group of that name; null — not a group (a world or a typo). */
+    String groupNamed(String entry) {
+        String lower = entry.trim().toLowerCase(Locale.ROOT);
+        java.util.Set<String> groups = this.plugin.service().groups().asMap().keySet();
+        for (String group : groups) {
+            if (group.equalsIgnoreCase(lower) || group.equalsIgnoreCase(lower + "_group")) {
+                return group;
+            }
+        }
+        return lower.equals("default") ? lower : null;
+    }
+
+    /**
+     * 1.5.4: «работает только на картах: …»; админу — в каком файле дописать карту.
+     * 1.5.4: "works only on the maps: …"; an admin also sees which file to add the map to.
+     */
+    /** 1.5.4: функция выключена на этой карте (disabled-maps файла) — игроку пишется почему. / Off on this map (the file's disabled-maps). */
+    boolean offHere(Player player, String file) {
+        if (!this.onMap(this.list("disabled-maps"), this.group(player.getUniqueId()))) {
+            return false;
+        }
+        this.send(player, "feature-not-here");
+        if (player.hasPermission("ibeconomy.admin")) {
+            this.raw(player, "not-here-admin", "%file%", file, "%map%", this.group(player.getUniqueId()));
+        }
+        return true;
+    }
+
+    void onlyHere(Player player, List<String> maps, String file) {
+        List<String> names = new ArrayList<>();
+        for (String entry : maps) {
+            String own = this.groupNamed(entry);
+            if (own == null && org.bukkit.Bukkit.getWorld(entry.trim()) == null && maps.size() > 1) {
+                continue; // такой карты на этом сервере нет / no such map on this server
+            }
+            String name = com.igrobar.ibeconomy.util.Text.strip(com.igrobar.ibeconomy.util.Text.color(own == null ? entry : this.plugin.groupDisplayName(own, player)));
+            if (!names.contains(name)) {
+                names.add(name);
+            }
+        }
+        this.send(player, "only-on-maps", "%maps%", names.isEmpty() ? String.join(", ", maps) : String.join(", ", names));
+        if (player.hasPermission("ibeconomy.admin")) {
+            this.raw(player, "only-on-maps-admin", "%file%", file, "%map%", this.group(player.getUniqueId()));
+        }
+    }
+
     protected List<String> list(String key) {
         List<String> values = new ArrayList<>();
         for (String value : this.config.getStringList(key)) {
@@ -339,6 +432,18 @@ public abstract class Feature {
 
     protected void raw(CommandSender sender, String key, Object... placeholders) {
         this.plugin.lang().sendRaw(sender, key, placeholders);
+    }
+
+    boolean closed(Player player) {
+        if (!this.enabled) {
+            this.send(player, "feature-disabled");
+            return true;
+        }
+        if (this.onMap(this.list("disabled-maps"), this.group(player.getUniqueId()))) {
+            this.send(player, "feature-not-here");
+            return true;
+        }
+        return false;
     }
 
     protected boolean blocked(Player player) {
