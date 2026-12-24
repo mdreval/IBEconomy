@@ -208,7 +208,7 @@ public final class Helpers extends Feature {
             this.send(player, "feature-disabled");
             return;
         }
-        if (!this.here(player, this.list("maps"))) {
+        if (!this.hereOrPreview(player, this.list("maps"), FILE)) {
             this.onlyHere(player, this.list("maps"), FILE);
             return;
         }

@@ -398,6 +398,21 @@ public abstract class Feature {
         return true;
     }
 
+    /**
+     * 1.5.5: here(), а на сервере с одним миром, где карты ещё не настроены, — тоже да, с подсказкой в чате (menu.one-world-preview).
+     * 1.5.5: here(); on a one-world server without maps set up — yes too, with a hint in the chat (menu.one-world-preview).
+     */
+    boolean hereOrPreview(Player player, List<String> maps, String file) {
+        if (this.here(player, maps)) {
+            return true;
+        }
+        if (!this.plugin.extras().customMenus().preview()) {
+            return false;
+        }
+        this.plugin.extras().customMenus().previewNotice(player, maps, file);
+        return true;
+    }
+
     void onlyHere(Player player, List<String> maps, String file) {
         List<String> names = new ArrayList<>();
         for (String entry : maps) {
@@ -410,7 +425,7 @@ public abstract class Feature {
                 names.add(name);
             }
         }
-        this.send(player, "only-on-maps", "%maps%", names.isEmpty() ? String.join(", ", maps) : String.join(", ", names));
+        this.send(player, "only-on-maps", "%maps%", names.isEmpty() ? String.join(", ", new java.util.LinkedHashSet<>(maps)) : String.join(", ", names));
         if (player.hasPermission("ibeconomy.admin")) {
             this.raw(player, "only-on-maps-admin", "%file%", file, "%map%", this.group(player.getUniqueId()));
         }

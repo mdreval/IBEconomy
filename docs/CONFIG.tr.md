@@ -986,12 +986,13 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 |---|---|---|
 | `menu.enabled` | `true` | Aç/kapat. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Komut. |
-| `menu.style` | `auto` | `auto` — sunucu ve istemci 1.21.6+ ise Minecraft diyalog penceresi, diğerlerine sandık; `dialog` — her zaman pencereyi dene; `chest` — her zaman sandık. |
+| `menu.style` | `chest` | `auto` — sunucu ve istemci 1.21.6+ ise Minecraft diyalog penceresi, diğerlerine sandık; `dialog` — her zaman pencereyi dene; `chest` — her zaman sandık (1.5.5'ten beri varsayılan, herkese normal sandık). |
 | `menu.columns` | `2` | Penceredeki satır başına düğme (1-4). |
 | `menu.button-width` | `150` | Penceredeki düğme genişliği. |
 | `menu.hide-unavailable` | `true` | Kapalı özelliklerin düğmelerini gizle. |
 | `menu.home-button` | `true` | Pencerelerin altında "Geri": önceki pencereye; `false` düğme yok |
-| `menu.home-menu` | `""` | Kendi menüsü (`hand-item: true`) olmayan haritalar için `menus/` içindeki "ana" menün (`.yml` olmadan). `""` — ekonomi menüsü |
+| `menu.home-menu` | `hub` | Kendi menüsü (`hand-item: true`) olmayan haritalar için `menus/` içindeki "ana" menün (`.yml` olmadan). `hub` — hub menüsü (varsayılan), `""` — ekonomi menüsü |
+| `menu.one-world-preview` | `true` | Tek dünyalı yeni sunucu, haritalar ayarlanmamış: Anarchy ve Survival haritalarının menüleri, mağazaları, kitleri, deposu ve demircisi bakmak için açılır, sohbet neyin ayarlanacağını yazar. Dünyan bir harita menüsünün `maps` satırına yazılınca kendiliğinden kapanır. `false` — hiç açma |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
 | `menu.clan-dialogs` | `true` | Klanlar: miktar, ad, etiket ve açıklama bir pencereye yazılır (1.21.6+). `false` — sohbete. Klan menüleri her zaman sandıktır. |
@@ -1079,7 +1080,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu-items.enabled` | `true` | Aç/kapat. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Ne zaman verilir. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Seçilecek yuva (-1 — dokunma); gecikme. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Atılamaz/taşınamaz; sol tık da açar; envanterde tık açar. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Sandığa konamaz; sol tık da açar; envanterde sağ tık açar. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Kendi envanterinde taşınır; Q onu sonraki girişe kadar gizler. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Eski ItemJoin eşyalarını değiştir; eşya verilmeyen modlar. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — diğerleri), except-worlds, slot, material, name, lore, glow, model-data, open (menü) veya action, permission. |
 

@@ -107,8 +107,25 @@ public final class Editor {
         });
         menu.set(22, Menu.item(Material.WRITABLE_BOOK, this.text(player, "ed-language", "%now%", this.plugin.extras().setup().language(player, this.language())),
                 this.lines(player, "setup-language-lore")), click -> this.languages(click.player()));
+        // 1.5.5: окна-диалоги или сундуки / dialog windows or chests
+        boolean windows = this.dialogWindows();
+        ItemStack look = Menu.item(Material.PAINTING, this.text(player, "ed-windows", "%value%", this.text(player, windows ? "ed-on" : "ed-off")), this.lines(player, "ed-windows-lore"));
+        menu.set(23, windows ? Menu.glow(look) : look, click -> this.toggleWindows(click.player()));
         menu.set(31, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
         menu.open(player);
+    }
+
+    private boolean dialogWindows() {
+        return !"chest".equalsIgnoreCase(this.plugin.getConfig().getString("menu.style", "chest"));
+    }
+
+    private void toggleWindows(Player player) {
+        String style = this.dialogWindows() ? "chest" : "auto";
+        if (this.write(player, "config.yml", style, "menu", "style")) {
+            this.plugin.audit(player.getName() + " set menu.style: " + style);
+            this.plugin.reload();
+        }
+        this.open(player);
     }
 
     // ------------------------------------------------------------------ language
@@ -346,6 +363,7 @@ public final class Editor {
             }
             Traders.Offer offer = new Traders.Offer();
             offer.item = DupeWatch.clean(hand.clone());
+            offer.missing = "";
             offer.item.setAmount(1);
             offer.amount = hand.getAmount();
             BigDecimal worth = this.plugin.extras().sell().price(hand.getType(), this.plugin.service().groupOf(player.getUniqueId()));
@@ -363,6 +381,9 @@ public final class Editor {
         icon.setAmount(Math.max(1, Math.min(icon.getMaxStackSize(), offer.amount)));
         ItemMeta meta = icon.getItemMeta();
         if (meta != null) {
+            if (!offer.missing.isEmpty()) {
+                meta.setDisplayName("§c" + offer.missing);
+            }
             meta.setLore(this.lines(player, key, "%amount%", String.valueOf(offer.amount), "%buy%", this.amount(player, offer.buy), "%sell%", this.amount(player, offer.sell),
                     "%stock%", offer.stock < 0 ? "∞" : String.valueOf(offer.stock), "%limit%", offer.dailyLimit <= 0 ? "∞" : String.valueOf(offer.dailyLimit)));
             icon.setItemMeta(meta);

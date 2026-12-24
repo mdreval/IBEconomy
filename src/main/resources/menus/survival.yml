@@ -233,6 +233,20 @@ items:
     hide-attributes: true
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] storage"]
+  smith:
+    slot: 31
+    feature: smith
+    material: SMITHING_TABLE
+    name: "&e&l{t:action-smith}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-smith}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] smith"]
   ranks:
     slot: 40
     feature: ranks

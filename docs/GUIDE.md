@@ -1971,6 +1971,17 @@ menu:
 **Buttons for VIPs only** — add `permission` to a button (for example `permission: "group.vip"` and give it with LuckPerms: `/lp group vip permission set group.vip true`): players without it don't see the button in the window or the chest. NPCs of other plugins (Citizens, ZNPCs...) open the menu with the console command `ibe open %player% menu`.
 `action` takes any click action (like holograms: `shop:Igrobar`, `trader:farmer`, `case:donate`...), `command` runs a player command, `inputs` adds window fields. `style: chest` forces the chest for everyone. A hologram, trader or NPC can open the menu with the click action `menu`.
 
+**Windows or chests?** Since 1.5.5 every menu is a normal chest: `menu.style: chest`. Want Minecraft's dialog windows (1.21.6+) — `menu.style: auto`, or `/ibe editor` → "Dialog windows".
+
+**A new server with one world.** You just installed the plugin and have only `world`: the clock in slot 9 and `/ibm` open the hub menu, ANARCHY and SURVIVAL in it open the menus of these maps, and `/shop`, `/ibkit`, `/storage`, `/smith` work in your world too, so you can look at everything. The chat says the map doesn't exist yet. When you are ready:
+
+1. Create the worlds, e.g. `/mv create survival normal` (the Multiverse plugin).
+2. Put them into `world-groups` in `config.yml`: `survival: [survival, survival_nether, survival_the_end]`.
+3. Your maps have other names — write them in the line `maps:` of `menus/survival.yml`, `menus/anarchy.yml`, `shops/server-shops.yml`.
+4. `/ibe reload`. From now on everything works only on its own maps.
+
+Only one world and it stays that way? Put it into `maps` of `menus/survival.yml` and of the survival shop: `maps: [world]`. Don't need the preview — `menu.one-world-preview: false`.
+
 A resource pack is optional: the standard window looks like the game's own menus; with a pack you can put your font symbols into `title` and your own items into `icon`.
 
 Want a shorter command? `menu.command: menu` or `menu.aliases: [menu, m]` — then `/menu` works too (if no other plugin uses it).
@@ -1989,7 +2000,7 @@ Custom menus are any chest windows you draw yourself: which item goes in which s
 
 | File | What it is | How to open |
 |---|---|---|
-| `hub.yml` | The hub menu: the buttons VIRUS, OLD, PARTY GAMES are an example — change the names and worlds for your maps or delete the blocks; ANARCHY and SURVIVAL open the [server choice](#map-menus). The star in the hub opens it. | `/hubmenu` |
+| `hub.yml` | The hub menu: the buttons VIRUS, OLD, PARTY GAMES are an example — change the names and worlds for your maps or delete the blocks; ANARCHY and SURVIVAL open the [server choice](#map-menus). The clock in the hub opens it. | `/hubmenu` |
 | `shop-example.yml` | A 2-page shop example: ores, food, a good for rubies. | `/ibmenus open shop-example` |
 | `example.yml` | **A tutorial**: every option with comments in English and Russian. Start here. | `/ibexample` |
 
@@ -2165,7 +2176,7 @@ Left click — buy 1, shift+left — buy a stack (`stack`, 64 by default), right
 
 **Buyers without an NPC.** The action `trader:<preset>` opens a trader preset's shop right from a menu, without an NPC, on the player's map: `[action] trader:ore-buyer` (ore), `trader:farmer`, `trader:fisher`, `trader:hunter`, `trader:lumberjack`, `trader:blacksmith`. Prices and goods come from `shops/traders-templates.yml`, floating prices work. `trader:<id>` of a placed NPC opens its shop.
 
-**Back, command checks and stock menu updates.** `[back]` returns to the menu you came from, also after turning pages; if the menu was opened by a command, `[back]` leads to the Main menu (the map's menu or the economy menu). The requirement `type: has command` + `command: hub` shows a button only when the server has that command — for example, to show a warps button only when `/warp` exists.
+**Back, command checks and stock menu updates.** `[back]` returns to the menu you came from, also after turning pages; if the menu was opened by a command, `[back]` leads to the Main menu (the map's menu or the hub menu). The requirement `type: has command` + `command: hub` shows a button only when the server has that command — for example, to show a warps button only when `/warp` exists.
 
 **Spawn, hub and worlds without other plugins.** `[action] spawn` — the `/spawn` command if there is one (CMI, EssentialsX), otherwise the current world's spawn point (set it with `/setworldspawn`). `[action] hub` — the `/hub` command if there is one, otherwise a teleport to the world from `menu.hub-world` (default `hub`, any case). `[action] world:survival` — to any world at its spawn point; the world buttons in `hub.yml` work this way. No such world — the player sees the list of the server's worlds. When a button runs a command that doesn't exist, admins see a hint in chat. Stock menus (`main`, `hub`, `shop-example`, `example`) you haven't edited update with the plugin; edited and deleted ones are left alone. The `example` and `shop-example` menus open for admins only (`ibeconomy.menus.admin`).
 
@@ -2254,7 +2265,7 @@ items:
 
 **Bedrock.** Bedrock players (Geyser) get the same menus as a form with buttons (when `bedrock-menus` is on).
 
-**One menu for the economy, one for each map.** Since 1.5.4 there is no common "Main menu" (`menus/main.yml`). `/ibmenu` — every economy feature. `/ibm` — the menu of the map you stand on (Anarchy, Survival or yours with `hand-item: true`); no such menu — the same economy menu. Your old `main.yml` lies in `menus/before-1.5.4/`: want it back — move it to `menus/` under another name, for example `my.yml`, and write `home-menu: my` in `config.yml`. Buttons with `[open] main` keep working: they open the map's menu or the economy menu.
+**One menu for the economy, one for each map.** Since 1.5.4 there is no common "Main menu" (`menus/main.yml`). `/ibmenu` — every economy feature. `/ibm` — the menu of the map you stand on (Anarchy, Survival or yours with `hand-item: true`); no such menu — the hub menu. Your old `main.yml` lies in `menus/before-1.5.4/`: want it back — move it to `menus/` under another name, for example `my.yml`, and write `home-menu: my` in `config.yml`. Buttons with `[open] main` keep working: they open the map's menu or the hub menu.
 
 **A button only in some worlds.** `worlds: [anarchy, anarchy_nether]` on a button — it is seen only there; `if-world: anarchy_hub` — only if the server has such a world. Two buttons can share a slot: the one with the lower `priority` wins. `[action] world:anarchy_hub 5` — teleport after standing still for 5 seconds, moving or damage cancels it.
 
@@ -2398,13 +2409,16 @@ Examples: `/ibstatue podium rich rubies` — the rubies top; `/ibstatue podium a
 <a id="menu-items"></a>
 ## 27. Menu items (an ItemJoin replacement)
 
-IB Economy gives players a hotbar item that opens a menu — like the ItemJoin plugin. Every map can have its own item: in the hub a star opens the hub menu, on survival — the survival menu, on anarchy — the anarchy menu. A right click, left click or a click in the inventory opens the menu. You can remove ItemJoin after that.
+IB Economy gives players a hotbar item that opens a menu — like the ItemJoin plugin. Every map can have its own item: in the hub a clock opens the hub menu, on survival — the survival menu, on anarchy — the anarchy menu. A right click, left click or a click in the inventory opens the menu. You can remove ItemJoin after that.
 
 **What works at once, with no setup**
-- In the worlds `hub`, `lobby`, `spawn` the player has a **"Hub menu"** star in the last (9th) hotbar slot — it opens `menus/hub.yml` (`/hubmenu`).
-- On the Anarchy maps — an **"Anarchy"** star, on the Survival maps — a **"Survival"** star (1.5.4): they open `menus/anarchy.yml` and `menus/survival.yml`. On an update they are added or switched to these menus by themselves; items of your other maps are not touched.
-- In every other world — a compass that opens the economy menu (`/ibmenu`).
-- The item is given on join, on world change and after respawn. It can't be dropped, moved, placed or put in a chest; it isn't dropped on death and comes back after respawn.
+- In the worlds `hub`, `lobby`, `spawn` the player has a **"Hub menu"** clock in the last (9th) hotbar slot — it opens `menus/hub.yml` (`/hubmenu`).
+- On the Anarchy maps — an **"Anarchy"** clock, on the Survival maps — a **"Survival"** clock (1.5.4): they open `menus/anarchy.yml` and `menus/survival.yml`. On an update they are added or switched to these menus by themselves; items of your other maps are not touched.
+- In every other world — a clock that opens the hub menu.
+- **It is given** on join, on world change and after respawn. If the player already has it, no second one is given: it stays where they put it, on every map and after death too.
+- **It can be moved** around the player's own inventory. It can't be put into a chest, a crafting table, an item frame, and it can't be placed. In the inventory a right click opens the menu.
+- **Q hides it** — in hand or in the inventory: the item is gone, the slot is free, nothing falls to the ground. The menu still opens with `/ibm`, the item comes back on the next join.
+- **Slot 9 is taken?** It goes to any free slot. No free slots — it isn't given, the player's things are not touched.
 - Names and lore are in the player's language (`{t:key}`).
 
 This is how it looks in `config.yml` (the `menu-items` section is added by itself when you update to 1.4.5):
@@ -2415,21 +2429,21 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
@@ -2452,20 +2466,20 @@ menu-items:
     hub:
       worlds: [hub]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&lHub"
       open: hub
     survival:
       worlds: [survival, survival_nether, survival_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
       open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&c&lAnarchy"
       open: anarchy         # menus/anarchy.yml
     main:
@@ -2491,7 +2505,7 @@ Save the file and type `/ibe reload` (or restart) — players get the new items 
 | `worlds` | worlds where it's given; `"*"` — every other world |
 | `except-worlds` | worlds where it isn't given |
 | `slot` | slot: 0–8 — hotbar (8 — the last), 9–35 — inventory |
-| `material` | the item: `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `material` | the item: `CLOCK`, `COMPASS`, `NETHER_STAR`... |
 | `name` · `lore` | name and lore: `&` colours, `&#FF8800`, `{t:key}`, placeholders |
 | `glow` · `model-data` | glow · resource pack CustomModelData |
 | `open` | which menu to open: a file name from `menus/` without `.yml` |
@@ -2507,9 +2521,11 @@ Save the file and type `/ibe reload` (or restart) — players get the new items 
 | `give-on` | `[join, world-change, respawn]` | when to give |
 | `delay-ticks` | `4` | delay after join (20 = 1 s) |
 | `held-slot` | `-1` | which slot to select after giving (`-1` — leave it) |
-| `protect` | `true` | can't be dropped, moved, placed; not dropped on death |
+| `protect` | `true` | can't be put into a chest or placed; isn't lost on death |
+| `movable` | `true` | it can be moved around the player's own inventory; `false` — always in its slot |
+| `hide-on-drop` | `true` | the Q key hides the item until the next join, nothing falls to the ground; `false` — it can't be dropped |
 | `left-click` | `true` | a left click opens too |
-| `open-from-inventory` | `true` | a click on the item in the inventory opens the menu too |
+| `open-from-inventory` | `true` | a right click on the item in the inventory opens the menu (`movable: false` — any click) |
 | `replace-old-items` | `true` | replace an old ItemJoin item (same material with a name) in that slot |
 | `disabled-gamemodes` | `[SPECTATOR]` | game modes that get no items |
 
@@ -5311,6 +5327,10 @@ Never delete the line of a page players have bought: they won't see their items 
 
 `/smith` repairs the item in hand or everything at once and enchants: a click — one level up, Shift + click — the highest level. The repair price depends on the material and on how much is worn, the enchantment price on the level. Prices are in `shops/smith.yml`; `0` — the enchantment is not sold. The privilege discount is `smith-discount` in `game/ranks.yml`.
 
+Since 1.5.5 the blacksmith's button is in the Anarchy and Survival menus. You can also put a villager: `/ibtrader create smith1 enchanter-smith`. Don't mix it up with the preset `blacksmith`: that one is an ordinary trader who sells tools and armour.
+
+<p align="center"><img src="images/gallery/1.5.5-smith.png" alt="The blacksmith: repair one item, repair everything, enchantments" width="480"><br><sub>The blacksmith: repair one item, repair everything, enchantments</sub></p>
+
 <a id="drinks"></a>
 ### Drinks
 
@@ -5363,7 +5383,7 @@ Without villagers it works too: `/helpers`, `/helpers miner`, the action `helper
 
 Villagers work on Survival and Anarchy, trust is separate on every map. In the hub they are off (`disabled-maps: [hub, lobby, spawn]`), so that the pay doesn't go to the hub's balance. Good places: the spawn of the map or next to the mine, together with the buyer.
 
-<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="A quest villager and drinks with effects" width="800"></a><br><sub>A quest villager and drinks with effects</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="A quest villager, drinks with effects and the blacksmith" width="800"></a><br><sub>A quest villager, drinks with effects and the blacksmith</sub></p>
 
 <a id="clan-extras"></a>
 ### Clan kit, rules and mute

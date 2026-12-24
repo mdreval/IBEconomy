@@ -361,7 +361,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 46;
+    private static final int CONFIG_VERSION = 48;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1289,6 +1289,34 @@ public final class IBEconomy extends JavaPlugin {
                 int items = com.igrobar.ibeconomy.config.ConfigUpgrade.menuItems(configFile);
                 if (items > 0) {
                     this.getLogger().info("config.yml: menu-items: the hub, Anarchy and Survival items open the new menus now (" + items + " changes).");
+                }
+            }
+            if (version < 47) {
+                // 1.5.5: меню — сундуки по умолчанию; было auto — станет chest, dialog не трогается / menus are chests by default: auto becomes chest, dialog stays
+                if ("auto".equalsIgnoreCase(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("menu.style"))) {
+                    com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "chest", "menu", "style");
+                    this.getLogger().info("config.yml: menus open as normal chests now (menu.style: chest). Want the dialog windows back — menu.style: auto.");
+                }
+                // предмет в 9-й ячейке и /ibm на картах без своего меню открывают меню хаба / slot 9 and /ibm on maps without a menu open the hub menu
+                if (org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("menu.home-menu", "").isBlank()) {
+                    com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "hub", "menu", "home-menu");
+                }
+                if (com.igrobar.ibeconomy.config.ConfigUpgrade.hubItem(configFile)) {
+                    this.getLogger().info("config.yml: menu-items: the common item in slot 9 opens the hub menu now.");
+                }
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "menu", "one-world-preview", "  hub-world:");
+                }
+            }
+            if (version < 48) {
+                // 1.5.5: предмет меню — часы, его можно двигать и убрать клавишей Q / the menu item is a clock, it can be moved and hidden with Q
+                for (String key : java.util.List.of("movable", "hide-on-drop")) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "menu-items", key, "  left-click:");
+                    }
+                }
+                if (com.igrobar.ibeconomy.config.ConfigUpgrade.clockItems(configFile)) {
+                    this.getLogger().info("config.yml: menu-items: the menu item is a clock now, players can move it and hide it with Q until the next join.");
                 }
             }
             if (version < 46) {

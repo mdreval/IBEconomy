@@ -1970,6 +1970,17 @@ menu:
 **Botones solo para VIP** — añade `permission` al botón (por ejemplo `permission: "group.vip"` y dalo con LuckPerms: `/lp group vip permission set group.vip true`): sin el permiso el botón no se ve ni en la ventana ni en el cofre. Los NPC de otros plugins (Citizens, ZNPCs...) abren el menú con el comando de consola `ibe open %player% menu`.
 `action` — cualquier acción de clic (como en hologramas), `command` — un comando del jugador, `inputs` — campos de la ventana. `style: chest` — cofre para todos. Hologramas, comerciantes o NPC abren el menú con la acción `menu`. El paquete de recursos es opcional.
 
+**¿Ventanas o cofres?** Desde 1.5.5 todos los menús son cofres normales: `menu.style: chest`. Si quieres las ventanas de diálogo de Minecraft (1.21.6+): `menu.style: auto` o `/ibe editor` → «Ventanas de diálogo».
+
+**Servidor nuevo con un solo mundo.** Acabas de instalar el plugin y solo tienes `world`: el reloj de la casilla 9 y `/ibm` abren el menú del hub, ANARCHY y SURVIVAL abren los menús de esos mapas, y `/shop`, `/ibkit`, `/storage`, `/smith` funcionan también en tu mundo para que lo veas todo. El chat avisa de que el mapa aún no existe. Cuando estés listo:
+
+1. Crea los mundos, p. ej. `/mv create survival normal` (plugin Multiverse).
+2. Escríbelos en `world-groups` de `config.yml`: `survival: [survival, survival_nether, survival_the_end]`.
+3. Si tus mapas se llaman de otra forma, ponlos en la línea `maps:` de `menus/survival.yml`, `menus/anarchy.yml`, `shops/server-shops.yml`.
+4. `/ibe reload`. Desde ahora todo funciona solo en sus mapas.
+
+¿Habrá siempre un solo mundo? Ponlo en `maps` de `menus/survival.yml` y de la tienda de supervivencia: `maps: [world]`. Si no quieres la vista previa: `menu.one-world-preview: false`.
+
 ¿Más corto? `menu.command: menu` o `menu.aliases: [menu, m]` — entonces también funciona `/menu` (si otro plugin no lo usa).
 
 → [Ajustes](CONFIG.es.md#main-menu)
@@ -1986,7 +1997,7 @@ Los menús propios son ventanas de cofre que diseñas tú: qué objeto en qué c
 
 | Archivo | Qué es | Cómo abrirlo |
 |---|---|---|
-| `hub.yml` | Menú del hub: VIRUS, OLD y PARTY GAMES son un ejemplo: cambia nombres y mundos o borra los bloques; ANARCHY y SURVIVAL abren la [elección de servidor](#map-menus). Lo abre la estrella del hub. | `/hubmenu` |
+| `hub.yml` | Menú del hub: VIRUS, OLD y PARTY GAMES son un ejemplo: cambia nombres y mundos o borra los bloques; ANARCHY y SURVIVAL abren la [elección de servidor](#map-menus). Lo abre el reloj del hub. | `/hubmenu` |
 | `shop-example.yml` | Ejemplo de tienda en 2 páginas: minerales, comida, un artículo por rubíes. | `/ibmenus open shop-example` |
 | `example.yml` | **Un tutorial**: cada opción con comentarios en inglés y ruso. Empieza aquí. | `/ibexample` |
 
@@ -2247,7 +2258,7 @@ items:
 
 **Bedrock.** Los jugadores de Bedrock (Geyser) reciben los mismos menús como formulario con botones.
 
-**Un menú para la economía y uno por mapa.** Desde 1.5.4 no hay «Menú principal» común (`menus/main.yml`). `/ibmenu`: todas las funciones de economía. `/ibm`: el menú del mapa donde estás (Anarquía, Supervivencia o el tuyo con `hand-item: true`); si no hay, el de economía. Tu antiguo `main.yml` está en `menus/before-1.5.4/`: para recuperarlo, muévelo a `menus/` con otro nombre, por ejemplo `my.yml`, y escribe `home-menu: my` en `config.yml`. Los botones con `[open] main` siguen funcionando: abren el menú del mapa o el de economía.
+**Un menú para la economía y uno por mapa.** Desde 1.5.4 no hay «Menú principal» común (`menus/main.yml`). `/ibmenu`: todas las funciones de economía. `/ibm`: el menú del mapa donde estás (Anarquía, Supervivencia o el tuyo con `hand-item: true`); si no hay, el del hub. Tu antiguo `main.yml` está en `menus/before-1.5.4/`: para recuperarlo, muévelo a `menus/` con otro nombre, por ejemplo `my.yml`, y escribe `home-menu: my` en `config.yml`. Los botones con `[open] main` siguen funcionando: abren el menú del mapa o el del hub.
 
 **Un botón solo en algunos mundos.** `worlds: [anarchy, anarchy_nether]` en un botón: solo se ve allí; `if-world: anarchy_hub`: solo si existe ese mundo. Dos botones pueden compartir casilla: gana el de menor `priority`. `[action] world:anarchy_hub 5`: teletransporte tras 5 segundos quieto; moverse o recibir daño lo cancela.
 
@@ -2391,13 +2402,16 @@ Ejemplos: `/ibstatue podium rich rubies` — top de rubíes; `/ibstatue podium a
 <a id="menu-items"></a>
 ## 27. Objetos de menú (reemplazo de ItemJoin)
 
-IB Economy da a los jugadores un objeto en la barra que abre un menú, como el plugin ItemJoin. Cada mapa puede tener el suyo: en el hub una estrella abre el menú del hub, en survival el de survival, en anarquía el de anarquía. Clic derecho, izquierdo o en el inventario abre el menú. Después puedes quitar ItemJoin.
+IB Economy da a los jugadores un objeto en la barra que abre un menú, como el plugin ItemJoin. Cada mapa puede tener el suyo: en el hub un reloj abre el menú del hub, en survival el de survival, en anarquía el de anarquía. Clic derecho, izquierdo o en el inventario abre el menú. Después puedes quitar ItemJoin.
 
 **Lo que funciona al instante, sin configurar**
-- En los mundos `hub`, `lobby`, `spawn` el jugador tiene en la última casilla (la 9) una estrella **«Menú del hub»**, que abre `menus/hub.yml` (`/hubmenu`).
-- En los mapas de Anarquía, una estrella **«Anarquía»**; en los de Supervivencia, **«Supervivencia»** (1.5.4): abren `menus/anarchy.yml` y `menus/survival.yml`. Al actualizar se añaden o cambian solas; los objetos de tus otros mapas no se tocan.
-- En los demás mundos: una brújula que abre el menú de economía (`/ibmenu`).
-- Se da al entrar, al cambiar de mundo y al reaparecer. No se puede tirar, mover, colocar ni guardar en cofres; no se cae al morir y vuelve al reaparecer.
+- En los mundos `hub`, `lobby`, `spawn` el jugador tiene en la última casilla (la 9) un reloj **«Menú del hub»**, que abre `menus/hub.yml` (`/hubmenu`).
+- En los mapas de Anarquía, un reloj **«Anarquía»**; en los de Supervivencia, **«Supervivencia»** (1.5.4): abren `menus/anarchy.yml` y `menus/survival.yml`. Al actualizar se añaden o cambian solos; los objetos de tus otros mapas no se tocan.
+- En los demás mundos: un reloj que abre el menú del hub.
+- **Se da** al entrar, al cambiar de mundo y al reaparecer. Si el jugador ya lo tiene, no se da otro: se queda donde lo puso, en cualquier mapa y también tras morir.
+- **Se puede mover** por el propio inventario. No cabe en cofres, mesas de crafteo ni marcos, y no se coloca. En el inventario, el clic derecho abre el menú.
+- **Q lo oculta**, en la mano o en el inventario: el objeto desaparece, la casilla queda libre y nada cae al suelo. El menú sigue abriéndose con `/ibm` y el objeto vuelve en la próxima entrada.
+- **¿La casilla 9 está ocupada?** Va a cualquier casilla libre. Si no hay, no se da y las cosas del jugador no se tocan.
 - Nombres y descripciones en el idioma del jugador (`{t:clave}`).
 
 Así está en `config.yml` (la sección `menu-items` se añade sola al actualizar a 1.4.5):
@@ -2408,21 +2422,21 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
@@ -2445,20 +2459,20 @@ menu-items:
     hub:
       worlds: [hub]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&lHub"
       open: hub
     survival:
       worlds: [survival, survival_nether, survival_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
       open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&c&lAnarchy"
       open: anarchy         # menus/anarchy.yml
     main:
@@ -2484,7 +2498,7 @@ Guarda y escribe `/ibe reload` (o reinicia): los jugadores reciben los objetos n
 | `worlds` | mundos; `"*"` — los demás |
 | `except-worlds` | mundos sin objeto |
 | `slot` | 0–8 — barra (8 — la última), 9–35 — inventario |
-| `material` | `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `material` | `CLOCK`, `COMPASS`, `NETHER_STAR`... |
 | `name` · `lore` | nombre y descripción: colores `&`, `&#FF8800`, `{t:clave}`, placeholders |
 | `glow` · `model-data` | brillo · CustomModelData |
 | `open` | qué menú abrir: nombre de archivo de `menus/` sin `.yml` |
@@ -2500,9 +2514,11 @@ Guarda y escribe `/ibe reload` (o reinicia): los jugadores reciben los objetos n
 | `give-on` | `[join, world-change, respawn]` | cuándo dar |
 | `delay-ticks` | `4` | retraso tras entrar (20 = 1 s) |
 | `held-slot` | `-1` | casilla a seleccionar (`-1` — no) |
-| `protect` | `true` | no se tira ni mueve; no se cae al morir |
+| `protect` | `true` | no se guarda en cofres ni se coloca; no se pierde al morir |
+| `movable` | `true` | se puede mover por el propio inventario; `false` — siempre en su casilla |
+| `hide-on-drop` | `true` | la tecla Q oculta el objeto hasta la próxima entrada, nada cae al suelo; `false` — no se puede tirar |
 | `left-click` | `true` | el clic izquierdo también abre |
-| `open-from-inventory` | `true` | clic en el inventario también abre |
+| `open-from-inventory` | `true` | clic derecho en el objeto del inventario abre el menú (`movable: false` — cualquier clic) |
 | `replace-old-items` | `true` | reemplaza el objeto viejo de ItemJoin en esa casilla |
 | `disabled-gamemodes` | `[SPECTATOR]` | modos sin objetos |
 
@@ -5302,6 +5318,10 @@ No borres la línea de una página ya comprada: no verán sus cosas hasta que vu
 
 `/smith` repara el objeto en la mano o todo y encanta: clic, un nivel; Shift + clic, el máximo. La reparación depende del material y del desgaste, el encantamiento del nivel. Precios en `shops/smith.yml`; `0`: no se vende. Descuento de rango: `smith-discount` en `game/ranks.yml`.
 
+Desde 1.5.5 el botón del herrero está en los menús de Anarquía y Supervivencia. También puedes poner un aldeano: `/ibtrader create smith1 enchanter-smith`. No lo confundas con la plantilla `blacksmith`: es un comerciante normal de herramientas y armaduras.
+
+<p align="center"><img src="images/gallery/1.5.5-smith.png" alt="El herrero: reparar un objeto, repararlo todo, encantamientos" width="480"><br><sub>El herrero: reparar un objeto, repararlo todo, encantamientos</sub></p>
+
 <a id="drinks"></a>
 ### Bebidas
 
@@ -5354,7 +5374,7 @@ También sin aldeanos: `/helpers`, `/helpers miner`, acción `helper:miner`. Pag
 
 Los aldeanos trabajan en Supervivencia y Anarquía, la confianza es aparte en cada mapa. En el hub están apagados (`disabled-maps: [hub, lobby, spawn]`), para que el pago no vaya al saldo del hub. Buenos sitios: el spawn del mapa o junto a la mina, con el comprador.
 
-<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Un aldeano de misiones y bebidas con efectos" width="800"></a><br><sub>Un aldeano de misiones y bebidas con efectos</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Un aldeano de misiones, bebidas con efectos y el herrero" width="800"></a><br><sub>Un aldeano de misiones, bebidas con efectos y el herrero</sub></p>
 
 <a id="clan-extras"></a>
 ### Clan: kit, reglas y silencio

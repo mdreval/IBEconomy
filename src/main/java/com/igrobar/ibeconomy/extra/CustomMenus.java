@@ -214,6 +214,28 @@ public final class CustomMenus extends Feature implements Listener {
             done.add(own ? name + " !" : new File(folder, name).isFile() ? name + " " + hashFile(new File(folder, name)) : mark);
             changed = true;
         }
+        if (!done.contains("smith 1.5.5")) {
+            // 1.5.5, один раз: кнопка кузнеца и в тех меню, которые админ правил; остальные кнопки на месте
+            // 1.5.5, once: the smith's button also in the menus the admin edited; the other buttons stay
+            for (String name : List.of("anarchy.yml", "survival.yml")) {
+                File current = new File(folder, name);
+                try (java.io.InputStream in = this.plugin.getResource("menus/" + name)) {
+                    if (in == null || !current.isFile()) {
+                        continue;
+                    }
+                    String stock = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    String fresh = com.igrobar.ibeconomy.config.ConfigUpgrade.menuButton(java.nio.file.Files.readString(current.toPath()), stock, "smith", "smith");
+                    if (fresh != null) {
+                        java.nio.file.Files.writeString(current.toPath(), fresh);
+                        this.plugin.getLogger().info("menus/" + name + ": the smith's button was added.");
+                    }
+                } catch (java.io.IOException exception) {
+                    this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
+                }
+            }
+            done.add("smith 1.5.5");
+            changed = true;
+        }
         if (changed) {
             try {
                 java.nio.file.Files.write(installed.toPath(), done, java.nio.charset.StandardCharsets.UTF_8);
@@ -280,6 +302,94 @@ public final class CustomMenus extends Feature implements Listener {
         String map = this.enabled ? this.handMenu(player) : null;
         String home = this.plugin.getConfig().getString("menu.home-menu", "");
         return map != null ? map : home != null && !home.isBlank() && this.exists(home) ? home : null;
+    }
+
+    // ------------------------------------------------------------------ 1.5.5: one-world servers
+
+    /** Меню какой карты игрок смотрел последним на сервере с одним миром. / Which map's menu the player viewed last on a one-world server. */
+    private final Map<UUID, List<String>> viewed = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Map.Entry<String, Long>> noticed = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * 1.5.5: новый сервер: обычный мир один, он не хаб и не вписан ни в одно меню карт. Тогда меню и магазины других карт открываются
+     * для просмотра с подсказкой в чате. Выключается сам, как только карты настроены; menu.one-world-preview: false — никогда.
+     * 1.5.5: a new server: one normal world, not a hub and not listed in any map menu. Then menus and shops of other maps open to look
+     * around, with a hint in the chat. Goes off by itself once maps are set up; menu.one-world-preview: false — never.
+     */
+    boolean preview() {
+        if (!this.plugin.getConfig().getBoolean("menu.one-world-preview", true) || this.plugin.settings().networkEnabled) {
+            return false;
+        }
+        List<org.bukkit.World> normal = Bukkit.getWorlds().stream().filter(world -> world.getEnvironment() == org.bukkit.World.Environment.NORMAL).toList();
+        if (normal.size() != 1 || List.of("hub", "lobby", "spawn").contains(normal.get(0).getName().toLowerCase(Locale.ROOT))) {
+            return false;
+        }
+        for (YamlConfiguration menu : this.menus.values()) {
+            for (String map : bool(menu, "hand-item", false) ? strings(menu, "maps") : List.<String>of()) {
+                if (this.groupNamed(map) != null || Bukkit.getWorld(map.trim()) != null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Смотрел ли игрок меню одной из этих карт. / Whether the player viewed a menu of one of these maps. */
+    boolean viewed(Player player, List<String> maps) {
+        List<String> last = this.viewed.get(player.getUniqueId());
+        return last != null && maps.stream().anyMatch(map -> last.stream().anyMatch(map.trim()::equalsIgnoreCase));
+    }
+
+    boolean viewedAny(Player player) {
+        return this.viewed.containsKey(player.getUniqueId());
+    }
+
+    /** «Карты пока нет, открыто для просмотра» — не чаще раза в минуту про одно и то же. / "No such map yet" — once a minute per file. */
+    void previewNotice(Player player, List<String> maps, String file) {
+        Map.Entry<String, Long> last = this.noticed.get(player.getUniqueId());
+        long now = System.currentTimeMillis();
+        if (last != null && last.getKey().equals(file) && now - last.getValue() < 60_000L) {
+            return;
+        }
+        this.noticed.put(player.getUniqueId(), Map.entry(file, now));
+        this.send(player, "one-world-open", "%map%", maps.get(0));
+        if (player.hasPermission("ibeconomy.admin")) {
+            this.raw(player, "one-world-admin", "%file%", file, "%world%", player.getWorld().getName());
+        }
+    }
+
+    /** Мира кнопки нет, сервер с одним миром: открыть меню этой карты; меню нет — сказать, что кнопка для примера. / The button's world is missing. */
+    boolean previewWorld(Player player, String wanted) {
+        if (!this.enabled || !this.preview()) {
+            return false;
+        }
+        List<String> names = List.of(wanted.split("\\|"));
+        String key = null;
+        for (Map.Entry<String, YamlConfiguration> entry : this.menus.entrySet()) {
+            if (key == null && strings(entry.getValue(), "maps").stream().anyMatch(map -> names.stream().anyMatch(map.trim()::equalsIgnoreCase))) {
+                key = entry.getKey();
+            }
+        }
+        if (key == null && wanted.equalsIgnoreCase(this.plugin.getConfig().getString("menu.hub-world", "hub")) && this.exists("hub")) {
+            key = "hub";
+        }
+        if (key == null) {
+            this.send(player, "one-world-example", "%world%", names.get(0));
+            if (player.hasPermission("ibeconomy.admin")) {
+                this.raw(player, "one-world-example-admin", "%file%", "menus/hub.yml");
+            }
+            return true;
+        }
+        String menu = key;
+        // после [close] той же кнопки / after the same button's [close]
+        this.plugin.tasks().playerLater(player, () -> this.open(player, menu, true, false), 1L);
+        return true;
+    }
+
+    @EventHandler
+    public void onLeave(org.bukkit.event.player.PlayerQuitEvent event) {
+        this.viewed.remove(event.getPlayer().getUniqueId());
+        this.noticed.remove(event.getPlayer().getUniqueId());
     }
 
     /** Сменил карту — «Назад» не ведёт в меню прежней. / Another map — Back never leads to the previous map's menu. */
@@ -486,11 +596,14 @@ public final class CustomMenus extends Feature implements Listener {
         int space = trimmed.indexOf(' ');
         String key = (space < 0 ? trimmed : trimmed.substring(0, space)).toLowerCase(Locale.ROOT);
         String given = space < 0 ? "" : trimmed.substring(space + 1).trim();
-        if (!force && (key.equals("main") || key.equalsIgnoreCase(this.plugin.getConfig().getString("menu.home-menu", "")))) {
+        if (!force && (key.equals("main") || !key.equals("hub") && key.equalsIgnoreCase(this.plugin.getConfig().getString("menu.home-menu", "")))) {
             // 1.5.4: главное меню — это меню карты, на которой стоит игрок (/ibm, старые кнопки, NPC) / the main menu is the menu of the player's map
             String map = this.handMenu(player);
+            if (map == null && key.equals("main")) {
+                map = this.homeFor(player);
+            }
             if (map != null) {
-                key = map;
+                key = map.toLowerCase(Locale.ROOT);
             }
         }
         if (key.equals("main") && !this.menus.containsKey(key)) {
@@ -505,8 +618,12 @@ public final class CustomMenus extends Feature implements Listener {
         // 1.5.4: maps: [anarchy] — меню только этих карт, даже если его открывает админ или кнопка / a menu of these maps only, whoever opens it
         List<String> maps = strings(menu, "maps");
         if (!this.here(player, maps)) {
-            this.onlyHere(player, maps, "menus/" + key + ".yml");
-            return true;
+            if (!this.preview()) {
+                this.onlyHere(player, maps, "menus/" + key + ".yml");
+                return true;
+            }
+            this.viewed.put(player.getUniqueId(), maps);
+            this.previewNotice(player, maps, "menus/" + key + ".yml");
         }
         // аргументы: args: [category] — /shop ores → {category} = ores; последний берёт остаток строки
         // arguments: args: [category] — /shop ores → {category} = ores; the last one takes the rest of the line
@@ -838,6 +955,11 @@ public final class CustomMenus extends Feature implements Listener {
         }
         String feature = str(item, "feature", "");
         if (!feature.isBlank() && !MainMenu.available(this.plugin, feature)) {
+            return false;
+        }
+        // 1.5.5: товар, которого нет в версии сервера, не продаётся / goods this server version doesn't have are not sold
+        ConfigurationSection goods = sub(item, "shop");
+        if (goods != null && Menu.missing(str(goods, "item", "").isBlank() ? str(item, "material", "STONE") : str(goods, "item", ""))) {
             return false;
         }
         String permission = str(item, "permission", "");

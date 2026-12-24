@@ -986,12 +986,13 @@
 |---|---|---|
 | `menu.enabled` | `true` | Увімк/вимк. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Команда. |
-| `menu.style` | `auto` | `auto` — вікно-діалог Minecraft на сервері й клієнті 1.21.6+, скриня в інших; `dialog` — завжди пробувати вікно; `chest` — завжди скриня. |
+| `menu.style` | `chest` | `auto` — вікно-діалог Minecraft на сервері й клієнті 1.21.6+, скриня в інших; `dialog` — завжди пробувати вікно; `chest` — завжди скриня (так за замовчуванням з 1.5.5, звичайна скриня в усіх). |
 | `menu.columns` | `2` | Кнопок у ряду вікна (1-4). |
 | `menu.button-width` | `150` | Ширина кнопки у вікні. |
 | `menu.hide-unavailable` | `true` | Ховати кнопки вимкнених функцій. |
 | `menu.home-button` | `true` | «Назад» унизу вікон: у вікно, звідки прийшов гравець; `false` — без кнопки |
-| `menu.home-menu` | `""` | Своє «головне» меню з `menus/` (назва файлу без `.yml`) для карт, у яких немає свого меню (`hand-item: true`). `""` — меню економіки |
+| `menu.home-menu` | `hub` | Своє «головне» меню з `menus/` (назва файлу без `.yml`) для карт, у яких немає свого меню (`hand-item: true`). `hub` — меню хабу (за замовчуванням), `""` — меню економіки |
+| `menu.one-world-preview` | `true` | Новий сервер з одним світом, карти не налаштовані: меню, магазини, набори, склад і коваль карт Анархії й Виживання відкриваються для перегляду, а чат пише, що налаштувати. Вимкнеться сам, коли ваш світ вписано в `maps` меню карти. `false` — не відкривати |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Світ для `[action] hub`, якщо немає команди `/hub` (регістр неважливий). `hub-use-command: false` — завжди телепорт у цей світ. 1.4.5. |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
 | `menu.clan-dialogs` | `true` | Клани: суми, назва, тег і опис вводяться у вікні (1.21.6+). `false` — у чаті. Самі меню кланів завжди скрині. |
@@ -1079,7 +1080,8 @@
 | `menu-items.enabled` | `true` | Увімк./вимк. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Коли видавати предмети. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Яку комірку вибрати (-1 — не чіпати); затримка після входу. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Не можна викинути й перекласти; ЛКМ теж відкриває; клік в інвентарі відкриває. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | У скриню не покласти; ЛКМ теж відкриває; правий клік в інвентарі відкриває. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Предмет рухається своїм інвентарем; Q прибирає його до наступного входу. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Замінювати старі предмети ItemJoin; режими без предметів. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — інші), except-worlds, slot, material, name, lore, glow, model-data, open (меню) або action, permission. |
 

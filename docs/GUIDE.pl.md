@@ -1970,6 +1970,17 @@ menu:
 **Przyciski tylko dla VIP** — dodaj przyciskowi `permission` (np. `permission: "group.vip"` i nadaj je przez LuckPerms: `/lp group vip permission set group.vip true`): bez uprawnienia przycisku nie widać ani w oknie, ani w skrzyni. NPC innych pluginów (Citizens, ZNPCs...) otwierają menu komendą konsoli `ibe open %player% menu`.
 `action` — dowolna akcja kliknięcia (jak w hologramach), `command` — komenda gracza, `inputs` — pola okna. `style: chest` — skrzynia dla wszystkich. Hologramy, handlarze lub NPC otwierają menu akcją `menu`. Paczka zasobów jest opcjonalna.
 
+**Okna czy skrzynie?** Od 1.5.5 wszystkie menu to zwykłe skrzynie: `menu.style: chest`. Chcesz okna dialogowe Minecrafta (1.21.6+) — `menu.style: auto` albo `/ibe editor` → „Okna dialogowe”.
+
+**Nowy serwer z jednym światem.** Plugin dopiero zainstalowany i jest tylko `world`: zegar w polu 9 i `/ibm` otwierają menu huba, ANARCHY i SURVIVAL w nim — menu tych map, a `/shop`, `/ibkit`, `/storage`, `/smith` działają też w twoim świecie, żeby wszystko obejrzeć. Czat napisze, że mapy jeszcze nie ma. Gdy będziesz gotowy:
+
+1. Utwórz światy, np. `/mv create survival normal` (plugin Multiverse).
+2. Wpisz je w `world-groups` w `config.yml`: `survival: [survival, survival_nether, survival_the_end]`.
+3. Mapy nazywają się inaczej — wpisz je w linii `maps:` plików `menus/survival.yml`, `menus/anarchy.yml`, `shops/server-shops.yml`.
+4. `/ibe reload`. Od teraz wszystko działa tylko na swoich mapach.
+
+Zostaje jeden świat? Wpisz go w `maps` pliku `menus/survival.yml` i sklepu Survivalu: `maps: [world]`. Podgląd niepotrzebny — `menu.one-world-preview: false`.
+
 Krócej? `menu.command: menu` lub `menu.aliases: [menu, m]` — wtedy działa też `/menu` (jeśli nie zajął jej inny plugin).
 
 → [Ustawienia](CONFIG.pl.md#main-menu)
@@ -1986,7 +1997,7 @@ Własne menu to dowolne okna-skrzynie, które rysujesz sam: jaki przedmiot w kt�
 
 | Plik | Co to jest | Jak otworzyć |
 |---|---|---|
-| `hub.yml` | Menu huba: VIRUS, OLD, PARTY GAMES to przykład — zmień nazwy i światy albo usuń bloki; ANARCHY i SURVIVAL otwierają [wybór serwera](#map-menus). Otwiera je gwiazda w hubie. | `/hubmenu` |
+| `hub.yml` | Menu huba: VIRUS, OLD, PARTY GAMES to przykład — zmień nazwy i światy albo usuń bloki; ANARCHY i SURVIVAL otwierają [wybór serwera](#map-menus). Otwiera je zegar w hubie. | `/hubmenu` |
 | `shop-example.yml` | Przykład sklepu na 2 strony: rudy, jedzenie, towar za rubiny. | `/ibmenus open shop-example` |
 | `example.yml` | **Podręcznik**: każda opcja z komentarzami po angielsku i rosyjsku. Zacznij od niego. | `/ibexample` |
 
@@ -2247,7 +2258,7 @@ items:
 
 **Bedrock.** Gracze Bedrock (Geyser) dostają te same menu jako formularz z przyciskami.
 
-**Jedno menu ekonomii i po jednym na mapę.** Od 1.5.4 nie ma wspólnego „Menu głównego” (`menus/main.yml`). `/ibmenu` — wszystkie funkcje ekonomii. `/ibm` — menu mapy, na której stoisz (Anarchia, Survival lub twoje z `hand-item: true`); gdy go nie ma — to samo menu ekonomii. Stary `main.yml` leży w `menus/before-1.5.4/`: aby go przywrócić, przenieś go do `menus/` pod inną nazwą, np. `my.yml`, i wpisz `home-menu: my` w `config.yml`. Przyciski z `[open] main` nadal działają: otworzą menu mapy lub ekonomii.
+**Jedno menu ekonomii i po jednym na mapę.** Od 1.5.4 nie ma wspólnego „Menu głównego” (`menus/main.yml`). `/ibmenu` — wszystkie funkcje ekonomii. `/ibm` — menu mapy, na której stoisz (Anarchia, Survival lub twoje z `hand-item: true`); gdy go nie ma — menu huba. Stary `main.yml` leży w `menus/before-1.5.4/`: aby go przywrócić, przenieś go do `menus/` pod inną nazwą, np. `my.yml`, i wpisz `home-menu: my` w `config.yml`. Przyciski z `[open] main` nadal działają: otworzą menu mapy lub huba.
 
 **Przycisk tylko w niektórych światach.** `worlds: [anarchy, anarchy_nether]` przy przycisku — widać go tylko tam; `if-world: anarchy_hub` — tylko gdy taki świat istnieje. Dwa przyciski mogą mieć ten sam slot: wygrywa mniejsze `priority`. `[action] world:anarchy_hub 5` — teleport po 5 sekundach bez ruchu; ruch lub obrażenia przerywają.
 
@@ -2391,13 +2402,16 @@ Przykłady: `/ibstatue podium rich rubies` — topka rubinów; `/ibstatue podium
 <a id="menu-items"></a>
 ## 27. Przedmioty-menu (zamiennik ItemJoin)
 
-IB Economy sam daje graczom przedmiot na pasku, który otwiera menu — jak plugin ItemJoin. Każda mapa może mieć własny: w hubie gwiazda otwiera menu huba, na survivalu menu survivalu, na anarchii menu anarchii. Kliknięcie prawym, lewym lub w ekwipunku otwiera menu. Potem można usunąć ItemJoin.
+IB Economy sam daje graczom przedmiot na pasku, który otwiera menu — jak plugin ItemJoin. Każda mapa może mieć własny: w hubie zegar otwiera menu huba, na survivalu menu survivalu, na anarchii menu anarchii. Kliknięcie prawym, lewym lub w ekwipunku otwiera menu. Potem można usunąć ItemJoin.
 
 **Co działa od razu, bez ustawień**
-- W światach `hub`, `lobby`, `spawn` gracz ma w ostatnim (9.) polu gwiazdę **„Menu huba”** — otwiera `menus/hub.yml` (`/hubmenu`).
-- Na mapach Anarchii gwiazda **„Anarchia”**, na mapach Przetrwania **„Przetrwanie”** (1.5.4): otwierają `menus/anarchy.yml` i `menus/survival.yml`. Przy aktualizacji same się dodadzą lub przełączą; przedmioty innych map zostają bez zmian.
-- We wszystkich innych światach — kompas otwierający menu ekonomii (`/ibmenu`).
-- Wydawany przy wejściu, zmianie świata i po odrodzeniu. Nie da się go wyrzucić, przenieść, postawić ani włożyć do skrzyni; przy śmierci nie wypada i wraca po odrodzeniu.
+- W światach `hub`, `lobby`, `spawn` gracz ma w ostatnim (9.) polu zegar **„Menu huba”** — otwiera `menus/hub.yml` (`/hubmenu`).
+- Na mapach Anarchii zegar **„Anarchia”**, na mapach Przetrwania **„Przetrwanie”** (1.5.4): otwierają `menus/anarchy.yml` i `menus/survival.yml`. Przy aktualizacji same się dodadzą lub przełączą; przedmioty innych map zostają bez zmian.
+- We wszystkich innych światach — zegar otwierający menu huba.
+- **Wydawany** przy wejściu, zmianie świata i po odrodzeniu. Jeśli gracz już go ma, drugi się nie pojawi: zostaje tam, gdzie go położył, na każdej mapie i po śmierci też.
+- **Można go przesuwać** po własnym ekwipunku. Nie da się go włożyć do skrzyni, stołu rzemieślniczego ani ramki, ani postawić. W ekwipunku menu otwiera prawy przycisk.
+- **Q go ukrywa** — w ręce lub w ekwipunku: przedmiot znika, pole jest wolne, nic nie spada na ziemię. Menu nadal otwiera `/ibm`, a przedmiot wróci przy następnym wejściu.
+- **Pole 9 zajęte?** Trafi do dowolnego wolnego. Brak miejsca — nie zostanie wydany, rzeczy gracza zostają.
 - Nazwy i opisy w języku gracza (`{t:klucz}`).
 
 Tak to wygląda w `config.yml` (sekcja `menu-items` dopisuje się sama przy aktualizacji do 1.4.5):
@@ -2408,21 +2422,21 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
@@ -2445,20 +2459,20 @@ menu-items:
     hub:
       worlds: [hub]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&lHub"
       open: hub
     survival:
       worlds: [survival, survival_nether, survival_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
       open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&c&lAnarchy"
       open: anarchy         # menus/anarchy.yml
     main:
@@ -2484,7 +2498,7 @@ Zapisz i wpisz `/ibe reload` (lub zrestartuj) — gracze od razu dostaną nowe p
 | `worlds` | światy; `"*"` — pozostałe |
 | `except-worlds` | światy bez przedmiotu |
 | `slot` | 0–8 — pasek (8 — ostatnie), 9–35 — ekwipunek |
-| `material` | `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `material` | `CLOCK`, `COMPASS`, `NETHER_STAR`... |
 | `name` · `lore` | nazwa i opis: kolory `&`, `&#FF8800`, `{t:klucz}`, placeholdery |
 | `glow` · `model-data` | poświata · CustomModelData |
 | `open` | które menu: nazwa pliku z `menus/` bez `.yml` |
@@ -2500,9 +2514,11 @@ Zapisz i wpisz `/ibe reload` (lub zrestartuj) — gracze od razu dostaną nowe p
 | `give-on` | `[join, world-change, respawn]` | kiedy wydawać |
 | `delay-ticks` | `4` | opóźnienie po wejściu (20 = 1 s) |
 | `held-slot` | `-1` | które pole wybrać (`-1` — nie) |
-| `protect` | `true` | nie do wyrzucenia/przeniesienia; zostaje po śmierci |
+| `protect` | `true` | nie do skrzyni i nie do postawienia; nie ginie przy śmierci |
+| `movable` | `true` | można przesuwać po własnym ekwipunku; `false` — zawsze w swoim polu |
+| `hide-on-drop` | `true` | klawisz Q ukrywa przedmiot do następnego wejścia, nic nie spada; `false` — nie da się wyrzucić |
 | `left-click` | `true` | LPM też otwiera |
-| `open-from-inventory` | `true` | klik w ekwipunku też otwiera |
+| `open-from-inventory` | `true` | prawy klik na przedmiocie w ekwipunku otwiera menu (`movable: false` — dowolny klik) |
 | `replace-old-items` | `true` | zastąp stary przedmiot ItemJoin w tym polu |
 | `disabled-gamemodes` | `[SPECTATOR]` | tryby bez przedmiotów |
 
@@ -5302,6 +5318,10 @@ Nie usuwaj wiersza kupionej strony: gracze nie zobaczą rzeczy, póki nie wróci
 
 `/smith` naprawia rzecz w ręce lub wszystko i zaklina: klik — poziom, Shift + klik — najwyższy. Cena naprawy zależy od materiału i zużycia, zaklęcia od poziomu. Ceny w `shops/smith.yml`; `0` — nie na sprzedaż. Zniżka rangi: `smith-discount` w `game/ranks.yml`.
 
+Od 1.5.5 przycisk kowala jest w menu Anarchii i Survivalu. Można też postawić wieśniaka: `/ibtrader create smith1 enchanter-smith`. Nie myl go z szablonem `blacksmith`: to zwykły handlarz narzędziami i zbroją.
+
+<p align="center"><img src="images/gallery/1.5.5-smith.png" alt="Kowal: naprawa przedmiotu, naprawa wszystkiego, zaklęcia" width="480"><br><sub>Kowal: naprawa przedmiotu, naprawa wszystkiego, zaklęcia</sub></p>
+
 <a id="drinks"></a>
 ### Napoje
 
@@ -5354,7 +5374,7 @@ Działa też bez wieśniaków: `/helpers`, `/helpers miner`, akcja `helper:miner
 
 Wieśniacy pracują na Survivalu i Anarchii, zaufanie jest osobne na każdej mapie. W hubie są wyłączeni (`disabled-maps: [hub, lobby, spawn]`), by zapłata nie trafiała na saldo huba. Dobre miejsca: spawn mapy albo obok kopalni, razem ze skupującym.
 
-<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Wieśniak z zadaniami i napoje z efektami" width="800"></a><br><sub>Wieśniak z zadaniami i napoje z efektami</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Wieśniak z zadaniami, napoje z efektami i kowal" width="800"></a><br><sub>Wieśniak z zadaniami, napoje z efektami i kowal</sub></p>
 
 <a id="clan-extras"></a>
 ### Klan: zestaw, zasady, wyciszenie

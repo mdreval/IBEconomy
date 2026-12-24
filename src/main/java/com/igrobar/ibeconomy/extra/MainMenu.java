@@ -448,7 +448,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
 
     /** Диалог: style auto/dialog, сервер и клиент 1.21.6+, не Bedrock. / Dialog: style, server and client 1.21.6+, not Bedrock. */
     boolean useDialog(Player player) {
-        String style = this.config.getString("style", "auto").toLowerCase(Locale.ROOT);
+        String style = this.config.getString("style", "chest").toLowerCase(Locale.ROOT);
         if (style.equals("chest")) {
             return false;
         }
@@ -1085,7 +1085,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
                         // что видит плагин: версия, клиент, стиль, итог / what the plugin sees
                         sender.sendMessage("§7menu: version §f" + minecraftVersion() + "§7, dialogs on server: §f" + serverDialogs(minecraftVersion())
                                 + "§7, client protocol: §f" + clientProtocol(player.getUniqueId()) + "§7, bedrock: §f" + BedrockMenus.bedrock(player.getUniqueId())
-                                + "§7, style: §f" + menu.config.getString("style", "auto") + "§7, window: §f" + menu.useDialog(player));
+                                + "§7, style: §f" + menu.config.getString("style", "chest") + "§7, window: §f" + menu.useDialog(player));
                     }
                     case "click", "run" -> {
                         Button button = args.length < 2 ? null : menu.find(args[1].toLowerCase(Locale.ROOT));

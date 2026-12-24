@@ -986,12 +986,13 @@
 |---|---|---|
 | `menu.enabled` | `true` | 开/关。 |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | 命令。 |
-| `menu.style` | `auto` | `auto` —— 服务器和客户端都是 1.21.6+ 时显示 Minecraft 对话窗口，其他人显示箱子菜单；`dialog` —— 总是尝试窗口；`chest` —— 总是箱子。 |
+| `menu.style` | `chest` | `auto` —— 服务器和客户端都是 1.21.6+ 时显示 Minecraft 对话窗口，其他人显示箱子菜单；`dialog` —— 总是尝试窗口；`chest` —— 总是箱子（1.5.5 起的默认值，所有人都是普通箱子）。 |
 | `menu.columns` | `2` | 窗口中每行按钮数（1-4）。 |
 | `menu.button-width` | `150` | 窗口中按钮宽度。 |
 | `menu.hide-unavailable` | `true` | 隐藏已关闭功能的按钮。 |
 | `menu.home-button` | `true` | 窗口底部“返回”：回到上一个窗口；`false` 无按钮 |
-| `menu.home-menu` | `""` | 为没有专属菜单（`hand-item: true`）的地图指定 `menus/` 中的“主”菜单（不带 `.yml`）。`""` — 经济菜单 |
+| `menu.home-menu` | `hub` | 为没有专属菜单（`hand-item: true`）的地图指定 `menus/` 中的“主”菜单（不带 `.yml`）。`hub` —— 大厅菜单（默认），`""` —— 经济菜单 |
+| `menu.one-world-preview` | `true` | 只有一个世界、尚未设置地图的新服务器：无政府和生存地图的菜单、商店、礼包、仓库和铁匠会打开供查看，聊天会提示如何设置。把你的世界写入某个地图菜单的 `maps` 后自动关闭。`false` —— 从不打开 |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | 没有 `/hub` 命令时 `[action] hub` 前往的世界（不区分大小写）。`hub-use-command: false`——总是传送到该世界。1.4.5。 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
 | `menu.clan-dialogs` | `true` | 公会：金额、名称、标签和简介在窗口中输入（1.21.6+）。`false` —— 在聊天栏输入。公会菜单本身始终是箱子。 |
@@ -1079,7 +1080,8 @@
 | `menu-items.enabled` | `true` | 开/关。 |
 | `menu-items.give-on` | `[join, world-change, respawn]` | 何时发放。 |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | 发放后选中的格子（-1 不动）；延迟。 |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | 不可丢弃/移动；左键也能打开；背包中点击也能打开。 |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | 不能放进箱子；左键也能打开；背包中右键打开。 |
+| `menu-items.movable / hide-on-drop` | `true / true` | 可在自己的背包内移动；Q 键隐藏到下次进入。 |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | 替换旧的 ItemJoin 物品；不发放的游戏模式。 |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds（"*" 其他）、except-worlds、slot、material、name、lore、glow、model-data、open（菜单）或 action、permission。 |
 

@@ -209,6 +209,20 @@ items:
     hide-attributes: true
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] dmarket"]
+  smith:
+    slot: 22
+    feature: smith
+    material: SMITHING_TABLE
+    name: "&e&l{t:action-smith}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-smith}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] smith"]
   hub:
     slot: 39
     material: NETHER_STAR

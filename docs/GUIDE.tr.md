@@ -1930,7 +1930,7 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 
 **Yönetici bölümü** — `/ibmenu admin` veya alttaki **Yönetim** düğmesi (`ibeconomy.menu.admin` yetkisi, OP'lerde var): oyuncular, para ver / al / ayarla (form), oyuncu geçmişi, hazine, hologramlar, tüccarlar, yedek, güncellemeler, yenileme. Her düğme ayrıca kendi yetkisini ister.
 
-**"Geri" düğmesi (1.5.4).** Her sandık penceresinin altında tek düğme vardır: adım adım önceki pencereye. Komutla ya da NPC ile açıldıysa bu haritanın ana menüsüne, yoksa ekonomi menüsüne. Yönetici pencerelerinden yönetici bölümüne. Kapatmak: `menu.home-button: false`.
+**"Geri" düğmesi (1.5.4).** Her sandık penceresinin altında tek düğme vardır: adım adım önceki pencereye. Komutla ya da NPC ile açıldıysa bu haritanın ana menüsüne, yoksa hub menüsüne. Yönetici pencerelerinden yönetici bölümüne. Kapatmak: `menu.home-button: false`.
 
 **Düğme sırası ve sayfalar (1.4.5).** Yuva numarası yoktur: düğmeler `menu.buttons` (ve `menu.admin.buttons`) sırasını izler, gizli olanlar yer kaplamaz. Düğmeniz üçüncü olsun mu? Listede üçüncü sıraya yazın. Diyalog penceresi tüm düğmeleri gösterir ve kaydırılır. Sandık sayfa başına 28 düğme gösterir (7’li 4 sıra); daha fazlası olunca sayfalar çıkar: sol altta «← Önceki sayfa», sağ altta «Sonraki sayfa →», başlıkta sayfa numarası. 28 veya daha az düğmede ok yoktur. Örnek: 25 standart + 5 kendi düğmeniz = 30 → 1. sayfada 28, 2. sayfada 2.
 
@@ -1970,6 +1970,17 @@ menu:
 **Yalnızca VIP'lere düğmeler** — düğmeye `permission` ekleyin (ör. `permission: "group.vip"`, LuckPerms ile verin: `/lp group vip permission set group.vip true`): yetkisi olmayan düğmeyi ne pencerede ne sandıkta görür. Diğer eklentilerin NPC'leri (Citizens, ZNPCs...) menüyü `ibe open %player% menu` konsol komutuyla açar.
 `action` — herhangi bir tıklama eylemi (hologramlardaki gibi), `command` — oyuncu komutu, `inputs` — pencere alanları. `style: chest` — herkese sandık. Hologram, tüccar veya NPC menüyü `menu` eylemiyle açar. Kaynak paketi isteğe bağlıdır.
 
+**Pencere mi sandık mı?** 1.5.5'ten beri tüm menüler normal sandıktır: `menu.style: chest`. Minecraft iletişim pencerelerini (1.21.6+) istersen `menu.style: auto` ya da `/ibe editor` → «İletişim pencereleri».
+
+**Tek dünyalı yeni sunucu.** Eklentiyi yeni kurdun ve yalnızca `world` var: 9. yuvadaki saat ve `/ibm` hub menüsünü açar, içindeki ANARCHY ve SURVIVAL bu haritaların menülerini açar; `/shop`, `/ibkit`, `/storage`, `/smith` de her şeye bakabilmen için kendi dünyanda çalışır. Sohbet haritanın henüz olmadığını yazar. Hazır olunca:
+
+1. Dünyaları oluştur, örn. `/mv create survival normal` (Multiverse eklentisi).
+2. `config.yml` içindeki `world-groups` bölümüne yaz: `survival: [survival, survival_nether, survival_the_end]`.
+3. Haritalarının adı başkaysa `menus/survival.yml`, `menus/anarchy.yml`, `shops/server-shops.yml` dosyalarının `maps:` satırına yaz.
+4. `/ibe reload`. Artık her şey yalnızca kendi haritasında çalışır.
+
+Tek dünya mı kalacak? Onu `menus/survival.yml` ve Survival mağazasının `maps` satırına yaz: `maps: [world]`. Önizleme gerekmiyorsa `menu.one-world-preview: false`.
+
 Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman `/menu` da çalışır (başka eklenti kullanmıyorsa).
 
 → [Ayarlar](CONFIG.tr.md#main-menu)
@@ -1986,7 +1997,7 @@ Daha kısa mı? `menu.command: menu` veya `menu.aliases: [menu, m]` — o zaman 
 
 | Dosya | Ne | Nasıl açılır |
 |---|---|---|
-| `hub.yml` | Hub menüsü: VIRUS, OLD, PARTY GAMES örnektir; adları ve dünyaları değiştir ya da blokları sil; ANARCHY ve SURVIVAL [sunucu seçimini](#map-menus) açar. Hub'daki yıldız açar. | `/hubmenu` |
+| `hub.yml` | Hub menüsü: VIRUS, OLD, PARTY GAMES örnektir; adları ve dünyaları değiştir ya da blokları sil; ANARCHY ve SURVIVAL [sunucu seçimini](#map-menus) açar. Hub'daki saat açar. | `/hubmenu` |
 | `shop-example.yml` | 2 sayfalık mağaza örneği: madenler, yiyecek, yakutla satılan bir eşya. | `/ibmenus open shop-example` |
 | `example.yml` | **Bir ders kitabı**: her seçenek İngilizce ve Rusça açıklamalı. Buradan başla. | `/ibexample` |
 
@@ -2247,7 +2258,7 @@ items:
 
 **Bedrock.** Bedrock oyuncuları (Geyser) aynı menüleri düğmeli form olarak görür.
 
-**Ekonomi için bir menü, her harita için bir menü.** 1.5.4'ten beri ortak "Ana menü" (`menus/main.yml`) yok. `/ibmenu` — tüm ekonomi özellikleri. `/ibm` — bulunduğun haritanın menüsü (Anarşi, Hayatta Kalma ya da `hand-item: true` olan kendi menün); yoksa ekonomi menüsü. Eski `main.yml` dosyan `menus/before-1.5.4/` içinde: geri istersen başka adla, örneğin `my.yml`, `menus/` klasörüne taşı ve `config.yml` içine `home-menu: my` yaz. `[open] main` düğmeleri çalışmaya devam eder: haritanın ya da ekonominin menüsünü açar.
+**Ekonomi için bir menü, her harita için bir menü.** 1.5.4'ten beri ortak "Ana menü" (`menus/main.yml`) yok. `/ibmenu` — tüm ekonomi özellikleri. `/ibm` — bulunduğun haritanın menüsü (Anarşi, Hayatta Kalma ya da `hand-item: true` olan kendi menün); yoksa hub menüsü. Eski `main.yml` dosyan `menus/before-1.5.4/` içinde: geri istersen başka adla, örneğin `my.yml`, `menus/` klasörüne taşı ve `config.yml` içine `home-menu: my` yaz. `[open] main` düğmeleri çalışmaya devam eder: haritanın ya da hub'ın menüsünü açar.
 
 **Yalnız bazı dünyalarda görünen düğme.** Düğmede `worlds: [anarchy, anarchy_nether]` — yalnız orada görünür; `if-world: anarchy_hub` — yalnız böyle bir dünya varsa. İki düğme aynı yuvada olabilir: `priority` değeri küçük olan görünür. `[action] world:anarchy_hub 5` — 5 saniye durunca ışınlar; hareket ya da hasar iptal eder.
 
@@ -2391,13 +2402,16 @@ En zengin oyuncuların skin'leriyle zırh askılıkları ve bir yazı: sıra, ad
 <a id="menu-items"></a>
 ## 27. Menü eşyaları (ItemJoin yerine)
 
-IB Economy oyunculara menü açan bir hotbar eşyasını kendisi verir — ItemJoin eklentisi gibi. Her haritanın kendi eşyası olabilir: hub'da yıldız hub menüsünü, survival'da survival menüsünü, anarşide anarşi menüsünü açar. Sağ tık, sol tık ya da envanterde tıklamak menüyü açar. Sonra ItemJoin'i kaldırabilirsin.
+IB Economy oyunculara menü açan bir hotbar eşyasını kendisi verir — ItemJoin eklentisi gibi. Her haritanın kendi eşyası olabilir: hub'da saat hub menüsünü, survival'da survival menüsünü, anarşide anarşi menüsünü açar. Sağ tık, sol tık ya da envanterde tıklamak menüyü açar. Sonra ItemJoin'i kaldırabilirsin.
 
 **Ayarsız, hemen çalışanlar**
-- `hub`, `lobby`, `spawn` dünyalarında oyuncunun son (9.) yuvasında **«Hub menüsü»** yıldızı var — `menus/hub.yml` (`/hubmenu`) açar.
-- Anarşi haritalarında **"Anarşi"**, Hayatta Kalma haritalarında **"Hayatta Kalma"** yıldızı (1.5.4): `menus/anarchy.yml` ve `menus/survival.yml` dosyalarını açar. Güncellemede kendiliğinden eklenir ya da değişir; diğer haritalarının eşyalarına dokunulmaz.
-- Diğer tüm dünyalarda — ekonomi menüsünü (`/ibmenu`) açan pusula.
-- Girişte, dünya değişiminde ve yeniden doğunca verilir. Atılamaz, taşınamaz, yerleştirilemez, sandığa konamaz; ölünce düşmez ve yeniden doğunca geri gelir.
+- `hub`, `lobby`, `spawn` dünyalarında oyuncunun son (9.) yuvasında **«Hub menüsü»** saati var — `menus/hub.yml` (`/hubmenu`) açar.
+- Anarşi haritalarında **"Anarşi"**, Hayatta Kalma haritalarında **"Hayatta Kalma"** saati (1.5.4): `menus/anarchy.yml` ve `menus/survival.yml` dosyalarını açar. Güncellemede kendiliğinden eklenir ya da değişir; diğer haritalarının eşyalarına dokunulmaz.
+- Diğer tüm dünyalarda — hub menüsünü açan saat.
+- **Verilir:** girişte, dünya değişiminde ve yeniden doğunca. Oyuncuda zaten varsa ikincisi verilmez: her haritada ve ölümden sonra da koyduğu yerde kalır.
+- **Taşınabilir:** kendi envanterinde. Sandığa, çalışma masasına, çerçeveye konamaz, yere yerleştirilemez. Envanterde sağ tık menüyü açar.
+- **Q gizler** — elde ya da envanterde: eşya kaybolur, yuva boşalır, yere bir şey düşmez. Menü yine `/ibm` ile açılır, eşya sonraki girişte geri gelir.
+- **9. yuva dolu mu?** Herhangi bir boş yuvaya gider. Boş yer yoksa verilmez, oyuncunun eşyalarına dokunulmaz.
 - Ad ve açıklamalar oyuncunun dilinde (`{t:anahtar}`).
 
 `config.yml` içinde böyle yazılır (`menu-items` bölümü 1.4.5'e güncellerken kendiliğinden eklenir):
@@ -2408,21 +2422,21 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
@@ -2445,20 +2459,20 @@ menu-items:
     hub:
       worlds: [hub]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&lHub"
       open: hub
     survival:
       worlds: [survival, survival_nether, survival_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
       open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&c&lAnarchy"
       open: anarchy         # menus/anarchy.yml
     main:
@@ -2484,7 +2498,7 @@ Kaydet ve `/ibe reload` yaz (ya da yeniden başlat) — oyuncular yeni eşyalar�
 | `worlds` | dünyalar; `"*"` — diğerleri |
 | `except-worlds` | eşya verilmeyen dünyalar |
 | `slot` | 0–8 — hotbar (8 — son), 9–35 — envanter |
-| `material` | `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `material` | `CLOCK`, `COMPASS`, `NETHER_STAR`... |
 | `name` · `lore` | ad ve açıklama: `&` renkleri, `&#FF8800`, `{t:anahtar}`, placeholder'lar |
 | `glow` · `model-data` | parıltı · CustomModelData |
 | `open` | hangi menü: `menus/` içindeki dosya adı, `.yml` olmadan |
@@ -2500,9 +2514,11 @@ Kaydet ve `/ibe reload` yaz (ya da yeniden başlat) — oyuncular yeni eşyalar�
 | `give-on` | `[join, world-change, respawn]` | ne zaman verilir |
 | `delay-ticks` | `4` | girişten sonra gecikme (20 = 1 sn) |
 | `held-slot` | `-1` | seçilecek yuva (`-1` — dokunma) |
-| `protect` | `true` | atılamaz/taşınamaz; ölünce kalır |
+| `protect` | `true` | sandığa konamaz, yerleştirilemez; ölünce kaybolmaz |
+| `movable` | `true` | kendi envanterinde taşınabilir; `false` — hep kendi yuvasında |
+| `hide-on-drop` | `true` | Q tuşu eşyayı sonraki girişe kadar gizler, yere bir şey düşmez; `false` — atılamaz |
 | `left-click` | `true` | sol tık da açar |
-| `open-from-inventory` | `true` | envanterde tık da açar |
+| `open-from-inventory` | `true` | envanterdeki eşyaya sağ tık menüyü açar (`movable: false` — her tık) |
 | `replace-old-items` | `true` | o yuvadaki eski ItemJoin eşyasını değiştirir |
 | `disabled-gamemodes` | `[SPECTATOR]` | eşya verilmeyen modlar |
 
@@ -5302,6 +5318,10 @@ Oyuncuların aldığı sayfanın satırını silme: satır dönene kadar eşyala
 
 `/smith` eldeki eşyayı ya da hepsini onarır ve büyüler: tık bir seviye, Shift + tık en yüksek. Onarım malzemeye ve aşınmaya, büyü seviyeye bağlıdır. Fiyatlar `shops/smith.yml` içinde; `0` satılmaz. Ayrıcalık indirimi: `game/ranks.yml` içinde `smith-discount`.
 
+1.5.5'ten beri demirci düğmesi Anarşi ve Hayatta Kalma menülerindedir. Köylü de koyabilirsiniz: `/ibtrader create smith1 enchanter-smith`. `blacksmith` şablonuyla karıştırmayın: o sıradan bir alet ve zırh tüccarıdır.
+
+<p align="center"><img src="images/gallery/1.5.5-smith.png" alt="Demirci: bir eşyayı onar, hepsini onar, büyüler" width="480"><br><sub>Demirci: bir eşyayı onar, hepsini onar, büyüler</sub></p>
+
 <a id="drinks"></a>
 ### İçecekler
 
@@ -5354,7 +5374,7 @@ Köylüsüz de çalışır: `/helpers`, `/helpers miner`, `helper:miner` eylemi.
 
 Köylüler Hayatta Kalma ve Anarşi'de çalışır, güven her haritada ayrıdır. Hub'da kapalıdırlar (`disabled-maps: [hub, lobby, spawn]`), böylece ödeme hub bakiyesine gitmez. İyi yerler: haritanın doğuş noktası veya maden yanı, alıcıyla birlikte.
 
-<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Görev köylüsü ve etkili içecekler" width="800"></a><br><sub>Görev köylüsü ve etkili içecekler</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Görev köylüsü, etkili içecekler ve demirci" width="800"></a><br><sub>Görev köylüsü, etkili içecekler ve demirci</sub></p>
 
 <a id="clan-extras"></a>
 ### Klan: kit, kurallar, susturma

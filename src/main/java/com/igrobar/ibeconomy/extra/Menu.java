@@ -262,6 +262,20 @@ public final class Menu implements MenuHolder {
         return item;
     }
 
+    /**
+     * 1.5.5: предмет из другой версии Minecraft (или опечатка): на этом сервере такого нет. Такие товары, призы и строки не показываются,
+     * а на версии, где предмет есть, появляются сами.
+     * 1.5.5: an item of another Minecraft version (or a typo): this server has no such item. Such goods, prizes and lines are hidden and
+     * appear by themselves on a version that has the item.
+     */
+    static boolean missing(Object spec) {
+        if (!(spec instanceof String text)) {
+            return false;
+        }
+        String name = text.trim().replaceFirst("(?i)^minecraft:", "").replaceFirst(":\\d+$", "");
+        return name.matches("[A-Za-z][A-Za-z0-9_]*") && Material.matchMaterial(name) == null && Material.matchMaterial("STONE") != null;
+    }
+
     public static Material material(String name, Material fallback) {
         Material material = name == null ? null : Material.matchMaterial(name);
         return material == null ? fallback : material;

@@ -88,7 +88,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-perks-stickers.png"><img src="docs/images/gallery/1.5.4-perks-stickers.png" width="560"></a><br><sub>My perks, stickers and how one looks in the chat (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-buyer.png"><img src="docs/images/gallery/1.5.4-buyer.png" width="560"></a><br><sub>The buyer: categories, upgrades, the sell window (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-villagers.png"><img src="docs/images/gallery/1.5.4-villagers.png" width="560"></a><br><sub>Ready villagers: the buyer, bartender, foreman and storekeeper (1.5.4)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-quest-drinks.png"><img src="docs/images/gallery/1.5.4-quest-drinks.png" width="560"></a><br><sub>A quest villager and drinks with effects (1.5.4)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-quest-drinks.png"><img src="docs/images/gallery/1.5.4-quest-drinks.png" width="560"></a><br><sub>A quest villager, drinks with effects and the blacksmith (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-mine-sawmill.png"><img src="docs/images/gallery/1.5.4-mine-sawmill.png" width="560"></a><br><sub>The mine and the sawmill: a sidebar, tree hits, pay (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.3-clan-base.png"><img src="docs/images/gallery/1.5.3-clan-base.png" width="560"></a><br><sub>The Heart with its label, buying a base and the shield (1.5.3)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.3-clan-menu.png"><img src="docs/images/gallery/1.5.3-clan-menu.png" width="560"></a><br><sub>Clan menu, roles, weekly tasks and boosters (1.5.3)</sub></td></tr>
@@ -184,7 +184,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/withdraw <amount> [currency] <player>` | | Personal banknote: only that player can cash it | `ibeconomy.banknote.personal` |
 | `/loan [take <amount>\|repay [amount\|all]]` | `credit` | Loan | `ibeconomy.loan` |
 | `/termdeposit [open <plan> <amount>\|close <id>]` | `term` | Term deposits | `ibeconomy.termdeposit` |
-| `/ibmenu` · `/ibmenu admin` | — | Main menu with every feature (a window on 1.21.6+, a chest otherwise) · Admin section of the main menu | `ibeconomy.menu` · `ibeconomy.menu.admin` |
+| `/ibmenu` · `/ibmenu admin` | — | Main menu with every feature (a chest; dialog windows on 1.21.6+ with `menu.style: auto`) · Admin section of the main menu | `ibeconomy.menu` · `ibeconomy.menu.admin` |
 | `/ibmenus [open <menu> [player]\|list\|reload]` | `cmenu` | Custom menus from `menus/`: open, list, reload | `ibeconomy.menus.admin` |
 | `/jobs [join\|quit <job>]` | `job` | Jobs: menu, join, quit | `ibeconomy.jobs` |
 | `/booster [buy <id>]` · `/booster give\|clear <player>` | `boosters`, `boost` | Earning boosters: menu, buy; admin give/clear | `ibeconomy.booster` · `ibeconomy.booster.admin` |

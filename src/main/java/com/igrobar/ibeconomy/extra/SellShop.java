@@ -595,12 +595,20 @@ public final class SellShop extends Feature {
             return false;
         }
         String group = this.group(player.getUniqueId());
-        if (this.onMap(this.list("disabled-maps"), group)) {
-            this.send(player, "feature-not-here");
+        if (this.offHere(player, "config.yml → sell")) {
             return false;
         }
         Currency currency = this.currency();
-        return !this.blocked(player) && !this.plugin.noIncome(player, currency, currency.storageGroup(group));
+        if (this.blocked(player)) {
+            return false;
+        }
+        if (this.plugin.noIncome(player, currency, currency.storageGroup(group))) {
+            if (player.hasPermission("ibeconomy.admin")) {
+                this.raw(player, "no-income-admin", "%map%", group);
+            }
+            return false;
+        }
+        return true;
     }
 
     /** Заработано на продаже сегодня и дневной предел (0 — нет). / Earned by selling today and the daily limit (0 — none). */

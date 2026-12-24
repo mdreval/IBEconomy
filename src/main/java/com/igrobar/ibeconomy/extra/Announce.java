@@ -61,7 +61,7 @@ public final class Announce extends Feature {
     }
 
     private boolean ready(Player player) {
-        if (!this.here(player, this.list("maps"))) {
+        if (!this.hereOrPreview(player, this.list("maps"), "announce.yml")) {
             this.onlyHere(player, this.list("maps"), "announce.yml");
             return false;
         }

@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy 1.4.5 — меню хаба / the hub menu  (/hubmenu, предмет-звезда в хабе / the star item in the hub)
+#  IB Economy 1.4.5 — меню хаба / the hub menu  (/hubmenu, часы в 9-й ячейке / the clock in slot 9)
 #  1.5.4: кнопки SURVIVAL и ANARCHY открывают выбор сервера: menus/survival-servers.yml и menus/anarchy-servers.yml. Сервер один и
 #  выбор не нужен — поставьте в кнопку "[action] world:<имя мира>".
 #  1.5.4: SURVIVAL and ANARCHY open the server choice: menus/survival-servers.yml and menus/anarchy-servers.yml. Only one server and

@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 46
+config-version: 48
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -2877,9 +2877,10 @@ economy-events:
 # ----------------------------------------------------------------------------
 # /ibmenu — все функции в одном окне, /ibmenu admin — раздел для админов (право admin.permission).
 # Своя команда: command: menu или aliases: [menu, m] — тогда работает и /menu (если её не занял другой плагин).
-# style: auto — на сервере и клиенте 1.21.6+ красивое окно-диалог Minecraft (ресурспак не нужен), у остальных
+# style: chest — у всех обычное меню-сундук (так по умолчанию с 1.5.5). То же кнопкой: /ibe editor → «Окна-диалоги».
+#   auto — на сервере и клиенте 1.21.6+ красивое окно-диалог Minecraft (ресурспак не нужен), у остальных
 #   (старый клиент через ViaVersion, Bedrock, сервер ниже 1.21.6) — меню-сундук с теми же кнопками;
-#   dialog — всегда пробовать окно (не вышло — сундук); chest — всегда сундук.
+#   dialog — всегда пробовать окно (не вышло — сундук).
 # Работает на Paper, Purpur, Folia, Spigot и гибридах (Youer, Mohist, Arclight) — окно открывается ванильной командой /dialog.
 # columns — кнопок в ряду окна (1-4), button-width — ширина кнопки. hide-unavailable: true — кнопки выключенных функций скрыты.
 # extra-lines — свои строки под балансом (& цвета, плейсхолдеры PlaceholderAPI).
@@ -2893,9 +2894,10 @@ economy-events:
 #
 # /ibmenu — every feature in one window, /ibmenu admin — the admin section (permission admin.permission).
 # Your own command: command: menu or aliases: [menu, m] — then /menu works too (unless another plugin took it).
-# style: auto — server and client 1.21.6+ get a nice Minecraft dialog window (no resource pack needed), the rest
+# style: chest — a normal chest menu for everyone (the default since 1.5.5). The same with a button: /ibe editor → "Dialog windows".
+#   auto — server and client 1.21.6+ get a nice Minecraft dialog window (no resource pack needed), the rest
 #   (an old client via ViaVersion, Bedrock, a server below 1.21.6) get a chest menu with the same buttons;
-#   dialog — always try the window (fails — chest); chest — always a chest.
+#   dialog — always try the window (fails — chest).
 # Works on Paper, Purpur, Folia, Spigot and hybrids (Youer, Mohist, Arclight) — the window opens with the vanilla /dialog command.
 # columns — buttons per row of the window (1-4), button-width — button width. hide-unavailable: true — buttons of disabled features are hidden.
 # extra-lines — your own lines under the balance (& colours, PlaceholderAPI placeholders).
@@ -2910,7 +2912,7 @@ menu:
   enabled: true
   command: ibmenu
   aliases: []
-  style: auto
+  style: chest
   columns: 2
   button-width: 150
   hide-unavailable: true
@@ -2919,9 +2921,18 @@ menu:
   # 1.5.4: the Back button at the bottom of every window: to the window the player came from. Opened by a command or an NPC — to this
   # map's menu (menus/anarchy.yml...), if there is none — to home-menu. false — no button.
   home-button: true
-  # Своё «главное» меню из menus/ для карт, у которых нет своего меню (hand-item: true): имя файла без .yml. Пусто — меню экономики.
-  # Your own "main" menu from menus/ for maps without a menu of their own (hand-item: true): the file name without .yml. Empty — the economy menu.
-  home-menu: ""
+  # Своё «главное» меню из menus/ для карт, у которых нет своего меню (hand-item: true): имя файла без .yml.
+  # hub — меню хаба (так с 1.5.5), "" — меню экономики.
+  # Your own "main" menu from menus/ for maps without a menu of their own (hand-item: true): the file name without .yml.
+  # hub — the hub menu (since 1.5.5), "" — the economy menu.
+  home-menu: hub
+  # 1.5.5: новый сервер с одним миром (world), карты ещё не настроены: /ibm открывает меню хаба, а меню, магазины, склад и кузнец
+  # карт Анархии и Выживания открываются для просмотра с подсказкой в чате, что настроить. Впишите свой мир в maps любого меню карты —
+  # просмотр выключится сам. false — не открывать, писать «работает только на картах».
+  # 1.5.5: a new server with one world (world), maps not set up yet: /ibm opens the hub menu, and the menus, shops, storage and blacksmith
+  # of the Anarchy and Survival maps open to look around, the chat says what to set up. Put your world into maps of any map menu — it goes
+  # off by itself. false — don't open, say "works only on maps".
+  one-world-preview: true
   # 1.4.5: кнопка «Хаб» в меню ([action] hub): есть команда /hub и hub-use-command: true — она;
   # иначе телепорт на точку появления мира hub-world (имя без учёта регистра). [action] spawn: /spawn, если есть,
   # иначе точка появления текущего мира (поставьте её: /setworldspawn). [action] world:<имя> — в любой мир.
@@ -3631,8 +3642,12 @@ top-statues:
 # ----------------------------------------------------------------------------
 #  Предметы-меню / Menu items  (1.4.5)
 # ----------------------------------------------------------------------------
-# Как ItemJoin: на каждой карте свой предмет в хотбаре (9-я ячейка: звезда в хабе, компас — главное меню), клик (ПКМ, ЛКМ или в инвентаре) открывает
-# меню. Предмет выдаётся при входе, смене мира и возрождении (give-on), не выпадает, не перекладывается, не теряется при смерти.
+# Как ItemJoin: на каждой карте свой предмет в хотбаре (9-я ячейка; где у карты нет своего меню — часы с меню хаба), клик (ПКМ, ЛКМ или в инвентаре) открывает
+# меню. Предмет выдаётся при входе, смене мира и возрождении (give-on), не теряется при смерти.
+# movable: true — предмет можно двигать по своему инвентарю (в сундук, верстак и мешок — нет); где игрок его оставил, там он и будет:
+#   второй не выдаётся ни при входе, ни на другой карте. Меню открывает правый клик по предмету. false — всегда в своей ячейке.
+# hide-on-drop: true — клавиша Q (в руке или в инвентаре) убирает предмет, ячейка свободна. На землю ничего не падает, скрафтить и продать
+#   нечего. Предмет вернётся при следующем входе. false — выбросить нельзя.
 # items.<id>:
 #   worlds — миры или карты: [anarchy] — вся карта: Ад, Энд и её хаб; [hub, lobby]; "*" — все остальные. Точный мир важнее карты, карта важнее "*"
 #   except-worlds — где не выдавать; slot — ячейка 0-8 (хотбар) или 9-35; material, name, lore, glow, model-data — вид
@@ -3642,8 +3657,12 @@ top-statues:
 # материала с названием (остатки ItemJoin). disabled-gamemodes — кому не выдавать (CREATIVE, SPECTATOR).
 # Тексты {t:ключ} — на языке игрока. Удалили ItemJoin — эти настройки делают то же самое.
 #
-# Like ItemJoin: every map gets its own hotbar item (slot 9: a star in the hub, a compass for the economy menu), a click (right, left or in the inventory) opens a menu.
-# Given on join, world change and respawn (give-on); it can't be dropped or moved and is kept on death.
+# Like ItemJoin: every map gets its own hotbar item (slot 9; where a map has no menu of its own — a clock with the hub menu), a click (right, left or in the inventory) opens a menu.
+# Given on join, world change and respawn (give-on); it is kept on death.
+# movable: true — the item can be moved around the player's own inventory (not into a chest, a crafting table or a bundle); it stays where
+#   the player left it: no second one is given on join or on another map. A right click on it opens the menu. false — always in its slot.
+# hide-on-drop: true — the Q key (in hand or in the inventory) hides the item, the slot is free. Nothing falls to the ground, nothing to
+#   craft or sell. It comes back on the next join. false — it can't be dropped.
 # items.<id>:
 #   worlds — worlds or maps: [anarchy] — the whole map: its nether, end and hub; [hub, lobby]; "*" — every other. An exact world beats a map, a map beats "*"
 #   except-worlds — where not to give; slot — slot 0-8 (hotbar) or 9-35; material, name, lore, glow, model-data — the look
@@ -3658,6 +3677,8 @@ menu-items:
   delay-ticks: 4
   held-slot: -1
   protect: true
+  movable: true
+  hide-on-drop: true
   left-click: true
   open-from-inventory: true
   replace-old-items: true
@@ -3666,31 +3687,31 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
     main:
       worlds: ["*"]
       slot: 8
-      material: COMPASS
-      name: "&e&l{t:cmx-classic}"
-      lore: ["{t:cmx-lore-classic}", "", "{t:mi-click}"]
-      action: menu
+      material: CLOCK
+      name: "&e&l{t:cmx-title-hub}"
+      lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
+      open: hub
 
 # ============================================================================
 # Наборы (киты) / Kits — 1.4.6–1.4.7

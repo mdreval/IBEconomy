@@ -1621,6 +1621,64 @@ public final class ConfigUpgrade {
         return changes;
     }
 
+    /**
+     * 1.5.5: общий предмет ("*", action: menu, стандартное название) открывает меню хаба; изменённый вами не трогается.
+     * 1.5.5: the common item ("*", action: menu, the stock name) opens the hub menu; one you changed is left alone.
+     */
+    public static boolean hubItem(File file) throws IOException {
+        List<String> lines = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        org.bukkit.configuration.ConfigurationSection items = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getConfigurationSection("menu-items.items");
+        int top = child(lines, topKey(lines, "menu-items"), "items");
+        boolean changed = false;
+        for (String id : items == null || top < 0 ? Set.<String>of() : items.getKeys(false)) {
+            int line = child(lines, top, id);
+            if (line < 0 || !items.getStringList(id + ".worlds").contains("*") || !"menu".equalsIgnoreCase(items.getString(id + ".action"))
+                    || !items.getString(id + ".open", "").isBlank() || !items.getString(id + ".name", "").contains("{t:cmx-classic}")) {
+                continue;
+            }
+            int end = blockEnd(lines, line, lines.size());
+            for (int i = line; i < Math.max(end, line + 1); i++) {
+                String next = lines.get(i).replaceFirst("(^\\s+|[{,]\\s*)action:(\\s*)[\"']?menu[\"']?(?=\\s|,|}|$)", "$1open:$2hub")
+                        .replace("COMPASS", "CLOCK").replace("{t:cmx-classic}", "{t:cmx-title-hub}").replace("{t:cmx-lore-classic}", "{t:mi-lore-hub}");
+                changed |= !next.equals(lines.get(i));
+                lines.set(i, next);
+            }
+        }
+        if (changed) {
+            write(file.toPath(), String.join("\n", lines));
+        }
+        return changed;
+    }
+
+    /**
+     * 1.5.5: готовые предметы меню (звезда со стандартным названием) становятся часами: из часов ничего не скрафтить. Свои не трогаются.
+     * 1.5.5: the stock menu items (a star with the stock name) become clocks: nothing is crafted from a clock. Your own ones stay.
+     */
+    public static boolean clockItems(File file) throws IOException {
+        List<String> lines = new ArrayList<>(List.of(Files.readString(file.toPath(), StandardCharsets.UTF_8).split("\\R", -1)));
+        org.bukkit.configuration.ConfigurationSection items = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getConfigurationSection("menu-items.items");
+        int top = child(lines, topKey(lines, "menu-items"), "items");
+        boolean changed = false;
+        for (String id : items == null || top < 0 ? Set.<String>of() : items.getKeys(false)) {
+            int line = child(lines, top, id);
+            String name = items.getString(id + ".name", "");
+            if (line < 0 || !"NETHER_STAR".equalsIgnoreCase(items.getString(id + ".material"))
+                    || List.of("hub", "anarchy", "survival").stream().noneMatch(kind -> name.contains("{t:cmx-title-" + kind + "}"))) {
+                continue;
+            }
+            int end = blockEnd(lines, line, lines.size());
+            for (int i = line; i < Math.max(end, line + 1); i++) {
+                String next = lines.get(i).replaceFirst("(^\\s+|[{,]\\s*)(material:\\s*[\"']?)(?i:NETHER_STAR)", "$1$2CLOCK");
+                changed |= !next.equals(lines.get(i));
+                lines.set(i, next);
+            }
+        }
+        if (changed) {
+            write(file.toPath(), String.join("\n", lines));
+        }
+        return changed;
+    }
+
     /** Начало пояснения про призы карт в cases-templates.yml. / The start of the note about per-map prizes. */
     static final String CASE_MAPS_NOTE = "# Свои призы на каждой карте (maps).";
 
@@ -1757,6 +1815,77 @@ public final class ConfigUpgrade {
     /** 1.5.4: NPC-скупщик сразу открывает окно для вещей (заготовка из ранних сборок 1.5.4). / The buyer NPC opens the window at once. */
     public static String buyerWindow(String text) {
         return text.replaceAll("(?m)^(\\s+action: )[\"']?buyer[\"']?([ \\t]*(?:#.*)?\\r?)$", "$1buyer:put$2");
+    }
+
+    /**
+     * 1.5.5: добавить кнопку из готового меню в меню, которое админ правил. Его кнопки не двигаются: занятый слот — берём свободный.
+     * null — добавлять нечего или некуда.
+     * 1.5.5: add a button of the stock menu to a menu the admin edited. Their buttons stay: a busy slot — a free one is taken. null — nothing to add or no room.
+     */
+    public static String menuButton(String text, String stock, String key, String action) {
+        String eol = text.contains("\r\n") ? "\r\n" : "\n";
+        String mine = text.replace("\r\n", "\n");
+        if (java.util.regex.Pattern.compile("(?m)^[^#\n]*\\[action\\] " + action + "\\b").matcher(mine).find()) {
+            return null;
+        }
+        Matcher block = Pattern.compile("(?m)^  " + Pattern.quote(key) + ":\n(?:(?: {3,}.*| *)\n)+").matcher(stock.replace("\r\n", "\n"));
+        Matcher items = Pattern.compile("(?m)^items:[ \t]*(?:#.*)?\n").matcher(mine);
+        if (!block.find() || !items.find()) {
+            return null;
+        }
+        org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            yaml.loadFromString(mine);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return null; // файл и так сломан / the file is broken anyway
+        }
+        org.bukkit.configuration.ConfigurationSection buttons = yaml.getConfigurationSection("items");
+        if (buttons == null || buttons.contains(key)) {
+            return null;
+        }
+        Set<Integer> busy = new HashSet<>();
+        for (String name : buttons.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection one = buttons.getConfigurationSection(name);
+            if (one != null) {
+                busy.add(one.getInt("slot", -1));
+                for (Object slot : one.getList("slots", List.of())) {
+                    Matcher range = Pattern.compile("(\\d+)(?:\\s*-\\s*(\\d+))?").matcher(String.valueOf(slot));
+                    if (range.matches()) {
+                        int from = Integer.parseInt(range.group(1));
+                        for (int i = from; i <= (range.group(2) == null ? from : Integer.parseInt(range.group(2))); i++) {
+                            busy.add(i);
+                        }
+                    }
+                }
+            }
+        }
+        Matcher own = Pattern.compile("(?m)^    slot: (\\d+)").matcher(block.group());
+        int wanted = own.find() ? Integer.parseInt(own.group(1)) : -1;
+        int rows = Math.max(1, Math.min(6, yaml.getInt("rows", 5)));
+        List<Integer> free = new ArrayList<>(List.of(wanted));
+        for (int i = 0; i < rows * 9; i++) {
+            if (i % 9 > 0 && i % 9 < 8) {
+                free.add(i);
+            }
+        }
+        // ближе к задуманному месту / closer to the intended place
+        free.sort(java.util.Comparator.comparingInt(i -> i < 0 || wanted < 0 ? i : (Math.abs(i / 9 - wanted / 9) + Math.abs(i % 9 - wanted % 9)) * 100 - i));
+        Integer slot = free.stream().filter(i -> i >= 0 && i < rows * 9 && !busy.contains(i)).findFirst().orElse(null);
+        if (slot == null) {
+            return null;
+        }
+        int at = items.end();
+        String done = mine.substring(0, at) + block.group().stripTrailing().replaceFirst("(?m)^    slot: \\d+", "    slot: " + slot) + "\n" + mine.substring(at);
+        try {
+            org.bukkit.configuration.file.YamlConfiguration check = new org.bukkit.configuration.file.YamlConfiguration();
+            check.loadFromString(done);
+            if (check.getConfigurationSection("items").getKeys(false).size() != buttons.getKeys(false).size() + 1) {
+                return null;
+            }
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return null; // другие отступы — не портим / other indents — don't break it
+        }
+        return done.replace("\n", eol);
     }
 
     /** 1.5.4: обычная элитра в магазине Выживания: только «Снаряжение», за монеты. / The plain elytra of the Survival shop: only Gear, for coins. */

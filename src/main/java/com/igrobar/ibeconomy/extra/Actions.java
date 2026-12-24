@@ -306,6 +306,9 @@ public final class Actions {
                 }
             }
         }
+        if (plugin.extras().customMenus().previewWorld(player, wanted)) {
+            return; // 1.5.5: на сервере один мир / one world on the server
+        }
         plugin.lang().send(player, "world-not-found", "%world%", wanted,
                 "%worlds%", String.join(", ", Bukkit.getWorlds().stream().map(org.bukkit.World::getName).toList()));
     }

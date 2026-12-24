@@ -980,12 +980,13 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 |---|---|---|
 | `menu.enabled` | `true` | On/off. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Command. |
-| `menu.style` | `auto` | `auto` — a Minecraft dialog window on server and client 1.21.6+, a chest for everyone else; `dialog` — always try the window; `chest` — always a chest. |
+| `menu.style` | `chest` | `auto` — a Minecraft dialog window on server and client 1.21.6+, a chest for everyone else; `dialog` — always try the window; `chest` — always a chest (the default since 1.5.5, a normal chest for everyone). |
 | `menu.columns` | `2` | Buttons per row in the window (1-4). |
 | `menu.button-width` | `150` | Button width in the window. |
 | `menu.hide-unavailable` | `true` | Hide buttons of disabled features. |
 | `menu.home-button` | `true` | "Back" at the bottom of windows: to the window the player came from; `false` — no button |
-| `menu.home-menu` | `""` | Your own "main" menu from `menus/` (file name without `.yml`) for maps without a menu of their own (`hand-item: true`). `""` — the economy menu |
+| `menu.home-menu` | `hub` | Your own "main" menu from `menus/` (file name without `.yml`) for maps without a menu of their own (`hand-item: true`). `hub` — the hub menu (default), `""` — the economy menu |
+| `menu.one-world-preview` | `true` | A new server with one world and no maps set up: the menus, shops, kits, storage and blacksmith of the Anarchy and Survival maps open to look around, the chat says what to set up. Goes off by itself once your world is in `maps` of a map menu. `false` — never open |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | World for `[action] hub` when there is no `/hub` command (any case). `hub-use-command: false` — always teleport to this world. 1.4.5. |
 | `menu.dialog-screens` | `true` | Windows for features too (1.21.6+): bank, term deposits, exchange, lottery, insurance, bounties, shared accounts, goals, daily reward, top. `false` — their old chest menus and chat. |
 | `menu.clan-dialogs` | `true` | Clans: amounts, the name, tag and description are typed in a window (1.21.6+). `false` — in chat. The clan menus themselves are always chests. |
@@ -1073,7 +1074,8 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu-items.enabled` | `true` | On/off. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | When the items are given. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Slot to select after giving (-1 — leave); delay after join. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Can't drop or move; left click opens too; a click in the inventory opens. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Can't be put into a chest; left click opens too; a right click in the inventory opens. |
+| `menu-items.movable / hide-on-drop` | `true / true` | The item moves around the player's own inventory; Q hides it until the next join. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Replace old ItemJoin items; game modes without items. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — others), except-worlds, slot, material, name, lore, glow, model-data, open (menu) or action, permission. |
 

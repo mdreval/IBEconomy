@@ -986,12 +986,13 @@
 |---|---|---|
 | `menu.enabled` | `true` | Вкл/выкл. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Команда. |
-| `menu.style` | `auto` | `auto` — окно-диалог Minecraft на сервере и клиенте 1.21.6+, сундук у остальных; `dialog` — всегда пробовать окно; `chest` — всегда сундук. |
+| `menu.style` | `chest` | `auto` — окно-диалог Minecraft на сервере и клиенте 1.21.6+, сундук у остальных; `dialog` — всегда пробовать окно; `chest` — всегда сундук (так по умолчанию с 1.5.5, обычный сундук у всех). |
 | `menu.columns` | `2` | Кнопок в ряду окна (1-4). |
 | `menu.button-width` | `150` | Ширина кнопки в окне. |
 | `menu.hide-unavailable` | `true` | Скрывать кнопки выключенных функций. |
 | `menu.home-button` | `true` | «Назад» внизу окон: в окно, откуда пришёл игрок; `false` — без кнопки |
-| `menu.home-menu` | `""` | Своё «главное» меню из `menus/` (имя файла без `.yml`) для карт, у которых нет своего меню (`hand-item: true`). `""` — меню экономики |
+| `menu.home-menu` | `hub` | Своё «главное» меню из `menus/` (имя файла без `.yml`) для карт, у которых нет своего меню (`hand-item: true`). `hub` — меню хаба (по умолчанию), `""` — меню экономики |
+| `menu.one-world-preview` | `true` | Новый сервер с одним миром, карты не настроены: меню, магазины, наборы, склад и кузнец карт Анархии и Выживания открываются для просмотра, а чат пишет, что настроить. Выключится сам, когда ваш мир вписан в `maps` меню карты. `false` — не открывать |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Мир для `[action] hub`, если нет команды `/hub` (регистр не важен). `hub-use-command: false` — всегда телепорт в этот мир. 1.4.5. |
 | `menu.dialog-screens` | `true` | Окна и у функций (1.21.6+): банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ. `false` — старые меню-сундуки и чат. |
 | `menu.clan-dialogs` | `true` | Кланы: суммы, название, тег и описание вводятся в окне (1.21.6+). `false` — в чате. Сами меню кланов всегда сундуки. |
@@ -1079,7 +1080,8 @@
 | `menu-items.enabled` | `true` | Вкл/выкл. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Когда выдавать предметы. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Какую ячейку выбрать (-1 — не трогать); задержка после входа. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Нельзя выбросить и переложить; ЛКМ тоже открывает; клик в инвентаре открывает. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | В сундук не положить; ЛКМ тоже открывает; правый клик в инвентаре открывает. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Предмет двигается по своему инвентарю; Q убирает его до следующего входа. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Заменять старые предметы ItemJoin; режимы без предметов. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — остальные), except-worlds, slot, material, name, lore, glow, model-data, open (меню) или action, permission. |
 

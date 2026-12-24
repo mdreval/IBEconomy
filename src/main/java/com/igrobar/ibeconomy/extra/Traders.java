@@ -65,6 +65,8 @@ public final class Traders extends Feature implements Listener {
     /** Товар меню. / A shop offer. */
     static final class Offer {
         ItemStack item;
+        /** 1.5.5: предмет, которого нет в версии сервера: товар скрыт, но остаётся в файле. / An item this version doesn't have: hidden, but kept in the file. */
+        String missing = "";
         int amount = 1;
         BigDecimal buy = BigDecimal.ZERO;
         BigDecimal sell = BigDecimal.ZERO;
@@ -86,6 +88,8 @@ public final class Traders extends Feature implements Listener {
     /** Сделка окна жителя. / A trade-window recipe. */
     static final class Recipe {
         ItemStack result;
+        /** 1.5.5: как у товара / as for an offer. */
+        String missing = "";
         String cost1 = "";
         String cost2 = "";
         int maxUses;
@@ -689,6 +693,7 @@ public final class Traders extends Feature implements Listener {
             offer.riseStep = Math.max(1, one.getInt("price-rise-step", 64));
             offer.maxPercent = Math.max(100, one.getDouble("price-max-percent", 200));
             if (offer.item == null) {
+                offer.missing = offer.commands.isEmpty() && Menu.missing(one.get("item")) ? one.getString("item", "") : "";
                 offer.item = new ItemStack(Material.PAPER);
             }
             trader.offers.add(offer);
@@ -711,7 +716,10 @@ public final class Traders extends Feature implements Listener {
             recipe.cost1 = one.getString("cost", one.getString("cost1", ""));
             recipe.cost2 = one.getString("cost2", "");
             recipe.maxUses = Math.max(0, one.getInt("max-uses", 0));
-            if (recipe.result != null && !recipe.cost1.isBlank()) {
+            if (recipe.result == null && Menu.missing(one.get("result"))) {
+                recipe.missing = one.getString("result", "");
+            }
+            if ((recipe.result != null || !recipe.missing.isEmpty()) && !recipe.cost1.isBlank()) {
                 trader.recipes.add(recipe);
             }
         }
@@ -783,7 +791,7 @@ public final class Traders extends Feature implements Listener {
         List<Map<String, Object>> trades = new ArrayList<>();
         for (Recipe recipe : trader.recipes) {
             Map<String, Object> map = new LinkedHashMap<>();
-            map.put("result", plain(recipe.result) ? recipe.result.getType().name() + ":" + recipe.result.getAmount() : recipe.result);
+            map.put("result", !recipe.missing.isEmpty() ? recipe.missing : plain(recipe.result) ? recipe.result.getType().name() + ":" + recipe.result.getAmount() : recipe.result);
             map.put("cost", recipe.cost1);
             if (!recipe.cost2.isEmpty()) {
                 map.put("cost2", recipe.cost2);
@@ -801,7 +809,7 @@ public final class Traders extends Feature implements Listener {
         List<Map<String, Object>> offers = new ArrayList<>();
         for (Offer offer : list) {
             Map<String, Object> map = new LinkedHashMap<>();
-            map.put("item", plain(offer.item) ? offer.item.getType().name() : offer.item);
+            map.put("item", !offer.missing.isEmpty() ? offer.missing : plain(offer.item) ? offer.item.getType().name() : offer.item);
             map.put("amount", offer.amount);
             map.put("buy", offer.buy.toPlainString());
             map.put("sell", offer.sell.toPlainString());
@@ -1712,15 +1720,16 @@ public final class Traders extends Feature implements Listener {
         boolean both = BedrockMenus.bedrock(player.getUniqueId()) && trader.offers.stream().anyMatch(offer -> offer.buy.signum() > 0 && offer.sell.signum() > 0);
         boolean selling = both && this.sellMode.getOrDefault(player.getUniqueId(), false);
         int perPage = 45;
-        int pages = Math.max(1, (trader.offers.size() + perPage - 1) / perPage);
+        List<Integer> shown = java.util.stream.IntStream.range(0, trader.offers.size()).filter(i -> trader.offers.get(i).missing.isEmpty()).boxed().toList();
+        int pages = Math.max(1, (shown.size() + perPage - 1) / perPage);
         int current = Math.max(0, Math.min(page, pages - 1));
         Menu menu = new Menu(6, Text.color(this.text(trader.name, player)));
         State state = this.state(this.key(trader));
         for (int slot = 0; slot < perPage; slot++) {
-            int index = current * perPage + slot;
-            if (index >= trader.offers.size()) {
+            if (current * perPage + slot >= shown.size()) {
                 break;
             }
+            int index = shown.get(current * perPage + slot);
             Offer offer = trader.offers.get(index);
             ItemStack icon = offer.item.clone();
             icon.setAmount(Math.max(1, Math.min(icon.getMaxStackSize(), offer.amount)));
@@ -1845,7 +1854,7 @@ public final class Traders extends Feature implements Listener {
     /** Игрок покупает lots лотов. / The player buys lots of an offer. */
     void buy(Player player, Trader trader, int index, int wanted) {
         Offer offer = trader.offers.get(index);
-        if (offer.buy.signum() <= 0) {
+        if (offer.buy.signum() <= 0 || !offer.missing.isEmpty()) {
             // скупщик: этот товар он только покупает у игроков / a buyer: this item is only bought from players
             this.send(player, offer.sell.signum() > 0 ? "trader-only-buys" : "trader-not-selling");
             return;
@@ -1933,6 +1942,9 @@ public final class Traders extends Feature implements Listener {
     }
 
     private String itemName(Offer offer) {
+        if (!offer.missing.isEmpty()) {
+            return offer.missing; // нет в версии сервера / not on this version
+        }
         if (!offer.name.isEmpty()) {
             return Text.color(offer.name);
         }
@@ -1954,7 +1966,7 @@ public final class Traders extends Feature implements Listener {
     void sell(Player player, Trader trader, int index, boolean all) {
         Offer offer = trader.offers.get(index);
         BigDecimal unit = this.sellPrice(trader, index);
-        if (unit.signum() <= 0) {
+        if (unit.signum() <= 0 || !offer.missing.isEmpty()) {
             this.send(player, offer.buy.signum() > 0 ? "trader-only-sells" : "trader-not-buying");
             return;
         }
@@ -2371,7 +2383,7 @@ public final class Traders extends Feature implements Listener {
                 for (int i = 0; i < trader.recipes.size(); i++) {
                     Recipe recipe = trader.recipes.get(i);
                     this.raw(sender, "trader-trade-line", "%n%", String.valueOf(i + 1), "%result%",
-                            recipe.result.getType().name().toLowerCase(Locale.ROOT) + " x" + recipe.result.getAmount(),
+                            recipe.result == null ? recipe.missing : recipe.result.getType().name().toLowerCase(Locale.ROOT) + " x" + recipe.result.getAmount(),
                             "%cost%", recipe.cost1 + (recipe.cost2.isEmpty() ? "" : " + " + recipe.cost2));
                 }
             }

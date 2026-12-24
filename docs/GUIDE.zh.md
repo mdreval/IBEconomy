@@ -1970,6 +1970,17 @@ menu:
 **仅 VIP 可见的按钮** —— 给按钮加 `permission`（例如 `permission: "group.vip"`，用 LuckPerms 授予：`/lp group vip permission set group.vip true`）：没有该权限的玩家在窗口和箱子菜单中都看不到这个按钮。其他插件的 NPC（Citizens、ZNPCs……）可以用控制台命令 `ibe open %player% menu` 打开菜单。
 `action` —— 任意点击动作（与全息图相同），`command` —— 玩家命令，`inputs` —— 窗口输入框。`style: chest` —— 所有人都用箱子菜单。全息图、商人或 NPC 可以用动作 `menu` 打开菜单。资源包可选。
 
+**窗口还是箱子？** 从 1.5.5 起所有菜单都是普通箱子：`menu.style: chest`。想用 Minecraft 对话框窗口（1.21.6+）—— `menu.style: auto`，或 `/ibe editor` → “对话框窗口”。
+
+**只有一个世界的新服务器。** 刚装好插件，只有 `world`：第 9 格的时钟和 `/ibm` 打开大厅菜单，其中的 ANARCHY 和 SURVIVAL 打开这些地图的菜单，`/shop`、`/ibkit`、`/storage`、`/smith` 也能在你的世界使用，方便查看一切。聊天会提示该地图尚不存在。准备好之后：
+
+1. 创建世界，例如 `/mv create survival normal`（Multiverse 插件）。
+2. 写入 `config.yml` 的 `world-groups`：`survival: [survival, survival_nether, survival_the_end]`。
+3. 地图名称不同 —— 写入 `menus/survival.yml`、`menus/anarchy.yml`、`shops/server-shops.yml` 的 `maps:` 行。
+4. `/ibe reload`。此后一切只在各自的地图上生效。
+
+始终只有一个世界？把它写入 `menus/survival.yml` 和生存商店的 `maps`：`maps: [world]`。不需要预览 —— `menu.one-world-preview: false`。
+
 想要更短的命令？设置 `menu.command: menu` 或 `menu.aliases: [menu, m]` —— 这样 `/menu` 也能用（前提是没有其他插件占用）。
 
 → [设置](CONFIG.zh.md#main-menu)
@@ -1986,7 +1997,7 @@ menu:
 
 | 文件 | 内容 | 打开方式 |
 |---|---|---|
-| `hub.yml` | 大厅菜单：VIRUS、OLD、PARTY GAMES 是示例，请改为你的名称和世界或删除；ANARCHY 和 SURVIVAL 打开[服务器选择](#map-menus)。大厅的星星可打开。 | `/hubmenu` |
+| `hub.yml` | 大厅菜单：VIRUS、OLD、PARTY GAMES 是示例，请改为你的名称和世界或删除；ANARCHY 和 SURVIVAL 打开[服务器选择](#map-menus)。大厅的时钟可打开。 | `/hubmenu` |
 | `shop-example.yml` | 2 页商店示例：矿物、食物、用红宝石购买的物品。 | `/ibmenus open shop-example` |
 | `example.yml` | **教程**：每个选项都有英文和俄文注释。从这里开始。 | `/ibexample` |
 
@@ -2247,7 +2258,7 @@ items:
 
 **Bedrock。** Bedrock 玩家（Geyser）会以带按钮的表单形式看到同样的菜单。
 
-**经济一个菜单，每张地图一个菜单。** 从 1.5.4 起不再有公共“主菜单”（`menus/main.yml`）。`/ibmenu` — 全部经济功能。`/ibm` — 你所在地图的菜单（无政府、生存或带 `hand-item: true` 的自定义菜单）；没有则打开经济菜单。旧的 `main.yml` 在 `menus/before-1.5.4/`：想恢复就换个名字（如 `my.yml`）移回 `menus/`，并在 `config.yml` 写 `home-menu: my`。带 `[open] main` 的按钮仍然有效：打开地图菜单或经济菜单。
+**经济一个菜单，每张地图一个菜单。** 从 1.5.4 起不再有公共“主菜单”（`menus/main.yml`）。`/ibmenu` — 全部经济功能。`/ibm` — 你所在地图的菜单（无政府、生存或带 `hand-item: true` 的自定义菜单）；没有则打开大厅菜单。旧的 `main.yml` 在 `menus/before-1.5.4/`：想恢复就换个名字（如 `my.yml`）移回 `menus/`，并在 `config.yml` 写 `home-menu: my`。带 `[open] main` 的按钮仍然有效：打开地图菜单或大厅菜单。
 
 **只在某些世界显示的按钮。** 按钮写 `worlds: [anarchy, anarchy_nether]` — 只在那里可见；`if-world: anarchy_hub` — 仅当存在该世界时可见。两个按钮可以共用一格：`priority` 小的优先。`[action] world:anarchy_hub 5` — 站立 5 秒后传送；移动或受伤则取消。
 
@@ -2391,13 +2402,16 @@ boosters:
 <a id="menu-items"></a>
 ## 27. 菜单物品（替代 ItemJoin）
 
-IB Economy 会自己给玩家一个快捷栏物品，用来打开菜单——就像 ItemJoin 插件。每张地图都可以有自己的物品：大厅里的星星打开大厅菜单，生存服打开生存菜单，无政府服打开无政府菜单。右键、左键或在背包中点击都能打开菜单。之后可以删除 ItemJoin。
+IB Economy 会自己给玩家一个快捷栏物品，用来打开菜单——就像 ItemJoin 插件。每张地图都可以有自己的物品：大厅里的时钟打开大厅菜单，生存服打开生存菜单，无政府服打开无政府菜单。右键、左键或在背包中点击都能打开菜单。之后可以删除 ItemJoin。
 
 **开箱即用，无需设置**
-- 在 `hub`、`lobby`、`spawn` 世界，玩家快捷栏最后一格（第 9 格）有 **「大厅菜单」** 之星——打开 `menus/hub.yml`（`/hubmenu`）。
-- 无政府地图上是 **“无政府”** 之星，生存地图上是 **“生存”** 之星（1.5.4）：打开 `menus/anarchy.yml` 和 `menus/survival.yml`。更新时会自动添加或切换；你其他地图的物品不受影响。
-- 其他所有世界 — 指南针，打开经济菜单（`/ibmenu`）。
-- 进入、切换世界和重生后发放。无法丢弃、移动、放置或放进箱子；死亡不掉落，重生后归还。
+- 在 `hub`、`lobby`、`spawn` 世界，玩家快捷栏最后一格（第 9 格）有 **「大厅菜单」** 时钟——打开 `menus/hub.yml`（`/hubmenu`）。
+- 无政府地图上是 **“无政府”** 时钟，生存地图上是 **“生存”** 时钟（1.5.4）：打开 `menus/anarchy.yml` 和 `menus/survival.yml`。更新时会自动添加或切换；你其他地图的物品不受影响。
+- 其他所有世界 — 时钟，打开大厅菜单。
+- **发放时机：** 进入、切换世界和重生后。玩家已有该物品时不会再发第二个：它留在玩家放的位置，任何地图、死亡后也一样。
+- **可以移动：** 在自己的背包内。不能放进箱子、工作台、物品展示框，也不能放置。在背包中右键打开菜单。
+- **Q 键隐藏** —— 手持或在背包中：物品消失，格子空出，地上不会掉落任何东西。仍可用 `/ibm` 打开菜单，下次进入时物品会回来。
+- **第 9 格被占用？** 放到任意空格。没有空格就不发放，玩家的物品不受影响。
 - 名称和描述使用玩家的语言（`{t:键}`）。
 
 `config.yml` 中是这样写的（升级到 1.4.5 时 `menu-items` 段会自动添加）：
@@ -2408,21 +2422,21 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
@@ -2445,20 +2459,20 @@ menu-items:
     hub:
       worlds: [hub]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&lHub"
       open: hub
     survival:
       worlds: [survival, survival_nether, survival_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
       open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&c&lAnarchy"
       open: anarchy         # menus/anarchy.yml
     main:
@@ -2500,9 +2514,11 @@ menu-items:
 | `give-on` | `[join, world-change, respawn]` | 何时发放 |
 | `delay-ticks` | `4` | 进入后延迟（20 = 1 秒） |
 | `held-slot` | `-1` | 发放后选中的格子（`-1` 不动） |
-| `protect` | `true` | 不可丢弃/移动；死亡不掉落 |
+| `protect` | `true` | 不能放进箱子或放置；死亡不丢失 |
+| `movable` | `true` | 可在自己的背包内移动；`false` —— 始终在固定格子 |
+| `hide-on-drop` | `true` | Q 键隐藏物品到下次进入，地上不掉落；`false` —— 无法丢弃 |
 | `left-click` | `true` | 左键也能打开 |
-| `open-from-inventory` | `true` | 背包中点击也能打开 |
+| `open-from-inventory` | `true` | 在背包中右键点击物品打开菜单（`movable: false` —— 任意点击） |
 | `replace-old-items` | `true` | 替换该格中 ItemJoin 的旧物品 |
 | `disabled-gamemodes` | `[SPECTATOR]` | 不发放的游戏模式 |
 
@@ -5302,6 +5318,10 @@ pages:
 
 `/smith` 修理手中物品或全部并附魔：点击升一级，Shift + 点击升满。修理价取决于材料与磨损，附魔价取决于等级。价格在 `shops/smith.yml`；`0` 表示不出售。特权折扣为 `game/ranks.yml` 的 `smith-discount`。
 
+自 1.5.5 起，无政府与生存菜单中有铁匠按钮。也可放置村民：`/ibtrader create smith1 enchanter-smith`。不要与模板 `blacksmith` 混淆：那只是出售工具和护甲的普通商人。
+
+<p align="center"><img src="images/gallery/1.5.5-smith.png" alt="铁匠：修理一件、修理全部、附魔" width="480"><br><sub>铁匠：修理一件、修理全部、附魔</sub></p>
+
 <a id="drinks"></a>
 ### 饮品
 
@@ -5354,7 +5374,7 @@ places:
 
 村民在生存与无政府地图工作，每张地图的信任独立。大厅中关闭（`disabled-maps: [hub, lobby, spawn]`），避免报酬进入大厅余额。合适位置：地图出生点或矿场旁，与收购商放在一起。
 
-<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="任务村民与带效果的饮品" width="800"></a><br><sub>任务村民与带效果的饮品</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="任务村民、带效果的饮品与铁匠" width="800"></a><br><sub>任务村民、带效果的饮品与铁匠</sub></p>
 
 <a id="clan-extras"></a>
 ### 公会：礼包、规则、禁言

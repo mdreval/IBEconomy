@@ -986,12 +986,13 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 |---|---|---|
 | `menu.enabled` | `true` | Activar/desactivar. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Comando. |
-| `menu.style` | `auto` | `auto` — una ventana de diálogo de Minecraft en servidor y cliente 1.21.6+, un cofre para los demás; `dialog` — siempre intentar la ventana; `chest` — siempre un cofre. |
+| `menu.style` | `chest` | `auto` — una ventana de diálogo de Minecraft en servidor y cliente 1.21.6+, un cofre para los demás; `dialog` — siempre intentar la ventana; `chest` — siempre un cofre (por defecto desde 1.5.5, un cofre normal para todos). |
 | `menu.columns` | `2` | Botones por fila en la ventana (1-4). |
 | `menu.button-width` | `150` | Ancho del botón en la ventana. |
 | `menu.hide-unavailable` | `true` | Ocultar botones de funciones desactivadas. |
 | `menu.home-button` | `true` | «Atrás» abajo: a la ventana anterior; `false`: sin botón |
-| `menu.home-menu` | `""` | Tu propio menú «principal» de `menus/` (archivo sin `.yml`) para mapas sin menú propio (`hand-item: true`). `""` — el menú de economía |
+| `menu.home-menu` | `hub` | Tu propio menú «principal» de `menus/` (archivo sin `.yml`) para mapas sin menú propio (`hand-item: true`). `hub` — el menú del hub (por defecto), `""` — el menú de economía |
+| `menu.one-world-preview` | `true` | Servidor nuevo con un solo mundo y mapas sin configurar: los menús, tiendas, kits, almacén y herrero de Anarquía y Supervivencia se abren para verlos, y el chat dice qué configurar. Se apaga solo cuando tu mundo está en `maps` de un menú de mapa. `false` — no abrir nunca |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Mundo para `[action] hub` si no hay comando `/hub` (sin importar mayúsculas). `hub-use-command: false` — siempre a este mundo. 1.4.5. |
 | `menu.dialog-screens` | `true` | Ventanas también para funciones (1.21.6+): banco, depósitos, cambio, lotería, seguro, recompensas, cuentas compartidas, metas, recompensa diaria, top. `false` — sus cofres y chat de antes. |
 | `menu.clan-dialogs` | `true` | Clanes: cantidades, nombre, etiqueta y descripción se escriben en una ventana (1.21.6+). `false` — en el chat. Los menús del clan son siempre cofres. |
@@ -1079,7 +1080,8 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 | `menu-items.enabled` | `true` | Activar/desactivar. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Cuándo se dan. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Casilla a seleccionar (-1 — no); retraso. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | No se tira ni mueve; clic izq. también abre; clic en el inventario abre. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | No se guarda en cofres; clic izq. también abre; clic derecho en el inventario abre. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Se mueve por el propio inventario; Q lo oculta hasta la próxima entrada. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Reemplazar objetos viejos de ItemJoin; modos sin objetos. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — los demás), except-worlds, slot, material, name, lore, glow, model-data, open (menú) o action, permission. |
 

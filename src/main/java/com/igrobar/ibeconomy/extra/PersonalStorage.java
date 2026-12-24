@@ -135,7 +135,7 @@ public final class PersonalStorage extends Feature implements Listener {
             this.send(player, "feature-disabled");
             return;
         }
-        if (!this.here(player, this.list("maps"))) {
+        if (!this.hereOrPreview(player, this.list("maps"), FILE)) {
             this.onlyHere(player, this.list("maps"), FILE);
             return;
         }

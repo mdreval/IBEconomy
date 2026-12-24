@@ -418,6 +418,9 @@ public final class Jobs extends Feature implements Listener {
         double bonus = 1 + (level - 1) * Math.max(0, this.config.getDouble("level-bonus-percent", 5)) / 100.0;
         List<org.bukkit.inventory.ItemStack> icons = new ArrayList<>();
         job.pays().forEach((type, pays) -> pays.forEach((key, base) -> {
+            if (absent(type, key)) {
+                return; // этого нет в версии сервера / this server version has no such thing
+            }
             Material material = sample(type, key);
             Look look = new Look(this.plugin, player).gap();
             String what = this.plugin.lang().get(player, "job-type-" + type);
@@ -434,6 +437,22 @@ public final class Jobs extends Feature implements Listener {
         }
         menu.set(rows * 9 - 9, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.open(click.player()));
         menu.open(player);
+    }
+
+    /** 1.5.5: такого предмета или моба нет в версии сервера. / This server version has no such item or mob. */
+    private static boolean absent(String type, String key) {
+        if (key.contains("*") || type.equals("enchant")) {
+            return false;
+        }
+        if (type.equals("kill")) {
+            try {
+                org.bukkit.entity.EntityType.valueOf(key);
+                return false;
+            } catch (IllegalArgumentException exception) {
+                return true;
+            }
+        }
+        return Menu.missing(key);
     }
 
     /** Предмет-образец для строки оплаты ("*_LOG" → OAK_LOG, ZOMBIE → яйцо). / A sample item for a pay line. */

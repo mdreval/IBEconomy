@@ -191,7 +191,8 @@ public final class DupeWatch extends Feature implements Listener {
     /** Сундук, бочка, воронка, повозка, эндер-сундук — но не меню плагинов. / A real container, not a plugin menu. */
     private static boolean real(Inventory inventory) {
         Object holder = inventory.getHolder();
-        return holder instanceof BlockState || holder instanceof DoubleChest || holder instanceof org.bukkit.entity.Entity && !(holder instanceof Player);
+        // 1.5.5: личный склад и склад клана — тоже настоящие вещи / the personal and the clan storage hold real items too
+        return holder instanceof PersonalStorage.Window || holder instanceof ClanVaults.Window || holder instanceof BlockState || holder instanceof DoubleChest || holder instanceof org.bukkit.entity.Entity && !(holder instanceof Player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

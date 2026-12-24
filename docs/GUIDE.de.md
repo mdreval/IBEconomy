@@ -1970,6 +1970,17 @@ menu:
 **Tasten nur für VIPs** — gib einer Taste `permission` (z. B. `permission: "group.vip"` und vergib es mit LuckPerms: `/lp group vip permission set group.vip true`): ohne das Recht ist die Taste weder im Fenster noch in der Truhe zu sehen. NPCs anderer Plugins (Citizens, ZNPCs...) öffnen das Menü mit dem Konsolenbefehl `ibe open %player% menu`.
 `action` — jede Klickaktion (wie bei Hologrammen), `command` — ein Spielerbefehl, `inputs` — Fensterfelder. `style: chest` — Truhe für alle. Hologramme, Händler oder NPCs öffnen das Menü mit der Aktion `menu`. Ein Ressourcenpaket ist optional.
 
+**Fenster oder Truhen?** Seit 1.5.5 sind alle Menüs normale Truhen: `menu.style: chest`. Für die Dialogfenster von Minecraft (1.21.6+) — `menu.style: auto` oder `/ibe editor` → „Dialogfenster“.
+
+**Neuer Server mit einer Welt.** Plugin gerade installiert und nur `world` vorhanden: Die Uhr in Slot 9 und `/ibm` öffnen das Hub-Menü, ANARCHY und SURVIVAL darin die Menüs dieser Karten, und `/shop`, `/ibkit`, `/storage`, `/smith` gehen auch in deiner Welt, damit du alles ansehen kannst. Der Chat sagt, dass es die Karte noch nicht gibt. Wenn du so weit bist:
+
+1. Welten erstellen, z. B. `/mv create survival normal` (Plugin Multiverse).
+2. In `world-groups` in `config.yml` eintragen: `survival: [survival, survival_nether, survival_the_end]`.
+3. Heißen deine Karten anders, trage sie in die Zeile `maps:` von `menus/survival.yml`, `menus/anarchy.yml`, `shops/server-shops.yml` ein.
+4. `/ibe reload`. Ab jetzt geht alles nur auf den eigenen Karten.
+
+Es bleibt bei einer Welt? Trage sie in `maps` von `menus/survival.yml` und des Survival-Shops ein: `maps: [world]`. Vorschau unnötig — `menu.one-world-preview: false`.
+
 Kürzer gewünscht? `menu.command: menu` oder `menu.aliases: [menu, m]` — dann geht auch `/menu` (wenn kein anderes Plugin es nutzt).
 
 → [Einstellungen](CONFIG.de.md#main-menu)
@@ -1986,7 +1997,7 @@ Eigene Menüs sind beliebige Truhenfenster, die du selbst gestaltest: welcher Ge
 
 | Datei | Was es ist | Öffnen |
 |---|---|---|
-| `hub.yml` | Das Hub-Menü: VIRUS, OLD, PARTY GAMES sind Beispiele — Namen und Welten anpassen oder Blöcke löschen; ANARCHY und SURVIVAL öffnen die [Serverwahl](#map-menus). Der Stern im Hub öffnet es. | `/hubmenu` |
+| `hub.yml` | Das Hub-Menü: VIRUS, OLD, PARTY GAMES sind Beispiele — Namen und Welten anpassen oder Blöcke löschen; ANARCHY und SURVIVAL öffnen die [Serverwahl](#map-menus). Die Uhr im Hub öffnet es. | `/hubmenu` |
 | `shop-example.yml` | Ein Laden-Beispiel auf 2 Seiten: Erze, Essen, eine Ware für Rubine. | `/ibmenus open shop-example` |
 | `example.yml` | **Ein Lehrbuch**: jede Option mit Kommentaren auf Englisch und Russisch. Fang hier an. | `/ibexample` |
 
@@ -2247,7 +2258,7 @@ items:
 
 **Bedrock.** Bedrock-Spieler (Geyser) bekommen dieselben Menüs als Formular mit Knöpfen.
 
-**Ein Menü für die Wirtschaft und eines je Karte.** Seit 1.5.4 gibt es kein gemeinsames „Hauptmenü" (`menus/main.yml`) mehr. `/ibmenu` — alle Wirtschaftsfunktionen. `/ibm` — das Menü der Karte, auf der du stehst (Anarchie, Survival oder dein eigenes mit `hand-item: true`); gibt es keins — das Wirtschaftsmenü. Deine alte `main.yml` liegt in `menus/before-1.5.4/`: Zurück? Verschiebe sie unter anderem Namen, z. B. `my.yml`, nach `menus/` und schreibe `home-menu: my` in die `config.yml`. Knöpfe mit `[open] main` funktionieren weiter: Sie öffnen das Kartenmenü oder das Wirtschaftsmenü.
+**Ein Menü für die Wirtschaft und eines je Karte.** Seit 1.5.4 gibt es kein gemeinsames „Hauptmenü" (`menus/main.yml`) mehr. `/ibmenu` — alle Wirtschaftsfunktionen. `/ibm` — das Menü der Karte, auf der du stehst (Anarchie, Survival oder dein eigenes mit `hand-item: true`); gibt es keins — das Hub-Menü. Deine alte `main.yml` liegt in `menus/before-1.5.4/`: Zurück? Verschiebe sie unter anderem Namen, z. B. `my.yml`, nach `menus/` und schreibe `home-menu: my` in die `config.yml`. Knöpfe mit `[open] main` funktionieren weiter: Sie öffnen das Kartenmenü oder das Hub-Menü.
 
 **Ein Knopf nur in manchen Welten.** `worlds: [anarchy, anarchy_nether]` am Knopf — nur dort sichtbar; `if-world: anarchy_hub` — nur wenn es diese Welt gibt. Zwei Knöpfe dürfen denselben Platz haben: der mit kleinerer `priority` gewinnt. `[action] world:anarchy_hub 5` — Teleport nach 5 Sekunden Stillstehen; Bewegung oder Schaden bricht ab.
 
@@ -2391,13 +2402,16 @@ Beispiele: `/ibstatue podium rich rubies` — Rubin-Rangliste; `/ibstatue podium
 <a id="menu-items"></a>
 ## 27. Menü-Gegenstände (Ersatz für ItemJoin)
 
-IB Economy gibt Spielern selbst einen Hotbar-Gegenstand, der ein Menü öffnet — wie das Plugin ItemJoin. Jede Karte kann ihren eigenen haben: im Hub öffnet ein Stern das Hub-Menü, auf Survival das Survival-Menü, auf Anarchy das Anarchy-Menü. Rechtsklick, Linksklick oder ein Klick im Inventar öffnet das Menü. ItemJoin kann danach weg.
+IB Economy gibt Spielern selbst einen Hotbar-Gegenstand, der ein Menü öffnet — wie das Plugin ItemJoin. Jede Karte kann ihren eigenen haben: im Hub öffnet eine Uhr das Hub-Menü, auf Survival das Survival-Menü, auf Anarchy das Anarchy-Menü. Rechtsklick, Linksklick oder ein Klick im Inventar öffnet das Menü. ItemJoin kann danach weg.
 
 **Was sofort funktioniert, ohne Einstellungen**
-- In den Welten `hub`, `lobby`, `spawn` hat der Spieler im letzten (9.) Hotbar-Slot einen Stern **„Hub-Menü“** — er öffnet `menus/hub.yml` (`/hubmenu`).
-- Auf den Anarchie-Karten ein Stern **„Anarchie“**, auf den Überleben-Karten **„Überleben“** (1.5.4): Sie öffnen `menus/anarchy.yml` und `menus/survival.yml`. Beim Update werden sie selbst ergänzt oder umgestellt; Gegenstände anderer Karten bleiben unberührt.
-- In allen anderen Welten — ein Kompass, er öffnet das Wirtschaftsmenü (`/ibmenu`).
-- Gegeben beim Betreten, beim Weltwechsel und nach dem Respawn. Nicht wegwerfbar, nicht verschiebbar, nicht platzierbar; beim Tod bleibt er und kommt nach dem Respawn zurück.
+- In den Welten `hub`, `lobby`, `spawn` hat der Spieler im letzten (9.) Hotbar-Slot eine Uhr **„Hub-Menü“** — sie öffnet `menus/hub.yml` (`/hubmenu`).
+- Auf den Anarchie-Karten eine Uhr **„Anarchie“**, auf den Überleben-Karten **„Überleben“** (1.5.4): Sie öffnen `menus/anarchy.yml` und `menus/survival.yml`. Beim Update werden sie selbst ergänzt oder umgestellt; Gegenstände anderer Karten bleiben unberührt.
+- In allen anderen Welten — eine Uhr, sie öffnet das Hub-Menü.
+- **Gegeben** beim Betreten, beim Weltwechsel und nach dem Respawn. Hat der Spieler ihn schon, kommt kein zweiter: Er bleibt, wo der Spieler ihn hingelegt hat, auf jeder Karte und auch nach dem Tod.
+- **Verschiebbar** im eigenen Inventar. Nicht in Truhe, Werkbank oder Rahmen, nicht platzierbar. Im Inventar öffnet ein Rechtsklick das Menü.
+- **Q blendet ihn aus** — in der Hand oder im Inventar: Der Gegenstand ist weg, der Slot frei, nichts fällt auf den Boden. Das Menü öffnet weiter mit `/ibm`, beim nächsten Beitritt ist er wieder da.
+- **Slot 9 belegt?** Er kommt in einen beliebigen freien Slot. Kein Platz — er wird nicht gegeben, die Sachen des Spielers bleiben.
 - Namen und Beschreibungen in der Sprache des Spielers (`{t:key}`).
 
 So steht es in der `config.yml` (der Abschnitt `menu-items` wird beim Update auf 1.4.5 selbst ergänzt):
@@ -2408,21 +2422,21 @@ menu-items:
     hub:
       worlds: [hub, lobby, spawn]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&l{t:cmx-title-hub}"
       lore: ["{t:mi-lore-hub}", "", "{t:mi-click}"]
       open: hub
     anarchy:
       worlds: [anarchy]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-anarchy}"
       lore: ["{t:mi-lore-anarchy}", "", "{t:mi-click}"]
       open: anarchy
     survival:
       worlds: [survival, survival1]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "{t:cmx-title-survival}"
       lore: ["{t:mi-lore-survival}", "", "{t:mi-click}"]
       open: survival
@@ -2445,20 +2459,20 @@ menu-items:
     hub:
       worlds: [hub]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&b&lHub"
       open: hub
     survival:
       worlds: [survival, survival_nether, survival_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&a&lSurvival"
       lore: ["&7Shop, jobs, warps"]
       open: survival        # menus/survival.yml
     anarchy:
       worlds: [anarchy, anarchy_nether, anarchy_the_end]
       slot: 8
-      material: NETHER_STAR
+      material: CLOCK
       name: "&c&lAnarchy"
       open: anarchy         # menus/anarchy.yml
     main:
@@ -2484,7 +2498,7 @@ Speichern und `/ibe reload` eingeben (oder neu starten) — die Spieler bekommen
 | `worlds` | Welten; `"*"` — alle anderen |
 | `except-worlds` | Welten ohne Gegenstand |
 | `slot` | 0–8 — Hotbar (8 — letzter), 9–35 — Inventar |
-| `material` | `NETHER_STAR`, `COMPASS`, `CLOCK`... |
+| `material` | `CLOCK`, `COMPASS`, `NETHER_STAR`... |
 | `name` · `lore` | Name und Beschreibung: `&`-Farben, `&#FF8800`, `{t:key}`, Platzhalter |
 | `glow` · `model-data` | Leuchten · CustomModelData |
 | `open` | welches Menü: Dateiname aus `menus/` ohne `.yml` |
@@ -2500,9 +2514,11 @@ Speichern und `/ibe reload` eingeben (oder neu starten) — die Spieler bekommen
 | `give-on` | `[join, world-change, respawn]` | wann geben |
 | `delay-ticks` | `4` | Verzögerung nach dem Betreten (20 = 1 s) |
 | `held-slot` | `-1` | welchen Slot danach wählen (`-1` — nicht) |
-| `protect` | `true` | nicht wegwerfbar/verschiebbar; bleibt beim Tod |
+| `protect` | `true` | nicht in Truhen, nicht platzierbar; bleibt beim Tod |
+| `movable` | `true` | im eigenen Inventar verschiebbar; `false` — immer in seinem Slot |
+| `hide-on-drop` | `true` | Q blendet den Gegenstand bis zum nächsten Beitritt aus, nichts fällt zu Boden; `false` — nicht wegwerfbar |
 | `left-click` | `true` | auch Linksklick öffnet |
-| `open-from-inventory` | `true` | Klick im Inventar öffnet auch |
+| `open-from-inventory` | `true` | Rechtsklick auf den Gegenstand im Inventar öffnet das Menü (`movable: false` — jeder Klick) |
 | `replace-old-items` | `true` | alten ItemJoin-Gegenstand in diesem Slot ersetzen |
 | `disabled-gamemodes` | `[SPECTATOR]` | Modi ohne Gegenstände |
 
@@ -5302,6 +5318,10 @@ Lösche nie die Zeile einer gekauften Seite: Die Spieler sehen ihre Sachen erst 
 
 `/smith` repariert den Gegenstand in der Hand oder alles und verzaubert: Klick — ein Level, Shift + Klick — höchstes Level. Der Reparaturpreis hängt von Material und Abnutzung ab, der Zauberpreis vom Level. Preise in `shops/smith.yml`; `0` — nicht verkauft. Rangrabatt: `smith-discount` in `game/ranks.yml`.
 
+Seit 1.5.5 gibt es den Schmied-Knopf in den Menüs von Anarchy und Survival. Auch ein Dorfbewohner ist möglich: `/ibtrader create smith1 enchanter-smith`. Nicht mit der Vorlage `blacksmith` verwechseln: Das ist ein normaler Händler für Werkzeuge und Rüstung.
+
+<p align="center"><img src="images/gallery/1.5.5-smith.png" alt="Der Schmied: einen Gegenstand reparieren, alles reparieren, Verzauberungen" width="480"><br><sub>Der Schmied: einen Gegenstand reparieren, alles reparieren, Verzauberungen</sub></p>
+
 <a id="drinks"></a>
 ### Getränke
 
@@ -5354,7 +5374,7 @@ Auch ohne Dorfbewohner: `/helpers`, `/helpers miner`, Aktion `helper:miner`. Loh
 
 Die Dorfbewohner arbeiten auf Survival und Anarchy, das Vertrauen gilt je Karte. Im Hub sind sie aus (`disabled-maps: [hub, lobby, spawn]`), damit der Lohn nicht auf dem Hub-Konto landet. Gute Orte: der Spawn der Karte oder neben der Mine, zusammen mit dem Aufkäufer.
 
-<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Ein Quest-Dorfbewohner und Getränke mit Effekten" width="800"></a><br><sub>Ein Quest-Dorfbewohner und Getränke mit Effekten</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-quest-drinks.png"><img src="images/gallery/1.5.4-quest-drinks.png" alt="Ein Quest-Dorfbewohner, Getränke mit Effekten und der Schmied" width="800"></a><br><sub>Ein Quest-Dorfbewohner, Getränke mit Effekten und der Schmied</sub></p>
 
 <a id="clan-extras"></a>
 ### Clan: Kit, Regeln, Stummschalten

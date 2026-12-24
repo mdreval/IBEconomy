@@ -192,7 +192,7 @@ public final class Welcome extends Feature implements Listener {
                 out.add(separator);
             }
             // 1.5.4: длинная строка переносится сама и остаётся справа от головы / a long line wraps by itself and stays next to the head
-            int room = Math.max(160, this.config.getInt("chat-width", CHAT)) - (head == null ? 0 : SIZE * HoloBox.advance(BLOCK.charAt(0)) + 8);
+            int room = Math.max(160, this.config.getInt("chat-width", CHAT)) - (head == null ? 0 : SIZE * BLOCK_WIDTH + 12);
             List<String> wrapped = new ArrayList<>();
             text.forEach(line -> wrapped.addAll(wrap(line, room)));
             out.addAll(compose(head, wrapped, this.plugin.lang().get(viewer, "join-indent")));
@@ -507,6 +507,9 @@ public final class Welcome extends Feature implements Listener {
     /** Ширина чата Minecraft по умолчанию, в пикселях. / The default Minecraft chat width in pixels. */
     static final int CHAT = 320;
 
+    /** Квадратик головы шире букв: 9 пикселей (1.5.5: считался за 6, и строка залезала на лицо). / A head block is wider than letters: 9 pixels. */
+    static final int BLOCK_WIDTH = 9;
+
     /** Ширина текста с кодами цвета в пикселях чата. / The width of a text with colour codes in chat pixels. */
     static int width(String text) {
         int width = 0;
@@ -517,7 +520,7 @@ public final class Welcome extends Feature implements Listener {
                 char code = Character.toLowerCase(text.charAt(++i));
                 bold = code == 'l' || bold && "kmno".indexOf(code) >= 0;
             } else {
-                width += HoloBox.advance(c) + (bold ? 1 : 0);
+                width += (c == BLOCK.charAt(0) ? BLOCK_WIDTH : HoloBox.advance(c)) + (bold ? 1 : 0);
             }
         }
         return width;

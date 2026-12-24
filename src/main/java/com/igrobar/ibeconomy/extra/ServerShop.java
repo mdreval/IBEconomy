@@ -268,6 +268,14 @@ public final class ServerShop extends Feature {
                 return shop;
             }
         }
+        if (everywhere == null && this.plugin.extras().customMenus().preview()) {
+            // 1.5.5: один мир на сервере: магазин карты, чьё меню смотрели, иначе первый / one world: the shop of the map viewed last, else the first
+            for (Shop shop : this.shops.values()) {
+                if (everywhere == null || this.plugin.extras().customMenus().viewed(player, shop.maps)) {
+                    everywhere = shop;
+                }
+            }
+        }
         return everywhere;
     }
 
@@ -282,7 +290,7 @@ public final class ServerShop extends Feature {
         boolean named = parts.length > 0 && this.shops.containsKey(parts[0].toLowerCase(Locale.ROOT));
         Shop shop = this.shopFor(player, named ? parts[0] : null);
         // магазин другой карты смотреть нельзя: деньги у карт разные / another map's shop can't be used: maps have separate money
-        if (shop == null || !this.here(player, shop.maps) || this.onMap(this.list("disabled-maps"), group)) {
+        if (shop == null || this.onMap(this.list("disabled-maps"), group) || !this.hereOrPreview(player, shop.maps, "shops/" + FILE)) {
             List<String> maps = new ArrayList<>();
             this.shops.values().stream().filter(one -> shop == null || one == shop).forEach(one -> maps.addAll(one.maps));
             if (maps.isEmpty()) {

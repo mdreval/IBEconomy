@@ -986,12 +986,13 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 |---|---|---|
 | `menu.enabled` | `true` | Wł./wył. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Komenda. |
-| `menu.style` | `auto` | `auto` — okno dialogowe Minecrafta na serwerze i kliencie 1.21.6+, skrzynia dla pozostałych; `dialog` — zawsze próbuj okna; `chest` — zawsze skrzynia. |
+| `menu.style` | `chest` | `auto` — okno dialogowe Minecrafta na serwerze i kliencie 1.21.6+, skrzynia dla pozostałych; `dialog` — zawsze próbuj okna; `chest` — zawsze skrzynia (domyślnie od 1.5.5, zwykła skrzynia dla wszystkich). |
 | `menu.columns` | `2` | Przycisków w rzędzie okna (1-4). |
 | `menu.button-width` | `150` | Szerokość przycisku w oknie. |
 | `menu.hide-unavailable` | `true` | Ukrywaj przyciski wyłączonych funkcji. |
 | `menu.home-button` | `true` | „Wstecz” na dole okien: do poprzedniego okna; `false` — bez przycisku |
-| `menu.home-menu` | `""` | Własne menu „główne” z `menus/` (nazwa pliku bez `.yml`) dla map bez własnego menu (`hand-item: true`). `""` — menu ekonomii |
+| `menu.home-menu` | `hub` | Własne menu „główne” z `menus/` (nazwa pliku bez `.yml`) dla map bez własnego menu (`hand-item: true`). `hub` — menu huba (domyślnie), `""` — menu ekonomii |
+| `menu.one-world-preview` | `true` | Nowy serwer z jednym światem, mapy nieustawione: menu, sklepy, zestawy, magazyn i kowal map Anarchii i Survivalu otwierają się do obejrzenia, a czat pisze, co ustawić. Wyłączy się samo, gdy twój świat jest w `maps` menu mapy. `false` — nigdy nie otwierać |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Świat dla `[action] hub`, gdy nie ma komendy `/hub` (wielkość liter bez znaczenia). `hub-use-command: false` — zawsze do tego świata. 1.4.5. |
 | `menu.dialog-screens` | `true` | Okna także dla funkcji (1.21.6+): bank, lokaty, wymiana, loteria, ubezpieczenie, nagrody, wspólne konta, cele, nagroda dzienna, top. `false` — stare skrzynie i czat. |
 | `menu.clan-dialogs` | `true` | Klany: kwoty, nazwa, tag i opis wpisuje się w oknie (1.21.6+). `false` — na czacie. Same menu klanów to zawsze skrzynie. |
@@ -1079,7 +1080,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 | `menu-items.enabled` | `true` | Wł./wył. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Kiedy wydawać. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Które pole wybrać (-1 — nie); opóźnienie. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nie do wyrzucenia; LPM też otwiera; klik w ekwipunku otwiera. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nie do skrzyni; LPM też otwiera; prawy klik w ekwipunku otwiera. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Przesuwa się po własnym ekwipunku; Q ukrywa go do następnego wejścia. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Zastępuj stare przedmioty ItemJoin; tryby bez przedmiotów. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — pozostałe), except-worlds, slot, material, name, lore, glow, model-data, open (menu) lub action, permission. |
 

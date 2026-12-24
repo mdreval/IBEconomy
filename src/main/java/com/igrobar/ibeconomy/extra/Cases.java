@@ -537,9 +537,22 @@ public final class Cases extends Feature implements Listener {
             }
             reward.name = one.getString("name", "");
             reward.icon = one.getString("icon", "");
+            if (reward.item == null && absent(reward)) {
+                reward.weight = 0; // 1.5.5: приза нет в версии сервера — не показывается и не выпадает / not on this version: neither shown nor won
+            }
             rewards.add(reward);
         }
         return rewards;
+    }
+
+    /** Приз — только предмет, которого в этой версии нет. / The prize is only an item this version doesn't have. */
+    private static boolean absent(Reward reward) {
+        try {
+            return Menu.missing(reward.itemSpec) && reward.money == null && reward.rank.isEmpty() && reward.key.isEmpty() && reward.totem.isEmpty()
+                    && reward.kit.isEmpty() && reward.xp <= 0 && reward.commands.isEmpty();
+        } catch (Throwable exception) {
+            return false; // тесты без сервера / tests without a server
+        }
     }
 
     /** Предмет или null, если реестр предметов недоступен (тесты без сервера). / An item or null without a registry. */

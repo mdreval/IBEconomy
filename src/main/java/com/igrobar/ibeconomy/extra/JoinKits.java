@@ -188,6 +188,9 @@ public final class JoinKits extends Feature implements Listener {
     ItemStack item(Player player, ConfigurationSection item) {
         String data = item.getString("data");
         if (data == null) {
+            if (Menu.missing(item.getString("material", item.getString("icon")))) {
+                return null; // предмета нет в этой версии / no such item on this version
+            }
             return this.plugin.extras().customMenus().build(player, item);
         }
         return Signs.decode(data);
@@ -264,6 +267,13 @@ public final class JoinKits extends Feature implements Listener {
     /** Кит работает на карте игрока: worlds / except-worlds и maps (1.5.4). / The kit works on the player's map. */
     private boolean works(Player player, ConfigurationSection kit) {
         return inWorld(kit, player.getWorld().getName()) && this.here(player, kit.getStringList("maps"));
+    }
+
+    /** 1.5.5: один мир на сервере: наборы карты, чьё меню смотрели (не смотрели — все). / One world: the kits of the map viewed last (none — all). */
+    private boolean previewed(Player player, ConfigurationSection kit) {
+        CustomMenus menus = this.plugin.extras().customMenus();
+        return !kit.getStringList("maps").isEmpty() && menus.preview() && inWorld(kit, player.getWorld().getName())
+                && (!menus.viewedAny(player) || menus.viewed(player, kit.getStringList("maps")));
     }
 
     private boolean allowed(Player player, ConfigurationSection kit) {
@@ -439,7 +449,7 @@ public final class JoinKits extends Feature implements Listener {
             this.send(player, "feature-disabled");
             return;
         }
-        if (!kit.getStringList("maps").isEmpty() && !this.here(player, kit.getStringList("maps"))) {
+        if (!kit.getStringList("maps").isEmpty() && !this.hereOrPreview(player, kit.getStringList("maps"), "game/kits.yml")) {
             this.onlyHere(player, kit.getStringList("maps"), "game/kits.yml");
             return;
         }
@@ -519,7 +529,7 @@ public final class JoinKits extends Feature implements Listener {
         List<String> result = new ArrayList<>();
         for (String id : this.ids()) {
             ConfigurationSection kit = this.kits.getConfigurationSection(id);
-            if (kit.getBoolean("enabled", true) && kit.getBoolean("claim", true) && kit.getBoolean("menu", true) && this.works(player, kit)) {
+            if (kit.getBoolean("enabled", true) && kit.getBoolean("claim", true) && kit.getBoolean("menu", true) && (this.works(player, kit) || this.previewed(player, kit))) {
                 result.add(id);
             }
         }
@@ -547,6 +557,10 @@ public final class JoinKits extends Feature implements Listener {
                 this.onlyHere(player, maps, "game/kits.yml");
             }
             return;
+        }
+        ConfigurationSection first = this.kits.getConfigurationSection(ids.get(0));
+        if (!this.works(player, first)) {
+            this.hereOrPreview(player, first.getStringList("maps"), "game/kits.yml"); // подсказка в чате / the hint in the chat
         }
         int rows = Math.min(6, (ids.size() + 6) / 7 + 3);
         Menu menu = new Menu(rows, this.plugin.lang().get(player, "kits-title"));

@@ -986,12 +986,13 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 |---|---|---|
 | `menu.enabled` | `true` | Ligar/desligar. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Comando. |
-| `menu.style` | `auto` | `auto` — uma janela de diálogo do Minecraft em servidor e cliente 1.21.6+, um baú para os demais; `dialog` — sempre tentar a janela; `chest` — sempre um baú. |
+| `menu.style` | `chest` | `auto` — uma janela de diálogo do Minecraft em servidor e cliente 1.21.6+, um baú para os demais; `dialog` — sempre tentar a janela; `chest` — sempre um baú (padrão desde 1.5.5, um baú normal para todos). |
 | `menu.columns` | `2` | Botões por linha na janela (1-4). |
 | `menu.button-width` | `150` | Largura do botão na janela. |
 | `menu.hide-unavailable` | `true` | Esconder botões de funções desligadas. |
 | `menu.home-button` | `true` | "Voltar" embaixo: à janela anterior; `false`: sem botão |
-| `menu.home-menu` | `""` | Seu menu "principal" de `menus/` (arquivo sem `.yml`) para mapas sem menu próprio (`hand-item: true`). `""` — o menu de economia |
+| `menu.home-menu` | `hub` | Seu menu "principal" de `menus/` (arquivo sem `.yml`) para mapas sem menu próprio (`hand-item: true`). `hub` — o menu do hub (padrão), `""` — o menu de economia |
+| `menu.one-world-preview` | `true` | Servidor novo com um só mundo e mapas não configurados: os menus, lojas, kits, armazém e ferreiro dos mapas Anarquia e Sobrevivência abrem para ver, e o chat diz o que configurar. Desliga sozinho quando o seu mundo está em `maps` de um menu de mapa. `false` — nunca abrir |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Mundo para `[action] hub` quando não há comando `/hub` (sem diferenciar maiúsculas). `hub-use-command: false` — sempre para este mundo. 1.4.5. |
 | `menu.dialog-screens` | `true` | Janelas também para funções (1.21.6+): banco, depósitos, câmbio, loteria, seguro, recompensas, contas compartilhadas, metas, recompensa diária, top. `false` — baús e chat antigos. |
 | `menu.clan-dialogs` | `true` | Clãs: valores, nome, tag e descrição são digitados em uma janela (1.21.6+). `false` — no chat. Os menus do clã são sempre baús. |
@@ -1079,7 +1080,8 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 | `menu-items.enabled` | `true` | Ligar/desligar. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Quando dar. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Espaço a selecionar (-1 — não); atraso. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Não dá para jogar fora; clique esq. também abre; clique no inventário abre. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Não vai para baús; clique esq. também abre; clique direito no inventário abre. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Move-se no próprio inventário; Q o oculta até a próxima entrada. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Substituir itens antigos do ItemJoin; modos sem itens. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — os outros), except-worlds, slot, material, name, lore, glow, model-data, open (menu) ou action, permission. |
 

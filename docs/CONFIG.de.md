@@ -986,12 +986,13 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 |---|---|---|
 | `menu.enabled` | `true` | An/aus. |
 | `menu.command` / `aliases` | `ibmenu` / `[]` | Befehl. |
-| `menu.style` | `auto` | `auto` — ein Minecraft-Dialogfenster auf Server und Client 1.21.6+, eine Truhe für alle anderen; `dialog` — immer das Fenster versuchen; `chest` — immer eine Truhe. |
+| `menu.style` | `chest` | `auto` — ein Minecraft-Dialogfenster auf Server und Client 1.21.6+, eine Truhe für alle anderen; `dialog` — immer das Fenster versuchen; `chest` — immer eine Truhe (Standard seit 1.5.5, normale Truhe für alle). |
 | `menu.columns` | `2` | Tasten pro Reihe im Fenster (1-4). |
 | `menu.button-width` | `150` | Tastenbreite im Fenster. |
 | `menu.hide-unavailable` | `true` | Tasten ausgeschalteter Funktionen ausblenden. |
 | `menu.home-button` | `true` | „Zurück“ unten im Fenster: ins vorige Fenster; `false` — kein Knopf |
-| `menu.home-menu` | `""` | Eigenes „Hauptmenü" aus `menus/` (Dateiname ohne `.yml`) für Karten ohne eigenes Menü (`hand-item: true`). `""` — Wirtschaftsmenü |
+| `menu.home-menu` | `hub` | Eigenes „Hauptmenü" aus `menus/` (Dateiname ohne `.yml`) für Karten ohne eigenes Menü (`hand-item: true`). `hub` — Hub-Menü (Standard), `""` — Wirtschaftsmenü |
+| `menu.one-world-preview` | `true` | Neuer Server mit einer Welt, Karten nicht eingerichtet: Menüs, Shops, Kits, Lager und Schmied der Karten Anarchy und Survival öffnen sich zum Ansehen, der Chat sagt, was einzurichten ist. Geht von selbst aus, sobald deine Welt in `maps` eines Kartenmenüs steht. `false` — nie öffnen |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Welt für `[action] hub`, wenn es keinen `/hub`-Befehl gibt (Groß-/Kleinschreibung egal). `hub-use-command: false` — immer in diese Welt. 1.4.5. |
 | `menu.dialog-screens` | `true` | Fenster auch für Funktionen (1.21.6+): Bank, Festgeld, Umtausch, Lotterie, Versicherung, Kopfgelder, Gemeinschaftskonten, Ziele, tägliche Belohnung, Top. `false` — alte Truhenmenüs und Chat. |
 | `menu.clan-dialogs` | `true` | Clans: Beträge, Name, Tag und Beschreibung werden in einem Fenster eingegeben (1.21.6+). `false` — im Chat. Die Clan-Menüs selbst sind immer Truhen. |
@@ -1079,7 +1080,8 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu-items.enabled` | `true` | An/aus. |
 | `menu-items.give-on` | `[join, world-change, respawn]` | Wann die Gegenstände gegeben werden. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Slot danach wählen (-1 — nicht); Verzögerung. |
-| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nicht wegwerfbar; Linksklick öffnet auch; Klick im Inventar öffnet. |
+| `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nicht in Truhen; Linksklick öffnet auch; Rechtsklick im Inventar öffnet. |
+| `menu-items.movable / hide-on-drop` | `true / true` | Im eigenen Inventar verschiebbar; Q blendet ihn bis zum nächsten Beitritt aus. |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Alte ItemJoin-Gegenstände ersetzen; Modi ohne Gegenstände. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — andere), except-worlds, slot, material, name, lore, glow, model-data, open (Menü) oder action, permission. |
 
