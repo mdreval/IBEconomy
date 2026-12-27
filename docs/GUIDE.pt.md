@@ -2416,8 +2416,8 @@ O IB Economy dá aos jogadores um item na barra que abre um menu, como o plugin 
 - Em todos os outros mundos — um relógio que abre o menu do hub.
 - **É dado** ao entrar, ao mudar de mundo e ao renascer. Se o jogador já o tem, não vem outro: fica onde ele o deixou, em qualquer mapa e também após a morte.
 - **Pode ser movido** no próprio inventário. Não vai para baús, bancada ou moldura, nem é colocado no chão. No inventário, o clique direito abre o menu.
-- **Q o oculta**, na mão ou no inventário: o item some, o espaço fica livre, nada cai no chão. O menu continua abrindo com `/ibm`, e o item volta na próxima entrada.
-- **O espaço 9 está ocupado?** Vai para qualquer espaço livre. Sem espaço, não é dado e as coisas do jogador ficam como estão.
+- **Q o oculta**, na mão ou no inventário: o item some, o espaço fica livre, nada cai no chão. O menu continua abrindo com `/ibm`, e o item volta sozinho a cada entrada em um mapa (1.5.6).
+- **O espaço 9 está ocupado?** Vai para qualquer espaço livre. Sem espaço, as coisas do jogador ficam como estão: só ele recebe uma mensagem no chat, e o item aparece sozinho assim que um espaço ficar livre (1.5.6).
 - Nomes e descrições no idioma do jogador (`{t:chave}`).
 
 Assim está no `config.yml` (a seção `menu-items` é adicionada sozinha ao atualizar para 1.4.5):
@@ -2522,7 +2522,8 @@ Salve e digite `/ibe reload` (ou reinicie): os jogadores recebem os itens novos 
 | `held-slot` | `-1` | espaço a selecionar (`-1` — não) |
 | `protect` | `true` | não vai para baús nem é colocado; não se perde na morte |
 | `movable` | `true` | pode ser movido no próprio inventário; `false` — sempre no seu espaço |
-| `hide-on-drop` | `true` | a tecla Q oculta o item até a próxima entrada, nada cai no chão; `false` — não dá para jogar fora |
+| `hide-on-drop` | `true` | a tecla Q oculta o item, nada cai no chão; `false` — não dá para jogar fora |
+| `hidden-until` | `world-change` | quando o item oculto volta: `world-change` — a cada entrada em um mapa, `join` — só na próxima conexão (1.5.6) |
 | `left-click` | `true` | clique esquerdo também abre |
 | `open-from-inventory` | `true` | clique direito no item do inventário abre o menu (`movable: false` — qualquer clique) |
 | `replace-old-items` | `true` | substitui o item antigo do ItemJoin nesse espaço |
@@ -2930,7 +2931,7 @@ Os botões de fundo, margens, tamanho e direção funcionam como na ficha do hol
 <a id="editor-mines"></a>
 ### Minas e serrarias: passo a passo (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Uma mina no hub com um comprador; o holograma com o nível de cada jogador" width="800"></a><br><sub>Uma mina no hub com um comprador; o holograma com o nível de cada jogador</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Uma mina com um comprador; hologramas da mina e da serraria com o nível de cada jogador" width="800"></a><br><sub>Uma mina com um comprador; hologramas da mina e da serraria com o nível de cada jogador</sub></p>
 
 1. `/ibe editor` → "Minas e serrarias" → "Pegar o machado". O clique esquerdo num bloco marca um canto e o direito o oposto. Os dois cantos formam uma caixa: tudo entre eles vira a mina.
 2. Com os dois cantos marcados, o chat pergunta o que colocar: clique em [Mina ou serraria]. A mesma janela está no editor: "Nova mina".

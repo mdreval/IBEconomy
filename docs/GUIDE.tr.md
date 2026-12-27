@@ -2416,8 +2416,8 @@ IB Economy oyunculara menü açan bir hotbar eşyasını kendisi verir — ItemJ
 - Diğer tüm dünyalarda — hub menüsünü açan saat.
 - **Verilir:** girişte, dünya değişiminde ve yeniden doğunca. Oyuncuda zaten varsa ikincisi verilmez: her haritada ve ölümden sonra da koyduğu yerde kalır.
 - **Taşınabilir:** kendi envanterinde. Sandığa, çalışma masasına, çerçeveye konamaz, yere yerleştirilemez. Envanterde sağ tık menüyü açar.
-- **Q gizler** — elde ya da envanterde: eşya kaybolur, yuva boşalır, yere bir şey düşmez. Menü yine `/ibm` ile açılır, eşya sonraki girişte geri gelir.
-- **9. yuva dolu mu?** Herhangi bir boş yuvaya gider. Boş yer yoksa verilmez, oyuncunun eşyalarına dokunulmaz.
+- **Q gizler** — elde ya da envanterde: eşya kaybolur, yuva boşalır, yere bir şey düşmez. Menü yine `/ibm` ile açılır, eşya her haritaya girişte kendiliğinden geri gelir (1.5.6).
+- **9. yuva dolu mu?** Herhangi bir boş yuvaya gider. Boş yer yoksa oyuncunun eşyalarına dokunulmaz: sohbette yalnızca o bir mesaj görür, bir yuva boşalınca eşya kendiliğinden gelir (1.5.6).
 - Ad ve açıklamalar oyuncunun dilinde (`{t:anahtar}`).
 
 `config.yml` içinde böyle yazılır (`menu-items` bölümü 1.4.5'e güncellerken kendiliğinden eklenir):
@@ -2522,7 +2522,8 @@ Kaydet ve `/ibe reload` yaz (ya da yeniden başlat) — oyuncular yeni eşyalar�
 | `held-slot` | `-1` | seçilecek yuva (`-1` — dokunma) |
 | `protect` | `true` | sandığa konamaz, yerleştirilemez; ölünce kaybolmaz |
 | `movable` | `true` | kendi envanterinde taşınabilir; `false` — hep kendi yuvasında |
-| `hide-on-drop` | `true` | Q tuşu eşyayı sonraki girişe kadar gizler, yere bir şey düşmez; `false` — atılamaz |
+| `hide-on-drop` | `true` | Q tuşu eşyayı gizler, yere bir şey düşmez; `false` — atılamaz |
+| `hidden-until` | `world-change` | gizlenen eşya ne zaman geri gelir: `world-change` — her haritaya girişte, `join` — yalnızca sunucuya sonraki girişte (1.5.6) |
 | `left-click` | `true` | sol tık da açar |
 | `open-from-inventory` | `true` | envanterdeki eşyaya sağ tık menüyü açar (`movable: false` — her tık) |
 | `replace-old-items` | `true` | o yuvadaki eski ItemJoin eşyasını değiştirir |
@@ -2930,7 +2931,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 <a id="editor-mines"></a>
 ### Madenler ve hızarhaneler: adım adım (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Hub'da alıcılı bir maden; oyuncunun kendi seviyesini gösteren hologram" width="800"></a><br><sub>Hub'da alıcılı bir maden; oyuncunun kendi seviyesini gösteren hologram</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Alıcılı bir maden; oyuncunun kendi seviyesini gösteren maden ve hızarhane hologramları" width="800"></a><br><sub>Alıcılı bir maden; oyuncunun kendi seviyesini gösteren maden ve hızarhane hologramları</sub></p>
 
 1. `/ibe editor` → "Madenler ve hızarhaneler" → "Baltayı al". Bloğa sol tık bir köşeyi, sağ tık karşı köşeyi işaretler. İki köşe bir kutu oluşturur: aradaki her şey maden olur.
 2. İki köşe de işaretlenince sohbet buraya ne geleceğini sorar: [Maden veya hızarhane] seç. Aynı pencere düzenleyicide de var: "Yeni maden".

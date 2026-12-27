@@ -1087,7 +1087,7 @@
 | `menu-items.give-on` | `[join, world-change, respawn]` | Коли видавати предмети. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Яку комірку вибрати (-1 — не чіпати); затримка після входу. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | У скриню не покласти; ЛКМ теж відкриває; правий клік в інвентарі відкриває. |
-| `menu-items.movable / hide-on-drop` | `true / true` | Предмет рухається своїм інвентарем; Q прибирає його до наступного входу. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | Предмет рухається своїм інвентарем; Q прибирає його, при кожному вході на карту він повертається (`join` — лише при новому вході на сервер). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Замінювати старі предмети ItemJoin; режими без предметів. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — інші), except-worlds, slot, material, name, lore, glow, model-data, open (меню) або action, permission. |
 

@@ -38,6 +38,7 @@
 - **`/realty`** showed "global" instead of the map for houses sold for rubies, and "click to buy" on rentals. Fixed.
 - **What is nearby.** Everything placed around you in one list, the nearest first.
 - **Undo.** Deleted, moved or changed something by accident — bring it back with the clock at the top of the editor or the [↩ Bring back] button in the chat. Up to 30 last actions until the server restarts; commands count too. Where a right-click removes something, one more right-click brings it back.
+- **The menu item always comes back.** Thrown away with Q on one map, the clock used to stay gone on every map until the player rejoined. Now every entry to a map gives it back. It is in the inventory already — no second one. The inventory is full — nothing is touched, only that player gets a message, and the item appears by itself once a slot is free. Setting: `menu-items.hidden-until`.
 - **Colour codes in case names** (`&a&l…`) no longer show in the case editor.
 - **Holograms of a map that isn't loaded are no longer lost.** If a world was off and you changed any other hologram, its holograms disappeared from `holograms.yml`. Now they stay.
 - **Click tips.** The auction (category, sorting, your own bid) and the tops now say that a right click works too.
@@ -87,6 +88,7 @@
 - **`/realty`** показывал «global» вместо карты у домов за рубины и «нажмите, чтобы купить» у аренды. Исправлено.
 - **«Что рядом».** Всё, что стоит вокруг вас, одним списком, ближние первыми.
 - **«Вернуть как было».** Случайно удалили, перенесли или изменили — верните часами вверху редактора или кнопкой [↩ Вернуть] в чате. До 30 последних действий до перезапуска сервера; команды тоже считаются. Где правая кнопка что-то убирает, ещё один клик ею возвращает это обратно.
+- **Предмет меню всегда возвращается.** Раньше часы, выброшенные клавишей Q на одной карте, пропадали на всех до нового входа на сервер. Теперь они возвращаются при каждом входе на карту. Уже лежат в инвентаре — вторые не выдаются. Инвентарь полон — вещи не трогаются, сообщение получит только сам игрок, а предмет появится, как только освободится ячейка. Настройка: `menu-items.hidden-until`.
 - **Коды цветов в названиях кейсов** (`&a&l…`) больше не видны в редакторе кейсов.
 - **Голограммы незагруженной карты больше не пропадают.** Если мир был выключен, а вы меняли любую другую голограмму, его голограммы исчезали из `holograms.yml`. Теперь остаются.
 - **Подсказки по кликам.** Аукцион (категория, сортировка, своя ставка) и топы теперь пишут, что работает и правый клик.

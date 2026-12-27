@@ -1087,7 +1087,7 @@
 | `menu-items.give-on` | `[join, world-change, respawn]` | 何时发放。 |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | 发放后选中的格子（-1 不动）；延迟。 |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | 不能放进箱子；左键也能打开；背包中右键打开。 |
-| `menu-items.movable / hide-on-drop` | `true / true` | 可在自己的背包内移动；Q 键隐藏到下次进入。 |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | 可在自己的背包内移动；Q 键隐藏，每次进入地图时会回来（`join` —— 仅在下次进入服务器时）。 |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | 替换旧的 ItemJoin 物品；不发放的游戏模式。 |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds（"*" 其他）、except-worlds、slot、material、name、lore、glow、model-data、open（菜单）或 action、permission。 |
 

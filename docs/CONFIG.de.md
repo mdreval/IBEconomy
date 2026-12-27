@@ -1087,7 +1087,7 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu-items.give-on` | `[join, world-change, respawn]` | Wann die Gegenstände gegeben werden. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Slot danach wählen (-1 — nicht); Verzögerung. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nicht in Truhen; Linksklick öffnet auch; Rechtsklick im Inventar öffnet. |
-| `menu-items.movable / hide-on-drop` | `true / true` | Im eigenen Inventar verschiebbar; Q blendet ihn bis zum nächsten Beitritt aus. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | Im eigenen Inventar verschiebbar; Q blendet ihn aus, bei jedem Betreten einer Karte ist er wieder da (`join` — erst beim nächsten Beitritt). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Alte ItemJoin-Gegenstände ersetzen; Modi ohne Gegenstände. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — andere), except-worlds, slot, material, name, lore, glow, model-data, open (Menü) oder action, permission. |
 

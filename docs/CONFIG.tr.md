@@ -1087,7 +1087,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu-items.give-on` | `[join, world-change, respawn]` | Ne zaman verilir. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Seçilecek yuva (-1 — dokunma); gecikme. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Sandığa konamaz; sol tık da açar; envanterde sağ tık açar. |
-| `menu-items.movable / hide-on-drop` | `true / true` | Kendi envanterinde taşınır; Q onu sonraki girişe kadar gizler. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | Kendi envanterinde taşınır; Q onu gizler, her haritaya girişte geri gelir (`join` — yalnızca sunucuya sonraki girişte). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Eski ItemJoin eşyalarını değiştir; eşya verilmeyen modlar. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — diğerleri), except-worlds, slot, material, name, lore, glow, model-data, open (menü) veya action, permission. |
 

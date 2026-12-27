@@ -1081,7 +1081,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu-items.give-on` | `[join, world-change, respawn]` | When the items are given. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Slot to select after giving (-1 — leave); delay after join. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Can't be put into a chest; left click opens too; a right click in the inventory opens. |
-| `menu-items.movable / hide-on-drop` | `true / true` | The item moves around the player's own inventory; Q hides it until the next join. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | The item moves around the player's own inventory; Q hides it, and it comes back on every entry to a map (`join` — only on the next join). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Replace old ItemJoin items; game modes without items. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — others), except-worlds, slot, material, name, lore, glow, model-data, open (menu) or action, permission. |
 

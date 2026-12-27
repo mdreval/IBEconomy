@@ -1087,7 +1087,7 @@
 | `menu-items.give-on` | `[join, world-change, respawn]` | Когда выдавать предметы. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Какую ячейку выбрать (-1 — не трогать); задержка после входа. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | В сундук не положить; ЛКМ тоже открывает; правый клик в инвентаре открывает. |
-| `menu-items.movable / hide-on-drop` | `true / true` | Предмет двигается по своему инвентарю; Q убирает его до следующего входа. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | Предмет двигается по своему инвентарю; Q убирает его, при каждом входе на карту он возвращается (`join` — только при новом входе на сервер). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Заменять старые предметы ItemJoin; режимы без предметов. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — остальные), except-worlds, slot, material, name, lore, glow, model-data, open (меню) или action, permission. |
 

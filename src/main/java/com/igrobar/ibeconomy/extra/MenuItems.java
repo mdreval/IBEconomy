@@ -38,18 +38,22 @@ import org.bukkit.persistence.PersistentDataType;
 /**
  * 1.4.5: предметы-меню (как ItemJoin): на каждой карте свой предмет в хотбаре (обычно часы в 9-й ячейке), клик — открыть
  * своё меню из menus/ или любое действие. Выдаётся при входе, смене мира и возрождении. 1.5.5: предмет можно двигать по своему
- * инвентарю, а клавиша Q убирает его до следующего входа (на землю ничего не падает).
+ * инвентарю, а клавиша Q убирает его (на землю ничего не падает). 1.5.6: убранный предмет возвращается при каждом входе на карту.
  * 1.4.5: menu items (like ItemJoin): every map gets its own hotbar item (usually a clock in slot 9), a click opens a custom
  * menu from menus/ or any action. Given on join, world change and respawn. 1.5.5: it can be moved around the player's own inventory,
- * and the Q key hides it until the next join (nothing falls to the ground).
+ * and the Q key hides it (nothing falls to the ground). 1.5.6: a hidden item comes back on every entry to a map.
  */
 public final class MenuItems extends Feature implements Listener {
 
     private final NamespacedKey key;
-    /** Ячейки (slot из настроек), предмет которых игрок убрал клавишей Q, — до выхода. / Cells whose item was hidden with Q — until the player leaves. */
+    /** Ячейки (slot из настроек), предмет которых игрок убрал клавишей Q, — до смены карты или выхода. / Cells whose item was hidden with Q — until a world change or a quit. */
     private final Map<UUID, Set<Integer>> hidden = new ConcurrentHashMap<>();
     /** Где лежал предмет в момент смерти: ячейка из настроек → где лежал. / Where the item was at death: the configured slot → its place. */
     private final Map<UUID, Map<Integer, Integer>> places = new ConcurrentHashMap<>();
+    /** Инвентарь полон, предмет ждёт свободной ячейки. / The inventory is full, the item waits for a free slot. */
+    private final Set<UUID> waiting = ConcurrentHashMap.newKeySet();
+    /** Номер последней выдачи: старые проверки сами останавливаются. / The number of the last giving: older checks stop by themselves. */
+    private final Map<UUID, Integer> runs = new ConcurrentHashMap<>();
 
     public MenuItems(IBEconomy plugin) {
         super(plugin);
@@ -154,7 +158,7 @@ public final class MenuItems extends Feature implements Listener {
             }
         }
         if (this.hides() && item.getStringList("lore").contains("{t:mi-click}")) {
-            lore.add(this.plugin.lang().get(player, "mi-drop"));
+            lore.add(this.plugin.lang().get(player, this.untilJoin() ? "mi-drop" : "mi-drop-world"));
         }
         meta.setLore(lore);
         if (item.getBoolean("glow", false)) {
@@ -198,18 +202,16 @@ public final class MenuItems extends Feature implements Listener {
         if (this.idOf(player.getItemOnCursor()) != null) {
             player.setItemOnCursor(null);
         }
-        if (this.config.getStringList("disabled-gamemodes").stream().anyMatch(g -> g.equalsIgnoreCase(player.getGameMode().name()))) {
+        if (this.closedMode(player.getGameMode())) {
+            if (!place.isEmpty()) {
+                this.places.put(player.getUniqueId(), place); // вернётся туда же / it comes back to the same place
+            }
+            this.waiting.remove(player.getUniqueId());
             return;
         }
-        for (ConfigurationSection item : this.itemsFor(player)) {
-            String permission = item.getString("permission", "");
-            if (!permission.isBlank() && !player.hasPermission(permission)) {
-                continue;
-            }
+        ConfigurationSection full = null;
+        for (ConfigurationSection item : this.wanted(player)) {
             int cell = cell(item);
-            if (this.hides() && this.hidden.getOrDefault(player.getUniqueId(), Set.of()).contains(cell)) {
-                continue; // убран клавишей Q до следующего входа / hidden with Q until the next join
-            }
             ItemStack stack = this.build(player, item);
             int slot = this.movable() ? place.getOrDefault(cell, cell) : cell;
             ItemStack current = inventory.getItem(slot);
@@ -220,8 +222,16 @@ public final class MenuItems extends Feature implements Listener {
                 if (free >= 0) {
                     // ячейка занята вещью игрока — кладём в свободную, его вещь не трогаем / the slot holds the player's item
                     inventory.setItem(free, stack);
+                } else {
+                    full = item;
                 }
             }
+        }
+        if (full == null) {
+            this.waiting.remove(player.getUniqueId());
+        } else if (this.waiting.add(player.getUniqueId())) {
+            // всё занято: вещи не трогаем, игроку одно сообщение, предмет появится сам / all full: nothing is touched, one message, the item appears by itself
+            this.send(player, opensMenu(full) && this.plugin.extras().mainMenu().enabled() ? "mi-full" : "mi-full-item");
         }
         int held = this.config.getInt("held-slot", -1);
         if (held >= 0 && held <= 8) {
@@ -242,6 +252,49 @@ public final class MenuItems extends Feature implements Listener {
         return meta != null && meta.hasDisplayName() && meta.hasLore();
     }
 
+    /** Предметы, которые должны быть у игрока сейчас: по карте, праву и без убранных клавишей Q. / The items the player should have now. */
+    private List<ConfigurationSection> wanted(Player player) {
+        Set<Integer> gone = this.hides() ? this.hidden.getOrDefault(player.getUniqueId(), Set.of()) : Set.of();
+        List<ConfigurationSection> result = new ArrayList<>();
+        for (ConfigurationSection item : this.itemsFor(player)) {
+            String permission = item.getString("permission", "");
+            if ((permission.isBlank() || player.hasPermission(permission)) && !gone.contains(cell(item))) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /** У игрока ровно те предметы, что нужны. / The player has exactly the items needed. */
+    private boolean complete(Player player) {
+        List<String> need = new ArrayList<>();
+        if (!this.closedMode(player.getGameMode())) {
+            this.wanted(player).forEach(item -> need.add(item.getName()));
+        }
+        List<String> have = new ArrayList<>();
+        for (ItemStack stack : player.getInventory().getContents()) {
+            String id = this.idOf(stack);
+            if (id != null) {
+                have.add(id);
+            }
+        }
+        String cursor = this.idOf(player.getItemOnCursor());
+        if (cursor != null) {
+            have.add(cursor);
+        }
+        java.util.Collections.sort(need);
+        java.util.Collections.sort(have);
+        return need.equals(have);
+    }
+
+    private boolean closedMode(org.bukkit.GameMode mode) {
+        return this.config.getStringList("disabled-gamemodes").stream().anyMatch(name -> name.equalsIgnoreCase(mode.name()));
+    }
+
+    private static boolean opensMenu(ConfigurationSection item) {
+        return !item.getString("open", "").isBlank() || "menu".equalsIgnoreCase(item.getString("action", ""));
+    }
+
     private static int cell(ConfigurationSection item) {
         return Math.max(0, Math.min(35, item.getInt("slot", 8)));
     }
@@ -251,9 +304,14 @@ public final class MenuItems extends Feature implements Listener {
         return !this.config.getBoolean("protect", true) || this.config.getBoolean("movable", true);
     }
 
-    /** Q убирает предмет до следующего входа. / Q hides the item until the next join. */
+    /** Q убирает предмет. / Q hides the item. */
     private boolean hides() {
         return this.config.getBoolean("hide-on-drop", true);
+    }
+
+    /** 1.5.6: убранный предмет возвращается только при новом входе на сервер, а не на каждой карте. / A hidden item comes back only on the next join, not on every map. */
+    private boolean untilJoin() {
+        return "join".equalsIgnoreCase(this.config.getString("hidden-until", "world-change"));
     }
 
     /** Где сейчас наши предметы: ячейка из настроек → ячейка инвентаря. / Where our items are now: the configured slot → the inventory slot. */
@@ -274,11 +332,35 @@ public final class MenuItems extends Feature implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         this.hidden.remove(event.getPlayer().getUniqueId());
         this.places.remove(event.getPlayer().getUniqueId());
+        this.waiting.remove(event.getPlayer().getUniqueId());
+        this.runs.remove(event.getPlayer().getUniqueId());
     }
 
     private void later(Player player) {
         long delay = Math.max(1, this.config.getLong("delay-ticks", 4));
+        int run = this.runs.merge(player.getUniqueId(), 1, Integer::sum);
+        this.waiting.remove(player.getUniqueId());
         this.plugin.tasks().playerLater(player, () -> this.refresh(player), delay);
+        this.plugin.tasks().playerLater(player, () -> this.check(player, run, 2), delay + 20);
+    }
+
+    /**
+     * 1.5.6: плагин со своим инвентарём на каждой карте мог подменить вещи уже после выдачи — проверяем ещё через 1 и 3 секунды.
+     * Инвентарь был полон — проверяем раз в 2 секунды, пока не освободится ячейка.
+     * 1.5.6: a per-world inventory plugin may swap the items after ours are given — check again in 1 and 3 seconds.
+     * The inventory was full — check every 2 seconds until a slot is free.
+     */
+    private void check(Player player, int run, int left) {
+        if (!this.enabled || !player.isOnline() || this.runs.getOrDefault(player.getUniqueId(), 0) != run) {
+            return;
+        }
+        boolean waits = this.waiting.contains(player.getUniqueId());
+        if (!player.isDead() && (!waits || player.getInventory().firstEmpty() >= 0) && !this.complete(player)) {
+            this.refresh(player);
+        }
+        if (left > 1 || this.waiting.contains(player.getUniqueId())) {
+            this.plugin.tasks().playerLater(player, () -> this.check(player, run, Math.max(0, left - 1)), 40L);
+        }
     }
 
     // ------------------------------------------------------------------ when to give
@@ -297,6 +379,9 @@ public final class MenuItems extends Feature implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorld(PlayerChangedWorldEvent event) {
+        if (!this.untilJoin()) {
+            this.hidden.remove(event.getPlayer().getUniqueId()); // вход на карту возвращает убранный предмет / entering a map brings a hidden item back
+        }
         if (this.enabled && this.on("world-change")) {
             this.later(event.getPlayer());
         }
@@ -305,6 +390,14 @@ public final class MenuItems extends Feature implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         if (this.enabled && this.on("respawn")) {
+            this.later(event.getPlayer());
+        }
+    }
+
+    /** 1.5.6: вышел из режима, где предмет не выдаётся (наблюдатель), — предмет возвращается. / Left a mode without items (spectator) — the item is back. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMode(org.bukkit.event.player.PlayerGameModeChangeEvent event) {
+        if (this.enabled && this.closedMode(event.getNewGameMode()) != this.closedMode(event.getPlayer().getGameMode())) {
             this.later(event.getPlayer());
         }
     }
@@ -440,7 +533,7 @@ public final class MenuItems extends Feature implements Listener {
         return true;
     }
 
-    /** 1.5.5: Q — предмет исчезает до следующего входа, на землю ничего не падает. / Q — the item is gone until the next join, nothing falls. */
+    /** 1.5.5: Q — предмет исчезает до входа на другую карту (hidden-until), на землю ничего не падает. / Q — the item is gone until another map is entered, nothing falls. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         String id = this.enabled ? this.idOf(event.getItemDrop().getItemStack()) : null;
@@ -457,8 +550,8 @@ public final class MenuItems extends Feature implements Listener {
         Player player = event.getPlayer();
         ConfigurationSection item = this.config.getConfigurationSection("items." + id);
         this.hidden.computeIfAbsent(player.getUniqueId(), uuid -> ConcurrentHashMap.newKeySet()).add(item == null ? 8 : cell(item));
-        boolean menu = item != null && (!item.getString("open", "").isBlank() || "menu".equalsIgnoreCase(item.getString("action", "")));
-        this.send(player, menu && this.plugin.extras().mainMenu().enabled() ? "mi-hidden" : "mi-hidden-item");
+        boolean menu = item != null && opensMenu(item);
+        this.send(player, (menu && this.plugin.extras().mainMenu().enabled() ? "mi-hidden" : "mi-hidden-item") + (this.untilJoin() ? "" : "-world"));
     }
 
     /** Страховка: предмет меню никогда не появляется на земле. / A safeguard: a menu item never appears on the ground. */

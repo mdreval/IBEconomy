@@ -361,7 +361,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 48;
+    private static final int CONFIG_VERSION = 49;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1324,7 +1324,13 @@ public final class IBEconomy extends JavaPlugin {
                     }
                 }
                 if (com.igrobar.ibeconomy.config.ConfigUpgrade.clockItems(configFile)) {
-                    this.getLogger().info("config.yml: menu-items: the menu item is a clock now, players can move it and hide it with Q until the next join.");
+                    this.getLogger().info("config.yml: menu-items: the menu item is a clock now, players can move it and hide it with Q.");
+                }
+            }
+            if (version < 49) {
+                // 1.5.6: предмет, убранный клавишей Q, возвращается при каждом входе на карту / an item hidden with Q comes back on every entry to a map
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "menu-items", "hidden-until", "  left-click:");
                 }
             }
             if (version < 46) {

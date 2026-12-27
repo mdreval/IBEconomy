@@ -2416,8 +2416,8 @@ IB Economy sam daje graczom przedmiot na pasku, który otwiera menu — jak plug
 - We wszystkich innych światach — zegar otwierający menu huba.
 - **Wydawany** przy wejściu, zmianie świata i po odrodzeniu. Jeśli gracz już go ma, drugi się nie pojawi: zostaje tam, gdzie go położył, na każdej mapie i po śmierci też.
 - **Można go przesuwać** po własnym ekwipunku. Nie da się go włożyć do skrzyni, stołu rzemieślniczego ani ramki, ani postawić. W ekwipunku menu otwiera prawy przycisk.
-- **Q go ukrywa** — w ręce lub w ekwipunku: przedmiot znika, pole jest wolne, nic nie spada na ziemię. Menu nadal otwiera `/ibm`, a przedmiot wróci przy następnym wejściu.
-- **Pole 9 zajęte?** Trafi do dowolnego wolnego. Brak miejsca — nie zostanie wydany, rzeczy gracza zostają.
+- **Q go ukrywa** — w ręce lub w ekwipunku: przedmiot znika, pole jest wolne, nic nie spada na ziemię. Menu nadal otwiera `/ibm`, a przedmiot wróci sam przy każdym wejściu na mapę (1.5.6).
+- **Pole 9 zajęte?** Trafi do dowolnego wolnego. Brak miejsca — rzeczy gracza zostają nietknięte: tylko on dostanie wiadomość na czacie, a przedmiot pojawi się sam, gdy zwolni się pole (1.5.6).
 - Nazwy i opisy w języku gracza (`{t:klucz}`).
 
 Tak to wygląda w `config.yml` (sekcja `menu-items` dopisuje się sama przy aktualizacji do 1.4.5):
@@ -2522,7 +2522,8 @@ Zapisz i wpisz `/ibe reload` (lub zrestartuj) — gracze od razu dostaną nowe p
 | `held-slot` | `-1` | które pole wybrać (`-1` — nie) |
 | `protect` | `true` | nie do skrzyni i nie do postawienia; nie ginie przy śmierci |
 | `movable` | `true` | można przesuwać po własnym ekwipunku; `false` — zawsze w swoim polu |
-| `hide-on-drop` | `true` | klawisz Q ukrywa przedmiot do następnego wejścia, nic nie spada; `false` — nie da się wyrzucić |
+| `hide-on-drop` | `true` | klawisz Q ukrywa przedmiot, nic nie spada; `false` — nie da się wyrzucić |
+| `hidden-until` | `world-change` | kiedy wraca ukryty przedmiot: `world-change` — przy każdym wejściu na mapę, `join` — dopiero przy następnym wejściu na serwer (1.5.6) |
 | `left-click` | `true` | LPM też otwiera |
 | `open-from-inventory` | `true` | prawy klik na przedmiocie w ekwipunku otwiera menu (`movable: false` — dowolny klik) |
 | `replace-old-items` | `true` | zastąp stary przedmiot ItemJoin w tym polu |
@@ -2930,7 +2931,7 @@ Przyciski tła, odstępów, rozmiaru i kierunku działają tak samo jak w karcie
 <a id="editor-mines"></a>
 ### Kopalnie i tartaki: krok po kroku (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Kopalnia w hubie ze skupem; hologram z poziomem samego gracza" width="800"></a><br><sub>Kopalnia w hubie ze skupem; hologram z poziomem samego gracza</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Kopalnia ze skupem; hologramy kopalni i tartaku z poziomem samego gracza" width="800"></a><br><sub>Kopalnia ze skupem; hologramy kopalni i tartaku z poziomem samego gracza</sub></p>
 
 1. `/ibe editor` → „Kopalnie i tartaki” → „Weź toporek”. Lewy klik na blok zaznacza jeden róg, prawy — przeciwległy. Dwa rogi tworzą pudełko: wszystko między nimi stanie się kopalnią.
 2. Gdy oba rogi są zaznaczone, czat zapyta, co tu postawić: kliknij [Kopalnia lub tartak]. To samo okno jest w edytorze: „Nowa kopalnia”.

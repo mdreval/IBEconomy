@@ -1087,7 +1087,7 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 | `menu-items.give-on` | `[join, world-change, respawn]` | Kiedy wydawać. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Które pole wybrać (-1 — nie); opóźnienie. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | Nie do skrzyni; LPM też otwiera; prawy klik w ekwipunku otwiera. |
-| `menu-items.movable / hide-on-drop` | `true / true` | Przesuwa się po własnym ekwipunku; Q ukrywa go do następnego wejścia. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | Przesuwa się po własnym ekwipunku; Q ukrywa go, a przy każdym wejściu na mapę wraca (`join` — dopiero przy następnym wejściu na serwer). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Zastępuj stare przedmioty ItemJoin; tryby bez przedmiotów. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — pozostałe), except-worlds, slot, material, name, lore, glow, model-data, open (menu) lub action, permission. |
 

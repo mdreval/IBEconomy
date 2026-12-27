@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 48
+config-version: 49
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -3668,7 +3668,10 @@ top-statues:
 # movable: true — предмет можно двигать по своему инвентарю (в сундук, верстак и мешок — нет); где игрок его оставил, там он и будет:
 #   второй не выдаётся ни при входе, ни на другой карте. Меню открывает правый клик по предмету. false — всегда в своей ячейке.
 # hide-on-drop: true — клавиша Q (в руке или в инвентаре) убирает предмет, ячейка свободна. На землю ничего не падает, скрафтить и продать
-#   нечего. Предмет вернётся при следующем входе. false — выбросить нельзя.
+#   нечего. Предмет вернётся сам, когда игрок войдёт на любую карту (hidden-until). false — выбросить нельзя.
+# hidden-until: world-change — убранный предмет возвращается при каждом входе на карту; join — только при новом входе на сервер.
+# Предмет уже есть в инвентаре — второй не выдаётся. Своя ячейка занята — он ляжет в свободную. Занято всё — вещи игрока не трогаются,
+#   ему одному придёт сообщение, а предмет появится сам, как только освободится ячейка.
 # items.<id>:
 #   worlds — миры или карты: [anarchy] — вся карта: Ад, Энд и её хаб; [hub, lobby]; "*" — все остальные. Точный мир важнее карты, карта важнее "*"
 #   except-worlds — где не выдавать; slot — ячейка 0-8 (хотбар) или 9-35; material, name, lore, glow, model-data — вид
@@ -3683,7 +3686,10 @@ top-statues:
 # movable: true — the item can be moved around the player's own inventory (not into a chest, a crafting table or a bundle); it stays where
 #   the player left it: no second one is given on join or on another map. A right click on it opens the menu. false — always in its slot.
 # hide-on-drop: true — the Q key (in hand or in the inventory) hides the item, the slot is free. Nothing falls to the ground, nothing to
-#   craft or sell. It comes back on the next join. false — it can't be dropped.
+#   craft or sell. It comes back by itself when the player enters any map (hidden-until). false — it can't be dropped.
+# hidden-until: world-change — a hidden item comes back on every entry to a map; join — only on the next join.
+# The item is in the inventory already — no second one is given. Its slot is taken — it goes to a free one. Everything is taken — the
+#   player's items are not touched, only that player gets a message, and the item appears by itself once a slot is free.
 # items.<id>:
 #   worlds — worlds or maps: [anarchy] — the whole map: its nether, end and hub; [hub, lobby]; "*" — every other. An exact world beats a map, a map beats "*"
 #   except-worlds — where not to give; slot — slot 0-8 (hotbar) or 9-35; material, name, lore, glow, model-data — the look
@@ -3700,6 +3706,8 @@ menu-items:
   protect: true
   movable: true
   hide-on-drop: true
+  # убранный Q вернётся: world-change — при входе на любую карту; join — при новом входе / hidden with Q, back on: world-change — any map; join — the next join
+  hidden-until: world-change
   left-click: true
   open-from-inventory: true
   replace-old-items: true

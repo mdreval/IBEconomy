@@ -2416,8 +2416,8 @@ IB Economy da a los jugadores un objeto en la barra que abre un menú, como el p
 - En los demás mundos: un reloj que abre el menú del hub.
 - **Se da** al entrar, al cambiar de mundo y al reaparecer. Si el jugador ya lo tiene, no se da otro: se queda donde lo puso, en cualquier mapa y también tras morir.
 - **Se puede mover** por el propio inventario. No cabe en cofres, mesas de crafteo ni marcos, y no se coloca. En el inventario, el clic derecho abre el menú.
-- **Q lo oculta**, en la mano o en el inventario: el objeto desaparece, la casilla queda libre y nada cae al suelo. El menú sigue abriéndose con `/ibm` y el objeto vuelve en la próxima entrada.
-- **¿La casilla 9 está ocupada?** Va a cualquier casilla libre. Si no hay, no se da y las cosas del jugador no se tocan.
+- **Q lo oculta**, en la mano o en el inventario: el objeto desaparece, la casilla queda libre y nada cae al suelo. El menú sigue abriéndose con `/ibm` y el objeto vuelve solo cada vez que entras en un mapa (1.5.6).
+- **¿La casilla 9 está ocupada?** Va a cualquier casilla libre. Si no hay, las cosas del jugador no se tocan: solo él recibe un mensaje en el chat y el objeto aparece solo en cuanto se libera una casilla (1.5.6).
 - Nombres y descripciones en el idioma del jugador (`{t:clave}`).
 
 Así está en `config.yml` (la sección `menu-items` se añade sola al actualizar a 1.4.5):
@@ -2522,7 +2522,8 @@ Guarda y escribe `/ibe reload` (o reinicia): los jugadores reciben los objetos n
 | `held-slot` | `-1` | casilla a seleccionar (`-1` — no) |
 | `protect` | `true` | no se guarda en cofres ni se coloca; no se pierde al morir |
 | `movable` | `true` | se puede mover por el propio inventario; `false` — siempre en su casilla |
-| `hide-on-drop` | `true` | la tecla Q oculta el objeto hasta la próxima entrada, nada cae al suelo; `false` — no se puede tirar |
+| `hide-on-drop` | `true` | la tecla Q oculta el objeto, nada cae al suelo; `false` — no se puede tirar |
+| `hidden-until` | `world-change` | cuándo vuelve el objeto oculto: `world-change` — cada vez que se entra en un mapa, `join` — solo en la próxima conexión (1.5.6) |
 | `left-click` | `true` | el clic izquierdo también abre |
 | `open-from-inventory` | `true` | clic derecho en el objeto del inventario abre el menú (`movable: false` — cualquier clic) |
 | `replace-old-items` | `true` | reemplaza el objeto viejo de ItemJoin en esa casilla |
@@ -2930,7 +2931,7 @@ Los botones de fondo, márgenes, tamaño y dirección funcionan igual que en la 
 <a id="editor-mines"></a>
 ### Minas y aserraderos: paso a paso (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Una mina en el hub con un comprador; el holograma con el nivel de cada jugador" width="800"></a><br><sub>Una mina en el hub con un comprador; el holograma con el nivel de cada jugador</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Una mina con un comprador; hologramas de la mina y del aserradero con el nivel de cada jugador" width="800"></a><br><sub>Una mina con un comprador; hologramas de la mina y del aserradero con el nivel de cada jugador</sub></p>
 
 1. `/ibe editor` → «Minas y aserraderos» → «Tomar el hacha». El clic izquierdo en un bloque marca una esquina y el derecho la opuesta. Las dos esquinas forman una caja: todo lo que hay dentro será la mina.
 2. Con las dos esquinas marcadas, el chat pregunta qué poner: pulsa [Mina o aserradero]. La misma ventana está en el editor: «Nueva mina».

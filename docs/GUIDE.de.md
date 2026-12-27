@@ -2416,8 +2416,8 @@ IB Economy gibt Spielern selbst einen Hotbar-Gegenstand, der ein Menü öffnet �
 - In allen anderen Welten — eine Uhr, sie öffnet das Hub-Menü.
 - **Gegeben** beim Betreten, beim Weltwechsel und nach dem Respawn. Hat der Spieler ihn schon, kommt kein zweiter: Er bleibt, wo der Spieler ihn hingelegt hat, auf jeder Karte und auch nach dem Tod.
 - **Verschiebbar** im eigenen Inventar. Nicht in Truhe, Werkbank oder Rahmen, nicht platzierbar. Im Inventar öffnet ein Rechtsklick das Menü.
-- **Q blendet ihn aus** — in der Hand oder im Inventar: Der Gegenstand ist weg, der Slot frei, nichts fällt auf den Boden. Das Menü öffnet weiter mit `/ibm`, beim nächsten Beitritt ist er wieder da.
-- **Slot 9 belegt?** Er kommt in einen beliebigen freien Slot. Kein Platz — er wird nicht gegeben, die Sachen des Spielers bleiben.
+- **Q blendet ihn aus** — in der Hand oder im Inventar: Der Gegenstand ist weg, der Slot frei, nichts fällt auf den Boden. Das Menü öffnet weiter mit `/ibm`, und bei jedem Betreten einer Karte ist er von selbst wieder da (1.5.6).
+- **Slot 9 belegt?** Er kommt in einen beliebigen freien Slot. Kein Platz — die Sachen des Spielers bleiben unangetastet: Nur er bekommt eine Nachricht im Chat, und der Gegenstand erscheint von selbst, sobald ein Slot frei ist (1.5.6).
 - Namen und Beschreibungen in der Sprache des Spielers (`{t:key}`).
 
 So steht es in der `config.yml` (der Abschnitt `menu-items` wird beim Update auf 1.4.5 selbst ergänzt):
@@ -2522,7 +2522,8 @@ Speichern und `/ibe reload` eingeben (oder neu starten) — die Spieler bekommen
 | `held-slot` | `-1` | welchen Slot danach wählen (`-1` — nicht) |
 | `protect` | `true` | nicht in Truhen, nicht platzierbar; bleibt beim Tod |
 | `movable` | `true` | im eigenen Inventar verschiebbar; `false` — immer in seinem Slot |
-| `hide-on-drop` | `true` | Q blendet den Gegenstand bis zum nächsten Beitritt aus, nichts fällt zu Boden; `false` — nicht wegwerfbar |
+| `hide-on-drop` | `true` | Q blendet den Gegenstand aus, nichts fällt zu Boden; `false` — nicht wegwerfbar |
+| `hidden-until` | `world-change` | wann ein ausgeblendeter Gegenstand zurückkommt: `world-change` — bei jedem Betreten einer Karte, `join` — erst beim nächsten Beitritt (1.5.6) |
 | `left-click` | `true` | auch Linksklick öffnet |
 | `open-from-inventory` | `true` | Rechtsklick auf den Gegenstand im Inventar öffnet das Menü (`movable: false` — jeder Klick) |
 | `replace-old-items` | `true` | alten ItemJoin-Gegenstand in diesem Slot ersetzen |
@@ -2930,7 +2931,7 @@ Die Knöpfe für Hintergrund, Abstände, Größe und Richtung funktionieren wie 
 <a id="editor-mines"></a>
 ### Minen und Sägewerke: Schritt für Schritt (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Eine Mine im Hub mit Aufkäufer; das Hologramm mit dem eigenen Level des Spielers" width="800"></a><br><sub>Eine Mine im Hub mit Aufkäufer; das Hologramm mit dem eigenen Level des Spielers</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Eine Mine mit Aufkäufer; Hologramme der Mine und des Sägewerks mit dem eigenen Level des Spielers" width="800"></a><br><sub>Eine Mine mit Aufkäufer; Hologramme der Mine und des Sägewerks mit dem eigenen Level des Spielers</sub></p>
 
 1. `/ibe editor` → „Minen und Sägewerke“ → „Axt holen“. Linksklick auf einen Block markiert eine Ecke, Rechtsklick die gegenüberliegende. Zwei Ecken bilden einen Quader: alles dazwischen wird zur Mine.
 2. Sind beide Ecken markiert, fragt der Chat, was hierher kommt: [Mine oder Sägewerk] drücken. Dasselbe Fenster gibt es im Editor: „Neue Mine“.

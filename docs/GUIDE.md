@@ -2423,8 +2423,8 @@ IB Economy gives players a hotbar item that opens a menu — like the ItemJoin p
 - In every other world — a clock that opens the hub menu.
 - **It is given** on join, on world change and after respawn. If the player already has it, no second one is given: it stays where they put it, on every map and after death too.
 - **It can be moved** around the player's own inventory. It can't be put into a chest, a crafting table, an item frame, and it can't be placed. In the inventory a right click opens the menu.
-- **Q hides it** — in hand or in the inventory: the item is gone, the slot is free, nothing falls to the ground. The menu still opens with `/ibm`, the item comes back on the next join.
-- **Slot 9 is taken?** It goes to any free slot. No free slots — it isn't given, the player's things are not touched.
+- **Q hides it** — in hand or in the inventory: the item is gone, the slot is free, nothing falls to the ground. The menu still opens with `/ibm`, and the item comes back by itself on every entry to a map (1.5.6).
+- **Slot 9 is taken?** It goes to any free slot. No free slots — the player's things are not touched: only that player gets a message in the chat, and the item appears by itself once a slot is free (1.5.6).
 - Names and lore are in the player's language (`{t:key}`).
 
 This is how it looks in `config.yml` (the `menu-items` section is added by itself when you update to 1.4.5):
@@ -2529,7 +2529,8 @@ Save the file and type `/ibe reload` (or restart) — players get the new items 
 | `held-slot` | `-1` | which slot to select after giving (`-1` — leave it) |
 | `protect` | `true` | can't be put into a chest or placed; isn't lost on death |
 | `movable` | `true` | it can be moved around the player's own inventory; `false` — always in its slot |
-| `hide-on-drop` | `true` | the Q key hides the item until the next join, nothing falls to the ground; `false` — it can't be dropped |
+| `hide-on-drop` | `true` | the Q key hides the item, nothing falls to the ground; `false` — it can't be dropped |
+| `hidden-until` | `world-change` | when a hidden item comes back: `world-change` — on every entry to a map, `join` — only on the next join (1.5.6) |
 | `left-click` | `true` | a left click opens too |
 | `open-from-inventory` | `true` | a right click on the item in the inventory opens the menu (`movable: false` — any click) |
 | `replace-old-items` | `true` | replace an old ItemJoin item (same material with a name) in that slot |
@@ -2939,7 +2940,7 @@ The background, padding, size and direction buttons work the same as in the holo
 <a id="editor-mines"></a>
 ### Mines and sawmills: step by step (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="A mine in the hub with a buyer; the hologram with the player's own level" width="800"></a><br><sub>A mine in the hub with a buyer; the hologram with the player's own level</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="A mine with a buyer; holograms of the mine and the sawmill with the player's own level" width="800"></a><br><sub>A mine with a buyer; holograms of the mine and the sawmill with the player's own level</sub></p>
 
 1. `/ibe editor` → "Mines and sawmills" → "Get the axe". Left click a block marks one corner, right click the opposite one. The two corners are a box: everything between them becomes the mine.
 2. Once both corners are marked, the chat asks what goes here: press [Mine or sawmill]. The same window is in the editor: "New mine".

@@ -2416,8 +2416,8 @@ IB Economy donne aux joueurs un objet dans la barre qui ouvre un menu, comme le 
 - Dans tous les autres mondes : une horloge qui ouvre le menu du hub.
 - **Donné** à la connexion, au changement de monde et après la réapparition. Si le joueur l'a déjà, pas de deuxième : il reste là où il l'a mis, sur toutes les cartes et après la mort aussi.
 - **On peut le déplacer** dans son propre inventaire. Pas dans un coffre, un établi ou un cadre, et il ne se pose pas. Dans l'inventaire, le clic droit ouvre le menu.
-- **Q le cache**, en main ou dans l'inventaire : l'objet disparaît, la case est libre, rien ne tombe au sol. Le menu s'ouvre toujours avec `/ibm`, l'objet revient à la prochaine connexion.
-- **Case 9 occupée ?** Il va dans une case libre. Aucune : il n'est pas donné, les affaires du joueur ne bougent pas.
+- **Q le cache**, en main ou dans l'inventaire : l'objet disparaît, la case est libre, rien ne tombe au sol. Le menu s'ouvre toujours avec `/ibm`, et l'objet revient tout seul à chaque entrée sur une carte (1.5.6).
+- **Case 9 occupée ?** Il va dans une case libre. Aucune : les affaires du joueur ne bougent pas, lui seul reçoit un message dans le chat, et l'objet apparaît tout seul dès qu'une case se libère (1.5.6).
 - Noms et descriptions dans la langue du joueur (`{t:clé}`).
 
 Voici ce que contient `config.yml` (la section `menu-items` est ajoutée seule à la mise à jour 1.4.5) :
@@ -2522,7 +2522,8 @@ Enregistrez et tapez `/ibe reload` (ou redémarrez) : les joueurs reçoivent tou
 | `held-slot` | `-1` | case à sélectionner (`-1` — non) |
 | `protect` | `true` | ni dans un coffre ni posé ; pas perdu à la mort |
 | `movable` | `true` | déplaçable dans son propre inventaire ; `false` — toujours dans sa case |
-| `hide-on-drop` | `true` | la touche Q cache l'objet jusqu'à la prochaine connexion, rien ne tombe au sol ; `false` — impossible à jeter |
+| `hide-on-drop` | `true` | la touche Q cache l'objet, rien ne tombe au sol ; `false` — impossible à jeter |
+| `hidden-until` | `world-change` | quand l'objet caché revient : `world-change` — à chaque entrée sur une carte, `join` — seulement à la prochaine connexion (1.5.6) |
 | `left-click` | `true` | le clic gauche ouvre aussi |
 | `open-from-inventory` | `true` | un clic droit sur l'objet dans l'inventaire ouvre le menu (`movable: false` — tout clic) |
 | `replace-old-items` | `true` | remplace l'ancien objet ItemJoin dans cette case |
@@ -2930,7 +2931,7 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 <a id="editor-mines"></a>
 ### Mines et scieries : pas à pas (1.5.6)
 
-<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Une mine dans le hub avec un acheteur ; l'hologramme avec le niveau de chaque joueur" width="800"></a><br><sub>Une mine dans le hub avec un acheteur ; l'hologramme avec le niveau de chaque joueur</sub></p>
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Une mine avec un acheteur ; hologrammes de la mine et de la scierie avec le niveau de chaque joueur" width="800"></a><br><sub>Une mine avec un acheteur ; hologrammes de la mine et de la scierie avec le niveau de chaque joueur</sub></p>
 
 1. `/ibe editor` → « Mines et scieries » → « Prendre la hache ». Le clic gauche sur un bloc marque un coin, le clic droit le coin opposé. Les deux coins forment une boîte : tout ce qui est dedans devient la mine.
 2. Quand les deux coins sont marqués, le chat demande quoi mettre ici : cliquez [Mine ou scierie]. La même fenêtre est dans l'éditeur : « Nouvelle mine ».

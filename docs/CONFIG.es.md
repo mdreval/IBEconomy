@@ -1087,7 +1087,7 @@ Además: `treasury.collect.auction` (`true`) — el impuesto y las tarifas van a
 | `menu-items.give-on` | `[join, world-change, respawn]` | Cuándo se dan. |
 | `menu-items.held-slot / delay-ticks` | `-1 / 4` | Casilla a seleccionar (-1 — no); retraso. |
 | `menu-items.protect / left-click / open-from-inventory` | `true / true / true` | No se guarda en cofres; clic izq. también abre; clic derecho en el inventario abre. |
-| `menu-items.movable / hide-on-drop` | `true / true` | Se mueve por el propio inventario; Q lo oculta hasta la próxima entrada. |
+| `menu-items.movable / hide-on-drop / hidden-until` | `true / true / world-change` | Se mueve por el propio inventario; Q lo oculta y vuelve cada vez que se entra en un mapa (`join` — solo en la próxima conexión). |
 | `menu-items.replace-old-items / disabled-gamemodes` | `true / [SPECTATOR]` | Reemplazar objetos viejos de ItemJoin; modos sin objetos. |
 | `menu-items.items.<id>` | `hub, anarchy, survival, main` | worlds ("*" — los demás), except-worlds, slot, material, name, lore, glow, model-data, open (menú) o action, permission. |
 
