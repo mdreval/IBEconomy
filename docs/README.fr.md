@@ -64,6 +64,7 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 | **[Tous les hologrammes et leurs commandes](GUIDE.fr.md#all-holograms)** | `/ibholo create ...` |
 | **[Assistant de configuration (1.5.0)](GUIDE.fr.md#setup-wizard)** | Sept questions à la souris pour un nouveau serveur ; rien ne change avant « Terminé » |
 | **[Éditeur en jeu (1.5.0)](GUIDE.fr.md#editor)** | Prix, articles des marchands, kits, commandes payantes et fonctions à la souris, sans yml |
+| **[Placer et modifier tout sur place (1.5.6)](GUIDE.fr.md#editor-place)** | Hologrammes, boutons, villageois, statues, caisses, mines et immobilier à la souris : Maj+clic droit ouvre la fiche, une horloge annule l'erreur · [Comment les listes sont rangées](GUIDE.fr.md#editor-lists) · [Recettes prêtes](GUIDE.fr.md#editor-recipes) |
 | **[Commandes d'achat (1.5.0)](GUIDE.fr.md#orders)** | Les joueurs écrivent ce qu'il leur faut et à quel prix ; argent gelé, livraison partielle, objets dans `/mail` |
 | **[Bourse et historique des prix (1.5.0)](GUIDE.fr.md#market)** | Des prix vivants avec graphiques et limites ; à combien les objets se sont vraiment vendus aux enchères |
 | **[Boutiques : vitrine et recherche (1.5.0)](GUIDE.fr.md#player-shops)** | L'article flotte au-dessus du coffre ; `/findshop` trouve où c'est moins cher |
@@ -76,9 +77,17 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 ## Captures d'écran
 
 <details>
-<summary><b>Afficher 86 captures</b></summary>
+<summary><b>Afficher 94 captures</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" width="560"></a><br><sub>Le panneau du hub, un marchand dans son échoppe, la zone RTP (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" width="560"></a><br><sub>L'éditeur et Annuler : les dernières actions, un clic annule la dernière (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" width="560"></a><br><sub>Hologrammes, marchands, statues du top et caisses, rangés par sections (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" width="560"></a><br><sub>Tous les marchands et « À proximité » (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" width="560"></a><br><sub>La fiche d'un hologramme et celle d'un villageois (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>Podiums des plus riches et des clans ; tops et leurs prix (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>Une mine dans le hub avec un acheteur ; l'hologramme avec le niveau de chaque joueur (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>Une nouvelle maison à vendre et le panneau sur son mur (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Menus du hub, d'Anarchie et de Survie, choix du serveur (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Boutique par catégories : Survie, Anarchie, blocs, prix, spawners (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Équipement : armures, armes, outils, combat, potions, livres (1.5.4)</sub></td></tr>
@@ -512,6 +521,7 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | revenus de cette visite, du jour, avant la prime (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | mine : quand elle se recharge, % restant |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | niveaux du joueur, partout |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progression du niveau, arbres abattus et argent gagné ; pour une mine `zone_mine_…`, blocs minés. Partout |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | vendu aujourd'hui, limite, vente automatique active ? |
 | `%ibeco_buyer_level_<category>%` | niveau d'une catégorie : ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | pages du joueur sur cette carte ; maximum |

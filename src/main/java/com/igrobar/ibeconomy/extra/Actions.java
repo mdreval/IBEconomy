@@ -193,6 +193,9 @@ public final class Actions {
         String base = base(action);
         String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).trim() : "";
         String first = rest.contains(":") ? rest.substring(0, rest.indexOf(':')) : rest;
+        if ((base.equals("topkills") || base.equals("toponline")) && first.matches("(?i)day|week|wipe|all")) {
+            return base + ":" + first + ":" + map; // 1.5.6: период остаётся / the period stays
+        }
         return switch (base) {
             case "auction", "dmarket", "topkills", "toponline", "quests", "pass", "market", "orders", "achievements", "collections", "contracts", "privat-shop" -> base + ":" + map;
             case "shop" -> first.isEmpty() ? "shop:" + map : "shop:" + first + ":" + map;
@@ -403,6 +406,110 @@ public final class Actions {
         } catch (Exception exception) {
             plugin.getLogger().warning("connect " + target + ": " + exception.getMessage());
         }
+    }
+
+    /**
+     * 1.5.6: встать перед жителем или статуей лицом к ним; впереди стена — встать на их место.
+     * 1.5.6: stand in front of a villager or a statue, facing it; a wall in front — stand right there.
+     */
+    static void visit(IBEconomy plugin, Player player, org.bukkit.Location spot, double steps) {
+        plugin.tasks().location(spot, () -> {
+            double radians = Math.toRadians(spot.getYaw());
+            org.bukkit.Location to = spot.clone().add(-Math.sin(radians) * steps, 0, Math.cos(radians) * steps);
+            boolean free;
+            try {
+                free = to.getBlock().isPassable() && to.clone().add(0, 1, 0).getBlock().isPassable() && !to.clone().add(0, -1, 0).getBlock().isPassable();
+            } catch (RuntimeException exception) {
+                free = false;
+            }
+            org.bukkit.Location target = free ? to : spot.clone();
+            target.setYaw(free ? spot.getYaw() + 180f : spot.getYaw());
+            target.setPitch(0f);
+            target.subtract(0.5, 0, 0.5); // teleport() ставит в середину блока / teleport() centres the block
+            plugin.tasks().player(player, () -> teleport(player, target));
+        });
+    }
+
+    /**
+     * 1.5.6: место рядом с зоной или блоком: в gap блоках сбоку, на твёрдой земле, лицом к ней; ближе к высоте level. Негде — null.
+     * 1.5.6: a spot beside a zone or a block: gap blocks to the side, on solid ground, facing it; as close to the height level as possible. None — null.
+     */
+    static org.bukkit.Location besideSpot(org.bukkit.World world, int[] min, int[] max, int level, int gap) {
+        int middleX = Math.floorDiv(min[0] + max[0], 2);
+        int middleZ = Math.floorDiv(min[2] + max[2], 2);
+        int reach = Math.min(40, Math.max(12, max[1] - min[1] + 4));
+        for (int far = gap; far <= gap + 4; far += 2) {
+            org.bukkit.Location best = null;
+            int bestUp = Integer.MAX_VALUE;
+            // сначала середины сторон, потом к углам / the middles of the sides first, then towards the corners
+            for (int along = 0; along <= 24; along += 2) {
+                for (int side = 0; side < 8; side++) {
+                    int shift = side < 4 ? along : -along;
+                    boolean alongX = side % 4 < 2;
+                    int x = alongX ? middleX + shift : side % 4 == 2 ? max[0] + far : min[0] - far;
+                    int z = alongX ? side % 4 == 0 ? max[2] + far : min[2] - far : middleZ + shift;
+                    if (alongX ? x < min[0] || x > max[0] : z < min[2] || z > max[2]) {
+                        continue;
+                    }
+                    for (int step = 0; step <= reach * 2 && (step + 1) / 2 < bestUp; step++) {
+                        int up = step % 2 == 0 ? step / 2 : -(step + 1) / 2;
+                        if (standable(world, x, level + up, z)) {
+                            best = new org.bukkit.Location(world, x, level + up, z);
+                            bestUp = Math.abs(up);
+                            break;
+                        }
+                    }
+                }
+                if (bestUp <= 1) {
+                    break;
+                }
+            }
+            if (best != null) {
+                double toX = Math.max(min[0], Math.min(max[0], best.getX())) - best.getX();
+                double toZ = Math.max(min[2], Math.min(max[2], best.getZ())) - best.getZ();
+                best.setYaw((float) Math.toDegrees(Math.atan2(-toX, toZ)));
+                best.setPitch(10f);
+                return best;
+            }
+        }
+        return null;
+    }
+
+    /** Можно ли здесь стоять: два пустых блока, под ногами твёрдое, без лавы, воды и огня. / Whether one can stand here. */
+    static boolean standable(org.bukkit.World world, int x, int y, int z) {
+        if (y <= world.getMinHeight()) {
+            return false;
+        }
+        org.bukkit.block.Block feet = world.getBlockAt(x, y, z);
+        org.bukkit.block.Block head = world.getBlockAt(x, y + 1, z);
+        org.bukkit.block.Block floor = world.getBlockAt(x, y - 1, z);
+        if (!feet.isPassable() || !head.isPassable() || feet.isLiquid() || head.isLiquid() || floor.isPassable()) {
+            return false;
+        }
+        String under = floor.getType().name();
+        String in = feet.getType().name();
+        return !in.endsWith("FIRE") && !under.equals("MAGMA_BLOCK") && !under.equals("CACTUS") && !under.endsWith("CAMPFIRE") && !under.endsWith("_LEAVES");
+    }
+
+    /** 1.5.6: телепорт рядом с зоной; рядом негде встать — на её верх. / Teleport beside a zone; nowhere to stand — onto its top. */
+    static void beside(IBEconomy plugin, Player player, org.bukkit.World world, int[] min, int[] max, int level) {
+        org.bukkit.Location middle = new org.bukkit.Location(world, Math.floorDiv(min[0] + max[0], 2), Math.min(max[1] + 1, world.getMaxHeight() - 2), Math.floorDiv(min[2] + max[2], 2),
+                player.getLocation().getYaw(), 30f);
+        plugin.tasks().location(middle, () -> {
+            org.bukkit.Location spot = besideSpot(world, min, max, level, 2);
+            for (int up = 0; spot == null && up < 40; up++) {
+                if (standable(world, middle.getBlockX(), middle.getBlockY() + up, middle.getBlockZ())) {
+                    spot = middle.clone().add(0, up, 0);
+                }
+            }
+            org.bukkit.Location target = spot == null ? middle : spot;
+            plugin.tasks().player(player, () -> teleport(player, target));
+        });
+    }
+
+    /** Высота, у которой искать землю: дом от бедрока до неба — по поверхности, иначе у пола. / Where to look for the ground. */
+    static int ground(org.bukkit.World world, int[] min, int[] max) {
+        return max[1] - min[1] > 100 ? world.getHighestBlockYAt(Math.floorDiv(min[0] + max[0], 2), max[2] + 2) + 1 : min[1] + 1;
     }
 
     /** Телепорт, безопасный для Folia. / A Folia-safe teleport. */
@@ -653,7 +760,7 @@ public final class Actions {
                     suggest(plugin, player, buttons);
                 }
             }
-            case "realty" -> feature(plugin, player, extras.realty());
+            case "realty" -> feature(plugin, player, extras.realty(), rest.isEmpty() ? new String[0] : new String[] {"buy", rest}); // 1.5.6: realty:house-1
             case "privat-shop" -> feature(plugin, player, extras.privateBlocks(), rest.isEmpty() ? new String[] {"shop"} : new String[] {"shop", rest});
             case "toprewards" -> feature(plugin, player, extras.topRewards());
             case "bounty" -> {

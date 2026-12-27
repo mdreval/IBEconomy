@@ -25,6 +25,8 @@ def java_hash(text):
 
 
 jars = [jar for jar in glob.glob(os.path.join(sys.argv[1], "IBEconomy-*.jar")) if f"-{VERSION}.jar" not in jar]
+test_file = os.path.join(sys.argv[1], "test-texts.yml")
+tests = yaml.safe_load(open(test_file, encoding="utf-8")) if os.path.isfile(test_file) else {}
 out = ["# Не редактировать: хеши прежних текстов плагина (ci/lang-previous.py). / Do not edit: hashes of former plugin texts."]
 for name in sorted(os.listdir(LANG)):
     now = yaml.safe_load(open(os.path.join(LANG, name), encoding="utf-8"))
@@ -36,6 +38,11 @@ for name in sorted(os.listdir(LANG)):
             for key, text in yaml.safe_load(archive.read(f"lang/{name}")).items():
                 if key in now and isinstance(text, str) and text != now[key]:
                     old.setdefault(key, set()).add(java_hash(text))
+    # тексты пробных сборок, которых не было в релизах / texts of test builds that were never released
+    for key, texts in tests.get(name[:-4], {}).items():
+        for text in texts:
+            if key in now and text != now[key]:
+                old.setdefault(key, set()).add(java_hash(text))
     out.append(name[:-4] + ":")
     out += [f"  {key}: {sorted(hashes)}" for key, hashes in sorted(old.items())]
     print(name, len(old))

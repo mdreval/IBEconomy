@@ -1002,6 +1002,7 @@ public final class Auction extends Feature implements Listener {
             lore.add(this.plugin.lang().get(player, lot.bid && lot.bidder != null ? "ah-lore-own-bids" : (lot.bid ? "ah-lore-own-bid" : "ah-lore-own")));
         } else if (lot.bid) {
             lore.add(this.plugin.lang().get(player, "ah-lore-click-bid", "%price%", currency.format(this.nextBid(lot, currency))));
+            lore.add(this.plugin.lang().get(player, "ah-lore-bid-own"));
         } else {
             lore.add(this.plugin.lang().get(player, "ah-lore-click-buy"));
         }
@@ -1117,6 +1118,7 @@ public final class Auction extends Feature implements Listener {
             });
         }
         if (!inside) {
+            catLore.add(this.plugin.lang().get(player, "click-next-back"));
             menu.set(3, Menu.item(categoryIcon(view.category), this.plugin.lang().get(player, "ah-category"), colorAll(catLore)), click -> {
                 int at = CATEGORIES.indexOf(view.category);
                 view.category = CATEGORIES.get(Math.floorMod(at + (click.right() ? -1 : 1), CATEGORIES.size()));
@@ -1128,6 +1130,7 @@ public final class Auction extends Feature implements Listener {
         for (String sort : SORTS) {
             sortLore.add((sort.equals(view.sort) ? "&a▶ " : "&7  ") + this.plugin.lang().raw(this.plugin.lang().languageOf(player), "ah-sort-" + sort));
         }
+        sortLore.add(this.plugin.lang().get(player, "click-next-back"));
         menu.set(4, Menu.item(Material.COMPARATOR, this.plugin.lang().get(player, "ah-sort"), colorAll(sortLore)), click -> {
             int at = SORTS.indexOf(view.sort);
             view.sort = SORTS.get(Math.floorMod(at + (click.right() ? -1 : 1), SORTS.size()));

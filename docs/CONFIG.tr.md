@@ -575,6 +575,11 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `realty.sell-back-percent` | `50` | `/realty sell` bu yüzdeyi geri verir. |
 | `realty.warn-hours` | `24` | Kira bitmeden hatırlatma. |
 | `realty.confirm-menu` | `true` | Satın almaları menüde onayla. |
+| `realty.label.enabled` | `true` | Evlerin yanlarında "Satılık" yazıları. |
+| `realty.label.new-houses` | `true` | Yeni evlere konulsun mu. |
+| `realty.label.sides` | `[north, south, east, west]` | Hangi yönlerde. |
+| `realty.label.height` | `1.2` | Yazının altının yerden yüksekliği, blok. |
+| `realty.label.template` | `house` | `holograms-templates.yml` şablonu. |
 | `realty.cleanup.command-days` | `180` | Gün yazılmazsa `/realty cleanup`. |
 | `realty.cleanup.min-days` | `180` | Daha azı reddedilir (yarım yıl). |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4: ev aktif olmama yüzünden alındığında sahibine dönen fiyat yüzdesi (`0` — hiç). |
@@ -613,6 +618,7 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `mines.wand-item` | `GOLDEN_AXE` | Seçim baltası. |
 | `mines.auto-pickup` | `true` | Düşenler doğrudan kıranın envanterine gider; sığmayan yalnızca onun için yerde kalır. |
 | `mines.auto-pickup-exp` | `true` | Cevher deneyimi de doğrudan ona gider. |
+| `mines.open-in-regions` | `true` | Başka bir WorldGuard bölgesinin (hub, spawn) içindeki yeni maden, yalnızca madenin kendisinde blok kırdırır |
 
 `game/mines.yml` içinde her maden: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — zamanlayıcı yok), `reset-percent` (bu kadarı kazılınca doldur).
 
@@ -1217,6 +1223,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Öldürme ve süre: aç/kapat, komutlar, sayılmayan haritalar, sohbette kaç kişi, aynı kurban için dakika, aynı IP sayılsın mı, AFK dakikası. [→](GUIDE.tr.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Bu ödüller: aç/kapat, en az öldürme ve dakika, her dönem için para, hazineden mi, 1., 2., 3. ödülleri. [→](GUIDE.tr.md#activity-rewards) |
 | `traders.hologram` | `true` | Tüm satıcıların yazıları: `true` — her birinin kendi, `name` — yalnızca adlar, `none` — hiçbiri. [→](GUIDE.tr.md#labels) |
+| `quick-edit.enabled` | `true` | Hologram, köylü, heykel ya da kasaya Shift+sağ tık düzenleyici kartını açar (OP ya da `ibeconomy.quickedit`) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | İlerleme çubuğu: simgeler, renkler, uzunluk, yüzde. [→](GUIDE.tr.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Her sıfırlamadan önce sipariş, teklif, vadeli ve kelle ödülü paralarını iade et, eski çekleri iptal et. |
 

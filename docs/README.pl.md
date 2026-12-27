@@ -64,6 +64,7 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 | **[Wszystkie hologramy i ich komendy](GUIDE.pl.md#all-holograms)** | `/ibholo create ...` |
 | **[Kreator ustawień (1.5.0)](GUIDE.pl.md#setup-wizard)** | Siedem pytań myszką dla nowego serwera; do „Gotowe” nic się nie zmienia |
 | **[Edytor w grze (1.5.0)](GUIDE.pl.md#editor)** | Ceny, towary handlarzy, zestawy, płatne komendy i funkcje myszką, bez yml |
+| **[Stawianie i zmienianie wszystkiego na miejscu (1.5.6)](GUIDE.pl.md#editor-place)** | Hologramy, przyciski, wieśniacy, posągi, skrzynki, kopalnie i nieruchomości myszką: Shift+prawy klik otwiera kartę, zegar cofa pomyłkę · [Jak ułożone są listy](GUIDE.pl.md#editor-lists) · [Gotowe przepisy](GUIDE.pl.md#editor-recipes) |
 | **[Zlecenia kupna (1.5.0)](GUIDE.pl.md#orders)** | Gracze piszą, czego i za ile potrzebują; pieniądze zamrożone, dostawa częściami, rzeczy w `/mail` |
 | **[Giełda i historia cen (1.5.0)](GUIDE.pl.md#market)** | Żywe ceny z wykresami i limitami; za ile przedmioty naprawdę schodziły na aukcji |
 | **[Sklepy graczy: witryna i wyszukiwanie (1.5.0)](GUIDE.pl.md#player-shops)** | Towar unosi się nad skrzynią sklepu; `/findshop` szuka, gdzie taniej |
@@ -76,9 +77,17 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 ## Zrzuty ekranu
 
 <details>
-<summary><b>Pokaż 86 zrzutów ekranu</b></summary>
+<summary><b>Pokaż 94 zrzuty ekranu</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" width="560"></a><br><sub>Tablica huba, handlarz na straganie, strefa RTP (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" width="560"></a><br><sub>Edytor i Cofnij: ostatnie działania, jeden klik cofa ostatnie (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" width="560"></a><br><sub>Hologramy, handlarze, posągi topu i skrzynki ułożone działami (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" width="560"></a><br><sub>Wszyscy handlarze i „Co jest obok” (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" width="560"></a><br><sub>Karta hologramu i karta wieśniaka (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>Podia najbogatszych i klanów; topy i nagrody za nie (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>Kopalnia w hubie ze skupem; hologram z poziomem samego gracza (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>Nowy dom na sprzedaż i napis na jego ścianie (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Menu huba, Anarchii i Survivalu, wybór serwera (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Sklep według kategorii: Survival, Anarchia, bloki, ceny, spawnery (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Ekwipunek: zbroje, broń, narzędzia, walka, mikstury, księgi (1.5.4)</sub></td></tr>
@@ -512,6 +521,7 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | dochód z tej wizyty, dzisiaj, do premii (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | kopalnia: kiedy odnowi się, ile % zostało |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | poziomy gracza, wszędzie |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | postęp poziomu, ścięte drzewa i zarobek; dla kopalni `zone_mine_…`, wykopane bloki. Wszędzie |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sprzedano dziś, limit, czy autosprzedaż działa |
 | `%ibeco_buyer_level_<category>%` | poziom kategorii: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | strony gracza na tej mapie; maksimum |

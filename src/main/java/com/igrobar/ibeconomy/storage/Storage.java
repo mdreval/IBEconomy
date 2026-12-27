@@ -1382,6 +1382,23 @@ public final class Storage implements AutoCloseable {
     }
 
     /** Изменить сумму, доп. данные и срок; expectedAmount защищает от гонки. / Update amount, extra and time. */
+    /** 1.5.6: переписать запись целиком (и валюту), если её никто не менял: extra ещё прежний. / Rewrite a record (currency too) if nobody changed it. */
+    public boolean rewriteRecord(long id, String expectedExtra, String group, String currency, BigDecimal amount, String extra, long until) throws SQLException {
+        return this.database.with(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("UPDATE " + this.p + "records SET wgroup = ?, currency = ?, amount = ?, extra = ?, until_time = ? "
+                    + "WHERE id = ? AND extra = ?")) {
+                statement.setString(1, group);
+                statement.setString(2, currency);
+                statement.setBigDecimal(3, amount);
+                statement.setString(4, cut(extra, 255));
+                statement.setLong(5, until);
+                statement.setLong(6, id);
+                statement.setString(7, expectedExtra);
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
     public boolean updateRecord(long id, BigDecimal expectedAmount, BigDecimal amount, String extra, long until) throws SQLException {
         return this.database.with(connection -> {
             try (PreparedStatement statement = connection.prepareStatement("UPDATE " + this.p + "records SET amount = ?, extra = ?, until_time = ? "

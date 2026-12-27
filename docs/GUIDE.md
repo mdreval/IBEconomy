@@ -468,6 +468,8 @@ On by default. Money per mob and per ore, paid once a minute as one history line
 
 A box that refills with ore by itself, for example in the Anarchy hub. Admins only (`ibeconomy.mine.admin`).
 
+**Easier with the mouse (1.5.6):** `/ibe editor`, also inside a protected hub. [Step by step](#editor-mines)
+
 **1. Select the area** — any way you like:
 
 | Way | How |
@@ -664,6 +666,8 @@ private-blocks:
 ## 7. Region shop
 
 > Needs **WorldGuard 7** (WorldEdit for the selection).
+
+**Easier with the mouse (1.5.6):** mark the house with an axe and choose the price in the editor, no WorldGuard commands needed. [Step by step](#editor-realty)
 
 Sell or rent prepared regions (houses) for the money of their map:
 
@@ -1011,7 +1015,9 @@ Every template has a gradient title, a separator, a spinning item above it, a ba
 /ibholo text old add &7Online: &a%ibeco_online%           # players online in total
 /ibholo set old background #A0202020                     # colour (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — one background, lines — a strip per line, none — none
-/ibholo set old line-spacing 0.2                         # the gap between strips (lines mode), in parts of a line
+/ibholo set old line-spacing 0.2                         # a clear stripe between the lines (lines mode); 0.1 — touching
+/ibholo set old hint off                                # without the "Click to open" line, the click works (1.5.6)
+/ibholo set old two-sided on                            # a still hologram readable from both sides (1.5.6)
 /ibholo set old padding-top 0.5                          # fractions work: 0.3, 0.5, 1.5 (padding-bottom too)
 ```
 
@@ -1044,7 +1050,7 @@ All animations off: `holograms.animations: false`. Texts, colours, icons and you
 
 Right click opens a menu: the `top` hologram opens the top, `lottery` — a ticket, `daily` — the reward. Any hologram: `/ibholo set <name> click <action>`; a separate button: `/ibholo create button <action>`. A top opens the top of the map it shows (the Anarchy top in the hub opens the Anarchy top). Exchange, goal, lottery, insurance and bounty clicks also send chat buttons that put the command into the chat line — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — the player finishes it and presses Enter.
 
-Actions: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<player command>`, `console:<console command with %player%>`. The same actions open menus from other plugins' NPCs: `ibe open %player% <action>`.
+Actions: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<player command>`, `console:<console command with %player%>`. The same actions open menus from other plugins' NPCs: `ibe open %player% <action>`.
 
 > [!NOTE]
 > Bedrock players (Geyser) may not be able to click holograms — put a [trader](#traders) next to it as a backup.
@@ -2741,12 +2747,29 @@ After a fresh install admins see a hint about the wizard when they join. You can
 <a id="editor"></a>
 ## 30. In-game editor: `/ibe editor`
 
+<p align="center"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" alt="The editor and Undo: the last steps, one click takes the last one back" width="800"></a><br><sub>The editor and Undo: the last steps, one click takes the last one back</sub></p>
+
 Prices, goods and kits **with the mouse, without opening yml files**. The changes work at once, comments in the files stay. There is also a button in `/ibmenu admin`. Needs `ibeconomy.admin`.
+
+**The quick way** (1.5.6). Look at a hologram, a villager, a statue or a case, hold **Shift** and right-click: its card opens at once. Always the right button, with anything in hand: holograms, buttons, villagers, statues, cases and house labels. Delete something this way and the window simply closes. Only OP and those with `ibeconomy.quickedit` can do it; players see no change. Off switch: `config.yml` → `quick-edit.enabled: false`.
 
 | Section | What you can do |
 |---|---|
 | Sale prices | Every item of the game with a search. Click — new price, right-click — don't buy, Shift+right-click — remove the line. The map button switches between "all maps" and one map's own prices |
-| Trader goods | Preset shops and traders with their own goods: buy and sell price, pieces, stock, restock, limit per player, permission. "Add the item in your hand" sets a price of twice `/sell` at once |
+| Trader goods | Preset shops and traders with their own goods: buy and sell price, pieces, stock, restock, limit per player, permission. "Add the item in your hand" sets a price of twice `/sell` at once. The villagers themselves are in "All traders" |
+| All traders (1.5.6) | Every placed trader and helper: map, coordinates and distance, the nearest first. Click — the card: teleport, move here, name, mob, shop, delete. The lime button at the top places a new one. Permission `ibeconomy.trader.admin` |
+| Holograms (1.5.6) | Every hologram with its map, coordinates and the distance to you, the nearest first. Click — open: teleport to it, Shift+click — move it here or delete it. The same list: `/ibholo menu`; in `/ibholo list` every line has a [✖ delete] button. Permission `ibeconomy.holo` |
+| Top statues (1.5.6) | Every statue with its place in the top, map, coordinates and distance. Click — open: teleport to it, Shift+click — delete this one or the whole podium. Permission `ibeconomy.statues.admin`. Can also be moved here: Shift+left click — the whole podium, Shift+right click — one statue |
+| Place a hologram or a button (1.5.6) | Every ready hologram, then every button (another frame colour, button icon). Stand in the right place and press Shift+left click — it appears above you, the name is made up by itself: `top-1`, `top-2`. They stand by sections, each on a new row with an icon on the left: money tops, kills and playtime, clans, quests, mines, shops, auction, economy, casino, signs and RTP. The map button at the top chooses whose map to show: left click — next, right click — previous. Hover to read what each one does |
+| Place a trader (1.5.6) | Every ready trader and helper. Stand in the right place, look where the villager should look, Shift+left click. The name is made up by itself: `farmer-1`, `farmer-2`. Hover to read what each one does |
+| Place top statues (1.5.6) | A podium of three (1st, 2nd, 3rd place): the richest players in each currency, clans by level, money, kills and war wins. Stand in the right place, look where the statues should look: Shift+left click — figures, Shift+right click — big heads. The map button at the top chooses whose top to show |
+| Change a hologram (1.5.6) | Every button and what it does: [the hologram card](#editor-holo), [own lines and styles](#editor-lines), [recipes](#editor-recipes) |
+| Change a villager (1.5.6) | Every button and what it does: [the villager card](#editor-villager) |
+| Cases on the map and Place a case (1.5.6) | Look at a chest or any block, open Place a case, Shift+left click — the block becomes the case, the name is made up by itself: `donate-1`. In the list of placed ones: teleport, another case, the map whose money it uses, move to another block, remove. Permission `ibeconomy.case.admin` |
+| Mines and sawmills (1.5.6) | Take the axe, mark two corners, New mine → a ready mix, a copy of your build or a sawmill, Shift+left click. Then with clicks: refill now, the timer, the percent dug out, ores and their shares (click a block in your inventory to add it), delete. Permission `ibeconomy.mine.admin` |
+| Realty (1.5.6) | Mark two corners with the axe, choose sale or rent, the price and the currency. The list of all houses with a teleport, the owner, price and priority: [step by step](#editor-realty) |
+| What is nearby (1.5.6) | Everything within 15, 30, 60 or 120 blocks of you in one list: holograms, traders, statues, cases, mines. A click opens the one you need |
+| Undo (1.5.6) | The clock at the top: brings back what was deleted, moved, changed or placed — by mouse or by commands. Up to 30 last actions, each admin has an own list, kept until the server restarts. After a deletion there is also a [↩ Bring back] button in the chat, the same as `/ibe editor undo`. What it does not bring back: blocks replaced by a new mine and edits of a shop's goods. Where a right-click removes something (a subtitle, a price, a permission, the item above a hologram), one more right-click brings it back |
 | Kits | Click an item in your inventory — it is added to the kit with its enchantments and name, you keep it. On a kit item: click +1, right-click −1, Shift+click — a number, Shift+right-click — remove. Or take your whole inventory with armour. Price, cooldown, permission, “on join”, “separately on every map” |
 | Cases | Prizes, chances and rarity, own prizes for every map, the price and the key — [button by button](#case-editor) |
 | Contracts | Create, start now, save as a preset, stop — [details](#contracts) |
@@ -2760,6 +2783,220 @@ Prices, goods and kits **with the mouse, without opening yml files**. The change
 **Example: a VIP kit in a minute.** Put on the armour and take the items → `/ibe editor` → Kits → New kit → type `vip` → Shift+click "Take my whole inventory" → permission `group.vip` → cooldown `24`. Players claim it with `/ibkit vip`. Enchantments and names are kept.
 
 When the plugin asks for a number, type it in chat; `cancel` leaves everything as it was.
+
+<a id="editor-place"></a>
+### Place it: step by step (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" alt="Holograms, traders, top statues and cases to place, sorted into sections" width="800"></a><br><sub>Holograms, traders, top statues and cases to place, sorted into sections</sub></p>
+
+1. Type `/ibe editor` and choose what to place: a hologram or a button, a trader, a top statue, a case.
+2. Point at an icon and read what it does. The map button on top chooses whose money and tops it shows; handy in the hub.
+3. Stand where it should be. A villager or a statue looks where you look; for a case, look at a chest or any block first.
+4. **Shift+left click** the icon. It appears at once, its name is made up by itself: `top-1`, `farmer-1`.
+5. Now look at it, hold **Shift** and right-click: its card opens. Wrong place? The card has "Move it here" and "Teleport".
+6. Made a mistake? "Undo", the clock on top of the editor, brings it back.
+
+<a id="editor-lists"></a>
+### How the lists are arranged (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" alt="All traders and &quot;What is nearby&quot;" width="800"></a><br><sub>All traders and "What is nearby"</sub></p>
+
+- Every section starts on a new row. The icon at the left edge is its name: point at it. A long section goes on in the next row with the same icon; the arrows at the bottom turn the page.
+- Tops for a day, a week and all time stand side by side.
+- On top of "Holograms to place": the name tag shows holograms, the wooden button shows buttons, the map chooses whose money and tops the new hologram will show.
+- "Holograms" are the ones already placed. The hopper on top switches the order: "nearest first" or "by sections".
+- "Top statues": the 1st, 2nd and 3rd place of one podium go together, and it says which top it is.
+- "All traders" and "What is nearby" show the nearest first. The compass on top of "What is nearby" changes the distance: 15, 30, 60 or 120 blocks.
+- Point at any icon and read what it does and its short name for commands, for example `online-top-week`.
+
+**Holograms**
+
+| Section | What is in it |
+|---|---|
+| Money tops | The richest `top` · Earned today `day` · Earned this week `week` · Money top: 3 pages `tops` · Prizes of the money top `toprewards` · Hall of fame `halloffame` · Hall of fame: whole server `halloffame-server` |
+| Kills and playtime | Kills top: 3 pages `kills-top` · Bounties `bounties` · Playtime top: 3 pages `online-top` · Playtime top: today `online-top-day` · Playtime top: week `online-top-week` · Playtime top: all time `online-top-all` · Rewards for the tops `awards` |
+| Clans | Clans: by level `clans-top` · Clans: the richest `clans-money` · Clans: by kills `clans-kills` · Clans: by war wins `clans-wins` · Clan wars now `clan-wars` · Clans: last season's best `clans-fame` |
+| Quests and rewards | Daily reward `daily` · Quests `quests` · Best players in quests `quests-top` · Season pass `pass` · Contracts `contracts` · Achievements top `achievements` |
+| Mines and sawmills | Mine `mine` · Mine with player's level `mine-level` · Sawmill `sawmill` |
+| Donation shops | Donation shop `shop` · VIP shop `shop-vip` · Legend shop `shop-legend` · Shop for everyone `shop-mixed` |
+| Auction and market | Auction `auction` · Best sellers of the auction `auction-top` · Live auction `liveauction` · Market prices `market` · Buy orders `orders` · Donation market `dmarket` |
+| Economy and realty | Your money `balance` · Economy of the map `economy` · Treasury `treasury` · Exchange rates `exchange` · Houses for sale `realty` · Server goal `goal` · Economy event `eco-event` |
+| Casino and lottery | Casino: best players `casino` · Coinflip `coinflip` · Jackpot `jackpot` · Crash `crash` · Roulette `roulette` · Lottery `lottery` |
+| Signs, portals, RTP | Random teleport (RTP) `rtp` · Hub sign `world-hub` · Portal: Survival `world-survival` · Portal: Anarchy `world-anarchy` · Welcome `welcome` · Info board `info` · Countdown to an event `event` |
+| Your own | Your own hologram `custom` |
+
+**Buttons**
+
+| Section | What is in it |
+|---|---|
+| Money and bank | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `sell` · `sellchest` · `buyer` |
+| Shops | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `stickers` · `smith` · `drinks` · `realty` |
+| Auction and market | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` |
+| Tops and statistics | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
+| Quests and rewards | `daily` · `quests` · `pass` · `contracts` · `achievements` · `collections` · `goals` · `events` · `boosters` · `bounty` · `referral` · `vote` |
+| Jobs | `jobs` · `job` |
+| Cases | `case` |
+| Casino and lottery | `casino` · `lottery` |
+| Menus and teleports | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` |
+| Traders' shops | `trader` |
+| Your own | `command` · `console` |
+
+**Traders**
+
+| Section | What is in it |
+|---|---|
+| Shops with goods | Ore buyer `ore-buyer` · Farmer `farmer` · Fisherman `fisher` · Hunter `hunter` · Lumberjack `lumberjack` · Blacksmith `blacksmith` · Builder `builder` · Home goods `home-goods` |
+| Open a menu | Banker `banker` · Money changer `exchanger` · Realtor `realtor` · Private blocks `privat-seller` · Lottery `lottery` · Croupier `croupier` · Coin merchant `coin-merchant` · Auctioneer `auctioneer` · Postman `postman` · Quest giver `quest-giver` · Season pass `pass-keeper` · Herald `event-herald` · Donation shop `shop-clerk` · Case keeper `case-keeper` · Buyer `buyer` · Resource buyer `resource-buyer` · Storekeeper `storekeeper` · Smith `enchanter-smith` · Bartender `bartender` · Bounty hunter `bounty-hunter` · Insurance agent `insurance-agent` · Daily gift `daily-gift` |
+| Give quests | Miner Gleb `quest-miner` · Forester Yefim `quest-forester` · Farmer Marfa `quest-farmer` · Fisher Nazar `quest-fisher` · Hunter Zakhar `quest-hunter` |
+| Take on for a job | Job centre `job-center` · Forester `job-woodcutter` · Mine foreman `job-miner` · Farm owner `job-farmer` · Gamekeeper `job-hunter` · Old fisherman `job-fisher` · Foreman `job-builder` · Digging master `job-terraformer` · Forge master `job-weaponsmith` · Old mage `job-enchanter` |
+
+<a id="editor-holo"></a>
+### The hologram card: every button (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" alt="The hologram card and the villager card" width="800"></a><br><sub>The hologram card and the villager card</sub></p>
+
+Buttons are holograms too, so they have the same card. Click changes a value forward, right click changes it back.
+
+| Button | What it does |
+|---|---|
+| Text | Change the title, add, edit, move and delete lines. In a top the lines go under the title. Click — open |
+| Rows in the top | How many places to show, 1 to 30. Only for tops and lists. Click — more, right click — less |
+| Size | The whole hologram bigger or smaller, 0.3 to 5. Usually 1. Click — more, right click — less |
+| Map | Whose money and tops to show. Click — next, right click — previous |
+| Currency | For money tops: which currency to show. Click — next, right click — previous |
+| Item above | Click an item in your inventory — it will float above the text. Click — as in the template; Right click — no item; Right click once more — bring it back |
+| On click | What opens when a player clicks the hologram. Click — choose from a list; Right click — as in the template; Shift+right click — nothing; Right click once more — bring it back |
+| The button opens | What happens when a player clicks it. Click — choose from a list |
+| Looks | Turns to the player, stands still or looks north, south, east or west. Fixed — looks at where you stand now. Click — next, right click — previous; Shift+click — stand still at once |
+| Text on both sides | A still hologram can't be seen from behind. Turn it on: the text reads correctly from the back too. Click — switch |
+| Title style | Shimmer, gradient, wave, rainbow or none. Works for a ready title and for your own. Click — choose from a list |
+| Background colour | Dark, blue, red, green, purple or none. Click — next, right click — previous |
+| Background kind | Solid — one background under all the text. By lines — every line has its own strip, as wide as its text. Personal holograms can only have a solid one. Click — next, right click — previous |
+| Gap between lines | A clear stripe between the lines, in parts of a line. 0.1–0.2 looks best. Click — next, right click — previous |
+| Side padding | Empty background left and right of the text, in pixels. Click — next, right click — previous |
+| Top padding | Raises the background above the text, in lines. 0.3 covers the marks of tall letters such as Ä, É, Ü. Click — next, right click — previous |
+| Bottom padding | Continues the background below the text, in lines. Click — next, right click — previous |
+| The item moves | What the item above the text does. Click — next, right click — previous |
+| Running text | Shimmering titles and other text animation. Click — switch |
+| "Click" hint | The line "Click to open" at the bottom. The click itself keeps working. Click — switch |
+| Time of the event | What the countdown runs to. Click — write in the chat |
+| Shows | Which mine or server goal. Click — next, right click — previous |
+| Move it here | It will stand where you are now. Shift+click — move |
+| Delete the hologram | Disappears from the map. Can be brought back with Undo. Shift+click — delete |
+| Undo | Holograms, traders, statues, cases, mines. Kept until the server restarts. Click — undo the last one |
+
+<a id="editor-lines"></a>
+### Own lines, colours and styles (1.5.6)
+
+- Open the card → "Text". "Add a line" adds a line: type it in the chat. The line you added can be edited, moved up and deleted, the tip on it says how.
+- **Colours** are written in the text: `&aGreen`, `&c&lRed bold`, `&#FF8800Orange`. The format goes after the colour: `&e&l`, not `&l&e`.
+- **Several lines at once:** `First line\nSecond line`.
+- **A style for one line:** right-click it and choose: plain white, gold, ice, fire, rainbow, the red pulse of Anarchy and others. Every line has its own.
+- A line shows either your colours or a style. Type a new text with colours, and the colours win.
+- The title is the first line, its style is "Title style".
+
+<a id="editor-villager"></a>
+### The villager card: every button (1.5.6)
+
+The background, padding, size and direction buttons work the same as in the hologram card.
+
+| Button | What it does |
+|---|---|
+| Name | A ready name is translated for every player, your own is the same in every language. Click — write in the chat |
+| Under the name | The line under the name above the head. Click — write in the chat; Right click — remove; Right click once more — bring it back |
+| Mob | A villager, a piglin, a fox — any mob. Click — choose from a list |
+| Profession | Only the clothes, the goods stay the same. Click — choose from a list |
+| Clothes from | Plains, desert, jungle, snow and others. Click — next, right click — previous |
+| Baby | A small villager or mob. Click — switch |
+| Looks at players | Turns its head to the nearest player. Click — switch |
+| Above the head | The whole label; the name only, with its shimmer and background; the game's own nametag (one colour, no background) or nothing. Click — next, right click — previous |
+| Hint "click" | The last line above the head. Click — switch |
+| Name style | Shimmer, gradient, wave, rainbow or none. Works for a ready name and for your own. Click — choose from a list |
+| Opens | What happens when a player clicks the villager. Click — choose from a list |
+| Move it here | It will stand where you are now. Shift+click — move |
+| Undo | Holograms, traders, statues, cases, mines. Kept until the server restarts. Click — undo the last one |
+
+<a id="editor-recipes"></a>
+### Ready recipes (1.5.6)
+
+- **A sign in the middle of a square, readable from both sides.** "Looks" → north → "Text on both sides" → on.
+- **A rules board.** Place the `info` hologram → "Text" → write the title and the lines, for example `&eNo griefing\n&eBe polite` → right-click a line to give it a style.
+- **Only a pretty name above a villager.** Villager card → "Above the head" → click until it says "the name only, styled" → "Name style".
+- **A strip under every line with a gap between them.** "Background kind" → by lines → "Gap between lines" → 0.1 or 0.2 → "Side padding" → 4.
+- **Letters stick out of the background, or the text touches its edges.** "Top padding" → 0.3, "Side padding" → 8.
+- **No "Click to open" line.** the "Click" hint button → off. The click still works.
+- **Three playtime tops side by side.** Place `online-top-day`, `online-top-week` and `online-top-all`.
+- **A mine with a buyer next to it.** The axe → two corners → [Mine or sawmill] → a mix, Shift+left click. Stand where the sign should be: the card of the mine → "Place a hologram". Then stand beside the mine: "Place a trader" → "Resource buyer". Players dig and sell on the spot.
+- **A square with tops.** Place `top`, `kills-top`, `online-top`, and `awards` between them: it shows what the first places get. In each card "Looks" → the side it should face. Then "Place top statues": a podium in front of each board.
+- **A random teleport zone.** Stand above the pit or by the portal and place `rtp`. It is a sign only: the teleport itself is done by your RTP plugin.
+- **A top of another map in the hub.** "Place a hologram or a button" → the map on top → choose the map → Shift+left click. The hologram stands in the hub and shows the money and tops of the map you chose.
+- **Find a hologram you lost.** "Holograms" → the hopper → "by sections" → click it → "Teleport to it".
+
+<p align="center"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" alt="Podiums of the richest and of clans; tops with the prizes for them" width="800"></a><br><sub>Podiums of the richest and of clans; tops with the prizes for them</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" alt="The hub sign, a trader in a stall, the RTP zone" width="800"></a><br><sub>The hub sign, a trader in a stall, the RTP zone</sub></p>
+
+<a id="editor-mines"></a>
+### Mines and sawmills: step by step (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="A mine in the hub with a buyer; the hologram with the player's own level" width="800"></a><br><sub>A mine in the hub with a buyer; the hologram with the player's own level</sub></p>
+
+1. `/ibe editor` → "Mines and sawmills" → "Get the axe". Left click a block marks one corner, right click the opposite one. The two corners are a box: everything between them becomes the mine.
+2. Once both corners are marked, the chat asks what goes here: press [Mine or sawmill]. The same window is in the editor: "New mine".
+3. Point at a mix and read what is in it. **Shift+left click** creates the mine, the name is made up by itself: `mine-1`.
+4. You built the mine by hand? Choose the copy: every block is remembered and put back exactly as it was.
+5. For a sawmill mark the place **with the trees already standing** and choose the forest. The plugin finds the trees itself.
+6. The list shows every mine and sawmill, how many blocks away it is and how much is left. The "Show" button leaves only mines or only sawmills. Click one to open its card.
+7. The teleport puts you on solid ground 2 blocks beside it, facing it.
+
+**The hub or spawn is protected with WorldGuard?** Nothing to set up by hand. A mine placed inside another region opens only itself: players can break blocks in the mine, but not place them, and everything around stays protected. The plugin makes its own region `ibe-mine-<name>` with a priority above the one around. A mine that already stood there and did not work: open its card and turn on "Works inside a claim". A sawmill works in any claim by itself. Don't want it: `mines.open-in-regions: false` in `config.yml`.
+
+| Button | What it does |
+|---|---|
+| Refill now | Puts all the ore back, players inside are lifted to the top. |
+| Place a hologram (1.5.6) | Shift+left click — a hologram of this mine appears where you stand: ore left, the timer and the player's own level. Shift+right click — the same without the level. A sawmill's card has this button too |
+| Refills every, min | 0 — never by time. Click — +5, right click — −5; With Shift — by 1 |
+| Refills when dug out | Together with the timer: whichever comes first. 0 — only by the timer. Click — +5, right click — −5; With Shift — by 1 |
+| Ores and blocks | What the mine is made of and how much of each. Click — open |
+| Remember the build again | Changed the mine by hand — let the plugin remember it as it is now. Shift+click |
+| Works inside a claim | On — players may break blocks in this mine even if the hub or spawn is protected. Placing is forbidden, around it nothing changes. Click — switch |
+| Priority | It must be higher than the region around. Click — +5, right click — −5; With Shift — by 1 |
+| Delete the mine | The blocks stay, it just stops refilling. Can be brought back with Undo. Shift+click — delete |
+
+<a id="editor-realty"></a>
+### Realty: sale and rent with the mouse (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" alt="A new house for sale and the label on its side" width="800"></a><br><sub>A new house for sale and the label on its side</sub></p>
+
+1. You need the WorldGuard 7 plugin: it protects the house and lets only the buyer build there.
+2. Take the axe and mark two opposite corners of the house. For a flat mark it from floor to ceiling; for a plot two corners on the ground are enough, then set "Height" to "from the bottom to the sky".
+3. In the chat press [Realty], or `/ibe editor` → "Create realty".
+4. Choose sale or rent. For rent also set the number of days: the price is for all of them at once.
+5. Choose the currency: dollars, rubies or any other you have. Each currency has its own price here, so 10,000 dollars never turn into 10,000 rubies.
+6. Set the price with the red and green buttons. "Price step" is how much one click adds: 1, 5, 10, 50, 100, 500, 1000 and so on. Shift+click makes ten steps. Or click the price and type any number.
+7. Press the green block to create. Players see the house in `/realty` at once and buy it there.
+8. To change it later: `/ibe editor` → "Realty" → the house. Players see the old price until you press "Save".
+
+- **"For sale" on every side.** A new house gets four labels by itself: in the middle of each side, facing out, at the height of the second block, with the name and the price. If a neighbour's wall is in the way, the label moves aside. A player's click buys or rents, an admin's Shift+right click opens the card. While the house is taken, there are no labels. One house: "Labels on the sides" in its card; all at once: the sign on top of the list. Houses listed before 1.5.6 get no labels until you turn them on. Sides, height and look: `config.yml` → `realty.label`, the template `house` in `holograms-templates.yml`.
+- **Inside another claim** (the hub, a town, someone's private). With priority 0 it is not placed there: the window shows which region is in the way and what number is enough. Raise "Priority" and it stands right inside. One click is 5, with Shift 1.
+- **Flats in a building.** The building can stay a plain protected region with priority 25, it doesn't have to be for sale. Mark one flat from floor to ceiling, set the priority to 30 and create it, then the next one: the price, the currency and the priority stay. The buyer builds only in his flat.
+- **Someone has bought it.** The price of a house bought for good no longer changes. "Take back from" makes it free again; the money is not returned by itself.
+- **Deleting** also removes the WorldGuard region that the editor made. The blocks stay, your own regions stay too. "Undo" brings everything back.
+
+| Button | What it does |
+|---|---|
+| Sale or rent | Sale — bought once, for good. Rent — paid for a number of days, then free again. Click — switch |
+| Currency | Every currency has its own price here. Click — next, right click — previous |
+| Price | Change it with the buttons on both sides or type your own number. Click — write in the chat |
+| Price step | How much one click adds or takes: 1, 5, 10, 50, 100, 500, 1000, 5000… Click — more, right click — less |
+| Rent for | The price is for all these days at once. A player can extend the rent. Click — +1, right click — −1; With Shift — by 7 |
+| Priority | Which region wins when they overlap: the bigger number does. Click — +5, right click — −5; With Shift — by 1 |
+| Height | As marked — for a flat or a floor. From the bottom to the sky — for a plot: it's enough to mark two corners on the ground. Click — switch |
+| Name | Players see it in the list. Picked by itself, or write your own. Click — write in the chat |
+| Labels on the sides | "For sale" and the price in the middle of every side, facing out. A click buys. Taken — they go, free again — they are back. Click — switch |
+| Take back from | The house is free again. The money is not returned: give it yourself if you need to — /eco give. Shift+click |
+| Save | Until you press it, players see the old price and terms. |
+| Delete | The listing and its WorldGuard region go, the blocks stay. Undo brings everything back. Shift+click — delete |
 
 <a id="orders"></a>
 ## 31. Buy orders: `/orders`
@@ -3737,7 +3974,8 @@ Any label can be changed or hidden, even above an NPC placed long ago. Everythin
 
 ```
 /ibtrader holo miner off                      # nothing above the NPC
-/ibtrader holo miner name                     # only the name
+/ibtrader holo miner title                    # the name only, with shimmer and background (1.5.6)
+/ibtrader holo miner name                     # the plain game nametag (one colour)
 /ibtrader holo miner height 0.5               # higher (a minus — lower)
 /ibtrader holo miner scale 1.3                # bigger
 /ibtrader holo miner background #A0103010     # own background; none — without it
@@ -4065,6 +4303,16 @@ The Heart is a lodestone block with protected land around it, from bedrock to th
 - **Running label** above the base: 150 clan rubies, bought once in `/clan tag`.
 
 <a id="clan-shield"></a>
+**The label above the base** (1.5.6). Open the menu with a click on the Heart or `/clan base`; the bottom row sets up the label. Only those who may manage the base see it.
+
+1. Click the sign: it goes through the lines, "Line 2 of 4". Right click — back.
+2. The dye next to it shows or hides that line.
+3. The purple dye changes its style: usual, white or 13 shimmers.
+4. The emerald adds your own line: type the text in the chat. The book changes it, Shift+right click deletes it.
+5. The compass turns the label: at the player, north, south, east or west. The map next to the edge shows the text on both sides, so it reads correctly from behind too.
+
+The first line, the tag and the name, is always shown. Only its running colours can be turned off, if the clan bought them. The admin sets the limits in `clans/clans.yml` → `base.label`: `own-lines` (how many own lines), `line-length`, `can-hide` (what may be hidden), `styles`, `can-turn`.
+
 ### Shield: in parts or strict
 
 The shield is bought in `/clan base` with bank money: left click 1 hour, right click 6, Shift+click everything left. It can't be bought during a raid. The admin chooses the mode in `clans/clans.yml`:
@@ -4334,6 +4582,12 @@ Replace the words in `<...>` with your own.
 | `/ibholo create eco-event` | the running or next economy event (click — the event list) |
 | `/ibholo create kills-top` | a map's top kills: all time, week, day (in the hub give a map) |
 | `/ibholo create online-top` | a map's top playtime: all time, week, day (in the hub give a map) |
+| `/ibholo create sawmill` (1.5.6) | a sawmill: every player sees their own level, trees cut and earnings |
+| `/ibholo create mine-level dig` (1.5.6) | a mine with the player's own level (`dig` — the mine's name) |
+| `/ibholo create rtp` (1.5.6) | a sign for a random teleport zone: a pit, a portal |
+| `/ibholo create online-top-day` (1.5.6) | a map's top playtime today only, no switching |
+| `/ibholo create online-top-week` (1.5.6) | a map's top playtime this week only, no switching |
+| `/ibholo create online-top-all` (1.5.6) | a map's top playtime of all time only, no switching |
 | `/ibholo create awards` | the board of prizes for the tops: day, week, end of the wipe (no click) |
 | `/ibholo create dmarket` | the donation market: how many lots (click — /dmarket) |
 | `/ibholo create market` | market prices with arrows; in the hub give a map (click — /market) — *personal: each player sees their own numbers* |
@@ -4368,6 +4622,7 @@ Add `all` instead of a map name, and the hologram joins all the maps. These are 
 ```
 /ibholo create kills-top all            # kills: all time, week, day
 /ibholo create online-top all           # playtime: all time, week, day
+/ibholo create online-top-week anarchy  # playtime for one period: today, this week, all time (online-top-day, online-top-week, online-top-all)
 ```
 
 **Hall of fame**
@@ -4445,6 +4700,7 @@ A button opens a menu. A map may go at the end, for example `/ibholo create butt
 
 ```
 /ibholo list                            # the names of all holograms
+/ibholo menu                            # the same list in a window: teleport, move, delete
 /ibholo move kills-top-1                # move it to where you stand
 /ibholo delete kills-top-1              # remove
 /ibholo text kills-top-1 title &6TOP    # your own title
@@ -4849,6 +5105,7 @@ Ordinary players already have everything they need. Permissions are needed when 
 | `ibeconomy.booster.admin` | `/booster give\|clear` |
 | `ibeconomy.admin` | `/ibeconomy` |
 | `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.quickedit` | Shift+right click on a hologram, villager, statue or case opens its editor card (1.5.6) |
 | `ibeconomy.sellwand.use` | `/sellwand` |
 
 **Nobody has them. Give them to ranks yourself**
@@ -5130,6 +5387,7 @@ A privilege is a group in LuckPerms. Whoever is in the group has the privilege. 
 
 ```
 /lp creategroup vip
+/lp group vip setweight 30
 /lp user Steve parent addtemp vip 30d
 /lp user Steve parent add vip
 /lp user Steve parent remove vip
@@ -5401,7 +5659,7 @@ Villagers work on Survival and Anarchy, trust is separate on every map. In the h
 <a id="editor-154"></a>
 ### The editor: traders, kits, cases
 
-`/ibe editor` → **Trader goods**: your placed traders are in the same list as the built-in shops, with the place where they stand. Open yours and press "Delete the trader" with Shift: it disappears from the map with its goods. The built-in shops can't be deleted.
+`/ibe editor` → **All traders**: every trader you placed, with the place where it stands. Open yours and press "Delete the trader" with Shift: it disappears from the map with its goods. Even quicker: look at the trader, Shift+right click. The built-in shops are in "Trader goods" and can't be deleted.
 
 **Kits** are shown with the same names as in `/ibkit`; the grey line is the name in `game/kits.yml`. A built-in kit can be switched off but not deleted. "Price: free" means free once per cooldown; "Price without waiting" is what a player pays to take it earlier.
 
@@ -5437,21 +5695,38 @@ PlaceholderAPI has to be installed. Make a copy of a file before editing it.
 
 ```yaml
 _DEFAULT_:
-  tabprefix: "%rel_ibeco_rank_prefix% "
-  tagprefix: "%rel_ibeco_rank_prefix% "
-  tabsuffix: "%rel_ibeco_sticker%"
-  tagsuffix: "%rel_ibeco_sticker%"
+  tabprefix: "%ibeco_prefix%%ibeco_clan_tag_%%luckperms-prefix%"
+  tagprefix: "%ibeco_prefix%%ibeco_clan_tag_%%luckperms-prefix%"
+  customtabname: "%player%"
+  tabsuffix: "%luckperms-suffix%%rel_ibeco_sticker%"
+  tagsuffix: "%luckperms-suffix%%rel_ibeco_sticker%"
 ```
 
-Then `/tab reload`. `%rel_…%` shows the name in the language of the one who looks; it works only in TAB. The clan tag stays as it was: just write `%ibeco_clan_tag_%` next to it. In the chat use the ones without `rel_`.
+What is what: `%ibeco_prefix%` — the player's own prefix (from `/ranks my`), `%ibeco_clan_tag_%` — the clan tag, `%luckperms-prefix%` — the privilege's prefix from LuckPerms, `%rel_ibeco_sticker%` — the sticker in the language of the one who looks. The player has none of it — nothing is shown, no extra space. Don't add spaces between them: they are already inside. Then `/tab reload`. Result: `[Max] [WOLF] [Dragon] Steve`.
+
+**The order in the TAB list** is set apart, in `plugins/TAB/config.yml`. A group missing there goes to the very end. Write your groups from the highest to the lowest, then `/tab reload`:
+
+```yaml
+  sorting-types:
+    - "GROUPS:owner,admin,builder,absolute,thunder,dragon,warden,ultra,legend,deluxe,premium,vipplus,vip,default"
+    - "PLACEHOLDER_A_TO_Z:%player%"
+```
 
 **The chat of CMI.** `plugins/CMI/Settings/Chat.yml`
 
 ```yaml
-  GeneralFormat: '%ibeco_rank_prefix% {displayName}%ibeco_sticker%&7: &r{message}'
+  GeneralFormat: '%ibeco_prefix%%ibeco_clan_tag_%{prefix}{displayName}%ibeco_sticker%&7: &r{message}'
+  GroupFormat:
+    '1': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&f: &r{message}'
+    '2': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&7: &r{message}'
+    '3': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&8: &r{message}'
 ```
 
-Then `/cmi reload`. If another plugin draws your chat (LPC, for example), put the same placeholders into its format, not into CMI.
+`GroupFormat` is for players with the permission `cmi.chatgroup.1`, `.2`, `.3`. Forget it — and they won't have the prefix and the sticker in the chat. Then `/cmi reload`. `%rel_…%` doesn't work in the chat, only in TAB. If another plugin draws your chat (LPC, for example), put the same placeholders into its format, not into CMI.
+
+**Check:** `/papi parse me %ibeco_prefix%` shows your own prefix, `/papi parse me %luckperms_prefix%` — the one from LuckPerms.
+
+**Another way: the privilege's name in every player's language.** `%rel_ibeco_rank_prefix%` in TAB and `%ibeco_rank_prefix%` in the chat show the own prefix, and without it — the translated name of the privilege (without brackets). Then don't give the ten groups a LuckPerms prefix, or the privilege is shown twice: `Dragon[Dragon]`.
 
 **LuckPerms: the ten privileges, ready to paste into the console.**
 
@@ -5459,57 +5734,85 @@ In the console write without the slash. The commands (`/hat`, `/fly`, homes) com
 
 ```
 /lp creategroup vip
+/lp group vip setweight 30
+/lp group vip meta setprefix 30 "&a[VIP] &f"
 /lp group vip permission set cmi.command.hat true
 /lp group vip permission set cmi.command.workbench true
 /lp group vip permission set cmi.command.ender true
 /lp group vip permission set cmi.command.sethome.2 true
 
 /lp creategroup vipplus
+/lp group vipplus setweight 35
+/lp group vipplus meta setprefix 35 "&b[VIP+] &f"
 /lp group vipplus parent add vip
 /lp group vipplus permission set cmi.command.feed true
 /lp group vipplus permission set cmi.command.dback true
 /lp group vipplus permission set cmi.command.sethome.3 true
 
 /lp creategroup premium
+/lp group premium setweight 40
+/lp group premium meta setprefix 40 "&9[Premium] &f"
 /lp group premium parent add vipplus
 /lp group premium permission set cmi.command.fly true world=survival
 /lp group premium permission set cmi.colors.publicmessage.* true
 /lp group premium permission set cmi.command.sethome.4 true
 
 /lp creategroup deluxe
+/lp group deluxe setweight 45
+/lp group deluxe meta setprefix 45 "&d[Deluxe] &f"
 /lp group deluxe parent add premium
 /lp group deluxe permission set cmi.command.pweather true
 /lp group deluxe permission set cmi.command.ptime true
 /lp group deluxe permission set cmi.command.sethome.5 true
 
 /lp creategroup legend
+/lp group legend setweight 50
+/lp group legend meta setprefix 50 "&6[Legend] &f"
 /lp group legend parent add deluxe
 /lp group legend permission set cmi.command.glow true
 /lp group legend permission set cmi.command.sethome.6 true
 
 /lp creategroup ultra
+/lp group ultra setweight 55
+/lp group ultra meta setprefix 55 "&c[Ultra] &f"
 /lp group ultra parent add legend
 /lp group ultra permission set cmi.command.nick true
 /lp group ultra permission set cmi.fullserver.bypass true
 /lp group ultra permission set cmi.command.sethome.8 true
 
 /lp creategroup warden
+/lp group warden setweight 60
+/lp group warden meta setprefix 60 "&2[Griefer's Bane] &f"
 /lp group warden parent add ultra
 /lp group warden permission set cmi.command.sethome.10 true
 
 /lp creategroup dragon
+/lp group dragon setweight 65
+/lp group dragon meta setprefix 65 "&5[Dragon] &f"
 /lp group dragon parent add warden
 /lp group dragon permission set cmi.colors.nickname.* true
 /lp group dragon permission set cmi.command.sethome.12 true
 
 /lp creategroup thunder
+/lp group thunder setweight 70
+/lp group thunder meta setprefix 70 "&e[Thunderer] &f"
 /lp group thunder parent add dragon
 /lp group thunder permission set cmi.command.sethome.15 true
 
 /lp creategroup absolute
+/lp group absolute setweight 75
+/lp group absolute meta setprefix 75 "&#ff2d55[ABSOLUTE] &f"
 /lp group absolute parent add thunder
 /lp group absolute permission set cmi.command.sethome.20 true
 ```
+
+**The weight (`setweight`)** says which group is higher. A player in several groups gets the prefix of the one with the bigger weight. Without a weight the new groups lie at the very bottom of `/lp editor`, below `default`. The number after `setprefix` is the prefix's priority, keep it equal to the weight. Keep the staff above the privileges, for example: builder 78, admin 80, owner 99.
+
+| Group | vip | vipplus | premium | deluxe | legend | ultra | warden | dragon | thunder | absolute |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Weight | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 |
+
+The groups exist already? Take only the `setweight` and `setprefix` lines and remove the old prefix of the group first, two prefixes get in each other's way. The letters `&#ff2d55` in the chat instead of a colour — your chat doesn't know such colours, write `&4`.
 
 Not sure about a permission of your CMI version? In the game: `/cmi checkperm hat`. Claims, lots, the salary, jobs and discounts need no commands at all: the plugin takes them from `game/ranks.yml` by the group.
 
@@ -5565,6 +5868,7 @@ Not sure about a permission of your CMI version? In the game: `/cmi checkperm ha
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | income of this visit, of today, trees or blocks to the bonus (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | the mine: when it refills, how many % are left |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | the player's levels, work anywhere |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progress to the next level, trees cut and money earned; for a mine — `zone_mine_…`, blocks dug. Anywhere |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sold today, the limit, is auto-sell on |
 | `%ibeco_buyer_level_<category>%` | the level of a category: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | the player's pages on this map; the most possible |

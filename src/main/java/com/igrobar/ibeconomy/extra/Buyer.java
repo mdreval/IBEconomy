@@ -767,6 +767,18 @@ public final class Buyer extends Feature implements Listener {
 
     // ------------------------------------------------------------------ commands, placeholders
 
+    /** 1.5.6: название категории для кнопок-голограмм; null — такой нет. / A category's name for button holograms; null — no such one. */
+    String titleOf(String id) {
+        return switch (id.toLowerCase(Locale.ROOT)) {
+            case "put" -> "{t:by-put}";
+            case "auto" -> "{t:by-auto}";
+            default -> {
+                Category category = this.categories.get(id.toLowerCase(Locale.ROOT));
+                yield category == null ? null : category.name();
+            }
+        };
+    }
+
     List<String> targets() {
         Set<String> out = new LinkedHashSet<>(List.of("put", "auto"));
         out.addAll(this.categories.keySet());

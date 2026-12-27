@@ -32,6 +32,8 @@
 #   %ibeco_zone% — mine, forest или пусто;  %ibeco_zone_name%, _level%, _bar%, _percent%, _xp%, _need%, _income% (за это посещение),
 #   _today% (за сегодня), _bonus% (2/12), _reset% и _left% (шахта: до обновления и сколько % осталось);
 #   %ibeco_zone_forest_level%, %ibeco_zone_mine_level% — уровни в любом месте / the levels anywhere
+#   рядом с ними (1.5.6) / next to them: _percent%, _bar%, _xp%, _need%, _count% (деревьев или блоков / trees or blocks), _total% (заработано / earned)
+#   Голограммы / holograms: /ibholo create sawmill,  /ibholo create mine-level <шахта / mine>
 #
 #  A SAWMILL: put up trees, select the place with the /ibmine wand axe (left click — one corner, right click — the other, with room above the
 #  leaves) and type /ibmine create forest1 forest. Changed the trees — /ibmine trees forest1. Remove — /ibmine delete forest1.

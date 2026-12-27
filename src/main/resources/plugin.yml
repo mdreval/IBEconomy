@@ -133,6 +133,9 @@ permissions:
   ibeconomy.menu:
     description: /ibmenu — main menu with every feature
     default: true
+  ibeconomy.quickedit:
+    description: Shift+click on a hologram, villager, statue or case opens its editor card (1.5.6)
+    default: op
   ibeconomy.menu.admin:
     description: /ibmenu admin — admin section of the main menu
     default: op

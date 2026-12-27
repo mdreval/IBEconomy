@@ -341,6 +341,25 @@ public final class Lang {
         }
     }
 
+    /** \\\\n — это буквы «\\n», а не перенос строки. / \\\\n is the letters "\\n", not a line break. */
+    private static String unescape(String value) {
+        if (value.indexOf('\\') < 0) {
+            return value;
+        }
+        StringBuilder out = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            char next = c == '\\' && i + 1 < value.length() ? value.charAt(i + 1) : 0;
+            if (next == 'n' || next == '"' || next == '\\') {
+                out.append(next == 'n' ? '\n' : next);
+                i++;
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
     /** Плоский YAML key: "value". / Flat YAML key: "value". */
     static Map<String, String> parse(BufferedReader reader) throws IOException {
         Map<String, String> result = new LinkedHashMap<>();
@@ -357,7 +376,7 @@ public final class Lang {
             String key = trimmed.substring(0, colon).trim();
             String value = trimmed.substring(colon + 1).trim();
             if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
-                value = value.substring(1, value.length() - 1).replace("\\\"", "\"").replace("\\n", "\n").replace("\\\\", "\\");
+                value = unescape(value.substring(1, value.length() - 1));
             } else if (value.length() >= 2 && value.startsWith("'") && value.endsWith("'")) {
                 value = value.substring(1, value.length() - 1).replace("''", "'");
             }

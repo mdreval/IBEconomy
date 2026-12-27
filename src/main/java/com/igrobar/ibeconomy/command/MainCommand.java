@@ -147,6 +147,12 @@ public final class MainCommand extends BaseCommand {
                 // 1.5.0: правка цен, наборов и функций мышкой; мастер первой настройки / the in-game editor; the setup wizard
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("undo")) {
+                    this.plugin.extras().editor().undo(player); // 1.5.6: кнопка «Вернуть» в чате / the undo button in the chat
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("mine")) {
+                    this.plugin.extras().editor().openMine(player); // 1.5.6: кнопки в чате после двух углов / chat buttons after two corners
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("realty")) {
+                    this.plugin.extras().editor().openRealty(player);
                 } else if (action.startsWith("edit")) {
                     this.plugin.extras().editor().open(player);
                 } else {

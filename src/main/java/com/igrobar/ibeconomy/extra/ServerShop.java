@@ -640,6 +640,28 @@ public final class ServerShop extends Feature {
     // ------------------------------------------------------------------ commands
 
     /** Для Tab и кнопок: store:<магазин>:<категория>. / For Tab and buttons. */
+    /** survival:food, food → категория; null — нет такой. / survival:food, food → the category; null — none. */
+    private Category find(String target) {
+        String[] parts = target.toLowerCase(Locale.ROOT).trim().split("[: ]+");
+        Shop shop = this.shops.get(parts[0]);
+        if (shop != null) {
+            return parts.length > 1 ? shop.categories.get(parts[1]) : null;
+        }
+        return this.shops.values().stream().map(one -> one.categories.get(parts[0])).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** 1.5.6: название раздела магазина для кнопок-голограмм. / A shop section's name for button holograms. */
+    String titleOf(String target) {
+        Category category = this.find(target);
+        return category == null ? null : category.name;
+    }
+
+    /** 1.5.6: его описание из файла. / Its description from the file. */
+    List<String> loreOf(String target) {
+        Category category = this.find(target);
+        return category == null ? List.of() : category.lore;
+    }
+
     List<String> targets() {
         List<String> list = new ArrayList<>();
         this.shops.forEach((id, shop) -> {

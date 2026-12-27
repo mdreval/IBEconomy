@@ -6,6 +6,7 @@
 #  КАК ЭТО РАБОТАЕТ
 #  1. Привилегия — это ГРУППА LuckPerms (строка group). Кому выдали группу, у того и привилегия:
 #         /lp creategroup vip                              один раз создать группу
+#         /lp group vip setweight 30                       вес: кто старше (vip 30 ... absolute 75) / the weight: who is higher
 #         /lp user Ник parent addtemp vip 30d              выдать на 30 дней
 #         /lp user Ник parent add vip                      выдать навсегда
 #  2. Приваты, лоты, налог, зарплату, число работ и скидки плагин берёт ОТСЮДА сам, права для них выдавать не нужно.

@@ -572,6 +572,11 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `realty.sell-back-percent` | `50` | `/realty sell` returns this percent. |
 | `realty.warn-hours` | `24` | Reminder before rent ends. |
 | `realty.confirm-menu` | `true` | Confirm purchases in a menu. |
+| `realty.label.enabled` | `true` | "For sale" labels on the sides of houses. |
+| `realty.label.new-houses` | `true` | Whether new houses get them. |
+| `realty.label.sides` | `[north, south, east, west]` | On which sides. |
+| `realty.label.height` | `1.2` | The bottom of the label above the ground, in blocks. |
+| `realty.label.template` | `house` | Template from `holograms-templates.yml`. |
 | `realty.cleanup.command-days` | `180` | `/realty cleanup` without days. |
 | `realty.cleanup.min-days` | `180` | Fewer days are refused (half a year). |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4: % of the price the owner gets back when a home is taken for inactivity (`0` — nothing). |
@@ -610,6 +615,7 @@ Not affected: `ibeconomy.deathloss.exempt`; insurance can cover it.
 | `mines.wand-item` | `GOLDEN_AXE` | Selection axe. |
 | `mines.auto-pickup` | `true` | Drops go straight into the breaker's inventory; what doesn't fit stays on the ground for them only. |
 | `mines.auto-pickup-exp` | `true` | Ore experience goes straight to them too. |
+| `mines.open-in-regions` | `true` | A new mine inside another WorldGuard region (hub, spawn) lets players break blocks only in the mine itself |
 
 Each mine in `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — no timer), `reset-percent` (refill when this much is dug out).
 
@@ -1211,6 +1217,7 @@ Discounts don't add up: the biggest of the sale, the item of the day, the rank d
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top kills and playtime: on/off, commands, maps that don't count, places in chat, minutes for the same victim, count one IP, AFK minutes. [→](GUIDE.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Rewards for these tops: on/off, least kills and minutes, and for each period the currency, from the treasury or not, prizes for 1st, 2nd, 3rd place. [→](GUIDE.md#activity-rewards) |
 | `traders.hologram` | `true` | Labels above all traders at once: `true` — each one's own, `name` — names only, `none` — nothing. [→](GUIDE.md#labels) |
+| `quick-edit.enabled` | `true` | Shift+right click on a hologram, villager, statue or case opens its editor card (OP or `ibeconomy.quickedit`) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Progress bar: full and empty symbol, colours, length, percent. [→](GUIDE.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Before any wipe return money from orders, bids, deposits and bounties, void old banknotes. |
 

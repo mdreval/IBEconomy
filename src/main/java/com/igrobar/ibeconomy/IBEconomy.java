@@ -1309,6 +1309,14 @@ public final class IBEconomy extends JavaPlugin {
                 }
             }
             if (version < 48) {
+                // 1.5.6: шахты внутри привата / mines inside a claim
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "mines", "open-in-regions", null);
+                }
+                // 1.5.6: «Продаётся» на гранях дома / "For sale" on the faces of a house
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "realty", "label", null);
+                }
                 // 1.5.5: предмет меню — часы, его можно двигать и убрать клавишей Q / the menu item is a clock, it can be moved and hidden with Q
                 for (String key : java.util.List.of("movable", "hide-on-drop")) {
                     try (java.io.InputStream defaults = this.getResource("config.yml")) {

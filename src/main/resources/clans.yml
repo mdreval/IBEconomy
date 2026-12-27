@@ -282,6 +282,22 @@ base:
     closes-entry: true
   # бегущая надпись над базой, цена в рубинах клана / a running label above the base, price in clan rubies
   animated-label-price: 150
+  # 1.5.6: клан сам настраивает надпись над базой: /clan base → нижний ряд. Первая строка (тег и название) видна всегда.
+  # own-lines — сколько своих строк можно добавить (0 — нельзя, не больше 5), line-length — самая длинная строка.
+  # can-hide — какие строки клан может убрать: level (уровень и размер), hp (прочность), status (щит, рейд, долг). [] — никакие.
+  # styles — переливы на выбор (названия те же, что у голограмм). [] — без стилей.
+  # 1.5.6: a clan sets up the label above its base itself: /clan base → the bottom row. The first line (tag and name) is always shown.
+  # own-lines — how many own lines may be added (0 — none, 5 at most), line-length — the longest line.
+  # can-hide — the lines a clan may hide: level (level and size), hp (durability), status (shield, raid, debt). [] — none.
+  # styles — the shimmers to choose from (the same names as holograms have). [] — no styles.
+  label:
+    own-lines: 2
+    line-length: 40
+    can-hide: [level, hp, status]
+    styles: [gold, ice, emerald, ruby, violet, pink, silver, fire, ocean, sunset, wave, alarm, rainbow]
+    # клан может повернуть надпись на север, юг, восток или запад и показать текст с двух сторон
+    # a clan may turn the label north, south, east or west and show the text on both sides
+    can-turn: true
 
 # ---------------------------------------------------------------- задания клана / clan tasks
 # Каждую неделю на каждой карте свои задания, прогресс общий на весь клан. Награда — деньги в казну карты и опыт клану.

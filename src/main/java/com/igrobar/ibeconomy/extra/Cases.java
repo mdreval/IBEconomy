@@ -750,7 +750,7 @@ public final class Cases extends Feature implements Listener {
     /** Название шаблона для кнопок и голограмм. / Template name for buttons and holograms. */
     public String displayName(String id, CommandSender viewer) {
         Template template = this.template(id);
-        return template == null ? null : this.text(template.name, viewer);
+        return template == null ? null : Text.color(this.text(template.name, viewer));
     }
 
     private Rarity rarity(String id) {
@@ -1745,6 +1745,9 @@ public final class Cases extends Feature implements Listener {
             return;
         }
         Player player = event.getPlayer();
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && this.plugin.extras().quickEdit().open(player)) {
+            return; // Shift+клик админа — карточка редактора / an admin's Shift+click — the editor card
+        }
         if (event.getAction() == Action.LEFT_CLICK_BLOCK && player.hasPermission("ibeconomy.case.admin") && player.isSneaking()) {
             return; // админ может ломать блок через /ibcase delete / admins use /ibcase delete
         }
@@ -3326,6 +3329,113 @@ public final class Cases extends Feature implements Listener {
         return args;
     }
 
+    private static Placed copy(Placed from) {
+        Placed to = new Placed();
+        to.id = from.id;
+        to.template = from.template;
+        to.block = from.block.clone();
+        to.map = from.map;
+        to.holo.putAll(from.holo);
+        return to;
+    }
+
+    /** 1.5.6: для «Вернуть»; before = null — кейса не было. / For undo; before = null — there was no case. */
+    private void remember(CommandSender who, String what, String name, Placed before) {
+        Placed kept = before == null ? null : copy(before);
+        this.plugin.extras().editor().undo().push(who, what, "case", name, () -> {
+            Placed now = this.placedCase(name);
+            if (kept == null) {
+                if (now != null) {
+                    this.unplace(now);
+                }
+                return name;
+            }
+            Placed there = this.at(kept.block.getBlock());
+            if (there != null && there != now || what.equals("delete") && there != null) {
+                return null; // на этом блоке уже другой кейс / another case is on that block already
+            }
+            Placed old = copy(kept);
+            if (what.equals("delete") && now != null) {
+                old.id = this.freeCase(kept.template);
+            } else if (now != null) {
+                this.unplace(now);
+            }
+            synchronized (this.placed) {
+                this.placed.put(old.id, old);
+            }
+            this.savePlaced();
+            return old.id;
+        });
+    }
+
+    private void unplace(Placed one) {
+        synchronized (this.placed) {
+            this.placed.remove(one.id);
+        }
+        this.despawn(one);
+        this.savePlaced();
+    }
+
+    /** Свободное имя: donate-1, donate-2. / A free name. */
+    private String freeCase(String template) {
+        int number = 1;
+        while (this.placedCase(template + "-" + number) != null) {
+            number++;
+        }
+        return template + "-" + number;
+    }
+
+    /** 1.5.6: поставить кейс на блок, на который смотрит игрок. / Put a case on the block the player looks at. */
+    void place(Player player, String template, String map) {
+        String[] args = map.isEmpty() ? new String[] {"create", this.freeCase(template), template} : new String[] {"create", this.freeCase(template), template, map};
+        this.admin(player, Actions.label(this, "ibcase"), "create", args);
+    }
+
+    void unplace(Player player, Placed one) {
+        this.remember(player, "delete", one.id, one);
+        this.unplace(one);
+    }
+
+    /** 1.5.6: перенести кейс на блок, на который смотрит игрок; false — нельзя, причина в чате. / Move a case to the block looked at; false — no, the reason is in the chat. */
+    boolean moveTo(Player player, Placed one) {
+        Block block = player.getTargetBlockExact(6);
+        if (block == null || block.getType().isAir()) {
+            this.send(player, "case-look-at-block");
+            return false;
+        }
+        if (this.at(block) != null) {
+            this.send(player, "case-exists", "%name%", this.at(block).id);
+            return false;
+        }
+        Placed moved = copy(one);
+        moved.block = block.getLocation();
+        return this.replace(player, "move", one, moved);
+    }
+
+    /** 1.5.6: другой шаблон или карта у поставленного кейса ('' — карта, где он стоит). / Another template or map of a placed case ('' — the map it stands on). */
+    boolean change(Player player, Placed one, String template, String map) {
+        Placed changed = copy(one);
+        changed.template = template;
+        changed.map = map.isEmpty() ? null : this.plugin.service().groups().resolve(map);
+        return this.replace(player, "edit", one, changed);
+    }
+
+    private boolean replace(Player player, String what, Placed one, Placed next) {
+        String map = this.mapOf(next, player);
+        if (!this.mapAllowed(map)) {
+            this.send(player, "case-map-create", "%map%", this.plugin.groupDisplayName(map, player), "%label%", Actions.label(this, "ibcase"), "%name%", next.id,
+                    "%case%", next.template);
+            return false;
+        }
+        this.remember(player, what, one.id, one);
+        this.unplace(one);
+        synchronized (this.placed) {
+            this.placed.put(next.id, next);
+        }
+        this.savePlaced();
+        return true;
+    }
+
     private void admin(CommandSender sender, String label, String action, String[] raw) {
         String[] args = withoutComment(raw);
         String id = args.length > 1 ? lower(args[1]) : "";
@@ -3383,6 +3493,7 @@ public final class Cases extends Feature implements Listener {
                     this.placed.put(id, one);
                 }
                 this.savePlaced();
+                this.remember(sender, "create", id, null);
                 this.send(sender, "case-created", "%name%", id, "%case%", Text.color(this.text(template.name, sender)));
             }
             case "delete" -> {
@@ -3391,12 +3502,9 @@ public final class Cases extends Feature implements Listener {
                     this.send(sender, "case-not-found", "%name%", id);
                     return;
                 }
-                synchronized (this.placed) {
-                    this.placed.remove(one.id);
-                }
-                this.despawn(one);
-                this.savePlaced();
                 this.send(sender, "case-deleted", "%name%", one.id);
+                this.remember(sender, "delete", one.id, one);
+                this.unplace(one);
             }
             case "list" -> {
                 List<String> ids = this.placedIds();

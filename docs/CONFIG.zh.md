@@ -575,6 +575,11 @@
 | `realty.sell-back-percent` | `50` | `/realty sell` 退还此百分比。 |
 | `realty.warn-hours` | `24` | 租期结束前提醒。 |
 | `realty.confirm-menu` | `true` | 在菜单中确认购买。 |
+| `realty.label.enabled` | `true` | 房屋侧面的“出售”标牌。 |
+| `realty.label.new-houses` | `true` | 新房屋是否获得。 |
+| `realty.label.sides` | `[north, south, east, west]` | 在哪些侧面。 |
+| `realty.label.height` | `1.2` | 标牌底部离地面的高度（方块）。 |
+| `realty.label.template` | `house` | 来自 `holograms-templates.yml` 的模板。 |
 | `realty.cleanup.command-days` | `180` | `/realty cleanup` 不写天数时的默认值。 |
 | `realty.cleanup.min-days` | `180` | 不能更少（半年）。 |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4：因不活跃收回房屋时退还房主的价格百分比（`0` —— 不退）。 |
@@ -613,6 +618,7 @@
 | `mines.wand-item` | `GOLDEN_AXE` | 选区斧。 |
 | `mines.auto-pickup` | `true` | 掉落物直接进入破坏者的背包；放不下的留在地上，只有他能捡。 |
 | `mines.auto-pickup-exp` | `true` | 矿石经验也直接给他。 |
+| `mines.open-in-regions` | `true` | 在其他 WorldGuard 区域（大厅、出生点）内的新矿场只允许玩家在矿场内破坏方块 |
 
 `game/mines.yml` 中的每个矿场：`world`、`min`、`max`、`blocks`、`interval-minutes`（`0` —— 无定时）、`reset-percent`（挖掉这么多时重新填满）。
 
@@ -1217,6 +1223,7 @@
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | 击杀与时长榜：开关、命令、不计入的地图、聊天显示名次数、同一受害者间隔分钟、是否计入同一 IP、挂机分钟。 [→](GUIDE.zh.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | 这些榜的奖励：开关、最低击杀和分钟数，以及每个周期的货币、是否来自国库、第 1、2、3 名奖励。 [→](GUIDE.zh.md#activity-rewards) |
 | `traders.hologram` | `true` | 所有商人的文字：`true` — 各自设置，`name` — 只有名字，`none` — 全部不显示。 [→](GUIDE.zh.md#labels) |
+| `quick-edit.enabled` | `true` | Shift+右键点击全息图、村民、雕像或箱子可打开编辑器卡片（OP 或 `ibeconomy.quickedit`） |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | 进度条：符号、颜色、长度、百分比。 [→](GUIDE.zh.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | 任何重置前退还求购单、出价、存款和悬赏的钱，并作废旧支票。 |
 

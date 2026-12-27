@@ -241,6 +241,15 @@ public final class Zones extends Feature implements Listener {
         return true;
     }
 
+    /** 1.5.6: вернуть убранную лесопилку. / Put a removed sawmill back. */
+    boolean back(Forest forest) {
+        if (this.forests.putIfAbsent(forest.name, forest) != null) {
+            return false;
+        }
+        this.save();
+        return true;
+    }
+
     /** Состав готовой смеси (mine-presets) или null. / The blocks of a ready mix (mine-presets) or null. */
     Map<Material, Integer> preset(String name) {
         ConfigurationSection section = this.config.getConfigurationSection("mine-presets." + name.toLowerCase(Locale.ROOT));
@@ -842,15 +851,18 @@ public final class Zones extends Feature implements Listener {
         return this.plugin.extras().customMenus().text(player, text);
     }
 
-    private String value(UUID uuid, Visit visit, String key, String language) {
-        Progress progress = this.progress.getOrDefault(uuid, Map.of()).get(visit.kind);
-        if (progress == null) {
-            return "";
-        }
-        double need = this.need(visit.kind, progress.level);
-        boolean top = progress.level >= Math.max(1, this.config.getInt(visit.kind + ".level.max", 30));
+    /** Ведёт ли плагин уровни в шахтах (mine) или в лесу (forest). / Whether the plugin keeps levels in mines (mine) or in the forest (forest). */
+    boolean levels(String kind) {
+        return this.enabled && (kind.equals("forest") || this.config.getBoolean("mine.enabled", true));
+    }
+
+    /** Уровень и всё, что с ним: не зависит от того, где стоит игрок. / The level and all about it: doesn't depend on where the player stands. */
+    private String own(UUID uuid, String kind, String key) {
+        Progress progress = this.progress.getOrDefault(uuid, Map.of()).get(kind);
+        progress = progress == null ? new Progress() : progress; // ещё грузится / still loading
+        double need = this.need(kind, progress.level);
+        boolean top = progress.level >= Math.max(1, this.config.getInt(kind + ".level.max", 30));
         int percent = top ? 100 : (int) Math.max(0, Math.min(100, Math.floor(progress.xp * 100 / need)));
-        Currency currency = this.currencyOf();
         return switch (key) {
             case "level" -> String.valueOf(progress.level);
             case "percent" -> String.valueOf(percent);
@@ -861,6 +873,23 @@ public final class Zones extends Feature implements Listener {
             }
             case "xp" -> String.valueOf(Math.round(progress.xp));
             case "need" -> String.valueOf(Math.round(need));
+            case "count" -> String.valueOf(progress.count);
+            case "total" -> this.currencyOf().format(progress.total);
+            default -> null;
+        };
+    }
+
+    private String value(UUID uuid, Visit visit, String key, String language) {
+        Progress progress = this.progress.getOrDefault(uuid, Map.of()).get(visit.kind);
+        if (progress == null) {
+            return "";
+        }
+        String own = this.own(uuid, visit.kind, key);
+        if (own != null) {
+            return own;
+        }
+        Currency currency = this.currencyOf();
+        return switch (key) {
             case "income" -> currency.format(visit.income);
             case "today" -> currency.format((BigDecimal) this.today.getOrDefault(uuid, new Object[] {"", BigDecimal.ZERO})[1]);
             case "bonus" -> {
@@ -882,17 +911,18 @@ public final class Zones extends Feature implements Listener {
 
     /**
      * zone — mine, forest или пусто; zone_name, zone_level, zone_bar, zone_percent, zone_xp, zone_need, zone_income, zone_today, zone_bonus,
-     * zone_reset, zone_left. zone_forest_level, zone_mine_level — уровни где угодно. / zone — mine, forest or empty; the rest are values of the current
-     * zone; zone_forest_level, zone_mine_level — the levels anywhere.
+     * zone_reset, zone_left. zone_forest_level, zone_mine_level (_percent, _bar, _xp, _need, _count, _total) — где угодно. / zone — mine, forest or
+     * empty; the rest are values of the current zone; zone_forest_level, zone_mine_level (and _percent, _bar, _xp, _need, _count, _total) — anywhere.
      */
     @Override
     public String placeholder(OfflinePlayer player, String params) {
         if (player == null) {
             return null;
         }
-        if (params.equals("zone_forest_level") || params.equals("zone_mine_level")) {
-            Progress progress = this.progress.getOrDefault(player.getUniqueId(), Map.of()).get(params.substring(5, params.lastIndexOf('_')));
-            return progress == null ? "1" : String.valueOf(progress.level);
+        if (params.startsWith("zone_forest_") || params.startsWith("zone_mine_")) {
+            String kind = params.startsWith("zone_mine_") ? "mine" : "forest";
+            String own = this.own(player.getUniqueId(), kind, params.substring(kind.length() + 6));
+            return own == null ? "" : own;
         }
         if (!params.equals("zone") && !params.startsWith("zone_")) {
             return null;

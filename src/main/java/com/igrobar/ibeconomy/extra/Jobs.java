@@ -126,6 +126,12 @@ public final class Jobs extends Feature implements Listener {
         return new ArrayList<>(this.jobs.keySet());
     }
 
+    /** 1.5.6: название профессии для кнопок-голограмм. / A job's name for button holograms. */
+    String titleOf(String id) {
+        Job job = this.jobs.get(id.toLowerCase(Locale.ROOT));
+        return job == null ? id : job.name();
+    }
+
     String text(String raw, CommandSender viewer) {
         String language = viewer == null ? this.plugin.lang().serverLanguage() : this.plugin.lang().languageOf(viewer);
         return Text.color(Traders.translate(raw, key -> this.plugin.lang().raw(language, key)));

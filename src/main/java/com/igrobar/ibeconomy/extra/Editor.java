@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import org.bukkit.Material;
@@ -29,25 +30,46 @@ public final class Editor {
     private final CaseEditor cases;
     private final ContractEditor contracts;
     private final CollectionEditor collections;
+    private final EditorUndo undo;
+    private final PlacedEditor placed;
 
     Editor(IBEconomy plugin) {
         this.plugin = plugin;
         this.cases = new CaseEditor(plugin);
         this.contracts = new ContractEditor(plugin);
         this.collections = new CollectionEditor(plugin);
+        this.undo = new EditorUndo(plugin);
+        this.placed = new PlacedEditor(plugin, this);
+    }
+
+    EditorUndo undo() {
+        return this.undo;
+    }
+
+    /** /ibe editor undo */
+    public void undo(Player player) {
+        this.undo.undo(player);
+    }
+
+    PlacedEditor placed() {
+        return this.placed;
+    }
+
+    CaseEditor caseEditor() {
+        return this.cases;
     }
 
     // ------------------------------------------------------------------ helpers
 
-    private String text(Player player, String key, Object... placeholders) {
+    String text(Player player, String key, Object... placeholders) {
         return this.plugin.lang().get(player, key, placeholders);
     }
 
-    private List<String> lines(Player player, String key, Object... placeholders) {
+    List<String> lines(Player player, String key, Object... placeholders) {
         return List.of(this.text(player, key, placeholders).split("\n"));
     }
 
-    private void ask(Player player, String key, Consumer<String> action, Object... placeholders) {
+    void ask(Player player, String key, Consumer<String> action, Object... placeholders) {
         player.closeInventory();
         this.plugin.extras().chatInput().ask(player, key, action, placeholders);
     }
@@ -69,7 +91,7 @@ public final class Editor {
     }
 
     /** Меню-список с рамкой, страницами и кнопкой «Назад». / A framed list menu with pages and a "Back" button. */
-    private Menu list(Player player, String title, int page, int pages, IntConsumer open, Consumer<Player> back) {
+    Menu list(Player player, String title, int page, int pages, IntConsumer open, Consumer<Player> back) {
         Menu menu = new Menu(6, title);
         this.plugin.extras().auction().frame(menu, Material.PURPLE_STAINED_GLASS_PANE);
         Paging.buttons(this.plugin, player, menu, page, pages, open);
@@ -78,18 +100,37 @@ public final class Editor {
         return menu;
     }
 
-    private static int pages(int size) {
+    static int pages(int size) {
         return Math.max(1, (size + Auction.INNER.length - 1) / Auction.INNER.length);
     }
 
-    private static int page(int page, int size) {
+    static int page(int page, int size) {
         return Math.max(0, Math.min(page, pages(size) - 1));
     }
 
     // ------------------------------------------------------------------ main
 
+    /** 1.5.6: /ibe editor mine | realty — кнопки в чате после двух углов. / The chat buttons after two corners. */
+    public void openMine(Player player) {
+        if (player.hasPermission(PlacedEditor.MINES)) {
+            this.placed.newMine(player);
+        } else {
+            this.plugin.lang().send(player, "no-permission");
+        }
+    }
+
+    public void openRealty(Player player) {
+        if (player.hasPermission(RealtyEditor.PERMISSION) && this.plugin.extras().realty().enabled()) {
+            this.placed.realty.create(player);
+        } else {
+            this.plugin.lang().send(player, "no-permission");
+        }
+    }
+
     public void open(Player player) {
-        Menu menu = new Menu(4, this.text(player, "ed-title")).admin().framed();
+        Menu menu = new Menu(6, this.text(player, "ed-title")).admin().framed();
+        this.placed.leaveNear(player);
+        this.placed.undoButton(player, menu, 4, this::open);
         menu.set(10, Menu.item(Material.HOPPER, this.text(player, "ed-prices"), this.lines(player, "ed-prices-lore")), click -> this.prices(click.player(), 0, "", null));
         menu.set(11, Menu.item(Material.VILLAGER_SPAWN_EGG, this.text(player, "ed-traders"), this.lines(player, "ed-traders-lore")), click -> this.traders(click.player(), 0));
         menu.set(12, Menu.item(Material.CHEST, this.text(player, "ed-kits"), this.lines(player, "ed-kits-lore")), click -> this.kits(click.player(), 0));
@@ -107,11 +148,39 @@ public final class Editor {
         });
         menu.set(22, Menu.item(Material.WRITABLE_BOOK, this.text(player, "ed-language", "%now%", this.plugin.extras().setup().language(player, this.language())),
                 this.lines(player, "setup-language-lore")), click -> this.languages(click.player()));
+        // 1.5.6
+        if (player.hasPermission("ibeconomy.holo")) {
+            menu.set(28, Menu.item(Material.NAME_TAG, this.text(player, "ed-holos"), this.lines(player, "ed-holos-lore")), click -> this.holos(click.player(), 0, true));
+        }
+        if (player.hasPermission("ibeconomy.statues.admin")) {
+            menu.set(30, Menu.item(Material.ARMOR_STAND, this.text(player, "ed-statues"), this.lines(player, "ed-statues-lore")), click -> this.statues(click.player(), 0));
+            menu.set(39, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-place-statue"), this.lines(player, "ed-place-statue-lore")), click -> this.placeStatue(click.player(), 0, ""));
+        }
+        if (player.hasPermission("ibeconomy.holo")) {
+            menu.set(37, Menu.item(Material.OAK_SIGN, this.text(player, "ed-place-holo"), this.lines(player, "ed-place-holo-lore")), click -> this.placeHolo(click.player(), 0, ""));
+        }
+        if (player.hasPermission("ibeconomy.trader.admin")) {
+            menu.set(34, this.placed.item(player, Material.EMERALD, "ed-traders-placed"), click -> this.placed.traders(click.player(), 0));
+            menu.set(43, Menu.item(Material.WANDERING_TRADER_SPAWN_EGG, this.text(player, "ed-place-trader"), this.lines(player, "ed-place-trader-lore")),
+                    click -> this.placeTrader(click.player(), 0, ""));
+        }
+        if (player.hasPermission(PlacedEditor.CASES)) {
+            menu.set(32, Menu.item(Material.CHEST_MINECART, this.text(player, "ed-cases-placed"), this.lines(player, "ed-cases-placed-lore")), click -> this.placed.cases(click.player(), 0));
+            menu.set(41, Menu.item(Material.TRAPPED_CHEST, this.text(player, "ed-place-case"), this.lines(player, "ed-place-case-lore")), click -> this.placed.placeCase(click.player(), 0, ""));
+        }
+        if (player.hasPermission(PlacedEditor.MINES)) {
+            menu.set(25, Menu.item(Material.IRON_PICKAXE, this.text(player, "ed-mines"), this.lines(player, "ed-mines-lore")), click -> this.placed.mines(click.player(), 0));
+        }
+        if (this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION)) {
+            menu.set(31, Menu.item(Material.OAK_DOOR, this.text(player, "ed-realty"), this.lines(player, "ed-realty-lore")), click -> this.placed.realty.list(click.player(), 0));
+            menu.set(40, this.placed.item(player, Material.LIME_BED, "ed-realty-new"), click -> this.placed.realty.create(click.player()));
+        }
+        menu.set(53, Menu.item(Material.RECOVERY_COMPASS, this.text(player, "ed-near"), this.lines(player, "ed-near-lore")), click -> this.placed.near(click.player(), 0));
         // 1.5.5: окна-диалоги или сундуки / dialog windows or chests
         boolean windows = this.dialogWindows();
         ItemStack look = Menu.item(Material.PAINTING, this.text(player, "ed-windows", "%value%", this.text(player, windows ? "ed-on" : "ed-off")), this.lines(player, "ed-windows-lore"));
         menu.set(23, windows ? Menu.glow(look) : look, click -> this.toggleWindows(click.player()));
-        menu.set(31, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
+        menu.set(49, Menu.item(Material.BARRIER, this.text(player, "ah-close"), List.of()), click -> click.player().closeInventory());
         menu.open(player);
     }
 
@@ -206,10 +275,13 @@ public final class Editor {
             BigDecimal price = own != null ? own : sell.own(material, null);
             String shown = price == null || price.signum() <= 0 ? this.text(player, "ed-not-bought") : sell.currency().format(price);
             menu.set(Auction.INNER[i], Menu.item(material, Text.color("&e") + Auction.itemName(new ItemStack(material)),
-                    this.lines(player, "ed-price-lore", "%price%", shown)), click -> {
+                    this.linesBack(player, "ed-price-lore", "%price%", shown)), click -> {
                 String[] path = map == null ? new String[] {"default", material.name()} : new String[] {"maps", sell.mapKey(map), material.name()};
                 if (click.right()) {
-                    if (this.write(player, "prices.yml", click.shift() ? null : "0", path)) {
+                    // «-» — своей строки не было, цена общая / "-" — there was no own line, the shared price
+                    String value = click.shift() ? "-" : this.swap("price:" + map + ":" + material.name(),
+                            price == null || price.signum() <= 0 ? "0" : own == null ? "-" : own.toPlainString(), "0", "0");
+                    if (this.write(player, "prices.yml", value.equals("-") ? null : value, path)) {
                         this.reload(sell);
                     }
                     this.prices(click.player(), at, search, map);
@@ -241,14 +313,558 @@ public final class Editor {
         menu.open(player);
     }
 
+    /** Убранное правой кнопкой: второй клик возвращает (до перезапуска). / What a right-click removed: the second one brings it back (until a restart). */
+    private final Map<String, String> gone = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Правая кнопка туда и обратно: есть значение — запомнить и убрать (empty), убрано — вернуть прежнее, а неизвестно — fallback.
+     * Right-click there and back: a value is remembered and removed (empty), a removed one comes back, an unknown one — fallback.
+     */
+    String swap(String key, String now, String empty, String fallback) {
+        if (now != null && !now.isBlank() && !now.equalsIgnoreCase(empty)) {
+            this.gone.put(key, now);
+            return empty;
+        }
+        String back = this.gone.remove(key);
+        return back == null ? fallback : back;
+    }
+
+    /** Подсказка с припиской «ещё раз — вернуть». / A hint with "once more — bring it back". */
+    private List<String> linesBack(Player player, String key, String... vars) {
+        List<String> out = new ArrayList<>(this.lines(player, key, vars));
+        out.addAll(this.lines(player, "ed-click-again"));
+        return out;
+    }
+
     private void reload(Feature feature) {
         feature.load(this.plugin.getConfig());
     }
 
+    // ------------------------------------------------------------------ 1.5.6: holograms
+
+    /** Список голограмм: где стоит, телепорт, перенос, удаление. editor — «Назад» ведёт в редактор. / The hologram list; editor — Back leads to the editor. */
+    void holos(Player player, int page, boolean editor) {
+        Holograms holograms = this.plugin.extras().holograms();
+        if (!player.hasPermission("ibeconomy.holo")) {
+            this.plugin.lang().send(player, "no-permission");
+            return;
+        }
+        this.placed.leaveNear(player);
+        List<Holograms.Holo> all = holograms.placed(player);
+        boolean sections = this.bySections.contains(player.getUniqueId());
+        List<Row<Holograms.Holo>> rows = rows(sections ? sorted(HOLO_SHELVES, all, one -> one.template, null) : List.of());
+        int total = sections ? rowPages(rows) : pages(all.size());
+        int at = Math.max(0, Math.min(page, total - 1));
+        Menu menu = this.list(player, this.text(player, "ed-holos"), at, total, next -> this.holos(player, next, editor),
+                editor ? this::open : who -> this.plugin.extras().mainMenu().back(who));
+        this.placed.undoButton(player, menu, 4, who -> this.holos(who, at, editor));
+        menu.set(5, Menu.item(Material.HOPPER, this.text(player, "ed-holo-order", "%value%", this.text(player, sections ? "ed-holo-order-kind" : "ed-holo-order-near")), this.lines(player, "ed-holo-order-lore")), click -> {
+            if (!this.bySections.remove(click.player().getUniqueId())) {
+                this.bySections.add(click.player().getUniqueId());
+            }
+            this.holos(click.player(), 0, editor);
+        });
+        if (all.isEmpty()) {
+            menu.set(22, Menu.item(Material.PAPER, this.text(player, "ed-holos-none"), this.lines(player, "ed-holos-none-lore")), null);
+        }
+        java.util.function.BiConsumer<Integer, Holograms.Holo> put = (slot, holo) -> {
+            List<String> lore = new ArrayList<>(this.holoLore(player, holo));
+            lore.addAll(this.lines(player, "ed-holo-click"));
+            boolean here = Double.isFinite(Holograms.distance(player.getLocation(), holo));
+            menu.set(slot, Menu.item(here ? Material.NAME_TAG : Material.PAPER, Text.color("&e") + holograms.title(player, holo), lore),
+                    click -> this.placed.holo(click.player(), holo.id(), at, editor));
+        };
+        if (sections) {
+            this.shelves(player, menu, rows, at, put);
+        } else {
+            for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
+                put.accept(Auction.INNER[i], all.get(at * Auction.INNER.length + i));
+            }
+        }
+        menu.open(player);
+    }
+
+    /** Кто смотрит список голограмм по разделам, а не по близости. / Who sees the hologram list by sections rather than by distance. */
+    private final java.util.Set<java.util.UUID> bySections = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    List<String> holoLore(Player player, Holograms.Holo holo) {
+        org.bukkit.Location spot = holo.location;
+        double far = Holograms.distance(player.getLocation(), holo);
+        List<String> lore = new ArrayList<>(holo.template.equals("button") && !holo.arg.isBlank() ? this.aboutAction(player, holo.arg)
+                : this.wrap(this.plugin.extras().holograms().stockAbout(player, holo.template)));
+        lore.addAll(this.lines(player, "ed-holo-lore", "%type%", holo.name,
+                "%where%", spot.getWorld().getName() + " " + spot.getBlockX() + " " + spot.getBlockY() + " " + spot.getBlockZ(),
+                "%far%", this.far(player, far)));
+        return lore;
+    }
+
+    String far(Player player, double far) {
+        return this.text(player, Double.isFinite(far) ? "ed-holo-near" : "ed-holo-far", "%blocks%", String.valueOf(Math.round(Double.isFinite(far) ? far : 0)));
+    }
+
+    /** Расстояние в блоках; другой мир — бесконечность. / The distance in blocks; another world — infinity. */
+    static double distance(Player player, String world, double x, double y, double z) {
+        org.bukkit.Location here = player.getLocation();
+        return here.getWorld() == null || !here.getWorld().getName().equalsIgnoreCase(world) ? Double.POSITIVE_INFINITY
+                : Math.sqrt(Math.pow(here.getX() - x, 2) + Math.pow(here.getY() - y, 2) + Math.pow(here.getZ() - z, 2));
+    }
+
+    // ------------------------------------------------------------------ 1.5.6: place new ones
+
+    /** Кнопка карты: где стою → каждая карта → весь сервер (если можно). / The map button: here → every map → the whole server. */
+    void mapPick(Player player, Menu menu, String map, boolean all, Consumer<String> open) {
+        this.mapPick(player, menu, map, all, "ed-place-map-lore", open);
+    }
+
+    void mapPick(Player player, Menu menu, String map, boolean all, String lore, Consumer<String> open) {
+        List<String> maps = new ArrayList<>(List.of(""));
+        maps.addAll(this.plugin.extras().holograms().mapNames());
+        if (all) {
+            maps.add("all");
+        }
+        int next = (maps.indexOf(map) + 1) % maps.size();
+        int back = (Math.max(0, maps.indexOf(map)) + maps.size() - 1) % maps.size();
+        menu.set(4, Menu.item(Material.MAP, this.text(player, "ed-map", "%map%", this.placeMap(player, map)), this.lines(player, lore)),
+                click -> open.accept(maps.get(click.right() ? back : next)));
+    }
+
+    /** Описание, перенесённое по строкам (иероглиф — две буквы шириной). / A description split into lines (a CJK sign is two letters wide). */
+    List<String> about(Player player, String key, Object... values) {
+        return this.wrap(Text.strip(this.text(player, key, values)));
+    }
+
+    List<String> wrap(String text) {
+        List<String> out = new ArrayList<>();
+        if (text.contains("\n")) {
+            for (String part : text.split("\n")) {
+                out.addAll(this.wrap(part));
+            }
+            return out;
+        }
+        StringBuilder line = new StringBuilder();
+        int width = 0;
+        int space = -1;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            boolean wide = c >= 0x2E80;
+            line.append(c);
+            width += wide ? 2 : 1;
+            space = c == ' ' ? line.length() - 1 : space;
+            // знак препинания не уходит на новую строку один / punctuation never starts a line
+            if (width >= 42 && i + 1 < text.length() && (wide || space > 0) && "，。：、；！？）,.:;!?)".indexOf(text.charAt(i + 1)) < 0) {
+                int cut = wide ? line.length() : space;
+                String rest = wide ? "" : line.substring(cut + 1);
+                out.add(Text.color("&f") + line.substring(0, cut));
+                line = new StringBuilder(rest);
+                width = rest.length();
+                space = -1;
+            }
+        }
+        out.add(Text.color("&f") + line);
+        return out;
+    }
+
+    /** Что делает кнопка или житель: about-<действие>; у игр казино и торговцев — своё. / What a button or a villager does. */
+    List<String> aboutAction(Player player, String action) {
+        String base = Actions.base(action);
+        String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).split(":")[0].trim() : "";
+        String language = this.plugin.lang().languageOf(player);
+        if (base.equals("trader")) {
+            Traders traders = this.plugin.extras().traders();
+            if (traders.presetIds().contains(rest)) {
+                return this.aboutPreset(player, rest);
+            }
+        }
+        if (base.equals("store") && !rest.isEmpty()) {
+            // описание раздела — то, что написано в файле магазина / a section's description is the one in the shop's file
+            List<String> own = this.plugin.extras().serverShop().loreOf(action.substring(action.indexOf(':') + 1));
+            if (!own.isEmpty()) {
+                List<String> lore = new ArrayList<>();
+                for (String line : own) {
+                    lore.addAll(this.wrap(Text.strip(Text.color(Traders.translate(line, key -> this.plugin.lang().raw(language, key))))));
+                }
+                return lore;
+            }
+        }
+        for (String key : List.of("about-" + base + "-" + rest, "about-" + base)) {
+            if (!this.plugin.lang().raw(language, key).equals(key)) {
+                return this.about(player, key);
+            }
+        }
+        return List.of();
+    }
+
+    private List<String> aboutPreset(Player player, String id) {
+        String[] kind = this.plugin.extras().traders().presetKind(id);
+        if (kind[0].equals("action")) {
+            return this.aboutAction(player, kind[1]);
+        }
+        String key = "about-npc-" + id;
+        boolean known = !this.plugin.lang().raw(this.plugin.lang().languageOf(player), key).equals(key);
+        return this.about(player, known ? key : kind[0].equals("merchant") ? "about-npc-coin-merchant" : "about-trader");
+    }
+
+    String placeMap(Player player, String map) {
+        if (map.isEmpty() || map.equals("all")) {
+            return this.text(player, map.isEmpty() ? "ed-place-map-here" : "ed-place-map-all");
+        }
+        String group = this.plugin.service().groups().resolve(map);
+        return Text.strip(Text.color(this.plugin.groupDisplayName(group == null ? map : group)));
+    }
+
+    // ------------------------------------------------------------------ 1.5.6: sections of a list
+
+    /** Раздел списка: с новой строки, слева — значок с названием. / A section of a list: starts on a new row, an icon with its name on the left. */
+    private record Shelf<T>(String key, Material icon, List<T> items) {
+    }
+
+    private record Row<T>(Shelf<T> shelf, List<T> items) {
+    }
+
+    private static final int WIDE = 7;
+    private static final int TALL = 4;
+
+    private static <T> List<Row<T>> rows(List<Shelf<T>> shelves) {
+        List<Row<T>> rows = new ArrayList<>();
+        for (Shelf<T> shelf : shelves) {
+            for (int from = 0; from < shelf.items().size(); from += WIDE) {
+                rows.add(new Row<>(shelf, shelf.items().subList(from, Math.min(shelf.items().size(), from + WIDE))));
+            }
+        }
+        return rows;
+    }
+
+    private static int rowPages(List<?> rows) {
+        return Math.max(1, (rows.size() + TALL - 1) / TALL);
+    }
+
+    /** Страница из строк: put — что положить в ячейку. / A page of rows: put — what goes into a slot. */
+    private <T> void shelves(Player player, Menu menu, List<Row<T>> rows, int page, java.util.function.BiConsumer<Integer, T> put) {
+        for (int line = 0; line < TALL && page * TALL + line < rows.size(); line++) {
+            Row<T> row = rows.get(page * TALL + line);
+            menu.set(9 + line * 9, Menu.item(row.shelf().icon(), this.text(player, "ed-shelf-" + row.shelf().key()), this.lines(player, "ed-shelf-lore")), null);
+            for (int i = 0; i < row.items().size(); i++) {
+                put.accept(Auction.INNER[line * WIDE + i], row.items().get(i));
+            }
+        }
+    }
+
+    private static final Object[][] HOLO_SHELVES = {
+            {"money", Material.GOLD_BLOCK, List.of("top", "day", "week", "tops", "toprewards", "halloffame", "halloffame-server")},
+            {"play", Material.NETHERITE_SWORD, List.of("kills-top", "bounties", "online-top", "online-top-day", "online-top-week", "online-top-all", "awards")},
+            {"clans", Material.WHITE_BANNER, List.of("clans-top", "clans-money", "clans-kills", "clans-wins", "clan-wars", "clans-fame")},
+            {"tasks", Material.WRITABLE_BOOK, List.of("daily", "quests", "quests-top", "pass", "contracts", "achievements")},
+            {"mines", Material.IRON_PICKAXE, List.of("mine", "mine-level", "sawmill")},
+            {"shops", Material.EMERALD, List.of("shop", "shop-vip", "shop-legend", "shop-mixed", "shop-")},
+            {"trade", Material.ANVIL, List.of("auction", "auction-top", "liveauction", "market", "orders", "dmarket")},
+            {"economy", Material.GOLD_INGOT, List.of("balance", "economy", "treasury", "exchange", "realty", "house", "goal", "eco-event")},
+            {"casino", Material.GOLD_NUGGET, List.of("casino", "coinflip", "jackpot", "crash", "roulette", "lottery")},
+            {"boards", Material.OAK_SIGN, List.of("rtp", "world-hub", "world-survival", "world-anarchy", "welcome", "info", "event")},
+            {"own", Material.NAME_TAG, List.of("custom")}};
+
+    private static final Object[][] BUTTON_SHELVES = {
+            {"b-money", Material.GOLD_BLOCK, List.of("bank", "deposits", "pay", "exchange", "history", "account", "mapmoney", "insurance", "sell", "sellchest", "buyer")},
+            {"b-shops", Material.EMERALD, List.of("shop", "store", "ranks", "rankperks", "kits", "kit", "privat-shop", "stickers", "smith", "drinks", "realty")},
+            {"trade", Material.ANVIL, List.of("auction", "liveauction", "dmarket", "market", "orders", "findshop", "myshops", "mail")},
+            {"b-tops", Material.GOLDEN_HELMET, List.of("top", "tops", "topkills", "toponline", "clantop", "toprewards", "halloffame", "mystats")},
+            {"tasks", Material.WRITABLE_BOOK, List.of("daily", "quests", "pass", "contracts", "achievements", "collections", "goals", "events", "boosters", "bounty", "referral", "vote")},
+            {"b-jobs", Material.IRON_AXE, List.of("jobs", "job")},
+            {"b-cases", Material.CHEST, List.of("case")},
+            {"casino", Material.GOLD_NUGGET, List.of("casino", "lottery")},
+            {"b-menus", Material.COMPASS, List.of("menu", "clan", "storage", "helper", "spawn", "hub", "world", "rtp", "open")},
+            {"b-traders", Material.VILLAGER_SPAWN_EGG, List.of("trader")},
+            {"own", Material.NAME_TAG, List.of("command", "console")}};
+
+    /** Место в разделах {раздел, номер}; чего нет в списке — в последний раздел. / The place in the sections; what isn't listed goes to the last one. */
+    private static int[] spot(Object[][] shelves, String id) {
+        for (int shelf = 0; shelf < shelves.length; shelf++) {
+            int at = ((List<?>) shelves[shelf][2]).indexOf(id);
+            if (at >= 0) {
+                return new int[] {shelf, at};
+            }
+        }
+        if (id.startsWith("shop-")) {
+            return spot(shelves, "shop-"); // магазин из shop.yml / a shop of shop.yml
+        }
+        return new int[] {shelves.length - 1, 99};
+    }
+
+    private static <T> List<Shelf<T>> sorted(Object[][] shelves, List<T> all, java.util.function.Function<T, String> id, java.util.Comparator<T> then) {
+        List<Shelf<T>> out = new ArrayList<>();
+        for (int shelf = 0; shelf < shelves.length; shelf++) {
+            int index = shelf;
+            List<T> own = new ArrayList<>(all.stream().filter(one -> spot(shelves, id.apply(one))[0] == index).toList());
+            java.util.Comparator<T> order = java.util.Comparator.comparingInt(one -> spot(shelves, id.apply(one))[1]);
+            own.sort(then == null ? order : order.thenComparing(then)); // порядок внутри одного вида остаётся прежним / the order within one kind stays
+            if (!own.isEmpty()) {
+                out.add(new Shelf<>((String) shelves[shelf][0], (Material) shelves[shelf][1], own));
+            }
+        }
+        return out;
+    }
+
+    /** Все шаблоны голограмм, после них — кнопки на своих страницах. / Every hologram template, then the buttons on pages of their own. */
+    private void placeHolo(Player player, int page, String map) {
+        Holograms holograms = this.plugin.extras().holograms();
+        if (!player.hasPermission("ibeconomy.holo")) {
+            this.plugin.lang().send(player, "no-permission");
+            return;
+        }
+        List<Holograms.Stock> holos = holograms.stock(false);
+        List<Holograms.Stock> buttons = holograms.stock(true);
+        List<Row<Holograms.Stock>> holoRows = rows(sorted(HOLO_SHELVES, holos, Holograms.Stock::template, null));
+        List<Row<Holograms.Stock>> buttonRows = rows(sorted(BUTTON_SHELVES, buttons, one -> Actions.base(one.arg()), null));
+        int first = rowPages(holoRows);
+        int total = first + (buttons.isEmpty() ? 0 : rowPages(buttonRows));
+        int at = Math.max(0, Math.min(page, total - 1));
+        boolean button = at >= first;
+        Menu menu = this.list(player, this.text(player, button ? "ed-place-buttons" : "ed-place-holos"), at, total, next -> this.placeHolo(player, next, map), this::open);
+        if (button) {
+            // рамка другого цвета: здесь кнопки / a frame of another colour: these are buttons
+            ItemStack pane = Menu.item(Material.LIGHT_BLUE_STAINED_GLASS_PANE, " ", List.of());
+            for (int slot = 0; slot < 54; slot++) {
+                ItemStack now = menu.getInventory().getItem(slot);
+                if (now != null && now.getType() == Material.PURPLE_STAINED_GLASS_PANE) {
+                    menu.set(slot, pane, null);
+                }
+            }
+        } else {
+            this.mapPick(player, menu, map, true, next -> this.placeHolo(player, at, next));
+        }
+        ItemStack tabHolo = Menu.item(Material.NAME_TAG, this.text(player, "ed-place-holos"), List.of());
+        ItemStack tabButton = Menu.item(Material.OAK_BUTTON, this.text(player, "ed-place-buttons"), List.of());
+        menu.set(3, button ? tabHolo : Menu.glow(tabHolo), click -> this.placeHolo(click.player(), 0, map));
+        menu.set(5, button ? Menu.glow(tabButton) : tabButton, click -> this.placeHolo(click.player(), first, map));
+        String language = this.plugin.lang().languageOf(player);
+        Map<String, Integer> titles = new java.util.HashMap<>(); // сколько кнопок с таким названием / how many buttons share a title
+        if (button) {
+            buttons.forEach(one -> titles.merge(Actions.base(one.arg()) + ":" + holograms.actionTitle(one.arg(), language), 1, Integer::sum));
+        }
+        this.shelves(player, menu, button ? buttonRows : holoRows, button ? at - first : at, (slot, stock) -> {
+            boolean empty = stock.arg().isEmpty() && (stock.needs().equals("mine") || stock.needs().equals("goal"));
+            List<String> lore = new ArrayList<>();
+            String name;
+            if (button) {
+                // «Снаряжение» есть у двух магазинов — дописываем, у какого / "Gear" is in two shops — add which one
+                String title = holograms.actionTitle(stock.arg(), this.plugin.lang().languageOf(player));
+                if (stock.arg().startsWith("store:")) {
+                    title += " · " + stock.arg().substring(stock.arg().indexOf(':') + 1).split(":")[0];
+                } else if (stock.arg().startsWith("trader:")) {
+                    // «Рыбак» — и торговец, и профессия / "Fisherman" is both a trader and a job
+                    title += " · " + this.text(player, "undo-kind-trader");
+                } else if (stock.arg().startsWith("job:")) {
+                    title += " · " + this.text(player, "ed-kind-job");
+                }
+                if (stock.arg().contains(":") && !stock.arg().startsWith("store:")
+                        && titles.getOrDefault(Actions.base(stock.arg()) + ":" + holograms.actionTitle(stock.arg(), language), 0) > 1) {
+                    title += " · " + stock.arg().substring(stock.arg().indexOf(':') + 1); // два «Кузнеца» / two "Blacksmiths"
+                }
+                name = this.text(player, "ed-place-button-name", "%name%", title);
+                lore.addAll(this.aboutAction(player, stock.arg()));
+                lore.addAll(this.lines(player, "ed-place-button-item", "%type%", stock.arg()));
+            } else {
+                name = Text.color("&e") + holograms.templateName(player, stock.template()) + (stock.arg().isEmpty() ? "" : ": " + stock.arg());
+                boolean own = stock.needs().equals("text") || stock.needs().equals("time") || map.equals("all") && !stock.wide();
+                lore.addAll(this.about(player, "ed-place-holo-about", "%about%", holograms.stockAbout(player, stock.template())));
+                lore.addAll(this.lines(player, "ed-place-holo-item", "%map%", this.placeMap(player, own ? "" : map)));
+                lore.addAll(this.lines(player, "ed-id", "%id%", stock.template()));
+            }
+            lore.addAll(this.lines(player, empty ? "ed-place-empty" : "ed-place-click"));
+            menu.set(slot, Menu.item(stock.icon(), name, lore), click -> {
+                if (empty || !click.shift() || click.right()) {
+                    return;
+                }
+                if (stock.needs().equals("time")) {
+                    this.ask(click.player(), "ed-place-time", input -> holograms.place(player, stock, map, input));
+                    return;
+                }
+                click.player().closeInventory();
+                holograms.place(click.player(), stock, map, "");
+            });
+        });
+        menu.open(player);
+    }
+
+    /** Все готовые торговцы: Shift+клик ставит туда, где стоишь. / Every ready trader: Shift+click places it where you stand. */
+    void placeTrader(Player player, int page, String map) {
+        Traders traders = this.plugin.extras().traders();
+        List<Shelf<String>> shelves = new ArrayList<>();
+        Map<String, List<String>> kinds = new java.util.LinkedHashMap<>();
+        for (String key : List.of("t-shops", "t-help", "t-quests", "t-jobs")) {
+            kinds.put(key, new ArrayList<>());
+        }
+        for (String id : traders.presetIds()) {
+            String action = traders.presetKind(id)[0].equals("action") ? Actions.base(traders.presetKind(id)[1]) : "";
+            kinds.get(traders.presetKind(id)[0].equals("shop") ? "t-shops" : action.equals("helper") ? "t-quests" : action.equals("job") || action.equals("jobs") ? "t-jobs" : "t-help").add(id);
+        }
+        Map<String, Material> icons = Map.of("t-shops", Material.EMERALD, "t-help", Material.GOLD_INGOT, "t-quests", Material.WRITABLE_BOOK, "t-jobs", Material.IRON_AXE);
+        kinds.forEach((key, list) -> shelves.add(new Shelf<>(key, icons.get(key), list)));
+        List<Row<String>> rows = rows(shelves);
+        int at = Math.max(0, Math.min(page, rowPages(rows) - 1));
+        Menu menu = this.list(player, this.text(player, "ed-place-trader"), at, rowPages(rows), next -> this.placeTrader(player, next, map), this::open);
+        this.mapPick(player, menu, map, false, next -> this.placeTrader(player, at, next));
+        this.shelves(player, menu, rows, at, (slot, id) -> {
+            String[] kind = traders.presetKind(id);
+            List<Traders.Offer> offers = kind[0].equals("shop") ? traders.offersOf(id, true) : null;
+            Material icon = Material.GOLD_INGOT;
+            List<String> lore = new ArrayList<>(this.aboutPreset(player, id));
+            if (kind[0].equals("action")) {
+                icon = Actions.icon(kind[1]);
+                lore.addAll(this.lines(player, "ed-place-trader-action", "%what%",
+                        this.plugin.extras().holograms().actionTitle(kind[1], this.plugin.lang().languageOf(player))));
+                if (!map.isEmpty() && Actions.withMap(kind[1], map) != null) {
+                    lore.addAll(this.lines(player, "ed-place-trader-map", "%map%", this.placeMap(player, map)));
+                }
+            } else if (kind[0].equals("shop")) {
+                icon = offers == null || offers.isEmpty() || offers.get(0).item == null ? Material.EMERALD : offers.get(0).item.getType();
+                lore.addAll(this.lines(player, "ed-place-trader-shop", "%count%", String.valueOf(offers == null ? 0 : offers.size())));
+            } else {
+                lore.addAll(this.lines(player, "ed-place-trader-coins"));
+            }
+            lore.addAll(this.lines(player, "ed-id", "%id%", id));
+            lore.addAll(this.lines(player, "ed-place-click"));
+            menu.set(slot, Menu.item(icon == null || !icon.isItem() ? Material.VILLAGER_SPAWN_EGG : icon, traders.nameIn(id, true, player), lore), click -> {
+                if (click.shift() && !click.right()) {
+                    click.player().closeInventory();
+                    traders.place(click.player(), id, map);
+                }
+            });
+        });
+        menu.open(player);
+    }
+
+    /** Все топы для статуй: по валютам и клановые. / Every top for statues: by currency and of clans. */
+    private void placeStatue(Player player, int page, String map) {
+        TopStatues statues = this.plugin.extras().statues();
+        List<Row<String>> rows = rows(List.of(
+                new Shelf<>("s-players", Material.PLAYER_HEAD, statues.kinds().stream().filter(one -> !one.startsWith("clans")).toList()),
+                new Shelf<>("s-clans", Material.WHITE_BANNER, statues.kinds().stream().filter(one -> one.startsWith("clans")).toList())));
+        int at = Math.max(0, Math.min(page, rowPages(rows) - 1));
+        Menu menu = this.list(player, this.text(player, "ed-place-statue"), at, rowPages(rows), next -> this.placeStatue(player, next, map), this::open);
+        this.mapPick(player, menu, map, false, next -> this.placeStatue(player, at, next));
+        this.shelves(player, menu, rows, at, (slot, kind) -> {
+            com.igrobar.ibeconomy.currency.Currency currency = kind.startsWith("clans") ? null : this.plugin.service().currencyManager().get(kind);
+            String key = statueKey(kind);
+            String money = currency == null ? "" : Text.strip(currency.name());
+            List<String> lore = new ArrayList<>(this.about(player, key, "%currency%", money));
+            // у топа кланов по уровню карты нет: он общий / the clan level top has no map: it is shared
+            lore.addAll(this.lines(player, "ed-place-holo-item", "%map%", this.placeMap(player, kind.equals("clans") || currency == null && map.isEmpty() ? "all" : map)));
+            lore.addAll(this.lines(player, "ed-place-statue-click"));
+            menu.set(slot, Menu.item(this.statueIcon(kind), this.text(player, key + "-name", "%currency%", money), lore), click -> {
+                if (click.shift()) {
+                    click.player().closeInventory();
+                    statues.place(click.player(), kind, kind.equals("clans") ? "" : map, click.right() ? "head" : "stand");
+                }
+            });
+        });
+        menu.open(player);
+    }
+
+    private static String statueKey(String kind) {
+        return kind.startsWith("clans") ? "about-statue-" + kind.replace(':', '-') : "about-statue-money";
+    }
+
+    private Material statueIcon(String kind) {
+        com.igrobar.ibeconomy.currency.Currency currency = this.plugin.service().currencyManager().get(kind);
+        return switch (kind) {
+            case "clans" -> Material.WHITE_BANNER;
+            case "clans:money" -> Material.GOLD_BLOCK;
+            case "clans:kills" -> Material.IRON_SWORD;
+            case "clans:wins" -> Material.TOTEM_OF_UNDYING;
+            default -> currency == null ? Material.ARMOR_STAND : Menu.material(currency.icon(), Material.GOLD_INGOT);
+        };
+    }
+
+    /** «Самые богатые игроки: Рубины». / "The richest players: Rubies". */
+    String statueTitle(Player player, TopStatues.Statue statue) {
+        String kind = this.plugin.extras().statues().kind(statue);
+        com.igrobar.ibeconomy.currency.Currency currency = this.plugin.service().currencyManager().get(kind);
+        return this.text(player, "ed-statue-name", "%top%", this.text(player, statueKey(kind) + "-name", "%currency%", currency == null ? "" : Text.strip(currency.name())), "%place%", String.valueOf(statue.place));
+    }
+
+    // ------------------------------------------------------------------ 1.5.6: top statues
+
+    private void statues(Player player, int page) {
+        TopStatues statues = this.plugin.extras().statues();
+        this.placed.leaveNear(player);
+        List<TopStatues.Statue> all = statues.placed(player);
+        int at = page(page, all.size());
+        Menu menu = this.list(player, this.text(player, "ed-statues"), at, pages(all.size()), next -> this.statues(player, next), this::open);
+        this.placed.undoButton(player, menu, 4, who -> this.statues(who, at));
+        if (all.isEmpty()) {
+            menu.set(22, Menu.item(Material.PAPER, this.text(player, "ed-statues-none"), this.lines(player, "ed-statues-none-lore")), null);
+        }
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
+            TopStatues.Statue statue = all.get(at * Auction.INNER.length + i);
+            List<String> lore = new ArrayList<>(this.statueLore(player, statue));
+            lore.addAll(this.lines(player, "ed-holo-click"));
+            lore.addAll(0, this.lines(player, "ed-id", "%id%", statue.id));
+            menu.set(Auction.INNER[i], Menu.item(this.statueIcon(statues.kind(statue)), this.statueTitle(player, statue), lore), click -> this.statue(click.player(), statue.id, at));
+        }
+        menu.open(player);
+    }
+
+    private List<String> statueLore(Player player, TopStatues.Statue statue) {
+        return this.lines(player, "ed-statue-lore", "%place%", String.valueOf(statue.place), "%what%", this.placeMap(player, statue.map.isBlank() && this.plugin.extras().statues().kind(statue).startsWith("clans") ? "all"
+                        : statue.map.isBlank() ? String.valueOf(this.plugin.service().groupOfWorld(statue.world)) : statue.map),
+                "%where%", statue.world + " " + (int) Math.floor(statue.x) + " " + (int) Math.floor(statue.y) + " " + (int) Math.floor(statue.z),
+                "%far%", this.far(player, distance(player, statue.world, statue.x, statue.y, statue.z)));
+    }
+
+    void statue(Player player, String id, int page) {
+        TopStatues statues = this.plugin.extras().statues();
+        TopStatues.Statue statue = statues.placed(id);
+        if (statue == null) {
+            this.placed.gone(player, who -> this.statues(who, page));
+            return;
+        }
+        List<TopStatues.Statue> podium = statues.podiumOf(statue);
+        Menu menu = new Menu(3, Menu.fit(this.text(player, "ed-statue-title", "%name%", id))).framed();
+        menu.set(4, Menu.item(Material.ARMOR_STAND, Text.color("&e") + id, this.statueLore(player, statue)), null);
+        boolean many = podium.size() > 1;
+        menu.set(many ? 10 : 11, Menu.item(Material.ENDER_PEARL, this.text(player, "ed-tp"), this.lines(player, "ed-tp-lore", "%where%", statue.world)), click -> {
+            click.player().closeInventory();
+            if (!statues.visit(click.player(), statue)) {
+                this.plugin.lang().send(click.player(), "ed-statue-noworld", "%world%", statue.world);
+            }
+        });
+        menu.set(many ? 12 : 13, Menu.item(Material.PISTON, this.text(player, "ed-holo-move"), this.lines(player, many ? "ed-podium-move-lore" : "ed-holo-move-lore")), click -> {
+            if (click.shift() && statues.placed(id) == statue) {
+                click.player().closeInventory();
+                boolean whole = many && !click.right();
+                statues.moveHere(click.player(), statue, whole);
+                this.plugin.lang().send(click.player(), "statue-moved", "%name%", whole ? id.replaceFirst("-\\d+$", "") : id);
+            }
+        });
+        menu.set(many ? 14 : 15, Menu.item(Material.LAVA_BUCKET, this.text(player, "ed-statue-delete"), this.lines(player, "ed-statue-delete-lore")),
+                click -> this.deleteStatues(click, List.of(statue), id, page));
+        if (many) {
+            menu.set(16, Menu.item(Material.TNT, this.text(player, "ed-podium-delete", "%count%", String.valueOf(podium.size())),
+                    this.lines(player, "ed-podium-delete-lore", "%list%", String.join(", ", podium.stream().map(one -> one.id).toList()))),
+                    click -> this.deleteStatues(click, podium, id.replaceFirst("-\\d+$", ""), page));
+        }
+        menu.set(18, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.placed.back(click.player(), who -> this.statues(who, page)));
+        this.placed.undoButton(player, menu, 22, who -> this.statue(who, id, page));
+        menu.open(player);
+    }
+
+    private void deleteStatues(Menu.Click click, List<TopStatues.Statue> gone, String name, int page) {
+        TopStatues statues = this.plugin.extras().statues();
+        if (!click.shift() || gone.stream().anyMatch(one -> statues.placed(one.id) != one)) {
+            return;
+        }
+        this.plugin.lang().send(click.player(), "statue-removed", "%name%", name, "%count%", String.valueOf(gone.size()));
+        statues.delete(click.player(), name, gone);
+        this.plugin.audit(click.player().getName() + " deleted top statues: " + name + " (" + gone.size() + ")");
+        this.placed.gone(click.player(), who -> this.statues(who, page));
+    }
+
     // ------------------------------------------------------------------ traders
 
-    private void traders(Player player, int page) {
+    void traders(Player player, int page) {
         Traders traders = this.plugin.extras().traders();
+        this.placed.leaveNear(player);
+        this.goodsBack.remove(player.getUniqueId());
         List<String[]> keys = new ArrayList<>();
         for (String id : traders.presetIds()) {
             if (traders.offersOf(id, true) != null) {
@@ -256,25 +872,19 @@ public final class Editor {
             }
         }
         for (String id : traders.ids()) {
-            // торговцы на заготовке правятся вместе с ней / traders linked to a preset are edited with it
+            // торговцы на заготовке правятся вместе с ней, а сами жители — в списке «Все торговцы»
+            // traders linked to a preset are edited with it, the villagers themselves are in the "All traders" list
             Traders.Trader trader = traders.get(id);
-            // 1.5.4: видны все поставленные — их можно удалить / every placed one is shown — it can be deleted here
-            if (trader != null) {
-                keys.add(new String[] {id, trader.mode.equals("shop") && trader.shop.isEmpty() ? "" : "n"});
+            if (trader != null && trader.mode.equals("shop") && trader.shop.isEmpty()) {
+                keys.add(new String[] {id, ""});
             }
         }
         int at = page(page, keys.size());
         Menu menu = this.list(player, this.text(player, "ed-traders"), at, pages(keys.size()), next -> this.traders(player, next), this::open);
+        this.placed.undoButton(player, menu, 4, who -> this.traders(who, at));
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < keys.size(); i++) {
             String[] key = keys.get(at * Auction.INNER.length + i);
             boolean preset = key[1].equals("p");
-            if (key[1].equals("n")) {
-                Traders.Trader npc = traders.get(key[0]);
-                if (npc != null) {
-                    menu.set(Auction.INNER[i], Menu.item(Material.PLAYER_HEAD, traders.nameIn(key[0], false, player), this.npcLore(player, npc)), click -> this.npc(click.player(), key[0], page));
-                }
-                continue;
-            }
             List<Traders.Offer> offers = traders.offersOf(key[0], preset);
             List<String> about = new ArrayList<>(this.lines(player, preset ? "ed-preset-lore" : "ed-trader-lore", "%count%", String.valueOf(offers.size())));
             about.addAll(1, this.lines(player, "ed-id", "%id%", key[0]));
@@ -284,14 +894,18 @@ public final class Editor {
         menu.open(player);
     }
 
-    private List<String> npcLore(Player player, Traders.Trader npc) {
-        List<String> lore = new ArrayList<>(this.lines(player, "ed-npc-lore", "%what%", npc.shop.isEmpty() ? npc.action.isEmpty() ? npc.mode : npc.action
+    List<String> npcLore(Player player, Traders.Trader npc) {
+        List<String> lore = new ArrayList<>(this.lines(player, "ed-npc-lore", "%what%", npc.shop.isEmpty() ? npc.mode.equals("shop") ? Text.strip(this.text(player, "ed-npc-own-lore"))
+                : npc.action.isEmpty() ? npc.mode : npc.action
                 : Text.strip(this.plugin.extras().traders().nameIn(npc.shop, true, player)), "%where%", where(npc)));
         lore.addAll(Math.min(2, lore.size()), this.lines(player, "ed-id", "%id%", npc.id));
+        if (npc.location != null && npc.location.getWorld() != null) {
+            lore.add(Math.max(0, lore.size() - 1), this.far(player, distance(player, npc.location.getWorld().getName(), npc.location.getX(), npc.location.getY(), npc.location.getZ())));
+        }
         return lore;
     }
 
-    private static String where(Traders.Trader trader) {
+    static String where(Traders.Trader trader) {
         org.bukkit.Location at = trader.location;
         return at == null || at.getWorld() == null ? "-" : at.getWorld().getName() + " " + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ();
     }
@@ -302,42 +916,57 @@ public final class Editor {
         if (trader == null) {
             return;
         }
+        // 1.5.6: телепорт к жителю / teleport to the villager
+        if (trader.location != null && trader.location.getWorld() != null) {
+            menu.set(slot - 2 == 4 ? 2 : slot - 2, Menu.item(Material.ENDER_PEARL, this.text(player, "ed-tp"), this.lines(player, "ed-tp-lore", "%where%", where(trader))), click -> {
+                click.player().closeInventory();
+                Actions.visit(this.plugin, click.player(), trader.location, 2);
+            });
+        }
+        menu.set(slot - 2 == 4 ? 3 : slot - 1, Menu.item(Material.PISTON, this.text(player, "ed-holo-move"), this.lines(player, "ed-holo-move-lore")), click -> {
+            if (click.shift() && this.plugin.extras().traders().get(id) == trader) {
+                click.player().closeInventory();
+                this.plugin.extras().traders().moveHere(click.player(), trader);
+                this.plugin.lang().send(click.player(), "trader-moved", "%name%", id);
+            }
+        });
         menu.set(slot, Menu.item(Material.LAVA_BUCKET, this.text(player, "ed-trader-delete"), this.lines(player, "ed-trader-delete-lore", "%where%", where(trader))), click -> {
-            if (click.shift() && this.plugin.extras().traders().delete(id)) {
+            if (click.shift() && this.plugin.extras().traders().get(id) == trader) {
                 this.plugin.lang().send(click.player(), "trader-deleted", "%name%", id);
-                this.traders(click.player(), 0);
+                this.plugin.extras().traders().delete(click.player(), id);
+                // из карточки: её больше нет, она сама закроется или вернёт в свой список / from the card: it is gone and closes itself or leads to its list
+                this.leaveGoods(click.player());
             }
         });
     }
 
-    /** 1.5.4: житель с общим магазином или действием. / A villager with a shared shop or an action. */
-    private void npc(Player player, String id, int page) {
-        Traders traders = this.plugin.extras().traders();
-        Traders.Trader trader = traders.get(id);
-        if (trader == null) {
-            this.traders(player, 0);
-            return;
-        }
-        Menu menu = new Menu(3, Menu.fit(this.text(player, "ed-offers-title", "%name%", Text.strip(traders.nameIn(id, false, player))))).framed();
-        if (!trader.shop.isEmpty() && traders.offersOf(trader.shop, true) != null) {
-            menu.set(11, Menu.item(Material.EMERALD, this.text(player, "ed-npc-shop", "%name%", Text.strip(traders.nameIn(trader.shop, true, player))), this.lines(player, "ed-npc-shop-lore")),
-                    click -> this.offers(click.player(), trader.shop, true, 0));
-        }
-        this.deleteButton(player, menu, 15, id);
-        menu.set(18, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.traders(click.player(), page));
-        menu.open(player);
+    /** Товары открыли из карточки жителя — «Назад» ведёт в неё. / The goods were opened from a villager's card — Back leads to it. */
+    private final Map<java.util.UUID, Consumer<Player>> goodsBack = new java.util.concurrent.ConcurrentHashMap<>();
+
+    void goods(Player player, String id, boolean preset, Consumer<Player> card) {
+        this.goodsBack.put(player.getUniqueId(), card);
+        this.offers(player, id, preset, 0);
     }
 
-    private void offers(Player player, String id, boolean preset, int page) {
+    private void leaveGoods(Player player) {
+        Consumer<Player> card = this.goodsBack.remove(player.getUniqueId());
+        if (card == null) {
+            this.traders(player, 0);
+        } else {
+            card.accept(player);
+        }
+    }
+
+    void offers(Player player, String id, boolean preset, int page) {
         Traders traders = this.plugin.extras().traders();
         List<Traders.Offer> offers = traders.offersOf(id, preset);
         if (offers == null) {
-            this.traders(player, 0);
+            this.leaveGoods(player);
             return;
         }
         int at = page(page, offers.size());
         Menu menu = this.list(player, Menu.fit(this.text(player, "ed-offers-title", "%name%", Text.strip(traders.nameIn(id, preset, player)))), at, pages(offers.size()),
-                next -> this.offers(player, id, preset, next), who -> this.traders(who, 0));
+                next -> this.offers(player, id, preset, next), this::leaveGoods);
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < offers.size(); i++) {
             Traders.Offer offer = offers.get(at * Auction.INNER.length + i);
             menu.set(Auction.INNER[i], this.offerIcon(player, offer, "ed-offer-lore"), click -> {
@@ -354,6 +983,14 @@ public final class Editor {
             menu.set(6, Menu.item(Material.SHIELD, this.text(player, "ed-trader-stock"), this.lines(player, "ed-trader-stock-lore")), null);
         } else {
             this.deleteButton(player, menu, 6, id);
+            menu.set(5, Menu.item(Material.VILLAGER_SPAWN_EGG, this.text(player, "ed-tr-card"), this.lines(player, "ed-tr-card-lore")), click -> {
+                Consumer<Player> card = this.goodsBack.remove(click.player().getUniqueId());
+                if (card != null) {
+                    card.accept(click.player());
+                } else {
+                    this.placed.trader(click.player(), id, 0, who -> this.traders(who, 0));
+                }
+            });
         }
         menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-add-hand-lore")), click -> {
             ItemStack hand = click.player().getInventory().getItemInMainHand();
@@ -416,9 +1053,9 @@ public final class Editor {
         menu.set(15, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-offer-limit", "%value%", offer.dailyLimit <= 0 ? "∞" : String.valueOf(offer.dailyLimit)),
                 this.lines(player, "ed-click-zero")), click -> this.number(player, BigDecimal.valueOf(offer.dailyLimit), value -> offer.dailyLimit = value.intValue(), again));
         menu.set(16, Menu.item(Material.NAME_TAG, this.text(player, "ed-permission", "%value%", offer.permission.isEmpty() ? "-" : offer.permission),
-                this.lines(player, "ed-permission-lore")), click -> {
+                this.linesBack(player, "ed-permission-lore")), click -> {
             if (click.right()) {
-                offer.permission = "";
+                offer.permission = this.swap("offer:" + id + ":" + preset + ":" + System.identityHashCode(offer), offer.permission, "", "");
                 again.run();
             } else {
                 this.ask(player, "ed-ask-text", input -> {
@@ -618,17 +1255,23 @@ public final class Editor {
         String rankName = wanted.isBlank() ? this.text(player, "ed-kit-rank-all") : this.text(player, "ed-kit-rank-up", "%rank%",
                 rank == null ? wanted : Text.strip(ranks.nameOf(rank, this.plugin.lang().languageOf(player))) + " (" + rank.group() + ")");
         menu.set(44, Menu.item(rank == null ? Material.GOLDEN_HELMET : rank.icon(), this.text(player, "ed-kit-rank", "%value%", rankName),
-                this.lines(player, "ed-kit-rank-lore")), click -> {
+                this.linesBack(player, "ed-kit-rank-lore")), click -> {
             List<Ranks.Rank> all = new ArrayList<>(ranks.all());
             int next = rank == null ? 0 : all.indexOf(rank) + 1;
-            kit.set("rank", click.right() || next >= all.size() ? null : all.get(next).id());
+            if (click.right()) {
+                String back = this.swap("kit-rank:" + id, wanted, "", "");
+                kit.set("rank", back.isEmpty() ? null : back);
+                again.run();
+                return;
+            }
+            kit.set("rank", next >= all.size() ? null : all.get(next).id());
             again.run();
         });
         String permission = kit.getString("permission", "");
         menu.set(43, Menu.item(Material.NAME_TAG, this.text(player, "ed-permission", "%value%", permission == null || permission.isEmpty() ? "-" : permission),
-                this.lines(player, "ed-kit-permission-lore")), click -> {
+                this.linesBack(player, "ed-kit-permission-lore")), click -> {
             if (click.right()) {
-                kit.set("permission", "");
+                kit.set("permission", this.swap("kit-permission:" + id, permission, "", ""));
                 again.run();
             } else {
                 this.ask(player, "ed-ask-text", input -> {
@@ -739,9 +1382,9 @@ public final class Editor {
             CommandCosts.Cost cost = costs.parse(section.getString(name));
             boolean paid = cost != null && cost.amount().signum() > 0;
             menu.set(Auction.INNER[i], Menu.item(paid ? Material.GOLD_NUGGET : Material.MAP, Text.color("&e/") + name,
-                    this.lines(player, "ed-command-lore", "%price%", paid ? cost.currency().format(cost.amount()) : this.text(player, "ed-free"))), click -> {
+                    this.linesBack(player, "ed-command-lore", "%price%", paid ? cost.currency().format(cost.amount()) : this.text(player, "ed-free"))), click -> {
                 if (click.right()) {
-                    this.cost(player, name, "0");
+                    this.cost(player, name, this.swap("cost:" + name, paid ? section.getString(name) : "0", "0", "0"));
                     this.commands(player, at);
                     return;
                 }

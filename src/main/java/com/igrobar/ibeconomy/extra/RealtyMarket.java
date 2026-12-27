@@ -27,14 +27,16 @@ import org.bukkit.entity.Player;
  * WorldGuard region shop: an admin lists prepared regions (houses) for sale or rent. The price is in the money of
  * the region's map. The buyer becomes the region owner in WorldGuard.
  * Запись: kind "realty", uuid — служебный, amount — цена, extra = "мир|регион|sale/rent|дни|владелец|предупреждён",
- * until — конец аренды. / Record layout.
+ * until — конец аренды. 1.5.6: седьмым «made» — регион сделан кнопкой редактора и удаляется вместе с объявлением.
+ * «label» — на гранях дома стоят надписи «Продаётся».
+ * Record layout. 1.5.6: "label" — "For sale" labels stand on the faces of the house; a seventh part "made" — the region was made by the editor and goes away with the listing.
  */
 public final class RealtyMarket extends Feature {
     static final String KIND = "realty";
     static final UUID SERVER = UUID.nameUUIDFromBytes("IBEconomy:realty".getBytes(StandardCharsets.UTF_8));
 
     /** Объявление. / A listing. */
-    record Listing(Rows.Record record, String world, String region, boolean rent, int days, UUID owner, boolean warned) {
+    record Listing(Rows.Record record, String world, String region, boolean rent, int days, UUID owner, boolean warned, boolean made, boolean label) {
         static Listing of(Rows.Record record) {
             String[] parts = record.extra() == null ? new String[0] : record.extra().split("\\|", -1);
             if (parts.length < 6) {
@@ -46,12 +48,13 @@ public final class RealtyMarket extends Feature {
             } catch (IllegalArgumentException ignored) {
                 // нет владельца / no owner
             }
-            return new Listing(record, parts[0], parts[1], parts[2].equals("rent"), (int) number(parts[3], 0), owner, parts[5].equals("1"));
+            return new Listing(record, parts[0], parts[1], parts[2].equals("rent"), (int) number(parts[3], 0), owner, parts[5].equals("1"),
+                    List.of(parts).subList(6, parts.length).contains("made"), List.of(parts).subList(6, parts.length).contains("label"));
         }
 
         String extra(UUID newOwner, boolean newWarned) {
             return this.world + "|" + this.region + "|" + (this.rent ? "rent" : "sale") + "|" + this.days + "|"
-                    + (newOwner == null ? "-" : newOwner.toString()) + "|" + (newWarned ? "1" : "0");
+                    + (newOwner == null ? "-" : newOwner.toString()) + "|" + (newWarned ? "1" : "0") + (this.made ? "|made" : "") + (this.label ? "|label" : "");
         }
     }
 
@@ -80,8 +83,49 @@ public final class RealtyMarket extends Feature {
             }
         } catch (SQLException exception) {
             this.plugin.getLogger().warning("realty: " + exception.getMessage());
+            return list;
+        }
+        if (!list.equals(this.known)) {
+            this.known = List.copyOf(list);
         }
         return list;
+    }
+
+    // ------------------------------------------------------------------ 1.5.6: labels on the faces
+
+    private final RealtyLabels labels = new RealtyLabels(this.plugin, this);
+
+    @Override
+    protected void reloaded() {
+        this.labels.restart();
+    }
+
+    boolean labels() {
+        return this.enabled && this.config.getBoolean("label.enabled", true);
+    }
+
+    /** Ставить ли надписи новым домам. / Whether new houses get labels. */
+    boolean labelNew() {
+        return this.labels() && this.config.getBoolean("label.new-houses", true);
+    }
+
+    List<String> labelSides() {
+        return this.config.isList("label.sides") ? RealtyLabels.sides(this.config.getStringList("label.sides")) : RealtyLabels.SIDES;
+    }
+
+    double labelHeight() {
+        return Math.max(0, Math.min(10, this.config.getDouble("label.height", 1.2)));
+    }
+
+    String labelTemplate() {
+        return this.config.getString("label.template", "house");
+    }
+
+    private volatile List<Listing> known = List.of();
+
+    /** Последний прочитанный список, без базы («Что рядом»); обновляется раз в минуту и при каждом открытии. / The last list read, no database. */
+    List<Listing> known() {
+        return this.known;
     }
 
     Listing find(String region) {
@@ -98,21 +142,37 @@ public final class RealtyMarket extends Feature {
     }
 
     /** 1.5.2: мир региона на этом сервере или null — регион на другом сервере сети. / The region's world here or null — it is on another server. */
-    private String world(Listing listing) {
+    String world(Listing listing) {
         String local = this.plugin.localWorld(listing.world());
         return local == null || this.network() != null && Bukkit.getWorld(local) == null ? null : local;
     }
 
-    private boolean hosted(Listing listing) {
+    /**
+     * 1.5.6: карта, где стоит дом. У рубинов и других общих валют группа — global, её игроку не показываем.
+     * 1.5.6: the map the house is on. Rubies and other shared currencies have the group global, players shouldn't see that.
+     */
+    String map(Listing listing, CommandSender viewer) {
+        String group = listing.record().group();
+        if (Currency.GLOBAL_GROUP.equalsIgnoreCase(group)) {
+            String world = this.world(listing);
+            if (world == null) {
+                return listing.world().substring(listing.world().lastIndexOf(':') + 1);
+            }
+            group = this.plugin.service().groupOfWorld(world);
+        }
+        return this.plugin.groupDisplayName(group, viewer);
+    }
+
+    boolean hosted(Listing listing) {
         return this.world(listing) != null;
     }
 
     /** Регион на другом сервере: купить и телепортироваться можно только там; сообщение и true. / The region is on another server: a message and true. */
-    private boolean far(CommandSender sender, Listing listing) {
+    boolean far(CommandSender sender, Listing listing) {
         if (this.hosted(listing)) {
             return false;
         }
-        this.send(sender, "map-only-there", "%map%", this.plugin.groupDisplayName(listing.record().group(), sender));
+        this.send(sender, "map-only-there", "%map%", this.map(listing, sender));
         return true;
     }
 
@@ -307,15 +367,16 @@ public final class RealtyMarket extends Feature {
                 this.send(sender, "realty-exists", "%region%", region.id());
                 return;
             }
-            Listing draft = new Listing(null, this.plugin.worldKey(region.world()), region.id(), rent, days, null, false);
+            Listing draft = new Listing(null, this.plugin.worldKey(region.world()), region.id(), rent, days, null, false, false, this.labelNew());
             try {
                 this.storage().addRecord(KIND, SERVER, chosen.storageGroup(group), chosen.id(), scaled, draft.extra(null, false), 0L);
             } catch (SQLException exception) {
                 this.send(sender, "realty-no-region", "%region%", region.id(), "%world%", region.world());
                 return;
             }
+            this.listings();
             this.send(sender, rent ? "realty-added-rent" : "realty-added-sale", "%region%", region.id(), "%price%", chosen.format(scaled),
-                    "%days%", String.valueOf(days), "%map%", this.plugin.groupDisplayName(chosen.storageGroup(group), sender));
+                    "%days%", String.valueOf(days), "%map%", this.plugin.groupDisplayName(group, sender));
             this.plugin.audit("realty add " + region.id() + " " + (rent ? "rent" : "sale") + " " + scaled.toPlainString() + " by " + sender.getName());
         });
     }
@@ -341,6 +402,7 @@ public final class RealtyMarket extends Feature {
         if (listing.owner() != null) {
             this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), null));
         }
+        this.listings(); // надписи на гранях / the labels on the faces
         this.send(sender, delete ? "realty-removed" : "realty-freed", "%region%", listing.region());
         this.plugin.audit("realty " + (delete ? "remove " : "free ") + listing.region() + " by " + sender.getName());
     }
@@ -363,7 +425,7 @@ public final class RealtyMarket extends Feature {
         long now = System.currentTimeMillis();
         for (Listing listing : listings.subList((page - 1) * LIST_PAGE, Math.min(listings.size(), page * LIST_PAGE))) {
             Currency currency = this.currencyOf(listing);
-            String map = this.plugin.groupDisplayName(listing.record().group(), sender);
+            String map = this.map(listing, sender);
             String key;
             if (listing.owner() == null) {
                 key = listing.rent() ? "realty-line-rent" : "realty-line-sale";
@@ -422,14 +484,14 @@ public final class RealtyMarket extends Feature {
             boolean free = listing.owner() == null;
             Material material = mine ? Material.LIME_BED : free ? (listing.rent() ? Material.YELLOW_BED : Material.GREEN_BED) : Material.RED_BED;
             List<String> lore = new ArrayList<>();
-            lore.add(this.plugin.lang().get(player, "realty-lore-map", "%map%", this.plugin.groupDisplayName(listing.record().group(), player)));
+            lore.add(this.plugin.lang().get(player, "realty-lore-map", "%map%", this.map(listing, player)));
             lore.add(this.plugin.lang().get(player, listing.rent() ? "realty-lore-rent" : "realty-lore-sale",
                     "%price%", currency.format(listing.record().amount()), "%days%", String.valueOf(listing.days())));
             if (!free) {
                 lore.add(this.plugin.lang().get(player, "realty-lore-owner", "%owner%", String.valueOf(this.plugin.service().nameOf(listing.owner())),
                         "%left%", listing.record().until() > now ? duration(listing.record().until() - now) : "-"));
             }
-            lore.add(this.plugin.lang().get(player, mine && listing.rent() ? "realty-lore-click-extend" : free ? "realty-lore-click" : "realty-lore-taken"));
+            lore.add(this.plugin.lang().get(player, mine && listing.rent() ? "realty-lore-click-extend" : free ? listing.rent() ? "realty-lore-click-rent" : "realty-lore-click" : "realty-lore-taken"));
             String region = listing.region();
             menu.set(slot++, Menu.item(material, "§f" + region, lore), click -> {
                 click.player().closeInventory();
@@ -456,7 +518,7 @@ public final class RealtyMarket extends Feature {
             if (player.getUniqueId().equals(listing.owner())) {
                 any = true;
                 this.raw(player, listing.rent() ? "realty-my-rent" : "realty-my-sale", "%region%", listing.region(),
-                        "%map%", this.plugin.groupDisplayName(listing.record().group(), player),
+                        "%map%", this.map(listing, player),
                         "%left%", listing.record().until() > now ? duration(listing.record().until() - now) : "-", "%label%", label);
             }
         }
@@ -473,7 +535,7 @@ public final class RealtyMarket extends Feature {
         }
         Currency currency = this.currencyOf(listing);
         long now = System.currentTimeMillis();
-        this.send(sender, "realty-info", "%region%", listing.region(), "%map%", this.plugin.groupDisplayName(listing.record().group(), sender),
+        this.send(sender, "realty-info", "%region%", listing.region(), "%map%", this.map(listing, sender),
                 "%mode%", this.plugin.lang().get(sender, listing.rent() ? "realty-mode-rent" : "realty-mode-sale"),
                 "%price%", currency.format(listing.record().amount()), "%days%", String.valueOf(listing.days()),
                 "%owner%", listing.owner() == null ? "-" : String.valueOf(this.plugin.service().nameOf(listing.owner())),
@@ -504,7 +566,7 @@ public final class RealtyMarket extends Feature {
         }
         String description = this.plugin.lang().get(player, extend ? "realty-confirm-extend" : listing.rent() ? "realty-confirm-rent" : "realty-confirm-buy",
                 "%region%", listing.region(), "%price%", currency.format(listing.record().amount()), "%days%", String.valueOf(listing.days()),
-                "%map%", this.plugin.groupDisplayName(listing.record().group(), player));
+                "%map%", this.map(listing, player));
         if (!this.config.getBoolean("confirm-menu", true)) {
             this.buy(player, listing.region());
             return;
@@ -537,7 +599,7 @@ public final class RealtyMarket extends Feature {
         String group = listing.record().group();
         TxType type = listing.rent() ? TxType.REGION_RENT : TxType.REGION_BUY;
         if (price.signum() > 0 && !this.accounts().withdraw(uuid, currency, group, price, type, player.getName(), null, "region " + listing.region()).success()) {
-            this.send(player, "realty-poor", "%price%", currency.format(price), "%map%", this.plugin.groupDisplayName(group, player),
+            this.send(player, currency.perWorldGroup() ? "realty-poor" : "realty-poor-shared", "%price%", currency.format(price), "%map%", this.map(listing, player),
                     "%balance%", currency.format(this.accounts().balance(uuid, currency, group)));
             return;
         }
@@ -558,6 +620,7 @@ public final class RealtyMarket extends Feature {
             this.treasury().collect("realty", currency, group, price, "region " + listing.region());
         }
         if (!extend) {
+            this.listings();
             this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), uuid));
         }
         this.send(player, extend ? "realty-extended" : listing.rent() ? "realty-rented" : "realty-bought", "%region%", listing.region(),
@@ -589,6 +652,7 @@ public final class RealtyMarket extends Feature {
         if (back.signum() > 0) {
             this.accounts().deposit(player.getUniqueId(), currency, listing.record().group(), back, TxType.DEPOSIT, "realty", null, "region sold back " + listing.region());
         }
+        this.listings();
         this.send(player, "realty-sold-back", "%region%", listing.region(), "%amount%", currency.format(back));
     }
 
@@ -603,10 +667,12 @@ public final class RealtyMarket extends Feature {
             this.send(player, "realty-unknown", "%region%", region);
             return;
         }
-        Location center = new Location(world, found.centerX() + 0.5, 0, found.centerZ() + 0.5);
-        this.plugin.tasks().location(center, () -> {
-            Location target = world.getHighestBlockAt(center).getLocation().add(0.5, 1, 0.5);
-            this.plugin.tasks().player(player, () -> player.teleport(target));
+        // 1.5.6: рядом с домом, а не на крышу / beside the house, not onto its roof
+        int[] min = {found.minX(), found.minY(), found.minZ()};
+        int[] max = {found.maxX(), found.maxY(), found.maxZ()};
+        this.plugin.tasks().location(new Location(world, found.centerX(), found.minY(), found.centerZ()), () -> {
+            int level = Actions.ground(world, min, max);
+            Actions.beside(this.plugin, player, world, min, max, level);
         });
     }
 
@@ -728,6 +794,7 @@ public final class RealtyMarket extends Feature {
         }
         Inactivity.report(this.plugin.getDataFolder(), "realty", report);
         if (freed > 0) {
+            this.listings();
             this.plugin.audit(by + " freed " + freed + " realty region(s) of owners away " + days + "+ days");
             this.plugin.getLogger().info("realty: freed " + freed + " region(s) of owners away " + days + "+ days (cleanup/realty.log).");
         }
@@ -774,6 +841,7 @@ public final class RealtyMarket extends Feature {
                 if (left <= 0) {
                     if (this.storage().updateRecord(listing.record().id(), listing.record().amount(), listing.record().amount(), listing.extra(null, false), 0L)) {
                         this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), null));
+                        this.listings();
                         this.tell(listing.owner(), "realty-expired", "%region%", listing.region());
                         this.plugin.audit("realty expired " + listing.region());
                     }

@@ -112,6 +112,12 @@ public final class Helpers extends Feature {
         return map.get(key) == null ? null : String.valueOf(map.get(key));
     }
 
+    /** 1.5.6: имя жителя для кнопок-голограмм. / A villager's name for button holograms. */
+    String titleOf(String id) {
+        Npc npc = this.npcs.get(id.toLowerCase(Locale.ROOT));
+        return npc == null ? null : npc.name();
+    }
+
     List<String> ids() {
         return new ArrayList<>(this.npcs.keySet());
     }

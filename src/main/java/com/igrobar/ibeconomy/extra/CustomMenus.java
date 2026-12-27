@@ -276,6 +276,14 @@ public final class CustomMenus extends Feature implements Listener {
         }
     }
 
+    /** 1.5.6: заголовок меню для кнопок-голограмм, без страниц. / A menu's title for button holograms, without the pages. */
+    String titleOf(String name) {
+        ConfigurationSection menu = this.menus.get(name);
+        String title = menu == null ? "" : str(menu, "title", str(menu, "menu-title", str(menu, "menu_title", "")));
+        title = title.replaceAll("\\(?\\{page\\}.*$|%[^%\\s]+%", "").trim();
+        return Text.strip(Text.color(title)).isBlank() ? name : title;
+    }
+
     public Collection<String> names() {
         return this.menus.keySet();
     }

@@ -161,6 +161,11 @@ public final class JoinKits extends Feature implements Listener {
         }
     }
 
+    /** 1.5.6: есть ли такой набор / whether there is such a kit. */
+    boolean hasKit(String id) {
+        return this.kits != null && this.kit(id) != null;
+    }
+
     /** Название кита на языке. / A kit's name in a language. */
     String nameIn(String id, String language) {
         ConfigurationSection kit = this.kit(id);

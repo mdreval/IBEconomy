@@ -409,12 +409,175 @@ public final class TopStatues extends Feature {
         statue.text = null;
     }
 
+    // ------------------------------------------------------------------ 1.5.6: the list in the editor
+
+    /** Все статуи: ближние к игроку первыми, другие миры в конце. / Every statue: the nearest first, other worlds last. */
+    List<Statue> placed(Player player) {
+        List<Statue> list = new ArrayList<>(this.statues.values());
+        // пьедестал не разрывается: ближний первым, внутри 1, 2, 3 место / a podium is kept together: the nearest first, inside it places 1, 2, 3
+        Map<String, Double> podium = new java.util.HashMap<>();
+        list.forEach(statue -> podium.merge(podiumId(statue), Editor.distance(player, statue.world, statue.x, statue.y, statue.z), Math::min));
+        list.sort(java.util.Comparator.<Statue>comparingDouble(statue -> podium.get(podiumId(statue))).thenComparing(statue -> statue.world)
+                .thenComparing(TopStatues::podiumId).thenComparingInt(statue -> statue.place).thenComparing(statue -> statue.id));
+        return list;
+    }
+
+    Statue placed(String id) {
+        return this.statues.get(id.toLowerCase(Locale.ROOT));
+    }
+
+    private static String podiumId(Statue statue) {
+        return statue.id.toLowerCase(Locale.ROOT).replaceFirst("-\\d+$", "");
+    }
+
+    /** Статуи того же пьедестала (имя-1, имя-2, имя-3), сама статуя тоже. / The statues of the same podium, this one included. */
+    List<Statue> podiumOf(Statue statue) {
+        String base = statue.id.toLowerCase(Locale.ROOT).replaceFirst("-\\d+$", "");
+        return this.statues.values().stream().filter(one -> one == statue
+                || !base.equalsIgnoreCase(statue.id) && one.id.toLowerCase(Locale.ROOT).matches(java.util.regex.Pattern.quote(base) + "-\\d+")).toList();
+    }
+
+    void delete(List<Statue> gone) {
+        List.copyOf(gone).forEach(this::remove);
+        this.save();
+    }
+
+    /** false — мир статуи сейчас не загружен. / false — the statue's world is not loaded. */
+    boolean visit(Player player, Statue statue) {
+        Location at = this.location(statue);
+        if (at != null) {
+            Actions.visit(this.plugin, player, at, 3);
+        }
+        return at != null;
+    }
+
+    /** Чей топ: валюта и карта. / Whose top: the currency and the map. */
+    /** Вид топа, как в kinds(): валюта или clans, clans:money... / The kind of top as in kinds(): a currency or clans, clans:money... */
+    String kind(Statue statue) {
+        String kind = clanKind(statue.currency);
+        return kind == null ? this.currencyOf(statue).id() : kind.equals("level") ? "clans" : "clans:" + kind;
+    }
+
+    String about(Player player, Statue statue) {
+        String kind = clanKind(statue.currency);
+        String what = kind != null ? statue.currency : Text.strip(this.currencyOf(statue).name());
+        return what + (statue.map.isBlank() ? "" : ", " + statue.map);
+    }
+
     private void remove(Statue statue) {
         Location location = this.location(statue);
         if (location != null) {
             this.plugin.tasks().location(location, () -> this.despawn(statue));
         }
         this.statues.remove(statue.id.toLowerCase(Locale.ROOT));
+    }
+
+    private static Statue copy(Statue from) {
+        Statue to = new Statue();
+        to.id = from.id;
+        to.world = from.world;
+        to.x = from.x;
+        to.y = from.y;
+        to.z = from.z;
+        to.yaw = from.yaw;
+        to.place = from.place;
+        to.currency = from.currency;
+        to.map = from.map;
+        to.style = from.style;
+        to.holo.putAll(from.holo);
+        return to;
+    }
+
+    /** 1.5.6: для «Вернуть»: before — какими были, made — какие появились. / For undo: before — how they were, made — the new ones. */
+    private void remember(CommandSender who, String what, String name, List<Statue> before, List<String> made) {
+        List<Statue> kept = before.stream().map(TopStatues::copy).toList();
+        this.plugin.extras().editor().undo().push(who, what, "statue", name, () -> {
+            for (String id : made) {
+                Statue now = this.statues.get(id.toLowerCase(Locale.ROOT));
+                if (now != null) {
+                    this.remove(now);
+                }
+            }
+            boolean busy = what.equals("delete") && kept.stream().anyMatch(one -> this.statues.containsKey(one.id.toLowerCase(Locale.ROOT)));
+            String as = name;
+            if (busy) {
+                // имя занято новой статуей / the name is taken by a new statue
+                for (int number = 2; this.taken(as, true); number++) {
+                    as = name + "_" + number;
+                }
+            }
+            for (Statue one : kept) {
+                Statue old = copy(one);
+                if (busy) {
+                    old.id = one.id.toLowerCase(Locale.ROOT).startsWith(name.toLowerCase(Locale.ROOT)) ? as + one.id.substring(name.length()) : as + "-" + one.place;
+                }
+                Statue now = this.statues.get(old.id.toLowerCase(Locale.ROOT));
+                if (now != null) {
+                    this.remove(now);
+                }
+                this.statues.put(old.id.toLowerCase(Locale.ROOT), old);
+                Location at = this.location(old);
+                if (at != null) {
+                    this.plugin.tasks().location(at, () -> this.sync(old, at));
+                }
+            }
+            this.save();
+            return as;
+        });
+    }
+
+    /** 1.5.6: удалить из редактора. / Delete from the editor. */
+    void delete(CommandSender who, String name, List<Statue> gone) {
+        this.remember(who, "delete", name, gone, List.of());
+        this.delete(gone);
+    }
+
+    private static List<String> podiumIds(String id) {
+        return List.of(id + "-1", id + "-2", id + "-3");
+    }
+
+    /** 1.5.6: перенести сюда одну статую или весь пьедестал (только те его статуи, что стоят). / Move one statue here, or the whole podium (only the statues it has). */
+    void moveHere(Player player, Statue statue, boolean whole) {
+        Location here = player.getLocation();
+        if (whole) {
+            this.remember(player, "move", statue.id.replaceFirst("-\\d+$", ""), this.podiumOf(statue), List.of());
+            List<Integer> places = this.podiumOf(statue).stream().map(one -> one.place).toList();
+            this.podium(statue.id.replaceFirst("-\\d+$", ""), here, statue.currency, statue.map, statue.style, places);
+        } else {
+            this.remember(player, "move", statue.id, List.of(statue), List.of());
+            this.create(statue.id, here, here.getYaw(), statue.place, statue.currency, statue.map, statue.style);
+        }
+        this.save();
+    }
+
+    /** 1.5.6: какие топы можно поставить: сначала валюты, потом кланы. / The tops that can be placed: currencies first, then clans. */
+    List<String> kinds() {
+        List<String> list = new ArrayList<>();
+        this.plugin.service().currencyManager().all().forEach(currency -> list.add(currency.id()));
+        if (this.plugin.extras().clanSystem().active()) {
+            list.addAll(List.of("clans", "clans:money", "clans:kills", "clans:wins"));
+        }
+        return list;
+    }
+
+    /** 1.5.6: пьедестал там, где стоит игрок; имя — карта или вид топа, занятое получает номер. / A podium where the player stands; the name is the map or the kind of top, a taken one gets a number. */
+    void place(Player player, String kind, String map, String style) {
+        Location here = player.getLocation();
+        String own = this.plugin.service().groupOfWorld(here.getWorld().getName());
+        Currency currency = this.plugin.service().currencyManager().get(kind);
+        if (clanKind(kind) == null && map.isBlank() && currency != null && this.plugin.noIncome(currency, currency.storageGroup(own))) {
+            this.plugin.lang().send(player, "ed-place-statue-hub");
+            return;
+        }
+        String base = clanKind(kind) != null ? kind.replace(':', '_') : (map.isBlank() ? String.valueOf(own).replace("_group", "") : map);
+        String id = base;
+        for (int number = 2; this.taken(id, true); number++) {
+            id = base + "_" + number;
+        }
+        this.podium(id, here, kind, map, style, List.of(1, 2, 3));
+        this.save();
+        this.remember(player, "create", id, List.of(), podiumIds(id));
+        this.plugin.lang().send(player, "statue-podium", "%name%", id);
     }
 
     /** Занято ли имя (для пьедестала — имя-1..3). / Whether a name is taken (for a podium — name-1..3). */
@@ -429,12 +592,19 @@ public final class TopStatues extends Feature {
 
     /** Пьедестал: 1 — где вы стоите, 2 — слева, 3 — справа. / A podium: 1 where you stand, 2 on the left, 3 on the right. */
     private void podium(String id, Location here, String currencyId, String map, String style) {
+        this.podium(id, here, currencyId, map, style, List.of(1, 2, 3));
+    }
+
+    private void podium(String id, Location here, String currencyId, String map, String style, List<Integer> places) {
         double spacing = this.config.getDouble("podium-spacing", 2.0);
         double radians = Math.toRadians(here.getYaw());
         double rightX = -Math.cos(radians);
         double rightZ = -Math.sin(radians);
         List<Double> heights = this.config.getDoubleList("podium-heights");
         for (int place = 1; place <= 3; place++) {
+            if (!places.contains(place)) {
+                continue;
+            }
             double side = place == 1 ? 0 : place == 2 ? -spacing : spacing;
             double lift = heights.size() >= place ? heights.get(place - 1) : 0;
             Location spot = here.clone().add(-rightX * side, lift, -rightZ * side);
@@ -543,9 +713,8 @@ public final class TopStatues extends Feature {
                             this.send(sender, "statue-not-found", "%name%", args[1]);
                             return;
                         }
-                        found.forEach(self::remove);
-                        self.save();
                         this.send(sender, "statue-removed", "%name%", args[1], "%count%", String.valueOf(found.size()));
+                        self.delete(sender, args[1], found);
                     }
                     case "holo", "hologram" -> self.holo(sender, label, args);
                     case "update" -> {
@@ -580,6 +749,7 @@ public final class TopStatues extends Feature {
                             Statue first = self.statues.get((id + "-1").toLowerCase(Locale.ROOT));
                             if (statue == null && first != null) {
                                 // целый пьедестал переезжает сюда / the whole podium moves here
+                                self.remember(sender, "move", id, self.podiumOf(first), podiumIds(id));
                                 self.podium(id, here, first.currency, first.map, first.style);
                                 self.save();
                                 this.send(sender, "statue-moved", "%name%", id);
@@ -589,6 +759,7 @@ public final class TopStatues extends Feature {
                                 this.send(sender, "statue-not-found", "%name%", id);
                                 return;
                             }
+                            self.remember(sender, "move", statue.id, List.of(statue), List.of());
                             self.create(statue.id, here, yaw, statue.place, statue.currency, statue.map, statue.style);
                             self.save();
                             this.send(sender, "statue-moved", "%name%", id);
@@ -646,12 +817,14 @@ public final class TopStatues extends Feature {
                                 return;
                             }
                             self.create(id, here, yaw, place, currencyId, map, style);
+                            self.remember(sender, "create", id, List.of(), List.of(id));
                             self.save();
                             this.send(sender, "statue-created", "%name%", id, "%place%", String.valueOf(place));
                             return;
                         }
                         self.podium(id, here, currencyId, map, style);
                         self.save();
+                        self.remember(sender, "create", id, List.of(), podiumIds(id));
                         this.send(sender, "statue-podium", "%name%", id);
                     }
                     default -> this.send(sender, "statue-usage", "%label%", label);

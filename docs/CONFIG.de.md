@@ -575,6 +575,11 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `realty.sell-back-percent` | `50` | `/realty sell` erstattet diesen Prozentsatz. |
 | `realty.warn-hours` | `24` | Erinnerung vor Mietende. |
 | `realty.confirm-menu` | `true` | Käufe im Menü bestätigen. |
+| `realty.label.enabled` | `true` | Schilder „Zu verkaufen“ an den Hausseiten. |
+| `realty.label.new-houses` | `true` | Ob neue Häuser sie bekommen. |
+| `realty.label.sides` | `[north, south, east, west]` | Auf welchen Seiten. |
+| `realty.label.height` | `1.2` | Unterkante über dem Boden, in Blöcken. |
+| `realty.label.template` | `house` | Vorlage aus `holograms-templates.yml`. |
 | `realty.cleanup.command-days` | `180` | `/realty cleanup` ohne Tage. |
 | `realty.cleanup.min-days` | `180` | Weniger wird abgelehnt (ein halbes Jahr). |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4: % des Preises, die der Besitzer zurückbekommt, wenn ein Haus wegen Inaktivität genommen wird (`0` — nichts). |
@@ -613,6 +618,7 @@ Nicht betroffen: `ibeconomy.deathloss.exempt`; eine Versicherung kann es decken.
 | `mines.wand-item` | `GOLDEN_AXE` | Auswahl-Axt. |
 | `mines.auto-pickup` | `true` | Drops gehen direkt ins Inventar des Abbauenden; was nicht passt, bleibt nur für ihn am Boden. |
 | `mines.auto-pickup-exp` | `true` | Erzerfahrung geht auch direkt an ihn. |
+| `mines.open-in-regions` | `true` | Eine neue Mine in einer fremden WorldGuard-Region (Hub, Spawn) lässt Spieler nur in der Mine selbst abbauen |
 
 Jede Mine in `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — kein Timer), `reset-percent` (auffüllen, wenn so viel abgebaut ist).
 
@@ -1217,6 +1223,7 @@ Rabatte addieren sich nicht: es gilt der größte aus Aktion, Artikel des Tages,
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top-Kills und Spielzeit: an/aus, Befehle, Karten ohne Zählung, Plätze im Chat, Minuten bis zum selben Opfer, gleiche IP zählen, AFK-Minuten. [→](GUIDE.de.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Preise für diese Tops: an/aus, Mindestzahl an Kills und Minuten, je Zeitraum Währung, aus der Staatskasse oder nicht, Preise für Platz 1, 2, 3. [→](GUIDE.de.md#activity-rewards) |
 | `traders.hologram` | `true` | Schrift über allen Händlern: `true` — je nach Händler, `name` — nur Namen, `none` — nichts. [→](GUIDE.de.md#labels) |
+| `quick-edit.enabled` | `true` | Shift+Rechtsklick auf Hologramm, Dorfbewohner, Statue oder Kiste öffnet die Editor-Karte (OP oder `ibeconomy.quickedit`) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Fortschrittsbalken: Zeichen, Farben, Länge, Prozent. [→](GUIDE.de.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Vor jedem Wipe Geld aus Gesuchen, Geboten, Einlagen und Kopfgeldern zurückgeben, alte Schecks ungültig machen. |
 

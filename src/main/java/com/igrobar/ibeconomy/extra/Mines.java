@@ -63,6 +63,9 @@ public final class Mines extends Feature implements Listener {
         volatile char[] pattern;
         /** Сколько в копии настоящих блоков (без воздуха). / How many real (non-air) blocks the copy has. */
         volatile long filled;
+        /** 1.5.6: шахта внутри привата: свой регион WorldGuard, где игрокам можно ломать, и его приоритет. / Inside a claim: its own region that lets players dig. */
+        boolean open;
+        int priority;
 
         Mine(String name) {
             this.name = name;
@@ -271,11 +274,11 @@ public final class Mines extends Feature implements Listener {
     /** ЛКМ топориком — угол 1, ПКМ — угол 2 (только для админов). / Left click — corner 1, right click — corner 2 (admins only). */
     @EventHandler(priority = EventPriority.LOW)
     public void onWand(PlayerInteractEvent event) {
-        if (!this.enabled || event.getHand() != EquipmentSlot.HAND || event.getClickedBlock() == null || !this.isWand(event.getItem())) {
+        if (event.getHand() != EquipmentSlot.HAND || event.getClickedBlock() == null || !this.isWand(event.getItem())) {
             return;
         }
         Player player = event.getPlayer();
-        if (!player.hasPermission("ibeconomy.mine.admin")) {
+        if (!this.mayMark(player)) {
             return;
         }
         int index;
@@ -294,6 +297,7 @@ public final class Mines extends Feature implements Listener {
         this.selections.computeIfAbsent(player.getUniqueId(), key -> new Location[2])[index] = location;
         this.send(player, "mine-pos", "%pos%", String.valueOf(index + 1), "%x%", String.valueOf(location.getBlockX()),
                 "%y%", String.valueOf(location.getBlockY()), "%z%", String.valueOf(location.getBlockZ()));
+        this.offer(player);
     }
 
     /**
@@ -424,7 +428,13 @@ public final class Mines extends Feature implements Listener {
             mine.intervalMinutes = Math.max(0, section.getInt("interval-minutes", 15));
             mine.resetPercent = Math.max(0, Math.min(100, section.getInt("reset-percent", 0)));
             mine.lastReset = section.getLong("last-reset", 0L);
+            mine.open = section.getBoolean("open-in-region", false);
+            mine.priority = section.getInt("region-priority", 0);
             this.mines.put(mine.name, mine);
+        }
+        if (this.enabled) {
+            // миры и WorldGuard к этому времени уже загружены / worlds and WorldGuard are loaded by then
+            this.plugin.tasks().global(() -> this.mines.values().stream().filter(mine -> mine.open).forEach(this::region));
         }
     }
 
@@ -443,12 +453,229 @@ public final class Mines extends Feature implements Listener {
             yaml.set(base + "interval-minutes", mine.intervalMinutes);
             yaml.set(base + "reset-percent", mine.resetPercent);
             yaml.set(base + "last-reset", mine.lastReset);
+            if (mine.open || mine.priority != 0) {
+                yaml.set(base + "open-in-region", mine.open);
+                yaml.set(base + "region-priority", mine.priority);
+            }
         }
         try {
             yaml.save(this.file());
         } catch (IOException exception) {
             this.plugin.getLogger().warning("Could not save mines.yml: " + exception.getMessage());
         }
+    }
+
+    Mine mine(String name) {
+        return this.mines.get(name.toLowerCase(Locale.ROOT));
+    }
+
+    /** 1.5.6: свободное имя: mine-1, forest-1. / A free name. */
+    String freeName(String base) {
+        int number = 1;
+        while (this.mines.containsKey(base + "-" + number) || this.plugin.extras().zones().forest(base + "-" + number) != null) {
+            number++;
+        }
+        return base + "-" + number;
+    }
+
+    /** 1.5.6: запомнить настройки шахты для «Вернуть» и поменять их. / Remember a mine's settings for undo and change them. */
+    void change(CommandSender who, Mine mine, java.util.function.Consumer<Mine> change) {
+        int interval = mine.intervalMinutes;
+        int percent = mine.resetPercent;
+        boolean open = mine.open;
+        int priority = mine.priority;
+        Map<Material, Integer> blocks = new LinkedHashMap<>(mine.blocks);
+        this.plugin.extras().editor().undo().push(who, "edit", "mine", mine.name, () -> {
+            if (this.mines.get(mine.name) != mine) {
+                return null;
+            }
+            mine.intervalMinutes = interval;
+            mine.resetPercent = percent;
+            mine.blocks.clear();
+            mine.blocks.putAll(blocks);
+            mine.open = open;
+            mine.priority = priority;
+            this.region(mine);
+            this.plugin.tasks().async(this::save);
+            return mine.name;
+        });
+        change.accept(mine);
+        this.plugin.tasks().async(this::save);
+    }
+
+    // ------------------------------------------------------------------ 1.5.6: mines inside a claim
+
+    /** Имя региона шахты в WorldGuard: ibe-mine-hub. / The mine's region name in WorldGuard. */
+    static String regionId(Mine mine) {
+        return "ibe-mine-" + mine.name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_");
+    }
+
+    /** Чужие регионы на месте шахты. / Other regions where the mine is. */
+    static List<WorldGuardBridge.Overlap> around(Mine mine) {
+        List<WorldGuardBridge.Overlap> list = new ArrayList<>(WorldGuardBridge.overlapping(Bukkit.getWorld(mine.world),
+                new int[] {mine.minX, mine.minY, mine.minZ}, new int[] {mine.maxX, mine.maxY, mine.maxZ}));
+        list.removeIf(one -> one.id().equalsIgnoreCase(regionId(mine)));
+        return list;
+    }
+
+    /** Ближайшее сверху число, кратное 5: 0 → 5, 10 → 15; регионов нет — 0. / The next multiple of 5 above; no regions — 0. */
+    static int above(List<WorldGuardBridge.Overlap> regions) {
+        int top = regions.stream().mapToInt(WorldGuardBridge.Overlap::priority).max().orElse(-1);
+        return top < 0 ? 0 : (top / 5 + 1) * 5;
+    }
+
+    /**
+     * Регион шахты в WorldGuard по её настройкам: только флаг block-break: allow, ставить блоки по-прежнему нельзя. Выключено — региона нет.
+     * The mine's region in WorldGuard as set: only the flag block-break: allow, placing stays forbidden. Off — no region.
+     */
+    boolean region(Mine mine) {
+        World world = Bukkit.getWorld(mine.world);
+        if (world == null || !WorldGuardBridge.available()) {
+            return false;
+        }
+        String id = regionId(mine);
+        Integer now = WorldGuardBridge.priority(world, id);
+        if (!mine.open) {
+            return now == null || WorldGuardBridge.remove(world, id);
+        }
+        WorldGuardBridge.Region old = now == null ? null : WorldGuardBridge.find(mine.world, id);
+        if (old != null && old.minX() == mine.minX && old.minY() == mine.minY && old.minZ() == mine.minZ
+                && old.maxX() == mine.maxX && old.maxY() == mine.maxY && old.maxZ() == mine.maxZ) {
+            return now == mine.priority || WorldGuardBridge.setPriority(world, id, mine.priority); // флаги админа не трогаем / the admin's own flags stay
+        }
+        if (now != null) {
+            WorldGuardBridge.remove(world, id); // шахту создали заново в другом месте / the mine was made anew elsewhere
+        }
+        return WorldGuardBridge.create(world, id, new int[] {mine.minX, mine.minY, mine.minZ}, new int[] {mine.maxX, mine.maxY, mine.maxZ}, null, mine.priority,
+                Map.of("block-break", "allow"));
+    }
+
+    /** Новая шахта встала внутри привата — открыть её игрокам (mines.open-in-regions). / A new mine inside a claim is opened to players. */
+    void openInside(CommandSender who, Mine mine) {
+        World world = Bukkit.getWorld(mine.world);
+        if (!this.config.getBoolean("open-in-regions", true) || world == null || !WorldGuardBridge.available()) {
+            this.region(mine);
+            return;
+        }
+        List<WorldGuardBridge.Overlap> regions = around(mine);
+        mine.open = !regions.isEmpty() || WorldGuardBridge.closed(world);
+        mine.priority = mine.open ? above(regions) : 0;
+        if (this.region(mine) && mine.open) {
+            this.send(who, "mine-opened", "%mine%", mine.name, "%regions%", regionsText(regions), "%priority%", String.valueOf(mine.priority));
+        }
+    }
+
+    /** spawn (0), hub (10). */
+    static String regionsText(List<WorldGuardBridge.Overlap> regions) {
+        if (regions.isEmpty()) {
+            return "__global__";
+        }
+        List<String> names = new ArrayList<>();
+        regions.stream().sorted(java.util.Comparator.comparingInt(WorldGuardBridge.Overlap::priority).reversed()).limit(4)
+                .forEach(one -> names.add(one.id() + " (" + one.priority() + ")"));
+        return String.join(", ", names) + (regions.size() > 4 ? "…" : "");
+    }
+
+    /** Отмеченные углы: топорик, pos1/pos2 или WorldEdit; нет — null. / The marked corners: the axe, pos1/pos2 or WorldEdit; none — null. */
+    Location[] marked(Player player) {
+        Location[] own = this.selections.get(player.getUniqueId());
+        if (own == null || own[0] == null || own[1] == null || own[0].getWorld() != own[1].getWorld()) {
+            own = worldEditSelection(player);
+        }
+        return own == null || own[0] == null || own[1] == null || own[0].getWorld() != own[1].getWorld() ? null : own;
+    }
+
+    void unmark(Player player) {
+        this.selections.remove(player.getUniqueId());
+    }
+
+    /** Топорик в руки; второй не выдаём. / The axe into the inventory; never a second one. */
+    void giveWand(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (this.isWand(item)) {
+                this.send(player, "ed-axe-have");
+                return;
+            }
+        }
+        player.getInventory().addItem(this.wand(player));
+        this.send(player, "ed-axe-given");
+    }
+
+    private boolean mayMark(Player player) {
+        return this.enabled && player.hasPermission("ibeconomy.mine.admin")
+                || this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION);
+    }
+
+    /** Оба угла отмечены — кнопки в чате: что здесь поставить. / Both corners are marked — chat buttons: what to put here. */
+    private void offer(Player player) {
+        Location[] own = this.selections.get(player.getUniqueId());
+        if (own == null || own[0] == null || own[1] == null || own[0].getWorld() != own[1].getWorld()) {
+            return;
+        }
+        net.md_5.bungee.api.chat.TextComponent line = new net.md_5.bungee.api.chat.TextComponent(
+                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.plugin.lang().get(player, "ed-marked") + " "));
+        if (this.enabled && player.hasPermission("ibeconomy.mine.admin")) {
+            line.addExtra(this.button(player, "ed-marked-mine", "/ibe editor mine"));
+        }
+        if (this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION)) {
+            line.addExtra(this.button(player, "ed-marked-realty", "/ibe editor realty"));
+        }
+        player.spigot().sendMessage(line);
+    }
+
+    private net.md_5.bungee.api.chat.TextComponent button(Player player, String key, String command) {
+        net.md_5.bungee.api.chat.TextComponent button = new net.md_5.bungee.api.chat.TextComponent(
+                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.plugin.lang().get(player, key) + " "));
+        button.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, command));
+        return button;
+    }
+
+    /** 1.5.6: убрать шахту; блоки на карте остаются. / Remove a mine; the blocks on the map stay. */
+    void delete(CommandSender who, Mine mine) {
+        this.mines.remove(mine.name);
+        boolean open = mine.open;
+        if (open) {
+            mine.open = false;
+            this.region(mine);
+        }
+        this.plugin.tasks().async(() -> {
+            this.copyFile(mine).delete();
+            this.save();
+        });
+        this.plugin.extras().editor().undo().push(who, "delete", "mine", mine.name, () -> {
+            if (this.mines.containsKey(mine.name)) {
+                return null;
+            }
+            this.mines.put(mine.name, mine);
+            if (open) {
+                mine.open = true;
+                this.region(mine);
+            }
+            this.plugin.tasks().async(() -> {
+                String[] palette = mine.palette;
+                char[] pattern = mine.pattern;
+                if (mine.copy && palette != null && pattern != null) {
+                    try {
+                        writeCopy(this.copyFile(mine), mine.sizeX(), mine.sizeY(), mine.sizeZ(), palette, pattern);
+                    } catch (IOException exception) {
+                        this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
+                    }
+                }
+                this.save();
+            });
+            return mine.name;
+        });
+    }
+
+    /** 1.5.6: убрать лесопилку; деревья остаются. / Remove a sawmill; the trees stay. */
+    boolean deleteForest(CommandSender who, String name) {
+        Zones zones = this.plugin.extras().zones();
+        Zones.Forest forest = zones.forest(name);
+        if (forest == null || !zones.remove(name)) {
+            return false;
+        }
+        this.plugin.extras().editor().undo().push(who, "delete", "mine", forest.name, () -> zones.back(forest) ? forest.name : null);
+        return true;
     }
 
     /** Есть ли точка в какой-нибудь шахте. / Whether the location is inside any mine. */
@@ -882,11 +1109,8 @@ public final class Mines extends Feature implements Listener {
                 }
                 // Сначала своё выделение (топорик /ibmine wand или pos1/pos2), потом выделение WorldEdit (//wand).
                 // Own selection first (the /ibmine wand axe or pos1/pos2), then the WorldEdit selection (//wand).
-                Location[] selection = feature.selections.get(player.getUniqueId());
-                if (selection == null || selection[0] == null || selection[1] == null || selection[0].getWorld() != selection[1].getWorld()) {
-                    selection = Mines.worldEditSelection(player);
-                }
-                if (selection == null || selection[0] == null || selection[1] == null || selection[0].getWorld() != selection[1].getWorld()) {
+                Location[] selection = feature.marked(player);
+                if (selection == null) {
                     this.send(sender, "mine-no-selection", "%label%", label);
                     return;
                 }
@@ -929,6 +1153,7 @@ public final class Mines extends Feature implements Listener {
                     return;
                 }
                 feature.selections.remove(player.getUniqueId());
+                feature.openInside(sender, mine);
                 if (copy) {
                     // Режим копии: запоминаем блоки как есть, ничего не перекладываем. / Copy mode: remember blocks as they are.
                     feature.capture(mine, sender);
@@ -955,18 +1180,14 @@ public final class Mines extends Feature implements Listener {
             }
 
             private void delete(CommandSender sender, String label, String[] args) {
-                if (args.length >= 2 && this.plugin.extras().zones().remove(args[1])) {
+                if (args.length >= 2 && feature.deleteForest(sender, args[1])) {
                     this.send(sender, "zn-removed", "%name%", args[1]);
                     return;
                 }
                 Mine mine = this.mine(sender, label, args);
                 if (mine != null) {
-                    feature.mines.remove(mine.name);
-                    this.plugin.tasks().async(() -> {
-                        feature.copyFile(mine).delete();
-                        feature.save();
-                    });
                     this.send(sender, "mine-deleted", "%mine%", mine.name);
+                    feature.delete(sender, mine);
                 }
             }
 
@@ -985,8 +1206,7 @@ public final class Mines extends Feature implements Listener {
                     this.send(sender, "mine-usage", "%label%", label);
                     return;
                 }
-                mine.blocks.put(material, (int) weight);
-                this.plugin.tasks().async(feature::save);
+                feature.change(sender, mine, one -> one.blocks.put(material, (int) weight));
                 this.send(sender, "mine-block-set", "%mine%", mine.name, "%block%", material.name(), "%weight%", String.valueOf(weight));
             }
 
@@ -996,8 +1216,7 @@ public final class Mines extends Feature implements Listener {
                 if (mine == null || material == null) {
                     return;
                 }
-                mine.blocks.remove(material);
-                this.plugin.tasks().async(feature::save);
+                feature.change(sender, mine, one -> one.blocks.remove(material));
                 this.send(sender, "mine-block-removed", "%mine%", mine.name, "%block%", material.name());
             }
 
@@ -1010,12 +1229,13 @@ public final class Mines extends Feature implements Listener {
                     }
                     return;
                 }
-                if (interval) {
-                    mine.intervalMinutes = (int) value;
-                } else {
-                    mine.resetPercent = (int) Math.min(100, value);
-                }
-                this.plugin.tasks().async(feature::save);
+                feature.change(sender, mine, one -> {
+                    if (interval) {
+                        one.intervalMinutes = (int) value;
+                    } else {
+                        one.resetPercent = (int) Math.min(100, value);
+                    }
+                });
                 feature.info(sender, mine);
             }
 

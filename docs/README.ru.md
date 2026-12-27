@@ -64,6 +64,7 @@
 | **[Все голограммы и команды к ним](GUIDE.ru.md#all-holograms)** | `/ibholo create ...` |
 | **[Мастер настройки (1.5.0)](GUIDE.ru.md#setup-wizard)** | Семь вопросов мышкой для нового сервера; до «Готово» ничего не меняется |
 | **[Редактор в игре (1.5.0)](GUIDE.ru.md#editor)** | Цены, товары торговцев, наборы, платные команды и функции мышкой, без yml |
+| **[Ставить и менять всё на месте (1.5.6)](GUIDE.ru.md#editor-place)** | Голограммы, кнопки, жители, статуи, кейсы, шахты и недвижимость мышкой: Shift+правый клик открывает карточку, часы отменяют ошибку · [Как устроены списки](GUIDE.ru.md#editor-lists) · [Готовые рецепты](GUIDE.ru.md#editor-recipes) |
 | **[Заявки на покупку (1.5.0)](GUIDE.ru.md#orders)** | Игроки пишут, что и почём им нужно; деньги заморожены, сдавать можно частями, вещи в `/mail` |
 | **[Биржа и история цен (1.5.0)](GUIDE.ru.md#market)** | Живые цены с графиками и лимитами; за сколько предметы продавались на аукционе |
 | **[Магазины игроков: витрина и поиск (1.5.0)](GUIDE.ru.md#player-shops)** | Товар парит над сундуком магазина; `/findshop` ищет, где дешевле |
@@ -76,9 +77,17 @@
 ## Скриншоты
 
 <details>
-<summary><b>Показать 86 скриншотов</b></summary>
+<summary><b>Показать 94 скриншота</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" width="560"></a><br><sub>Табличка хаба, торговец в лавке, зона РТП (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" width="560"></a><br><sub>Редактор и «Вернуть как было»: последние действия, один клик отменяет последнее (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" width="560"></a><br><sub>Голограммы, торговцы, статуи топа и кейсы, разложенные по разделам (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" width="560"></a><br><sub>Все торговцы и «Что рядом» (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" width="560"></a><br><sub>Карточка голограммы и карточка жителя (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>Пьедесталы богатейших и кланов; топы и призы за них (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>Шахта в хабе со скупщиком; голограмма с уровнем самого игрока (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>Новый дом на продажу и надпись на его стене (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Меню хаба, Анархии и Выживания, выбор сервера (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Магазин по категориям: Выживание, Анархия, блоки, цены, спавнеры (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Снаряжение: броня, оружие, инструменты, для боя, зелья, книги (1.5.4)</sub></td></tr>
@@ -512,6 +521,7 @@
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | доход за это посещение, за сегодня, до премии (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | шахта: когда обновится, сколько % осталось |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | уровни игрока, работают где угодно |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | прогресс до уровня, срублено деревьев и заработано; для шахты — `zone_mine_…`, выкопано блоков. Где угодно |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | продано за сегодня, предел, включена ли автопродажа |
 | `%ibeco_buyer_level_<category>%` | уровень категории: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | страниц у игрока на этой карте; сколько всего бывает |

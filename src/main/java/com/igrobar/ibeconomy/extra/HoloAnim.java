@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * <li>rainbow — радуга / rainbow</li>
  * <li>cycle,#c1,#c2,#c3… — любые цвета бегут по кругу / any colours running in a circle</li>
  * <li>pulse,#c1,#c2 — весь текст плавно меняет цвет / the whole text fades between two colours</li>
- * <li>blink[,&amp;c] — мигает / blinks</li>
+ * <li>blink[,&amp;c] — мигает, гаснет до серого / blinks, fades to grey</li>
  * <li>type[,&amp;e] — печатная машинка / typewriter</li>
  * <li>scroll[,ширина,&amp;f] — бегущая строка / marquee</li>
  * </ul>
@@ -93,7 +93,9 @@ public final class HoloAnim {
             }
             case "blink" -> {
                 String prefix = (code == null ? "" : code) + fmt;
-                yield still || (frame / 6) % 2 == 0 ? prefix + inner : prefix + " ".repeat(Math.max(1, plain.length()));
+                // 1.5.6: гаснет до серого, а не до пробелов: пробел уже буквы, и фон голограммы прыгал то шире, то уже
+                // 1.5.6: fades to grey, not to spaces: a space is narrower than a letter and the background kept jumping wider and narrower
+                yield still || (frame / 6) % 2 == 0 ? prefix + inner : dim(prefix + inner);
             }
             case "type" -> {
                 String prefix = (code == null ? "" : code) + fmt;
@@ -117,6 +119,11 @@ public final class HoloAnim {
             }
             default -> inner;
         };
+    }
+
+    /** Тот же текст тёмно-серым: цвета заменены, жирность и буквы прежние, поэтому ширина та же. / The same text in dark grey: same letters and bold, same width. */
+    static String dim(String text) {
+        return "&8" + text.replaceAll("(?i)&#[0-9a-f]{6}|§x(§[0-9a-f]){6}|[&§][0-9a-fr]", "&8");
     }
 
     private static Color color(String hex, String fallback) {

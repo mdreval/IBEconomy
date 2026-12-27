@@ -111,6 +111,8 @@ public final class Traders extends Feature implements Listener {
         boolean hologram = true;
         /** 1.5.2: без голограммы — и без имени над головой. / 1.5.2: no hologram — and no name above the head either. */
         boolean nameless;
+        /** 1.5.6: только имя, но как в надписи: переливы, фон, стиль. / The name only, but as in the label: shimmer, background, style. */
+        boolean titleOnly;
         /** 1.5.2: свой вид надписи: height, scale, text… / Own label look. */
         final Map<String, String> holo = new LinkedHashMap<>();
         /** 1.4.1: шаблон надписи ('' — общий traders.label-template); подсказка: '' — обычная, off, свой текст. */
@@ -441,7 +443,7 @@ public final class Traders extends Feature implements Listener {
     }
 
     /** Текст торговца на языке того, кто смотрит (меню, чат). / Trader text in the viewer's language (menus, chat). */
-    private String text(String text, CommandSender viewer) {
+    String text(String text, CommandSender viewer) {
         return this.text(text, this.plugin.lang().languageOf(viewer));
     }
 
@@ -668,6 +670,7 @@ public final class Traders extends Feature implements Listener {
         // true — the label, false — the name only (as before), none — nothing (1.5.2)
         trader.nameless = "none".equalsIgnoreCase(entry.getString("hologram", ""));
         trader.hologram = !trader.nameless && entry.getBoolean("hologram", true);
+        trader.titleOnly = "title".equalsIgnoreCase(entry.getString("hologram", "")); // 1.5.6: одно красивое имя / the styled name alone
         trader.holo.putAll(LabelLook.read(entry.getConfigurationSection("holo")));
         trader.subtitle = new ArrayList<>(entry.getStringList("subtitle"));
         trader.label = entry.getString("label", "");
@@ -780,9 +783,9 @@ public final class Traders extends Feature implements Listener {
         section.set("mode", trader.mode);
         section.set("action", trader.action.isEmpty() ? null : trader.action);
         section.set("currency", trader.currency.isEmpty() ? null : trader.currency);
-        section.set("hologram", trader.nameless ? "none" : trader.hologram);
+        section.set("hologram", trader.nameless ? "none" : trader.hologram && trader.titleOnly ? "title" : (Object) trader.hologram);
         section.set("holo", LabelLook.forFile(trader.holo));
-        section.set("subtitle", trader.subtitle.isEmpty() ? null : trader.subtitle);
+        section.set("subtitle", trader.subtitle.isEmpty() ? null : new ArrayList<>(trader.subtitle));
         section.set("label", trader.label.isEmpty() ? null : trader.label);
         section.set("hint", trader.hint.isEmpty() ? null : trader.hint);
         section.set("shop", trader.shop.isEmpty() ? null : trader.shop);
@@ -992,6 +995,106 @@ public final class Traders extends Feature implements Listener {
         String name = preset ? this.presets.getString(id.toLowerCase(Locale.ROOT) + ".name", id) : trader == null ? id : trader.name;
         name = com.igrobar.ibeconomy.util.Text.color(this.text(name == null || name.isBlank() ? id : name, viewer));
         return name.startsWith("\u00a7") ? name : "\u00a7e" + name;
+    }
+
+    /** 1.5.6: каким был торговец — для «Вернуть». / How a trader was — for undo. */
+    private ConfigurationSection snapshot(Trader trader) {
+        ConfigurationSection section = new YamlConfiguration().createSection("trader");
+        this.write(section, trader);
+        return section;
+    }
+
+    /** before = null — торговца не было. / before = null — there was no trader. */
+    private void remember(CommandSender who, String what, String name, ConfigurationSection before) {
+        State kept = what.equals("delete") ? this.states.get(name) : null;
+        this.plugin.extras().editor().undo().push(who, what, "trader", name, () -> {
+            Trader now = this.get(name);
+            if (before == null) {
+                this.delete(name);
+                return name;
+            }
+            World world = Bukkit.getWorld(before.getString("world", ""));
+            if (world == null) {
+                return null;
+            }
+            String as = name;
+            for (int number = 2; what.equals("delete") && this.get(as) != null; number++) {
+                as = name + "-" + number;
+            }
+            Trader old = this.read(as, before);
+            old.location = new Location(world, before.getDouble("x"), before.getDouble("y"), before.getDouble("z"), (float) before.getDouble("yaw"), 0f);
+            if (now != null && as.equals(name)) {
+                this.despawn(now);
+                if (now.shop.equals(old.shop)) {
+                    // товары правят отдельно — их не откатываем / goods are edited apart — they are not rolled back
+                    old.offers = now.offers;
+                    old.recipes = now.recipes;
+                }
+            }
+            synchronized (this.traders) {
+                this.traders.put(as, old);
+            }
+            if (kept != null) {
+                // запас и дневные лимиты — как были / the stock and the daily limits as they were
+                State state = this.state(as);
+                state.stock.putAll(kept.stock);
+                state.restocked.putAll(kept.restocked);
+                state.sold.putAll(kept.sold);
+                state.bought.putAll(kept.bought);
+                this.saveState();
+            }
+            this.save();
+            return as;
+        });
+    }
+
+    boolean delete(CommandSender who, String id) {
+        Trader trader = this.get(id);
+        if (trader != null) {
+            this.remember(who, "delete", trader.id, this.snapshot(trader));
+        }
+        return this.delete(id);
+    }
+
+    /** 1.5.6: одна настройка из редактора — то же, что /ibtrader set. / One setting from the editor — the same as /ibtrader set. */
+    void change(Player player, Trader trader, String what, String value) {
+        this.set(player, this.commandName("ibtrader"), new String[] {"set", trader.id, what, value});
+    }
+
+    /** 1.5.6: переставить туда, где стоит игрок. / Move to where the player stands. */
+    void moveHere(Player player, Trader trader) {
+        this.remember(player, "move", trader.id, this.snapshot(trader));
+        this.despawn(trader);
+        Location location = player.getLocation().clone();
+        location.setPitch(0);
+        trader.location = location;
+        this.save();
+    }
+
+    /** 1.5.6: подпись из заготовки этого торговца, none — нет. / The subtitle of this trader's preset, none — there is none. */
+    String presetSubtitle(Trader trader) {
+        String preset = trader.shop.isEmpty() ? trader.id.replaceAll("-\\d+$", "") : trader.shop;
+        List<String> lines = this.presets.getStringList(preset + ".subtitle");
+        return lines.isEmpty() ? "none" : String.join("\\n", lines);
+    }
+
+    /** 1.5.6: режим и действие заготовки: {shop|action|merchant, действие}. / A preset's mode and action. */
+    String[] presetKind(String id) {
+        return new String[] {this.presets.getString(id + ".mode", "shop").toLowerCase(Locale.ROOT), this.presets.getString(id + ".action", "")};
+    }
+
+    /** 1.5.6: поставить заготовку там, где стоит игрок; имя свободное: farmer-1, farmer-2. / Place a preset where the player stands, under a free name. */
+    void place(Player player, String preset, String map) {
+        int number = 1;
+        while (this.get(preset + "-" + number) != null) {
+            number++;
+        }
+        List<String> args = new ArrayList<>(List.of("create", preset + "-" + number, preset));
+        String[] kind = this.presetKind(preset);
+        if (!map.isEmpty() && kind[0].equals("action") && Actions.withMap(kind[1], map) != null) {
+            args.add(map);
+        }
+        this.handle(player, this.commandName("ibtrader"), args.toArray(new String[0]));
     }
 
     /** 1.5.4: убрать торговца с карты и из файла. / Remove a trader from the map and the file. */
@@ -1214,6 +1317,12 @@ public final class Traders extends Feature implements Listener {
         return this.config.getString("label-template", "trader");
     }
 
+    /** Надпись рисует шаблон голограммы: у неё есть стиль и фон. / The label is drawn by a hologram template: it has a style and a background. */
+    boolean templated(Trader trader) {
+        Holograms holograms = this.plugin.extras().holograms();
+        return !this.labelTemplate(trader).isBlank() && holograms != null && holograms.hasTemplate(this.labelTemplate(trader)) && this.allLabels().equals("true");
+    }
+
     /** Надпись по шаблону голограммы; false — шаблона нет или голограммы выключены. / A label from a hologram template. */
     private boolean templateLabel(Trader trader, State state) {
         String template = this.labelTemplate(trader);
@@ -1229,10 +1338,11 @@ public final class Traders extends Feature implements Listener {
             sub.add(this.text(line, language));
         }
         Map<String, String> vars = new LinkedHashMap<>();
-        vars.put("trader-name-plain", Text.strip(Text.color(title)));
+        // без переливов — имя своими цветами / no shimmer — the name in its own colours
+        vars.put("trader-name-plain", "none".equalsIgnoreCase(trader.holo.get("title-style")) ? title : Text.strip(Text.color(title)));
         vars.put("trader-name", title);
-        vars.put("trader-subtitle", String.join("\n", sub));
-        vars.put("trader-hint", this.hintText(trader, language));
+        vars.put("trader-subtitle", trader.titleOnly ? "" : String.join("\n", sub));
+        vars.put("trader-hint", trader.titleOnly ? "" : this.hintText(trader, language));
         vars.put("trader-id", trader.id);
         Location at = LabelLook.shift(trader.location.clone().add(0, state.entity.getHeight() + 0.25, 0), trader.holo);
         boolean shown = holograms.traderLabel(trader.id, at, template, vars, trader.holo);
@@ -1562,6 +1672,9 @@ public final class Traders extends Feature implements Listener {
             return;
         }
         Player player = event.getPlayer();
+        if (this.plugin.extras().quickEdit().open(player)) {
+            return; // Shift+клик админа — карточка редактора / an admin's Shift+click — the editor card
+        }
         long now = System.currentTimeMillis();
         Long last = this.lastClick.put(player.getUniqueId(), now);
         if (last != null && now - last < 400) {
@@ -2225,7 +2338,7 @@ public final class Traders extends Feature implements Listener {
                             "LEATHERWORKER", "LIBRARIAN", "MASON", "NITWIT", "SHEPHERD", "TOOLSMITH", "WEAPONSMITH");
                     case "villager-type" -> List.of("PLAINS", "DESERT", "JUNGLE", "SAVANNA", "SNOW", "SWAMP", "TAIGA");
                     case "baby", "look" -> List.of("on", "off");
-                    case "hologram" -> List.of("on", "name", "off");
+                    case "hologram" -> List.of("on", "title", "name", "off");
                     case "label" -> {
                         List<String> templates = new ArrayList<>(List.of("default", "off"));
                         Holograms holograms = this.plugin.extras().holograms();
@@ -2343,6 +2456,7 @@ public final class Traders extends Feature implements Listener {
                     this.traders.put(id, trader);
                 }
                 this.save();
+                this.remember(sender, "create", id, null);
                 this.send(sender, "trader-created", "%name%", id, "%mode%", trader.mode, "%label%", label);
                 // 1.4.1: торговец за монеты в хабе — предупредить / a coin merchant in the hub — warn
                 if (trader.mode.equals("merchant") && usesCoins(trader)) {
@@ -2392,8 +2506,8 @@ public final class Traders extends Feature implements Listener {
                 if (trader == null) {
                     return;
                 }
-                this.delete(trader.id);
                 this.send(sender, "trader-deleted", "%name%", trader.id);
+                this.delete(sender, trader.id);
             }
             case "move", "movehere" -> {
                 if (!(sender instanceof Player player)) {
@@ -2404,11 +2518,7 @@ public final class Traders extends Feature implements Listener {
                 if (trader == null) {
                     return;
                 }
-                this.despawn(trader);
-                Location location = player.getLocation().clone();
-                location.setPitch(0);
-                trader.location = location;
-                this.save();
+                this.moveHere(player, trader);
                 this.send(sender, "trader-moved", "%name%", trader.id);
             }
             case "open" -> {
@@ -2552,6 +2662,7 @@ public final class Traders extends Feature implements Listener {
         String what = args[2].toLowerCase(Locale.ROOT);
         String value = String.join(" ", Arrays.asList(args).subList(3, args.length));
         boolean on = value.equalsIgnoreCase("on") || value.equalsIgnoreCase("true") || value.equalsIgnoreCase("yes");
+        ConfigurationSection before = this.snapshot(trader);
         switch (what) {
             case "name" -> trader.name = value;
             case "entity", "type" -> {
@@ -2572,8 +2683,10 @@ public final class Traders extends Feature implements Listener {
             case "look" -> trader.look = on;
             case "hologram" -> {
                 // on — надпись, name — только имя, off — ничего / on — the label, name — the name only, off — nothing
-                trader.hologram = on;
-                trader.nameless = !on && !value.equalsIgnoreCase("name");
+                // title — только имя с переливом и фоном / the name only, with its shimmer and background
+                trader.titleOnly = value.equalsIgnoreCase("title");
+                trader.hologram = on || trader.titleOnly;
+                trader.nameless = !trader.hologram && !value.equalsIgnoreCase("name");
             }
             case "mode" -> {
                 if (!MODES.contains(value.toLowerCase(Locale.ROOT))) {
@@ -2631,12 +2744,27 @@ public final class Traders extends Feature implements Listener {
             }
             case "hint" -> trader.hint = value.equalsIgnoreCase("on") || value.equalsIgnoreCase("default") ? ""
                     : value.equalsIgnoreCase("none") ? "off" : value;
+            case "title-style", "background", "background-mode", "scale", "line-spacing", "padding", "padding-top", "padding-bottom", "facing", "two-sided" -> {
+                // вид надписи из редактора — то же, что /ibtrader holo <id> … / the label's look from the editor, same as /ibtrader holo <id> …
+                Holograms holograms = this.plugin.extras().holograms();
+                String checked = value.equalsIgnoreCase("default") || holograms == null ? value : holograms.checkLook(sender, what, value);
+                if (checked == null) {
+                    return;
+                }
+                if (value.equalsIgnoreCase("default")) {
+                    trader.holo.remove(what);
+                } else {
+                    trader.holo.put(what, checked);
+                }
+                this.despawn(trader);
+            }
             default -> {
                 this.send(sender, "trader-set-usage", "%label%", label);
                 return;
             }
         }
         this.changed(trader);
+        this.remember(sender, "edit", trader.id, before);
         this.send(sender, "trader-changed", "%name%", trader.id);
     }
 
@@ -2661,9 +2789,9 @@ public final class Traders extends Feature implements Listener {
         String value = args.length > 3 ? String.join(" ", Arrays.asList(args).subList(3, args.length)) : "";
         if (key.isEmpty()) {
             for (Trader trader : targets) {
-                this.send(sender, "label-now", "%name%", trader.id, "%value%", trader.nameless ? "off" : trader.hologram ? LabelLook.describe(trader.holo) : "name");
+                this.send(sender, "label-now", "%name%", trader.id, "%value%", trader.nameless ? "off" : trader.hologram ? (trader.titleOnly ? "title, " : "") + LabelLook.describe(trader.holo) : "name");
             }
-            this.send(sender, "label-usage", "%label%", label + " holo", "%keys%", "on, name, off, default, height, x, z, text, " + String.join(", ", Holograms.LOOK));
+            this.send(sender, "label-usage", "%label%", label + " holo", "%keys%", "on, title, name, off, default, height, x, z, text, " + String.join(", ", Holograms.LOOK));
             return;
         }
         boolean reset = value.equalsIgnoreCase("default");
@@ -2685,16 +2813,17 @@ public final class Traders extends Feature implements Listener {
                 this.despawn(trader);
             }
         } else {
-            boolean single = List.of("on", "off", "name", "default", "reset").contains(key);
+            boolean single = List.of("on", "off", "name", "title", "default", "reset").contains(key);
             String wrong = single ? null : LabelLook.change(new LinkedHashMap<>(), key, value);
             if (wrong != null) {
                 this.send(sender, "label-usage", "%label%", label + " holo", "%keys%", wrong.isEmpty()
-                        ? "on, name, off, default, height, x, z, text, " + String.join(", ", Holograms.LOOK) : key + ": " + wrong);
+                        ? "on, title, name, off, default, height, x, z, text, " + String.join(", ", Holograms.LOOK) : key + ": " + wrong);
                 return;
             }
             for (Trader trader : targets) {
                 if (single) {
                     trader.hologram = !key.equals("off") && !key.equals("name");
+                    trader.titleOnly = key.equals("title");
                     trader.nameless = key.equals("off");
                     if (key.equals("default") || key.equals("reset")) {
                         trader.holo.clear();

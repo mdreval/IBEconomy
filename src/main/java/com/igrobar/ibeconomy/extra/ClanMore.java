@@ -96,8 +96,9 @@ final class ClanMore {
         ClanBases bases = this.clans.bases;
         ClanBases.Base base = bases.of(clan, group);
         boolean may = this.clans.allowed(clan, player.getUniqueId(), "upgrade");
-        Menu menu = this.clans.menus.frame(4, this.text(player, "cl-base-title", "%map%", this.map(player, group)), Material.CYAN_STAINED_GLASS_PANE);
-        this.clans.menus.back(menu, player, 27, this.clans.menus::main);
+        int rows = base == null || !may ? 4 : 5; // пятый ряд — надпись над базой / the fifth row — the label above the base
+        Menu menu = this.clans.menus.frame(rows, this.text(player, "cl-base-title", "%map%", this.map(player, group)), Material.CYAN_STAINED_GLASS_PANE);
+        this.clans.menus.back(menu, player, rows * 9 - 9, this.clans.menus::main);
         if (base == null) {
             ClanBases.Level first = bases.levels().get(0);
             boolean raids = bases.raids(group);
@@ -180,9 +181,131 @@ final class ClanMore {
             this.clans.vault(click.player());
         });
         if (may) {
+            this.label(player, menu, clan, base);
             menu.set(25, this.item(player, Material.BARRIER, "cl-base-remove"), click -> this.clans.menus.confirm(click.player(), "cl-base-remove-ask", () -> bases.remove(player, base)));
         }
         this.clans.menus.show(player, menu);
+    }
+
+    /** Какая строка надписи выбрана у игрока. / Which line of the label the player has chosen. */
+    private final Map<java.util.UUID, Integer> lines = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 1.5.6: ряд «надпись над базой»: выбор строки, вкл/выкл, стиль, текст, новая строка. / The label row: pick a line, on/off, style, text, a new line. */
+    private void label(Player player, Menu menu, Clan clan, ClanBases.Base base) {
+        ClanBases bases = this.clans.bases;
+        List<String> all = bases.labelLines(base);
+        int now = Math.min(all.size() - 1, this.lines.getOrDefault(player.getUniqueId(), 0));
+        String line = all.get(now);
+        boolean name = line.equals("name");
+        int own = line.startsWith("own") ? Integer.parseInt(line.substring(3)) : -1;
+        String title = own >= 0 ? base.own.get(own) : name ? clan.name : this.text(player, "cl-label-" + line);
+        menu.set(29, this.item(player, Material.OAK_SIGN, "cl-label-line", "%n%", String.valueOf(now + 1), "%all%", String.valueOf(all.size()), "%line%", title), click -> {
+            this.lines.put(click.player().getUniqueId(), (now + (click.right() ? all.size() - 1 : 1)) % all.size());
+            this.base(click.player());
+        });
+        if (name) {
+            boolean bought = clan.owned.contains("holo");
+            menu.set(30, this.item(player, bought ? Material.GLOW_INK_SAC : Material.INK_SAC, bought ? "cl-label-run" : "cl-label-run-no", "%value%", this.text(player, base.hidden.contains("run") ? "ed-off" : "ed-on")),
+                    bought ? click -> this.flip(click.player(), base, "run") : click -> this.clans.menus.shop(click.player()));
+            menu.set(31, this.item(player, Material.GRAY_DYE, "cl-label-name"), null);
+        } else {
+            boolean may = bases.canHide(line);
+            boolean on = !base.hidden.contains(line) || !may;
+            menu.set(30, this.item(player, on ? Material.LIME_DYE : Material.GRAY_DYE, may ? "cl-label-show" : "cl-label-show-no", "%value%", this.text(player, on ? "ed-on" : "ed-off")),
+                    !may ? null : click -> this.flip(click.player(), base, line));
+            List<String> styles = new ArrayList<>(List.of("default", "none"));
+            styles.addAll(bases.labelStyles());
+            if (!line.equals("hp") && styles.size() > 2) {
+                String style = styles.contains(base.styles.get(line)) ? base.styles.get(line) : "default";
+                String shown = this.text(player, style.equals("default") ? "cl-label-default" : "ed-style-" + style);
+                String spec = Holograms.TITLE_STYLES.get(style);
+                menu.set(31, this.item(player, Material.MAGENTA_DYE, "cl-label-style", "%value%", spec == null ? shown
+                        : HoloAnim.render("{anim:" + spec.replace(",bold", "") + ":" + shown + "}", 3, true)), click -> {
+                    String next = styles.get((styles.indexOf(style) + (click.right() ? styles.size() - 1 : 1)) % styles.size());
+                    bases.set(click.player(), base, b -> {
+                        if (next.equals("default")) {
+                            b.styles.remove(line);
+                        } else {
+                            b.styles.put(line, next);
+                        }
+                        return true;
+                    }, () -> this.base(click.player()));
+                });
+            }
+        }
+        if (own >= 0) {
+            menu.set(32, this.item(player, Material.WRITABLE_BOOK, "cl-label-text", "%value%", title), click -> {
+                if (click.shift() && click.right()) {
+                    bases.set(click.player(), base, b -> {
+                        if (own < b.own.size() && b.own.get(own).equals(title)) {
+                            ClanBases.dropOwn(b, own);
+                        }
+                        return true;
+                    }, () -> this.base(click.player()));
+                } else if (!click.right()) {
+                    this.write(click.player(), base, own);
+                }
+            });
+        }
+        if (bases.canTurn()) {
+            List<String> faces = List.of("player", "vertical", "north", "south", "east", "west");
+            String face = faces.contains(base.face) ? base.face : "player";
+            menu.set(28, this.item(player, Material.COMPASS, "cl-label-face", "%value%", this.text(player, "ed-face-" + face)), click -> {
+                String next = faces.get((faces.indexOf(face) + (click.right() ? faces.size() - 1 : 1)) % faces.size());
+                bases.set(click.player(), base, b -> {
+                    b.face = next;
+                    return true;
+                }, () -> this.base(click.player()));
+            });
+            boolean still = !face.equals("player") && !face.equals("vertical");
+            menu.set(34, this.item(player, still ? Material.MAP : Material.PAPER, still ? "cl-label-both" : "cl-label-both-no", "%value%", this.text(player, base.both ? "ed-on" : "ed-off")), !still ? null
+                    : click -> bases.set(click.player(), base, b -> {
+                        b.both = !b.both;
+                        return true;
+                    }, () -> this.base(click.player())));
+        }
+        if (bases.ownLines() > 0) {
+            boolean room = base.own.size() < bases.ownLines();
+            menu.set(33, this.item(player, room ? Material.EMERALD : Material.BARRIER, room ? "cl-label-add" : "cl-label-add-full", "%count%", String.valueOf(base.own.size()),
+                    "%max%", String.valueOf(bases.ownLines())), !room ? null : click -> this.write(click.player(), base, -1));
+        }
+    }
+
+    private void flip(Player player, ClanBases.Base base, String what) {
+        this.clans.bases.set(player, base, b -> {
+            if (!b.hidden.remove(what)) {
+                b.hidden.add(what);
+            }
+            return true;
+        }, () -> this.base(player));
+    }
+
+    /** Спросить текст в чате; index −1 — новая строка. / Ask for a text in the chat; index −1 — a new line. */
+    private void write(Player player, ClanBases.Base base, int index) {
+        player.closeInventory();
+        ClanBases bases = this.clans.bases;
+        this.plugin.extras().chatInput().ask(player, "cl-ask-label", input -> {
+            String text = bases.cleanLine(input);
+            if (text == null) {
+                this.plugin.tasks().player(player, () -> this.base(player));
+                return;
+            }
+            bases.set(player, base, b -> {
+                if (index < 0) {
+                    if (b.own.size() >= bases.ownLines()) {
+                        return false;
+                    }
+                    b.own.add(text);
+                    this.lines.put(player.getUniqueId(), 1 + b.own.size()); // выбрана новая строка / the new line is chosen
+                } else if (index < b.own.size()) {
+                    b.own.set(index, text);
+                }
+                return true;
+            }, () -> {
+                this.plugin.audit(player.getName() + " wrote on the label of the clan base " + base.key() + ": " + text);
+                this.plugin.tasks().player(player, () -> this.base(player));
+            });
+        }, "%max%", String.valueOf(bases.lineLength()));
     }
 
     private void then(Player player, Runnable action) {

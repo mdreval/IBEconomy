@@ -575,6 +575,11 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `realty.sell-back-percent` | `50` | `/realty sell` zwraca ten procent. |
 | `realty.warn-hours` | `24` | Przypomnienie przed końcem najmu. |
 | `realty.confirm-menu` | `true` | Potwierdzać zakupy w menu. |
+| `realty.label.enabled` | `true` | Napisy „Na sprzedaż” na bokach domów. |
+| `realty.label.new-houses` | `true` | Czy nowe domy je dostają. |
+| `realty.label.sides` | `[north, south, east, west]` | Po których stronach. |
+| `realty.label.height` | `1.2` | Dół napisu nad ziemią, w blokach. |
+| `realty.label.template` | `house` | Szablon z `holograms-templates.yml`. |
 | `realty.cleanup.command-days` | `180` | `/realty cleanup` bez dni. |
 | `realty.cleanup.min-days` | `180` | Mniej nie można (pół roku). |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4: ile % ceny wraca do właściciela, gdy dom zostaje odebrany za nieaktywność (`0` — nic). |
@@ -613,6 +618,7 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `mines.wand-item` | `GOLDEN_AXE` | Siekierka do zaznaczania. |
 | `mines.auto-pickup` | `true` | Łup trafia od razu do ekwipunku kopiącego; co się nie zmieści, leży na ziemi tylko dla niego. |
 | `mines.auto-pickup-exp` | `true` | Doświadczenie z rudy też od razu dla niego. |
+| `mines.open-in-regions` | `true` | Nowa kopalnia w innym regionie WorldGuard (hub, spawn) pozwala graczom kopać tylko w samej kopalni |
 
 Każda kopalnia w `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — bez timera), `reset-percent` (napełnić, gdy tyle wykopano).
 
@@ -1217,6 +1223,7 @@ Zniżki się nie sumują: liczy się największa z promocji, przedmiotu dnia, zn
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top zabójstw i czasu: wł./wył., komendy, mapy bez liczenia, miejsc na czacie, minut do tej samej ofiary, czy liczyć jedno IP, minut AFK. [→](GUIDE.pl.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Nagrody za te topy: wł./wył., minimum zabójstw i minut, a dla każdego okresu waluta, ze skarbca czy nie, nagrody za 1., 2., 3. miejsce. [→](GUIDE.pl.md#activity-rewards) |
 | `traders.hologram` | `true` | Napisy nad wszystkimi handlarzami: `true` — każdy swój, `name` — same nazwy, `none` — nic. [→](GUIDE.pl.md#labels) |
+| `quick-edit.enabled` | `true` | Shift+prawy klik na hologram, wieśniaka, posąg lub skrzynkę otwiera kartę edytora (OP lub `ibeconomy.quickedit`) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Pasek postępu: znaki, kolory, długość, procenty. [→](GUIDE.pl.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Przed każdym wipe zwrócić pieniądze ze zleceń, ofert, lokat i nagród za głowę, unieważnić stare czeki. |
 

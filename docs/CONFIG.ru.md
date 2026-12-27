@@ -575,6 +575,11 @@
 | `realty.sell-back-percent` | `50` | `/realty sell` возвращает этот процент. |
 | `realty.warn-hours` | `24` | Напоминание до конца аренды. |
 | `realty.confirm-menu` | `true` | Подтверждать покупку в меню. |
+| `realty.label.enabled` | `true` | Надписи «Продаётся» на гранях домов. |
+| `realty.label.new-houses` | `true` | Ставить ли новым домам. |
+| `realty.label.sides` | `[north, south, east, west]` | На каких сторонах. |
+| `realty.label.height` | `1.2` | Высота низа надписи над землёй, в блоках. |
+| `realty.label.template` | `house` | Шаблон из `holograms-templates.yml`. |
 | `realty.cleanup.command-days` | `180` | `/realty cleanup` без дней. |
 | `realty.cleanup.min-days` | `180` | Меньше нельзя (полгода). |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4: сколько % цены вернуть владельцу, когда дом снят за неактивность (`0` — ничего). |
@@ -613,6 +618,7 @@
 | `mines.wand-item` | `GOLDEN_AXE` | Топорик выделения. |
 | `mines.auto-pickup` | `true` | Добыча сразу в инвентарь тому, кто сломал; не влезло — лежит на земле только для него. |
 | `mines.auto-pickup-exp` | `true` | Опыт из руды тоже сразу ему. |
+| `mines.open-in-regions` | `true` | Новая шахта внутри чужого региона WorldGuard (хаб, спавн) даёт игрокам ломать блоки только в самой шахте |
 
 Каждая шахта в `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — без таймера), `reset-percent` (обновить, когда выкопано столько процентов).
 
@@ -1217,6 +1223,7 @@
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Топ убийств и онлайна: вкл/выкл, команды, где не считать, мест в чате, минут до той же жертвы, считать ли один IP, минут AFK. [→](GUIDE.ru.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Награды за эти топы: вкл/выкл, наименьшее число убийств и минут, а для каждого срока — валюта, из казны или нет, призы за 1, 2, 3 место. [→](GUIDE.ru.md#activity-rewards) |
 | `traders.hologram` | `true` | Надписи над всеми торговцами сразу: `true` — у каждого своя, `name` — только имена, `none` — ничего. [→](GUIDE.ru.md#labels) |
+| `quick-edit.enabled` | `true` | Shift+правый клик по голограмме, жителю, статуе или кейсу открывает карточку редактора (OP или `ibeconomy.quickedit`) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Шкала прогресса: символы, цвета, длина, проценты. [→](GUIDE.ru.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Перед любым вайпом вернуть деньги из заявок, ставок, вкладов и наград за голову, отменить старые чеки. |
 

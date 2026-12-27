@@ -21,7 +21,13 @@
 #   background      — цвет фона "#AARRGGBB" (AA — прозрачность: 00 — нет, FF — сплошной), none — без фона, default — серый
 #   background-mode — 1.4.1: block — один фон под всем текстом (по умолчанию), lines — у каждой строки своя полоса фона,
 #                     none — без фона (у личных голограмм lines работает как block)
-#   line-spacing    — 1.4.1: расстояние между полосами в режиме lines, в долях строки (0 — вплотную, 0.1, 0.5 — полстроки)
+#   title-style     — 1.5.6: вид заголовка: gold, ice, emerald, ruby, violet, pink, silver, fire, ocean, sunset, wave, alarm,
+#                     rainbow, none — без переливов; default или без строки — как в шаблоне. Своё: shimmer,#FFC93C,#FFF7D1,bold
+#                     Мышкой: /ibe editor → Голограммы → голограмма → «Стиль заголовка»
+#   hint            — 1.5.6, у поставленной голограммы: /ibholo set <имя> hint off — без строки «Нажми, чтобы открыть», клик работает
+#   two-sided       — 1.5.6, там же: /ibholo set <имя> two-sided on — неподвижная голограмма читается с двух сторон
+#   line-spacing    — 1.4.1: расстояние между полосами в режиме lines, в долях строки (0.1 — вплотную, 0.2 — тонкая прозрачная
+#                     полоска, 0.3–0.6 — шире). Мышкой: /ibe editor → голограмма → «Просвет между строками»
 #   facing          — 1.4.2: player — поворачивается к каждому игроку (по умолчанию), vertical — только влево-вправо,
 #                     north, south, east, west или число градусов — стоит неподвижно, как табличка на стене
 #   width           — ширина строки в пикселях (больше — шире, длинные строки переносятся)
@@ -116,7 +122,13 @@
 #   background      — background colour "#AARRGGBB" (AA — opacity: 00 — none, FF — solid), none — no background, default — grey
 #   background-mode — 1.4.1: block — one background under all the text (default), lines — a strip of background per line,
 #                     none — no background (personal holograms treat lines as block)
-#   line-spacing    — 1.4.1: the gap between strips in the lines mode, in parts of a line (0 — touching, 0.1, 0.5 — half a line)
+#   title-style     — 1.5.6: the look of the title: gold, ice, emerald, ruby, violet, pink, silver, fire, ocean, sunset, wave,
+#                     alarm, rainbow, none — no shimmer; default or no line — as in the template. Your own: shimmer,#FFC93C,#FFF7D1,bold
+#                     With the mouse: /ibe editor → Holograms → a hologram → "Title style"
+#   hint            — 1.5.6, on a placed hologram: /ibholo set <name> hint off — without the "Click to open" line, the click works
+#   two-sided       — 1.5.6, the same way: /ibholo set <name> two-sided on — a still hologram is readable from both sides
+#   line-spacing    — 1.4.1: the gap between strips in the lines mode, in parts of a line (0.1 — touching, 0.2 — a thin clear stripe,
+#                     0.3–0.6 — wider). With the mouse: /ibe editor → a hologram → "Gap between lines"
 #   facing          — 1.4.2: player — turns to every player (default), vertical — only left and right,
 #                     north, south, east, west or degrees — stands still, like a sign on a wall
 #   width           — line width in pixels (more — wider, long lines wrap)
@@ -282,6 +294,59 @@ templates:
       - "&7{t:ht-mine-left}: &f%ibeco_mine_{arg}_left%%"   # ht-mine-left: «Руды осталось» / "Ore left"
       - "{bar:%ibeco_mine_{arg}_left%}"
       - "&7{t:ht-mine-reset}: {anim:pulse,#FFD166,#FFFFFF:%ibeco_mine_{arg}_reset%}"   # ht-mine-reset: «Обновление через» / "Refill in"
+  # 1.5.6: mine-level — то же и личный уровень игрока: у каждого свой (game/zones.yml). personal: true — каждый видит на своём языке.
+  # 1.5.6: mine-level — the same with the player's own level: everyone has their own (game/zones.yml). personal: true — in everyone's own language.
+  mine-level:
+    facing: player
+    needs: mine
+    personal: true
+    icon: DIAMOND_PICKAXE
+    icon-motion: swing
+    background: "#A00A1420"
+    background-mode: block
+    line-spacing: 0.1
+    width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.2
+    padding-bottom: 0.2
+    icon-offset: 0.0
+    refresh-seconds: 2
+    lines:
+      - "{anim:shimmer,#5EEAD4,#F0FDFA,bold:⛏ {t:ht-mine-title} {arg} ⛏}"   # ht-mine-title: «Шахта» / "Mine"
+      - "&7{t:ht-mine-left}: &f%ibeco_mine_{arg}_left%% &8· &7{t:ht-mine-reset}: &f%ibeco_mine_{arg}_reset%"   # «Руды осталось», «Обновление через» / "Ore left", "Refill in"
+      - "{line}"
+      - "&7{t:ht-zone-level}: &e&l%ibeco_zone_mine_level%"   # ht-zone-level: «Ваш уровень» / "Your level"
+      - "{bar:%ibeco_zone_mine_percent%}"
+      - "&7{t:ht-zone-blocks}: &f%ibeco_zone_mine_count%"   # ht-zone-blocks: «Выкопано блоков» / "Blocks dug"
+  # 1.5.6: лесопилка: уровень, сколько срубил и заработал — у каждого игрока свои. Поставить: /ibholo create sawmill
+  # 1.5.6: a sawmill: the level, trees cut and earnings — everyone sees their own. Place: /ibholo create sawmill
+  sawmill:
+    facing: player
+    needs: none
+    personal: true
+    icon: IRON_AXE
+    icon-motion: swing
+    background: "#A0101A0A"
+    background-mode: block
+    line-spacing: 0.1
+    width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.2
+    padding-bottom: 0.2
+    icon-offset: 0.0
+    refresh-seconds: 2
+    lines:
+      - "{anim:shimmer,#86EFAC,#F7FEE7,bold:♣ {t:ht-sawmill-title} ♣}"   # ht-sawmill-title: «Лесопилка» / "Sawmill"
+      - "&8{t:ht-sawmill-hint}"   # ht-sawmill-hint: «Возьмите топор и рубите деревья» / "Take an axe and cut trees"
+      - "{line}"
+      - "&7{t:ht-zone-level}: &e&l%ibeco_zone_forest_level%"   # ht-zone-level: «Ваш уровень» / "Your level"
+      - "{bar:%ibeco_zone_forest_percent%}"
+      - "&7{t:ht-zone-trees}: &f%ibeco_zone_forest_count%"   # ht-zone-trees: «Срублено деревьев» / "Trees cut"
+      - "&7{t:ht-zone-earned}: &a%ibeco_zone_forest_total%"   # ht-zone-earned: «Заработано здесь» / "Earned here"
   goal:
     facing: player
     needs: goal
@@ -765,6 +830,35 @@ templates:
       - "&7{t:ht-realty-free}: &a%ibeco_realty_free%"   # ht-realty-free: «Домов в продаже» / "Houses on the market"
       - "{anim:blink,&e:{t:ht-realty-hint}}"   # ht-realty-hint: «Нажми, чтобы выбрать дом» / "Click to choose a house"
 
+  # house — «Продаётся» на боковых гранях дома, ставится сама (config.yml → realty.label). {realty-title}, {realty-name}, {realty-price},
+  # {realty-term} — срок аренды, у продажи пусто, {realty-hint}. personal: true — каждый игрок видит на своём языке.
+  # house — "For sale" on the side faces of a house, placed by itself (config.yml → realty.label). {realty-title}, {realty-name},
+  # {realty-price}, {realty-term} — the rent term, empty for a sale, {realty-hint}. personal: true — every player sees their own language.
+  house:
+    facing: north
+    needs: none
+    personal: false
+    icon: none
+    icon-motion: none
+    scale: 1.0
+    background: "#C0101810"
+    background-mode: block
+    line-spacing: 0.1
+    width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.2
+    padding-bottom: 0.2
+    icon-offset: 0.0
+    refresh-seconds: 30
+    lines:
+      - "{anim:shimmer,#A3E635,#F7FEE7,bold:⌂ {realty-title} ⌂}"   # ht-house-sale: «ПРОДАЁТСЯ» / "FOR SALE", ht-house-rent: «СДАЁТСЯ» / "FOR RENT"
+      - "&7{realty-name}"
+      - "&a&l{realty-price}"
+      - "&7{realty-term}"
+      - "{anim:blink,&e:{realty-hint}}"
+
   # ---------------------------------------------------------------- ивенты, инфо / events, info
   event:
     facing: player
@@ -1174,6 +1268,73 @@ templates:
         - "&7{map} &8· &f{t:pt-day} &83/3"
         - "{line}"
         - "{stats:online-day:10}"
+  # 1.5.6: топ онлайна за одно время, без переключения: online-top-day — сегодня, online-top-week — неделя, online-top-all — всё время.
+  # Можно поставить все три рядом. Сколько мест — число в {stats:online-day:10}. Клик открывает топ за это же время.
+  # 1.5.6: the playtime top for one period, without switching: online-top-day — today, online-top-week — the week, online-top-all — all time.
+  # All three can stand side by side. The number of places is in {stats:online-day:10}. A click opens the top for the same period.
+  online-top-day:
+    facing: player
+    needs: none
+    personal: false
+    icon: RECOVERY_COMPASS
+    icon-motion: spin
+    background: "#B0081A20"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "toponline:day"
+    lines:
+      - "{anim:shimmer,#67E8F9,#FFFFFF,bold:⌚ {t:act-top-online} ⌚}"
+      - "&7{map} &8· &f{t:pt-day}"
+      - "{line}"
+      - "{stats:online-day:10}"
+  online-top-week:
+    facing: player
+    needs: none
+    personal: false
+    icon: RECOVERY_COMPASS
+    icon-motion: spin
+    background: "#B0081A20"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "toponline:week"
+    lines:
+      - "{anim:shimmer,#67E8F9,#FFFFFF,bold:⌚ {t:act-top-online} ⌚}"
+      - "&7{map} &8· &f{t:pt-week}"
+      - "{line}"
+      - "{stats:online-week:10}"
+  online-top-all:
+    facing: player
+    needs: none
+    personal: false
+    icon: RECOVERY_COMPASS
+    icon-motion: spin
+    background: "#B0081A20"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "toponline:all"
+    lines:
+      - "{anim:shimmer,#67E8F9,#FFFFFF,bold:⌚ {t:act-top-online} ⌚}"
+      - "&7{map} &8· &f{t:pt-all}"
+      - "{line}"
+      - "{stats:online-all:10}"
   # 1.5.2: табло наград за топы: за день, за неделю, в конце вайпа. Числа берутся из top-rewards.activity в config.yml.
   # {awards:1} — приз за первое место, {awards:3} — за три. По табло нельзя кликнуть.
   # 1.5.2: the board of top prizes: for the day, the week, at the end of the wipe. Numbers come from top-rewards.activity in config.yml.
@@ -1521,3 +1682,28 @@ templates:
       - "{line}"
       - "&7{t:ht-world-hub-online}: &a{online}"
       - "%ibeco_online_maps%"
+  # 1.5.6: rtp — табличка у места случайной телепортации: ямы, портала, зоны BetterRTP. Саму телепортацию делает ваш плагин РТП.
+  # 1.5.6: rtp — a sign at the random teleport place: a pit, a portal, a BetterRTP zone. The teleport itself is done by your RTP plugin.
+  rtp:
+    facing: player
+    needs: none
+    personal: true
+    icon: ENDER_PEARL
+    icon-motion: spin
+    background: "#A01A0A24"
+    background-mode: block
+    line-spacing: 0.1
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 6
+    padding-top: 0.2
+    padding-bottom: 0.2
+    icon-offset: 0.0
+    refresh-seconds: 30
+    lines:
+      - "{anim:shimmer,#C084FC,#FFFFFF,bold:✦ {t:ht-rtp-title} ✦}"   # ht-rtp-title: «ЗОНА РТП» / "RTP ZONE"
+      - "&f{t:ht-rtp-1}"   # ht-rtp-1: «Случайная телепортация» / "Random teleport"
+      - "{line}"
+      - "&7{t:ht-rtp-2}"   # ht-rtp-2: «Вы окажетесь в случайном месте карты» / "You will appear at a random place of the map"
+      - "{anim:pulse,#FFD166,#FFFFFF:▼ {t:ht-rtp-3} ▼}"   # ht-rtp-3: «Шагните сюда» / "Step in here"

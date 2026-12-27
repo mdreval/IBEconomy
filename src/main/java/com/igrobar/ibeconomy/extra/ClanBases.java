@@ -80,6 +80,14 @@ final class ClanBases implements Listener {
         int mask = 1 | 7 << 3 | 7 << 6 | 7 << 9 | 7 << 12;
         /** Союзникам: 0 — ничего, 1 — двери, 2 — и сундуки, 3 — всё. / Allies: 0 — nothing, 1 — doors, 2 — chests too, 3 — everything. */
         int ally;
+        /** 1.5.6: надпись: что убрано (run, level, hp, status, own0…). / The label: what is hidden. */
+        final java.util.Set<String> hidden = new java.util.TreeSet<>();
+        /** Строка → стиль; свои строки. / A line → its style; own lines. */
+        final Map<String, String> styles = new java.util.TreeMap<>();
+        final List<String> own = new ArrayList<>();
+        /** Куда смотрит надпись (player — на игрока) и видна ли она сзади. / Where the label looks (player — at the player) and whether it's seen from behind. */
+        String face = "player";
+        boolean both;
 
         String key() {
             return ClanBases.key(this.clan, this.group);
@@ -104,6 +112,9 @@ final class ClanBases implements Listener {
     /** Что сейчас стоит в WorldGuard: ключ базы → подпись. / What WorldGuard has now: base key → signature. */
     private final Map<String, String> regions = new ConcurrentHashMap<>();
     private final Map<String, TextDisplay> labels = new ConcurrentHashMap<>();
+    /** Обратные стороны надписей и то, как надписи повёрнуты сейчас. / The back sides of the labels and how the labels are turned now. */
+    private final Map<String, TextDisplay> backs = new ConcurrentHashMap<>();
+    private final Map<String, String> turned = new ConcurrentHashMap<>();
     private final Map<String, Long> warned = new ConcurrentHashMap<>();
     private final Map<UUID, String> inside = new ConcurrentHashMap<>();
     private final Map<Event, List<Block>> exploding = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -128,7 +139,10 @@ final class ClanBases implements Listener {
 
     static String write(Base b) {
         return Fields.write("clan", b.clan, "group", b.group, "world", b.world, "x", b.x, "y", b.y, "z", b.z, "level", b.level, "hp", b.hp, "shield", b.shield,
-                "shieldFrom", b.shieldFrom, "shieldUsed", b.shieldUsed, "shieldRow", b.shieldRow, "raid", b.raid, "paid", b.paid, "pvp", b.pvp, "closed", b.closed, "mask", b.mask, "ally", b.ally);
+                "shieldFrom", b.shieldFrom, "shieldUsed", b.shieldUsed, "shieldRow", b.shieldRow, "raid", b.raid, "paid", b.paid, "pvp", b.pvp, "closed", b.closed, "mask", b.mask, "ally", b.ally,
+                "hidden", b.hidden.isEmpty() ? null : String.join(",", b.hidden),
+                "styles", b.styles.isEmpty() ? null : String.join(",", b.styles.entrySet().stream().map(one -> one.getKey() + ">" + one.getValue()).toList()),
+                "own", b.own.isEmpty() ? null : String.join("\n", b.own), "face", b.face.equals("player") ? null : b.face, "both", b.both ? true : null);
     }
 
     static Base read(String id, String text) {
@@ -153,6 +167,24 @@ final class ClanBases implements Listener {
             b.closed = f.flag("closed");
             b.mask = (int) f.number("mask");
             b.ally = (int) f.number("ally");
+            for (String one : f.get("hidden", "").split(",")) {
+                if (!one.isBlank()) {
+                    b.hidden.add(one);
+                }
+            }
+            for (String one : f.get("styles", "").split(",")) {
+                int cut = one.indexOf('>');
+                if (cut > 0) {
+                    b.styles.put(one.substring(0, cut), one.substring(cut + 1));
+                }
+            }
+            b.face = f.get("face", "player");
+            b.both = f.flag("both");
+            for (String one : f.get("own", "").split("\n")) {
+                if (!one.isBlank()) {
+                    b.own.add(one);
+                }
+            }
             return b.clan == null || b.world == null ? null : b;
         } catch (RuntimeException exception) {
             return null;
@@ -464,11 +496,28 @@ final class ClanBases implements Listener {
                 this.sync(base);
                 world.strikeLightningEffect(center);
             });
-            this.plugin.tasks().player(player, () -> PrivateBlocks.teleport(player, new Location(world, base.x + 0.5, base.y + 1, base.z + 0.5, here.getYaw(), here.getPitch())));
+            this.beside(player, base, world); // 1.5.6: рядом, а не на сам блок / beside it, not onto the block
             this.clans.tellClan(clan, "cl-base-placed", "%player%", player.getName(), "%size%", first.size() + "x" + first.size(),
                     "%map%", com.igrobar.ibeconomy.network.NetworkSync.map(group));
             this.plugin.audit(player.getName() + " placed the base of clan " + clan.name + " at " + world.getName() + " " + base.x + " " + base.y + " " + base.z);
         });
+    }
+
+    /** 1.5.6: телепорт в 2 блоках от сердца, лицом к нему. / Teleport 2 blocks from the heart, facing it. */
+    void beside(Player player, Base base, World world) {
+        int[] at = {base.x, base.y, base.z};
+        Actions.beside(this.plugin, player, world, at, at, base.y);
+    }
+
+    /** Точка дома стоит на самом сердце базы (так было по умолчанию до 1.5.6) — вернуть базу. / The home point is right on the heart — the base. */
+    Base heartAt(Location point) {
+        for (Spot spot : this.spots) {
+            Base base = spot.base();
+            if (spot.has(point) && point.getBlockX() == base.x && point.getBlockZ() == base.z && point.getBlockY() >= base.y && point.getBlockY() <= base.y + 3) {
+                return base;
+            }
+        }
+        return null;
     }
 
     void upgrade(Player player, Base base) {
@@ -663,10 +712,7 @@ final class ClanBases implements Listener {
         Material block = this.block();
         this.plugin.tasks().location(center, () -> {
             WorldGuardBridge.remove(center.getWorld(), region(base));
-            TextDisplay label = this.labels.remove(base.key());
-            if (label != null) {
-                label.remove();
-            }
+            this.dropLabel(base.key());
             Block at = center.getWorld().getBlockAt(base.x, base.y, base.z);
             if (at.getType() == block) {
                 at.setType(Material.AIR, false);
@@ -968,25 +1014,111 @@ final class ClanBases implements Listener {
         long now = System.currentTimeMillis();
         Level level = this.level(base);
         List<String> lines = new ArrayList<>();
-        lines.add(this.clans.tag(clan) + " " + name);
-        lines.add(this.plugin.lang().server("cl-base-label", "%level%", String.valueOf(level.number()), "%size%", level.size() + "x" + level.size()));
-        if (this.raids(base.group)) {
+        lines.add(this.clans.tag(clan) + " " + name); // тег и название видны всегда / the tag and the name are always shown
+        if (!this.hidden(base, "level")) {
+            lines.add(this.styled(base, "level", this.plugin.lang().server("cl-base-label", "%level%", String.valueOf(level.number()), "%size%", level.size() + "x" + level.size())));
+        }
+        for (int i = 0; i < base.own.size() && i < this.ownLines(); i++) {
+            if (!this.hidden(base, "own" + i)) {
+                lines.add(this.styled(base, "own" + i, "&f" + base.own.get(i)));
+            }
+        }
+        if (this.raids(base.group) && !this.hidden(base, "hp")) {
             lines.add(ProgressBar.of(Math.max(0, Math.round(base.hp * 10)), level.hp() * 10L) + " &f" + points(base.hp) + "/" + level.hp());
         }
-        if (!this.guarded(base)) {
-            lines.add(this.plugin.lang().server("cl-base-label-open"));
-        } else if (base.raid > now) {
-            lines.add(this.plugin.lang().server("cl-base-label-raid"));
-        } else if (base.shield > now) {
-            lines.add(this.plugin.lang().server("cl-base-label-shield", "%time%", Feature.duration(base.shield - now)));
-        } else if (base.paid < now) {
-            lines.add(this.plugin.lang().server("cl-base-label-debt", "%time%", Feature.duration(this.graceEnds(base) - now)));
+        String status = !this.guarded(base) ? this.plugin.lang().server("cl-base-label-open")
+                : base.raid > now ? this.plugin.lang().server("cl-base-label-raid")
+                : base.shield > now ? this.plugin.lang().server("cl-base-label-shield", "%time%", Feature.duration(base.shield - now))
+                : base.paid < now ? this.plugin.lang().server("cl-base-label-debt", "%time%", Feature.duration(this.graceEnds(base) - now)) : null;
+        if (status != null && !this.hidden(base, "status")) {
+            lines.add(this.styled(base, "status", status));
         }
-        return Text.color(String.join("\n", lines));
+        return Text.color(HoloAnim.render(String.join("\n", lines), now / 150, false));
     }
 
-    private String title(Clan clan) {
-        return clan.owned.contains("holo") ? "&l" + ClanSystem.paint(clan.name, new String[] {"#FFC93C", "#FF5E62", "#C084FC", "#38BDF8"},
+    // ------------------------------------------------------------------ 1.5.6: the label's settings
+
+    /** Строки надписи по порядку: name, level, свои, hp, status. / The label's lines in order. */
+    List<String> labelLines(Base base) {
+        List<String> out = new ArrayList<>(List.of("name", "level"));
+        for (int i = 0; i < base.own.size() && i < this.ownLines(); i++) {
+            out.add("own" + i);
+        }
+        if (this.raids(base.group)) {
+            out.add("hp");
+        }
+        out.add("status");
+        return out;
+    }
+
+    int ownLines() {
+        return Math.max(0, Math.min(5, this.cfg().getInt("label.own-lines", 2)));
+    }
+
+    int lineLength() {
+        return Math.max(5, Math.min(100, this.cfg().getInt("label.line-length", 40)));
+    }
+
+    /** Можно ли клану убирать эту строку; свои — всегда. / Whether a clan may hide this line; its own ones — always. */
+    boolean canHide(String line) {
+        return line.startsWith("own") || this.cfg().getStringList("label.can-hide").contains(line);
+    }
+
+    /** Стили, из которых выбирает клан. / The styles a clan chooses from. */
+    List<String> labelStyles() {
+        List<String> out = new ArrayList<>();
+        for (String one : this.cfg().getStringList("label.styles")) {
+            if (Holograms.TITLE_STYLES.containsKey(one.toLowerCase(Locale.ROOT))) {
+                out.add(one.toLowerCase(Locale.ROOT));
+            }
+        }
+        return out;
+    }
+
+    private boolean hidden(Base base, String line) {
+        return base.hidden.contains(line) && this.canHide(line);
+    }
+
+    private String styled(Base base, String line, String text) {
+        String style = base.styles.get(line);
+        return style == null || !style.equals("none") && !this.labelStyles().contains(style) ? text : Holograms.lineStyled(text, style);
+    }
+
+    /** Есть ли строки с переливом: им нужен кадр чаще. / Whether some lines shimmer: they need frames. */
+    private boolean shimmers(Base base) {
+        return base.styles.values().stream().anyMatch(style -> !style.equals("none"));
+    }
+
+    /** Убрать своё название строки: сдвинуть настройки следующих. / Drop an own line: the settings of the next ones move up. */
+    static void dropOwn(Base base, int index) {
+        base.own.remove(index);
+        for (int i = index; i <= base.own.size(); i++) {
+            String next = base.styles.remove("own" + (i + 1));
+            if (next == null) {
+                base.styles.remove("own" + i);
+            } else {
+                base.styles.put("own" + i, next);
+            }
+            if (base.hidden.remove("own" + (i + 1))) {
+                base.hidden.add("own" + i);
+            } else {
+                base.hidden.remove("own" + i);
+            }
+        }
+    }
+
+    /** Свой текст: только слова и цвета &a, без подстановок и меток. / An own text: words and &a colours only, no placeholders or tags. */
+    String cleanLine(String input) {
+        String text = input.replaceAll("[{}%<>\\n\\r§\\\\]", "").strip();
+        String plain = Text.strip(Text.color(text));
+        if (plain.isBlank()) {
+            return null;
+        }
+        return plain.length() <= this.lineLength() ? text : plain.substring(0, this.lineLength());
+    }
+
+    private String title(Base base, Clan clan) {
+        return clan.owned.contains("holo") && !base.hidden.contains("run") ? "&l" + ClanSystem.paint(clan.name, new String[] {"#FFC93C", "#FF5E62", "#C084FC", "#38BDF8"},
                 System.currentTimeMillis() % 4000 / 4000.0) : "&f&l" + clan.name;
     }
 
@@ -1000,21 +1132,54 @@ final class ClanBases implements Listener {
         if (block.getType() != this.block()) {
             block.setType(this.block(), false); // блок убрали в обход (WorldEdit) — Сердце возвращается / removed by WorldEdit — the Heart returns
         }
+        String face = this.canTurn() ? base.face : "player";
+        Float yaw = face.equals("vertical") || face.equals("player") ? null : Holograms.compassYaw(face);
+        boolean both = yaw != null && base.both;
+        String turn = face + both;
         TextDisplay label = this.labels.get(base.key());
-        String text = this.labelText(base, clan, this.title(clan));
-        if (label != null && label.isValid()) {
+        TextDisplay back = this.backs.get(base.key());
+        String text = this.labelText(base, clan, this.title(base, clan));
+        if (label != null && label.isValid() && turn.equals(this.turned.get(base.key())) && (!both || back != null && back.isValid())) {
             label.setText(text);
+            if (both) {
+                back.setText(text);
+            }
             return;
         }
-        this.labels.put(base.key(), world.spawn(center.clone().add(0, 1.6, 0), TextDisplay.class, spawned -> {
+        this.dropLabel(base.key());
+        this.turned.put(base.key(), turn);
+        this.labels.put(base.key(), this.spawnLabel(center, text, base.key(), face.equals("vertical") ? Display.Billboard.VERTICAL : Display.Billboard.CENTER, yaw));
+        if (both) {
+            // сзади Minecraft текст не рисует — вторая надпись лицом назад / Minecraft draws no text from behind — a second label faces back
+            this.backs.put(base.key(), this.spawnLabel(center, text, base.key() + "#back", Display.Billboard.FIXED, yaw + 180f));
+        }
+    }
+
+    boolean canTurn() {
+        return this.cfg().getBoolean("label.can-turn", true);
+    }
+
+    private void dropLabel(String key) {
+        for (TextDisplay label : new TextDisplay[] {this.labels.remove(key), this.backs.remove(key)}) {
+            if (label != null && label.isValid()) {
+                label.remove();
+            }
+        }
+    }
+
+    private TextDisplay spawnLabel(Location center, String text, String tag, Display.Billboard billboard, Float yaw) {
+        return center.getWorld().spawn(center.clone().add(0, 1.6, 0), TextDisplay.class, spawned -> {
             spawned.setPersistent(false);
-            spawned.setBillboard(Display.Billboard.CENTER);
+            spawned.setBillboard(yaw == null ? billboard : Display.Billboard.FIXED);
+            if (yaw != null) {
+                spawned.setRotation((yaw % 360f + 540f) % 360f - 180f, 0f);
+            }
             spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
             spawned.setShadowed(true);
             spawned.setLineWidth(300);
             spawned.setText(text);
-            spawned.getPersistentDataContainer().set(this.holoKey, PersistentDataType.STRING, base.key());
-        }));
+            spawned.getPersistentDataContainer().set(this.holoKey, PersistentDataType.STRING, tag);
+        });
     }
 
     /** Бегущее название и бегущий тег. / A running name and a running tag. */
@@ -1025,11 +1190,14 @@ final class ClanBases implements Listener {
         for (Spot spot : this.spots) {
             Clan clan = this.clans.byId(spot.base().clan);
             TextDisplay label = this.labels.get(spot.base().key());
-            Location center = label == null || clan == null || !clan.owned.contains("holo") && !this.clans.runs(clan) ? null : this.center(spot.base());
+            Location center = label == null || clan == null || (!clan.owned.contains("holo") || spot.base().hidden.contains("run")) && !this.clans.runs(clan) && !this.shimmers(spot.base()) ? null : this.center(spot.base());
             if (center != null) {
                 this.plugin.tasks().location(center, () -> {
-                    if (label.isValid()) {
-                        label.setText(this.labelText(spot.base(), clan, this.title(clan)));
+                    String text = this.labelText(spot.base(), clan, this.title(spot.base(), clan));
+                    for (TextDisplay one : new TextDisplay[] {label, this.backs.get(spot.base().key())}) {
+                        if (one != null && one.isValid()) {
+                            one.setText(text);
+                        }
                     }
                 });
             }
@@ -1040,14 +1208,16 @@ final class ClanBases implements Listener {
     public void onChunkLoad(ChunkLoadEvent event) {
         for (Entity entity : event.getChunk().getEntities()) {
             if (entity instanceof TextDisplay display && display.getPersistentDataContainer().has(this.holoKey, PersistentDataType.STRING)
-                    && this.labels.get(display.getPersistentDataContainer().get(this.holoKey, PersistentDataType.STRING)) != display) {
+                    && !this.labels.containsValue(display) && !this.backs.containsValue(display)) {
                 display.remove(); // осталась после сбоя / left after a crash
             }
         }
     }
 
     void shutdown() {
-        for (TextDisplay label : this.labels.values()) {
+        List<TextDisplay> all = new ArrayList<>(this.labels.values());
+        all.addAll(this.backs.values());
+        for (TextDisplay label : all) {
             try {
                 label.remove();
             } catch (RuntimeException ignored) {
@@ -1055,6 +1225,7 @@ final class ClanBases implements Listener {
             }
         }
         this.labels.clear();
+        this.backs.clear();
     }
 
     // ------------------------------------------------------------------ upkeep (once a minute, background)

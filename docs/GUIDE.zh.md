@@ -468,6 +468,8 @@ daily:
 
 一个会自动填满矿石的方块区域，例如在无政府大厅。仅限管理员（`ibeconomy.mine.admin`）。
 
+**用鼠标更简单（1.5.6）：** `/ibe editor`，在受保护的大厅内也可以。[一步一步来](#editor-mines)
+
 **1. 选择区域** —— 任选一种方式：
 
 | 方式 | 做法 |
@@ -664,6 +666,8 @@ private-blocks:
 ## 7. 区域商店
 
 > 需要 **WorldGuard 7**（用 WorldEdit 选区）。
+
+**用鼠标更简单（1.5.6）：** 用斧头标记房屋，在编辑器中选择价格，无需 WorldGuard 命令。[一步一步来](#editor-realty)
 
 用所在地图的金钱出售或出租现成区域（房屋）：
 
@@ -1011,7 +1015,9 @@ subscriptions:
 /ibholo text old add &7Online: &a%ibeco_online%           # 总在线玩家
 /ibholo set old background #A0202020                     # 颜色（#AARRGGBB）、none、default
 /ibholo set old background-mode lines                    # block —— 一个背景，lines —— 每行一条，none —— 无背景
-/ibholo set old line-spacing 0.2                         # 条之间的间距（lines 模式），以行的比例计
+/ibholo set old line-spacing 0.2                         # 行间透明条（lines 模式）；0.1 — 紧贴
+/ibholo set old hint off                                # 不显示“点击打开”一行，点击仍有效（1.5.6）
+/ibholo set old two-sided on                            # 固定全息图双面可读 (1.5.6)
 /ibholo set old padding-top 0.5                          # 可用小数：0.3、0.5、1.5（padding-bottom 同理）
 ```
 
@@ -1044,7 +1050,7 @@ subscriptions:
 
 右键打开菜单：`top` 全息图打开排行榜，`lottery` — 买彩票，`daily` — 领取奖励。任意全息图：`/ibholo set <名称> click <动作>`；单独的按钮：`/ibholo create button <动作>`。排行榜会打开它所显示地图的排行榜（大厅里的无政府榜单打开无政府排行榜）。点击兑换、目标、彩票、保险和悬赏时，还会在聊天中发送按钮，把命令填入聊天栏 —— `/exchange rubies dollars `、`/goal give fountain `、`/lottery buy 1`、`/insurance buy 7`、`/bounty set ` —— 玩家补全后按回车。
 
-动作：`bank`、`top`、`history`、`shop[:<map|shop>]`、`pay`、`daily`、`lottery`、`goals`、`realty`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
+动作：`bank`、`top`、`history`、`shop[:<map|shop>]`、`pay`、`daily`、`lottery`、`goals`、`realty[:<region>]`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
 
 > [!NOTE]
 > 基岩版（Geyser）玩家可能无法点击全息图 —— 在旁边放一个[商人](#traders)作为备用。
@@ -2732,12 +2738,29 @@ world-groups:
 <a id="editor"></a>
 ## 30. 游戏内编辑器：`/ibe editor`
 
+<p align="center"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" alt="编辑器和撤销：最近的操作，点击一次撤销最后一步" width="800"></a><br><sub>编辑器和撤销：最近的操作，点击一次撤销最后一步</sub></p>
+
 **用鼠标修改价格、商品和礼包，无需打开 yml 文件**。修改立即生效，文件中的注释会保留。`/ibmenu admin` 里也有按钮。权限：`ibeconomy.admin`。
+
+**快捷方式**（1.5.6）。看向全息图、村民、雕像或箱子，按住 **Shift** 并右键点击：其卡片会立即打开。始终使用右键，手里拿什么都可以：全息图、按钮、村民、雕像、箱子和房屋标牌。这样删除后窗口会直接关闭。只有 OP 和拥有 `ibeconomy.quickedit` 权限的人可以使用；玩家不受影响。关闭方法：`config.yml` → `quick-edit.enabled: false`。
 
 | 部分 | 可以做什么 |
 |---|---|
 | 出售价格 | 游戏中的所有物品，可搜索。点击 — 新价格，右键 — 不收购，Shift+右键 — 删除此行。地图按钮在「所有地图」和单个地图的价格之间切换 |
-| 商人商品 | 模板商店和有自己商品的商人：价格、数量、库存、补货、限制、权限。「添加手中的物品」会直接设为 `/sell` 价格的两倍 |
+| 商人商品 | 模板商店和有自己商品的商人：价格、数量、库存、补货、限制、权限。「添加手中的物品」会直接设为 `/sell` 价格的两倍。村民本身在“所有商人”中 |
+| 所有商人（1.5.6） | 所有已放置的商人和帮手：地图、坐标和距离，最近的在前。点击打开卡片：传送、移到这里、名称、生物、商店、删除。顶部的黄绿色按钮放置新的。权限 `ibeconomy.trader.admin` |
+| 全息图（1.5.6） | 所有全息图：地图、坐标及与你的距离，最近的在前。点击打开：传送过去，Shift+点击 —— 移到这里或删除。同一列表：`/ibholo menu`；`/ibholo list` 每行都有 [✖ 删除] 按钮。权限 `ibeconomy.holo` |
+| 排行雕像（1.5.6） | 所有雕像：名次、地图、坐标和距离。点击打开：传送过去，Shift+点击 —— 删除一个或整个领奖台。权限 `ibeconomy.statues.admin`。也可以移动到这里：Shift+左键 —— 整个领奖台，Shift+右键 —— 一个雕像 |
+| 放置全息图或按钮（1.5.6） | 所有现成的全息图，之后是所有按钮（边框颜色不同，按钮图标）。站到合适的位置，按 Shift+左键 —— 它会出现在你上方，名称自动生成：`top-1`、`top-2`。按分类排列，每类另起一行，左侧有图标：财富、击杀与时长、公会、任务、矿场、商店、拍卖、经济、赌场、标牌与 RTP。顶部的地图按钮选择显示哪张地图：左键 —— 下一个，右键 —— 上一个。把鼠标移上去即可查看各自的作用 |
+| 放置商人（1.5.6） | 所有现成的商人和帮手。站到合适的位置，看向村民应该面朝的方向，按 Shift+左键。名称自动生成：`farmer-1`、`farmer-2`。把鼠标移上去即可查看各自的作用 |
+| 放置排行雕像（1.5.6） | 三人领奖台（第一、二、三名）：每种货币最富有的玩家，以及按等级、金钱、击杀、战争胜场排名的公会。站到合适的位置，看向雕像应该面朝的方向：Shift+左键 —— 人像，Shift+右键 —— 大头像。顶部的地图按钮选择显示哪张地图的排行 |
+| 修改全息图（1.5.6） | 所有按钮一览：[全息图卡片](#editor-holo), [自定义行和样式](#editor-lines), [现成做法](#editor-recipes) |
+| 修改村民（1.5.6） | 所有按钮一览：[村民卡片](#editor-villager) |
+| 地图上的箱子与放置箱子（1.5.6） | 看着箱子或任意方块，打开“放置箱子”，Shift+左键 —— 方块变成抽奖箱，名称自动生成：`donate-1`。在已放置列表中：传送、换成另一种箱子、使用哪张地图的金钱、移动到另一个方块、移除。权限 `ibeconomy.case.admin` |
+| 矿场和伐木场（1.5.6） | 领取斧头，标记两个角，“新矿场” → 现成配方、你的建筑副本或伐木场，Shift+左键。之后用点击操作：立即刷新、计时、挖掘百分比、矿石及占比（点击背包中的方块即可添加）、删除。权限 `ibeconomy.mine.admin` |
+| 房产（1.5.6） | 用斧头标记两个角，选择出售或出租、价格和货币。所有房屋的列表，带传送、所有者、价格和优先级：[一步一步来](#editor-realty) |
+| 附近有什么（1.5.6） | 你周围 15、30、60 或 120 格内的一切都在一个列表中：全息图、商人、雕像、箱子、矿场。点击打开需要的 |
+| 撤销（1.5.6） | 顶部的时钟可恢复被删除、移动、修改或放置的内容，无论用鼠标还是命令。最多 30 步，每位管理员有自己的列表，保留到服务器重启。删除后聊天中还有 [↩ 恢复] 按钮，等同于 `/ibe editor undo`。不会恢复：被新矿场替换的方块和商店商品的修改。凡是右键会移除内容的地方（副标题、价格、权限、全息图上方的物品），再次右键即可恢复 |
 | 礼包 | 点击背包中的物品，会连同附魔和名称加入礼包，物品仍归你。在礼包物品上：点击 +1，右键 −1，Shift+点击 输入数字，Shift+右键 移除。也可复制整个背包（含盔甲）。设置价格、冷却、权限、「加入时发放」、「每个地图单独计算」 |
 | 箱子 | 奖品、概率和稀有度、每张地图的独立奖品、价格和钥匙 — [逐个按钮说明](#case-editor) |
 | 合同 | 创建、立即开始、保存为模板、停止 — [详情](#contracts) |
@@ -2751,6 +2774,220 @@ world-groups:
 **示例：一分钟做好 VIP 礼包。** 穿上盔甲、拿好物品 → `/ibe editor` → 礼包 → 新建礼包 → 输入 `vip` → Shift+点击「使用我的整个背包」→ 权限 `group.vip` → 冷却 `24`。玩家用 `/ibkit vip` 领取。附魔和名称都会保留。
 
 插件要求输入数字时，在聊天中输入即可；`cancel` 保持原样。
+
+<a id="editor-place"></a>
+### 放置：分步说明（1.5.6）
+
+<p align="center"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" alt="按分类排列的全息图、商人、排行雕像和箱子" width="800"></a><br><sub>按分类排列的全息图、商人、排行雕像和箱子</sub></p>
+
+1. 输入 `/ibe editor` 并选择要放置的内容：全息图或按钮、商人、排行雕像、箱子。
+2. 将鼠标移到图标上，查看它的作用。上方的地图按钮选择显示哪张地图的金钱和排行，在大厅里很方便。
+3. 站到要放置的位置。村民和雕像的朝向与您相同；放置箱子前，请先看向一个箱子或任意方块。
+4. 对图标 **Shift+左键**。它会立即出现，名称自动生成：`top-1`、`farmer-1`。
+5. 现在看向它，按住 **Shift** 并右键：卡片会打开。位置不对？卡片里有“移到这里”和“传送”。
+6. 弄错了？编辑器上方的时钟“撤销”会恢复一切。
+
+<a id="editor-lists"></a>
+### 列表是怎样排列的（1.5.6）
+
+<p align="center"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" alt="所有商人和“附近有什么”" width="800"></a><br><sub>所有商人和“附近有什么”</sub></p>
+
+- 每个分类都从新的一行开始。最左边的图标就是分类名称：把鼠标移上去即可看到。较长的分类会用相同的图标延续到下一行，底部的箭头用来翻页。
+- 今日、本周和全部时间的排行榜并排放在一起。
+- “放置：全息图”窗口顶部：命名牌显示全息图，木按钮显示按钮，地图选择新全息图显示哪张地图的金钱和排行榜。
+- “全息图”是已经放置的。顶部的漏斗切换排序：“最近的在前”或“按分类”。
+- “排行雕像”：同一领奖台的第 1、2、3 名排在一起，并写明是哪个排行榜。
+- “所有商人”和“附近有什么”都是最近的在前。“附近有什么”顶部的指南针切换距离：15、30、60 或 120 格。
+- 把鼠标移到任意图标上，可以看到它的作用和命令中使用的短名称，例如 `online-top-week`。
+
+**全息图**
+
+| 分类 | 里面有什么 |
+|---|---|
+| 财富榜 | 最富有的玩家 `top` · 今日收入榜 `day` · 本周收入榜 `week` · 财富榜：3 页 `tops` · 财富榜奖励 `toprewards` · 名人堂 `halloffame` · 全服名人堂 `halloffame-server` |
+| 击杀与在线时长 | 击杀榜：3 页 `kills-top` · 悬赏 `bounties` · 在线时长榜：3 页 `online-top` · 在线时长榜：今日 `online-top-day` · 在线时长榜：本周 `online-top-week` · 在线时长榜：总计 `online-top-all` · 排行榜奖励 `awards` |
+| 公会 | 公会：等级榜 `clans-top` · 公会：财富榜 `clans-money` · 公会：击杀榜 `clans-kills` · 公会：战争胜场榜 `clans-wins` · 进行中的公会战 `clan-wars` · 公会：上赛季最佳 `clans-fame` |
+| 任务与奖励 | 每日奖励 `daily` · 任务 `quests` · 任务排行榜 `quests-top` · 赛季通行证 `pass` · 合同 `contracts` · 成就榜 `achievements` |
+| 矿场和伐木场 | 矿场 `mine` · 带玩家等级的矿场 `mine-level` · 伐木场 `sawmill` |
+| 捐赠商店 | 捐赠商店 `shop` · VIP 商店 `shop-vip` · Legend 商店 `shop-legend` · 通用商店 `shop-mixed` |
+| 拍卖与交易所 | 拍卖行 `auction` · 拍卖最佳卖家 `auction-top` · 实时拍卖 `liveauction` · 交易所价格 `market` · 求购订单 `orders` · 捐赠市场 `dmarket` |
+| 经济与房产 | 你的余额 `balance` · 地图经济 `economy` · 国库 `treasury` · 汇率 `exchange` · 待售房屋 `realty` · 服务器目标 `goal` · 经济活动 `eco-event` |
+| 赌场与彩票 | 赌场：最佳玩家 `casino` · 抛硬币 `coinflip` · 大奖池 `jackpot` · 崩盘 `crash` · 轮盘 `roulette` · 彩票 `lottery` |
+| 标牌、传送门、随机传送 | 随机传送 (RTP) `rtp` · 大厅标牌 `world-hub` · 传送门：生存 `world-survival` · 传送门：无政府 `world-anarchy` · 欢迎 `welcome` · 信息板 `info` · 活动倒计时 `event` |
+| 自定义 | 自定义全息图 `custom` |
+
+**按钮**
+
+| 分类 | 里面有什么 |
+|---|---|
+| 金钱与银行 | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `sell` · `sellchest` · `buyer` |
+| 商店 | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `stickers` · `smith` · `drinks` · `realty` |
+| 拍卖与交易所 | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` |
+| 排行与统计 | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
+| 任务与奖励 | `daily` · `quests` · `pass` · `contracts` · `achievements` · `collections` · `goals` · `events` · `boosters` · `bounty` · `referral` · `vote` |
+| 职业 | `jobs` · `job` |
+| 箱子 | `case` |
+| 赌场与彩票 | `casino` · `lottery` |
+| 菜单与传送 | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` |
+| 商人商店 | `trader` |
+| 自定义 | `command` · `console` |
+
+**商人**
+
+| 分类 | 里面有什么 |
+|---|---|
+| 有商品的商店 | 矿石收购商 `ore-buyer` · 农夫 `farmer` · 渔夫 `fisher` · 猎人 `hunter` · 伐木工 `lumberjack` · 铁匠 `blacksmith` · 建筑商 `builder` · 家居用品 `home-goods` |
+| 打开菜单 | 银行家 `banker` · 兑换商 `exchanger` · 房产经纪 `realtor` · 领地方块 `privat-seller` · 彩票 `lottery` · 荷官 `croupier` · 硬币商人 `coin-merchant` · 拍卖师 `auctioneer` · 邮差 `postman` · 任务 `quest-giver` · 赛季通行证 `pass-keeper` · 传令官 `event-herald` · 捐赠商店 `shop-clerk` · 箱子守护者 `case-keeper` · 收购商 `buyer` · 资源收购商 `resource-buyer` · 仓库管理员 `storekeeper` · 铁匠 `enchanter-smith` · 酒保 `bartender` · 赏金猎人 `bounty-hunter` · 保险员 `insurance-agent` · 每日礼物 `daily-gift` |
+| 发布任务 | 矿工格列布 `quest-miner` · 护林员叶菲姆 `quest-forester` · 农妇玛尔法 `quest-farmer` · 渔夫纳扎尔 `quest-fisher` · 猎人扎哈尔 `quest-hunter` |
+| 招募职业 | 职业介绍所 `job-center` · 护林员 `job-woodcutter` · 矿场工头 `job-miner` · 农场主 `job-farmer` · 猎场看守 `job-hunter` · 老渔夫 `job-fisher` · 工头 `job-builder` · 挖掘大师 `job-terraformer` · 锻造大师 `job-weaponsmith` · 老法师 `job-enchanter` |
+
+<a id="editor-holo"></a>
+### 全息图卡片：所有按钮（1.5.6）
+
+<p align="center"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" alt="全息图卡片和村民卡片" width="800"></a><br><sub>全息图卡片和村民卡片</sub></p>
+
+按钮也是全息图，卡片相同。点击切换到下一个值，右键切换到上一个。
+
+| 按钮 | 作用 |
+|---|---|
+| 文本 | 修改标题，添加、编辑、移动和删除行。排行中，这些行位于标题下方。点击 — 打开 |
+| 排行行数 | 显示多少名，1 到 30。仅用于排行和列表。点击 — 增加，右键 — 减少 |
+| 大小 | 整个全息图放大或缩小，0.3 到 5，通常为 1。点击 — 增加，右键 — 减少 |
+| 地图 | 显示哪张地图的金钱和排行。点击 — 下一个，右键 — 上一个 |
+| 货币 | 用于金钱排行：显示哪种货币。点击 — 下一个，右键 — 上一个 |
+| 上方物品 | 点击你背包中的物品 —它会悬浮在文本上方。点击 — 按模板; 右键 — 无物品; 再次右键 — 恢复 |
+| 点击时 | 点击全息图时打开什么。点击 — 从列表选择; 右键 — 按模板; Shift+右键 — 无; 再次右键 — 恢复 |
+| 按钮打开 | 玩家点击后会发生什么。点击 — 从列表选择 |
+| 朝向 | 转向玩家、保持不动，或面向北、南、东、西。固定 — 面向你现在站的位置。点击 — 下一个，右键 — 上一个; Shift+点击 — 直接固定 |
+| 双面文字 | 固定的全息图从背面看不见。开启后，从背面也能正确阅读文字。点击 — 切换 |
+| 标题样式 | 流光、渐变、波浪、彩虹或无。适用于现成标题和自定义标题。点击 — 从列表选择 |
+| 背景颜色 | 深色、蓝、红、绿、紫或无背景。点击 — 下一个，右键 — 上一个 |
+| 背景类型 | 整块 — 全部文本共用一个背景。逐行 — 每行有自己的背景条，宽度与文字相同。个人全息图只能用整块。点击 — 下一个，右键 — 上一个 |
+| 行间空隙 | 行与行之间的透明条，以行高的比例计。0.1–0.2 最好看。点击 — 下一个，右键 — 上一个 |
+| 左右边距 | 文字左右两侧的空白背景，单位为像素。点击 — 下一个，右键 — 上一个 |
+| 上边距 | 将背景抬高到文字上方，单位为行。0.3 可遮住较高字符的顶部。点击 — 下一个，右键 — 上一个 |
+| 下边距 | 将背景延伸到文字下方，单位为行。点击 — 下一个，右键 — 上一个 |
+| 物品动作 | 文本上方物品的动作。点击 — 下一个，右键 — 上一个 |
+| 动态颜色 | 标题流光和其他文字动画。点击 — 切换 |
+| “点击”提示 | 底部的“点击打开”一行。点击功能仍然有效。点击 — 切换 |
+| 活动时间 | 倒计时的目标时间。点击 — 在聊天中输入 |
+| 显示 | 哪个矿场或服务器目标。点击 — 下一个，右键 — 上一个 |
+| 移到这里 | 会移到你现在的位置。Shift+点击 — 移动 |
+| 删除全息图 | 会从地图上消失。可用“撤销”恢复。Shift+点击 — 删除 |
+| 撤销 | 全息图、商人、雕像、箱子、矿场。保留到服务器重启。点击 — 撤销最后一步 |
+
+<a id="editor-lines"></a>
+### 自定义行、颜色和样式（1.5.6）
+
+- 打开卡片 → “文本”。“添加一行”会添加一行：在聊天中输入。添加的行可以修改、上移和删除，提示会说明方法。
+- **颜色**直接写在文字中：`&a绿色`、`&c&l红色粗体`、`&#FF8800橙色`。格式写在颜色之后：`&e&l`，而不是 `&l&e`。
+- **一次添加多行：** `第一行\n第二行`。
+- **单行样式：** 右键点击该行并选择：纯白、金色、冰、火焰、彩虹、无政府的红色闪动等。每行都有自己的样式。
+- 一行只显示您的颜色或一种样式。输入带颜色的新文字后，将保留颜色。
+- 标题是第一行，其样式由“标题样式”更改。
+
+<a id="editor-villager"></a>
+### 村民卡片：所有按钮（1.5.6）
+
+背景、边距、大小和朝向按钮的用法与全息图卡片相同。
+
+| 按钮 | 作用 |
+|---|---|
+| 名字 | 现成名字会为每位玩家翻译，自定义名字在所有语言中相同。点击 — 在聊天中输入 |
+| 名字下方 | 头顶名字下方的一行。点击 — 在聊天中输入; 右键 — 移除; 再次右键 — 恢复 |
+| 生物 | 村民、猪灵、狐狸 — 任何生物。点击 — 从列表选择 |
+| 职业 | 只改变服装，商品不变。点击 — 从列表选择 |
+| 服装生物群系 | 平原、沙漠、丛林、雪地等。点击 — 下一个，右键 — 上一个 |
+| 幼年 | 小型村民或生物。点击 — 切换 |
+| 看向玩家 | 把头转向最近的玩家。点击 — 切换 |
+| 头顶 | 完整标签；仅名称（带流光和背景）；游戏自带名牌（单色、无背景）或不显示。点击 — 下一个，右键 — 上一个 |
+| “点击”提示 | 头顶的最后一行。点击 — 切换 |
+| 名称样式 | 流光、渐变、波浪、彩虹或无。预设名称和自定义名称均可使用。点击 — 从列表选择 |
+| 打开 | 点击村民时会发生什么。点击 — 从列表选择 |
+| 移到这里 | 会移到你现在的位置。Shift+点击 — 移动 |
+| 撤销 | 全息图、商人、雕像、箱子、矿场。保留到服务器重启。点击 — 撤销最后一步 |
+
+<a id="editor-recipes"></a>
+### 现成做法（1.5.6）
+
+- **广场中央双面可读的牌子。**“朝向” → 北 → “双面文字” → 开。
+- **规则公告板。** 放置 `info` 全息图 → “文本” → 输入标题和各行，例如 `&e禁止破坏\n&e保持礼貌` → 右键点击某行设置样式。
+- **村民头顶只显示漂亮的名字。** 村民卡片 → “头顶” → 一直点击到“仅名称，带样式” → “名称样式”。
+- **每行一条背景，行间留空隙。**“背景类型” → 逐行 → “行间空隙” → 0.1 或 0.2 → “左右边距” → 4。
+- **字母超出背景，或文字紧贴边缘。**“上边距” → 0.3，“左右边距” → 8。
+- **不显示“点击打开”一行。**“点击”提示 → 关。点击仍然有效。
+- **并排三个时长榜。** 放置 `online-top-day`、`online-top-week` 和 `online-top-all`。
+- **矿场和旁边的收购商。** 斧头 → 两个角 → [矿场或伐木场] → 选配方，Shift+左键。站到需要牌子的位置：矿场卡片 → “放置全息图”。再站到矿场旁边：“放置商人” → “资源收购商”。玩家挖完当场出售。
+- **排行榜广场。** 放置 `top`、`kills-top`、`online-top`，中间放 `awards`：它显示前几名能得到什么。在每张卡片中 “朝向” → 需要的方向。然后 “放置排行雕像”：每块牌子前放一个领奖台。
+- **随机传送（RTP）区域。** 站在坑的上方或传送门旁，放置 `rtp`。它只是一块牌子：传送由你的 RTP 插件完成。
+- **在大厅显示其他地图的排行榜。** “放置全息图或按钮” → 顶部的地图 → 选择地图 → Shift+左键。全息图在大厅里，显示的是所选地图的金钱和排行榜。
+- **找回丢失的全息图。** “全息图” → 漏斗 → “按分类” → 点击它 → “传送过去”。
+
+<p align="center"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" alt="最富有玩家和公会的领奖台；排行榜及其奖励" width="800"></a><br><sub>最富有玩家和公会的领奖台；排行榜及其奖励</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" alt="大厅牌子、摊位里的商人、RTP 区域" width="800"></a><br><sub>大厅牌子、摊位里的商人、RTP 区域</sub></p>
+
+<a id="editor-mines"></a>
+### 矿场和伐木场：一步一步来（1.5.6）
+
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="大厅里的矿场和收购商；显示玩家自己等级的全息图" width="800"></a><br><sub>大厅里的矿场和收购商；显示玩家自己等级的全息图</sub></p>
+
+1. `/ibe editor` → “矿场和伐木场” → “领取斧头”。左键方块标记一个角，右键标记对角。两个角构成一个长方体：中间的一切都会成为矿场。
+2. 两个角都标记后，聊天会询问这里放什么：点击 [矿场或伐木场]。编辑器里也有同样的窗口：“新矿场”。
+3. 把鼠标移到配方上，查看里面有什么。**Shift+左键** 创建矿场，名称自动选择：`mine-1`。
+4. 矿场是手工建造的？选择复制：每个方块都会被记住，并原样恢复。
+5. 伐木场请标记 **已经有树的地方**，然后选择森林。插件会自己找到树。
+6. 列表显示所有矿场和伐木场、距离以及剩余量。“显示” 按钮只保留矿场或只保留伐木场。点击可打开卡片。
+7. 传送会把你放在旁边 2 格处的坚实地面上，面向它。
+
+**大厅或出生点受 WorldGuard 保护？** 无需手动设置。放在其他区域内的矿场只开放自己：玩家可以在矿场里破坏方块，但不能放置，周围仍受保护。插件会自己创建区域 `ibe-mine-<名称>`，优先级高于周围的区域。那里早已有一个不起作用的矿场：打开它的卡片并开启 “在保护区内可用”。伐木场在任何保护区内都能自动工作。不需要的话：在 `config.yml` 中设置 `mines.open-in-regions: false`。
+
+| 按钮 | 作用 |
+|---|---|
+| 立即刷新 | 恢复所有矿石，里面的玩家会被移到上方。 |
+| 放置全息图（1.5.6） | Shift+左键：在你站的位置出现此矿场的全息图，显示剩余矿石、倒计时和玩家自己的等级。Shift+右键：不带等级。伐木场的卡片也有此按钮 |
+| 刷新间隔（分钟） | 0 — 不按时间刷新。点击 — +5，右键 — −5; 按住 Shift — 每次 1 |
+| 挖掘达到时刷新 | 与计时器同时生效：先到先刷新。0 — 仅按计时器。点击 — +5，右键 — −5; 按住 Shift — 每次 1 |
+| 矿石和方块 | 矿场由什么组成以及各占多少。点击 — 打开 |
+| 重新记录建筑 | 手动修改了矿场 —让插件记住现在的样子。 |
+| 在保护区内可用 | 开启 — 即使大厅或出生点受保护，玩家也能在此矿场破坏方块。不能放置，周围不变。点击 — 切换 |
+| 优先级 | 必须高于周围的区域。点击 — +5，右键 — −5; 按住 Shift — 每次 1 |
+| 删除矿场 | 方块保留，只是不再刷新。可用“撤销”恢复。Shift+点击 — 删除 |
+
+<a id="editor-realty"></a>
+### 房产：用鼠标出售和出租（1.5.6）
+
+<p align="center"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" alt="新的待售房屋和墙上的牌子" width="800"></a><br><sub>新的待售房屋和墙上的牌子</sub></p>
+
+1. 需要 WorldGuard 7 插件：它保护房屋，只允许买家在里面建造。
+2. 拿起斧头，标记房屋的两个对角。公寓从地板标到天花板；地块只需在地面标记两个角，然后把 “高度” 设为“从底到天空”。
+3. 在聊天中点击 [房产]，或 `/ibe editor` → “创建房产”。
+4. 选择出售或出租。出租还要设置天数：价格是这些天的总价。
+5. 选择货币：美元、红宝石或你的其他货币。每种货币在这里有各自的价格，所以 10,000 美元不会变成 10,000 红宝石。
+6. 用红色和绿色按钮更改价格。“价格步长” 是每次点击改变的数值：1、5、10、50、100、500、1000 等。Shift+点击为十步。也可以点击价格并输入数字。
+7. 点击绿色方块创建。玩家会立即在 `/realty` 中看到房屋并在那里购买。
+8. 以后修改：`/ibe editor` → “房产” → 该房屋。在你点击 “保存” 之前，玩家看到的是旧价格。
+
+- **每一侧都有“出售”。** 新房屋会自动获得四块标牌：位于每一侧中间，朝外，在第二个方块的高度，显示名称和价格。如果邻居的墙挡住，标牌会向旁边移动。玩家点击即可购买或租用，管理员 Shift+右键打开卡片。房屋被占用时没有标牌。单个房屋：卡片中的 “侧面标牌”；全部：列表顶部的告示牌。1.5.6 之前上架的房屋在你开启之前没有标牌。方向、高度和外观：`config.yml` → `realty.label`，以及 `holograms-templates.yml` 中的模板 `house`。
+- **在其他保护区内**（大厅、城市、别人的领地）。优先级为 0 时无法放置：窗口会显示哪个区域阻挡以及多大的数字足够。提高 “优先级”，就能放在里面。每次点击 5，按住 Shift 为 1。
+- **楼里的公寓。** 大楼本身可以是优先级 25 的普通保护区，无需出售。从地板到天花板标记一套公寓，把优先级设为 30 并创建，然后是下一套：价格、货币和优先级会保留。买家只能在自己的公寓里建造。
+- **已经被购买。** 永久购买的房屋价格不再改变。“收回自” 会使其重新空闲；钱不会自动退还。
+- **删除** 也会移除编辑器创建的 WorldGuard 区域。方块和你自己的区域会保留。“撤销” 可恢复一切。
+
+| 按钮 | 作用 |
+|---|---|
+| 出售或出租 | 出售 — 一次购买，永久拥有。出租 — 按天数付费，到期后重新空闲。点击 — 切换 |
+| 货币 | 每种货币在这里有各自的价格。点击 — 下一个，右键 — 上一个 |
+| 价格 | 用两侧的按钮更改，或输入自己的数字。点击 — 在聊天中输入 |
+| 价格步长 | 每次点击改变多少：1, 5, 10, 50, 100, 500, 1000, 5000…点击 — 增加，右键 — 减少 |
+| 租期 | 价格为这些天数的总价。玩家可以续租。点击 — +1，右键 — −1; 按住 Shift — 每次 7 |
+| 优先级 | 区域重叠时谁优先：数字更大的。点击 — +5，右键 — −5; 按住 Shift — 每次 1 |
+| 高度 | 按标记 — 适合公寓或楼层。从底到天空 — 适合地块：在地面标记两个角即可。点击 — 切换 |
+| 名称 | 玩家在列表中看到它。自动选择，也可自行输入。点击 — 在聊天中输入 |
+| 侧面标牌 | 每一侧中间朝外显示“出售”和价格。点击即可购买。被占用时消失，空闲时恢复。点击 — 切换 |
+| 收回自 | 房屋重新空闲。钱不会退还：如有需要请自行发放 — /eco give。 |
+| 保存 | 点击之前，玩家看到的仍是旧价格。 |
+| 删除 | 条目及其 WorldGuard 区域会消失，方块保留。可以撤销。Shift+点击 — 删除 |
 
 <a id="orders"></a>
 ## 31. 求购单：`/orders`
@@ -3728,7 +3965,8 @@ top-rewards:
 
 ```
 /ibtrader holo miner off                      # NPC 头顶什么都没有
-/ibtrader holo miner name                     # 只显示名字
+/ibtrader holo miner title                    # 仅名称，带流光和背景（1.5.6）
+/ibtrader holo miner name                     # 游戏自带名牌（单色）
 /ibtrader holo miner height 0.5               # 更高（负数则更低）
 /ibtrader holo miner scale 1.3                # 更大
 /ibtrader holo miner background #A0103010     # 自定义背景；none — 无背景
@@ -4056,6 +4294,16 @@ menu:
 - **流动文字**显示在基地上方：150 公会红宝石，在 `/clan tag` 中一次购买。
 
 <a id="clan-shield"></a>
+**基地上方的文字**（1.5.6）。点击公会之心或输入 `/clan base` 打开菜单，最下面一排用来设置文字。只有能管理基地的人才能看到。
+
+1. 点击告示牌：依次切换各行，“第 2 行，共 4 行”。右键 — 返回上一行。
+2. 旁边的染料显示或隐藏该行。
+3. 品红色染料更改样式：普通、白色或 13 种流光。
+4. 绿宝石添加自定义行：在聊天中输入文字。书可修改文字，Shift+右键删除该行。
+5. 指南针可转动文字：面向玩家、北、南、东或西。右侧的地图可开启双面文字：从背面也能正确阅读。
+
+第一行（标签和名称）始终显示。如果公会购买了流动颜色，只能关闭这一项。限制由管理员在 `clans/clans.yml` → `base.label` 中设置：`own-lines`（自定义行数）、`line-length`（长度）、`can-hide`（可隐藏的行）、`styles`（样式）、`can-turn`。
+
 ### 护盾：分次或严格
 
 护盾在 `/clan base` 用金库的钱购买：左键 1 小时，右键 6 小时，Shift+点击购买全部剩余。突袭期间不能购买。管理员在 `clans/clans.yml` 中选择模式：
@@ -4325,6 +4573,12 @@ tasks:
 | `/ibholo create eco-event` | 进行中或下一个经济活动（点击 — 活动列表） |
 | `/ibholo create kills-top` | 地图击杀榜：总榜、本周、今天（在大厅请指定地图） |
 | `/ibholo create online-top` | 地图时长榜：总榜、本周、今天（在大厅请指定地图） |
+| `/ibholo create sawmill`（1.5.6） | 伐木场：每位玩家看到自己的等级、砍树数和收入 |
+| `/ibholo create mine-level dig`（1.5.6） | 带玩家等级的矿场（`dig` — 矿场名称） |
+| `/ibholo create rtp`（1.5.6） | 随机传送区标牌：深坑、传送门 |
+| `/ibholo create online-top-day` (1.5.6) | 地图时长榜：仅今天，不切换 |
+| `/ibholo create online-top-week` (1.5.6) | 地图时长榜：仅本周，不切换 |
+| `/ibholo create online-top-all` (1.5.6) | 地图时长榜：仅总榜，不切换 |
 | `/ibholo create awards` | 排行榜奖励看板：每日、每周、清档时（不可点击） |
 | `/ibholo create dmarket` | 赞助市场：在售数量（点击 — /dmarket） |
 | `/ibholo create market` | 带箭头的交易所价格；在大厅请指定地图（点击 — /market） — *个人：每位玩家看到自己的数据* |
@@ -4359,6 +4613,7 @@ tasks:
 ```
 /ibholo create kills-top all            # 击杀：总计、本周、今天
 /ibholo create online-top all           # 在线时长：总计、本周、今天
+/ibholo create online-top-week anarchy  # 单一时段的时长：今天、本周、总计 (online-top-day, online-top-week, online-top-all)
 ```
 
 **名人堂**
@@ -4436,6 +4691,7 @@ tasks:
 
 ```
 /ibholo list                            # 所有全息图的名称
+/ibholo menu                            # 同一列表的窗口：传送、移动、删除
 /ibholo move kills-top-1                # 移动到您所在位置
 /ibholo delete kills-top-1              # 删除
 /ibholo text kills-top-1 title &6TOP    # 自定义标题
@@ -4840,6 +5096,7 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `ibeconomy.booster.admin` | `/booster give\|clear` |
 | `ibeconomy.admin` | `/ibeconomy` |
 | `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.quickedit` | Shift+右键点击全息图、村民、雕像或箱子打开其卡片（1.5.6） |
 | `ibeconomy.sellwand.use` | `/sellwand` |
 
 **默认无人拥有。请自行授予各组**
@@ -5121,6 +5378,7 @@ donation-market:
 
 ```
 /lp creategroup vip
+/lp group vip setweight 30
 /lp user Steve parent addtemp vip 30d
 /lp user Steve parent add vip
 /lp user Steve parent remove vip
@@ -5392,7 +5650,7 @@ places:
 <a id="editor-154"></a>
 ### 编辑器：商人、礼包、箱子
 
-`/ibe editor` → **商人商品**：你放置的商人与内置商店在同一列表，并显示位置。打开自己的商人，按住 Shift 点击“删除商人”，它会连同商品消失。内置商店不可删除。
+`/ibe editor` → **所有商人**：你放置的所有商人及其位置。打开自己的商人，按住 Shift 点击“删除商人”，它会连同商品消失。更快的方法：看向商人，Shift+右键。内置商店在“商人商品”中，不可删除。
 
 **礼包**名称与 `/ibkit` 相同；灰字是 `game/kits.yml` 中的名称。内置礼包可关闭，不可删除。“价格：免费”指每次冷却免费一次；“免等待价格”是提前领取的费用。
 
@@ -5428,21 +5686,38 @@ site-show:
 
 ```yaml
 _DEFAULT_:
-  tabprefix: "%rel_ibeco_rank_prefix% "
-  tagprefix: "%rel_ibeco_rank_prefix% "
-  tabsuffix: "%rel_ibeco_sticker%"
-  tagsuffix: "%rel_ibeco_sticker%"
+  tabprefix: "%ibeco_prefix%%ibeco_clan_tag_%%luckperms-prefix%"
+  tagprefix: "%ibeco_prefix%%ibeco_clan_tag_%%luckperms-prefix%"
+  customtabname: "%player%"
+  tabsuffix: "%luckperms-suffix%%rel_ibeco_sticker%"
+  tagsuffix: "%luckperms-suffix%%rel_ibeco_sticker%"
 ```
 
-然后 `/tab reload`。`%rel_…%` 以观看者语言显示，仅在 TAB 有效。公会标签照旧，在旁边写 `%ibeco_clan_tag_%` 即可。聊天中使用不带 `rel_` 的版本。
+各部分含义：`%ibeco_prefix%` —— 玩家自定义前缀（来自 `/ranks my`），`%ibeco_clan_tag_%` —— 公会标签，`%luckperms-prefix%` —— LuckPerms 中的特权前缀，`%rel_ibeco_sticker%` —— 以观看者语言显示的贴纸。玩家没有的部分不显示，也不会多出空格。它们之间不要加空格：空格已包含在内。然后 `/tab reload`。结果：`[Max] [WOLF] [Dragon] Steve`。
+
+**TAB 列表中的顺序**在 `plugins/TAB/config.yml` 中单独设置。未写入的组会排到最后。按从高到低写入你的组，然后 `/tab reload`：
+
+```yaml
+  sorting-types:
+    - "GROUPS:owner,admin,builder,absolute,thunder,dragon,warden,ultra,legend,deluxe,premium,vipplus,vip,default"
+    - "PLACEHOLDER_A_TO_Z:%player%"
+```
 
 **CMI 聊天。** `plugins/CMI/Settings/Chat.yml`
 
 ```yaml
-  GeneralFormat: '%ibeco_rank_prefix% {displayName}%ibeco_sticker%&7: &r{message}'
+  GeneralFormat: '%ibeco_prefix%%ibeco_clan_tag_%{prefix}{displayName}%ibeco_sticker%&7: &r{message}'
+  GroupFormat:
+    '1': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&f: &r{message}'
+    '2': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&7: &r{message}'
+    '3': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&8: &r{message}'
 ```
 
-然后 `/cmi reload`。如果聊天由其他插件（如 LPC）绘制，请写入该插件的格式，而不是 CMI。
+`GroupFormat` 用于拥有 `cmi.chatgroup.1`、`.2`、`.3` 权限的玩家。忘了改它，这些玩家在聊天中就没有前缀和贴纸。然后 `/cmi reload`。`%rel_…%` 在聊天中无效，仅在 TAB 有效。如果聊天由其他插件（如 LPC）绘制，请把同样的占位符写入该插件的格式，而不是 CMI。
+
+**检查：** `/papi parse me %ibeco_prefix%` 显示你的自定义前缀，`/papi parse me %luckperms_prefix%` 显示 LuckPerms 的前缀。
+
+**另一种方式：以每位玩家的语言显示特权名称。** TAB 中的 `%rel_ibeco_rank_prefix%` 和聊天中的 `%ibeco_rank_prefix%` 显示自定义前缀，没有时显示翻译后的特权名称（不带括号）。这时不要给这十个组设置 LuckPerms 前缀，否则特权会显示两次：`龙[Dragon]`。
 
 **LuckPerms：十个特权，可直接粘贴到控制台。**
 
@@ -5450,57 +5725,85 @@ _DEFAULT_:
 
 ```
 /lp creategroup vip
+/lp group vip setweight 30
+/lp group vip meta setprefix 30 "&a[VIP] &f"
 /lp group vip permission set cmi.command.hat true
 /lp group vip permission set cmi.command.workbench true
 /lp group vip permission set cmi.command.ender true
 /lp group vip permission set cmi.command.sethome.2 true
 
 /lp creategroup vipplus
+/lp group vipplus setweight 35
+/lp group vipplus meta setprefix 35 "&b[VIP+] &f"
 /lp group vipplus parent add vip
 /lp group vipplus permission set cmi.command.feed true
 /lp group vipplus permission set cmi.command.dback true
 /lp group vipplus permission set cmi.command.sethome.3 true
 
 /lp creategroup premium
+/lp group premium setweight 40
+/lp group premium meta setprefix 40 "&9[Premium] &f"
 /lp group premium parent add vipplus
 /lp group premium permission set cmi.command.fly true world=survival
 /lp group premium permission set cmi.colors.publicmessage.* true
 /lp group premium permission set cmi.command.sethome.4 true
 
 /lp creategroup deluxe
+/lp group deluxe setweight 45
+/lp group deluxe meta setprefix 45 "&d[Deluxe] &f"
 /lp group deluxe parent add premium
 /lp group deluxe permission set cmi.command.pweather true
 /lp group deluxe permission set cmi.command.ptime true
 /lp group deluxe permission set cmi.command.sethome.5 true
 
 /lp creategroup legend
+/lp group legend setweight 50
+/lp group legend meta setprefix 50 "&6[Legend] &f"
 /lp group legend parent add deluxe
 /lp group legend permission set cmi.command.glow true
 /lp group legend permission set cmi.command.sethome.6 true
 
 /lp creategroup ultra
+/lp group ultra setweight 55
+/lp group ultra meta setprefix 55 "&c[Ultra] &f"
 /lp group ultra parent add legend
 /lp group ultra permission set cmi.command.nick true
 /lp group ultra permission set cmi.fullserver.bypass true
 /lp group ultra permission set cmi.command.sethome.8 true
 
 /lp creategroup warden
+/lp group warden setweight 60
+/lp group warden meta setprefix 60 "&2[Griefer's Bane] &f"
 /lp group warden parent add ultra
 /lp group warden permission set cmi.command.sethome.10 true
 
 /lp creategroup dragon
+/lp group dragon setweight 65
+/lp group dragon meta setprefix 65 "&5[Dragon] &f"
 /lp group dragon parent add warden
 /lp group dragon permission set cmi.colors.nickname.* true
 /lp group dragon permission set cmi.command.sethome.12 true
 
 /lp creategroup thunder
+/lp group thunder setweight 70
+/lp group thunder meta setprefix 70 "&e[Thunderer] &f"
 /lp group thunder parent add dragon
 /lp group thunder permission set cmi.command.sethome.15 true
 
 /lp creategroup absolute
+/lp group absolute setweight 75
+/lp group absolute meta setprefix 75 "&#ff2d55[ABSOLUTE] &f"
 /lp group absolute parent add thunder
 /lp group absolute permission set cmi.command.sethome.20 true
 ```
+
+**权重（`setweight`）** 决定哪个组更高。玩家属于多个组时，显示权重较大的组的前缀。没有权重的新组会排在 `/lp editor` 最底部，低于 `default`。`setprefix` 后的数字是前缀优先级，请与权重保持一致。管理团队应高于特权，例如：builder 78、admin 80、owner 99。
+
+| 组 | vip | vipplus | premium | deluxe | legend | ultra | warden | dragon | thunder | absolute |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 权重 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 |
+
+组已经存在？只使用 `setweight` 和 `setprefix` 两行，并先删除该组的旧前缀：两个前缀会互相干扰。如果聊天中显示的是 `&#ff2d55` 字符而不是颜色，说明你的聊天不支持这种颜色，请写 `&4`。
 
 不确定你的 CMI 版本权限名？游戏内输入 `/cmi checkperm hat`。领地、拍品、工资、职业和折扣无需命令：插件按组从 `game/ranks.yml` 读取。
 
@@ -5556,6 +5859,7 @@ _DEFAULT_:
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | 本次收入、今日收入、距奖金（2/12） |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | 矿场：何时刷新、剩余百分比 |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | 玩家等级，任何地方可用 |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | 升级进度、已砍树木和赚取金额；矿场用 `zone_mine_…`，为已挖方块。任何地方可用 |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
 | `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |

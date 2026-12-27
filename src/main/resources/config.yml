@@ -1444,9 +1444,9 @@ traders:
   name-animation: "shimmer,#FFD36E,#FFFFFF,bold"
   label-background: "#90101018"
   # 1.5.2: надписи над всеми торговцами сразу: true — у каждого своя настройка, name — у всех только имя, none — ни у кого ничего.
-  #   У одного: /ibtrader holo <id> on|name|off; поднять, увеличить, свой текст: /ibtrader holo <id> height 0.5, scale 1.2, text <текст>.
+  #   У одного: /ibtrader holo <id> on|title|name|off (1.5.6: title — только имя, с переливом и фоном; name — обычный ник игры); поднять, увеличить, свой текст: /ibtrader holo <id> height 0.5, scale 1.2, text <текст>.
   # 1.5.2: labels above all traders at once: true — each trader's own setting, name — only the name for all, none — nothing for all.
-  #   One trader: /ibtrader holo <id> on|name|off; lift, scale, own text: /ibtrader holo <id> height 0.5, scale 1.2, text <text>.
+  #   One trader: /ibtrader holo <id> on|title|name|off (1.5.6: title — the name only, with shimmer and background; name — the plain game nametag); lift, scale, own text: /ibtrader holo <id> height 0.5, scale 1.2, text <text>.
   hologram: true
   # 1.4.1: шаблон надписи над торговцами из holograms/holograms-templates.yml (там подробно: строки, ширина, фон, подсказка).
   # Свой у торговца: /ibtrader set <id> label <шаблон>. "" — простая надпись (name-animation и label-background выше).
@@ -1843,6 +1843,20 @@ realty:
   sell-back-percent: 50
   warn-hours: 24
   confirm-menu: true
+  # 1.5.6: надписи «Продаётся» / «Сдаётся» на боковых гранях дома: по одной посередине каждой стороны, лицом наружу. Клик — купить,
+  # Shift+клик админа — карточка в редакторе. Дом заняли — надписи пропадают, освободился — возвращаются. У каждого дома свой
+  # выключатель: /ibe editor → «Недвижимость». sides — на каких сторонах; height — высота низа надписи над землёй в блоках (1.2 — второй
+  # блок); template — шаблон из holograms-templates.yml; new-houses — ставить ли новым домам (старые сами не меняются).
+  # 1.5.6: "For sale" / "For rent" labels on the side faces of a house: one in the middle of every side, facing out. A click buys, an
+  # admin's Shift+click opens the editor card. Taken — the labels go, free again — they are back. Every house has its own switch:
+  # /ibe editor → "Realty". sides — on which sides; height — the bottom of the label above the ground in blocks (1.2 — the second
+  # block); template — from holograms-templates.yml; new-houses — whether new houses get them (older ones don't change by themselves).
+  label:
+    enabled: true
+    new-houses: true
+    sides: [north, south, east, west]
+    height: 1.2
+    template: house
   # 1.4.4: снять купленные (не арендованные) дома с тех, кто давно не заходил: дом снова на продажу по своей цене, владельцу
   # возвращается refund-percent % цены (75; 0 — ничего) на баланс карты дома. /realty cleanup [дни] [карта] — сначала список,
   # снятие после confirm (право ibeconomy.realty.admin). Меньше min-days (180 = полгода) указать нельзя.
@@ -1982,6 +1996,13 @@ mines:
   # nearby takes them; what doesn't fit stays on the ground for the breaker only. auto-pickup-exp — ore experience too.
   auto-pickup: true
   auto-pickup-exp: true
+  # 1.5.6: шахту поставили внутри чужого региона WorldGuard (спавн, хаб): игроки могут ломать блоки только в самой шахте, ставить — нет.
+  # Плагин сам делает регион ibe-mine-<имя> с флагом block-break: allow и приоритетом выше, чем у региона вокруг. Только для новых шахт;
+  # старые открываются кнопкой: /ibe editor → «Шахты и лесопилки» → шахта → «Работает внутри привата». false — не делать самому.
+  # 1.5.6: a mine placed inside another WorldGuard region (spawn, hub): players may break blocks only in the mine itself, not place them.
+  # The plugin makes the region ibe-mine-<name> with the flag block-break: allow and a priority above the region around. New mines only;
+  # older ones are opened with a button: /ibe editor → "Mines and sawmills" → the mine → "Works inside a claim". false — never by itself.
+  open-in-regions: true
 
 # ----------------------------------------------------------------------------
 #  Подоходный налог / Income tax
@@ -4380,6 +4401,16 @@ player-tops:
   count-same-ip: false
   # стоит без движения дольше стольких минут — время не идёт (0 — считать всегда) / AFK longer than this — time stops (0 — always count)
   afk-minutes: 5
+
+# ============================================================================
+#  Быстрое редактирование / Quick editing — 1.5.6
+# ============================================================================
+# Shift + правый клик по голограмме, жителю, статуе, кейсу или надписи дома сразу открывает их карточку из /ibe editor.
+# В руке может быть что угодно. Только с правом ibeconomy.quickedit: по умолчанию у OP. Для игроков ничего не меняется.
+# Shift + right click on a hologram, villager, statue, case or house label opens its card from /ibe editor at once.
+# Anything can be in hand. Needs ibeconomy.quickedit: OP has it by default. Nothing changes for players.
+quick-edit:
+  enabled: true
 
 # ============================================================================
 #  Шкала прогресса / Progress bar — 1.5.2

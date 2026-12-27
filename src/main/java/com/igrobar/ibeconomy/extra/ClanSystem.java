@@ -185,7 +185,8 @@ public final class ClanSystem extends Feature implements Listener {
         try (java.io.InputStream in = this.plugin.getResource("clans.yml")) {
             // новые строки базы в уже готовом разделе / new base settings in an existing section
             List<String> base = in == null ? List.of() : com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(in, file, "base", null, Set.of(),
-                    Set.of("closed-on-raid-maps", "pvp-on-raid-maps", "shield.mode", "shield.refill-hours", "shield.min-pause-hours", "shield.closes-entry"));
+                    Set.of("closed-on-raid-maps", "pvp-on-raid-maps", "shield.mode", "shield.refill-hours", "shield.min-pause-hours", "shield.closes-entry",
+                            "label", "label.own-lines", "label.line-length", "label.can-hide", "label.styles", "label.can-turn"));
             if (!base.isEmpty()) {
                 YamlConfiguration read = YamlConfiguration.loadConfiguration(file);
                 read.setDefaults(this.yml.getDefaults() == null ? new YamlConfiguration() : this.yml.getDefaults());
@@ -1921,7 +1922,12 @@ public final class ClanSystem extends Feature implements Listener {
                 return;
             }
             this.homeUsed.put(uuid, System.currentTimeMillis());
-            PrivateBlocks.teleport(player, target);
+            ClanBases.Base heart = this.bases.heartAt(target);
+            if (heart != null) {
+                this.bases.beside(player, heart, world);
+            } else {
+                PrivateBlocks.teleport(player, target);
+            }
             this.send(player, "cl-home-done");
         }, Math.max(1L, warmup * 20L));
     }

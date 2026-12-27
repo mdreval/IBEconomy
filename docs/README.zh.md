@@ -64,6 +64,7 @@
 | **[所有全息图及其命令](GUIDE.zh.md#all-holograms)** | `/ibholo create ...` |
 | **[设置向导 (1.5.0)](GUIDE.zh.md#setup-wizard)** | 为新服务器准备的七个鼠标问题；按「完成」前不做任何改变 |
 | **[游戏内编辑器 (1.5.0)](GUIDE.zh.md#editor)** | 用鼠标修改价格、商人商品、礼包、付费命令和功能，无需 yml |
+| **[就地放置和修改一切（1.5.6）](GUIDE.zh.md#editor-place)** | 用鼠标管理全息图、按钮、村民、雕像、箱子、矿场和房产：Shift+右键打开卡片，时钟可撤销错误 · [列表是怎样排列的](GUIDE.zh.md#editor-lists) · [现成做法](GUIDE.zh.md#editor-recipes) |
 | **[求购单 (1.5.0)](GUIDE.zh.md#orders)** | 玩家写下需要什么、出价多少；资金冻结，可分批交付，物品进入 `/mail` |
 | **[交易所与价格历史 (1.5.0)](GUIDE.zh.md#market)** | 带图表和上限的浮动价格；物品在拍卖行的真实成交价 |
 | **[玩家商店：橱窗与搜索 (1.5.0)](GUIDE.zh.md#player-shops)** | 商品悬浮在商店箱子上方；`/findshop` 找到更便宜的地方 |
@@ -76,9 +77,17 @@
 ## 截图
 
 <details>
-<summary><b>显示 86 张截图</b></summary>
+<summary><b>显示 94 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" width="560"></a><br><sub>大厅牌子、摊位里的商人、RTP 区域 (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" width="560"></a><br><sub>编辑器和撤销：最近的操作，点击一次撤销最后一步 (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" width="560"></a><br><sub>按分类排列的全息图、商人、排行雕像和箱子 (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" width="560"></a><br><sub>所有商人和“附近有什么” (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" width="560"></a><br><sub>全息图卡片和村民卡片 (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>最富有玩家和公会的领奖台；排行榜及其奖励 (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>大厅里的矿场和收购商；显示玩家自己等级的全息图 (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>新的待售房屋和墙上的牌子 (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>大厅、无政府与生存菜单，选择服务器 (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>分类商店：生存、无政府、方块、价格、刷怪笼 (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>装备：护甲、武器、工具、战斗、药水、附魔书 (1.5.4)</sub></td></tr>
@@ -512,6 +521,7 @@
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | 本次收入、今日收入、距奖金（2/12） |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | 矿场：何时刷新、剩余百分比 |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | 玩家等级，任何地方可用 |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | 升级进度、已砍树木和赚取金额；矿场用 `zone_mine_…`，为已挖方块。任何地方可用 |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
 | `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |

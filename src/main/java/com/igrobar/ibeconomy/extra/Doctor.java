@@ -350,6 +350,8 @@ public final class Doctor {
                 problem = "rank: " + prize.rank;
             } else if (!prize.totem.isBlank() && !cases.hasTotem(prize.totem)) {
                 problem = "totem: " + prize.totem;
+            } else if (!prize.kit.isBlank() && !this.plugin.extras().joinKits().hasKit(prize.kit)) {
+                problem = "kit: " + prize.kit; // 1.5.6: набора с таким именем нет / there is no kit with this name
             } else if (!prize.currency.isBlank() && this.plugin.service().currencyManager().get(prize.currency) == null) {
                 problem = "currency: " + prize.currency;
             } else if (prize.weight <= 0) {
@@ -358,7 +360,7 @@ public final class Doctor {
                 for (String command : prize.commands) {
                     problem = problem == null ? this.badCommand(command) : problem;
                 }
-                if (problem == null && prize.item == null && prize.money == null && prize.key.isBlank() && prize.rank.isBlank() && prize.totem.isBlank()
+                if (problem == null && prize.item == null && prize.money == null && prize.key.isBlank() && prize.rank.isBlank() && prize.totem.isBlank() && prize.kit.isBlank()
                         && prize.xp <= 0 && prize.commands.isEmpty()) {
                     problem = "?";
                 }

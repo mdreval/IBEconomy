@@ -89,6 +89,7 @@ public final class Extras {
     private final AutoBalance autoBalance;
     private final DupeWatch dupeWatch;
     private final Editor editor;
+    private final QuickEdit quickEdit;
     private final SetupWizard setup;
     // 1.5.1
     private final Achievements achievements;
@@ -190,6 +191,7 @@ public final class Extras {
         this.autoBalance = new AutoBalance(plugin);
         this.dupeWatch = new DupeWatch(plugin);
         this.editor = new Editor(plugin);
+        this.quickEdit = new QuickEdit(plugin);
         this.setup = new SetupWizard(plugin);
         this.achievements = new Achievements(plugin);
         this.collections = new Collections(plugin);
@@ -246,6 +248,7 @@ public final class Extras {
     /** Слушатели регистрируются один раз; выключенная функция сама ничего не делает. / Listeners are registered once. */
     public void registerListeners() {
         this.plugin.getServer().getPluginManager().registerEvents(this.chatInput, this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(this.quickEdit, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(new Spawners(this.plugin), this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.vaults, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.bases, this.plugin);
@@ -396,6 +399,7 @@ public final class Extras {
         this.casino.shutdown();
         this.trade.shutdown();
         this.holograms.shutdown();
+        this.quickEdit.shutdown();
         this.publicTop.stop();
         this.earnings.shutdown();
         this.privateBlocks.stop();
@@ -454,6 +458,7 @@ public final class Extras {
     public DupeWatch dupeWatch() { return this.dupeWatch; }
     public Signs signs() { return this.signs; }
     public Editor editor() { return this.editor; }
+    QuickEdit quickEdit() { return this.quickEdit; }
     public SetupWizard setup() { return this.setup; }
     public Treasury treasury() { return this.treasury; }
     public WealthTax wealthTax() { return this.wealthTax; }

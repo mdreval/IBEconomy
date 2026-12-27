@@ -468,6 +468,8 @@ Varsayılan olarak açık. Her mob ve her maden için para, dakikada bir tek ge�
 
 Kendi kendine madenle dolan bir kutu, örneğin anarşi hub'ında. Yalnızca yöneticiler (`ibeconomy.mine.admin`).
 
+**Fareyle daha kolay (1.5.6):** `/ibe editor`, korumalı hub içinde de. [Adım adım](#editor-mines)
+
 **1. Alanı seçin** — istediğiniz yolla:
 
 | Yol | Nasıl |
@@ -664,6 +666,8 @@ private-blocks:
 ## 7. Bölge mağazası
 
 > **WorldGuard 7** gerektirir (seçim için WorldEdit).
+
+**Fareyle daha kolay (1.5.6):** evi baltayla işaretle ve fiyatı düzenleyicide seç, WorldGuard komutu gerekmez. [Adım adım](#editor-realty)
 
 Hazır bölgeleri (evleri) kendi haritalarının parasıyla satın veya kiralayın:
 
@@ -1011,7 +1015,9 @@ Her şablonun gradyan başlığı, ayırıcı çizgisi, üstte dönen bir eşyas
 /ibholo text old add &7Online: &a%ibeco_online%           # toplam çevrimiçi oyuncu
 /ibholo set old background #A0202020                     # renk (#AARRGGBB), none, default
 /ibholo set old background-mode lines                    # block — tek arka plan, lines — her satıra şerit, none — yok
-/ibholo set old line-spacing 0.2                         # şeritler arası boşluk (lines modu), satırın kesri olarak
+/ibholo set old line-spacing 0.2                         # satırlar arasında saydam şerit (lines modu); 0.1 — boşluksuz
+/ibholo set old hint off                                # «Açmak için tıkla» satırı olmadan, tıklama çalışır (1.5.6)
+/ibholo set old two-sided on                            # sabit hologram iki yüzden de okunur (1.5.6)
 /ibholo set old padding-top 0.5                          # kesir olur: 0.3, 0.5, 1.5 (padding-bottom da)
 ```
 
@@ -1044,7 +1050,7 @@ Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, sim
 
 Sağ tık bir menü açar: `top` hologramı topu, `lottery` — bileti, `daily` — ödülü açar. Herhangi bir hologram: `/ibholo set <ad> click <eylem>`; ayrı düğme: `/ibholo create button <eylem>`. Bir top, gösterdiği haritanın topunu açar (hub'daki Anarşi topu Anarşi topunu açar). Döviz, hedef, piyango, sigorta ve ödül tıklamaları ayrıca sohbete, komutu sohbet satırına koyan düğmeler gönderir — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; oyuncu tamamlar ve Enter'a basar.
 
-Eylemler: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
+Eylemler: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
 
 > [!NOTE]
 > Bedrock (Geyser) oyuncuları hologramlara tıklayamayabilir — yedek olarak yanına bir [tüccar](#traders) koy.
@@ -2732,12 +2738,29 @@ Artık Anarchy'nin normal dünyası, nether'ı ve end'i tek cüzdan kullanır, S
 <a id="editor"></a>
 ## 30. Oyun içi düzenleyici: `/ibe editor`
 
+<p align="center"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" alt="Düzenleyici ve Geri al: son işlemler, bir tık sonuncusunu geri alır" width="800"></a><br><sub>Düzenleyici ve Geri al: son işlemler, bir tık sonuncusunu geri alır</sub></p>
+
 Fiyatlar, ürünler ve kitler **fareyle, yml dosyası açmadan**. Değişiklikler hemen çalışır, dosyalardaki yorumlar kalır. Düğme `/ibmenu admin` içinde de var. Yetki: `ibeconomy.admin`.
+
+**Hızlı yol** (1.5.6). Bir holograma, köylüye, heykele ya da kasaya bakın, **Shift** basılıyken sağ tıklayın: kartı hemen açılır. Elinizde ne olursa olsun hep sağ tuş: hologramlar, düğmeler, köylüler, heykeller, kasalar ve ev yazıları. Bu yolla bir şey silerseniz pencere kapanır. Yalnızca OP ve `ibeconomy.quickedit` yetkisi olanlar yapabilir; oyuncular için bir şey değişmez. Kapatmak için: `config.yml` → `quick-edit.enabled: false`.
 
 | Bölüm | Neler yapılır |
 |---|---|
 | Satış fiyatları | Oyunun tüm eşyaları, aramalı. Tık — yeni fiyat, sağ tık — alma, Shift+sağ tık — satırı sil. Harita düğmesi «tüm haritalar» ile tek haritanın fiyatları arasında geçer |
-| Tüccar ürünleri | Şablon dükkânlar ve kendi ürünü olan tüccarlar: fiyat, adet, stok, yenilenme, sınır, yetki. «Elindeki eşyayı ekle» hemen `/sell` fiyatının iki katını koyar |
+| Tüccar ürünleri | Şablon dükkânlar ve kendi ürünü olan tüccarlar: fiyat, adet, stok, yenilenme, sınır, yetki. «Elindeki eşyayı ekle» hemen `/sell` fiyatının iki katını koyar. Köylülerin kendisi "Tüm tüccarlar" listesinde |
+| Tüm tüccarlar (1.5.6) | Konmuş tüm tüccarlar ve yardımcılar: harita, koordinat ve uzaklık, en yakınlar önce. Tık — kartı: ışınlan, buraya taşı, ad, mob, mağaza, sil. Üstteki açık yeşil düğme yenisini koyar. Yetki `ibeconomy.trader.admin` |
+| Hologramlar (1.5.6) | Tüm hologramlar: harita, koordinat ve sana uzaklığı, en yakınlar önce. Tıkla — aç: yanına ışınlan, Shift+tık — buraya taşı ya da sil. Aynı liste: `/ibholo menu`; `/ibholo list` içinde her satırda [✖ sil] düğmesi var. Yetki `ibeconomy.holo` |
+| Sıralama heykelleri (1.5.6) | Tüm heykeller: sıra, harita, koordinat ve uzaklık. Tıkla — aç: yanına ışınlan, Shift+tık — birini ya da tüm kürsüyü sil. Yetki `ibeconomy.statues.admin`. Buraya da taşınabilir: Shift+sol tık — tüm kürsü, Shift+sağ tık — tek heykel |
+| Hologram ya da düğme koy (1.5.6) | Hazır tüm hologramlar, ardından tüm düğmeler (farklı renkte çerçeve, düğme simgesi). Doğru yerde dur ve Shift+sol tıkla — üstünde belirir, ad kendiliğinden verilir: `top-1`, `top-2`. Bölümlere ayrılmıştır, her biri yeni sırada ve solda simgesiyle: para, öldürme ve süre, klanlar, görevler, madenler, mağazalar, açık artırma, ekonomi, kumarhane, tabelalar ve RTP. Üstteki harita düğmesi hangi haritanın gösterileceğini seçer: sol tık — sonraki, sağ tık — önceki. Ne yaptığını okumak için imleci üzerine getir |
+| Tüccar koy (1.5.6) | Hazır tüm tüccarlar ve yardımcılar. Doğru yerde dur, köylünün bakacağı yöne bak, Shift+sol tıkla. Ad kendiliğinden verilir: `farmer-1`, `farmer-2`. Ne yaptığını okumak için imleci üzerine getir |
+| Sıralama heykelleri koy (1.5.6) | Üçlü kürsü (1., 2., 3. sıra): her para biriminde en zengin oyuncular; seviye, para, öldürme ve savaş zaferine göre klanlar. Doğru yerde dur ve heykellerin bakacağı yöne bak: Shift+sol tık — figürler, Shift+sağ tık — büyük kafalar. Üstteki harita düğmesi kimin sıralamasının gösterileceğini seçer |
+| Hologramı değiştir (1.5.6) | Tüm düğmeler sırayla: [hologram kartı](#editor-holo), [kendi satırların ve stiller](#editor-lines), [hazır tarifler](#editor-recipes) |
+| Köylüyü değiştir (1.5.6) | Tüm düğmeler sırayla: [köylü kartı](#editor-villager) |
+| Haritadaki kasalar ve Kasa koy (1.5.6) | Bir sandığa ya da herhangi bir bloğa bak, "Kasa koy"u aç, Shift+sol tıkla — blok kasa olur, ad kendiliğinden verilir: `donate-1`. Listede: ışınlan, başka kasa, parasını kullandığı harita, başka bloğa taşı, kaldır. İzin `ibeconomy.case.admin` |
+| Madenler ve hızarhaneler (1.5.6) | Baltayı al, iki köşe işaretle, "Yeni maden" → hazır karışım, yapının kopyası ya da hızarhane, Shift+sol tık. Sonra tıklayarak: şimdi doldur, süre, kazılan yüzde, cevherler ve payları (eklemek için envanterindeki bloğa tıkla), sil. İzin `ibeconomy.mine.admin` |
+| Mülkler (1.5.6) | Baltayla iki köşeyi işaretle, satış veya kira, fiyat ve para birimi seç. Işınlanma, sahip, fiyat ve öncelikle tüm evlerin listesi: [adım adım](#editor-realty) |
+| Yakında ne var (1.5.6) | 15, 30, 60 ya da 120 blok içindeki her şey tek listede: hologramlar, tüccarlar, heykeller, kasalar, madenler. Tık gerekeni açar |
+| Geri al (1.5.6) | Üstteki saat; silineni, taşınanı, değiştirileni ya da konulanı geri getirir — fareyle ya da komutla yapılmış olsun. Son 30 işleme kadar, her adminin kendi listesi var, sunucu yeniden başlayana kadar tutulur. Sildikten sonra sohbette [↩ Geri getir] düğmesi de çıkar, `/ibe editor undo` ile aynıdır. Geri gelmeyenler: yeni madenin değiştirdiği bloklar ve mağaza ürünlerindeki değişiklikler. Sağ tıkın bir şeyi kaldırdığı yerde (alt yazı, fiyat, yetki, hologramın üstündeki eşya) bir sağ tık daha onu geri getirir |
 | Kitler | Envanterindeki eşyaya tıkla: büyüleri ve adıyla kite eklenir, eşya sende kalır. Kitteki eşyada: tık +1, sağ tık −1, Shift+tık — sayı, Shift+sağ tık — kaldır. Ya da zırhla tüm envanter. Fiyat, bekleme, yetki, «girişte», «her haritada ayrı» |
 | Kasalar | Ödüller, şanslar ve nadirlik, her haritaya özel ödüller, fiyat ve anahtar — [düğme düğme](#case-editor) |
 | Sözleşmeler | Oluştur, şimdi başlat, şablon olarak kaydet, durdur — [ayrıntılar](#contracts) |
@@ -2751,6 +2774,220 @@ Fiyatlar, ürünler ve kitler **fareyle, yml dosyası açmadan**. Değişiklikle
 **Örnek: bir dakikada VIP kiti.** Zırhı giy, eşyaları al → `/ibe editor` → Kitler → Yeni kit → `vip` yaz → «Tüm envanterimi al» üzerine Shift+tık → yetki `group.vip` → bekleme `24`. Oyuncular `/ibkit vip` ile alır. Büyüler ve adlar korunur.
 
 Eklenti sayı isterse sohbete yaz; `cancel` her şeyi olduğu gibi bırakır.
+
+<a id="editor-place"></a>
+### Yerleştirme: adım adım (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" alt="Bölümlere ayrılmış hologramlar, tüccarlar, sıralama heykelleri ve kasalar" width="800"></a><br><sub>Bölümlere ayrılmış hologramlar, tüccarlar, sıralama heykelleri ve kasalar</sub></p>
+
+1. `/ibe editor` yazın ve ne koyacağınızı seçin: hologram ya da düğme, tüccar, sıralama heykeli, kasa.
+2. Bir simgenin üstüne gelin ve ne yaptığını okuyun. Üstteki harita düğmesi kimin parası ve sıralamaları gösterileceğini seçer; hub'da kullanışlıdır.
+3. Durması gereken yere geçin. Köylü ve heykel sizin baktığınız yöne bakar; kasa için önce bir sandığa ya da herhangi bir bloğa bakın.
+4. Simgeye **Shift+sol tık**. Hemen belirir, adı kendiliğinden oluşur: `top-1`, `farmer-1`.
+5. Şimdi ona bakın, **Shift** basılıyken sağ tıklayın: kartı açılır. Yanlış yer mi? Kartta «Buraya taşı» ve «Işınlan» var.
+6. Yanlış mı oldu? Düzenleyicinin üstündeki saat, «Geri al», her şeyi geri getirir.
+
+<a id="editor-lists"></a>
+### Listeler nasıl düzenli (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" alt="Tüm tüccarlar ve &quot;Yakında ne var&quot;" width="800"></a><br><sub>Tüm tüccarlar ve "Yakında ne var"</sub></p>
+
+- Her bölüm yeni bir sırada başlar. Sol kenardaki simge bölümün adıdır: üzerine gel. Uzun bir bölüm aynı simgeyle sonraki sırada devam eder; alttaki oklar sayfayı çevirir.
+- Günün, haftanın ve tüm zamanların sıralamaları yan yanadır.
+- "Hologramlar: koy" penceresinin üstünde: isim etiketi hologramları, tahta düğme düğmeleri gösterir, harita ise yeni hologramın hangi haritanın parasını ve sıralamalarını göstereceğini seçer.
+- "Hologramlar" zaten konmuş olanlardır. Üstteki huni sırayı değiştirir: "önce en yakınlar" veya "bölümlere göre".
+- "Sıralama heykelleri": bir kürsünün 1., 2. ve 3. yeri birlikte durur ve hangi sıralama olduğu yazar.
+- "Tüm tüccarlar" ve "Yakında ne var" en yakını önce gösterir. "Yakında ne var" penceresindeki pusula mesafeyi değiştirir: 15, 30, 60 veya 120 blok.
+- Herhangi bir simgenin üzerine gel: ne yaptığını ve komutlar için kısa adını okursun, örneğin `online-top-week`.
+
+**Hologramlar**
+
+| Bölüm | İçinde ne var |
+|---|---|
+| Para sıralamaları | En zenginler `top` · Günlük kazanç `day` · Haftalık kazanç `week` · Para sıralaması: 3 sayfa `tops` · Para sıralaması ödülleri `toprewards` · Şöhretler salonu `halloffame` · Sunucu şöhretler salonu `halloffame-server` |
+| Öldürme ve oynama süresi | Öldürme sıralaması: 3 sayfa `kills-top` · Kelle ödülleri `bounties` · Oynama süresi: 3 sayfa `online-top` · Oynama süresi: bugün `online-top-day` · Oynama süresi: hafta `online-top-week` · Oynama süresi: tüm zamanlar `online-top-all` · Sıralama ödülleri `awards` |
+| Klanlar | Klanlar: seviye `clans-top` · Klanlar: en zenginler `clans-money` · Klanlar: öldürme `clans-kills` · Klanlar: savaş zaferi `clans-wins` · Süren klan savaşları `clan-wars` · Klanlar: geçen sezonun en iyileri `clans-fame` |
+| Görevler ve ödüller | Günlük ödül `daily` · Görevler `quests` · Görevlerin en iyileri `quests-top` · Sezon bileti `pass` · Sözleşmeler `contracts` · Başarı sıralaması `achievements` |
+| Madenler ve hızarhaneler | Maden `mine` · Oyuncu seviyeli maden `mine-level` · Hızarhane `sawmill` |
+| Bağış mağazaları | Bağış mağazası `shop` · VIP mağaza `shop-vip` · Legend mağazası `shop-legend` · Herkese açık mağaza `shop-mixed` |
+| Açık artırma ve borsa | Açık artırma `auction` · Açık artırmanın en iyi satıcıları `auction-top` · Canlı açık artırma `liveauction` · Borsa fiyatları `market` · Alım siparişleri `orders` · Bağış pazarı `dmarket` |
+| Ekonomi ve evler | Paran `balance` · Haritanın ekonomisi `economy` · Hazine `treasury` · Döviz kurları `exchange` · Satılık evler `realty` · Sunucu hedefi `goal` · Ekonomi etkinliği `eco-event` |
+| Kumarhane ve piyango | Kumarhane: en iyiler `casino` · Yazı tura `coinflip` · Jackpot `jackpot` · Crash `crash` · Rulet `roulette` · Piyango `lottery` |
+| Tabelalar, portallar, RTP | Rastgele ışınlanma (RTP) `rtp` · Hub tabelası `world-hub` · Portal: Survival `world-survival` · Portal: Anarşi `world-anarchy` · Hoş geldin `welcome` · Bilgi panosu `info` · Etkinliğe geri sayım `event` |
+| Kendininkiler | Kendi hologramın `custom` |
+
+**Düğmeler**
+
+| Bölüm | İçinde ne var |
+|---|---|
+| Para ve banka | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `sell` · `sellchest` · `buyer` |
+| Mağazalar | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `stickers` · `smith` · `drinks` · `realty` |
+| Açık artırma ve borsa | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` |
+| Sıralamalar ve istatistik | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
+| Görevler ve ödüller | `daily` · `quests` · `pass` · `contracts` · `achievements` · `collections` · `goals` · `events` · `boosters` · `bounty` · `referral` · `vote` |
+| Meslekler | `jobs` · `job` |
+| Kasalar | `case` |
+| Kumarhane ve piyango | `casino` · `lottery` |
+| Menüler ve ışınlanma | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` |
+| Tüccar mağazaları | `trader` |
+| Kendininkiler | `command` · `console` |
+
+**Tüccarlar**
+
+| Bölüm | İçinde ne var |
+|---|---|
+| Ürünlü mağazalar | Maden alıcısı `ore-buyer` · Çiftçi `farmer` · Balıkçı `fisher` · Avcı `hunter` · Oduncu `lumberjack` · Demirci `blacksmith` · İnşaatçı `builder` · Ev eşyaları `home-goods` |
+| Menü açanlar | Bankacı `banker` · Sarraf `exchanger` · Emlakçı `realtor` · Koruma blokları `privat-seller` · Piyango `lottery` · Krupiye `croupier` · Para tüccarı `coin-merchant` · Mezatçı `auctioneer` · Postacı `postman` · Görevler `quest-giver` · Sezon kartı `pass-keeper` · Tellal `event-herald` · Bağış mağazası `shop-clerk` · Kasa bekçisi `case-keeper` · Alıcı `buyer` · Kaynak alıcısı `resource-buyer` · Depocu `storekeeper` · Demirci `enchanter-smith` · Barmen `bartender` · Ödül avcısı `bounty-hunter` · Sigortacı `insurance-agent` · Günlük hediye `daily-gift` |
+| Görev verenler | Madenci Gleb `quest-miner` · Ormancı Yefim `quest-forester` · Çiftçi Marfa `quest-farmer` · Balıkçı Nazar `quest-fisher` · Avcı Zahar `quest-hunter` |
+| İşe alanlar | İş bulma kurumu `job-center` · Orman bekçisi `job-woodcutter` · Maden ustabaşı `job-miner` · Çiftlik sahibi `job-farmer` · Av bekçisi `job-hunter` · Yaşlı balıkçı `job-fisher` · Ustabaşı `job-builder` · Kazı ustası `job-terraformer` · Demirhane ustası `job-weaponsmith` · Yaşlı büyücü `job-enchanter` |
+
+<a id="editor-holo"></a>
+### Hologram kartı: tüm düğmeler (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" alt="Hologram kartı ve köylü kartı" width="800"></a><br><sub>Hologram kartı ve köylü kartı</sub></p>
+
+Düğmeler de hologramdır, kartları aynıdır. Tıklama değeri ileri, sağ tık geri değiştirir.
+
+| Düğme | Ne yapar |
+|---|---|
+| Metin | Başlığı değiştir, satır ekle, düzenle, taşı ve sil. Sıralamada satırlar başlığın altındadır. Tık — aç |
+| Sıralama satırı | Kaç sıra gösterilsin, 1–30. Yalnız sıralama ve listeler için. Tık — artır, sağ tık — azalt |
+| Boyut | Tüm hologram büyür ya da küçülür, 0.3–5. Genelde 1. Tık — artır, sağ tık — azalt |
+| Harita | Hangi haritanın parası ve sıralaması. Tık — sonraki, sağ tık — önceki |
+| Para birimi | Para sıralamaları için: hangi para birimi. Tık — sonraki, sağ tık — önceki |
+| Üstteki eşya | Envanterindeki bir eşyaya tıkla — metnin üstünde durur. Tık — şablondaki gibi; Sağ tık — eşyasız; Bir sağ tık daha — geri getir |
+| Tıklayınca | Holograma tıklayınca ne açılır. Tık — listeden seç; Sağ tık — şablondaki gibi; Shift+sağ tık — hiçbir şey; Bir sağ tık daha — geri getir |
+| Düğme açar | Oyuncu tıklayınca ne olur. Tık — listeden seç |
+| Bakış | Oyuncuya döner, sabit durur ya da kuzeye, güneye, doğuya, batıya bakar. Sabit — şu an durduğun yere bakar. Tık — sonraki, sağ tık — önceki; Shift+tık — hemen sabit |
+| Yazı iki yüzde | Sabit hologram arkadan görünmez. Açarsan yazı arkadan da doğru okunur. Tıkla — değiştir |
+| Başlık stili | Parıltı, geçiş, dalga, gökkuşağı ya da hiçbiri. Hazır başlıkta da kendi başlığında da çalışır. Tık — listeden seç |
+| Arka plan rengi | Koyu, mavi, kırmızı, yeşil, mor ya da yok. Tık — sonraki, sağ tık — önceki |
+| Arka plan türü | Tek parça — tüm metnin altında tek arka plan. Satır satır — her satırın kendi şeridi, metni kadar geniş. Kişisel hologramlar yalnız tek parça. Tık — sonraki, sağ tık — önceki |
+| Satır arası boşluk | Satırlar arasında saydam şerit, satır oranında. En güzeli 0.1–0.2. Tık — sonraki, sağ tık — önceki |
+| Yan boşluk | Metnin solunda ve sağında boş arka plan, piksel olarak. Tık — sonraki, sağ tık — önceki |
+| Üst boşluk | Arka planı metnin üstüne yükseltir, satır olarak. 0.3 uzun harflerin işaretlerini kapatır: İ, Ö, Ü. Tık — sonraki, sağ tık — önceki |
+| Alt boşluk | Arka planı metnin altına uzatır, satır olarak. Tık — sonraki, sağ tık — önceki |
+| Eşyanın hareketi | Metnin üstündeki eşya ne yapar. Tık — sonraki, sağ tık — önceki |
+| Hareketli renkler | Parlayan başlık ve diğer metin animasyonu. Tıkla — değiştir |
+| «Tıkla» ipucu | Alttaki «Açmak için tıkla» satırı. Tıklama yine çalışır. Tıkla — değiştir |
+| Etkinlik saati | Geri sayım neye kadar. Tık — sohbete yaz |
+| Gösterir | Hangi maden ya da sunucu hedefi. Tık — sonraki, sağ tık — önceki |
+| Buraya taşı | Şu an durduğun yere gelir. Shift+tık — taşı |
+| Hologramı sil | Haritadan kaybolur. "Geri al" ile geri gelir. Shift+tık — sil |
+| Geri al | Hologramlar, tüccarlar, heykeller, kasalar, madenler. Sunucu yeniden başlayana kadar hatırlar. Tık — sonuncuyu geri al |
+
+<a id="editor-lines"></a>
+### Kendi satırların, renkler ve stiller (1.5.6)
+
+- Kartı açın → «Metin». «Satır ekle» satır ekler: sohbete yazın. Eklenen satır değiştirilebilir, yukarı taşınabilir ve silinebilir; üstündeki ipucu nasıl olduğunu söyler.
+- **Renkler** metnin içine yazılır: `&aYeşil`, `&c&lKalın kırmızı`, `&#FF8800Turuncu`. Biçim renkten sonra gelir: `&e&l`, `&l&e` değil.
+- **Aynı anda birkaç satır:** `Birinci satır\nİkinci satır`.
+- **Tek satıra stil:** satıra sağ tıklayıp seçin: düz beyaz, altın, buz, ateş, gökkuşağı, Anarşi'deki kırmızı yanıp sönme ve diğerleri. Her satırın kendi stili vardır.
+- Bir satır ya sizin renklerinizi ya da bir stili gösterir. Renkli yeni bir metin yazarsanız renkler kalır.
+- Başlık ilk satırdır, stilini «Başlık stili» değiştirir.
+
+<a id="editor-villager"></a>
+### Köylü kartı: tüm düğmeler (1.5.6)
+
+Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalışır.
+
+| Düğme | Ne yapar |
+|---|---|
+| Ad | Hazır ad her oyuncuya çevrilir, kendi adın her dilde aynıdır. Tık — sohbete yaz |
+| Adın altı | Başın üstünde adın altındaki satır. Tık — sohbete yaz; Sağ tık — kaldır; Bir sağ tık daha — geri getir |
+| Yaratık | Köylü, piglin, tilki — her yaratık. Tık — listeden seç |
+| Meslek | Yalnız kıyafet, ürünler aynı. Tık — listeden seç |
+| Biyom kıyafeti | Ova, çöl, orman, kar ve diğerleri. Tık — sonraki, sağ tık — önceki |
+| Yavru | Küçük köylü ya da yaratık. Tıkla — değiştir |
+| Oyunculara bakar | Başını en yakın oyuncuya çevirir. Tıkla — değiştir |
+| Başın üstünde | Tüm yazı; parıltılı ve arka planlı yalnızca ad; oyunun isim etiketi (tek renk, arka plansız) ya da hiçbir şey. Tık — sonraki, sağ tık — önceki |
+| "Tıkla" ipucu | Başın üstündeki son satır. Tıkla — değiştir |
+| Ad stili | Parıltı, geçiş, dalga, gökkuşağı ya da hiçbiri. Hazır adda da kendi adında da çalışır. Tık — listeden seç |
+| Açar | Köylüye tıklayınca ne olur. Tık — listeden seç |
+| Buraya taşı | Şu an durduğun yere gelir. Shift+tık — taşı |
+| Geri al | Hologramlar, tüccarlar, heykeller, kasalar, madenler. Sunucu yeniden başlayana kadar hatırlar. Tık — sonuncuyu geri al |
+
+<a id="editor-recipes"></a>
+### Hazır tarifler (1.5.6)
+
+- **Meydanın ortasında iki yüzden de okunan bir tabela.** «Bakış» → kuzeye → «Yazı iki yüzde» → açık.
+- **Kurallar panosu.** `info` hologramını koyun → «Metin» → başlığı ve satırları yazın, örneğin `&eYapıları bozma\n&eNazik ol` → satıra sağ tıklayıp stil verin.
+- **Köylünün üstünde yalnızca güzel bir ad.** Köylü kartı → «Başın üstünde» → «yalnızca ad, stilli» çıkana kadar tıklayın → «Ad stili».
+- **Her satırın altında şerit ve aralarında boşluk.** «Arka plan türü» → satır satır → «Satır arası boşluk» → 0.1 ya da 0.2 → «Yan boşluk» → 4.
+- **Harfler arka plandan taşıyor ya da metin kenara değiyor.** «Üst boşluk» → 0.3, «Yan boşluk» → 8.
+- **«Açmak için tıkla» satırı olmadan.** «Tıkla» ipucu → kapalı. Tıklama yine çalışır.
+- **Yan yana üç oynama süresi sıralaması.** `online-top-day`, `online-top-week` ve `online-top-all` koyun.
+- **Maden ve yanında alıcı.** Balta → iki köşe → [Maden veya hızarhane] → bir karışım, Shift+sol tık. Tabelanın olacağı yerde dur: madenin kartı → "Hologram koy". Sonra madenin yanında dur: "Tüccar koy" → "Kaynak alıcısı". Oyuncular kazar ve hemen orada satar.
+- **Sıralamalar meydanı.** `top`, `kills-top`, `online-top` ve aralarına `awards` koy: ilk sıraların ne aldığını gösterir. Her kartta "Bakış" → gereken yön. Sonra "Sıralama heykelleri koy": her panonun önüne bir kürsü.
+- **Rastgele ışınlanma (RTP) alanı.** Çukurun üstünde veya portalın yanında dur ve `rtp` koy. Bu yalnızca bir tabela: ışınlamayı senin RTP eklentin yapar.
+- **Hub'da başka bir haritanın sıralaması.** "Hologram ya da düğme koy" → üstteki harita → haritayı seç → Shift+sol tık. Hologram hub'da durur ama seçtiğin haritanın parasını ve sıralamalarını gösterir.
+- **Kaybolan hologramı bulmak.** "Hologramlar" → huni → "bölümlere göre" → üzerine tıkla → "Yanına ışınlan".
+
+<p align="center"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" alt="En zenginlerin ve klanların kürsüleri; sıralamalar ve ödülleri" width="800"></a><br><sub>En zenginlerin ve klanların kürsüleri; sıralamalar ve ödülleri</sub></p>
+
+<p align="center"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" alt="Hub tabelası, tezgâhta bir tüccar, RTP alanı" width="800"></a><br><sub>Hub tabelası, tezgâhta bir tüccar, RTP alanı</sub></p>
+
+<a id="editor-mines"></a>
+### Madenler ve hızarhaneler: adım adım (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Hub'da alıcılı bir maden; oyuncunun kendi seviyesini gösteren hologram" width="800"></a><br><sub>Hub'da alıcılı bir maden; oyuncunun kendi seviyesini gösteren hologram</sub></p>
+
+1. `/ibe editor` → "Madenler ve hızarhaneler" → "Baltayı al". Bloğa sol tık bir köşeyi, sağ tık karşı köşeyi işaretler. İki köşe bir kutu oluşturur: aradaki her şey maden olur.
+2. İki köşe de işaretlenince sohbet buraya ne geleceğini sorar: [Maden veya hızarhane] seç. Aynı pencere düzenleyicide de var: "Yeni maden".
+3. Bir karışımın üzerine gel ve içindekileri oku. **Shift+sol tık** madeni oluşturur, ad kendiliğinden seçilir: `mine-1`.
+4. Madeni elle mi yaptın? Kopyayı seç: her blok hatırlanır ve aynen geri konur.
+5. Hızarhane için **ağaçların zaten durduğu** yeri işaretle ve ormanı seç. Eklenti ağaçları kendi bulur.
+6. Listede tüm madenler ve hızarhaneler, uzaklıkları ve kalan miktar görünür. "Göster" düğmesi yalnızca madenleri veya hızarhaneleri bırakır. Tıklayınca kartı açılır.
+7. Işınlanma seni sağlam zemine, 2 blok yanına, ona dönük bırakır.
+
+**Hub veya spawn WorldGuard ile korumalı mı?** Elle hiçbir şey ayarlamana gerek yok. Başka bir bölgenin içindeki maden yalnızca kendini açar: oyuncular madende blok kırabilir ama koyamaz, çevre korumalı kalır. Eklenti, çevredeki bölgeden yüksek öncelikli `ibe-mine-<ad>` bölgesini kendi oluşturur. Orada zaten çalışmayan bir maden varsa kartını aç ve "Korumalı alanda çalışır" seçeneğini aç. Hızarhane her korumalı alanda kendiliğinden çalışır. İstemiyorsan: `config.yml` içinde `mines.open-in-regions: false`.
+
+| Düğme | Ne yapar |
+|---|---|
+| Şimdi doldur | Tüm cevheri geri koyar, içerideki oyuncular yukarı çıkar. |
+| Hologram koy (1.5.6) | Shift+sol tık — bu madenin hologramı durduğun yerde belirir: kalan maden, sayaç ve oyuncunun kendi seviyesi. Shift+sağ tık — seviyesiz. Hızarhanenin kartında da aynı düğme var |
+| Dolma aralığı, dk | 0 — süreyle dolmaz. Tık — +5, sağ tık — −5; Shift ile — 1'er |
+| Kazılınca dolar | Süreyle birlikte: hangisi önce olursa. 0 — yalnız süreyle. Tık — +5, sağ tık — −5; Shift ile — 1'er |
+| Cevher ve bloklar | Maden neyden oluşur ve her birinden ne kadar. Tık — aç |
+| Yeniden hatırla | Madeni elle değiştirdiysen eklenti şu anki halini hatırlar. |
+| Korumalı alanda çalışır | Açık — hub veya spawn korumalı olsa da oyuncular bu madende blok kırar. Blok koymak yasak, çevresi aynı. Tıkla — değiştir |
+| Öncelik | Çevredeki bölgeden yüksek olmalı. Tık — +5, sağ tık — −5; Shift ile — 1'er |
+| Madeni sil | Bloklar kalır, yalnızca dolmayı bırakır. "Geri al" ile geri gelir. Shift+tık — sil |
+
+<a id="editor-realty"></a>
+### Mülkler: fareyle satış ve kiralama (1.5.6)
+
+<p align="center"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" alt="Satılık yeni ev ve duvarındaki tabela" width="800"></a><br><sub>Satılık yeni ev ve duvarındaki tabela</sub></p>
+
+1. WorldGuard 7 eklentisi gerekir: evi korur ve içinde yalnızca alıcının inşa etmesine izin verir.
+2. Baltayı al ve evin iki karşı köşesini işaretle. Daireyi zeminden tavana kadar; arsa için yerde iki köşe yeter, sonra "Yükseklik" seçeneğini "dipten göğe" yap.
+3. Sohbette [Mülk] seç ya da `/ibe editor` → "Mülk oluştur".
+4. Satış veya kira seç. Kirada gün sayısını da ayarla: fiyat bu günlerin tamamı içindir.
+5. Para birimini seç: dolar, yakut veya başka biri. Her para biriminin burada kendi fiyatı var, yani 10.000 dolar asla 10.000 yakut olmaz.
+6. Fiyatı kırmızı ve yeşil düğmelerle değiştir. "Fiyat adımı", bir tıkın ne kadar değiştirdiğidir: 1, 5, 10, 50, 100, 500, 1000 ve ötesi. Shift+tık on adımdır. Ya da fiyata tıkla ve bir sayı yaz.
+7. Oluşturmak için yeşil bloğa tıkla. Oyuncular evi hemen `/realty` içinde görür ve oradan alır.
+8. Sonradan değiştirmek için: `/ibe editor` → "Mülkler" → ev. "Kaydet" düğmesine basana kadar oyuncular eski fiyatı görür.
+
+- **Her yanda "Satılık".** Yeni ev kendiliğinden dört yazı alır: her kenarın ortasında, dışa dönük, ikinci blok yüksekliğinde, ad ve fiyatla. Komşunun duvarı engelse yazı yana kayar. Oyuncunun tıklaması satın alır veya kiralar, yöneticinin Shift+sağ tıkı kartı açar. Ev doluyken yazı yoktur. Tek ev: kartında "Yanlardaki yazılar"; hepsi: listenin üstündeki tabela. 1.5.6 öncesi evler, sen açana kadar yazı almaz. Yönler, yükseklik ve görünüm: `config.yml` → `realty.label`, `holograms-templates.yml` içindeki `house` şablonu.
+- **Başka bir korumalı alanın içinde** (hub, şehir, birinin arsası). Öncelik 0 ile oraya yerleşmez: pencere hangi bölgenin engellediğini ve hangi sayının yettiğini gösterir. "Öncelik" değerini artır, içine yerleşir. Bir tık 5, Shift ile 1.
+- **Binadaki daireler.** Bina 25 öncelikli sıradan bir korumalı bölge olarak kalabilir, satılık olması gerekmez. Bir daireyi zeminden tavana işaretle, önceliği 30 yap ve oluştur, sonra bir sonrakini: fiyat, para birimi ve öncelik kalır. Alıcı yalnızca kendi dairesinde inşa eder.
+- **Satın alınmış.** Kalıcı alınan evin fiyatı artık değişmez. "Geri al" onu boşaltır; para kendiliğinden iade edilmez.
+- **Silmek** düzenleyicinin oluşturduğu WorldGuard bölgesini de kaldırır. Bloklar ve kendi bölgelerin kalır. "Geri al" her şeyi geri getirir.
+
+| Düğme | Ne yapar |
+|---|---|
+| Satış veya kira | Satış — bir kez, kalıcı alınır. Kira — birkaç gün için ödenir, sonra yine boşalır. Tıkla — değiştir |
+| Para birimi | Her para biriminin kendi fiyatı var. Tık — sonraki, sağ tık — önceki |
+| Fiyat | Yandaki düğmelerle değiştir veya kendi sayını yaz. Tık — sohbete yaz |
+| Fiyat adımı | Bir tık ne kadar değiştirir: 1, 5, 10, 50, 100, 500, 1000, 5000… Tık — artır, sağ tık — azalt |
+| Kira süresi | Fiyat bu günlerin tamamı içindir. Oyuncu kirayı uzatabilir. Tık — +1, sağ tık — −1; Shift ile — 7'şer |
+| Öncelik | Bölgeler çakışınca hangisi üstün: sayısı büyük olan. Tık — +5, sağ tık — −5; Shift ile — 1'er |
+| Yükseklik | İşaretlendiği gibi — daire veya kat için. Dipten göğe — arsa için: yerde iki köşe yeter. Tıkla — değiştir |
+| Ad | Oyuncular listede görür. Kendi seçilir ya da sen yaz. Tık — sohbete yaz |
+| Yanlardaki yazılar | Her kenarın ortasında dışa dönük "Satılık" ve fiyat. Tıklayınca alınır. Dolunca kaybolur, boşalınca döner. Tıkla — değiştir |
+| Geri al | Ev yeniden boşalır. Para iade edilmez: gerekirse kendin ver — /eco give. |
+| Kaydet | Basana kadar oyuncular eski fiyatı görür. |
+| Sil | İlan ve WorldGuard bölgesi gider, bloklar kalır. Geri alınabilir. Shift+tık — sil |
 
 <a id="orders"></a>
 ## 31. Alım siparişleri: `/orders`
@@ -3728,7 +3965,8 @@ Her yazı değiştirilebilir ya da gizlenebilir, çoktan konmuş NPC'de bile. Ya
 
 ```
 /ibtrader holo miner off                      # NPC üstünde hiçbir şey yok
-/ibtrader holo miner name                     # yalnızca ad
+/ibtrader holo miner title                    # yalnızca ad, parıltılı ve arka planlı (1.5.6)
+/ibtrader holo miner name                     # oyunun sıradan isim etiketi (tek renk)
 /ibtrader holo miner height 0.5               # daha yukarı (eksiyle aşağı)
 /ibtrader holo miner scale 1.3                # daha büyük
 /ibtrader holo miner background #A0103010     # kendi arka planı; none — yok
@@ -4056,6 +4294,16 @@ Kalp bir mıknatıs taşı bloğudur; çevresinde tabandan göğe korumalı araz
 - **Hareketli yazı** üssün üstünde: 150 klan yakutu, `/clan tag` içinde bir kez alınır.
 
 <a id="clan-shield"></a>
+**Üs üstündeki yazı** (1.5.6). Menüyü Kalbe tıklayarak ya da `/clan base` ile açın; alt sıra yazıyı ayarlar. Bunu yalnızca üssü yönetebilenler görür.
+
+1. Tabelaya tıklayın: satırlar arasında geçer, «Satır 2 / 4». Sağ tık — geri.
+2. Yanındaki boya o satırı gösterir ya da gizler.
+3. Macenta boya stilini değiştirir: normal, beyaz ya da 13 parıltılı stil.
+4. Zümrüt kendi satırınızı ekler: metni sohbete yazın. Kitap onu değiştirir, Shift+sağ tık satırı siler.
+5. Pusula yazıyı çevirir: oyuncuya, kuzeye, güneye, doğuya ya da batıya. Sağdaki harita yazıyı iki yüzde gösterir: arkadan da doğru okunur.
+
+İlk satır, etiket ve ad, her zaman görünür. Klan satın aldıysa yalnızca akan renkleri kapatılabilir. Sınırları yönetici `clans/clans.yml` → `base.label` içinde belirler: `own-lines` (kaç kendi satırı), `line-length` (uzunluk), `can-hide` (ne gizlenebilir), `styles` (stiller), `can-turn`.
+
 ### Kalkan: parça parça veya katı
 
 Kalkan `/clan base` içinde banka parasıyla alınır: sol tık 1 saat, sağ tık 6, Shift+tık kalan her şey. Baskın sırasında alınamaz. Modu yönetici `clans/clans.yml` içinde seçer:
@@ -4325,6 +4573,12 @@ Komutu kopyalayın, hologramın duracağı yere geçin ve gönderin. `ibeconomy.
 | `/ibholo create eco-event` | süren ya da sıradaki ekonomi etkinliği (tık — etkinlik listesi) |
 | `/ibholo create kills-top` | haritanın öldürme sıralaması: tümü, hafta, gün (hub'da harita yazın) |
 | `/ibholo create online-top` | haritanın süre sıralaması: tümü, hafta, gün (hub'da harita yazın) |
+| `/ibholo create sawmill` (1.5.6) | hızarhane: herkes kendi seviyesini, kestiği ağacı ve kazancını görür |
+| `/ibholo create mine-level dig` (1.5.6) | oyuncunun seviyesiyle maden (`dig` — madenin adı) |
+| `/ibholo create rtp` (1.5.6) | RTP alanı için tabela: çukur, portal |
+| `/ibholo create online-top-day` (1.5.6) | haritanın süre sıralaması, yalnızca bugün, değişmez |
+| `/ibholo create online-top-week` (1.5.6) | haritanın süre sıralaması, yalnızca bu hafta, değişmez |
+| `/ibholo create online-top-all` (1.5.6) | haritanın süre sıralaması, yalnızca tüm zamanlar, değişmez |
 | `/ibholo create awards` | ödül panosu: gün, hafta, wipe sonu (tıklanmaz) |
 | `/ibholo create dmarket` | bağış pazarı: ilan sayısı (tık — /dmarket) |
 | `/ibholo create market` | oklarla borsa fiyatları; hub'da harita belirt (tıkla — /market) — *kişisel: herkes kendi sayılarını görür* |
@@ -4359,6 +4613,7 @@ Harita adı yerine `all` yazın, hologram tüm haritaları birleştirir. Bunu ya
 ```
 /ibholo create kills-top all            # öldürme: tüm zamanlar, hafta, gün
 /ibholo create online-top all           # oyun süresi: tüm zamanlar, hafta, gün
+/ibholo create online-top-week anarchy  # tek dönemin süresi: bugün, hafta, tüm zamanlar (online-top-day, online-top-week, online-top-all)
 ```
 
 **Şöhret salonu**
@@ -4436,6 +4691,7 @@ Düğme bir menü açar. Sona harita eklenebilir, örneğin `/ibholo create butt
 
 ```
 /ibholo list                            # tüm hologramların adları
+/ibholo menu                            # aynı liste pencerede: ışınlanma, taşıma, silme
 /ibholo move kills-top-1                # bulunduğunuz yere taşı
 /ibholo delete kills-top-1              # sil
 /ibholo text kills-top-1 title &6TOP    # kendi başlığınız
@@ -4840,6 +5096,7 @@ Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını verme
 | `ibeconomy.booster.admin` | `/booster give\|clear` |
 | `ibeconomy.admin` | `/ibeconomy` |
 | `ibeconomy.menu.admin` | `/ibmenu admin` |
+| `ibeconomy.quickedit` | Hologram, köylü, heykel ya da kasaya Shift+sağ tık kartını açar (1.5.6) |
 | `ibeconomy.sellwand.use` | `/sellwand` |
 
 **Kimsede yok. Rütbelere siz verin**
@@ -5121,6 +5378,7 @@ Ayrıcalık bir LuckPerms grubudur. Gruptaki herkes o ayrıcalığa sahiptir. Ö
 
 ```
 /lp creategroup vip
+/lp group vip setweight 30
 /lp user Steve parent addtemp vip 30d
 /lp user Steve parent add vip
 /lp user Steve parent remove vip
@@ -5392,7 +5650,7 @@ Köylüler Hayatta Kalma ve Anarşi'de çalışır, güven her haritada ayrıdı
 <a id="editor-154"></a>
 ### Editör: tüccarlar, kitler, kasalar
 
-`/ibe editor` → **Tüccar malları**: yerleştirdiğin tüccarlar yerleşik mağazalarla aynı listede, konumlarıyla durur. Kendininkini aç ve Shift ile "Tüccarı sil"e bas: mallarıyla kaybolur. Yerleşik mağazalar silinemez.
+`/ibe editor` → **Tüm tüccarlar**: yerleştirdiğin tüm tüccarlar konumlarıyla durur. Kendininkini aç ve Shift ile "Tüccarı sil"e bas: mallarıyla kaybolur. Daha hızlısı: tüccara bak, Shift+sağ tık. Yerleşik mağazalar "Tüccar ürünleri" bölümündedir ve silinemez.
 
 **Kitler** `/ibkit` içindeki adlarla gösterilir; gri satır `game/kits.yml` içindeki addır. Yerleşik kit kapatılır, silinmez. "Fiyat: ücretsiz" bekleme başına bir kez; "Beklemeden fiyat" erken almanın bedelidir.
 
@@ -5428,21 +5686,38 @@ PlaceholderAPI kurulu olmalı. Düzenlemeden önce dosyanın kopyasını al.
 
 ```yaml
 _DEFAULT_:
-  tabprefix: "%rel_ibeco_rank_prefix% "
-  tagprefix: "%rel_ibeco_rank_prefix% "
-  tabsuffix: "%rel_ibeco_sticker%"
-  tagsuffix: "%rel_ibeco_sticker%"
+  tabprefix: "%ibeco_prefix%%ibeco_clan_tag_%%luckperms-prefix%"
+  tagprefix: "%ibeco_prefix%%ibeco_clan_tag_%%luckperms-prefix%"
+  customtabname: "%player%"
+  tabsuffix: "%luckperms-suffix%%rel_ibeco_sticker%"
+  tagsuffix: "%luckperms-suffix%%rel_ibeco_sticker%"
 ```
 
-Sonra `/tab reload`. `%rel_…%` adı bakanın dilinde gösterir ve yalnızca TAB'da çalışır. Klan etiketi kalır: yanına `%ibeco_clan_tag_%` yaz. Sohbette `rel_` olmadan kullan.
+Ne nedir: `%ibeco_prefix%` — oyuncunun kendi ön eki (`/ranks my`), `%ibeco_clan_tag_%` — klan etiketi, `%luckperms-prefix%` — LuckPerms'teki ayrıcalık ön eki, `%rel_ibeco_sticker%` — bakanın dilinde çıkartma. Oyuncuda olmayan gösterilmez, fazladan boşluk da kalmaz. Aralarına boşluk koyma: zaten içindeler. Sonra `/tab reload`. Sonuç: `[Max] [WOLF] [Dragon] Steve`.
+
+**TAB listesindeki sıra** ayrıca `plugins/TAB/config.yml` içinde ayarlanır. Orada olmayan grup en sona gider. Gruplarını yüksekten düşüğe yaz, sonra `/tab reload`:
+
+```yaml
+  sorting-types:
+    - "GROUPS:owner,admin,builder,absolute,thunder,dragon,warden,ultra,legend,deluxe,premium,vipplus,vip,default"
+    - "PLACEHOLDER_A_TO_Z:%player%"
+```
 
 **CMI sohbeti.** `plugins/CMI/Settings/Chat.yml`
 
 ```yaml
-  GeneralFormat: '%ibeco_rank_prefix% {displayName}%ibeco_sticker%&7: &r{message}'
+  GeneralFormat: '%ibeco_prefix%%ibeco_clan_tag_%{prefix}{displayName}%ibeco_sticker%&7: &r{message}'
+  GroupFormat:
+    '1': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&f: &r{message}'
+    '2': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&7: &r{message}'
+    '3': '%ibeco_prefix%%ibeco_clan_tag_%{prefix}&f{displayName}%ibeco_sticker%&8: &r{message}'
 ```
 
-Sonra `/cmi reload`. Sohbeti başka eklenti çiziyorsa (örneğin LPC), aynı yer tutucuları onun biçimine yaz, CMI'ye değil.
+`GroupFormat`, `cmi.chatgroup.1`, `.2`, `.3` izni olan oyuncular içindir. Unutursan sohbette ön ekleri ve çıkartmaları görünmez. Sonra `/cmi reload`. `%rel_…%` sohbette çalışmaz, yalnızca TAB'da çalışır. Sohbeti başka eklenti çiziyorsa (örneğin LPC), aynı yer tutucuları onun biçimine yaz, CMI'ye değil.
+
+**Kontrol:** `/papi parse me %ibeco_prefix%` kendi ön ekini, `/papi parse me %luckperms_prefix%` LuckPerms'tekini gösterir.
+
+**Başka yol: ayrıcalık adı her oyuncunun dilinde.** TAB'da `%rel_ibeco_rank_prefix%`, sohbette `%ibeco_rank_prefix%` oyuncunun kendi ön ekini, yoksa ayrıcalığın çevrilmiş adını (parantezsiz) gösterir. O zaman bu on gruba LuckPerms ön eki verme, yoksa ayrıcalık iki kez görünür: `Ejderha[Dragon]`.
 
 **LuckPerms: on ayrıcalık, konsola yapıştırmaya hazır.**
 
@@ -5450,57 +5725,85 @@ Konsolda eğik çizgi olmadan yaz. Komutlar (`/hat`, `/fly`, evler) CMI'dendir; 
 
 ```
 /lp creategroup vip
+/lp group vip setweight 30
+/lp group vip meta setprefix 30 "&a[VIP] &f"
 /lp group vip permission set cmi.command.hat true
 /lp group vip permission set cmi.command.workbench true
 /lp group vip permission set cmi.command.ender true
 /lp group vip permission set cmi.command.sethome.2 true
 
 /lp creategroup vipplus
+/lp group vipplus setweight 35
+/lp group vipplus meta setprefix 35 "&b[VIP+] &f"
 /lp group vipplus parent add vip
 /lp group vipplus permission set cmi.command.feed true
 /lp group vipplus permission set cmi.command.dback true
 /lp group vipplus permission set cmi.command.sethome.3 true
 
 /lp creategroup premium
+/lp group premium setweight 40
+/lp group premium meta setprefix 40 "&9[Premium] &f"
 /lp group premium parent add vipplus
 /lp group premium permission set cmi.command.fly true world=survival
 /lp group premium permission set cmi.colors.publicmessage.* true
 /lp group premium permission set cmi.command.sethome.4 true
 
 /lp creategroup deluxe
+/lp group deluxe setweight 45
+/lp group deluxe meta setprefix 45 "&d[Deluxe] &f"
 /lp group deluxe parent add premium
 /lp group deluxe permission set cmi.command.pweather true
 /lp group deluxe permission set cmi.command.ptime true
 /lp group deluxe permission set cmi.command.sethome.5 true
 
 /lp creategroup legend
+/lp group legend setweight 50
+/lp group legend meta setprefix 50 "&6[Legend] &f"
 /lp group legend parent add deluxe
 /lp group legend permission set cmi.command.glow true
 /lp group legend permission set cmi.command.sethome.6 true
 
 /lp creategroup ultra
+/lp group ultra setweight 55
+/lp group ultra meta setprefix 55 "&c[Ultra] &f"
 /lp group ultra parent add legend
 /lp group ultra permission set cmi.command.nick true
 /lp group ultra permission set cmi.fullserver.bypass true
 /lp group ultra permission set cmi.command.sethome.8 true
 
 /lp creategroup warden
+/lp group warden setweight 60
+/lp group warden meta setprefix 60 "&2[Griefer's Bane] &f"
 /lp group warden parent add ultra
 /lp group warden permission set cmi.command.sethome.10 true
 
 /lp creategroup dragon
+/lp group dragon setweight 65
+/lp group dragon meta setprefix 65 "&5[Dragon] &f"
 /lp group dragon parent add warden
 /lp group dragon permission set cmi.colors.nickname.* true
 /lp group dragon permission set cmi.command.sethome.12 true
 
 /lp creategroup thunder
+/lp group thunder setweight 70
+/lp group thunder meta setprefix 70 "&e[Thunderer] &f"
 /lp group thunder parent add dragon
 /lp group thunder permission set cmi.command.sethome.15 true
 
 /lp creategroup absolute
+/lp group absolute setweight 75
+/lp group absolute meta setprefix 75 "&#ff2d55[ABSOLUTE] &f"
 /lp group absolute parent add thunder
 /lp group absolute permission set cmi.command.sethome.20 true
 ```
+
+**Ağırlık (`setweight`)** hangi grubun üstte olduğunu söyler. Oyuncu birkaç gruptaysa ağırlığı büyük olanın ön eki görünür. Ağırlıksız yeni gruplar `/lp editor` içinde en altta, `default` grubunun altında durur. `setprefix` sonrasındaki sayı ön ekin önceliğidir, ağırlıkla aynı yaz. Ekibi ayrıcalıkların üstünde tut, örneğin: builder 78, admin 80, owner 99.
+
+| Grup | vip | vipplus | premium | deluxe | legend | ultra | warden | dragon | thunder | absolute |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ağırlık | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 |
+
+Gruplar zaten var mı? Yalnızca `setweight` ve `setprefix` satırlarını al, önce grubun eski ön ekini sil: iki ön ek birbirine karışır. Sohbette renk yerine `&#ff2d55` harfleri görünüyorsa sohbetin bu renkleri tanımıyor demektir: `&4` yaz.
 
 CMI sürümündeki izinden emin değil misin? Oyunda: `/cmi checkperm hat`. Araziler, ilanlar, maaş, işler ve indirimler için komut gerekmez: eklenti bunları gruba göre `game/ranks.yml` dosyasından alır.
 
@@ -5556,6 +5859,7 @@ CMI sürümündeki izinden emin değil misin? Oyunda: `/cmi checkperm hat`. Araz
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | bu ziyaretin, bugünün kazancı, ödüle kalan (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | maden: ne zaman yenilenir, yüzde kaç kaldı |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | oyuncunun seviyeleri, her yerde |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | seviye ilerlemesi, kesilen ağaç ve kazanç; maden için `zone_mine_…`, kazılan blok. Her yerde |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
 | `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |

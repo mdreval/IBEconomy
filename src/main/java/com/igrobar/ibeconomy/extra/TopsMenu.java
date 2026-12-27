@@ -185,7 +185,7 @@ public final class TopsMenu extends Feature {
             for (String one : periods) {
                 look.raw((one.equals(period) ? "&a▸ " : "&8▸ &7") + this.plugin.lang().get(player, "tm-period-" + one));
             }
-            menu.set(47, look.click("tm-next-period").on(Material.CLOCK, this.plugin.lang().get(player, "tm-period")),
+            menu.set(47, look.click("tm-next-period").text("click-back").on(Material.CLOCK, this.plugin.lang().get(player, "tm-period")),
                     click -> this.open(click.player(), kind, periods.get((periods.indexOf(period) + (click.right() ? periods.size() - 1 : 1)) % periods.size()), group));
         }
         BigDecimal mine = place > 0 ? rows.get(place - 1).balance() : kind.equals("money")
@@ -204,7 +204,7 @@ public final class TopsMenu extends Feature {
                 look.raw((now ? "&a▸ " : "&8▸ &7") + plain(this.plugin.groupDisplayName(maps.get(i), player)));
             }
             int index = at;
-            menu.set(51, look.click("tm-next-map").on(Material.FILLED_MAP, this.plugin.lang().get(player, "tm-map")),
+            menu.set(51, look.click("tm-next-map").text("click-back").on(Material.FILLED_MAP, this.plugin.lang().get(player, "tm-map")),
                     click -> this.open(click.player(), kind, period, maps.get((index + (click.right() ? maps.size() - 1 : 1)) % maps.size())));
         }
         menu.open(player);

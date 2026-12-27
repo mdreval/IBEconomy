@@ -282,7 +282,9 @@ public final class WorldGuardBridge {
             }
             Object region = cuboid(id, min, max);
             Object owners = region.getClass().getMethod("getOwners").invoke(region);
-            owners.getClass().getMethod("addPlayer", UUID.class).invoke(owners, owner);
+            if (owner != null) {
+                owners.getClass().getMethod("addPlayer", UUID.class).invoke(owners, owner);
+            }
             Object members = region.getClass().getMethod("getMembers").invoke(region);
             for (UUID other : others) {
                 members.getClass().getMethod("addPlayer", UUID.class).invoke(members, other);
@@ -360,6 +362,73 @@ public final class WorldGuardBridge {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             return false;
         }
+    }
+
+    /** 1.5.6: приоритет региона; нет региона — null. / A region's priority; no region — null. */
+    static Integer priority(World world, String id) {
+        try {
+            Object region = world == null || !available() ? null : region(world, id);
+            return region == null ? null : ((Number) region.getClass().getMethod("getPriority").invoke(region)).intValue();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return null;
+        }
+    }
+
+    static boolean setPriority(World world, String id, int priority) {
+        try {
+            Object region = world == null || !available() ? null : region(world, id);
+            if (region == null) {
+                return false;
+            }
+            region.getClass().getMethod("setPriority", int.class).invoke(region, priority);
+            save(manager(world));
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return false;
+        }
+    }
+
+    /** 1.5.6: снять регион целиком, с флагами и участниками, чтобы потом вернуть его putBack. / Take a region off whole, flags and members included, for putBack. */
+    static Object take(World world, String id) {
+        try {
+            Object region = world == null || !available() ? null : region(world, id);
+            return region != null && remove(world, id) ? region : null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return null;
+        }
+    }
+
+    static boolean putBack(World world, Object region) {
+        if (world == null || region == null || !available()) {
+            return false;
+        }
+        try {
+            Object manager = manager(world);
+            manager.getClass().getMethod("addRegion", type("com.sk89q.worldguard.protection.regions.ProtectedRegion")).invoke(manager, region);
+            save(manager);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            return false;
+        }
+    }
+
+    /** 1.5.6: весь мир закрыт общим регионом __global__ (build или passthrough: deny). / The whole world is closed by __global__. */
+    static boolean closed(World world) {
+        try {
+            Object region = world == null || !available() ? null : region(world, "__global__");
+            if (region == null) {
+                return false;
+            }
+            for (java.util.Map.Entry<?, ?> entry : ((java.util.Map<?, ?>) region.getClass().getMethod("getFlags").invoke(region)).entrySet()) {
+                String flag = String.valueOf(entry.getKey().getClass().getMethod("getName").invoke(entry.getKey()));
+                if (List.of("build", "passthrough", "block-break").contains(flag) && "DENY".equalsIgnoreCase(String.valueOf(entry.getValue()))) {
+                    return true;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // нет WorldGuard / no WorldGuard
+        }
+        return false;
     }
 
     /** Есть ли регион. / Whether the region exists. */

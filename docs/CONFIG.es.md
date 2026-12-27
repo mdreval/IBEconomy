@@ -575,6 +575,11 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 | `realty.sell-back-percent` | `50` | `/realty sell` devuelve este porcentaje. |
 | `realty.warn-hours` | `24` | Aviso antes de que termine el alquiler. |
 | `realty.confirm-menu` | `true` | Confirmar compras en un menú. |
+| `realty.label.enabled` | `true` | Carteles «Se vende» en los lados de las casas. |
+| `realty.label.new-houses` | `true` | Si las casas nuevas los reciben. |
+| `realty.label.sides` | `[north, south, east, west]` | En qué lados. |
+| `realty.label.height` | `1.2` | Borde inferior sobre el suelo, en bloques. |
+| `realty.label.template` | `house` | Plantilla de `holograms-templates.yml`. |
 | `realty.cleanup.command-days` | `180` | `/realty cleanup` sin días. |
 | `realty.cleanup.min-days` | `180` | No se puede menos (medio año). |
 | `realty.cleanup.refund-percent` | `75` | 1.4.4: % del precio que recupera el dueño cuando se le quita la casa por inactividad (`0` — nada). |
@@ -613,6 +618,7 @@ No afecta a: `ibeconomy.deathloss.exempt`; un seguro puede cubrirlo.
 | `mines.wand-item` | `GOLDEN_AXE` | Hacha de selección. |
 | `mines.auto-pickup` | `true` | Lo que cae va directo al inventario de quien rompe; lo que no cabe queda en el suelo solo para él. |
 | `mines.auto-pickup-exp` | `true` | La experiencia del mineral también va directo a él. |
+| `mines.open-in-regions` | `true` | Una mina nueva dentro de otra región de WorldGuard (hub, spawn) deja romper bloques solo en la propia mina |
 
 Cada mina en `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-minutes` (`0` — sin temporizador), `reset-percent` (rellenar cuando se ha extraído tanto).
 
@@ -1217,6 +1223,7 @@ Los descuentos no se suman: cuenta el mayor entre la oferta, el artículo del d�
 | `player-tops.enabled / command / aliases / online-command / online-aliases / disabled-maps / size / same-victim-minutes / count-same-ip / afk-minutes` | `true / topkills / [killtop] / toponline / [playtop] / [hub] / 10 / 30 / false / 5` | Top de muertes y tiempo: on/off, comandos, mapas que no cuentan, puestos en el chat, minutos para la misma víctima, contar la misma IP, minutos AFK. [→](GUIDE.es.md#player-tops) |
 | `top-rewards.activity.enabled / skip-maps / min-kills / min-minutes / broadcast / discord` · `day`, `week`, `wipe`: `enabled / currency / from-treasury / kills / online / commands` | `true / [] / 1 / 30 / true / true` | Premios de estos tops: on/off, mínimo de muertes y minutos, y por período la moneda, del tesoro o no, premios para 1.º, 2.º y 3.º. [→](GUIDE.es.md#activity-rewards) |
 | `traders.hologram` | `true` | Etiquetas de todos los comerciantes: `true` — la de cada uno, `name` — solo nombres, `none` — nada. [→](GUIDE.es.md#labels) |
+| `quick-edit.enabled` | `true` | Shift+clic derecho en un holograma, aldeano, estatua o caja abre su ficha del editor (OP o `ibeconomy.quickedit`) |
 | `progress-bar.full / empty / full-color / empty-color / length / percent` | `▰ / ▱ / &a / &8 / 10 / true` | Barra de progreso: símbolos, colores, largo, porcentaje. [→](GUIDE.es.md#progress-bar) |
 | `seasons.clear-frozen` | `true` | Antes de cualquier wipe devolver dinero de pedidos, pujas, depósitos y recompensas, anular cheques antiguos. |
 

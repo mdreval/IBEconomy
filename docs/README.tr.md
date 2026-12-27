@@ -64,6 +64,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Tüm hologramlar ve komutları](GUIDE.tr.md#all-holograms)** | `/ibholo create ...` |
 | **[Kurulum sihirbazı (1.5.0)](GUIDE.tr.md#setup-wizard)** | Yeni sunucu için fareyle yedi soru; «Tamam» demeden hiçbir şey değişmez |
 | **[Oyun içi düzenleyici (1.5.0)](GUIDE.tr.md#editor)** | Fiyatlar, tüccar ürünleri, kitler, ücretli komutlar ve özellikler fareyle, yml'siz |
+| **[Her şeyi yerinde koy ve değiştir (1.5.6)](GUIDE.tr.md#editor-place)** | Hologram, düğme, köylü, heykel, kasa, maden ve mülkler fareyle: Shift+sağ tık kartı açar, saat hatayı geri alır · [Listeler nasıl düzenli](GUIDE.tr.md#editor-lists) · [Hazır tarifler](GUIDE.tr.md#editor-recipes) |
 | **[Alım siparişleri (1.5.0)](GUIDE.tr.md#orders)** | Oyuncular ne istediklerini ve fiyatını yazar; para dondurulur, parça parça teslim, eşyalar `/mail` içinde |
 | **[Borsa ve fiyat geçmişi (1.5.0)](GUIDE.tr.md#market)** | Grafikli ve sınırlı canlı fiyatlar; eşyaların açık artırmada gerçekten kaça gittiği |
 | **[Oyuncu dükkânları: vitrin ve arama (1.5.0)](GUIDE.tr.md#player-shops)** | Ürün sandığın üstünde süzülür; `/findshop` nerede ucuz bulur |
@@ -76,9 +77,17 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 ## Ekran görüntüleri
 
 <details>
-<summary><b>86 ekran görüntüsünü göster</b></summary>
+<summary><b>94 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-hub.png"><img src="images/gallery/1.5.6-hub.png" width="560"></a><br><sub>Hub tabelası, tezgâhta bir tüccar, RTP alanı (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-editor.png"><img src="images/gallery/1.5.6-editor.png" width="560"></a><br><sub>Düzenleyici ve Geri al: son işlemler, bir tık sonuncusunu geri alır (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-place.png"><img src="images/gallery/1.5.6-place.png" width="560"></a><br><sub>Bölümlere ayrılmış hologramlar, tüccarlar, sıralama heykelleri ve kasalar (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-lists.png"><img src="images/gallery/1.5.6-lists.png" width="560"></a><br><sub>Tüm tüccarlar ve "Yakında ne var" (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-cards.png"><img src="images/gallery/1.5.6-cards.png" width="560"></a><br><sub>Hologram kartı ve köylü kartı (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>En zenginlerin ve klanların kürsüleri; sıralamalar ve ödülleri (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>Hub'da alıcılı bir maden; oyuncunun kendi seviyesini gösteren hologram (1.5.6)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>Satılık yeni ev ve duvarındaki tabela (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Hub, Anarşi ve Hayatta Kalma menüleri, sunucu seçimi (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Kategorili mağaza: Hayatta Kalma, Anarşi, bloklar, fiyatlar, spawnerlar (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Ekipman: zırh, silah, alet, savaş, iksir, kitap (1.5.4)</sub></td></tr>
@@ -512,6 +521,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | bu ziyaretin, bugünün kazancı, ödüle kalan (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | maden: ne zaman yenilenir, yüzde kaç kaldı |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | oyuncunun seviyeleri, her yerde |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | seviye ilerlemesi, kesilen ağaç ve kazanç; maden için `zone_mine_…`, kazılan blok. Her yerde |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
 | `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |
