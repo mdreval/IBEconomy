@@ -3951,7 +3951,7 @@ The full lists of the plugin in one place.
 | `/lottery draw` | Draw the lottery now |
 | `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
 | `/ibeconomy open <player> <action>` | Open a menu for a player: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<game>`, `command:...` and more (NPC of other plugins, buttons) |
-| `/ibholo create [name] <template> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Holograms from 45 templates: tops, mine, goal, lottery, treasury, event, info board, personal balance, buttons; animations, size, background, click action (also `/ibe holo`) |
+| `/ibholo create [name] <template> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Holograms from 67 templates: tops, mine, goal, lottery, treasury, event, info board, personal balance, buttons; animations, size, background, click action (also `/ibe holo`) |
 | `/ibtrader create <id> [preset\|mob] [map]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC traders: shop for money, villager window, clerks that open menus |
 | `/ibcase create <id> <template> [map]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Cases: place on a block, give keys and totems, add prizes |
 | `/slots create <id>` · `delete <id>` · `list` | Slot machines: the block you look at becomes a machine |

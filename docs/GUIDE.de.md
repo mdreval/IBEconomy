@@ -3942,7 +3942,7 @@ Die vollständigen Listen des Plugins an einem Ort.
 | `/lottery draw` | Lotterie jetzt ziehen |
 | `/loan info <Spieler>` · `forgive <Spieler>` | Kredit eines Spielers ansehen oder erlassen |
 | `/ibeconomy open <Spieler> <Aktion>` | Menü für einen Spieler öffnen: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<Spiel>`, `command:...` und mehr (NPCs anderer Plugins, Knöpfe) |
-| `/ibholo create [Name] <Vorlage> [Argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramme aus 45 Vorlagen: Tops, Mine, Ziel, Lotterie, Staatskasse, Event, Infotafel, persönlicher Kontostand, Knöpfe; Animationen, Größe, Hintergrund, Klick-Aktion (auch `/ibe holo`) |
+| `/ibholo create [Name] <Vorlage> [Argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramme aus 67 Vorlagen: Tops, Mine, Ziel, Lotterie, Staatskasse, Event, Infotafel, persönlicher Kontostand, Knöpfe; Animationen, Größe, Hintergrund, Klick-Aktion (auch `/ibe holo`) |
 | `/ibtrader create <id> [Vorlage\|Mob] [Karte]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-Händler: Laden für Geld, Dorfbewohner-Fenster, Angestellte, die Menüs öffnen |
 | `/ibcase create <id> <template> [Karte]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Kisten: auf einen Block setzen, Schlüssel und Totems geben, Preise hinzufügen |
 | `/slots create <id>` · `delete <id>` · `list` | Spielautomaten: der angesehene Block wird zum Automaten |

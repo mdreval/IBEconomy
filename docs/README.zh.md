@@ -268,6 +268,7 @@
 | `/clan kit\|rules\|mute\|unmute` | | 礼包、规则、禁言 | `ibeconomy.clan` |
 | `/ibtool give <player> <tool>` | | 发放 3×3 工具 | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | 现成矿场或伐木场；重新查找树木 | `ibeconomy.mine.admin` |
+| `/path [地图]`（1.5.7） | `newbie` | 新手之路：步骤和奖励 | `ibeconomy.path` |
 | `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
 | `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
 | `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
@@ -314,7 +315,7 @@
 | `/lottery draw` | 立即开奖 |
 | `/loan info <玩家>` · `forgive <玩家>` | 查看或免除玩家的贷款 |
 | `/ibeconomy open <玩家> <动作>` | 为玩家打开菜单：`bank`、`top`、`shop`、`daily`、`lottery`、`realty`、`exchange`、`trader:<id>`, `case:<id>`、`casino:<游戏>`、`command:...` 等（其他插件的 NPC、按钮） |
-| `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 45 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
+| `/ibholo create [名称] <模板> [参数]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 67 种模板的全息图：排行榜、矿场、目标、彩票、国库、活动、公告板、个人余额、按钮；动画、尺寸、背景、点击动作（也可用 `/ibe holo`） |
 | `/ibtrader create <id> [模板\|生物] [地图]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC 商人：用钱买卖的商店、村民交易窗口、打开菜单的职员 |
 | `/ibcase create <id> <template> [地图]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | 箱子：放在方块上、发放钥匙和图腾、添加奖品 |
 | `/slots create <id>` · `delete <id>` · `list` | 老虎机：你看着的方块变成老虎机 |
@@ -325,6 +326,8 @@
 | `/goal create <id> <金额> [名称]` · `addcmd <id> <命令>` · `clearcmd` · `delete` · `reset <目标>` | 在游戏中开启服务器目标（game/goals.yml）、添加命令、删除、重新开始 |
 | `/ah admin list [玩家]` · `/ah admin remove <id>` · `/ah admin clear <玩家>` | 拍卖行拍品：列表 · 下架一个 · 下架某玩家的全部 |
 | `/pass addxp <玩家> <经验>` | 给予赛季通行证经验 |
+| `/ibe search <词>` · `/ibe find`（1.5.7） | 搜索设置 |
+| `/path start\|stop [玩家]`（1.5.7） | 重新开始或取消新手之路 |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | 设置向导 · 编辑器 |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | 给予自动出售箱 · 魔杖（0 — 无限） |
 | `/vote test <player>` | 测试投票 |
@@ -421,6 +424,10 @@
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | 测试投票 · 自动平衡 · 刷物品检测 |
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | 所有人 | 面向玩家的 1.5.1 命令 |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | 合同、重置成就、查看他人统计 |
+| `ibeconomy.path` | 所有人 | `/path` |
+| `ibeconomy.quickedit` | op | Shift+右键点击全息图、村民、雕像或箱子打开其卡片（1.5.6） |
+| `ibeconomy.announce.color` | op | 公告中使用颜色 |
+| `ibeconomy.announce.bypass` | op | 公告无需等待 |
 | `ibeconomy.quests` | 所有人 | `/quests` |
 | `ibeconomy.pass` | 所有人 | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -527,6 +534,7 @@
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | 矿场：何时刷新、剩余百分比 |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | 玩家等级，任何地方可用 |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | 升级进度、已砍树木和赚取金额；矿场用 `zone_mine_…`，为已挖方块。任何地方可用 |
+| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | 新手之路 |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
 | `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |

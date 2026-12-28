@@ -268,6 +268,7 @@
 | `/clan kit\|rules\|mute\|unmute` | | набор, правила, мут | `ibeconomy.clan` |
 | `/ibtool give <player> <tool>` | | выдать инструмент 3×3 | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | готовая шахта или лесорубка; найти деревья заново | `ibeconomy.mine.admin` |
+| `/path [карта]` (1.5.7) | `newbie` | Путь новичка: шаги и награды | `ibeconomy.path` |
 | `/quests` | `tasks` | Ежедневные и еженедельные задания | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Сезонный пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Экономические ивенты: какой идёт, расписание, бонусы | `ibeconomy.events` |
@@ -314,7 +315,7 @@
 | `/lottery draw` | Разыграть лотерею сейчас |
 | `/loan info <игрок>` · `forgive <игрок>` | Посмотреть или списать кредит игрока |
 | `/ibeconomy open <игрок> <действие>` | Открыть меню игроку: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<игра>`, `command:...` и другие (NPC других плагинов, кнопки) |
-| `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 45 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
+| `/ibholo create [имя] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограммы из 67 шаблонов: топы, шахта, цель, лотерея, казна, событие, инфодоска, личный баланс, кнопки; анимации, размер, фон, действие по клику (также `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб] [карта]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговцы: магазин за деньги, окно жителя, служащие, открывающие меню |
 | `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Кейсы: поставить на блок, выдать ключи и тотемы, добавить призы |
 | `/slots create <id>` · `delete <id>` · `list` | Игровые автоматы: блок, на который вы смотрите, становится автоматом |
@@ -325,6 +326,8 @@
 | `/goal create <id> <сумма> [название]` · `addcmd <id> <команда>` · `clearcmd` · `delete` · `reset <цель>` | Запустить цель сервера из игры (game/goals.yml), добавить команды, удалить, начать заново |
 | `/ah admin list [игрок]` · `/ah admin remove <id>` · `/ah admin clear <игрок>` | Лоты аукциона: список · снять один · снять все лоты игрока |
 | `/pass addxp <игрок> <опыт>` | Выдать опыт сезонного пропуска |
+| `/ibe search <слово>` · `/ibe find` (1.5.7) | Поиск по настройкам |
+| `/path start\|stop [игрок]` (1.5.7) | Начать путь заново или убрать |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Мастер настройки · редактор |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Выдать сундук-скупщик · жезл (0 — бесконечный) |
 | `/vote test <player>` | Пробный голос |
@@ -421,6 +424,10 @@
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Пробные голоса · автобаланс · поиск дюпа |
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | всем | Команды 1.5.1 для игроков |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Контракты, сброс достижений, чужая статистика |
+| `ibeconomy.path` | все | `/path` |
+| `ibeconomy.quickedit` | op | Shift+правый клик по голограмме, жителю, статуе или кейсу открывает их карточку (1.5.6) |
+| `ibeconomy.announce.color` | op | цвета в объявлениях |
+| `ibeconomy.announce.bypass` | op | объявления без ожидания |
 | `ibeconomy.quests` | всем | `/quests` |
 | `ibeconomy.pass` | всем | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -527,6 +534,7 @@
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | шахта: когда обновится, сколько % осталось |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | уровни игрока, работают где угодно |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | прогресс до уровня, срублено деревьев и заработано; для шахты — `zone_mine_…`, выкопано блоков. Где угодно |
+| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Путь новичка |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | продано за сегодня, предел, включена ли автопродажа |
 | `%ibeco_buyer_level_<category>%` | уровень категории: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | страниц у игрока на этой карте; сколько всего бывает |

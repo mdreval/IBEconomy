@@ -3942,7 +3942,7 @@ plugins/IBEconomy/
 | `/lottery draw` | Розіграти лотерею зараз |
 | `/loan info <гравець>` · `forgive <гравець>` | Переглянути або списати кредит гравця |
 | `/ibeconomy open <гравець> <дія>` | Відкрити меню гравцю: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<гра>`, `command:...` та інші (NPC інших плагінів, кнопки) |
-| `/ibholo create [ім'я] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограми з 45 шаблонів: топи, шахта, ціль, лотерея, скарбниця, подія, інфодошка, особистий баланс, кнопки; анімації, розмір, фон, дія за кліком (також `/ibe holo`) |
+| `/ibholo create [ім'я] <шаблон> [аргумент]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Голограми з 67 шаблонів: топи, шахта, ціль, лотерея, скарбниця, подія, інфодошка, особистий баланс, кнопки; анімації, розмір, фон, дія за кліком (також `/ibe holo`) |
 | `/ibtrader create <id> [шаблон\|моб] [карта]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC-торговці: магазин за гроші, вікно жителя, службовці, що відкривають меню |
 | `/ibcase create <id> <template> [карта]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Кейси: поставити на блок, видати ключі й тотеми, додати призи |
 | `/slots create <id>` · `delete <id>` · `list` | Ігрові автомати: блок, на який ви дивитеся, стає автоматом |

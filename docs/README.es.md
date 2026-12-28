@@ -268,6 +268,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/clan kit\|rules\|mute\|unmute` | | kit, reglas, silencio | `ibeconomy.clan` |
 | `/ibtool give <player> <tool>` | | dar una herramienta 3×3 | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | mina o aserradero listo; volver a buscar árboles | `ibeconomy.mine.admin` |
+| `/path [mapa]` (1.5.7) | `newbie` | El camino del novato: pasos y premios | `ibeconomy.path` |
 | `/quests` | `tasks` | Misiones diarias y semanales | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Pase de temporada | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Eventos económicos: en curso, horario, bonos | `ibeconomy.events` |
@@ -314,7 +315,7 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/lottery draw` | Sortear la lotería ahora |
 | `/loan info <jugador>` · `forgive <jugador>` | Ver o perdonar el préstamo de un jugador |
 | `/ibeconomy open <jugador> <acción>` | Abrir un menú a un jugador: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<juego>`, `command:...` y más (NPC de otros plugins, botones) |
-| `/ibholo create [nombre] <plantilla> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 45 plantillas: tops, mina, meta, lotería, tesoro, evento, tablón, saldo personal, botones; animaciones, tamaño, fondo, acción al clic (también `/ibe holo`) |
+| `/ibholo create [nombre] <plantilla> [argumento]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Hologramas de 67 plantillas: tops, mina, meta, lotería, tesoro, evento, tablón, saldo personal, botones; animaciones, tamaño, fondo, acción al clic (también `/ibe holo`) |
 | `/ibtrader create <id> [plantilla\|mob] [mapa]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | Comerciantes NPC: tienda por dinero, ventana de aldeano, empleados que abren menús |
 | `/ibcase create <id> <template> [mapa]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Cajas: colocar en un bloque, dar llaves y tótems, añadir premios |
 | `/slots create <id>` · `delete <id>` · `list` | Tragaperras: el bloque que miras se vuelve una máquina |
@@ -325,6 +326,8 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `/goal create <id> <cantidad> [nombre]` · `addcmd <id> <comando>` · `clearcmd` · `delete` · `reset <meta>` | Iniciar una meta desde el juego (game/goals.yml), añadir comandos, borrar, reiniciar |
 | `/ah admin list [jugador]` · `/ah admin remove <id>` · `/ah admin clear <jugador>` | Lotes de la subasta: lista · retirar uno · retirar todos de un jugador |
 | `/pass addxp <jugador> <xp>` | Dar XP del pase de temporada |
+| `/ibe search <palabra>` · `/ibe find` (1.5.7) | Buscar en los ajustes |
+| `/path start\|stop [jugador]` (1.5.7) | Empezar el camino de nuevo o quitarlo |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Asistente de configuración · editor |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Dar un cofre vendedor · una vara (0 — infinita) |
 | `/vote test <player>` | Voto de prueba |
@@ -421,6 +424,10 @@ Si tienes otro plugin de economía (CMI, EssentialsX, EasyEco...), lee primero e
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Votos de prueba · autobalance · detección de dupes |
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | todos | Comandos de 1.5.1 para jugadores |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Contratos, reiniciar logros, estadísticas ajenas |
+| `ibeconomy.path` | todos | `/path` |
+| `ibeconomy.quickedit` | op | Shift+clic derecho en un holograma, aldeano, estatua o caja abre su ficha (1.5.6) |
+| `ibeconomy.announce.color` | op | colores en anuncios |
+| `ibeconomy.announce.bypass` | op | anuncios sin espera |
 | `ibeconomy.quests` | todos | `/quests` |
 | `ibeconomy.pass` | todos | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -527,6 +534,7 @@ Los jugadores normales no pueden cambiar saldos ajenos: todo comando que lo hace
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | mina: cuándo se rellena, qué % queda |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | niveles del jugador, en cualquier sitio |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progreso de nivel, árboles talados y dinero ganado; para minas `zone_mine_…`, bloques picados. En cualquier sitio |
+| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Camino del novato |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | vendido hoy, límite, si la venta automática está activa |
 | `%ibeco_buyer_level_<category>%` | nivel de una categoría: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | páginas del jugador en este mapa; máximo |

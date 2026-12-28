@@ -268,6 +268,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/clan kit\|rules\|mute\|unmute` | | clan kit, rules, mute | `ibeconomy.clan` |
 | `/ibtool give <player> <tool>` | | give a 3×3 tool | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | a ready mine or a sawmill; find the trees again | `ibeconomy.mine.admin` |
+| `/path [map]` (1.5.7) | `newbie` | The newbie path: steps and rewards | `ibeconomy.path` |
 | `/quests` | `tasks` | Daily and weekly quests | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Season pass | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Economy events: running, schedule, bonuses | `ibeconomy.events` |
@@ -314,7 +315,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/lottery draw` | Draw the lottery now |
 | `/loan info <player>` · `forgive <player>` | See or forgive a player's loan |
 | `/ibeconomy open <player> <action>` | Open a menu for a player: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<game>`, `command:...` and more (NPC of other plugins, buttons) |
-| `/ibholo create [name] <template> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Holograms from 45 templates: tops, mine, goal, lottery, treasury, event, info board, personal balance, buttons; animations, size, background, click action (also `/ibe holo`) |
+| `/ibholo create [name] <template> [argument]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | Holograms from 67 templates: tops, mine, goal, lottery, treasury, event, info board, personal balance, buttons; animations, size, background, click action (also `/ibe holo`) |
 | `/ibtrader create <id> [preset\|mob] [map]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC traders: shop for money, villager window, clerks that open menus |
 | `/ibcase create <id> <template> [map]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Cases: place on a block, give keys and totems, add prizes |
 | `/slots create <id>` · `delete <id>` · `list` | Slot machines: the block you look at becomes a machine |
@@ -325,6 +326,8 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/goal create <id> <amount> [name]` · `addcmd <id> <command>` · `clearcmd` · `delete` · `reset <goal>` | Start a server goal from the game (game/goals.yml), add commands, delete, start again |
 | `/ah admin list [player]` · `/ah admin remove <id>` · `/ah admin clear <player>` | Auction lots: list · remove one · remove all of a player |
 | `/pass addxp <player> <xp>` | Give season pass XP |
+| `/ibe search <word>` · `/ibe find` (1.5.7) | Search the settings |
+| `/path start\|stop [player]` (1.5.7) | Start the path anew or take it away |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Setup wizard · editor |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Give a seller chest · a wand (0 uses — unlimited) |
 | `/vote test <player>` | Test vote |
@@ -421,6 +424,10 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Test votes · auto-balance · dupe watch |
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | everyone | Commands of 1.5.1 for players |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Contracts, resetting achievements, other players' stats |
+| `ibeconomy.path` | everyone | `/path` |
+| `ibeconomy.quickedit` | op | Shift+right click on a hologram, villager, statue or case opens its editor card (1.5.6) |
+| `ibeconomy.announce.color` | op | colours in announcements |
+| `ibeconomy.announce.bypass` | op | announcements without waiting |
 | `ibeconomy.quests` | everyone | `/quests` |
 | `ibeconomy.pass` | everyone | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -527,6 +534,7 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | the mine: when it refills, how many % are left |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | the player's levels, work anywhere |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progress to the next level, trees cut and money earned; for a mine — `zone_mine_…`, blocks dug. Anywhere |
+| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Newbie path |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sold today, the limit, is auto-sell on |
 | `%ibeco_buyer_level_<category>%` | the level of a category: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | the player's pages on this map; the most possible |

@@ -268,6 +268,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/clan kit\|rules\|mute\|unmute` | | kit, kurallar, susturma | `ibeconomy.clan` |
 | `/ibtool give <player> <tool>` | | 3×3 alet ver | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | hazır maden ya da kereste; ağaçları yeniden bul | `ibeconomy.mine.admin` |
+| `/path [harita]` (1.5.7) | `newbie` | Yeni oyuncu yolu: adımlar ve ödüller | `ibeconomy.path` |
 | `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
@@ -314,7 +315,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/lottery draw` | Piyangoyu şimdi çek |
 | `/loan info <oyuncu>` · `forgive <oyuncu>` | Bir oyuncunun kredisini gör veya sil |
 | `/ibeconomy open <oyuncu> <eylem>` | Bir oyuncuya menü aç: `bank`, `top`, `shop`, `daily`, `lottery`, `realty`, `exchange`, `trader:<id>`, `case:<id>`, `casino:<oyun>`, `command:...` ve daha fazlası (başka eklentilerin NPC'leri, düğmeler) |
-| `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 45 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
+| `/ibholo create [ad] <şablon> [argüman]` · `templates` · `set` · `text` · `move` · `delete` · `list` · `refresh` | 67 şablondan hologram: sıralamalar, maden, hedef, piyango, hazine, etkinlik, pano, kişisel bakiye, düğmeler; animasyonlar, boyut, arka plan, tıklama eylemi (ayrıca `/ibe holo`) |
 | `/ibtrader create <id> [şablon\|mob] [harita]` · `presets` · `additem` · `addcommand` · `addtrade` · `set` · `move` · `list` · `info` · `open` · `delete` | NPC tüccarlar: para ile dükkân, köylü penceresi, menü açan görevliler |
 | `/ibcase create <id> <template> [harita]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Kasalar: bloğa yerleştir, anahtar ve totem ver, ödül ekle |
 | `/slots create <id>` · `delete <id>` · `list` | Slot makineleri: baktığın blok makine olur |
@@ -325,6 +326,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/goal create <id> <miktar> [ad]` · `addcmd <id> <komut>` · `clearcmd` · `delete` · `reset <hedef>` | Sunucu hedefini oyundan başlat (game/goals.yml), komut ekle, sil, yeniden başlat |
 | `/ah admin list [oyuncu]` · `/ah admin remove <id>` · `/ah admin clear <oyuncu>` | Açık artırma ilanları: liste · birini kaldır · oyuncunun hepsini kaldır |
 | `/pass addxp <oyuncu> <xp>` | Sezon kartı XP'si ver |
+| `/ibe search <kelime>` · `/ibe find` (1.5.7) | Ayarlarda arama |
+| `/path start\|stop [oyuncu]` (1.5.7) | Yolu baştan başlat ya da kaldır |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Kurulum sihirbazı · düzenleyici |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Satış sandığı ver · asa ver (0 — sınırsız) |
 | `/vote test <player>` | Deneme oyu |
@@ -421,6 +424,10 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.vote.admin` · `ibeconomy.autobalance` · `ibeconomy.dupewatch` | op | Deneme oyları · otomatik denge · dupe takibi |
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | herkes | Oyuncular için 1.5.1 komutları |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Kontratlar, başarım sıfırlama, başkalarının istatistikleri |
+| `ibeconomy.path` | herkes | `/path` |
+| `ibeconomy.quickedit` | op | Hologram, köylü, heykel ya da kasaya Shift+sağ tık kartını açar (1.5.6) |
+| `ibeconomy.announce.color` | op | duyurularda renk |
+| `ibeconomy.announce.bypass` | op | beklemeden duyuru |
 | `ibeconomy.quests` | herkes | `/quests` |
 | `ibeconomy.pass` | herkes | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
@@ -527,6 +534,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | maden: ne zaman yenilenir, yüzde kaç kaldı |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | oyuncunun seviyeleri, her yerde |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | seviye ilerlemesi, kesilen ağaç ve kazanç; maden için `zone_mine_…`, kazılan blok. Her yerde |
+| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Yeni oyuncu yolu |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
 | `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |
