@@ -46,12 +46,22 @@ public final class Menu implements MenuHolder {
         if (slot < 0 || slot >= this.inventory.getSize()) {
             return this;
         }
+        this.glass.remove(slot);
         this.inventory.setItem(slot, Look.named(this.site ? Look.signed(item) : item));
         if (action == null) {
             this.actions.remove(slot);
         } else {
             this.actions.put(slot, action);
         }
+        return this;
+    }
+
+    /** 1.5.8: клетки рамки и заливки: кнопка возврата встаёт на их место. / Cells of the frame and the fill: a way-back button takes their place. */
+    private final java.util.Set<Integer> glass = new java.util.HashSet<>();
+
+    Menu glass(int slot, ItemStack item) {
+        this.inventory.setItem(slot, item);
+        this.glass.add(slot);
         return this;
     }
 
@@ -124,6 +134,9 @@ public final class Menu implements MenuHolder {
 
     private boolean free(int slot) {
         ItemStack current = this.inventory.getItem(slot);
+        if (this.glass.contains(slot)) {
+            return true;
+        }
         return current == null || current.getType() == Material.AIR ? !this.actions.containsKey(slot)
                 : this.framed && current.getType().name().endsWith("_STAINED_GLASS_PANE");
     }

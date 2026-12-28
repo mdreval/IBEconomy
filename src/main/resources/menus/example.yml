@@ -16,6 +16,11 @@
 # Название окна: цвета &a, &#FF8800, <gradient:#ff0000:#00ff00>текст</gradient>, {t:ключ}, %плейсхолдеры%, {page} {pages}.
 # Window title: colours &a, &#FF8800, <gradient:#ff0000:#00ff00>text</gradient>, {t:key}, %placeholders%, {page} {pages}.
 title: "&#FF8800&lПример / Example"
+# 1.5.8: в name и lore кнопок: {action-name:boosters} и {action-about:boosters} — название и описание действия плагина, каждому на его языке.
+# 1.5.8: in a button's name and lore: {action-name:boosters} and {action-about:boosters} — the name and description of a plugin action, to everyone in their language.
+# 1.5.8: title-color: "&4" или "&#B81414" — весь заголовок этим цветом, слова и переводы прежние. "" — как написано в title.
+# 1.5.8: title-color: "&4" or "&#B81414" — the whole title in this colour, the words and translations stay. "" — as written in title.
+title-color: ""
 # Команды открытия (одна или список). Пусто — только /ibmenus open example и click open:example.
 # Open commands (one or a list). Empty — only /ibmenus open example and click open:example.
 command: [ibexample]
@@ -30,6 +35,10 @@ permission-message: ""
 # A frame around the edges and a fill for empty slots (any item). "" — none.
 frame: GRAY_STAINED_GLASS_PANE
 fill: ""
+# 1.5.8: надпись при наведении на рамку и на заливку: первая строка — заголовок, остальные под ним. [] — без надписи. Работают цвета, {t:ключ}, %плейсхолдеры%.
+# 1.5.8: a text on hover over the frame and the fill: the first line is the title, the rest go below. [] — no text. Colours, {t:key} and %placeholders% work.
+frame-lore: []
+fill-lore: []
 # 1.5.4: сайт из config.yml (server-site) встаёт первой строкой в описании каждой иконки. site: false — в этом меню без сайта.
 #        Своё место для него — строка %ibeco_site% в lore: тогда сверху он не добавляется.
 # 1.5.4: the site of config.yml (server-site) becomes the first line of every icon's description. site: false — not in this menu.

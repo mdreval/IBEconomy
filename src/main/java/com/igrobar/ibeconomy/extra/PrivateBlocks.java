@@ -2470,9 +2470,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         }
         List<List<Place>> shown = new ArrayList<>(families.values());
         // 1.5.7: у окна выбора свой вид, а не вид первой карты / the choice has a look of its own, not the first map's
-        YamlConfiguration cfg = new YamlConfiguration();
-        cfg.set("shop.frame", this.config.getString("choose.frame", ""));
-        cfg.set("shop.fill", this.config.getString("choose.fill", ""));
+        ConfigurationSection cfg = PrivatWindow.look(this.config.getConfigurationSection("choose"));
         String title = this.config.getString("choose.title", "");
         boolean framed = PrivatWindow.framed(cfg);
         int fits = framed ? 28 : 45;
@@ -2481,9 +2479,9 @@ public final class PrivateBlocks extends Feature implements Listener {
         int at = Math.max(0, Math.min(page, pages - 1));
         List<List<Place>> here = paged ? shown.subList(at * fits, Math.min(shown.size(), (at + 1) * fits)) : shown;
         int rows = paged ? 6 : framed ? Math.max(3, Math.min(6, (here.size() + 6) / 7 + 2)) : Math.min(6, (here.size() + 8) / 9 + 1);
-        Menu menu = new Menu(rows, title == null || title.isBlank() ? this.plugin.lang().get(player, "privat-shop-which") : Menu.fit(this.plugin.extras().shop().localize(title, player)));
+        Menu menu = new Menu(rows, PrivatWindow.tint(title == null || title.isBlank() ? this.plugin.lang().get(player, "privat-shop-which") : Menu.fit(this.plugin.extras().shop().localize(title, player)), this.config.getString("choose.title-color", "")));
         Map<List<Place>, Integer> places = PrivatWindow.places(here, one -> -1, rows, framed);
-        PrivatWindow.decorate(menu, cfg, rows, new HashSet<>(places.values()));
+        PrivatWindow.decorate(this.plugin, player, menu, cfg, rows, new HashSet<>(places.values()));
         Consumer<Player> again = who -> this.maps(who, all, at, together, back);
         places.forEach((one, slot) -> {
             Place first = one.get(0);
@@ -2515,12 +2513,13 @@ public final class PrivateBlocks extends Feature implements Listener {
     /** Заголовок окна: свой shop.title или обычный. / The window's title: an own shop.title or the usual one. */
     private String shopTitle(Player player, ConfigurationSection cfg, String group) {
         String own = cfg == null ? "" : cfg.getString("shop.title", "");
+        String colour = cfg == null ? "" : cfg.getString("shop.title-color", "");
         String name = group == null || group.equalsIgnoreCase("default") ? "" : this.plugin.groupDisplayName(group, player);
         if (own != null && !own.isBlank()) {
-            return Menu.fit(this.plugin.extras().shop().localize(own.replace("%map%", name), player));
+            return PrivatWindow.tint(Menu.fit(this.plugin.extras().shop().localize(own.replace("%map%", name), player)), colour);
         }
         // чьи это блоки, видно сразу / whose blocks these are is seen at once
-        return Menu.fit(this.plugin.lang().get(player, "privat-shop-title") + (name.isEmpty() ? "" : Text.color(" &8· ") + Text.strip(Text.color(name))));
+        return PrivatWindow.tint(Menu.fit(this.plugin.lang().get(player, "privat-shop-title") + (name.isEmpty() ? "" : Text.color(" &8· ") + Text.strip(Text.color(name)))), colour);
     }
 
     /** Окно магазина этой карты — для редактора. / This map's shop window — for the editor. */
@@ -2577,7 +2576,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         int rows = Math.max(2, asked);
         Menu menu = new Menu(rows, this.shopTitle(player, cfg, remote != null ? remote : this.plugin.service().groupOf(player.getUniqueId())));
         Map<Type, Integer> places = PrivatWindow.places(sold, type -> cfg.getInt("types." + type.id() + ".slot", -1), rows, PrivatWindow.framed(cfg));
-        PrivatWindow.decorate(menu, cfg, rows, new HashSet<>(places.values()));
+        PrivatWindow.decorate(this.plugin, player, menu, cfg, rows, new HashSet<>(places.values()));
         for (Map.Entry<Type, Integer> entry : places.entrySet()) {
             Type type = entry.getKey();
             String own = type.currency() == null ? "" : type.currency();

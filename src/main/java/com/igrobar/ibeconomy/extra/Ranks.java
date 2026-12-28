@@ -350,7 +350,8 @@ public final class Ranks extends Feature implements Listener {
             this.send(player, "feature-disabled");
             return;
         }
-        Menu menu = new Menu(5, this.plugin.lang().get(player, "rk-title"));
+        String own = this.config.getString("window.title", "");
+        Menu menu = new Menu(5, PrivatWindow.tint(own == null || own.isBlank() ? this.plugin.lang().get(player, "rk-title") : Menu.fit(this.plugin.extras().customMenus().text(player, own)), this.config.getString("window.title-color", "")));
         Rank mine = this.of(player);
         for (Rank rank : this.ranks) {
             int slot = cell(rank.slot(), rank.index());
@@ -360,6 +361,9 @@ public final class Ranks extends Feature implements Listener {
                 click -> this.settings(click.player()));
         String site = Look.site(this.plugin, "menus");
         menu.set(41, new Look(this.plugin, player).gap().text(site.isEmpty() ? "rk-how" : "rk-how-site", "%site%", site).on(Material.BOOK, this.plugin.lang().get(player, "rk-how-title")), null);
+        java.util.Set<Integer> used = new java.util.HashSet<>(List.of(40, 41));
+        this.ranks.forEach(rank -> used.add(cell(rank.slot(), rank.index())));
+        PrivatWindow.decorate(this.plugin, player, menu, PrivatWindow.look(this.config.getConfigurationSection("window")), 5, used);
         menu.backAt(38, 37).open(player);
     }
 

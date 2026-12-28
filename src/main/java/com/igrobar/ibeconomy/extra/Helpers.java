@@ -113,6 +113,11 @@ public final class Helpers extends Feature {
     }
 
     /** 1.5.6: имя жителя для кнопок-голограмм. / A villager's name for button holograms. */
+    Material iconOf(String id) {
+        Npc npc = this.npcs.get(id.toLowerCase(Locale.ROOT));
+        return npc == null ? null : npc.icon();
+    }
+
     String titleOf(String id) {
         Npc npc = this.npcs.get(id.toLowerCase(Locale.ROOT));
         return npc == null ? null : npc.name();

@@ -768,6 +768,12 @@ public final class Buyer extends Feature implements Listener {
     // ------------------------------------------------------------------ commands, placeholders
 
     /** 1.5.6: название категории для кнопок-голограмм; null — такой нет. / A category's name for button holograms; null — no such one. */
+    /** 1.5.8: значок категории; null — нет такой. / A category's icon; null — no such one. */
+    Material iconOf(String id) {
+        Category category = this.categories.get(id.toLowerCase(Locale.ROOT));
+        return category == null ? null : category.icon();
+    }
+
     String titleOf(String id) {
         return switch (id.toLowerCase(Locale.ROOT)) {
             case "put" -> "{t:by-put}";

@@ -904,7 +904,7 @@
 <a id="auction"></a>
 ## 拍卖行和邮箱
 
-`/ah` 和 `/mail` — [使用说明](GUIDE.zh.md#auction)。每张地图都有自己的拍卖行。
+`/ah` 和 `/ibmail` — [使用说明](GUIDE.zh.md#auction)。每张地图都有自己的拍卖行。
 
 | 设置 | 默认 | 作用 |
 |---|---|---|
@@ -921,7 +921,8 @@
 | `auction.limits` | `default: 5`，VIP 7 … Ultra 20 | 按权限的同时上架数；取最大值。 |
 | `auction.price-limits.<货币>.min` / `max` | `1` / `0` | 价格范围；`0` — 不限。 |
 | `auction.blacklist` | 基岩、屏障、命令方块、刷怪笼… | 不能出售和邮寄的物品。 |
-| `auction.parcels` | `true` | `/mail send`。 |
+| `auction.parcels` | `true` | `/ibmail send`。 |
+| `auction.mail-own-command` | `ibmail` | 我们邮箱的专用命令：`/mail` 常被 CMI 和 EssentialsX 占用，`/ibmail` 始终属于我们；插件消息使用它。`""` — 不需要（1.5.8） |
 | `auction.announce` / `announce-from` | `false` / `1000` | 在所在地图公告从这个价格起的新拍品。 |
 
 另外：`treasury.collect.auction`（`true`）— 税和费用进入地图金库。拍品和邮箱保存在 `auction-data.yml`。历史：`AUCTION_BUY`、`AUCTION_SELL`、`AUCTION_BID`、`AUCTION_REFUND`、`AUCTION_FEE`。权限：`ibeconomy.auction`、`ibeconomy.auction.admin`。
@@ -1267,6 +1268,15 @@
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | 每日委托数、报酬 = `/sell` 价 × 此数、每级加成 %、各级所需信任 |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | 新手之路：是否开启、命令、大厅提示、进服后几秒、多久提醒一次、能否跳过步骤. [→](GUIDE.zh.md#newbie-path) |
 | `game/newbie-path.yml` | `paths.<map>` |  | 某地图的新手之路：地图、步骤（`type`、`target`、`filter`、`name`、`hint`、`icon`、`open`、`reward`）和大奖 `finish` |
+| `game/item-transfer.yml` | `enabled / command / aliases` | `true / moveitems / [itemmove]` | 在无政府地图之间转移物品（1.5.8）. [→](GUIDE.zh.md#item-transfer) |
+| `game/item-transfer.yml` | `price / currency` | `50 / ""` | 没有单独价格的地图，一次转移的价格; 空 — 捐赠货币（红宝石）；或其他货币的名称，例如 `dollars` |
+| `game/item-transfer.yml` | `per-day` | `3` | 每位玩家每天可转移几次，0 — 不限 |
+| `game/item-transfer.yml` | `new-map-days` | `0` | 新无政府地图从开放日起这么多天内不能转入，以免富人占领。0 — 立即开放 |
+| `game/item-transfer.yml` | `combat-seconds / slots` | `15 / 45` | 与玩家战斗后这么多秒内不能转移; 一次转移能放多少组，1–45 |
+| `game/item-transfer.yml` | `money.enabled / fee-percent / max` | `true / 0 / 0` | “带上金钱” 按钮; 金钱手续费，%; 一次不能超过这个数额，0 — 不限 |
+| `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | 不能转移的物品；`*` — 任意字母：`"*SHULKER_BOX"` |
+| `game/item-transfer.yml` | `private-blocks` | `false` | `true` — 可以转移领地方块。初始为不可以：在新地图上需要重新合成或购买。普通的铁块、金块、钻石块不算领地方块，可以转移 |
+| `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | 公会礼包：频率、入会需满小时、按等级内容 |
 
 <!-- /1.5.4 -->

@@ -281,7 +281,7 @@ public final class Windows {
     }
 
     /** До трёх — через клетку посередине строки, больше — подряд. / Up to three are spaced in the middle of the row, more go in a row. */
-    private static int place(int row, int index, int count) {
+    static int place(int row, int index, int count) {
         return count <= 3 ? row * 9 + 5 - count + index * 2 : row * 9 + (9 - Math.min(7, count)) / 2 + index;
     }
 

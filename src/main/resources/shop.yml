@@ -47,6 +47,7 @@
 # У магазина: permission — кто может открыть (остальным — «Этот магазин только для …»), permission-name — название
 #   привилегии, hide-locked: true — товары без права не показываются (по умолчанию false — видны с «🔒 Только для …»),
 #   discounts — скидки по правам: "group.vip": 10 (берётся самая большая; старая цена зачёркнута).
+#   1.5.8: title-color — цвет заголовка (&5, &#B81414); frame, fill — стекло по краям и на пустых клетках (RED_STAINED_GLASS_PANE), frame-lore, fill-lore — надписи на них: [строка, строка].
 #
 # shops.<map>   — a map's own shop (map: a group, short — virus, survival — or a world). As many as you like.
 # shops.default — the shop of every map without its own section; the title shows the map name (%map%).
@@ -66,6 +67,19 @@
 # Версия файла: плагин по ней один раз дописывает новые примеры (удалённые примеры не возвращаются).
 # File version: the plugin adds new examples once by it (deleted examples don't come back).
 shop-version: 4
+
+# 1.5.8: окно «Донат-магазин: какая карта?» в хабе. title — свой заголовок ("" — обычный), title-color — его цвет (&5, &#B81414);
+#   frame, fill — стекло по краям и на пустых клетках ("" — без него); frame-lore, fill-lore — надписи на нём.
+#   Мышкой: /ibe editor → «Меню» → «Донат-магазин» → «Окно, где выбирают карту».
+# 1.5.8: the window "Donation shop: which map?" in the hub: an own title and its colour, the glass on the edges and on empty cells, texts on it.
+#   With the mouse: /ibe editor → Menus → Donation shop → the window where a map is chosen.
+choose:
+  title: ""
+  title-color: ""
+  frame: LIME_STAINED_GLASS_PANE
+  fill: ""
+  frame-lore: []
+  fill-lore: []
 
 shops:
   # 1.5.7: здесь ключи и наборы, а привилегии — отдельно: game/ranks.yml, команда /ranks, житель rank-seller, /ibe editor → Меню.

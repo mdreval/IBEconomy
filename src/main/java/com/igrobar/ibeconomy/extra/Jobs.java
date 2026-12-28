@@ -127,6 +127,11 @@ public final class Jobs extends Feature implements Listener {
     }
 
     /** 1.5.6: название профессии для кнопок-голограмм. / A job's name for button holograms. */
+    Material iconOf(String id) {
+        Job job = this.jobs.get(id.toLowerCase(Locale.ROOT));
+        return job == null ? null : job.icon();
+    }
+
     String titleOf(String id) {
         Job job = this.jobs.get(id.toLowerCase(Locale.ROOT));
         return job == null ? id : job.name();

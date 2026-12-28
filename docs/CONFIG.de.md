@@ -904,7 +904,7 @@ Außerdem: `treasury.collect.casino` (`true`) — die Gebühr von Jackpot und SS
 <a id="auction"></a>
 ## Auktion und Post
 
-`/ah` und `/mail` — [so funktioniert es](GUIDE.de.md#auction). Jede Karte hat ihre eigene Auktion.
+`/ah` und `/ibmail` — [so funktioniert es](GUIDE.de.md#auction). Jede Karte hat ihre eigene Auktion.
 
 | Einstellung | Standard | Was sie tut |
 |---|---|---|
@@ -921,7 +921,8 @@ Außerdem: `treasury.collect.casino` (`true`) — die Gebühr von Jackpot und SS
 | `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Angebote gleichzeitig nach Recht; das größte zählt. |
 | `auction.price-limits.<Währung>.min` / `max` | `1` / `0` | Preisgrenzen; `0` — keine Grenze. |
 | `auction.blacklist` | Grundgestein, Barriere, Befehlsblöcke, Spawner… | Was nicht verkauft oder verschickt werden kann. |
-| `auction.parcels` | `true` | `/mail send`. |
+| `auction.parcels` | `true` | `/ibmail send`. |
+| `auction.mail-own-command` | `ibmail` | unsere Post unter eigenem Namen: `/mail` belegen oft CMI und EssentialsX, `/ibmail` gehört immer uns; die Meldungen des Plugins nutzen es. `""` — nicht nötig (1.5.8) |
 | `auction.announce` / `announce-from` | `false` / `1000` | Neue Angebote ab diesem Preis auf ihrer Karte ankündigen. |
 
 Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in die Staatskasse der Karte. Angebote und Post liegen in `auction-data.yml`. Verlauf: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Rechte: `ibeconomy.auction`, `ibeconomy.auction.admin`.
@@ -1267,6 +1268,15 @@ Jede Datei beginnt mit Erklärung und Beispielen auf Englisch und Russisch. In j
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | Aufträge am Tag, Lohn = `/sell`-Preis × diese Zahl, Aufschlag je Stufe, %, Vertrauen je Stufe |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Der Weg für Neue: an oder aus, Befehl, Hinweis im Hub, Sekunden nach dem Beitritt, wie oft erinnern, ob Schritte übersprungen werden dürfen. [→](GUIDE.de.md#newbie-path) |
 | `game/newbie-path.yml` | `paths.<map>` |  | Weg einer Karte: Karten, Schritte (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) und der große Preis `finish` |
+| `game/item-transfer.yml` | `enabled / command / aliases` | `true / moveitems / [itemmove]` | Items zwischen Anarchys umziehen (1.5.8). [→](GUIDE.de.md#item-transfer) |
+| `game/item-transfer.yml` | `price / currency` | `50 / ""` | Preis eines Umzugs für Karten ohne eigenen Preis; leer — die Spendenwährung (Rubine); oder der Name einer anderen, zum Beispiel `dollars` |
+| `game/item-transfer.yml` | `per-day` | `3` | wie viele Umzüge ein Spieler am Tag hat, 0 — ohne Grenze |
+| `game/item-transfer.yml` | `new-map-days` | `0` | eine neue Anarchy ist so viele Tage ab dem Eröffnungstag gesperrt, damit die Reichen sie nicht übernehmen. 0 — sofort offen |
+| `game/item-transfer.yml` | `combat-seconds / slots` | `15 / 45` | nach einem Kampf mit einem Spieler so viele Sekunden kein Umzug; wie viele Stapel in einen Umzug passen, 1–45 |
+| `game/item-transfer.yml` | `money.enabled / fee-percent / max` | `true / 0 / 0` | die Schaltfläche „Geld mitnehmen“; Gebühr auf das Geld, %; mehr als das geht nicht pro Umzug, 0 — ohne Grenze |
+| `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | was nicht umziehen darf; `*` — beliebige Buchstaben: `"*SHULKER_BOX"` |
+| `game/item-transfer.yml` | `private-blocks` | `false` | `true` — Schutzblöcke dürfen umziehen. Anfangs nicht: Auf der neuen Karte wird der Block neu gecraftet oder gekauft. Gewöhnliche Eisen-, Gold- und Diamantblöcke zählen nicht dazu und ziehen um |
+| `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | Clan-Kit: wie oft, Stunden im Clan vorher, Inhalt je Level |
 
 <!-- /1.5.4 -->

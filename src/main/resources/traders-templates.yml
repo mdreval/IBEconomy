@@ -7,7 +7,7 @@
 # Заготовки (presets) ниже: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor,
 # privat-seller, lottery, croupier (казино), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper,
 # event-herald, shop-clerk, case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift; 1.4.5: job-center, job-*;
-# 1.4.8: builder (строитель — блоки), home-goods (всё для дома); 1.5.7: guide (гид — главное меню), clan-keeper (кланы), rank-seller (привилегии). Свои заготовки можно дописать сюда же.
+# 1.4.8: builder (строитель — блоки), home-goods (всё для дома); 1.5.7: guide (гид — главное меню), clan-keeper (кланы), rank-seller (привилегии); 1.5.8: item-mover (перенос вещей между Анархиями). Свои заготовки можно дописать сюда же.
 #   Заготовка работает и без NPC: кнопка меню [action] trader:builder, голограмма /ibholo set <имя> click trader:builder.
 #
 # Режимы (mode):
@@ -38,7 +38,7 @@
 # Presets below: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor, privat-seller,
 # lottery, croupier (casino), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper, event-herald, shop-clerk,
 # case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift; 1.4.5: job-center, job-*;
-# 1.4.8: builder (building blocks), home-goods (home goods); 1.5.7: guide (the main menu), clan-keeper (clans), rank-seller (privileges). Add your own presets here.
+# 1.4.8: builder (building blocks), home-goods (home goods); 1.5.7: guide (the main menu), clan-keeper (clans), rank-seller (privileges); 1.5.8: item-mover (moving items between Anarchies). Add your own presets here.
 #   A preset works without an NPC too: a menu button [action] trader:builder, a hologram /ibholo set <name> click trader:builder.
 #
 # Modes:
@@ -345,6 +345,15 @@ presets:
     mode: action
     action: smith
     subtitle: ["{t:trader-sub-enchanter-smith}"]
+  # 1.5.8: перенос вещей между Анархиями / moving items between Anarchies
+  item-mover:
+    name: "{t:trader-preset-item-mover}"   # trader-preset-item-mover: «Перенос вещей» / "Moving items"
+    entity: VILLAGER
+    profession: CARTOGRAPHER
+    villager-type: SAVANNA
+    mode: action
+    action: moveitems
+    subtitle: ["{t:trader-sub-item-mover}"]
   bartender:
     name: "{t:trader-preset-bartender}"
     entity: VILLAGER

@@ -1,0 +1,75 @@
+# ============================================================================
+#  IB Economy 1.5.8 — перенос вещей между Анархиями / moving items between Anarchies          (game/item-transfer.yml)
+# ============================================================================
+#  Для серверов, где Анархий несколько: 1, 2, 3 … 10. Игрок приходит к жителю «Перенос вещей», выбирает другую Анархию, складывает
+#  вещи в окно и платит рубины. Вещи ждут его там в /ibmail. Инвентари других плагинов (Multiverse-Inventories) не трогаются.
+#  ВСЁ ЭТО МОЖНО НАСТРОИТЬ МЫШКОЙ: /ibe editor → «Перенос вещей» — добавить карту, поставить цену, иконку, имя, жителя.
+#  Между картами списка maps вещи переносят туда и обратно. Поставили жителя — его карта появится в списке сама. Названия карт могут быть любыми.
+#  Карты нет в списке — на неё ничего не перенести.
+#
+#  For servers with several Anarchies: 1, 2, 3 … 10. A player comes to the villager "Moving items", picks another Anarchy, puts items
+#  into a window and pays rubies. The items wait there in /ibmail. Inventories of other plugins (Multiverse-Inventories) are not touched.
+#  ALL OF THIS CAN BE SET WITH THE MOUSE: /ibe editor → "Moving items" — add a map, set the price, icon, name, place the villager.
+#  Items are moved between the maps of the maps list, both ways. Place the villager — his map joins the list by itself. The maps may have any names.
+#  A map is not in the list — nothing can be moved to it.
+#
+#  Команда /moveitems · житель: /ibtrader create perenos item-mover · действие кнопки меню и голограммы: moveitems
+#  The command /moveitems · villager: /ibtrader create mover item-mover · the action of a menu button or a hologram: moveitems
+#  Сеть серверов: этот файл должен быть одинаковым на всех серверах. / A network: this file must be the same on every server.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: moveitems
+aliases: [itemmove]
+
+# Цена одного переноса, сколько бы вещей ни положили. У карты в списке maps может быть своя цена. 0 — бесплатно.
+# The price of one move, however many items are put in. A map in the maps list may have its own price. 0 — free.
+price: 50
+# "" — донатная валюта (рубины). / "" — the donation currency (rubies).
+currency: ""
+
+# Сколько переносов в день одному игроку; 0 — без предела. Право ibeconomy.moveitems.unlimited снимает предел.
+# How many moves a day one player has; 0 — no limit. The permission ibeconomy.moveitems.unlimited removes the limit.
+per-day: 3
+
+# Новая карта закрыта для переноса столько дней после даты opened (чтобы богатые со старых карт не стали там сильнее всех). 0 — открыта сразу.
+# A new map is closed for moves this many days after its opened date (so that the rich of old maps don't rule it). 0 — open at once.
+new-map-days: 0
+
+# После боя с игроком переносить нельзя столько секунд. 0 — можно всегда. / After a fight with a player no moves for this many seconds. 0 — always allowed.
+combat-seconds: 15
+
+# Сколько ячеек в окне для вещей, 1–45. / How many cells for items the window has, 1–45.
+slots: 45
+
+# Деньги вместе с вещами: кнопка в том же окне, рубины за это второй раз не берутся.
+# Money together with the items: a button in the same window, no rubies are taken for it a second time.
+money:
+  enabled: true
+  # Комиссия в казну, %. / The fee to the treasury, %.
+  fee-percent: 0
+  # Больше этой суммы за один перенос нельзя; 0 — без предела. / No more than this in one move; 0 — no limit.
+  max: 0
+
+# Что переносить нельзя. * — любые буквы: "*SHULKER_BOX" — шалкеры всех цветов. Чеки, монеты и всё, внутри чего лежат вещи,
+# не переносятся никогда. / What can't be moved. * — any letters: "*SHULKER_BOX" — shulkers of every colour. Banknotes, coins and
+# anything with items inside are never moved.
+blocked: ["*SHULKER_BOX", "*CHEST", BARREL, "*BUNDLE"]
+
+# Блоки приватов («Железный приват»…): false — нельзя, на новой карте приват крафтят или покупают заново; true — можно.
+# Уже поставленные приваты не переносятся никогда. / Private blocks ("Iron private block"…): false — can't be moved, a private is
+# crafted or bought anew on the new map; true — they can. Placed privates are never moved.
+private-blocks: false
+
+# Карты, между которыми можно переносить. Имя — группа из world-groups в config.yml. Впишите сюда только Анархии.
+#   anarchy2:
+#     price: 80               # своя цена; нет строки — общая цена сверху
+#     name: "&c&lАнархия 2"   # нет строки — имя карты из config.yml
+#     icon: TNT
+#     opened: "2026-12-28"    # когда карта открылась; нужно только для new-map-days
+#     enabled: false          # сюда переносить нельзя, а отсюда можно
+# The maps items can be moved between. The key is a group from world-groups in config.yml. Put only Anarchies here.
+# price — own price (no line — the common one above); name — no line — the map's name from config.yml; opened — when the map opened,
+# needed only for new-map-days; enabled: false — nothing can be moved here, but items can be taken from here.
+maps: {}

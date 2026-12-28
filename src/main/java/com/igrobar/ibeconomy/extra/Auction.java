@@ -586,8 +586,15 @@ public final class Auction extends Feature implements Listener {
             }
         });
         String mailName = this.config.getString("mail-command", "mail");
-        if (mailName != null && !mailName.isBlank()) {
-            list.add(new BaseCommand(this.plugin, mailName, this.config.getStringList("mail-aliases"), "ibeconomy.auction") {
+        List<String> mailAliases = new ArrayList<>(this.config.getStringList("mail-aliases"));
+        String own = this.ownMail();
+        if (mailName == null || mailName.isBlank()) {
+            mailName = own;
+        } else if (!own.isEmpty() && !own.equalsIgnoreCase(mailName) && mailAliases.stream().noneMatch(own::equalsIgnoreCase)) {
+            mailAliases.add(own);
+        }
+        if (!mailName.isBlank()) {
+            list.add(new BaseCommand(this.plugin, mailName, mailAliases, "ibeconomy.auction") {
                 @Override
                 protected void run(CommandSender sender, String label, String[] args) {
                     auction.mailCommand(sender, label, args);
@@ -603,6 +610,12 @@ public final class Auction extends Feature implements Listener {
             });
         }
         return list;
+    }
+
+    /** 1.5.8: команда почты, которую не занимает другой плагин; пусто — выключена. / The mail command no other plugin takes; empty — off. */
+    String ownMail() {
+        String own = this.plugin.getConfig().getString("auction.mail-own-command", "ibmail");
+        return own == null ? "" : own.trim().toLowerCase(Locale.ROOT);
     }
 
     List<String> complete(CommandSender sender, String[] args, boolean donate) {
@@ -1562,6 +1575,25 @@ public final class Auction extends Feature implements Listener {
         entry.reason = reason;
         entry.time = System.currentTimeMillis();
         this.letters.keep(owner + ":" + entry.id, entry); // база сети недоступна — письмо не пропадёт / not lost when the database is down
+    }
+
+    /** 1.5.8: много вещей сразу — одна запись файла вместо десятков. / Many items at once: the file is written once, not dozens of times. */
+    void addMails(UUID owner, String group, List<String> items, String from, String reason) {
+        if (this.network() != null) {
+            items.forEach(item -> this.addMail(owner, group, item, from, reason));
+            return;
+        }
+        for (String item : items) {
+            Mail entry = new Mail();
+            entry.id = this.newNumber();
+            entry.group = group;
+            entry.item = item;
+            entry.from = from;
+            entry.reason = reason;
+            entry.time = System.currentTimeMillis();
+            this.letters.fill(owner + ":" + entry.id, entry);
+        }
+        this.save();
     }
 
     /**

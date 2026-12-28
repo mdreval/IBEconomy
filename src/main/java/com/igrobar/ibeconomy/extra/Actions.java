@@ -22,7 +22,7 @@ public final class Actions {
             "orders", "market", "dmarket", "findshop", "myshops", "vote", "sellchest",
             "achievements", "collections", "contracts", "liveauction", "mystats", "topkills", "toponline", "clan", "clantop",
             "store", "ranks", "rankperks", "kits", "stickers", "buyer", "storage", "smith", "drinks", "tops", "helper", "rtp",
-            "loan", "lend", "coins", "banknote", "payrequest", "promo", "privats", "trade");
+            "loan", "lend", "coins", "banknote", "payrequest", "promo", "privats", "trade", "moveitems");
 
     /** 1.5.7: у этих действий есть окно (Windows). / These actions have a window (Windows). */
     private static final java.util.Set<String> WINDOWS = java.util.Set.of("exchange", "account", "lottery", "goals", "insurance", "referral", "mapmoney", "halloffame",
@@ -122,6 +122,7 @@ public final class Actions {
             case "bank" -> Material.GOLD_BLOCK;
             case "loan" -> Material.EMERALD;
             case "privats" -> Material.IRON_BLOCK;
+            case "moveitems" -> Material.OAK_CHEST_BOAT;
             case "trade" -> Material.CHEST;
             case "lend" -> Material.GOLD_INGOT;
             case "coins" -> Material.GOLD_NUGGET;
@@ -578,6 +579,13 @@ public final class Actions {
             case "stickers" -> extras.stickers().open(player);
             case "storage" -> extras.storages().open(player, 1);
             case "smith" -> extras.smith().open(player);
+            case "moveitems" -> { // moveitems, moveitems:anarchy2
+                if (player.hasPermission("ibeconomy.moveitems")) {
+                    extras.itemTransfer().open(player, rest);
+                } else {
+                    plugin.lang().send(player, "no-permission");
+                }
+            }
             case "helper" -> extras.helpers().open(player, rest); // helper — все, helper:miner — один / helper — all of them, helper:miner — one
             case "tops" -> { // tops, tops:kills, tops:kills:week
                 String[] parts = rest == null ? new String[0] : rest.toLowerCase(java.util.Locale.ROOT).split(":");
@@ -620,7 +628,7 @@ public final class Actions {
             case "topkills" -> feature(plugin, player, extras.activityTops(), rest.isBlank() ? new String[0] : new String[] {rest});
             case "toponline" -> extras.activityTops().show(player, "online", rest);
             case "mail" -> {
-                if (extras.auction().enabled()) {
+                if (extras.auction().enabled() || extras.itemTransfer().enabled()) { // 1.5.8: перенесённые вещи ждут в почте и без аукциона / moved items wait in the mail even without the auction
                     extras.auction().mailbox(player);
                 } else {
                     plugin.lang().send(player, "feature-disabled");

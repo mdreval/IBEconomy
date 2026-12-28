@@ -362,7 +362,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 49;
+    private static final int CONFIG_VERSION = 50;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1362,6 +1362,14 @@ public final class IBEconomy extends JavaPlugin {
                 }
                 if (com.igrobar.ibeconomy.config.ConfigUpgrade.clockItems(configFile)) {
                     this.getLogger().info("config.yml: menu-items: the menu item is a clock now, players can move it and hide it with Q.");
+                }
+            }
+            if (version < 50) {
+                // 1.5.8: своя команда почты /ibmail: /mail часто занимают CMI и EssentialsX / our own mail command /ibmail: /mail is often taken by CMI and EssentialsX
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    if (com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "auction", "mail-own-command", "  disabled-maps:")) {
+                        this.getLogger().info("config.yml was updated for 1.5.8: auction.mail-own-command: ibmail — /ibmail always opens our mail.");
+                    }
                 }
             }
             if (version < 49) {

@@ -196,7 +196,7 @@ Shared jobs (taxes, lottery, wipe) are done by another server.
 4. Essayez à la main, deux minutes suffisent :
    - sur Anarchie : `/eco give VotreNom 100`, allez au hub, `/balance dollars` montre cet argent ;
    - sur Anarchie, mettez un lot avec `/ah sell 10`, au hub ouvrez `/ah anarchy` : le lot est là ;
-   - achetez-le au hub avec un deuxième joueur et allez sur Anarchie avec lui : l'objet attend dans `/mail`.
+   - achetez-le au hub avec un deuxième joueur et allez sur Anarchie avec lui : l'objet attend dans `/ibmail`.
 
 <a id="hub"></a>
 ## 8. Le hub sur son propre serveur
@@ -224,7 +224,7 @@ Les hologrammes du hub pour des cartes d'autres serveurs se posent comme d'habit
 | Commun à tout le réseau | Propre à chaque serveur |
 |---|---|
 | Soldes, trésor, historique, classements | Réglages et fichiers |
-| Enchères, courrier `/mail`, colis, historique des prix | Blocs de protection, régions de maisons |
+| Enchères, courrier `/ibmail`, colis, historique des prix | Blocs de protection, régions de maisons |
 | Commandes d'achat `/orders` | Boutiques à panneaux et coffres |
 | Contrats et enchère en direct | Coffres de vente |
 | Prix du marché, prix variables de `/sell` et des menus | Marchands (PNJ) et leur stock |

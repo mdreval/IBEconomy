@@ -81,6 +81,7 @@ final class Works {
             case "shop" -> x.shop().namedSection(first) != null || x.shop().shopFor(group) != null || !money(plugin, group); // в хабе спросит карту / the hub asks for a map
             case "storage" -> x.storages().opensOn(player, group);
             case "smith" -> x.smith().opensOn(player, group);
+            case "moveitems" -> x.itemTransfer().listed(group);
             case "drinks" -> x.drinks().opensOn(player, group);
             case "bounty" -> x.bounties().opensOn(player, group);
             case "buyer" -> x.buyer().opensOn(player, group) && money(plugin, group);

@@ -850,6 +850,8 @@ public final class DonationShop extends Feature implements Listener {
      * Ключи и наборы из хаба: выбрать карту, куда придёт товар. На карте с магазином и на сервере с одной картой — сразу он.
      * Keys and sets from the hub: choose the map the goods go to. On a map with a shop, or with a single map — that shop at once.
      */
+    static final String CHOOSE_FRAME = "LIME_STAINED_GLASS_PANE";
+
     private void maps(Player player, List<String> only) {
         String here = this.plugin.service().groupOf(player.getUniqueId());
         List<String> all = only != null ? only : this.shopFor(here) != null ? List.of(here) : this.realMaps().stream().filter(group -> this.shopFor(group) != null)
@@ -866,11 +868,16 @@ public final class DonationShop extends Feature implements Listener {
         all.forEach(group -> families.computeIfAbsent(only != null ? group : PrivatWindow.family(group), key -> new ArrayList<>()).add(group));
         List<List<String>> shown = families.values().stream().limit(28).toList();
         int rows = Math.max(3, Math.min(6, (shown.size() + 6) / 7 + 2));
-        YamlConfiguration look = new YamlConfiguration();
-        look.set("shop.frame", "LIME_STAINED_GLASS_PANE");
-        Menu menu = new Menu(rows, this.plugin.lang().get(player, "shop-maps-title"));
+        // 1.5.8: свой вид окна — раздел choose; не записан — прежняя салатовая рамка / the window's own look is the choose section; not written — the former lime frame
+        ConfigurationSection choose = this.shop.getConfigurationSection("choose");
+        ConfigurationSection look = PrivatWindow.look(choose);
+        if (choose == null || !choose.isSet("frame")) {
+            look.set("shop.frame", CHOOSE_FRAME);
+        }
+        String own = choose == null ? "" : choose.getString("title", "");
+        Menu menu = new Menu(rows, PrivatWindow.tint(own == null || own.isBlank() ? this.plugin.lang().get(player, "shop-maps-title") : Menu.fit(this.localize(own, player)), choose == null ? "" : choose.getString("title-color", "")));
         Map<List<String>, Integer> places = PrivatWindow.places(shown, one -> -1, rows, true);
-        PrivatWindow.decorate(menu, look, rows, new java.util.HashSet<>(places.values()));
+        PrivatWindow.decorate(this.plugin, player, menu, look, rows, new java.util.HashSet<>(places.values()));
         places.forEach((one, slot) -> {
             String name = Text.strip(Text.color(this.plugin.groupDisplayName(one.get(0), player)));
             name = one.size() > 1 ? PrivatWindow.familyTitle(name) : name;
@@ -957,7 +964,8 @@ public final class DonationShop extends Feature implements Listener {
         }
         // hide-locked: true — товары без права не показываются / items the player can't buy are not shown
         boolean hideLocked = shop.section().getBoolean("hide-locked", false);
-        Menu menu = new Menu(rows, this.localize(title, player).replace("%map%", Text.color(mapName)));
+        java.util.Set<Integer> used = new java.util.HashSet<>();
+        Menu menu = new Menu(rows, PrivatWindow.tint(this.localize(title, player).replace("%map%", Text.color(mapName)), shop.section().getString("title-color", "")));
         for (Offer offer : offers) {
             boolean locked = !offer.permission().isBlank() && !player.hasPermission(offer.permission());
             if (locked && hideLocked) {
@@ -1022,7 +1030,9 @@ public final class DonationShop extends Feature implements Listener {
                     this.buy(click.player(), shop, offer, price);
                 }
             });
+            used.add(offer.slot());
         }
+        PrivatWindow.decorate(this.plugin, player, menu, PrivatWindow.look(shop.section()), rows, used);
         menu.open(player);
     }
 

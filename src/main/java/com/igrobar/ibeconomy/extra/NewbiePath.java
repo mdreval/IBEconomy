@@ -22,6 +22,7 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -530,18 +531,59 @@ public final class NewbiePath extends Feature implements Listener {
         menu.set(4, Menu.item(state.done.contains(FINISH) ? Material.ENDER_CHEST : Material.CHEST, this.plugin.lang().get(player, "nw-prize"),
                 List.of(this.plugin.lang().get(player, state.done.contains(SKIPPED) ? "nw-prize-lost" : state.done.contains(FINISH) ? "nw-prize-done" : "nw-prize-lore", "%reward%", this.prize(player, path.money(), path.currency(), path.commands())).split("\n"))), null);
         if (!here) {
-            boolean go = !path.go().isBlank();
-            menu.set(49, Menu.item(Material.ENDER_PEARL, this.plugin.lang().get(player, "nw-go"), List.of(this.plugin.lang().get(player, "nw-go-lore").split("\n"))), click -> {
+            String map = Text.strip(this.words(player, path.name(), 0));
+            menu.set(49, Menu.item(Material.ENDER_PEARL, this.plugin.lang().get(player, "nw-go"), List.of(this.plugin.lang().get(player, "nw-go-lore", "%map%", map).split("\n"))), click -> {
                 click.player().closeInventory();
-                if (go) {
-                    Actions.run(this.plugin, click.player(), path.go());
-                } else {
-                    this.plugin.extras().mainMenu().open(click.player(), false); // меню хаба: там кнопки карт / the hub menu has the map buttons
-                }
+                this.travel(click.player(), path);
             });
         }
         menu.open(player);
     }
+
+    /** Кнопка «На эту карту»: своё действие (go), иначе карта самого пути. / The "To this map" button: its own action (go), otherwise the map of the path itself. */
+    private void travel(Player player, Path path) {
+        if (!path.go().isBlank()) {
+            Actions.run(this.plugin, player, path.go());
+            return;
+        }
+        World to = this.place(path);
+        CustomMenus menus = this.plugin.extras().customMenus();
+        if (to != null) {
+            // из хаба сразу, с другой карты — постоять 5 секунд: не сбежать из боя / from the hub at once, from another map stand still for 5 seconds: no escape from a fight
+            boolean hub = player.getWorld().getName().equalsIgnoreCase(this.plugin.getConfig().getString("menu.hub-world", "hub"));
+            Actions.goWorld(this.plugin, player, to.getName() + (hub ? "" : " 5"));
+        } else if (menus.enabled() && menus.exists("hub")) {
+            menus.open(player, "hub", true, false); // карта на другом сервере: в меню хаба её кнопка / the map is on another server: its button is in the hub menu
+        } else {
+            this.plugin.extras().mainMenu().open(player, false);
+        }
+    }
+
+    /**
+     * 1.5.8: куда отправить новичка: первая карта пути, которая есть на сервере. В её группе миров — хаб или лобби, нет их — обычный мир.
+     * 1.5.8: where to send the newcomer: the first map of the path this server has. In its world group — a hub or a lobby, without them — a normal world.
+     */
+    private World place(Path path) {
+        var groups = this.plugin.service().groups();
+        for (String entry : path.maps()) {
+            String name = entry.trim();
+            String group = groups.resolve(name);
+            boolean whole = group != null && (group.equalsIgnoreCase(name) || group.equalsIgnoreCase(name + "_group"));
+            List<World> worlds = new ArrayList<>();
+            for (String world : whole ? groups.worlds(group) : List.of(name)) {
+                Bukkit.getWorlds().stream().filter(one -> one.getName().equalsIgnoreCase(world.trim())).findFirst().ifPresent(worlds::add);
+            }
+            World normal = worlds.stream().filter(one -> LOBBY.matcher(one.getName()).find()).min(java.util.Comparator.comparing(one -> one.getEnvironment() != World.Environment.NORMAL))
+                    .orElse(worlds.stream().filter(one -> one.getEnvironment() == World.Environment.NORMAL).findFirst().orElse(worlds.isEmpty() ? null : worlds.get(0)));
+            if (normal != null) {
+                return normal;
+            }
+        }
+        return null;
+    }
+
+    /** Anarchy_Hub, anarchyLobby, survival_spawn, lobby2. */
+    private static final java.util.regex.Pattern LOBBY = java.util.regex.Pattern.compile("(?i)(?:^|[^a-z])(?:hub|lobby|spawn)|(?-i:Hub|Lobby|Spawn)|(?i:hub|lobby|spawn)\\d*$");
 
     private void skip(Player player, Path path, Step step) {
         UUID uuid = player.getUniqueId();

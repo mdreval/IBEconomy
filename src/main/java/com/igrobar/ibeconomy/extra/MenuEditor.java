@@ -45,6 +45,7 @@ final class MenuEditor {
         this.cards = new YamlCards(plugin, editor, placed);
         this.shops = new ShopEditor(plugin, editor, placed, this.cards);
         this.cards.shops = this.shops;
+        this.cards.moves = new MoveEditor(plugin, editor, placed, this.cards);
     }
 
     private String text(Player player, String key, Object... values) {
@@ -69,6 +70,15 @@ final class MenuEditor {
                 map.put(file.getName().substring(0, file.getName().length() - 4).toLowerCase(Locale.ROOT), prefix + file.getName());
             }
         }
+    }
+
+    /** 1.5.8: «Перенос вещей». / "Moving items". */
+    void moves(Player player) {
+        this.cards.moves.open(player);
+    }
+
+    void movesFrom(Player player) {
+        this.cards.moves.here(player);
     }
 
     void menus(Player player, int page) {
@@ -250,7 +260,19 @@ final class MenuEditor {
             if (here == null) {
                 boolean edge = slot < 9 || slot >= size - 9 || slot % 9 == 0 || slot % 9 == 8;
                 String glass = edge && !frame.isBlank() ? frame : fill;
-                menu.set(cell, glass.isBlank() ? null : Menu.item(Menu.material(glass, Material.GRAY_STAINED_GLASS_PANE), this.text(player, "me-empty"), this.placed.lines(player, "me-empty-lore")), click -> {
+                ItemStack pane = glass.isBlank() ? null : Menu.item(Menu.material(glass, Material.GRAY_STAINED_GLASS_PANE), this.text(player, "me-empty"), this.placed.lines(player, "me-empty-lore"));
+                List<String> words = CustomMenus.strings(yaml, edge && !frame.isBlank() ? "frame-lore" : "fill-lore");
+                if (pane != null && !words.isEmpty()) {
+                    // надпись видна и здесь, под ней — что делает клик / the text is seen here too, below it — what a click does
+                    pane = custom.pane(player, pane.getType(), words);
+                    var meta = pane.getItemMeta();
+                    List<String> lore = meta.hasLore() && meta.getLore() != null ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                    lore.add(Text.color("&8――――――――――"));
+                    lore.addAll(this.placed.lines(player, "me-empty-lore"));
+                    meta.setLore(lore);
+                    pane.setItemMeta(meta);
+                }
+                menu.set(cell, pane, click -> {
                     if (this.moving.get(click.player().getUniqueId()) != null) {
                         this.drop(click.player(), file, slot, size, again);
                     } else {

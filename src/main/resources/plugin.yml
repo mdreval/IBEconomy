@@ -211,6 +211,12 @@ permissions:
   ibeconomy.storage:
     description: /storage — the personal storage (1.5.4)
     default: true
+  ibeconomy.moveitems:
+    description: /moveitems — move items to another Anarchy for rubies (1.5.8)
+    default: true
+  ibeconomy.moveitems.unlimited:
+    description: no daily limit of moves in /moveitems (1.5.8)
+    default: false
   ibeconomy.smith:
     description: /smith — repair and enchant (1.5.4)
     default: true
@@ -415,7 +421,7 @@ permissions:
     description: Daily reward multiplier from config.yml (daily.multipliers)
     default: false
   ibeconomy.auction:
-    description: /ah (/auction) — the players' auction and /mail parcels
+    description: /ah (/auction) — the players' auction and /ibmail parcels
     default: true
   ibeconomy.dmarket:
     description: /dmarket — the donation market, items for rubies

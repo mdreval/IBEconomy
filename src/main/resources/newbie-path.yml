@@ -21,7 +21,8 @@
 #    icon    — значок; open — что откроет кнопка (действие, как в меню: jobs, auction, open:shop…), пусто — кнопки нет
 #    reward  — money, currency (пусто — основная), commands (%player% — ник)
 #  Функция шага выключена на сервере (нет аукциона, нет лесопилки) — шаг пропускается сам. Уже сделанное раньше засчитывается сразу.
-#  maps — группа из world-groups или мир: ВПИШИТЕ СВОИ. go — действие кнопки «Перейти на эту карту» в окне (world:anarchy_hub…), пусто — меню.
+#  maps — группа из world-groups или мир: ВПИШИТЕ СВОИ. go — действие кнопки «Перейти на эту карту» в окне (world:anarchy_hub…);
+#  пусто — само: на первую карту из maps, в её хаб или лобби, а нет их — в обычный мир.
 #  Плейсхолдеры: %ibeco_path% — текущий шаг, %ibeco_path_step% — 3/9.
 #
 #  A new player joins for the first time — the plugin leads them: a step in the chat ("Place your first private"), a hint and an Open button.
@@ -36,7 +37,8 @@
 #  A STEP: any id, the steps go from top to bottom. type — what to do (the list above); target — how many times; filter — what exactly
 #  (DIAMOND, ZOMBIE, common…); name, hint — texts, {target} — the number, {t:key} — a text from lang, or just your own text; icon; open — what the
 #  button opens (an action as in menus); reward — money, currency, commands (%player% — the name). A step whose feature is off is skipped.
-#  maps — a group from world-groups or a world: PUT YOURS. go — the action of the "Go to this map" button, empty — the menu.
+#  maps — a group from world-groups or a world: PUT YOURS. go — the action of the "Go to this map" button (world:anarchy_hub…);
+#  empty — by itself: the first map of maps, its hub or lobby, without them its normal world.
 #
 #  После правки / after editing: /ibe reload
 # ----------------------------------------------------------------------------

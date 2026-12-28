@@ -41,6 +41,7 @@
 | **54. [所有全息图及其命令](#all-holograms)** | **55. [所有命令及示例](#command-examples)** · **56. [所有权限：谁拥有什么](#all-permissions)** | **57. [占位符和标签：写在哪里](#where-placeholders)** |
 | **58. [1.5.4 新内容：商店、特权、伐木场、收购商、仓库](#v154)** | **59. [TAB、CMI 和 LuckPerms：该写在哪里](#tab-cmi-lp)** | **60. [1.5.4：全部命令、权限、占位符、动作和村民](#v154-lists)** |
 | **61. [新手之路](#newbie-path)** | [用鼠标编辑菜单和第 9 格的时钟](#editor-menus) · [用窗口代替命令](#windows) · [用鼠标编辑捐赠商店和领地方块商店](#editor-shops) · [用鼠标编辑任务、职业、特权和奖励](#editor-rewards) | [多个一样的大厅：复制地图](#editor-copy) · [搜索设置](#editor-search) · [修改房子、矿场或锯木场的大小](#editor-resize) |
+| **62. [在无政府地图之间转移物品](#item-transfer)** | [示例：4 张无政府地图，从头到尾](#item-transfer-example) · [插件的金斧：怎么拿](#golden-axe) | |
 
 > [!TIP]
 > 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
@@ -92,7 +93,7 @@
 <a id="network"></a>
 ### 群组服（BungeeCord、Velocity）
 
-单台服务器在这里什么都不需要。如果地图位于不同的服务器（大厅一台、无政府另一台），金钱、拍卖行、`/mail`、求购单、合同、实时拍卖、市场价格、礼物和奖品都可以通过一个 MySQL 数据库共享。玩家可在大厅查看任意地图的拍卖行和合同、购买和出价；物品会在它自己的地图上等待。
+单台服务器在这里什么都不需要。如果地图位于不同的服务器（大厅一台、无政府另一台），金钱、拍卖行、`/ibmail`、求购单、合同、实时拍卖、市场价格、礼物和奖品都可以通过一个 MySQL 数据库共享。玩家可在大厅查看任意地图的拍卖行和合同、购买和出价；物品会在它自己的地图上等待。
 
 **[一步一步的详细网络指南](NETWORK.zh.md)**：从哪里获得 MySQL、每台服务器写什么（大厅、无政府和生存的现成示例）、如何迁移旧数据、如何检查以及各种错误的含义。
 
@@ -194,6 +195,8 @@ points:
 ```
 
 然后 `/ibe reload`。请在玩家到来前决定：分开的地图上已赚的钱合并后不会相加，改名的地图会从空余额开始。公会没有单独的设置，它跟随 `world-groups`。`per-world-group: false` 的货币（红宝石）本来就是全服共用。
+
+**把物品从一张无政府地图带到另一张（1.5.8）。** 玩家可以在村民处用红宝石转移： [转移物品](#item-transfer) · [示例：4 张无政府地图，从头到尾](#item-transfer-example).
 
 <a id="map-limits"></a>
 ### 大厅和关闭的地图：什么在哪里生效
@@ -522,7 +525,7 @@ daily:
 
 | 方式 | 做法 |
 |---|---|
-| `/ibmine wand` | 金斧：左键 —— 角 1，右键 —— 角 2 |
+| `/ibmine wand` | 插件的[金斧](#golden-axe)：左键 —— 角 1，右键 —— 角 2 |
 | WorldEdit `//wand` | 自动使用其选区 |
 | `/ibmine pos1` / `pos2` | 你注视的方块 |
 
@@ -674,7 +677,7 @@ top-rewards:
 | `/privat effects` | 隐身、抗性（红宝石）、急迫、速度、再生、夜视（金钱）—— 在领地内持续 1 小时 |
 | `/privat add\|remove <玩家>` | 成员 |
 | `/phome [n]` · `/privat sethome` | 传送到自己的领地（原地不动 5 秒）。传送到领地方块旁边，在地下也会到同一个房间（1.5.7）。`/privat sethome` — 自己的传送点 |
-| `/privat shop` | 购买领地方块，例如在无政府大厅；从大厅购买：先选择地图，方块在该地图的 `/mail` 中等待 |
+| `/privat shop` | 购买领地方块，例如在无政府大厅；从大厅购买：先选择地图，方块在该地图的 `/ibmail` 中等待 |
 | `/privat give <玩家> <类型>` | 管理员：发放领地方块 |
 
 <p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>领地商店 · 领地菜单 · 标签行 · 对公会开放 · 防突袭</sub></p>
@@ -720,7 +723,7 @@ private-blocks:
 
 > 需要 **WorldGuard 7**（用 WorldEdit 选区）。
 
-**用鼠标更简单（1.5.6）：** 用斧头标记房屋，在编辑器中选择价格，无需 WorldGuard 命令。[一步一步来](#editor-realty)
+**用鼠标更简单（1.5.6）：** 用[插件的金斧](#golden-axe)标记房屋，在编辑器中选择价格，无需 WorldGuard 命令。[一步一步来](#editor-realty)
 
 用所在地图的金钱出售或出租现成区域（房屋）：
 
@@ -1105,7 +1108,7 @@ subscriptions:
 
 右键打开菜单：`top` 全息图打开排行榜，`lottery` — 买彩票，`daily` — 领取奖励。任意全息图：`/ibholo set <名称> click <动作>`；单独的按钮：`/ibholo create button <动作>`。排行榜会打开它所显示地图的排行榜（大厅里的无政府榜单打开无政府排行榜）。点击兑换、目标、彩票、保险和悬赏时，还会在聊天中发送按钮，把命令填入聊天栏 —— `/exchange rubies dollars `、`/goal give fountain `、`/lottery buy 1`、`/insurance buy 7`、`/bounty set ` —— 玩家补全后按回车。
 
-动作：`bank`、`top`、`history`、`shop[:<map|shop>]`、`pay`、`daily`、`lottery`、`goals`、`realty[:<region>]`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`、`account`、`insurance`、`referral`、`loan`、`lend`、`coins`、`banknote`、`payrequest`、`promo`、`trade`、`privats`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
+动作：`bank`、`top`、`history`、`shop[:<map|shop>]`、`pay`、`daily`、`lottery`、`goals`、`realty[:<region>]`、`privat-shop`、`exchange`、`toprewards`、`bounty`、`sell`、`halloffame`、`mapmoney`, `moveitems`、`account`、`insurance`、`referral`、`loan`、`lend`、`coins`、`banknote`、`payrequest`、`promo`、`trade`、`privats`、`trader:<id>`、`case:<id>[:<地图>]`、`casino`、`casino:<游戏>[:<地图>]`、`command:<玩家命令>`、`console:<含 %player% 的控制台命令>`。其他插件的 NPC 也能用同样的动作打开菜单：`ibe open %player% <动作>`。
 
 > [!NOTE]
 > 基岩版（Geyser）玩家可能无法点击全息图 —— 在旁边放一个[商人](#traders)作为备用。
@@ -1790,9 +1793,9 @@ auction:
 <a id="mail"></a>
 ### 邮箱和包裹
 
-`/mail`（也可 `/parcels`）— 邮箱。放不下的购买物、下架和过期的拍品、赢得的竞拍和包裹都会到这里。每件物品属于一张地图：只能在那里领取（在大厅可以看到它在哪等待）。点击 — 领取，漏斗 — 全部领取，便条用右键丢弃。进入服务器时玩家会看到有几件物品在等待。
+`/ibmail`（也可 `/mail`, `/parcels`）— 邮箱。放不下的购买物、下架和过期的拍品、赢得的竞拍和包裹都会到这里。每件物品属于一张地图：只能在那里领取（在大厅可以看到它在哪等待）。点击 — 领取，漏斗 — 全部领取，便条用右键丢弃。进入服务器时玩家会看到有几件物品在等待。
 
-`/mail send <玩家> [便条]` — 在你所在的地图把手中物品寄给某个玩家（离线也可以）。`parcels: false` 关闭包裹。
+`/ibmail send <玩家> [便条]` — 在你所在的地图把手中物品寄给某个玩家（离线也可以）。`parcels: false` 关闭包裹。
 
 <a id="auction-admin"></a>
 ### 管理、全息图和 NPC
@@ -1807,7 +1810,7 @@ auction:
 - **按钮 / NPC / 其他插件：** 动作 `auction`（市场）或 `mail`（邮箱）：`/ibholo create button auction`、`/ibtrader set <id> action auction`、`/ibe open %player% mail`。
 - 拍品和邮箱保存在 `auction-data.yml`；资金记录为 `AUCTION_BUY`、`AUCTION_SELL`、`AUCTION_BID`、`AUCTION_REFUND`、`AUCTION_FEE`。
 
-权限：`ibeconomy.auction`（所有人）— `/ah` 和 `/mail`；`ibeconomy.auction.admin`（op）— `/ah admin`。
+权限：`ibeconomy.auction`（所有人）— `/ah` 和 `/ibmail`；`ibeconomy.auction.admin`（op）— `/ah admin`。
 
 | 占位符 | 值 |
 |---|---|
@@ -2835,13 +2838,14 @@ world-groups:
 | 修改全息图（1.5.6） | 所有按钮一览：[全息图卡片](#editor-holo), [自定义行和样式](#editor-lines), [现成做法](#editor-recipes) |
 | 修改村民（1.5.6） | 所有按钮一览：[村民卡片](#editor-villager) |
 | 地图上的箱子与放置箱子（1.5.6） | 看着箱子或任意方块，打开“放置箱子”，Shift+左键 —— 方块变成抽奖箱，名称自动生成：`donate-1`。在已放置列表中：传送、换成另一种箱子、使用哪张地图的金钱、移动到另一个方块、移除。权限 `ibeconomy.case.admin` |
-| 矿场和伐木场（1.5.6） | 领取斧头，标记两个角，“新矿场” → 现成配方、你的建筑副本或伐木场，Shift+左键。之后用点击操作：立即刷新、计时、挖掘百分比、矿石及占比（点击背包中的方块即可添加）、删除。权限 `ibeconomy.mine.admin` |
-| 房产（1.5.6） | 用斧头标记两个角，选择出售或出租、价格和货币。所有房屋的列表，带传送、所有者、价格和优先级：[一步一步来](#editor-realty) |
+| 矿场和伐木场（1.5.6） | 领取[插件的金斧](#golden-axe)，标记两个角，“新矿场” → 现成配方、你的建筑副本或伐木场，Shift+左键。之后用点击操作：立即刷新、计时、挖掘百分比、矿石及占比（点击背包中的方块即可添加）、删除。权限 `ibeconomy.mine.admin` |
+| 房产（1.5.6） | 用[插件的金斧](#golden-axe)标记两个角，选择出售或出租、价格和货币。所有房屋的列表，带传送、所有者、价格和优先级：[一步一步来](#editor-realty) |
 | 复制地图到这里（1.5.7） | 多个一样的大厅：一个大厅里的所有东西，一键出现在另一个大厅，换服务器也行——[逐步说明](#editor-copy) |
+| 转移物品（1.5.8） | 玩家用红宝石把物品带到另一张无政府地图。在这里添加地图、设置价格、放置村民 — [逐步说明](#item-transfer) |
 | 菜单（1.5.7） | 地图菜单和第 9 格的时钟：移动按钮，改图标、名称和动作，添加自己的——[逐步说明](#editor-menus) |
 | 任务、职业、奖励（1.5.7） | 任务、职业、特权、排行奖励和新手之路——[逐步说明](#editor-rewards) |
 | 搜索设置（1.5.7） | 输入一个词，看到所有相关设置，点击即可修改——[详情](#editor-search) |
-| 更改大小（1.5.7） | 用斧头为已有的房子、矿场或锯木场标记新角点——[逐步说明](#editor-resize) |
+| 更改大小（1.5.7） | 用[插件的金斧](#golden-axe)为已有的房子、矿场或锯木场标记新角点——[逐步说明](#editor-resize) |
 | 附近有什么（1.5.6） | 你周围 15、30、60 或 120 格内的一切都在一个列表中：全息图、商人、雕像、箱子、矿场。点击打开需要的 |
 | 撤销（1.5.6） | 顶部的时钟可恢复被删除、移动、修改或放置的内容，无论用鼠标还是命令。最多 30 步，每位管理员有自己的列表，保留到服务器重启。删除后聊天中还有 [↩ 恢复] 按钮，等同于 `/ibe editor undo`。不会恢复：被新矿场替换的方块和商店商品的修改。凡是右键会移除内容的地方（副标题、价格、权限、全息图上方的物品），再次右键即可恢复 |
 | 礼包 | 点击背包中的物品，会连同附魔和名称加入礼包，物品仍归你。在礼包物品上：点击 +1，右键 −1，Shift+点击 输入数字，Shift+右键 移除。也可复制整个背包（含盔甲）。设置价格、冷却、权限、「加入时发放」、「每个地图单独计算」 |
@@ -2909,7 +2913,7 @@ world-groups:
 
 | 分类 | 里面有什么 |
 |---|---|
-| 金钱与银行 | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
+| 金钱与银行 | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `moveitems` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
 | 商店 | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `privats` · `stickers` · `smith` · `drinks` · `realty` |
 | 拍卖与交易所 | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` · `trade` |
 | 排行与统计 | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
@@ -2926,7 +2930,7 @@ world-groups:
 | 分类 | 里面有什么 |
 |---|---|
 | 有商品的商店 | 矿石收购商 `ore-buyer` · 农夫 `farmer` · 渔夫 `fisher` · 猎人 `hunter` · 伐木工 `lumberjack` · 铁匠 `blacksmith` · 建筑商 `builder` · 家居用品 `home-goods` |
-| 打开菜单 | 银行家 `banker` · 兑换商 `exchanger` · 房产经纪 `realtor` · 领地方块 `privat-seller` · 彩票 `lottery` · 荷官 `croupier` · 硬币商人 `coin-merchant` · 拍卖师 `auctioneer` · 邮差 `postman` · 向导 `guide` · 战队 `clan-keeper` · 特权 `rank-seller` · 任务 `quest-giver` · 赛季通行证 `pass-keeper` · 传令官 `event-herald` · 捐赠商店 `shop-clerk` · 箱子守护者 `case-keeper` · 收购商 `buyer` · 资源收购商 `resource-buyer` · 仓库管理员 `storekeeper` · 铁匠 `enchanter-smith` · 酒保 `bartender` · 赏金猎人 `bounty-hunter` · 保险员 `insurance-agent` · 每日礼物 `daily-gift` |
+| 打开菜单 | 银行家 `banker` · 兑换商 `exchanger` · 房产经纪 `realtor` · 领地方块 `privat-seller` · 彩票 `lottery` · 荷官 `croupier` · 硬币商人 `coin-merchant` · 拍卖师 `auctioneer` · 邮差 `postman` · 向导 `guide` · 战队 `clan-keeper` · 特权 `rank-seller` · 转移物品 `item-mover`（1.5.8） · 任务 `quest-giver` · 赛季通行证 `pass-keeper` · 传令官 `event-herald` · 捐赠商店 `shop-clerk` · 箱子守护者 `case-keeper` · 收购商 `buyer` · 资源收购商 `resource-buyer` · 仓库管理员 `storekeeper` · 铁匠 `enchanter-smith` · 酒保 `bartender` · 赏金猎人 `bounty-hunter` · 保险员 `insurance-agent` · 每日礼物 `daily-gift` |
 | 发布任务 | 矿工格列布 `quest-miner` · 护林员叶菲姆 `quest-forester` · 农妇玛尔法 `quest-farmer` · 渔夫纳扎尔 `quest-fisher` · 猎人扎哈尔 `quest-hunter` |
 | 招募职业 | 职业介绍所 `job-center` · 护林员 `job-woodcutter` · 矿场工头 `job-miner` · 农场主 `job-farmer` · 猎场看守 `job-hunter` · 老渔夫 `job-fisher` · 工头 `job-builder` · 挖掘大师 `job-terraformer` · 锻造大师 `job-weaponsmith` · 老法师 `job-enchanter` |
 
@@ -3008,7 +3012,7 @@ world-groups:
 - **并排三个时长榜。** 放置 `online-top-day`、`online-top-week` 和 `online-top-all`。
 - **三个击杀排行并排（1.5.7）。** 放置 `kills-top-day`、`kills-top-week` 和 `kills-top-all`。
 - **第二个一样的大厅（1.5.7）。** 进入它 → “复制地图到这里” → 第一个大厅 → Shift+点击。[详情](#editor-copy)。
-- **矿场和旁边的收购商。** 斧头 → 两个角 → [矿场或伐木场] → 选配方，Shift+左键。站到需要牌子的位置：矿场卡片 → “放置全息图”。再站到矿场旁边：“放置商人” → “资源收购商”。玩家挖完当场出售。
+- **矿场和旁边的收购商。** [金斧](#golden-axe) → 两个角 → [矿场或伐木场] → 选配方，Shift+左键。站到需要牌子的位置：矿场卡片 → “放置全息图”。再站到矿场旁边：“放置商人” → “资源收购商”。玩家挖完当场出售。
 - **排行榜广场。** 放置 `top`、`kills-top`、`online-top`，中间放 `awards`：它显示前几名能得到什么。在每张卡片中 “朝向” → 需要的方向。然后 “放置排行雕像”：每块牌子前放一个领奖台。
 - **随机传送（RTP）区域。** 站在坑的上方或传送门旁，放置 `rtp`。它只是一块牌子：传送由你的 RTP 插件完成。
 - **在大厅显示其他地图的排行榜。** “放置全息图或按钮” → 顶部的地图 → 选择地图 → Shift+左键。全息图在大厅里，显示的是所选地图的金钱和排行榜。
@@ -3023,7 +3027,15 @@ world-groups:
 
 <p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="矿场和收购商；显示玩家自己等级的矿场与伐木场全息图" width="800"></a><br><sub>矿场和收购商；显示玩家自己等级的矿场与伐木场全息图</sub></p>
 
-1. `/ibe editor` → “矿场和伐木场” → “领取斧头”。左键方块标记一个角，右键标记对角。两个角构成一个长方体：中间的一切都会成为矿场。
+<a id="golden-axe"></a>
+> **插件的金斧——怎么拿。** 两种办法，斧头是同一把：
+>
+> - 最快：输入 `/ibmine wand`；
+> - 或用鼠标：`/ibe editor` → “矿场和伐木场” 或 “房产” → “领取插件的金斧”。
+>
+> 它的名字是 “标记斧 · IB Economy”。箱子里的普通木斧或金斧什么都标记不了：只有这一把能设角点。**左键** 点方块 — 角 1，**右键** — 角 2。WorldEdit 选区也可以。谁能领取：管理员（OP）；也可以授予命令权限 `ibeconomy.mine.admin` 和编辑器权限 `ibeconomy.admin`。想换外观 — `config.yml` 里的 `mines.wand-item`。
+
+1. `/ibe editor` → 领取[插件的金斧](#golden-axe)：用命令 `/ibmine wand`，或在这里 “矿场和伐木场” → “领取插件的金斧”。左键方块标记一个角，右键标记对角。两个角构成一个长方体：中间的一切都会成为矿场。
 2. 两个角都标记后，聊天会询问这里放什么：点击 [矿场或伐木场]。编辑器里也有同样的窗口：“新矿场”。
 3. 把鼠标移到配方上，查看里面有什么。**Shift+左键** 创建矿场，名称自动选择：`mine-1`。
 4. 矿场是手工建造的？选择复制：每个方块都会被记住，并原样恢复。
@@ -3051,7 +3063,7 @@ world-groups:
 <p align="center"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" alt="新的待售房屋和墙上的牌子" width="800"></a><br><sub>新的待售房屋和墙上的牌子</sub></p>
 
 1. 需要 WorldGuard 7 插件：它保护房屋，只允许买家在里面建造。
-2. 拿起斧头，标记房屋的两个对角。公寓从地板标到天花板；地块只需在地面标记两个角，然后把 “高度” 设为“从底到天空”。
+2. 拿起[插件的金斧](#golden-axe)（`/ibmine wand`），标记房屋的两个对角。公寓从地板标到天花板；地块只需在地面标记两个角，然后把 “高度” 设为“从底到天空”。
 3. 在聊天中点击 [房产]，或 `/ibe editor` → “创建房产”。
 4. 选择出售或出租。出租还要设置天数：价格是这些天的总价。
 5. 选择货币：美元、红宝石或你的其他货币。每种货币在这里有各自的价格，所以 10,000 美元不会变成 10,000 红宝石。
@@ -3085,7 +3097,7 @@ world-groups:
 
 房子加高了，或矿场挖宽了？不用删掉重建。
 
-1. `/ibe editor` → “房产” 或 “矿场和伐木场” → 选中房子或矿场 → “更改大小”。斧头已在你手中。
+1. `/ibe editor` → “房产” 或 “矿场和伐木场” → 选中房子或矿场 → “更改大小”。插件的金斧已在你手中。
 2. 标记两个**新的**对角：左键是第一个，右键是第二个。
 3. 聊天栏出现按钮 **[更改大小：…]**，点它，大小就改好了。在卡片里也行：Shift+左键点 “更改大小”。
 
@@ -3145,7 +3157,7 @@ world-groups:
 
 不用再打开 `menus/` 文件夹里的文件了。
 
-<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="编辑器中的无政府菜单" width="480"></a><br><sub>编辑器中的无政府菜单</sub></p>
+<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="编辑器中的大厅菜单、它的设置、标题颜色和空格填充" width="700"></a><br><sub>编辑器中的大厅菜单、它的设置、标题颜色和空格填充</sub></p>
 
 1. `/ibe editor` → “菜单”。所有菜单都在这里：`hub`、`anarchy`、`survival`、服务器选择和你自己的。点击——编辑，右键——以玩家身份打开。
 2. 菜单会**按玩家看到的样子**打开，直接在里面改：
@@ -3156,11 +3168,11 @@ world-groups:
 | 点击空格 | 在这里新建按钮 |
 | Shift+点击按钮，再点另一格 | 移动。那里已有按钮时两者互换 |
 | Shift+右键 | 从这一格移除按钮 |
-| “菜单本身” | 标题、行数、地图、边框、空格填充 |
+| “菜单本身” | 标题、行数、[此菜单在哪里打开](#menu-maps)、边框、空格填充 |
 | “以玩家身份查看” | 打开真正的菜单检查 |
 
 3. 按钮卡片里有：“名称”、“名称下的说明”、“图标”、“任意点击”、“权限”、“数量”、“发光”。要换图标，**点击窗口下方自己背包里的物品**。
-4. “任意点击” 是按钮的作用：插件所有动作的列表，都有说明。第一项是 “自定义命令”：可写任何插件的命令。
+4. “任意点击” 是按钮的作用：插件所有动作的列表，都有说明。第一项是 “自定义命令”：可写任何插件的命令。图标、名称和说明会随动作一起设置：[详细说明](#menu-buttons)。
 5. “新菜单”：用拉丁字母输入短名称，得到一个空菜单。用 `/ibmenus open <名称>` 打开，或用任何动作为 `open:<名称>` 的按钮、全息图、村民打开。
 
 **例子：传送按钮。** 点空格 → 点背包里的钻石剑 → “名称”：`&c竞技场` → “任意点击” → “自定义命令” → `warp pvp`。玩家点击后菜单自动关闭。
@@ -3173,14 +3185,93 @@ world-groups:
 - 自己菜单里带价格的商品（`shop:`）和条件（`requirement`）只能在文件里改。权限——`ibeconomy.menus.admin`。
 - **复制现成的菜单。** 输入新菜单名称后，选择“空菜单”或列表中的任意菜单。菜单里还有“从其他菜单复制”按钮：按钮、标题、行数和边框变得与那个相同，地图、命令和手持物品保持自己的。
 - **删除菜单。** 在列表中 Shift+右键可删除你自己添加的菜单。插件自带菜单（`hub`、`anarchy`、`survival`、服务器选择、`traders`、示例）只能编辑。
-- **点击选择地图。** “地图”一行显示服务器的所有地图：点击选择，再次点击移除。列表中没有的地图：“自定义”。
+- **点击选择地图。** “此菜单在哪里打开”一行显示服务器的所有地图：点击选择，再次点击移除。列表中没有的地图：“自定义”。
+
+<a id="menu-buttons"></a>
+#### 插件按钮自动带上图标、名称和说明（1.5.8）
+
+1. `/ibe editor` → “菜单” → 你的菜单 → 点击空格。
+2. “任意点击” → 选择按钮打开什么，例如 “加成”。
+3. 完成：按钮已有经验瓶图标、名称 “加成” 和说明，什么都不用写。
+
+<p align="center"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" alt="新按钮、由插件翻译的行，以及“使用插件外观”" width="700"></a><br><sub>新按钮、由插件翻译的行，以及“使用插件外观”</sub></p>
+
+**名称和说明有 10 种语言。** 中文客户端的玩家看到 `加成`，英文看到 `Boosters`，俄文看到 `Бустеры`。卡片会用“✔ 插件文本”标出这样的行。没有标记的行是你自己写的，所有人看到的都一样。
+
+**想自己改？** 在同一张卡片里随意修改：
+
+| 改什么 | 怎么改 |
+|---|---|
+| 图标 | 点击窗口下方自己背包里的任意物品 |
+| 名称 | “名称” → 在聊天中输入 |
+| 说明 | “名称下的说明” → 点击一行 → 在聊天中输入。长文本会自动分行 |
+
+- 自己写的文本，所有玩家看到的都一样，就是你写的那种语言。也想翻译它？在 `lang/zh.yml`（`my-pyramid: "金字塔站"`）、`lang/en.yml`（`my-pyramid: "Pyramid station"`）和其他语言文件中加入自己的键，执行 `/ibe reload`，然后在按钮的行里写 `{t:my-pyramid}`。
+- 给按钮换另一个动作时，只有插件设置的内容会变。你自己的名称、说明和图标保留。
+- 卡片底部的 **“使用插件外观”** 会重新设置插件的图标、名称和说明。以前手动命名的按钮也适用：打开按钮，点一下，它就支持所有语言。时钟（撤销）可以恢复原样。
+- 如果插件按钮以前打开的是别的内容（例如复制了无政府菜单，把工作改成加成），它会整体更换：图标和文本都变。
+- 对于 “自定义命令”，插件不知道名称：图标和名称请自己设置。
+
+**在菜单文件中** 这是两个标签。也可以手写，动作可以是列表中的任意一个：`bank`、`daily`、`case:common`、`store:survival:food`、`open:hub`。
+
+```yaml
+  boosters:
+    slot: 13
+    material: EXPERIENCE_BOTTLE
+    name: "&e{action-name:boosters}"
+    lore: ["{action-about:boosters}", "", "{t:look-open}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] boosters"]
+```
+
+`{action-name:动作}` 是名称，`{action-about:动作}` 是说明。
+
+<a id="menu-maps"></a>
+#### 菜单在哪些地图打开
+
+菜单 → “菜单本身” → “此菜单在哪里打开”。这个设置防止一张地图的菜单在另一张地图上打开。无政府菜单里有无政府的 RTP 和捐赠市场，在生存地图上用不着。
+
+| 选择了 | 在哪里打开 |
+|---|---|
+| 没有选地图 | 到处都能打开。不需要限制就保持这样 |
+| 无政府 | 只在无政府 |
+| 无政府和大厅 | 两处都可以 |
+
+- 在其他地图上，命令、时钟、按钮、全息图和村民都打不开这个菜单。玩家会在聊天中看到它在哪些地图可用。
+- **一个图标代表整个地图组**，来自 `config.yml` 的 `world-groups`：该地图的大厅、地图本身、它的下界和末地。只有不属于任何组的世界才单独选择。
+- 点击选择地图（变绿），再次点击移除。
+- **例子。** 你有给 Old 地图用的菜单 `old`：选择 Old。如果公共大厅的按钮也会打开它，就把大厅也选上。
+- 手中的时钟打开哪个菜单在别处设置：“菜单” → “手中的菜单物品”。
+
+<a id="menu-frame"></a>
+#### 边框、填充以及上面的文字（1.5.8）
+
+<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="在编辑器中装饰过的捐赠商店、特权和地图选择。这只是示例，你可以随意设计自己的" width="700"></a><br><sub>在编辑器中装饰过的捐赠商店、特权和地图选择。这只是示例，你可以随意设计自己的</sub></p>
+
+不用一格一格地放玻璃。菜单 → “菜单本身”：
+
+| 按钮 | 点击 | Shift+右键 |
+|---|---|---|
+| “标题颜色” | 从 16 种颜色或自定义中选择 | 恢复原来的 |
+| “边框”：窗口边缘的玻璃 | 从 16 种颜色中选择 | 移除 |
+| “空格填充”：所有没有按钮的格子上的玻璃 | 从 16 种颜色中选择 | 移除 |
+| “边框上的文字” | 逐行编辑 | — |
+| “空格上的文字” | 逐行编辑 | — |
+
+**例子：带文字的红色边框。** “边框” → “红色”。然后 “边框上的文字” → “新的一行” → 在聊天中输入 `&6&l我的服务器`，再点 “新的一行” → `&7每周五打折`。指向边框就能看到标题和下面的文字。
+
+- **“标题颜色”** 只改变颜色：文字和 10 种翻译保持不变。名称本身是 “标题”：点击并在聊天中输入，例如 `&4我的菜单`。自己写的名称所有人看到的都一样。
+- 第一行是标题，其余在下面，行数不限。长文本会自动分行。
+- 按钮留在原处：边框和填充只占空格。新按钮直接放在玻璃上。
+- 可以用任意物品代替玻璃：在颜色列表中点击自己背包里的物品。
+- 每个菜单都有自己的边框。捐赠商店、领地方块商店和大厅的“哪张地图？”窗口也有同样的设置；这些窗口使用商店列表和地图列表顶部的 “选择地图的窗口” 按钮。特权窗口中是底部的 “装饰” 按钮；点击填充的格子会立即添加特权。
+- 无政府和生存菜单中的彩色角落是普通按钮，不是边框。点击角落可更换图标或文字；Shift+右键移除。
+- 文件中：`frame: RED_STAINED_GLASS_PANE`、`fill: ""`、`frame-lore: ["&6&l我的服务器", "&7文字"]`、`fill-lore: []`。留空则没有玻璃和文字。
 
 <a id="editor-shops"></a>
 ### 用鼠标编辑捐赠商店和领地方块商店（1.5.7）
 
 两个商店都在 `/ibe editor` → “菜单” 列表的最前面。权限：`ibeconomy.admin`。
-
-<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="捐赠商店：钥匙和套装" width="480"></a><br><sub>捐赠商店：钥匙和套装</sub></p>
 
 **捐赠商店。** “菜单” → “捐赠商店”。列表里有通用商店（用于没有自己商店的地图）、各地图的商店，以及有名字的商店（`vip`、`legend`……）。点击后，商店会按玩家看到的样子打开。
 
@@ -3284,7 +3375,7 @@ world-groups:
 
 1. 第一行：「以单价 60 求购 64 颗钻石」。插件会要求确认并**冻结 3840**，因此卖家一定能收到钱。
 2. 有人打开 `/orders`，点击求购单，交出 10 颗钻石。即使买家不在线，他也会立刻得到 600 减去税。
-3. 这 10 颗钻石进入买家的 `/mail`。还需要 54 颗。
+3. 这 10 颗钻石进入买家的 `/ibmail`。还需要 54 颗。
 4. Shift+点击自己的求购单可关闭它：未送达部分的钱会退回。超过 `duration-hours`（7 天）也会自动关闭。
 
 - `hand` 求购与手中完全相同的物品，包括附魔和名称。
@@ -3320,7 +3411,7 @@ goods:
 
 **价格历史**在拍卖行里：`/ah` 中的时钟按钮或 `/ah prices diamond`。它显示物品在 1、7、30 天内的真实成交价，拍品说明中会显示通常的单价。只统计没有名称和附魔的普通物品。
 
-**交易所全息图（1.5.0）：** 在地图上用 `/ibholo create prices market`，在大厅用 `/ibholo create prices market anarchy`。显示买入价、卖出价和当日箭头。自定义商品在 `market` 模板中：`{market:DIAMOND,EMERALD,COAL}`，或 `{market:5}` — 变化最大的五种。点击即可**从大厅也能**打开该地图的交易所：用该地图的钱付款，物品送到该地图的 `/mail`。出售只能在地图本身进行，以免一个地图的物品变成另一个地图的钱。不用全息图：`/market anarchy`，动作 `market:anarchy`。
+**交易所全息图（1.5.0）：** 在地图上用 `/ibholo create prices market`，在大厅用 `/ibholo create prices market anarchy`。显示买入价、卖出价和当日箭头。自定义商品在 `market` 模板中：`{market:DIAMOND,EMERALD,COAL}`，或 `{market:5}` — 变化最大的五种。点击即可**从大厅也能**打开该地图的交易所：用该地图的钱付款，物品送到该地图的 `/ibmail`。出售只能在地图本身进行，以免一个地图的物品变成另一个地图的钱。不用全息图：`/market anarchy`，动作 `market:anarchy`。
 
 <a id="player-shops"></a>
 ## 33. 玩家商店：橱窗与搜索
@@ -3613,7 +3704,7 @@ contracts:
 
 物品必须完全一致：锋利 V 加上另一个附魔的书不算。上交的物品会消失。这样的物品不能保存为模板，只能立即开始。
 
-**想自己得到物品，或用红宝石付款？** 请用[求购单](#orders)：手持样品输入 `/orders create hand 1 100 rubies`。100 红宝石会先从你这里扣除并保留；第一个带来相同物品的人得到它们，物品会送到你的 `/mail`。普通玩家也可以创建求购单。
+**想自己得到物品，或用红宝石付款？** 请用[求购单](#orders)：手持样品输入 `/orders create hand 1 100 rubies`。100 红宝石会先从你这里扣除并保留；第一个带来相同物品的人得到它们，物品会送到你的 `/ibmail`。普通玩家也可以创建求购单。
 
 <a id="live-auction"></a>
 ## 42. 现场拍卖：`/bid` (1.5.1)
@@ -3876,7 +3967,7 @@ plugins/IBEconomy/
 | `/ah` | `auction` | 你所在地图的拍卖行（菜单） | `ibeconomy.auction` |
 | `/ah sell <价格> [数量] [货币]` · `/ah bid <起拍价> [货币]` | | 上架手中物品 · 竞拍 | `ibeconomy.auction` |
 | `/ah player <玩家>` · `/ah search <文字>` · `/ah my` · `/ah help` | | 某玩家的拍品 · 搜索 · 你的拍品 · 帮助 | `ibeconomy.auction` |
-| `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <玩家> [便条]` | `mail`, `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
@@ -3897,6 +3988,7 @@ plugins/IBEconomy/
 | `/mystats [day\|week\|month] [map]` | `moneystats` | 你的收支，带柱状图 | `ibeconomy.mystats` |
 | `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
 | `/path [地图]`（1.5.7） | `newbie` | 新手之路：步骤和奖励 | `ibeconomy.path` |
+| `/moveitems [地图]`（1.5.8） | `itemmove` | 在无政府地图之间转移物品 | `ibeconomy.moveitems` |
 | `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
 | `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
 | `/ah <地图>` · `/quests <地图>` · `/pass <地图>` | | 打开该地图的拍卖行、任务、通行证（大厅也可） | |
@@ -4038,7 +4130,7 @@ plugins/IBEconomy/
 | `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
 | `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
 | `ibeconomy.referral.late` | 无人 | 超过 `claim-within-minutes` 后仍可 `/referral` |
-| `ibeconomy.auction` | 所有人 | `/ah` 和 `/mail` |
+| `ibeconomy.auction` | 所有人 | `/ah` 和 `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | 关闭他人的求购单 |
 | `ibeconomy.findshop.teleport` | op | 从 `/findshop` 传送到商店 |
@@ -4051,6 +4143,8 @@ plugins/IBEconomy/
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | 合同、重置成就、查看他人统计 |
 | `ibeconomy.quests` | 所有人 | `/quests` |
 | `ibeconomy.path` | 所有人 | `/path` |
+| `ibeconomy.moveitems` | 所有人 | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | 无人 | `/moveitems`: 没有每日上限，默认无人拥有 |
 | `ibeconomy.pass` | 所有人 | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
 | `ibeconomy.events` | 所有人 | `/events` |
@@ -4176,7 +4270,7 @@ plugins/IBEconomy/
 /ibholo create button dmarket
 ```
 
-只有固定价格，没有竞拍。每张地图有自己的市场：物品不会跨地图。买到的和未售出的物品在 `/mail` 等候。拍卖行里原有的红宝石拍品会自动移到这里。想重新在拍卖行用红宝石：`donation-market.enabled: false`，并在 `auction.currencies` 中加入 `rubies`。
+只有固定价格，没有竞拍。每张地图有自己的市场：物品不会跨地图。买到的和未售出的物品在 `/ibmail` 等候。拍卖行里原有的红宝石拍品会自动移到这里。想重新在拍卖行用红宝石：`donation-market.enabled: false`，并在 `auction.currencies` 中加入 `rubies`。
 
 **相同物品不再堆在一起.** 每种物品只显示一次，并列出拍品数和单价。点击会打开窗口，显示不同玩家对该物品的所有报价；“返回”会回到同一页。在 `auction` 或 `donation-market` 中设置 `group-items: false` 则混合显示全部拍品，点击重复的物品也会打开同样的窗口。玩家可以用菜单按钮为自己切换视图。
 
@@ -5017,6 +5111,7 @@ tasks:
 /coins withdraw 100           # 把钱变成硬币
 /exchange rubies dollars 10   # 兑换货币
 /mapmoney anarchy 500         # 把钱转到另一张地图
+/moveitems                    # 在无政府地图之间转移物品
 ```
 
 **银行和贷款**
@@ -5046,8 +5141,8 @@ tasks:
 /ah sell 500                   # 以 500 上架手中物品
 /ah bid 100                    # 从 100 开始竞拍
 /ah search diamond             # 搜索拍品
-/mail                          # 领取物品和购买的东西
-/mail send Steve Hi!           # 寄出手中物品
+/ibmail                          # 领取物品和购买的东西
+/ibmail send Steve Hi!           # 寄出手中物品
 /orders create diamond 64 60   # 以每个 60 收购 64 颗钻石
 /market buy diamond 10         # 在市场购买
 /dmarket sell 50               # 以 50 红宝石上架手中物品
@@ -5202,7 +5297,7 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 /ibcase givekey Steve common 3     # 给 3 把钥匙
 /ibstatue podium                   # 三位最富有者的雕像
 /slots create slot1                # 在您看向的方块上放老虎机
-/ibmine wand                       # 用来标记矿场的魔杖
+/ibmine wand                       # 插件的金斧
 /ibmine create iron                # 在标记区域建矿场
 /ibmine interval iron 30           # 每 30 分钟补充一次
 /realty add house1 sale 50000      # 出售区域
@@ -5315,7 +5410,7 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `ibeconomy.toprewards` | `/toprewards` |
 | `ibeconomy.privat` | `/privat` |
 | `ibeconomy.privat.home` | `/phome` |
-| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.auction` | `/ah` · `/ibmail` |
 | `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
 | `ibeconomy.dmarket` | `/dmarket` |
 | `ibeconomy.playertops` | `/topkills` · `/toponline` |
@@ -5332,6 +5427,8 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `ibeconomy.mystats` | `/mystats` |
 | `ibeconomy.quests` | `/quests` |
 | `ibeconomy.path` | `/path` |
+| `ibeconomy.moveitems` | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | 没有每日上限，默认无人拥有 |
 | `ibeconomy.pass` | `/pass` |
 | `ibeconomy.jobs` | `/jobs` |
 | `ibeconomy.kit` | `/ibkit` |
@@ -5657,7 +5754,7 @@ donation-market:
 
 **更新后**，插件自带的所有菜单会重置一次为新版，修改过的也一样。旧文件在 `menus/before-1.5.4/`；你自己命名的菜单保留。
 
-<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="大厅、无政府与生存菜单" width="800"></a><br><sub>大厅、无政府与生存菜单</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="在编辑器中装饰过的大厅、无政府和生存菜单。这只是示例：颜色、边框和按钮由你决定" width="800"></a><br><sub>在编辑器中装饰过的大厅、无政府和生存菜单。这只是示例：颜色、边框和按钮由你决定</sub></p>
 
 <a id="ranks"></a>
 ### 特权
@@ -5746,7 +5843,7 @@ donation-market:
 
 **用现成配方建矿场**
 
-1. `/ibmine wand` 给你斧头。左键第一个角，右键第二个角。
+1. `/ibmine wand` 给你[插件的金斧](#golden-axe)（普通斧头不行）。左键第一个角，右键第二个角。
 2. `/ibmine create mine1 rich` 用配方填充。每 15 分钟自动刷新，并把里面的玩家传到顶部。
 3. 每 250 个方块有奖金，等级越高越多。自定义配方写在 `game/zones.yml` 的 `mine-presets`。
 
@@ -5765,7 +5862,7 @@ donation-market:
 **伐木场**
 
 1. 种下树木：普通、大型或自建。树叶只是装饰。
-2. 用同一把斧头选区，在最高树叶上方留出空间。
+2. 用同一把金斧选区，在最高树叶上方留出空间。
 3. `/ibmine create forest1 forest`：插件会自动找到树并告知数量。改动树木后用 `/ibmine trees forest1`。
 
 ```
@@ -6158,6 +6255,7 @@ _DEFAULT_:
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |
 | `%ibeco_npc_<name>_level%` · `_trust` · `_left` | 信任等级、点数、今日剩余委托：miner、forester、farmer、fisher、hunter |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | 新手之路 |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%`（1.5.8） | 今天还剩几次，`∞` — 不限; 通用价格 |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | 玩家职业数、允许数、等级总和、服务器从业人数 |
 | `%ibeco_site%` | `server-site` 中的网址 |
 
@@ -6275,7 +6373,187 @@ rtp:anarchy_hub>anarchy · world:anarchy_hub|anarchy
 - 可以跳过步骤：`/path` → Shift+右键。那样没有这一步的奖励，最后也没有大奖。禁止跳过：`allow-skip: false`。
 - “提醒间隔”：聊天栏重复当前步骤，0——不提醒。
 - 用于 TAB 和计分板的占位符：`%ibeco_path%`——当前步骤，`%ibeco_path_step%`——`3/9`。没有走新手之路的人为空。
+- **“前往这张地图”按钮**（1.5.8）把新手带到这条路线的地图。无需设置：目的地取自为路线选择的地图，不管它们叫什么名字。
+  - 如果该地图的组里有大厅（世界名含 `hub`、`lobby` 或 `spawn`），玩家会到那里；没有则去地图的普通世界：`anarchy: [Anarchy, Anarchy_Hub]` 去 `Anarchy_Hub`，`survival: [survival1, survival1_nether]` 去 `survival1`。
+  - 从公共大厅立即传送；从其他地图需要原地站 5 秒，防止借此逃离战斗。
+  - 想去别的地方：路线 → “通用设置” → **“前往这张地图”按钮** → 从列表选择世界。“自动”恢复原样。如果地图在网络的另一台服务器上，会打开大厅菜单，里面有该地图的按钮。
 - 同样的内容在文件 `game/newbie-path.yml`。命令 `/path`，权限 `ibeconomy.path`（所有人都有）。
+
+<a id="item-transfer"></a>
+## 62. 在无政府地图之间转移物品: `/moveitems` (1.5.8)
+
+服务器有多张无政府地图，玩家想带着自己的东西去另一张。他找到村民 “转移物品”，选择一张无政府地图，把物品放进窗口并支付红宝石。物品离开背包，在另一张无政府地图的 `/ibmail` 中等待。整次转移只有一个价格：一把剑和 45 组物品的价钱一样。
+
+<p align="center"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" alt="转移物品：村民、放物品并显示价格的窗口、选择无政府地图" width="700"></a><br><sub>转移物品：村民、放物品并显示价格的窗口、选择无政府地图</sub></p>
+
+在有多张地图的单个服务器上和服务器网络中都能用。不会改动 Multiverse-Inventories 及类似插件的背包。
+
+**玩家怎么做**
+
+1. 进入物品所在的无政府地图。点击村民或输入 `/moveitems`。
+2. 看到所有其他无政府地图：价格以及那里现在有多少玩家。点击需要的那张。
+3. 把物品放进上方的格子，或点击 “全部放入”：所有能转移的都会放进去，身上穿的盔甲保留。
+4. 如果愿意，点击 “带上金钱”：这张地图金钱的 25%、50%、75% 或全部。不再另收红宝石。
+5. 点击绿色按钮 “转移”，再点一次：“确定吗？”。此时才扣除红宝石。
+6. 前往那张无政府地图。聊天栏会出现按钮 **[打开邮箱]**：点一下，然后全部领取。`/moveitems` 窗口里的 “您的物品在这里” 和命令 `/ibmail` 打开的也是它。
+
+付款前改变主意——关闭窗口、退出服务器、死亡、传送——物品都会退回（死亡时与其他物品一起掉落）。
+
+**设置：一个服务器，多张无政府地图**
+
+1. 一张无政府地图在 `config.yml` 的 `world-groups` 中占一行，连同它的大厅：`anarchy2: [Anarchy_Hub2, Anarchy2, Anarchy2_nether, Anarchy2_the_end]`。名字可以随意。[如何建立多张无政府地图](#several-anarchies)。
+2. 进入第一张无政府地图或它的大厅，站在村民应在的位置。`/ibe editor` → “转移物品” → 用 Shift+左键点击 “放置村民”。这张地图会自动加入列表。
+3. “添加地图” → 选择其他地图，可以逐张选，也可以 “添加所有无政府地图”。地图取自 `world-groups`，无需输入，也无需确认：列表中的所有地图之间已经可以来回转移。
+4. 在其他地图上也放置村民，或让玩家在那里输入 `/moveitems`。然后点击 “以玩家身份打开”，看看窗口。
+
+**决定一切的是列表，不是名字。** 不在列表中的地图无法转入。所以生存地图不添加就行。大厅和它的无政府地图是一个组，也就是列表中的一行：玩家从一张无政府地图的大厅寄出物品，在另一张的大厅里直接用 `/ibmail` 领取。
+
+<a id="item-transfer-example"></a>
+### 示例：4 张无政府地图，从头到尾
+
+假设您有 4 张相同的无政府地图。每张都有自己的大厅，玩家从大厅传送到地图本身。请使用您自己的世界名称，这里只是示例。
+
+**第 1 步：地图组。** 文件 `plugins/IBEconomy/config.yml` 的 `world-groups` 部分。一张无政府地图占一行：左边是组名，方括号里是它的大厅、地图本身、下界和末地。
+
+```yaml
+world-groups:
+  anarchy: [Anarchy_Hub, Anarchy, Anarchy_nether, Anarchy_the_end]
+  anarchy2: [Anarchy_Hub2, Anarchy2, Anarchy2_nether, Anarchy2_the_end]
+  anarchy3: [Anarchy_Hub3, Anarchy3, Anarchy3_nether, Anarchy3_the_end]
+  anarchy4: [Anarchy_Hub4, Anarchy4, Anarchy4_nether, Anarchy4_the_end]
+```
+
+**第 2 步：好看的名字。** 同一文件的 `group-names` 部分。玩家在窗口中看到的就是这些名字。不需要就跳过。
+
+```yaml
+group-names:
+  anarchy: "无政府"
+  anarchy2: "无政府 2"
+  anarchy3: "无政府 3"
+  anarchy4: "无政府 4"
+```
+
+保存文件并输入 `/ibe reload`。
+
+**第 3 步：大厅和它的无政府地图共用背包。** 如果用 Multiverse-Inventories 分隔背包，同一张无政府地图的大厅和地图必须在同一个组里（命令 `/mvinv group`）。否则在大厅从邮件取出的物品会留在大厅。没有分隔背包就跳过。
+
+**第 4 步：村民。** 进入第一张无政府地图的大厅，站在他应在的位置。`/ibe editor` → “转移物品” → Shift+左键点击 “放置村民”。列表中立刻出现 “无政府”。
+
+**第 5 步：其他无政府地图。** 在同一窗口：“添加地图” → “无政府 2”。同样添加 “无政府 3” 和 “无政府 4”。不要单独添加大厅：它们已经在各自的组里。
+
+**第 6 步：其他大厅的村民。** 进入 2、3、4 号大厅，像第 4 步那样各放一个村民。
+
+**应该得到的结果。** “转移物品” 窗口里有四个图标：无政府、无政府 2、无政府 3、无政府 4，开关上写着 “已生效，目标地图：4”。在文件 `game/item-transfer.yml` 中是这样：
+
+```yaml
+maps:
+  anarchy:
+    opened: "2026-12-28"
+  anarchy2:
+    opened: "2026-12-28"
+  anarchy3:
+    opened: "2026-12-28"
+  anarchy4:
+    opened: "2026-12-28"
+```
+
+**检查。** 在第一张无政府地图的大厅点击村民 → “无政府 2” → 放入一件物品 → 点两次绿色按钮。前往 2 号大厅输入 `/ibmail`：物品就在那里。用同样的方法寄回来。
+
+**五张、十张或更多** — 完全一样：在 `world-groups` 中再加一行，`/ibe reload`，“添加地图”，在新大厅放一个村民。
+
+**无政府地图在不同服务器上。** 世界名称可以相同，但左边的组名在每台服务器上必须不同：第一台 `anarchy: [Anarchy_Hub, Anarchy]`，第二台 `anarchy2: [Anarchy_Hub, Anarchy]`。接着看下面的 “服务器网络”。
+
+**开放了新的无政府地图**
+
+`/ibe editor` → “转移物品” → “添加地图” → 新地图。就这么简单：所有玩家都会在窗口中看到它，通用价格为 50 红宝石。愿意的话，可以给它单独的价格、名称和图标，并在那里放一个村民。无政府地图数量不限，十张或更多都可以。
+
+**地图的按钮**
+
+点击列表中的地图，打开它的卡片。
+
+| 按钮 | 作用 |
+|---|---|
+| 转移到这里的价格 | 点击 +5，右键 −5，Shift+点击 — 输入数字。0 — 免费。未改动 — 使用通用价格 |
+| 可转移 | 关闭 — 不能转移到这里，但可以从这里转出。这样就能做单向转移：从无政府 1 到无政府 2，不能返回 |
+| 名称 | 地图在窗口中的名字：`&c&l无政府 2`。留空 — 使用 `config.yml` 中的名字 |
+| 图标 | 点击下方自己背包里的任意物品 |
+| 开放日 | 只有 “新地图关闭天数” 需要它 |
+| 删除 | Shift+点击。用时钟（撤销）可以恢复 |
+
+在列表中：Shift+点击 — 前移一位，Shift+右键 — 删除。
+
+**通用设置**
+
+`/ibe editor` → “转移物品” → “通用设置”。文件 `game/item-transfer.yml` 中也是同样内容。
+
+| 设置 | 初始值 | 含义 |
+|---|---|---|
+| `price` | `50` | 没有单独价格的地图，一次转移的价格 |
+| `currency` | 空 | 空 — 捐赠货币（红宝石）；或其他货币的名称，例如 `dollars` |
+| `per-day` | `3` | 每位玩家每天可转移几次，0 — 不限 |
+| `new-map-days` | `0` | 新无政府地图从开放日起这么多天内不能转入，以免富人占领。0 — 立即开放 |
+| `combat-seconds` | `15` | 与玩家战斗后这么多秒内不能转移 |
+| `slots` | `45` | 一次转移能放多少组，1–45 |
+| `money.enabled` | `true` | “带上金钱” 按钮 |
+| `money.fee-percent` | `0` | 金钱手续费，% |
+| `money.max` | `0` | 一次不能超过这个数额，0 — 不限 |
+| `blocked` | 潜影盒、箱子、木桶、收纳袋 | 不能转移的物品；`*` — 任意字母：`"*SHULKER_BOX"` |
+| `private-blocks` | `false` | `true` — 可以转移领地方块。初始为不可以：在新地图上需要重新合成或购买。普通的铁块、金块、钻石块不算领地方块，可以转移 |
+
+无论怎么设置都不会转移：支票和硬币、菜单物品，以及里面装有物品的任何东西。已放置的领地始终留在原来的地图。
+
+**文件示例**
+
+```yaml
+# plugins/IBEconomy/game/item-transfer.yml
+price: 50
+per-day: 3
+maps:
+  anarchy: {}                 # 通用价格
+  anarchy2:
+    price: 80                 # 单独价格
+    name: "&c&l无政府 2"
+    icon: TNT
+  anarchy3:
+    opened: "2026-12-28"      # 用于 new-map-days
+```
+
+手动修改后 — `/ibe reload`。
+
+**服务器网络（BungeeCord、Velocity）**
+
+1. 网络必须已经能用：一个 MySQL 数据库，并且每台服务器都设置 `network.enabled: true`。[如何连接服务器](NETWORK.zh.md)。
+2. 在第一台服务器的编辑器中填好列表。其他服务器的无政府地图不在现成地图中：点击 “输入名称”，填写那台服务器 `world-groups` 中的组名，例如 `anarchy2`。
+3. 把 `game/item-transfer.yml` 复制到所有服务器，并在那里输入 `/ibe reload`：列表和价格必须处处一致。
+4. 在每台服务器上放一个村民。
+
+玩家转移物品后，照常前往另一台服务器，在那里用 `/ibmail` 领取。每日上限由整个网络共用。每件物品只由一台服务器发放，因此无法复制。
+
+**命令、权限、占位符**
+
+| 内容 | 用途 |
+|---|---|
+| `/moveitems` · `/itemmove` | 打开无政府地图列表 |
+| `/moveitems anarchy2` | 直接打开那张地图的窗口 |
+| `/ibtrader create mover item-mover` | 用命令放置村民 |
+| `/ibholo create move1 button moveitems` | 全息按钮 |
+| `[action] moveitems` | 自己菜单中的按钮 |
+| `ibeconomy.moveitems` | 可以转移物品，所有人都有 |
+| `ibeconomy.moveitems.unlimited` | 没有每日上限，默认无人拥有 |
+| `%ibeco_moveitems_left%` | 今天还剩几次，`∞` — 不限 |
+| `%ibeco_moveitems_price%` | 通用价格 |
+
+**如果出了问题**
+
+| 看到的情况 | 原因 |
+|---|---|
+| “从这里暂时没有可转移的地图” | 列表中没有其他地图。请添加一张 |
+| “只能从这些地图转移物品” | 该地图不在列表中，也没有村民，例如公共大厅或生存地图 |
+| 提示这件物品不能转移 | 潜影盒、箱子或 `blocked` 中的其他物品 |
+| “今天的转移次数已用完” | 每日上限。午夜重新计算 |
+| 转移后背包里没有物品 | 它们在 `/ibmail` 中，而且只在转移到的那张无政府地图上。需要多久就等多久 |
+| 输入 `/mail` 却打开了别的插件的邮箱 | CMI 和 EssentialsX 有同名命令。点击聊天中的 **[打开邮箱]** 按钮，或输入 `/ibmail`：打开的始终是 IB Economy 的邮箱 |
+| 如何关闭 | `/ibe editor` → “转移物品” → 第一个按钮，或 `enabled: false` |
 
 ---
 

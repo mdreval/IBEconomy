@@ -665,6 +665,12 @@ public final class ServerShop extends Feature {
         return category == null ? null : category.name;
     }
 
+    /** 1.5.8: его значок. / Its icon. */
+    Material iconOf(String target) {
+        Category category = this.find(target);
+        return category == null ? null : category.icon;
+    }
+
     /** 1.5.6: его описание из файла. / Its description from the file. */
     List<String> loreOf(String target) {
         Category category = this.find(target);

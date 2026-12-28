@@ -196,7 +196,7 @@ Shared jobs (taxes, lottery, wipe) are done by another server.
 4. Elle deneyin, iki dakika sürer:
    - Anarşi'de: `/eco give Adınız 100`, hub'a geçin, `/balance dollars` bu parayı gösterir;
    - Anarşi'de `/ah sell 10` ile ilan verin, hub'da `/ah anarchy` açın: ilan oradadır;
-   - hub'da ikinci oyuncuyla satın alın ve onunla Anarşi'ye girin: eşya `/mail` içinde bekler.
+   - hub'da ikinci oyuncuyla satın alın ve onunla Anarşi'ye girin: eşya `/ibmail` içinde bekler.
 
 <a id="hub"></a>
 ## 8. Ayrı sunucuda hub
@@ -224,7 +224,7 @@ Başka sunuculardaki haritalar için hub hologramları her zamanki gibi kurulur:
 | Tüm ağda ortak | Her sunucuda ayrı |
 |---|---|
 | Bakiyeler, hazine, geçmiş, sıralamalar | Ayarlar ve dosyalar |
-| Açık artırma, `/mail`, koliler, fiyat geçmişi | Koruma blokları, ev bölgeleri |
+| Açık artırma, `/ibmail`, koliler, fiyat geçmişi | Koruma blokları, ev bölgeleri |
 | Siparişler `/orders` | Tabela ve sandık mağazaları |
 | Sözleşmeler ve canlı açık artırma | Satış sandıkları |
 | Borsa fiyatları, `/sell` ve menülerin değişken fiyatları | Tüccarlar (NPC) ve stokları |

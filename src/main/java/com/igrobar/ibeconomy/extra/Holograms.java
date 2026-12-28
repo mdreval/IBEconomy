@@ -1700,7 +1700,7 @@ public final class Holograms extends Feature implements Listener {
 
     String actionTitle(String action, String language) {
         if (action != null && Actions.base(action).equals("trader")) {
-            String name = this.plugin.extras().traders().displayName(action.substring(action.indexOf(':') + 1));
+            String name = this.plugin.extras().traders().displayName(action.substring(action.indexOf(':') + 1), language);
             if (name != null) {
                 return Text.strip(Text.color(name));
             }

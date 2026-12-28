@@ -898,7 +898,7 @@ Also: `treasury.collect.casino` (`true`) — the jackpot and RPS fee goes to the
 <a id="auction"></a>
 ## Auction and mail
 
-`/ah` and `/mail` — [how they work](GUIDE.md#auction). Every map has its own auction.
+`/ah` and `/ibmail` — [how they work](GUIDE.md#auction). Every map has its own auction.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -915,7 +915,8 @@ Also: `treasury.collect.casino` (`true`) — the jackpot and RPS fee goes to the
 | `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Lots at once by permission; the biggest one counts. |
 | `auction.price-limits.<currency>.min` / `max` | `1` / `0` | Price limits; `0` — no limit. |
 | `auction.blacklist` | bedrock, barrier, command blocks, spawner… | Items that can't be sold or sent. |
-| `auction.parcels` | `true` | `/mail send`. |
+| `auction.parcels` | `true` | `/ibmail send`. |
+| `auction.mail-own-command` | `ibmail` | our mail under its own name: CMI and EssentialsX often take `/mail`, `/ibmail` is always ours; the plugin's messages use it. `""` — not needed (1.5.8) |
 | `auction.announce` / `announce-from` | `false` / `1000` | Announce new lots from this price on their map. |
 
 Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's treasury. Lots and mail are kept in `auction-data.yml`. History: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Permissions: `ibeconomy.auction`, `ibeconomy.auction.admin`.
@@ -1261,6 +1262,15 @@ Every file starts with an explanation and examples in English and Russian. In ea
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | tasks a day, the pay = `/sell` price × this, more per level, %, trust for levels |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | The newbie path: on or off, the command, the hint in the hub, seconds after joining, how often to remind, whether steps can be skipped. [→](GUIDE.md#newbie-path) |
 | `game/newbie-path.yml` | `paths.<map>` |  | A map's path: maps, steps (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) and the big prize `finish` |
+| `game/item-transfer.yml` | `enabled / command / aliases` | `true / moveitems / [itemmove]` | Moving items between Anarchies (1.5.8). [→](GUIDE.md#item-transfer) |
+| `game/item-transfer.yml` | `price / currency` | `50 / ""` | the price of one move for maps without their own; empty — the donation currency (rubies); or the name of any other, for example `dollars` |
+| `game/item-transfer.yml` | `per-day` | `3` | how many moves a day a player has, 0 — no limit |
+| `game/item-transfer.yml` | `new-map-days` | `0` | a new Anarchy is closed for moves for this many days after its opening day, so that the rich don't take it over. 0 — open at once |
+| `game/item-transfer.yml` | `combat-seconds / slots` | `15 / 45` | after a fight with a player no moves for this many seconds; how many stacks fit into one move, 1–45 |
+| `game/item-transfer.yml` | `money.enabled / fee-percent / max` | `true / 0 / 0` | the button "Take money along"; a fee on the money, %; no more than this in one move, 0 — no limit |
+| `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | what can't be moved; `*` — any letters: `"*SHULKER_BOX"` |
+| `game/item-transfer.yml` | `private-blocks` | `false` | `true` — private blocks ("Iron private block" and the others) can be moved. At first they can't: a private is crafted or bought anew on the new map. Plain iron, gold and diamond blocks are not private blocks and are moved |
+| `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | the clan kit: how often, hours in the clan first, items by clan level |
 
 <!-- /1.5.4 -->

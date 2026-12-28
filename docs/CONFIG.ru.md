@@ -904,7 +904,7 @@
 <a id="auction"></a>
 ## Аукцион и почта
 
-`/ah` и `/mail` — [как это работает](GUIDE.ru.md#auction). У каждой карты свой аукцион.
+`/ah` и `/ibmail` — [как это работает](GUIDE.ru.md#auction). У каждой карты свой аукцион.
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -921,7 +921,8 @@
 | `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Лотов одновременно по правам; берётся наибольший. |
 | `auction.price-limits.<валюта>.min` / `max` | `1` / `0` | Границы цены; `0` — без ограничения. |
 | `auction.blacklist` | бедрок, барьер, командные блоки, спавнер… | Что нельзя продать и отправить. |
-| `auction.parcels` | `true` | `/mail send`. |
+| `auction.parcels` | `true` | `/ibmail send`. |
+| `auction.mail-own-command` | `ibmail` | наша почта своим именем: `/mail` часто занимают CMI и EssentialsX, а `/ibmail` всегда наша; её пишут сообщения плагина. `""` — не нужна (1.5.8) |
 | `auction.announce` / `announce-from` | `false` / `1000` | Объявлять новые лоты от этой цены на их карте. |
 
 Также: `treasury.collect.auction` (`true`) — налог и сборы идут в казну карты. Лоты и почта хранятся в `auction-data.yml`. История: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Права: `ibeconomy.auction`, `ibeconomy.auction.admin`.
@@ -1267,6 +1268,15 @@
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | просьб в день, плата = цена `/sell` × это, прибавка за уровень, %, доверие на уровни |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Путь новичка: включён, команда, подсказка в хабе, через сколько секунд после входа, как часто напоминать, можно ли пропускать шаги. [→](GUIDE.ru.md#newbie-path) |
 | `game/newbie-path.yml` | `paths.<map>` |  | Путь карты: карты, шаги (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) и большой приз `finish` |
+| `game/item-transfer.yml` | `enabled / command / aliases` | `true / moveitems / [itemmove]` | Перенос вещей между Анархиями (1.5.8). [→](GUIDE.ru.md#item-transfer) |
+| `game/item-transfer.yml` | `price / currency` | `50 / ""` | цена одного переноса для карт без своей цены; пусто — донатная валюта (рубины); или имя любой другой, например `dollars` |
+| `game/item-transfer.yml` | `per-day` | `3` | сколько переносов в день у игрока, 0 — без предела |
+| `game/item-transfer.yml` | `new-map-days` | `0` | новая Анархия закрыта для переноса столько дней со дня открытия, чтобы богачи её не захватили. 0 — открыта сразу |
+| `game/item-transfer.yml` | `combat-seconds / slots` | `15 / 45` | после боя с игроком переносить нельзя столько секунд; сколько стопок влезает в один перенос, 1–45 |
+| `game/item-transfer.yml` | `money.enabled / fee-percent / max` | `true / 0 / 0` | кнопка «Взять с собой деньги»; комиссия с денег, %; больше этой суммы за один перенос нельзя, 0 — без предела |
+| `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | что переносить нельзя; `*` — любые буквы: `"*SHULKER_BOX"` |
+| `game/item-transfer.yml` | `private-blocks` | `false` | `true` — блоки приватов («Железный приват» и остальные) можно переносить. Сначала нельзя: на новой карте приват крафтят или покупают заново. Обычные блоки железа, золота и алмазов блоками приватов не считаются и переносятся |
+| `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | набор клана: как часто, сколько часов пробыть в клане, вещи по уровням |
 
 <!-- /1.5.4 -->

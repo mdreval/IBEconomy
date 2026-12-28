@@ -196,7 +196,7 @@ Shared jobs (taxes, lottery, wipe) are done by another server.
 4. 手动试一下，只要两分钟：
    - 在无政府：`/eco give 你的名字 100`，去大厅，`/balance dollars` 会显示这笔钱；
    - 在无政府用 `/ah sell 10` 上架，在大厅打开 `/ah anarchy`：拍卖品就在那里；
-   - 用第二个玩家在大厅买下它，再进入无政府：物品在 `/mail` 里等着。
+   - 用第二个玩家在大厅买下它，再进入无政府：物品在 `/ibmail` 里等着。
 
 <a id="hub"></a>
 ## 8. 独立的大厅服务器
@@ -224,7 +224,7 @@ Shared jobs (taxes, lottery, wipe) are done by another server.
 | 全网共享 | 每台服务器独立 |
 |---|---|
 | 余额、国库、历史、排行榜 | 设置和文件 |
-| 拍卖行、邮件 `/mail`、包裹、价格历史 | 领地方块、房屋区域 |
+| 拍卖行、邮件 `/ibmail`、包裹、价格历史 | 领地方块、房屋区域 |
 | 求购单 `/orders` | 告示牌和箱子商店 |
 | 合同和实时拍卖 | 出售箱 |
 | 市场价格、`/sell` 和菜单的浮动价格 | 商人（NPC）及其库存 |

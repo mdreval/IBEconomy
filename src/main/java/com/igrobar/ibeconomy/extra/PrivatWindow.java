@@ -95,11 +95,50 @@ final class PrivatWindow {
         return glass == null || glass.isAir() ? null : glass;
     }
 
-    static void decorate(Menu menu, ConfigurationSection cfg, int rows, Set<Integer> used) {
+    /** 1.5.8: цвета заголовка: те же имена, что у стекла; тёмные, чтобы читались на сером окне. / Title colours: the names are those of the glass; dark ones, readable on the grey window. */
+    static final Map<String, String> INKS = inks();
+
+    private static Map<String, String> inks() {
+        Map<String, String> all = new LinkedHashMap<>();
+        String[] codes = {"&f", "&7", "&8", "&0", "&#7A4A21", "&#B81414", "&#D96400", "&#D9A300", "&#4FA800", "&#1B6E1B", "&3", "&#2478C2", "&#2233B0", "&5", "&#B02FA8", "&#E0609A"};
+        List<String> panes = glasses(); // GLASS ниже, ещё пуст / GLASS stands below, still empty
+        for (int i = 0; i < codes.length; i++) {
+            all.put(codes[i], panes.get(i + 1));
+        }
+        return java.util.Collections.unmodifiableMap(all);
+    }
+
+    static final List<String> COLOURS = new ArrayList<>(INKS.keySet());
+
+    /** Готовый заголовок другим цветом: слова, переводы и жирность прежние; пусто — как есть. / A ready title in another colour: the words, translations and boldness stay; empty — as it is. */
+    static String tint(String title, String colour) {
+        return colour == null || colour.isBlank() ? title : com.igrobar.ibeconomy.util.Text.color(colour.trim()) + (title.contains("\u00a7l") ? "\u00a7l" : "") + com.igrobar.ibeconomy.util.Text.strip(title);
+    }
+
+    static boolean edge(ConfigurationSection cfg, int slot, int rows) {
+        return framed(cfg) && (rows < 3 || slot < 9 || slot >= (rows - 1) * 9 || slot % 9 == 0 || slot % 9 == 8);
+    }
+
+    /** 1.5.8: вид окна из своего раздела: frame, fill, frame-lore, fill-lore. / A window's look from its own section. */
+    static ConfigurationSection look(ConfigurationSection from) {
+        ConfigurationSection cfg = new org.bukkit.configuration.file.YamlConfiguration();
+        for (String key : List.of("frame", "fill", "frame-lore", "fill-lore")) {
+            cfg.set("shop." + key, from == null ? null : from.get(key));
+        }
+        return cfg;
+    }
+
+    /** Стекло клетки вместе с надписью; null — клетка пустая. / A cell's glass with its text; null — an empty cell. */
+    static org.bukkit.inventory.ItemStack pane(IBEconomy plugin, Player player, ConfigurationSection cfg, int slot, int rows) {
+        Material glass = glass(cfg, slot, rows);
+        return glass == null ? null : plugin.extras().customMenus().pane(player, glass, CustomMenus.strings(cfg, edge(cfg, slot, rows) ? "shop.frame-lore" : "shop.fill-lore"));
+    }
+
+    static void decorate(IBEconomy plugin, Player player, Menu menu, ConfigurationSection cfg, int rows, Set<Integer> used) {
         for (int slot = 0; slot < rows * 9; slot++) {
-            Material glass = used.contains(slot) ? null : glass(cfg, slot, rows);
+            org.bukkit.inventory.ItemStack glass = used.contains(slot) ? null : pane(plugin, player, cfg, slot, rows);
             if (glass != null) {
-                menu.set(slot, Menu.item(glass, " ", List.of()), null);
+                menu.glass(slot, glass);
             }
         }
         if (framed(cfg)) {

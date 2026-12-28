@@ -80,6 +80,7 @@ final class ShopEditor {
         }
         menu.set(4, this.placed.item(player, Material.LIME_DYE, "se-own"), click -> this.own(click.player(), names, again));
         menu.set(3, this.placed.item(player, Material.MAP, "se-where"), click -> this.where(click.player(), again));
+        menu.set(2, this.placed.item(player, Material.PAINTING, "se-choose"), click -> this.cards.card(click.player(), YamlCards.donationChooser(), null, again));
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < names.size(); i++) {
             String name = names.get(at * Auction.INNER.length + i);
             ConfigurationSection items = all.getConfigurationSection(name + ".items");
@@ -168,6 +169,7 @@ final class ShopEditor {
         String[] held = this.moving.get(player.getUniqueId());
         boolean moves = held != null && held[0].equals("ranks");
         YamlCards.Book book = YamlCards.ranks();
+        ConfigurationSection look = PrivatWindow.look(this.cards.yaml(file).getConfigurationSection("window"));
         Menu menu = new Menu(6, Menu.fit(Text.strip(this.text(player, moves ? "me-moving" : "me-editing", "%name%", Text.strip(this.text(player, "se-ranks")))))).noSite().noHome();
         for (int cell = 0; cell < 45; cell++) {
             int slot = cell;
@@ -175,8 +177,10 @@ final class ShopEditor {
             if (id == null) {
                 if (slot == 40 || slot == 41) {
                     menu.set(slot, Menu.item(slot == 40 ? Material.NETHER_STAR : Material.BOOK, this.text(player, slot == 40 ? "rk-settings" : "rk-how-title"), List.of()), null);
-                } else if (!KEPT.contains(slot)) {
-                    menu.set(slot, null, click -> {
+                } else if (KEPT.contains(slot)) {
+                    menu.set(slot, PrivatWindow.pane(this.plugin, player, look, slot, 5), null);
+                } else {
+                    menu.set(slot, PrivatWindow.pane(this.plugin, player, look, slot, 5), click -> {
                         if (this.moving.get(click.player().getUniqueId()) != null) {
                             this.putRank(click.player(), slot, places);
                             again.accept(click.player());
@@ -226,6 +230,7 @@ final class ShopEditor {
         }
         menu.set(48, Menu.item(Material.BOOK, this.text(player, "se-help"), this.placed.lines(player, "se-ranks-help-lore")), null);
         this.placed.undoButton(player, menu, 49, again);
+        menu.set(50, this.placed.item(player, Material.PAINTING, "se-decor"), click -> this.cards.card(click.player(), YamlCards.ranksWindow(), null, again));
         menu.set(51, this.placed.item(player, Material.ENDER_EYE, "me-look"), click -> this.plugin.extras().ranks().open(click.player()));
         menu.open(player);
     }
@@ -332,11 +337,12 @@ final class ShopEditor {
         boolean moves = held != null && held[0].equals(shop);
         Menu menu = new Menu(rows + 1, Menu.fit(Text.strip(this.text(player, moves ? "me-moving" : "me-editing", "%name%", Text.strip(this.title(player, shop)))))).noSite().noHome();
         YamlCards.Book book = this.shopBook(shop);
+        ConfigurationSection look = PrivatWindow.look(root);
         for (int cell = 0; cell < rows * 9; cell++) {
             int slot = cell + shift;
             DonationShop.Offer offer = bySlot.get(slot);
             if (offer == null) {
-                menu.set(cell, null, click -> {
+                menu.set(cell, PrivatWindow.pane(this.plugin, player, look, slot, all), click -> {
                     if (this.moving.get(click.player().getUniqueId()) != null) {
                         this.drop(click.player(), shop, slot, bySlot);
                         again.accept(click.player());
@@ -597,8 +603,7 @@ final class ShopEditor {
             int slot = cell + shift;
             String id = bySlot.get(slot);
             if (id == null) {
-                Material glass = PrivatWindow.glass(cfg, slot, all);
-                menu.set(cell, glass == null ? null : Menu.item(glass, " ", List.of()), click -> {
+                menu.set(cell, PrivatWindow.pane(this.plugin, player, cfg, slot, all), click -> {
                     if (this.moving.get(click.player().getUniqueId()) != null) {
                         this.put(click.player(), map, slot, places);
                         again.accept(click.player());
@@ -865,7 +870,7 @@ final class ShopEditor {
         if (everything) {
             // и само окно: ряды, рамка, заливка, заголовок / and the window itself: rows, the frame, the fill, the title
             String base = "private-blocks.maps.";
-            for (String key : List.of("title", "rows", "frame", "fill")) {
+            for (String key : List.of("title", "title-color", "rows", "frame", "fill", "frame-lore", "fill-lore")) {
                 Object theirs = this.cards.yaml("config.yml").get(base + from + ".shop." + key);
                 Object ours = this.cards.yaml("config.yml").get(base + to + ".shop." + key);
                 if (!java.util.Objects.equals(theirs, ours)) {

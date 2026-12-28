@@ -181,8 +181,16 @@ final class PlacedEditor {
     }
 
     void pick(Player player, String title, List<Option> all, String now, int page, Consumer<String> chosen, Consumer<Player> back) {
+        this.pick(player, title, all, now, page, chosen, null, back);
+    }
+
+    /** own — что сделать с вещью, которую кликнули в своём инвентаре; null — ничего. / own — what to do with an item clicked in the own inventory; null — nothing. */
+    void pick(Player player, String title, List<Option> all, String now, int page, Consumer<String> chosen, Consumer<ItemStack> own, Consumer<Player> back) {
         int at = Editor.page(page, all.size());
-        Menu menu = this.editor.list(player, title, at, Editor.pages(all.size()), next -> this.pick(player, title, all, now, next, chosen, back), back);
+        Menu menu = this.editor.list(player, title, at, Editor.pages(all.size()), next -> this.pick(player, title, all, now, next, chosen, own, back), back);
+        if (own != null) {
+            menu.onInventory(own);
+        }
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
             Option one = all.get(at * Auction.INNER.length + i);
             List<String> lore = new ArrayList<>(one.lore());
@@ -213,6 +221,19 @@ final class PlacedEditor {
             if (groups.asMap().values().stream().noneMatch(list -> list.stream().anyMatch(world.getName()::equalsIgnoreCase))) {
                 all.add(new MapChoice(world.getName(), world.getName(), world.getEnvironment() == World.Environment.NETHER ? Material.NETHERRACK
                         : world.getEnvironment() == World.Environment.THE_END ? Material.END_STONE : Material.DIRT));
+            }
+        }
+        return all;
+    }
+
+    /** 1.5.8: карты сервера, которых ещё нет в списке. / The server's maps that are not in the list yet. */
+    List<Option> mapOptions(Player player, List<String> now, List<String> lore) {
+        List<Option> all = new ArrayList<>();
+        for (MapChoice one : this.mapChoices(player)) {
+            if (now.stream().noneMatch(value -> this.sameMap(one.value(), value))) {
+                List<String> lines = new ArrayList<>(List.of(Text.color("&8") + one.value()));
+                lines.addAll(lore);
+                all.add(new Option(one.value(), one.icon(), Text.color("&e") + one.name(), lines));
             }
         }
         return all;
@@ -283,8 +304,7 @@ final class PlacedEditor {
             if (all.stream().noneMatch(one -> one.value().equals(stock.arg()))) {
                 List<String> lore = new ArrayList<>(this.editor.aboutAction(player, stock.arg()));
                 lore.add(Text.color("&8") + stock.arg());
-                Material icon = Actions.icon(stock.arg());
-                all.add(new Option(stock.arg(), icon == null || !icon.isItem() ? Material.OAK_BUTTON : icon,
+                all.add(new Option(stock.arg(), this.editor.actionIcon(stock.arg()),
                         Text.color("&e") + this.plugin.extras().holograms().actionTitle(stock.arg(), language), lore));
             }
         }

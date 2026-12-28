@@ -152,6 +152,11 @@ public final class Editor {
         }
     }
 
+    /** 1.5.8: поставили жителя «Перенос вещей». / The villager "Moving items" has been placed. */
+    void movesFrom(Player player) {
+        this.menus.movesFrom(player);
+    }
+
     public void open(Player player) {
         Menu menu = new Menu(6, this.text(player, "ed-title")).admin().framed();
         this.placed.leaveNear(player);
@@ -210,6 +215,9 @@ public final class Editor {
         if (MapCopy.allowed(player)) {
             // 1.5.7
             menu.set(38, this.placed.item(player, Material.FILLED_MAP, "ed-copy"), click -> this.copy.open(click.player(), 0));
+        }
+        if (player.hasPermission(MoveEditor.PERMISSION)) {
+            menu.set(52, this.placed.item(player, Material.OAK_CHEST_BOAT, "ed-moves"), click -> this.menus.moves(click.player())); // 1.5.8
         }
         menu.set(53, Menu.item(Material.RECOVERY_COMPASS, this.text(player, "ed-near"), this.lines(player, "ed-near-lore")), click -> this.placed.near(click.player(), 0));
         // 1.5.5: окна-диалоги или сундуки / dialog windows or chests
@@ -533,6 +541,34 @@ public final class Editor {
         return List.of();
     }
 
+    /** 1.5.8: значок действия в выборе и на кнопке меню: у раздела магазина, работы, жителя, игры и торговца — свой. / An action's icon in the picker and on a menu button. */
+    Material actionIcon(String action) {
+        var extras = this.plugin.extras();
+        String rest = action.contains(":") ? action.substring(action.indexOf(':') + 1).trim() : "";
+        Material own = rest.isEmpty() ? null : switch (Actions.base(action)) {
+            case "buyer" -> extras.buyer().iconOf(rest);
+            case "store" -> extras.serverShop().iconOf(rest);
+            case "job" -> extras.jobs().iconOf(rest);
+            case "helper" -> extras.helpers().iconOf(rest);
+            case "casino" -> extras.casino().game(rest.split(":")[0]) == null ? null : extras.casino().game(rest.split(":")[0]).icon();
+            case "trader" -> this.traderIcon(rest);
+            case "open" -> extras.customMenus().mapIcon(rest, null); // меню карты — значок этой карты / a map's menu — the map's icon
+            default -> null;
+        };
+        own = own == null ? Actions.icon(action) : own;
+        return own == null || !own.isItem() || own.isAir() ? Material.OAK_BUTTON : own;
+    }
+
+    private Material traderIcon(String id) {
+        Traders traders = this.plugin.extras().traders();
+        boolean preset = traders.presetIds().contains(id);
+        if (preset && traders.presetKind(id)[0].equals("action")) {
+            return this.actionIcon(traders.presetKind(id)[1]);
+        }
+        List<Traders.Offer> offers = preset && !traders.presetKind(id)[0].equals("shop") ? null : traders.offersOf(id, preset);
+        return offers == null || offers.isEmpty() || offers.get(0).item == null ? null : offers.get(0).item.getType();
+    }
+
     private List<String> aboutPreset(Player player, String id) {
         String[] kind = this.plugin.extras().traders().presetKind(id);
         if (kind[0].equals("action")) {
@@ -602,7 +638,7 @@ public final class Editor {
             {"own", Material.NAME_TAG, List.of("custom")}};
 
     private static final Object[][] BUTTON_SHELVES = {
-            {"b-money", Material.GOLD_BLOCK, List.of("bank", "deposits", "pay", "exchange", "history", "account", "mapmoney", "insurance", "loan", "lend", "coins", "banknote", "payrequest", "promo", "sell", "sellchest", "buyer")},
+            {"b-money", Material.GOLD_BLOCK, List.of("bank", "deposits", "pay", "exchange", "history", "account", "mapmoney", "moveitems", "insurance", "loan", "lend", "coins", "banknote", "payrequest", "promo", "sell", "sellchest", "buyer")},
             {"b-shops", Material.EMERALD, List.of("shop", "store", "ranks", "rankperks", "kits", "kit", "privat-shop", "privats", "stickers", "smith", "drinks", "realty")},
             {"trade", Material.ANVIL, List.of("auction", "liveauction", "dmarket", "market", "orders", "findshop", "myshops", "mail", "trade")},
             {"b-tops", Material.GOLDEN_HELMET, List.of("top", "tops", "topkills", "toponline", "clantop", "toprewards", "halloffame", "mystats")},
@@ -1668,6 +1704,7 @@ public final class Editor {
             case "newbie-path" -> "FILLED_MAP";
             case "personal-storage" -> "ENDER_CHEST";
             case "smith" -> "ANVIL";
+            case "item-transfer" -> "OAK_CHEST_BOAT";
             case "announce" -> "BELL";
             case "drinks" -> "HONEY_BOTTLE";
             case "big-tools" -> "NETHERITE_PICKAXE";

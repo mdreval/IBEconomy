@@ -117,6 +117,8 @@ public final class Extras {
     private final Announce announce;
     private final Drinks drinks;
     private final NewbiePath newbiePath;
+    // 1.5.8
+    private final ItemTransfer itemTransfer;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -179,6 +181,7 @@ public final class Extras {
         this.pass = new SeasonPass(plugin);
         this.events = new EconomyEvents(plugin);
         this.mainMenu = new MainMenu(plugin);
+        plugin.lang().mail(player -> this.auction.ownMail().isEmpty() || !this.auction.enabled() && !this.itemTransfer().enabled() ? null : "/" + this.auction.ownMail()); // 1.5.8: кнопка «Открыть почту» в чате / the "Open the mail" button in the chat
         this.customMenus = new CustomMenus(plugin);
         this.boosters = new Boosters(plugin);
         this.jobs = new Jobs(plugin);
@@ -219,6 +222,7 @@ public final class Extras {
         this.announce = new Announce(plugin);
         this.drinks = new Drinks(plugin);
         this.newbiePath = new NewbiePath(plugin);
+        this.itemTransfer = new ItemTransfer(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clanSystem, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
@@ -227,7 +231,7 @@ public final class Extras {
                 this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch,
                 this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage,
                 this.bigTools, this.serverShop, this.ranks, this.stickers, this.zones, this.buyer, this.winScreen, this.topsMenu, this.helpers,
-                this.storages, this.smith, this.announce, this.drinks, this.newbiePath);
+                this.storages, this.smith, this.announce, this.drinks, this.newbiePath, this.itemTransfer);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
@@ -413,6 +417,7 @@ public final class Extras {
         this.ranks.shutdown();
         this.zones.shutdown();
         this.buyer.shutdown();
+        this.itemTransfer.shutdown();
         this.storages.shutdown();
         this.statues.shutdown();
         this.playerShops.shutdown();
@@ -489,6 +494,7 @@ public final class Extras {
     public ActivityRewards activityRewards() { return this.activityRewards; }
 
     public Quests quests() { return this.quests; }
+    public ItemTransfer itemTransfer() { return this.itemTransfer; }
     public NewbiePath newbiePath() { return this.newbiePath; }
 
     public SeasonPass pass() { return this.pass; }

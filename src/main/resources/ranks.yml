@@ -46,6 +46,18 @@ enabled: true
 command: ranks
 aliases: [privileges]
 
+# 1.5.8: украшение окна /ranks: стекло по краям и на пустых клетках (RED_STAINED_GLASS_PANE…) и надписи на нём; пусто — без них.
+# Мышкой: /ibe editor → «Меню» → «Окно «Привилегии»» → «Украшения».
+# 1.5.8: decoration of the /ranks window: glass on the edges and on empty cells, and texts on it; empty — none. With the mouse: /ibe editor → Menus.
+#   title — свой заголовок (пусто — обычный), title-color — его цвет (&5, &#B81414) / an own title (empty — the usual one) and its colour
+window:
+  title: ""
+  title-color: ""
+  frame: ""
+  fill: ""
+  frame-lore: []
+  fill-lore: []
+
 # Зарплата: раз в every-minutes минут игры (без AFK), в валюте карты, где стоит игрок. / The salary: once per every-minutes of play (no AFK).
 salary:
   enabled: true

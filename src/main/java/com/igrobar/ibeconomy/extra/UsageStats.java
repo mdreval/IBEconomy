@@ -37,7 +37,7 @@ public final class UsageStats {
             Map.entry("Transfers", Set.of("PAY_OUT", "PAY_ALL")), Map.entry("Bank", Set.of("BANK_IN", "BANK_OUT")), Map.entry("Banknotes", Set.of("NOTE_OUT")),
             Map.entry("Loans and deposits", Set.of("LOAN_TAKE", "TERM_OPEN", "P2P_LEND")), Map.entry("Exchange", Set.of("EXCHANGE_OUT")),
             Map.entry("Money between maps", Set.of("MAP_OUT")), Map.entry("Playtime reward", Set.of("REWARD")), Map.entry("Daily reward", Set.of("DAILY")),
-            Map.entry("Mobs and ore", Set.of("EARN")), Map.entry("Sell to server", Set.of("SELL", "SIGN_SELL")), Map.entry("Blacksmith", Set.of("SMITH")),
+            Map.entry("Mobs and ore", Set.of("EARN")), Map.entry("Sell to server", Set.of("SELL", "SIGN_SELL")), Map.entry("Blacksmith", Set.of("SMITH")), Map.entry("Items between maps", Set.of("ITEM_MOVE")),
             Map.entry("Drinks", Set.of("DRINK")), Map.entry("Paid announcements", Set.of("ANNOUNCE")), Map.entry("Privileges", Set.of("SALARY")),
             Map.entry("Quests and pass", Set.of("PASS")), Map.entry("Casino", Set.of("CASINO_BET", "HOUSE_BET", "COINFLIP_BET")),
             Map.entry("Lottery", Set.of("LOTTERY_BUY")), Map.entry("Bounties", Set.of("BOUNTY_SET")), Map.entry("Cases", Set.of("CASE_OPEN", "CASE_WIN")),
@@ -53,7 +53,7 @@ public final class UsageStats {
     private static final Map<String, String> FILES = Map.ofEntries(Map.entry("server-shops.yml", "category-shop"), Map.entry("buyer.yml", "buyer"),
             Map.entry("storage.yml", "personal-storage"), Map.entry("smith.yml", "blacksmith"), Map.entry("drinks.yml", "drinks"), Map.entry("announce.yml", "paid-announcements"),
             Map.entry("ranks.yml", "privileges"), Map.entry("stickers.yml", "stickers"), Map.entry("quest-npcs.yml", "quest-villagers"), Map.entry("zones.yml", "sawmill-and-mine-levels"),
-            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"), Map.entry("newbie-path.yml", "newbie-path"));
+            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"), Map.entry("newbie-path.yml", "newbie-path"), Map.entry("item-transfer.yml", "item-transfer"));
 
     /**
      * Чем пользовались (название → когда): то, чего не видно по типу операции. Хранится только название функции и время.

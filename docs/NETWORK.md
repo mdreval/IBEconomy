@@ -196,7 +196,7 @@ Shared jobs (taxes, lottery, wipe) are done by another server.
 4. Try it by hand, it takes two minutes:
    - on Anarchy: `/eco give YourName 100`, go to the hub, and `/balance dollars` shows this money;
    - on Anarchy list a lot with `/ah sell 10`, open `/ah anarchy` in the hub: the lot is there;
-   - buy it in the hub with a second player and go to Anarchy with them: the item waits in `/mail`.
+   - buy it in the hub with a second player and go to Anarchy with them: the item waits in `/ibmail`.
 
 <a id="hub"></a>
 ## 8. The hub on its own server
@@ -224,7 +224,7 @@ Holograms in the hub for maps on other servers are made as usual:
 | Shared by the whole network | Separate on every server |
 |---|---|
 | Balances, treasury, history, tops | Settings and files |
-| Auction, `/mail`, parcels, price history | Private blocks, house regions |
+| Auction, `/ibmail`, parcels, price history | Private blocks, house regions |
 | Buy orders `/orders` | Sign and chest shops |
 | Contracts and the live auction | Sell chests |
 | Market prices, floating `/sell` and menu prices | Traders (NPCs) and their stock |

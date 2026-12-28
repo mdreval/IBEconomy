@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 49
+config-version: 50
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -2319,7 +2319,7 @@ top-rewards:
 #   warmup-seconds — сколько стоять не двигаясь. home-command — имя команды (общее для всех карт).
 # shop — /privat shop: блоки привата за деньги; worlds — где ещё открывается (кроме миров карты; например хаб анархии),
 #   pay-map — деньги какой карты (пусто — карты, где стоит игрок; anarchy — деньгами анархии, даже стоя на хабе).
-#   Из хаба игрок выбирает карту (/privat shop anarchy — сразу её), купленный блок ждёт в /mail на этой карте (1.5.2).
+#   Из хаба игрок выбирает карту (/privat shop anarchy — сразу её), купленный блок ждёт в /ibmail на этой карте (1.5.2).
 # currency — валюта для магазина, починки, щита ("" — основная). Деньги за всё идут в казну (treasury.collect.private-blocks).
 # Название вида: name или, если пусто, текст privat-type-<вид> из lang/ (на языке сервера).
 # Команды: /privat info | add <игрок> | remove <игрок> | list | view | toggle | shop | home [n] | sethome | repair | upgrade |
@@ -2367,7 +2367,7 @@ top-rewards:
 #   warmup-seconds — how long to stand still. home-command — the command name (shared by all maps).
 # shop — /privat shop: private blocks for money; worlds — where else it opens (besides the map's worlds; e.g. the anarchy hub),
 #   pay-map — whose money (empty — the map the player is on; anarchy — anarchy money even while standing in the hub).
-#   From the hub a player picks a map (/privat shop anarchy — that map at once), the block waits in /mail on that map (1.5.2).
+#   From the hub a player picks a map (/privat shop anarchy — that map at once), the block waits in /ibmail on that map (1.5.2).
 # currency — currency for the shop, repairs and the shield ("" — primary). All the money goes to the treasury.
 # Type name: name, or if empty the privat-type-<type> text from lang/ (in the server language).
 # Commands: /privat info | add <player> | remove <player> | list | view | toggle | shop | home [n] | sethome | repair | upgrade |
@@ -2577,7 +2577,7 @@ private-blocks:
 # /ah — рынок игроков. У каждой карты свой аукцион: предметы и деньги этой карты, налог — в казну этой карты.
 # /ah sell <цена> [кол-во] [валюта] — выставить предмет из руки по цене; /ah bid <старт> [валюта] — на торги (ставки);
 # /ah player <ник> — витрина игрока; /ah search <текст>; /ah my — мои лоты (снять, Shift+клик — новая цена);
-# /mail — почтовый ящик (купленное, снятое, истёкшее, выигранное), /mail send <ник> [записка] — посылка из руки.
+# /ibmail — почтовый ящик (купленное, снятое, истёкшее, выигранное), /ibmail send <ник> [записка] — посылка из руки.
 # На картах из disabled-maps (хаб) аукцион не открывается — игрок видит, на каких картах он есть.
 # limits и tax — лестница прав: у кого право выше, тому больше лотов и меньше налог (default — всем остальным).
 # Свои группы — просто впишите "group.<имя>": число.
@@ -2585,7 +2585,7 @@ private-blocks:
 # /ah — the players' market. Every map has its own auction: that map's items and money, tax goes to that map's treasury.
 # /ah sell <price> [amount] [currency] — list the item in hand; /ah bid <start> [currency] — an auction with bids;
 # /ah player <name> — a player's store; /ah search <text>; /ah my — my lots (remove, Shift+click — new price);
-# /mail — the mailbox (bought, removed, expired, won), /mail send <player> [note] — a parcel from your hand.
+# /ibmail — the mailbox (bought, removed, expired, won), /ibmail send <player> [note] — a parcel from your hand.
 # On disabled-maps (the hub) the auction doesn't open — the player sees which maps have it.
 # limits and tax are a permission ladder: a higher rank gets more lots and a lower tax (default — everyone else).
 # Your own groups — just add "group.<name>": number.
@@ -2595,6 +2595,9 @@ auction:
   aliases: [auction]
   mail-command: mail
   mail-aliases: [parcels]
+  # 1.5.8: наша почта своим именем: /mail часто занята CMI или EssentialsX, а эта команда всегда наша. Её пишут сообщения плагина. "" — не нужна.
+  # 1.5.8: our mail under its own name: /mail is often taken by CMI or EssentialsX, this one is always ours. The plugin's messages use it. "" — not needed.
+  mail-own-command: ibmail
   disabled-maps: [hub]
   # Валюты для продажи (первая — по умолчанию). Донатная продаётся на своём маркете — раздел donation-market (1.5.2).
   # Currencies to sell for (the first is the default). The donation one has its own market — the donation-market section (1.5.2).
@@ -2646,7 +2649,7 @@ auction:
       max: 0
   # Что нельзя продать и отправить посылкой / What can't be sold or sent as a parcel
   blacklist: [BEDROCK, BARRIER, COMMAND_BLOCK, CHAIN_COMMAND_BLOCK, REPEATING_COMMAND_BLOCK, STRUCTURE_BLOCK, JIGSAW, DEBUG_STICK, SPAWNER, LIGHT]
-  # Посылки /mail send / Parcels /mail send
+  # Посылки /ibmail send / Parcels /ibmail send
   parcels: true
   # Объявлять в чате карты новые лоты дороже announce-from / Announce new lots above announce-from in the map's chat
   announce: false
@@ -3808,17 +3811,17 @@ join-kits:
 #  Заявки на покупку / Buy orders — 1.5.0
 # ============================================================================
 # Аукцион наоборот: игрок пишет, ЧТО и ПОЧЁМ ему нужно, а другие приносят. Деньги замораживаются сразу, поэтому продавец
-# всегда получает оплату. Принести можно часть; вещи приходят заказчику в почту (/mail). У каждой карты свои заявки.
+# всегда получает оплату. Принести можно часть; вещи приходят заказчику в почту (/ibmail). У каждой карты свои заявки.
 #   /orders — меню;  /orders create <предмет|hand> <кол-во> <цена за штуку> [валюта];  /orders my — свои;  /orders search <текст>
 # Пример: /orders create diamond 64 60 — «куплю 64 алмаза по 60». Заморозится 3840. Принесли 10 — продавец получил 600
-#   минус налог, вам в /mail упали 10 алмазов, осталось 54. Shift+клик по своей заявке — закрыть и вернуть остаток денег.
+#   минус налог, вам в /ibmail упали 10 алмазов, осталось 54. Shift+клик по своей заявке — закрыть и вернуть остаток денег.
 # tax — налог с продавца, %; limits — сколько заявок одновременно (лестница прав, как в аукционе).
 #
 # An auction the other way round: a player states WHAT they need and FOR HOW MUCH, others bring it. The money is frozen at
-# once, so the seller is always paid. Partial deliveries are fine; goods arrive in the buyer's /mail. Every map has its own orders.
+# once, so the seller is always paid. Partial deliveries are fine; goods arrive in the buyer's /ibmail. Every map has its own orders.
 #   /orders — the menu;  /orders create <item|hand> <amount> <price each> [currency];  /orders my — yours;  /orders search <text>
 # Example: /orders create diamond 64 60 — "buying 64 diamonds at 60". 3840 is frozen. Someone brings 10 — they get 600 minus
-#   the tax, you get 10 diamonds in /mail, 54 are left. Shift+click your own order — close it and get the rest of the money back.
+#   the tax, you get 10 diamonds in /ibmail, 54 are left. Shift+click your own order — close it and get the rest of the money back.
 # tax — the seller's tax, %; limits — how many orders at once (a permission ladder like in the auction).
 orders:
   enabled: true
@@ -3904,12 +3907,12 @@ market:
 # ============================================================================
 # Игроки продают вещи друг другу за донатную валюту: /dmarket — меню, /dmarket sell <цена> [кол-во] — выставить вещь из руки.
 # Аукцион /ah — за игровые деньги, маркет — за рубины. Рубиновые лоты, которые уже стояли на аукционе, сами оказались здесь.
-# У каждой карты свой маркет (вещи между картами не переходят). Почта общая с аукционом: /mail. Запрещённые вещи — auction.blacklist.
+# У каждой карты свой маркет (вещи между картами не переходят). Почта общая с аукционом: /ibmail. Запрещённые вещи — auction.blacklist.
 # enabled: false — маркета нет; чтобы снова продавать за рубины на аукционе, допишите rubies в auction.currencies.
 # Кнопка: действие dmarket (dmarket:anarchy — маркет карты), голограмма: /ibholo create dmarket.
 # Players sell items to each other for the donation currency: /dmarket — a menu, /dmarket sell <price> [amount] — list the item in hand.
 # The auction /ah is for game money, the market is for rubies. Ruby lots that were on the auction are here now by themselves.
-# Every map has its own market (items don't cross maps). Mail is shared with the auction: /mail. Forbidden items — auction.blacklist.
+# Every map has its own market (items don't cross maps). Mail is shared with the auction: /ibmail. Forbidden items — auction.blacklist.
 # enabled: false — no market; to sell for rubies on the auction again, add rubies to auction.currencies.
 # A button: the action dmarket (dmarket:anarchy — a map's market), a hologram: /ibholo create dmarket.
 donation-market:

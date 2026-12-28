@@ -27,6 +27,7 @@
 
 | Розділ | Що всередині |
 |---|---|
+| **[Нове в 1.5.8: перенесення речей між Анархіями](GUIDE.uk.md#item-transfer)** | [Перенесення речей між Анархіями](GUIDE.uk.md#item-transfer) · [Приклад: 4 Анархії від початку до кінця](GUIDE.uk.md#item-transfer-example) · [Золота сокирка плагіна: як її взяти](GUIDE.uk.md#golden-axe) · [Кнопки меню з готовою назвою і значком](GUIDE.uk.md#menu-buttons) |
 | **[Нове в 1.5.7: усе мишкою і шлях новачка](GUIDE.uk.md#editor-menus)** | [Меню й годинник у 9 слоті мишкою](GUIDE.uk.md#editor-menus) · [Вікна замість команд](GUIDE.uk.md#windows) · [Донат-магазин і магазин приватів мишкою](GUIDE.uk.md#editor-shops) · [Завдання, професії, привілеї та призи мишкою](GUIDE.uk.md#editor-rewards) · [Шлях новачка](GUIDE.uk.md#newbie-path) · [Кілька однакових хабів: скопіювати карту](GUIDE.uk.md#editor-copy) · [Пошук у налаштуваннях](GUIDE.uk.md#editor-search) · [Змінити розмір дому, шахти або лісопильні](GUIDE.uk.md#editor-resize) |
 | **[Нове в 1.5.4: магазини, привілеї, лісорубка, скупник, склад](GUIDE.uk.md#v154)** | [Магазин за категоріями](GUIDE.uk.md#server-shop) · [Інструменти 3×3](GUIDE.uk.md#big-tools) · [Меню карти](GUIDE.uk.md#map-menus) · [Привілеї](GUIDE.uk.md#ranks) · [Вікно китів](GUIDE.uk.md#kits-window) · [Стікери](GUIDE.uk.md#stickers) · [Шахта й лісорубка](GUIDE.uk.md#sawmill) · [Скупник](GUIDE.uk.md#buyer) · [Особистий склад](GUIDE.uk.md#personal-storage) · [Коваль](GUIDE.uk.md#smith) · [Напої](GUIDE.uk.md#drinks) · [Платні оголошення](GUIDE.uk.md#announce) · [Вікно топів](GUIDE.uk.md#tops-window) · [Екран виграшу](GUIDE.uk.md#win-screen) · [Квестові жителі](GUIDE.uk.md#quest-npcs) · [Клан: набір, правила, мут](GUIDE.uk.md#clan-extras) · [Увесь інвентар та історія продажів](GUIDE.uk.md#sale-history) · [Сайт у підказках](GUIDE.uk.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.uk.md#tab-cmi-lp)** |
 | **[Початок роботи](GUIDE.uk.md#getting-started)** | [Встановлення](GUIDE.uk.md#installation) · [Переїзд з іншого плагіна](GUIDE.uk.md#moving-in) · [Хто зберігає гроші](GUIDE.uk.md#economy-provider) · [Мережа серверів (BungeeCord, Velocity)](NETWORK.uk.md) |
@@ -46,7 +47,7 @@
 | **[Торговці (NPC)](GUIDE.uk.md#traders)** | [Магазин](GUIDE.uk.md#trader-shop) · [Вікно жителя](GUIDE.uk.md#trader-merchant) · [Службовці](GUIDE.uk.md#trader-clerks) |
 | **[Кейси й тотеми](GUIDE.uk.md#cases)** | [Ключі](GUIDE.uk.md#case-keys) · [Свій кейс](GUIDE.uk.md#case-own) · [Призи](GUIDE.uk.md#case-prizes) · [Тотеми](GUIDE.uk.md#totems) |
 | **[Казино](GUIDE.uk.md#casino)** | [Ігри](GUIDE.uk.md#casino-games) · [Ліміти й податок](GUIDE.uk.md#casino-limits) · [Ігрові автомати](GUIDE.uk.md#casino-slots) · [Голограми й NPC](GUIDE.uk.md#casino-holograms) |
-| **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за ігрові гроші, `/dmarket` за рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/mail` і посилки |
+| **[Аукціон і пошта](GUIDE.uk.md#auction)** | `/ah` на кожній карті за ігрові гроші, `/dmarket` за рубіни, ставки з антиснайпом, ліміт лотів і податок за рангом, `/ibmail` і посилки |
 | **[Завдання, пропуск, івенти](GUIDE.uk.md#quests)** | [Щоденні та щотижневі завдання](GUIDE.uk.md#quests) · [Сезонний пропуск (безкоштовна і VIP-гілка)](GUIDE.uk.md#season-pass) · [Економічні івенти за розкладом](GUIDE.uk.md#economy-events) |
 | **[Меню, професії, бустери, статуї (1.4.5)](GUIDE.uk.md#custom-menus)** | [Власні меню — файли DeluxeMenus працюють як є](GUIDE.uk.md#custom-menus) · [Професії з наймом у NPC](GUIDE.uk.md#jobs) · [Бустери ×2](GUIDE.uk.md#boosters) · [Статуї топу](GUIDE.uk.md#top-statues) · [Предмети-меню](GUIDE.uk.md#menu-items) · [Аргументи меню · [connect]](GUIDE.uk.md#custom-menus) · [Набори при вході](GUIDE.uk.md#join-kits) |
 | **[Досягнення (1.5.1)](GUIDE.uk.md#achievements)** | Десять готових цілей з грошима, ключами й титулом, свій прогрес на кожній карті |
@@ -66,7 +67,7 @@
 | **[Майстер налаштування (1.5.0)](GUIDE.uk.md#setup-wizard)** | Сім запитань мишкою для нового сервера; до «Готово» нічого не змінюється |
 | **[Редактор у грі (1.5.0)](GUIDE.uk.md#editor)** | Ціни, товари торговців, набори, платні команди й функції мишкою, без yml |
 | **[Ставити й змінювати все на місці (1.5.6)](GUIDE.uk.md#editor-place)** | Голограми, кнопки, жителі, статуї, кейси, шахти й нерухомість мишкою: Shift+правий клік відкриває картку, годинник скасовує помилку · [Як влаштовані списки](GUIDE.uk.md#editor-lists) · [Готові рецепти](GUIDE.uk.md#editor-recipes) |
-| **[Заявки на купівлю (1.5.0)](GUIDE.uk.md#orders)** | Гравці пишуть, що й почому їм треба; гроші заморожені, здавати можна частинами, речі в `/mail` |
+| **[Заявки на купівлю (1.5.0)](GUIDE.uk.md#orders)** | Гравці пишуть, що й почому їм треба; гроші заморожені, здавати можна частинами, речі в `/ibmail` |
 | **[Біржа та історія цін (1.5.0)](GUIDE.uk.md#market)** | Живі ціни з графіками й лімітами; за скільки предмети продавалися на аукціоні |
 | **[Магазини гравців: вітрина й пошук (1.5.0)](GUIDE.uk.md#player-shops)** | Товар ширяє над скринею магазину; `/findshop` шукає, де дешевше |
 | **[Скриня-скупник і жезл (1.5.0)](GUIDE.uk.md#sell-chests)** | Продають за цінами `/sell` із жорстким денним лімітом |
@@ -78,10 +79,12 @@
 ## Знімки екрана
 
 <details>
-<summary><b>Показати 100 знімків</b></summary>
+<summary><b>Показати 102 знімків</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: вікно шляху новачка (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Меню Анархії відкрите в редакторі (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Донат-магазин: ключі й набори (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Перенесення речей: селянин, вікно з речами й ціною, вибір Анархії (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>Нова кнопка, рядки, які перекладає плагін, і «Вигляд як у плагіні» (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: вікно шляху новачка (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Меню хабу в редакторі, його налаштування, колір заголовка й заливка порожніх клітинок (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Донат-магазин, привілеї та вибір карти, прикрашені в редакторі. Це приклад, у себе зробіть як подобається (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-windows.png"><img src="images/gallery/1.5.7-windows.png" width="560"></a><br><sub>Вікна: цілі сервера, запрошення друзів, гроші між картами, скарбниця, мої привати (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-copy.png"><img src="images/gallery/1.5.7-copy.png" width="560"></a><br><sub>Який хаб копіювати · Що й куди ставити (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-search.png"><img src="images/gallery/1.5.7-search.png" width="560"></a><br><sub>/ibe search tax: налаштування про податки (1.5.7)</sub></td></tr>
@@ -93,7 +96,7 @@
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>П'єдестали найбагатших і кланів; топи та призи за них (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>Шахта зі скупником; голограми шахти й лісопилки з рівнем самого гравця (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>Новий будинок на продаж і напис на його стіні (1.5.6)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Меню хабу, Анархії та Виживання (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Меню хабу, Анархії та Виживання, прикрашені в редакторі. Це приклад: кольори, рамки й кнопки ви налаштовуєте як хочете (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Магазин за категоріями: Виживання, Анархія, блоки, ціни, спавнери (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Спорядження: броня, зброя, інструменти, для бою, зілля, книги (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>Інструменти 3×3 (1.5.4)</sub></td></tr>
@@ -232,7 +235,7 @@
 | `/ah` | `auction` | Аукціон вашої карти (меню) | `ibeconomy.auction` |
 | `/ah sell <ціна> [кількість] [валюта]` · `/ah bid <старт> [валюта]` | | Виставити предмет із руки · торги зі ставками | `ibeconomy.auction` |
 | `/ah player <нік>` · `/ah search <текст>` · `/ah my` · `/ah help` | | Лоти гравця · пошук · ваші лоти · довідка | `ibeconomy.auction` |
-| `/mail` · `/mail send <гравець> [записка]` | `parcels` | Пошта · надіслати предмет із руки | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <гравець> [записка]` | `mail`, `parcels` | Пошта · надіслати предмет із руки | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Заявки на купівлю: меню · створити · свої · пошук | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Біржа з графіками · купити · продати | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Клани: меню, створення, вступ, ролі, казна, склад, дім, тег, топи | `ibeconomy.clan` |
@@ -269,6 +272,7 @@
 | `/ibtool give <player> <tool>` | | видати інструмент 3×3 | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | готова шахта або лісорубка; знайти дерева заново | `ibeconomy.mine.admin` |
 | `/path [карта]` (1.5.7) | `newbie` | Шлях новачка: кроки й нагороди | `ibeconomy.path` |
+| `/moveitems [карта]` (1.5.8) | `itemmove` | Перенесення речей між Анархіями | `ibeconomy.moveitems` |
 | `/quests` | `tasks` | Щоденні та щотижневі завдання | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Сезонний пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Економічні івенти: який триває, розклад, бонуси | `ibeconomy.events` |
@@ -413,7 +417,7 @@
 | `ibeconomy.alts.bypass` | нікому | Захист від твінків не перевіряє |
 | `ibeconomy.realty.unlimited` | нікому | Без ліміту регіонів |
 | `ibeconomy.referral.late` | нікому | `/referral` після `claim-within-minutes` |
-| `ibeconomy.auction` | усім | `/ah` і `/mail` |
+| `ibeconomy.auction` | усім | `/ah` і `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | Закривати чужі заявки |
 | `ibeconomy.findshop.teleport` | op | Телепорт до магазину з `/findshop` |
@@ -425,6 +429,8 @@
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | усім | Команди 1.5.1 для гравців |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Контракти, скидання досягнень, чужа статистика |
 | `ibeconomy.path` | усі | `/path` |
+| `ibeconomy.moveitems` | усі | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | нікому | `/moveitems`: без межі на день, немає ні в кого |
 | `ibeconomy.quickedit` | op | Shift+правий клік по голограмі, жителю, статуї або кейсу відкриває їх картку (1.5.6) |
 | `ibeconomy.announce.color` | op | кольори в оголошеннях |
 | `ibeconomy.announce.bypass` | op | оголошення без очікування |
@@ -535,6 +541,7 @@
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | рівні гравця, працюють будь-де |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | прогрес до рівня, зрубано дерев і зароблено; для шахти — `zone_mine_…`, викопано блоків. Будь-де |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Шлях новачка |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | скільки перенесень залишилося сьогодні, `∞` — без межі; спільна ціна |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | продано за сьогодні, ліміт, чи ввімкнено автопродаж |
 | `%ibeco_buyer_level_<category>%` | рівень категорії: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | сторінок у гравця на цій карті; скільки всього буває |

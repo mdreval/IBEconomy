@@ -27,6 +27,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 
 | Bölüm | İçindekiler |
 |---|---|
+| **[1.5.8 yeniliği: Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer)** | [Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer) · [Örnek: baştan sona 4 Anarşi](GUIDE.tr.md#item-transfer-example) · [Eklentinin altın baltası: nasıl alınır](GUIDE.tr.md#golden-axe) · [Adı ve simgesi hazır menü düğmeleri](GUIDE.tr.md#menu-buttons) |
 | **[1.5.7'de yeni: her şey fareyle ve yeni oyuncu yolu](GUIDE.tr.md#editor-menus)** | [Menüler ve 9. yuvadaki saat fareyle](GUIDE.tr.md#editor-menus) · [Komut yerine pencereler](GUIDE.tr.md#windows) · [Bağış mağazası ve koruma bloğu mağazası fareyle](GUIDE.tr.md#editor-shops) · [Görevler, işler, ayrıcalıklar ve ödüller fareyle](GUIDE.tr.md#editor-rewards) · [Yeni oyuncu yolu](GUIDE.tr.md#newbie-path) · [Birkaç aynı merkez: haritayı kopyala](GUIDE.tr.md#editor-copy) · [Ayarlarda arama](GUIDE.tr.md#editor-search) · [Evin, madenin ya da kerestehanenin boyutunu değiştir](GUIDE.tr.md#editor-resize) |
 | **[1.5.4 yenilikleri: mağazalar, ayrıcalıklar, kereste, alıcı, depo](GUIDE.tr.md#v154)** | [Kategorili mağaza](GUIDE.tr.md#server-shop) · [3×3 aletler](GUIDE.tr.md#big-tools) · [Harita menüleri](GUIDE.tr.md#map-menus) · [Ayrıcalıklar](GUIDE.tr.md#ranks) · [Kit penceresi](GUIDE.tr.md#kits-window) · [Çıkartmalar](GUIDE.tr.md#stickers) · [Maden ve kereste](GUIDE.tr.md#sawmill) · [Alıcı](GUIDE.tr.md#buyer) · [Kişisel depo](GUIDE.tr.md#personal-storage) · [Demirci](GUIDE.tr.md#smith) · [İçecekler](GUIDE.tr.md#drinks) · [Ücretli duyurular](GUIDE.tr.md#announce) · [Sıralama penceresi](GUIDE.tr.md#tops-window) · [Kazanç ekranı](GUIDE.tr.md#win-screen) · [Görev köylüleri](GUIDE.tr.md#quest-npcs) · [Klan: kit, kurallar, susturma](GUIDE.tr.md#clan-extras) · [Tüm envanter ve satış geçmişi](GUIDE.tr.md#sale-history) · [Açıklamalarda site](GUIDE.tr.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.tr.md#tab-cmi-lp)** |
 | **[Başlangıç](GUIDE.tr.md#getting-started)** | [Kurulum](GUIDE.tr.md#installation) · [Başka bir eklentiden taşınma](GUIDE.tr.md#moving-in) · [Parayı kim tutar](GUIDE.tr.md#economy-provider) · [Sunucu ağı (BungeeCord, Velocity)](NETWORK.tr.md) |
@@ -46,7 +47,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Tüccarlar (NPC)](GUIDE.tr.md#traders)** | [Dükkân](GUIDE.tr.md#trader-shop) · [Köylü penceresi](GUIDE.tr.md#trader-merchant) · [Görevliler](GUIDE.tr.md#trader-clerks) |
 | **[Kasalar ve totemler](GUIDE.tr.md#cases)** | [Anahtarlar](GUIDE.tr.md#case-keys) · [Kendi kasanız](GUIDE.tr.md#case-own) · [Ödüller](GUIDE.tr.md#case-prizes) · [Totemler](GUIDE.tr.md#totems) |
 | **[Kumarhane](GUIDE.tr.md#casino)** | [Oyunlar](GUIDE.tr.md#casino-games) · [Sınırlar ve vergi](GUIDE.tr.md#casino-limits) · [Slot makineleri](GUIDE.tr.md#casino-slots) · [Hologramlar ve NPC'ler](GUIDE.tr.md#casino-holograms) |
-| **[Açık artırma ve posta](GUIDE.tr.md#auction)** | Her haritada oyun parasıyla `/ah`, yakutla `/dmarket`, anti-snipe ile teklifler, rütbeye göre limit ve vergi, `/mail` ve paketler |
+| **[Açık artırma ve posta](GUIDE.tr.md#auction)** | Her haritada oyun parasıyla `/ah`, yakutla `/dmarket`, anti-snipe ile teklifler, rütbeye göre limit ve vergi, `/ibmail` ve paketler |
 | **[Görevler, sezon kartı, etkinlikler](GUIDE.tr.md#quests)** | [Günlük ve haftalık görevler](GUIDE.tr.md#quests) · [Sezon kartı (ücretsiz ve VIP dal)](GUIDE.tr.md#season-pass) · [Takvime göre ekonomi etkinlikleri](GUIDE.tr.md#economy-events) |
 | **[Menüler, meslekler, güçlendiriciler, heykeller (1.4.5)](GUIDE.tr.md#custom-menus)** | [Özel menüler — DeluxeMenus dosyaları olduğu gibi çalışır](GUIDE.tr.md#custom-menus) · [NPC'de işe alımlı meslekler](GUIDE.tr.md#jobs) · [Güçlendiriciler ×2](GUIDE.tr.md#boosters) · [Sıralama heykelleri](GUIDE.tr.md#top-statues) · [Menü eşyaları](GUIDE.tr.md#menu-items) · [Menü argümanları · [connect]](GUIDE.tr.md#custom-menus) · [Giriş kitleri](GUIDE.tr.md#join-kits) |
 | **[Başarımlar (1.5.1)](GUIDE.tr.md#achievements)** | Para, anahtar ve unvanlı on hazır hedef, her haritada ayrı ilerleme |
@@ -66,7 +67,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 | **[Kurulum sihirbazı (1.5.0)](GUIDE.tr.md#setup-wizard)** | Yeni sunucu için fareyle yedi soru; «Tamam» demeden hiçbir şey değişmez |
 | **[Oyun içi düzenleyici (1.5.0)](GUIDE.tr.md#editor)** | Fiyatlar, tüccar ürünleri, kitler, ücretli komutlar ve özellikler fareyle, yml'siz |
 | **[Her şeyi yerinde koy ve değiştir (1.5.6)](GUIDE.tr.md#editor-place)** | Hologram, düğme, köylü, heykel, kasa, maden ve mülkler fareyle: Shift+sağ tık kartı açar, saat hatayı geri alır · [Listeler nasıl düzenli](GUIDE.tr.md#editor-lists) · [Hazır tarifler](GUIDE.tr.md#editor-recipes) |
-| **[Alım siparişleri (1.5.0)](GUIDE.tr.md#orders)** | Oyuncular ne istediklerini ve fiyatını yazar; para dondurulur, parça parça teslim, eşyalar `/mail` içinde |
+| **[Alım siparişleri (1.5.0)](GUIDE.tr.md#orders)** | Oyuncular ne istediklerini ve fiyatını yazar; para dondurulur, parça parça teslim, eşyalar `/ibmail` içinde |
 | **[Borsa ve fiyat geçmişi (1.5.0)](GUIDE.tr.md#market)** | Grafikli ve sınırlı canlı fiyatlar; eşyaların açık artırmada gerçekten kaça gittiği |
 | **[Oyuncu dükkânları: vitrin ve arama (1.5.0)](GUIDE.tr.md#player-shops)** | Ürün sandığın üstünde süzülür; `/findshop` nerede ucuz bulur |
 | **[Satış sandığı ve asası (1.5.0)](GUIDE.tr.md#sell-chests)** | `/sell` fiyatlarıyla, katı günlük sınırla satar |
@@ -78,10 +79,12 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 ## Ekran görüntüleri
 
 <details>
-<summary><b>100 ekran görüntüsünü göster</b></summary>
+<summary><b>102 ekran görüntüsünü göster</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: yeni oyuncu yolu (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Editörde Anarşi menüsü (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Bağış mağazası: anahtarlar ve setler (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Eşya taşıma: köylü, eşyalar ve fiyatla pencere, Anarşi seçimi (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>Yeni düğme, eklentinin çevirdiği satırlar ve "Eklentideki görünüm" (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: yeni oyuncu yolu (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Düzenleyicide hub menüsü, ayarları, başlık rengi ve boş hücre dolgusu (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Bağış mağazası, rütbeler ve harita seçimi, düzenleyicide süslendi. Bu bir örnek, seninkini istediğin gibi yap (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-windows.png"><img src="images/gallery/1.5.7-windows.png" width="560"></a><br><sub>Pencereler: sunucu hedefleri, arkadaş davet etme, haritalar arası para, hazine, korumalarım (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-copy.png"><img src="images/gallery/1.5.7-copy.png" width="560"></a><br><sub>Hangi hub · Ne, nereye (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-search.png"><img src="images/gallery/1.5.7-search.png" width="560"></a><br><sub>/ibe search tax: vergi ayarları (1.5.7)</sub></td></tr>
@@ -93,7 +96,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>En zenginlerin ve klanların kürsüleri; sıralamalar ve ödülleri (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>Alıcılı bir maden; oyuncunun kendi seviyesini gösteren maden ve hızarhane hologramları (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>Satılık yeni ev ve duvarındaki tabela (1.5.6)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Hub, Anarşi ve Hayatta Kalma menüleri (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Hub, Anarşi ve Survival menüleri, düzenleyicide süslendi. Bu bir örnek: renkleri, çerçeveleri ve düğmeleri sen seçersin (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Kategorili mağaza: Hayatta Kalma, Anarşi, bloklar, fiyatlar, spawnerlar (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Ekipman: zırh, silah, alet, savaş, iksir, kitap (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>3×3 aletler (1.5.4)</sub></td></tr>
@@ -232,7 +235,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ah` | `auction` | Haritanın açık artırması (menü) | `ibeconomy.auction` |
 | `/ah sell <fiyat> [adet] [para]` · `/ah bid <başlangıç> [para]` | | Elindeki eşyayı ilana koy · teklifli açık artırma | `ibeconomy.auction` |
 | `/ah player <isim>` · `/ah search <metin>` · `/ah my` · `/ah help` | | Bir oyuncunun ilanları · arama · ilanların · yardım | `ibeconomy.auction` |
-| `/mail` · `/mail send <oyuncu> [not]` | `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <oyuncu> [not]` | `mail`, `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Alım siparişleri: menü · oluştur · seninkiler · ara | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Grafikli borsa · al · sat | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
@@ -269,6 +272,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ibtool give <player> <tool>` | | 3×3 alet ver | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | hazır maden ya da kereste; ağaçları yeniden bul | `ibeconomy.mine.admin` |
 | `/path [harita]` (1.5.7) | `newbie` | Yeni oyuncu yolu: adımlar ve ödüller | `ibeconomy.path` |
+| `/moveitems [harita]` (1.5.8) | `itemmove` | Anarşiler arasında eşya taşıma | `ibeconomy.moveitems` |
 | `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
@@ -413,7 +417,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.alts.bypass` | kimse | Yan hesap korumasıyla kontrol edilmez |
 | `ibeconomy.realty.unlimited` | kimse | Bölge sınırı yok |
 | `ibeconomy.referral.late` | kimse | `claim-within-minutes` sonrasında `/referral` |
-| `ibeconomy.auction` | herkes | `/ah` ve `/mail` |
+| `ibeconomy.auction` | herkes | `/ah` ve `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | Başkalarının siparişlerini kapat |
 | `ibeconomy.findshop.teleport` | op | `/findshop` ile dükkâna ışınlan |
@@ -425,6 +429,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | herkes | Oyuncular için 1.5.1 komutları |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Kontratlar, başarım sıfırlama, başkalarının istatistikleri |
 | `ibeconomy.path` | herkes | `/path` |
+| `ibeconomy.moveitems` | herkes | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | hiç kimse | `/moveitems`: günlük sınır yok, kimsede yok |
 | `ibeconomy.quickedit` | op | Hologram, köylü, heykel ya da kasaya Shift+sağ tık kartını açar (1.5.6) |
 | `ibeconomy.announce.color` | op | duyurularda renk |
 | `ibeconomy.announce.bypass` | op | beklemeden duyuru |
@@ -535,6 +541,7 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | oyuncunun seviyeleri, her yerde |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | seviye ilerlemesi, kesilen ağaç ve kazanç; maden için `zone_mine_…`, kazılan blok. Her yerde |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Yeni oyuncu yolu |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | bugün kaç taşıma kaldı, `∞` — sınırsız; ortak fiyat |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
 | `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |

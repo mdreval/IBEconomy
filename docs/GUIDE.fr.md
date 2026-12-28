@@ -41,6 +41,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | **54. [Tous les hologrammes et leurs commandes](#all-holograms)** | **55. [Toutes les commandes avec exemples](#command-examples)** · **56. [Toutes les permissions : qui a quoi](#all-permissions)** | **57. [Placeholders et tags : où les écrire](#where-placeholders)** |
 | **58. [Nouveautés 1.5.4 : boutiques, grades, scierie, acheteur, entrepôt](#v154)** | **59. [TAB, CMI et LuckPerms : quoi écrire et où](#tab-cmi-lp)** | **60. [1.5.4 : toutes les commandes, permissions, placeholders, actions et villageois](#v154-lists)** |
 | **61. [Parcours du débutant](#newbie-path)** | [Les menus et l'horloge de la case 9 à la souris](#editor-menus) · [Des fenêtres au lieu de commandes](#windows) · [Boutique de dons et boutique de protection à la souris](#editor-shops) · [Quêtes, métiers, privilèges et prix à la souris](#editor-rewards) | [Plusieurs hubs identiques : copier une carte](#editor-copy) · [Rechercher dans les réglages](#editor-search) · [Changer la taille d'une maison, d'une mine ou d'une scierie](#editor-resize) |
+| **62. [Transférer des objets entre Anarchies](#item-transfer)** | [Exemple : 4 Anarchies du début à la fin](#item-transfer-example) · [La hache dorée du plugin : comment l'obtenir](#golden-axe) | |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -92,7 +93,7 @@ Un seul réglage, `economy-provider`, décide qui gère la monnaie **principale*
 <a id="network"></a>
 ### Réseau de serveurs (BungeeCord, Velocity)
 
-Un seul serveur n'a besoin de rien ici. Si vos cartes sont sur des serveurs différents (le hub sur l'un, Anarchie sur l'autre), l'argent, les enchères, `/mail`, les commandes, les contrats, l'enchère en direct, les prix du marché, les cadeaux et les prix peuvent être communs grâce à une base MySQL. Depuis le hub, les joueurs voient les enchères et contrats de toute carte, achètent et enchérissent ; l'objet attend sur sa carte.
+Un seul serveur n'a besoin de rien ici. Si vos cartes sont sur des serveurs différents (le hub sur l'un, Anarchie sur l'autre), l'argent, les enchères, `/ibmail`, les commandes, les contrats, l'enchère en direct, les prix du marché, les cadeaux et les prix peuvent être communs grâce à une base MySQL. Depuis le hub, les joueurs voient les enchères et contrats de toute carte, achètent et enchérissent ; l'objet attend sur sa carte.
 
 **[Le guide détaillé du réseau, pas à pas](NETWORK.fr.md)** : où trouver MySQL, quoi écrire sur chaque serveur (exemples prêts pour hub, Anarchie et Survie), comment déplacer les anciennes données, comment vérifier et ce que veulent dire les erreurs.
 
@@ -194,6 +195,8 @@ points:
 ```
 
 Puis `/ibe reload`. Décidez-le avant l'arrivée des joueurs : l'argent gagné sur des cartes séparées ne s'additionne pas quand on les réunit, et une carte renommée repart avec des soldes vides. Il n'y a pas de réglage à part pour les clans : ils suivent `world-groups`. Les monnaies avec `per-world-group: false` (rubis) sont déjà communes à tout le serveur.
+
+**Des objets d'une Anarchie à l'autre (1.5.8).** Les joueurs les transfèrent contre des rubis chez un villageois : [Transfert d'objets](#item-transfer) · [Exemple : 4 Anarchies du début à la fin](#item-transfer-example).
 
 <a id="map-limits"></a>
 ### Hub et cartes fermées : ce qui marche où
@@ -522,7 +525,7 @@ Une boîte qui se remplit seule de minerai, par ex. au hub d'anarchie. Réservé
 
 | Méthode | Comment |
 |---|---|
-| `/ibmine wand` | une hache en or : clic gauche — coin 1, clic droit — coin 2 |
+| `/ibmine wand` | [la hache dorée](#golden-axe) du plugin : clic gauche — coin 1, clic droit — coin 2 |
 | WorldEdit `//wand` | sa sélection est reprise automatiquement |
 | `/ibmine pos1` / `pos2` | le bloc que vous regardez |
 
@@ -674,7 +677,7 @@ Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(siz
 | `/privat effects` | invisibilité, résistance (rubis), célérité, vitesse, régénération, vision nocturne (argent) — 1 heure dans la protection |
 | `/privat add\|remove <joueur>` | membres |
 | `/phome [n]` · `/privat sethome` | téléportation vers votre protection (5 s sans bouger). À côté du bloc de protection, même sous terre : dans la même pièce (1.5.7). `/privat sethome` — votre propre point |
-| `/privat shop` | acheter des blocs de protection, par ex. au hub d'anarchie. Depuis le hub : choisissez une carte, le bloc attend dans son `/mail` |
+| `/privat shop` | acheter des blocs de protection, par ex. au hub d'anarchie. Depuis le hub : choisissez une carte, le bloc attend dans son `/ibmail` |
 | `/privat give <joueur> <type>` | admin : donner des blocs de protection |
 
 <p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>Boutique de zones · menu de la zone · lignes de l'étiquette · ouvrir au clan · anti-raid</sub></p>
@@ -720,7 +723,7 @@ private-blocks:
 
 > Nécessite **WorldGuard 7** (WorldEdit pour la sélection).
 
-**Plus simple à la souris (1.5.6) :** marquez la maison avec la hache et choisissez le prix dans l'éditeur, sans commandes WorldGuard. [Pas à pas](#editor-realty)
+**Plus simple à la souris (1.5.6) :** marquez la maison avec [la hache dorée du plugin](#golden-axe) et choisissez le prix dans l'éditeur, sans commandes WorldGuard. [Pas à pas](#editor-realty)
 
 Vendez ou louez des régions prêtes (maisons) contre l'argent de leur carte :
 
@@ -1105,7 +1108,7 @@ Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs
 
 Le clic droit ouvre un menu : l'hologramme `top` ouvre le top, `lottery` — un ticket, `daily` — la récompense. N'importe quel hologramme : `/ibholo set <nom> click <action>` ; un bouton à part : `/ibholo create button <action>`. Un top ouvre le top de la carte qu'il affiche (le top de l'Anarchie au hub ouvre le top de l'Anarchie). Les clics sur le change, l'objectif, la loterie, l'assurance et les primes envoient aussi des boutons dans le chat qui mettent la commande dans la ligne du chat — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — ; le joueur la complète et appuie sur Entrée.
 
-Actions : `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade`, `privats`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
+Actions : `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `moveitems`, `account`, `insurance`, `referral`, `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade`, `privats`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
 
 > [!NOTE]
 > Les joueurs Bedrock (Geyser) ne peuvent peut-être pas cliquer sur les hologrammes — placez un [marchand](#traders) à côté en solution de secours.
@@ -1790,9 +1793,9 @@ Les clés avec un point s'écrivent entre guillemets. `group.<nom>` est la permi
 <a id="mail"></a>
 ### Courrier et colis
 
-`/mail` (aussi `/parcels`) — la boîte aux lettres. Y arrivent les achats qui ne rentraient pas, les lots retirés et expirés, les enchères gagnées et les colis. Chaque objet appartient à une carte : il ne se prend que là (dans le hub vous voyez où il attend). Clic — prendre, l'entonnoir — tout prendre, une note se jette par clic droit. À la connexion, le joueur voit combien d'objets attendent.
+`/ibmail` (aussi `/mail`, `/parcels`) — la boîte aux lettres. Y arrivent les achats qui ne rentraient pas, les lots retirés et expirés, les enchères gagnées et les colis. Chaque objet appartient à une carte : il ne se prend que là (dans le hub vous voyez où il attend). Clic — prendre, l'entonnoir — tout prendre, une note se jette par clic droit. À la connexion, le joueur voit combien d'objets attendent.
 
-`/mail send <joueur> [note]` — envoyer l'objet en main à un joueur (même hors ligne) sur la carte où vous êtes. `parcels: false` coupe les colis.
+`/ibmail send <joueur> [note]` — envoyer l'objet en main à un joueur (même hors ligne) sur la carte où vous êtes. `parcels: false` coupe les colis.
 
 <a id="auction-admin"></a>
 ### Admin, hologrammes et PNJ
@@ -1807,7 +1810,7 @@ Les clés avec un point s'écrivent entre guillemets. `group.<nom>` est la permi
 - **Bouton / PNJ / autres plugins :** action `auction` (marché) ou `mail` (boîte) : `/ibholo create button auction`, `/ibtrader set <id> action auction`, `/ibe open %player% mail`.
 - Lots et courrier sont dans `auction-data.yml` ; l'argent va dans l'historique comme `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`.
 
-Permissions : `ibeconomy.auction` (tous) — `/ah` et `/mail` ; `ibeconomy.auction.admin` (op) — `/ah admin`.
+Permissions : `ibeconomy.auction` (tous) — `/ah` et `/ibmail` ; `ibeconomy.auction.admin` (op) — `/ah admin`.
 
 | Placeholder | Valeur |
 |---|---|
@@ -2835,13 +2838,14 @@ Prix, articles et kits **à la souris, sans fichiers yml**. Les changements agis
 | Modifier un hologramme (1.5.6) | Tous les boutons dans l'ordre : [la fiche de l'hologramme](#editor-holo), [vos lignes et styles](#editor-lines), [recettes prêtes](#editor-recipes) |
 | Modifier un villageois (1.5.6) | Tous les boutons dans l'ordre : [la fiche du villageois](#editor-villager) |
 | Caisses sur la carte et Placer une caisse (1.5.6) | Regardez un coffre ou n'importe quel bloc, ouvrez « Placer une caisse », Maj+clic gauche : le bloc devient la caisse, le nom se crée tout seul : `donate-1`. Dans la liste : téléportation, autre caisse, carte dont elle utilise l'argent, déplacer sur un autre bloc, retirer. Permission `ibeconomy.case.admin` |
-| Mines et scieries (1.5.6) | Prenez la hache, marquez deux coins, « Nouvelle mine » → mélange prêt, copie de votre construction ou scierie, Maj+clic gauche. Ensuite, en cliquant : remplir maintenant, le minuteur, le pourcentage miné, les minerais et leurs parts (cliquez un bloc de votre inventaire pour l'ajouter), supprimer. Permission `ibeconomy.mine.admin` |
-| Immobilier (1.5.6) | Marquez deux coins avec la hache, choisissez vente ou location, le prix et la monnaie. Liste de toutes les maisons avec téléportation, propriétaire, prix et priorité : [pas à pas](#editor-realty) |
+| Mines et scieries (1.5.6) | Prenez [la hache dorée du plugin](#golden-axe), marquez deux coins, « Nouvelle mine » → mélange prêt, copie de votre construction ou scierie, Maj+clic gauche. Ensuite, en cliquant : remplir maintenant, le minuteur, le pourcentage miné, les minerais et leurs parts (cliquez un bloc de votre inventaire pour l'ajouter), supprimer. Permission `ibeconomy.mine.admin` |
+| Immobilier (1.5.6) | Marquez deux coins avec [la hache dorée du plugin](#golden-axe), choisissez vente ou location, le prix et la monnaie. Liste de toutes les maisons avec téléportation, propriétaire, prix et priorité : [pas à pas](#editor-realty) |
 | Copier une carte ici (1.5.7) | Plusieurs hubs identiques : tout ce qui est posé dans l'un apparaît dans l'autre en un clic, même sur un autre serveur — [pas à pas](#editor-copy) |
+| Transfert d'objets (1.5.8) | Les joueurs emportent leurs objets sur une autre Anarchie contre des rubis. Ici on ajoute les cartes, les prix et le villageois — [pas à pas](#item-transfer) |
 | Menus (1.5.7) | Menus des cartes et l'horloge de la case 9 : déplacer un bouton, changer icône, nom et action, ajouter le vôtre — [pas à pas](#editor-menus) |
 | Quêtes, métiers, récompenses (1.5.7) | Quêtes, métiers, privilèges, prix des tops et parcours du débutant — [pas à pas](#editor-rewards) |
 | Rechercher dans les réglages (1.5.7) | Écrivez un mot et voyez tous les réglages à ce sujet, modifiables d'un clic — [détails](#editor-search) |
-| Changer la taille (1.5.7) | De nouveaux coins à la hache pour une maison, une mine ou une scierie existante — [pas à pas](#editor-resize) |
+| Changer la taille (1.5.7) | De nouveaux coins avec [la hache dorée du plugin](#golden-axe) pour une maison, une mine ou une scierie existante — [pas à pas](#editor-resize) |
 | À proximité (1.5.6) | Tout ce qui se trouve à 15, 30, 60 ou 120 blocs de vous dans une liste : hologrammes, marchands, statues, caisses, mines. Un clic ouvre ce qu'il faut |
 | Annuler l'action (1.5.6) | L'horloge en haut récupère ce qui a été supprimé, déplacé, modifié ou placé, à la souris ou par commande. Jusqu'à 30 dernières actions, chaque admin a sa liste, gardée jusqu'au redémarrage du serveur. Après une suppression, il y a aussi un bouton [↩ Récupérer] dans le chat, comme `/ibe editor undo`. Ne sont pas récupérés : les blocs remplacés par une nouvelle mine et les changements d'articles d'une boutique. Là où un clic droit retire quelque chose (sous-titre, prix, permission, objet au-dessus de l'hologramme), un second clic droit le remet |
 | Kits | Clique un objet de ton inventaire : il s'ajoute au kit avec enchantements et nom, et tu le gardes. Sur un objet du kit : clic +1, clic droit −1, Maj+clic — nombre, Maj+clic droit — retirer. Ou tout l'inventaire avec l'armure. Prix, délai, permission, « à la connexion », « séparé sur chaque carte » |
@@ -2909,7 +2913,7 @@ Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse to
 
 | Section | Ce qu'elle contient |
 |---|---|
-| Argent et banque | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
+| Argent et banque | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `moveitems` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
 | Boutiques | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `privats` · `stickers` · `smith` · `drinks` · `realty` |
 | Ventes et bourse | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` · `trade` |
 | Tops et statistiques | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
@@ -2926,7 +2930,7 @@ Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse to
 | Section | Ce qu'elle contient |
 |---|---|
 | Boutiques avec articles | Acheteur de minerai `ore-buyer` · Fermier `farmer` · Pêcheur `fisher` · Chasseur `hunter` · Bûcheron `lumberjack` · Forgeron `blacksmith` · Bâtisseur `builder` · Tout pour la maison `home-goods` |
-| Ouvrent un menu | Banquier `banker` · Changeur `exchanger` · Agent immobilier `realtor` · Blocs de protection `privat-seller` · Loterie `lottery` · Croupier `croupier` · Marchand de pièces `coin-merchant` · Commissaire-priseur `auctioneer` · Facteur `postman` · Guide `guide` · Clans `clan-keeper` · Privilèges `rank-seller` · Quêtes `quest-giver` · Pass de saison `pass-keeper` · Héraut `event-herald` · Boutique de dons `shop-clerk` · Gardien des caisses `case-keeper` · Acheteur `buyer` · Acheteur de ressources `resource-buyer` · Magasinier `storekeeper` · Forgeron `enchanter-smith` · Barman `bartender` · Chasseur de primes `bounty-hunter` · Assureur `insurance-agent` · Cadeau du jour `daily-gift` |
+| Ouvrent un menu | Banquier `banker` · Changeur `exchanger` · Agent immobilier `realtor` · Blocs de protection `privat-seller` · Loterie `lottery` · Croupier `croupier` · Marchand de pièces `coin-merchant` · Commissaire-priseur `auctioneer` · Facteur `postman` · Guide `guide` · Clans `clan-keeper` · Privilèges `rank-seller` · Transfert d'objets `item-mover` (1.5.8) · Quêtes `quest-giver` · Pass de saison `pass-keeper` · Héraut `event-herald` · Boutique de dons `shop-clerk` · Gardien des caisses `case-keeper` · Acheteur `buyer` · Acheteur de ressources `resource-buyer` · Magasinier `storekeeper` · Forgeron `enchanter-smith` · Barman `bartender` · Chasseur de primes `bounty-hunter` · Assureur `insurance-agent` · Cadeau du jour `daily-gift` |
 | Donnent des quêtes | Mineur Gleb `quest-miner` · Forestier Efim `quest-forester` · Fermière Marfa `quest-farmer` · Pêcheur Nazar `quest-fisher` · Chasseur Zakhar `quest-hunter` |
 | Embauchent | Agence pour l'emploi `job-center` · Garde forestier `job-woodcutter` · Contremaître `job-miner` · Propriétaire de ferme `job-farmer` · Garde-chasse `job-hunter` · Vieux pêcheur `job-fisher` · Chef de chantier `job-builder` · Maître terrassier `job-terraformer` · Maître de forge `job-weaponsmith` · Vieux mage `job-enchanter` |
 
@@ -3008,7 +3012,7 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 - **Trois tops de temps de jeu côte à côte.** Placez `online-top-day`, `online-top-week` et `online-top-all`.
 - **Trois tops de tués côte à côte (1.5.7).** Posez `kills-top-day`, `kills-top-week` et `kills-top-all`.
 - **Un second hub identique (1.5.7).** Entrez dedans → « Copier une carte ici » → le premier hub → Maj+clic. [Détails](#editor-copy).
-- **Une mine avec un acheteur à côté.** La hache → deux coins → [Mine ou scierie] → un mélange, Maj+clic gauche. Placez-vous là où il faut le panneau : la fiche de la mine → « Placer un hologramme ». Puis à côté de la mine : « Placer un marchand » → « Acheteur de ressources ». Les joueurs minent et vendent sur place.
+- **Une mine avec un acheteur à côté.** [La hache dorée](#golden-axe) → deux coins → [Mine ou scierie] → un mélange, Maj+clic gauche. Placez-vous là où il faut le panneau : la fiche de la mine → « Placer un hologramme ». Puis à côté de la mine : « Placer un marchand » → « Acheteur de ressources ». Les joueurs minent et vendent sur place.
 - **Une place avec les tops.** Placez `top`, `kills-top`, `online-top` et, entre eux, `awards` : il montre ce que gagnent les premières places. Dans chaque fiche « Regarde » → le bon côté. Ensuite « Placer des statues du top » : un podium devant chaque tableau.
 - **Une zone de téléportation aléatoire (RTP).** Placez-vous au-dessus de la fosse ou près du portail et posez `rtp`. Ce n'est qu'un panneau : la téléportation est faite par votre plugin RTP.
 - **Le top d'une autre carte dans le hub.** « Placer un hologramme ou un bouton » → la carte en haut → choisissez → Maj+clic gauche. L'hologramme est dans le hub et montre l'argent et les tops de la carte choisie.
@@ -3023,7 +3027,15 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 
 <p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Une mine avec un acheteur ; hologrammes de la mine et de la scierie avec le niveau de chaque joueur" width="800"></a><br><sub>Une mine avec un acheteur ; hologrammes de la mine et de la scierie avec le niveau de chaque joueur</sub></p>
 
-1. `/ibe editor` → « Mines et scieries » → « Prendre la hache ». Le clic gauche sur un bloc marque un coin, le clic droit le coin opposé. Les deux coins forment une boîte : tout ce qui est dedans devient la mine.
+<a id="golden-axe"></a>
+> **La hache dorée du plugin : comment l'obtenir.** Deux façons, la hache est la même :
+>
+> - la plus rapide : tapez `/ibmine wand` ;
+> - ou à la souris : `/ibe editor` → « Mines et scieries » ou « Immobilier » → « Prendre la hache dorée du plugin ».
+>
+> Elle s'appelle « Hache de marquage · IB Economy ». Une hache ordinaire en bois ou en or prise dans un coffre ne marque rien : seule celle-ci pose les coins. **Clic gauche** sur un bloc : coin 1, **clic droit** : coin 2. Une sélection WorldEdit marche aussi. Qui peut la prendre : les opérateurs, ou donnez la permission `ibeconomy.mine.admin` pour la commande et `ibeconomy.admin` pour l'éditeur. Autre apparence : `mines.wand-item` dans `config.yml`.
+
+1. `/ibe editor` → Prenez [la hache dorée du plugin](#golden-axe) : avec la commande `/ibmine wand` ou ici, « Mines et scieries » → « Prendre la hache dorée du plugin ». Le clic gauche sur un bloc marque un coin, le clic droit le coin opposé. Les deux coins forment une boîte : tout ce qui est dedans devient la mine.
 2. Quand les deux coins sont marqués, le chat demande quoi mettre ici : cliquez [Mine ou scierie]. La même fenêtre est dans l'éditeur : « Nouvelle mine ».
 3. Survolez un mélange pour lire ce qu'il contient. **Maj+clic gauche** crée la mine, le nom est choisi tout seul : `mine-1`.
 4. Mine construite à la main ? Choisissez la copie : chaque bloc est mémorisé et remis exactement comme avant.
@@ -3051,7 +3063,7 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 <p align="center"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" alt="Une nouvelle maison à vendre et le panneau sur son mur" width="800"></a><br><sub>Une nouvelle maison à vendre et le panneau sur son mur</sub></p>
 
 1. Il faut le plugin WorldGuard 7 : il protège la maison et n'y laisse construire que l'acheteur.
-2. Prenez la hache et marquez deux coins opposés de la maison. Un appartement, du sol au plafond ; pour un terrain, deux coins au sol suffisent, puis mettez « Hauteur » sur « du fond au ciel ».
+2. Prenez [la hache dorée du plugin](#golden-axe) (`/ibmine wand`) et marquez deux coins opposés de la maison. Un appartement, du sol au plafond ; pour un terrain, deux coins au sol suffisent, puis mettez « Hauteur » sur « du fond au ciel ».
 3. Dans le chat, cliquez [Propriété], ou `/ibe editor` → « Créer une propriété ».
 4. Choisissez vente ou location. Pour une location, réglez aussi le nombre de jours : le prix couvre tous ces jours.
 5. Choisissez la monnaie : dollars, rubis ou une autre. Chaque monnaie a ici son propre prix, 10 000 dollars ne deviennent donc jamais 10 000 rubis.
@@ -3085,7 +3097,7 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 
 Maison rehaussée ou mine élargie ? Inutile de supprimer et de recommencer.
 
-1. `/ibe editor` → « Immobilier » ou « Mines et scieries » → la maison ou la mine voulue → « Changer la taille ». La hache est dans votre main.
+1. `/ibe editor` → « Immobilier » ou « Mines et scieries » → la maison ou la mine voulue → « Changer la taille ». La hache dorée du plugin est dans votre main.
 2. Marquez deux **nouveaux** coins opposés : clic gauche pour le premier, clic droit pour le second.
 3. Le bouton **[Changer la taille : …]** apparaît dans le chat. Cliquez : la taille change. Pareil depuis la fiche : Maj+clic gauche sur « Changer la taille ».
 
@@ -3145,7 +3157,7 @@ Un hub est aménagé et deux autres pareils sont vides à côté ? Hologrammes, 
 
 Plus besoin d'ouvrir les fichiers du dossier `menus/`.
 
-<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="Le menu Anarchie dans l'éditeur" width="480"></a><br><sub>Le menu Anarchie dans l'éditeur</sub></p>
+<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="Le menu du hub dans l'éditeur, ses réglages, la couleur du titre et le fond des cases vides" width="700"></a><br><sub>Le menu du hub dans l'éditeur, ses réglages, la couleur du titre et le fond des cases vides</sub></p>
 
 1. `/ibe editor` → « Menus ». Tous les menus sont là : `hub`, `anarchy`, `survival`, le choix du serveur et les vôtres. Clic : modifier ; clic droit : ouvrir comme un joueur.
 2. Le menu s'ouvre **tel que les joueurs le voient**. Modifiez-le sur place :
@@ -3156,11 +3168,11 @@ Plus besoin d'ouvrir les fichiers du dossier `menus/`.
 | Clic sur une case vide | Un nouveau bouton à cet endroit |
 | Maj+clic sur un bouton, puis clic sur une autre case | Le déplacer. S'il y a déjà un bouton, ils échangent leur place |
 | Maj+clic droit | Retirer le bouton de cette case |
-| « Le menu lui-même » | Titre, Rangées, Cartes, Cadre, Fond des cases vides |
+| « Le menu lui-même » | Titre, Rangées, [Où s'ouvre ce menu](#menu-maps), Cadre, Fond des cases vides |
 | « Voir comme un joueur » | Le vrai menu, pour vérifier |
 
 3. Dans la fiche du bouton : « Nom », « Lignes sous le nom », « Icône », « N'importe quel clic », « Permission », « Quantité », « Brille ». Pour changer l'icône, **cliquez un objet de votre inventaire** sous la fenêtre.
-4. « N'importe quel clic » : ce que fait le bouton. C'est la liste de toutes les actions du plugin avec leur description. La première est « Votre propre commande » : on y écrit une commande de n'importe quel plugin.
+4. « N'importe quel clic » : ce que fait le bouton. C'est la liste de toutes les actions du plugin avec leur description. La première est « Votre propre commande » : on y écrit une commande de n'importe quel plugin. L'icône, le nom et la description viennent avec l'action : [en détail](#menu-buttons).
 5. « Un nouveau menu » : écrivez un nom court en lettres latines et vous avez un menu vide. On l'ouvre avec `/ibmenus open <nom>`, ou avec tout bouton, hologramme ou villageois ayant l'action `open:<nom>`.
 
 **Exemple : un bouton de warp.** Clic sur une case vide → clic sur une épée en diamant de votre inventaire → « Nom » : `&cArène` → « N'importe quel clic » → « Votre propre commande » → `warp pvp`. Le menu se ferme seul quand le joueur clique.
@@ -3173,14 +3185,93 @@ Plus besoin d'ouvrir les fichiers du dossier `menus/`.
 - Les articles avec prix dans vos menus (`shop:`) et les conditions (`requirement`) se modifient seulement dans le fichier. Permission : `ibeconomy.menus.admin`.
 - **Copie d'un menu prêt.** Après le nom d'un nouveau menu, choisissez « Menu vide » ou un menu de la liste. Dans un menu, il y a aussi le bouton « Copier depuis un autre menu » : boutons, titre, rangées et cadre deviennent comme là-bas ; les cartes, la commande et l'objet en main restent les siens.
 - **Supprimer un menu.** Maj+clic droit dans la liste supprime un menu que vous avez ajouté. Ceux du plugin (`hub`, `anarchy`, `survival`, le choix du serveur, `traders`, les exemples) se modifient seulement.
-- **Cartes d'un clic.** La ligne « Cartes » montre toutes les cartes du serveur : un clic choisit, un autre retire. Carte absente de la liste : « Votre valeur ».
+- **Cartes d'un clic.** La ligne « Où s'ouvre ce menu » montre toutes les cartes du serveur : un clic choisit, un autre retire. Carte absente de la liste : « Votre valeur ».
+
+<a id="menu-buttons"></a>
+#### Un bouton du plugin se nomme tout seul : icône, nom et description (1.5.8)
+
+1. `/ibe editor` → « Menus » → votre menu → clic sur une case vide.
+2. « N'importe quel clic » → choisissez ce que le bouton ouvre, par exemple « Boosters ».
+3. C'est fait : le bouton a une fiole d'expérience, le nom « Boosters » et une description. Rien à écrire.
+
+<p align="center"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" alt="Un nouveau bouton, les lignes que le plugin traduit et « Apparence du plugin »" width="700"></a><br><sub>Un nouveau bouton, les lignes que le plugin traduit et « Apparence du plugin »</sub></p>
+
+**Le nom et la description existent en 10 langues.** Un joueur dont le jeu est en français voit `Boosters`, en russe `Бустеры`, en espagnol `Potenciadores`. La fiche marque cette ligne avec « ✔ Texte du plugin ». Une ligne sans marque est la vôtre, tous la voient telle que vous l'avez écrite.
+
+**Vous préférez le vôtre ?** Changez ce que vous voulez dans la même fiche :
+
+| Quoi changer | Comment |
+|---|---|
+| Icône | Clic sur n'importe quel objet de votre inventaire, sous la fenêtre |
+| Nom | « Nom » → l'écrire dans le chat |
+| Description | « Lignes sous le nom » → clic sur une ligne → l'écrire dans le chat. Un long texte se coupe tout seul en lignes |
+
+- Votre propre texte est le même pour tous les joueurs, dans la langue où vous l'avez écrit. Vous voulez le traduire aussi ? Ajoutez votre clé dans `lang/fr.yml` (`my-pyramid: "Station Pyramide"`), dans `lang/en.yml` (`my-pyramid: "Pyramid station"`) et les autres langues, lancez `/ibe reload` et mettez `{t:my-pyramid}` dans la ligne du bouton.
+- Si vous choisissez une autre action, seul change ce que le plugin a mis. Votre nom, votre description et votre icône restent.
+- **« Apparence du plugin »**, en bas de la fiche, remet l'icône, le nom et la description du plugin. Pratique aussi pour les boutons nommés à la main : ouvrez le bouton, cliquez, et il parle toutes les langues. L'horloge (annuler) rend l'ancien aspect.
+- Un bouton du plugin qui ouvrait autre chose (vous avez copié le menu Anarchie et remplacé les métiers par les boosters) change entièrement : l'icône et le texte.
+- Pour « Votre propre commande », le plugin ne connaît pas de nom : mettez vous-même l'icône et le nom.
+
+**Dans le fichier du menu**, ce sont deux balises. On peut aussi les écrire à la main, avec n'importe quelle action de la liste : `bank`, `daily`, `case:common`, `store:survival:food`, `open:hub`.
+
+```yaml
+  boosters:
+    slot: 13
+    material: EXPERIENCE_BOTTLE
+    name: "&e{action-name:boosters}"
+    lore: ["{action-about:boosters}", "", "{t:look-open}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] boosters"]
+```
+
+`{action-name:action}` est le nom, `{action-about:action}` la description.
+
+<a id="menu-maps"></a>
+#### Sur quelles cartes un menu s'ouvre
+
+Menu → « Le menu lui-même » → « Où s'ouvre ce menu ». Ce réglage évite que le menu d'une carte s'ouvre sur une autre. Le menu Anarchie contient le RTP de l'Anarchie et le marché de dons, qui n'ont rien à faire en Survie.
+
+| Choisi | Où il s'ouvre |
+|---|---|
+| Aucune carte | Partout. Laissez ainsi s'il n'y a rien à limiter |
+| Anarchie | Seulement sur l'Anarchie |
+| Anarchie et le hub | Sur les deux |
+
+- Sur les autres cartes, rien n'ouvre le menu : ni commande, ni horloge, ni bouton, ni hologramme, ni villageois. Le joueur lit dans le chat sur quelles cartes il marche.
+- **Une icône, c'est tout un groupe de cartes** de `world-groups` dans `config.yml` : le hub de cette carte, la carte elle-même, son Nether et son End. On ne choisit un monde seul que s'il n'est dans aucun groupe.
+- Un clic choisit la carte (elle devient verte), un autre la retire.
+- **Exemple.** Vous avez un menu `old` pour la carte Old : choisissez Old. Si un bouton du hub commun l'ouvre aussi, choisissez en plus le hub.
+- Le menu qu'ouvre l'horloge en main se règle ailleurs : « Menus » → « L'objet du menu dans la main ».
+
+<a id="menu-frame"></a>
+#### Le cadre, le fond et leurs textes (1.5.8)
+
+<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="La boutique de dons, les grades et le choix de la carte, décorés dans l'éditeur. C'est un exemple, faites les vôtres à votre goût" width="700"></a><br><sub>La boutique de dons, les grades et le choix de la carte, décorés dans l'éditeur. C'est un exemple, faites les vôtres à votre goût</sub></p>
+
+Inutile de poser le verre case par case. Menu → « Le menu lui-même » :
+
+| Bouton | Clic | Maj+clic droit |
+|---|---|---|
+| « Couleur du titre » | Choisir une couleur parmi 16 ou la vôtre | Revenir à la précédente |
+| « Cadre » : du verre sur les bords de la fenêtre | Choisir une couleur parmi 16 | Retirer |
+| « Fond des cases vides » : du verre sur les cases sans bouton | Choisir une couleur parmi 16 | Retirer |
+| « Texte du cadre » | Les lignes une à une | — |
+| « Texte des cases vides » | Les lignes une à une | — |
+
+**Exemple : un cadre rouge avec un texte.** « Cadre » → « Rouge ». Puis « Texte du cadre » → « Une nouvelle ligne » → dans le chat `&6&lMon serveur`, encore « Une nouvelle ligne » → `&7Promos chaque vendredi`. En pointant le cadre, on voit le titre et le texte dessous.
+
+- **« Couleur du titre »** ne change que la couleur : les mots et les 10 traductions restent. Le nom lui-même, c'est « Titre » : cliquez et écrivez dans le chat, par exemple `&4Mon menu`. Votre propre nom est le même pour tous.
+- La première ligne est le titre, les autres vont dessous, autant que vous voulez. Un long texte se coupe tout seul en lignes.
+- Les boutons restent à leur place : le cadre et le fond ne prennent que les cases vides. Posez un nouveau bouton directement sur le verre.
+- N'importe quel objet peut remplacer le verre : dans la liste des couleurs, cliquez un objet de votre inventaire.
+- Chaque menu a son cadre. La boutique de dons, celle des blocs de protection et les fenêtres « quelle carte ? » du hub ont les mêmes réglages ; pour ces fenêtres, le bouton « Fenêtre du choix de la carte » est en haut de la liste des boutiques et de celle des cartes. Dans la fenêtre des grades, c'est le bouton « Décoration » en bas ; un clic sur une case remplie y ajoute aussitôt un grade.
+- Dans les menus Anarchie et Survie, les coins colorés sont un bouton ordinaire, pas un cadre. Cliquez un coin pour changer l'icône ou le texte ; Maj+clic droit le retire.
+- Dans le fichier : `frame: RED_STAINED_GLASS_PANE`, `fill: ""`, `frame-lore: ["&6&lMon serveur", "&7Texte"]`, `fill-lore: []`. Vide : ni verre ni texte.
 
 <a id="editor-shops"></a>
 ### Boutique de dons et boutique de protection à la souris (1.5.7)
 
 Les deux boutiques sont en tête de la liste `/ibe editor` → « Menus ». Permission : `ibeconomy.admin`.
-
-<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="La boutique de dons : clés et kits" width="480"></a><br><sub>La boutique de dons : clés et kits</sub></p>
 
 **Boutique de dons.** « Menus » → « Boutique de dons ». La liste montre la commune (pour les cartes sans la leur), celles des cartes et celles qui ont un nom (`vip`, `legend`…). Un clic, et elle s'ouvre comme les joueurs la voient.
 
@@ -3284,7 +3375,7 @@ Des enchères à l'envers : un joueur écrit **ce qu'il lui faut et à quel prix
 
 1. La première ligne : « j'achète 64 diamants à 60 pièce ». Le plugin demande confirmation et **gèle 3840** : le vendeur est donc toujours payé.
 2. Quelqu'un ouvre `/orders`, clique sur la commande et remet 10 diamants. Il reçoit aussitôt 600 moins la taxe, même si l'acheteur est hors ligne.
-3. Les 10 diamants arrivent dans le `/mail` de l'acheteur. Il en manque 54.
+3. Les 10 diamants arrivent dans le `/ibmail` de l'acheteur. Il en manque 54.
 4. Maj+clic sur sa propre commande la ferme : l'argent du non livré revient. Cela arrive aussi tout seul après `duration-hours` (7 jours).
 
 - `hand` commande exactement l'objet en main, avec ses enchantements et son nom.
@@ -3320,7 +3411,7 @@ goods:
 
 **L'historique des prix** est aux enchères : le bouton horloge dans `/ah` ou `/ah prices diamond`. Il montre à combien les objets se sont vraiment vendus sur 1, 7 et 30 jours, et chaque lot indique le prix habituel à la pièce. Seuls les objets simples comptent, sans nom ni enchantement.
 
-**Hologramme de la bourse (1.5.0) :** `/ibholo create prices market` sur une carte ou `/ibholo create prices market anarchy` au hub. Il montre le prix d'achat, de vente et la flèche du jour. Vos articles, dans le modèle `market` : `{market:DIAMOND,EMERALD,COAL}` ou `{market:5}`, les cinq qui ont le plus changé. Un clic ouvre la bourse de cette carte **même depuis le hub** : on paie avec l'argent de cette carte et les objets arrivent dans son `/mail`. On ne vend que sur la carte elle-même, pour que les objets d'une carte ne deviennent pas l'argent d'une autre. Sans hologramme : `/market anarchy`, action `market:anarchy`.
+**Hologramme de la bourse (1.5.0) :** `/ibholo create prices market` sur une carte ou `/ibholo create prices market anarchy` au hub. Il montre le prix d'achat, de vente et la flèche du jour. Vos articles, dans le modèle `market` : `{market:DIAMOND,EMERALD,COAL}` ou `{market:5}`, les cinq qui ont le plus changé. Un clic ouvre la bourse de cette carte **même depuis le hub** : on paie avec l'argent de cette carte et les objets arrivent dans son `/ibmail`. On ne vend que sur la carte elle-même, pour que les objets d'une carte ne deviennent pas l'argent d'une autre. Sans hologramme : `/market anarchy`, action `market:anarchy`.
 
 <a id="player-shops"></a>
 ## 33. Boutiques des joueurs : vitrine et recherche
@@ -3613,7 +3704,7 @@ contracts:
 
 L'objet doit correspondre exactement : un livre Tranchant V avec un autre enchantement ne convient pas. L'objet remis disparaît. Il ne peut pas être enregistré comme modèle, seulement lancé tout de suite.
 
-**Tu veux recevoir l'objet ou payer en rubis ?** C'est un [ordre d'achat](#orders) : prends l'échantillon en main et tape `/orders create hand 1 100 rubies`. 100 rubis te sont retirés et attendent ; le premier qui apporte le même objet les reçoit, et l'objet arrive dans ton `/mail`. Les joueurs ordinaires peuvent aussi créer des ordres.
+**Tu veux recevoir l'objet ou payer en rubis ?** C'est un [ordre d'achat](#orders) : prends l'échantillon en main et tape `/orders create hand 1 100 rubies`. 100 rubis te sont retirés et attendent ; le premier qui apporte le même objet les reçoit, et l'objet arrive dans ton `/ibmail`. Les joueurs ordinaires peuvent aussi créer des ordres.
 
 <a id="live-auction"></a>
 ## 42. Enchères en direct : `/bid` (1.5.1)
@@ -3876,7 +3967,7 @@ Les listes complètes du plugin au même endroit.
 | `/ah` | `auction` | Les enchères de votre carte (menu) | `ibeconomy.auction` |
 | `/ah sell <prix> [quantité] [monnaie]` · `/ah bid <départ> [monnaie]` | | Vendre l'objet en main · enchère avec offres | `ibeconomy.auction` |
 | `/ah player <pseudo>` · `/ah search <texte>` · `/ah my` · `/ah help` | | Lots d'un joueur · recherche · vos lots · aide | `ibeconomy.auction` |
-| `/mail` · `/mail send <joueur> [note]` | `parcels` | Boîte aux lettres · envoyer l'objet en main | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <joueur> [note]` | `mail`, `parcels` | Boîte aux lettres · envoyer l'objet en main | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Commandes d'achat : menu · créer · les vôtres · chercher | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Bourse avec graphiques · acheter · vendre | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Clans : menu, création, adhésion, rôles, banque, stock, base, tag, tops | `ibeconomy.clan` |
@@ -3897,6 +3988,7 @@ Les listes complètes du plugin au même endroit.
 | `/mystats [day\|week\|month] [map]` | `moneystats` | Tes revenus et dépenses en barres | `ibeconomy.mystats` |
 | `/quests` | `tasks` | Quêtes du jour et de la semaine | `ibeconomy.quests` |
 | `/path [carte]` (1.5.7) | `newbie` | Le parcours du débutant : étapes et récompenses | `ibeconomy.path` |
+| `/moveitems [carte]` (1.5.8) | `itemmove` | Transférer des objets entre Anarchies | `ibeconomy.moveitems` |
 | `/pass` | `battlepass` | Pass de saison | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Événements économiques : en cours, horaire, bonus | `ibeconomy.events` |
 | `/ah <carte>` · `/quests <carte>` · `/pass <carte>` | | Ouvrir les enchères, quêtes, pass de cette carte (aussi depuis le hub) | |
@@ -4038,7 +4130,7 @@ Les listes complètes du plugin au même endroit.
 | `ibeconomy.alts.bypass` | personne | Non vérifié par la protection anti-multicomptes |
 | `ibeconomy.realty.unlimited` | personne | Pas de limite de régions |
 | `ibeconomy.referral.late` | personne | `/referral` après `claim-within-minutes` |
-| `ibeconomy.auction` | tous | `/ah` et `/mail` |
+| `ibeconomy.auction` | tous | `/ah` et `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | Fermer les commandes d'achat des autres |
 | `ibeconomy.findshop.teleport` | op | Se téléporter à une boutique depuis `/findshop` |
@@ -4051,6 +4143,8 @@ Les listes complètes du plugin au même endroit.
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Contrats, réinitialisation des succès, stats des autres |
 | `ibeconomy.quests` | tous | `/quests` |
 | `ibeconomy.path` | tous | `/path` |
+| `ibeconomy.moveitems` | tous | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | personne | `/moveitems`: sans limite par jour, personne ne l'a |
 | `ibeconomy.pass` | tous | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
 | `ibeconomy.events` | tous | `/events` |
@@ -4176,7 +4270,7 @@ Les joueurs se vendent des objets contre la monnaie de don (rubis). Les enchère
 /ibholo create button dmarket
 ```
 
-Prix fixe seulement, sans enchère. Chaque carte a son marché : les objets ne changent pas de carte. Achats et invendus attendent dans `/mail`. Les lots en rubis des enchères arrivent ici tout seuls. Pour vendre à nouveau en rubis aux enchères : `donation-market.enabled: false` et `rubies` dans `auction.currencies`.
+Prix fixe seulement, sans enchère. Chaque carte a son marché : les objets ne changent pas de carte. Achats et invendus attendent dans `/ibmail`. Les lots en rubis des enchères arrivent ici tout seuls. Pour vendre à nouveau en rubis aux enchères : `donation-market.enabled: false` et `rubies` dans `auction.currencies`.
 
 **Les objets identiques ne s'entassent plus.** Chaque objet apparaît une fois avec le nombre de lots et les prix à l'unité. Un clic ouvre une fenêtre avec toutes les offres de cet objet de différents joueurs ; Retour ramène à la même page. `group-items: false` dans `auction` ou `donation-market` montre tous les lots mélangés, et un clic sur un objet répété ouvre la même fenêtre. Le joueur peut changer sa vue avec un bouton du menu.
 
@@ -5017,6 +5111,7 @@ Copiez une commande et changez le nom et les nombres. Les commandes d'admin dema
 /coins withdraw 100           # changer l'argent en pièces
 /exchange rubies dollars 10   # changer de monnaie
 /mapmoney anarchy 500         # déplacer de l'argent vers une autre carte
+/moveitems                    # transférer des objets entre anarchies
 ```
 
 **Banque et prêts**
@@ -5046,8 +5141,8 @@ Copiez une commande et changez le nom et les nombres. Les commandes d'admin dema
 /ah sell 500                   # vendre l'objet en main pour 500
 /ah bid 100                    # enchères à partir de 100
 /ah search diamond             # chercher des lots
-/mail                          # récupérer objets et achats
-/mail send Steve Hi!           # envoyer l'objet en main
+/ibmail                          # récupérer objets et achats
+/ibmail send Steve Hi!           # envoyer l'objet en main
 /orders create diamond 64 60   # acheter 64 diamants à 60 pièce
 /market buy diamond 10         # acheter sur le marché
 /dmarket sell 50               # vendre l'objet en main pour 50 rubis
@@ -5202,7 +5297,7 @@ ibtopup Steve 100 order-1               # recharge depuis le site ou la console
 /ibcase givekey Steve common 3     # donner 3 clés
 /ibstatue podium                   # statues des trois plus riches
 /slots create slot1                # une machine à sous sur le bloc que vous regardez
-/ibmine wand                       # un bâton pour marquer une mine
+/ibmine wand                       # La hache dorée du plugin
 /ibmine create iron                # une mine dans la zone marquée
 /ibmine interval iron 30           # la remplir toutes les 30 minutes
 /realty add house1 sale 50000      # mettre une région en vente
@@ -5315,7 +5410,7 @@ Les joueurs ordinaires ont déjà tout le nécessaire. On donne des permissions 
 | `ibeconomy.toprewards` | `/toprewards` |
 | `ibeconomy.privat` | `/privat` |
 | `ibeconomy.privat.home` | `/phome` |
-| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.auction` | `/ah` · `/ibmail` |
 | `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
 | `ibeconomy.dmarket` | `/dmarket` |
 | `ibeconomy.playertops` | `/topkills` · `/toponline` |
@@ -5332,6 +5427,8 @@ Les joueurs ordinaires ont déjà tout le nécessaire. On donne des permissions 
 | `ibeconomy.mystats` | `/mystats` |
 | `ibeconomy.quests` | `/quests` |
 | `ibeconomy.path` | `/path` |
+| `ibeconomy.moveitems` | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | sans limite par jour, personne ne l'a |
 | `ibeconomy.pass` | `/pass` |
 | `ibeconomy.jobs` | `/jobs` |
 | `ibeconomy.kit` | `/ibkit` |
@@ -5657,7 +5754,7 @@ donation-market:
 
 **Après la mise à jour**, tous les menus fournis sont renouvelés une fois, même modifiés. Les anciens fichiers sont dans `menus/before-1.5.4/` ; vos menus à noms propres restent.
 
-<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Menus du hub, d'Anarchie et de Survie" width="800"></a><br><sub>Menus du hub, d'Anarchie et de Survie</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Menus du hub, de l'Anarchie et de la Survie décorés dans l'éditeur. C'est un exemple : couleurs, cadres et boutons, c'est vous qui choisissez" width="800"></a><br><sub>Menus du hub, de l'Anarchie et de la Survie décorés dans l'éditeur. C'est un exemple : couleurs, cadres et boutons, c'est vous qui choisissez</sub></p>
 
 <a id="ranks"></a>
 ### Grades
@@ -5746,7 +5843,7 @@ Un sticker est un mot après le pseudo : « Steve Dragon ». On achète le lot u
 
 **Mine à partir d'un mélange prêt**
 
-1. `/ibmine wand` donne une hache. Clic gauche : premier coin, clic droit : second.
+1. `/ibmine wand` donne [la hache dorée du plugin](#golden-axe) (une hache ordinaire ne marche pas). Clic gauche : premier coin, clic droit : second.
 2. `/ibmine create mine1 rich` remplit l'endroit. Elle se recharge toutes les 15 minutes et remonte les joueurs à l'intérieur.
 3. Tous les 250 blocs, une prime que le niveau augmente. Votre mélange : `mine-presets` dans `game/zones.yml`.
 
@@ -5765,7 +5862,7 @@ Un sticker est un mot après le pseudo : « Steve Dragon ». On achète le lot u
 **Une scierie**
 
 1. Placez des arbres : normaux, grands ou les vôtres. Les feuilles sont décoratives.
-2. Sélectionnez l'endroit avec la même hache, avec de la marge au-dessus des feuilles.
+2. Sélectionnez l'endroit avec la même hache dorée, avec de la marge au-dessus des feuilles.
 3. `/ibmine create forest1 forest` : le plugin trouve les arbres et annonce leur nombre. Arbres modifiés : `/ibmine trees forest1`.
 
 ```
@@ -6158,6 +6255,7 @@ Un doute sur une permission de votre CMI ? En jeu : `/cmi checkperm hat`. Terrai
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | pages du joueur sur cette carte ; maximum |
 | `%ibeco_npc_<name>_level%` · `_trust` · `_left` | niveau de confiance, points, demandes restantes : miner, forester, farmer, fisher, hunter |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Parcours du débutant |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | combien de transferts restent aujourd'hui, `∞` — sans limite; le prix commun |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | métiers du joueur, autorisés, somme des niveaux, travailleurs du serveur |
 | `%ibeco_site%` | adresse de `server-site` |
 
@@ -6275,7 +6373,187 @@ Un nouveau joueur arrive et ne sait pas quoi faire. Le plugin le guide : une ét
 - On peut passer une étape : `/path` → Maj+clic droit. Alors pas de récompense pour elle ni de grand prix à la fin. Pour l'interdire : `allow-skip: false`.
 - « Rappeler toutes les » : l'étape en cours est répétée dans le chat ; 0, jamais.
 - Placeholders pour TAB et le scoreboard : `%ibeco_path%`, l'étape en cours ; `%ibeco_path_step%`, `3/9`. Vides pour ceux qui ne font pas le parcours.
+- **Le bouton « Aller sur cette carte »** (1.5.8) emmène le nouveau sur la carte de ce parcours. Rien à régler : le lieu vient des cartes choisies pour le parcours, quel que soit leur nom.
+  - Si le groupe de cette carte a un hub ou un lobby (`hub`, `lobby` ou `spawn` dans le nom du monde), le joueur y arrive. Sinon, dans le monde normal de la carte : `anarchy: [Anarchy, Anarchy_Hub]` mène à `Anarchy_Hub`, `survival: [survival1, survival1_nether]` à `survival1`.
+  - Depuis le hub commun, c'est immédiat. Depuis une autre carte, il faut rester immobile 5 secondes, pour que personne ne fuie un combat ainsi.
+  - Un autre lieu ? Le parcours → « Réglages communs » → **Bouton « Aller sur cette carte »** → choisissez un monde dans la liste. « Tout seul » remet comme avant. Si les cartes sont sur un autre serveur du réseau, le menu du hub s'ouvre, avec le bouton de cette carte.
 - La même chose dans le fichier `game/newbie-path.yml`. Commande `/path`, permission `ibeconomy.path` (tout le monde l'a).
+
+<a id="item-transfer"></a>
+## 62. Transférer des objets entre Anarchies: `/moveitems` (1.5.8)
+
+Le serveur a plusieurs Anarchies et un joueur veut passer sur une autre avec ses affaires. Il va voir le villageois « Transfert d'objets », choisit une Anarchie, dépose les objets dans une fenêtre et paie des rubis. Les objets quittent l'inventaire et attendent sur l'autre Anarchie dans `/ibmail`. Un seul prix pour tout le transfert : une épée ou 45 piles coûtent pareil.
+
+<p align="center"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" alt="Transfert d'objets : le villageois, la fenêtre avec les objets et le prix, le choix de l'Anarchie" width="700"></a><br><sub>Transfert d'objets : le villageois, la fenêtre avec les objets et le prix, le choix de l'Anarchie</sub></p>
+
+Marche sur un serveur à plusieurs cartes et dans un réseau de serveurs. Les inventaires de Multiverse-Inventories et des plugins semblables ne sont pas touchés.
+
+**Ce que fait le joueur**
+
+1. Il va sur l'Anarchie où sont les objets. Il clique le villageois ou tape `/moveitems`.
+2. Il voit toutes les autres Anarchies : le prix et combien de joueurs y sont. Il clique celle qu'il veut.
+3. Il pose les objets dans les cases du haut ou appuie sur « Tout déposer » : tout ce qui est permis y va, l'armure portée reste.
+4. S'il veut, il appuie sur « Emporter de l'argent » : 25 %, 50 %, 75 % ou tout l'argent de cette carte. Aucun rubis de plus pour cela.
+5. Il appuie sur le bouton vert « Transférer », puis encore une fois : « Sûr ? ». Les rubis ne sont pris qu'à ce moment.
+6. Il va sur cette Anarchie. Le chat affiche le bouton **[Ouvrir le courrier]** : un clic, puis tout prendre. Le bouton « Vos objets sont ici » de la fenêtre `/moveitems` et la commande `/ibmail` ouvrent la même chose.
+
+Il change d'avis avant de payer — fenêtre fermée, départ du serveur, mort, téléportation — les objets reviennent (après une mort ils tombent avec le reste).
+
+**Réglage : un serveur, plusieurs Anarchies**
+
+1. Une Anarchie, c'est une ligne dans `world-groups` de `config.yml`, avec son hub : `anarchy2: [Anarchy_Hub2, Anarchy2, Anarchy2_nether, Anarchy2_the_end]`. Les noms sont libres. [Comment faire plusieurs Anarchies](#several-anarchies).
+2. Allez sur la première Anarchie ou dans son hub, à l'endroit du villageois. `/ibe editor` → « Transfert d'objets » → « Placer le villageois » avec Shift+clic gauche. Cette carte entre d'elle-même dans la liste.
+3. « Ajouter une carte » → choisissez les autres cartes, une par une ou « Ajouter toutes les Anarchies ». Elles viennent de `world-groups`, rien à taper. Rien à confirmer non plus : on peut déjà transférer entre toutes les cartes de la liste, aller et retour.
+4. Placez aussi un villageois sur les autres cartes, ou laissez les joueurs y taper `/moveitems`. Puis appuyez sur « Ouvrir comme un joueur » et regardez la fenêtre.
+
+**C'est la liste qui décide, pas les noms.** Une carte absente de la liste ne reçoit rien. Survie, on ne l'ajoute donc tout simplement pas. Le hub et son Anarchie forment un groupe, donc une ligne de la liste : le joueur envoie ses objets depuis le hub d'une Anarchie et les reprend avec `/ibmail` dans le hub de l'autre.
+
+<a id="item-transfer-example"></a>
+### Exemple : 4 Anarchies du début à la fin
+
+Supposons que vous ayez 4 Anarchies identiques. Chacune a son hub, et du hub le joueur est téléporté sur la carte. Prenez vos propres noms de mondes, ceux-ci sont un exemple.
+
+**Étape 1. Groupes de cartes.** Fichier `plugins/IBEconomy/config.yml`, section `world-groups`. Une Anarchie, c'est une ligne : à gauche le nom du groupe ; entre crochets son hub, la carte, le Nether et l'End.
+
+```yaml
+world-groups:
+  anarchy: [Anarchy_Hub, Anarchy, Anarchy_nether, Anarchy_the_end]
+  anarchy2: [Anarchy_Hub2, Anarchy2, Anarchy2_nether, Anarchy2_the_end]
+  anarchy3: [Anarchy_Hub3, Anarchy3, Anarchy3_nether, Anarchy3_the_end]
+  anarchy4: [Anarchy_Hub4, Anarchy4, Anarchy4_nether, Anarchy4_the_end]
+```
+
+**Étape 2. De jolis noms.** Section `group-names` du même fichier. C'est ainsi que les joueurs verront les Anarchies dans les fenêtres. Pas utile : passez.
+
+```yaml
+group-names:
+  anarchy: "Anarchie"
+  anarchy2: "Anarchie 2"
+  anarchy3: "Anarchie 3"
+  anarchy4: "Anarchie 4"
+```
+
+Enregistrez le fichier et tapez `/ibe reload`.
+
+**Étape 3. Un inventaire commun au hub et à son Anarchie.** Si Multiverse-Inventories sépare les inventaires, le hub et la carte d'une Anarchie doivent y être dans un même groupe (commande `/mvinv group`). Sinon les objets pris dans le courrier au hub restent au hub. Pas de séparation : passez.
+
+**Étape 4. Le villageois.** Allez au hub de la première Anarchie, à l'endroit voulu. `/ibe editor` → « Transfert d'objets » → Shift+clic gauche sur « Placer le villageois ». « Anarchie » apparaît aussitôt dans la liste.
+
+**Étape 5. Les autres Anarchies.** Dans la même fenêtre : « Ajouter une carte » → « Anarchie 2 ». De même « Anarchie 3 » et « Anarchie 4 ». N'ajoutez pas les hubs à part : ils sont déjà dans leurs groupes.
+
+**Étape 6. Des villageois dans les autres hubs.** Allez aux hubs 2, 3 et 4 et placez-en un dans chacun, comme à l'étape 4.
+
+**Ce que vous devez obtenir.** Quatre icônes dans la fenêtre « Transfert d'objets » : Anarchie, Anarchie 2, Anarchie 3, Anarchie 4, et l'interrupteur affiche « Ça marche, cartes de destination : 4 ». Dans le fichier `game/item-transfer.yml` cela donne :
+
+```yaml
+maps:
+  anarchy:
+    opened: "2026-12-28"
+  anarchy2:
+    opened: "2026-12-28"
+  anarchy3:
+    opened: "2026-12-28"
+  anarchy4:
+    opened: "2026-12-28"
+```
+
+**Vérifiez.** Au hub de la première Anarchie, cliquez le villageois → « Anarchie 2 » → déposez un objet → deux fois le bouton vert. Allez au hub 2 et tapez `/ibmail` : l'objet y est. Renvoyez-le de la même façon.
+
+**Cinq Anarchies, dix, davantage** : pareil, une ligne de plus dans `world-groups`, `/ibe reload`, « Ajouter une carte », un villageois dans le nouveau hub.
+
+**Des Anarchies sur plusieurs serveurs.** Leurs mondes peuvent porter les mêmes noms, mais le nom du groupe à gauche doit différer sur chaque serveur : `anarchy: [Anarchy_Hub, Anarchy]` sur le premier, `anarchy2: [Anarchy_Hub, Anarchy]` sur le deuxième. Voyez ensuite « Réseau de serveurs » plus bas.
+
+**Une nouvelle Anarchie a ouvert**
+
+`/ibe editor` → « Transfert d'objets » → « Ajouter une carte » → la nouvelle. C'est tout : chaque joueur la voit dans la fenêtre, au prix commun de 50 rubis. Si vous voulez, donnez-lui son prix, son nom et son icône et placez-y un villageois. Il peut y avoir autant d'Anarchies que vous voulez, dix ou plus.
+
+**Les boutons d'une carte**
+
+Cliquez une carte de la liste pour ouvrir sa fiche.
+
+| Bouton | Ce qu'il fait |
+|---|---|
+| Prix d'un transfert vers ici | Clic +5, clic droit −5, Shift+clic — taper un nombre. 0 — gratuit. Pas touché — le prix commun s'applique |
+| Ouverte aux transferts | Éteint — rien n'arrive ici, mais on peut emporter ses objets d'ici. C'est ainsi qu'on fait un transfert à sens unique : de l'Anarchie 1 vers la 2, sans retour |
+| Nom | Le nom de la carte dans la fenêtre : `&c&lAnarchie 2`. Vide — le nom de `config.yml` |
+| Icône | Cliquez n'importe quel objet de votre inventaire, en bas |
+| Jour d'ouverture | Utile seulement pour « Nouvelle carte fermée, jours » |
+| Supprimer | Shift+clic. L'horloge (annuler) la ramène |
+
+Dans la liste : Shift+clic — une place avant, Shift+clic droit — supprimer.
+
+**Réglages communs**
+
+`/ibe editor` → « Transfert d'objets » → « Réglages communs ». La même chose est dans le fichier `game/item-transfer.yml`.
+
+| Réglage | Au départ | Ce que ça veut dire |
+|---|---|---|
+| `price` | `50` | prix d'un transfert pour les cartes sans prix à elles |
+| `currency` | vide | vide — la monnaie de don (rubis) ; ou le nom d'une autre, par exemple `dollars` |
+| `per-day` | `3` | combien de transferts par jour a un joueur, 0 — sans limite |
+| `new-map-days` | `0` | une nouvelle Anarchie est fermée aux transferts tant de jours après son ouverture, pour que les riches ne la prennent pas. 0 — ouverte tout de suite |
+| `combat-seconds` | `15` | après un combat avec un joueur, pas de transfert pendant tant de secondes |
+| `slots` | `45` | combien de piles tiennent dans un transfert, 1–45 |
+| `money.enabled` | `true` | le bouton « Emporter de l'argent » |
+| `money.fee-percent` | `0` | frais sur l'argent, % |
+| `money.max` | `0` | pas plus que cela par transfert, 0 — sans limite |
+| `blocked` | shulkers, coffres, tonneaux, sacs | ce qui ne se transfère pas ; `*` — n'importe quelles lettres : `"*SHULKER_BOX"` |
+| `private-blocks` | `false` | `true` — les blocs de protection se transfèrent. Au départ non : sur la nouvelle carte, on les fabrique ou les achète à nouveau. Les blocs ordinaires de fer, d'or et de diamant n'en sont pas et se transfèrent |
+
+Jamais transférés, quels que soient les réglages : billets et pièces, l'objet du menu et tout ce qui contient des objets. Les protections déjà posées restent toujours sur leur carte.
+
+**Exemple du fichier**
+
+```yaml
+# plugins/IBEconomy/game/item-transfer.yml
+price: 50
+per-day: 3
+maps:
+  anarchy: {}                 # prix commun
+  anarchy2:
+    price: 80                 # son propre prix
+    name: "&c&lAnarchie 2"
+    icon: TNT
+  anarchy3:
+    opened: "2026-12-28"      # pour new-map-days
+```
+
+Modifié à la main : `/ibe reload`.
+
+**Réseau de serveurs (BungeeCord, Velocity)**
+
+1. Le réseau doit déjà marcher : une base MySQL et `network.enabled: true` sur chaque serveur. [Comment relier les serveurs](NETWORK.fr.md).
+2. Sur le premier serveur, remplissez la liste dans l'éditeur. L'Anarchie d'un autre serveur n'est pas parmi les cartes prêtes : appuyez sur « Écrire le nom » et tapez son groupe dans `world-groups` de ce serveur, par exemple `anarchy2`.
+3. Copiez `game/item-transfer.yml` sur tous les serveurs et tapez-y `/ibe reload` : la liste et les prix doivent être identiques partout.
+4. Placez un villageois sur chaque serveur.
+
+Le joueur transfère les objets, passe sur l'autre serveur comme d'habitude et les prend là-bas avec `/ibmail`. La limite par jour est commune à tout le réseau. Un objet n'est remis que par un seul serveur, il ne peut donc pas être doublé.
+
+**Commandes, permissions, placeholders**
+
+| Quoi | Pour quoi |
+|---|---|
+| `/moveitems` · `/itemmove` | ouvrir la liste des Anarchies |
+| `/moveitems anarchy2` | ouvrir tout de suite la fenêtre de cette Anarchie |
+| `/ibtrader create mover item-mover` | placer le villageois par commande |
+| `/ibholo create move1 button moveitems` | un bouton hologramme |
+| `[action] moveitems` | un bouton dans votre menu |
+| `ibeconomy.moveitems` | peut transférer des objets, tout le monde l'a |
+| `ibeconomy.moveitems.unlimited` | sans limite par jour, personne ne l'a |
+| `%ibeco_moveitems_left%` | combien de transferts restent aujourd'hui, `∞` — sans limite |
+| `%ibeco_moveitems_price%` | le prix commun |
+
+**Si quelque chose ne va pas**
+
+| Ce qu'on voit | Pourquoi |
+|---|---|
+| « D'ici, il n'y a pas encore de destination » | Aucune autre carte dans la liste. Ajoutez-en une |
+| « Les objets se transfèrent seulement depuis ces cartes » | La carte n'est pas dans la liste et n'a pas de villageois, par exemple le hub commun ou Survie |
+| Message : cet objet ne se transfère pas | Un shulker, un coffre ou autre chose de `blocked` |
+| « Plus de transferts pour aujourd'hui » | La limite par jour. Elle repart à minuit |
+| Après le transfert, les objets ne sont pas dans l'inventaire | Ils sont dans `/ibmail`, et seulement sur l'Anarchie d'arrivée. Ils attendent aussi longtemps qu'il faut |
+| `/mail` montre le courrier d'un autre plugin | CMI et EssentialsX ont la même commande. Cliquez **[Ouvrir le courrier]** dans le chat ou tapez `/ibmail` : c'est toujours le courrier d'IB Economy |
+| Comment l'éteindre | `/ibe editor` → « Transfert d'objets » → le premier bouton, ou `enabled: false` |
 
 ---
 

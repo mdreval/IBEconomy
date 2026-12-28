@@ -904,7 +904,7 @@ Aussi : `treasury.collect.casino` (`true`) — la taxe du jackpot et de PFC va a
 <a id="auction"></a>
 ## Enchères et courrier
 
-`/ah` et `/mail` — [comment ça marche](GUIDE.fr.md#auction). Chaque carte a ses propres enchères.
+`/ah` et `/ibmail` — [comment ça marche](GUIDE.fr.md#auction). Chaque carte a ses propres enchères.
 
 | Réglage | Par défaut | Ce qu'il fait |
 |---|---|---|
@@ -921,7 +921,8 @@ Aussi : `treasury.collect.casino` (`true`) — la taxe du jackpot et de PFC va a
 | `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | Lots à la fois par permission ; la plus grande compte. |
 | `auction.price-limits.<monnaie>.min` / `max` | `1` / `0` | Limites de prix ; `0` — sans limite. |
 | `auction.blacklist` | bedrock, barrière, blocs de commande, générateur… | Ce qui ne se vend ni ne s'envoie. |
-| `auction.parcels` | `true` | `/mail send`. |
+| `auction.parcels` | `true` | `/ibmail send`. |
+| `auction.mail-own-command` | `ibmail` | notre courrier sous son propre nom : CMI et EssentialsX prennent souvent `/mail`, `/ibmail` est toujours à nous ; les messages du plugin l'utilisent. `""` — inutile (1.5.8) |
 | `auction.announce` / `announce-from` | `false` / `1000` | Annoncer les nouveaux lots à partir de ce prix sur leur carte. |
 
 Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de la carte. Lots et courrier sont dans `auction-data.yml`. Historique : `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. Permissions : `ibeconomy.auction`, `ibeconomy.auction.admin`.
@@ -1267,6 +1268,15 @@ Chaque fichier commence par une explication et des exemples en anglais et en rus
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | demandes par jour, paie = prix `/sell` × ceci, bonus par niveau, %, confiance par niveau |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Le parcours du débutant : activé, commande, conseil dans le hub, secondes après l'arrivée, fréquence des rappels, si l'on peut passer des étapes. [→](GUIDE.fr.md#newbie-path) |
 | `game/newbie-path.yml` | `paths.<map>` |  | Parcours d'une carte : cartes, étapes (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) et le grand prix `finish` |
+| `game/item-transfer.yml` | `enabled / command / aliases` | `true / moveitems / [itemmove]` | Transférer des objets entre Anarchies (1.5.8). [→](GUIDE.fr.md#item-transfer) |
+| `game/item-transfer.yml` | `price / currency` | `50 / ""` | prix d'un transfert pour les cartes sans prix à elles; vide — la monnaie de don (rubis) ; ou le nom d'une autre, par exemple `dollars` |
+| `game/item-transfer.yml` | `per-day` | `3` | combien de transferts par jour a un joueur, 0 — sans limite |
+| `game/item-transfer.yml` | `new-map-days` | `0` | une nouvelle Anarchie est fermée aux transferts tant de jours après son ouverture, pour que les riches ne la prennent pas. 0 — ouverte tout de suite |
+| `game/item-transfer.yml` | `combat-seconds / slots` | `15 / 45` | après un combat avec un joueur, pas de transfert pendant tant de secondes; combien de piles tiennent dans un transfert, 1–45 |
+| `game/item-transfer.yml` | `money.enabled / fee-percent / max` | `true / 0 / 0` | le bouton « Emporter de l'argent »; frais sur l'argent, %; pas plus que cela par transfert, 0 — sans limite |
+| `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | ce qui ne se transfère pas ; `*` — n'importe quelles lettres : `"*SHULKER_BOX"` |
+| `game/item-transfer.yml` | `private-blocks` | `false` | `true` — les blocs de protection se transfèrent. Au départ non : sur la nouvelle carte, on les fabrique ou les achète à nouveau. Les blocs ordinaires de fer, d'or et de diamant n'en sont pas et se transfèrent |
+| `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | kit du clan : fréquence, heures dans le clan avant, objets par niveau |
 
 <!-- /1.5.4 -->

@@ -41,6 +41,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **54. [Tüm hologramlar ve komutları](#all-holograms)** | **55. [Örnekleriyle tüm komutlar](#command-examples)** · **56. [Tüm izinler: kimde ne var](#all-permissions)** | **57. [Yer tutucular ve etiketler: nereye yazılır](#where-placeholders)** |
 | **58. [1.5.4 yenilikleri: mağazalar, ayrıcalıklar, kereste, alıcı, depo](#v154)** | **59. [TAB, CMI ve LuckPerms: neyi nereye yazmalı](#tab-cmi-lp)** | **60. [1.5.4: tüm komutlar, izinler, yer tutucular, eylemler ve köylüler](#v154-lists)** |
 | **61. [Yeni oyuncu yolu](#newbie-path)** | [Menüler ve 9. yuvadaki saat fareyle](#editor-menus) · [Komut yerine pencereler](#windows) · [Bağış mağazası ve koruma bloğu mağazası fareyle](#editor-shops) · [Görevler, işler, ayrıcalıklar ve ödüller fareyle](#editor-rewards) | [Birkaç aynı merkez: haritayı kopyala](#editor-copy) · [Ayarlarda arama](#editor-search) · [Evin, madenin ya da kerestehanenin boyutunu değiştir](#editor-resize) |
+| **62. [Anarşiler arasında eşya taşıma](#item-transfer)** | [Örnek: baştan sona 4 Anarşi](#item-transfer-example) · [Eklentinin altın baltası: nasıl alınır](#golden-axe) | |
 
 > [!TIP]
 > Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
@@ -92,7 +93,7 @@ Tek bir ayar, `economy-provider`, **ana** para birimini kimin tuttuğuna karar v
 <a id="network"></a>
 ### Sunucu ağı (BungeeCord, Velocity)
 
-Tek sunucuya burada bir şey gerekmez. Haritalarınız farklı sunuculardaysa (hub birinde, Anarşi diğerinde) para, açık artırma, `/mail`, siparişler, sözleşmeler, canlı açık artırma, borsa fiyatları, hediyeler ve ödüller tek bir MySQL veritabanıyla ortak olabilir. Oyuncular hub'dan her haritanın açık artırmasına ve sözleşmelerine bakar, satın alır, teklif verir; eşya kendi haritasında bekler.
+Tek sunucuya burada bir şey gerekmez. Haritalarınız farklı sunuculardaysa (hub birinde, Anarşi diğerinde) para, açık artırma, `/ibmail`, siparişler, sözleşmeler, canlı açık artırma, borsa fiyatları, hediyeler ve ödüller tek bir MySQL veritabanıyla ortak olabilir. Oyuncular hub'dan her haritanın açık artırmasına ve sözleşmelerine bakar, satın alır, teklif verir; eşya kendi haritasında bekler.
 
 **[Adım adım ayrıntılı ağ kılavuzu](NETWORK.tr.md)**: MySQL nereden alınır, her sunucuya ne yazılır (hub, Anarşi ve Survival için hazır örnekler), eski veriler nasıl taşınır, nasıl kontrol edilir ve hatalar ne demektir.
 
@@ -194,6 +195,8 @@ points:
 ```
 
 Sonra `/ibe reload`. Buna oyuncular gelmeden karar verin: ayrı haritalarda kazanılan para birleştirince toplanmaz, adı değişen harita boş bakiyeyle başlar. Klanlar için ayrı ayar yoktur: `world-groups` neyse o geçerlidir. `per-world-group: false` olan para birimleri (yakut) zaten tüm sunucuda ortaktır.
+
+**Bir Anarşiden ötekine eşya (1.5.8).** Oyuncular bunu yakut karşılığında bir köylüde yapar: [Eşya taşıma](#item-transfer) · [Örnek: baştan sona 4 Anarşi](#item-transfer-example).
 
 <a id="map-limits"></a>
 ### Hub ve kapalı haritalar: ne nerede çalışır
@@ -522,7 +525,7 @@ Kendi kendine madenle dolan bir kutu, örneğin anarşi hub'ında. Yalnızca yö
 
 | Yol | Nasıl |
 |---|---|
-| `/ibmine wand` | altın balta: sol tık — köşe 1, sağ tık — köşe 2 |
+| `/ibmine wand` | eklentinin [altın baltası](#golden-axe): sol tık — köşe 1, sağ tık — köşe 2 |
 | WorldEdit `//wand` | seçimi kendiliğinden alınır |
 | `/ibmine pos1` / `pos2` | baktığınız blok |
 
@@ -674,7 +677,7 @@ Blok merkezdir. `size` genişlik ve uzunluktur: blok artı her yöne `(size − 
 | `/privat effects` | görünmezlik, direnç (yakut), acele, hız, yenilenme, gece görüşü (para) — korumanın içinde 1 saat |
 | `/privat add\|remove <oyuncu>` | üyeler |
 | `/phome [n]` · `/privat sethome` | kendi korumanıza ışınlanma (5 sn kıpırdamadan). Koruma bloğunun yanına, yer altında bile aynı odaya (1.5.7). `/privat sethome` — kendi noktan |
-| `/privat shop` | koruma blokları satın al, örn. anarşi hub'ında. Hub'dan: harita seçin, blok o haritadaki `/mail` içinde bekler |
+| `/privat shop` | koruma blokları satın al, örn. anarşi hub'ında. Hub'dan: harita seçin, blok o haritadaki `/ibmail` içinde bekler |
 | `/privat give <oyuncu> <tür>` | yönetici: koruma blokları ver |
 
 <p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>Koruma mağazası · koruma menüsü · yazı satırları · klana aç · baskın kalkanı</sub></p>
@@ -720,7 +723,7 @@ private-blocks:
 
 > **WorldGuard 7** gerektirir (seçim için WorldEdit).
 
-**Fareyle daha kolay (1.5.6):** evi baltayla işaretle ve fiyatı düzenleyicide seç, WorldGuard komutu gerekmez. [Adım adım](#editor-realty)
+**Fareyle daha kolay (1.5.6):** evi [eklentinin altın baltasıyla](#golden-axe) işaretle ve fiyatı düzenleyicide seç, WorldGuard komutu gerekmez. [Adım adım](#editor-realty)
 
 Hazır bölgeleri (evleri) kendi haritalarının parasıyla satın veya kiralayın:
 
@@ -1105,7 +1108,7 @@ Tüm animasyonlar kapalı: `holograms.animations: false`. Metinler, renkler, sim
 
 Sağ tık bir menü açar: `top` hologramı topu, `lottery` — bileti, `daily` — ödülü açar. Herhangi bir hologram: `/ibholo set <ad> click <eylem>`; ayrı düğme: `/ibholo create button <eylem>`. Bir top, gösterdiği haritanın topunu açar (hub'daki Anarşi topu Anarşi topunu açar). Döviz, hedef, piyango, sigorta ve ödül tıklamaları ayrıca sohbete, komutu sohbet satırına koyan düğmeler gönderir — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` —; oyuncu tamamlar ve Enter'a basar.
 
-Eylemler: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade`, `privats`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
+Eylemler: `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `moveitems`, `account`, `insurance`, `referral`, `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade`, `privats`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<oyuncu komutu>`, `console:<%player% içeren konsol komutu>`. Aynı eylemler başka eklentilerin NPC'lerinden de menü açar: `ibe open %player% <eylem>`.
 
 > [!NOTE]
 > Bedrock (Geyser) oyuncuları hologramlara tıklayamayabilir — yedek olarak yanına bir [tüccar](#traders) koy.
@@ -1790,9 +1793,9 @@ Noktalı anahtarlar tırnak içinde yazılır. `group.<isim>` LuckPerms grup izn
 <a id="mail"></a>
 ### Posta ve paketler
 
-`/mail` (ayrıca `/parcels`) — posta kutusu. Buraya sığmayan alımlar, kaldırılan ve süresi dolan ilanlar, kazanılan açık artırmalar ve paketler gelir. Her eşya bir haritaya aittir: yalnızca orada alınabilir (hub'da nerede beklediğini görürsün). Tık — al, huni — hepsini al, notu sağ tık atar. Girişte oyuncu kaç eşyanın beklediğini görür.
+`/ibmail` (ayrıca `/mail`, `/parcels`) — posta kutusu. Buraya sığmayan alımlar, kaldırılan ve süresi dolan ilanlar, kazanılan açık artırmalar ve paketler gelir. Her eşya bir haritaya aittir: yalnızca orada alınabilir (hub'da nerede beklediğini görürsün). Tık — al, huni — hepsini al, notu sağ tık atar. Girişte oyuncu kaç eşyanın beklediğini görür.
 
-`/mail send <oyuncu> [not]` — elindeki eşyayı bulunduğun haritada bir oyuncuya (çevrimdışı da olsa) gönder. `parcels: false` paketleri kapatır.
+`/ibmail send <oyuncu> [not]` — elindeki eşyayı bulunduğun haritada bir oyuncuya (çevrimdışı da olsa) gönder. `parcels: false` paketleri kapatır.
 
 <a id="auction-admin"></a>
 ### Yönetici, hologramlar ve NPC'ler
@@ -1807,7 +1810,7 @@ Noktalı anahtarlar tırnak içinde yazılır. `group.<isim>` LuckPerms grup izn
 - **Düğme / NPC / diğer eklentiler:** eylem `auction` (pazar) veya `mail` (posta): `/ibholo create button auction`, `/ibtrader set <id> action auction`, `/ibe open %player% mail`.
 - İlanlar ve posta `auction-data.yml` içinde; para geçmişe `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE` olarak yazılır.
 
-İzinler: `ibeconomy.auction` (herkes) — `/ah` ve `/mail`; `ibeconomy.auction.admin` (op) — `/ah admin`.
+İzinler: `ibeconomy.auction` (herkes) — `/ah` ve `/ibmail`; `ibeconomy.auction.admin` (op) — `/ah admin`.
 
 | Yer tutucu | Değer |
 |---|---|
@@ -2835,13 +2838,14 @@ Fiyatlar, ürünler ve kitler **fareyle, yml dosyası açmadan**. Değişiklikle
 | Hologramı değiştir (1.5.6) | Tüm düğmeler sırayla: [hologram kartı](#editor-holo), [kendi satırların ve stiller](#editor-lines), [hazır tarifler](#editor-recipes) |
 | Köylüyü değiştir (1.5.6) | Tüm düğmeler sırayla: [köylü kartı](#editor-villager) |
 | Haritadaki kasalar ve Kasa koy (1.5.6) | Bir sandığa ya da herhangi bir bloğa bak, "Kasa koy"u aç, Shift+sol tıkla — blok kasa olur, ad kendiliğinden verilir: `donate-1`. Listede: ışınlan, başka kasa, parasını kullandığı harita, başka bloğa taşı, kaldır. İzin `ibeconomy.case.admin` |
-| Madenler ve hızarhaneler (1.5.6) | Baltayı al, iki köşe işaretle, "Yeni maden" → hazır karışım, yapının kopyası ya da hızarhane, Shift+sol tık. Sonra tıklayarak: şimdi doldur, süre, kazılan yüzde, cevherler ve payları (eklemek için envanterindeki bloğa tıkla), sil. İzin `ibeconomy.mine.admin` |
-| Mülkler (1.5.6) | Baltayla iki köşeyi işaretle, satış veya kira, fiyat ve para birimi seç. Işınlanma, sahip, fiyat ve öncelikle tüm evlerin listesi: [adım adım](#editor-realty) |
+| Madenler ve hızarhaneler (1.5.6) | [Eklentinin altın baltasını](#golden-axe) al, iki köşe işaretle, "Yeni maden" → hazır karışım, yapının kopyası ya da hızarhane, Shift+sol tık. Sonra tıklayarak: şimdi doldur, süre, kazılan yüzde, cevherler ve payları (eklemek için envanterindeki bloğa tıkla), sil. İzin `ibeconomy.mine.admin` |
+| Mülkler (1.5.6) | [Eklentinin altın baltasıyla](#golden-axe) iki köşeyi işaretle, satış veya kira, fiyat ve para birimi seç. Işınlanma, sahip, fiyat ve öncelikle tüm evlerin listesi: [adım adım](#editor-realty) |
 | Haritayı buraya kopyala (1.5.7) | Birkaç aynı merkez: birinde duran her şey tek tıkla diğerinde belirir, başka sunucuda da — [adım adım](#editor-copy) |
+| Eşya taşıma (1.5.8) | Oyuncular eşyalarını yakut karşılığında başka Anarşiye götürür. Haritalar, fiyatlar ve köylü burada ayarlanır — [adım adım](#item-transfer) |
 | Menüler (1.5.7) | Harita menüleri ve 9. yuvadaki saat: düğmeyi taşı, simgesini, adını ve eylemini değiştir, kendininkini ekle — [adım adım](#editor-menus) |
 | Görevler, işler, ödüller (1.5.7) | Görevler, işler, ayrıcalıklar, sıralama ödülleri ve yeni oyuncu yolu — [adım adım](#editor-rewards) |
 | Ayarlarda ara (1.5.7) | Bir kelime yaz, onunla ilgili tüm ayarları gör, tıklayarak değiştir — [ayrıntılar](#editor-search) |
-| Boyutu değiştir (1.5.7) | Hazır ev, maden ya da kerestehane için baltayla yeni köşeler — [adım adım](#editor-resize) |
+| Boyutu değiştir (1.5.7) | Hazır ev, maden ya da kerestehane için [eklentinin altın baltasıyla](#golden-axe) yeni köşeler — [adım adım](#editor-resize) |
 | Yakında ne var (1.5.6) | 15, 30, 60 ya da 120 blok içindeki her şey tek listede: hologramlar, tüccarlar, heykeller, kasalar, madenler. Tık gerekeni açar |
 | Geri al (1.5.6) | Üstteki saat; silineni, taşınanı, değiştirileni ya da konulanı geri getirir — fareyle ya da komutla yapılmış olsun. Son 30 işleme kadar, her adminin kendi listesi var, sunucu yeniden başlayana kadar tutulur. Sildikten sonra sohbette [↩ Geri getir] düğmesi de çıkar, `/ibe editor undo` ile aynıdır. Geri gelmeyenler: yeni madenin değiştirdiği bloklar ve mağaza ürünlerindeki değişiklikler. Sağ tıkın bir şeyi kaldırdığı yerde (alt yazı, fiyat, yetki, hologramın üstündeki eşya) bir sağ tık daha onu geri getirir |
 | Kitler | Envanterindeki eşyaya tıkla: büyüleri ve adıyla kite eklenir, eşya sende kalır. Kitteki eşyada: tık +1, sağ tık −1, Shift+tık — sayı, Shift+sağ tık — kaldır. Ya da zırhla tüm envanter. Fiyat, bekleme, yetki, «girişte», «her haritada ayrı» |
@@ -2909,7 +2913,7 @@ Eklenti sayı isterse sohbete yaz; `cancel` her şeyi olduğu gibi bırakır.
 
 | Bölüm | İçinde ne var |
 |---|---|
-| Para ve banka | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
+| Para ve banka | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `moveitems` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
 | Mağazalar | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `privats` · `stickers` · `smith` · `drinks` · `realty` |
 | Açık artırma ve borsa | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` · `trade` |
 | Sıralamalar ve istatistik | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
@@ -2926,7 +2930,7 @@ Eklenti sayı isterse sohbete yaz; `cancel` her şeyi olduğu gibi bırakır.
 | Bölüm | İçinde ne var |
 |---|---|
 | Ürünlü mağazalar | Maden alıcısı `ore-buyer` · Çiftçi `farmer` · Balıkçı `fisher` · Avcı `hunter` · Oduncu `lumberjack` · Demirci `blacksmith` · İnşaatçı `builder` · Ev eşyaları `home-goods` |
-| Menü açanlar | Bankacı `banker` · Sarraf `exchanger` · Emlakçı `realtor` · Koruma blokları `privat-seller` · Piyango `lottery` · Krupiye `croupier` · Para tüccarı `coin-merchant` · Mezatçı `auctioneer` · Postacı `postman` · Rehber `guide` · Klanlar `clan-keeper` · Ayrıcalıklar `rank-seller` · Görevler `quest-giver` · Sezon kartı `pass-keeper` · Tellal `event-herald` · Bağış mağazası `shop-clerk` · Kasa bekçisi `case-keeper` · Alıcı `buyer` · Kaynak alıcısı `resource-buyer` · Depocu `storekeeper` · Demirci `enchanter-smith` · Barmen `bartender` · Ödül avcısı `bounty-hunter` · Sigortacı `insurance-agent` · Günlük hediye `daily-gift` |
+| Menü açanlar | Bankacı `banker` · Sarraf `exchanger` · Emlakçı `realtor` · Koruma blokları `privat-seller` · Piyango `lottery` · Krupiye `croupier` · Para tüccarı `coin-merchant` · Mezatçı `auctioneer` · Postacı `postman` · Rehber `guide` · Klanlar `clan-keeper` · Ayrıcalıklar `rank-seller` · Eşya taşıma `item-mover` (1.5.8) · Görevler `quest-giver` · Sezon kartı `pass-keeper` · Tellal `event-herald` · Bağış mağazası `shop-clerk` · Kasa bekçisi `case-keeper` · Alıcı `buyer` · Kaynak alıcısı `resource-buyer` · Depocu `storekeeper` · Demirci `enchanter-smith` · Barmen `bartender` · Ödül avcısı `bounty-hunter` · Sigortacı `insurance-agent` · Günlük hediye `daily-gift` |
 | Görev verenler | Madenci Gleb `quest-miner` · Ormancı Yefim `quest-forester` · Çiftçi Marfa `quest-farmer` · Balıkçı Nazar `quest-fisher` · Avcı Zahar `quest-hunter` |
 | İşe alanlar | İş bulma kurumu `job-center` · Orman bekçisi `job-woodcutter` · Maden ustabaşı `job-miner` · Çiftlik sahibi `job-farmer` · Av bekçisi `job-hunter` · Yaşlı balıkçı `job-fisher` · Ustabaşı `job-builder` · Kazı ustası `job-terraformer` · Demirhane ustası `job-weaponsmith` · Yaşlı büyücü `job-enchanter` |
 
@@ -3008,7 +3012,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 - **Yan yana üç oynama süresi sıralaması.** `online-top-day`, `online-top-week` ve `online-top-all` koyun.
 - **Yan yana üç öldürme sıralaması (1.5.7).** `kills-top-day`, `kills-top-week` ve `kills-top-all` koy.
 - **Aynısından ikinci merkez (1.5.7).** İçine gir → "Haritayı buraya kopyala" → ilk merkez → Shift+tık. [Ayrıntılar](#editor-copy).
-- **Maden ve yanında alıcı.** Balta → iki köşe → [Maden veya hızarhane] → bir karışım, Shift+sol tık. Tabelanın olacağı yerde dur: madenin kartı → "Hologram koy". Sonra madenin yanında dur: "Tüccar koy" → "Kaynak alıcısı". Oyuncular kazar ve hemen orada satar.
+- **Maden ve yanında alıcı.** [Altın balta](#golden-axe) → iki köşe → [Maden veya hızarhane] → bir karışım, Shift+sol tık. Tabelanın olacağı yerde dur: madenin kartı → "Hologram koy". Sonra madenin yanında dur: "Tüccar koy" → "Kaynak alıcısı". Oyuncular kazar ve hemen orada satar.
 - **Sıralamalar meydanı.** `top`, `kills-top`, `online-top` ve aralarına `awards` koy: ilk sıraların ne aldığını gösterir. Her kartta "Bakış" → gereken yön. Sonra "Sıralama heykelleri koy": her panonun önüne bir kürsü.
 - **Rastgele ışınlanma (RTP) alanı.** Çukurun üstünde veya portalın yanında dur ve `rtp` koy. Bu yalnızca bir tabela: ışınlamayı senin RTP eklentin yapar.
 - **Hub'da başka bir haritanın sıralaması.** "Hologram ya da düğme koy" → üstteki harita → haritayı seç → Shift+sol tık. Hologram hub'da durur ama seçtiğin haritanın parasını ve sıralamalarını gösterir.
@@ -3023,7 +3027,15 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 
 <p align="center"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" alt="Alıcılı bir maden; oyuncunun kendi seviyesini gösteren maden ve hızarhane hologramları" width="800"></a><br><sub>Alıcılı bir maden; oyuncunun kendi seviyesini gösteren maden ve hızarhane hologramları</sub></p>
 
-1. `/ibe editor` → "Madenler ve hızarhaneler" → "Baltayı al". Bloğa sol tık bir köşeyi, sağ tık karşı köşeyi işaretler. İki köşe bir kutu oluşturur: aradaki her şey maden olur.
+<a id="golden-axe"></a>
+> **Eklentinin altın baltası — nasıl alınır.** İki yol var, balta aynı:
+>
+> - en hızlısı: `/ibmine wand` yaz;
+> - ya da fareyle: `/ibe editor` → "Madenler ve hızarhaneler" veya "Mülkler" → "Eklentinin altın baltasını al".
+>
+> Adı "İşaretleme baltası · IB Economy". Sandıktan alınan sıradan tahta ya da altın balta hiçbir şey işaretlemez: köşeleri yalnızca bu koyar. Bloğa **sol tık** — köşe 1, **sağ tık** — köşe 2. WorldEdit seçimi de olur. Kim alabilir: operatörler; ya da komut için `ibeconomy.mine.admin`, düzenleyici için `ibeconomy.admin` yetkisi ver. Başka görünüm — `config.yml` içinde `mines.wand-item`.
+
+1. `/ibe editor` → [Eklentinin altın baltasını](#golden-axe) al: `/ibmine wand` komutuyla ya da burada "Madenler ve hızarhaneler" → "Eklentinin altın baltasını al". Bloğa sol tık bir köşeyi, sağ tık karşı köşeyi işaretler. İki köşe bir kutu oluşturur: aradaki her şey maden olur.
 2. İki köşe de işaretlenince sohbet buraya ne geleceğini sorar: [Maden veya hızarhane] seç. Aynı pencere düzenleyicide de var: "Yeni maden".
 3. Bir karışımın üzerine gel ve içindekileri oku. **Shift+sol tık** madeni oluşturur, ad kendiliğinden seçilir: `mine-1`.
 4. Madeni elle mi yaptın? Kopyayı seç: her blok hatırlanır ve aynen geri konur.
@@ -3051,7 +3063,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 <p align="center"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" alt="Satılık yeni ev ve duvarındaki tabela" width="800"></a><br><sub>Satılık yeni ev ve duvarındaki tabela</sub></p>
 
 1. WorldGuard 7 eklentisi gerekir: evi korur ve içinde yalnızca alıcının inşa etmesine izin verir.
-2. Baltayı al ve evin iki karşı köşesini işaretle. Daireyi zeminden tavana kadar; arsa için yerde iki köşe yeter, sonra "Yükseklik" seçeneğini "dipten göğe" yap.
+2. [Eklentinin altın baltasını](#golden-axe) al (`/ibmine wand`) ve evin iki karşı köşesini işaretle. Daireyi zeminden tavana kadar; arsa için yerde iki köşe yeter, sonra "Yükseklik" seçeneğini "dipten göğe" yap.
 3. Sohbette [Mülk] seç ya da `/ibe editor` → "Mülk oluştur".
 4. Satış veya kira seç. Kirada gün sayısını da ayarla: fiyat bu günlerin tamamı içindir.
 5. Para birimini seç: dolar, yakut veya başka biri. Her para biriminin burada kendi fiyatı var, yani 10.000 dolar asla 10.000 yakut olmaz.
@@ -3085,7 +3097,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 
 Evi yükselttin ya da madeni genişlettin mi? Silip yeniden kurmak gerekmez.
 
-1. `/ibe editor` → "Mülkler" ya da "Madenler ve hızarhaneler" → istediğin ev ya da maden → "Boyutu değiştir". Balta artık elinde.
+1. `/ibe editor` → "Mülkler" ya da "Madenler ve hızarhaneler" → istediğin ev ya da maden → "Boyutu değiştir". Eklentinin altın baltası artık elinde.
 2. İki **yeni** karşılıklı köşe işaretle: sol tık birincisi, sağ tık ikincisi.
 3. Sohbette **[Boyutu değiştir: …]** düğmesi çıkar. Bas, boyut değişir. Karttan da olur: "Boyutu değiştir" üzerine Shift+sol tık.
 
@@ -3145,7 +3157,7 @@ Bir merkez hazır, yanında aynısından iki boş merkez mi var? Hologramlar, d�
 
 `menus/` klasöründeki dosyaları artık açman gerekmez.
 
-<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="Editörde Anarşi menüsü" width="480"></a><br><sub>Editörde Anarşi menüsü</sub></p>
+<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="Düzenleyicide hub menüsü, ayarları, başlık rengi ve boş hücre dolgusu" width="700"></a><br><sub>Düzenleyicide hub menüsü, ayarları, başlık rengi ve boş hücre dolgusu</sub></p>
 
 1. `/ibe editor` → "Menüler". Tüm menüler burada: `hub`, `anarchy`, `survival`, sunucu seçimi ve seninkiler. Tıkla — düzenle, sağ tık — oyuncu gibi aç.
 2. Menü **oyuncuların gördüğü hâliyle** açılır. Doğrudan orada değiştir:
@@ -3156,11 +3168,11 @@ Bir merkez hazır, yanında aynısından iki boş merkez mi var? Hologramlar, d�
 | Boş hücreye tıkla | Oraya yeni düğme |
 | Düğmeye Shift+tık, sonra başka hücreye tık | Taşı. Orada düğme varsa yer değiştirirler |
 | Shift+sağ tık | Düğmeyi bu hücreden kaldır |
-| "Menünün kendisi" | Başlık, Sıra sayısı, Haritalar, Çerçeve, Boş hücre dolgusu |
+| "Menünün kendisi" | Başlık, Sıra sayısı, [Bu menü nerede açılır](#menu-maps), Çerçeve, Boş hücre dolgusu |
 | "Oyuncu gibi bak" | Kontrol için gerçek menü |
 
 3. Düğme kartında: "Ad", "Adın altındaki satırlar", "Simge", "Her tıklama", "İzin", "Miktar", "Parlar". Simgeyi değiştirmek için pencerenin altında **kendi envanterindeki bir eşyaya tıkla**.
-4. "Her tıklama" — düğmenin ne yaptığı: eklentinin tüm eylemlerinin açıklamalı listesi. İlk sırada "Kendi komutun" var: oraya herhangi bir eklentinin komutu yazılır.
+4. "Her tıklama" — düğmenin ne yaptığı: eklentinin tüm eylemlerinin açıklamalı listesi. İlk sırada "Kendi komutun" var: oraya herhangi bir eklentinin komutu yazılır. Simge, ad ve açıklama eylemle birlikte gelir: [ayrıntılar](#menu-buttons).
 5. "Yeni menü": Latin harfleriyle kısa bir ad yaz, boş bir menün olur. `/ibmenus open <ad>` ile ya da `open:<ad>` eylemli herhangi bir düğme, hologram veya köylüyle açılır.
 
 **Örnek: warp düğmesi.** Boş hücreye tıkla → envanterindeki elmas kılıca tıkla → "Ad": `&cArena` → "Her tıklama" → "Kendi komutun" → `warp pvp`. Oyuncu tıklayınca menü kendiliğinden kapanır.
@@ -3173,14 +3185,93 @@ Bir merkez hazır, yanında aynısından iki boş merkez mi var? Hologramlar, d�
 - Kendi menülerindeki fiyatlı ürünler (`shop:`) ve koşullar (`requirement`) yalnızca dosyada değişir. İzin — `ibeconomy.menus.admin`.
 - **Hazır menünün kopyası.** Yeni menünün adından sonra "Boş menü" ya da listeden bir menü seçin. Menünün içinde de "Başka menüden kopyala" düğmesi vardır: düğmeler, başlık, satırlar ve çerçeve oradaki gibi olur; haritalar, komut ve eldeki eşya kendisinin kalır.
 - **Menü silmek.** Listede Shift+sağ tık, sizin eklediğiniz menüyü siler. Eklentinin menüleri (`hub`, `anarchy`, `survival`, sunucu seçimi, `traders`, örnekler) yalnızca düzenlenir.
-- **Haritalar tıklamayla.** "Haritalar" satırı sunucunun bütün haritalarını gösterir: bir tık seçer, ikincisi kaldırır. Harita listede yoksa: "Kendi değerin".
+- **Haritalar tıklamayla.** "Bu menü nerede açılır" satırı sunucunun bütün haritalarını gösterir: bir tık seçer, ikincisi kaldırır. Harita listede yoksa: "Kendi değerin".
+
+<a id="menu-buttons"></a>
+#### Eklentinin düğmesi kendini adlandırır: simge, ad ve açıklama (1.5.8)
+
+1. `/ibe editor` → "Menüler" → menün → boş bir hücreye tıkla.
+2. "Her tıklama" → düğmenin neyi açacağını seç, örneğin "Güçlendiriciler".
+3. Hazır: düğmede deneyim şişesi, "Güçlendiriciler" adı ve açıklama var. Hiçbir şey yazman gerekmez.
+
+<p align="center"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" alt="Yeni düğme, eklentinin çevirdiği satırlar ve &quot;Eklentideki görünüm&quot;" width="700"></a><br><sub>Yeni düğme, eklentinin çevirdiği satırlar ve "Eklentideki görünüm"</sub></p>
+
+**Ad ve açıklama 10 dilde.** Oyunu Türkçe olan `Güçlendiriciler`, İngilizce olan `Boosters`, Rusça olan `Бустеры` görür. Kart böyle bir satırı "✔ Eklentinin metni" ile işaretler. İşaretsiz satır senindir, herkes onu yazdığın gibi görür.
+
+**Kendine göre mi olsun?** Aynı kartta istediğini değiştir:
+
+| Ne değişecek | Nasıl |
+|---|---|
+| Simge | Pencerenin altındaki envanterinde herhangi bir eşyaya tıkla |
+| Ad | "Ad" → sohbete yaz |
+| Açıklama | "Adın altındaki satırlar" → satıra tıkla → sohbete yaz. Uzun metin kendiliğinden satırlara bölünür |
+
+- Kendi metnini bütün oyuncular aynı görür, hangi dilde yazdıysan o dilde. O da çevrilsin mi? Kendi anahtarını `lang/tr.yml` (`my-pyramid: "Piramit istasyonu"`), `lang/en.yml` (`my-pyramid: "Pyramid station"`) ve diğer dillere ekle, `/ibe reload` çalıştır ve düğmenin satırına `{t:my-pyramid}` yaz.
+- Düğmeye başka bir eylem seçersen yalnız eklentinin koyduğu değişir. Kendi adın, açıklaman ve simgen kalır.
+- Kartın altındaki **"Eklentideki görünüm"** eklentinin simgesini, adını ve açıklamasını yeniden koyar. Daha önce elle adlandırdığın düğmeler için de işe yarar: düğmeyi aç, tıkla, bütün dilleri konuşsun. Saat (geri al) eski görünümü getirir.
+- Eskiden başka bir şey açan eklenti düğmesi (Anarşi menüsünü kopyalayıp meslekleri güçlendiricilere çevirdin) tümüyle değişir: hem simge hem metin.
+- "Kendi komutun" için eklenti bir ad bilmez: simgeyi ve adı kendin koy.
+
+**Menü dosyasında** bunlar iki etikettir. Elle de yazabilirsin, eylem listedekilerden herhangi biri olabilir: `bank`, `daily`, `case:common`, `store:survival:food`, `open:hub`.
+
+```yaml
+  boosters:
+    slot: 13
+    material: EXPERIENCE_BOTTLE
+    name: "&e{action-name:boosters}"
+    lore: ["{action-about:boosters}", "", "{t:look-open}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] boosters"]
+```
+
+`{action-name:eylem}` addır, `{action-about:eylem}` açıklamadır.
+
+<a id="menu-maps"></a>
+#### Menü hangi haritalarda açılır
+
+Menü → "Menünün kendisi" → "Bu menü nerede açılır". Bu ayar, bir haritanın menüsünün başka haritada açılmasını önler. Anarşi menüsünde Anarşi'nin RTP'si ve bağış pazarı var, Survival'da işleri yok.
+
+| Seçilen | Nerede açılır |
+|---|---|
+| Hiçbir harita | Her yerde. Sınırlamak istemiyorsan böyle bırak |
+| Anarşi | Yalnız Anarşi'de |
+| Anarşi ve hub | İkisinde de |
+
+- Diğer haritalarda menüyü hiçbir şey açmaz: ne komut, ne saat, ne düğme, ne hologram, ne köylü. Oyuncu hangi haritalarda çalıştığını sohbette görür.
+- **Bir simge bütün harita grubudur**, `config.yml` içindeki `world-groups`'tan: o haritanın hub'ı, kendisi, Nether'ı ve End'i. Tek bir dünya yalnız hiçbir grupta değilse seçilir.
+- Bir tık haritayı seçer (yeşil olur), ikinci tık kaldırır.
+- **Örnek.** Old haritası için `old` menün var: Old'u seç. Onu ortak hub'daki bir düğme de açıyorsa hub'ı da seç.
+- Eldeki saatin hangi menüyü açtığı başka yerde ayarlanır: "Menüler" → "Eldeki menü eşyası".
+
+<a id="menu-frame"></a>
+#### Çerçeve, dolgu ve üzerlerindeki yazılar (1.5.8)
+
+<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="Bağış mağazası, rütbeler ve harita seçimi, düzenleyicide süslendi. Bu bir örnek, seninkini istediğin gibi yap" width="700"></a><br><sub>Bağış mağazası, rütbeler ve harita seçimi, düzenleyicide süslendi. Bu bir örnek, seninkini istediğin gibi yap</sub></p>
+
+Camı hücre hücre koymak gerekmez. Menü → "Menünün kendisi":
+
+| Düğme | Tık | Shift+sağ tık |
+|---|---|---|
+| "Başlık rengi" | 16 renkten birini ya da kendininkini seç | Eskisine dön |
+| "Çerçeve": pencerenin kenarlarında cam | 16 renkten birini seç | Kaldır |
+| "Boş hücre dolgusu": düğmesiz bütün hücrelerde cam | 16 renkten birini seç | Kaldır |
+| "Çerçevedeki yazı" | Satır satır | — |
+| "Boş hücrelerdeki yazı" | Satır satır | — |
+
+**Örnek: yazılı kırmızı çerçeve.** "Çerçeve" → "Kırmızı". Sonra "Çerçevedeki yazı" → "Yeni satır" → sohbete `&6&lSunucum`, bir daha "Yeni satır" → `&7Her cuma indirim`. Çerçevenin üzerine gelince başlık, altında yazı görünür.
+
+- **"Başlık rengi"** yalnız rengi değiştirir: sözler ve 10 çeviri kalır. Adın kendisi "Başlık": tıkla ve sohbete yaz, örneğin `&4Menüm`. Kendi adını herkes aynı görür.
+- İlk satır başlıktır, ötekiler altına gelir, istediğin kadar. Uzun yazı kendiliğinden satırlara bölünür.
+- Düğmeler yerinde kalır: çerçeve ve dolgu yalnız boş hücreleri kaplar. Yeni düğmeyi doğrudan camın üstüne koy.
+- Cam yerine herhangi bir eşya olabilir: renk listesindeyken envanterinden bir eşyaya tıkla.
+- Her menünün kendi çerçevesi var. Bağış mağazasında, koruma bloğu mağazasında ve hub'daki "hangi harita?" pencerelerinde de aynı ayarlar var; onlar için mağaza ve harita listelerinin üstündeki "Harita seçilen pencere" düğmesine bas. Rütbeler penceresinde bu alttaki "Süsleme" düğmesidir; dolu bir hücreye tıklamak orada hemen rütbe ekler.
+- Anarşi ve Survival menülerindeki renkli köşeler çerçeve değil, sıradan düğmedir. Simgeyi ya da yazıyı değiştirmek için köşeye tıkla; Shift+sağ tık kaldırır.
+- Dosyada: `frame: RED_STAINED_GLASS_PANE`, `fill: ""`, `frame-lore: ["&6&lSunucum", "&7Yazı"]`, `fill-lore: []`. Boşsa cam da yazı da yok.
 
 <a id="editor-shops"></a>
 ### Bağış mağazası ve koruma bloğu mağazası fareyle (1.5.7)
 
 İki mağaza da `/ibe editor` → "Menüler" listesinin başındadır. Yetki — `ibeconomy.admin`.
-
-<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="Bağış mağazası: anahtarlar ve setler" width="480"></a><br><sub>Bağış mağazası: anahtarlar ve setler</sub></p>
 
 **Bağış mağazası.** "Menüler" → "Bağış mağazası". Listede ortak mağaza (kendi mağazası olmayan haritalar için), haritaların mağazaları ve adı olanlar (`vip`, `legend`…) vardır. Tıklayın, oyuncuların gördüğü gibi açılır.
 
@@ -3284,7 +3375,7 @@ Tersine açık artırma: oyuncu **neye ihtiyacı olduğunu ve fiyatını** yazar
 
 1. İlk satır: «tanesi 60'tan 64 elmas alıyorum». Eklenti onay ister ve **3840'ı dondurur** — böylece satıcı her zaman parasını alır.
 2. Biri `/orders` açar, siparişe tıklar ve 10 elmas verir. Alıcı çevrimdışı olsa bile hemen 600 eksi vergi alır.
-3. 10 elmas alıcının `/mail` kutusuna gelir. Siparişe 54 daha gerekir.
+3. 10 elmas alıcının `/ibmail` kutusuna gelir. Siparişe 54 daha gerekir.
 4. Kendi siparişine Shift+tık onu kapatır: gelmeyenin parası iade edilir. Aynısı `duration-hours` (7 gün) sonra kendiliğinden olur.
 
 - `hand` tam olarak elindeki eşyayı ister, büyüleri ve adıyla.
@@ -3320,7 +3411,7 @@ goods:
 
 **Fiyat geçmişi** açık artırmadadır: `/ah` içindeki saat düğmesi veya `/ah prices diamond`. Eşyaların 1, 7 ve 30 günde gerçekten kaça satıldığını gösterir; ilan açıklamasında alışılmış tane fiyatı yazar. Yalnızca adsız ve büyüsüz sade eşyalar sayılır.
 
-**Borsa hologramı (1.5.0):** haritada `/ibholo create prices market`, hub'da `/ibholo create prices market anarchy`. Alış ve satış fiyatını ve günün okunu gösterir. Kendi ürünlerin `market` şablonunda: `{market:DIAMOND,EMERALD,COAL}` veya `{market:5}` — en çok değişen beş ürün. Tıklama o haritanın borsasını **hub'dan bile** açar: o haritanın parasıyla ödersin, eşyalar onun `/mail` kutusuna gelir. Satış yalnızca haritanın kendisinde yapılır; böylece bir haritanın eşyası başka haritanın parasına dönüşmez. Hologramsız: `/market anarchy`, eylem `market:anarchy`.
+**Borsa hologramı (1.5.0):** haritada `/ibholo create prices market`, hub'da `/ibholo create prices market anarchy`. Alış ve satış fiyatını ve günün okunu gösterir. Kendi ürünlerin `market` şablonunda: `{market:DIAMOND,EMERALD,COAL}` veya `{market:5}` — en çok değişen beş ürün. Tıklama o haritanın borsasını **hub'dan bile** açar: o haritanın parasıyla ödersin, eşyalar onun `/ibmail` kutusuna gelir. Satış yalnızca haritanın kendisinde yapılır; böylece bir haritanın eşyası başka haritanın parasına dönüşmez. Hologramsız: `/market anarchy`, eylem `market:anarchy`.
 
 <a id="player-shops"></a>
 ## 33. Oyuncu dükkânları: vitrin ve arama
@@ -3613,7 +3704,7 @@ contracts:
 
 Eşya birebir aynı olmalı: Keskinlik V yanında başka bir büyüsü olan kitap olmaz. Teslim edilen eşya kaybolur. Böyle bir eşya şablon olarak kaydedilemez, yalnızca hemen başlatılır.
 
-**Eşya sana mı gelsin ya da yakutla mı ödemek istiyorsun?** Bu bir [alım emri](#orders): örneği eline al ve `/orders create hand 1 100 rubies` yaz. 100 yakut senden alınır ve bekler; aynı eşyayı ilk getiren onları alır, eşya senin `/mail` kutuna gelir. Sıradan oyuncular da emir oluşturabilir.
+**Eşya sana mı gelsin ya da yakutla mı ödemek istiyorsun?** Bu bir [alım emri](#orders): örneği eline al ve `/orders create hand 1 100 rubies` yaz. 100 yakut senden alınır ve bekler; aynı eşyayı ilk getiren onları alır, eşya senin `/ibmail` kutuna gelir. Sıradan oyuncular da emir oluşturabilir.
 
 <a id="live-auction"></a>
 ## 42. Canlı müzayede: `/bid` (1.5.1)
@@ -3876,7 +3967,7 @@ Eklentinin tam listeleri tek yerde.
 | `/ah` | `auction` | Haritanın açık artırması (menü) | `ibeconomy.auction` |
 | `/ah sell <fiyat> [adet] [para]` · `/ah bid <başlangıç> [para]` | | Elindeki eşyayı ilana koy · teklifli açık artırma | `ibeconomy.auction` |
 | `/ah player <isim>` · `/ah search <metin>` · `/ah my` · `/ah help` | | Bir oyuncunun ilanları · arama · ilanların · yardım | `ibeconomy.auction` |
-| `/mail` · `/mail send <oyuncu> [not]` | `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <oyuncu> [not]` | `mail`, `parcels` | Posta kutusu · elindeki eşyayı gönder | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Alım siparişleri: menü · oluştur · seninkiler · ara | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Grafikli borsa · al · sat | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Klanlar: menü, kurma, katılma, roller, kasa, depo, ev, etiket, sıralamalar | `ibeconomy.clan` |
@@ -3897,6 +3988,7 @@ Eklentinin tam listeleri tek yerde.
 | `/mystats [day\|week\|month] [map]` | `moneystats` | Gelir ve giderlerin çubuklarla | `ibeconomy.mystats` |
 | `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
 | `/path [harita]` (1.5.7) | `newbie` | Yeni oyuncu yolu: adımlar ve ödüller | `ibeconomy.path` |
+| `/moveitems [harita]` (1.5.8) | `itemmove` | Anarşiler arasında eşya taşıma | `ibeconomy.moveitems` |
 | `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
 | `/ah <harita>` · `/quests <harita>` · `/pass <harita>` | | O haritanın açık artırmasını, görevlerini, kartını aç (hub'dan da) | |
@@ -4038,7 +4130,7 @@ Eklentinin tam listeleri tek yerde.
 | `ibeconomy.alts.bypass` | kimse | Yan hesap korumasıyla kontrol edilmez |
 | `ibeconomy.realty.unlimited` | kimse | Bölge sınırı yok |
 | `ibeconomy.referral.late` | kimse | `claim-within-minutes` sonrasında `/referral` |
-| `ibeconomy.auction` | herkes | `/ah` ve `/mail` |
+| `ibeconomy.auction` | herkes | `/ah` ve `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | Başkalarının siparişlerini kapat |
 | `ibeconomy.findshop.teleport` | op | `/findshop` ile dükkâna ışınlan |
@@ -4051,6 +4143,8 @@ Eklentinin tam listeleri tek yerde.
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Kontratlar, başarım sıfırlama, başkalarının istatistikleri |
 | `ibeconomy.quests` | herkes | `/quests` |
 | `ibeconomy.path` | herkes | `/path` |
+| `ibeconomy.moveitems` | herkes | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | hiç kimse | `/moveitems`: günlük sınır yok, kimsede yok |
 | `ibeconomy.pass` | herkes | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
 | `ibeconomy.events` | herkes | `/events` |
@@ -4176,7 +4270,7 @@ Oyuncular eşyalarını birbirine bağış parasıyla (yakut) satar. Müzayede `
 /ibholo create button dmarket
 ```
 
-Yalnızca sabit fiyat, teklif yok. Her haritanın kendi pazarı var: eşyalar haritalar arasında geçmez. Alınan ve satılmayan eşyalar `/mail` içinde bekler. Müzayededeki yakutlu ilanlar buraya kendiliğinden taşınır. Müzayedede yeniden yakutla satmak için: `donation-market.enabled: false` ve `auction.currencies` içine `rubies`.
+Yalnızca sabit fiyat, teklif yok. Her haritanın kendi pazarı var: eşyalar haritalar arasında geçmez. Alınan ve satılmayan eşyalar `/ibmail` içinde bekler. Müzayededeki yakutlu ilanlar buraya kendiliğinden taşınır. Müzayedede yeniden yakutla satmak için: `donation-market.enabled: false` ve `auction.currencies` içine `rubies`.
 
 **Aynı eşyalar yığılmaz.** Her eşya bir kez, ilan sayısı ve tane fiyatıyla görünür. Tıklayınca o eşyanın farklı oyunculardan tüm ilanları açılır; Geri aynı sayfaya döndürür. `auction` ya da `donation-market` içinde `group-items: false` tüm ilanları karışık gösterir, tekrarlanan eşyaya tıklamak aynı pencereyi açar. Oyuncu görünümü kendisi için menüdeki düğmeyle değiştirebilir.
 
@@ -5017,6 +5111,7 @@ Komutu kopyalayın, adı ve sayıları değiştirin. Yönetici komutları OP vey
 /coins withdraw 100           # parayı madeni paraya çevir
 /exchange rubies dollars 10   # para birimi değiştir
 /mapmoney anarchy 500         # parayı başka haritaya taşı
+/moveitems                    # anarşiler arasında eşya taşıma
 ```
 
 **Banka ve krediler**
@@ -5046,8 +5141,8 @@ Komutu kopyalayın, adı ve sayıları değiştirin. Yönetici komutları OP vey
 /ah sell 500                   # elinizdeki eşyayı 500'e koy
 /ah bid 100                    # 100'den başlayan artırma
 /ah search diamond             # ilan ara
-/mail                          # eşyaları ve alışverişleri al
-/mail send Steve Hi!           # elinizdeki eşyayı gönder
+/ibmail                          # eşyaları ve alışverişleri al
+/ibmail send Steve Hi!           # elinizdeki eşyayı gönder
 /orders create diamond 64 60   # tanesi 60'tan 64 elmas al
 /market buy diamond 10         # borsadan al
 /dmarket sell 50               # elinizdeki eşyayı 50 yakuta koy
@@ -5202,7 +5297,7 @@ ibtopup Steve 100 order-1               # siteden veya konsoldan yükleme
 /ibcase givekey Steve common 3     # 3 anahtar ver
 /ibstatue podium                   # en zengin üç oyuncunun heykelleri
 /slots create slot1                # baktığınız bloğa slot makinesi
-/ibmine wand                       # madeni işaretlemek için asa
+/ibmine wand                       # Eklentinin altın baltası
 /ibmine create iron                # işaretli alanda maden
 /ibmine interval iron 30           # her 30 dakikada yenile
 /realty add house1 sale 50000      # bölgeyi satışa çıkar
@@ -5315,7 +5410,7 @@ Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını verme
 | `ibeconomy.toprewards` | `/toprewards` |
 | `ibeconomy.privat` | `/privat` |
 | `ibeconomy.privat.home` | `/phome` |
-| `ibeconomy.auction` | `/ah` · `/mail` |
+| `ibeconomy.auction` | `/ah` · `/ibmail` |
 | `ibeconomy.clan` | `/clan` · `/cc` · `/ac` |
 | `ibeconomy.dmarket` | `/dmarket` |
 | `ibeconomy.playertops` | `/topkills` · `/toponline` |
@@ -5332,6 +5427,8 @@ Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını verme
 | `ibeconomy.mystats` | `/mystats` |
 | `ibeconomy.quests` | `/quests` |
 | `ibeconomy.path` | `/path` |
+| `ibeconomy.moveitems` | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | günlük sınır yok, kimsede yok |
 | `ibeconomy.pass` | `/pass` |
 | `ibeconomy.jobs` | `/jobs` |
 | `ibeconomy.kit` | `/ibkit` |
@@ -5657,7 +5754,7 @@ donation-market:
 
 **Güncellemeden sonra** eklentinin tüm hazır menüleri bir kez yenilenir, düzenlenmiş olanlar da. Eski dosyalar `menus/before-1.5.4/` içindedir; kendi adlarınla oluşturduğun menüler kalır.
 
-<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Hub, Anarşi ve Hayatta Kalma menüleri" width="800"></a><br><sub>Hub, Anarşi ve Hayatta Kalma menüleri</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Hub, Anarşi ve Survival menüleri, düzenleyicide süslendi. Bu bir örnek: renkleri, çerçeveleri ve düğmeleri sen seçersin" width="800"></a><br><sub>Hub, Anarşi ve Survival menüleri, düzenleyicide süslendi. Bu bir örnek: renkleri, çerçeveleri ve düğmeleri sen seçersin</sub></p>
 
 <a id="ranks"></a>
 ### Ayrıcalıklar
@@ -5746,7 +5843,7 @@ Tek bir özellik ayrıca verilebilir: `/lp user Steve permission set ibeconomy.r
 
 **Hazır karışımdan maden**
 
-1. `/ibmine wand` balta verir. Sol tık ilk köşe, sağ tık ikinci köşe.
+1. `/ibmine wand` [eklentinin altın baltasını](#golden-axe) verir (sıradan balta olmaz). Sol tık ilk köşe, sağ tık ikinci köşe.
 2. `/ibmine create mine1 rich` yeri doldurur. 15 dakikada bir yenilenir, içerideki oyuncular yukarı alınır.
 3. Her 250 blokta ödül, seviye bunu artırır. Kendi karışımın: `game/zones.yml` içindeki `mine-presets`.
 
@@ -5765,7 +5862,7 @@ Tek bir özellik ayrıca verilebilir: `/lp user Steve permission set ibeconomy.r
 **Kereste yeri**
 
 1. Ağaç koy: sıradan, büyük ya da kendi yaptığın. Yapraklar yalnızca süs.
-2. Aynı baltayla yeri seç, en yüksek yaprakların üstünde pay bırak.
+2. Aynı altın baltayla yeri seç, en yüksek yaprakların üstünde pay bırak.
 3. `/ibmine create forest1 forest`: eklenti ağaçları bulur ve sayısını yazar. Ağaçları değiştirdiysen `/ibmine trees forest1`.
 
 ```
@@ -6158,6 +6255,7 @@ CMI sürümündeki izinden emin değil misin? Oyunda: `/cmi checkperm hat`. Araz
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |
 | `%ibeco_npc_<name>_level%` · `_trust` · `_left` | güven seviyesi, puan, bugün kalan istek: miner, forester, farmer, fisher, hunter |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Yeni oyuncu yolu |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | bugün kaç taşıma kaldı, `∞` — sınırsız; ortak fiyat |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | oyuncunun iş sayısı, izin verilen, seviye toplamı, sunucudaki çalışan |
 | `%ibeco_site%` | `server-site` adresi |
 
@@ -6275,7 +6373,187 @@ Yeni oyuncu girer ve ne yapacağını bilmez. Eklenti ona yol gösterir: sohbett
 - Adım atlanabilir: `/path` → Shift+sağ tık. O zaman ne onun ödülü ne de sondaki büyük ödül verilir. Yasakla: `allow-skip: false`.
 - "Hatırlatma sıklığı": şimdiki adım sohbette tekrarlanır, 0 — asla.
 - TAB ve skor tablosu için yer tutucular: `%ibeco_path%` — şimdiki adım, `%ibeco_path_step%` — `3/9`. Yolda olmayanlarda boştur.
+- **"Bu haritaya git" düğmesi** (1.5.8) yeni oyuncuyu bu yolun haritasına götürür. Ayar gerekmez: yer, yol için seçilen haritalardan alınır, adları ne olursa olsun.
+  - O haritanın grubunda hub ya da lobi varsa (dünya adında `hub`, `lobby` veya `spawn`), oyuncu oraya gider. Yoksa haritanın normal dünyasına: `anarchy: [Anarchy, Anarchy_Hub]` → `Anarchy_Hub`, `survival: [survival1, survival1_nether]` → `survival1`.
+  - Ortak hub'dan hemen gider. Başka haritadan 5 saniye kıpırdamadan durmak gerekir, kimse savaştan böyle kaçmasın.
+  - Başka bir yer: yol → "Genel ayarlar" → **"Bu haritaya git" düğmesi** → listeden bir dünya seç. "Kendiliğinden" eskisine döndürür. Haritalar ağın başka sunucusundaysa hub menüsü açılır, o haritanın düğmesi oradadır.
 - Aynısı `game/newbie-path.yml` dosyasında. Komut `/path`, izin `ibeconomy.path` (herkeste var).
+
+<a id="item-transfer"></a>
+## 62. Anarşiler arasında eşya taşıma: `/moveitems` (1.5.8)
+
+Sunucuda birkaç Anarşi var ve oyuncu eşyalarıyla başka birine geçmek istiyor. "Eşya taşıma" köylüsüne gelir, bir Anarşi seçer, eşyaları pencereye koyar ve yakut öder. Eşyalar envanterden çıkar ve öteki Anarşide `/ibmail` içinde bekler. Tüm taşıma için tek fiyat: bir kılıç da 45 yığın da aynı tutar.
+
+<p align="center"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" alt="Eşya taşıma: köylü, eşyalar ve fiyatla pencere, Anarşi seçimi" width="700"></a><br><sub>Eşya taşıma: köylü, eşyalar ve fiyatla pencere, Anarşi seçimi</sub></p>
+
+Birden fazla haritalı tek sunucuda da sunucu ağında da çalışır. Multiverse-Inventories ve benzeri eklentilerin envanterlerine dokunulmaz.
+
+**Oyuncu ne yapar**
+
+1. Eşyalarının olduğu Anarşiye girer. Köylüye tıklar ya da `/moveitems` yazar.
+2. Diğer tüm Anarşileri görür: fiyatı ve şu an orada kaç oyuncu olduğunu. İstediğine tıklar.
+3. Eşyaları üstteki kutulara koyar ya da "Hepsini koy" düğmesine basar: taşınabilen her şey girer, giyili zırh üstünde kalır.
+4. İsterse "Para da götür" düğmesine basar: bu haritadaki paranın %25, %50, %75'i ya da hepsi. Bunun için ayrıca yakut alınmaz.
+5. Yeşil "Taşı" düğmesine basar, sonra bir kez daha: "Emin misin?". Yakutlar ancak şimdi alınır.
+6. O Anarşiye gider. Sohbette **[Postayı aç]** düğmesi çıkar: bir tık, sonra hepsini al. `/moveitems` penceresindeki "Eşyaların burada" düğmesi ve `/ibmail` komutu da aynısını açar.
+
+Ödemeden önce vazgeçti — pencereyi kapattı, sunucudan çıktı, öldü, ışınlandı — eşyalar geri gelir (ölünce diğerleriyle birlikte düşer).
+
+**Kurulum: tek sunucu, birkaç Anarşi**
+
+1. Bir Anarşi, `config.yml` içindeki `world-groups` bölümünde hub'ıyla birlikte tek satırdır: `anarchy2: [Anarchy_Hub2, Anarchy2, Anarchy2_nether, Anarchy2_the_end]`. Adları istediğin gibi olabilir. [Birkaç Anarşi nasıl yapılır](#several-anarchies).
+2. İlk Anarşiye ya da hub'ına gir, köylünün duracağı yere geç. `/ibe editor` → "Eşya taşıma" → Shift+sol tıkla "Köylüyü koy". Bu harita listeye kendisi girer.
+3. "Harita ekle" → diğer haritaları tek tek ya da "Tüm Anarşileri ekle" ile seç. `world-groups` içinden gelirler, bir şey yazmak gerekmez. Onaylamak da gerekmez: listedeki tüm haritalar arasında artık iki yönde taşınabilir.
+4. Diğer haritalara da köylü koy ya da oyuncular orada `/moveitems` yazsın. Sonra "Oyuncu gibi aç" düğmesine bas ve pencereye bak.
+
+**Adlar değil, liste belirler.** Listede olmayan haritaya hiçbir şey taşınmaz. Bu yüzden Survival'ı eklememen yeterli. Hub ile Anarşisi tek gruptur, yani listede tek satır: oyuncu eşyaları bir Anarşinin hub'ından gönderir, ötekinin hub'ında `/ibmail` ile alır.
+
+<a id="item-transfer-example"></a>
+### Örnek: baştan sona 4 Anarşi
+
+Diyelim ki birbirinin aynısı 4 Anarşin var. Her birinin kendi hub'ı var ve oyuncu hub'dan haritanın kendisine ışınlanıyor. Kendi dünya adlarını kullan, bunlar yalnızca örnek.
+
+**Adım 1. Harita grupları.** `plugins/IBEconomy/config.yml` dosyası, `world-groups` bölümü. Bir Anarşi tek satırdır: solda grubun adı, köşeli parantezde hub'ı, haritanın kendisi, Nether ve End.
+
+```yaml
+world-groups:
+  anarchy: [Anarchy_Hub, Anarchy, Anarchy_nether, Anarchy_the_end]
+  anarchy2: [Anarchy_Hub2, Anarchy2, Anarchy2_nether, Anarchy2_the_end]
+  anarchy3: [Anarchy_Hub3, Anarchy3, Anarchy3_nether, Anarchy3_the_end]
+  anarchy4: [Anarchy_Hub4, Anarchy4, Anarchy4_nether, Anarchy4_the_end]
+```
+
+**Adım 2. Güzel adlar.** Aynı dosyada `group-names` bölümü. Oyuncular Anarşileri pencerelerde böyle görür. Gerekmiyorsa atla.
+
+```yaml
+group-names:
+  anarchy: "Anarşi"
+  anarchy2: "Anarşi 2"
+  anarchy3: "Anarşi 3"
+  anarchy4: "Anarşi 4"
+```
+
+Dosyayı kaydet ve `/ibe reload` yaz.
+
+**Adım 3. Hub ile Anarşisine ortak envanter.** Envanterleri Multiverse-Inventories ayırıyorsa bir Anarşinin hub'ı ve haritası orada tek grupta olmalı (`/mvinv group` komutu). Yoksa hub'da postadan alınan eşyalar hub'da kalır. Envanterler ayrı değilse atla.
+
+**Adım 4. Köylü.** İlk Anarşinin hub'ına git, onun duracağı yere geç. `/ibe editor` → "Eşya taşıma" → "Köylüyü koy" üzerine Shift+sol tık. Listede hemen "Anarşi" belirir.
+
+**Adım 5. Diğer Anarşiler.** Aynı pencerede: "Harita ekle" → "Anarşi 2". Aynı şekilde "Anarşi 3" ve "Anarşi 4". Hub'ları ayrıca ekleme: zaten kendi gruplarının içindeler.
+
+**Adım 6. Diğer hub'lara köylü.** 2, 3 ve 4. hub'lara git ve adım 4'teki gibi birer köylü koy.
+
+**Ortaya çıkması gereken.** "Eşya taşıma" penceresinde dört simge: Anarşi, Anarşi 2, Anarşi 3, Anarşi 4 ve açma düğmesinde "Çalışıyor, hedef harita: 4" yazısı. `game/item-transfer.yml` dosyasında şöyle görünür:
+
+```yaml
+maps:
+  anarchy:
+    opened: "2026-12-28"
+  anarchy2:
+    opened: "2026-12-28"
+  anarchy3:
+    opened: "2026-12-28"
+  anarchy4:
+    opened: "2026-12-28"
+```
+
+**Dene.** İlk Anarşinin hub'ında köylüye tıkla → "Anarşi 2" → bir eşya koy → yeşil düğmeye iki kez bas. 2. hub'a geç ve `/ibmail` yaz: eşya orada. Aynı yolla geri gönder.
+
+**Beş, on ya da daha çok Anarşi** — hepsi aynı: `world-groups` içine bir satır daha, `/ibe reload`, "Harita ekle", yeni hub'a bir köylü.
+
+**Farklı sunuculardaki Anarşiler.** Dünyaların adları aynı olabilir ama soldaki grup adı her sunucuda farklı olmalı: ilkinde `anarchy: [Anarchy_Hub, Anarchy]`, ikincisinde `anarchy2: [Anarchy_Hub, Anarchy]`. Sonrası için aşağıdaki "Sunucu ağı" bölümüne bak.
+
+**Yeni bir Anarşi açıldı**
+
+`/ibe editor` → "Eşya taşıma" → "Harita ekle" → yenisi. Hepsi bu: her oyuncu onu pencerede görür, ortak fiyat 50 yakut. İstersen ona kendi fiyatını, adını ve simgesini ver, oraya bir köylü koy. Anarşi sayısı istediğin kadar olabilir, on ya da daha fazla.
+
+**Bir haritanın düğmeleri**
+
+Listede haritaya tıkla, kartı açılır.
+
+| Düğme | Ne yapar |
+|---|---|
+| Buraya taşımanın fiyatı | Tık +5, sağ tık −5, Shift+tık — sayı yaz. 0 — ücretsiz. Dokunulmadıysa ortak fiyat geçerli |
+| Taşımaya açık | Kapalı — buraya taşınamaz ama buradan eşya götürülebilir. Tek yönlü taşıma böyle yapılır: Anarşi 1'den Anarşi 2'ye, geri dönüş yok |
+| Ad | Haritanın penceredeki adı: `&c&lAnarşi 2`. Boş — `config.yml` içindeki ad |
+| Simge | Aşağıdaki envanterinden herhangi bir eşyaya tıkla |
+| Açılış günü | Yalnızca "Yeni harita kapalı, gün" için gerekir |
+| Sil | Shift+tık. Saat (geri al) onu geri getirir |
+
+Listede: Shift+tık — bir sıra öne, Shift+sağ tık — sil.
+
+**Genel ayarlar**
+
+`/ibe editor` → "Eşya taşıma" → "Genel ayarlar". Aynısı `game/item-transfer.yml` dosyasında da var.
+
+| Ayar | Başta | Anlamı |
+|---|---|---|
+| `price` | `50` | kendi fiyatı olmayan haritalar için bir taşımanın fiyatı |
+| `currency` | boş | boş — bağış para birimi (yakut); ya da başka birinin adı, örneğin `dollars` |
+| `per-day` | `3` | oyuncunun günde kaç taşıma hakkı var, 0 — sınırsız |
+| `new-map-days` | `0` | yeni Anarşi açılış gününden itibaren bu kadar gün taşımaya kapalı, zenginler ele geçirmesin diye. 0 — hemen açık |
+| `combat-seconds` | `15` | bir oyuncuyla savaştan sonra bu kadar saniye taşıma yok |
+| `slots` | `45` | bir taşımaya kaç yığın sığar, 1–45 |
+| `money.enabled` | `true` | "Para da götür" düğmesi |
+| `money.fee-percent` | `0` | paradan komisyon, % |
+| `money.max` | `0` | tek taşımada bundan fazlası olmaz, 0 — sınırsız |
+| `blocked` | shulker, sandık, fıçı, bohça | taşınamayanlar; `*` — herhangi harfler: `"*SHULKER_BOX"` |
+| `private-blocks` | `false` | `true` — koruma blokları taşınabilir. Başta taşınamaz: yeni haritada yeniden yapılır ya da satın alınır. Sıradan demir, altın ve elmas bloklar koruma bloğu sayılmaz ve taşınır |
+
+Ayarlar ne olursa olsun asla taşınmaz: banknot ve madeni paralar, menü eşyası ve içinde eşya olan her şey. Yerleştirilmiş korumalar hep kendi haritasında kalır.
+
+**Dosya örneği**
+
+```yaml
+# plugins/IBEconomy/game/item-transfer.yml
+price: 50
+per-day: 3
+maps:
+  anarchy: {}                 # ortak fiyat
+  anarchy2:
+    price: 80                 # kendi fiyatı
+    name: "&c&lAnarşi 2"
+    icon: TNT
+  anarchy3:
+    opened: "2026-12-28"      # new-map-days için
+```
+
+Elle değiştirdiysen — `/ibe reload`.
+
+**Sunucu ağı (BungeeCord, Velocity)**
+
+1. Ağ zaten çalışıyor olmalı: tek MySQL veritabanı ve her sunucuda `network.enabled: true`. [Sunucular nasıl bağlanır](NETWORK.tr.md).
+2. İlk sunucuda listeyi düzenleyicide doldur. Başka sunucudaki Anarşi hazır haritalar arasında yok: "Adını yaz" düğmesine bas ve o sunucunun `world-groups` bölümündeki grubunu yaz, örneğin `anarchy2`.
+3. `game/item-transfer.yml` dosyasını tüm sunuculara kopyala ve orada `/ibe reload` yaz: liste ve fiyatlar her yerde aynı olmalı.
+4. Her sunucuya bir köylü koy.
+
+Oyuncu eşyaları taşır, her zamanki gibi öteki sunucuya geçer ve orada `/ibmail` ile alır. Günlük sınır tüm ağ için ortaktır. Bir eşyayı yalnızca tek sunucu verir, bu yüzden çoğaltılamaz.
+
+**Komutlar, yetkiler, yer tutucular**
+
+| Ne | Ne için |
+|---|---|
+| `/moveitems` · `/itemmove` | Anarşi listesini aç |
+| `/moveitems anarchy2` | hemen o Anarşinin penceresi |
+| `/ibtrader create mover item-mover` | köylüyü komutla koy |
+| `/ibholo create move1 button moveitems` | hologram düğmesi |
+| `[action] moveitems` | kendi menünde bir düğme |
+| `ibeconomy.moveitems` | eşya taşıyabilir, herkeste var |
+| `ibeconomy.moveitems.unlimited` | günlük sınır yok, kimsede yok |
+| `%ibeco_moveitems_left%` | bugün kaç taşıma kaldı, `∞` — sınırsız |
+| `%ibeco_moveitems_price%` | ortak fiyat |
+
+**Bir şey yolunda değilse**
+
+| Ne görünüyor | Neden |
+|---|---|
+| "Buradan henüz eşya taşınacak yer yok" | Listede başka harita yok. Bir tane ekle |
+| "Eşyalar sadece şu haritalardan taşınır" | Harita listede değil ve orada köylü yok, örneğin ortak hub ya da Survival |
+| Bu eşyanın taşınamadığı mesajı | Shulker, sandık ya da `blocked` içindeki başka bir şey |
+| "Bugünlük taşıma hakkı bitti" | Günlük sınır. Gece yarısı yeniden başlar |
+| Taşımadan sonra eşyalar envanterde yok | `/ibmail` içindeler, yalnızca taşındıkları Anarşide. Gerektiği kadar beklerler |
+| `/mail` yazınca başka eklentinin postası açılıyor | CMI ve EssentialsX aynı komuta sahip. Sohbetteki **[Postayı aç]** düğmesine tıkla ya da `/ibmail` yaz: bu her zaman IB Economy postasıdır |
+| Nasıl kapatılır | `/ibe editor` → "Eşya taşıma" → ilk düğme ya da `enabled: false` |
 
 ---
 

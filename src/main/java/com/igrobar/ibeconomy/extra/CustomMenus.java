@@ -844,7 +844,7 @@ public final class CustomMenus extends Feature implements Listener {
             String title = owner.text(player, str(menu, "title", str(menu, "menu-title", "&8" + name))
                     .replace("{page}", String.valueOf(this.page + 1)).replace("{pages}", String.valueOf(this.pages)));
             // без обрезки: цвета HEX/градиент удлиняют строку, а видимый текст короткий / no cut: HEX colours make the string long
-            this.inventory = Bukkit.createInventory(this, size, title);
+            this.inventory = Bukkit.createInventory(this, size, PrivatWindow.tint(title, str(menu, "title-color", "")));
         }
 
         @Override
@@ -859,7 +859,7 @@ public final class CustomMenus extends Feature implements Listener {
             // рамка и заливка / frame and fill
             String frame = str(this.menu, "frame", "");
             if (!frame.isBlank()) {
-                ItemStack pane = blank(Menu.material(frame, Material.GRAY_STAINED_GLASS_PANE));
+                ItemStack pane = this.owner.pane(this.player, Menu.material(frame, Material.GRAY_STAINED_GLASS_PANE), strings(this.menu, "frame-lore"));
                 for (int slot = 0; slot < size; slot++) {
                     int row = slot / 9;
                     int column = slot % 9;
@@ -904,7 +904,7 @@ public final class CustomMenus extends Feature implements Listener {
             }
             String fill = str(this.menu, "fill", "");
             if (!fill.isBlank()) {
-                ItemStack pane = blank(Menu.material(fill, Material.BLACK_STAINED_GLASS_PANE));
+                ItemStack pane = this.owner.pane(this.player, Menu.material(fill, Material.BLACK_STAINED_GLASS_PANE), strings(this.menu, "fill-lore"));
                 for (int slot = 0; slot < size; slot++) {
                     ItemStack current = this.inventory.getItem(slot);
                     if (current == null || current.getType() == Material.AIR) {
@@ -928,6 +928,21 @@ public final class CustomMenus extends Feature implements Listener {
                 plugin.tasks().player(player, () -> this.owner.clicked(player, this, item, type));
             }
         }
+    }
+
+    /** 1.5.8: стекло рамки или заливки с надписью при наведении: первая строка — название, остальные под ним; пусто — без надписи. / A pane with a text on hover: the first line is the name, the rest go below; empty — no text. */
+    ItemStack pane(Player player, Material material, List<String> lines) {
+        List<String> shown = new ArrayList<>();
+        for (String line : lines) {
+            if (line.contains("%ibeco_site%") && Look.site(this.plugin, "menus").isEmpty()) {
+                continue;
+            }
+            shown.addAll(List.of(this.text(player, line).split("\\n", -1)));
+        }
+        if (shown.stream().allMatch(line -> Text.strip(line).isBlank())) {
+            return blank(material);
+        }
+        return Menu.item(material, shown.get(0).isBlank() ? " " : shown.get(0), new ArrayList<>(shown.subList(1, shown.size())));
     }
 
     static ItemStack blank(Material material) {
@@ -983,13 +998,34 @@ public final class CustomMenus extends Feature implements Listener {
             return "";
         }
         String language = this.plugin.lang().languageOf(player);
-        String result = Traders.translate(raw, key -> this.plugin.lang().raw(language, key));
+        String result = this.actionTexts(player, Traders.translate(raw, key -> this.plugin.lang().raw(language, key)));
         if (player != null) {
             result = this.args(player, result);
             result = this.own(player, result.replace("%player%", player.getName()).replace("{player}", player.getName()));
             result = Papi.apply(player, result);
         }
         return Text.color(result);
+    }
+
+    private static final java.util.regex.Pattern ACTION_TEXT = java.util.regex.Pattern.compile("\\{action-(name|about):([^{}]+)}");
+
+    /**
+     * 1.5.8: {action-name:bank} и {action-about:bank} — название и описание действия плагина на языке того, кто смотрит.
+     * 1.5.8: {action-name:bank} and {action-about:bank} — the name and the description of a plugin action in the viewer's language.
+     */
+    String actionTexts(Player player, String text) {
+        if (text == null || !text.contains("{action-")) {
+            return text;
+        }
+        java.util.regex.Matcher matcher = ACTION_TEXT.matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            String action = matcher.group(2).trim();
+            String value = matcher.group(1).equals("name") ? this.plugin.extras().holograms().actionTitle(action, this.plugin.lang().languageOf(player))
+                    : player == null ? "" : String.join("\n", this.plugin.extras().editor().aboutAction(player, action)).replace("\u00a7f", "&7");
+            matcher.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(value));
+        }
+        return matcher.appendTail(out).toString();
     }
 
     /** {имя} → значение аргумента открытого меню. / {name} → the open menu's argument value. */

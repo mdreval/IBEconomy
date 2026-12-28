@@ -27,6 +27,7 @@
 
 | 章节 | 包含内容 |
 |---|---|
+| **[1.5.8 新功能：在无政府地图之间转移物品](GUIDE.zh.md#item-transfer)** | [在无政府地图之间转移物品](GUIDE.zh.md#item-transfer) · [示例：4 张无政府地图，从头到尾](GUIDE.zh.md#item-transfer-example) · [插件的金斧：怎么拿](GUIDE.zh.md#golden-axe) · [自带名称和图标的菜单按钮](GUIDE.zh.md#menu-buttons) |
 | **[1.5.7 新增：全部用鼠标，还有新手之路](GUIDE.zh.md#editor-menus)** | [用鼠标编辑菜单和第 9 格的时钟](GUIDE.zh.md#editor-menus) · [用窗口代替命令](GUIDE.zh.md#windows) · [用鼠标编辑捐赠商店和领地方块商店](GUIDE.zh.md#editor-shops) · [用鼠标编辑任务、职业、特权和奖励](GUIDE.zh.md#editor-rewards) · [新手之路](GUIDE.zh.md#newbie-path) · [多个一样的大厅：复制地图](GUIDE.zh.md#editor-copy) · [搜索设置](GUIDE.zh.md#editor-search) · [修改房子、矿场或锯木场的大小](GUIDE.zh.md#editor-resize) |
 | **[1.5.4 新内容：商店、特权、伐木场、收购商、仓库](GUIDE.zh.md#v154)** | [分类商店](GUIDE.zh.md#server-shop) · [3×3 工具](GUIDE.zh.md#big-tools) · [地图菜单](GUIDE.zh.md#map-menus) · [特权](GUIDE.zh.md#ranks) · [礼包窗口](GUIDE.zh.md#kits-window) · [贴纸](GUIDE.zh.md#stickers) · [矿场与伐木场](GUIDE.zh.md#sawmill) · [收购商](GUIDE.zh.md#buyer) · [个人仓库](GUIDE.zh.md#personal-storage) · [铁匠](GUIDE.zh.md#smith) · [饮品](GUIDE.zh.md#drinks) · [付费公告](GUIDE.zh.md#announce) · [排行榜窗口](GUIDE.zh.md#tops-window) · [获奖屏幕](GUIDE.zh.md#win-screen) · [任务村民](GUIDE.zh.md#quest-npcs) · [公会：礼包、规则、禁言](GUIDE.zh.md#clan-extras) · [整包出售与交易记录](GUIDE.zh.md#sale-history) · [提示中的网站](GUIDE.zh.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.zh.md#tab-cmi-lp)** |
 | **[入门](GUIDE.zh.md#getting-started)** | [安装](GUIDE.zh.md#installation) · [从其他插件迁移](GUIDE.zh.md#moving-in) · [谁来保管金钱](GUIDE.zh.md#economy-provider) · [群组服（BungeeCord、Velocity）](NETWORK.zh.md) |
@@ -46,7 +47,7 @@
 | **[商人（NPC）](GUIDE.zh.md#traders)** | [商店](GUIDE.zh.md#trader-shop) · [村民交易窗口](GUIDE.zh.md#trader-merchant) · [职员](GUIDE.zh.md#trader-clerks) |
 | **[箱子和图腾](GUIDE.zh.md#cases)** | [钥匙](GUIDE.zh.md#case-keys) · [自建箱子](GUIDE.zh.md#case-own) · [奖品](GUIDE.zh.md#case-prizes) · [图腾](GUIDE.zh.md#totems) |
 | **[赌场](GUIDE.zh.md#casino)** | [游戏](GUIDE.zh.md#casino-games) · [限制和税费](GUIDE.zh.md#casino-limits) · [老虎机](GUIDE.zh.md#casino-slots) · [全息图和 NPC](GUIDE.zh.md#casino-holograms) |
-| **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah` 用游戏币，`/dmarket` 用红宝石，带防狙击的出价，按等级的上限和税率，`/mail` 和包裹 |
+| **[拍卖行和邮箱](GUIDE.zh.md#auction)** | 每张地图的 `/ah` 用游戏币，`/dmarket` 用红宝石，带防狙击的出价，按等级的上限和税率，`/ibmail` 和包裹 |
 | **[任务、通行证、活动](GUIDE.zh.md#quests)** | [每日和每周任务](GUIDE.zh.md#quests) · [赛季通行证（免费和 VIP 路线）](GUIDE.zh.md#season-pass) · [按计划的经济活动](GUIDE.zh.md#economy-events) |
 | **[菜单、职业、加成、雕像（1.4.5）](GUIDE.zh.md#custom-menus)** | [自定义菜单——DeluxeMenus 文件直接可用](GUIDE.zh.md#custom-menus) · [在 NPC 处入职的职业](GUIDE.zh.md#jobs) · [加成 ×2](GUIDE.zh.md#boosters) · [排行雕像](GUIDE.zh.md#top-statues) · [菜单物品](GUIDE.zh.md#menu-items) · [菜单参数 · [connect]](GUIDE.zh.md#custom-menus) · [进入礼包](GUIDE.zh.md#join-kits) |
 | **[成就 (1.5.1)](GUIDE.zh.md#achievements)** | 十个现成目标，含金钱、钥匙和称号，每张地图独立进度 |
@@ -66,7 +67,7 @@
 | **[设置向导 (1.5.0)](GUIDE.zh.md#setup-wizard)** | 为新服务器准备的七个鼠标问题；按「完成」前不做任何改变 |
 | **[游戏内编辑器 (1.5.0)](GUIDE.zh.md#editor)** | 用鼠标修改价格、商人商品、礼包、付费命令和功能，无需 yml |
 | **[就地放置和修改一切（1.5.6）](GUIDE.zh.md#editor-place)** | 用鼠标管理全息图、按钮、村民、雕像、箱子、矿场和房产：Shift+右键打开卡片，时钟可撤销错误 · [列表是怎样排列的](GUIDE.zh.md#editor-lists) · [现成做法](GUIDE.zh.md#editor-recipes) |
-| **[求购单 (1.5.0)](GUIDE.zh.md#orders)** | 玩家写下需要什么、出价多少；资金冻结，可分批交付，物品进入 `/mail` |
+| **[求购单 (1.5.0)](GUIDE.zh.md#orders)** | 玩家写下需要什么、出价多少；资金冻结，可分批交付，物品进入 `/ibmail` |
 | **[交易所与价格历史 (1.5.0)](GUIDE.zh.md#market)** | 带图表和上限的浮动价格；物品在拍卖行的真实成交价 |
 | **[玩家商店：橱窗与搜索 (1.5.0)](GUIDE.zh.md#player-shops)** | 商品悬浮在商店箱子上方；`/findshop` 找到更便宜的地方 |
 | **[自动出售箱与魔杖 (1.5.0)](GUIDE.zh.md#sell-chests)** | 按 `/sell` 价格出售，有硬性每日上限 |
@@ -78,10 +79,12 @@
 ## 截图
 
 <details>
-<summary><b>显示 100 张截图</b></summary>
+<summary><b>显示 102 张截图</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path：新手之路窗口 (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>编辑器中的无政府菜单 (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>捐赠商店：钥匙和套装 (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>转移物品：村民、放物品并显示价格的窗口、选择无政府地图 (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>新按钮、由插件翻译的行，以及“使用插件外观” (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path：新手之路窗口 (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>编辑器中的大厅菜单、它的设置、标题颜色和空格填充 (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>在编辑器中装饰过的捐赠商店、特权和地图选择。这只是示例，你可以随意设计自己的 (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-windows.png"><img src="images/gallery/1.5.7-windows.png" width="560"></a><br><sub>窗口：服务器目标、邀请好友、地图间转账、国库、我的领地 (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-copy.png"><img src="images/gallery/1.5.7-copy.png" width="560"></a><br><sub>复制哪个大厅 · 复制什么、放到哪里 (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.7-search.png"><img src="images/gallery/1.5.7-search.png" width="560"></a><br><sub>/ibe search tax：有关税收的设置 (1.5.7)</sub></td></tr>
@@ -93,7 +96,7 @@
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-tops.png"><img src="images/gallery/1.5.6-tops.png" width="560"></a><br><sub>最富有玩家和公会的领奖台；排行榜及其奖励 (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-mine.png"><img src="images/gallery/1.5.6-mine.png" width="560"></a><br><sub>矿场和收购商；显示玩家自己等级的矿场与伐木场全息图 (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.6-realty.png"><img src="images/gallery/1.5.6-realty.png" width="560"></a><br><sub>新的待售房屋和墙上的牌子 (1.5.6)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>大厅、无政府与生存菜单 (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>在编辑器中装饰过的大厅、无政府和生存菜单。这只是示例：颜色、边框和按钮由你决定 (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop.png"><img src="images/gallery/1.5.4-shop.png" width="560"></a><br><sub>分类商店：生存、无政府、方块、价格、刷怪笼 (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-shop-sections.png"><img src="images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>装备：护甲、武器、工具、战斗、药水、附魔书 (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>3×3 工具 (1.5.4)</sub></td></tr>
@@ -232,7 +235,7 @@
 | `/ah` | `auction` | 你所在地图的拍卖行（菜单） | `ibeconomy.auction` |
 | `/ah sell <价格> [数量] [货币]` · `/ah bid <起拍价> [货币]` | | 上架手中物品 · 竞拍 | `ibeconomy.auction` |
 | `/ah player <玩家>` · `/ah search <文字>` · `/ah my` · `/ah help` | | 某玩家的拍品 · 搜索 · 你的拍品 · 帮助 | `ibeconomy.auction` |
-| `/mail` · `/mail send <玩家> [便条]` | `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <玩家> [便条]` | `mail`, `parcels` | 邮箱 · 寄出手中物品 | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | 求购单：菜单 · 创建 · 我的 · 搜索 | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | 带图表的交易所 · 买 · 卖 | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | 公会：菜单、创建、加入、职位、金库、仓库、家、标签、排行榜 | `ibeconomy.clan` |
@@ -269,6 +272,7 @@
 | `/ibtool give <player> <tool>` | | 发放 3×3 工具 | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | 现成矿场或伐木场；重新查找树木 | `ibeconomy.mine.admin` |
 | `/path [地图]`（1.5.7） | `newbie` | 新手之路：步骤和奖励 | `ibeconomy.path` |
+| `/moveitems [地图]`（1.5.8） | `itemmove` | 在无政府地图之间转移物品 | `ibeconomy.moveitems` |
 | `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
 | `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
 | `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
@@ -413,7 +417,7 @@
 | `ibeconomy.alts.bypass` | 无人 | 不受小号保护检查 |
 | `ibeconomy.realty.unlimited` | 无人 | 区域数量不限 |
 | `ibeconomy.referral.late` | 无人 | 超过 `claim-within-minutes` 后仍可 `/referral` |
-| `ibeconomy.auction` | 所有人 | `/ah` 和 `/mail` |
+| `ibeconomy.auction` | 所有人 | `/ah` 和 `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | 关闭他人的求购单 |
 | `ibeconomy.findshop.teleport` | op | 从 `/findshop` 传送到商店 |
@@ -425,6 +429,8 @@
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | 所有人 | 面向玩家的 1.5.1 命令 |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | 合同、重置成就、查看他人统计 |
 | `ibeconomy.path` | 所有人 | `/path` |
+| `ibeconomy.moveitems` | 所有人 | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | 无人 | `/moveitems`: 没有每日上限，默认无人拥有 |
 | `ibeconomy.quickedit` | op | Shift+右键点击全息图、村民、雕像或箱子打开其卡片（1.5.6） |
 | `ibeconomy.announce.color` | op | 公告中使用颜色 |
 | `ibeconomy.announce.bypass` | op | 公告无需等待 |
@@ -535,6 +541,7 @@
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | 玩家等级，任何地方可用 |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | 升级进度、已砍树木和赚取金额；矿场用 `zone_mine_…`，为已挖方块。任何地方可用 |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | 新手之路 |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%`（1.5.8） | 今天还剩几次，`∞` — 不限; 通用价格 |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
 | `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |

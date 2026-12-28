@@ -27,6 +27,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 
 | Chapter | What is inside |
 |---|---|
+| **[New in 1.5.8: moving items between Anarchies](docs/GUIDE.md#item-transfer)** | [Moving items between Anarchies](docs/GUIDE.md#item-transfer) · [An example: 4 Anarchies from start to finish](docs/GUIDE.md#item-transfer-example) · [The plugin's golden axe: how to get it](docs/GUIDE.md#golden-axe) · [Menu buttons that name themselves](docs/GUIDE.md#menu-buttons) |
 | **[New in 1.5.7: everything with the mouse and the newbie path](docs/GUIDE.md#editor-menus)** | [Menus and the clock in slot 9 with the mouse](docs/GUIDE.md#editor-menus) · [Windows instead of commands](docs/GUIDE.md#windows) · [Donation shop and private block shop with the mouse](docs/GUIDE.md#editor-shops) · [Quests, jobs, privileges and prizes with the mouse](docs/GUIDE.md#editor-rewards) · [Newbie path](docs/GUIDE.md#newbie-path) · [Several identical hubs: copy a map](docs/GUIDE.md#editor-copy) · [Search the settings](docs/GUIDE.md#editor-search) · [Change the size of a house, mine or sawmill](docs/GUIDE.md#editor-resize) |
 | **[New in 1.5.4: shops, privileges, sawmill, buyer, storage](docs/GUIDE.md#v154)** | [Shop by category](docs/GUIDE.md#server-shop) · [3×3 tools](docs/GUIDE.md#big-tools) · [Menus of a map](docs/GUIDE.md#map-menus) · [Privileges](docs/GUIDE.md#ranks) · [Kits window](docs/GUIDE.md#kits-window) · [Stickers](docs/GUIDE.md#stickers) · [Mine and sawmill](docs/GUIDE.md#sawmill) · [Buyer](docs/GUIDE.md#buyer) · [Personal storage](docs/GUIDE.md#personal-storage) · [Smith](docs/GUIDE.md#smith) · [Drinks](docs/GUIDE.md#drinks) · [Paid announcements](docs/GUIDE.md#announce) · [Tops window](docs/GUIDE.md#tops-window) · [Win screen](docs/GUIDE.md#win-screen) · [Quest villagers](docs/GUIDE.md#quest-npcs) · [Clan kit, rules and mute](docs/GUIDE.md#clan-extras) · [Whole inventory and sales history](docs/GUIDE.md#sale-history) · [The site in tooltips](docs/GUIDE.md#server-site) · **[TAB, CMI, LuckPerms](docs/GUIDE.md#tab-cmi-lp)** |
 | **[Getting started](docs/GUIDE.md#getting-started)** | [Installation](docs/GUIDE.md#installation) · [Moving in from another plugin](docs/GUIDE.md#moving-in) · [Who keeps the money](docs/GUIDE.md#economy-provider) · [Server network (BungeeCord, Velocity)](docs/NETWORK.md) |
@@ -46,7 +47,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 | **[Traders (NPC)](docs/GUIDE.md#traders)** | [Shop](docs/GUIDE.md#trader-shop) · [Villager window](docs/GUIDE.md#trader-merchant) · [Clerks](docs/GUIDE.md#trader-clerks) |
 | **[Cases and totems](docs/GUIDE.md#cases)** | [Keys](docs/GUIDE.md#case-keys) · [Own case](docs/GUIDE.md#case-own) · [Prizes](docs/GUIDE.md#case-prizes) · [Totems](docs/GUIDE.md#totems) |
 | **[Casino](docs/GUIDE.md#casino)** | [Games](docs/GUIDE.md#casino-games) · [Limits and tax](docs/GUIDE.md#casino-limits) · [Slot machines](docs/GUIDE.md#casino-slots) · [Holograms and NPCs](docs/GUIDE.md#casino-holograms) |
-| **[Auction and mail](docs/GUIDE.md#auction)** | `/ah` per map for game money, `/dmarket` for rubies, bids with anti-snipe, lot limit and tax by rank, `/mail` and parcels |
+| **[Auction and mail](docs/GUIDE.md#auction)** | `/ah` per map for game money, `/dmarket` for rubies, bids with anti-snipe, lot limit and tax by rank, `/ibmail` and parcels |
 | **[Quests, season pass, events](docs/GUIDE.md#quests)** | [Daily and weekly quests](docs/GUIDE.md#quests) · [Season pass (free and VIP branch)](docs/GUIDE.md#season-pass) · [Economy events by schedule](docs/GUIDE.md#economy-events) |
 | **[Menus, jobs, boosters, statues (1.4.5)](docs/GUIDE.md#custom-menus)** | [Custom menus — DeluxeMenus files work as they are](docs/GUIDE.md#custom-menus) · [Jobs with NPC hiring](docs/GUIDE.md#jobs) · [Boosters ×2](docs/GUIDE.md#boosters) · [Top statues](docs/GUIDE.md#top-statues) · [Menu items](docs/GUIDE.md#menu-items) · [Menu arguments · [connect]](docs/GUIDE.md#custom-menus) · [Join kits](docs/GUIDE.md#join-kits) |
 | **[Achievements (1.5.1)](docs/GUIDE.md#achievements)** | Ten ready goals with money, keys and a title, own progress on every map |
@@ -66,7 +67,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 | **[Setup wizard (1.5.0)](docs/GUIDE.md#setup-wizard)** | Seven questions by mouse for a new server; nothing changes until "Done" |
 | **[In-game editor (1.5.0)](docs/GUIDE.md#editor)** | Prices, trader goods, kits, paid commands and features by mouse, no yml |
 | **[Place and change everything on the spot (1.5.6)](docs/GUIDE.md#editor-place)** | Holograms, buttons, villagers, statues, cases, mines and houses for sale with the mouse: Shift+right click opens the card, a clock undoes mistakes · [How the lists are arranged](docs/GUIDE.md#editor-lists) · [Ready recipes](docs/GUIDE.md#editor-recipes) |
-| **[Buy orders (1.5.0)](docs/GUIDE.md#orders)** | Players write what they need and for how much; the money is frozen, delivery in parts, goods in `/mail` |
+| **[Buy orders (1.5.0)](docs/GUIDE.md#orders)** | Players write what they need and for how much; the money is frozen, delivery in parts, goods in `/ibmail` |
 | **[Market and price history (1.5.0)](docs/GUIDE.md#market)** | Living prices with charts and limits; what items really sold for in the auction |
 | **[Player shops: showcase and search (1.5.0)](docs/GUIDE.md#player-shops)** | The item floats above the shop chest; `/findshop` finds where it is cheaper |
 | **[Seller chest and wand (1.5.0)](docs/GUIDE.md#sell-chests)** | Sell at `/sell` prices with a hard daily limit |
@@ -78,10 +79,12 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 ## Screenshots
 
 <details>
-<summary><b>Show 100 screenshots</b></summary>
+<summary><b>Show 102 screenshots</b></summary>
 
 <table>
-<tr><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-path.png"><img src="docs/images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: the newbie path window (1.5.7)</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-menus.png"><img src="docs/images/gallery/1.5.7-menus.png" width="280"></a><br><sub>The Anarchy menu open in the editor (1.5.7)</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-shop.png"><img src="docs/images/gallery/1.5.7-shop.png" width="280"></a><br><sub>The donation shop: keys and sets (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.8-moving.png"><img src="docs/images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Moving items: the villager, the items with the price, the choice of an Anarchy (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.8-button.png"><img src="docs/images/gallery/1.5.8-button.png" width="560"></a><br><sub>A new button, the lines that the plugin translates, and the button that sets the look of the plugin (1.5.8)</sub></td></tr>
+<tr><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-path.png"><img src="docs/images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: the newbie path window (1.5.7)</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-menus.png"><img src="docs/images/gallery/1.5.7-menus.png" width="280"></a><br><sub>The hub menu in the editor, its settings, the title colour and the fill of empty cells (1.5.8)</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-shop.png"><img src="docs/images/gallery/1.5.7-shop.png" width="280"></a><br><sub>The donation shop, the privileges and the choice of a map, decorated in the editor. It is an example, make yours look as you like (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.7-windows.png"><img src="docs/images/gallery/1.5.7-windows.png" width="560"></a><br><sub>Windows: server goals, inviting friends, money between maps, treasury, my privates (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.7-copy.png"><img src="docs/images/gallery/1.5.7-copy.png" width="560"></a><br><sub>Which hub to copy · What to copy and where (1.5.7)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.7-search.png"><img src="docs/images/gallery/1.5.7-search.png" width="560"></a><br><sub>/ibe search tax (1.5.7)</sub></td></tr>
@@ -93,7 +96,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.6-tops.png"><img src="docs/images/gallery/1.5.6-tops.png" width="560"></a><br><sub>Podiums of the richest and of clans; tops with the prizes for them (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.6-mine.png"><img src="docs/images/gallery/1.5.6-mine.png" width="560"></a><br><sub>A mine with a buyer; holograms of the mine and the sawmill with the player's own level (1.5.6)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.6-realty.png"><img src="docs/images/gallery/1.5.6-realty.png" width="560"></a><br><sub>A new house for sale and the label on its side (1.5.6)</sub></td></tr>
-<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-map-menus.png"><img src="docs/images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Menus of the hub, Anarchy and Survival (1.5.7)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-map-menus.png"><img src="docs/images/gallery/1.5.4-map-menus.png" width="560"></a><br><sub>Menus of the hub, Anarchy and Survival decorated in the editor. It is an example: choose your own colours, frames and buttons (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-shop.png"><img src="docs/images/gallery/1.5.4-shop.png" width="560"></a><br><sub>Shop by categories: Survival, Anarchy, blocks, prices, spawners (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-shop-sections.png"><img src="docs/images/gallery/1.5.4-shop-sections.png" width="560"></a><br><sub>Gear: armour, weapons, tools, battle, potions, books (1.5.4)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.4-big-tools.png"><img src="docs/images/gallery/1.5.4-big-tools.png" width="560"></a><br><sub>3×3 tools (1.5.4)</sub></td></tr>
@@ -232,7 +235,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/ah` | `auction` | The auction of your map (menu) | `ibeconomy.auction` |
 | `/ah sell <price> [amount] [currency]` · `/ah bid <start> [currency]` | | List the item in your hand · an auction with bids | `ibeconomy.auction` |
 | `/ah player <name>` · `/ah search <text>` · `/ah my` · `/ah help` | | A player's lots · search · your lots · help | `ibeconomy.auction` |
-| `/mail` · `/mail send <player> [note]` | `parcels` | Mailbox · send the item in your hand | `ibeconomy.auction` |
+| `/ibmail` · `/ibmail send <player> [note]` | `mail`, `parcels` | Mailbox · send the item in your hand | `ibeconomy.auction` |
 | `/orders [map]` · `/orders create <item\|hand> <amount> <price> [currency]` · `my` · `search <text>` | `order` | Buy orders: menu · create · yours · search | `ibeconomy.orders` |
 | `/market [map]` · `/market buy <item> <n>` · `/market sell <item> <n\|all>` |  | Market with charts · buy · sell | `ibeconomy.market` |
 | `/clan` · `create <name> <tag>` · `list` · `join` · `leave` · `invite` · `accept` · `deny` · `kick` · `role` · `transfer` · `bank` · `chest` · `home` · `sethome` · `delhome` · `chat` · `tag` · `levels` · `settings` · `rename` · `desc` · `log` · `top` · `disband` · `base` · `tasks` · `boost` · `salary` · `bonus` · `ally` · `unally` · `war` · `fame` | `clans` | Clans: menu, creating, joining, roles, bank, storage, home, tag, tops | `ibeconomy.clan` |
@@ -269,6 +272,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/ibtool give <player> <tool>` | | give a 3×3 tool | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | a ready mine or a sawmill; find the trees again | `ibeconomy.mine.admin` |
 | `/path [map]` (1.5.7) | `newbie` | The newbie path: steps and rewards | `ibeconomy.path` |
+| `/moveitems [map]` (1.5.8) | `itemmove` | Moving items between Anarchies | `ibeconomy.moveitems` |
 | `/quests` | `tasks` | Daily and weekly quests | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Season pass | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Economy events: running, schedule, bonuses | `ibeconomy.events` |
@@ -413,7 +417,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.alts.bypass` | nobody | Not checked by alt protection |
 | `ibeconomy.realty.unlimited` | nobody | No limit on owned regions |
 | `ibeconomy.referral.late` | nobody | `/referral` after `claim-within-minutes` |
-| `ibeconomy.auction` | everyone | `/ah` and `/mail` |
+| `ibeconomy.auction` | everyone | `/ah` and `/ibmail` |
 | `ibeconomy.auction.admin` | op | `/ah admin` |
 | `ibeconomy.orders.admin` | op | Close other players' orders |
 | `ibeconomy.findshop.teleport` | op | Teleport to a shop from `/findshop` |
@@ -425,6 +429,8 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | everyone | Commands of 1.5.1 for players |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Contracts, resetting achievements, other players' stats |
 | `ibeconomy.path` | everyone | `/path` |
+| `ibeconomy.moveitems` | everyone | `/moveitems` |
+| `ibeconomy.moveitems.unlimited` | nobody | `/moveitems`: no daily limit, nobody has it |
 | `ibeconomy.quickedit` | op | Shift+right click on a hologram, villager, statue or case opens its editor card (1.5.6) |
 | `ibeconomy.announce.color` | op | colours in announcements |
 | `ibeconomy.announce.bypass` | op | announcements without waiting |
@@ -535,6 +541,7 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | the player's levels, work anywhere |
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progress to the next level, trees cut and money earned; for a mine — `zone_mine_…`, blocks dug. Anywhere |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Newbie path |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | how many moves are left today, `∞` — no limit; the common price |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sold today, the limit, is auto-sell on |
 | `%ibeco_buyer_level_<category>%` | the level of a category: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | the player's pages on this map; the most possible |

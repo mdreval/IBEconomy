@@ -904,7 +904,7 @@ Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye 
 <a id="auction"></a>
 ## Açık artırma ve posta
 
-`/ah` ve `/mail` — [nasıl çalışır](GUIDE.tr.md#auction). Her haritanın kendi açık artırması var.
+`/ah` ve `/ibmail` — [nasıl çalışır](GUIDE.tr.md#auction). Her haritanın kendi açık artırması var.
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -921,7 +921,8 @@ Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye 
 | `auction.limits` | `default: 5`, VIP 7 … Ultra 20 | İzne göre aynı anda ilan; en büyüğü geçerli. |
 | `auction.price-limits.<para>.min` / `max` | `1` / `0` | Fiyat sınırları; `0` — sınırsız. |
 | `auction.blacklist` | ana kaya, bariyer, komut blokları, spawner… | Satılamayan ve gönderilemeyenler. |
-| `auction.parcels` | `true` | `/mail send`. |
+| `auction.parcels` | `true` | `/ibmail send`. |
+| `auction.mail-own-command` | `ibmail` | postamızın kendi adı: `/mail` komutunu çoğu zaman CMI ve EssentialsX alır, `/ibmail` hep bizimdir; eklentinin mesajları onu yazar. `""` — gerekmez (1.5.8) |
 | `auction.announce` / `announce-from` | `false` / `1000` | Bu fiyattan itibaren yeni ilanları kendi haritasında duyur. |
 
 Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın hazinesine gider. İlanlar ve posta `auction-data.yml` içinde. Geçmiş: `AUCTION_BUY`, `AUCTION_SELL`, `AUCTION_BID`, `AUCTION_REFUND`, `AUCTION_FEE`. İzinler: `ibeconomy.auction`, `ibeconomy.auction.admin`.
@@ -1267,6 +1268,15 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | günlük istek, ücret = `/sell` fiyatı × bu, seviye başı ek, %, seviyeler için güven |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Yeni oyuncu yolu: açık mı, komut, merkezde ipucu, girişten kaç saniye sonra, ne sıklıkta hatırlatma, adım atlanabilir mi. [→](GUIDE.tr.md#newbie-path) |
 | `game/newbie-path.yml` | `paths.<map>` |  | Bir haritanın yolu: haritalar, adımlar (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) ve büyük ödül `finish` |
+| `game/item-transfer.yml` | `enabled / command / aliases` | `true / moveitems / [itemmove]` | Anarşiler arasında eşya taşıma (1.5.8). [→](GUIDE.tr.md#item-transfer) |
+| `game/item-transfer.yml` | `price / currency` | `50 / ""` | kendi fiyatı olmayan haritalar için bir taşımanın fiyatı; boş — bağış para birimi (yakut); ya da başka birinin adı, örneğin `dollars` |
+| `game/item-transfer.yml` | `per-day` | `3` | oyuncunun günde kaç taşıma hakkı var, 0 — sınırsız |
+| `game/item-transfer.yml` | `new-map-days` | `0` | yeni Anarşi açılış gününden itibaren bu kadar gün taşımaya kapalı, zenginler ele geçirmesin diye. 0 — hemen açık |
+| `game/item-transfer.yml` | `combat-seconds / slots` | `15 / 45` | bir oyuncuyla savaştan sonra bu kadar saniye taşıma yok; bir taşımaya kaç yığın sığar, 1–45 |
+| `game/item-transfer.yml` | `money.enabled / fee-percent / max` | `true / 0 / 0` | "Para da götür" düğmesi; paradan komisyon, %; tek taşımada bundan fazlası olmaz, 0 — sınırsız |
+| `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | taşınamayanlar; `*` — herhangi harfler: `"*SHULKER_BOX"` |
+| `game/item-transfer.yml` | `private-blocks` | `false` | `true` — koruma blokları taşınabilir. Başta taşınamaz: yeni haritada yeniden yapılır ya da satın alınır. Sıradan demir, altın ve elmas bloklar koruma bloğu sayılmaz ve taşınır |
+| `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | klan kiti: ne sıklıkta, önce klanda kaç saat, seviyeye göre eşyalar |
 
 <!-- /1.5.4 -->

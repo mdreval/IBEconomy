@@ -971,13 +971,17 @@ public final class Traders extends Feature implements Listener {
 
     /** Имя торговца для кнопок-голограмм. / Trader name for hologram buttons. */
     public String displayName(String id) {
+        return this.displayName(id, this.plugin.lang().serverLanguage());
+    }
+
+    String displayName(String id, String language) {
         Trader trader = this.get(id);
         if (trader == null && id != null && this.presets != null) {
             // 1.4.8: заготовка без NPC (trader:builder) — её название / a preset without an NPC — its name
             String name = this.presets.getString(id.toLowerCase(Locale.ROOT).replaceFirst("^preset:", "") + ".name");
-            return name == null ? null : this.text(name);
+            return name == null ? null : this.text(name, language);
         }
-        return trader == null ? null : this.text(trader.name);
+        return trader == null ? null : this.text(trader.name, language);
     }
 
     /** 1.5.0, редактор: товары торговца или заготовки (null — не магазин). / The editor: a trader's or preset's offers. */
@@ -1151,6 +1155,19 @@ public final class Traders extends Feature implements Listener {
             args.add(map);
         }
         this.handle(player, this.commandName("ibtrader"), args.toArray(new String[0]));
+    }
+
+    /** 1.5.8: группы карт, где стоят жители с этим действием. / The map groups where villagers with this action stand. */
+    java.util.Set<String> maps(String action) {
+        java.util.Set<String> all = new java.util.HashSet<>();
+        synchronized (this.traders) {
+            for (Trader one : this.traders.values()) {
+                if (one.mode.equals("action") && one.action.split(":", 2)[0].equalsIgnoreCase(action) && one.location != null && one.location.getWorld() != null) {
+                    all.add(this.plugin.service().groups().groupOf(one.location.getWorld().getName()).toLowerCase(Locale.ROOT));
+                }
+            }
+        }
+        return all;
     }
 
     /** 1.5.4: убрать торговца с карты и из файла. / Remove a trader from the map and the file. */
@@ -2521,6 +2538,9 @@ public final class Traders extends Feature implements Listener {
                 this.save();
                 this.remember(sender, "create", id, null);
                 this.send(sender, "trader-created", "%name%", id, "%mode%", trader.mode, "%label%", label);
+                if (trader.mode.equals("action") && trader.action.split(":", 2)[0].equals("moveitems")) {
+                    this.plugin.extras().editor().movesFrom(player); // 1.5.8: карта жителя сама попадает в список переноса / the villager's map joins the list by itself
+                }
                 // 1.4.1: торговец за монеты в хабе — предупредить / a coin merchant in the hub — warn
                 if (trader.mode.equals("merchant") && usesCoins(trader)) {
                     String block = this.coinBlock(location.getWorld());

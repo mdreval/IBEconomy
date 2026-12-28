@@ -149,6 +149,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             case "buyer" -> extras.buyer().enabled();
             case "storage" -> extras.storages().enabled();
             case "smith" -> extras.smith().enabled();
+            case "moveitems" -> extras.itemTransfer().enabled();
             case "tops" -> extras.topsMenu().enabled();
             case "helper" -> extras.helpers().enabled();
             case "drinks" -> extras.drinks().enabled();

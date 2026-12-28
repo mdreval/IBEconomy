@@ -70,6 +70,12 @@ public final class Lang {
                         entry.setValue(own);
                     }
                 }
+                // 1.5.8: свои ключи админа, например my-pyramid, — для {t:my-pyramid} в меню, голограммах и магазинах / the admin's own keys, for {t:my-pyramid} in menus, holograms and shops
+                for (String key : custom.getKeys(false)) {
+                    if (!merged.containsKey(key) && custom.isString(key)) {
+                        merged.put(key, custom.getString(key));
+                    }
+                }
                 if (!outdated.isEmpty() || !missing.isEmpty()) {
                     try {
                         upgradeFile(file, outdated, missing);
@@ -249,6 +255,12 @@ public final class Lang {
      * 1.4.3: anything that looks like a command is clickable — a click puts it into the chat line (up to the first &lt;argument&gt;).
      */
     void deliver(CommandSender sender, String colored) {
+        if (sender instanceof Player player && MAIL.matcher(colored).find()) {
+            String open = this.mail.apply(player);
+            if (open != null && this.deliverMail(player, colored, open)) {
+                return;
+            }
+        }
         if (!(sender instanceof Player player) || colored.indexOf('/') < 0 || !COMMAND.matcher(org.bukkit.ChatColor.stripColor(colored)).find()) {
             sender.sendMessage(colored);
             return;
@@ -258,6 +270,46 @@ public final class Lang {
         } catch (RuntimeException | LinkageError exception) {
             sender.sendMessage(colored);
         }
+    }
+
+    /** /mail в тексте, но не /mail send. / /mail in a text, but not /mail send. */
+    private static final java.util.regex.Pattern MAIL = java.util.regex.Pattern.compile("(?:(?<=§.)|(?<![\\w/]))/(?:mail|ibmail)(?![\\w:-]| send)");
+    private volatile java.util.function.Function<Player, String> mail = player -> null;
+
+    /**
+     * 1.5.8: чем открыть НАШУ почту: /mail бывает занята другим плагином (CMI, EssentialsX). null — текст остаётся как есть.
+     * 1.5.8: what opens OUR mail: /mail may belong to another plugin (CMI, EssentialsX). null — the text stays as it is.
+     */
+    public void mail(java.util.function.Function<Player, String> command) {
+        this.mail = command;
+    }
+
+    private boolean deliverMail(Player player, String colored, String open) {
+        if (com.igrobar.ibeconomy.extra.BedrockMenus.bedrock(player.getUniqueId())) {
+            player.sendMessage(MAIL.matcher(colored).replaceAll(java.util.regex.Matcher.quoteReplacement(open))); // в чате Bedrock кликать нельзя / Bedrock chat isn't clickable
+            return true;
+        }
+        try {
+            List<net.md_5.bungee.api.chat.BaseComponent> out = new java.util.ArrayList<>(List.of(clickable(MAIL.matcher(colored).replaceAll(java.util.regex.Matcher.quoteReplacement(open)), command -> this.get(player, "suggest-hover", "%command%", command))));
+            for (net.md_5.bungee.api.chat.BaseComponent part : out) {
+                if (part.getClickEvent() != null && part.getClickEvent().getValue().trim().equals(open)) {
+                    this.opens(player, part, open);
+                }
+            }
+            net.md_5.bungee.api.chat.TextComponent button = new net.md_5.bungee.api.chat.TextComponent(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.get(player, "mail-button")));
+            this.opens(player, button, open);
+            out.add(new net.md_5.bungee.api.chat.TextComponent(" "));
+            out.add(button);
+            player.spigot().sendMessage(out.toArray(new net.md_5.bungee.api.chat.BaseComponent[0]));
+            return true;
+        } catch (RuntimeException | LinkageError exception) {
+            return false;
+        }
+    }
+
+    private void opens(Player player, net.md_5.bungee.api.chat.BaseComponent part, String command) {
+        part.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, command));
+        part.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT, new net.md_5.bungee.api.chat.hover.content.Text(this.get(player, "mail-button-hover"))));
     }
 
     /** Текст с кликабельными командами. / Text with clickable commands. */
