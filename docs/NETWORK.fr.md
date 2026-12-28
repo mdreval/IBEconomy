@@ -8,6 +8,9 @@ Pour la version 1.5.2 et suivantes. Il vous faut ce guide si vos cartes sont sur
 
 **Sommaire :** [1. Comment ça marche](#how) · [2. Ce qu'il faut](#need) · [3. La base MySQL](#mysql) · [4. Déplacer les anciennes données](#move) · [5. config.yml sur chaque serveur](#config) · [6. Fichiers identiques](#files) · [7. Démarrage et vérification](#check) · [8. Le hub sur son propre serveur](#hub) · [9. Ce qui est commun](#shared) · [10. Sécurité](#safety) · [11. Redis](#redis) · [12. Erreurs](#errors) · [13. Questions](#faq)
 
+> [!TIP]
+> **1.5.7.** Plusieurs hubs identiques : tout ce qui est posé dans l'un apparaît dans l'autre en un clic, même sur un autre serveur — [pas à pas](GUIDE.fr.md#editor-copy)
+
 <a id="how"></a>
 ## 1. Comment ça marche
 

@@ -284,6 +284,27 @@ public final class ActivityTops extends Feature implements Listener {
         }
         String period = "all";
         String group = null;
+        TopsMenu window = this.plugin.extras().topsMenu();
+        if (sender instanceof Player player && this.plugin.extras().windows().on() && window.shows(kind) && !(rest == null ? "" : rest).toLowerCase(Locale.ROOT).matches("(.*[: ])?(server|all[: ]server)")) {
+            // 1.5.7: окно топа вместо строк в чате; «весь сервер» и карта с ошибкой — в чате / the top window instead of chat lines; "the whole server" and a wrong map — in the chat
+            boolean known = true;
+            for (String part : rest == null ? new String[0] : rest.split("[: ]")) {
+                if (PERIODS.contains(part.toLowerCase(Locale.ROOT))) {
+                    period = part.toLowerCase(Locale.ROOT);
+                } else if (!part.isBlank()) {
+                    group = MapPick.resolve(this.plugin, part);
+                    known &= group != null;
+                }
+            }
+            if (known) {
+                String when = period;
+                String map = group;
+                this.plugin.tasks().player(player, () -> window.open(player, kind, when, map));
+                return;
+            }
+            period = "all";
+            group = null;
+        }
         for (String part : rest == null ? new String[0] : rest.split("[: ]")) {
             if (part.isBlank()) {
                 continue;

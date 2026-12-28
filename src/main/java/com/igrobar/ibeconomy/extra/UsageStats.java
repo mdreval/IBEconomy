@@ -53,7 +53,7 @@ public final class UsageStats {
     private static final Map<String, String> FILES = Map.ofEntries(Map.entry("server-shops.yml", "category-shop"), Map.entry("buyer.yml", "buyer"),
             Map.entry("storage.yml", "personal-storage"), Map.entry("smith.yml", "blacksmith"), Map.entry("drinks.yml", "drinks"), Map.entry("announce.yml", "paid-announcements"),
             Map.entry("ranks.yml", "privileges"), Map.entry("stickers.yml", "stickers"), Map.entry("quest-npcs.yml", "quest-villagers"), Map.entry("zones.yml", "sawmill-and-mine-levels"),
-            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"));
+            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"), Map.entry("newbie-path.yml", "newbie-path"));
 
     /**
      * Чем пользовались (название → когда): то, чего не видно по типу операции. Хранится только название функции и время.

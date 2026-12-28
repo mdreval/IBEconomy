@@ -41,6 +41,9 @@ public final class PayRequests {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && com.igrobar.ibeconomy.extra.Windows.show(this.plugin, player, "payrequest", "")) {
+                    return; // 1.5.7
+                }
                 if (args.length == 2 && (args[0].equalsIgnoreCase("accept") || args[0].equalsIgnoreCase("deny"))) {
                     self.answer(player, args[1], args[0].equalsIgnoreCase("accept"));
                     return;

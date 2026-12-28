@@ -125,6 +125,9 @@ public final class Treasury extends Feature {
                     this.send(sender, "feature-disabled");
                     return;
                 }
+                if (args.length == 0 && Windows.show(this.plugin, sender, "treasury", "")) {
+                    return; // 1.5.7
+                }
                 String action = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
                 switch (action) {
                     case "give", "pay" -> this.give(sender, label, args);

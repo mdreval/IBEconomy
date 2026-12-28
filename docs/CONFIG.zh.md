@@ -744,7 +744,10 @@
 | `types.<种类>.size` | `5 / 7 / 11 / 15 / 71` | 宽和长。 |
 | `types.<种类>.height` | 无政府 `2 / 3 / 5 / 7 / 35`，生存 `0` | `0` —— 整个世界高度。`N` —— 向上 N 格、向下 N 格，见上文。新高度只对新领地生效。 |
 | `types.<种类>.durability` / `max-durability` | `1 / 3` …… `5 / 8` | 初始生命 / 升级后的上限。 |
-| `types.<种类>.price` | `0`, netherite `20` | `/privat shop` 中的价格。 `0` — 不出售。 |
+| `types.<种类>.price` | `500 / 1500 / 5000 / 15000`, netherite `20` | `/privat shop` 中的价格。 `0` — 不出售。新服务器：铁、金、钻石、绿宝石。更新后：`0`。 |
+| `shop.title / rows / frame / fill` | `"" / 3 / GRAY_STAINED_GLASS_PANE / ""` | 商店窗口外观：标题、行数（`0`——按需要）、边框和填充的玻璃。方块位置——`types.<种类>.slot`。 |
+| `private-blocks.choose.title / frame / fill` | `"" / GRAY_STAINED_GLASS_PANE / ""` | 大厅里选择地图的窗口：标题（留空——默认）、边框和填充的玻璃。地图的 `shop.frame` 不会影响它。 |
+| `shop.group` | `""` | 写有相同词语的地图在选择时合并为一个按钮。留空——自动：`anarchy1`、`anarchy2` → anarchy。 |
 | `types.<种类>.repair-price` / `upgrade-price` | `500 / 5000` …… | 每点修复价 / 每级升级价。 |
 | `types.<种类>.hidden` | — | `true` —— 该种类一开始就是隐藏的。 |
 | `types.<种类>.source` | `""`, netherite `item` | 方块来源：`any` — 合成的也可以，`item` — 仅限购买或发放的；留空 — 与地图的 `source` 相同。 |
@@ -937,7 +940,7 @@
 | `quests.currency` | `""` | 金钱奖励的货币；`""` — 主货币。 |
 | `quests.daily-count` / `weekly-count` | `3` / `2` | 每天 · 每周的任务数。 |
 | `quests.pool.<id>.period` | `daily` | `daily` 或 `weekly`。 |
-| `quests.pool.<id>.type` | — | `sell-money`、`sell-items`、`mine`、`kill`、`case-open`、`auction-sell`、`auction-buy`、`casino-play`、`casino-win`、`daily`。 |
+| `quests.pool.<id>.type` | — | `sell-money`、`sell-items`、`mine`、`kill`、`case-open`、`auction-sell`、`auction-buy`、`casino-play`、`casino-win`, `daily`; 1.5.7: `chop`, `auction-lot`, `helper`, `job-join`, `clan-join`, `privat-place`, `shop-buy`, `kit`, `menu`, `bank`, `pay`, `order`, `realty`, `map-visit`. |
 | `quests.pool.<id>.filter` | `""` | 材料、生物、箱子或游戏（名称的一部分即可：`DIAMOND`）。 |
 | `quests.pool.<id>.target` | — | 需要多少。 |
 | `quests.pool.<id>.name` / `icon` | — | 名称（支持 `{t:键}`）· 图标。 |
@@ -1000,6 +1003,7 @@
 | `menu.home-menu` | `hub` | 为没有专属菜单（`hand-item: true`）的地图指定 `menus/` 中的“主”菜单（不带 `.yml`）。`hub` —— 大厅菜单（默认），`""` —— 经济菜单 |
 | `menu.one-world-preview` | `true` | 只有一个世界、尚未设置地图的新服务器：无政府和生存地图的菜单、商店、礼包、仓库和铁匠会打开供查看，聊天会提示如何设置。把你的世界写入某个地图菜单的 `maps` 后自动关闭。`false` —— 从不打开 |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | 没有 `/hub` 命令时 `[action] hub` 前往的世界（不区分大小写）。`hub-use-command: false`——总是传送到该世界。1.4.5。 |
+| `menu.windows` | `true` | 1.5.7：`/termdeposit`、`/exchange`、`/loan`、`/lottery` 等不带参数时打开[带按钮的窗口](GUIDE.zh.md#windows)。`false` — 像以前一样在聊天中回复。带参数的命令始终可用 |
 | `menu.dialog-screens` | `true` | 功能也使用窗口（1.21.6+）：银行、定期存款、兑换、彩票、保险、悬赏、共享账户、目标、每日奖励、排行。`false` —— 使用原来的箱子菜单和聊天。 |
 | `menu.clan-dialogs` | `true` | 公会：金额、名称、标签和简介在窗口中输入（1.21.6+）。`false` —— 在聊天栏输入。公会菜单本身始终是箱子。 |
 | `menu.extra-lines` | `[]` | 余额下方的自定义行（`&` 颜色、PlaceholderAPI）。 |
@@ -1261,6 +1265,8 @@
 | `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | 标签页；不显示的地图 |
 | `game/win-screen.yml` | `places` |  | `case`、`casino`、`lottery`、`buyer`、`daily`、`achievement`、`top`：分别设置 |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | 每日委托数、报酬 = `/sell` 价 × 此数、每级加成 %、各级所需信任 |
+| `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | 新手之路：是否开启、命令、大厅提示、进服后几秒、多久提醒一次、能否跳过步骤. [→](GUIDE.zh.md#newbie-path) |
+| `game/newbie-path.yml` | `paths.<map>` |  | 某地图的新手之路：地图、步骤（`type`、`target`、`filter`、`name`、`hint`、`icon`、`open`、`reward`）和大奖 `finish` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | 公会礼包：频率、入会需满小时、按等级内容 |
 
 <!-- /1.5.4 -->

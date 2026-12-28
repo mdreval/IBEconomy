@@ -26,11 +26,11 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 
 /**
  * Магазин за донат-валюту: меню из shop.yml, покупка выполняет консольные команды (префикс, ключ, набор).
- * У каждой карты может быть свой магазин (shops.&lt;карта&gt;), shops.default — для карт без своего, shops.hub — только
- * привилегии. Магазин карты можно открыть и из хаба (кнопка shop:virus): деньги списываются на той карте, а товар с
+ * У каждой карты может быть свой магазин (shops.&lt;карта&gt;), shops.default — для карт без своего;
+ * привилегии — отдельно, в Ranks. В хабе сначала выбирают карту. Магазин карты можно открыть и из хаба (кнопка shop:virus): деньги списываются на той карте, а товар с
  * доставкой «на карту» ждёт, пока игрок туда зайдёт.
  * Donation shop: a menu from shop.yml, a purchase runs console commands (prefix, key, kit). Every map can have its own
- * shop (shops.&lt;map&gt;), shops.default serves maps without one, shops.hub sells privileges only. A map's shop can be
+ * shop (shops.&lt;map&gt;), shops.default serves maps without one; privileges are apart, in Ranks. In the hub a map is chosen first. A map's shop can be
  * opened from the hub (a shop:virus button): the money is taken on that map, and goods delivered "to the map" wait
  * until the player enters it.
  */
@@ -109,6 +109,22 @@ public final class DonationShop extends Feature implements Listener {
                             + "the old file is saved as shop-old.yml");
                 }
                 List<String> added = template == null ? List.of() : addExamples(file, template);
+                File ranks = this.plugin.file("ranks.yml");
+                File cases = this.plugin.file("cases-templates.yml");
+                boolean daily = !cases.isFile() || YamlConfiguration.loadConfiguration(cases).isConfigurationSection("cases.daily");
+                List<String> merged = template == null ? List.of() : oneShop(file, template, ranks.isFile() ? YamlConfiguration.loadConfiguration(ranks)
+                        : YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(this.plugin.getResource("ranks.yml"), java.nio.charset.StandardCharsets.UTF_8)), daily);
+                if (cases.isFile() && daily && merged.stream().anyMatch(line -> line.contains("daily case key"))) {
+                    // ключ от ежедневного кейса должен его открывать / the daily case key has to open the daily case
+                    String text = java.nio.file.Files.readString(cases.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+                    String next = YamlConfiguration.loadConfiguration(cases).getBoolean("cases.daily.key", true) ? null : YamlCards.set(text, true, List.of("cases", "daily", "key"));
+                    if (next != null) {
+                        com.igrobar.ibeconomy.config.ConfigUpgrade.write(cases.toPath(), next);
+                    }
+                }
+                if (!merged.isEmpty()) {
+                    this.plugin.getLogger().info("shop.yml updated for 1.5.7: " + String.join("; ", merged) + " (a copy of the old file: shop-before-1.5.7.yml)");
+                }
                 if (!added.isEmpty()) {
                     this.plugin.getLogger().info("shop.yml updated for 1.3.5: " + String.join(", ", added) + " (edit or delete them as you like)");
                 }
@@ -258,6 +274,119 @@ public final class DonationShop extends Feature implements Listener {
         }
         java.nio.file.Files.writeString(file.toPath(), String.join("\n", text), java.nio.charset.StandardCharsets.UTF_8);
         return added;
+    }
+
+    /** Товары общего магазина из коробки до 1.5.7. / The stock goods of the common shop before 1.5.7. */
+    private static final Map<String, Integer> STOCK = Map.of("key-common", 500, "key-rare", 2500, "key-donate", 50, "key-legendary", 200, "starter", 20);
+
+    /**
+     * 1.5.7, один раз (shop-version &lt; 4). Магазин хаба продавал те же привилегии, что и окно «Привилегии», только старые шесть: если там они и по
+     * тем же ценам, раздел убирается — привилегии в /ranks. Общий магазин из коробки получает наборы и ключ. Свои цены и товары не трогаются.
+     * 1.5.7, once (shop-version &lt; 4). The hub shop sold the same privileges as the "Privileges" window, only the old six: if they are there at the
+     * same prices, the section goes — privileges are in /ranks. The stock common shop gets the sets and the key. Own prices and goods are left alone.
+     */
+    static List<String> oneShop(File file, String template, YamlConfiguration ranks, boolean dailyCase) throws java.io.IOException {
+        String before = java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8);
+        YamlConfiguration own = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection shops = own.getConfigurationSection("shops");
+        if (shops == null || own.getInt("shop-version", 1) >= 4) {
+            return List.of();
+        }
+        List<String> done = new ArrayList<>();
+        String text = before;
+        ConfigurationSection hub = shops.getConfigurationSection("hub.items");
+        if (hub != null && (samePrivileges(hub, ranks) || hub.getKeys(false).isEmpty() && "ranks".equalsIgnoreCase(shops.getString("hub.window")))) {
+            String next = YamlCards.set(text, null, List.of("shops", "hub"));
+            if (next != null) {
+                text = next;
+                done.add("the hub shop sold the same privileges as /ranks and is gone, the donation shop in the hub offers keys and sets");
+            }
+        }
+        ConfigurationSection common = shops.getConfigurationSection("default.items");
+        ConfigurationSection fresh = YamlConfiguration.loadConfiguration(new java.io.StringReader(template)).getConfigurationSection("shops.default.items");
+        if (common != null && fresh != null && common.getKeys(false).containsAll(STOCK.keySet()) && fresh.getKeys(false).containsAll(common.getKeys(false)) && STOCK.entrySet().stream().allMatch(one -> common.getDouble(one.getKey() + ".price") == one.getValue())) {
+            java.util.Set<Integer> taken = new java.util.HashSet<>();
+            common.getKeys(false).forEach(id -> taken.add(common.getInt(id + ".slot", -1)));
+            boolean sets = common.contains("set-miner"); // ранняя сборка 1.5.7: наборы уже есть / an early 1.5.7 build: the sets are there
+            boolean untouched = taken.equals(java.util.Set.of(12, 13, 14, 15, 16)) || sets && taken.equals(java.util.Set.of(10, 12, 14, 16, 20, 21, 22, 23, 24));
+            int rows = Math.max(4, shops.getInt("default.rows", 3));
+            Map<List<String>, Object> all = new LinkedHashMap<>();
+            all.put(List.of("shops", "default", "rows"), rows);
+            taken.clear();
+            all.put(List.of("shops", "default", "items", "starter", "price"), 0); // стартовый набор — бесплатный, один раз / the starter set is free, once
+            if (common.getStringList("starter.commands").equals(List.of("give %player% iron_sword 1", "give %player% bread 32"))) {
+                for (String key : List.of("name", "lore", "commands")) {
+                    all.put(List.of("shops", "default", "items", "starter", key), fresh.get("starter." + key));
+                }
+            }
+            for (String id : fresh.getKeys(false)) {
+                ConfigurationSection one = fresh.getConfigurationSection(id);
+                if (common.contains(id) && !untouched) {
+                    taken.add(common.getInt(id + ".slot", -1));
+                } else if (common.contains(id)) {
+                    all.put(List.of("shops", "default", "items", id, "slot"), one.getInt("slot"));
+                }
+            }
+            for (String id : fresh.getKeys(false)) {
+                ConfigurationSection one = fresh.getConfigurationSection(id);
+                if (common.contains(id) || sets && !id.startsWith("key-") || id.equals("key-daily") && !dailyCase) {
+                    continue;
+                }
+                int slot = one.getInt("slot");
+                for (int next = 0; taken.contains(slot) && next < rows * 9; next++) {
+                    slot = next;
+                }
+                taken.add(slot);
+                for (String key : one.getKeys(false)) {
+                    all.put(List.of("shops", "default", "items", id, key), key.equals("slot") ? (Object) slot : one.get(key));
+                }
+            }
+            String next = text;
+            for (Map.Entry<List<String>, Object> one : all.entrySet()) {
+                next = next == null ? null : YamlCards.set(next, one.getValue(), one.getKey());
+            }
+            if (next != null) {
+                text = next;
+                done.add("sets and the daily case key were added to the common shop, the starter set is free");
+            }
+        }
+        String versioned = YamlCards.set(text, 4, List.of("shop-version"));
+        YamlConfiguration check = new YamlConfiguration();
+        try {
+            check.loadFromString(versioned == null ? "" : versioned);
+        } catch (org.bukkit.configuration.InvalidConfigurationException broken) {
+            return List.of();
+        }
+        if (check.getConfigurationSection("shops") == null) {
+            return List.of();
+        }
+        if (!done.isEmpty()) {
+            java.nio.file.Files.writeString(new File(file.getParentFile(), "shop-before-1.5.7.yml").toPath(), before, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        com.igrobar.ibeconomy.config.ConfigUpgrade.write(file.toPath(), versioned);
+        return done;
+    }
+
+    /** В хабе только привилегии, и каждая есть в ranks.yml по той же цене. / The hub has privileges only, and each one is in ranks.yml at the same price. */
+    private static boolean samePrivileges(ConfigurationSection hub, YamlConfiguration ranks) {
+        ConfigurationSection all = ranks.getConfigurationSection("ranks");
+        if (all == null || !ranks.getBoolean("enabled", true) || hub.getKeys(false).isEmpty()) {
+            return false;
+        }
+        for (String id : hub.getKeys(false)) {
+            List<String> commands = hub.getStringList(id + ".commands");
+            java.util.regex.Matcher group = commands.size() == 1 ? RANK.matcher(commands.get(0)) : null;
+            if (group == null || !group.find()) {
+                return false;
+            }
+            String name = group.group(1);
+            String currency = hub.getString(id + ".currency", "");
+            if (all.getKeys(false).stream().noneMatch(rank -> all.getString(rank + ".group", rank).equalsIgnoreCase(name) && all.getDouble(rank + ".price") == hub.getDouble(id + ".price")
+                    && (currency == null || currency.isBlank() || currency.equalsIgnoreCase(all.getString(rank + ".currency", "rubies"))))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static final java.util.regex.Pattern RANK = java.util.regex.Pattern.compile("parent\\s+(?:addtemp|add)\\s+([A-Za-z0-9_-]+)");
@@ -489,6 +618,12 @@ public final class DonationShop extends Feature implements Listener {
         return fallback == null || this.mapDisabled(group) ? null : new Shop("default", fallback, group);
     }
 
+    /** У карты свой раздел магазина. / The map has a shop section of its own. */
+    boolean ownShop(String group) {
+        Shop shop = this.shopFor(group);
+        return shop != null && !shop.key().isEmpty() && !shop.key().equalsIgnoreCase("default");
+    }
+
     /** Карты, где есть магазин (для подсказок Tab). / Maps that have a shop (for Tab hints). */
     public List<String> shopMaps() {
         List<String> maps = new ArrayList<>();
@@ -643,6 +778,10 @@ public final class DonationShop extends Feature implements Listener {
             target = target.substring(0, target.indexOf(':'));
         }
         ConfigurationSection namedSection = target == null || target.isBlank() ? null : this.namedSection(target.trim());
+        if (namedSection == null && "maps".equalsIgnoreCase(target) && this.plugin.service().groups().resolve("maps") == null) {
+            this.maps(player, null);
+            return;
+        }
         if (namedSection != null) {
             // магазин с именем: map: — его карта, пусто — карта, где стоит игрок / a named shop: map: — its map, empty — the player's map
             String mapName = namedSection.getString("map", "").isBlank() ? forcedMap : namedSection.getString("map", "");
@@ -667,6 +806,10 @@ public final class DonationShop extends Feature implements Listener {
                 group = here;
             }
             shop = this.shopFor(group);
+            if (shop == null && this.plugin.noIncome(this.plugin.service().currencyManager().primary(), group)) {
+                this.maps(player, null); // хаб: сначала карта, куда придёт покупка / the hub: first the map the purchase goes to
+                return;
+            }
             if (shop == null) {
                 this.send(player, "shop-not-here", "%map%", this.plugin.groupDisplayName(group, player));
                 return;
@@ -694,6 +837,55 @@ public final class DonationShop extends Feature implements Listener {
             }
             this.plugin.tasks().player(player, () -> this.show(player, shop, offers, bought, left));
         });
+    }
+
+    /** Цена; 0 — «бесплатно». / The price; 0 — "free". */
+    private String priceText(Player player, Currency currency, BigDecimal price) {
+        return price.signum() > 0 ? currency.format(price) : this.plugin.lang().get(player, "shop-free");
+    }
+
+    // ------------------------------------------------------------------ 1.5.7: the hub: whose shop
+
+    /**
+     * Ключи и наборы из хаба: выбрать карту, куда придёт товар. На карте с магазином и на сервере с одной картой — сразу он.
+     * Keys and sets from the hub: choose the map the goods go to. On a map with a shop, or with a single map — that shop at once.
+     */
+    private void maps(Player player, List<String> only) {
+        String here = this.plugin.service().groupOf(player.getUniqueId());
+        List<String> all = only != null ? only : this.shopFor(here) != null ? List.of(here) : this.realMaps().stream().filter(group -> this.shopFor(group) != null)
+                .filter(group -> !this.plugin.noIncome(this.plugin.service().currencyManager().primary(), group)).toList();
+        if (all.isEmpty()) {
+            this.send(player, "shop-not-here", "%map%", this.plugin.groupDisplayName(here, player));
+            return;
+        }
+        if (all.size() == 1) {
+            this.open(player, all.get(0));
+            return;
+        }
+        Map<String, List<String>> families = new LinkedHashMap<>();
+        all.forEach(group -> families.computeIfAbsent(only != null ? group : PrivatWindow.family(group), key -> new ArrayList<>()).add(group));
+        List<List<String>> shown = families.values().stream().limit(28).toList();
+        int rows = Math.max(3, Math.min(6, (shown.size() + 6) / 7 + 2));
+        YamlConfiguration look = new YamlConfiguration();
+        look.set("shop.frame", "LIME_STAINED_GLASS_PANE");
+        Menu menu = new Menu(rows, this.plugin.lang().get(player, "shop-maps-title"));
+        Map<List<String>, Integer> places = PrivatWindow.places(shown, one -> -1, rows, true);
+        PrivatWindow.decorate(menu, look, rows, new java.util.HashSet<>(places.values()));
+        places.forEach((one, slot) -> {
+            String name = Text.strip(Text.color(this.plugin.groupDisplayName(one.get(0), player)));
+            name = one.size() > 1 ? PrivatWindow.familyTitle(name) : name;
+            List<String> lore = List.of(this.plugin.lang().get(player, "shop-maps-lore", "%map%", name).split("\n"));
+            menu.set(slot, Menu.item(this.plugin.extras().customMenus().mapIcon(MapPick.shortName(one.get(0)), Material.TRIPWIRE_HOOK), Text.color("&e&l") + name, lore), click -> {
+                if (one.size() > 1) {
+                    this.maps(click.player(), one);
+                } else {
+                    this.plugin.extras().mainMenu().cameFrom(click.player(), "act:shop:maps"); // «Назад» — сюда / Back leads here
+                    this.open(click.player(), one.get(0));
+                }
+            });
+        });
+        PrivatWindow.leave(this.plugin, player, menu, rows, new java.util.HashSet<>(places.values()), null);
+        menu.open(player);
     }
 
     /** Название привилегии для «Только для …»: permission-name или хвост права (group.vip → vip). / The rank name. */
@@ -781,7 +973,7 @@ public final class DonationShop extends Feature implements Listener {
             String priceText = percent > 0
                     ? this.plugin.lang().get(player, "shop-price-discount", "%old%", currency.format(offer.price()), "%price%", currency.format(price),
                             "%percent%", String.valueOf(percent))
-                    : currency.format(price);
+                    : this.priceText(player, currency, price);
             List<String> lore = new ArrayList<>();
             for (String line : offer.lore()) {
                 for (String part : this.localize(line.replace("%price%", priceText).replace("%map%", mapName), player).split("\n", -1)) {
@@ -809,7 +1001,7 @@ public final class DonationShop extends Feature implements Listener {
                 lore.add(this.plugin.lang().get(player, "shop-bought-lore"));
             }
             Gifts gifts = this.plugin.extras().gifts();
-            boolean gift = !soldOut && !locked && gifts.allowed(offer.id());
+            boolean gift = !soldOut && !locked && price.signum() > 0 && gifts.allowed(offer.id()); // бесплатное не дарят / free goods are not gifts
             if (gift) {
                 lore.add(this.plugin.lang().get(player, "gift-lore"));
             }
@@ -843,12 +1035,12 @@ public final class DonationShop extends Feature implements Listener {
             return;
         }
         Currency currency = this.currency(offer.currency().isBlank() ? null : offer.currency());
-        String description = this.plugin.lang().get(player, "shop-confirm", "%item%", this.localize(offer.name(), player), "%price%", currency.format(price));
+        String description = this.plugin.lang().get(player, price.signum() > 0 ? "shop-confirm" : "shop-confirm-free", "%item%", this.localize(offer.name(), player), "%price%", this.priceText(player, currency, price));
         player.closeInventory();
         // 1.5.1: рядом с «да» — кнопка «Подарить другу» / next to "yes" — the "Give to a friend" button
         Gifts gifts = this.plugin.extras().gifts();
         ConfirmMenu.open(this.plugin, player, description, () -> this.plugin.tasks().async(() -> this.pay(player, shop, offer, currency, price)),
-                gifts.allowed(offer.id()) ? () -> this.plugin.tasks().player(player, () -> gifts.choose(player, shop, offer, price, 0)) : null);
+                price.signum() > 0 && gifts.allowed(offer.id()) ? () -> this.plugin.tasks().player(player, () -> gifts.choose(player, shop, offer, price, 0)) : null);
     }
 
     /**
@@ -899,7 +1091,7 @@ public final class DonationShop extends Feature implements Listener {
         }
         // деньги — на карте магазина (для общей валюты это всё равно один баланс) / money on the shop's map
         String group = currency.storageGroup(shop.group());
-        if (!this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.SHOP_BUY, player.getName(), null, "shop " + offer.id()).success()) {
+        if (price.signum() > 0 && !this.accounts().withdraw(player.getUniqueId(), currency, group, price, TxType.SHOP_BUY, player.getName(), null, "shop " + offer.id()).success()) {
             if (offer.stock() > 0) {
                 this.returnStock(shop, offer); // вернуть штуку / give the unit back
             }
@@ -910,10 +1102,12 @@ public final class DonationShop extends Feature implements Listener {
         if (offer.once()) {
             this.data(player.getUniqueId(), once, String.valueOf(System.currentTimeMillis()));
         }
-        this.treasury().collect("shop", currency, group, price, offer.id());
+        if (price.signum() > 0) {
+            this.treasury().collect("shop", currency, group, price, offer.id());
+        }
         String name = player.getName();
         String item = this.localize(offer.name(), player);
-        this.send(player, "shop-bought", "%item%", item, "%price%", currency.format(price));
+        this.send(player, price.signum() > 0 ? "shop-bought" : "shop-taken", "%item%", item, "%price%", this.priceText(player, currency, price));
         this.plugin.audit(name + " bought " + offer.id() + " for " + price.toPlainString() + " " + currency.id() + " (" + shop.group() + ")");
         String here = this.plugin.service().groupOf(player.getUniqueId());
         if (offer.onMap() && !shop.group().equalsIgnoreCase(here)) {

@@ -40,6 +40,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | **51. [Toutes les commandes, permissions et placeholders](#all-lists)** | **52. [Marché de dons, top kills et temps de jeu, étiquettes](#v152)** | **53. [Clans](#clan-system)** |
 | **54. [Tous les hologrammes et leurs commandes](#all-holograms)** | **55. [Toutes les commandes avec exemples](#command-examples)** · **56. [Toutes les permissions : qui a quoi](#all-permissions)** | **57. [Placeholders et tags : où les écrire](#where-placeholders)** |
 | **58. [Nouveautés 1.5.4 : boutiques, grades, scierie, acheteur, entrepôt](#v154)** | **59. [TAB, CMI et LuckPerms : quoi écrire et où](#tab-cmi-lp)** | **60. [1.5.4 : toutes les commandes, permissions, placeholders, actions et villageois](#v154-lists)** |
+| **61. [Parcours du débutant](#newbie-path)** | [Les menus et l'horloge de la case 9 à la souris](#editor-menus) · [Des fenêtres au lieu de commandes](#windows) · [Boutique de dons et boutique de protection à la souris](#editor-shops) · [Quêtes, métiers, privilèges et prix à la souris](#editor-rewards) | [Plusieurs hubs identiques : copier une carte](#editor-copy) · [Rechercher dans les réglages](#editor-search) · [Changer la taille d'une maison, d'une mine ou d'une scierie](#editor-resize) |
 
 > [!TIP]
 > Chaque fonction a sa section dans `config.yml` avec `enabled: true/false`. Modifiez une valeur, puis `/ibe reload`. Une fonction désactivée n'enregistre pas ses commandes.
@@ -210,7 +211,7 @@ Ce qui fonctionne sur une carte dépend de deux sortes de réglages. Dans les de
 | Passe de saison | `pass.disabled-maps` | `[hub]` | pas de passe propre ; boutons de cartes (en `mode: server` le joueur choisit où va l'argent) |
 | Casino | `casino.disabled-maps` | `[hub]` | personne ne peut jouer pour l'argent de cette carte |
 | Caisses | `cases.disabled-maps` | `[hub]` | les caisses ne marchent pas pour cette carte ; une caisse posée avec une carte (`/ibcase create <id> <caisse> <carte>`) paie sur cette carte |
-| Boutique de dons | `donation-shop.disabled-maps` | `[hub]` | la boutique ne s'ouvre pas, sauf si la carte a sa propre section dans `shops/shop.yml` (`shops.hub`) |
+| Boutique de dons | `donation-shop.disabled-maps` | `[hub]` | pas de boutique propre : le joueur choisit d'abord la carte où va l'achat |
 | Récompense de temps de jeu | `playtime-rewards.disabled-maps` | `[hub]` | le temps de jeu ne compte pas |
 | Primes | `bounty.disabled-maps` | `[hub]` | impossible de poser une prime |
 | Récompense quotidienne | `daily.disabled-maps` | `[]` | marche : au hub le joueur choisit la carte avec des boutons dans le chat ; les cartes de la liste n'apparaissent jamais dans les boutons |
@@ -351,6 +352,53 @@ diamond    wheat      hand                       <- id de l'objet ou hand = obje
 <a id="bank-and-money-tools"></a>
 ## 4. Banque et outils financiers
 
+<a id="windows"></a>
+### Des fenêtres au lieu de commandes (1.5.7)
+
+Avant, certaines commandes répondaient dans le chat : « tapez maintenant cette commande ». Désormais, une commande sans mots ouvre une fenêtre et tout se choisit d'un clic. Les commandes restent : qui préfère taper tape comme avant.
+
+| Commande | Dans la fenêtre | La même chose dans le chat |
+|---|---|---|
+| `/termdeposit` | durées et vos dépôts, le montant, reprise anticipée | `/termdeposit open week 5000` · `/termdeposit list` |
+| `/exchange` | choisir les devises et le montant, voir ce que vous recevez | `/exchange rubies dollars 5` |
+| `/loan` | prendre un crédit, le rembourser | `/loan take 1000` · `/loan repay all` |
+| `/lend` | prêter à un joueur, accepter, rembourser | `/lend Steve 1000 10 7` · `/lend repay` |
+| `/lottery` | la cagnotte, acheter 1, 5 ou 10 billets | `/lottery buy 5` · `/lottery info` |
+| `/insurance` | le prix pour chaque nombre de jours | `/insurance buy 7` |
+| `/account` | comptes, membres, déposer, retirer | `/account create fam` · `/account deposit fam 100` |
+| `/goal` | cotiser ; un admin y crée, remet à zéro et supprime les objectifs | `/goal give goal1 500` · `/goal create arena 50000 Arena` |
+| `/bounty` | le bouton « Mettre une prime » : tête → montant | `/bounty set Steve 500` |
+| `/referral` | dire qui vous a invité, voir vos récompenses | `/referral Steve` |
+| `/mapmoney` | d'où, vers où et ce qui arrive | `/mapmoney virus old 500` |
+| `/halloffame` · `/toprewards` | saisons passées ; prix et temps restant | `/halloffame survival 2` |
+| `/coins` · `/withdraw` | changer l'argent en pièces ou en billet, et inversement | `/coins withdraw 500` · `/withdraw 500` |
+| `/payrequest` · `/trade` | le joueur se choisit d'un clic sur sa tête | `/payrequest Steve 100` · `/trade Steve` |
+| `/privat` | vos protections : rentrer, amis, acheter un bloc | `/privat add Steve` · `/privat help` |
+| `/topkills` · `/toponline` | le classement avec périodes et cartes | `/topkills week server` |
+| `/treasury` · `/eco` | admins : payer depuis le trésor, joueurs et leurs soldes | `/treasury give Steve 500` · `/eco give Steve 500` |
+| `/promo` | demande le code dans le chat | `/promo NEWYEAR` |
+
+<p align="center"><a href="images/gallery/1.5.7-windows.png"><img src="images/gallery/1.5.7-windows.png" alt="Fenêtres : objectifs du serveur, inviter des amis, argent entre les cartes, trésorerie, mes protections" width="700"></a><br><sub>Fenêtres : objectifs du serveur, inviter des amis, argent entre les cartes, trésorerie, mes protections</sub></p>
+
+**Choisir le montant.** Il y a des montants prêts : le minimum, un quart, la moitié et tout. Un autre : « Mon montant », écrivez le nombre dans le chat. `-` annule. Le joueur est hors ligne et absent de la liste : « Écrire le pseudo ».
+
+- **La carte** se choisit toujours avec des boutons dans le chat, comme pour `/daily` et `/exchange` depuis le hub : c'est plus rapide.
+- **Des boutons pour vos menus.** `/ibe editor` → « Menus » → un bouton → « N'importe quel clic » : les nouveaux sont `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade` et `privats` (mes protections).
+- **Les amis d'une protection** s'ajoutent aussi d'un clic : `/privat` → clic droit sur la protection, ou « Membres » dans son propre menu.
+- **Pas de fenêtres ?** `menu.windows: false` dans `config.yml`, puis `/ibe reload` : les réponses reviennent dans le chat.
+
+<a id="bank-or-deposit"></a>
+### Banque ou dépôt à terme ?
+
+| | Banque `/bank` | Dépôt à terme `/termdeposit` |
+|---|---|---|
+| Pour quoi | garder : rien n'est perdu à la mort | gagner plus |
+| Reprendre | à tout moment | à la fin ; plus tôt c'est possible, mais sans bonus |
+| Intérêts | petits, chaque heure, tant que le joueur joue sans être AFK | gros, une fois, à la fin : +3 % par semaine, +15 % par mois |
+| Combien | selon le niveau : 10 000 · 50 000 · 250 000 | semaine : jusqu'à 100 000, mois : jusqu'à 500 000 ; trois dépôts à la fois |
+
+La fenêtre de la banque montre les intérêts et le prochain versement. **Une banque pleine ne rapporte rien** : plus de place pour les intérêts, améliorez-la ou retirez un peu. L'horloge en bas à droite mène aux dépôts.
+
 <a id="bank"></a>
 ### Banque avec intérêts
 
@@ -383,7 +431,7 @@ bank:
 - **Billet nominatif :** `/withdraw <montant> [monnaie] <joueur>` — seul ce joueur peut l'encaisser.
 - Les deux ne s'encaissent que sur la carte où ils ont été créés.
 
-<p align="center"><a href="images/gallery/1.1-deposits-banknote.png"><img src="images/gallery/1.1-deposits-banknote.png" width="620"></a><br><sub>Dépôts à terme avec bouton [Clôturer plus tôt] · billet nominatif</sub></p>
+<p align="center"><a href="images/gallery/1.1-deposits-banknote.png"><img src="images/gallery/1.1-deposits-banknote.png" width="620"></a><br><sub>Dépôt à terme : combien revient et quand · billet nominatif</sub></p>
 
 <a id="loans"></a>
 ### Prêts et dépôts
@@ -403,7 +451,7 @@ bank:
 
 `/insurance buy 7` — assuré, mourir ne coûte pas d'argent (voir [Perte à la mort](#death-loss)) ou coûte moins avec `cover-percent`. La prime va au trésor.
 
-<p align="center"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="460"></a><br><sub>/insurance buy · /lend entre joueurs</sub></p>
+<p align="center"><a href="images/screenshots/42-insurance-loans.png"><img src="images/screenshots/42-insurance-loans.png" width="460"></a><br><sub>/insurance · /lend entre joueurs</sub></p>
 
 → [Réglages : prêts, dépôts, assurance](CONFIG.fr.md#loans-deposits-undo-stats)
 
@@ -535,6 +583,9 @@ Une boîte qui se remplit seule de minerai, par ex. au hub d'anarchie. Réservé
 <a id="top-rewards"></a>
 ### Récompenses du top de la semaine et du mois
 
+> [!TIP]
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Quêtes, métiers, récompenses » → Prix des tops. [Pas à pas](#editor-rewards).
+
 Tous les 7 jours, les trois joueurs ayant le plus **gagné** sur une carte reçoivent 5000 / 3000 / 1000 ; tous les 30 jours, 15000 / 9000 / 3000. Séparément sur chaque carte.
 
 - **Gagné** = ventes, mobs et minerai, récompense quotidienne, récompenses, loterie, primes, intérêts, parrainages. Les paiements des joueurs ne comptent pas : une place ne s'achète pas. `by: balance` classe plutôt selon l'argent en fin de période.
@@ -595,7 +646,7 @@ Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(siz
 | émeraude | 15 | 7 | 7 + 1 + 7 | 15×15×15 |
 | netherite | 71 | 35 | 35 + 1 + 35 | 71×71×71 |
 
-**Le standard depuis 1.5.2.** Les blocs de fer, d'or, de diamant et d'émeraude ne sont pas vendus : on les fabrique, les mine ou les achète aux joueurs. La netherite (71×71) s'achète seulement pour 20 rubis dans `/privat shop` ; un bloc fabriqué reste normal. Les cartes s'activent dans `/ibe editor` → Fonctions → Zones : Anarchy / Survival. Les noms des mondes sont dans `worlds`.
+**Ce qui se vend.** Sur un nouveau serveur (1.5.7), dans `/privat shop`, le fer coûte 500, l'or 1500, le diamant 5000 et l'émeraude 15000 dans l'argent de la carte ; les blocs fabriqués et minés marchent aussi. **Un serveur mis à jour garde ses prix** : ces blocs y ont le prix 0 et restent gris dans l'éditeur jusqu'à ce que vous mettiez un prix — [à la souris](#editor-shops). La netherite (71×71) s'achète seulement pour 20 rubis dans `/privat shop` ; un bloc fabriqué reste normal. Les cartes s'activent dans `/ibe editor` → Fonctions → Zones : Anarchy / Survival. Les noms des mondes sont dans `worlds`.
 
 `height: 0` — de la bedrock au ciel (survie). Ajoutez vos propres types de bloc avec leurs tailles et prix. Une nouvelle taille s'applique aux nouvelles protections.
 
@@ -622,11 +673,13 @@ Le bloc est le centre. `size` est la largeur et la longueur : le bloc plus `(siz
 | `/privat holo off` · `on` | Retirer ou remettre le texte au-dessus de votre bloc. `/privat holo` — fenêtre pour choisir les lignes (propriétaire, taille, cœurs...) |
 | `/privat effects` | invisibilité, résistance (rubis), célérité, vitesse, régénération, vision nocturne (argent) — 1 heure dans la protection |
 | `/privat add\|remove <joueur>` | membres |
-| `/phome [n]` · `/privat sethome` | téléportation vers votre protection (5 s sans bouger) |
+| `/phome [n]` · `/privat sethome` | téléportation vers votre protection (5 s sans bouger). À côté du bloc de protection, même sous terre : dans la même pièce (1.5.7). `/privat sethome` — votre propre point |
 | `/privat shop` | acheter des blocs de protection, par ex. au hub d'anarchie. Depuis le hub : choisissez une carte, le bloc attend dans son `/mail` |
 | `/privat give <joueur> <type>` | admin : donner des blocs de protection |
 
 <p align="center"><a href="images/gallery/1.5.2-privat-menus.png"><img src="images/gallery/1.5.2-privat-menus.png" width="640"></a><br><sub>Boutique de zones · menu de la zone · lignes de l'étiquette · ouvrir au clan · anti-raid</sub></p>
+
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Menus » → « Boutique de blocs de protection ». [Pas à pas](#editor-shops).
 
 ### Lignes de l'hologramme
 
@@ -796,9 +849,11 @@ Les joueurs cotisent ensemble : `/goal` affiche des barres de progression, `/goa
 <a id="donation-shop"></a>
 ### Boutique de dons
 
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Menus » → « Boutique de dons ». [Pas à pas](#editor-shops).
+
 `/donateshop` — un menu issu de `shops/shop.yml`. Chaque article : emplacement, icône, nom, description (`%price%`), prix, monnaie, commandes console (`%player%`, `%uuid%`), permission et `once` (un achat par joueur). Textes dans la langue du joueur : `{t:clé}` — une ligne de `lang/*.yml`, `{key:<modèle>}` — le nom de la clé de cette caisse. Les clés de caisses en boutique sont physiques (`... 1 item`).
 
-**Une boutique par carte (1.3.4).** `shops:` dans `shops/shop.yml` contient une boutique par carte : `shops.hub` — grades uniquement (VIP, VIP+, Premium, Deluxe, Legend, Ultra contre des rubis, donnés tout de suite), `shops.default` — clés et kits pour chaque carte sans section propre, avec le nom de la carte dans le titre ; ajoutez `shops.virus:` etc. pour une carte à part. L'argent est pris sur la carte de la boutique. `/donateshop virus`, un bouton `shop:virus` ou `/ibholo create shop virus` ouvrent la boutique de Virus de partout ; ce qui est acheté au hub pour une autre carte attend que le joueur y entre (`delivery: map`, grades — `delivery: now`). `donation-shop.disabled-maps: [hub]` — `shops.default` ne s'y ouvre pas. Un ancien `shops/shop.yml` (juste `items`) est converti tout seul au démarrage : vos articles vont dans `shops.default`, la boutique du hub est ajoutée, l'ancien fichier est gardé en `shop-old.yml`.
+**Une boutique par carte (1.3.4).** `shops:` dans `shops/shop.yml` contient une boutique par carte : `shops.default` — clés et kits pour chaque carte sans section propre, avec le nom de la carte dans le titre ; ajoutez `shops.virus:` etc. pour une carte à part. L'argent est pris sur la carte de la boutique. `/donateshop virus`, un bouton `shop:virus` ou `/ibholo create shop virus` ouvrent la boutique de Virus de partout ; ce qui est acheté au hub pour une autre carte attend que le joueur y entre (`delivery: map`, grades — `delivery: now`). `donation-shop.disabled-maps: [hub]` — `shops.default` ne s'y ouvre pas. Un ancien `shops/shop.yml` (juste `items`) est converti tout seul au démarrage : vos articles vont dans `shops.default`, la boutique du hub est ajoutée, l'ancien fichier est gardé en `shop-old.yml`.
 
 **Boutiques nommées, articles par grade et réductions (1.3.5).** En plus des boutiques de carte, `shops:` accepte des boutiques de n'importe quel nom : `shops.vip:` avec `map: anarchy` est une seconde boutique sur Anarchy (sans `map:` — la carte où se trouve le joueur). Elle s'ouvre avec `/donateshop vip`, un bouton ou PNJ `shop:vip` (`/ibtrader set <id> action shop:vip`, depuis Citizens `ibe open %player% shop:vip`) ou un hologramme `/ibholo create shop vip`. Tab ne propose que les boutiques que le joueur peut ouvrir.
 - `permission` / `permission-name` sur la boutique — qui peut l'ouvrir ; les autres voient « Cette boutique est réservée à VIP ».
@@ -1050,7 +1105,7 @@ Toutes les animations coupées : `holograms.animations: false`. Textes, couleurs
 
 Le clic droit ouvre un menu : l'hologramme `top` ouvre le top, `lottery` — un ticket, `daily` — la récompense. N'importe quel hologramme : `/ibholo set <nom> click <action>` ; un bouton à part : `/ibholo create button <action>`. Un top ouvre le top de la carte qu'il affiche (le top de l'Anarchie au hub ouvre le top de l'Anarchie). Les clics sur le change, l'objectif, la loterie, l'assurance et les primes envoient aussi des boutons dans le chat qui mettent la commande dans la ligne du chat — `/exchange rubies dollars `, `/goal give fountain `, `/lottery buy 1`, `/insurance buy 7`, `/bounty set ` — ; le joueur la complète et appuie sur Entrée.
 
-Actions : `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
+Actions : `bank`, `top`, `history`, `shop[:<map|shop>]`, `pay`, `daily`, `lottery`, `goals`, `realty[:<region>]`, `privat-shop`, `exchange`, `toprewards`, `bounty`, `sell`, `halloffame`, `mapmoney`, `account`, `insurance`, `referral`, `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade`, `privats`, `trader:<id>`, `case:<id>[:<map>]`, `casino`, `casino:<game>[:<map>]`, `command:<commande du joueur>`, `console:<commande console avec %player%>`. Les mêmes actions ouvrent des menus depuis les PNJ d'autres plugins : `ibe open %player% <action>`.
 
 > [!NOTE]
 > Les joueurs Bedrock (Geyser) ne peuvent peut-être pas cliquer sur les hologrammes — placez un [marchand](#traders) à côté en solution de secours.
@@ -1770,6 +1825,9 @@ Permissions : `ibeconomy.auction` (tous) — `/ah` et `/mail` ; `ibeconomy.aucti
 <a id="quests"></a>
 ## 19. Quêtes
 
+> [!TIP]
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Quêtes, métiers, récompenses » → Quêtes. [Pas à pas](#editor-rewards).
+
 `/quests` (aussi `/tasks`) — chaque jour un joueur reçoit `daily-count` (3) quêtes et chaque semaine `weekly-count` (2) du pool de `config.yml`. Chaque joueur a les siennes ; elles ne changent pas de la journée ou de la semaine. Une quête finie paie tout de suite : de l'argent sur la carte où elle a été faite, des commandes et de l'XP du pass de saison.
 
 | Type | Compte | `filter` |
@@ -1782,6 +1840,7 @@ Permissions : `ibeconomy.auction` (tous) — `/ah` et `/mail` ; `ibeconomy.aucti
 | `auction-sell` · `auction-buy` | vendu · acheté aux enchères | — |
 | `casino-play` · `casino-win` | parties de casino jouées · gagnées | jeu : `crash`, `mines`… |
 | `daily` | récompense du jour prise | — |
+| `chop` · `auction-lot` · `helper` · `job-join` · `clan-join` · `privat-place` · `shop-buy` · `kit` · `menu` · `bank` · `pay` · `order` · `realty` · `map-visit` (1.5.7) | [Quoi faire](#newbie-path) | — |
 
 ```yaml
 quests:
@@ -1996,6 +2055,9 @@ Plus court ? `menu.command: menu` ou `menu.aliases: [menu, m]` — alors `/menu`
 
 <a id="custom-menus"></a>
 ## 23. Menus personnalisés (remplace DeluxeMenus)
+
+> [!TIP]
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Menus ». [Pas à pas](#editor-menus).
 
 Les menus personnalisés sont des fenêtres-coffres que vous dessinez vous-même : quel objet dans quelle case, quel texte, ce que fait un clic. DeluxeMenus n'est plus nécessaire — **ses fichiers fonctionnent ici tels quels**.
 
@@ -2277,6 +2339,9 @@ items:
 <a id="jobs"></a>
 ## 24. Métiers
 
+> [!TIP]
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Quêtes, métiers, récompenses » → Métiers. [Pas à pas](#editor-rewards).
+
 Le joueur prend un métier et gagne de l'argent et de l'XP de métier en jouant normalement : couper du bois, miner, récolter, chasser, pêcher. Le salaire monte avec le niveau.
 
 **Métiers fournis**
@@ -2400,6 +2465,15 @@ Exemples : `/ibstatue podium rich rubies` — top des rubis ; `/ibstatue podium 
 
 **Autant de podiums que vous voulez, sur toutes les cartes.** Chaque trio a son nom ; les nouveaux ne retirent jamais les anciens (comme les hologrammes). Le plus simple, sans nom : `/ibstatue podium` — nom et argent de la carte où vous êtes. Au hub, indiquez quelle carte afficher et mettez `-` à la place du nom : `/ibstatue podium - dollars virus`, `/ibstatue podium - dollars old`. Nom pris — les nouvelles reçoivent un numéro (`virus_2`), les anciennes restent ; le plugin donne le nouveau nom. Déplacer : `/ibstatue move <nom>` ; retirer : `/ibstatue remove <nom>` ; liste : `/ibstatue list`.
 
+<a id="whole-server"></a>
+**Statues et tops de toutes les cartes à la fois (1.5.7).** Le bouton de la carte, en haut des fenêtres « Placer des statues du top » et « Placer un hologramme ou un bouton », passe de l'endroit où vous êtes → **tout le serveur** → chaque carte. Au hub, « tout le serveur » est choisi d'emblée.
+
+- **Tout le serveur :** les dollars de toutes les cartes s'additionnent, les kills, le temps de jeu et les clans aussi. Ce qui ne peut montrer qu'une carte (son trésor, les prix de la bourse, le jackpot…) devient gris : choisissez une carte pour cela.
+- **Où vous êtes**, au hub : est gris ce qui n'y existe pas, comme les dollars.
+- **Les rubis** et toute monnaie à solde unique pour le serveur (`per-world-group: false`) montrent toujours tout le serveur, où que soit la statue.
+- **La statue est déjà posée :** `/ibe editor` → « Statues du top » → cliquez dessus → carte. Tout le podium change d'un coup.
+- Avec une commande : `/ibstatue podium rich dollars all`.
+
 → [Réglages](CONFIG.fr.md#top-statues)
 
 
@@ -2407,6 +2481,9 @@ Exemples : `/ibstatue podium rich rubies` — top des rubis ; `/ibstatue podium 
 
 <a id="menu-items"></a>
 ## 27. Objets de menu (remplacement d'ItemJoin)
+
+> [!TIP]
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Menus » → « L'objet du menu dans la main ». [Pas à pas](#editor-menus).
 
 IB Economy donne aux joueurs un objet dans la barre qui ouvre un menu, comme le plugin ItemJoin. Chaque carte peut avoir le sien : au hub une horloge ouvre le menu du hub, en survie celui de la survie, en anarchie celui de l'anarchie. Clic droit, gauche ou dans l'inventaire ouvre le menu. Vous pouvez ensuite supprimer ItemJoin.
 
@@ -2760,6 +2837,11 @@ Prix, articles et kits **à la souris, sans fichiers yml**. Les changements agis
 | Caisses sur la carte et Placer une caisse (1.5.6) | Regardez un coffre ou n'importe quel bloc, ouvrez « Placer une caisse », Maj+clic gauche : le bloc devient la caisse, le nom se crée tout seul : `donate-1`. Dans la liste : téléportation, autre caisse, carte dont elle utilise l'argent, déplacer sur un autre bloc, retirer. Permission `ibeconomy.case.admin` |
 | Mines et scieries (1.5.6) | Prenez la hache, marquez deux coins, « Nouvelle mine » → mélange prêt, copie de votre construction ou scierie, Maj+clic gauche. Ensuite, en cliquant : remplir maintenant, le minuteur, le pourcentage miné, les minerais et leurs parts (cliquez un bloc de votre inventaire pour l'ajouter), supprimer. Permission `ibeconomy.mine.admin` |
 | Immobilier (1.5.6) | Marquez deux coins avec la hache, choisissez vente ou location, le prix et la monnaie. Liste de toutes les maisons avec téléportation, propriétaire, prix et priorité : [pas à pas](#editor-realty) |
+| Copier une carte ici (1.5.7) | Plusieurs hubs identiques : tout ce qui est posé dans l'un apparaît dans l'autre en un clic, même sur un autre serveur — [pas à pas](#editor-copy) |
+| Menus (1.5.7) | Menus des cartes et l'horloge de la case 9 : déplacer un bouton, changer icône, nom et action, ajouter le vôtre — [pas à pas](#editor-menus) |
+| Quêtes, métiers, récompenses (1.5.7) | Quêtes, métiers, privilèges, prix des tops et parcours du débutant — [pas à pas](#editor-rewards) |
+| Rechercher dans les réglages (1.5.7) | Écrivez un mot et voyez tous les réglages à ce sujet, modifiables d'un clic — [détails](#editor-search) |
+| Changer la taille (1.5.7) | De nouveaux coins à la hache pour une maison, une mine ou une scierie existante — [pas à pas](#editor-resize) |
 | À proximité (1.5.6) | Tout ce qui se trouve à 15, 30, 60 ou 120 blocs de vous dans une liste : hologrammes, marchands, statues, caisses, mines. Un clic ouvre ce qu'il faut |
 | Annuler l'action (1.5.6) | L'horloge en haut récupère ce qui a été supprimé, déplacé, modifié ou placé, à la souris ou par commande. Jusqu'à 30 dernières actions, chaque admin a sa liste, gardée jusqu'au redémarrage du serveur. Après une suppression, il y a aussi un bouton [↩ Récupérer] dans le chat, comme `/ibe editor undo`. Ne sont pas récupérés : les blocs remplacés par une nouvelle mine et les changements d'articles d'une boutique. Là où un clic droit retire quelque chose (sous-titre, prix, permission, objet au-dessus de l'hologramme), un second clic droit le remet |
 | Kits | Clique un objet de ton inventaire : il s'ajoute au kit avec enchantements et nom, et tu le gardes. Sur un objet du kit : clic +1, clic droit −1, Maj+clic — nombre, Maj+clic droit — retirer. Ou tout l'inventaire avec l'armure. Prix, délai, permission, « à la connexion », « séparé sur chaque carte » |
@@ -2776,6 +2858,8 @@ Prix, articles et kits **à la souris, sans fichiers yml**. Les changements agis
 
 Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse tout en l'état.
 
+**En arrière et en avant (1.5.7).** Sur le bouton « Annuler l'action », le clic gauche recule d'un pas, le clic droit avance d'un pas : il refait ce que vous venez d'annuler. L'infobulle montre les deux. Une nouvelle action efface le chemin en avant. Dans le chat : `/ibe editor undo` et `/ibe editor redo`.
+
 <a id="editor-place"></a>
 ### Placer : pas à pas (1.5.6)
 
@@ -2787,6 +2871,10 @@ Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse to
 4. **Maj+clic gauche** sur l'icône. Tout apparaît aussitôt, le nom se crée tout seul : `top-1`, `farmer-1`.
 5. Regardez maintenant l'objet, maintenez **Maj** et faites un clic droit : sa fiche s'ouvre. Mauvais endroit ? La fiche contient « Déplacer ici » et « Se téléporter ».
 6. Une erreur ? « Annuler l'action », l'horloge en haut de l'éditeur, remet tout en place.
+
+> **Tout le serveur (1.5.7) :** Au hub, choisissez « tout le serveur » avec le bouton de la carte : les tops comptent toutes les cartes ensemble. [→](#whole-server)
+
+> **Ce qui est inutile ici est gris (1.5.7).** Au hub, on voit tout de suite quels villageois et boutons n'y font rien : pas de dollars, pas d'enchères, pas de caisses. Choisissez une carte avec le bouton du haut (Anarchie, par exemple) : enchères, quêtes, pass, caisses, casino et loterie deviennent actifs, et un clic au hub ouvre ceux de l'Anarchie. Marchands, banquier, stockage et forgeron restent gris : ils travaillent avec l'argent et les objets de la carte où ils se trouvent, placez-les donc sur cette carte.
 
 <a id="editor-lists"></a>
 ### Comment les listes sont rangées (1.5.6)
@@ -2806,7 +2894,7 @@ Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse to
 | Section | Ce qu'elle contient |
 |---|---|
 | Tops d'argent | Les plus riches `top` · Gains du jour `day` · Gains de la semaine `week` · Top argent : 3 pages `tops` · Prix du top argent `toprewards` · Temple de la renommée `halloffame` · Temple de la renommée du serveur `halloffame-server` |
-| Victimes et temps de jeu | Top victimes : 3 pages `kills-top` · Primes `bounties` · Top temps de jeu : 3 pages `online-top` · Top temps de jeu : jour `online-top-day` · Top temps de jeu : semaine `online-top-week` · Top temps de jeu : total `online-top-all` · Récompenses des tops `awards` |
+| Victimes et temps de jeu | Top victimes : 3 pages `kills-top` · Top victimes : jour `kills-top-day` · Top victimes : semaine `kills-top-week` · Top victimes : total `kills-top-all` · Primes `bounties` · Récompenses des tops `awards` · Top temps de jeu : 3 pages `online-top` · Top temps de jeu : jour `online-top-day` · Top temps de jeu : semaine `online-top-week` · Top temps de jeu : total `online-top-all` |
 | Clans | Clans : par niveau `clans-top` · Clans : les plus riches `clans-money` · Clans : par victimes `clans-kills` · Clans : par guerres gagnées `clans-wins` · Guerres de clans en cours `clan-wars` · Clans : meilleurs de la saison passée `clans-fame` |
 | Quêtes et récompenses | Récompense quotidienne `daily` · Quêtes `quests` · Meilleurs en quêtes `quests-top` · Passe de saison `pass` · Contrats `contracts` · Top des succès `achievements` |
 | Mines et scieries | Mine `mine` · Mine avec niveau du joueur `mine-level` · Scierie `sawmill` |
@@ -2821,9 +2909,9 @@ Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse to
 
 | Section | Ce qu'elle contient |
 |---|---|
-| Argent et banque | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `sell` · `sellchest` · `buyer` |
-| Boutiques | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `stickers` · `smith` · `drinks` · `realty` |
-| Ventes et bourse | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` |
+| Argent et banque | `bank` · `deposits` · `pay` · `exchange` · `history` · `account` · `mapmoney` · `insurance` · `loan` · `lend` · `coins` · `banknote` · `payrequest` · `promo` · `sell` · `sellchest` · `buyer` |
+| Boutiques | `shop` · `store` · `ranks` · `rankperks` · `kits` · `kit` · `privat-shop` · `privats` · `stickers` · `smith` · `drinks` · `realty` |
+| Ventes et bourse | `auction` · `liveauction` · `dmarket` · `market` · `orders` · `findshop` · `myshops` · `mail` · `trade` |
 | Tops et statistiques | `top` · `tops` · `topkills` · `toponline` · `clantop` · `toprewards` · `halloffame` · `mystats` |
 | Quêtes et récompenses | `daily` · `quests` · `pass` · `contracts` · `achievements` · `collections` · `goals` · `events` · `boosters` · `bounty` · `referral` · `vote` |
 | Métiers | `jobs` · `job` |
@@ -2838,7 +2926,7 @@ Quand le plugin demande un nombre, écrivez-le dans le chat ; `cancel` laisse to
 | Section | Ce qu'elle contient |
 |---|---|
 | Boutiques avec articles | Acheteur de minerai `ore-buyer` · Fermier `farmer` · Pêcheur `fisher` · Chasseur `hunter` · Bûcheron `lumberjack` · Forgeron `blacksmith` · Bâtisseur `builder` · Tout pour la maison `home-goods` |
-| Ouvrent un menu | Banquier `banker` · Changeur `exchanger` · Agent immobilier `realtor` · Blocs de protection `privat-seller` · Loterie `lottery` · Croupier `croupier` · Marchand de pièces `coin-merchant` · Commissaire-priseur `auctioneer` · Facteur `postman` · Quêtes `quest-giver` · Pass de saison `pass-keeper` · Héraut `event-herald` · Boutique de dons `shop-clerk` · Gardien des caisses `case-keeper` · Acheteur `buyer` · Acheteur de ressources `resource-buyer` · Magasinier `storekeeper` · Forgeron `enchanter-smith` · Barman `bartender` · Chasseur de primes `bounty-hunter` · Assureur `insurance-agent` · Cadeau du jour `daily-gift` |
+| Ouvrent un menu | Banquier `banker` · Changeur `exchanger` · Agent immobilier `realtor` · Blocs de protection `privat-seller` · Loterie `lottery` · Croupier `croupier` · Marchand de pièces `coin-merchant` · Commissaire-priseur `auctioneer` · Facteur `postman` · Guide `guide` · Clans `clan-keeper` · Privilèges `rank-seller` · Quêtes `quest-giver` · Pass de saison `pass-keeper` · Héraut `event-herald` · Boutique de dons `shop-clerk` · Gardien des caisses `case-keeper` · Acheteur `buyer` · Acheteur de ressources `resource-buyer` · Magasinier `storekeeper` · Forgeron `enchanter-smith` · Barman `bartender` · Chasseur de primes `bounty-hunter` · Assureur `insurance-agent` · Cadeau du jour `daily-gift` |
 | Donnent des quêtes | Mineur Gleb `quest-miner` · Forestier Efim `quest-forester` · Fermière Marfa `quest-farmer` · Pêcheur Nazar `quest-fisher` · Chasseur Zakhar `quest-hunter` |
 | Embauchent | Agence pour l'emploi `job-center` · Garde forestier `job-woodcutter` · Contremaître `job-miner` · Propriétaire de ferme `job-farmer` · Garde-chasse `job-hunter` · Vieux pêcheur `job-fisher` · Chef de chantier `job-builder` · Maître terrassier `job-terraformer` · Maître de forge `job-weaponsmith` · Vieux mage `job-enchanter` |
 
@@ -2918,6 +3006,8 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 - **Des lettres dépassent du fond ou le texte touche le bord.** « Marge en haut » → 0.3, « Marge sur les côtés » → 8.
 - **Sans la ligne « Cliquez pour ouvrir ».** « Indice « cliquez » » → non. Le clic fonctionne toujours.
 - **Trois tops de temps de jeu côte à côte.** Placez `online-top-day`, `online-top-week` et `online-top-all`.
+- **Trois tops de tués côte à côte (1.5.7).** Posez `kills-top-day`, `kills-top-week` et `kills-top-all`.
+- **Un second hub identique (1.5.7).** Entrez dedans → « Copier une carte ici » → le premier hub → Maj+clic. [Détails](#editor-copy).
 - **Une mine avec un acheteur à côté.** La hache → deux coins → [Mine ou scierie] → un mélange, Maj+clic gauche. Placez-vous là où il faut le panneau : la fiche de la mine → « Placer un hologramme ». Puis à côté de la mine : « Placer un marchand » → « Acheteur de ressources ». Les joueurs minent et vendent sur place.
 - **Une place avec les tops.** Placez `top`, `kills-top`, `online-top` et, entre eux, `awards` : il montre ce que gagnent les premières places. Dans chaque fiche « Regarde » → le bon côté. Ensuite « Placer des statues du top » : un podium devant chaque tableau.
 - **Une zone de téléportation aléatoire (RTP).** Placez-vous au-dessus de la fosse ou près du portail et posez `rtp`. Ce n'est qu'un panneau : la téléportation est faite par votre plugin RTP.
@@ -2989,6 +3079,197 @@ Les boutons de fond, de marges, de taille et de direction fonctionnent comme dan
 | Reprendre à | La maison redevient libre. L'argent n'est pas rendu : donnez-le vous-même au besoin — /eco give. |
 | Enregistrer | D'ici là, les joueurs voient l'ancien prix. |
 | Supprimer | L'annonce et sa région WorldGuard partent, les blocs restent. On peut annuler. Maj+clic — supprimer |
+
+<a id="editor-resize"></a>
+### Changer la taille d'une maison, d'une mine ou d'une scierie (1.5.7)
+
+Maison rehaussée ou mine élargie ? Inutile de supprimer et de recommencer.
+
+1. `/ibe editor` → « Immobilier » ou « Mines et scieries » → la maison ou la mine voulue → « Changer la taille ». La hache est dans votre main.
+2. Marquez deux **nouveaux** coins opposés : clic gauche pour le premier, clic droit pour le second.
+3. Le bouton **[Changer la taille : …]** apparaît dans le chat. Cliquez : la taille change. Pareil depuis la fiche : Maj+clic gauche sur « Changer la taille ».
+
+| Quoi | Ce qui reste et ce qui change |
+|---|---|
+| Maison | Le nom, le prix, le propriétaire, la durée de location et les flags WorldGuard restent. Les panneaux « À vendre » passent seuls sur les nouveaux murs. Si la maison est occupée, le terrain du propriétaire change aussi |
+| Mine d'un mélange tout prêt | Tout ce qui est entre les nouveaux coins devient du minerai. Le reste n'est pas touché |
+| Mine copiée de votre construction | Retient les blocs entre les nouveaux coins tels qu'ils sont maintenant |
+| Scierie | Recherche à nouveau les arbres entre les nouveaux coins |
+
+- Une autre région gêne ? Montez « Priorité » de la maison au-dessus de la sienne, cliquez « Enregistrer » et recommencez.
+- Changé d'avis ? « Annuler l'action », l'horloge en haut de l'éditeur.
+- Annuler la nouvelle taille d'une mine ramène aussi les blocs : tout redevient comme avant.
+
+<a id="editor-copy"></a>
+### Plusieurs hubs identiques : copier une carte (1.5.7)
+
+Un hub est aménagé et deux autres pareils sont vides à côté ? Hologrammes, boutons, marchands, statues, caisses, mines et scieries y apparaissent en un clic.
+
+<p align="center"><a href="images/gallery/1.5.7-copy.png"><img src="images/gallery/1.5.7-copy.png" alt="Quel hub copier · Quoi et où" width="700"></a><br><sub>Quel hub copier · Quoi et où</sub></p>
+
+**Sur un même serveur**
+
+1. Entrez dans le hub **vide**, celui où tout doit être posé.
+2. `/ibe editor` → « Copier une carte ici ». Choisissez le hub d'origine : sous chacun est écrit ce qui s'y trouve.
+3. Une partie est inutile ? Cliquez son icône, elle s'éteint.
+4. « Où » : choisissez comment les constructions correspondent (tableau ci-dessous).
+5. **Maj+clic** sur « Coller dans … ». C'est fait.
+
+| Où poser | Quand le choisir |
+|---|---|
+| « mêmes coordonnées » | Le monde du second hub a été copié comme dossier : tout a les mêmes coordonnées |
+| « de spawn à spawn » | La construction est la même, mais collée ailleurs, et le spawn est au même point de celle-ci |
+| « depuis votre position » | Le spawn est différent. Placez-vous là où est le spawn du premier hub, mais dans la nouvelle construction, et ouvrez la fenêtre |
+
+**Les noms s'adaptent seuls.** Vous copiez `Anarchy_Hub` vers `Anarchy_Hub3` : un hologramme lié à `Anarchy_Hub` devient lié à `Anarchy_Hub3`, un bouton « aller dans le monde » aussi. Les tops et l'argent communs d'Anarchie restent communs : un groupe de cartes y est écrit, pas le hub. Pour les commandes, le plugin prend le prochain nom libre : `top-1` → `top-2`.
+
+- Ce qui est déjà au même endroit du nouveau hub n'est pas posé deux fois. Vous avez ajouté quelque chose au premier hub ? Cliquez simplement encore une fois.
+- Les maisons ne sont pas copiées : elles ont des propriétaires.
+- Une scierie ne pose pas d'arbres : elle trouve ceux qui sont déjà dans le nouveau hub. S'il n'y en a pas, le plugin le dit et ne crée pas la scierie.
+- « Annuler l'action » retire toute la copie d'un coup. À la place des mines, les anciens blocs reviennent, même les coffres avec leur contenu. Possible jusqu'au redémarrage du serveur.
+- Il faut les cinq permissions : `ibeconomy.holo`, `ibeconomy.trader.admin`, `ibeconomy.statues.admin`, `ibeconomy.case.admin`, `ibeconomy.mine.admin`.
+
+**Hubs sur des serveurs différents** (réseau Velocity ou BungeeCord)
+
+1. Sur le serveur du hub terminé, placez-vous dedans, ouvrez la même fenêtre et faites **Maj+clic** sur « Enregistrer une copie de … dans un fichier ». Le fichier `plugins/IBEconomy/copies/<monde>.yml` apparaît.
+2. Mettez ce fichier dans le dossier `plugins/IBEconomy/copies` du second serveur. S'il n'existe pas, créez-le. Pas de redémarrage.
+3. Sur le second serveur, entrez dans le nouveau hub et ouvrez « Copier une carte ici ». Le fichier est dans la liste, après les mondes.
+4. La suite est identique : choisissez-le, quoi copier, où poser, collez.
+
+- Les deux serveurs doivent avoir la version 1.5.7 ou plus récente.
+- Vous avez **vos propres** caisses ou modèles d'hologrammes ? Emportez aussi `cases/cases-templates.yml` et `holograms/holograms-templates.yml`, sinon le plugin dit dans le chat ce qu'il n'a pas trouvé et ne saute que cela.
+- Les tops et l'argent sont communs si les serveurs utilisent une même base : [comment faire](NETWORK.fr.md).
+
+<a id="editor-menus"></a>
+### Les menus et l'horloge de la case 9 à la souris (1.5.7)
+
+Plus besoin d'ouvrir les fichiers du dossier `menus/`.
+
+<p align="center"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" alt="Le menu Anarchie dans l'éditeur" width="480"></a><br><sub>Le menu Anarchie dans l'éditeur</sub></p>
+
+1. `/ibe editor` → « Menus ». Tous les menus sont là : `hub`, `anarchy`, `survival`, le choix du serveur et les vôtres. Clic : modifier ; clic droit : ouvrir comme un joueur.
+2. Le menu s'ouvre **tel que les joueurs le voient**. Modifiez-le sur place :
+
+| Action | Ce qui se passe |
+|---|---|
+| Clic sur un bouton | Sa fiche |
+| Clic sur une case vide | Un nouveau bouton à cet endroit |
+| Maj+clic sur un bouton, puis clic sur une autre case | Le déplacer. S'il y a déjà un bouton, ils échangent leur place |
+| Maj+clic droit | Retirer le bouton de cette case |
+| « Le menu lui-même » | Titre, Rangées, Cartes, Cadre, Fond des cases vides |
+| « Voir comme un joueur » | Le vrai menu, pour vérifier |
+
+3. Dans la fiche du bouton : « Nom », « Lignes sous le nom », « Icône », « N'importe quel clic », « Permission », « Quantité », « Brille ». Pour changer l'icône, **cliquez un objet de votre inventaire** sous la fenêtre.
+4. « N'importe quel clic » : ce que fait le bouton. C'est la liste de toutes les actions du plugin avec leur description. La première est « Votre propre commande » : on y écrit une commande de n'importe quel plugin.
+5. « Un nouveau menu » : écrivez un nom court en lettres latines et vous avez un menu vide. On l'ouvre avec `/ibmenus open <nom>`, ou avec tout bouton, hologramme ou villageois ayant l'action `open:<nom>`.
+
+**Exemple : un bouton de warp.** Clic sur une case vide → clic sur une épée en diamant de votre inventaire → « Nom » : `&cArène` → « N'importe quel clic » → « Votre propre commande » → `warp pvp`. Le menu se ferme seul quand le joueur clique.
+
+**L'horloge de la case 9.** « Menus » → « L'objet du menu dans la main » : chaque carte a son objet. On change l'icône, la case, le nom, sur quelles cartes il est donné et quel menu il ouvre. « Réglages communs » : si Q le cache, si on peut le déplacer et l'ouvrir au clic gauche.
+
+- Tout marche une seconde après le dernier clic, les commentaires des fichiers restent, « Annuler l'action » annule chaque action.
+- Un menu de six rangées ne tient pas en entier : le bouton « Les rangées du bas » montre le reste.
+- Une case peut contenir plusieurs boutons pour des permissions et cartes différentes : un clic montre la liste. Ligne rouge : vous ne voyez pas ce bouton en ce moment.
+- Les articles avec prix dans vos menus (`shop:`) et les conditions (`requirement`) se modifient seulement dans le fichier. Permission : `ibeconomy.menus.admin`.
+- **Copie d'un menu prêt.** Après le nom d'un nouveau menu, choisissez « Menu vide » ou un menu de la liste. Dans un menu, il y a aussi le bouton « Copier depuis un autre menu » : boutons, titre, rangées et cadre deviennent comme là-bas ; les cartes, la commande et l'objet en main restent les siens.
+- **Supprimer un menu.** Maj+clic droit dans la liste supprime un menu que vous avez ajouté. Ceux du plugin (`hub`, `anarchy`, `survival`, le choix du serveur, `traders`, les exemples) se modifient seulement.
+- **Cartes d'un clic.** La ligne « Cartes » montre toutes les cartes du serveur : un clic choisit, un autre retire. Carte absente de la liste : « Votre valeur ».
+
+<a id="editor-shops"></a>
+### Boutique de dons et boutique de protection à la souris (1.5.7)
+
+Les deux boutiques sont en tête de la liste `/ibe editor` → « Menus ». Permission : `ibeconomy.admin`.
+
+<p align="center"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" alt="La boutique de dons : clés et kits" width="480"></a><br><sub>La boutique de dons : clés et kits</sub></p>
+
+**Boutique de dons.** « Menus » → « Boutique de dons ». La liste montre la commune (pour les cartes sans la leur), celles des cartes et celles qui ont un nom (`vip`, `legend`…). Un clic, et elle s'ouvre comme les joueurs la voient.
+
+| Action | Ce qui se passe |
+|---|---|
+| Clic sur un article | Sa fiche : quelle clé, prix, monnaie, nom, lignes, icône, commande, promotion |
+| Clic sur une case vide | Nouvel article : la clé de n'importe quelle caisse de la liste ou « Article propre avec une commande » |
+| Maj+clic sur un article, puis sur une autre case | Le déplacer. S'il y a déjà quelque chose, les deux échangent leur place |
+| Maj+clic droit | Retirer de la boutique |
+| « La boutique elle-même » | Titre, rangées, remise du jour, qui peut ouvrir la boutique |
+
+- **Une autre clé :** fiche → « Quelle clé » → choisissez la caisse. La commande et le nom changent tout seuls. Maj+clic au même endroit : deux ou trois clés d'un coup.
+- **Prix :** clic +10, clic droit −10, Maj+clic pour écrire le nombre. À côté, « Monnaie » : rubis, dollars ou une monnaie à vous.
+- **Icône :** ouvrez la fiche et cliquez sur un objet de votre inventaire, en bas.
+- **Boutique propre à une carte :** « Boutique propre à une carte » dans la liste des boutiques. Elle commence comme une copie de la commune, puis vous la changez à part.
+
+**Boutique de blocs de protection.** « Menus » → « Boutique de blocs de protection » → choisissez la carte. Tous les blocs sont là. **Gris veut dire prix 0 : pas en vente.**
+
+1. Cliquez sur un bloc gris, le fer par exemple.
+2. « Prix » : Maj+clic et écrivez `500`. Revenez en arrière : le bloc est en couleur, et les joueurs le voient déjà dans `/privat shop`.
+3. « Monnaie » : sans changement, l'argent normal de la carte (dollars). La netherite se vend en rubis.
+4. « Ce qui sert de protection » : « n'importe quel bloc » — l'acheté et le fabriqué marchent ; « acheté seulement » — uniquement celui de la boutique.
+
+Pour retirer un bloc de la vente, mettez le prix à 0. Chaque carte a ses prix : Anarchie et Survie se changent séparément.
+
+- La taille et les cœurs valent pour les nouvelles protections, celles déjà posées restent comme avant. Le bloc lui-même ne se change que dans `config.yml` : les protections avec l'ancien bloc cesseraient de marcher.
+- « Annuler l'action » annule n'importe quelle étape.
+
+**Encore sur les blocs de protection :**
+
+- **Votre propre bloc.** « Bloc de protection à vous », en haut de la liste : choisissez-en un prêt ou cliquez n'importe quel bloc entier de votre inventaire (mods compris), écrivez le nom et mettez le prix. Il ne protège que s'il est acheté en boutique, la pierre taillée d'un mur reste donc ordinaire. Maj+clic droit supprime un type tant qu'aucune protection de ce type n'est posée sur la carte.
+- **Une protection gratuite à fabriquer.** Cliquez votre bloc et passez « Ce qui sert de protection » à « n'importe quel bloc », prix 0 : il n'est pas en boutique, mais celui qui fabrique ou mine ce bloc et le pose obtient une protection. Pour construire, maintenez Maj : un bloc ordinaire est posé. Prenez plutôt un bloc avec lequel personne ne construit, comme une botte de foin ou une éponge.
+- **La fenêtre du choix de la carte** se règle à part : le bouton « Fenêtre du choix de la carte » en haut de la liste des cartes, avec titre, cadre et remplissage. Les couleurs d'une carte restent dans sa fenêtre. Le bouton en bas au centre est « Fermer » si un villageois ou un hologramme a ouvert la boutique, et « Retour » si le joueur vient d'un menu.
+- **Les mêmes prix sur une autre carte.** Ouvrez la carte à changer → « Comme sur une autre carte » → choisissez celle déjà réglée. Clic : seulement les prix, les blocs manquants sont ajoutés. Maj+clic : tout, tailles, hauteur, cœurs et fenêtre aussi.
+- **La fenêtre de la boutique.** « La fenêtre de la boutique » : Maj+clic sur un bloc, puis sur une case, et il se déplace. « Rangées, cadre, titre » : de 1 à 6 rangées, cadre en verre, remplissage, titre à vous.
+- **Il manque une carte ?** Les cartes sans protections sont grises dans la liste : cliquez et choisissez de quelle carte copier les réglages. Pour désactiver une carte : « Réglages communs » → « Protections sur cette carte ».
+- **Plusieurs cartes du même genre** (anarchy1, anarchy2…) sont sous un seul bouton, pour vous comme pour les joueurs au hub ; les autres ont le leur. Votre groupe : « Avec les cartes » dans « Réglages communs ».
+
+**Un bouton de l'éditeur dans un menu.** Fiche du bouton → « N'importe quel clic » → « Éditeur IB Economy » : la permission `ibeconomy.menu.admin`, le nom et l'icône se mettent tout seuls, les joueurs ne le voient pas.
+
+**La boutique de dons et les grades sont deux choses (1.5.7).** « Boutique de dons » : clés de toutes les caisses et packs ; celui de départ est gratuit et unique, ceux du mineur, du bâtisseur, du fermier et du guerrier coûtent des rubis. « Privilèges » : la fenêtre de tous les grades (`game/ranks.yml`, `/ranks`). Chacune a son bouton, son hologramme (`shop` et `ranks`), son villageois (`shop-clerk` et `rank-seller`) et son entrée dans `/ibe editor` → « Menus ».
+
+**Au hub**, il n'y a pas de dollars : la boutique demande d'abord sur quelle carte va l'achat, il y attend le joueur. Avec une seule carte, elle s'ouvre tout de suite.
+
+**Modifier les grades.** Maj+clic en déplace un, un clic sur une case vide ajoute le vôtre : écrivez le nom, créez le groupe LuckPerms avec les commandes du chat, mettez le prix et les avantages.
+
+**Quelle boutique est où.** La commune s'ouvre sur chaque carte sans la sienne. `vip`, `legend`, `mixed` sont des exemples en plus : ils ne sont nulle part tout seuls et s'ouvrent seulement avec un hologramme, un bouton ou un villageois ayant l'action `shop:vip`, ou `/donateshop vip`. Inutiles ? Maj+clic droit les supprime. En ajoutant un article, vos kits de `game/kits.yml` sont aussi dans la liste.
+
+**Après la mise à jour.** Les menus du hub, d'Anarchie et de Survie sont neufs pour tous ; les vôtres restent dans `menus/before-1.5.7/` et les lignes `maps`, `command` et `hand-item` sont reprises. La boutique du hub avec les grades d'origine disparaît, vos prix restent (copie : `shops/shop-before-1.5.7.yml`).
+
+**Une boutique pas sur toutes les cartes.** « Menus » → « Boutique de dons » → « Sur quelles cartes est la boutique » : un clic désactive une carte. Il n'y a plus de boutique là-bas et le hub ne la propose pas. Dans le fichier : `donation-shop.disabled-maps`.
+
+<a id="editor-rewards"></a>
+### Quêtes, métiers, privilèges et prix à la souris (1.5.7)
+
+`/ibe editor` → « Quêtes, métiers, récompenses ».
+
+| Section | Ce qu'on modifie |
+|---|---|
+| Quêtes | Quoi faire, combien de fois, chaque jour ou semaine, sur quelles cartes, la récompense : argent, monnaie, commandes, XP du passe. « Réglages communs » : combien de quêtes par jour et par semaine |
+| Métiers | Nom, description, icône et la paie de chaque bloc, mob, récolte et poisson. « Réglages communs » : métiers à la fois, niveau maximal, bonus par niveau |
+| Privilèges | Prix, monnaie, jours, salaire, nombre de protections, lots, maisons et métiers, taxe des enchères, remise du forgeron, les lignes « ce que ça donne », commandes d'achat |
+| Prix des tops | Combien reçoit chaque place : les plus riches de la semaine et du mois, tués et temps de jeu du jour, de la semaine et du wipe |
+| Parcours du débutant | Premiers pas des nouveaux joueurs — [son chapitre](#newbie-path) |
+
+**Comment marche une fiche.** Nombre : clic, plus ; clic droit, moins ; Maj+clic, écrire le vôtre. Le texte s'écrit dans le chat, l'ancien s'insère avec un bouton. Icône : clic sur un objet de votre inventaire. Les listes (commandes, cartes, lignes) s'ouvrent ligne par ligne : réécrire, monter, retirer, ajouter. « Ajouter » crée une entrée, Maj+clic droit dans la liste la supprime.
+
+- **Votre quête « Abats 20 arbres ».** Quêtes → « Ajouter » → `wood-20` → « Quoi faire » : « Abattre à la scierie » → « Combien » : 20 → « Récompense : argent » : 500 → « Nom ».
+- **Payer plus le mineur pour les diamants.** Métiers → le mineur → « Paie pour casser » → clic sur le minerai de diamant. Le bloc manque ? Cliquez-le dans votre inventaire. Pour un mob, cliquez son œuf d'apparition.
+- **Un privilège de 60 jours au lieu de 30.** Changez « Jours » **et** la durée dans la commande d'achat : `… addtemp vip 60d`.
+- **Prix des tués.** Prix des tops → la période → « Pour les tués, par place » → écrivez avec des espaces `5000 3000 1000` : première, deuxième et troisième place. Autant de nombres, autant de places.
+- C'est le groupe LuckPerms qui dit qui a le privilège : le groupe doit exister.
+
+Permission : `ibeconomy.admin`.
+
+<a id="editor-search"></a>
+### Rechercher dans les réglages (1.5.7)
+
+Les réglages sont nombreux et en trouver un dans le fichier prend du temps. `/ibe editor` → « Rechercher dans les réglages » ou directement `/ibe search tax`.
+
+<p align="center"><a href="images/gallery/1.5.7-search.png"><img src="images/gallery/1.5.7-search.png" alt="/ibe search tax : réglages des taxes" width="560"></a><br><sub>/ibe search tax : réglages des taxes</sub></p>
+
+1. Écrivez un mot en anglais ou en russe : `tax`, `auction`, `hologram`. Deux mots marchent aussi : `auction tax`.
+2. Une liste s'ouvre : nom du réglage, ce qu'il fait, valeur actuelle et par défaut, dans quel fichier il est.
+3. Un clic l'active ou le coupe, ou demande une nouvelle valeur. Un clic droit rend la valeur par défaut. Effet immédiat.
+
+- Mots de passe, liens et webhooks sont masqués par des points et ne changent que dans le fichier.
+- La base de données et le réseau aussi : ils demandent un redémarrage.
+- Une erreur ? « Annuler l'action ». Plus court : `/ibe find`. Permission : `ibeconomy.admin` ; les joueurs ne voient pas la recherche.
 
 <a id="orders"></a>
 ## 31. Commandes d'achat : `/orders`
@@ -3615,6 +3896,7 @@ Les listes complètes du plugin au même endroit.
 | `/bid` · `/bid <amount>` | `liveauction` | Enchères en direct : ouvrir, enchérir | `ibeconomy.auction.live` |
 | `/mystats [day\|week\|month] [map]` | `moneystats` | Tes revenus et dépenses en barres | `ibeconomy.mystats` |
 | `/quests` | `tasks` | Quêtes du jour et de la semaine | `ibeconomy.quests` |
+| `/path [carte]` (1.5.7) | `newbie` | Le parcours du débutant : étapes et récompenses | `ibeconomy.path` |
 | `/pass` | `battlepass` | Pass de saison | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Événements économiques : en cours, horaire, bonus | `ibeconomy.events` |
 | `/ah <carte>` · `/quests <carte>` · `/pass <carte>` | | Ouvrir les enchères, quêtes, pass de cette carte (aussi depuis le hub) | |
@@ -3672,6 +3954,8 @@ Les listes complètes du plugin au même endroit.
 | `/ah admin list [joueur]` · `/ah admin remove <id>` · `/ah admin clear <joueur>` | Lots aux enchères : liste · en retirer un · retirer tous ceux d'un joueur |
 | `/pass addxp <joueur> <xp>` | Donner de l'XP de pass |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Assistant de configuration · éditeur |
+| `/ibe search <mot>` · `/ibe find` (1.5.7) | Rechercher dans les réglages |
+| `/path start\|stop [joueur]` (1.5.7) | Recommencer le parcours ou le retirer |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Donner un coffre vendeur · un bâton (0 — illimité) |
 | `/vote test <player>` | Vote de test |
 | `/autobalance` · `run` · `reset` | Auto-équilibrage : rapport · calculer · retour à 100% |
@@ -3766,6 +4050,7 @@ Les listes complètes du plugin au même endroit.
 | `ibeconomy.achievements` · `ibeconomy.collections` · `ibeconomy.contracts` · `ibeconomy.auction.live` · `ibeconomy.mystats` | tous | Commandes de la 1.5.1 pour les joueurs |
 | `ibeconomy.contracts.admin` · `ibeconomy.achievements.admin` · `ibeconomy.mystats.others` | op | Contrats, réinitialisation des succès, stats des autres |
 | `ibeconomy.quests` | tous | `/quests` |
+| `ibeconomy.path` | tous | `/path` |
 | `ibeconomy.pass` | tous | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
 | `ibeconomy.events` | tous | `/events` |
@@ -4573,6 +4858,9 @@ Remplacez les mots entre `<...>` par les vôtres.
 | `/ibholo create auction-top` | les meilleurs vendeurs aux enchères de la carte ce mois-ci (avec une carte — celle-ci ; clic — ses enchères) |
 | `/ibholo create eco-event` | l'événement économique en cours ou le prochain (clic — liste des événements) |
 | `/ibholo create kills-top` | top des kills d'une carte : toujours, semaine, jour (au hub, indiquez une carte) |
+| `/ibholo create kills-top-day` (1.5.7) | top victimes d'une carte, aujourd'hui seulement, sans alternance |
+| `/ibholo create kills-top-week` (1.5.7) | top victimes d'une carte, cette semaine seulement, sans alternance |
+| `/ibholo create kills-top-all` (1.5.7) | top victimes d'une carte, depuis toujours seulement, sans alternance |
 | `/ibholo create online-top` | top temps de jeu d'une carte : toujours, semaine, jour (au hub, indiquez une carte) |
 | `/ibholo create sawmill` (1.5.6) | une scierie : chacun voit son niveau, ses arbres et ses gains |
 | `/ibholo create mine-level dig` (1.5.6) | une mine avec le niveau du joueur (`dig` — nom de la mine) |
@@ -5043,6 +5331,7 @@ Les joueurs ordinaires ont déjà tout le nécessaire. On donne des permissions 
 | `ibeconomy.auction.live` | `/bid` |
 | `ibeconomy.mystats` | `/mystats` |
 | `ibeconomy.quests` | `/quests` |
+| `ibeconomy.path` | `/path` |
 | `ibeconomy.pass` | `/pass` |
 | `ibeconomy.jobs` | `/jobs` |
 | `ibeconomy.kit` | `/ibkit` |
@@ -5368,10 +5657,13 @@ donation-market:
 
 **Après la mise à jour**, tous les menus fournis sont renouvelés une fois, même modifiés. Les anciens fichiers sont dans `menus/before-1.5.4/` ; vos menus à noms propres restent.
 
-<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Menus du hub, d'Anarchie et de Survie, choix du serveur" width="800"></a><br><sub>Menus du hub, d'Anarchie et de Survie, choix du serveur</sub></p>
+<p align="center"><a href="images/gallery/1.5.4-map-menus.png"><img src="images/gallery/1.5.4-map-menus.png" alt="Menus du hub, d'Anarchie et de Survie" width="800"></a><br><sub>Menus du hub, d'Anarchie et de Survie</sub></p>
 
 <a id="ranks"></a>
 ### Grades
+
+> [!TIP]
+> **Plus simple à la souris (1.5.7) :** `/ibe editor` → « Quêtes, métiers, récompenses » → Privilèges. [Pas à pas](#editor-rewards).
 
 `/ranks` montre dix grades prêts : VIP, VIP+, Premium, Deluxe, Legend, Ultra, Warden, Dragon, Thunder, ABSOLUTE. Le joueur voit ce que chacun apporte et son prix, et l'achète dans le menu. Les grades possédés sont verts.
 
@@ -5865,6 +6157,7 @@ Un doute sur une permission de votre CMI ? En jeu : `/cmi checkperm hat`. Terrai
 | `%ibeco_buyer_level_<category>%` | niveau d'une catégorie : ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | pages du joueur sur cette carte ; maximum |
 | `%ibeco_npc_<name>_level%` · `_trust` · `_left` | niveau de confiance, points, demandes restantes : miner, forester, farmer, fisher, hunter |
+| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Parcours du débutant |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | métiers du joueur, autorisés, somme des niveaux, travailleurs du serveur |
 | `%ibeco_site%` | adresse de `server-site` |
 
@@ -5893,6 +6186,96 @@ rtp:anarchy_hub>anarchy · world:anarchy_hub|anarchy
 /ibtrader create a5 job-builder        (job-terraformer, job-weaponsmith, job-enchanter)
 /ibtrader create a6 quest-miner        (quest-forester, quest-farmer, quest-fisher, quest-hunter)
 ```
+
+<a id="newbie-path"></a>
+## 61. Parcours du débutant: `/path` (1.5.7)
+
+Un nouveau joueur arrive et ne sait pas quoi faire. Le plugin le guide : une étape, un conseil et le bouton **[Ouvrir]** apparaissent dans le chat. C'est fait : une récompense et l'étape suivante. À la fin, un grand prix.
+
+<p align="center"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" alt="/path : le parcours du débutant" width="480"></a><br><sub>/path : le parcours du débutant</sub></p>
+
+**Qui le voit.** Seulement ceux qui viennent sur le serveur pour la première fois, et une seule fois. Les anciens ne voient rien, même après un wipe. Rien à activer pour chacun : une nouvelle personne arrive, le parcours commence seul.
+
+| Serveur | Au départ |
+|---|---|
+| 1.5.7 est la première version installée | Activé |
+| Mise à jour depuis une version plus ancienne | Désactivé : regardez les étapes et activez-le vous-même |
+
+**L'activer et l'essayer**
+
+1. `/ibe editor` → « Quêtes, métiers, récompenses » → « Parcours du débutant » → « Le parcours ».
+2. « Essayer soi-même » ou la commande `/path start` : vous devenez débutant et voyez tout avec ses yeux. Terminé : `/path stop`.
+3. Le donner à un ancien joueur : `/path start <pseudo>`.
+
+**Où il marche.** Anarchie et Survie ont des étapes différentes, chaque carte garde sa progression. Le hub n'a pas d'étapes : on y dit au débutant sur quelles cartes aller, avec des boutons.
+
+**Anarchie**
+
+| | Étape | Conseil | Récompense |
+|---|---|---|---|
+| 1 | Ouvre le menu | Tout y est : argent, boutique, métiers, protections. Clic droit avec l'horloge de la case 9 ou le bouton ci-dessous. | 100 |
+| 2 | Prends un kit | Armure, outils et nourriture gratuits. Les kits gratuits sont indiqués dans la fenêtre. | 100 |
+| 3 | Mine du minerai : 15 | Chaque minerai rapporte aussitôt. Cherche la mine ou creuse. | 200 |
+| 4 | Gagne en vendant : 300 | Tiens un objet et écris /sell, ou mets tout dans la fenêtre de vente. | 200 |
+| 5 | Pose ta première protection | Achète un bloc de protection et pose-le là où sera ta maison. Personne ne casse rien dedans tant que le bloc tient. | 200 + une clé de caisse |
+| 6 | Ouvre une caisse | Pour la protection, tu as reçu une clé. Utilise-la : tout peut tomber ! | 150 |
+| 7 | Tue des mobs : 15 | Chaque mob hostile rapporte. Le plus simple : la nuit, avec l'armure du kit. | 250 |
+| 8 | Rejoins un clan ou crée le tien | Ensemble, c'est plus simple : base, coffre et guerres communs. La liste des clans est dans la fenêtre. | 300 |
+| 9 | Mets un objet aux enchères | Tiens un objet et écris /ah sell et un prix. Les joueurs paient plus que la boutique ! | 250 |
+| | **Le grand prix** | | **2500 + une clé de caisse** |
+
+**Survie**
+
+| | Étape | Conseil | Récompense |
+|---|---|---|---|
+| 1 | Ouvre le menu | Tout y est : argent, boutique, métiers, protections. Clic droit avec l'horloge de la case 9 ou le bouton ci-dessous. | 100 |
+| 2 | Prends un métier | Le mineur est payé au minerai, le fermier à la récolte, le chasseur aux mobs. Plus le niveau monte, plus ça paie. | 200 |
+| 3 | Abats des arbres à la scierie : 5 | Frappe un tronc à la hache plusieurs fois : l'arbre tombe et tu es payé. Les arbres repoussent. | 200 |
+| 4 | Gagne en vendant : 500 | Tiens un objet et écris /sell, ou mets tout dans la fenêtre de vente. | 200 |
+| 5 | Achète quelque chose à la boutique | Blocs, nourriture, outils, par catégories. Clique sur un objet et choisis la quantité. | 150 |
+| 6 | Pose ta première protection | Achète un bloc de protection et pose-le là où sera ta maison. C'est pour toujours : personne n'y casse ni ne prend rien. | 200 + une clé de caisse |
+| 7 | Prends la récompense du jour | Viens chaque jour : plus la série est longue, plus la récompense est grosse. | 100 |
+| 8 | Aide un villageois | Apporte ce qu'un villageois demande : il paie et te fait confiance. Plus de confiance, meilleure paie. | 250 |
+| 9 | Dépose de l'argent à la banque | L'argent en banque grossit tout seul et n'est pas perdu à la mort. | 200 |
+| 10 | Mets un objet aux enchères | Tiens un objet et écris /ah sell et un prix. Les joueurs paient plus que la boutique ! | 250 |
+| | **Le grand prix** | | **2500 + une clé de caisse** |
+
+**Modifier les étapes.** « Parcours du débutant » → la carte. Les étapes vont de haut en bas : Maj+clic monte une étape, Maj+clic droit la supprime, « Ajouter » en ajoute une. Dans la fiche d'une étape : « Nom », « Conseil », « Quoi faire », « Combien », « Ce que ça ouvre » et la récompense. « Réglages communs » : le grand prix, les cartes et où mène le bouton « Aller sur cette carte ». « Un parcours pour une autre carte » crée un parcours pour toute autre carte.
+
+**Ce qui peut être une étape** (et une quête de `/quests`)
+
+| Type | Quoi faire |
+|---|---|
+| `sell-money` | Gagner en vendant |
+| `sell-items` | Vendre des objets |
+| `mine` | Miner du minerai |
+| `kill` | Tuer des mobs |
+| `chop` | Abattre à la scierie |
+| `auction-lot` | Mettre un lot aux enchères |
+| `auction-sell` | Vendre aux enchères |
+| `auction-buy` | Acheter aux enchères |
+| `case-open` | Ouvrir une caisse |
+| `casino-play` | Jouer au casino |
+| `daily` | Prendre la récompense du jour |
+| `helper` | Demande d'un villageois |
+| `job-join` | Prendre un métier |
+| `clan-join` | Rejoindre ou créer un clan |
+| `privat-place` | Poser une protection |
+| `shop-buy` | Acheter à la boutique ou au marchand |
+| `kit` | Prendre un kit |
+| `menu` | Ouvrir le menu |
+| `bank` | Déposer à la banque |
+| `pay` | Envoyer de l'argent à un joueur |
+| `order` | Passer une commande |
+| `realty` | Acheter ou louer une maison |
+| `map-visit` | Visiter une carte |
+
+- Si la fonction d'une étape est coupée (pas d'enchères, pas de scierie, pas de WorldGuard), elle est passée toute seule.
+- Ce que le débutant a fait en avance compte aussitôt quand vient son tour.
+- On peut passer une étape : `/path` → Maj+clic droit. Alors pas de récompense pour elle ni de grand prix à la fin. Pour l'interdire : `allow-skip: false`.
+- « Rappeler toutes les » : l'étape en cours est répétée dans le chat ; 0, jamais.
+- Placeholders pour TAB et le scoreboard : `%ibeco_path%`, l'étape en cours ; `%ibeco_path_step%`, `3/9`. Vides pour ceux qui ne font pas le parcours.
+- La même chose dans le fichier `game/newbie-path.yml`. Commande `/path`, permission `ibeconomy.path` (tout le monde l'a).
 
 ---
 

@@ -90,6 +90,9 @@ public final class Exchange {
         return new BaseCommand(this.plugin, name, aliases, "ibeconomy.exchange") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
+                if (args.length == 0 && com.igrobar.ibeconomy.extra.Windows.show(this.plugin, sender, "exchange", "")) {
+                    return; // 1.5.7
+                }
                 if (args.length < 3) {
                     this.send(sender, "exchange-rates-header");
                     for (Map.Entry<String, String> entry : this.plugin.settings().exchangeRates.entrySet()) {

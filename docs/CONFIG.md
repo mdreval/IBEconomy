@@ -739,7 +739,10 @@ Settings inside each map (anarchy value / survival value):
 | `types.<type>.size` | `5 / 7 / 11 / 15 / 71` | Width and length. |
 | `types.<type>.height` | anarchy `2 / 3 / 5 / 7 / 35`, survival `0` | `0` — full world height. `N` — N blocks up and N down from the block, so `size: 5, height: 2` is a 5×5×5 cube. New height — for new privates only. |
 | `types.<type>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Lives at the start / after upgrades. |
-| `types.<type>.price` | `0`, netherite `20` | Price in `/privat shop`. `0` — the type is not sold. |
+| `types.<type>.price` | `500 / 1500 / 5000 / 15000`, netherite `20` | Price in `/privat shop`. `0` — the type is not sold. New server: iron, gold, diamond, emerald. After an update: `0`. |
+| `shop.title / rows / frame / fill` | `"" / 3 / GRAY_STAINED_GLASS_PANE / ""` | Look of the shop window: title, rows (`0` — as many as needed), glass for the frame and the fill. A block's place — `types.<type>.slot`. |
+| `private-blocks.choose.title / frame / fill` | `"" / GRAY_STAINED_GLASS_PANE / ""` | Window of the map choice in the hub: title (empty — the usual one), glass for the frame and the fill. The maps' own `shop.frame` doesn't change it. |
+| `shop.group` | `""` | Maps with the same word are under one button where a map is chosen. Empty — by itself: `anarchy1`, `anarchy2` → anarchy. |
 | `types.<type>.repair-price` / `upgrade-price` | `500 / 5000` ... | Repair per point / upgrade per level. |
 | `types.<type>.hidden` | — | `true` — the type is hidden from the start. |
 | `types.<type>.source` | `""`, netherite `item` | Where this type comes from: `any` — crafted works too, `item` — only bought or given; empty — as in `source` of the map. |
@@ -931,7 +934,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `quests.currency` | `""` | Currency of money rewards; `""` — the primary one. |
 | `quests.daily-count` / `weekly-count` | `3` / `2` | Quests a player gets per day · per week. |
 | `quests.pool.<id>.period` | `daily` | `daily` or `weekly`. |
-| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`; 1.5.7: `chop`, `auction-lot`, `helper`, `job-join`, `clan-join`, `privat-place`, `shop-buy`, `kit`, `menu`, `bank`, `pay`, `order`, `realty`, `map-visit`. |
 | `quests.pool.<id>.filter` | `""` | Material, mob, case or game (part of the name works: `DIAMOND`). |
 | `quests.pool.<id>.target` | — | How much is needed. |
 | `quests.pool.<id>.name` / `icon` | — | Name (`{t:key}` works) · icon. |
@@ -994,6 +997,7 @@ Also: `treasury.collect.auction` (`true`) — the tax and fees go to the map's t
 | `menu.home-menu` | `hub` | Your own "main" menu from `menus/` (file name without `.yml`) for maps without a menu of their own (`hand-item: true`). `hub` — the hub menu (default), `""` — the economy menu |
 | `menu.one-world-preview` | `true` | A new server with one world and no maps set up: the menus, shops, kits, storage and blacksmith of the Anarchy and Survival maps open to look around, the chat says what to set up. Goes off by itself once your world is in `maps` of a map menu. `false` — never open |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | World for `[action] hub` when there is no `/hub` command (any case). `hub-use-command: false` — always teleport to this world. 1.4.5. |
+| `menu.windows` | `true` | 1.5.7: `/termdeposit`, `/exchange`, `/loan`, `/lottery` and others without words open a [window with buttons](GUIDE.md#windows). `false` — they answer in the chat as before. Commands with words work either way |
 | `menu.dialog-screens` | `true` | Windows for features too (1.21.6+): bank, term deposits, exchange, lottery, insurance, bounties, shared accounts, goals, daily reward, top. `false` — their old chest menus and chat. |
 | `menu.clan-dialogs` | `true` | Clans: amounts, the name, tag and description are typed in a window (1.21.6+). `false` — in chat. The clan menus themselves are always chests. |
 | `menu.extra-lines` | `[]` | Your own lines under the balance (`&` colours, PlaceholderAPI). |
@@ -1255,6 +1259,8 @@ Every file starts with an explanation and examples in English and Russian. In ea
 | `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | tabs of the window; maps that are not in the list |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: every place on its own |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | tasks a day, the pay = `/sell` price × this, more per level, %, trust for levels |
+| `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | The newbie path: on or off, the command, the hint in the hub, seconds after joining, how often to remind, whether steps can be skipped. [→](GUIDE.md#newbie-path) |
+| `game/newbie-path.yml` | `paths.<map>` |  | A map's path: maps, steps (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) and the big prize `finish` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | the clan kit: how often, hours in the clan first, items by clan level |
 
 <!-- /1.5.4 -->

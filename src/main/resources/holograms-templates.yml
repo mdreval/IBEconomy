@@ -988,9 +988,31 @@ templates:
       - "{anim:shimmer,#50C878,#FFFFFF,bold:✦ {t:ht-shop-title} ✦}"   # ht-shop-title: «Донат-магазин» / "Donation shop"
       - "&7{map}"
       - "{line}"
-      - "&7{t:ht-shop-line}"   # ht-shop-line: «Ключи, наборы и привилегии» / "Keys, kits and privileges"
+      - "&7{t:ht-shop-line}"   # ht-shop-line: «Ключи от кейсов и наборы» / "Case keys and sets"
       - "{line}"
       - "{anim:blink,&a:{t:ht-shop-hint}}"   # ht-shop-hint: «Нажми, чтобы открыть магазин!» / "Click to open the shop!"
+  # 1.5.7: привилегии — отдельно от донат-магазина, клик открывает окно «Привилегии» / privileges apart from the donation shop, a click opens their window
+  ranks:
+    facing: player
+    needs: none
+    icon: DIAMOND
+    icon-motion: spin
+    background: "#A0102840"
+    width: 240
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: ranks
+    lines:
+      - "{anim:shimmer,#55D6FF,#FFFFFF,bold:✦ {t:mp-ranks} ✦}"   # mp-ranks: «Привилегии» / "Privileges"
+      - "{line}"
+      - "{t:trader-sub-rank-seller}"   # trader-sub-rank-seller: «Что даёт каждая и сколько стоит» / "What each gives and its price"
+      - "{line}"
+      - "{anim:blink,&b:{t:ht-ranks-hint}}"   # ht-ranks-hint: «Нажми, чтобы посмотреть!» / "Click to have a look!"
   # Голограммы магазинов-примеров из shops/shop.yml (1.3.5): клик открывает свой магазин. Переименовали магазин в shops/shop.yml —
   # поменяйте click: shop:<имя>. / Holograms of the shops/shop.yml example shops (1.3.5): a click opens that shop. Renamed the
   # shop in shops/shop.yml — change click: shop:<name>.
@@ -1238,6 +1260,73 @@ templates:
         - "&7{map} &8· &f{t:pt-day} &83/3"
         - "{line}"
         - "{stats:kills-day:10}"
+  # 1.5.7: топ убийств за одно время, без переключения: kills-top-day — сегодня, kills-top-week — неделя, kills-top-all — всё время.
+  # Можно поставить все три рядом. Сколько мест — число в {stats:kills-day:10}. Клик открывает топ за это же время.
+  # 1.5.7: the kills top for one period, without switching: kills-top-day — today, kills-top-week — the week, kills-top-all — all time.
+  # All three can stand side by side. The number of places is in {stats:kills-day:10}. A click opens the top for the same period.
+  kills-top-day:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "topkills:day"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:☠ {t:act-top-kills} ☠}"
+      - "&7{map} &8· &f{t:pt-day}"
+      - "{line}"
+      - "{stats:kills-day:10}"
+  kills-top-week:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "topkills:week"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:☠ {t:act-top-kills} ☠}"
+      - "&7{map} &8· &f{t:pt-week}"
+      - "{line}"
+      - "{stats:kills-week:10}"
+  kills-top-all:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 280
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "topkills:all"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:☠ {t:act-top-kills} ☠}"
+      - "&7{map} &8· &f{t:pt-all}"
+      - "{line}"
+      - "{stats:kills-all:10}"
   online-top:
     facing: player
     needs: none

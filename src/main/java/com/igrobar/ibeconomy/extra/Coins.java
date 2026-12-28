@@ -121,6 +121,9 @@ public final class Coins extends Feature implements Listener {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && Windows.show(this.plugin, sender, "coins", "")) {
+                    return; // 1.5.7
+                }
                 String action = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
                 switch (action) {
                     case "withdraw", "take" -> {

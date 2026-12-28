@@ -253,6 +253,14 @@ public final class ServerShop extends Feature {
 
     // ------------------------------------------------------------------ menus
 
+    /** 1.5.7: откроется ли магазин по категориям на карте; id — его имя, пусто — любой. / Whether the category shop opens on a map; id — its name, empty — any. */
+    boolean shopOn(Player player, String id, String group) {
+        Shop named = this.shops.get(id.toLowerCase(Locale.ROOT));
+        return !this.onMap(this.list("disabled-maps"), group) && (this.plugin.extras().customMenus().preview()
+                || (named == null ? new ArrayList<>(this.shops.values()) : List.of(named)).stream()
+                .anyMatch(shop -> shop.maps.isEmpty() || this.onMap(shop.maps, group) || this.here(player, shop.maps)));
+    }
+
     private Shop shopFor(Player player, String wanted) {
         if (wanted != null && !wanted.isBlank()) {
             Shop named = this.shops.get(wanted.toLowerCase(Locale.ROOT));
@@ -613,6 +621,7 @@ public final class ServerShop extends Feature {
         }
         UsageStats.touch("Shop by categories");
         this.plugin.tasks().async(() -> this.treasury().collect("shop", currency, storage, total, "shop " + what));
+        this.did(player.getUniqueId(), "shop-buy", sample == null ? good.id() : sample.getType().name());
         if (sample != null) {
             Goods.give(this.plugin, player, sample, amount);
             Look.item(this.plugin, player, "ss-bought", good == null || good.name() == null ? sample : named(sample, Look.text(this.plugin, player, good.name())),

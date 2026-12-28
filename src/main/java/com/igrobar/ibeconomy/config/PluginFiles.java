@@ -26,7 +26,7 @@ public final class PluginFiles {
         put("shops", "prices.yml", "shop.yml", "traders.yml", "traders-templates.yml", "exchange-market.yml", "live-auction.yml", "server-shops.yml", "buyer.yml", "storage.yml", "smith.yml", "drinks.yml", "announce.yml");
         put("cases", "cases.yml", "cases-templates.yml");
         put("holograms", "holograms.yml", "holograms-templates.yml", "statues.yml");
-        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml");
+        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml", "newbie-path.yml");
         put("data", "auction-data.yml", "auction-prices.yml", "market-data.yml", "orders-data.yml", "shops.yml", "traders-state.yml",
                 "menus-prices.yml", "sell-chests.yml", "sell-volume.txt", "boosters.yml", "casino-slots.yml", "heads.yml",
                 "contracts-data.yml", "live-auction-data.yml", "gifts.yml", "clans-data.yml", "clans-vaults.yml", "clans-log.yml",
@@ -161,7 +161,8 @@ public final class PluginFiles {
                                  stickers.yml (стикеры / stickers),
                                  zones.yml (шахта и лесопилка / the mine and the sawmill),
                                  win-screen.yml (выигрыш на весь экран / wins on the whole screen), tops.yml (окно топов / the tops window),
-                                 quest-npcs.yml (квестовые жители и доверие / quest villagers and trust)
+                                 quest-npcs.yml (квестовые жители и доверие / quest villagers and trust),
+                                 newbie-path.yml (путь новичка: шаги и награды / the newbie path: steps and rewards)
 
                 data/            данные плагина, руками не менять / plugin data, do not edit
                 data.db          база: балансы и история, не удалять / the database: balances and history, do not delete

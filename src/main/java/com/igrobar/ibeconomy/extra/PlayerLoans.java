@@ -56,6 +56,12 @@ public final class PlayerLoans extends Feature {
         return true;
     }
 
+    /** Предложение займа, которое ждёт ответа. / A loan offer waiting for an answer. */
+    Offer offer(UUID borrower) {
+        Offer offer = this.offers.get(borrower);
+        return offer == null || offer.expires() < System.currentTimeMillis() ? null : offer;
+    }
+
     static String[] parts(Rows.Record record) {
         String[] parts = record.extra() == null ? new String[0] : record.extra().split(";", 5);
         return parts.length == 5 ? parts : null;
@@ -106,6 +112,9 @@ public final class PlayerLoans extends Feature {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
+                }
+                if (args.length == 0 && Windows.show(this.plugin, sender, "lend", "")) {
+                    return; // 1.5.7
                 }
                 String action = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
                 switch (action) {

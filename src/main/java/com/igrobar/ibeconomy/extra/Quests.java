@@ -165,6 +165,7 @@ public final class Quests extends Feature {
         // 1.5.1: те же события считают достижения (и когда задания выключены) / achievements count the same events (even with quests off)
         this.plugin.extras().achievements().progress(uuid, type, detail, amount);
         this.plugin.extras().clanSystem().event(uuid, this.plugin.service().groupOf(uuid), type, amount); // 1.5.2: опыт клана / clan XP
+        this.plugin.extras().newbiePath().progress(uuid, type, detail, amount); // 1.5.7
         if (!this.enabled || amount <= 0) {
             return;
         }

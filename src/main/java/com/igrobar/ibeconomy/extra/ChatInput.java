@@ -17,8 +17,11 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * Amount typed in chat (/pay menu, /trade): the player's next message is not shown in chat but handed to an action.
  */
 public final class ChatInput implements Listener {
-    private record Wait(Consumer<String> action, long until) {
+    private record Wait(Consumer<String> action, long until, boolean dash) {
     }
+
+    /** Здесь тире — это ответ («пусто»), а не отмена. / Here a dash is an answer ("empty"), not a cancel. */
+    private static final java.util.Set<String> DASH = java.util.Set.of("ed-search-type", "cd-ask-line", "cd-ask-text", "cd-ask-prizes", "se-ask-name");
 
     private final IBEconomy plugin;
     private final Map<UUID, Wait> waiting = new ConcurrentHashMap<>();
@@ -29,7 +32,7 @@ public final class ChatInput implements Listener {
 
     /** Ждать ввод 60 секунд; действие выполняется в потоке игрока. / Wait 60 s; the action runs on the player's thread. */
     public void ask(Player player, String promptKey, Consumer<String> action, Object... placeholders) {
-        this.waiting.put(player.getUniqueId(), new Wait(action, System.currentTimeMillis() + 60_000L));
+        this.waiting.put(player.getUniqueId(), new Wait(action, System.currentTimeMillis() + 60_000L, DASH.contains(promptKey)));
         this.plugin.lang().send(player, promptKey, placeholders);
     }
 
@@ -42,7 +45,7 @@ public final class ChatInput implements Listener {
         event.setCancelled(true);
         String text = event.getMessage().trim();
         Player player = event.getPlayer();
-        if (text.equalsIgnoreCase("cancel") || text.equalsIgnoreCase("отмена") || text.equals("-")) {
+        if (text.equalsIgnoreCase("cancel") || text.equalsIgnoreCase("отмена") || text.equals("-") && !wait.dash()) {
             this.plugin.lang().send(player, "confirm-cancelled");
             return;
         }

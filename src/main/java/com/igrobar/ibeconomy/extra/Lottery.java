@@ -164,6 +164,9 @@ public final class Lottery extends Feature {
         return List.of(new BaseCommand(this.plugin, this.commandName("lottery"), this.commandAliases(List.of("lotto")), "ibeconomy.lottery") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
+                if (args.length == 0 && Windows.show(this.plugin, sender, "lottery", "")) {
+                    return; // 1.5.7
+                }
                 String action = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
                 if (action.equals("draw")) {
                     if (!sender.hasPermission("ibeconomy.lottery.admin")) {

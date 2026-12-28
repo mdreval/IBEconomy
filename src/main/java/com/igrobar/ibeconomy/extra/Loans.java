@@ -153,6 +153,9 @@ public final class Loans extends Feature {
         return List.of(new BaseCommand(this.plugin, this.commandName("loan"), this.commandAliases(List.of("credit")), "ibeconomy.loan") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
+                if (args.length == 0 && Windows.show(this.plugin, sender, "loan", "")) {
+                    return; // 1.5.7
+                }
                 String action = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
                 switch (action) {
                     case "take" -> this.take(sender, label, args);

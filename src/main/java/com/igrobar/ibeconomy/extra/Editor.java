@@ -32,6 +32,9 @@ public final class Editor {
     private final CollectionEditor collections;
     private final EditorUndo undo;
     private final PlacedEditor placed;
+    private final MapCopy copy;
+    private final SettingsSearch search;
+    private final MenuEditor menus;
 
     Editor(IBEconomy plugin) {
         this.plugin = plugin;
@@ -40,6 +43,9 @@ public final class Editor {
         this.collections = new CollectionEditor(plugin);
         this.undo = new EditorUndo(plugin);
         this.placed = new PlacedEditor(plugin, this);
+        this.copy = new MapCopy(plugin, this, this.placed);
+        this.search = new SettingsSearch(plugin, this, this.placed);
+        this.menus = new MenuEditor(plugin, this, this.placed);
     }
 
     EditorUndo undo() {
@@ -49,6 +55,11 @@ public final class Editor {
     /** /ibe editor undo */
     public void undo(Player player) {
         this.undo.undo(player);
+    }
+
+    /** /ibe editor redo */
+    public void redo(Player player) {
+        this.undo.redo(player);
     }
 
     PlacedEditor placed() {
@@ -79,7 +90,7 @@ public final class Editor {
     }
 
     /** Записать настройку и сказать об этом. / Write a setting and report it. */
-    private boolean write(Player player, String name, String rendered, String... path) {
+    boolean write(Player player, String name, String rendered, String... path) {
         try {
             ConfigEdit.set(this.file(name), rendered, path);
             this.plugin.getLogger().info("Editor: " + player.getName() + " set " + name + " " + String.join(".", path) + " = " + rendered);
@@ -119,6 +130,20 @@ public final class Editor {
         }
     }
 
+    /** 1.5.7: /ibe search <слово>. */
+    public void search(Player player, String query) {
+        if (query.isBlank()) {
+            this.search.ask(player);
+        } else {
+            this.search.search(player, query);
+        }
+    }
+
+    /** 1.5.7: /ibe editor resize — снова карточка того, чей размер меняют. / The card of the thing being resized again. */
+    public void resume(Player player) {
+        this.placed.resume(player);
+    }
+
     public void openRealty(Player player) {
         if (player.hasPermission(RealtyEditor.PERMISSION) && this.plugin.extras().realty().enabled()) {
             this.placed.realty.create(player);
@@ -154,10 +179,10 @@ public final class Editor {
         }
         if (player.hasPermission("ibeconomy.statues.admin")) {
             menu.set(30, Menu.item(Material.ARMOR_STAND, this.text(player, "ed-statues"), this.lines(player, "ed-statues-lore")), click -> this.statues(click.player(), 0));
-            menu.set(39, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-place-statue"), this.lines(player, "ed-place-statue-lore")), click -> this.placeStatue(click.player(), 0, ""));
+            menu.set(39, Menu.item(Material.PLAYER_HEAD, this.text(player, "ed-place-statue"), this.lines(player, "ed-place-statue-lore")), click -> this.placeStatue(click.player(), 0, this.firstMap(click.player())));
         }
         if (player.hasPermission("ibeconomy.holo")) {
-            menu.set(37, Menu.item(Material.OAK_SIGN, this.text(player, "ed-place-holo"), this.lines(player, "ed-place-holo-lore")), click -> this.placeHolo(click.player(), 0, ""));
+            menu.set(37, Menu.item(Material.OAK_SIGN, this.text(player, "ed-place-holo"), this.lines(player, "ed-place-holo-lore")), click -> this.placeHolo(click.player(), 0, this.firstMap(click.player())));
         }
         if (player.hasPermission("ibeconomy.trader.admin")) {
             menu.set(34, this.placed.item(player, Material.EMERALD, "ed-traders-placed"), click -> this.placed.traders(click.player(), 0));
@@ -174,6 +199,17 @@ public final class Editor {
         if (this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION)) {
             menu.set(31, Menu.item(Material.OAK_DOOR, this.text(player, "ed-realty"), this.lines(player, "ed-realty-lore")), click -> this.placed.realty.list(click.player(), 0));
             menu.set(40, this.placed.item(player, Material.LIME_BED, "ed-realty-new"), click -> this.placed.realty.create(click.player()));
+        }
+        if (player.hasPermission(SettingsSearch.PERMISSION)) {
+            menu.set(42, this.placed.item(player, Material.SPYGLASS, "ed-search"), click -> this.search.ask(click.player()));
+            menu.set(33, this.placed.item(player, Material.GOLDEN_HELMET, "ed-rewards"), click -> this.menus.rewards(click.player()));
+        }
+        if (player.hasPermission(MenuEditor.PERMISSION)) {
+            menu.set(29, this.placed.item(player, Material.KNOWLEDGE_BOOK, "ed-menus"), click -> this.menus.menus(click.player(), 0));
+        }
+        if (MapCopy.allowed(player)) {
+            // 1.5.7
+            menu.set(38, this.placed.item(player, Material.FILLED_MAP, "ed-copy"), click -> this.copy.open(click.player(), 0));
         }
         menu.set(53, Menu.item(Material.RECOVERY_COMPASS, this.text(player, "ed-near"), this.lines(player, "ed-near-lore")), click -> this.placed.near(click.player(), 0));
         // 1.5.5: окна-диалоги или сундуки / dialog windows or chests
@@ -411,17 +447,20 @@ public final class Editor {
 
     // ------------------------------------------------------------------ 1.5.6: place new ones
 
+    /** В хабе своих денег и топов нет — там сначала «весь сервер». / The hub has no money or tops of its own — "the whole server" comes first there. */
+    private String firstMap(Player player) {
+        var money = this.plugin.service().currencyManager().primary();
+        return this.plugin.noIncome(money, money.storageGroup(this.plugin.service().groupOfWorld(player.getWorld().getName()))) ? "all" : "";
+    }
+
     /** Кнопка карты: где стою → каждая карта → весь сервер (если можно). / The map button: here → every map → the whole server. */
     void mapPick(Player player, Menu menu, String map, boolean all, Consumer<String> open) {
-        this.mapPick(player, menu, map, all, "ed-place-map-lore", open);
+        this.mapPick(player, menu, map, all, all ? "ed-place-map-all-lore" : "ed-place-map-lore", open);
     }
 
     void mapPick(Player player, Menu menu, String map, boolean all, String lore, Consumer<String> open) {
-        List<String> maps = new ArrayList<>(List.of(""));
+        List<String> maps = new ArrayList<>(all ? List.of("", "all") : List.of(""));
         maps.addAll(this.plugin.extras().holograms().mapNames());
-        if (all) {
-            maps.add("all");
-        }
         int next = (maps.indexOf(map) + 1) % maps.size();
         int back = (Math.max(0, maps.indexOf(map)) + maps.size() - 1) % maps.size();
         menu.set(4, Menu.item(Material.MAP, this.text(player, "ed-map", "%map%", this.placeMap(player, map)), this.lines(player, lore)),
@@ -505,7 +544,7 @@ public final class Editor {
     }
 
     String placeMap(Player player, String map) {
-        if (map.isEmpty() || map.equals("all")) {
+        if (map.isEmpty() || map.equals("all") || this.plugin.service().groups().server(map)) {
             return this.text(player, map.isEmpty() ? "ed-place-map-here" : "ed-place-map-all");
         }
         String group = this.plugin.service().groups().resolve(map);
@@ -551,11 +590,11 @@ public final class Editor {
 
     private static final Object[][] HOLO_SHELVES = {
             {"money", Material.GOLD_BLOCK, List.of("top", "day", "week", "tops", "toprewards", "halloffame", "halloffame-server")},
-            {"play", Material.NETHERITE_SWORD, List.of("kills-top", "bounties", "online-top", "online-top-day", "online-top-week", "online-top-all", "awards")},
+            {"play", Material.NETHERITE_SWORD, List.of("kills-top", "kills-top-day", "kills-top-week", "kills-top-all", "bounties", "awards", "online-top", "online-top-day", "online-top-week", "online-top-all")},
             {"clans", Material.WHITE_BANNER, List.of("clans-top", "clans-money", "clans-kills", "clans-wins", "clan-wars", "clans-fame")},
             {"tasks", Material.WRITABLE_BOOK, List.of("daily", "quests", "quests-top", "pass", "contracts", "achievements")},
             {"mines", Material.IRON_PICKAXE, List.of("mine", "mine-level", "sawmill")},
-            {"shops", Material.EMERALD, List.of("shop", "shop-vip", "shop-legend", "shop-mixed", "shop-")},
+            {"shops", Material.EMERALD, List.of("shop", "ranks", "shop-vip", "shop-legend", "shop-mixed", "shop-")},
             {"trade", Material.ANVIL, List.of("auction", "auction-top", "liveauction", "market", "orders", "dmarket")},
             {"economy", Material.GOLD_INGOT, List.of("balance", "economy", "treasury", "exchange", "realty", "house", "goal", "eco-event")},
             {"casino", Material.GOLD_NUGGET, List.of("casino", "coinflip", "jackpot", "crash", "roulette", "lottery")},
@@ -563,9 +602,9 @@ public final class Editor {
             {"own", Material.NAME_TAG, List.of("custom")}};
 
     private static final Object[][] BUTTON_SHELVES = {
-            {"b-money", Material.GOLD_BLOCK, List.of("bank", "deposits", "pay", "exchange", "history", "account", "mapmoney", "insurance", "sell", "sellchest", "buyer")},
-            {"b-shops", Material.EMERALD, List.of("shop", "store", "ranks", "rankperks", "kits", "kit", "privat-shop", "stickers", "smith", "drinks", "realty")},
-            {"trade", Material.ANVIL, List.of("auction", "liveauction", "dmarket", "market", "orders", "findshop", "myshops", "mail")},
+            {"b-money", Material.GOLD_BLOCK, List.of("bank", "deposits", "pay", "exchange", "history", "account", "mapmoney", "insurance", "loan", "lend", "coins", "banknote", "payrequest", "promo", "sell", "sellchest", "buyer")},
+            {"b-shops", Material.EMERALD, List.of("shop", "store", "ranks", "rankperks", "kits", "kit", "privat-shop", "privats", "stickers", "smith", "drinks", "realty")},
+            {"trade", Material.ANVIL, List.of("auction", "liveauction", "dmarket", "market", "orders", "findshop", "myshops", "mail", "trade")},
             {"b-tops", Material.GOLDEN_HELMET, List.of("top", "tops", "topkills", "toponline", "clantop", "toprewards", "halloffame", "mystats")},
             {"tasks", Material.WRITABLE_BOOK, List.of("daily", "quests", "pass", "contracts", "achievements", "collections", "goals", "events", "boosters", "bounty", "referral", "vote")},
             {"b-jobs", Material.IRON_AXE, List.of("jobs", "job")},
@@ -628,6 +667,7 @@ public final class Editor {
                     menu.set(slot, pane, null);
                 }
             }
+            this.mapPick(player, menu, map.equals("all") ? "" : map, false, "ed-place-map-npc-lore", next -> this.placeHolo(player, at, next));
         } else {
             this.mapPick(player, menu, map, true, next -> this.placeHolo(player, at, next));
         }
@@ -640,8 +680,14 @@ public final class Editor {
         if (button) {
             buttons.forEach(one -> titles.merge(Actions.base(one.arg()) + ":" + holograms.actionTitle(one.arg(), language), 1, Integer::sum));
         }
+        String to = map.equals("all") ? "" : map; // у кнопки нет «всего сервера» / a button has no "whole server"
         this.shelves(player, menu, button ? buttonRows : holoRows, button ? at - first : at, (slot, stock) -> {
             boolean empty = stock.arg().isEmpty() && (stock.needs().equals("mine") || stock.needs().equals("goal"));
+            boolean single = !button && map.equals("all") && stock.oneMap(); // весь сервер выбран, а она про одну карту / the whole server is chosen, but it is about one map
+            Works.Fit fit = button ? Works.action(this.plugin, player, stock.arg(), to) : Works.Fit.YES;
+            boolean grey = single || fit != Works.Fit.YES;
+            String mapped = button && !to.isEmpty() ? Actions.withMap(stock.arg(), to) : null;
+            Holograms.Stock put = mapped == null ? stock : new Holograms.Stock(stock.template(), mapped, stock.needs(), stock.icon(), stock.wide(), stock.oneMap());
             List<String> lore = new ArrayList<>();
             String name;
             if (button) {
@@ -660,18 +706,24 @@ public final class Editor {
                     title += " · " + stock.arg().substring(stock.arg().indexOf(':') + 1); // два «Кузнеца» / two "Blacksmiths"
                 }
                 name = this.text(player, "ed-place-button-name", "%name%", title);
+                name = grey ? Text.color("&7") + Text.strip(name) : name;
                 lore.addAll(this.aboutAction(player, stock.arg()));
-                lore.addAll(this.lines(player, "ed-place-button-item", "%type%", stock.arg()));
+                lore.addAll(this.lines(player, "ed-place-button-item", "%type%", put.arg()));
+                if (mapped != null && !grey) {
+                    lore.addAll(this.lines(player, "ed-place-trader-map", "%map%", this.placeMap(player, to)));
+                }
             } else {
-                name = Text.color("&e") + holograms.templateName(player, stock.template()) + (stock.arg().isEmpty() ? "" : ": " + stock.arg());
+                name = Text.color(single ? "&7" : "&e") + holograms.templateName(player, stock.template()) + (stock.arg().isEmpty() ? "" : ": " + stock.arg());
                 boolean own = stock.needs().equals("text") || stock.needs().equals("time") || map.equals("all") && !stock.wide();
                 lore.addAll(this.about(player, "ed-place-holo-about", "%about%", holograms.stockAbout(player, stock.template())));
-                lore.addAll(this.lines(player, "ed-place-holo-item", "%map%", this.placeMap(player, own ? "" : map)));
+                if (!single) {
+                    lore.addAll(this.lines(player, "ed-place-holo-item", "%map%", this.placeMap(player, own ? "" : map)));
+                }
                 lore.addAll(this.lines(player, "ed-id", "%id%", stock.template()));
             }
-            lore.addAll(this.lines(player, empty ? "ed-place-empty" : "ed-place-click"));
-            menu.set(slot, Menu.item(stock.icon(), name, lore), click -> {
-                if (empty || !click.shift() || click.right()) {
+            lore.addAll(this.lines(player, single ? "ed-place-one-map" : empty ? "ed-place-empty" : fitKey(fit)));
+            menu.set(slot, Menu.item(grey ? Material.GRAY_DYE : stock.icon(), name, lore), click -> {
+                if (empty || grey || !click.shift() || click.right()) {
                     return;
                 }
                 if (stock.needs().equals("time")) {
@@ -679,7 +731,7 @@ public final class Editor {
                     return;
                 }
                 click.player().closeInventory();
-                holograms.place(click.player(), stock, map, "");
+                holograms.place(click.player(), put, map, "");
             });
         });
         menu.open(player);
@@ -702,7 +754,7 @@ public final class Editor {
         List<Row<String>> rows = rows(shelves);
         int at = Math.max(0, Math.min(page, rowPages(rows) - 1));
         Menu menu = this.list(player, this.text(player, "ed-place-trader"), at, rowPages(rows), next -> this.placeTrader(player, next, map), this::open);
-        this.mapPick(player, menu, map, false, next -> this.placeTrader(player, at, next));
+        this.mapPick(player, menu, map, false, "ed-place-map-npc-lore", next -> this.placeTrader(player, at, next));
         this.shelves(player, menu, rows, at, (slot, id) -> {
             String[] kind = traders.presetKind(id);
             List<Traders.Offer> offers = kind[0].equals("shop") ? traders.offersOf(id, true) : null;
@@ -722,15 +774,27 @@ public final class Editor {
                 lore.addAll(this.lines(player, "ed-place-trader-coins"));
             }
             lore.addAll(this.lines(player, "ed-id", "%id%", id));
-            lore.addAll(this.lines(player, "ed-place-click"));
-            menu.set(slot, Menu.item(icon == null || !icon.isItem() ? Material.VILLAGER_SPAWN_EGG : icon, traders.nameIn(id, true, player), lore), click -> {
-                if (click.shift() && !click.right()) {
+            Works.Fit fit = Works.preset(this.plugin, player, id, map);
+            lore.addAll(this.lines(player, fitKey(fit)));
+            boolean grey = fit != Works.Fit.YES;
+            String name = traders.nameIn(id, true, player);
+            menu.set(slot, Menu.item(grey ? Material.GRAY_DYE : icon == null || !icon.isItem() ? Material.VILLAGER_SPAWN_EGG : icon, grey ? Text.color("&7") + Text.strip(Text.color(name)) : name, lore), click -> {
+                if (!grey && click.shift() && !click.right()) {
                     click.player().closeInventory();
                     traders.place(click.player(), id, map);
                 }
             });
         });
         menu.open(player);
+    }
+
+    /** Подсказка внизу: ставится, нужна карта или работает только на самой карте. / The hint: can be placed, needs a map or works only on the map itself. */
+    private static String fitKey(Works.Fit fit) {
+        return switch (fit) {
+            case YES -> "ed-place-click";
+            case MAP -> "ed-place-fit-map";
+            case THERE -> "ed-place-fit-there";
+        };
     }
 
     /** Все топы для статуй: по валютам и клановые. / Every top for statues: by currency and of clans. */
@@ -741,17 +805,22 @@ public final class Editor {
                 new Shelf<>("s-clans", Material.WHITE_BANNER, statues.kinds().stream().filter(one -> one.startsWith("clans")).toList())));
         int at = Math.max(0, Math.min(page, rowPages(rows) - 1));
         Menu menu = this.list(player, this.text(player, "ed-place-statue"), at, rowPages(rows), next -> this.placeStatue(player, next, map), this::open);
-        this.mapPick(player, menu, map, false, next -> this.placeStatue(player, at, next));
+        this.mapPick(player, menu, map, true, next -> this.placeStatue(player, at, next));
         this.shelves(player, menu, rows, at, (slot, kind) -> {
             com.igrobar.ibeconomy.currency.Currency currency = kind.startsWith("clans") ? null : this.plugin.service().currencyManager().get(kind);
             String key = statueKey(kind);
             String money = currency == null ? "" : Text.strip(currency.name());
             List<String> lore = new ArrayList<>(this.about(player, key, "%currency%", money));
-            // у топа кланов по уровню карты нет: он общий / the clan level top has no map: it is shared
-            lore.addAll(this.lines(player, "ed-place-holo-item", "%map%", this.placeMap(player, kind.equals("clans") || currency == null && map.isEmpty() ? "all" : map)));
-            lore.addAll(this.lines(player, "ed-place-statue-click"));
-            menu.set(slot, Menu.item(this.statueIcon(kind), this.text(player, key + "-name", "%currency%", money), lore), click -> {
-                if (click.shift()) {
+            // у топа кланов по уровню и у рубинов карты нет: они общие / the clan level top and rubies have no map: they are shared
+            boolean whole = statues.whole(kind, map);
+            boolean homeless = statues.homeless(kind, map, player);
+            if (!homeless) {
+                lore.addAll(this.lines(player, "ed-place-holo-item", "%map%", this.placeMap(player, whole ? "all" : map)));
+            }
+            lore.addAll(this.lines(player, homeless ? "ed-place-no-money" : "ed-place-statue-click"));
+            String name = this.text(player, key + "-name", "%currency%", money);
+            menu.set(slot, Menu.item(homeless ? Material.GRAY_DYE : this.statueIcon(kind), homeless ? Text.color("&7") + Text.strip(name) : name, lore), click -> {
+                if (click.shift() && !homeless) {
                     click.player().closeInventory();
                     statues.place(click.player(), kind, kind.equals("clans") ? "" : map, click.right() ? "head" : "stand");
                 }
@@ -805,7 +874,7 @@ public final class Editor {
     }
 
     private List<String> statueLore(Player player, TopStatues.Statue statue) {
-        return this.lines(player, "ed-statue-lore", "%place%", String.valueOf(statue.place), "%what%", this.placeMap(player, statue.map.isBlank() && this.plugin.extras().statues().kind(statue).startsWith("clans") ? "all"
+        return this.lines(player, "ed-statue-lore", "%place%", String.valueOf(statue.place), "%what%", this.placeMap(player, this.plugin.extras().statues().whole(this.plugin.extras().statues().kind(statue), statue.map) ? "all"
                         : statue.map.isBlank() ? String.valueOf(this.plugin.service().groupOfWorld(statue.world)) : statue.map),
                 "%where%", statue.world + " " + (int) Math.floor(statue.x) + " " + (int) Math.floor(statue.y) + " " + (int) Math.floor(statue.z),
                 "%far%", this.far(player, distance(player, statue.world, statue.x, statue.y, statue.z)));
@@ -845,7 +914,27 @@ public final class Editor {
         }
         menu.set(18, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> this.placed.back(click.player(), who -> this.statues(who, page)));
         this.placed.undoButton(player, menu, 22, who -> this.statue(who, id, page));
+        String kind = statues.kind(statue);
+        boolean fixed = statues.whole(kind, "") && !kind.startsWith("clans:"); // рубины и уровень клана общие для всех карт / rubies and the clan level are shared by every map
+        menu.set(20, this.placed.item(player, Material.MAP, fixed ? "ed-map-whole" : "ed-ht-map", "%value%", this.placeMap(player, statues.whole(kind, statue.map) ? "all" : statue.map)),
+                fixed ? null : click -> this.nextMap(click, podium, statue, id, page));
         menu.open(player);
+    }
+
+    /** Карта топа у всего пьедестала. / The top's map for the whole podium. */
+    private void nextMap(Menu.Click click, List<TopStatues.Statue> podium, TopStatues.Statue statue, String id, int page) {
+        TopStatues statues = this.plugin.extras().statues();
+        if (statues.placed(id) == statue) {
+            boolean clans = statues.kind(statue).startsWith("clans");
+            List<String> maps = new ArrayList<>(clans ? List.of("all") : List.of("", "all"));
+            maps.addAll(this.plugin.extras().holograms().mapNames());
+            var groups = this.plugin.service().groups();
+            String now = statue.map.isBlank() ? clans ? "all" : "" : groups.server(statue.map) ? "all"
+                    : maps.stream().filter(one -> !one.isEmpty() && java.util.Objects.equals(groups.resolve(one), groups.resolve(statue.map))).findFirst().orElse("");
+            int at = maps.indexOf(now);
+            statues.setMap(click.player(), podium, podium.size() > 1 ? id.replaceFirst("-\\d+$", "") : id, maps.get((at + (click.right() ? maps.size() - 1 : 1)) % maps.size()));
+        }
+        this.statue(click.player(), id, page);
     }
 
     private void deleteStatues(Menu.Click click, List<TopStatues.Statue> gone, String name, int page) {
@@ -1576,6 +1665,7 @@ public final class Editor {
             case "win-screen" -> "FIREWORK_ROCKET";
             case "tops-menu" -> "FEATHER";
             case "quest-npcs" -> "WRITABLE_BOOK";
+            case "newbie-path" -> "FILLED_MAP";
             case "personal-storage" -> "ENDER_CHEST";
             case "smith" -> "ANVIL";
             case "announce" -> "BELL";

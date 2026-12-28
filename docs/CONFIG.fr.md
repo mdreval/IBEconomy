@@ -744,7 +744,10 @@ Réglages dans chaque carte (valeur anarchie / valeur survie) :
 | `types.<type>.size` | `5 / 7 / 11 / 15 / 71` | Largeur et longueur. |
 | `types.<type>.height` | anarchie `2 / 3 / 5 / 7 / 35`, survie `0` | `0` — toute la hauteur du monde. `N` — N blocs en haut et N en bas, voir plus haut. Nouvelle hauteur — seulement pour les nouvelles protections. |
 | `types.<type>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Vies au départ / après améliorations. |
-| `types.<type>.price` | `0`, netherite `20` | Prix dans `/privat shop`. `0` — non vendu. |
+| `types.<type>.price` | `500 / 1500 / 5000 / 15000`, netherite `20` | Prix dans `/privat shop`. `0` — non vendu. Nouveau serveur : fer, or, diamant, émeraude. Après une mise à jour : `0`. |
+| `shop.title / rows / frame / fill` | `"" / 3 / GRAY_STAINED_GLASS_PANE / ""` | Aspect de la fenêtre : titre, rangées (`0` : autant qu'il en faut), verre du cadre et du remplissage. Place d'un bloc : `types.<type>.slot`. |
+| `private-blocks.choose.title / frame / fill` | `"" / GRAY_STAINED_GLASS_PANE / ""` | Fenêtre du choix de la carte au hub : titre (vide : l'habituel), verre du cadre et du remplissage. Le `shop.frame` des cartes ne la change pas. |
+| `shop.group` | `""` | Les cartes avec le même mot sont sous un seul bouton au choix de la carte. Vide : automatique, `anarchy1`, `anarchy2` → anarchy. |
 | `types.<type>.repair-price` / `upgrade-price` | `500 / 5000` ... | Réparation par point / amélioration par niveau. |
 | `types.<type>.hidden` | — | `true` — le type est caché dès le départ. |
 | `types.<type>.source` | `""`, netherite `item` | D'où vient le bloc : `any` — fabriqué aussi, `item` — seulement acheté ou donné ; vide — comme `source` de la carte. |
@@ -937,7 +940,7 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 | `quests.currency` | `""` | Monnaie des récompenses ; `""` — la principale. |
 | `quests.daily-count` / `weekly-count` | `3` / `2` | Quêtes par jour · par semaine. |
 | `quests.pool.<id>.period` | `daily` | `daily` ou `weekly`. |
-| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`; 1.5.7: `chop`, `auction-lot`, `helper`, `job-join`, `clan-join`, `privat-place`, `shop-buy`, `kit`, `menu`, `bank`, `pay`, `order`, `realty`, `map-visit`. |
 | `quests.pool.<id>.filter` | `""` | Matériau, monstre, caisse ou jeu (une partie du nom suffit : `DIAMOND`). |
 | `quests.pool.<id>.target` | — | Combien il en faut. |
 | `quests.pool.<id>.name` / `icon` | — | Nom (`{t:clé}` marche) · icône. |
@@ -1000,6 +1003,7 @@ Aussi : `treasury.collect.auction` (`true`) — taxe et frais vont au trésor de
 | `menu.home-menu` | `hub` | Votre menu « principal » de `menus/` (fichier sans `.yml`) pour les cartes sans menu propre (`hand-item: true`). `hub` — le menu du hub (par défaut), `""` — le menu d'économie |
 | `menu.one-world-preview` | `true` | Nouveau serveur avec un seul monde, cartes non réglées : les menus, boutiques, kits, stockage et forgeron des cartes Anarchie et Survie s'ouvrent pour voir, et le chat dit quoi régler. S'éteint tout seul quand votre monde est dans `maps` d'un menu de carte. `false` — ne jamais ouvrir |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Monde pour `[action] hub` s'il n'y a pas de commande `/hub` (casse ignorée). `hub-use-command: false` — toujours vers ce monde. 1.4.5. |
+| `menu.windows` | `true` | 1.5.7 : `/termdeposit`, `/exchange`, `/loan`, `/lottery` et d'autres sans mots ouvrent une [fenêtre à boutons](GUIDE.fr.md#windows). `false` — réponse dans le chat comme avant. Les commandes avec des mots marchent toujours |
 | `menu.dialog-screens` | `true` | Fenêtres aussi pour les fonctions (1.21.6+) : banque, dépôts, change, loterie, assurance, primes, comptes partagés, objectifs, récompense quotidienne, top. `false` — anciens coffres et chat. |
 | `menu.clan-dialogs` | `true` | Clans : montants, nom, tag et description se saisissent dans une fenêtre (1.21.6+). `false` — dans le chat. Les menus du clan sont toujours des coffres. |
 | `menu.extra-lines` | `[]` | Vos lignes sous le solde (couleurs `&`, PlaceholderAPI). |
@@ -1261,6 +1265,8 @@ Chaque fichier commence par une explication et des exemples en anglais et en rus
 | `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | onglets ; cartes masquées |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top` : chaque cas à part |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | demandes par jour, paie = prix `/sell` × ceci, bonus par niveau, %, confiance par niveau |
+| `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Le parcours du débutant : activé, commande, conseil dans le hub, secondes après l'arrivée, fréquence des rappels, si l'on peut passer des étapes. [→](GUIDE.fr.md#newbie-path) |
+| `game/newbie-path.yml` | `paths.<map>` |  | Parcours d'une carte : cartes, étapes (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) et le grand prix `finish` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | kit du clan : fréquence, heures dans le clan avant, objets par niveau |
 
 <!-- /1.5.4 -->

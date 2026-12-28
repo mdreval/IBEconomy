@@ -66,7 +66,7 @@ public final class Subscriptions extends Feature {
         return plans;
     }
 
-    private long nextTime(UUID uuid, Plan plan) {
+    long nextTime(UUID uuid, Plan plan) {
         return this.next.computeIfAbsent(uuid + ":" + plan.id(), key -> {
             String value = this.data(uuid, "sub:" + plan.id());
             if (value == null) {
@@ -212,6 +212,9 @@ public final class Subscriptions extends Feature {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
+                }
+                if (args.length == 0 && Windows.show(this.plugin, player, "subscriptions", "")) {
+                    return; // 1.5.7
                 }
                 // 1.4.3: итоговая сумма игрока — плейсхолдеры читаем в его потоке; не подставился — только базовая сумма
                 // 1.4.3: the player's total — placeholders on the player's thread; not resolved — the base amount only

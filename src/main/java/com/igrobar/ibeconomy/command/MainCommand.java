@@ -143,16 +143,28 @@ public final class MainCommand extends BaseCommand {
                     this.send(sender, "language-usage", "%label%", label);
                 }
             }
+            case "search", "find" -> {
+                // 1.5.7: поиск по настройкам / settings search
+                if (sender instanceof Player player) {
+                    this.plugin.extras().editor().search(player, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
+                } else {
+                    this.send(sender, "players-only");
+                }
+            }
             case "editor", "edit", "setup", "wizard" -> {
                 // 1.5.0: правка цен, наборов и функций мышкой; мастер первой настройки / the in-game editor; the setup wizard
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                 } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("undo")) {
                     this.plugin.extras().editor().undo(player); // 1.5.6: кнопка «Вернуть» в чате / the undo button in the chat
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("redo")) {
+                    this.plugin.extras().editor().redo(player); // 1.5.7: снова сделать отменённое / do the undone again
                 } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("mine")) {
                     this.plugin.extras().editor().openMine(player); // 1.5.6: кнопки в чате после двух углов / chat buttons after two corners
                 } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("realty")) {
                     this.plugin.extras().editor().openRealty(player);
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("resize")) {
+                    this.plugin.extras().editor().resume(player); // 1.5.7: новые углы отмечены / the new corners are marked
                 } else if (action.startsWith("edit")) {
                     this.plugin.extras().editor().open(player);
                 } else {
@@ -687,7 +699,7 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "network", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "setup", "language", "doctor", "report");
+            return List.of("help", "reload", "info", "network", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "search", "setup", "language", "doctor", "report");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));

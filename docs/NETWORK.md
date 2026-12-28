@@ -8,6 +8,9 @@ For version 1.5.2 and newer. You need it when your maps are on **different** ser
 
 **Contents:** [1. How it works](#how) · [2. What you need](#need) · [3. The MySQL database](#mysql) · [4. Moving old data](#move) · [5. config.yml on every server](#config) · [6. Files that must match](#files) · [7. Start and check](#check) · [8. The hub on its own server](#hub) · [9. What is shared and what isn't](#shared) · [10. Safety](#safety) · [11. Redis](#redis) · [12. Errors](#errors) · [13. Questions](#faq)
 
+> [!TIP]
+> **1.5.7.** Several identical hubs: everything placed in one appears in another with one click, on another server too — [step by step](GUIDE.md#editor-copy)
+
 <a id="how"></a>
 ## 1. How it works
 

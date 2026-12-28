@@ -290,6 +290,7 @@ public final class Jobs extends Feature implements Listener {
         work.active = true;
         this.plugin.tasks().async(() -> this.count(job.id(), 1));
         this.save(player.getUniqueId());
+        this.did(player.getUniqueId(), "job-join", job.id());
         this.send(player, "job-joined", "%job%", this.text(job.name(), player), "%level%", String.valueOf(work.level));
         CustomMenus.playSound(player, "ENTITY_VILLAGER_YES");
     }

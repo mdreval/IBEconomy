@@ -213,7 +213,7 @@ cases:
     icon: BARREL
     effect: sparkle
     animation: spin
-    key: false
+    key: true   # 1.5.7: раз в сутки бесплатно, ещё раз — ключом / free once a day, once more — with a key
     price: 0
     free-every-hours: 24
     maps: {}   # свои призы карт / a map's own prizes: /ibcase template map daily here copy

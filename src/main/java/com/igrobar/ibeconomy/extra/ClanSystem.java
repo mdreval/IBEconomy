@@ -815,6 +815,7 @@ public final class ClanSystem extends Feature implements Listener {
             if (this.yml.getBoolean("create.announce", true)) {
                 this.sayMap(null, "cl-created-all", "%player%", player.getName(), "%clan%", name, "%tag%", this.tag(clan));
             } else {
+                this.did(player.getUniqueId(), "clan-join", name);
                 this.send(player, "cl-created", "%clan%", name, "%tag%", this.tag(clan));
             }
         }
@@ -876,6 +877,7 @@ public final class ClanSystem extends Feature implements Listener {
             }
             this.forgetRequests(uuid, clanId);
             this.log(clanId, "join", name, "", "", "");
+            this.did(uuid, "clan-join", done.name);
             this.tellClan(done, "cl-joined", "%player%", name, "%clan%", done.name);
             Player newcomer = Bukkit.getPlayer(uuid);
             if (newcomer != null && !done.rules.isBlank()) {

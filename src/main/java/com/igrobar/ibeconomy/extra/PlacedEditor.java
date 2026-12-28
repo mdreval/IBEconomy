@@ -146,15 +146,25 @@ final class PlacedEditor {
         }
     }
 
+    /** Левый клик — шаг назад, правый — шаг вперёд. / Left click — a step back, right click — a step forward. */
     void undoButton(Player player, Menu menu, int slot, Consumer<Player> again) {
         List<EditorUndo.Step> steps = this.editor.undo().last(player);
+        List<EditorUndo.Step> next = this.editor.undo().next(player);
         List<String> lore = new ArrayList<>();
         for (int i = 0; i < steps.size() && i < 5; i++) {
             lore.add(Text.color(i == 0 ? "&f▸ " : "&8   ") + Text.strip(this.editor.undo().title(player, steps.get(i))));
         }
-        lore.addAll(this.lines(player, steps.isEmpty() ? "ed-undo-none" : "ed-undo-lore"));
-        menu.set(slot, Menu.item(steps.isEmpty() ? Material.GRAY_DYE : Material.CLOCK, this.text(player, "ed-undo"), lore), steps.isEmpty() ? null : click -> {
-            this.editor.undo().undo(click.player());
+        if (!next.isEmpty()) {
+            lore.addAll(this.lines(player, "ed-redo-next", "%what%", Text.strip(this.editor.undo().title(player, next.get(0))), "%count%", String.valueOf(next.size())));
+        }
+        boolean none = steps.isEmpty() && next.isEmpty();
+        lore.addAll(this.lines(player, none ? "ed-undo-none" : "ed-undo-lore"));
+        menu.set(slot, Menu.item(none ? Material.GRAY_DYE : Material.CLOCK, this.text(player, "ed-undo"), lore), none ? null : click -> {
+            if (click.right()) {
+                this.editor.undo().redo(click.player());
+            } else {
+                this.editor.undo().undo(click.player());
+            }
             again.accept(click.player());
         });
     }
@@ -170,7 +180,7 @@ final class PlacedEditor {
     record Option(String value, Material icon, String name, List<String> lore) {
     }
 
-    private void pick(Player player, String title, List<Option> all, String now, int page, Consumer<String> chosen, Consumer<Player> back) {
+    void pick(Player player, String title, List<Option> all, String now, int page, Consumer<String> chosen, Consumer<Player> back) {
         int at = Editor.page(page, all.size());
         Menu menu = this.editor.list(player, title, at, Editor.pages(all.size()), next -> this.pick(player, title, all, now, next, chosen, back), back);
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
@@ -184,9 +194,90 @@ final class PlacedEditor {
         menu.open(player);
     }
 
+    /** Карта в списке выбора: что пишется в файл и как называется. / A map of the picker: what is written to the file and how it is called. */
+    private record MapChoice(String value, String name, Material icon) {
+    }
+
+    /** Карты сервера: группы из world-groups и миры, которых нет ни в одной. / The server's maps: the groups of world-groups and the worlds that are in none. */
+    private List<MapChoice> mapChoices(Player player) {
+        var groups = this.plugin.service().groups();
+        CustomMenus custom = this.plugin.extras().customMenus();
+        List<MapChoice> all = new ArrayList<>();
+        for (String group : groups.asMap().keySet()) {
+            if (!group.equalsIgnoreCase(com.igrobar.ibeconomy.config.WorldGroups.DEFAULT_GROUP)) {
+                String name = MapPick.shortName(group);
+                all.add(new MapChoice(group.equalsIgnoreCase(groups.resolve(name)) ? name : group, Text.strip(Text.color(this.plugin.groupDisplayName(group, player))), custom.mapIcon(name, Material.GRASS_BLOCK)));
+            }
+        }
+        for (World world : Bukkit.getWorlds()) {
+            if (groups.asMap().values().stream().noneMatch(list -> list.stream().anyMatch(world.getName()::equalsIgnoreCase))) {
+                all.add(new MapChoice(world.getName(), world.getName(), world.getEnvironment() == World.Environment.NETHER ? Material.NETHERRACK
+                        : world.getEnvironment() == World.Environment.THE_END ? Material.END_STONE : Material.DIRT));
+            }
+        }
+        return all;
+    }
+
+    private boolean sameMap(String one, String two) {
+        var groups = this.plugin.service().groups();
+        String first = groups.resolve(one);
+        return one.equalsIgnoreCase(two) || first != null && first.equalsIgnoreCase(groups.resolve(two));
+    }
+
+    /**
+     * 1.5.7: карты кликом: есть в списке — убрать, нет — добавить. help — строки подсказки; own — можно ли написать свой вариант в чат; skip — какие не показывать.
+     * 1.5.7: maps by a click: in the list — remove, not in it — add. help — the hint; own — whether an own value may be typed in the chat; skip — the ones not shown.
+     */
+    void maps(Player player, String title, List<String> now, List<String> help, boolean own, java.util.function.Predicate<String> skip, int page, java.util.function.BiConsumer<Player, List<String>> save, Consumer<Player> back) {
+        List<MapChoice> all = new ArrayList<>(this.mapChoices(player));
+        all.removeIf(one -> skip.test(one.value()));
+        for (String value : now) {
+            if (all.stream().noneMatch(one -> this.sameMap(one.value(), value))) {
+                all.add(new MapChoice(value, value, Material.PAPER)); // вписано руками / typed by hand
+            }
+        }
+        int count = all.size() + (own ? 1 : 0);
+        int at = Editor.page(page, count);
+        Menu menu = this.editor.list(player, title, at, Editor.pages(count), next -> this.maps(player, title, now, help, own, skip, next, save, back), back);
+        this.undoButton(player, menu, 5, back);
+        menu.set(4, Menu.item(Material.BOOK, this.text(player, "ed-maps-help"), help), null);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < count; i++) {
+            int index = at * Auction.INNER.length + i;
+            if (index == all.size()) {
+                menu.set(Auction.INNER[i], this.item(player, Material.LIME_DYE, "ed-maps-own"), click -> this.editor.ask(click.player(), "cd-ask-map", typed -> {
+                    List<String> next = new ArrayList<>(now);
+                    if (next.stream().noneMatch(typed.strip()::equalsIgnoreCase)) {
+                        next.add(typed.strip());
+                    }
+                    save.accept(player, next);
+                }, "%name%", title));
+                break;
+            }
+            MapChoice one = all.get(index);
+            boolean on = now.stream().anyMatch(value -> this.sameMap(one.value(), value));
+            List<String> lore = new ArrayList<>(List.of(Text.color("&8") + one.value()));
+            lore.addAll(this.lines(player, on ? "ed-maps-on" : "ed-maps-off"));
+            ItemStack icon = Menu.item(one.icon(), Text.color(on ? "&a✔ " : "&7") + one.name(), lore);
+            menu.set(Auction.INNER[i], on ? Menu.glow(icon) : icon, click -> {
+                List<String> next = new ArrayList<>(now);
+                if (on) {
+                    next.removeIf(value -> this.sameMap(one.value(), value));
+                } else {
+                    next.add(one.value());
+                }
+                save.accept(click.player(), next);
+            });
+        }
+        menu.open(player);
+    }
+
     /** Все действия кнопок с описаниями. / Every button action with its description. */
-    private void actions(Player player, String now, Consumer<String> chosen, Consumer<Player> back) {
-        List<Option> all = new ArrayList<>();
+    void actions(Player player, String now, Consumer<String> chosen, Consumer<Player> back) {
+        this.actions(player, now, List.of(), chosen, back);
+    }
+
+    void actions(Player player, String now, List<Option> first, Consumer<String> chosen, Consumer<Player> back) {
+        List<Option> all = new ArrayList<>(first);
         String language = this.plugin.lang().languageOf(player);
         for (Holograms.Stock stock : this.plugin.extras().holograms().stock(true)) {
             if (all.stream().noneMatch(one -> one.value().equals(stock.arg()))) {
@@ -1040,6 +1131,13 @@ final class PlacedEditor {
             });
         }
         this.teleport(player, menu, 30, mine.world, who -> this.visitBeside(who, mine.world, new int[] {mine.minX, mine.minY, mine.minZ}, new int[] {mine.maxX, mine.maxY, mine.maxZ}, mine.maxY + 1));
+        this.sizeButton(player, menu, 31, name, mine.world, new int[] {mine.minX, mine.minY, mine.minZ}, new int[] {mine.maxX, mine.maxY, mine.maxZ},
+                mine.copy ? "ed-size-note-copy" : "ed-size-note-mine", again, (who, box) -> {
+                    if (mines.mine(name) == mine) {
+                        mines.resize(who, mine, box[0], box[1]);
+                        this.plugin.audit(who.getName() + " resized the mine " + name + " to " + size(box[0], box[1]));
+                    }
+                });
         menu.set(32, this.item(player, Material.LAVA_BUCKET, "ed-mine-delete"), click -> {
             if (click.shift() && mines.mine(name) == mine) {
                 this.plugin.lang().send(click.player(), "mine-deleted", "%mine%", name);
@@ -1107,7 +1205,7 @@ final class PlacedEditor {
         menu.set(13, Menu.item(Material.NAME_TAG, this.text(player, "ed-zone-holo"), lore), click -> {
             if (click.shift() && (!click.right() || other != null)) {
                 click.player().closeInventory();
-                holograms.place(click.player(), new Holograms.Stock(click.right() ? other : template, arg, arg.isEmpty() ? "none" : "mine", Material.NAME_TAG, false), "", "");
+                holograms.place(click.player(), new Holograms.Stock(click.right() ? other : template, arg, arg.isEmpty() ? "none" : "mine", Material.NAME_TAG, false, false), "", "");
             }
         });
     }
@@ -1134,6 +1232,18 @@ final class PlacedEditor {
             if (world != null) {
                 zones.scan(click.player(), forest.name, world, forest.min, forest.max);
             }
+        });
+        this.sizeButton(player, menu, 31, name, forest.world, forest.min, forest.max, "ed-size-note-forest", who -> this.forest(who, name, page), (who, box) -> {
+            World world = Bukkit.getWorld(forest.world);
+            if (world == null || zones.forest(name) != forest) {
+                return;
+            }
+            if ((long) (box[1][0] - box[0][0] + 1) * (box[1][1] - box[0][1] + 1) * (box[1][2] - box[0][2] + 1) > Mines.MAX_VOLUME) {
+                this.plugin.lang().send(who, "mine-too-big", "%max%", String.valueOf(Mines.MAX_VOLUME));
+                return;
+            }
+            zones.resize(who, forest, world, box[0], box[1]);
+            this.plugin.audit(who.getName() + " resized the sawmill " + name + " to " + size(box[0], box[1]));
         });
         menu.set(24, this.item(player, Material.LAVA_BUCKET, "ed-forest-delete"), click -> {
             if (click.shift() && zones.forest(name) == forest) {
@@ -1186,6 +1296,66 @@ final class PlacedEditor {
             });
         }
         menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ 1.5.7: size
+
+    /** Что изменяют: имя и карточка, куда вернуться после топорика. / What is being resized: its name and the card to come back to after the axe. */
+    private record Resizing(String name, Consumer<Player> card, long until) {
+    }
+
+    private final Map<java.util.UUID, Resizing> resizing = new java.util.concurrent.ConcurrentHashMap<>();
+
+    String resizing(Player player) {
+        Resizing now = this.resizing.get(player.getUniqueId());
+        return now == null || now.until() < System.currentTimeMillis() ? null : now.name(); // забыли про топорик — через 10 минут он снова обычный / forgotten — an ordinary axe again in 10 minutes
+    }
+
+    /** Кнопка в чате после топорика: снова та же карточка. / The chat button after the axe: the same card again. */
+    void resume(Player player) {
+        Resizing now = this.resizing.get(player.getUniqueId());
+        if (now != null) {
+            now.card().accept(player);
+        }
+    }
+
+    static String size(int[] min, int[] max) {
+        return (max[0] - min[0] + 1) + "×" + (max[1] - min[1] + 1) + "×" + (max[2] - min[2] + 1);
+    }
+
+    /** «Изменить размер»: отметили топориком новые углы — Shift+клик ставит их. / "Change the size": mark new corners with the axe, Shift+click applies them. */
+    void sizeButton(Player player, Menu menu, int slot, String name, String world, int[] min, int[] max, String note, Consumer<Player> again,
+                    java.util.function.BiConsumer<Player, int[][]> apply) {
+        Mines mines = this.plugin.extras().mines();
+        org.bukkit.Location[] marked = mines.marked(player);
+        List<String> lore = new ArrayList<>(this.lines(player, "ed-size-now", "%size%", size(min, max)));
+        if (marked == null || !marked[0].getWorld().getName().equals(world)) {
+            lore.addAll(this.lines(player, "ed-size-mark", "%world%", world));
+            menu.set(slot, Menu.item(Material.SPYGLASS, this.text(player, "ed-size"), lore), click -> {
+                this.resizing.put(click.player().getUniqueId(), new Resizing(name, again, System.currentTimeMillis() + 600_000L));
+                mines.unmark(click.player());
+                click.player().closeInventory();
+                mines.giveWand(click.player());
+                this.plugin.lang().send(click.player(), "ed-size-how", "%name%", name);
+            });
+            return;
+        }
+        int[] low = {Math.min(marked[0].getBlockX(), marked[1].getBlockX()), Math.min(marked[0].getBlockY(), marked[1].getBlockY()), Math.min(marked[0].getBlockZ(), marked[1].getBlockZ())};
+        int[] high = {Math.max(marked[0].getBlockX(), marked[1].getBlockX()), Math.max(marked[0].getBlockY(), marked[1].getBlockY()), Math.max(marked[0].getBlockZ(), marked[1].getBlockZ())};
+        lore.addAll(this.lines(player, "ed-size-new", "%size%", size(low, high)));
+        lore.addAll(this.lines(player, note));
+        lore.addAll(this.lines(player, "ed-size-click"));
+        menu.set(slot, Menu.glow(Menu.item(Material.SPYGLASS, this.text(player, "ed-size"), lore)), click -> {
+            if (click.right()) {
+                mines.unmark(click.player()); // отметить заново / mark again
+                again.accept(click.player());
+            } else if (click.shift()) {
+                this.resizing.remove(click.player().getUniqueId());
+                mines.unmark(click.player());
+                click.player().closeInventory();
+                apply.accept(click.player(), new int[][] {low, high});
+            }
+        });
     }
 
     /** Встать рядом с зоной, лицом к ней. / Stand beside a zone, facing it. */

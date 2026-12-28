@@ -61,6 +61,11 @@ public final class PromoCodes extends Feature {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length < 1 && this.plugin.extras().windows().on()) {
+                    // 1.5.7: спросить код, а не показывать, как пишется команда / ask for the code instead of showing the command
+                    this.plugin.extras().chatInput().ask(player, "ww-ask-promo", text -> this.run(player, label, new String[] {text.trim()}));
+                    return;
+                }
                 if (args.length < 1) {
                     this.send(sender, "promo-usage", "%label%", label);
                     return;

@@ -936,6 +936,13 @@ public final class Holograms extends Feature implements Listener {
                 && !all.replace("{stats:kills", "").replace("{stats:online", "").contains("{stats:") && !all.contains("{treasury}") && !all.contains("{earned-today}");
     }
 
+    /** 1.5.7: показывает данные только одной карты, для всего сервера не годится. / Shows one map's data only, no good for the whole server. */
+    static boolean oneMap(Tpl tpl) {
+        String all = tpl.pages().toString();
+        return !serverWide(tpl) && !tpl.id().equals("shop") && (tpl.needs().equals("map") || all.contains("map}") || all.contains("{rows:") || all.contains("{stats:")
+                || all.contains("{prizes:") || all.contains("{treasury}") || all.contains("{earned-today}") || all.contains("{total}") || all.contains("{richest}"));
+    }
+
     String sourceName(Holo holo) {
         Currency currency = this.currencyOf(holo);
         if (!currency.perWorldGroup()) {
@@ -1732,7 +1739,7 @@ public final class Holograms extends Feature implements Listener {
             // кнопка магазина с именем показывает его название (и карту, если указана) / a named shop button shows its name (and map)
             return this.plugin.extras().shop().holoTitle(action.substring(action.indexOf(':') + 1).split(":")[0], language) + this.mapSuffix(action);
         }
-        if (action != null && java.util.Set.of("auction", "dmarket", "quests", "pass", "market", "orders", "achievements", "collections", "contracts").contains(Actions.base(action)) && action.contains(":")) {
+        if (action != null && java.util.Set.of("auction", "dmarket", "quests", "pass", "market", "orders", "achievements", "collections", "contracts", "privat-shop", "lottery").contains(Actions.base(action)) && action.contains(":")) {
             // auction:anarchy → «Аукцион · Анархия» / "Auction · Anarchy"
             String group = this.plugin.service().groups().resolve(action.substring(action.indexOf(':') + 1).trim());
             if (group != null) {
@@ -3006,9 +3013,60 @@ public final class Holograms extends Feature implements Listener {
         return section;
     }
 
+    // ------------------------------------------------------------------ 1.5.7: copying a map
+
+    /** Все голограммы мира — в раздел файла копии. / Every hologram of a world into a section of the copy file. */
+    void copyOut(String world, ConfigurationSection into) {
+        List<Holo> list;
+        synchronized (this.holos) {
+            list = this.holos.values().stream().filter(holo -> !holo.managed && holo.location.getWorld().getName().equals(world)).toList();
+        }
+        list.forEach(holo -> write(into.createSection(holo.name), holo));
+    }
+
+    /** Поставить голограмму из копии: имя новой; "" — такая здесь уже стоит; null — нет такого шаблона. / Place a hologram of a copy: its new name; "" — it stands here already; null — no such template. */
+    String copyIn(String name, ConfigurationSection section, World world) {
+        Holo holo = this.read(name, section, world);
+        if (!this.hasTemplate(holo.template)) {
+            return null;
+        }
+        synchronized (this.holos) {
+            if (this.holos.values().stream().anyMatch(one -> !one.managed && one.template.equals(holo.template) && one.arg.equals(holo.arg)
+                    && one.location.getWorld() == world && one.location.distanceSquared(holo.location) < 0.04)) {
+                return "";
+            }
+        }
+        holo.name = this.placed(name.toLowerCase(Locale.ROOT)) == null ? name : this.freeName(name.replaceFirst("-\\d+$", ""));
+        synchronized (this.holos) {
+            this.holos.put(holo.id(), holo);
+        }
+        return holo.name;
+    }
+
+    /** Убрать голограммы, поставленные копией; пустой список — только записать файл. / Remove the holograms a copy placed; an empty list — only write the file. */
+    void copyDone(java.util.Collection<String> gone) {
+        for (String name : gone) {
+            Holo now = this.placed(name.toLowerCase(Locale.ROOT));
+            if (now != null) {
+                this.remove(now);
+                synchronized (this.holos) {
+                    this.holos.remove(now.id());
+                }
+            }
+        }
+        this.save();
+    }
+
     /** before = null — голограммы не было. / before = null — there was no hologram. */
     private void remember(CommandSender who, String what, String name, ConfigurationSection before) {
-        this.plugin.extras().editor().undo().push(who, what, "holo", name, () -> {
+        this.plugin.extras().editor().undo().push(who, what, "holo", name, this.back(what, name, before), () -> {
+            Holo present = this.placed(name.toLowerCase(Locale.ROOT));
+            return this.back("edit", name, present == null ? null : snapshot(present));
+        });
+    }
+
+    private java.util.function.Supplier<String> back(String what, String name, ConfigurationSection before) {
+        return () -> {
             Holo now = this.placed(name.toLowerCase(Locale.ROOT));
             if (before == null) {
                 if (now != null) {
@@ -3027,7 +3085,7 @@ public final class Holograms extends Feature implements Listener {
             }
             this.changed(this.read(as, before, world));
             return as;
-        });
+        };
     }
 
     /** 1.5.6: одна настройка из редактора; false — значение не подошло, причина уже в чате. / One setting from the editor; false — a bad value, the reason is in the chat. */
@@ -3105,7 +3163,7 @@ public final class Holograms extends Feature implements Listener {
     }
 
     /** 1.5.6: что можно поставить из редактора: шаблон и его значение (шахта, цель, действие кнопки). / What the editor can place: a template and its value. */
-    record Stock(String template, String arg, String needs, Material icon, boolean wide) {
+    record Stock(String template, String arg, String needs, Material icon, boolean wide, boolean oneMap) {
     }
 
     /** buttons — кнопки, иначе голограммы; надписи торговцев ставятся сами. / buttons — the buttons, else holograms; trader labels place themselves. */
@@ -3123,7 +3181,7 @@ public final class Holograms extends Feature implements Listener {
                 java.util.Set<String> seen = new java.util.LinkedHashSet<>(Actions.complete(this.plugin));
                 for (String action : seen) {
                     if (!action.endsWith(":") && !action.equals("helper")) {
-                        list.add(new Stock(tpl.id(), action, "action", Material.OAK_BUTTON, false));
+                        list.add(new Stock(tpl.id(), action, "action", Material.OAK_BUTTON, false, false));
                     }
                 }
                 continue;
@@ -3132,7 +3190,7 @@ public final class Holograms extends Feature implements Listener {
             icon = icon == null || !icon.isItem() || icon.isAir() ? Material.NAME_TAG : icon;
             List<String> values = tpl.needs().equals("mine") || tpl.needs().equals("goal") ? this.argOptions(tpl.needs()) : List.of("");
             for (String value : values.isEmpty() ? List.of("") : values) {
-                list.add(new Stock(tpl.id(), value, tpl.needs(), icon, serverWide(tpl)));
+                list.add(new Stock(tpl.id(), value, tpl.needs(), icon, serverWide(tpl), oneMap(tpl)));
             }
         }
         return list;

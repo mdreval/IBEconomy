@@ -40,6 +40,11 @@ public final class Referrals extends Feature {
         return true;
     }
 
+    /** Уже сказал, кто его пригласил. / Has already told who invited them. */
+    boolean told(UUID uuid) {
+        return this.data(uuid, KEY) != null;
+    }
+
     int invites(UUID referrer, boolean paidOnly) {
         int count = 0;
         try {
@@ -63,6 +68,9 @@ public final class Referrals extends Feature {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
+                }
+                if (args.length == 0 && Windows.show(this.plugin, player, "referral", "")) {
+                    return; // 1.5.7
                 }
                 if (args.length < 1) {
                     this.async(() -> feature.info(player, label));

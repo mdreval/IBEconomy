@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -35,6 +36,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -77,7 +79,7 @@ public final class PrivateBlocks extends Feature implements Listener {
     record Type(String id, Material material, String name, int size, int height, int durability, int maxDurability,
                 BigDecimal price, BigDecimal repairPrice, BigDecimal upgradePrice, boolean hidden, String source, String currency) {
         int half() {
-            return Math.max(0, (this.size - 1) / 2);
+            return PrivateBlocks.half(this.size);
         }
     }
 
@@ -213,6 +215,23 @@ public final class PrivateBlocks extends Feature implements Listener {
 
     static String regionId(int x, int y, int z) {
         return REGION_PREFIX + x + "_" + y + "_" + z;
+    }
+
+    /** 1.5.7: сколько приватов этого вида стоит на карте. / How many privates of this type stand on the map. */
+    int standing(String map, String type) {
+        int count = 0;
+        for (Privat privat : this.privats.values()) {
+            Profile profile = privat.type.equalsIgnoreCase(type) ? this.profile(privat.world) : null;
+            if (profile != null && profile.name().equalsIgnoreCase(map)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Сколько блоков от блока привата в каждую сторону. / How many blocks from the private block in every direction. */
+    static int half(int size) {
+        return Math.max(0, (size - 1) / 2);
     }
 
     static String extra(int x, int y, int z, int max, long shieldNext, boolean hidden, int half, int minY, int maxY) {
@@ -883,6 +902,7 @@ public final class PrivateBlocks extends Feature implements Listener {
                 this.plugin.getLogger().warning("private-blocks: " + exception.getMessage());
             }
         });
+        this.did(player.getUniqueId(), "privat-place", type.id());
         this.send(player, "privat-created", "%type%", this.displayName(type), "%size%", this.size(privat), "%hp%", String.valueOf(type.durability()));
         if (!privat.hidden) {
             this.border(player, privat, cfg.getInt("border-seconds", 5));
@@ -1850,38 +1870,49 @@ public final class PrivateBlocks extends Feature implements Listener {
                 this.send(player, "privat-home-cancelled");
                 return;
             }
-            Location target = this.homeLocation(privat);
-            if (target == null) {
+            World world = Bukkit.getWorld(privat.world);
+            if (world == null) {
                 this.send(player, "privat-home-none");
                 return;
             }
-            this.homeUsed.put(player.getUniqueId(), System.currentTimeMillis());
-            teleport(player, target);
-            this.send(player, "privat-home-done", "%type%", this.typeName(privat));
+            this.plugin.tasks().location(new Location(world, privat.x, privat.y, privat.z), () -> {
+                Location target = this.homeLocation(privat, world, player.getUniqueId());
+                if (target == null) {
+                    this.send(player, "privat-home-blocked");
+                    return;
+                }
+                this.homeUsed.put(player.getUniqueId(), System.currentTimeMillis());
+                this.plugin.tasks().player(player, () -> teleport(player, target));
+                this.send(player, "privat-home-done", "%type%", this.typeName(privat));
+            });
         }, Math.max(1L, warmup * 20L));
     }
 
-    private Location homeLocation(Privat privat) {
-        World world = Bukkit.getWorld(privat.world);
-        if (world == null) {
-            return null;
-        }
+    /**
+     * Своя точка (/privat sethome), если её не застроили; иначе рядом с блоком привата, хоть под землёй. Встать негде — null.
+     * The own point (/privat sethome) unless it has been built over; otherwise beside the private block, even underground. Nowhere to stand — null.
+     */
+    private Location homeLocation(Privat privat, World world, UUID uuid) {
         if (privat.home != null) {
             String[] parts = privat.home.split(",");
             if (parts.length >= 5) {
                 try {
-                    return new Location(world, Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
+                    Location point = new Location(world, Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]),
                             Float.parseFloat(parts[3]), Float.parseFloat(parts[4]));
+                    Block eyes = point.clone().add(0, 1.6, 0).getBlock();
+                    boolean wall = !eyes.isPassable() && eyes.getType().isOccluding();
+                    if (!wall && eyes.getType() != Material.LAVA && point.getBlock().getType() != Material.LAVA) {
+                        return point;
+                    }
                 } catch (NumberFormatException ignored) {
                     // старая точка / broken point
                 }
             }
         }
-        Block above = world.getBlockAt(privat.x, privat.y + 1, privat.z);
-        if (above.isPassable() && above.getRelative(0, 1, 0).isPassable()) {
-            return above.getLocation().add(0.5, 0, 0.5);
-        }
-        return world.getHighestBlockAt(privat.x, privat.z).getLocation().add(0.5, 1, 0.5);
+        return NearSpot.find(world, privat.x, privat.y, privat.z, at -> privat.contains(privat.world, at.getBlockX(), at.getBlockY(), at.getBlockZ()), at -> {
+            Privat other = this.privatAt(at);
+            return other != null && other != privat && !other.insider(uuid);
+        });
     }
 
     void setHome(Player player, Privat privat) {
@@ -1914,8 +1945,8 @@ public final class PrivateBlocks extends Feature implements Listener {
                 "%size%", this.size(privat), "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max), "%shield%", shield,
                 "%coords%", privat.x + " " + privat.y + " " + privat.z, "%id%", String.valueOf(privat.id)).split("\n"))), null);
         menu.set(10, Menu.head(privat.owner, this.plugin.lang().get(player, "privat-menu-members"),
-                this.lines(player, "privat-menu-members-lore", "%members%", names.isEmpty() ? "-" : String.join(", ", names),
-                        "%max%", String.valueOf(this.cfg(privat).getInt("max-members", 10)))), null);
+                this.lines(player, this.plugin.extras().windows().on() ? "ww-privat-head" : "privat-menu-members-lore", "%members%", names.isEmpty() ? "-" : String.join(", ", names),
+                        "%max%", String.valueOf(this.cfg(privat).getInt("max-members", 10)))), !this.plugin.extras().windows().on() ? null : click -> this.people(click.player(), privat));
         if (this.durable(privat)) {
             BigDecimal repair = money.scale(type.repairPrice().multiply(BigDecimal.valueOf(Math.max(0, privat.max - privat.hp))));
             menu.set(11, Menu.item(Material.ANVIL, this.plugin.lang().get(player, "privat-menu-repair"),
@@ -2408,7 +2439,7 @@ public final class PrivateBlocks extends Feature implements Listener {
      */
     void shop(Player player, String map) {
         if (this.profile(player.getWorld().getName()) != null) {
-            this.shop(player, this.profileFor(player), null);
+            this.shop(player, this.profileFor(player), null, null);
             return;
         }
         List<Place> places = this.places(player);
@@ -2420,21 +2451,93 @@ public final class PrivateBlocks extends Feature implements Listener {
             return;
         }
         if (chosen.size() == 1) {
-            this.shop(player, chosen.get(0).profile(), chosen.get(0).group());
+            this.shop(player, chosen.get(0).profile(), chosen.get(0).group(), null);
             return;
         }
-        Menu menu = new Menu(Math.max(1, (chosen.size() + 8) / 9), this.plugin.lang().get(player, "privat-shop-title"));
-        int slot = 0;
-        for (Place place : chosen) {
-            String name = this.plugin.groupDisplayName(place.group(), player);
-            menu.set(slot++, Menu.item(place.profile().types().values().stream().findFirst().map(Type::material).orElse(Material.GRASS_BLOCK), "§e" + name,
-                    this.lines(player, "map-open-hover", "%map%", name)), click -> this.shop(click.player(), place.profile(), place.group()));
+        this.maps(player, chosen, 0, true, null);
+    }
+
+    /** Под одной кнопкой — карты одного вида: Анархия → Анархия 1, 2, 3… / Maps of one kind are under one button: Anarchy → Anarchy 1, 2, 3… */
+    private String family(Place place) {
+        String own = place.profile().cfg().getString("shop.group", "");
+        return own == null || own.isBlank() ? PrivatWindow.family(place.group()) : own.trim();
+    }
+
+    private void maps(Player player, List<Place> all, int page, boolean together, Consumer<Player> back) {
+        Map<String, List<Place>> families = new LinkedHashMap<>();
+        for (Place place : all) {
+            families.computeIfAbsent(together ? this.family(place).toLowerCase(Locale.ROOT) : place.group(), key -> new ArrayList<>()).add(place);
+        }
+        List<List<Place>> shown = new ArrayList<>(families.values());
+        // 1.5.7: у окна выбора свой вид, а не вид первой карты / the choice has a look of its own, not the first map's
+        YamlConfiguration cfg = new YamlConfiguration();
+        cfg.set("shop.frame", this.config.getString("choose.frame", ""));
+        cfg.set("shop.fill", this.config.getString("choose.fill", ""));
+        String title = this.config.getString("choose.title", "");
+        boolean framed = PrivatWindow.framed(cfg);
+        int fits = framed ? 28 : 45;
+        boolean paged = shown.size() > (framed ? 28 : back == null ? 54 : 45);
+        int pages = paged ? (shown.size() + fits - 1) / fits : 1;
+        int at = Math.max(0, Math.min(page, pages - 1));
+        List<List<Place>> here = paged ? shown.subList(at * fits, Math.min(shown.size(), (at + 1) * fits)) : shown;
+        int rows = paged ? 6 : framed ? Math.max(3, Math.min(6, (here.size() + 6) / 7 + 2)) : Math.min(6, (here.size() + 8) / 9 + 1);
+        Menu menu = new Menu(rows, title == null || title.isBlank() ? this.plugin.lang().get(player, "privat-shop-which") : Menu.fit(this.plugin.extras().shop().localize(title, player)));
+        Map<List<Place>, Integer> places = PrivatWindow.places(here, one -> -1, rows, framed);
+        PrivatWindow.decorate(menu, cfg, rows, new HashSet<>(places.values()));
+        Consumer<Player> again = who -> this.maps(who, all, at, together, back);
+        places.forEach((one, slot) -> {
+            Place first = one.get(0);
+            String own = first.profile().cfg().getString("shop.group", "");
+            String name = this.plugin.groupDisplayName(first.group(), player);
+            if (one.size() > 1) {
+                String known = this.plugin.service().groups().resolve(this.family(first));
+                name = own != null && !own.isBlank() ? Text.color(own) : known != null ? this.plugin.groupDisplayName(known, player) : PrivatWindow.familyTitle(name);
+            }
+            List<String> lore = one.size() > 1 ? this.lines(player, "privat-shop-maps", "%count%", String.valueOf(one.size())) : this.lines(player, "map-open-hover", "%map%", name);
+            menu.set(slot, Menu.item(this.plugin.extras().customMenus().mapIcon(MapPick.shortName(first.group()), first.profile().types().values().stream().findFirst().map(Type::material).orElse(Material.GRASS_BLOCK)), "§e" + name, lore), click -> {
+                if (one.size() > 1) {
+                    this.maps(click.player(), one, 0, false, again);
+                } else {
+                    this.shop(click.player(), first.profile(), first.group(), again);
+                }
+            });
+        });
+        PrivatWindow.leave(this.plugin, player, menu, rows, new HashSet<>(places.values()), back);
+        if (at > 0) {
+            menu.set(48, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-prev"), List.of()), click -> this.maps(click.player(), all, at - 1, together, back));
+        }
+        if (at + 1 < pages) {
+            menu.set(50, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-next"), List.of()), click -> this.maps(click.player(), all, at + 1, together, back));
         }
         menu.open(player);
     }
 
+    /** Заголовок окна: свой shop.title или обычный. / The window's title: an own shop.title or the usual one. */
+    private String shopTitle(Player player, ConfigurationSection cfg, String group) {
+        String own = cfg == null ? "" : cfg.getString("shop.title", "");
+        String name = group == null || group.equalsIgnoreCase("default") ? "" : this.plugin.groupDisplayName(group, player);
+        if (own != null && !own.isBlank()) {
+            return Menu.fit(this.plugin.extras().shop().localize(own.replace("%map%", name), player));
+        }
+        // чьи это блоки, видно сразу / whose blocks these are is seen at once
+        return Menu.fit(this.plugin.lang().get(player, "privat-shop-title") + (name.isEmpty() ? "" : Text.color(" &8· ") + Text.strip(Text.color(name))));
+    }
+
+    /** Окно магазина этой карты — для редактора. / This map's shop window — for the editor. */
+    void look(Player player, String map) {
+        for (Profile profile : this.profiles) {
+            if (profile.name().equalsIgnoreCase(map)) {
+                String world = profile.worlds().stream().findFirst().orElse(null);
+                boolean here = profile.worlds().contains(player.getWorld().getName().toLowerCase(Locale.ROOT));
+                this.shop(player, profile, here || world == null ? null : this.plugin.service().groupOfWorld(world), null);
+                return;
+            }
+        }
+        this.send(player, "privat-off-feature");
+    }
+
     /** remote — карта, на которой блок будет ждать; null — игрок уже на ней. / remote — the map where the block waits; null — the player is on it. */
-    private void shop(Player player, Profile profile, String remote) {
+    private void shop(Player player, Profile profile, String remote, Consumer<Player> back) {
         ConfigurationSection cfg = profile == null ? EMPTY : profile.cfg();
         if (profile == null || !cfg.getBoolean("shop.enabled", true)) {
             this.send(player, "privat-off-feature");
@@ -2455,11 +2558,8 @@ public final class PrivateBlocks extends Feature implements Listener {
             this.send(player, "privat-shop-world", "%worlds%", String.join(", ", profile.cfg().getStringList("worlds"))); // почта выключена / no mailbox
             return;
         }
-        Map<String, Type> types = profile.types();
-        int rows = Math.max(1, (types.size() + 8) / 9);
-        Menu menu = new Menu(rows, this.plugin.lang().get(player, "privat-shop-title"));
-        int slot = 0;
-        for (Type type : types.values()) {
+        List<Type> sold = new ArrayList<>();
+        for (Type type : profile.types().values()) {
             if (type.price().signum() <= 0) {
                 continue;
             }
@@ -2469,8 +2569,20 @@ public final class PrivateBlocks extends Feature implements Listener {
                 this.plugin.getLogger().warning("private-blocks: there is no currency " + own + ", type " + type.id() + " is not sold.");
                 continue; // не продавать за другую валюту по той же цене / never sell for another currency at the same price
             }
+            sold.add(type);
+        }
+        // 1.5.7: ряды, рамка, заливка и места — из shop этой карты / rows, the frame, the fill and places come from this map's shop
+        int asked = PrivatWindow.rows(cfg, sold.size());
+        // из одного ряда не вернуться: для «Назад» нужен второй / there is no way back from one row: Back needs the second one
+        int rows = Math.max(2, asked);
+        Menu menu = new Menu(rows, this.shopTitle(player, cfg, remote != null ? remote : this.plugin.service().groupOf(player.getUniqueId())));
+        Map<Type, Integer> places = PrivatWindow.places(sold, type -> cfg.getInt("types." + type.id() + ".slot", -1), rows, PrivatWindow.framed(cfg));
+        PrivatWindow.decorate(menu, cfg, rows, new HashSet<>(places.values()));
+        for (Map.Entry<Type, Integer> entry : places.entrySet()) {
+            Type type = entry.getKey();
+            String own = type.currency() == null ? "" : type.currency();
             Currency currency = this.moneyCurrency(own.isBlank() ? cfg.getString("currency", "") : own);
-            menu.set(slot++, Menu.item(type.material(), this.displayName(type), this.lines(player, "privat-shop-lore", "%size%", type.size() + "x" + type.size(),
+            menu.set(entry.getValue(), Menu.item(type.material(), this.displayName(type), this.lines(player, "privat-shop-lore", "%size%", type.size() + "x" + type.size(),
                     "%hp%", String.valueOf(type.durability()), "%max%", String.valueOf(type.maxDurability()), "%price%", currency.format(type.price()))), click -> {
                 int amount = click.shift() ? 4 : 1;
                 BigDecimal price = currency.scale(type.price().multiply(BigDecimal.valueOf(amount)));
@@ -2493,6 +2605,7 @@ public final class PrivateBlocks extends Feature implements Listener {
                 });
             });
         }
+        PrivatWindow.leave(this.plugin, player, menu, rows, new HashSet<>(places.values()), back);
         menu.open(player);
     }
 
@@ -2699,8 +2812,87 @@ public final class PrivateBlocks extends Feature implements Listener {
                 this.plugin.audit(player.getName() + " deleted private " + gone.region() + " of " + this.name(gone.owner));
                 this.send(player, "privat-deleted");
             }
-            default -> this.raw(player, "privat-help", "%label%", label);
+            default -> {
+                if (args.length == 0 && this.plugin.extras().windows().on()) {
+                    this.mine(player); // 1.5.7
+                } else {
+                    this.raw(player, "privat-help", "%label%", label);
+                }
+            }
         }
+    }
+
+    /** 1.5.7: /privat — окно «Мои приваты»: домой, участники, магазин, приват под ногами. / /privat — the "My privates" window: home, members, the shop, the private here. */
+    void mine(Player player) {
+        List<Privat> list = this.homes(player.getUniqueId());
+        List<Privat> tp = new ArrayList<>(list);
+        tp.removeIf(privat -> !this.cfg(privat).getBoolean("home.enabled", true));
+        Menu menu = new Menu(6, this.plugin.lang().get(player, "ww-privat-title"));
+        menu.set(4, new Look(this.plugin, player).text("ww-privat-help").on(Material.KNOWLEDGE_BOOK, this.plugin.lang().get(player, "tw-help-name")), null);
+        for (int i = 0; i < Math.min(28, list.size()); i++) {
+            Privat privat = list.get(i);
+            Type type = this.type(privat);
+            boolean owner = privat.owner.equals(player.getUniqueId());
+            int number = tp.indexOf(privat) + 1;
+            Look look = new Look(this.plugin, player).gap().text("ww-privat-where", "%world%", privat.world, "%coords%", privat.x + " " + privat.y + " " + privat.z).text("ww-privat-size", "%size%", this.size(privat));
+            if (this.durable(privat)) {
+                look.text("ww-privat-hp", "%hp%", String.valueOf(privat.hp), "%max%", String.valueOf(privat.max));
+            }
+            look.text(owner ? "ww-privat-members" : "ww-account-owner", owner ? new Object[] {"%count%", String.valueOf(privat.members.size())} : new Object[] {"%player%", this.name(privat.owner)}).gap();
+            if (number > 0) {
+                look.text("ww-privat-home");
+            }
+            if (owner) {
+                look.text("ww-privat-people");
+            }
+            menu.set(Auction.INNER[i], look.on(type == null ? Material.STONE : type.material(), this.typeName(privat)), click -> {
+                if (click.right() && owner) {
+                    this.people(click.player(), privat);
+                } else if (!click.right() && number > 0) {
+                    click.player().closeInventory();
+                    this.home(click.player(), number);
+                }
+            });
+        }
+        if (list.isEmpty()) {
+            menu.set(22, Menu.item(Material.GRAY_DYE, this.plugin.lang().get(player, "ww-privat-none"), this.lines(player, "ww-privat-none-lore")), null);
+        }
+        Privat here = this.privatAt(player.getLocation());
+        if (here != null && (here.member(player.getUniqueId()) || this.admin(player))) {
+            menu.set(48, new Look(this.plugin, player).text("ww-privat-here-lore").click("look-open").on(Material.ANVIL, this.plugin.lang().get(player, "ww-privat-here")), click -> this.menu(click.player(), here));
+        }
+        menu.set(50, new Look(this.plugin, player).text("ww-privat-shop-lore").click("look-open").on(Material.EMERALD, this.plugin.lang().get(player, "ww-privat-shop")), click -> {
+            this.plugin.extras().mainMenu().cameFrom(click.player(), "act:privats");
+            this.shop(click.player(), null);
+        });
+        menu.open(player);
+    }
+
+    /** 1.5.7: участники привата кликом: добавить, убрать. / Members of a private by a click: add, remove. */
+    void people(Player player, Privat privat) {
+        if (!player.getUniqueId().equals(privat.owner) && !this.admin(player)) {
+            this.send(player, "privat-not-owner");
+            return;
+        }
+        Windows windows = this.plugin.extras().windows();
+        int most = this.cfg(privat).getInt("max-members", 10);
+        Menu menu = new Menu(6, this.plugin.lang().get(player, "ww-privat-people-title"));
+        List<UUID> members = new ArrayList<>(privat.members);
+        menu.set(4, new Look(this.plugin, player).text("ww-privat-people-help").text("ww-privat-count", "%count%", String.valueOf(members.size()), "%max%", String.valueOf(most))
+                .on(Material.KNOWLEDGE_BOOK, this.typeName(privat)), null);
+        for (int i = 0; i < Math.min(28, members.size()); i++) {
+            String name = this.name(members.get(i));
+            menu.set(Auction.INNER[i], Menu.head(members.get(i), "§e" + name, List.of(this.plugin.lang().get(player, "ww-privat-kick"))), click -> {
+                if (click.shift() && click.right()) {
+                    windows.act(click.player(), () -> this.members(click.player(), privat, name, false), p -> this.people(p, privat));
+                }
+            });
+        }
+        boolean full = members.size() >= most;
+        menu.set(49, new Look(this.plugin, player).text("ww-privat-add-lore").click(full ? "ww-privat-full" : "look-choose").on(full ? Material.GRAY_DYE : Material.PLAYER_HEAD, this.plugin.lang().get(player, "ww-privat-add")), full ? null : click ->
+                windows.pick(click.player(), this.plugin.lang().get(player, "ww-privat-people-title"), (p, who) -> windows.act(p, () -> this.members(p, privat, who, true), q -> this.people(q, privat)), true, p -> this.people(p, privat), 0));
+        windows.close(menu, player, this::mine);
+        menu.open(player);
     }
 
     private void info(Player player) {

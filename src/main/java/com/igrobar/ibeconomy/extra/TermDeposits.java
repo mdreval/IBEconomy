@@ -26,11 +26,28 @@ public final class TermDeposits extends Feature {
 
     public TermDeposits(IBEconomy plugin) {
         super(plugin);
+        this.window = new TermWindow(plugin, this);
     }
 
     @Override
     protected String path() {
         return "term-deposits";
+    }
+
+    private final TermWindow window;
+
+    /** Из банка во вклады; «Назад» вернёт в банк. / From the bank to the deposits; Back returns to the bank. */
+    public static void fromBank(IBEconomy plugin, Player player) {
+        plugin.extras().mainMenu().cameFrom(player, "act:bank");
+        Actions.run(plugin, player, "deposits");
+    }
+
+    int maxActive() {
+        return this.config.getInt("max-active", 3);
+    }
+
+    boolean fromTreasury() {
+        return this.config.getBoolean("interest-from-treasury", false);
     }
 
     record Plan(String id, long days, BigDecimal percent, BigDecimal min, BigDecimal max) {
@@ -112,10 +129,20 @@ public final class TermDeposits extends Feature {
                     this.send(sender, "players-only");
                     return;
                 }
-                String action = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
+                String action = args.length == 0 ? "window" : args[0].toLowerCase(Locale.ROOT);
                 switch (action) {
                     case "open" -> this.open(player, label, args);
                     case "close" -> this.close(player, label, args);
+                    case "window" -> {
+                        // 1.5.7: окно вместо строк в чате; строки остались в /termdeposit list / a window instead of chat lines; those stay in /termdeposit list
+                        if (!this.plugin.extras().windows().on()) {
+                            this.async(() -> terms.list(player, label));
+                        } else if (this.plugin.extras().mainMenu().dialogs(player)) {
+                            this.async(() -> DialogScreens.deposits(this.plugin, player));
+                        } else {
+                            terms.window.open(player);
+                        }
+                    }
                     default -> this.async(() -> terms.list(player, label));
                 }
             }
@@ -135,45 +162,10 @@ public final class TermDeposits extends Feature {
                     this.send(player, "term-unknown-plan", "%plan%", args[1]);
                     return;
                 }
-                if (terms.blocked(player)) {
-                    return;
+                BigDecimal amount = this.amount(player, terms.currency(), args[2]);
+                if (amount != null) {
+                    terms.start(player, plan, amount, null);
                 }
-                Currency currency = terms.currency();
-                BigDecimal amount = this.amount(player, currency, args[2]);
-                if (amount == null) {
-                    return;
-                }
-                if (amount.compareTo(plan.min()) < 0 || plan.max().signum() > 0 && amount.compareTo(plan.max()) > 0) {
-                    this.send(player, "term-limits", "%min%", currency.format(plan.min()), "%max%", plan.max().signum() > 0 ? currency.format(plan.max()) : "∞");
-                    return;
-                }
-                Plan chosen = plan;
-                String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
-                if (this.plugin.noIncome(player, currency, group)) {
-                    return;
-                }
-                this.async(() -> {
-                    if (terms.deposits(player.getUniqueId()).size() >= terms.config.getInt("max-active", 3)) {
-                        this.send(player, "term-max", "%max%", String.valueOf(terms.config.getInt("max-active", 3)));
-                        return;
-                    }
-                    if (!terms.accounts().withdraw(player.getUniqueId(), currency, group, amount, TxType.TERM_OPEN, player.getName(), null, "term " + chosen.id()).success()) {
-                        this.send(player, "result-not-enough", "%balance%", currency.format(terms.accounts().balance(player.getUniqueId(), currency, group)));
-                        return;
-                    }
-                    long id;
-                    try {
-                        id = terms.storage().addRecord(KIND, player.getUniqueId(), group, currency.id(), amount, chosen.id() + ";" + chosen.percent().toPlainString(),
-                                System.currentTimeMillis() + chosen.days() * 86_400_000L);
-                    } catch (SQLException exception) {
-                        terms.accounts().deposit(player.getUniqueId(), currency, group, amount, TxType.DEPOSIT, "refund", null, "term failed");
-                        this.send(player, "error", "%error%", exception.getMessage());
-                        return;
-                    }
-                    BigDecimal interest = currency.scale(percent(amount, chosen.percent()));
-                    this.send(player, "term-opened", "%amount%", currency.format(amount), "%days%", String.valueOf(chosen.days()),
-                            "%interest%", currency.format(interest), "%id%", String.valueOf(id));
-                });
             }
 
             private void close(Player player, String label, String[] args) {
@@ -221,6 +213,51 @@ public final class TermDeposits extends Feature {
                 return args.length == 3 ? List.of("1000", "10000") : List.of();
             }
         });
+    }
+
+    /** Открыть вклад: проверки, списание, запись; done — потом (окно). / Open a deposit: checks, the withdrawal, the record; done — afterwards (the window). */
+    void start(Player player, Plan plan, BigDecimal amount, Runnable done) {
+        if (this.blocked(player)) {
+            return;
+        }
+        Currency currency = this.currency();
+        if (amount.compareTo(plan.min()) < 0 || plan.max().signum() > 0 && amount.compareTo(plan.max()) > 0) {
+            this.send(player, "term-limits", "%min%", currency.format(plan.min()), "%max%", plan.max().signum() > 0 ? currency.format(plan.max()) : "∞");
+            return;
+        }
+        String group = currency.storageGroup(this.plugin.service().groupOf(player.getUniqueId()));
+        if (this.plugin.noIncome(player, currency, group)) {
+            return;
+        }
+        this.plugin.tasks().async(() -> {
+            this.put(player, plan, amount, currency, group);
+            if (done != null) {
+                done.run();
+            }
+        });
+    }
+
+    private void put(Player player, Plan plan, BigDecimal amount, Currency currency, String group) {
+        UUID uuid = player.getUniqueId();
+        if (this.deposits(uuid).size() >= this.maxActive()) {
+            this.send(player, "term-max", "%max%", String.valueOf(this.maxActive()));
+            return;
+        }
+        if (!this.accounts().withdraw(uuid, currency, group, amount, TxType.TERM_OPEN, player.getName(), null, "term " + plan.id()).success()) {
+            this.send(player, "result-not-enough", "%balance%", currency.format(this.accounts().balance(uuid, currency, group)));
+            return;
+        }
+        long id;
+        try {
+            id = this.storage().addRecord(KIND, uuid, group, currency.id(), amount, plan.id() + ";" + plan.percent().toPlainString(),
+                    System.currentTimeMillis() + plan.days() * 86_400_000L);
+        } catch (SQLException exception) {
+            this.accounts().deposit(uuid, currency, group, amount, TxType.DEPOSIT, "refund", null, "term failed");
+            this.send(player, "error", "%error%", exception.getMessage());
+            return;
+        }
+        this.send(player, "term-opened", "%amount%", currency.format(amount), "%days%", String.valueOf(plan.days()),
+                "%interest%", currency.format(currency.scale(percent(amount, plan.percent()))), "%id%", String.valueOf(id));
     }
 
     void list(Player player, String label) {

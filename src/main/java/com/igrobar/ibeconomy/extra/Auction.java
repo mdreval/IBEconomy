@@ -869,6 +869,7 @@ public final class Auction extends Feature implements Listener {
                 return;
             }
             this.treasury().collect("auction", currency, group, fee, "listing fee");
+            this.did(player.getUniqueId(), "auction-lot", lotItem.getType().name());
             if (tell) {
                 this.send(player, bid ? "ah-listed-bid" : "ah-listed", "%item%", itemName(lotItem), "%amount%", String.valueOf(lotItem.getAmount()),
                     "%price%", currency.format(price), "%time%", duration(lot.until - lot.created));

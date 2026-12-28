@@ -170,6 +170,43 @@ public final class CustomMenus extends Feature implements Listener {
             }
             changed = true;
         }
+        // 1.5.7, один раз: меню хаба, Анархии и Выживания — новые у всех, и правленые тоже: «Привилегии» и «Донат-магазин» отдельными кнопками.
+        // Прежние файлы — в menus/before-1.5.7/. Удалённые меню не возвращаются.
+        // 1.5.7, once: the hub, Anarchy and Survival menus are new for everyone, edited ones too: "Privileges" and "Donation shop" are separate
+        // buttons. The old files are in menus/before-1.5.7/. Deleted menus don't come back.
+        Map<String, YamlConfiguration> kept = new java.util.LinkedHashMap<>();
+        if (!done.contains("new menus 1.5.7")) {
+            File backup = new File(folder, "before-1.5.7");
+            boolean replaced = true;
+            for (String name : List.of("hub.yml", "anarchy.yml", "survival.yml")) {
+                File current = new File(folder, name);
+                String hash = hashResource(name);
+                if (hash == null || !current.isFile() || hash.equals(hashFile(current))) {
+                    continue;
+                }
+                try {
+                    YamlConfiguration old = YamlConfiguration.loadConfiguration(current);
+                    backup.mkdirs();
+                    File copy = new File(backup, name);
+                    if (!copy.exists()) { // самая первая копия — главная / the very first copy is the one that matters
+                        java.nio.file.Files.copy(current.toPath(), copy.toPath());
+                    }
+                    java.nio.file.Files.delete(current.toPath());
+                    kept.put(name, old);
+                    done.removeIf(line -> line.equals(name) || line.startsWith(name + " "));
+                } catch (Exception exception) {
+                    replaced = false; // попробуем при следующем запуске / try again on the next start
+                    this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
+                }
+            }
+            if (replaced) {
+                done.add("new menus 1.5.7");
+            }
+            changed = true;
+            if (!kept.isEmpty()) {
+                this.plugin.getLogger().info("New menus with the Donation shop and Privileges buttons: " + String.join(", ", kept.keySet()) + "; the old files: menus/before-1.5.7/");
+            }
+        }
         for (String name : DEFAULTS) {
             String hash = hashResource(name);
             String mark = name + " " + hash;
@@ -236,6 +273,29 @@ public final class CustomMenus extends Feature implements Listener {
             done.add("smith 1.5.5");
             changed = true;
         }
+        if (!kept.isEmpty()) {
+            // свои карты, команда и предмет в руке остаются от прежнего меню / the maps, the command and the hand item stay from the former menu
+            kept.forEach((name, old) -> {
+                File current = new File(folder, name);
+                try {
+                    String text = java.nio.file.Files.readString(current.toPath());
+                    for (String key : List.of("maps", "command", "hand-item")) {
+                        if (old.isSet(key) && !old.get(key).equals(YamlConfiguration.loadConfiguration(current).get(key))) {
+                            String next = YamlCards.set(text, old.get(key), List.of(key));
+                            text = next == null ? text : next;
+                        }
+                    }
+                    java.nio.file.Files.writeString(current.toPath(), text);
+                } catch (java.io.IOException exception) {
+                    this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
+                }
+            });
+            // значения перенесены — для следующих обновлений это снова готовое меню / with the values carried over it is a stock menu again for later updates
+            kept.keySet().forEach(name -> {
+                done.removeIf(line -> line.equals(name) || line.startsWith(name + " "));
+                done.add(name + (hashResource(name) != null && hashResource(name).equals(hashFile(new File(folder, name))) ? " " + hashResource(name) : " !"));
+            });
+        }
         if (changed) {
             try {
                 java.nio.file.Files.write(installed.toPath(), done, java.nio.charset.StandardCharsets.UTF_8);
@@ -284,6 +344,22 @@ public final class CustomMenus extends Feature implements Listener {
         return Text.strip(Text.color(title)).isBlank() ? name : title;
     }
 
+    /** 1.5.7: значок карты — как у её кнопки в меню хаба. / A map's icon — the one of its button in the hub menu. */
+    Material mapIcon(String map, Material other) {
+        ConfigurationSection items = sub(this.menus.get("hub"), "items");
+        String wanted = map.toLowerCase(Locale.ROOT);
+        for (String id : items == null ? List.<String>of() : new ArrayList<>(items.getKeys(false))) {
+            ConfigurationSection one = items.getConfigurationSection(id);
+            if (one != null && strings(one, "actions.any").stream().anyMatch(line -> line.toLowerCase(Locale.ROOT).matches("\\[(?:action|open)].*\\b" + java.util.regex.Pattern.quote(wanted) + "\\b.*"))) {
+                Material icon = Menu.material(str(one, "material", ""), null);
+                if (icon != null && icon.isItem()) {
+                    return icon;
+                }
+            }
+        }
+        return other;
+    }
+
     public Collection<String> names() {
         return this.menus.keySet();
     }
@@ -309,7 +385,11 @@ public final class CustomMenus extends Feature implements Listener {
     String homeFor(Player player) {
         String map = this.enabled ? this.handMenu(player) : null;
         String home = this.plugin.getConfig().getString("menu.home-menu", "");
-        return map != null ? map : home != null && !home.isBlank() && this.exists(home) ? home : null;
+        if (map != null || home == null || home.isBlank()) {
+            return map;
+        }
+        // 1.5.7: в настройке осталось меню, которого больше нет (main до 1.5.4), — меню хаба / the setting names a menu that is gone (main before 1.5.4) — the hub menu
+        return this.exists(home) ? home : this.exists("hub") ? "hub" : null;
     }
 
     // ------------------------------------------------------------------ 1.5.5: one-world servers
@@ -632,6 +712,9 @@ public final class CustomMenus extends Feature implements Listener {
             }
             this.viewed.put(player.getUniqueId(), maps);
             this.previewNotice(player, maps, "menus/" + key + ".yml");
+        }
+        if (!fromMenu) {
+            this.did(player.getUniqueId(), "menu", key); // 1.5.7
         }
         // аргументы: args: [category] — /shop ores → {category} = ores; последний берёт остаток строки
         // arguments: args: [category] — /shop ores → {category} = ores; the last one takes the rest of the line
@@ -1488,7 +1571,15 @@ public final class CustomMenus extends Feature implements Listener {
                 player.sendTitle(this.text(player, parts[0]), parts.length > 1 ? this.text(player, parts[1]) : "", 10, 50, 10);
             }
             case "sound" -> playSound(player, filled);
-            case "close" -> player.closeInventory();
+            case "close" -> {
+                // 1.5.7: закрывается это меню, а не окно, которое только что открыла команда (/ibe editor, /ah...) / closes this menu, not the window a command has just opened
+                org.bukkit.inventory.Inventory top = player.getOpenInventory().getTopInventory();
+                boolean other = view != null && view.inventory != null && top != null && top != view.inventory && !top.equals(view.inventory)
+                        && top.getType() != org.bukkit.event.inventory.InventoryType.CRAFTING && top.getType() != org.bukkit.event.inventory.InventoryType.CREATIVE;
+                if (!other) {
+                    player.closeInventory();
+                }
+            }
             case "refresh" -> {
                 if (view != null) {
                     view.render();

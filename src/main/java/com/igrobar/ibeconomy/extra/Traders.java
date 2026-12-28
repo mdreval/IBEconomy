@@ -1004,10 +1004,66 @@ public final class Traders extends Feature implements Listener {
         return section;
     }
 
+    // ------------------------------------------------------------------ 1.5.7: copying a map
+
+    /** Все торговцы мира; товары пишутся и у тех, кто торгует из заготовки: на другом сервере её может не быть. / Every trader of a world; offers are written for preset ones too: another server may lack the preset. */
+    void copyOut(String world, ConfigurationSection into) {
+        List<Trader> list;
+        synchronized (this.traders) {
+            list = this.traders.values().stream().filter(one -> one.location != null && one.location.getWorld().getName().equals(world)).toList();
+        }
+        for (Trader trader : list) {
+            ConfigurationSection section = into.createSection(trader.id);
+            this.write(section, trader);
+            if (!trader.shop.isEmpty()) {
+                section.set("offers", offerMaps(trader.offers));
+            }
+        }
+    }
+
+    /** Имя нового торговца; "" — такой здесь уже стоит. / The new trader's name; "" — it stands here already. */
+    String copyIn(String name, ConfigurationSection section, World world) {
+        Location at = new Location(world, section.getDouble("x"), section.getDouble("y"), section.getDouble("z"), (float) section.getDouble("yaw"), 0f);
+        Trader trader;
+        synchronized (this.traders) {
+            if (this.traders.values().stream().anyMatch(one -> one.location != null && one.location.getWorld() == world && one.location.distanceSquared(at) < 0.04)) {
+                return "";
+            }
+            String as = name;
+            for (int number = 2; this.get(as) != null; number++) {
+                as = name.replaceFirst("-\\d+$", "") + "-" + number;
+            }
+            trader = this.read(as, section);
+            trader.location = at;
+            this.traders.put(as, trader);
+        }
+        return trader.id;
+    }
+
+    void copyDone(java.util.Collection<String> gone) {
+        for (String name : gone) {
+            Trader now = this.get(name);
+            if (now != null) {
+                this.despawn(now);
+                synchronized (this.traders) {
+                    this.traders.remove(now.id);
+                }
+            }
+        }
+        this.save();
+    }
+
     /** before = null — торговца не было. / before = null — there was no trader. */
     private void remember(CommandSender who, String what, String name, ConfigurationSection before) {
-        State kept = what.equals("delete") ? this.states.get(name) : null;
-        this.plugin.extras().editor().undo().push(who, what, "trader", name, () -> {
+        this.plugin.extras().editor().undo().push(who, what, "trader", name, this.back(what, name, before), () -> {
+            Trader present = this.get(name);
+            return this.back("edit", name, present == null ? null : this.snapshot(present));
+        });
+    }
+
+    private java.util.function.Supplier<String> back(String what, String name, ConfigurationSection before) {
+        State kept = this.states.get(name);
+        return () -> {
             Trader now = this.get(name);
             if (before == null) {
                 this.delete(name);
@@ -1034,7 +1090,7 @@ public final class Traders extends Feature implements Listener {
             synchronized (this.traders) {
                 this.traders.put(as, old);
             }
-            if (kept != null) {
+            if (kept != null && (now == null || !as.equals(name))) {
                 // запас и дневные лимиты — как были / the stock and the daily limits as they were
                 State state = this.state(as);
                 state.stock.putAll(kept.stock);
@@ -1045,7 +1101,7 @@ public final class Traders extends Feature implements Listener {
             }
             this.save();
             return as;
-        });
+        };
     }
 
     boolean delete(CommandSender who, String id) {
@@ -1125,6 +1181,12 @@ public final class Traders extends Feature implements Listener {
             });
         }
         this.save();
+    }
+
+    /** 1.5.7: заготовка меняет вещи на монеты плагина. / The preset trades for the plugin's coins. */
+    boolean presetCoins(String id) {
+        ConfigurationSection section = this.presets.getConfigurationSection(id.toLowerCase(Locale.ROOT));
+        return section != null && usesCoins(this.read(id, section));
     }
 
     List<String> presetIds() {
@@ -2045,6 +2107,7 @@ public final class Traders extends Feature implements Listener {
                 }
             }
         }
+        this.did(player.getUniqueId(), "shop-buy", offer.item == null ? offer.name : offer.item.getType().name());
         this.send(player, "trader-bought", "%amount%", String.valueOf(offer.amount * lots), "%item%", this.itemName(offer),
                 "%price%", currency.format(price));
         try {

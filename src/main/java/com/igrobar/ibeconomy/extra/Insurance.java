@@ -56,6 +56,9 @@ public final class Insurance extends Feature {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && Windows.show(this.plugin, player, "insurance", "")) {
+                    return; // 1.5.7
+                }
                 Currency currency = feature.currency();
                 BigDecimal perDay = feature.money("price-per-day", "100");
                 int maxDays = Math.max(1, feature.config.getInt("max-days", 30));

@@ -7,7 +7,7 @@
 # Заготовки (presets) ниже: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor,
 # privat-seller, lottery, croupier (казино), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper,
 # event-herald, shop-clerk, case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift; 1.4.5: job-center, job-*;
-# 1.4.8: builder (строитель — блоки), home-goods (всё для дома). Свои заготовки можно дописать сюда же.
+# 1.4.8: builder (строитель — блоки), home-goods (всё для дома); 1.5.7: guide (гид — главное меню), clan-keeper (кланы), rank-seller (привилегии). Свои заготовки можно дописать сюда же.
 #   Заготовка работает и без NPC: кнопка меню [action] trader:builder, голограмма /ibholo set <имя> click trader:builder.
 #
 # Режимы (mode):
@@ -38,7 +38,7 @@
 # Presets below: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor, privat-seller,
 # lottery, croupier (casino), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper, event-herald, shop-clerk,
 # case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift; 1.4.5: job-center, job-*;
-# 1.4.8: builder (building blocks), home-goods (home goods). Add your own presets here.
+# 1.4.8: builder (building blocks), home-goods (home goods); 1.5.7: guide (the main menu), clan-keeper (clans), rank-seller (privileges). Add your own presets here.
 #   A preset works without an NPC too: a menu button [action] trader:builder, a hologram /ibholo set <name> click trader:builder.
 #
 # Modes:
@@ -278,7 +278,16 @@ presets:
     villager-type: SAVANNA
     mode: action
     action: shop
-    subtitle: ["{t:trader-sub-shop-clerk}"]   # trader-sub-shop-clerk: «Ключи, киты и привилегии» / "Keys, kits and privileges"
+    subtitle: ["{t:trader-sub-shop-clerk}"]   # trader-sub-shop-clerk: «Ключи от кейсов и наборы» / "Case keys and sets"
+  # 1.5.7: привилегии отдельно от донат-магазина / privileges apart from the donation shop
+  rank-seller:
+    name: "{t:trader-preset-rank-seller}"   # trader-preset-rank-seller: «Привилегии» / "Privileges"
+    entity: VILLAGER
+    profession: ARMORER
+    villager-type: SAVANNA
+    mode: action
+    action: ranks
+    subtitle: ["{t:trader-sub-rank-seller}"]
   # case-keeper
   case-keeper:
     name: "{t:trader-preset-case-keeper}"   # trader-preset-case-keeper: «Хранитель кейсов» / "Case keeper"
@@ -303,6 +312,23 @@ presets:
     mode: action
     action: buyer:put   # сразу окно для вещей; buyer — меню с категориями / the window for items at once; buyer — the menu with categories
     subtitle: ["{t:trader-sub-resource-buyer}"]
+  # 1.5.7: гид для новичков и кланы / a guide for newcomers and clans
+  guide:
+    name: "{t:trader-preset-guide}"   # trader-preset-guide: «Гид» / "Guide"
+    entity: VILLAGER
+    profession: LIBRARIAN
+    villager-type: PLAINS
+    mode: action
+    action: menu
+    subtitle: ["{t:trader-sub-guide}"]
+  clan-keeper:
+    name: "{t:trader-preset-clan-keeper}"   # trader-preset-clan-keeper: «Кланы» / "Clans"
+    entity: VILLAGER
+    profession: CLERIC
+    villager-type: SWAMP
+    mode: action
+    action: clan
+    subtitle: ["{t:trader-sub-clan-keeper}"]
   storekeeper:
     name: "{t:trader-preset-storekeeper}"
     entity: VILLAGER

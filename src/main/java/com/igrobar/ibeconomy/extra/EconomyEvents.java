@@ -193,7 +193,7 @@ public final class EconomyEvents extends Feature {
      * The event list: click: chat — in chat, click: menu — in a menu (hologram, button, /events).
      */
     public void show(Player player) {
-        if (this.config.getString("click", "chat").equalsIgnoreCase("menu")) {
+        if (this.plugin.extras().windows().on() || this.config.getString("click", "chat").equalsIgnoreCase("menu")) {
             this.menu(player);
         } else {
             this.chat(player);

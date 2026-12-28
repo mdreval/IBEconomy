@@ -8,6 +8,9 @@ Para la versión 1.5.2 y posteriores. La necesitas si tus mapas están en servid
 
 **Contenido:** [1. Cómo funciona](#how) · [2. Qué necesitas](#need) · [3. La base MySQL](#mysql) · [4. Pasar los datos antiguos](#move) · [5. config.yml en cada servidor](#config) · [6. Archivos iguales](#files) · [7. Arranque y prueba](#check) · [8. El hub en su propio servidor](#hub) · [9. Qué es común](#shared) · [10. Seguridad](#safety) · [11. Redis](#redis) · [12. Errores](#errors) · [13. Preguntas](#faq)
 
+> [!TIP]
+> **1.5.7.** Varios hubs iguales: todo lo que hay en uno aparece en otro con un clic, también en otro servidor — [paso a paso](GUIDE.es.md#editor-copy)
+
 <a id="how"></a>
 ## 1. Cómo funciona
 

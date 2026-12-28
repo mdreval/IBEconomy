@@ -50,6 +50,11 @@ final class RealtyLabels {
         }
     }
 
+    /** 1.5.7: дом изменил размер — поставить надписи заново. / A house changed its size — put the labels anew. */
+    void moved() {
+        this.last = null;
+    }
+
     /** Раз в секунду: список поменялся или прошла минута — всё заново; иначе только те, чей чанк только что загрузился. / Once a second. */
     private void tick() {
         List<RealtyMarket.Listing> now = this.market.known();

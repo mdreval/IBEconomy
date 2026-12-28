@@ -120,6 +120,7 @@ public final class IBEconomy extends JavaPlugin {
         this.top = new TopManager(this.accounts, this.getLogger());
         this.top.setNameResolver(uuid -> this.service.nameOf(uuid));
         this.top.setSize(this.settings.topSize);
+        this.top.setBackground(this.tasks::async);
         this.startNetwork();
 
         this.ready = true;
@@ -658,7 +659,16 @@ public final class IBEconomy extends JavaPlugin {
     /** Файл из jar на своё место. / A bundled file to its place. */
     public void saveFile(String name) {
         try {
+            boolean fresh = name.equals("newbie-path.yml") && !this.file(name).isFile();
             com.igrobar.ibeconomy.config.PluginFiles.saveDefault(this.getDataFolder(), name, this::getResource);
+            if (fresh && !this.firstRun) {
+                // 1.5.7: сервер обновился — путь новичка ждёт, пока его включит админ / an updated server: the newbie path waits for the admin
+                java.nio.file.Path path = this.file(name).toPath();
+                String text = com.igrobar.ibeconomy.config.ConfigEdit.set(java.nio.file.Files.readString(path), "false", "enabled");
+                if (text != null) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.write(path, text);
+                }
+            }
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not create " + name + ": " + exception.getMessage());
         }
@@ -679,6 +689,9 @@ public final class IBEconomy extends JavaPlugin {
     private void loadFiles() {
         this.sortFiles();
         this.guardConfig();
+        // null — плагин ставится впервые: блоки приватов продаются сразу / null — the first install: private blocks are on sale at once
+        java.util.Set<String> privatePrices = this.firstRun && this.extras == null ? null
+                : com.igrobar.ibeconomy.config.ConfigUpgrade.privatePrices(new File(this.getDataFolder(), "config.yml"));
         this.saveDefaultConfig();
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
             // Любой удалённый раздел (и из первых версий) возвращается по умолчанию в конец config.yml.
@@ -728,6 +741,29 @@ public final class IBEconomy extends JavaPlugin {
         File configFile = new File(this.getDataFolder(), "config.yml");
         try {
             int version = com.igrobar.ibeconomy.config.ConfigUpgrade.version(configFile);
+            // 1.5.7: вид окна выбора карты в магазине приватов; у карт нет рамок — и у него нет / the look of the map choice in the private shop; no frames on maps — none here
+            org.bukkit.configuration.ConfigurationSection privates = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getConfigurationSection("private-blocks");
+            if (privates != null && !privates.isSet("choose")) {
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    if (com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "private-blocks", "choose", "  maps:")
+                            && privates.getKeys(true).stream().noneMatch(key -> key.endsWith(".shop.frame") && !privates.getString(key, "").isBlank())) {
+                        com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "\"\"", "private-blocks", "choose", "frame");
+                    }
+                }
+            }
+            // 1.5.7: окна вместо ответа в чате — включены у всех, настройка появляется сама / windows instead of chat answers: on for everyone, the setting appears by itself
+            org.bukkit.configuration.ConfigurationSection menus = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getConfigurationSection("menu");
+            if (menus != null && !menus.isSet("windows")) {
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "menu", "windows", "  dialog-screens:");
+                }
+            }
+            // 1.5.7: меню main больше нет, а в настройке оно осталось — главное меню теперь hub / the main menu is gone but the setting still names it: hub now
+            if (version >= 47 && !new File(this.getDataFolder(), "menus/main.yml").isFile()
+                    && "main".equalsIgnoreCase(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("menu.home-menu", "").trim())) {
+                com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "hub", "menu", "home-menu");
+                this.getLogger().info("config.yml: menu.home-menu is hub now (the main menu is gone).");
+            }
             if (version < 1) {
                 // 1.2.2: строки голограммы привата (hologram.lines) в каждую карту, где их нет. Больше ничего не меняется.
                 // 1.2.2: privat hologram lines (hologram.lines) into every map that has none. Nothing else is changed.
@@ -1298,7 +1334,8 @@ public final class IBEconomy extends JavaPlugin {
                     this.getLogger().info("config.yml: menus open as normal chests now (menu.style: chest). Want the dialog windows back — menu.style: auto.");
                 }
                 // предмет в 9-й ячейке и /ibm на картах без своего меню открывают меню хаба / slot 9 and /ibm on maps without a menu open the hub menu
-                if (org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("menu.home-menu", "").isBlank()) {
+                String home = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getString("menu.home-menu", "").trim();
+                if (home.isBlank() || home.equalsIgnoreCase("main")) {
                     com.igrobar.ibeconomy.config.ConfigEdit.set(configFile, "hub", "menu", "home-menu");
                 }
                 if (com.igrobar.ibeconomy.config.ConfigUpgrade.hubItem(configFile)) {
@@ -1372,6 +1409,9 @@ public final class IBEconomy extends JavaPlugin {
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
                     com.igrobar.ibeconomy.config.ConfigUpgrade.setVersion(defaults, configFile, CONFIG_VERSION);
                 }
+            }
+            if (privatePrices != null) {
+                com.igrobar.ibeconomy.config.ConfigUpgrade.unsoldPrivates(configFile, privatePrices);
             }
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
@@ -1612,6 +1652,7 @@ public final class IBEconomy extends JavaPlugin {
         this.accounts.setLogTransactions(this.settings.logTransactions);
         this.accounts.setOfflineCacheMinutes(this.settings.offlineCacheMinutes);
         this.top.setSize(this.settings.topSize);
+        this.top.setBackground(this.tasks::async);
         this.top.clear();
         if (this.accounts.external() != null) {
             this.accounts.setExternal(this.accounts.external(), this.currencies.primary());

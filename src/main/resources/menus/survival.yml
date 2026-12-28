@@ -247,8 +247,22 @@ items:
     hide-attributes: true
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] smith"]
+  donate-shop:
+    slot: 32
+    feature: shop
+    material: EMERALD
+    name: "&a&l{t:action-shop}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-shop}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] shop"]
   ranks:
-    slot: 40
+    slot: 30
     feature: ranks
     material: DIAMOND
     name: "&b&l{t:mp-ranks}"
@@ -288,7 +302,7 @@ items:
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] menu"]
   admin:
-    slot: 42
+    slot: 40
     material: COMMAND_BLOCK
     name: "&c&l{t:cmx-admin}"
     lore:

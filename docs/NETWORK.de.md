@@ -8,6 +8,9 @@ Für Version 1.5.2 und neuer. Du brauchst sie, wenn deine Karten auf **verschied
 
 **Inhalt:** [1. So funktioniert es](#how) · [2. Was du brauchst](#need) · [3. Die MySQL-Datenbank](#mysql) · [4. Alte Daten übernehmen](#move) · [5. config.yml auf jedem Server](#config) · [6. Gleiche Dateien](#files) · [7. Start und Prüfung](#check) · [8. Hub auf eigenem Server](#hub) · [9. Was gemeinsam ist](#shared) · [10. Sicherheit](#safety) · [11. Redis](#redis) · [12. Fehler](#errors) · [13. Fragen](#faq)
 
+> [!TIP]
+> **1.5.7.** Mehrere gleiche Hubs: Alles, was in einem steht, erscheint im anderen mit einem Klick, auch auf einem anderen Server — [Schritt für Schritt](GUIDE.de.md#editor-copy)
+
 <a id="how"></a>
 ## 1. So funktioniert es
 

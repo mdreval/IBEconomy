@@ -199,6 +199,11 @@ public abstract class Feature {
         return this.plugin.runsGlobalTasks();
     }
 
+    /** 1.5.7: событие для заданий и пути новичка. / An event for quests and the newbie path. */
+    protected void did(UUID uuid, String type, String detail) {
+        this.plugin.tasks().async(() -> this.plugin.extras().quests().progress(uuid, type, detail, 1));
+    }
+
     protected Treasury treasury() {
         return this.plugin.extras().treasury();
     }
@@ -396,6 +401,14 @@ public abstract class Feature {
             this.raw(player, "not-here-admin", "%file%", file, "%map%", this.group(player.getUniqueId()));
         }
         return true;
+    }
+
+    /** 1.5.7: работает ли функция на карте: maps и disabled-maps её файла. / Whether it works on a map: its file's maps and disabled-maps. */
+    boolean opensOn(Player player, String group) {
+        List<String> maps = this.list("maps");
+        return !this.onMap(this.list("disabled-maps"), group) && (maps.isEmpty() || this.onMap(maps, group)
+                || group.equalsIgnoreCase(this.plugin.service().groupOfWorld(player.getWorld().getName())) && this.here(player, maps)
+                || this.plugin.extras().customMenus().preview());
     }
 
     /**

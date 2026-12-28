@@ -95,6 +95,10 @@ public final class RealtyMarket extends Feature {
 
     private final RealtyLabels labels = new RealtyLabels(this.plugin, this);
 
+    void moveLabels() {
+        this.labels.moved();
+    }
+
     @Override
     protected void reloaded() {
         this.labels.restart();
@@ -622,6 +626,9 @@ public final class RealtyMarket extends Feature {
         if (!extend) {
             this.listings();
             this.plugin.tasks().global(() -> WorldGuardBridge.setOwner(this.world(listing), listing.region(), uuid));
+        }
+        if (!extend) {
+            this.did(uuid, "realty", listing.region());
         }
         this.send(player, extend ? "realty-extended" : listing.rent() ? "realty-rented" : "realty-bought", "%region%", listing.region(),
                 "%price%", currency.format(price), "%left%", until > 0 ? duration(until - now) : "-");

@@ -373,6 +373,7 @@ public final class Orders extends Feature {
             this.send(player, "network-busy");
             return;
         }
+        this.did(uuid, "order", item.getType().name());
         this.send(player, "order-created", "%item%", Auction.itemName(item), "%amount%", String.valueOf(amount), "%price%", currency.format(price),
                 "%total%", currency.format(total), "%time%", duration(order.until - order.created));
         this.plugin.audit(player.getName() + " ordered #" + order.id + " " + item.getType() + "x" + amount + " at " + price.toPlainString() + " " + currency.id() + " on " + group);

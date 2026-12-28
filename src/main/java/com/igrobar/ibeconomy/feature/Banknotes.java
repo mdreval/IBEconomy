@@ -56,6 +56,9 @@ public final class Banknotes implements Listener {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && com.igrobar.ibeconomy.extra.Windows.show(this.plugin, player, "banknote", "")) {
+                    return; // 1.5.7
+                }
                 if (args.length < 1) {
                     this.send(sender, "usage-withdraw", "%label%", label);
                     return;

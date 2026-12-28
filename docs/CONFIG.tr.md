@@ -744,7 +744,10 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 | `types.<tür>.size` | `5 / 7 / 11 / 15 / 71` | Genişlik ve uzunluk. |
 | `types.<tür>.height` | anarşi `2 / 3 / 5 / 7 / 35`, hayatta kalma `0` | `0` — dünyanın tüm yüksekliği. `N` — N blok yukarı ve N aşağı, yukarıya bakın. Yeni yükseklik — yalnızca yeni korumalar için. |
 | `types.<tür>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Başlangıçta / yükseltmelerden sonra can. |
-| `types.<tür>.price` | `0`, netherite `20` | `/privat shop` fiyatı. `0` — satılmaz. |
+| `types.<tür>.price` | `500 / 1500 / 5000 / 15000`, netherite `20` | `/privat shop` fiyatı. `0` — satılmaz. Yeni sunucu: demir, altın, elmas, zümrüt. Güncellemeden sonra: `0`. |
+| `shop.title / rows / frame / fill` | `"" / 3 / GRAY_STAINED_GLASS_PANE / ""` | Mağaza penceresinin görünümü: başlık, satırlar (`0` — gerektiği kadar), çerçeve ve dolgu camı. Bloğun yeri — `types.<tür>.slot`. |
+| `private-blocks.choose.title / frame / fill` | `"" / GRAY_STAINED_GLASS_PANE / ""` | Hub'da harita seçilen pencere: başlık (boş — olağan), çerçeve ve dolgu camı. Haritaların `shop.frame` ayarı onu değiştirmez. |
+| `shop.group` | `""` | Aynı sözcüğü taşıyan haritalar, harita seçerken tek düğme altındadır. Boş — kendiliğinden: `anarchy1`, `anarchy2` → anarchy. |
 | `types.<tür>.repair-price` / `upgrade-price` | `500 / 5000` ... | Puan başına onarım / seviye başına yükseltme. |
 | `types.<tür>.hidden` | — | `true` — tür baştan gizlidir. |
 | `types.<tür>.source` | `""`, netherite `item` | Bloğun kaynağı: `any` — üretilen de olur, `item` — yalnızca satın alınan veya verilen; boş — haritanın `source` değeri. |
@@ -937,7 +940,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `quests.currency` | `""` | Para ödüllerinin birimi; `""` — ana para. |
 | `quests.daily-count` / `weekly-count` | `3` / `2` | Günde · haftada görev sayısı. |
 | `quests.pool.<id>.period` | `daily` | `daily` veya `weekly`. |
-| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`; 1.5.7: `chop`, `auction-lot`, `helper`, `job-join`, `clan-join`, `privat-place`, `shop-buy`, `kit`, `menu`, `bank`, `pay`, `order`, `realty`, `map-visit`. |
 | `quests.pool.<id>.filter` | `""` | Malzeme, yaratık, kasa veya oyun (adın bir kısmı yeter: `DIAMOND`). |
 | `quests.pool.<id>.target` | — | Ne kadar gerekli. |
 | `quests.pool.<id>.name` / `icon` | — | Ad (`{t:anahtar}` çalışır) · simge. |
@@ -1000,6 +1003,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `menu.home-menu` | `hub` | Kendi menüsü (`hand-item: true`) olmayan haritalar için `menus/` içindeki "ana" menün (`.yml` olmadan). `hub` — hub menüsü (varsayılan), `""` — ekonomi menüsü |
 | `menu.one-world-preview` | `true` | Tek dünyalı yeni sunucu, haritalar ayarlanmamış: Anarchy ve Survival haritalarının menüleri, mağazaları, kitleri, deposu ve demircisi bakmak için açılır, sohbet neyin ayarlanacağını yazar. Dünyan bir harita menüsünün `maps` satırına yazılınca kendiliğinden kapanır. `false` — hiç açma |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | `/hub` komutu yoksa `[action] hub` için dünya (büyük/küçük harf fark etmez). `hub-use-command: false` — her zaman bu dünyaya. 1.4.5. |
+| `menu.windows` | `true` | 1.5.7: `/termdeposit`, `/exchange`, `/loan`, `/lottery` ve diğerleri ek yazılmadan [düğmeli pencere](GUIDE.tr.md#windows) açar. `false` — eskisi gibi sohbette yanıt verir. Ek yazılan komutlar her durumda çalışır |
 | `menu.dialog-screens` | `true` | Özellikler için de pencereler (1.21.6+): banka, mevduat, döviz, piyango, sigorta, ödüller, ortak hesaplar, hedefler, günlük ödül, top. `false` — eski sandık menüleri ve sohbet. |
 | `menu.clan-dialogs` | `true` | Klanlar: miktar, ad, etiket ve açıklama bir pencereye yazılır (1.21.6+). `false` — sohbete. Klan menüleri her zaman sandıktır. |
 | `menu.extra-lines` | `[]` | Bakiyenin altına kendi satırların (`&` renkler, PlaceholderAPI). |
@@ -1261,6 +1265,8 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | sekmeler; gizli haritalar |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: her biri ayrı |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | günlük istek, ücret = `/sell` fiyatı × bu, seviye başı ek, %, seviyeler için güven |
+| `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Yeni oyuncu yolu: açık mı, komut, merkezde ipucu, girişten kaç saniye sonra, ne sıklıkta hatırlatma, adım atlanabilir mi. [→](GUIDE.tr.md#newbie-path) |
+| `game/newbie-path.yml` | `paths.<map>` |  | Bir haritanın yolu: haritalar, adımlar (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) ve büyük ödül `finish` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | klan kiti: ne sıklıkta, önce klanda kaç saat, seviyeye göre eşyalar |
 
 <!-- /1.5.4 -->

@@ -136,6 +136,20 @@ items:
     hide-attributes: true
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] tops"]
+  donate-shop:
+    slot: 32
+    feature: shop
+    material: EMERALD
+    name: "&a&l{t:action-shop}"
+    lore:
+      - "&7%ibeco_site%"
+      - ""
+      - "{t:mp-lore-shop}"
+      - ""
+      - "{t:look-open}"
+    hide-attributes: true
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] shop"]
   ranks:
     slot: 30
     feature: ranks
@@ -151,7 +165,7 @@ items:
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] ranks"]
   kits:
-    slot: 32
+    slot: 4
     feature: kits
     material: TNT
     name: "&c&l{t:mp-kits}"
@@ -198,8 +212,8 @@ items:
   dmarket:
     slot: 23
     feature: dmarket
-    material: EMERALD
-    name: "&a&l{t:action-dmarket}"
+    material: AMETHYST_CLUSTER
+    name: "&d&l{t:action-dmarket}"
     lore:
       - "&7%ibeco_site%"
       - ""

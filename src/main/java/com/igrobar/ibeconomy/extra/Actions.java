@@ -21,7 +21,12 @@ public final class Actions {
             "auction", "mail", "quests", "pass", "events", "menu", "deposits", "boosters", "jobs",
             "orders", "market", "dmarket", "findshop", "myshops", "vote", "sellchest",
             "achievements", "collections", "contracts", "liveauction", "mystats", "topkills", "toponline", "clan", "clantop",
-            "store", "ranks", "rankperks", "kits", "stickers", "buyer", "storage", "smith", "drinks", "tops", "helper", "rtp");
+            "store", "ranks", "rankperks", "kits", "stickers", "buyer", "storage", "smith", "drinks", "tops", "helper", "rtp",
+            "loan", "lend", "coins", "banknote", "payrequest", "promo", "privats", "trade");
+
+    /** 1.5.7: у этих действий есть окно (Windows). / These actions have a window (Windows). */
+    private static final java.util.Set<String> WINDOWS = java.util.Set.of("exchange", "account", "lottery", "goals", "insurance", "referral", "mapmoney", "halloffame",
+            "toprewards", "loan", "lend", "coins", "banknote", "payrequest");
 
     private Actions() {
     }
@@ -115,6 +120,13 @@ public final class Actions {
         String name = base(action);
         return switch (name) {
             case "bank" -> Material.GOLD_BLOCK;
+            case "loan" -> Material.EMERALD;
+            case "privats" -> Material.IRON_BLOCK;
+            case "trade" -> Material.CHEST;
+            case "lend" -> Material.GOLD_INGOT;
+            case "coins" -> Material.GOLD_NUGGET;
+            case "banknote", "promo" -> Material.PAPER;
+            case "payrequest" -> Material.WRITABLE_BOOK;
             case "orders" -> Material.LECTERN;
             case "achievements" -> Material.DIAMOND_HELMET;
             case "collections" -> Material.ITEM_FRAME;
@@ -197,8 +209,8 @@ public final class Actions {
             return base + ":" + first + ":" + map; // 1.5.6: период остаётся / the period stays
         }
         return switch (base) {
-            case "auction", "dmarket", "topkills", "toponline", "quests", "pass", "market", "orders", "achievements", "collections", "contracts", "privat-shop" -> base + ":" + map;
-            case "shop" -> first.isEmpty() ? "shop:" + map : "shop:" + first + ":" + map;
+            case "auction", "dmarket", "topkills", "toponline", "quests", "pass", "market", "orders", "achievements", "collections", "contracts", "privat-shop", "lottery" -> base + ":" + map;
+            case "shop" -> first.isEmpty() || first.equals("maps") ? "shop:" + map : "shop:" + first + ":" + map;
             case "casino" -> "casino:" + (first.isEmpty() ? "menu" : first) + ":" + map;
             case "case" -> first.isEmpty() ? null : "case:" + first + ":" + map;
             default -> null;
@@ -488,7 +500,8 @@ public final class Actions {
         }
         String under = floor.getType().name();
         String in = feet.getType().name();
-        return !in.endsWith("FIRE") && !under.equals("MAGMA_BLOCK") && !under.equals("CACTUS") && !under.endsWith("CAMPFIRE") && !under.endsWith("_LEAVES");
+        return !in.endsWith("FIRE") && !in.endsWith("PORTAL") && !in.equals("END_GATEWAY") && !in.equals("COBWEB") && !in.equals("SWEET_BERRY_BUSH") && !in.equals("WITHER_ROSE")
+                && !in.equals("POWDER_SNOW") && !under.endsWith("_FENCE") && !under.endsWith("_WALL") && !under.endsWith("FENCE_GATE") && !under.equals("MAGMA_BLOCK") && !under.equals("CACTUS") && !under.endsWith("CAMPFIRE") && !under.endsWith("_LEAVES");
     }
 
     /** 1.5.6: телепорт рядом с зоной; рядом негде встать — на её верх. / Teleport beside a zone; nowhere to stand — onto its top. */
@@ -534,6 +547,14 @@ public final class Actions {
         String rest = trimmed.contains(":") ? trimmed.substring(trimmed.indexOf(':') + 1).trim() : "";
         Extras extras = plugin.extras();
         var service = plugin.service();
+        if (WINDOWS.contains(name) && extras.windows().on() && MainMenu.available(plugin, trimmed)) {
+            if (!player.hasPermission("ibeconomy." + (name.equals("goals") ? "goal" : name))) {
+                plugin.lang().send(player, "no-permission");
+                return true;
+            }
+            extras.windows().open(player, name, rest);
+            return true;
+        }
         switch (name) {
             case "top" -> {
                 // top:<валюта>:<карта> — топ той карты, что показывает голограмма / the map the hologram shows
@@ -865,6 +886,14 @@ public final class Actions {
                 }
             }
             case "sellchest" -> feature(plugin, player, extras.sellChests());
+            case "loan" -> feature(plugin, player, extras.loans());
+            case "privats" -> feature(plugin, player, extras.privateBlocks());
+            case "trade" -> feature(plugin, player, extras.trade());
+            case "lend" -> feature(plugin, player, extras.playerLoans());
+            case "coins" -> feature(plugin, player, extras.coins());
+            case "promo" -> feature(plugin, player, extras.promoCodes());
+            case "banknote" -> player.performCommand(core(plugin, "withdraw", "withdraw"));
+            case "payrequest" -> player.performCommand(core(plugin, "payrequest", "payrequest"));
             default -> {
                 return false;
             }

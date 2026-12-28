@@ -242,7 +242,7 @@ public final class Bounties extends Feature implements Listener {
                             Menu menu = new Menu(6, this.plugin.lang().get(player, "menu-bounty-title"));
                             int slot = 0;
                             for (Map.Entry<UUID, BigDecimal> entry : sorted) {
-                                if (slot >= 54) {
+                                if (slot >= 45) {
                                     break;
                                 }
                                 OfflinePlayer target = Bukkit.getOfflinePlayer(entry.getKey());
@@ -258,6 +258,9 @@ public final class Bounties extends Feature implements Listener {
                             }
                             if (slot == 0) {
                                 menu.set(22, Menu.item(Material.BARRIER, this.plugin.lang().get(player, "menu-bounty-empty"), List.of()), null);
+                            }
+                            if (this.plugin.extras().windows().on()) {
+                                this.plugin.extras().windows().bountyButton(player, menu, 49);
                             }
                             menu.open(player);
                         });

@@ -450,6 +450,10 @@ final class RealtyEditor {
                 }
             });
         }
+        if (draft.min != null) {
+            this.placed.sizeButton(player, menu, 33, old.region(), draft.world, draft.min, draft.max, busy ? "ed-size-note-busy" : "ed-size-note-house",
+                    who -> this.card(who, old.record().id(), 0), (who, box) -> this.resize(who, draft, box));
+        }
         boolean changed = draft.min != null && this.changed(draft);
         menu.set(31, changed ? Menu.glow(this.placed.item(player, Material.EMERALD_BLOCK, "ed-realty-save")) : this.placed.item(player, Material.GRAY_DYE, "ed-realty-saved"),
                 !changed ? null : click -> {
@@ -494,8 +498,12 @@ final class RealtyEditor {
         return this.market().listings().stream().filter(one -> one.record().id() == id).findFirst().orElse(null);
     }
 
-    private void push(Player player, String what, String name, java.util.function.Supplier<String> back) {
-        this.editor.undo().push(player, what, "realty", name, back);
+    private void push(Player player, String what, String name, java.util.function.Supplier<String> back, java.util.function.Supplier<String> forward) {
+        this.editor.undo().push(player, what, "realty", name, back, EditorUndo.flip(back, forward));
+    }
+
+    private RealtyMarket.Listing byRegion(String region) {
+        return this.market().listings().stream().filter(one -> one.region().equalsIgnoreCase(region)).findFirst().orElse(null);
     }
 
     private void build(Player player, Draft draft) {
@@ -516,6 +524,9 @@ final class RealtyEditor {
         }
         Currency currency = this.currency(draft);
         BigDecimal price = this.price(draft);
+        int[] low = draft.min.clone();
+        int[] high = draft.max.clone();
+        int level = draft.priority;
         String group = currency.storageGroup(this.plugin.service().groupOfWorld(world.getName()));
         String extra = new RealtyMarket.Listing(null, this.plugin.worldKey(world.getName()), name, draft.rent, draft.rent ? draft.days : 0, null, false, true, this.label(draft)).extra(null, false);
         this.plugin.tasks().async(() -> {
@@ -534,12 +545,19 @@ final class RealtyEditor {
                 this.plugin.lang().send(player, "ed-realty-where", "%command%", "/" + Actions.label(this.market(), "realty"));
                 this.plugin.audit("realty add " + name + " " + (draft.rent ? "rent" : "sale") + " " + price.toPlainString() + " " + currency.id() + " by " + player.getName());
                 this.push(player, "create", name, () -> {
-                    RealtyMarket.Listing now = this.byId(id);
+                    RealtyMarket.Listing now = this.byRegion(name);
                     if (now == null || now.owner() != null || !this.drop(now)) {
                         return null; // уже купили / already bought
                     }
                     WorldGuardBridge.remove(world, name);
                     return name;
+                }, () -> {
+                    if (this.byRegion(name) != null || WorldGuardBridge.exists(world, name) || !WorldGuardBridge.create(world, name, low, high, null, level, Map.of())) {
+                        return null;
+                    }
+                    boolean again = this.insert(group, currency.id(), price, extra) >= 0;
+                    this.market().listings();
+                    return again ? name : null;
                 });
                 this.card(player, id, 0);
             });
@@ -571,6 +589,7 @@ final class RealtyEditor {
         String group = currency.storageGroup(this.plugin.service().groupOfWorld(draft.world));
         String extra = new RealtyMarket.Listing(null, old.world(), old.region(), draft.rent, draft.rent ? draft.days : 0, null, false, old.made(), this.label(draft)).extra(old.owner(), old.warned());
         Integer before = WorldGuardBridge.priority(world, old.region());
+        int level = draft.priority;
         this.plugin.tasks().async(() -> {
             boolean saved = !terms || this.rewrite(old, group, currency.id(), price, extra, old.record().until());
             this.plugin.tasks().player(player, () -> {
@@ -593,9 +612,56 @@ final class RealtyEditor {
                         WorldGuardBridge.setPriority(world, old.region(), before);
                     }
                     return old.region();
+                }, () -> {
+                    RealtyMarket.Listing now = this.byId(id);
+                    if (now == null || terms && !(old.record().extra().equals(now.record().extra()) && this.rewrite(now, group, currency.id(), price, extra, now.record().until()))) {
+                        return null;
+                    }
+                    if (before != null) {
+                        WorldGuardBridge.setPriority(world, old.region(), level);
+                    }
+                    return old.region();
                 });
                 this.card(player, id, 0);
             });
+        });
+    }
+
+    /** 1.5.7: новые углы того же дома: владелец, цена, флаги и надписи остаются. / New corners of the same house: owner, price, flags and labels stay. */
+    private void resize(Player player, Draft draft, int[][] box) {
+        RealtyMarket.Listing old = draft.old;
+        World world = Bukkit.getWorld(draft.world);
+        if (world == null) {
+            return;
+        }
+        if (draft.min[1] <= world.getMinHeight() && draft.max[1] >= world.getMaxHeight() - 1) {
+            box[0][1] = draft.min[1]; // участок был от низа до неба — таким и остаётся / the plot went from the bottom to the sky — it stays so
+            box[1][1] = draft.max[1];
+        }
+        Integer priority = WorldGuardBridge.priority(world, old.region());
+        List<WorldGuardBridge.Overlap> around = new ArrayList<>(WorldGuardBridge.overlapping(world, box[0], box[1]));
+        around.removeIf(one -> one.id().equalsIgnoreCase(old.region()) || priority != null && one.priority() < priority);
+        if (!around.isEmpty()) {
+            this.plugin.lang().send(player, "ed-size-blocked", "%regions%", Mines.regionsText(around), "%need%", String.valueOf(Mines.above(around)));
+            return;
+        }
+        if (WorldGuardBridge.resize(world, old.region(), box[0], box[1]) == null) {
+            this.plugin.lang().send(player, "ed-size-failed");
+            return;
+        }
+        this.plugin.lang().send(player, "ed-size-done", "%name%", old.region(), "%size%", PlacedEditor.size(box[0], box[1]));
+        this.plugin.audit(player.getName() + " resized the realty " + old.region() + " to " + PlacedEditor.size(box[0], box[1]));
+        this.market().moveLabels(); // надписи переедут на новые стены / the labels move to the new walls
+        int[] min = draft.min.clone();
+        int[] max = draft.max.clone();
+        this.push(player, "edit", old.region(), () -> {
+            boolean back = WorldGuardBridge.resize(world, old.region(), min, max) != null;
+            this.market().moveLabels();
+            return back ? old.region() : null;
+        }, () -> {
+            boolean again = WorldGuardBridge.resize(world, old.region(), box[0], box[1]) != null;
+            this.market().moveLabels();
+            return again ? old.region() : null;
         });
     }
 
@@ -622,6 +688,13 @@ final class RealtyEditor {
                     }
                     WorldGuardBridge.setOwner(world, old.region(), old.owner());
                     return old.region();
+                }, () -> {
+                    RealtyMarket.Listing now = this.byId(old.record().id());
+                    if (now == null || !java.util.Objects.equals(now.owner(), old.owner()) || !this.rewrite(now, old.record().group(), old.record().currency(), old.record().amount(), free, 0L)) {
+                        return null;
+                    }
+                    WorldGuardBridge.setOwner(world, old.region(), null);
+                    return old.region();
                 });
                 this.card(player, old.record().id(), 0);
             });
@@ -639,17 +712,25 @@ final class RealtyEditor {
                     return;
                 }
                 // регион, сделанный редактором, уходит вместе с объявлением; готовый регион админа остаётся / the editor's own region goes too, the admin's stays
-                Object region = old.made() ? WorldGuardBridge.take(world, old.region()) : null;
+                Object[] region = {old.made() ? WorldGuardBridge.take(world, old.region()) : null};
                 this.plugin.lang().send(player, "realty-removed", "%region%", old.region());
                 this.plugin.audit("realty remove " + old.region() + " by " + player.getName());
                 this.push(player, "delete", old.region(), () -> {
                     if (this.market().listings().stream().anyMatch(one -> one.region().equalsIgnoreCase(old.region())) || old.made() && WorldGuardBridge.exists(world, old.region())
-                            || region != null && !WorldGuardBridge.putBack(world, region)) {
+                            || region[0] != null && !WorldGuardBridge.putBack(world, region[0])) {
                         return null;
                     }
                     boolean back = this.insert(old.record().group(), old.record().currency(), old.record().amount(), old.extra(null, false)) >= 0;
                     this.market().listings();
                     return back ? old.region() : null;
+                }, () -> {
+                    RealtyMarket.Listing now = this.byRegion(old.region());
+                    if (now == null || now.owner() != null || !this.drop(now)) {
+                        return null; // уже купили / already bought
+                    }
+                    region[0] = old.made() ? WorldGuardBridge.take(world, old.region()) : null;
+                    this.market().listings();
+                    return old.region();
                 });
                 this.placed.gone(player, list);
             });

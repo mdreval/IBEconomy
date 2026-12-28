@@ -194,6 +194,9 @@ public final class Trade extends Feature implements Listener {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && Windows.show(this.plugin, player, "trade", "")) {
+                    return; // 1.5.7
+                }
                 if (args.length == 0) {
                     this.send(sender, "trade-usage", "%label%", label);
                     return;

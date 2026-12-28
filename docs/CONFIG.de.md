@@ -744,7 +744,10 @@ Einstellungen in jeder Karte (Anarchie-Wert / Survival-Wert):
 | `types.<Art>.size` | `5 / 7 / 11 / 15 / 71` | Breite und Länge. |
 | `types.<Art>.height` | Anarchie `2 / 3 / 5 / 7 / 35`, Survival `0` | `0` — ganze Welthöhe. `N` — N Blöcke nach oben und N nach unten, siehe oben. Neue Höhe — nur für neue Grundstücke. |
 | `types.<Art>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Leben am Anfang / nach Upgrades. |
-| `types.<Art>.price` | `0`, netherite `20` | Preis in `/privat shop`. `0` — wird nicht verkauft. |
+| `types.<Art>.price` | `500 / 1500 / 5000 / 15000`, netherite `20` | Preis in `/privat shop`. `0` — wird nicht verkauft. Neuer Server: Eisen, Gold, Diamant, Smaragd. Nach einem Update: `0`. |
+| `shop.title / rows / frame / fill` | `"" / 3 / GRAY_STAINED_GLASS_PANE / ""` | Aussehen des Shopfensters: Titel, Reihen (`0` — so viele wie nötig), Glas für Rahmen und Füllung. Platz eines Blocks — `types.<Art>.slot`. |
+| `private-blocks.choose.title / frame / fill` | `"" / GRAY_STAINED_GLASS_PANE / ""` | Fenster der Kartenauswahl im Hub: Titel (leer — der übliche), Glas für Rahmen und Füllung. `shop.frame` der Karten ändert es nicht. |
+| `shop.group` | `""` | Karten mit demselben Wort stehen bei der Kartenwahl unter einem Knopf. Leer — von selbst: `anarchy1`, `anarchy2` → anarchy. |
 | `types.<Art>.repair-price` / `upgrade-price` | `500 / 5000` ... | Reparatur pro Punkt / Upgrade pro Stufe. |
 | `types.<Art>.hidden` | — | `true` — die Art ist von Anfang an versteckt. |
 | `types.<Art>.source` | `""`, netherite `item` | Woher der Block kommt: `any` — auch hergestellt, `item` — nur gekauft oder gegeben; leer — wie `source` der Karte. |
@@ -937,7 +940,7 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `quests.currency` | `""` | Währung der Geldbelohnungen; `""` — die Hauptwährung. |
 | `quests.daily-count` / `weekly-count` | `3` / `2` | Aufgaben pro Tag · pro Woche. |
 | `quests.pool.<id>.period` | `daily` | `daily` oder `weekly`. |
-| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`; 1.5.7: `chop`, `auction-lot`, `helper`, `job-join`, `clan-join`, `privat-place`, `shop-buy`, `kit`, `menu`, `bank`, `pay`, `order`, `realty`, `map-visit`. |
 | `quests.pool.<id>.filter` | `""` | Material, Mob, Kiste oder Spiel (ein Teil des Namens reicht: `DIAMOND`). |
 | `quests.pool.<id>.target` | — | Wie viel nötig ist. |
 | `quests.pool.<id>.name` / `icon` | — | Name (`{t:Schlüssel}` geht) · Symbol. |
@@ -1000,6 +1003,7 @@ Außerdem: `treasury.collect.auction` (`true`) — Steuer und Gebühren gehen in
 | `menu.home-menu` | `hub` | Eigenes „Hauptmenü" aus `menus/` (Dateiname ohne `.yml`) für Karten ohne eigenes Menü (`hand-item: true`). `hub` — Hub-Menü (Standard), `""` — Wirtschaftsmenü |
 | `menu.one-world-preview` | `true` | Neuer Server mit einer Welt, Karten nicht eingerichtet: Menüs, Shops, Kits, Lager und Schmied der Karten Anarchy und Survival öffnen sich zum Ansehen, der Chat sagt, was einzurichten ist. Geht von selbst aus, sobald deine Welt in `maps` eines Kartenmenüs steht. `false` — nie öffnen |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Welt für `[action] hub`, wenn es keinen `/hub`-Befehl gibt (Groß-/Kleinschreibung egal). `hub-use-command: false` — immer in diese Welt. 1.4.5. |
+| `menu.windows` | `true` | 1.5.7: `/termdeposit`, `/exchange`, `/loan`, `/lottery` und andere öffnen ohne Zusätze ein [Fenster mit Knöpfen](GUIDE.de.md#windows). `false` – Antwort im Chat wie früher. Befehle mit Zusätzen gehen immer |
 | `menu.dialog-screens` | `true` | Fenster auch für Funktionen (1.21.6+): Bank, Festgeld, Umtausch, Lotterie, Versicherung, Kopfgelder, Gemeinschaftskonten, Ziele, tägliche Belohnung, Top. `false` — alte Truhenmenüs und Chat. |
 | `menu.clan-dialogs` | `true` | Clans: Beträge, Name, Tag und Beschreibung werden in einem Fenster eingegeben (1.21.6+). `false` — im Chat. Die Clan-Menüs selbst sind immer Truhen. |
 | `menu.extra-lines` | `[]` | Eigene Zeilen unter dem Kontostand (`&`-Farben, PlaceholderAPI). |
@@ -1261,6 +1265,8 @@ Jede Datei beginnt mit Erklärung und Beispielen auf Englisch und Russisch. In j
 | `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | Reiter; Karten, die nicht erscheinen |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: jede Stelle einzeln |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | Aufträge am Tag, Lohn = `/sell`-Preis × diese Zahl, Aufschlag je Stufe, %, Vertrauen je Stufe |
+| `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Der Weg für Neue: an oder aus, Befehl, Hinweis im Hub, Sekunden nach dem Beitritt, wie oft erinnern, ob Schritte übersprungen werden dürfen. [→](GUIDE.de.md#newbie-path) |
+| `game/newbie-path.yml` | `paths.<map>` |  | Weg einer Karte: Karten, Schritte (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) und der große Preis `finish` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | Clan-Kit: wie oft, Stunden im Clan vorher, Inhalt je Level |
 
 <!-- /1.5.4 -->

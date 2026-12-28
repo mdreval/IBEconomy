@@ -95,6 +95,9 @@ public final class MapTransfer extends Feature {
                     this.send(sender, "players-only");
                     return;
                 }
+                if (args.length == 0 && Windows.show(this.plugin, player, "mapmoney", "")) {
+                    return; // 1.5.7
+                }
                 Currency currency = feature.currency();
                 if (!currency.perWorldGroup()) {
                     this.send(sender, "mapmoney-global", "%currency%", currency.namePlural());

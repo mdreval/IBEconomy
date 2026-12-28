@@ -22,13 +22,20 @@ import org.bukkit.entity.Player;
  * Every admin has an own list, kept until the server restarts.
  */
 final class EditorUndo {
-    /** Одно действие; back возвращает всё как было и даёт имя (null — не вышло). / One action; back puts it back and gives the name (null — failed). */
-    record Step(long at, String what, String kind, String name, Supplier<String> back) {
+    /**
+     * Одно действие; back возвращает всё как было и даёт имя (null — не вышло). now запоминает, как сейчас, и даёт такой же возврат — из него
+     * получается «вперёд»; null — вперёд нельзя.
+     * One action; back puts it back and gives the name (null — failed). now remembers the present state and gives a way back to it — that is how
+     * "forward" is made; null — no way forward.
+     */
+    record Step(long at, String what, String kind, String name, Supplier<String> back, Supplier<Supplier<String>> now) {
     }
 
     private static final int LIMIT = 30;
     private final IBEconomy plugin;
     private final Map<UUID, Deque<Step>> steps = new ConcurrentHashMap<>();
+    /** Отменённое: «вперёд» делает его снова; новое действие список очищает. / What was undone: "forward" does it again; a new action clears the list. */
+    private final Map<UUID, Deque<Step>> undone = new ConcurrentHashMap<>();
 
     EditorUndo(IBEconomy plugin) {
         this.plugin = plugin;
@@ -36,16 +43,22 @@ final class EditorUndo {
 
     /** what: delete, move, edit, create; kind: holo, trader, statue, case, mine. */
     void push(CommandSender who, String what, String kind, String name, Supplier<String> back) {
+        this.push(who, what, kind, name, back, null);
+    }
+
+    /** Два состояния: туда и обратно одними и теми же действиями. / Two states: there and back by the same two actions. */
+    static Supplier<Supplier<String>> flip(Supplier<String> back, Supplier<String> forward) {
+        boolean[] gone = {false};
+        return () -> (gone[0] = !gone[0]) ? forward : back;
+    }
+
+    void push(CommandSender who, String what, String kind, String name, Supplier<String> back, Supplier<Supplier<String>> now) {
         if (!(who instanceof Player player)) {
             return;
         }
         Deque<Step> list = this.steps.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>());
-        synchronized (list) {
-            list.push(new Step(System.currentTimeMillis(), what, kind, name, back));
-            while (list.size() > LIMIT) {
-                list.removeLast();
-            }
-        }
+        this.undone.remove(player.getUniqueId());
+        put(list, new Step(System.currentTimeMillis(), what, kind, name, back, now));
         if (what.equals("delete")) {
             // кнопка в чате: удалили случайно — вернуть одним кликом / a chat button: deleted by accident — one click brings it back
             TextComponent button = new TextComponent(TextComponent.fromLegacyText(this.plugin.lang().get(player, "undo-chat", "%what%", this.title(player, list.peek()))));
@@ -56,9 +69,16 @@ final class EditorUndo {
         }
     }
 
-    /** Последние действия, новые первыми. / The last actions, newest first. */
-    List<Step> last(Player player) {
-        Deque<Step> list = this.steps.get(player.getUniqueId());
+    private static void put(Deque<Step> list, Step step) {
+        synchronized (list) {
+            list.push(step);
+            while (list.size() > LIMIT) {
+                list.removeLast();
+            }
+        }
+    }
+
+    private static List<Step> copy(Deque<Step> list) {
         if (list == null) {
             return List.of();
         }
@@ -67,13 +87,33 @@ final class EditorUndo {
         }
     }
 
+    /** Последние действия, новые первыми. / The last actions, newest first. */
+    List<Step> last(Player player) {
+        return copy(this.steps.get(player.getUniqueId()));
+    }
+
+    /** Что можно сделать снова. / What can be done again. */
+    List<Step> next(Player player) {
+        return copy(this.undone.get(player.getUniqueId()));
+    }
+
     /** «Удаление: голограмма top-1». / "Deleted: hologram top-1". */
     String title(Player player, Step step) {
         return this.plugin.lang().get(player, "undo-what-" + step.what(), "%name%", this.plugin.lang().get(player, "undo-kind-" + step.kind()) + " " + step.name());
     }
 
     void undo(Player player) {
-        Deque<Step> list = this.steps.get(player.getUniqueId());
+        this.turn(player, true);
+    }
+
+    void redo(Player player) {
+        this.turn(player, false);
+    }
+
+    private void turn(Player player, boolean undo) {
+        Map<UUID, Deque<Step>> from = undo ? this.steps : this.undone;
+        Map<UUID, Deque<Step>> to = undo ? this.undone : this.steps;
+        Deque<Step> list = from.get(player.getUniqueId());
         Step step = null;
         if (list != null) {
             synchronized (list) {
@@ -81,16 +121,24 @@ final class EditorUndo {
             }
         }
         if (step == null) {
-            this.plugin.lang().send(player, "undo-nothing");
+            this.plugin.lang().send(player, undo ? "undo-nothing" : "redo-nothing");
             return;
         }
         String title = this.title(player, step);
+        Supplier<String> other = step.now() == null ? null : step.now().get();
         String name = step.back().get();
         if (name == null) {
-            this.plugin.lang().send(player, "undo-failed", "%what%", title);
+            this.undone.remove(player.getUniqueId()); // порядок нарушен — вперёд больше нельзя / the order is broken — no way forward any more
+            this.plugin.lang().send(player, undo ? "undo-failed" : "redo-failed", "%what%", title);
             return;
         }
-        this.plugin.audit(player.getName() + " undid: " + step.what() + " " + step.kind() + " " + step.name());
-        this.plugin.lang().send(player, name.equalsIgnoreCase(step.name()) ? "undo-done" : "undo-done-as", "%what%", title, "%name%", name);
+        boolean same = name.equalsIgnoreCase(step.name());
+        if (other != null && same) {
+            put(to.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>()), new Step(step.at(), step.what(), step.kind(), step.name(), other, step.now()));
+        } else if (undo) {
+            this.undone.remove(player.getUniqueId());
+        }
+        this.plugin.audit(player.getName() + (undo ? " undid: " : " redid: ") + step.what() + " " + step.kind() + " " + step.name());
+        this.plugin.lang().send(player, !undo ? "redo-done" : same ? "undo-done" : "undo-done-as", "%what%", title, "%name%", name);
     }
 }

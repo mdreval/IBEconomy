@@ -28,6 +28,9 @@ public final class TopManager {
     private final Map<String, Long> requested = new ConcurrentHashMap<>();
     private volatile int size = 100;
     private volatile Function<UUID, String> names = uuid -> null;
+    /** 1.5.7: топ, который спросили впервые, считается сразу, а не через минуту. / A top asked for the first time is counted at once, not in a minute. */
+    private volatile java.util.function.Consumer<Runnable> background;
+    private final Map<String, Long> hurried = new ConcurrentHashMap<>();
 
     public TopManager(AccountManager accounts, Logger logger) {
         this.accounts = accounts;
@@ -46,6 +49,36 @@ public final class TopManager {
         this.names = names == null ? uuid -> null : names;
     }
 
+    public void setBackground(java.util.function.Consumer<Runnable> background) {
+        this.background = background;
+    }
+
+    /** Топ уже посчитан (пустой — значит, никого нет). / The top has been counted already (empty means nobody). */
+    public boolean ready(Currency currency, String group) {
+        return this.cache.containsKey(key(currency, group));
+    }
+
+    /** Пересчитать в фоне, не дожидаясь таймера: поставили статую — она сразу показывает свежий топ. / Recount in the background without waiting for the timer: a placed statue shows the fresh top at once. */
+    public void soon(Currency currency, String group) {
+        String key = key(currency, group);
+        this.requested.put(key, System.currentTimeMillis());
+        this.hurried.remove(key);
+        this.hurry(key);
+    }
+
+    private void hurry(String key) {
+        java.util.function.Consumer<Runnable> run = this.background;
+        long now = System.currentTimeMillis();
+        if (run == null || now - this.hurried.getOrDefault(key, 0L) < 20_000L) {
+            return;
+        }
+        this.hurried.put(key, now);
+        run.accept(() -> {
+            this.accounts.flush();
+            this.compute(key);
+        });
+    }
+
     private static String key(Currency currency, String group) {
         return currency.id() + ":" + currency.storageGroup(group);
     }
@@ -55,7 +88,11 @@ public final class TopManager {
         String key = key(currency, group);
         this.requested.put(key, System.currentTimeMillis());
         List<Rows.Top> top = this.cache.get(key);
-        return top == null ? List.of() : top;
+        if (top == null) {
+            this.hurry(key);
+            return List.of();
+        }
+        return top;
     }
 
     public BigDecimal total(Currency currency, String group) {
@@ -131,5 +168,6 @@ public final class TopManager {
     public void clear() {
         this.cache.clear();
         this.totals.clear();
+        this.hurried.clear();
     }
 }

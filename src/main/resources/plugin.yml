@@ -426,6 +426,9 @@ permissions:
   ibeconomy.auction.admin:
     description: /ah admin remove|list|clear — manage auction lots
     default: op
+  ibeconomy.path:
+    description: /path — the newbie path (steps with rewards for those who joined for the first time)
+    default: true
   ibeconomy.quests:
     description: /quests — daily and weekly quests
     default: true

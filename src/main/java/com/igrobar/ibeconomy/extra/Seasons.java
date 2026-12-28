@@ -189,6 +189,9 @@ public final class Seasons extends Feature {
         return List.of(new BaseCommand(this.plugin, this.commandName("halloffame"), this.commandAliases(List.of("hof", "seasons")), "ibeconomy.halloffame") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
+                if (args.length == 0 && Windows.show(this.plugin, sender, "halloffame", "")) {
+                    return; // 1.5.7
+                }
                 seasons.show(sender, label, args, null);
             }
         });

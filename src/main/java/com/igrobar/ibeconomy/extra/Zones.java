@@ -101,6 +101,7 @@ public final class Zones extends Feature implements Listener {
     }
 
     private final Map<String, Forest> forests = new ConcurrentHashMap<>();
+    private final java.util.Set<String> unwanted = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Visit> visits = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, Progress>> progress = new ConcurrentHashMap<>();
     private final Map<UUID, Object[]> today = new ConcurrentHashMap<>();
@@ -235,6 +236,7 @@ public final class Zones extends Feature implements Listener {
 
     boolean remove(String name) {
         if (this.forests.remove(name.toLowerCase(Locale.ROOT)) == null) {
+            this.unwanted.add(name.toLowerCase(Locale.ROOT)); // ещё ищет деревья: не создавать / still looking for trees: don't create it
             return false;
         }
         this.save();
@@ -248,6 +250,52 @@ public final class Zones extends Feature implements Listener {
         }
         this.save();
         return true;
+    }
+
+    // ------------------------------------------------------------------ 1.5.7: copying a map
+
+    void copyOut(String world, ConfigurationSection into) {
+        for (Forest forest : this.forests.values()) {
+            if (forest.world.equals(world)) {
+                ConfigurationSection one = into.createSection(forest.name);
+                one.set("min", List.of(forest.min[0], forest.min[1], forest.min[2]));
+                one.set("max", List.of(forest.max[0], forest.max[1], forest.max[2]));
+            }
+        }
+    }
+
+    /** Лесопилка: деревья на новом месте ищутся заново. Имя; "" — здесь уже есть; null — раздел испорчен. / A sawmill: the trees of the new place are found anew. */
+    String copyIn(CommandSender who, String name, ConfigurationSection one, World world, int[] shift) {
+        List<Integer> min = one.getIntegerList("min");
+        List<Integer> max = one.getIntegerList("max");
+        if (min.size() < 3 || max.size() < 3) {
+            return null;
+        }
+        int[] low = {min.get(0) + shift[0], min.get(1) + shift[1], min.get(2) + shift[2]};
+        int[] high = {max.get(0) + shift[0], max.get(1) + shift[1], max.get(2) + shift[2]};
+        if (this.forests.values().stream().anyMatch(old -> old.world.equals(world.getName()) && java.util.Arrays.equals(old.min, low))) {
+            return "";
+        }
+        String as = this.forests.containsKey(name) || this.plugin.extras().mines().mine(name) != null ? this.plugin.extras().mines().freeName(name.replaceFirst("-\\d+$", "")) : name;
+        this.scan(who, as, world, low, high);
+        return as;
+    }
+
+    /** 1.5.7: та же лесопилка в новых границах; деревья ищутся заново. / The same sawmill within new borders; the trees are found anew. */
+    void resize(CommandSender by, Forest old, World world, int[] min, int[] max) {
+        this.scan(by, old.name, world, min, max);
+        this.plugin.extras().editor().undo().push(by, "edit", "mine", old.name, this.present(old), () -> this.present(this.forests.get(old.name)));
+    }
+
+    private java.util.function.Supplier<String> present(Forest forest) {
+        return () -> {
+            if (forest == null || !this.forests.containsKey(forest.name)) {
+                return null;
+            }
+            this.forests.put(forest.name, forest);
+            this.plugin.tasks().async(this::save);
+            return forest.name;
+        };
     }
 
     /** Состав готовой смеси (mine-presets) или null. / The blocks of a ready mix (mine-presets) or null. */
@@ -274,6 +322,7 @@ public final class Zones extends Feature implements Listener {
     /** Запомнить лес: найти все деревья в выделенном месте. / Remember a forest: find every tree of the selected place. */
     void scan(CommandSender by, String name, World world, int[] min, int[] max) {
         this.send(by, "zn-scanning", "%name%", name);
+        this.unwanted.remove(name.toLowerCase(Locale.ROOT));
         Map<Long, List<int[]>> chunks = new HashMap<>();
         for (int x = min[0]; x <= max[0]; x++) {
             for (int z = min[2]; z <= max[2]; z++) {
@@ -309,6 +358,9 @@ public final class Zones extends Feature implements Listener {
                         forest.trees = grow(logs, leaves, kinds, Math.max(1, this.config.getInt("forest.min-logs", 3)));
                         if (forest.trees.isEmpty()) {
                             this.send(by, "zn-no-trees");
+                            return;
+                        }
+                        if (this.unwanted.remove(forest.name)) {
                             return;
                         }
                         forest.index();
@@ -507,6 +559,7 @@ public final class Zones extends Feature implements Listener {
         visit.resting.values().removeIf(end -> end < now);
         this.fall(player, forest, tree);
         double base = this.config.getDouble("forest.pay." + tree.kind, this.config.getDouble("forest.pay.default", 3));
+        this.did(player.getUniqueId(), "chop", tree.kind);
         this.earned(player, "forest", base, 1, name);
     }
 

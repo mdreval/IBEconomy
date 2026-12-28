@@ -1,0 +1,1051 @@
+package com.igrobar.ibeconomy.extra;
+
+import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.config.ConfigEdit;
+import com.igrobar.ibeconomy.config.ConfigUpgrade;
+import com.igrobar.ibeconomy.util.Text;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+/**
+ * 1.5.7: правка разделов yml карточками: список записей (задания, профессии, привилегии, награды) → карточка с кнопками. Комментарии и порядок
+ * в файле остаются, каждое изменение можно вернуть. Файл перечитывается через секунду после последнего клика, а не на каждый.
+ * 1.5.7: editing yml sections as cards: a list of entries (quests, jobs, privileges, prizes) → a card with buttons. Comments and the order in
+ * the file stay, every change can be undone. The file is reloaded a second after the last click, not on every one.
+ */
+final class YamlCards {
+    enum Kind { NUMBER, TEXT, BOOL, ICON, CHOICE, CURRENCY, LIST, PRIZES, PAY, ACTION, BUTTON, KEY }
+
+    /** Одна кнопка карточки: ключ в файле, вид, значок, шаг числа, варианты. / One button of a card. */
+    record Field(String key, Kind kind, Material icon, double step, List<String> choices) {
+        Field(String key, Kind kind, Material icon) {
+            this(key, kind, icon, 1, List.of());
+        }
+
+        Field(String key, Material icon, double step) {
+            this(key, Kind.NUMBER, icon, step, List.of());
+        }
+
+        /** Кнопка есть, только если ключ уже записан. / The button is there only when the key is written already. */
+        Field ifPresent() {
+            return new Field(this.key, this.kind, this.icon, this.step, List.of("if-present"));
+        }
+
+        /** Название кнопки в lang: reward.money → cd-money. / The button's lang key. */
+        String label() {
+            if (this.kind == Kind.KEY) {
+                return "cd-key"; // правит команду выдачи ключа / edits the key-giving command
+            }
+            if (!this.choices.isEmpty() && this.choices.get(0).startsWith("#label:")) {
+                return this.choices.get(0).substring(7);
+            }
+            return "cd-" + (this.key.endsWith(".enabled") || this.key.startsWith("shop.") || this.key.startsWith("choose.") || this.key.startsWith("finish.") || this.key.endsWith(".percent") || this.key.endsWith(".until") ? this.key.replace('.', '-') : this.key.substring(this.key.lastIndexOf('.') + 1));
+        }
+    }
+
+    /** Раздел файла, который правится карточками. / A file section edited as cards. */
+    record Book(String id, String file, List<String> base, Material icon, List<Field> fields, List<Field> common, List<String> commonBase, Map<String, Object> fresh, boolean fixed, boolean ordered) {
+        /** Убирать записи нельзя: по видам приватов живут уже стоящие. / Entries can't be removed: standing privates live by their types. */
+        boolean keeps() {
+            return this.id.equals("privates");
+        }
+
+        String iconKey() {
+            return this.keeps() ? "block" : this.fields.stream().filter(field -> field.kind() == Kind.ICON).map(Field::key).findFirst().orElse("icon");
+        }
+    }
+
+    private final IBEconomy plugin;
+    private final Editor editor;
+    private final PlacedEditor placed;
+    private final Map<String, Cached> cache = new ConcurrentHashMap<>();
+    private final AtomicInteger reloads = new AtomicInteger();
+
+    private record Cached(long stamp, long size, YamlConfiguration yaml) {
+    }
+
+    YamlCards(IBEconomy plugin, Editor editor, PlacedEditor placed) {
+        this.plugin = plugin;
+        this.editor = editor;
+        this.placed = placed;
+    }
+
+    private String text(Player player, String key, Object... values) {
+        return this.placed.text(player, key, values);
+    }
+
+    // ------------------------------------------------------------------ file
+
+    YamlConfiguration yaml(String name) {
+        File file = this.plugin.file(name);
+        Cached now = this.cache.get(file.getPath());
+        if (now != null && now.stamp() == file.lastModified() && now.size() == file.length()) {
+            return now.yaml();
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        this.cache.put(file.getPath(), new Cached(file.lastModified(), file.length(), yaml));
+        return yaml;
+    }
+
+    static String path(List<String> base, String... more) {
+        List<String> all = new ArrayList<>(base);
+        for (String one : more) {
+            all.addAll(List.of(one.split("\\.")));
+        }
+        return String.join(".", all);
+    }
+
+    /** Значение для yml: число, текст в кавычках, [список], {раздел}. / A value for yml. */
+    static String render(Object value) {
+        if (value instanceof ConfigurationSection section) {
+            value = section.getValues(false);
+        }
+        if (value instanceof Map<?, ?> map) {
+            List<String> parts = new ArrayList<>();
+            map.forEach((key, one) -> parts.add(render(String.valueOf(key)) + ": " + render(one)));
+            return "{" + String.join(", ", parts) + "}";
+        }
+        if (value instanceof List<?> list) {
+            List<String> parts = new ArrayList<>();
+            list.forEach(one -> parts.add(render(one)));
+            return "[" + String.join(", ", parts) + "]";
+        }
+        if (value instanceof Double number && number == Math.rint(number) && Math.abs(number) < 1e15) {
+            return String.valueOf(number.longValue());
+        }
+        String text = String.valueOf(value);
+        return value instanceof Boolean || value instanceof Number || text.matches("[A-Za-z][A-Za-z0-9_-]*") && !text.matches("(?i)true|false|yes|no|on|off|null|y|n") ? text : ConfigEdit.quote(text);
+    }
+
+    /**
+     * Новый текст файла: value = null — убрать. Раздел записан в одну строку ({money: 300, xp: 20}) — строка собирается заново.
+     * The new file text: value = null — remove. A section written in one line ({money: 300, xp: 20}) is put together anew.
+     */
+    static String set(String text, Object value, List<String> path) {
+        String rendered = value == null ? null : render(value);
+        String done = ConfigEdit.set(text, rendered, path.toArray(new String[0]));
+        if (done != null) {
+            return done;
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.loadFromString(text);
+        } catch (org.bukkit.configuration.InvalidConfigurationException broken) {
+            return null;
+        }
+        for (int depth = path.size() - 1; depth > 0; depth--) {
+            ConfigurationSection inline = yaml.getConfigurationSection(String.join(".", path.subList(0, depth)));
+            if (inline == null) {
+                continue;
+            }
+            inline.set(String.join(".", path.subList(depth, path.size())), value);
+            String whole = ConfigEdit.set(text, render(deep(inline)), path.subList(0, depth).toArray(new String[0]));
+            if (whole != null) {
+                return whole;
+            }
+        }
+        return null;
+    }
+
+    static Map<String, Object> deep(ConfigurationSection section) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (String key : section.getKeys(false)) {
+            Object one = section.get(key);
+            map.put(key, one instanceof ConfigurationSection inner ? deep(inner) : one);
+        }
+        return map;
+    }
+
+    /** Записать несколько значений разом и запомнить файл для «Вернуть». / Write several values at once and remember the file for undo. */
+    boolean write(Player player, String name, String title, String what, Map<List<String>, Object> changes) {
+        File file = this.plugin.file(name);
+        try {
+            String before = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+            String after = before;
+            for (Map.Entry<List<String>, Object> one : changes.entrySet()) {
+                String next = set(after, one.getValue(), one.getKey());
+                if (next == null) {
+                    throw new IOException(name + ": " + String.join(".", one.getKey()));
+                }
+                after = next;
+            }
+            if (after.equals(before)) {
+                return true;
+            }
+            this.store(file, after);
+            this.plugin.audit(player.getName() + " edited " + name + ": " + title);
+            this.remember(player, what, "setting", title, file, before, after);
+            this.reloadSoon();
+            return true;
+        } catch (IOException exception) {
+            this.plugin.lang().send(player, "error", "%error%", String.valueOf(exception.getMessage()));
+            return false;
+        }
+    }
+
+    /** Файл был before, стал after; null — файла нет. «Назад» и «вперёд» меняют один на другой. / The file was before and became after; null — no file. Back and forward swap one for the other. */
+    void remember(Player player, String what, String kind, String title, File file, String before, String after) throws IOException {
+        java.util.function.Supplier<String> back = this.swap(title, file, before, after);
+        this.editor.undo().push(player, what, kind, title, back, EditorUndo.flip(back, this.swap(title, file, after, before)));
+    }
+
+    private java.util.function.Supplier<String> swap(String title, File file, String to, String from) throws IOException {
+        byte[] kept = to == null ? null : pack(to);
+        int mark = from == null ? 0 : from.hashCode();
+        int length = from == null ? -1 : from.length();
+        return () -> {
+            try {
+                String now = file.isFile() ? Files.readString(file.toPath(), StandardCharsets.UTF_8) : null;
+                if (now == null ? length >= 0 : now.hashCode() != mark || now.length() != length) {
+                    return null; // файл с тех пор правили иначе / the file has been edited some other way since
+                }
+                if (kept == null) {
+                    Files.delete(file.toPath());
+                    this.cache.remove(file.getPath());
+                } else {
+                    file.getParentFile().mkdirs();
+                    this.store(file, unpack(kept));
+                }
+                this.reloadSoon();
+                return title;
+            } catch (IOException exception) {
+                return null;
+            }
+        };
+    }
+
+    /** Создать, заменить или удалить (text = null) файл целиком; отменяется. / Create, replace or delete (text = null) a whole file; can be undone. */
+    boolean whole(Player player, String name, String title, String what, String text) {
+        File file = new File(this.plugin.getDataFolder(), name);
+        try {
+            String before = file.isFile() ? Files.readString(file.toPath(), StandardCharsets.UTF_8) : null;
+            if (text == null) {
+                Files.deleteIfExists(file.toPath());
+                this.cache.remove(file.getPath());
+            } else {
+                file.getParentFile().mkdirs();
+                this.store(file, text);
+            }
+            this.plugin.audit(player.getName() + " " + what + " " + name);
+            this.remember(player, what, "menu", title, file, before, text);
+            this.reloadSoon();
+            return true;
+        } catch (IOException exception) {
+            this.plugin.lang().send(player, "error", "%error%", String.valueOf(exception.getMessage()));
+            return false;
+        }
+    }
+
+    private void store(File file, String text) throws IOException {
+        ConfigUpgrade.write(file.toPath(), text);
+        this.cache.remove(file.getPath());
+    }
+
+    private static byte[] pack(String text) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (GZIPOutputStream out = new GZIPOutputStream(bytes)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+        }
+        return bytes.toByteArray();
+    }
+
+    private static String unpack(byte[] bytes) throws IOException {
+        try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /** Десять кликов подряд — одна перезагрузка. / Ten clicks in a row — one reload. */
+    void reloadSoon() {
+        int mine = this.reloads.incrementAndGet();
+        this.plugin.tasks().globalLater(() -> {
+            if (this.reloads.get() == mine) {
+                this.plugin.reload();
+            }
+        }, 20L);
+    }
+
+    // ------------------------------------------------------------------ list
+
+    String name(Player player, Book book, String id, ConfigurationSection one) {
+        String raw = one == null ? "" : one.getString("name", "");
+        String key = "cd-" + book.id() + "-" + id.replace('.', '-');
+        if (book.fixed()) {
+            return this.text(player, key);
+        }
+        if (raw.isBlank() && book.keeps()) {
+            String type = this.text(player, "privat-type-" + id);
+            raw = type.equals("privat-type-" + id) ? id : type;
+        }
+        raw = raw.isBlank() ? id : raw;
+        return Text.color("&f") + Text.color(this.tags(player, raw).replace("{target}", one == null ? "" : String.valueOf(one.get("target", ""))));
+    }
+
+    private String tags(Player player, String raw) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\\{t:([\\w-]+)}").matcher(raw);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(this.text(player, matcher.group(1))));
+        }
+        String text = matcher.appendTail(out).toString().replace("%c%", "");
+        return text.contains("{key:") ? this.plugin.extras().shop().localize(text, player) : text;
+    }
+
+    List<String> ids(Book book) {
+        ConfigurationSection section = this.yaml(book.file()).getConfigurationSection(String.join(".", book.base()));
+        return section == null ? List.of() : new ArrayList<>(section.getKeys(false));
+    }
+
+    /** Свои блоки приватов и цены как на другой карте. / Own private blocks and prices like on another map. */
+    ShopEditor shops;
+
+    void list(Player player, Book book, int page, Consumer<Player> back) {
+        this.list(player, book, page, back, book.fixed() ? List.copyOf(book.fresh().keySet()) : this.ids(book));
+    }
+
+    private void list(Player player, Book book, int page, Consumer<Player> back, List<String> ids) {
+        YamlConfiguration yaml = this.yaml(book.file());
+        int at = Editor.page(page, ids.size());
+        Consumer<Player> again = who -> this.list(who, book, at, back);
+        Menu menu = this.editor.list(player, this.text(player, "cd-book-" + book.id()), at, Editor.pages(ids.size()), next -> this.list(player, book, next, back), back);
+        this.placed.undoButton(player, menu, 5, again);
+        if (!book.fixed() && !book.keeps()) {
+            menu.set(4, this.placed.item(player, Material.LIME_DYE, "cd-new"), click -> this.create(click.player(), book, at, back));
+        }
+        if (book.keeps()) {
+            this.shops.privateButtons(player, menu, book, again);
+        } else if (book.id().equals("ranks")) {
+            menu.set(2, this.placed.item(player, Material.PAINTING, "se-ranks"), click -> this.shops.ranks(click.player(), again));
+        }
+        if (!book.common().isEmpty()) {
+            menu.set(3, this.placed.item(player, Material.COMPARATOR, "cd-common"), click -> this.card(click.player(), book, null, again));
+        }
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < ids.size(); i++) {
+            String id = ids.get(at * Auction.INNER.length + i);
+            ConfigurationSection one = yaml.getConfigurationSection(path(book.base(), id));
+            List<String> lore = new ArrayList<>();
+            for (Field field : book.fields()) {
+                Object value = one == null ? null : one.get(field.key());
+                if (value != null && lore.size() < 9 && field.kind() != Kind.ICON && !field.key().equals("name") && !field.key().equals("lore") && !field.key().equals("perks") && !(value instanceof List<?> list && list.isEmpty()) && !String.valueOf(value).isBlank()) {
+                    lore.add(Text.color("&7") + Text.strip(this.text(player, field.label())) + ": " + Text.color("&f") + this.brief(player, field, value));
+                }
+            }
+            lore.add("");
+            boolean off = book.keeps() && one != null && number(one.get("price")) <= 0; // цена 0 — в магазине нет / price 0 — not in the shop
+            if (off) {
+                lore.addAll(this.placed.lines(player, "se-not-sold"));
+            }
+            lore.addAll(this.placed.lines(player, book.keeps() ? "se-privat-click" : book.fixed() ? "ed-click-open" : book.ordered() ? "cd-list-order" : "cd-list-click"));
+            boolean own = book.keeps() && !ShopEditor.STANDARD.contains(id);
+            if (own) {
+                lore.addAll(this.placed.lines(player, "se-own-delete"));
+            }
+            Material icon = off ? Material.GRAY_DYE : one == null ? book.icon() : Menu.material(one.getString(book.iconKey()), book.icon());
+            menu.set(Auction.INNER[i], Menu.item(icon, (book.ordered() ? Text.color("&e") + (at * Auction.INNER.length + i + 1) + ". " : "") + this.name(player, book, id, one), lore), click -> {
+                if (click.shift() && click.right() && !book.fixed() && !book.keeps()) {
+                    this.write(click.player(), book.file(), id, "delete", single(this.full(book, id), null));
+                    again.accept(click.player());
+                } else if (click.shift() && click.right() && own) {
+                    this.shops.removePrivate(click.player(), book, id);
+                    again.accept(click.player());
+                } else if (click.shift() && !click.right() && book.ordered()) {
+                    this.up(click.player(), book, id);
+                    again.accept(click.player());
+                } else {
+                    this.card(click.player(), book, id, again);
+                }
+            });
+        }
+        menu.open(player);
+    }
+
+    static Map<List<String>, Object> single(List<String> path, Object value) {
+        Map<List<String>, Object> map = new LinkedHashMap<>();
+        map.put(path, value);
+        return map;
+    }
+
+    private List<String> full(Book book, String id, String... more) {
+        List<String> all = new ArrayList<>(id == null ? book.commonBase() : book.base());
+        if (id != null) {
+            all.addAll(book.fixed() ? List.of(id.split("\\.")) : List.of(id));
+        }
+        for (String one : more) {
+            all.addAll(List.of(one.split("\\.")));
+        }
+        return all;
+    }
+
+    private void create(Player player, Book book, int page, Consumer<Player> back) {
+        this.editor.ask(player, "cd-ask-id", typed -> {
+            String id = typed.strip().toLowerCase(Locale.ROOT).replace(' ', '-');
+            if (!id.matches("[a-z0-9_-]{2,32}")) {
+                this.plugin.lang().send(player, "cd-bad-id");
+            } else if (this.ids(book).contains(id)) {
+                this.plugin.lang().send(player, "cd-taken", "%name%", id);
+            } else {
+                Map<List<String>, Object> all = new LinkedHashMap<>();
+                // новая привилегия — своя группа LuckPerms, а не newrank / a new privilege has its own LuckPerms group, not newrank
+                book.fresh().forEach((key, value) -> all.put(this.full(book, id, key), !book.id().equals("ranks") ? value : value instanceof List<?> list
+                        ? list.stream().map(one -> String.valueOf(one).replace("newrank", id)).toList() : value.equals("newrank") ? id : value));
+                if (this.write(player, book.file(), id, "create", all)) {
+                    this.card(player, book, id, who -> this.list(who, book, 999, back));
+                    return;
+                }
+            }
+            this.list(player, book, page, back);
+        });
+    }
+
+    /** Поднять запись на одну строку выше: раздел собирается заново в новом порядке. / Move an entry one line up: the section is put together in a new order. */
+    private void up(Player player, Book book, String id) {
+        List<String> ids = new ArrayList<>(this.ids(book));
+        int at = ids.indexOf(id);
+        if (at <= 0) {
+            return;
+        }
+        ids.remove(at);
+        ids.add(at - 1, id);
+        ConfigurationSection section = this.yaml(book.file()).getConfigurationSection(String.join(".", book.base()));
+        Map<List<String>, Object> all = new LinkedHashMap<>();
+        all.put(book.base(), null);
+        for (String one : ids) {
+            flat(deep(section.getConfigurationSection(one)), new ArrayList<>(this.full(book, one)), all);
+        }
+        this.write(player, book.file(), id, "move", all);
+    }
+
+    private static void flat(Map<String, Object> map, List<String> at, Map<List<String>, Object> all) {
+        map.forEach((key, value) -> {
+            List<String> path = new ArrayList<>(at);
+            path.add(key);
+            all.put(path, value);
+        });
+    }
+
+    // ------------------------------------------------------------------ card
+
+    private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+
+    /** Коротко для названия и списка: длинное — в описании карточки. / Short for a name and a list: the long text is in the card's description. */
+    private String brief(Player player, Field field, Object value) {
+        String text = this.shown(player, field, value).replace("\n", " ").trim();
+        return text.length() > 38 ? text.substring(0, 36).trim() + "…" : text;
+    }
+
+    String shown(Player player, Field field, Object value) {
+        if (value == null && field.key().equals("target")) {
+            return "1";
+        }
+        if (field.kind() == Kind.CHOICE && (value == null || String.valueOf(value).isBlank()) && (field.key().equals("source") || field.key().equals("delivery"))) {
+            value = field.choices().get(0); // не записано — как у карты или магазина / not written — as the map or the shop has it
+        }
+        if (value == null && field.kind() == Kind.CURRENCY) {
+            value = "";
+        }
+        if (value == null && field.kind() != Kind.BOOL) {
+            return this.text(player, "cd-empty");
+        }
+        if (field.kind() == Kind.BOOL) {
+            return this.text(player, Boolean.TRUE.equals(value) ? "ed-on" : "ed-off");
+        }
+        if (field.kind() == Kind.CHOICE) {
+            String key = "cd-" + field.key().substring(field.key().lastIndexOf('.') + 1) + "-" + value;
+            String text = this.text(player, key);
+            if (text.equals(key) && field.choices() == PrivatWindow.GLASS) {
+                Material glass = Material.matchMaterial(String.valueOf(value));
+                return glass == null ? this.text(player, "cd-empty") : CustomMenus.nice(glass);
+            }
+            return text.equals(key) ? String.valueOf(value) : text;
+        }
+        if (field.kind() == Kind.KEY) {
+            String[] key = key(value);
+            return key == null ? this.text(player, "cd-empty") : Text.strip(this.plugin.extras().cases().keyName(key[0], player)) + " ×" + key[1];
+        }
+        if (field.kind() == Kind.CURRENCY) {
+            if (String.valueOf(value).isBlank() && !field.choices().isEmpty()) {
+                value = field.choices().get(0); // у донат-магазина пусто — рубины, а не доллары / empty in a donation shop means rubies, not dollars
+            }
+            var currency = String.valueOf(value).isBlank() ? this.plugin.service().currencyManager().primary() : this.plugin.service().currencyManager().get(String.valueOf(value));
+            return currency == null ? String.valueOf(value) : Text.strip(Text.color(currency.namePlural()));
+        }
+        if (field.key().equals("size") && value != null) {
+            int side = PrivateBlocks.half((int) number(value)) * 2 + 1;
+            return side + "×" + side;
+        }
+        if (field.kind() == Kind.BUTTON) {
+            String line = value instanceof List<?> list ? list.stream().map(String::valueOf).filter(one -> !one.matches("(?i)\\[(sound|close|refresh)].*")).findFirst().orElse("") : String.valueOf(value);
+            return line.isBlank() ? this.text(player, "cd-empty") : line.regionMatches(true, 0, "[action] ", 0, 9)
+                    ? Text.strip(this.plugin.extras().holograms().actionTitle(line.substring(9).trim(), this.plugin.lang().languageOf(player))) : line;
+        }
+        if (field.kind() == Kind.PAY) {
+            return String.valueOf(value instanceof ConfigurationSection section ? section.getKeys(false).size() : 0);
+        }
+        if (value instanceof List<?> list) {
+            return list.isEmpty() ? this.text(player, "cd-empty") : Text.strip(Text.color(this.tags(player, list.stream().map(one -> one instanceof Double number && number == Math.rint(number) ? String.valueOf(number.longValue()) : String.valueOf(one)).collect(java.util.stream.Collectors.joining(", ")))));
+        }
+        if (field.kind() == Kind.ACTION && !String.valueOf(value).isBlank()) {
+            return Text.strip(this.plugin.extras().holograms().actionTitle(String.valueOf(value), this.plugin.lang().languageOf(player)));
+        }
+        String text = Text.strip(Text.color(this.tags(player, SettingsSearch.show(value instanceof Double number && number == Math.rint(number) ? (Object) number.longValue() : value))));
+        return text.isBlank() && !String.valueOf(value).isBlank() ? String.valueOf(value) : text.isBlank() || text.equals("\"\"") ? this.text(player, "cd-empty") : text;
+    }
+
+    /** id = null — общие настройки раздела. / id = null — the section's common settings. */
+    void card(Player player, Book book, String id, Consumer<Player> back) {
+        YamlConfiguration yaml = this.yaml(book.file());
+        List<String> base = this.full(book, id);
+        ConfigurationSection one = yaml.getConfigurationSection(String.join(".", base));
+        if (one == null && id != null && !book.fixed()) {
+            back.accept(player);
+            return;
+        }
+        List<Field> fields = id == null ? book.common() : book.fields();
+        String title = id == null ? this.text(player, "cd-common") : this.name(player, book, id, one);
+        Consumer<Player> again = who -> this.card(who, book, id, back);
+        Menu menu = new Menu(6, Menu.fit(Text.strip(this.text(player, "cd-book-" + book.id()) + ": " + title))).framed();
+        menu.set(45, Menu.item(Material.ARROW, this.text(player, "ah-back"), List.of()), click -> back.accept(click.player()));
+        this.placed.undoButton(player, menu, 49, again);
+        String icon = one == null ? null : one.getString(book.iconKey());
+        menu.set(4, Menu.item(id == null ? Material.COMPARATOR : Menu.material(icon, book.icon()), title, id == null ? List.of() : List.of(Text.color("&8" + id))), null);
+        int slot = 0;
+        for (Field field : fields) {
+            if (field.choices().contains("if-present") && (one == null || one.get(field.key()) == null)) {
+                continue;
+            }
+            if (field.kind() == Kind.KEY && (one == null || key(one.get(field.key())) == null)) {
+                continue; // товар не про ключ / the item is not a key
+            }
+            if (slot >= SLOTS.length) {
+                break;
+            }
+            Object value = one == null ? null : one.get(field.key());
+            this.button(player, menu, SLOTS[slot++], book, id, field, value == null && field.choices().contains("on") ? Boolean.TRUE : value, again);
+        }
+        if (fields.stream().anyMatch(field -> field.kind() == Kind.ICON)) {
+            menu.onInventory(item -> {
+                // клик по вещи в своём инвентаре — это значок / a click on an item of the own inventory is the icon
+                this.write(player, book.file(), Text.strip(title), "edit", single(this.full(book, id, fields.stream().filter(field -> field.kind() == Kind.ICON).findFirst().orElseThrow().key()), item.getType().name()));
+                again.accept(player);
+            });
+        }
+        if (id != null && !book.fixed() && (!book.keeps() || !ShopEditor.STANDARD.contains(id))) {
+            menu.set(53, this.placed.item(player, Material.LAVA_BUCKET, "cd-delete"), click -> {
+                if (click.shift() && book.keeps()) {
+                    this.shops.removePrivate(click.player(), book, id);
+                    back.accept(click.player());
+                } else if (click.shift()) {
+                    this.write(click.player(), book.file(), id, "delete", single(this.full(book, id), null));
+                    back.accept(click.player());
+                }
+            });
+        }
+        menu.open(player);
+    }
+
+    private void button(Player player, Menu menu, int slot, Book book, String id, Field field, Object value, Consumer<Player> again) {
+        String label = Text.strip(this.text(player, field.label()));
+        List<String> lore = new ArrayList<>();
+        String about = this.text(player, field.label() + "-lore");
+        if (!about.equals(field.label() + "-lore")) {
+            int now = (int) number(value);
+            int half = PrivateBlocks.half(now);
+            // у привата размер и высота — живые числа, а не пример / a private's size and height are live numbers, not an example
+            lore.addAll(this.placed.lines(player, field.label() + (field.key().equals("height") && now == 0 ? "-all-lore" : "-lore"), "%side%", String.valueOf(half * 2 + 1), "%half%", String.valueOf(half),
+                    "%value%", String.valueOf(now), "%tall%", String.valueOf(now * 2 + 1)));
+        }
+        if (field.kind() == Kind.LIST || field.kind() == Kind.PRIZES) {
+            int number = 1;
+            for (Object line : value instanceof List<?> list ? list : List.of()) {
+                lore.add(Text.color("&8" + number++ + ". &f") + Text.strip(Text.color(this.tags(player, String.valueOf(line)))).replace("\n", " "));
+            }
+        }
+        if (field.kind() == Kind.TEXT && this.shown(player, field, value).length() > 38) {
+            lore.addAll(this.editor.wrap(this.shown(player, field, value).replace("\n", " ")));
+        }
+        lore.add("");
+        lore.addAll(this.placed.lines(player, switch (field.kind()) {
+            case NUMBER -> "cd-click-number";
+            case BOOL -> "ed-click-toggle";
+            case CHOICE, CURRENCY -> field.choices().size() > 6 ? "ed-click-choose" : "ed-click-cycle";
+            case ICON -> "cd-click-icon";
+            case PAY -> "ed-click-open";
+            case ACTION, BUTTON -> "cd-click-action";
+            case KEY -> "cd-click-key";
+            case LIST -> "cd-click-list";
+            default -> "ed-click-write";
+        }, "%step%", SettingsSearch.show(field.step() == Math.rint(field.step()) ? (Object) (long) field.step() : field.step())));
+        Material icon = field.kind() == Kind.ICON ? Menu.material(value == null ? null : String.valueOf(value), field.icon())
+                : field.kind() == Kind.BOOL ? Boolean.TRUE.equals(value) ? Material.LIME_DYE : Material.GRAY_DYE : field.icon();
+        String title = Text.color("&e") + label + (field.kind() == Kind.LIST ? "" : ": " + Text.color("&f") + this.brief(player, field, value));
+        menu.set(slot, Menu.item(icon, title, lore), click -> this.edit(click, book, id, field, value, again));
+    }
+
+    private void put(Player player, Book book, String id, Field field, Object value, Consumer<Player> again) {
+        Map<List<String>, Object> changes = single(this.full(book, id, field.key()), value);
+        if (field.kind() == Kind.BUTTON || field.key().startsWith("actions.")) {
+            List<String> path = this.full(book, id, "actions");
+            if (this.yaml(book.file()).get(String.join(".", path)) instanceof List<?>) {
+                changes = single(path, map(field.key().substring(8), value)); // actions: [..] без any / actions: [..] without any
+            }
+        }
+        if (field.key().equals("rows")) {
+            changes.put(this.full(book, id, "size"), null); // size главнее rows / size wins over rows
+        }
+        this.write(player, book.file(), (id == null ? "" : id + ": ") + Text.strip(this.text(player, field.label())), "edit", changes);
+        again.accept(player);
+    }
+
+    private static double number(Object value) {
+        try {
+            return value instanceof Number number ? number.doubleValue() : value == null ? 0 : Double.parseDouble(String.valueOf(value).trim().replace(',', '.'));
+        } catch (NumberFormatException exception) {
+            return 0;
+        }
+    }
+
+    /** Границы числа (choices: [от, до]). / The number's limits (choices: [from, to]). */
+    private static double within(Field field, double value) {
+        return field.choices().size() == 2 ? Math.max(number(field.choices().get(0)), Math.min(number(field.choices().get(1)), value)) : Math.max(0, value);
+    }
+
+    /** 1234.0 → 1234, 0.1+0.2 → 0.3. */
+    static Object neat(double value) {
+        double round = Math.round(value * 100.0) / 100.0;
+        return round == Math.rint(round) ? (Object) (long) round : (Object) round;
+    }
+
+    private void edit(Menu.Click click, Book book, String id, Field field, Object value, Consumer<Player> again) {
+        Player player = click.player();
+        String label = Text.strip(this.text(player, field.label()));
+        switch (field.kind()) {
+            case BOOL -> this.put(player, book, id, field, !Boolean.TRUE.equals(value), again);
+            case NUMBER -> {
+                if (click.shift()) {
+                    this.editor.ask(player, "cd-ask-number", typed -> {
+                        Object fresh = SettingsSearch.parse(0, typed);
+                        if (fresh == null || ((Number) fresh).doubleValue() < 0) {
+                            this.plugin.lang().send(player, "ed-search-bad", "%input%", typed);
+                            again.accept(player);
+                        } else {
+                            this.put(player, book, id, field, neat(within(field, ((Number) fresh).doubleValue())), again);
+                        }
+                    }, "%name%", label, "%value%", this.shown(player, field, value));
+                } else {
+                    this.put(player, book, id, field, neat(within(field, number(value == null && field.key().equals("target") ? 1 : value) + (click.right() ? -field.step() : field.step()))), again);
+                }
+            }
+            case CHOICE, CURRENCY -> {
+                List<String> all = field.kind() == Kind.CURRENCY ? field.choices().isEmpty() ? this.currencies() : this.plugin.service().currencyManager().all().stream().map(com.igrobar.ibeconomy.currency.Currency::id).toList() : field.choices().contains("#menus") ? new ArrayList<>(this.plugin.extras().customMenus().names()) : field.choices();
+                String now = value == null ? "" : String.valueOf(value);
+                if (now.isBlank() && !field.choices().isEmpty() && (field.kind() == Kind.CURRENCY || field.key().equals("source") || field.key().equals("delivery"))) {
+                    now = field.choices().get(0);
+                }
+                if (all.size() > 6) {
+                    List<PlacedEditor.Option> options = new ArrayList<>();
+                    for (String one : all) {
+                        String key = field.label() + "-" + one;
+                        options.add(new PlacedEditor.Option(one, field.choices() == PrivatWindow.GLASS ? Menu.material(one, Material.BARRIER) : NewbiePath.icon(one), Text.color("&e") + this.shown(player, field, one),
+                                this.text(player, key + "-lore").equals(key + "-lore") ? List.of() : this.placed.lines(player, key + "-lore")));
+                    }
+                    this.placed.pick(player, label, options, now, 0, chosen -> this.put(player, book, id, field, chosen, again), again);
+                } else {
+                    int at = all.indexOf(now);
+                    this.put(player, book, id, field, all.get(at < 0 ? 0 : (at + (click.right() ? all.size() - 1 : 1)) % all.size()), again);
+                }
+            }
+            case KEY -> {
+                String[] key = key(value);
+                if (key == null) {
+                    return;
+                }
+                if (click.shift()) {
+                    this.key(player, book, id, key[0], key[0], Math.max(1, Math.min(64, Integer.parseInt(key[1]) + (click.right() ? -1 : 1))), again);
+                } else {
+                    this.placed.pick(player, label, this.keys(player), key[0], 0, chosen -> this.key(player, book, id, key[0], chosen, Integer.parseInt(key[1]), again), again);
+                }
+            }
+            case ICON -> this.plugin.lang().send(player, "cd-icon-how");
+            case ACTION -> {
+                if (click.right()) {
+                    this.put(player, book, id, field, "", again);
+                } else {
+                    this.placed.actions(player, value == null ? "" : String.valueOf(value), chosen -> this.put(player, book, id, field, chosen, again), again);
+                }
+            }
+            case PAY -> this.pay(player, book, id, field, 0, again);
+            case LIST -> this.rows(player, book, id, field, 0, again);
+            case BUTTON -> {
+                if (click.right()) {
+                    this.rows(player, book, id, field, 0, again);
+                } else {
+                    List<PlacedEditor.Option> first = new ArrayList<>(this.extra(player));
+                    first.add(1, new PlacedEditor.Option("#editor", Material.CRAFTING_TABLE, this.text(player, "cd-editor"), this.placed.lines(player, "cd-editor-lore")));
+                    this.placed.actions(player, "", first, chosen -> {
+                        if (chosen.equals("#editor")) {
+                            this.editorButton(player, book, id, field, value, again);
+                        } else if (chosen.equals("#command")) {
+                            this.editor.ask(player, "cd-ask-command", typed -> this.put(player, book, id, field, button(value, "[player] " + (typed.startsWith("/") ? typed.substring(1) : typed)), again));
+                        } else {
+                            this.put(player, book, id, field, button(value, chosen.equals("#none") ? "" : "[action] " + chosen), again);
+                        }
+                    }, again);
+                }
+            }
+            case PRIZES -> this.editor.ask(player, "cd-ask-prizes", typed -> {
+                List<Object> list = new ArrayList<>();
+                for (String part : typed.equals("-") ? new String[0] : typed.split("[,;]\\s*|\\s+")) {
+                    Object one = SettingsSearch.parse(0, part);
+                    if (one == null) {
+                        this.plugin.lang().send(player, "ed-search-bad", "%input%", part);
+                        again.accept(player);
+                        return;
+                    }
+                    list.add(one);
+                }
+                this.put(player, book, id, field, list, again);
+            }, "%name%", label, "%value%", this.shown(player, field, value));
+            default -> this.placed.askText(player, "cd-ask-text", value == null ? "" : String.valueOf(value), typed -> this.put(player, book, id, field, typed.equals("-") ? "" : typed, again));
+        }
+    }
+
+    private static final java.util.regex.Pattern GIVE_KEY = java.util.regex.Pattern.compile("(?i)(givekey\\s+%player%\\s+)([A-Za-z0-9_-]+)(?:\\s+(\\d+))?");
+
+    /** Кейс и сколько ключей из команды товара; null — товар не ключ. / The case and the amount of keys from the item's command; null — not a key. */
+    static String[] key(Object commands) {
+        for (Object one : commands instanceof List<?> list ? list : commands == null ? List.of() : List.of(commands)) {
+            java.util.regex.Matcher matcher = GIVE_KEY.matcher(String.valueOf(one));
+            if (matcher.find()) {
+                return new String[] {matcher.group(2), matcher.group(3) == null ? "1" : matcher.group(3)};
+            }
+        }
+        return null;
+    }
+
+    List<PlacedEditor.Option> keys(Player player) {
+        List<PlacedEditor.Option> options = new ArrayList<>();
+        for (String id : this.plugin.extras().cases().templateIds()) {
+            options.add(new PlacedEditor.Option(id, Material.TRIPWIRE_HOOK, Text.color("&b") + this.plugin.extras().cases().keyName(id, player), List.of(Text.color("&8" + id))));
+        }
+        return options;
+    }
+
+    /** Другой кейс или число ключей: команда и название товара вместе. / Another case or amount of keys: the command and the name together. */
+    private void key(Player player, Book book, String id, String from, String to, int amount, Consumer<Player> again) {
+        ConfigurationSection one = this.yaml(book.file()).getConfigurationSection(path(book.base(), id));
+        if (one != null) {
+            List<String> commands = one.getStringList("commands").stream().map(line -> GIVE_KEY.matcher(line).replaceFirst("$1" + to + " " + amount)).toList();
+            String name = one.getString("name", "").replace("{key:" + from + "}", "{key:" + to + "}").replaceFirst(" ?(?:&[0-9a-fk-or])?×\\d+$", "");
+            Map<List<String>, Object> changes = single(this.full(book, id, "commands"), commands);
+            changes.put(this.full(book, id, "name"), amount > 1 ? name + " &7×" + amount : name);
+            this.write(player, book.file(), id + ": " + Text.strip(this.text(player, "cd-key")), "edit", changes);
+        }
+        again.accept(player);
+    }
+
+    /** 1.5.7: кнопка редактора: команда, право для админов, а у новой кнопки — ещё название и значок. / The editor button: the command, the admins' permission and, for a new button, the name and the icon. */
+    private void editorButton(Player player, Book book, String id, Field field, Object value, Consumer<Player> again) {
+        ConfigurationSection one = this.yaml(book.file()).getConfigurationSection(path(book.base(), id));
+        Map<List<String>, Object> changes = new LinkedHashMap<>();
+        Object line = button(value, "[player] ibe editor");
+        if (one != null && one.get("actions") instanceof List<?>) {
+            changes.put(this.full(book, id, "actions"), map(field.key().substring(8), line));
+        } else {
+            changes.put(this.full(book, id, field.key()), line);
+        }
+        if (one == null || one.getString("permission", "").isBlank()) {
+            changes.put(this.full(book, id, "permission"), "ibeconomy.menu.admin");
+        }
+        if (one != null && one.getString("name", "").equals(MenuEditor.NEW_NAME)) {
+            changes.put(this.full(book, id, "name"), "{t:cd-editor}");
+            changes.put(this.full(book, id, "material"), "CRAFTING_TABLE");
+        }
+        this.write(player, book.file(), id + ": " + Text.strip(this.text(player, field.label())), "edit", changes);
+        again.accept(player);
+    }
+
+    /** Первыми в выборе: своя команда и «ничего». / First in the picker: an own command and "nothing". */
+    private List<PlacedEditor.Option> extra(Player player) {
+        return List.of(new PlacedEditor.Option("#command", Material.COMMAND_BLOCK, this.text(player, "cd-own-command"), this.placed.lines(player, "cd-own-command-lore")),
+                new PlacedEditor.Option("#none", Material.BARRIER, this.text(player, "cd-no-action"), this.placed.lines(player, "cd-no-action-lore")));
+    }
+
+    /** Действие кнопки меню: звук и всё прочее остаются. / A menu button's action: the sound and the rest stay. */
+    static List<Object> button(Object value, String line) {
+        List<Object> list = new ArrayList<>();
+        int at = -1;
+        for (Object one : value instanceof List<?> old ? old : value == null ? List.of("[sound] UI_BUTTON_CLICK") : List.of(value)) {
+            if (String.valueOf(one).matches("(?i)\\[(sound|refresh)].*")) {
+                list.add(one);
+            } else if (String.valueOf(one).matches("(?i)\\[(action|open|player|command|console|connect)].*") && at < 0) {
+                at = list.size();
+            } else if (!String.valueOf(one).matches("(?i)\\[(action|open|player|command|console|connect|close)].*")) {
+                list.add(one);
+            }
+        }
+        if (!line.isEmpty()) {
+            list.add(at < 0 ? list.size() : Math.min(at, list.size()), line);
+            String action = Actions.base(line.substring(line.indexOf(']') + 1));
+            if (line.startsWith("[player]") || List.of("world", "rtp", "spawn", "hub", "connect", "server", "kit").contains(action)) {
+                list.add("[close]"); // телепорт и команды — меню закрывается / a teleport and commands close the menu
+            }
+        }
+        return list;
+    }
+
+    /** Строки по одной: переписать, поднять, убрать, добавить. / Lines one by one: rewrite, raise, remove, add. */
+    private void rows(Player player, Book book, String id, Field field, int page, Consumer<Player> back) {
+        Object value = this.yaml(book.file()).get(String.join(".", this.full(book, id, field.key())));
+        List<Object> list = new ArrayList<>(value instanceof List<?> old ? old : value == null || String.valueOf(value).isBlank() ? List.of() : List.of(value));
+        if (field.key().equals("maps") || field.key().equals("worlds") || field.key().endsWith("-maps")) {
+            // карты — кликом / maps — by a click
+            List<String> now = list.stream().map(String::valueOf).toList();
+            this.placed.maps(player, Text.strip(this.text(player, field.label())), now, this.placed.lines(player, field.key().equals("worlds") ? "ed-maps-worlds" : field.key().equals("maps") ? "ed-maps-only" : "ed-maps-not"), true, map -> false, page,
+                    (who, next) -> this.put(who, book, id, field, new ArrayList<>(next), again -> this.rows(again, book, id, field, page, back)), back);
+            return;
+        }
+        int at = Editor.page(page, list.size() + 1);
+        String label = Text.strip(this.text(player, field.label()));
+        Consumer<Player> again = who -> this.rows(who, book, id, field, at, back);
+        Menu menu = this.editor.list(player, label, at, Editor.pages(list.size() + 1), next -> this.rows(player, book, id, field, next, back), back);
+        this.placed.undoButton(player, menu, 5, again);
+        boolean commands = field.key().endsWith("commands");
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i <= list.size(); i++) {
+            int index = at * Auction.INNER.length + i;
+            if (index == list.size()) {
+                menu.set(Auction.INNER[i], this.placed.item(player, Material.LIME_DYE, "cd-line-new"), click -> this.editor.ask(click.player(), field.key().equals("maps") || field.key().endsWith("-maps") ? "cd-ask-map" : "cd-ask-line", typed -> {
+                    list.add(commands && typed.startsWith("/") ? typed.substring(1) : typed.equals("-") ? "" : typed);
+                    this.put(player, book, id, field, list, again);
+                }, "%name%", label));
+                break;
+            }
+            String line = String.valueOf(list.get(index));
+            String look = Text.color(this.tags(player, line));
+            menu.set(Auction.INNER[i], Menu.item(Material.PAPER, Text.color("&8" + (index + 1) + ". &f") + (look.isBlank() ? this.text(player, "cd-line-blank") : look), this.placed.lines(player, "cd-line-lore")), click -> {
+                if (click.shift() && click.right()) {
+                    list.remove(index);
+                } else if (click.shift()) {
+                    if (index == 0) {
+                        return;
+                    }
+                    java.util.Collections.swap(list, index, index - 1);
+                } else {
+                    this.placed.askText(click.player(), "cd-ask-text", line, typed -> {
+                        list.set(index, commands && typed.startsWith("/") ? typed.substring(1) : typed.equals("-") ? "" : typed);
+                        this.put(player, book, id, field, list, again);
+                    });
+                    return;
+                }
+                this.put(click.player(), book, id, field, list, again);
+            });
+        }
+        menu.open(player);
+    }
+
+    private List<String> currencies() {
+        List<String> all = new ArrayList<>(List.of(""));
+        this.plugin.service().currencyManager().all().forEach(currency -> {
+            if (!currency.primary()) {
+                all.add(currency.id());
+            }
+        });
+        return all;
+    }
+
+    // ------------------------------------------------------------------ pay table
+
+    /** Таблица цен профессии: что и сколько платят за штуку. / A job's pay table: what and how much for one. */
+    private void pay(Player player, Book book, String id, Field field, int page, Consumer<Player> back) {
+        ConfigurationSection table = this.yaml(book.file()).getConfigurationSection(path(book.base(), id, field.key()));
+        List<String> keys = table == null ? List.of() : new ArrayList<>(table.getKeys(false));
+        int at = Editor.page(page, keys.size());
+        Consumer<Player> again = who -> this.pay(who, book, id, field, at, back);
+        Menu menu = this.editor.list(player, this.text(player, field.label()), at, Editor.pages(keys.size()), next -> this.pay(player, book, id, field, next, back), back);
+        this.placed.undoButton(player, menu, 5, again);
+        menu.set(4, this.placed.item(player, Material.LIME_DYE, "cd-pay-new"), click -> this.editor.ask(click.player(), "cd-ask-pay", typed -> {
+            String[] parts = typed.strip().split("\\s+");
+            Object price = parts.length < 2 ? null : SettingsSearch.parse(0, parts[1]);
+            if (price == null || !parts[0].matches("[A-Za-z0-9_*:]+")) {
+                this.plugin.lang().send(player, "cd-pay-bad");
+            } else {
+                this.write(player, book.file(), id + ": " + parts[0], "edit", single(this.full(book, id, field.key(), parts[0].toUpperCase(Locale.ROOT)), price));
+            }
+            again.accept(player);
+        }));
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < keys.size(); i++) {
+            String key = keys.get(at * Auction.INNER.length + i);
+            double price = number(table.get(key));
+            Material icon = Material.matchMaterial(key);
+            if (icon == null || !icon.isItem()) {
+                icon = Material.matchMaterial(key + "_SPAWN_EGG");
+            }
+            double step = price >= 100 ? 10 : price >= 10 ? 1 : price >= 1 ? 0.5 : 0.05;
+            menu.set(Auction.INNER[i], Menu.item(icon == null || !icon.isItem() ? Material.PAPER : icon, Text.color("&f") + key, this.placed.lines(player, "cd-pay-lore", "%value%", SettingsSearch.show(neat(price)), "%step%", SettingsSearch.show(neat(step)))), click -> {
+                if (click.shift() && click.right()) {
+                    this.write(click.player(), book.file(), id + ": " + key, "delete", single(this.full(book, id, field.key(), key), null));
+                    again.accept(click.player());
+                } else if (click.shift()) {
+                    this.editor.ask(click.player(), "cd-ask-number", typed -> {
+                        Object fresh = SettingsSearch.parse(0, typed);
+                        if (fresh != null) {
+                            this.write(player, book.file(), id + ": " + key, "edit", single(this.full(book, id, field.key(), key), fresh));
+                        }
+                        again.accept(player);
+                    }, "%name%", key, "%value%", SettingsSearch.show(neat(price)));
+                } else {
+                    this.write(click.player(), book.file(), id + ": " + key, "edit", single(this.full(book, id, field.key(), key), neat(Math.max(0, price + (click.right() ? -step : step)))));
+                    again.accept(click.player());
+                }
+            });
+        }
+        menu.onInventory(item -> {
+            if (!keys.contains(item.getType().name())) {
+                String key = item.getType().name().endsWith("_SPAWN_EGG") && field.key().equals("kill") ? item.getType().name().replace("_SPAWN_EGG", "") : item.getType().name();
+                this.write(player, book.file(), id + ": " + key, "edit", single(this.full(book, id, field.key(), key), 1));
+                again.accept(player);
+            }
+        });
+        menu.open(player);
+    }
+
+    // ------------------------------------------------------------------ books
+
+    static final List<String> EVENTS = List.of("sell-money", "sell-items", "mine", "kill", "chop", "auction-lot", "auction-sell", "auction-buy", "case-open", "casino-play", "daily", "helper", "job-join",
+            "clan-join", "privat-place", "shop-buy", "kit", "menu", "bank", "pay", "order", "realty", "map-visit");
+
+    static List<Field> rewards() {
+        return List.of(new Field("reward.money", Material.GOLD_INGOT, 50), new Field("reward.currency", Kind.CURRENCY, Material.EMERALD), new Field("reward.commands", Kind.LIST, Material.COMMAND_BLOCK));
+    }
+
+    private static List<Field> with(List<Field> first, List<Field> more) {
+        List<Field> all = new ArrayList<>(first);
+        all.addAll(more);
+        return List.copyOf(all);
+    }
+
+    static Map<String, Object> map(Object... pairs) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < pairs.length; i += 2) {
+            map.put(String.valueOf(pairs[i]), pairs[i + 1]);
+        }
+        return map;
+    }
+
+    static Book quests() {
+        return new Book("quests", "config.yml", List.of("quests", "pool"), Material.WRITABLE_BOOK, with(List.of(new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("icon", Kind.ICON, Material.ITEM_FRAME),
+                new Field("period", Kind.CHOICE, Material.CLOCK, 1, List.of("daily", "weekly")), new Field("type", Kind.CHOICE, Material.COMPASS, 1, EVENTS), new Field("target", Material.TARGET, 5),
+                new Field("filter", Kind.TEXT, Material.HOPPER), new Field("maps", Kind.LIST, Material.MAP)), with(rewards(), List.of(new Field("reward.xp", Material.EXPERIENCE_BOTTLE, 5)))),
+                List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("daily-count", Material.SUNFLOWER, 1), new Field("weekly-count", Material.GOLD_BLOCK, 1), new Field("disabled-maps", Kind.LIST, Material.BARRIER)),
+                List.of("quests"), map("period", "daily", "type", "mine", "target", 50, "name", "&fНовое задание / New quest: {target}", "icon", "PAPER", "reward", map("money", 100, "xp", 10)), false, false);
+    }
+
+    static Book jobs() {
+        List<Field> fields = new ArrayList<>(List.of(new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("description", Kind.TEXT, Material.PAPER), new Field("icon", Kind.ICON, Material.ITEM_FRAME)));
+        Map<String, Material> icons = Map.of("break", Material.IRON_PICKAXE, "harvest", Material.WHEAT, "kill", Material.IRON_SWORD, "fish", Material.FISHING_ROD, "place", Material.BRICKS, "craft", Material.CRAFTING_TABLE, "enchant", Material.ENCHANTING_TABLE);
+        Jobs.TYPES.forEach(type -> fields.add(new Field(type, Kind.PAY, icons.getOrDefault(type, Material.PAPER))));
+        return new Book("jobs", "config.yml", List.of("jobs", "list"), Material.IRON_PICKAXE, List.copyOf(fields),
+                List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("max-jobs", Material.CHEST, 1), new Field("max-level", Material.EXPERIENCE_BOTTLE, 5), new Field("level-bonus-percent", Material.GOLD_INGOT, 1),
+                        new Field("rejoin-cooldown-minutes", Material.CLOCK, 5), new Field("xp-base", Material.LAPIS_LAZULI, 10), new Field("currency", Kind.CURRENCY, Material.EMERALD), new Field("disabled-maps", Kind.LIST, Material.BARRIER)),
+                List.of("jobs"), map("name", "Новая работа / New job", "description", "", "icon", "IRON_PICKAXE", "break", map("STONE", 0.1)), false, false);
+    }
+
+    static Book ranks() {
+        return new Book("ranks", "ranks.yml", List.of("ranks"), Material.NAME_TAG, List.of(new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("color", Kind.TEXT, Material.CYAN_DYE), new Field("icon", Kind.ICON, Material.ITEM_FRAME),
+                new Field("group", Kind.TEXT, Material.PLAYER_HEAD), new Field("price", Material.GOLD_INGOT, 50), new Field("currency", Kind.CURRENCY, Material.EMERALD), new Field("days", Material.CLOCK, 5),
+                new Field("salary", Material.GOLD_NUGGET, 50), new Field("privates", Material.DIAMOND_BLOCK, 1), new Field("lots", Material.ANVIL, 1), new Field("homes", Material.RED_BED, 1), new Field("jobs", Material.IRON_PICKAXE, 1),
+                new Field("auction-tax", Material.PAPER, 0.5), new Field("smith-discount", Material.SMITHING_TABLE, 5), new Field("perks", Kind.LIST, Material.WRITABLE_BOOK), new Field("commands", Kind.LIST, Material.COMMAND_BLOCK)),
+                List.of(new Field("salary.enabled", Kind.BOOL, Material.GOLD_NUGGET), new Field("salary.every-minutes", Material.CLOCK, 5), new Field("salary.afk-minutes", Material.RED_BED, 1),
+                        new Field("salary.currency", Kind.CURRENCY, Material.EMERALD), new Field("trail.enabled", Kind.BOOL, Material.BLAZE_POWDER)),
+                List.of(), map("group", "newrank", "name", "New", "color", "&a", "icon", "LIME_STAINED_GLASS", "perks", List.of(), "privates", 4, "lots", 7, "homes", 2, "salary", 100, "jobs", 1, "price", 300, "currency", "rubies", "days", 30,
+                        "commands", List.of("lp user %player% parent addtemp newrank 30d")), false, false);
+    }
+
+    /** Предмет меню в руке (часы в слоте 9): у каждой карты свой. / The menu item in the hand (the clock in slot 9): every map has its own. */
+    static Book menuItems() {
+        return new Book("menuitem", "config.yml", List.of("menu-items", "items"), Material.CLOCK, List.of(new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("lore", Kind.LIST, Material.WRITABLE_BOOK), new Field("material", Kind.ICON, Material.ITEM_FRAME),
+                new Field("slot", Kind.NUMBER, Material.HOPPER, 1, List.of("0", "35")), new Field("worlds", Kind.LIST, Material.MAP), new Field("open", Kind.CHOICE, Material.BOOK, 1, List.of("#menus"))),
+                List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("held-slot", Kind.NUMBER, Material.STICK, 1, List.of("-1", "8")), new Field("protect", Kind.BOOL, Material.SHIELD), new Field("movable", Kind.BOOL, Material.PISTON),
+                        new Field("hide-on-drop", Kind.BOOL, Material.HOPPER_MINECART), new Field("hidden-until", Kind.CHOICE, Material.CLOCK, 1, List.of("world-change", "join")), new Field("left-click", Kind.BOOL, Material.LEVER)),
+                List.of("menu-items"), map("worlds", List.of("world"), "slot", 8, "material", "CLOCK", "name", "&e&lМеню / Menu", "lore", List.of("{t:mi-click}"), "open", "hub"), false, false);
+    }
+
+    /** Кнопка меню из папки menus. / A button of a menu from the menus folder. */
+    static Book menu(String file) {
+        return new Book("menu", file, List.of("items"), Material.PAPER, List.of(new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("lore", Kind.LIST, Material.WRITABLE_BOOK), new Field("material", Kind.ICON, Material.ITEM_FRAME),
+                new Field("actions.any", Kind.BUTTON, Material.OAK_BUTTON), new Field("actions.left", Kind.BUTTON, Material.STONE_BUTTON).ifPresent(), new Field("actions.right", Kind.BUTTON, Material.STONE_BUTTON).ifPresent(),
+                new Field("permission", Kind.TEXT, Material.TRIPWIRE_HOOK), new Field("amount", Kind.NUMBER, Material.SLIME_BALL, 1, List.of("1", "64")), new Field("glow", Kind.BOOL, Material.GLOWSTONE_DUST),
+                new Field("priority", Kind.NUMBER, Material.LADDER, 1, List.of("0", "100"))),
+                List.of(new Field("title", Kind.TEXT, Material.NAME_TAG), new Field("rows", Kind.NUMBER, Material.LADDER, 1, List.of("1", "6")), new Field("maps", Kind.LIST, Material.MAP), new Field("permission", Kind.TEXT, Material.TRIPWIRE_HOOK),
+                        new Field("update-interval", Material.CLOCK, 1), new Field("frame", Kind.TEXT, Material.GRAY_STAINED_GLASS_PANE), new Field("fill", Kind.TEXT, Material.BLACK_STAINED_GLASS_PANE)),
+                List.of(), map(), false, false);
+    }
+
+    /** Товары одного донат-магазина. / Items of one donation shop. */
+    static Book shop(String shop, String currency, String delivery) {
+        return new Book("shop", "shop.yml", List.of("shops", shop, "items"), Material.CHEST, List.of(new Field("commands", Kind.KEY, Material.TRIPWIRE_HOOK), new Field("price", Material.GOLD_INGOT, 10), new Field("currency", Kind.CURRENCY, Material.EMERALD, 1, List.of(currency)),
+                new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("lore", Kind.LIST, Material.WRITABLE_BOOK), new Field("icon", Kind.ICON, Material.ITEM_FRAME), new Field("commands", Kind.LIST, Material.COMMAND_BLOCK),
+                new Field("sale.percent", Kind.NUMBER, Material.RED_DYE, 5, List.of("0", "100")), new Field("sale.until", Kind.TEXT, Material.CLOCK), new Field("stock", Material.BARREL, 1), new Field("once", Kind.BOOL, Material.LEVER),
+                new Field("permission", Kind.TEXT, Material.IRON_BARS, 1, List.of("#label:cd-buy-permission")), new Field("delivery", Kind.CHOICE, Material.CHEST_MINECART, 1, delivery.equalsIgnoreCase("now") ? List.of("now", "map") : List.of("map", "now"))),
+                List.of(new Field("title", Kind.TEXT, Material.NAME_TAG), new Field("rows", Kind.NUMBER, Material.LADDER, 1, List.of("1", "6")), new Field("permission", Kind.TEXT, Material.IRON_BARS, 1, List.of("#label:cd-buy-permission")), new Field("delivery", Kind.CHOICE, Material.CHEST_MINECART, 1, List.of("map", "now")),
+                        new Field("daily-deal.percent", Kind.NUMBER, Material.SUNFLOWER, 5, List.of("0", "100")), new Field("hide-locked", Kind.BOOL, Material.LEVER)),
+                List.of("shops", shop), map(), false, false);
+    }
+
+    /**
+     * Блоки приватов карты и их цены. Сам блок здесь не меняется: стоящие приваты с прежним блоком перестали бы действовать.
+     * Private blocks of a map and their prices. The block itself isn't changed here: standing privates with the former block would stop working.
+     */
+    static Book privates(String map, String currency, String source) {
+        return new Book("privates", "config.yml", List.of("private-blocks", "maps", map, "types"), Material.DIAMOND_BLOCK, List.of(new Field("price", Material.GOLD_INGOT, 100), new Field("currency", Kind.CURRENCY, Material.EMERALD, 1, List.of(currency)),
+                new Field("source", Kind.CHOICE, Material.CRAFTING_TABLE, 1, source.equalsIgnoreCase("item") ? List.of("item", "any") : List.of("any", "item")), new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("size", Kind.NUMBER, Material.MAP, 2, List.of("1", "301")),
+                new Field("height", Material.LADDER, 1), new Field("durability", Kind.NUMBER, Material.SHIELD, 1, List.of("1", "100")), new Field("max-durability", Kind.NUMBER, Material.OBSIDIAN, 1, List.of("1", "100")),
+                new Field("repair-price", Material.ANVIL, 100), new Field("upgrade-price", Material.SMITHING_TABLE, 1000)),
+                List.of(new Field("enabled", Kind.BOOL, Material.LEVER, 1, List.of("#label:cd-map-privates", "on")), new Field("shop.enabled", Kind.BOOL, Material.EMERALD, 1, List.of("on")), new Field("shop.title", Kind.TEXT, Material.NAME_TAG), new Field("shop.rows", Kind.NUMBER, Material.LADDER, 1, List.of("0", "6")),
+                        new Field("shop.frame", Kind.CHOICE, Material.GRAY_STAINED_GLASS_PANE, 1, PrivatWindow.GLASS), new Field("shop.fill", Kind.CHOICE, Material.BLACK_STAINED_GLASS_PANE, 1, PrivatWindow.GLASS), new Field("shop.group", Kind.TEXT, Material.MAP), new Field("limit", Material.DIAMOND_BLOCK, 1), new Field("max-members", Material.PLAYER_HEAD, 1)),
+                List.of("private-blocks", "maps", map), map(), false, false);
+    }
+
+    /** 1.5.7: вид окна, где в хабе выбирают карту. / The look of the window where a map is chosen in the hub. */
+    static Book chooser() {
+        return new Book("choose", "config.yml", List.of("private-blocks", "choose"), Material.PAINTING, List.of(),
+                List.of(new Field("choose.title", Kind.TEXT, Material.NAME_TAG), new Field("choose.frame", Kind.CHOICE, Material.GRAY_STAINED_GLASS_PANE, 1, PrivatWindow.GLASS),
+                        new Field("choose.fill", Kind.CHOICE, Material.BLACK_STAINED_GLASS_PANE, 1, PrivatWindow.GLASS)), List.of("private-blocks"), map(), false, false);
+    }
+
+    /** Призы за топы: разделы известны заранее. / Prizes for the tops: the sections are known in advance. */
+    static Book prizes() {
+        return new Book("prizes", "config.yml", List.of("top-rewards"), Material.GOLD_BLOCK, List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("currency", Kind.CURRENCY, Material.EMERALD).ifPresent(), new Field("from-treasury", Kind.BOOL, Material.RAW_GOLD_BLOCK).ifPresent(),
+                new Field("rewards", Kind.PRIZES, Material.GOLD_BLOCK).ifPresent(), new Field("kills", Kind.PRIZES, Material.NETHERITE_SWORD).ifPresent(), new Field("online", Kind.PRIZES, Material.RECOVERY_COMPASS).ifPresent(),
+                new Field("commands", Kind.LIST, Material.COMMAND_BLOCK).ifPresent()),
+                List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("currency", Kind.CURRENCY, Material.EMERALD), new Field("from-treasury", Kind.BOOL, Material.RAW_GOLD_BLOCK), new Field("broadcast", Kind.BOOL, Material.BELL),
+                        new Field("discord", Kind.BOOL, Material.PAPER), new Field("activity.min-kills", Material.IRON_SWORD, 1), new Field("activity.min-minutes", Material.CLOCK, 5), new Field("skip-maps", Kind.LIST, Material.BARRIER)),
+                List.of("top-rewards"), map("activity.day", Material.SUNFLOWER, "activity.week", Material.GOLD_INGOT, "activity.wipe", Material.NETHER_STAR, "periods.week", Material.GOLD_BLOCK, "periods.month", Material.DIAMOND_BLOCK), true, false);
+    }
+
+    static Book path(String path) {
+        return new Book("path", "newbie-path.yml", List.of("paths", path, "steps"), Material.PAPER, with(List.of(new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("hint", Kind.TEXT, Material.WRITABLE_BOOK), new Field("icon", Kind.ICON, Material.ITEM_FRAME),
+                new Field("type", Kind.CHOICE, Material.COMPASS, 1, EVENTS), new Field("target", Material.TARGET, 1), new Field("filter", Kind.TEXT, Material.HOPPER), new Field("open", Kind.ACTION, Material.OAK_BUTTON)), rewards()),
+                List.of(new Field("finish.money", Material.GOLD_BLOCK, 100), new Field("finish.currency", Kind.CURRENCY, Material.EMERALD), new Field("finish.commands", Kind.LIST, Material.COMMAND_BLOCK), new Field("maps", Kind.LIST, Material.MAP),
+                        new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("icon", Kind.ICON, Material.ITEM_FRAME), new Field("go", Kind.ACTION, Material.ENDER_PEARL)),
+                List.of("paths", path), map("type", "mine", "target", 10, "icon", "PAPER", "name", "&fНовый шаг / New step", "hint", "", "reward", map("money", 100)), false, true);
+    }
+}

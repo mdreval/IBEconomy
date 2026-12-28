@@ -52,6 +52,11 @@ public final class TopsMenu extends Feature {
         this.cache.clear();
     }
 
+    /** Есть ли в окне такой топ. / Whether the window has this top. */
+    boolean shows(String kind) {
+        return this.enabled && this.on(kind);
+    }
+
     private boolean on(String kind) {
         if (!this.config.getStringList("kinds").contains(kind)) {
             return false;

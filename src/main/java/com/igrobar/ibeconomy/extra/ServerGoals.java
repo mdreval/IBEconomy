@@ -143,6 +143,9 @@ public final class ServerGoals extends Feature {
         return List.of(new BaseCommand(this.plugin, this.commandName("goal"), this.commandAliases(List.of("goals", "crowdfund")), "ibeconomy.goal") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
+                if (args.length == 0 && Windows.show(this.plugin, sender, "goals", "")) {
+                    return; // 1.5.7
+                }
                 if (args.length >= 3 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("donate"))) {
                     if (!(sender instanceof Player player)) {
                         this.send(sender, "players-only");

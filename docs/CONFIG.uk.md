@@ -744,7 +744,10 @@
 | `types.<вид>.size` | `5 / 7 / 11 / 15 / 71` | Ширина й довжина. |
 | `types.<вид>.height` | анархія `2 / 3 / 5 / 7 / 35`, виживання `0` | `0` — на всю висоту світу. `N` — на N блоків угору й N вниз від блока, тому `size: 5, height: 2` — куб 5×5×5. Нова висота — лише для нових приватів. |
 | `types.<вид>.durability` / `max-durability` | `1 / 3` ... `5 / 8` | Життя під час встановлення / після покращень. |
-| `types.<вид>.price` | `0`, netherite `20` | Ціна в `/privat shop`. `0` — вид не продається. |
+| `types.<вид>.price` | `500 / 1500 / 5000 / 15000`, netherite `20` | Ціна в `/privat shop`. `0` — вид не продається. Новий сервер: залізо, золото, алмаз, смарагд. Після оновлення: `0`. |
+| `shop.title / rows / frame / fill` | `"" / 3 / GRAY_STAINED_GLASS_PANE / ""` | Вигляд вікна магазину: заголовок, ряди (`0` — скільки потрібно), скло рамки й заливки. Місце блока — `types.<вид>.slot`. |
+| `private-blocks.choose.title / frame / fill` | `"" / GRAY_STAINED_GLASS_PANE / ""` | Вікно вибору карти в хабі: заголовок (порожньо — звичайний), скло рамки й заливки. `shop.frame` карт його не змінює. |
+| `shop.group` | `""` | Карти з однаковим словом стоять під однією кнопкою при виборі карти. Порожньо — саме: `anarchy1`, `anarchy2` → anarchy. |
 | `types.<вид>.repair-price` / `upgrade-price` | `500 / 5000` ... | Ремонт за одиницю / покращення за рівень. |
 | `types.<вид>.hidden` | — | `true` — вид одразу прихований. |
 | `types.<вид>.source` | `""`, netherite `item` | Звідки блок цього виду: `any` — підходить і скрафчений, `item` — лише куплений або виданий; порожньо — як у `source` карти. |
@@ -937,7 +940,7 @@
 | `quests.currency` | `""` | Валюта грошових нагород; `""` — основна. |
 | `quests.daily-count` / `weekly-count` | `3` / `2` | Скільки завдань гравець отримує на день · на тиждень. |
 | `quests.pool.<id>.period` | `daily` | `daily` або `weekly`. |
-| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`. |
+| `quests.pool.<id>.type` | — | `sell-money`, `sell-items`, `mine`, `kill`, `case-open`, `auction-sell`, `auction-buy`, `casino-play`, `casino-win`, `daily`; 1.5.7: `chop`, `auction-lot`, `helper`, `job-join`, `clan-join`, `privat-place`, `shop-buy`, `kit`, `menu`, `bank`, `pay`, `order`, `realty`, `map-visit`. |
 | `quests.pool.<id>.filter` | `""` | Матеріал, моб, кейс або гра (підходить частина назви: `DIAMOND`). |
 | `quests.pool.<id>.target` | — | Скільки потрібно. |
 | `quests.pool.<id>.name` / `icon` | — | Назва (працює `{t:ключ}`) · іконка. |
@@ -1000,6 +1003,7 @@
 | `menu.home-menu` | `hub` | Своє «головне» меню з `menus/` (назва файлу без `.yml`) для карт, у яких немає свого меню (`hand-item: true`). `hub` — меню хабу (за замовчуванням), `""` — меню економіки |
 | `menu.one-world-preview` | `true` | Новий сервер з одним світом, карти не налаштовані: меню, магазини, набори, склад і коваль карт Анархії й Виживання відкриваються для перегляду, а чат пише, що налаштувати. Вимкнеться сам, коли ваш світ вписано в `maps` меню карти. `false` — не відкривати |
 | `menu.hub-world` / `menu.hub-use-command` | `hub` / `true` | Світ для `[action] hub`, якщо немає команди `/hub` (регістр неважливий). `hub-use-command: false` — завжди телепорт у цей світ. 1.4.5. |
+| `menu.windows` | `true` | 1.5.7: `/termdeposit`, `/exchange`, `/loan`, `/lottery` та інші команди без слів відкривають [вікно з кнопками](GUIDE.uk.md#windows). `false` — відповідають у чаті, як раніше. Команди зі словами працюють у будь-якому разі |
 | `menu.dialog-screens` | `true` | Вікна й у функцій (1.21.6+): банк, вклади, обмін, лотерея, страховка, нагороди за голову, спільні рахунки, цілі, щоденна нагорода, топ. `false` — старі меню-скрині й чат. |
 | `menu.clan-dialogs` | `true` | Клани: суми, назва, тег і опис вводяться у вікні (1.21.6+). `false` — у чаті. Самі меню кланів завжди скрині. |
 | `menu.extra-lines` | `[]` | Свої рядки під балансом (`&` кольори, PlaceholderAPI). |
@@ -1261,6 +1265,8 @@
 | `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | вкладки вікна; карти, яких немає в списку |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: кожне місце окремо |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | прохань на день, плата = ціна `/sell` × це, надбавка за рівень, %, довіра на рівні |
+| `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Шлях новачка: увімкнено, команда, підказка в хабі, через скільки секунд після входу, як часто нагадувати, чи можна пропускати кроки. [→](GUIDE.uk.md#newbie-path) |
+| `game/newbie-path.yml` | `paths.<map>` |  | Шлях карти: карти, кроки (`type`, `target`, `filter`, `name`, `hint`, `icon`, `open`, `reward`) і великий приз `finish` |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | набір клану: як часто, скільки годин пробути в клані, речі за рівнями |
 
 <!-- /1.5.4 -->

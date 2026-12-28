@@ -190,6 +190,14 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             case "exchange" -> plugin.settings().exchangeEnabled && !plugin.settings().exchangeRates.isEmpty();
             case "bank" -> plugin.settings().bankEnabled && plugin.bank() != null;
             case "account" -> plugin.settings().sharedEnabled;
+            case "loan" -> extras.loans().enabled();
+            case "privats" -> extras.privateBlocks().enabled();
+            case "trade" -> extras.trade().enabled();
+            case "lend" -> extras.playerLoans().enabled();
+            case "coins" -> extras.coins().enabled();
+            case "promo" -> extras.promoCodes().enabled();
+            case "banknote" -> plugin.settings().banknotesEnabled;
+            case "payrequest" -> plugin.settings().payRequests;
             case "menu" -> false;
             case "boosters" -> extras.boosters().enabled();
             case "jobs", "job" -> extras.jobs().enabled();
@@ -234,7 +242,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             look.raw(about);
         }
         if (!button.inputs().isEmpty() && button.action().isBlank()) {
-            return look.click("ml-to-chat", "%inputs%", String.join(", ", button.inputs().stream().map(key -> this.inputName(player, key)).toList()));
+            return look.click(this.plugin.extras().windows().on() ? "ml-fields" : "ml-to-chat", "%inputs%", String.join(", ", button.inputs().stream().map(key -> this.inputName(player, key)).toList()));
         }
         return look.click(button.action().isBlank() || button.action().equals("sell") ? "ml-run" : "look-open");
     }
@@ -414,6 +422,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             this.send(player, "no-permission");
             return;
         }
+        this.did(player.getUniqueId(), "menu", "main");
         this.arrived(player, admin ? "admin" : "menu");
         this.plugin.tasks().async(() -> {
             String header = this.header(player);
@@ -984,6 +993,12 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             return;
         }
         if (!button.inputs().isEmpty()) {
+            if (this.plugin.extras().windows().on()) {
+                // 1.5.7: игрока выбирают кликом по голове, сумму спрашивает чат / the player is picked by a head, the chat asks for the amount
+                this.plugin.extras().windows().fields(player, this.title(player, button), button.inputs(), key -> this.inputName(player, key),
+                        values -> this.submit(player, button, values), button.admin() ? p -> this.open(p, true) : p -> this.open(p, false));
+                return;
+            }
             // сундук: команда в строку чата, игрок дописывает / chest: the command goes into the chat line
             String command = button.command();
             int brace = command.indexOf('{');

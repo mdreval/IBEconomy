@@ -8,6 +8,9 @@
 
 **İçindekiler:** [1. Nasıl çalışır](#how) · [2. Gerekenler](#need) · [3. MySQL veritabanı](#mysql) · [4. Eski verileri taşıma](#move) · [5. Her sunucuda config.yml](#config) · [6. Aynı olması gereken dosyalar](#files) · [7. Başlatma ve kontrol](#check) · [8. Ayrı sunucuda hub](#hub) · [9. Ortak olanlar](#shared) · [10. Güvenlik](#safety) · [11. Redis](#redis) · [12. Hatalar](#errors) · [13. Sorular](#faq)
 
+> [!TIP]
+> **1.5.7.** Birkaç aynı merkez: birinde duran her şey tek tıkla diğerinde belirir, başka sunucuda da — [adım adım](GUIDE.tr.md#editor-copy)
+
 <a id="how"></a>
 ## 1. Nasıl çalışır
 

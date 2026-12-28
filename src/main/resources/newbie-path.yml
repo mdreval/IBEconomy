@@ -1,0 +1,206 @@
+# ============================================================================
+#  IB Economy 1.5.7 — путь новичка /path / the newbie path                                      (game/newbie-path.yml)
+# ============================================================================
+#  Новый игрок зашёл в первый раз — плагин ведёт его за руку: в чате появляется шаг («Поставь первый приват»), подсказка и кнопка «Открыть».
+#  Сделал шаг — получил награду и следующий шаг. Прошёл всё — большой приз. У каждой карты свой путь и свои шаги.
+#
+#  КОМУ: только тем, кто зашёл впервые, и один раз. Старые игроки ничего не увидят.
+#  НОВЫЙ СЕРВЕР: путь включён сразу. СЕРВЕР ОБНОВИЛСЯ С ПРОШЛОЙ ВЕРСИИ: здесь стоит enabled: false — посмотрите шаги и включите сами.
+#  МЫШКОЙ: /ibe editor → «Задания, работы, награды» → «Путь новичка»: включить, шаги, порядок, награды, новая карта.
+#  ПРОВЕРИТЬ НА СЕБЕ: /path start   ·   дать старому игроку: /path start <ник>   ·   убрать: /path stop <ник>
+#  В ХАБЕ пути нет: там новичку говорят, куда идти (hub-hint).
+#
+#  ШАГ (steps): имя шага любое, шаги идут сверху вниз.
+#    type    — что сделать:  menu (открыть меню), kit (взять набор), sell-money (заработать на /sell), sell-items (продать вещей),
+#              mine (добыть руду), chop (срубить дерево на лесопилке), kill (убить мобов), shop-buy (купить в /shop или у торговца),
+#              privat-place (поставить приват), clan-join (создать клан или вступить), job-join (устроиться на работу), daily (забрать
+#              ежедневную награду), helper (выполнить просьбу жителя), bank (положить в банк), auction-lot (выставить лот),
+#              auction-buy, auction-sell, case-open (открыть кейс), casino-play, order (заказ), realty (дом), pay (перевод), map-visit (карта)
+#    target  — сколько раз; filter — что именно (DIAMOND, ZOMBIE, common…), пусто — любое
+#    name, hint — название и подсказка; {target} — число. {t:ключ} — текст из lang (сам на языке игрока); можно писать просто свой текст
+#    icon    — значок; open — что откроет кнопка (действие, как в меню: jobs, auction, open:shop…), пусто — кнопки нет
+#    reward  — money, currency (пусто — основная), commands (%player% — ник)
+#  Функция шага выключена на сервере (нет аукциона, нет лесопилки) — шаг пропускается сам. Уже сделанное раньше засчитывается сразу.
+#  maps — группа из world-groups или мир: ВПИШИТЕ СВОИ. go — действие кнопки «Перейти на эту карту» в окне (world:anarchy_hub…), пусто — меню.
+#  Плейсхолдеры: %ibeco_path% — текущий шаг, %ibeco_path_step% — 3/9.
+#
+#  A new player joins for the first time — the plugin leads them: a step in the chat ("Place your first private"), a hint and an Open button.
+#  A step is done — a reward and the next step. All done — a big prize. Every map has its own path.
+#
+#  FOR WHOM: only those who joined for the first time, once. Old players see nothing.
+#  A NEW SERVER: on at once. A SERVER UPDATED FROM AN OLDER VERSION: enabled: false here — look at the steps and turn it on yourself.
+#  WITH THE MOUSE: /ibe editor → "Quests, jobs, rewards" → "Newbie path": on/off, steps, their order, rewards, a new map.
+#  TRY IT YOURSELF: /path start   ·   give it to an old player: /path start <name>   ·   take away: /path stop <name>
+#  THE HUB has no path: there the newcomer is told where to go (hub-hint).
+#
+#  A STEP: any id, the steps go from top to bottom. type — what to do (the list above); target — how many times; filter — what exactly
+#  (DIAMOND, ZOMBIE, common…); name, hint — texts, {target} — the number, {t:key} — a text from lang, or just your own text; icon; open — what the
+#  button opens (an action as in menus); reward — money, currency, commands (%player% — the name). A step whose feature is off is skipped.
+#  maps — a group from world-groups or a world: PUT YOURS. go — the action of the "Go to this map" button, empty — the menu.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: path
+aliases: [newbie]
+
+# В хабе и на картах без пути подсказать, куда идти / In the hub and on maps without a path tell the newcomer where to go
+hub-hint: true
+# Первая подсказка через столько секунд после входа / The first hint this many seconds after joining
+join-delay-seconds: 8
+# Напоминать о шаге раз в столько минут, 0 — не напоминать / Remind about the step every so many minutes, 0 — never
+remind-minutes: 10
+# Можно пропустить шаг (Shift+правый клик в /path), тогда нет награды за шаг и большого приза / A step can be skipped (Shift+right click in /path): no reward for it and no big prize
+allow-skip: true
+
+paths:
+  anarchy:
+    maps: [anarchy]
+    name: "&c&l{t:cmx-title-anarchy}"
+    icon: NETHERITE_SWORD
+    go: ""
+    steps:
+      menu:
+        type: menu
+        name: "{t:nwn-menu}"
+        hint: "{t:nwh-menu}"
+        icon: CLOCK
+        open: menu
+        reward: {money: 100}
+      kit:
+        type: kit
+        name: "{t:nwn-kit}"
+        hint: "{t:nwh-kit}"
+        icon: CHEST_MINECART
+        open: kits
+        reward: {money: 100}
+      mine:
+        type: mine
+        target: 15
+        name: "{t:nwn-mine}"
+        hint: "{t:nwh-mine}"
+        icon: IRON_PICKAXE
+        reward: {money: 200}
+      sell:
+        type: sell-money
+        target: 300
+        name: "{t:nwn-sell}"
+        hint: "{t:nwh-sell}"
+        icon: HOPPER
+        open: sell
+        reward: {money: 200}
+      privat:
+        type: privat-place
+        name: "{t:nwn-privat}"
+        hint: "{t:nwh-privat-anarchy}"
+        icon: DIAMOND_BLOCK
+        open: privat-shop
+        reward: {money: 200, commands: ["ibcase givekey %player% common 1"]}
+      case:
+        type: case-open
+        name: "{t:nwn-case}"
+        hint: "{t:nwh-case}"
+        icon: CHEST
+        open: "case:common"
+        reward: {money: 150}
+      kill:
+        type: kill
+        target: 15
+        name: "{t:nwn-kill}"
+        hint: "{t:nwh-kill}"
+        icon: IRON_SWORD
+        reward: {money: 250}
+      clan:
+        type: clan-join
+        name: "{t:nwn-clan}"
+        hint: "{t:nwh-clan}"
+        icon: WHITE_BANNER
+        open: clan
+        reward: {money: 300}
+      auction:
+        type: auction-lot
+        name: "{t:nwn-auction}"
+        hint: "{t:nwh-auction}"
+        icon: ANVIL
+        open: auction
+        reward: {money: 250}
+    finish: {money: 2500, currency: "", commands: ["ibcase givekey %player% rare 1"]}
+
+  survival:
+    maps: [survival, survival1]
+    name: "&a&l{t:cmx-title-survival}"
+    icon: GRASS_BLOCK
+    go: ""
+    steps:
+      menu:
+        type: menu
+        name: "{t:nwn-menu}"
+        hint: "{t:nwh-menu}"
+        icon: CLOCK
+        open: menu
+        reward: {money: 100}
+      job:
+        type: job-join
+        name: "{t:nwn-job}"
+        hint: "{t:nwh-job}"
+        icon: LEATHER_CHESTPLATE
+        open: jobs
+        reward: {money: 200}
+      chop:
+        type: chop
+        target: 5
+        name: "{t:nwn-chop}"
+        hint: "{t:nwh-chop}"
+        icon: IRON_AXE
+        reward: {money: 200}
+      sell:
+        type: sell-money
+        target: 500
+        name: "{t:nwn-sell}"
+        hint: "{t:nwh-sell}"
+        icon: HOPPER
+        open: sell
+        reward: {money: 200}
+      shop:
+        type: shop-buy
+        name: "{t:nwn-shop}"
+        hint: "{t:nwh-shop}"
+        icon: EMERALD
+        open: store
+        reward: {money: 150}
+      privat:
+        type: privat-place
+        name: "{t:nwn-privat}"
+        hint: "{t:nwh-privat-survival}"
+        icon: DIAMOND_BLOCK
+        open: privat-shop
+        reward: {money: 200, commands: ["ibcase givekey %player% common 1"]}
+      daily:
+        type: daily
+        name: "{t:nwn-daily}"
+        hint: "{t:nwh-daily}"
+        icon: SUNFLOWER
+        open: daily
+        reward: {money: 100}
+      helper:
+        type: helper
+        name: "{t:nwn-helper}"
+        hint: "{t:nwh-helper}"
+        icon: VILLAGER_SPAWN_EGG
+        open: helper
+        reward: {money: 250}
+      bank:
+        type: bank
+        name: "{t:nwn-bank}"
+        hint: "{t:nwh-bank}"
+        icon: GOLD_BLOCK
+        open: bank
+        reward: {money: 200}
+      auction:
+        type: auction-lot
+        name: "{t:nwn-auction}"
+        hint: "{t:nwh-auction}"
+        icon: ANVIL
+        open: auction
+        reward: {money: 250}
+    finish: {money: 2500, currency: "", commands: ["ibcase givekey %player% rare 1"]}

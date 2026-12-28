@@ -76,8 +76,34 @@ items:
     lore: ["{t:srv-lore-survival}", "", "{t:srv-lore-open}"]
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[open] survival-servers"]
-  daily:
+  # 1.5.7: привилегии, ключи с наборами (сначала карта, куда придёт покупка) и блоки приватов
+  # 1.5.7: privileges, keys and sets (first the map the purchase goes to) and private blocks
+  ranks:
+    slot: 13
+    feature: ranks
+    material: DIAMOND
+    name: "&b&l{t:mp-ranks}"
+    lore: ["{t:mp-lore-ranks}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] ranks"]
+  donate-shop:
     slot: 31
+    feature: shop
+    material: EMERALD
+    name: "&a&l{t:action-shop}"
+    lore: ["{t:mp-lore-shop}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] shop"]
+  privat-shop:
+    slot: 32
+    feature: privat-shop
+    material: DIAMOND_BLOCK
+    name: "&e&l{t:action-privat-shop}"
+    lore: ["{t:cmx-lore-privat-shop}", "", "{t:cmx-click}"]
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[action] privat-shop"]
+  daily:
+    slot: 30
     feature: daily
     material: CHEST
     name: "&9&l{t:action-daily}"
@@ -90,6 +116,15 @@ items:
     name: "&c&l{t:cmx-close}"
     actions:
       any: ["[close]", "[sound] BLOCK_CHEST_CLOSE"]
+  # видна только админам / seen only by admins
+  editor:
+    slot: 40
+    material: COMMAND_BLOCK
+    name: "{t:cd-editor}"
+    lore: ["{t:mp-lore-editor}", "", "{t:cmx-click}"]
+    permission: ibeconomy.menu.admin
+    actions:
+      any: ["[sound] UI_BUTTON_CLICK", "[player] ibe editor"]
   ib-economy:
     slot: 39
     material: GOLD_BLOCK

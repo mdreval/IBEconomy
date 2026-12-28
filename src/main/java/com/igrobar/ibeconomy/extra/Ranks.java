@@ -340,6 +340,11 @@ public final class Ranks extends Feature implements Listener {
                 rank.currency(), rank.commands(), "", "", "group." + rank.group(), DonationShop.discounts(this.config), false, false, 0, 0, 0);
     }
 
+    /** Клетка привилегии: своя (slot) или по порядку. / A privilege's cell: its own (slot) or by its order. */
+    static int cell(int slot, int index) {
+        return slot >= 0 && slot < 45 ? slot : Math.min(44, index <= 7 ? 9 + index : index <= 14 ? 13 + index : index <= 21 ? 15 + index : 0);
+    }
+
     public void open(Player player) {
         if (!this.enabled) {
             this.send(player, "feature-disabled");
@@ -348,7 +353,7 @@ public final class Ranks extends Feature implements Listener {
         Menu menu = new Menu(5, this.plugin.lang().get(player, "rk-title"));
         Rank mine = this.of(player);
         for (Rank rank : this.ranks) {
-            int slot = rank.slot() >= 0 ? rank.slot() : rank.index() <= 7 ? 9 + rank.index() : 13 + rank.index();
+            int slot = cell(rank.slot(), rank.index());
             menu.set(slot, this.look(player, rank, mine), click -> this.choose(click.player(), rank));
         }
         menu.set(40, new Look(this.plugin, player).gap().text("rk-settings-lore").click("look-open").on(Material.NETHER_STAR, this.plugin.lang().get(player, "rk-settings")),

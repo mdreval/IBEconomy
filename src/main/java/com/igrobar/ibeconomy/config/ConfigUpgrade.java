@@ -707,6 +707,60 @@ public final class ConfigUpgrade {
         return changed;
     }
 
+    /** 1.5.7: карта.вид привата, у которых в файле уже записана цена. / map.type of private blocks that have a price written in the file. */
+    public static Set<String> privatePrices(File file) {
+        Set<String> known = new java.util.HashSet<>();
+        if (!file.isFile()) {
+            return known;
+        }
+        org.bukkit.configuration.ConfigurationSection maps = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getConfigurationSection("private-blocks.maps");
+        for (String map : maps == null ? Set.<String>of() : maps.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection types = maps.getConfigurationSection(map + ".types");
+            for (String id : types == null ? Set.<String>of() : types.getKeys(false)) {
+                if (types.isSet(id + ".price")) {
+                    known.add(map + "." + id);
+                }
+            }
+        }
+        return known;
+    }
+
+    /**
+     * 1.5.7: на новом сервере железо, золото, алмаз и изумруд сразу продаются. Сервер, который обновился, цен не просил: то, что
+     * добавило обновление, получает цену 0 — серое в редакторе, включает админ. Записанные цены не трогаются.
+     * 1.5.7: a new server sells iron, gold, diamond and emerald at once. An updated server didn't ask for prices: what the update has
+     * added gets price 0 — grey in the editor, the admin turns it on. Written prices are left alone.
+     */
+    public static int unsoldPrivates(File file, Set<String> known) throws IOException {
+        if (!file.isFile()) {
+            return 0;
+        }
+        String before = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        org.bukkit.configuration.file.YamlConfiguration yml = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            yml.loadFromString(before);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return 0;
+        }
+        org.bukkit.configuration.ConfigurationSection maps = yml.getConfigurationSection("private-blocks.maps");
+        List<String> lines = new ArrayList<>(List.of(before.split("\\R", -1)));
+        int changed = 0;
+        for (String map : maps == null ? Set.<String>of() : maps.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection types = maps.getConfigurationSection(map + ".types");
+            for (String id : types == null ? Set.<String>of() : types.getKeys(false)) {
+                String block = types.getString(id + ".block", "").trim().toUpperCase(java.util.Locale.ROOT).replace("MINECRAFT:", "");
+                if (!known.contains(map + "." + id) && FREE_BLOCKS.contains(block) && types.getDouble(id + ".price") > 0
+                        && typeValues(lines, map, id, Map.of("price", "0"))) {
+                    changed++;
+                }
+            }
+        }
+        if (changed > 0) {
+            write(file.toPath(), String.join(before.contains("\r\n") ? "\r\n" : "\n", lines));
+        }
+        return changed;
+    }
+
     private static boolean typeValues(List<String> lines, String map, String id, Map<String, String> values) {
         int maps = child(lines, topKey(lines, "private-blocks"), "maps");
         Integer mapLine = maps < 0 ? null : keys(lines, maps + 1, blockEnd(lines, maps, lines.size())).get(map);
@@ -1817,6 +1871,28 @@ public final class ConfigUpgrade {
         return text.replaceAll("(?m)^(\\s+action: )[\"']?buyer[\"']?([ \\t]*(?:#.*)?\\r?)$", "$1buyer:put$2");
     }
 
+    /** Занятые места меню. / The busy places of a menu. */
+    private static Set<Integer> busy(org.bukkit.configuration.file.YamlConfiguration yaml) {
+        org.bukkit.configuration.ConfigurationSection buttons = yaml.getConfigurationSection("items");
+        Set<Integer> busy = new HashSet<>();
+        for (String name : buttons == null ? Set.<String>of() : buttons.getKeys(false)) {
+            org.bukkit.configuration.ConfigurationSection one = buttons.getConfigurationSection(name);
+            if (one != null) {
+                busy.add(one.getInt("slot", -1));
+                for (Object slot : one.getList("slots", List.of())) {
+                    Matcher range = Pattern.compile("(\\d+)(?:\\s*-\\s*(\\d+))?").matcher(String.valueOf(slot));
+                    if (range.matches()) {
+                        int from = Integer.parseInt(range.group(1));
+                        for (int i = from; i <= (range.group(2) == null ? from : Integer.parseInt(range.group(2))); i++) {
+                            busy.add(i);
+                        }
+                    }
+                }
+            }
+        }
+        return busy;
+    }
+
     /**
      * 1.5.5: добавить кнопку из готового меню в меню, которое админ правил. Его кнопки не двигаются: занятый слот — берём свободный.
      * null — добавлять нечего или некуда.
@@ -1843,22 +1919,7 @@ public final class ConfigUpgrade {
         if (buttons == null || buttons.contains(key)) {
             return null;
         }
-        Set<Integer> busy = new HashSet<>();
-        for (String name : buttons.getKeys(false)) {
-            org.bukkit.configuration.ConfigurationSection one = buttons.getConfigurationSection(name);
-            if (one != null) {
-                busy.add(one.getInt("slot", -1));
-                for (Object slot : one.getList("slots", List.of())) {
-                    Matcher range = Pattern.compile("(\\d+)(?:\\s*-\\s*(\\d+))?").matcher(String.valueOf(slot));
-                    if (range.matches()) {
-                        int from = Integer.parseInt(range.group(1));
-                        for (int i = from; i <= (range.group(2) == null ? from : Integer.parseInt(range.group(2))); i++) {
-                            busy.add(i);
-                        }
-                    }
-                }
-            }
-        }
+        Set<Integer> busy = busy(yaml);
         Matcher own = Pattern.compile("(?m)^    slot: (\\d+)").matcher(block.group());
         int wanted = own.find() ? Integer.parseInt(own.group(1)) : -1;
         int rows = Math.max(1, Math.min(6, yaml.getInt("rows", 5)));

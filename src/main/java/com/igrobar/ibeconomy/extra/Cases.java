@@ -3339,10 +3339,67 @@ public final class Cases extends Feature implements Listener {
         return to;
     }
 
+    // ------------------------------------------------------------------ 1.5.7: copying a map
+
+    void copyOut(String world, ConfigurationSection into) {
+        synchronized (this.placed) {
+            for (Placed one : this.placed.values()) {
+                if (one.block.getWorld() != null && one.block.getWorld().getName().equals(world)) {
+                    ConfigurationSection section = into.createSection(one.id);
+                    section.set("x", one.block.getBlockX());
+                    section.set("y", one.block.getBlockY());
+                    section.set("z", one.block.getBlockZ());
+                    section.set("template", one.template);
+                    section.set("map", one.map);
+                    section.set("holo", LabelLook.forFile(one.holo));
+                }
+            }
+        }
+    }
+
+    /** Имя нового кейса; "" — на этом блоке уже кейс; null — нет такого вида кейса. / The new case's name; "" — a case is on that block already; null — no such case kind. */
+    String copyIn(ConfigurationSection section, World world) {
+        String template = section.getString("template", "");
+        if (this.template(template) == null) {
+            return null;
+        }
+        Placed one = new Placed();
+        one.block = new Location(world, section.getInt("x"), section.getInt("y"), section.getInt("z"));
+        if (this.at(one.block.getBlock()) != null) {
+            return "";
+        }
+        one.id = this.freeCase(template);
+        one.template = template;
+        one.map = section.getString("map");
+        one.holo.putAll(LabelLook.read(section.getConfigurationSection("holo")));
+        synchronized (this.placed) {
+            this.placed.put(one.id, one);
+        }
+        return one.id;
+    }
+
+    void copyDone(java.util.Collection<String> gone) {
+        for (String name : gone) {
+            Placed now = this.placedCase(name);
+            if (now != null) {
+                synchronized (this.placed) {
+                    this.placed.remove(now.id);
+                }
+                this.despawn(now);
+            }
+        }
+        this.savePlaced();
+    }
+
     /** 1.5.6: для «Вернуть»; before = null — кейса не было. / For undo; before = null — there was no case. */
     private void remember(CommandSender who, String what, String name, Placed before) {
+        this.plugin.extras().editor().undo().push(who, what, "case", name, this.back(what, name, before), () -> this.back("edit", name, this.placedCase(name)));
+    }
+
+    /** Вернуть кейс таким; before = null — убрать. / Put the case back like this; before = null — take it away. */
+    private java.util.function.Supplier<String> back(String what, String name, Placed before) {
         Placed kept = before == null ? null : copy(before);
-        this.plugin.extras().editor().undo().push(who, what, "case", name, () -> {
+        return () -> {
             Placed now = this.placedCase(name);
             if (kept == null) {
                 if (now != null) {
@@ -3365,7 +3422,7 @@ public final class Cases extends Feature implements Listener {
             }
             this.savePlaced();
             return old.id;
-        });
+        };
     }
 
     private void unplace(Placed one) {

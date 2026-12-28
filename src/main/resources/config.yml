@@ -2292,7 +2292,7 @@ top-rewards:
 #   /privat give или купленный в /privat shop. С зажатым Shift блок ставится как обычный (sneak-places-normal-block),
 #   внутри своего привата — тоже как обычный (можно строить). /privat toggle — выключить создание приватов для себя.
 #   source и currency можно указать и у одного вида в types (1.5.2). Стандарт: незерит (71x71) только покупают за 20 рубинов,
-#   остальные блоки крафтят; price: 0 — вид не продаётся в /privat shop.
+#   остальные покупают за доллары (/privat shop) или крафтят; price: 0 — вид не продаётся. Мышкой: /ibe editor → Меню → Магазин приватов.
 # limit — сколько приватов на карте у игрока (права ibeconomy.privat.limit.<n>, ibeconomy.privat.unlimited — больше).
 # priority — приоритет региона (10): приват можно ставить внутри больших зон с приоритетом ниже (allow-inside-lower-priority),
 #   его правила главнее. На чужие приваты и регионы с приоритетом 10 и выше (спавн, хаб — ставьте им 10+) приват не залезет.
@@ -2340,7 +2340,7 @@ top-rewards:
 #   Sneaking places it as a normal block (sneak-places-normal-block); inside your own private it is a normal block too
 #   (you can build with it). /privat toggle — turn private creation off for yourself.
 #   source and currency can also be set for one type in types (1.5.2). The standard: netherite (71x71) is only bought for 20 rubies,
-#   other blocks are crafted; price: 0 — the type is not sold in /privat shop.
+#   others are bought for dollars (/privat shop) or crafted; price: 0 — the type is not sold. With the mouse: /ibe editor → Menus → Private block shop.
 # limit — privates per player on the map (permissions ibeconomy.privat.limit.<n>, ibeconomy.privat.unlimited — more).
 # priority — region priority (10): a private may be placed inside big zones with a lower priority (allow-inside-lower-priority)
 #   and its rules win there. It never overlaps other privates or regions with priority 10+ (give spawn and hub 10+).
@@ -2380,6 +2380,12 @@ private-blocks:
   home-command-enabled: true
   home-command: phome
   home-aliases: [privathome]
+  # 1.5.7: окно, где в хабе выбирают карту: свои заголовок ("" — обычный), рамка и заливка; цвета карт его не меняют. Мышкой: /ibe editor.
+  # 1.5.7: the window where a map is chosen in the hub: its own title ("" — the usual one), frame and fill; the maps' colours don't change it.
+  choose:
+    title: ""
+    frame: GRAY_STAINED_GLASS_PANE
+    fill: ""
   # 1.4.4: очистка приватов тех, кто давно не заходил. /privat cleanup [дни] [карта] — сначала список, удаление после confirm
   # (право ibeconomy.privat.admin). command-days — срок по умолчанию для команды (180 дней = полгода).
   # auto: true — раз в сутки сами удаляются приваты тех, кто не заходил auto-days дней (365 = год). Выключено по умолчанию.
@@ -2412,10 +2418,10 @@ private-blocks:
       # source: item — только купленный блок, any — и скрафченный; currency: rubies — цена в рубинах; пусто — как у карты
       # source: item — only a bought block, any — crafted too; currency: rubies — the price in rubies; empty — as the map
       types:
-        iron: {block: IRON_BLOCK, name: "", size: 5, height: 2, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 500, upgrade-price: 5000}
-        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 3, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 1000, upgrade-price: 10000}
-        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 5, durability: 2, max-durability: 4, source: "", currency: "", price: 0, repair-price: 2500, upgrade-price: 20000}
-        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 7, durability: 3, max-durability: 5, source: "", currency: "", price: 0, repair-price: 5000, upgrade-price: 40000}
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 2, durability: 1, max-durability: 3, source: "", currency: "", price: 500, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 3, durability: 1, max-durability: 3, source: "", currency: "", price: 1500, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 5, durability: 2, max-durability: 4, source: "", currency: "", price: 5000, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 7, durability: 3, max-durability: 5, source: "", currency: "", price: 15000, repair-price: 5000, upgrade-price: 40000}
         netherite: {block: NETHERITE_BLOCK, name: "", size: 71, height: 35, durability: 5, max-durability: 8, source: item, currency: rubies, price: 20, repair-price: 10000, upgrade-price: 80000}
       damaged-by: [TNT, PRIMED_TNT, TNT_MINECART, MINECART_TNT, CREEPER, END_CRYSTAL, ENDER_CRYSTAL, WITHER, WITHER_SKULL, FIREBALL, BLOCK]
       damage-radius: 4.0
@@ -2468,6 +2474,15 @@ private-blocks:
         enabled: true
         worlds: []
         pay-map: ""
+        # 1.5.7: вид окна — ряды (0 — сколько нужно), рамка, заливка, заголовок ("" — обычный, %map% — карта); место блока — slot у вида в types.
+        # group — карты с одинаковым словом стоят под одной кнопкой при выборе карты; "" — само (anarchy1, anarchy2 → anarchy). Мышкой: /ibe editor.
+        # 1.5.7: the window — rows (0 — as many as needed), frame, fill, title ("" — the usual one, %map% — the map); a block's place — slot of its type.
+        # group — maps with the same word are under one button where a map is chosen; "" — by itself (anarchy1, anarchy2 → anarchy).
+        title: ""
+        rows: 3
+        frame: GRAY_STAINED_GLASS_PANE
+        fill: ""
+        group: ""
     # Выживание: честные вечные приваты — без взрывов, прочности и рейдов. Не нужно — enabled: false (или /ibe editor).
     # Survival: fair permanent privates — no explosions, durability or raids. Not needed — enabled: false (or /ibe editor).
     survival:
@@ -2490,10 +2505,10 @@ private-blocks:
       # source: item — только купленный блок, any — и скрафченный; currency: rubies — цена в рубинах; пусто — как у карты
       # source: item — only a bought block, any — crafted too; currency: rubies — the price in rubies; empty — as the map
       types:
-        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 500, upgrade-price: 5000}
-        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, source: "", currency: "", price: 0, repair-price: 1000, upgrade-price: 10000}
-        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, source: "", currency: "", price: 0, repair-price: 2500, upgrade-price: 20000}
-        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, source: "", currency: "", price: 0, repair-price: 5000, upgrade-price: 40000}
+        iron: {block: IRON_BLOCK, name: "", size: 5, height: 0, durability: 1, max-durability: 3, source: "", currency: "", price: 500, repair-price: 500, upgrade-price: 5000}
+        gold: {block: GOLD_BLOCK, name: "", size: 7, height: 0, durability: 1, max-durability: 3, source: "", currency: "", price: 1500, repair-price: 1000, upgrade-price: 10000}
+        diamond: {block: DIAMOND_BLOCK, name: "", size: 11, height: 0, durability: 2, max-durability: 4, source: "", currency: "", price: 5000, repair-price: 2500, upgrade-price: 20000}
+        emerald: {block: EMERALD_BLOCK, name: "", size: 15, height: 0, durability: 3, max-durability: 5, source: "", currency: "", price: 15000, repair-price: 5000, upgrade-price: 40000}
         netherite: {block: NETHERITE_BLOCK, name: "", size: 71, height: 0, durability: 5, max-durability: 8, source: item, currency: rubies, price: 20, repair-price: 10000, upgrade-price: 80000}
       damaged-by: []
       damage-radius: 4.0
@@ -2546,6 +2561,15 @@ private-blocks:
         enabled: true
         worlds: []
         pay-map: ""
+        # 1.5.7: вид окна — ряды (0 — сколько нужно), рамка, заливка, заголовок ("" — обычный, %map% — карта); место блока — slot у вида в types.
+        # group — карты с одинаковым словом стоят под одной кнопкой при выборе карты; "" — само (anarchy1, anarchy2 → anarchy). Мышкой: /ibe editor.
+        # 1.5.7: the window — rows (0 — as many as needed), frame, fill, title ("" — the usual one, %map% — the map); a block's place — slot of its type.
+        # group — maps with the same word are under one button where a map is chosen; "" — by itself (anarchy1, anarchy2 → anarchy).
+        title: ""
+        rows: 3
+        frame: GRAY_STAINED_GLASS_PANE
+        fill: ""
+        group: ""
 
 # ----------------------------------------------------------------------------
 #  Аукцион / Auction (1.4.0)
@@ -2662,13 +2686,17 @@ auction:
 # Выполнил — награда сразу: деньги (на карте, где выполнено), команды, опыт сезонного пропуска (xp).
 # type: sell-money (заработать продажей /sell), sell-items (продать предметов), mine (добыть руду, filter — материал),
 #   kill (убить мобов, filter — моб), case-open (открыть кейсы, filter — кейс), auction-sell, auction-buy,
-#   casino-play, casino-win (filter — игра: crash, mines…), daily (забрать /daily).
+#   casino-play, casino-win (filter — игра: crash, mines…), daily (забрать /daily). С 1.5.7 ещё: chop (срубить дерево на лесопилке),
+#   auction-lot (выставить лот), helper (просьба жителя), job-join, clan-join, privat-place, shop-buy, kit, menu, bank, pay, order, realty, map-visit.
+# Мышкой: /ibe editor → «Задания, работы, награды».
 # maps — только на этих картах (пусто — на любой, кроме disabled-maps).
 #
 # /quests — every day daily-count quests and every week weekly-count from the pool below (each player gets their own set).
 # Done — the reward at once: money (on the map where it was done), commands, season pass XP (xp).
 # type: sell-money, sell-items, mine (filter — material), kill (filter — mob), case-open (filter — case), auction-sell,
-#   auction-buy, casino-play, casino-win (filter — game), daily. maps — only on these maps (empty — any but disabled-maps).
+#   auction-buy, casino-play, casino-win (filter — game), daily. Since 1.5.7 also: chop (a tree at the sawmill), auction-lot, helper (a villager's
+#   task), job-join, clan-join, privat-place, shop-buy, kit, menu, bank, pay, order, realty, map-visit.
+#   maps — only on these maps (empty — any but disabled-maps). With the mouse: /ibe editor → "Quests, jobs, rewards".
 quests:
   enabled: true
   command: quests
@@ -2962,6 +2990,13 @@ menu:
   # otherwise the current world's spawn point (set it: /setworldspawn). [action] world:<name> — to any world.
   hub-world: hub
   hub-use-command: true
+  # 1.5.7: окна с кнопками вместо «напишите команду в чат»: вклады, обмен, кредит, займы игрокам, лотерея, страховка, общие счета, цели
+  # сервера, деньги между картами, зал славы, призы за топы, приглашения, монеты, чеки. Команды с аргументами работают в любом случае.
+  # false — по-старому: /lottery, /loan, /exchange без аргументов отвечают в чате.
+  # 1.5.7: windows with buttons instead of "write a command in the chat": deposits, exchange, loan, loans to players, lottery, insurance,
+  # shared accounts, server goals, money between maps, hall of fame, top prizes, invites, coins, banknotes. Commands with arguments work
+  # either way. false — the old way: /lottery, /loan, /exchange without arguments answer in the chat.
+  windows: true
   # окна и у функций: банк, вклады, обмен, лотерея, страховка, награды за голову, общие счета, цели, награда дня, топ
   # (false — у них старые меню-сундуки и чат) / windows for features too: bank, deposits, exchange, lottery, insurance,
   # bounties, shared accounts, goals, daily reward, top (false — their old chest menus and chat)

@@ -246,6 +246,9 @@ public final class TopRewards extends Feature {
         return List.of(new BaseCommand(this.plugin, this.commandName("toprewards"), this.commandAliases(List.of("topprizes")), "ibeconomy.toprewards") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
+                if (args.length == 0 && Windows.show(this.plugin, sender, "toprewards", "")) {
+                    return; // 1.5.7
+                }
                 String action = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
                 if (action.equals("payout") || action.equals("now")) {
                     if (!sender.hasPermission("ibeconomy.toprewards.admin")) {

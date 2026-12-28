@@ -127,6 +127,9 @@ public final class Bank {
             this.plugin.lang().send(player, "result-failed", "%error%", stored.status().name());
             return;
         }
+        if (this.plugin.extras() != null) {
+            this.plugin.extras().quests().progress(uuid, "bank", null, 1); // 1.5.7
+        }
         this.plugin.lang().send(player, "bank-deposited", "%amount%", wallet.format(amount), "%saved%", wallet.format(stored.balance()));
     }
 
@@ -231,12 +234,7 @@ public final class Bank {
                 continue;
             }
             Settings.BankLevel level = this.levelSettings(this.level(uuid));
-            BigDecimal interest = saved.multiply(number(level.interestPercent())).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN);
-            BigDecimal max = number(level.maxInterest());
-            if (max.signum() > 0) {
-                interest = interest.min(max);
-            }
-            interest = wallet.scale(interest.min(number(level.capacity()).subtract(saved)));
+            BigDecimal interest = this.interestOf(level, saved);
             if (interest.signum() > 0 && accounts.deposit(uuid, savings, group, interest, TxType.INTEREST, "bank", null, "interest").success()
                     && player != null) {
                 this.plugin.lang().send(player, "bank-interest", "%amount%", wallet.format(interest), "%saved%", wallet.format(saved.add(interest)));
@@ -325,6 +323,36 @@ public final class Bank {
         }
     }
 
+    /** Больше этого за раз не начислят. / No more than this per payout. */
+    private static String limit(Currency wallet, Settings.BankLevel level) {
+        BigDecimal max = number(level.maxInterest());
+        return max.signum() > 0 ? wallet.format(max) : "∞";
+    }
+
+    /** Проценты за один раз с такой суммы. / The interest of one payout for this amount. */
+    private BigDecimal interestOf(Settings.BankLevel level, BigDecimal saved) {
+        BigDecimal interest = saved.multiply(number(level.interestPercent())).divide(BigDecimal.valueOf(100), 8, RoundingMode.DOWN);
+        BigDecimal max = number(level.maxInterest());
+        return this.walletCurrency().scale((max.signum() > 0 ? interest.min(max) : interest).min(number(level.capacity()).subtract(saved)).max(BigDecimal.ZERO));
+    }
+
+    /** 1.5.7: в окне банка: сколько процентов и сколько прибавится сейчас. / In the bank window: the interest and what it adds right now. */
+    private String interestLines(IBEconomy plugin, Player player, int level, BigDecimal saved) {
+        Currency wallet = this.walletCurrency();
+        Settings.BankLevel settings = this.levelSettings(level);
+        BigDecimal now = this.interestOf(settings, saved);
+        StringBuilder text = new StringBuilder(plugin.lang().get(player, "bank-w-interest", "%interest%", settings.interestPercent(),
+                "%minutes%", String.valueOf(plugin.settings().bankInterestMinutes), "%max%", limit(wallet, settings)));
+        if (saved.signum() > 0) {
+            boolean full = saved.compareTo(number(settings.capacity())) >= 0;
+            text.append('\n').append(full ? plugin.lang().get(player, "bank-w-full") : plugin.lang().get(player, "bank-w-now", "%amount%", wallet.format(now)));
+        }
+        if (plugin.settings().bankInterestOnlyOnline) {
+            text.append('\n').append(plugin.lang().get(player, "bank-w-online"));
+        }
+        return text.append("\n \n").append(plugin.lang().get(player, "bank-w-any")).toString();
+    }
+
     void info(Player player) {
         Currency wallet = this.walletCurrency();
         int level = this.level(player.getUniqueId());
@@ -351,6 +379,7 @@ public final class Bank {
         }
 
         static final int HOME_SLOT = 18;
+        static final int TERMS_SLOT = 26;
 
         static void open(IBEconomy plugin, Bank bank, Player player) {
             BankMenu menu = new BankMenu(bank);
@@ -364,13 +393,20 @@ public final class Bank {
             menu.inventory.setItem(11, button(Material.LIME_DYE, plugin.lang().get(player, "menu-bank-deposit", "%percent%", "50")));
             menu.inventory.setItem(12, button(Material.EMERALD, plugin.lang().get(player, "menu-bank-deposit", "%percent%", "100")));
             menu.inventory.setItem(13, button(Material.GOLD_BLOCK, plugin.lang().get(player, "menu-bank-info", "%wallet%", wallet.format(inWallet),
-                    "%saved%", wallet.format(saved), "%level%", String.valueOf(level), "%capacity%", wallet.format(bank.capacity(uuid)))));
+                    "%saved%", wallet.format(saved), "%level%", String.valueOf(level), "%capacity%", wallet.format(bank.capacity(uuid)))
+                    + "\n \n" + bank.interestLines(plugin, player, level, saved)));
             menu.inventory.setItem(14, button(Material.REDSTONE, plugin.lang().get(player, "menu-bank-withdraw", "%percent%", "100")));
             menu.inventory.setItem(15, button(Material.RED_DYE, plugin.lang().get(player, "menu-bank-withdraw", "%percent%", "50")));
             menu.inventory.setItem(16, button(Material.RED_DYE, plugin.lang().get(player, "menu-bank-withdraw", "%percent%", "25")));
             Settings.BankLevel next = bank.next(level);
             menu.inventory.setItem(22, button(Material.EXPERIENCE_BOTTLE, next == null ? plugin.lang().get(player, "menu-bank-max")
-                    : plugin.lang().get(player, "menu-bank-upgrade", "%level%", String.valueOf(next.level()), "%cost%", wallet.format(number(next.upgradeCost())))));
+                    : plugin.lang().get(player, "menu-bank-upgrade", "%level%", String.valueOf(next.level()), "%cost%", wallet.format(number(next.upgradeCost())))
+                    + "\n" + plugin.lang().get(player, "bank-w-upgrade", "%capacity%", wallet.format(number(next.capacity())), "%interest%", next.interestPercent(),
+                    "%max%", limit(wallet, next))));
+            var terms = plugin.extras() == null ? null : plugin.extras().terms();
+            if (terms != null && terms.enabled() && player.hasPermission("ibeconomy.termdeposit")) {
+                menu.inventory.setItem(TERMS_SLOT, button(Material.CLOCK, plugin.lang().get(player, "bank-w-terms"))); // 1.5.7
+            }
             ItemStack home = com.igrobar.ibeconomy.extra.MainMenu.homeItem(plugin, player);
             if (home != null) {
                 menu.inventory.setItem(HOME_SLOT, home); // 1.4.4: назад в главное меню / back to the main menu
@@ -398,6 +434,12 @@ public final class Bank {
             if (slot == HOME_SLOT) {
                 if (this.inventory.getItem(HOME_SLOT) != null) {
                     com.igrobar.ibeconomy.extra.MainMenu.goHome(plugin, player);
+                }
+                return;
+            }
+            if (slot == TERMS_SLOT) {
+                if (this.inventory.getItem(TERMS_SLOT) != null) {
+                    com.igrobar.ibeconomy.extra.TermDeposits.fromBank(plugin, player);
                 }
                 return;
             }

@@ -114,6 +114,7 @@ public final class PayCommand extends BaseCommand {
                     paid++;
                     if (plugin.extras() != null) {
                         plugin.extras().payLimit().add(player.getUniqueId(), currency, amount);
+                plugin.extras().quests().progress(player.getUniqueId(), "pay", null, 1); // 1.5.7
                     }
                     lang.send(target, "pay-received", "%amount%", currency.format(amount), "%player%", player.getName());
                 }
@@ -202,6 +203,7 @@ public final class PayCommand extends BaseCommand {
             }
             if (plugin.extras() != null) {
                 plugin.extras().payLimit().add(player.getUniqueId(), currency, amount);
+                plugin.extras().quests().progress(player.getUniqueId(), "pay", null, 1); // 1.5.7
                 // налог с перевода идёт в казну сервера / the transfer tax goes to the server treasury
                 plugin.extras().treasury().collect("pay-tax", currency, currency.storageGroup(group), tax, "pay tax " + player.getName());
             }

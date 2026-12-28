@@ -25,6 +25,11 @@ public final class EcoCommand extends BaseCommand {
 
     @Override
     protected void run(CommandSender sender, String label, String[] args) {
+        if (args.length == 0 && sender instanceof org.bukkit.entity.Player player && sender.hasPermission("ibeconomy.admin") && this.plugin.extras() != null
+                && this.plugin.getConfig().getBoolean("menu.windows", true)) {
+            com.igrobar.ibeconomy.feature.AdminMenu.openPlayers(this.plugin, player); // 1.5.7: игроки кликом: баланс, выдать, снять / players by a click: balance, give, take
+            return;
+        }
         execute(this.plugin, sender, label, args, this.fixed);
     }
 

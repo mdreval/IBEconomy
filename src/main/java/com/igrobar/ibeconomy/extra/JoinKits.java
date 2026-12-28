@@ -698,6 +698,9 @@ public final class JoinKits extends Feature implements Listener {
         if (!player.isOnline()) {
             return;
         }
+        if (!onJoin) {
+            this.did(player.getUniqueId(), "kit", kit.getName());
+        }
         CustomMenus menus = this.plugin.extras().customMenus();
         ConfigurationSection items = kit.getConfigurationSection("items");
         if (items != null) {

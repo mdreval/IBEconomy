@@ -89,11 +89,13 @@ final class CasinoRps extends CasinoGame {
         }
         menu.set(45, Menu.item(Material.ARROW, this.casino.text(player, "casino-back"), List.of()),
                 click -> this.plugin.tasks().player(click.player(), () -> this.casino.openMenu(click.player())));
-        menu.set(49, Menu.item(Material.WRITABLE_BOOK, this.casino.text(player, "rps-chat"), List.of(this.casino.text(player, "rps-help",
-                "%label%", this.commandName()))), click -> this.plugin.tasks().player(click.player(), () -> {
-                    click.player().closeInventory();
-                    this.suggest(click.player());
-                }));
+        if (!this.plugin.extras().windows().on()) {
+            menu.set(49, Menu.item(Material.WRITABLE_BOOK, this.casino.text(player, "rps-chat"), List.of(this.casino.text(player, "rps-help",
+                    "%label%", this.commandName()))), click -> this.plugin.tasks().player(click.player(), () -> {
+                        click.player().closeInventory();
+                        this.suggest(click.player());
+                    }));
+        }
         menu.open(player);
     }
 
@@ -340,6 +342,10 @@ final class CasinoRps extends CasinoGame {
                         return;
                     }
                     game.accept(player, duel);
+                    return;
+                }
+                if (args.length == 0 && this.plugin.extras().windows().on()) {
+                    this.plugin.tasks().player(player, () -> game.open(player)); // 1.5.7
                     return;
                 }
                 if (args.length < 2) {

@@ -86,6 +86,47 @@ public final class SharedAccounts {
         storage.setData(player, "shared_accounts", names.isEmpty() ? null : String.join(",", names));
     }
 
+    /** 1.5.7: счёт для окна. / An account for the window. */
+    public record View(String name, UUID ownerId, String owner, java.util.Map<UUID, String> members, java.util.Map<Currency, BigDecimal> balances) {
+    }
+
+    /** Счета игрока (в фоне): участники и сколько лежит на этой карте. / The player's accounts (background): members and what is there on this map. */
+    public static List<View> of(IBEconomy plugin, Player player) {
+        List<View> list = new ArrayList<>();
+        EcoService service = plugin.service();
+        var storage = service.accounts().storage();
+        String group = service.groupOf(player.getUniqueId());
+        try {
+            for (String name : split(storage.getData(player.getUniqueId(), "shared_accounts"))) {
+                UUID id = idOf(name);
+                service.accounts().markNoStartingBalance(id);
+                String owner = storage.getData(id, "shared_owner");
+                if (owner == null) {
+                    continue;
+                }
+                java.util.Map<UUID, String> members = new java.util.LinkedHashMap<>();
+                for (String member : split(storage.getData(id, "shared_members"))) {
+                    members.put(UUID.fromString(member), known(service, UUID.fromString(member)));
+                }
+                java.util.Map<Currency, BigDecimal> balances = new java.util.LinkedHashMap<>();
+                for (Currency currency : service.currencyManager().all()) {
+                    if (currency.permission() == null || player.hasPermission(currency.permission())) {
+                        balances.put(currency, service.accounts().balance(id, currency, group));
+                    }
+                }
+                list.add(new View(name, UUID.fromString(owner), known(service, UUID.fromString(owner)), members, balances));
+            }
+        } catch (SQLException | IllegalArgumentException exception) {
+            plugin.getLogger().warning("Shared accounts: " + exception.getMessage());
+        }
+        return list;
+    }
+
+    private static String known(EcoService service, UUID uuid) {
+        String name = service.nameOf(uuid);
+        return name == null ? uuid.toString().substring(0, 8) : name;
+    }
+
     public BaseCommand command(String commandName, List<String> aliases) {
         SharedAccounts self = this;
         return new BaseCommand(this.plugin, commandName, aliases, "ibeconomy.account") {
@@ -94,6 +135,9 @@ public final class SharedAccounts {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
+                }
+                if (args.length == 0 && com.igrobar.ibeconomy.extra.Windows.show(this.plugin, player, "account", "")) {
+                    return; // 1.5.7
                 }
                 if (args.length == 0) {
                     this.send(sender, "usage-account", "%label%", label);

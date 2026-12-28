@@ -480,12 +480,19 @@ public final class Mines extends Feature implements Listener {
 
     /** 1.5.6: запомнить настройки шахты для «Вернуть» и поменять их. / Remember a mine's settings for undo and change them. */
     void change(CommandSender who, Mine mine, java.util.function.Consumer<Mine> change) {
+        this.plugin.extras().editor().undo().push(who, "edit", "mine", mine.name, this.settings(mine), () -> this.settings(mine));
+        change.accept(mine);
+        this.plugin.tasks().async(this::save);
+    }
+
+    /** Запомнить настройки шахты и дать возврат к ним. / Remember a mine's settings and give a way back to them. */
+    private java.util.function.Supplier<String> settings(Mine mine) {
         int interval = mine.intervalMinutes;
         int percent = mine.resetPercent;
         boolean open = mine.open;
         int priority = mine.priority;
         Map<Material, Integer> blocks = new LinkedHashMap<>(mine.blocks);
-        this.plugin.extras().editor().undo().push(who, "edit", "mine", mine.name, () -> {
+        return () -> {
             if (this.mines.get(mine.name) != mine) {
                 return null;
             }
@@ -498,9 +505,7 @@ public final class Mines extends Feature implements Listener {
             this.region(mine);
             this.plugin.tasks().async(this::save);
             return mine.name;
-        });
-        change.accept(mine);
-        this.plugin.tasks().async(this::save);
+        };
     }
 
     // ------------------------------------------------------------------ 1.5.6: mines inside a claim
@@ -620,29 +625,284 @@ public final class Mines extends Feature implements Listener {
         if (this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION)) {
             line.addExtra(this.button(player, "ed-marked-realty", "/ibe editor realty"));
         }
+        String resizing = this.plugin.extras().editor().placed().resizing(player);
+        if (resizing != null) {
+            // 1.5.7: топорик взяли из карточки, чтобы изменить размер / the axe was taken from a card to change the size
+            line = this.button(player, "ed-marked-size", "/ibe editor resize", "%name%", resizing);
+        }
         player.spigot().sendMessage(line);
     }
 
-    private net.md_5.bungee.api.chat.TextComponent button(Player player, String key, String command) {
+    private net.md_5.bungee.api.chat.TextComponent button(Player player, String key, String command, Object... values) {
         net.md_5.bungee.api.chat.TextComponent button = new net.md_5.bungee.api.chat.TextComponent(
-                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.plugin.lang().get(player, key) + " "));
+                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.plugin.lang().get(player, key, values) + " "));
         button.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, command));
         return button;
     }
 
-    /** 1.5.6: убрать шахту; блоки на карте остаются. / Remove a mine; the blocks on the map stay. */
-    void delete(CommandSender who, Mine mine) {
-        this.mines.remove(mine.name);
-        boolean open = mine.open;
-        if (open) {
-            mine.open = false;
-            this.region(mine);
+    /**
+     * 1.5.7: та же шахта в новых границах: настройки, регион и имя остаются. Обычная сразу наполняется, копия запоминает новое место.
+     * Блоки за новой границей не трогаются.
+     * 1.5.7: the same mine within new borders: settings, region and name stay. A mix is refilled at once, a copy remembers the new place.
+     * Blocks beyond the new border are left alone.
+     */
+    void resize(CommandSender who, Mine old, int[] min, int[] max) {
+        Mine mine = new Mine(old.name);
+        mine.world = old.world;
+        mine.minX = min[0];
+        mine.minY = min[1];
+        mine.minZ = min[2];
+        mine.maxX = max[0];
+        mine.maxY = max[1];
+        mine.maxZ = max[2];
+        if (mine.volume() > MAX_VOLUME) {
+            this.send(who, "mine-too-big", "%max%", String.valueOf(MAX_VOLUME));
+            return;
         }
+        mine.blocks.putAll(old.blocks);
+        mine.intervalMinutes = old.intervalMinutes;
+        mine.resetPercent = old.resetPercent;
+        mine.lastReset = old.lastReset;
+        mine.priority = old.priority;
+        if (old.open) {
+            mine.open = true;
+            mine.priority = Math.max(old.priority, above(around(mine)));
+            this.region(mine);
+        } else if (around(old).isEmpty() && !around(mine).isEmpty()) {
+            this.openInside(who, mine); // теперь заходит на приват / it reaches into a claim now
+        }
+        BlockShot shot;
+        if (old.copy) {
+            shot = null; // копия запоминает блоки и ничего не ставит / a copy remembers the blocks and places nothing
+            this.capture(mine, who);
+        } else {
+            this.mines.put(mine.name, mine);
+            shot = this.fill(mine);
+            this.plugin.tasks().async(this::save);
+        }
+        this.send(who, "ed-size-done", "%name%", mine.name, "%size%", mine.sizeX() + "×" + mine.sizeY() + "×" + mine.sizeZ());
+        boolean opened = mine.open;
+        java.util.function.Supplier<String> back = () -> {
+            Mine now = this.mines.get(old.name);
+            if (now == null || !sameBox(now, mine) && !sameBox(now, old)) {
+                return null;
+            }
+            if (mine.open && !old.open) {
+                mine.open = false;
+                this.region(mine);
+            }
+            this.mines.put(old.name, old);
+            this.region(old);
+            this.keepCopy(old);
+            if (shot != null) {
+                shot.restore();
+            }
+            return old.name;
+        };
+        this.plugin.extras().editor().undo().push(who, "edit", "mine", old.name, back, EditorUndo.flip(back, () -> this.again(mine, old, opened, shot != null)));
+    }
+
+    // ------------------------------------------------------------------ 1.5.7: copying a map
+
+    void copyOut(String world, ConfigurationSection into) {
+        for (Mine mine : this.mines.values()) {
+            if (!mine.world.equals(world)) {
+                continue;
+            }
+            ConfigurationSection one = into.createSection(mine.name);
+            one.set("min", List.of(mine.minX, mine.minY, mine.minZ));
+            one.set("max", List.of(mine.maxX, mine.maxY, mine.maxZ));
+            mine.blocks.forEach((material, weight) -> one.set("blocks." + material.name(), weight));
+            one.set("interval-minutes", mine.intervalMinutes);
+            one.set("reset-percent", mine.resetPercent);
+            String[] palette = mine.palette;
+            char[] pattern = mine.pattern;
+            if (mine.copy && palette != null && pattern != null) {
+                try {
+                    // блоки построенной вручную шахты — внутри того же файла / the blocks of a hand-built mine go into the same file
+                    java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                    try (java.util.zip.GZIPOutputStream out = new java.util.zip.GZIPOutputStream(bytes)) {
+                        for (char index : pattern) {
+                            out.write(index >> 8);
+                            out.write(index);
+                        }
+                    }
+                    one.set("palette", List.of(palette));
+                    one.set("pattern", java.util.Base64.getEncoder().encodeToString(bytes.toByteArray()));
+                } catch (IOException exception) {
+                    this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
+                }
+            }
+        }
+    }
+
+    /** Имя новой шахты; "=имя" — здесь уже эта шахта; null — раздел испорчен. / The new mine's name; "=name" — this mine is here already; null — a broken section. */
+    String copyIn(CommandSender who, String name, ConfigurationSection one, World world, int[] shift, List<BlockShot> shots) {
+        List<Integer> min = one.getIntegerList("min");
+        List<Integer> max = one.getIntegerList("max");
+        if (min.size() < 3 || max.size() < 3) {
+            return null;
+        }
+        Mine mine = new Mine(this.mines.containsKey(name) || this.plugin.extras().zones().forest(name) != null ? this.freeName(name.replaceFirst("-\\d+$", "")) : name);
+        mine.world = world.getName();
+        mine.minX = min.get(0) + shift[0];
+        mine.minY = min.get(1) + shift[1];
+        mine.minZ = min.get(2) + shift[2];
+        mine.maxX = max.get(0) + shift[0];
+        mine.maxY = max.get(1) + shift[1];
+        mine.maxZ = max.get(2) + shift[2];
+        if (mine.volume() > MAX_VOLUME || mine.volume() <= 0) {
+            return null;
+        }
+        for (Mine old : this.mines.values()) {
+            if (old.world.equals(mine.world) && old.minX == mine.minX && old.minY == mine.minY && old.minZ == mine.minZ) {
+                return "=" + old.name;
+            }
+        }
+        mine.intervalMinutes = one.getInt("interval-minutes", 15);
+        mine.resetPercent = one.getInt("reset-percent", 0);
+        ConfigurationSection blocks = one.getConfigurationSection("blocks");
+        if (blocks != null) {
+            for (String key : blocks.getKeys(false)) {
+                Material material = block(key);
+                if (material != null) {
+                    mine.blocks.put(material, blocks.getInt(key, 1));
+                }
+            }
+        }
+        List<String> palette = one.getStringList("palette");
+        if (!palette.isEmpty()) {
+            char[] pattern = new char[(int) mine.volume()];
+            try (java.util.zip.GZIPInputStream in = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(java.util.Base64.getDecoder().decode(one.getString("pattern", ""))))) {
+                byte[] all = in.readNBytes(pattern.length * 2);
+                if (all.length != pattern.length * 2) {
+                    return null;
+                }
+                for (int i = 0; i < pattern.length; i++) {
+                    pattern[i] = (char) ((all[i * 2] & 0xFF) << 8 | all[i * 2 + 1] & 0xFF);
+                    if (pattern[i] >= palette.size()) {
+                        return null;
+                    }
+                }
+            } catch (IOException | IllegalArgumentException broken) {
+                return null;
+            }
+            mine.copy = true;
+            mine.setCopy(palette.toArray(new String[0]), pattern);
+        } else if (mine.blocks.isEmpty()) {
+            return null;
+        }
+        this.openInside(who, mine);
+        this.mines.put(mine.name, mine);
+        shots.add(this.fill(mine));
+        return mine.name;
+    }
+
+    void copyDone(java.util.Collection<String> made, boolean gone) {
+        for (String name : made) {
+            Mine mine = this.mines.get(name);
+            if (mine != null && gone) {
+                this.mines.remove(name);
+                if (mine.open) {
+                    mine.open = false;
+                    this.region(mine);
+                }
+                this.plugin.tasks().async(() -> this.copyFile(mine).delete());
+            } else if (mine != null) {
+                this.keepCopy(mine);
+            }
+        }
+        this.plugin.tasks().async(this::save);
+    }
+
+    /** Записать шахту, у копии — и её блоки. / Save a mine; a copy — with its blocks. */
+    private void keepCopy(Mine mine) {
         this.plugin.tasks().async(() -> {
-            this.copyFile(mine).delete();
+            String[] palette = mine.palette;
+            char[] pattern = mine.pattern;
+            if (mine.copy && palette != null && pattern != null) {
+                try {
+                    writeCopy(this.copyFile(mine), mine.sizeX(), mine.sizeY(), mine.sizeZ(), palette, pattern);
+                } catch (IOException exception) {
+                    this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
+                }
+            }
             this.save();
         });
-        this.plugin.extras().editor().undo().push(who, "delete", "mine", mine.name, () -> {
+    }
+
+    /** 1.5.7: запомнить блоки на месте шахты, потом заполнить её рудой. / Remember the blocks at the mine's place, then fill it with ore. */
+    private BlockShot fill(Mine mine) {
+        World world = Bukkit.getWorld(mine.world);
+        if (world == null) {
+            return null;
+        }
+        BlockShot shot = new BlockShot(this.plugin, world, new int[] {mine.minX, mine.minY, mine.minZ}, new int[] {mine.maxX, mine.maxY, mine.maxZ});
+        mine.lastReset = System.currentTimeMillis(); // чтобы своё обновление не опередило снимок / so that its own refill doesn't outrun the shot
+        shot.take(() -> this.plugin.tasks().global(() -> {
+            if (this.mines.get(mine.name) != null) {
+                this.reset(this.mines.get(mine.name), null);
+            }
+        }));
+        return shot;
+    }
+
+    /** «Вернуть» после создания: шахты нет, блоки прежние. / Undo of a creation: no mine, the former blocks. */
+    private void created(CommandSender who, Mine mine, Mine previous, BlockShot shot) {
+        boolean opened = mine.open;
+        java.util.function.Supplier<String> back = () -> {
+            Mine now = this.mines.get(mine.name);
+            if (now == null || !sameBox(now, mine)) {
+                return null;
+            }
+            this.mines.remove(mine.name);
+            if (now.open) {
+                now.open = false;
+                this.region(now);
+            }
+            if (previous != null) {
+                this.mines.put(previous.name, previous);
+                this.region(previous);
+                this.keepCopy(previous);
+            } else {
+                this.plugin.tasks().async(() -> {
+                    this.copyFile(mine).delete();
+                    this.save();
+                });
+            }
+            if (shot != null) {
+                shot.restore();
+            }
+            return mine.name;
+        };
+        this.plugin.extras().editor().undo().push(who, "create", "mine", mine.name, back, EditorUndo.flip(back, () -> this.again(mine, previous, opened, shot != null)));
+    }
+
+    /** «Вперёд»: та же шахта снова на месте; old — кто стоял там без неё. / "Forward": the same mine is there again; old — what stood there without it. */
+    private String again(Mine mine, Mine old, boolean open, boolean filled) {
+        Mine there = this.mines.get(mine.name);
+        if (there != null && (old == null || !sameBox(there, old)) || Bukkit.getWorld(mine.world) == null) {
+            return null;
+        }
+        this.mines.put(mine.name, mine);
+        mine.open = open;
+        this.region(mine);
+        this.keepCopy(mine);
+        if (filled) {
+            this.reset(mine, null);
+        }
+        return mine.name;
+    }
+
+    private static boolean sameBox(Mine one, Mine two) {
+        return one.world.equals(two.world) && one.minX == two.minX && one.minY == two.minY && one.minZ == two.minZ && one.maxX == two.maxX && one.maxY == two.maxY && one.maxZ == two.maxZ;
+    }
+
+    /** 1.5.6: убрать шахту; блоки на карте остаются. / Remove a mine; the blocks on the map stay. */
+    void delete(CommandSender who, Mine mine) {
+        boolean open = mine.open;
+        this.drop(mine);
+        java.util.function.Supplier<String> back = () -> {
             if (this.mines.containsKey(mine.name)) {
                 return null;
             }
@@ -651,19 +911,27 @@ public final class Mines extends Feature implements Listener {
                 mine.open = true;
                 this.region(mine);
             }
-            this.plugin.tasks().async(() -> {
-                String[] palette = mine.palette;
-                char[] pattern = mine.pattern;
-                if (mine.copy && palette != null && pattern != null) {
-                    try {
-                        writeCopy(this.copyFile(mine), mine.sizeX(), mine.sizeY(), mine.sizeZ(), palette, pattern);
-                    } catch (IOException exception) {
-                        this.plugin.getLogger().warning("Mine " + mine.name + ": " + exception.getMessage());
-                    }
-                }
-                this.save();
-            });
+            this.keepCopy(mine);
             return mine.name;
+        };
+        this.plugin.extras().editor().undo().push(who, "delete", "mine", mine.name, back, EditorUndo.flip(back, () -> {
+            if (this.mines.get(mine.name) != mine) {
+                return null;
+            }
+            this.drop(mine);
+            return mine.name;
+        }));
+    }
+
+    private void drop(Mine mine) {
+        this.mines.remove(mine.name);
+        if (mine.open) {
+            mine.open = false;
+            this.region(mine);
+        }
+        this.plugin.tasks().async(() -> {
+            this.copyFile(mine).delete();
+            this.save();
         });
     }
 
@@ -674,7 +942,8 @@ public final class Mines extends Feature implements Listener {
         if (forest == null || !zones.remove(name)) {
             return false;
         }
-        this.plugin.extras().editor().undo().push(who, "delete", "mine", forest.name, () -> zones.back(forest) ? forest.name : null);
+        this.plugin.extras().editor().undo().push(who, "delete", "mine", forest.name, () -> zones.back(forest) ? forest.name : null,
+                EditorUndo.flip(() -> zones.back(forest) ? forest.name : null, () -> zones.remove(name) ? forest.name : null));
         return true;
     }
 
@@ -1156,15 +1425,16 @@ public final class Mines extends Feature implements Listener {
                 feature.openInside(sender, mine);
                 if (copy) {
                     // Режим копии: запоминаем блоки как есть, ничего не перекладываем. / Copy mode: remember blocks as they are.
+                    feature.created(sender, mine, feature.mines.get(mine.name), null);
                     feature.capture(mine, sender);
                     return;
                 }
                 mine.blocks.putAll(contents);
-                feature.mines.put(mine.name, mine);
+                Mine previous = feature.mines.put(mine.name, mine);
+                feature.created(sender, mine, previous, feature.fill(mine));
                 this.plugin.tasks().async(feature::save);
                 this.send(sender, "mine-created", "%mine%", mine.name, "%blocks%", String.valueOf(mine.volume()), "%label%", label,
                         "%contents%", Mines.describe(contents));
-                this.plugin.tasks().global(() -> feature.reset(mine, null));
             }
 
             private Mine mine(CommandSender sender, String label, String[] args) {

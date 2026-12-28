@@ -398,6 +398,30 @@ public final class WorldGuardBridge {
         }
     }
 
+    /**
+     * 1.5.7: новые границы региона; владельцы, участники, флаги и приоритет остаются. Возвращает прежний регион для putBack; null — не вышло
+     * (региона нет или он не прямоугольный).
+     * 1.5.7: new borders of a region; owners, members, flags and the priority stay. Returns the former region for putBack; null — failed
+     * (no region or it isn't a cuboid).
+     */
+    static Object resize(World world, String id, int[] min, int[] max) {
+        if (world == null || !available()) {
+            return null;
+        }
+        try {
+            Object old = region(world, id);
+            if (old == null || !type("com.sk89q.worldguard.protection.regions.ProtectedCuboidRegion").isInstance(old)) {
+                return null;
+            }
+            Object fresh = cuboid((String) old.getClass().getMethod("getId").invoke(old), min, max);
+            fresh.getClass().getMethod("copyFrom", type("com.sk89q.worldguard.protection.regions.ProtectedRegion")).invoke(fresh, old);
+            return putBack(world, fresh) ? old : null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            Bukkit.getLogger().warning("[IBEconomy] WorldGuard region " + id + ": " + exception);
+            return null;
+        }
+    }
+
     static boolean putBack(World world, Object region) {
         if (world == null || region == null || !available()) {
             return false;
