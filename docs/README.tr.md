@@ -6,6 +6,10 @@
 
 **Yapılandırma rehberi, her ayar açıklanmış:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
 
+**Düzenleyicinin her düğmesi, 2. sayfa:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
+
+[Ödüllerdeki komutlar: hangi sözcükler](GUIDE.tr.md#command-words)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -27,6 +31,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 
 | Bölüm | İçindekiler |
 |---|---|
+| **[1.6.0'daki yenilikler: nereden başlamalı](GUIDE.tr.md#v160)** | [Önce haritaları işaretleyin](GUIDE.tr.md#work-maps) · [PvP arenaları](GUIDE.tr.md#pvp-arena) · [Bahisli düellolar](GUIDE.tr.md#duels) · [Savaş modu](GUIDE.tr.md#combat-mode) · [Olaylar: hava yardımı](GUIDE.tr.md#airdrop) · [Olaylar: gizli tüccar](GUIDE.tr.md#secret-trader) · [Olaylar: yarışmalar](GUIDE.tr.md#contests) · [Olaylar: boss](GUIDE.tr.md#boss) · [Kurye](GUIDE.tr.md#courier) · [Tam yedek](GUIDE.tr.md#full-backup) · [Düzenleyici, sayfa 2](GUIDE.tr.md#editor-page-2) · [1.6.0: komutlar, izinler, yer tutucular, hologramlar ve köylüler](GUIDE.tr.md#v160-lists) |
 | **[1.5.8 yeniliği: Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer)** | [Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer) · [Örnek: baştan sona 4 Anarşi](GUIDE.tr.md#item-transfer-example) · [Eklentinin altın baltası: nasıl alınır](GUIDE.tr.md#golden-axe) · [Adı ve simgesi hazır menü düğmeleri](GUIDE.tr.md#menu-buttons) |
 | **[1.5.7'de yeni: her şey fareyle ve yeni oyuncu yolu](GUIDE.tr.md#editor-menus)** | [Menüler ve 9. yuvadaki saat fareyle](GUIDE.tr.md#editor-menus) · [Komut yerine pencereler](GUIDE.tr.md#windows) · [Bağış mağazası ve koruma bloğu mağazası fareyle](GUIDE.tr.md#editor-shops) · [Görevler, işler, ayrıcalıklar ve ödüller fareyle](GUIDE.tr.md#editor-rewards) · [Yeni oyuncu yolu](GUIDE.tr.md#newbie-path) · [Birkaç aynı merkez: haritayı kopyala](GUIDE.tr.md#editor-copy) · [Ayarlarda arama](GUIDE.tr.md#editor-search) · [Evin, madenin ya da kerestehanenin boyutunu değiştir](GUIDE.tr.md#editor-resize) |
 | **[1.5.4 yenilikleri: mağazalar, ayrıcalıklar, kereste, alıcı, depo](GUIDE.tr.md#v154)** | [Kategorili mağaza](GUIDE.tr.md#server-shop) · [3×3 aletler](GUIDE.tr.md#big-tools) · [Harita menüleri](GUIDE.tr.md#map-menus) · [Ayrıcalıklar](GUIDE.tr.md#ranks) · [Kit penceresi](GUIDE.tr.md#kits-window) · [Çıkartmalar](GUIDE.tr.md#stickers) · [Maden ve kereste](GUIDE.tr.md#sawmill) · [Alıcı](GUIDE.tr.md#buyer) · [Kişisel depo](GUIDE.tr.md#personal-storage) · [Demirci](GUIDE.tr.md#smith) · [İçecekler](GUIDE.tr.md#drinks) · [Ücretli duyurular](GUIDE.tr.md#announce) · [Sıralama penceresi](GUIDE.tr.md#tops-window) · [Kazanç ekranı](GUIDE.tr.md#win-screen) · [Görev köylüleri](GUIDE.tr.md#quest-npcs) · [Klan: kit, kurallar, susturma](GUIDE.tr.md#clan-extras) · [Tüm envanter ve satış geçmişi](GUIDE.tr.md#sale-history) · [Açıklamalarda site](GUIDE.tr.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.tr.md#tab-cmi-lp)** |
@@ -79,9 +84,20 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 ## Ekran görüntüleri
 
 <details>
-<summary><b>102 ekran görüntüsünü göster</b></summary>
+<summary><b>113 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>PvP arenası: kubbeli görünmez çit, giriş ve çıkış köylüleri, skor tablosu ve sıralama (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Düzenleyicide arenalar: liste, PvP arenasının ve düello arenasının düğmeleri (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Düellolar: kubbe altında arena, köylü, dövüşün başlangıcı, skor tablosu ve pencere (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-battle-items.png"><img src="images/gallery/1.6.0-battle-items.png" width="560"></a><br><sub>Savaş eşyaları: hologram, pencere, tuzak ve tarifi, bağış mağazası (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-events.png"><img src="images/gallery/1.6.0-events.png" width="560"></a><br><sub>Etkinlikler: haritanın hologramı, airdrop, yarışma ve gizli tüccar ayarları, yarışma çubuğu (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-airdrop-trader.png"><img src="images/gallery/1.6.0-airdrop-trader.png" width="560"></a><br><sub>Açılmış bir airdrop ve içindekiler, gizli tüccar ve malları (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-teleport.png"><img src="images/gallery/1.6.0-teleport.png" width="560"></a><br><sub>Yalnızca yöneticilerin gördüğü ışınlanma düğmesi (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" width="560"></a><br><sub>Arenada yardımcılarıyla iki boss, boss hologramı ve ölüm sandığı (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-courier.png"><img src="images/gallery/1.6.0-courier.png" width="560"></a><br><sub>Kurye: köylü, alıcı, pencere, pusula ve ücret (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-editor.png"><img src="images/gallery/1.6.0-editor.png" width="560"></a><br><sub>Düzenleyicinin 2. sayfası, harita mağazaları ve kurye ayarları (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-vapes.png"><img src="images/gallery/1.6.0-vapes.png" width="560"></a><br><sub>Elektronik sigaralar: Hayatta Kalma mağazasındaki kategori, anahtar ve /drinks menüsü. Başlangıçta kapalı (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Eşya taşıma: köylü, eşyalar ve fiyatla pencere, Anarşi seçimi (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>Yeni düğme, eklentinin çevirdiği satırlar ve "Eklentideki görünüm" (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: yeni oyuncu yolu (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Düzenleyicide hub menüsü, ayarları, başlık rengi ve boş hücre dolgusu (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Bağış mağazası, rütbeler ve harita seçimi, düzenleyicide süslendi. Bu bir örnek, seninkini istediğin gibi yap (1.5.8)</sub></td></tr>
@@ -273,6 +289,25 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | hazır maden ya da kereste; ağaçları yeniden bul | `ibeconomy.mine.admin` |
 | `/path [harita]` (1.5.7) | `newbie` | Yeni oyuncu yolu: adımlar ve ödüller | `ibeconomy.path` |
 | `/moveitems [harita]` (1.5.8) | `itemmove` | Anarşiler arasında eşya taşıma | `ibeconomy.moveitems` |
+| `/arena [id]` (1.6.0) | | arenalar penceresi; `/arena pvp-1` — doğrudan buna | `ibeconomy.arena` |
+| `/arena leave` (1.6.0) | | arenadan çık | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | arena dövüşçüleri sıralaması | `ibeconomy.arena` |
+| `/duel [player] [stake]` (1.6.0) | | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` (1.6.0) | | meydan okumayı kabul et, reddet | `ibeconomy.duel` |
+| `/duel test [arena]` (1.6.0) | | yönetici düello arenasını tek başına dener: noktalar ve tablo, bahissiz; çıkış: `/arena leave` | `ibeconomy.admin` |
+| `/pvp` (1.6.0) | | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` (1.6.0) | | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
+| `/mapevents` (1.6.0) | | harita olayları: şimdi ne var, sıradaki ne zaman | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | olayı başlat ya da durdur | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | yere ışınlanma, yaklaşık 10 blok yakınına | `ibeconomy.mapevents.admin` |
+| `/contest` (1.6.0) | | süren yarışma ve puanınız | `ibeconomy.contest` |
+| `/courier` (1.6.0) | | paket al | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | savaş eşyaları listesi ve tarifleri | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | bir oyuncuya eşya ver | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | tarif ve tuzağın kullanımı | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | bir oyuncuya tuzak ver | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | tam yedeği geri getir; iptal et | `ibeconomy.admin` |
+| `/ibe restore mysql [ad]` (1.6.0) | | dosyaları MySQL kopyasından geri getirir; adsız — liste | `ibeconomy.admin` |
 | `/quests` | `tasks` | Günlük ve haftalık görevler | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Sezon kartı | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Ekonomi etkinlikleri: süren, takvim, bonuslar | `ibeconomy.events` |
@@ -431,6 +466,20 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.path` | herkes | `/path` |
 | `ibeconomy.moveitems` | herkes | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | hiç kimse | `/moveitems`: günlük sınır yok, kimsede yok |
+| `ibeconomy.arena` | herkes | arenalar: giriş, çıkış, sıralama |
+| `ibeconomy.arena.bypass` | hiç kimse | kapalı arenaya girişsiz girmek |
+| `ibeconomy.duel` | herkes | bahisli düellolar |
+| `ibeconomy.pvp` | herkes | `/pvp`: savaş ve yeni oyuncu koruması |
+| `ibeconomy.pvp.toggle` | hiç kimse | `/pvp on` ve `/pvp off`, `toggle.enabled` da gerekir |
+| `ibeconomy.combat.bypass` | yöneticiler | komutlar savaşta da çalışır |
+| `ibeconomy.mapevents` | herkes | olaylar penceresi |
+| `ibeconomy.mapevents.admin` | yöneticiler | `/mapevents start`, `stop` ve `tp`, sohbetteki ışınlanma düğmesi |
+| `ibeconomy.contest` | herkes | yarışma penceresi |
+| `ibeconomy.courier` | herkes | paket almak |
+| `ibeconomy.battleitems` | herkes | savaş eşyalarını üretmek, görmek ve kullanmak |
+| `ibeconomy.battleitems.admin` | yöneticiler | savaş eşyası vermek |
+| `ibeconomy.trap` | herkes | tuzağı üretmek, görmek ve kullanmak |
+| `ibeconomy.trap.admin` | yöneticiler | tuzak vermek |
 | `ibeconomy.quickedit` | op | Hologram, köylü, heykel ya da kasaya Shift+sağ tık kartını açar (1.5.6) |
 | `ibeconomy.announce.color` | op | duyurularda renk |
 | `ibeconomy.announce.bypass` | op | beklemeden duyuru |
@@ -542,6 +591,22 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | seviye ilerlemesi, kesilen ağaç ve kazanç; maden için `zone_mine_…`, kazılan blok. Her yerde |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Yeni oyuncu yolu |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | bugün kaç taşıma kaldı, `∞` — sınırsız; ortak fiyat |
+| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | oyuncunun bulunduğu arenanın id'si ya da boş; adı |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | arenasındaki dövüşçüler; bu id'li arenadakiler, her yerden görünür |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | bu ziyarette: öldürmeler, ölümler, seri, kazanç |
+| `%ibeco_arena_combat%` (1.6.0) | “savaşta” ya da “çıkabilirsiniz” satırı |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | haftalık sıralamadaki yer, toplam öldürme, lider ve öldürmeleri |
+| `%ibeco_arenakills_week%` (1.6.0) | arenalardaki kendi öldürmeleri: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | arena sıralamasındaki yer |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | düello galibiyetleri: `day`, `week`, `wipe`, `all`; düello sıralamasındaki yer |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | oyuncu savaşta mı (`true`/`false`), kaç saniye, kiminle |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | oyuncu düelloda mı, rakip, canı, bahis, süre |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | kazanılan ve kaybedilen düellolar |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | şimdi ne var ve sıradaki ne zaman; `trader`, `contest`, `boss`, `deathchest` için de aynı |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | yarışma: puan, yer, ilk üç |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss: adı, canı, tam canı, hasarınız |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | en çok hasar verenler |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | kurye: alıcıya metre, süre, bugün kalan paket |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
 | `%ibeco_buyer_level_<category>%` | kategori seviyesi: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | oyuncunun bu haritadaki sayfaları; en fazla |

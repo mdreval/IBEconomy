@@ -202,13 +202,6 @@ record HoloBox(int width, int rows, int padding, double top, double bottom) {
         return "§r" + " ".repeat(Math.max(1, target / 4));
     }
 
-    /** 1.5.6: полоса ровно такой ширины: жирный пробел на пиксель шире. / A strip of exactly this width: a bold space is a pixel wider. */
-    static String strip(int target) {
-        int bold = target % 4;
-        int plain = (target - bold * 5) / 4;
-        return plain < 1 ? spaces(target) : "§r" + " ".repeat(plain) + (bold == 0 ? "" : "§l" + " ".repeat(bold));
-    }
-
     private static int width(List<Glyph> line) {
         int width = 0;
         for (Glyph glyph : line) {

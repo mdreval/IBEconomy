@@ -89,17 +89,22 @@ sections:
         cooldown-seconds: 120
         effects: ["speed;2;1800", "haste;2;1800", "night_vision;1;1800", "luck;1;1800"]
 
-  # Вейпы: по умолчанию ВЫКЛЮЧЕНЫ. true — появятся в том же меню; с дымом. На серверах с детьми лучше не включать.
-  # Vapes: OFF by default. true — they appear in the same menu, with smoke. Better not on servers with children.
+  # Вейпы: по умолчанию ВЫКЛЮЧЕНЫ. true — в /shop на Выживании появится категория «Вейпы» (vape: mint в server-shops.yml). На серверах с детьми лучше не включать.
+  # Правый клик — затяжка с дымом: эффекты и пауза cooldown-seconds. puffs — сколько затяжек в одном. in-drinks: true — ещё и в меню /drinks, там price — за одну затяжку.
+  # Vapes: OFF by default. true — the category "Vapes" appears in the Survival /shop (vape: mint in server-shops.yml). Better not on servers with children.
+  # A right click is a puff with smoke: the effects and a pause of cooldown-seconds. puffs — how many in one. in-drinks: true — in the /drinks menu too, price there is for one puff.
   vapes:
     enabled: false
     smoke: true
+    in-drinks: false
+    puffs: 20
     items:
       mint:
         name: "{t:dr-vape-mint}"
         color: "&b"
         icon: BREEZE_ROD
         price: 300
+        puffs: 20
         cooldown-seconds: 60
         effects: ["speed;1;300", "slow_falling;1;30"]
       mango:
@@ -107,5 +112,30 @@ sections:
         color: "&6"
         icon: BLAZE_ROD
         price: 300
+        puffs: 20
         cooldown-seconds: 60
         effects: ["jump_boost;1;300", "night_vision;1;300"]
+      berry:
+        name: "{t:dr-vape-berry}"
+        color: "&d"
+        icon: STICK
+        price: 400
+        puffs: 20
+        cooldown-seconds: 60
+        effects: ["haste;1;300"]
+      ice:
+        name: "{t:dr-vape-ice}"
+        color: "&f"
+        icon: END_ROD
+        price: 350
+        puffs: 20
+        cooldown-seconds: 60
+        effects: ["fire_resistance;1;180", "water_breathing;1;180"]
+      cherry:
+        name: "{t:dr-vape-cherry}"
+        color: "&c"
+        icon: LIGHTNING_ROD
+        price: 500
+        puffs: 20
+        cooldown-seconds: 60
+        effects: ["regeneration;1;20", "resistance;1;60"]

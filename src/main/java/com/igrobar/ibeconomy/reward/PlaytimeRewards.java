@@ -169,10 +169,7 @@ public final class PlaytimeRewards implements Listener {
                             "%minutes%", String.valueOf(settings.rewardIntervalMinutes));
                 }
             }
-            for (String command : reward.commands()) {
-                String line = command.replace("%player%", player.getName()).replace("%uuid%", player.getUniqueId().toString());
-                this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line));
-            }
+            com.igrobar.ibeconomy.extra.ConsoleLine.run(this.plugin, reward.commands(), player.getName(), player.getUniqueId());
         }
     }
 

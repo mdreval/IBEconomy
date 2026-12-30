@@ -138,6 +138,9 @@ public final class Traders extends Feature implements Listener {
     }
 
     private final NamespacedKey key;
+    /** Существа событий и курьера: их спавн тоже нельзя отменять. / Creatures of events and the courier: their spawn mustn't be cancelled either. */
+    private final NamespacedKey eventKey;
+    private final NamespacedKey courierKey;
     private final Map<String, Trader> traders = new LinkedHashMap<>();
     private final Map<String, State> states = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> sellMode = new ConcurrentHashMap<>();
@@ -160,6 +163,8 @@ public final class Traders extends Feature implements Listener {
     public Traders(IBEconomy plugin) {
         super(plugin);
         this.key = new NamespacedKey(plugin, "trader");
+        this.eventKey = new NamespacedKey(plugin, "map_event");
+        this.courierKey = new NamespacedKey(plugin, "courier");
     }
 
     @Override
@@ -439,8 +444,15 @@ public final class Traders extends Feature implements Listener {
     }
 
     private String text(String text, String language) {
-        return translate(text, key -> this.plugin.lang().raw(language, key));
+        String done = translate(text, key -> this.plugin.lang().raw(language, key));
+        if (done == null || !done.contains("{map:")) {
+            return done;
+        }
+        java.util.regex.Matcher map = MAP_NAME.matcher(done); // 1.6.0: {map:anarchy} — название карты / the map's name
+        return map.replaceAll(one -> java.util.regex.Matcher.quoteReplacement(Text.strip(Text.color(this.plugin.groupDisplayNameIn(one.group(1), language)))));
     }
+
+    private static final java.util.regex.Pattern MAP_NAME = java.util.regex.Pattern.compile("\\{map:([^}]+)}");
 
     /** Текст торговца на языке того, кто смотрит (меню, чат). / Trader text in the viewer's language (menus, chat). */
     String text(String text, CommandSender viewer) {
@@ -997,6 +1009,7 @@ public final class Traders extends Feature implements Listener {
     String nameIn(String id, boolean preset, Player viewer) {
         Trader trader = preset ? null : this.get(id);
         String name = preset ? this.presets.getString(id.toLowerCase(Locale.ROOT) + ".name", id) : trader == null ? id : trader.name;
+        name = name == null || !preset ? name : name.replace("{map}", "{map:" + this.plugin.service().groupOf(viewer.getUniqueId()) + "}");
         name = com.igrobar.ibeconomy.util.Text.color(this.text(name == null || name.isBlank() ? id : name, viewer));
         return name.startsWith("\u00a7") ? name : "\u00a7e" + name;
     }
@@ -1157,6 +1170,16 @@ public final class Traders extends Feature implements Listener {
         this.handle(player, this.commandName("ibtrader"), args.toArray(new String[0]));
     }
 
+    /** 1.6.0: житель с готовым действием точнее заготовки: arena:pvp-1. / A villager with an action more exact than the preset's: arena:pvp-1. */
+    void place(Player player, String preset, String map, String action) {
+        java.util.Set<String> before = new java.util.HashSet<>(this.ids());
+        this.place(player, preset, map);
+        this.ids().stream().filter(id -> !before.contains(id)).findFirst().map(this::get).filter(one -> !action.isEmpty()).ifPresent(one -> {
+            one.action = action;
+            this.save();
+        });
+    }
+
     /** 1.5.8: группы карт, где стоят жители с этим действием. / The map groups where villagers with this action stand. */
     java.util.Set<String> maps(String action) {
         java.util.Set<String> all = new java.util.HashSet<>();
@@ -1299,6 +1322,7 @@ public final class Traders extends Feature implements Listener {
                 return;
             }
         }
+        HoloCare.heal(state.entity, "npc:" + trader.id);
         if (state.entity == null || !state.entity.isValid()) {
             state.entity = this.find(trader.location, trader.id, LivingEntity.class);
             if (state.entity == null) {
@@ -1342,6 +1366,10 @@ public final class Traders extends Feature implements Listener {
             }
         } else if (this.labelled(trader)) {
             Location at = LabelLook.shift(trader.location.clone().add(0, state.entity.getHeight() + 0.25, 0), trader.holo);
+            if (state.label != null && state.label.isValid() && !at.getWorld().equals(state.label.getWorld())) {
+                state.label.remove();
+            }
+            HoloCare.heal(state.label, "npc-label:" + trader.id);
             if (state.label == null || !state.label.isValid()) {
                 state.label = this.find(trader.location, trader.id + "#label", TextDisplay.class);
             }
@@ -1362,6 +1390,7 @@ public final class Traders extends Feature implements Listener {
             } else if (state.label.getLocation().distanceSquared(at) > 0.04) {
                 state.label.teleport(at);
             }
+            HoloCare.uncover(state.label);
             this.applyLabel(trader, state);
         } else if (state.label != null) {
             if (state.label.isValid()) {
@@ -1598,11 +1627,7 @@ public final class Traders extends Feature implements Listener {
             }
         }
         if (living instanceof Villager villager) {
-            try {
-                villager.setProfession(org.bukkit.Registry.VILLAGER_PROFESSION.get(org.bukkit.NamespacedKey.minecraft(trader.profession.toLowerCase(Locale.ROOT))));
-            } catch (RuntimeException ignored) {
-                // неизвестная профессия / unknown profession
-            }
+            dressUp(villager, trader.profession);
             try {
                 villager.setVillagerType(org.bukkit.Registry.VILLAGER_TYPE.get(org.bukkit.NamespacedKey.minecraft(trader.villagerType.toLowerCase(Locale.ROOT))));
             } catch (RuntimeException ignored) {
@@ -1720,8 +1745,8 @@ public final class Traders extends Feature implements Listener {
     }
 
     private void allow(org.bukkit.event.entity.EntitySpawnEvent event) {
-        if (event.isCancelled() && this.enabled
-                && event.getEntity().getPersistentDataContainer().has(this.key, PersistentDataType.STRING)) {
+        if (event.isCancelled() && (this.enabled && event.getEntity().getPersistentDataContainer().has(this.key, PersistentDataType.STRING)
+                || event.getEntity().getPersistentDataContainer().has(this.eventKey, PersistentDataType.STRING) || event.getEntity().getPersistentDataContainer().has(this.courierKey, PersistentDataType.STRING))) {
             event.setCancelled(false);
         }
     }
@@ -2118,10 +2143,7 @@ public final class Traders extends Feature implements Listener {
             }
         } else {
             for (int lot = 0; lot < lots; lot++) {
-                for (String command : offer.commands) {
-                    String line = command.replace("%player%", player.getName()).replace("%uuid%", player.getUniqueId().toString());
-                    this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line));
-                }
+                ConsoleLine.run(this.plugin, offer.commands, player.getName(), player.getUniqueId());
             }
         }
         this.did(player.getUniqueId(), "shop-buy", offer.item == null ? offer.name : offer.item.getType().name());
@@ -2324,6 +2346,70 @@ public final class Traders extends Feature implements Listener {
         return names.isEmpty() ? "-" : String.join(", ", names);
     }
 
+    /** {номинал, сколько} из "coin:10x5"; null — не монеты. / {value, count} of "coin:10x5"; null — not coins. */
+    static BigDecimal[] coinSpec(String spec) {
+        if (!isCoinCost(spec)) {
+            return null;
+        }
+        String[] parts = spec.trim().substring(5).toLowerCase(Locale.ROOT).split("x", 2);
+        BigDecimal value = Money.parse(parts[0]);
+        return value == null || value.signum() <= 0 ? null : new BigDecimal[] {value, BigDecimal.valueOf(parts.length > 1 ? Math.max(1, Math.min(64, (int) number(parts[1], 1))) : 1)};
+    }
+
+    /**
+     * 1.6.0: за монеты не дешевле, чем в /shop карты торговца: иначе монеты делают из своих денег и берут у него то, что в магазине дороже.
+     * 1.6.0: for coins never cheaper than in the /shop of the trader's map: otherwise players turn their money into coins and buy past the shop.
+     */
+    private String[] fairCosts(Player player, Trader trader, Recipe recipe) {
+        String[] costs = {recipe.cost1, recipe.cost2};
+        BigDecimal[] one = coinSpec(recipe.cost1);
+        boolean free = recipe.cost2 == null || recipe.cost2.isBlank();
+        BigDecimal[] two = coinSpec(recipe.cost2);
+        if (!this.config.getBoolean("shop-floor", true) || one == null || !free && two == null || recipe.result == null || recipe.result.hasItemMeta()) {
+            return costs; // вещь в придачу к монетам или особый предмет: цену выбрал админ / an item on top of the coins or a special item: the admin chose the price
+        }
+        Coins coins = this.plugin.extras().coins();
+        String group = this.plugin.service().groups().groupOf(trader.location.getWorld().getName());
+        BigDecimal unit = this.plugin.extras().serverShop().cheapest(player, recipe.result.getType(), group, coins.currency());
+        if (unit == null) {
+            return costs;
+        }
+        BigDecimal need = unit.multiply(BigDecimal.valueOf(recipe.result.getAmount()));
+        BigDecimal now = one[0].multiply(one[1]).add(two == null ? BigDecimal.ZERO : two[0].multiply(two[1]));
+        String[] more = now.compareTo(need) >= 0 ? null : inCoins(need, coins.denominations().keySet());
+        return more == null ? costs : more;
+    }
+
+    /** Сумма двумя стопками монет: переплата до 2%, зато монет поменьше; null — столько не влезет. / A sum as two stacks of coins: up to 2% over for fewer coins; null — doesn't fit. */
+    static String[] inCoins(BigDecimal sum, java.util.Collection<BigDecimal> values) {
+        String[] best = null;
+        BigDecimal least = null;
+        int fewest = 0;
+        for (BigDecimal big : values) {
+            int whole = sum.divide(big, 0, java.math.RoundingMode.DOWN).min(BigDecimal.valueOf(64)).intValue();
+            for (int count : new int[] {whole, whole + 1}) {
+                BigDecimal rest = sum.subtract(big.multiply(BigDecimal.valueOf(count)));
+                if (count < 1 || count > 64) {
+                    continue;
+                }
+                for (BigDecimal small : rest.signum() > 0 ? values : List.of(BigDecimal.ONE)) {
+                    int extra = rest.signum() > 0 ? rest.divide(small, 0, java.math.RoundingMode.UP).min(BigDecimal.valueOf(1000)).intValue() : 0;
+                    if (extra > 64 || extra > 0 && small.compareTo(big) >= 0) {
+                        continue;
+                    }
+                    BigDecimal over = small.multiply(BigDecimal.valueOf(extra)).subtract(rest);
+                    over = over.multiply(BigDecimal.valueOf(50)).compareTo(sum) <= 0 ? BigDecimal.ZERO : over;
+                    if (least == null || over.compareTo(least) < 0 || over.compareTo(least) == 0 && count + extra < fewest) {
+                        least = over;
+                        fewest = count + extra;
+                        best = new String[] {"coin:" + big.toPlainString() + "x" + count, extra == 0 ? "" : "coin:" + small.toPlainString() + "x" + extra};
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
     private void openMerchant(Player player, Trader trader) {
         List<MerchantRecipe> recipes = new ArrayList<>();
         String coinBlock = usesCoins(trader) ? this.coinBlock(trader.location.getWorld()) : null;
@@ -2331,13 +2417,14 @@ public final class Traders extends Feature implements Listener {
             if (coinBlock != null && (isCoinCost(recipe.cost1) || isCoinCost(recipe.cost2))) {
                 continue; // монеты здесь не работают / coins don't work here
             }
-            ItemStack first = this.cost(player, trader, recipe.cost1);
+            String[] costs = this.fairCosts(player, trader, recipe);
+            ItemStack first = this.cost(player, trader, costs[0]);
             if (first == null || recipe.result == null) {
                 continue;
             }
             MerchantRecipe trade = new MerchantRecipe(recipe.result.clone(), 0, recipe.maxUses <= 0 ? Integer.MAX_VALUE : recipe.maxUses, false);
             trade.addIngredient(first);
-            ItemStack second = this.cost(player, trader, recipe.cost2);
+            ItemStack second = this.cost(player, trader, costs[1]);
             if (second != null) {
                 trade.addIngredient(second);
             }
@@ -2491,6 +2578,7 @@ public final class Traders extends Feature implements Listener {
                     // название и подпись остаются ключами {t:...} — говорят на языке сервера
                     // name and subtitle stay {t:...} keys — they speak the server language
                     trader = this.read(id, preset);
+                    trader.name = trader.name == null ? null : trader.name.replace("{map}", "{map:" + this.plugin.service().groupOfWorld(player.getWorld().getName()) + "}");
                     // 1.4.8: NPC-магазин не копирует товары, а ссылается на заготовку — один магазин на всех
                     // 1.4.8: a shop NPC does not copy the offers, it links to the preset — one shop for all
                     List<Offer> base = this.sharedOffers(kind);
@@ -2950,5 +3038,14 @@ public final class Traders extends Feature implements Listener {
             counts.put(id, section == null ? 0 : section.getMapList("offers").size() + section.getMapList("trades").size());
         }
         return counts;
+    }
+
+    static void dressUp(Villager villager, String profession) {
+        try {
+            villager.setProfession(org.bukkit.Registry.VILLAGER_PROFESSION.get(org.bukkit.NamespacedKey.minecraft(profession.toLowerCase(Locale.ROOT))));
+            villager.setVillagerLevel(5);
+        } catch (RuntimeException ignored) {
+            // неизвестная профессия / unknown profession
+        }
     }
 }

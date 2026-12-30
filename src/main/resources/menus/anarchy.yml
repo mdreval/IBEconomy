@@ -18,9 +18,9 @@
 #  hand-item: true — на этих картах ЭТО меню открывают предмет в руке и команда /ibm, сюда же ведёт «Назад».
 #  hand-item: true — on these maps the hand item and the command /ibm open THIS menu, Back leads here too.
 #
-#  Кнопки с командами (/rtp, /warp pvp ...) просто выполняют команду от имени игрока. Замените её на свою в строке "[player] ...".
+#  Кнопки с командами (/rtp, /warp mine ...) просто выполняют команду от имени игрока. Замените её на свою в строке "[player] ...".
 #  Если такой команды на сервере нет, игрок увидит это в чате, а кнопка останется. Не нужна кнопка — удалите её блок.
-#  Buttons with commands (/rtp, /warp pvp ...) just run the command as the player. Change it in the line "[player] ...".
+#  Buttons with commands (/rtp, /warp mine ...) just run the command as the player. Change it in the line "[player] ...".
 #  If the server has no such command, the player is told so in the chat and the button stays. Don't need a button — delete its block.
 #
 #  Кнопка RTP: "[action] rtp:anarchy_hub>anarchy" — из мира anarchy_hub (хаб карты) сразу в случайное место мира anarchy, а на самой
@@ -100,6 +100,7 @@ items:
     hide-attributes: true
     actions:
       any: ["[sound] UI_BUTTON_CLICK", "[action] store"]
+  # 1.6.0: окно PvP-арены плагина; пока арен нет — команда /warp pvp / the plugin's PvP arena window; while there are no arenas — the command /warp pvp
   pvp:
     slot: 14
     material: DIAMOND_SWORD
@@ -109,10 +110,10 @@ items:
       - ""
       - "{t:mp-lore-pvp}"
       - ""
-      - "{t:look-teleport}"
+      - "{t:look-open}"
     hide-attributes: true
     actions:
-      any: ["[sound] UI_BUTTON_CLICK", "[close]", "[player] warp pvp"]
+      any: ["[sound] UI_BUTTON_CLICK", "[action] arena:/warp pvp"]
   about:
     slot: 15
     material: BOOK

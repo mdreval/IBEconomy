@@ -28,7 +28,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
  * Boosting doesn't count: the same victim again, players on one IP, time spent AFK, the hub.
  */
 public final class ActivityTops extends Feature implements Listener {
-    static final List<String> KINDS = List.of("kills", "online");
+    static final List<String> KINDS = List.of("kills", "online", "arena", "duels");
     static final List<String> PERIODS = List.of("day", "week", "wipe", "all");
     private static final long HOUR = 3_600_000L;
     private static final long FRESH = 20_000L;
@@ -72,7 +72,9 @@ public final class ActivityTops extends Feature implements Listener {
     void add(String kind, String group, UUID uuid, long amount) {
         try {
             this.storage().addActivity(kind, group, hour(System.currentTimeMillis()), uuid, amount);
-            this.plugin.extras().clanSystem().event(uuid, group, kind.equals("kills") ? "player-kill" : "online", amount);
+            if (!kind.equals("arena") && !kind.equals("duels")) { // убийство на арене уже пришло как обычное / an arena kill has come as a common one already
+                this.plugin.extras().clanSystem().event(uuid, group, kind.equals("kills") ? "player-kill" : "online", amount);
+            }
         } catch (SQLException exception) {
             this.plugin.getLogger().warning("player-tops: " + exception.getMessage());
         }
@@ -82,8 +84,8 @@ public final class ActivityTops extends Feature implements Listener {
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
-        if (!this.enabled || killer == null || killer.getUniqueId().equals(victim.getUniqueId())) {
-            return;
+        if (!this.enabled || killer == null || killer.getUniqueId().equals(victim.getUniqueId()) || this.plugin.extras().arenas().counts(victim)) {
+            return; // 1.6.0: убийства на арене записывает сама арена, в оба топа / arena kills are written by the arena itself, into both tops
         }
         String group = this.plugin.service().groupOfWorld(victim.getWorld().getName());
         if (!this.counts(group)) {
@@ -179,7 +181,7 @@ public final class ActivityTops extends Feature implements Listener {
         if (kind.equals("online") && value < 60) {
             return this.plugin.lang().raw(language, "pt-min", "%minutes%", String.valueOf(value));
         }
-        return kind.equals("kills") ? this.plugin.lang().raw(language, "pt-kills", "%count%", String.valueOf(value))
+        return !kind.equals("online") ? this.plugin.lang().raw(language, "pt-kills", "%count%", String.valueOf(value))
                 : this.plugin.lang().raw(language, "pt-time", "%hours%", String.valueOf(value / 60), "%minutes%", String.valueOf(value % 60));
     }
 
@@ -207,15 +209,19 @@ public final class ActivityTops extends Feature implements Listener {
 
     /**
      * %ibeco_kills_day%, %ibeco_playtime_week% — свои (day, week, wipe, all; с картой в конце — на ней);
+     * 1.6.0: %ibeco_arenakills_week%, %ibeco_toparena_week_1_name% — убийства на PvP-аренах / kills in PvP arenas;
+     * %ibeco_duelkills_week%, %ibeco_topduels_week_1_name% — убийства на дуэлях / kills in duels;
      * %ibeco_topkills_week_1_name%, %ibeco_toponline_day_1_value% — место в топе (с картой в конце — той карты).
      */
     @Override
     public String placeholder(OfflinePlayer player, String params) {
-        boolean top = params.startsWith("topkills_") || params.startsWith("toponline_");
-        if (!top && !params.startsWith("kills_") && !params.startsWith("playtime_")) {
+        boolean top = params.startsWith("topkills_") || params.startsWith("toponline_") || params.startsWith("toparena_") || params.startsWith("topduels_");
+        boolean arena = params.startsWith("toparena_") || params.startsWith("arenakills_");
+        boolean duels = params.startsWith("topduels_") || params.startsWith("duelkills_");
+        if (!top && !params.startsWith("kills_") && !params.startsWith("playtime_") && !arena && !duels) {
             return null;
         }
-        String kind = params.startsWith("topkills_") || params.startsWith("kills_") ? "kills" : "online";
+        String kind = duels ? "duels" : arena ? "arena" : params.startsWith("topkills_") || params.startsWith("kills_") ? "kills" : "online";
         String[] parts = params.substring(params.indexOf('_') + 1).split("_", top ? 4 : 2);
         String period = parts[0];
         if (!PERIODS.contains(period) || top && parts.length < 3) {
@@ -235,7 +241,7 @@ public final class ActivityTops extends Feature implements Listener {
             }
             UUID uuid = player.getUniqueId();
             long value = this.cached("own|" + kind + "|" + period + "|" + group + "|" + uuid, 0L, () -> this.storage().activityOf(kind, group, range[0], range[1], uuid));
-            return kind.equals("kills") ? String.valueOf(value) : this.amount(kind, value, language);
+            return !kind.equals("online") ? String.valueOf(value) : this.amount(kind, value, language);
         }
         int place = (int) number(parts[1], 0);
         List<Rows.Top> rows = this.cached("top|" + kind + "|" + period + "|" + group, List.<Rows.Top>of(), () -> this.top(kind, group, range[0], range[1], 20));
@@ -244,7 +250,7 @@ public final class ActivityTops extends Feature implements Listener {
         }
         Rows.Top row = rows.get(place - 1);
         long value = row.balance().longValue();
-        return parts[2].equals("name") ? row.name() : kind.equals("kills") ? String.valueOf(value) : this.amount(kind, value, language);
+        return parts[2].equals("name") ? row.name() : !kind.equals("online") ? String.valueOf(value) : this.amount(kind, value, language);
     }
 
     // ------------------------------------------------------------------ commands

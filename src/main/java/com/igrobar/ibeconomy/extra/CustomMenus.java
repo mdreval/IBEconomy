@@ -273,6 +273,25 @@ public final class CustomMenus extends Feature implements Listener {
             done.add("smith 1.5.5");
             changed = true;
         }
+        if (!done.contains("arena 1.6.0")) {
+            // 1.6.0, один раз: меч «PvP-арена» открывает окно арены плагина и в меню, которые админ правил; пока арен нет — та же команда /warp pvp
+            // 1.6.0, once: the "PvP arena" sword opens the plugin's arena window in edited menus too; while there are no arenas — the same command /warp pvp
+            for (String name : List.of("anarchy.yml", "survival.yml")) {
+                File current = new File(folder, name);
+                try {
+                    String text = current.isFile() ? java.nio.file.Files.readString(current.toPath()) : "";
+                    String fresh = arenaButton(text);
+                    if (!fresh.equals(text)) {
+                        java.nio.file.Files.writeString(current.toPath(), fresh);
+                        this.plugin.getLogger().info("menus/" + name + ": the PvP button opens the arena window (/warp pvp while there are no arenas).");
+                    }
+                } catch (java.io.IOException exception) {
+                    this.plugin.getLogger().warning("menus/" + name + ": " + exception.getMessage());
+                }
+            }
+            done.add("arena 1.6.0");
+            changed = true;
+        }
         if (!kept.isEmpty()) {
             // свои карты, команда и предмет в руке остаются от прежнего меню / the maps, the command and the hand item stay from the former menu
             kept.forEach((name, old) -> {
@@ -1496,7 +1515,7 @@ public final class CustomMenus extends Feature implements Listener {
     }
 
     private String apply(Player player, String raw) {
-        String text = raw == null ? "" : this.args(player, raw).replace("%player%", player.getName()).replace("{player}", player.getName());
+        String text = raw == null ? "" : this.args(player, raw).replace("%player%", player.getName()).replace("{player}", player.getName()).replace("%uuid%", player.getUniqueId().toString());
         return Papi.apply(player, this.own(player, text));
     }
 
@@ -1516,6 +1535,15 @@ public final class CustomMenus extends Feature implements Listener {
         }
         ItemMeta meta = stack.getItemMeta();
         return meta == null || (!meta.hasDisplayName() && !meta.hasEnchants() && !meta.hasLore());
+    }
+
+    /** [player] warp pvp → [action] arena:/warp pvp; подпись «телепорт» у этой кнопки — «открыть». / The same for the "teleport" line of this button. */
+    static String arenaButton(String text) {
+        String fresh = text.replaceAll("(?m)(\"\\[close]\",[ ]*)?\"\\[player] warp pvp\"", "\"[action] arena:/warp pvp\"").replaceAll("(?m)^([ ]*- )\\[player] warp pvp[ ]*$", "$1\"[action] arena:/warp pvp\"");
+        int at = fresh.equals(text) ? -1 : fresh.indexOf("[action] arena:/warp pvp");
+        int from = at < 0 ? -1 : fresh.lastIndexOf("{t:look-teleport}", at);
+        java.util.regex.Matcher next = java.util.regex.Pattern.compile("(?m)^  [A-Za-z0-9_-]+:").matcher(fresh);
+        return from < 0 || next.region(from, at).find() ? fresh : fresh.substring(0, from) + "{t:look-open}" + fresh.substring(from + "{t:look-teleport}".length());
     }
 
     // ------------------------------------------------------------------ actions

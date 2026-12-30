@@ -71,7 +71,12 @@ final class Goods {
 
     /** Предмет из строк item, amount, enchants, potion, effects, spawner, tool. / An item from item, amount, enchants, potion, effects, spawner, tool. */
     static ItemStack item(IBEconomy plugin, ConfigurationSection section) {
-        Material material = Material.matchMaterial(section.getString("item", ""));
+        if (section.isSet("vape")) {
+            return plugin.extras().drinks().vape(section.getString("vape", ""), 0); // 1.6.0
+        }
+        String saved = section.getString("item", "");
+        ItemStack whole = saved.startsWith("data:") ? Cases.safeItem(saved) : null; // 1.6.0: вещь целиком из редактора / a whole item from the editor
+        Material material = whole != null ? whole.getType() : Material.matchMaterial(saved);
         if (material == null || !material.isItem() || material.isAir()) {
             return null;
         }
@@ -82,7 +87,8 @@ final class Goods {
             EntityType mob = Spawners.type(section.getString("spawner"));
             return mob == null ? null : Spawners.create(plugin, mob, section.getInt("amount", 1));
         }
-        ItemStack item = new ItemStack(material, Math.max(1, Math.min(material.getMaxStackSize(), section.getInt("amount", 1))));
+        ItemStack item = whole != null ? whole : new ItemStack(material);
+        item.setAmount(Math.max(1, Math.min(Math.max(1, item.getMaxStackSize()), section.getInt("amount", whole != null ? whole.getAmount() : 1))));
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             return item;
@@ -167,9 +173,6 @@ final class Goods {
     }
 
     static void run(org.bukkit.entity.Player player, IBEconomy plugin, List<String> commands) {
-        for (String command : commands) {
-            String line = command.replace("%player%", player.getName()).replace("%uuid%", player.getUniqueId().toString());
-            plugin.tasks().global(() -> org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line));
-        }
+        ConsoleLine.run(plugin, commands, player.getName(), player.getUniqueId());
     }
 }

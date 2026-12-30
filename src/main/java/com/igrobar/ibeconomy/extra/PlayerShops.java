@@ -344,6 +344,7 @@ public final class PlayerShops extends Feature {
             }
             if (this.config.getBoolean("showcase.text", true)) {
                 String text = this.label(shown);
+                HoloCare.heal(showcase.text, "showcase:" + at.getWorld().getName() + at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ());
                 if (showcase.text == null || !showcase.text.isValid()) {
                     showcase.text = chest.getWorld().spawn(at.clone().add(0, 0.4, 0), TextDisplay.class, spawned -> {
                         spawned.setPersistent(false);
@@ -466,6 +467,9 @@ public final class PlayerShops extends Feature {
 
     /** Телепорт к магазину: перед табличкой, если там есть где встать. / Teleport to a shop: in front of the sign when there is room. */
     private void teleport(Player player, Entry entry) {
+        if (this.plugin.extras().combat().stop(player)) {
+            return;
+        }
         World world = Bukkit.getWorld(entry.world);
         long wait = Math.max(0, this.config.getLong("teleport.cooldown-seconds", 60)) * 1000L;
         long now = System.currentTimeMillis();

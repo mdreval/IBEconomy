@@ -1,0 +1,46 @@
+# ============================================================================
+#  IB Economy 1.6.0 — курьер / the courier                                                     (events/courier.yml)
+# ============================================================================
+#  Игрок берёт посылку (у жителя-курьера или командой /courier) и несёт её получателю. Получатель появляется сам в случайном месте карты,
+#  вверху экрана — стрелка, куда идти, и сколько осталось метров и времени. Телепорт и смерть — посылка потеряна. Чем дальше, тем больше платят.
+#  Жителя ставит одна кнопка: /ibe editor → страница 2 → «Курьер» → «Поставить жителя», или /ibtrader create courier courier
+#  A player takes a parcel (from the courier villager or with /courier) and carries it to the receiver. The receiver appears by himself at a random
+#  place of the map; at the top of the screen an arrow shows where to go, with the metres and the time left. A teleport or a death loses the parcel.
+#  The further, the better the pay. One button places the villager: /ibe editor → page 2 → "Courier" → "Place the villager".
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: courier
+aliases: []
+
+# Карты, где это работает. Ни одной — НЕ РАБОТАЕТ НИГДЕ. / The maps where it works. None — WORKS NOWHERE.
+maps: []
+# Необязательно: в каких мирах карты появляется получатель (названия папок миров); [] — плагин выберет сам. / Optional: which worlds of the map the receiver appears in (names of the worlds' folders); [] — the plugin chooses by itself.
+worlds: []
+
+# "" — деньги карты. / "" — the map's money.
+currency: ""
+pay:
+  # Плата: base + per-100-blocks за каждые 100 блоков пути; max — не больше (0 — без ограничения).
+  # The pay: base + per-100-blocks for every 100 blocks of the way; max — not more (0 — no limit).
+  base: 100
+  per-100-blocks: 200
+  max: 5000
+
+min-distance: 150
+max-distance: 600
+time:
+  base-seconds: 60
+  seconds-per-100-blocks: 30
+# Посылок в день на игрока, 0 — без ограничения. / Parcels a day for a player, 0 — no limit.
+per-day: 5
+lose-on-teleport: true
+lose-on-death: true
+# Компас вверху экрана: куда нести и сколько метров. false — вместо него игрок получает координаты в чат. Цвет полосы — bar-color.
+# A compass at the top of the screen: where to carry it and how many metres. false — the player gets the coordinates in chat instead. bar-color — its colour.
+compass: true
+bar-color: GREEN
+# Админам (право ibeconomy.mapevents.admin) в чат приходит кнопка «Телепортироваться»: рядом с местом, примерно в 10 блоках. Игроки её не видят.
+# Admins (permission ibeconomy.mapevents.admin) get a "Teleport" button in chat: about 10 blocks from the place. Players don't see it.
+admin-teleport: true

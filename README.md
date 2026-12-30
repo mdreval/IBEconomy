@@ -6,6 +6,10 @@
 
 **Configuration guide, every setting explained:** [English](docs/CONFIG.md) · [Русский](docs/CONFIG.ru.md) · [Українська](docs/CONFIG.uk.md) · [Deutsch](docs/CONFIG.de.md) · [Español](docs/CONFIG.es.md) · [Français](docs/CONFIG.fr.md) · [Polski](docs/CONFIG.pl.md) · [Português](docs/CONFIG.pt.md) · [Türkçe](docs/CONFIG.tr.md) · [中文](docs/CONFIG.zh.md)
 
+**Every button of the editor, page 2:** [English](docs/EDITOR.md) · [Русский](docs/EDITOR.ru.md) · [Українська](docs/EDITOR.uk.md) · [Deutsch](docs/EDITOR.de.md) · [Español](docs/EDITOR.es.md) · [Français](docs/EDITOR.fr.md) · [Polski](docs/EDITOR.pl.md) · [Português](docs/EDITOR.pt.md) · [Türkçe](docs/EDITOR.tr.md) · [中文](docs/EDITOR.zh.md)
+
+[Commands in prizes: which words to use](docs/GUIDE.md#command-words)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -27,6 +31,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 
 | Chapter | What is inside |
 |---|---|
+| **[New in 1.6.0: where to start](docs/GUIDE.md#v160)** | [Mark the maps first](docs/GUIDE.md#work-maps) · [PvP arenas](docs/GUIDE.md#pvp-arena) · [Duels for a stake](docs/GUIDE.md#duels) · [Combat mode](docs/GUIDE.md#combat-mode) · [Events: airdrop](docs/GUIDE.md#airdrop) · [Events: secret trader](docs/GUIDE.md#secret-trader) · [Events: contests](docs/GUIDE.md#contests) · [Events: boss](docs/GUIDE.md#boss) · [Courier](docs/GUIDE.md#courier) · [Full backup](docs/GUIDE.md#full-backup) · [Editor, page 2](docs/GUIDE.md#editor-page-2) · [1.6.0: commands, permissions, placeholders, holograms and villagers](docs/GUIDE.md#v160-lists) |
 | **[New in 1.5.8: moving items between Anarchies](docs/GUIDE.md#item-transfer)** | [Moving items between Anarchies](docs/GUIDE.md#item-transfer) · [An example: 4 Anarchies from start to finish](docs/GUIDE.md#item-transfer-example) · [The plugin's golden axe: how to get it](docs/GUIDE.md#golden-axe) · [Menu buttons that name themselves](docs/GUIDE.md#menu-buttons) |
 | **[New in 1.5.7: everything with the mouse and the newbie path](docs/GUIDE.md#editor-menus)** | [Menus and the clock in slot 9 with the mouse](docs/GUIDE.md#editor-menus) · [Windows instead of commands](docs/GUIDE.md#windows) · [Donation shop and private block shop with the mouse](docs/GUIDE.md#editor-shops) · [Quests, jobs, privileges and prizes with the mouse](docs/GUIDE.md#editor-rewards) · [Newbie path](docs/GUIDE.md#newbie-path) · [Several identical hubs: copy a map](docs/GUIDE.md#editor-copy) · [Search the settings](docs/GUIDE.md#editor-search) · [Change the size of a house, mine or sawmill](docs/GUIDE.md#editor-resize) |
 | **[New in 1.5.4: shops, privileges, sawmill, buyer, storage](docs/GUIDE.md#v154)** | [Shop by category](docs/GUIDE.md#server-shop) · [3×3 tools](docs/GUIDE.md#big-tools) · [Menus of a map](docs/GUIDE.md#map-menus) · [Privileges](docs/GUIDE.md#ranks) · [Kits window](docs/GUIDE.md#kits-window) · [Stickers](docs/GUIDE.md#stickers) · [Mine and sawmill](docs/GUIDE.md#sawmill) · [Buyer](docs/GUIDE.md#buyer) · [Personal storage](docs/GUIDE.md#personal-storage) · [Smith](docs/GUIDE.md#smith) · [Drinks](docs/GUIDE.md#drinks) · [Paid announcements](docs/GUIDE.md#announce) · [Tops window](docs/GUIDE.md#tops-window) · [Win screen](docs/GUIDE.md#win-screen) · [Quest villagers](docs/GUIDE.md#quest-npcs) · [Clan kit, rules and mute](docs/GUIDE.md#clan-extras) · [Whole inventory and sales history](docs/GUIDE.md#sale-history) · [The site in tooltips](docs/GUIDE.md#server-site) · **[TAB, CMI, LuckPerms](docs/GUIDE.md#tab-cmi-lp)** |
@@ -79,9 +84,20 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 ## Screenshots
 
 <details>
-<summary><b>Show 102 screenshots</b></summary>
+<summary><b>Show 113 screenshots</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-arena.png"><img src="docs/images/gallery/1.6.0-arena.png" width="560"></a><br><sub>A PvP arena: the invisible fence with a dome, the entrance and exit villagers, the sidebar and the top (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-arena-editor.png"><img src="docs/images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Arenas in the editor: the list, the buttons of a PvP arena and of a duel arena (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-duels.png"><img src="docs/images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Duels: an arena under a dome, the villager, the start of a fight, the sidebar and the window (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-battle-items.png"><img src="docs/images/gallery/1.6.0-battle-items.png" width="560"></a><br><sub>Battle items: the hologram, the window, the trap and its recipe, the donation shop (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-events.png"><img src="docs/images/gallery/1.6.0-events.png" width="560"></a><br><sub>Events: the hologram of the map, the settings of the airdrop, contests and the secret trader, the contest bar (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-airdrop-trader.png"><img src="docs/images/gallery/1.6.0-airdrop-trader.png" width="560"></a><br><sub>An open airdrop and what is inside, the secret trader and his goods (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-teleport.png"><img src="docs/images/gallery/1.6.0-teleport.png" width="560"></a><br><sub>The "Teleport" button that only admins see (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-boss.png"><img src="docs/images/gallery/1.6.0-boss.png" width="560"></a><br><sub>Two bosses in the arena with their helpers, the boss hologram and the death chest (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-courier.png"><img src="docs/images/gallery/1.6.0-courier.png" width="560"></a><br><sub>The courier: the villager, the receiver, the window, the compass and the pay (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-editor.png"><img src="docs/images/gallery/1.6.0-editor.png" width="560"></a><br><sub>Page 2 of the editor, the shops of the maps and the settings of the courier (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.6.0-vapes.png"><img src="docs/images/gallery/1.6.0-vapes.png" width="560"></a><br><sub>Vapes: the category in the Survival shop, the switch and the /drinks menu. Off at first (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.8-moving.png"><img src="docs/images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Moving items: the villager, the items with the price, the choice of an Anarchy (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="docs/images/gallery/1.5.8-button.png"><img src="docs/images/gallery/1.5.8-button.png" width="560"></a><br><sub>A new button, the lines that the plugin translates, and the button that sets the look of the plugin (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-path.png"><img src="docs/images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: the newbie path window (1.5.7)</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-menus.png"><img src="docs/images/gallery/1.5.7-menus.png" width="280"></a><br><sub>The hub menu in the editor, its settings, the title colour and the fill of empty cells (1.5.8)</sub></td><td align="center" width="33%"><a href="docs/images/gallery/1.5.7-shop.png"><img src="docs/images/gallery/1.5.7-shop.png" width="280"></a><br><sub>The donation shop, the privileges and the choice of a map, decorated in the editor. It is an example, make yours look as you like (1.5.8)</sub></td></tr>
@@ -273,6 +289,25 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | a ready mine or a sawmill; find the trees again | `ibeconomy.mine.admin` |
 | `/path [map]` (1.5.7) | `newbie` | The newbie path: steps and rewards | `ibeconomy.path` |
 | `/moveitems [map]` (1.5.8) | `itemmove` | Moving items between Anarchies | `ibeconomy.moveitems` |
+| `/arena [id]` (1.6.0) | | the window of arenas; `/arena pvp-1` — straight into this one | `ibeconomy.arena` |
+| `/arena leave` (1.6.0) | | leave the arena | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | the top of arena fighters | `ibeconomy.arena` |
+| `/duel [player] [stake]` (1.6.0) | | duels: the window or a challenge at once | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` (1.6.0) | | accept a challenge, refuse it | `ibeconomy.duel` |
+| `/duel test [arena]` (1.6.0) | | an admin tries the duel arena alone: the points and the sidebar, no stakes; `/arena leave` — out | `ibeconomy.admin` |
+| `/pvp` (1.6.0) | | whether you are in a fight, the newbie protection | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` (1.6.0) | | turn PvP off and on for yourself | `ibeconomy.pvp.toggle` |
+| `/mapevents` (1.6.0) | | events of the map: what is on and when the next one is | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | start or stop an event | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | teleport to the place, about 10 blocks from it | `ibeconomy.mapevents.admin` |
+| `/contest` (1.6.0) | | the current contest and your score | `ibeconomy.contest` |
+| `/courier` (1.6.0) | | take a parcel | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | the list of battle items and their recipes | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | give a battle item to a player | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | the recipe and how to use the trap | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | give the trap to a player | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | bring a full copy back; cancel it | `ibeconomy.admin` |
+| `/ibe restore mysql [name]` (1.6.0) | | bring the files back from the copy in MySQL; without a name — the list | `ibeconomy.admin` |
 | `/quests` | `tasks` | Daily and weekly quests | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Season pass | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Economy events: running, schedule, bonuses | `ibeconomy.events` |
@@ -431,6 +466,20 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.path` | everyone | `/path` |
 | `ibeconomy.moveitems` | everyone | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | nobody | `/moveitems`: no daily limit, nobody has it |
+| `ibeconomy.arena` | everyone | arenas: enter, leave, the top |
+| `ibeconomy.arena.bypass` | nobody | walk into a closed arena without the entrance |
+| `ibeconomy.duel` | everyone | duels for a stake |
+| `ibeconomy.pvp` | everyone | `/pvp`: the fight and the newbie protection |
+| `ibeconomy.pvp.toggle` | nobody | `/pvp on` and `/pvp off`, `toggle.enabled` is needed too |
+| `ibeconomy.combat.bypass` | admins | commands work during a fight |
+| `ibeconomy.mapevents` | everyone | the window of events |
+| `ibeconomy.mapevents.admin` | admins | `/mapevents start`, `stop` and `tp`, the "Teleport" button in the chat |
+| `ibeconomy.contest` | everyone | the contest window |
+| `ibeconomy.courier` | everyone | take parcels |
+| `ibeconomy.battleitems` | everyone | craft, see and use battle items |
+| `ibeconomy.battleitems.admin` | admins | give battle items |
+| `ibeconomy.trap` | everyone | craft, see and use the trap |
+| `ibeconomy.trap.admin` | admins | give the trap |
 | `ibeconomy.quickedit` | op | Shift+right click on a hologram, villager, statue or case opens its editor card (1.5.6) |
 | `ibeconomy.announce.color` | op | colours in announcements |
 | `ibeconomy.announce.bypass` | op | announcements without waiting |
@@ -542,6 +591,22 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progress to the next level, trees cut and money earned; for a mine — `zone_mine_…`, blocks dug. Anywhere |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Newbie path |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | how many moves are left today, `∞` — no limit; the common price |
+| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | the id of the arena the player is in, or empty; its name |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | fighters in his arena; in the arena with this id, works from anywhere |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | for this visit: kills, deaths, the streak, the money earned |
+| `%ibeco_arena_combat%` (1.6.0) | the line "in a fight" or "you can leave" |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | the place in the top of the week, kills in all, the leader and his kills |
+| `%ibeco_arenakills_week%` (1.6.0) | own kills in arenas: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | a place in the arena top |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | kills in duels: `day`, `week`, `wipe`, `all`; the place in the duel top |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | whether the player is in a fight (`true`/`false`), how many seconds, with whom |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | whether the player is in a duel, the rival, his health, the stake, the time |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | duels won and lost |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | what is on now and when the next one is; the same with `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | the contest: points, the place, the first three |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | the boss: its name, health, full health, your damage |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | the best by damage |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | the courier: metres to the receiver, the time, parcels left today |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sold today, the limit, is auto-sell on |
 | `%ibeco_buyer_level_<category>%` | the level of a category: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | the player's pages on this map; the most possible |

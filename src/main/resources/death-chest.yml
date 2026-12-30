@@ -1,0 +1,54 @@
+# ============================================================================
+#  IB Economy 1.6.0 — сундук смерти / the death chest                                              (events/death-chest.yml)
+# ============================================================================
+#  По расписанию на PvP-арене появляется сундук с отсчётом. Время вышло — открылся, и вещи берёт тот, кто успел. Брать может только тот, кто на арене,
+#  и драться у сундука можно. Меняется и мышкой: /ibe editor → страница 2 → «Сундук смерти», там же «Начать сейчас» и «Остановить».
+#  On a schedule a chest with a countdown appears in a PvP arena. Time is up — it opens, and the items go to whoever is first. Only those inside the arena
+#  can take them, and fighting at the chest is allowed. Edited with the mouse too: /ibe editor → page 2 → "Death chest", with "Start now" and "Stop".
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+
+# PvP-арены, где он появляется: all — все, или [pvp-1, pvp-2]. Пусто — нигде. / The PvP arenas where it appears: all — every one, or [pvp-1, pvp-2]. Empty — nowhere.
+arenas: [all]
+# all — на всех отмеченных сразу, random — каждый раз на одной из них. / all — in all the marked ones at once, random — in one of them each time.
+start-on: random
+
+schedule: true
+every-minutes: 180
+spread-minutes: 30
+# Сколько игроков должно быть онлайн на картах этих арен. / How many players must be online on the maps of these arenas.
+min-players: 2
+days: []
+from: "00:00"
+to: "23:59"
+
+# Через сколько секунд откроется и сколько минут стоит открытым. / In how many seconds it opens and how many minutes it stands open.
+open-after-seconds: 120
+stay-minutes: 5
+beam: true
+
+# Виды сундука, как у аирдропа: name, block, weight — как часто, min-items / max-items, items: "ПРЕДМЕТ:количество;шанс".
+# The kinds of the chest, as in the airdrop: name, block, weight — how often, min-items / max-items, items: "ITEM:amount;chance".
+list:
+  death:
+    name: "{t:dcn-death}"
+    enabled: true
+    block: CHEST
+    weight: 10
+    min-items: 6
+    max-items: 10
+    items:
+      - "GOLDEN_APPLE:8;80"
+      - "END_CRYSTAL:16;60"
+      - "OBSIDIAN:48;60"
+      - "EXPERIENCE_BOTTLE:64;60"
+      - "ENDER_PEARL:16;60"
+      - "DIAMOND_BLOCK:4;50"
+      - "TOTEM_OF_UNDYING;45"
+      - "ENCHANTED_GOLDEN_APPLE:2;35"
+      - "NETHERITE_INGOT:2;35"
+      - "NETHERITE_UPGRADE_SMITHING_TEMPLATE;20"
+      - "NETHERITE_SWORD;12"
+      - "ELYTRA;6"

@@ -338,6 +338,9 @@ public final class SellShop extends Feature {
         if (meta == null) {
             return true;
         }
+        if (this.plugin.extras().battleItems().special(item)) {
+            return false; // талисман не сдать по цене тотема, как бы ни стояло plain-items-only / a talisman can't go for a totem's price, whatever plain-items-only says
+        }
         // 1.4.8: ящик с вещами внутри (шалкер и т. п.) не скупается — вещи пропали бы
         // 1.4.8: a box with items inside (a shulker etc.) is not bought — the items would be lost
         if (meta instanceof org.bukkit.inventory.meta.BlockStateMeta state && state.hasBlockState()

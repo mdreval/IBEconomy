@@ -257,6 +257,7 @@ public final class Menu implements MenuHolder {
             if (lore != null && !lore.isEmpty()) {
                 meta.setLore(lore);
             }
+            meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES); // без «Урон 8» на значках / no "8 Attack Damage" on icons
             item.setItemMeta(meta);
         }
         return item;

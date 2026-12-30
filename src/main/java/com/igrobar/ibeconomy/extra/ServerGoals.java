@@ -352,9 +352,7 @@ public final class ServerGoals extends Feature {
             this.plugin.getLogger().warning("server-goals: " + exception.getMessage());
         }
         this.broadcast("goal-complete", "%goal%", this.title(goal), "%target%", currency.format(target));
-        for (String command : goal.getStringList("commands")) {
-            this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-        }
+        ConsoleLine.run(this.plugin, goal.getStringList("commands"), null, null, "%goal%", Text.strip(this.title(goal)));
         this.plugin.audit("goal complete " + id);
     }
 

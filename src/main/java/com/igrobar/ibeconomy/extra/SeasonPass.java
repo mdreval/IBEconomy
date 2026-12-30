@@ -31,9 +31,9 @@ import org.bukkit.entity.Player;
  * player's map, in the hub the player picks a map with a chat button.
  */
 public final class SeasonPass extends Feature {
-    record Reward(BigDecimal money, String currency, List<String> commands, String text, Material icon) {
+    record Reward(BigDecimal money, String currency, List<String> commands, List<String> items, String text, Material icon) {
         boolean empty() {
-            return (this.money == null || this.money.signum() <= 0) && this.commands.isEmpty();
+            return (this.money == null || this.money.signum() <= 0) && this.commands.isEmpty() && this.items.isEmpty();
         }
     }
 
@@ -116,11 +116,16 @@ public final class SeasonPass extends Feature {
         ConfigurationSection levels = this.levelsSection(scope);
         ConfigurationSection s = levels == null ? null : levels.getConfigurationSection(level + "." + branch);
         if (s == null) {
-            return new Reward(BigDecimal.ZERO, "", List.of(), "", Material.CHEST);
+            return new Reward(BigDecimal.ZERO, "", List.of(), List.of(), "", Material.CHEST);
         }
         BigDecimal money = Money.parse(s.getString("money", "0"));
-        return new Reward(money == null ? BigDecimal.ZERO : money, s.getString("currency", ""), s.getStringList("commands"), s.getString("text", ""),
-                Menu.material(s.getString("icon"), branch.equals("premium") ? Material.GOLD_BLOCK : Material.CHEST));
+        return new Reward(money == null ? BigDecimal.ZERO : money, s.getString("currency", ""), s.getStringList("commands"), s.getStringList("items"), s.getString("text", ""),
+                Menu.material(s.getString("icon"), this.firstItem(s, branch.equals("premium") ? Material.GOLD_BLOCK : Material.CHEST)));
+    }
+
+    private Material firstItem(ConfigurationSection s, Material other) {
+        org.bukkit.inventory.ItemStack item = s.getStringList("items").isEmpty() ? null : Cases.safeItem(s.getStringList("items").get(0));
+        return item == null ? other : item.getType();
     }
 
     /** Опыт игрока в этом сезоне (старый сезон — 0). / The player's XP this season. */
@@ -330,6 +335,9 @@ public final class SeasonPass extends Feature {
         if (!reward.text().isBlank()) {
             return this.plugin.extras().shop().localize(reward.text(), player);
         }
+        if (!reward.items().isEmpty()) { // 1.6.0
+            return new Prize(reward.money(), reward.currency(), reward.items(), reward.commands(), "").describe(this.plugin, player);
+        }
         if (reward.money().signum() > 0) {
             return this.currency(reward.currency().isBlank() ? null : reward.currency()).format(reward.money());
         }
@@ -347,7 +355,7 @@ public final class SeasonPass extends Feature {
         Reward reward = this.reward(scope, level, branch);
         Currency currency = this.currency(reward.currency().isBlank() ? null : reward.currency());
         String group = !scope.isEmpty() ? scope : target != null ? target : this.plugin.service().groupOf(uuid);
-        if (reward.money().signum() > 0 && this.plugin.noIncome(currency, currency.storageGroup(group))) {
+        if ((reward.money().signum() > 0 || !reward.items().isEmpty()) && this.plugin.noIncome(currency, currency.storageGroup(group))) {
             if (scope.isEmpty() && target == null) {
                 List<String> maps = new ArrayList<>();
                 for (String map : this.plugin.service().groups().asMap().keySet()) {
@@ -381,13 +389,11 @@ public final class SeasonPass extends Feature {
             if (reward.money().signum() > 0) {
                 this.accounts().deposit(uuid, currency, currency.storageGroup(group), reward.money(), TxType.PASS, "pass", null, "pass level " + level);
             }
+            if (!reward.items().isEmpty()) {
+                new Prize(BigDecimal.ZERO, "", reward.items(), List.of(), "").give(this.plugin, uuid, player.getName(), group, TxType.PASS, "pass level " + level);
+            }
             if (!reward.commands().isEmpty()) {
-                String name = player.getName();
-                this.plugin.tasks().global(() -> {
-                    for (String command : reward.commands()) {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", name).replace("%uuid%", uuid.toString()));
-                    }
-                });
+                ConsoleLine.run(this.plugin, reward.commands(), player.getName(), uuid);
             }
             this.send(player, "pass-claimed", "%level%", String.valueOf(level), "%reward%", this.text(reward, player)
                     + (reward.money().signum() > 0 ? Text.color(" &8(") + this.plugin.groupDisplayName(group, player) + Text.color("&8)") : ""));

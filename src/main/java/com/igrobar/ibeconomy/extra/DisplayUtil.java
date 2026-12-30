@@ -68,11 +68,16 @@ final class DisplayUtil {
      * Height offset and a scale with its own height (a background strip lower than a normal line).
      */
     static void transformY(Display display, float offsetY, float scale, float scaleY) {
+        transformY(display, offsetY, 0f, scale, scaleY);
+    }
+
+    /** Ещё и со сдвигом вглубь: минус — дальше от того, кто смотрит. / Also moved in depth: a minus is farther from the one who looks. */
+    static void transformY(Display display, float offsetY, float offsetZ, float scale, float scaleY) {
         if (!init()) {
             return;
         }
         try {
-            Object translation = vector.newInstance(0f, offsetY, 0f);
+            Object translation = vector.newInstance(0f, offsetY, offsetZ);
             Object none = axisAngle.newInstance(0f, 0f, 1f, 0f);
             Object size = vector.newInstance(scale, scaleY, scale);
             setTransformation.invoke(display, transformation.newInstance(translation, none, size, axisAngle.newInstance(0f, 0f, 1f, 0f)));

@@ -42,6 +42,10 @@ Jede Einstellung mit Standardwert: <a href="CONFIG.de.md"><b>Konfigurationshandb
 | **58. [Neu in 1.5.4: Shops, Ränge, Sägewerk, Händler, Lager](#v154)** | **59. [TAB, CMI und LuckPerms: was wohin gehört](#tab-cmi-lp)** | **60. [1.5.4: alle Befehle, Rechte, Platzhalter, Aktionen und Dorfbewohner](#v154-lists)** |
 | **61. [Weg für Neue](#newbie-path)** | [Menüs und die Uhr in Slot 9 mit der Maus](#editor-menus) · [Fenster statt Befehle](#windows) · [Spendenshop und Shop für Schutzblöcke mit der Maus](#editor-shops) · [Aufgaben, Jobs, Ränge und Preise mit der Maus](#editor-rewards) | [Mehrere gleiche Hubs: eine Karte kopieren](#editor-copy) · [Einstellungen durchsuchen](#editor-search) · [Größe von Haus, Mine oder Sägewerk ändern](#editor-resize) |
 | **62. [Items zwischen Anarchys umziehen](#item-transfer)** | [Beispiel: 4 Anarchys von Anfang bis Ende](#item-transfer-example) · [Die goldene Axt des Plugins: so bekommst du sie](#golden-axe) | |
+| **63. [Neu in 1.6.0: womit man anfängt](#v160)** | [Zuerst die Karten markieren](#work-maps) · [Editor, Seite 2](#editor-page-2) · [Eigenes Aussehen der neuen Fenster](#window-looks) | **73. [1.6.0: Befehle, Rechte, Platzhalter, Hologramme und Dorfbewohner](#v160-lists)** |
+| **64. [PvP-Arenen](#pvp-arena)** | [Eine Arena in einer Minute](#arena-make) · [Alle Knöpfe einer Arena](#arena-settings) · [Die Tafel der Arena und TAB](#arena-board) · [Top, Hologramme und Statuen](#arena-tops) | **65. [Duelle um einen Einsatz](#duels)** |
+| **66. [Kampfmodus](#combat-mode)** | [DeluxeCombat ersetzen](#replace-deluxecombat) | **72. [Volle Sicherung](#full-backup)** |
+| **67. [Ereignisse: Airdrop](#airdrop)** · **68. [Ereignisse: geheimer Händler](#secret-trader)** | **69. [Ereignisse: Wettbewerbe](#contests)** · **70. [Ereignisse: Boss](#boss)** · [Der Zeitplan: gleich für Airdrop, Händler, Wettbewerbe und Boss](#event-schedule) | **71. [Kurier](#courier)** |
 
 > [!TIP]
 > Jede Funktion hat ihren eigenen Abschnitt in `config.yml` mit `enabled: true/false`. Wert ändern, dann `/ibe reload`. Eine ausgeschaltete Funktion registriert keine Befehle.
@@ -1187,6 +1191,9 @@ Die vollständige Liste steht in der [README](README.de.md#placeholders). Regeln
 <a id="backups"></a>
 ### Backups
 
+> [!TIP]
+> [Volle Sicherung](#full-backup) (1.6.0): die ganze Datenbank und alle Dateien in einem Archiv.
+
 Guthaben werden alle 24 Stunden (die letzten 7 bleiben) und vor jedem Karten-Wipe in `backups/*.csv` gesichert.
 
 | Befehl | Was er tut |
@@ -1276,7 +1283,8 @@ Vorlagen (`/ibtrader presets`):
 | `croupier` | öffnet das [Casino](#casino)-Menü (oder ein Spiel: `action casino:<Spiel>`) | action |
 | `coin-merchant` | Gegenstände für [Münzen](#banknotes) im Dorfbewohner-Fenster | merchant |
 | `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | öffnet [Auktion](#auction), [Post](#mail), [Aufgaben](#quests), [Saisonpass](#season-pass), [Event-Liste](#economy-events); mit Karte: `/ibtrader set <id> action auction:anarchy` | action |
-| `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | öffnet den Spendenshop, eine Kiste (`case:common` — durch deine ersetzen), `/sell`, Kopfgelder, Versicherung, die tägliche Belohnung | action |
+| `store-seller` (1.6.0) | öffnet den Shop der Map (`/shop`); der Name zeigt die Map: «Shop · Anarchy» | action |
+| `shop-clerk` · Shop `store-seller` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | öffnet den Spendenshop, eine Kiste (`case:common` — durch deine ersetzen), `/sell`, Kopfgelder, Versicherung, die tägliche Belohnung | action |
 
 **Ein Preset ohne NPC** — per Menü-Button, Hologramm oder eigenem NPC (1.4.8: Baumeister und Haushaltswaren):
 
@@ -1427,6 +1435,8 @@ cases:
     above: none
     hologram: true
 ```
+
+**Die Beschriftung über einer Kiste.** Jede neue Kiste wird mit Beschriftung gesetzt. Bei einer entfernen: Shift + Rechtsklick auf die Kiste → Knopf für die Beschriftung. Bei allen einer Art: `/ibe editor` → Kisten → die Art → Schild unten rechts, Shift + Klick.
 
 <a id="case-buttons"></a>
 ### Eine Kiste als Hologramm-Knopf oder NPC
@@ -2857,6 +2867,7 @@ Preise, Waren und Kits **mit der Maus, ohne yml-Dateien**. Änderungen wirken so
 | Funktionen an / aus | Alle Funktionen des Plugins mit Schalter |
 | Plugin-Sprache | Jeder seine eigene (wie in Minecraft) oder eine von 10 für alle, mit einem Klick. Per Befehl: `/ibe language de`, zurück – `/ibe language auto` |
 | Einstellungen prüfen | `/ibe doctor`: findet Fehler, ändert nichts |
+| Nächste Seite (1.6.0) | Saisonpass, Events, Erfolge, Clans, Casino und alles Neue: [Editor, Seite 2](#editor-page-2) |
 
 **Beispiel: ein VIP-Kit in einer Minute.** Rüstung anziehen, Sachen nehmen → `/ibe editor` → Kits → Neues Kit → `vip` schreiben → Shift+Klick „Mein ganzes Inventar übernehmen“ → Recht `group.vip` → Abklingzeit `24`. Spieler holen es mit `/ibkit vip`. Verzauberungen und Namen bleiben.
 
@@ -2902,7 +2913,7 @@ Fragt das Plugin nach einer Zahl, schreibe sie in den Chat; `cancel` lässt alle
 | Clans | Clans: nach Level `clans-top` · Clans: die reichsten `clans-money` · Clans: nach Kills `clans-kills` · Clans: nach Kriegssiegen `clans-wins` · Laufende Clankriege `clan-wars` · Clans: beste der letzten Saison `clans-fame` |
 | Aufgaben und Belohnungen | Tägliche Belohnung `daily` · Aufgaben `quests` · Beste bei Aufgaben `quests-top` · Saisonpass `pass` · Verträge `contracts` · Erfolge-Top `achievements` |
 | Minen und Sägewerke | Mine `mine` · Mine mit Spielerlevel `mine-level` · Sägewerk `sawmill` |
-| Spendenshops | Spendenshop `shop` · VIP-Shop `shop-vip` · Legend-Shop `shop-legend` · Shop für alle `shop-mixed` |
+| Spendenshops | Spendenshop `shop` · VIP-Shop `shop-vip` · Legend-Shop `shop-legend` · Shop für alle `shop-mixed` · Kampfgegenstände `shop-battle` |
 | Auktion und Börse | Auktion `auction` · Beste Auktionsverkäufer `auction-top` · Live-Auktion `liveauction` · Börsenpreise `market` · Kaufaufträge `orders` · Spendenmarkt `dmarket` |
 | Wirtschaft und Häuser | Dein Geld `balance` · Wirtschaft der Karte `economy` · Staatskasse `treasury` · Wechselkurse `exchange` · Häuser zu verkaufen `realty` · Serverziel `goal` · Wirtschaftsevent `eco-event` |
 | Casino und Lotterie | Casino: beste Spieler `casino` · Münzwurf `coinflip` · Jackpot `jackpot` · Crash `crash` · Roulette `roulette` · Lotterie `lottery` |
@@ -2921,7 +2932,7 @@ Fragt das Plugin nach einer Zahl, schreibe sie in den Chat; `cancel` lässt alle
 | Jobs | `jobs` · `job` |
 | Kisten | `case` |
 | Casino und Lotterie | `casino` · `lottery` |
-| Menüs und Teleports | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` |
+| Menüs und Teleports | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` · `arena` · `arenaleave` · `duel` · `mapevents` · `contest` · `boss` · `courier` · `battleitems` |
 | Läden der Händler | `trader` |
 | Eigene | `command` · `console` |
 
@@ -2930,7 +2941,7 @@ Fragt das Plugin nach einer Zahl, schreibe sie in den Chat; `cancel` lässt alle
 | Bereich | Was darin ist |
 |---|---|
 | Läden mit Waren | Erzhändler `ore-buyer` · Bauer `farmer` · Fischer `fisher` · Jäger `hunter` · Holzfäller `lumberjack` · Schmied `blacksmith` · Baumeister `builder` · Haushaltswaren `home-goods` |
-| Öffnen ein Menü | Bankier `banker` · Geldwechsler `exchanger` · Makler `realtor` · Grundstücksblöcke `privat-seller` · Lotterie `lottery` · Croupier `croupier` · Münzhändler `coin-merchant` · Auktionator `auctioneer` · Postbote `postman` · Wegweiser `guide` · Clans `clan-keeper` · Privilegien `rank-seller` · Items umziehen `item-mover` (1.5.8) · Aufgaben `quest-giver` · Saisonpass `pass-keeper` · Herold `event-herald` · Spenden-Shop `shop-clerk` · Kistenwächter `case-keeper` · Aufkäufer `buyer` · Rohstoffhändler `resource-buyer` · Lagerist `storekeeper` · Schmied `enchanter-smith` · Barkeeper `bartender` · Kopfgeldjäger `bounty-hunter` · Versicherer `insurance-agent` · Tagesgeschenk `daily-gift` |
+| Öffnen ein Menü | Bankier `banker` · Geldwechsler `exchanger` · Makler `realtor` · Grundstücksblöcke `privat-seller` · Lotterie `lottery` · Croupier `croupier` · Münzhändler `coin-merchant` · Auktionator `auctioneer` · Postbote `postman` · Wegweiser `guide` · Clans `clan-keeper` · Privilegien `rank-seller` · Items umziehen `item-mover` (1.5.8) · Aufgaben `quest-giver` · Saisonpass `pass-keeper` · Herold `event-herald` · Spenden-Shop `shop-clerk` · Shop `store-seller` · Kistenwächter `case-keeper` · Aufkäufer `buyer` · Rohstoffhändler `resource-buyer` · Lagerist `storekeeper` · Schmied `enchanter-smith` · Barkeeper `bartender` · Kopfgeldjäger `bounty-hunter` · Versicherer `insurance-agent` · Tagesgeschenk `daily-gift` · PvP-Arena `arena-keeper` · Ausgang `arena-exit` · Duelle `duelist` · Ereignisse `event-keeper` · Kurier `courier` (1.6.0) |
 | Geben Aufgaben | Bergmann Gleb `quest-miner` · Förster Jefim `quest-forester` · Bäuerin Marfa `quest-farmer` · Fischer Nasar `quest-fisher` · Jäger Sachar `quest-hunter` |
 | Vergeben Jobs | Arbeitsamt `job-center` · Förster `job-woodcutter` · Steiger `job-miner` · Gutsbesitzer `job-farmer` · Wildhüter `job-hunter` · Alter Fischer `job-fisher` · Bauleiter `job-builder` · Grabmeister `job-terraformer` · Schmiedemeister `job-weaponsmith` · Alter Magier `job-enchanter` |
 
@@ -3403,6 +3414,7 @@ goods:
 ```
 
 - `auto` – der Grundpreis ist der `/sell`-Preis × `market.sell-price-multiplier` (1.65). Eine Zahl ist dein eigener Grundpreis.
+- Ein Item mit eigenem Preis im `/shop` der Map ist auf dem Markt nie billiger (1.6.0): Kosten 16 Perlen im Shop 2 200, kostet eine auf dem Markt 137.50. Der Ankauf bleibt beim alten Preis, sonst würden Mobfarmen Geld drucken. Schalter: `market.shop-floor` oder der Knopf in `/ibe editor` → «Waren der Börse».
 - `step` – wie viele Stück den Preis um `market.move-percent` (5%) bewegen. `min-percent` / `max-percent` – wie weit er vom Grundpreis abweichen darf.
 
 **Warum sie kein Geld druckt:** Kauf- und Verkaufspreis unterscheiden sich um `spread-percent`, also ist Kaufen und sofort Verkaufen immer ein Verlust. Unter dem eigenen `/sell`-Preis des Spielers, auch mit Booster, verkauft die Börse nie. `daily-sell-limit` begrenzt die Tageseinnahmen. Mit den Standardwerten verkauft die Börse teurer, als Händler ankaufen, und kauft billiger, als sie verkaufen. Bei eigenen Preisen vergleiche sie mit deinen Händlern.
@@ -3880,6 +3892,8 @@ plugins/IBEconomy/
   cases/      cases.yml  cases-templates.yml
   holograms/  holograms.yml  holograms-templates.yml  statues.yml
   game/       kits.yml  achievements.yml  collections.yml  contracts.yml  goals.yml  mines.yml
+  events/     airdrop.yml  secret-trader.yml  contests.yml  boss.yml  courier.yml   (1.6.0)
+  pvp/        arenas.yml  duels.yml  combat.yml   (1.6.0)
   data/
   backups/
 ```
@@ -3989,6 +4003,25 @@ Die vollständigen Listen des Plugins an einem Ort.
 | `/quests` | `tasks` | Tägliche und wöchentliche Aufgaben | `ibeconomy.quests` |
 | `/path [Karte]` (1.5.7) | `newbie` | Der Weg für Neue: Schritte und Belohnungen | `ibeconomy.path` |
 | `/moveitems [Karte]` (1.5.8) | `itemmove` | Items zwischen Anarchys umziehen | `ibeconomy.moveitems` |
+| `/arena [id]` (1.6.0) | | Fenster der Arenen; `/arena pvp-1` — direkt in diese | `ibeconomy.arena` |
+| `/arena leave` (1.6.0) | | Arena verlassen | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | Top der Arena-Kämpfer | `ibeconomy.arena` |
+| `/duel [player] [stake]` (1.6.0) | | Duelle: Fenster oder gleich die Herausforderung | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` (1.6.0) | | Herausforderung annehmen, ablehnen | `ibeconomy.duel` |
+| `/duel test [arena]` (1.6.0) | | Admin probiert die Duell-Arena allein: Punkte und Anzeige, ohne Einsatz; raus mit `/arena leave` | `ibeconomy.admin` |
+| `/pvp` (1.6.0) | | ob Sie im Kampf sind, Neulingsschutz | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` (1.6.0) | | PvP für sich aus- und einschalten | `ibeconomy.pvp.toggle` |
+| `/mapevents` (1.6.0) | | Ereignisse der Karte: was läuft und wann das Nächste kommt | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | ein Ereignis starten oder stoppen | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | Teleport zum Ort, etwa 10 Blöcke davon entfernt | `ibeconomy.mapevents.admin` |
+| `/contest` (1.6.0) | | laufender Wettbewerb und Ihre Punkte | `ibeconomy.contest` |
+| `/courier` (1.6.0) | | ein Paket nehmen | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | die Liste der Kampfgegenstände und ihre Rezepte | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | einem Spieler einen Kampfgegenstand geben | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | das Rezept und wie man die Falle benutzt | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | einem Spieler die Falle geben | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | volle Kopie zurückholen; abbrechen | `ibeconomy.admin` |
+| `/ibe restore mysql [Name]` (1.6.0) | | Dateien aus der Kopie in MySQL zurückholen; ohne Namen — die Liste | `ibeconomy.admin` |
 | `/pass` | `battlepass` | Saisonpass | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Wirtschafts-Events: laufend, Zeitplan, Boni | `ibeconomy.events` |
 | `/ah <Karte>` · `/quests <Karte>` · `/pass <Karte>` | | Auktion, Aufgaben, Pass dieser Karte öffnen (auch aus dem Hub) | |
@@ -4145,6 +4178,20 @@ Statt `/ibeconomy` geht auch `/ibe` oder `/ibeco`. Jede Admin-Aktion wird in `ad
 | `ibeconomy.path` | alle | `/path` |
 | `ibeconomy.moveitems` | alle | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | niemand | `/moveitems`: ohne Tagesgrenze, hat niemand |
+| `ibeconomy.arena` | alle | Arenen: Eingang, Ausgang, Top |
+| `ibeconomy.arena.bypass` | niemand | in eine geschlossene Arena ohne Eingang gehen |
+| `ibeconomy.duel` | alle | Duelle um einen Einsatz |
+| `ibeconomy.pvp` | alle | `/pvp`: Kampf und Neulingsschutz |
+| `ibeconomy.pvp.toggle` | niemand | `/pvp on` und `/pvp off`, nötig ist auch `toggle.enabled` |
+| `ibeconomy.combat.bypass` | Admins | Befehle gehen auch im Kampf |
+| `ibeconomy.mapevents` | alle | Fenster der Ereignisse |
+| `ibeconomy.mapevents.admin` | Admins | `/mapevents start`, `stop` und `tp`, der Teleport-Knopf im Chat |
+| `ibeconomy.contest` | alle | Fenster des Wettbewerbs |
+| `ibeconomy.courier` | alle | Pakete nehmen |
+| `ibeconomy.battleitems` | alle | Kampfgegenstände herstellen, ansehen und benutzen |
+| `ibeconomy.battleitems.admin` | Admins | Kampfgegenstände geben |
+| `ibeconomy.trap` | alle | die Falle herstellen, ansehen und benutzen |
+| `ibeconomy.trap.admin` | Admins | die Falle geben |
 | `ibeconomy.pass` | alle | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
 | `ibeconomy.events` | alle | `/events` |
@@ -4930,6 +4977,16 @@ Ersetze die Wörter in `<...>` durch eigene.
 | `/ibholo create clans-wins` | Clans nach Kriegssiegen, Karte oder Server (all) |
 | `/ibholo create clans-fame` | die besten drei Clans der letzten Saison |
 | `/ibholo create clan-wars` | laufende Clankriege mit Punktestand und Restzeit |
+| `/ibholo create arena-top` (1.6.0) | beste Arena-Kämpfer: Seiten für Tag, Woche, die ganze Zeit |
+| `/ibholo create arena-top-day` (1.6.0) | beste Kämpfer des Tages; ebenso `arena-top-week`, `arena-top-all` |
+| `/ibholo create duels-top` (1.6.0) | beste Duellanten: Seiten; auch `duels-top-day`, `duels-top-week`, `duels-top-all` |
+| `/ibholo create arena-enter` (1.6.0) | Arena-Eingang: wie viele Kämpfer, Klick — `/arena` |
+| `/ibholo create map-events` (1.6.0) | alle Ereignisse der Karte und wann das Nächste kommt |
+| `/ibholo create airdrop` (1.6.0) | Airdrop: wo und wann |
+| `/ibholo create secret-trader` (1.6.0) | geheimer Händler: hier oder in welcher Zeit |
+| `/ibholo create contest` (1.6.0) | Wettbewerb: Zeit und die ersten drei |
+| `/ibholo create boss` (1.6.0) | Boss: Gesundheit und Schaden |
+| `/ibholo create courier` (1.6.0) | Kurier: Klick — Paket nehmen |
 | `/ibholo create halloffame-server` | Ruhmeshalle des ganzen Servers: meiste 1., 2., 3. Plätze |
 | `/ibholo create bounties` | die höchsten Kopfgelder |
 | `/ibholo create treasury` | Geld in der Staatskasse |
@@ -4945,6 +5002,7 @@ Ersetze die Wörter in `<...>` durch eigene.
 | `/ibholo create shop-vip` | der VIP-Shop aus shops/shop.yml (Klick — shop:vip) |
 | `/ibholo create shop-legend` | der Legend-Shop aus shops/shop.yml (Klick — shop:legend) |
 | `/ibholo create shop-mixed` | der Shop für alle aus shops/shop.yml, manche Artikel nur für Ränge (Klick — shop:mixed) |
+| `/ibholo create shop-battle` (1.6.0) | Kampfgegenstände: Preise und Rezepte (Klick — shop:battle) |
 | `/ibholo create auction` | die Auktion (mit Karte — die Auktion dieser Karte, auch im Hub; Klick — /ah) — *persönlich: jeder sieht eigene Zahlen* |
 | `/ibholo create quests` | Aufgaben der Karte des Spielers oder der angegebenen Karte (Klick — /quests) — *persönlich: jeder sieht eigene Zahlen* |
 | `/ibholo create pass` | Saisonpass der Karte des Spielers oder der angegebenen Karte (Klick — /pass) — *persönlich: jeder sieht eigene Zahlen* |
@@ -5112,6 +5170,16 @@ Kopiere einen Befehl und ändere Namen und Zahlen. Admin-Befehle brauchen OP ode
 /exchange rubies dollars 10   # Währung umtauschen
 /mapmoney anarchy 500         # Geld auf eine andere Karte verschieben
 /moveitems                    # Items zwischen Anarchys umziehen
+/arena                        # Fenster der Arenen; /arena pvp-1 — direkt in diese
+/arena leave                  # Arena verlassen
+/arena top week               # Top der Arena-Kämpfer
+/duel Steve 5000              # Duelle: Fenster oder gleich die Herausforderung
+/duel accept                  # Herausforderung annehmen, ablehnen
+/pvp                          # Admin probiert die Duell-Arena allein: Punkte und Anzeige, ohne Einsatz; raus mit /arena leave
+/mapevents                    # PvP für sich aus- und einschalten
+/mapevents start boss all     # Ereignisse der Karte: was läuft und wann das Nächste kommt
+/contest                      # ein Ereignis starten oder stoppen
+/courier                      # laufender Wettbewerb und Ihre Punkte
 ```
 
 **Bank und Kredite**
@@ -5238,6 +5306,14 @@ Kopiere einen Befehl und ändere Namen und Zahlen. Admin-Befehle brauchen OP ode
 /cc Hi!                     # Nachricht an den Clan
 /ac Hi!                     # Nachricht an Clan und Verbündete
 /clan leave                 # Clan verlassen
+/clan info WOLF             # über jeden Clan
+/clan shop                  # der Clan-Laden
+/clan help                  # alle Clan-Befehle
+/clanbank info              # Geld in der Clankasse
+/helpers miner              # gleich der Bergmann-Helfer
+/buyer farm                 # gleich der Bereich Farm beim Aufkäufer
+/sellchest info             # was die Verkaufskiste kann und kostet
+/sellwand info              # was der Verkaufsstab kann und kostet
 ```
 
 <a id="admin-commands"></a>
@@ -5338,7 +5414,128 @@ ibtopup Steve 100 order-1               # Aufladung über Website oder Konsole
 /clanadmin base WOLF remove   # Clan-Basis entfernen
 /clanadmin spy                # Clan-Chats mitlesen
 /ibmenus list                 # deine eigenen Menüs
+/rubies help                  # die Befehle dieser Währung
+/rubies history Steve         # die Vorgänge des Spielers in dieser Währung
+/rubies reset Steve           # wieder der Startbetrag
 ```
+
+<a id="every-command"></a>
+### Alle Befehle: andere Namen und was danach kommen kann
+
+Alle Befehle des Plugins. Die anderen Namen tun dasselbe. `rubies` steht für den Befehl jeder Ihrer Währungen. Namen lassen sich in den Einstellungen ändern, siehe [eigene Befehlsnamen](CONFIG.de.md#command-names). `give`, `reset`, `start` und Ähnliches sind für Admins, Spieler sehen sie in den Vorschlägen nicht.
+
+| Befehl | Andere Namen | Unterbefehle | Recht |
+|---|---|---|---|
+| `/ac` | `/allychat` | — | `ibeconomy.clan` |
+| `/account` | `/sharedaccount` | `create` `deposit` `withdraw` `add` `remove` `delete` `list` | `ibeconomy.account` |
+| `/achievements` | `/ach` | `reset` | `ibeconomy.achievements` |
+| `/ah` | `/auction` | `sell` `sellinv` `bid` `player` `search` `my` `sales` `mail` `prices` `admin` | `ibeconomy.auction` |
+| `/anarchymenu` | `/amenu` | — | — |
+| `/anarchyservers` | `/anarchies` | — | — |
+| `/announce` | `/obyava` | — | `ibeconomy.announce` |
+| `/arena` | — | `leave` `top` | `ibeconomy.arena` |
+| `/balance` | `/bal` `/money` | — | `ibeconomy.balance` |
+| `/baltop` | `/balancetop` `/moneytop` | — | `ibeconomy.baltop` |
+| `/bank` | — | `deposit` `withdraw` `upgrade` `info` | `ibeconomy.bank` |
+| `/battleitems` | `/bitems` | `give` | `ibeconomy.battleitems` |
+| `/bid` | `/liveauction` | `start` `stop` | `ibeconomy.auction.live` |
+| `/blackjack` | `/bj` | — | — |
+| `/booster` | `/boosters` `/boost` | `buy` `give` `clear` | `ibeconomy.booster` |
+| `/bounty` | `/hunt` | `list` `set` | `ibeconomy.bounty` |
+| `/buyer` | `/skup` | `put` `auto` `ores` `wood` `farm` `mobs` `fish` `blocks` `other` | `ibeconomy.buyer` |
+| `/casino` | — | `coinflip` `jackpot` `rps` `crash` `roulette` `mines` `tower` `slots` `blackjack` `stats` | `ibeconomy.casino` |
+| `/cc` | `/clanchat` | — | `ibeconomy.clan` |
+| `/clan` | `/clans` | `create` `info` `list` `top` `join` `leave` `invite` `accept` `deny` `kick` `role` `transfer` `bank` `chest` `home` `sethome` `delhome` `chat` `tag` `shop` `levels` `settings` `rename` `desc` `rules` `mute` `unmute` `kit` `log` `disband` `help` `base` `tasks` `boost` `salary` `bonus` `ally` `unally` `war` `fame` | `ibeconomy.clan` |
+| `/clanadmin` | — | `list` `info` `rename` `leader` `kick` `xp` `bank` `vault` `log` `freeze` `delete` `spy` `base` `point` | `ibeconomy.clan.admin` |
+| `/clanbank` | `/cbank` | `info` `deposit` `withdraw` | `ibeconomy.clanbank` |
+| `/cmdprices` | — | — | `ibeconomy.commandcost.list` |
+| `/coinflip` | `/cf` | `accept` `deny` `cancel` `toggle` `stats` | — |
+| `/coins` | `/coin` | `withdraw` `deposit` | `ibeconomy.coins` |
+| `/collections` | `/collection` | — | `ibeconomy.collections` |
+| `/contest` | — | — | `ibeconomy.contest` |
+| `/contracts` | `/contract` | `start` `stop` | `ibeconomy.contracts` |
+| `/courier` | — | — | `ibeconomy.courier` |
+| `/crash` | — | `cashout` | — |
+| `/daily` | `/reward` | — | `ibeconomy.daily` |
+| `/dmarket` | `/rubymarket` | `sell` `sellinv` `player` `search` `my` `sales` `mail` `admin` | `ibeconomy.dmarket` |
+| `/donateshop` | `/dshop` | `battle` `vip` `legend` `mixed` | `ibeconomy.shop` |
+| `/drinks` | `/bar` | — | `ibeconomy.drinks` |
+| `/duel` | `/duels` | `accept` `deny` `test` | `ibeconomy.duel` |
+| `/dupecheck` | — | — | `ibeconomy.dupewatch` |
+| `/eco` | `/economy` | `give` `take` `set` `reset` `history` `undo` `stats` | `ibeconomy.eco` |
+| `/events` | `/ecoevents` | — | `ibeconomy.events` |
+| `/exchange` | `/convert` | — | `ibeconomy.exchange` |
+| `/findshop` | `/shops` | — | `ibeconomy.findshop` |
+| `/goal` | `/goals` `/crowdfund` | `give` `create` `delete` `reset` `addcmd` `clearcmd` | `ibeconomy.goal` |
+| `/halloffame` | `/hof` `/seasons` | — | `ibeconomy.halloffame` |
+| `/helpers` | `/helper` | `miner` `forester` `farmer` `fisher` `hunter` | `ibeconomy.helpers` |
+| `/history` | `/transactions` | — | `ibeconomy.history` |
+| `/hubmenu` | — | — | — |
+| `/ibcase` | `/cases` `/crates` | `keys` `history` `open` `create` `delete` `list` `templates` `template` `holo` `givekey` `takekey` `givetotem` `additem` `addprize` | — |
+| `/ibeconomy` | `/ibe` `/ibeco` | `help` `reload` `info` `network` `currencies` `groups` `reset` `confirm` `cancel` `startbalance` `import` `history` `hide` `unhide` `menu` `backup` `backups` `restore` `freeze` `unfreeze` `frozen` `open` `holo` `update` `welcome` `editor` `search` `setup` `language` `doctor` `report` | `ibeconomy.admin` |
+| `/ibholo` | `/ibhologram` | `create` `templates` `set` `text` `move` `delete` `list` `menu` `refresh` | `ibeconomy.holo` |
+| `/ibkit` | — | — | `ibeconomy.kit` |
+| `/ibkits` | `/joinkits` | `give` `reset` `list` `import` `reload` | `ibeconomy.kits.admin` |
+| `/ibmenu` | `/ibm` | `admin` | `ibeconomy.menu` |
+| `/ibmenus` | `/cmenu` | `open` `list` `reload` | — |
+| `/ibmine` | `/mine` | `wand` `pos1` `pos2` `create` `copy` `set` `unset` `interval` `percent` `reset` `info` `list` `trees` `delete` | `ibeconomy.mine.admin` |
+| `/ibstatue` | `/ibstatues` `/topstatue` | `podium` `set` `move` `remove` `list` `update` `holo` | `ibeconomy.statues.admin` |
+| `/ibtool` | — | `give` | `ibeconomy.bigtools.admin` |
+| `/ibtopup` | `/ibdonate` | — | — |
+| `/ibtrader` | `/ibnpc` `/traders` | `create` `presets` `list` `info` `set` `additem` `addcommand` `removeitem` `items` `addtrade` `removetrade` `holo` `move` `open` `delete` | `ibeconomy.trader.admin` |
+| `/insurance` | `/insure` | `buy` | `ibeconomy.insurance` |
+| `/jackpot` | `/jp` | — | — |
+| `/jobs` | `/job` | `join` `quit` | `ibeconomy.jobs` |
+| `/lend` | `/p2ploan` | `accept` `deny` `repay` `list` | `ibeconomy.lend` |
+| `/loan` | `/credit` | `info` `take` `repay` `forgive` | `ibeconomy.loan` |
+| `/lottery` | `/lotto` | `info` `buy` `draw` | `ibeconomy.lottery` |
+| `/mail` | `/parcels` `/ibmail` | `send` | `ibeconomy.auction` |
+| `/mapevents` | — | `start` `stop` `tp` | `ibeconomy.mapevents` |
+| `/mapmoney` | `/movemoney` | — | `ibeconomy.mapmoney` |
+| `/market` | — | — | `ibeconomy.market` |
+| `/mines` | — | — | — |
+| `/moveitems` | `/itemmove` | — | `ibeconomy.moveitems` |
+| `/myshops` | — | — | `ibeconomy.findshop` |
+| `/mystats` | `/moneystats` | `day` `week` `month` | `ibeconomy.mystats` |
+| `/orders` | `/order` | `create` `my` `search` `mail` | `ibeconomy.orders` |
+| `/pass` | `/battlepass` | `addxp` | `ibeconomy.pass` |
+| `/path` | `/newbie` | `start` `stop` | `ibeconomy.path` |
+| `/pay` | — | — | `ibeconomy.pay` |
+| `/payrequest` | `/requestmoney` | — | `ibeconomy.payrequest` |
+| `/paytoggle` | `/togglepay` | — | `ibeconomy.paytoggle` |
+| `/phome` | `/privathome` | — | `ibeconomy.privat.home` |
+| `/privat` | `/privates` | `info` `list` `add` `remove` `view` `toggle` `shop` `home` `sethome` `repair` `upgrade` `shield` `hide` `holo` `effects` `menu` `clan` `give` `delete` `cleanup` | `ibeconomy.privat` |
+| `/promo` | `/promocode` | — | `ibeconomy.promo` |
+| `/pvp` | — | `on` `off` | `ibeconomy.pvp` |
+| `/quests` | `/tasks` | — | `ibeconomy.quests` |
+| `/ranks` | `/privileges` | `my` `prefix` `removeprefix` `removejoin` | `ibeconomy.ranks` |
+| `/realty` | `/estate` `/houses` | `list` `buy` `rent` `extend` `my` `info` `sell` `tp` `add` `remove` `free` `cleanup` | `ibeconomy.realty` |
+| `/referral` | `/ref` `/invitedby` | — | `ibeconomy.referral` |
+| `/roulette` | — | `red` `black` `green` | — |
+| `/rps` | — | `accept` `deny` | — |
+| `/rubies` | `/ruby` | `pay` `top` `help` `give` `take` `set` `reset` `history` | — |
+| `/sell` | — | `hand` | `ibeconomy.sell` |
+| `/sellchest` | — | `info` `buy` `give` | `ibeconomy.sellchest` |
+| `/sellwand` | — | `info` `buy` `give` | `ibeconomy.sellchest` |
+| `/shop` | `/store` | — | `ibeconomy.shop.use` |
+| `/slots` | — | `create` `delete` `list` | — |
+| `/smith` | — | — | `ibeconomy.smith` |
+| `/stickers` | `/sticker` | `off` `give` | `ibeconomy.stickers` |
+| `/storage` | `/sklad` | — | `ibeconomy.storage` |
+| `/survivalmenu` | `/smenu` | — | — |
+| `/survivalservers` | `/survivals` | — | — |
+| `/termdeposit` | `/term` | `list` `open` `close` | `ibeconomy.termdeposit` |
+| `/topkills` | `/killtop` | `day` `week` `wipe` | `ibeconomy.playertops` |
+| `/toponline` | `/playtop` | `day` `week` `wipe` | `ibeconomy.playertops` |
+| `/toprewards` | `/topprizes` | `info` `payout` | `ibeconomy.toprewards` |
+| `/tops` | `/stats` | — | `ibeconomy.tops` |
+| `/tower` | — | — | — |
+| `/trade` | `/ibtrade` | `accept` `deny` | `ibeconomy.trade` |
+| `/trap` | `/trapka` | `give` | `ibeconomy.trap` |
+| `/treasury` | — | `info` `give` `take` `add` | `ibeconomy.treasury` |
+| `/vote` | — | `top` `test` | `ibeconomy.vote` |
+| `/withdraw` | `/banknote` | — | `ibeconomy.banknote` |
+| `/worth` | — | — | `ibeconomy.worth` |
 
 ---
 
@@ -5429,6 +5626,20 @@ Normale Spieler haben bereits alles Nötige. Rechte vergibst du, wenn du mehr er
 | `ibeconomy.path` | `/path` |
 | `ibeconomy.moveitems` | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | ohne Tagesgrenze, hat niemand |
+| `ibeconomy.arena` | Arenen: Eingang, Ausgang, Top |
+| `ibeconomy.arena.bypass` | in eine geschlossene Arena ohne Eingang gehen |
+| `ibeconomy.duel` | Duelle um einen Einsatz |
+| `ibeconomy.pvp` | `/pvp`: Kampf und Neulingsschutz |
+| `ibeconomy.pvp.toggle` | `/pvp on` und `/pvp off`, nötig ist auch `toggle.enabled` |
+| `ibeconomy.combat.bypass` | Befehle gehen auch im Kampf |
+| `ibeconomy.mapevents` | Fenster der Ereignisse |
+| `ibeconomy.mapevents.admin` | `/mapevents start`, `stop` und `tp`, der Teleport-Knopf im Chat |
+| `ibeconomy.contest` | Fenster des Wettbewerbs |
+| `ibeconomy.courier` | Pakete nehmen |
+| `ibeconomy.battleitems` | Kampfgegenstände herstellen, ansehen und benutzen |
+| `ibeconomy.battleitems.admin` | Kampfgegenstände geben |
+| `ibeconomy.trap` | die Falle herstellen, ansehen und benutzen |
+| `ibeconomy.trap.admin` | die Falle geben |
 | `ibeconomy.pass` | `/pass` |
 | `ibeconomy.jobs` | `/jobs` |
 | `ibeconomy.kit` | `/ibkit` |
@@ -5596,6 +5807,42 @@ Sie wirken nur in Hologrammen: in `/ibholo text` und in `holograms/holograms-tem
 /ibholo text sign1 add {line}\n&7Online: &a%ibeco_online_survival%
 ```
 
+<a id="command-words"></a>
+### Befehle in Preisen und Waren: welche Wörter möglich sind
+
+Preise, Waren, Aufgaben, Kits, Votes und Promocodes können **Konsolenbefehle** ausführen. Schreiben Sie sie ohne `/` (mit geht es auch). Wörter in `%…%` ersetzt das Plugin durch echte Werte:
+
+| Wort | Was daraus wird | Wo es geht |
+|---|---|---|
+| `%player%` | der Name des Spielers | überall |
+| `%uuid%` | seine UUID | überall |
+| `%ibeco_balance%` und alle anderen | jeder [Platzhalter des Plugins](#all-placeholders) oder von PlaceholderAPI (1.6.0) | überall, solange der Spieler online ist |
+| `%map%` | die Karte des Preises | Boss, Wettbewerbe, Arenen, Erfolge, Sammlungen, Aufträge, Live-Auktion, Ruhmeshalle |
+| `%place%` | der Platz | Preise für Tops |
+| `%level%` · `%job%` | Stufe und Beruf | Befehle für eine Berufsstufe |
+| `%streak%` | Tage in Folge | `/daily` |
+| `%inviter%` | wer den Spieler eingeladen hat | Einladungen |
+| `%amount%` | wie viel gezahlt wurde | regelmäßige Zahlungen |
+| `%time%` | für wie lange | ein Rang aus einer Kiste |
+| `%goal%` | der Name des Ziels | Serverziele |
+
+**Fertige Befehle**
+
+```
+lp user %player% parent addtemp vip 3d  # VIP für 3 Tage (LuckPerms)
+lp user %player% parent add vip         # VIP für immer (LuckPerms)
+ibcase givekey %player% donate 1        # ein Kistenschlüssel
+ibkits give %player% starter            # ein Kit
+rubies give %player% 50                 # 50 Rubine
+eco give %player% 1000                  # 1000 Dollar
+ibtool give %player% drill              # ein 3×3-Werkzeug
+stickers give %player% heroes           # ein Sticker-Paket
+say %player% hat den Boss besiegt! Kontostand: %ibeco_balance_formatted%  # allen schreiben, mit Platzhalter
+```
+
+> [!WARNING]
+> Setzen Sie in Konsolenbefehle keine Platzhalter mit Text, den Spieler selbst schreiben (eigenes Präfix, Nickname aus einem anderen Plugin): Ein Spieler könnte dem Befehl etwas hinzufügen.
+
 ---
 
 <!-- 1.5.4 -->
@@ -5644,6 +5891,10 @@ Weltnamen sind die Ordnernamen auf dem Server. Ein Admin, der so ein Menü auf d
 ### Shop nach Kategorien
 
 `/shop` öffnet den Shop der Karte, auf der der Spieler steht. Das Plugin sortiert alle Minecraft-Gegenstände selbst in Kategorien, du musst nichts auflisten. Gegenstände neuer Versionen erscheinen nur dort, wo es sie gibt.
+
+Einfacher mit der Maus (1.6.0): `/ibe editor` → Seite 2 → «Map-Shops». Wähle den Shop einer Map: Die Kategorien stehen dort, wo Spieler sie sehen. Ein Klick öffnet die Waren: Klicke eine an und ändere Preis, Währung, Menge oder Verzauberungen. Ein Rechtsklick auf die Kategorie ändert Name, Symbol und Multiplikator. Neue Ware: Klicke ein Item in deinem Inventar an. Jede Änderung lässt sich zurücknehmen.
+
+Die Kategorien für Sticker, Kits, Booster und Verkauf sind Knöpfe: Linksklick öffnet den Inhalt (Pakete, Kits, Preise), Rechtsklick den Knopf selbst: Name, Symbol, an/aus.
 
 1. Öffne `shops/server-shops.yml`, suche den Shop und trage deine Karten bei `maps:` ein.
 2. Der Kaufpreis wird berechnet: Preis aus `shops/prices.yml` × `markup`. Mit `markup: 5` ist Kaufen fünfmal teurer als Verkaufen.
@@ -5836,7 +6087,17 @@ Ein Sticker ist ein Wort hinter dem Namen: „Steve Drache“. Ein Paket wird ei
 /stickers give Steve all
 ```
 
+**Eigene Sticker mit der Maus (1.6.0).** `/ibe editor` → Seite 2 → „Sticker“.
+
+1. „Neues Paket“ → Namen schreiben. Das ist deine Kategorie mit eigener Farbe, eigenem Symbol, Preis und Währung.
+2. Paket öffnen → „Sticker dieses Pakets“ → „Sticker hinzufügen“ → Wort schreiben → eine von 16 Farben oder eine eigene wählen.
+3. Ein Klick auf deinen Sticker ändert Text und Farbe, Shift+Rechtsklick löscht ihn. Eigene Sticker passen auch in die fertigen Pakete.
+
+Pakete und Sticker des Plugins lassen sich nicht löschen, ein Paket lässt sich ausschalten. Ein leeres Paket sehen Spieler nicht. Deine Sticker sehen alle so, wie du sie geschrieben hast, ohne Übersetzung.
+
 <p align="center"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" alt="Meine Extras, Sticker und wie einer im Chat aussieht" width="800"></a><br><sub>Meine Extras, Sticker und wie einer im Chat aussieht</sub></p>
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#stickers).
 
 <a id="sawmill"></a>
 ### Mine und Sägewerk
@@ -5974,6 +6235,13 @@ Seit 1.5.5 gibt es den Schmied-Knopf in den Menüs von Anarchy und Survival. Auc
 ### Getränke
 
 `/drinks`: zahlen und sofort den Effekt bekommen. Kein Gegenstand, also nichts zu kopieren oder weiterzuverkaufen. Dasselbe Getränk verlängert die Zeit, höchstens drei Portionen. Eigenes Getränk: Block in `shops/drinks.yml` kopieren, Zeile `"effekt;level;sekunden"`. Vapes sind enthalten, aber aus (`vapes: enabled: false`); mit Kindern auf dem Server so lassen.
+
+Vapes (1.6.0): Schalten Sie «Vapes werden verkauft» ein (`/ibe editor` → Seite 2 → «Getränke» → Vapes), dann bekommt der `/shop` auf Survival die Kategorie «Vapes» mit fünf Sorten: Minze (Tempo), Mango (Sprungkraft, Nachtsicht), Beere (Eile), Eis (Feuerschutz, Wasseratmung), Kirsche (Regeneration, Resistenz). Rechtsklick ist ein Zug, 20 pro Stück (`puffs`). Effekte, Namen und Züge ändern Sie dort, Preise in `/ibe editor` → Seite 2 → «Map-Shops». `in-drinks: true` zeigt sie auch in `/drinks`.
+
+> [!IMPORTANT]
+> **Vapes sind standardmäßig ausgeschaltet.** Sie sind nur für Server mit erwachsenen Spielern (18+). Spielen bei Ihnen Kinder, lassen Sie sie aus.
+
+<p align="center"><a href="images/gallery/1.6.0-vapes.png"><img src="images/gallery/1.6.0-vapes.png" alt="Vapes: die Kategorie im Survival-Shop, der Schalter und das Menü /drinks. Anfangs aus" width="700"></a><br><sub>Vapes: die Kategorie im Survival-Shop, der Schalter und das Menü /drinks. Anfangs aus</sub></p>
 
 <a id="announce"></a>
 ### Bezahlte Anzeigen
@@ -6256,6 +6524,22 @@ Unsicher bei einem Recht deiner CMI-Version? Im Spiel: `/cmi checkperm hat`. Gru
 | `%ibeco_npc_<name>_level%` · `_trust` · `_left` | Vertrauensstufe, Punkte, Aufträge heute: miner, forester, farmer, fisher, hunter |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Weg für Neue |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | wie viele Umzüge heute übrig sind, `∞` — ohne Grenze; der gemeinsame Preis |
+| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | id der Arena des Spielers oder leer; ihr Name |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | Kämpfer in seiner Arena; in der Arena mit dieser id, geht von überall |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | für diesen Besuch: Kills, Tode, Serie, Verdienst |
+| `%ibeco_arena_combat%` (1.6.0) | Zeile „im Kampf“ oder „Sie können gehen“ |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | Platz im Wochen-Top, Kills insgesamt, Führender und seine Kills |
+| `%ibeco_arenakills_week%` (1.6.0) | eigene Kills in Arenen: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | Platz im Arena-Top |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | Kills in Duellen: `day`, `week`, `wipe`, `all`; Platz im Duell-Top |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | ob der Spieler im Kampf ist (`true`/`false`), wie viele Sekunden, mit wem |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | ob der Spieler im Duell ist, Gegner, seine Gesundheit, Einsatz, Zeit |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | gewonnene und verlorene Duelle |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | was jetzt läuft und wann das Nächste kommt; ebenso `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | Wettbewerb: Punkte, Platz, die ersten drei |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | Boss: Name, Gesundheit, volle Gesundheit, Ihr Schaden |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | die Besten nach Schaden |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | Kurier: Meter zum Empfänger, Zeit, Pakete heute noch |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | Jobs des Spielers, erlaubt, Summe der Level, Arbeiter auf dem Server |
 | `%ibeco_site%` | Adresse aus `server-site` |
 
@@ -6556,6 +6840,962 @@ Der Spieler zieht die Items um, wechselt wie gewohnt den Server und holt sie dor
 | So schaltet man es ab | `/ibe editor` → „Items umziehen“ → die erste Schaltfläche, oder `enabled: false` |
 
 ---
+
+<a id="v160"></a>
+## 63. Neu in 1.6.0: womit man anfängt
+
+Diese Version bringt PvP-Arenen und Duell-Arenen, einen Kampfmodus (statt DeluxeCombat), einen Airdrop, einen geheimen Händler, Wettbewerbe, einen Boss, einen Kurier, eine volle Sicherung und eine zweite Seite des Editors. Alles geht mit der Maus, in Dateien muss man nichts schreiben.
+
+Nach dem Update schaltet sich nichts Neues von selbst ein: Markieren Sie zuerst die Karten. Auch die Menüs Ihrer Spieler bleiben, wie sie waren, neue Knöpfe fügen Sie selbst hinzu.
+
+**Sie aktualisieren von 1.5.8?** Server stoppen, jar ersetzen, starten. Den Rest macht das Plugin:
+
+- Geld, Hologramme, Dorfbewohner, Kisten, Menüs und Ihre Einstellungen bleiben. Die alte `config.yml` liegt in `backups/config`;
+- nichts Neues startet von selbst: markieren Sie zuerst die Maps;
+- einige Preise in `/shop` ändern sich: verzauberter goldener Apfel 90 → 20 Rubine, 16 goldene Äpfel 60 → 20 Rubine, auf Anarchie sind Äpfel, TNT und Windkugeln etwas billiger. Haben Sie einen eigenen Preis gesetzt, bleibt Ihrer;
+- die Kampfwaren auf Anarchie haben zwei Preise: Linksklick — Dollar, Rechtsklick — Rubine (oder umgekehrt). Beide ändern Sie in „Map-Shops“; um den zweiten zu entfernen, setzen Sie ihn auf 0;
+- der Knopf „PvP-Arena“ in den Menüs von Anarchie und Survival öffnet die Arena des Plugins. Solange es keine gibt, führt er wie früher `/warp pvp` aus. Gibt es auch diesen Befehl nicht, liest der Spieler, dass PvP noch nicht eingerichtet ist.
+
+| Was ist neu | | |
+|---|---|---|
+| **[PvP-Arenen](#pvp-arena)** | `/arena` | runde oder rechteckige Arena, unsichtbarer Zaun, eigene Regeln, Belohnung für einen Kill, Tafel und Top |
+| **[Duelle um einen Einsatz](#duels)** | `/duel` | ein Spieler fordert einen anderen heraus, der Sieger nimmt den Topf |
+| **[Kampfmodus](#combat-mode)** | `/pvp` | nach einem Schlag hilft kein Befehl zur Flucht, wer das Spiel verlässt, ist tot |
+| **[Airdrop](#airdrop)** | `/mapevents` | eine Kiste mit Sachen fällt vom Himmel, die Koordinaten stehen im Chat |
+| **[Geheimer Händler](#secret-trader)** | `/mapevents` | kommt für kurze Zeit mit seltenen Sachen |
+| **[Wettbewerbe](#contests)** | `/contest` | wer fängt mehr Fische, baut mehr ab, fällt mehr Holz |
+| **[Boss](#boss)** | `/mapevents` | alle kämpfen zusammen, die Belohnung wird nach Schaden geteilt |
+| **[Kurier](#courier)** | `/courier` | ein Paket für Geld austragen |
+| **[Kompass](#event-compass)** | `/ibe editor` | ein Pfeil zum Airdrop, zum geheimen Händler und zum Empfänger des Pakets; einzeln schaltbar. Admins bekommen einen Teleport-Knopf |
+| **[Kampfgegenstände](#battle-items)** | `/battleitems` | die Liste der Kampfgegenstände und ihre Rezepte |
+| **[Todestruhe](#death-chest)** | `/mapevents` | nach Zeitplan in einer PvP-Arena, wer zuerst da ist, nimmt sie |
+| **[Map-Shops mit der Maus](#server-shop)** | `/ibe editor` | Kategorien, Waren, Preise und Währungen von `/shop` jeder Map |
+| **[Eigene Sticker](#stickers)** | `/ibe editor` | eigene Pakete, eigene Wörter und 16 Farben |
+| **[Falle: ein Obsidianwürfel](#trap)** | `/trap` | das Rezept und wie man die Falle benutzt |
+| **[Volle Sicherung](#full-backup)** | `/ibe backup` | die ganze Datenbank und alle Dateien in einem Archiv |
+| **[Editor, Seite 2](#editor-page-2)** | `/ibe editor` | Saisonpass, Events, Erfolge, Clans, Casino und alles Neue |
+| **[Preise für die ersten drei](#boss-prizes)** | `/ibe editor` | Geld, Gegenstände und Befehle für Platz 1–3: Boss und Wettbewerbe |
+| **[Wörter in Befehlen](#command-words)** | `/ibe editor` | `%player%`, jeder Platzhalter und fertige Beispiele |
+| **[Jeder Knopf der Seite 2](EDITOR.de.md)** | `/ibe editor` | was er tut, der erste Wert, der Schlüssel in der Datei |
+| **[Jeder Befehl](#every-command)** | — | andere Namen, Unterbefehle, Rechte |
+
+<a id="work-maps"></a>
+### Zuerst die Karten markieren
+
+Jede neue Funktion läuft nur auf den Karten, die Sie ausgewählt haben. Ist keine Karte markiert, läuft sie nirgends, auch wenn die Funktion an ist.
+
+1. Schreiben Sie `/ibe editor` und drücken Sie unten „Nächste Seite“.
+2. Klicken Sie die Funktion an, zum Beispiel „Airdrop“.
+3. Drücken Sie „Wo es läuft“. Es öffnet sich eine Liste aller Karten Ihres Servers.
+4. Klicken Sie die Karten an, auf denen es laufen soll: Die markierten bekommen ein Häkchen. Fertig, neu laden muss man nichts.
+
+> [!IMPORTANT]
+> Eine Karte ist eine Gruppe aus `world-groups` in `config.yml`. Die normale Welt, der Nether und das Ende einer Anarchy samt ihrem Hub sind eine Karte. Fehlt eine Karte in der Liste, tragen Sie sie zuerst dort ein.
+>
+> Noch keine Kartengruppen (`world-groups: {}`, wie direkt nach der Installation)? Dann stehen die Welten selbst in der Liste. Markieren Sie Ihre normale Welt, zum Beispiel `world`: Nether und Ende kommen mit.
+
+Dasselbe in einer Datei:
+
+```yaml
+# plugins/IBEconomy/events/airdrop.yml
+maps: [anarchy, anarchy2]
+```
+
+**„Wo es läuft“ und „In welcher Welt (optional)“: der Unterschied**
+
+| Knopf | Was er zeigt | Was er tut |
+|---|---|---|
+| „Wo es läuft“ | Maps | **schaltet die Funktion ein**. Keine markiert — sie läuft nirgends |
+| „In welcher Welt (optional)“ | die echten Welten der markierten Maps: Hub, normale Welt, Nether, End | sagt nur, in welcher davon. Er schaltet nichts ein |
+
+Den zweiten Knopf haben Airdrop, Geheimhändler, Wettbewerbe und Kurier; man muss ihn nicht anfassen. Nichts markiert — Kiste und Händler erscheinen in der normalen Welt der Map, nicht im Hub. Einen Hub erkennt das Plugin am Wort `hub`, `lobby` oder `spawn` im Ordnernamen der Welt. Heißt Ihr Hub anders? Markieren Sie in „In welcher Welt (optional)“ die richtige Welt, dann kann nichts schiefgehen. Sind mehrere Welten markiert, wird jedes Mal eine zufällige genommen.
+
+**Beispiel.** Die Map „Anarchie“ besteht aus den Welten `anarchy_lobby`, `anarchy` und `anarchy_nether`. In „Wo es läuft“ markieren Sie „Anarchie“. Der Airdrop fällt in der Welt `anarchy`. Soll er auch im Nether fallen, markieren Sie in „In welcher Welt (optional)“ `anarchy` und `anarchy_nether`.
+
+<a id="editor-page-2"></a>
+### Editor, Seite 2
+
+Der Knopf „Nächste Seite“ unten in `/ibe editor`. In jedem Fenster gilt dasselbe: Ein Klick auf ein Symbol ändert den Wert, ein Rechtsklick macht eine Zahl kleiner, Shift + Klick — eigenen Wert schreiben. Vertan? Die Uhr oben macht alles rückgängig.
+
+Jeder Knopf dieser Seite, was zuerst eingestellt ist und wo es in der Datei steht: **[die ganze Liste](EDITOR.de.md)**.
+
+<p align="center"><a href="images/gallery/1.6.0-editor.png"><img src="images/gallery/1.6.0-editor.png" alt="Seite 2 des Editors, die Shops der Karten und die Einstellungen des Kuriers" width="800"></a><br><sub>Seite 2 des Editors, die Shops der Karten und die Einstellungen des Kuriers</sub></p>
+
+| Knopf | Was man ändert |
+|---|---|
+| Saisonpass | Stufen des Saisonpasses: Erfahrung, kostenlose und bezahlte Belohnungen |
+| Wirtschafts-Events | Tage und Stunden der Events, Geld-Multiplikatoren, Rabatte, Karten |
+| Erfolge | Ziele und Belohnungen, eigene sind möglich |
+| Sticker | Sticker im Chat und in der Tabliste: Pakete, Preise, eigene Zeichen |
+| Booster | Preis eines Boosters, wie stark er ist und wie viele Minuten |
+| Promocodes | Ihre Codes: Geld, Sachen, wie oft ein Code gilt |
+| Bezahlte Ankündigungen | Preis und Pause bezahlter Ansagen |
+| Schmied | Preise für Reparatur und Verzauberungen, was nicht verkauft wird |
+| Getränke | Getränke und Vapes: Effekte, Preis, Zeit |
+| Persönliches Lager | Seiten des Lagers und ihr Preis |
+| Casino | Einsätze und die Bilder der Spielautomaten |
+| Clans | Gründungspreis, Geld, Rollen, Stufen, Erfahrung, Aufgaben, Booster, Kriege, Basen |
+| Map-Shops | `/shop` jeder Map: Kategorien, Waren, Preise, Ausrüstung, Bücher, Tränke |
+| Airdrop · Geheimer Händler · Wettbewerbe · Boss · Kurier | Ereignisse der Karte: Zeitplan, Orte, Sachen und Preise. „Jetzt starten“ startet sofort, „Stoppen“ beendet |
+| PvP- und Duell-Arenen · Duelle um Einsatz · Kampfmodus | goldene Axt, neue Arena, Zaun, Dorfbewohner, Einsätze, Kampfregeln |
+| Kampfgegenstände | Rezepte, Zeit, Radius und Effekte, die Maps für alle Items und die Falle |
+| Todestruhe | in welchen Arenen, Zeitplan, Items und Chancen |
+
+Eine Neuheit ganz ein- oder ausschalten: `/ibe editor` → „Funktionen an / aus“. Dort stehen alle Funktionen des Plugins, auch die neuen.
+
+<a id="window-looks"></a>
+### Eigenes Aussehen der neuen Fenster
+
+Bei den Fenstern der Arena, der Duelle, der Ereignisse, des Airdrops, des geheimen Händlers, des Wettbewerbs, des Bosses und des Kuriers lassen sich der Titel und seine Farbe, das Glas am Rand (Rahmen), das Glas innen (Füllung) und die Texte auf dem Glas ändern.
+
+Mit der Maus: `/ibe editor` → „Menüs“ → das Fenster. Oder der Knopf „Aussehen des Fensters“ direkt in der Karte der Funktion.
+
+In der Datei ist es `game/windows.yml`. Ein leerer `title` bedeutet den fertigen Titel, den jeder Spieler in seiner Sprache sieht. Ein eigener Titel ist für alle gleich.
+
+---
+
+<a id="pvp-arena"></a>
+## 64. PvP-Arenen: `/arena` (1.6.0)
+
+Ein Ort, an dem jeder gegen jeden kämpft. Eine Arena hat eigene Regeln: Tötet Sie ein Spieler, fallen Ihre Sachen und gehören dem Sieger, die Level bleiben, und für einen Kill gibt es Geld. Bei Tod durch Boss, Mobs oder Sturz bleiben die Sachen immer. Aus Versehen kommt niemand hinein oder hinaus.
+
+<p align="center"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" alt="Eine PvP-Arena: der unsichtbare Zaun mit Kuppel, die Dorfbewohner für Ein- und Ausgang, die Anzeige und die Bestenliste" width="800"></a><br><sub>Eine PvP-Arena: der unsichtbare Zaun mit Kuppel, die Dorfbewohner für Ein- und Ausgang, die Anzeige und die Bestenliste</sub></p>
+
+**Was der Spieler sieht**
+
+1. Er klickt einen Dorfbewohner oder ein Hologramm an oder schreibt `/arena`. Das Fenster zeigt alle Arenen der Karte: wie viele Kämpfer drin sind, was mit den Sachen passiert, die Belohnung und die besten Kämpfer.
+2. Er klickt eine Arena an und erscheint an einer zufälligen Stelle darin. Die ersten 5 Sekunden ist er geschützt: Niemand kann ihn schlagen, und er kann auch niemanden schlagen.
+3. Rechts erscheint von selbst eine Tafel: Kämpfer, Kills, Tode, Serie, Verdienst, Platz im Top.
+4. Stirbt er, steht er sofort draußen. Hat ihn ein Spieler getötet, liegen die Sachen in der Arena und jeder dort kann sie nehmen. Er kann wieder hinein.
+5. Zum Verlassen klickt er den Dorfbewohner am Ausgang an oder schreibt `/arena leave` und ist sofort draußen. Die Arena selbst wirft niemanden hinaus. Während eines Kampfes geht das nicht. Wer im Kampf das Spiel verlässt, ist tot.
+
+Es gibt zwei Arten von Arenen. **PvP-Arena** — alle gegen alle, freier Eintritt. **Duell-Arena** — nur zwei sind drin, andere kommen nicht hinein; sie ist für [`/duel`](#duels). Beide kann man einzäunen.
+
+Der Knopf „PvP-Arena“ im Menü einer Map öffnet dasselbe Fenster wie `/arena`. Gibt es noch keine Arena, führt er `/warp pvp` aus, falls Sie so einen Warp haben. Wenn nicht, sieht der Spieler, dass PvP noch nicht eingerichtet ist.
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#arenas).
+
+<a id="arena-make"></a>
+### Eine Arena in einer Minute
+
+1. Bauen Sie einen Kampfplatz oder nehmen Sie einen fertigen. Stellen Sie sich dorthin.
+2. `/ibe editor` → „Nächste Seite“ → „PvP- und Duell-Arenen“ → „Goldene Axt nehmen“. Das ist die goldene Axt des Plugins, eine gewöhnliche goldene Axt geht nicht.
+3. Runde Arena: Linksklick auf den Block in der Mitte, Rechtsklick auf einen Block am Rand. Rechteckige: zwei gegenüberliegende Ecken.
+4. Gehen Sie zurück in dasselbe Fenster, drücken Sie „Neue PvP-Arena“ oder „Neue Duell-Arena“ und wählen Sie die Form. Die WorldGuard-Region legt das Plugin selbst an, die Karte wird von selbst markiert.
+5. Öffnen Sie die Arena in der Liste und drücken Sie „Arena einzäunen“. Das Plugin setzt unsichtbare Blöcke entlang der Grenze und oben — nur wo Luft ist, Ihre Wände bleiben unberührt. Derselbe Knopf entfernt den Zaun.
+6. „Dorfbewohner aufstellen“ → „Dorfbewohner: Eingang“: Stellen Sie sich draußen dorthin, wo der Eingang sein soll, und klicken Sie. Danach „Dorfbewohner: Ausgang“ — der kommt nach innen, nah an den Rand.
+7. Gehen Sie selbst hinein und prüfen Sie. Die Belohnung für einen Kill ändert man in der Karte der Arena.
+
+<p align="center"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" alt="Arenen im Editor: die Liste, die Knöpfe einer PvP-Arena und einer Duell-Arena" width="800"></a><br><sub>Arenen im Editor: die Liste, die Knöpfe einer PvP-Arena und einer Duell-Arena</sub></p>
+
+> [!TIP]
+> Es gibt schon eine WorldGuard-Region mit einer alten Arena? Markieren Sie mit der Axt denselben Platz und legen Sie eine Arena des Plugins an. Ihre Region hat Priorität 15 und gewinnt gegen die alte. Hat die alte eine höhere, erhöhen Sie „Priorität der WorldGuard-Region“ in der Karte.
+
+Höhe: Die Arena nimmt alles zwischen den zwei markierten Blöcken und etwas Platz darüber. Springen Spieler höher, klicken Sie den zweiten Punkt weiter oben.
+
+WorldGuard ist nicht Pflicht: Ohne es schützt das Plugin die Blöcke der Arena selbst.
+
+<a id="arena-settings"></a>
+### Alle Knöpfe einer Arena
+
+Ein Klick auf eine Arena in der Liste öffnet ihre Karte. Ändern kann man jederzeit, auch während drinnen gekämpft wird.
+
+| Knopf | Was er tut |
+|---|---|
+| Dorthin teleportieren · Grenze zeigen | bringt Sie in die Mitte; zeigt die Grenze 15 Sekunden mit Partikeln, nur Sie sehen sie |
+| Arena einzäunen | unsichtbare Blöcke ringsum und oben, ein zweiter Klick entfernt nur diese |
+| Dach des Zauns · Höhe der Kuppel | ein flaches Dach liegt auf Höhe der Wände. Eine Kuppel beginnt oben an den Wänden und steigt sanft zur Mitte: Wände bis 85, Kuppelhöhe 16 — in der Mitte 101. 0 — die Höhe wird berechnet. Ein fertiger Zaun wird in wenigen Sekunden von selbst umgebaut |
+| Ort neu markieren | neue Punkte der goldenen Axt für eine fertige Arena; den alten Zaun vorher entfernen |
+| Wohin beim Verlassen | wohin der Spieler nach Verlassen und Tod kommt: dorthin, wo Sie stehen, oder dorthin, woher er kam |
+| Wo man erscheint | an einer zufälligen Stelle oder an Punkten, die Sie markiert haben |
+| Schutz nach Eintritt, Sekunden | wie viele Sekunden ein Neuer in der Arena nicht geschlagen wird; 0 — kein Schutz |
+| Items bleiben nach dem Tod · Level bleiben nach dem Tod | `keep-items`: aus — die Sachen bekommt, wer getötet hat, an — sie bleiben immer; `keep-levels`: dasselbe für Level |
+| Eintrittspreis | 0 — kostenlos; das Geld geht in die Staatskasse |
+| Was erlaubt ist | Perlen, Äpfel, Tränke, Getränke, Totems, Schilde, Bögen, Kristalle, Dreizacke, Streitkolben, Angeln. Chorusfrüchte, Elytren und Fliegen sind zuerst verboten |
+| Weitere verbotene Items | beliebige Gegenstände, zum Beispiel `NETHERITE_*` oder `FIREWORK_ROCKET` |
+| Verbotene Befehle in der Arena | gehen in der Arena auch ohne Kampf nicht: Zuhause (`sethome`), Freunde rufen (`tpa`, `tpahere`), `back`, `fly`, `god`, `heal`, `feed`, Reparatur. Die Liste ist änderbar; `sethome` sperrt auch `/cmi sethome`. In den allgemeinen Arena-Einstellungen |
+| Nur durch den Eingang | zu Fuß kommt niemand hinein, nur über den Eingang |
+| `reward` | Belohnung für einen Kill: Geld, andere Währung, Sachen, Befehle |
+| Gleiches Opfer zählt, mal pro Tag · Spieler einer IP zählen | Schutz vor Schummeln: Dasselbe Opfer zählt 10-mal am Tag, Spieler von einer Adresse zählen gar nicht |
+
+<a id="arena-help"></a>
+**Wenn etwas nicht stimmt**
+
+| Was Sie sehen | Was zu tun ist |
+|---|---|
+| Man sieht nicht, ob ein Zaun da ist | Arena öffnen → **Grenze zeigen**. Oder `/gamemode creative`, eine Barriere (`/minecraft:give @s barrier`) in die Haupthand nehmen und näher herangehen: Die unsichtbaren Blöcke werden angezeigt |
+| Spieler kommen oben heraus | Klicken Sie auf **Arena einzäunen**. Dort ist auch der Knopf **Dach des Zauns**: flach oder Kuppel. Ist die Arena zu niedrig? Markieren Sie sie neu, den zweiten Punkt höher |
+| Spieler können einander nicht schlagen | Die ersten 5 Sekunden nach dem Betreten sind geschützt. Solange der Boss lebt, kämpfen alle nur gegen ihn: `no-pvp` in den allgemeinen Einstellungen des Bosses |
+| Boss oder Todeskiste kommt nicht | Beide kommen nur in PvP-Arenen, nicht in Duell-Arenen. Prüfen Sie, welche Arenen markiert sind, und die Schwierigkeit der Welt: Auf „Friedlich“ gibt es keine Mobs |
+
+<a id="arena-board"></a>
+### Die Tafel der Arena und TAB
+
+Die Tafel erscheint beim Betreten und verschwindet beim Verlassen: Die frühere kommt von selbst zurück. Haben Sie TAB, macht es für diese Zeit unserer Tafel Platz. Einstellen muss man nichts.
+
+Zeilen, Titel und ein eigenes Aussehen fürs Duell ändert man in „PvP- und Duell-Arenen“ → „Allgemeine Einstellungen“ oder in der Datei. Unten steht die Adresse aus `server-site`.
+
+```yaml
+# plugins/IBEconomy/pvp/arenas.yml
+board:
+  enabled: true
+  mode: own            # own · off
+```
+
+Soll TAB die Tafel zeichnen? Setzen Sie `mode: off` und fügen Sie in TAB zwei Tafeln hinzu. Sie müssen ÜBER der gewöhnlichen stehen: TAB zeigt die erste, die passt.
+
+```yaml
+# plugins/TAB/config.yml  →  scoreboard: scoreboards:
+    ibeco-duel:
+      display-condition: "%ibeco_duel%=true"
+      title: "&b&lDUEL"
+      lines:
+        - "&7Rival: &f%ibeco_duel_enemy%"
+        - "&7Health: &c%ibeco_duel_enemy_health% ❤"
+        - "&7Stake: &6%ibeco_duel_stake%"
+        - "&7Time: &e%ibeco_duel_time%"
+    ibeco-arena:
+      display-condition: "%ibeco_arena%!="
+      title: "&c&lARENA"
+      lines:
+        - "%ibeco_arena_name%"
+        - "&7Fighters: &f%ibeco_arena_fighters%"
+        - "&7Kills: &a%ibeco_arena_kills% &7Deaths: &c%ibeco_arena_deaths%"
+        - "&7Streak: &e%ibeco_arena_streak%"
+        - "&7Earned: &6%ibeco_arena_earned%"
+        - "%ibeco_arena_combat%"
+        - "&7Your place: &e#%ibeco_arena_place%"
+        - "&7Leader: &f%ibeco_arena_leader% &7(%ibeco_arena_leader_kills%)"
+```
+
+Diese Platzhalter gehen in jedem Plugin mit PlaceholderAPI: im Chat, in der Tabliste, in Hologrammen. Außerhalb der Arena sind sie leer.
+
+<a id="arena-tops"></a>
+### Top, Hologramme und Statuen
+
+Kills in der Arena zählen im allgemeinen Kill-Top (`/tops kills`) und im eigenen Top der Arena (`/tops arena`). Es gibt Tops für Tag, Woche, Wipe und die ganze Zeit.
+
+```
+/arena top                         # die besten Kämpfer: ein Klick wechselt den Zeitraum
+/ibholo create a1 arena-top        # Hologramm des Tops, blättert die Seiten
+/ibholo create a2 arena-top-week   # nur für die Woche; es gibt auch arena-top-day und arena-top-all
+/ibholo create a3 arena-enter      # Hologramm als Eingang: ein Klick öffnet die Arenen
+/ibstatue podium arena top:arena   # Podest der drei besten Kämpfer
+/ibholo create a4 duels-top
+/ibstatue podium duels top:duels
+```
+
+All das geht auch mit der Maus: `/ibe editor` → „Hologramm oder Knopf aufstellen“, „Händler aufstellen“, „Top-Statuen aufstellen“. Jeden Text ändern Sie später wie gewohnt: Shift + Rechtsklick darauf. Sie haben von einer alten Version aktualisiert und wollen den Arena-Reiter in `/tops`? Schreiben Sie `arena` in `kinds` in der Datei `game/tops.yml`.
+
+**Wenn etwas nicht stimmt**
+
+| Was man sieht | Was tun |
+|---|---|
+| `/arena` schreibt „Das ist noch auf keiner Karte geöffnet.“ | Karte markieren: „PvP- und Duell-Arenen“ → „Allgemeine Einstellungen“ → „Wo es läuft“ |
+| Spieler können sich nicht schlagen | In `server.properties` muss `pvp=true` stehen. Suchen Sie eine andere WorldGuard-Region mit höherer Priorität und `pvp deny`. Mitglieder eines Clans schlagen sich nicht, wenn es im Clan so eingestellt ist |
+| Ein Kill zählte nicht | Dasselbe Opfer mehr als 10-mal am Tag oder Spieler von einer Adresse: Der Chat sagt es |
+| Jemand ging durch den Zaun | Die Arena wurde nach dem Zaun geändert. Zaun entfernen und neu setzen |
+| Die Tafel flackert | Zwei Plugins zeichnen sie zugleich. Lassen Sie eines: `mode: own` oder die Zeilen in TAB |
+
+---
+
+<a id="duels"></a>
+## 65. Duelle um einen Einsatz: `/duel` (1.6.0)
+
+Ein Spieler fordert einen anderen heraus und nennt den Einsatz. Beide stimmen zu, das Geld wird beiden abgezogen, der Sieger nimmt den Topf.
+
+<p align="center"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" alt="Duelle: eine Arena unter einer Kuppel, der Dorfbewohner, der Kampfbeginn, die Anzeige und das Fenster" width="800"></a><br><sub>Duelle: eine Arena unter einer Kuppel, der Dorfbewohner, der Kampfbeginn, die Anzeige und das Fenster</sub></p>
+
+Anders überlegt? Solange niemand getroffen hat, sagt der „Ausgang“-Dorfbewohner in der Arena oder `/arena leave` das Duell ab: nach 5 Sekunden (`leave-seconds`) bekommen beide den Einsatz zurück, bewegen ist erlaubt. Nach dem ersten Treffer geht das nicht mehr. Arena und Anzeige allein ansehen: `/duel test` oder das Fernrohr in der Karte der Arena.
+
+Wie lange ein Duell dauert, steht in `max-minutes`: anfangs 5, `0` heißt bis zum Sieg, so steht es auch in der Anzeige. Trifft `idle-minutes` Minuten (2) lang niemand, ist es ein Unentschieden: Einsätze zurück, die Arena ist frei. 30 Sekunden vorher kommt eine Warnung. Beides in `/ibe editor` → Seite 2 → «Duelle um Einsatz».
+
+**So läuft es**
+
+1. `/duel` öffnet ein Fenster: unten der Einsatz, oben die Köpfe der Spieler. Ein Klick auf einen Kopf ist die Herausforderung. Schneller: `/duel Steve 5000`.
+2. Der Gegner sieht im Chat die Knöpfe „annehmen“ und „ablehnen“. Er hat 60 Sekunden. Es geht auch per Befehl: `/duel accept` oder `/duel deny`.
+3. Beide kommen in die Duell-Arena, 5 Sekunden Countdown — und der Kampf beginnt.
+4. Der Sieger bekommt den Topf, beide kommen dorthin zurück, wo sie standen.
+
+| Wie es endete | Was mit den Einsätzen passiert |
+|---|---|
+| Ein Duellant hat den Gegner selbst getötet | Er bekommt den ganzen Topf minus 5 % für die Staatskasse |
+| In der Arena sind andere Spieler | Sie können die Duellanten nicht verletzen und die Duellanten sie nicht: weder mit Schwert noch Pfeil, Trank oder Kristall. Untereinander kämpfen die anderen wie sonst |
+| Die Zeit ist um (5 Minuten) | Unentschieden, beide Einsätze kommen zurück |
+| Ein Spieler hat das Spiel verlassen | Er hat verloren, der Gegner bekommt den Topf |
+| Kick oder Neustart des Servers | Beide Einsätze kommen zurück |
+
+**Einschalten**
+
+1. Machen Sie eine Arena: „PvP- und Duell-Arenen“ → „Neue Duell-Arena“ — [Schritt für Schritt](#arena-make). Machen Sie zwei, wenn es viele Duelle gibt: In einer Arena kämpft ein Paar.
+2. „Duelle um Einsatz“ → „Wo es läuft“ → Karte markieren.
+3. Dorfbewohner aufstellen: „Dorfbewohner: Duelle“. Nicht nötig, `/duel` geht auch so.
+
+Gibt es keine Duell-Arena, kämpft das Paar in einer gewöhnlichen PvP-Arena unter den anderen. Wenn Sie das nicht wollen, schalten Sie „Keine Duell-Arena — in normaler kämpfen“ aus. Die Sachen des Verlierers fallen: Der Sieger hat 10 Sekunden (`return-seconds`) zum Einsammeln, dann geht es zurück; früher über den „Ausgang“-Dorfbewohner oder `/arena leave`. Damit nichts fällt, schalten Sie bei der Arena „Items bleiben nach dem Tod“ ein.
+
+```yaml
+# plugins/IBEconomy/pvp/duels.yml
+maps: [anarchy]
+currency: ""            # leer — Geld der Karte, auch rubies geht
+min-stake: 0
+max-stake: 100000
+tax-percent: 5          # wie viel in die Staatskasse geht
+accept-seconds: 60
+start-seconds: 5
+max-minutes: 5
+on-common-arena: true   # keine Duell-Arena — in einer gewöhnlichen
+allow-same-ip: false
+protect: true           # Fremde verletzen Duellanten nicht; false — doch, und bei einem Kill kommen die Einsätze zurück
+```
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#duels).
+
+---
+
+<a id="combat-mode"></a>
+## 66. Kampfmodus: `/pvp` (1.6.0)
+
+Wird ein Spieler geschlagen, beginnt für beide ein Kampf von 15 Sekunden. So lange hilft kein Befehl zur Flucht, und wer das Spiel verlässt, stirbt und verliert seine Sachen. Jeder neue Schlag startet die Zeit neu.
+
+**Was im Kampf passiert**
+
+- Befehle gehen nicht, außer Nachrichten: `/msg`, `/r`, `/tell`, `/w`, `/pm`. Eigene fügen Sie in „Erlaubte Befehle“ hinzu.
+- Auch Teleports des Plugins (Spawn, Hub, Zuhause, Clan-Basen, Läden) warten auf das Ende des Kampfes.
+- Fliegen wird ausgeschaltet. Über der Leiste läuft die Zeit, oben steht die Gesundheit des Gegners.
+- Nach einem Kill endet der Kampf sofort, wenn Sie mit niemand anderem gekämpft haben.
+- Ein Kick und ein Neustart des Servers gelten nicht als Flucht: Der Spieler stirbt nicht.
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#combat).
+
+<a id="replace-deluxecombat"></a>
+### DeluxeCombat ersetzen
+
+Solange DeluxeCombat, CombatLogX, PvPManager oder ein ähnliches Plugin auf dem Server ist, schweigt unser Kampfmodus und fasst nichts an. Die beiden stören sich nicht.
+
+1. Server ausschalten und die Datei DeluxeCombat aus `plugins` nehmen. Der Ordner mit den Einstellungen darf bleiben.
+2. Server einschalten. `/ibe editor` → „Nächste Seite“ → „Kampfmodus“ → „Wo es läuft“ → Karten markieren, auf denen PvP erlaubt ist.
+3. Rufen Sie einen zweiten Spieler und schlagen Sie ihn: Über der Leiste muss die Zeit laufen. Versuchen Sie `/spawn` — es geht nicht. Prüfen Sie als gewöhnlicher Spieler, beim Admin gehen Befehle im Kampf.
+4. Verlassen Sie das Spiel im Kampf und kommen Sie zurück: Sie sind tot, die Sachen liegen an der Stelle.
+
+In den PvP-Arenen des Plugins läuft der Kampfmodus immer, auch wenn keine Karte markiert ist.
+
+### Einstellungen
+
+| Einstellung | Was es ist |
+|---|---|
+| `seconds` | wie viele Sekunden ein Kampf dauert |
+| `block-commands` · `allowed-commands` | Befehle verbieten; welche erlaubt sind |
+| `no-flight` · `no-elytra` | Fliegen ausschalten; Elytren verbieten |
+| `action-bar` · `health-bar` | Zeit über der Leiste; Gesundheit des Gegners oben |
+| `quit-is-death` | im Kampf gegangen — tot |
+| `kill-messages` · `messages` | eigene Kill-Nachrichten: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
+| `newbie-minutes` | ein Neuling wird die ersten 30 Minuten seiner Spielzeit nicht geschlagen; er hebt den Schutz mit `/pvp on` auf; 0 — aus |
+| `cooldowns` | Pause zwischen verzauberten Äpfeln 20 Sekunden, zwischen goldenen keine |
+| `toggle.enabled` | ein Spieler schaltet PvP für sich mit `/pvp off` aus. Aus, nötig ist auch das Recht `ibeconomy.pvp.toggle` |
+| `enchanted-apple-recipe` | Rezept des verzauberten goldenen Apfels: ein Apfel und 8 Goldblöcke. Im Spiel gibt es das nicht, darum ist es zuerst aus |
+
+`/pvp` ohne Wörter zeigt dem Spieler, ob er im Kampf ist und wie viel Neulingsschutz bleibt.
+
+<a id="trap"></a>
+### Falle: ein Obsidianwürfel: `/trap` (1.6.0)
+
+Ein Item für Kämpfe. Rechtsklick, und um den Spieler wächst ein geschlossener Obsidianwürfel: Wände, Dach und Boden. Er steht 10 Sekunden, niemand kann ihn abbauen, sprengen oder verschieben. Danach verschwindet er und jeder Block ist wieder da, auch wenn der Server inzwischen abgestürzt ist. Jede Nutzung verbraucht eine Falle, die nächste geht nach 30 Sekunden.
+
+**So wird sie hergestellt:** in der Mitte ein Netheritplattenstück, darüber und darunter Diamantblöcke, links und rechts Enderperlen, Obsidian in den vier Ecken. Spieler sehen das Rezept mit `/trap`.
+
+```text
+[obsidian]     [diamond block]    [obsidian]
+[ender pearl]  [netherite scrap]  [ender pearl]
+[obsidian]     [diamond block]    [obsidian]
+```
+
+1. Einschalten: `/ibe editor` → Seite 2 → «Kampfgegenstände» → «Allgemeine Einstellungen» → «Wo es läuft» → Map markieren. Auf anderen Maps kann man sie weder herstellen noch kaufen noch benutzen.
+2. Es gibt sie auch im Spendenshop der markierten Maps für 50 Rubine. Den Preis ändern Sie in `/ibe editor` → Menüs → Spendenshop. Selbst vergeben: `/trap give Steve 4`.
+3. Eigenes Rezept: «Kampfgegenstände» → «Falle» → «Rezept». Klicken Sie ein Feld an, dann ein Item im Inventar. Dort stehen auch Dauer, Abklingzeit, Größe und Block des Würfels.
+
+In Privaten der Spieler funktioniert sie, danach ist alles wie vorher. In PvP-Arenen und Duellen geht sie auch, mit etwas Abstand zur Wand. Nicht dort, wo eine WorldGuard-Region Kämpfe verbietet (Spawn). Kisten, Betten und Türen bleiben unberührt.
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#trap).
+
+<a id="battle-items"></a>
+### Kampfgegenstände: `/battleitems` (1.6.0)
+
+Man bekommt sie nur auf drei Wegen: herstellen, im Spendenshop für Rubine kaufen oder bei Spielern in der Auktion kaufen. Im `/shop`, am Markt und in Airdrops gibt es sie nicht. Untereinander verkaufen Spieler sie nur in der Auktion; der Ankäufer (`/sell`, `/buyer`) nimmt sie nie. Die Einstellung heißt «Verkauf nur in der Auktion». Spieler finden die Rezepte auch ohne diesen Befehl: `/ibmenu` → «Kampfgegenstände: Rezepte».
+
+<p align="center"><a href="images/gallery/1.6.0-battle-items.png"><img src="images/gallery/1.6.0-battle-items.png" alt="Kampfgegenstände: das Hologramm, das Fenster, die Falle und ihr Rezept, der Spendenshop" width="800"></a><br><sub>Kampfgegenstände: das Hologramm, das Fenster, die Falle und ihr Rezept, der Spendenshop</sub></p>
+
+| Gegenstand | Wirkung | Ecken | Oben und unten | Links und rechts | Mitte | Rubine |
+|---|---|---|---|---|---|---|
+| Desorientierung | Gegner im Umkreis von 10 Blöcken bekommen Blindheit, Übelkeit und Schwäche | amethyst shard | fermented spider eye | diamond | ender eye | 40 |
+| Enthüllender Staub | Gegner im Umkreis von 15 Blöcken verlieren die Unsichtbarkeit und sind 15 s durch Wände zu sehen | glowstone dust | gold block | diamond | sugar | 30 |
+| Göttliche Aura | nimmt Ihnen und Clanmitgliedern im Umkreis von 5 Blöcken schlechte Effekte, gibt Regeneration, Resistenz und Tempo | gold block | ghast tear | diamond | phantom membrane | 60 |
+| Feuertornado | Gegner im Umkreis von 8 Blöcken brennen 8 s, Blöcke brennen nicht | blaze rod | magma cream | diamond | fire charge | 40 |
+| Frostschneeball | werfen: Gegner im Umkreis von 3 Blöcken um den Aufprall stehen 3 s still | blue ice | diamond | packed ice | snowball | 45 |
+| Talisman der Kraft | +2 Schaden, −4 Leben | diamond block | netherite ingot | blaze rod | totem of undying | 400 |
+| Talisman des Titanen | +3 Rüstung, +2 Rüstungshärte, −10% Tempo | obsidian | netherite ingot | diamond block | totem of undying | 450 |
+| Talisman des Windes | −2 Rüstung, +15% Tempo | phantom membrane | netherite ingot | rabbit foot | totem of undying | 350 |
+| Sphäre des Lebens | −1 Schaden, +4 Leben | gold block | enchanted golden apple | diamond block | heart of the sea | 500 |
+| Sphäre der Wut | +3 Schaden, −3 Rüstung, +10% Angriffstempo | blaze rod | wither skeleton skull | netherite ingot | heart of the sea | 600 |
+| Sphäre des Abgrunds | +2 Schaden, +2 Leben, +2 Rüstung, −15% Angriffstempo | echo shard | nether star | netherite ingot | heart of the sea | 900 |
+
+Talismane und Sphären hält man in der linken Hand (Taste F), sie wirken, solange sie dort sind; immer nur einer.
+
+1. Einschalten: `/ibe editor` → Seite 2 → «Kampfgegenstände» → «Allgemeine Einstellungen» → «Wo es läuft» → Map markieren. Die Falle funktioniert dort auch.
+2. Jeder Gegenstand öffnet sich dort einzeln: Rezept Feld für Feld, Zeit, Radius, Effekte, was ein Talisman gibt. Änderungen wirken auch auf schon verteilte. «Hinzufügen» macht einen neuen Talisman. Preise: `/ibe editor` → Menüs → Spendenshop → battle.
+
+Clanmitgliedern, geschützten Neulingen und Leuten in einem fremden Duell schaden sie nicht. In PvP-Arenen und Duellen gehen die Gegenstände und die Falle sofort, auch wenn die Arena auf einer anderen Map steht; zum Verbieten «Kampfgegenstände» in der Karte der Arena ausschalten. Am Spawn mit `pvp: deny` gehen sie nicht.
+
+**So benutzt man sie**
+
+| In der Hand | Was drücken |
+|---|---|
+| Desorientierung, Enthüllender Staub, Göttliche Aura, Feuertornado | Rechtsklick — wirkt sofort um Sie herum |
+| Frostschneeball | Rechtsklick — werfen |
+| Talismane und Sphären | nichts: in die linke Hand legen (Taste F), dort wirken sie |
+| Falle | Rechtsklick — der Würfel wächst um Sie und alle in der Nähe |
+
+**Wenn ein Item fehlt oder nicht wirkt**
+
+| Was Sie sehen | Was zu tun ist |
+|---|---|
+| Kein Knopf „Kampfgegenstände“ im Spendenshop | Die Map ist nicht markiert: „Kampfgegenstände“ → „Allgemeine Einstellungen“ → „Wo es läuft“. Prüfen Sie es auf der Map selbst: Der gemeinsame Hub hat keinen eigenen Spendenshop |
+| Der Knopf ist da, aber ein Item fehlt | Es ist aus: öffnen Sie es in „Kampfgegenstände“ und schalten Sie es ein |
+| Ein Item lässt sich nicht herstellen | Sie sind auf einer anderen Map, oder das Rezept ist in seiner Karte aus |
+| „Hier darf nicht gekämpft werden“ | Eine WorldGuard-Region mit `pvp: deny`, meist der Spawn. Erlauben: „Allgemeine Einstellungen“ → wo Kampf verboten ist |
+
+Die Falle steht dort als Erste in der Liste. Die Maps markieren Sie einmal für alle Items und die Falle zusammen. Der Knopf „Eins für dich nehmen“ in der Karte gibt Ihnen ein Item zum Testen.
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#battle).
+
+---
+
+<a id="airdrop"></a>
+## 67. Ereignisse: Airdrop (1.6.0)
+
+Alle zwei Stunden fällt eine Kiste mit Sachen vom Himmel. Es gibt acht Arten: den normalen „Airdrop“, „Kampf-Airdrop“, „Schatz-Airdrop“, „Magischer Airdrop“ und den seltenen „Legendärer Airdrop“. Dazu die mystische Truhe in drei Stufen: normal, reich und Elite. Jede hat ihre eigene Kiste und eigene Items, und nie fällt zweimal hintereinander dieselbe. Der Chat nennt die Koordinaten, über der Kiste stehen ein Strahl und ein Timer. Nach 5 Minuten öffnet sie sich, und die Sachen nimmt, wer zuerst da ist. Danach verschwindet die Kiste, und der Platz ist wie vorher.
+
+<p align="center"><a href="images/gallery/1.6.0-airdrop-trader.png"><img src="images/gallery/1.6.0-airdrop-trader.png" alt="Ein offener Airdrop und sein Inhalt, der geheime Händler und seine Waren" width="700"></a><br><sub>Ein offener Airdrop und sein Inhalt, der geheime Händler und seine Waren</sub></p>
+
+Die Kiste fällt nicht ins Wasser, nicht in ein fremdes Privat und nicht in eine Region.
+
+**In einer Minute einschalten**
+
+1. `/ibe editor` → „Nächste Seite“ → „Airdrop“ → „Wo es läuft“ → Karte markieren.
+2. Klicken Sie auf eine Art und legen Sie Items hinein: Ein Klick auf ein Item im eigenen Inventar setzt es mit Verzauberungen und Namen auf die Liste. Jedes Item hat seine Chance, und in der Kiste liegen immer mindestens fünf verschiedene. Dort ändern Sie auch Namen, Kistenblock und Häufigkeit; Arten lassen sich hinzufügen, kopieren und löschen. Eine bestimmte starten: `/mapevents start airdrop anarchy war`.
+3. Drücken Sie „Jetzt starten“, um ihn gleich zu sehen. „Stoppen“ entfernt ihn.
+4. Danach kommt er von selbst. Das Fenster `/mapevents` zeigt den Spielern, was läuft und wann das Nächste kommt.
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#airdrop).
+
+<a id="event-schedule"></a>
+### Der Zeitplan: gleich für Airdrop, Händler, Wettbewerbe und Boss
+
+Jedes Ereignis hat seine Einstellungen, aber sie sind gleich aufgebaut:
+
+<p align="center"><a href="images/gallery/1.6.0-events.png"><img src="images/gallery/1.6.0-events.png" alt="Events: das Hologramm der Karte, die Einstellungen von Airdrop, Wettbewerben und geheimem Händler, die Wettbewerbsleiste" width="800"></a><br><sub>Events: das Hologramm der Karte, die Einstellungen von Airdrop, Wettbewerben und geheimem Händler, die Wettbewerbsleiste</sub></p>
+
+| Einstellung | Was es ist |
+|---|---|
+| `schedule` | von selbst kommen; `false` — nur per Admin-Knopf und Befehl |
+| `every-minutes` · `spread-minutes` | alle wie viele Minuten und wie viel zufällig dazukommt, damit niemand die Zeit errät |
+| `min-players` | wie viele Spieler auf der Karte sein müssen; sind es weniger, wartet das Ereignis |
+| `days` · `from` · `to` | Wochentage und Stunden nach Serverzeit; leer — jeden Tag |
+| `worlds` | in welchen Welten der Karte (Ordnernamen); leer — bei Airdrop und Händler die normale Welt, bei Wettbewerben alle Welten der Karte |
+
+```
+/mapevents                              # Fenster der Ereignisse der Karte
+/mapevents start airdrop anarchy        # jetzt auf dieser Karte starten
+/mapevents stop airdrop anarchy         # stoppen
+/ibholo create e1 map-events            # Hologramm mit allen Ereignissen
+/ibholo create e2 airdrop               # Hologramm nur über den Airdrop
+/ibtrader create e3 event-keeper        # Dorfbewohner, der das Fenster der Ereignisse öffnet
+```
+
+**Welcher Dorfbewohner?** Airdrop, Geheimhändler, Wettbewerbe, Boss und Todestruhe haben **einen gemeinsamen** — „Dorfbewohner: Ereignisse“. Der Knopf steht in den Einstellungen jedes Events, setzt aber immer denselben Dorfbewohner, einer pro Map reicht also. Er zeigt die Events, die auf dieser Map an sind: was gerade läuft und wann das nächste kommt. Airdrop, Händler und Kiste selbst erscheinen ohne Dorfbewohner. Eigene haben nur die Arena (Eingang und Ausgang), Duelle und der Kurier.
+
+| Was Sie sehen | Was zu tun ist |
+|---|---|
+| Im Fenster fehlen Events | Sie sind auf dieser Map nicht markiert: Event öffnen → „Wo es läuft“. Boss und Todestruhe werden über Arenen eingeschaltet, nicht über Maps |
+| Ein Event kommt nicht von selbst | Zu wenige Spieler (`min-players`), falsche Uhrzeit oder `schedule: false`. Sofort testen: „Jetzt starten“ |
+| Die Kiste fiel zu weit weg | `max-distance` verkleinern oder `open-after-seconds` erhöhen, damit die Spieler hinkommen |
+| Der Airdrop fiel im Hub | In „In welcher Welt (optional)“ die normale Welt der Map markieren |
+
+<a id="event-compass"></a>
+### Kompass und Teleport für Admins
+
+**Der Kompass** ist eine Leiste oben am Bildschirm: ein Pfeil zum Ort, die Meter und die Zeit. Der Pfeil bewegt sich, wenn sich der Spieler dreht. Er wird für jede Funktion einzeln ein- und ausgeschaltet:
+
+| Funktion | Anfangs | Was sich ändert |
+|---|---|---|
+| Airdrop | aus | an — alle auf der Karte sehen den Weg zur Kiste, auch bei `tell-place: false` |
+| Geheimer Händler | aus | an — niemand muss ihn mehr nach dem Hinweis suchen, der Pfeil führt direkt zu ihm |
+| Kurier | an | aus — statt der Leiste bekommt der Spieler die Koordinaten des Empfängers in den Chat |
+
+**So schalten Sie um:** `/ibe editor` → nächste Seite → Airdrop (allgemeine Einstellungen), geheimer Händler (Einstellungen) oder Kurier → **„Kompass oben am Bildschirm“**. Ein Klick — an, noch ein Klick — aus. Es wirkt sofort, auch wenn die Kiste schon gefallen ist. Daneben steht die Farbe der Leiste.
+
+```yaml
+# plugins/IBEconomy/events/airdrop.yml · secret-trader.yml · courier.yml
+compass: true
+bar-color: YELLOW
+admin-teleport: true
+```
+
+**Teleport für Admins.** Wenn ein Airdrop fällt, der geheime Händler kommt oder der Empfänger eines Pakets erscheint, bekommen Admins eine Zeile im Chat mit dem Knopf **`[Teleportieren]`**. Spieler sehen ihn nicht.
+
+<p align="center"><a href="images/gallery/1.6.0-teleport.png"><img src="images/gallery/1.6.0-teleport.png" alt="Der Teleport-Knopf, den nur Admins sehen" width="560"></a><br><sub>Der Teleport-Knopf, den nur Admins sehen</sub></p>
+
+- Er setzt Sie auf sicheren Boden, etwa 10 Blöcke entfernt, mit Blick auf den Ort. So wird das Paket nicht von selbst abgegeben, und Sie können sich umsehen, prüfen oder ein Bild machen.
+- Tragen Sie selbst ein Paket, geht es durch diesen Knopf nicht verloren. Durch einen gewöhnlichen Teleport schon.
+- Dasselbe per Befehl: `/mapevents tp airdrop anarchy`, `/mapevents tp trader anarchy`, `/mapevents tp courier Steve`.
+- Zu viele Zeilen im Chat? Schalten Sie **„Teleport-Knopf für Admins“** in denselben Einstellungen aus, für jede Funktion einzeln.
+- Das Recht ist `ibeconomy.mapevents.admin`; Operatoren haben es.
+- Für den Boss und die Todeskiste gibt es diesen Knopf nicht: Sie sind immer in der Arena.
+
+### Einstellungen des Airdrops
+
+| Einstellung | Was es ist |
+|---|---|
+| `min-distance` · `max-distance` | wie weit vom Spawn der Welt er fällt, in Blöcken |
+| `open-after-seconds` · `stay-minutes` | nach welcher Zeit er sich öffnet und wie lange er offen steht |
+| `tell-place` · `beam` | Koordinaten im Chat nennen; Strahl über der Kiste. Ohne das Erste suchen die Spieler nach dem Strahl |
+| `compass` · `bar-color` | der Kompass oben am Bildschirm und seine Farbe. [Ausführlich](#event-compass) |
+| `admin-teleport` | der Teleport-Knopf im Chat für Admins |
+| `items` · `max-items` | für jede Art: was drin liegt, mit welcher Chance, wie viele verschiedene Items (`min-items`, `max-items`) |
+| `call` | ein Spieler ruft den Airdrop für Rubine mit einem Knopf in `/mapevents`. Zuerst aus |
+
+| Art | `weight` | Wie oft | Verschiedene Items |
+|---|---|---|---|
+| Airdrop | 40 | 31% | 5–9 |
+| Kampf-Airdrop | 25 | 19% | 5–9 |
+| Schatz-Airdrop | 20 | 15% | 5–9 |
+| Magischer Airdrop | 20 | 15% | 5–9 |
+| Legendärer Airdrop | 6 | 5% | 5–9 |
+| Mystische Truhe | 12 | 9% | 5–8 |
+| Reiche mystische Truhe | 6 | 5% | 6–9 |
+| Elite-Truhe, mystisch | 2 | 2% | 7–10 |
+
+Der Anteil ergibt sich aus der Summe der `weight`-Zahlen: Erhöhen Sie eine Art, kommen die anderen seltener. Eine unnötige Art schalten Sie in ihrer Karte aus.
+
+---
+
+<a id="secret-trader"></a>
+## 68. Ereignisse: geheimer Händler (1.6.0)
+
+Alle drei Stunden kommt ein Dorfbewohner mit seltenen Sachen auf die Karte. Er bleibt 15 Minuten, hat wenig dabei, und man muss ihn finden: Der Chat nennt den Ort nur ungefähr.
+
+**Einschalten**
+
+1. „Geheimer Händler“ → „Einstellungen“ → „Wo es läuft“ → Karte markieren.
+2. „Waren“: 8 fertige Waren sind schon da. Ändern Sie Preis, Währung und Menge oder fügen Sie eine eigene Sache aus dem Inventar hinzu.
+3. Drücken Sie „Jetzt starten“ und finden Sie ihn.
+
+| Einstellung | Was es ist |
+|---|---|
+| `place` | `random` — zufälliger Ort, `spots` — einer von Ihren |
+| `spots` | Ihre Orte: hinstellen und den Knopf drücken, so oft Sie wollen |
+| `hint` | was der Chat sagt: `exact` — genau, `area` — ungefähr, `none` — nichts |
+| `compass` · `bar-color` | der Kompass oben am Bildschirm und seine Farbe. [Ausführlich](#event-compass) |
+| `admin-teleport` | der Teleport-Knopf im Chat für Admins |
+| `stay-minutes` | wie viele Minuten er bleibt |
+| `goods-count` | wie viele verschiedene Waren er aus der Liste mitbringt |
+| `goods` | `stock` — wie viele er insgesamt hat, `per-player` — wie viele ein Spieler kaufen kann, `weight` — je größer, desto öfter kommt es |
+
+```yaml
+# plugins/IBEconomy/events/secret-trader.yml
+goods:
+  totem: {item: TOTEM_OF_UNDYING, price: 15000, currency: "", stock: 3, per-player: 1, weight: 10}
+  star:  {item: NETHER_STAR, price: 20, currency: rubies, stock: 1, per-player: 1, weight: 2}
+```
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#trader).
+
+---
+
+<a id="contests"></a>
+## 69. Ereignisse: Wettbewerbe: `/contest` (1.6.0)
+
+Alle anderthalb Stunden treten alle auf der Karte 10 Minuten gegeneinander an. Oben stehen Zeit, eigene Punkte und der Führende. Die ersten drei Plätze bekommen Preise; einfach spielen genügt zum Mitmachen.
+
+| Art | Punkte für |
+|---|---|
+| `fish` | gefangene Fische |
+| `ore` | abgebautes Erz |
+| `wood` | gefälltes Holz |
+| `mobs` | getötete Mobs |
+| `harvest` | geerntete reife Pflanzen |
+
+Von Hand gesetzte Blöcke und Mobs aus Spawnern zählen nicht.
+
+**Einschalten**
+
+1. „Wettbewerbe“ → „Wettbewerbe und Zeitplan“ → „Allgemeine Einstellungen“ → „Wo es läuft“ → Karte markieren.
+2. In derselben Liste sind fünf fertige Wettbewerbe. Schalten Sie unnötige aus, ändern Sie Zeit und Namen.
+3. „Preise für drei Plätze“: Geld, Sachen und Befehle für jeden Platz.
+
+Der Spielerbefehl `/contest` zeigt den Stand und die ersten drei. Einen bestimmten starten: `/mapevents start contest anarchy fishing`. Ein Preis kann auch ein Befehl sein:
+
+```yaml
+# plugins/IBEconomy/events/contests.yml
+prizes:
+  1: {money: 5000, currency: "", items: ["DIAMOND:8"], commands: ["ibcase givekey %player% donate 1"]}
+```
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#contest).
+
+---
+
+<a id="boss"></a>
+## 70. Ereignisse: Boss (1.6.0)
+
+Alle vier Stunden kommt ein Boss, und alle kämpfen zusammen gegen ihn. Oben stehen seine Gesundheit und Ihr Schaden. Die Belohnung wird geteilt: mehr Schaden — mehr Geld. Die ersten drei Plätze bekommen noch Sachen dazu. Bosse kommen nur in PvP-Arenen, egal auf welcher Map die Arena steht. Ein Boss läuft in der Arena umher, bis er getötet wird oder seine Zeit um ist, auch wenn niemand auf dem Server ist, und man sieht ihn von außen.
+
+<p align="center"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" alt="Zwei Bosse in der Arena mit ihren Helfern, das Boss-Hologramm und die Todeskiste" width="700"></a><br><sub>Zwei Bosse in der Arena mit ihren Helfern, das Boss-Hologramm und die Todeskiste</sub></p>
+
+Zwei Bosse sind fertig: „Witherkönig“ und „Sandriese“. Jeder hat eigene Tricks, eigene Bosse sind möglich. Blöcke zerstört ein Boss nicht.
+
+**Einschalten**
+
+1. Der Boss kommt in einer PvP-Arena. [Erstellen Sie eine](#arena-make), dann kommt er dort sofort nach Zeitplan.
+2. Mehrere Arenen? „Boss“ → „Bosse und Zeitplan“ → „Allgemeine Einstellungen“ → „Welche Arenen“: eine, mehrere oder „Alle PvP-Arenen“ markieren.
+3. Drücken Sie „Jetzt starten“ und prüfen Sie. Auf friedlicher Schwierigkeit gibt es keine Mobs, also auch keinen Boss.
+
+| Einstellung | Was es ist |
+|---|---|
+| `arenas` | in welchen Arenen: `[all]` – in allen, `[pvp-1, pvp-2]` – in diesen, leer – nirgends |
+| `mob` · `health` · `damage` · `speed` · `size` | welcher Mob, wie viel Gesundheit, wie hart er schlägt, wie schnell er läuft und wie groß er ist. [So machen Sie einen Boss stärker oder schwächer](#boss-strength) |
+| `money` | Geld für alle, nach Schaden geteilt |
+| `min-damage-percent` | wer weniger als diesen Prozentsatz Schaden macht, bekommt nichts |
+| `start-on` | `all` – in allen markierten gleichzeitig, `random` – jedes Mal in einer davon |
+| `no-pvp` | solange der Boss lebt, schlagen sich Spieler in der Arena nicht, damit sie zusammen kämpfen |
+| `abilities` | Tricks: Blitze, wegstoßen, heranziehen, anzünden, vergiften, Diener rufen, Wut am Ende des Kampfes; die Helfer kommen gleich mit dem Boss |
+| `ability-seconds` | alle wie viele Sekunden ein Trick kommt |
+
+Das Hologramm `/ibholo create b1 boss` zeigt die Gesundheit des Bosses und die Besten nach Schaden, und wenn er nicht da ist — wie lange man wartet. Befehle: `/mapevents start boss all`, `/mapevents start boss pvp-1`, `/mapevents stop boss all`.
+
+| Boss | Leben | Schaden | Minuten | Geld für alle |
+|---|---|---|---|---|
+| Witherkönig | 600 | 9 | 10 | 20000 |
+| Sandriese | 900 | 12 | 12 | 30000 |
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#boss).
+
+<a id="boss-prizes"></a>
+### Belohnungen für den Boss: gemeinsamer Topf und Preise für drei Plätze
+
+Für einen Boss gibt es zwei verschiedene Belohnungen, und sie addieren sich:
+
+| Belohnung | Wer sie bekommt | Wo man sie ändert |
+|---|---|---|
+| **Der gemeinsame Topf** | alle, die mindestens 1 % des Schadens gemacht haben (`min-damage-percent`). Geteilt nach Schaden | Karte des Bosses → „Geld für alle, nach Schaden“ |
+| **Preise für Plätze** | die ersten drei nach Schaden, zusätzlich zu ihrem Anteil | **Boss** → **Preise für drei Plätze** |
+
+**Beispiel.** Im Topf sind 30 000. Sie haben die Hälfte des Schadens gemacht und sind Erster: Sie bekommen 15 000 aus dem Topf und dazu den Preis für Platz 1.
+
+**So stellen Sie die Preise für Plätze ein**
+
+1. `/ibe editor` → **Nächste Seite** → **Boss** → **Preise für drei Plätze**.
+2. Klicken Sie auf den ersten, zweiten oder dritten Platz.
+3. Füllen Sie aus, was Sie brauchen, der Rest darf leer bleiben:
+
+| Knopf | Was er gibt |
+|---|---|
+| **Belohnung: Geld** | Geld für diesen Platz. Shift + Klick — Betrag schreiben |
+| **Währung** | in welcher Währung: auch Rubine sind möglich. Leer — die Hauptwährung |
+| **Preis: Items** | klicken Sie Items im eigenen Inventar an, mit Verzauberungen und Namen |
+| **Befehle** | alles andere: ein Privileg, ein Kistenschlüssel, ein Kit. Führt die Konsole aus, `%player%` ist der Sieger |
+| **Name des Preises** | ist der Preis ein Befehl, schreiben Sie ihn in Worten, zum Beispiel „VIP für 3 Tage“: Das steht dann im Chat. Leer — im Chat steht „Bonus“ |
+
+```yaml
+# plugins/IBEconomy/events/boss.yml
+prizes:
+  1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP für 3 Tage"}
+  2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
+  3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+```
+
+- Die Preise gelten für alle Bosse.
+- Der Sieger ist offline oder auf einer anderen Karte? Das Geld kommt sofort, Items und Befehle warten, bis er auf der Karte der Arena ist. Kein Platz im Inventar — die Items kommen in `/ibmail`.
+- Die Preise der [Wettbewerbe](#contests) stellt man genauso ein: **Wettbewerbe** → **Preise für drei Plätze**.
+- Welche Wörter Befehle verstehen und fertige Beispiele: [hier](#command-words).
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#contest-prizes).
+
+<a id="boss-strength"></a>
+### So machen Sie einen Boss stärker oder schwächer
+
+Jeder Boss hat eigene Einstellungen, alles geht mit der Maus. 15 Leute kämpfen, und er fällt zu schnell? Geben Sie ihm mehr Leben. Niemand kann ihn besiegen? Verringern Sie den Schaden.
+
+1. `/ibe editor` → **Nächste Seite** → **Boss** → **Bosse und Zeitplan**.
+2. Klicken Sie auf den gewünschten Boss, zum Beispiel den Sandriesen.
+3. Klicken Sie auf einen Knopf: Linksklick — mehr, Rechtsklick — weniger. **Shift + Klick — eigene Zahl in den Chat schreiben**, bei großen Zahlen geht das schneller.
+4. Neue Zahlen gelten ab dem nächsten Erscheinen. Ist er gerade in der Arena? Klicken Sie auf **Stoppen**, dann auf **Jetzt starten**.
+5. Zu viel geändert? **Rückgängig** unten nimmt die letzte Änderung zurück.
+
+| Knopf | Was er ändert |
+|---|---|
+| **Leben** | wie lange man ihn schlagen muss; bis 1.000.000 |
+| **Schaden pro Treffer** | wie stark er zuschlägt. Seine Fähigkeiten nehmen etwa die Hälfte davon. Unter 30 % Leben schlägt er 1,4-mal so stark |
+| **Tempo, Zombie: 0.23** | wie schnell er läuft; über 0.35 entkommt man kaum |
+| **Größe, 1 — normal** | wie groß er ist; der Name über dem Kopf rückt von selbst höher |
+| **Fähigkeiten** | was er kann: Blitze, Wegstoßen, Heranziehen, Anzünden, Vergiften, Helfer rufen, Raserei am Ende. Klick — die gewünschten auswählen |
+| **Fähigkeit alle, Sekunden** | je kleiner die Zahl, desto öfter setzt er sie ein |
+| **Helfer: welcher Mob** · **Helfer: wie viele** | wer ihm hilft und wie viele, bis 20; 0 — niemand |
+| **Minuten** | wie lange er bleibt. Viel Leben gegeben? Dann auch mehr Minuten, sonst geht er lebend |
+| **Geld für alle, nach Schaden** | der Preis für alle, geteilt nach Schaden |
+
+**Womit anfangen.** Das sind ungefähre Zahlen. Probieren Sie sie aus und passen Sie sie an Ihre Spieler an:
+
+| Wer in der Arena ist | Leben | Schaden |
+|---|---|---|
+| 1–3 Spieler, normale Rüstung | 600–1000 | 9–12 |
+| 4–8 Spieler | 2000–4000 | 12–18 |
+| 10–15 Spieler, verzaubertes Netherit | 5000–10000 | 25–40 |
+
+Das Spiel zählt bei einem Mob etwa zwei Treffer pro Sekunde, egal wie viele Spieler zuschlagen. Mit guten Schwertern sind 900 Leben also etwa eine halbe Minute ununterbrochener Treffer und 6000 etwa 4–5 Minuten. In Wirklichkeit dauert es länger: Die Leute laufen weg, heilen sich und kämpfen gegen die Helfer.
+
+**Eigener Boss:** Klicken Sie in der Liste auf **Neu hinzufügen** und wählen Sie Mob, Namen, Leben und Schaden. Soll nur er erscheinen, schalten Sie bei den anderen **Aktiv** aus.
+
+```yaml
+# plugins/IBEconomy/events/boss.yml
+list:
+  sand-giant:
+    health: 6000
+    damage: 20
+    minutes: 20
+    minions: {mob: HUSK, count: 6}
+```
+
+<a id="death-chest"></a>
+### Todestruhe (1.6.0)
+
+Nach Zeitplan erscheint in einer PvP-Arena eine Kiste mit Countdown. Ist die Zeit um, öffnet sie sich, und die Items bekommt, wer zuerst da ist. Nehmen kann nur, wer in der Arena ist, und an der Kiste darf gekämpft werden: Genau darum geht es.
+
+**So schalten Sie sie ein**
+
+1. Bauen Sie eine [PvP-Arena](#arena-make). Ohne Arena hat die Kiste keinen Platz.
+2. `/ibe editor` → Seite 2 → „Todestruhe“ → „Allgemeine Einstellungen“ → die Arenen: alle oder nur bestimmte.
+3. Klicken Sie eine Kistenart an und legen Sie Items aus Ihrem Inventar hinein, jedes mit eigener Chance.
+4. „Jetzt starten“ — und schauen Sie es sich an.
+
+| Einstellung | Was es ist | Anfangs |
+|---|---|---|
+| `arenas` | in welchen Arenen; leer — nirgends | `[all]` |
+| `start-on` | `random` — in einer davon, `all` — in allen zugleich | `random` |
+| `every-minutes` · `spread-minutes` | alle wie viele Minuten und wie viel zufällig dazu | `180` · `30` |
+| `min-players` | wie viele Spieler auf den Maps dieser Arenen online sein müssen | `2` |
+| `open-after-seconds` | nach wie vielen Sekunden sie sich öffnet | `120` |
+| `stay-minutes` | wie viele Minuten sie offen steht | `5` |
+
+Befehle: `/mapevents start deathchest all`, `/mapevents start deathchest pvp-1`, `/mapevents stop deathchest all`.
+
+**Unterschied zum Airdrop:** Ein Airdrop fällt an einem zufälligen Ort der Map und muss gefunden werden. Die Todestruhe steht in der Arena und muss erkämpft werden.
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#deathchest).
+
+---
+
+<a id="courier"></a>
+## 71. Kurier: `/courier` (1.6.0)
+
+Einfache Arbeit für Neulinge. Ein Spieler nimmt ein Paket und trägt es zum Empfänger. Je weiter der Weg, desto mehr Geld.
+
+<p align="center"><a href="images/gallery/1.6.0-courier.png"><img src="images/gallery/1.6.0-courier.png" alt="Der Kurier: der Dorfbewohner, der Empfänger, das Fenster, der Kompass und der Lohn" width="800"></a><br><sub>Der Kurier: der Dorfbewohner, der Empfänger, das Fenster, der Kompass und der Lohn</sub></p>
+
+1. Er klickt den Kurier-Dorfbewohner an oder schreibt `/courier`. Ein zweiter Klick bestätigt.
+2. Oben auf dem Bildschirm: ein Pfeil, wie viele Meter und wie viel Zeit noch.
+3. Er erreicht den Empfänger, klickt ihn an und bekommt das Geld.
+
+Der Empfänger erscheint von selbst an einem zufälligen Ort der Karte und verschwindet danach. Teleport oder Tod — das Paket ist verloren. Normal sind 5 Pakete am Tag.
+
+**Einschalten**
+
+1. „Kurier“ → „Wo es läuft“ → Karte markieren.
+2. Dort ist auch „Dorfbewohner: Kurier“. Ein Dorfbewohner pro Karte genügt. Dasselbe per Befehl: `/ibtrader create kurier courier`.
+
+**Der Kurier im Hub einer Karte.** Der Dorfbewohner darf im Anarchie-Hub und auf Anarchie selbst stehen; beide Welten müssen in derselben Gruppe unter `world-groups` in config.yml sein. Der Spieler nimmt das Paket im Hub, oben auf dem Bildschirm steht, in welche Welt er gehen soll. Ist er dort (Portal, Grube, `/rtp`), erscheint der Empfänger in seiner Nähe und der Pfeil geht an. In der ersten Minute geht das Paket durch einen Teleport in dieser Welt nicht verloren: Der Empfänger erscheint am neuen Ort.
+
+| Einstellung | Was es ist |
+|---|---|
+| `pay` | `base` wird immer gezahlt, `per-100-blocks` — für je 100 Blöcke, `max` — nie mehr als das |
+| `min-distance` · `max-distance` | wie weit der Empfänger sein kann |
+| `time` | wie viel Zeit man hat: `base-seconds` plus `seconds-per-100-blocks` |
+| `worlds` | in welchen Welten der Empfänger erscheint; leer — das Plugin wählt selbst |
+| `per-day` | wie viele Pakete am Tag; 0 — unbegrenzt |
+| `lose-on-teleport` · `lose-on-death` | Paket bei Teleport und Tod verlieren |
+| `compass` · `bar-color` | der Kompass oben am Bildschirm und seine Farbe. [Ausführlich](#event-compass) |
+| `admin-teleport` | der Teleport-Knopf im Chat für Admins |
+
+Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#courier).
+
+---
+
+<a id="full-backup"></a>
+## 72. Volle Sicherung: `/ibe backup` (1.6.0)
+
+Früher wurden nur Kontostände gesichert. Jetzt wird daneben einmal am Tag eine volle Kopie gespeichert: die ganze Datenbank und alle Dateien des Plugins. Das sind Post, Auktion, Clans, Privats, Kisten, Aufgaben, Hologramme, Dorfbewohner, Statuen, Arenen, Tops und Einstellungen.
+
+Es geht gleich mit MySQL und ohne. Die Kopie liegt in `plugins/IBEconomy/backups/full-….zip`.
+
+**Alles zurückholen**
+
+1. Schreiben Sie `/ibe backups` und finden Sie die Kopie nach dem Datum.
+2. `/ibe restore full-….zip` und bestätigen.
+3. Server neu starten. Alles kommt beim Start zurück, und was vorher da war, wird in `before-restore-….zip` gespeichert.
+4. Vor dem Neustart anders überlegt — `/ibe restore cancel`.
+
+```
+/ibe backup                                     # jetzt eine Kopie machen
+/ibe backups                                    # Liste der Kopien
+/ibe restore full-2026-12-29_03-00-00.zip       # alles zurückholen, danach Neustart
+/ibe restore cancel                             # Rückholen abbrechen
+```
+
+> [!WARNING]
+> In der vollen Kopie liegen Ihre Einstellungen samt MySQL-Passwort und Discord-Links. Schicken Sie sie niemandem. Welten und Inventare der Spieler kopiert das Plugin nicht: Dafür braucht man eine gewöhnliche Kopie des Serverordners.
+
+In einem Netzwerk mit gemeinsamer MySQL holen Sie eine Kopie zurück, wenn die anderen Server aus sind.
+
+```yaml
+# plugins/IBEconomy/config.yml
+backups:
+  every-hours: 24
+  keep: 7
+  full: true            # volle Kopie zusammen mit den Kontoständen
+  full-keep: 5          # wie viele davon behalten
+  history-days: 30      # wie viele Tage der Verlauf mitkommt, 0 — alles
+  files-in-mysql: true  # Kopie der Dateien in der MySQL-Datenbank
+```
+
+<a id="mysql-files"></a>
+### Kopie der Dateien in MySQL (1.6.0)
+
+Mit `storage.type: mysql` hält das Plugin eine frische Kopie seiner Dateien in der Datenbank: Clans, Auktion, Shops, Händler, Hologramme, Arenen und Einstellungen. Sie liegt in der Tabelle `ibeco_files` und wird alle 10 Minuten, beim Herunterfahren und nach `/ibe backup` erneuert. So genügt eine Sicherung der Datenbank allein (über den Hoster oder phpMyAdmin), um alles zurückzuholen.
+
+**Der Plugin-Ordner ist weg oder Sie sind auf einen anderen Server umgezogen**
+
+1. Installieren Sie das Plugin neu, tragen Sie in `config.yml` dieselbe MySQL-Datenbank ein (im Netzwerk auch den Abschnitt `network`) und starten Sie den Server. Das Geld ist schon da.
+2. `/ibe restore mysql` zeigt die Kopien: Datum, Anzahl der Dateien und den fertigen Befehl.
+3. Geben Sie den Befehl aus der Liste ein, zum Beispiel `/ibe restore mysql server-1a2b3c`, bestätigen Sie mit `/ibe confirm` und starten Sie den Server neu.
+4. Tragen Sie das Token der Webseite und den Discord-Link neu ein: Passwörter, Tokens und Webhooks stehen nicht in der Kopie.
+
+- Geld und alles andere in der Datenbank bleibt, wie es ist. Die jetzigen Dateien werden vorher in `backups/before-restore-files-….zip` gesichert.
+- Jeder Plugin-Ordner hat seine eigene Kopie, eine Neuinstallation überschreibt die alte nie. Im Netzwerk beginnt der Name mit dem Servernamen.
+- Bei SQLite ist nichts zu tun: `data.db` liegt im selben Plugin-Ordner. Kopieren Sie den ganzen Ordner bei ausgeschaltetem Server oder nutzen Sie `/ibe backup`.
+
+---
+
+<a id="v160-lists"></a>
+## 73. 1.6.0: Befehle, Rechte, Platzhalter, Hologramme und Dorfbewohner
+
+**Befehle**
+
+| | | |
+|---|---|---|
+| `/arena [id]` | Fenster der Arenen; `/arena pvp-1` — direkt in diese | `ibeconomy.arena` |
+| `/arena leave` | Arena verlassen | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` | Top der Arena-Kämpfer | `ibeconomy.arena` |
+| `/duel [player] [stake]` | Duelle: Fenster oder gleich die Herausforderung | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` | Herausforderung annehmen, ablehnen | `ibeconomy.duel` |
+| `/duel test [arena]` | Admin probiert die Duell-Arena allein: Punkte und Anzeige, ohne Einsatz; raus mit `/arena leave` | `ibeconomy.admin` |
+| `/pvp` | ob Sie im Kampf sind, Neulingsschutz | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` | PvP für sich aus- und einschalten | `ibeconomy.pvp.toggle` |
+| `/mapevents` | Ereignisse der Karte: was läuft und wann das Nächste kommt | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | ein Ereignis starten oder stoppen | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` | Teleport zum Ort, etwa 10 Blöcke davon entfernt | `ibeconomy.mapevents.admin` |
+| `/contest` | laufender Wettbewerb und Ihre Punkte | `ibeconomy.contest` |
+| `/courier` | ein Paket nehmen | `ibeconomy.courier` |
+| `/battleitems` | die Liste der Kampfgegenstände und ihre Rezepte | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` | einem Spieler einen Kampfgegenstand geben | `ibeconomy.battleitems.admin` |
+| `/trap` | das Rezept und wie man die Falle benutzt | `ibeconomy.trap` |
+| `/trap give <player> [amount]` | einem Spieler die Falle geben | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` | volle Kopie zurückholen; abbrechen | `ibeconomy.admin` |
+| `/ibe restore mysql [Name]` | Dateien aus der Kopie in MySQL zurückholen; ohne Namen — die Liste | `ibeconomy.admin` |
+
+**Rechte**
+
+| | | |
+|---|---|---|
+| `ibeconomy.arena` | alle | Arenen: Eingang, Ausgang, Top |
+| `ibeconomy.arena.bypass` | niemand | in eine geschlossene Arena ohne Eingang gehen |
+| `ibeconomy.duel` | alle | Duelle um einen Einsatz |
+| `ibeconomy.pvp` | alle | `/pvp`: Kampf und Neulingsschutz |
+| `ibeconomy.pvp.toggle` | niemand | `/pvp on` und `/pvp off`, nötig ist auch `toggle.enabled` |
+| `ibeconomy.combat.bypass` | Admins | Befehle gehen auch im Kampf |
+| `ibeconomy.mapevents` | alle | Fenster der Ereignisse |
+| `ibeconomy.mapevents.admin` | Admins | `/mapevents start`, `stop` und `tp`, der Teleport-Knopf im Chat |
+| `ibeconomy.contest` | alle | Fenster des Wettbewerbs |
+| `ibeconomy.courier` | alle | Pakete nehmen |
+| `ibeconomy.battleitems` | alle | Kampfgegenstände herstellen, ansehen und benutzen |
+| `ibeconomy.battleitems.admin` | Admins | Kampfgegenstände geben |
+| `ibeconomy.trap` | alle | die Falle herstellen, ansehen und benutzen |
+| `ibeconomy.trap.admin` | Admins | die Falle geben |
+
+**Platzhalter (PlaceholderAPI)**
+
+| | |
+|---|---|
+| `%ibeco_arena%` · `%ibeco_arena_name%` | id der Arena des Spielers oder leer; ihr Name |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` | Kämpfer in seiner Arena; in der Arena mit dieser id, geht von überall |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` | für diesen Besuch: Kills, Tode, Serie, Verdienst |
+| `%ibeco_arena_combat%` | Zeile „im Kampf“ oder „Sie können gehen“ |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` | Platz im Wochen-Top, Kills insgesamt, Führender und seine Kills |
+| `%ibeco_arenakills_week%` | eigene Kills in Arenen: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` | Platz im Arena-Top |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | Kills in Duellen: `day`, `week`, `wipe`, `all`; Platz im Duell-Top |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | ob der Spieler im Kampf ist (`true`/`false`), wie viele Sekunden, mit wem |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | ob der Spieler im Duell ist, Gegner, seine Gesundheit, Einsatz, Zeit |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | gewonnene und verlorene Duelle |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | was jetzt läuft und wann das Nächste kommt; ebenso `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | Wettbewerb: Punkte, Platz, die ersten drei |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | Boss: Name, Gesundheit, volle Gesundheit, Ihr Schaden |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | die Besten nach Schaden |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | Kurier: Meter zum Empfänger, Zeit, Pakete heute noch |
+
+Für eine andere Karte hängen Sie sie ans Ende: `%ibeco_boss_next_anarchy%`, `%ibeco_toparena_week_1_name_anarchy%`.
+
+**Hologramme**
+
+```
+/ibholo create h1 arena-top            /ibholo create h2 arena-top-day
+/ibholo create h3 arena-top-week       /ibholo create h4 arena-top-all
+/ibholo create h5 arena-enter          /ibholo create h6 map-events
+/ibholo create h7 airdrop              /ibholo create h8 secret-trader
+/ibholo create h9 contest              /ibholo create h10 boss
+/ibholo create h11 courier             /ibholo create h12 duels-top
+```
+
+Eigene Zeilen in jedem Hologramm:
+
+```
+{stats:arena-week:10}  {stats:duels-week:10}
+{event:airdrop}  {event:trader}  {event:contest}  {event:boss}  {event:arena}
+{event:contest:top:3}  {event:boss:top:3}
+```
+
+**Dorfbewohner und Statuen**
+
+```
+/ibtrader create n1 arena-keeper       # Eingang: Fenster aller Arenen
+/ibtrader create n2 arena-exit         # Ausgang aus der Arena
+/ibtrader create n3 duelist            # Duelle
+/ibtrader create n4 event-keeper       # Ereignisse der Karte
+/ibtrader create n5 courier            # Kurier
+/ibstatue podium s1 top:kills          # die meisten Kills
+/ibstatue podium s2 top:arena          # die Besten in der Arena
+/ibstatue podium s3 top:online         # am längsten im Spiel
+```
+
+**Aktionen für Menüknöpfe, Hologramme und Dorfbewohner**
+
+```
+arena · arena:pvp-1 · arenaleave · duel · mapevents · contest · boss · courier · battleitems · tops:arena · tops:duels
+```
+
+Neue Bedingungen für Aufgaben, Erfolge und den Neulingspfad (Feld `type`):
+
+```
+arena-kill · duel-win · airdrop · contest · boss · courier
+```
 
 <!-- /1.5.4 -->
 <p align="center"><a href="#contents">↑ Zum Inhalt</a> · <a href="CONFIG.de.md">Konfigurationshandbuch</a> · <a href="README.de.md">README</a></p>

@@ -67,6 +67,8 @@
 | `cases/cases-templates.yml`, `cases/cases.yml` | Шаблоны кейсов (призы, цены, привилегии, магические тотемы) · поставленные кейсы. |
 | `data.db` | База SQLite (балансы, история, приваты...). Не редактировать. |
 | `backups/` | Резервные копии балансов `balances-<дата>.csv`. |
+| `backups/full-….zip` | Полная резервная копия (1.6.0). [→](GUIDE.ru.md#full-backup) |
+| `events/*.yml`, `pvp/*.yml` | Новое в 1.6.0: с чего начать. [→](GUIDE.ru.md#v160) |
 | `web-token.txt` | Токен входа в веб-панель. |
 | `admin-actions.log` | Журнал действий админов, заморозок и тревог по твинкам. |
 
@@ -189,6 +191,10 @@
 | `discord.donations` | `true` | Сообщать о пополнениях доната. |
 | `backups.every-hours` | `24` | Автокопия балансов каждые N часов (`0` — только вручную, `/ibe backup`). |
 | `backups.keep` | `7` | Сколько последних копий хранить. Восстановить: `/ibe restore <файл>`. |
+| `backups.full` | `true` | полная копия вместе с балансами (1.6.0). [→](GUIDE.ru.md#full-backup) |
+| `backups.full-keep` | `5` | сколько таких хранить |
+| `backups.history-days` | `30` | за сколько дней брать историю операций, 0 — всю |
+| `backups.files-in-mysql` | `true` | держать копию файлов плагина в самой базе MySQL (1.6.0). [→](GUIDE.ru.md#mysql-files) |
 | `admin-menu.step` | `100` | `/ibe menu`: сумма одного клика; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — счёт клана, города или команды; участники кладут и снимают. |
 | `shared-accounts.max-per-player` | `3` | Сколько счетов может создать один игрок. |
@@ -1080,6 +1086,7 @@
 |---|---|---|
 | `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | День серии → amount, currency, commands, broadcast (1.4.5). |
 | `traders.floating-prices` | `true` | Плавающие цены торговцев (price-drop-*, price-rise-*); false — постоянные (1.4.5). |
+| `traders.shop-floor` | `true` | `true` — монетный торговец не продаёт дешевле, чем `/shop` карты, где он стоит |
 
 <a id="menu-items"></a>
 ## Предметы-меню (1.4.5)
@@ -1135,6 +1142,7 @@
 | `orders.announce / blacklist` | `false / []` | Объявлять новые заявки на карте; предметы, которые нельзя заказать. |
 | `auction.price-history.enabled / days` | `true / 30` | История цен в `/ah`; сколько дней хранить. |
 | `market.sell-price-multiplier` | `1.65` | Базовая цена товаров `auto` = цена `/sell` × это число. Ниже 1.5 игроки могут начать перепродавать с прибылью. |
+| `market.shop-floor` | `true` | `true` — вещь, у которой в `/shop` карты своя цена, биржа дешевле не продаёт |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Как далеко цена уходит от базовой; разница между покупкой и продажей. |
 | `market.step / move-percent` | `256 / 5` | Сколько штук сдвигают цену и на сколько %. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Как быстро цена возвращается к базовой; случайные колебания за час. |
@@ -1176,6 +1184,7 @@
 | `orders.announce / blacklist` | `false / []` | Объявлять новые заявки на карте; предметы, которые нельзя заказать. |
 | `auction.price-history.enabled / days` | `true / 30` | История цен в `/ah`; сколько дней хранить. |
 | `market.sell-price-multiplier` | `1.65` | Базовая цена товаров `auto` = цена `/sell` × это число. Ниже 1.5 игроки могут начать перепродавать с прибылью. |
+| `market.shop-floor` | `true` | `true` — вещь, у которой в `/shop` карты своя цена, биржа дешевле не продаёт |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Как далеко цена уходит от базовой; разница между покупкой и продажей. |
 | `market.step / move-percent` | `256 / 5` | Сколько штук сдвигают цену и на сколько %. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Как быстро цена возвращается к базовой; случайные колебания за час. |
@@ -1263,7 +1272,7 @@
 | `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | цена 1-го уровня; свой предел уровня; что не продаётся |
 | `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | напитки и вейпы; вейпы выключены |
 | `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | цена, минут одному игроку, секунд между любыми двумя, ссылки |
-| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | вкладки окна; карты, которых нет в списке |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, arena, online, clans] / [hub, lobby, spawn]` | вкладки окна; карты, которых нет в списке |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: каждое место отдельно |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | просьб в день, плата = цена `/sell` × это, прибавка за уровень, %, доверие на уровни |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Путь новичка: включён, команда, подсказка в хабе, через сколько секунд после входа, как часто напоминать, можно ли пропускать шаги. [→](GUIDE.ru.md#newbie-path) |
@@ -1277,6 +1286,88 @@
 | `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | что переносить нельзя; `*` — любые буквы: `"*SHULKER_BOX"` |
 | `game/item-transfer.yml` | `private-blocks` | `false` | `true` — блоки приватов («Железный приват» и остальные) можно переносить. Сначала нельзя: на новой карте приват крафтят или покупают заново. Обычные блоки железа, золота и алмазов блоками приватов не считаются и переносятся |
 | `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
+| `pvp/arenas.yml` | `enabled / command / maps` | `true / arena / []` | PvP-арены; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#pvp-arena) |
+| `pvp/arenas.yml` | `arenas.<id>.reward` | `money: 100` | награда за убийство: деньги, другая валюта, вещи, команды |
+| `pvp/arenas.yml` | `arenas.<id>.entry / points` | `random / []` | Где появляется игрок: в случайном месте внутри или в точках, которые вы отметили сами |
+| `pvp/arenas.yml` | `arenas.<id>.protect-seconds` | `5` | Защита после входа, секунд: сколько секунд новичка на арене не бьют; 0 — без защиты |
+| `pvp/arenas.yml` | `arenas.<id>.keep-items / keep-levels` | `false / true` | Вещи остаются после смерти · Уровни остаются после смерти: `keep-items`: выключено — вещи достаются тому, кто убил, включите — остаются всегда; `keep-levels`: то же для уровней |
+| `pvp/arenas.yml` | `arenas.<id>.entry-price` | `0` | Цена входа: 0 — бесплатно; деньги уходят в казну |
+| `pvp/arenas.yml` | `arenas.<id>.allow` | `[pearl, golden-apple, …]` | Что можно: жемчуг, яблоки, зелья, напитки, тотемы, щиты, луки, кристаллы, трезубцы, булавы, удочки. Плоды хоруса, элитры и полёт сначала запрещены |
+| `pvp/arenas.yml` | `arenas.<id>.forbidden` | `[]` | Ещё запрещённые предметы: любые предметы, например `NETHERITE_*` или `FIREWORK_ROCKET` |
+| `pvp/arenas.yml` | `arenas.<id>.closed` | `true` | Внутрь только через вход: пешком не войти, только через вход |
+| `pvp/arenas.yml` | `blocked-commands` | `[sethome, tpa, back, …]` | Какие команды нельзя на арене: не работают на арене, даже когда боя нет: дом (`sethome`), вызов друзей (`tpa`, `tpahere`), `back`, `fly`, `god`, `heal`, `feed`, починка. Список меняется; `sethome` закрывает и `/cmi sethome`. В общих настройках арен |
+| `pvp/arenas.yml` | `arenas.<id>.roof / dome-height` | `flat / 0` | Крыша ограды · Высота купола: плоская крыша — на высоте стен. Купол начинается от верха стен у края и плавно поднимается к середине: стены до 85, высота купола 16 — в середине 101. 0 — высоту посчитает сам. Готовая ограда перестроится сама через несколько секунд |
+| `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | защита от накрутки: одна и та же жертва считается 10 раз в день, игроки с одного адреса не считаются вовсе |
+| `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Табло на арене и TAB. [→](GUIDE.ru.md#arena-board) |
+| `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Дуэли на ставку; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#duels) |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Наименьшая ставка; Наибольшая ставка; Ставка сначала; Шаг кнопок; В казну, % |
+| `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Время на ответ, секунд; Отсчёт перед боем, секунд; Самый долгий бой, минут; Вернуть с арены через, секунд; Нет арены дуэлей — драться на обычной; Разрешить с одного адреса; Чужие не вмешиваются |
+| `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Никто не бьёт: ничья через, минут; Секунд на выход, пока не дрались |
+| `pvp/trap.yml` | `enabled / command` | `true / trap` | Трапка: куб из обсидиана (1.6.0). [→](GUIDE.ru.md#trap) |
+| `pvp/trap.yml` | `seconds / cooldown-seconds / size` | `10 / 30 / 5` | Сколько секунд стоит; Снова можно через, секунд; Сторона куба, блоков (5 — внутри 3×3, 7 — внутри 5×5) |
+| `pvp/trap.yml` | `block / item / glow` | `OBSIDIAN / NETHERITE_SCRAP / true` | Блок куба; Предмет в руке; Светится |
+| `pvp/trap.yml` | `recipe.enabled / amount / grid` | `true / 1 / 9 × item` | в центре незеритовый обломок, сверху и снизу алмазные блоки, слева и справа жемчуг Края, по четырём углам обсидиан. Игроки видят рецепт по команде `/trap`. |
+| `pvp/battle-items.yml` | `enabled / command / maps / in-safe-zones` | `true / battleitems / [] / false` | Предметы для боя; `maps` — Где работает; Там, где бой запрещён (1.6.0). [→](GUIDE.ru.md#battle-items) |
+| `pvp/battle-items.yml` | `auction-only` | `true` | Продавать только на аукционе |
+| `pvp/battle-items.yml` | `items.<id>.item / name / glow / cooldown-seconds / radius` | `ENDER_EYE / … / true / 45 / 10` | Предмет в руке; Название; Светится; Снова можно через, секунд; Радиус, блоков |
+| `pvp/battle-items.yml` | `items.<id>.effects / fire-seconds / freeze-seconds` | `[…] / 8 / 3` | Эффекты; Горят, секунд; Застывают на, секунд |
+| `pvp/battle-items.yml` | `items.<id>.stats` | `attack_damage, max_health, armor, armor_toughness, movement_speed, attack_speed` | Талисманы и сферы держат в левой руке (клавиша F), они действуют, пока там; одновременно — один. |
+| `pvp/battle-items.yml` | `items.<id>.recipe.enabled / amount / grid` | `true / 1 / 9 × item` | Можно скрафтить; Сколько получается |
+| `pvp/combat.yml` | `enabled / command / maps` | `true / pvp / []` | Режим боя; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#combat-mode) |
+| `pvp/combat.yml` | `seconds` | `15` | сколько секунд длится бой |
+| `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | запрещать команды; какие можно |
+| `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | выключать полёт; запрещать элитры |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | время над панелью; здоровье соперника вверху |
+| `pvp/combat.yml` | `quit-is-death` | `true` | вышел в бою — погиб |
+| `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | свои сообщения об убийстве: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | новичка не бьют первые 30 минут его игры на сервере; сам снимает защиту командой `/pvp on`; 0 — выключить |
+| `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | пауза между зачарованными яблоками 20 секунд, между золотыми — нет |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | игрок сам выключает себе PvP командой `/pvp off`. Выключено, нужно ещё право `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | крафт зачарованного золотого яблока: яблоко и 8 золотых блоков. В самой игре такого крафта нет, поэтому сначала выключено |
+| `events/airdrop.yml` | `enabled / maps` | `true / []` | События: аирдроп; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#airdrop) |
+| `events/airdrop.yml` | `schedule` | `true` | приходить самому; `false` — только кнопкой админа и командой |
+| `events/airdrop.yml` | `every-minutes / spread-minutes` | `120 / 30` | раз в сколько минут и сколько ещё добавить случайно, чтобы время не угадали |
+| `events/airdrop.yml` | `min-players` | `2` | сколько игроков должно быть на карте; меньше — событие подождёт |
+| `events/airdrop.yml` | `days / from / to` | `[] / 00:00 / 23:59` | дни недели и часы по времени сервера; пусто — каждый день |
+| `events/airdrop.yml` | `worlds` | `[]` | в каких мирах карты; пусто — в обычном |
+| `events/airdrop.yml` | `min-distance / max-distance` | `100 / 1500` | как далеко от спавна мира падает, в блоках |
+| `events/airdrop.yml` | `open-after-seconds / stay-minutes` | `300 / 10` | через сколько откроется и сколько стоит открытым |
+| `events/airdrop.yml` | `tell-place / beam` | `true / true` | писать координаты в чат; луч над ящиком. Выключите первое — игроки будут искать по лучу |
+| `events/airdrop.yml` | `list.<id>.items / max-items` | `… / 9` | у каждого вида: что лежит, с каким шансом, сколько разных вещей (`min-items`, `max-items`) |
+| `events/airdrop.yml` | `call` | `enabled: false · currency: rubies · price: 100 · cooldown-minutes: 60` | игрок сам вызывает аирдроп за рубины кнопкой в `/mapevents`. Сначала выключено |
+| `events/secret-trader.yml` | `enabled / maps` | `true / []` | События: тайный торговец; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#secret-trader) |
+| `events/secret-trader.yml` | `place` | `random` | `random` — случайное место, `spots` — одно из ваших |
+| `events/secret-trader.yml` | `spots` | `[]` | ваши места: встаньте и нажмите кнопку, и так сколько угодно раз |
+| `events/secret-trader.yml` | `hint` | `area` | что пишет чат: `exact` — точно, `area` — примерно, `none` — ничего |
+| `events/secret-trader.yml` | `stay-minutes` | `15` | сколько минут стоит |
+| `events/secret-trader.yml` | `goods-count` | `5` | сколько разных товаров берёт с собой из всего списка |
+| `events/secret-trader.yml` | `goods` | `…` | `stock` — сколько штук у него всего, `per-player` — сколько может купить один игрок, `weight` — чем больше, тем чаще попадается |
+| `events/contests.yml` | `enabled / command / maps` | `true / contest / []` | События: соревнования; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#contests) |
+| `events/contests.yml` | `list.<id>.type: fish` | | пойманная рыба |
+| `events/contests.yml` | `list.<id>.type: ore` | | добытая руда |
+| `events/contests.yml` | `list.<id>.type: wood` | | срубленное дерево |
+| `events/contests.yml` | `list.<id>.type: mobs` | | убитые мобы |
+| `events/contests.yml` | `list.<id>.type: harvest` | | собранный спелый урожай |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Полоса вверху экрана; Призы за три места |
+| `events/boss.yml` | `enabled / min-players` | `true / 0` | События: босс; Игроков онлайн, не меньше. [→](GUIDE.ru.md#boss) |
+| `events/boss.yml` | `arenas` | `[all]` | на каких аренах: `[all]` — на всех, `[pvp-1, pvp-2]` — на этих, пусто — нигде |
+| `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | какой моб, сколько здоровья, как бьёт, как быстро ходит и какого размера |
+| `events/boss.yml` | `list.<id>.money` | `20000` | деньги на всех, делятся по урону |
+| `events/boss.yml` | `min-damage-percent` | `1` | кто нанёс меньше этого процента, награду не получит |
+| `events/boss.yml` | `start-on` | `all` | `all` — на всех отмеченных сразу, `random` — каждый раз на одной из них |
+| `events/boss.yml` | `no-pvp` | `true` | пока босс жив, игроки на арене друг друга не бьют, чтобы сражаться с ним вместе |
+| `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | приёмы: молнии, отбросить, притянуть, поджечь, отравить, позвать слуг, ярость в конце боя |
+| `events/boss.yml` | `list.<id>.ability-seconds` | `10` | раз в сколько секунд приём |
+| `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Сундук смерти; На каких аренах (1.6.0). [→](GUIDE.ru.md#death-chest) |
+| `events/death-chest.yml` | `every-minutes / open-after-seconds / stay-minutes / list` | `180 / 120 / 5 / …` | Раз в сколько минут; Откроется через, секунд; Стоит, минут |
+| `events/courier.yml` | `enabled / command / maps` | `true / courier / []` | Курьер; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#courier) |
+| `events/courier.yml` | `pay` | `base: 100 · per-100-blocks: 200 · max: 5000` | `base` платят всегда, `per-100-blocks` — за каждые 100 блоков, `max` — не больше этого |
+| `events/courier.yml` | `min-distance / max-distance` | `150 / 600` | как далеко бывает получатель |
+| `events/courier.yml` | `time` | `base-seconds: 60 · seconds-per-100-blocks: 30` | сколько даётся времени: `base-seconds` и ещё `seconds-per-100-blocks` |
+| `events/courier.yml` | `per-day` | `5` | сколько посылок в день; 0 — сколько угодно |
+| `events/courier.yml` | `lose-on-teleport / lose-on-death` | `true / true` | терять посылку при телепорте и при смерти |
+| `game/windows.yml` | `<window>.title / title-color / frame / frame-lore / fill / fill-lore` | `…` | Свой вид новых окон (1.6.0). [→](GUIDE.ru.md#window-looks) |
+| `config.yml` | `map-events.enabled / command / aliases` | `true / mapevents / []` | выключить и включить себе PvP (1.6.0). [→](GUIDE.ru.md#event-schedule) |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | набор клана: как часто, сколько часов пробыть в клане, вещи по уровням |
 
 <!-- /1.5.4 -->

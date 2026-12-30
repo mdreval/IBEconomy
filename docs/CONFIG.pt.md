@@ -67,6 +67,8 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 | `cases/cases-templates.yml`, `cases/cases.yml` | Modelos de caixas (prêmios, preços, ranks, totens mágicos) · caixas colocadas. |
 | `data.db` | O banco SQLite (saldos, histórico, proteções...). Não editar. |
 | `backups/` | Backups de saldos `balances-<data>.csv`. |
+| `backups/full-….zip` | Cópia de segurança completa (1.6.0). [→](GUIDE.pt.md#full-backup) |
+| `events/*.yml`, `pvp/*.yml` | Novo na 1.6.0: por onde começar. [→](GUIDE.pt.md#v160) |
 | `web-token.txt` | Token de acesso ao painel web. |
 | `admin-actions.log` | Registro de ações de admin, congelamentos e alertas de contas alternativas. |
 
@@ -189,6 +191,10 @@ Cada configuração do plugin, seção por seção, em palavras simples. Voltar 
 | `discord.donations` | `true` | Avisar recargas de doação. |
 | `backups.every-hours` | `24` | Backup automático dos saldos a cada N horas (`0` — só manual, `/ibe backup`). |
 | `backups.keep` | `7` | Quantos backups recentes são guardados. Restaurar: `/ibe restore <arquivo>`. |
+| `backups.full` | `true` | cópia completa junto com os saldos (1.6.0). [→](GUIDE.pt.md#full-backup) |
+| `backups.full-keep` | `5` | quantas guardar |
+| `backups.history-days` | `30` | quantos dias de histórico levar, 0 — tudo |
+| `backups.files-in-mysql` | `true` | manter uma cópia dos arquivos do plugin no próprio banco MySQL (1.6.0). [→](GUIDE.pt.md#mysql-files) |
 | `admin-menu.step` | `100` | `/ibe menu`: valor de um clique; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — uma conta para clã, cidade ou equipe; membros depositam e sacam. |
 | `shared-accounts.max-per-player` | `3` | Quantas contas um jogador pode ter. |
@@ -1080,6 +1086,7 @@ Também: `treasury.collect.auction` (`true`) — taxas vão ao tesouro do mapa. 
 |---|---|---|
 | `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | Dia da sequência → amount, currency, commands, broadcast (1.4.5). |
 | `traders.floating-prices` | `true` | Preços flutuantes dos comerciantes; false — fixos (1.4.5). |
+| `traders.shop-floor` | `true` | `true` — o mercador de moedas nunca vende mais barato que o `/shop` do mapa onde está |
 
 <a id="menu-items"></a>
 ## Itens de menu (1.4.5)
@@ -1135,6 +1142,7 @@ Os descontos não se somam: vale o maior entre a promoção, o item do dia, o de
 | `orders.announce / blacklist` | `false / []` | Anunciar pedidos novos no mapa; itens que não podem ser pedidos. |
 | `auction.price-history.enabled / days` | `true / 30` | Histórico de preços em `/ah`; quantos dias guardar. |
 | `market.sell-price-multiplier` | `1.65` | Preço base dos produtos `auto` = preço do `/sell` × este número. Abaixo de 1.5 jogadores podem revender com lucro. |
+| `market.shop-floor` | `true` | `true` — um item com preço próprio no `/shop` do mapa nunca é vendido mais barato no mercado |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Quanto o preço pode se afastar do base; diferença entre compra e venda. |
 | `market.step / move-percent` | `256 / 5` | Quantas unidades movem o preço e em quantos %. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Rapidez com que volta ao base; movimento aleatório por hora. |
@@ -1176,6 +1184,7 @@ Os descontos não se somam: vale o maior entre a promoção, o item do dia, o de
 | `orders.announce / blacklist` | `false / []` | Anunciar pedidos novos no mapa; itens que não podem ser pedidos. |
 | `auction.price-history.enabled / days` | `true / 30` | Histórico de preços em `/ah`; quantos dias guardar. |
 | `market.sell-price-multiplier` | `1.65` | Preço base dos produtos `auto` = preço do `/sell` × este número. Abaixo de 1.5 jogadores podem revender com lucro. |
+| `market.shop-floor` | `true` | `true` — um item com preço próprio no `/shop` do mapa nunca é vendido mais barato no mercado |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Quanto o preço pode se afastar do base; diferença entre compra e venda. |
 | `market.step / move-percent` | `256 / 5` | Quantas unidades movem o preço e em quantos %. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Rapidez com que volta ao base; movimento aleatório por hora. |
@@ -1263,7 +1272,7 @@ Cada arquivo começa com explicação e exemplos em inglês e russo. Em cada um:
 | `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | preço do nível 1; limite próprio; o que não se vende |
 | `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | bebidas e vapes; vapes desligados |
 | `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | preço, minutos por jogador, segundos entre dois, links |
-| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | abas; mapas ocultos |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, arena, online, clans] / [hub, lobby, spawn]` | abas; mapas ocultos |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: cada um à parte |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | pedidos por dia, pagamento = preço `/sell` × isto, extra por nível, %, confiança por nível |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | O caminho do novato: ligado, comando, dica no hub, segundos após entrar, de quanto em quanto lembrar, se dá para pular passos. [→](GUIDE.pt.md#newbie-path) |
@@ -1277,6 +1286,88 @@ Cada arquivo começa com explicação e exemplos em inglês e russo. Em cada um:
 | `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | o que não pode ser transferido; `*` — quaisquer letras: `"*SHULKER_BOX"` |
 | `game/item-transfer.yml` | `private-blocks` | `false` | `true` — os blocos de proteção podem ser transferidos. No início não: no mapa novo eles são feitos ou comprados de novo. Blocos comuns de ferro, ouro e diamante não contam como proteção e são transferidos |
 | `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
+| `pvp/arenas.yml` | `enabled / command / maps` | `true / arena / []` | Arenas PvP; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#pvp-arena) |
+| `pvp/arenas.yml` | `arenas.<id>.reward` | `money: 100` | prêmio por abate: dinheiro, outra moeda, itens, comandos |
+| `pvp/arenas.yml` | `arenas.<id>.entry / points` | `random / []` | Onde aparece: em um lugar aleatório ou nos pontos que você marcou |
+| `pvp/arenas.yml` | `arenas.<id>.protect-seconds` | `5` | Proteção ao entrar, segundos: por quantos segundos quem chegou não pode apanhar; 0 — sem proteção |
+| `pvp/arenas.yml` | `arenas.<id>.keep-items / keep-levels` | `false / true` | Itens ficam após a morte · Níveis ficam após a morte: `keep-items`: desligado, os itens ficam com quem matou; ligado, sempre ficam com o dono; `keep-levels`: o mesmo para os níveis |
+| `pvp/arenas.yml` | `arenas.<id>.entry-price` | `0` | Preço de entrada: 0 — grátis; o dinheiro vai para o tesouro |
+| `pvp/arenas.yml` | `arenas.<id>.allow` | `[pearl, golden-apple, …]` | O que é permitido: pérolas, maçãs, poções, bebidas, totens, escudos, arcos, cristais, tridentes, maças, varas de pesca. Fruta do coro, élitros e voo são proibidos no começo |
+| `pvp/arenas.yml` | `arenas.<id>.forbidden` | `[]` | Outros itens proibidos: qualquer item, por exemplo `NETHERITE_*` ou `FIREWORK_ROCKET` |
+| `pvp/arenas.yml` | `arenas.<id>.closed` | `true` | Só pela entrada: ninguém entra a pé, só pela entrada |
+| `pvp/arenas.yml` | `blocked-commands` | `[sethome, tpa, back, …]` | Comandos proibidos na arena: não funcionam na arena nem sem luta: casa (`sethome`), chamar amigos (`tpa`, `tpahere`), `back`, `fly`, `god`, `heal`, `feed`, conserto. A lista pode mudar; `sethome` fecha também `/cmi sethome`. Nas configurações comuns das arenas |
+| `pvp/arenas.yml` | `arenas.<id>.roof / dome-height` | `flat / 0` | Teto da cerca · Altura da cúpula: o teto plano fica na altura das paredes. A cúpula começa no alto das paredes e sobe suavemente até o meio: paredes até 85, altura da cúpula 16 — 101 no meio. 0 — a altura é calculada sozinha. Uma cerca pronta se refaz sozinha em alguns segundos |
+| `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | proteção contra trapaça: a mesma vítima conta 10 vezes por dia, jogadores do mesmo endereço não contam |
+| `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | O placar da arena e o TAB. [→](GUIDE.pt.md#arena-board) |
+| `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Duelos com aposta; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#duels) |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Aposta mínima; Aposta máxima; Aposta inicial; Passo dos botões; Ao tesouro, % |
+| `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Tempo para responder, segundos; Contagem antes da luta, segundos; Luta mais longa, minutos; Voltar da arena após, segundos; Sem arena de duelos — usar a comum; Permitir mesmo endereço; Os outros não interferem |
+| `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Ninguém bate: empate após, minutos; Segundos para sair antes da luta |
+| `pvp/trap.yml` | `enabled / command` | `true / trap` | Armadilha: um cubo de obsidiana (1.6.0). [→](GUIDE.pt.md#trap) |
+| `pvp/trap.yml` | `seconds / cooldown-seconds / size` | `10 / 30 / 5` | Quantos segundos dura; De novo em, segundos; Lado do cubo, blocos (5 — 3×3 por dentro, 7 — 5×5 por dentro) |
+| `pvp/trap.yml` | `block / item / glow` | `OBSIDIAN / NETHERITE_SCRAP / true` | Bloco do cubo; O item na mão; Brilha |
+| `pvp/trap.yml` | `recipe.enabled / amount / grid` | `true / 1 / 9 × item` | no centro um fragmento de netherita, em cima e embaixo blocos de diamante, à esquerda e à direita pérolas do Fim, obsidiana nos quatro cantos. Os jogadores veem a receita com `/trap`. |
+| `pvp/battle-items.yml` | `enabled / command / maps / in-safe-zones` | `true / battleitems / [] / false` | Itens de combate; `maps` — Onde funciona; Onde a luta é proibida (1.6.0). [→](GUIDE.pt.md#battle-items) |
+| `pvp/battle-items.yml` | `auction-only` | `true` | Vender só no leilão |
+| `pvp/battle-items.yml` | `items.<id>.item / name / glow / cooldown-seconds / radius` | `ENDER_EYE / … / true / 45 / 10` | O item na mão; Nome; Brilha; De novo em, segundos; Raio, blocos |
+| `pvp/battle-items.yml` | `items.<id>.effects / fire-seconds / freeze-seconds` | `[…] / 8 / 3` | Efeitos; Queimam, segundos; Congelados, segundos |
+| `pvp/battle-items.yml` | `items.<id>.stats` | `attack_damage, max_health, armor, armor_toughness, movement_speed, attack_speed` | Talismãs e esferas ficam na mão esquerda (tecla F) e funcionam enquanto estiverem lá; um por vez. |
+| `pvp/battle-items.yml` | `items.<id>.recipe.enabled / amount / grid` | `true / 1 / 9 × item` | Pode ser fabricada; Quantas saem |
+| `pvp/combat.yml` | `enabled / command / maps` | `true / pvp / []` | Modo combate; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#combat-mode) |
+| `pvp/combat.yml` | `seconds` | `15` | quantos segundos dura uma luta |
+| `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | proibir comandos; quais são permitidos |
+| `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | desligar o voo; proibir élitros |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | tempo acima da barra; vida do rival em cima |
+| `pvp/combat.yml` | `quit-is-death` | `true` | saiu na luta — morreu |
+| `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | mensagens próprias de abate: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | um novato não apanha nos primeiros 30 minutos de jogo; ele tira a proteção com `/pvp on`; 0 — desligado |
+| `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | pausa entre maçãs encantadas 20 segundos, entre douradas nenhuma |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | o jogador desliga o próprio PvP com `/pvp off`. Desligado; precisa também da permissão `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | receita da maçã dourada encantada: uma maçã e 8 blocos de ouro. O jogo não tem essa receita, por isso começa desligada |
+| `events/airdrop.yml` | `enabled / maps` | `true / []` | Eventos: airdrop; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#airdrop) |
+| `events/airdrop.yml` | `schedule` | `true` | vir sozinho; `false` — só com o botão e o comando do admin |
+| `events/airdrop.yml` | `every-minutes / spread-minutes` | `120 / 30` | a cada quantos minutos e quanto somar ao acaso, para ninguém adivinhar a hora |
+| `events/airdrop.yml` | `min-players` | `2` | quantos jogadores deve haver no mapa; menos — o evento espera |
+| `events/airdrop.yml` | `days / from / to` | `[] / 00:00 / 23:59` | dias da semana e horas do servidor; vazio — todo dia |
+| `events/airdrop.yml` | `worlds` | `[]` | em quais mundos do mapa; vazio — no normal |
+| `events/airdrop.yml` | `min-distance / max-distance` | `100 / 1500` | a que distância do spawn do mundo ele cai, em blocos |
+| `events/airdrop.yml` | `open-after-seconds / stay-minutes` | `300 / 10` | em quanto tempo abre e quanto tempo fica aberto |
+| `events/airdrop.yml` | `tell-place / beam` | `true / true` | escrever as coordenadas no chat; raio sobre a caixa. Sem o primeiro, os jogadores procuram o raio |
+| `events/airdrop.yml` | `list.<id>.items / max-items` | `… / 9` | em cada tipo: o que tem dentro, com que chance, quantos itens diferentes (`min-items`, `max-items`) |
+| `events/airdrop.yml` | `call` | `enabled: false · currency: rubies · price: 100 · cooldown-minutes: 60` | o jogador chama o airdrop por rubis com um botão em `/mapevents`. Desligado no começo |
+| `events/secret-trader.yml` | `enabled / maps` | `true / []` | Eventos: mercador secreto; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#secret-trader) |
+| `events/secret-trader.yml` | `place` | `random` | `random` — lugar aleatório, `spots` — um dos seus |
+| `events/secret-trader.yml` | `spots` | `[]` | seus lugares: fique lá e aperte o botão, quantas vezes quiser |
+| `events/secret-trader.yml` | `hint` | `area` | o que o chat diz: `exact` — exato, `area` — aproximado, `none` — nada |
+| `events/secret-trader.yml` | `stay-minutes` | `15` | quantos minutos ele fica |
+| `events/secret-trader.yml` | `goods-count` | `5` | quantos produtos diferentes ele traz da lista toda |
+| `events/secret-trader.yml` | `goods` | `…` | `stock` — quantos ele tem no total, `per-player` — quantos um jogador pode comprar, `weight` — quanto maior, mais vezes aparece |
+| `events/contests.yml` | `enabled / command / maps` | `true / contest / []` | Eventos: competições; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#contests) |
+| `events/contests.yml` | `list.<id>.type: fish` | | peixes pescados |
+| `events/contests.yml` | `list.<id>.type: ore` | | minério minerado |
+| `events/contests.yml` | `list.<id>.type: wood` | | madeira cortada |
+| `events/contests.yml` | `list.<id>.type: mobs` | | criaturas mortas |
+| `events/contests.yml` | `list.<id>.type: harvest` | | colheita madura |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Barra no topo; Prêmios dos três lugares |
+| `events/boss.yml` | `enabled / min-players` | `true / 0` | Eventos: chefe; Jogadores online, no mínimo. [→](GUIDE.pt.md#boss) |
+| `events/boss.yml` | `arenas` | `[all]` | em quais arenas: `[all]` — em todas, `[pvp-1, pvp-2]` — nessas, vazio — em nenhuma |
+| `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | qual criatura, quanta vida, a força, a velocidade e o tamanho |
+| `events/boss.yml` | `list.<id>.money` | `20000` | dinheiro para todos, dividido pelo dano |
+| `events/boss.yml` | `min-damage-percent` | `1` | quem causou menos que esta porcentagem não ganha prêmio |
+| `events/boss.yml` | `start-on` | `all` | `all` — em todas as marcadas ao mesmo tempo, `random` — em uma delas a cada vez |
+| `events/boss.yml` | `no-pvp` | `true` | enquanto o chefe vive, os jogadores da arena não se batem, para lutar juntos |
+| `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | truques: raios, empurrar, puxar, queimar, envenenar, chamar ajudantes, fúria no fim |
+| `events/boss.yml` | `list.<id>.ability-seconds` | `10` | a cada quantos segundos um truque |
+| `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Baú da morte; Em quais arenas (1.6.0). [→](GUIDE.pt.md#death-chest) |
+| `events/death-chest.yml` | `every-minutes / open-after-seconds / stay-minutes / list` | `180 / 120 / 5 / …` | A cada quantos minutos; Abre após, segundos; Fica, minutos |
+| `events/courier.yml` | `enabled / command / maps` | `true / courier / []` | Entregador; `maps` — Onde funciona (1.6.0). [→](GUIDE.pt.md#courier) |
+| `events/courier.yml` | `pay` | `base: 100 · per-100-blocks: 200 · max: 5000` | `base` é pago sempre, `per-100-blocks` — a cada 100 blocos, `max` — nunca mais que isso |
+| `events/courier.yml` | `min-distance / max-distance` | `150 / 600` | a que distância pode estar o destinatário |
+| `events/courier.yml` | `time` | `base-seconds: 60 · seconds-per-100-blocks: 30` | quanto tempo há: `base-seconds` mais `seconds-per-100-blocks` |
+| `events/courier.yml` | `per-day` | `5` | quantas encomendas por dia; 0 — sem limite |
+| `events/courier.yml` | `lose-on-teleport / lose-on-death` | `true / true` | perder a encomenda ao teletransportar e ao morrer |
+| `game/windows.yml` | `<window>.title / title-color / frame / frame-lore / fill / fill-lore` | `…` | Visual próprio das janelas novas (1.6.0). [→](GUIDE.pt.md#window-looks) |
+| `config.yml` | `map-events.enabled / command / aliases` | `true / mapevents / []` | desligar e ligar o próprio PvP (1.6.0). [→](GUIDE.pt.md#event-schedule) |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | kit do clã: frequência, horas no clã antes, itens por nível |
 
 <!-- /1.5.4 -->

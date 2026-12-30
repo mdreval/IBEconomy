@@ -292,6 +292,40 @@ final class PlacedEditor {
         menu.open(player);
     }
 
+    /** 1.6.0: миры карт кликом: хаб, обычный, ад, край. / The worlds of maps by a click: the hub, the normal one, the nether, the end. */
+    void worlds(Player player, String title, List<String> now, List<String> maps, String help, int page, java.util.function.BiConsumer<Player, List<String>> save, Consumer<Player> back) {
+        List<World> all = new ArrayList<>();
+        for (String map : maps) {
+            for (World world : Bukkit.getWorlds()) {
+                String own = this.plugin.service().groupOfWorld(world.getName());
+                if (!all.contains(world) && (this.sameMap(map, own) || own.equals("default") && map.equalsIgnoreCase(world.getName()))) {
+                    all.add(world);
+                }
+            }
+        }
+        int at = Editor.page(page, all.size());
+        Menu menu = this.editor.list(player, title, at, Editor.pages(all.size()), next -> this.worlds(player, title, now, maps, help, next, save, back), back);
+        this.undoButton(player, menu, 5, back);
+        menu.set(4, Menu.item(Material.BOOK, this.text(player, "ed-maps-help"), this.lines(player, all.isEmpty() ? "ed-worlds-none" : help)), null);
+        for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
+            World world = all.get(at * Auction.INNER.length + i);
+            boolean on = now.stream().anyMatch(world.getName()::equalsIgnoreCase);
+            List<String> lore = new ArrayList<>(List.of(Text.color("&7") + Text.strip(Text.color(this.plugin.groupDisplayName(this.plugin.service().groupOfWorld(world.getName()), player)))));
+            lore.addAll(this.lines(player, on ? "ed-maps-on" : "ed-maps-off"));
+            ItemStack icon = Menu.item(world.getEnvironment() == World.Environment.NETHER ? Material.NETHERRACK : world.getEnvironment() == World.Environment.THE_END ? Material.END_STONE : Material.GRASS_BLOCK,
+                    Text.color(on ? "&a✔ " : "&f") + world.getName(), lore);
+            menu.set(Auction.INNER[i], on ? Menu.glow(icon) : icon, click -> {
+                // остаются только настоящие миры: названия карт отсюда ничего не делали / only real worlds stay: names of maps did nothing here
+                List<String> next = new ArrayList<>(now.stream().filter(value -> Bukkit.getWorlds().stream().anyMatch(one -> one.getName().equalsIgnoreCase(value))).toList());
+                if (!next.removeIf(world.getName()::equalsIgnoreCase)) {
+                    next.add(world.getName());
+                }
+                save.accept(click.player(), next);
+            });
+        }
+        menu.open(player);
+    }
+
     /** Все действия кнопок с описаниями. / Every button action with its description. */
     void actions(Player player, String now, Consumer<String> chosen, Consumer<Player> back) {
         this.actions(player, now, List.of(), chosen, back);
@@ -920,6 +954,13 @@ final class PlacedEditor {
         });
         menu.set(24, this.item(player, Material.ENDER_CHEST, "ed-case-prizes"), cases.template(one.template) == null ? null : click ->
                 this.editor.caseEditor().edit(click.player(), one.template, null, 0));
+        boolean shown = cases.labelShown(one);
+        menu.set(13, this.item(player, shown ? Material.OAK_SIGN : Material.BARRIER, "ed-case-label", "%value%", this.onOff(player, shown)), click -> {
+            if (cases.placedCase(id) == one) {
+                cases.switchLabel(click.player(), one);
+            }
+            again.accept(click.player());
+        });
         this.teleport(player, menu, 29, where(one.block.getWorld(), one.block.getX(), one.block.getY(), one.block.getZ()), who -> visitBlock(this.plugin, who, one.block));
         menu.set(31, this.item(player, Material.PISTON, "ed-case-move"), click -> {
             if (click.shift() && cases.placedCase(id) == one) {

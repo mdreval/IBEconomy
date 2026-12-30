@@ -196,10 +196,7 @@ public final class TopRewards extends Feature {
                 }
             }
             if (place < period.commands().size()) {
-                for (String command : period.commands().get(place)) {
-                    String line = command.replace("%player%", String.valueOf(winner.name())).replace("%place%", String.valueOf(place + 1));
-                    this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
-                }
+                ConsoleLine.run(this.plugin, period.commands().get(place), String.valueOf(winner.name()), winner.uuid(), "%place%", String.valueOf(place + 1));
             }
             if (prize.signum() > 0) {
                 this.plugin.extras().winScreen().money(winner.uuid(), "top", currency, prize);

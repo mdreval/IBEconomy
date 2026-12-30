@@ -6,6 +6,10 @@
 
 **配置指南，每项设置详解：** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
 
+**编辑器第 2 页的每个按钮：** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
+
+[奖品中的命令：可用的词](GUIDE.zh.md#command-words)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -27,6 +31,7 @@
 
 | 章节 | 包含内容 |
 |---|---|
+| **[1.6.0 新功能：从哪里开始](GUIDE.zh.md#v160)** | [先勾选地图](GUIDE.zh.md#work-maps) · [PvP 竞技场](GUIDE.zh.md#pvp-arena) · [押注决斗](GUIDE.zh.md#duels) · [战斗模式](GUIDE.zh.md#combat-mode) · [事件：空投](GUIDE.zh.md#airdrop) · [事件：神秘商人](GUIDE.zh.md#secret-trader) · [事件：比赛](GUIDE.zh.md#contests) · [事件：Boss](GUIDE.zh.md#boss) · [快递](GUIDE.zh.md#courier) · [完整备份](GUIDE.zh.md#full-backup) · [编辑器，第 2 页](GUIDE.zh.md#editor-page-2) · [1.6.0：命令、权限、占位符、全息图和村民](GUIDE.zh.md#v160-lists) |
 | **[1.5.8 新功能：在无政府地图之间转移物品](GUIDE.zh.md#item-transfer)** | [在无政府地图之间转移物品](GUIDE.zh.md#item-transfer) · [示例：4 张无政府地图，从头到尾](GUIDE.zh.md#item-transfer-example) · [插件的金斧：怎么拿](GUIDE.zh.md#golden-axe) · [自带名称和图标的菜单按钮](GUIDE.zh.md#menu-buttons) |
 | **[1.5.7 新增：全部用鼠标，还有新手之路](GUIDE.zh.md#editor-menus)** | [用鼠标编辑菜单和第 9 格的时钟](GUIDE.zh.md#editor-menus) · [用窗口代替命令](GUIDE.zh.md#windows) · [用鼠标编辑捐赠商店和领地方块商店](GUIDE.zh.md#editor-shops) · [用鼠标编辑任务、职业、特权和奖励](GUIDE.zh.md#editor-rewards) · [新手之路](GUIDE.zh.md#newbie-path) · [多个一样的大厅：复制地图](GUIDE.zh.md#editor-copy) · [搜索设置](GUIDE.zh.md#editor-search) · [修改房子、矿场或锯木场的大小](GUIDE.zh.md#editor-resize) |
 | **[1.5.4 新内容：商店、特权、伐木场、收购商、仓库](GUIDE.zh.md#v154)** | [分类商店](GUIDE.zh.md#server-shop) · [3×3 工具](GUIDE.zh.md#big-tools) · [地图菜单](GUIDE.zh.md#map-menus) · [特权](GUIDE.zh.md#ranks) · [礼包窗口](GUIDE.zh.md#kits-window) · [贴纸](GUIDE.zh.md#stickers) · [矿场与伐木场](GUIDE.zh.md#sawmill) · [收购商](GUIDE.zh.md#buyer) · [个人仓库](GUIDE.zh.md#personal-storage) · [铁匠](GUIDE.zh.md#smith) · [饮品](GUIDE.zh.md#drinks) · [付费公告](GUIDE.zh.md#announce) · [排行榜窗口](GUIDE.zh.md#tops-window) · [获奖屏幕](GUIDE.zh.md#win-screen) · [任务村民](GUIDE.zh.md#quest-npcs) · [公会：礼包、规则、禁言](GUIDE.zh.md#clan-extras) · [整包出售与交易记录](GUIDE.zh.md#sale-history) · [提示中的网站](GUIDE.zh.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.zh.md#tab-cmi-lp)** |
@@ -79,9 +84,20 @@
 ## 截图
 
 <details>
-<summary><b>显示 102 张截图</b></summary>
+<summary><b>显示 113 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>PvP 竞技场：带穹顶的隐形围栏、入口和出口村民、计分板和排行榜 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>编辑器中的竞技场：列表、PvP 竞技场和决斗竞技场的按钮 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>决斗：穹顶下的竞技场、村民、战斗开始、计分板和窗口 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-battle-items.png"><img src="images/gallery/1.6.0-battle-items.png" width="560"></a><br><sub>战斗物品：全息图、窗口、陷阱及其配方、捐赠商店 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-events.png"><img src="images/gallery/1.6.0-events.png" width="560"></a><br><sub>活动：地图全息图，空投、比赛和神秘商人的设置，比赛进度条 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-airdrop-trader.png"><img src="images/gallery/1.6.0-airdrop-trader.png" width="560"></a><br><sub>打开的空投及其内容、神秘商人和他的商品 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-teleport.png"><img src="images/gallery/1.6.0-teleport.png" width="560"></a><br><sub>只有管理员能看到的传送按钮 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" width="560"></a><br><sub>竞技场中的两个 Boss 及其仆从、Boss 全息图和死亡宝箱 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-courier.png"><img src="images/gallery/1.6.0-courier.png" width="560"></a><br><sub>快递员：村民、收件人、窗口、指南针和报酬 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-editor.png"><img src="images/gallery/1.6.0-editor.png" width="560"></a><br><sub>编辑器第 2 页、各地图商店和快递员设置 (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-vapes.png"><img src="images/gallery/1.6.0-vapes.png" width="560"></a><br><sub>电子烟：生存商店中的类别、开关和 /drinks 菜单。初始关闭 (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>转移物品：村民、放物品并显示价格的窗口、选择无政府地图 (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>新按钮、由插件翻译的行，以及“使用插件外观” (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path：新手之路窗口 (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>编辑器中的大厅菜单、它的设置、标题颜色和空格填充 (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>在编辑器中装饰过的捐赠商店、特权和地图选择。这只是示例，你可以随意设计自己的 (1.5.8)</sub></td></tr>
@@ -273,6 +289,25 @@
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | 现成矿场或伐木场；重新查找树木 | `ibeconomy.mine.admin` |
 | `/path [地图]`（1.5.7） | `newbie` | 新手之路：步骤和奖励 | `ibeconomy.path` |
 | `/moveitems [地图]`（1.5.8） | `itemmove` | 在无政府地图之间转移物品 | `ibeconomy.moveitems` |
+| `/arena [id]`（1.6.0） | | 竞技场窗口；`/arena pvp-1` 直接进这个 | `ibeconomy.arena` |
+| `/arena leave`（1.6.0） | | 离开竞技场 | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]`（1.6.0） | | 竞技场战士排行榜 | `ibeconomy.arena` |
+| `/duel [player] [stake]`（1.6.0） | | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny`（1.6.0） | | 接受挑战，拒绝 | `ibeconomy.duel` |
+| `/duel test [arena]`（1.6.0） | | 管理员单人试用决斗场：出生点和侧边栏，无赌注；退出：`/arena leave` | `ibeconomy.admin` |
+| `/pvp`（1.6.0） | | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off`（1.6.0） | | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
+| `/mapevents`（1.6.0） | | 地图事件：现在有什么，下一个什么时候 | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]`（1.6.0） | | 开始或停止事件 | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]`（1.6.0） | | 传送到该地点附近约 10 格处 | `ibeconomy.mapevents.admin` |
+| `/contest`（1.6.0） | | 正在进行的比赛和您的分数 | `ibeconomy.contest` |
+| `/courier`（1.6.0） | | 拿包裹 | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | 战斗物品列表和配方 | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | 给玩家战斗物品 | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | 陷阱的配方和用法 | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | 给玩家陷阱 | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel`（1.6.0） | | 恢复完整备份；取消 | `ibeconomy.admin` |
+| `/ibe restore mysql [名称]`（1.6.0） | | 从 MySQL 副本恢复文件；不写名称则显示列表 | `ibeconomy.admin` |
 | `/quests` | `tasks` | 每日和每周任务 | `ibeconomy.quests` |
 | `/pass` | `battlepass` | 赛季通行证 | `ibeconomy.pass` |
 | `/events` | `ecoevents` | 经济活动：进行中、时间表、加成 | `ibeconomy.events` |
@@ -431,6 +466,20 @@
 | `ibeconomy.path` | 所有人 | `/path` |
 | `ibeconomy.moveitems` | 所有人 | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | 无人 | `/moveitems`: 没有每日上限，默认无人拥有 |
+| `ibeconomy.arena` | 所有人 | 竞技场：进入、离开、排行榜 |
+| `ibeconomy.arena.bypass` | 没有人 | 不走入口进入封闭的竞技场 |
+| `ibeconomy.duel` | 所有人 | 押注决斗 |
+| `ibeconomy.pvp` | 所有人 | `/pvp`：战斗和新手保护 |
+| `ibeconomy.pvp.toggle` | 没有人 | `/pvp on` 和 `/pvp off`，还需要 `toggle.enabled` |
+| `ibeconomy.combat.bypass` | 管理员 | 战斗中也能用命令 |
+| `ibeconomy.mapevents` | 所有人 | 事件窗口 |
+| `ibeconomy.mapevents.admin` | 管理员 | `/mapevents start`、`stop` 和 `tp`，聊天中的传送按钮 |
+| `ibeconomy.contest` | 所有人 | 比赛窗口 |
+| `ibeconomy.courier` | 所有人 | 拿包裹 |
+| `ibeconomy.battleitems` | 所有人 | 合成、查看和使用战斗物品 |
+| `ibeconomy.battleitems.admin` | 管理员 | 给予战斗物品 |
+| `ibeconomy.trap` | 所有人 | 合成、查看和使用陷阱 |
+| `ibeconomy.trap.admin` | 管理员 | 给予陷阱 |
 | `ibeconomy.quickedit` | op | Shift+右键点击全息图、村民、雕像或箱子打开其卡片（1.5.6） |
 | `ibeconomy.announce.color` | op | 公告中使用颜色 |
 | `ibeconomy.announce.bypass` | op | 公告无需等待 |
@@ -542,6 +591,22 @@
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | 升级进度、已砍树木和赚取金额；矿场用 `zone_mine_…`，为已挖方块。任何地方可用 |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | 新手之路 |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%`（1.5.8） | 今天还剩几次，`∞` — 不限; 通用价格 |
+| `%ibeco_arena%` · `%ibeco_arena_name%`（1.6.0） | 玩家所在竞技场的 id，不在则为空；它的名字 |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%`（1.6.0） | 他所在竞技场的人数；指定 id 竞技场的人数，哪里都能看 |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%`（1.6.0） | 这次进入：击杀、死亡、连杀、收入 |
+| `%ibeco_arena_combat%`（1.6.0） | “战斗中”或“可以离开”的一行 |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%`（1.6.0） | 周榜名次、总击杀、第一名和他的击杀 |
+| `%ibeco_arenakills_week%`（1.6.0） | 自己在竞技场的击杀：`day`、`week`、`wipe`、`all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%`（1.6.0） | 竞技场排行榜的名次 |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%`（1.6.0） | 决斗击杀：`day`、`week`、`wipe`、`all`；决斗榜名次 |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%`（1.6.0） | 玩家是否在战斗中（`true`/`false`）、还剩几秒、和谁 |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%`（1.6.0） | 玩家是否在决斗、对手、对手血量、赌注、时间 |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%`（1.6.0） | 赢和输的决斗次数 |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%`（1.6.0） | 现在有什么、下一个多久后；`trader`、`contest`、`boss`、`deathchest` 也一样 |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%`（1.6.0） | 比赛：分数、名次、前三名 |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%`（1.6.0） | Boss：名字、血量、满血、您的伤害 |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%`（1.6.0） | 伤害最高的人 |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%`（1.6.0） | 快递：离收件人多少米、时间、今天还剩几个包裹 |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
 | `%ibeco_buyer_level_<category>%` | 分类等级：ores、wood、farm、mobs、fish、blocks、other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | 玩家在本地图的页数；最大页数 |

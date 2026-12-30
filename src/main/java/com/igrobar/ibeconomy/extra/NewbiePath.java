@@ -142,6 +142,12 @@ public final class NewbiePath extends Feature implements Listener {
             case "order" -> Material.WRITABLE_BOOK;
             case "realty" -> Material.OAK_DOOR;
             case "map-visit" -> Material.COMPASS;
+            case "arena-kill" -> Material.NETHERITE_SWORD;
+            case "duel-win" -> Material.GOLDEN_SWORD;
+            case "airdrop" -> Material.CHEST_MINECART;
+            case "contest" -> Material.GOLDEN_HELMET;
+            case "boss" -> Material.WITHER_SKELETON_SKULL;
+            case "courier" -> Material.LEATHER_BOOTS;
             default -> Material.PAPER;
         };
     }
@@ -160,6 +166,9 @@ public final class NewbiePath extends Feature implements Listener {
             case "bank" -> "bank";
             case "order" -> "orders";
             case "realty" -> "realty";
+            case "arena-kill" -> "arena";
+            case "duel-win" -> "duel";
+            case "contest", "boss", "courier" -> step.type();
             case "menu" -> "";
             default -> "";
         };
@@ -307,8 +316,7 @@ public final class NewbiePath extends Feature implements Listener {
         }
         Player player = Bukkit.getPlayer(uuid);
         if (!commands.isEmpty() && player != null) {
-            String name = player.getName();
-            this.plugin.tasks().global(() -> commands.forEach(command -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", name).replace("%uuid%", uuid.toString()))));
+            ConsoleLine.run(this.plugin, commands, player.getName(), uuid);
         }
     }
 

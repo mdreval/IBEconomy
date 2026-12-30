@@ -1,0 +1,82 @@
+# ============================================================================
+#  IB Economy 1.6.0 — босс / the boss                                                             (events/boss.yml)
+# ============================================================================
+#  По расписанию на PvP-аренах (/arena) выходит босс — на любой карте, где есть арена, даже если на сервере никого. Он там, пока его не убьют или не кончится время. Бьют его все вместе, награда делится по нанесённому урону,
+#  первые три места получают ещё и призы. Блоки босс и его слуги не ломают, вещи с них не падают. На мирной сложности мобов нет — и босса тоже.
+#  Меняется и мышкой: /ibe editor → страница 2 → «Босс». Там же «Начать сейчас» и «Остановить».
+#  On a schedule a boss comes out in the PvP arenas (/arena), on any map that has one, even on an empty server. It stays until it is killed or its time is up. Everyone fights it together, the prize is shared by the
+#  damage dealt, the first three places get prizes on top. The boss and its minions break no blocks and drop nothing. There are no mobs on the
+#  peaceful difficulty — and no boss either. Edited with the mouse too: /ibe editor → page 2 → "Boss".
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+
+# PvP-арены, где выходит босс: all — все, или [pvp-1, pvp-2]. Пусто — нигде. / The PvP arenas where the boss comes out: all — every one, or [pvp-1, pvp-2]. Empty — nowhere.
+arenas: [all]
+# all — на всех отмеченных сразу, random — каждый раз на одной из них. / all — in all the marked ones at once, random — in one of them each time.
+start-on: all
+
+schedule: true
+every-minutes: 240
+spread-minutes: 60
+# 0 — выходит, даже если на сервере никого. / 0 — comes out even with nobody on the server.
+min-players: 0
+days: []
+from: "00:00"
+to: "23:59"
+
+# Пока босс жив, игроки на арене друг друга не бьют (дуэли — можно). / While the boss is alive, players in the arena can't hit each other (duels can).
+no-pvp: true
+boss-bar: true
+bar-color: PURPLE
+# Награда — тем, кто нанёс хотя бы столько процентов урона. / The prize goes to those who dealt at least this percent of the damage.
+min-damage-percent: 1
+
+# mob — моб, health — здоровье, damage — урон, speed — скорость (зомби 0.23), size — размер (1 — обычный), glow — светится, minutes — сколько ждёт,
+# money — банк на всех, делится по урону. abilities: lightning — молнии, shockwave — отбрасывает, pull — притягивает, fire — поджигает,
+# poison — яд, minions — зовёт слуг: первые выходят вместе с боссом, погибших он зовёт снова, rage — ярость, когда осталось меньше 30% здоровья. ability-seconds — раз в сколько секунд приём.
+# mob, health, damage, speed (a zombie's is 0.23), size (1 is normal), glow, minutes — how long it stays, money — the pool shared by damage.
+# abilities: lightning, shockwave — throws back, pull, fire, poison, minions — helpers: the first come out with the boss, he calls new ones for the dead, rage — when less than 30% health is left.
+list:
+  wither-king:
+    name: "{t:bon-wither-king}"
+    enabled: true
+    icon: WITHER_SKELETON_SKULL
+    mob: WITHER_SKELETON
+    health: 600
+    damage: 9
+    speed: 0.28
+    size: 2
+    glow: true
+    minutes: 10
+    money: 20000
+    currency: ""
+    abilities: [lightning, shockwave, minions, rage]
+    ability-seconds: 10
+    minions: {mob: SKELETON, count: 3}
+  sand-giant:
+    name: "{t:bon-sand-giant}"
+    enabled: true
+    icon: SANDSTONE
+    mob: HUSK
+    health: 900
+    damage: 12
+    speed: 0.24
+    size: 3
+    glow: true
+    minutes: 12
+    money: 30000
+    currency: ""
+    abilities: [shockwave, pull, poison, minions, rage]
+    ability-seconds: 9
+    minions: {mob: HUSK, count: 4}
+
+# Призы первым трём по урону, сверх доли банка; одни на всех боссов. commands выполняет консоль, %player% — игрок; text — как назвать приз-команду в чате.
+# Prizes for the first three by damage, on top of the share of the pool; the same for every boss. commands are run by the console, %player% — the player;
+# text — how to call a command prize in the chat.
+#   1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP"}
+prizes:
+  1: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE"], commands: []}
+  2: {money: 0, currency: "", items: ["GOLDEN_APPLE:4"], commands: []}
+  3: {money: 0, currency: "", items: ["GOLDEN_APPLE:2"], commands: []}

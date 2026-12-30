@@ -26,11 +26,13 @@ public final class PluginFiles {
         put("shops", "prices.yml", "shop.yml", "traders.yml", "traders-templates.yml", "exchange-market.yml", "live-auction.yml", "server-shops.yml", "buyer.yml", "storage.yml", "smith.yml", "drinks.yml", "announce.yml");
         put("cases", "cases.yml", "cases-templates.yml");
         put("holograms", "holograms.yml", "holograms-templates.yml", "statues.yml");
-        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml", "newbie-path.yml", "item-transfer.yml");
+        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml", "newbie-path.yml", "item-transfer.yml", "windows.yml");
+        put("events", "airdrop.yml", "secret-trader.yml", "contests.yml", "boss.yml", "courier.yml", "death-chest.yml");
+        put("pvp", "combat.yml", "arenas.yml", "duels.yml", "trap.yml", "battle-items.yml");
         put("data", "auction-data.yml", "auction-prices.yml", "market-data.yml", "orders-data.yml", "shops.yml", "traders-state.yml",
                 "menus-prices.yml", "sell-chests.yml", "sell-volume.txt", "boosters.yml", "casino-slots.yml", "heads.yml",
                 "contracts-data.yml", "live-auction-data.yml", "gifts.yml", "clans-data.yml", "clans-vaults.yml", "clans-log.yml",
-                "clans-bases.yml", "clans-tasks.yml", "clans-wars.yml", "clans-points.yml", "clans-fame.yml", "forests.yml");
+                "clans-bases.yml", "clans-tasks.yml", "clans-wars.yml", "clans-points.yml", "clans-fame.yml", "forests.yml", "events-data.yml", "trap-data.yml", "death-chest-data.yml", "duels-data.yml");
         put("clans", "clans.yml");
     }
 
@@ -163,7 +165,11 @@ public final class PluginFiles {
                                  win-screen.yml (выигрыш на весь экран / wins on the whole screen), tops.yml (окно топов / the tops window),
                                  quest-npcs.yml (квестовые жители и доверие / quest villagers and trust),
                                  newbie-path.yml (путь новичка: шаги и награды / the newbie path: steps and rewards),
-                                 item-transfer.yml (перенос вещей между Анархиями / moving items between Anarchies)
+                                 item-transfer.yml (перенос вещей между Анархиями / moving items between Anarchies),
+                                 windows.yml (вид окон арены и событий / the look of the arena and event windows)
+                events/          airdrop.yml (аирдроп / airdrop), secret-trader.yml (тайный торговец / the secret trader),
+                                 contests.yml (соревнования / contests), boss.yml (босс / the boss), courier.yml (курьер / the courier)
+                pvp/             combat.yml (режим боя / the combat mode), arenas.yml (арены / arenas), duels.yml (дуэли / duels)
 
                 data/            данные плагина, руками не менять / plugin data, do not edit
                 data.db          база: балансы и история, не удалять / the database: balances and history, do not delete

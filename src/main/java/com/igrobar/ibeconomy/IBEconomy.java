@@ -73,6 +73,7 @@ public final class IBEconomy extends JavaPlugin {
     private com.igrobar.ibeconomy.feature.Bank bank;
     private com.igrobar.ibeconomy.feature.Discord discord;
     private com.igrobar.ibeconomy.feature.Backups backups;
+    private com.igrobar.ibeconomy.feature.MysqlFiles mysqlFiles;
     private com.igrobar.ibeconomy.feature.Guard guard;
     private com.igrobar.ibeconomy.feature.WebPanel web;
     private com.igrobar.ibeconomy.network.NetworkSync network;
@@ -85,6 +86,7 @@ public final class IBEconomy extends JavaPlugin {
 
     @Override
     public void onLoad() {
+        com.igrobar.ibeconomy.feature.FullBackup.files(this.getDataFolder(), this.getLogger()); // 1.6.0: /ibe restore full-….zip
         this.firstRun = !new File(this.getDataFolder(), "config.yml").isFile();
         this.saveDefaultConfig();
         this.settings.load(this.getConfig());
@@ -107,6 +109,7 @@ public final class IBEconomy extends JavaPlugin {
         this.loadFiles();
         try {
             this.openStorage();
+            com.igrobar.ibeconomy.feature.FullBackup.database(this.getDataFolder(), this.storage, this.getLogger());
         } catch (Exception exception) {
             this.getLogger().log(Level.SEVERE, "Could not open the database, IB Economy is disabled", exception);
             this.getServer().getPluginManager().disablePlugin(this);
@@ -139,6 +142,7 @@ public final class IBEconomy extends JavaPlugin {
         this.bank = new com.igrobar.ibeconomy.feature.Bank(this);
         this.discord = new com.igrobar.ibeconomy.feature.Discord(this);
         this.backups = new com.igrobar.ibeconomy.feature.Backups(this);
+        this.mysqlFiles = new com.igrobar.ibeconomy.feature.MysqlFiles(this);
         this.guard = new com.igrobar.ibeconomy.feature.Guard(this);
         this.tasks.async(this.guard::load);
         this.extras = new com.igrobar.ibeconomy.extra.Extras(this);
@@ -260,6 +264,7 @@ public final class IBEconomy extends JavaPlugin {
             this.network.stop();
             this.network = null;
         }
+        this.syncFiles(); // 1.6.0: последними, когда все файлы уже дописаны / the last, when every file is written
         if (this.vaultHook != null) {
             ((com.igrobar.ibeconomy.hook.VaultHook) this.vaultHook).unregister();
         }
@@ -362,7 +367,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 50;
+    private static final int CONFIG_VERSION = 53;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -1364,6 +1369,42 @@ public final class IBEconomy extends JavaPlugin {
                     this.getLogger().info("config.yml: menu-items: the menu item is a clock now, players can move it and hide it with Q.");
                 }
             }
+            if (version < 53) {
+                // 1.6.0: копия файлов в самой базе MySQL / a copy of the files in the MySQL database itself
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "backups", "files-in-mysql", null);
+                }
+            }
+            if (version < 52) {
+                // 1.6.0, один раз: в меню экономики /ibmenu — кнопки боя, событий и всего, чего там не хватало; свои кнопки не трогаются, убрали — не вернутся
+                // 1.6.0, once: the economy menu /ibmenu gets the buttons of fights, events and everything that was missing; own buttons stay, removed ones don't come back
+                org.bukkit.configuration.ConfigurationSection mine = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile).getConfigurationSection("menu.buttons");
+                java.util.Set<String> wanted = new java.util.LinkedHashSet<>();
+                for (String key : java.util.List.of("battleitems", "arena", "duel", "mapevents", "courier", "kits", "ranks", "stickers", "buyer", "storage", "smith", "drinks", "trade", "privats", "moveitems", "helper", "loan", "lend", "promo", "coins", "banknote", "payrequest")) {
+                    if (mine != null && mine.getKeys(false).stream().noneMatch(own -> own.equalsIgnoreCase(key) || key.equalsIgnoreCase(mine.getString(own + ".action", "")))) {
+                        wanted.add("buttons." + key);
+                    }
+                }
+                if (!wanted.isEmpty()) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingNested(defaults, configFile, "menu", null, java.util.Set.of(), wanted);
+                        if (!added.isEmpty()) {
+                            this.getLogger().info("config.yml updated: menu: " + String.join(", ", added));
+                        }
+                    }
+                }
+            }
+            if (version < 51) {
+                // 1.6.0: окно событий карты и полные копии; ваши значения не трогаются / the window of map events and full copies; your values are left alone
+                try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                    com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, configFile, java.util.List.of("map-events"));
+                }
+                for (String key : java.util.List.of("full", "full-keep", "history-days")) {
+                    try (java.io.InputStream defaults = this.getResource("config.yml")) {
+                        com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingBlock(defaults, configFile, "backups", key, null);
+                    }
+                }
+            }
             if (version < 50) {
                 // 1.5.8: своя команда почты /ibmail: /mail часто занимают CMI и EssentialsX / our own mail command /ibmail: /mail is often taken by CMI and EssentialsX
                 try (java.io.InputStream defaults = this.getResource("config.yml")) {
@@ -1641,15 +1682,35 @@ public final class IBEconomy extends JavaPlugin {
             }
             this.extras.minute();
         }, 1200L, 1200L));
+        // 1.6.0: свежая копия файлов в самой базе MySQL / a fresh copy of the files in the MySQL database itself
+        this.timers.add(this.tasks.asyncTimer(this::syncFiles, 1200L, 12_000L));
         if (this.settings.backupHours > 0) {
-            long period = this.settings.backupHours * 72_000L;
+            // 1.6.0: по времени последней копии, а не от запуска: сервер с ежедневным перезапуском раньше не дожидался 24 часов
+            // 1.6.0: by the time of the last copy, not from the start: a server restarted daily never lived up to 24 hours
+            long wait = this.settings.backupHours * 3_600_000L;
             this.timers.add(this.tasks.asyncTimer(() -> {
+                if (System.currentTimeMillis() - this.backups.lastAt() < wait - 60_000L) {
+                    return;
+                }
                 try {
                     this.backups.export();
+                    if (this.backups.fullOn()) {
+                        this.backups.full();
+                    }
                 } catch (Exception exception) {
                     this.getLogger().warning("Backup failed: " + exception.getMessage());
                 }
-            }, period, period));
+            }, 6000L, 12_000L));
+        }
+    }
+
+    private void syncFiles() {
+        try {
+            if (this.mysqlFiles != null && this.mysqlFiles.on()) {
+                this.mysqlFiles.sync();
+            }
+        } catch (Exception exception) {
+            this.getLogger().warning("Files were not copied to MySQL: " + exception.getMessage());
         }
     }
 
@@ -1704,6 +1765,13 @@ public final class IBEconomy extends JavaPlugin {
             return this.lang.server("holo-server");
         }
         return this.groupNames.getOrDefault(group.toLowerCase(Locale.ROOT), group);
+    }
+
+    /** Название карты на этом языке. / Map name in this language. */
+    public String groupDisplayNameIn(String group, String language) {
+        Map<String, String> translations = group == null ? null : this.groupNamesByLanguage.get(group.toLowerCase(Locale.ROOT));
+        String name = translations == null || language == null ? null : translations.get(language);
+        return name == null ? this.groupDisplayName(group) : name;
     }
 
     /** Название карты на языке того, кто смотрит. / Map name in the viewer's language. */
@@ -1878,6 +1946,10 @@ public final class IBEconomy extends JavaPlugin {
 
     public com.igrobar.ibeconomy.feature.Bank bank() {
         return this.bank;
+    }
+
+    public com.igrobar.ibeconomy.feature.MysqlFiles mysqlFiles() {
+        return this.mysqlFiles;
     }
 
     public com.igrobar.ibeconomy.feature.Backups backups() {

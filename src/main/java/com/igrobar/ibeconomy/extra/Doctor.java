@@ -326,6 +326,12 @@ public final class Doctor {
         if (!cases.enabled()) {
             return;
         }
+        for (String id : cases.placedIds()) {
+            Cases.Placed one = cases.placedCase(id);
+            if (one != null && !cases.labelShown(one)) {
+                this.add("doc-case-label", "%case%", id); // 1.6.0: «пропала голограмма» / "the hologram is gone"
+            }
+        }
         for (String id : cases.templateIds()) {
             Cases.Template template = cases.template(id);
             this.prizes(cases, template, template.rewards, id);

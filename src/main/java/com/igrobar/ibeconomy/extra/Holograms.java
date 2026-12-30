@@ -65,7 +65,7 @@ public final class Holograms extends Feature implements Listener {
     public static final List<String> KINDS = List.of("top", "week", "day");
     private static final List<String> DEFAULT_EARN = List.of("DEPOSIT", "REWARD", "SELL", "SIGN_SELL", "DAILY", "LOTTERY_WIN", "COINFLIP_WIN",
             "BOUNTY_WIN", "INTEREST", "DEATH_GAIN", "EARN", "REFERRAL", "TRADER_SELL");
-    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live|awards|clans|clanwars):([^}]*)}");
+    private static final Pattern TOKEN = Pattern.compile("\\{(t|rows|bounties|prizes|stats|market|orders|contracts|achievements|live|awards|clans|clanwars|event):([^}]*)}");
     private static final Pattern OWN = Pattern.compile("%ibeco_([A-Za-z0-9_.-]+)%");
     private static final Pattern BAR = Pattern.compile("\\{bar:([^}]*)}");
     private static final List<String> NEEDS = List.of("none", "mine", "goal", "map", "time", "action", "text");
@@ -156,16 +156,14 @@ public final class Holograms extends Feature implements Listener {
         int motionStep;
         int lines = 1;
         int chars = 10;
-        /** 1.4.1: строки со своим фоном и полосы дробного отступа. / Lines with own backgrounds and fractional padding strips. */
+        /** 1.4.1: строки со своим фоном и общий фон с дробным отступом. / Lines with own backgrounds and the one background with fractional padding. */
         final List<TextDisplay> rows = new ArrayList<>();
         final List<String> rowsApplied = new ArrayList<>();
-        TextDisplay padTop;
-        TextDisplay padBottom;
-        String padApplied;
-        /** 1.4.2: полосы дробного отступа у личных голограмм — свои у каждого игрока. / Personal fractional padding strips. */
-        final Map<UUID, TextDisplay> padTopFor = new ConcurrentHashMap<>();
-        final Map<UUID, TextDisplay> padBottomFor = new ConcurrentHashMap<>();
-        final Map<UUID, String> padAppliedFor = new HashMap<>();
+        TextDisplay panel;
+        String panelApplied;
+        /** 1.4.2: у личных голограмм фон свой у каждого игрока. / Personal holograms have an own background for every player. */
+        final Map<UUID, TextDisplay> panelFor = new ConcurrentHashMap<>();
+        final Map<UUID, String> panelAppliedFor = new HashMap<>();
     }
 
     private final NamespacedKey key;
@@ -584,6 +582,21 @@ public final class Holograms extends Feature implements Listener {
         return made;
     }
 
+    private static final java.util.regex.Pattern BATTLE = java.util.regex.Pattern.compile("(?m)^  shop-battle:\\n(?:    .*(?:\\n|\\z))+");
+
+    /**
+     * 1.6.0: в пробной сборке голограмма «Предметы для боя» была как у обычного магазина: «Ключи от кейсов и наборы». Меняется, только если её текст не правили.
+     * In a test build the "Battle items" hologram had the text of a usual shop: "Case keys and sets". Replaced only when its text was left as it was.
+     */
+    static void battleTemplate(File own, String shipped) throws IOException {
+        String text = java.nio.file.Files.readString(own.toPath(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        java.util.regex.Matcher mine = BATTLE.matcher(text);
+        java.util.regex.Matcher fresh = BATTLE.matcher(shipped);
+        if (mine.find() && mine.group().contains("{shop-title:battle}") && mine.group().contains("{t:ht-shop-line}") && fresh.find()) {
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(own.toPath(), text.substring(0, mine.start()) + fresh.group() + text.substring(mine.end()));
+        }
+    }
+
     private void loadTemplates() {
         YamlConfiguration builtIn = new YamlConfiguration();
         try (var stream = this.plugin.getResource("holograms-templates.yml")) {
@@ -612,6 +625,7 @@ public final class Holograms extends Feature implements Listener {
                     if (refreshHeader(own, shipped)) {
                         this.plugin.getLogger().info("holograms-templates.yml: the description at the top was updated (every setting and ready-to-copy examples).");
                     }
+                    battleTemplate(own, String.join("\n", shipped) + "\n");
                     this.addMissingTemplates(own, shipped);
                 }
             } catch (IOException ignored) {
@@ -932,8 +946,8 @@ public final class Holograms extends Feature implements Listener {
         if (all.contains("{clans:") || all.contains("{clanwars:")) {
             return true;
         }
-        return (all.contains("{rows:") || all.contains("{stats:kills") || all.contains("{stats:online"))
-                && !all.replace("{stats:kills", "").replace("{stats:online", "").contains("{stats:") && !all.contains("{treasury}") && !all.contains("{earned-today}");
+        return (all.contains("{rows:") || all.contains("{stats:kills") || all.contains("{stats:online") || all.contains("{stats:arena") || all.contains("{stats:duels"))
+                && !all.replace("{stats:kills", "").replace("{stats:online", "").replace("{stats:arena", "").replace("{stats:duels", "").contains("{stats:") && !all.contains("{treasury}") && !all.contains("{earned-today}");
     }
 
     /** 1.5.7: показывает данные только одной карты, для всего сервера не годится. / Shows one map's data only, no good for the whole server. */
@@ -1224,6 +1238,7 @@ public final class Holograms extends Feature implements Listener {
                 case "contracts" -> this.contractsText(holo, tokens.group(2).trim(), language);
                 case "achievements" -> this.achievementsText(holo, tokens.group(2).trim(), language);
                 case "awards" -> String.join("\n", this.plugin.extras().activityRewards().board(language, (int) number(tokens.group(2).trim(), 1)));
+                case "event" -> this.eventText(holo, tokens.group(2).trim(), language);
                 case "clanwars" -> this.warsText(holo, tokens.group(2).trim(), language);
                 case "clans" -> this.clansText(holo, tokens.group(2).trim(), language);
                 case "live" -> this.liveText(tokens.group(2).trim(), viewer, language);
@@ -1427,6 +1442,36 @@ public final class Holograms extends Feature implements Listener {
     private String clanGroup(Holo holo, String kind) {
         String asked = holo.map.isBlank() ? this.plugin.service().groups().groupOf(holo.location.getWorld().getName()) : this.resolveMap(holo.map);
         return asked == null || kind.equals("level") || !asked.equals(WorldGroups.SERVER) && !this.plugin.extras().clanSystem().mapOk(asked) ? WorldGroups.SERVER : asked;
+    }
+
+    /**
+     * 1.6.0: {event:airdrop}, {event:trader}, {event:contest}, {event:boss} — что идёт сейчас или когда следующее; {event:contest:top:3}, {event:boss:top:3} — лучшие;
+     * {event:arena} — сколько бойцов на аренах карты. / What is on now or when the next one is; the best ones; how many fighters are in the map's arenas.
+     */
+    private String eventText(Holo holo, String arg, String language) {
+        String[] parts = arg.split(":");
+        String asked = holo.map.isBlank() ? null : this.resolveMap(holo.map);
+        String group = asked == null || asked.equals(WorldGroups.SERVER) ? this.plugin.service().groups().groupOf(holo.location.getWorld().getName()) : asked;
+        Extras extras = this.plugin.extras();
+        if (parts[0].equals("arena")) {
+            int fighters = extras.arenas().all().values().stream().filter(arena -> !arena.duel && extras.arenas().group(arena).equalsIgnoreCase(group)).mapToInt(extras.arenas()::fighters).sum();
+            return this.plugin.lang().raw(language, "ar-count", "%count%", String.valueOf(fighters));
+        }
+        MapEvent event = extras.liveEvents().one(parts[0]);
+        if (event == null || !event.works(group)) {
+            return parts.length > 1 ? "" : "&7" + this.plugin.lang().raw(language, "mx-off-here");
+        }
+        if (parts.length > 1 && parts[1].equals("top")) {
+            List<String[]> rows = event.best(group, Math.max(1, parts.length > 2 ? (int) number(parts[2], 3) : 3));
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < rows.size(); i++) {
+                out.append(i == 0 ? "" : "\n").append(this.rowFormat.get(Math.min(i, this.rowFormat.size() - 1)).replace("%place%", String.valueOf(i + 1)).replace("%player%", rows.get(i)[0]).replace("%amount%", rows.get(i)[1]));
+            }
+            return out.toString();
+        }
+        org.bukkit.command.CommandSender viewer = org.bukkit.Bukkit.getConsoleSender();
+        String now = event.now(group, viewer);
+        return now != null ? now : this.plugin.lang().raw(language, "mx-next", "%time%", event.nextIn(group, viewer));
     }
 
     /** 1.5.3: {clanwars:5} — идущие войны кланов. / Current clan wars. */
@@ -1790,6 +1835,19 @@ public final class Holograms extends Feature implements Listener {
         return "fixed";
     }
 
+    /**
+     * «Неподвижно» ровно по стороне света — на градус в сторону (глазу не видно): иначе редактор принял бы его за «на запад» и дальше не переключался.
+     * "Still" exactly along the compass — one degree aside (not visible): otherwise the editor took it for "west" and got stuck there.
+     */
+    private static Float beside(float yaw) {
+        for (String side : List.of("north", "south", "east", "west")) {
+            if (Math.abs(((yaw - compassYaw(side)) % 360f + 540f) % 360f - 180f) < 1f) {
+                return compassYaw(side) + 1f;
+            }
+        }
+        return yaw;
+    }
+
     /** Поворот неподвижной голограммы; null — она поворачивается к игроку. / The yaw of a still hologram; null — it turns to the player. */
     private Float still(Holo holo) {
         if (holo.facing != null) {
@@ -1931,6 +1989,9 @@ public final class Holograms extends Feature implements Listener {
                 return; // голограмму удалили или заменили / the hologram was deleted or replaced
             }
         }
+        if (!tpl.personal() && HoloCare.heal(view.text != null ? view.text : view.rows.isEmpty() ? null : view.rows.get(0), "holo:" + holo.id())) {
+            this.entities(view).stream().filter(Entity::isValid).forEach(Entity::remove); // всё заново: текст, предмет, полосы / everything anew: the text, the item, the strips
+        }
         String sample = view.resolved == null ? "" : view.resolved;
         HoloBox box = box(holo, tpl);
         String[] lines = Text.strip(Text.color(HoloAnim.render(sample, 0, true))).split("\n", -1);
@@ -1961,9 +2022,9 @@ public final class Holograms extends Feature implements Listener {
                 view.text.remove();
             }
             view.text = null;
-            this.removePads(view);
+            this.removePanel(view);
             List<String> rows = this.rowTexts(holo, tpl, sample, 0, true);
-            float stride = (float) (LINE * (1 + spacing(holo, tpl)) * scale);
+            float stride = (float) (LINE * Math.max(1.1, 1 + spacing(holo, tpl)) * scale); // фон строки выше неё на точку: ближе они заходят друг на друга тёмной линией / a line's background is a pixel higher than it: closer they overlap with a dark line
             while (view.rows.size() > rows.size()) {
                 TextDisplay extra = view.rows.remove(view.rows.size() - 1);
                 if (extra.isValid()) {
@@ -2023,15 +2084,48 @@ public final class Holograms extends Feature implements Listener {
         }
         boolean fraction = box.topFraction() > 0.001 || box.bottomFraction() > 0.001;
         if (!mode.equals("lines") && !tpl.personal() && fraction) {
-            height += this.syncPads(holo, tpl, view, box, scale);
-        } else if (!mode.equals("lines")) {
-            this.removePads(view);
-        }
-        if (tpl.personal() && fraction) {
-            height += this.syncPersonalPads(holo, tpl, view, box, scale, viewers);
+            if (view.panel == null || !view.panel.isValid()) {
+                view.panel = this.spawnText(holo, tpl, this.tag(holo, "bg"), scale, false);
+                view.panelApplied = null;
+            }
+            stretch(view.panel, view.lines, box, scale);
+            height += (float) (LINE * scale * box.topFraction());
         } else {
-            this.removePersonalPads(view, null);
+            this.removePanel(view);
         }
+        if (view.text != null && view.text.isValid()) {
+            this.paint(holo, tpl, view.text, view.panel != null);
+        }
+        if (tpl.personal() && !mode.equals("lines") && fraction) {
+            for (Player player : viewers) {
+                TextDisplay panel = view.panelFor.get(player.getUniqueId());
+                if (panel == null || !panel.isValid()) {
+                    panel = this.spawnText(holo, tpl, this.tag(holo, "pbg"), scale, true);
+                    player.showEntity(this.plugin, panel);
+                    view.panelFor.put(player.getUniqueId(), panel);
+                    view.panelAppliedFor.remove(player.getUniqueId());
+                }
+                stretch(panel, view.lines, box, scale);
+            }
+            this.removePersonalPanels(view, viewers);
+            height += (float) (LINE * scale * box.topFraction());
+        } else {
+            this.removePersonalPanels(view, null);
+        }
+        view.personal.forEach((uuid, copy) -> {
+            if (copy.isValid()) {
+                this.paint(holo, tpl, copy, view.panelFor.containsKey(uuid));
+            }
+        });
+        if (view.text != null && view.text.isValid()) {
+            HoloCare.uncover(view.text);
+        }
+        if (view.panel != null) {
+            HoloCare.uncover(view.panel);
+        }
+        view.panelFor.values().stream().filter(TextDisplay::isValid).forEach(HoloCare::uncover);
+        view.rows.stream().filter(TextDisplay::isValid).forEach(HoloCare::uncover);
+        view.personal.values().stream().filter(TextDisplay::isValid).forEach(HoloCare::uncover);
         this.syncIcon(holo, tpl, view, scale, height, viewers);
         this.syncHitbox(holo, tpl, view, scale, height);
         this.applyText(holo, view);
@@ -2051,94 +2145,59 @@ public final class Holograms extends Feature implements Listener {
     }
 
     /**
-     * Дробный отступ сверху и снизу (0.5 строки): тонкие полосы того же фона над и под текстом. Возвращает их высоту.
-     * Fractional top and bottom padding (0.5 of a line): thin strips of the same background above and below. Returns their height.
+     * Дробный отступ сверху и снизу (0.5 строки): один общий фон за текстом, растянутый на всю высоту вместе с отступами. Отдельные полосы над и под текстом
+     * заходили на его фон, и на стыке была видна тёмная линия. Фон — тот же текст, только невидимый, поэтому ширина всегда та же.
+     * Fractional top and bottom padding (0.5 of a line): one background behind the text, stretched to the whole height with the padding. Separate strips above and
+     * below overlapped the text's background, and a dark line was seen at the joint. The background is the same text, only invisible, so the width is always the same.
      */
-    private float syncPads(Holo holo, Tpl tpl, View view, HoloBox box, float scale) {
-        float added = 0;
-        float textHeight = view.lines * LINE * scale;
-        double top = box.topFraction();
-        double bottom = box.bottomFraction();
-        if (top > 0.001) {
-            if (view.padTop == null || !view.padTop.isValid()) {
-                view.padTop = this.spawnText(holo, tpl, this.tag(holo, "pt"), scale, false);
-                view.padApplied = null;
-            }
-            DisplayUtil.transformY(view.padTop, textHeight - 0.01f * scale, scale, (float) (scale * top));
-            added += (float) (LINE * scale * top);
-        } else if (view.padTop != null) {
-            view.padTop.remove();
-            view.padTop = null;
-        }
-        if (bottom > 0.001) {
-            if (view.padBottom == null || !view.padBottom.isValid()) {
-                view.padBottom = this.spawnText(holo, tpl, this.tag(holo, "pb"), scale, false);
-                view.padApplied = null;
-            }
-            DisplayUtil.transformY(view.padBottom, (float) (-LINE * scale * bottom) + 0.01f * scale, scale, (float) (scale * bottom));
-        } else if (view.padBottom != null) {
-            view.padBottom.remove();
-            view.padBottom = null;
-        }
-        return added;
+    private static void stretch(TextDisplay panel, int lines, HoloBox box, float scale) {
+        panel.setTextOpacity((byte) 5); // меньше 26 — клиент не рисует буквы, а фон рисует / below 26 the client doesn't draw letters but draws the background
+        DisplayUtil.transformY(panel, (float) (-LINE * scale * box.bottomFraction()), -0.01f, scale, scale * stretched(lines, box.topFraction() + box.bottomFraction()));
     }
 
-    /** 1.4.2: дробный отступ у личной голограммы — полосы видит только свой игрок. / Personal fractional padding. */
-    private float syncPersonalPads(Holo holo, Tpl tpl, View view, HoloBox box, float scale, List<Player> viewers) {
-        float textHeight = view.lines * LINE * scale;
-        double top = box.topFraction();
-        double bottom = box.bottomFraction();
-        for (Player player : viewers) {
-            UUID id = player.getUniqueId();
-            if (top > 0.001) {
-                TextDisplay strip = view.padTopFor.get(id);
-                if (strip == null || !strip.isValid()) {
-                    strip = this.spawnText(holo, tpl, this.tag(holo, "ppt"), scale, true);
-                    player.showEntity(this.plugin, strip);
-                    view.padTopFor.put(id, strip);
-                    view.padAppliedFor.remove(id);
-                }
-                DisplayUtil.transformY(strip, textHeight - 0.01f * scale, scale, (float) (scale * top));
-            }
-            if (bottom > 0.001) {
-                TextDisplay strip = view.padBottomFor.get(id);
-                if (strip == null || !strip.isValid()) {
-                    strip = this.spawnText(holo, tpl, this.tag(holo, "ppb"), scale, true);
-                    player.showEntity(this.plugin, strip);
-                    view.padBottomFor.put(id, strip);
-                    view.padAppliedFor.remove(id);
-                }
-                DisplayUtil.transformY(strip, (float) (-LINE * scale * bottom) + 0.01f * scale, scale, (float) (scale * bottom));
-            }
-        }
-        this.removePersonalPads(view, viewers);
-        return top > 0.001 ? (float) (LINE * scale * top) : 0f;
+    /** Во сколько раз растянуть фон: у клиента строка — 10 точек и ещё одна на весь фон. / How much to stretch: a line is 10 pixels in the client plus one for the whole background. */
+    static float stretched(int lines, double extra) {
+        double own = lines * 10 + 1;
+        return (float) ((own + extra * 10) / own);
     }
 
-    /** Убрать личные полосы ушедших игроков (null — всех). / Remove personal strips of players who left (null — all). */
-    private void removePersonalPads(View view, List<Player> keep) {
-        for (Map<UUID, TextDisplay> map : List.of(view.padTopFor, view.padBottomFor)) {
-            for (Map.Entry<UUID, TextDisplay> entry : new ArrayList<>(map.entrySet())) {
-                if (keep == null || keep.stream().noneMatch(p -> p.getUniqueId().equals(entry.getKey()))) {
-                    if (entry.getValue().isValid()) {
-                        entry.getValue().remove();
-                    }
-                    map.remove(entry.getKey());
-                    view.padAppliedFor.remove(entry.getKey());
-                }
+    /** Свой фон текста или прозрачный, когда за ним общий. / The text's own background, or a clear one when the common one is behind. */
+    private void paint(Holo holo, Tpl tpl, TextDisplay text, boolean clear) {
+        String background = holo.background != null ? holo.background : tpl.background();
+        if (clear || mode(holo, tpl).equals("none")) {
+            background = "none";
+        }
+        boolean common = background == null || background.equalsIgnoreCase("default");
+        if (text.isDefaultBackground() != common) {
+            text.setDefaultBackground(common);
+        }
+        if (!common) {
+            Color color = argb(background);
+            if (!color.equals(text.getBackgroundColor())) {
+                text.setBackgroundColor(color);
             }
         }
     }
 
-    private void removePads(View view) {
-        for (TextDisplay pad : new TextDisplay[] {view.padTop, view.padBottom}) {
-            if (pad != null && pad.isValid()) {
-                pad.remove();
+    /** Убрать личный фон ушедших игроков (null — всех). / Remove the personal background of players who left (null — all). */
+    private void removePersonalPanels(View view, List<Player> keep) {
+        for (Map.Entry<UUID, TextDisplay> entry : new ArrayList<>(view.panelFor.entrySet())) {
+            if (keep == null || keep.stream().noneMatch(p -> p.getUniqueId().equals(entry.getKey()))) {
+                if (entry.getValue().isValid()) {
+                    entry.getValue().remove();
+                }
+                view.panelFor.remove(entry.getKey());
+                view.panelAppliedFor.remove(entry.getKey());
             }
         }
-        view.padTop = null;
-        view.padBottom = null;
-        view.padApplied = null;
+    }
+
+    private void removePanel(View view) {
+        if (view.panel != null && view.panel.isValid()) {
+            view.panel.remove();
+        }
+        view.panel = null;
+        view.panelApplied = null;
     }
 
     private void removeRows(View view) {
@@ -2178,16 +2237,7 @@ public final class Holograms extends Feature implements Listener {
             spawned.setSeeThrough(false);
             HoloBox frameBox = box(holo, tpl);
             spawned.setLineWidth(frameBox.active() ? frameBox.lineWidth(wrapWidth(holo, tpl)) : wrapWidth(holo, tpl));
-            String background = holo.background != null ? holo.background : tpl.background();
-            if (mode(holo, tpl).equals("none")) {
-                background = "none";
-            }
-            if (background == null || background.equalsIgnoreCase("default")) {
-                spawned.setDefaultBackground(true);
-            } else {
-                spawned.setDefaultBackground(false);
-                spawned.setBackgroundColor(argb(background));
-            }
+            this.paint(holo, tpl, spawned, false);
             if (Math.abs(scale - 1f) > 0.001f) {
                 DisplayUtil.transform(spawned, 0f, 0f, scale);
             }
@@ -2544,17 +2594,9 @@ public final class Holograms extends Feature implements Listener {
                 view.text.setText(text);
                 view.applied = text;
             }
-            if (view.padTop != null || view.padBottom != null) {
-                // полоса той же ширины, что и фон текста / a strip as wide as the text's background
-                String pad = HoloBox.strip(Math.max(1, HoloBox.widest(text)));
-                if (!pad.equals(view.padApplied)) {
-                    for (TextDisplay strip : new TextDisplay[] {view.padTop, view.padBottom}) {
-                        if (strip != null && strip.isValid()) {
-                            strip.setText(pad);
-                        }
-                    }
-                    view.padApplied = pad;
-                }
+            if (view.panel != null && view.panel.isValid() && !text.equals(view.panelApplied)) {
+                view.panel.setText(text);
+                view.panelApplied = text;
             }
         }
         for (Map.Entry<UUID, TextDisplay> entry : view.personal.entrySet()) {
@@ -2567,18 +2609,10 @@ public final class Holograms extends Feature implements Listener {
                 entry.getValue().setText(text);
                 view.appliedFor.put(entry.getKey(), text);
             }
-            TextDisplay top = view.padTopFor.get(entry.getKey());
-            TextDisplay bottom = view.padBottomFor.get(entry.getKey());
-            if (top != null || bottom != null) {
-                String pad = HoloBox.strip(Math.max(1, HoloBox.widest(text)));
-                if (!pad.equals(view.padAppliedFor.get(entry.getKey()))) {
-                    for (TextDisplay strip : new TextDisplay[] {top, bottom}) {
-                        if (strip != null && strip.isValid()) {
-                            strip.setText(pad);
-                        }
-                    }
-                    view.padAppliedFor.put(entry.getKey(), pad);
-                }
+            TextDisplay panel = view.panelFor.get(entry.getKey());
+            if (panel != null && panel.isValid() && !text.equals(view.panelAppliedFor.get(entry.getKey()))) {
+                panel.setText(text);
+                view.panelAppliedFor.put(entry.getKey(), text);
             }
         }
     }
@@ -2637,13 +2671,9 @@ public final class Holograms extends Feature implements Listener {
             list.add(view.hitbox);
         }
         list.addAll(view.rows);
-        list.addAll(view.padTopFor.values());
-        list.addAll(view.padBottomFor.values());
-        if (view.padTop != null) {
-            list.add(view.padTop);
-        }
-        if (view.padBottom != null) {
-            list.add(view.padBottom);
+        list.addAll(view.panelFor.values());
+        if (view.panel != null) {
+            list.add(view.panel);
         }
         list.addAll(view.personal.values());
         list.addAll(view.heads.values());
@@ -2722,8 +2752,8 @@ public final class Holograms extends Feature implements Listener {
                 });
             }
             entry.getValue().resolvedFor.remove(uuid);
-            entry.getValue().padAppliedFor.remove(uuid);
-            for (TextDisplay gone : new TextDisplay[] {copy, entry.getValue().padTopFor.remove(uuid), entry.getValue().padBottomFor.remove(uuid)}) {
+            entry.getValue().panelAppliedFor.remove(uuid);
+            for (TextDisplay gone : new TextDisplay[] {copy, entry.getValue().panelFor.remove(uuid)}) {
                 if (gone != null) {
                     this.plugin.tasks().location(gone.getLocation(), () -> {
                         if (gone.isValid()) {
@@ -3680,7 +3710,7 @@ public final class Holograms extends Feature implements Listener {
                 // north/south/east/west or a number — by the compass
                 String face = value.toLowerCase(Locale.ROOT);
                 Float yaw = face.equals("fixed") || face.equals("freeze") || face.equals("here")
-                        ? (sender instanceof Player player ? player.getLocation().getYaw() + 180f : 0f) : compassYaw(face);
+                        ? (sender instanceof Player player ? beside(player.getLocation().getYaw() + 180f) : beside(0f)) : compassYaw(face);
                 if (reset || face.equals("player")) {
                     Tpl own = this.tpl(holo);
                     // в шаблоне другой поворот — запомнить «на игрока» явно / the template turns otherwise — keep "player" explicitly

@@ -33,6 +33,13 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public final class Stickers extends Feature implements Listener {
     private static final String FILE = "stickers.yml";
 
+    /** Свой стикер, переехавший из строк редкости: номер у игроков прежний. / An own sticker moved from the lines of a rarity: the players' id stays. */
+    static final String OLD = "old-";
+
+    static String key(String text) {
+        return text.startsWith("{t:") ? text.substring(3, text.length() - 1) : Integer.toHexString(text.hashCode());
+    }
+
     private record Sticker(String id, String text, String color) {
     }
 
@@ -74,18 +81,29 @@ public final class Stickers extends Feature implements Listener {
         }
         for (String id : list.getKeys(false)) {
             ConfigurationSection one = list.getConfigurationSection(id);
-            ConfigurationSection stickers = one == null || !one.getBoolean("enabled", true) ? null : one.getConfigurationSection("stickers");
-            if (stickers == null) {
+            if (one == null || !one.getBoolean("enabled", true)) {
                 continue;
             }
+            ConfigurationSection stickers = one.getConfigurationSection("stickers");
             Map<String, Sticker> map = new LinkedHashMap<>();
-            for (String rarity : stickers.getKeys(false)) {
+            for (String rarity : stickers == null ? Set.<String>of() : stickers.getKeys(false)) {
                 String color = this.config.getString("rarities." + rarity, "&7");
                 for (String text : stickers.getStringList(rarity)) {
                     // номер стикера — его текст: переставили строки, а выбор игрока не сбился / the id is the text itself: reordering keeps choices
-                    String key = text.startsWith("{t:") ? text.substring(3, text.length() - 1) : Integer.toHexString(text.hashCode());
+                    String key = key(text);
                     map.put(key, new Sticker(key, text, color));
                 }
+            }
+            ConfigurationSection own = one.getConfigurationSection("own"); // 1.6.0: свои стикеры со своим цветом / own stickers with an own colour
+            for (String key : own == null ? Set.<String>of() : own.getKeys(false)) {
+                String text = own.getString(key + ".name", "");
+                if (!text.isBlank() && own.getBoolean(key + ".enabled", true)) {
+                    String mark = key.startsWith(OLD) ? key.substring(OLD.length()) : key;
+                    map.put(mark, new Sticker(mark, text, own.getString(key + ".color", "&f")));
+                }
+            }
+            if (map.isEmpty()) {
+                continue; // 1.6.0: в новом наборе ещё нет стикеров / a new pack has no stickers yet
             }
             String key = id.toLowerCase(Locale.ROOT);
             this.packs.put(key, new Pack(key, one.getString("name", id), one.getString("color", "&f"), Menu.material(one.getString("icon"), Material.NAME_TAG),
@@ -208,13 +226,19 @@ public final class Stickers extends Feature implements Listener {
     }
 
     private void pack(Player player, Pack pack) {
+        this.pack(player, pack, 0);
+    }
+
+    private void pack(Player player, Pack pack, int page) {
+        int pages = Math.max(1, (pack.stickers().size() + 44) / 45);
+        int at = Math.max(0, Math.min(pages - 1, page));
         int rows = Math.max(3, Math.min(6, (pack.stickers().size() + 8) / 9 + 1));
         Menu menu = new Menu(rows, Menu.fit("§8" + Text.strip(this.plugin.lang().get(player, "st-title")) + " » " + Text.strip(Look.text(this.plugin, player, pack.name()))));
         boolean own = this.owns(player, pack);
         String language = this.plugin.lang().languageOf(player);
         String now = this.worn.get(player.getUniqueId());
         int slot = 0;
-        for (Sticker sticker : pack.stickers().values()) {
+        for (Sticker sticker : pack.stickers().values().stream().skip(at * 45L).toList()) {
             if (slot >= rows * 9 - 9) {
                 break;
             }
@@ -228,8 +252,11 @@ public final class Stickers extends Feature implements Listener {
                 } else {
                     this.send(click.player(), "st-buy-first", "%pack%", pack.color() + Look.text(this.plugin, click.player(), pack.name()));
                 }
-                this.pack(click.player(), pack);
+                this.pack(click.player(), pack, at);
             });
+        }
+        if (pages > 1) {
+            Paging.buttons(this.plugin, player, menu, at, pages, next -> this.pack(player, pack, next));
         }
         int bottom = rows * 9 - 9;
         menu.set(bottom, Menu.item(Material.ARROW, this.plugin.lang().get(player, "menu-back"), List.of()), click -> this.open(click.player()));
@@ -244,17 +271,27 @@ public final class Stickers extends Feature implements Listener {
         menu.open(player);
     }
 
-    /** Краска цвета редкости. / A dye of the rarity's colour. */
-    private static Material dye(String color) {
-        return switch (color.toLowerCase(Locale.ROOT)) {
+    /** Краска цвета. / A dye of the colour. */
+    static Material dye(String color) {
+        String code = color.length() > 1 && color.charAt(1) != '#' ? color.substring(0, 2).toLowerCase(Locale.ROOT) : color;
+        return switch (code) {
+            case "&f" -> Material.WHITE_DYE;
+            case "&8" -> Material.GRAY_DYE;
+            case "&0" -> Material.BLACK_DYE;
+            case "&c" -> Material.RED_DYE;
+            case "&4" -> Material.NETHER_WART;
             case "&6" -> Material.ORANGE_DYE;
             case "&e" -> Material.YELLOW_DYE;
-            case "&a", "&2" -> Material.LIME_DYE;
-            case "&b", "&9", "&3" -> Material.LIGHT_BLUE_DYE;
-            case "&d", "&5" -> Material.MAGENTA_DYE;
-            case "&c", "&4" -> Material.RED_DYE;
-            case "&f" -> Material.WHITE_DYE;
-            default -> Material.LIGHT_GRAY_DYE;
+            case "&a" -> Material.LIME_DYE;
+            case "&2" -> Material.GREEN_DYE;
+            case "&b" -> Material.LIGHT_BLUE_DYE;
+            case "&3" -> Material.CYAN_DYE;
+            case "&9" -> Material.LAPIS_LAZULI;
+            case "&1" -> Material.BLUE_DYE;
+            case "&d" -> Material.PINK_DYE;
+            case "&5" -> Material.PURPLE_DYE;
+            case "&7" -> Material.LIGHT_GRAY_DYE;
+            default -> color.startsWith("&#") ? Material.NAME_TAG : Material.LIGHT_GRAY_DYE;
         };
     }
 

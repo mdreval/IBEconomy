@@ -162,8 +162,13 @@ final class CaseEditor {
         // 1.5.2: надпись над кейсом: включить или выключить / the label above the case: on or off
         boolean label = this.cases().labelOn(template);
         menu.set(53, Menu.item(Material.OAK_SIGN, this.text(player, "ce-label", "%value%", this.text(player, label ? "ed-on" : "ed-off")),
-                this.lines(player, "ce-label-lore")), click -> {
-            this.cases().edit(id, yaml -> yaml.set("cases." + id + ".hologram", !label));
+                this.lines(player, label ? "ce-label-lore" : "ce-label-off-lore")), click -> {
+            if (!label || click.shift()) { // выключить — только Shift+клик: раньше надпись пропадала от случайного клика / off only by Shift+click: a stray click used to hide it
+                this.cases().edit(id, yaml -> yaml.set("cases." + id + ".hologram", !label));
+                if (label) {
+                    this.cases().labelsLikeKind(id);
+                }
+            }
             this.edit(click.player(), id, group, at);
         });
         Paging.buttons(this.plugin, player, menu, at, pages, next -> this.edit(player, id, group, next));

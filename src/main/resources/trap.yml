@@ -1,0 +1,37 @@
+# ============================================================================
+#  IB Economy 1.6.0 — трапка / the trap                                                              (pvp/trap.yml)
+# ============================================================================
+#  Предмет для боя: правый клик — и вокруг игрока на несколько секунд вырастает закрытый куб из обсидиана: стены, крыша и пол. Сломать, взорвать
+#  или сдвинуть его нельзя. Потом куб исчезает, и всё становится как было, даже после падения сервера. Сундуки и другие блоки с вещами куб не
+#  трогает. Берётся крафтом, в донат-магазине (там, где трапка работает) или командой /trap give <игрок> [сколько]. Рецепт игрокам: /trap.
+#  Меняется и мышкой: /ibe editor → страница 2 → «Предметы для боя» → «Трапка», там же рецепт по клеткам.
+#  An item for fights: a right click — and for some seconds a closed obsidian cube grows around the player: walls, a roof and a floor. It can't be broken,
+#  blown up or moved. Then the cube goes away and everything is as it was, even after a crash. It doesn't touch chests and other blocks with items.
+#  Got by crafting, in the donation shop (where the trap works) or with /trap give <player> [amount]. The recipe for players: /trap.
+#  Edited with the mouse too: /ibe editor → page 2 → "Battle items" → "Trap", the recipe cell by cell is there as well.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: trap
+aliases: [trapka]
+
+# Карты — одни на все предметы для боя: pvp/battle-items.yml, maps. Там же in-safe-zones. / The maps are the same for all battle items: pvp/battle-items.yml, maps. in-safe-zones is there too.
+
+# Сколько секунд стоит куб и через сколько секунд можно применить снова. / How many seconds the cube stands and after how many the next one may be used.
+seconds: 10
+cooldown-seconds: 30
+# Сторона куба снаружи: 5 — внутри 3×3, 7 — внутри 5×5. / The cube's side outside: 5 — 3×3 inside, 7 — 5×5 inside.
+size: 5
+# Из чего куб и какой предмет в руке. / What the cube is made of and which item is in the hand.
+block: OBSIDIAN
+item: NETHERITE_SCRAP
+name: "{t:tp-name}"
+glow: true
+
+recipe:
+  enabled: true
+  # Сколько трапок получается. / How many traps come out.
+  amount: 1
+  # Девять клеток верстака по рядам, "-" — пусто. / Nine cells of the crafting table row by row, "-" — empty.
+  grid: [OBSIDIAN, DIAMOND_BLOCK, OBSIDIAN, ENDER_PEARL, NETHERITE_SCRAP, ENDER_PEARL, OBSIDIAN, DIAMOND_BLOCK, OBSIDIAN]

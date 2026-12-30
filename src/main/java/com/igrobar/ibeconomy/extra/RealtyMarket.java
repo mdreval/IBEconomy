@@ -664,6 +664,9 @@ public final class RealtyMarket extends Feature {
     }
 
     void teleport(Player player, String region) {
+        if (this.plugin.extras().combat().stop(player)) {
+            return;
+        }
         Listing listing = this.find(region);
         if (listing != null && this.far(player, listing)) {
             return;

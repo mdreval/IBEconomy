@@ -1,0 +1,18 @@
+# ============================================================================
+#  IB Economy 1.6.0 — вид окон арены, дуэлей и событий / the look of the arena, duel and event windows   (game/windows.yml)
+# ============================================================================
+#  Проще мышкой: /ibe editor → «Меню» → нужное окно. title — свой заголовок ("" — готовый на языке игрока), title-color — цвет (black, red, gold…),
+#  frame — стекло по краю, fill — стекло внутри, frame-lore и fill-lore — надписи на них.
+#  Easier with the mouse: /ibe editor → "Menus" → the window. title — an own title ("" — the ready one in the player's language), title-color — the
+#  colour (black, red, gold…), frame — the glass along the edge, fill — the glass inside, frame-lore and fill-lore — the texts on them.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+arena: {title: "", title-color: "", frame: RED_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+duel: {title: "", title-color: "", frame: LIGHT_BLUE_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+events: {title: "", title-color: "", frame: ORANGE_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+airdrop: {title: "", title-color: "", frame: YELLOW_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+trader: {title: "", title-color: "", frame: PURPLE_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+contest: {title: "", title-color: "", frame: YELLOW_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+courier: {title: "", title-color: "", frame: BROWN_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}
+boss: {title: "", title-color: "", frame: PURPLE_STAINED_GLASS_PANE, frame-lore: [], fill: "", fill-lore: []}

@@ -193,6 +193,26 @@ public final class TopStatues extends Feature {
         return ClanSystem.TOPS.contains(kind) ? kind : "level";
     }
 
+    /** 1.6.0: top:kills, top:online, top:arena — статуи убийств, времени в игре и арены; null — другой топ. / Statues of kills, play time and the arena; null — another top. */
+    private static String playKind(String currency) {
+        String kind = currency.toLowerCase(Locale.ROOT).startsWith("top:") ? currency.substring(4).toLowerCase(Locale.ROOT) : "";
+        return ActivityTops.KINDS.contains(kind) ? kind : null;
+    }
+
+    private final Map<String, List<Rows.Top>> playRows = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Long> playAsked = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Топ из базы в фоне, раз в 15 секунд; статуя берёт готовый. / The top from the database in the background, once in 15 seconds; a statue takes the ready one. */
+    private List<Rows.Top> playTop(String kind, String group) {
+        String key = kind + "|" + group;
+        long now = System.currentTimeMillis();
+        if (now - this.playAsked.getOrDefault(key, 0L) > 15_000L) {
+            this.playAsked.put(key, now);
+            this.plugin.tasks().async(() -> this.playRows.put(key, this.plugin.extras().activityTops().top(kind, group, "all", 10)));
+        }
+        return this.playRows.getOrDefault(key, List.of());
+    }
+
     private final Map<String, String> clanAmounts = new java.util.concurrent.ConcurrentHashMap<>();
 
     private String clanKey(Statue statue, String group) {
@@ -227,6 +247,9 @@ public final class TopStatues extends Feature {
     /** Подпись под статуей: деньги игрока или место клана. / The amount under a statue: a player's money or the clan's value. */
     private String amount(Statue statue, Rows.Top row, Currency currency, String group) {
         String kind = clanKind(statue.currency);
+        if (playKind(statue.currency) != null) {
+            return this.plugin.extras().activityTops().amount(playKind(statue.currency), row.balance().longValue(), this.plugin.lang().serverLanguage());
+        }
         if (kind == null) {
             return currency.format(row.balance());
         }
@@ -246,9 +269,10 @@ public final class TopStatues extends Feature {
         }
         Currency currency = this.currencyOf(statue);
         String group = this.groupOf(statue, world);
-        List<Rows.Top> top = clanKind(statue.currency) != null ? this.clanTop(statue, group) : this.plugin.top().top(currency, group);
+        String play = playKind(statue.currency);
+        List<Rows.Top> top = play != null ? this.playTop(play, group) : clanKind(statue.currency) != null ? this.clanTop(statue, group) : this.plugin.top().top(currency, group);
         Rows.Top row = statue.place <= top.size() ? top.get(statue.place - 1) : null;
-        boolean counting = clanKind(statue.currency) != null ? !this.clanRows.containsKey(this.clanKey(statue, group)) && this.plugin.extras().clanSystem().active() : !this.plugin.top().ready(currency, group);
+        boolean counting = play != null ? !this.playRows.containsKey(play + "|" + group) : clanKind(statue.currency) != null ? !this.clanRows.containsKey(this.clanKey(statue, group)) && this.plugin.extras().clanSystem().active() : !this.plugin.top().ready(currency, group);
         if (counting && statue.shown != null && (alive(statue.stand) || alive(statue.head))) {
             return; // топ пересчитывается: пусть стоит прежний игрок / the top is being counted: keep the former player
         }
@@ -312,6 +336,7 @@ public final class TopStatues extends Feature {
             statue.label = null;
             return;
         }
+        HoloCare.heal(statue.label, "statue:" + statue.id);
         if (!alive(statue.label)) {
             statue.label = world.spawn(LabelLook.shift(location.clone().add(0, height, 0), statue.holo), TextDisplay.class, display -> {
                 display.setPersistent(false);
@@ -400,7 +425,7 @@ public final class TopStatues extends Feature {
                     .replace("{name}", row == null ? empty : row.name() == null ? row.uuid().toString().substring(0, 8) : row.name())
                     .replace("{amount}", row == null ? "-" : this.amount(statue, row, currency, group))
                     .replace("{currency}", currency.namePlural())
-                    .replace("{map}", this.plugin.groupDisplayName(currency.perWorldGroup() ? group : com.igrobar.ibeconomy.config.WorldGroups.SERVER)));
+                    .replace("{map}", this.plugin.groupDisplayName(currency.perWorldGroup() || playKind(statue.currency) != null ? group : com.igrobar.ibeconomy.config.WorldGroups.SERVER)));
         }
         return Text.color(String.join("\n", out));
     }
@@ -464,12 +489,12 @@ public final class TopStatues extends Feature {
     /** Вид топа, как в kinds(): валюта или clans, clans:money... / The kind of top as in kinds(): a currency or clans, clans:money... */
     String kind(Statue statue) {
         String kind = clanKind(statue.currency);
-        return kind == null ? this.currencyOf(statue).id() : kind.equals("level") ? "clans" : "clans:" + kind;
+        return playKind(statue.currency) != null ? "top:" + playKind(statue.currency) : kind == null ? this.currencyOf(statue).id() : kind.equals("level") ? "clans" : "clans:" + kind;
     }
 
     String about(Player player, Statue statue) {
         String kind = clanKind(statue.currency);
-        String what = kind != null ? statue.currency : Text.strip(this.currencyOf(statue).name());
+        String what = kind != null || playKind(statue.currency) != null ? statue.currency : Text.strip(this.currencyOf(statue).name());
         return what + (statue.map.isBlank() ? "" : ", " + statue.map);
     }
 
@@ -632,6 +657,9 @@ public final class TopStatues extends Feature {
     List<String> kinds() {
         List<String> list = new ArrayList<>();
         this.plugin.service().currencyManager().all().forEach(currency -> list.add(currency.id()));
+        if (this.plugin.extras().activityTops().enabled()) {
+            list.addAll(List.of("top:kills", "top:arena", "top:duels", "top:online"));
+        }
         if (this.plugin.extras().clanSystem().active()) {
             list.addAll(List.of("clans", "clans:money", "clans:kills", "clans:wins"));
         }
@@ -640,6 +668,9 @@ public final class TopStatues extends Feature {
 
     /** 1.5.7: топ одинаковый для всего сервера: так выбрано или у валюты один счёт на все карты. / The top is the whole server's: chosen so, or the currency has one balance for every map. */
     boolean whole(String kind, String map) {
+        if (playKind(kind) != null) {
+            return this.plugin.service().groups().server(map);
+        }
         Currency currency = clanKind(kind) != null ? null : this.currency(kind.isBlank() ? null : kind);
         return clanKind(kind) != null ? clanKind(kind).equals("level") || map.isBlank() || this.plugin.service().groups().server(map)
                 : currency != null && !currency.perWorldGroup() || this.plugin.service().groups().server(map);
@@ -647,13 +678,16 @@ public final class TopStatues extends Feature {
 
     /** Карта не выбрана, а здесь своих денег нет (хаб). / No map is chosen and there is no money of its own here (the hub). */
     boolean homeless(String kind, String map, Player player) {
+        if (playKind(kind) != null) {
+            return map.isBlank() && !this.plugin.extras().activityTops().counts(this.plugin.service().groupOfWorld(player.getWorld().getName())); // в хабе убийств нет / no kills in the hub
+        }
         Currency currency = clanKind(kind) != null ? null : this.plugin.service().currencyManager().get(kind);
         return map.isBlank() && currency != null && this.plugin.noIncome(currency, currency.storageGroup(this.plugin.service().groupOfWorld(player.getWorld().getName())));
     }
 
     private void recount(Statue statue) {
         World world = Bukkit.getWorld(statue.world);
-        if (statue.place == 1 && world != null && clanKind(statue.currency) == null) {
+        if (statue.place == 1 && world != null && clanKind(statue.currency) == null && playKind(statue.currency) == null) {
             this.plugin.top().soon(this.currencyOf(statue), this.groupOf(statue, world));
         }
     }
@@ -684,7 +718,7 @@ public final class TopStatues extends Feature {
         }
         boolean server = this.whole(kind, map);
         // имя all нельзя: /ibstatue remove all убирает все статуи / the name can't be all: /ibstatue remove all removes every statue
-        String base = clanKind(kind) != null ? kind.replace(':', '_') : server ? kind : (map.isBlank() ? String.valueOf(own).replace("_group", "") : map);
+        String base = clanKind(kind) != null || playKind(kind) != null ? kind.replace(':', '_') : server ? kind : (map.isBlank() ? String.valueOf(own).replace("_group", "") : map);
         String id = base;
         for (int number = 2; this.taken(id, true); number++) {
             id = base + "_" + number;
@@ -884,7 +918,7 @@ public final class TopStatues extends Feature {
                         int index = sub.equals("set") ? 3 : 2;
                         String currencyId = args.length > index ? args[index] : "";
                         Currency currency = currencyId.isBlank() ? null : this.plugin.service().currencyManager().get(currencyId);
-                        if (!currencyId.isBlank() && currency == null && clanKind(currencyId) == null) {
+                        if (!currencyId.isBlank() && currency == null && clanKind(currencyId) == null && playKind(currencyId) == null) {
                             this.send(sender, "unknown-currency", "%input%", currencyId, "%currencies%", String.join(", ", this.currencyIds(sender)));
                             return;
                         }

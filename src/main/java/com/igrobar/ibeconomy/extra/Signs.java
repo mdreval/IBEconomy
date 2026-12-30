@@ -153,6 +153,11 @@ public final class Signs extends Feature implements Listener {
             return;
         }
         item.setAmount(1);
+        if (type.equals("trade") && this.plugin.extras().battleItems().onlyAuction(item)) {
+            this.send(player, "bi-only-auction");
+            event.setCancelled(true);
+            return;
+        }
         String priceLine = com.igrobar.ibeconomy.util.Text.strip(event.getLine(3) == null ? "" : event.getLine(3)).trim();
         Currency currency = this.currency();
         BigDecimal buy = null;
@@ -474,6 +479,8 @@ public final class Signs extends Feature implements Listener {
                     Container container = this.container(block);
                     int stock = container == null ? 0 : count(container.getInventory(), shop.item());
                     this.send(player, "sign-own-shop", "%stock%", String.valueOf(stock));
+                } else if (this.plugin.extras().battleItems().onlyAuction(shop.item())) {
+                    this.send(player, "bi-only-auction");
                 } else if (right && shop.buy() != null) {
                     this.tradeBuy(player, block, shop);
                 } else if (!right && shop.sell() != null) {

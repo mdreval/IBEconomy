@@ -28,6 +28,12 @@ final class DataFile {
         }
     }
 
+    /** Текст файла вместе с тем, что ещё не дописано на диск. / The file's text, with what has not reached the disk yet. */
+    static synchronized String read(File file) throws IOException {
+        String waits = PENDING.get(file);
+        return waits != null ? waits : Files.readString(file.toPath(), StandardCharsets.UTF_8);
+    }
+
     /** Записать всё, что ждёт. / Write everything that waits. */
     static void flush(IBEconomy plugin) {
         for (File file : java.util.List.copyOf(PENDING.keySet())) {

@@ -1,0 +1,49 @@
+# ============================================================================
+#  IB Economy 1.6.0 — дуэли на ставку / duels for a stake                                              (pvp/duels.yml)
+# ============================================================================
+#  /duel — выбрать соперника и ставку, /duel Ник 1000 — сразу. Соперник соглашается в чате, ставка снимается с обоих, и оба оказываются на арене
+#  для дуэлей; если её нет — на обычной PvP-арене среди других. Чужие их не ранят, и они чужих тоже (protect). Победитель получает банк. Ничья,
+#  кик или перезапуск сервера — ставки возвращаются обоим. Вышел из игры — проиграл.
+#  /duel — pick a rival and a stake, /duel Name 1000 — at once. The rival agrees in the chat, the stake is taken from both, and both are put into the
+#  duel arena, or into a common PvP arena among the others when there is none. Strangers can't hurt them and they can't hurt strangers (protect).
+#  The winner gets the bank. A draw, a kick or a server restart returns both stakes. Leaving the game loses.
+#
+#  Меняется и мышкой: /ibe editor → страница 2 → «Дуэли». После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: duel
+aliases: [duels]
+
+# Карты, где это работает. Ни одной — НЕ РАБОТАЕТ НИГДЕ. / The maps where it works. None — WORKS NOWHERE.
+maps: []
+
+# "" — деньги карты. / "" — the map's money.
+currency: ""
+min-stake: 0
+max-stake: 100000
+default-stake: 1000
+# Шаг кнопок «больше» и «меньше». / The step of the buttons "more" and "less".
+step: 500
+# Процент с банка в казну. / The percent of the bank that goes to the treasury.
+tax-percent: 5
+
+accept-seconds: 60
+# Отсчёт перед боем, самое долгое время боя и через сколько вернуть с арены. / The countdown, the longest fight, and when they are brought back.
+start-seconds: 5
+# 0 — без времени, до победы / no time limit, until one wins
+max-minutes: 5
+# Победителю — столько секунд собрать вещи, потом возвращает. / The winner has so many seconds to pick the items up, then goes back.
+return-seconds: 10
+# Столько минут никто никого не ударил — ничья, ставки возвращаются, арена свободна. 0 — не следить.
+# Nobody has hit anyone for so many minutes — a draw, the stakes go back, the arena is free. 0 — don't watch.
+idle-minutes: 2
+# Передумал, пока никто никого не ударил: житель «Выход» или /arena leave. Через сколько секунд, двигаться можно; ставки вернутся обоим. После первого удара выхода нет.
+# Changed your mind before the first hit: the "Exit" villager or /arena leave. In how many seconds, moving is fine; both get the stakes back. No exit after the first hit.
+leave-seconds: 5
+# Нет арены для дуэлей — драться на обычной. / No duel arena — fight in a common one.
+on-common-arena: true
+# Двое в дуэли ранят только друг друга: чужие не могут ранить их, а они чужих. false — вмешаться может любой, тогда убийство чужим возвращает ставки.
+# Two in a duel hurt only each other: strangers can't hurt them, nor they strangers. false — anyone may step in, then a stranger's kill returns the stakes.
+protect: true
+# Разрешить дуэли с одного адреса. / Allow duels from the same address.
+allow-same-ip: false

@@ -193,10 +193,7 @@ public final class Referrals extends Feature {
         }
         this.send(player, "ref-paid-newbie", "%amount%", currency.format(toNewbie));
         this.tell(inviter, "ref-paid", "%player%", player.getName(), "%amount%", currency.format(toInviter));
-        for (String command : this.config.getStringList("commands")) {
-            String line = command.replace("%player%", player.getName()).replace("%inviter%", String.valueOf(this.plugin.service().nameOf(inviter)));
-            this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
-        }
+        ConsoleLine.run(this.plugin, this.config.getStringList("commands"), player.getName(), player.getUniqueId(), "%inviter%", String.valueOf(this.plugin.service().nameOf(inviter)));
     }
 
     /** %ibeco_referrals% — приглашено; %ibeco_referrals_paid% — засчитано. / Invited; counted. */

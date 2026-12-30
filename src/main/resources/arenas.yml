@@ -1,0 +1,97 @@
+# ============================================================================
+#  IB Economy 1.6.0 — PvP-арены и арены для дуэлей / PvP arenas and duel arenas                      (pvp/arenas.yml)
+# ============================================================================
+#  Арену проще всего сделать мышкой, руками сюда писать не нужно:
+#    1. /ibe editor → страница 2 → «Арены» → «Взять топор». Это золотой топор плагина.
+#    2. Круглая: левый клик по блоку в центре, правый — по краю. Прямоугольная: два противоположных угла.
+#    3. Там же «Новая PvP-арена» или «Новая арена для дуэлей». Регион WorldGuard плагин создаст сам.
+#    4. «Огородить» — поставит невидимые блоки по границе (убираются той же кнопкой). «Поставить жителя» — вход и выход.
+#  The easiest way to make an arena is with the mouse, there is no need to write here by hand:
+#    1. /ibe editor → page 2 → "Arenas" → "Take the axe". It is the plugin's golden axe.
+#    2. Round: a left click on the block in the centre, a right click on the edge. Rectangular: two opposite corners.
+#    3. "New PvP arena" or "New duel arena" there. The plugin creates the WorldGuard region itself.
+#    4. "Fence" puts invisible blocks along the border (the same button removes them). "Place the villager" — the entrance and the exit.
+#
+#  Команды / commands: /arena, /arena leave, /arena top.   После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: arena
+aliases: []
+
+# Карты, где арены работают. Карта новой арены добавляется сама. Ни одной — не работает нигде.
+# The maps where arenas work. The map of a new arena is added by itself. None — nowhere.
+maps: []
+
+# Команды, которые не работают на арене, даже когда боя нет. / Commands that don't work in an arena even without a fight.
+blocked-commands: [sethome, setwarp, tpa, tpahere, tpaccept, tpacceptall, back, fly, god, heal, feed, repair, fix, clan sethome, privat sethome]
+
+# Одну и ту же жертву засчитывать не больше раз в день (0 — без ограничения) и не считать убийства с одного адреса.
+# The same victim counts only so many times a day (0 — no limit); kills from the same address don't count.
+same-victim-per-day: 10
+count-same-ip: false
+
+# Табло справа, пока игрок на арене: само появляется и само убирается, прежнее возвращается. mode: own — своё, off — нет (например, если строки
+# показывает TAB). Строки: %arena% %fighters% %kills% %deaths% %streak% %earned% %combat% %place% %total% %leader% %leader_kills% %site%,
+# в дуэли ещё %enemy% %enemy_health% %stake% %time%. Можно и %любые плейсхолдеры%.
+# The sidebar while a player is in an arena: it appears and goes away by itself, the former one comes back. mode: own or off (say, when TAB shows
+# the lines). The lines: see above; in a duel also %enemy% %enemy_health% %stake% %time%. %Any placeholders% work too.
+board:
+  enabled: true
+  mode: own
+  title: "&c&l⚔ {t:ar-b-title} ⚔"
+  lines:
+    - "%arena%"
+    - "&7{t:ar-b-fighters}: &f%fighters%"
+    - ""
+    - "&7{t:ar-b-kills}: &a%kills%  &7{t:ar-b-deaths}: &c%deaths%"
+    - "&7{t:ar-b-streak}: &e%streak%"
+    - "&7{t:ar-b-earned}: &6%earned%"
+    - ""
+    - "%combat%"
+    - ""
+    - "&7{t:ar-b-place}: &e#%place% &7(%total%)"
+    - "&7{t:ar-b-leader}: &f%leader% &7(%leader_kills%)"
+    - ""
+    - "&e%site%"
+  duel-title: "&b&l⚔ {t:ar-b-duel} ⚔"
+  duel-lines:
+    - "&7{t:ar-b-enemy}: &f%enemy%"
+    - "&7{t:ar-b-health}: &c%enemy_health% ❤"
+    - ""
+    - "&7{t:ar-b-stake}: &6%stake%"
+    - "&7{t:ar-b-time}: &e%time%"
+    - ""
+    - "&e%site%"
+
+# Сами арены. Пример (уберите #) / The arenas themselves. An example (remove #):
+#  pvp-1:
+#    type: pvp                # pvp или duel / pvp or duel
+#    name: "{t:ar-name-pvp} 1"   # или своё / or your own: "&cКолизей"
+#    icon: IRON_SWORD
+#    enabled: true
+#    world: anarchy
+#    shape: circle            # circle: x, z, radius; box: x, z, x2, z2
+#    x: 0.5
+#    z: 0.5
+#    radius: 25
+#    min-y: 60
+#    max-y: 90
+#    entry: random            # random — в случайное место, points — в отмеченные / at a random place or at the marked points
+#    points: []
+#    exit: ""                 # куда выходить; "" — туда, откуда пришёл / where to go out; "" — back to where he came from
+#    protect-seconds: 5       # защита после входа / protection after entering
+#    leave-seconds: 0         # постоять перед выходом, 0 — сразу / stand still before leaving, 0 — at once
+#    keep-items: false        # вещи достаются тому, кто убил; от босса, мобов и падения остаются. true — остаются всегда / the killer gets the items; a boss, mobs and falls don't take them. true — they always stay
+#    keep-levels: true
+#    heal-on-kill: false
+#    max-players: 0
+#    entry-price: 0
+#    closed: true             # внутрь только через вход, пешком не войти / only through the entrance, not on foot
+#    roof: flat               # крыша ограды: flat — ровная на высоте max-y, dome — купол / the roof of the fence: flat — at max-y, dome — a dome
+#    dome-height: 0           # на сколько блоков купол поднимается над max-y в середине; 0 — сам посчитает / how many blocks the dome rises above max-y in the middle; 0 — automatic
+#    priority: 15             # приоритет региона WorldGuard / the WorldGuard region's priority
+#    allow: [pearl, golden-apple, enchanted-apple, potion, drinks, totem, shield, bow, crystal, trident, mace, wind-charge, fishing-rod, battle-items]   # ещё / also: chorus, elytra, fly
+#    forbidden: []            # предметы, которыми нельзя пользоваться: NETHERITE_*, FIREWORK_ROCKET / items that can't be used
+#    reward: {money: 100, currency: "", items: [], commands: []}
+arenas: {}
+# 1.6.0: + battle-items

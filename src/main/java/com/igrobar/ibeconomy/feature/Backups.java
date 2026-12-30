@@ -18,7 +18,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-/** Резервные копии балансов в CSV: plugins/IBEconomy/backups/. / Balance backups in CSV. */
+/** Резервные копии в plugins/IBEconomy/backups/: балансы в CSV и полная копия в zip (1.6.0). / Backups: balances in CSV and a full copy in zip (1.6.0). */
 public final class Backups {
     private final IBEconomy plugin;
 
@@ -47,22 +47,48 @@ public final class Backups {
         return file;
     }
 
+    /** 1.6.0: полная копия: база и все файлы. / A full copy: the database and every file. */
+    public synchronized File full() throws SQLException, IOException {
+        this.plugin.service().accounts().flush();
+        File file = new File(this.folder(), FullBackup.PREFIX + FullBackup.stamp() + ".zip");
+        var storage = this.plugin.service().accounts().storage();
+        FullBackup.write(file, this.plugin.getDataFolder(), storage, this.plugin.getConfig().getInt("backups.history-days", 30),
+                "IB Economy " + this.plugin.getDescription().getVersion() + ", " + new Date() + ", " + FullBackup.kind(storage));
+        this.prune();
+        return file;
+    }
+
+    public boolean fullOn() {
+        return this.plugin.getConfig().getBoolean("backups.full", true);
+    }
+
+    /** Когда сделана последняя копия: перезапуски сервера её не откладывают. / When the last copy was made: server restarts don't put it off. */
+    public long lastAt() {
+        File[] files = this.folder().listFiles((dir, name) -> name.startsWith(this.fullOn() ? FullBackup.PREFIX : "balances-"));
+        return files == null ? 0 : Arrays.stream(files).mapToLong(File::lastModified).max().orElse(0);
+    }
+
     private void prune() {
-        File[] files = this.folder().listFiles((dir, name) -> name.startsWith("balances-") && name.endsWith(".csv"));
-        if (files == null || files.length <= this.plugin.settings().backupKeep) {
+        this.prune("balances-", ".csv", this.plugin.settings().backupKeep);
+        this.prune(FullBackup.PREFIX, ".zip", Math.max(1, this.plugin.getConfig().getInt("backups.full-keep", 5)));
+    }
+
+    private void prune(String start, String end, int keep) {
+        File[] files = this.folder().listFiles((dir, name) -> name.startsWith(start) && name.endsWith(end));
+        if (files == null || files.length <= keep) {
             return;
         }
         Arrays.sort(files, Comparator.comparing(File::getName));
-        for (int i = 0; i < files.length - this.plugin.settings().backupKeep; i++) {
+        for (int i = 0; i < files.length - keep; i++) {
             files[i].delete();
         }
     }
 
     public List<String> names() {
         List<String> names = new ArrayList<>();
-        File[] files = this.folder().listFiles((dir, name) -> name.endsWith(".csv"));
+        File[] files = this.folder().listFiles((dir, name) -> name.endsWith(".csv") || name.endsWith(".zip") && !name.startsWith("before-restore-files-"));
         if (files != null) {
-            Arrays.sort(files, Comparator.comparing(File::getName).reversed());
+            Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
             for (File file : files) {
                 names.add(file.getName());
             }

@@ -6,7 +6,7 @@
 
 > **所有地图都在一台服务器上？那么这些都不需要。** 保持 `storage.type: sqlite` 和 `network.enabled: false` 即可。不需要 MySQL，一切照旧使用文件。
 
-**目录：** [1. 工作原理](#how) · [2. 需要准备什么](#need) · [3. MySQL 数据库](#mysql) · [4. 迁移旧数据](#move) · [5. 每台服务器的 config.yml](#config) · [6. 需要一致的文件](#files) · [7. 启动与检查](#check) · [8. 独立的大厅服务器](#hub) · [9. 哪些共享，哪些不共享](#shared) · [10. 安全](#safety) · [11. Redis](#redis) · [12. 常见错误](#errors) · [13. 问答](#faq)
+**目录：** [1. 工作原理](#how) · [2. 需要准备什么](#need) · [3. MySQL 数据库](#mysql) · [4. 迁移旧数据](#move) · [5. 每台服务器的 config.yml](#config) · [6. 需要一致的文件](#files) · [7. 启动与检查](#check) · [8. 独立的大厅服务器](#hub) · [9. 哪些共享，哪些不共享](#shared) · [竞技场与事件（1.6.0）](#v160) · [10. 安全](#safety) · [备份与恢复（1.6.0）](#backup) · [11. Redis](#redis) · [12. 常见错误](#errors) · [13. 问答](#faq)
 
 > [!TIP]
 > **1.5.7.** 多个一样的大厅：一个大厅里的所有东西，一键出现在另一个大厅，换服务器也行——[逐步说明](GUIDE.zh.md#editor-copy)
@@ -172,6 +172,9 @@ world-groups:
 | `shops/prices.yml`、`shops/exchange-market.yml` | 是，如果大厅要显示该地图的市场 |
 | `shops/shop.yml` | 是，如果大厅也能打开捐赠商店 |
 | `game/contracts.yml`、`shops/live-auction.yml` | 地图所在的服务器需要；大厅没有这些文件也能显示 |
+| `clans/clans.yml`、`game/ranks.yml`、`game/stickers.yml` | 是：玩家的公会、特权和贴纸在整个网络中相同 |
+| `pvp/arenas.yml` | 否：其中是竞技场在各自服务器世界里的坐标 |
+| `pvp/` 中的其他文件、`events/` 文件夹 | 可以，但之后请在每台服务器检查“在哪里生效” |
 | `holograms/`、`cases/`、`game/mines/` | 否：全息图、箱子和矿场位于各自服务器的世界里 |
 | `data/`、`data.db` | **绝对不要复制** |
 | `config.yml` | 可以，但之后要改 `server-name` 和 `world-groups` |
@@ -186,9 +189,9 @@ world-groups:
 /ibe network
 
 Server network: 3 running (messages: database)
-● hub (this server) — v1.5.2, players: 4, maps: hub
-● anarchy — v1.5.2, players: 21, maps: anarchy
-● survival — v1.5.2, players: 17, maps: survival
+● hub (this server) — v1.6.0, players: 4, maps: hub
+● anarchy — v1.6.0, players: 21, maps: anarchy
+● survival — v1.6.0, players: 17, maps: survival
 Shared jobs (taxes, lottery, wipe) are done by another server.
 ```
 
@@ -233,6 +236,24 @@ Shared jobs (taxes, lottery, wipe) are done by another server.
 | 冻结的玩家、发给其他服务器玩家的消息 | 背包（插件不会改动） |
 | 公会及其金库、仓库和标签 | |
 | 公会基地、任务、增益、战争、联盟、据点（只支付和计算一次） | |
+| 竞技场和决斗胜场、贴纸（1.6.0） | 竞技场、地图事件、快递员、陷阱（1.6.0） |
+
+<a id="v160"></a>
+### 网络中的竞技场、决斗和地图事件（1.6.0）
+
+这些都发生在某个世界里，所以要在对应地图的服务器上设置。请就在那台服务器的 `/ibe editor` 中，于“在哪里生效”勾选地图。大厅里无需勾选。
+
+| 功能 | 在哪台服务器设置 | 整个网络共享什么 |
+|---|---|---|
+| PvP 竞技场和决斗 | 竞技场所在的服务器。只能向同一台服务器上的玩家发起决斗 | 胜场、战士排行榜、金钱 |
+| 空投、神秘商人、比赛、首领、死亡宝箱 | 地图世界所在的服务器 | 奖励进入该地图的余额 |
+| 快递员 | 地图世界所在的服务器 | 玩家今天接了多少包裹 |
+| 战斗模式、战斗物品、陷阱 | 每台需要的服务器 | 新手保护和 `/pvp on` · `/pvp off` 的选择 |
+| 贴纸 | 所有服务器用同一个 `game/stickers.yml` | 已购买的贴纸包和佩戴的贴纸 |
+
+**一张地图在两台服务器上（anarchy-1 和 anarchy-2）？** 定时事件只由其中一台启动，另一台等待。竞技场各有各的。
+
+事件全息图请放在地图所在的服务器：大厅看不到另一台服务器上正在发生什么。
 
 <a id="safety"></a>
 ## 10. 安全
@@ -250,6 +271,25 @@ mysqldump -u ibeconomy -p ibeconomy > ibeconomy-backup.sql
 
 - **所有服务器同时更新插件**：全部停止，替换文件，再启动。
 - 如果使用跨服同步背包的插件，请设置好，不要让无政府的物品进入生存。IB Economy 不会监管其他插件的背包。
+
+<a id="backup"></a>
+### 网络中的备份与恢复（1.6.0）
+
+- **只备份数据库就够了。** 里面还有每台服务器文件的最新副本：`ibeco_files` 表，不含密码。每台服务器有自己的副本，名称以 `server-name` 开头。[详细说明](GUIDE.zh.md#mysql-files)
+- **`/ibe backup`** 会保存整个共享数据库，以及您输入命令的那台服务器的文件。
+
+**从完整备份恢复整个网络**
+
+1. 在存有备份的服务器上输入 `/ibe restore full-….zip` 和 `/ibe confirm`。
+2. 停止**所有**服务器。
+3. 先启动这台服务器，等控制台出现 `Restore: the database was brought back`。
+4. 再启动其他服务器。数据库已为整个网络恢复，文件只在第一台服务器上恢复。
+
+**某台服务器的插件文件夹丢失**
+
+1. 安装插件，在 `config.yml` 中填写 `storage`、`network` 和 `world-groups`，启动服务器。
+2. `/ibe restore mysql` 会列出副本。选择以这台服务器名称开头的：`/ibe restore mysql anarchy-1a2b3c`，然后 `/ibe confirm`。
+3. 只重启这台服务器，其他服务器可以继续运行。
 
 <a id="redis"></a>
 ## 11. 需要 Redis 吗？
@@ -282,6 +322,7 @@ network:
 | `/ibe doctor`：world-groups 中缺少地图 | 添加一行 `地图名: []` |
 | 玩家在不同服务器上的钱不同 | 代理端没有转发 UUID，或 `currencies/` 不一致 |
 | 端口 8156 或 8765 被占用 | 一台电脑上有两台服务器。给 `public-top` 和 `web-panel` 设置不同的 `port`，或在多余的服务器上关闭它们 |
+| 竞技场、箱子或首领没有出现 | 地图勾选在了错误的服务器上。请在该地图世界所在的服务器上，于“在哪里生效”勾选它 |
 | 投票没有到账 | Votifier 只需把投票发给网络中任意一台服务器：奖励会到玩家所在的地方 |
 
 <a id="faq"></a>

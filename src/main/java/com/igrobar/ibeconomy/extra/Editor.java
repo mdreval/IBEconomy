@@ -46,6 +46,24 @@ public final class Editor {
         this.copy = new MapCopy(plugin, this, this.placed);
         this.search = new SettingsSearch(plugin, this, this.placed);
         this.menus = new MenuEditor(plugin, this, this.placed);
+        this.more = new MoreEditor(plugin, this, this.placed, this.menus.cards());
+    }
+
+    /** 1.6.0: вторая страница. / The second page. */
+    private final MoreEditor more;
+
+    /** 1.6.0: список арен. / The list of arenas. */
+    public void arenas(Player player) {
+        this.more.arenas(player);
+    }
+
+    /** 1.6.0: новая арена на отмеченном месте. / A new arena in the marked place. */
+    public void newArena(Player player, boolean duel) {
+        this.more.arena(player, duel);
+    }
+
+    MoreEditor more() {
+        return this.more;
     }
 
     EditorUndo undo() {
@@ -158,6 +176,7 @@ public final class Editor {
     }
 
     public void open(Player player) {
+        this.from.remove(player.getUniqueId());
         Menu menu = new Menu(6, this.text(player, "ed-title")).admin().framed();
         this.placed.leaveNear(player);
         this.placed.undoButton(player, menu, 4, this::open);
@@ -220,6 +239,9 @@ public final class Editor {
             menu.set(52, this.placed.item(player, Material.OAK_CHEST_BOAT, "ed-moves"), click -> this.menus.moves(click.player())); // 1.5.8
         }
         menu.set(53, Menu.item(Material.RECOVERY_COMPASS, this.text(player, "ed-near"), this.lines(player, "ed-near-lore")), click -> this.placed.near(click.player(), 0));
+        if (player.hasPermission(MoreEditor.PERMISSION)) {
+            menu.set(MoreEditor.NEXT, this.placed.item(player, Material.SPECTRAL_ARROW, "ed-page-next"), click -> this.more.open(click.player())); // 1.6.0
+        }
         // 1.5.5: окна-диалоги или сундуки / dialog windows or chests
         boolean windows = this.dialogWindows();
         ItemStack look = Menu.item(Material.PAINTING, this.text(player, "ed-windows", "%value%", this.text(player, windows ? "ed-on" : "ed-off")), this.lines(player, "ed-windows-lore"));
@@ -312,7 +334,7 @@ public final class Editor {
         int at = page(page, all.size());
         String mapName = map == null ? this.text(player, "ed-all-maps") : this.plugin.groupDisplayName(map, player);
         Menu menu = this.list(player, this.text(player, "ed-prices-title", "%map%", mapName), at, pages(all.size()),
-                next -> this.prices(player, next, search, map), this::open);
+                next -> this.prices(player, next, search, map), this::leave);
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < all.size(); i++) {
             Material material = all.get(at * Auction.INNER.length + i);
             BigDecimal own = sell.own(material, map);
@@ -627,10 +649,11 @@ public final class Editor {
     private static final Object[][] HOLO_SHELVES = {
             {"money", Material.GOLD_BLOCK, List.of("top", "day", "week", "tops", "toprewards", "halloffame", "halloffame-server")},
             {"play", Material.NETHERITE_SWORD, List.of("kills-top", "kills-top-day", "kills-top-week", "kills-top-all", "bounties", "awards", "online-top", "online-top-day", "online-top-week", "online-top-all")},
+            {"h-arena", Material.IRON_SWORD, List.of("arena-top", "arena-top-day", "arena-top-week", "arena-top-all", "duels-top", "duels-top-day", "duels-top-week", "duels-top-all", "arena-enter", "map-events", "airdrop", "secret-trader", "contest", "boss", "courier")},
             {"clans", Material.WHITE_BANNER, List.of("clans-top", "clans-money", "clans-kills", "clans-wins", "clan-wars", "clans-fame")},
             {"tasks", Material.WRITABLE_BOOK, List.of("daily", "quests", "quests-top", "pass", "contracts", "achievements")},
             {"mines", Material.IRON_PICKAXE, List.of("mine", "mine-level", "sawmill")},
-            {"shops", Material.EMERALD, List.of("shop", "ranks", "shop-vip", "shop-legend", "shop-mixed", "shop-")},
+            {"shops", Material.EMERALD, List.of("shop", "ranks", "shop-vip", "shop-legend", "shop-mixed", "shop-battle", "shop-")},
             {"trade", Material.ANVIL, List.of("auction", "auction-top", "liveauction", "market", "orders", "dmarket")},
             {"economy", Material.GOLD_INGOT, List.of("balance", "economy", "treasury", "exchange", "realty", "house", "goal", "eco-event")},
             {"casino", Material.GOLD_NUGGET, List.of("casino", "coinflip", "jackpot", "crash", "roulette", "lottery")},
@@ -644,6 +667,7 @@ public final class Editor {
             {"b-tops", Material.GOLDEN_HELMET, List.of("top", "tops", "topkills", "toponline", "clantop", "toprewards", "halloffame", "mystats")},
             {"tasks", Material.WRITABLE_BOOK, List.of("daily", "quests", "pass", "contracts", "achievements", "collections", "goals", "events", "boosters", "bounty", "referral", "vote")},
             {"b-jobs", Material.IRON_AXE, List.of("jobs", "job")},
+            {"b-arena", Material.IRON_SWORD, List.of("arena", "arenaleave", "duel", "mapevents", "contest", "boss", "courier", "battleitems")},
             {"b-cases", Material.CHEST, List.of("case")},
             {"casino", Material.GOLD_NUGGET, List.of("casino", "lottery")},
             {"b-menus", Material.COMPASS, List.of("menu", "clan", "storage", "helper", "spawn", "hub", "world", "rtp", "open")},
@@ -866,7 +890,7 @@ public final class Editor {
     }
 
     private static String statueKey(String kind) {
-        return kind.startsWith("clans") ? "about-statue-" + kind.replace(':', '-') : "about-statue-money";
+        return kind.startsWith("clans") || kind.startsWith("top:") ? "about-statue-" + kind.replace(':', '-') : "about-statue-money";
     }
 
     private Material statueIcon(String kind) {
@@ -876,6 +900,10 @@ public final class Editor {
             case "clans:money" -> Material.GOLD_BLOCK;
             case "clans:kills" -> Material.IRON_SWORD;
             case "clans:wins" -> Material.TOTEM_OF_UNDYING;
+            case "top:kills" -> Material.IRON_SWORD;
+            case "top:arena" -> Material.NETHERITE_SWORD;
+            case "top:duels" -> Material.GOLDEN_SWORD;
+            case "top:online" -> Material.CLOCK;
             default -> currency == null ? Material.ARMOR_STAND : Menu.material(currency.icon(), Material.GOLD_INGOT);
         };
     }
@@ -1215,13 +1243,35 @@ public final class Editor {
         }, "%now%", now.stripTrailingZeros().toPlainString());
     }
 
+    /** 1.6.0: откуда зашли в киты и цены: из магазина карты «Назад» ведёт туда. / Where kits and prices were opened from: from a map's shop Back leads there. */
+    private final java.util.Map<java.util.UUID, Consumer<Player>> from = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private void leave(Player player) {
+        Consumer<Player> back = this.from.remove(player.getUniqueId());
+        if (back == null) {
+            this.open(player);
+        } else {
+            back.accept(player);
+        }
+    }
+
+    void kits(Player player, Consumer<Player> back) {
+        this.from.put(player.getUniqueId(), back);
+        this.kits(player, 0);
+    }
+
+    void prices(Player player, Consumer<Player> back) {
+        this.from.put(player.getUniqueId(), back);
+        this.prices(player, 0, "", null);
+    }
+
     // ------------------------------------------------------------------ kits
 
     private void kits(Player player, int page) {
         JoinKits kits = this.plugin.extras().joinKits();
         List<String> ids = kits.ids();
         int at = page(page, ids.size());
-        Menu menu = this.list(player, this.text(player, "ed-kits"), at, pages(ids.size()), next -> this.kits(player, next), this::open);
+        Menu menu = this.list(player, this.text(player, "ed-kits"), at, pages(ids.size()), next -> this.kits(player, next), this::leave);
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < ids.size(); i++) {
             String id = ids.get(at * Auction.INNER.length + i);
             ConfigurationSection kit = kits.kit(id);
@@ -1482,6 +1532,13 @@ public final class Editor {
                 });
             });
         }
+        boolean floor = this.plugin.getConfig().getBoolean("market.shop-floor", true);
+        menu.set(3, this.placed.item(player, floor ? Material.LIME_DYE : Material.GRAY_DYE, floor ? "ed-shop-floor-on" : "ed-shop-floor-off"), click -> {
+            if (this.write(player, "config.yml", String.valueOf(!floor), "market", "shop-floor")) {
+                this.plugin.reload();
+            }
+            this.market(player, at);
+        });
         menu.set(4, Menu.item(Material.LIME_DYE, this.text(player, "ed-add-hand"), this.lines(player, "ed-good-hand-lore")), click -> {
             Material material = player.getInventory().getItemInMainHand().getType();
             if (material.isAir()) {
@@ -1705,6 +1762,16 @@ public final class Editor {
             case "personal-storage" -> "ENDER_CHEST";
             case "smith" -> "ANVIL";
             case "item-transfer" -> "OAK_CHEST_BOAT";
+            case "combat" -> "DIAMOND_SWORD";
+            case "arenas" -> "IRON_AXE";
+            case "duels" -> "GOLDEN_SWORD";
+            case "airdrop" -> "CHEST_MINECART";
+            case "secret-trader" -> "WANDERING_TRADER_SPAWN_EGG";
+            case "contests" -> "GOLDEN_HOE";
+            case "boss" -> "WITHER_SKELETON_SKULL";
+            case "courier" -> "LEATHER_BOOTS";
+            case "battleitems" -> "NETHERITE_SWORD";
+            case "map-events" -> "BEACON";
             case "announce" -> "BELL";
             case "drinks" -> "HONEY_BOTTLE";
             case "big-tools" -> "NETHERITE_PICKAXE";

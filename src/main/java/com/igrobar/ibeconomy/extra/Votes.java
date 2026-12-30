@@ -190,10 +190,7 @@ public final class Votes extends Feature {
                 this.send(player, "vote-money", "%amount%", currency.format(amount));
             }
         }
-        for (String command : section.getStringList("commands")) {
-            String line = command.replace("%player%", player.getName());
-            this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
-        }
+        ConsoleLine.run(this.plugin, section.getStringList("commands"), player.getName(), player.getUniqueId());
     }
 
     /** Карта для денег: где игрок стоит; в хабе — reward-map или первая игровая. / The map for the money. */

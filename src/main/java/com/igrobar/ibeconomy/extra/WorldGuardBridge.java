@@ -131,6 +131,37 @@ public final class WorldGuardBridge {
         return ids;
     }
 
+    /** 1.6.0: бой здесь запрещён регионом (pvp: deny, решает самый важный регион); приваты и дома кланов плагина не считаются. / A region forbids fights here (pvp: deny, the most important region decides); the plugin's privates and clan homes don't count. */
+    static boolean noPvp(Location location) {
+        try {
+            Integer best = null;
+            boolean deny = false;
+            List<String> ids = new ArrayList<>(at(location));
+            if (location.getWorld() != null && available()) {
+                ids.add("__global__");
+            }
+            for (String id : ids) {
+                if (id.startsWith(PrivateBlocks.REGION_PREFIX) || id.startsWith("ibe_clan")) {
+                    continue;
+                }
+                Object region = region(location.getWorld(), id);
+                if (region == null) {
+                    continue;
+                }
+                int priority = id.equals("__global__") ? Integer.MIN_VALUE : (Integer) region.getClass().getMethod("getPriority").invoke(region);
+                for (java.util.Map.Entry<?, ?> entry : ((java.util.Map<?, ?>) region.getClass().getMethod("getFlags").invoke(region)).entrySet()) {
+                    if ("pvp".equals(String.valueOf(entry.getKey().getClass().getMethod("getName").invoke(entry.getKey()))) && (best == null || priority >= best)) {
+                        best = priority;
+                        deny = "DENY".equalsIgnoreCase(String.valueOf(entry.getValue()));
+                    }
+                }
+            }
+            return deny;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            return false; // нет WorldGuard / no WorldGuard
+        }
+    }
+
     /** Владельцы региона. / Region owners. */
     @SuppressWarnings("unchecked")
     public static Set<UUID> owners(String worldName, String id) {
@@ -280,7 +311,38 @@ public final class WorldGuardBridge {
             if (manager == null) {
                 return false;
             }
-            Object region = cuboid(id, min, max);
+            return add(manager, cuboid(id, min, max), owner, others, priority, flags);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            Bukkit.getLogger().warning("[IBEconomy] WorldGuard region " + id + ": " + exception);
+            return false;
+        }
+    }
+
+    /** 1.6.0: регион-многоугольник (круглая арена): точки {x, z}, высота от и до. / A polygon region (a round arena): points {x, z}, the height from and to. */
+    public static boolean polygon(World world, String id, List<int[]> points, int minY, int maxY, int priority, java.util.Map<String, String> flags) {
+        if (world == null || !available()) {
+            return false;
+        }
+        try {
+            Object manager = manager(world);
+            if (manager == null) {
+                return false;
+            }
+            Method at = type("com.sk89q.worldedit.math.BlockVector2").getMethod("at", int.class, int.class);
+            List<Object> all = new ArrayList<>();
+            for (int[] point : points) {
+                all.add(at.invoke(null, point[0], point[1]));
+            }
+            Object region = type("com.sk89q.worldguard.protection.regions.ProtectedPolygonalRegion").getConstructor(String.class, List.class, int.class, int.class).newInstance(id, all, minY, maxY);
+            return add(manager, region, null, Set.of(), priority, flags);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            Bukkit.getLogger().warning("[IBEconomy] WorldGuard region " + id + ": " + exception);
+            return false;
+        }
+    }
+
+    private static boolean add(Object manager, Object region, UUID owner, Collection<UUID> others, int priority, java.util.Map<String, String> flags) throws ReflectiveOperationException {
+        {
             Object owners = region.getClass().getMethod("getOwners").invoke(region);
             if (owner != null) {
                 owners.getClass().getMethod("addPlayer", UUID.class).invoke(owners, owner);
@@ -295,9 +357,6 @@ public final class WorldGuardBridge {
             manager.getClass().getMethod("addRegion", protectedRegion).invoke(manager, region);
             save(manager);
             return true;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
-            Bukkit.getLogger().warning("[IBEconomy] WorldGuard region " + id + ": " + exception);
-            return false;
         }
     }
 

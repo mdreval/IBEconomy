@@ -7,7 +7,7 @@
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 50
+config-version: 53
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.
@@ -398,14 +398,33 @@ discord:
 # ----------------------------------------------------------------------------
 # Все балансы сохраняются в plugins/IBEconomy/backups/*.csv. /ibeconomy backup — сделать сейчас,
 # /ibeconomy restore <файл> — вернуть (перед этим автоматически делается копия текущего состояния).
+# С 1.6.0 рядом кладётся и полная копия full-….zip: вся база (SQLite или MySQL) и все файлы плагина — почта, аукцион, кланы, приваты, кейсы,
+# голограммы, жители, арены, настройки. Вернуть: /ibeconomy restore full-….zip, подтвердить и перезапустить сервер. В копии есть пароли из
+# настроек — не отдавайте её посторонним. Миры и инвентари игроков плагин не копирует.
+# На MySQL свежая копия файлов плагина лежит ещё и в самой базе (таблица ibeco_files, обновляется каждые 10 минут и при выключении):
+# кто копирует только базу, не потеряет кланы, аукцион, магазины, голограммы и настройки. Паролей и токенов в ней нет.
+# Вернуть файлы: /ibeconomy restore mysql
 #
 # All balances are saved to plugins/IBEconomy/backups/*.csv. /ibeconomy backup — make one now,
 # /ibeconomy restore <file> — bring it back (a copy of the current state is made first).
+# Since 1.6.0 a full copy full-….zip lies next to it: the whole database (SQLite or MySQL) and every file of the plugin — the mail, the auction,
+# clans, privates, cases, holograms, villagers, arenas, settings. Bring it back: /ibeconomy restore full-….zip, confirm and restart the server.
+# The copy holds the passwords of the settings — don't give it to strangers. Worlds and player inventories are not copied by the plugin.
+# With MySQL a fresh copy of the plugin's files also lies in the database itself (the ibeco_files table, updated every 10 minutes and on
+# shutdown): whoever backs up the database alone won't lose clans, the auction, shops, holograms and settings. There are no passwords or
+# tokens in it. Bring the files back: /ibeconomy restore mysql
 backups:
   # Каждые N часов; 0 — только вручную / Every N hours; 0 — manual only
   every-hours: 24
   # Сколько последних копий хранить / How many latest copies to keep
   keep: 7
+  # 1.6.0: полная копия базы и файлов, сколько таких хранить и за сколько дней брать историю операций (0 — всю)
+  # 1.6.0: a full copy of the database and the files, how many to keep and how many days of the operation history to take (0 — all)
+  full: true
+  full-keep: 5
+  history-days: 30
+  # 1.6.0: держать копию файлов плагина в самой базе MySQL / keep a copy of the plugin's files in the MySQL database itself
+  files-in-mysql: true
 
 # Меню админа (/ibeconomy menu): шаг ЛКМ/ПКМ, с Shift — ×10.
 # Admin menu (/ibeconomy menu): left/right click step, Shift — ×10.
@@ -1467,6 +1486,9 @@ traders:
   # 1.4.5: floating trader prices: price-drop-* (buy-back gets cheaper when a lot is sold) and price-rise-* (the price
   # rises when a lot is bought) — set per offer in shops/traders.yml / shops/traders-templates.yml. false — all prices are fixed.
   floating-prices: true
+  # 1.6.0: монетный торговец не продаёт дешевле, чем /shop карты, где он стоит (цена в монетах поднимается сама). false — ровно цены из файла.
+  # 1.6.0: the coin merchant never sells cheaper than the /shop of the map he stands on (the price in coins rises by itself). false — the file's prices.
+  shop-floor: true
   buy-to-treasury: true
   sell-from-treasury: false
 
@@ -2876,6 +2898,18 @@ pass:
       premium: {commands: ["ibcase givekey %player% legendary 1"], text: "{key:legendary}", icon: NETHER_STAR}
 
 # ----------------------------------------------------------------------------
+#  Окно событий карты /mapevents / The window of map events /mapevents (1.6.0)
+# ----------------------------------------------------------------------------
+# Аирдроп, тайный торговец, соревнования и босс: что идёт сейчас и когда следующее. Сами события настраиваются в папке events/ или мышкой:
+# /ibe editor → страница 2. Здесь — только окно и его команда.
+# The airdrop, the secret trader, contests and the boss: what is on now and when the next one is. The events themselves are set up in the events/
+# folder or with the mouse: /ibe editor → page 2. Here is only the window and its command.
+map-events:
+  enabled: true
+  command: mapevents
+  aliases: []
+
+# ----------------------------------------------------------------------------
 #  Экономические ивенты / Economy events (1.4.0)
 # ----------------------------------------------------------------------------
 # В дни days (MON…SUN, пусто — каждый день) с from до to действуют множители: earnings-multiplier (деньги за мобов и
@@ -3224,6 +3258,117 @@ menu:
       icon: BARREL
       color: "&e"
       symbol: "⛏"
+    # 1.6.0: бой, события и всё, чего здесь не хватало / fights, events and everything that was missing here
+    battleitems:
+      action: battleitems
+      icon: NETHERITE_SWORD
+      color: "&4"
+      symbol: "⚔"
+    arena:
+      action: arena
+      icon: IRON_SWORD
+      color: "&c"
+      symbol: "⚔"
+    duel:
+      action: duel
+      icon: GOLDEN_SWORD
+      color: "&6"
+      symbol: "⚔"
+    mapevents:
+      action: mapevents
+      icon: FIREWORK_STAR
+      color: "&d"
+      symbol: "✷"
+    courier:
+      action: courier
+      icon: LEATHER_BOOTS
+      color: "&a"
+      symbol: "➤"
+    kits:
+      action: kits
+      icon: SHULKER_BOX
+      color: "&d"
+      symbol: "▣"
+    ranks:
+      action: ranks
+      icon: GOLDEN_CHESTPLATE
+      color: "&6"
+      symbol: "♛"
+    stickers:
+      action: stickers
+      icon: NAME_TAG
+      color: "&e"
+      symbol: "✎"
+    buyer:
+      action: buyer
+      icon: EMERALD_BLOCK
+      color: "&a"
+      symbol: "♻"
+    storage:
+      action: storage
+      icon: CHEST
+      color: "&9"
+      symbol: "▣"
+    smith:
+      action: smith
+      icon: SMITHING_TABLE
+      color: "&7"
+      symbol: "⚒"
+    drinks:
+      action: drinks
+      icon: HONEY_BOTTLE
+      color: "&6"
+      symbol: "✿"
+    trade:
+      action: trade
+      icon: LEAD
+      color: "&b"
+      symbol: "⇄"
+    privats:
+      action: privats
+      icon: IRON_BLOCK
+      color: "&f"
+      symbol: "⌂"
+    moveitems:
+      action: moveitems
+      icon: OAK_CHEST_BOAT
+      color: "&3"
+      symbol: "➜"
+    helper:
+      action: helper
+      icon: WRITTEN_BOOK
+      color: "&a"
+      symbol: "☺"
+    loan:
+      action: loan
+      icon: GOLD_NUGGET
+      color: "&e"
+      symbol: "⛃"
+    lend:
+      action: lend
+      icon: RAW_GOLD
+      color: "&6"
+      symbol: "⛃"
+    promo:
+      action: promo
+      icon: PAPER
+      color: "&d"
+      symbol: "★"
+    coins:
+      action: coins
+      icon: COPPER_INGOT
+      color: "&6"
+      symbol: "●"
+    banknote:
+      action: banknote
+      icon: FILLED_MAP
+      color: "&f"
+      symbol: "✉"
+    payrequest:
+      action: payrequest
+      icon: FEATHER
+      color: "&b"
+      symbol: "✍"
   admin:
     enabled: true
     permission: ibeconomy.menu.admin
@@ -3886,6 +4031,9 @@ market:
   # своя цена на каждой карте / own prices on every map
   per-map: true
   sell-price-multiplier: 1.65
+  # 1.6.0: вещь, у которой в /shop этой карты своя цена, биржа дешевле не продаёт (продать ей можно как раньше). false — не сравнивать
+  # 1.6.0: an item with its own price in this map's /shop is never cheaper on the market (selling to it is as before). false — don't compare
+  shop-floor: true
   min-percent: 80
   max-percent: 120
   spread-percent: 6

@@ -6,7 +6,7 @@ Dla wersji 1.5.2 i nowszych. Potrzebny, gdy mapy są na **różnych** serwerach 
 
 > **Wszystkie mapy na jednym serwerze? Nic z tego nie potrzebujesz.** Zostaw `storage.type: sqlite` i `network.enabled: false`. MySQL nie jest potrzebny, wszystko działa z plików jak dotąd.
 
-**Spis treści:** [1. Jak to działa](#how) · [2. Czego potrzebujesz](#need) · [3. Baza MySQL](#mysql) · [4. Przeniesienie starych danych](#move) · [5. config.yml na każdym serwerze](#config) · [6. Jednakowe pliki](#files) · [7. Start i sprawdzenie](#check) · [8. Hub na osobnym serwerze](#hub) · [9. Co jest wspólne](#shared) · [10. Bezpieczeństwo](#safety) · [11. Redis](#redis) · [12. Błędy](#errors) · [13. Pytania](#faq)
+**Spis treści:** [1. Jak to działa](#how) · [2. Czego potrzebujesz](#need) · [3. Baza MySQL](#mysql) · [4. Przeniesienie starych danych](#move) · [5. config.yml na każdym serwerze](#config) · [6. Jednakowe pliki](#files) · [7. Start i sprawdzenie](#check) · [8. Hub na osobnym serwerze](#hub) · [9. Co jest wspólne](#shared) · [Areny i wydarzenia (1.6.0)](#v160) · [10. Bezpieczeństwo](#safety) · [Kopia i przywracanie (1.6.0)](#backup) · [11. Redis](#redis) · [12. Błędy](#errors) · [13. Pytania](#faq)
 
 > [!TIP]
 > **1.5.7.** Kilka takich samych hubów: wszystko, co stoi w jednym, pojawi się w drugim jednym kliknięciem, także na innym serwerze — [krok po kroku](GUIDE.pl.md#editor-copy)
@@ -172,6 +172,9 @@ Ustaw jeden serwer, potem skopiuj na pozostałe:
 | `shops/prices.yml`, `shops/exchange-market.yml` | Tak, jeśli hub pokazuje giełdę tej mapy |
 | `shops/shop.yml` | Tak, jeśli sklep donacyjny otwiera się też w hubie |
 | `game/contracts.yml`, `shops/live-auction.yml` | Potrzebne na serwerze swojej mapy; hub pokaże je bez plików |
+| `clans/clans.yml`, `game/ranks.yml`, `game/stickers.yml` | Tak: klan, przywileje i naklejki gracza są te same w całej sieci |
+| `pvp/arenas.yml` | Nie: są w nim współrzędne aren w świecie swojego serwera |
+| reszta `pvp/`, folder `events/` | Można, ale potem sprawdź „Gdzie działa” na każdym serwerze |
 | `holograms/`, `cases/`, `game/mines/` | Nie: hologramy, skrzynie i kopalnie stoją w świecie swojego serwera |
 | `data/`, `data.db` | **Nigdy nie kopiuj** |
 | `config.yml` | Można, potem popraw `server-name` i `world-groups` |
@@ -186,9 +189,9 @@ Ustaw jeden serwer, potem skopiuj na pozostałe:
 /ibe network
 
 Server network: 3 running (messages: database)
-● hub (this server) — v1.5.2, players: 4, maps: hub
-● anarchy — v1.5.2, players: 21, maps: anarchy
-● survival — v1.5.2, players: 17, maps: survival
+● hub (this server) — v1.6.0, players: 4, maps: hub
+● anarchy — v1.6.0, players: 21, maps: anarchy
+● survival — v1.6.0, players: 17, maps: survival
 Shared jobs (taxes, lottery, wipe) are done by another server.
 ```
 
@@ -233,6 +236,24 @@ Hologramy w hubie dla map z innych serwerów stawia się jak zwykle:
 | Zamrożeni gracze, wiadomości do gracza na innym serwerze | Ekwipunki (plugin ich nie rusza) |
 | Klany, ich bank, magazyn i tagi | |
 | Bazy klanów, zadania, wzmacniacze, wojny, sojusze, punkty (płacone i liczone raz) | |
+| Zwycięstwa na arenach i w pojedynkach, naklejki (1.6.0) | Areny, wydarzenia mapy, kurier, pułapki (1.6.0) |
+
+<a id="v160"></a>
+### Areny, pojedynki i wydarzenia map w sieci (1.6.0)
+
+To wszystko dzieje się w świecie, więc ustawia się to na serwerze swojej mapy. Zaznacz mapę w „Gdzie działa” w `/ibe editor` właśnie na nim. W hubie nie trzeba nic zaznaczać.
+
+| Funkcja | Na którym serwerze ustawić | Co jest wspólne dla całej sieci |
+|---|---|---|
+| Areny PvP i pojedynki | tam, gdzie stoi arena. Na pojedynek można wyzwać gracza z tego samego serwera | zwycięstwa, topy wojowników, pieniądze |
+| Zrzut, tajny handlarz, konkursy, boss, skrzynia śmierci | tam, gdzie są światy mapy | nagrody trafiają na saldo tej mapy |
+| Kurier | tam, gdzie są światy mapy | ile paczek gracz wziął dzisiaj |
+| Tryb walki, przedmioty do walki, pułapka | na każdym, gdzie są potrzebne | ochrona nowych i wybór `/pvp on` · `/pvp off` |
+| Naklejki | wszędzie ten sam `game/stickers.yml` | kupione zestawy i noszona naklejka |
+
+**Jedna mapa na dwóch serwerach (anarchy-1 i anarchy-2)?** Zaplanowane wydarzenie uruchamia tylko jeden z nich, drugi czeka. Areny każdy ma własne.
+
+Hologramy wydarzeń stawiaj na serwerze mapy: hub nie widzi, co dzieje się na innym serwerze.
 
 <a id="safety"></a>
 ## 10. Bezpieczeństwo
@@ -250,6 +271,25 @@ mysqldump -u ibeconomy -p ibeconomy > ibeconomy-backup.sql
 
 - **Aktualizuj plugin na wszystkich serwerach naraz**: zatrzymaj wszystkie, podmień plik, uruchom.
 - Pluginy przenoszące ekwipunek między serwerami ustaw tak, by przedmioty z Anarchii nie trafiały na Survival. IB Economy nie pilnuje cudzych ekwipunków.
+
+<a id="backup"></a>
+### Kopia i przywracanie w sieci (1.6.0)
+
+- **Kopia samej bazy wystarczy.** Jest w niej też świeża kopia plików każdego serwera: tabela `ibeco_files`, bez haseł. Każdy serwer ma własną kopię, jej nazwa zaczyna się od `server-name`. [Szczegóły](GUIDE.pl.md#mysql-files)
+- **`/ibe backup`** zapisuje całą wspólną bazę i pliki serwera, na którym go wpisałeś.
+
+**Przywrócenie całej sieci z pełnej kopii**
+
+1. Na serwerze z kopią wpisz `/ibe restore full-….zip` i `/ibe confirm`.
+2. Zatrzymaj **wszystkie** serwery.
+3. Uruchom najpierw ten serwer i poczekaj w konsoli na linię `Restore: the database was brought back`.
+4. Uruchom pozostałe. Baza wróciła dla całej sieci, pliki tylko na pierwszym serwerze.
+
+**Przepadł folder pluginu na jednym serwerze**
+
+1. Zainstaluj plugin, wpisz w `config.yml` sekcje `storage`, `network` i `world-groups`, uruchom serwer.
+2. `/ibe restore mysql` pokaże kopie. Wybierz tę, która zaczyna się od nazwy tego serwera: `/ibe restore mysql anarchy-1a2b3c`, potem `/ibe confirm`.
+3. Zrestartuj tylko ten serwer, pozostałe mogą działać.
 
 <a id="redis"></a>
 ## 11. Czy potrzebny jest Redis?
@@ -282,6 +322,7 @@ Ustawienie musi być takie samo na wszystkich serwerach. MySQL nadal jest potrze
 | `/ibe doctor`: brak mapy w world-groups | Dopisz linię `nazwa_mapy: []` |
 | Gracz ma różne pieniądze na różnych serwerach | Proxy nie przekazuje UUID albo różnią się `currencies/` |
 | Port 8156 lub 8765 jest zajęty | Dwa serwery na jednym komputerze. Ustaw inny `port` w `public-top` i `web-panel` albo wyłącz je na pozostałych |
+| Arena, skrzynia albo boss się nie pojawia | Mapa jest zaznaczona na złym serwerze. Zaznacz ją w „Gdzie działa” tam, gdzie są światy tej mapy |
 | Głosy nie dochodzą | Votifier ma wysyłać głos na jeden dowolny serwer sieci: nagroda trafi tam, gdzie jest gracz |
 
 <a id="faq"></a>

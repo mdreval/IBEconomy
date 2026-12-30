@@ -283,7 +283,7 @@ shops:
             lore: ["{t:ss-tab-lore-battle}"]
             items:
               apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 1500}
-              god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 90, currency: rubies}
+              god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies}
               totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies}
               pearls: {slot: 13, item: ENDER_PEARL, amount: 16, price: 160}
               carrots: {slot: 14, item: GOLDEN_CARROT, amount: 64, price: 260}
@@ -389,6 +389,19 @@ shops:
           mix-shadow: {item: POTION, name: "&8&l{t:ss-mix-shadow}", item-name: "&8{t:ss-mix-shadow}", effects: ["invisibility:1:600", "speed:1:600"], potion-color: "#3A3A46", price: 10000}
           mix-dragon: {item: POTION, name: "&4&l{t:ss-mix-dragon}", item-name: "&4{t:ss-mix-dragon}", effects: ["fire_resistance:1:900", "strength:1:900"], potion-color: "#8B1A1A", price: 9500}
           mix-feather: {item: POTION, name: "&f&l{t:ss-mix-feather}", item-name: "&f{t:ss-mix-feather}", effects: ["jump_boost:3:600", "slow_falling:1:600"], potion-color: "#DDE7F2", price: 5000}
+      # 1.6.0: вейпы. Категория видна, только когда они включены: shops/drinks.yml, sections.vapes. Эффекты и названия — там же.
+      # 1.6.0: vapes. The category is seen only when they are on: shops/drinks.yml, sections.vapes. The effects and names are there too.
+      vapes:
+        slot: 31
+        icon: BREEZE_ROD
+        name: "&b&l{t:ss-cat-vapes}"
+        lore: ["{t:ss-lore-vapes}"]
+        items:
+          vape-mint: {item: BREEZE_ROD, vape: mint, price: 3000}
+          vape-mango: {item: BLAZE_ROD, vape: mango, price: 3000}
+          vape-berry: {item: STICK, vape: berry, price: 4500}
+          vape-ice: {item: END_ROD, vape: ice, price: 4000}
+          vape-cherry: {item: LIGHTNING_ROD, vape: cherry, price: 6000}
   # Анархия: ценное и снаряжение, в основном за рубины. / Anarchy: valuables and gear, mostly for rubies.
   anarchy:
     enabled: true
@@ -407,8 +420,8 @@ shops:
         lore: ["{t:ss-lore-valuables}"]
         items:
           totem: {item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies, price2: 6500, currency2: dollars}
-          god-apple: {item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 90, currency: rubies, price2: 10000, currency2: dollars}
-          apples: {item: GOLDEN_APPLE, amount: 16, price: 60, currency: rubies, price2: 6500, currency2: dollars}
+          god-apple: {item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies, price2: 10000, currency2: dollars}
+          apples: {item: GOLDEN_APPLE, amount: 16, price: 20, currency: rubies, price2: 6500, currency2: dollars}
           pearls: {item: ENDER_PEARL, amount: 16, price: 20, currency: rubies, price2: 2200, currency2: dollars}
           crystals: {item: END_CRYSTAL, amount: 16, price: 45, currency: rubies, price2: 5000, currency2: dollars}
           obsidian: {item: OBSIDIAN, amount: 64, price: 24, currency: rubies, price2: 2600, currency2: dollars}
@@ -532,20 +545,20 @@ shops:
             name: "&f&l{t:ss-tab-battle}"
             lore: ["{t:ss-tab-lore-battle}"]
             items:
-              apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3300}
-              god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 90, currency: rubies}
-              totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies}
-              pearls: {slot: 13, item: ENDER_PEARL, amount: 16, price: 2200}
+              apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3250, price2: 10, currency2: rubies}
+              god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies, price2: 10000, currency2: dollars}
+              totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies, price2: 6500, currency2: dollars}
+              pearls: {slot: 13, item: ENDER_PEARL, amount: 16, price: 2200, price2: 20, currency2: rubies}
               carrots: {slot: 14, item: GOLDEN_CARROT, amount: 64, price: 3000}
-              crystals: {slot: 15, item: END_CRYSTAL, amount: 16, price: 5000}
+              crystals: {slot: 15, item: END_CRYSTAL, amount: 16, price: 5000, price2: 45, currency2: rubies}
               anchors: {slot: 16, item: RESPAWN_ANCHOR, amount: 4, price: 4500}
               spectral: {slot: 19, item: SPECTRAL_ARROW, amount: 64, price: 900}
               snowballs: {slot: 20, item: SNOWBALL, amount: 16, price: 60}
-              wind: {slot: 21, item: WIND_CHARGE, amount: 32, price: 1700}
-              tnt: {slot: 22, item: TNT, amount: 16, price: 1400}
-              obsidian: {slot: 23, item: OBSIDIAN, amount: 64, price: 2600}
+              wind: {slot: 21, item: WIND_CHARGE, amount: 32, price: 1650, price2: 15, currency2: rubies}
+              tnt: {slot: 22, item: TNT, amount: 16, price: 1375, price2: 12, currency2: rubies}
+              obsidian: {slot: 23, item: OBSIDIAN, amount: 64, price: 2600, price2: 24, currency2: rubies}
               cobweb: {slot: 24, item: COBWEB, amount: 16, price: 1400}
-              exp: {slot: 25, item: EXPERIENCE_BOTTLE, amount: 64, price: 4000}
+              exp: {slot: 25, item: EXPERIENCE_BOTTLE, amount: 64, price: 4000, price2: 36, currency2: rubies}
           potions:
             slot: 51
             icon: POTION
@@ -709,3 +722,4 @@ shops:
         name: "&6&l{t:ss-cat-boosters}"
         lore: ["{t:ss-lore-boosters}"]
         action: boosters
+# 1.6.0: + vapes category

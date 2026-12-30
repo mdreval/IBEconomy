@@ -34,6 +34,9 @@ public final class DeathLoss extends Feature implements Listener {
             return;
         }
         Player victim = event.getEntity();
+        if (this.plugin.extras().arenas().counts(victim)) {
+            return; // 1.6.0: на арене деньги остаются, там своя награда и ставки / in an arena the money stays: it has its own prize and stakes
+        }
         Player killer = victim.getKiller();
         if (this.config.getBoolean("only-pvp", true) && (killer == null || killer.equals(victim))) {
             return;

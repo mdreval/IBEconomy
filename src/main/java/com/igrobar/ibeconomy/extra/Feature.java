@@ -352,6 +352,41 @@ public abstract class Feature {
     }
 
     /**
+     * 1.6.0: «Где работает»: отмечена ли карта. Пока карты не собраны в world-groups, в списке стоят названия миров, а деньги у них общие
+     * (карта default): отмечен любой её мир — работает. / 1.6.0: "Where it works": whether the map is marked. Until the maps are put into
+     * world-groups the list holds world names, while they all share one map, default: any of its worlds is marked — it works.
+     */
+    protected boolean worksOn(List<String> maps, String group) {
+        return group != null && maps != null && (this.onMap(maps, group) || "default".equalsIgnoreCase(group)
+                && maps.stream().anyMatch(map -> org.bukkit.Bukkit.getWorld(map.trim()) != null && group.equalsIgnoreCase(this.plugin.service().groups().groupOf(map.trim()))));
+    }
+
+    /** То же для игрока: отмечен только мир — работает только в нём, в его Аде и Энде. / The same for a player: only a world is marked — it works in it only, in its nether and end. */
+    protected boolean worksOn(Player player, List<String> maps) {
+        String group = this.group(player.getUniqueId());
+        return maps != null && !maps.isEmpty() && (this.onMap(maps, group) || "default".equalsIgnoreCase(group) && this.here(player, maps));
+    }
+
+    /** Все отмеченные карты. / Every marked map. */
+    protected List<String> workMaps(List<String> maps) {
+        return this.everyMap().stream().filter(map -> this.worksOn(maps, map)).toList();
+    }
+
+    /** Карты вместе с default: там миры, не вошедшие в world-groups. / The maps along with default: the worlds outside world-groups are there. */
+    protected List<String> everyMap() {
+        List<String> all = new ArrayList<>(this.realMaps());
+        if (!all.contains("default")) {
+            all.add("default");
+        }
+        return all;
+    }
+
+    /** Они же для сообщения игроку: без world-groups — названия миров. / The same for a message to a player: without world-groups — world names. */
+    protected List<String> workNames(List<String> maps) {
+        return this.plugin.service().groups().asMap().isEmpty() && !maps.contains("default") ? maps : this.workMaps(maps);
+    }
+
+    /**
      * 1.5.4: игрок на одной из этих карт. Группа из world-groups — все её миры (Ад и Энд тоже), название мира — только этот мир; [] — везде.
      * 1.5.4: the player is on one of these maps. A group from world-groups means all its worlds (nether and end too), a world name — that
      * world only; [] — everywhere.

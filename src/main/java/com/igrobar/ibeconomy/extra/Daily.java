@@ -269,10 +269,7 @@ public final class Daily extends Feature {
             this.accounts().deposit(player.getUniqueId(), currency, currency.storageGroup(group), amount, TxType.DAILY, "daily", null,
                     "daily streak " + streak);
         }
-        for (String command : section.getStringList("commands")) {
-            String filled = command.replace("%player%", player.getName()).replace("%streak%", String.valueOf(streak));
-            this.plugin.tasks().global(() -> org.bukkit.Bukkit.dispatchCommand(org.bukkit.Bukkit.getConsoleSender(), filled));
-        }
+        ConsoleLine.run(this.plugin, section.getStringList("commands"), player.getName(), player.getUniqueId(), "%streak%", String.valueOf(streak));
         this.send(player, "daily-milestone", "%streak%", String.valueOf(streak), "%amount%", amount.signum() > 0 ? currency.format(amount) : "-");
         if (section.getBoolean("broadcast", false)) {
             for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {

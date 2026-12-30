@@ -42,6 +42,10 @@
 | **58. [Новое в 1.5.4: магазины, привилегии, лесорубка, скупщик, склад](#v154)** | **59. [TAB, CMI и LuckPerms: что куда вписать](#tab-cmi-lp)** | **60. [1.5.4: все команды, права, плейсхолдеры, действия и жители](#v154-lists)** |
 | **61. [Путь новичка](#newbie-path)** | [Меню и часы в 9 слоте мышкой](#editor-menus) · [Окна вместо команд](#windows) · [Донат-магазин и магазин приватов мышкой](#editor-shops) · [Задания, профессии, привилегии и призы мышкой](#editor-rewards) | [Несколько одинаковых хабов: скопировать карту](#editor-copy) · [Поиск по настройкам](#editor-search) · [Изменить размер дома, шахты или лесопилки](#editor-resize) |
 | **62. [Перенос вещей между Анархиями](#item-transfer)** | [Пример: 4 Анархии от начала до конца](#item-transfer-example) · [Золотой топорик плагина: как его взять](#golden-axe) | |
+| **63. [Новое в 1.6.0: с чего начать](#v160)** | [Сначала отметьте карты](#work-maps) · [Редактор, страница 2](#editor-page-2) · [Свой вид новых окон](#window-looks) | **73. [1.6.0: команды, права, плейсхолдеры, голограммы и жители](#v160-lists)** |
+| **64. [PvP-арены](#pvp-arena)** | [Сделать арену за минуту](#arena-make) · [Все кнопки арены](#arena-settings) · [Табло на арене и TAB](#arena-board) · [Топ, голограммы и статуи](#arena-tops) | **65. [Дуэли на ставку](#duels)** |
+| **66. [Режим боя](#combat-mode)** | [Замена DeluxeCombat](#replace-deluxecombat) | **72. [Полная резервная копия](#full-backup)** |
+| **67. [События: аирдроп](#airdrop)** · **68. [События: тайный торговец](#secret-trader)** | **69. [События: соревнования](#contests)** · **70. [События: босс](#boss)** · [Расписание: одинаково для аирдропа, торговца, соревнований и босса](#event-schedule) | **71. [Курьер](#courier)** |
 
 > [!TIP]
 > У каждой функции свой раздел в `config.yml` с `enabled: true/false`. Поменяли значение — введите `/ibe reload`. Выключенная функция не регистрирует команды.
@@ -1187,6 +1191,9 @@ subscriptions:
 <a id="backups"></a>
 ### Резервные копии
 
+> [!TIP]
+> [Полная резервная копия](#full-backup) (1.6.0): вся база и все файлы одним архивом.
+
 Балансы сохраняются в `backups/*.csv` каждые 24 часа (хранятся последние 7) и перед каждым вайпом карты.
 
 | Команда | Что делает |
@@ -1276,7 +1283,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 | `croupier` | открывает меню [казино](#casino) (или одну игру: `action casino:<игра>`) | action |
 | `coin-merchant` | вещи за [монеты](#banknotes) в окне жителя | merchant |
 | `auctioneer` · `postman` · `quest-giver` · `pass-keeper` · `event-herald` | открывает [аукцион](#auction), [почту](#mail), [задания](#quests), [сезонный пропуск](#season-pass), [список ивентов](#economy-events); с картой: `/ibtrader set <id> action auction:anarchy` | action |
-| `shop-clerk` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | открывает донат-магазин, кейс (`case:common` — поменяйте на свой), `/sell`, награды за головы, страховку, ежедневную награду | action |
+| `store-seller` (1.6.0) | открывает магазин карты (`/shop`); в имени видна карта: «Магазин · Анархия» | action |
+| `shop-clerk` · Магазин `store-seller` · `case-keeper` · `buyer` · `bounty-hunter` · `insurance-agent` · `daily-gift` | открывает донат-магазин, кейс (`case:common` — поменяйте на свой), `/sell`, награды за головы, страховку, ежедневную награду | action |
 
 **Заготовка без NPC** — кнопкой меню, голограммой или своим NPC (1.4.8: строитель и «всё для дома»):
 
@@ -1427,6 +1435,8 @@ cases:
     above: none
     hologram: true
 ```
+
+**Надпись над кейсом.** Каждый новый кейс ставится с надписью. Убрать у одного: Shift + правый клик по кейсу → «Надпись над кейсом». Убрать у всех кейсов вида: `/ibe editor` → «Кейсы» → вид → табличка справа внизу, Shift + клик.
 
 <a id="case-buttons"></a>
 ### Кейс как кнопка-голограмма или NPC
@@ -2866,6 +2876,7 @@ world-groups:
 | Функции: вкл / выкл | Все функции плагина с выключателем |
 | Язык плагина | У каждого свой (как в его Minecraft) или один из 10 для всех, одним кликом. То же командой: `/ibe language ru`, обратно — `/ibe language auto` |
 | Проверить настройки | `/ibe doctor`: находит ошибки, ничего не меняет |
+| Следующая страница (1.6.0) | пропуск, ивенты, достижения, кланы, казино и всё новое: [Редактор, страница 2](#editor-page-2) |
 
 **Пример: VIP-набор за минуту.** Наденьте броню, возьмите вещи → `/ibe editor` → Наборы → Новый набор → напишите `vip` → Shift+клик «Взять весь мой инвентарь» → право `group.vip` → перезарядка `24`. Игроки берут его командой `/ibkit vip`. Чары и названия сохраняются.
 
@@ -2911,7 +2922,7 @@ world-groups:
 | Кланы | Кланы: по уровню `clans-top` · Кланы: самые богатые `clans-money` · Кланы: по убийствам `clans-kills` · Кланы: по победам в войнах `clans-wins` · Войны кланов сейчас `clan-wars` · Кланы: лучшие прошлого сезона `clans-fame` |
 | Задания и награды | Ежедневная награда `daily` · Задания `quests` · Лучшие в заданиях `quests-top` · Сезонный пропуск `pass` · Контракты `contracts` · Топ достижений `achievements` |
 | Шахты и лесопилки | Шахта `mine` · Шахта с уровнем игрока `mine-level` · Лесопилка `sawmill` |
-| Донат-магазины | Донат-магазин `shop` · VIP-магазин `shop-vip` · Магазин Legend `shop-legend` · Магазин для всех `shop-mixed` |
+| Донат-магазины | Донат-магазин `shop` · VIP-магазин `shop-vip` · Магазин Legend `shop-legend` · Магазин для всех `shop-mixed` · Предметы для боя `shop-battle` |
 | Аукцион и биржа | Аукцион `auction` · Лучшие продавцы аукциона `auction-top` · Живой аукцион `liveauction` · Цены биржи `market` · Заявки на покупку `orders` · Донатный маркет `dmarket` |
 | Экономика и дома | Твои деньги `balance` · Экономика карты `economy` · Казна сервера `treasury` · Курсы валют `exchange` · Дома на продажу `realty` · Цель сервера `goal` · Экономический ивент `eco-event` |
 | Казино и лотерея | Казино: лучшие игроки `casino` · Монетка `coinflip` · Джекпот `jackpot` · Краш `crash` · Рулетка `roulette` · Лотерея `lottery` |
@@ -2930,7 +2941,7 @@ world-groups:
 | Работы | `jobs` · `job` |
 | Кейсы | `case` |
 | Казино и лотерея | `casino` · `lottery` |
-| Меню и телепорты | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` |
+| Меню и телепорты | `menu` · `clan` · `storage` · `helper` · `spawn` · `hub` · `world` · `rtp` · `open` · `arena` · `arenaleave` · `duel` · `mapevents` · `contest` · `boss` · `courier` · `battleitems` |
 | Магазины торговцев | `trader` |
 | Свои | `command` · `console` |
 
@@ -2939,7 +2950,7 @@ world-groups:
 | Раздел | Что в нём |
 |---|---|
 | Магазины с товарами | Скупщик руды `ore-buyer` · Фермер `farmer` · Рыбак `fisher` · Охотник `hunter` · Лесоруб `lumberjack` · Кузнец `blacksmith` · Строитель `builder` · Всё для дома `home-goods` |
-| Открывают меню | Банкир `banker` · Меняла `exchanger` · Риелтор `realtor` · Блоки приватов `privat-seller` · Лотерея `lottery` · Крупье `croupier` · Монетный торговец `coin-merchant` · Аукционист `auctioneer` · Почтальон `postman` · Гид `guide` · Кланы `clan-keeper` · Привилегии `rank-seller` · Перенос вещей `item-mover` (1.5.8) · Задания `quest-giver` · Сезонный пропуск `pass-keeper` · Глашатай `event-herald` · Донат-магазин `shop-clerk` · Хранитель кейсов `case-keeper` · Скупщик `buyer` · Скупщик ресурсов `resource-buyer` · Кладовщик `storekeeper` · Кузнец `enchanter-smith` · Бармен `bartender` · Охотник за головами `bounty-hunter` · Страховщик `insurance-agent` · Ежедневный подарок `daily-gift` |
+| Открывают меню | Банкир `banker` · Меняла `exchanger` · Риелтор `realtor` · Блоки приватов `privat-seller` · Лотерея `lottery` · Крупье `croupier` · Монетный торговец `coin-merchant` · Аукционист `auctioneer` · Почтальон `postman` · Гид `guide` · Кланы `clan-keeper` · Привилегии `rank-seller` · Перенос вещей `item-mover` (1.5.8) · Задания `quest-giver` · Сезонный пропуск `pass-keeper` · Глашатай `event-herald` · Донат-магазин `shop-clerk` · Магазин `store-seller` · Хранитель кейсов `case-keeper` · Скупщик `buyer` · Скупщик ресурсов `resource-buyer` · Кладовщик `storekeeper` · Кузнец `enchanter-smith` · Бармен `bartender` · Охотник за головами `bounty-hunter` · Страховщик `insurance-agent` · Ежедневный подарок `daily-gift` · PvP-арена `arena-keeper` · Выход `arena-exit` · Дуэли `duelist` · События `event-keeper` · Курьер `courier` (1.6.0) |
 | Дают задания | Шахтёр Глеб `quest-miner` · Лесник Ефим `quest-forester` · Фермерша Марфа `quest-farmer` · Рыбак Назар `quest-fisher` · Охотник Захар `quest-hunter` |
 | Берут на работу | Биржа труда `job-center` · Лесничий `job-woodcutter` · Бригадир шахты `job-miner` · Хозяин фермы `job-farmer` · Егерь `job-hunter` · Старый рыбак `job-fisher` · Прораб `job-builder` · Мастер землекопов `job-terraformer` · Хозяин кузницы `job-weaponsmith` · Старый маг `job-enchanter` |
 
@@ -3412,6 +3423,7 @@ goods:
 ```
 
 - `auto` — базовая цена равна цене `/sell` × `market.sell-price-multiplier` (1.65). Число — ваша базовая цена.
+- Вещь, у которой в `/shop` этой карты своя цена, биржа дешевле не продаёт (1.6.0): если 16 жемчужин в магазине стоят 2 200, одна на бирже стоит 137.50. Сдать на биржу можно по прежней цене, иначе фермы мобов печатали бы деньги. Выключатель: `market.shop-floor` или кнопка в `/ibe editor` → «Товары биржи».
 - `step` — сколько штук сдвигают цену на `market.move-percent` (5%). `min-percent` / `max-percent` — как далеко она может уйти от базовой.
 
 **Почему биржа не печатает деньги:** цены покупки и продажи отличаются на `spread-percent`, поэтому купить и сразу продать — всегда в минус. Дешевле цены `/sell` этого игрока, даже с бустером, биржа не продаёт. `daily-sell-limit` ограничивает выручку игрока за день. С настройками по умолчанию биржа продаёт дороже, чем покупают торговцы, и покупает дешевле, чем они продают. Ставите свои цены — сверьте их со своими торговцами.
@@ -3889,6 +3901,8 @@ plugins/IBEconomy/
   cases/      cases.yml  cases-templates.yml
   holograms/  holograms.yml  holograms-templates.yml  statues.yml
   game/       kits.yml  achievements.yml  collections.yml  contracts.yml  goals.yml  mines.yml
+  events/     airdrop.yml  secret-trader.yml  contests.yml  boss.yml  courier.yml   (1.6.0)
+  pvp/        arenas.yml  duels.yml  combat.yml   (1.6.0)
   data/
   backups/
 ```
@@ -3998,6 +4012,25 @@ plugins/IBEconomy/
 | `/quests` | `tasks` | Ежедневные и еженедельные задания | `ibeconomy.quests` |
 | `/path [карта]` (1.5.7) | `newbie` | Путь новичка: шаги и награды | `ibeconomy.path` |
 | `/moveitems [карта]` (1.5.8) | `itemmove` | Перенос вещей между Анархиями | `ibeconomy.moveitems` |
+| `/arena [id]` (1.6.0) | | окно арен; `/arena pvp-1` — сразу на эту | `ibeconomy.arena` |
+| `/arena leave` (1.6.0) | | выйти с арены | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | топ бойцов арены | `ibeconomy.arena` |
+| `/duel [player] [stake]` (1.6.0) | | дуэли: окно или сразу вызов | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` (1.6.0) | | принять вызов, отказаться | `ibeconomy.duel` |
+| `/duel test [arena]` (1.6.0) | | админ пробует арену дуэлей один: точки и табло, без ставок; выйти — `/arena leave` | `ibeconomy.admin` |
+| `/pvp` (1.6.0) | | в бою ли вы, защита новичка | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` (1.6.0) | | выключить и включить себе PvP | `ibeconomy.pvp.toggle` |
+| `/mapevents` (1.6.0) | | события карты: что идёт и когда следующее | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | начать или остановить событие | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | телепорт к месту, примерно в 10 блоках от него | `ibeconomy.mapevents.admin` |
+| `/contest` (1.6.0) | | идущее соревнование и ваш счёт | `ibeconomy.contest` |
+| `/courier` (1.6.0) | | взять посылку | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | список предметов для боя и их рецепты | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | выдать предмет игроку | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | рецепт и как пользоваться трапкой | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | выдать трапку игроку | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | вернуть полную копию; отменить возврат | `ibeconomy.admin` |
+| `/ibe restore mysql [название]` (1.6.0) | | вернуть файлы из копии в MySQL; без названия — список | `ibeconomy.admin` |
 | `/pass` | `battlepass` | Сезонный пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Экономические ивенты: какой идёт, расписание, бонусы | `ibeconomy.events` |
 | `/ah <карта>` · `/quests <карта>` · `/pass <карта>` | | Открыть аукцион, задания, пропуск этой карты (и из хаба) | |
@@ -4154,6 +4187,20 @@ plugins/IBEconomy/
 | `ibeconomy.path` | все | `/path` |
 | `ibeconomy.moveitems` | все | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | никому | `/moveitems`: без предела на день, нет ни у кого |
+| `ibeconomy.arena` | все | арены: вход, выход, топ |
+| `ibeconomy.arena.bypass` | никто | войти на закрытую арену без входа |
+| `ibeconomy.duel` | все | дуэли на ставку |
+| `ibeconomy.pvp` | все | `/pvp`: бой и защита новичка |
+| `ibeconomy.pvp.toggle` | никто | `/pvp on` и `/pvp off`, нужно ещё `toggle.enabled` |
+| `ibeconomy.combat.bypass` | админы | команды работают и в бою |
+| `ibeconomy.mapevents` | все | окно событий |
+| `ibeconomy.mapevents.admin` | админы | `/mapevents start`, `stop` и `tp`, кнопка «Телепортироваться» в чате |
+| `ibeconomy.contest` | все | окно соревнования |
+| `ibeconomy.courier` | все | брать посылки |
+| `ibeconomy.battleitems` | все | крафтить, смотреть и применять предметы для боя |
+| `ibeconomy.battleitems.admin` | админы | выдавать предметы для боя |
+| `ibeconomy.trap` | все | крафтить, смотреть и ставить трапку |
+| `ibeconomy.trap.admin` | админы | выдавать трапку |
 | `ibeconomy.pass` | всем | `/pass` |
 | `ibeconomy.pass.admin` | op | `/pass addxp` |
 | `ibeconomy.events` | всем | `/events` |
@@ -4939,6 +4986,16 @@ tasks:
 | `/ibholo create clans-wins` | кланы по победам в войнах на карте или на всём сервере (all) |
 | `/ibholo create clans-fame` | три лучших клана прошлого сезона |
 | `/ibholo create clan-wars` | идущие войны кланов: счёт и сколько осталось |
+| `/ibholo create arena-top` (1.6.0) | лучшие бойцы арены: страницы за день, неделю, всё время |
+| `/ibholo create arena-top-day` (1.6.0) | лучшие бойцы за день; так же `arena-top-week`, `arena-top-all` |
+| `/ibholo create duels-top` (1.6.0) | лучшие на дуэлях: страницы; ещё `duels-top-day`, `duels-top-week`, `duels-top-all` |
+| `/ibholo create arena-enter` (1.6.0) | вход на арену: сколько бойцов, клик — `/arena` |
+| `/ibholo create map-events` (1.6.0) | все события карты и когда следующее |
+| `/ibholo create airdrop` (1.6.0) | аирдроп: где и когда |
+| `/ibholo create secret-trader` (1.6.0) | тайный торговец: здесь или через сколько |
+| `/ibholo create contest` (1.6.0) | соревнование: время и первые три |
+| `/ibholo create boss` (1.6.0) | босс: здоровье и урон |
+| `/ibholo create courier` (1.6.0) | курьер: клик — взять посылку |
 | `/ibholo create halloffame-server` | зал славы всего сервера: кто больше раз был 1-м, 2-м, 3-м |
 | `/ibholo create bounties` | самые дорогие головы |
 | `/ibholo create treasury` | деньги в казне сервера |
@@ -4954,6 +5011,7 @@ tasks:
 | `/ibholo create shop-vip` | VIP-магазин из shops/shop.yml (клик — shop:vip) |
 | `/ibholo create shop-legend` | магазин Legend из shops/shop.yml (клик — shop:legend) |
 | `/ibholo create shop-mixed` | магазин для всех из shops/shop.yml, часть товаров — для привилегий (клик — shop:mixed) |
+| `/ibholo create shop-battle` (1.6.0) | предметы для боя: цены и крафты (клик — shop:battle) |
 | `/ibholo create auction` | аукцион (с картой — аукцион этой карты, даже в хабе; клик — /ah) — *личная: каждый видит свои цифры* |
 | `/ibholo create quests` | задания карты игрока или указанной карты (клик — /quests) — *личная: каждый видит свои цифры* |
 | `/ibholo create pass` | сезонный пропуск карты игрока или указанной карты (клик — /pass) — *личная: каждый видит свои цифры* |
@@ -5121,6 +5179,16 @@ tasks:
 /exchange rubies dollars 10   # обменять валюту
 /mapmoney anarchy 500         # перевести деньги на другую карту
 /moveitems                    # перенос вещей между анархиями
+/arena                        # окно арен; /arena pvp-1 — сразу на эту
+/arena leave                  # выйти с арены
+/arena top week               # топ бойцов арены
+/duel Steve 5000              # дуэли: окно или сразу вызов
+/duel accept                  # принять вызов, отказаться
+/pvp                          # админ пробует арену дуэлей один: точки и табло, без ставок; выйти — /arena leave
+/mapevents                    # выключить и включить себе PvP
+/mapevents start boss all     # события карты: что идёт и когда следующее
+/contest                      # начать или остановить событие
+/courier                      # идущее соревнование и ваш счёт
 ```
 
 **Банк и кредиты**
@@ -5247,6 +5315,14 @@ tasks:
 /cc Hi!                     # сообщение клану
 /ac Hi!                     # сообщение клану и союзникам
 /clan leave                 # выйти из клана
+/clan info WOLF             # о любом клане
+/clan shop                  # магазин клана
+/clan help                  # все команды клана
+/clanbank info              # деньги в казне клана
+/helpers miner              # сразу помощник-шахтёр
+/buyer farm                 # сразу раздел «Ферма» у скупщика
+/sellchest info             # что умеет сундук продажи и сколько стоит
+/sellwand info              # что умеет палочка продажи и сколько стоит
 ```
 
 <a id="admin-commands"></a>
@@ -5347,7 +5423,128 @@ ibtopup Steve 100 order-1               # пополнение с сайта и�
 /clanadmin base WOLF remove   # убрать базу клана
 /clanadmin spy                # читать чаты кланов
 /ibmenus list                 # ваши собственные меню
+/rubies help                  # команды этой валюты
+/rubies history Steve         # операции игрока в этой валюте
+/rubies reset Steve           # снова начальный баланс
 ```
+
+<a id="every-command"></a>
+### Все команды: вторые имена и что можно написать после
+
+Все команды плагина. Вторые имена работают так же. `rubies` — это команда любой вашей валюты. Имена меняются в настройках, смотрите [свои названия команд](CONFIG.ru.md#command-names). `give`, `reset`, `start` и похожие — для админов, в подсказках игроки их не видят.
+
+| Команда | Вторые имена | Что можно написать после | Право |
+|---|---|---|---|
+| `/ac` | `/allychat` | — | `ibeconomy.clan` |
+| `/account` | `/sharedaccount` | `create` `deposit` `withdraw` `add` `remove` `delete` `list` | `ibeconomy.account` |
+| `/achievements` | `/ach` | `reset` | `ibeconomy.achievements` |
+| `/ah` | `/auction` | `sell` `sellinv` `bid` `player` `search` `my` `sales` `mail` `prices` `admin` | `ibeconomy.auction` |
+| `/anarchymenu` | `/amenu` | — | — |
+| `/anarchyservers` | `/anarchies` | — | — |
+| `/announce` | `/obyava` | — | `ibeconomy.announce` |
+| `/arena` | — | `leave` `top` | `ibeconomy.arena` |
+| `/balance` | `/bal` `/money` | — | `ibeconomy.balance` |
+| `/baltop` | `/balancetop` `/moneytop` | — | `ibeconomy.baltop` |
+| `/bank` | — | `deposit` `withdraw` `upgrade` `info` | `ibeconomy.bank` |
+| `/battleitems` | `/bitems` | `give` | `ibeconomy.battleitems` |
+| `/bid` | `/liveauction` | `start` `stop` | `ibeconomy.auction.live` |
+| `/blackjack` | `/bj` | — | — |
+| `/booster` | `/boosters` `/boost` | `buy` `give` `clear` | `ibeconomy.booster` |
+| `/bounty` | `/hunt` | `list` `set` | `ibeconomy.bounty` |
+| `/buyer` | `/skup` | `put` `auto` `ores` `wood` `farm` `mobs` `fish` `blocks` `other` | `ibeconomy.buyer` |
+| `/casino` | — | `coinflip` `jackpot` `rps` `crash` `roulette` `mines` `tower` `slots` `blackjack` `stats` | `ibeconomy.casino` |
+| `/cc` | `/clanchat` | — | `ibeconomy.clan` |
+| `/clan` | `/clans` | `create` `info` `list` `top` `join` `leave` `invite` `accept` `deny` `kick` `role` `transfer` `bank` `chest` `home` `sethome` `delhome` `chat` `tag` `shop` `levels` `settings` `rename` `desc` `rules` `mute` `unmute` `kit` `log` `disband` `help` `base` `tasks` `boost` `salary` `bonus` `ally` `unally` `war` `fame` | `ibeconomy.clan` |
+| `/clanadmin` | — | `list` `info` `rename` `leader` `kick` `xp` `bank` `vault` `log` `freeze` `delete` `spy` `base` `point` | `ibeconomy.clan.admin` |
+| `/clanbank` | `/cbank` | `info` `deposit` `withdraw` | `ibeconomy.clanbank` |
+| `/cmdprices` | — | — | `ibeconomy.commandcost.list` |
+| `/coinflip` | `/cf` | `accept` `deny` `cancel` `toggle` `stats` | — |
+| `/coins` | `/coin` | `withdraw` `deposit` | `ibeconomy.coins` |
+| `/collections` | `/collection` | — | `ibeconomy.collections` |
+| `/contest` | — | — | `ibeconomy.contest` |
+| `/contracts` | `/contract` | `start` `stop` | `ibeconomy.contracts` |
+| `/courier` | — | — | `ibeconomy.courier` |
+| `/crash` | — | `cashout` | — |
+| `/daily` | `/reward` | — | `ibeconomy.daily` |
+| `/dmarket` | `/rubymarket` | `sell` `sellinv` `player` `search` `my` `sales` `mail` `admin` | `ibeconomy.dmarket` |
+| `/donateshop` | `/dshop` | `battle` `vip` `legend` `mixed` | `ibeconomy.shop` |
+| `/drinks` | `/bar` | — | `ibeconomy.drinks` |
+| `/duel` | `/duels` | `accept` `deny` `test` | `ibeconomy.duel` |
+| `/dupecheck` | — | — | `ibeconomy.dupewatch` |
+| `/eco` | `/economy` | `give` `take` `set` `reset` `history` `undo` `stats` | `ibeconomy.eco` |
+| `/events` | `/ecoevents` | — | `ibeconomy.events` |
+| `/exchange` | `/convert` | — | `ibeconomy.exchange` |
+| `/findshop` | `/shops` | — | `ibeconomy.findshop` |
+| `/goal` | `/goals` `/crowdfund` | `give` `create` `delete` `reset` `addcmd` `clearcmd` | `ibeconomy.goal` |
+| `/halloffame` | `/hof` `/seasons` | — | `ibeconomy.halloffame` |
+| `/helpers` | `/helper` | `miner` `forester` `farmer` `fisher` `hunter` | `ibeconomy.helpers` |
+| `/history` | `/transactions` | — | `ibeconomy.history` |
+| `/hubmenu` | — | — | — |
+| `/ibcase` | `/cases` `/crates` | `keys` `history` `open` `create` `delete` `list` `templates` `template` `holo` `givekey` `takekey` `givetotem` `additem` `addprize` | — |
+| `/ibeconomy` | `/ibe` `/ibeco` | `help` `reload` `info` `network` `currencies` `groups` `reset` `confirm` `cancel` `startbalance` `import` `history` `hide` `unhide` `menu` `backup` `backups` `restore` `freeze` `unfreeze` `frozen` `open` `holo` `update` `welcome` `editor` `search` `setup` `language` `doctor` `report` | `ibeconomy.admin` |
+| `/ibholo` | `/ibhologram` | `create` `templates` `set` `text` `move` `delete` `list` `menu` `refresh` | `ibeconomy.holo` |
+| `/ibkit` | — | — | `ibeconomy.kit` |
+| `/ibkits` | `/joinkits` | `give` `reset` `list` `import` `reload` | `ibeconomy.kits.admin` |
+| `/ibmenu` | `/ibm` | `admin` | `ibeconomy.menu` |
+| `/ibmenus` | `/cmenu` | `open` `list` `reload` | — |
+| `/ibmine` | `/mine` | `wand` `pos1` `pos2` `create` `copy` `set` `unset` `interval` `percent` `reset` `info` `list` `trees` `delete` | `ibeconomy.mine.admin` |
+| `/ibstatue` | `/ibstatues` `/topstatue` | `podium` `set` `move` `remove` `list` `update` `holo` | `ibeconomy.statues.admin` |
+| `/ibtool` | — | `give` | `ibeconomy.bigtools.admin` |
+| `/ibtopup` | `/ibdonate` | — | — |
+| `/ibtrader` | `/ibnpc` `/traders` | `create` `presets` `list` `info` `set` `additem` `addcommand` `removeitem` `items` `addtrade` `removetrade` `holo` `move` `open` `delete` | `ibeconomy.trader.admin` |
+| `/insurance` | `/insure` | `buy` | `ibeconomy.insurance` |
+| `/jackpot` | `/jp` | — | — |
+| `/jobs` | `/job` | `join` `quit` | `ibeconomy.jobs` |
+| `/lend` | `/p2ploan` | `accept` `deny` `repay` `list` | `ibeconomy.lend` |
+| `/loan` | `/credit` | `info` `take` `repay` `forgive` | `ibeconomy.loan` |
+| `/lottery` | `/lotto` | `info` `buy` `draw` | `ibeconomy.lottery` |
+| `/mail` | `/parcels` `/ibmail` | `send` | `ibeconomy.auction` |
+| `/mapevents` | — | `start` `stop` `tp` | `ibeconomy.mapevents` |
+| `/mapmoney` | `/movemoney` | — | `ibeconomy.mapmoney` |
+| `/market` | — | — | `ibeconomy.market` |
+| `/mines` | — | — | — |
+| `/moveitems` | `/itemmove` | — | `ibeconomy.moveitems` |
+| `/myshops` | — | — | `ibeconomy.findshop` |
+| `/mystats` | `/moneystats` | `day` `week` `month` | `ibeconomy.mystats` |
+| `/orders` | `/order` | `create` `my` `search` `mail` | `ibeconomy.orders` |
+| `/pass` | `/battlepass` | `addxp` | `ibeconomy.pass` |
+| `/path` | `/newbie` | `start` `stop` | `ibeconomy.path` |
+| `/pay` | — | — | `ibeconomy.pay` |
+| `/payrequest` | `/requestmoney` | — | `ibeconomy.payrequest` |
+| `/paytoggle` | `/togglepay` | — | `ibeconomy.paytoggle` |
+| `/phome` | `/privathome` | — | `ibeconomy.privat.home` |
+| `/privat` | `/privates` | `info` `list` `add` `remove` `view` `toggle` `shop` `home` `sethome` `repair` `upgrade` `shield` `hide` `holo` `effects` `menu` `clan` `give` `delete` `cleanup` | `ibeconomy.privat` |
+| `/promo` | `/promocode` | — | `ibeconomy.promo` |
+| `/pvp` | — | `on` `off` | `ibeconomy.pvp` |
+| `/quests` | `/tasks` | — | `ibeconomy.quests` |
+| `/ranks` | `/privileges` | `my` `prefix` `removeprefix` `removejoin` | `ibeconomy.ranks` |
+| `/realty` | `/estate` `/houses` | `list` `buy` `rent` `extend` `my` `info` `sell` `tp` `add` `remove` `free` `cleanup` | `ibeconomy.realty` |
+| `/referral` | `/ref` `/invitedby` | — | `ibeconomy.referral` |
+| `/roulette` | — | `red` `black` `green` | — |
+| `/rps` | — | `accept` `deny` | — |
+| `/rubies` | `/ruby` | `pay` `top` `help` `give` `take` `set` `reset` `history` | — |
+| `/sell` | — | `hand` | `ibeconomy.sell` |
+| `/sellchest` | — | `info` `buy` `give` | `ibeconomy.sellchest` |
+| `/sellwand` | — | `info` `buy` `give` | `ibeconomy.sellchest` |
+| `/shop` | `/store` | — | `ibeconomy.shop.use` |
+| `/slots` | — | `create` `delete` `list` | — |
+| `/smith` | — | — | `ibeconomy.smith` |
+| `/stickers` | `/sticker` | `off` `give` | `ibeconomy.stickers` |
+| `/storage` | `/sklad` | — | `ibeconomy.storage` |
+| `/survivalmenu` | `/smenu` | — | — |
+| `/survivalservers` | `/survivals` | — | — |
+| `/termdeposit` | `/term` | `list` `open` `close` | `ibeconomy.termdeposit` |
+| `/topkills` | `/killtop` | `day` `week` `wipe` | `ibeconomy.playertops` |
+| `/toponline` | `/playtop` | `day` `week` `wipe` | `ibeconomy.playertops` |
+| `/toprewards` | `/topprizes` | `info` `payout` | `ibeconomy.toprewards` |
+| `/tops` | `/stats` | — | `ibeconomy.tops` |
+| `/tower` | — | — | — |
+| `/trade` | `/ibtrade` | `accept` `deny` | `ibeconomy.trade` |
+| `/trap` | `/trapka` | `give` | `ibeconomy.trap` |
+| `/treasury` | — | `info` `give` `take` `add` | `ibeconomy.treasury` |
+| `/vote` | — | `top` `test` | `ibeconomy.vote` |
+| `/withdraw` | `/banknote` | — | `ibeconomy.banknote` |
+| `/worth` | — | — | `ibeconomy.worth` |
 
 ---
 
@@ -5438,6 +5635,20 @@ ibtopup Steve 100 order-1               # пополнение с сайта и�
 | `ibeconomy.path` | `/path` |
 | `ibeconomy.moveitems` | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | без предела на день, нет ни у кого |
+| `ibeconomy.arena` | арены: вход, выход, топ |
+| `ibeconomy.arena.bypass` | войти на закрытую арену без входа |
+| `ibeconomy.duel` | дуэли на ставку |
+| `ibeconomy.pvp` | `/pvp`: бой и защита новичка |
+| `ibeconomy.pvp.toggle` | `/pvp on` и `/pvp off`, нужно ещё `toggle.enabled` |
+| `ibeconomy.combat.bypass` | команды работают и в бою |
+| `ibeconomy.mapevents` | окно событий |
+| `ibeconomy.mapevents.admin` | `/mapevents start`, `stop` и `tp`, кнопка «Телепортироваться» в чате |
+| `ibeconomy.contest` | окно соревнования |
+| `ibeconomy.courier` | брать посылки |
+| `ibeconomy.battleitems` | крафтить, смотреть и применять предметы для боя |
+| `ibeconomy.battleitems.admin` | выдавать предметы для боя |
+| `ibeconomy.trap` | крафтить, смотреть и ставить трапку |
+| `ibeconomy.trap.admin` | выдавать трапку |
 | `ibeconomy.pass` | `/pass` |
 | `ibeconomy.jobs` | `/jobs` |
 | `ibeconomy.kit` | `/ibkit` |
@@ -5605,6 +5816,42 @@ _DEFAULT_:
 /ibholo text sign1 add {line}\n&7Online: &a%ibeco_online_survival%
 ```
 
+<a id="command-words"></a>
+### Команды в призах и товарах: какие слова можно подставлять
+
+Призы, товары, задания, киты, голосования и промокоды умеют выполнять **команды консоли**. Пишите их без `/` (с ним тоже сработает). Слова в `%…%` плагин заменяет настоящими значениями:
+
+| Слово | Чем станет | Где работает |
+|---|---|---|
+| `%player%` | ник игрока | везде |
+| `%uuid%` | его UUID | везде |
+| `%ibeco_balance%` и любые другие | любой [плейсхолдер плагина](#all-placeholders) или PlaceholderAPI (1.6.0) | везде, пока игрок в сети |
+| `%map%` | карта приза | босс, соревнования, арены, достижения, коллекции, контракты, живой аукцион, зал славы |
+| `%place%` | место | призы за топы |
+| `%level%` · `%job%` | уровень и работа | команды за уровень работы |
+| `%streak%` | дней подряд | `/daily` |
+| `%inviter%` | кто пригласил игрока | приглашения друзей |
+| `%amount%` | сколько заплачено | регулярные платежи |
+| `%time%` | на сколько | ранг из кейса |
+| `%goal%` | название цели | цели сервера |
+
+**Готовые команды**
+
+```
+lp user %player% parent addtemp vip 3d  # VIP на 3 дня (LuckPerms)
+lp user %player% parent add vip         # VIP навсегда (LuckPerms)
+ibcase givekey %player% donate 1        # ключ от кейса
+ibkits give %player% starter            # кит
+rubies give %player% 50                 # 50 рубинов
+eco give %player% 1000                  # 1000 долларов
+ibtool give %player% drill              # инструмент 3×3
+stickers give %player% heroes           # набор стикеров
+say %player% победил босса! Баланс: %ibeco_balance_formatted%  # написать всем, с плейсхолдером
+```
+
+> [!WARNING]
+> Не ставьте в команды консоли плейсхолдеры с текстом, который игрок пишет сам (свой префикс, ник из другого плагина): он сможет дописать в команду лишнее.
+
 ---
 
 <!-- 1.5.4 -->
@@ -5653,6 +5900,10 @@ maps: []                                       # все карты
 ### Магазин по категориям
 
 `/shop` открывает магазин той карты, где стоит игрок. Плагин сам раскладывает все предметы Minecraft по категориям, перечислять тысячи предметов не нужно. Предметы новых версий появляются только там, где они есть.
+
+Проще мышкой (1.6.0): `/ibe editor` → страница 2 → «Магазины карт». Выберите магазин карты: категории стоят там же, где их видят игроки. Клик открывает товары: кликните товар и меняйте цену, валюту, количество, чары. Правый клик по категории меняет название, значок и множитель. Чтобы добавить товар, кликните вещь в своём инвентаре. Любое изменение можно вернуть.
+
+Категории «Стикеры», «Киты», «Бустеры» и «Продать добычу» — это кнопки: левый клик открывает то, что внутри (наборы, киты, цены), правый — саму кнопку: название, значок, вкл/выкл.
 
 1. Откройте `shops/server-shops.yml`, найдите магазин и впишите свои карты в его `maps:`.
 2. Цена покупки считается сама: цена из `shops/prices.yml` × `markup`. С `markup: 5` купить в пять раз дороже, чем сдать.
@@ -5845,7 +6096,17 @@ donation-market:
 /stickers give Steve all
 ```
 
+**Свои стикеры мышкой (1.6.0).** `/ibe editor` → страница 2 → «Стикеры» (или «Магазины карт» → магазин → «Стикеры»).
+
+1. «Новый набор» → напишите название. Это ваша категория: у неё свои цвет, значок, цена и валюта.
+2. Откройте набор → «Стикеры этого набора» → «Добавить стикер» → напишите слово → выберите цвет из 16 или свой.
+3. Клик по своему стикеру меняет текст и цвет, Shift+правый клик удаляет. Свои стикеры можно добавлять и в готовые наборы.
+
+Наборы и стикеры плагина удалить нельзя, набор можно выключить. Пустой набор игрокам не виден. Ваши стикеры показываются всем так, как вы их написали, без перевода.
+
 <p align="center"><a href="images/gallery/1.5.4-perks-stickers.png"><img src="images/gallery/1.5.4-perks-stickers.png" alt="Мои фишки, стикеры и как стикер выглядит в чате" width="800"></a><br><sub>Мои фишки, стикеры и как стикер выглядит в чате</sub></p>
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#stickers).
 
 <a id="sawmill"></a>
 ### Шахта и лесорубка
@@ -5983,6 +6244,13 @@ pages:
 ### Напитки
 
 `/drinks`: игрок платит и сразу получает эффект. Предмет в инвентарь не попадает, поэтому копировать и перепродавать нечего. Тот же напиток ещё раз добавляет время, не больше трёх порций. Свой напиток: скопируйте блок в `shops/drinks.yml`, строка — `"эффект;уровень;секунды"`. Вейпы в файле тоже есть, но выключены (`vapes: enabled: false`); если на сервере дети, не включайте.
+
+Вейпы (1.6.0): включите «Вейпы продаются» в `/ibe editor` → страница 2 → «Напитки» → «Вейпы», и в `/shop` на Выживании появится категория «Вейпы» с пятью видами: мята (скорость), манго (прыжок, ночное зрение), ягода (спешка), лёд (огнестойкость, дыхание под водой), вишня (регенерация, сопротивление). Правый клик — затяжка, в одном их 20 (`puffs`). Эффекты, названия и затяжки меняются там же, цены — в `/ibe editor` → страница 2 → «Магазины карт». `in-drinks: true` показывает их и в `/drinks`.
+
+> [!IMPORTANT]
+> **Вейпы по умолчанию выключены.** Они только для серверов со взрослой аудиторией (18+). Если у вас играют дети, не включайте их.
+
+<p align="center"><a href="images/gallery/1.6.0-vapes.png"><img src="images/gallery/1.6.0-vapes.png" alt="Вейпы: категория в магазине Выживания, переключатель и меню /drinks. Сначала выключены" width="700"></a><br><sub>Вейпы: категория в магазине Выживания, переключатель и меню /drinks. Сначала выключены</sub></p>
 
 <a id="announce"></a>
 ### Платные объявления
@@ -6265,6 +6533,22 @@ _DEFAULT_:
 | `%ibeco_npc_<name>_level%` · `_trust` · `_left` | уровень доверия, очки, просьб осталось сегодня: miner, forester, farmer, fisher, hunter |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Путь новичка |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | сколько переносов осталось сегодня, `∞` — без предела; общая цена |
+| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | id арены, где игрок, или пусто; её название |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | бойцов на его арене; на арене с этим id, видно отовсюду |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | за это посещение: убийства, смерти, серия, заработок |
+| `%ibeco_arena_combat%` (1.6.0) | строка «в бою» или «можно выйти» |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | место в топе недели, всего убийств, лидер и его убийства |
+| `%ibeco_arenakills_week%` (1.6.0) | свои убийства на арене: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | место в топе арены |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | убийства на дуэлях: `day`, `week`, `wipe`, `all`; место в топе дуэлей |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | в бою ли игрок (`true`/`false`), сколько секунд, с кем |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | в дуэли ли игрок, соперник, его здоровье, ставка, время |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | сколько дуэлей выиграно и проиграно |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | что идёт сейчас и через сколько следующее; так же `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | соревнование: очки, место, первые три |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | босс: имя, здоровье, сколько всего, ваш урон |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | лучшие по урону |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | курьер: метров до получателя, время, сколько посылок ещё сегодня |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | сколько работ у игрока, сколько можно, сумма уровней, сколько работников на сервере |
 | `%ibeco_site%` | адрес из `server-site` |
 
@@ -6565,6 +6849,962 @@ maps:
 | Как выключить | `/ibe editor` → «Перенос вещей» → первая кнопка или `enabled: false` |
 
 ---
+
+<a id="v160"></a>
+## 63. Новое в 1.6.0: с чего начать
+
+В этой версии появились PvP-арены и арены для дуэлей, режим боя (вместо DeluxeCombat), аирдроп, тайный торговец, соревнования, босс, курьер, полная резервная копия и вторая страница редактора. Всё делается мышкой, ничего писать в файлах не нужно.
+
+После обновления ни одна из новинок сама не включится: сначала отметьте карты. Меню ваших игроков тоже останутся прежними, новые кнопки вы добавляете сами.
+
+**Обновляетесь с 1.5.8?** Остановите сервер, замените jar, запустите. Остальное плагин сделает сам:
+
+- деньги, голограммы, жители, кейсы, меню и ваши настройки остаются. Старый `config.yml` сохраняется в `backups/config`;
+- новое не начнётся само: сначала отметьте карты;
+- меняются несколько цен в `/shop`: зачарованное яблоко 90 → 20 рубинов, 16 золотых яблок 60 → 20 рубинов, на Анархии чуть дешевле яблоки, динамит и заряды ветра. Если вы ставили свою цену, остаётся ваша;
+- у товаров «Для боя» на Анархии две цены: левый клик — доллары, правый — рубины (или наоборот). Обе меняются в «Магазины карт», лишнюю уберите: поставьте вторую цену 0;
+- кнопка «PvP-арена» в меню Анархии и Выживания открывает арену плагина. Пока арены нет, она выполняет `/warp pvp`, как раньше. Нет и такой команды — игрок прочитает, что PvP ещё не настроен.
+
+| Что нового | | |
+|---|---|---|
+| **[PvP-арены](#pvp-arena)** | `/arena` | круглая или прямоугольная арена, невидимая ограда, свои правила, награда за убийство, табло и топ |
+| **[Дуэли на ставку](#duels)** | `/duel` | игрок вызывает игрока, победитель забирает банк |
+| **[Режим боя](#combat-mode)** | `/pvp` | после удара нельзя убежать командой, вышел из игры — погиб |
+| **[Аирдроп](#airdrop)** | `/mapevents` | ящик с вещами падает с неба, координаты в чате |
+| **[Тайный торговец](#secret-trader)** | `/mapevents` | ненадолго приходит с редкими вещами |
+| **[Соревнования](#contests)** | `/contest` | кто больше поймает рыбы, накопает, срубит |
+| **[Босс](#boss)** | `/mapevents` | бьют все вместе, награда делится по урону |
+| **[Курьер](#courier)** | `/courier` | отнести посылку за деньги |
+| **[Компас](#event-compass)** | `/ibe editor` | стрелка к аирдропу, тайному торговцу и получателю посылки; включается отдельно. Админам — кнопка телепорта |
+| **[Предметы для боя](#battle-items)** | `/battleitems` | список предметов для боя и их рецепты |
+| **[Сундук смерти](#death-chest)** | `/mapevents` | по расписанию на PvP-арене, кто успел, тот забрал |
+| **[Магазины карт мышкой](#server-shop)** | `/ibe editor` | категории, товары, цены и валюты `/shop` каждой карты |
+| **[Свои стикеры](#stickers)** | `/ibe editor` | свои наборы, свои слова и 16 цветов |
+| **[Трапка: куб из обсидиана](#trap)** | `/trap` | рецепт и как пользоваться трапкой |
+| **[Полная резервная копия](#full-backup)** | `/ibe backup` | вся база и все файлы одним архивом |
+| **[Редактор, страница 2](#editor-page-2)** | `/ibe editor` | пропуск, ивенты, достижения, кланы, казино и всё новое |
+| **[Призы первым трём](#boss-prizes)** | `/ibe editor` | деньги, вещи и команды за 1–3 место: босс и соревнования |
+| **[Слова в командах](#command-words)** | `/ibe editor` | `%player%`, любой плейсхолдер и готовые примеры |
+| **[Каждая кнопка страницы 2](EDITOR.ru.md)** | `/ibe editor` | что делает, что стоит сначала, ключ в файле |
+| **[Каждая команда](#every-command)** | — | вторые имена, что писать после, права |
+
+<a id="work-maps"></a>
+### Сначала отметьте карты
+
+Каждая новая функция работает только на тех картах, которые вы выбрали. Не отмечена ни одна карта — не работает нигде, даже если функция включена.
+
+1. Напишите `/ibe editor` и нажмите внизу «Следующая страница».
+2. Кликните нужную функцию, например «Аирдроп».
+3. Нажмите «Где работает». Откроется список всех карт вашего сервера.
+4. Кликните карты, где это должно работать: у отмеченных появится галочка. Готово, перезагружать ничего не нужно.
+
+> [!IMPORTANT]
+> Карта — это группа из `world-groups` в `config.yml`. Обычный мир, Нижний мир и Край одной Анархии вместе с её хабом — одна карта. Если карты нет в списке, сначала добавьте её туда.
+>
+> Групп карт ещё нет (`world-groups: {}`, как сразу после установки)? Тогда в списке сами миры. Отметьте свой обычный мир, например `world`: его Нижний мир и Край включатся вместе с ним.
+
+То же самое в файле:
+
+```yaml
+# plugins/IBEconomy/events/airdrop.yml
+maps: [anarchy, anarchy2]
+```
+
+**«Где работает» и «В каком мире (не обязательно)»: в чём разница**
+
+| Кнопка | Что показывает | Что делает |
+|---|---|---|
+| «Где работает» | карты | **включает** функцию. Не отмечена ни одна — не работает нигде |
+| «В каком мире (не обязательно)» | настоящие миры отмеченных карт: хаб, обычный мир, Нижний мир, Край | только уточняет, в каком из них. Сама ничего не включает |
+
+Вторая кнопка есть у аирдропа, тайного торговца, соревнований и курьера, трогать её не обязательно. Ничего не отмечено — ящик и торговец появляются в обычном мире карты, а не в хабе. Хаб плагин узнаёт по слову `hub`, `lobby` или `spawn` в названии папки мира. Ваш хаб называется иначе? Отметьте в «В каком мире (не обязательно)» нужный мир — и ошибиться будет нельзя. Отмечено несколько миров — каждый раз берётся случайный.
+
+**Пример.** Карта «Анархия» состоит из миров `anarchy_lobby`, `anarchy` и `anarchy_nether`. В «Где работает» отмечаете «Анархия». Аирдроп падает в мире `anarchy`. Хотите, чтобы падал и в аду, отметьте в «В каком мире (не обязательно)» миры `anarchy` и `anarchy_nether`.
+
+<a id="editor-page-2"></a>
+### Редактор, страница 2
+
+Кнопка «Следующая страница» внизу `/ibe editor`. В каждом окне одинаково: клик по значку меняет значение, правый клик уменьшает число, Shift + клик — написать своё. Ошиблись — часы вверху возвращают как было.
+
+Каждая кнопка этой страницы, что стоит сначала и где это в файле: **[полный список](EDITOR.ru.md)**.
+
+<p align="center"><a href="images/gallery/1.6.0-editor.png"><img src="images/gallery/1.6.0-editor.png" alt="Вторая страница редактора, магазины карт и настройки курьера" width="800"></a><br><sub>Вторая страница редактора, магазины карт и настройки курьера</sub></p>
+
+| Кнопка | Что меняется |
+|---|---|
+| Сезонный пропуск | уровни сезонного пропуска: опыт, бесплатные и платные награды |
+| Экономические ивенты | дни и часы ивентов, множители денег, скидки, карты |
+| Достижения | цели и награды, можно добавить свои |
+| Стикеры | стикеры в чате и таблисте: наборы, цены, свои значки |
+| Бустеры | сколько стоит бустер, во сколько раз и на сколько минут |
+| Промокоды | свои коды: деньги, вещи, сколько раз можно ввести |
+| Платные объявления | цена и пауза платных объявлений |
+| Кузнец | цены починки и чар, что не продаётся |
+| Напитки | напитки и вейпы: эффекты, цена, время |
+| Личный склад | страницы склада и их цена |
+| Казино | ставки и картинки игровых автоматов |
+| Кланы | цена создания, деньги, роли, уровни, опыт, задания, бустеры, войны, базы |
+| Магазины карт | `/shop` каждой карты: категории, товары, цены, снаряжение, книги, зелья |
+| Аирдроп · Тайный торговец · Соревнования · Босс · Курьер | события карты: расписание, места, вещи и призы. «Начать сейчас» запускает сразу, «Остановить» останавливает |
+| PvP-арены и арены дуэлей · Дуэли на ставку · Режим боя | золотой топор, новая арена, ограда, жители, ставки, правила боя |
+| Предметы для боя | рецепты, время, радиус и эффекты, карты для всех предметов и трапки |
+| Сундук смерти | на каких аренах, расписание, вещи и шансы |
+
+Включить или выключить новинку целиком: `/ibe editor` → «Функции: вкл / выкл». Там есть все функции плагина, и новые тоже.
+
+<a id="window-looks"></a>
+### Свой вид новых окон
+
+У окон арены, дуэлей, событий, аирдропа, тайного торговца, соревнования, босса и курьера меняются заголовок и его цвет, стекло по краю (рамка), стекло внутри (заливка) и надписи на стекле.
+
+Мышкой: `/ibe editor` → «Меню» → нужное окно. Или кнопка «Вид окна» прямо в карточке функции.
+
+В файле это `game/windows.yml`. Пустой `title` — готовый заголовок, который каждый игрок видит на своём языке. Свой заголовок у всех будет одинаковым.
+
+---
+
+<a id="pvp-arena"></a>
+## 64. PvP-арены: `/arena` (1.6.0)
+
+Место, где все дерутся со всеми. На арене свои правила: вещи убитого игроком выпадают и достаются победителю, уровни остаются, а за убийство платят деньги. Погиб от босса, мобов или упал — вещи всегда остаются. Случайно зайти или выбежать нельзя.
+
+<p align="center"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" alt="PvP-арена: невидимая ограда с куполом, жители входа и выхода, табло и топ" width="800"></a><br><sub>PvP-арена: невидимая ограда с куполом, жители входа и выхода, табло и топ</sub></p>
+
+**Что видит игрок**
+
+1. Кликает жителя, голограмму или пишет `/arena`. В окне все арены карты: сколько внутри бойцов, что будет с вещами, какая награда и лучшие бойцы.
+2. Кликает арену и появляется в случайном месте внутри. Первые 5 секунд он под защитой: его не бьют, и он тоже бить не может.
+3. Справа само появляется табло: бойцы, убийства, смерти, серия, заработок, место в топе.
+4. Погиб — сразу появляется снаружи. Убил игрок — вещи лежат на арене, их может забрать любой. Может зайти снова.
+5. Чтобы выйти, кликает жителя у выхода или пишет `/arena leave` — выход сразу. Сама арена никого не выгоняет. Пока идёт бой, выйти нельзя. Вышел из игры в бою — погиб.
+
+Видов арен два. **PvP-арена** — все против всех, вход свободный. **Арена для дуэлей** — внутри только двое, остальные войти не могут; она нужна для [`/duel`](#duels). Обе можно огородить.
+
+Кнопка «PvP-арена» в меню карты открывает то же окно, что `/arena`. Ещё нет ни одной арены — она выполняет `/warp pvp`, если у вас есть такой варп. Нет и его — игрок увидит, что PvP пока не настроен.
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#arenas).
+
+<a id="arena-make"></a>
+### Сделать арену за минуту
+
+1. Постройте место для боя или выберите готовое. Встаньте там.
+2. `/ibe editor` → «Следующая страница» → «PvP-арены и арены дуэлей» → «Взять золотой топор». Это золотой топор плагина, обычный золотой топор не подойдёт.
+3. Круглая арена: левый клик по блоку в центре, правый клик по блоку на краю. Прямоугольная: два противоположных угла.
+4. Вернитесь в то же окно, нажмите «Новая PvP-арена» или «Новая арена для дуэлей» и выберите форму. Регион WorldGuard плагин создаст сам, карта отметится сама.
+5. Откройте арену в списке и нажмите «Огородить арену». Плагин поставит невидимые блоки по границе и сверху — только там, где воздух, ваши стены не тронет. Той же кнопкой ограда убирается.
+6. «Поставить жителя» → «Житель: вход»: встаньте снаружи, где должен быть вход, и кликните. Потом «Житель: выход» — его ставят внутри, у края.
+7. Зайдите сами и проверьте. Награда за убийство меняется в карточке арены.
+
+<p align="center"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" alt="Арены в редакторе: список, кнопки PvP-арены и арены для дуэлей" width="800"></a><br><sub>Арены в редакторе: список, кнопки PvP-арены и арены для дуэлей</sub></p>
+
+> [!TIP]
+> Уже есть регион WorldGuard со старой ареной? Отметьте топором то же место и создайте арену плагина. У её региона приоритет 15, он победит старый. Если у старого приоритет выше, поднимите число «Приоритет региона WorldGuard» в карточке.
+
+Высота: арена берёт всё между двумя отмеченными блоками и запас сверху. Если игроки прыгают выше, кликните вторую точку повыше.
+
+WorldGuard не обязателен: без него блоки арены защищает сам плагин.
+
+<a id="arena-settings"></a>
+### Все кнопки арены
+
+Клик по арене в списке открывает её карточку. Менять можно в любой момент, даже когда внутри дерутся.
+
+| Кнопка | Что делает |
+|---|---|
+| Телепорт туда · Показать границу | перенести вас в середину; показать границу частицами на 15 секунд, видите только вы |
+| Огородить арену | невидимые блоки вокруг и сверху, повторный клик убирает только их |
+| Крыша ограды · Высота купола | плоская крыша — на высоте стен. Купол начинается от верха стен у края и плавно поднимается к середине: стены до 85, высота купола 16 — в середине 101. 0 — высоту посчитает сам. Готовая ограда перестроится сама через несколько секунд |
+| Отметить место заново | новые точки золотого топора для готовой арены; старую ограду сначала уберите |
+| Куда выходить | куда игрок попадёт после выхода и смерти: туда, где вы стоите, или туда, откуда он пришёл |
+| Где появляется игрок | в случайном месте внутри или в точках, которые вы отметили сами |
+| Защита после входа, секунд | сколько секунд новичка на арене не бьют; 0 — без защиты |
+| Вещи остаются после смерти · Уровни остаются после смерти | `keep-items`: выключено — вещи достаются тому, кто убил, включите — остаются всегда; `keep-levels`: то же для уровней |
+| Цена входа | 0 — бесплатно; деньги уходят в казну |
+| Что можно | жемчуг, яблоки, зелья, напитки, тотемы, щиты, луки, кристаллы, трезубцы, булавы, удочки. Плоды хоруса, элитры и полёт сначала запрещены |
+| Ещё запрещённые предметы | любые предметы, например `NETHERITE_*` или `FIREWORK_ROCKET` |
+| Какие команды нельзя на арене | не работают на арене, даже когда боя нет: дом (`sethome`), вызов друзей (`tpa`, `tpahere`), `back`, `fly`, `god`, `heal`, `feed`, починка. Список меняется; `sethome` закрывает и `/cmi sethome`. В общих настройках арен |
+| Внутрь только через вход | пешком не войти, только через вход |
+| `reward` | награда за убийство: деньги, другая валюта, вещи, команды |
+| Одну жертву считать, раз в день · Считать игроков с одного IP | защита от накрутки: одна и та же жертва считается 10 раз в день, игроки с одного адреса не считаются вовсе |
+
+<a id="arena-help"></a>
+**Если что-то не так**
+
+| Что видно | Что сделать |
+|---|---|
+| Не видно, есть ли ограда | Откройте арену → **Показать границу**. Или `/gamemode creative`, возьмите барьер (`/minecraft:give @s barrier`) в правую руку и подойдите ближе: невидимые блоки покажутся |
+| Игроки вылезают сверху | Нажмите **Огородить арену**. Там же кнопка **Крыша ограды**: плоская или купол. Арена слишком низкая? Отметьте место заново, вторую точку — повыше |
+| Игроки не могут ударить друг друга | Первые 5 секунд после входа действует защита. Пока жив босс, все дерутся только с ним: `no-pvp` в общих настройках босса |
+| Босс или сундук смерти не приходит | Они выходят только на PvP-аренах, на аренах для дуэлей — нет. Проверьте «На каких аренах» и сложность мира: на мирной мобов нет |
+
+<a id="arena-board"></a>
+### Табло на арене и TAB
+
+Табло появляется, когда игрок вошёл, и пропадает, когда вышел: прежнее табло возвращается само. Если у вас стоит TAB, он на это время уступает место нашему. Настраивать ничего не нужно.
+
+Строки, заголовок и отдельный вид для дуэли меняются в «PvP-арены и арены дуэлей» → «Общие настройки» или в файле. Внизу стоит адрес из `server-site`.
+
+```yaml
+# plugins/IBEconomy/pvp/arenas.yml
+board:
+  enabled: true
+  mode: own            # own · off
+```
+
+Хотите, чтобы табло рисовал сам TAB? Поставьте `mode: off` и добавьте в TAB два табло. Они должны стоять ВЫШЕ обычного: TAB показывает первое подходящее.
+
+```yaml
+# plugins/TAB/config.yml  →  scoreboard: scoreboards:
+    ibeco-duel:
+      display-condition: "%ibeco_duel%=true"
+      title: "&b&lDUEL"
+      lines:
+        - "&7Rival: &f%ibeco_duel_enemy%"
+        - "&7Health: &c%ibeco_duel_enemy_health% ❤"
+        - "&7Stake: &6%ibeco_duel_stake%"
+        - "&7Time: &e%ibeco_duel_time%"
+    ibeco-arena:
+      display-condition: "%ibeco_arena%!="
+      title: "&c&lARENA"
+      lines:
+        - "%ibeco_arena_name%"
+        - "&7Fighters: &f%ibeco_arena_fighters%"
+        - "&7Kills: &a%ibeco_arena_kills% &7Deaths: &c%ibeco_arena_deaths%"
+        - "&7Streak: &e%ibeco_arena_streak%"
+        - "&7Earned: &6%ibeco_arena_earned%"
+        - "%ibeco_arena_combat%"
+        - "&7Your place: &e#%ibeco_arena_place%"
+        - "&7Leader: &f%ibeco_arena_leader% &7(%ibeco_arena_leader_kills%)"
+```
+
+Эти плейсхолдеры работают в любом плагине с PlaceholderAPI: в чате, в таблисте, в голограммах. Вне арены они пустые.
+
+<a id="arena-tops"></a>
+### Топ, голограммы и статуи
+
+Убийства на арене идут и в общий топ убийств (`/tops kills`), и в отдельный топ арены (`/tops arena`). Есть топ за день, неделю, вайп и всё время.
+
+```
+/arena top                         # лучшие бойцы: клик переключает период
+/ibholo create a1 arena-top        # голограмма топа, листает страницы
+/ibholo create a2 arena-top-week   # только за неделю; есть ещё arena-top-day и arena-top-all
+/ibholo create a3 arena-enter      # голограмма-вход: клик открывает арены
+/ibstatue podium arena top:arena   # пьедестал из трёх лучших бойцов
+/ibholo create a4 duels-top
+/ibstatue podium duels top:duels
+```
+
+Всё это есть и мышкой: `/ibe editor` → «Поставить голограмму или кнопку», «Поставить торговца», «Поставить статуи топа». Любую надпись потом меняйте как обычно: Shift + правый клик по ней. Обновились со старой версии и хотите вкладку арены в `/tops`? Допишите `arena` в `kinds` в файле `game/tops.yml`.
+
+**Если что-то не так**
+
+| Что видно | Что сделать |
+|---|---|
+| `/arena` пишет «Это пока не открыто ни на одной карте.» | Отметьте карту: «PvP-арены и арены дуэлей» → «Общие настройки» → «Где работает» |
+| Игроки не бьют друг друга | В `server.properties` должно быть `pvp=true`. Посмотрите, нет ли другого региона WorldGuard с большим приоритетом и `pvp deny`. Члены одного клана не бьют друг друга, если так настроено в кланах |
+| Убийство не засчиталось | Одна жертва больше 10 раз за день или игроки с одного адреса: чат об этом пишет |
+| Прошли сквозь ограду | Арену изменили после ограды. Уберите ограду и поставьте снова |
+| Чужое табло мигает | Табло рисуют два плагина сразу. Оставьте одно: `mode: own` или строки в TAB |
+
+---
+
+<a id="duels"></a>
+## 65. Дуэли на ставку: `/duel` (1.6.0)
+
+Игрок вызывает другого игрока и называет ставку. Оба соглашаются, деньги снимаются с обоих, и победитель забирает банк.
+
+<p align="center"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" alt="Дуэли: арена под куполом, житель, начало боя, табло и окно" width="800"></a><br><sub>Дуэли: арена под куполом, житель, начало боя, табло и окно</sub></p>
+
+Передумали? Пока никто никого не ударил, житель «Выход» внутри арены или `/arena leave` отменяет дуэль: через 5 секунд (`leave-seconds`) ставки вернутся обоим, двигаться можно. После первого удара выхода нет. Посмотреть арену и табло одному: `/duel test` или подзорная труба в карточке арены.
+
+Сколько идёт дуэль, задаёт `max-minutes`: сначала 5, `0` — до победы, и на табло так и написано. Если никто никого не ударил `idle-minutes` минут (2), это ничья: ставки возвращаются, арена свободна для других. За 30 секунд придёт предупреждение. Всё это есть в `/ibe editor` → страница 2 → «Дуэли на ставку».
+
+**Как это выглядит**
+
+1. `/duel` открывает окно: ставка внизу, головы игроков вверху. Клик по голове — вызов. Быстрее: `/duel Steve 5000`.
+2. Соперник видит в чате кнопки «принять» и «отказаться». На ответ 60 секунд. Можно и командой: `/duel accept` или `/duel deny`.
+3. Обоих переносит на арену для дуэлей, 5 секунд отсчёта — и бой.
+4. Победитель получает банк, обоих возвращает туда, где они стояли.
+
+| Чем кончилось | Что со ставками |
+|---|---|
+| Соперника убил сам дуэлянт | Он получает весь банк минус 5% в казну |
+| На арене есть другие игроки | Они не могут ранить дуэлянтов, а дуэлянты — их: ни мечом, ни стрелой, ни зельем, ни кристаллом. Между собой остальные дерутся как обычно |
+| Время вышло (5 минут) | Ничья, ставки возвращаются обоим |
+| Игрок вышел из игры | Он проиграл, банк у соперника |
+| Кик или перезапуск сервера | Ставки возвращаются обоим |
+
+**Как включить**
+
+1. Сделайте арену: «PvP-арены и арены дуэлей» → «Новая арена для дуэлей» — [по шагам](#arena-make). Сделайте две, если дуэлей будет много: на одной арене дерётся одна пара.
+2. «Дуэли на ставку» → «Где работает» → отметьте карту.
+3. Поставьте жителя: «Житель: дуэли». Не обязательно, `/duel` работает и так.
+
+Нет арены для дуэлей — пара дерётся на обычной PvP-арене среди остальных. Не хотите так — выключите «Нет арены дуэлей — драться на обычной». Вещи проигравшего выпадают: у победителя 10 секунд (`return-seconds`), чтобы их собрать, потом его возвращает; раньше — через жителя «Выход» или `/arena leave`. Чтобы вещи не выпадали, включите у арены «Вещи остаются после смерти».
+
+```yaml
+# plugins/IBEconomy/pvp/duels.yml
+maps: [anarchy]
+currency: ""            # пусто — деньги карты, можно rubies
+min-stake: 0
+max-stake: 100000
+tax-percent: 5          # сколько уходит в казну
+accept-seconds: 60
+start-seconds: 5
+max-minutes: 5
+on-common-arena: true   # нет арены дуэлей — на обычной
+allow-same-ip: false
+protect: true           # чужие не ранят дуэлянтов; false — могут, и если убьют, ставки вернутся
+```
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#duels).
+
+---
+
+<a id="combat-mode"></a>
+## 66. Режим боя: `/pvp` (1.6.0)
+
+Ударили игрока — у обоих начинается бой на 15 секунд. Пока он идёт, нельзя убежать командой, а кто вышел из игры, тот погиб и вещи выпали. Каждый новый удар начинает счёт заново.
+
+**Что происходит в бою**
+
+- Команды не работают, кроме переписки: `/msg`, `/r`, `/tell`, `/w`, `/pm`. Свои добавьте в «Какие команды можно».
+- Телепорты плагина (спавн, хаб, дом, базы кланов, магазины) тоже ждут конца боя.
+- Полёт выключается. Над панелью бежит время, вверху видно здоровье соперника.
+- После убийства бой сразу заканчивается, если вы больше ни с кем не дрались.
+- Кик и перезапуск сервера побегом не считаются: игрок не погибнет.
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#combat).
+
+<a id="replace-deluxecombat"></a>
+### Замена DeluxeCombat
+
+Пока на сервере стоит DeluxeCombat, CombatLogX, PvPManager или похожий плагин, наш режим боя молчит и ничего не трогает. Два плагина сразу не мешают друг другу.
+
+1. Выключите сервер и уберите файл DeluxeCombat из `plugins`. Папку с настройками можно оставить.
+2. Включите сервер. `/ibe editor` → «Следующая страница» → «Режим боя» → «Где работает» → отметьте карты, где разрешён PvP.
+3. Позовите второго игрока и ударьте его: над панелью должно пойти время. Попробуйте `/spawn` — не пустит. Проверяйте обычным игроком, у админа команды в бою работают.
+4. Выйдите из игры во время боя и зайдите снова: вы погибли, вещи лежат на месте.
+
+На PvP-аренах плагина режим боя работает всегда, даже если ни одна карта не отмечена.
+
+### Настройки
+
+| Настройка | Что это |
+|---|---|
+| `seconds` | сколько секунд длится бой |
+| `block-commands` · `allowed-commands` | запрещать команды; какие можно |
+| `no-flight` · `no-elytra` | выключать полёт; запрещать элитры |
+| `action-bar` · `health-bar` | время над панелью; здоровье соперника вверху |
+| `quit-is-death` | вышел в бою — погиб |
+| `kill-messages` · `messages` | свои сообщения об убийстве: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
+| `newbie-minutes` | новичка не бьют первые 30 минут его игры на сервере; сам снимает защиту командой `/pvp on`; 0 — выключить |
+| `cooldowns` | пауза между зачарованными яблоками 20 секунд, между золотыми — нет |
+| `toggle.enabled` | игрок сам выключает себе PvP командой `/pvp off`. Выключено, нужно ещё право `ibeconomy.pvp.toggle` |
+| `enchanted-apple-recipe` | крафт зачарованного золотого яблока: яблоко и 8 золотых блоков. В самой игре такого крафта нет, поэтому сначала выключено |
+
+`/pvp` без слов показывает игроку, в бою ли он и сколько осталось защиты новичка.
+
+<a id="trap"></a>
+### Трапка: куб из обсидиана: `/trap` (1.6.0)
+
+Предмет для боя. Правый клик — и вокруг игрока вырастает закрытый куб из обсидиана: стены, крыша и пол. Он стоит 10 секунд, его нельзя сломать, взорвать или сдвинуть. Потом куб исчезает, и каждый блок возвращается на место, даже если сервер за это время упал. Одно применение — одна трапка, следующая сработает через 30 секунд.
+
+**Как скрафтить:** в центре незеритовый обломок, сверху и снизу алмазные блоки, слева и справа жемчуг Края, по четырём углам обсидиан. Игроки видят рецепт по команде `/trap`.
+
+```text
+[obsidian]     [diamond block]    [obsidian]
+[ender pearl]  [netherite scrap]  [ender pearl]
+[obsidian]     [diamond block]    [obsidian]
+```
+
+1. Включить: `/ibe editor` → страница 2 → «Предметы для боя» → «Общие настройки» → «Где работает» → отметьте карту. На других картах её нельзя ни скрафтить, ни купить, ни применить.
+2. Ещё она продаётся в донат-магазине отмеченных карт за 50 рубинов. Цена меняется в `/ibe editor` → «Меню» → «Донат-магазин». Выдать самому: `/trap give Steve 4`.
+3. Свой рецепт: «Предметы для боя» → «Трапка» → «Рецепт». Кликните клетку, потом вещь в своём инвентаре. Там же время, откат, размер и блок куба.
+
+В приватах игроков трапка работает, и всё возвращается как было. На PvP-аренах и в дуэлях тоже работает, если отойти от стены. Не работает там, где регион WorldGuard запрещает бой (спавн). Сундуки, кровати и двери не трогает.
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#trap).
+
+<a id="battle-items"></a>
+### Предметы для боя: `/battleitems` (1.6.0)
+
+Взять их можно только тремя способами: скрафтить, купить в донат-магазине за рубины или купить у игроков на аукционе. В `/shop`, на бирже и в аирдропах их нет. Друг другу игроки продают их только на аукционе; скупщик (`/sell`, `/buyer`) не берёт их никогда. Настройка — «Продавать только на аукционе». Игроки найдут рецепты и без этой команды: `/ibmenu` → «Предметы для боя: крафты».
+
+<p align="center"><a href="images/gallery/1.6.0-battle-items.png"><img src="images/gallery/1.6.0-battle-items.png" alt="Боевые предметы: голограмма, окно, трапка и её рецепт, донат-магазин" width="800"></a><br><sub>Боевые предметы: голограмма, окно, трапка и её рецепт, донат-магазин</sub></p>
+
+| Предмет | Что делает | Углы | Сверху и снизу | Слева и справа | Центр | Рубины |
+|---|---|---|---|---|---|---|
+| Дезориентация | враги в радиусе 10 блоков получают слепоту, тошноту и слабость | amethyst shard | fermented spider eye | diamond | ender eye | 40 |
+| Явная пыль | враги в радиусе 15 блоков теряют невидимость и 15 с видны сквозь стены | glowstone dust | gold block | diamond | sugar | 30 |
+| Божья аура | снимает плохие эффекты с вас и соклановцев в радиусе 5 блоков, даёт регенерацию, сопротивление и скорость | gold block | ghast tear | diamond | phantom membrane | 60 |
+| Огненный смерч | враги в радиусе 8 блоков горят 8 с, блоки не горят | blaze rod | magma cream | diamond | fire charge | 40 |
+| Снежок-заморозка | бросьте: враги в радиусе 3 блоков от места падения не двигаются 3 с | blue ice | diamond | packed ice | snowball | 45 |
+| Талисман Силы | +2 урона, −4 здоровья | diamond block | netherite ingot | blaze rod | totem of undying | 400 |
+| Талисман Титана | +3 брони, +2 твёрдости брони, −10% скорости | obsidian | netherite ingot | diamond block | totem of undying | 450 |
+| Талисман Ветра | −2 брони, +15% скорости | phantom membrane | netherite ingot | rabbit foot | totem of undying | 350 |
+| Сфера Жизни | −1 урона, +4 здоровья | gold block | enchanted golden apple | diamond block | heart of the sea | 500 |
+| Сфера Ярости | +3 урона, −3 брони, +10% скорости удара | blaze rod | wither skeleton skull | netherite ingot | heart of the sea | 600 |
+| Сфера Бездны | +2 урона, +2 здоровья, +2 брони, −15% скорости удара | echo shard | nether star | netherite ingot | heart of the sea | 900 |
+
+Талисманы и сферы держат в левой руке (клавиша F), они действуют, пока там; одновременно — один.
+
+1. Включить: `/ibe editor` → страница 2 → «Предметы для боя» → «Общие настройки» → «Где работает» → отметьте карту. Трапка работает там же.
+2. Каждый предмет открывается там отдельно: рецепт по клеткам, время, радиус, эффекты, что даёт талисман. Правка действует и на уже выданные предметы. «Добавить» создаёт новый талисман. Цены: `/ibe editor` → «Меню» → «Донат-магазин» → battle.
+
+Соклановцам, новичкам под защитой и тем, кто в чужой дуэли, предметы не вредят. На PvP-аренах и в дуэлях предметы и трапка работают сразу, даже если арена стоит на другой карте; запретить — выключите «Предметы для боя» в карточке арены. На спавне с `pvp: deny` не работают.
+
+**Как пользоваться**
+
+| Что в руке | Что нажать |
+|---|---|
+| Дезориентация, Явная пыль, Божья аура, Огненный смерч | правый клик — действует сразу вокруг вас |
+| Снежок-заморозка | правый клик — бросить |
+| Талисманы и сферы | ничего: переложите в левую руку (клавиша F), и они работают, пока там |
+| Трапка | правый клик — куб вырастет вокруг вас и всех, кто рядом |
+
+**Если предмета нет или он не работает**
+
+| Что видно | Что сделать |
+|---|---|
+| В донат-магазине нет кнопки «Предметы для боя» | Не отмечена карта: «Предметы для боя» → «Общие настройки» → «Где работает». Проверяйте на самой карте: у общего хаба своего донат-магазина нет |
+| Кнопка есть, а одного предмета нет | Он выключен: откройте его в «Предметы для боя» и нажмите «Работает» |
+| Предмет не крафтится | Вы на другой карте или крафт выключен в карточке предмета |
+| «Здесь нельзя драться» | Регион WorldGuard с `pvp: deny`, обычно спавн. Разрешить: «Общие настройки» → «Там, где бой запрещён» |
+
+Трапка настраивается там же, первой в списке. Карты отмечаются один раз на все предметы и трапку вместе. Кнопка «Взять одну себе» в карточке даёт один предмет для проверки.
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#battle).
+
+---
+
+<a id="airdrop"></a>
+## 67. События: аирдроп (1.6.0)
+
+Раз в два часа с неба падает ящик с вещами. Видов восемь: обычный «Аирдроп», «Боевой аирдроп», «Золотой аирдроп», «Магический аирдроп» и редкий «Легендарный аирдроп». А ещё мистический сундук трёх уровней: обычный, богатый и элитный. У каждого свой ящик и свои вещи, и два раза подряд один и тот же не падает. Чат пишет координаты, над ящиком луч и таймер. Через 5 минут он открывается, и вещи берёт тот, кто успел. Потом ящик исчезает, а место становится как было.
+
+<p align="center"><a href="images/gallery/1.6.0-airdrop-trader.png"><img src="images/gallery/1.6.0-airdrop-trader.png" alt="Открытый аирдроп и что внутри, тайный торговец и его товары" width="700"></a><br><sub>Открытый аирдроп и что внутри, тайный торговец и его товары</sub></p>
+
+Ящик не падает в воду, в чужой приват и в регион.
+
+**Включить за минуту**
+
+1. `/ibe editor` → «Следующая страница» → «Аирдроп» → «Где работает» → отметьте карту.
+2. Кликните вид и положите вещи: клик по вещи в своём инвентаре добавит её в список вместе с чарами и названием. У каждой вещи свой шанс, а разных вещей в ящике всегда не меньше пяти. Там же меняются название, блок ящика и как часто этот вид падает; виды можно добавлять, копировать и удалять. Начать нужный: `/mapevents start airdrop anarchy war`.
+3. Нажмите «Начать сейчас», чтобы увидеть его сразу. «Остановить» убирает.
+4. Дальше он приходит сам. Окно `/mapevents` показывает игрокам, что идёт и когда следующее.
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#airdrop).
+
+<a id="event-schedule"></a>
+### Расписание: одинаково для аирдропа, торговца, соревнований и босса
+
+У каждого события свои настройки, но устроены они одинаково:
+
+<p align="center"><a href="images/gallery/1.6.0-events.png"><img src="images/gallery/1.6.0-events.png" alt="События: голограмма карты, настройки аирдропа, соревнований и тайного торговца, полоска соревнования" width="800"></a><br><sub>События: голограмма карты, настройки аирдропа, соревнований и тайного торговца, полоска соревнования</sub></p>
+
+| Настройка | Что это |
+|---|---|
+| `schedule` | приходить самому; `false` — только кнопкой админа и командой |
+| `every-minutes` · `spread-minutes` | раз в сколько минут и сколько ещё добавить случайно, чтобы время не угадали |
+| `min-players` | сколько игроков должно быть на карте; меньше — событие подождёт |
+| `days` · `from` · `to` | дни недели и часы по времени сервера; пусто — каждый день |
+| `worlds` | в каких мирах карты (названия папок); пусто — у аирдропа и торговца обычный мир, у соревнований все миры карты |
+
+```
+/mapevents                              # окно событий карты
+/mapevents start airdrop anarchy        # начать сейчас на этой карте
+/mapevents stop airdrop anarchy         # остановить
+/ibholo create e1 map-events            # голограмма со всеми событиями
+/ibholo create e2 airdrop               # голограмма только про аирдроп
+/ibtrader create e3 event-keeper        # житель, который открывает окно событий
+```
+
+**Какого жителя ставить.** Для аирдропа, тайного торговца, соревнований, босса и сундука смерти житель **один на всех** — «Житель: события». Кнопка есть в настройках каждого события, но ставит она одного и того же жителя, поэтому хватит одного на карту. Он показывает события, которые включены на этой карте: что идёт сейчас и когда следующее. Сами аирдроп, торговец и сундук появляются без жителя. Отдельные жители есть только у арены (вход и выход), дуэлей и курьера.
+
+| Что видно | Что сделать |
+|---|---|
+| В окне событий не все события | Недостающие не отмечены на этой карте: откройте событие → «Где работает». Босс и сундук смерти включаются аренами, а не картами |
+| Событие не приходит само | Мало игроков (`min-players`), не те часы или `schedule: false`. Проверить сразу: «Начать сейчас» |
+| Ящик упал слишком далеко | Уменьшите `max-distance` или увеличьте `open-after-seconds`, чтобы игроки успевали дойти |
+| Аирдроп упал в хабе | Отметьте в «В каком мире (не обязательно)» обычный мир карты |
+
+<a id="event-compass"></a>
+### Компас и телепорт для админов
+
+**Компас** — полоска вверху экрана: стрелка к месту, метры и время. Стрелка двигается, когда игрок поворачивается. Включается и выключается отдельно у каждой функции:
+
+| Функция | Сначала | Что изменится |
+|---|---|---|
+| Аирдроп | выключен | включите — вся карта видит дорогу к ящику, даже при `tell-place: false` |
+| Тайный торговец | выключен | включите — искать по подсказке уже не нужно, стрелка ведёт прямо к нему |
+| Курьер | включён | выключите — вместо полоски игрок получит в чат координаты получателя |
+
+**Где переключить:** `/ibe editor` → «Следующая страница» → «Аирдроп» («Общие настройки»), «Тайный торговец» («Настройки») или «Курьер» → **«Компас вверху экрана»**. Клик — включён, ещё клик — выключен. Работает сразу, даже если ящик уже упал. Рядом — цвет полоски.
+
+```yaml
+# plugins/IBEconomy/events/airdrop.yml · secret-trader.yml · courier.yml
+compass: true
+bar-color: YELLOW
+admin-teleport: true
+```
+
+**Телепорт для админов.** Когда падает аирдроп, приходит тайный торговец или появляется получатель посылки, админам в чат приходит строка с кнопкой **`[Телепортироваться]`**. Игроки её не видят.
+
+<p align="center"><a href="images/gallery/1.6.0-teleport.png"><img src="images/gallery/1.6.0-teleport.png" alt="Кнопка «Телепортироваться», её видят только админы" width="560"></a><br><sub>Кнопка «Телепортироваться», её видят только админы</sub></p>
+
+- Кнопка ставит вас на безопасную землю примерно в 10 блоках, лицом к месту. Посылка сама не засчитается, а вы спокойно осмотритесь, проверите или сделаете снимок.
+- Если посылку несёте вы сами, от этой кнопки она не пропадёт. От обычного телепорта — пропадёт.
+- То же командой: `/mapevents tp airdrop anarchy`, `/mapevents tp trader anarchy`, `/mapevents tp courier Steve`.
+- Много строк в чате? Выключите **«Кнопка телепорта для админов»** в тех же настройках, у каждой функции отдельно.
+- Право — `ibeconomy.mapevents.admin`, у операторов оно есть.
+- Для босса и сундука смерти такой кнопки нет: они всегда на арене.
+
+### Настройки аирдропа
+
+| Настройка | Что это |
+|---|---|
+| `min-distance` · `max-distance` | как далеко от спавна мира падает, в блоках |
+| `open-after-seconds` · `stay-minutes` | через сколько откроется и сколько стоит открытым |
+| `tell-place` · `beam` | писать координаты в чат; луч над ящиком. Выключите первое — игроки будут искать по лучу |
+| `compass` · `bar-color` | компас вверху экрана и его цвет. [Подробно](#event-compass) |
+| `admin-teleport` | кнопка «Телепортироваться» в чате для админов |
+| `items` · `max-items` | у каждого вида: что лежит, с каким шансом, сколько разных вещей (`min-items`, `max-items`) |
+| `call` | игрок сам вызывает аирдроп за рубины кнопкой в `/mapevents`. Сначала выключено |
+
+| Вид | `weight` | Как часто | Разных вещей |
+|---|---|---|---|
+| Аирдроп | 40 | 31% | 5–9 |
+| Боевой аирдроп | 25 | 19% | 5–9 |
+| Золотой аирдроп | 20 | 15% | 5–9 |
+| Магический аирдроп | 20 | 15% | 5–9 |
+| Легендарный аирдроп | 6 | 5% | 5–9 |
+| Мистический сундук | 12 | 9% | 5–8 |
+| Богатый мистический сундук | 6 | 5% | 6–9 |
+| Элитный мистический сундук | 2 | 2% | 7–10 |
+
+Доля считается от суммы чисел `weight`: увеличите число у одного вида — остальные станут реже. Ненужный вид выключите в его карточке.
+
+---
+
+<a id="secret-trader"></a>
+## 68. События: тайный торговец (1.6.0)
+
+Раз в три часа на карту приходит житель с редкими вещами. Он стоит 15 минут, вещей у него мало, и его надо найти: чат пишет только примерное место.
+
+**Как включить**
+
+1. «Тайный торговец» → «Настройки» → «Где работает» → отметьте карту.
+2. «Товары»: уже есть 8 готовых товаров. Меняйте цену, валюту и количество или добавьте свою вещь из инвентаря.
+3. Нажмите «Начать сейчас» и найдите его.
+
+| Настройка | Что это |
+|---|---|
+| `place` | `random` — случайное место, `spots` — одно из ваших |
+| `spots` | ваши места: встаньте и нажмите кнопку, и так сколько угодно раз |
+| `hint` | что пишет чат: `exact` — точно, `area` — примерно, `none` — ничего |
+| `compass` · `bar-color` | компас вверху экрана и его цвет. [Подробно](#event-compass) |
+| `admin-teleport` | кнопка «Телепортироваться» в чате для админов |
+| `stay-minutes` | сколько минут стоит |
+| `goods-count` | сколько разных товаров берёт с собой из всего списка |
+| `goods` | `stock` — сколько штук у него всего, `per-player` — сколько может купить один игрок, `weight` — чем больше, тем чаще попадается |
+
+```yaml
+# plugins/IBEconomy/events/secret-trader.yml
+goods:
+  totem: {item: TOTEM_OF_UNDYING, price: 15000, currency: "", stock: 3, per-player: 1, weight: 10}
+  star:  {item: NETHER_STAR, price: 20, currency: rubies, stock: 1, per-player: 1, weight: 2}
+```
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#trader).
+
+---
+
+<a id="contests"></a>
+## 69. События: соревнования: `/contest` (1.6.0)
+
+Каждые полтора часа все на карте 10 минут соревнуются. Вверху экрана время, свой счёт и лидер. Первые три места получают призы, участвовать можно, просто играя.
+
+| Вид | За что очки |
+|---|---|
+| `fish` | пойманная рыба |
+| `ore` | добытая руда |
+| `wood` | срубленное дерево |
+| `mobs` | убитые мобы |
+| `harvest` | собранный спелый урожай |
+
+Блоки, поставленные руками, и мобы из спавнеров не считаются.
+
+**Как включить**
+
+1. «Соревнования» → «Соревнования и расписание» → «Общие настройки» → «Где работает» → отметьте карту.
+2. В том же списке пять готовых соревнований. Ненужные выключите, время и название поменяйте.
+3. «Призы за три места»: деньги, вещи и команды за каждое место.
+
+Команда игрока `/contest` показывает счёт и первых трёх. Запустить своё: `/mapevents start contest anarchy fishing`. Приз может быть и командой:
+
+```yaml
+# plugins/IBEconomy/events/contests.yml
+prizes:
+  1: {money: 5000, currency: "", items: ["DIAMOND:8"], commands: ["ibcase givekey %player% donate 1"]}
+```
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#contest).
+
+---
+
+<a id="boss"></a>
+## 70. События: босс (1.6.0)
+
+Раз в четыре часа выходит босс, и его бьют все вместе. Вверху экрана его здоровье и ваш урон. Награда делится: кто нанёс больше урона, тот больше получил. Первые три места получают ещё и вещи. Боссы выходят только на PvP-аренах, на какой бы карте арена ни стояла. Босс ходит по арене, пока его не убьют или не кончится время, даже если на сервере никого, и его видно снаружи.
+
+<p align="center"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" alt="Два босса на арене с помощниками, голограмма босса и сундук смерти" width="700"></a><br><sub>Два босса на арене с помощниками, голограмма босса и сундук смерти</sub></p>
+
+Готовых боссов два: «Король визеров» и «Песчаный великан». Свойства у них разные, можно добавить своих. Блоки босс не ломает.
+
+**Как включить**
+
+1. Босс выходит на PvP-арене. [Сделайте её](#arena-make), и он сразу будет приходить туда по расписанию.
+2. Арен несколько? «Босс» → «Боссы и расписание» → «Общие настройки» → «На каких аренах»: отметьте одну, несколько или «Все PvP-арены».
+3. Нажмите «Начать сейчас» и проверьте. На мирной сложности мобов нет, и босса тоже не будет.
+
+| Настройка | Что это |
+|---|---|
+| `arenas` | на каких аренах: `[all]` — на всех, `[pvp-1, pvp-2]` — на этих, пусто — нигде |
+| `mob` · `health` · `damage` · `speed` · `size` | какой моб, сколько здоровья, как бьёт, как быстро ходит и какого размера. [Как сделать босса сильнее или слабее](#boss-strength) |
+| `money` | деньги на всех, делятся по урону |
+| `min-damage-percent` | кто нанёс меньше этого процента, награду не получит |
+| `start-on` | `all` — на всех отмеченных сразу, `random` — каждый раз на одной из них |
+| `no-pvp` | пока босс жив, игроки на арене друг друга не бьют, чтобы сражаться с ним вместе |
+| `abilities` | приёмы: молнии, отбросить, притянуть, поджечь, отравить, позвать слуг, ярость в конце боя; слуги выходят сразу вместе с боссом |
+| `ability-seconds` | раз в сколько секунд приём |
+
+Голограмма `/ibholo create b1 boss` показывает здоровье босса и лучших по урону, а когда его нет — сколько ждать. Команды: `/mapevents start boss all`, `/mapevents start boss pvp-1`, `/mapevents stop boss all`.
+
+| Босс | Здоровье | Урон | Минут | Деньги на всех |
+|---|---|---|---|---|
+| Король визеров | 600 | 9 | 10 | 20000 |
+| Песчаный великан | 900 | 12 | 12 | 30000 |
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#boss).
+
+<a id="boss-prizes"></a>
+### Награды за босса: общий банк и призы за три места
+
+За босса дают две разные награды, и они складываются:
+
+| Награда | Кому | Где менять |
+|---|---|---|
+| **Общий банк** | всем, кто нанёс хотя бы 1% урона (`min-damage-percent`). Делится по урону | карточка босса → «Деньги на всех, по урону» |
+| **Призы за места** | первым трём по урону, сверх их доли | **Босс** → **Призы за три места** |
+
+**Пример.** Банк 30 000. Вы нанесли половину всего урона и стали первым: получите 15 000 из банка и ещё приз за первое место.
+
+**Как настроить призы за места**
+
+1. `/ibe editor` → **Следующая страница** → **Босс** → **Призы за три места**.
+2. Кликните первое, второе или третье место.
+3. Заполните, что нужно, остальное можно оставить пустым:
+
+| Кнопка | Что даёт |
+|---|---|
+| **Награда: деньги** | деньги за это место. Shift + клик — написать сумму |
+| **Валюта** | в какой валюте: можно и в рубинах. Пусто — в основной |
+| **Награда: вещи** | кликайте вещи в своём инвентаре, с чарами и названиями |
+| **Команды** | всё остальное: привилегия, ключ от кейса, кит. Выполняет консоль, `%player%` — победитель |
+| **Как назвать награду** | если приз — команда, напишите словами, например «VIP на 3 дня»: это увидят в чате. Пусто — в чате будет «бонус» |
+
+```yaml
+# plugins/IBEconomy/events/boss.yml
+prizes:
+  1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP на 3 дня"}
+  2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
+  3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+```
+
+- Призы одни на всех боссов.
+- Победитель вышел или ушёл на другую карту? Деньги придут сразу, а вещи и команды дождутся его на карте арены. Нет места в инвентаре — вещи придут в `/ibmail`.
+- Призы [соревнований](#contests) настраиваются так же: **Соревнования** → **Призы за три места**.
+- Какие слова понимают команды и готовые примеры: [здесь](#command-words).
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#contest-prizes).
+
+<a id="boss-strength"></a>
+### Как сделать босса сильнее или слабее
+
+У каждого босса свои настройки, и всё меняется мышкой. Бьют 15 человек, и он падает слишком быстро? Добавьте здоровья. Никто не может его победить? Уменьшите урон.
+
+1. `/ibe editor` → **Следующая страница** → **Босс** → **Боссы и расписание**.
+2. Кликните нужного босса, например «Песчаный великан».
+3. Кликайте по кнопке: левый клик — больше, правый — меньше. **Shift + клик — написать своё число в чат**, для больших чисел так быстрее.
+4. Новые числа действуют со следующего выхода босса. Он сейчас на арене? Нажмите **Остановить**, потом **Начать сейчас**.
+5. Перестарались? **Вернуть как было** внизу отменяет последнюю правку.
+
+| Кнопка | Что меняет |
+|---|---|
+| **Здоровье** | сколько его надо бить; до 1 000 000 |
+| **Урон удара** | как сильно он бьёт рукой. Приёмы отнимают примерно половину от этого. Когда здоровья меньше 30%, он бьёт в 1,4 раза сильнее |
+| **Скорость, у зомби 0.23** | как быстро бегает; больше 0.35 — убежать трудно |
+| **Размер, 1 — обычный** | какого он роста; имя над головой поднимется само |
+| **Приёмы** | что он умеет: молнии, отбрасывает, притягивает, поджигает, травит, зовёт помощников, ярость под конец. Клик — выбрать нужные |
+| **Приём раз в, секунд** | чем меньше число, тем чаще он делает приёмы |
+| **Слуги: какой моб** · **Слуги: сколько** | кто ему помогает и сколько их, до 20; 0 — никого |
+| **Минут** | сколько он стоит на арене. Добавили много здоровья — добавьте и минут, иначе уйдёт живым |
+| **Деньги на всех, по урону** | награда на всех, делится по урону |
+
+**С чего начать.** Это примерные числа. Попробуйте и поправьте под своих игроков:
+
+| Кто на арене | Здоровье | Урон |
+|---|---|---|
+| 1–3 игрока, обычная броня | 600–1000 | 9–12 |
+| 4–8 игроков | 2000–4000 | 12–18 |
+| 10–15 игроков, незерит с чарами | 5000–10000 | 25–40 |
+
+Игра засчитывает по одному мобу около двух ударов в секунду, сколько бы игроков его ни било. Поэтому с хорошими мечами 900 здоровья — это примерно полминуты ударов подряд, а 6000 — 4–5 минут. На деле выходит дольше: люди отбегают, лечатся и дерутся с помощниками.
+
+**Свой босс:** в списке боссов нажмите **Добавить**, выберите моба, имя, здоровье и урон. Чтобы выходил только он, у остальных выключите **Работает**.
+
+```yaml
+# plugins/IBEconomy/events/boss.yml
+list:
+  sand-giant:
+    health: 6000
+    damage: 20
+    minutes: 20
+    minions: {mob: HUSK, count: 6}
+```
+
+<a id="death-chest"></a>
+### Сундук смерти (1.6.0)
+
+По расписанию на PvP-арене появляется сундук с отсчётом. Время вышло — он открылся, и вещи берёт тот, кто успел. Брать может только тот, кто на арене, и драться у сундука можно: в этом весь смысл.
+
+**Как включить**
+
+1. Сделайте [PvP-арену](#arena-make). Пока её нет, сундуку появиться негде.
+2. `/ibe editor` → страница 2 → «Сундук смерти» → «Общие настройки» → «На каких аренах»: все или только нужные.
+3. Кликните вид сундука и положите вещи из своего инвентаря, у каждой свой шанс.
+4. «Начать сейчас» — и посмотрите сами.
+
+| Настройка | Что это | Сначала |
+|---|---|---|
+| `arenas` | на каких аренах; пусто — нигде | `[all]` |
+| `start-on` | `random` — на одной из них, `all` — на всех сразу | `random` |
+| `every-minutes` · `spread-minutes` | раз в сколько минут и сколько добавить случайно | `180` · `30` |
+| `min-players` | сколько игроков должно быть онлайн на картах этих арен | `2` |
+| `open-after-seconds` | через сколько секунд откроется | `120` |
+| `stay-minutes` | сколько минут стоит открытым | `5` |
+
+Командой: `/mapevents start deathchest all`, `/mapevents start deathchest pvp-1`, `/mapevents stop deathchest all`.
+
+**Чем он отличается от аирдропа:** аирдроп падает в случайном месте карты, и его надо найти. Сундук смерти стоит на арене, и за него надо драться.
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#deathchest).
+
+---
+
+<a id="courier"></a>
+## 71. Курьер: `/courier` (1.6.0)
+
+Простая работа для новичков. Игрок берёт посылку и несёт её получателю. Чем дальше идти, тем больше платят.
+
+<p align="center"><a href="images/gallery/1.6.0-courier.png"><img src="images/gallery/1.6.0-courier.png" alt="Курьер: житель, получатель, окно, компас и оплата" width="800"></a><br><sub>Курьер: житель, получатель, окно, компас и оплата</sub></p>
+
+1. Кликает жителя-курьера или пишет `/courier`. Второй клик подтверждает.
+2. Вверху экрана стрелка, сколько метров и сколько времени осталось.
+3. Доходит до получателя, кликает его и получает деньги.
+
+Получатель появляется сам в случайном месте карты и потом исчезает. Телепорт или смерть — посылка потеряна. По умолчанию 5 посылок в день.
+
+**Как включить**
+
+1. «Курьер» → «Где работает» → отметьте карту.
+2. Там же «Житель-курьер». Хватит одного жителя на карту. То же командой: `/ibtrader create kurier courier`.
+
+**Курьер в хабе карты.** Жителя можно ставить и в хаб Анархии, и на саму Анархию: главное, чтобы оба мира стояли в одной группе `world-groups` в config.yml. Игрок берёт посылку в хабе, вверху экрана написано, в какой мир перейти. Когда он туда попал (портал, яма, `/rtp`), получатель появляется недалеко от него и включается стрелка. Первую минуту телепорт в этом мире посылку не губит: получатель появится у нового места.
+
+| Настройка | Что это |
+|---|---|
+| `pay` | `base` платят всегда, `per-100-blocks` — за каждые 100 блоков, `max` — не больше этого |
+| `min-distance` · `max-distance` | как далеко бывает получатель |
+| `time` | сколько даётся времени: `base-seconds` и ещё `seconds-per-100-blocks` |
+| `worlds` | в каких мирах появляется получатель; пусто — плагин выберет сам |
+| `per-day` | сколько посылок в день; 0 — сколько угодно |
+| `lose-on-teleport` · `lose-on-death` | терять посылку при телепорте и при смерти |
+| `compass` · `bar-color` | компас вверху экрана и его цвет. [Подробно](#event-compass) |
+| `admin-teleport` | кнопка «Телепортироваться» в чате для админов |
+
+Каждая кнопка и каждая настройка: [EDITOR](EDITOR.ru.md#courier).
+
+---
+
+<a id="full-backup"></a>
+## 72. Полная резервная копия: `/ibe backup` (1.6.0)
+
+Раньше копировались только балансы. Теперь рядом с ними раз в сутки сохраняется полная копия: вся база и все файлы плагина. Это почта, аукцион, кланы, приваты, кейсы, задания, голограммы, жители, статуи, арены, топы и настройки.
+
+Работает одинаково с MySQL и без неё. Лежит в `plugins/IBEconomy/backups/full-….zip`.
+
+**Как вернуть всё как было**
+
+1. Напишите `/ibe backups` и найдите нужную копию по дате.
+2. `/ibe restore full-….zip` и подтвердите.
+3. Перезапустите сервер. Всё вернётся при запуске, а то, что было до этого, сохранится в `before-restore-….zip`.
+4. Передумали до перезапуска — `/ibe restore cancel`.
+
+```
+/ibe backup                                     # сделать копию сейчас
+/ibe backups                                    # список копий
+/ibe restore full-2026-12-29_03-00-00.zip       # вернуть всё, потом перезапуск
+/ibe restore cancel                             # отменить возврат
+```
+
+> [!WARNING]
+> В полной копии лежат ваши настройки вместе с паролем MySQL и ссылками Discord. Никому её не отправляйте. Миры и инвентари игроков плагин не копирует: для них нужна обычная копия папки сервера.
+
+В сети с общей MySQL возвращайте копию, когда остальные серверы выключены.
+
+```yaml
+# plugins/IBEconomy/config.yml
+backups:
+  every-hours: 24
+  keep: 7
+  full: true            # полная копия вместе с балансами
+  full-keep: 5          # сколько таких хранить
+  history-days: 30      # за сколько дней брать историю операций, 0 — всю
+  files-in-mysql: true  # копия файлов в самой базе MySQL
+```
+
+<a id="mysql-files"></a>
+### Копия файлов внутри MySQL (1.6.0)
+
+Если у вас `storage.type: mysql`, плагин сам держит в базе свежую копию своих файлов: кланы, аукцион, магазины, торговцев, голограммы, арены и настройки. Она лежит в таблице `ibeco_files` и обновляется каждые 10 минут, при выключении сервера и после `/ibe backup`. Поэтому копии одной базы (через хостинг или phpMyAdmin) хватает, чтобы вернуть всё.
+
+**Папка плагина пропала или вы переехали на другой сервер**
+
+1. Поставьте плагин заново, впишите в `config.yml` ту же базу MySQL (в сети серверов ещё и раздел `network`) и запустите сервер. Деньги уже на месте.
+2. `/ibe restore mysql` покажет копии: дата, число файлов и готовая команда.
+3. Введите команду из списка, например `/ibe restore mysql server-1a2b3c`, подтвердите `/ibe confirm` и перезапустите сервер.
+4. Токен сайта и ссылку Discord впишите заново: паролей, токенов и вебхуков в копии нет.
+
+- Деньги и всё, что уже лежит в базе, не меняются. Нынешние файлы сначала сохранятся в `backups/before-restore-files-….zip`.
+- У каждой папки плагина своя копия, поэтому новая установка не затирает старую. В сети название копии начинается с имени сервера.
+- На SQLite делать ничего не нужно: `data.db` лежит в той же папке плагина. Копируйте папку целиком при выключенном сервере или пользуйтесь `/ibe backup`.
+
+---
+
+<a id="v160-lists"></a>
+## 73. 1.6.0: команды, права, плейсхолдеры, голограммы и жители
+
+**Команды**
+
+| | | |
+|---|---|---|
+| `/arena [id]` | окно арен; `/arena pvp-1` — сразу на эту | `ibeconomy.arena` |
+| `/arena leave` | выйти с арены | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` | топ бойцов арены | `ibeconomy.arena` |
+| `/duel [player] [stake]` | дуэли: окно или сразу вызов | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` | принять вызов, отказаться | `ibeconomy.duel` |
+| `/duel test [arena]` | админ пробует арену дуэлей один: точки и табло, без ставок; выйти — `/arena leave` | `ibeconomy.admin` |
+| `/pvp` | в бою ли вы, защита новичка | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` | выключить и включить себе PvP | `ibeconomy.pvp.toggle` |
+| `/mapevents` | события карты: что идёт и когда следующее | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | начать или остановить событие | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` | телепорт к месту, примерно в 10 блоках от него | `ibeconomy.mapevents.admin` |
+| `/contest` | идущее соревнование и ваш счёт | `ibeconomy.contest` |
+| `/courier` | взять посылку | `ibeconomy.courier` |
+| `/battleitems` | список предметов для боя и их рецепты | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` | выдать предмет игроку | `ibeconomy.battleitems.admin` |
+| `/trap` | рецепт и как пользоваться трапкой | `ibeconomy.trap` |
+| `/trap give <player> [amount]` | выдать трапку игроку | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` | вернуть полную копию; отменить возврат | `ibeconomy.admin` |
+| `/ibe restore mysql [название]` | вернуть файлы из копии в MySQL; без названия — список | `ibeconomy.admin` |
+
+**Права**
+
+| | | |
+|---|---|---|
+| `ibeconomy.arena` | все | арены: вход, выход, топ |
+| `ibeconomy.arena.bypass` | никто | войти на закрытую арену без входа |
+| `ibeconomy.duel` | все | дуэли на ставку |
+| `ibeconomy.pvp` | все | `/pvp`: бой и защита новичка |
+| `ibeconomy.pvp.toggle` | никто | `/pvp on` и `/pvp off`, нужно ещё `toggle.enabled` |
+| `ibeconomy.combat.bypass` | админы | команды работают и в бою |
+| `ibeconomy.mapevents` | все | окно событий |
+| `ibeconomy.mapevents.admin` | админы | `/mapevents start`, `stop` и `tp`, кнопка «Телепортироваться» в чате |
+| `ibeconomy.contest` | все | окно соревнования |
+| `ibeconomy.courier` | все | брать посылки |
+| `ibeconomy.battleitems` | все | крафтить, смотреть и применять предметы для боя |
+| `ibeconomy.battleitems.admin` | админы | выдавать предметы для боя |
+| `ibeconomy.trap` | все | крафтить, смотреть и ставить трапку |
+| `ibeconomy.trap.admin` | админы | выдавать трапку |
+
+**Плейсхолдеры (PlaceholderAPI)**
+
+| | |
+|---|---|
+| `%ibeco_arena%` · `%ibeco_arena_name%` | id арены, где игрок, или пусто; её название |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` | бойцов на его арене; на арене с этим id, видно отовсюду |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` | за это посещение: убийства, смерти, серия, заработок |
+| `%ibeco_arena_combat%` | строка «в бою» или «можно выйти» |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` | место в топе недели, всего убийств, лидер и его убийства |
+| `%ibeco_arenakills_week%` | свои убийства на арене: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` | место в топе арены |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | убийства на дуэлях: `day`, `week`, `wipe`, `all`; место в топе дуэлей |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | в бою ли игрок (`true`/`false`), сколько секунд, с кем |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | в дуэли ли игрок, соперник, его здоровье, ставка, время |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | сколько дуэлей выиграно и проиграно |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | что идёт сейчас и через сколько следующее; так же `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | соревнование: очки, место, первые три |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | босс: имя, здоровье, сколько всего, ваш урон |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | лучшие по урону |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | курьер: метров до получателя, время, сколько посылок ещё сегодня |
+
+Для другой карты добавьте её в конец: `%ibeco_boss_next_anarchy%`, `%ibeco_toparena_week_1_name_anarchy%`.
+
+**Голограммы**
+
+```
+/ibholo create h1 arena-top            /ibholo create h2 arena-top-day
+/ibholo create h3 arena-top-week       /ibholo create h4 arena-top-all
+/ibholo create h5 arena-enter          /ibholo create h6 map-events
+/ibholo create h7 airdrop              /ibholo create h8 secret-trader
+/ibholo create h9 contest              /ibholo create h10 boss
+/ibholo create h11 courier             /ibholo create h12 duels-top
+```
+
+Свои строки в любой голограмме:
+
+```
+{stats:arena-week:10}  {stats:duels-week:10}
+{event:airdrop}  {event:trader}  {event:contest}  {event:boss}  {event:arena}
+{event:contest:top:3}  {event:boss:top:3}
+```
+
+**Жители и статуи**
+
+```
+/ibtrader create n1 arena-keeper       # вход: окно всех арен
+/ibtrader create n2 arena-exit         # выход с арены
+/ibtrader create n3 duelist            # дуэли
+/ibtrader create n4 event-keeper       # события карты
+/ibtrader create n5 courier            # курьер
+/ibstatue podium s1 top:kills          # больше всех убийств
+/ibstatue podium s2 top:arena          # лучшие на арене
+/ibstatue podium s3 top:online         # дольше всех в игре
+```
+
+**Действия для кнопок меню, голограмм и жителей**
+
+```
+arena · arena:pvp-1 · arenaleave · duel · mapevents · contest · boss · courier · battleitems · tops:arena · tops:duels
+```
+
+Новые условия для заданий, достижений и пути новичка (поле `type`):
+
+```
+arena-kill · duel-win · airdrop · contest · boss · courier
+```
 
 <!-- /1.5.4 -->
 <p align="center"><a href="#contents">↑ К содержанию</a> · <a href="CONFIG.ru.md">Справочник по настройкам</a> · <a href="README.ru.md">README</a></p>

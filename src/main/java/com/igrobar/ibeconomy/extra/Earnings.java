@@ -132,6 +132,13 @@ public final class Earnings extends Feature implements Listener {
     }
 
     /** Убирает отметку «поставлено игроком»; true — она была. / Removes the "placed" mark; true if it was there. */
+    /** 1.6.0: стоит ли отметка «поставлено игроком»; отметка остаётся. / Whether the "placed by a player" mark is there; the mark stays. */
+    boolean placed(Block block) {
+        long[] marks = this.enabled ? block.getChunk().getPersistentDataContainer().get(this.placedKey, PersistentDataType.LONG_ARRAY) : null;
+        long mark = pack(block);
+        return marks != null && Arrays.stream(marks).anyMatch(value -> value == mark);
+    }
+
     private boolean unmark(Block block) {
         Chunk chunk = block.getChunk();
         long[] marks = chunk.getPersistentDataContainer().get(this.placedKey, PersistentDataType.LONG_ARRAY);

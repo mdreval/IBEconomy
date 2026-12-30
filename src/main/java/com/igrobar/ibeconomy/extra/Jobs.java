@@ -598,10 +598,7 @@ public final class Jobs extends Feature implements Listener {
     /** Команды за уровень: level-commands: {10: ["..."]}. / Commands for a level. */
     private void levelCommands(Player player, Job job, int level) {
         List<String> commands = this.config.getStringList("list." + job.id() + ".level-commands." + level);
-        for (String command : commands) {
-            String filled = command.replace("%player%", player.getName()).replace("%job%", job.id()).replace("%level%", String.valueOf(level));
-            this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), filled));
-        }
+        ConsoleLine.run(this.plugin, commands, player.getName(), player.getUniqueId(), "%job%", job.id(), "%level%", String.valueOf(level));
     }
 
     @Override
@@ -743,6 +740,13 @@ public final class Jobs extends Feature implements Listener {
         if (marks != null && Arrays.stream(marks).anyMatch(value -> value == mark)) {
             this.debt.merge(player.getUniqueId(), 1, Integer::sum);
         }
+    }
+
+    /** 1.6.0: стоит ли отметка «поставлено игроком»; отметка остаётся. / Whether the "placed by a player" mark is there; the mark stays. */
+    boolean placed(Block block) {
+        long[] marks = this.enabled ? block.getChunk().getPersistentDataContainer().get(this.placedKey, PersistentDataType.LONG_ARRAY) : null;
+        long mark = pack(block);
+        return marks != null && Arrays.stream(marks).anyMatch(value -> value == mark);
     }
 
     private boolean unmark(Block block) {

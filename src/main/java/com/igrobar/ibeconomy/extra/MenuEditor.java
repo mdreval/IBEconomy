@@ -73,6 +73,10 @@ final class MenuEditor {
     }
 
     /** 1.5.8: «Перенос вещей». / "Moving items". */
+    YamlCards cards() {
+        return this.cards;
+    }
+
     void moves(Player player) {
         this.cards.moves.open(player);
     }
@@ -87,6 +91,9 @@ final class MenuEditor {
         if (player.hasPermission(ShopEditor.PERMISSION)) {
             names.addAll(0, List.of("#ranks", "#donation", "#privates")); // магазины правятся там же, где меню / shops are edited where menus are
         }
+        for (Object[] window : WindowLooks.ALL) {
+            names.add("#win-" + window[0]); // 1.6.0: окна арены, дуэлей и событий / the arena, duel and event windows
+        }
         int at = Editor.page(page, names.size());
         Consumer<Player> again = who -> this.menus(who, at);
         Menu menu = this.editor.list(player, this.text(player, "me-title"), at, Editor.pages(names.size()), next -> this.menus(player, next), this.editor::open);
@@ -96,6 +103,12 @@ final class MenuEditor {
         CustomMenus custom = this.plugin.extras().customMenus();
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < names.size(); i++) {
             String name = names.get(at * Auction.INNER.length + i);
+            if (name.startsWith("#win-")) {
+                Object[] window = java.util.Arrays.stream(WindowLooks.ALL).filter(one -> name.equals("#win-" + one[0])).findFirst().orElseThrow();
+                YamlCards.Book book = WindowLooks.book((String) window[0], (Material) window[1]);
+                menu.set(Auction.INNER[i], Menu.item((Material) window[1], Text.color("&e&l") + Text.strip(this.text(player, "cd-book-" + book.id())), this.placed.lines(player, "me-window-lore")), click -> this.cards.card(click.player(), book, null, again));
+                continue;
+            }
             if (name.startsWith("#")) {
                 if (name.equals("#ranks")) {
                     menu.set(Auction.INNER[i], this.placed.item(player, Material.DIAMOND, "se-ranks"), click -> this.shops.ranks(click.player(), again));

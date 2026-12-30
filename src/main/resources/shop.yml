@@ -66,7 +66,7 @@
 
 # Версия файла: плагин по ней один раз дописывает новые примеры (удалённые примеры не возвращаются).
 # File version: the plugin adds new examples once by it (deleted examples don't come back).
-shop-version: 4
+shop-version: 9
 
 # 1.5.8: окно «Донат-магазин: какая карта?» в хабе. title — свой заголовок ("" — обычный), title-color — его цвет (&5, &#B81414);
 #   frame, fill — стекло по краям и на пустых клетках ("" — без него); frame-lore, fill-lore — надписи на нём.
@@ -86,6 +86,195 @@ shops:
   #   В хабе своего магазина нет: «Донат-магазин» сначала спросит, на какую карту придёт покупка. Нужен свой — добавьте раздел hub: рядом с default:.
   # 1.5.7: keys and sets are here, privileges are separate: game/ranks.yml, the /ranks command, the villager rank-seller, /ibe editor → Menus.
   #   The hub has no shop of its own: "Donation shop" first asks which map the purchase goes to. Want one — add a hub: section next to default:.
+  battle:
+    # 1.6.0: окно «Предметы для боя» донат-магазина: цены в рубинах. Описание вещи подставляется само. feature: item:<id> — вещь из pvp/battle-items.yml.
+    # 1.6.0: the donation shop's window "Battle items": prices in rubies. An item's description is put in by itself. feature: item:<id> — an item of pvp/battle-items.yml.
+    title: "{t:bi-title-shop}"
+    rows: 4
+    delivery: map
+    feature: battle
+    items:
+      # action — действие вместо покупки: здесь окно с крафтами / an action instead of a purchase: the window with the recipes here
+      recipes:
+        slot: 4
+        icon: CRAFTING_TABLE
+        name: "&e{t:action-battleitems}"
+        lore:
+          - "{t:bi-recipes-lore}"
+        price: 0
+        currency: ""
+        commands: []
+        action: battleitems
+        feature: battle
+      trap:
+        slot: 10
+        icon: NETHERITE_SCRAP
+        name: "{t:tp-name}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 50
+        currency: ""
+        commands:
+          - "trap give %player% 1"
+        permission: ""
+        once: false
+        feature: trap
+      disorientation:
+        slot: 11
+        icon: ENDER_EYE
+        name: "{t:bi-disorientation}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 40
+        currency: ""
+        commands:
+          - "battleitems give %player% disorientation 1"
+        permission: ""
+        once: false
+        feature: item:disorientation
+      dust:
+        slot: 12
+        icon: SUGAR
+        name: "{t:bi-dust}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 30
+        currency: ""
+        commands:
+          - "battleitems give %player% dust 1"
+        permission: ""
+        once: false
+        feature: item:dust
+      aura:
+        slot: 13
+        icon: PHANTOM_MEMBRANE
+        name: "{t:bi-aura}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 60
+        currency: ""
+        commands:
+          - "battleitems give %player% aura 1"
+        permission: ""
+        once: false
+        feature: item:aura
+      tornado:
+        slot: 14
+        icon: FIRE_CHARGE
+        name: "{t:bi-tornado}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 40
+        currency: ""
+        commands:
+          - "battleitems give %player% tornado 1"
+        permission: ""
+        once: false
+        feature: item:tornado
+      freeze:
+        slot: 15
+        icon: SNOWBALL
+        name: "{t:bi-freeze}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 45
+        currency: ""
+        commands:
+          - "battleitems give %player% freeze 1"
+        permission: ""
+        once: false
+        feature: item:freeze
+      talisman-power:
+        slot: 19
+        icon: AMETHYST_SHARD
+        name: "{t:bi-talisman-power}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 400
+        currency: ""
+        commands:
+          - "battleitems give %player% talisman-power 1"
+        permission: ""
+        once: false
+        feature: item:talisman-power
+      talisman-titan:
+        slot: 20
+        icon: NAUTILUS_SHELL
+        name: "{t:bi-talisman-titan}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 450
+        currency: ""
+        commands:
+          - "battleitems give %player% talisman-titan 1"
+        permission: ""
+        once: false
+        feature: item:talisman-titan
+      talisman-wind:
+        slot: 21
+        icon: FEATHER
+        name: "{t:bi-talisman-wind}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 350
+        currency: ""
+        commands:
+          - "battleitems give %player% talisman-wind 1"
+        permission: ""
+        once: false
+        feature: item:talisman-wind
+      sphere-life:
+        slot: 23
+        icon: HEART_OF_THE_SEA
+        name: "{t:bi-sphere-life}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 500
+        currency: ""
+        commands:
+          - "battleitems give %player% sphere-life 1"
+        permission: ""
+        once: false
+        feature: item:sphere-life
+      sphere-rage:
+        slot: 24
+        icon: FIREWORK_STAR
+        name: "{t:bi-sphere-rage}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 600
+        currency: ""
+        commands:
+          - "battleitems give %player% sphere-rage 1"
+        permission: ""
+        once: false
+        feature: item:sphere-rage
+      sphere-abyss:
+        slot: 25
+        icon: ECHO_SHARD
+        name: "{t:bi-sphere-abyss}"
+        lore:
+          - ""
+          - "&e{t:shop-price}: &f%price%"
+        price: 900
+        currency: ""
+        commands:
+          - "battleitems give %player% sphere-abyss 1"
+        permission: ""
+        once: false
+        feature: item:sphere-abyss
+
   default:
     title: "{t:shop-title-map}"
     rows: 4
@@ -161,6 +350,19 @@ shops:
           - "ibcase givekey %player% legendary 1 item"
         permission: ""
         once: false
+      # 1.6.0: предметы для боя — кнопка в окно shops.battle. Видна только на картах, где они включены (pvp/battle-items.yml, pvp/trap.yml).
+      # 1.6.0: battle items — a button to the window shops.battle. Seen only on the maps where they are on (pvp/battle-items.yml, pvp/trap.yml).
+      battle:
+        slot: 4
+        icon: NETHERITE_SWORD
+        name: "{t:bi-title}"
+        lore:
+          - "{t:bi-shop-lore}"
+        price: 0
+        currency: ""
+        commands: []
+        open: battle
+        feature: battle
       # Наборы (1.5.7): обычные вещи, меняйте как хотите / sets: ordinary items, change them as you like
       starter:
         slot: 20

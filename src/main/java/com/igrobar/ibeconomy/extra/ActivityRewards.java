@@ -204,12 +204,8 @@ public final class ActivityRewards extends Feature {
             }
             if (place < commands.size()) {
                 Object own = commands.get(place);
-                for (Object command : own instanceof List<?> list ? list : List.of(own)) {
-                    String line = String.valueOf(command).replace("%player%", String.valueOf(winner.name())).replace("%place%", String.valueOf(place + 1));
-                    if (!line.isBlank()) {
-                        this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
-                    }
-                }
+                ConsoleLine.run(this.plugin, (own instanceof List<?> list ? list : List.of(own)).stream().map(String::valueOf).toList(),
+                        String.valueOf(winner.name()), winner.uuid(), "%place%", String.valueOf(place + 1));
             }
             if (prize.signum() > 0) {
                 this.plugin.extras().winScreen().money(winner.uuid(), "top", currency, prize);

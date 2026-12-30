@@ -19,6 +19,8 @@
 #
 #  Свой набор: скопируйте любой, дайте другое название. Стикер — ваш текст ("Мой стикер") или {t:ключ} из lang (на 10 языках).
 #  Your own pack: copy any, rename it. A sticker is your text ("My sticker") or {t:key} from lang (in 10 languages).
+#  1.6.0: свой стикер со своим цветом — в разделе own набора, мышкой: /ibe editor → страница 2 → Стикеры. / An own sticker with an own colour is in the own section of a pack,
+#  with the mouse: /ibe editor → page 2 → Stickers.   own: {s1: {name: "Мой / My", color: "&c"}}
 #  После правки / after editing: /ibe reload
 # ----------------------------------------------------------------------------
 enabled: true

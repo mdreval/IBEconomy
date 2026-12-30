@@ -608,7 +608,8 @@ public final class Mines extends Feature implements Listener {
 
     private boolean mayMark(Player player) {
         return this.enabled && player.hasPermission("ibeconomy.mine.admin")
-                || this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION);
+                || this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION)
+                || this.plugin.extras().arenas().enabled() && player.hasPermission(MoreEditor.PERMISSION); // 1.6.0
     }
 
     /** Оба угла отмечены — кнопки в чате: что здесь поставить. / Both corners are marked — chat buttons: what to put here. */
@@ -624,6 +625,11 @@ public final class Mines extends Feature implements Listener {
         }
         if (this.plugin.extras().realty().enabled() && player.hasPermission(RealtyEditor.PERMISSION)) {
             line.addExtra(this.button(player, "ed-marked-realty", "/ibe editor realty"));
+        }
+        if (this.plugin.extras().arenas().enabled() && player.hasPermission(MoreEditor.PERMISSION)) {
+            line.addExtra(this.button(player, "ed-marked-arena", "/ibe editor arena")); // 1.6.0
+            line.addExtra(this.button(player, "ed-marked-duel", "/ibe editor duel"));
+            line.addExtra(this.button(player, "ed-marked-arenas", "/ibe editor arenas"));
         }
         String resizing = this.plugin.extras().editor().placed().resizing(player);
         if (resizing != null) {

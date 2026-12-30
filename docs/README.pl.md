@@ -6,6 +6,10 @@
 
 **Przewodnik po konfiguracji, każde ustawienie opisane:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
 
+**Każdy przycisk edytora, strona 2:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
+
+[Komendy w nagrodach: jakie słowa](GUIDE.pl.md#command-words)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -27,6 +31,7 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 
 | Rozdział | Co zawiera |
 |---|---|
+| **[Nowe w 1.6.0: od czego zacząć](GUIDE.pl.md#v160)** | [Najpierw zaznacz mapy](GUIDE.pl.md#work-maps) · [Areny PvP](GUIDE.pl.md#pvp-arena) · [Pojedynki o stawkę](GUIDE.pl.md#duels) · [Tryb walki](GUIDE.pl.md#combat-mode) · [Wydarzenia: zrzut](GUIDE.pl.md#airdrop) · [Wydarzenia: tajny handlarz](GUIDE.pl.md#secret-trader) · [Wydarzenia: zawody](GUIDE.pl.md#contests) · [Wydarzenia: boss](GUIDE.pl.md#boss) · [Kurier](GUIDE.pl.md#courier) · [Pełna kopia zapasowa](GUIDE.pl.md#full-backup) · [Edytor, strona 2](GUIDE.pl.md#editor-page-2) · [1.6.0: komendy, uprawnienia, placeholdery, hologramy i mieszkańcy](GUIDE.pl.md#v160-lists) |
 | **[Nowe w 1.5.8: przenoszenie rzeczy między Anarchiami](GUIDE.pl.md#item-transfer)** | [Przenoszenie rzeczy między Anarchiami](GUIDE.pl.md#item-transfer) · [Przykład: 4 Anarchie od początku do końca](GUIDE.pl.md#item-transfer-example) · [Złoty toporek pluginu: jak go zdobyć](GUIDE.pl.md#golden-axe) · [Przyciski menu z gotową nazwą i ikoną](GUIDE.pl.md#menu-buttons) |
 | **[Nowe w 1.5.7: wszystko myszką i ścieżka nowicjusza](GUIDE.pl.md#editor-menus)** | [Menu i zegar w slocie 9 myszką](GUIDE.pl.md#editor-menus) · [Okna zamiast komend](GUIDE.pl.md#windows) · [Sklep premium i sklep z blokami ochrony myszką](GUIDE.pl.md#editor-shops) · [Zadania, prace, rangi i nagrody myszką](GUIDE.pl.md#editor-rewards) · [Ścieżka nowicjusza](GUIDE.pl.md#newbie-path) · [Kilka takich samych hubów: skopiuj mapę](GUIDE.pl.md#editor-copy) · [Szukanie w ustawieniach](GUIDE.pl.md#editor-search) · [Zmień rozmiar domu, kopalni lub tartaku](GUIDE.pl.md#editor-resize) |
 | **[Nowości 1.5.4: sklepy, rangi, tartak, skup, magazyn](GUIDE.pl.md#v154)** | [Sklep według kategorii](GUIDE.pl.md#server-shop) · [Narzędzia 3×3](GUIDE.pl.md#big-tools) · [Menu mapy](GUIDE.pl.md#map-menus) · [Rangi](GUIDE.pl.md#ranks) · [Okno zestawów](GUIDE.pl.md#kits-window) · [Naklejki](GUIDE.pl.md#stickers) · [Kopalnia i tartak](GUIDE.pl.md#sawmill) · [Skup](GUIDE.pl.md#buyer) · [Magazyn osobisty](GUIDE.pl.md#personal-storage) · [Kowal](GUIDE.pl.md#smith) · [Napoje](GUIDE.pl.md#drinks) · [Płatne ogłoszenia](GUIDE.pl.md#announce) · [Okno topek](GUIDE.pl.md#tops-window) · [Ekran wygranej](GUIDE.pl.md#win-screen) · [Wieśniacy z zadaniami](GUIDE.pl.md#quest-npcs) · [Klan: zestaw, zasady, wyciszenie](GUIDE.pl.md#clan-extras) · [Cały ekwipunek i historia sprzedaży](GUIDE.pl.md#sale-history) · [Strona w podpowiedziach](GUIDE.pl.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.pl.md#tab-cmi-lp)** |
@@ -79,9 +84,20 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 ## Zrzuty ekranu
 
 <details>
-<summary><b>Pokaż 102 zrzutów ekranu</b></summary>
+<summary><b>Pokaż 113 zrzutów ekranu</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>Arena PvP: niewidzialne ogrodzenie z kopułą, wieśniacy przy wejściu i wyjściu, tablica i ranking (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Areny w edytorze: lista, przyciski areny PvP i areny pojedynków (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Pojedynki: arena pod kopułą, wieśniak, początek walki, tablica i okno (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-battle-items.png"><img src="images/gallery/1.6.0-battle-items.png" width="560"></a><br><sub>Przedmioty bojowe: hologram, okno, pułapka i jej przepis, sklep donacyjny (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-events.png"><img src="images/gallery/1.6.0-events.png" width="560"></a><br><sub>Wydarzenia: hologram mapy, ustawienia zrzutu, konkursów i tajemnego kupca, pasek konkursu (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-airdrop-trader.png"><img src="images/gallery/1.6.0-airdrop-trader.png" width="560"></a><br><sub>Otwarty zrzut i jego zawartość, tajemny kupiec i jego towary (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-teleport.png"><img src="images/gallery/1.6.0-teleport.png" width="560"></a><br><sub>Przycisk teleportu, który widzą tylko admini (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" width="560"></a><br><sub>Dwaj bossowie na arenie z pomocnikami, hologram bossa i skrzynia śmierci (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-courier.png"><img src="images/gallery/1.6.0-courier.png" width="560"></a><br><sub>Kurier: wieśniak, odbiorca, okno, kompas i zapłata (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-editor.png"><img src="images/gallery/1.6.0-editor.png" width="560"></a><br><sub>Druga strona edytora, sklepy map i ustawienia kuriera (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-vapes.png"><img src="images/gallery/1.6.0-vapes.png" width="560"></a><br><sub>Vape: kategoria w sklepie Survival, przełącznik i menu /drinks. Na początku wyłączone (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Przenoszenie rzeczy: wieśniak, okno z rzeczami i ceną, wybór Anarchii (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>Nowy przycisk, wiersze tłumaczone przez plugin i „Wygląd jak w pluginie” (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: ścieżka nowicjusza (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Menu huba w edytorze, jego ustawienia, kolor tytułu i wypełnienie pustych pól (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Sklep premium, rangi i wybór mapy ozdobione w edytorze. To przykład, swoje zrób, jak lubisz (1.5.8)</sub></td></tr>
@@ -273,6 +289,25 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | gotowa kopalnia lub tartak; znajdź drzewa ponownie | `ibeconomy.mine.admin` |
 | `/path [mapa]` (1.5.7) | `newbie` | Ścieżka nowicjusza: kroki i nagrody | `ibeconomy.path` |
 | `/moveitems [mapa]` (1.5.8) | `itemmove` | Przenoszenie rzeczy między Anarchiami | `ibeconomy.moveitems` |
+| `/arena [id]` (1.6.0) | | okno aren; `/arena pvp-1` — od razu na tę | `ibeconomy.arena` |
+| `/arena leave` (1.6.0) | | wyjść z areny | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | top wojowników areny | `ibeconomy.arena` |
+| `/duel [player] [stake]` (1.6.0) | | pojedynki: okno albo od razu wyzwanie | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` (1.6.0) | | przyjąć wyzwanie, odmówić | `ibeconomy.duel` |
+| `/duel test [arena]` (1.6.0) | | admin próbuje areny pojedynków sam: punkty i tablica, bez stawek; wyjście: `/arena leave` | `ibeconomy.admin` |
+| `/pvp` (1.6.0) | | czy jesteś w walce, ochrona nowicjusza | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` (1.6.0) | | wyłączyć i włączyć sobie PvP | `ibeconomy.pvp.toggle` |
+| `/mapevents` (1.6.0) | | wydarzenia mapy: co trwa i kiedy następne | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | uruchomić lub zatrzymać wydarzenie | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | teleport do miejsca, około 10 bloków od niego | `ibeconomy.mapevents.admin` |
+| `/contest` (1.6.0) | | trwające zawody i twój wynik | `ibeconomy.contest` |
+| `/courier` (1.6.0) | | wziąć paczkę | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | lista przedmiotów bojowych i ich receptury | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | daj przedmiot graczowi | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | receptura i jak używać pułapki | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | daj pułapkę graczowi | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | przywrócić pełną kopię; anulować | `ibeconomy.admin` |
+| `/ibe restore mysql [nazwa]` (1.6.0) | | przywrócić pliki z kopii w MySQL; bez nazwy — lista | `ibeconomy.admin` |
 | `/quests` | `tasks` | Zadania dzienne i tygodniowe | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Przepustka sezonowa | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Wydarzenia ekonomiczne: trwające, harmonogram, bonusy | `ibeconomy.events` |
@@ -431,6 +466,20 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.path` | wszyscy | `/path` |
 | `ibeconomy.moveitems` | wszyscy | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | nikt | `/moveitems`: bez dziennego limitu, nie ma nikt |
+| `ibeconomy.arena` | wszyscy | areny: wejście, wyjście, top |
+| `ibeconomy.arena.bypass` | nikt | wejść na zamkniętą arenę bez wejścia |
+| `ibeconomy.duel` | wszyscy | pojedynki o stawkę |
+| `ibeconomy.pvp` | wszyscy | `/pvp`: walka i ochrona nowicjusza |
+| `ibeconomy.pvp.toggle` | nikt | `/pvp on` i `/pvp off`, potrzebne też `toggle.enabled` |
+| `ibeconomy.combat.bypass` | admini | komendy działają też w walce |
+| `ibeconomy.mapevents` | wszyscy | okno wydarzeń |
+| `ibeconomy.mapevents.admin` | admini | `/mapevents start`, `stop` i `tp`, przycisk teleportu na czacie |
+| `ibeconomy.contest` | wszyscy | okno zawodów |
+| `ibeconomy.courier` | wszyscy | brać paczki |
+| `ibeconomy.battleitems` | wszyscy | wytwarzać, oglądać i używać przedmiotów bojowych |
+| `ibeconomy.battleitems.admin` | admini | dawać przedmioty bojowe |
+| `ibeconomy.trap` | wszyscy | wytwarzać, oglądać i stawiać pułapkę |
+| `ibeconomy.trap.admin` | admini | dawać pułapkę |
 | `ibeconomy.quickedit` | op | Shift+prawy klik na hologram, wieśniaka, posąg lub skrzynkę otwiera kartę (1.5.6) |
 | `ibeconomy.announce.color` | op | kolory w ogłoszeniach |
 | `ibeconomy.announce.bypass` | op | ogłoszenia bez czekania |
@@ -542,6 +591,22 @@ Zwykli gracze nie mogą zmieniać cudzych sald: każda taka komenda wymaga `ibec
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | postęp poziomu, ścięte drzewa i zarobek; dla kopalni `zone_mine_…`, wykopane bloki. Wszędzie |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Ścieżka nowicjusza |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | ile przeniesień zostało dziś, `∞` — bez limitu; wspólna cena |
+| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | id areny gracza albo puste; jej nazwa |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | wojownicy na jego arenie; na arenie z tym id, widać zewsząd |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | za tę wizytę: zabójstwa, śmierci, seria, zarobek |
+| `%ibeco_arena_combat%` (1.6.0) | wiersz „w walce” albo „można wyjść” |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | miejsce w topie tygodnia, zabójstwa razem, lider i jego zabójstwa |
+| `%ibeco_arenakills_week%` (1.6.0) | własne zabójstwa na arenach: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | miejsce w topie areny |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | zabójstwa w pojedynkach: `day`, `week`, `wipe`, `all`; miejsce w topie pojedynków |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | czy gracz jest w walce (`true`/`false`), ile sekund, z kim |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | czy gracz jest w pojedynku, rywal, jego zdrowie, stawka, czas |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | wygrane i przegrane pojedynki |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | co trwa i kiedy następne; tak samo `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | zawody: punkty, miejsce, pierwsza trójka |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss: nazwa, zdrowie, pełne zdrowie, twoje obrażenia |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | najlepsi w obrażeniach |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | kurier: metry do odbiorcy, czas, ile paczek jeszcze dziś |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sprzedano dziś, limit, czy autosprzedaż działa |
 | `%ibeco_buyer_level_<category>%` | poziom kategorii: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | strony gracza na tej mapie; maksimum |

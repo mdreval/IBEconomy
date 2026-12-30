@@ -119,6 +119,20 @@ public final class Extras {
     private final NewbiePath newbiePath;
     // 1.5.8
     private final ItemTransfer itemTransfer;
+    // 1.6.0
+    private final WindowLooks windowLooks;
+    private final Combat combat;
+    private final Arenas arenas;
+    private final Duels duels;
+    private final Trap trap;
+    private final BattleItems battleItems;
+    private final DeathChest deathChest;
+    private final Airdrop airdrop;
+    private final SecretTrader secretTrader;
+    private final Contests contests;
+    private final Boss boss;
+    private final Courier courier;
+    private final LiveEvents liveEvents;
     private final List<Feature> all;
     /** Короткий кэш плейсхолдеров, чтобы скорборды не нагружали базу. / Short placeholder cache. */
     private final Map<String, Object[]> placeholderCache = new ConcurrentHashMap<>();
@@ -223,6 +237,19 @@ public final class Extras {
         this.drinks = new Drinks(plugin);
         this.newbiePath = new NewbiePath(plugin);
         this.itemTransfer = new ItemTransfer(plugin);
+        this.windowLooks = new WindowLooks(plugin);
+        this.combat = new Combat(plugin);
+        this.arenas = new Arenas(plugin);
+        this.duels = new Duels(plugin);
+        this.trap = new Trap(plugin);
+        this.battleItems = new BattleItems(plugin);
+        this.deathChest = new DeathChest(plugin);
+        this.airdrop = new Airdrop(plugin);
+        this.secretTrader = new SecretTrader(plugin);
+        this.contests = new Contests(plugin);
+        this.boss = new Boss(plugin);
+        this.courier = new Courier(plugin);
+        this.liveEvents = new LiveEvents(plugin);
         this.all = List.of(this.treasury, this.wealthTax, this.inactiveTax, this.loans, this.terms, this.undo, this.stats, this.deathLoss,
                 this.bounties, this.daily, this.lottery, this.casino, this.sell, this.shop, this.subscriptions, this.coins, this.clanSystem, this.clans,
                 this.discordBot, this.notifications, this.payLimit, this.donations, this.payMenu, this.trade, this.signs, this.holograms, this.publicTop, this.updateChecker, this.welcome,
@@ -231,12 +258,14 @@ public final class Extras {
                 this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch,
                 this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage,
                 this.bigTools, this.serverShop, this.ranks, this.stickers, this.zones, this.buyer, this.winScreen, this.topsMenu, this.helpers,
-                this.storages, this.smith, this.announce, this.drinks, this.newbiePath, this.itemTransfer);
+                this.storages, this.smith, this.announce, this.drinks, this.newbiePath, this.itemTransfer,
+                this.combat, this.arenas, this.duels, this.airdrop, this.secretTrader, this.contests, this.boss, this.courier, this.liveEvents, this.trap, this.battleItems, this.deathChest);
     }
 
     /** Прочитать настройки всех функций. / Read every feature's settings. */
     public void load(FileConfiguration config) {
         ProgressBar.load(config.getConfigurationSection("progress-bar"));
+        this.windowLooks.load();
         for (Feature feature : this.all) {
             try {
                 feature.load(config);
@@ -380,7 +409,7 @@ public final class Extras {
         Object[] cached = this.placeholderCache.get(key);
         long now = System.currentTimeMillis();
         // цвет тега клана может бежать — из памяти его не брать / a clan tag's colour may be running — never from memory
-        if (cached != null && now - (long) cached[1] < 5_000L && !params.startsWith("clan_tag")) {
+        if (cached != null && now - (long) cached[1] < (params.startsWith("arena") || params.startsWith("combat") || params.startsWith("duel") || params.startsWith("boss_") || params.startsWith("courier") ? 1_000L : 5_000L) && !params.startsWith("clan_tag")) {
             return (String) cached[0];
         }
         for (Feature feature : this.all) {
@@ -404,6 +433,17 @@ public final class Extras {
 
     public void shutdown() {
         this.discordBot.stop();
+        this.duels.shutdown(); // ставки — обратно / the stakes go back
+        this.trap.shutdown(); // кубы исчезают, всё как было / the cubes go, everything is as it was
+        this.battleItems.shutdown();
+        this.deathChest.shutdown();
+        this.airdrop.shutdown();
+        this.secretTrader.shutdown();
+        this.contests.shutdown();
+        this.boss.shutdown();
+        this.courier.shutdown();
+        this.arenas.shutdown();
+        this.combat.shutdown();
         this.casino.shutdown();
         this.trade.shutdown();
         this.holograms.shutdown();
@@ -427,6 +467,20 @@ public final class Extras {
         this.clanSystem.shutdown();
         DataFile.flush(this.plugin);
     }
+
+    public WindowLooks windowLooks() { return this.windowLooks; }
+    public Combat combat() { return this.combat; }
+    public Arenas arenas() { return this.arenas; }
+    public Duels duels() { return this.duels; }
+    public BattleItems battleItems() { return this.battleItems; }
+    public DeathChest deathChest() { return this.deathChest; }
+    public Trap trap() { return this.trap; }
+    public Airdrop airdrop() { return this.airdrop; }
+    public SecretTrader secretTrader() { return this.secretTrader; }
+    public Contests contests() { return this.contests; }
+    public Boss boss() { return this.boss; }
+    public Courier courier() { return this.courier; }
+    public LiveEvents liveEvents() { return this.liveEvents; }
 
     public ServerShop serverShop() { return this.serverShop; }
     BigTools bigTools() { return this.bigTools; }

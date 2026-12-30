@@ -456,7 +456,7 @@ public final class MenuItems extends Feature implements Listener {
 
     // ------------------------------------------------------------------ protection
 
-    private boolean ours(ItemStack stack) {
+    boolean ours(ItemStack stack) {
         return this.enabled && this.idOf(stack) != null;
     }
 

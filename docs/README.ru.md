@@ -6,6 +6,10 @@
 
 **Справочник по настройкам, каждая настройка подробно:** [English](CONFIG.md) · [Русский](CONFIG.ru.md) · [Українська](CONFIG.uk.md) · [Deutsch](CONFIG.de.md) · [Español](CONFIG.es.md) · [Français](CONFIG.fr.md) · [Polski](CONFIG.pl.md) · [Português](CONFIG.pt.md) · [Türkçe](CONFIG.tr.md) · [中文](CONFIG.zh.md)
 
+**Каждая кнопка редактора, страница 2:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
+
+[Команды в призах: какие слова подставлять](GUIDE.ru.md#command-words)
+
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
 
 <p align="center">
@@ -27,6 +31,7 @@
 
 | Глава | Что внутри |
 |---|---|
+| **[Новое в 1.6.0: с чего начать](GUIDE.ru.md#v160)** | [Сначала отметьте карты](GUIDE.ru.md#work-maps) · [PvP-арены](GUIDE.ru.md#pvp-arena) · [Дуэли на ставку](GUIDE.ru.md#duels) · [Режим боя](GUIDE.ru.md#combat-mode) · [События: аирдроп](GUIDE.ru.md#airdrop) · [События: тайный торговец](GUIDE.ru.md#secret-trader) · [События: соревнования](GUIDE.ru.md#contests) · [События: босс](GUIDE.ru.md#boss) · [Курьер](GUIDE.ru.md#courier) · [Полная резервная копия](GUIDE.ru.md#full-backup) · [Редактор, страница 2](GUIDE.ru.md#editor-page-2) · [1.6.0: команды, права, плейсхолдеры, голограммы и жители](GUIDE.ru.md#v160-lists) |
 | **[Новое в 1.5.8: перенос вещей между Анархиями](GUIDE.ru.md#item-transfer)** | [Перенос вещей между Анархиями](GUIDE.ru.md#item-transfer) · [Пример: 4 Анархии от начала до конца](GUIDE.ru.md#item-transfer-example) · [Золотой топорик плагина: как его взять](GUIDE.ru.md#golden-axe) · [Кнопки меню с готовым названием и значком](GUIDE.ru.md#menu-buttons) |
 | **[Новое в 1.5.7: всё мышкой и путь новичка](GUIDE.ru.md#editor-menus)** | [Меню и часы в 9 слоте мышкой](GUIDE.ru.md#editor-menus) · [Окна вместо команд](GUIDE.ru.md#windows) · [Донат-магазин и магазин приватов мышкой](GUIDE.ru.md#editor-shops) · [Задания, профессии, привилегии и призы мышкой](GUIDE.ru.md#editor-rewards) · [Путь новичка](GUIDE.ru.md#newbie-path) · [Несколько одинаковых хабов: скопировать карту](GUIDE.ru.md#editor-copy) · [Поиск по настройкам](GUIDE.ru.md#editor-search) · [Изменить размер дома, шахты или лесопилки](GUIDE.ru.md#editor-resize) |
 | **[Новое в 1.5.4: магазины, привилегии, лесорубка, скупщик, склад](GUIDE.ru.md#v154)** | [Магазин по категориям](GUIDE.ru.md#server-shop) · [Инструменты 3×3](GUIDE.ru.md#big-tools) · [Меню карты](GUIDE.ru.md#map-menus) · [Привилегии](GUIDE.ru.md#ranks) · [Окно китов](GUIDE.ru.md#kits-window) · [Стикеры](GUIDE.ru.md#stickers) · [Шахта и лесорубка](GUIDE.ru.md#sawmill) · [Скупщик](GUIDE.ru.md#buyer) · [Личный склад](GUIDE.ru.md#personal-storage) · [Кузнец](GUIDE.ru.md#smith) · [Напитки](GUIDE.ru.md#drinks) · [Платные объявления](GUIDE.ru.md#announce) · [Окно топов](GUIDE.ru.md#tops-window) · [Экран выигрыша](GUIDE.ru.md#win-screen) · [Квестовые жители](GUIDE.ru.md#quest-npcs) · [Клан: набор, правила, мут](GUIDE.ru.md#clan-extras) · [Весь инвентарь и история продаж](GUIDE.ru.md#sale-history) · [Сайт в подсказках](GUIDE.ru.md#server-site) · **[TAB, CMI, LuckPerms](GUIDE.ru.md#tab-cmi-lp)** |
@@ -79,9 +84,20 @@
 ## Скриншоты
 
 <details>
-<summary><b>Показать 102 скриншотов</b></summary>
+<summary><b>Показать 113 скриншотов</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>PvP-арена: невидимая ограда с куполом, жители входа и выхода, табло и топ (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Арены в редакторе: список, кнопки PvP-арены и арены для дуэлей (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Дуэли: арена под куполом, житель, начало боя, табло и окно (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-battle-items.png"><img src="images/gallery/1.6.0-battle-items.png" width="560"></a><br><sub>Боевые предметы: голограмма, окно, трапка и её рецепт, донат-магазин (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-events.png"><img src="images/gallery/1.6.0-events.png" width="560"></a><br><sub>События: голограмма карты, настройки аирдропа, соревнований и тайного торговца, полоска соревнования (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-airdrop-trader.png"><img src="images/gallery/1.6.0-airdrop-trader.png" width="560"></a><br><sub>Открытый аирдроп и что внутри, тайный торговец и его товары (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-teleport.png"><img src="images/gallery/1.6.0-teleport.png" width="560"></a><br><sub>Кнопка «Телепортироваться», её видят только админы (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" width="560"></a><br><sub>Два босса на арене с помощниками, голограмма босса и сундук смерти (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-courier.png"><img src="images/gallery/1.6.0-courier.png" width="560"></a><br><sub>Курьер: житель, получатель, окно, компас и оплата (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-editor.png"><img src="images/gallery/1.6.0-editor.png" width="560"></a><br><sub>Вторая страница редактора, магазины карт и настройки курьера (1.6.0)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-vapes.png"><img src="images/gallery/1.6.0-vapes.png" width="560"></a><br><sub>Вейпы: категория в магазине Выживания, переключатель и меню /drinks. Сначала выключены (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-moving.png"><img src="images/gallery/1.5.8-moving.png" width="560"></a><br><sub>Перенос вещей: житель, окно с вещами и ценой, выбор Анархии (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.5.8-button.png"><img src="images/gallery/1.5.8-button.png" width="560"></a><br><sub>Новая кнопка, строки, которые переводит плагин, и «Вид как в плагине» (1.5.8)</sub></td></tr>
 <tr><td align="center" width="33%"><a href="images/gallery/1.5.7-path.png"><img src="images/gallery/1.5.7-path.png" width="280"></a><br><sub>/path: окно пути новичка (1.5.7)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-menus.png"><img src="images/gallery/1.5.7-menus.png" width="280"></a><br><sub>Меню хаба в редакторе, его настройки, цвет заголовка и заливка пустых клеток (1.5.8)</sub></td><td align="center" width="33%"><a href="images/gallery/1.5.7-shop.png"><img src="images/gallery/1.5.7-shop.png" width="280"></a><br><sub>Донат-магазин, привилегии и выбор карты, украшенные в редакторе. Это пример, у себя сделайте как нравится (1.5.8)</sub></td></tr>
@@ -273,6 +289,25 @@
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | готовая шахта или лесорубка; найти деревья заново | `ibeconomy.mine.admin` |
 | `/path [карта]` (1.5.7) | `newbie` | Путь новичка: шаги и награды | `ibeconomy.path` |
 | `/moveitems [карта]` (1.5.8) | `itemmove` | Перенос вещей между Анархиями | `ibeconomy.moveitems` |
+| `/arena [id]` (1.6.0) | | окно арен; `/arena pvp-1` — сразу на эту | `ibeconomy.arena` |
+| `/arena leave` (1.6.0) | | выйти с арены | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | топ бойцов арены | `ibeconomy.arena` |
+| `/duel [player] [stake]` (1.6.0) | | дуэли: окно или сразу вызов | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` (1.6.0) | | принять вызов, отказаться | `ibeconomy.duel` |
+| `/duel test [arena]` (1.6.0) | | админ пробует арену дуэлей один: точки и табло, без ставок; выйти — `/arena leave` | `ibeconomy.admin` |
+| `/pvp` (1.6.0) | | в бою ли вы, защита новичка | `ibeconomy.pvp` |
+| `/pvp on` · `/pvp off` (1.6.0) | | выключить и включить себе PvP | `ibeconomy.pvp.toggle` |
+| `/mapevents` (1.6.0) | | события карты: что идёт и когда следующее | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | начать или остановить событие | `ibeconomy.mapevents.admin` |
+| `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | телепорт к месту, примерно в 10 блоках от него | `ibeconomy.mapevents.admin` |
+| `/contest` (1.6.0) | | идущее соревнование и ваш счёт | `ibeconomy.contest` |
+| `/courier` (1.6.0) | | взять посылку | `ibeconomy.courier` |
+| `/battleitems` (1.6.0) | | список предметов для боя и их рецепты | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` (1.6.0) | | выдать предмет игроку | `ibeconomy.battleitems.admin` |
+| `/trap` (1.6.0) | | рецепт и как пользоваться трапкой | `ibeconomy.trap` |
+| `/trap give <player> [amount]` (1.6.0) | | выдать трапку игроку | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | вернуть полную копию; отменить возврат | `ibeconomy.admin` |
+| `/ibe restore mysql [название]` (1.6.0) | | вернуть файлы из копии в MySQL; без названия — список | `ibeconomy.admin` |
 | `/quests` | `tasks` | Ежедневные и еженедельные задания | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Сезонный пропуск | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Экономические ивенты: какой идёт, расписание, бонусы | `ibeconomy.events` |
@@ -431,6 +466,20 @@
 | `ibeconomy.path` | все | `/path` |
 | `ibeconomy.moveitems` | все | `/moveitems` |
 | `ibeconomy.moveitems.unlimited` | никому | `/moveitems`: без предела на день, нет ни у кого |
+| `ibeconomy.arena` | все | арены: вход, выход, топ |
+| `ibeconomy.arena.bypass` | никто | войти на закрытую арену без входа |
+| `ibeconomy.duel` | все | дуэли на ставку |
+| `ibeconomy.pvp` | все | `/pvp`: бой и защита новичка |
+| `ibeconomy.pvp.toggle` | никто | `/pvp on` и `/pvp off`, нужно ещё `toggle.enabled` |
+| `ibeconomy.combat.bypass` | админы | команды работают и в бою |
+| `ibeconomy.mapevents` | все | окно событий |
+| `ibeconomy.mapevents.admin` | админы | `/mapevents start`, `stop` и `tp`, кнопка «Телепортироваться» в чате |
+| `ibeconomy.contest` | все | окно соревнования |
+| `ibeconomy.courier` | все | брать посылки |
+| `ibeconomy.battleitems` | все | крафтить, смотреть и применять предметы для боя |
+| `ibeconomy.battleitems.admin` | админы | выдавать предметы для боя |
+| `ibeconomy.trap` | все | крафтить, смотреть и ставить трапку |
+| `ibeconomy.trap.admin` | админы | выдавать трапку |
 | `ibeconomy.quickedit` | op | Shift+правый клик по голограмме, жителю, статуе или кейсу открывает их карточку (1.5.6) |
 | `ibeconomy.announce.color` | op | цвета в объявлениях |
 | `ibeconomy.announce.bypass` | op | объявления без ожидания |
@@ -542,6 +591,22 @@
 | `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | прогресс до уровня, срублено деревьев и заработано; для шахты — `zone_mine_…`, выкопано блоков. Где угодно |
 | `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Путь новичка |
 | `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | сколько переносов осталось сегодня, `∞` — без предела; общая цена |
+| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | id арены, где игрок, или пусто; её название |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | бойцов на его арене; на арене с этим id, видно отовсюду |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | за это посещение: убийства, смерти, серия, заработок |
+| `%ibeco_arena_combat%` (1.6.0) | строка «в бою» или «можно выйти» |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | место в топе недели, всего убийств, лидер и его убийства |
+| `%ibeco_arenakills_week%` (1.6.0) | свои убийства на арене: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | место в топе арены |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | убийства на дуэлях: `day`, `week`, `wipe`, `all`; место в топе дуэлей |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | в бою ли игрок (`true`/`false`), сколько секунд, с кем |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | в дуэли ли игрок, соперник, его здоровье, ставка, время |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | сколько дуэлей выиграно и проиграно |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | что идёт сейчас и через сколько следующее; так же `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | соревнование: очки, место, первые три |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | босс: имя, здоровье, сколько всего, ваш урон |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | лучшие по урону |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | курьер: метров до получателя, время, сколько посылок ещё сегодня |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | продано за сегодня, предел, включена ли автопродажа |
 | `%ibeco_buyer_level_<category>%` | уровень категории: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | страниц у игрока на этой карте; сколько всего бывает |

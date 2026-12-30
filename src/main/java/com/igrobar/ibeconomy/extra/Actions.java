@@ -22,7 +22,8 @@ public final class Actions {
             "orders", "market", "dmarket", "findshop", "myshops", "vote", "sellchest",
             "achievements", "collections", "contracts", "liveauction", "mystats", "topkills", "toponline", "clan", "clantop",
             "store", "ranks", "rankperks", "kits", "stickers", "buyer", "storage", "smith", "drinks", "tops", "helper", "rtp",
-            "loan", "lend", "coins", "banknote", "payrequest", "promo", "privats", "trade", "moveitems");
+            "loan", "lend", "coins", "banknote", "payrequest", "promo", "privats", "trade", "moveitems",
+            "arena", "arenaleave", "duel", "mapevents", "contest", "boss", "courier", "battleitems");
 
     /** 1.5.7: у этих действий есть окно (Windows). / These actions have a window (Windows). */
     private static final java.util.Set<String> WINDOWS = java.util.Set.of("exchange", "account", "lottery", "goals", "insurance", "referral", "mapmoney", "halloffame",
@@ -123,6 +124,14 @@ public final class Actions {
             case "loan" -> Material.EMERALD;
             case "privats" -> Material.IRON_BLOCK;
             case "moveitems" -> Material.OAK_CHEST_BOAT;
+            case "arena" -> Material.IRON_SWORD;
+            case "arenaleave" -> Material.OAK_DOOR;
+            case "duel" -> Material.GOLDEN_SWORD;
+            case "mapevents" -> Material.FIREWORK_ROCKET;
+            case "contest" -> Material.GOLDEN_HELMET;
+            case "boss" -> Material.WITHER_SKELETON_SKULL;
+            case "courier" -> Material.LEATHER_BOOTS;
+            case "battleitems" -> Material.NETHERITE_SWORD;
             case "trade" -> Material.CHEST;
             case "lend" -> Material.GOLD_INGOT;
             case "coins" -> Material.GOLD_NUGGET;
@@ -556,7 +565,52 @@ public final class Actions {
             extras.windows().open(player, name, rest);
             return true;
         }
+        if (java.util.Set.of("spawn", "hub", "rtp", "world", "connect", "server").contains(name) && extras.combat().stop(player)) {
+            return true; // 1.6.0: из боя не телепортируются / no teleporting out of a fight
+        }
+        String needed = switch (name) { // 1.6.0
+            case "arena", "arenaleave" -> "ibeconomy.arena";
+            case "duel", "mapevents", "contest", "courier", "battleitems" -> "ibeconomy." + name;
+            case "boss" -> "ibeconomy.mapevents";
+            default -> null;
+        };
+        if (needed != null && !player.hasPermission(needed)) {
+            plugin.lang().send(player, "no-permission");
+            return true;
+        }
         switch (name) {
+            case "arena" -> { // arena, arena:pvp-1, arena:/warp pvp — команда, пока своих арен нет / a command while there are no arenas
+                if (rest.startsWith("/") && extras.arenas().arenaMaps().isEmpty()) {
+                    player.closeInventory();
+                    String command = rest.substring(1);
+                    if (!CustomMenus.commandExists(command)) {
+                        // псевдонимы CMI ловят саму строку, а не команду — даём им шанс / aliases of CMI catch the typed line, not a command — give them a chance
+                        org.bukkit.event.player.PlayerCommandPreprocessEvent typed = new org.bukkit.event.player.PlayerCommandPreprocessEvent(player, "/" + command, new java.util.HashSet<>(org.bukkit.Bukkit.getOnlinePlayers()));
+                        org.bukkit.Bukkit.getPluginManager().callEvent(typed);
+                        if (typed.isCancelled()) {
+                            return true; // другой плагин выполнил сам / another plugin did it
+                        }
+                        if (!CustomMenus.commandExists(typed.getMessage())) {
+                            plugin.lang().send(player, "ar-not-set");
+                            if (player.hasPermission("ibeconomy.admin")) {
+                                plugin.lang().send(player, "ar-not-set-admin");
+                            }
+                            return true;
+                        }
+                        command = typed.getMessage().substring(1);
+                    }
+                    player.performCommand(command);
+                } else {
+                    extras.arenas().openWindow(player, rest.startsWith("/") ? "" : rest);
+                }
+            }
+            case "arenaleave" -> extras.arenas().leave(player);
+            case "duel" -> extras.duels().open(player, 0);
+            case "mapevents" -> extras.liveEvents().open(player);
+            case "contest" -> extras.contests().open(player);
+            case "boss" -> extras.boss().open(player);
+            case "courier" -> extras.courier().open(player);
+            case "battleitems" -> extras.battleItems().open(player);
             case "top" -> {
                 // top:<валюта>:<карта> — топ той карты, что показывает голограмма / the map the hologram shows
                 String[] parts = rest.isEmpty() ? new String[0] : rest.split(":", 2);
@@ -679,13 +733,12 @@ public final class Actions {
             }
             case "command" -> {
                 if (!rest.isEmpty()) {
-                    player.performCommand(rest.startsWith("/") ? rest.substring(1) : rest.replace("%player%", player.getName()));
+                    player.performCommand(ConsoleLine.fill(rest, player.getName(), player.getUniqueId()));
                 }
             }
             case "console" -> {
                 if (!rest.isEmpty()) {
-                    String command = (rest.startsWith("/") ? rest.substring(1) : rest).replace("%player%", player.getName());
-                    plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
+                    ConsoleLine.run(plugin, List.of(rest), player.getName(), player.getUniqueId());
                 }
             }
             case "spawn" -> {

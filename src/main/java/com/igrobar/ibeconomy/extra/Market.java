@@ -354,7 +354,21 @@ public final class Market extends Feature {
             return null;
         }
         double sum = sum(base.doubleValue(), this.state(group, good.material()).demand, this.growth(good), good.min(), good.max(), n, true) * (1 + this.spread());
-        return BigDecimal.valueOf(sum).max(this.floor(player, good.material(), group).multiply(BigDecimal.valueOf(n)));
+        return BigDecimal.valueOf(sum).max(this.floor(player, good.material(), group).multiply(BigDecimal.valueOf(n)))
+                .max(this.shopPrice(good.material(), group).multiply(BigDecimal.valueOf(n)));
+    }
+
+    /** 1.6.0: цена этой вещи в /shop карты, за штуку; 0 — нет или market.shop-floor: false. / The item's price in the map's /shop, per piece; 0 — none or switched off. */
+    private BigDecimal shopPrice(Material material, String group) {
+        BigDecimal shop = this.config.getBoolean("shop-floor", true) ? this.plugin.extras().serverShop().offer(material, group, this.currency()) : null;
+        return shop == null ? BigDecimal.ZERO : shop;
+    }
+
+    /** 1.6.0: больше этого биржа за штуку не заплатит никогда; null — не торгует. / The most the market ever pays per piece; null — not traded. */
+    BigDecimal top(Material material, String group, Currency currency) {
+        Good good = this.goods.get(material);
+        BigDecimal base = good == null || !this.enabled || !this.mapAllowed(group) || !currency.id().equals(this.currency().id()) ? null : this.base(good, group);
+        return base == null ? null : base.multiply(BigDecimal.valueOf(good.max() * (1 - this.spread())));
     }
 
     BigDecimal sellIncome(Good good, String group, int n) {
@@ -755,6 +769,10 @@ public final class Market extends Feature {
         for (String line : this.plugin.lang().get(player, "market-lore", "%buy%", currency.format(this.buyCost(player, good, group, 1)),
                 "%sell%", currency.format(this.sellIncome(good, group, 1)), "%change%", this.arrow(this.change(good.material(), group))).split("\n")) {
             lore.add(line);
+        }
+        BigDecimal shop = this.shopPrice(good.material(), group);
+        if (shop.signum() > 0 && this.buyCost(player, good, group, 1).compareTo(shop) <= 0) {
+            lore.add(this.plugin.lang().get(player, "market-lore-shop"));
         }
         List<BigDecimal> hours = this.hours(good.material(), group);
         if (hours.size() > 1) {

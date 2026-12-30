@@ -1,0 +1,62 @@
+# ============================================================================
+#  IB Economy 1.6.0 — режим боя / the combat mode                                                    (pvp/combat.yml)
+# ============================================================================
+#  После удара между игроками на 15 секунд начинается бой: команды не работают (кроме переписки), летать нельзя, а кто вышел из игры — погиб.
+#  Над панелью — сколько осталось, вверху — здоровье соперника. Заменяет DeluxeCombat, CombatLogX, PvPManager и похожие: пока такой плагин
+#  стоит на сервере, наш режим боя молчит и ничего не трогает. Уберите старый плагин — заработает этот.
+#  Меняется и мышкой: /ibe editor → страница 2 → «Режим боя».
+#  After a hit between players a fight starts for 15 seconds: commands don't work (except messages), no flying, and whoever leaves the game is dead.
+#  The time left is above the hotbar, the rival's health is at the top. It replaces DeluxeCombat, CombatLogX, PvPManager and the like: while such a
+#  plugin is installed, ours stays silent and touches nothing. Remove the old plugin and this one works.
+#  Edited with the mouse too: /ibe editor → page 2 → "Combat mode".
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: pvp
+aliases: []
+
+# Карты, где это работает. Ни одной — не работает нигде, кроме PvP-арен плагина. / The maps where it works. None — nowhere but the plugin's PvP arenas.
+maps: []
+
+# Сколько секунд длится бой после последнего удара. / How many seconds a fight lasts after the last hit.
+seconds: 15
+# Не давать писать команды; эти — можно. / No commands; these are allowed.
+block-commands: true
+allowed-commands: [msg, m, r, reply, tell, w, pm]
+no-flight: true
+no-elytra: false
+# Полоска времени над панелью и здоровье соперника вверху. / The time bar above the hotbar and the rival's health at the top.
+action-bar: true
+health-bar: true
+# Вышел во время боя — погиб, вещи выпали, убийство засчитано. Кик и перезапуск сервера — не побег.
+# Left during a fight — dead, the items drop, the kill counts. A kick and a server restart are no escape.
+quit-is-death: true
+
+# Свои сообщения об убийстве: %killer%, %victim%, %weapon%, %health%. {t:…} — готовые строки на языке игрока, можно писать свои.
+# Own kill messages: %killer%, %victim%, %weapon%, %health%. {t:…} — ready lines in the player's language, own ones are fine too.
+kill-messages: true
+messages:
+  - "{t:cb-kill-1}"
+  - "{t:cb-kill-2}"
+  - "{t:cb-kill-3}"
+
+# Новичка не бьют столько минут его игры на сервере; 0 — выключено. Он сам снимает защиту командой /pvp on.
+# A newbie can't be hit for this many minutes of his play time; 0 — off. He takes the protection off himself with /pvp on.
+newbie-minutes: 30
+
+# Пауза между яблоками в секундах, 0 — без паузы. only-in-combat — только в бою и на арене.
+# The pause between apples in seconds, 0 — none. only-in-combat — only in a fight and in an arena.
+cooldowns:
+  only-in-combat: true
+  enchanted-apple: 20
+  golden-apple: 0
+
+# /pvp: игрок сам выключает себе PvP. Выключено; нужно ещё право ibeconomy.pvp.toggle. / A player turns PvP off for himself. Off; needs the permission too.
+toggle:
+  enabled: false
+  cooldown-minutes: 30
+
+# Крафт зачарованного золотого яблока: яблоко в центре и 8 золотых блоков вокруг (в самой игре такого крафта нет).
+# A recipe of the enchanted golden apple: an apple in the centre and 8 gold blocks around (the game itself has no such recipe).
+enchanted-apple-recipe: false

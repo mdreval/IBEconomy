@@ -12,9 +12,9 @@ enabled: true
 command: tops
 aliases: [stats]
 
-# Какие топы показывать (порядок в списке не важен): money, earned, kills, online, clans. Уберите лишний — вкладки не будет.
-# Which tops: money, earned, kills, online, clans. Remove one — no such tab.
-kinds: [money, earned, kills, online, clans]
+# Какие топы показывать (порядок в списке не важен): money, earned, kills, arena (PvP-арены, 1.6.0), duels (дуэли, 1.6.0), online, clans. Уберите лишний — вкладки не будет.
+# Which tops: money, earned, kills, arena (PvP arenas, 1.6.0), duels (1.6.0), online, clans. Remove one — no such tab.
+kinds: [money, earned, kills, arena, duels, online, clans]
 
 # Карты, которых нет в списке (группы из world-groups). Впишите свои хабы. / Maps not in the list (groups from world-groups). Put your hubs here.
 skip-maps: [hub, lobby, spawn]

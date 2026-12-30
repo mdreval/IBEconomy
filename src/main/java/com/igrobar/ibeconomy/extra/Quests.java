@@ -166,6 +166,9 @@ public final class Quests extends Feature {
         this.plugin.extras().achievements().progress(uuid, type, detail, amount);
         this.plugin.extras().clanSystem().event(uuid, this.plugin.service().groupOf(uuid), type, amount); // 1.5.2: опыт клана / clan XP
         this.plugin.extras().newbiePath().progress(uuid, type, detail, amount); // 1.5.7
+        if (type.equals("chop")) {
+            this.plugin.extras().contests().chopped(uuid, (int) amount); // 1.6.0
+        }
         if (!this.enabled || amount <= 0) {
             return;
         }
@@ -216,12 +219,7 @@ public final class Quests extends Feature {
             this.accounts().deposit(uuid, currency, currency.storageGroup(group), quest.money(), TxType.QUEST, "quests", null, "quest " + quest.id());
         }
         if (!quest.commands().isEmpty() && player != null) {
-            String playerName = player.getName();
-            this.plugin.tasks().global(() -> {
-                for (String command : quest.commands()) {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", playerName).replace("%uuid%", uuid.toString()));
-                }
-            });
+            ConsoleLine.run(this.plugin, quest.commands(), player.getName(), uuid);
         }
         if (quest.xp() > 0 && this.plugin.extras().pass() != null) {
             // ивент «опыт заданий ×N» / a "quest XP ×N" event

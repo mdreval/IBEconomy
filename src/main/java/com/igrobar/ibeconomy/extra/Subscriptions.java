@@ -192,15 +192,7 @@ public final class Subscriptions extends Feature {
     }
 
     private void run(List<String> commands, Player player, BigDecimal amount) {
-        if (commands.isEmpty()) {
-            return;
-        }
-        String name = player.getName();
-        this.plugin.tasks().global(() -> {
-            for (String command : commands) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", name).replace("%amount%", amount.toPlainString()));
-            }
-        });
+        ConsoleLine.run(this.plugin, commands, player.getName(), player.getUniqueId(), "%amount%", amount.toPlainString());
     }
 
     @Override

@@ -267,6 +267,7 @@ final class ClanPoints implements Listener {
         String text = Text.color("&6&l⚑ " + point.id + "\n" + (owner == null ? this.plugin.lang().server("cl-point-free")
                 : this.clans.tag(owner) + " &f" + owner.name) + (taking == null ? "" : "\n&f" + taking.name + " " + ProgressBar.of((int) now[1], this.seconds())));
         TextDisplay label = this.labels.get(point.id);
+        HoloCare.heal(label, "point:" + point.id);
         if (label != null && label.isValid()) {
             label.setText(text);
             return;

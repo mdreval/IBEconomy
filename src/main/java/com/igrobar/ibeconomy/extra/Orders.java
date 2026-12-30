@@ -297,6 +297,10 @@ public final class Orders extends Feature {
             return;
         }
         item.setAmount(1);
+        if (this.plugin.extras().battleItems().onlyAuction(item)) {
+            this.send(player, "bi-only-auction");
+            return;
+        }
         Auction auction = this.plugin.extras().auction();
         for (String name : this.list("blacklist")) {
             if (name.equalsIgnoreCase(item.getType().name())) {

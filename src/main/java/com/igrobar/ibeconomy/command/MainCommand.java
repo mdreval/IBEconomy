@@ -161,6 +161,12 @@ public final class MainCommand extends BaseCommand {
                     this.plugin.extras().editor().redo(player); // 1.5.7: снова сделать отменённое / do the undone again
                 } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("mine")) {
                     this.plugin.extras().editor().openMine(player); // 1.5.6: кнопки в чате после двух углов / chat buttons after two corners
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("arena")) {
+                    this.plugin.extras().editor().newArena(player, false); // 1.6.0: углы отмечены — новая арена / the corners are marked — a new arena
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("duel")) {
+                    this.plugin.extras().editor().newArena(player, true);
+                } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("arenas")) {
+                    this.plugin.extras().editor().arenas(player); // 1.6.0: список арен / the list of arenas
                 } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("realty")) {
                     this.plugin.extras().editor().openRealty(player);
                 } else if (action.startsWith("edit") && args.length > 1 && args[1].equalsIgnoreCase("resize")) {
@@ -193,6 +199,13 @@ public final class MainCommand extends BaseCommand {
                 try {
                     java.io.File file = this.plugin.backups().export();
                     this.send(sender, "backup-done", "%file%", file.getName());
+                    if (this.plugin.backups().fullOn()) {
+                        java.io.File full = this.plugin.backups().full();
+                        this.send(sender, "backup-full-done", "%file%", full.getName(), "%size%", String.format(java.util.Locale.ROOT, "%.1f", full.length() / 1048576.0));
+                    }
+                    if (this.plugin.mysqlFiles().on()) {
+                        this.send(sender, "backup-mysql-done", "%count%", String.valueOf(this.plugin.mysqlFiles().sync()), "%label%", label);
+                    }
                     this.plugin.audit(sender.getName() + " made a backup " + file.getName());
                 } catch (Exception exception) {
                     this.send(sender, "error", "%error%", exception.getMessage());
@@ -244,9 +257,38 @@ public final class MainCommand extends BaseCommand {
             this.send(sender, "usage-restore", "%label%", label);
             return;
         }
+        if (args[1].equalsIgnoreCase("cancel")) {
+            try {
+                com.igrobar.ibeconomy.feature.FullBackup.order(this.plugin.getDataFolder(), null);
+                this.send(sender, "restore-full-cancelled");
+            } catch (java.io.IOException exception) {
+                this.send(sender, "error", "%error%", exception.getMessage());
+            }
+            return;
+        }
+        if (args[1].equalsIgnoreCase("mysql")) {
+            this.restoreMysql(sender, label, args);
+            return;
+        }
         java.io.File file = new java.io.File(this.plugin.backups().folder(), args[1]);
         if (!file.isFile() || args[1].contains("/") || args[1].contains("\\") || args[1].contains("..")) {
             this.send(sender, "backup-not-found", "%file%", args[1]);
+            return;
+        }
+        if (args[1].endsWith(".zip")) { // 1.6.0: полная копия возвращается при запуске / a full copy is brought back at a start
+            if (!com.igrobar.ibeconomy.feature.FullBackup.good(file)) {
+                this.send(sender, "backup-not-found", "%file%", args[1]);
+                return;
+            }
+            this.ask(sender, label, "restore-full-ask", () -> {
+                try {
+                    com.igrobar.ibeconomy.feature.FullBackup.order(this.plugin.getDataFolder(), file.getName());
+                    this.send(sender, "restore-full-ready", "%file%", file.getName(), "%label%", label);
+                    this.plugin.audit(sender.getName() + " ordered a full restore from " + file.getName());
+                } catch (java.io.IOException exception) {
+                    this.send(sender, "error", "%error%", exception.getMessage());
+                }
+            }, "%file%", file.getName());
             return;
         }
         this.async(() -> {
@@ -269,6 +311,49 @@ public final class MainCommand extends BaseCommand {
                     this.send(sender, "error", "%error%", exception.getMessage());
                 }
             }), "%file%", file.getName(), "%count%", String.valueOf(rows.size()));
+        });
+    }
+
+    /** 1.6.0: файлы из копии в MySQL: список или возврат при запуске. / Files from the copy in MySQL: the list, or bringing one back at a start. */
+    private void restoreMysql(CommandSender sender, String label, String[] args) {
+        var files = this.plugin.mysqlFiles();
+        if (!files.mysql()) {
+            this.send(sender, "restore-mysql-off");
+            return;
+        }
+        this.async(() -> {
+            try {
+                var copies = files.copies();
+                if (copies.isEmpty()) {
+                    this.send(sender, "restore-mysql-none", "%label%", label);
+                    return;
+                }
+                if (args.length < 3) {
+                    this.send(sender, "restore-mysql-list");
+                    for (var copy : copies.subList(0, Math.min(15, copies.size()))) {
+                        this.raw(sender, "restore-mysql-line", "%time%", com.igrobar.ibeconomy.feature.MysqlFiles.time(copy.at()),
+                                "%count%", String.valueOf(copy.files()), "%label%", label, "%server%", copy.server());
+                    }
+                    return;
+                }
+                var chosen = copies.stream().filter(copy -> copy.server().equalsIgnoreCase(args[2])).findFirst().orElse(null);
+                if (chosen == null) {
+                    this.send(sender, "backup-not-found", "%file%", args[2]);
+                    return;
+                }
+                this.ask(sender, label, "restore-mysql-ask", () -> this.async(() -> {
+                    try {
+                        java.io.File zip = files.zip(chosen.server());
+                        com.igrobar.ibeconomy.feature.FullBackup.order(this.plugin.getDataFolder(), zip.getName());
+                        this.send(sender, "restore-full-ready", "%file%", zip.getName(), "%label%", label);
+                        this.plugin.audit(sender.getName() + " ordered a restore of files from MySQL: " + chosen.server());
+                    } catch (Exception exception) {
+                        this.send(sender, "error", "%error%", exception.getMessage());
+                    }
+                }), "%server%", chosen.server(), "%time%", com.igrobar.ibeconomy.feature.MysqlFiles.time(chosen.at()), "%count%", String.valueOf(chosen.files()));
+            } catch (SQLException exception) {
+                this.send(sender, "error", "%error%", exception.getMessage());
+            }
         });
     }
 
@@ -748,7 +833,18 @@ public final class MainCommand extends BaseCommand {
                 return args.length == 2 ? List.of("discord") : List.of();
             }
             case "restore" -> {
-                return args.length == 2 ? this.plugin.backups().names() : List.of();
+                if (args.length == 3) {
+                    return args[1].equalsIgnoreCase("mysql") ? this.plugin.mysqlFiles().names() : List.of();
+                }
+                if (args.length != 2) {
+                    return List.of();
+                }
+                List<String> files = new ArrayList<>(this.plugin.backups().names());
+                if (this.plugin.mysqlFiles().mysql()) {
+                    files.add(0, "mysql");
+                }
+                files.add("cancel");
+                return files;
             }
             default -> {
                 return List.of();

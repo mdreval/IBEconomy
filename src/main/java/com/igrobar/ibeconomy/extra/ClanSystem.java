@@ -1888,6 +1888,9 @@ public final class ClanSystem extends Feature implements Listener {
             this.send(player, clan == null ? "clan-none" : "feature-disabled");
             return;
         }
+        if (this.plugin.extras().combat().stop(player)) {
+            return;
+        }
         String group = this.group(uuid);
         if (!this.mapOk(group)) {
             this.notHere(player);
@@ -1921,6 +1924,9 @@ public final class ClanSystem extends Feature implements Listener {
             this.homeWait.remove(uuid, now);
             if (warmup > 0 && !stays || this.clanOf(uuid) == null) {
                 this.send(player, "privat-home-cancelled");
+                return;
+            }
+            if (this.plugin.extras().combat().stop(player)) {
                 return;
             }
             this.homeUsed.put(uuid, System.currentTimeMillis());

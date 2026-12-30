@@ -123,10 +123,7 @@ public record Prize(BigDecimal money, String currency, List<String> items, List<
     }
 
     private static void run(IBEconomy plugin, Player player, List<String> commands) {
-        String name = player.getName();
-        String uuid = player.getUniqueId().toString();
-        plugin.tasks().global(() -> commands.forEach(command -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
-                (command.startsWith("/") ? command.substring(1) : command).replace("%player%", name).replace("%uuid%", uuid))));
+        ConsoleLine.run(plugin, commands, player.getName(), player.getUniqueId());
     }
 
     /** Карта строки очереди, "" — любая. / The map of a queued line, "" — any. */

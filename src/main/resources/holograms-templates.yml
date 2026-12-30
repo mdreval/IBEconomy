@@ -53,6 +53,7 @@
 #   {shop-title:имя} {shop-map:имя} — название и карта магазина из shops/shop.yml (шаблоны shop-<имя> делаются сами)
 #   {clans:level:10} {clans:money:10} {clans:kills:10} — топ кланов (1.5.2); {awards:1} — призы за топы убийств и онлайна
 #   {stats:quests-month:5} {stats:auction-all:10} — лучшие в заданиях / продавцы аукциона карты
+#   {stats:arena-week:10} — топ PvP-арены; {event:airdrop} {event:trader} {event:contest} {event:boss} {event:arena} — события карты (1.6.0)
 #   {market:DIAMOND,COAL} {market:5} {market:map} — цены биржи: эти товары, пять самых изменившихся, название карты
 #   {orders:5} {orders:total} {orders:map} — заявки: самые дорогие, сколько всего, название карты
 #   {total} {richest} {earned-today} — экономика карты
@@ -1082,6 +1083,30 @@ templates:
       - "&7{t:ht-shop-line}"
       - "{line}"
       - "{anim:blink,&b:{t:ht-shop-hint}}"
+  # 1.6.0: предметы для боя — окно с ценами и крафтами / battle items — the window with prices and recipes
+  shop-battle:
+    facing: player
+    needs: none
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#A0380C10"
+    width: 260
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: -0.6
+    refresh-seconds: 60
+    click: shop:battle
+    lines:
+      - "{anim:shimmer,#FF5555,#FFE0B0,bold:⚔ {t:ht-battle-title} ⚔}"   # ht-battle-title: «Предметы для боя» / "Battle items"
+      - "{line}"
+      - "&6{t:ht-battle-1}"   # ht-battle-1: «Талисманы и сферы силы» / "Talismans and spheres of power"
+      - "&7{t:ht-battle-2}"   # ht-battle-2: «Трапка, смерч, заморозка» / "Trap, tornado, freeze"
+      - "&7{t:ht-battle-3}"   # ht-battle-3: «Купи или скрафти сам» / "Buy or craft"
+      - "{line}"
+      - "{anim:blink,&e:{t:ht-battle-hint}}"   # ht-battle-hint: «Нажми и готовься к бою!» / "Click and get ready to fight!"
   # ---------------------------------------------------------------- 1.4.0: аукцион, задания, пропуск, ивенты / auction, quests, pass, events
   auction:
     facing: player
@@ -1424,6 +1449,356 @@ templates:
       - "&7{map} &8· &f{t:pt-all}"
       - "{line}"
       - "{stats:online-all:10}"
+  # 1.6.0: PvP-арена и события карты. {event:airdrop}, {event:trader}, {event:contest}, {event:boss} — что идёт сейчас или когда следующее;
+  # {event:contest:top:3}, {event:boss:top:3} — лучшие сейчас; {event:arena} — сколько бойцов; {stats:arena-week:10} — топ арены.
+  # 1.6.0: the PvP arena and the map's events: what is on now or when the next one is; the best right now; how many fighters; the arena top.
+  arena-top:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    page-seconds: 8
+    click: "tops:arena"
+    pages:
+      - - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:tm-kind-arena} ⚔}"
+        - "&7{map} &8· &f{t:pt-all} &81/3"
+        - "{line}"
+        - "{stats:arena-all:10}"
+      - - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:tm-kind-arena} ⚔}"
+        - "&7{map} &8· &f{t:pt-week} &82/3"
+        - "{line}"
+        - "{stats:arena-week:10}"
+      - - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:tm-kind-arena} ⚔}"
+        - "&7{map} &8· &f{t:pt-day} &83/3"
+        - "{line}"
+        - "{stats:arena-day:10}"
+  arena-top-day:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "tops:arena:day"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:tm-kind-arena} ⚔}"
+      - "&7{map} &8· &f{t:pt-day}"
+      - "{line}"
+      - "{stats:arena-day:10}"
+  arena-top-week:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "tops:arena:week"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:tm-kind-arena} ⚔}"
+      - "&7{map} &8· &f{t:pt-week}"
+      - "{line}"
+      - "{stats:arena-week:10}"
+  arena-top-all:
+    facing: player
+    needs: none
+    personal: false
+    icon: NETHERITE_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "tops:arena:all"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:tm-kind-arena} ⚔}"
+      - "&7{map} &8· &f{t:pt-all}"
+      - "{line}"
+      - "{stats:arena-all:10}"
+  # 1.6.0: топ дуэлей: 3 страницы по очереди и по одному времени. / The duel top: 3 pages in turn and one period each.
+  duels-top:
+    facing: player
+    needs: none
+    personal: false
+    icon: GOLDEN_SWORD
+    icon-motion: spin
+    background: "#B0201608"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    page-seconds: 8
+    click: "tops:duels"
+    pages:
+      - - "{anim:shimmer,#FFC857,#FFFFFF,bold:⚔ {t:tm-kind-duels} ⚔}"
+        - "&7{map} &8· &f{t:pt-all} &81/3"
+        - "{line}"
+        - "{stats:duels-all:10}"
+      - - "{anim:shimmer,#FFC857,#FFFFFF,bold:⚔ {t:tm-kind-duels} ⚔}"
+        - "&7{map} &8· &f{t:pt-week} &82/3"
+        - "{line}"
+        - "{stats:duels-week:10}"
+      - - "{anim:shimmer,#FFC857,#FFFFFF,bold:⚔ {t:tm-kind-duels} ⚔}"
+        - "&7{map} &8· &f{t:pt-day} &83/3"
+        - "{line}"
+        - "{stats:duels-day:10}"
+  duels-top-day:
+    facing: player
+    needs: none
+    personal: false
+    icon: GOLDEN_SWORD
+    icon-motion: spin
+    background: "#B0201608"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "tops:duels:day"
+    lines:
+      - "{anim:shimmer,#FFC857,#FFFFFF,bold:⚔ {t:tm-kind-duels} ⚔}"
+      - "&7{map} &8· &f{t:pt-day}"
+      - "{line}"
+      - "{stats:duels-day:10}"
+  duels-top-week:
+    facing: player
+    needs: none
+    personal: false
+    icon: GOLDEN_SWORD
+    icon-motion: spin
+    background: "#B0201608"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "tops:duels:week"
+    lines:
+      - "{anim:shimmer,#FFC857,#FFFFFF,bold:⚔ {t:tm-kind-duels} ⚔}"
+      - "&7{map} &8· &f{t:pt-week}"
+      - "{line}"
+      - "{stats:duels-week:10}"
+  duels-top-all:
+    facing: player
+    needs: none
+    personal: false
+    icon: GOLDEN_SWORD
+    icon-motion: spin
+    background: "#B0201608"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "tops:duels:all"
+    lines:
+      - "{anim:shimmer,#FFC857,#FFFFFF,bold:⚔ {t:tm-kind-duels} ⚔}"
+      - "&7{map} &8· &f{t:pt-all}"
+      - "{line}"
+      - "{stats:duels-all:10}"
+  arena-enter:
+    facing: player
+    needs: none
+    personal: false
+    icon: IRON_SWORD
+    icon-motion: spin
+    background: "#B0200808"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 5
+    click: "arena"
+    lines:
+      - "{anim:shimmer,#FF6B6B,#FFFFFF,bold:⚔ {t:ar-b-title} ⚔}"
+      - "&7{map}"
+      - "{line}"
+      - "{event:arena}"
+      - "{t:ht-click-arena}"
+  map-events:
+    facing: player
+    needs: none
+    personal: false
+    icon: FIREWORK_ROCKET
+    icon-motion: spin
+    background: "#B0201408"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 5
+    click: "mapevents"
+    lines:
+      - "{anim:shimmer,#FFB347,#FFFFFF,bold:✦ {t:ht-events-title} ✦}"
+      - "&7{map}"
+      - "{line}"
+      - "&f{t:mx-name-airdrop}"
+      - "{event:airdrop}"
+      - "&f{t:mx-name-trader}"
+      - "{event:trader}"
+      - "&f{t:mx-name-contest}"
+      - "{event:contest}"
+      - "&f{t:mx-name-boss}"
+      - "{event:boss}"
+      - "{line}"
+      - "{t:look-open}"
+  airdrop:
+    facing: player
+    needs: none
+    personal: false
+    icon: CHEST
+    icon-motion: spin
+    background: "#B0201408"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 2
+    click: "mapevents"
+    lines:
+      - "{anim:shimmer,#FFD166,#FFFFFF,bold:{t:mx-name-airdrop}}"
+      - "&7{map}"
+      - "{line}"
+      - "{event:airdrop}"
+  secret-trader:
+    facing: player
+    needs: none
+    personal: false
+    icon: EMERALD
+    icon-motion: spin
+    background: "#B0180820"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 5
+    click: "mapevents"
+    lines:
+      - "{anim:shimmer,#C084FC,#FFFFFF,bold:{t:mx-name-trader}}"
+      - "&7{map}"
+      - "{line}"
+      - "{event:trader}"
+  contest:
+    facing: player
+    needs: none
+    personal: false
+    icon: GOLDEN_HELMET
+    icon-motion: spin
+    background: "#B0201408"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 2
+    click: "contest"
+    lines:
+      - "{anim:shimmer,#FFD166,#FFFFFF,bold:{t:mx-name-contest}}"
+      - "&7{map}"
+      - "{line}"
+      - "{event:contest}"
+      - "{event:contest:top:3}"
+  boss:
+    facing: player
+    needs: none
+    personal: false
+    icon: WITHER_SKELETON_SKULL
+    icon-motion: spin
+    background: "#B0180820"
+    width: 340
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 2
+    click: "boss"
+    lines:
+      - "{anim:shimmer,#C084FC,#FFFFFF,bold:{t:mx-name-boss}}"
+      - "&7{map}"
+      - "{line}"
+      - "{event:boss}"
+      - "{event:boss:top:3}"
+  courier:
+    facing: player
+    needs: none
+    personal: false
+    icon: LEATHER_BOOTS
+    icon-motion: spin
+    background: "#B0101808"
+    width: 300
+    box-width: 0
+    box-rows: 0
+    padding: 0
+    padding-top: 0
+    padding-bottom: 0
+    icon-offset: 0.0
+    refresh-seconds: 60
+    click: "courier"
+    lines:
+      - "{anim:shimmer,#A3E635,#FFFFFF,bold:{t:ht-courier-title}}"
+      - "&7{map}"
+      - "{line}"
+      - "{t:ht-courier-text}"
+      - "{t:look-open}"
   # 1.5.2: табло наград за топы: за день, за неделю, в конце вайпа. Числа берутся из top-rewards.activity в config.yml.
   # {awards:1} — приз за первое место, {awards:3} — за три. По табло нельзя кликнуть.
   # 1.5.2: the board of top prizes: for the day, the week, at the end of the wipe. Numbers come from top-rewards.activity in config.yml.

@@ -26,10 +26,10 @@ import org.bukkit.inventory.ItemStack;
  * is the /sell price × markup, selling works as /sell with the same daily limit. Own goods: enchanted gear, books, potions, spawners, tools.
  */
 public final class ServerShop extends Feature {
-    private static final String FILE = "server-shops.yml";
+    static final String FILE = "server-shops.yml";
 
     /** Категория или вкладка. / A category or a tab. */
-    private static final class Category {
+    static final class Category {
         String id;
         int slot;
         Material icon;
@@ -44,6 +44,8 @@ public final class ServerShop extends Feature {
         double markup = 5;
         List<Material> materials = List.of();
         ConfigurationSection prices;
+        /** 1.6.0: эта же вещь есть в магазине своим товаром — цена за штуку берётся оттуда. / The same item is an own good of the shop — its price per piece is used. */
+        final Map<Material, BigDecimal> same = new HashMap<>();
         List<Goods.Good> goods = List.of();
         final Map<String, Category> tabs = new LinkedHashMap<>();
     }
@@ -81,6 +83,8 @@ public final class ServerShop extends Feature {
     protected void reloaded() {
         this.shops.clear();
         this.minimum.clear();
+        this.samePrices();
+        this.vapes();
         ConfigurationSection shops = this.config.getConfigurationSection("shops");
         if (!this.enabled || shops == null) {
             return;
@@ -118,7 +122,162 @@ public final class ServerShop extends Feature {
                     }
                 }
             }
+            this.onePrice(shop.categories.values());
             this.shops.put(id.toLowerCase(Locale.ROOT), shop);
+        }
+    }
+
+    private boolean checked;
+
+    /** 1.6.0: три вещи стояли в «Снаряжении» Анархии чуть дороже, чем в «Ценных вещах», а яблоки были дороги в рубинах; строки, которые правил админ, не трогаются. / Three goods cost a little more in Anarchy's Gear than in Valuables; lines the admin has edited stay. */
+    private void samePrices() {
+        if (this.checked) {
+            return;
+        }
+        this.checked = true;
+        java.io.File file = this.plugin.file(FILE);
+        try {
+            String old = file.isFile() ? DataFile.read(file) : "";
+            String fresh = old
+                .replace("apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3300}", "apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3250}")
+                .replace("tnt: {slot: 22, item: TNT, amount: 16, price: 1400}", "tnt: {slot: 22, item: TNT, amount: 16, price: 1375}")
+                .replace("wind: {slot: 21, item: WIND_CHARGE, amount: 32, price: 1700}", "wind: {slot: 21, item: WIND_CHARGE, amount: 32, price: 1650}")
+                .replace("apples: {item: GOLDEN_APPLE, amount: 16, price: 60, currency: rubies,", "apples: {item: GOLDEN_APPLE, amount: 16, price: 20, currency: rubies,")
+                .replace("god-apple: {item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 90, currency: rubies,", "god-apple: {item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies,")
+                .replace("god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 90, currency: rubies}", "god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies}");
+            int anarchy = fresh.indexOf("\n  anarchy:");
+            if (anarchy >= 0) { // «Для боя»: две цены на выбор, как в «Ценных вещах» / "For fights": two prices to choose from, as in Valuables
+                fresh = fresh.substring(0, anarchy) + fresh.substring(anarchy)
+                    .replace("apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3250}", "apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3250, price2: 10, currency2: rubies}")
+                    .replace("god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies}", "god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies, price2: 10000, currency2: dollars}")
+                    .replace("totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies}", "totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies, price2: 6500, currency2: dollars}")
+                    .replace("pearls: {slot: 13, item: ENDER_PEARL, amount: 16, price: 2200}", "pearls: {slot: 13, item: ENDER_PEARL, amount: 16, price: 2200, price2: 20, currency2: rubies}")
+                    .replace("crystals: {slot: 15, item: END_CRYSTAL, amount: 16, price: 5000}", "crystals: {slot: 15, item: END_CRYSTAL, amount: 16, price: 5000, price2: 45, currency2: rubies}")
+                    .replace("wind: {slot: 21, item: WIND_CHARGE, amount: 32, price: 1650}", "wind: {slot: 21, item: WIND_CHARGE, amount: 32, price: 1650, price2: 15, currency2: rubies}")
+                    .replace("tnt: {slot: 22, item: TNT, amount: 16, price: 1375}", "tnt: {slot: 22, item: TNT, amount: 16, price: 1375, price2: 12, currency2: rubies}")
+                    .replace("obsidian: {slot: 23, item: OBSIDIAN, amount: 64, price: 2600}", "obsidian: {slot: 23, item: OBSIDIAN, amount: 64, price: 2600, price2: 24, currency2: rubies}")
+                    .replace("exp: {slot: 25, item: EXPERIENCE_BOTTLE, amount: 64, price: 4000}", "exp: {slot: 25, item: EXPERIENCE_BOTTLE, amount: 64, price: 4000, price2: 36, currency2: rubies}");
+            }
+            if (!fresh.equals(old)) {
+                DataFile.save(this.plugin, file, fresh);
+                this.config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.StringReader(fresh));
+                this.plugin.getLogger().info(FILE + ": golden apples, TNT and wind charges cost the same everywhere in the Anarchy shop now, apples cost 20 rubies, and the goods for fights have a price in dollars and in rubies.");
+            }
+        } catch (java.io.IOException exception) {
+            this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
+        }
+    }
+
+    private static final String VAPES = "# 1.6.0: + vapes category";
+    private static final List<String> FLAVOURS = List.of("mint", "mango", "berry", "ice", "cherry");
+
+    /**
+     * 1.6.0, один раз: категория «Вейпы» в магазине Выживания. Видна, только когда вейпы включены (shops/drinks.yml). Удалили — не вернётся.
+     * 1.6.0, once: the category "Vapes" in the Survival shop. Seen only when vapes are on (shops/drinks.yml). Deleted — it doesn't come back.
+     */
+    private void vapes() {
+        java.io.File file = this.plugin.file(FILE);
+        try {
+            String text = file.isFile() ? DataFile.read(file) : "";
+            ConfigurationSection shops = this.config.getConfigurationSection("shops");
+            if (shops == null || text.contains(VAPES)) {
+                return;
+            }
+            boolean test = text.contains("# 1.6.0: + vapes"); // пробная сборка: вейпы лежали в «Особых зельях» / a test build: vapes were in Special potions
+            text = text.replace("# 1.6.0: + vapes", "").stripTrailing();
+            for (String id : shops.getKeys(false)) {
+                ConfigurationSection potions = shops.getConfigurationSection(id + ".categories.potions.items");
+                for (String key : potions == null ? List.<String>of() : new ArrayList<>(potions.getKeys(false))) {
+                    if (test && key.startsWith("vape-") && text != null) {
+                        text = YamlCards.set(text, null, List.of("shops", id, "categories", "potions", "items", key));
+                    }
+                }
+            }
+            ConfigurationSection categories = shops.getConfigurationSection("survival.categories");
+            ConfigurationSection fresh = this.sample(FILE).getConfigurationSection("shops.survival.categories.vapes");
+            if (categories != null && fresh != null && !categories.contains("vapes")) {
+                java.util.Set<Integer> taken = new java.util.HashSet<>();
+                categories.getKeys(false).forEach(key -> taken.add(categories.getInt(key + ".slot", -1)));
+                int slot = fresh.getInt("slot");
+                for (int next = 10; taken.contains(slot) && next < shops.getInt("survival.rows", 5) * 9 - 9; next++) {
+                    slot = next % 9 == 0 || next % 9 == 8 ? slot : next;
+                }
+                for (String key : List.of("slot", "icon", "name", "lore")) {
+                    text = text == null ? null : YamlCards.set(text, key.equals("slot") ? (Object) slot : fresh.get(key), List.of("shops", "survival", "categories", "vapes", key));
+                }
+                for (String kind : FLAVOURS) {
+                    for (String key : List.of("item", "vape", "price")) {
+                        text = text == null ? null : YamlCards.set(text, fresh.get("items.vape-" + kind + "." + key), List.of("shops", "survival", "categories", "vapes", "items", "vape-" + kind, key));
+                    }
+                }
+            }
+            if (text == null) {
+                return;
+            }
+            text = text.stripTrailing() + "\n" + VAPES + "\n";
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(text);
+            this.flavours(test);
+            DataFile.save(this.plugin, file, text);
+            this.config = yaml;
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
+        }
+    }
+
+    private org.bukkit.configuration.file.YamlConfiguration sample(String name) throws java.io.IOException {
+        try (java.io.InputStream in = this.plugin.getResource(name)) {
+            return in == null ? new org.bukkit.configuration.file.YamlConfiguration() : org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
+    /** Новые виды — в drinks.yml; кто вейпами не пользовался, у того их нет и в /drinks. / The new kinds go to drinks.yml; whoever didn't use vapes doesn't get them in /drinks. */
+    private void flavours(boolean test) throws java.io.IOException, org.bukkit.configuration.InvalidConfigurationException {
+        this.plugin.saveFile("drinks.yml");
+        java.io.File file = this.plugin.file("drinks.yml");
+        String text = DataFile.read(file);
+        ConfigurationSection vapes = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file).getConfigurationSection("sections.vapes");
+        ConfigurationSection fresh = this.sample("drinks.yml").getConfigurationSection("sections.vapes");
+        if (vapes == null || fresh == null) {
+            return;
+        }
+        String next = text;
+        if (!vapes.isSet("in-drinks") && (test || !vapes.getBoolean("enabled", false))) {
+            next = YamlCards.set(next, false, List.of("sections", "vapes", "in-drinks"));
+        }
+        if (test && !vapes.getBoolean("enabled", false)) {
+            next = next == null ? null : YamlCards.set(next, true, List.of("sections", "vapes", "enabled"));
+        }
+        for (String kind : FLAVOURS) {
+            ConfigurationSection one = fresh.getConfigurationSection("items." + kind);
+            for (String key : one == null ? List.<String>of() : new ArrayList<>(one.getKeys(false))) {
+                if (vapes.isConfigurationSection("items." + kind) ? key.equals("puffs") && !vapes.isSet("items." + kind + ".puffs") : true) {
+                    next = next == null ? null : YamlCards.set(next, one.get(key), List.of("sections", "vapes", "items", kind, key));
+                }
+            }
+        }
+        if (next != null && !next.equals(text)) {
+            new org.bukkit.configuration.file.YamlConfiguration().loadFromString(next);
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(file.toPath(), next); // сразу: напитки читают файл следом / at once: the drinks read the file next
+        }
+    }
+
+    /** 1.6.0: одна вещь — одна цена во всём магазине: и в «Еде», и в «Снаряжении». / One item — one price in the whole shop: in Food as well as in Gear. */
+    private void onePrice(java.util.Collection<Category> categories) {
+        List<Category> all = new ArrayList<>(categories);
+        categories.forEach(category -> all.addAll(category.tabs.values()));
+        java.util.Set<Material> sold = new java.util.HashSet<>();
+        all.forEach(category -> category.goods.stream().filter(good -> good.item() != null && !good.item().hasItemMeta()).forEach(good -> sold.add(good.item().getType())));
+        for (Category category : all) {
+            for (Material material : category.auto ? category.materials : List.<Material>of()) {
+                BigDecimal price = null;
+                for (Category other : sold.contains(material) ? all : List.<Category>of()) {
+                    price = this.least(price, other, material, this.money(category.currency));
+                }
+                if (price != null) {
+                    category.same.put(material, price);
+                }
+            }
         }
     }
 
@@ -185,6 +344,122 @@ public final class ServerShop extends Feature {
         return category;
     }
 
+    /** 1.6.0: категория прямо из файла, для редактора: ещё не перечитана плагином. / A category right from the file, for the editor: not reloaded by the plugin yet. */
+    Category draft(ConfigurationSection shop, String shopId, List<String> keys) {
+        ConfigurationSection at = shop;
+        String currency = shop.getString("currency", "");
+        double markup = shop.getDouble("markup", 5);
+        for (int i = 0; i < keys.size(); i++) {
+            at = at == null ? null : at.getConfigurationSection((i == 0 ? "categories." : "tabs.") + keys.get(i));
+            if (at != null && i < keys.size() - 1) {
+                currency = at.getString("currency", currency);
+                markup = at.getDouble("markup", markup);
+            }
+        }
+        if (at == null) {
+            return null;
+        }
+        ConfigurationSection open = at;
+        if (!at.getBoolean("enabled", true)) {
+            open = new org.bukkit.configuration.file.YamlConfiguration().createSection("one", YamlCards.deep(at));
+            open.set("enabled", true);
+        }
+        Map<Material, String> catalog = ShopCatalog.all();
+        Category result = this.category(keys.get(keys.size() - 1), open, currency, markup, catalog, shopId);
+        ConfigurationSection others = shop.getConfigurationSection("categories");
+        if (result != null && result.auto && others != null) {
+            List<Category> all = new ArrayList<>(List.of(result));
+            for (String key : others.getKeys(false)) {
+                Category one = this.category(key, others.getConfigurationSection(key), shop.getString("currency", ""), shop.getDouble("markup", 5), catalog, shopId);
+                if (one != null) {
+                    all.add(one);
+                }
+            }
+            this.onePrice(all);
+        }
+        return result;
+    }
+
+    /**
+     * 1.6.0: за сколько эту вещь продаёт магазин карты по своей цене (items или prices), за штуку; null — такой нет. Дешевле биржа не продаёт.
+     * 1.6.0: what the map's shop sells this item for at its own price (items or prices), per piece; null — none. The market never sells cheaper.
+     */
+    BigDecimal offer(Material material, String group, Currency currency) {
+        if (!this.enabled || this.onMap(this.list("disabled-maps"), group)) {
+            return null;
+        }
+        List<Shop> here = this.shops.values().stream().filter(shop -> this.onMap(shop.maps, group)).toList();
+        BigDecimal least = null;
+        for (Shop shop : here.isEmpty() ? this.shops.values().stream().filter(shop -> shop.maps.isEmpty()).limit(1).toList() : here) {
+            for (Category category : shop.categories.values()) {
+                least = this.least(least, category, material, currency);
+                for (Category tab : category.tabs.values()) {
+                    least = this.least(least, tab, material, currency);
+                }
+            }
+        }
+        return least;
+    }
+
+    /** 1.6.0: самая низкая цена этой вещи в магазине карты, и там, где она считается сама; null — не продаётся. / The lowest price of the item in the map's shop, automatic prices too; null — not for sale. */
+    BigDecimal cheapest(Player player, Material material, String group, Currency currency) {
+        BigDecimal least = this.offer(material, group, currency);
+        if (!this.enabled || this.onMap(this.list("disabled-maps"), group)) {
+            return null;
+        }
+        for (Shop shop : this.shops.values()) {
+            if (!this.onMap(shop.maps, group)) {
+                continue;
+            }
+            for (Category category : shop.categories.values()) {
+                List<Category> all = new ArrayList<>(List.of(category));
+                all.addAll(category.tabs.values());
+                for (Category one : all) {
+                    if (one.auto && one.permission.isBlank() && one.materials.contains(material) && this.currencyOf(one, material).id().equals(currency.id())) {
+                        BigDecimal price = this.buyPrice(player, one, material, group);
+                        least = price != null && (least == null || price.compareTo(least) < 0) ? price : least;
+                    }
+                }
+            }
+        }
+        return least;
+    }
+
+    private BigDecimal least(BigDecimal least, Category category, Material material, Currency currency) {
+        if (!category.permission.isBlank()) {
+            return least;
+        }
+        List<BigDecimal> all = new ArrayList<>();
+        for (Goods.Good good : category.goods) {
+            if (good.item() == null || good.item().getType() != material || good.item().hasItemMeta() || !good.permission().isBlank()) {
+                continue;
+            }
+            BigDecimal count = BigDecimal.valueOf(good.item().getAmount());
+            if (this.money(good.currency()).id().equals(currency.id())) {
+                all.add(good.price().divide(count, 4, java.math.RoundingMode.UP));
+            }
+            if (good.price2().signum() > 0 && this.money(good.currency2()).id().equals(currency.id())) {
+                all.add(good.price2().divide(count, 4, java.math.RoundingMode.UP));
+            }
+        }
+        if (category.auto && category.materials.contains(material) && category.prices != null && category.prices.isSet(material.name()) && this.currencyOf(category, material).id().equals(currency.id())) {
+            ConfigurationSection own = category.prices.getConfigurationSection(material.name());
+            all.add(Goods.money(own != null ? own.getString("buy") : category.prices.getString(material.name())));
+        }
+        for (BigDecimal one : all) {
+            if (one.signum() > 0 && (least == null || one.compareTo(least) < 0)) {
+                least = one;
+            }
+        }
+        return least;
+    }
+
+    /** 1.6.0: дороже, чем эту вещь примет биржа: купить здесь и сдать туда с прибылью нельзя. / Above what the market pays: no buying here to sell there at a profit. */
+    private BigDecimal aboveMarket(Material material, String group, Currency currency, BigDecimal price) {
+        BigDecimal top = this.plugin.extras().market().top(material, group, currency);
+        return top == null ? price : price.max(top);
+    }
+
     private static void add(List<Material> materials, String name) {
         Material material = Material.matchMaterial(name);
         if (material != null && material.isItem() && !materials.contains(material)) {
@@ -194,13 +469,13 @@ public final class ServerShop extends Feature {
 
     // ------------------------------------------------------------------ prices
 
-    private Currency money(String id) {
+    Currency money(String id) {
         Currency currency = id == null || id.isBlank() ? null : this.plugin.service().currencyManager().get(id);
         return currency == null ? this.plugin.service().currencyManager().primary() : currency;
     }
 
     /** Цена покупки 1 штуки в auto-категории; null — не продаётся. / The buy price of 1 item in an auto category; null — not for sale. */
-    private BigDecimal buyPrice(Player player, Category category, Material material, String group) {
+    BigDecimal buyPrice(Player player, Category category, Material material, String group) {
         ConfigurationSection own = category.prices == null ? null : category.prices.getConfigurationSection(material.name());
         String fixed = own != null ? own.getString("buy") : category.prices == null ? null : category.prices.getString(material.name());
         Currency currency = this.money(own == null ? category.currency : own.getString("currency", category.currency));
@@ -211,6 +486,8 @@ public final class ServerShop extends Feature {
             if (buy.signum() <= 0) {
                 return null; // 0 — этот предмет здесь не продаётся / 0 — not for sale here
             }
+        } else if (category.same.containsKey(material)) {
+            buy = category.same.get(material);
         } else if (price == null || price.signum() <= 0) {
             return null;
         } else {
@@ -225,7 +502,7 @@ public final class ServerShop extends Feature {
             buy = buy.max(price.multiply(BigDecimal.valueOf(this.plugin.extras().sell().bonus(player.getUniqueId(), group)
                     * (1 + this.plugin.extras().cases().sellBonus(player) / 100.0) * this.config.getDouble("guard", 1.4))));
         }
-        BigDecimal scaled = currency.scale(buy);
+        BigDecimal scaled = currency.scale(this.aboveMarket(material, group, currency, buy));
         return scaled.signum() > 0 ? scaled : smallest(currency);
     }
 
@@ -236,13 +513,13 @@ public final class ServerShop extends Feature {
         return scaled.signum() > 0 ? scaled : BigDecimal.ONE;
     }
 
-    private Currency currencyOf(Category category, Material material) {
+    Currency currencyOf(Category category, Material material) {
         ConfigurationSection own = category.prices == null ? null : category.prices.getConfigurationSection(material.name());
         return this.money(own == null ? category.currency : own.getString("currency", category.currency));
     }
 
     /** Сколько дадут за 1 штуку сейчас; null — не скупается. / What 1 item brings now; null — not bought. */
-    private BigDecimal sellPrice(Player player, Category category, Material material, String group) {
+    BigDecimal sellPrice(Player player, Category category, Material material, String group) {
         SellShop sell = this.plugin.extras().sell();
         BigDecimal price = category.sell ? sell.price(material, group) : null;
         if (price == null || price.signum() <= 0) {
@@ -551,6 +828,10 @@ public final class ServerShop extends Feature {
             return currency.scale(price);
         }
         String group = this.group(player.getUniqueId());
+        if (!good.item().hasItemMeta()) {
+            BigDecimal count = BigDecimal.valueOf(good.item().getAmount());
+            price = price.max(this.aboveMarket(good.item().getType(), group, currency, BigDecimal.ZERO).multiply(count));
+        }
         BigDecimal back = sell.price(good.item().getType(), group);
         if (back == null || !sell.sellable(good.item(), group)) {
             return currency.scale(price);
@@ -594,7 +875,7 @@ public final class ServerShop extends Feature {
         boolean second = click.right() && good.price2().signum() > 0;
         Currency currency = this.money(second ? good.currency2() : good.currency());
         BigDecimal price = this.priceOf(player, good, second ? good.price2() : good.price(), currency);
-        if (price.signum() <= 0) {
+        if (price.signum() <= 0 || (second ? good.price2() : good.price()).signum() <= 0) {
             this.send(player, "cm-shop-not-sold"); // цена 0 — ошибка в файле, даром не отдаём / price 0 is a mistake in the file, nothing is free
             return;
         }

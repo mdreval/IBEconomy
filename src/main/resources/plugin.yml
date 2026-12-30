@@ -217,6 +217,48 @@ permissions:
   ibeconomy.moveitems.unlimited:
     description: no daily limit of moves in /moveitems (1.5.8)
     default: false
+  ibeconomy.arena:
+    description: /arena — PvP arenas, /arena leave, /arena top (1.6.0)
+    default: true
+  ibeconomy.arena.bypass:
+    description: walk into a PvP arena without the entrance (1.6.0)
+    default: false
+  ibeconomy.duel:
+    description: /duel — duels for a stake (1.6.0)
+    default: true
+  ibeconomy.pvp:
+    description: /pvp — the combat mode and the newbie protection (1.6.0)
+    default: true
+  ibeconomy.pvp.toggle:
+    description: /pvp on|off — turn PvP off for oneself, needs toggle.enabled in pvp/combat.yml (1.6.0)
+    default: false
+  ibeconomy.combat.bypass:
+    description: commands work during a fight (1.6.0)
+    default: op
+  ibeconomy.mapevents:
+    description: /mapevents — the airdrop, the secret trader, contests and the boss (1.6.0)
+    default: true
+  ibeconomy.mapevents.admin:
+    description: /mapevents start|stop <event> [map], /mapevents tp, the Teleport button (1.6.0)
+    default: op
+  ibeconomy.trap:
+    description: /trap — the recipe of the trap, and using it (1.6.0)
+    default: true
+  ibeconomy.trap.admin:
+    description: /trap give <player> [amount] (1.6.0)
+    default: op
+  ibeconomy.battleitems:
+    description: /battleitems — the recipes of battle items, and using them (1.6.0)
+    default: true
+  ibeconomy.battleitems.admin:
+    description: /battleitems give <player> <item> [amount] (1.6.0)
+    default: op
+  ibeconomy.contest:
+    description: /contest — the current contest (1.6.0)
+    default: true
+  ibeconomy.courier:
+    description: /courier — carry parcels for money (1.6.0)
+    default: true
   ibeconomy.smith:
     description: /smith — repair and enchant (1.5.4)
     default: true

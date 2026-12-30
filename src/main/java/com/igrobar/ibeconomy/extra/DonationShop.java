@@ -122,6 +122,9 @@ public final class DonationShop extends Feature implements Listener {
                         com.igrobar.ibeconomy.config.ConfigUpgrade.write(cases.toPath(), next);
                     }
                 }
+                if (template != null) {
+                    battle(file, template);
+                }
                 if (!merged.isEmpty()) {
                     this.plugin.getLogger().info("shop.yml updated for 1.5.7: " + String.join("; ", merged) + " (a copy of the old file: shop-before-1.5.7.yml)");
                 }
@@ -365,6 +368,103 @@ public final class DonationShop extends Feature implements Listener {
         }
         com.igrobar.ibeconomy.config.ConfigUpgrade.write(file.toPath(), versioned);
         return done;
+    }
+
+    /**
+     * 1.6.0, один раз (shop-version &lt; 9): окно «Предметы для боя» и кнопка к нему в магазинах карт. Видны только там, где предметы включены.
+     * 1.6.0, once (shop-version &lt; 9): the window "Battle items" and a button to it in the maps' shops. Seen only where the items are on.
+     */
+    static void battle(File file, String template) throws java.io.IOException {
+        YamlConfiguration own = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection shops = own.getConfigurationSection("shops");
+        ConfigurationSection button = YamlConfiguration.loadConfiguration(new java.io.StringReader(template)).getConfigurationSection("shops.default.items.battle");
+        if (shops == null || button == null || own.getInt("shop-version", 1) >= 9) {
+            return;
+        }
+        String text = java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+        String price = null;
+        for (String key : shops.getKeys(false)) {
+            ConfigurationSection shop = shops.getConfigurationSection(key);
+            ConfigurationSection items = shop == null ? null : shop.getConfigurationSection("items");
+            if (items != null && own.getInt("shop-version", 1) == 6 && "battle".equals(items.getString("battle.open"))) { // пробная сборка: кнопка стояла сбоку / a test build: the button was at the side
+                int top = above(items, button.getInt("slot"));
+                text = text == null || top < 0 ? text : YamlCards.set(text, top, List.of("shops", key, "items", "battle", "slot"));
+            }
+            if (key.equals("battle")) { // само окно: вместо кнопки в себя же — кнопка к крафтам / the window itself: a button to the recipes instead of one to itself
+                ConfigurationSection craft = YamlConfiguration.loadConfiguration(new java.io.StringReader(template)).getConfigurationSection("shops.battle.items.recipes");
+                boolean own7 = items != null && "battle".equals(items.getString("battle.open"));
+                if (own7) {
+                    text = text == null ? null : YamlCards.set(text, null, List.of("shops", key, "items", "battle"));
+                }
+                if (items != null && craft != null && !items.contains("recipes") && items.getKeys(false).stream().filter(id -> !own7 || !id.equals("battle")).noneMatch(id -> items.getInt(id + ".slot", -1) == craft.getInt("slot"))) {
+                    for (String field : new ArrayList<>(craft.getKeys(false))) {
+                        text = text == null ? null : YamlCards.set(text, craft.get(field), List.of("shops", key, "items", "recipes", field));
+                    }
+                }
+                ConfigurationSection trap = YamlConfiguration.loadConfiguration(new java.io.StringReader(template)).getConfigurationSection("shops.battle.items.trap");
+                if (items != null && trap != null && !items.contains("trap") && own.getInt("shop-version", 1) >= 6) { // пробная сборка убрала трапку и отсюда / a test build removed the trap from here too
+                    java.util.Set<Integer> taken = new java.util.HashSet<>();
+                    items.getKeys(false).forEach(id -> taken.add(items.getInt(id + ".slot", -1)));
+                    int place = java.util.stream.IntStream.concat(java.util.stream.IntStream.of(trap.getInt("slot")), java.util.stream.IntStream.range(0, Math.max(1, shop.getInt("rows", 4)) * 9)).filter(one -> !taken.contains(one)).findFirst().orElse(-1);
+                    for (String field : place < 0 ? List.<String>of() : new ArrayList<>(trap.getKeys(false))) {
+                        text = text == null ? null : YamlCards.set(text, field.equals("slot") ? (Object) place : trap.get(field), List.of("shops", key, "items", "trap", field));
+                    }
+                }
+                continue;
+            }
+            if (own.getInt("shop-version", 1) == 8) {
+                continue; // кнопка в магазинах карт уже стоит или убрана админом / the button in the maps' shops stands already or was removed by the admin
+            }
+            if (items == null || items.contains("battle") || key.equals("hub") || shop.isSet("map") || !shop.getString("permission", "").isBlank()) {
+                continue;
+            }
+            int top = above(items, button.getInt("slot"));
+            Integer slot = top < 0 ? null : top;
+            if ("trap".equals(items.getString("trap.feature"))) { // пробная сборка: трапка лежала прямо в магазине / a test build: the trap was right in the shop
+                price = items.getString("trap.price");
+                text = text == null ? null : YamlCards.set(text, null, List.of("shops", key, "items", "trap"));
+            }
+            if (slot == null) {
+                java.util.Set<Integer> taken = new java.util.HashSet<>();
+                items.getKeys(false).forEach(id -> taken.add(items.getInt(id + ".slot", -1)));
+                int rows = Math.max(1, Math.min(6, shop.getInt("rows", 3)));
+                List<Integer> places = new ArrayList<>(List.of(button.getInt("slot")));
+                for (int one = 9; one < rows * 9 - 9; one++) {
+                    if (one % 9 > 0 && one % 9 < 8) {
+                        places.add(one);
+                    }
+                }
+                slot = places.stream().filter(one -> one < rows * 9 && !taken.contains(one)).findFirst().orElse(null);
+            }
+            for (String field : slot == null ? List.<String>of() : new ArrayList<>(button.getKeys(false))) {
+                text = text == null ? null : YamlCards.set(text, field.equals("slot") ? (Object) slot : button.get(field), List.of("shops", key, "items", "battle", field));
+            }
+        }
+        java.util.regex.Matcher block = java.util.regex.Pattern.compile("(?m)^  battle:\\n(?:(?:    .*|[ ]*)\\n)+").matcher(template.replace("\r\n", "\n"));
+        java.util.regex.Matcher head = text == null ? null : java.util.regex.Pattern.compile("(?m)^shops:[^\\n]*\\n").matcher(text);
+        if (!shops.contains("battle") && head != null && head.find() && block.find()) {
+            text = text.substring(0, head.end()) + block.group().stripTrailing() + "\n\n" + text.substring(head.end());
+            if (price != null) {
+                text = YamlCards.set(text, price, List.of("shops", "battle", "items", "trap", "price"));
+            }
+        }
+        String versioned = text == null ? null : YamlCards.set(text, 9, List.of("shop-version"));
+        try {
+            new YamlConfiguration().loadFromString(versioned == null ? "" : versioned);
+        } catch (org.bukkit.configuration.InvalidConfigurationException broken) {
+            return;
+        }
+        if (versioned != null) {
+            com.igrobar.ibeconomy.config.ConfigUpgrade.write(file.toPath(), versioned);
+        }
+    }
+
+    /** Место кнопки — в верхнем ряду, над редким ключом; занято — -1. / The button's place: the top row, above the rare key; taken — -1. */
+    private static int above(ConfigurationSection items, int usual) {
+        java.util.Set<Integer> taken = new java.util.HashSet<>();
+        items.getKeys(false).stream().filter(id -> !id.equals("battle")).forEach(id -> taken.add(items.getInt(id + ".slot", -1)));
+        int over = items.getInt("key-rare.slot", -1) - 9;
+        return over >= 0 && !taken.contains(over) ? over : taken.contains(usual) ? -1 : usual;
     }
 
     /** В хабе только привилегии, и каждая есть в ranks.yml по той же цене. / The hub has privileges only, and each one is in ranks.yml at the same price. */
@@ -677,15 +777,15 @@ public final class DonationShop extends Feature implements Listener {
         int next = 0;
         for (String id : items.getKeys(false)) {
             ConfigurationSection item = items.getConfigurationSection(id);
-            if (item == null) {
-                continue;
+            if (item == null || !shop.group().isEmpty() && !this.plugin.extras().battleItems().offered(item.getString("feature", ""), shop.group())) { // в редакторе (карты нет) видно всё / the editor (no map) shows everything
+                continue; // 1.6.0: трапка и предметы для боя — только там, где они работают / the trap and battle items — only where they work
             }
             BigDecimal price = Money.parse(item.getString("price", "0"));
             boolean onMap = "map".equalsIgnoreCase(item.getString("delivery", delivery));
             // скидки товара заменяют скидки магазина / item discounts replace the shop's
             Map<String, Integer> own = item.isConfigurationSection("discounts") ? discounts(item) : shopDiscounts;
             offers.add(new Offer(id, item.getInt("slot", next), Menu.material(item.getString("icon"), Material.CHEST), item.getString("name", id),
-                    item.getStringList("lore"), price == null ? BigDecimal.ZERO : price, item.getString("currency", ""), item.getStringList("commands"),
+                    this.plugin.extras().battleItems().shopLore(item.getString("feature", ""), item.getStringList("lore")), price == null ? BigDecimal.ZERO : price, item.getString("currency", ""), item.getStringList("commands"),
                     item.getString("permission", ""), item.getString("permission-name", ""), item.getString("owned-permission", ""), own,
                     item.getBoolean("once", false), onMap, Math.max(0, Math.min(100, item.getInt("sale.percent", 0))), parseUntil(item.getString("sale.until", "")),
                     Math.max(0, item.getInt("stock", 0))));
@@ -822,6 +922,10 @@ public final class DonationShop extends Feature implements Listener {
             return;
         }
         List<Offer> offers = this.offers(shop);
+        if (offers.isEmpty() && shop.section().isSet("feature")) { // «Предметы для боя» здесь не работают / battle items don't work here
+            this.send(player, "shop-not-here", "%map%", this.plugin.groupDisplayName(shop.group(), player));
+            return;
+        }
         java.util.UUID uuid = player.getUniqueId();
         // что уже куплено (once) — из базы, в фоне / what was bought (once) — from the database, in the background
         this.plugin.tasks().async(() -> {
@@ -1013,7 +1117,19 @@ public final class DonationShop extends Feature implements Listener {
             if (gift) {
                 lore.add(this.plugin.lang().get(player, "gift-lore"));
             }
+            String door = shop.section().getString("items." + offer.id() + ".open", ""); // 1.6.0: кнопка в другой магазин с именем / a button to another named shop
+            String action = shop.section().getString("items." + offer.id() + ".action", ""); // 1.6.0: кнопка-действие, как в меню / an action button, as in menus
             menu.set(offer.slot(), Menu.item(offer.icon(), this.localize(offer.name(), player), lore), click -> {
+                if (!action.isBlank()) {
+                    this.plugin.extras().mainMenu().cameFrom(click.player(), "act:shop:" + (shop.named() ? shop.key() + ":" : "") + MapPick.shortName(shop.group()));
+                    Actions.run(this.plugin, click.player(), action);
+                    return;
+                }
+                if (!door.isBlank()) {
+                    this.plugin.extras().mainMenu().cameFrom(click.player(), "act:shop:" + MapPick.shortName(shop.group()));
+                    this.open(click.player(), door + ":" + MapPick.shortName(shop.group()));
+                    return;
+                }
                 if (gift && click.right()) {
                     gifts.choose(click.player(), shop, offer, price, 0);
                     return;
@@ -1130,11 +1246,7 @@ public final class DonationShop extends Feature implements Listener {
     }
 
     void run(String name, java.util.UUID uuid, List<String> commands) {
-        this.plugin.tasks().global(() -> {
-            for (String command : commands) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("%player%", name).replace("%uuid%", uuid.toString()));
-            }
-        });
+        ConsoleLine.run(this.plugin, commands, name, uuid);
     }
 
     // ------------------------------------------------------------------ waiting goods

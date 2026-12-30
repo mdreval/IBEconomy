@@ -126,7 +126,8 @@ public final class PromoCodes extends Feature {
         Currency currency = this.currency(code.getString("currency", ""));
         BigDecimal amount = currency.scale(this.money(code, "amount", "0"));
         String group = currency.storageGroup(this.plugin.service().groupOf(uuid));
-        if (amount.signum() > 0 && this.plugin.noIncome(player, currency, group)) {
+        List<String> items = code.getStringList("items"); // 1.6.0
+        if ((amount.signum() > 0 || !items.isEmpty()) && this.plugin.noIncome(player, currency, group)) {
             return; // промокод на доллары — не в хабе / a dollar promo code — not in the hub
         }
         try {
@@ -138,11 +139,11 @@ public final class PromoCodes extends Feature {
         if (amount.signum() > 0) {
             this.accounts().deposit(uuid, currency, group, amount, TxType.PROMO, "promo", null, "promo " + name);
         }
-        for (String command : code.getStringList("commands")) {
-            String line = command.replace("%player%", player.getName()).replace("%uuid%", uuid.toString());
-            this.plugin.tasks().global(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line));
+        if (!items.isEmpty()) {
+            new Prize(BigDecimal.ZERO, "", items, List.of(), "").give(this.plugin, uuid, player.getName(), this.plugin.service().groupOf(uuid), TxType.PROMO, "promo " + name);
         }
-        this.send(player, "promo-done", "%code%", name, "%amount%", currency.format(amount));
+        ConsoleLine.run(this.plugin, code.getStringList("commands"), player.getName(), uuid);
+        this.send(player, "promo-done", "%code%", name, "%amount%", items.isEmpty() ? currency.format(amount) : new Prize(amount, currency.id(), items, List.of(), "").describe(this.plugin, player));
         this.plugin.audit("promo " + name + " " + player.getName() + " " + amount.toPlainString());
     }
 }

@@ -81,6 +81,13 @@ final class Works {
             case "shop" -> x.shop().namedSection(first) != null || x.shop().shopFor(group) != null || !money(plugin, group); // в хабе спросит карту / the hub asks for a map
             case "storage" -> x.storages().opensOn(player, group);
             case "smith" -> x.smith().opensOn(player, group);
+            case "arena", "arenaleave" -> !x.arenas().on(group, false).isEmpty();
+            case "duel" -> x.duels().works(group);
+            case "contest" -> x.contests().works(group);
+            case "boss" -> x.boss().works(group);
+            case "courier" -> x.courier().works(group);
+            case "battleitems" -> x.battleItems().works(group) || x.trap().works(group);
+            case "mapevents" -> x.liveEvents().all().stream().anyMatch(event -> event.works(group));
             case "moveitems" -> x.itemTransfer().listed(group);
             case "drinks" -> x.drinks().opensOn(player, group);
             case "bounty" -> x.bounties().opensOn(player, group);

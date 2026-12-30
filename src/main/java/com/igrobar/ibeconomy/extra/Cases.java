@@ -599,6 +599,9 @@ public final class Cases extends Feature implements Listener {
             return null;
         }
         String text = String.valueOf(value).trim();
+        if (text.startsWith("data:")) { // 1.6.0: вещь целиком из редактора / a whole item from the editor
+            return Signs.decode(text.substring(5));
+        }
         int amount = 1;
         int colon = text.lastIndexOf(':');
         if (colon > 0 && text.substring(colon + 1).matches("\\d+")) {
@@ -1372,6 +1375,10 @@ public final class Cases extends Feature implements Listener {
         Template template = this.template(one.template);
         if (LabelLook.shown(one.holo) == null ? this.hologramOn(template) : LabelLook.shown(one.holo)) {
             Location at = this.labelAt(one);
+            if (view.label != null && view.label.isValid() && !at.getWorld().equals(view.label.getWorld())) {
+                view.label.remove(); // кейс с тем же именем теперь в другом мире / a case of the same name is in another world now
+            }
+            HoloCare.heal(view.label, "case:" + one.id);
             if (view.label == null || !view.label.isValid()) {
                 view.label = this.find(one.block, one.id + "#label", TextDisplay.class);
             }
@@ -1392,6 +1399,7 @@ public final class Cases extends Feature implements Listener {
             } else if (view.label.getLocation().distanceSquared(at) > 0.04) {
                 view.label.teleport(at);
             }
+            HoloCare.uncover(view.label);
             this.applyLabel(one, view);
         } else if (view.label != null) {
             if (view.label.isValid()) {
@@ -1417,6 +1425,28 @@ public final class Cases extends Feature implements Listener {
                 }
             }
         }
+    }
+
+    /** Видна ли надпись над этим кейсом: своё или как у вида. / Whether this case shows its label: its own setting or the kind's. */
+    boolean labelShown(Placed one) {
+        Boolean own = LabelLook.shown(one.holo);
+        return own == null ? this.hologramOn(this.template(one.template)) : own;
+    }
+
+    /** Включить или выключить надпись над одним кейсом. / Switch one case's label on or off. */
+    void switchLabel(Player player, Placed one) {
+        boolean shown = this.labelShown(one);
+        this.remember(player, "edit", one.id, copy(one));
+        LabelLook.change(one.holo, shown ? "off" : "on", "");
+        this.savePlaced();
+    }
+
+    /** Надпись вида выключают: и у кейсов, где она включена отдельно. / The kind's label is switched off: also at the cases where it is on by itself. */
+    void labelsLikeKind(String template) {
+        synchronized (this.placed) {
+            this.placed.values().stream().filter(one -> template.equalsIgnoreCase(one.template) && Boolean.TRUE.equals(LabelLook.shown(one.holo))).forEach(one -> one.holo.remove("show")); // высота и размер надписи остаются / the label's height and size stay
+        }
+        this.savePlaced();
     }
 
     /** Голограмма над кейсом: настройка шаблона или config.yml. / The hologram: the template setting or config.yml. */
@@ -2882,11 +2912,7 @@ public final class Cases extends Feature implements Listener {
             String rankLine = rankGiven ? "" : this.rankCommand(reward);
             if (!rankLine.isBlank()) {
                 // ранг общий на сервер — выдаётся сразу, остальное ждёт карту / a rank is server-wide — given now, the rest waits
-                String name = player.getName();
-                this.plugin.tasks().global(() -> {
-                    String line = rankLine.replace("%player%", name).replace("%uuid%", uuid.toString());
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line);
-                });
+                ConsoleLine.run(this.plugin, List.of(rankLine), player.getName(), uuid);
             }
             boolean markRank = rankGiven || !rankLine.isBlank();
             this.plugin.tasks().async(() -> {
@@ -2929,13 +2955,7 @@ public final class Cases extends Feature implements Listener {
             }
         }
         if (!commands.isEmpty()) {
-            String name = player.getName();
-            this.plugin.tasks().global(() -> {
-                for (String command : commands) {
-                    String line = command.replace("%player%", name).replace("%uuid%", uuid.toString());
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line.startsWith("/") ? line.substring(1) : line);
-                }
-            });
+            ConsoleLine.run(this.plugin, commands, player.getName(), uuid);
         }
         BigDecimal money = reward.money;
         String key = reward.key;
@@ -3539,6 +3559,9 @@ public final class Cases extends Feature implements Listener {
                         return;
                     }
                     one.map = map;
+                }
+                if (!this.labelShown(one)) {
+                    LabelLook.change(one.holo, "on", ""); // новый кейс всегда с надписью, даже если у вида её когда-то выключили / a new case always has its label, even if the kind's one was switched off once
                 }
                 String map = this.mapOf(one, player);
                 if (!this.mapAllowed(map)) {

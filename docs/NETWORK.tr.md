@@ -6,7 +6,7 @@
 
 > **Tüm haritalar tek sunucuda mı? Bunların hiçbiri gerekmez.** `storage.type: sqlite` ve `network.enabled: false` kalsın. MySQL gerekmez, her şey eskisi gibi dosyalardan çalışır.
 
-**İçindekiler:** [1. Nasıl çalışır](#how) · [2. Gerekenler](#need) · [3. MySQL veritabanı](#mysql) · [4. Eski verileri taşıma](#move) · [5. Her sunucuda config.yml](#config) · [6. Aynı olması gereken dosyalar](#files) · [7. Başlatma ve kontrol](#check) · [8. Ayrı sunucuda hub](#hub) · [9. Ortak olanlar](#shared) · [10. Güvenlik](#safety) · [11. Redis](#redis) · [12. Hatalar](#errors) · [13. Sorular](#faq)
+**İçindekiler:** [1. Nasıl çalışır](#how) · [2. Gerekenler](#need) · [3. MySQL veritabanı](#mysql) · [4. Eski verileri taşıma](#move) · [5. Her sunucuda config.yml](#config) · [6. Aynı olması gereken dosyalar](#files) · [7. Başlatma ve kontrol](#check) · [8. Ayrı sunucuda hub](#hub) · [9. Ortak olanlar](#shared) · [Arenalar ve etkinlikler (1.6.0)](#v160) · [10. Güvenlik](#safety) · [Yedek ve geri yükleme (1.6.0)](#backup) · [11. Redis](#redis) · [12. Hatalar](#errors) · [13. Sorular](#faq)
 
 > [!TIP]
 > **1.5.7.** Birkaç aynı merkez: birinde duran her şey tek tıkla diğerinde belirir, başka sunucuda da — [adım adım](GUIDE.tr.md#editor-copy)
@@ -172,6 +172,9 @@ Bir sunucuyu ayarlayın, sonra diğerlerine kopyalayın:
 | `shops/prices.yml`, `shops/exchange-market.yml` | Evet, hub bu haritanın borsasını gösteriyorsa |
 | `shops/shop.yml` | Evet, bağış mağazası hub'da da açılıyorsa |
 | `game/contracts.yml`, `shops/live-auction.yml` | Kendi haritasının sunucusunda gerekir; hub dosyasız da gösterir |
+| `clans/clans.yml`, `game/ranks.yml`, `game/stickers.yml` | Evet: oyuncunun klanı, ayrıcalıkları ve çıkartmaları tüm ağda aynıdır |
+| `pvp/arenas.yml` | Hayır: içinde arenaların kendi sunucusunun dünyasındaki koordinatları vardır |
+| `pvp/` içindeki diğerleri, `events/` klasörü | Olur, ama sonra her sunucuda «Nerede çalışır» bölümünü kontrol edin |
 | `holograms/`, `cases/`, `game/mines/` | Hayır: hologramlar, kasalar ve madenler kendi sunucusunun dünyasındadır |
 | `data/`, `data.db` | **Asla kopyalamayın** |
 | `config.yml` | Olur, sonra `server-name` ve `world-groups` değerlerini düzeltin |
@@ -186,9 +189,9 @@ Bir sunucuyu ayarlayın, sonra diğerlerine kopyalayın:
 /ibe network
 
 Server network: 3 running (messages: database)
-● hub (this server) — v1.5.2, players: 4, maps: hub
-● anarchy — v1.5.2, players: 21, maps: anarchy
-● survival — v1.5.2, players: 17, maps: survival
+● hub (this server) — v1.6.0, players: 4, maps: hub
+● anarchy — v1.6.0, players: 21, maps: anarchy
+● survival — v1.6.0, players: 17, maps: survival
 Shared jobs (taxes, lottery, wipe) are done by another server.
 ```
 
@@ -233,6 +236,24 @@ Başka sunuculardaki haritalar için hub hologramları her zamanki gibi kurulur:
 | Dondurulan oyuncular, başka sunucudaki oyuncuya mesaj | Envanterler (eklenti dokunmaz) |
 | Klanlar, kasaları, depoları ve etiketleri | |
 | Klan üsleri, görevler, güçlendiriciler, savaşlar, ittifaklar, noktalar (bir kez ödenir ve sayılır) | |
+| Arena ve düello galibiyetleri, çıkartmalar (1.6.0) | Arenalar, harita etkinlikleri, kurye, tuzaklar (1.6.0) |
+
+<a id="v160"></a>
+### Ağda arenalar, düellolar ve harita etkinlikleri (1.6.0)
+
+Bunların hepsi bir dünyada olur, bu yüzden kendi haritasının sunucusunda ayarlanır. Haritayı `/ibe editor` içindeki «Nerede çalışır» bölümünde tam o sunucuda işaretleyin. Hub’da bir şey işaretlemeniz gerekmez.
+
+| Özellik | Hangi sunucuda ayarlanır | Tüm ağda ortak olan |
+|---|---|---|
+| PvP arenaları ve düellolar | arenanın bulunduğu sunucu. Yalnızca aynı sunucudaki oyuncu düelloya çağrılabilir | galibiyetler, savaşçı sıralamaları, para |
+| Airdrop, gizli tüccar, yarışmalar, boss, ölüm sandığı | haritanın dünyalarının bulunduğu sunucu | ödüller o haritanın bakiyesine gider |
+| Kurye | haritanın dünyalarının bulunduğu sunucu | oyuncunun bugün aldığı paket sayısı |
+| Savaş modu, savaş eşyaları, tuzak | gereken her sunucuda | yeni oyuncu koruması ve `/pvp on` · `/pvp off` seçimi |
+| Çıkartmalar | her yerde aynı `game/stickers.yml` | satın alınan paketler ve takılan çıkartma |
+
+**Bir harita iki sunucuda mı (anarchy-1 ve anarchy-2)?** Planlı etkinliği yalnızca biri başlatır, diğeri bekler. Arenalar her birinin kendisinindir.
+
+Etkinlik hologramlarını haritanın sunucusuna koyun: hub, başka sunucuda ne olduğunu görmez.
 
 <a id="safety"></a>
 ## 10. Güvenlik
@@ -250,6 +271,25 @@ mysqldump -u ibeconomy -p ibeconomy > ibeconomy-backup.sql
 
 - **Eklentiyi tüm sunucularda birlikte güncelleyin**: hepsini durdurun, dosyayı değiştirin, başlatın.
 - Envanteri sunucular arasında taşıyan eklentileri, Anarşi eşyaları Survival'a geçmeyecek şekilde ayarlayın. IB Economy başka eklentilerin envanterlerini denetlemez.
+
+<a id="backup"></a>
+### Ağda yedek ve geri yükleme (1.6.0)
+
+- **Yalnızca veritabanı yedeği yeter.** İçinde her sunucunun dosyalarının taze kopyası da vardır: `ibeco_files` tablosu, parolasız. Her sunucunun kendi kopyası vardır, adı `server-name` ile başlar. [Ayrıntılı](GUIDE.tr.md#mysql-files)
+- **`/ibe backup`** ortak veritabanının tamamını ve komutu yazdığınız sunucunun dosyalarını kaydeder.
+
+**Tüm ağı tam yedekten geri getirmek**
+
+1. Yedeğin bulunduğu sunucuda `/ibe restore full-….zip` ve `/ibe confirm` yazın.
+2. **Bütün** sunucuları durdurun.
+3. Önce bu sunucuyu başlatın ve konsolda `Restore: the database was brought back` satırını bekleyin.
+4. Diğerlerini başlatın. Veritabanı tüm ağ için geri geldi, dosyalar yalnızca ilk sunucuda.
+
+**Bir sunucuda eklenti klasörü kayboldu**
+
+1. Eklentiyi kurun, `config.yml` içinde `storage`, `network` ve `world-groups` bölümlerini doldurun, sunucuyu başlatın.
+2. `/ibe restore mysql` kopyaları gösterir. Bu sunucunun adıyla başlayanı seçin: `/ibe restore mysql anarchy-1a2b3c`, sonra `/ibe confirm`.
+3. Yalnızca bu sunucuyu yeniden başlatın, diğerleri çalışmaya devam edebilir.
 
 <a id="redis"></a>
 ## 11. Redis gerekli mi?
@@ -282,6 +322,7 @@ Ayar tüm sunucularda aynı olmalıdır. MySQL yine gerekir. Redis açılışta 
 | `/ibe doctor`: world-groups içinde harita yok | `harita_adi: []` satırını ekleyin |
 | Oyuncunun parası sunucularda farklı | Proxy UUID iletmiyor ya da `currencies/` farklı |
 | 8156 veya 8765 portu dolu | Tek bilgisayarda iki sunucu. `public-top` ve `web-panel` için başka `port` verin ya da diğer sunucularda kapatın |
+| Arena, sandık ya da boss görünmüyor | Harita yanlış sunucuda işaretli. Onu «Nerede çalışır» bölümünde bu haritanın dünyalarının bulunduğu sunucuda işaretleyin |
 | Oylar gelmiyor | Votifier oyu ağdaki herhangi bir tek sunucuya göndermeli: ödül oyuncunun olduğu yere gider |
 
 <a id="faq"></a>

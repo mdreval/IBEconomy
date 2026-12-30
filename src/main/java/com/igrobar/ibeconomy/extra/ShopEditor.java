@@ -59,8 +59,16 @@ final class ShopEditor {
             return this.text(player, "se-default");
         }
         ConfigurationSection section = this.section(shop);
+        if (battle(section)) {
+            return Text.color("&f") + Text.strip(this.text(player, "bi-title"));
+        }
         String group = section == null || this.plugin.extras().shop().named(shop, section) ? null : this.plugin.service().groups().resolve(shop);
         return group == null ? shop : Text.color("&f") + Text.strip(this.plugin.groupDisplayName(group, player));
+    }
+
+    /** 1.6.0: окно «Предметы для боя», а не отдельный магазин. / The "Battle items" window, not a separate shop. */
+    private static boolean battle(ConfigurationSection section) {
+        return section != null && section.getString("feature", "").equals("battle");
     }
 
     void shops(Player player, int page, Consumer<Player> back) {
@@ -84,13 +92,13 @@ final class ShopEditor {
         for (int i = 0; i < Auction.INNER.length && at * Auction.INNER.length + i < names.size(); i++) {
             String name = names.get(at * Auction.INNER.length + i);
             ConfigurationSection items = all.getConfigurationSection(name + ".items");
-            boolean fixed = name.equalsIgnoreCase("default") || name.equalsIgnoreCase("hub");
+            boolean fixed = name.equalsIgnoreCase("default") || name.equalsIgnoreCase("hub") || battle(all.getConfigurationSection(name));
             List<String> lore = new ArrayList<>(this.about(player, name, all.getConfigurationSection(name)));
             lore.addAll(this.placed.lines(player, "se-list-lore", "%id%", name, "%count%", String.valueOf(items == null ? 0 : items.getKeys(false).size())));
             if (!fixed) {
                 lore.addAll(this.placed.lines(player, "se-list-delete"));
             }
-            menu.set(Auction.INNER[i], Menu.item(name.equalsIgnoreCase("hub") ? Material.COMPASS : name.equalsIgnoreCase("default") ? Material.ENDER_CHEST : Material.CHEST, Text.color("&e&l") + Text.strip(this.title(player, name)), lore), click -> {
+            menu.set(Auction.INNER[i], Menu.item(name.equalsIgnoreCase("hub") ? Material.COMPASS : name.equalsIgnoreCase("default") ? Material.ENDER_CHEST : battle(all.getConfigurationSection(name)) ? Material.NETHERITE_SWORD : Material.CHEST, Text.color("&e&l") + Text.strip(this.title(player, name)), lore), click -> {
                 if (click.shift() && click.right() && !fixed) {
                     this.cards.write(click.player(), FILE, name, "delete", YamlCards.single(List.of("shops", name), null));
                     again.accept(click.player());
@@ -135,7 +143,9 @@ final class ShopEditor {
     private List<String> about(Player player, String name, ConfigurationSection section) {
         DonationShop donation = this.plugin.extras().shop();
         List<String> lore = new ArrayList<>();
-        if (donation.named(name, section)) {
+        if (battle(section)) {
+            lore.addAll(this.placed.lines(player, "se-shop-battle"));
+        } else if (donation.named(name, section)) {
             String map = section.getString("map", "");
             String who = section.getString("permission", "").isBlank() ? this.text(player, "se-who-all") : Text.strip(Text.color(donation.rankName(section.getString("permission-name", ""), section.getString("permission", ""), player)));
             lore.addAll(this.placed.lines(player, "se-shop-named", "%id%", name, "%map%", map.isBlank() ? this.text(player, "se-map-here") : this.mapTitle(player, map), "%who%", who));

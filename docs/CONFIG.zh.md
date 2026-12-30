@@ -67,6 +67,8 @@
 | `cases/cases-templates.yml`、`cases/cases.yml` | 箱子模板（奖品、价格、等级、魔法图腾）· 已放置的箱子。 |
 | `data.db` | SQLite 数据库（余额、历史、领地……）。不要编辑。 |
 | `backups/` | 余额备份 `balances-<日期>.csv`。 |
+| `backups/full-….zip` | 完整备份（1.6.0）. [→](GUIDE.zh.md#full-backup) |
+| `events/*.yml`, `pvp/*.yml` | 1.6.0 新功能：从哪里开始. [→](GUIDE.zh.md#v160) |
 | `web-token.txt` | 网页面板的登录令牌。 |
 | `admin-actions.log` | 管理员操作、冻结和小号警报的日志。 |
 
@@ -189,6 +191,10 @@
 | `discord.donations` | `true` | 报告捐赠充值。 |
 | `backups.every-hours` | `24` | 每 N 小时自动备份余额（`0` —— 仅手动，`/ibe backup`）。 |
 | `backups.keep` | `7` | 保留最近几个备份。恢复：`/ibe restore <文件>`。 |
+| `backups.full` | `true` | 余额之外的完整备份（1.6.0）. [→](GUIDE.zh.md#full-backup) |
+| `backups.full-keep` | `5` | 保留多少份 |
+| `backups.history-days` | `30` | 带上多少天的操作记录，0 为全部 |
+| `backups.files-in-mysql` | `true` | 在 MySQL 数据库中保存插件文件的副本 (1.6.0)。[→](GUIDE.zh.md#mysql-files) |
 | `admin-menu.step` | `100` | `/ibe menu`：一次点击的金额；Shift —— ×10。 |
 | `shared-accounts.enabled` | `true` | `/account` —— 公会、城镇或团队的账户；成员可存可取。 |
 | `shared-accounts.max-per-player` | `3` | 一名玩家可拥有的账户数。 |
@@ -1080,6 +1086,7 @@
 |---|---|---|
 | `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | 连签天数 → amount、currency、commands、broadcast（1.4.5）。 |
 | `traders.floating-prices` | `true` | 商人浮动价格；false 为固定（1.4.5）。 |
+| `traders.shop-floor` | `true` | `true` — 硬币商人不会比所在地图的 `/shop` 卖得更便宜 |
 
 <a id="menu-items"></a>
 ## 菜单物品 (1.4.5)
@@ -1135,6 +1142,7 @@
 | `orders.announce / blacklist` | `false / []` | 在地图上公告新求购单；不能求购的物品。 |
 | `auction.price-history.enabled / days` | `true / 30` | `/ah` 中的价格历史；保留多少天。 |
 | `market.sell-price-multiplier` | `1.65` | `auto` 商品的基础价 = `/sell` 价格 × 此数字。低于 1.5 时玩家可能倒卖获利。 |
+| `market.shop-floor` | `true` | `true` — 在地图 `/shop` 有单独价格的物品，市场不会卖得更便宜 |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | 价格可偏离基础价多远；买入价与卖出价之差。 |
 | `market.step / move-percent` | `256 / 5` | 多少个物品会推动价格，以及推动多少 %。 |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | 价格回到基础价的速度；每小时的随机波动。 |
@@ -1176,6 +1184,7 @@
 | `orders.announce / blacklist` | `false / []` | 在地图上公告新求购单；不能求购的物品。 |
 | `auction.price-history.enabled / days` | `true / 30` | `/ah` 中的价格历史；保留多少天。 |
 | `market.sell-price-multiplier` | `1.65` | `auto` 商品的基础价 = `/sell` 价格 × 此数字。低于 1.5 时玩家可能倒卖获利。 |
+| `market.shop-floor` | `true` | `true` — 在地图 `/shop` 有单独价格的物品，市场不会卖得更便宜 |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | 价格可偏离基础价多远；买入价与卖出价之差。 |
 | `market.step / move-percent` | `256 / 5` | 多少个物品会推动价格，以及推动多少 %。 |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | 价格回到基础价的速度；每小时的随机波动。 |
@@ -1263,7 +1272,7 @@
 | `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | 1 级价格；自定上限；不出售项 |
 | `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | 饮品与电子烟；电子烟默认关闭 |
 | `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | 价格、单人间隔分钟、任意两条间隔秒、链接 |
-| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | 标签页；不显示的地图 |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, arena, online, clans] / [hub, lobby, spawn]` | 标签页；不显示的地图 |
 | `game/win-screen.yml` | `places` |  | `case`、`casino`、`lottery`、`buyer`、`daily`、`achievement`、`top`：分别设置 |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | 每日委托数、报酬 = `/sell` 价 × 此数、每级加成 %、各级所需信任 |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | 新手之路：是否开启、命令、大厅提示、进服后几秒、多久提醒一次、能否跳过步骤. [→](GUIDE.zh.md#newbie-path) |
@@ -1277,6 +1286,88 @@
 | `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | 不能转移的物品；`*` — 任意字母：`"*SHULKER_BOX"` |
 | `game/item-transfer.yml` | `private-blocks` | `false` | `true` — 可以转移领地方块。初始为不可以：在新地图上需要重新合成或购买。普通的铁块、金块、钻石块不算领地方块，可以转移 |
 | `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
+| `pvp/arenas.yml` | `enabled / command / maps` | `true / arena / []` | PvP 竞技场; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#pvp-arena) |
+| `pvp/arenas.yml` | `arenas.<id>.reward` | `money: 100` | 击杀奖励：金钱、其他货币、物品、命令 |
+| `pvp/arenas.yml` | `arenas.<id>.entry / points` | `random / []` | 出现位置: 里面的随机位置，或您标记的点 |
+| `pvp/arenas.yml` | `arenas.<id>.protect-seconds` | `5` | 进入后保护（秒）: 新进来的人多少秒内不能被打；0 为没有保护 |
+| `pvp/arenas.yml` | `arenas.<id>.keep-items / keep-levels` | `false / true` | 死亡保留物品 · 死亡保留等级: `keep-items`：关闭 — 物品归击杀者，开启 — 始终保留；`keep-levels`：等级同理 |
+| `pvp/arenas.yml` | `arenas.<id>.entry-price` | `0` | 入场费: 0 为免费；钱进国库 |
+| `pvp/arenas.yml` | `arenas.<id>.allow` | `[pearl, golden-apple, …]` | 允许的内容: 珍珠、苹果、药水、饮料、图腾、盾牌、弓、水晶、三叉戟、重锤、钓鱼竿。紫颂果、鞘翅和飞行一开始是禁止的 |
+| `pvp/arenas.yml` | `arenas.<id>.forbidden` | `[]` | 其他禁用物品: 任何物品，例如 `NETHERITE_*` 或 `FIREWORK_ROCKET` |
+| `pvp/arenas.yml` | `arenas.<id>.closed` | `true` | 只能从入口进入: 不能走进去，只能从入口进 |
+| `pvp/arenas.yml` | `blocked-commands` | `[sethome, tpa, back, …]` | 竞技场内禁用的命令: 在竞技场里即使没有战斗也不能用：设家（`sethome`）、叫朋友（`tpa`、`tpahere`）、`back`、`fly`、`god`、`heal`、`feed`、修理。列表可以改；`sethome` 也会禁止 `/cmi sethome`。在竞技场的通用设置里 |
+| `pvp/arenas.yml` | `arenas.<id>.roof / dome-height` | `flat / 0` | 围栏的顶 · 圆顶高度: 平顶和墙一样高。圆顶从墙的顶部开始，平滑地向中间升高：墙到 85，圆顶高度 16，中间就是 101。0 为自动计算高度。已有的围栏几秒后自动重建 |
+| `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | 防刷：同一个受害者每天只算 10 次，同一地址的玩家完全不算 |
+| `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | 竞技场记分板和 TAB. [→](GUIDE.zh.md#arena-board) |
+| `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | 押注决斗; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#duels) |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | 最低赌注; 最高赌注; 初始赌注; 按钮步长; 上缴国库 % |
+| `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | 回应时间（秒）; 开战倒计时（秒）; 最长战斗（分钟）; 返回时间（秒）; 没有决斗场则用普通竞技场; 允许同一地址; 旁人不能插手 |
+| `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | 无人攻击:多少分钟后平局; 开打前离开所需秒数 |
+| `pvp/trap.yml` | `enabled / command` | `true / trap` | 陷阱：黑曜石方块 (1.6.0). [→](GUIDE.zh.md#trap) |
+| `pvp/trap.yml` | `seconds / cooldown-seconds / size` | `10 / 30 / 5` | 持续多少秒; 冷却秒数; 方块边长 (5 — 内部 3×3,7 — 内部 5×5) |
+| `pvp/trap.yml` | `block / item / glow` | `OBSIDIAN / NETHERITE_SCRAP / true` | 方块材料; 手中物品; 发光 |
+| `pvp/trap.yml` | `recipe.enabled / amount / grid` | `true / 1 / 9 × item` | 中间放下界合金碎片，上下放钻石块，左右放末影珍珠，四角放黑曜石。玩家输入 `/trap` 可查看配方。 |
+| `pvp/battle-items.yml` | `enabled / command / maps / in-safe-zones` | `true / battleitems / [] / false` | 战斗物品; `maps` — 在哪里生效; 禁止战斗的区域 (1.6.0). [→](GUIDE.zh.md#battle-items) |
+| `pvp/battle-items.yml` | `auction-only` | `true` | 只能在拍卖行出售 |
+| `pvp/battle-items.yml` | `items.<id>.item / name / glow / cooldown-seconds / radius` | `ENDER_EYE / … / true / 45 / 10` | 手中物品; 名称; 发光; 冷却秒数; 半径 (格) |
+| `pvp/battle-items.yml` | `items.<id>.effects / fire-seconds / freeze-seconds` | `[…] / 8 / 3` | 效果; 燃烧秒数; 冰冻秒数 |
+| `pvp/battle-items.yml` | `items.<id>.stats` | `attack_damage, max_health, armor, armor_toughness, movement_speed, attack_speed` | 护符和球拿在左手（F 键），在手中时生效，同时只能一个。 |
+| `pvp/battle-items.yml` | `items.<id>.recipe.enabled / amount / grid` | `true / 1 / 9 × item` | 可以合成; 一次合成数量 |
+| `pvp/combat.yml` | `enabled / command / maps` | `true / pvp / []` | 战斗模式; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#combat-mode) |
+| `pvp/combat.yml` | `seconds` | `15` | 一场战斗持续多少秒 |
+| `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | 禁止命令；允许哪些 |
+| `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | 关闭飞行；禁止鞘翅 |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | 快捷栏上方的时间；顶部的对手血量 |
+| `pvp/combat.yml` | `quit-is-death` | `true` | 战斗中退出就死亡 |
+| `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | 自己的击杀消息：`%killer%`、`%victim%`、`%weapon%`、`%health%` |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | 新手在服务器上游戏的前 30 分钟不会被打；用 `/pvp on` 自己取消保护；0 为关闭 |
+| `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | 附魔金苹果间隔 20 秒，金苹果没有间隔 |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | 玩家用 `/pvp off` 关闭自己的 PvP。默认关闭，还需要权限 `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | 附魔金苹果的合成：一个苹果和 8 个金块。游戏本身没有这个配方，所以一开始是关闭的 |
+| `events/airdrop.yml` | `enabled / maps` | `true / []` | 事件：空投; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#airdrop) |
+| `events/airdrop.yml` | `schedule` | `true` | 自动出现；`false` 为只能用管理员按钮和命令 |
+| `events/airdrop.yml` | `every-minutes / spread-minutes` | `120 / 30` | 每隔多少分钟，再随机加多少，免得被猜到时间 |
+| `events/airdrop.yml` | `min-players` | `2` | 地图上至少要有多少玩家；不够就等 |
+| `events/airdrop.yml` | `days / from / to` | `[] / 00:00 / 23:59` | 星期几和服务器时间的小时；留空为每天 |
+| `events/airdrop.yml` | `worlds` | `[]` | 在地图的哪些世界；留空为普通世界 |
+| `events/airdrop.yml` | `min-distance / max-distance` | `100 / 1500` | 离世界出生点多远，单位方块 |
+| `events/airdrop.yml` | `open-after-seconds / stay-minutes` | `300 / 10` | 多久后打开，打开后停多久 |
+| `events/airdrop.yml` | `tell-place / beam` | `true / true` | 在聊天里写坐标；箱子上方的光柱。关掉前者，玩家就要找光柱 |
+| `events/airdrop.yml` | `list.<id>.items / max-items` | `… / 9` | 每一种：里面有什么、几率多少、多少种不同物品（`min-items`、`max-items`） |
+| `events/airdrop.yml` | `call` | `enabled: false · currency: rubies · price: 100 · cooldown-minutes: 60` | 玩家用 `/mapevents` 里的按钮花红宝石叫空投。一开始关闭 |
+| `events/secret-trader.yml` | `enabled / maps` | `true / []` | 事件：神秘商人; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#secret-trader) |
+| `events/secret-trader.yml` | `place` | `random` | `random` 为随机位置，`spots` 为您标记的地方之一 |
+| `events/secret-trader.yml` | `spots` | `[]` | 您的地点：站在那里点按钮，次数不限 |
+| `events/secret-trader.yml` | `hint` | `area` | 聊天说什么：`exact` 精确，`area` 大概，`none` 不说 |
+| `events/secret-trader.yml` | `stay-minutes` | `15` | 停留多少分钟 |
+| `events/secret-trader.yml` | `goods-count` | `5` | 从整个列表里带几种商品 |
+| `events/secret-trader.yml` | `goods` | `…` | `stock` 为他一共有几件，`per-player` 为一个玩家能买几件，`weight` 越大越常出现 |
+| `events/contests.yml` | `enabled / command / maps` | `true / contest / []` | 事件：比赛; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#contests) |
+| `events/contests.yml` | `list.<id>.type: fish` | | 钓到的鱼 |
+| `events/contests.yml` | `list.<id>.type: ore` | | 挖到的矿石 |
+| `events/contests.yml` | `list.<id>.type: wood` | | 砍下的木头 |
+| `events/contests.yml` | `list.<id>.type: mobs` | | 杀死的怪物 |
+| `events/contests.yml` | `list.<id>.type: harvest` | | 收获的成熟作物 |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | 顶部进度条; 前三名奖励 |
+| `events/boss.yml` | `enabled / min-players` | `true / 0` | 事件：Boss; 在线玩家至少. [→](GUIDE.zh.md#boss) |
+| `events/boss.yml` | `arenas` | `[all]` | 在哪些竞技场：`[all]` — 全部，`[pvp-1, pvp-2]` — 这些，留空 — 都不出现 |
+| `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | 是什么怪物、多少血量、多痛、走多快、多大 |
+| `events/boss.yml` | `list.<id>.money` | `20000` | 给所有人的钱，按伤害分 |
+| `events/boss.yml` | `min-damage-percent` | `1` | 伤害低于这个百分比的人没有奖励 |
+| `events/boss.yml` | `start-on` | `all` | `all` — 同时在所有选中的竞技场，`random` — 每次随机一个 |
+| `events/boss.yml` | `no-pvp` | `true` | Boss 活着时，竞技场里的玩家不能互打，好一起打它 |
+| `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | 招式：闪电、击退、拉近、点燃、中毒、召唤随从、最后的狂暴 |
+| `events/boss.yml` | `list.<id>.ability-seconds` | `10` | 每隔多少秒用一次招式 |
+| `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | 死亡宝箱; 在哪些竞技场 (1.6.0). [→](GUIDE.zh.md#death-chest) |
+| `events/death-chest.yml` | `every-minutes / open-after-seconds / stay-minutes / list` | `180 / 120 / 5 / …` | 间隔分钟; 多少秒后打开; 停留分钟 |
+| `events/courier.yml` | `enabled / command / maps` | `true / courier / []` | 快递; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#courier) |
+| `events/courier.yml` | `pay` | `base: 100 · per-100-blocks: 200 · max: 5000` | `base` 固定支付，`per-100-blocks` 为每 100 格，`max` 为最多不超过 |
+| `events/courier.yml` | `min-distance / max-distance` | `150 / 600` | 收件人有多远 |
+| `events/courier.yml` | `time` | `base-seconds: 60 · seconds-per-100-blocks: 30` | 给多少时间：`base-seconds` 再加 `seconds-per-100-blocks` |
+| `events/courier.yml` | `per-day` | `5` | 每天多少个包裹；0 为不限 |
+| `events/courier.yml` | `lose-on-teleport / lose-on-death` | `true / true` | 传送和死亡时丢失包裹 |
+| `game/windows.yml` | `<window>.title / title-color / frame / frame-lore / fill / fill-lore` | `…` | 新窗口的外观（1.6.0）. [→](GUIDE.zh.md#window-looks) |
+| `config.yml` | `map-events.enabled / command / aliases` | `true / mapevents / []` | 关闭和打开自己的 PvP（1.6.0）. [→](GUIDE.zh.md#event-schedule) |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | 公会礼包：频率、入会需满小时、按等级内容 |
 
 <!-- /1.5.4 -->

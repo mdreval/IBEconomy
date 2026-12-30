@@ -6,7 +6,7 @@ Para la versión 1.5.2 y posteriores. La necesitas si tus mapas están en servid
 
 > **¿Todos los mapas en un solo servidor? No necesitas nada de esto.** Deja `storage.type: sqlite` y `network.enabled: false`. No hace falta MySQL, todo funciona con archivos como antes.
 
-**Contenido:** [1. Cómo funciona](#how) · [2. Qué necesitas](#need) · [3. La base MySQL](#mysql) · [4. Pasar los datos antiguos](#move) · [5. config.yml en cada servidor](#config) · [6. Archivos iguales](#files) · [7. Arranque y prueba](#check) · [8. El hub en su propio servidor](#hub) · [9. Qué es común](#shared) · [10. Seguridad](#safety) · [11. Redis](#redis) · [12. Errores](#errors) · [13. Preguntas](#faq)
+**Contenido:** [1. Cómo funciona](#how) · [2. Qué necesitas](#need) · [3. La base MySQL](#mysql) · [4. Pasar los datos antiguos](#move) · [5. config.yml en cada servidor](#config) · [6. Archivos iguales](#files) · [7. Arranque y prueba](#check) · [8. El hub en su propio servidor](#hub) · [9. Qué es común](#shared) · [Arenas y eventos (1.6.0)](#v160) · [10. Seguridad](#safety) · [Copia y recuperación (1.6.0)](#backup) · [11. Redis](#redis) · [12. Errores](#errors) · [13. Preguntas](#faq)
 
 > [!TIP]
 > **1.5.7.** Varios hubs iguales: todo lo que hay en uno aparece en otro con un clic, también en otro servidor — [paso a paso](GUIDE.es.md#editor-copy)
@@ -172,6 +172,9 @@ Configura un servidor y copia a los demás:
 | `shops/prices.yml`, `shops/exchange-market.yml` | Sí, si el hub muestra el mercado de ese mapa |
 | `shops/shop.yml` | Sí, si la tienda de donaciones se abre también en el hub |
 | `game/contracts.yml`, `shops/live-auction.yml` | Hacen falta en el servidor de su mapa; el hub los muestra sin archivos |
+| `clans/clans.yml`, `game/ranks.yml`, `game/stickers.yml` | Sí: el clan, los privilegios y los stickers del jugador son los mismos en toda la red |
+| `pvp/arenas.yml` | No: contiene las coordenadas de las arenas en el mundo de su servidor |
+| lo demás de `pvp/`, la carpeta `events/` | Se puede, pero después revisa «Dónde funciona» en cada servidor |
 | `holograms/`, `cases/`, `game/mines/` | No: hologramas, cajas y minas están en el mundo de su servidor |
 | `data/`, `data.db` | **No los copies nunca** |
 | `config.yml` | Se puede, luego corrige `server-name` y `world-groups` |
@@ -186,9 +189,9 @@ Configura un servidor y copia a los demás:
 /ibe network
 
 Server network: 3 running (messages: database)
-● hub (this server) — v1.5.2, players: 4, maps: hub
-● anarchy — v1.5.2, players: 21, maps: anarchy
-● survival — v1.5.2, players: 17, maps: survival
+● hub (this server) — v1.6.0, players: 4, maps: hub
+● anarchy — v1.6.0, players: 21, maps: anarchy
+● survival — v1.6.0, players: 17, maps: survival
 Shared jobs (taxes, lottery, wipe) are done by another server.
 ```
 
@@ -233,6 +236,24 @@ Los hologramas en el hub para mapas de otros servidores se ponen como siempre:
 | Jugadores congelados, mensajes a un jugador en otro servidor | Inventarios (el plugin no los toca) |
 | Clanes, su banco, almacén y etiquetas | |
 | Bases, tareas, potenciadores, guerras, alianzas y puntos de clanes (se pagan y cuentan una vez) | |
+| Victorias en arenas y duelos, stickers (1.6.0) | Arenas, eventos de mapa, mensajero, trampas (1.6.0) |
+
+<a id="v160"></a>
+### Arenas, duelos y eventos de mapa en una red (1.6.0)
+
+Todo esto ocurre en un mundo, así que se configura en el servidor de su mapa. Marca el mapa en «Dónde funciona» en `/ibe editor` justo en ese servidor. En el hub no hay que marcar nada.
+
+| Función | En qué servidor configurarla | Qué comparte toda la red |
+|---|---|---|
+| Arenas PvP y duelos | donde está la arena. Solo se puede retar a un jugador del mismo servidor | victorias, tops de luchadores, dinero |
+| Airdrop, comerciante secreto, concursos, jefe, cofre de la muerte | donde están los mundos del mapa | las recompensas van al saldo de ese mapa |
+| Mensajero | donde están los mundos del mapa | cuántos paquetes tomó hoy el jugador |
+| Modo combate, objetos de combate, trampa | en cada servidor que los necesite | protección de novatos y la elección de `/pvp on` · `/pvp off` |
+| Stickers | el mismo `game/stickers.yml` en todas partes | paquetes comprados y el sticker puesto |
+
+**¿Un mapa en dos servidores (anarchy-1 y anarchy-2)?** El evento programado lo inicia solo uno de ellos, el otro espera. Cada uno tiene sus propias arenas.
+
+Pon los hologramas de eventos en el servidor del mapa: el hub no ve lo que pasa en otro servidor.
 
 <a id="safety"></a>
 ## 10. Seguridad
@@ -250,6 +271,25 @@ mysqldump -u ibeconomy -p ibeconomy > ibeconomy-backup.sql
 
 - **Actualiza el plugin en todos los servidores a la vez**: apágalos, cambia el archivo, enciéndelos.
 - Si usas un plugin que lleva inventarios entre servidores, ajústalo para que los objetos de Anarquía no lleguen a Survival. IB Economy no vigila inventarios ajenos.
+
+<a id="backup"></a>
+### Copia y recuperación en una red (1.6.0)
+
+- **Basta una copia de la base.** También guarda una copia reciente de los archivos de cada servidor: la tabla `ibeco_files`, sin contraseñas. Cada servidor tiene su copia y su nombre empieza por `server-name`. [En detalle](GUIDE.es.md#mysql-files)
+- **`/ibe backup`** guarda toda la base común y los archivos del servidor donde lo escribes.
+
+**Recuperar toda la red de una copia completa**
+
+1. En el servidor que tiene la copia escribe `/ibe restore full-….zip` y `/ibe confirm`.
+2. Apaga **todos** los servidores.
+3. Inicia primero este servidor y espera en la consola la línea `Restore: the database was brought back`.
+4. Inicia los demás. La base vuelve para toda la red, los archivos solo en el primer servidor.
+
+**Se perdió la carpeta del plugin en un servidor**
+
+1. Instala el plugin, escribe en `config.yml` las secciones `storage`, `network` y `world-groups` e inicia el servidor.
+2. `/ibe restore mysql` muestra las copias. Elige la que empieza por el nombre de este servidor: `/ibe restore mysql anarchy-1a2b3c`, luego `/ibe confirm`.
+3. Reinicia solo este servidor, los demás pueden seguir encendidos.
 
 <a id="redis"></a>
 ## 11. ¿Hace falta Redis?
@@ -282,6 +322,7 @@ El ajuste debe ser igual en todos los servidores. MySQL sigue siendo necesario. 
 | `/ibe doctor`: falta un mapa en world-groups | Añade la línea `nombre_del_mapa: []` |
 | Un jugador tiene dinero distinto en cada servidor | El proxy no reenvía los UUID o `currencies/` son distintas |
 | El puerto 8156 u 8765 está ocupado | Dos servidores en un ordenador. Pon otro `port` en `public-top` y `web-panel` o apágalos en los demás |
+| No aparece la arena, la caja o el jefe | El mapa está marcado en otro servidor. Márcalo en «Dónde funciona» donde están los mundos de ese mapa |
 | Los votos no llegan | Votifier debe enviar el voto a un servidor cualquiera de la red: el premio llega adonde está el jugador |
 
 <a id="faq"></a>

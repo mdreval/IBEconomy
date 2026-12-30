@@ -1,0 +1,168 @@
+# ============================================================================
+#  IB Economy 1.6.0 — предметы для боя / battle items                                               (pvp/battle-items.yml)
+# ============================================================================
+#  Дезориентация, явная пыль, божья аура, огненный смерч, снежок-заморозка, талисманы и сферы. Берутся только крафтом, в донат-магазине (окно
+#  «Предметы для боя») или на аукционе у игроков; в /shop, на бирже и в аирдропах их нет. Трапка — в pvp/trap.yml, но карты у неё те же, отсюда.
+#  Игрокам: /battleitems — список и рецепты. Выдать: /battleitems give <игрок> <предмет> [сколько].
+#  Меняется и мышкой: /ibe editor → страница 2 → «Предметы для боя»: каждый предмет открывается отдельно, рецепт — по клеткам.
+#  Disorientation, revealing dust, divine aura, fire tornado, freezing snowball, talismans and spheres. Got only by crafting, in the donation shop (the
+#  window "Battle items") or from players at the auction; not in /shop, the market or airdrops. The trap is in pvp/trap.yml, but its maps are the same, from here.
+#  For players: /battleitems — the list and the recipes. Give one: /battleitems give <player> <item> [amount].
+#  Edited with the mouse too: /ibe editor → page 2 → "Battle items": every item opens on its own, the recipe cell by cell.
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+command: battleitems
+aliases: [bitems]
+
+# Карты, где работают все предметы и трапка. Ни одной — НЕ РАБОТАЕТ НИГДЕ, рецептов и товаров тоже нет. / The maps where all items and the trap work. None — WORKS NOWHERE, no recipes and no goods either.
+# На PvP-аренах и в дуэлях предметы работают всегда, когда отмечена хоть одна карта; запретить — в карточке арены (allow: battle-items).
+# In PvP arenas and duels the items always work once any map is marked; forbid them in the arena's card (allow: battle-items).
+maps: []
+# Можно ли в регионах WorldGuard, где запрещён бой (спавн); для трапки тоже. Приваты игроков сюда не входят. / Whether they may be used in WorldGuard regions where fights are forbidden (a spawn); the trap as well. Players' privates don't count.
+in-safe-zones: false
+# Продавать предметы для боя и трапку игрокам можно только на аукционе: не в магазинах-табличках и не через заказы. Скупщик (/sell, /buyer) не берёт их никогда.
+# Battle items and the trap may be sold to players only at the auction: not in sign shops and not through orders. The buyer (/sell, /buyer) never takes them.
+auction-only: true
+
+# kind — что делает: disorientation (плохие эффекты врагам рядом), dust (снимает невидимость и подсвечивает), aura (снимает плохие эффекты с вас и
+# соклановцев рядом и даёт хорошие), tornado (поджигает врагов рядом), freeze (снежок: где упал, там все застывают), talisman (держать в левой руке).
+# effects: ["эффект;уровень;секунд"]. stats — что меняет талисман: attack_damage, max_health, armor, armor_toughness — числом, movement_speed и
+# attack_speed — в процентах. recipe.grid — девять клеток верстака по рядам, "-" — пусто. Цены в донат-магазине — shops/shop.yml, shops.battle.
+# kind — what it does: disorientation (bad effects for enemies near), dust (takes invisibility off and highlights), aura (takes bad effects off you and
+# clanmates near and gives good ones), tornado (sets enemies near on fire), freeze (a snowball: everyone where it lands is frozen), talisman (held in the
+# left hand). effects: ["effect;level;seconds"]. stats — what a talisman changes: attack_damage, max_health, armor, armor_toughness — a number,
+# movement_speed and attack_speed — in percent. recipe.grid — nine cells of the crafting table row by row, "-" — empty. Donation shop prices — shops/shop.yml, shops.battle.
+items:
+  disorientation:
+    kind: disorientation
+    name: "{t:bi-disorientation}"
+    enabled: true
+    item: ENDER_EYE
+    glow: true
+    cooldown-seconds: 45
+    radius: 10
+    effects: ["blindness;1;5", "nausea;1;8", "weakness;1;5"]
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [AMETHYST_SHARD, FERMENTED_SPIDER_EYE, AMETHYST_SHARD, DIAMOND, ENDER_EYE, DIAMOND, AMETHYST_SHARD, FERMENTED_SPIDER_EYE, AMETHYST_SHARD]
+  dust:
+    kind: dust
+    name: "{t:bi-dust}"
+    enabled: true
+    item: SUGAR
+    glow: true
+    cooldown-seconds: 30
+    radius: 15
+    effects: ["glowing;1;15"]
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [GLOWSTONE_DUST, GOLD_BLOCK, GLOWSTONE_DUST, DIAMOND, SUGAR, DIAMOND, GLOWSTONE_DUST, GOLD_BLOCK, GLOWSTONE_DUST]
+  aura:
+    kind: aura
+    name: "{t:bi-aura}"
+    enabled: true
+    item: PHANTOM_MEMBRANE
+    glow: true
+    cooldown-seconds: 60
+    radius: 5
+    effects: ["regeneration;2;8", "resistance;1;15", "speed;1;30"]
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [GOLD_BLOCK, GHAST_TEAR, GOLD_BLOCK, DIAMOND, PHANTOM_MEMBRANE, DIAMOND, GOLD_BLOCK, GHAST_TEAR, GOLD_BLOCK]
+  tornado:
+    kind: tornado
+    name: "{t:bi-tornado}"
+    enabled: true
+    item: FIRE_CHARGE
+    glow: true
+    cooldown-seconds: 45
+    radius: 8
+    fire-seconds: 8
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [BLAZE_ROD, MAGMA_CREAM, BLAZE_ROD, DIAMOND, FIRE_CHARGE, DIAMOND, BLAZE_ROD, MAGMA_CREAM, BLAZE_ROD]
+  freeze:
+    kind: freeze
+    name: "{t:bi-freeze}"
+    enabled: true
+    item: SNOWBALL
+    glow: true
+    cooldown-seconds: 40
+    radius: 3
+    freeze-seconds: 3
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [BLUE_ICE, DIAMOND, BLUE_ICE, PACKED_ICE, SNOWBALL, PACKED_ICE, BLUE_ICE, DIAMOND, BLUE_ICE]
+  talisman-power:
+    kind: talisman
+    name: "{t:bi-talisman-power}"
+    enabled: true
+    item: AMETHYST_SHARD
+    glow: true
+    stats: {attack_damage: 2, max_health: -4, armor: 0, armor_toughness: 0, movement_speed: 0, attack_speed: 0}
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [DIAMOND_BLOCK, NETHERITE_INGOT, DIAMOND_BLOCK, BLAZE_ROD, TOTEM_OF_UNDYING, BLAZE_ROD, DIAMOND_BLOCK, NETHERITE_INGOT, DIAMOND_BLOCK]
+  talisman-titan:
+    kind: talisman
+    name: "{t:bi-talisman-titan}"
+    enabled: true
+    item: NAUTILUS_SHELL
+    glow: true
+    stats: {attack_damage: 0, max_health: 0, armor: 3, armor_toughness: 2, movement_speed: -10, attack_speed: 0}
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [OBSIDIAN, NETHERITE_INGOT, OBSIDIAN, DIAMOND_BLOCK, TOTEM_OF_UNDYING, DIAMOND_BLOCK, OBSIDIAN, NETHERITE_INGOT, OBSIDIAN]
+  talisman-wind:
+    kind: talisman
+    name: "{t:bi-talisman-wind}"
+    enabled: true
+    item: FEATHER
+    glow: true
+    stats: {attack_damage: 0, max_health: 0, armor: -2, armor_toughness: 0, movement_speed: 15, attack_speed: 0}
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [PHANTOM_MEMBRANE, NETHERITE_INGOT, PHANTOM_MEMBRANE, RABBIT_FOOT, TOTEM_OF_UNDYING, RABBIT_FOOT, PHANTOM_MEMBRANE, NETHERITE_INGOT, PHANTOM_MEMBRANE]
+  sphere-life:
+    kind: talisman
+    name: "{t:bi-sphere-life}"
+    enabled: true
+    item: HEART_OF_THE_SEA
+    glow: true
+    stats: {attack_damage: -1, max_health: 4, armor: 0, armor_toughness: 0, movement_speed: 0, attack_speed: 0}
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [GOLD_BLOCK, ENCHANTED_GOLDEN_APPLE, GOLD_BLOCK, DIAMOND_BLOCK, HEART_OF_THE_SEA, DIAMOND_BLOCK, GOLD_BLOCK, ENCHANTED_GOLDEN_APPLE, GOLD_BLOCK]
+  sphere-rage:
+    kind: talisman
+    name: "{t:bi-sphere-rage}"
+    enabled: true
+    item: FIREWORK_STAR
+    glow: true
+    stats: {attack_damage: 3, max_health: 0, armor: -3, armor_toughness: 0, movement_speed: 0, attack_speed: 10}
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [BLAZE_ROD, WITHER_SKELETON_SKULL, BLAZE_ROD, NETHERITE_INGOT, HEART_OF_THE_SEA, NETHERITE_INGOT, BLAZE_ROD, WITHER_SKELETON_SKULL, BLAZE_ROD]
+  sphere-abyss:
+    kind: talisman
+    name: "{t:bi-sphere-abyss}"
+    enabled: true
+    item: ECHO_SHARD
+    glow: true
+    stats: {attack_damage: 2, max_health: 2, armor: 2, armor_toughness: 0, movement_speed: 0, attack_speed: -15}
+    recipe:
+      enabled: true
+      amount: 1
+      grid: [ECHO_SHARD, NETHER_STAR, ECHO_SHARD, NETHERITE_INGOT, HEART_OF_THE_SEA, NETHERITE_INGOT, ECHO_SHARD, NETHER_STAR, ECHO_SHARD]

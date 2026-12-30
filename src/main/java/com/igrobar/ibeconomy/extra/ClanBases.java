@@ -1139,6 +1139,7 @@ final class ClanBases implements Listener {
         TextDisplay label = this.labels.get(base.key());
         TextDisplay back = this.backs.get(base.key());
         String text = this.labelText(base, clan, this.title(base, clan));
+        HoloCare.heal(label, "base:" + base.key());
         if (label != null && label.isValid() && turn.equals(this.turned.get(base.key())) && (!both || back != null && back.isValid())) {
             label.setText(text);
             if (both) {

@@ -1448,6 +1448,7 @@ public final class PrivateBlocks extends Feature implements Listener {
         }
         String text = this.hologramText(privat);
         TextDisplay display = this.holograms.get(privat.key());
+        HoloCare.heal(display, "privat:" + privat.key());
         if (display != null && display.isValid()) {
             display.setText(text);
             return;
@@ -1834,6 +1835,9 @@ public final class PrivateBlocks extends Feature implements Listener {
     }
 
     void home(Player player, int number) {
+        if (this.plugin.extras().combat().stop(player)) {
+            return;
+        }
         List<Privat> homes = this.homes(player.getUniqueId());
         homes.removeIf(privat -> !this.cfg(privat).getBoolean("home.enabled", true));
         if (homes.isEmpty()) {
@@ -1868,6 +1872,9 @@ public final class PrivateBlocks extends Feature implements Listener {
             Location now2 = player.getLocation();
             if (warmup > 0 && (now2.getWorld() != start.getWorld() || now2.distanceSquared(start) > 1.0)) {
                 this.send(player, "privat-home-cancelled");
+                return;
+            }
+            if (this.plugin.extras().combat().stop(player)) {
                 return;
             }
             World world = Bukkit.getWorld(privat.world);

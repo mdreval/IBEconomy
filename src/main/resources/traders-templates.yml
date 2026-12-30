@@ -7,7 +7,7 @@
 # Заготовки (presets) ниже: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor,
 # privat-seller, lottery, croupier (казино), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper,
 # event-herald, shop-clerk, case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift; 1.4.5: job-center, job-*;
-# 1.4.8: builder (строитель — блоки), home-goods (всё для дома); 1.5.7: guide (гид — главное меню), clan-keeper (кланы), rank-seller (привилегии); 1.5.8: item-mover (перенос вещей между Анархиями). Свои заготовки можно дописать сюда же.
+# 1.4.8: builder (строитель — блоки), home-goods (всё для дома); 1.5.7: guide (гид — главное меню), clan-keeper (кланы), rank-seller (привилегии); 1.5.8: item-mover (перенос вещей между Анархиями); 1.6.0: arena-keeper (вход на арену), arena-exit (выход), duelist (дуэли), event-keeper (события), courier (курьер). Свои заготовки можно дописать сюда же.
 #   Заготовка работает и без NPC: кнопка меню [action] trader:builder, голограмма /ibholo set <имя> click trader:builder.
 #
 # Режимы (mode):
@@ -38,7 +38,7 @@
 # Presets below: ore-buyer, farmer, fisher, hunter, lumberjack, blacksmith, banker, exchanger, realtor, privat-seller,
 # lottery, croupier (casino), coin-merchant; 1.4.0: auctioneer, postman, quest-giver, pass-keeper, event-herald, shop-clerk,
 # case-keeper, buyer, bounty-hunter, insurance-agent, daily-gift; 1.4.5: job-center, job-*;
-# 1.4.8: builder (building blocks), home-goods (home goods); 1.5.7: guide (the main menu), clan-keeper (clans), rank-seller (privileges); 1.5.8: item-mover (moving items between Anarchies). Add your own presets here.
+# 1.4.8: builder (building blocks), home-goods (home goods); 1.5.7: guide (the main menu), clan-keeper (clans), rank-seller (privileges); 1.5.8: item-mover (moving items between Anarchies); 1.6.0: arena-keeper (the arena entrance), arena-exit (the exit), duelist (duels), event-keeper (events), courier. Add your own presets here.
 #   A preset works without an NPC too: a menu button [action] trader:builder, a hologram /ibholo set <name> click trader:builder.
 #
 # Modes:
@@ -279,6 +279,16 @@ presets:
     mode: action
     action: shop
     subtitle: ["{t:trader-sub-shop-clerk}"]   # trader-sub-shop-clerk: «Ключи от кейсов и наборы» / "Case keys and sets"
+  # 1.6.0: магазин карты (/shop): блоки, еда, снаряжение за деньги. {map} — название карты, где житель стоит: «Магазин · Анархия»
+  # 1.6.0: the map's shop (/shop): blocks, food, gear for money. {map} — the name of the map the villager stands on: "Shop · Anarchy"
+  store-seller:
+    name: "{t:trader-preset-store-seller} &7· &f{map}"   # trader-preset-store-seller: «Магазин» / "Shop"
+    entity: VILLAGER
+    profession: LIBRARIAN
+    villager-type: PLAINS
+    mode: action
+    action: store
+    subtitle: ["{t:trader-sub-store-seller}"]   # trader-sub-store-seller: «Блоки, еда, снаряжение» / "Blocks, food, gear"
   # 1.5.7: привилегии отдельно от донат-магазина / privileges apart from the donation shop
   rank-seller:
     name: "{t:trader-preset-rank-seller}"   # trader-preset-rank-seller: «Привилегии» / "Privileges"
@@ -354,6 +364,47 @@ presets:
     mode: action
     action: moveitems
     subtitle: ["{t:trader-sub-item-mover}"]
+  # 1.6.0: арена, дуэли, события и курьер / the arena, duels, events and the courier
+  arena-keeper:
+    name: "{t:trader-preset-arena-keeper}"   # trader-preset-arena-keeper: «Арена» / "Arena"
+    entity: VILLAGER
+    profession: ARMORER
+    villager-type: DESERT
+    mode: action
+    action: arena
+    subtitle: ["{t:trader-sub-arena-keeper}"]
+  arena-exit:
+    name: "{t:trader-preset-arena-exit}"   # trader-preset-arena-exit: «Выход с арены» / "Leave the arena"
+    entity: VILLAGER
+    profession: LEATHERWORKER
+    villager-type: PLAINS
+    mode: action
+    action: arenaleave
+    subtitle: ["{t:trader-sub-arena-exit}"]
+  duelist:
+    name: "{t:trader-preset-duelist}"   # trader-preset-duelist: «Дуэли» / "Duels"
+    entity: VILLAGER
+    profession: WEAPONSMITH
+    villager-type: SAVANNA
+    mode: action
+    action: duel
+    subtitle: ["{t:trader-sub-duelist}"]
+  event-keeper:
+    name: "{t:trader-preset-event-keeper}"   # trader-preset-event-keeper: «События» / "Events"
+    entity: VILLAGER
+    profession: CLERIC
+    villager-type: SWAMP
+    mode: action
+    action: mapevents
+    subtitle: ["{t:trader-sub-event-keeper}"]
+  courier:
+    name: "{t:trader-preset-courier}"   # trader-preset-courier: «Курьер» / "Courier"
+    entity: VILLAGER
+    profession: SHEPHERD
+    villager-type: TAIGA
+    mode: action
+    action: courier
+    subtitle: ["{t:trader-sub-courier}"]
   bartender:
     name: "{t:trader-preset-bartender}"
     entity: VILLAGER

@@ -128,7 +128,20 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
                 return false;
             }
         }
-        return available(this.plugin, button.action());
+        return available(this.plugin, button.action()) && this.marked(button.action());
+    }
+
+    /** 1.6.0: функции по картам: не отмечена ни одна — нет и кнопки. / Functions by maps: none marked — no button. */
+    private boolean marked(String action) {
+        Extras extras = this.plugin.extras();
+        return switch (Actions.base(action)) {
+            case "battleitems" -> extras.battleItems().marked();
+            case "arena" -> !extras.arenas().arenaMaps().isEmpty();
+            case "duel" -> !extras.duels().duelMaps().isEmpty();
+            case "mapevents" -> extras.liveEvents().marked();
+            case "courier" -> !extras.courier().eventMaps().isEmpty();
+            default -> true;
+        };
     }
 
     /** Кнопка «Главное меню» из config.yml: вместо неё — «Назад». / The Main menu button of config.yml: Back replaces it. */
@@ -151,6 +164,13 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
             case "smith" -> extras.smith().enabled();
             case "moveitems" -> extras.itemTransfer().enabled();
             case "tops" -> extras.topsMenu().enabled();
+            case "arena", "arenaleave" -> extras.arenas().enabled();
+            case "duel" -> extras.duels().enabled();
+            case "mapevents" -> extras.liveEvents().enabled();
+            case "contest" -> extras.contests().enabled();
+            case "boss" -> extras.boss().enabled();
+            case "courier" -> extras.courier().enabled();
+            case "battleitems" -> extras.battleItems().enabled() || extras.trap().enabled();
             case "helper" -> extras.helpers().enabled();
             case "drinks" -> extras.drinks().enabled();
             case "kits" -> extras.joinKits().enabled();
@@ -232,7 +252,9 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
                 return text;
             }
         }
-        return null;
+        String more = "about-" + Actions.base(button.action()); // 1.6.0: описание действия из редактора / the action's description from the editor
+        String text = button.admin() || button.action().isBlank() ? more : this.plugin.lang().get(player, more);
+        return text.equals(more) ? null : String.join("\n", this.plugin.extras().editor().wrap(text)).replace("\u00a7f", "\u00a77");
     }
 
     /** Подсказка кнопки: сайт, что это, что будет по клику. / A button's tooltip: the site, what it is, what a click does. */

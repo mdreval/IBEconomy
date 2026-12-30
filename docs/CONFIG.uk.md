@@ -67,6 +67,8 @@
 | `cases/cases-templates.yml`, `cases/cases.yml` | Шаблони кейсів (призи, ціни, привілеї, магічні тотеми) · поставлені кейси. |
 | `data.db` | База SQLite (баланси, історія, привати...). Не редагувати. |
 | `backups/` | Резервні копії балансів `balances-<дата>.csv`. |
+| `backups/full-….zip` | Повна резервна копія (1.6.0). [→](GUIDE.uk.md#full-backup) |
+| `events/*.yml`, `pvp/*.yml` | Нове в 1.6.0: з чого почати. [→](GUIDE.uk.md#v160) |
 | `web-token.txt` | Токен входу у веб-панель. |
 | `admin-actions.log` | Журнал дій адмінів, заморожень і тривог щодо твінків. |
 
@@ -189,6 +191,10 @@
 | `discord.donations` | `true` | Повідомляти про поповнення донату. |
 | `backups.every-hours` | `24` | Автокопія балансів кожні N годин (`0` — лише вручну, `/ibe backup`). |
 | `backups.keep` | `7` | Скільки останніх копій зберігати. Відновити: `/ibe restore <файл>`. |
+| `backups.full` | `true` | повна копія разом з балансами (1.6.0). [→](GUIDE.uk.md#full-backup) |
+| `backups.full-keep` | `5` | скільки таких зберігати |
+| `backups.history-days` | `30` | за скільки днів брати історію операцій, 0 — усю |
+| `backups.files-in-mysql` | `true` | тримати копію файлів плагіна в самій базі MySQL (1.6.0). [→](GUIDE.uk.md#mysql-files) |
 | `admin-menu.step` | `100` | `/ibe menu`: сума одного кліку; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — рахунок клану, міста або команди; учасники кладуть і знімають. |
 | `shared-accounts.max-per-player` | `3` | Скільки рахунків може створити один гравець. |
@@ -1080,6 +1086,7 @@
 |---|---|---|
 | `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | День серії → amount, currency, commands, broadcast (1.4.5). |
 | `traders.floating-prices` | `true` | Плаваючі ціни торговців (price-drop-*, price-rise-*); false — постійні (1.4.5). |
+| `traders.shop-floor` | `true` | `true` — монетний торговець не продає дешевше, ніж `/shop` карти, де він стоїть |
 
 <a id="menu-items"></a>
 ## Предмети-меню (1.4.5)
@@ -1135,6 +1142,7 @@
 | `orders.announce / blacklist` | `false / []` | Оголошувати нові заявки на карті; предмети, які не можна замовити. |
 | `auction.price-history.enabled / days` | `true / 30` | Історія цін у `/ah`; скільки днів зберігати. |
 | `market.sell-price-multiplier` | `1.65` | Базова ціна товарів `auto` = ціна `/sell` × це число. Нижче 1.5 гравці можуть почати перепродавати з прибутком. |
+| `market.shop-floor` | `true` | `true` — річ, у якої в `/shop` карти своя ціна, біржа дешевше не продає |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Як далеко ціна відходить від базової; різниця між купівлею та продажем. |
 | `market.step / move-percent` | `256 / 5` | Скільки штук зсувають ціну й на скільки %. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Як швидко ціна повертається до базової; випадкові коливання за годину. |
@@ -1176,6 +1184,7 @@
 | `orders.announce / blacklist` | `false / []` | Оголошувати нові заявки на карті; предмети, які не можна замовити. |
 | `auction.price-history.enabled / days` | `true / 30` | Історія цін у `/ah`; скільки днів зберігати. |
 | `market.sell-price-multiplier` | `1.65` | Базова ціна товарів `auto` = ціна `/sell` × це число. Нижче 1.5 гравці можуть почати перепродавати з прибутком. |
+| `market.shop-floor` | `true` | `true` — річ, у якої в `/shop` карти своя ціна, біржа дешевше не продає |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Як далеко ціна відходить від базової; різниця між купівлею та продажем. |
 | `market.step / move-percent` | `256 / 5` | Скільки штук зсувають ціну й на скільки %. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Як швидко ціна повертається до базової; випадкові коливання за годину. |
@@ -1263,7 +1272,7 @@
 | `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | ціна 1-го рівня; своя межа рівня; що не продається |
 | `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | напої та вейпи; вейпи вимкнені |
 | `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | ціна, хвилин одному гравцеві, секунд між будь-якими двома, посилання |
-| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | вкладки вікна; карти, яких немає в списку |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, arena, online, clans] / [hub, lobby, spawn]` | вкладки вікна; карти, яких немає в списку |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: кожне місце окремо |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | прохань на день, плата = ціна `/sell` × це, надбавка за рівень, %, довіра на рівні |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Шлях новачка: увімкнено, команда, підказка в хабі, через скільки секунд після входу, як часто нагадувати, чи можна пропускати кроки. [→](GUIDE.uk.md#newbie-path) |
@@ -1277,6 +1286,88 @@
 | `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | що переносити не можна; `*` — будь-які літери: `"*SHULKER_BOX"` |
 | `game/item-transfer.yml` | `private-blocks` | `false` | `true` — блоки приватів («Залізний приват» та інші) можна переносити. Спочатку не можна: на новій карті приват крафтять або купують заново. Звичайні блоки заліза, золота й алмазів блоками приватів не вважаються й переносяться |
 | `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
+| `pvp/arenas.yml` | `enabled / command / maps` | `true / arena / []` | PvP-арени; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#pvp-arena) |
+| `pvp/arenas.yml` | `arenas.<id>.reward` | `money: 100` | нагорода за вбивство: гроші, інша валюта, речі, команди |
+| `pvp/arenas.yml` | `arenas.<id>.entry / points` | `random / []` | Де з'являється гравець: у випадковому місці всередині або в точках, які ви позначили самі |
+| `pvp/arenas.yml` | `arenas.<id>.protect-seconds` | `5` | Захист після входу, секунд: скільки секунд новоприбулого на арені не б'ють; 0 — без захисту |
+| `pvp/arenas.yml` | `arenas.<id>.keep-items / keep-levels` | `false / true` | Речі залишаються після смерті · Рівні залишаються після смерті: `keep-items`: вимкнено — речі дістаються тому, хто вбив, увімкніть — лишаються завжди; `keep-levels`: те саме для рівнів |
+| `pvp/arenas.yml` | `arenas.<id>.entry-price` | `0` | Ціна входу: 0 — безплатно; гроші йдуть у казну |
+| `pvp/arenas.yml` | `arenas.<id>.allow` | `[pearl, golden-apple, …]` | Що можна: перли, яблука, зілля, напої, тотеми, щити, луки, кристали, тризуби, булави, вудки. Плоди хоруса, елітри й політ спершу заборонені |
+| `pvp/arenas.yml` | `arenas.<id>.forbidden` | `[]` | Ще заборонені предмети: будь-які предмети, наприклад `NETHERITE_*` або `FIREWORK_ROCKET` |
+| `pvp/arenas.yml` | `arenas.<id>.closed` | `true` | Усередину лише через вхід: пішки не зайти, лише через вхід |
+| `pvp/arenas.yml` | `blocked-commands` | `[sethome, tpa, back, …]` | Які команди не можна на арені: не працюють на арені, навіть коли бою немає: дім (`sethome`), виклик друзів (`tpa`, `tpahere`), `back`, `fly`, `god`, `heal`, `feed`, ремонт. Список змінюється; `sethome` закриває і `/cmi sethome`. У загальних налаштуваннях арен |
+| `pvp/arenas.yml` | `arenas.<id>.roof / dome-height` | `flat / 0` | Дах огорожі · Висота купола: плаский дах — на висоті стін. Купол починається від верху стін біля краю і плавно піднімається до середини: стіни до 85, висота купола 16 — посередині 101. 0 — висоту порахує сам. Готова огорожа перебудується сама за кілька секунд |
+| `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | захист від накрутки: ту саму жертву зараховують 10 разів на день, гравців з однієї адреси не зараховують зовсім |
+| `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Табло на арені й TAB. [→](GUIDE.uk.md#arena-board) |
+| `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Дуелі на ставку; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#duels) |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Найменша ставка; Найбільша ставка; Ставка спочатку; Крок кнопок; У скарбницю, % |
+| `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Час на відповідь, секунд; Відлік перед боєм, секунд; Найдовший бій, хвилин; Повернути з арени через, секунд; Немає арени дуелей — битися на звичайній; Дозволити з однієї адреси; Чужі не втручаються |
+| `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Ніхто не б'є: нічия через, хвилин; Секунд на вихід, поки не билися |
+| `pvp/trap.yml` | `enabled / command` | `true / trap` | Трапка: куб з обсидіану (1.6.0). [→](GUIDE.uk.md#trap) |
+| `pvp/trap.yml` | `seconds / cooldown-seconds / size` | `10 / 30 / 5` | Скільки секунд стоїть; Знову можна через, секунд; Сторона куба, блоків (5 — усередині 3×3, 7 — усередині 5×5) |
+| `pvp/trap.yml` | `block / item / glow` | `OBSIDIAN / NETHERITE_SCRAP / true` | Блок куба; Предмет у руці; Світиться |
+| `pvp/trap.yml` | `recipe.enabled / amount / grid` | `true / 1 / 9 × item` | у центрі незеритовий уламок, зверху і знизу алмазні блоки, ліворуч і праворуч перли Краю, по чотирьох кутах обсидіан. Гравці бачать рецепт за командою `/trap`. |
+| `pvp/battle-items.yml` | `enabled / command / maps / in-safe-zones` | `true / battleitems / [] / false` | Предмети для бою; `maps` — Де працює; Там, де бій заборонено (1.6.0). [→](GUIDE.uk.md#battle-items) |
+| `pvp/battle-items.yml` | `auction-only` | `true` | Продавати лише на аукціоні |
+| `pvp/battle-items.yml` | `items.<id>.item / name / glow / cooldown-seconds / radius` | `ENDER_EYE / … / true / 45 / 10` | Предмет у руці; Назва; Світиться; Знову можна через, секунд; Радіус, блоків |
+| `pvp/battle-items.yml` | `items.<id>.effects / fire-seconds / freeze-seconds` | `[…] / 8 / 3` | Ефекти; Горять, секунд; Застигають на, секунд |
+| `pvp/battle-items.yml` | `items.<id>.stats` | `attack_damage, max_health, armor, armor_toughness, movement_speed, attack_speed` | Талісмани та сфери тримають у лівій руці (клавіша F), вони діють, поки там; одночасно — один. |
+| `pvp/battle-items.yml` | `items.<id>.recipe.enabled / amount / grid` | `true / 1 / 9 × item` | Можна скрафтити; Скільки виходить |
+| `pvp/combat.yml` | `enabled / command / maps` | `true / pvp / []` | Режим бою; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#combat-mode) |
+| `pvp/combat.yml` | `seconds` | `15` | скільки секунд триває бій |
+| `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | забороняти команди; які можна |
+| `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | вимикати політ; забороняти елітри |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | час над панеллю; здоров'я суперника вгорі |
+| `pvp/combat.yml` | `quit-is-death` | `true` | вийшов у бою — загинув |
+| `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | свої повідомлення про вбивство: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | новачка не б'ють перші 30 хвилин його гри на сервері; сам знімає захист командою `/pvp on`; 0 — вимкнути |
+| `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | пауза між зачарованими яблуками 20 секунд, між золотими — немає |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | гравець сам вимикає собі PvP командою `/pvp off`. Вимкнено, потрібне ще право `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | крафт зачарованого золотого яблука: яблуко і 8 золотих блоків. У самій грі такого крафту немає, тому спершу вимкнено |
+| `events/airdrop.yml` | `enabled / maps` | `true / []` | Події: аірдроп; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#airdrop) |
+| `events/airdrop.yml` | `schedule` | `true` | приходити самому; `false` — лише кнопкою адміна й командою |
+| `events/airdrop.yml` | `every-minutes / spread-minutes` | `120 / 30` | раз на скільки хвилин і скільки ще додати випадково, щоб час не вгадали |
+| `events/airdrop.yml` | `min-players` | `2` | скільки гравців має бути на карті; менше — подія почекає |
+| `events/airdrop.yml` | `days / from / to` | `[] / 00:00 / 23:59` | дні тижня й години за часом сервера; порожньо — щодня |
+| `events/airdrop.yml` | `worlds` | `[]` | у яких світах карти; порожньо — у звичайному |
+| `events/airdrop.yml` | `min-distance / max-distance` | `100 / 1500` | як далеко від спавну світу падає, у блоках |
+| `events/airdrop.yml` | `open-after-seconds / stay-minutes` | `300 / 10` | через скільки відкриється і скільки стоїть відкритим |
+| `events/airdrop.yml` | `tell-place / beam` | `true / true` | писати координати в чат; промінь над ящиком. Вимкніть перше — гравці шукатимуть за променем |
+| `events/airdrop.yml` | `list.<id>.items / max-items` | `… / 9` | у кожного виду: що лежить, з яким шансом, скільки різних речей (`min-items`, `max-items`) |
+| `events/airdrop.yml` | `call` | `enabled: false · currency: rubies · price: 100 · cooldown-minutes: 60` | гравець сам викликає аірдроп за рубіни кнопкою в `/mapevents`. Спершу вимкнено |
+| `events/secret-trader.yml` | `enabled / maps` | `true / []` | Події: таємний торговець; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#secret-trader) |
+| `events/secret-trader.yml` | `place` | `random` | `random` — випадкове місце, `spots` — одне з ваших |
+| `events/secret-trader.yml` | `spots` | `[]` | ваші місця: станьте й натисніть кнопку, і так скільки завгодно разів |
+| `events/secret-trader.yml` | `hint` | `area` | що пише чат: `exact` — точно, `area` — приблизно, `none` — нічого |
+| `events/secret-trader.yml` | `stay-minutes` | `15` | скільки хвилин стоїть |
+| `events/secret-trader.yml` | `goods-count` | `5` | скільки різних товарів бере із собою з усього списку |
+| `events/secret-trader.yml` | `goods` | `…` | `stock` — скільки штук у нього всього, `per-player` — скільки може купити один гравець, `weight` — що більше, то частіше трапляється |
+| `events/contests.yml` | `enabled / command / maps` | `true / contest / []` | Події: змагання; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#contests) |
+| `events/contests.yml` | `list.<id>.type: fish` | | спіймана риба |
+| `events/contests.yml` | `list.<id>.type: ore` | | добута руда |
+| `events/contests.yml` | `list.<id>.type: wood` | | зрубане дерево |
+| `events/contests.yml` | `list.<id>.type: mobs` | | вбиті моби |
+| `events/contests.yml` | `list.<id>.type: harvest` | | зібраний стиглий урожай |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Смуга вгорі екрана; Призи за три місця |
+| `events/boss.yml` | `enabled / min-players` | `true / 0` | Події: бос; Гравців онлайн, щонайменше. [→](GUIDE.uk.md#boss) |
+| `events/boss.yml` | `arenas` | `[all]` | на яких аренах: `[all]` — на всіх, `[pvp-1, pvp-2]` — на цих, порожньо — ніде |
+| `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | який моб, скільки здоров'я, як б'є, як швидко ходить і якого розміру |
+| `events/boss.yml` | `list.<id>.money` | `20000` | гроші на всіх, діляться за шкодою |
+| `events/boss.yml` | `min-damage-percent` | `1` | хто завдав менше за цей відсоток, нагороди не отримає |
+| `events/boss.yml` | `start-on` | `all` | `all` — на всіх позначених одразу, `random` — щоразу на одній із них |
+| `events/boss.yml` | `no-pvp` | `true` | поки бос живий, гравці на арені одне одного не б'ють, щоб битися з ним разом |
+| `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | прийоми: блискавки, відкинути, притягти, підпалити, отруїти, покликати слуг, лють наприкінці бою |
+| `events/boss.yml` | `list.<id>.ability-seconds` | `10` | раз на скільки секунд прийом |
+| `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Скриня смерті; На яких аренах (1.6.0). [→](GUIDE.uk.md#death-chest) |
+| `events/death-chest.yml` | `every-minutes / open-after-seconds / stay-minutes / list` | `180 / 120 / 5 / …` | Раз на скільки хвилин; Відкриється через, секунд; Стоїть, хвилин |
+| `events/courier.yml` | `enabled / command / maps` | `true / courier / []` | Кур'єр; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#courier) |
+| `events/courier.yml` | `pay` | `base: 100 · per-100-blocks: 200 · max: 5000` | `base` платять завжди, `per-100-blocks` — за кожні 100 блоків, `max` — не більше за це |
+| `events/courier.yml` | `min-distance / max-distance` | `150 / 600` | як далеко буває отримувач |
+| `events/courier.yml` | `time` | `base-seconds: 60 · seconds-per-100-blocks: 30` | скільки дається часу: `base-seconds` і ще `seconds-per-100-blocks` |
+| `events/courier.yml` | `per-day` | `5` | скільки посилок на день; 0 — скільки завгодно |
+| `events/courier.yml` | `lose-on-teleport / lose-on-death` | `true / true` | втрачати посилку при телепорті та при смерті |
+| `game/windows.yml` | `<window>.title / title-color / frame / frame-lore / fill / fill-lore` | `…` | Свій вигляд нових вікон (1.6.0). [→](GUIDE.uk.md#window-looks) |
+| `config.yml` | `map-events.enabled / command / aliases` | `true / mapevents / []` | вимкнути й увімкнути собі PvP (1.6.0). [→](GUIDE.uk.md#event-schedule) |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | набір клану: як часто, скільки годин пробути в клані, речі за рівнями |
 
 <!-- /1.5.4 -->

@@ -67,6 +67,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `cases/cases-templates.yml`, `cases/cases.yml` | Kasa şablonları (ödüller, fiyatlar, rütbeler, büyülü totemler) · yerleştirilen kasalar. |
 | `data.db` | SQLite veritabanı (bakiyeler, geçmiş, korumalar...). Düzenlemeyin. |
 | `backups/` | Bakiye yedekleri `balances-<tarih>.csv`. |
+| `backups/full-….zip` | Tam yedek (1.6.0). [→](GUIDE.tr.md#full-backup) |
+| `events/*.yml`, `pvp/*.yml` | 1.6.0'daki yenilikler: nereden başlamalı. [→](GUIDE.tr.md#v160) |
 | `web-token.txt` | Web paneli giriş anahtarı. |
 | `admin-actions.log` | Yönetici işlemleri, dondurmalar ve yan hesap uyarıları kaydı. |
 
@@ -189,6 +191,10 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `discord.donations` | `true` | Bağış yüklemelerini bildir. |
 | `backups.every-hours` | `24` | Her N saatte otomatik bakiye yedeği (`0` — yalnızca elle, `/ibe backup`). |
 | `backups.keep` | `7` | Kaç son yedek tutulur. Geri yükle: `/ibe restore <dosya>`. |
+| `backups.full` | `true` | bakiyelerle birlikte tam yedek (1.6.0). [→](GUIDE.tr.md#full-backup) |
+| `backups.full-keep` | `5` | kaç tanesi saklansın |
+| `backups.history-days` | `30` | işlem geçmişinin kaç günü alınsın, 0 — hepsi |
+| `backups.files-in-mysql` | `true` | eklenti dosyalarının bir kopyasını MySQL veritabanında tut (1.6.0). [→](GUIDE.tr.md#mysql-files) |
 | `admin-menu.step` | `100` | `/ibe menu`: bir tıklamanın tutarı; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — klan, kasaba ya da takım hesabı; üyeler yatırır ve çeker. |
 | `shared-accounts.max-per-player` | `3` | Bir oyuncunun sahip olabileceği hesap sayısı. |
@@ -1080,6 +1086,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 |---|---|---|
 | `daily.milestones` | `7: 1000, 14: 3000, 30: 50 rubies` | Seri günü → amount, currency, commands, broadcast (1.4.5). |
 | `traders.floating-prices` | `true` | Tüccar değişken fiyatları; false — sabit (1.4.5). |
+| `traders.shop-floor` | `true` | `true` — jeton tüccarı, bulunduğu haritanın `/shop` mağazasından ucuza satmaz |
 
 <a id="menu-items"></a>
 ## Menü eşyaları (1.4.5)
@@ -1135,6 +1142,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `orders.announce / blacklist` | `false / []` | Yeni siparişleri haritada duyur; sipariş edilemeyen eşyalar. |
 | `auction.price-history.enabled / days` | `true / 30` | `/ah` içindeki fiyat geçmişi; kaç gün saklanır. |
 | `market.sell-price-multiplier` | `1.65` | `auto` ürünlerin taban fiyatı = `/sell` fiyatı × bu sayı. 1.5'in altında oyuncular kârla satabilir. |
+| `market.shop-floor` | `true` | `true` — haritanın `/shop` mağazasında kendi fiyatı olan eşya borsada daha ucuza satılmaz |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Fiyat tabandan ne kadar uzaklaşabilir; alış ile satış farkı. |
 | `market.step / move-percent` | `256 / 5` | Kaç adet fiyatı oynatır ve yüzde kaç. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Fiyatın tabana dönüş hızı; saatlik rastgele hareket. |
@@ -1176,6 +1184,7 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `orders.announce / blacklist` | `false / []` | Yeni siparişleri haritada duyur; sipariş edilemeyen eşyalar. |
 | `auction.price-history.enabled / days` | `true / 30` | `/ah` içindeki fiyat geçmişi; kaç gün saklanır. |
 | `market.sell-price-multiplier` | `1.65` | `auto` ürünlerin taban fiyatı = `/sell` fiyatı × bu sayı. 1.5'in altında oyuncular kârla satabilir. |
+| `market.shop-floor` | `true` | `true` — haritanın `/shop` mağazasında kendi fiyatı olan eşya borsada daha ucuza satılmaz |
 | `market.min-percent / max-percent / spread-percent` | `80 / 120 / 6` | Fiyat tabandan ne kadar uzaklaşabilir; alış ile satış farkı. |
 | `market.step / move-percent` | `256 / 5` | Kaç adet fiyatı oynatır ve yüzde kaç. |
 | `market.recover-percent-per-hour / noise-percent` | `5 / 1` | Fiyatın tabana dönüş hızı; saatlik rastgele hareket. |
@@ -1263,7 +1272,7 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `shops/smith.yml` | `enchant.prices / max-level / disabled` | `900 … / {} / curses` | 1. seviye fiyatı; kendi sınırın; satılmayanlar |
 | `shops/drinks.yml` | `sections.drinks / sections.vapes` | `true / false` | içecekler ve vape; vape kapalı |
 | `shops/announce.yml` | `price / cooldown-minutes / pause-seconds / links` | `1500 / 10 / 60 / false` | fiyat, oyuncu başına dakika, iki duyuru arası saniye, bağlantılar |
-| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, online, clans] / [hub, lobby, spawn]` | sekmeler; gizli haritalar |
+| `game/tops.yml` | `kinds / skip-maps` | `[money, earned, kills, arena, online, clans] / [hub, lobby, spawn]` | sekmeler; gizli haritalar |
 | `game/win-screen.yml` | `places` |  | `case`, `casino`, `lottery`, `buyer`, `daily`, `achievement`, `top`: her biri ayrı |
 | `game/quest-npcs.yml` | `tasks-per-day / pay-factor / percent-per-level / levels` | `4 / 1.6 / 10 / [0, 10, 30, 70, 140]` | günlük istek, ücret = `/sell` fiyatı × bu, seviye başı ek, %, seviyeler için güven |
 | `game/newbie-path.yml` | `enabled / command / hub-hint / join-delay-seconds / remind-minutes / allow-skip` | `true / path / true / 8 / 10 / true` | Yeni oyuncu yolu: açık mı, komut, merkezde ipucu, girişten kaç saniye sonra, ne sıklıkta hatırlatma, adım atlanabilir mi. [→](GUIDE.tr.md#newbie-path) |
@@ -1277,6 +1286,88 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `game/item-transfer.yml` | `blocked` | `*SHULKER_BOX, *CHEST, BARREL, *BUNDLE` | taşınamayanlar; `*` — herhangi harfler: `"*SHULKER_BOX"` |
 | `game/item-transfer.yml` | `private-blocks` | `false` | `true` — koruma blokları taşınabilir. Başta taşınamaz: yeni haritada yeniden yapılır ya da satın alınır. Sıradan demir, altın ve elmas bloklar koruma bloğu sayılmaz ve taşınır |
 | `game/item-transfer.yml` | `maps.<map>` | `{}` | `price`, `enabled`, `name`, `icon`, `opened` |
+| `pvp/arenas.yml` | `enabled / command / maps` | `true / arena / []` | PvP arenaları; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#pvp-arena) |
+| `pvp/arenas.yml` | `arenas.<id>.reward` | `money: 100` | öldürme ödülü: para, başka para birimi, eşya, komut |
+| `pvp/arenas.yml` | `arenas.<id>.entry / points` | `random / []` | Nerede belirir: içeride rastgele bir yerde ya da işaretlediğiniz noktalarda |
+| `pvp/arenas.yml` | `arenas.<id>.protect-seconds` | `5` | Girişte koruma, saniye: arenaya yeni girene kaç saniye vurulamaz; 0 — koruma yok |
+| `pvp/arenas.yml` | `arenas.<id>.keep-items / keep-levels` | `false / true` | Ölünce eşyalar kalır · Ölünce seviyeler kalır: `keep-items`: kapalı — eşyalar öldürenindir, açık — her zaman kalır; `keep-levels`: seviyeler için aynısı |
+| `pvp/arenas.yml` | `arenas.<id>.entry-price` | `0` | Giriş ücreti: 0 — ücretsiz; para hazineye gider |
+| `pvp/arenas.yml` | `arenas.<id>.allow` | `[pearl, golden-apple, …]` | Neler serbest: inciler, elmalar, iksirler, içecekler, totemler, kalkanlar, yaylar, kristaller, üç dişli mızraklar, topuzlar, oltalar. Koro meyvesi, elitra ve uçuş başta yasaktır |
+| `pvp/arenas.yml` | `arenas.<id>.forbidden` | `[]` | Diğer yasak eşyalar: istediğiniz eşyalar, örneğin `NETHERITE_*` ya da `FIREWORK_ROCKET` |
+| `pvp/arenas.yml` | `arenas.<id>.closed` | `true` | Yalnızca girişten: yürüyerek girilmez, yalnızca girişten |
+| `pvp/arenas.yml` | `blocked-commands` | `[sethome, tpa, back, …]` | Arenada yasak komutlar: savaş yokken bile arenada çalışmaz: ev (`sethome`), arkadaş çağırma (`tpa`, `tpahere`), `back`, `fly`, `god`, `heal`, `feed`, tamir. Liste değiştirilebilir; `sethome`, `/cmi sethome` komutunu da kapatır. Arenaların ortak ayarlarında |
+| `pvp/arenas.yml` | `arenas.<id>.roof / dome-height` | `flat / 0` | Çitin tavanı · Kubbenin yüksekliği: düz tavan duvarların yüksekliğindedir. Kubbe duvarların üstünden başlar ve ortaya doğru yumuşakça yükselir: duvarlar 85'e kadar, kubbe yüksekliği 16 — ortada 101. 0 — yükseklik kendiliğinden hesaplanır. Hazır çit birkaç saniyede kendiliğinden yeniden kurulur |
+| `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | hileye karşı koruma: aynı kurban günde 10 kez sayılır, aynı adresten oyuncular hiç sayılmaz |
+| `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Arena tablosu ve TAB. [→](GUIDE.tr.md#arena-board) |
+| `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Bahisli düellolar; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#duels) |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | En az bahis; En çok bahis; Başlangıç bahsi; Düğme adımı; Hazineye, % |
+| `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Yanıt süresi, saniye; Savaş öncesi sayım, saniye; En uzun savaş, dakika; Arenadan dönüş, saniye; Düello arenası yoksa normalde; Aynı adrese izin ver; Yabancılar karışamaz |
+| `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Kimse vurmuyor: berabere, dakika; Dövüşten önce çıkış süresi, sn |
+| `pvp/trap.yml` | `enabled / command` | `true / trap` | Tuzak: obsidyen küp (1.6.0). [→](GUIDE.tr.md#trap) |
+| `pvp/trap.yml` | `seconds / cooldown-seconds / size` | `10 / 30 / 5` | Kaç saniye durur; Yeniden kullanım, saniye; Küpün kenarı, blok (5 — içi 3×3, 7 — içi 5×5) |
+| `pvp/trap.yml` | `block / item / glow` | `OBSIDIAN / NETHERITE_SCRAP / true` | Küpün bloğu; Eldeki eşya; Parlar |
+| `pvp/trap.yml` | `recipe.enabled / amount / grid` | `true / 1 / 9 × item` | ortada netherit parçası, üstünde ve altında elmas blokları, solda ve sağda ender incileri, dört köşede obsidyen. Oyuncular tarifi `/trap` ile görür. |
+| `pvp/battle-items.yml` | `enabled / command / maps / in-safe-zones` | `true / battleitems / [] / false` | Savaş eşyaları; `maps` — Nerede çalışır; Dövüşün yasak olduğu yerde (1.6.0). [→](GUIDE.tr.md#battle-items) |
+| `pvp/battle-items.yml` | `auction-only` | `true` | Yalnızca açık artırmada satış |
+| `pvp/battle-items.yml` | `items.<id>.item / name / glow / cooldown-seconds / radius` | `ENDER_EYE / … / true / 45 / 10` | Eldeki eşya; Ad; Parlar; Yeniden kullanım, saniye; Yarıçap, blok |
+| `pvp/battle-items.yml` | `items.<id>.effects / fire-seconds / freeze-seconds` | `[…] / 8 / 3` | Etkiler; Yanma, saniye; Donma, saniye |
+| `pvp/battle-items.yml` | `items.<id>.stats` | `attack_damage, max_health, armor, armor_toughness, movement_speed, attack_speed` | Tılsımlar ve küreler sol elde tutulur (F tuşu), orada oldukça çalışır; aynı anda bir tane. |
+| `pvp/battle-items.yml` | `items.<id>.recipe.enabled / amount / grid` | `true / 1 / 9 × item` | Üretilebilir; Kaç tane çıkar |
+| `pvp/combat.yml` | `enabled / command / maps` | `true / pvp / []` | Savaş modu; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#combat-mode) |
+| `pvp/combat.yml` | `seconds` | `15` | savaşın kaç saniye sürdüğü |
+| `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | komutları yasaklamak; hangilerine izin var |
+| `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | uçuşu kapatmak; elitrayı yasaklamak |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | çubuğun üstünde süre; yukarıda rakibin canı |
+| `pvp/combat.yml` | `quit-is-death` | `true` | savaşta çıktı — öldü |
+| `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | kendi öldürme mesajlarınız: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | yeni oyuncuya ilk 30 oyun dakikasında vurulamaz; korumayı `/pvp on` ile kendisi kaldırır; 0 — kapalı |
+| `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | büyülü elmalar arasında 20 saniye, altın elmalar arasında bekleme yok |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | oyuncu PvP'yi kendisi için `/pvp off` ile kapatır. Kapalıdır, `ibeconomy.pvp.toggle` izni de gerekir |
+| `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | büyülü altın elma tarifi: bir elma ve 8 altın blok. Oyunda böyle bir tarif yoktur, bu yüzden başta kapalıdır |
+| `events/airdrop.yml` | `enabled / maps` | `true / []` | Olaylar: hava yardımı; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#airdrop) |
+| `events/airdrop.yml` | `schedule` | `true` | kendiliğinden gelmek; `false` — yalnızca yönetici düğmesi ve komutuyla |
+| `events/airdrop.yml` | `every-minutes / spread-minutes` | `120 / 30` | kaç dakikada bir ve kimse saati tahmin etmesin diye rastgele ne kadar ekleneceği |
+| `events/airdrop.yml` | `min-players` | `2` | haritada kaç oyuncu olması gerektiği; az ise olay bekler |
+| `events/airdrop.yml` | `days / from / to` | `[] / 00:00 / 23:59` | haftanın günleri ve sunucu saatine göre saatler; boş — her gün |
+| `events/airdrop.yml` | `worlds` | `[]` | haritanın hangi dünyalarında; boş — normal dünyada |
+| `events/airdrop.yml` | `min-distance / max-distance` | `100 / 1500` | dünyanın spawn'ından kaç blok uzağa düştüğü |
+| `events/airdrop.yml` | `open-after-seconds / stay-minutes` | `300 / 10` | ne zaman açıldığı ve ne kadar açık kaldığı |
+| `events/airdrop.yml` | `tell-place / beam` | `true / true` | koordinatları sohbete yazmak; sandığın üstündeki ışık. İlkini kapatırsanız oyuncular ışığı arar |
+| `events/airdrop.yml` | `list.<id>.items / max-items` | `… / 9` | her türde: içinde ne var, hangi şansla, kaç farklı eşya (`min-items`, `max-items`) |
+| `events/airdrop.yml` | `call` | `enabled: false · currency: rubies · price: 100 · cooldown-minutes: 60` | oyuncu `/mapevents` içindeki düğmeyle yakut karşılığı hava yardımı çağırır. Başta kapalı |
+| `events/secret-trader.yml` | `enabled / maps` | `true / []` | Olaylar: gizli tüccar; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#secret-trader) |
+| `events/secret-trader.yml` | `place` | `random` | `random` — rastgele yer, `spots` — sizinkilerden biri |
+| `events/secret-trader.yml` | `spots` | `[]` | yerleriniz: orada durup düğmeye basın, istediğiniz kadar |
+| `events/secret-trader.yml` | `hint` | `area` | sohbetin yazdığı: `exact` — tam yer, `area` — yaklaşık, `none` — hiçbir şey |
+| `events/secret-trader.yml` | `stay-minutes` | `15` | kaç dakika kaldığı |
+| `events/secret-trader.yml` | `goods-count` | `5` | bütün listeden kaç farklı ürün getirdiği |
+| `events/secret-trader.yml` | `goods` | `…` | `stock` — toplam kaç tane olduğu, `per-player` — bir oyuncunun kaç tane alabileceği, `weight` — büyük oldukça daha sık çıkar |
+| `events/contests.yml` | `enabled / command / maps` | `true / contest / []` | Olaylar: yarışmalar; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#contests) |
+| `events/contests.yml` | `list.<id>.type: fish` | | tutulan balık |
+| `events/contests.yml` | `list.<id>.type: ore` | | kazılan cevher |
+| `events/contests.yml` | `list.<id>.type: wood` | | kesilen odun |
+| `events/contests.yml` | `list.<id>.type: mobs` | | öldürülen yaratıklar |
+| `events/contests.yml` | `list.<id>.type: harvest` | | toplanan olgun ürün |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Üstte çubuk; İlk üç ödülü |
+| `events/boss.yml` | `enabled / min-players` | `true / 0` | Olaylar: boss; Çevrimiçi oyuncu, en az. [→](GUIDE.tr.md#boss) |
+| `events/boss.yml` | `arenas` | `[all]` | hangi arenalarda: `[all]` — hepsinde, `[pvp-1, pvp-2]` — bunlarda, boş — hiçbirinde |
+| `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | hangi yaratık, ne kadar can, ne kadar sert vurduğu, hızı ve boyu |
+| `events/boss.yml` | `list.<id>.money` | `20000` | herkes için para, hasara göre bölünür |
+| `events/boss.yml` | `min-damage-percent` | `1` | bu yüzdeden az hasar veren ödül alamaz |
+| `events/boss.yml` | `start-on` | `all` | `all` — seçili hepsinde aynı anda, `random` — her seferinde birinde |
+| `events/boss.yml` | `no-pvp` | `true` | boss yaşarken arenadaki oyuncular birbirine vuramaz, birlikte dövüşsünler diye |
+| `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | numaralar: yıldırım, itme, çekme, yakma, zehir, yardımcı çağırma, savaşın sonunda öfke |
+| `events/boss.yml` | `list.<id>.ability-seconds` | `10` | kaç saniyede bir numara |
+| `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Ölüm sandığı; Hangi arenalarda (1.6.0). [→](GUIDE.tr.md#death-chest) |
+| `events/death-chest.yml` | `every-minutes / open-after-seconds / stay-minutes / list` | `180 / 120 / 5 / …` | Kaç dakikada bir; Açılma süresi, saniye; Kalış, dakika |
+| `events/courier.yml` | `enabled / command / maps` | `true / courier / []` | Kurye; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#courier) |
+| `events/courier.yml` | `pay` | `base: 100 · per-100-blocks: 200 · max: 5000` | `base` her zaman ödenir, `per-100-blocks` — her 100 blok için, `max` — bundan fazlası olmaz |
+| `events/courier.yml` | `min-distance / max-distance` | `150 / 600` | alıcının ne kadar uzakta olabileceği |
+| `events/courier.yml` | `time` | `base-seconds: 60 · seconds-per-100-blocks: 30` | ne kadar süre verildiği: `base-seconds` artı `seconds-per-100-blocks` |
+| `events/courier.yml` | `per-day` | `5` | günde kaç paket; 0 — sınırsız |
+| `events/courier.yml` | `lose-on-teleport / lose-on-death` | `true / true` | ışınlanınca ve ölünce paketi kaybetmek |
+| `game/windows.yml` | `<window>.title / title-color / frame / frame-lore / fill / fill-lore` | `…` | Yeni pencerelerin kendi görünümü (1.6.0). [→](GUIDE.tr.md#window-looks) |
+| `config.yml` | `map-events.enabled / command / aliases` | `true / mapevents / []` | PvP'yi kendiniz için kapatıp açmak (1.6.0). [→](GUIDE.tr.md#event-schedule) |
 | `clans/clans.yml` | `kit.every-hours / member-hours / levels` | `24 / 24 / 2, 3, 5, 6` | klan kiti: ne sıklıkta, önce klanda kaç saat, seviyeye göre eşyalar |
 
 <!-- /1.5.4 -->
