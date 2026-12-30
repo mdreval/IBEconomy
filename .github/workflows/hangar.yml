@@ -1,0 +1,64 @@
+name: Publish to Hangar
+
+# Берёт готовый jar из релиза GitHub и выкладывает на https://hangar.papermc.io вместе со списком изменений и описанием.
+# После релиза запускается сам (из build.yml). Руками: Actions → Publish to Hangar → Run workflow.
+# Нужен секрет HANGAR_API_TOKEN; без него ничего не отправляется. Другое название проекта — переменная HANGAR_PROJECT.
+#
+# Takes the finished jar of a GitHub release and publishes it to https://hangar.papermc.io with the changelog and the page.
+# Runs by itself after a release (from build.yml). By hand: Actions → Publish to Hangar → Run workflow.
+# Needs the HANGAR_API_TOKEN secret; without it nothing is sent. Another project name: the HANGAR_PROJECT variable.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      HANGAR_API_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of the release, for example v1.6.0 (empty: the latest)'
+        required: false
+        default: ''
+      page_only:
+        description: 'Update only the page, without the jar'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  hangar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the jar and the changelog of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          VERSION="${TAG#v}"
+          mkdir -p hangar
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "IBEconomy-$VERSION.jar" --dir hangar
+          gh api "repos/$GITHUB_REPOSITORY/contents/RELEASE_NOTES.md?ref=$TAG" -H "Accept: application/vnd.github.raw" > hangar/changes.md
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Send to Hangar
+        env:
+          HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
+          PROJECT: ${{ vars.HANGAR_PROJECT || 'IBEconomy' }}
+          PAGE_ONLY: ${{ inputs.page_only }}
+        run: |
+          JAR="hangar/IBEconomy-$VERSION.jar"
+          if [ "$PAGE_ONLY" = "true" ]; then JAR="-"; fi
+          python3 ci/hangar.py "$PROJECT" "$VERSION" "$JAR" hangar/changes.md docs/HANGAR.md

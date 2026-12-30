@@ -167,3 +167,14 @@ jobs:
           body_path: RELEASE_NOTES.md
           files: build/libs/*.jar
           generate_release_notes: true
+
+  # Тот же jar — на Hangar. Если он не ответит, релиз на GitHub уже вышел.
+  # The same jar goes to Hangar. If it does not answer, the GitHub release is already out.
+  hangar:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/hangar.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
