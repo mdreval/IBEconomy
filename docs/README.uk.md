@@ -10,7 +10,7 @@
 
 [Команди в призах: які слова підставляти](GUIDE.uk.md#command-words)
 
-<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a></p>
+<p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
 <p align="center">
   <a href="images/screenshots/01-balance.png"><img src="images/screenshots/01-balance.png" alt="Баланс на кожній карті" height="110"></a>
