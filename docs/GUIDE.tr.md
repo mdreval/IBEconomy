@@ -1281,6 +1281,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Olaylar: `IBTransactionEvent` (iptal edilebilir) ve `IBBalanceChangeEvent`.
 
+**[Geliştiriciler için: API](API.md)**
+
 
 <a id="template-texts"></a>
 ### Şablon metinleri ve `{t:…}` anahtarları

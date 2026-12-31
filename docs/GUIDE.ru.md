@@ -1281,6 +1281,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 События: `IBTransactionEvent` (отменяемое) и `IBBalanceChangeEvent`.
 
+**[Для разработчиков: API](API.ru.md)**
+
 
 <a id="template-texts"></a>
 ### Тексты шаблонов и ключи `{t:…}`

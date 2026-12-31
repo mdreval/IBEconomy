@@ -8,7 +8,7 @@
 
 **Düzenleyicinin her düğmesi, 2. sayfa:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
 
-[Ödüllerdeki komutlar: hangi sözcükler](GUIDE.tr.md#command-words)
+[Ödüllerdeki komutlar: hangi sözcükler](GUIDE.tr.md#command-words) · [Geliştiriciler için: API](API.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
@@ -23,7 +23,7 @@
 
 # IB Economy
 
-Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar ve meslekler için bir ana para birimi, istediğin kadar ek para birimi (örneğin bağış parası), her harita için ayrı bakiye, faizli banka, çekler, döviz, ortak hesaplar, dupe koruması, yedekler ve web paneli. Tıklanabilir düğmeli, şablonlu animasyonlu hologramlar ve ek eklenti gerektirmeyen kendi NPC tüccarları. Anahtarlı, süreli rütbeli ve büyülü totemli yerleşik kasalar. Dokuz oyunlu bir kumarhane: yazı tura, jackpot, crash, rulet, mayınlar, kule, slot, blackjack, taş-kağıt-makas. Ücretsiz; kaynak kodu okunabilir, ancak kopyalamak ve değiştirmek için yazarın izni gerekir.
+Minecraft sunucuları için çok para birimli bir ekonomi eklentisi. Mağazalar ve meslekler için bir ana para birimi, istediğin kadar ek para birimi (örneğin bağış parası), her harita için ayrı bakiye, faizli banka, çekler, döviz, ortak hesaplar, dupe koruması, yedekler ve web paneli. Tıklanabilir düğmeli, şablonlu animasyonlu hologramlar ve ek eklenti gerektirmeyen kendi NPC tüccarları. Anahtarlı, süreli rütbeli ve büyülü totemli yerleşik kasalar. Dokuz oyunlu bir kumarhane: yazı tura, jackpot, crash, rulet, mayınlar, kule, slot, blackjack, taş-kağıt-makas. Ücretsiz; kaynak kodu herkese açıktır ve okunabilir, ancak yeniden yayımlanamaz ve kendi eklentiniz olarak çıkarılamaz.
 
 ## Özellikler
 
@@ -633,10 +633,10 @@ Jar `build/libs/` içinde oluşur. Sürüm tek bir yerde ayarlanır: `gradle.pro
 
 ## Lisans
 
-Copyright © 2026 Igrobar. Tüm hakları saklıdır. IB Economy ücretsizdir, ancak **açık kaynak değildir**. Tam metin: [LICENSE](../LICENSE).
+Copyright © 2026 Igrobar. Tüm hakları saklıdır. IB Economy ücretsizdir ve kaynak kodu herkese açıktır: okuyun, kontrol edin, öğrenin. Değiştirip kendi eklentiniz olarak yayımlayamazsınız. Tam metin: [LICENSE](../LICENSE).
 
-- **İzin verilenler:** eklentiyi GitHub veya SpigotMC'den indirip ücretli olanlar dahil istediğiniz kadar sunucuda kullanmak; yapılandırma, dil ve para birimi dosyalarını değiştirmek; API, Vault veya PlaceholderAPI üzerinden onu kullanan kendi eklentilerinizi yazmak.
-- **Yazarın yazılı izni olmadan yasak olanlar:** kodu değiştirmek, fork veya değiştirilmiş sürümler yapmak, eklentiyi veya kodunu herhangi bir yere yeniden yüklemek ya da dağıtmak, satmak veya ücretli paketlere eklemek, yazarın adını kaldırmak.
+- **İzin verilenler:** eklentiyi GitHub, SpigotMC veya Hangar'dan indirip ücretli olanlar dahil istediğiniz kadar sunucuda kullanmak; yapılandırma, dil ve para birimi dosyalarını değiştirmek; [API](API.md), Vault veya PlaceholderAPI üzerinden onu kullanan kendi eklentilerinizi yazmak ve satmak; değişiklik önermek için GitHub'da fork oluşturup pull request göndermek.
+- **Yazarın yazılı izni olmadan yasak olanlar:** eklentiyi, kodunu veya değiştirilmiş sürümleri başka yerlerde yayımlamak, kendi eseriniz gibi göstermek, satmak veya ücretli paketlere eklemek, yazarın adını kaldırmak.
 - **İzin:** bir [issue](https://github.com/mdreval/IBEconomy/issues) açın veya SpigotMC'de yazara yazın.
 
 Eklenti hiçbir garanti olmadan sunulur.

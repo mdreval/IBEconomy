@@ -8,7 +8,7 @@
 
 **Chaque bouton de l’éditeur, page 2 :** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
 
-[Commandes dans les prix : quels mots](GUIDE.fr.md#command-words)
+[Commandes dans les prix : quels mots](GUIDE.fr.md#command-words) · [Pour les développeurs : API](API.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
@@ -23,7 +23,7 @@
 
 # IB Economy
 
-Un plugin d'économie multi-monnaies pour serveurs Minecraft. Une monnaie principale pour les boutiques et les métiers, autant de monnaies supplémentaires que voulu (par exemple une monnaie de dons), des soldes séparés par carte, une banque avec intérêts, des chèques, le change, des comptes partagés, une protection contre les dupes, des sauvegardes et un panneau web. Des hologrammes animés à partir de modèles avec des boutons cliquables et ses propres marchands PNJ, sans autre plugin. Des coffres intégrés avec clés, grades temporaires et totems magiques. Un casino de neuf jeux : pile ou face, jackpot, crash, roulette, mines, tour, machines à sous, blackjack, pierre-feuille-ciseaux. Gratuit ; le code est lisible, mais le copier ou le modifier demande l'autorisation de l'auteur.
+Un plugin d'économie multi-monnaies pour serveurs Minecraft. Une monnaie principale pour les boutiques et les métiers, autant de monnaies supplémentaires que voulu (par exemple une monnaie de dons), des soldes séparés par carte, une banque avec intérêts, des chèques, le change, des comptes partagés, une protection contre les dupes, des sauvegardes et un panneau web. Des hologrammes animés à partir de modèles avec des boutons cliquables et ses propres marchands PNJ, sans autre plugin. Des coffres intégrés avec clés, grades temporaires et totems magiques. Un casino de neuf jeux : pile ou face, jackpot, crash, roulette, mines, tour, machines à sous, blackjack, pierre-feuille-ciseaux. Gratuit ; le code source est public et lisible, mais il ne peut pas être republié ni sorti comme votre propre plugin.
 
 ## Fonctionnalités
 
@@ -633,10 +633,10 @@ Le jar apparaît dans `build/libs/`. La version se règle à un seul endroit : `
 
 ## Licence
 
-Copyright © 2026 Igrobar. Tous droits réservés. IB Economy est gratuit, mais **n'est pas open source**. Texte complet : [LICENSE](../LICENSE).
+Copyright © 2026 Igrobar. Tous droits réservés. IB Economy est gratuit et son code source est public : lisez-le, vérifiez-le, apprenez-en. Il ne peut pas être modifié puis publié comme votre propre plugin. Texte complet : [LICENSE](../LICENSE).
 
-- **Autorisé :** télécharger le plugin depuis GitHub ou SpigotMC et l'utiliser sur autant de serveurs que vous voulez, y compris payants ; modifier sa configuration, ses fichiers de langue et de monnaies ; écrire vos propres plugins qui l'utilisent via son API, Vault ou PlaceholderAPI.
-- **Interdit sans autorisation écrite de l'auteur :** modifier le code, créer des forks ou des versions modifiées, republier ou diffuser le plugin ou son code où que ce soit, le vendre ou l'inclure dans des packs payants, retirer le nom de l'auteur.
+- **Autorisé :** télécharger le plugin depuis GitHub, SpigotMC ou Hangar et l'utiliser sur autant de serveurs que vous voulez, y compris payants ; modifier sa configuration, ses fichiers de langue et de monnaies ; écrire et vendre vos propres plugins qui l'utilisent via son [API](API.md), Vault ou PlaceholderAPI ; créer un fork sur GitHub pour proposer des changements par pull request.
+- **Interdit sans autorisation écrite de l'auteur :** publier ailleurs le plugin, son code ou des versions modifiées, le faire passer pour le vôtre, le vendre ou l'inclure dans des packs payants, retirer le nom de l'auteur.
 - **Autorisation :** ouvrez une [issue](https://github.com/mdreval/IBEconomy/issues) ou écrivez à l'auteur sur SpigotMC.
 
 Le plugin est fourni sans aucune garantie.

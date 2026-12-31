@@ -8,7 +8,7 @@
 
 **Każdy przycisk edytora, strona 2:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
 
-[Komendy w nagrodach: jakie słowa](GUIDE.pl.md#command-words)
+[Komendy w nagrodach: jakie słowa](GUIDE.pl.md#command-words) · [Dla programistów: API](API.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
@@ -23,7 +23,7 @@
 
 # IB Economy
 
-Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główna dla sklepów i prac, dowolna liczba dodatkowych (np. waluta za dotacje), osobne salda na każdej mapie, bank z odsetkami, czeki, wymiana walut, konta wspólne, ochrona przed dupem, kopie zapasowe i panel WWW. Animowane hologramy z szablonów z klikalnymi przyciskami i własni handlarze NPC bez dodatkowych pluginów. Wbudowane skrzynie z kluczami, rangami na czas i magicznymi totemami. Kasyno z dziewięcioma grami: rzut monetą, jackpot, crash, ruletka, miny, wieża, automaty, blackjack, kamień-papier-nożyce. Darmowy; kod można czytać, ale kopiowanie i zmiany wymagają zgody autora.
+Plugin ekonomii z wieloma walutami dla serwerów Minecraft. Jedna waluta główna dla sklepów i prac, dowolna liczba dodatkowych (np. waluta za dotacje), osobne salda na każdej mapie, bank z odsetkami, czeki, wymiana walut, konta wspólne, ochrona przed dupem, kopie zapasowe i panel WWW. Animowane hologramy z szablonów z klikalnymi przyciskami i własni handlarze NPC bez dodatkowych pluginów. Wbudowane skrzynie z kluczami, rangami na czas i magicznymi totemami. Kasyno z dziewięcioma grami: rzut monetą, jackpot, crash, ruletka, miny, wieża, automaty, blackjack, kamień-papier-nożyce. Darmowy; kod źródłowy jest publiczny i można go czytać, ale nie wolno go publikować ani wydawać jako własnej wtyczki.
 
 ## Funkcje
 
@@ -633,10 +633,10 @@ Jar pojawi się w `build/libs/`. Wersję ustawia się w jednym miejscu: `version
 
 ## Licencja
 
-Copyright © 2026 Igrobar. Wszelkie prawa zastrzeżone. IB Economy jest darmowy, ale **nie jest open source**. Pełny tekst: [LICENSE](../LICENSE).
+Copyright © 2026 Igrobar. Wszelkie prawa zastrzeżone. IB Economy jest darmowy, a jego kod źródłowy jest publiczny: czytaj, sprawdzaj, ucz się. Nie wolno go zmienić i opublikować jako własnego pluginu. Pełny tekst: [LICENSE](../LICENSE).
 
-- **Wolno:** pobierać plugin z GitHub lub SpigotMC i używać go na dowolnej liczbie serwerów, także płatnych; zmieniać jego konfigurację, pliki językowe i walut; pisać własne pluginy korzystające z jego API, Vault lub PlaceholderAPI.
-- **Nie wolno bez pisemnej zgody autora:** zmieniać kodu, tworzyć forków ani przerobionych wersji, ponownie wrzucać ani rozpowszechniać pluginu lub jego kodu gdziekolwiek, sprzedawać go ani dołączać do płatnych paczek, usuwać nazwiska autora.
+- **Wolno:** pobierać plugin z GitHub, SpigotMC lub Hangar i używać go na dowolnej liczbie serwerów, także płatnych; zmieniać jego konfigurację, pliki językowe i walut; pisać i sprzedawać własne pluginy korzystające z jego [API](API.md), Vault lub PlaceholderAPI; zrobić fork na GitHub, aby zaproponować zmiany przez pull request.
+- **Nie wolno bez pisemnej zgody autora:** publikować pluginu, jego kodu ani zmienionych wersji w innych miejscach, podawać go za własny, sprzedawać ani dołączać do płatnych paczek, usuwać nazwiska autora.
 - **Zgoda:** otwórz [issue](https://github.com/mdreval/IBEconomy/issues) lub napisz do autora na SpigotMC.
 
 Plugin jest dostarczany bez żadnych gwarancji.

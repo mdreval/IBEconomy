@@ -8,7 +8,7 @@
 
 **Jeder Knopf des Editors, Seite 2:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
 
-[Befehle in Preisen: welche Wörter](GUIDE.de.md#command-words)
+[Befehle in Preisen: welche Wörter](GUIDE.de.md#command-words) · [Für Entwickler: API](API.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
@@ -23,7 +23,7 @@
 
 # IB Economy
 
-Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwährung für Shops und Jobs, beliebig viele weitere Währungen (zum Beispiel eine Spendenwährung), eigene Kontostände pro Karte, eine Bank mit Zinsen, Schecks, Währungstausch, Gemeinschaftskonten, Schutz vor Dupes, Sicherungen und ein Web-Panel. Animierte Hologramm-Vorlagen mit klickbaren Knöpfen und eigene NPC-Händler ohne weitere Plugins. Eingebaute Kisten mit Schlüsseln, Rängen auf Zeit und magischen Totems. Ein Casino mit neun Spielen: Münzwurf, Jackpot, Crash, Roulette, Minen, Turm, Slots, Blackjack, Schere-Stein-Papier. Kostenlos nutzbar; der Quellcode ist zum Lesen offen, Kopieren und Ändern nur mit Erlaubnis des Autors.
+Ein Economy-Plugin mit mehreren Währungen für Minecraft-Server. Eine Hauptwährung für Shops und Jobs, beliebig viele weitere Währungen (zum Beispiel eine Spendenwährung), eigene Kontostände pro Karte, eine Bank mit Zinsen, Schecks, Währungstausch, Gemeinschaftskonten, Schutz vor Dupes, Sicherungen und ein Web-Panel. Animierte Hologramm-Vorlagen mit klickbaren Knöpfen und eigene NPC-Händler ohne weitere Plugins. Eingebaute Kisten mit Schlüsseln, Rängen auf Zeit und magischen Totems. Ein Casino mit neun Spielen: Münzwurf, Jackpot, Crash, Roulette, Minen, Turm, Slots, Blackjack, Schere-Stein-Papier. Kostenlos nutzbar; der Quellcode ist öffentlich lesbar, darf aber nicht weiterveröffentlicht oder als eigenes Plugin herausgegeben werden.
 
 ## Funktionen
 
@@ -633,10 +633,10 @@ Das Jar liegt danach in `build/libs/`. Die Version steht an einer Stelle: `versi
 
 ## Lizenz
 
-Copyright © 2026 Igrobar. Alle Rechte vorbehalten. IB Economy ist kostenlos, aber **nicht Open Source**. Volltext: [LICENSE](../LICENSE).
+Copyright © 2026 Igrobar. Alle Rechte vorbehalten. IB Economy ist kostenlos, und der Quellcode ist öffentlich: lesen, prüfen, daraus lernen. Ändern und als eigenes Plugin veröffentlichen ist nicht erlaubt. Volltext: [LICENSE](../LICENSE).
 
-- **Erlaubt:** das Plugin von GitHub oder SpigotMC herunterladen und auf beliebig vielen Servern nutzen, auch auf kostenpflichtigen; Konfiguration, Sprach- und Währungsdateien ändern; eigene Plugins schreiben, die es über API, Vault oder PlaceholderAPI nutzen.
-- **Ohne schriftliche Erlaubnis des Autors nicht erlaubt:** den Code ändern, Forks oder veränderte Builds erstellen, das Plugin oder seinen Code irgendwo neu hochladen oder verbreiten, es verkaufen oder in kostenpflichtige Pakete aufnehmen, den Namen des Autors entfernen.
+- **Erlaubt:** das Plugin von GitHub, SpigotMC oder Hangar herunterladen und auf beliebig vielen Servern nutzen, auch auf kostenpflichtigen; Konfiguration, Sprach- und Währungsdateien ändern; eigene Plugins schreiben und verkaufen, die es über [API](API.md), Vault oder PlaceholderAPI nutzen; das Repository auf GitHub forken, um Änderungen per Pull Request vorzuschlagen.
+- **Ohne schriftliche Erlaubnis des Autors nicht erlaubt:** das Plugin, seinen Code oder veränderte Builds anderswo veröffentlichen, es als eigenes ausgeben, verkaufen oder in kostenpflichtige Pakete aufnehmen, den Namen des Autors entfernen.
 - **Erlaubnis:** ein [Issue](https://github.com/mdreval/IBEconomy/issues) öffnen oder dem Autor auf SpigotMC schreiben.
 
 Das Plugin wird ohne jede Gewährleistung bereitgestellt.

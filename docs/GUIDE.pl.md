@@ -1281,6 +1281,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Zdarzenia: `IBTransactionEvent` (anulowalne) i `IBBalanceChangeEvent`.
 
+**[Dla programistów: API](API.md)**
+
 
 <a id="template-texts"></a>
 ### Teksty szablonów i klucze `{t:…}`

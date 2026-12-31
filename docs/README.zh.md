@@ -8,7 +8,7 @@
 
 **编辑器第 2 页的每个按钮：** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
 
-[奖品中的命令：可用的词](GUIDE.zh.md#command-words)
+[奖品中的命令：可用的词](GUIDE.zh.md#command-words) · [面向开发者：API](API.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
@@ -23,7 +23,7 @@
 
 # IB Economy
 
-面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。内置箱子，带钥匙、限时等级和魔法图腾。内置九种游戏的赌场：抛硬币、奖池、崩盘、轮盘、扫雷、高塔、老虎机、二十一点、石头剪刀布。 免费使用；源代码可供阅读，但复制和修改须经作者许可。
+面向 Minecraft 服务器的多货币经济插件。一种用于商店和职业的主货币，任意数量的附加货币（例如赞助货币），每张地图独立余额，带利息的银行，支票，货币兑换，共享账户，防刷钱保护，备份和网页面板。基于模板的动画全息图，带可点击按钮，以及无需其他插件的自带 NPC 商人。内置箱子，带钥匙、限时等级和魔法图腾。内置九种游戏的赌场：抛硬币、奖池、崩盘、轮盘、扫雷、高塔、老虎机、二十一点、石头剪刀布。 免费使用；源代码公开可读，但不得重新发布或作为自己的插件发布。
 
 ## 功能
 
@@ -633,10 +633,10 @@ jar 会出现在 `build/libs/`。版本只在一个地方设置：`gradle.proper
 
 ## 许可证
 
-Copyright © 2026 Igrobar。保留所有权利。IB Economy 免费使用，但**不是开源软件**。完整文本：[LICENSE](../LICENSE)。
+Copyright © 2026 Igrobar。保留所有权利。IB Economy 免费使用，源代码公开：可以阅读、检查和学习。不得修改后作为自己的插件发布。完整文本：[LICENSE](../LICENSE)。
 
-- **允许：** 从 GitHub 或 SpigotMC 下载插件，并在任意数量的服务器上使用（包括收费服务器）；修改其配置、语言和货币文件；编写通过其 API、Vault 或 PlaceholderAPI 使用它的插件。
-- **未经作者书面许可禁止：** 修改代码、制作分支或修改版、在任何地方重新上传或分发插件或其代码、出售插件或将其放入收费整合包、删除作者名称。
+- **允许：** 从 GitHub、SpigotMC 或 Hangar 下载插件，并在任意数量的服务器上使用（包括收费服务器）；修改其配置、语言和货币文件；编写并出售通过其 [API](API.md)、Vault 或 PlaceholderAPI 使用它的插件；在 GitHub 上 fork 仓库，通过 pull request 提交修改建议。
+- **未经作者书面许可禁止：** 在其他地方发布插件、其代码或修改版，冒充为自己的作品，出售或放入收费整合包，删除作者名称。
 - **申请许可：** 提交 [issue](https://github.com/mdreval/IBEconomy/issues) 或在 SpigotMC 上联系作者。
 
 本插件不提供任何担保。

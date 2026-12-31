@@ -1281,6 +1281,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 Events: `IBTransactionEvent` (abbrechbar) und `IBBalanceChangeEvent`.
 
+**[Für Entwickler: API](API.md)**
+
 
 <a id="template-texts"></a>
 ### Vorlagentexte und `{t:…}`-Schlüssel

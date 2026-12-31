@@ -8,7 +8,7 @@
 
 **Cada botón del editor, página 2:** [English](EDITOR.md) · [Русский](EDITOR.ru.md) · [Українська](EDITOR.uk.md) · [Deutsch](EDITOR.de.md) · [Español](EDITOR.es.md) · [Français](EDITOR.fr.md) · [Polski](EDITOR.pl.md) · [Português](EDITOR.pt.md) · [Türkçe](EDITOR.tr.md) · [中文](EDITOR.zh.md)
 
-[Comandos en premios: qué palabras usar](GUIDE.es.md#command-words)
+[Comandos en premios: qué palabras usar](GUIDE.es.md#command-words) · [Para desarrolladores: API](API.md)
 
 <p align="center"><a href="https://www.spigotmc.org/resources/ib-economy-multi-currency-per-map-balances-bank.141083/"><b>SpigotMC</b></a> · <a href="https://github.com/mdreval/IBEconomy/releases/latest"><b>GitHub Releases</b></a> · <a href="https://hangar.papermc.io/mdreval/IBEconomy"><b>Hangar</b></a></p>
 
@@ -23,7 +23,7 @@
 
 # IB Economy
 
-Plugin de economía con varias monedas para servidores de Minecraft. Una moneda principal para tiendas y trabajos, cualquier número de monedas extra (por ejemplo, una de donaciones), saldos separados por mapa, banco con intereses, cheques, cambio de moneda, cuentas compartidas, protección contra dupeos, copias de seguridad y panel web. Hologramas animados por plantillas con botones clicables y comerciantes NPC propios, sin plugins extra. Cajas integradas con llaves, rangos temporales y tótems mágicos. Un casino con nueve juegos: cara o cruz, jackpot, crash, ruleta, minas, torre, tragaperras, blackjack, piedra-papel-tijera. Gratis; el código se puede leer, pero copiarlo o modificarlo requiere permiso del autor.
+Plugin de economía con varias monedas para servidores de Minecraft. Una moneda principal para tiendas y trabajos, cualquier número de monedas extra (por ejemplo, una de donaciones), saldos separados por mapa, banco con intereses, cheques, cambio de moneda, cuentas compartidas, protección contra dupeos, copias de seguridad y panel web. Hologramas animados por plantillas con botones clicables y comerciantes NPC propios, sin plugins extra. Cajas integradas con llaves, rangos temporales y tótems mágicos. Un casino con nueve juegos: cara o cruz, jackpot, crash, ruleta, minas, torre, tragaperras, blackjack, piedra-papel-tijera. Gratis; el código fuente es público y se puede leer, pero no se puede republicar ni lanzar como plugin propio.
 
 ## Funciones
 
@@ -633,10 +633,10 @@ El jar aparece en `build/libs/`. La versión se define en un solo lugar: `versio
 
 ## Licencia
 
-Copyright © 2026 Igrobar. Todos los derechos reservados. IB Economy es gratis, pero **no es de código abierto**. Texto completo: [LICENSE](../LICENSE).
+Copyright © 2026 Igrobar. Todos los derechos reservados. IB Economy es gratis y su código fuente es público: léelo, revísalo, aprende de él. No se puede modificar y publicar como plugin propio. Texto completo: [LICENSE](../LICENSE).
 
-- **Se permite:** descargar el plugin desde GitHub o SpigotMC y usarlo en cualquier número de servidores, también de pago; cambiar su configuración, idiomas y archivos de monedas; escribir plugins propios que lo usen mediante su API, Vault o PlaceholderAPI.
-- **No se permite sin permiso escrito del autor:** modificar el código, hacer forks o versiones modificadas, volver a subir o distribuir el plugin o su código en cualquier sitio, venderlo o incluirlo en paquetes de pago, quitar el nombre del autor.
+- **Se permite:** descargar el plugin desde GitHub, SpigotMC o Hangar y usarlo en cualquier número de servidores, también de pago; cambiar su configuración, idiomas y archivos de monedas; escribir y vender plugins propios que lo usen mediante su [API](API.md), Vault o PlaceholderAPI; hacer un fork en GitHub para proponer cambios con un pull request.
+- **No se permite sin permiso escrito del autor:** publicar el plugin, su código o versiones modificadas en otros sitios, hacerlo pasar por propio, venderlo o incluirlo en paquetes de pago, quitar el nombre del autor.
 - **Permiso:** abre un [issue](https://github.com/mdreval/IBEconomy/issues) o escribe al autor en SpigotMC.
 
 El plugin se ofrece sin ninguna garantía.

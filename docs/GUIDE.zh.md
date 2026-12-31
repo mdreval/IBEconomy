@@ -1281,6 +1281,8 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 事件：`IBTransactionEvent`（可取消）和 `IBBalanceChangeEvent`。
 
+**[面向开发者：API](API.md)**
+
 
 <a id="template-texts"></a>
 ### 模板文本和 `{t:…}` 键
