@@ -7543,6 +7543,23 @@ L'hologramme `/ibholo create b1 boss` montre la santé du boss et les meilleurs 
 
 Chaque bouton et chaque réglage : [EDITOR](EDITOR.fr.md#boss).
 
+<a id="boss-cmi-bar"></a>
+### Une deuxième barre de vie de CMI
+
+CMI affiche sa propre barre de vie pour chaque mob frappé, un boss en a donc deux. La nôtre a un cœur et vos dégâts ⚔, celle de CMI un nombre entre parenthèses comme `(-3,33)`. Pour masquer la barre de CMI, ajoutez les mobs des boss à sa liste :
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # Roi wither
+  - Husk              # Géant de sable
+```
+
+Puis `/cmi reload`. Les mobs ordinaires de ces types perdent aussi la barre. Vous avez créé un boss ? Ajoutez aussi son `mob`. Pour retirer la barre de CMI à tous les mobs : `HpBarEnabled: false`.
+
 <a id="boss-prizes"></a>
 ### Récompenses du boss : la cagnotte commune et trois places
 

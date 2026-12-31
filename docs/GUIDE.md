@@ -7552,6 +7552,23 @@ The hologram `/ibholo create b1 boss` shows the boss's health and the best by da
 
 Every button and every setting: [EDITOR](EDITOR.md#boss).
 
+<a id="boss-cmi-bar"></a>
+### A second health bar from CMI
+
+CMI shows its own health bar for every mob you hit, so a boss gets two bars. Ours has a heart and your damage ⚔, the one from CMI has a number in brackets like `(-3.33)`. To hide the bar from CMI, add the mobs of the bosses to its list:
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # Wither King
+  - Husk              # Sand Giant
+```
+
+Then run `/cmi reload`. Ordinary mobs of these types lose the bar too. Made your own boss? Add its `mob` as well. To remove the CMI bar from all mobs, set `HpBarEnabled: false`.
+
 <a id="boss-prizes"></a>
 ### Prizes for the boss: the common pool and three places
 

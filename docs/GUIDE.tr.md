@@ -7543,6 +7543,23 @@ Dört saatte bir boss çıkar ve herkes ona birlikte vurur. Ekranın üstünde o
 
 Her düğme ve her ayar: [EDITOR](EDITOR.tr.md#boss).
 
+<a id="boss-cmi-bar"></a>
+### CMI eklentisinin ikinci can çubuğu
+
+CMI vurduğunuz her yaratık için kendi can çubuğunu gösterir, bu yüzden boss için iki çubuk olur. Bizimkinde kalp ve hasarınız ⚔, CMI çubuğunda `(-3,33)` gibi parantez içinde bir sayı vardır. CMI çubuğunu gizlemek için boss yaratıklarını listesine ekleyin:
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # Wither Kralı
+  - Husk              # Kum Devi
+```
+
+Sonra `/cmi reload` yazın. Bu türlerin sıradan yaratıklarında da çubuk kaybolur. Kendi boss’unuz mu var? Onun `mob` değerini de ekleyin. CMI çubuğunu tüm yaratıklardan kaldırmak için: `HpBarEnabled: false`.
+
 <a id="boss-prizes"></a>
 ### Boss ödülleri: ortak havuz ve ilk üç sıra
 

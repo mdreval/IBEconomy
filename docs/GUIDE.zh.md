@@ -7543,6 +7543,23 @@ prizes:
 
 每个按钮与每项设置：[EDITOR](EDITOR.zh.md#boss)。
 
+<a id="boss-cmi-bar"></a>
+### 来自 CMI 的第二条血条
+
+CMI 会为您攻击的每个生物显示自己的血条，所以首领会有两条。我们的血条带有爱心和您的伤害 ⚔，CMI 的血条带有括号里的数字，例如 `(-3.33)`。要隐藏 CMI 的血条，请把首领的生物类型加入它的列表：
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # 凋灵之王
+  - Husk              # 沙之巨人
+```
+
+然后执行 `/cmi reload`。这些类型的普通生物也不再显示该血条。做了自己的首领？把它的 `mob` 也加进去。要对所有生物关闭 CMI 血条：`HpBarEnabled: false`。
+
 <a id="boss-prizes"></a>
 ### 首领奖励：公共奖池和前三名奖品
 

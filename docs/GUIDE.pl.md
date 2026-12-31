@@ -7543,6 +7543,23 @@ Hologram `/ibholo create b1 boss` pokazuje zdrowie bossa i najlepszych w obraże
 
 Każdy przycisk i każde ustawienie: [EDITOR](EDITOR.pl.md#boss).
 
+<a id="boss-cmi-bar"></a>
+### Drugi pasek zdrowia z CMI
+
+CMI pokazuje własny pasek zdrowia każdego uderzonego moba, więc boss ma dwa. Nasz ma serce i Twoje obrażenia ⚔, pasek CMI ma liczbę w nawiasie, np. `(-3,33)`. Aby ukryć pasek CMI, dopisz moby bossów do jego listy:
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # Król witherów
+  - Husk              # Piaskowy olbrzym
+```
+
+Potem wpisz `/cmi reload`. Zwykłe moby tych rodzajów też stracą pasek. Masz własnego bossa? Dopisz też jego `mob`. Usunięcie paska CMI u wszystkich mobów: `HpBarEnabled: false`.
+
 <a id="boss-prizes"></a>
 ### Nagrody za bossa: wspólna pula i trzy miejsca
 

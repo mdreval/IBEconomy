@@ -7543,6 +7543,23 @@ O holograma `/ibholo create b1 boss` mostra a vida do chefe e os melhores em dan
 
 Cada botão e cada configuração: [EDITOR](EDITOR.pt.md#boss).
 
+<a id="boss-cmi-bar"></a>
+### Uma segunda barra de vida do CMI
+
+O CMI mostra a própria barra de vida para cada mob que você acerta, por isso um chefe fica com duas. A nossa tem um coração e o seu dano ⚔; a do CMI tem um número entre parênteses, como `(-3,33)`. Para esconder a barra do CMI, adicione os mobs dos chefes à lista dele:
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # Rei wither
+  - Husk              # Gigante de areia
+```
+
+Depois execute `/cmi reload`. Os mobs comuns desses tipos também perdem a barra. Criou um chefe? Adicione também o `mob` dele. Para tirar a barra do CMI de todos os mobs: `HpBarEnabled: false`.
+
 <a id="boss-prizes"></a>
 ### Prêmios do chefe: o fundo comum e três lugares
 

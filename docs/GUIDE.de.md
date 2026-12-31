@@ -7543,6 +7543,23 @@ Das Hologramm `/ibholo create b1 boss` zeigt die Gesundheit des Bosses und die B
 
 Jeder Knopf und jede Einstellung: [EDITOR](EDITOR.de.md#boss).
 
+<a id="boss-cmi-bar"></a>
+### Zweiter Lebensbalken von CMI
+
+CMI zeigt für jeden Mob, den Sie schlagen, einen eigenen Lebensbalken, deshalb hat ein Boss zwei. Unserer hat ein Herz und Ihren Schaden ⚔, der von CMI eine Zahl in Klammern wie `(-3,33)`. Um den Balken von CMI auszublenden, tragen Sie die Mobs der Bosse in seine Liste ein:
+
+```yaml
+# plugins/CMI/config.yml
+BossBar:
+  HpBarEnabled: true
+  HpBarBlackList:
+  - Ender_dragon
+  - Wither_skeleton   # Witherkönig
+  - Husk              # Sandriese
+```
+
+Danach `/cmi reload`. Gewöhnliche Mobs dieser Arten verlieren den Balken ebenfalls. Eigener Boss? Tragen Sie auch seinen `mob` ein. CMI-Balken bei allen Mobs entfernen: `HpBarEnabled: false`.
+
 <a id="boss-prizes"></a>
 ### Belohnungen für den Boss: gemeinsamer Topf und Preise für drei Plätze
 
