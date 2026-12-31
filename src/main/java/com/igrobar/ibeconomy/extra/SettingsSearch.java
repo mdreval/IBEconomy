@@ -246,7 +246,7 @@ final class SettingsSearch {
                 continue;
             }
             try {
-                for (Setting setting : scan(name, Files.readString(file.toPath(), StandardCharsets.UTF_8))) {
+                for (Setting setting : scan(name, com.igrobar.ibeconomy.config.ConfigFiles.read(file))) {
                     if (setting.title().equals("config-version")) {
                         continue;
                     }
@@ -311,7 +311,7 @@ final class SettingsSearch {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.options().pathSeparator(SEPARATOR);
         try {
-            yaml.load(file);
+            yaml.loadFromString(com.igrobar.ibeconomy.config.ConfigFiles.read(file));
         } catch (IOException | org.bukkit.configuration.InvalidConfigurationException broken) {
             // проверка файла — в /ibe doctor / the file is checked by /ibe doctor
         }
@@ -378,7 +378,7 @@ final class SettingsSearch {
                 }
             }
             lore.add("");
-            lore.addAll(this.placed.lines(player, "ed-search-value", "%value%", secret ? "••••" : show(value).replace('&', '＆'), "%file%", one.file()));
+            lore.addAll(this.placed.lines(player, "ed-search-value", "%value%", secret ? "••••" : show(value).replace('&', '＆'), "%file%", one.file().equals("config.yml") ? com.igrobar.ibeconomy.config.ConfigFiles.where(one.path()) : one.file()));
             if (!secret && usual != null && !show(usual).equals(show(value))) {
                 lore.addAll(this.placed.lines(player, "ed-search-usual", "%value%", show(usual).replace('&', '＆')));
             }

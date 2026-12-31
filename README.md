@@ -31,6 +31,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 
 | Chapter | What is inside |
 |---|---|
+| **[New in 1.6.1: settings in their own files](docs/GUIDE.md#settings-files)** | [What is where](docs/GUIDE.md#settings-files) · [Every section and its file](docs/CONFIG.md#config-files) |
 | **[New in 1.6.0: where to start](docs/GUIDE.md#v160)** | [Mark the maps first](docs/GUIDE.md#work-maps) · [PvP arenas](docs/GUIDE.md#pvp-arena) · [Duels for a stake](docs/GUIDE.md#duels) · [Combat mode](docs/GUIDE.md#combat-mode) · [Events: airdrop](docs/GUIDE.md#airdrop) · [Events: secret trader](docs/GUIDE.md#secret-trader) · [Events: contests](docs/GUIDE.md#contests) · [Events: boss](docs/GUIDE.md#boss) · [Courier](docs/GUIDE.md#courier) · [Full backup](docs/GUIDE.md#full-backup) · [Editor, page 2](docs/GUIDE.md#editor-page-2) · [1.6.0: commands, permissions, placeholders, holograms and villagers](docs/GUIDE.md#v160-lists) |
 | **[New in 1.5.8: moving items between Anarchies](docs/GUIDE.md#item-transfer)** | [Moving items between Anarchies](docs/GUIDE.md#item-transfer) · [An example: 4 Anarchies from start to finish](docs/GUIDE.md#item-transfer-example) · [The plugin's golden axe: how to get it](docs/GUIDE.md#golden-axe) · [Menu buttons that name themselves](docs/GUIDE.md#menu-buttons) |
 | **[New in 1.5.7: everything with the mouse and the newbie path](docs/GUIDE.md#editor-menus)** | [Menus and the clock in slot 9 with the mouse](docs/GUIDE.md#editor-menus) · [Windows instead of commands](docs/GUIDE.md#windows) · [Donation shop and private block shop with the mouse](docs/GUIDE.md#editor-shops) · [Quests, jobs, privileges and prizes with the mouse](docs/GUIDE.md#editor-rewards) · [Newbie path](docs/GUIDE.md#newbie-path) · [Several identical hubs: copy a map](docs/GUIDE.md#editor-copy) · [Search the settings](docs/GUIDE.md#editor-search) · [Change the size of a house, mine or sawmill](docs/GUIDE.md#editor-resize) |
@@ -211,7 +212,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/bank [deposit\|withdraw <amount\|all>\|upgrade\|info]` | | Bank; without arguments opens the menu | `ibeconomy.bank` |
 | `/exchange <from> <to> <amount> [map]` | `convert` | Exchange currencies | `ibeconomy.exchange` |
 | `/payrequest <player> <amount> [currency]` | `requestmoney` | Ask a player to pay (clickable Pay / Decline) | `ibeconomy.payrequest` |
-| `/history [currency] [page]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
+| `/history [currency] [page] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Shared accounts: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Command of an extra currency (set in its file) | `ibeconomy.balance` |
 | `/withdraw <amount> [currency] <player>` | | Personal banknote: only that player can cash it | `ibeconomy.banknote.personal` |

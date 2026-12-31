@@ -41,7 +41,7 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 <a id="before-you-start"></a>
 ## Zanim zaczniesz
 
-- Ustawienia są w `plugins/IBEconomy/config.yml`. Otwórz go dowolnym edytorem tekstu (Notepad++, VS Code) i zapisuj w UTF-8.
+- Ustawienia ogólne i przełączniki wszystkich funkcji są w `plugins/IBEconomy/config.yml`. Ustawienia dużych funkcji mają własne pliki: [lista](#config-files). Otwieraj je dowolnym edytorem tekstu (Notepad++, VS Code) i zapisuj w UTF-8.
 - Po edycji wpisz `/ibe reload` (albo zrestartuj serwer). Ustawienia sieci i nazwy komend wymagają restartu.
 - **Zasady YAML.** Wcięcia tylko spacjami, nigdy tabulatorem; trzymaj wcięcie sąsiednich linii. Tekst ze znakami specjalnymi w cudzysłowie: `name: "&6Moneta"`. Lista to `[a, b, c]` albo jedno `- coś` na linię. `{}` i `[]` znaczą „pusto".
 - **Mapy.** Wiele ustawień przyjmuje mapę. Możesz wpisać grupę (`survival_group`), krótką nazwę (`survival`) lub dowolny świat tej mapy.
@@ -50,14 +50,14 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 - **Każdą funkcję można wyłączyć** przez `enabled: false` w jej sekcji.
 - **Aktualizacje same naprawiają plik.** Jeśli przypadkiem usuniesz całą sekcję, przy następnym starcie wróci z domyślnymi wartościami na koniec pliku. Usunięte mapy działek, rodzaje bloków, efekty i własne waluty nie wracają — to twoja decyzja.
 - `config-version` na górze to wersja pliku. Nie zmieniaj jej: plugin używa jej do jednorazowych aktualizacji (np. jednorazowo dopisuje nowe ustawienia).
-- Pogubiłeś się? Usuń `config.yml` i zrestartuj: powstanie nowy plik ze wszystkimi wartościami domyślnymi i komentarzami.
+- Chcesz przywrócić sekcji wartości domyślne? Usuń jej plik (na przykład `economy/bank.yml`) i zrestartuj serwer: powstanie nowy, z wartościami domyślnymi i komentarzami. Jeśli zniknie sam `config.yml`, plugin przywróci go z ostatniej dobrej kopii w `backups/config/`.
 
 <a id="files-of-the-plugin"></a>
 ## Pliki pluginu
 
 | Plik | Co to jest |
 |---|---|
-| `config.yml` | Wszystkie ustawienia (ten przewodnik). |
+| `config.yml` | Ustawienia ogólne, małe funkcje, przełączniki wszystkich funkcji. |
 | `currencies/*.yml` | Jeden plik na walutę: `dollars.yml`, `rubies.yml`. Zobacz [Pliki walut](#currency-files). |
 | `lang/*.yml` | Wszystkie wiadomości w 10 językach. Każdy tekst można zmienić; brakujące linie dopisują się przy starcie. |
 | `shops/prices.yml` | Ceny dla `/sell` i tabliczek `[SellAll]`. |
@@ -71,6 +71,61 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 | `events/*.yml`, `pvp/*.yml` | Nowe w 1.6.0: od czego zacząć. [→](GUIDE.pl.md#v160) |
 | `web-token.txt` | Token logowania do panelu WWW. |
 | `admin-actions.log` | Dziennik działań adminów, zamrożeń i alarmów o multikontach. |
+
+<a id="config-files"></a>
+### Gdzie jest każda sekcja
+
+W tym opisie ustawienie jest zapisane razem z sekcją: `bank.afk-minutes` to linia `afk-minutes` w sekcji `bank`. Pierwsze słowo mówi, który plik otworzyć. Przełącznik sekcji, na przykład `bank.enabled`, jest w `config.yml`. Sekcje, których nie ma w tabeli, też są w `config.yml`.
+
+| Sekcja | Plik | Co to jest |
+|---|---|---|
+| `bank` | `economy/bank.yml` | Bank |
+| `loans` | `economy/loans.yml` | Kredyty |
+| `term-deposits` | `economy/term-deposits.yml` | Lokaty |
+| `treasury` | `economy/treasury.yml` | Skarbiec serwera |
+| `auto-balance` | `economy/auto-balance.yml` | Autobalans |
+| `economy-events` | `economy/economy-events.yml` | Eventy ekonomiczne |
+| `map-transfer` | `economy/map-transfer.yml` | Pieniądze między mapami |
+| `earnings` | `economy/earnings.yml` | Pieniądze za moby i rudy |
+| `command-costs` | `economy/command-costs.yml` | Płatne komendy |
+| `subscriptions` | `economy/subscriptions.yml` | Opłaty cykliczne |
+| `auction` | `shops/auction.yml` | Aukcja |
+| `market` | `shops/market.yml` | Giełda |
+| `donation-market` | `shops/donation-market.yml` | Rynek donatów |
+| `orders` | `shops/orders.yml` | Zamówienia |
+| `sell` | `shops/sell.yml` | Sprzedaż serwerowi |
+| `sell-chests` | `shops/sell-chests.yml` | Skrzynia sprzedająca i różdżka |
+| `signs` | `shops/signs.yml` | Tabliczki sklepów |
+| `player-shops` | `shops/player-shops.yml` | Witryna i wyszukiwarka |
+| `donations` | `shops/donations.yml` | Doładowanie ze strony |
+| `traders` | `shops/traders-settings.yml` | Handlarze |
+| `jobs` | `game/jobs.yml` | Zawody |
+| `quests` | `game/quests.yml` | Zadania |
+| `pass` | `game/pass.yml` | Przepustka sezonowa |
+| `daily` | `game/daily.yml` | Nagroda dnia |
+| `playtime-rewards` | `game/playtime-rewards.yml` | Nagroda za czas gry |
+| `boosters` | `game/boosters.yml` | Boostery |
+| `mines` | `game/mines-settings.yml` | Kopalnie |
+| `casino` | `game/casino.yml` | Kasyno |
+| `contracts` | `game/contracts-settings.yml` | Kontrakty serwera |
+| `votes` | `game/votes.yml` | Nagrody za głosy |
+| `private-blocks` | `land/private-blocks.yml` | Bloki prywatne |
+| `realty` | `land/realty.yml` | Nieruchomości |
+| `menu` | `interface/menu.yml` | Menu główne |
+| `menu-items` | `interface/menu-items.yml` | Przedmioty-menu |
+| `custom-menus` | `interface/custom-menus.yml` | Własne menu |
+| `holograms` | `holograms/holograms-settings.yml` | Hologramy |
+| `player-tops` | `holograms/player-tops.yml` | Top zabójstw i czasu gry |
+| `top-statues` | `holograms/top-statues.yml` | Posągi topki |
+| `top-rewards` | `holograms/top-rewards.yml` | Nagrody topki |
+| `public-top` | `holograms/public-top.yml` | Topka na stronie |
+| `cases` | `cases/cases-settings.yml` | Skrzynki |
+| `clan-system` | `clans/clan-system.yml` | Klany |
+| `web-panel` | `admin/web-panel.yml` | Panel web |
+| `dupe-watch` | `admin/dupe-watch.yml` | Wykrywanie duplikacji |
+| `wipe-schedule` | `admin/wipe-schedule.yml` | Zaplanowany wipe pieniędzy |
+| `join-message` | `admin/join-message.yml` | Powitanie |
+| `commands` | `admin/commands.yml` | Nazwy komend |
 
 <a id="basics"></a>
 ## Podstawy: język, kto trzyma pieniądze, mapy, przechowywanie
@@ -158,6 +213,8 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 
 **Bank** — `/bank`: oszczędności z odsetkami. Sklepy i `/pay` nie wydają pieniędzy z banku.
 
+Pliki: `economy/bank.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `bank.enabled` | `true` | Wł./wył. |
@@ -181,6 +238,8 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 
 <a id="service"></a>
 ## Discord, kopie zapasowe, menu admina, wspólne konta, ochrona, panel WWW
+
+Pliki: `admin/web-panel.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -211,6 +270,8 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 ## Skarbiec i podatki
 
 **Skarbiec** — podatki, prowizje i straty nie znikają, tylko trafiają tutaj; z niego można płacić nagrody i pożyczki. `/treasury` — podgląd; admini: `give`, `take`, `add`.
+
+Pliki: `economy/treasury.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -245,6 +306,8 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 
 **Pożyczki od serwera** — `/loan take <kwota>`, `/loan repay [kwota|all]`.
 
+Pliki: `economy/loans.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `loans.enabled` | `true` | Wł./wył. |
@@ -261,6 +324,8 @@ Każde ustawienie pluginu, sekcja po sekcji, prostymi słowami. Powrót do [READ
 | `loans.overdue.auto-collect` | `true` | Dług sam pobiera się z salda. |
 
 **Lokaty terminowe** — `/termdeposit open <plan> <kwota>`: pieniądze są zablokowane na kilka dni i wracają z odsetkami; `close <id>` wcześniej — bez odsetek.
+
+Pliki: `economy/term-deposits.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -309,6 +374,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 **Nagroda dzienna** — `/daily`.
 
+Pliki: `game/daily.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `daily.enabled` | `true` | Wł./wył. |
@@ -347,6 +414,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 **Sprzedaż serwerowi** — `/sell hand|all|<przedmiot>`, `/worth [przedmiot]`. Ceny są w `shops/prices.yml`.
 
+Pliki: `shops/sell.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `sell.enabled` | `true` | Wł./wył. (ceny i tak działają dla tabliczek `[SellAll]`). |
@@ -373,6 +442,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `donation-shop.disabled-maps` | `[hub]` | Mapy, gdzie `shops.default` się nie otwiera (własna sekcja mapy, `shops.hub`, działa). |
 
 **Subskrypcje** — regularne płatności: podatek od działki, opłata VIP, cokolwiek. `/subscriptions` — co i kiedy zostanie pobrane.
+
+Pliki: `economy/subscriptions.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -405,6 +476,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 **Bank klanu** — `/clanbank`, działa z dowolnym pluginem klanów przez PlaceholderAPI.
 
+Pliki: `clans/clan-system.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | Własne klany: wł./wył., własne lub z innego pluginu (`auto`, `own`, `other`), lista innych pluginów klanów, komendy. Pozostałe ustawienia klanów są w `clans/clans.yml`. [→](GUIDE.pl.md#clan-system) |
@@ -421,6 +494,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 <a id="bot-notifications-trade"></a>
 ## Bot Discord, powiadomienia, limity, dotacje, menu płatności, wymiana
+
+Pliki: `shops/donations.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -461,6 +536,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 **Tabliczki.** Linia 1 to tag. `[Buy]` — kupić od serwera, `[Sell]` — sprzedać serwerowi (tworzą admini). `[Trade]` na skrzyni — sklep gracza. `[SellAll]` — sprzedaje cały ekwipunek po cenach z `shops/prices.yml`. Linia 2 — ilość, linia 3 — przedmiot (`hand` — ten w ręce), linia 4 — cena (`100`, `100 rubies`, dla `[Trade]` `B 100 : S 60`).
 
+Pliki: `shops/signs.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `signs.enabled` | `true` | Wł./wył. |
@@ -469,6 +546,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `signs.colors.*` | `&1` | Kolor tagu. |
 
 **Hologramy** — wbudowane (TextDisplay, 1.19.4+). `/ibholo create [nazwa] <szablon> [argument]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Szablony, teksty, kolory i animacje są w `holograms/holograms-templates.yml` (plik wyjaśnia każdą opcję); postawione hologramy w `holograms/holograms.yml`.
+
+Pliki: `holograms/holograms-settings.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -487,6 +566,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 **Publiczny top** — strona dla graczy: top wszech czasów, tygodnia i dnia. Bez logowania.
 
+Pliki: `holograms/public-top.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `public-top.enabled` | `true` | Wł./wył. |
@@ -501,6 +582,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Jak często odświeżają się dane. |
 
 **Powitanie po wejściu** — głowa narysowana z bloków i pieniądze na każdej mapie, bank, miejsce w topie, pożyczka, nagroda dnia i przyciski. Test: `/ibe welcome [gracz]`.
+
+Pliki: `admin/join-message.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -535,6 +618,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 `commands` zmienia nazwy głównych komend. Każda ma `enabled`, `name`, `aliases`; `enabled: false` — komenda nie jest rejestrowana. Wymaga restartu.
 
+Pliki: `economy/bank.yml`
+
 | Komenda | Nazwa domyślna | Domyślne aliasy |
 |---|---|---|
 | `balance` | `balance` | `bal, money` |
@@ -555,6 +640,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 <a id="seasons-maps-realty"></a>
 ## Sezony, pieniądze między mapami, sklep z regionami
 
+Pliki: `economy/map-transfer.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `seasons.enabled` | `true` | Przed wipe'em mapy (`/ibe reset`) top mapy zapisuje się jako sezon; `/halloffame <mapa> [n]`. |
@@ -571,6 +658,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `map-transfer.routes` | `[]` | Dozwolone trasy: `- {from: anarchy, to: survival, fee-percent: 30}`; `*` — dowolna mapa. Brak trasy — nie wolno. |
 
 **Sklep z regionami** (wymaga WorldGuard 7). Utwórz region (`/rg define house1`), potem `/realty add house1 sale 50000` lub `rent 5000 7`.
+
+Pliki: `land/realty.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -597,6 +686,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 
 **Zarobki** — pieniądze za moby i rudy, wypłacane raz na minutę.
 
+Pliki: `economy/earnings.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `earnings.enabled` | `true` | Wł./wył. |
@@ -615,6 +706,8 @@ Nie dotyczy: `ibeconomy.deathloss.exempt`; ubezpieczenie może pokryć stratę.
 | `earnings.ores.<BLOK>` | `DIAMOND_ORE: 15`... | Pieniądze za rudę. |
 
 **Kopalnie** — obszary, które same napełniają się rudą. Zaznacz `/ibmine wand` (albo WorldEdit, albo `pos1`/`pos2`), potem `/ibmine create <nazwa> [bloki|copy]`.
+
+Pliki: `game/mines-settings.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -680,6 +773,8 @@ Każda kopalnia w `game/mines.yml`: `world`, `min`, `max`, `blocks`, `interval-m
 
 Nagrody dla najlepszych graczy okresu, osobno na każdej mapie.
 
+Pliki: `holograms/top-rewards.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `top-rewards.enabled` | `true` | Wł./wył. |
@@ -698,6 +793,8 @@ Nagrody dla najlepszych graczy okresu, osobno na każdej mapie.
 ## Działki z bloków
 
 Gracz stawia blok działki i wokół pojawia się region WorldGuard (wymaga WorldGuard 7). Każda mapa ma swoje ustawienia w `maps`. Komendy: `/privat`, `/phome`.
+
+Pliki: `land/private-blocks.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -732,6 +829,8 @@ Blok działki to środek. Region sięga tyle samo bloków w każdą stronę:
 - 1.2.2 jednorazowo zamieniło rodzaje anarchii z `height: 0` w sześciany. Dalej wartości należą do ciebie.
 
 Ustawienia w każdej mapie (wartość anarchii / wartość survivalu):
+
+Pliki: `land/private-blocks.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -795,12 +894,14 @@ Ustawienia w każdej mapie (wartość anarchii / wartość survivalu):
 
 Własni handlarze bez innych pluginów: `/ibtrader create <id> [szablon|mob]`. Handlarze i towary zapisują się w `shops/traders.yml` — tam opisano każde ustawienie towaru (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Szablony leżą w `shops/traders-templates.yml`: nazwy i podpisy to tam klucze typu `{t:trader-preset-farmer}`, wyświetlane w języku serwera (`language`), więc po zmianie języka handlarze tłumaczą się sami. Od 1.3.1 stary `shops/traders.yml` dzieli się sam przy starcie: postawieni handlarze zostają, własne i zmienione szablony trafiają do `shops/traders-templates.yml`, kopia zostaje jako `shops/traders.yml.1.3.0.bak`.
 
+Pliki: `shops/traders-settings.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `traders.enabled` | `true` | Wł./wył. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Komenda admina. |
 | `traders.look-at-players` | `true` | Nowi handlarze odwracają się do najbliższego gracza. |
-| `traders.remote-permission` | `""` | **Z menu — dla wszystkich (1.5.4).** Każdy gracz otwiera handlarza przyciskiem menu (`trader:ore-buyer`) bez podchodzenia do NPC. Tylko dla rang? Wpisz w `config.yml`: `traders.remote-permission: "ibeconomy.trader.remote"` (jeden sklep: `ibeconomy.trader.remote.ore-buyer`) i nadaj grupie. Lewy klik kupuje, prawy sprzedaje. |
+| `traders.remote-permission` | `""` | **Z menu — dla wszystkich (1.5.4).** Każdy gracz otwiera handlarza przyciskiem menu (`trader:ore-buyer`) bez podchodzenia do NPC. Tylko dla rang? Wpisz w `shops/traders-settings.yml`: `traders.remote-permission: "ibeconomy.trader.remote"` (jeden sklep: `ibeconomy.trader.remote.ore-buyer`) i nadaj grupie. Lewy klik kupuje, prawy sprzedaje. |
 | `traders.animations` | `true` | Animowana nazwa nad głową. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Animacja nazwy (`none` — nieruchoma). |
 | `traders.label-background` | `"#90101018"` | Tło nazwy (`#AARRGGBB`, `none`). |
@@ -814,6 +915,8 @@ Uprawnienia: `ibeconomy.trader.admin` (OP) — `/ibtrader`; `ibeconomy.trader.us
 ## Skrzynie
 
 Własne skrzynie bez innych pluginów: `/ibcase create <id> <szablon>` zamienia blok, na który patrzysz, w skrzynię. Postawione skrzynie zapisują się w `cases/cases.yml`; szablony w `cases/cases-templates.yml`: zawartość (`rewards` z `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), cena (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` oraz sekcje `rarities`, `ranks` (grupy LuckPerms z `weight`) i magiczne `totems`. Nazwy `{t:key}` wyświetlają się w języku serwera (`language`). Klucze: `/ibcase givekey <gracz> <szablon> [ilość] [virtual|item]`.
+
+Pliki: `cases/cases-settings.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -875,6 +978,8 @@ Każdy plik w `currencies/` to jedna waluta; nazwa pliku to jej id (`dollars`, `
 
 Dziewięć gier i menu `/casino` — [jak działają](GUIDE.pl.md#casino). Domyślnie wyłączone. `<gra>` — `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`.
 
+Pliki: `game/casino.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `casino.enabled` | `true` | Wł./wył. całego kasyna (hazard). |
@@ -912,6 +1017,8 @@ Także: `treasury.collect.casino` (`true`) — opłata jackpota i KPN trafia do 
 
 `/ah` i `/ibmail` — [jak to działa](GUIDE.pl.md#auction). Każda mapa ma własną aukcję.
 
+Pliki: `shops/auction.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `auction.enabled` | `true` | Wł./wył. |
@@ -938,6 +1045,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 
 `/quests` — [jak to działa](GUIDE.pl.md#quests).
 
+Pliki: `game/quests.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `quests.enabled` | `true` | Wł./wył. |
@@ -959,6 +1068,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 
 `/pass` — [jak to działa](GUIDE.pl.md#season-pass).
 
+Pliki: `game/pass.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `pass.enabled` | `true` | Wł./wył. |
@@ -975,6 +1086,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 ## Wydarzenia ekonomiczne
 
 [Jak to działa](GUIDE.pl.md#economy-events).
+
+Pliki: `economy/economy-events.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -997,6 +1110,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 ## Menu główne
 
 [Jak to wygląda](GUIDE.pl.md#main-menu).
+
+Pliki: `interface/menu.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -1026,6 +1141,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 
 [Jak to wygląda](GUIDE.pl.md#custom-menus).
 
+Pliki: `interface/custom-menus.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `custom-menus.enabled` | `true` | Wł./wył. |
@@ -1042,6 +1159,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 ## Prace (1.4.5)
 
 [Jak to wygląda](GUIDE.pl.md#jobs).
+
+Pliki: `game/jobs.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -1060,6 +1179,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 
 [Jak to wygląda](GUIDE.pl.md#boosters).
 
+Pliki: `game/boosters.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Wł./wył. i komenda. |
@@ -1073,6 +1194,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 
 [Jak to wygląda](GUIDE.pl.md#top-statues).
 
+Pliki: `holograms/top-statues.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Wł./wył. i komenda. |
@@ -1081,6 +1204,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 | `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Wysokość napisu, rozmiar głowy, tło. |
 | `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Odstęp posągów podium i ich wysokość. |
 | `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Kolory miejsc i napis ({color} {place} {name} {amount} {currency} {map}). |
+
+Pliki: `game/daily.yml` · `shops/traders-settings.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -1092,6 +1217,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 ## Przedmioty-menu (1.4.5)
 
 [Jak to wygląda](GUIDE.pl.md#menu-items).
+
+Pliki: `interface/menu-items.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -1117,6 +1244,8 @@ Też: `treasury.collect.auction` (`true`) — podatek i opłaty idą do skarbca 
 <a id="promotions"></a>
 ## Promocje sklepu i ceny /sell
 
+Pliki: `shops/sell.yml`
+
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | `sell.floating.per-map` | `true` | Każda mapa ma własną zmienną cenę `/sell`: pszenica sprzedana na Anarchii tanieje tylko na Anarchii. `false` — jedna cena dla wszystkich map. |
@@ -1132,6 +1261,8 @@ Zniżki się nie sumują: liczy się największa z promocji, przedmiotu dnia, zn
 ## Nowe w 1.5.0: zlecenia, giełda, sklepy, skrzynia sprzedająca, płatne komendy, głosy
 
 [Kreator ustawień](GUIDE.pl.md#setup-wizard) · [Edytor w grze](GUIDE.pl.md#editor) · [Zlecenia kupna](GUIDE.pl.md#orders) · [Giełda i historia cen](GUIDE.pl.md#market) · [Sklepy graczy: witryna i wyszukiwanie](GUIDE.pl.md#player-shops) · [Skrzynia sprzedająca i różdżka](GUIDE.pl.md#sell-chests) · [Płatne komendy](GUIDE.pl.md#command-costs) · [Nagrody za głosy](GUIDE.pl.md#votes) · [Autobalans](GUIDE.pl.md#auto-balance) · [Wykrywanie dupe](GUIDE.pl.md#dupe-watch)
+
+Pliki: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -1174,6 +1305,8 @@ Zniżki się nie sumują: liczy się największa z promocji, przedmiotu dnia, zn
 ## Nowe w 1.5.1: osiągnięcia, kolekcje, kontrakty, aukcja na żywo, prezenty, wipe
 
 [Osiągnięcia](GUIDE.pl.md#achievements) · [Kolekcje](GUIDE.pl.md#collections) · [Kontrakty serwera](GUIDE.pl.md#contracts) · [Aukcja na żywo](GUIDE.pl.md#live-auction) · [Moje statystyki](GUIDE.pl.md#my-stats) · [Prezenty ze sklepu dla wspierających](GUIDE.pl.md#gifts) · [Skrzynki myszką](GUIDE.pl.md#case-editor) · [Sprawdzanie ustawień](GUIDE.pl.md#doctor) · [Sklepy z ShopGUI+ i EconomyShopGUI](GUIDE.pl.md#shop-import) · [Zarządzanie ze strony i raport na Discord](GUIDE.pl.md#web-manage) · [Zaplanowany wipe pieniędzy](GUIDE.pl.md#wipe-schedule) · [Pliki w folderach, hologramy, placeholdery](GUIDE.pl.md#v151-files)
+
+Pliki: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml` · `game/contracts-settings.yml` · `admin/web-panel.yml` · `admin/wipe-schedule.yml` · `shops/donation-market.yml` · `holograms/player-tops.yml` · `holograms/top-rewards.yml` · `shops/traders-settings.yml`
 
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
@@ -1250,7 +1383,7 @@ Każdy plik zaczyna się od objaśnienia i przykładów po angielsku i rosyjsku.
 | | Ustawienie | Domyślnie | Co robi |
 |---|---|---|---|
 | `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | adres strony; gdzie go pokazać |
-| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | budowniczy: miejsce płaci raz; zniszczony własny blok kasuje kolejny |
+| `game/jobs.yml` | `jobs.anti-abuse.no-rebuild` | `true` | budowniczy: miejsce płaci raz; zniszczony własny blok kasuje kolejny |
 | `config.yml` | `join-kits.window` | `true` | `/ibkit` otwiera okno |
 | `shops/server-shops.yml` | `guard` | `1.4` | cena zakupu nie niższa niż sprzedaży × ta liczba |
 | `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | ile razy kupno jest droższe |

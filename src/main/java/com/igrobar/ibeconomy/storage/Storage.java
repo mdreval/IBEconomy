@@ -373,10 +373,18 @@ public final class Storage implements AutoCloseable {
     }
 
     public List<Rows.Transaction> history(UUID uuid, String currency, int limit, int offset) throws SQLException {
+        return this.history(uuid, currency, "all", limit, offset);
+    }
+
+    /** kind — вид из TxType.KINDS, all — все. / kind — one of TxType.KINDS, all — everything. */
+    public List<Rows.Transaction> history(UUID uuid, String currency, String kind, int limit, int offset) throws SQLException {
+        // названия типов — наши константы, в запрос можно вписать прямо / type names are our constants, safe to put into the query
+        String types = java.util.Arrays.stream(com.igrobar.ibeconomy.account.TxType.values()).filter(type -> type.kind().equals(kind))
+                .map(type -> "'" + type.name() + "'").collect(java.util.stream.Collectors.joining(","));
         return this.database.with(connection -> {
             List<Rows.Transaction> rows = new ArrayList<>();
             String sql = "SELECT time, currency, wgroup, type, amount, balance, actor, other, reason FROM " + this.p + "transactions WHERE uuid = ?"
-                    + (currency == null ? "" : " AND currency = ?") + " ORDER BY id DESC LIMIT ? OFFSET ?";
+                    + (currency == null ? "" : " AND currency = ?") + (types.isEmpty() ? "" : " AND type IN (" + types + ")") + " ORDER BY id DESC LIMIT ? OFFSET ?";
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 statement.setString(index++, uuid.toString());

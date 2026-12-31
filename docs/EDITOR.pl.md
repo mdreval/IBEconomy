@@ -467,7 +467,7 @@ Plik: `plugins/IBEconomy/events/courier.yml`
 <a id="pass"></a>
 ## Karnet sezonowy
 
-Plik: `plugins/IBEconomy/config.yml` → `pass.levels`
+Plik: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 To lista: klik we wpis otwiera jego kartę, „Dodaj” tworzy nowy.
 
@@ -504,7 +504,7 @@ We wpisie z pliku, na przykład `1`:
 <a id="events"></a>
 ## Eventy ekonomiczne
 
-Plik: `plugins/IBEconomy/config.yml` → `economy-events.list`
+Plik: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 To lista: klik we wpis otwiera jego kartę, „Dodaj” tworzy nowy.
 
@@ -606,7 +606,7 @@ To lista: klik we wpis otwiera jego kartę, „Dodaj” tworzy nowy.
 <a id="boosters"></a>
 ## Boostery
 
-Plik: `plugins/IBEconomy/config.yml` → `boosters.list`
+Plik: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 To lista: klik we wpis otwiera jego kartę, „Dodaj” tworzy nowy.
 
@@ -792,7 +792,7 @@ To lista: klik we wpis otwiera jego kartę, „Dodaj” tworzy nowy.
 <a id="casino"></a>
 ## Kasyno
 
-Plik: `plugins/IBEconomy/config.yml` → `casino`
+Plik: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **Karta jednego wpisu**
 
@@ -840,7 +840,7 @@ We wpisie z pliku, na przykład `enabled`:
 <a id="slots"></a>
 ## Kasyno → Automaty: symbole
 
-Plik: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+Plik: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 To lista: klik we wpis otwiera jego kartę, „Dodaj” tworzy nowy.
 

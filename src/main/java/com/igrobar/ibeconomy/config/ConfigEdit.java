@@ -25,7 +25,7 @@ public final class ConfigEdit {
     }
 
     public static boolean set(File file, String rendered, String... path) throws IOException {
-        String text = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        String text = ConfigFiles.read(file);
         String updated = set(text, rendered, path);
         if (updated == null) {
             throw new IOException("could not edit " + String.join(".", path));

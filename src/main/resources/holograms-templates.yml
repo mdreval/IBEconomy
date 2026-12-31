@@ -831,9 +831,9 @@ templates:
       - "&7{t:ht-realty-free}: &a%ibeco_realty_free%"   # ht-realty-free: «Домов в продаже» / "Houses on the market"
       - "{anim:blink,&e:{t:ht-realty-hint}}"   # ht-realty-hint: «Нажми, чтобы выбрать дом» / "Click to choose a house"
 
-  # house — «Продаётся» на боковых гранях дома, ставится сама (config.yml → realty.label). {realty-title}, {realty-name}, {realty-price},
+  # house — «Продаётся» на боковых гранях дома, ставится сама (land/realty.yml → realty.label). {realty-title}, {realty-name}, {realty-price},
   # {realty-term} — срок аренды, у продажи пусто, {realty-hint}. personal: true — каждый игрок видит на своём языке.
-  # house — "For sale" on the side faces of a house, placed by itself (config.yml → realty.label). {realty-title}, {realty-name},
+  # house — "For sale" on the side faces of a house, placed by itself (land/realty.yml → realty.label). {realty-title}, {realty-name},
   # {realty-price}, {realty-term} — the rent term, empty for a sale, {realty-hint}. personal: true — every player sees their own language.
   house:
     facing: north
@@ -1799,9 +1799,9 @@ templates:
       - "{line}"
       - "{t:ht-courier-text}"
       - "{t:look-open}"
-  # 1.5.2: табло наград за топы: за день, за неделю, в конце вайпа. Числа берутся из top-rewards.activity в config.yml.
+  # 1.5.2: табло наград за топы: за день, за неделю, в конце вайпа. Числа берутся из top-rewards.activity в holograms/top-rewards.yml.
   # {awards:1} — приз за первое место, {awards:3} — за три. По табло нельзя кликнуть.
-  # 1.5.2: the board of top prizes: for the day, the week, at the end of the wipe. Numbers come from top-rewards.activity in config.yml.
+  # 1.5.2: the board of top prizes: for the day, the week, at the end of the wipe. Numbers come from top-rewards.activity in holograms/top-rewards.yml.
   # {awards:1} — the first-place prize, {awards:3} — three places. The board isn't clickable.
   awards:
     facing: player
@@ -2006,7 +2006,7 @@ templates:
   # Строка, в которой значение торговца пустое (нет подписи, подсказка выключена), не показывается.
   # Свой вид для части торговцев: скопируйте этот блок ниже, дайте ему другое имя (например trader-vip), поменяйте что нужно,
   # /ibe reload и /ibtrader set <id> label trader-vip. Обратно — /ibtrader set <id> label default; простая надпись — label off.
-  # Шаблон для всех торговцев сразу — traders.label-template в config.yml.
+  # Шаблон для всех торговцев сразу — traders.label-template в shops/traders-settings.yml.
   #
   # This template draws the label above every trader (/ibtrader). Everything holograms can do works here: lines, colours,
   # animations, width, background, scale, the box (box-*, padding*), pages, personal lines (personal: true and player
@@ -2020,7 +2020,7 @@ templates:
   # A line whose trader value is empty (no subtitle, the hint is off) is not shown.
   # Your own look for some traders: copy this block below, give it another name (for example trader-vip), change what you need,
   # /ibe reload and /ibtrader set <id> label trader-vip. Back — /ibtrader set <id> label default; the simple label — label off.
-  # The template for all traders at once — traders.label-template in config.yml.
+  # The template for all traders at once — traders.label-template in shops/traders-settings.yml.
   trader:
     facing: player
     needs: none

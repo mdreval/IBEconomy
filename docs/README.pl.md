@@ -31,6 +31,7 @@ Każda funkcja ma własne `enabled: true/false` w `config.yml`. Kliknij funkcję
 
 | Rozdział | Co zawiera |
 |---|---|
+| **[Nowości 1.6.1: ustawienia we własnych plikach](GUIDE.pl.md#settings-files)** | [Co gdzie leży](GUIDE.pl.md#settings-files) · [Każda sekcja i jej plik](CONFIG.pl.md#config-files) |
 | **[Nowe w 1.6.0: od czego zacząć](GUIDE.pl.md#v160)** | [Najpierw zaznacz mapy](GUIDE.pl.md#work-maps) · [Areny PvP](GUIDE.pl.md#pvp-arena) · [Pojedynki o stawkę](GUIDE.pl.md#duels) · [Tryb walki](GUIDE.pl.md#combat-mode) · [Wydarzenia: zrzut](GUIDE.pl.md#airdrop) · [Wydarzenia: tajny handlarz](GUIDE.pl.md#secret-trader) · [Wydarzenia: zawody](GUIDE.pl.md#contests) · [Wydarzenia: boss](GUIDE.pl.md#boss) · [Kurier](GUIDE.pl.md#courier) · [Pełna kopia zapasowa](GUIDE.pl.md#full-backup) · [Edytor, strona 2](GUIDE.pl.md#editor-page-2) · [1.6.0: komendy, uprawnienia, placeholdery, hologramy i mieszkańcy](GUIDE.pl.md#v160-lists) |
 | **[Nowe w 1.5.8: przenoszenie rzeczy między Anarchiami](GUIDE.pl.md#item-transfer)** | [Przenoszenie rzeczy między Anarchiami](GUIDE.pl.md#item-transfer) · [Przykład: 4 Anarchie od początku do końca](GUIDE.pl.md#item-transfer-example) · [Złoty toporek pluginu: jak go zdobyć](GUIDE.pl.md#golden-axe) · [Przyciski menu z gotową nazwą i ikoną](GUIDE.pl.md#menu-buttons) |
 | **[Nowe w 1.5.7: wszystko myszką i ścieżka nowicjusza](GUIDE.pl.md#editor-menus)** | [Menu i zegar w slocie 9 myszką](GUIDE.pl.md#editor-menus) · [Okna zamiast komend](GUIDE.pl.md#windows) · [Sklep premium i sklep z blokami ochrony myszką](GUIDE.pl.md#editor-shops) · [Zadania, prace, rangi i nagrody myszką](GUIDE.pl.md#editor-rewards) · [Ścieżka nowicjusza](GUIDE.pl.md#newbie-path) · [Kilka takich samych hubów: skopiuj mapę](GUIDE.pl.md#editor-copy) · [Szukanie w ustawieniach](GUIDE.pl.md#editor-search) · [Zmień rozmiar domu, kopalni lub tartaku](GUIDE.pl.md#editor-resize) |
@@ -211,7 +212,7 @@ Jeśli masz inny plugin ekonomii (CMI, EssentialsX, EasyEco...), najpierw przecz
 | `/bank [deposit\|withdraw <kwota\|all>\|upgrade\|info]` | | Bank; bez argumentów otwiera menu | `ibeconomy.bank` |
 | `/exchange <z> <na> <kwota> [mapa]` | `convert` | Wymiana walut | `ibeconomy.exchange` |
 | `/payrequest <gracz> <kwota> [waluta]` | `requestmoney` | Poproś o zapłatę (przyciski Zapłać / Odrzuć) | `ibeconomy.payrequest` |
-| `/history [waluta] [strona]` | `transactions` | Własna historia w menu | `ibeconomy.history` |
+| `/history [waluta] [strona] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Własna historia w menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Konta wspólne: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Komenda dodatkowej waluty (ustawiana w jej pliku) | `ibeconomy.balance` |
 | `/withdraw <kwota> [waluta] <gracz>` | | Czek imienny: zrealizować go może tylko ten gracz | `ibeconomy.banknote.personal` |

@@ -31,6 +31,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 
 | Bölüm | İçindekiler |
 |---|---|
+| **[1.6.1 yenilikleri: ayarlar kendi dosyalarında](GUIDE.tr.md#settings-files)** | [Ne nerede](GUIDE.tr.md#settings-files) · [Her bölüm ve dosyası](CONFIG.tr.md#config-files) |
 | **[1.6.0'daki yenilikler: nereden başlamalı](GUIDE.tr.md#v160)** | [Önce haritaları işaretleyin](GUIDE.tr.md#work-maps) · [PvP arenaları](GUIDE.tr.md#pvp-arena) · [Bahisli düellolar](GUIDE.tr.md#duels) · [Savaş modu](GUIDE.tr.md#combat-mode) · [Olaylar: hava yardımı](GUIDE.tr.md#airdrop) · [Olaylar: gizli tüccar](GUIDE.tr.md#secret-trader) · [Olaylar: yarışmalar](GUIDE.tr.md#contests) · [Olaylar: boss](GUIDE.tr.md#boss) · [Kurye](GUIDE.tr.md#courier) · [Tam yedek](GUIDE.tr.md#full-backup) · [Düzenleyici, sayfa 2](GUIDE.tr.md#editor-page-2) · [1.6.0: komutlar, izinler, yer tutucular, hologramlar ve köylüler](GUIDE.tr.md#v160-lists) |
 | **[1.5.8 yeniliği: Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer)** | [Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer) · [Örnek: baştan sona 4 Anarşi](GUIDE.tr.md#item-transfer-example) · [Eklentinin altın baltası: nasıl alınır](GUIDE.tr.md#golden-axe) · [Adı ve simgesi hazır menü düğmeleri](GUIDE.tr.md#menu-buttons) |
 | **[1.5.7'de yeni: her şey fareyle ve yeni oyuncu yolu](GUIDE.tr.md#editor-menus)** | [Menüler ve 9. yuvadaki saat fareyle](GUIDE.tr.md#editor-menus) · [Komut yerine pencereler](GUIDE.tr.md#windows) · [Bağış mağazası ve koruma bloğu mağazası fareyle](GUIDE.tr.md#editor-shops) · [Görevler, işler, ayrıcalıklar ve ödüller fareyle](GUIDE.tr.md#editor-rewards) · [Yeni oyuncu yolu](GUIDE.tr.md#newbie-path) · [Birkaç aynı merkez: haritayı kopyala](GUIDE.tr.md#editor-copy) · [Ayarlarda arama](GUIDE.tr.md#editor-search) · [Evin, madenin ya da kerestehanenin boyutunu değiştir](GUIDE.tr.md#editor-resize) |
@@ -211,7 +212,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/bank [deposit\|withdraw <miktar\|all>\|upgrade\|info]` | | Banka; argümansız menüyü açar | `ibeconomy.bank` |
 | `/exchange <kaynak> <hedef> <miktar> [harita]` | `convert` | Para birimi değiştir | `ibeconomy.exchange` |
 | `/payrequest <oyuncu> <miktar> [para birimi]` | `requestmoney` | Ödeme iste (tıklanabilir Öde / Reddet) | `ibeconomy.payrequest` |
-| `/history [para birimi] [sayfa]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
+| `/history [para birimi] [sayfa] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Ortak hesaplar: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Ek para biriminin komutu (dosyasında ayarlanır) | `ibeconomy.balance` |
 | `/withdraw <miktar> [para birimi] <oyuncu>` | | Kişiye özel çek: yalnızca o oyuncu bozdurabilir | `ibeconomy.banknote.personal` |

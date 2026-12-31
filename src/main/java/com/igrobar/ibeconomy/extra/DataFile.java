@@ -31,7 +31,7 @@ final class DataFile {
     /** Текст файла вместе с тем, что ещё не дописано на диск. / The file's text, with what has not reached the disk yet. */
     static synchronized String read(File file) throws IOException {
         String waits = PENDING.get(file);
-        return waits != null ? waits : Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        return waits != null ? waits : com.igrobar.ibeconomy.config.ConfigFiles.read(file);
     }
 
     /** Записать всё, что ждёт. / Write everything that waits. */

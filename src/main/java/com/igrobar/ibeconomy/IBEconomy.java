@@ -84,10 +84,64 @@ public final class IBEconomy extends JavaPlugin {
 
     // ------------------------------------------------------------------ lifecycle
 
+    /** 1.6.1: config.yml — общий текст, большие разделы лежат в своих файлах (ConfigFiles). / config.yml is one text, its big sections live in their own files. */
+    private volatile org.bukkit.configuration.file.YamlConfiguration whole;
+
+    private File configFile() {
+        return new File(this.getDataFolder(), "config.yml");
+    }
+
+    @Override
+    public org.bukkit.configuration.file.FileConfiguration getConfig() {
+        if (this.whole == null) {
+            this.reloadConfig();
+        }
+        return this.whole;
+    }
+
+    @Override
+    public void reloadConfig() {
+        org.bukkit.configuration.file.YamlConfiguration fresh = com.igrobar.ibeconomy.config.ConfigFiles.load(this.configFile());
+        try (java.io.InputStream defaults = this.getResource("config.yml")) {
+            if (defaults != null) {
+                fresh.setDefaults(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.InputStreamReader(defaults, java.nio.charset.StandardCharsets.UTF_8)));
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("config.yml: " + exception.getMessage());
+        }
+        this.whole = fresh;
+    }
+
+    @Override
+    public void saveConfig() {
+        try {
+            com.igrobar.ibeconomy.config.ConfigFiles.write(this.configFile(), this.getConfig().saveToString());
+        } catch (java.io.IOException exception) {
+            this.getLogger().log(Level.SEVERE, "Could not save config.yml", exception);
+        }
+    }
+
+    @Override
+    public void saveDefaultConfig() {
+        if (!this.configFile().isFile()) {
+            try {
+                com.igrobar.ibeconomy.config.ConfigFiles.create(this.configFile(), null);
+            } catch (java.io.IOException exception) {
+                this.getLogger().log(Level.SEVERE, "Could not create config.yml", exception);
+            }
+        }
+    }
+
     @Override
     public void onLoad() {
         com.igrobar.ibeconomy.feature.FullBackup.files(this.getDataFolder(), this.getLogger()); // 1.6.0: /ibe restore full-….zip
-        this.firstRun = !new File(this.getDataFolder(), "config.yml").isFile();
+        try (java.io.InputStream defaults = this.getResource("config.yml")) {
+            com.igrobar.ibeconomy.config.ConfigFiles.init(this.getDataFolder(), defaults, this.getLogger());
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException(exception);
+        }
+        this.firstRun = !this.configFile().isFile();
         this.saveDefaultConfig();
         this.settings.load(this.getConfig());
         // Регистрируемся в Vault как можно раньше, чтобы магазины и работы нашли нас при своём запуске.
@@ -367,7 +421,7 @@ public final class IBEconomy extends JavaPlugin {
         }
     }
 
-    private static final int CONFIG_VERSION = 53;
+    private static final int CONFIG_VERSION = 54;
 
     /** 1.4.1: разовая починка config.yml и файлов шаблонов. / A one-time repair of config.yml and the template files. */
     private void repairFiles(File configFile) {
@@ -377,7 +431,7 @@ public final class IBEconomy extends JavaPlugin {
                 new Target("holograms-templates.yml", "templates", true), new Target("traders-templates.yml", "presets", true),
                 new Target("cases-templates.yml", null, false));
         for (Target target : targets) {
-            File file = this.file(target.name());
+            File file = target.name().equals("config.yml") ? configFile : this.file(target.name());
             if (!file.isFile()) {
                 continue;
             }
@@ -617,7 +671,7 @@ public final class IBEconomy extends JavaPlugin {
             if (!file.isFile()) {
                 // файла нет: был хороший — вернуть его, иначе первый запуск / no file: put the good copy back, else a first start
                 if (lastGood.isFile() && lastGood.length() > 0) {
-                    java.nio.file.Files.copy(lastGood.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    com.igrobar.ibeconomy.config.ConfigFiles.create(file, java.nio.file.Files.readString(lastGood.toPath(), java.nio.charset.StandardCharsets.UTF_8));
                     this.getLogger().severe("config.yml was MISSING — restored from " + lastGood.getPath() + ". Check your settings.");
                 }
                 return;
@@ -625,7 +679,7 @@ public final class IBEconomy extends JavaPlugin {
             String text = java.nio.file.Files.readString(file.toPath(), java.nio.charset.StandardCharsets.UTF_8);
             if (text.isBlank()) {
                 if (lastGood.isFile() && lastGood.length() > 0) {
-                    java.nio.file.Files.copy(lastGood.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    com.igrobar.ibeconomy.config.ConfigFiles.create(file, java.nio.file.Files.readString(lastGood.toPath(), java.nio.charset.StandardCharsets.UTF_8));
                     this.getLogger().severe("config.yml was EMPTY — restored from " + lastGood.getPath() + ". Check your settings.");
                 } else {
                     java.nio.file.Files.move(file.toPath(), new File(file.getPath() + ".empty-" + System.currentTimeMillis()).toPath());
@@ -633,6 +687,7 @@ public final class IBEconomy extends JavaPlugin {
                 }
                 return;
             }
+            text = com.igrobar.ibeconomy.config.ConfigFiles.read(file);
             org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
             try {
                 yaml.loadFromString(text);
@@ -647,8 +702,7 @@ public final class IBEconomy extends JavaPlugin {
             int version = com.igrobar.ibeconomy.config.ConfigUpgrade.version(file);
             if (version < CONFIG_VERSION) {
                 String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
-                java.nio.file.Files.copy(file.toPath(), new File(dir, "config-v" + version + "-" + stamp + ".yml").toPath(),
-                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                java.nio.file.Files.writeString(new File(dir, "config-v" + version + "-" + stamp + ".yml").toPath(), text, java.nio.charset.StandardCharsets.UTF_8);
             }
             com.igrobar.ibeconomy.config.ConfigUpgrade.write(lastGood.toPath(), text);
         } catch (java.io.IOException | RuntimeException exception) {
@@ -695,13 +749,35 @@ public final class IBEconomy extends JavaPlugin {
         this.sortFiles();
         this.guardConfig();
         // null — плагин ставится впервые: блоки приватов продаются сразу / null — the first install: private blocks are on sale at once
-        java.util.Set<String> privatePrices = this.firstRun && this.extras == null ? null
-                : com.igrobar.ibeconomy.config.ConfigUpgrade.privatePrices(new File(this.getDataFolder(), "config.yml"));
-        this.saveDefaultConfig();
+        java.util.Set<String> privatePrices = null;
+        // 1.6.1: обновления идут на рабочей копии общего config.yml, потом он раскладывается по файлам
+        // 1.6.1: the upgrades run on a working copy of the whole config.yml, then it is split into its files
+        File configFile = new File(this.getDataFolder(), "backups" + File.separator + "config" + File.separator + "config-work.yml");
+        String started = null;
+        try {
+            configFile.getParentFile().mkdirs();
+            boolean missing = !this.configFile().isFile();
+            if (missing) {
+                configFile.delete();
+            } else {
+                started = com.igrobar.ibeconomy.config.ConfigFiles.read(this.configFile());
+                com.igrobar.ibeconomy.config.ConfigUpgrade.write(configFile.toPath(), started);
+            }
+            if (!this.firstRun || this.extras != null) {
+                privatePrices = com.igrobar.ibeconomy.config.ConfigUpgrade.privatePrices(configFile);
+            }
+            if (missing) {
+                this.saveDefaultConfig();
+                started = com.igrobar.ibeconomy.config.ConfigFiles.read(this.configFile());
+                com.igrobar.ibeconomy.config.ConfigUpgrade.write(configFile.toPath(), started);
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().log(Level.SEVERE, "Could not read config.yml", exception);
+        }
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
             // Любой удалённый раздел (и из первых версий) возвращается по умолчанию в конец config.yml.
             // Any removed section (from the first versions too) comes back with defaults at the end of config.yml.
-            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, new File(this.getDataFolder(), "config.yml"), null);
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, configFile, null);
             if (!added.isEmpty()) {
                 this.getLogger().info("Missing settings were added to the end of config.yml: " + String.join(", ", added));
             }
@@ -710,7 +786,7 @@ public final class IBEconomy extends JavaPlugin {
         }
         // 1.1.4: интервал проверки обновлений в секундах и запасной GitHub / update check interval in seconds and GitHub fallback
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
-            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, new File(this.getDataFolder(), "config.yml"),
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile,
                     "update-check", java.util.Map.of("interval-seconds", new com.igrobar.ibeconomy.config.ConfigUpgrade.Rename("interval-hours",
                             com.igrobar.ibeconomy.config.ConfigUpgrade::hoursToSeconds)));
             if (!added.isEmpty()) {
@@ -721,7 +797,7 @@ public final class IBEconomy extends JavaPlugin {
         }
         // 1.1.5: карта награды дня / daily reward map
         try (java.io.InputStream defaults = this.getResource("config.yml")) {
-            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, new File(this.getDataFolder(), "config.yml"),
+            List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile,
                     "daily", java.util.Map.of());
             if (!added.isEmpty()) {
                 this.getLogger().info("New settings were added to daily in config.yml: " + String.join(", ", added));
@@ -732,7 +808,7 @@ public final class IBEconomy extends JavaPlugin {
         // 1.2.0: новые настройки шахт и заработка / new mine and earnings settings
         for (String section : List.of("mines", "earnings")) {
             try (java.io.InputStream defaults = this.getResource("config.yml")) {
-                List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, new File(this.getDataFolder(), "config.yml"),
+                List<String> added = com.igrobar.ibeconomy.config.ConfigUpgrade.addMissingKeys(defaults, configFile,
                         section, java.util.Map.of());
                 if (!added.isEmpty()) {
                     this.getLogger().info("New settings were added to " + section + " in config.yml: " + String.join(", ", added));
@@ -743,7 +819,6 @@ public final class IBEconomy extends JavaPlugin {
         }
         // Разовые обновления по config-version: каждое делается один раз, дальше настройки только у админа.
         // One-time upgrades by config-version: each runs once, after that the settings are the admin's.
-        File configFile = new File(this.getDataFolder(), "config.yml");
         try {
             int version = com.igrobar.ibeconomy.config.ConfigUpgrade.version(configFile);
             // 1.5.7: вид окна выбора карты в магазине приватов; у карт нет рамок — и у него нет / the look of the map choice in the private shop; no frames on maps — none here
@@ -1465,6 +1540,18 @@ public final class IBEconomy extends JavaPlugin {
         } catch (java.io.IOException exception) {
             this.getLogger().warning("Could not update config.yml: " + exception.getMessage());
         }
+        try {
+            if (configFile.isFile() && started != null) {
+                List<String> split = com.igrobar.ibeconomy.config.ConfigFiles.save(this.configFile(),
+                        java.nio.file.Files.readString(configFile.toPath(), java.nio.charset.StandardCharsets.UTF_8));
+                if (!split.isEmpty()) {
+                    this.getLogger().info("The big sections of config.yml are in their own files now, your values are kept (what is where: FILES.txt, a copy of the old one: backups/config): " + String.join(", ", split));
+                }
+            }
+        } catch (java.io.IOException exception) {
+            this.getLogger().warning("config.yml stays one file, everything works as before: " + exception.getMessage());
+        }
+        configFile.delete();
         this.reloadConfig();
         this.settings.load(this.getConfig());
         Money.configure(this.settings.thousandsSeparator, this.settings.decimalSeparator);
@@ -1997,9 +2084,13 @@ public final class IBEconomy extends JavaPlugin {
                             Map<String, List<String>> copyGroups) {
         if (copyGroups != null && !copyGroups.isEmpty()) {
             for (Map.Entry<String, List<String>> entry : copyGroups.entrySet()) {
-                this.getConfig().set("world-groups." + entry.getKey(), entry.getValue());
+                try {
+                    com.igrobar.ibeconomy.config.ConfigEdit.set(this.configFile(), "[" + String.join(", ", entry.getValue().stream().map(com.igrobar.ibeconomy.config.ConfigEdit::quote).toList()) + "]", "world-groups", entry.getKey());
+                } catch (java.io.IOException exception) {
+                    this.getLogger().warning("config.yml: " + exception.getMessage());
+                }
             }
-            this.saveConfig();
+            this.reloadConfig();
             this.groups.load(this.getConfig().getConfigurationSection("world-groups"));
         }
         int done = 0;

@@ -12,11 +12,11 @@
 #   • Блоки из 9 штук (блок железа, алмазов) стоят ровно 9 штук. Переплавка добавляет 0.01 (меньше цены топлива).
 #   • То, что легко фармить фермами (камень, бамбук, кактус, нитки, кости, гнилая плоть, жемчуг, порох), — копейки.
 #   • Инструменты, оружие и броня — 60% от материалов (это «б/у»). Поношенная вещь стоит меньше:
-#     цена умножается на оставшуюся прочность (sell.damaged-items в config.yml).
+#     цена умножается на оставшуюся прочность (sell.damaged-items в shops/sell.yml).
 #   • Изумруд и еда дешёвые нарочно: иначе зарабатывали бы перепродажей товаров жителей.
 #   • Не продаются: командные блоки, барьеры, яйца призыва, спавнеры, бедрок, зелья, зачарованные книги,
 #     шалкеры и мешки (в них могут лежать вещи), карты с рисунком, книги с текстом, голова игрока, яйцо дракона.
-#   • Вещи с названием, описанием или чарами не продаются (sell.plain-items-only в config.yml).
+#   • Вещи с названием, описанием или чарами не продаются (sell.plain-items-only в shops/sell.yml).
 # Совет: включите плавающие цены (sell.floating.enabled: true) — чем больше одного предмета продают, тем ниже цена.
 #
 # A price per item for every item of vanilla Minecraft 1.21 (1.4.8). How the prices were made:
@@ -26,11 +26,11 @@
 #   • Blocks of 9 (iron block, diamond block) are worth exactly 9 items. Smelting adds 0.01 (less than the fuel costs).
 #   • What farms make easily (stone, bamboo, cactus, string, bones, rotten flesh, pearls, gunpowder) pays pennies.
 #   • Tools, weapons and armour pay 60% of their materials ("used"). A worn item pays less:
-#     the price is multiplied by the durability left (sell.damaged-items in config.yml).
+#     the price is multiplied by the durability left (sell.damaged-items in shops/sell.yml).
 #   • Emeralds and food are cheap on purpose: otherwise players would earn by reselling villager goods.
 #   • Not bought: command blocks, barriers, spawn eggs, spawners, bedrock, potions, enchanted books,
 #     shulker boxes and bundles (they may hold items), drawn maps, written books, player heads, the dragon egg.
-#   • Items with a name, lore or enchantments are not bought (sell.plain-items-only in config.yml).
+#   • Items with a name, lore or enchantments are not bought (sell.plain-items-only in shops/sell.yml).
 # Tip: turn on floating prices (sell.floating.enabled: true) — the more of one item is sold, the lower its price.
 #
 # default — цены на всех картах. Предмет не указан или 0 — сервер его не покупает.

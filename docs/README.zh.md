@@ -31,6 +31,7 @@
 
 | 章节 | 包含内容 |
 |---|---|
+| **[1.6.1 新内容：设置放在各自的文件里](GUIDE.zh.md#settings-files)** | [什么在哪里](GUIDE.zh.md#settings-files) · [每个部分及其文件](CONFIG.zh.md#config-files) |
 | **[1.6.0 新功能：从哪里开始](GUIDE.zh.md#v160)** | [先勾选地图](GUIDE.zh.md#work-maps) · [PvP 竞技场](GUIDE.zh.md#pvp-arena) · [押注决斗](GUIDE.zh.md#duels) · [战斗模式](GUIDE.zh.md#combat-mode) · [事件：空投](GUIDE.zh.md#airdrop) · [事件：神秘商人](GUIDE.zh.md#secret-trader) · [事件：比赛](GUIDE.zh.md#contests) · [事件：Boss](GUIDE.zh.md#boss) · [快递](GUIDE.zh.md#courier) · [完整备份](GUIDE.zh.md#full-backup) · [编辑器，第 2 页](GUIDE.zh.md#editor-page-2) · [1.6.0：命令、权限、占位符、全息图和村民](GUIDE.zh.md#v160-lists) |
 | **[1.5.8 新功能：在无政府地图之间转移物品](GUIDE.zh.md#item-transfer)** | [在无政府地图之间转移物品](GUIDE.zh.md#item-transfer) · [示例：4 张无政府地图，从头到尾](GUIDE.zh.md#item-transfer-example) · [插件的金斧：怎么拿](GUIDE.zh.md#golden-axe) · [自带名称和图标的菜单按钮](GUIDE.zh.md#menu-buttons) |
 | **[1.5.7 新增：全部用鼠标，还有新手之路](GUIDE.zh.md#editor-menus)** | [用鼠标编辑菜单和第 9 格的时钟](GUIDE.zh.md#editor-menus) · [用窗口代替命令](GUIDE.zh.md#windows) · [用鼠标编辑捐赠商店和领地方块商店](GUIDE.zh.md#editor-shops) · [用鼠标编辑任务、职业、特权和奖励](GUIDE.zh.md#editor-rewards) · [新手之路](GUIDE.zh.md#newbie-path) · [多个一样的大厅：复制地图](GUIDE.zh.md#editor-copy) · [搜索设置](GUIDE.zh.md#editor-search) · [修改房子、矿场或锯木场的大小](GUIDE.zh.md#editor-resize) |
@@ -211,7 +212,7 @@
 | `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
 | `/exchange <从> <到> <金额> [地图]` | `convert` | 兑换货币 | `ibeconomy.exchange` |
 | `/payrequest <玩家> <金额> [货币]` | `requestmoney` | 请求付款（可点击的 支付 / 拒绝） | `ibeconomy.payrequest` |
-| `/history [货币] [页]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
+| `/history [货币] [页] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
 | `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |

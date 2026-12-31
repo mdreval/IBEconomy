@@ -467,7 +467,7 @@ Dosya: `plugins/IBEconomy/events/courier.yml`
 <a id="pass"></a>
 ## Sezon bileti
 
-Dosya: `plugins/IBEconomy/config.yml` → `pass.levels`
+Dosya: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluşturur.
 
@@ -504,7 +504,7 @@ Dosyadaki kayıtta, örneğin `1`:
 <a id="events"></a>
 ## Ekonomi etkinlikleri
 
-Dosya: `plugins/IBEconomy/config.yml` → `economy-events.list`
+Dosya: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluşturur.
 
@@ -606,7 +606,7 @@ Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluştur
 <a id="boosters"></a>
 ## Güçlendiriciler
 
-Dosya: `plugins/IBEconomy/config.yml` → `boosters.list`
+Dosya: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluşturur.
 
@@ -792,7 +792,7 @@ Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluştur
 <a id="casino"></a>
 ## Kumarhane
 
-Dosya: `plugins/IBEconomy/config.yml` → `casino`
+Dosya: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **Bir kaydın kartı**
 
@@ -840,7 +840,7 @@ Dosyadaki kayıtta, örneğin `enabled`:
 <a id="slots"></a>
 ## Kumarhane → Slot makineleri: semboller
 
-Dosya: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+Dosya: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluşturur.
 

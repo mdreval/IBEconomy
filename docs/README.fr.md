@@ -31,6 +31,7 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 
 | Chapitre | Contenu |
 |---|---|
+| **[Nouveautés 1.6.1 : réglages dans leurs propres fichiers](GUIDE.fr.md#settings-files)** | [Où trouver quoi](GUIDE.fr.md#settings-files) · [Chaque section et son fichier](CONFIG.fr.md#config-files) |
 | **[Nouveau dans 1.6.0 : par où commencer](GUIDE.fr.md#v160)** | [Cochez d'abord les cartes](GUIDE.fr.md#work-maps) · [Arènes PvP](GUIDE.fr.md#pvp-arena) · [Duels avec mise](GUIDE.fr.md#duels) · [Mode combat](GUIDE.fr.md#combat-mode) · [Événements : airdrop](GUIDE.fr.md#airdrop) · [Événements : marchand secret](GUIDE.fr.md#secret-trader) · [Événements : concours](GUIDE.fr.md#contests) · [Événements : boss](GUIDE.fr.md#boss) · [Coursier](GUIDE.fr.md#courier) · [Sauvegarde complète](GUIDE.fr.md#full-backup) · [Éditeur, page 2](GUIDE.fr.md#editor-page-2) · [1.6.0 : commandes, permissions, placeholders, hologrammes et villageois](GUIDE.fr.md#v160-lists) |
 | **[Nouveau dans la 1.5.8 : transférer des objets entre Anarchies](GUIDE.fr.md#item-transfer)** | [Transférer des objets entre Anarchies](GUIDE.fr.md#item-transfer) · [Exemple : 4 Anarchies du début à la fin](GUIDE.fr.md#item-transfer-example) · [La hache dorée du plugin : comment l'obtenir](GUIDE.fr.md#golden-axe) · [Boutons de menu avec nom et icône tout prêts](GUIDE.fr.md#menu-buttons) |
 | **[Nouveau en 1.5.7 : tout à la souris et le parcours du débutant](GUIDE.fr.md#editor-menus)** | [Les menus et l'horloge de la case 9 à la souris](GUIDE.fr.md#editor-menus) · [Des fenêtres au lieu de commandes](GUIDE.fr.md#windows) · [Boutique de dons et boutique de protection à la souris](GUIDE.fr.md#editor-shops) · [Quêtes, métiers, privilèges et prix à la souris](GUIDE.fr.md#editor-rewards) · [Parcours du débutant](GUIDE.fr.md#newbie-path) · [Plusieurs hubs identiques : copier une carte](GUIDE.fr.md#editor-copy) · [Rechercher dans les réglages](GUIDE.fr.md#editor-search) · [Changer la taille d'une maison, d'une mine ou d'une scierie](GUIDE.fr.md#editor-resize) |
@@ -211,7 +212,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/bank [deposit\|withdraw <montant\|all>\|upgrade\|info]` | | Banque ; sans argument, ouvre le menu | `ibeconomy.bank` |
 | `/exchange <de> <vers> <montant> [carte]` | `convert` | Changer des monnaies | `ibeconomy.exchange` |
 | `/payrequest <joueur> <montant> [monnaie]` | `requestmoney` | Demander un paiement (boutons Payer / Refuser) | `ibeconomy.payrequest` |
-| `/history [monnaie] [page]` | `transactions` | Ton historique dans un menu | `ibeconomy.history` |
+| `/history [monnaie] [page] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Ton historique dans un menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Comptes partagés : `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Commande d'une monnaie supplémentaire (définie dans son fichier) | `ibeconomy.balance` |
 | `/withdraw <montant> [monnaie] <joueur>` | | Chèque nominatif : seul ce joueur peut l'encaisser | `ibeconomy.banknote.personal` |

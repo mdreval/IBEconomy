@@ -177,6 +177,7 @@ Ustaw jeden serwer, potem skopiuj na pozostałe:
 | reszta `pvp/`, folder `events/` | Można, ale potem sprawdź „Gdzie działa” na każdym serwerze |
 | `holograms/`, `cases/`, `game/mines/` | Nie: hologramy, skrzynie i kopalnie stoją w świecie swojego serwera |
 | `data/`, `data.db` | **Nigdy nie kopiuj** |
+| `economy/`, `land/`, `interface/`, `shops/sell.yml` i pozostałe pliki sekcji ([lista](CONFIG.pl.md#config-files)) | Tak, te same zasady na wszystkich serwerach. `admin/web-panel.yml`: dwa serwery na jednej maszynie potrzebują różnych portów |
 | `config.yml` | Można, potem popraw `server-name` i `world-groups` |
 
 <a id="check"></a>

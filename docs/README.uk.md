@@ -31,6 +31,7 @@
 
 | Розділ | Що всередині |
 |---|---|
+| **[Нове в 1.6.1: налаштування у своїх файлах](GUIDE.uk.md#settings-files)** | [Що де лежить](GUIDE.uk.md#settings-files) · [Кожен розділ і його файл](CONFIG.uk.md#config-files) |
 | **[Нове в 1.6.0: з чого почати](GUIDE.uk.md#v160)** | [Спершу позначте карти](GUIDE.uk.md#work-maps) · [PvP-арени](GUIDE.uk.md#pvp-arena) · [Дуелі на ставку](GUIDE.uk.md#duels) · [Режим бою](GUIDE.uk.md#combat-mode) · [Події: аірдроп](GUIDE.uk.md#airdrop) · [Події: таємний торговець](GUIDE.uk.md#secret-trader) · [Події: змагання](GUIDE.uk.md#contests) · [Події: бос](GUIDE.uk.md#boss) · [Кур'єр](GUIDE.uk.md#courier) · [Повна резервна копія](GUIDE.uk.md#full-backup) · [Редактор, сторінка 2](GUIDE.uk.md#editor-page-2) · [1.6.0: команди, права, плейсхолдери, голограми й жителі](GUIDE.uk.md#v160-lists) |
 | **[Нове в 1.5.8: перенесення речей між Анархіями](GUIDE.uk.md#item-transfer)** | [Перенесення речей між Анархіями](GUIDE.uk.md#item-transfer) · [Приклад: 4 Анархії від початку до кінця](GUIDE.uk.md#item-transfer-example) · [Золота сокирка плагіна: як її взяти](GUIDE.uk.md#golden-axe) · [Кнопки меню з готовою назвою і значком](GUIDE.uk.md#menu-buttons) |
 | **[Нове в 1.5.7: усе мишкою і шлях новачка](GUIDE.uk.md#editor-menus)** | [Меню й годинник у 9 слоті мишкою](GUIDE.uk.md#editor-menus) · [Вікна замість команд](GUIDE.uk.md#windows) · [Донат-магазин і магазин приватів мишкою](GUIDE.uk.md#editor-shops) · [Завдання, професії, привілеї та призи мишкою](GUIDE.uk.md#editor-rewards) · [Шлях новачка](GUIDE.uk.md#newbie-path) · [Кілька однакових хабів: скопіювати карту](GUIDE.uk.md#editor-copy) · [Пошук у налаштуваннях](GUIDE.uk.md#editor-search) · [Змінити розмір дому, шахти або лісопильні](GUIDE.uk.md#editor-resize) |
@@ -211,7 +212,7 @@
 | `/bank [deposit\|withdraw <сума\|all>\|upgrade\|info]` | | Банк; без аргументів відкриває меню | `ibeconomy.bank` |
 | `/exchange <з> <в> <сума> [карта]` | `convert` | Обмін валют | `ibeconomy.exchange` |
 | `/payrequest <гравець> <сума> [валюта]` | `requestmoney` | Попросити оплату (кнопки «Оплатити» / «Відхилити») | `ibeconomy.payrequest` |
-| `/history [валюта] [сторінка]` | `transactions` | Власна історія операцій у меню | `ibeconomy.history` |
+| `/history [валюта] [сторінка] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Власна історія операцій у меню | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Спільні рахунки: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Команда додаткової валюти (задається в її файлі) | `ibeconomy.balance` |
 | `/withdraw <сума> [валюта] <гравець>` | | Іменний чек: отримати гроші може лише цей гравець | `ibeconomy.banknote.personal` |

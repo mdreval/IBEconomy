@@ -19,7 +19,7 @@ Every setting with its default value: <a href="CONFIG.md"><b>configuration guide
 | | | |
 |---|---|---|
 | **1. [Getting started](#getting-started)** | **6. [Block privates](#block-privates)** | **11. [Tops, holograms and screens](#tops-and-screens)** |
-| [Installation](#installation) · [Moving in](#moving-in) | **7. [Region shop](#region-shop)** | [Top](#top) · [Holograms](#holograms) · [Join greeting](#join-greeting) |
+| [Installation](#installation) · [Where the settings are](#settings-files) · [Moving in](#moving-in) | **7. [Region shop](#region-shop)** | [Top](#top) · [Holograms](#holograms) · [Join greeting](#join-greeting) |
 | [Who keeps the money](#economy-provider) · [Network](#network) | **8. [Treasury and taxes](#treasury-and-taxes)** | [Public top](#public-top) · [Bedrock](#bedrock) · [Placeholders](#placeholders) |
 | **2. [Currencies and maps](#currencies-and-maps)** | [Treasury](#treasury) · [Taxes](#taxes) · [Death loss](#death-loss) | **12. [Protection and admin tools](#protection-and-admin)** |
 | [Currencies](#currencies) · [Maps](#maps) · [Hub and closed maps](#map-limits) · [Exchange](#exchange) | **9. [Games and community](#games-and-community)** | [Alt protection](#alt-protection) · [Undo and stats](#undo-and-stats) |
@@ -48,7 +48,7 @@ Every setting with its default value: <a href="CONFIG.md"><b>configuration guide
 | **67. [Events: airdrop](#airdrop)** · **68. [Events: secret trader](#secret-trader)** | **69. [Events: contests](#contests)** · **70. [Events: boss](#boss)** · [The schedule: the same for the airdrop, the trader, contests and the boss](#event-schedule) | **71. [Courier](#courier)** |
 
 > [!TIP]
-> Every feature has its own section in `config.yml` with `enabled: true/false`. Change a value, then run `/ibe reload`. A turned-off feature registers no commands.
+> Every feature is switched on and off in `config.yml` (`enabled: true/false`). Since 1.6.1 the settings of the big features are in their own files: [what is where](#settings-files). Change a value, then run `/ibe reload`. A turned-off feature registers no commands.
 
 ---
 
@@ -65,6 +65,38 @@ Every setting with its default value: <a href="CONFIG.md"><b>configuration guide
 
 > [!NOTE]
 > Another economy plugin installed (CMI, EssentialsX, EasyEco)? Read [Who keeps the money](#economy-provider) first.
+
+<a id="settings-files"></a>
+### Where the settings are
+
+Since 1.6.1 `config.yml` is about a third of its old size. It keeps the common settings, the small features and the switches. Every big feature has its own file in a folder:
+
+| Folder | What is there |
+|---|---|
+| `economy/` | bank, loans, deposits, treasury and taxes, money between maps, paid commands, earnings |
+| `shops/` | `/sell`, market, auction, donation market, orders, signs, traders, prices and goods |
+| `game/` | jobs, quests, season pass, daily reward, boosters, mines, casino, votes, kits |
+| `land/` | private blocks and houses |
+| `interface/` | the look of menus, `/ibmenu` buttons, menu items |
+| `holograms/` | holograms, tops, statues, top prizes |
+| `cases/` | cases |
+| `clans/` | clans |
+| `admin/` | web panel, dupe watch, scheduled wipe, join greeting, command names |
+
+The full list, file by file: [settings reference](CONFIG.md#config-files). The same list lies next to the plugin in `FILES.txt`.
+
+**Example: change the bank interest**
+
+1. Open `plugins/IBEconomy/config.yml` and find `bank:`. Above it is the path after the arrow: `→ economy/bank.yml`.
+2. `enabled: true` or `false` right there switches the bank on or off.
+3. Everything else is in `plugins/IBEconomy/economy/bank.yml`. Change the number and save the file.
+4. Run `/ibe reload`.
+
+**No files at all:** `/ibe editor` changes the same settings by mouse, `/ibe search bank` finds a setting and names its file.
+
+- **Updating from an older version?** Do nothing: on the first start the plugin moves your settings into the files itself. All your values stay. The old whole file is kept in `backups/config/`.
+- **Used to writing everything in `config.yml`?** It still works: a setting written there wins and moves to its file on the next change or start.
+- **Going back to 1.6.0?** Stop the server, take the newest `config-v53-<date>.yml` from `backups/config/` and put it in place of `config.yml`. Version 1.6.0 does not read the new files.
 
 <a id="moving-in"></a>
 ### Moving in from another plugin
@@ -265,6 +297,7 @@ Players move their **own** money from one map to another along the routes you al
 | `/mapmoney anarchy virus 5000` | from any map |
 
 ```yaml
+# plugins/IBEconomy/economy/map-transfer.yml
 map-transfer:
   no-return: true     # after Anarchy → Survival, never Survival → Anarchy
   once: false         # true = each route only once
@@ -392,7 +425,7 @@ Some commands used to answer in the chat: "now type this command". Now a command
 - **The map** is still chosen with buttons in the chat, as in `/daily` and `/exchange` from the hub: it is quicker there.
 - **Buttons for your menus.** `/ibe editor` → "Menus" → a button → "Any click": the new ones are `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade` and `privats` (my privates).
 - **Friends in a private** are added by a click too: `/privat` → right click on the private, or "Members" in the private's own menu.
-- **Don't want windows?** `menu.windows: false` in `config.yml`, then `/ibe reload`: the answers go to the chat again.
+- **Don't want windows?** `menu.windows: false` in `interface/menu.yml`, then `/ibe reload`: the answers go to the chat again.
 
 <a id="bank-or-deposit"></a>
 ### Bank or term deposit?
@@ -416,6 +449,7 @@ The bank's window shows the interest and the next payout. **A full bank earns no
 - `/bank upgrade` buys the next level (more capacity, more interest).
 
 ```yaml
+# plugins/IBEconomy/economy/bank.yml
 bank:
   levels:
     1: {capacity: 10000, interest-percent: 0.2, max-interest: 20, upgrade-cost: 0}
@@ -475,6 +509,7 @@ bank:
 Every `interval-minutes` of **active** play the player gets money. Doing nothing longer than `afk-minutes` doesn't count.
 
 ```yaml
+# plugins/IBEconomy/game/playtime-rewards.yml
 playtime-rewards:
   interval-minutes: 30
   disabled-maps: [hub]
@@ -497,6 +532,7 @@ Each reward: permission (empty — everyone), currency, amount, console commands
 
 **Streak bonuses (1.4.5).** `daily.milestones` — extra rewards on streak day N on top of the normal one: by default 7 days — 1000, 14 days — 3000, 30 days — 50 rubies and an announcement. Each day: `amount`, `currency` (empty — the /daily currency), `commands` (`%player%`, `%streak%`), `broadcast: true`. Miss more than `reset-after-hours` — the streak restarts at 1 and the bonuses can be earned again. The placeholder `%ibeco_daily_next_milestone%` — the day of the next bonus.
 ```yaml
+# plugins/IBEconomy/game/daily.yml
 daily:
   milestones:
     7: {amount: 1000}
@@ -604,6 +640,7 @@ Every 7 days the three players who **earned** the most on a map get 5000 / 3000 
 <summary><b>Example: top-rewards</b></summary>
 
 ```yaml
+# plugins/IBEconomy/holograms/top-rewards.yml
 top-rewards:
   by: earned              # earned | balance
   from-treasury: true
@@ -711,6 +748,7 @@ The map is big and privates of players who left long ago take space. The admin d
 - Permission: `ibeconomy.privat.admin` (ops have it).
 
 ```yaml
+# plugins/IBEconomy/land/private-blocks.yml
 private-blocks:
   cleanup:
     command-days: 180    # /privat cleanup without days = 180
@@ -776,6 +814,7 @@ A bought home is the owner's forever. But if the owner hasn't been online for ha
 - Permission: `ibeconomy.realty.admin`.
 
 ```yaml
+# plugins/IBEconomy/land/realty.yml
 realty:
   cleanup:
     command-days: 180    # /realty cleanup without days = 180
@@ -930,6 +969,7 @@ Every `every-days` days the players with `permission` (empty — everyone) pay `
 <summary><b>Example: a tax on block privates</b></summary>
 
 ```yaml
+# plugins/IBEconomy/economy/subscriptions.yml
 subscriptions:
   enabled: true
   list:
@@ -949,6 +989,7 @@ subscriptions:
 <summary><b>Example: different tax on two maps</b></summary>
 
 ```yaml
+# plugins/IBEconomy/economy/subscriptions.yml
 subscriptions:
   enabled: true
   list:
@@ -1174,6 +1215,7 @@ The full list is in the [README](../README.md#placeholders). Rules for all of th
 <a id="undo-and-stats"></a>
 ### Undo and statistics
 
+- `/history` (1.6.1): money that came in is green with +, money that left is red with −. The hopper at the bottom chooses what to show: transfers, bank, shops, jobs and rewards, games, admin, taxes. The same by command: `/history shop`.
 - `/eco history <player>` shows `#id` on every line — click a line or `/eco undo <id>` to reverse it (a transfer goes back to the sender).
 - `/eco stats 7` — money created and removed by type; the web panel has charts for a day, week, month and half a year.
 - `/ibe menu` — admin menu: players, balances, history, give and take with one click.
@@ -1264,7 +1306,7 @@ Own traders, no Citizens or other plugin: a mob — a villager of any profession
 
 Traders appear even where WorldGuard or another protection forbids mobs (`mob-spawning deny` in the hub). They can't be moved, pushed or hurt; if something shifts one, it goes back. Any mob can be a trader (`/ibtrader create <id> <mob>`, Tab shows the whole list: zombie, witch, pig, panda...), except bosses and armor stands. A trader doesn't burn in the sun (zombies, skeletons), doesn't turn into another mob (a zombie into a drowned, a piglin into a zombie, a villager into a witch) and doesn't teleport (endermen).
 
-**The label above a trader** (1.4.1) is a hologram template — `trader` in `holograms/holograms-templates.yml`, it explains every setting. Change it and all traders change: lines, colours, animations, width, background, scale, the box, even personal lines with placeholders. Your own look for some traders: copy the `trader` block, rename it (`trader-vip`), `/ibe reload` and `/ibtrader set <id> label trader-vip` (`label default` — back, `label off` — the simple label). In lines: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. The bottom hint: `/ibtrader set <id> hint off` — none, `hint <text>` — your own, `hint on` — by the mode. The template for all traders — `traders.label-template` in `config.yml`.
+**The label above a trader** (1.4.1) is a hologram template — `trader` in `holograms/holograms-templates.yml`, it explains every setting. Change it and all traders change: lines, colours, animations, width, background, scale, the box, even personal lines with placeholders. Your own look for some traders: copy the `trader` block, rename it (`trader-vip`), `/ibe reload` and `/ibtrader set <id> label trader-vip` (`label default` — back, `label off` — the simple label). In lines: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. The bottom hint: `/ibtrader set <id> hint off` — none, `hint <text>` — your own, `hint on` — by the mode. The template for all traders — `traders.label-template` in `shops/traders-settings.yml`.
 
 ```text
 /ibtrader create miner ore-buyer       # an ore buyer, already with goods
@@ -1308,7 +1350,7 @@ Hold an item and type `/ibtrader additem <id> <buy price> <buy-back price> [amou
 - **1.4.5:** the buy price grows when players buy a lot: `price-rise-percent` for every `price-rise-step` bought, up to `price-max-percent` (200 % by default), recovering every hour. `traders.floating-prices: false` — all trader prices are fixed.
 - **1.4.8: one economy.** Buyers pay 1.3 × the `/sell` price from `shops/prices.yml`; a sale to players is never below `/sell` × 2. On update to 1.4.8 every preset and every placed trader is recalculated once (old files: `*.before-1.4.8`).
 - **1.4.8: one shop, many doors.** An NPC placed from a preset doesn't copy the offers — it links to the preset. Every NPC, menu button and hologram of that preset opens the same shop: the same offers and prices, one daily limit, one stock. The shop works even before any NPC is placed; editing the goods of any of its NPCs edits it for all (saved to `shops/traders-templates.yml`). NPCs placed earlier with the same goods are linked by themselves on update (old file: `traders.yml.before-shops`).
-- **From a menu — for everyone (1.5.4).** Any player opens a trader with a menu button (`trader:ore-buyer`) without walking to the NPC. Want it only for privileges — write a permission in `config.yml`, `traders.remote-permission: "ibeconomy.trader.remote"` (one shop: `ibeconomy.trader.remote.ore-buyer`), and give it to the group. Left click buys, right click sells.
+- **From a menu — for everyone (1.5.4).** Any player opens a trader with a menu button (`trader:ore-buyer`) without walking to the NPC. Want it only for privileges — write a permission in `shops/traders-settings.yml`, `traders.remote-permission: "ibeconomy.trader.remote"` (one shop: `ibeconomy.trader.remote.ore-buyer`), and give it to the group. Left click buys, right click sells.
 - **1.4.8: the Traders menu** — `menus/traders.yml` (`/ibmenus open traders`, a button in `/menu`): every trader of the server in one menu. A trader opened from a menu has a **Back** button; in `/ibmenu` the Traders button replaced Top prizes (they stay in `/top`).
 
 **Example: one ore buyer everywhere.** Every line below opens the same shop — offers, prices and daily limits are shared. An NPC with a player skin (Citizens, FancyNpcs…) runs the console command on click; NPCs and holograms need no permission. Money is paid in the currency of the map where the player trades.
@@ -1397,7 +1439,7 @@ Own cases, no CrateReloaded or other plugin. Look at any block — a chest, an e
 <a id="case-animations"></a>
 ### Animations
 
-`config.yml` holds the **default** for all cases: `cases.animation` on a block, `cases.menu-animation` without a block (hologram, NPC, `/ibe open`). Each case can have **its own** `animation:` in `cases/cases-templates.yml` — then that one is used, and the other cases keep the default. The built-in cases: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Opened without a block, `roulette`, `wheel`, `blind` and `quad` work there too; `circle`, `spin` and `beam` become `menu-animation`. Epic and legendary prizes get a firework and an announcement in chat and Discord.
+`cases/cases-settings.yml` holds the **default** for all cases: `cases.animation` on a block, `cases.menu-animation` without a block (hologram, NPC, `/ibe open`). Each case can have **its own** `animation:` in `cases/cases-templates.yml` — then that one is used, and the other cases keep the default. The built-in cases: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Opened without a block, `roulette`, `wheel`, `blind` and `quad` work there too; `circle`, `spin` and `beam` become `menu-animation`. Epic and legendary prizes get a firework and an announcement in chat and Discord.
 
 | Animation | What players see |
 |---|---|
@@ -1427,6 +1469,7 @@ Every setting below is in the `cases` section of `config.yml` (the default for a
 | `animation` | the opening animation, see the table above |
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   legendary:
     animation: quad
@@ -1479,13 +1522,14 @@ Or build the whole case in game, without opening the file — everything is save
 /ibcase template create vip-case donate                                                        # a copy of donate
 /ibcase template set vip-case name &d&lVIP case                                                # what players see
 /ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # icon, price, key, animation, particles...
-/ibcase template set vip-case animation default                                                # back to the value from config.yml
+/ibcase template set vip-case animation default                                                # back to the value from cases/cases-settings.yml
 /ibcase template info vip-case                                                                 # settings and numbered prizes
 /ibcase template removeitem vip-case 3                                                         # remove prize #3 (admins also see numbers in the case menu)
 /ibcase template delete vip-case                                                               # delete (only when it stands on no block)
 ```
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   vip-case:                      # id: letters, digits, - and _
     name: "&d&lVIP case"
@@ -1549,6 +1593,7 @@ Check:
 **The same in the file** `cases/cases-templates.yml`. The commands write exactly this, and you can edit it by hand, then `/ibe reload`:
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   donate:
     maps:
@@ -1781,6 +1826,7 @@ Take the item in your hand and type:
 `limits` (how many lots at once) and `tax` (%) are ladders of permissions. Any permissions and groups work, not only the stock ones: a player with several gets the **biggest** limit and the **smallest** tax; `default` is for everyone else.
 
 ```yaml
+# plugins/IBEconomy/shops/auction.yml
 auction:
   limits:
     default: 5
@@ -1841,7 +1887,7 @@ Permissions: `ibeconomy.auction` (everyone) — `/ah` and `/ibmail`; `ibeconomy.
 > [!TIP]
 > **Easier with the mouse (1.5.7):** `/ibe editor` → "Quests, jobs, rewards" → Quests. [Step by step](#editor-rewards).
 
-`/quests` (also `/tasks`) — every day a player gets `daily-count` (3) quests and every week `weekly-count` (2) from the pool in `config.yml`. Each player has his own set; it stays the same for the whole day or week. A finished quest pays at once: money on the map where it was done, commands and season pass XP.
+`/quests` (also `/tasks`) — every day a player gets `daily-count` (3) quests and every week `weekly-count` (2) from the pool in `game/quests.yml`. Each player has his own set; it stays the same for the whole day or week. A finished quest pays at once: money on the map where it was done, commands and season pass XP.
 
 | Type | Counts | `filter` |
 |---|---|---|
@@ -1856,6 +1902,7 @@ Permissions: `ibeconomy.auction` (everyone) — `/ah` and `/ibmail`; `ibeconomy.
 | `chop` · `auction-lot` · `helper` · `job-join` · `clan-join` · `privat-place` · `shop-buy` · `kit` · `menu` · `bank` · `pay` · `order` · `realty` · `map-visit` (1.5.7) | [What to do](#newbie-path) | — |
 
 ```yaml
+# plugins/IBEconomy/game/quests.yml
 quests:
   daily-count: 3
   weekly-count: 2
@@ -1904,6 +1951,7 @@ quests:
 4. Each reward is taken once a season. When a new season starts, XP and taken rewards start over.
 
 ```yaml
+# plugins/IBEconomy/game/pass.yml
 pass:
   reset: monthly
   xp-per-level: 100
@@ -1945,7 +1993,7 @@ Permissions: `ibeconomy.pass` (everyone), `ibeconomy.pass.admin` (op).
 <a id="economy-events"></a>
 ## 21. Economy events
 
-Events by schedule: on given days and hours multipliers work. The start and the end are announced in chat. The examples in `config.yml` are off — turn on the ones you need.
+Events by schedule: on given days and hours multipliers work. The start and the end are announced in chat. The examples in `economy/economy-events.yml` are off — turn on the ones you need.
 
 | Setting of an event | What it does |
 |---|---|
@@ -1959,6 +2007,7 @@ Events by schedule: on given days and hours multipliers work. The start and the 
 | `maps` | only these maps; empty — all |
 
 ```yaml
+# plugins/IBEconomy/economy/economy-events.yml
 economy-events:
   list:
     double-weekend:
@@ -2031,8 +2080,9 @@ Example: a moderator who may only give money and see the history (LuckPerms):
 ```
 He sees **Admin**, and in it only Give / Take / Set balance and Player history. To test it yourself, remove op (`deop <name>` in the console) and give yourself the permissions. A button's permission is changed in `menu.admin.buttons.<button>.permission`.
 
-**Your own buttons** — in `config.yml` → `menu.buttons` (and `menu.admin.buttons`):
+**Your own buttons** — in `interface/menu.yml` → `menu.buttons` (and `menu.admin.buttons`):
 ```yaml
+# plugins/IBEconomy/interface/menu.yml
 menu:
   buttons:
     spawn:
@@ -2246,7 +2296,7 @@ Types: `has permission`, `has money` (`amount`, `currency`), `has item` (`materi
 ```
 Left click — buy 1, shift+left — buy a stack (`stack`, 64 by default), right click — sell 1, shift+right — sell a stack, middle click — sell **all** of it from the inventory. `buy: 0` — not sold, `sell: 0` — not bought. Money is the money of the player's map (per-map currencies) or the shared balance (rubies). Named or enchanted items are not bought.
 
-**Floating prices** (`custom-menus.dynamic-prices.enabled: true` in config.yml): every `step` (64) items bought raise the price by `change-percent` (5 %), up to `max-percent` (200 %); every 64 sold lower it, down to `min-percent` (50 %). Every hour the price returns towards normal by `recover-percent-per-hour` (10 %). The lore shows "▲ Price +10% (in demand)". `per-map: true` — every map has its own price.
+**Floating prices** (`custom-menus.dynamic-prices.enabled: true` in interface/custom-menus.yml): every `step` (64) items bought raise the price by `change-percent` (5 %), up to `max-percent` (200 %); every 64 sold lower it, down to `min-percent` (50 %). Every hour the price returns towards normal by `recover-percent-per-hour` (10 %). The lore shows "▲ Price +10% (in demand)". `per-map: true` — every map has its own price.
 
 **Pages.** An icon with `page: 2` is on page 2, `page: 0` — on every page (back, close buttons). Paging buttons use the actions `[prev-page]` and `[next-page]`. `{page}` and `{pages}` go into the title. A ready example — `shop-example.yml`.
 
@@ -2389,6 +2439,7 @@ A player takes a job and earns money and job XP for normal play: chopping trees,
 - Every level adds **+5 %** pay (`level-bonus-percent`): at level 11 a miner earns 50 % more.
 - Level rewards are commands:
 ```yaml
+# plugins/IBEconomy/game/jobs.yml
 jobs:
   list:
     miner:
@@ -2437,6 +2488,7 @@ A booster is "earnings ×2 for 30 minutes". It works on mob/ore money, `/sell` a
 
 **Your own booster** — in `boosters.list`:
 ```yaml
+# plugins/IBEconomy/game/boosters.yml
 boosters:
   list:
     x5-global:
@@ -2479,7 +2531,7 @@ Armour stands with the skins of the richest players and a label: place, name, am
 
 Examples: `/ibstatue podium rich rubies` — the rubies top; `/ibstatue podium anarchy dollars anarchy` — the anarchy dollars top even when the statues stand in the hub; `/ibstatue podium heads - - head` — big heads instead of stands.
 
-**Look** (`top-statues` in config.yml): `style: stand` (an armour stand with a sword) or `head` (a big head, `head-scale`), `armor: false` — no armour, `lines` — the label (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — each place's colour. Skins come from `heads.yml` — the plugin remembers a skin when the player joins, so offline servers show real faces too. An empty place shows a skull and "nobody yet".
+**Look** (`top-statues` in holograms/top-statues.yml): `style: stand` (an armour stand with a sword) or `head` (a big head, `head-scale`), `armor: false` — no armour, `lines` — the label (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — each place's colour. Skins come from `heads.yml` — the plugin remembers a skin when the player joins, so offline servers show real faces too. An empty place shows a skull and "nobody yet".
 
 **A statue in the hub.** On a map without its own money (`no-income-maps`, the hub) name whose top to show: `/ibstatue podium spawn dollars virus`. Without a map the command lists the maps.
 
@@ -2517,8 +2569,9 @@ IB Economy gives players a hotbar item that opens a menu — like the ItemJoin p
 - **Slot 9 is taken?** It goes to any free slot. No free slots — the player's things are not touched: only that player gets a message in the chat, and the item appears by itself once a slot is free (1.5.6).
 - Names and lore are in the player's language (`{t:key}`).
 
-This is how it looks in `config.yml` (the `menu-items` section is added by itself when you update to 1.4.5):
+This is how it looks in `interface/menu-items.yml` (the `menu-items` section is added by itself when you update to 1.4.5):
 ```yaml
+# plugins/IBEconomy/interface/menu-items.yml
 menu-items:
   enabled: true
   items:
@@ -2556,6 +2609,7 @@ menu-items:
 
 **Step 2. Your own item for every map.** An example for a server with a hub, survival and anarchy. Every item is its own block in `items:`; name the block (`hub`, `survival`...) however you like. The menus `survival` and `anarchy` are ready files in `menus/`.
 ```yaml
+# plugins/IBEconomy/interface/menu-items.yml
 menu-items:
   enabled: true
   items:
@@ -2678,7 +2732,7 @@ items:
     itemflags: inventory-modify, death-keep
 ```
 ```yaml
-# plugins/IBEconomy/config.yml (after)
+# plugins/IBEconomy/interface/menu-items.yml (after)
 menu-items:
   items:
     hub-star:
@@ -3053,7 +3107,7 @@ The background, padding, size and direction buttons work the same as in the holo
 > - the quickest: type `/ibmine wand`;
 > - or with the mouse: `/ibe editor` → "Mines and sawmills" or "Realty" → "Get the plugin's golden axe".
 >
-> It is named "Marking axe · IB Economy". An ordinary wooden or golden axe from a chest does nothing: only this one marks corners. **Left click** a block — corner 1, **right click** — corner 2. A WorldEdit selection works as well. Who may take it: operators, or give the permission `ibeconomy.mine.admin` for the command and `ibeconomy.admin` for the editor. Another look for the axe — `mines.wand-item` in `config.yml`.
+> It is named "Marking axe · IB Economy". An ordinary wooden or golden axe from a chest does nothing: only this one marks corners. **Left click** a block — corner 1, **right click** — corner 2. A WorldEdit selection works as well. Who may take it: operators, or give the permission `ibeconomy.mine.admin` for the command and `ibeconomy.admin` for the editor. Another look for the axe — `mines.wand-item` in `game/mines-settings.yml`.
 
 1. `/ibe editor` → Get [the plugin's golden axe](#golden-axe): the command `/ibmine wand`, or here "Mines and sawmills" → "Get the plugin's golden axe". Left click a block marks one corner, right click the opposite one. The two corners are a box: everything between them becomes the mine.
 2. Once both corners are marked, the chat asks what goes here: press [Mine or sawmill]. The same window is in the editor: "New mine".
@@ -3063,7 +3117,7 @@ The background, padding, size and direction buttons work the same as in the holo
 6. The list shows every mine and sawmill, how many blocks away it is and how much is left. The "Show" button leaves only mines or only sawmills. Click one to open its card.
 7. The teleport puts you on solid ground 2 blocks beside it, facing it.
 
-**The hub or spawn is protected with WorldGuard?** Nothing to set up by hand. A mine placed inside another region opens only itself: players can break blocks in the mine, but not place them, and everything around stays protected. The plugin makes its own region `ibe-mine-<name>` with a priority above the one around. A mine that already stood there and did not work: open its card and turn on "Works inside a claim". A sawmill works in any claim by itself. Don't want it: `mines.open-in-regions: false` in `config.yml`.
+**The hub or spawn is protected with WorldGuard?** Nothing to set up by hand. A mine placed inside another region opens only itself: players can break blocks in the mine, but not place them, and everything around stays protected. The plugin makes its own region `ibe-mine-<name>` with a priority above the one around. A mine that already stood there and did not work: open its card and turn on "Works inside a claim". A sawmill works in any claim by itself. Don't want it: `mines.open-in-regions: false` in `game/mines-settings.yml`.
 
 | Button | What it does |
 |---|---|
@@ -3091,7 +3145,7 @@ The background, padding, size and direction buttons work the same as in the holo
 7. Press the green block to create. Players see the house in `/realty` at once and buy it there.
 8. To change it later: `/ibe editor` → "Realty" → the house. Players see the old price until you press "Save".
 
-- **"For sale" on every side.** A new house gets four labels by itself: in the middle of each side, facing out, at the height of the second block, with the name and the price. If a neighbour's wall is in the way, the label moves aside. A player's click buys or rents, an admin's Shift+right click opens the card. While the house is taken, there are no labels. One house: "Labels on the sides" in its card; all at once: the sign on top of the list. Houses listed before 1.5.6 get no labels until you turn them on. Sides, height and look: `config.yml` → `realty.label`, the template `house` in `holograms-templates.yml`.
+- **"For sale" on every side.** A new house gets four labels by itself: in the middle of each side, facing out, at the height of the second block, with the name and the price. If a neighbour's wall is in the way, the label moves aside. A player's click buys or rents, an admin's Shift+right click opens the card. While the house is taken, there are no labels. One house: "Labels on the sides" in its card; all at once: the sign on top of the list. Houses listed before 1.5.6 get no labels until you turn them on. Sides, height and look: `land/realty.yml` → `realty.label`, the template `house` in `holograms-templates.yml`.
 - **Inside another claim** (the hub, a town, someone's private). With priority 0 it is not placed there: the window shows which region is in the way and what number is enough. Raise "Priority" and it stands right inside. One click is 5, with Shift 1.
 - **Flats in a building.** The building can stay a plain protected region with priority 25, it doesn't have to be for sale. Mark one flat from floor to ceiling, set the priority to 30 and create it, then the next one: the price, the currency and the priority stay. The buyer builds only in his flat.
 - **Someone has bought it.** The price of a house bought for good no longer changes. "Take back from" makes it free again; the money is not returned by itself.
@@ -3456,6 +3510,7 @@ B 500 : S 400
 Shops placed before the update join the list when someone clicks their sign for the first time. Teleporting to a shop is off by default, because on PvP maps it would be an escape route:
 
 ```yaml
+# plugins/IBEconomy/shops/player-shops.yml
 player-shops:
   teleport:
     enabled: true
@@ -3487,6 +3542,7 @@ Give players `ibeconomy.findshop.teleport` as well. The plugin looks for a safe 
 **The daily limit is hard.** All chests and the wand of a player share it, and there is no "unlimited" on purpose: otherwise an iron farm running overnight would ruin the economy. Items above the limit simply stay in the chest until tomorrow.
 
 ```yaml
+# plugins/IBEconomy/shops/sell-chests.yml
 sell-chests:
   daily-limit:
     default: 10000
@@ -3512,6 +3568,7 @@ sell-chests:
 Take money for commands of **any plugin**: `/home`, `/rtp`, `/fly`, `/repair`... About 60 popular commands are already listed with a price of 0 — that is, free. Set a sum and the command becomes paid.
 
 ```yaml
+# plugins/IBEconomy/economy/command-costs.yml
 command-costs:
   confirm-from: 1000
   commands:
@@ -3538,6 +3595,7 @@ Players see the list with `/cmdprices`. The easiest way to change prices is [the
 Players vote for your server on server lists and get gifts. You need **Votifier** or **NuVotifier** — it receives votes from the sites. Install it, enter its key and port on the site, and IB Economy connects by itself.
 
 ```yaml
+# plugins/IBEconomy/game/votes.yml
 votes:
   money: 250
   commands: ["ibcase givekey %player% common 1"]
@@ -3561,6 +3619,7 @@ votes:
 On an old server money piles up and prices grow. The auto-balance looks once a day how fast the money supply grows, and slightly changes **income**: `/sell` prices, jobs, money for mobs and ore. It never touches players' balances.
 
 ```yaml
+# plugins/IBEconomy/economy/auto-balance.yml
 auto-balance:
   enabled: true
   report-only: true
@@ -3580,6 +3639,7 @@ Start with `report-only: true`: for a few days you only get a report (`/autobala
 Duplicated diamonds kill an economy in a day. Every two minutes the plugin counts valuables: inventory, ender chest, shulker boxes and bundles inside them. If a player has gained more than could come from the ground, chests, the auction, traders and shops, the staff sees an alert with coordinates.
 
 ```yaml
+# plugins/IBEconomy/admin/dupe-watch.yml
 dupe-watch:
   interval-minutes: 2
   items:
@@ -3693,6 +3753,7 @@ collections:
 "Hand in 5000 iron in 24 hours": the whole map works together and the reward is split by contribution. Example: the reward is 30000, Alex brought 3000 iron and Steve 2000 — Alex gets 18000, Steve 12000. Those with at least 5% also get the bonus, a case key.
 
 ```yaml
+# plugins/IBEconomy/game/contracts-settings.yml
 contracts:
   iron:
     item: IRON_INGOT
@@ -3871,6 +3932,7 @@ Put their folder into `plugins/` (the plugin itself may be removed) and run the 
 **Off by default. It resets balances, not worlds or items.** It is the same wipe as `/ibe reset`: a backup, the season saved to the hall of fame (the hologram of past seasons keeps working), the reset, and only then the prizes for the best.
 
 ```yaml
+# plugins/IBEconomy/admin/wipe-schedule.yml
 wipe-schedule:
   enabled: true
   when: "monthly 1 18:00"
@@ -3950,7 +4012,7 @@ The full lists of the plugin in one place.
 | `/bank [deposit\|withdraw <amount\|all>\|upgrade\|info]` | | Bank; without arguments opens the menu | `ibeconomy.bank` |
 | `/exchange <from> <to> <amount> [map]` | `convert` | Exchange currencies | `ibeconomy.exchange` |
 | `/payrequest <player> <amount> [currency]` | `requestmoney` | Ask a player to pay (clickable Pay / Decline) | `ibeconomy.payrequest` |
-| `/history [currency] [page]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
+| `/history [currency] [page] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Shared accounts: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Command of an extra currency (set in its file) | `ibeconomy.balance` |
 | `/withdraw <amount> [currency] <player>` | | Personal banknote: only that player can cash it | `ibeconomy.banknote.personal` |
@@ -4367,6 +4429,7 @@ Not counted: the same victim again within 30 minutes, players on one IP, time sp
 For the day (at midnight), the week (Sunday to Monday night) and at the end of a map's wipe: both scheduled and by `/ibe reset`. The first three places win; the board hologram shows the first-place prize and follows the config.
 
 ```yaml
+# plugins/IBEconomy/holograms/top-rewards.yml
 top-rewards:
   activity:
     enabled: true
@@ -4670,7 +4733,7 @@ A map's wipe (`/ibe reset` or by schedule) empties the clan bank, storage and ho
 <a id="clan-153"></a>
 ### Base, tasks, wars and alliances (1.5.3)
 
-Everything below opens from `/clan`, the second row of buttons. Each part has its own switch: `/ibe editor` → Features → "Clans: …", or `clan-system.<part>.enabled` in `config.yml`. Prices and times are in `clans/clans.yml`.
+Everything below opens from `/clan`, the second row of buttons. Each part has its own switch: `/ibe editor` → Features → "Clans: …", or `clan-system.<part>.enabled` in `clans/clan-system.yml`. Prices and times are in `clans/clans.yml`.
 
 <p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="Clan menu, roles, weekly tasks and boosters" width="800"></a><br><sub>Clan menu, roles, weekly tasks and boosters</sub></p>
 
@@ -4695,9 +4758,10 @@ On 1.21.6+ (server and client) amounts and names are typed in a Minecraft window
 | **A window opens for** | create and rename a clan (name and tag at once), description, role name and daily limit, deposit, withdraw, fee, percent, rubies, salary, bonus, war stake |
 | **Always a chest, whatever is set** | the clan menu, storage, tags, role permissions, base, tasks, boosters, tops, choosing a player or a clan |
 
-On older versions, on Bedrock and with an old client everything works as before: a chest and the chat. To type in chat everywhere, set this in `config.yml`, then `/ibe reload`:
+On older versions, on Bedrock and with an old client everything works as before: a chest and the chat. To type in chat everywhere, set this in `interface/menu.yml`, then `/ibe reload`:
 
 ```yaml
+# plugins/IBEconomy/interface/menu.yml
 menu:
   clan-dialogs: false
 ```
@@ -5995,7 +6059,7 @@ Some buttons run a command of another plugin: `/rtp`, `/warp pvp`, `/warp mine`,
 **Auction and donation market.** Both buttons are in the Anarchy menu. On Survival the donation market (players sell to each other for rubies) is off: there people earn everything themselves. An updated server gets this too if its list was the stock `[hub]`; a list with your own maps stays, we recommend adding `survival` yourself. A map where it is off has no market button in the auction either. To turn it on or off on a map — the map's name in `config.yml`:
 
 ```yaml
-# plugins/IBEconomy/config.yml
+# plugins/IBEconomy/shops/donation-market.yml
 donation-market:
   disabled-maps: [hub, survival]
 ```
@@ -6169,7 +6233,7 @@ A tree is cut with five axe hits, falls and grows back at once. Only the player 
 
 `/buyer` opens the buyer. "Put the items in" is a window like a chest: move items into any cell, the green button in the middle shows the sum and how many items are refused. Press it — the money comes. Everything that was not sold returns: when the window is closed, on death, on leaving, on a server stop.
 
-Prices and the daily limit are the same as for `/sell`: `shops/prices.yml` and `sell.daily-limit` in `config.yml`. A left click on a category shows its price list, a right click raises the prices: every level gives +3 %, up to 10 levels, separately on every map.
+Prices and the daily limit are the same as for `/sell`: `shops/prices.yml` and `sell.daily-limit` in `shops/sell.yml`. A left click on a category shows its price list, a right click raises the prices: every level gives +3 %, up to 10 levels, separately on every map.
 
 `upgrades.owner: clan` makes the upgrade common for the whole clan. Don't raise the percent much: the shop sells five times dearer than the buyer pays, and boosters add to it.
 

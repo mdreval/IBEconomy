@@ -140,11 +140,13 @@ final class YamlCards {
     YamlConfiguration yaml(String name) {
         File file = this.plugin.file(name);
         Cached now = this.cache.get(file.getPath());
-        if (now != null && now.stamp() == file.lastModified() && now.size() == file.length()) {
+        if (now != null && now.stamp() == com.igrobar.ibeconomy.config.ConfigFiles.stamp(file) && now.size() == com.igrobar.ibeconomy.config.ConfigFiles.size(file)) {
             return now.yaml();
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        this.cache.put(file.getPath(), new Cached(file.lastModified(), file.length(), yaml));
+        long stamp = com.igrobar.ibeconomy.config.ConfigFiles.stamp(file);
+        long size = com.igrobar.ibeconomy.config.ConfigFiles.size(file);
+        YamlConfiguration yaml = com.igrobar.ibeconomy.config.ConfigFiles.whole(file) ? com.igrobar.ibeconomy.config.ConfigFiles.load(file) : YamlConfiguration.loadConfiguration(file);
+        this.cache.put(file.getPath(), new Cached(stamp, size, yaml));
         return yaml;
     }
 

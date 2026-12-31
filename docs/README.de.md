@@ -31,6 +31,7 @@ Jede Funktion hat ihr eigenes `enabled: true/false` in `config.yml`. Klicke auf 
 
 | Kapitel | Inhalt |
 |---|---|
+| **[Neu in 1.6.1: Einstellungen in eigenen Dateien](GUIDE.de.md#settings-files)** | [Was wo liegt](GUIDE.de.md#settings-files) · [Jeder Abschnitt und seine Datei](CONFIG.de.md#config-files) |
 | **[Neu in 1.6.0: womit man anfängt](GUIDE.de.md#v160)** | [Zuerst die Karten markieren](GUIDE.de.md#work-maps) · [PvP-Arenen](GUIDE.de.md#pvp-arena) · [Duelle um einen Einsatz](GUIDE.de.md#duels) · [Kampfmodus](GUIDE.de.md#combat-mode) · [Ereignisse: Airdrop](GUIDE.de.md#airdrop) · [Ereignisse: geheimer Händler](GUIDE.de.md#secret-trader) · [Ereignisse: Wettbewerbe](GUIDE.de.md#contests) · [Ereignisse: Boss](GUIDE.de.md#boss) · [Kurier](GUIDE.de.md#courier) · [Volle Sicherung](GUIDE.de.md#full-backup) · [Editor, Seite 2](GUIDE.de.md#editor-page-2) · [1.6.0: Befehle, Rechte, Platzhalter, Hologramme und Dorfbewohner](GUIDE.de.md#v160-lists) |
 | **[Neu in 1.5.8: Items zwischen Anarchys umziehen](GUIDE.de.md#item-transfer)** | [Items zwischen Anarchys umziehen](GUIDE.de.md#item-transfer) · [Beispiel: 4 Anarchys von Anfang bis Ende](GUIDE.de.md#item-transfer-example) · [Die goldene Axt des Plugins: so bekommst du sie](GUIDE.de.md#golden-axe) · [Menüknöpfe mit fertigem Namen und Symbol](GUIDE.de.md#menu-buttons) |
 | **[Neu in 1.5.7: alles mit der Maus und der Weg für Neue](GUIDE.de.md#editor-menus)** | [Menüs und die Uhr in Slot 9 mit der Maus](GUIDE.de.md#editor-menus) · [Fenster statt Befehle](GUIDE.de.md#windows) · [Spendenshop und Shop für Schutzblöcke mit der Maus](GUIDE.de.md#editor-shops) · [Aufgaben, Jobs, Ränge und Preise mit der Maus](GUIDE.de.md#editor-rewards) · [Weg für Neue](GUIDE.de.md#newbie-path) · [Mehrere gleiche Hubs: eine Karte kopieren](GUIDE.de.md#editor-copy) · [Einstellungen durchsuchen](GUIDE.de.md#editor-search) · [Größe von Haus, Mine oder Sägewerk ändern](GUIDE.de.md#editor-resize) |
@@ -211,7 +212,7 @@ Ist ein anderes Economy-Plugin installiert (CMI, EssentialsX, EasyEco...), lies 
 | `/bank [deposit\|withdraw <Betrag\|all>\|upgrade\|info]` | | Bank; ohne Argumente öffnet sich das Menü | `ibeconomy.bank` |
 | `/exchange <von> <nach> <Betrag> [Karte]` | `convert` | Währungen tauschen | `ibeconomy.exchange` |
 | `/payrequest <Spieler> <Betrag> [Währung]` | `requestmoney` | Um Zahlung bitten (klickbar: Zahlen / Ablehnen) | `ibeconomy.payrequest` |
-| `/history [Währung] [Seite]` | `transactions` | Eigener Verlauf im Menü | `ibeconomy.history` |
+| `/history [Währung] [Seite] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Eigener Verlauf im Menü | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Gemeinschaftskonten: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Befehl einer Zusatzwährung (in ihrer Datei festgelegt) | `ibeconomy.balance` |
 | `/withdraw <Betrag> [Währung] <Spieler>` | | Persönlicher Scheck: nur dieser Spieler kann ihn einlösen | `ibeconomy.banknote.personal` |

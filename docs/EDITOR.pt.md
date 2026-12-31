@@ -467,7 +467,7 @@ Arquivo: `plugins/IBEconomy/events/courier.yml`
 <a id="pass"></a>
 ## Passe de temporada
 
-Arquivo: `plugins/IBEconomy/config.yml` → `pass.levels`
+Arquivo: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 É uma lista: um clique em uma entrada abre a ficha dela, «Adicionar» cria uma nova.
 
@@ -504,7 +504,7 @@ Na entrada do arquivo, por exemplo `1`:
 <a id="events"></a>
 ## Eventos econômicos
 
-Arquivo: `plugins/IBEconomy/config.yml` → `economy-events.list`
+Arquivo: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 É uma lista: um clique em uma entrada abre a ficha dela, «Adicionar» cria uma nova.
 
@@ -606,7 +606,7 @@ Arquivo: `plugins/IBEconomy/game/stickers.yml` → `packs.heroes.own`
 <a id="boosters"></a>
 ## Boosters
 
-Arquivo: `plugins/IBEconomy/config.yml` → `boosters.list`
+Arquivo: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 É uma lista: um clique em uma entrada abre a ficha dela, «Adicionar» cria uma nova.
 
@@ -792,7 +792,7 @@ Arquivo: `plugins/IBEconomy/shops/storage.yml` → `pages`
 <a id="casino"></a>
 ## Cassino
 
-Arquivo: `plugins/IBEconomy/config.yml` → `casino`
+Arquivo: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **A ficha de uma entrada**
 
@@ -840,7 +840,7 @@ Na entrada do arquivo, por exemplo `enabled`:
 <a id="slots"></a>
 ## Cassino → Caça-níqueis: símbolos
 
-Arquivo: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+Arquivo: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 É uma lista: um clique em uma entrada abre a ficha dela, «Adicionar» cria uma nova.
 

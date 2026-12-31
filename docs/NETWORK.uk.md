@@ -177,6 +177,7 @@ world-groups:
 | решта в `pvp/`, тека `events/` | Можна, але потім перевірте «Де працює» на кожному сервері |
 | `holograms/`, `cases/`, `game/mines/` | Ні: голограми, кейси й шахти стоять у світі свого сервера |
 | `data/`, `data.db` | **Ніколи не копіюйте** |
+| `economy/`, `land/`, `interface/`, `shops/sell.yml` та інші файли розділів ([список](CONFIG.uk.md#config-files)) | Так, правила однакові на всіх серверах. `admin/web-panel.yml`: двом серверам на одній машині потрібні різні порти |
 | `config.yml` | Можна, але потім виправте `server-name` і `world-groups` |
 
 <a id="check"></a>

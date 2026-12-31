@@ -1,13 +1,13 @@
 # ============================================================================
 #  IB Economy — лоты живого аукциона / live auction lots  (/bid)
 #
-#  Сервер сам выбирает карту и лот. Настройки (как часто, шаг ставки) — auction.live в config.yml. После правки: /ibe reload.
+#  Сервер сам выбирает карту и лот. Настройки (как часто, шаг ставки) — auction.live в shops/auction.yml. После правки: /ibe reload.
 #    items: ["DIAMOND:16"] — вещи победителю;  commands — команды консоли (%player%, %map%): ключ, привилегия…
 #    name — название в чате (пусто — из предметов);  icon — значок в меню;  start — первая ставка
 #    weight — как часто выпадает (больше — чаще, 0 — только вручную);  maps — на каких картах (пусто — на любой, кроме хаба)
 #  Вручную: /bid start <лот|random> [карта], остановить: /bid stop (ставка вернётся).
 #
-#  The server picks the map and the lot itself. Settings (how often, the step) — auction.live in config.yml. After editing: /ibe reload.
+#  The server picks the map and the lot itself. Settings (how often, the step) — auction.live in shops/auction.yml. After editing: /ibe reload.
 #    items: ["DIAMOND:16"] — items for the winner;  commands — console commands (%player%, %map%): a key, a rank…
 #    name — the name in chat (empty — from the items);  icon — the menu icon;  start — the first bid
 #    weight — how often it comes up (more — more often, 0 — by hand only);  maps — on which maps (empty — any but the hub)

@@ -83,7 +83,7 @@ public final class Undo extends Feature {
                 this.send(sender, "undo-unsupported", "%type%", tx.type());
                 return;
             }
-            this.send(sender, "undo-done", "%id%", String.valueOf(id), "%amount%", currency.format(tx.amount()));
+            this.send(sender, "undo-tx-done", "%id%", String.valueOf(id), "%amount%", currency.format(tx.amount()));
             this.plugin.audit(actor + " reverted operation #" + id + " (" + tx.type() + " " + tx.amount().toPlainString() + " " + tx.currency() + ")");
         } catch (SQLException exception) {
             this.send(sender, "error", "%error%", exception.getMessage());

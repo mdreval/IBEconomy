@@ -177,6 +177,7 @@ Bir sunucuyu ayarlayın, sonra diğerlerine kopyalayın:
 | `pvp/` içindeki diğerleri, `events/` klasörü | Olur, ama sonra her sunucuda «Nerede çalışır» bölümünü kontrol edin |
 | `holograms/`, `cases/`, `game/mines/` | Hayır: hologramlar, kasalar ve madenler kendi sunucusunun dünyasındadır |
 | `data/`, `data.db` | **Asla kopyalamayın** |
+| `economy/`, `land/`, `interface/`, `shops/sell.yml` ve diğer bölüm dosyaları ([liste](CONFIG.tr.md#config-files)) | Evet, kurallar tüm sunucularda aynı olur. `admin/web-panel.yml`: aynı makinedeki iki sunucuya farklı portlar gerekir |
 | `config.yml` | Olur, sonra `server-name` ve `world-groups` değerlerini düzeltin |
 
 <a id="check"></a>

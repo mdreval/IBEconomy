@@ -33,7 +33,12 @@ public final class ConfigUpgrade {
         write(path, text);
     }
 
+    /** 1.6.1: config.yml плагина раскладывается по файлам. / The plugin's config.yml is split into its files. */
     public static void write(java.nio.file.Path path, String text) throws IOException {
+        ConfigFiles.write(path.toFile(), text);
+    }
+
+    static void writeRaw(java.nio.file.Path path, String text) throws IOException {
         java.nio.file.Path temp = path.resolveSibling(path.getFileName() + ".tmp");
         Files.writeString(temp, text, StandardCharsets.UTF_8);
         try {

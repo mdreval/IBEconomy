@@ -467,7 +467,7 @@ Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `prizes
 <a id="pass"></a>
 ## 赛季通行证
 
-文件: `plugins/IBEconomy/config.yml` → `pass.levels`
+文件: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 这是列表：点击条目打开它的卡片，“添加”会新建一个。
 
@@ -504,7 +504,7 @@ Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `prizes
 <a id="events"></a>
 ## 经济活动
 
-文件: `plugins/IBEconomy/config.yml` → `economy-events.list`
+文件: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 这是列表：点击条目打开它的卡片，“添加”会新建一个。
 
@@ -606,7 +606,7 @@ Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `prizes
 <a id="boosters"></a>
 ## 加成
 
-文件: `plugins/IBEconomy/config.yml` → `boosters.list`
+文件: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 这是列表：点击条目打开它的卡片，“添加”会新建一个。
 
@@ -792,7 +792,7 @@ Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `prizes
 <a id="casino"></a>
 ## 赌场
 
-文件: `plugins/IBEconomy/config.yml` → `casino`
+文件: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **单个条目的卡片**
 
@@ -840,7 +840,7 @@ Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `prizes
 <a id="slots"></a>
 ## 赌场 → 老虎机：图案
 
-文件: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+文件: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 这是列表：点击条目打开它的卡片，“添加”会新建一个。
 

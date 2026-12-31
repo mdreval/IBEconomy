@@ -41,7 +41,7 @@
 <a id="before-you-start"></a>
 ## 开始之前
 
-- 设置在 `plugins/IBEconomy/config.yml` 中。用任意文本编辑器（Notepad++、VS Code）打开，以 UTF-8 保存。
+- 通用设置和所有功能的开关在 `plugins/IBEconomy/config.yml`。大型功能的设置在各自的文件里：[列表](#config-files)。用任意文本编辑器（Notepad++、VS Code）打开，并以 UTF-8 保存。
 - 修改后输入 `/ibe reload`（或重启服务器）。网络设置和命令名称需要重启。
 - **YAML 规则。** 只用空格缩进，不要用 Tab；保持与相邻行相同的缩进。含特殊字符的文本要加引号：`name: "&6硬币"`。列表写成 `[a, b, c]` 或每行一个 `- 项目`。`{}` 和 `[]` 表示"空"。
 - **地图。** 很多设置接受地图。可以写组名（`survival_group`）、简称（`survival`）或该地图的任意世界。
@@ -50,14 +50,14 @@
 - **任何功能都可以关闭**：在其部分中写 `enabled: false`。
 - **更新会自动修复文件。** 如果误删了整个部分，下次启动时它会以默认值回到文件末尾。删除的领地地图、方块种类、效果和自己的货币不会回来——这是你的决定。
 - 顶部的 `config-version` 是文件版本。不要修改：插件用它进行一次性更新（例如只添加一次新设置）。
-- 搞乱了？删除 `config.yml` 并重启：会生成一个包含全部默认值和注释的新文件。
+- 想把某个部分恢复默认？删除它的文件（例如 `economy/bank.yml`）并重启：会生成带默认值和注释的新文件。如果 `config.yml` 本身丢失，插件会从 `backups/config/` 中最近的完好副本恢复它。
 
 <a id="files-of-the-plugin"></a>
 ## 插件的文件
 
 | 文件 | 说明 |
 |---|---|
-| `config.yml` | 全部设置（本指南）。 |
+| `config.yml` | 通用设置、小功能、所有功能的开关。 |
 | `currencies/*.yml` | 每种货币一个文件：`dollars.yml`、`rubies.yml`。见[货币文件](#currency-files)。 |
 | `lang/*.yml` | 10 种语言的全部消息。任何文本都可修改；缺失的行在启动时补上。 |
 | `shops/prices.yml` | `/sell` 和 `[SellAll]` 告示牌的价格。 |
@@ -71,6 +71,61 @@
 | `events/*.yml`, `pvp/*.yml` | 1.6.0 新功能：从哪里开始. [→](GUIDE.zh.md#v160) |
 | `web-token.txt` | 网页面板的登录令牌。 |
 | `admin-actions.log` | 管理员操作、冻结和小号警报的日志。 |
+
+<a id="config-files"></a>
+### 每个部分在哪里
+
+在本参考中，设置连同所在部分一起书写：`bank.afk-minutes` 就是 `bank` 部分里的 `afk-minutes` 一行。第一个词告诉您该打开哪个文件。部分的开关（例如 `bank.enabled`）在 `config.yml` 中。表中没有的部分也在 `config.yml` 中。
+
+| 部分 | 文件 | 说明 |
+|---|---|---|
+| `bank` | `economy/bank.yml` | 银行 |
+| `loans` | `economy/loans.yml` | 贷款 |
+| `term-deposits` | `economy/term-deposits.yml` | 定期存款 |
+| `treasury` | `economy/treasury.yml` | 服务器国库 |
+| `auto-balance` | `economy/auto-balance.yml` | 自动平衡 |
+| `economy-events` | `economy/economy-events.yml` | 经济活动 |
+| `map-transfer` | `economy/map-transfer.yml` | 地图间转账 |
+| `earnings` | `economy/earnings.yml` | 怪物和矿石收入 |
+| `command-costs` | `economy/command-costs.yml` | 付费命令 |
+| `subscriptions` | `economy/subscriptions.yml` | 定期付款 |
+| `auction` | `shops/auction.yml` | 拍卖行 |
+| `market` | `shops/market.yml` | 交易所 |
+| `donation-market` | `shops/donation-market.yml` | 赞助市场 |
+| `orders` | `shops/orders.yml` | 求购 |
+| `sell` | `shops/sell.yml` | 卖给服务器 |
+| `sell-chests` | `shops/sell-chests.yml` | 自动出售箱与魔杖 |
+| `signs` | `shops/signs.yml` | 商店告示牌 |
+| `player-shops` | `shops/player-shops.yml` | 商店展示与搜索 |
+| `donations` | `shops/donations.yml` | 网站充值 |
+| `traders` | `shops/traders-settings.yml` | 商人 |
+| `jobs` | `game/jobs.yml` | 职业 |
+| `quests` | `game/quests.yml` | 任务 |
+| `pass` | `game/pass.yml` | 赛季通行证 |
+| `daily` | `game/daily.yml` | 每日奖励 |
+| `playtime-rewards` | `game/playtime-rewards.yml` | 在线时长奖励 |
+| `boosters` | `game/boosters.yml` | 加成 |
+| `mines` | `game/mines-settings.yml` | 矿场 |
+| `casino` | `game/casino.yml` | 赌场 |
+| `contracts` | `game/contracts-settings.yml` | 服务器合同 |
+| `votes` | `game/votes.yml` | 投票奖励 |
+| `private-blocks` | `land/private-blocks.yml` | 领地方块 |
+| `realty` | `land/realty.yml` | 房产 |
+| `menu` | `interface/menu.yml` | 主菜单 |
+| `menu-items` | `interface/menu-items.yml` | 菜单物品 |
+| `custom-menus` | `interface/custom-menus.yml` | 自定义菜单 |
+| `holograms` | `holograms/holograms-settings.yml` | 全息图 |
+| `player-tops` | `holograms/player-tops.yml` | 击杀榜和时长榜 |
+| `top-statues` | `holograms/top-statues.yml` | 排行雕像 |
+| `top-rewards` | `holograms/top-rewards.yml` | 排行奖励 |
+| `public-top` | `holograms/public-top.yml` | 网页排行 |
+| `cases` | `cases/cases-settings.yml` | 宝箱 |
+| `clan-system` | `clans/clan-system.yml` | 公会 |
+| `web-panel` | `admin/web-panel.yml` | 网页面板 |
+| `dupe-watch` | `admin/dupe-watch.yml` | 刷物监控 |
+| `wipe-schedule` | `admin/wipe-schedule.yml` | 定时重置金钱 |
+| `join-message` | `admin/join-message.yml` | 进服问候 |
+| `commands` | `admin/commands.yml` | 命令名称 |
 
 <a id="basics"></a>
 ## 基础：语言、谁保管钱、地图、存储
@@ -158,6 +213,8 @@
 
 **银行** —— `/bank`：带利息的储蓄。银行里的钱不会被商店和 `/pay` 花掉。
 
+文件: `economy/bank.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `bank.enabled` | `true` | 开/关。 |
@@ -181,6 +238,8 @@
 
 <a id="service"></a>
 ## Discord、备份、管理菜单、共享账户、保护、网页面板
+
+文件: `admin/web-panel.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -211,6 +270,8 @@
 ## 国库与税收
 
 **国库** —— 税、手续费和损失不会消失，而是进入这里；奖金和贷款可以从中支付。`/treasury` —— 查看；管理员：`give`、`take`、`add`。
+
+文件: `economy/treasury.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -245,6 +306,8 @@
 
 **服务器贷款** —— `/loan take <金额>`、`/loan repay [金额|all]`。
 
+文件: `economy/loans.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `loans.enabled` | `true` | 开/关。 |
@@ -261,6 +324,8 @@
 | `loans.overdue.auto-collect` | `true` | 自动从余额扣还欠款。 |
 
 **定期存款** —— `/termdeposit open <方案> <金额>`：钱锁定若干天后连本带息返还；提前 `close <id>` —— 没有利息。
+
+文件: `economy/term-deposits.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -309,6 +374,8 @@
 
 **每日奖励** —— `/daily`。
 
+文件: `game/daily.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `daily.enabled` | `true` | 开/关。 |
@@ -347,6 +414,8 @@
 
 **卖给服务器** —— `/sell hand|all|<物品>`、`/worth [物品]`。价格在 `shops/prices.yml` 中。
 
+文件: `shops/sell.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `sell.enabled` | `true` | 开/关（`[SellAll]` 告示牌仍使用价格）。 |
@@ -373,6 +442,8 @@
 | `donation-shop.disabled-maps` | `[hub]` | 不打开 `shops.default` 的地图（地图自己的分区，如 `shops.hub`，仍然可用）。 |
 
 **订阅** —— 定期付款：领地税、VIP 费用，什么都行。`/subscriptions` —— 查看扣什么、何时扣。
+
+文件: `economy/subscriptions.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -405,6 +476,8 @@
 
 **公会银行** —— `/clanbank`，通过 PlaceholderAPI 与任何公会插件配合。
 
+文件: `clans/clan-system.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | 自带公会：开关，自带或其他插件（`auto`、`own`、`other`），其他公会插件列表，命令。其余公会设置在 `clans/clans.yml`。 [→](GUIDE.zh.md#clan-system) |
@@ -421,6 +494,8 @@
 
 <a id="bot-notifications-trade"></a>
 ## Discord 机器人、通知、限额、捐赠、付款菜单、交易
+
+文件: `shops/donations.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -461,6 +536,8 @@
 
 **告示牌。** 第 1 行是标签。`[Buy]` —— 从服务器购买，`[Sell]` —— 卖给服务器（由管理员创建）。箱子上的 `[Trade]` —— 玩家商店。`[SellAll]` —— 按 `shops/prices.yml` 价格卖出整个背包。第 2 行 —— 数量，第 3 行 —— 物品（`hand` —— 手中物品），第 4 行 —— 价格（`100`、`100 rubies`，`[Trade]` 写 `B 100 : S 60`）。
 
+文件: `shops/signs.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `signs.enabled` | `true` | 开/关。 |
@@ -469,6 +546,8 @@
 | `signs.colors.*` | `&1` | 标签颜色。 |
 
 **全息图** — 内置（TextDisplay，1.19.4+）。`/ibholo create [名称] <模板> [参数]`、`templates`、`set`、`text`、`move`、`delete`、`list`、`refresh`。模板、文字、颜色和动画在 `holograms/holograms-templates.yml` 中（文件内说明每个选项）；已放置的全息图在 `holograms/holograms.yml` 中。
+
+文件: `holograms/holograms-settings.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -487,6 +566,8 @@
 
 **公开排行榜** —— 给玩家看的网页：总榜、周榜、日榜。无需登录。
 
+文件: `holograms/public-top.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `public-top.enabled` | `true` | 开/关。 |
@@ -501,6 +582,8 @@
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | 数据刷新频率。 |
 
 **进服欢迎** —— 用方块画的头像，以及每张地图的钱、银行、排名、贷款、每日奖励和按钮。测试：`/ibe welcome [玩家]`。
+
+文件: `admin/join-message.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -535,6 +618,8 @@
 
 `commands` 用于重命名主要命令。每个都有 `enabled`、`name`、`aliases`；`enabled: false` —— 不注册该命令。需要重启。
 
+文件: `economy/bank.yml`
+
 | 命令 | 默认名称 | 默认别名 |
 |---|---|---|
 | `balance` | `balance` | `bal, money` |
@@ -555,6 +640,8 @@
 <a id="seasons-maps-realty"></a>
 ## 赛季、地图间转钱、区域商店
 
+文件: `economy/map-transfer.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `seasons.enabled` | `true` | 清空地图前（`/ibe reset`）把该地图的排行榜保存为赛季；`/halloffame <地图> [n]`。 |
@@ -571,6 +658,8 @@
 | `map-transfer.routes` | `[]` | 允许的路线：`- {from: anarchy, to: survival, fee-percent: 30}`；`*` —— 任意地图。没有路线 —— 不允许。 |
 
 **区域商店**（需要 WorldGuard 7）。先创建区域（`/rg define house1`），再 `/realty add house1 sale 50000` 或 `rent 5000 7`。
+
+文件: `land/realty.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -597,6 +686,8 @@
 
 **收入** —— 击杀怪物和挖矿得钱，每分钟结算一次。
 
+文件: `economy/earnings.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `earnings.enabled` | `true` | 开/关。 |
@@ -615,6 +706,8 @@
 | `earnings.ores.<方块>` | `DIAMOND_ORE: 15`…… | 每块矿石的钱。 |
 
 **矿场** —— 会自动重新填满矿石的区域。用 `/ibmine wand`（或 WorldEdit，或 `pos1`/`pos2`）选区，然后 `/ibmine create <名称> [方块|copy]`。
+
+文件: `game/mines-settings.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -680,6 +773,8 @@
 
 给某一时期最好的玩家发奖，每张地图单独计算。
 
+文件: `holograms/top-rewards.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `top-rewards.enabled` | `true` | 开/关。 |
@@ -698,6 +793,8 @@
 ## 方块领地
 
 玩家放下领地方块，周围就会出现一个 WorldGuard 区域（需要 WorldGuard 7）。每张地图在 `maps` 中有自己的设置。命令：`/privat`、`/phome`。
+
+文件: `land/private-blocks.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -732,6 +829,8 @@
 - 1.2.2 把 `height: 0` 的无政府种类一次性改成了立方体。之后数值由你决定。
 
 每张地图内的设置（无政府值 / 生存值）：
+
+文件: `land/private-blocks.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -795,12 +894,14 @@
 
 无需其他插件的自带商人：`/ibtrader create <id> [模板|生物]`。商人及商品保存在 `shops/traders.yml` —— 其中说明了每个商品设置（`buy`、`sell`、`amount`、`stock`、`restock-minutes`、`daily-limit`、`permission`、`commands`、`price-drop-percent`……）。模板位于 `shops/traders-templates.yml`：其中的名称和副标题是 `{t:trader-preset-farmer}` 这样的键，按服务器语言（`language`）显示，因此切换语言后商人会自动翻译。从 1.3.1 起，旧的 `shops/traders.yml` 会在启动时自动拆分：已放置的商人保留，自建和改过的模板移到 `shops/traders-templates.yml`，旧文件副本保存为 `shops/traders.yml.1.3.0.bak`。
 
+文件: `shops/traders-settings.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `traders.enabled` | `true` | 开/关。 |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | 管理员命令。 |
 | `traders.look-at-players` | `true` | 新商人会转向最近的玩家。 |
-| `traders.remote-permission` | `""` | **从菜单打开——所有人可用（1.5.4）。** 任何玩家都可用菜单按钮（`trader:ore-buyer`）打开商人，无需走到 NPC。只给特权？在 `config.yml` 写 `traders.remote-permission: "ibeconomy.trader.remote"`（单个商店：`ibeconomy.trader.remote.ore-buyer`）并授予该组。左键购买，右键出售。 |
+| `traders.remote-permission` | `""` | **从菜单打开——所有人可用（1.5.4）。** 任何玩家都可用菜单按钮（`trader:ore-buyer`）打开商人，无需走到 NPC。只给特权？在 `shops/traders-settings.yml` 写 `traders.remote-permission: "ibeconomy.trader.remote"`（单个商店：`ibeconomy.trader.remote.ore-buyer`）并授予该组。左键购买，右键出售。 |
 | `traders.animations` | `true` | 头顶动画名字。 |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | 名字动画（`none` — 静止）。 |
 | `traders.label-background` | `"#90101018"` | 名字背景（`#AARRGGBB`、`none`）。 |
@@ -814,6 +915,8 @@
 ## 箱子
 
 无需其他插件的自带箱子：`/ibcase create <id> <模板>` 把你看着的方块变成箱子。已放置的箱子保存在 `cases/cases.yml`；模板保存在 `cases/cases-templates.yml`：内容（`rewards`，含 `weight`、`rarity`、`item`、`money`、`rank` + `time`、`key`、`totem`、`xp`、`commands`）、价格（`price`、`currency`）、`key`、`free-every-hours`、`daily-limit`、`pity`，以及 `rarities`、`ranks`（带 `weight` 的 LuckPerms 组）和魔法 `totems` 部分。`{t:key}` 名称按服务器语言（`language`）显示。钥匙：`/ibcase givekey <玩家> <模板> [数量] [virtual|item]`。
+
+文件: `cases/cases-settings.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -875,6 +978,8 @@
 
 九种游戏和 `/casino` 菜单 —— [玩法说明](GUIDE.zh.md#casino)。默认关闭。`<游戏>` —— `coinflip`、`jackpot`、`rps`、`crash`、`roulette`、`mines`、`tower`、`slots`、`blackjack`。
 
+文件: `game/casino.yml`
+
 | 设置 | 默认 | 作用 |
 |---|---|---|
 | `casino.enabled` | `true` | 整个赌场的开关（博彩游戏）。 |
@@ -912,6 +1017,8 @@
 
 `/ah` 和 `/ibmail` — [使用说明](GUIDE.zh.md#auction)。每张地图都有自己的拍卖行。
 
+文件: `shops/auction.yml`
+
 | 设置 | 默认 | 作用 |
 |---|---|---|
 | `auction.enabled` | `true` | 开/关。 |
@@ -938,6 +1045,8 @@
 
 `/quests` — [使用说明](GUIDE.zh.md#quests)。
 
+文件: `game/quests.yml`
+
 | 设置 | 默认 | 作用 |
 |---|---|---|
 | `quests.enabled` | `true` | 开/关。 |
@@ -959,6 +1068,8 @@
 
 `/pass` — [使用说明](GUIDE.zh.md#season-pass)。
 
+文件: `game/pass.yml`
+
 | 设置 | 默认 | 作用 |
 |---|---|---|
 | `pass.enabled` | `true` | 开/关。 |
@@ -975,6 +1086,8 @@
 ## 经济活动
 
 [使用说明](GUIDE.zh.md#economy-events)。
+
+文件: `economy/economy-events.yml`
 
 | 设置 | 默认 | 作用 |
 |---|---|---|
@@ -997,6 +1110,8 @@
 ## 主菜单
 
 [效果](GUIDE.zh.md#main-menu).
+
+文件: `interface/menu.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -1026,6 +1141,8 @@
 
 [效果](GUIDE.zh.md#custom-menus).
 
+文件: `interface/custom-menus.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `custom-menus.enabled` | `true` | 开/关。 |
@@ -1042,6 +1159,8 @@
 ## 职业 (1.4.5)
 
 [效果](GUIDE.zh.md#jobs).
+
+文件: `game/jobs.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -1060,6 +1179,8 @@
 
 [效果](GUIDE.zh.md#boosters).
 
+文件: `game/boosters.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | 开关与命令。 |
@@ -1073,6 +1194,8 @@
 
 [效果](GUIDE.zh.md#top-statues).
 
+文件: `holograms/top-statues.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | 开关与命令。 |
@@ -1081,6 +1204,8 @@
 | `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | 文字高度、头颅大小、背景。 |
 | `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | 领奖台间距与高度。 |
 | `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | 名次颜色与文字行（{color} {place} {name} {amount} {currency} {map}）。 |
+
+文件: `game/daily.yml` · `shops/traders-settings.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -1092,6 +1217,8 @@
 ## 菜单物品 (1.4.5)
 
 [效果](GUIDE.zh.md#menu-items).
+
+文件: `interface/menu-items.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -1117,6 +1244,8 @@
 <a id="promotions"></a>
 ## 商店促销和 /sell 价格
 
+文件: `shops/sell.yml`
+
 | 设置 | 默认值 | 作用 |
 |---|---|---|
 | `sell.floating.per-map` | `true` | 每张地图有自己的 `/sell` 浮动价格：在无政府地图卖出的小麦只在无政府地图降价。`false` —— 所有地图同一价格。 |
@@ -1132,6 +1261,8 @@
 ## 1.5.0 新增：求购单、交易所、商店、自动出售箱、付费命令、投票
 
 [设置向导](GUIDE.zh.md#setup-wizard) · [游戏内编辑器](GUIDE.zh.md#editor) · [求购单](GUIDE.zh.md#orders) · [交易所与价格历史](GUIDE.zh.md#market) · [玩家商店：橱窗与搜索](GUIDE.zh.md#player-shops) · [自动出售箱与魔杖](GUIDE.zh.md#sell-chests) · [付费命令](GUIDE.zh.md#command-costs) · [投票奖励](GUIDE.zh.md#votes) · [自动平衡](GUIDE.zh.md#auto-balance) · [刷物品检测](GUIDE.zh.md#dupe-watch)
+
+文件: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -1174,6 +1305,8 @@
 ## 1.5.1 新增：成就、收藏、合同、现场拍卖、送礼、重置
 
 [成就](GUIDE.zh.md#achievements) · [收藏](GUIDE.zh.md#collections) · [服务器合同](GUIDE.zh.md#contracts) · [现场拍卖](GUIDE.zh.md#live-auction) · [我的统计](GUIDE.zh.md#my-stats) · [赞助商店送礼](GUIDE.zh.md#gifts) · [用鼠标编辑箱子](GUIDE.zh.md#case-editor) · [检查设置](GUIDE.zh.md#doctor) · [来自 ShopGUI+ 和 EconomyShopGUI 的商店](GUIDE.zh.md#shop-import) · [网站管理与 Discord 报告](GUIDE.zh.md#web-manage) · [定时重置金钱](GUIDE.zh.md#wipe-schedule) · [文件夹、全息图、占位符](GUIDE.zh.md#v151-files)
+
+文件: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml` · `game/contracts-settings.yml` · `admin/web-panel.yml` · `admin/wipe-schedule.yml` · `shops/donation-market.yml` · `holograms/player-tops.yml` · `holograms/top-rewards.yml` · `shops/traders-settings.yml`
 
 | 设置 | 默认值 | 作用 |
 |---|---|---|
@@ -1250,7 +1383,7 @@
 | | 设置 | 默认值 | 作用 |
 |---|---|---|---|
 | `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | 网站地址；显示位置 |
-| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | 建筑师：同一位置只付一次；拆掉自己的方块会抵消之后的方块 |
+| `game/jobs.yml` | `jobs.anti-abuse.no-rebuild` | `true` | 建筑师：同一位置只付一次；拆掉自己的方块会抵消之后的方块 |
 | `config.yml` | `join-kits.window` | `true` | `/ibkit` 打开窗口 |
 | `shops/server-shops.yml` | `guard` | `1.4` | 购买价不低于出售价 × 此数 |
 | `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | 买入价是卖出价的几倍 |

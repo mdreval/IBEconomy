@@ -162,7 +162,7 @@ public final class MysqlFiles {
                 if (path.startsWith("lang/") && this.stock(path, bytes)) {
                     continue; // тексты плагина без правок и так есть в jar / the plugin's own untouched texts are in the jar anyway
                 }
-                if (path.equals("config.yml")) {
+                if (com.igrobar.ibeconomy.config.ConfigFiles.isConfig(path)) {
                     bytes = hide(new String(bytes, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
                 }
                 if (hash(bytes).equals(this.known.get(path))) {
@@ -350,9 +350,9 @@ public final class MysqlFiles {
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(file.toPath()), StandardCharsets.UTF_8)) {
             for (Map.Entry<String, String> one : found.entrySet()) {
                 byte[] bytes = unpack(one.getValue());
-                if (one.getKey().equals("config.yml")) {
+                if (com.igrobar.ibeconomy.config.ConfigFiles.isConfig(one.getKey())) {
                     File now = new File(root, "config.yml");
-                    bytes = merge(new String(bytes, StandardCharsets.UTF_8), now.isFile() ? Files.readString(now.toPath(), StandardCharsets.UTF_8) : "").getBytes(StandardCharsets.UTF_8);
+                    bytes = merge(new String(bytes, StandardCharsets.UTF_8), now.isFile() ? com.igrobar.ibeconomy.config.ConfigFiles.read(now) : "").getBytes(StandardCharsets.UTF_8);
                 }
                 entry(out, "files/" + one.getKey(), bytes);
             }

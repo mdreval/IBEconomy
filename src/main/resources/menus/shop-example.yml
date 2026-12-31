@@ -5,14 +5,14 @@
 #    ЛКМ — купить 1, Shift+ЛКМ — купить stack (по умолчанию 64), ПКМ — продать 1, Shift+ПКМ — продать stack,
 #    колёсико (средняя кнопка) — продать всё такое из инвентаря. Строки цен в описании добавляются сами.
 #    buy: 0 — не продаётся, sell: 0 — не скупается. currency — валюта (пусто — основная: деньги карты, где стоит игрок).
-#    Плавающие цены — custom-menus.dynamic-prices в config.yml (купили много — дороже, продали много — дешевле).
+#    Плавающие цены — custom-menus.dynamic-prices в interface/custom-menus.yml (купили много — дороже, продали много — дешевле).
 #  Страницы: у иконки page: 2 — она на 2-й странице (page: 0 — на всех). Кнопки [prev-page] / [next-page].
 #
 #  A good is an icon with a shop: section:
 #    left click — buy 1, shift+left — buy stack (64 by default), right click — sell 1, shift+right — sell stack,
 #    middle click — sell all of it from the inventory. Price lines are added to the lore by themselves.
 #    buy: 0 — not sold, sell: 0 — not bought. currency — the currency (empty — primary: the money of the player's map).
-#    Floating prices — custom-menus.dynamic-prices in config.yml (bought a lot — dearer, sold a lot — cheaper).
+#    Floating prices — custom-menus.dynamic-prices in interface/custom-menus.yml (bought a lot — dearer, sold a lot — cheaper).
 #  Pages: an icon with page: 2 is on page 2 (page: 0 — on every page). Buttons [prev-page] / [next-page].
 # ============================================================================
 title: "{t:cmx-shop-title} &8({page}/{pages})"

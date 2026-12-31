@@ -10,18 +10,19 @@ Publishes the jar of a GitHub release to Hangar and updates the plugin's page th
 """
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 
+import hangar_page
+
 API = os.environ.get("HANGAR_API", "https://hangar.papermc.io/api/v1")
 AGENT = "IBEconomy-release (https://github.com/mdreval/IBEconomy)"
 CHANNEL = "Release"
 MINECRAFT = ("1.21", "26")
-MAX_TEXT = 75000
+MAX_TEXT = hangar_page.LIMIT
 
 
 def call(method, path, body=None, kind="application/json", token=None, missing_ok=False):
@@ -59,7 +60,10 @@ def minecraft_versions():
 def read(path):
     with open(path, encoding="utf-8") as file:
         text = file.read().strip()
-    text = re.sub(r'<p align="center"><img src="([^"]+)" alt="([^"]*)"[^>]*></p>', r"![\2](\1)", text)
+    return fits(path, text)
+
+
+def fits(path, text):
     if len(text) > MAX_TEXT:
         sys.exit("::error::%s: %d characters, Hangar takes at most %d" % (path, len(text), MAX_TEXT))
     return text
@@ -81,7 +85,8 @@ def main():
     if not key:
         print("::warning::HANGAR_API_TOKEN is not set, nothing was sent to Hangar")
         return
-    page_text = read(page)
+    # страница берётся из README, файл page — её копия в репозитории / the page comes from README, the page file is its copy
+    page_text = fits(page, hangar_page.build())
     where = "/projects/" + urllib.parse.quote(project)
     token = json.loads(call("POST", "/authenticate?apiKey=" + urllib.parse.quote(key), b""))["token"]
     print("::add-mask::" + token)
@@ -93,7 +98,7 @@ def main():
             info = {
                 "version": version,
                 "channel": CHANNEL,
-                "description": read(changelog),
+                "description": fits(changelog, read(changelog) + "\n\n" + hangar_page.about()),
                 "files": [{"platforms": ["PAPER"], "externalUrl": None}],
                 "platformDependencies": {"PAPER": minecraft_versions()},
                 "pluginDependencies": {},
@@ -102,7 +107,7 @@ def main():
             print("Published: " + json.loads(call("POST", where + "/upload", body, kind, token))["url"])
 
     call("PATCH", "/pages/editmain/" + urllib.parse.quote(project), json.dumps({"content": page_text}).encode("utf-8"), token=token)
-    print("The page is updated from " + page)
+    print("The page is updated from README.md")
 
 
 main()

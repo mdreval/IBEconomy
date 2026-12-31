@@ -31,6 +31,7 @@ Cada função tem seu próprio `enabled: true/false` em `config.yml`. Clique num
 
 | Capítulo | O que tem |
 |---|---|
+| **[Novidades da 1.6.1: ajustes em arquivos próprios](GUIDE.pt.md#settings-files)** | [O que está onde](GUIDE.pt.md#settings-files) · [Cada seção e seu arquivo](CONFIG.pt.md#config-files) |
 | **[Novo na 1.6.0: por onde começar](GUIDE.pt.md#v160)** | [Primeiro marque os mapas](GUIDE.pt.md#work-maps) · [Arenas PvP](GUIDE.pt.md#pvp-arena) · [Duelos com aposta](GUIDE.pt.md#duels) · [Modo combate](GUIDE.pt.md#combat-mode) · [Eventos: airdrop](GUIDE.pt.md#airdrop) · [Eventos: mercador secreto](GUIDE.pt.md#secret-trader) · [Eventos: competições](GUIDE.pt.md#contests) · [Eventos: chefe](GUIDE.pt.md#boss) · [Entregador](GUIDE.pt.md#courier) · [Cópia de segurança completa](GUIDE.pt.md#full-backup) · [Editor, página 2](GUIDE.pt.md#editor-page-2) · [1.6.0: comandos, permissões, placeholders, hologramas e aldeões](GUIDE.pt.md#v160-lists) |
 | **[Novo na 1.5.8: transferir itens entre Anarquias](GUIDE.pt.md#item-transfer)** | [Transferir itens entre Anarquias](GUIDE.pt.md#item-transfer) · [Exemplo: 4 Anarquias do começo ao fim](GUIDE.pt.md#item-transfer-example) · [O machado dourado do plugin: como pegar](GUIDE.pt.md#golden-axe) · [Botões de menu com nome e ícone prontos](GUIDE.pt.md#menu-buttons) |
 | **[Novo na 1.5.7: tudo com o mouse e o caminho do novato](GUIDE.pt.md#editor-menus)** | [Menus e o relógio do slot 9 com o mouse](GUIDE.pt.md#editor-menus) · [Janelas em vez de comandos](GUIDE.pt.md#windows) · [Loja de doações e loja de proteção com o mouse](GUIDE.pt.md#editor-shops) · [Missões, trabalhos, privilégios e prêmios com o mouse](GUIDE.pt.md#editor-rewards) · [Caminho do novato](GUIDE.pt.md#newbie-path) · [Vários hubs iguais: copiar um mapa](GUIDE.pt.md#editor-copy) · [Buscar nos ajustes](GUIDE.pt.md#editor-search) · [Mudar o tamanho de uma casa, mina ou serraria](GUIDE.pt.md#editor-resize) |
@@ -211,7 +212,7 @@ Se houver outro plugin de economia (CMI, EssentialsX, EasyEco...), leia primeiro
 | `/bank [deposit\|withdraw <valor\|all>\|upgrade\|info]` | | Banco; sem argumentos abre o menu | `ibeconomy.bank` |
 | `/exchange <de> <para> <valor> [mapa]` | `convert` | Trocar moedas | `ibeconomy.exchange` |
 | `/payrequest <jogador> <valor> [moeda]` | `requestmoney` | Pedir um pagamento (botões Pagar / Recusar) | `ibeconomy.payrequest` |
-| `/history [moeda] [página]` | `transactions` | Seu histórico num menu | `ibeconomy.history` |
+| `/history [moeda] [página] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Seu histórico num menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Contas compartilhadas: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Comando de uma moeda extra (definido no arquivo dela) | `ibeconomy.balance` |
 | `/withdraw <valor> [moeda] <jogador>` | | Cheque nominal: só esse jogador pode descontá-lo | `ibeconomy.banknote.personal` |

@@ -177,6 +177,7 @@ Set up one server, then copy to the others:
 | the rest of `pvp/`, the `events/` folder | You may, but then check "Where it works" on every server |
 | `holograms/`, `cases/`, `game/mines/` | No: holograms, cases and mines stand in their own server's world |
 | `data/`, `data.db` | **Never copy these** |
+| `economy/`, `land/`, `interface/`, `shops/sell.yml` and the other section files ([list](CONFIG.md#config-files)) | Yes, the same rules on every server. `admin/web-panel.yml`: two servers on one machine need different ports |
 | `config.yml` | You can, then fix `server-name` and `world-groups` |
 
 <a id="check"></a>

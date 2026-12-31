@@ -41,7 +41,7 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 <a id="before-you-start"></a>
 ## Başlamadan önce
 
-- Ayarlar `plugins/IBEconomy/config.yml` içinde. Herhangi bir metin düzenleyiciyle açın (Notepad++, VS Code) ve UTF-8 olarak kaydedin.
+- Genel ayarlar ve tüm özelliklerin açma kapama satırları `plugins/IBEconomy/config.yml` içindedir. Büyük özelliklerin ayarları kendi dosyalarındadır: [liste](#config-files). Dosyaları herhangi bir metin düzenleyiciyle (Notepad++, VS Code) açın ve UTF-8 olarak kaydedin.
 - Düzenledikten sonra `/ibe reload` yazın (ya da sunucuyu yeniden başlatın). Ağ ayarları ve komut adları yeniden başlatma ister.
 - **YAML kuralları.** Girintide yalnızca boşluk kullanın, asla sekme değil; komşu satırların girintisini koruyun. Özel karakterli metin tırnak içine yazılır: `name: "&6Madeni para"`. Liste `[a, b, c]` ya da satır başına bir `- öğe` şeklindedir. `{}` ve `[]` "boş" demektir.
 - **Haritalar.** Birçok ayar bir harita alır. Grubu (`survival_group`), kısa adı (`survival`) ya da o haritanın herhangi bir dünyasını yazabilirsiniz.
@@ -50,14 +50,14 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 - **Her özellik kapatılabilir:** kendi bölümünde `enabled: false`.
 - **Güncellemeler dosyayı kendisi onarır.** Yanlışlıkla koca bir bölümü silerseniz, bir sonraki açılışta varsayılan değerlerle dosyanın sonuna geri gelir. Silinen koruma haritaları, blok türleri, efektler ve kendi para birimleriniz geri gelmez: bu sizin kararınız.
 - En üstteki `config-version` dosyanın sürümüdür. Değiştirmeyin: eklenti bunu tek seferlik güncellemeler için kullanır (örneğin yeni ayarları bir kez eklemek).
-- Kayboldunuz mu? `config.yml` dosyasını silip yeniden başlatın: tüm varsayılanlar ve açıklamalarla yeni bir dosya oluşur.
+- Bir bölümü varsayılana mı döndürmek istiyorsunuz? Dosyasını silin (örneğin `economy/bank.yml`) ve sunucuyu yeniden başlatın: varsayılan değerler ve açıklamalarla yenisi oluşur. `config.yml` dosyasının kendisi kaybolursa eklenti onu `backups/config/` içindeki son sağlam kopyadan geri getirir.
 
 <a id="files-of-the-plugin"></a>
 ## Eklentinin dosyaları
 
 | Dosya | Ne olduğu |
 |---|---|
-| `config.yml` | Tüm ayarlar (bu rehber). |
+| `config.yml` | Genel ayarlar, küçük özellikler, tüm özelliklerin açma kapama satırları. |
 | `currencies/*.yml` | Para birimi başına bir dosya: `dollars.yml`, `rubies.yml`. Bkz. [Para birimi dosyaları](#currency-files). |
 | `lang/*.yml` | 10 dilde tüm mesajlar. Her metin değiştirilebilir; eksik satırlar açılışta eklenir. |
 | `shops/prices.yml` | `/sell` ve `[SellAll]` tabelaları için fiyatlar. |
@@ -71,6 +71,61 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `events/*.yml`, `pvp/*.yml` | 1.6.0'daki yenilikler: nereden başlamalı. [→](GUIDE.tr.md#v160) |
 | `web-token.txt` | Web paneli giriş anahtarı. |
 | `admin-actions.log` | Yönetici işlemleri, dondurmalar ve yan hesap uyarıları kaydı. |
+
+<a id="config-files"></a>
+### Her bölüm nerede
+
+Bu rehberde ayarlar bölümüyle birlikte yazılır: `bank.afk-minutes`, `bank` bölümündeki `afk-minutes` satırıdır. İlk kelime hangi dosyayı açacağınızı gösterir. Bir bölümün açma kapama satırı, örneğin `bank.enabled`, `config.yml` içindedir. Tabloda olmayan bölümler de `config.yml` içindedir.
+
+| Bölüm | Dosya | Nedir |
+|---|---|---|
+| `bank` | `economy/bank.yml` | Banka |
+| `loans` | `economy/loans.yml` | Krediler |
+| `term-deposits` | `economy/term-deposits.yml` | Vadeli mevduat |
+| `treasury` | `economy/treasury.yml` | Sunucu hazinesi |
+| `auto-balance` | `economy/auto-balance.yml` | Otomatik denge |
+| `economy-events` | `economy/economy-events.yml` | Ekonomi etkinlikleri |
+| `map-transfer` | `economy/map-transfer.yml` | Haritalar arası para |
+| `earnings` | `economy/earnings.yml` | Mob ve cevher parası |
+| `command-costs` | `economy/command-costs.yml` | Ücretli komutlar |
+| `subscriptions` | `economy/subscriptions.yml` | Düzenli ödemeler |
+| `auction` | `shops/auction.yml` | Müzayede |
+| `market` | `shops/market.yml` | Borsa |
+| `donation-market` | `shops/donation-market.yml` | Bağış pazarı |
+| `orders` | `shops/orders.yml` | Alım talepleri |
+| `sell` | `shops/sell.yml` | Sunucuya satış |
+| `sell-chests` | `shops/sell-chests.yml` | Satış sandığı ve asası |
+| `signs` | `shops/signs.yml` | Dükkân tabelaları |
+| `player-shops` | `shops/player-shops.yml` | Vitrin ve arama |
+| `donations` | `shops/donations.yml` | Siteden yükleme |
+| `traders` | `shops/traders-settings.yml` | Tüccarlar |
+| `jobs` | `game/jobs.yml` | Meslekler |
+| `quests` | `game/quests.yml` | Görevler |
+| `pass` | `game/pass.yml` | Sezon bileti |
+| `daily` | `game/daily.yml` | Günlük ödül |
+| `playtime-rewards` | `game/playtime-rewards.yml` | Oyun süresi ödülü |
+| `boosters` | `game/boosters.yml` | Güçlendiriciler |
+| `mines` | `game/mines-settings.yml` | Madenler |
+| `casino` | `game/casino.yml` | Kumarhane |
+| `contracts` | `game/contracts-settings.yml` | Sunucu kontratları |
+| `votes` | `game/votes.yml` | Oy ödülleri |
+| `private-blocks` | `land/private-blocks.yml` | Özel bloklar |
+| `realty` | `land/realty.yml` | Emlak |
+| `menu` | `interface/menu.yml` | Ana menü |
+| `menu-items` | `interface/menu-items.yml` | Menü eşyaları |
+| `custom-menus` | `interface/custom-menus.yml` | Özel menüler |
+| `holograms` | `holograms/holograms-settings.yml` | Hologramlar |
+| `player-tops` | `holograms/player-tops.yml` | Öldürme ve süre sıralaması |
+| `top-statues` | `holograms/top-statues.yml` | Sıralama heykelleri |
+| `top-rewards` | `holograms/top-rewards.yml` | Sıralama ödülleri |
+| `public-top` | `holograms/public-top.yml` | Web sıralaması |
+| `cases` | `cases/cases-settings.yml` | Kasalar |
+| `clan-system` | `clans/clan-system.yml` | Klanlar |
+| `web-panel` | `admin/web-panel.yml` | Web paneli |
+| `dupe-watch` | `admin/dupe-watch.yml` | Dupe takibi |
+| `wipe-schedule` | `admin/wipe-schedule.yml` | Planlı para sıfırlama |
+| `join-message` | `admin/join-message.yml` | Karşılama |
+| `commands` | `admin/commands.yml` | Komut adları |
 
 <a id="basics"></a>
 ## Temeller: dil, parayı kim tutar, haritalar, depolama
@@ -158,6 +213,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 
 **Banka** — `/bank`: faizli birikim. Bankadaki parayı mağazalar ve `/pay` harcayamaz.
 
+Dosyalar: `economy/bank.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `bank.enabled` | `true` | Açık/kapalı. |
@@ -181,6 +238,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 
 <a id="service"></a>
 ## Discord, yedekler, yönetici menüsü, ortak hesaplar, koruma, web paneli
+
+Dosyalar: `admin/web-panel.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -211,6 +270,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 ## Hazine ve vergiler
 
 **Hazine** — vergiler, ücretler ve kayıplar kaybolmaz, buraya gelir; ödüller ve krediler buradan ödenebilir. `/treasury` — görüntüle; yöneticiler: `give`, `take`, `add`.
+
+Dosyalar: `economy/treasury.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -245,6 +306,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 
 **Sunucudan kredi** — `/loan take <tutar>`, `/loan repay [tutar|all]`.
 
+Dosyalar: `economy/loans.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `loans.enabled` | `true` | Açık/kapalı. |
@@ -261,6 +324,8 @@ Eklentinin her ayarı, bölüm bölüm, basit sözlerle. [README](README.tr.md) 
 | `loans.overdue.auto-collect` | `true` | Borç bakiyeden otomatik alınır. |
 
 **Vadeli mevduat** — `/termdeposit open <plan> <tutar>`: para birkaç gün kilitlenir ve faizle döner; erken `close <id>` — faizsiz.
+
+Dosyalar: `economy/term-deposits.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -309,6 +374,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 **Günlük ödül** — `/daily`.
 
+Dosyalar: `game/daily.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `daily.enabled` | `true` | Açık/kapalı. |
@@ -347,6 +414,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 **Sunucuya satış** — `/sell hand|all|<eşya>`, `/worth [eşya]`. Fiyatlar `shops/prices.yml` içinde.
 
+Dosyalar: `shops/sell.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `sell.enabled` | `true` | Açık/kapalı (fiyatlar `[SellAll]` tabelaları için yine çalışır). |
@@ -373,6 +442,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `donation-shop.disabled-maps` | `[hub]` | `shops.default` açılmayan haritalar (haritanın kendi bölümü, `shops.hub`, çalışır). |
 
 **Abonelikler** — düzenli ödemeler: arazi vergisi, VIP ücreti, ne isterseniz. `/subscriptions` — ne zaman ne çekileceği.
+
+Dosyalar: `economy/subscriptions.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -405,6 +476,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 **Klan bankası** — `/clanbank`, PlaceholderAPI ile her klan eklentisiyle çalışır.
 
+Dosyalar: `clans/clan-system.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | Kendi klanlar: açık/kapalı, kendi mi başka eklentinin mi (`auto`, `own`, `other`), diğer klan eklentilerinin listesi, komutlar. Diğer tüm klan ayarları `clans/clans.yml` dosyasındadır. [→](GUIDE.tr.md#clan-system) |
@@ -421,6 +494,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 <a id="bot-notifications-trade"></a>
 ## Discord botu, bildirimler, limitler, bağışlar, ödeme menüsü, takas
+
+Dosyalar: `shops/donations.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -461,6 +536,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 **Tabelalar.** 1. satır etikettir. `[Buy]` — sunucudan al, `[Sell]` — sunucuya sat (yöneticiler oluşturur). Sandık üzerinde `[Trade]` — oyuncu dükkânı. `[SellAll]` — tüm envanteri `shops/prices.yml` fiyatlarından satar. 2. satır — miktar, 3. satır — eşya (`hand` — elinizdeki), 4. satır — fiyat (`100`, `100 rubies`, `[Trade]` için `B 100 : S 60`).
 
+Dosyalar: `shops/signs.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `signs.enabled` | `true` | Açık/kapalı. |
@@ -469,6 +546,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `signs.colors.*` | `&1` | Etiketin rengi. |
 
 **Hologramlar** — dahili (TextDisplay, 1.19.4+). `/ibholo create [ad] <şablon> [argüman]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Şablonlar, metinler, renkler ve animasyonlar `holograms/holograms-templates.yml` içinde (dosya her seçeneği açıklar); yerleştirilen hologramlar `holograms/holograms.yml` içinde.
+
+Dosyalar: `holograms/holograms-settings.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -487,6 +566,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 **Herkese açık sıralama** — oyuncular için bir web sayfası: tüm zamanlar, haftalık ve günlük sıralama. Giriş yok.
 
+Dosyalar: `holograms/public-top.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `public-top.enabled` | `true` | Açık/kapalı. |
@@ -501,6 +582,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Verilerin ne sıklıkla yenilendiği. |
 
 **Girişte karşılama** — bloklarla çizilmiş bir kafa ve her haritadaki para, banka, sıralamadaki yer, kredi, günlük ödül ve düğmeler. Deneyin: `/ibe welcome [oyuncu]`.
+
+Dosyalar: `admin/join-message.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -535,6 +618,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 `commands` ana komutları yeniden adlandırır. Her birinde `enabled`, `name`, `aliases` var; `enabled: false` — komut kaydedilmez. Yeniden başlatma gerekir.
 
+Dosyalar: `economy/bank.yml`
+
 | Komut | Varsayılan ad | Varsayılan takma adlar |
 |---|---|---|
 | `balance` | `balance` | `bal, money` |
@@ -555,6 +640,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 <a id="seasons-maps-realty"></a>
 ## Sezonlar, haritalar arası para, bölge mağazası
 
+Dosyalar: `economy/map-transfer.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `seasons.enabled` | `true` | Harita sıfırlamasından önce (`/ibe reset`) haritanın sıralaması sezon olarak kaydedilir; `/halloffame <harita> [n]`. |
@@ -571,6 +658,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `map-transfer.routes` | `[]` | İzinli rotalar: `- {from: anarchy, to: survival, fee-percent: 30}`; `*` — her harita. Rota yoksa izin yok. |
 
 **Bölge mağazası** (WorldGuard 7 gerekir). Bir bölge oluşturun (`/rg define house1`), sonra `/realty add house1 sale 50000` ya da `rent 5000 7`.
+
+Dosyalar: `land/realty.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -597,6 +686,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 **Kazançlar** — moblar ve cevherler için para, dakikada bir ödenir.
 
+Dosyalar: `economy/earnings.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `earnings.enabled` | `true` | Açık/kapalı. |
@@ -615,6 +706,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 | `earnings.ores.<BLOK>` | `DIAMOND_ORE: 15`... | Cevher başına para. |
 
 **Madenler** — kendiliğinden cevherle dolan alanlar. `/ibmine wand` ile seçin (ya da WorldEdit, ya da `pos1`/`pos2`), sonra `/ibmine create <ad> [bloklar|copy]`.
+
+Dosyalar: `game/mines-settings.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -680,6 +773,8 @@ Etkilenmez: `ibeconomy.deathloss.exempt`; sigorta karşılayabilir.
 
 Bir dönemin en iyi oyuncularına ödüller, her haritada ayrı.
 
+Dosyalar: `holograms/top-rewards.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `top-rewards.enabled` | `true` | Açık/kapalı. |
@@ -698,6 +793,8 @@ Bir dönemin en iyi oyuncularına ödüller, her haritada ayrı.
 ## Blokla korumalar
 
 Oyuncu bir koruma bloğu koyar ve etrafında bir WorldGuard bölgesi oluşur (WorldGuard 7 gerekir). Her haritanın `maps` içinde kendi ayarları vardır. Komutlar: `/privat`, `/phome`.
+
+Dosyalar: `land/private-blocks.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -732,6 +829,8 @@ Koruma bloğu merkezdir. Bölge her yöne aynı sayıda blok uzanır:
 - 1.2.2, `height: 0` olan anarşi türlerini bir kez küpe çevirdi. Sonrasında değerler sizindir.
 
 Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
+
+Dosyalar: `land/private-blocks.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -795,12 +894,14 @@ Her haritanın içindeki ayarlar (anarşi değeri / hayatta kalma değeri):
 
 Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]`. Tüccarlar ve eşyalar `shops/traders.yml` içinde saklanır — her eşya ayarı orada açıklanır (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Şablonlar `shops/traders-templates.yml` içindedir: oradaki ad ve alt yazılar `{t:trader-preset-farmer}` gibi anahtarlardır ve sunucu dilinde (`language`) gösterilir, yani dil değişince tüccarlar kendiliğinden çevrilir. 1.3.1 ile eski `shops/traders.yml` açılışta kendiliğinden bölünür: yerleştirilen tüccarlar kalır, kendi ve değiştirilmiş şablonlar `shops/traders-templates.yml` dosyasına taşınır, eski dosyanın kopyası `shops/traders.yml.1.3.0.bak` olarak saklanır.
 
+Dosyalar: `shops/traders-settings.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `traders.enabled` | `true` | Aç/kapat. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Yönetici komutu. |
 | `traders.look-at-players` | `true` | Yeni tüccarlar en yakın oyuncuya döner. |
-| `traders.remote-permission` | `""` | **Menüden — herkes için (1.5.4).** Her oyuncu tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açar. Yalnız ayrıcalıklılar için mi? `config.yml` içine `traders.remote-permission: "ibeconomy.trader.remote"` yaz (tek mağaza: `ibeconomy.trader.remote.ore-buyer`) ve gruba ver. Sol tık alır, sağ tık satar. |
+| `traders.remote-permission` | `""` | **Menüden — herkes için (1.5.4).** Her oyuncu tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açar. Yalnız ayrıcalıklılar için mi? `shops/traders-settings.yml` içine `traders.remote-permission: "ibeconomy.trader.remote"` yaz (tek mağaza: `ibeconomy.trader.remote.ore-buyer`) ve gruba ver. Sol tık alır, sağ tık satar. |
 | `traders.animations` | `true` | Baş üstünde animasyonlu ad. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Ad animasyonu (`none` — sabit). |
 | `traders.label-background` | `"#90101018"` | Ad arka planı (`#AARRGGBB`, `none`). |
@@ -814,6 +915,8 @@ Başka eklenti olmadan kendi tüccarların: `/ibtrader create <id> [şablon|mob]
 ## Kasalar
 
 Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktığın bloğu kasaya çevirir. Yerleştirilen kasalar `cases/cases.yml` içinde; şablonlar `cases/cases-templates.yml` içinde saklanır: içerik (`weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands` ile `rewards`), fiyat (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity` ve `rarities`, `ranks` (`weight` içeren LuckPerms grupları) ile büyülü `totems` bölümleri. `{t:key}` adları sunucu dilinde (`language`) gösterilir. Anahtarlar: `/ibcase givekey <oyuncu> <şablon> [adet] [virtual|item]`.
+
+Dosyalar: `cases/cases-settings.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -875,6 +978,8 @@ Başka eklenti olmadan kendi kasaların: `/ibcase create <id> <şablon>` baktı�
 
 Dokuz oyun ve `/casino` menüsü — [nasıl çalışırlar](GUIDE.tr.md#casino). Varsayılan olarak kapalı. `<oyun>` — `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`.
 
+Dosyalar: `game/casino.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `casino.enabled` | `true` | Tüm kumarhaneyi aç/kapat (şans oyunu). |
@@ -912,6 +1017,8 @@ Ayrıca: `treasury.collect.casino` (`true`) — jackpot ve TKM vergisi hazineye 
 
 `/ah` ve `/ibmail` — [nasıl çalışır](GUIDE.tr.md#auction). Her haritanın kendi açık artırması var.
 
+Dosyalar: `shops/auction.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `auction.enabled` | `true` | Aç/kapat. |
@@ -938,6 +1045,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 
 `/quests` — [nasıl çalışır](GUIDE.tr.md#quests).
 
+Dosyalar: `game/quests.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `quests.enabled` | `true` | Aç/kapat. |
@@ -959,6 +1068,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 
 `/pass` — [nasıl çalışır](GUIDE.tr.md#season-pass).
 
+Dosyalar: `game/pass.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `pass.enabled` | `true` | Aç/kapat. |
@@ -975,6 +1086,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 ## Ekonomi etkinlikleri
 
 [Nasıl çalışır](GUIDE.tr.md#economy-events).
+
+Dosyalar: `economy/economy-events.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -997,6 +1110,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 ## Ana menü
 
 [Nasıl görünür](GUIDE.tr.md#main-menu).
+
+Dosyalar: `interface/menu.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1026,6 +1141,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 
 [Nasıl görünür](GUIDE.tr.md#custom-menus).
 
+Dosyalar: `interface/custom-menus.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `custom-menus.enabled` | `true` | Aç/kapat. |
@@ -1042,6 +1159,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 ## Meslekler (1.4.5)
 
 [Nasıl görünür](GUIDE.tr.md#jobs).
+
+Dosyalar: `game/jobs.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1060,6 +1179,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 
 [Nasıl görünür](GUIDE.tr.md#boosters).
 
+Dosyalar: `game/boosters.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Aç/kapat ve komut. |
@@ -1073,6 +1194,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 
 [Nasıl görünür](GUIDE.tr.md#top-statues).
 
+Dosyalar: `holograms/top-statues.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Aç/kapat ve komut. |
@@ -1081,6 +1204,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 | `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Yazı yüksekliği, kafa boyutu, arka plan. |
 | `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Kürsü heykelleri arası mesafe ve yükseklik. |
 | `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Sıra renkleri ve yazı ({color} {place} {name} {amount} {currency} {map}). |
+
+Dosyalar: `game/daily.yml` · `shops/traders-settings.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1092,6 +1217,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 ## Menü eşyaları (1.4.5)
 
 [Nasıl görünür](GUIDE.tr.md#menu-items).
+
+Dosyalar: `interface/menu-items.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1117,6 +1244,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 <a id="promotions"></a>
 ## Mağaza kampanyaları ve /sell fiyatları
 
+Dosyalar: `shops/sell.yml`
+
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
 | `sell.floating.per-map` | `true` | Her haritanın kendi değişken `/sell` fiyatı vardır: Anarşi'de satılan buğday yalnızca Anarşi'de ucuzlar. `false` — tüm haritalar için tek fiyat. |
@@ -1132,6 +1261,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 ## 1.5.0 yenilikleri: siparişler, borsa, dükkânlar, satış sandığı, ücretli komutlar, oylar
 
 [Kurulum sihirbazı](GUIDE.tr.md#setup-wizard) · [Oyun içi düzenleyici](GUIDE.tr.md#editor) · [Alım siparişleri](GUIDE.tr.md#orders) · [Borsa ve fiyat geçmişi](GUIDE.tr.md#market) · [Oyuncu dükkânları: vitrin ve arama](GUIDE.tr.md#player-shops) · [Satış sandığı ve asası](GUIDE.tr.md#sell-chests) · [Ücretli komutlar](GUIDE.tr.md#command-costs) · [Oy ödülleri](GUIDE.tr.md#votes) · [Otomatik denge](GUIDE.tr.md#auto-balance) · [Dupe takibi](GUIDE.tr.md#dupe-watch)
+
+Dosyalar: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1174,6 +1305,8 @@ Ayrıca: `treasury.collect.auction` (`true`) — vergi ve ücretler haritanın h
 ## 1.5.1 yenilikleri: başarımlar, koleksiyonlar, kontratlar, canlı müzayede, hediyeler, sıfırlama
 
 [Başarımlar](GUIDE.tr.md#achievements) · [Koleksiyonlar](GUIDE.tr.md#collections) · [Sunucu kontratları](GUIDE.tr.md#contracts) · [Canlı müzayede](GUIDE.tr.md#live-auction) · [İstatistiklerim](GUIDE.tr.md#my-stats) · [Bağış mağazasından hediye](GUIDE.tr.md#gifts) · [Kasalar fareyle](GUIDE.tr.md#case-editor) · [Ayar denetimi](GUIDE.tr.md#doctor) · [ShopGUI+ ve EconomyShopGUI mağazaları](GUIDE.tr.md#shop-import) · [Siteden yönetim ve Discord raporu](GUIDE.tr.md#web-manage) · [Planlı para sıfırlama](GUIDE.tr.md#wipe-schedule) · [Klasörlü dosyalar, hologramlar, placeholder'lar](GUIDE.tr.md#v151-files)
+
+Dosyalar: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml` · `game/contracts-settings.yml` · `admin/web-panel.yml` · `admin/wipe-schedule.yml` · `shops/donation-market.yml` · `holograms/player-tops.yml` · `holograms/top-rewards.yml` · `shops/traders-settings.yml`
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
@@ -1250,7 +1383,7 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | | Ayar | Varsayılan | Ne yapar |
 |---|---|---|---|
 | `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | site adresi; nerede gösterilir |
-| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | inşaatçı: bir yer bir kez öder; kırılan kendi bloğun sonrakini ödemez |
+| `game/jobs.yml` | `jobs.anti-abuse.no-rebuild` | `true` | inşaatçı: bir yer bir kez öder; kırılan kendi bloğun sonrakini ödemez |
 | `config.yml` | `join-kits.window` | `true` | `/ibkit` pencereyi açar |
 | `shops/server-shops.yml` | `guard` | `1.4` | alış fiyatı satış × bu sayının altına inmez |
 | `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | almak satmaktan kaç kat pahalı |

@@ -153,7 +153,8 @@ public final class Doctor {
             for (String map : this.plugin.getConfig().getStringList(path)) {
                 if (!List.of("hub", "lobby", "spawn", "all", "*", "default").contains(map.toLowerCase(Locale.ROOT))
                         && this.plugin.service().groups().resolve(map) == null && Bukkit.getWorld(map) == null) {
-                    this.add("doc-map-name", "%map%", map, "%path%", path);
+                    this.add("doc-map-name", "%map%", map, "%path%", path,
+                            "%file%", com.igrobar.ibeconomy.config.ConfigFiles.where(java.util.Arrays.asList(path.split("\\."))));
                 }
             }
         }
@@ -447,7 +448,7 @@ public final class Doctor {
     /** Файлы yml с ошибкой в отступах или кавычках. / yml files with broken indents or quotes. */
     private void files() {
         List<java.io.File> all = new ArrayList<>();
-        for (String folder : List.of("", "shops", "cases", "holograms", "game", "menus", "lang", "currencies")) {
+        for (String folder : List.of("", "shops", "cases", "holograms", "game", "menus", "lang", "currencies", "economy", "land", "interface", "admin", "clans", "events", "pvp")) {
             java.io.File[] list = new java.io.File(this.plugin.getDataFolder(), folder).listFiles((dir, name) -> name.endsWith(".yml"));
             if (list != null) {
                 all.addAll(List.of(list));

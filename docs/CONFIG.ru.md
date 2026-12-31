@@ -41,7 +41,7 @@
 <a id="before-you-start"></a>
 ## Перед началом
 
-- Настройки лежат в `plugins/IBEconomy/config.yml`. Откройте его любым текстовым редактором (Notepad++, VS Code) и сохраняйте в UTF-8.
+- Общие настройки и выключатели всех функций лежат в `plugins/IBEconomy/config.yml`. Настройки больших функций — в своих файлах: [список](#config-files). Открывайте их любым текстовым редактором (Notepad++, VS Code) и сохраняйте в UTF-8.
 - После правки введите `/ibe reload` (или перезапустите сервер). Настройки сети и названия команд применяются только после перезапуска.
 - **Правила YAML.** Отступы только пробелами, не табуляцией; держите такой же отступ, как у соседних строк. Текст со спецсимволами — в кавычках: `name: "&6Монета"`. Список — `[a, b, c]` или по одному `- пункт` на строку. `{}` и `[]` значат «пусто».
 - **Карты.** Многие настройки принимают карту. Можно писать группу (`survival_group`), короткое имя (`survival`) или любой мир этой карты.
@@ -50,14 +50,14 @@
 - **Любую функцию можно выключить** через `enabled: false` в её разделе.
 - **Обновления сами чинят файл.** Если случайно удалить целый раздел, при следующем запуске он вернётся в конец файла со значениями по умолчанию. Удалённые карты приватов, виды блоков, эффекты и ваши валюты не возвращаются — это ваше решение.
 - `config-version` в начале файла — версия файла. Не меняйте её: по ней плагин делает разовые обновления (например, один раз дописывает новые настройки).
-- Запутались? Удалите `config.yml` и перезапустите сервер: создастся новый файл со всеми настройками по умолчанию и комментариями.
+- Хотите вернуть раздел к настройкам по умолчанию? Удалите его файл (например, `economy/bank.yml`) и перезапустите сервер: создастся новый, со стандартными значениями и комментариями. Если пропадёт сам `config.yml`, плагин вернёт его из последней хорошей копии в `backups/config/`.
 
 <a id="files-of-the-plugin"></a>
 ## Файлы плагина
 
 | Файл | Что это |
 |---|---|
-| `config.yml` | Все настройки (этот справочник). |
+| `config.yml` | Общие настройки, небольшие функции, выключатели всех функций. |
 | `currencies/*.yml` | По файлу на валюту: `dollars.yml`, `rubies.yml`. См. [Файлы валют](#currency-files). |
 | `lang/*.yml` | Все сообщения на 10 языках. Любой текст можно менять; недостающие строки дописываются при запуске. |
 | `shops/prices.yml` | Цены для `/sell` и табличек `[SellAll]`. |
@@ -71,6 +71,61 @@
 | `events/*.yml`, `pvp/*.yml` | Новое в 1.6.0: с чего начать. [→](GUIDE.ru.md#v160) |
 | `web-token.txt` | Токен входа в веб-панель. |
 | `admin-actions.log` | Журнал действий админов, заморозок и тревог по твинкам. |
+
+<a id="config-files"></a>
+### Где лежит каждый раздел
+
+В этом справочнике настройка пишется вместе с разделом: `bank.afk-minutes` — это строка `afk-minutes` в разделе `bank`. По первому слову видно, какой открыть файл. Выключатель раздела, например `bank.enabled`, — в `config.yml`. Разделы, которых нет в таблице, тоже в `config.yml`.
+
+| Раздел | Файл | Что это |
+|---|---|---|
+| `bank` | `economy/bank.yml` | Банк |
+| `loans` | `economy/loans.yml` | Кредиты |
+| `term-deposits` | `economy/term-deposits.yml` | Вклады |
+| `treasury` | `economy/treasury.yml` | Казна сервера |
+| `auto-balance` | `economy/auto-balance.yml` | Автобаланс |
+| `economy-events` | `economy/economy-events.yml` | Экономические ивенты |
+| `map-transfer` | `economy/map-transfer.yml` | Деньги между картами |
+| `earnings` | `economy/earnings.yml` | Деньги за мобов и руду |
+| `command-costs` | `economy/command-costs.yml` | Платные команды |
+| `subscriptions` | `economy/subscriptions.yml` | Регулярные платежи |
+| `auction` | `shops/auction.yml` | Аукцион |
+| `market` | `shops/market.yml` | Биржа |
+| `donation-market` | `shops/donation-market.yml` | Донатный маркет |
+| `orders` | `shops/orders.yml` | Заявки |
+| `sell` | `shops/sell.yml` | Продажа серверу |
+| `sell-chests` | `shops/sell-chests.yml` | Сундук-скупщик и жезл |
+| `signs` | `shops/signs.yml` | Таблички-магазины |
+| `player-shops` | `shops/player-shops.yml` | Витрина и поиск магазинов |
+| `donations` | `shops/donations.yml` | Пополнение с сайта |
+| `traders` | `shops/traders-settings.yml` | Торговцы |
+| `jobs` | `game/jobs.yml` | Профессии |
+| `quests` | `game/quests.yml` | Задания |
+| `pass` | `game/pass.yml` | Сезонный пропуск |
+| `daily` | `game/daily.yml` | Награда дня |
+| `playtime-rewards` | `game/playtime-rewards.yml` | Награда за время в игре |
+| `boosters` | `game/boosters.yml` | Бустеры |
+| `mines` | `game/mines-settings.yml` | Шахты |
+| `casino` | `game/casino.yml` | Казино |
+| `contracts` | `game/contracts-settings.yml` | Контракты сервера |
+| `votes` | `game/votes.yml` | Награды за голоса |
+| `private-blocks` | `land/private-blocks.yml` | Приваты блоками |
+| `realty` | `land/realty.yml` | Недвижимость |
+| `menu` | `interface/menu.yml` | Главное меню |
+| `menu-items` | `interface/menu-items.yml` | Предметы-меню |
+| `custom-menus` | `interface/custom-menus.yml` | Свои меню |
+| `holograms` | `holograms/holograms-settings.yml` | Голограммы |
+| `player-tops` | `holograms/player-tops.yml` | Топ убийств и онлайна |
+| `top-statues` | `holograms/top-statues.yml` | Статуи топа |
+| `top-rewards` | `holograms/top-rewards.yml` | Призы топа |
+| `public-top` | `holograms/public-top.yml` | Топ на сайте |
+| `cases` | `cases/cases-settings.yml` | Кейсы |
+| `clan-system` | `clans/clan-system.yml` | Кланы |
+| `web-panel` | `admin/web-panel.yml` | Веб-панель |
+| `dupe-watch` | `admin/dupe-watch.yml` | Поиск дюпа |
+| `wipe-schedule` | `admin/wipe-schedule.yml` | Вайп денег по расписанию |
+| `join-message` | `admin/join-message.yml` | Приветствие |
+| `commands` | `admin/commands.yml` | Названия команд |
 
 <a id="basics"></a>
 ## Основное: язык, кто хранит деньги, карты, база данных
@@ -158,6 +213,8 @@
 
 **Банк** — `/bank`: вклад с процентами. Деньги в банке не тратятся магазинами и `/pay`.
 
+Файлы: `economy/bank.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `bank.enabled` | `true` | Вкл/выкл. |
@@ -181,6 +238,8 @@
 
 <a id="service"></a>
 ## Discord, резервные копии, меню админа, общие счета, защита, веб-панель
+
+Файлы: `admin/web-panel.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -211,6 +270,8 @@
 ## Казна и налоги
 
 **Казна** — налоги, комиссии и потери не исчезают, а идут сюда; из неё можно платить призы и кредиты. `/treasury` — посмотреть; админы: `give`, `take`, `add`.
+
+Файлы: `economy/treasury.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -245,6 +306,8 @@
 
 **Кредит у сервера** — `/loan take <сумма>`, `/loan repay [сумма|all]`.
 
+Файлы: `economy/loans.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `loans.enabled` | `true` | Вкл/выкл. |
@@ -261,6 +324,8 @@
 | `loans.overdue.auto-collect` | `true` | Долг сам списывается с кошелька. |
 
 **Срочные вклады** — `/termdeposit open <план> <сумма>`: деньги заморожены на срок и возвращаются с процентами; `close <id>` досрочно — без процентов.
+
+Файлы: `economy/term-deposits.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -309,6 +374,8 @@
 
 **Ежедневная награда** — `/daily`.
 
+Файлы: `game/daily.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `daily.enabled` | `true` | Вкл/выкл. |
@@ -347,6 +414,8 @@
 
 **Продажа серверу** — `/sell hand|all|<предмет>`, `/worth [предмет]`. Цены — в `shops/prices.yml`.
 
+Файлы: `shops/sell.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `sell.enabled` | `true` | Вкл/выкл (цены всё равно работают для табличек `[SellAll]`). |
@@ -373,6 +442,8 @@
 | `donation-shop.disabled-maps` | `[hub]` | Карты, где `shops.default` не открывается (свой раздел карты, `shops.hub`, работает). |
 
 **Подписки** — регулярные платежи: налог на приват, плата за VIP, что угодно. `/subscriptions` — что и когда спишется.
+
+Файлы: `economy/subscriptions.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -405,6 +476,8 @@
 
 **Банк клана** — `/clanbank`, работает с любым плагином кланов через PlaceholderAPI.
 
+Файлы: `clans/clan-system.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `clan-system.enabled / provider / other-plugins / command / aliases / chat-command / admin-command / ally-command` | `true / auto / [SimpleClans, …] / clan / [clans] / cc / clanadmin / ac` | Свои кланы: вкл/выкл, свои или из другого плагина (`auto`, `own`, `other`), список чужих плагинов кланов, команды. Все остальные настройки кланов — в `clans/clans.yml`. [→](GUIDE.ru.md#clan-system) |
@@ -421,6 +494,8 @@
 
 <a id="bot-notifications-trade"></a>
 ## Discord-бот, уведомления, лимиты, донат, меню перевода, обмен вещами
+
+Файлы: `shops/donations.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -461,6 +536,8 @@
 
 **Таблички.** Строка 1 — тег. `[Buy]` — купить у сервера, `[Sell]` — продать серверу (создают админы). `[Trade]` на сундуке — магазин игрока. `[SellAll]` — продаёт весь инвентарь по ценам `shops/prices.yml`. Строка 2 — количество, строка 3 — предмет (`hand` — предмет в руке), строка 4 — цена (`100`, `100 rubies`, для `[Trade]` `B 100 : S 60`).
 
+Файлы: `shops/signs.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `signs.enabled` | `true` | Вкл/выкл. |
@@ -469,6 +546,8 @@
 | `signs.colors.*` | `&1` | Цвет тега. |
 
 **Голограммы** — встроенные (TextDisplay, 1.19.4+). `/ibholo create [имя] <шаблон> [аргумент]`, `templates`, `set`, `text`, `move`, `delete`, `list`, `refresh`. Шаблоны, тексты, цвета и анимации — в `holograms/holograms-templates.yml` (в файле расписан каждый параметр); поставленные голограммы — в `holograms/holograms.yml`.
+
+Файлы: `holograms/holograms-settings.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -487,6 +566,8 @@
 
 **Публичный топ** — веб-страница для игроков: топ за всё время, неделю и день. Без входа.
 
+Файлы: `holograms/public-top.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `public-top.enabled` | `true` | Вкл/выкл. |
@@ -501,6 +582,8 @@
 | `public-top.refresh-seconds` / `cache-seconds` | `60` / `60` | Как часто обновляются данные. |
 
 **Приветствие при входе** — голова из блоков и деньги на каждой карте, банк, место в топе, кредит, награда дня и кнопки. Проверить: `/ibe welcome [игрок]`.
+
+Файлы: `admin/join-message.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -535,6 +618,8 @@
 
 `commands` переименовывает основные команды. У каждой есть `enabled`, `name`, `aliases`; `enabled: false` — команда не регистрируется. Нужен перезапуск.
 
+Файлы: `economy/bank.yml`
+
 | Команда | Имя по умолчанию | Синонимы по умолчанию |
 |---|---|---|
 | `balance` | `balance` | `bal, money` |
@@ -555,6 +640,8 @@
 <a id="seasons-maps-realty"></a>
 ## Сезоны, деньги между картами, продажа регионов
 
+Файлы: `economy/map-transfer.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `seasons.enabled` | `true` | Перед вайпом карты (`/ibe reset`) топ карты сохраняется как сезон; `/halloffame <карта> [n]`. |
@@ -571,6 +658,8 @@
 | `map-transfer.routes` | `[]` | Разрешённые маршруты: `- {from: anarchy, to: survival, fee-percent: 30}`; `*` — любая карта. Нет маршрута — нельзя. |
 
 **Продажа регионов** (нужен WorldGuard 7). Создайте регион (`/rg define house1`), затем `/realty add house1 sale 50000` или `rent 5000 7`.
+
+Файлы: `land/realty.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -597,6 +686,8 @@
 
 **Заработок** — деньги за мобов и руду, начисляются раз в минуту.
 
+Файлы: `economy/earnings.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `earnings.enabled` | `true` | Вкл/выкл. |
@@ -615,6 +706,8 @@
 | `earnings.ores.<БЛОК>` | `DIAMOND_ORE: 15`... | Деньги за руду. |
 
 **Шахты** — зоны, которые сами заполняются рудой. Выделите `/ibmine wand` (или WorldEdit, или `pos1`/`pos2`), затем `/ibmine create <имя> [блоки|copy]`.
+
+Файлы: `game/mines-settings.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -680,6 +773,8 @@
 
 Призы лучшим игрокам за период, отдельно на каждой карте.
 
+Файлы: `holograms/top-rewards.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `top-rewards.enabled` | `true` | Вкл/выкл. |
@@ -698,6 +793,8 @@
 ## Приваты блоками
 
 Игрок ставит блок привата — вокруг появляется регион WorldGuard (нужен WorldGuard 7). У каждой карты свои настройки в `maps`. Команды: `/privat`, `/phome`.
+
+Файлы: `land/private-blocks.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -732,6 +829,8 @@
 - В 1.2.2 виды анархии с `height: 0` один раз стали кубами. Дальше значения ваши.
 
 Настройки внутри каждой карты (значение анархии / значение выживания):
+
+Файлы: `land/private-blocks.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -795,12 +894,14 @@
 
 Свои торговцы без других плагинов: `/ibtrader create <id> [заготовка|моб]`. Торговцы и товары сохраняются в `shops/traders.yml` — там расписан каждый параметр товара (`buy`, `sell`, `amount`, `stock`, `restock-minutes`, `daily-limit`, `permission`, `commands`, `price-drop-percent`...). Заготовки лежат в `shops/traders-templates.yml`: названия и подписи там — ключи вида `{t:trader-preset-farmer}` и показываются на языке сервера (`language`), поэтому при смене языка торговцы переводятся сами. С 1.3.1 старый `shops/traders.yml` при запуске делится сам: поставленные торговцы остаются, свои и изменённые заготовки переезжают в `shops/traders-templates.yml`, копия старого файла — `shops/traders.yml.1.3.0.bak`.
 
+Файлы: `shops/traders-settings.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `traders.enabled` | `true` | Вкл/выкл. |
 | `traders.command` / `aliases` | `ibtrader` / `[ibnpc, traders]` | Команда админа. |
 | `traders.look-at-players` | `true` | Новые торговцы поворачиваются к ближайшему игроку. |
-| `traders.remote-permission` | `""` | **Из меню — для всех (1.5.4).** Любой игрок открывает торговца кнопкой меню (`trader:ore-buyer`), не подходя к NPC. Нужно только для привилегий — впишите право в `config.yml`: `traders.remote-permission: "ibeconomy.trader.remote"` (на один магазин: `ibeconomy.trader.remote.ore-buyer`) и выдайте его группе. Левый клик покупает, правый продаёт. |
+| `traders.remote-permission` | `""` | **Из меню — для всех (1.5.4).** Любой игрок открывает торговца кнопкой меню (`trader:ore-buyer`), не подходя к NPC. Нужно только для привилегий — впишите право в `shops/traders-settings.yml`: `traders.remote-permission: "ibeconomy.trader.remote"` (на один магазин: `ibeconomy.trader.remote.ore-buyer`) и выдайте его группе. Левый клик покупает, правый продаёт. |
 | `traders.animations` | `true` | Анимированное имя над головой. |
 | `traders.name-animation` | `"shimmer,#FFD36E,#FFFFFF,bold"` | Анимация имени (`none` — неподвижное). |
 | `traders.label-background` | `"#90101018"` | Фон имени (`#AARRGGBB`, `none`). |
@@ -814,6 +915,8 @@
 ## Кейсы
 
 Свои кейсы без других плагинов: `/ibcase create <id> <шаблон>` превращает блок, на который вы смотрите, в кейс. Поставленные кейсы сохраняются в `cases/cases.yml`; шаблоны — в `cases/cases-templates.yml`: что внутри (`rewards` с `weight`, `rarity`, `item`, `money`, `rank` + `time`, `key`, `totem`, `xp`, `commands`), цена (`price`, `currency`), `key`, `free-every-hours`, `daily-limit`, `pity`, а также разделы `rarities`, `ranks` (группы LuckPerms с `weight`) и магические `totems`. Названия `{t:ключ}` показываются на языке сервера (`language`). Ключи: `/ibcase givekey <игрок> <шаблон> [кол-во] [virtual|item]`.
+
+Файлы: `cases/cases-settings.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -875,6 +978,8 @@
 
 Девять игр и меню `/casino` — [как они работают](GUIDE.ru.md#casino). По умолчанию выключено. `<игра>` — `coinflip`, `jackpot`, `rps`, `crash`, `roulette`, `mines`, `tower`, `slots`, `blackjack`.
 
+Файлы: `game/casino.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `casino.enabled` | `true` | Вкл/выкл всего казино (азартные игры). |
@@ -912,6 +1017,8 @@
 
 `/ah` и `/ibmail` — [как это работает](GUIDE.ru.md#auction). У каждой карты свой аукцион.
 
+Файлы: `shops/auction.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `auction.enabled` | `true` | Вкл/выкл. |
@@ -938,6 +1045,8 @@
 
 `/quests` — [как это работает](GUIDE.ru.md#quests).
 
+Файлы: `game/quests.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `quests.enabled` | `true` | Вкл/выкл. |
@@ -959,6 +1068,8 @@
 
 `/pass` — [как это работает](GUIDE.ru.md#season-pass).
 
+Файлы: `game/pass.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `pass.enabled` | `true` | Вкл/выкл. |
@@ -975,6 +1086,8 @@
 ## Экономические ивенты
 
 [Как это работает](GUIDE.ru.md#economy-events).
+
+Файлы: `economy/economy-events.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -997,6 +1110,8 @@
 ## Главное меню
 
 [Как это выглядит](GUIDE.ru.md#main-menu).
+
+Файлы: `interface/menu.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -1026,6 +1141,8 @@
 
 [Как это выглядит](GUIDE.ru.md#custom-menus).
 
+Файлы: `interface/custom-menus.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `custom-menus.enabled` | `true` | Вкл/выкл. |
@@ -1042,6 +1159,8 @@
 ## Профессии (1.4.5)
 
 [Как это выглядит](GUIDE.ru.md#jobs).
+
+Файлы: `game/jobs.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -1060,6 +1179,8 @@
 
 [Как это выглядит](GUIDE.ru.md#boosters).
 
+Файлы: `game/boosters.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `boosters.enabled / command / aliases` | `true / booster / [boosters, boost]` | Вкл/выкл и команда. |
@@ -1073,6 +1194,8 @@
 
 [Как это выглядит](GUIDE.ru.md#top-statues).
 
+Файлы: `holograms/top-statues.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `top-statues.enabled / command / aliases` | `true / ibstatue / [ibstatues, topstatue]` | Вкл/выкл и команда. |
@@ -1081,6 +1204,8 @@
 | `top-statues.label-height / head-scale / background-alpha` | `2.35 / 1.6 / 64` | Высота надписи, размер головы (head), фон надписи. |
 | `top-statues.podium-spacing / podium-heights` | `2.0 / [0, 0, 0]` | Расстояние между статуями пьедестала и их подъём. |
 | `top-statues.colors / lines` | `1 &6, 2 &f, 3 &#CD7F32` | Цвета мест и строки надписи ({color} {place} {name} {amount} {currency} {map}). |
+
+Файлы: `game/daily.yml` · `shops/traders-settings.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -1092,6 +1217,8 @@
 ## Предметы-меню (1.4.5)
 
 [Как это выглядит](GUIDE.ru.md#menu-items).
+
+Файлы: `interface/menu-items.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -1117,6 +1244,8 @@
 <a id="promotions"></a>
 ## Акции магазина и цены /sell
 
+Файлы: `shops/sell.yml`
+
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
 | `sell.floating.per-map` | `true` | У каждой карты своя плавающая цена `/sell`: пшеница, проданная на Анархии, дешевеет только на Анархии. `false` — одна цена на все карты. |
@@ -1132,6 +1261,8 @@
 ## Новое в 1.5.0: заявки, биржа, магазины, сундук-скупщик, платные команды, голоса
 
 [Мастер настройки](GUIDE.ru.md#setup-wizard) · [Редактор в игре](GUIDE.ru.md#editor) · [Заявки на покупку](GUIDE.ru.md#orders) · [Биржа и история цен](GUIDE.ru.md#market) · [Магазины игроков: витрина и поиск](GUIDE.ru.md#player-shops) · [Сундук-скупщик и жезл](GUIDE.ru.md#sell-chests) · [Платные команды](GUIDE.ru.md#command-costs) · [Награды за голоса](GUIDE.ru.md#votes) · [Автобаланс](GUIDE.ru.md#auto-balance) · [Поиск дюпа](GUIDE.ru.md#dupe-watch)
+
+Файлы: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -1174,6 +1305,8 @@
 ## Новое в 1.5.1: достижения, коллекции, контракты, живой аукцион, подарки, вайп
 
 [Достижения](GUIDE.ru.md#achievements) · [Коллекции](GUIDE.ru.md#collections) · [Контракты сервера](GUIDE.ru.md#contracts) · [Живой аукцион](GUIDE.ru.md#live-auction) · [Моя статистика](GUIDE.ru.md#my-stats) · [Подарки из донат-магазина](GUIDE.ru.md#gifts) · [Кейсы мышкой](GUIDE.ru.md#case-editor) · [Проверка настроек](GUIDE.ru.md#doctor) · [Магазины из ShopGUI+ и EconomyShopGUI](GUIDE.ru.md#shop-import) · [Управление с сайта и отчёт в Discord](GUIDE.ru.md#web-manage) · [Вайп денег по расписанию](GUIDE.ru.md#wipe-schedule) · [Файлы по папкам, голограммы, плейсхолдеры](GUIDE.ru.md#v151-files)
+
+Файлы: `shops/orders.yml` · `shops/auction.yml` · `shops/market.yml` · `shops/player-shops.yml` · `shops/sell-chests.yml` · `economy/command-costs.yml` · `game/votes.yml` · `economy/auto-balance.yml` · `admin/dupe-watch.yml` · `game/contracts-settings.yml` · `admin/web-panel.yml` · `admin/wipe-schedule.yml` · `shops/donation-market.yml` · `holograms/player-tops.yml` · `holograms/top-rewards.yml` · `shops/traders-settings.yml`
 
 | Настройка | По умолчанию | Что делает |
 |---|---|---|
@@ -1250,7 +1383,7 @@
 | | Настройка | По умолчанию | Что делает |
 |---|---|---|---|
 | `config.yml` | `server-site / site-show` | `""` / `menus, zone-board: true` | адрес сайта; где его показывать |
-| `config.yml` | `jobs.anti-abuse.no-rebuild` | `true` | строитель: одно место оплачивается один раз; за сломанный свой блок столько же следующих без оплаты |
+| `game/jobs.yml` | `jobs.anti-abuse.no-rebuild` | `true` | строитель: одно место оплачивается один раз; за сломанный свой блок столько же следующих без оплаты |
 | `config.yml` | `join-kits.window` | `true` | `/ibkit` открывает окно |
 | `shops/server-shops.yml` | `guard` | `1.4` | цена покупки не ниже цены продажи × это число |
 | `shops/server-shops.yml` | `shops.<shop>.markup` | `5` | во сколько раз купить дороже, чем сдать |

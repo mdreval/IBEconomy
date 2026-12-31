@@ -51,6 +51,14 @@ public final class Lang {
             }
             Map<String, String> merged = defaults(language);
             if (file.isFile()) {
+                try {
+                    int removed = removeRepeats(file);
+                    if (removed > 0) {
+                        plugin.getLogger().info("lang/" + language + ".yml: removed " + removed + " repeated lines");
+                    }
+                } catch (IOException exception) {
+                    plugin.getLogger().warning("Could not clean lang/" + language + ".yml: " + exception.getMessage());
+                }
                 YamlConfiguration custom = YamlConfiguration.loadConfiguration(file);
                 Map<String, String> outdated = new LinkedHashMap<>();
                 Map<String, String> missing = new LinkedHashMap<>();
@@ -140,6 +148,79 @@ public final class Lang {
             }
         }
         return false;
+    }
+
+    /**
+     * 1.6.1: убрать тексты, записанные в файле дважды. Работает только последний, поэтому удаляются те, что выше.
+     * Если после этого хоть один текст стал бы другим, файл не меняется. Возвращает, сколько текстов убрано.
+     * 1.6.1: remove texts written twice in the file. Only the last one works, so the ones above it go.
+     * If any text would change because of that, the file is left alone. Returns how many texts were removed.
+     */
+    static int removeRepeats(File file) throws IOException {
+        List<String> lines = java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
+        Map<String, Integer> last = new java.util.HashMap<>();
+        for (int i = 0; i < lines.size(); i++) {
+            String key = topKey(lines.get(i));
+            if (key != null) {
+                last.put(key, i);
+            }
+        }
+        List<String> kept = new java.util.ArrayList<>(lines.size());
+        int removed = 0;
+        boolean skip = false;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            String key = topKey(line);
+            if (key != null) {
+                skip = last.get(key) != i;
+                removed += skip ? 1 : 0;
+            } else if (line.isBlank() || line.startsWith("#")) {
+                skip = false;
+            }
+            if (skip || line.isBlank() && removed > 0 && !kept.isEmpty() && kept.get(kept.size() - 1).isBlank()
+                    && i > 0 && !lines.get(i - 1).isBlank()) {
+                continue; // повтор или пустая строка, оставшаяся после него / a repeat, or the blank line left after it
+            }
+            kept.add(line);
+        }
+        if (removed == 0) {
+            return 0;
+        }
+        YamlConfiguration before = new YamlConfiguration();
+        YamlConfiguration after = new YamlConfiguration();
+        try {
+            before.loadFromString(String.join("\n", lines));
+            after.loadFromString(String.join("\n", kept));
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            return 0;
+        }
+        if (!sameTexts(before, after)) {
+            return 0;
+        }
+        java.nio.file.Files.write(file.toPath(), kept, StandardCharsets.UTF_8);
+        return removed;
+    }
+
+    private static boolean sameTexts(YamlConfiguration before, YamlConfiguration after) {
+        if (!before.getKeys(false).equals(after.getKeys(false))) {
+            return false;
+        }
+        for (String key : before.getKeys(false)) {
+            if (!String.valueOf(before.get(key)).equals(String.valueOf(after.get(key)))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Ключ строки «ключ: текст» без отступа, иначе null. / The key of an unindented "key: text" line, otherwise null. */
+    private static String topKey(String line) {
+        int colon = line.indexOf(':');
+        if (colon <= 0 || line.startsWith(" ") || line.startsWith("#") || line.startsWith("-") || line.startsWith("\t")
+                || line.startsWith("\"") || line.startsWith("'") || colon + 1 < line.length() && line.charAt(colon + 1) != ' ') {
+            return null;
+        }
+        return line.substring(0, colon).trim();
     }
 
     /** Заменить устаревшие строки и дописать новые ключи, не трогая остальное. / Replace outdated lines, append new keys. */

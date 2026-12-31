@@ -177,6 +177,7 @@ world-groups:
 | `pvp/` 中的其他文件、`events/` 文件夹 | 可以，但之后请在每台服务器检查“在哪里生效” |
 | `holograms/`、`cases/`、`game/mines/` | 否：全息图、箱子和矿场位于各自服务器的世界里 |
 | `data/`、`data.db` | **绝对不要复制** |
+| `economy/`、`land/`、`interface/`、`shops/sell.yml` 以及其他部分文件（[列表](CONFIG.zh.md#config-files)） | 可以，所有服务器规则相同。`admin/web-panel.yml`：同一台机器上的两个服务器需要不同的端口 |
 | `config.yml` | 可以，但之后要改 `server-name` 和 `world-groups` |
 
 <a id="check"></a>

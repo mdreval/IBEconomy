@@ -2,12 +2,17 @@
 #  IB Economy — главный файл настроек / main configuration file
 #  Комментарии: сначала по-русски, затем по-английски.
 #  Comments: Russian first, then English.
+#
+#  Большие разделы лежат в своих файлах, здесь от них только enabled и путь после стрелки →, например economy/bank.yml.
+#  Что где лежит: FILES.txt. Искать настройку в игре: /ibe search банк
+#  The big sections are in their own files; here is only "enabled" and the path after the arrow →, e.g. economy/bank.yml.
+#  What is where: FILES.txt. Find a setting in the game: /ibe search bank
 #  После правки / after editing: /ibeconomy reload
 # ============================================================================
 
 # Версия файла настроек. Не меняйте: плагин сам повышает её после разового обновления config.yml.
 # Config file version. Do not change: the plugin raises it itself after a one-time config.yml upgrade.
-config-version: 53
+config-version: 54
 
 # Язык сообщений по умолчанию: en, ru, uk, de, es, fr, pl, pt, tr, zh.
 # Тексты лежат в папке lang/, их можно менять.

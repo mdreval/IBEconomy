@@ -144,21 +144,36 @@ public final class PluginFiles {
         String text = """
                 IB Economy - что где лежит / what is where
                 ==========================================
-                config.yml       общие настройки, включить и выключить функции / general settings, features on and off
+                config.yml       включить и выключить функции, общие и небольшие настройки, база, сеть серверов /
+                                 features on and off, general and small settings, the database, the server network
+                                 Большие разделы лежат в своих файлах ниже, в config.yml у них строка enabled и путь. /
+                                 The big sections are in their own files below; config.yml has their enabled line and the path.
                 currencies/      валюты / currencies
                 lang/            тексты на 10 языках / texts in 10 languages
                 menus/           меню: main, hub, выбор сервера, anarchy, survival и свои / menus: main, hub, the server choice, anarchy, survival and yours
 
-                shops/           prices.yml (/sell), shop.yml (донат-магазин / donation shop), traders.yml, traders-templates.yml (NPC),
+                economy/         bank.yml, loans.yml, term-deposits.yml, treasury.yml (казна и налоги / treasury and taxes),
+                                 auto-balance.yml, economy-events.yml, map-transfer.yml, earnings.yml (заработок / earnings),
+                                 command-costs.yml (платные команды / paid commands), subscriptions.yml
+                shops/           sell.yml (/sell), market.yml (биржа / exchange), auction.yml, donation-market.yml, orders.yml,
+                                 sell-chests.yml, signs.yml, player-shops.yml, donations.yml, traders-settings.yml (настройки / settings),
+                                 prices.yml (/sell), shop.yml (донат-магазин / donation shop), traders.yml, traders-templates.yml (NPC),
                                  exchange-market.yml (/market), live-auction.yml (живые торги / live auction),
                                  server-shops.yml (магазин по категориям /shop / the shop by category),
                                  buyer.yml (скупщик /buyer: прокачка цены, автопродажа / the buyer: price upgrades, auto-sell),
                                  storage.yml (личный склад / personal storage), smith.yml (кузнец / the smith),
                                  drinks.yml (напитки / drinks), announce.yml (платные объявления / paid announcements)
-                cases/           cases-templates.yml (призы кейсов / case prizes), cases.yml (где стоят / where they stand)
-                clans/           clans.yml (кланы: цены, роли, уровни, теги / clans: prices, roles, levels, tags)
-                holograms/       holograms-templates.yml (вид / look), holograms.yml, statues.yml (где стоят / where they stand)
-                game/            kits.yml, achievements.yml, collections.yml, contracts.yml, goals.yml, mines.yml,
+                land/            private-blocks.yml (приваты блоками / block claims), realty.yml (дома и участки / houses and plots)
+                interface/       menu.yml (настройки и кнопки меню / menu settings and buttons), menu-items.yml (предметы-меню / menu items),
+                                 custom-menus.yml (настройки своих меню / settings of your own menus)
+                admin/           web-panel.yml, dupe-watch.yml, wipe-schedule.yml, join-message.yml, commands.yml (названия команд / command names)
+                cases/           cases-settings.yml (настройки / settings), cases-templates.yml (призы кейсов / case prizes), cases.yml (где стоят / where they stand)
+                clans/           clan-system.yml (части кланов / clan parts), clans.yml (кланы: цены, роли, уровни, теги / clans: prices, roles, levels, tags)
+                holograms/       holograms-settings.yml, player-tops.yml, top-statues.yml, top-rewards.yml, public-top.yml (настройки / settings),
+                                 holograms-templates.yml (вид / look), holograms.yml, statues.yml (где стоят / where they stand)
+                game/            jobs.yml, quests.yml, pass.yml, daily.yml, playtime-rewards.yml, boosters.yml, casino.yml, votes.yml,
+                                 mines-settings.yml, contracts-settings.yml (настройки / settings),
+                                 kits.yml, achievements.yml, collections.yml, contracts.yml, goals.yml, mines.yml,
                                  big-tools.yml (инструменты 3×3 / 3×3 tools), ranks.yml (привилегии / privileges),
                                  stickers.yml (стикеры / stickers),
                                  zones.yml (шахта и лесопилка / the mine and the sawmill),

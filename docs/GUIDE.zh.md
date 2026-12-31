@@ -19,7 +19,7 @@
 | | | |
 |---|---|---|
 | **1. [入门](#getting-started)** | **6. [方块领地](#block-privates)** | **11. [排行榜、全息图与界面](#tops-and-screens)** |
-| [安装](#installation) · [迁移](#moving-in) | **7. [区域商店](#region-shop)** | [排行榜](#top) · [全息图](#holograms) · [登录欢迎](#join-greeting) |
+| [安装](#installation) · [设置在哪里](#settings-files) · [迁移](#moving-in) | **7. [区域商店](#region-shop)** | [排行榜](#top) · [全息图](#holograms) · [登录欢迎](#join-greeting) |
 | [谁来保管金钱](#economy-provider) · [群组服](#network) | **8. [国库与税收](#treasury-and-taxes)** | [公开排行榜](#public-top) · [Bedrock](#bedrock) · [占位符](#placeholders) |
 | **2. [货币与地图](#currencies-and-maps)** | [国库](#treasury) · [税收](#taxes) · [死亡损失](#death-loss) | **12. [保护与管理工具](#protection-and-admin)** |
 | [货币](#currencies) · [地图](#maps) · [大厅和关闭的地图](#map-limits) · [兑换](#exchange) | **9. [游戏与社区](#games-and-community)** | [防小号](#alt-protection) · [撤销与统计](#undo-and-stats) |
@@ -48,7 +48,7 @@
 | **67. [事件：空投](#airdrop)** · **68. [事件：神秘商人](#secret-trader)** | **69. [事件：比赛](#contests)** · **70. [事件：Boss](#boss)** · [时间表：空投、商人、比赛和 Boss 都一样](#event-schedule) | **71. [快递](#courier)** |
 
 > [!TIP]
-> 每个功能在 `config.yml` 中都有自己的部分，带有 `enabled: true/false`。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
+> 每个功能都在 `config.yml` 中开关（`enabled: true/false`）。从 1.6.1 起，大型功能的设置放在各自的文件里：[什么在哪里](#settings-files)。修改数值后执行 `/ibe reload`。关闭的功能不会注册其命令。
 
 ---
 
@@ -65,6 +65,38 @@
 
 > [!NOTE]
 > 已经装了其他经济插件（CMI、EssentialsX、EasyEco）？请先阅读[谁来保管金钱](#economy-provider)。
+
+<a id="settings-files"></a>
+### 设置在哪里
+
+从 1.6.1 起，`config.yml` 的长度约为原来的三分之一，只保留通用设置、小功能和开关。每个大型功能在文件夹里都有自己的文件：
+
+| 文件夹 | 内容 |
+|---|---|
+| `economy/` | 银行、贷款、定期存款、国库与税收、地图间转账、付费命令、收入 |
+| `shops/` | `/sell`、交易所、拍卖、捐赠市场、求购、告示牌、商人、价格与商品 |
+| `game/` | 职业、任务、赛季通行证、每日奖励、加成、矿场、赌场、投票、礼包 |
+| `land/` | 领地方块和房屋 |
+| `interface/` | 菜单外观、`/ibmenu` 按钮、菜单物品 |
+| `holograms/` | 全息图、排行榜、雕像、排行奖励 |
+| `cases/` | 箱子 |
+| `clans/` | 公会 |
+| `admin/` | 网页面板、复制监控、定时清档、进服欢迎、命令名称 |
+
+逐个文件的完整列表：[设置参考](CONFIG.zh.md#config-files)。插件文件夹里的 `FILES.txt` 也有同样的列表。
+
+**示例：修改银行利息**
+
+1. 打开 `plugins/IBEconomy/config.yml`，找到 `bank:`。它上方箭头后面写着路径：`→ economy/bank.yml`。
+2. 就在那里用 `enabled: true` 或 `false` 开启或关闭银行。
+3. 其余设置都在 `plugins/IBEconomy/economy/bank.yml`。修改数字并保存文件。
+4. 执行 `/ibe reload`。
+
+**完全不碰文件：** `/ibe editor` 可以用鼠标修改同样的设置，`/ibe search bank` 会找到设置并显示它在哪个文件里。
+
+- **从旧版本更新？** 什么都不用做：首次启动时插件会自动把您的设置分到各个文件。您的所有数值都会保留。完整的旧文件保存在 `backups/config/`。
+- **习惯把所有设置写在 `config.yml`？** 仍然可以：写在那里的设置优先，并会在下次修改或启动时移到自己的文件。
+- **要退回 1.6.0？** 停止服务器，从 `backups/config/` 取出最新的 `config-v53-<日期>.yml`，替换 `config.yml`。1.6.0 不会读取新文件。
 
 <a id="moving-in"></a>
 ### 从其他插件迁移
@@ -265,6 +297,7 @@ exchange:
 | `/mapmoney anarchy virus 5000` | 从任意地图 |
 
 ```yaml
+# plugins/IBEconomy/economy/map-transfer.yml
 map-transfer:
   no-return: true     # 无政府 → 生存 之后，永远不能 生存 → 无政府
   once: false         # true = 每条路线只能用一次
@@ -392,7 +425,7 @@ diamond    wheat      hand                       <- 物品 id，或 hand = 手�
 - **地图**仍用聊天中的按钮选择，例如 `/daily` 和在大厅使用 `/exchange` 时：这样更快。
 - **用于你自己菜单的按钮。** `/ibe editor` → “菜单” → 按钮 → “任意点击”：新增 `loan`、`lend`、`coins`、`banknote`、`payrequest`、`promo`、`trade` 和 `privats`（我的领地）。
 - **领地好友**也可点击添加：`/privat` → 右键领地，或在领地菜单中点“成员”。
-- **不需要窗口？** 在 `config.yml` 中设置 `menu.windows: false`，然后 `/ibe reload`：回复会重新出现在聊天中。
+- **不需要窗口？** 在 `interface/menu.yml` 中设置 `menu.windows: false`，然后 `/ibe reload`：回复会重新出现在聊天中。
 
 <a id="bank-or-deposit"></a>
 ### 银行还是定期存款？
@@ -416,6 +449,7 @@ diamond    wheat      hand                       <- 物品 id，或 hand = 手�
 - `/bank upgrade` 购买下一级（更大容量、更高利息）。
 
 ```yaml
+# plugins/IBEconomy/economy/bank.yml
 bank:
   levels:
     1: {capacity: 10000, interest-percent: 0.2, max-interest: 20, upgrade-cost: 0}
@@ -475,6 +509,7 @@ bank:
 每 `interval-minutes` 分钟的**活跃**游戏时间，玩家获得金钱。闲置超过 `afk-minutes` 不计入。
 
 ```yaml
+# plugins/IBEconomy/game/playtime-rewards.yml
 playtime-rewards:
   interval-minutes: 30
   disabled-maps: [hub]
@@ -497,6 +532,7 @@ playtime-rewards:
 
 **连签奖励（1.4.5）。** `daily.milestones`——在连签第 N 天额外发放的奖励：默认 7 天——1000，14 天——3000，30 天——50 红宝石并全服公告。每天可设：`amount`、`currency`（留空为 /daily 的货币）、`commands`（`%player%`、`%streak%`）、`broadcast: true`。断签超过 `reset-after-hours`——连签从 1 重新开始，奖励可再次获得。占位符 `%ibeco_daily_next_milestone%`——下一个奖励的天数。
 ```yaml
+# plugins/IBEconomy/game/daily.yml
 daily:
   milestones:
     7: {amount: 1000}
@@ -604,6 +640,7 @@ daily:
 <summary><b>示例：top-rewards</b></summary>
 
 ```yaml
+# plugins/IBEconomy/holograms/top-rewards.yml
 top-rewards:
   by: earned              # earned | balance
   from-treasury: true
@@ -711,6 +748,7 @@ top-rewards:
 - 权限：`ibeconomy.privat.admin`。
 
 ```yaml
+# plugins/IBEconomy/land/private-blocks.yml
 private-blocks:
   cleanup:
     command-days: 180    # /privat cleanup 不写天数 = 180
@@ -776,6 +814,7 @@ private-blocks:
 - 权限：`ibeconomy.realty.admin`。
 
 ```yaml
+# plugins/IBEconomy/land/realty.yml
 realty:
   cleanup:
     command-days: 180    # /realty cleanup 不写天数 = 180
@@ -930,6 +969,7 @@ ibtopup {player} {amount} {payment_id}
 <summary><b>示例：方块领地税</b></summary>
 
 ```yaml
+# plugins/IBEconomy/economy/subscriptions.yml
 subscriptions:
   enabled: true
   list:
@@ -949,6 +989,7 @@ subscriptions:
 <summary><b>示例：两张地图不同的税</b></summary>
 
 ```yaml
+# plugins/IBEconomy/economy/subscriptions.yml
 subscriptions:
   enabled: true
   list:
@@ -1174,6 +1215,7 @@ subscriptions:
 <a id="undo-and-stats"></a>
 ### 撤销与统计
 
+- `/history`（1.6.1）：收入为绿色并带 +，支出为红色并带 −。底部的漏斗选择显示内容：转账、银行、商店、工作与奖励、游戏、管理员、税费。也可用命令：`/history shop`。
 - `/eco history <玩家>` 在每行显示 `#id` —— 点击或 `/eco undo <id>` 可撤销（转账会退回给发送者）。
 - `/eco stats 7` —— 按类型统计产生和移除的金钱；网页面板有日、周、月和半年图表。
 - `/ibe menu` —— 管理菜单：玩家、余额、历史，一键给予和扣除。
@@ -1264,7 +1306,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 
 即使 WorldGuard 或其他保护禁止生物（大厅的 `mob-spawning deny`），商人也会出现。它们无法被移动、推动或伤害；若被挪开会自动回到原位。 任何生物都可以当商人（`/ibtrader create <id> <生物>`，按 Tab 显示完整列表：zombie、witch、pig、panda……），首领和盔甲架除外。商人不会在阳光下燃烧（僵尸、骷髅），不会变成别的生物（僵尸变溺尸、猪灵变僵尸、村民变女巫），也不会传送（末影人）。
 
-**商人头顶的标签**（1.4.1）是一个全息图模板 —— `holograms/holograms-templates.yml` 中的 `trader`，每项设置都在那里说明。改了它，所有商人都会跟着变：行、颜色、动画、宽度、背景、大小、边框，甚至带占位符的个人行。给部分商人自己的外观：复制 `trader` 块，改名（`trader-vip`），`/ibe reload` 后 `/ibtrader set <id> label trader-vip`（`label default` —— 改回，`label off` —— 简单标签）。行中可用：`{trader-name}`、`{trader-name-plain}`、`{trader-subtitle}`、`{trader-hint}`。底部提示：`/ibtrader set <id> hint off` —— 不显示，`hint <文本>` —— 自定义，`hint on` —— 按模式。所有商人的模板 —— `config.yml` 中的 `traders.label-template`。
+**商人头顶的标签**（1.4.1）是一个全息图模板 —— `holograms/holograms-templates.yml` 中的 `trader`，每项设置都在那里说明。改了它，所有商人都会跟着变：行、颜色、动画、宽度、背景、大小、边框，甚至带占位符的个人行。给部分商人自己的外观：复制 `trader` 块，改名（`trader-vip`），`/ibe reload` 后 `/ibtrader set <id> label trader-vip`（`label default` —— 改回，`label off` —— 简单标签）。行中可用：`{trader-name}`、`{trader-name-plain}`、`{trader-subtitle}`、`{trader-hint}`。底部提示：`/ibtrader set <id> hint off` —— 不显示，`hint <文本>` —— 自定义，`hint on` —— 按模式。所有商人的模板 —— `shops/traders-settings.yml` 中的 `traders.label-template`。
 
 ```text
 /ibtrader create miner ore-buyer       # 矿石收购商，自带商品
@@ -1308,7 +1350,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 - **1.4.5：** 大量购买时售价上涨：每买入 `price-rise-step` 个上涨 `price-rise-percent`，最高 `price-max-percent`（默认 200%），每小时恢复。`traders.floating-prices: false`——所有商人价格固定。
 - **1.4.8：统一经济。** 收购商按 `shops/prices.yml` 中 `/sell` 价格的 1.3 倍付款；卖给玩家的价格不低于 `/sell` × 2。更新到 1.4.8 时，所有预设和已放置的商人会重新计算一次（旧文件：`*.before-1.4.8`）。
 - **1.4.8：一家商店，多个入口。** 从预设放置的 NPC 不再复制商品，而是链接到预设。该预设的所有 NPC、菜单按钮和全息图打开同一家商店：相同的商品和价格、共享的每日限额、共享的库存。即使还没有放置 NPC，商店也能使用；修改其任一 NPC 的商品会对所有入口生效（保存到 `shops/traders-templates.yml`）。之前放置且商品相同的 NPC 会在更新时自动链接（旧文件：`traders.yml.before-shops`）。
-- **从菜单打开——所有人可用（1.5.4）。** 任何玩家都可用菜单按钮（`trader:ore-buyer`）打开商人，无需走到 NPC。只给特权？在 `config.yml` 写 `traders.remote-permission: "ibeconomy.trader.remote"`（单个商店：`ibeconomy.trader.remote.ore-buyer`）并授予该组。左键购买，右键出售。
+- **从菜单打开——所有人可用（1.5.4）。** 任何玩家都可用菜单按钮（`trader:ore-buyer`）打开商人，无需走到 NPC。只给特权？在 `shops/traders-settings.yml` 写 `traders.remote-permission: "ibeconomy.trader.remote"`（单个商店：`ibeconomy.trader.remote.ore-buyer`）并授予该组。左键购买，右键出售。
 - **1.4.8：商人菜单** —— `menus/traders.yml`（`/ibmenus open traders`，`/menu` 中有按钮）：服务器所有商人都在一个菜单里。 从菜单打开的商人带有**返回**按钮；在 `/ibmenu` 中，“商人”按钮替换了“排行奖励”（它们仍在 `/top` 中）。
 
 **示例：到处都是同一个矿石收购商。** 下面每一行都打开同一家商店——商品、价格和每日限额共享。带玩家皮肤的 NPC（Citizens、FancyNpcs…）点击时执行控制台命令；NPC 和全息图不需要权限。付款使用玩家所在地图的货币。
@@ -1397,7 +1439,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 <a id="case-animations"></a>
 ### 动画
 
-`config.yml` 保存所有箱子的**默认值**：方块上为 `cases.animation`，无方块时（全息图、NPC、`/ibe open`）为 `cases.menu-animation`。每个箱子都可以在 `cases/cases-templates.yml` 中设置**自己的** `animation:`——此时使用它，其他箱子保持默认。内置箱子：`daily` — `spin`、`common` — `roulette`、`rare` — `beam`、`donate` — `wheel`、`legendary` — `quad`。无方块打开时，`roulette`、`wheel`、`blind` 和 `quad` 同样可用；`circle`、`spin` 和 `beam` 改用 `menu-animation`。史诗和传说奖品会放烟花，并在聊天和 Discord 中公告。
+`cases/cases-settings.yml` 保存所有箱子的**默认值**：方块上为 `cases.animation`，无方块时（全息图、NPC、`/ibe open`）为 `cases.menu-animation`。每个箱子都可以在 `cases/cases-templates.yml` 中设置**自己的** `animation:`——此时使用它，其他箱子保持默认。内置箱子：`daily` — `spin`、`common` — `roulette`、`rare` — `beam`、`donate` — `wheel`、`legendary` — `quad`。无方块打开时，`roulette`、`wheel`、`blind` 和 `quad` 同样可用；`circle`、`spin` 和 `beam` 改用 `menu-animation`。史诗和传说奖品会放烟花，并在聊天和 Discord 中公告。
 
 | 动画 | 玩家看到什么 |
 |---|---|
@@ -1427,6 +1469,7 @@ api.deposit(player.getUniqueId(), "rubies", null, new BigDecimal("10"), "quest r
 | `animation` | 开启动画，见上表 |
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   legendary:
     animation: quad
@@ -1479,13 +1522,14 @@ cases:
 /ibcase template create vip-case donate                                                        # 复制 donate
 /ibcase template set vip-case name &d&lVIP case                                                # 玩家看到的名称
 /ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # 图标、价格、钥匙、动画、粒子……
-/ibcase template set vip-case animation default                                                # 恢复为 config.yml 的值
+/ibcase template set vip-case animation default                                                # 恢复为 cases/cases-settings.yml 的值
 /ibcase template info vip-case                                                                 # 查看设置和带编号的奖品
 /ibcase template removeitem vip-case 3                                                         # 移除 3 号奖品（管理员在箱子菜单中也能看到编号）
 /ibcase template delete vip-case                                                               # 删除（仅当它没有放在任何方块上时）
 ```
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   vip-case:                      # id: 字母、数字、- 和 _
     name: "&d&lVIP case"
@@ -1549,6 +1593,7 @@ cases:
 **在文件中也一样：** `cases/cases-templates.yml`。命令写入的正是这些内容，你也可以手动编辑，然后 `/ibe reload`：
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   donate:
     maps:
@@ -1781,6 +1826,7 @@ rewards:
 `limits`（同时可上架几件）和 `tax`（%）是权限阶梯。任何权限和组都可用，不只是自带的：拥有多个的玩家取 **最高** 上限和 **最低** 税率；`default` 适用于其他所有人。
 
 ```yaml
+# plugins/IBEconomy/shops/auction.yml
 auction:
   limits:
     default: 5
@@ -1841,7 +1887,7 @@ auction:
 > [!TIP]
 > **用鼠标更简单（1.5.7）：** `/ibe editor` → “任务、职业、奖励” → 任务。[逐步说明](#editor-rewards)。
 
-`/quests`（也可 `/tasks`）— 玩家每天从 `config.yml` 的任务池获得 `daily-count`（3）个任务，每周获得 `weekly-count`（2）个。每个玩家有自己的一组；一整天或一整周不变。完成任务立即发奖：在完成任务的地图上发钱、执行命令、给赛季通行证经验。
+`/quests`（也可 `/tasks`）— 玩家每天从 `game/quests.yml` 的任务池获得 `daily-count`（3）个任务，每周获得 `weekly-count`（2）个。每个玩家有自己的一组；一整天或一整周不变。完成任务立即发奖：在完成任务的地图上发钱、执行命令、给赛季通行证经验。
 
 | 类型 | 计数 | `filter` |
 |---|---|---|
@@ -1856,6 +1902,7 @@ auction:
 | `chop` · `auction-lot` · `helper` · `job-join` · `clan-join` · `privat-place` · `shop-buy` · `kit` · `menu` · `bank` · `pay` · `order` · `realty` · `map-visit` (1.5.7) | [做什么](#newbie-path) | — |
 
 ```yaml
+# plugins/IBEconomy/game/quests.yml
 quests:
   daily-count: 3
   weekly-count: 2
@@ -1904,6 +1951,7 @@ quests:
 4. 每个奖励每赛季只能领一次。新赛季开始时，经验和已领奖励重新开始。
 
 ```yaml
+# plugins/IBEconomy/game/pass.yml
 pass:
   reset: monthly
   xp-per-level: 100
@@ -1945,7 +1993,7 @@ pass:
 <a id="economy-events"></a>
 ## 21. 经济活动
 
-按计划进行的活动：在指定的日期和时间段内倍率生效。开始和结束会在聊天中公告。`config.yml` 中的示例默认关闭 — 打开你需要的。
+按计划进行的活动：在指定的日期和时间段内倍率生效。开始和结束会在聊天中公告。`economy/economy-events.yml` 中的示例默认关闭 — 打开你需要的。
 
 | 活动设置 | 作用 |
 |---|---|
@@ -1959,6 +2007,7 @@ pass:
 | `maps` | 只在这些地图；留空 — 所有地图 |
 
 ```yaml
+# plugins/IBEconomy/economy/economy-events.yml
 economy-events:
   list:
     double-weekend:
@@ -2031,8 +2080,9 @@ economy-events:
 ```
 他能看到 **管理**，里面只有 发放 / 扣除 / 设置余额 和 玩家记录。想自己测试：取消 OP（控制台 `deop <名字>`）再给自己权限。按钮的权限在 `menu.admin.buttons.<按钮>.permission` 中修改。
 
-**自定义按钮** —— 在 `config.yml` → `menu.buttons`（以及 `menu.admin.buttons`）：
+**自定义按钮** —— 在 `interface/menu.yml` → `menu.buttons`（以及 `menu.admin.buttons`）：
 ```yaml
+# plugins/IBEconomy/interface/menu.yml
 menu:
   buttons:
     spawn:
@@ -2239,7 +2289,7 @@ items:
 ```
 左键——买 1 个，Shift+左键——买一组（`stack`，默认 64），右键——卖 1 个，Shift+右键——卖一组，中键——卖出背包里**全部**该物品。`buy: 0`——不出售，`sell: 0`——不收购。钱来自玩家所在地图（分地图货币）或共享余额（红宝石）。带名字或附魔的物品不收购。
 
-**浮动价格**（config.yml 中 `custom-menus.dynamic-prices.enabled: true`）：每买入 `step`（64）个，价格上涨 `change-percent`（5%），最高 `max-percent`（200%）；每卖出 64 个下降，最低 `min-percent`（50%）。每小时按 `recover-percent-per-hour`（10%）恢复。描述中显示「▲ 价格 +10%（需求旺）」。`per-map: true`——每张地图价格独立。
+**浮动价格**（interface/custom-menus.yml 中 `custom-menus.dynamic-prices.enabled: true`）：每买入 `step`（64）个，价格上涨 `change-percent`（5%），最高 `max-percent`（200%）；每卖出 64 个下降，最低 `min-percent`（50%）。每小时按 `recover-percent-per-hour`（10%）恢复。描述中显示「▲ 价格 +10%（需求旺）」。`per-map: true`——每张地图价格独立。
 
 **分页。** 图标设 `page: 2` 即在第 2 页，`page: 0`——每页都显示。翻页按钮使用 `[prev-page]` 和 `[next-page]`。标题中可用 `{page}` 和 `{pages}`。现成示例——`shop-example.yml`。
 
@@ -2382,6 +2432,7 @@ items:
 - 每级增加 **+5%** 报酬（`level-bonus-percent`）：11 级矿工多赚 50%。
 - 升级奖励为命令：
 ```yaml
+# plugins/IBEconomy/game/jobs.yml
 jobs:
   list:
     miner:
@@ -2430,6 +2481,7 @@ jobs:
 
 **自定义加成**——在 `boosters.list` 中：
 ```yaml
+# plugins/IBEconomy/game/boosters.yml
 boosters:
   list:
     x5-global:
@@ -2472,7 +2524,7 @@ boosters:
 
 示例：`/ibstatue podium rich rubies`——红宝石排行；`/ibstatue podium anarchy dollars anarchy`——即使雕像在大厅也显示无政府地图的美元排行；`/ibstatue podium heads - - head`——用大头颅代替盔甲架。
 
-**外观**（config.yml 中的 `top-statues`）：`style: stand` 或 `head`（`head-scale`），`armor: false`——不穿盔甲，`lines`——文字（`{color}`、`{place}`、`{name}`、`{amount}`、`{currency}`、`{map}`），`colors`——各名次颜色。皮肤来自 `heads.yml`——玩家进服时插件会记住皮肤，因此离线服务器也能显示真实面孔。空名次显示骷髅头和「暂无」。
+**外观**（holograms/top-statues.yml 中的 `top-statues`）：`style: stand` 或 `head`（`head-scale`），`armor: false`——不穿盔甲，`lines`——文字（`{color}`、`{place}`、`{name}`、`{amount}`、`{currency}`、`{map}`），`colors`——各名次颜色。皮肤来自 `heads.yml`——玩家进服时插件会记住皮肤，因此离线服务器也能显示真实面孔。空名次显示骷髅头和「暂无」。
 
 **大厅里的雕像。** 在没有自己货币的地图（大厅）需指定显示哪张地图的排行：`/ibstatue podium spawn dollars virus`。不写地图时命令会列出地图。
 
@@ -2510,8 +2562,9 @@ IB Economy 会自己给玩家一个快捷栏物品，用来打开菜单——就
 - **第 9 格被占用？** 放到任意空格。没有空格时玩家的物品不受影响：只有该玩家在聊天中收到一条提示，一旦有空格，物品会自动出现（1.5.6）。
 - 名称和描述使用玩家的语言（`{t:键}`）。
 
-`config.yml` 中是这样写的（升级到 1.4.5 时 `menu-items` 段会自动添加）：
+`interface/menu-items.yml` 中是这样写的（升级到 1.4.5 时 `menu-items` 段会自动添加）：
 ```yaml
+# plugins/IBEconomy/interface/menu-items.yml
 menu-items:
   enabled: true
   items:
@@ -2549,6 +2602,7 @@ menu-items:
 
 **第 2 步：每张地图一个物品.** 下面是有大厅、生存和无政府的服务器示例。每个物品是 `items:` 下的一个块，块名随意。`survival` 和 `anarchy` 菜单是 `menus/` 中的现成文件。
 ```yaml
+# plugins/IBEconomy/interface/menu-items.yml
 menu-items:
   enabled: true
   items:
@@ -2671,7 +2725,7 @@ items:
     itemflags: inventory-modify, death-keep
 ```
 ```yaml
-# plugins/IBEconomy/config.yml (after)
+# plugins/IBEconomy/interface/menu-items.yml (after)
 menu-items:
   items:
     hub-star:
@@ -3044,7 +3098,7 @@ world-groups:
 > - 最快：输入 `/ibmine wand`；
 > - 或用鼠标：`/ibe editor` → “矿场和伐木场” 或 “房产” → “领取插件的金斧”。
 >
-> 它的名字是 “标记斧 · IB Economy”。箱子里的普通木斧或金斧什么都标记不了：只有这一把能设角点。**左键** 点方块 — 角 1，**右键** — 角 2。WorldEdit 选区也可以。谁能领取：管理员（OP）；也可以授予命令权限 `ibeconomy.mine.admin` 和编辑器权限 `ibeconomy.admin`。想换外观 — `config.yml` 里的 `mines.wand-item`。
+> 它的名字是 “标记斧 · IB Economy”。箱子里的普通木斧或金斧什么都标记不了：只有这一把能设角点。**左键** 点方块 — 角 1，**右键** — 角 2。WorldEdit 选区也可以。谁能领取：管理员（OP）；也可以授予命令权限 `ibeconomy.mine.admin` 和编辑器权限 `ibeconomy.admin`。想换外观 — `game/mines-settings.yml` 里的 `mines.wand-item`。
 
 1. `/ibe editor` → 领取[插件的金斧](#golden-axe)：用命令 `/ibmine wand`，或在这里 “矿场和伐木场” → “领取插件的金斧”。左键方块标记一个角，右键标记对角。两个角构成一个长方体：中间的一切都会成为矿场。
 2. 两个角都标记后，聊天会询问这里放什么：点击 [矿场或伐木场]。编辑器里也有同样的窗口：“新矿场”。
@@ -3054,7 +3108,7 @@ world-groups:
 6. 列表显示所有矿场和伐木场、距离以及剩余量。“显示” 按钮只保留矿场或只保留伐木场。点击可打开卡片。
 7. 传送会把你放在旁边 2 格处的坚实地面上，面向它。
 
-**大厅或出生点受 WorldGuard 保护？** 无需手动设置。放在其他区域内的矿场只开放自己：玩家可以在矿场里破坏方块，但不能放置，周围仍受保护。插件会自己创建区域 `ibe-mine-<名称>`，优先级高于周围的区域。那里早已有一个不起作用的矿场：打开它的卡片并开启 “在保护区内可用”。伐木场在任何保护区内都能自动工作。不需要的话：在 `config.yml` 中设置 `mines.open-in-regions: false`。
+**大厅或出生点受 WorldGuard 保护？** 无需手动设置。放在其他区域内的矿场只开放自己：玩家可以在矿场里破坏方块，但不能放置，周围仍受保护。插件会自己创建区域 `ibe-mine-<名称>`，优先级高于周围的区域。那里早已有一个不起作用的矿场：打开它的卡片并开启 “在保护区内可用”。伐木场在任何保护区内都能自动工作。不需要的话：在 `game/mines-settings.yml` 中设置 `mines.open-in-regions: false`。
 
 | 按钮 | 作用 |
 |---|---|
@@ -3082,7 +3136,7 @@ world-groups:
 7. 点击绿色方块创建。玩家会立即在 `/realty` 中看到房屋并在那里购买。
 8. 以后修改：`/ibe editor` → “房产” → 该房屋。在你点击 “保存” 之前，玩家看到的是旧价格。
 
-- **每一侧都有“出售”。** 新房屋会自动获得四块标牌：位于每一侧中间，朝外，在第二个方块的高度，显示名称和价格。如果邻居的墙挡住，标牌会向旁边移动。玩家点击即可购买或租用，管理员 Shift+右键打开卡片。房屋被占用时没有标牌。单个房屋：卡片中的 “侧面标牌”；全部：列表顶部的告示牌。1.5.6 之前上架的房屋在你开启之前没有标牌。方向、高度和外观：`config.yml` → `realty.label`，以及 `holograms-templates.yml` 中的模板 `house`。
+- **每一侧都有“出售”。** 新房屋会自动获得四块标牌：位于每一侧中间，朝外，在第二个方块的高度，显示名称和价格。如果邻居的墙挡住，标牌会向旁边移动。玩家点击即可购买或租用，管理员 Shift+右键打开卡片。房屋被占用时没有标牌。单个房屋：卡片中的 “侧面标牌”；全部：列表顶部的告示牌。1.5.6 之前上架的房屋在你开启之前没有标牌。方向、高度和外观：`land/realty.yml` → `realty.label`，以及 `holograms-templates.yml` 中的模板 `house`。
 - **在其他保护区内**（大厅、城市、别人的领地）。优先级为 0 时无法放置：窗口会显示哪个区域阻挡以及多大的数字足够。提高 “优先级”，就能放在里面。每次点击 5，按住 Shift 为 1。
 - **楼里的公寓。** 大楼本身可以是优先级 25 的普通保护区，无需出售。从地板到天花板标记一套公寓，把优先级设为 30 并创建，然后是下一套：价格、货币和优先级会保留。买家只能在自己的公寓里建造。
 - **已经被购买。** 永久购买的房屋价格不再改变。“收回自” 会使其重新空闲；钱不会自动退还。
@@ -3447,6 +3501,7 @@ B 500 : S 400
 更新前放置的商店，在有人第一次点击其告示牌后会加入列表。传送到商店默认关闭，因为在 PvP 地图上会成为逃跑手段。
 
 ```yaml
+# plugins/IBEconomy/shops/player-shops.yml
 player-shops:
   teleport:
     enabled: true
@@ -3478,6 +3533,7 @@ player-shops:
 **每日上限是硬性的。** 玩家的所有箱子和魔杖共用它，并且特意不提供「无限」：否则一座刷铁机一夜之间就会让货币贬值。超出上限的物品会留在箱子里等到明天。
 
 ```yaml
+# plugins/IBEconomy/shops/sell-chests.yml
 sell-chests:
   daily-limit:
     default: 10000
@@ -3503,6 +3559,7 @@ sell-chests:
 为**任意插件**的命令收费：`/home`、`/rtp`、`/fly`、`/repair`…… 约 60 个常用命令已列出，价格为 0，即免费。填上金额，命令就变为付费。
 
 ```yaml
+# plugins/IBEconomy/economy/command-costs.yml
 command-costs:
   confirm-from: 1000
   commands:
@@ -3529,6 +3586,7 @@ command-costs:
 玩家在服务器列表网站为你的服务器投票并获得礼物。需要 **Votifier** 或 **NuVotifier** 来接收网站的投票。安装后在网站填写其密钥和端口，IB Economy 会自动连接。
 
 ```yaml
+# plugins/IBEconomy/game/votes.yml
 votes:
   money: 250
   commands: ["ibcase givekey %player% common 1"]
@@ -3552,6 +3610,7 @@ votes:
 老服务器上钱越积越多，物价上涨。自动平衡每天查看一次货币增长速度，并略微调整**收入**：`/sell` 价格、职业、击杀怪物和挖矿的收入。它绝不会改动玩家余额。
 
 ```yaml
+# plugins/IBEconomy/economy/auto-balance.yml
 auto-balance:
   enabled: true
   report-only: true
@@ -3571,6 +3630,7 @@ auto-balance:
 复制出来的钻石一天就能毁掉经济。插件每两分钟统计一次贵重物品：背包、末影箱，以及其中的潜影盒和收纳袋。如果玩家增加的数量超过了从地面、箱子、拍卖行、商人和商店可能获得的数量，管理人员会看到带坐标的警报。
 
 ```yaml
+# plugins/IBEconomy/admin/dupe-watch.yml
 dupe-watch:
   interval-minutes: 2
   items:
@@ -3684,6 +3744,7 @@ collections:
 「24 小时内上交 5000 铁」：整张地图一起完成，奖励按贡献分配。例如奖励 30000，Alex 交 3000 铁，Steve 交 2000 —— Alex 得 18000，Steve 得 12000。贡献达 5% 者还可获得额外奖励：箱子钥匙。
 
 ```yaml
+# plugins/IBEconomy/game/contracts-settings.yml
 contracts:
   iron:
     item: IRON_INGOT
@@ -3862,6 +3923,7 @@ lots:
 **默认关闭。清零余额，不影响世界和物品。** 与 `/ibe reset` 相同：备份、赛季存入名人堂（往季全息图照常工作）、清零，最后才给优胜者发奖。
 
 ```yaml
+# plugins/IBEconomy/admin/wipe-schedule.yml
 wipe-schedule:
   enabled: true
   when: "monthly 1 18:00"
@@ -3941,7 +4003,7 @@ plugins/IBEconomy/
 | `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
 | `/exchange <从> <到> <金额> [地图]` | `convert` | 兑换货币 | `ibeconomy.exchange` |
 | `/payrequest <玩家> <金额> [货币]` | `requestmoney` | 请求付款（可点击的 支付 / 拒绝） | `ibeconomy.payrequest` |
-| `/history [货币] [页]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
+| `/history [货币] [页] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
 | `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |
@@ -4358,6 +4420,7 @@ plugins/IBEconomy/
 每日（午夜）、每周（周日到周一的夜里）以及地图清档时发放：定时清档和 `/ibe reset` 都可以。前三名获奖；全息看板显示第一名的奖励，并随设置变化。
 
 ```yaml
+# plugins/IBEconomy/holograms/top-rewards.yml
 top-rewards:
   activity:
     enabled: true
@@ -4661,7 +4724,7 @@ tag-styles:
 <a id="clan-153"></a>
 ### 基地、任务、战争与联盟（1.5.3）
 
-全部从 `/clan` 第二排按钮打开。每部分都有独立开关：`/ibe editor` → 功能 →“公会：…”，或 `config.yml` 中的 `clan-system.<部分>.enabled`。价格和时间在 `clans/clans.yml`。
+全部从 `/clan` 第二排按钮打开。每部分都有独立开关：`/ibe editor` → 功能 →“公会：…”，或 `clans/clan-system.yml` 中的 `clan-system.<部分>.enabled`。价格和时间在 `clans/clans.yml`。
 
 <p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="公会菜单、职位、每周任务和增益" width="800"></a><br><sub>公会菜单、职位、每周任务和增益</sub></p>
 
@@ -4686,9 +4749,10 @@ tag-styles:
 | **打开窗口的操作** | 创建和重命名公会（名称和标签一起填）、简介、职位名称和每日限额、存入、取出、会费、百分比、红宝石、工资、奖金、战争赌注 |
 | **无论如何设置都用箱子** | 公会菜单、仓库、标签、职位权限、基地、任务、增益、排行榜、选择玩家或公会 |
 
-在旧版本、Bedrock 或旧客户端上一切照旧：箱子和聊天。若想始终在聊天栏输入，请在 `config.yml` 中设置，然后执行 `/ibe reload`：
+在旧版本、Bedrock 或旧客户端上一切照旧：箱子和聊天。若想始终在聊天栏输入，请在 `interface/menu.yml` 中设置，然后执行 `/ibe reload`：
 
 ```yaml
+# plugins/IBEconomy/interface/menu.yml
 menu:
   clan-dialogs: false
 ```
@@ -5986,7 +6050,7 @@ command: [anarchymenu, amenu]
 **拍卖行与充值市场。** 两个按钮都在无政府菜单中。生存地图的充值市场（玩家间用红宝石交易）默认关闭：那里一切靠自己。更新时若列表是默认的 `[hub]` 也会自动关闭；自定义列表不变，建议自行加入 `survival`。关闭的地图在拍卖行里也没有市场按钮。开关方法：在 `config.yml` 中写地图名：
 
 ```yaml
-# plugins/IBEconomy/config.yml
+# plugins/IBEconomy/shops/donation-market.yml
 donation-market:
   disabled-maps: [hub, survival]
 ```
@@ -6160,7 +6224,7 @@ donation-market:
 
 `/buyer` 打开收购商。“放入物品”像箱子一样：把物品放到任意格，绿色按钮显示总额和不收数量，点击即得钱。未售物品会退回：关闭窗口、死亡、离开或关服时。
 
-价格和每日上限与 `/sell` 相同：`shops/prices.yml` 和 `config.yml` 的 `sell.daily-limit`。左键分类看价格表，右键提高价格：每级 +3 %，最多 10 级，每张地图独立。
+价格和每日上限与 `/sell` 相同：`shops/prices.yml` 和 `shops/sell.yml` 的 `sell.daily-limit`。左键分类看价格表，右键提高价格：每级 +3 %，最多 10 级，每张地图独立。
 
 `upgrades.owner: clan` 让升级由全公会共享。不要把百分比设太高：商店售价是收购价的五倍，加成还会叠加。
 

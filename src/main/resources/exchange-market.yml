@@ -1,7 +1,7 @@
 # ============================================================================
 #  IB Economy — товары биржи / market goods (/market) — 1.5.0
 # ============================================================================
-# Общие настройки (разница цен, пределы, лимиты) — в config.yml, раздел market. После правки: /ibeconomy reload.
+# Общие настройки (разница цен, пределы, лимиты) — в shops/market.yml, раздел market. После правки: /ibeconomy reload.
 # В игре: /ibe editor → Биржа (клик — цена, Shift+ПКМ — убрать, кнопка — добавить предмет из руки).
 #
 # Строка: ПРЕДМЕТ: цена
@@ -12,7 +12,7 @@
 #   DIAMOND: {price: 90, min-percent: 70, max-percent: 130, step: 128}
 #     min/max-percent — в каких пределах от базовой ходит цена; step — сколько штук сдвигают её на market.move-percent.
 #
-# General settings (spread, bounds, limits) are in config.yml, the market section. After editing: /ibeconomy reload.
+# General settings (spread, bounds, limits) are in shops/market.yml, the market section. After editing: /ibeconomy reload.
 # In game: /ibe editor → Market (click — price, Shift+right-click — remove, a button adds the item in your hand).
 #
 # A line: ITEM: price

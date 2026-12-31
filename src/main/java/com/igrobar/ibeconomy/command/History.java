@@ -48,7 +48,7 @@ final class History {
             }
             Object[] placeholders = {"%time%", format.format(new Date(row.time())),
                     "%type%", plugin.lang().raw(plugin.lang().languageOf(sender), "tx-" + row.type().toLowerCase(java.util.Locale.ROOT)),
-                    "%amount%", amount, "%balance%", balance, "%map%", plugin.groupDisplayName(row.group(), sender), "%id%", String.valueOf(entry.id()),
+                    "%amount%", com.igrobar.ibeconomy.account.TxType.colored(row.type(), amount), "%balance%", balance, "%map%", plugin.groupDisplayName(row.group(), sender), "%id%", String.valueOf(entry.id()),
                     "%other%", other, "%reason%", row.reason() == null ? "" : row.reason()};
             if (undo && sender instanceof org.bukkit.entity.Player player) {
                 // строка кликабельна: подставляет /eco undo <номер> в чат (не выполняет сразу)

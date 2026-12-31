@@ -1,6 +1,7 @@
 package com.igrobar.ibeconomy.feature;
 
 import com.igrobar.ibeconomy.IBEconomy;
+import com.igrobar.ibeconomy.account.TxType;
 import com.igrobar.ibeconomy.command.BaseCommand;
 import com.igrobar.ibeconomy.currency.Currency;
 import com.igrobar.ibeconomy.gui.MenuHolder;
@@ -25,15 +26,19 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class HistoryMenu implements MenuHolder {
     private static final int PER_PAGE = 45;
     private static final int BACK_SLOT = 49;
+    private static final int KIND_SLOT = 47;
     private final UUID owner;
     private final String ownerName;
     private final Currency filter;
     private final int page;
     /** Открыто из меню админа: кнопка «Назад» ведёт к балансам игрока. / Opened from the admin menu: Back leads to the player's balances. */
     private final boolean adminBack;
+    /** Что показывать: вид из TxType.KINDS. / What to show: one of TxType.KINDS. */
+    private final String kind;
     private Inventory inventory;
 
-    private HistoryMenu(UUID owner, String ownerName, Currency filter, int page, boolean adminBack) {
+    private HistoryMenu(UUID owner, String ownerName, Currency filter, int page, boolean adminBack, String kind) {
+        this.kind = kind;
         this.owner = owner;
         this.ownerName = ownerName;
         this.filter = filter;
@@ -56,7 +61,12 @@ public final class HistoryMenu implements MenuHolder {
                 }
                 Currency filter = null;
                 int page = 0;
+                String kind = "all";
                 for (String arg : args) {
+                    if (TxType.KINDS.contains(arg.toLowerCase(Locale.ROOT)) && this.plugin.service().currencyManager().get(arg) == null) {
+                        kind = arg.toLowerCase(Locale.ROOT);
+                        continue;
+                    }
                     Currency currency = this.plugin.service().currencyManager().get(arg);
                     if (currency != null) {
                         filter = currency;
@@ -68,12 +78,14 @@ public final class HistoryMenu implements MenuHolder {
                         }
                     }
                 }
-                open(this.plugin, player, player.getUniqueId(), player.getName(), filter, page);
+                open(this.plugin, player, player.getUniqueId(), player.getName(), filter, page, false, kind);
             }
 
             @Override
             protected List<String> complete(CommandSender sender, String[] args) {
-                return this.currencyIds(sender);
+                List<String> options = new ArrayList<>(this.currencyIds(sender));
+                options.addAll(TxType.KINDS);
+                return options;
             }
         };
     }
@@ -85,41 +97,39 @@ public final class HistoryMenu implements MenuHolder {
 
     /** adminBack — показать кнопку «Назад» в меню админа. / adminBack — show a Back button to the admin menu. */
     public static void open(IBEconomy plugin, Player viewer, UUID owner, String ownerName, Currency filter, int page, boolean adminBack) {
+        open(plugin, viewer, owner, ownerName, filter, page, adminBack, "all");
+    }
+
+    public static void open(IBEconomy plugin, Player viewer, UUID owner, String ownerName, Currency filter, int page, boolean adminBack, String kind) {
         plugin.tasks().async(() -> {
             plugin.service().accounts().flush();
             List<Rows.Transaction> rows;
             try {
-                rows = plugin.service().accounts().storage().history(owner, filter == null ? null : filter.id(), PER_PAGE + 1, page * PER_PAGE);
+                rows = plugin.service().accounts().storage().history(owner, filter == null ? null : filter.id(), kind, PER_PAGE + 1, page * PER_PAGE);
             } catch (SQLException exception) {
                 plugin.lang().send(viewer, "error", "%error%", exception.getMessage());
                 return;
             }
-            plugin.tasks().player(viewer, () -> show(plugin, viewer, owner, ownerName, filter, page, rows, adminBack));
+            plugin.tasks().player(viewer, () -> show(plugin, viewer, owner, ownerName, filter, page, rows, adminBack, kind));
         });
     }
 
     private static void show(IBEconomy plugin, Player viewer, UUID owner, String ownerName, Currency filter, int page, List<Rows.Transaction> rows,
-            boolean adminBack) {
-        HistoryMenu menu = new HistoryMenu(owner, ownerName, filter, page, adminBack);
+            boolean adminBack, String kind) {
+        HistoryMenu menu = new HistoryMenu(owner, ownerName, filter, page, adminBack, kind);
         menu.inventory = Bukkit.createInventory(menu, 54, plugin.lang().get(viewer, "menu-history-title", "%player%", ownerName, "%page%", String.valueOf(page + 1)));
         SimpleDateFormat format = new SimpleDateFormat("dd.MM.yyyy HH:mm");
         String language = plugin.lang().languageOf(viewer);
         for (int i = 0; i < Math.min(PER_PAGE, rows.size()); i++) {
             Rows.Transaction row = rows.get(i);
             Currency currency = plugin.service().currencyManager().get(row.currency());
-            boolean income = switch (row.type()) {
-                case "DEPOSIT", "PAY_IN", "ADMIN_GIVE", "REWARD", "EXCHANGE_IN", "BANK_OUT", "INTEREST", "NOTE_IN", "DONATE" -> true;
-                default -> false;
-            };
-            ItemStack item = new ItemStack(income ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE);
-            if (row.type().equals("SET") || row.type().equals("ADMIN_SET") || row.type().equals("RESET") || row.type().equals("IMPORT")) {
-                item = new ItemStack(Material.YELLOW_STAINED_GLASS_PANE);
-            }
+            int sign = TxType.sign(row.type());
+            ItemStack item = new ItemStack(sign > 0 ? Material.LIME_STAINED_GLASS_PANE : sign < 0 ? Material.RED_STAINED_GLASS_PANE : Material.YELLOW_STAINED_GLASS_PANE);
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
                 String amount = currency == null ? row.amount().toPlainString() : currency.format(row.amount());
                 meta.setDisplayName(plugin.lang().get(viewer, "menu-history-entry", "%type%",
-                        plugin.lang().raw(language, "tx-" + row.type().toLowerCase(Locale.ROOT)), "%amount%", amount));
+                        plugin.lang().raw(language, "tx-" + row.type().toLowerCase(Locale.ROOT)), "%amount%", TxType.colored(row.type(), amount)));
                 String other = "";
                 if (row.other() != null) {
                     OfflinePlayer player = Bukkit.getOfflinePlayer(row.other());
@@ -140,6 +150,19 @@ public final class HistoryMenu implements MenuHolder {
         if (page > 0) {
             menu.inventory.setItem(45, button(Material.ARROW, plugin.lang().get(viewer, "menu-previous")));
         }
+        ItemStack hopper = button(Material.HOPPER, plugin.lang().get(viewer, "hf-title"));
+        ItemMeta shown = hopper.getItemMeta();
+        if (shown != null) {
+            List<String> lines = new ArrayList<>();
+            for (String one : TxType.KINDS) {
+                lines.add((one.equals(kind) ? "§a▸ " : "§8  ") + plugin.lang().get(viewer, "hf-" + one));
+            }
+            lines.add("");
+            lines.add(plugin.lang().get(viewer, "hf-hint"));
+            shown.setLore(lines);
+            hopper.setItemMeta(shown);
+        }
+        menu.inventory.setItem(KIND_SLOT, hopper);
         if (adminBack) {
             menu.inventory.setItem(BACK_SLOT, button(Material.OAK_DOOR, plugin.lang().get(viewer, "menu-back")));
         } else {
@@ -168,9 +191,12 @@ public final class HistoryMenu implements MenuHolder {
     @Override
     public void click(IBEconomy plugin, Player player, int slot, boolean shift, boolean right) {
         if (slot == 45 && this.page > 0) {
-            open(plugin, player, this.owner, this.ownerName, this.filter, this.page - 1, this.adminBack);
-        } else if (slot == 53) {
-            open(plugin, player, this.owner, this.ownerName, this.filter, this.page + 1, this.adminBack);
+            open(plugin, player, this.owner, this.ownerName, this.filter, this.page - 1, this.adminBack, this.kind);
+        } else if (slot == KIND_SLOT) {
+            int next = Math.floorMod(TxType.KINDS.indexOf(this.kind) + (right ? -1 : 1), TxType.KINDS.size());
+            open(plugin, player, this.owner, this.ownerName, this.filter, 0, this.adminBack, TxType.KINDS.get(next));
+        } else if (slot == 53 && this.inventory.getItem(53) != null && this.inventory.getItem(53).getType() == Material.ARROW) {
+            open(plugin, player, this.owner, this.ownerName, this.filter, this.page + 1, this.adminBack, this.kind);
         } else if (slot == BACK_SLOT && this.adminBack && player.hasPermission("ibeconomy.admin")) {
             AdminMenu.openPlayer(plugin, player, this.owner, this.ownerName);
         } else if (slot == BACK_SLOT && !this.adminBack && this.inventory.getItem(BACK_SLOT) != null) {

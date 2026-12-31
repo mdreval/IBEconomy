@@ -58,6 +58,45 @@ public enum TxType {
         };
     }
 
+    /** Знак в истории: как direction(), а вклад и снятие — от баланса игрока. / The sign in the history: like direction(), bank moves are seen from the player's balance. */
+    public int sign() {
+        return this == BANK_OUT ? 1 : this == BANK_IN ? -1 : this.direction();
+    }
+
+    /** Для фильтра истории. / For the history filter. */
+    public String kind() {
+        return switch (this) {
+            case PAY_IN, PAY_OUT, PAY_TAX, PAY_ALL, P2P_LEND, P2P_GET, P2P_REPAY, P2P_RECEIVE, MAP_OUT, MAP_IN, CLAN_IN, CLAN_OUT -> "pay";
+            case BANK_IN, BANK_OUT, INTEREST, BANK_UPGRADE, NOTE_IN, NOTE_OUT, EXCHANGE_IN, EXCHANGE_OUT, LOAN_TAKE, LOAN_REPAY, TERM_OPEN, TERM_CLOSE -> "bank";
+            // Vault: покупки и продажи в чужих магазинах / Vault: other plugins' shops
+            case DEPOSIT, WITHDRAW, SELL, SHOP_BUY, SIGN_BUY, SIGN_SELL, TRADER_BUY, TRADER_SELL, REGION_BUY, REGION_RENT, RENT, PRIVAT, MENU, KIT, BOOSTER, DONATE,
+                 AUCTION_BUY, AUCTION_SELL, AUCTION_BID, AUCTION_REFUND, AUCTION_FEE, ORDER_LOCK, ORDER_REFUND, ORDER_SELL, MARKET_BUY, MARKET_SELL, CHEST_SELL,
+                 STICKER, SMITH, STORAGE, ANNOUNCE, DRINK, BUYER_UPGRADE, ITEM_MOVE -> "shop";
+            case REWARD, DAILY, EARN, JOB, QUEST, PASS, VOTE, REFERRAL, PROMO, TOP_PRIZE, ACHIEVEMENT, COLLECTION, CONTRACT, WIPE_PRIZE, SALARY, COURIER -> "earn";
+            case COINFLIP_BET, COINFLIP_WIN, LOTTERY_BUY, LOTTERY_WIN, CASE_OPEN, CASE_WIN, CASE_REFUND, CASINO_BET, CASINO_WIN, CASINO_REFUND, HOUSE_BET, HOUSE_WIN,
+                 BOUNTY_SET, BOUNTY_WIN, DEATH_LOSS, DEATH_GAIN, EVENT_PAY, EVENT_PRIZE, ARENA_KILL, DUEL_BET, DUEL_WIN, DUEL_REFUND -> "game";
+            case ADMIN_GIVE, ADMIN_TAKE, ADMIN_SET, SET, RESET, IMPORT, RESTORE, UNDO -> "admin";
+            default -> "other";
+        };
+    }
+
+    public static final java.util.List<String> KINDS = java.util.List.of("all", "pay", "bank", "shop", "earn", "game", "admin", "other");
+
+    /** Знак операции из базы; незнакомая — 0. / The sign of an operation from the database; unknown — 0. */
+    public static int sign(String type) {
+        try {
+            return valueOf(type).sign();
+        } catch (IllegalArgumentException exception) {
+            return 0;
+        }
+    }
+
+    /** Сумма со знаком и цветом. / The amount with a sign and a colour. */
+    public static String colored(String type, String amount) {
+        int sign = sign(type);
+        return sign > 0 ? "§a+" + amount : sign < 0 ? "§c−" + amount : amount;
+    }
+
     /**
      * Деньги появились из ниоткуда (источник) или исчезли (сток) — для статистики экономики.
      * Money created (source) or destroyed (sink) — for the economy statistics.

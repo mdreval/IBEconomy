@@ -331,7 +331,7 @@ public final class SetupWizard {
         try {
             File backup = new File(folder, "backups" + File.separator + "setup-" + new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date()));
             Files.createDirectories(backup.toPath());
-            Files.copy(config.toPath(), new File(backup, "config.yml").toPath());
+            Files.writeString(new File(backup, "config.yml").toPath(), com.igrobar.ibeconomy.config.ConfigFiles.read(config));
             if (currency.isFile()) {
                 Files.copy(currency.toPath(), new File(backup, currency.getName()).toPath());
                 if (draft.symbol != null) {

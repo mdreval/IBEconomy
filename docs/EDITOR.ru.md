@@ -467,7 +467,7 @@
 <a id="pass"></a>
 ## Сезонный пропуск
 
-Файл: `plugins/IBEconomy/config.yml` → `pass.levels`
+Файл: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 Это список: клик по записи открывает её карточку, «Добавить» создаёт новую.
 
@@ -504,7 +504,7 @@
 <a id="events"></a>
 ## Экономические ивенты
 
-Файл: `plugins/IBEconomy/config.yml` → `economy-events.list`
+Файл: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 Это список: клик по записи открывает её карточку, «Добавить» создаёт новую.
 
@@ -606,7 +606,7 @@
 <a id="boosters"></a>
 ## Бустеры
 
-Файл: `plugins/IBEconomy/config.yml` → `boosters.list`
+Файл: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 Это список: клик по записи открывает её карточку, «Добавить» создаёт новую.
 
@@ -792,7 +792,7 @@
 <a id="casino"></a>
 ## Казино
 
-Файл: `plugins/IBEconomy/config.yml` → `casino`
+Файл: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **Карточка одной записи**
 
@@ -840,7 +840,7 @@
 <a id="slots"></a>
 ## Казино → Автоматы: символы
 
-Файл: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+Файл: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 Это список: клик по записи открывает её карточку, «Добавить» создаёт новую.
 

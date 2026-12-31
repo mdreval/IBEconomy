@@ -19,7 +19,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | | | |
 |---|---|---|
 | **1. [Başlangıç](#getting-started)** | **6. [Blokla koruma](#block-privates)** | **11. [Sıralama, hologramlar, ekranlar](#tops-and-screens)** |
-| [Kurulum](#installation) · [Taşınma](#moving-in) | **7. [Bölge mağazası](#region-shop)** | [Sıralama](#top) · [Hologramlar](#holograms) · [Karşılama](#join-greeting) |
+| [Kurulum](#installation) · [Ayarlar nerede](#settings-files) · [Taşınma](#moving-in) | **7. [Bölge mağazası](#region-shop)** | [Sıralama](#top) · [Hologramlar](#holograms) · [Karşılama](#join-greeting) |
 | [Parayı kim tutar](#economy-provider) · [Ağ](#network) | **8. [Hazine ve vergiler](#treasury-and-taxes)** | [Herkese açık sıralama](#public-top) · [Bedrock](#bedrock) · [Placeholder'lar](#placeholders) |
 | **2. [Para birimleri ve haritalar](#currencies-and-maps)** | [Hazine](#treasury) · [Vergiler](#taxes) · [Ölümde kayıp](#death-loss) | **12. [Koruma ve yönetici araçları](#protection-and-admin)** |
 | [Para birimleri](#currencies) · [Haritalar](#maps) · [Hub ve kapalı haritalar](#map-limits) · [Döviz](#exchange) | **9. [Oyunlar ve topluluk](#games-and-community)** | [Yan hesap koruması](#alt-protection) · [Geri alma ve istatistik](#undo-and-stats) |
@@ -48,7 +48,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **67. [Olaylar: hava yardımı](#airdrop)** · **68. [Olaylar: gizli tüccar](#secret-trader)** | **69. [Olaylar: yarışmalar](#contests)** · **70. [Olaylar: boss](#boss)** · [Takvim: hava yardımı, tüccar, yarışmalar ve boss için aynı](#event-schedule) | **71. [Kurye](#courier)** |
 
 > [!TIP]
-> Her özelliğin `config.yml` içinde `enabled: true/false` olan kendi bölümü vardır. Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
+> Her özellik `config.yml` içinde açılıp kapatılır (`enabled: true/false`). 1.6.1'den beri büyük özelliklerin ayarları kendi dosyalarındadır: [ne nerede](#settings-files). Bir değeri değiştirin, sonra `/ibe reload`. Kapalı bir özellik komutlarını kaydetmez.
 
 ---
 
@@ -65,6 +65,38 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 
 > [!NOTE]
 > Başka bir ekonomi eklentisi mi var (CMI, EssentialsX, EasyEco)? Önce [Parayı kim tutar](#economy-provider) bölümünü okuyun.
+
+<a id="settings-files"></a>
+### Ayarlar nerede
+
+1.6.1'den beri `config.yml` eski boyutunun yaklaşık üçte biridir. İçinde genel ayarlar, küçük özellikler ve açma kapama satırları vardır. Her büyük özelliğin bir klasörde kendi dosyası vardır:
+
+| Klasör | İçinde ne var |
+|---|---|
+| `economy/` | banka, krediler, vadeli hesaplar, hazine ve vergiler, haritalar arası para, ücretli komutlar, kazanç |
+| `shops/` | `/sell`, borsa, açık artırma, bağış pazarı, alım ilanları, tabelalar, tüccarlar, fiyatlar ve ürünler |
+| `game/` | meslekler, görevler, sezon bileti, günlük ödül, güçlendiriciler, madenler, kumarhane, oylar, kitler |
+| `land/` | koruma blokları ve evler |
+| `interface/` | menülerin görünümü, `/ibmenu` düğmeleri, menü eşyaları |
+| `holograms/` | hologramlar, sıralamalar, heykeller, sıralama ödülleri |
+| `cases/` | kasalar |
+| `clans/` | klanlar |
+| `admin/` | web paneli, kopyalama takibi, planlı sıfırlama, karşılama mesajı, komut adları |
+
+Dosya dosya tam liste: [ayar rehberi](CONFIG.tr.md#config-files). Aynı liste eklentinin yanında `FILES.txt` içinde de vardır.
+
+**Örnek: banka faizini değiştirmek**
+
+1. `plugins/IBEconomy/config.yml` dosyasını açın ve `bank:` satırını bulun. Üstünde, oktan sonra dosyanın yolu yazar: `→ economy/bank.yml`.
+2. Oradaki `enabled: true` veya `false` bankayı açar ya da kapatır.
+3. Geri kalan her şey `plugins/IBEconomy/economy/bank.yml` içindedir. Sayıyı değiştirip dosyayı kaydedin.
+4. `/ibe reload` yazın.
+
+**Dosyalara hiç dokunmadan:** `/ibe editor` aynı ayarları fareyle değiştirir, `/ibe search bank` ise ayarı bulur ve hangi dosyada olduğunu gösterir.
+
+- **Eski bir sürümden mi güncelliyorsunuz?** Bir şey yapmanız gerekmez: ilk açılışta eklenti ayarlarınızı dosyalara kendisi dağıtır. Tüm değerleriniz kalır. Eski dosyanın tamamı `backups/config/` içinde saklanır.
+- **Her şeyi `config.yml` içine yazmaya mı alıştınız?** Bu hâlâ çalışır: oraya yazılan ayar önceliklidir ve bir sonraki değişiklikte ya da açılışta kendi dosyasına taşınır.
+- **1.6.0 sürümüne mi dönüyorsunuz?** Sunucuyu durdurun, `backups/config/` içindeki en yeni `config-v53-<tarih>.yml` dosyasını alıp `config.yml` yerine koyun. 1.6.0 yeni dosyaları okumaz.
 
 <a id="moving-in"></a>
 ### Başka bir eklentiden taşınma
@@ -265,6 +297,7 @@ Oyuncular **kendi** paralarını izin verilen rotalarla başka bir haritaya taş
 | `/mapmoney anarchy virus 5000` | herhangi bir haritadan |
 
 ```yaml
+# plugins/IBEconomy/economy/map-transfer.yml
 map-transfer:
   no-return: true     # Anarşi → Hayatta Kalma sonrası asla Hayatta Kalma → Anarşi
   once: false         # true = her rota yalnızca bir kez
@@ -392,7 +425,7 @@ Eskiden bazı komutlar sohbette yanıt verirdi: "şimdi şu komutu yaz". Artık 
 - **Harita** yine sohbetteki düğmelerle seçilir, `/daily` ve hub'daki `/exchange` gibi: orada daha hızlı.
 - **Menülerin için düğmeler.** `/ibe editor` → "Menüler" → bir düğme → "Her tıklama": yeniler `loan`, `lend`, `coins`, `banknote`, `payrequest`, `promo`, `trade` ve `privats` (korumalarım).
 - **Korumadaki arkadaşlar** da tıklamayla eklenir: `/privat` → korumaya sağ tık ya da korumanın kendi menüsünde "Üyeler".
-- **Pencere istemiyor musun?** `config.yml` içinde `menu.windows: false`, sonra `/ibe reload`: yanıtlar yine sohbete gelir.
+- **Pencere istemiyor musun?** `interface/menu.yml` içinde `menu.windows: false`, sonra `/ibe reload`: yanıtlar yine sohbete gelir.
 
 <a id="bank-or-deposit"></a>
 ### Banka mı, vadeli mevduat mı?
@@ -416,6 +449,7 @@ Banka penceresi faizi ve sonraki ödemeyi gösterir. **Dolu banka hiçbir şey k
 - `/bank upgrade` bir sonraki seviyeyi satın alır (daha fazla kapasite ve faiz).
 
 ```yaml
+# plugins/IBEconomy/economy/bank.yml
 bank:
   levels:
     1: {capacity: 10000, interest-percent: 0.2, max-interest: 20, upgrade-cost: 0}
@@ -475,6 +509,7 @@ bank:
 Her `interval-minutes` dakikalık **aktif** oyunda oyuncu para alır. `afk-minutes` süresinden uzun hareketsizlik sayılmaz.
 
 ```yaml
+# plugins/IBEconomy/game/playtime-rewards.yml
 playtime-rewards:
   interval-minutes: 30
   disabled-maps: [hub]
@@ -497,6 +532,7 @@ Her ödül: yetki (boş — herkes), para birimi, miktar, konsol komutları (`%p
 
 **Seri bonusları (1.4.5).** `daily.milestones` — serinin N. gününde normal ödülün üstüne ek ödüller: varsayılan 7 gün — 1000, 14 gün — 3000, 30 gün — 50 yakut ve duyuru. Her gün: `amount`, `currency` (boş — /daily parası), `commands` (`%player%`, `%streak%`), `broadcast: true`. `reset-after-hours`tan fazla kaçırırsan seri 1'den başlar ve bonuslar yeniden kazanılabilir. Yer tutucu `%ibeco_daily_next_milestone%` — sonraki bonusun günü.
 ```yaml
+# plugins/IBEconomy/game/daily.yml
 daily:
   milestones:
     7: {amount: 1000}
@@ -604,6 +640,7 @@ Her 7 günde bir haritada en çok **kazanan** üç oyuncu 5000 / 3000 / 1000 al�
 <summary><b>Örnek: top-rewards</b></summary>
 
 ```yaml
+# plugins/IBEconomy/holograms/top-rewards.yml
 top-rewards:
   by: earned              # earned | balance
   from-treasury: true
@@ -711,6 +748,7 @@ Harita büyük ve çoktan ayrılmış oyuncuların arazileri yer kaplıyor. Yön
 - Yetki: `ibeconomy.privat.admin`.
 
 ```yaml
+# plugins/IBEconomy/land/private-blocks.yml
 private-blocks:
   cleanup:
     command-days: 180    # gün yazılmazsa /privat cleanup = 180
@@ -776,6 +814,7 @@ Satın alınan ev sahibinindir, sonsuza kadar. Ama sahibi yarım yıl veya daha 
 - Yetki: `ibeconomy.realty.admin`.
 
 ```yaml
+# plugins/IBEconomy/land/realty.yml
 realty:
   cleanup:
     command-days: 180    # gün yazılmazsa /realty cleanup = 180
@@ -930,6 +969,7 @@ Her `every-days` günde `permission` yetkisi olan oyuncular (boş — herkes) `a
 <summary><b>Örnek: blok arazilere vergi</b></summary>
 
 ```yaml
+# plugins/IBEconomy/economy/subscriptions.yml
 subscriptions:
   enabled: true
   list:
@@ -949,6 +989,7 @@ Oyuncunun her blok arazisi için haftada 50$; arazi yoksa ödenecek bir şey yok
 <summary><b>Örnek: iki haritada farklı vergi</b></summary>
 
 ```yaml
+# plugins/IBEconomy/economy/subscriptions.yml
 subscriptions:
   enabled: true
   list:
@@ -1174,6 +1215,7 @@ Tam liste [README](README.tr.md#placeholders) içinde. Hepsi için kurallar:
 <a id="undo-and-stats"></a>
 ### Geri alma ve istatistikler
 
+- `/history` (1.6.1): gelen para + işaretiyle yeşil, giden para − işaretiyle kırmızıdır. Alttaki huni neyin gösterileceğini seçer: transferler, banka, mağazalar, meslekler ve ödüller, oyunlar, yönetici, vergiler. Aynısı komutla: `/history shop`.
 - `/eco history <oyuncu>` her satırda `#id` gösterir — tık veya `/eco undo <id>` geri alır (bir ödeme gönderene döner).
 - `/eco stats 7` — türe göre oluşan ve kaldırılan para; web panelinde gün, hafta, ay ve yarım yıl grafikleri var.
 - `/ibe menu` — yönetici menüsü: oyuncular, bakiyeler, geçmiş, tek tıkla verme ve alma.
@@ -1264,7 +1306,7 @@ Kendi tüccarların, Citizens veya başka eklenti olmadan: bir mob — her mesle
 
 Tüccarlar WorldGuard veya başka bir korumanın mobları yasakladığı yerlerde bile görünür (hub'da `mob-spawning deny`). Taşınamaz, itilemez, vurulamaz; bir şey tüccarı kaydırırsa yerine döner. Her mob tüccar olabilir (`/ibtrader create <id> <mob>`, Tab tüm listeyi gösterir: zombie, witch, pig, panda...), bosslar ve zırh standları hariç. Tüccar güneşte yanmaz (zombiler, iskeletler), başka moba dönüşmez (zombi boğulmuşa, piglin zombiye, köylü cadıya) ve ışınlanmaz (endermanlar).
 
-**Tüccarın üstündeki yazı** (1.4.1) bir hologram şablonudur — `holograms/holograms-templates.yml` içindeki `trader`, her ayar orada açıklanır. Onu değiştirin, tüm tüccarlar değişsin: satırlar, renkler, animasyonlar, genişlik, arka plan, boyut, çerçeve, hatta placeholder'lı kişisel satırlar. Bazı tüccarlara kendi görünüm: `trader` bloğunu kopyalayın, adını değiştirin (`trader-vip`), `/ibe reload` ve `/ibtrader set <id> label trader-vip` (`label default` — geri, `label off` — basit yazı). Satırlarda: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. Alttaki ipucu: `/ibtrader set <id> hint off` — yok, `hint <metin>` — kendi, `hint on` — moda göre. Tüm tüccarların şablonu — `config.yml` içinde `traders.label-template`.
+**Tüccarın üstündeki yazı** (1.4.1) bir hologram şablonudur — `holograms/holograms-templates.yml` içindeki `trader`, her ayar orada açıklanır. Onu değiştirin, tüm tüccarlar değişsin: satırlar, renkler, animasyonlar, genişlik, arka plan, boyut, çerçeve, hatta placeholder'lı kişisel satırlar. Bazı tüccarlara kendi görünüm: `trader` bloğunu kopyalayın, adını değiştirin (`trader-vip`), `/ibe reload` ve `/ibtrader set <id> label trader-vip` (`label default` — geri, `label off` — basit yazı). Satırlarda: `{trader-name}`, `{trader-name-plain}`, `{trader-subtitle}`, `{trader-hint}`. Alttaki ipucu: `/ibtrader set <id> hint off` — yok, `hint <metin>` — kendi, `hint on` — moda göre. Tüm tüccarların şablonu — `shops/traders-settings.yml` içinde `traders.label-template`.
 
 ```text
 /ibtrader create miner ore-buyer       # maden alıcısı, eşyalarıyla birlikte
@@ -1308,7 +1350,7 @@ Eşyayı eline al: `/ibtrader additem <id> <satış fiyatı> <alış fiyatı> [a
 - **1.4.5:** çok alınınca satış fiyatı artar: her `price-rise-step` alımda `price-rise-percent`, en fazla `price-max-percent` (varsayılan %200), saatte bir geri döner. `traders.floating-prices: false` — tüm tüccar fiyatları sabit.
 - **1.4.8: tek ekonomi.** Alıcılar `shops/prices.yml` içindeki `/sell` fiyatının 1.3 katını öder; oyuncuya satış asla `/sell` × 2'nin altında olmaz. 1.4.8'e güncellemede tüm hazır tüccarlar ve yerleştirilen tüm tüccarlar bir kez yeniden hesaplanır (eski dosyalar: `*.before-1.4.8`).
 - **1.4.8: tek dükkan, çok kapı.** Hazır tüccardan konan NPC teklifleri kopyalamaz, hazır tüccara bağlanır. O hazır tüccarın tüm NPC'leri, menü düğmeleri ve hologramları aynı dükkanı açar: aynı teklifler ve fiyatlar, ortak günlük limit, ortak stok. Dükkan hiç NPC konmadan da çalışır; NPC'lerinden birinin eşyalarını değiştirmek hepsini değiştirir (`shops/traders-templates.yml` içine kaydedilir). Önceden konmuş, aynı eşyalara sahip NPC'ler güncellemede kendiliğinden bağlanır (eski dosya: `traders.yml.before-shops`).
-- **Menüden — herkes için (1.5.4).** Her oyuncu tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açar. Yalnız ayrıcalıklılar için mi? `config.yml` içine `traders.remote-permission: "ibeconomy.trader.remote"` yaz (tek mağaza: `ibeconomy.trader.remote.ore-buyer`) ve gruba ver. Sol tık alır, sağ tık satar.
+- **Menüden — herkes için (1.5.4).** Her oyuncu tüccarı NPC'ye gitmeden menü düğmesiyle (`trader:ore-buyer`) açar. Yalnız ayrıcalıklılar için mi? `shops/traders-settings.yml` içine `traders.remote-permission: "ibeconomy.trader.remote"` yaz (tek mağaza: `ibeconomy.trader.remote.ore-buyer`) ve gruba ver. Sol tık alır, sağ tık satar.
 - **1.4.8: Tüccarlar menüsü** — `menus/traders.yml` (`/ibmenus open traders`, `/menu` içinde düğme): sunucunun tüm tüccarları tek menüde. Menüden açılan tüccarda **Geri** düğmesi vardır; `/ibmenu` içinde Tüccarlar düğmesi Top ödüllerinin yerini aldı (onlar `/top` içinde kalır).
 
 **Örnek: her yerde tek cevher alıcısı.** Aşağıdaki her satır aynı dükkanı açar — teklifler, fiyatlar ve günlük limitler ortaktır. Oyuncu skinli NPC (Citizens, FancyNpcs…) tıklamada konsol komutunu çalıştırır; NPC ve hologramlar izin gerektirmez. Ödeme, oyuncunun ticaret yaptığı haritanın para birimiyle yapılır.
@@ -1397,7 +1439,7 @@ Kendi kasalarınız, CrateReloaded ya da başka eklenti olmadan. Herhangi bir bl
 <a id="case-animations"></a>
 ### Animasyonlar
 
-`config.yml` tüm kasalar için **varsayılanı** tutar: blok üzerinde `cases.animation`, bloksuz (hologram, NPC, `/ibe open`) `cases.menu-animation`. Her kasanın `cases/cases-templates.yml` içinde **kendi** `animation:` satırı olabilir — o zaman o kullanılır, diğer kasalar varsayılanda kalır. Hazır kasalar: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Bloksuz açılınca `roulette`, `wheel`, `blind` ve `quad` orada da çalışır; `circle`, `spin` ve `beam` `menu-animation` olur. Destansı ve efsanevi ödüllerde havai fişek ve sohbet ile Discord'da duyuru olur.
+`cases/cases-settings.yml` tüm kasalar için **varsayılanı** tutar: blok üzerinde `cases.animation`, bloksuz (hologram, NPC, `/ibe open`) `cases.menu-animation`. Her kasanın `cases/cases-templates.yml` içinde **kendi** `animation:` satırı olabilir — o zaman o kullanılır, diğer kasalar varsayılanda kalır. Hazır kasalar: `daily` — `spin`, `common` — `roulette`, `rare` — `beam`, `donate` — `wheel`, `legendary` — `quad`. Bloksuz açılınca `roulette`, `wheel`, `blind` ve `quad` orada da çalışır; `circle`, `spin` ve `beam` `menu-animation` olur. Destansı ve efsanevi ödüllerde havai fişek ve sohbet ile Discord'da duyuru olur.
 
 | Animasyon | Oyuncular ne görür |
 |---|---|
@@ -1427,6 +1469,7 @@ Aşağıdaki her ayar `config.yml` içindeki `cases` bölümünde (tüm kasalar 
 | `animation` | açılış animasyonu, yukarıdaki tabloya bakın |
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   legendary:
     animation: quad
@@ -1479,13 +1522,14 @@ Ya da dosyayı açmadan kasayı tamamen oyunda kurun — her şey hemen `cases/c
 /ibcase template create vip-case donate                                                        # donate kopyası
 /ibcase template set vip-case name &d&lVIP case                                                # oyuncuların gördüğü
 /ibcase template set vip-case icon|price|currency|key|animation|effect|above|hologram <value>  # simge, fiyat, anahtar, animasyon, parçacık...
-/ibcase template set vip-case animation default                                                # config.yml'deki değere dön
+/ibcase template set vip-case animation default                                                # cases/cases-settings.yml'deki değere dön
 /ibcase template info vip-case                                                                 # ayarlar ve numaralı ödüller
 /ibcase template removeitem vip-case 3                                                         # 3 numaralı ödülü kaldır (yöneticiler numaraları kasa menüsünde de görür)
 /ibcase template delete vip-case                                                               # sil (yalnızca hiçbir blokta durmuyorsa)
 ```
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   vip-case:                      # id: harf, rakam, - ve _
     name: "&d&lVIP case"
@@ -1549,6 +1593,7 @@ Kontrol et:
 **Aynısı dosyada:** `cases/cases-templates.yml`. Komutlar tam olarak bunu yazar; elle de düzenleyebilirsin, sonra `/ibe reload`:
 
 ```yaml
+# plugins/IBEconomy/cases/cases-settings.yml
 cases:
   donate:
     maps:
@@ -1781,6 +1826,7 @@ Eşyayı eline al ve yaz:
 `limits` (aynı anda kaç ilan) ve `tax` (%) izin merdivenleridir. Sadece varsayılanlar değil, her izin ve grup çalışır: birden çok izni olan oyuncu **en yüksek** limiti ve **en düşük** vergiyi alır; `default` diğer herkes içindir.
 
 ```yaml
+# plugins/IBEconomy/shops/auction.yml
 auction:
   limits:
     default: 5
@@ -1841,7 +1887,7 @@ Noktalı anahtarlar tırnak içinde yazılır. `group.<isim>` LuckPerms grup izn
 > [!TIP]
 > **Fareyle daha kolay (1.5.7):** `/ibe editor` → "Görevler, işler, ödüller" → Görevler. [Adım adım](#editor-rewards).
 
-`/quests` (ayrıca `/tasks`) — her gün oyuncu `config.yml` havuzundan `daily-count` (3) görev ve her hafta `weekly-count` (2) görev alır. Her oyuncunun kendi seti vardır; gün ya da hafta boyunca değişmez. Biten görev hemen öder: yapıldığı haritada para, komutlar ve sezon kartı XP'si.
+`/quests` (ayrıca `/tasks`) — her gün oyuncu `game/quests.yml` havuzundan `daily-count` (3) görev ve her hafta `weekly-count` (2) görev alır. Her oyuncunun kendi seti vardır; gün ya da hafta boyunca değişmez. Biten görev hemen öder: yapıldığı haritada para, komutlar ve sezon kartı XP'si.
 
 | Tür | Sayılan | `filter` |
 |---|---|---|
@@ -1856,6 +1902,7 @@ Noktalı anahtarlar tırnak içinde yazılır. `group.<isim>` LuckPerms grup izn
 | `chop` · `auction-lot` · `helper` · `job-join` · `clan-join` · `privat-place` · `shop-buy` · `kit` · `menu` · `bank` · `pay` · `order` · `realty` · `map-visit` (1.5.7) | [Ne yapılacak](#newbie-path) | — |
 
 ```yaml
+# plugins/IBEconomy/game/quests.yml
 quests:
   daily-count: 3
   weekly-count: 2
@@ -1904,6 +1951,7 @@ quests:
 4. Her ödül sezonda bir kez alınır. Yeni sezonda XP ve alınan ödüller sıfırdan başlar.
 
 ```yaml
+# plugins/IBEconomy/game/pass.yml
 pass:
   reset: monthly
   xp-per-level: 100
@@ -1945,7 +1993,7 @@ pass:
 <a id="economy-events"></a>
 ## 21. Ekonomi etkinlikleri
 
-Takvime göre etkinlikler: belirli gün ve saatlerde çarpanlar çalışır. Başlangıç ve bitiş sohbette duyurulur. `config.yml` içindeki örnekler kapalıdır — istediklerini aç.
+Takvime göre etkinlikler: belirli gün ve saatlerde çarpanlar çalışır. Başlangıç ve bitiş sohbette duyurulur. `economy/economy-events.yml` içindeki örnekler kapalıdır — istediklerini aç.
 
 | Etkinlik ayarı | Ne yapar |
 |---|---|
@@ -1959,6 +2007,7 @@ Takvime göre etkinlikler: belirli gün ve saatlerde çarpanlar çalışır. Ba�
 | `maps` | yalnızca bu haritalar; boş — hepsi |
 
 ```yaml
+# plugins/IBEconomy/economy/economy-events.yml
 economy-events:
   list:
     double-weekend:
@@ -2031,8 +2080,9 @@ Hologram `/ibholo create eco-event` — süren etkinlik ve süresi ya da sırada
 ```
 **Yönetim**'i görür, içinde yalnızca Ver / Al / Bakiyeyi ayarla ve Oyuncu geçmişi olur. Kendin denemek için OP'yi kaldır (konsolda `deop <ad>`) ve kendine yetkileri ver. Düğmenin yetkisi `menu.admin.buttons.<düğme>.permission` içinde değişir.
 
-**Kendi düğmeleriniz** — `config.yml` → `menu.buttons` (ve `menu.admin.buttons`):
+**Kendi düğmeleriniz** — `interface/menu.yml` → `menu.buttons` (ve `menu.admin.buttons`):
 ```yaml
+# plugins/IBEconomy/interface/menu.yml
 menu:
   buttons:
     spawn:
@@ -2382,6 +2432,7 @@ Oyuncu bir işe girer ve normal oynayarak para ve meslek deneyimi kazanır: ağa
 - Her seviye ödemeye **+%5** ekler (`level-bonus-percent`): seviye 11'de madenci %50 fazla kazanır.
 - Seviye ödülleri komutlardır:
 ```yaml
+# plugins/IBEconomy/game/jobs.yml
 jobs:
   list:
     miner:
@@ -2430,6 +2481,7 @@ Güçlendirici «30 dakika boyunca kazanç ×2» demektir. Yaratık ve maden par
 
 **Kendi güçlendiricin** — `boosters.list` içinde:
 ```yaml
+# plugins/IBEconomy/game/boosters.yml
 boosters:
   list:
     x5-global:
@@ -2472,7 +2524,7 @@ En zengin oyuncuların skin'leriyle zırh askılıkları ve bir yazı: sıra, ad
 
 Örnekler: `/ibstatue podium rich rubies` — yakut sıralaması; `/ibstatue podium anarchy dollars anarchy` — heykeller hub'da dursa da anarşinin dolar sıralaması; `/ibstatue podium heads - - head` — askılık yerine büyük kafalar.
 
-**Görünüm** (config.yml'de `top-statues`): `style: stand` veya `head` (`head-scale`), `armor: false` — zırhsız, `lines` — yazı (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — her sıranın rengi. Skin'ler `heads.yml`den gelir — eklenti oyuncu girince skin'i hatırlar, bu yüzden çevrimdışı sunucuda da gerçek yüzler görünür. Boş sıra — kafatası ve «henüz kimse».
+**Görünüm** (holograms/top-statues.yml'de `top-statues`): `style: stand` veya `head` (`head-scale`), `armor: false` — zırhsız, `lines` — yazı (`{color}`, `{place}`, `{name}`, `{amount}`, `{currency}`, `{map}`), `colors` — her sıranın rengi. Skin'ler `heads.yml`den gelir — eklenti oyuncu girince skin'i hatırlar, bu yüzden çevrimdışı sunucuda da gerçek yüzler görünür. Boş sıra — kafatası ve «henüz kimse».
 
 **Hub'da heykel.** Kendi parası olmayan haritada (hub) hangi sıralamanın gösterileceğini yaz: `/ibstatue podium spawn dollars virus`. Harita yazmazsan komut haritaları listeler.
 
@@ -2510,8 +2562,9 @@ IB Economy oyunculara menü açan bir hotbar eşyasını kendisi verir — ItemJ
 - **9. yuva dolu mu?** Herhangi bir boş yuvaya gider. Boş yer yoksa oyuncunun eşyalarına dokunulmaz: sohbette yalnızca o bir mesaj görür, bir yuva boşalınca eşya kendiliğinden gelir (1.5.6).
 - Ad ve açıklamalar oyuncunun dilinde (`{t:anahtar}`).
 
-`config.yml` içinde böyle yazılır (`menu-items` bölümü 1.4.5'e güncellerken kendiliğinden eklenir):
+`interface/menu-items.yml` içinde böyle yazılır (`menu-items` bölümü 1.4.5'e güncellerken kendiliğinden eklenir):
 ```yaml
+# plugins/IBEconomy/interface/menu-items.yml
 menu-items:
   enabled: true
   items:
@@ -2549,6 +2602,7 @@ menu-items:
 
 **Adım 2. Her harita için kendi eşyan.** Hub, survival ve anarşisi olan bir sunucu için örnek. Her eşya `items:` içinde ayrı bir bloktur; blok adı serbest. `survival` ve `anarchy` menüleri `menus/` içinde hazır dosyalardır.
 ```yaml
+# plugins/IBEconomy/interface/menu-items.yml
 menu-items:
   enabled: true
   items:
@@ -2671,7 +2725,7 @@ items:
     itemflags: inventory-modify, death-keep
 ```
 ```yaml
-# plugins/IBEconomy/config.yml (after)
+# plugins/IBEconomy/interface/menu-items.yml (after)
 menu-items:
   items:
     hub-star:
@@ -3044,7 +3098,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 > - en hızlısı: `/ibmine wand` yaz;
 > - ya da fareyle: `/ibe editor` → "Madenler ve hızarhaneler" veya "Mülkler" → "Eklentinin altın baltasını al".
 >
-> Adı "İşaretleme baltası · IB Economy". Sandıktan alınan sıradan tahta ya da altın balta hiçbir şey işaretlemez: köşeleri yalnızca bu koyar. Bloğa **sol tık** — köşe 1, **sağ tık** — köşe 2. WorldEdit seçimi de olur. Kim alabilir: operatörler; ya da komut için `ibeconomy.mine.admin`, düzenleyici için `ibeconomy.admin` yetkisi ver. Başka görünüm — `config.yml` içinde `mines.wand-item`.
+> Adı "İşaretleme baltası · IB Economy". Sandıktan alınan sıradan tahta ya da altın balta hiçbir şey işaretlemez: köşeleri yalnızca bu koyar. Bloğa **sol tık** — köşe 1, **sağ tık** — köşe 2. WorldEdit seçimi de olur. Kim alabilir: operatörler; ya da komut için `ibeconomy.mine.admin`, düzenleyici için `ibeconomy.admin` yetkisi ver. Başka görünüm — `game/mines-settings.yml` içinde `mines.wand-item`.
 
 1. `/ibe editor` → [Eklentinin altın baltasını](#golden-axe) al: `/ibmine wand` komutuyla ya da burada "Madenler ve hızarhaneler" → "Eklentinin altın baltasını al". Bloğa sol tık bir köşeyi, sağ tık karşı köşeyi işaretler. İki köşe bir kutu oluşturur: aradaki her şey maden olur.
 2. İki köşe de işaretlenince sohbet buraya ne geleceğini sorar: [Maden veya hızarhane] seç. Aynı pencere düzenleyicide de var: "Yeni maden".
@@ -3054,7 +3108,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 6. Listede tüm madenler ve hızarhaneler, uzaklıkları ve kalan miktar görünür. "Göster" düğmesi yalnızca madenleri veya hızarhaneleri bırakır. Tıklayınca kartı açılır.
 7. Işınlanma seni sağlam zemine, 2 blok yanına, ona dönük bırakır.
 
-**Hub veya spawn WorldGuard ile korumalı mı?** Elle hiçbir şey ayarlamana gerek yok. Başka bir bölgenin içindeki maden yalnızca kendini açar: oyuncular madende blok kırabilir ama koyamaz, çevre korumalı kalır. Eklenti, çevredeki bölgeden yüksek öncelikli `ibe-mine-<ad>` bölgesini kendi oluşturur. Orada zaten çalışmayan bir maden varsa kartını aç ve "Korumalı alanda çalışır" seçeneğini aç. Hızarhane her korumalı alanda kendiliğinden çalışır. İstemiyorsan: `config.yml` içinde `mines.open-in-regions: false`.
+**Hub veya spawn WorldGuard ile korumalı mı?** Elle hiçbir şey ayarlamana gerek yok. Başka bir bölgenin içindeki maden yalnızca kendini açar: oyuncular madende blok kırabilir ama koyamaz, çevre korumalı kalır. Eklenti, çevredeki bölgeden yüksek öncelikli `ibe-mine-<ad>` bölgesini kendi oluşturur. Orada zaten çalışmayan bir maden varsa kartını aç ve "Korumalı alanda çalışır" seçeneğini aç. Hızarhane her korumalı alanda kendiliğinden çalışır. İstemiyorsan: `game/mines-settings.yml` içinde `mines.open-in-regions: false`.
 
 | Düğme | Ne yapar |
 |---|---|
@@ -3082,7 +3136,7 @@ Arka plan, boşluk, boyut ve yön düğmeleri hologram kartındaki gibi çalış
 7. Oluşturmak için yeşil bloğa tıkla. Oyuncular evi hemen `/realty` içinde görür ve oradan alır.
 8. Sonradan değiştirmek için: `/ibe editor` → "Mülkler" → ev. "Kaydet" düğmesine basana kadar oyuncular eski fiyatı görür.
 
-- **Her yanda "Satılık".** Yeni ev kendiliğinden dört yazı alır: her kenarın ortasında, dışa dönük, ikinci blok yüksekliğinde, ad ve fiyatla. Komşunun duvarı engelse yazı yana kayar. Oyuncunun tıklaması satın alır veya kiralar, yöneticinin Shift+sağ tıkı kartı açar. Ev doluyken yazı yoktur. Tek ev: kartında "Yanlardaki yazılar"; hepsi: listenin üstündeki tabela. 1.5.6 öncesi evler, sen açana kadar yazı almaz. Yönler, yükseklik ve görünüm: `config.yml` → `realty.label`, `holograms-templates.yml` içindeki `house` şablonu.
+- **Her yanda "Satılık".** Yeni ev kendiliğinden dört yazı alır: her kenarın ortasında, dışa dönük, ikinci blok yüksekliğinde, ad ve fiyatla. Komşunun duvarı engelse yazı yana kayar. Oyuncunun tıklaması satın alır veya kiralar, yöneticinin Shift+sağ tıkı kartı açar. Ev doluyken yazı yoktur. Tek ev: kartında "Yanlardaki yazılar"; hepsi: listenin üstündeki tabela. 1.5.6 öncesi evler, sen açana kadar yazı almaz. Yönler, yükseklik ve görünüm: `land/realty.yml` → `realty.label`, `holograms-templates.yml` içindeki `house` şablonu.
 - **Başka bir korumalı alanın içinde** (hub, şehir, birinin arsası). Öncelik 0 ile oraya yerleşmez: pencere hangi bölgenin engellediğini ve hangi sayının yettiğini gösterir. "Öncelik" değerini artır, içine yerleşir. Bir tık 5, Shift ile 1.
 - **Binadaki daireler.** Bina 25 öncelikli sıradan bir korumalı bölge olarak kalabilir, satılık olması gerekmez. Bir daireyi zeminden tavana işaretle, önceliği 30 yap ve oluştur, sonra bir sonrakini: fiyat, para birimi ve öncelik kalır. Alıcı yalnızca kendi dairesinde inşa eder.
 - **Satın alınmış.** Kalıcı alınan evin fiyatı artık değişmez. "Geri al" onu boşaltır; para kendiliğinden iade edilmez.
@@ -3447,6 +3501,7 @@ B 500 : S 400
 Güncellemeden önce kurulan dükkânlar, tabelalarına ilk kez tıklanınca listeye girer. Işınlanma varsayılan olarak kapalı: PvP haritalarında kaçış yolu olurdu.
 
 ```yaml
+# plugins/IBEconomy/shops/player-shops.yml
 player-shops:
   teleport:
     enabled: true
@@ -3478,6 +3533,7 @@ Oyunculara `ibeconomy.findshop.teleport` da ver. Eklenti dükkânın yanında g�
 **Günlük sınır katıdır.** Oyuncunun tüm sandıkları ve asası onu paylaşır; «sınırsız» bilerek yoktur, yoksa bir demir çiftliği bir gecede parayı değersizleştirirdi. Sınırı aşan eşyalar yarına kadar sandıkta kalır.
 
 ```yaml
+# plugins/IBEconomy/shops/sell-chests.yml
 sell-chests:
   daily-limit:
     default: 10000
@@ -3503,6 +3559,7 @@ sell-chests:
 **Herhangi bir eklentinin** komutları için para al: `/home`, `/rtp`, `/fly`, `/repair`... Yaklaşık 60 popüler komut 0 fiyatla, yani ücretsiz listede. Bir tutar yaz, komut ücretli olsun.
 
 ```yaml
+# plugins/IBEconomy/economy/command-costs.yml
 command-costs:
   confirm-from: 1000
   commands:
@@ -3529,6 +3586,7 @@ Oyuncular listeyi `/cmdprices` ile görür. Fiyatları değiştirmenin en kolay 
 Oyuncular sunucu listelerinde oy verir ve hediye alır. Sitelerden oyları alan **Votifier** veya **NuVotifier** gerekir. Kur, anahtarını ve portunu siteye yaz; IB Economy kendisi bağlanır.
 
 ```yaml
+# plugins/IBEconomy/game/votes.yml
 votes:
   money: 250
   commands: ["ibcase givekey %player% common 1"]
@@ -3552,6 +3610,7 @@ votes:
 Eski sunucuda para birikir, fiyatlar artar. Otomatik denge günde bir kez paranın ne hızla arttığına bakar ve **geliri** biraz değiştirir: `/sell` fiyatları, meslekler, yaratık ve maden parası. Oyuncu bakiyelerine asla dokunmaz.
 
 ```yaml
+# plugins/IBEconomy/economy/auto-balance.yml
 auto-balance:
   enabled: true
   report-only: true
@@ -3571,6 +3630,7 @@ auto-balance:
 Çoğaltılmış elmaslar ekonomiyi bir günde öldürür. Eklenti iki dakikada bir değerli eşyaları sayar: envanter, ender sandığı, içindeki shulkerlar ve keseler. Oyuncuya yerden, sandıklardan, açık artırmadan, tüccarlardan ve dükkânlardan gelebilecekten fazlası eklendiyse ekip koordinatlı uyarı görür.
 
 ```yaml
+# plugins/IBEconomy/admin/dupe-watch.yml
 dupe-watch:
   interval-minutes: 2
   items:
@@ -3684,6 +3744,7 @@ collections:
 "24 saatte 5000 demir teslim": tüm harita birlikte çalışır, ödül katkıya göre bölünür. Örnek: ödül 30000, Alex 3000, Steve 2000 demir getirdi — Alex 18000, Steve 12000 alır. %5 ve üzeri katkıya ayrıca bonus, bir kasa anahtarı verilir.
 
 ```yaml
+# plugins/IBEconomy/game/contracts-settings.yml
 contracts:
   iron:
     item: IRON_INGOT
@@ -3862,6 +3923,7 @@ Klasörlerini `plugins/` içine koy (eklentinin kendisi kaldırılabilir) ve kom
 **Varsayılan olarak kapalı. Bakiyeleri sıfırlar, dünyaları ve eşyaları değil.** `/ibe reset` ile aynı işlem: yedek, sezonun şöhretler salonuna kaydı (geçmiş sezon hologramı çalışmaya devam eder), sıfırlama ve ancak sonra en iyilere ödüller.
 
 ```yaml
+# plugins/IBEconomy/admin/wipe-schedule.yml
 wipe-schedule:
   enabled: true
   when: "monthly 1 18:00"
@@ -3941,7 +4003,7 @@ Eklentinin tam listeleri tek yerde.
 | `/bank [deposit\|withdraw <miktar\|all>\|upgrade\|info]` | | Banka; argümansız menüyü açar | `ibeconomy.bank` |
 | `/exchange <kaynak> <hedef> <miktar> [harita]` | `convert` | Para birimi değiştir | `ibeconomy.exchange` |
 | `/payrequest <oyuncu> <miktar> [para birimi]` | `requestmoney` | Ödeme iste (tıklanabilir Öde / Reddet) | `ibeconomy.payrequest` |
-| `/history [para birimi] [sayfa]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
+| `/history [para birimi] [sayfa] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Ortak hesaplar: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Ek para biriminin komutu (dosyasında ayarlanır) | `ibeconomy.balance` |
 | `/withdraw <miktar> [para birimi] <oyuncu>` | | Kişiye özel çek: yalnızca o oyuncu bozdurabilir | `ibeconomy.banknote.personal` |
@@ -4358,6 +4420,7 @@ Sayılmaz: 30 dakika içinde aynı kurban, aynı IP'deki oyuncular, 5 dakikadan 
 Gün (gece yarısı), hafta (pazarı pazartesiye bağlayan gece) ve haritanın wipe sonu için: zamanlanmış ya da `/ibe reset` ile. İlk üç kazanır; hologram pano birincilik ödülünü gösterir ve ayarlarla değişir.
 
 ```yaml
+# plugins/IBEconomy/holograms/top-rewards.yml
 top-rewards:
   activity:
     enabled: true
@@ -4661,7 +4724,7 @@ Bir haritanın wipe'ı (`/ibe reset` veya zamanlanmış) klanın o haritadaki ka
 <a id="clan-153"></a>
 ### Üs, görevler, savaşlar ve ittifaklar (1.5.3)
 
-Hepsi `/clan` menüsünün ikinci sırasından açılır. Her parçanın kendi anahtarı var: `/ibe editor` → Özellikler → "Klanlar: …" veya `config.yml` içinde `clan-system.<parça>.enabled`. Fiyatlar ve süreler `clans/clans.yml` içinde.
+Hepsi `/clan` menüsünün ikinci sırasından açılır. Her parçanın kendi anahtarı var: `/ibe editor` → Özellikler → "Klanlar: …" veya `clans/clan-system.yml` içinde `clan-system.<parça>.enabled`. Fiyatlar ve süreler `clans/clans.yml` içinde.
 
 <p align="center"><a href="images/gallery/1.5.3-clan-menu.png"><img src="images/gallery/1.5.3-clan-menu.png" alt="Klan menüsü, roller, haftalık görevler ve güçlendiriciler" width="800"></a><br><sub>Klan menüsü, roller, haftalık görevler ve güçlendiriciler</sub></p>
 
@@ -4686,9 +4749,10 @@ Hepsi `/clan` menüsünün ikinci sırasından açılır. Her parçanın kendi a
 | **Pencere açılır** | klan kurma ve yeniden adlandırma (ad ve etiket birlikte), açıklama, rolün adı ve günlük sınırı, yatırma, çekme, aidat, yüzde, yakut, maaş, prim, savaş bahsi |
 | **Ayar ne olursa olsun hep sandık** | klan menüsü, depo, etiketler, rol izinleri, üs, görevler, güçlendiriciler, sıralamalar, oyuncu veya klan seçimi |
 
-Eski sürümlerde, Bedrock’ta ve eski istemcide her şey eskisi gibi: sandık ve sohbet. Her yerde sohbete yazmak için `config.yml` içine şunu koyup `/ibe reload` yazın:
+Eski sürümlerde, Bedrock’ta ve eski istemcide her şey eskisi gibi: sandık ve sohbet. Her yerde sohbete yazmak için `interface/menu.yml` içine şunu koyup `/ibe reload` yazın:
 
 ```yaml
+# plugins/IBEconomy/interface/menu.yml
 menu:
   clan-dialogs: false
 ```
@@ -5986,7 +6050,7 @@ Bazı düğmeler başka eklentinin komutunu çalıştırır: `/rtp`, `/warp pvp`
 **Açık artırma ve bağış pazarı.** İki düğme de Anarşi menüsünde. Hayatta Kalma'da bağış pazarı (oyuncular yakutla birbirine satar) kapalıdır: orada her şey emekle kazanılır. Güncellemede listen standart `[hub]` ise sende de böyle olur; kendi listen değişmez, `survival` eklemeni öneririz. Kapalı olduğu haritada açık artırmada da düğmesi yoktur. Aç ya da kapat — haritanın adı `config.yml` içinde:
 
 ```yaml
-# plugins/IBEconomy/config.yml
+# plugins/IBEconomy/shops/donation-market.yml
 donation-market:
   disabled-maps: [hub, survival]
 ```
@@ -6160,7 +6224,7 @@ Ağaç beş balta darbesiyle devrilir ve hemen yeniden büyür. Bunu yalnızca o
 
 `/buyer` alıcıyı açar. "Eşyaları koy" sandık gibi bir penceredir: eşyaları istediğin kutuya taşı, yeşil düğme tutarı ve kabul edilmeyenleri gösterir. Bas, para gelsin. Satılmayanlar geri döner: pencere kapanınca, ölünce, çıkınca, sunucu durunca.
 
-Fiyatlar ve günlük sınır `/sell` ile aynıdır: `shops/prices.yml` ve `config.yml` içindeki `sell.daily-limit`. Kategoriye sol tık fiyat listesi, sağ tık fiyat artırma: seviye başına +%3, 10 seviyeye kadar, her haritada ayrı.
+Fiyatlar ve günlük sınır `/sell` ile aynıdır: `shops/prices.yml` ve `shops/sell.yml` içindeki `sell.daily-limit`. Kategoriye sol tık fiyat listesi, sağ tık fiyat artırma: seviye başına +%3, 10 seviyeye kadar, her haritada ayrı.
 
 `upgrades.owner: clan` geliştirmeyi tüm klana ortak yapar. Yüzdeyi çok artırma: mağaza beş kat pahalı satar, güçlendiriciler de eklenir.
 

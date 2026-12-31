@@ -27,12 +27,12 @@
 #   kit              — кит из game/kits.yml целиком, без привилегии и перезарядки: {kit: hero}
 #   xp               — уровни опыта;   commands — команды консоли (%player%);   name / icon — своё название и значок в меню
 #
-# Вид и анимация кейса — свои у каждого кейса. Нет строки — берётся из раздела cases в config.yml (там значения
-# по умолчанию для всех кейсов). Строка здесь важнее config.yml и меняет только этот кейс.
+# Вид и анимация кейса — свои у каждого кейса. Нет строки — берётся из раздела cases в cases/cases-settings.yml (там значения
+# по умолчанию для всех кейсов). Строка здесь важнее cases/cases-settings.yml и меняет только этот кейс.
 #   animation    — анимация открытия на блоке: circle (призы кружат), spin (предмет крутится и останавливается),
 #                  beam (столб света), quad (4 сундука вокруг кейса), roulette (рулетка в меню), wheel (колесо в меню),
 #                  blind (игрок выбирает одну из 7 закрытых карт). Если кейс открыт без блока (NPC, голограмма) —
-#                  roulette, wheel, blind и quad работают и там, а circle, spin, beam заменяются на menu-animation из config.yml
+#                  roulette, wheel, blind и quad работают и там, а circle, spin, beam заменяются на menu-animation из cases/cases-settings.yml
 #   effect       — частицы вокруг кейса: helix (спираль), ring (кольцо), vortex (вихрь), beacon (столб), sparkle (искры),
 #                  flame (огоньки), none (без частиц).  effect-color — цвет частиц "#RRGGBB"
 #   above        — что висит над кейсом: none (ничего, только надпись), key (ключ кейса), preview (призы по очереди)
@@ -66,12 +66,12 @@
 #   kit              — a whole kit from game/kits.yml, no privilege or cooldown needed: {kit: hero}
 #   xp               — experience levels;   commands — console commands (%player%);   name / icon — own name and menu icon
 #
-# Look and animation — each case has its own. No line — taken from the cases section of config.yml (the defaults
-# for all cases). A line here wins over config.yml and changes only this case.
+# Look and animation — each case has its own. No line — taken from the cases section of cases/cases-settings.yml (the defaults
+# for all cases). A line here wins over cases/cases-settings.yml and changes only this case.
 #   animation    — the opening animation on a block: circle (prizes orbit), spin (an item spins and stops),
 #                  beam (a column of light), quad (4 chests around the case), roulette (a roulette menu), wheel (a wheel menu),
 #                  blind (the player picks one of 7 closed cards). When a case is opened without a block (NPC, hologram),
-#                  roulette, wheel, blind and quad work there too, and circle, spin, beam become menu-animation from config.yml
+#                  roulette, wheel, blind and quad work there too, and circle, spin, beam become menu-animation from cases/cases-settings.yml
 #   effect       — particles around the case: helix, ring, vortex, beacon (column), sparkle, flame, none (no particles).
 #                  effect-color — the particle colour "#RRGGBB"
 #   above        — what floats above the case: none (nothing, only the text), key (the case key), preview (prizes in turn)
@@ -87,10 +87,10 @@ rarities:
   legendary: {name: "{t:case-rarity-legendary}", color: "&6", broadcast: true, order: 4}   # case-rarity-legendary: «Легендарный» / "Legendary"
 
 # Привилегии (группы LuckPerms). weight — старшинство: если выпала привилегия ниже той, что уже есть у игрока,
-# по lower-rank в config.yml приз перекручивается (reroll) или возвращается потраченное (compensate).
+# по lower-rank в cases/cases-settings.yml приз перекручивается (reroll) или возвращается потраченное (compensate).
 # give — выдать на время (%time% — 7d, 12h...), give-forever — навсегда. Переименуйте и добавьте свои.
 # Ranks (LuckPerms groups). weight — seniority: if a rank lower than the player's own drops, the prize is re-rolled
-# (reroll) or the cost is given back (compensate) — lower-rank in config.yml.
+# (reroll) or the cost is given back (compensate) — lower-rank in cases/cases-settings.yml.
 # give — for a while (%time% — 7d, 12h...), give-forever — forever. Rename them and add your own.
 ranks:
   vip:

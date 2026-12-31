@@ -177,6 +177,7 @@ Richte einen Server ein und kopiere dann auf die anderen:
 | der Rest von `pvp/`, der Ordner `events/` | Möglich, prüfe danach aber „Wo es läuft“ auf jedem Server |
 | `holograms/`, `cases/`, `game/mines/` | Nein: Hologramme, Kisten und Minen stehen in der Welt ihres Servers |
 | `data/`, `data.db` | **Niemals kopieren** |
+| `economy/`, `land/`, `interface/`, `shops/sell.yml` und die anderen Abschnittsdateien ([Liste](CONFIG.de.md#config-files)) | Ja, gleiche Regeln auf allen Servern. `admin/web-panel.yml`: Zwei Server auf einem Rechner brauchen verschiedene Ports |
 | `config.yml` | Möglich, danach `server-name` und `world-groups` anpassen |
 
 <a id="check"></a>

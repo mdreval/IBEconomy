@@ -4061,7 +4061,7 @@ public final class Cases extends Feature implements Listener {
                 yaml.set(path + "." + field, stored.equals(DEFAULT) ? null : stored);
                 if (this.saveTemplates(yaml, id)) {
                     this.send(sender, "case-template-set", "%name%", id, "%field%", field,
-                            "%value%", stored.equals(DEFAULT) ? "config.yml" : value);
+                            "%value%", stored.equals(DEFAULT) ? "cases-settings.yml" : value);
                 }
             }
             case "removeitem" -> {
@@ -4122,8 +4122,8 @@ public final class Cases extends Feature implements Listener {
                 this.raw(sender, "case-template-info", "%name%", id, "%title%", Text.color(this.text(template.name, sender)),
                         "%icon%", template.icon.name(), "%price%", template.price.toPlainString() + (template.currency.isEmpty() ? "" : " " + template.currency),
                         "%key%", String.valueOf(template.key),
-                        "%animation%", template.animation.isEmpty() ? "config.yml" : template.animation,
-                        "%effect%", template.effect.isEmpty() ? "config.yml" : template.effect);
+                        "%animation%", template.animation.isEmpty() ? "cases-settings.yml" : template.animation,
+                        "%effect%", template.effect.isEmpty() ? "cases-settings.yml" : template.effect);
                 String key = this.mapKey(template, group);
                 List<Reward> shown = key == null ? template.rewards : template.maps.get(key);
                 List<String> own = new ArrayList<>();

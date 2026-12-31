@@ -467,7 +467,7 @@ File: `plugins/IBEconomy/events/courier.yml`
 <a id="pass"></a>
 ## Season pass
 
-File: `plugins/IBEconomy/config.yml` → `pass.levels`
+File: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 A list: click an entry to open its card, "Add" makes a new one.
 
@@ -504,7 +504,7 @@ For the entry from the file, for example `1`:
 <a id="events"></a>
 ## Economy events
 
-File: `plugins/IBEconomy/config.yml` → `economy-events.list`
+File: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 A list: click an entry to open its card, "Add" makes a new one.
 
@@ -606,7 +606,7 @@ A list: click an entry to open its card, "Add" makes a new one.
 <a id="boosters"></a>
 ## Boosters
 
-File: `plugins/IBEconomy/config.yml` → `boosters.list`
+File: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 A list: click an entry to open its card, "Add" makes a new one.
 
@@ -792,7 +792,7 @@ A list: click an entry to open its card, "Add" makes a new one.
 <a id="casino"></a>
 ## Casino
 
-File: `plugins/IBEconomy/config.yml` → `casino`
+File: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **The card of one entry**
 
@@ -840,7 +840,7 @@ For the entry from the file, for example `enabled`:
 <a id="slots"></a>
 ## Casino → Slots: symbols
 
-File: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+File: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 A list: click an entry to open its card, "Add" makes a new one.
 

@@ -75,6 +75,12 @@ public final class Boss extends MapEvent implements ArenaEvent {
         com.igrobar.ibeconomy.platform.Tasks.Handle timer;
         volatile LivingEntity entity;
         volatile double left;
+        /** Здоровье моба, какое видели в прошлый раз. / The mob's health as seen last time. */
+        double seen;
+        /** Полное здоровье моба в игре: не больше MOST, а у босса может быть и больше. / The mob's full health in the game: at most MOST, the boss may have more. */
+        double full = 20;
+        /** Удары, ещё не разделённые на урон. / Hits not yet turned into damage. */
+        final Map<UUID, Double> hits = new java.util.LinkedHashMap<>();
         long nextTrick;
         boolean rage;
         boolean over;
@@ -443,7 +449,10 @@ public final class Boss extends MapEvent implements ArenaEvent {
             remove(spawned);
             return false; // мирная сложность мира / a peaceful world
         }
-        living.setHealth(Math.max(0.5, Math.min(health(living), fight.left / fight.max * health(living))));
+        fight.full = Math.max(health(living), living.getHealth());
+        living.setHealth(Math.max(0.5, Math.min(fight.full, fight.left / fight.max * fight.full)));
+        fight.seen = living.getHealth();
+        fight.hits.clear();
         fight.entity = living;
         this.crown(fight, living);
         if (fight.rage) {
@@ -549,6 +558,7 @@ public final class Boss extends MapEvent implements ArenaEvent {
             return;
         }
         fight.missing = 0;
+        this.count(fight, entity.getHealth());
         Location at = entity.getLocation();
         if (!at.getWorld().equals(fight.home.getWorld()) || !fight.arena.contains(at) || at.getY() < at.getWorld().getMinHeight()) {
             remove(fight.label); // с пассажиром телепорт не сработает; надпись вернётся сама / a teleport fails with a passenger; the label comes back by itself
@@ -827,17 +837,38 @@ public final class Boss extends MapEvent implements ArenaEvent {
         if (player == null || fight.over) {
             return;
         }
-        double dealt = Math.min(fight.left, Math.max(0, event.getFinalDamage()));
-        fight.left -= dealt;
         fight.names.put(player.getUniqueId(), player.getName());
-        fight.damage.merge(player.getUniqueId(), dealt, Double::sum);
         LivingEntity boss = (LivingEntity) event.getEntity();
-        if (fight.left <= 0.01) {
-            event.setDamage(boss.getHealth() * 4 + 100);
-        } else if (fight.max > fight.held()) {
+        if (fight.max > fight.full) {
             // здоровья больше, чем держит игра: каждый удар снимает долю / more health than the game can hold: every hit takes a share
-            event.setDamage(event.getDamage() * fight.held() / fight.max);
+            event.setDamage(event.getDamage() * fight.full / fight.max);
         }
+        boolean first = fight.hits.isEmpty();
+        this.count(fight, boss.getHealth()); // прошлый удар того же мига / the previous hit of the same moment
+        fight.hits.merge(player.getUniqueId(), Math.max(0.001, Math.min(fight.seen, event.getFinalDamage())), Double::sum);
+        if (first) {
+            // сколько снято на самом деле, видно после удара: частые удары игра засчитывает не целиком
+            // how much was really taken is seen after the hit: the game doesn't count quick hits in full
+            this.plugin.tasks().locationLater(boss.getLocation(), () -> {
+                if (!fight.over && fight.entity == boss && boss.isValid()) {
+                    this.count(fight, boss.getHealth());
+                    this.bars(fight);
+                }
+            }, 1);
+        }
+    }
+
+    /** Здоровье босса — настоящее здоровье моба; убыль делится между теми, кто бил. / The boss's health is the mob's real one; the loss is shared by those who hit. */
+    private void count(Fight fight, double now) {
+        double all = fight.hits.values().stream().mapToDouble(Double::doubleValue).sum();
+        double scale = fight.max / fight.full;
+        double lost = (fight.seen - now) * scale;
+        if (lost > 0 && all > 0) {
+            fight.hits.forEach((uuid, part) -> fight.damage.merge(uuid, lost * part / all, Double::sum));
+        }
+        fight.hits.clear();
+        fight.seen = now;
+        fight.left = Math.max(0, Math.min(fight.max, now * scale));
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -848,6 +879,7 @@ public final class Boss extends MapEvent implements ArenaEvent {
         }
         Fight fight = this.of(event.getEntity());
         if (fight != null && !fight.over) {
+            this.count(fight, 0);
             this.won(fight, event.getEntity().getLocation());
         }
     }

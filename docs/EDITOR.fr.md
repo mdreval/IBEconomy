@@ -467,7 +467,7 @@ Fichier: `plugins/IBEconomy/events/courier.yml`
 <a id="pass"></a>
 ## Pass de saison
 
-Fichier: `plugins/IBEconomy/config.yml` → `pass.levels`
+Fichier: `plugins/IBEconomy/game/pass.yml` → `pass.levels`
 
 C’est une liste : un clic sur une entrée ouvre sa fiche, « Ajouter » en crée une nouvelle.
 
@@ -504,7 +504,7 @@ Pour l’entrée du fichier, par exemple `1`:
 <a id="events"></a>
 ## Événements économiques
 
-Fichier: `plugins/IBEconomy/config.yml` → `economy-events.list`
+Fichier: `plugins/IBEconomy/economy/economy-events.yml` → `economy-events.list`
 
 C’est une liste : un clic sur une entrée ouvre sa fiche, « Ajouter » en crée une nouvelle.
 
@@ -606,7 +606,7 @@ C’est une liste : un clic sur une entrée ouvre sa fiche, « Ajouter » en cr�
 <a id="boosters"></a>
 ## Boosters
 
-Fichier: `plugins/IBEconomy/config.yml` → `boosters.list`
+Fichier: `plugins/IBEconomy/game/boosters.yml` → `boosters.list`
 
 C’est une liste : un clic sur une entrée ouvre sa fiche, « Ajouter » en crée une nouvelle.
 
@@ -792,7 +792,7 @@ C’est une liste : un clic sur une entrée ouvre sa fiche, « Ajouter » en cr�
 <a id="casino"></a>
 ## Casino
 
-Fichier: `plugins/IBEconomy/config.yml` → `casino`
+Fichier: `plugins/IBEconomy/game/casino.yml` → `casino`
 
 **La fiche d’une entrée**
 
@@ -840,7 +840,7 @@ Pour l’entrée du fichier, par exemple `enabled`:
 <a id="slots"></a>
 ## Casino → Machines à sous : symboles
 
-Fichier: `plugins/IBEconomy/config.yml` → `casino.slots.symbols`
+Fichier: `plugins/IBEconomy/game/casino.yml` → `casino.slots.symbols`
 
 C’est une liste : un clic sur une entrée ouvre sa fiche, « Ajouter » en crée une nouvelle.
 

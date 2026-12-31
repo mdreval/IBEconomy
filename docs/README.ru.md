@@ -31,6 +31,7 @@
 
 | Глава | Что внутри |
 |---|---|
+| **[Новое в 1.6.1: настройки в своих файлах](GUIDE.ru.md#settings-files)** | [Что где лежит](GUIDE.ru.md#settings-files) · [Каждый раздел и его файл](CONFIG.ru.md#config-files) |
 | **[Новое в 1.6.0: с чего начать](GUIDE.ru.md#v160)** | [Сначала отметьте карты](GUIDE.ru.md#work-maps) · [PvP-арены](GUIDE.ru.md#pvp-arena) · [Дуэли на ставку](GUIDE.ru.md#duels) · [Режим боя](GUIDE.ru.md#combat-mode) · [События: аирдроп](GUIDE.ru.md#airdrop) · [События: тайный торговец](GUIDE.ru.md#secret-trader) · [События: соревнования](GUIDE.ru.md#contests) · [События: босс](GUIDE.ru.md#boss) · [Курьер](GUIDE.ru.md#courier) · [Полная резервная копия](GUIDE.ru.md#full-backup) · [Редактор, страница 2](GUIDE.ru.md#editor-page-2) · [1.6.0: команды, права, плейсхолдеры, голограммы и жители](GUIDE.ru.md#v160-lists) |
 | **[Новое в 1.5.8: перенос вещей между Анархиями](GUIDE.ru.md#item-transfer)** | [Перенос вещей между Анархиями](GUIDE.ru.md#item-transfer) · [Пример: 4 Анархии от начала до конца](GUIDE.ru.md#item-transfer-example) · [Золотой топорик плагина: как его взять](GUIDE.ru.md#golden-axe) · [Кнопки меню с готовым названием и значком](GUIDE.ru.md#menu-buttons) |
 | **[Новое в 1.5.7: всё мышкой и путь новичка](GUIDE.ru.md#editor-menus)** | [Меню и часы в 9 слоте мышкой](GUIDE.ru.md#editor-menus) · [Окна вместо команд](GUIDE.ru.md#windows) · [Донат-магазин и магазин приватов мышкой](GUIDE.ru.md#editor-shops) · [Задания, профессии, привилегии и призы мышкой](GUIDE.ru.md#editor-rewards) · [Путь новичка](GUIDE.ru.md#newbie-path) · [Несколько одинаковых хабов: скопировать карту](GUIDE.ru.md#editor-copy) · [Поиск по настройкам](GUIDE.ru.md#editor-search) · [Изменить размер дома, шахты или лесопилки](GUIDE.ru.md#editor-resize) |
@@ -211,7 +212,7 @@
 | `/bank [deposit\|withdraw <сумма\|all>\|upgrade\|info]` | | Банк; без аргументов открывает меню | `ibeconomy.bank` |
 | `/exchange <из> <в> <сумма> [карта]` | `convert` | Обмен валют | `ibeconomy.exchange` |
 | `/payrequest <игрок> <сумма> [валюта]` | `requestmoney` | Попросить оплату (кнопки «Оплатить» / «Отклонить») | `ibeconomy.payrequest` |
-| `/history [валюта] [страница]` | `transactions` | Своя история операций в меню | `ibeconomy.history` |
+| `/history [валюта] [страница] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Своя история операций в меню | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Общие счета: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Команда дополнительной валюты (задаётся в её файле) | `ibeconomy.balance` |
 | `/withdraw <сумма> [валюта] <игрок>` | | Именной чек: обналичить может только этот игрок | `ibeconomy.banknote.personal` |
